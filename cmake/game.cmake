@@ -38,7 +38,8 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 #   HOMM3_PLATFORM_CXX        options for all C++
 #   HOMM3_PLATFORM_GAME_CXX   options for the shared game sources
 #   HOMM3_PLATFORM_GAME_LINK  options for the programs made of them
-#   homm3_platform_program    makes the game a page or an application
+#   homm3_platform_program    makes the game or an editor a page or an
+#                             application with a name
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
 # Shared game sources. The code generation options keep what the game
@@ -107,4 +108,5 @@ add_subdirectory(src/Dialogs Dialogs)
 include(src/Editor/Model.cmake)
 include(src/Editor/DialogsHeroes.cmake)
 include(src/Editor/DialogsTowns.cmake)
+add_subdirectory(src/CampaignEditor CampaignEditor)
 add_subdirectory(tests/posix tests)

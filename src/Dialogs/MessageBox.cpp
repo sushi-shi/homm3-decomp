@@ -57,10 +57,7 @@ public:
         adopt(makeControl({ Kind::Text, IDC_STATIC, {}, 0, "" }))
             .setRect({ left, kMargin + std::max(0, signHeight - textHeight) / 2, textWidth, textHeight });
         // "&" is no mark for a key in a message.
-        std::string plain;
-        for (char letter : text)
-            plain.append(letter == '&' ? 2 : 1, letter);
-        children().back()->setText(plain);
+        children().back()->setText(captionShowing(text));
         i32 x = width - kMargin - row;
         for (i32 id : ids) {
             Control& button = adopt(makeControl({ Kind::PushButton, id, {}, id == ids.front() ? u32{ kDefault } : 0, "" }));

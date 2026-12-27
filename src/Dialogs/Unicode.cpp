@@ -1,0 +1,51 @@
+#include "Dialogs/Unicode.h"
+
+#include "Platform/CodePages.h"
+
+namespace dialogs {
+namespace {
+
+void append(std::string& utf8, u32 character)
+{
+    // The code pages have no character beyond three bytes.
+    if (character < 0x80) {
+        utf8 += static_cast<char>(character);
+    } else if (character < 0x800) {
+        utf8 += static_cast<char>(0xC0 | character >> 6);
+        utf8 += static_cast<char>(0x80 | (character & 0x3F));
+    } else {
+        utf8 += static_cast<char>(0xE0 | character >> 12);
+        utf8 += static_cast<char>(0x80 | (character >> 6 & 0x3F));
+        utf8 += static_cast<char>(0x80 | (character & 0x3F));
+    }
+}
+
+}
+
+std::string toUtf8(const std::string& text, i32 codePage)
+{
+    std::string utf8;
+    for (char byte : text) {
+        const u32 character = platform::characterOfByte(codePage, static_cast<u8>(byte));
+        append(utf8, character || !byte ? character : 0xFFFD);
+    }
+    return utf8;
+}
+
+std::string fromUtf8(const std::string& utf8, i32 codePage)
+{
+    std::string text;
+    for (size_t place = 0; place < utf8.size();) {
+        const u8 first = static_cast<u8>(utf8[place]);
+        const size_t length = first < 0x80 ? 1 : first < 0xE0 ? 2 : first < 0xF0 ? 3 : 4;
+        u32 character = length == 1 ? first : first & (0x7Fu >> length);
+        for (size_t next = 1; next < length && place + next < utf8.size(); ++next)
+            character = character << 6 | (static_cast<u8>(utf8[place + next]) & 0x3Fu);
+        place += length;
+        const i32 byte = platform::byteOfCharacter(codePage, character);
+        text += byte ? static_cast<char>(byte) : '?';
+    }
+    return text;
+}
+
+}

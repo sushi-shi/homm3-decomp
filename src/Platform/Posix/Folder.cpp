@@ -53,6 +53,13 @@ bool platform::changeFolder(const char* path)
     return changed;
 }
 
+// A file about to be written has its folders made.
+std::string platform::playersFolder(const char* path)
+{
+    const std::string file = files::forWriting((std::string(path) + "\\_").c_str());
+    return file.substr(0, file.rfind('/'));
+}
+
 // The search is an address.
 intptr_t platform::findFirst(const char* pattern, FoundFile* found)
 {

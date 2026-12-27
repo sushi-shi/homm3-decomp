@@ -2,6 +2,7 @@
 #define HOMM3_PLATFORM_FOLDER_H
 
 #include <stddef.h>
+#include <string>
 
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
@@ -20,6 +21,11 @@ struct FoundFile {
 
 void PLATFORM_CALL currentFolder(char* buffer, size_t size);
 bool PLATFORM_CALL changeFolder(const char* path);
+
+// The folder of a game path among the player's own files, as the system names
+// it. It is made if it is not there, so that a dialog of the system can start
+// in it.
+std::string PLATFORM_CALL playersFolder(const char* path);
 
 // The first name that matches a pattern such as "*.h3m", and a search for
 // the others; -1 if there is none.

@@ -4,7 +4,9 @@
 
 #include "Canvas.h"
 #include "ControlPainter.h"
+#include "Dialogs/FileDialog.h"
 #include "Dialogs/Layout.h"
+#include "Dialogs/Unicode.h"
 #include "Font.h"
 #include "Platform/CodePages.h"
 
@@ -13,7 +15,10 @@
 #include <imgui_impl_sdlrenderer3.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <future>
 #include <stdexcept>
 
 namespace dialogs {
@@ -22,6 +27,11 @@ namespace {
 using namespace paint;
 
 enum { kTitleHeight = 28 };
+
+i32 titleHeight(const Control& window)
+{
+    return window.has(kNoTitle) ? 0 : kTitleHeight;
+}
 
 // The keys that work the same in every control and window. Letters, digits
 // and function keys follow below the table.
@@ -42,6 +52,15 @@ const struct {
 std::runtime_error failure(const char* what)
 {
     return std::runtime_error(std::string(what) + ": " + SDL_GetError());
+}
+
+// SDL may call this from a thread of the system's dialog.
+void SDLCALL onFileAnswer(void* promise, const char* const* paths, int)
+{
+    FileAnswer answer;
+    if (paths)
+        answer = *paths ? FileAnswer{ FileAnswer::Kind::Chosen, *paths } : FileAnswer{ FileAnswer::Kind::GivenUp, "" };
+    static_cast<std::promise<FileAnswer>*>(promise)->set_value(answer);
 }
 
 ImVec4 colorOf(ImU32 value)
@@ -115,6 +134,53 @@ public:
         return static_cast<i32>(std::ceil(widthOf(toUtf8(text)) / g_scale));
     }
 
+    FileAnswer askSystem(Desktop& desktop, const FileQuestion& question) override
+    {
+        // SDL's screen that nobody sees has no dialogs to show either.
+        if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "dummy") == 0)
+            return {};
+        std::vector<std::string> words;
+        for (const FileFilter& filter : question.filters) {
+            words.push_back(dialogs::toUtf8(filter.text, desktop.codePage()));
+            words.push_back(filter.extension.empty() ? "*" : filter.extension);
+        }
+        std::vector<SDL_DialogFileFilter> filters;
+        for (size_t place = 0; place < words.size(); place += 2)
+            filters.push_back({ words[place].c_str(), words[place + 1].c_str() });
+        const std::string title = dialogs::toUtf8(question.title, desktop.codePage());
+        // Without a name the path ends with a separator: SDL takes the last
+        // part for the name of the file. Windows wants its own separators.
+        const std::string place = (std::filesystem::u8path(question.folder)
+                                   / std::filesystem::u8path(dialogs::toUtf8(question.name, desktop.codePage())))
+                                      .make_preferred().u8string();
+        std::promise<FileAnswer> promise;
+        std::future<FileAnswer> answer = promise.get_future();
+        const SDL_PropertiesID properties = SDL_CreateProperties();
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, filters.data());
+        SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, static_cast<Sint64>(filters.size()));
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, m_window);
+        SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, place.c_str());
+        SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
+        SDL_ShowFileDialogWithProperties(question.purpose == FileQuestion::Purpose::Open ? SDL_FILEDIALOG_OPENFILE
+                                                                                         : SDL_FILEDIALOG_SAVEFILE,
+                                         onFileAnswer, &promise, properties);
+        SDL_DestroyProperties(properties);
+        // The window stays in sight, and nothing in it can be used.
+        m_asking = true;
+        while (answer.wait_for(std::chrono::milliseconds(10)) != std::future_status::ready)
+            desktop.refresh();
+        m_asking = false;
+        return answer.get();
+    }
+
+    void setIcon(const Image& icon) override
+    {
+        SDL_Surface* surface = SDL_CreateSurfaceFrom(icon.width, icon.height, SDL_PIXELFORMAT_ABGR8888,
+                                                     const_cast<u32*>(icon.pixels.data()), icon.width * 4);
+        SDL_SetWindowIcon(m_window, surface);
+        SDL_DestroySurface(surface);
+    }
+
     bool savePicture(const std::string& path, const Dialog* dialog) override
     {
         // The picture is drawn again: what was shown is not to be read.
@@ -134,6 +200,8 @@ public:
 
     Rect placeOf(const Control& control) const override
     {
+        if (control.kind() == Kind::View)
+            return m_controls->placeOfView();
         // From the control outwards to its window's inner corner.
         ImVec2 corner(0, 0);
         const Control* outer = &control;
@@ -143,7 +211,7 @@ public:
         }
         const Area& window = m_places.at(outer->serial());
         return { static_cast<i32>(window.from.x + 1 + corner.x),
-                 static_cast<i32>(window.from.y + 1 + scaled(kTitleHeight) + corner.y),
+                 static_cast<i32>(window.from.y + 1 + scaled(titleHeight(*outer)) + corner.y),
                  static_cast<i32>(scaled(control.rect().width)), static_cast<i32>(scaled(control.rect().height)) };
     }
 
@@ -245,6 +313,10 @@ private:
         ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
+        if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
+            m_controls->act(nullptr, [&desktop, path = std::string(event.drop.data)] {
+                desktop.mainWindow()->onFileDropped(path);
+            });
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
@@ -295,9 +367,10 @@ private:
     void paintDialog(Desktop& desktop, Dialog& dialog, i32 depth)
     {
         const bool front = desktop.front() == &dialog;
-        const bool usable = desktop.isUsable(&dialog) && !desktop.contextMenu();
+        const bool usable = desktop.isUsable(&dialog) && !desktop.contextMenu() && !m_asking;
+        const i32 title = titleHeight(dialog);
         const ImVec2 screen = ImGui::GetMainViewport()->Size;
-        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + kTitleHeight) + 2);
+        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + title) + 2);
         // In the middle, each a little lower than the one before it.
         ImGui::SetNextWindowPos({ std::max(0.0f, std::floor((screen.x - size.x) / 2 + scaled(depth * 16))),
                                   std::max(0.0f, std::floor((screen.y - size.y) / 2 + scaled(depth * 16))) },
@@ -315,10 +388,10 @@ private:
         ImGui::PopStyleVar();
         const ImVec2 corner = ImGui::GetWindowPos();
         m_places[dialog.serial()] = { corner, { corner.x + size.x, corner.y + size.y } };
-        paintTitle(dialog, { { corner.x + 1, corner.y + 1 }, { corner.x + size.x - 1, corner.y + 1 + scaled(kTitleHeight) } },
-                   front);
+        if (title != 0)
+            paintTitle(dialog, { { corner.x + 1, corner.y + 1 }, { corner.x + size.x - 1, corner.y + 1 + scaled(title) } }, front);
         ImGui::BeginDisabled(!usable);
-        m_controls->paint(dialog, { corner.x + 1, corner.y + 1 + scaled(kTitleHeight) }, front && usable);
+        m_controls->paint(dialog, { corner.x + 1, corner.y + 1 + scaled(title) }, front && usable);
         ImGui::EndDisabled();
         ImGui::End();
     }
@@ -363,7 +436,7 @@ private:
             m_title = main.title();
             SDL_SetWindowTitle(m_window, toUtf8(m_title).c_str());
         }
-        const bool usable = desktop.isUsable(nullptr) && !desktop.contextMenu();
+        const bool usable = desktop.isUsable(nullptr) && !desktop.contextMenu() && !m_asking;
         const ImVec2 size = ImGui::GetMainViewport()->Size;
         ImGui::SetNextWindowPos({ 0, 0 });
         ImGui::SetNextWindowSize(size);
@@ -391,7 +464,10 @@ private:
             fill({ { 0, y }, { size.x, y + g_scale } }, color::Line);
             y += g_scale;
         }
-        paintStatusBar(main, { { 0, size.y - scaled(kTabHeight) }, size });
+        const float bottom = size.y - scaled(kTabHeight);
+        if (main.view())
+            m_controls->paintView(*main.view(), { { 0, y }, { size.x, bottom } }, usable);
+        paintStatusBar(main, { { 0, bottom }, size });
         ImGui::End();
     }
 
@@ -428,6 +504,8 @@ private:
                 continue;
             }
             const CommandState state = main && item.command ? main->state(item.command) : CommandState();
+            if (state.hidden)
+                continue;
             const std::string& text = state.text.empty() ? item.text : state.text;
             const size_t tab = std::min(text.find('\t'), text.size());
             const Caption caption = captionOf(text.substr(0, tab));
@@ -518,6 +596,8 @@ private:
     // The letters pressed since the last picture, as SDL's keys.
     std::vector<u32> m_letters;
     bool m_menuOpen = false;
+    // A dialog of the system is open.
+    bool m_asking = false;
     i32 m_pointedCommand = 0;
     const Menu* m_contextShown = nullptr;
 };

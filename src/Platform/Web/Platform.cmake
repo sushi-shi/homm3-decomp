@@ -65,7 +65,7 @@ set_property(TARGET WebLink APPEND PROPERTY INTERFACE_LINK_DEPENDS
   "${PROJECT_SOURCE_DIR}/web/library.js")
 
 # heroes3.html, .js and .wasm: the page of web/shell.html.
-function(homm3_platform_program target)
+function(homm3_platform_program target name)
   target_link_libraries(${target} PRIVATE WebLink)
   set_target_properties(${target} PROPERTIES SUFFIX ".html")
   target_link_options(${target} PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")

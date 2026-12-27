@@ -27,226 +27,15 @@
 
 #include "campaignmap.h"
 #include "herodefs.h"
-#include "lodfile.h"
 #include "resourcemanager.h"
-#include "text_compare.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignVersion.h"
 #include "Platform/File.h"
+#include "shipped_campaigns.h"
 
 namespace {
-
-i32 g_checked = 0;
-i32 g_failed = 0;
-
-bool check(bool passed, const std::string& name, const std::string& what)
-{
-    ++g_checked;
-    if (!passed) {
-        printf("FAIL %s: %s\n", name.c_str(), what.c_str());
-        ++g_failed;
-    }
-    return passed;
-}
-
-std::string readBytes(const std::string& path)
-{
-    std::string data(std::filesystem::file_size(path), '\0');
-    FILE* file = platform::openFile(path.c_str(), "rb");
-    data.resize(fread(&data[0], 1, data.size(), file));
-    fclose(file);
-    return data;
-}
-
-void writeBytes(const std::string& path, const std::string& data)
-{
-    FILE* file = platform::openFile(path.c_str(), "wb");
-    fwrite(data.data(), 1, data.size(), file);
-    fclose(file);
-}
-
-// --- the installed game ----------------------------------------------------
-
-const char* const g_archiveNames[] = { "H3bitmap.lod", "H3ab_bmp.lod" };
-
-struct TShippedCampaign {
-    std::string m_name;    // archive/member
-    std::string m_data;
-};
-
-std::vector<TShippedCampaign> readShippedCampaigns(const std::string& dataFolder)
-{
-    std::vector<TShippedCampaign> campaigns;
-    for (const char* archiveName : g_archiveNames) {
-        LODFile archive;
-        if (!check(archive.open((dataFolder + archiveName).c_str(), 1) == 0, archiveName, "cannot open"))
-            continue;
-        for (const LODEntry& entry : archive.subindex) {
-            const std::string name = entry.name;
-            if (name.size() < 4 || compareIgnoringCase(name.c_str() + name.size() - 4, ".h3c") != 0)
-                continue;
-            TShippedCampaign campaign = { std::string(archiveName) + "/" + name, std::string(entry.size, '\0') };
-            archive.pointAt(entry.name);
-            archive.read(&campaign.m_data[0], entry.size);
-            campaigns.push_back(campaign);
-        }
-    }
-    check(!campaigns.empty(), dataFolder, "no campaigns");
-    return campaigns;
-}
-
-// A shipped campaign that the editor does not open.
-struct TRefusedCampaign {
-    const char* m_name;
-    i32 m_fileVersion;
-};
-
-// loadCampaign looks a file's version up in kFileVersions, which is 3, 5 and
-// 6: one for each game that the editor makes campaigns for. This is a draft
-// of Neutral1.h3c, the campaign that the game plays, in version 4.
-const TRefusedCampaign g_refusedCampaigns[] = { { "H3ab_bmp.lod/Neutral.h3c", 4 } };
-
-const TRefusedCampaign* findRefused(const std::string& name)
-{
-    for (const TRefusedCampaign& refused : g_refusedCampaigns) {
-        if (name == refused.m_name)
-            return &refused;
-    }
-    return NULL;
-}
-
-// --- a campaign file as this test reads it -----------------------------------
-
-// One gzip member of a file: its own bytes, and what they unpack to.
-struct TMember {
-    std::string m_packed;
-    std::string m_plain;
-};
-
-u32 numberAt(const std::string& data, size_t at)
-{
-    u32 number = 0;
-    for (i32 i = 3; i >= 0; --i)
-        number = number << 8 | static_cast<u8>(data[at + i]);
-    return number;
-}
-
-// Unpack a file member by member. The header of ten bytes has no optional
-// fields and the trailer has the CRC and the length. False if the bytes are
-// anything else.
-bool splitMembers(const std::string& data, std::vector<TMember>& members)
-{
-    size_t at = 0;
-    while (at < data.size()) {
-        if (data.size() - at < 18 || data.compare(at, 4, std::string("\x1f\x8b\x08\x00", 4)) != 0)
-            return false;
-        z_stream stream;
-        memset(&stream, 0, sizeof(stream));
-        stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.data() + at + 10));
-        stream.avail_in = data.size() - at - 10;
-        if (inflateInit2(&stream, -MAX_WBITS) != Z_OK)
-            return false;
-        TMember member;
-        i32 result = Z_OK;
-        while (result == Z_OK) {
-            char buffer[4096];
-            stream.next_out = reinterpret_cast<Bytef*>(buffer);
-            stream.avail_out = sizeof(buffer);
-            result = inflate(&stream, Z_NO_FLUSH);
-            member.m_plain.append(buffer, sizeof(buffer) - stream.avail_out);
-        }
-        const size_t size = 10 + stream.total_in + 8;
-        inflateEnd(&stream);
-        if (result != Z_STREAM_END || data.size() - at < size)
-            return false;
-        const Bytef* plain = reinterpret_cast<const Bytef*>(member.m_plain.data());
-        if (numberAt(data, at + size - 8) != crc32(crc32(0, NULL, 0), plain, member.m_plain.size())
-            || numberAt(data, at + size - 4) != member.m_plain.size())
-            return false;
-        member.m_packed = data.substr(at, size);
-        members.push_back(member);
-        at += size;
-    }
-    return true;
-}
-
-// Compare two files member by member: as many, each with the same bytes when
-// unpacked, and the maps also with the same bytes as they are.
-bool checkSame(const std::string& name, const std::string& original, const std::string& saved)
-{
-    std::vector<TMember> expected;
-    std::vector<TMember> actual;
-    if (!check(splitMembers(original, expected), name, "the original is not a row of gzip members")
-        || !check(splitMembers(saved, actual), name, "the saved file is not a row of gzip members")
-        || !check(actual.size() == expected.size(), name, "another number of members"))
-        return false;
-    for (size_t member = 0; member < expected.size(); ++member) {
-        const std::string& left = expected[member].m_plain;
-        const std::string& right = actual[member].m_plain;
-        if (left != right) {
-            const size_t shorter = std::min(left.size(), right.size());
-            const size_t at = std::mismatch(left.begin(), left.begin() + shorter, right.begin()).first - left.begin();
-            char text[160];
-            snprintf(text, sizeof(text), "member %zu differs at byte %zu: %02x, saved %02x; %zu bytes, saved %zu", member,
-                     at, at < left.size() ? static_cast<u8>(left[at]) : 0,
-                     at < right.size() ? static_cast<u8>(right[at]) : 0, left.size(), right.size());
-            return check(false, name, text);
-        }
-        if (member > 0 && !check(actual[member].m_packed == expected[member].m_packed, name, "a map is packed anew"))
-            return false;
-    }
-    return check(true, name, "");
-}
-
-// --- the library ---------------------------------------------------------------
-
-typedef std::pair<TCampaign, i32> TLoadedCampaign;
-
-TLoadedCampaign load(const std::string& data)
-{
-    std::stringbuf buffer(data, std::ios::in);
-    return loadCampaign(&buffer);
-}
-
-std::string save(const TCampaign& campaign, i32 version)
-{
-    std::stringbuf buffer;
-    saveCampaign(campaign, version, &buffer);
-    return buffer.str();
-}
-
-u32 countMaps(const TCampaign& campaign)
-{
-    u32 count = 0;
-    for (i32 scenario = 0; scenario < getNumRegions(campaign.getMapTraits()); ++scenario) {
-        if (campaign.getScenario(scenario).getMap() != NULL)
-            ++count;
-    }
-    return count;
-}
-
-// The shipped campaigns that the editor opens. The files test checks that
-// the others are the ones named above.
-struct TOpenCampaign {
-    std::string m_name;
-    std::string m_data;
-    TCampaign m_campaign;
-    i32 m_version;
-};
-
-std::vector<TOpenCampaign> openShippedCampaigns(const std::string& dataFolder)
-{
-    std::vector<TOpenCampaign> campaigns;
-    for (const TShippedCampaign& shipped : readShippedCampaigns(dataFolder)) {
-        if (findRefused(shipped.m_name) != NULL)
-            continue;
-        const TLoadedCampaign loaded = load(shipped.m_data);
-        campaigns.push_back({ shipped.m_name, shipped.m_data, loaded.first, loaded.second });
-    }
-    return campaigns;
-}
 
 // --- files -----------------------------------------------------------------------
 
@@ -751,6 +540,31 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
     for (i32 regionMap : { static_cast<i32>(kNumShadowOfDeathCampaigns), 127, -1 })
         check(getLoadError(header.substr(0, 4) + byte(regionMap) + header.substr(5) + maps) == kInvalidCampaignFileStr,
               "region map " + std::to_string(regionMap), "opens");
+
+    // Numbers that have no row in the editor's tables, and a choice of the
+    // heroes of a scenario without a map.
+    const struct {
+        const char* m_name;
+        std::string m_good;
+        std::string m_bad;
+    } wrongNumbers[] = {
+        { "secondary skill", byte(27) + byte(3) + byte(eBonusResource), byte(28) + byte(3) + byte(eBonusResource) },
+        { "mastery", byte(27) + byte(3) + byte(eBonusResource), byte(27) + byte(4) + byte(eBonusResource) },
+        { "resource", byte(kWoodAndOre) + number(999999), byte(7) + number(999999) },
+        { "creature", word(144) + word(9999), word(kNumCreatureAndSiegeWeaponTypes) + word(9999) },
+        { "scenario", byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(0),
+          byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(1) },
+        { "player", byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(0),
+          byte(eOptionsCrossoverScenario) + byte(1) + byte(8) + byte(0) },
+        { "hero", byte(0) + word(155), byte(0) + word(156) },
+        { "region color", byte(1) + byte(7) + byte(0) + text(""), byte(1) + byte(8) + byte(0) + text("") },
+    };
+    for (const auto& wrong : wrongNumbers) {
+        const size_t place = header.find(wrong.m_good);
+        const std::string data = header.substr(0, place) + wrong.m_bad + header.substr(place + wrong.m_good.size()) + maps;
+        check(place != std::string::npos && getLoadError(data) == kInvalidCampaignFileStr,
+              std::string("a ") + wrong.m_name + " that is none", "opens");
+    }
 
     // The map: its version is in bytes 0 to 3, and byte 4 says that somebody
     // can play it.

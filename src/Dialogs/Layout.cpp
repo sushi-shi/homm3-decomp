@@ -109,6 +109,14 @@ Caption captionOf(const std::string& text)
     return caption;
 }
 
+std::string captionShowing(const std::string& text)
+{
+    std::string caption;
+    for (char letter : text)
+        caption.append(letter == '&' ? 2 : 1, letter);
+    return caption;
+}
+
 i32 mnemonicOf(const std::string& text)
 {
     const Caption caption = captionOf(text);

@@ -73,6 +73,7 @@ enum class Kind : u8 {
     Panel,       // a dialog, also one inside another
     Toolbar,
     Symbol,      // the sign of a message box
+    View,        // a picture that the program draws
 };
 
 // What a control or a dialog has besides its kind. Edits, combos, lists and
@@ -102,6 +103,7 @@ enum Style : u32 {
     // Of a dialog.
     kInside = 1 << 20,      // a panel of another dialog
     kNoClose = 1 << 21,     // no close box in the title
+    kNoTitle = 1 << 22,     // no title either, as a picture that shows while a program starts
 };
 
 struct ControlTemplate {

@@ -1,6 +1,6 @@
 // CampaignEditorText.cpp - the campaign editor's text strings: CmpEditr.txt's
 // general strings, then one group per dialog, page and menu, each after its
-// heading line. No stdafx.h: the text reads no MFC.
+// heading line.
 #include "CampaignEditor/common.h"
 
 #include <string.h>

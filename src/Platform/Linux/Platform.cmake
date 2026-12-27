@@ -20,5 +20,6 @@ endif()
 # some Wayland desktops, which then stopped the program.
 set(HOMM3_PLATFORM_GAME_LINK "LINKER:--exclude-libs,zlib.a")
 
-function(homm3_platform_program target)
+# The programs keep the names of their targets.
+function(homm3_platform_program target name)
 endfunction()

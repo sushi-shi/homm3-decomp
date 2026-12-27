@@ -74,11 +74,12 @@ A map can carry its texts in several languages.
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
-| `nix run .` or `nix run . -- all` | The game for Linux, in the Nix store (it prints the path), and for Windows: `build/windows/Heroes III.exe` |
+| `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
+| `nix run .` or `nix run . -- all` | The game and the campaign editor for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
 
-The game is the same code on every system. The map editor and the campaign
-editor are being rewritten to run on all of them too, and do not build here
-until then. The original editors for Windows build on the
+The game is the same code on every system, and so is the campaign editor,
+except in the browser. The map editor is being rewritten to run on all of them
+too, and does not build here until then. The original editors for Windows build on the
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
@@ -100,7 +101,7 @@ says how to build the original editors.
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
 | [src/Editor](src/Editor) | The map editor, being rewritten, and the [random map generator](src/Editor/rmg.cpp) of the game |
-| [src/CampaignEditor](src/CampaignEditor) | The campaign editor, being rewritten |
+| [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
 | [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |

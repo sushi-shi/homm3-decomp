@@ -186,6 +186,7 @@ bool spellIn(const std::string& root, const std::vector<std::string>& components
 }
 
 // A host with drives has them below the root: "/C:/Games" is "C:/Games".
+// Without the slash "C:" is the current folder of that drive.
 bool hasDrive(const std::string& path)
 {
     return path.size() >= 2 && path[1] == ':';
@@ -194,7 +195,9 @@ bool hasDrive(const std::string& path)
 bool spellHost(const Parsed& parsed, std::string& result)
 {
     const bool drive = !parsed.components.empty() && hasDrive(parsed.components[0]);
-    bool found = spellIn(drive ? "" : "/", parsed.components, result);
+    bool found = drive ? spellIn(parsed.components[0] + "/",
+                                 { parsed.components.begin() + 1, parsed.components.end() }, result)
+                       : spellIn("/", parsed.components, result);
     if (parsed.trailing && result.back() != '/')
         result += '/';
     return found;
@@ -453,6 +456,23 @@ std::string platform::absolutePath(const char* path)
     if (components.empty() || trailing)
         result += "/";
     return result;
+}
+
+std::string platform::gamePathOf(const std::string& systemPath)
+{
+    std::string path = systemPath;
+    if (hasDrive(path)) {
+        std::replace(path.begin(), path.end(), '\\', '/');
+        path.insert(0, "/");
+    }
+    return path;
+}
+
+std::string platform::systemPathOf(const std::string& gamePath)
+{
+    const Parsed parsed = parse(gamePath.c_str());
+    const std::optional<std::string> found = spellForReading(parsed);
+    return found ? *found : spellForWriting(parsed, false);
 }
 
 // The installed game is never written: "r+" of one of its files opens it

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds "Heroes III.app" on a Mac (docs/porting.md, "The Mac").
+# Builds "Heroes III.app" and the campaign editor on a Mac (docs/porting.md, "The Mac").
 #
 #   tools/mac/build.sh [--universal] [arguments for the build, such as -j4]
 #
@@ -103,3 +103,4 @@ cmake --preset mac -DHOMM3_LIBRARIES="$libraries" -DHOMM3_IMGUI="$libraries/imgu
   -DCMAKE_OSX_ARCHITECTURES="$(IFS=';'; echo "${architectures[*]}")"
 cmake --build --preset mac "$@"
 echo "Built $PWD/build/mac/Game/Heroes III.app"
+echo "Built $PWD/build/mac/CampaignEditor/Heroes III Campaign Editor.app"

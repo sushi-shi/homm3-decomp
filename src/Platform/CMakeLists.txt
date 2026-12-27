@@ -38,3 +38,8 @@ homm3_port_cpp(Platform)
 add_library(PosixMain OBJECT Posix/Main.cpp)
 target_link_libraries(PosixMain PRIVATE Platform)
 homm3_port_cpp(PosixMain)
+
+# The same for an editor and its EditorMain.
+add_library(PosixEditorMain OBJECT Posix/EditorMain.cpp)
+target_link_libraries(PosixEditorMain PRIVATE Platform)
+homm3_port_cpp(PosixEditorMain)

@@ -36,6 +36,15 @@ bool PLATFORM_CALL resolvePath(const char* path, char* buffer, size_t size);
 //     /games/h3/./DATA\, a host path      /games/h3/DATA/
 std::string PLATFORM_CALL absolutePath(const char* path);
 
+// The game path of a file that the system names, as its dialogs do, and the
+// system's name for the file of a game path, in the spelling on disk:
+//
+//     gamePathOf("C:\Maps\Gem.h3c")       /C:/Maps/Gem.h3c
+//     gamePathOf("/home/gem/Gem.h3c")     the same
+//     systemPathOf("maps\gem.h3m")        <installed game>/Maps/Gem.h3m
+std::string PLATFORM_CALL gamePathOf(const std::string& systemPath);
+std::string PLATFORM_CALL systemPathOf(const std::string& gamePath);
+
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);
 

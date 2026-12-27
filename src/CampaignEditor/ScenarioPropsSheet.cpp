@@ -1,6 +1,5 @@
 // The scenario properties sheet. A map imported or removed on the general
 // page goes into the campaign copy at once and the other pages follow it.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include "CampaignEditor/Campaign.h"
@@ -8,85 +7,59 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/ScenarioPropsSheet.h"
 
-TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, i32 scenario)
-    : CPropertySheet(kScenarioPropsSheetCaptionStr, pParent),
+// modifyScenario gives the copy scenarios of its own, which the pages then
+// refer to.
+TScenarioPropsSheet::TScenarioPropsSheet(TCampaignDoc* pDoc, i32 scenario)
+    : Sheet(kScenarioPropsSheetCaptionStr),
       _m_pDoc(pDoc),
-      _m_scenario(scenario)
+      _m_scenario(scenario),
+      _m_campaign(*pDoc->getCampaign()),
+      _m_generalPage(this, pDoc, &_m_campaign, scenario),
+      _m_prologuePage(pDoc->getCampaign()->getScenario(scenario), _m_campaign.modifyScenario(scenario),
+                      pDoc->getVersion()),
+      _m_epiloguePage(pDoc->getCampaign()->getScenario(scenario), _m_campaign.modifyScenario(scenario),
+                      pDoc->getVersion()),
+      _m_crossoverPage(pDoc->getCampaign()->getScenario(scenario), _m_campaign.modifyScenario(scenario),
+                       pDoc->getVersion()),
+      _m_startingOptionsPage(*pDoc->getCampaign(), _m_campaign, scenario, pDoc->getVersion())
 {
-    m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    _m_pCampaign = std::auto_ptr<TCampaign>(new TCampaign(*pDoc->getCampaign()));
-    if (_m_pCampaign.get() == NULL)
-        throw TAllocationFailure();
-    const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
-    const TScenario& oldScenario = pOldCampaign->getScenario(_getScenarioIndex());
-    TScenario& newScenario = _m_pCampaign->modifyScenario(_m_scenario);
-    _m_pGeneralPage = std::auto_ptr<TScenarioPropsGeneralPage>(
-        new TScenarioPropsGeneralPage(this, _m_pDoc, _m_pCampaign.get(), scenario));
-    if (_m_pGeneralPage.get() == NULL)
-        throw TAllocationFailure();
-    _m_pProloguePage = std::auto_ptr<TScenarioPropsProloguePage>(
-        new TScenarioPropsProloguePage(oldScenario, newScenario, pDoc->getVersion()));
-    if (_m_pProloguePage.get() == NULL)
-        throw TAllocationFailure();
-    _m_pEpiloguePage = std::auto_ptr<TScenarioPropsEpiloguePage>(
-        new TScenarioPropsEpiloguePage(oldScenario, newScenario, pDoc->getVersion()));
-    if (_m_pEpiloguePage.get() == NULL)
-        throw TAllocationFailure();
-    _m_pCrossoverPage = std::auto_ptr<TScenarioPropsCrossoverPage>(
-        new TScenarioPropsCrossoverPage(oldScenario, newScenario, pDoc->getVersion()));
-    if (_m_pCrossoverPage.get() == NULL)
-        throw TAllocationFailure();
-    _m_pStartingOptionsPage = std::auto_ptr<TScenarioPropsStartingOptionsPage>(new TScenarioPropsStartingOptionsPage(
-        *_m_pDoc->getCampaign(), *_m_pCampaign, _m_scenario, pDoc->getVersion()));
-    if (_m_pStartingOptionsPage.get() == NULL)
-        throw TAllocationFailure();
-    AddPage(_m_pGeneralPage.get());
-    AddPage(_m_pProloguePage.get());
-    AddPage(_m_pEpiloguePage.get());
-    AddPage(_m_pCrossoverPage.get());
-    AddPage(_m_pStartingOptionsPage.get());
-}
-
-TScenarioPropsSheet::~TScenarioPropsSheet()
-{
-    RemovePage(_m_pStartingOptionsPage.get());
-    RemovePage(_m_pCrossoverPage.get());
-    RemovePage(_m_pEpiloguePage.get());
-    RemovePage(_m_pProloguePage.get());
-    RemovePage(_m_pGeneralPage.get());
+    addPage(_m_generalPage);
+    addPage(_m_prologuePage);
+    addPage(_m_epiloguePage);
+    addPage(_m_crossoverPage);
+    addPage(_m_startingOptionsPage);
 }
 
 bool TScenarioPropsSheet::wasModified() const
 {
-    return _m_pGeneralPage->wasModified() || _m_pProloguePage->wasModified() || _m_pEpiloguePage->wasModified()
-           || _m_pCrossoverPage->wasModified() || _m_pStartingOptionsPage->wasModified();
+    return _m_generalPage.wasModified() || _m_prologuePage.wasModified() || _m_epiloguePage.wasModified()
+           || _m_crossoverPage.wasModified() || _m_startingOptionsPage.wasModified();
+}
+
+void TScenarioPropsSheet::_updatePages()
+{
+    _m_prologuePage.update();
+    _m_epiloguePage.update();
+    _m_crossoverPage.update();
+    _m_startingOptionsPage.update();
 }
 
 void TScenarioPropsSheet::setMap(std::auto_ptr<TCampaignScenarioMap> pMap)
 {
-    _m_pCampaign->setScenarioMap(_m_scenario, pMap);
-    _m_pProloguePage->update();
-    _m_pEpiloguePage->update();
-    _m_pCrossoverPage->update();
-    _m_pStartingOptionsPage->update();
+    _m_campaign.setScenarioMap(_m_scenario, pMap);
+    _updatePages();
 }
 
 void TScenarioPropsSheet::removeMap()
 {
-    _m_pCampaign->removeScenarioMap(_m_scenario);
-    _m_pProloguePage->update();
-    _m_pEpiloguePage->update();
-    _m_pCrossoverPage->update();
-    _m_pStartingOptionsPage->update();
+    _m_campaign.removeScenarioMap(_m_scenario);
+    _updatePages();
 }
 
-BEGIN_MESSAGE_MAP(TScenarioPropsSheet, CPropertySheet)
-END_MESSAGE_MAP()
-
-i32 TScenarioPropsSheet::DoModal()
+i32 TScenarioPropsSheet::run()
 {
-    i32 result = CPropertySheet::DoModal();
+    i32 result = Sheet::run();
     if (result == IDOK && wasModified())
-        *_m_pDoc->getCampaign() = *_m_pCampaign;
+        *_m_pDoc->getCampaign() = _m_campaign;
     return result;
 }

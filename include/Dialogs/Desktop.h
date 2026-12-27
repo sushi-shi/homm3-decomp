@@ -27,6 +27,15 @@ struct Action {
     std::function<void()> run;
 };
 
+struct FileQuestion;
+
+// How the system's own dialog for a file ended (Dialogs/FileDialog.h).
+struct FileAnswer {
+    enum class Kind : u8 { Chosen, GivenUp, NoDialog };
+    Kind kind = Kind::NoDialog;
+    std::string path;
+};
+
 class Painter {
 public:
     virtual ~Painter() = default;
@@ -37,6 +46,8 @@ public:
     virtual std::vector<Action> paint(Desktop& desktop, bool wait) = 0;
     // The width in pixels of a piece of text on one line.
     virtual i32 textWidth(const std::string& text) = 0;
+    // Opens the system's dialog for a file, if it has one, and waits.
+    virtual FileAnswer askSystem(Desktop&, const FileQuestion&) { return {}; }
 };
 
 class Desktop {
@@ -60,6 +71,9 @@ public:
         std::string cancel = "Cancel";
         std::string yes = "&Yes";
         std::string no = "&No";
+        // Of the dialog for files, with "%s" for the name.
+        std::string replace = "%s already exists.\nDo you want to replace it?";
+        std::string notThere = "%s cannot be found.";
     };
     const Words& words() const { return m_words; }
     void setWords(const Words& words) { m_words = words; }

@@ -11,12 +11,17 @@
 #include <sstream>
 
 #include "gzinflatebuf.h"
+#include "herospec.h"
+#include "secondaryskill.h"
+#include "spell_type.h"
 #include "Editor/FormattedStdString.h"
+#include "Editor/GameResource.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
 #include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignEditorText.h"
+#include "CampaignEditor/Town.h"
 #include "Platform/File.h"
 
 namespace {
@@ -265,6 +270,20 @@ void TScenarioStartingBonusWriter::visit(const TScenarioBonusResource& bonus)
 
 TScenarioStartingBonusWriter bonusWriter;
 
+// A number out of a file that has a row in one of the editor's tables. The
+// original did not check it, and read beyond the table later.
+i32 checkIndex(i32 index, i32 numRows)
+{
+    if (index < 0 || index >= numRows)
+        throw TCampaignDocLoadFailure();
+    return index;
+}
+
+i32 checkHero(i32 hero)
+{
+    return hero == kMostPowerfulHero || hero == kGeneratedHero ? hero : checkIndex(hero, kNumHeroes);
+}
+
 // Read one bonus: its type byte, then the type's fields. Files before
 // version 3 store the artifact in one byte.
 //
@@ -282,39 +301,39 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, i32 ver
     auto_ptr<TScenarioStartingBonus> pBonus;
     switch (type) {
     case eBonusSpell: {
-        i32 hero = readValue<i16>(iStream);
-        i32 spell = readValue<i8>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
+        i32 spell = checkIndex(readValue<i8>(iStream), kNumSpells);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSpell(hero, spell));
         break;
     }
     case eBonusCreature: {
-        i32 hero = readValue<i16>(iStream);
-        i32 creature = readValue<i16>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
+        i32 creature = checkIndex(readValue<i16>(iStream), kNumCreatureAndSiegeWeaponTypes);
         i32 count = readValue<i16>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusCreature(hero, TCreatureStack(TCreatureType(creature), count)));
         break;
     }
     case eBonusBuilding: {
-        i32 building = readValue<i8>(iStream);
+        i32 building = checkIndex(readValue<i8>(iStream), kNumBuildings);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusBuilding(building));
         break;
     }
     case eBonusArtifact: {
-        i32 hero = readValue<i16>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
         i32 artifact = version >= CAMPAIGN_FORMAT_ROE
             ? static_cast<i32>(readValue<i16>(iStream))
             : static_cast<i32>(readValue<i8>(iStream));
-        pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusArtifact(hero, artifact));
+        pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusArtifact(hero, checkIndex(artifact, kNumArtifacts)));
         break;
     }
     case eBonusSpellScroll: {
-        i32 hero = readValue<i16>(iStream);
-        i32 spell = readValue<i8>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
+        i32 spell = checkIndex(readValue<i8>(iStream), kNumSpells);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSpellScroll(hero, spell));
         break;
     }
     case eBonusPrimarySkill: {
-        i32 hero = readValue<i16>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
         TArray<u32, kNumPrimarySkills> skills;
         for (i32 i = 0; i < kNumPrimarySkills; i++)
             skills[i] = readValue<i8>(iStream);
@@ -322,14 +341,16 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, i32 ver
         break;
     }
     case eBonusSecondarySkill: {
-        i32 hero = readValue<i16>(iStream);
-        i32 skill = readValue<i8>(iStream);
-        i32 level = readValue<i8>(iStream);
+        i32 hero = checkHero(readValue<i16>(iStream));
+        i32 skill = checkIndex(readValue<i8>(iStream), kNumSecSkills);
+        i32 level = eMasteryBasic + checkIndex(readValue<i8>(iStream) - eMasteryBasic, kNumMasteries);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSecondarySkill(hero, skill, level));
         break;
     }
     default: {
         i32 resource = readValue<i8>(iStream);
+        if (resource != kWoodAndOre && resource != kRareResources)
+            checkIndex(resource, kNumGameResourceTypes);
         i32 amount = readValue<i32>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusResource(resource, amount));
         break;
@@ -393,21 +414,21 @@ TScenarioStartingOptionsWriter optionsWriter;
 
 // One crossover choice as a campaign file stores it: the player byte, then
 // the scenario byte.
-inline TScenarioOptionsCrossoverScenario::TChoice readCrossoverChoice(TRawIStream& stream)
+inline TScenarioOptionsCrossoverScenario::TChoice readCrossoverChoice(TRawIStream& stream, i32 numScenarios)
 {
-    i32 player = readValue<i8>(stream);
-    return TScenarioOptionsCrossoverScenario::TChoice(readValue<i8>(stream), player);
+    i32 player = checkIndex(readValue<i8>(stream), kNumPlayers);
+    return TScenarioOptionsCrossoverScenario::TChoice(checkIndex(readValue<i8>(stream), numScenarios), player);
 }
 
 // Read a scenario's starting options, or none.
-auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32 version)
+auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32 version, i32 numScenarios)
 {
     i32 type = readValue<i8>(iStream);
     auto_ptr<TScenarioStartingOptions> pOptions;
     if (type != eOptionsNone) {
         switch (type) {
         case eOptionsBonus: {
-            i32 player = readValue<i8>(iStream);
+            i32 player = checkIndex(readValue<i8>(iStream), kNumPlayers);
             u32 numBonuses = readValue<i8>(iStream);
             vector<TStartingBonusPtr> bonuses;
             bonuses.reserve(numBonuses);
@@ -421,7 +442,7 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32
             vector<TScenarioOptionsCrossoverScenario::TChoice> choices;
             choices.reserve(numChoices);
             for (u32 i = 0; i < numChoices; i++) {
-                choices.push_back(readCrossoverChoice(iStream));
+                choices.push_back(readCrossoverChoice(iStream, numScenarios));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsCrossoverScenario(choices));
             break;
@@ -431,8 +452,11 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32
             vector<TScenarioOptionsStartingHero::TChoice> choices;
             choices.reserve(numChoices);
             for (u32 i = 0; i < numChoices; i++) {
-                i32 player = readValue<i8>(iStream);
-                choices.push_back(TScenarioOptionsStartingHero::TChoice(readValue<i16>(iStream), player));
+                i32 player = checkIndex(readValue<i8>(iStream), kNumPlayers);
+                i32 hero = readValue<i16>(iStream);
+                if (hero != TScenarioOptionsStartingHero::kRandomHero)
+                    checkIndex(hero, kNumHeroes);
+                choices.push_back(TScenarioOptionsStartingHero::TChoice(hero, player));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsStartingHero(choices));
             break;
@@ -473,7 +497,7 @@ void TScenarioRecord::read(TRawIStream& iStream, i32 version)
         fill(m_prerequisites.begin(), m_prerequisites.end(), false);
     }
     if (version >= CAMPAIGN_FORMAT_SCENARIO_OPTIONS) {
-        m_regionColor = readValue<i8>(iStream);
+        m_regionColor = checkIndex(readValue<i8>(iStream), kNumPlayers);
         m_difficulty = readValue<i8>(iStream);
         iStream >> m_regionDesc;
         bool hasPrologue = readValue<i8>(iStream) != 0;
@@ -491,7 +515,7 @@ void TScenarioRecord::read(TRawIStream& iStream, i32 version)
             iStream >> *m_pEpilogue;
         }
         m_crossover.read(iStream, version);
-        m_pStartingOptions = readStartingOptions(iStream, version);
+        m_pStartingOptions = readStartingOptions(iStream, version, m_prerequisites.size());
     } else {
         m_regionColor = 0;
         m_difficulty = TScenario::eDifficultyNormal;
@@ -717,6 +741,14 @@ pair<TCampaign, i32> loadCampaign(streambuf* pStreamBuf)
             if (record.m_pEpilogue.get() != NULL)
                 rScenario.setEpilogue(record.m_pEpilogue);
             rScenario.setCrossover(record.m_crossover);
+            const TScenarioOptionsCrossoverScenario* pCrossover =
+                dynamic_cast<const TScenarioOptionsCrossoverScenario*>(record.m_pStartingOptions.get());
+            if (pCrossover != NULL) {
+                for (const TScenarioOptionsCrossoverScenario::TChoice& choice : pCrossover->getChoices()) {
+                    if (records[choice.getScenario()].m_mapFileName.empty())
+                        throw TCampaignDocLoadFailure();
+                }
+            }
             if (record.m_pStartingOptions.get() != NULL)
                 pCampaign->setScenarioStartingOptions(scenario, record.m_pStartingOptions);
         }
