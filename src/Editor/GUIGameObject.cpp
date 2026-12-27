@@ -1,12 +1,10 @@
-// The editor's map objects. The objects draw into a 16-bit DIB section
-// clipped by the device context's clip box, and mark a customized object
-// with a check mark bitmap.
-#include "Editor/stdafx.h"
+// The editor's map objects. The objects draw into a 16-bit picture, inside
+// the rectangle that is being painted, and mark a customized object with a
+// check mark.
 #include "Editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>
-#include <stdlib.h>
 #include <bitset>
 #include <memory>
 
@@ -19,55 +17,35 @@
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "town_type.h"
-#include "Uncopyable.h"
+#include "Platform/Random.h"
 #include "Editor/BlackBox.h"
 #include "Editor/Colors.h"
-#include "Editor/DIBSection.h"
 #include "Editor/Event.h"
 #include "Editor/GameMap.h"
 #include "Editor/Generator.h"
 #include "Editor/GUIGameObject.h"
 #include "Editor/Hero.h"
-#include "Editor/MemoryDC.h"
 #include "Editor/Monster.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ObjectSprites.h"
 #include "Editor/QuestGuard.h"
-#include "Editor/resource.h"
 #include "Editor/SeersHut.h"
+#include "Editor/T16bppBitmap.h"
 #include "Editor/Tile.h"
 #include "Editor/Town.h"
 
 namespace {
 // The check mark drawn in the top right corner of a customized object's
-// location cell: a bitmap resource, the small one at the smallest zoom,
-// and its size. Each is loaded on first use.
-class TCheckMarkBmp : public CBitmap, private TUncopyable {
-public:
-    TCheckMarkBmp(bool bSmall);
+// location cell, the small one at the smallest zoom.
+T16bppBitmap checkMarkBmp;
+T16bppBitmap smallCheckMarkBmp;
 
-    static TCheckMarkBmp& getCheckMark()
-    {
-        static TCheckMarkBmp checkMark(false);
-        return checkMark;
-    }
-    static TCheckMarkBmp& getSmallCheckMark()
-    {
-        static TCheckMarkBmp smallCheckMark(true);
-        return smallCheckMark;
-    }
-    static TCheckMarkBmp& get(TZoom zoom) { return zoom == eZoom25 ? getSmallCheckMark() : getCheckMark(); }
-
-    CSize m_size;
-};
-
-// Load the bitmap and keep its size.
-TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
+const T16bppBitmap& getCheckMark(TZoom zoom)
 {
-    BITMAP bitmap;
-    if (!LoadBitmap(bSmall ? IDB_CHECK_MARK_SMALL : IDB_CHECK_MARK) || !GetObject(sizeof(bitmap), &bitmap))
-        throw TRuntimeError();
-    m_size = CSize(bitmap.bmWidth, bitmap.bmHeight);
+    const T16bppBitmap& checkMark = zoom == eZoom25 ? smallCheckMarkBmp : checkMarkBmp;
+    if (checkMark.getWidth() == 0)
+        throw TRuntimeError("The check mark of customized objects is not loaded");
+    return checkMark;
 }
 
 // Draw a frame of a sprite, scaled to the zoom, with its last pixel at
@@ -80,8 +58,8 @@ TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
 //     |                     |
 //     +---------------------@   @ = (x, y), the last pixel of the
 //                                   object's location cell
-void drawSprite(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pDestBmp, i32 x, i32 y,
-                const CRect& destClipRect, TZoom zoom)
+void drawSprite(const CSprite* pSprite, u32 frameNum, T16bppBitmap* pDestBmp, i32 x, i32 y,
+                const TPixelExtent& destClip, TZoom zoom)
 {
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -89,14 +67,14 @@ void drawSprite(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pDestBmp
     i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
-    zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClipRect.left, y - destClipRect.top,
-                             pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                             destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(), 0);
+    zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClip.left(), y - destClip.top(),
+                             pDestBmp->getLine(destClip.top()) + destClip.left(),
+                             destClip.width(), destClip.height(), pDestBmp->getPitch(), 0);
 }
 
 // The same, with the sprite's flag colour in the player's colour.
-void drawSprite(const CSprite* pSprite, u32 frameNum, TPlayer player, T16bppDIBSection* pDestBmp, i32 x,
-                i32 y, const CRect& destClipRect, TZoom zoom)
+void drawSprite(const CSprite* pSprite, u32 frameNum, TPlayer player, T16bppBitmap* pDestBmp, i32 x,
+                i32 y, const TPixelExtent& destClip, TZoom zoom)
 {
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -104,21 +82,21 @@ void drawSprite(const CSprite* pSprite, u32 frameNum, TPlayer player, T16bppDIBS
     i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
-    zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClipRect.left, y - destClipRect.top,
-                             pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                             destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(),
+    zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClip.left(), y - destClip.top(),
+                             pDestBmp->getLine(destClip.top()) + destClip.left(),
+                             destClip.width(), destClip.height(), pDestBmp->getPitch(),
                              akPlayerColor[player + 1]);
 }
 
 // The sprite's shadow, placed as drawSprite places the sprite.
-void drawSpriteShadow(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pDestBmp, i32 x, i32 y,
-                      const CRect& destClipRect, TZoom zoom)
+void drawSpriteShadow(const CSprite* pSprite, u32 frameNum, T16bppBitmap* pDestBmp, i32 x, i32 y,
+                      const TPixelExtent& destClip, TZoom zoom)
 {
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
-    assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(static_cast<u32>(destClipRect.Width()) <= pDestBmp->getWidth());
-    assert(static_cast<u32>(destClipRect.Height()) <= pDestBmp->getHeight());
+    assert(destClip.right() >= destClip.left() && destClip.bottom() >= destClip.top());
+    assert(static_cast<u32>(destClip.width()) <= pDestBmp->getWidth());
+    assert(static_cast<u32>(destClip.height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -126,10 +104,10 @@ void drawSpriteShadow(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pD
     i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
-    zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, 0, 0, width, height, x - destClipRect.left,
-                                   y - destClipRect.top,
-                                   pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                                   destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch());
+    zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, 0, 0, width, height, x - destClip.left(),
+                                   y - destClip.top(),
+                                   pDestBmp->getLine(destClip.top()) + destClip.left(),
+                                   destClip.width(), destClip.height(), pDestBmp->getPitch());
 }
 
 // Draw one cell of a sprite, counted from its bottom right cell, with the
@@ -144,7 +122,7 @@ void drawSpriteShadow(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pD
 //
 //     cell 1,0 is read from srcX = width - 2 * tile, srcY = height - tile
 void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
-                    T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
+                    T16bppBitmap* pDestBmp, i32 x, i32 y, const TPixelExtent& destClip, TZoom zoom)
 {
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -156,21 +134,21 @@ void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
     i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
-    zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
-                             y - destClipRect.top,
-                             pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                             destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(), 0);
+    zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClip.left(),
+                             y - destClip.top(),
+                             pDestBmp->getLine(destClip.top()) + destClip.left(),
+                             destClip.width(), destClip.height(), pDestBmp->getPitch(), 0);
 }
 
 // The shadow of one cell, as drawSpriteCell draws the cell.
 void drawSpriteCellShadow(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
-                          T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
+                          T16bppBitmap* pDestBmp, i32 x, i32 y, const TPixelExtent& destClip, TZoom zoom)
 {
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
-    assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(static_cast<u32>(destClipRect.Width()) <= pDestBmp->getWidth());
-    assert(static_cast<u32>(destClipRect.Height()) <= pDestBmp->getHeight());
+    assert(destClip.right() >= destClip.left() && destClip.bottom() >= destClip.top());
+    assert(static_cast<u32>(destClip.width()) <= pDestBmp->getWidth());
+    assert(static_cast<u32>(destClip.height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -182,15 +160,15 @@ void drawSpriteCellShadow(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 c
     i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
-    zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
-                                   y - destClipRect.top,
-                                   pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                                   destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch());
+    zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClip.left(),
+                                   y - destClip.top(),
+                                   pDestBmp->getLine(destClip.top()) + destClip.left(),
+                                   destClip.width(), destClip.height(), pDestBmp->getPitch());
 }
 
 // One cell, with the sprite's flag colour in the player's colour.
 void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
-                    TPlayer player, T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
+                    TPlayer player, T16bppBitmap* pDestBmp, i32 x, i32 y, const TPixelExtent& destClip, TZoom zoom)
 {
     u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
@@ -202,10 +180,10 @@ void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
     i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
-    zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
-                             y - destClipRect.top,
-                             pDestBmp->getLine(destClipRect.top) + destClipRect.left,
-                             destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(),
+    zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClip.left(),
+                             y - destClip.top(),
+                             pDestBmp->getLine(destClip.top()) + destClip.left(),
+                             destClip.width(), destClip.height(), pDestBmp->getPitch(),
                              akPlayerColor[player + 1]);
 }
 
@@ -267,17 +245,17 @@ class TGUISpecializedObject : public TGUIGameObject {
 public:
     TGUISpecializedObject(const TObjectType& objType);
 
-    virtual void draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                       TZoom zoom) const;
-    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                          T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                          T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual bool hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 protected:
-    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                    T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 };
 
@@ -287,25 +265,27 @@ TGUISpecializedObject::TGUISpecializedObject(const TObjectType& objType) : TGame
 
 // The sprite, then a customized object's check mark; drawCell draws the
 // mark with the location cell.
-void TGUISpecializedObject::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUISpecializedObject::draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                  TZoom zoom) const
 {
     assert(zoom >= 0 && zoom < kNumZooms);
-    drawSpriteImpl(frameNum, pDC, pDestBmp, x, y, zoom);
+    drawSpriteImpl(frameNum, clip, pDestBmp, x, y, zoom);
     if (isCustomized()) {
-        TCheckMarkBmp& checkMark = TCheckMarkBmp::get(zoom);
-        drawTransparentBitmap(pDC, &checkMark, x - checkMark.m_size.cx + 1, y - akZoomTraits[zoom].m_tileSize + 1);
+        const T16bppBitmap& checkMark = getCheckMark(zoom);
+        drawTransparentBitmap(pDestBmp, clip, checkMark, x - checkMark.getWidth() + 1,
+                              y - akZoomTraits[zoom].m_tileSize + 1);
     }
 }
 
-void TGUISpecializedObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                     T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUISpecializedObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                     T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(zoom >= 0 && zoom < kNumZooms);
-    drawSpriteCellImpl(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+    drawSpriteCellImpl(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
     if (cellX == 0 && cellY == 0 && isCustomized()) {
-        TCheckMarkBmp& checkMark = TCheckMarkBmp::get(zoom);
-        drawTransparentBitmap(pDC, &checkMark, x - checkMark.m_size.cx + 1, y - akZoomTraits[zoom].m_tileSize + 1);
+        const T16bppBitmap& checkMark = getCheckMark(zoom);
+        drawTransparentBitmap(pDestBmp, clip, checkMark, x - checkMark.getWidth() + 1,
+                              y - akZoomTraits[zoom].m_tileSize + 1);
     }
 }
 
@@ -316,23 +296,24 @@ bool TGUISpecializedObject::hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) cons
         return true;
     if (!isCustomized())
         return false;
-    TCheckMarkBmp& checkMark = TCheckMarkBmp::get(zoom);
-    i32 bmpX = checkMark.m_size.cx - x - 1;
+    const T16bppBitmap& checkMark = getCheckMark(zoom);
+    i32 width = checkMark.getWidth();
+    i32 height = checkMark.getHeight();
+    i32 bmpX = width - x - 1;
     i32 bmpY = akZoomTraits[zoom].m_tileSize - y - 1;
-    return bmpX >= 0 && bmpX < checkMark.m_size.cx && bmpY >= 0 && bmpY < checkMark.m_size.cy
-           && !isTransparentPixel(&checkMark, bmpX, bmpY);
+    return bmpX >= 0 && bmpX < width && bmpY >= 0 && bmpY < height && !isTransparentPixel(checkMark, bmpX, bmpY);
 }
 
-void TGUISpecializedObject::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x,
+void TGUISpecializedObject::drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x,
                                            i32 y, TZoom zoom) const
 {
-    TGUIGameObject::draw(frameNum, pDC, pDestBmp, x, y, zoom);
+    TGUIGameObject::draw(frameNum, clip, pDestBmp, x, y, zoom);
 }
 
 void TGUISpecializedObject::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY,
-                                               CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+                                               const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
-    TGUIGameObject::drawCell(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+    TGUIGameObject::drawCell(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
 }
 
 bool TGUISpecializedObject::hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const
@@ -347,19 +328,19 @@ class TGUIBasicHero : public TGUISpecializedObject {
 public:
     TGUIBasicHero(const TObjectType& objType);
 
-    virtual void drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                             TZoom zoom) const;
-    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isAnimated() const;
     virtual bool isOwnable() const { return true; }
 
 protected:
-    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                    T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 private:
@@ -371,49 +352,41 @@ TGUIBasicHero::TGUIBasicHero(const TObjectType& objType) : TGameObject(objType),
 {
 }
 
-void TGUIBasicHero::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUIBasicHero::drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                TZoom zoom) const
 {
-    TGUIGameObject::drawShadow(frameNum, pDC, pDestBmp, x, y, zoom);
+    TGUIGameObject::drawShadow(frameNum, clip, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteShadow(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSpriteShadow(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUIBasicHero::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                   T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUIBasicHero::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                   T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
-    TGUIGameObject::drawCellShadow(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+    TGUIGameObject::drawCellShadow(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
+    if (!isEmpty(clip))
         drawSpriteCellShadow(pFlagSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y,
-                             clipRect, zoom);
+                             clip, zoom);
 }
 
-void TGUIBasicHero::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUIBasicHero::drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                    TZoom zoom) const
 {
-    TGUISpecializedObject::drawSpriteImpl(frameNum, pDC, pDestBmp, x, y, zoom);
+    TGUISpecializedObject::drawSpriteImpl(frameNum, clip, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSprite(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSprite(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUIBasicHero::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                       T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUIBasicHero::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                       T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
-    TGUISpecializedObject::drawSpriteCellImpl(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+    TGUISpecializedObject::drawSpriteCellImpl(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteCell(pFlagSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect,
+    if (!isEmpty(clip))
+        drawSpriteCell(pFlagSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clip,
                        zoom);
 }
 
@@ -585,19 +558,19 @@ public:
 
     virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
-    virtual void drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                             TZoom zoom) const;
-    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isAnimated() const;
     virtual bool isOwnable() const { return true; }
 
 protected:
-    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                    T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 private:
@@ -628,30 +601,24 @@ std::auto_ptr<TGameObject> TGUITown::clone() const
     return std::auto_ptr<TGameObject>(new TGUITown(*this));
 }
 
-void TGUITown::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUITown::drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                           TZoom zoom) const
 {
-    assert(pDC != NULL);
     assert(pDestBmp != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteShadow(pSprite, getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSpriteShadow(pSprite, getAnimOffset() + frameNum, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUITown::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                              T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUITown::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                              T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDestBmp != NULL);
-    assert(pDC != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteCellShadow(pSprite, getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSpriteCellShadow(pSprite, getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clip, zoom);
 }
 
 TColor TGUITown::miniMapColor(TTerrainType terrainType) const
@@ -667,30 +634,24 @@ bool TGUITown::isAnimated() const
     return pSprite->GetNumFrames() > 1;
 }
 
-void TGUITown::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUITown::drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                               TZoom zoom) const
 {
     assert(pDestBmp != NULL);
-    assert(pDC != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSprite(pSprite, getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSprite(pSprite, getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clip, zoom);
 }
 
-void TGUITown::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                  T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUITown::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                  T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDestBmp != NULL);
-    assert(pDC != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteCell(pSprite, getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y, clipRect,
+    if (!isEmpty(clip))
+        drawSpriteCell(pSprite, getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y, clip,
                        zoom);
 }
 
@@ -819,10 +780,10 @@ public:
     virtual bool isOwnable() const;
 
 protected:
-    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                    T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
 };
 
 template <class T>
@@ -869,27 +830,23 @@ bool TGUIOwnableSpecializedObject<T>::isOwnable() const
 }
 
 template <class T>
-void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp,
+void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp,
                                                      i32 x, i32 y, TZoom zoom) const
 {
     TObjectSpritePtr pSprite(getObjectType());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSprite(pSprite.get(), getAnimOffset() + frameNum, this->getOwner(), pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSprite(pSprite.get(), getAnimOffset() + frameNum, this->getOwner(), pDestBmp, x, y, clip, zoom);
 }
 
 template <class T>
 void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(u32 frameNum, u32 cellX,
-                                                         u32 cellY, CDC* pDC, T16bppDIBSection* pDestBmp,
+                                                         u32 cellY, const TPixelExtent& clip, T16bppBitmap* pDestBmp,
                                                          i32 x, i32 y, TZoom zoom) const
 {
     TObjectSpritePtr pSprite(getObjectType());
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
+    if (!isEmpty(clip))
         drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, this->getOwner(), pDestBmp, x, y,
-                       clipRect, zoom);
+                       clip, zoom);
 }
 
 // A creature generator: drawn, coloured and edited as an ownable object
@@ -901,10 +858,10 @@ public:
 
     virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
-    virtual void draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                       TZoom zoom) const;
-    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                          T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                          T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isOwnable() const { return _isOwnable(); }
 
@@ -934,22 +891,22 @@ std::auto_ptr<TGameObject> TGUIGenerator::clone() const
     return std::auto_ptr<TGameObject>(new TGUIGenerator(*this));
 }
 
-void TGUIGenerator::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUIGenerator::draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                          TZoom zoom) const
 {
     if (_isOwnable())
-        TGUIOwnableSpecializedObject<TGenerator>::draw(frameNum, pDC, pDestBmp, x, y, zoom);
+        TGUIOwnableSpecializedObject<TGenerator>::draw(frameNum, clip, pDestBmp, x, y, zoom);
     else
-        TGUISpecializedObject::draw(frameNum, pDC, pDestBmp, x, y, zoom);
+        TGUISpecializedObject::draw(frameNum, clip, pDestBmp, x, y, zoom);
 }
 
-void TGUIGenerator::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                             T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUIGenerator::drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                             T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     if (_isOwnable())
-        TGUIOwnableSpecializedObject<TGenerator>::drawCell(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+        TGUIOwnableSpecializedObject<TGenerator>::drawCell(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
     else
-        TGUISpecializedObject::drawCell(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
+        TGUISpecializedObject::drawCell(frameNum, cellX, cellY, clip, pDestBmp, x, y, zoom);
 }
 
 TColor TGUIGenerator::miniMapColor(TTerrainType terrainType) const
@@ -1027,12 +984,18 @@ TMiniMapTypeFlags::TMiniMapTypeFlags()
 }
 }
 
+void setCheckMarks(const T16bppBitmap& checkMark, const T16bppBitmap& smallCheckMark)
+{
+    checkMarkBmp = checkMark;
+    smallCheckMarkBmp = smallCheckMark;
+}
+
 // Each object, and each copy, starts its animation at a random frame.
-TGUIGameObject::TGUIGameObject(const TObjectType& objType) : TGameObject(objType), _m_animOffset(rand())
+TGUIGameObject::TGUIGameObject(const TObjectType& objType) : TGameObject(objType), _m_animOffset(platform::msvcRand())
 {
 }
 
-TGUIGameObject::TGUIGameObject(const TGUIGameObject& other) : TGameObject(other), _m_animOffset(rand())
+TGUIGameObject::TGUIGameObject(const TGUIGameObject& other) : TGameObject(other), _m_animOffset(platform::msvcRand())
 {
 }
 
@@ -1042,56 +1005,44 @@ bool TGUIGameObject::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSeco
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
 }
 
-void TGUIGameObject::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUIGameObject::draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                           TZoom zoom) const
 {
-    assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSprite(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSprite(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUIGameObject::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+void TGUIGameObject::drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const
 {
-    assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteShadow(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSpriteShadow(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUIGameObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                              T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUIGameObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                              T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
-    assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect, zoom);
+    if (!isEmpty(clip))
+        drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clip, zoom);
 }
 
-void TGUIGameObject::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
+void TGUIGameObject::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                    T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
-    assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
-    CRect clipRect;
-    i32 region = pDC->GetClipBox(&clipRect);
-    if (region != ERROR && region != NULLREGION)
-        drawSpriteCellShadow(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect,
+    if (!isEmpty(clip))
+        drawSpriteCellShadow(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clip,
                              zoom);
 }
 

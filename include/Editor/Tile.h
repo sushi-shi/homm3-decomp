@@ -4,7 +4,6 @@
 #define HOMM3_EDITOR_TILE_H
 
 #include "fixed_ints.h"
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 class CSprite;

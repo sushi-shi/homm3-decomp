@@ -3,7 +3,8 @@
 // and the row pitch to its derived classes; its assignment reallocates
 // through them and copies the pixels. TBitmap allocates with operator new
 // and pads rows to four bytes. T16bppBitmapBase adds the 16-bit RGB 5:5:5
-// format and fills and tints rectangles of it.
+// format and fills and tints rectangles of it. T16bppBitmap is the picture
+// itself, which the map windows draw and show.
 //
 //     _m_pPixels
 //     |
@@ -21,6 +22,7 @@
 
 #include "fixed_ints.h"
 #include "exceptions.h"
+#include "Point.h"
 
 template <class TPixel>
 class TBitmapBase {
@@ -42,6 +44,7 @@ public:
     TPixel* getPixels() { return _m_pPixels; }
     // The first pixel of row y.
     TPixel* getLine(i32 y) { return (TPixel*)((u8*)_m_pPixels + y * _m_pitch); }
+    const TPixel* getLine(i32 y) const { return (const TPixel*)((const u8*)_m_pPixels + y * _m_pitch); }
 
     void create(u32 width, u32 height);
     void destroy();
@@ -329,5 +332,34 @@ public:
         }
     }
 };
+
+// A picture with a copy constructor: a copy has pixels of its own.
+class T16bppBitmap : public T16bppBitmapBase<u32> {
+public:
+    T16bppBitmap() {}
+    T16bppBitmap(u32 width, u32 height) { create(width, height); }
+    T16bppBitmap(const T16bppBitmap& other) : T16bppBitmapBase<u32>() { *this = other; }
+
+    T16bppBitmap& operator=(const T16bppBitmap& other)
+    {
+        TBitmapBase<u16>::operator=(other);
+        return *this;
+    }
+};
+
+// A rectangle of a picture's pixels, such as the part of the map window
+// that has to be painted.
+typedef TExtent<i32, i32> TPixelExtent;
+
+inline bool isEmpty(const TPixelExtent& extent)
+{
+    return extent.width() <= 0 || extent.height() <= 0;
+}
+
+// A picture's top-left pixel has its transparent colour. Draw the others
+// with the picture's top-left corner at (x, y), as far as they lie in the
+// clip rectangle.
+void drawTransparentBitmap(T16bppBitmap* pDest, const TPixelExtent& clip, const T16bppBitmap& bitmap, i32 x, i32 y);
+bool isTransparentPixel(const T16bppBitmap& bitmap, i32 x, i32 y);
 
 #endif
