@@ -16,6 +16,7 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Resources.h"
 #include "CampaignEditor/resource.h"
+#include "Platform/File.h"
 
 using namespace dialogs;
 
@@ -305,9 +306,9 @@ i32 main(i32 argc, char** argv)
         return 1;
     const TResourceManagerSession resourceManager;
     InitializeTraitsTables();
-    const std::string path = workFolder + "/Campaign.h3c";
+    const std::string path = platform::gamePathOf(workFolder) + "/Campaign.h3c";
     i32 scenario = -1;
-    for (const TOpenCampaign& shipped : openShippedCampaigns(platform::host::dataRoot() + "/Data/")) {
+    for (const TOpenCampaign& shipped : openShippedCampaigns(platform::gamePathOf(platform::host::dataRoot()) + "/Data/")) {
         scenario = findScenario(shipped.m_campaign);
         if (scenario != -1) {
             printf("%s, scenario %d\n", shipped.m_name.c_str(), scenario);
@@ -328,5 +329,10 @@ i32 main(i32 argc, char** argv)
     } catch (const std::exception& error) {
         check(false, error.what());
     }
-    return verdict("window") != 0 || g_failed != 0;
+    // The checks of shipped_campaigns.h are counted there.
+    if (g_failed != 0) {
+        printf("%d campaigns failed\n", g_failed);
+        return 1;
+    }
+    return verdict("window");
 }

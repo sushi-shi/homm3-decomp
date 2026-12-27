@@ -4,7 +4,6 @@
 #include <string.h>
 
 #include <algorithm>
-#include <filesystem>
 #include <sstream>
 
 #include <zlib.h>
@@ -29,8 +28,10 @@ bool check(bool passed, const std::string& name, const std::string& what)
 
 std::string readBytes(const std::string& path)
 {
-    std::string data(std::filesystem::file_size(path), '\0');
     FILE* file = platform::openFile(path.c_str(), "rb");
+    fseek(file, 0, SEEK_END);
+    std::string data(static_cast<size_t>(ftell(file)), '\0');
+    rewind(file);
     data.resize(fread(&data[0], 1, data.size(), file));
     fclose(file);
     return data;

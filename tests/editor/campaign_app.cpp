@@ -35,6 +35,7 @@
 #include "CampaignEditor/ScenarioPropsSheet.h"
 #include "CampaignEditor/Town.h"
 #include "Dialogs/Script.h"
+#include "Platform/File.h"
 #include "Platform/Folder.h"
 
 using namespace dialogs;
@@ -95,8 +96,10 @@ void chooseData(Dialog& dialog, i32 id, intptr_t data)
 
 // Files are asked for in the library's own dialog, which has no window
 // system to ask.
-void answerFile(Script& script, const std::string& path)
+// A name, or a path from the top, which is typed as the system writes it.
+void answerFile(Script& script, const std::string& name)
 {
+    const std::string path = name[0] == '/' ? platform::systemPathOf(name) : name;
     script.then([path](Dialog& front) {
         for (Control* control : front.children())
             if (control->kind() == Kind::Edit)
@@ -718,7 +721,7 @@ bool findRegion(const View& view, const std::string& name, i32& x, i32& y)
 
 void testCommands(const std::string& dataFolder)
 {
-    const std::string maps = platform::host::userRoot() + "/Maps/";
+    const std::string maps = platform::gamePathOf(platform::host::userRoot()) + "/Maps/";
     const std::string gem = g_workFolder + "/Gem.h3c";
     const std::string wrong = g_workFolder + "/wrong.h3c";
     std::string gemData;
@@ -777,7 +780,7 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_SAVE);
     answerFile(script, "Mine");
     then([&] {
-        check(std::filesystem::exists(maps + "Mine.h3c"), "it lies in the player's Maps, with its extension");
+        check(platform::fileExists((maps + "Mine.h3c").c_str()), "it lies in the player's Maps, with its extension");
         checkEqual(frame.title(), "Mine.h3c" + appTitle, "its name is in the title");
         checkEqual(frame.state(ID_FILE_MRU_FILE1).text, "&1 Mine.h3c", "and among the recent files");
         check(!doc.IsModified(), "it is saved");
@@ -832,7 +835,7 @@ void testCommands(const std::string& dataFolder)
     // --- The maps and the texts of the campaign, out and in
     command(ID_FILE_EXPORT_SCENARIO_MAPS);
     then([&] {
-        const std::string original = readBytes(platform::host::dataRoot() + "/Maps/Brave New World.h3m");
+        const std::string original = readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");
         check(readBytes(maps + "Brave New World.h3m") == original, "the campaign's map is the file as it was");
         check(readBytes(g_workFolder + "/exported.h3m") == original, "as the one from the dialog");
     });
@@ -871,7 +874,7 @@ void testCommands(const std::string& dataFolder)
     });
     command(ID_FILE_SAVE_AS);
     answerFile(script, "Mine");
-    then([&] { check(std::filesystem::exists(g_workFolder + "/Mine.h3c"), "Save As begins in the campaign's folder"); });
+    then([&] { check(platform::fileExists((g_workFolder + "/Mine.h3c").c_str()), "Save As begins in the campaign's folder"); });
     command(ID_FILE_SAVE_AS);
     answerFile(script, gem);
     answer(script, IDYES, "already exists");
@@ -918,15 +921,15 @@ i32 main(i32 argc, char** argv)
         printf("skipped: name an installed game (HOMM3_DATA) to edit its campaigns\n");
         return 77;
     }
-    g_workFolder = argv[2];
-    std::filesystem::remove_all(g_workFolder);
-    std::filesystem::create_directories(g_workFolder);
+    std::filesystem::remove_all(argv[2]);
+    std::filesystem::create_directories(argv[2]);
+    g_workFolder = platform::gamePathOf(argv[2]);
     if (!platform::host::startupEditor())
         return 1;
     const TResourceManagerSession resourceManager;
     InitializeTraitsTables();
     const std::string kind = argv[1];
-    const std::string dataFolder = platform::host::dataRoot() + "/Data/";
+    const std::string dataFolder = platform::gamePathOf(platform::host::dataRoot()) + "/Data/";
     if (kind == "unchanged") {
         testUnchanged(dataFolder);
         testForeignValues(dataFolder);
@@ -937,5 +940,10 @@ i32 main(i32 argc, char** argv)
     } else {
         check(false, "there is no test " + kind);
     }
-    return verdict(argv[1]) != 0 || g_failed != 0;
+    // The checks of shipped_campaigns.h are counted there.
+    if (g_failed != 0) {
+        printf("%d campaigns failed\n", g_failed);
+        return 1;
+    }
+    return verdict(argv[1]);
 }
