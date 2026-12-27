@@ -1,69 +1,49 @@
-// The sign properties dialog. DoModal stores the edited message in the sign
-// on OK; the edit control shows it with Windows line breaks.
-#include "Editor/stdafx.h"
+// The sign properties dialog. run() stores the edited message in the sign
+// on OK; the edit shows it with Windows line breaks.
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <assert.h>
 
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/SignPropsDlg.h"
+#include "Editor/StringUtil.h"
 
-TSignPropsDlg::TSignPropsDlg(CWnd* pParent, TSign* pSign)
-    : CDialog(TSignPropsDlg::IDD, pParent),
+TSignPropsDlg::TSignPropsDlg(TSign* pSign)
+    : Dialog(TSignPropsDlg::IDD),
       _m_pSign(pSign),
       _m_bModified(false)
 {
     assert(_m_pSign != NULL);
-    _m_text = _T("");
+    bindText(IDC_SIGN_MESSAGE_EDIT, _m_text);
 }
 
-void TSignPropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 TSignPropsDlg::run()
 {
-    DDX_Control(pDX, IDC_SIGN_MESSAGE_EDIT, _m_messageEdit);
-    DDX_Text(pDX, IDC_SIGN_MESSAGE_EDIT, _m_text);
-}
-
-BEGIN_MESSAGE_MAP(TSignPropsDlg, CDialog)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-i32 TSignPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (result == IDOK)
-        _m_pSign->setText(string(_m_text));
+        _m_pSign->setText(_m_text);
     return result;
 }
 
-BOOL TSignPropsDlg::OnInitDialog()
+void TSignPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_MESSAGE_STATIC)->SetWindowText(SSignPropsDlgText::kMessageStaticStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pSign->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_MESSAGE_STATIC).setText(SSignPropsDlgText::kMessageStaticStr);
     _m_bModified = false;
-    _m_text = _m_pSign->getText().c_str();
-    _m_text.Replace("\n", "\r\n");
-    CDialog::OnInitDialog();
-    _m_messageEdit.LimitText(TSign::s_kMaxTextLen);
-    return TRUE;
+    _m_text = _m_pSign->getText();
+    replaceAll(_m_text, "\n", "\r\n");
+    Dialog::onInit();
+    _m_messageEdit.setLimit(TSign::s_kMaxTextLen);
 }
 
-void TSignPropsDlg::OnOK()
+void TSignPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_text.Replace("\r\n", "\n");
-    _m_bModified = _m_bModified || string(_m_text) != _m_pSign->getText();
-}
-
-int TSignPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pSign->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
+    Dialog::onOK();
+    replaceAll(_m_text, "\r\n", "\n");
+    _m_bModified = _m_bModified || _m_text != _m_pSign->getText();
 }

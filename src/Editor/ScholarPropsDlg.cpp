@@ -1,51 +1,32 @@
 // The scholar's reward dialog. Only the chosen kind's combo is enabled;
-// DoModal stores the reward type and all three choices on OK.
-#include "Editor/stdafx.h"
+// run() stores the reward type and all three choices on OK.
 #include "Editor/common.h"
-#include "terrain.h"
 
+#include "Editor/FormattedStdString.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ScholarPropsDlg.h"
 
-TScholarPropsDlg::TScholarPropsDlg(CWnd* pParent, TScholar* pScholar)
-    : CDialog(TScholarPropsDlg::IDD, pParent),
+TScholarPropsDlg::TScholarPropsDlg(TScholar* pScholar)
+    : Dialog(TScholarPropsDlg::IDD),
       _m_pScholar(pScholar),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_primarySkill(pScholar->getPrimarySkill()),
+      _m_secondarySkill(pScholar->getSecondarySkill()),
+      _m_spell(pScholar->getSpell())
 {
     _m_rewardChoice = -1;
+    bindRadio(IDC_RANDOM_REWARD_RADIO, _m_rewardChoice);
+    onClick(IDC_RANDOM_REWARD_RADIO, &TScholarPropsDlg::OnRewardRadio);
+    onClick(IDC_PRI_SKILL_REWARD_RADIO, &TScholarPropsDlg::OnRewardRadio);
+    onClick(IDC_SEC_SKILL_REWARD_RADIO, &TScholarPropsDlg::OnRewardRadio);
+    onClick(IDC_SPELL_REWARD_RADIO, &TScholarPropsDlg::OnRewardRadio);
 }
 
-void TScholarPropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 TScholarPropsDlg::run()
 {
-    DDX_Control(pDX, IDC_SPELL_REWARD_COMBO, _m_spellCombo);
-    DDX_Control(pDX, IDC_SEC_SKILL_REWARD_COMBO, _m_secondarySkillCombo);
-    DDX_Control(pDX, IDC_PRI_SKILL_REWARD_COMBO, _m_primarySkillCombo);
-    DDX_Radio(pDX, IDC_RANDOM_REWARD_RADIO, _m_rewardChoice);
-}
-
-BEGIN_MESSAGE_MAP(TScholarPropsDlg, CDialog)
-    ON_BN_CLICKED(IDC_RANDOM_REWARD_RADIO, OnRewardRadio)
-    ON_BN_CLICKED(IDC_PRI_SKILL_REWARD_RADIO, OnRewardRadio)
-    ON_BN_CLICKED(IDC_SEC_SKILL_REWARD_RADIO, OnRewardRadio)
-    ON_BN_CLICKED(IDC_SPELL_REWARD_RADIO, OnRewardRadio)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TScholarPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pScholar->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-i32 TScholarPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (result == IDOK) {
         _m_pScholar->setRewardType(TScholar::TRewardType(_m_rewardChoice - 1));
         _m_pScholar->setPrimarySkill(_m_primarySkill);
@@ -58,68 +39,68 @@ i32 TScholarPropsDlg::DoModal()
 // Fill the three combos, each item's data its skill or spell (the spells:
 // school spells not disabled by default), select the scholar's choices and
 // enable the chosen kind's combo.
-BOOL TScholarPropsDlg::OnInitDialog()
+void TScholarPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_REWARD_GROUP)->SetWindowText(SScholarPropsDlgText::kRewardStaticStr);
-    GetDlgItem(IDC_RANDOM_REWARD_RADIO)->SetWindowText(SScholarPropsDlgText::kRandomRewardRadioStr);
-    GetDlgItem(IDC_PRI_SKILL_REWARD_RADIO)->SetWindowText(SScholarPropsDlgText::kPriSkillRewardRadioStr);
-    GetDlgItem(IDC_SEC_SKILL_REWARD_RADIO)->SetWindowText(SScholarPropsDlgText::kSecSkillRewardRadioStr);
-    GetDlgItem(IDC_SPELL_REWARD_RADIO)->SetWindowText(SScholarPropsDlgText::kSpellRewardRadioStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pScholar->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_REWARD_GROUP).setText(SScholarPropsDlgText::kRewardStaticStr);
+    control(IDC_RANDOM_REWARD_RADIO).setText(SScholarPropsDlgText::kRandomRewardRadioStr);
+    control(IDC_PRI_SKILL_REWARD_RADIO).setText(SScholarPropsDlgText::kPriSkillRewardRadioStr);
+    control(IDC_SEC_SKILL_REWARD_RADIO).setText(SScholarPropsDlgText::kSecSkillRewardRadioStr);
+    control(IDC_SPELL_REWARD_RADIO).setText(SScholarPropsDlgText::kSpellRewardRadioStr);
     _m_bModified = false;
     _m_rewardChoice = _m_pScholar->getRewardType() + 1;
     _m_primarySkill = _m_pScholar->getPrimarySkill();
     _m_secondarySkill = _m_pScholar->getSecondarySkill();
     _m_spell = _m_pScholar->getSpell();
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     i32 index;
     for (u32 primarySkill = 0; primarySkill < kNumPrimarySkills; primarySkill++)
-        _m_primarySkillCombo.SetItemData(
-            _m_primarySkillCombo.AddString(THero::s_akPrimarySkillTraits[primarySkill].m_name), primarySkill);
+        _m_primarySkillCombo.setItemData(
+            _m_primarySkillCombo.add(THero::s_akPrimarySkillTraits[primarySkill].m_name), primarySkill);
     index = 0;
-    while (_m_primarySkillCombo.GetItemData(index) != _m_primarySkill)
+    while (_m_primarySkillCombo.itemData(index) != _m_primarySkill)
         index++;
-    _m_primarySkillCombo.SetCurSel(index);
-    _m_primarySkillCombo.EnableWindow(FALSE);
+    _m_primarySkillCombo.select(index);
+    _m_primarySkillCombo.enable(false);
     for (u32 secondarySkill = 0; secondarySkill < kNumSecSkills; secondarySkill++)
-        _m_secondarySkillCombo.SetItemData(
-            _m_secondarySkillCombo.AddString(THero::s_akSecondarySkillTraits[secondarySkill].m_name), secondarySkill);
+        _m_secondarySkillCombo.setItemData(
+            _m_secondarySkillCombo.add(THero::s_akSecondarySkillTraits[secondarySkill].m_name), secondarySkill);
     index = 0;
-    while (_m_secondarySkillCombo.GetItemData(index) != _m_secondarySkill)
+    while (_m_secondarySkillCombo.itemData(index) != _m_secondarySkill)
         index++;
-    _m_secondarySkillCombo.SetCurSel(index);
-    _m_secondarySkillCombo.EnableWindow(FALSE);
+    _m_secondarySkillCombo.select(index);
+    _m_secondarySkillCombo.enable(false);
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
-            _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
+            _m_spellCombo.setItemData(_m_spellCombo.add(akSpellTraits[spell].m_name), spell);
     }
     index = 0;
-    while (_m_spellCombo.GetItemData(index) != _m_spell)
+    while (_m_spellCombo.itemData(index) != _m_spell)
         index++;
-    _m_spellCombo.SetCurSel(index);
-    _m_spellCombo.EnableWindow(FALSE);
+    _m_spellCombo.select(index);
+    _m_spellCombo.enable(false);
     switch (_m_rewardChoice - 1) {
     case TScholar::eRewardPrimarySkill:
-        _m_primarySkillCombo.EnableWindow(TRUE);
+        _m_primarySkillCombo.enable();
         break;
     case TScholar::eRewardSecondarySkill:
-        _m_secondarySkillCombo.EnableWindow(TRUE);
+        _m_secondarySkillCombo.enable();
         break;
     case TScholar::eRewardSpell:
-        _m_spellCombo.EnableWindow(TRUE);
+        _m_spellCombo.enable();
         break;
     }
-    return TRUE;
 }
 
-void TScholarPropsDlg::OnOK()
+void TScholarPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_primarySkill = TPrimarySkill(_m_primarySkillCombo.GetItemData(_m_primarySkillCombo.GetCurSel()));
-    _m_secondarySkill = TSecondarySkill(_m_secondarySkillCombo.GetItemData(_m_secondarySkillCombo.GetCurSel()));
-    _m_spell = SpellID(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_primarySkill = TPrimarySkill(_m_primarySkillCombo.itemData(_m_primarySkillCombo.selected()));
+    _m_secondarySkill = TSecondarySkill(_m_secondarySkillCombo.itemData(_m_secondarySkillCombo.selected()));
+    _m_spell = SpellID(_m_spellCombo.itemData(_m_spellCombo.selected()));
     _m_bModified = _m_bModified || _m_rewardChoice - 1 != _m_pScholar->getRewardType()
                    || _m_primarySkill != _m_pScholar->getPrimarySkill()
                    || _m_secondarySkill != _m_pScholar->getSecondarySkill()
@@ -131,25 +112,25 @@ void TScholarPropsDlg::OnRewardRadio()
 {
     switch (_m_rewardChoice - 1) {
     case TScholar::eRewardPrimarySkill:
-        _m_primarySkillCombo.EnableWindow(FALSE);
+        _m_primarySkillCombo.enable(false);
         break;
     case TScholar::eRewardSecondarySkill:
-        _m_secondarySkillCombo.EnableWindow(FALSE);
+        _m_secondarySkillCombo.enable(false);
         break;
     case TScholar::eRewardSpell:
-        _m_spellCombo.EnableWindow(FALSE);
+        _m_spellCombo.enable(false);
         break;
     }
-    UpdateData(TRUE);
+    takeValues();
     switch (_m_rewardChoice - 1) {
     case TScholar::eRewardPrimarySkill:
-        _m_primarySkillCombo.EnableWindow(TRUE);
+        _m_primarySkillCombo.enable();
         break;
     case TScholar::eRewardSecondarySkill:
-        _m_secondarySkillCombo.EnableWindow(TRUE);
+        _m_secondarySkillCombo.enable();
         break;
     case TScholar::eRewardSpell:
-        _m_spellCombo.EnableWindow(TRUE);
+        _m_spellCombo.enable();
         break;
     }
 }

@@ -4,29 +4,27 @@
 #define HOMM3_EDITOR_HOLYGRAILPROPSDLG_H
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class THolyGrail;
 
-class THolyGrailPropsDlg : public CDialog {
+class THolyGrailPropsDlg : public dialogs::Dialog {
 public:
-    THolyGrailPropsDlg(CWnd* pParent, THolyGrail* pHolyGrail);
+    explicit THolyGrailPropsDlg(THolyGrail* pHolyGrail);
 
-    virtual i32 DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_HOLY_GRAIL_PROPS };
-    CSpinButtonCtrl _m_radiusSpin;
-    CEdit _m_radiusEdit;
+    dialogs::Spin& _m_radiusSpin = get<dialogs::Spin>(IDC_RADIUS_SPIN);
+    dialogs::Edit& _m_radiusEdit = get<dialogs::Edit>(IDC_RADIUS_EDIT);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg void OnKillFocusRadiusEdit();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnKillFocusRadiusEdit();
 
 private:
     THolyGrail* _m_pHolyGrail;

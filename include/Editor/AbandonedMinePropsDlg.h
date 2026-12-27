@@ -6,42 +6,41 @@
 #include <bitset>
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameResource.h"
 #include "Editor/resource.h"
 
 class TAbandonedMine;
 
-class TAbandonedMinePropsDlg : public CDialog {
+class TAbandonedMinePropsDlg : public dialogs::Dialog {
 public:
-    TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pMine);
+    explicit TAbandonedMinePropsDlg(TAbandonedMine* pMine);
 
-    virtual i32 DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_ABANDONED_MINE_PROPS };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnRes2Check();
-    afx_msg void OnRes3Check();
-    afx_msg void OnRes4Check();
-    afx_msg void OnRes5Check();
-    afx_msg void OnRes6Check();
-    afx_msg void OnRes7Check();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnRes2Check();
+    void OnRes3Check();
+    void OnRes4Check();
+    void OnRes5Check();
+    void OnRes6Check();
+    void OnRes7Check();
 
 private:
+    // The check of each resource type; wood has none.
+    dialogs::Button& _resourceCheck(u32 type);
     void _onResourceCheck(u32 type);
 
     TAbandonedMine* _m_pMine;
     bool _m_bModified;
     u32 _m_numPotentialResources;
     std::bitset<kNumGameResourceTypes> _m_abPotentialResource;
-    CButton _m_aResourceCheck[kNumGameResourceTypes];
 };
 
 #endif
