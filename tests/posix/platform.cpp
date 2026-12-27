@@ -21,7 +21,7 @@
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Surface.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 namespace {
 

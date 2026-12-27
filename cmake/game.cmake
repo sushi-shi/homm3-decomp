@@ -45,14 +45,12 @@ include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 # assumes of VC6 for x86: char is signed, signed overflow wraps and any
 # pointer may alias any object.
 function(homm3_game_cpp target)
-  set(vendor "${PROJECT_SOURCE_DIR}/vendor")
   target_include_directories(${target} PRIVATE
     "${PROJECT_SOURCE_DIR}/include/Game"
     "${PROJECT_SOURCE_DIR}/include/ResourceManager"
     "${PROJECT_SOURCE_DIR}/include/Editor"
     "${PROJECT_SOURCE_DIR}/include"
-    "${vendor}/victor-4.11"
-    "${vendor}/zlib-1.1.3")
+    "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
   target_compile_options(${target} PRIVATE
     -fsigned-char -fwrapv -fno-strict-aliasing
     # Bit-fields are laid out as Visual C++ lays them out: a field that

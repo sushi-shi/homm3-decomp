@@ -8,7 +8,7 @@
 
 #include "bitmap16.h"
 #include "hsv.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 // The bias puts the rounded integer in the low 32 bits of the double.
 static inline i32 ftol(double d)

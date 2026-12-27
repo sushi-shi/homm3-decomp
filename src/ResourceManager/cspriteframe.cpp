@@ -4,7 +4,7 @@
 #pragma hdrstop
 
 #include "csprite.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 // Static mask storage, set by SetPixelFormat before sprite drawing.
 u16 CSpriteFrame::div2mask;
