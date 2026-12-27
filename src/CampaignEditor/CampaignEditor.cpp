@@ -241,9 +241,10 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
         app.Run();
         return;
     }
-    // Dear ImGui is done with a new window after a few pictures.
+    // Dear ImGui is done with a new window after a few pictures, and the map
+    // gets its room after the first.
     for (i32 count = 0; count < 4; ++count)
-        desktop.refresh();
+        desktop.frame();
     if (!painter.savePicture(picture))
         throw TRuntimeError("cannot write " + picture);
 }

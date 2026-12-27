@@ -149,12 +149,12 @@ afterwards. A click on a tab is heard first, as it was there: the page hands
 over its values, and then the edit on it loses the focus. A tab leaves the
 focus where it is if that control can still be used.
 
-**Texts** are bytes in the code page of the language
-([languages](localization.md)), `Desktop::setCodePage`. Only the window
-painter turns them into Unicode, with the tables of
+**Texts** are bytes in one code page, which the program names with
+`Desktop::setCodePage` ([how the editors choose it](editors.md#other-languages)).
+Only the window painter turns them into Unicode, with the tables of
 [CodePages.h](../include/Platform/CodePages.h). It lets no character be typed
-that the code page lacks. The double-byte pages of Chinese are not there
-yet. A sorted list has the letters with accents after Z.
+that the code page lacks. The double-byte pages of Chinese are not there. A
+sorted list has the letters with accents after Z.
 
 ### From MFC
 

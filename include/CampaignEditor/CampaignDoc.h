@@ -73,6 +73,7 @@ private:
     bool _save();
     bool _saveAs();
     std::optional<std::string> _promptTextFileName(dialogs::FileQuestion::Purpose purpose) const;
+    bool _load(const std::string& pathName);
 
     TRecentFiles* _m_pRecentFiles;
     TCampaignView* _m_pView;
@@ -92,6 +93,8 @@ private:
         i32 m_type;
     };
     TNewCampaignOptions _m_newOptions;
+    // Whether the campaign or one of its maps told the code page of the texts.
+    bool _m_bCodePageKnown;
 };
 
 #endif

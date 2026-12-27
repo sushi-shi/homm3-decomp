@@ -134,6 +134,7 @@ public:
     // left behind in the autosave file is to be recovered.
     bool offerAutosave();
     void recoverAutosave();
+    const std::string& getAutosavePathName() const { return _m_autosavePathName; }
 
     bool IsModified() const { return _m_bModified; }
     void SetModifiedFlag(bool bModified) { _m_bModified = bModified; }

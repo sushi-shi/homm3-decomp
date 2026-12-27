@@ -938,6 +938,39 @@ void testCommands(const std::string& dataFolder)
                size_t{ 3 }, "the next start knows the recent files");
 }
 
+// A campaign in Russian: its code page tells the name of a map's file, which the
+// folder has in Unicode.
+void testRussian()
+{
+    const std::string maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
+    // "Karta" and "Pohod" in Russian letters.
+    const std::string mapName = "\xCA\xE0\xF0\xF2\xE0.h3m";
+    const std::string name = "\xCF\xEE\xF5\xEE\xE4";
+    const std::string map = maps + "\xD0\x9A\xD0\xB0\xD1\x80\xD1\x82\xD0\xB0.h3m";
+    writeBytes(map, readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m"));
+    {
+        TCampaign campaign(5);
+        campaign.setName(name);
+        std::auto_ptr<TCampaignScenarioMap> pMap = loadScenarioMap(map, eCampaignVersionArmageddonsBlade);
+        pMap->m_fileName = mapName;
+        campaign.setScenarioMap(1, pMap);
+        saveCampaignFile(campaign, eCampaignVersionArmageddonsBlade, maps + "Russian.h3c");
+    }
+    Script script;
+    const Desktop desktop(script, kCampaignEditorResources);
+    TCampaignEditorApp app{ TEditorPictures() };
+    TCampaignDoc& doc = app.getDocument();
+    app.OpenDocumentFile(maps + "Russian.h3c");
+    checkEqual(desktop.codePage(), 1251, "the campaign's letters tell its code page");
+    script.thenDesktop([&](Desktop&) { app.getMainFrame().command(ID_FILE_REFRESH_SCENARIO_MAPS); });
+    script.thenDesktop([&](Desktop&) {
+        check(doc.IsModified(), "the map is found and read again");
+        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, mapName, "and has its name");
+        app.getMainFrame().close();
+    });
+    app.Run();
+}
+
 }
 
 i32 main(i32 argc, char** argv)
@@ -966,6 +999,7 @@ i32 main(i32 argc, char** argv)
         testEdits(dataFolder);
     } else if (kind == "commands") {
         testCommands(dataFolder);
+        testRussian();
     } else {
         check(false, "there is no test " + kind);
     }

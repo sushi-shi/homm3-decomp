@@ -3,7 +3,8 @@
 
 # What the map editor needs of the game too (src/Editor/Model.cmake): the
 # tables of artifacts, creatures, heroes, spells and objects, the gzip
-# streams and the random map generator. Both programs link these objects.
+# streams, the code pages of maps and the random map generator. Both programs
+# link these objects.
 add_library(GameRules OBJECT)
 homm3_game_cpp(GameRules)
 target_sources(GameRules PRIVATE
@@ -13,6 +14,7 @@ target_sources(GameRules PRIVATE
   gzfile.cpp
   gzinflatebuf.cpp
   herodefs.cpp
+  mapcodepage.cpp
   ../Editor/objecttype.cpp
   objnames.cpp
   ../Editor/random_object_placer.cpp

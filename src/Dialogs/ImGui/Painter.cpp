@@ -134,7 +134,6 @@ public:
 
     std::vector<Action> paint(Desktop& desktop, bool wait) override
     {
-        g_codePage = desktop.codePage();
         takeEvents(desktop, wait);
         // In an open menu the arrow keys and Enter are Dear ImGui's.
         if (m_menuOpen || desktop.contextMenu())
@@ -171,15 +170,18 @@ public:
     void setClipboard(const std::string& text) override
     {
         m_clipboard = text;
+        m_clipboardPage = Desktop::current().codePage();
         SDL_SetClipboardText(toUtf8(text).c_str());
     }
 
-    // The system is asked only after it has told of a change: other programs
-    // may take their time to answer.
+    // The system is asked only after it has told of a change, as other programs
+    // may take their time to answer, or if the texts have another code page now.
     const std::string& clipboard() override
     {
-        if (m_isClipboardOld) {
+        const i32 codePage = Desktop::current().codePage();
+        if (m_isClipboardOld || m_clipboardPage != codePage) {
             m_isClipboardOld = false;
+            m_clipboardPage = codePage;
             char* text = SDL_GetClipboardText();
             m_clipboard = fromUtf8(text);
             SDL_free(text);
@@ -798,6 +800,7 @@ private:
     const Cursor* m_cursor = nullptr;
     SDL_Cursor* m_cursorBefore = nullptr;
     bool m_isClipboardOld = true;
+    i32 m_clipboardPage = 0;
     // The question that the system's dialog has not answered yet.
     std::shared_ptr<AskedFile> m_askedFile;
     std::function<void(const FileAnswer&)> m_onFile;

@@ -14,7 +14,8 @@ foreach(source
     Game/campaignmap.cpp
     Game/error.cpp
     Game/gzinflatebuf.cpp
-    Game/herodefs.cpp)
+    Game/herodefs.cpp
+    Game/mapcodepage.cpp)
   target_sources(CampaignModel PRIVATE "${PROJECT_SOURCE_DIR}/src/${source}")
 endforeach()
 target_link_libraries(CampaignModel PRIVATE ResourceManager zlib)

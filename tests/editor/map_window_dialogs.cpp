@@ -243,11 +243,50 @@ void autosave(dialogs::WindowPainter& window)
     check(!platform::fileExists(kAutosave), "the file is gone with the editor");
 }
 
+// A map in Russian is shown in the code page 1251, and takes what the player
+// types in it.
+void russian(dialogs::WindowPainter& window)
+{
+    const char kRussian[] = "russian.h3m";
+    // "Ostrov" and "Nash dom" in Russian letters.
+    const std::string name = "\xCE\xF1\xF2\xF0\xEE\xE2";
+    const std::string desc = "\xCD\xE0\xF8 \xE4\xEE\xEC";
+    {
+        TMapDoc model("other.map");
+        model.OnOpenDocument(map_test::mapPath(kMap));
+        model.getPMap()->setName(name);
+        model.getPMap()->setDesc(desc);
+        model.OnSaveDocument(kRussian);
+    }
+    Session session(window, kRussian);
+    const auto nameEdit = [](dialogs::Dialog& dialog) -> dialogs::Edit& {
+        return dynamic_cast<dialogs::Sheet&>(dialog).activePage()->get<dialogs::Edit>(IDC_MAP_NAME_EDIT);
+    };
+    session.command(ID_TOOLS_MAP_SPECIFICATIONS).answer([&, nameEdit](dialogs::Dialog& dialog) {
+        check(session.desktop().codePage() == 1251 && nameEdit(dialog).text() == name, "the code page of the map");
+        session.hand().click(nameEdit(dialog));
+    });
+    session.then([&] { session.hand().key(SDLK_END); });
+    session.then([&] { session.hand().text(" \xD0\x9C\xD0\xB8\xD1\x80"); });
+    session.answer([&, nameEdit](dialogs::Dialog& dialog) {
+        check(nameEdit(dialog).text() == name + " \xCC\xE8\xF0", "the letters that are typed: " + nameEdit(dialog).text());
+        session.hand().save("russian");
+        press(dialog, IDOK);
+    });
+    session.command(ID_FILE_SAVE).then([&] {
+        const std::string saved = map_test::unpack(readFile(kRussian));
+        check(saved.find(name + " \xCC\xE8\xF0") != std::string::npos && saved.find(desc) != std::string::npos,
+              "the file has them in 1251");
+    });
+    session.play();
+}
+
 }
 
 void map_window::dialogBoxes(dialogs::WindowPainter& window)
 {
     autosave(window);
+    russian(window);
     {
         Session session(window, map_test::mapPath(kMap));
         newMap(session);

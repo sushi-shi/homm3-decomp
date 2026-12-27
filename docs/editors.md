@@ -172,12 +172,31 @@ files, `editrcmd.txt` and `CmpEdCmd.txt`, a row for each command
 
 ### Other languages
 
-Both editors take every text for the code page 1252, that of Western Europe.
-The originals took the one of the player's Windows. So the texts of a Russian,
-Polish or Czech map show wrong letters here, and the right ones cannot be typed.
-What is not edited stays as it is in the file. The name of a file with such
-letters shows question marks. A campaign keeps the name of such a map in that
-form, and "Refresh Scenario Maps" does not find it.
+The texts of a map are bytes of a code page, and a map does not say of which. The
+originals took the page of the player's Windows. These editors
+([TextCodePage.h](../include/Editor/TextCodePage.h)) take, in this order:
+
+1. for a map or campaign that is opened, the page that
+   [the game takes for it](map-texts.md#the-code-page-of-a-map): the one that
+   its section or its `.lang` file names, the one that the player chose in the
+   game, or the one that its letters point to;
+2. for a new one, and one that does not tell, the page of the system's
+   language: 1250 for Polish, Czech, Slovak, Hungarian, Slovenian, Croatian,
+   Romanian and Albanian, 1251 for Russian, Ukrainian, Belarusian, Bulgarian,
+   Serbian, Macedonian and Kazakh, and 1252 for all others.
+
+A new campaign takes the page of the first map in it that tells one. All texts on
+the screen are in that one page, those of the installed game too.
+
+- Only letters of the page can be typed. A text in another one, such as a Russian
+  name in an English map, shows wrong letters, and its bytes stay as they are.
+- The dialogs know the pages 1250, 1251 and 1252, and their font has every
+  letter of the three. It has no Chinese. The texts of a Chinese map, and of
+  one in UTF-8, show as letters of 1252. They stay as they are unless they are
+  edited.
+- The name of a file shows question marks for letters that the page lacks. A
+  campaign keeps the name of a map in the page, as the original did, and
+  "Refresh Scenario Maps" finds it as long as the page has all its letters.
 
 The [language packs](localization.md) leave out what only the editors read, so
 the editors are English in every language. To translate them:
@@ -194,8 +213,8 @@ the editors are English in every language. To translate them:
 - The headings must stay as they are in English, or the check of the installed
   files (`tests/editor/resources_installed.cpp`) must leave them out.
 - The editors have to select the pack's archive as the game does
-  (`ResourceManager::SelectLanguageArchive`), and to show the words in the
-  pack's code page.
+  (`ResourceManager::SelectLanguageArchive`), and to show its words in the
+  pack's code page while a map has another.
 
 ## The campaign editor
 
@@ -274,7 +293,7 @@ Run them with `ctest -R campaign_app`. All need `HOMM3_DATA` and none a display.
 | --- | --- |
 | `campaign_app_unchanged` | Each of the 27 campaigns is opened, and OK is pressed in its properties, on every page of every scenario and in the dialog of every starting option. The saved file must be the same, byte for byte once unpacked. There is no exception: the lists offer every value that the campaigns have. |
 | `campaign_app_edits` | The same campaigns are changed through the controls: every field of the dialogs, each of the eight kinds of bonus, crossover choices, starting heroes and prerequisites. The file is saved, loaded again and compared with a campaign that got the same changes without the dialogs. With Cancel in place of OK nothing may change. |
-| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files |
+| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files; a campaign in Russian with a map whose file has a Russian name |
 | `campaign_app_window` | The window on SDL's dummy screen: clicks on regions, menus, shortcuts, tips, and every dialog drawn with real data. Started by hand with a second folder, it writes a picture of each there. |
 
 ## The campaign editor's model
@@ -438,7 +457,7 @@ real window on SDL's dummy screen, with SDL's events for the mouse and the keys.
 | `editor_map_window_tools` | Each brush, by the mouse on both levels and two zooms, makes the same map as the model's own call, and undo and redo go back and forth. |
 | `editor_map_window_objects` | The same for placing, moving, copying, deleting and the clipboard. |
 | `editor_map_window_properties` | For one object of each kind that has properties: a double click and the context menu open them, OK makes the same map as the model's setter, undo, redo and the saved file follow, and Cancel changes nothing. The same for the map's name and for an underground that Map Specifications deletes. |
-| `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery. |
+| `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery, and a map in Russian. |
 
 `homm3_editor_map_window look FOLDER` leaves pictures of the program in a folder.
 

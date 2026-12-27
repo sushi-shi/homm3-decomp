@@ -87,8 +87,9 @@ int onTyping(ImGuiInputTextCallbackData* data)
     }
     if (data->EventFlag == ImGuiInputTextFlags_CallbackCharFilter) {
         const u32 character = data->EventChar;
+        const i32 codePage = Desktop::current().codePage();
         const bool allowed = typing.digits ? character >= '0' && character <= '9'
-                                           : character == '\n' || platform::byteOfCharacter(g_codePage, character) != 0;
+                                           : character == '\n' || platform::byteOfCharacter(codePage, character) != 0;
         return allowed ? 0 : 1;
     }
     // What was typed or pasted beyond the limit goes again, before the

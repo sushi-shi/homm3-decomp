@@ -5,6 +5,7 @@
 #include <string>
 
 #include "fixed_ints.h"
+#include "mapcodepage.h"
 
 // What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
@@ -72,14 +73,7 @@ const char* Translated(const char* original, EMapText kind);
 const char* Translated(const char* original, EMapText kind, const TMapOfText& from);
 const char* Translated(const char* original, EMapText kind, const type_point& place);
 
-// How the letters of a map are known.
-enum EMapCodePage {
-    MAP_CODE_PAGE_NONE,         // it has none above 0x7f
-    MAP_CODE_PAGE_NAMED,        // by the map, or by its catalog in the language pack
-    MAP_CODE_PAGE_CHOSEN,       // by the player
-    MAP_CODE_PAGE_DETECTED,
-    MAP_CODE_PAGE_UNKNOWN       // taken as the selected language's
-};
+// The code page of a map's texts, and how it is known.
 i32 CodePageOf(const TMapOfText& from, EMapCodePage& source);
 // The player's choice for a map that names none, which the game remembers: the
 // known pages one after the other, then back to what the game finds.
