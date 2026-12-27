@@ -127,6 +127,7 @@ or sent to a peer.
 | Cancelled specifications | Change a hero's properties in the [specifications](../src/Editor/MapView.cpp), then press Cancel there. | The unchanged map counts as changed. | Nothing happens to the map. |
 | Town and hero owners | Give a random town with linked dwellings, or a hero whom a quest wants defeated, [another owner](../src/Editor/GameMap.cpp). | The dwellings lose their link and the quest is cleared. | Both stay. |
 | Old owner | Give a main town another owner, [choose the old one again](../src/Editor/TownPropsGeneralPage.cpp), change the name and press OK. | The player has no main town any more. | The player keeps the main town, settings and team. |
+| Garrison page | Open a town, change its visiting hero, then open the [garrison page](../src/Editor/TownPropsGarrisonPage.cpp). | Reads the freed town and can search a list forever. | Shows the garrison. The page works on a [copy](../include/Editor/ArmyDlg.h). |
 
 ## Campaign editor
 
