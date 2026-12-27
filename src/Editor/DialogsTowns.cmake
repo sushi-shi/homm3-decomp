@@ -22,6 +22,12 @@ add_library(EditorDialogsTowns STATIC
   src/Editor/ScholarPropsDlg.cpp
   src/Editor/ShrinePropsDlg.cpp
   src/Editor/SignPropsDlg.cpp
+  src/Editor/TownPropsBuildingsPage.cpp
+  src/Editor/TownPropsGarrisonPage.cpp
+  src/Editor/TownPropsGeneralPage.cpp
+  src/Editor/TownPropsSheet.cpp
+  src/Editor/TownPropsSpellsPage.cpp
+  src/Editor/TownPropsTimedEventsPage.cpp
   src/Editor/WitchHutPropsDlg.cpp)
 homm3_game_cpp(EditorDialogsTowns)
 target_link_libraries(EditorDialogsTowns PUBLIC EditorDialogsHeroes PRIVATE EditorModel ResourceManager)
