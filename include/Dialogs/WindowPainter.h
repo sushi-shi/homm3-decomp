@@ -18,6 +18,8 @@ class WindowPainter : public Painter {
 public:
     // How the player has the window now.
     virtual WindowSize size() const = 0;
+    // The window's icon in several sizes, the system's own if there is none.
+    virtual void setIcon(const std::vector<Image>& sizes) = 0;
     // Writes the last picture into a PNG file: all of it, or the part that a
     // dialog's window takes. False if it cannot.
     virtual bool savePicture(const std::string& path, const Dialog* dialog = nullptr) = 0;

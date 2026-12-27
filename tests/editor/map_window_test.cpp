@@ -10,6 +10,7 @@
 #include "Platform/Random.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/Options.h"
+#include "Editor/ProgramPictures.h"
 #include "Editor/Resources.h"
 #include "Editor/Tile.h"
 
@@ -163,6 +164,7 @@ void run(const std::string& test, const std::string& folder)
 {
     const std::unique_ptr<dialogs::WindowPainter> window = dialogs::openWindow("Map Editor", { 1200, 900 });
     TMapEditorApp::loadData();
+    window->setIcon(getProgramIcon());
     // Every run hands out the same link ids.
     TLinkableObject::s_nextLinkID = 1;
     if (test == "pictures")

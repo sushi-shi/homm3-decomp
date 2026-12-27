@@ -100,6 +100,26 @@ public:
         return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0 };
     }
 
+    void setIcon(const std::vector<Image>& sizes) override
+    {
+        SDL_Surface* icon = nullptr;
+        for (const Image& image : sizes) {
+            SDL_Surface* surface = SDL_CreateSurface(image.width, image.height, SDL_PIXELFORMAT_ABGR8888);
+            for (i32 y = 0; y < image.height; ++y)
+                std::copy_n(image.pixels.data() + y * image.width, image.width,
+                            reinterpret_cast<u32*>(static_cast<u8*>(surface->pixels) + y * surface->pitch));
+            if (!icon) {
+                icon = surface;
+            } else {
+                SDL_AddSurfaceAlternateImage(icon, surface);
+                SDL_DestroySurface(surface);
+            }
+        }
+        if (icon)
+            SDL_SetWindowIcon(m_window, icon);
+        SDL_DestroySurface(icon);
+    }
+
     std::vector<Action> paint(Desktop& desktop, bool wait) override
     {
         g_codePage = desktop.codePage();

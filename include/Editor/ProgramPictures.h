@@ -15,5 +15,7 @@ void loadProgramPictures();
 const dialogs::Image& getToolbarPictures(i32 id);
 const dialogs::Cursor& getProgramCursor(i32 id);
 const T16bppBitmap& getProgramBitmap(i32 id);
+// The program's icon in its sizes, none without the program.
+const std::vector<dialogs::Image>& getProgramIcon();
 
 #endif

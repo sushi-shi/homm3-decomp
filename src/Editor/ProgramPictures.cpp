@@ -15,6 +15,7 @@ namespace {
 std::map<i32, dialogs::Image> toolbarPictures;
 std::map<i32, dialogs::Cursor> cursors;
 std::map<i32, T16bppBitmap> bitmaps;
+std::vector<dialogs::Image> icon;
 
 dialogs::Image toImage(const editorresources::Picture& picture)
 {
@@ -58,6 +59,8 @@ void loadProgramPictures()
             bitmaps[id] = toBitmap(picture);
         for (const auto& [id, cursor] : pPictures->cursors)
             cursors[id] = { dialogs::Cursor::Shape::Picture, toImage(cursor.picture), { cursor.hotspotX, cursor.hotspotY } };
+        for (const Picture& picture : pPictures->icons.at(IDR_MAINFRAME))
+            icon.push_back(toImage(picture));
     } else {
         platform::noteOnce("the editor's pictures", std::get<Problem>(result).text.c_str());
     }
@@ -76,6 +79,11 @@ const dialogs::Cursor& getProgramCursor(i32 id)
     static const dialogs::Cursor arrow;
     const auto found = cursors.find(id);
     return found != cursors.end() ? found->second : arrow;
+}
+
+const std::vector<dialogs::Image>& getProgramIcon()
+{
+    return icon;
 }
 
 const T16bppBitmap& getProgramBitmap(i32 id)

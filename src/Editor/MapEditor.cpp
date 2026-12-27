@@ -49,6 +49,14 @@ void CAboutDlg::onInit()
     control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kVersion));
     control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
     control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
+    // The icon has its own size in the picture's place.
+    for (const dialogs::Image& image : getProgramIcon()) {
+        if (image.width == 32) {
+            auto& picture = static_cast<dialogs::Picture&>(*children().front());
+            picture.setImage(image);
+            picture.setRect({ picture.rect().x, picture.rect().y, image.width, image.height });
+        }
+    }
     Dialog::onInit();
 }
 }  // namespace

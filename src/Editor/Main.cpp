@@ -8,6 +8,7 @@
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Editor/MapEditor.h"
+#include "Editor/ProgramPictures.h"
 #include "Editor/Resources.h"
 #include "Editor/resource.h"
 
@@ -18,6 +19,7 @@ i32 EditorMain(const std::vector<std::string>& arguments)
             dialogs::openWindow("Heroes of Might and Magic III Map Editor", TMainFrame::loadWindowSize());
         dialogs::Desktop desktop(*pPainter, kMapEditorResources);
         TMapEditorApp::loadData();
+        pPainter->setIcon(getProgramIcon());
         TMapEditorApp app;
         app.InitInstance(arguments.empty() ? "" : platform::pathFromSystem(arguments.front()));
         app.Run();
