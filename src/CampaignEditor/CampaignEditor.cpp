@@ -30,6 +30,7 @@
 #include "CampaignEditor/resource.h"
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Report.h"
@@ -139,23 +140,25 @@ void TCampaignEditorApp::_newDocument()
     _m_mainFrame.getView().OnInitialUpdate();
 }
 
+// The campaign that is open already stays as it is.
+//
+// Retail bug: Cancel at the question whether to save the open campaign does not
+// end it, nor does a file that cannot be opened. The editor then opens a new
+// campaign. It asks a second time if there are changes, and only Cancel keeps
+// the campaign.
 bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
 {
-    // The campaign that is open already stays as it is.
     if (pathName == _m_document.GetPathName())
         return true;
-    if (!_m_document.SaveModified()) {
-        // Retail bug: Cancel does not end it. The editor asks a second time
-        // whether to save the campaign, and opens a new one unless the player
-        // cancels that too.
+    if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
+#if HOMM3_FIX_BUGS
+        return false;
+#else
         if (!_m_document.SaveModified())
             return false;
         _newDocument();
         return true;
-    }
-    if (!_m_document.OnOpenDocument(pathName)) {
-        _newDocument();
-        return true;
+#endif
     }
     _m_document.SetPathName(pathName);
     _m_document.setFolderOf(pathName);
@@ -170,21 +173,29 @@ void TCampaignEditorApp::OnFileNew()
         _newDocument();
 }
 
+// Retail bug: The question for the file changes the folder of the scenario maps,
+// even if the campaign then does not change.
 void TCampaignEditorApp::OnFileOpen()
 {
     const optional<string> pathName = _m_document.promptCampaignFileName(dialogs::FileQuestion::Purpose::Open, "");
     if (!pathName)
         return;
+#if !HOMM3_FIX_BUGS
     _m_document.setFolderOf(*pathName);
+#endif
     OpenDocumentFile(*pathName);
 }
 
-// Retail bug: a file that cannot be opened stays in the list. One that the
-// player chose and then decided not to open leaves it.
+// Retail bug: A file that is gone stays in the list. One that the player chose
+// and then decided not to open leaves it.
 void TCampaignEditorApp::OnOpenRecentFile(i32 id)
 {
     const string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
-    if (!OpenDocumentFile(pathName))
+    bool bRemove = !OpenDocumentFile(pathName);
+#if HOMM3_FIX_BUGS
+    bRemove = !platform::fileExists(pathName.c_str());
+#endif
+    if (bRemove)
         _m_recentFiles.remove(pathName);
 }
 

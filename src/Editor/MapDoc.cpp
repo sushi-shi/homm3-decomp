@@ -883,12 +883,18 @@ void TMapDoc::DeleteContents()
     _m_savedIndex = s_kMaxUndoQueueSize;
 }
 
+// Retail bug: The open map goes before the file has turned out to be a map.
 void TMapDoc::OnOpenDocument(const std::string& pathName)
 {
     std::string data = readFile(pathName);
+#if !HOMM3_FIX_BUGS
     DeleteContents();
     _m_pathName.erase();
-    _m_pMap = unpackMap(this, data).release();
+    SetModifiedFlag(false);
+#endif
+    std::auto_ptr<TGameMap> pMap = unpackMap(this, data);
+    DeleteContents();
+    _m_pMap = pMap.release();
     _m_revision = 0;
     _m_lastRevision = 1;
     _m_pathName = pathName;

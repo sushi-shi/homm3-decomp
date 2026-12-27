@@ -280,13 +280,19 @@ pages of one scenario show the same contents.
 
 ### Kept as it was
 
-- **Cancel opens a new campaign.** Open another campaign while this one has
-  changes, and press Cancel at the question whether to save it. The editor
-  asks again, and any other answer than a second Cancel opens a new campaign.
+The editors have these mistakes of the originals, and a build with
+`HOMM3_FIX_BUGS` has [none of them](optional-fixes.md#editors).
+
+- **Cancel opens a new one.** Open another campaign or map while this one has
+  changes, and press Cancel at the question whether to save it. The editor asks
+  again, and any other answer than a second Cancel opens a new one.
+- **A file that cannot be opened** leaves a new campaign or map, not the one that
+  was open before. If that has changes that are not saved and the file cannot be
+  read at all, the editor asks again here, too.
 - **Recent files.** A file that is gone stays in the list. One that the player
   chose, and then did not open because of that question, leaves it.
-- **A file that cannot be opened** leaves a new campaign, not the one that was
-  open before.
+- **The recovered map** of the map editor does not count as changed. Closed
+  without Save As it is lost.
 
 ### Its tests
 
@@ -437,11 +443,8 @@ exchange objects.
   shortcuts rest. In the original an undo at that moment can stop the editor.
 - An underground that Map Specifications deleted can come back with undo and be
   looked at. The original then read memory that it had freed.
-- Open another map while this one has changes, and press Cancel at the question
-  whether to save it: the map stays. The original asked again, and any other
-  answer than a second Cancel opened a new map.
-- A file that is not there leaves the open map as it is, and leaves the list of
-  recent files. The original opened a new map and kept the file in the list.
+- The recovered map never has the name of another file. In the original, a map
+  that was open before gave its name to it, and Save wrote over that file.
 - The toolbars stay where they are. They can be hidden, but not moved.
 - There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in

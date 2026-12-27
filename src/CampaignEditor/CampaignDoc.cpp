@@ -216,6 +216,10 @@ bool TCampaignDoc::_load(const string& pathName)
         _m_pCampaign = make_unique<TCampaign>(loaded.first);
         _m_version = loaded.second;
     } catch (const TCampaignDocLoadFailure& failure) {
+#if !HOMM3_FIX_BUGS
+        // Retail bug: The open campaign is lost by now.
+        SetModifiedFlag(false);
+#endif
         if (!failure.getMapFailureText().empty())
             showMessage(failure.getMapFailureText());
         showMessage(failure.what());

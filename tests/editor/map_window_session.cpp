@@ -258,14 +258,21 @@ void files(Session& session)
         check(text.find(std::filesystem::u8path(userPath("missing.h3m")).generic_u8string() + ": No such file") != std::string::npos,
               "a missing file is named: " + text);
         press(dialog, IDOK);
-        check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "and leaves the map");
     });
+    // The original loses the map that is open.
+    const auto afterFailure = [&](const std::string& file) {
+        session.then([&, file] {
+            const bool isNew = session.doc().getPathName().empty() && session.map().getWidth() == 72
+                               && session.app().getMainFrame().title().compare(0, 11, "Untitled - ") == 0;
+            const bool isOld = session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m"));
+            check(HOMM3_FIX_BUGS ? isOld : isNew, "what is open after " + file);
+        });
+    };
+    afterFailure("a missing file");
+    session.command(ID_FILE_MRU_FILE1);
     session.command(ID_FILE_OPEN).answer([&](dialogs::Dialog& dialog) { typeFile(dialog, userPath("broken.h3m")); });
     session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDOK); });
-    session.then([&] {
-        check(session.doc().getPathName().empty() && session.map().getWidth() == 72, "a new map comes after a broken one");
-        check(session.app().getMainFrame().title().compare(0, 11, "Untitled - ") == 0, "without a name");
-    });
+    afterFailure("a broken one");
     // The menu has the last files, the newest first.
     session.command(ID_FILE_MRU_FILE1).then([&] {
         check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "the last file opens from the menu");
@@ -276,7 +283,24 @@ void files(Session& session)
     session.command(ID_TOOLS_REPAINT_MAP).then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
         check(!session.desktop().front() && session.doc().IsModified(), "the same file again leaves the map with its changes");
     });
-    session.command(ID_EDIT_UNDO);
+    // Cancel at the question whether to save: the original asks a second time.
+    const auto cancel = [](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); };
+    session.then([&] { session.hand().drop(userPath("session.h3m")); }).then([] {}).answer(cancel);
+    if (!HOMM3_FIX_BUGS)
+        session.answer(cancel);
+    session.then([&] {
+        check(!session.desktop().front() && session.doc().IsModified()
+                  && session.doc().getPathName() == platform::gamePathOf(userPath("model.map")),
+              "Cancel keeps the map");
+    });
+    if (!HOMM3_FIX_BUGS) {
+        session.then([&] { session.hand().drop(userPath("session.h3m")); }).then([] {}).answer(cancel);
+        session.answer([](dialogs::Dialog& dialog) { press(dialog, IDNO); });
+        session.then([&] { check(session.doc().getPathName().empty(), "Cancel and No leave a new map"); });
+        session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {});
+    } else {
+        session.command(ID_EDIT_UNDO);
+    }
 }
 
 // The map's words go out to a text file and come back.

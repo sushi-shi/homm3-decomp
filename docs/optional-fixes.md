@@ -115,6 +115,8 @@ These are in the [map editor and the campaign editor](editors.md).
 | --- | --- | --- | --- |
 | Obstacles | Save a map, paint an area with the obstacle tool and [fill it](../src/Editor/MapDoc.cpp). | The map does not count as changed, and closing it asks nothing. | The map counts as changed. |
 | Recovered map | Start the map editor after a crash, let it [recover the autosaved map](../src/Editor/MapDoc.cpp) and close it. | The map does not count as changed. The editor asks nothing and deletes the autosave file, the only one that has the map. | The map counts as changed. |
+| Cancel | Open another file while the [map](../src/Editor/MapEditor.cpp) or [campaign](../src/CampaignEditor/CampaignEditor.cpp) has changes, and press Cancel at the question whether to save them. | Asks again. Any answer but a second Cancel opens a new map or campaign, and Cancel takes the chosen file off the list of recent files. | Everything stays as it is. |
+| Files that do not open | Open a file that is gone, or that is no map or campaign. | Opens a new map or campaign. A file that is gone stays in the list of recent files. | The open one stays. A file that is gone leaves the list. |
 
 ## Always fixed here
 

@@ -130,33 +130,44 @@ void TMapEditorApp::InitInstance(const std::string& pathName)
     _onDocumentNamed();
 }
 
-// Read a map into the document. A file that is no map leaves the document
-// without one, which then gets a new map.
-void TMapEditorApp::_loadDocument(const std::string& pathName)
+// Read a map into the document. False if the file cannot be opened.
+bool TMapEditorApp::_loadDocument(const std::string& pathName)
 {
     try {
         _m_document.OnOpenDocument(pathName);
         if (!useCodePageOf(pathName))
             useSystemCodePage();
-        return;
+        return true;
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);
     } catch (const TRuntimeError& e) {
         showMapEditorError(e.what());
     }
-    _m_recentFiles.remove(pathName);
-    if (_m_document.getPMap() == NULL)
-        newMapDocument(&_m_document);
+    return false;
 }
 
-// The map that is open already stays as it is, with its changes.
-void TMapEditorApp::_openDocument(const std::string& pathName)
+// Open another map. The one that is open already stays as it is, with its
+// changes. False if the player keeps the open map.
+//
+// Retail bug: Cancel at the question whether to save the open map does not end
+// it, nor does a file that cannot be opened. The editor then opens a new map.
+// It asks a second time if there are changes, and only Cancel keeps the map.
+bool TMapEditorApp::_openDocument(const std::string& pathName)
 {
-    if (pathName == _m_document.getPathName() || !saveModifiedMap(&_m_document))
-        return;
-    _loadDocument(pathName);
+    if (pathName == _m_document.getPathName())
+        return true;
+    if (!saveModifiedMap(&_m_document) || !_loadDocument(pathName)) {
+#if HOMM3_FIX_BUGS
+        return false;
+#else
+        if (!saveModifiedMap(&_m_document))
+            return false;
+        newMapDocument(&_m_document);
+#endif
+    }
     _m_mainFrame.getPView()->OnInitialUpdate();
     _onDocumentNamed();
+    return true;
 }
 
 // The document has another file, or none.
@@ -246,9 +257,17 @@ void TMapEditorApp::OnFileOpen()
         _openDocument(pathName);
 }
 
+// Retail bug: A file that is gone stays in the list. One that the player chose
+// and then decided not to open leaves it.
 void TMapEditorApp::OnFileRecent(i32 id)
 {
-    _openDocument(std::string(_m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1]));
+    const std::string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
+    bool bRemove = !_openDocument(pathName);
+#if HOMM3_FIX_BUGS
+    bRemove = !platform::fileExists(pathName.c_str());
+#endif
+    if (bRemove)
+        _m_recentFiles.remove(pathName);
 }
 
 // The maps beside the open one have their names alone.

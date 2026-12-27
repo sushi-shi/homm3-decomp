@@ -64,8 +64,8 @@ private:
     void OnViewZoomOut();
     void OnUpdateViewZoomOut(dialogs::CommandState& state);
 
-    void _openDocument(const std::string& pathName);
-    void _loadDocument(const std::string& pathName);
+    bool _openDocument(const std::string& pathName);
+    bool _loadDocument(const std::string& pathName);
     void _onDocumentNamed();
     void _setZoom(i32 zoom);
     void _autosave(u32 time);

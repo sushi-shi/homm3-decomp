@@ -890,8 +890,15 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_OPEN);
     answerFile(script, gem);
     answer(script, IDCANCEL, "Save changes to");
-    answer(script, IDCANCEL, "Save changes to");
+    if (!HOMM3_FIX_BUGS)
+        answer(script, IDCANCEL, "Save changes to");
     then([&] { checkEqual(frame.title(), "Mine.h3c" + appTitle, "Cancel, twice, keeps the campaign"); });
+    then([&] { frame.onFileDropped(g_workFolder + "/none.h3c"); });
+    answer(script, IDNO, "Save changes to");
+    answer(script, IDOK, "none.h3c");
+    if (!HOMM3_FIX_BUGS)
+        answer(script, IDCANCEL, "Save changes to");
+    then([&] { check(frame.title() == "Mine.h3c" + appTitle && doc.IsModified(), "a file that is not there leaves it, too"); });
     command(ID_FILE_OPEN);
     answerFile(script, gem);
     answer(script, IDYES, "Save changes to");
@@ -916,7 +923,9 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_OPEN);
     answerFile(script, wrong);
     answer(script, IDOK, "Invalid campaign file version!");
-    then([&] { checkEqual(frame.title(), "Untitled" + appTitle, "a file that is none leaves a new campaign"); });
+    then([&] {
+        checkEqual(frame.title(), (HOMM3_FIX_BUGS ? "Mine.h3c" : "Untitled") + appTitle, "what is open after a file that is none");
+    });
     then([&] { frame.onFileDropped(gem); });
     then([&] { checkEqual(frame.title(), "Gem.h3c" + appTitle, "a file can be dropped on the window"); });
 
