@@ -21,6 +21,9 @@ namespace platform::host {
 // session keeps.
 bool startup();
 void shutdown();
+// The start of an editor instead: only the two folders of Files below. Its
+// window is its own (docs/dialogs.md), and it keeps no session.
+bool startupEditor();
 
 // The value of an environment variable, "" when it is not set.
 std::string environment(const char* name);

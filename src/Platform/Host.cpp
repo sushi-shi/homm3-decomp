@@ -503,14 +503,9 @@ Clock clockFor(bool replay, bool recording)
     return environment("HOMM3_REPLAY_PACE") == "1" ? Clock::Paced : Clock::Virtual;
 }
 
-}
-
-bool startup()
+// Finds the installed game and makes the player's folder.
+bool openFolders()
 {
-    t_task = &mainTask();
-
-    const std::string replay = environment("HOMM3_INPUT_REPLAY");
-    g_unattended = !replay.empty();
     std::optional<std::string> data = dataFolder();
     if (!data)
         return false;
@@ -526,6 +521,25 @@ bool startup()
             error.message().c_str());
         return false;
     }
+    return true;
+}
+
+}
+
+bool startupEditor()
+{
+    t_task = &mainTask();
+    return openFolders();
+}
+
+bool startup()
+{
+    t_task = &mainTask();
+
+    const std::string replay = environment("HOMM3_INPUT_REPLAY");
+    g_unattended = !replay.empty();
+    if (!openFolders())
+        return false;
 
     const std::optional<std::string> record = recordingPath();
     g_clock = clockFor(g_unattended, record.has_value());

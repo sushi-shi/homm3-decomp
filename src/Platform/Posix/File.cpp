@@ -455,6 +455,23 @@ std::string platform::absolutePath(const char* path)
     return result;
 }
 
+std::string platform::gamePathOf(const std::string& systemPath)
+{
+    std::string path = systemPath;
+    if (hasDrive(path)) {
+        std::replace(path.begin(), path.end(), '\\', '/');
+        path.insert(0, "/");
+    }
+    return path;
+}
+
+std::string platform::systemPathOf(const std::string& gamePath)
+{
+    const Parsed parsed = parse(gamePath.c_str());
+    const std::optional<std::string> found = spellForReading(parsed);
+    return found ? *found : spellForWriting(parsed, false);
+}
+
 // The installed game is never written: "r+" of one of its files opens it
 // for reading only, which is all the game does with them.
 FILE* platform::openFile(const char* path, const char* mode)
