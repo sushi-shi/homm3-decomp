@@ -75,6 +75,9 @@ void fileWritten(const std::string& path);
 // page that of its copy in the player's folder. Nothing if the player rather
 // keeps another file of this name.
 std::optional<std::string> ownFile(const std::string& path, const std::string& folder);
+// Whether a file of the computer has just taken the place of this one, so that a
+// program that has it open must read it again. True once.
+bool wasReplaced(const std::string& path);
 
 // A path or a name in the code page, "?" for what that lacks, and back.
 std::string textOfPath(const std::string& path);

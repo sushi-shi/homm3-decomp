@@ -141,8 +141,10 @@ void TCampaignEditorApp::_newDocument()
 
 bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
 {
-    // The campaign that is open already stays as it is.
-    if (pathName == _m_document.GetPathName())
+    // The campaign that is open already stays as it is, unless its file is
+    // another one now.
+    const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
+    if (pathName == _m_document.GetPathName() && !bReplaced)
         return true;
     if (!_m_document.SaveModified()) {
         // Retail bug: Cancel does not end it. The editor asks a second time

@@ -374,12 +374,25 @@ async function pageTest(context) {
   await player.key('Escape');
 
   // A file let go over the page.
-  const data = { items: [], files: [path.join(computer, dropped)], dragOperationsMask: 1 };
-  for (const type of ['dragEnter', 'dragOver', 'drop']) {
-    await session.send('Input.dispatchDragEvent', { type, x: 600, y: 400, data });
-  }
+  const drop = async () => {
+    const data = { items: [], files: [path.join(computer, dropped)], dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) {
+      await session.send('Input.dispatchDragEvent', { type, x: 600, y: 400, data });
+    }
+  };
+  await drop();
   check(await until(session, `document.title.startsWith(${JSON.stringify(dropped)})`), 'a dropped file is open');
   check(await isStored(session, `/user/Maps/${dropped}`), 'and among the player\'s');
+  // Another file of the name in place of the open one.
+  await fs.copyFile(path.join(downloads, name), path.join(computer, dropped));
+  await drop();
+  await player.settle();
+  await player.shot('replace');
+  await player.key('Return');
+  await player.settle(20);
+  await player.key('Ctrl+S');
+  const replaced = (await copyOut(session, '/user'))[`Maps/${dropped}`];
+  check(gunzipSync(replaced).includes('Changed'), 'a file that replaces the open one is open then');
   check(!await leave(session, 'about:blank'), 'without changes the browser does not ask');
 
   // The next visit.

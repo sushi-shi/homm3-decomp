@@ -142,10 +142,12 @@ void TMapEditorApp::_loadDocument(const std::string& pathName)
         newMapDocument(&_m_document);
 }
 
-// The map that is open already stays as it is, with its changes.
+// The map that is open already stays as it is, with its changes, unless its file
+// is another one now.
 void TMapEditorApp::_openDocument(const std::string& pathName)
 {
-    if (pathName == _m_document.getPathName() || !saveModifiedMap(&_m_document))
+    const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
+    if ((pathName == _m_document.getPathName() && !bReplaced) || !saveModifiedMap(&_m_document))
         return;
     _loadDocument(pathName);
     _m_mainFrame.getPView()->OnInitialUpdate();

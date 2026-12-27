@@ -327,11 +327,23 @@ std::optional<std::string> ownFile(const std::string& path, const std::string& f
         return path;
     const fs::path file = fs::u8path(path);
     const fs::path own = fs::u8path(folder) / file.filename();
-    if (isThere(own) && !mayReplace(own, textOfPath(file.filename().u8string())))
-        return std::nullopt;
+    if (isThere(own)) {
+        if (!mayReplace(own, textOfPath(file.filename().u8string())))
+            return std::nullopt;
+        Desktop::current().setReplacedFile(own.u8string());
+    }
     fs::create_directories(own.parent_path());
     fs::copy_file(file, own, fs::copy_options::overwrite_existing);
     return own.u8string();
+}
+
+bool wasReplaced(const std::string& path)
+{
+    Desktop& desktop = Desktop::current();
+    if (desktop.replacedFile() != path)
+        return false;
+    desktop.setReplacedFile("");
+    return true;
 }
 
 }

@@ -129,6 +129,9 @@ public:
     // (askForFile and fileWritten).
     const std::string& fileToSend() const { return m_fileToSend; }
     void setFileToSend(const std::string& path) { m_fileToSend = path; }
+    // The file in whose place one from the computer came (ownFile and wasReplaced).
+    const std::string& replacedFile() const { return m_replacedFile; }
+    void setReplacedFile(const std::string& path) { m_replacedFile = path; }
 
 private:
     friend class Canvas;
@@ -156,6 +159,7 @@ private:
     Canvas* m_captured = nullptr;
     i32 m_pause = kLongestPause;
     std::string m_fileToSend;
+    std::string m_replacedFile;
 };
 
 }
