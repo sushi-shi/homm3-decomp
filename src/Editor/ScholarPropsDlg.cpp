@@ -55,31 +55,21 @@ void TScholarPropsDlg::onInit()
     _m_secondarySkill = _m_pScholar->getSecondarySkill();
     _m_spell = _m_pScholar->getSpell();
     Dialog::onInit();
-    i32 index;
     for (u32 primarySkill = 0; primarySkill < kNumPrimarySkills; primarySkill++)
         _m_primarySkillCombo.setItemData(
             _m_primarySkillCombo.add(THero::s_akPrimarySkillTraits[primarySkill].m_name), primarySkill);
-    index = 0;
-    while (_m_primarySkillCombo.itemData(index) != _m_primarySkill)
-        index++;
-    _m_primarySkillCombo.select(index);
+    _m_primarySkillCombo.select(_m_primarySkillCombo.itemWith(_m_primarySkill));
     _m_primarySkillCombo.enable(false);
     for (u32 secondarySkill = 0; secondarySkill < kNumSecSkills; secondarySkill++)
         _m_secondarySkillCombo.setItemData(
             _m_secondarySkillCombo.add(THero::s_akSecondarySkillTraits[secondarySkill].m_name), secondarySkill);
-    index = 0;
-    while (_m_secondarySkillCombo.itemData(index) != _m_secondarySkill)
-        index++;
-    _m_secondarySkillCombo.select(index);
+    _m_secondarySkillCombo.select(_m_secondarySkillCombo.itemWith(_m_secondarySkill));
     _m_secondarySkillCombo.enable(false);
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.setItemData(_m_spellCombo.add(akSpellTraits[spell].m_name), spell);
     }
-    index = 0;
-    while (_m_spellCombo.itemData(index) != _m_spell)
-        index++;
-    _m_spellCombo.select(index);
+    _m_spellCombo.select(_m_spellCombo.itemWith(_m_spell));
     _m_spellCombo.enable(false);
     switch (_m_rewardChoice - 1) {
     case TScholar::eRewardPrimarySkill:
@@ -97,9 +87,9 @@ void TScholarPropsDlg::onInit()
 void TScholarPropsDlg::onOK()
 {
     Dialog::onOK();
-    _m_primarySkill = TPrimarySkill(_m_primarySkillCombo.itemData(_m_primarySkillCombo.selected()));
-    _m_secondarySkill = TSecondarySkill(_m_secondarySkillCombo.itemData(_m_secondarySkillCombo.selected()));
-    _m_spell = SpellID(_m_spellCombo.itemData(_m_spellCombo.selected()));
+    _m_primarySkill = TPrimarySkill(_m_primarySkillCombo.selectedData(_m_primarySkill));
+    _m_secondarySkill = TSecondarySkill(_m_secondarySkillCombo.selectedData(_m_secondarySkill));
+    _m_spell = SpellID(_m_spellCombo.selectedData(_m_spell));
     _m_bModified = _m_bModified || _m_rewardChoice - 1 != _m_pScholar->getRewardType()
                    || _m_primarySkill != _m_pScholar->getPrimarySkill()
                    || _m_secondarySkill != _m_pScholar->getSecondarySkill()

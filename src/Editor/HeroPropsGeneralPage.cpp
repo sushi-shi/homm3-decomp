@@ -122,10 +122,7 @@ void THeroPropsGeneralPage::onInit()
     for (u32 radiusIndex = 0; radiusIndex < sizeof(akPatrolRadii) / sizeof(akPatrolRadii[0]); radiusIndex++)
         _m_patrolCombo.setItemData(_m_patrolCombo.add(akPatrolRadii[radiusIndex].m_name),
                                    akPatrolRadii[radiusIndex].m_radius);
-    i32 index;
-    for (index = 0; i32(_m_patrolCombo.itemData(index)) != _m_pNewHero->getPatrol(); index++)
-        ;
-    _m_patrolCombo.select(index);
+    _m_patrolCombo.select(_m_patrolCombo.itemWith(_m_pNewHero->getPatrol()));
 }
 
 void THeroPropsGeneralPage::onOK()
@@ -135,7 +132,7 @@ void THeroPropsGeneralPage::onOK()
         std::string text = _m_experienceCombo.text();
         sscanf(text.c_str(), "%d", &_m_experience);
     }
-    i32 patrolRadius = _m_patrolCombo.itemData(_m_patrolCombo.selected());
+    i32 patrolRadius = _m_patrolCombo.selectedData(_m_pNewHero->getPatrol());
     _m_pNewHero->setBCustomExperience(_m_bCustomExperience);
     _m_pNewHero->setExperience(_m_experience);
     _m_pNewHero->setPatrol(patrolRadius);

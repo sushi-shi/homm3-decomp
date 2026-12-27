@@ -547,6 +547,21 @@ void editRandomHero()
     expect(hero.getBCustomExperience() && hero.getExperience() == 1500, "its experience");
     checkEqual(hero.getPatrol(), 0, "it stands still");
     expect(hero.getArmy()[6] == TCreatureStack(akRandomCreatureTraits[3].m_creatureType, 1), "a random creature");
+
+    // The map of another program can have a radius that the list does not offer.
+    dynamic_cast<TRandomHero&>(*map.getPLayer(false)->getPObject(id)).setPatrol(20);
+    const std::string before = unpackedBytes(map);
+    Script script;
+    const Desktop desktop(script, kMapEditorResources);
+    TRandomHeroPropsSheet sheet(&map, false, id, true);
+    script.then([](Dialog& front) {
+        const Page& page = turnToPage(front, IDD_RANDOM_HERO_PROPS_GENERAL);
+        checkEqual(page.get<Combo>(IDC_PATROL_COMBO).selected(), -1, "a patrol radius of 20 is not in the list");
+        press(front, IDOK);
+    });
+    sheet.run();
+    expect(!sheet.wasModified(), "OK keeps it");
+    map_test::checkSame(before, unpackedBytes(map), "a random hero with a foreign patrol radius");
 }
 
 // The hero in a town is edited through the town's place, and its owner is the

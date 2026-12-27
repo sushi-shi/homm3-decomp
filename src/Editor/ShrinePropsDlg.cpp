@@ -52,11 +52,8 @@ void TShrinePropsDlg::onInit()
             _m_spellList.setItemData(_m_spellList.add(akSpellTraits[spell].m_name), spell);
     }
     if (_m_spellChoice) {
-        i32 index = 0;
-        while (_m_spellList.itemData(index) != _m_spell)
-            index++;
-        _m_spellList.select(index);
-        _m_spellList.setTop(index);
+        _m_spellList.select(_m_spellList.itemWith(_m_spell));
+        _m_spellList.setTop(_m_spellList.selected());
     } else {
         _m_spellList.enable(false);
     }
@@ -66,7 +63,7 @@ void TShrinePropsDlg::onOK()
 {
     Dialog::onOK();
     if (_m_spellChoice)
-        _m_spell = SpellID(_m_spellList.itemData(_m_spellList.selected()));
+        _m_spell = SpellID(_m_spellList.selectedData(_m_spell));
     else
         _m_spell = eSpellNone;
     _m_bModified = _m_bModified || _m_spell != _m_pShrine->getSpell();

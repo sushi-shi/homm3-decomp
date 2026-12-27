@@ -157,10 +157,7 @@ void TTownPropsGeneralPage::onInit()
                 TFormattedStdString(STownPropsGeneralPageText::kSameAsTownFmtStr, akPlayerTraits[player].m_pName));
             _m_alignmentCombo.setItemData(index, player);
         }
-        TPlayer alignment = pNewTown->getAlignment();
-        for (index = 0; TPlayer(_m_alignmentCombo.itemData(index)) != alignment; index++)
-            ;
-        _m_alignmentCombo.select(index);
+        _m_alignmentCombo.select(_m_alignmentCombo.itemWith(pNewTown->getAlignment()));
         if (_m_newMap.getVersion() < GAME_VERSION_SOD) {
             _m_alignmentStatic.enable(false);
             _m_alignmentCombo.enable(false);
@@ -181,7 +178,7 @@ void TTownPropsGeneralPage::onOK()
     pNewTown->setBCustomName(_m_bCustomName != 0);
     pNewTown->setName(_m_customName);
     if (pNewTown->getTownType() >= kNumTownTypes)
-        pNewTown->setAlignment(TPlayer(_m_alignmentCombo.itemData(_m_alignmentCombo.selected())));
+        pNewTown->setAlignment(TPlayer(_m_alignmentCombo.selectedData(pNewTown->getAlignment())));
     _m_bModified = _m_bModified || _m_bVisitingHeroModified || pNewTown->getOwner() != _m_pOldTown->getOwner()
                    || _m_pOldTown->getBCustomName() != pNewTown->getBCustomName()
                    || pNewTown->getName() != _m_pOldTown->getName()
