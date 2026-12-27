@@ -11,23 +11,23 @@ Their windows are drawn with Dear ImGui and the font Source Sans 3. The
 ## Where their pictures and words come from
 
 Neither is in this repository. The editors read both from the player's
-installed game, through the library [EditorResources](../include/EditorResources).
+installed game.
 
 ```text
 installed game
   h3maped.exe     toolbars, cursors, icon, splash picture    EditorPictures.h
   h3ccmped.exe    toolbar, icon, splash picture
   Data/
-    H3bitmap.lod  editor.txt, CmpEditr.txt                   EditorTexts.h
+    H3bitmap.lod  editor.txt, CmpEditr.txt                   MapEditorText.cpp, CampaignEditorText.cpp
 ```
 
 ### Pictures
 
-`installedPictures` finds the editor's program in the folder of the installed
-game, in any letter case, and reads the resources out of the file as plain
-bytes. It never runs the program and calls nothing of Windows. The result has
-every picture that the editor uses, by the number it has in the editor's
-`resource.h`:
+`installedPictures` ([EditorPictures.h](../include/EditorResources/EditorPictures.h))
+finds the editor's program in the folder of the installed game, in any letter
+case, and reads the resources out of the file as plain bytes. It never runs the
+program and calls nothing of Windows. The result has every picture that the
+editor uses, by the number it has in the editor's `resource.h`:
 
 | | Map editor | Campaign editor |
 | --- | --- | --- |
@@ -49,23 +49,22 @@ words. It never makes up a picture.
 
 The known program is the one of GOG's Complete 4.0. Steam's is the same with a
 signature at its end. Any other build is taken as well when it has every
-picture that the editor asks for, and `EditorPictures::build` tells it apart.
-Every Shadow of Death editor does, in all the languages we have it in. The
-editors of the first game and of Armageddon's Blade do not: their toolbar of
-roads has other buttons.
+picture that the editor asks for. Every Shadow of Death editor has them, in all
+the languages we have it in. The editors of the first game and of Armageddon's
+Blade have not: their toolbar of roads has other buttons.
 
 ### Words
 
 The dialogs hold no captions. `editor.txt` and `CmpEditr.txt` have them, one in
-each line, and `mapEditorText` and `campaignEditorText` give a line by its
-number, counted from 0, through the resource manager. Line 0 is a note to
-translators. After it come blocks, one for each dialog, page and menu, and
-every block starts with a heading. The editor finds a text by its place alone.
+each line, and the original's own loaders
+([map](../src/Editor/MapEditorText.cpp),
+[campaign](../src/CampaignEditor/CampaignEditorText.cpp)) give every line a name.
+Line 0 is a note to translators. After it come blocks, one for each dialog, page
+and menu, and every block starts with a heading. The editor finds a text by its
+place alone, counted from 0.
 
-A menu's line has the name of the shortcut behind a tab. The original's own
-loaders ([map](../src/Editor/MapEditorText.cpp),
-[campaign](../src/CampaignEditor/CampaignEditorText.cpp)) name every single
-line, and write the one byte 0x85 as three dots.
+A menu's line has the name of the shortcut behind a tab. The loaders write the
+one byte 0x85 as three dots.
 
 `H3ab_bmp.lod` has older files of the same names, with 805 and 147 lines in
 other places. Complete never reads those, because it searches `H3bitmap.lod`

@@ -5,7 +5,6 @@
 
 #include "fixed_ints.h"
 
-#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -56,32 +55,17 @@ public:
     // The only way to one.
     static Result<ProgramFile> read(std::vector<u8> file);
 
-    const std::vector<u8>& file() const { return m_file; }
     const std::vector<Resource>& resources() const { return m_resources; }
     // The first of this number, whatever its language, or null.
     const Resource* find(ResourceType type, i32 id) const;
     // They last as long as the program file.
     Bytes data(const Resource& resource) const { return { m_file.data() + resource.offset, resource.size }; }
 
-    // What a signature changes in a file: it stands at the end, and the
-    // headers name its place and a checksum.
-    //
-    //     +---------+--------------------------------+-----------+
-    //     | headers | sections                       | signature |
-    //     +---------+--------------------------------+-----------+
-    struct Signature {
-        size_t checksum; // the place of the four bytes in the headers
-        size_t entry;    // that of the eight bytes with the signature's place
-        size_t start;
-    };
-    const std::optional<Signature>& signature() const { return m_signature; }
-
 private:
     ProgramFile() = default;
 
     std::vector<u8> m_file;
     std::vector<Resource> m_resources;
-    std::optional<Signature> m_signature;
 };
 
 }
