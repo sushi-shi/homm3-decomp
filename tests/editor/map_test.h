@@ -1,6 +1,6 @@
 // The tests of the map editor's model on the maps of an installed game
-// (docs/editors.md). map_test.cpp starts the editor without a window and
-// runs one of them:
+// (docs/editors.md). map_test.cpp starts the editor without a window, also
+// for the tests of its dialogs, and map_main.cpp runs one of these:
 //
 //     homm3_editor_maps basics
 //     homm3_editor_maps roundtrip | validation <expected> | texts | document
@@ -10,6 +10,7 @@
 #ifndef HOMM3_TESTS_EDITOR_MAP_TEST_H
 #define HOMM3_TESTS_EDITOR_MAP_TEST_H
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -40,6 +41,12 @@ void fail(const char* format, ...);
 void check(bool condition, const std::string& text);
 // Fails and names the first difference unless the bytes are the same.
 void checkSame(const std::string& expected, const std::string& actual, const std::string& text);
+
+// Opens the archives and loads the editor's texts and tables.
+void startEditor();
+// Runs a test and returns the program's exit status, 77 without an installed
+// game.
+i32 runTest(const std::function<void()>& test);
 
 void basics();
 void roundTrip();
