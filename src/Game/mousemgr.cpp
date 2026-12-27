@@ -206,9 +206,6 @@ static bool InUpdate = false;
 //   +-----+       +-----+            |  +--+---+
 //                                    +--+--+new|
 //                                    +--+------+
-//
-// LastDraw stays in client coordinates between updates. The front buffer
-// uses screen coordinates, including when part of the window is offscreen.
 void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
@@ -261,111 +258,39 @@ void mouseManager::Update(bool bForceIt)
             || new_rect.right <= LastDraw.left
             || new_rect.top >= LastDraw.bottom
             || new_rect.bottom <= LastDraw.top) {
-        RECT front_rect;
-        front_rect = new_rect;
-        platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
-        platform::offsetRect(&front_rect, window_origin.x, window_origin.y);
-
-        i32 display_width;
-        i32 display_height;
-        platform::surfaceSize(lpFrontBuffer, &display_width, &display_height);
-        if (front_rect.left < 0)
-            front_rect.left = 0;
-        if (front_rect.right > display_width)
-            front_rect.right = display_width;
-        if (front_rect.top < 0)
-            front_rect.top = 0;
-        if (front_rect.bottom > display_height)
-            front_rect.bottom = display_height;
-
-        new_rect = front_rect;
-        platform::offsetRect(&new_rect, -window_origin.x, -window_origin.y);
-        SaveAndDraw(lpFrontBuffer,
-            MouseWorkSurface, front_rect,
-            ImageX + window_origin.x, ImageY + window_origin.y);
-
-        platform::offsetRect(&LastDraw, window_origin.x, window_origin.y);
-        if (LastDraw.left < 0)
-            LastDraw.left = 0;
-        if (LastDraw.right > display_width)
-            LastDraw.right = display_width;
-        if (LastDraw.top < 0)
-            LastDraw.top = 0;
-        if (LastDraw.bottom > display_height)
-            LastDraw.bottom = display_height;
-        RestoreUnderlying(lpFrontBuffer,
-            LastDraw);
+        SaveAndDraw(lpFrontBuffer, MouseWorkSurface, new_rect, ImageX, ImageY);
+        RestoreUnderlying(lpFrontBuffer, LastDraw);
 
         RECT copy_rect;
         copy_rect.left = 0;
         copy_rect.top = 0;
         copy_rect.right = new_rect.right - new_rect.left;
         copy_rect.bottom = new_rect.bottom - new_rect.top;
-        DDBlit(SaveMouseSurface, copy_rect,
-            MouseWorkSurface, copy_rect, platform::blitWait);
+        platform::blitSurface(SaveMouseSurface, copy_rect, MouseWorkSurface, copy_rect);
         LastDraw = new_rect;
     } else {
-        RECT front_work_rect;
-        platform::unionRect(&front_work_rect, &new_rect, &LastDraw);
-
-        platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
-        platform::offsetRect(&front_work_rect, window_origin.x, window_origin.y);
-
-        i32 display_width;
-        i32 display_height;
-        platform::surfaceSize(lpFrontBuffer, &display_width, &display_height);
-        if (front_work_rect.left < 0)
-            front_work_rect.left = 0;
-        if (front_work_rect.right > display_width)
-            front_work_rect.right = display_width;
-        if (front_work_rect.top < 0)
-            front_work_rect.top = 0;
-        if (front_work_rect.bottom > display_height)
-            front_work_rect.bottom = display_height;
+        RECT screen_rect;
+        platform::unionRect(&screen_rect, &new_rect, &LastDraw);
 
         RECT work_rect;
-        work_rect = front_work_rect;
-        platform::offsetRect(&work_rect, -window_origin.x, -window_origin.y);
-
-        RECT dst_rect;
-        dst_rect.left = 0;
-        dst_rect.top = 0;
-        dst_rect.right = front_work_rect.right - front_work_rect.left;
-        dst_rect.bottom = front_work_rect.bottom - front_work_rect.top;
-        DDBlit(MouseWorkSurface, dst_rect,
-            lpFrontBuffer,
-            front_work_rect, platform::blitWait);
+        work_rect.left = 0;
+        work_rect.top = 0;
+        work_rect.right = screen_rect.right - screen_rect.left;
+        work_rect.bottom = screen_rect.bottom - screen_rect.top;
+        platform::blitSurface(MouseWorkSurface, work_rect, lpFrontBuffer, screen_rect);
 
         RECT old_rect;
         old_rect = LastDraw;
-        platform::offsetRect(&old_rect, -work_rect.left, -work_rect.top);
+        platform::offsetRect(&old_rect, -screen_rect.left, -screen_rect.top);
         RestoreUnderlying(MouseWorkSurface, old_rect);
 
-        if (new_rect.left < -window_origin.x)
-            new_rect.left = -window_origin.x;
-        if (new_rect.right
-                > display_width - window_origin.x)
-            new_rect.right = display_width - window_origin.x;
-        if (new_rect.top < -window_origin.y)
-            new_rect.top = -window_origin.y;
-        if (new_rect.bottom
-                > display_height - window_origin.y)
-            new_rect.bottom = display_height - window_origin.y;
-
         LastDraw = new_rect;
-        platform::offsetRect(&new_rect, -work_rect.left, -work_rect.top);
+        platform::offsetRect(&new_rect, -screen_rect.left, -screen_rect.top);
         SaveAndDraw(MouseWorkSurface, SaveMouseSurface,
-            new_rect, ImageX - work_rect.left,
-            ImageY - work_rect.top);
+            new_rect, ImageX - screen_rect.left,
+            ImageY - screen_rect.top);
 
-        RECT src_rect;
-        src_rect.left = 0;
-        src_rect.top = 0;
-        src_rect.right = front_work_rect.right - front_work_rect.left;
-        src_rect.bottom = front_work_rect.bottom - front_work_rect.top;
-        DDBlit(
-            lpFrontBuffer,
-            front_work_rect, MouseWorkSurface, src_rect, platform::blitWait);
+        platform::blitSurface(lpFrontBuffer, screen_rect, MouseWorkSurface, work_rect);
     }
 
     InUpdate = false;
@@ -375,9 +300,8 @@ void mouseManager::Update(bool bForceIt)
 void mouseManager::MouseCoords(i32& x, i32& y)
 {
     platform::ScreenPoint point = platform::pointerPosition();
-    platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
-    x = (point.x & ~1) - window_origin.x;
-    y = point.y - window_origin.y;
+    x = point.x & ~1;
+    y = point.y;
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
@@ -392,10 +316,9 @@ void mouseManager::SaveAndDraw(
                          dst_rect.bottom - dst_rect.top};
         RECT src_rect = save_rect;
         platform::offsetRect(&src_rect, dst_rect.left - x, dst_rect.top - y);
-        DDBlit(save_surface, save_rect, dst_surface, dst_rect, platform::blitWait);
+        platform::blitSurface(save_surface, save_rect, dst_surface, dst_rect);
         if (iHideCount == 0)
-            DDBlit(dst_surface, dst_rect, MouseSurface, src_rect,
-                platform::blitWait | platform::blitKeyed);
+            platform::blitSurface(dst_surface, dst_rect, MouseSurface, src_rect, true);
     }
 }
 
@@ -408,8 +331,7 @@ void mouseManager::RestoreUnderlying(
         src_rect.top = 0;
         src_rect.right = dst_rect.right - dst_rect.left;
         src_rect.bottom = dst_rect.bottom - dst_rect.top;
-        DDBlit(surface, dst_rect, SaveMouseSurface, src_rect,
-            platform::blitWait);
+        platform::blitSurface(surface, dst_rect, SaveMouseSurface, src_rect);
     }
 }
 
@@ -487,14 +409,10 @@ void mouseManager::LoadFrame(i32 new_frame)
 
     platform::fillSurface(MouseSurface, RGBto16(0, 255, 255));
 
-    platform::SurfacePixels surface;
-    if (platform::lockSurface(MouseSurface, &surface) != 0)
-        return;
-
+    const platform::SurfacePixels surface = platform::surfacePixels(MouseSurface);
     Bitmap16Bit mouse_bitmap(0, 0);
     mouse_bitmap.reference(surface.width, surface.height, surface.pitch, surface.pixels);
     Sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
-    platform::unlockSurface(MouseSurface);
     Frame = new_frame;
 }
 

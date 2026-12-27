@@ -42,7 +42,7 @@ struct SurfaceState {
 
 namespace {
 
-// Nearest-pixel scaling, which DirectDraw's emulation does too.
+// Nearest-pixel scaling, as the original's copies had it.
 void stretch(SurfaceState& to, const RECT& toRect, SurfaceState& from, const RECT& fromRect)
 {
     i32 toWidth = toRect.right - toRect.left;
@@ -84,9 +84,8 @@ void clip(RECT& to, const SurfaceState& toSurface, RECT& from, const SurfaceStat
 
 }
 
-Surface openScreen(const ScreenSetup& setup, ColorMasks* masks)
+Surface openScreen(ColorMasks* masks)
 {
-    window::setFullscreen(setup.fullScreen);
     masks->red = window::kRedMask;
     masks->green = window::kGreenMask;
     masks->blue = window::kBlueMask;
@@ -95,11 +94,6 @@ Surface openScreen(const ScreenSetup& setup, ColorMasks* masks)
     surface->width = window::kWidth;
     surface->height = window::kHeight;
     return surface;
-}
-
-void closeScreen()
-{
-    window::setFullscreen(false);
 }
 
 Surface createSurface(i32 width, i32 height)
@@ -122,40 +116,29 @@ void setTransparentColor(Surface surface, u32 color)
     surface->key = static_cast<std::uint16_t>(color);
 }
 
-i32 lockSurface(Surface surface, SurfacePixels* pixels)
+SurfacePixels surfacePixels(Surface surface)
 {
-    pixels->width = surface->width;
-    pixels->height = surface->height;
-    pixels->pitch = surface->pitch();
-    pixels->pixels = surface->row(0);
-    return 0;
+    return { surface->width, surface->height, surface->pitch(), surface->row(0) };
 }
 
-i32 unlockSurface(Surface surface)
+void blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect, bool keyed)
 {
-    surface->changed();
-    return 0;
-}
-
-i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect,
-                u32 flags)
-{
-    if (flags & ~static_cast<u32>(blitWait | blitKeyed))
-        host::report("blit", "flags 0x%x", flags);
+    if (isRectEmpty(&fromRect))
+        return;
     if (to->screen)
         window::presentStanding();
     if (toRect.right - toRect.left != fromRect.right - fromRect.left
         || toRect.bottom - toRect.top != fromRect.bottom - fromRect.top) {
-        if (flags & blitKeyed)
+        if (keyed)
             host::report("blit", "a scaled copy with a transparent color");
         stretch(*to, toRect, *from, fromRect);
         to->changed(toRect);
-        return 0;
+        return;
     }
     RECT target = toRect;
     RECT source = fromRect;
     clip(target, *to, source, *from);
-    bool keyed = (flags & blitKeyed) && from->keyed;
+    keyed = keyed && from->keyed;
     for (i32 y = 0; y < target.bottom - target.top; ++y) {
         std::uint16_t* out = to->row(target.top + y) + target.left;
         const std::uint16_t* in = from->row(source.top + y) + source.left;
@@ -165,7 +148,6 @@ i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRe
         }
     }
     to->changed(target);
-    return 0;
 }
 
 void fillSurface(Surface surface, u32 color)
@@ -173,12 +155,6 @@ void fillSurface(Surface surface, u32 color)
     for (i32 y = 0; y < surface->height; ++y)
         std::fill_n(surface->row(y), surface->width, static_cast<std::uint16_t>(color));
     surface->changed();
-}
-
-void surfaceSize(Surface surface, i32* width, i32* height)
-{
-    *width = surface->width;
-    *height = surface->height;
 }
 
 }

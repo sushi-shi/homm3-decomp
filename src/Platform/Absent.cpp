@@ -4,7 +4,6 @@
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Sound.h"
-#include "Platform/Surface.h"
 #include "Platform/Video.h"
 #include "Platform/Window.h"
 
@@ -34,26 +33,6 @@ WindowHandle activeWindow()
 
 // The game only beeps before a notice that says what is wrong.
 void beep() {}
-
-// The screen the game draws on is the window's inside.
-ScreenPoint windowOrigin(WindowHandle)
-{
-    return { 0, 0 };
-}
-
-// The window system frames and places the window, and the game's display
-// turns full screen on and off (Surface.h).
-void styleWindow(WindowHandle, bool) {}
-void placeWindow(WindowHandle, i32, i32, i32, i32) {}
-
-// The 16-bit desktop that the game asks for, whatever the real one is:
-// the window converts the game's pixels. The size limits the window's
-// saved place, which is not used.
-bool readDesktopMode(DesktopMode* mode)
-{
-    *mode = { 16, 1024, 768 };
-    return true;
-}
 
 // SDL keeps the pointer's events by itself while a button is down.
 void capturePointer(WindowHandle) {}
@@ -90,18 +69,7 @@ void enableMenuItem(Menu, u32, bool) {}
 void checkMenuItem(Menu, u32, bool) {}
 void showAbout(ProgramHandle, WindowHandle, void (*)()) {}
 
-// --- Surfaces, sound and movies ------------------------------------------------
-
-// Surfaces in memory do not fail and are never lost.
-const char* surfaceErrorName(i32)
-{
-    return nullptr;
-}
-
-void regainSurfaces(Surface, RECT*, Surface, RECT*) {}
-
-// The desktop keeps its mode under the game's window.
-void restoreDesktopMode() {}
+// --- Sound and movies ----------------------------------------------------------
 
 void startSoundSystem() {}
 

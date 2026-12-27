@@ -103,8 +103,6 @@ i8 gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT] = {
 };
 i32 gbInDialog = 0;
 i32 gbInSetupDialog = 0;
-// Suppress fullscreen mode changes while the video player is active.
-i32 gbInSmackMgr = 0;
 i32 glBottomRefresh = 0;
 i32 gbBothMachinesWin95 = 0;
 i32 gbGotFirstHeartbeat = 0;

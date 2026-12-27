@@ -86,7 +86,7 @@ platform::MessageResult answer(platform::WindowHandle, u32 message, platform::Me
     if (message != platform::messageLeftDown && message != platform::messageLeftDoubleClick)
         return 0;
     const RECT all = { 0, 0, 64, 64 };
-    platform::blitSurface(g_screen, all, g_picture, all, platform::blitWait);
+    platform::blitSurface(g_screen, all, g_picture, all);
     platform::startSample(g_sample);
     if (g_then == Then::Sleep)
         platform::sleep(60);
@@ -227,7 +227,7 @@ i32 main(i32 argc, char** argv)
     g_window = windows ? SDL_GetWindowID(all[0]) : 0;
     SDL_free(all);
     platform::ColorMasks masks;
-    g_screen = platform::openScreen({}, &masks);
+    g_screen = platform::openScreen(&masks);
     g_picture = platform::createSurface(64, 64);
     const std::vector<u8> sound = wave();
     platform::SoundDevice device = platform::openSoundDevice();

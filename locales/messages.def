@@ -38,9 +38,6 @@ HOMM3_MESSAGE("startup.error.files_missing",
     "Files from Heroes III are missing.   Please reinstall Heroes III.")
 HOMM3_MESSAGE("resource.error.missing",
     "ResourceManager::%s could not find the \"%s\" resource \"%s\".")
-HOMM3_MESSAGE("video.needs_65536_colors",
-    "This game runs in 65536 color mode. You must switch the desktop to this mode before "
-    "playing the game.")
 HOMM3_MESSAGE("exit.error.title", "Unexpected Program Termination")
 HOMM3_MESSAGE("exit.error.message", "\n%s\n\nHeroes III encountered an error\n\n")
 
@@ -56,11 +53,6 @@ HOMM3_MESSAGE("map.error.mask_missing", "Could not load mask file for %s! - Type
 HOMM3_MESSAGE("map.error.invalid_object",
     "Invalid Object Referenced!\n\nx: %d y: %d z: %d - Type: %s")
 HOMM3_MESSAGE("map.error.title", "Error!")
-
-// Windows drivers.
-HOMM3_MESSAGE("directdraw.error.unknown", "Error type unknown")
-HOMM3_MESSAGE("directdraw.error.message",
-    "DirectDraw Error (%d):\n\n  '%s'\n\n  File: '%s'\n  Line: %d")
 
 // Network play.
 HOMM3_MESSAGE("network.error.message",

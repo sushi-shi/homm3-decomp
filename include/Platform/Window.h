@@ -23,12 +23,6 @@ struct ScreenPoint {
     i32 y;
 };
 
-struct DesktopMode {
-    i32 bitsPerPixel;
-    i32 width;
-    i32 height;
-};
-
 struct WindowState;
 typedef WindowState* WindowHandle;
 
@@ -114,17 +108,10 @@ bool PLATFORM_CALL onWindowThread(WindowHandle window);
 // key: keyShift, keyControl or keyAlt.
 bool PLATFORM_CALL isKeyDown(i32 key);
 
-// The window's top left pixel on the display. Off Windows the display is
-// the window's inside.
-ScreenPoint PLATFORM_CALL windowOrigin(WindowHandle window);
-// Turns the window's frame off for full screen and on again.
-void PLATFORM_CALL styleWindow(WindowHandle window, bool fullScreen);
-// Puts a framed window with a menu at x, y, sized for its inside.
-void PLATFORM_CALL placeWindow(WindowHandle window, i32 x, i32 y, i32 width, i32 height);
-// False if the desktop could not be asked.
-bool PLATFORM_CALL readDesktopMode(DesktopMode* mode);
+// Turns full screen on and off.
+void PLATFORM_CALL setFullScreen(WindowHandle window, bool fullScreen);
 
-// The pointer's place on the display.
+// The pointer's place on the game's screen.
 ScreenPoint PLATFORM_CALL pointerPosition();
 // The window system's own pointer. The calls are counted, and it shows
 // while there are no more to hide it than to show it.

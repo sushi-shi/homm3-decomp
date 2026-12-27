@@ -50,5 +50,4 @@ random_map.town.dungeon	007c83a8	rmg.cpp
 random_map.town.stronghold	007c83a0	rmg.cpp
 random_map.town.fortress	007c8398	rmg.cpp
 random_map.town.conflux	007c8390	rmg.cpp
-video.needs_65536_colors	007c6e00	kbwin.cpp
 network.connection.tcp_ip	007c91e0	remote.cpp

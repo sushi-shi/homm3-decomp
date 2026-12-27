@@ -386,15 +386,6 @@ static void ReadPrefsFromRegistry()
         }
 
         platform::closeSettings(key);
-
-        if (gConfig.wc.winX > GetDesktopWidth() - SCREEN_WIDTH)
-            gConfig.wc.winX = GetDesktopWidth() - SCREEN_WIDTH;
-        if (gConfig.wc.winY > GetDesktopHeight() - SCREEN_HEIGHT)
-            gConfig.wc.winY = GetDesktopHeight() - SCREEN_HEIGHT;
-        if (gConfig.wc.winX < 0)
-            gConfig.wc.winX = 0;
-        if (gConfig.wc.winY < 0)
-            gConfig.wc.winY = 0;
     }
     CheckConfigFile();
 }

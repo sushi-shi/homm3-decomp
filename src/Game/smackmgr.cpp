@@ -204,27 +204,6 @@ void VideoSoundOnOff(i32 on)
         gpSoundManager->service_sounds();
 }
 
-void VideoRealignBuffers()
-{
-    SmackManager::g_playingSmackState.m_bufferFlags =
-        platform::smackerFormat(GreenBits == BITMAP_GREEN_BITS_565);
-    if (SmackManager::g_playingSmackState.m_smack)
-        platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
-    if (SmackManager::g_playingSmackState.m_smack2)
-        platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack2, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
-    BinkManager::SurfaceType = platform::binkFormat(lpBackBuffer);
-    BinkManager::playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
-        BinkManager::playingBINK.x, BinkManager::playingBINK.y);
-    BinkManager::playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
-    BinkManager::playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
-}
-
 i32 VideoPlay(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     if (id < VIDEO_ID_3DO_LOGO
@@ -419,21 +398,15 @@ void VideoDrawRects()
             RECT dst;
             RECT src;
 
-            platform::ScreenPoint pt = platform::windowOrigin(hwndApp);
             dst.left = 0;
             dst.top = 0;
             dst.right = SCREEN_WIDTH;
             dst.bottom = SCREEN_HEIGHT;
-            platform::offsetRect(&dst, pt.x, pt.y);
             src.left = 0;
             src.top = 0;
             src.right = platform::movieWidth(bnk);
             src.bottom = platform::movieHeight(bnk);
-            if (platform::unlockSurface(lpBackBuffer) != 0)
-                return;
-            platform::blitSurface(lpFrontBuffer, dst, lpBackBuffer, src, platform::blitWait);
-            platform::SurfacePixels pixels;
-            platform::lockSurface(lpBackBuffer, &pixels);
+            platform::blitSurface(lpFrontBuffer, dst, lpBackBuffer, src);
         }
     }
     SmackManager::needsUpdate = BinkManager::needsUpdate = false;

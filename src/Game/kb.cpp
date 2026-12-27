@@ -389,7 +389,6 @@ static void ReportMissingInstallation()
 // opening the video and sound archives.
 i32 EarlySetup()
 {
-    bool desktopOk;
     ResourceManager::t_open_errors openResult;
     i32 i;
 
@@ -398,12 +397,7 @@ i32 EarlySetup()
         return 0;
     detect_current_install_level(".\\");
     InitMainClasses();
-    desktopOk = GetDesktopInfo();
     ReadPrefs();
-    if (!gConfig.wc.bFullScreen && !desktopOk) {
-        gConfig.wc.bFullScreen = 1;
-        WritePrefs();
-    }
     language::ReadSettings();
     ResourceManager::SetPath(
         ".\\DATA\\");

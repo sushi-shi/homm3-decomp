@@ -101,7 +101,6 @@ enum EVideoId {
 };
 
 void VideoSoundOnOff(i32 on);
-void VideoRealignBuffers();
 // A negative width or height uses that dimension of the video.
 i32 VideoPlay(i32 id, i32 x, i32 y, i32 w = -1, i32 h = -1);
 void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,

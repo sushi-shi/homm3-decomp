@@ -114,6 +114,11 @@ void raiseWindow(WindowHandle)
     window::raise();
 }
 
+void setFullScreen(WindowHandle, bool fullScreen)
+{
+    window::setFullscreen(fullScreen);
+}
+
 bool onWindowThread(WindowHandle)
 {
     return host::currentTask() == host::kMainTask;

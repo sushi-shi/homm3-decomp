@@ -217,10 +217,7 @@ i32 AppCommand(platform::WindowHandle hwnd, u32, platform::MessageWord wParam,
             platform::openHelp(hwndApp, ".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
-                NormalDialog(
-                    language::Tr("video.needs_65536_colors"),
-                    NORMAL_DIALOG_DEFAULT);
+            SetFullScreenStatus(1 - gConfig.wc.bFullScreen);
             break;
         default:
             return HandleAppSpecificMenuCommands(command);

@@ -36,7 +36,6 @@ tcommand\.txt:35	missing	a line of the town's list, which came with the expansio
 [a-z_]+(\.[a-z0-9_]+)+(?<!\.txt)	missing	not in the text files, and in no program that can be read
 save\.default_name	same	a file name, left in English
 network\..*	same	left in English; the port has no network play
-directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English
 
