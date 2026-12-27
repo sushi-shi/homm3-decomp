@@ -7,8 +7,10 @@ described in README.md. The Complete profile and addresses below are
 references for shared code. Check Complete changes in its own checkout.
 Keep the game's C++ map generator in its original Editor paths.
 Do not import editor applications, editor inventories or Rust projects.
-Carry shared changes to both branches and document version differences
-in [the version notes](docs/versions/sod-3.1-chs.md).
+The work on this branch ended on 2026-12-23 and nothing is carried to it any
+more, whatever the guide below says: it is Complete's of that day. Correct the
+game on `decomp-complete-4.0`. The differences between the versions are in
+[the version notes](docs/versions/sod-3.1-chs.md).
 
 # HoMM3 matching guide
 
