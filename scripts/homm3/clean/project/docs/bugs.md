@@ -261,6 +261,10 @@ branch can fix some of them with a build option. A second page lists
   that setting before. The editor reads freed memory and crashes, or nothing
   happens. A player who had everything underground stays a player of the map.
   (`OnOK`, [MapSpecsGeneralPage.cpp](../src/Editor/MapSpecsGeneralPage.cpp))
+- **The editor can crash after you undo the deletion of the underground.** The
+  map has its underground again, but the view of it stays empty, and painting
+  obstacles there crashes the editor. (`OnUpdate`,
+  [MapView.cpp](../src/Editor/MapView.cpp))
 - **Obstacles can be lost without a question.** The map does not count as
   changed after you fill an area with obstacles. Close the editor right away,
   and it does not ask whether to save. (`OnToolsObstaclesPlace`,

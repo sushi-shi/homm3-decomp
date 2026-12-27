@@ -1787,6 +1787,17 @@ void TMapView::OnInitialUpdate()
 // leaves its mask history in memory until the tool is left or the map is
 // closed.
 //
+// Retail bug: undoing the deletion of the underground gives the map its
+// second level back, but not the mask. The deletion took it from the mask,
+// and only the obstacle tool restores an older mask. A look underground then
+// reads past the mask's levels: the view stays empty, and painting obstacles
+// there crashes the editor.
+//
+//     levels        map                 mask
+//     start         surface, under      surface, under
+//     deletion      surface             surface
+//     undo          surface, under      surface
+//
 // Evidence: The discard branch (0x482f76) passes the member at +0x5c to
 // the history map's find, the revision the backup branch has just stored
 // from the notification. Loki's OnUpdate names the replacement rectangle before the
