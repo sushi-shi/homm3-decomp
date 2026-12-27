@@ -162,10 +162,6 @@ namespace {
 void run(const std::string& test, const std::string& folder)
 {
     const std::unique_ptr<dialogs::WindowPainter> window = dialogs::openWindow("Map Editor", 1200, 900);
-    if (test == "basics") {
-        basics(*window);
-        return;
-    }
     TMapEditorApp::loadData();
     // Every run hands out the same link ids.
     TLinkableObject::s_nextLinkID = 1;

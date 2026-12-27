@@ -41,11 +41,20 @@ public:
         const ImVec2 middle((area.from.x + area.to.x) / 2, (area.from.y + area.to.y) / 2);
         const float width = widthOf(toUtf8(text)) / 2 + 1;
         const float height = scaled(kFontHeight) / 2;
-        const i32 first = list->VtxBuffer.Size;
-        drawLine({ { middle.x - width, middle.y - height }, { middle.x + width, middle.y + height } }, text, { color, 0.5f });
-        for (i32 vertex = first; turn == Turn::Up && vertex < list->VtxBuffer.Size; ++vertex) {
-            ImVec2& place = list->VtxBuffer[vertex].pos;
-            place = { middle.x + (place.y - middle.y), middle.y - (place.x - middle.x) };
+        if (turn == Turn::None) {
+            drawLine({ { middle.x - width, middle.y - height }, { middle.x + width, middle.y + height } }, text, { color, 0.5f });
+        } else {
+            // The font leaves out the letters beyond a clip rectangle, and it
+            // draws them where they are before the turn.
+            const ImVec4 everywhere(-FLT_MAX, -FLT_MAX, FLT_MAX, FLT_MAX);
+            const std::string letters = toUtf8(text);
+            const i32 first = list->VtxBuffer.Size;
+            ImGui::GetFont()->RenderText(list, ImGui::GetFontSize(), { middle.x - width + 1, middle.y - height }, color,
+                                         everywhere, letters.data(), letters.data() + letters.size());
+            for (i32 vertex = first; vertex < list->VtxBuffer.Size; ++vertex) {
+                ImVec2& place = list->VtxBuffer[vertex].pos;
+                place = { middle.x + (place.y - middle.y), middle.y - (place.x - middle.x) };
+            }
         }
         ImGui::PopClipRect();
     }

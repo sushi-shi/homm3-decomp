@@ -11,6 +11,9 @@
 
 using namespace dialogs;
 
+void checkCanvas(WindowPainter& window, const std::string& folder);
+void checkFileQuestions(WindowPainter& window, const std::string& folder);
+
 namespace {
 
 std::string g_folder;
@@ -301,5 +304,7 @@ int main(int argc, char** argv)
     checkTexts(*window);
     checkSheet(*window);
     checkMainWindow(*window);
+    checkCanvas(*window, g_folder);
+    checkFileQuestions(*window, g_folder);
     return verdict("window");
 }

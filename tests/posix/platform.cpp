@@ -17,6 +17,7 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
@@ -395,6 +396,20 @@ void checkInstalledGame()
     std::filesystem::remove_all(root);
 }
 
+// What the editors ask about files, while the host runs with both roots in one
+// folder.
+void checkEditorFiles(const std::string& folder)
+{
+    const std::string path = platform::newPathForSystem("Maps\\New.h3m");
+    check(path == folder + "/Maps/New.h3m" && std::filesystem::is_directory(folder + "/Maps"),
+          "the system's name of a new file, whose folder is made");
+    check(platform::pathForSystem("games\\none.GM1") == folder + "/games/none.GM1", "and of one that is not there");
+    check(platform::pathFromSystem(path) == path, "the game takes the system's name as it is");
+    check(platform::pathFromSystem("C:\\Maps\\New.h3m") == "/C:/Maps/New.h3m", "but for one with a drive");
+    check(platform::holdFile("held.lock") && std::filesystem::exists(folder + "/held.lock"), "a file is held");
+    check(!platform::holdFile("held.lock"), "only once");
+}
+
 // A saved game with a Russian name is written, listed and read under the
 // same bytes, whatever the host does with them.
 void checkRussianName()
@@ -418,6 +433,7 @@ void checkRussianName()
     check(file && fgetc(file) == 'S', "and read again");
     if (file)
         fclose(file);
+    checkEditorFiles(folder);
     platform::host::shutdown();
     std::filesystem::remove_all(folder);
 }

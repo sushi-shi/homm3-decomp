@@ -89,10 +89,16 @@ void look(dialogs::WindowPainter& window, const std::string& folder)
     for (const char* name : { "War of the Mighty", "Unholy Quest", "Carpe Diem" }) {
         Session session(window, map_test::mapPath(std::string(name) + ".h3m"), folder);
         const std::string below = std::string(name) + " below";
+        const std::string corner = std::string(name) + " corner";
         const std::string far = std::string(name) + " 25";
         save(session, name).command(ID_VIEW_UNDERGROUND);
         save(session, below.c_str()).command(ID_VIEW_UNDERGROUND).command(ID_VIEW_ZOOM_OUT).command(ID_VIEW_ZOOM_OUT);
-        save(session, far.c_str()).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN);
+        save(session, far.c_str()).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN).then([&] {
+            for (const dialogs::Axis axis : { dialogs::Axis::Across, dialogs::Axis::Down })
+                session.edit().scroll(axis, dialogs::ScrollStep::To, session.map().getWidth());
+        });
+        session.command(ID_TOOLS_OBJECTS_ALL_TERRAIN);
+        save(session, corner.c_str());
         session.play();
     }
 }
