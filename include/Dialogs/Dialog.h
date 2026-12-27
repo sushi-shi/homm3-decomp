@@ -204,6 +204,9 @@ public:
     // The page comes to the front, after onInit the first time, and goes.
     virtual void onShow();
     virtual void onHide() { takeValues(); }
+    // Whether OK may go on. The sheet asks each page that was made before it
+    // calls onOK on any, and stays open if one says no.
+    virtual bool onApply() { return true; }
     // The sheet has called onHide on the page in front before.
     void onOK() override {}
 

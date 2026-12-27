@@ -109,7 +109,8 @@ enables or disables its controls.
 A **sheet** has pages: `addPage(page)`, a page's `setText` being its tab. A
 page runs `onInit` when it first comes to the front, and `onShow` and `onHide`
 each time it comes and goes. OK calls `onOK` only on the pages that were
-made.
+made. Before that it calls their `onApply`, where a page can ask the player and
+keep the sheet open with `false`.
 
 A **handler** runs between two pictures. It can run another dialog or a
 `messageBox` and wait for the answer: `run()` shows pictures until there is
@@ -173,6 +174,7 @@ yet. A sorted list has the letters with accents after Z.
 | `ON_WM_ENABLE` | `onEnable(bool)` |
 | `OnInitDialog()`, `OnOK()`, `OnCancel()` | `onInit()`, `onOK()`, `onCancel()` |
 | `OnSetActive()`, `OnKillActive()`, `SetActivePage` | `onShow()`, `onHide()`, `setActivePage` |
+| `OnApply()` that can return `FALSE` | `onApply()`, for the question only; the rest is in `onOK()` |
 | `DoModal()`, `EndDialog(n)` | `run()`, `close(n)` |
 | `dlg.Create(TDlg::IDD, this)` of a panel | `dlg.create(*this)` |
 | `SetWindowPos(pFrame, x, y, 0, 0, SWP_NOSIZE)` of a panel | `placeAt(frame)` |

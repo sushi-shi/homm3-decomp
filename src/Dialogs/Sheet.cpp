@@ -118,6 +118,9 @@ void Sheet::onOK()
     if (m_active)
         m_active->onHide();
     for (Page* page : m_pages)
+        if (page->m_initialized && !page->onApply())
+            return;
+    for (Page* page : m_pages)
         if (page->m_initialized)
             page->onOK();
     close(IDOK);
