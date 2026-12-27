@@ -263,6 +263,24 @@ branch can fix some of them with a build option. A second page lists
   player. If you choose the old one again and OK confirms some other change,
   it is still lost. (`OnSelChangePlayerCombo`,
   [TownPropsGeneralPage.cpp](../src/Editor/TownPropsGeneralPage.cpp))
+- **Lord Haart comes back to maps of the expansions.** The Knight of the first
+  game becomes available if you look at the heroes in the map's specifications
+  and press OK. A player can then start with him or hire him. If the same OK
+  makes a map of the first game one of an expansion, the heroes of the campaigns
+  become available too. (`onOK`,
+  [MapSpecsAvailableHeroesPage.cpp](../src/Editor/MapSpecsAvailableHeroesPage.cpp))
+- **A player stays without a town or a hero** if both were in the underground,
+  you delete that in the map's specifications, and the players' page was open
+  before. (`onOK`, [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A click on the gray "Computer" box** of a player changes nothing there, but
+  sets the behavior to random. (`OnComputerPlayableCheck`,
+  [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A new rumor cannot be edited or removed at once.** It is selected, but the
+  buttons stay gray until you click on a rumor. (`OnAddRumorButton`,
+  [MapSpecsRumorsPage.cpp](../src/Editor/MapSpecsRumorsPage.cpp))
+- **The map counts as changed after Cancel** in its specifications if you
+  changed a hero's properties there. The hero is as before. (`wasModified`,
+  [MapSpecsSheet.h](../include/Editor/MapSpecsSheet.h))
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))

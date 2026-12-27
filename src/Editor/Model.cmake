@@ -24,6 +24,7 @@ target_sources(EditorModel PRIVATE
   src/Editor/MapEditorText.cpp
   src/Editor/MapFile.cpp
   src/Editor/MapFileVersion.cpp
+  src/Editor/MapObjectName.cpp
   src/Editor/MapValidation.cpp
   src/Editor/Monster.cpp
   src/Editor/ObjectSpecializations.cpp
