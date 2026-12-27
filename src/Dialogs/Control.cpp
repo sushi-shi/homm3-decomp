@@ -338,6 +338,7 @@ std::unique_ptr<Control> makeControl(const ControlTemplate& shape)
     case Kind::Symbol:
     case Kind::Panel:
     case Kind::Toolbar:
+    case Kind::Canvas:
         break;
     }
     return std::make_unique<Control>(shape);

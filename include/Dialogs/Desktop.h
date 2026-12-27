@@ -13,7 +13,9 @@
 #ifndef HOMM3_DIALOGS_DESKTOP_H
 #define HOMM3_DIALOGS_DESKTOP_H
 
+#include "Dialogs/Canvas.h"
 #include "Dialogs/Dialog.h"
+#include "Dialogs/FileDialog.h"
 
 namespace dialogs {
 
@@ -37,10 +39,22 @@ public:
     virtual std::vector<Action> paint(Desktop& desktop, bool wait) = 0;
     // The width in pixels of a piece of text on one line.
     virtual i32 textWidth(const std::string& text) = 0;
+    // Shows the system's dialog for a file (Dialogs/FileDialog.h). The answer
+    // is among the actions of a later picture. False if there is no such
+    // dialog.
+    virtual bool showFileDialog(const FileQuestion&, std::function<void(const FileAnswer&)>) { return false; }
+    // The text on the system's clipboard, or on one of the painter's own.
+    virtual void setClipboard(const std::string& text) { m_clipboard = text; }
+    virtual const std::string& clipboard() { return m_clipboard; }
+
+protected:
+    std::string m_clipboard;
 };
 
 class Desktop {
 public:
+    enum { kLongestPause = 100 };
+
     // One program's dialogs. Until it goes, current() is this one.
     Desktop(Painter& painter, const Resources& resources);
     ~Desktop();
@@ -81,6 +95,11 @@ public:
     Dialog* front() const;
     // The context menu that is open, or nullptr.
     Menu* contextMenu() const { return m_contextMenu; }
+    // The canvas that has the pointer to itself, or nullptr.
+    Canvas* captured() const { return m_captured; }
+    // How many milliseconds a picture stands at most when nothing happens
+    // (MainWindow::onIdle).
+    i32 pause() const { return m_pause; }
 
     // The player's.
     void pressKey(KeyPress press);
@@ -90,6 +109,7 @@ public:
     void chooseFromContextMenu(i32 command);
 
 private:
+    friend class Canvas;
     friend class Dialog;
     friend class MainWindow;
     friend i32 runContextMenu(Menu& menu);
@@ -97,6 +117,9 @@ private:
     void add(Dialog& dialog, bool waits);
     // Takes it off the screen, if it is on it.
     static void drop(const Dialog& dialog);
+    static void drop(const Canvas& canvas);
+    // Tells the one that had the pointer.
+    void setCaptured(Canvas* canvas);
 
     Painter& m_painter;
     const Resources& m_resources;
@@ -108,6 +131,8 @@ private:
     std::vector<const Dialog*> m_waiting;
     Menu* m_contextMenu = nullptr;
     i32 m_chosen = 0;
+    Canvas* m_captured = nullptr;
+    i32 m_pause = kLongestPause;
 };
 
 }

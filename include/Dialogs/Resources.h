@@ -72,6 +72,7 @@ enum class Kind : u8 {
     // The kinds below are in no table.
     Panel,       // a dialog, also one inside another
     Toolbar,
+    Canvas,      // drawn by the program (Dialogs/Canvas.h)
     Symbol,      // the sign of a message box
 };
 
@@ -102,6 +103,9 @@ enum Style : u32 {
     // Of a dialog.
     kInside = 1 << 20,      // a panel of another dialog
     kNoClose = 1 << 21,     // no close box in the title
+    // Of a canvas.
+    kScrollsAcross = 1 << 22,
+    kScrollsDown = 1 << 23,
 };
 
 struct ControlTemplate {

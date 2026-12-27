@@ -14,6 +14,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
+#include <optional>
 #include <stdexcept>
 
 namespace dialogs {
@@ -75,6 +77,9 @@ public:
 
     ~ImGuiPainter() override
     {
+        showCursor(nullptr);
+        for (const auto& [cursor, made] : m_cursors)
+            SDL_DestroyCursor(made);
         m_controls.reset();
         ImGui_ImplSDLRenderer3_Shutdown();
         ImGui_ImplSDL3_Shutdown();
@@ -99,7 +104,8 @@ public:
         if (desktop.mainWindow())
             paintMainWindow(desktop, *desktop.mainWindow());
         for (size_t place = 0; place < desktop.dialogs().size(); ++place)
-            paintDialog(desktop, *desktop.dialogs()[place], static_cast<i32>(place));
+            if (desktop.dialogs()[place]->isVisible())
+                paintDialog(desktop, *desktop.dialogs()[place], static_cast<i32>(place));
         paintContextMenu(desktop);
         m_lastFront = desktop.front() ? desktop.front()->serial() : 0;
         if (!desktop.contextMenu() && !m_menuOpen)
@@ -107,6 +113,8 @@ public:
         ImGui::Render();
         show();
         SDL_RenderPresent(m_renderer);
+        showCursor(m_controls->cursor());
+        takeFileAnswer(desktop);
         return m_controls->takeActions();
     }
 
@@ -115,13 +123,59 @@ public:
         return static_cast<i32>(std::ceil(widthOf(toUtf8(text)) / g_scale));
     }
 
+    void setClipboard(const std::string& text) override
+    {
+        m_clipboard = text;
+        SDL_SetClipboardText(toUtf8(text).c_str());
+    }
+
+    // The system is asked only after it has told of a change: other programs
+    // may take their time to answer.
+    const std::string& clipboard() override
+    {
+        if (m_isClipboardOld) {
+            m_isClipboardOld = false;
+            char* text = SDL_GetClipboardText();
+            m_clipboard = fromUtf8(text);
+            SDL_free(text);
+        }
+        return m_clipboard;
+    }
+
+    // The system may answer from a thread of its own, and after this painter is
+    // gone.
+    bool showFileDialog(const FileQuestion& question, std::function<void(const FileAnswer&)> answer) override
+    {
+        // Nobody would see it beside a window that is not on a screen.
+        const std::string driver = SDL_GetCurrentVideoDriver();
+        if (driver == "dummy" || driver == "offscreen")
+            return false;
+        auto asked = std::make_shared<AskedFile>();
+        asked->name = toUtf8(question.kind.name);
+        std::string upper = question.kind.extension;
+        for (char& letter : upper)
+            letter = static_cast<char>(SDL_toupper(letter));
+        asked->pattern = question.kind.extension + ";" + upper;
+        asked->filters[0] = { asked->name.c_str(), asked->pattern.c_str() };
+        asked->filters[1] = { "*", "*" };
+        m_askedFile = asked;
+        m_onFile = std::move(answer);
+        auto* kept = new std::shared_ptr<AskedFile>(asked);
+        const char* start = question.start.empty() ? nullptr : question.start.c_str();
+        if (question.purpose == FileQuestion::Purpose::Open)
+            SDL_ShowOpenFileDialog(onFile, kept, m_window, asked->filters, 2, start, false);
+        else
+            SDL_ShowSaveFileDialog(onFile, kept, m_window, asked->filters, 2, start);
+        return true;
+    }
+
     bool savePicture(const std::string& path, const Dialog* dialog) override
     {
         // The picture is drawn again: what was shown is not to be read.
         show();
         SDL_Rect part{ 0, 0, 0, 0 };
         if (dialog) {
-            const Area& place = m_places.at(dialog->serial());
+            const Area& place = m_places.at(dialog->serial()).whole;
             const float density = SDL_GetWindowPixelDensity(m_window);
             part = { static_cast<int>(place.from.x * density), static_cast<int>(place.from.y * density),
                      static_cast<int>(place.width() * density), static_cast<int>(place.height() * density) };
@@ -141,9 +195,8 @@ public:
             corner.x += scaled(outer->rect().x);
             corner.y += scaled(outer->rect().y);
         }
-        const Area& window = m_places.at(outer->serial());
-        return { static_cast<i32>(window.from.x + 1 + corner.x),
-                 static_cast<i32>(window.from.y + 1 + scaled(kTitleHeight) + corner.y),
+        const Area& window = m_places.at(outer->serial()).inside;
+        return { static_cast<i32>(window.from.x + corner.x), static_cast<i32>(window.from.y + corner.y),
                  static_cast<i32>(scaled(control.rect().width)), static_cast<i32>(scaled(control.rect().height)) };
     }
 
@@ -218,13 +271,13 @@ private:
 
     // Dear ImGui needs a few pictures until it has followed an event. After
     // them the window waits for the next, a tenth of a second at most, for
-    // the cursor that blinks.
+    // the cursor that blinks, or less if the program has work to do.
     void takeEvents(Desktop& desktop, bool wait)
     {
         SDL_Event event;
         bool some = false;
         m_letters.clear();
-        if (wait && m_restless == 0 && SDL_WaitEventTimeout(&event, 100)) {
+        if (wait && m_restless == 0 && SDL_WaitEventTimeout(&event, desktop.pause())) {
             take(desktop, event);
             some = true;
         }
@@ -245,6 +298,10 @@ private:
         ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
+        if (event.type == SDL_EVENT_CLIPBOARD_UPDATE)
+            m_isClipboardOld = true;
+        if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
+            m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] { main.onDropFile(path); });
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
@@ -258,8 +315,7 @@ private:
     void takeKeys(Desktop& desktop)
     {
         const ImGuiIO& io = ImGui::GetIO();
-        // Shift, Ctrl and Alt as of now.
-        const u32 modifiers = (io.KeyShift ? u32{ kShift } : 0) | (io.KeyCtrl ? u32{ kControl } : 0) | (io.KeyAlt ? u32{ kAlt } : 0);
+        const u32 modifiers = modifiersNow();
         const auto press = [&](Key key) {
             m_controls->act(desktop.front(), [&desktop, key, modifiers] { desktop.pressKey({ key, modifiers }); });
         };
@@ -314,7 +370,8 @@ private:
         ImGui::Begin(("###dialog" + std::to_string(dialog.serial())).c_str(), nullptr, flags);
         ImGui::PopStyleVar();
         const ImVec2 corner = ImGui::GetWindowPos();
-        m_places[dialog.serial()] = { corner, { corner.x + size.x, corner.y + size.y } };
+        const ImVec2 end(corner.x + size.x, corner.y + size.y);
+        m_places[dialog.serial()] = { { corner, end }, { { corner.x + 1, corner.y + 1 + scaled(kTitleHeight) }, end } };
         paintTitle(dialog, { { corner.x + 1, corner.y + 1 }, { corner.x + size.x - 1, corner.y + 1 + scaled(kTitleHeight) } },
                    front);
         ImGui::BeginDisabled(!usable);
@@ -375,6 +432,8 @@ private:
                          | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoNavInputs
                          | (usable ? 0 : ImGuiWindowFlags_NoInputs));
         ImGui::PopStyleVar(3);
+        // While a canvas has the pointer the menu and the toolbars have not.
+        ImGui::BeginDisabled(desktop.captured() != nullptr);
         m_pointedCommand = 0;
         m_menuOpen = false;
         if (ImGui::BeginMenuBar()) {
@@ -385,14 +444,36 @@ private:
         for (const std::unique_ptr<Toolbar>& toolbar : main.toolbars()) {
             if (!toolbar->isVisible())
                 continue;
+            const ImVec2 corner(scaled(4), y);
             ImGui::PushID(static_cast<int>(toolbar->serial()));
-            y += m_controls->paintToolbar(*toolbar, { scaled(4), y }, size.x - scaled(8));
+            y += m_controls->paintToolbar(*toolbar, corner, size.x - scaled(8));
             ImGui::PopID();
+            m_places[toolbar->serial()] = { { corner, { size.x, y } }, { corner, { size.x, y } } };
             fill({ { 0, y }, { size.x, y + g_scale } }, color::Line);
             y += g_scale;
         }
-        paintStatusBar(main, { { 0, size.y - scaled(kTabHeight) }, size });
+        ImGui::EndDisabled();
+        const float bottom = size.y - (main.statusBar().isVisible() ? scaled(kTabHeight) : 0);
+        if (Dialog* contents = main.contents())
+            paintContents(main, *contents, { { 0, y }, { size.x, bottom } });
+        // It names the command that the pointer is on, also on a panel.
+        if (main.statusBar().isVisible())
+            paintStatusBar(main, { { 0, bottom }, size });
         ImGui::End();
+    }
+
+    // The panel in its present size. If the middle has another, the panel
+    // hears of it before the next picture.
+    void paintContents(MainWindow& main, Dialog& contents, const Area& middle)
+    {
+        m_places[contents.serial()] = { middle, middle };
+        ImGui::PushClipRect(middle.from, middle.to, true);
+        m_controls->paintContents(contents, middle.from);
+        ImGui::PopClipRect();
+        const Rect wanted{ 0, 0, std::max(0, static_cast<i32>(middle.width() / g_scale)),
+                           std::max(0, static_cast<i32>(middle.height() / g_scale)) };
+        if (!(contents.rect() == wanted))
+            m_controls->act(nullptr, [&main, wanted] { main.placeContents(wanted); });
     }
 
     void paintStatusBar(MainWindow& main, const Area& area)
@@ -434,7 +515,7 @@ private:
             const std::string label = toUtf8(caption.text) + "###" + std::to_string(place);
             if (item.submenu) {
                 // Alt and a letter open a menu of the bar.
-                if (isBar && desktop.isUsable(nullptr) && ImGui::GetIO().KeyAlt && isMnemonicPressed(text))
+                if (isBar && desktop.isUsable(nullptr) && !desktop.captured() && ImGui::GetIO().KeyAlt && isMnemonicPressed(text))
                     ImGui::OpenPopup(label.c_str());
                 const bool open = ImGui::BeginMenu(label.c_str());
                 if (!open)
@@ -505,6 +586,88 @@ private:
         }
     }
 
+    // --- The system's dialog for a file ---------------------------------------------------------
+
+    struct AskedFile {
+        std::string name;
+        std::string pattern;
+        SDL_DialogFileFilter filters[2];
+        std::mutex guard;
+        std::optional<FileAnswer> answer;
+    };
+
+    static void SDLCALL onFile(void* data, const char* const* files, i32)
+    {
+        const std::unique_ptr<std::shared_ptr<AskedFile>> asked(static_cast<std::shared_ptr<AskedFile>*>(data));
+        const std::lock_guard<std::mutex> lock((*asked)->guard);
+        if (!files)
+            (*asked)->answer = { FileAnswer::Result::NoDialog, {} };
+        else if (!*files)
+            (*asked)->answer = { FileAnswer::Result::Cancelled, {} };
+        else
+            (*asked)->answer = { FileAnswer::Result::Chosen, *files };
+    }
+
+    void takeFileAnswer(Desktop& desktop)
+    {
+        if (!m_askedFile)
+            return;
+        const std::shared_ptr<AskedFile> asked = m_askedFile;
+        const std::lock_guard<std::mutex> lock(asked->guard);
+        if (!asked->answer)
+            return;
+        m_askedFile.reset();
+        m_controls->act(desktop.front(), [tell = std::move(m_onFile), answer = *asked->answer] { tell(answer); });
+    }
+
+    // --- The pointer ------------------------------------------------------------------------
+
+    // Dear ImGui's backend sets the system's cursors and remembers the last.
+    // While a canvas shows one of its own the backend keeps still, and then it
+    // finds its last one again.
+    void showCursor(const Cursor* cursor)
+    {
+        if (cursor == m_cursor)
+            return;
+        if (!m_cursor)
+            m_cursorBefore = SDL_GetCursor();
+        m_cursor = cursor;
+        if (cursor)
+            ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+        else
+            ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
+        SDL_Cursor* shown = cursor ? made(*cursor) : m_cursorBefore;
+        if (shown)
+            SDL_SetCursor(shown);
+    }
+
+    // nullptr where the system takes none.
+    SDL_Cursor* made(const Cursor& cursor)
+    {
+        const auto known = m_cursors.find(&cursor);
+        if (known != m_cursors.end())
+            return known->second;
+        SDL_Cursor* result = nullptr;
+        if (cursor.shape == Cursor::Shape::Picture) {
+            std::vector<u32> pixels = cursor.image.pixels;
+            SDL_Surface* surface = SDL_CreateSurfaceFrom(cursor.image.width, cursor.image.height, SDL_PIXELFORMAT_ABGR8888,
+                                                         pixels.data(), cursor.image.width * 4);
+            result = SDL_CreateColorCursor(surface, cursor.hotspot.x, cursor.hotspot.y);
+            SDL_DestroySurface(surface);
+        } else {
+            result = SDL_CreateSystemCursor(cursor.shape == Cursor::Shape::NoEntry ? SDL_SYSTEM_CURSOR_NOT_ALLOWED
+                                                                                  : SDL_SYSTEM_CURSOR_DEFAULT);
+        }
+        m_cursors[&cursor] = result;
+        return result;
+    }
+
+    // All of a window, and its part for the controls.
+    struct Place {
+        Area whole;
+        Area inside;
+    };
+
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     std::unique_ptr<ControlPainter> m_controls;
@@ -513,13 +676,22 @@ private:
     i32 m_restless = 4;
     size_t m_lastShown = 0;
     u32 m_lastFront = 0;
-    // Where the dialogs were in the last picture.
-    std::map<u32, Area> m_places;
+    // Where the dialogs, the toolbars and the main window's contents were in
+    // the last picture.
+    std::map<u32, Place> m_places;
     // The letters pressed since the last picture, as SDL's keys.
     std::vector<u32> m_letters;
     bool m_menuOpen = false;
     i32 m_pointedCommand = 0;
     const Menu* m_contextShown = nullptr;
+    // The canvas's cursor on the screen, and the backend's from before it.
+    const Cursor* m_cursor = nullptr;
+    SDL_Cursor* m_cursorBefore = nullptr;
+    bool m_isClipboardOld = true;
+    // The question that the system's dialog has not answered yet.
+    std::shared_ptr<AskedFile> m_askedFile;
+    std::function<void(const FileAnswer&)> m_onFile;
+    std::map<const Cursor*, SDL_Cursor*> m_cursors;
 };
 
 }

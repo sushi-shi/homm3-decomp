@@ -22,6 +22,8 @@ public:
     // The controls of a window whose inner corner is at origin. front: it
     // gets the keys.
     void paint(Dialog& window, ImVec2 origin, bool front);
+    // Those of the main window's contents.
+    void paintContents(Dialog& panel, ImVec2 origin);
     // The buttons of a toolbar from a point on, in rows of a width; returns
     // the height they take.
     float paintToolbar(Toolbar& toolbar, ImVec2 origin, float width);
@@ -32,6 +34,8 @@ public:
     bool isListOpen() const { return m_listOpen; }
     // The command of the toolbar button under the pointer, or 0.
     i32 pointed() const { return m_pointed; }
+    // The cursor of the canvas under the pointer, or nullptr.
+    const Cursor* cursor() const { return m_cursor; }
     // The main window is painted first, then the dialogs.
     void beginFrame();
 
@@ -54,6 +58,11 @@ private:
         i32 scrolledTo = -1;
         SDL_Texture* texture = nullptr;
         u32 version = 0;
+        // Of a canvas: where the pointer was, and the place in the thumb of
+        // the scroll bar that the pointer holds.
+        Point pointer;
+        bool isOver = false;
+        float grip = 0;
     };
 
     // How the pointer is on an area.
@@ -90,10 +99,16 @@ private:
     void paintTable(Table& table, const Area& area);
     void paintSlider(Gauge& gauge, const Area& area);
     void paintProgress(const Gauge& gauge, const Area& area);
+    void paintCanvas(Canvas& canvas, const Area& area);
+    void watchPointer(Canvas& canvas, const Area& client);
+    void paintScrollBar(Canvas& canvas, Axis axis, const Area& bar);
     // A list's frame and a scrolling window in it; false if out of sight.
     bool beginRows(const Control& control, const Area& area, ImVec2 content);
     void endRows();
     ImTextureRef texture(const Control& control, const Image& image, u32 version);
+    // The same for the pixels that a canvas draws.
+    SDL_Texture* texture(const Control& control, const u16* pixels, i32 width, i32 height, i32 pitch, u32 version);
+    friend class CanvasDrawing;
 
     SDL_Renderer* m_renderer;
     std::map<u32, Memory> m_memory;
@@ -102,6 +117,7 @@ private:
     bool m_front = false;
     bool m_listOpen = false;
     i32 m_pointed = 0;
+    const Cursor* m_cursor = nullptr;
 };
 
 }

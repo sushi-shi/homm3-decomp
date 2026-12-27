@@ -147,6 +147,8 @@ public:
     virtual void onOK();
     // The Cancel button, the Escape key and the close box.
     virtual void onCancel() { close(IDCANCEL); }
+    // The main window's contents have another size.
+    virtual void onSize() {}
 
 protected:
     // Runs onInit and gives the first control the focus.

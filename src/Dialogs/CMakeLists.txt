@@ -7,9 +7,11 @@ if(HOMM3_PLATFORM STREQUAL "Web")
 endif()
 
 add_library(Dialogs STATIC
+  Canvas.cpp
   Control.cpp
   Desktop.cpp
   Dialog.cpp
+  FileDialog.cpp
   Layout.cpp
   Lists.cpp
   MainWindow.cpp
@@ -64,6 +66,7 @@ const int kFontSize = sizeof(kFont);
 
 add_library(DialogPainter STATIC
   ImGui/Canvas.cpp
+  ImGui/CanvasPainter.cpp
   ImGui/ControlPainter.cpp
   ImGui/Painter.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/Font.cpp")

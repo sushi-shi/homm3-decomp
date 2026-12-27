@@ -69,6 +69,46 @@ void Toolbar::setPictures(Image pictures)
     ++m_version;
 }
 
+std::string Toolbar::label(i32 command) const
+{
+    const std::string tip = Desktop::current().mainWindow()->tip(command);
+    return tip.empty() ? std::to_string(command) : tip;
+}
+
+// A picture stands in its button twice as large as it is.
+std::vector<Rect> Toolbar::places(i32 width) const
+{
+    enum { kSpace = 4 };
+    const i32 height = 2 * m_pictureHeight + 2 * kSpace;
+    std::vector<Rect> places;
+    i32 x = 0;
+    i32 y = 0;
+    for (const i32 command : m_commands) {
+        if (command == 0) {
+            places.push_back({ x, y, 2 * kSpace, height });
+            x += 2 * kSpace;
+            continue;
+        }
+        const i32 inner = m_pictures.pixels.empty() ? Desktop::current().painter().textWidth(label(command))
+                                                    : 2 * m_pictureWidth;
+        const i32 button = inner + 2 * kSpace;
+        if (x > 0 && x + button > width) {
+            if (m_commands[places.size() - 1] == 0)
+                places.back().width = 0;
+            x = 0;
+            y += height;
+        }
+        places.push_back({ x, y, button, height });
+        x += button;
+    }
+    return places;
+}
+
+i32 Toolbar::heightFor(i32 width) const
+{
+    return places(width).back().bottom();
+}
+
 void Toolbar::click(i32 command)
 {
     Desktop::current().mainWindow()->command(command);
@@ -100,6 +140,12 @@ void MainWindow::run()
     m_open = true;
     while (m_open)
         Desktop::current().frame();
+}
+
+void MainWindow::placeContents(const Rect& middle)
+{
+    m_contents->setRect(middle);
+    m_contents->onSize();
 }
 
 Toolbar& MainWindow::addToolbar(i32 id)

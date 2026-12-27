@@ -1,7 +1,7 @@
 // Where and how the painter draws: lengths, colours and texts. All lengths
 // are the dialogs' pixels, which a display of a higher density shows larger.
-#ifndef HOMM3_DIALOGS_CANVAS_H
-#define HOMM3_DIALOGS_CANVAS_H
+#ifndef HOMM3_DIALOGS_IMGUI_CANVAS_H
+#define HOMM3_DIALOGS_IMGUI_CANVAS_H
 
 #include "Dialogs/Resources.h"
 
@@ -89,6 +89,9 @@ void frame(const Area& area, ImU32 color, float rounding = 0);
 void arrow(const Area& area, ImGuiDir side, ImU32 color);
 
 float widthOf(const std::string& utf8);
+
+// Shift, Ctrl and Alt as of now, as Modifier has them.
+u32 modifiersNow();
 
 }
 

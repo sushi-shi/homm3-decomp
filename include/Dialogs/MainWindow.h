@@ -5,7 +5,7 @@
 //     | File  Edit  View              |   Menu
 //     | [ ][ ][ ] | [ ][ ]            |   Toolbar, one row each
 //     | +---------------------------+ |
-//     | | contents()                | |
+//     | | contents(), a panel       | |
 //     | +---------------------------+ |
 //     | the command under the pointer |   StatusBar
 //     +-------------------------------+
@@ -42,6 +42,16 @@ public:
     {
         m_states[command] = [self = static_cast<Self*>(this), handler](CommandState& state) {
             (self->*handler)(state);
+        };
+    }
+    void onCommand(i32 command, std::function<void()> handler) { m_commands[command] = std::move(handler); }
+    // One of several that exclude each other, for tables of such commands.
+    void onChoice(i32 command, std::function<void()> choose, std::function<bool()> isChosen)
+    {
+        m_commands[command] = std::move(choose);
+        m_states[command] = [isChosen = std::move(isChosen)](CommandState& state) {
+            state.isChoice = true;
+            state.checked = isChosen();
         };
     }
 
@@ -92,6 +102,20 @@ public:
     const Image& pictures() const { return m_pictures; }
     void setPictures(Image pictures);
     u32 version() const { return m_version; }
+    // The words of a button without a picture.
+    std::string label(i32 command) const;
+
+    // Where the buttons are when the toolbar can be so wide, from its corner:
+    //
+    //     +----+----+   +----+
+    //     | [] | [] | | | [] |   a gap has a place too
+    //     +----+----+   +----+
+    //     | [] |                 the next row; a gap between two rows has no
+    //     +----+                 width
+    //
+    // One for each command.
+    std::vector<Rect> places(i32 width) const;
+    i32 heightFor(i32 width) const;
 
     // The player's.
     void click(i32 command);
@@ -119,9 +143,12 @@ public:
     // A pane at the right end; returns its place.
     i32 addPane(i32 width);
     void setText(i32 pane, const std::string& text) { m_panes.at(static_cast<size_t>(pane)).text = text; }
+    void show(bool visible = true) { m_visible = visible; }
+    bool isVisible() const { return m_visible; }
 
 private:
     std::vector<Pane> m_panes;
+    bool m_visible = true;
 };
 
 class MainWindow : public CommandTarget {
@@ -142,6 +169,13 @@ public:
     const std::vector<std::unique_ptr<Toolbar>>& toolbars() const { return m_toolbars; }
     StatusBar& statusBar() { return m_statusBar; }
 
+    // What fills the middle, if anything. The panel stays its owner's.
+    void setContents(Dialog& panel) { m_contents = &panel; }
+    Dialog* contents() const { return m_contents; }
+    // The middle has another place or size, in pixels: the painter's, or a
+    // test's.
+    void placeContents(const Rect& middle);
+
     // Who carries out the commands, asked in this order, the main window
     // itself last.
     void addTarget(CommandTarget& target) { m_targets.push_back(&target); }
@@ -155,6 +189,12 @@ public:
     virtual std::string tip(i32) const { return {}; }
     // Whether the window may close: a chance to save.
     virtual bool onClose() { return true; }
+    // The program's own work after each picture, also while a dialog waits.
+    // Returns after how many milliseconds it wants to go on even if nothing
+    // happens, Desktop::kLongestPause at most.
+    virtual i32 onIdle() { return Desktop::kLongestPause; }
+    // The player drops a file on the window; its path as the system has it.
+    virtual void onDropFile(const std::string&) {}
 
     // The player's: a shortcut of the program.
     void pressKey(KeyPress press);
@@ -168,6 +208,7 @@ private:
     std::vector<std::unique_ptr<Toolbar>> m_toolbars;
     StatusBar m_statusBar;
     std::vector<CommandTarget*> m_targets;
+    Dialog* m_contents = nullptr;
     bool m_open = false;
 };
 

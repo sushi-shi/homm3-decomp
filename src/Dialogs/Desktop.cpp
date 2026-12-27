@@ -31,6 +31,8 @@ Desktop& Desktop::current()
 
 void Desktop::add(Dialog& dialog, bool waits)
 {
+    if (waits)
+        setCaptured(nullptr);
     m_dialogs.push_back(&dialog);
     if (waits)
         m_waiting.push_back(&dialog);
@@ -44,6 +46,22 @@ void Desktop::drop(const Dialog& dialog)
     all.erase(std::remove(all.begin(), all.end(), &dialog), all.end());
     std::vector<const Dialog*>& waiting = g_current->m_waiting;
     waiting.erase(std::remove(waiting.begin(), waiting.end(), &dialog), waiting.end());
+}
+
+void Desktop::drop(const Canvas& canvas)
+{
+    if (g_current && g_current->m_captured == &canvas)
+        g_current->m_captured = nullptr;
+}
+
+void Desktop::setCaptured(Canvas* canvas)
+{
+    Canvas* before = m_captured;
+    if (canvas == before)
+        return;
+    m_captured = canvas;
+    if (before)
+        before->onCaptureLost();
 }
 
 bool Desktop::isWaiting(const Dialog& dialog) const
@@ -72,11 +90,15 @@ void Desktop::frame()
     for (const Action& action : m_painter.paint(*this, true))
         if (m_contextMenu || isUsable(action.window))
             action.run();
+    m_pause = m_mainWindow ? m_mainWindow->onIdle() : i32{ kLongestPause };
 }
 
 void Desktop::pressKey(KeyPress press)
 {
-    if (Dialog* dialog = front())
+    // A command would find the canvas's work half done.
+    if (m_captured)
+        m_captured->onKey(press);
+    else if (Dialog* dialog = front())
         dialog->pressKey(press);
     else if (m_mainWindow)
         m_mainWindow->pressKey(press);

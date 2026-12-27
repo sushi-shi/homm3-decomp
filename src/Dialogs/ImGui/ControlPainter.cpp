@@ -97,6 +97,7 @@ void ControlPainter::beginFrame()
     m_window = nullptr;
     m_listOpen = false;
     m_pointed = 0;
+    m_cursor = nullptr;
     for (auto entry = m_memory.begin(); entry != m_memory.end();) {
         if (entry->second.isUsed) {
             entry->second.isUsed = false;
@@ -130,6 +131,15 @@ void ControlPainter::paint(Dialog& window, ImVec2 origin, bool front)
     // The Tab key and the arrows are the library's.
     ImGui::PushItemFlag(ImGuiItemFlags_NoTabStop, true);
     paintPanel(window, origin);
+    ImGui::PopItemFlag();
+}
+
+void ControlPainter::paintContents(Dialog& panel, ImVec2 origin)
+{
+    m_window = nullptr;
+    m_front = false;
+    ImGui::PushItemFlag(ImGuiItemFlags_NoTabStop, true);
+    paintPanel(panel, origin);
     ImGui::PopItemFlag();
 }
 
@@ -200,6 +210,9 @@ void ControlPainter::paintControl(Control& control, ImVec2 origin)
     case Kind::Toolbar:
         paintToolbar(static_cast<Toolbar&>(control), area.from, area.width());
         break;
+    case Kind::Canvas:
+        paintCanvas(static_cast<Canvas&>(control), area);
+        break;
     case Kind::Symbol:
         paintSymbol(control, area);
         break;
@@ -212,7 +225,7 @@ void ControlPainter::paintControl(Control& control, ImVec2 origin)
 
 ControlPainter::Touch ControlPainter::touch(const char* name, const Area& area, bool usable)
 {
-    if (!usable || area.width() <= 0 || area.height() <= 0)
+    if (!usable || area.width() <= 0 || area.height() <= 0 || Desktop::current().captured())
         return {};
     ImGui::SetCursorScreenPos(area.from);
     Touch touch;
@@ -789,28 +802,22 @@ void ControlPainter::paintProgress(const Gauge& gauge, const Area& area)
 float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
 {
     MainWindow& main = *Desktop::current().mainWindow();
-    const float space = scaled(4);
-    ImVec2 at = origin;
     // The pictures are drawn twice their size, a whole number of pixels.
     const float grow = 2 * std::max(1.0f, std::floor(g_scale));
     const ImVec2 picture(static_cast<float>(toolbar.pictureWidth()) * grow, static_cast<float>(toolbar.pictureHeight()) * grow);
-    const float height = picture.y + 2 * space;
+    const std::vector<Rect> places = toolbar.places(static_cast<i32>(width / g_scale));
     i32 number = 0;
-    for (i32 command : toolbar.commands()) {
+    for (size_t place = 0; place < places.size(); ++place) {
+        const i32 command = toolbar.commands()[place];
+        const Area button = placed(places[place], origin);
         if (command == 0) {
-            at.x += space;
-            fill({ { at.x, at.y + space }, { at.x + g_scale, at.y + height - space } }, color::Line);
-            at.x += space;
+            const float middle = std::floor((button.from.x + button.to.x) / 2);
+            if (button.width() > 0)
+                fill({ { middle, button.from.y + scaled(4) }, { middle + g_scale, button.to.y - scaled(4) } }, color::Line);
             continue;
         }
         const std::string tip = main.tip(command);
-        const std::string label = tip.empty() ? std::to_string(command) : tip;
         const bool pictured = !toolbar.pictures().pixels.empty();
-        const float inner = pictured ? picture.x : widthOf(toUtf8(label));
-        if (at.x > origin.x && at.x + inner + 2 * space > origin.x + width)
-            at = { origin.x, at.y + height };
-        const Area button{ at, { at.x + inner + 2 * space, at.y + height } };
-        at.x = button.to.x;
         const CommandState state = main.state(command);
         ImGui::PushID(command);
         const Touch touch = this->touch("##tool", button, true);
@@ -827,18 +834,19 @@ float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
         }
         if (pictured) {
             const float share = static_cast<float>(toolbar.pictureWidth()) / static_cast<float>(toolbar.pictures().width);
-            const ImVec2 corner(button.from.x + space, button.from.y + space);
+            const ImVec2 corner(std::floor((button.from.x + button.to.x - picture.x) / 2),
+                                std::floor((button.from.y + button.to.y - picture.y) / 2));
             ImGui::GetWindowDrawList()->AddImage(texture(toolbar, toolbar.pictures(), toolbar.version()), corner,
                                                  { corner.x + picture.x, corner.y + picture.y },
                                                  { share * static_cast<float>(number), 0 },
                                                  { share * static_cast<float>(number + 1), 1 },
                                                  state.enabled ? IM_COL32_WHITE : IM_COL32(255, 255, 255, 90));
         } else {
-            drawLine(button, label, { textColor(state.enabled), 0.5f });
+            drawLine(button, toolbar.label(command), { textColor(state.enabled), 0.5f });
         }
         ++number;
     }
-    return at.y + height - origin.y;
+    return scaled(places.back().bottom());
 }
 
 }

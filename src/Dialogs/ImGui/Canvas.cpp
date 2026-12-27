@@ -130,6 +130,12 @@ void drawLines(const Area& area, const std::string& bytes, const TextStyle& styl
     }
 }
 
+u32 modifiersNow()
+{
+    const ImGuiIO& io = ImGui::GetIO();
+    return (io.KeyShift ? u32{ kShift } : 0) | (io.KeyCtrl ? u32{ kControl } : 0) | (io.KeyAlt ? u32{ kAlt } : 0);
+}
+
 void fill(const Area& area, ImU32 color, float rounding)
 {
     ImGui::GetWindowDrawList()->AddRectFilled(area.from, area.to, color, rounding);
