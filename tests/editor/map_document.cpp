@@ -239,9 +239,20 @@ void files(const std::string& name)
 
     writeFile("broken.map", map_test::packedBytes(name).substr(0, 3000));
     checkFailure<TMapDocLoadFailure>([&] { doc.OnOpenDocument("broken.map"); }, kInvalidMapFileStr, "half a map");
-    check(doc.getPMap() == nullptr, "half a map leaves the document empty");
+    // Retail bug: The open map is gone after a file that is no map.
+    const auto checkOpenMap = [&](const std::string& after) {
+        if (!map_test::kFixesBugs) {
+            check(doc.getPMap() == nullptr, after + " leaves the document empty");
+            return;
+        }
+        check(doc.getPMap() != nullptr && doc.getPathName() == map_test::mapPath(name), after + " keeps the open map");
+        if (doc.getPMap() != nullptr)
+            checkSame(map, unpackedBytes(*doc.getPMap()), "the document after " + after);
+    };
+    checkOpenMap("half a map");
     writeFile("broken.map", std::string("\x33\0\0\0", 4));
     checkFailure<TMapDocInvalidFileVersion>([&] { doc.OnOpenDocument("broken.map"); }, "", "a map of version 51");
+    checkOpenMap("a map of version 51");
 
     // An uncompressed map is read too.
     writeFile("plain.map", map);

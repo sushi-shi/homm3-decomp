@@ -145,6 +145,11 @@ bool doOptionsFit(const TScenario& scenario)
         const TCampaignScenarioMap::TPlayerInfo& player = map.getPlayer(pBonuses->getPlayer());
         for (const TStartingBonusPtr& bonus : pBonuses->getBonuses()) {
             const TScenarioHeroBonus* pHeroBonus = dynamic_cast<const TScenarioHeroBonus*>(bonus.get());
+#if HOMM3_FIX_BUGS
+            // The original drops the bonus for the generated hero.
+            if (pHeroBonus != NULL && pHeroBonus->getHero() == kGeneratedHero && player.getBGenerateHeroAtMainTown())
+                continue;
+#endif
             if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero
                 && player.getHeroes().count(pHeroBonus->getHero()) == 0)
                 return false;
