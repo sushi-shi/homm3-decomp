@@ -537,7 +537,7 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
               "another message");
     }
     check(getLoadError(header + maps) == "", "a header that is not packed", "does not open");
-    for (i32 regionMap : { static_cast<i32>(kNumShadowOfDeathCampaigns), 127, -1 })
+    for (i32 regionMap : { static_cast<i32>(kNumShadowOfDeathCampaigns), 127, 0, -1 })
         check(getLoadError(header.substr(0, 4) + byte(regionMap) + header.substr(5) + maps) == kInvalidCampaignFileStr,
               "region map " + std::to_string(regionMap), "opens");
 
