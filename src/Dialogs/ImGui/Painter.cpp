@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
 #include <future>
 #include <stdexcept>
 
@@ -147,8 +148,11 @@ public:
         for (size_t place = 0; place < words.size(); place += 2)
             filters.push_back({ words[place].c_str(), words[place + 1].c_str() });
         const std::string title = dialogs::toUtf8(question.title, desktop.codePage());
-        const std::string place = question.name.empty() ? question.folder
-                                                        : question.folder + "/" + dialogs::toUtf8(question.name, desktop.codePage());
+        // Without a name the path ends with a separator: SDL takes the last
+        // part for the name of the file. Windows wants its own separators.
+        const std::string place = (std::filesystem::u8path(question.folder)
+                                   / std::filesystem::u8path(dialogs::toUtf8(question.name, desktop.codePage())))
+                                      .make_preferred().u8string();
         std::promise<FileAnswer> promise;
         std::future<FileAnswer> answer = promise.get_future();
         const SDL_PropertiesID properties = SDL_CreateProperties();
