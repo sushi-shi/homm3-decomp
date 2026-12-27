@@ -835,11 +835,14 @@ float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
             const float share = static_cast<float>(toolbar.pictureWidth()) / static_cast<float>(toolbar.pictures().width);
             const ImVec2 corner(std::floor((button.from.x + button.to.x - picture.x) / 2),
                                 std::floor((button.from.y + button.to.y - picture.y) / 2));
-            ImGui::GetWindowDrawList()->AddImage(texture(toolbar, toolbar.pictures(), toolbar.version()), corner,
-                                                 { corner.x + picture.x, corner.y + picture.y },
-                                                 { share * static_cast<float>(number), 0 },
-                                                 { share * static_cast<float>(number + 1), 1 },
-                                                 state.enabled ? IM_COL32_WHITE : IM_COL32(255, 255, 255, 90));
+            // The next picture of the strip must not shine through at the edges.
+            ImDrawList* list = ImGui::GetWindowDrawList();
+            list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest);
+            list->AddImage(texture(toolbar, toolbar.pictures(), toolbar.version()), corner,
+                           { corner.x + picture.x, corner.y + picture.y }, { share * static_cast<float>(number), 0 },
+                           { share * static_cast<float>(number + 1), 1 },
+                           state.enabled ? IM_COL32_WHITE : IM_COL32(255, 255, 255, 90));
+            list->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear);
         } else {
             drawLine(button, toolbar.label(command), { textColor(state.enabled), 0.5f });
         }
