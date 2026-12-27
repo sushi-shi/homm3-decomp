@@ -40,12 +40,12 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L702) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1661) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1727) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1747) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1766) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1778) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L701) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1659) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1725) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1745) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1764) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1776) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 

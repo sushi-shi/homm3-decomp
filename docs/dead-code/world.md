@@ -34,22 +34,22 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DebugOut`](../../src/Game/game.cpp#L139) | Never called | Complete | Sends a formatted diagnostic and its newline separately to the debugger. Release builds drop the calls. |
-| [`generator`](../../src/Game/game.cpp#L194) | Redundant | SoD 3.1 | Sets playerOwner to -1 a second time in the constructor body. |
-| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L988) | Never called | SoD 3.1 | Copies the player's name and DirectPlay ID back to a lobby record. |
-| [`playerData::BuildingsOwned`](../../src/Game/game.cpp#L1421) | Never called | SoD 3.1 | Counts a specified building in the player's towns. A mage guild must match the requested level exactly. |
-| [`Scan`](../../src/Game/game.cpp#L1684) | Never called | SoD 3.1 | Finds the first free slot in a range of signed bytes. |
-| [`RandomScan`](../../src/Game/game.cpp#L1695) | Never called | SoD 3.1 | Tests slots in random order without replacement until it finds a free one. |
-| [`GetStartingHeroId`](../../src/Game/game.cpp#L1759) | Redundant | SoD 3.1 | Repeats a campaign player test whose result has no effect after scenario setup. |
-| [`GetGarrisonId`](../../src/Game/game.cpp#L1942) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
-| [`GenerateStandardFileName`](../../src/Game/game.cpp#L1954) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
-| [`RandomizeArtifact`](../../src/Game/game.cpp#L3571) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
-| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5220) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
-| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5289) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
-| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7194) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
-| [`SetupTowns`](../../src/Game/game.cpp#L7635) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
-| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8579) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
-| [`TownIDToTownPos`](../../src/Game/game.cpp#L8589) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
+| [`DebugOut`](../../src/Game/game.cpp#L138) | Never called | Complete | Sends a formatted diagnostic and its newline separately to the debugger. Release builds drop the calls. |
+| [`generator`](../../src/Game/game.cpp#L193) | Redundant | SoD 3.1 | Sets playerOwner to -1 a second time in the constructor body. |
+| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L987) | Never called | SoD 3.1 | Copies the player's name and DirectPlay ID back to a lobby record. |
+| [`playerData::BuildingsOwned`](../../src/Game/game.cpp#L1420) | Never called | SoD 3.1 | Counts a specified building in the player's towns. A mage guild must match the requested level exactly. |
+| [`Scan`](../../src/Game/game.cpp#L1683) | Never called | SoD 3.1 | Finds the first free slot in a range of signed bytes. |
+| [`RandomScan`](../../src/Game/game.cpp#L1694) | Never called | SoD 3.1 | Tests slots in random order without replacement until it finds a free one. |
+| [`GetStartingHeroId`](../../src/Game/game.cpp#L1758) | Redundant | SoD 3.1 | Repeats a campaign player test whose result has no effect after scenario setup. |
+| [`GetGarrisonId`](../../src/Game/game.cpp#L1941) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
+| [`GenerateStandardFileName`](../../src/Game/game.cpp#L1953) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
+| [`RandomizeArtifact`](../../src/Game/game.cpp#L3570) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
+| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5219) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
+| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5288) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
+| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7192) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
+| [`SetupTowns`](../../src/Game/game.cpp#L7633) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
+| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8577) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
+| [`TownIDToTownPos`](../../src/Game/game.cpp#L8587) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
 
 ## [src/Game/global.cpp](../../src/Game/global.cpp)
 
