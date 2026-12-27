@@ -23,6 +23,15 @@ Session::Session(dialogs::WindowPainter& window, const std::string& pathName, co
     m_app.InitInstance(pathName);
 }
 
+Session::Session(dialogs::WindowPainter& window, const std::string& pathName, std::function<void(Session&)> before)
+    : m_window(window),
+      m_hand(window, "", 3),
+      m_desktop(m_hand, kMapEditorResources)
+{
+    before(*this);
+    m_app.InitInstance(pathName);
+}
+
 Session& Session::then(std::function<void()> step)
 {
     m_hand.then(std::move(step));
@@ -42,8 +51,9 @@ Session& Session::answer(std::function<void(dialogs::Dialog& dialog)> step)
 Session& Session::command(i32 id)
 {
     return then([this, id] {
+        note("command " + std::to_string(id));
         // As the menu does it: the command runs between two pictures.
-        check(m_app.getMainFrame().command(id), "command " + std::to_string(id) + " is enabled after " + m_last);
+        check(m_app.getMainFrame().command(id), m_last + " is enabled");
     });
 }
 
@@ -58,7 +68,11 @@ Session& Session::home()
 void Session::play()
 {
     then([this] { m_app.getMainFrame().close(); });
-    m_app.Run();
+    try {
+        m_app.Run();
+    } catch (const std::exception& error) {
+        fail("%s, after %s", error.what(), m_last.c_str());
+    }
     check(m_hand.isDone(), "every step was taken");
 }
 

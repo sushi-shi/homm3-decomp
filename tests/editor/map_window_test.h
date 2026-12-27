@@ -26,6 +26,8 @@ using map_test::fail;
 class Session {
 public:
     Session(dialogs::WindowPainter& window, const std::string& pathName, const std::string& folder = "");
+    // The same with steps for what the editor asks before it shows a map.
+    Session(dialogs::WindowPainter& window, const std::string& pathName, std::function<void(Session&)> before);
 
     // What the player does next, once the window has followed the step before.
     Session& then(std::function<void()> step);

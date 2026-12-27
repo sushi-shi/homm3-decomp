@@ -1,34 +1,98 @@
 // Pictures of the program for a person to look at.
 #include "map_window_test.h"
 
+#include "Dialogs/Script.h"
 #include "Dialogs/StandardIds.h"
+#include "Platform/Clock.h"
 #include "Editor/resource.h"
 
 namespace map_window {
+
+using dialogs::press;
+
+namespace {
+
+Session& save(Session& session, const char* name)
+{
+    return session.then([] {}).then([&session, name] { session.hand().save(name); });
+}
+
+void lookAtArrogance(Session& session)
+{
+    session.then([&] { session.point(10, 8); });
+    save(session, "arrogance_100").command(ID_VIEW_ZOOM_OUT);
+    save(session, "arrogance_50").command(ID_VIEW_ZOOM_OUT);
+    save(session, "arrogance_25").command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_UNDERGROUND);
+    save(session, "arrogance_underground").command(ID_VIEW_UNDERGROUND).home();
+    session.command(ID_TOOLS_OBJECTS_TOWNS).drag({ TCell(12, 19) });
+    save(session, "selection");
+    session.then([&] { session.press(12, 19); }).then([&] { session.point(16, 11); });
+    save(session, "floating_object").then([&] { session.release(); });
+    session.then([&] {
+        session.point(16, 11);
+        session.hand().button(true, SDL_BUTTON_RIGHT);
+        session.hand().button(false, SDL_BUTTON_RIGHT);
+    });
+    save(session, "context_menu").then([&] { session.desktop().chooseFromContextMenu(0); });
+    session.command(ID_EDIT_UNDO).command(ID_PLAYERS_PLAYER2).command(ID_TOOLS_OBJECTS_HEROES);
+    session.command(ID_VIEW_GRID).command(ID_VIEW_PASSABILITY);
+    save(session, "heroes_grid_passability").command(ID_VIEW_GRID).command(ID_VIEW_PASSABILITY);
+    session.command(ID_TOOLS_OBSTACLES).drag({ TCell(6, 9), TCell(8, 10), TCell(12, 9) });
+    save(session, "obstacles").command(ID_TOOLS_ERASE);
+    save(session, "eraser").command(ID_TOOLS_RIVERS);
+    save(session, "rivers").command(ID_TOOLS_ROADS);
+    save(session, "roads").then([&] {
+        session.point(12, 10);
+        session.hand().button(true, SDL_BUTTON_MIDDLE);
+    });
+    save(session, "panner").then([&] { session.hand().button(false, SDL_BUTTON_MIDDLE); });
+    session.play();
+}
+
+void lookAtDialogs(Session& session)
+{
+    const auto look = [&session](i32 command, const char* name) {
+        session.command(command);
+        save(session, name).answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
+    };
+    session.command(ID_FILE_NEW);
+    save(session, "new_map").answer([](dialogs::Dialog& dialog) { press(dialog, IDC_GENERATE_RANDOM_MAP_CHECK); });
+    save(session, "new_map_random").answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
+    look(ID_TOOLS_OPTIONS, "options");
+    look(ID_TOOLS_VALIDATE_MAP, "validation");
+    look(ID_APP_ABOUT, "about");
+    look(ID_FILE_SAVE_AS, "path");
+    session.command(ID_TOOLS_OBJECTS_MONSTERS);
+    save(session, "monsters");
+    look(ID_EDIT_FIND, "find");
+    session.command(ID_TOOLS_REPAINT_MAP).then([] {
+        SDL_Event event{};
+        event.type = SDL_EVENT_QUIT;
+        SDL_PushEvent(&event);
+    });
+    save(session, "save_changes").answer([](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
+    session.play();
+}
+
+}
 
 void look(dialogs::WindowPainter& window, const std::string& folder)
 {
     {
         Session session(window, map_test::mapPath("Arrogance.h3m"), folder);
-        session.then([&] { session.point(10, 8); });
-        session.then([&] { session.hand().save("arrogance_100"); });
-        session.command(ID_VIEW_ZOOM_OUT);
-        session.then([&] { session.hand().save("arrogance_50"); });
-        session.command(ID_VIEW_ZOOM_OUT);
-        session.then([&] { session.hand().save("arrogance_25"); });
-        session.command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_UNDERGROUND);
-        session.then([&] { session.hand().save("arrogance_underground"); });
-        session.command(ID_VIEW_UNDERGROUND).command(ID_TOOLS_OBJECTS_TOWNS);
-        session.then([&] { session.press(12, 11); }).then([&] { session.release(); });
-        session.then([&] { session.hand().save("arrogance_selection"); });
-        session.command(ID_PLAYERS_PLAYER2).command(ID_TOOLS_OBJECTS_HEROES).command(ID_VIEW_GRID);
-        session.command(ID_VIEW_PASSABILITY);
-        session.then([&] { session.hand().save("arrogance_heroes_grid"); });
-        session.command(ID_VIEW_GRID).command(ID_VIEW_PASSABILITY).command(ID_TOOLS_OBSTACLES);
-        session.drag({ TCell(6, 9), TCell(8, 10), TCell(12, 9) });
-        session.then([&] { session.hand().save("arrogance_obstacles"); });
-        session.command(ID_TOOLS_ERASE).then([&] { session.hand().save("arrogance_eraser"); });
-        session.command(ID_TOOLS_RIVERS).then([&] { session.hand().save("arrogance_rivers"); });
+        lookAtArrogance(session);
+    }
+    {
+        Session session(window, map_test::mapPath("Brave New World(Allies).h3m"), folder);
+        lookAtDialogs(session);
+    }
+    for (const char* name : { "War of the Mighty", "Unholy Quest", "Carpe Diem" }) {
+        Session session(window, map_test::mapPath(std::string(name) + ".h3m"), folder);
+        const std::string below = std::string(name) + " below";
+        const std::string far = std::string(name) + " 25";
+        save(session, name).command(ID_VIEW_UNDERGROUND);
+        save(session, below.c_str()).command(ID_VIEW_UNDERGROUND).command(ID_VIEW_ZOOM_OUT).command(ID_VIEW_ZOOM_OUT);
+        save(session, far.c_str()).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN);
         session.play();
     }
 }

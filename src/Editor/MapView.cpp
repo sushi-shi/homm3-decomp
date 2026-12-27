@@ -23,8 +23,8 @@
 #include "Editor/resource.h"
 
 namespace {
-// Shows the validation's notes in an edit box, their line breaks turned
-// into the CR LF pairs an edit takes.
+// Shows the validation's notes in an edit box. The notes end in CR LF, as an
+// edit takes it, and the line breaks inside them get the CR here.
 class TMapValidationDlg : public dialogs::Dialog {
 public:
     explicit TMapValidationDlg(const std::string& problems);
@@ -39,7 +39,7 @@ private:
 TMapValidationDlg::TMapValidationDlg(const std::string& problems) : Dialog(IDD_MAP_VALIDATION)
 {
     for (const char letter : problems) {
-        if (letter == '\n')
+        if (letter == '\n' && (_m_problems.empty() || _m_problems.back() != '\r'))
             _m_problems += '\r';
         _m_problems += letter;
     }
