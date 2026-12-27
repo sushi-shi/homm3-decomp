@@ -1,4 +1,4 @@
-// The spell check list, a child dialog of the hero spells page. Before
+// The spell check list, a panel of the hero spells page. Before
 // Shadow of Death a hero keeps a single spell: checking one clears the
 // other.
 #ifndef HOMM3_EDITOR_SPELLSDLG_H
@@ -8,12 +8,13 @@
 
 #include "armygrp.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
-class TSpellsDlg : public CDialog {
+class TSpellsDlg : public dialogs::Dialog {
 public:
-    // Creates the dialog as a child of the parent.
-    TSpellsDlg(CWnd* pParent, EGameVersion mapVersion);
+    // Makes itself a panel of the parent.
+    TSpellsDlg(dialogs::Dialog& parent, EGameVersion mapVersion);
 
     const std::bitset<kNumSpells>& getSpells() const { return _m_spells; }
     void setSpells(const std::bitset<kNumSpells>& spells);
@@ -23,16 +24,14 @@ public:
     enum { IDD = IDD_SPELLS };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnCheckChangeSpellsList();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnCheckChangeSpellsList();
 
 private:
     EGameVersion _m_mapVersion;
-    bool _m_bEnabled;
+    bool _m_bEnabled = true;
     std::bitset<kNumSpells> _m_spells;
-    CCheckListBox _m_spellsList;
+    dialogs::CheckList& _m_spellsList = get<dialogs::CheckList>(IDC_SPELLS_LIST);
 };
 
 #endif
