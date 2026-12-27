@@ -54,15 +54,17 @@ languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
-**The format.** `format=` in `pack.ini` is 4. The game reads that format
+**The format.** `format=` in `pack.ini` is 5. The game reads that format
 only, and only the code pages of the known releases (1250, 1251, 1252, 936
 and 950). It leaves any other pack out of the switch and reports the
-file and the reason, as "the pack has format 3 and this game reads format 4.
+file and the reason, as "the pack has format 4 and this game reads format 5.
 Make the pack again with this version's tools/language_pack.py". Packs up to
 format 2 had `language.ini` in place of `pack.ini` and no number, so a
 game from before this rule finds nothing in a newer pack and does not
 list it. Raise `PACK_FORMAT` in the tool and `kPackFormat` in
-[language.cpp](../src/Game/language.cpp) together.
+[language.cpp](../src/Game/language.cpp) together. Format 5 came
+when messages of the layer over Windows left the game: a pack made before
+carries their codes, which the game no longer knows.
 
 [tools/language_pack.py](../tools/language_pack.py) makes a pack (it needs
 Python 3 with numpy, as `nix develop .#linux` has). From one installed
