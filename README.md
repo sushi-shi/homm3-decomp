@@ -1,7 +1,7 @@
 # Heroes of Might and Magic III: New World
 
-Heroes III Complete 4.0 for Linux, the Mac and the browser, built from the
-reconstructed C++ source. The game plays the same as the original and uses the
+Heroes III Complete 4.0 for Windows, Linux, the Mac and the browser: one
+program over SDL3 and FFmpeg, built from the reconstructed C++ source. The game plays the same as the original and uses the
 same maps and saved games. You can switch between ten languages while playing.
 Network games do not work yet.
 
@@ -73,39 +73,41 @@ A map can carry its texts in several languages.
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
-| `nix run .` | Windows, with Visual C++ 6.0: `build/src/Game/HEROES3.EXE` |
-| `nix run .#cxx17` | Windows, with Clang: `build/cxx17/src/Game/HEROES3.EXE` |
+| `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
+| `nix run .#vc6` | The map editor and the campaign editor, with Visual C++ 6.0: `build/src/Editor/h3maped.exe`, `build/src/CampaignEditor/h3ccmped.exe` |
+| `nix run .#cxx17` | The two editors, with Clang, in `build/cxx17` |
+| `nix run . -- all` | The Windows game and both editors |
 
-The two Windows commands also build the map editor and the campaign editor, as
-on the [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
-The editors are not ported to other systems.
-
-On Windows, you can also open [src/Heroes3.sln](src/Heroes3.sln) in
+The game is the same code on every system. The two editors are MFC programs
+for Windows and are not ported; they build as on the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build),
+and [src/Heroes3.sln](src/Heroes3.sln) opens them in
 [Visual Studio](docs/visual-studio.md) 2022 or newer.
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
-The Linux, Mac and browser versions always correct its
+The game always corrects its
 [drawing mistakes](docs/porting.md#drawing).
 
 ### Build without Nix
 
-For Linux and the browser, see
-[Build and run on Linux](docs/porting.md#build-and-run-on-linux) and
-[in the browser](docs/porting.md#build-and-run-in-the-browser). For Windows,
-follow the
-[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix).
+See [Build and run on Linux](docs/porting.md#build-and-run-on-linux),
+[Windows](docs/porting.md#windows) and
+[in the browser](docs/porting.md#build-and-run-in-the-browser). For the two
+editors, follow the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix)
+with `-DHOMM3_EDITORS=ON`.
 
 ## Reading the source
 
 | Folder | Contents |
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
-| [src/Platform](src/Platform) | Window, sound, movies and files on each platform: [Windows](src/Platform/Windows), Linux, the Mac and the browser |
+| [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
 | [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
-| [vendor](vendor) | Victor, zlib and SDK headers |
+| [vendor](vendor) | zlib, and Victor for the editors |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [How the port works](docs/porting.md)

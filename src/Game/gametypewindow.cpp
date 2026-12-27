@@ -52,25 +52,23 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         x, y, 300, 48, NEW_LOAD_ID,
         NewLoadPic[loadGameMode], widget::BITMAP_BORDER));
 
-    if (!gbNoCDRom) {
-        Widgets.push_back(new button(
-            g_singlePlayerRect.m_x, g_singlePlayerRect.m_y,
-            g_singlePlayerRect.m_width, g_singlePlayerRect.m_height,
-            SINGLE_ID, "gtsingl.def", button::eButtonNormal, button::eButtonSelected,
-            false, KEYCODE_S));
+    Widgets.push_back(new button(
+        g_singlePlayerRect.m_x, g_singlePlayerRect.m_y,
+        g_singlePlayerRect.m_width, g_singlePlayerRect.m_height,
+        SINGLE_ID, "gtsingl.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_S));
 
-        Widgets.push_back(new button(
-            g_campaignRect.m_x, g_campaignRect.m_y,
-            g_campaignRect.m_width, g_campaignRect.m_height,
-            CAMPAIGN_ID, "gtcampn.def", button::eButtonNormal, button::eButtonSelected,
-            false, KEYCODE_C));
+    Widgets.push_back(new button(
+        g_campaignRect.m_x, g_campaignRect.m_y,
+        g_campaignRect.m_width, g_campaignRect.m_height,
+        CAMPAIGN_ID, "gtcampn.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_C));
 
-        Widgets.push_back(new button(
-            g_tutorialRect.m_x, g_tutorialRect.m_y,
-            g_tutorialRect.m_width, g_tutorialRect.m_height,
-            TUTORIAL_ID, "gttutor.def", button::eButtonNormal, button::eButtonSelected,
-            false, KEYCODE_T));
-    }
+    Widgets.push_back(new button(
+        g_tutorialRect.m_x, g_tutorialRect.m_y,
+        g_tutorialRect.m_width, g_tutorialRect.m_height,
+        TUTORIAL_ID, "gttutor.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_T));
 
     Widgets.push_back(new button(
         g_multiplayerRect.m_x, g_multiplayerRect.m_y,
@@ -164,22 +162,11 @@ static i32 GameTypeWindowHandler(message& msg)
             redraw = true;
             lastIMHoverID = hoverID;
 
-            if (!gbNoCDRom) {
-                for (i32 id = TGameTypeWindow::SINGLE_ID;
-                     id <= TGameTypeWindow::QUIT_ID; ++id) {
-                    g_gameTypeDlg->GetWidget(id)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
-                }
-            } else {
-                g_gameTypeDlg->GetWidget(
-                    TGameTypeWindow::MULTIPLAYER_ID)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
-                g_gameTypeDlg->GetWidget(
-                    TGameTypeWindow::QUIT_ID)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
+            for (i32 id = TGameTypeWindow::SINGLE_ID;
+                 id <= TGameTypeWindow::QUIT_ID; ++id) {
+                g_gameTypeDlg->GetWidget(id)->send_message(
+                    widget::WIDGET_CLEAR_STATUS,
+                    widget::WIDGET_HIGHLIGHTED);
             }
 
             if (hoverID != NO_WIDGET_ID) {

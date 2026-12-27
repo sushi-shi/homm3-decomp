@@ -21,7 +21,7 @@ class BlackBoxData;
 class CNetMsgHandler;
 class resource;
 class sample;
-struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
+struct _SAMPLE;
 class TreasureData;
 struct ExtraInfoUnion;
 struct type_creature_bank;

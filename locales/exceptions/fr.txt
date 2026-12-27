@@ -36,7 +36,6 @@ town\.view\.income	same	seen only with the cheat that shows all towns; left in E
 network\..*	same	left in English; the port has no network play
 random_map\.color\.orange	same	orange is the French word too
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
-directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
 
 # Slips of the release.

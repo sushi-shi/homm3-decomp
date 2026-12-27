@@ -29,9 +29,9 @@
 #include "window.h"
 #include "winmgr.h"
 
-#include "../Platform/Hosted/Host.h"
-#include "../Platform/Hosted/System.h"
-#include "../Platform/Hosted/Window.h"
+#include "../Platform/Host.h"
+#include "../Platform/System.h"
+#include "../Platform/Window.h"
 
 extern i32 gbInPollSound;
 

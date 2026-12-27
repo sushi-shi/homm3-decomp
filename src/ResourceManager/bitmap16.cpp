@@ -11,7 +11,7 @@
 #include "hsv.h"
 #include "pcx.h"
 
-// SetPixelFormat supplies these masks for the current display mode.
+// SetPixelFormat supplies the display's masks.
 u32 Bitmap16Bit::green_mask;
 u32 Bitmap16Bit::blue_mask;
 u32 Bitmap16Bit::red_mask;
@@ -81,67 +81,6 @@ Bitmap16Bit::~Bitmap16Bit()
 {
     if (map && !referenced)
         delete[] map;
-}
-
-// The two 16-bit formats share the same blue bits.
-//
-//   1555    A RRRRR GGGGG BBBBB
-//   0565    RRRRR GGGGGG BBBBB
-//   8888    A0000000 RRRRR000 GGGGG000 BBBBB000   (from 1555)
-u32 color1555to8888(u16 color)
-{
-    u32 result = (color & 0x8000) << 16;
-    result |= (color & 0x7c00) << 9;
-    result |= (color & 0x3e0) << 6;
-    result |= (color & 0x1f) << 3;
-    return result;
-}
-
-u32 color0565to8888(u16 color)
-{
-    u32 result = (color & 0xf800) << 8;
-    result |= (color & 0x7e0) << 5;
-    result |= (color & 0x1f) << 3;
-    return result;
-}
-
-u16 color8888to1555(u32 color)
-{
-    u32 result = (color & 0xf8) >> 3;
-    result |= (color & 0xf800) >> 6;
-    result |= (color & 0xf80000) >> 9;
-    result |= (color & 0x80000000) >> 16;
-    return static_cast<u16>(result);
-}
-
-u16 color8888to0565(u32 color)
-{
-    u32 result = (color & 0xf8) >> 3;
-    result |= (color & 0xfc00) >> 5;
-    result |= (color & 0xf80000) >> 8;
-    return static_cast<u16>(result);
-}
-
-void Bitmap16Bit::Remap(i32 old_green_bits)
-{
-    if (old_green_bits == BITMAP_GREEN_BITS_565)
-        assert(green_mask != 0x7e0);
-    else
-        assert(green_mask == 0x7e0);
-
-    for (i32 col = 0; col < Width; col++) {
-        for (i32 row = 0; row < Height; row++) {
-            u16* pixel = GetMap(col, row);
-            u32 color;
-            if (old_green_bits == BITMAP_GREEN_BITS_565) {
-                color = color0565to8888(*pixel);
-                *pixel = color8888to1555(color);
-            } else {
-                color = color1555to8888(*pixel);
-                *pixel = color8888to0565(color);
-            }
-        }
-    }
 }
 
 i32 Bitmap16Bit::get_memory_usage() const

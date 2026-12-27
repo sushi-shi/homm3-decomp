@@ -11,8 +11,8 @@
 //     homm3_window <seconds> [full]
 #include "Platform/Window.h"
 
-#include "../../src/Platform/Hosted/Host.h"
-#include "../../src/Platform/Hosted/Window.h"
+#include "../../src/Platform/Host.h"
+#include "../../src/Platform/Window.h"
 
 #include <SDL3/SDL.h>
 

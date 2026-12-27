@@ -682,11 +682,11 @@ i32 advManager::Open(i32 newPriority)
     // The Chinese debug build keeps the menus selected by InitVars.
 #ifndef _DEBUG
     if (gpGame->IsMultiplayer()) {
-        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
-        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
+        gDefaultMenu = platform::loadMenu(MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(MENU_COMBAT);
     } else if (gbCheatMenus != 0) {
-        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
-        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
+        gDefaultMenu = platform::loadMenu(MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(MENU_COMBAT_CHEATS);
     }
 #endif
     KBChangeMenu(gDefaultMenu);

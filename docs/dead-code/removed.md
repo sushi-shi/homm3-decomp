@@ -2,9 +2,10 @@
 
 [How to read these entries](README.md#reading-the-index) | [All topics](README.md#by-topic)
 
-The calls to Windows, DirectDraw, Miles, Smacker, Bink and Immersion are in
-[src/Platform/Windows](../../src/Platform/Windows) on this branch. The code
-below was not carried over, because nothing in play could reach it. The
+The calls to Windows, DirectDraw, Miles, Smacker, Bink and Immersion moved
+out of the game on this branch, and that layer is gone now
+([porting](../porting.md)). The code below was not carried over, because
+nothing in play could reach it. The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0/src/Game)
 still has all of it, in the files named here.
 
@@ -25,7 +26,7 @@ still has all of it, in the files named here.
 | `File::GetLastError`, `UpdateError` | `winfile.cpp` | Never called | Complete | Kept the text of the last error. Only the three functions above wrote it, and nothing read it. |
 | `CFindFile` | `winfile.cpp` | Never called | SoD 3.1 | Searched a folder. `GetFilename` returned the current name, `IsDots` recognized the current and parent directory, and `IsDirectory` tested for any directory. `GetLength` was one byte short for every 4 GiB. |
 | `TMultiPlayerWindow::IsNT` | `multiplayerwindow.cpp` | Never called | SoD 3.1 | Tested whether Windows belongs to the NT family. |
-| `TFileVersionInfo` | `u2dvers.cpp` | Never called | Complete | Read the version resource of a program. Its header declares twelve getters and only the one for the product version has a body. The library reads that version itself ([Program.cpp](../../src/Platform/Windows/Program.cpp)). |
+| `TFileVersionInfo` | `u2dvers.cpp` | Never called | Complete | Read the version resource of a program. Its header declares twelve getters and only the one for the product version has a body. The library reads that version itself (Program.cpp). |
 | `DDBlitToFront`, `DDBlitFromFront` | `wingraph.cpp` | Debug only | SoD 3.1 | Traced a changed display mode. The trace of a lost surface [stays](resources.md). |
 | `DDRestoreSurfaces` | `wingraph.cpp` | Debug only | SoD 3.1 | Printed the name of each lost surface. The library restores all surfaces and does not know their names in the game. |
 | `DDCreatePrimary` | `wingraph.cpp` | Unreachable | Complete | Released the clipper of an earlier session in a window. The game opens its screen once. |

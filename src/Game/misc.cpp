@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "Platform/Disc.h"
 #include "Platform/File.h"
 
 #include "misc.h"
@@ -232,8 +231,6 @@ static const char* const g_prefMainGameFullScreen =
     "Main Game Full Screen";
 static const char* const g_prefAppPath =
     "AppPath";
-static const char* const g_prefCdDrive =
-    "CDDrive";
 static const char* const g_prefUniqueSystemId =
     "Unique System ID";
 static const char* const g_prefShowIntro =
@@ -388,20 +385,7 @@ static void ReadPrefsFromRegistry()
             platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
         }
 
-        cbData = sizeof(gcRegCDRomPath);
-        if (!platform::readSetting(key, g_prefCdDrive, gcRegCDRomPath, &cbData))
-            strcpy(gcRegCDRomPath,
-                "");
         platform::closeSettings(key);
-
-        if (gConfig.wc.winX > GetDesktopWidth() - SCREEN_WIDTH)
-            gConfig.wc.winX = GetDesktopWidth() - SCREEN_WIDTH;
-        if (gConfig.wc.winY > GetDesktopHeight() - SCREEN_HEIGHT)
-            gConfig.wc.winY = GetDesktopHeight() - SCREEN_HEIGHT;
-        if (gConfig.wc.winX < 0)
-            gConfig.wc.winX = 0;
-        if (gConfig.wc.winY < 0)
-            gConfig.wc.winY = 0;
     }
     CheckConfigFile();
 }
@@ -472,77 +456,20 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
-#if HOMM3_CHECK_GAME_DISC
-const i32 DRIVE_COUNT = 26;
-
-// Whether the video archive is on the selected drive.
-static bool IsGameDisc()
-{
-    const i32 file = platform::openDescriptor(get_video_file_name().c_str());
-    if (file == -1)
-        return false;
-    platform::closeDescriptor(file);
-    return true;
-}
-
-// Try the registered drive first, then scan CD-ROM drives from C onward
-// twice with a three-second pause. Save the first drive with the archive.
-static i32 FindGameDisc()
-{
-    if (strlen(gcRegCDRomPath) > 0) {
-        g_archiveDriveLetter = gcRegCDRomPath[0];
-        if (platform::isDiscDrive(toupper(g_archiveDriveLetter) - 'A') && IsGameDisc())
-            return CD_ROM_READY;
-    }
-
-    i32 cdDrives[DRIVE_COUNT];
-    i32 numDrives = 0;
-    for (i32 candidate = 2; candidate < DRIVE_COUNT; candidate++) {
-        if (platform::isDiscDrive(candidate))
-            cdDrives[numDrives++] = candidate;
-    }
-
-    for (i32 attempt = 0; attempt < 2; attempt++) {
-        for (i32 drive = 0; drive < numDrives; drive++) {
-            platform::readDiscIdentity(cdDrives[drive]);
-            g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            if (!IsGameDisc())
-                continue;
-            platform::Settings key = NULL;
-            if (platform::openSettings(g_prefRegKey, &key)) {
-                gcRegCDRomPath[0] = g_archiveDriveLetter;
-                gcRegCDRomPath[1] = ':';
-                gcRegCDRomPath[2] = '\0';
-                platform::writeText(key, g_prefCdDrive, gcRegCDRomPath, strlen(gcRegCDRomPath));
-                platform::closeSettings(key);
-            }
-            return CD_ROM_READY;
-        }
-        platform::sleep(3000);
-    }
-    return CD_ROM_DISC_MISSING;
-}
-#endif
-
-i32 SetupCDDrive()
+EInstallation FindInstallation()
 {
     i32 file;
     strcpy(gText, "DATA\\H3BITMAP.LOD");
     file = platform::openDescriptor(gText);
     if (file == -1) {
         if (!platform::changeFolder(gcRegAppPath))
-            return CD_ROM_GAME_DIRECTORY_MISSING;
+            return INSTALLATION_DIRECTORY_MISSING;
         file = platform::openDescriptor(gText);
         if (file == -1)
-            return CD_ROM_DATA_FILES_MISSING;
+            return INSTALLATION_DATA_MISSING;
     }
     platform::closeDescriptor(file);
-
-#if HOMM3_CHECK_GAME_DISC
-    return FindGameDisc();
-#else
-    return CD_ROM_NOT_REQUIRED;
-#endif
+    return INSTALLATION_FOUND;
 }
 
 i32 FileSize(char* filename)

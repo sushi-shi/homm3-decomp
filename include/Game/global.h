@@ -42,7 +42,6 @@ extern i32 giScreenScroll;
 extern u8 giSetupGameType;
 extern i32 gbTextEntryEscaped;
 extern palette* gPalette;
-extern i32 gbUseWaveout;
 
 // Controls adventure redraws and the fizzle transition.
 extern i32 bShowIt;

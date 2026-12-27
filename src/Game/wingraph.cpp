@@ -2,12 +2,10 @@
 
 #include "platform.h"
 #include <string.h>
-#include <stdio.h>
 
 #include "wingraph.h"
 
 #include "bitmap16.h"
-#include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
@@ -17,28 +15,21 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
-#include "messages.h"
 #include "Platform/Clock.h"
-#include "Platform/Notice.h"
 #include "Platform/Sound.h"
 
 // The display supplies all three color masks when it is created.
 platform::ColorMasks PixelFormat = { 0, 0, 0 };
-// GetDesktopInfo replaces these defaults with the desktop settings.
-static i32 giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
-static i32 giMainVideoModeWidth = SCREEN_WIDTH;
-static i32 giMainVideoModeHeight = SCREEN_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
-static i32 g_switchingDisplayMode = 0;
 platform::Surface lpFrontBuffer = NULL;
 platform::Surface lpBackBuffer = NULL;
 platform::Surface MouseSurface = NULL;
 platform::Surface SaveMouseSurface = NULL;
 platform::Surface MouseWorkSurface = NULL;
 
-// InitWin and the window manager's screen bitmap both refer to the
-// locked back buffer. Refresh both addresses whenever it is locked again.
+// InitWin and the window manager's screen bitmap both refer to the back
+// buffer.
 Bitmap16Bit InitWin(0, 0);
 
 // The player and game palettes are loaded before the first dialog.
@@ -65,10 +56,6 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
            32 * 3);
 }
 
-static void DDSD(i32 iDDErr, const char* cFile, i32 iLine);
-static void DDCleanUpWinGraphics();
-static void DDInitGraphics();
-
 // Copy the changed part of the back buffer to the display. If the pointer
 // overlaps it, save the pixels underneath, draw the pointer for the copy,
 // then put the original pixels back.
@@ -82,9 +69,6 @@ static void DDInitGraphics();
 //               LastDraw        # overlap
 void RobAppBlit(tagRECT* comb_rect)
 {
-    i32 result;
-    RECT rcDest;
-    platform::ScreenPoint window_origin;
     RECT pointerRect;
     RECT sourceRect;
 
@@ -97,118 +81,45 @@ void RobAppBlit(tagRECT* comb_rect)
         || comb_rect->bottom <= comb_rect->top)
         return;
 
-    result = platform::unlockSurface(lpBackBuffer);
-    if (result != 0)
-        DDSD(result,
-                 __FILE__, __LINE__);
-
-    rcDest = *comb_rect;
-    window_origin = platform::windowOrigin(hwndApp);
-    platform::offsetRect(&rcDest, window_origin.x, window_origin.y);
-
     if (gpMouseManager->LastDraw.right <= comb_rect->left
         || comb_rect->right <= gpMouseManager->LastDraw.left
         || gpMouseManager->LastDraw.bottom <= comb_rect->top
         || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, platform::blitWait);
+        platform::blitSurface(lpFrontBuffer, *comb_rect, lpBackBuffer, *comb_rect);
     } else {
-        if (gpMouseManager) {
-            while (gpMouseManager->isBusy())
-                ;
-            platform::intersectRect(&pointerRect, comb_rect,
-                          &gpMouseManager->LastDraw);
-            sourceRect = pointerRect;
-            platform::offsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
-                       -gpMouseManager->LastDraw.top);
-            DDBlit(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect,
-                   platform::blitWait);
-            if (gpMouseManager->IsVis() && gpMouseManager->Sprite
-                && gpMouseManager->GetFrame() >= 0) {
-                platform::SurfacePixels surface;
-                result = platform::lockSurface(lpBackBuffer, &surface);
-                if (result != 0)
-                    DDSD(result,
-                             __FILE__, __LINE__);
-                gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
-                    pointerRect.left - gpMouseManager->ImageX,
-                    pointerRect.top - gpMouseManager->ImageY,
-                    pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
-                    surface.pixels,
-                    pointerRect.left, pointerRect.top, surface.width,
-                    surface.height, surface.pitch, false, true);
-                result = platform::unlockSurface(lpBackBuffer);
-                if (result != 0)
-                    DDSD(result,
-                             __FILE__, __LINE__);
-            }
-        }
+        while (gpMouseManager->isBusy())
+            ;
+        platform::intersectRect(&pointerRect, comb_rect, &gpMouseManager->LastDraw);
+        sourceRect = pointerRect;
+        platform::offsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
+                   -gpMouseManager->LastDraw.top);
+        platform::blitSurface(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect);
+        const bool showsPointer = gpMouseManager->IsVis() && gpMouseManager->Sprite
+            && gpMouseManager->GetFrame() >= 0;
+        if (showsPointer)
+            gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
+                pointerRect.left - gpMouseManager->ImageX,
+                pointerRect.top - gpMouseManager->ImageY,
+                pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
+                InitWin.GetMap(),
+                pointerRect.left, pointerRect.top, InitWin.GetWidth(),
+                InitWin.GetHeight(), InitWin.GetPitch(), false, true);
 
-        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, platform::blitWait);
+        platform::blitSurface(lpFrontBuffer, *comb_rect, lpBackBuffer, *comb_rect);
 
-        if (gpMouseManager && gpMouseManager->IsVis()
-            && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
-            DDBlit(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect,
-                   platform::blitWait);
-        }
+        if (showsPointer)
+            platform::blitSurface(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect);
     }
-
-    platform::SurfacePixels surface;
-    result = platform::lockSurface(lpBackBuffer, &surface);
-    if (result != 0)
-        DDSD(result,
-                 __FILE__, __LINE__);
-
-    if (gpWindowManager->screenBitmap) {
-        gpWindowManager->screenBitmap->reference(
-            surface.width, surface.height, surface.pitch,
-            surface.pixels);
-    }
-    InitWin.reference(
-        surface.width, surface.height, surface.pitch,
-        surface.pixels);
-    if (result != 0)
-        DDSD(result,
-                 __FILE__, __LINE__);
 }
 
-static void PLATFORM_CALL ReportScreenError(i32 error, const char* file, i32 line)
+// Create the display and the surfaces, before the first dialog.
+void InitGraphics()
 {
-    DDSD(error, file, line);
-}
-
-static void PLATFORM_CALL SaveForcedFullScreen()
-{
-    gConfig.wc.bFullScreen = 1;
-    KBChangeMenu(NULL);
-    WritePrefs();
-}
-
-static void DDInitGraphics()
-{
-    if (g_switchingDisplayMode)
-        return;
-
-    platform::ScreenSetup setup;
-    setup.window = hwndApp;
-    setup.fullScreen = gConfig.wc.bFullScreen != 0;
-    setup.width = SCREEN_WIDTH;
-    setup.height = SCREEN_HEIGHT;
-    setup.failed = ReportScreenError;
-    setup.becameFullScreen = SaveForcedFullScreen;
-    lpFrontBuffer = platform::openScreen(setup, &PixelFormat);
+    lpFrontBuffer = platform::openScreen(&PixelFormat);
     ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
-    SmackManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
 
-    // Lock the back buffer so both bitmaps can draw into its memory.
     lpBackBuffer = platform::createSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
-    platform::SurfacePixels surface;
-    const i32 result = platform::lockSurface(lpBackBuffer, &surface);
-    if (result != 0)
-        DDSD(result,
-                 __FILE__, __LINE__);
-    if (gpWindowManager->screenBitmap)
-        gpWindowManager->screenBitmap->reference(surface.width, surface.height,
-                                                 surface.pitch, surface.pixels);
+    const platform::SurfacePixels surface = platform::surfacePixels(lpBackBuffer);
     InitWin.reference(surface.width, surface.height, surface.pitch, surface.pixels);
 
     // The pointer image, drawn with cyan as its transparent colour.
@@ -221,23 +132,7 @@ static void DDInitGraphics()
     MouseWorkSurface = platform::createSurface(128, 128);
 }
 
-// Copy again after the system took the display away. Getting it back may
-// move the rectangle on the display.
-void DDBlit(platform::Surface dst_surface, const tagRECT& udst_rect,
-            platform::Surface src_surface, const tagRECT& usrc_rect,
-            u32 flags)
-{
-    if (platform::isRectEmpty(&usrc_rect))
-        return;
-
-    RECT dst_rect = udst_rect;
-    RECT src_rect = usrc_rect;
-    while (platform::blitSurface(dst_surface, dst_rect, src_surface, src_rect, flags)
-           == platform::surfaceLost)
-        platform::regainSurfaces(dst_surface, &dst_rect, src_surface, &src_rect);
-}
-
-static void DDCleanUpWinGraphics()
+void CleanUpWinGraphics()
 {
     if (!lpFrontBuffer)
         return;
@@ -248,161 +143,28 @@ static void DDCleanUpWinGraphics()
     platform::releaseSurface(MouseWorkSurface);
     lpFrontBuffer = lpBackBuffer = NULL;
     MouseSurface = SaveMouseSurface = MouseWorkSurface = NULL;
-    platform::closeScreen();
+    platform::setFullScreen(hwndApp, false);
 }
 
-// Restore the desktop before reporting a fatal error of the display. Ignore
-// any further errors raised during shutdown.
-static void DDSD(i32 iDDErr, const char* cFile, i32 iLine)
+// Music and movies wait while the window changes.
+void SetFullScreenStatus(i32 bFullScreenOn)
 {
-    static bool __inside__ = false;
-
-    if (__inside__)
+    if (bFullScreenOn == gConfig.wc.bFullScreen)
         return;
 
-    __inside__ = true;
-    platform::restoreDesktopMode();
-    const char* name = platform::surfaceErrorName(iDDErr);
-    if (!name)
-        name = language::Tr("directdraw.error.unknown");
-
-    platform::beep();
-    sprintf(gText,
-              language::Tr("directdraw.error.message"),
-              iDDErr & 0xffff,
-              name,
-              cFile,
-              iLine);
-    ShutDown(gText);
-    __inside__ = false;
-}
-
-// Size the window around an 800x600 client area with a menu. Keep the
-// position saved in the preferences.
-void ResizeWindow(i32 windowX, i32 windowY)
-{
-    if (!gConfig.wc.bFullScreen) {
-        platform::placeWindow(hwndApp, windowX, windowY, SCREEN_WIDTH, SCREEN_HEIGHT);
-        WritePrefs();
-    }
-}
-
-// Pause playback and preserve the screen across the mode change. A
-// desktop other than 16-bit forces full screen. Even at 16 bits the
-// RGB masks can change, so convert the saved pixels and cached artwork
-// if the new masks differ.
-static bool DDSetFullScreenStatus(i32 iNewStatus)
-{
-    Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    if (gConfig.wc.bFullScreen == iNewStatus)
-        return true;
-    if (g_switchingDisplayMode)
-        return false;
-
-    bool result = true;
-    g_switchingDisplayMode = 1;
     if (MP3stream)
         platform::pauseMusic(MP3stream, true);
     VideoPause();
     platform::sleep(100);
 
-    u32 savedRed = 0;
-    u32 savedGreen = 0;
-    u32 savedBlue = 0;
-    if (!gbClosingApp) {
-        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
-        savedRed = Bitmap16Bit::red_mask;
-        savedGreen = Bitmap16Bit::green_mask;
-        savedBlue = Bitmap16Bit::blue_mask;
-    }
-
-    DDCleanUpWinGraphics();
-    g_switchingDisplayMode = 0;
-
-    bool desktopOk = GetDesktopInfo();
-    if (iNewStatus == 0 && !desktopOk) {
-        iNewStatus = 1;
-        result = false;
-    }
-    gConfig.wc.bFullScreen = iNewStatus;
-
-    platform::styleWindow(hwndApp, gConfig.wc.bFullScreen != 0);
-
-    DDInitGraphics();
-    g_switchingDisplayMode = 1;
-
-    if (!gbClosingApp) {
-        if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
-            || savedBlue != Bitmap16Bit::blue_mask) {
-            // Six green bits distinguish RGB565 from RGB555.
-            saved_bitmap.Remap(savedGreen == 0x7e0
-                                  ? BITMAP_GREEN_BITS_565
-                                  : BITMAP_GREEN_BITS_1555);
-            ResourceManager::RemapGraphics();
-        }
-        saved_bitmap.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                          gpWindowManager->screenBitmap, 0, 0, false);
-    }
-
-    gpMouseManager->Reset();
-    gpMouseManager->ReloadFrame();
-
-    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
-
+    gConfig.wc.bFullScreen = bFullScreenOn;
+    platform::setFullScreen(hwndApp, bFullScreenOn != 0);
     KBChangeMenu(NULL);
-    VideoRealignBuffers();
+
     if (MP3stream)
         platform::pauseMusic(MP3stream, false);
     VideoResume();
     platform::sleep(100);
-    g_switchingDisplayMode = 0;
-    return result;
-}
-
-bool GetDesktopInfo()
-{
-    platform::DesktopMode mode;
-    if (platform::readDesktopMode(&mode)) {
-        giMainVideoModeColorDepth = mode.bitsPerPixel;
-        giMainVideoModeWidth = mode.width;
-        giMainVideoModeHeight = mode.height;
-        return giMainVideoModeColorDepth == SCREEN_BITS_PER_PIXEL;
-    }
-    return false;
-}
-
-i32 GetDesktopWidth()
-{
-    return giMainVideoModeWidth;
-}
-
-i32 GetDesktopHeight()
-{
-    return giMainVideoModeHeight;
-}
-
-void InitGraphics()
-{
-    DDInitGraphics();
-}
-
-void CleanUpWinGraphics()
-{
-    DDCleanUpWinGraphics();
-}
-
-bool SetFullScreenStatus(i32 bFullScreenOn)
-{
-    if (gbInSmackMgr)
-        return false;
-    if (bFullScreenOn == gConfig.wc.bFullScreen)
-        return true;
-
-    bool changed = DDSetFullScreenStatus(bFullScreenOn);
     gpWindowManager->UpdateScreen();
-    if (bFullScreenOn)
-        gpMouseManager->Update(true);
     WritePrefs();
-    return changed;
 }

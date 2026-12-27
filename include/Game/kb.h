@@ -238,7 +238,7 @@ i32 TrueFalseDialogHandler(message& msg);
 // Shared scratch space for formatted messages and troop counts.
 extern char gText[768];
 
-// AppWndProc updates this flag on WM_ACTIVATEAPP.
+// AppWndProc updates this flag on messageActivateProgram.
 extern bool gbForegroundApp;
 
 void IncProgressBar(bool bUpdate);

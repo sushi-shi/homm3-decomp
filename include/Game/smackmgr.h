@@ -3,8 +3,6 @@
 
 #include "videogamestate.h"
 
-#include <string>
-
 #include "Platform/Video.h"
 
 #include "fixed_ints.h"
@@ -22,7 +20,6 @@ struct SmackManagerStruct {
     i32 m_loop;
     i32 m_paused;
     i32 m_advance;                // widened from VideoOpen's bool
-    u32 m_bufferFlags;            // SMACKBUFFER555/565
 };
 extern SmackManagerStruct g_playingSmackState;
 extern bool updateScreen;
@@ -36,8 +33,6 @@ void RestartSmack();
 i32 PlaySmacker(i32 id, i32 x, i32 y, i32 w, i32 h);
 void SetSmackFrame(i32 frame);
 void CloseSmacker();
-void SetPixelFormat(u32 red_mask, u32 green_mask,
-                    u32 blue_mask);
 }
 
 // One archive directory entry. The offset is measured from the beginning
@@ -74,11 +69,6 @@ namespace SmackManager {
 extern const SVideoDescriptor SmackOptions[];
 }
 
-// The drive letter of the selected install disc (misc.cpp's install scan
-// writes it) and the path of the base video archive on that drive.
-extern char g_archiveDriveLetter;
-std::string get_video_file_name();
-
 // IDs below 3DOLogo always use Bink. NWCLogo uses a full-screen blit.
 enum EVideoId {
     VIDEO_ID_WIN_BATTLE = 0x00,
@@ -108,7 +98,6 @@ enum EVideoId {
 };
 
 void VideoSoundOnOff(i32 on);
-void VideoRealignBuffers();
 // A negative width or height uses that dimension of the video.
 i32 VideoPlay(i32 id, i32 x, i32 y, i32 w = -1, i32 h = -1);
 void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
@@ -128,17 +117,13 @@ void DeleteSoundHeaders();
 bool LoadAnimHeaders();
 void DeleteAnimHeaders();
 
-// EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
-// and GetSmackFilePtr also search the installed and expansion directories.
-extern AnimHeaderStruct* AnimHeader;
-extern i32 numAnim;
+// The directories of the two installed archives, which GetBinkFilePtr and
+// GetSmackFilePtr search.
 extern AnimHeaderStruct* g_armageddonSmackIndex;
 extern AnimHeaderStruct* g_installedSmackIndex;
 extern i32 g_armageddonSmackEntryCount;
 extern i32 g_installedSmackCount;
-// These Windows file handles are opaque to other modules.
-extern void* g_expansionVideoFile;
-extern void* g_installedVideoFile;
-extern void* AnimFile;
+extern platform::FileHandle g_expansionVideoFile;
+extern platform::FileHandle g_installedVideoFile;
 
 #endif

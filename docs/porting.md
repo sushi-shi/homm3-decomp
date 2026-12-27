@@ -1,18 +1,21 @@
 # Porting
 
-New World is moving the game from Win32 to other hosts: Linux, the
-browser (wasm32) and the Mac, maybe Android later. Each port must
-play the same game as Complete. That means the same random sequence,
-file formats, saved games and network messages. The Win32 builds (VC6
-and clang-cl) stay as they are.
+New World is one game for every system: Windows, Linux, the Mac and the
+browser (wasm32), maybe Android later. It is the same program everywhere,
+over SDL3 and FFmpeg, and it must play the same game as Complete. That
+means the same random sequence, file formats, saved games and network
+messages. Nothing of the original's layer over DirectDraw, Miles, Smacker,
+Bink and Immersion's library is left, and no build of the game needs VC6.
+The programs are 64-bit; only the browser's wasm32 has 32-bit pointers.
 
-The whole game builds and runs on Linux, in 32 and 64 bits, and in the
-browser (wasm32, [The browser](#the-browser)). [The Mac](#the-mac) gets
-the 64-bit program. It reaches the main menu, plays a
-scenario, saves and loads games, and plays its sound, music and Smacker
-and Bink movies, through SDL3 and FFmpeg. It switches between English and
-the [languages](localization.md) of the player's localized releases from
-System Options. Multiplayer is not available.
+The game reaches the main menu, plays a scenario, saves and loads games,
+and plays its sound, music and Smacker and Bink movies. It switches
+between English and the [languages](localization.md) of the player's
+localized releases from System Options. Multiplayer is not available.
+
+The map editor and the campaign editor are MFC programs. They stay
+Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
+[Visual Studio](visual-studio.md)), and share the game's sources.
 
 ## Layering
 
@@ -20,59 +23,63 @@ System Options. Multiplayer is not available.
 include/Platform/            the interface that the game, the resource manager and the editors call
 include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
 
-src/Platform/Windows/        that interface over Windows, DirectDraw, Miles, Smacker, Bink and Immersion's library
-src/Platform/Hosted/         that interface everywhere else (C++17): the window, clock, files, sound and movies
+src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
   Win32Shim/                 the answers of the two network libraries, and the runtime's functions
-  Absent.cpp                 the parts of the interface that have nothing to do outside Windows
-  System.h                   what Linux, the Mac and the browser each do in a way of their own
-src/Platform/Linux/          that for Linux
-src/Platform/Mac/            that for the Mac, and what the application says about itself
-src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
-src/Platform/Desktop/        what Linux and the Mac have in common
+  System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
+  Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
+  Linux/                     that for Linux
+  Mac/                       that for the Mac, and what the application says about itself
+  Web/                       that for the browser: its turns, fibers, reads of the installed game
+  Desktop/                   what Windows, Linux and the Mac have in common
+  Editors/                   the seven files of the interface that the two editors call, over Windows' own calls
 
 web/                         the browser build's page, its JavaScript library, a server and the test
-tests/posix/                 tests of these builds, and the gameplay replays
+tests/posix/                 tests of the game, and the gameplay replays
 tools/mac/build.sh           the Mac application with its libraries
-cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac or Web)
+tools/windows/build.sh       the Windows program, cross-compiled on a Mac
+cmake/game.cmake             the game's build (HOMM3_PLATFORM=Windows, Linux, Mac or Web)
 ```
 
-### One library for each platform
+### One layer, and a folder for each system
 
-The build names its platform, and that selects the library `Platform`.
-Everything else is built on the same interface and does not ask where it
+The build names its system, and that adds one folder to the library
+`Platform`. Everything else is the same code and does not ask where it
 runs:
 
 ```text
-     game, resource manager, editors
-             include/Platform
-      +-------------+-------------+
-      |                         Hosted
-      |                        System.h
-      |                 +---------+--------+
-   Windows            Linux      Mac      Web
-                        +-Desktop-+
+            game, resource manager
+               include/Platform
+                 src/Platform
+                   System.h
+      +---------+-----+-----+--------+
+   Windows    Linux        Mac      Web
+      +-------Desktop-------+
 ```
 
-[System.h](../src/Platform/Hosted/System.h) lists the differences between Linux,
-the Mac and the browser: how the program waits, how the game's threads
-take turns, where the player's files and the installed game are, how a
-file name is spelled, the kind of window, and what a crash leaves behind.
-Each folder defines all of it, and its `Platform.cmake` holds what the
-build does differently: libraries, compiler options, and how the program
-is packed. A new platform is a new folder. A `#if` for a system belongs
-in none of the other files. Four have one: `msvcrt.h`, which stands in
-for the Microsoft runtime where there is none, the resource scripts of the
-two editors, where Microsoft's compiler wrote it, and the `pcx.h` of the
-Victor library, whose records hold Windows handles.
+[System.h](../src/Platform/System.h) lists the differences between the
+systems: how the program waits, how the game's threads take turns, where
+the player's files and the installed game are, how a file name is
+spelled, the kind of window, and what a crash leaves behind. Each folder
+defines all of it, and its `Platform.cmake` holds what the build does
+differently: libraries, compiler options, and how the program is packed.
+A new system is a new folder. A `#if` for a system belongs in none of the
+other files. Four have one: `msvcrt.h`, which stands in for the Microsoft
+runtime where there is none, the resource scripts of the two editors,
+where Microsoft's compiler wrote it, and the `pcx.h` of the Victor
+library, whose records hold Windows handles in the editors.
 
-Shared game code is still built by VC6 and stays VC6-era C++, and so does
-`src/Platform/Windows`. The types the interface takes from the system,
-such as `RECT`, are in the `PlatformTypes.h` of `Windows/include` and
-`Hosted/include`; the build puts one of the two on the include path.
-Files that only the other builds compile use C++17.
+The two editors compile the shared sources with VC6, so shared code stays
+VC6-era C++. They do not use `src/Platform`: `src/Platform/Editors` has
+the files of the interface that they call (files, notices, the Microsoft
+runtime's random numbers and clock, the debug build's reports) over
+Windows' own calls. The types the interface takes from the system, such
+as `RECT`, are in the `PlatformTypes.h` of `src/Platform/include` for the
+game and of `src/Platform/Editors/include` for the editors; the build
+puts one of the two on the include path. Files that only the game
+compiles use C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile` and
   `platform::resolvePath` for game paths (below).
@@ -86,55 +93,47 @@ Files that only the other builds compile use C++17.
 - [Time.h](../include/Platform/Time.h): `platform::currentTime`, the
   C runtime's `time`, with which the random map generator seeds itself.
 - [Clock.h](../include/Platform/Clock.h): `platform::milliseconds` and
-  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep`, and
-  `beginFineClock` and `endFineClock`, the game's `timeBeginPeriod(1)`
-  and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
-  `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
-  it; on the port it is the host's clock, virtual under a replay.
+  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep` in the
+  original. The game's own clock, `GameTime::Get` in `kbwin.cpp`, its
+  `CTimer` and the sound helpers' waits read and wait on it; it is the
+  host's clock, virtual under a replay.
 - [OpenFile.h](../include/Platform/OpenFile.h): the file handles of the
   sound and video archives and `winfile.cpp`, the descriptors of the
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
   listings, deleting a file and the free disk space.
 - [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
-  in an archive of `OpenFile.h`: RAD's calls and fields on Windows,
-  FFmpeg on the port. The cut is Loki's `smackmgr_linux.cpp`, but below
+  in an archive of `OpenFile.h`: RAD's calls and fields in the original,
+  FFmpeg here. The cut is Loki's `smackmgr_linux.cpp`, but below
   the game's own file, which stays.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
-  Miles on Windows, the mixer on the port. Opening the sound output tries
-  Miles' drivers one after another on Windows.
+  Miles in the original, a mixer here.
 - [Window.h](../include/Platform/Window.h): the window, its messages and
   menu, the message pump's two steps, and the state of the keys and the
-  pointer. Off Windows SDL's window sends the same messages to the
-  game's own `AppWndProc` ([Window.cpp](../src/Platform/Hosted/Window.cpp)). The
+  pointer. SDL's window sends the messages Windows sent to the
+  game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
   calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
   because what the game does with a message is not Windows' own.
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
-  pointer's surfaces: DirectDraw's on Windows, memory on the port, where
-  the front buffer is the window's screen. The display mode, the clipper
-  and lost surfaces are DirectDraw's own and have no work elsewhere. No
+  pointer's surfaces: DirectDraw's in the original, memory here, where
+  the front buffer is the window's screen. No
   name of a Loki file for the screen survives, so there is no cut of
   theirs to compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
   program, other programs and the debugger's lines.
 - [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
   picture in the `Data` folder takes the place of an archive's; Victor
-  reads it on Windows and [Pcx.cpp](../src/Platform/Hosted/Pcx.cpp), behind the
-  same five calls, on the port: 256 colors and 24-bit RGB.
-- [ForceFeedback.h](../include/Platform/ForceFeedback.h): the effects and
-  the enclosure of Immersion's mice, which only Windows ever had.
+  read it in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it
+  here behind the same five calls: 256 colors and 24-bit RGB.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
-- [Program.h](../include/Platform/Program.h),
-  [Report.h](../include/Platform/Report.h) and
-  [Disc.h](../include/Platform/Disc.h): the program's version, the debug
-  build's reports and the drive that holds the game's disc.
-- [Instance.h](../include/Platform/Instance.h): the named event that keeps
-  a second copy of the game from starting on Windows.
+- [Program.h](../include/Platform/Program.h) and
+  [Report.h](../include/Platform/Report.h): the game's entry after the
+  program's own, and the debug build's reports.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
-  registry values on Windows and `registry.reg` in the player's folder
-  on the port, in REGEDIT4 text: `misc.cpp`'s preferences,
+  registry values in the original and `registry.reg` in the player's
+  folder here, in REGEDIT4 text: `misc.cpp`'s preferences,
   `language.cpp`'s language and `remote.cpp`'s DirectPlay registration.
 - [Thread.h](../include/Platform/Thread.h): the game's threads and what
   they share: `startThread` and `endThread` (the C runtime's
@@ -142,13 +141,12 @@ Files that only the other builds compile use C++17.
   for; `startWaitedThread`, `waitForThread` and `closeThread`
   (`_beginthreadex`, `WaitForSingleObject`, `CloseHandle`) and an `Event`
   for the set-up screen's pointer; the `CriticalSection`s of the sound
-  and pointer managers. On the port they are the host's tasks
+  and pointer managers. They are the host's tasks
   ([The game's threads](#the-games-threads)).
 
-`main` ([Main.cpp](../src/Platform/Hosted/Posix/Main.cpp)) starts the host
-services and then calls the game's own `AppMain`, as `WinMain` does on
-Windows. No Windows header is left in
-the port. The game's code is unchanged apart from the edits listed under
+`main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
+services and then calls the game's own `AppMain`, as `WinMain` did. No
+Windows header is left in the game. The game's code is unchanged apart from the edits listed under
 [Shared-source edits](#shared-source-edits).
 
 ### Game paths
@@ -189,7 +187,7 @@ the file `registry.reg` there, in REGEDIT4 text.
 
 The game starts threads for the set-up screen's pointer and for sound
 helpers. On the port they take turns with the main thread instead of
-running beside it ([Host.h](../src/Platform/Hosted/Host.h)): one runs at a time,
+running beside it ([Host.h](../src/Platform/Host.h)): one runs at a time,
 and the others get their turn whenever the running one waits, sleeps or
 pumps messages, in the order they were started. Their order is fixed,
 the browser can run them as fibers, and the game's unguarded shared
@@ -206,7 +204,7 @@ until a moment has passed (`GameTime::DelayTil`), and its menus and map
 pump an empty queue over and over. On Windows that keeps a processor
 busy. On the port, when the game pumps an empty queue twice within one
 millisecond of the host's clock, the host sleeps until the next
-millisecond begins ([Host.cpp](../src/Platform/Hosted/Host.cpp)): the game
+millisecond begins ([Host.cpp](../src/Platform/Host.cpp)): the game
 reads the clock in whole milliseconds, so it sees time advance exactly
 as before, and input that arrives meanwhile is read at the next pump.
 Loops that do work between pumps are not slowed. Under a replay's
@@ -302,7 +300,7 @@ a file, it is decoded whole before the pictures' schedule starts.
 ### Sound
 
 The Miles calls of `soundmgr.cpp` go to a mixer of voices
-([Audio.h](../src/Platform/Hosted/Audio.h)). Samples are the WAV files of the
+([Audio.h](../src/Platform/Audio.h)). Samples are the WAV files of the
 sound archives in memory (PCM, 8 or 16 bits); music streams are the MP3
 files of `mp3/`, read whole when the game opens them (FFmpeg's demuxer
 finds the packets, 5 to 7 ms) and decoded packet by packet as they play.
@@ -328,11 +326,11 @@ HOMM3_DATA=/path/to/Heroes3 nix run .#linux -- -j4
 ```
 
 This configures, builds and tests the `linux` preset in `build/linux`
-with nixpkgs' i686 Clang, SDL3 and FFmpeg. Arguments go to the build
-step. Clang is also the compiler of the browser build, and GCC has no
-switch for its warning on the game's narrow enum bit-fields. Without
-Nix, use a multilib Clang, i686 SDL3 3.4 and FFmpeg development files,
-and CMake 3.20 or newer:
+with nixpkgs' Clang, SDL3 and FFmpeg. Arguments go to the build step.
+Clang is also the compiler of the Windows and browser builds, and GCC has
+no switch for its warning on the game's narrow enum bit-fields. Without
+Nix, use Clang, SDL3 3.4 and FFmpeg development files, and CMake 3.20 or
+newer:
 
 ```sh
 nix develop .#linux                 # or a host with them
@@ -359,16 +357,8 @@ the player, and keeps the answer in `~/.config/homm3/installed-game`,
 where `nix run .#play` keeps it too. It checks that the archives of
 Complete are there and names the missing ones. A replay never asks.
 
-The `linux` preset is the 32-bit build. Its records and pointers have the
-sizes of the original, so it is the reference for the others. `linux64`
-is the same for x86_64, in `build/linux64`:
-
-```sh
-HOMM3_DATA=/path/to/Heroes3 nix run .#linux64 -- -j4
-```
-
-CMake builds for the compiler's own pointer size. `-DHOMM3_32BIT=ON` adds
-`-m32` on a 64-bit compiler and stops if that cannot link.
+The program is 64-bit. The records that maps and saved games hold keep
+the sizes and offsets of the original (`tests/record_layouts.cpp`).
 
 The game sources are compiled with `-fsigned-char
 -fwrapv -fno-strict-aliasing`, Microsoft's extensions (for the `i64`
@@ -440,7 +430,7 @@ What differs from Linux:
 - A Mac's volumes take only UTF-8 for a file's name. The game names files
   in its language's code page, so each byte above 0x7f stands for the
   character of that number, as in the browser
-  ([FileName.h](../src/Platform/Hosted/FileName.h)). Between a Mac and Linux a
+  ([FileName.h](../src/Platform/FileName.h)). Between a Mac and Linux a
   saved game with such a name has to be renamed.
 - The window uses all pixels of a Retina screen
   (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
@@ -461,6 +451,38 @@ need no game data, on an Apple processor and under Rosetta as an Intel one
 pictures of the window drawn by [homm3_window](../tests/posix/window.cpp),
 not the program. The game's files cannot go there, so the gameplay tests
 run on Linux, in 64 bits.
+
+## Windows
+
+```sh
+nix build .#windows                 # result/bin/Heroes III.exe
+nix run . -- game                   # the same, copied to build/windows
+```
+
+Windows gets the same program as Linux and the Mac, for 64-bit processors:
+`HOMM3_PLATFORM=Windows` with a MinGW-w64 toolchain
+([cmake/mingw-w64.cmake](../cmake/mingw-w64.cmake)). The flake
+cross-compiles it on Linux with a pinned release of llvm-mingw (Clang and
+its C++ library, the compiler family of the other builds) and links SDL3
+and a small FFmpeg statically, so the result is one `Heroes III.exe` that
+needs no other file but the installed game. The build fails if the
+program imports a library that is not part of Windows.
+`tools/windows/build.sh` makes the same program on a Mac.
+
+[src/Platform/Windows](../src/Platform/Windows) holds what is Windows'
+own: folders, the timer, crash reports and the few POSIX names that
+MinGW-w64 lacks. The program's manifest makes the names of files UTF-8,
+which needs Windows 10 1903 or later. A host path has its drive below the
+root for the game, `/C:/Games`, since `C:\HEROES3` is the game's own
+folder. Put the program anywhere, for example into the game's folder
+beside `HEROES3.EXE`, which it does not replace.
+
+It has been run in Wine only, in a window on a virtual display: the
+gameplay replays give the same screenshots, the same mix of sound and the
+same saved games as the Linux build, byte for byte. Wine does not pass
+`SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` on to a Windows program, so a run
+there cannot use SDL's dummy drivers. Network play is not available, as on
+the other systems.
 
 ## The browser
 
@@ -669,7 +691,7 @@ portable C in the browser, which round floating point differently.
 ## Replays and screenshots
 
 `HOMM3_INPUT_REPLAY` names a script of timed input
-([InputReplay.h](../src/Platform/Hosted/InputReplay.h)). While it runs, the
+([InputReplay.h](../src/Platform/InputReplay.h)). While it runs, the
 game's clock is virtual: it starts at a fixed value and moves only when
 the game waits (a sleep, a timed wait, a message pump that finds
 nothing, or a thread polling it), so a run does the same work at the same
@@ -753,7 +775,7 @@ not a port difference, and `gzip -t` reports such a save as damaged.
 ## Nothing is dropped silently
 
 What the port cannot do it says. `host::report`
-([Host.h](../src/Platform/Hosted/Host.h)) writes `NOT SUPPORTED` with the kind and
+([Host.h](../src/Platform/Host.h)) writes `NOT SUPPORTED` with the kind and
 the details to the log, once for each kind, and an unattended run that
 made a report ends with status 70, whatever its script asked for, so a
 test fails. Unknown sound formats, movies and music that do not decode,
@@ -886,7 +908,7 @@ recordings from Linux among them.
 A person's input is recorded unless `HOMM3_INPUT_RECORD` is `off`, so
 that a session can be replayed when something goes wrong. Each start
 makes a folder in the player's folder; the five newest stay
-([Session.h](../src/Platform/Hosted/Session.h)):
+([Session.h](../src/Platform/Session.h)):
 
 ```text
 ~/.local/share/homm3/sessions/2026-12-22_17-40-05/
@@ -954,7 +976,7 @@ Neither can be heard: the Wine prefix has no sound driver, and our probe
 DLL ([feelprobe.c](../tests/feel/probe/feelprobe.c)) gives Miles a device
 that plays nothing and notes when a sample would be heard. The probe
 writes the same log as the port does with `HOMM3_FEEL_LOG`
-([Trace.h](../src/Platform/Hosted/Trace.h)): input read, copies to the screen,
+([Trace.h](../src/Platform/Trace.h)): input read, copies to the screen,
 frames shown, sounds started and heard, on one clock.
 
 ```sh
@@ -1201,8 +1223,7 @@ ASAN_OPTIONS=halt_on_error=0:detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1:hal
   build/linux-asan/Game/heroes3
 ```
 
-AddressSanitizer and UndefinedBehaviorSanitizer, 32-bit, reporting and
-going on. Alignment is not checked: the game's records are packed to
+AddressSanitizer and UndefinedBehaviorSanitizer, reporting and going on. Alignment is not checked: the game's records are packed to
 their file layouts. Findings and what the port does about them:
 
 | Report | Where | Disposition |
@@ -1289,30 +1310,21 @@ conversion above integer to `double` and so gives any two integers to its
 
 ## Failures and deliberate no-ops
 
-The interfaces of `include/Platform` drop nothing silently on the port. A
+The interfaces of `include/Platform` drop nothing silently. A
 call that fails either returns the failure to a caller that handles it (a
 file that does not exist, a setting not made yet), or writes a
 `[homm3]` line saying what failed and where, and mostly both. These do
 nothing, or answer with a fixed value, on purpose:
 
-| Call | On the port | Why |
+| Call | What happens | Why |
 | --- | --- | --- |
-| `claimInstance` | always succeeds | a second copy is not refused; the two share a player's folder, so the last to save a game or a setting wins |
 | `openForAccess` and `openFile` of an installed file for writing | open it for reading | the installed game is never written; the game only reads the archives it opens this way, and a write then fails and is logged |
-| `startSoundSystem`, `prepareSmacker` | nothing | Miles starts and Smacker's MMX switch have no counterpart |
 | `musicStatus`, `sampleStatus` of no handle | 0, no status | the game asks before its first music; Miles answers the same. Every other sound call without a handle is ignored as Miles does, and logged |
 | `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
-| the menu calls of `Window.h` | nothing; no menu loads | the window has no menu bar; the menu repeats keys and buttons of the game, and opens the about box, a Windows dialog |
-| `blitWait` | ignored | a copy in memory never waits for a display chip |
-| `styleWindow`, `placeWindow`, `windowOrigin` | nothing; 0,0 | the window system frames and places the window, and the pointer's coordinates are the screen's own |
-| `capturePointer`, `releasePointer` | nothing | SDL keeps the pointer's events while a button is down |
-| `readDesktopMode` | 16 bits, 1024x768 | the game asks whether its 16-bit pixels fit the desktop, and the window converts them |
-| `beep` | nothing | the game beeps only before a notice that says what is wrong |
+| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one |
 | `openHelp` (F1), `openProgram` | reported | `HEROES3.HLP` needs Windows' help program, and the online service's `autorun.exe` is a Windows program |
-| `force_feedback` | no device, no effect | Immersion's mice and library are for Windows; the game handles their absence |
-| `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
 
@@ -1326,21 +1338,21 @@ Windows path needs it; each keeps the Windows behaviour.
 - `hiscore.cpp` opens `HiScore.dat` through `platform::openDescriptor`.
   Its `::open` was the host's on the port, which wrote a file named
   `.\DATA\HiScore.dat` into the process's working folder.
-- `kbwin.cpp`: `WinMain` calls `AppMain`, which has its body. The messages
-  about a window's place, frame and repainting, the about box and the
-  window class are compiled on Windows alone.
-- `wingraph.cpp` creates, restores and releases DirectDraw's surfaces on
-  Windows and the port's own in a short part beside it; the error table
-  is Windows' too.
-- `forcefeedback.cpp` and `u2dvers.cpp` (the version resource) have a short
-  part, or none, for other hosts; the port gives its version as
-  `heroes3.rc` does.
+- `kbwin.cpp`: the program's entry calls `AppMain`. The check for a second
+  copy of the game, the window's place and frame and the window class are
+  gone with Windows' own window.
+- `wingraph.cpp` draws into surfaces in memory. DirectDraw's lost
+  surfaces, its error table, the display mode and the retries around them
+  are gone.
+- The CD check and the optional archives on the disc are gone: the game
+  takes its data from the installed folder. The force feedback of
+  Immersion's mice (`forcefeedback.cpp`) is gone too.
 - `ZeroMemory`, `LOWORD`, `HIWORD`, `MAKELONG`, `DWORD` and `BOOL` in game
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
 - `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
-  item, which is empty on Windows and shows the last drawing on the port.
+  item, which shows the last drawing.
 - `mapcell.cpp` draws as many random numbers as VC6's code does: `resize`
   with one `CObject()` made once. The engine branch writes out the order of
   two draws in one expression, and the order of equal elements in a sort.
@@ -1408,9 +1420,10 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Open questions
 
-- How long must `new-world` compile with VC6? Shared code is still
-  C++98 with VC6's library: `std::auto_ptr`, `throw()` specifications and
-  iterator assumptions. libc++ (Emscripten, the Android NDK) removes
+- The game no longer compiles with VC6, but the two editors do, and they
+  share its sources. Shared code is therefore still C++98 with VC6's
+  library: `std::auto_ptr`, `throw()` specifications and iterator
+  assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
   defined, which the browser build does.
 - Case matching covers ASCII letters only. Localized installations with

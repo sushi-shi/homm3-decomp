@@ -14,7 +14,6 @@ quest.place.underground	007ca608	seerhut.cpp
 campaign.select.title	007bf8c4	customcampaignwindow.cpp
 ending.monsters_defeated	007c6cf4	kb.cpp
 ending.survived	007c6cd8	kb.cpp
-startup.already_running	007c6d8c	kbwin.cpp
 startup.error.title	007c6bac	kb.cpp
 startup.error.failed	007c6a6c	kb.cpp
 startup.error.resources	007c6a7c	kb.cpp
@@ -51,5 +50,4 @@ random_map.town.dungeon	007c83a8	rmg.cpp
 random_map.town.stronghold	007c83a0	rmg.cpp
 random_map.town.fortress	007c8398	rmg.cpp
 random_map.town.conflux	007c8390	rmg.cpp
-video.needs_65536_colors	007c6e00	kbwin.cpp
 network.connection.tcp_ip	007c91e0	remote.cpp

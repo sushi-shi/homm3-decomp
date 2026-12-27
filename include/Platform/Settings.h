@@ -5,9 +5,8 @@
 #include "PlatformTypes.h"
 
 // The game's settings: named numbers and texts under a path such as
-// "SOFTWARE\New World Computing\...\1.0". On Windows they are values of
-// a registry key below HKEY_LOCAL_MACHINE. Elsewhere the same keys and
-// values are kept in registry.reg in the player's folder.
+// "SOFTWARE\New World Computing\...\1.0". They are the keys and values that
+// the original kept in the registry, in registry.reg in the player's folder.
 namespace platform {
 
 struct SettingsKey;

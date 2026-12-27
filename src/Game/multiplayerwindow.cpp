@@ -544,7 +544,7 @@ const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
     - TMultiPlayerWindow::GAMENAME_1_ID + 1;
 
 // The right column changes with the transport. Y is in pixels from
-// the top of the window. No-CD mode omits Host and Hot Seat.
+// the top of the window.
 //
 //      Y    main menu       IPX / TCP       modem / direct
 //     78    Hot Seat        Host            Host
@@ -569,9 +569,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     Widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", widget::BITMAP_BORDER));
 
-    hotSeat = NULL;
-    if (!gbNoCDRom)
-        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def");
+    hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def");
 
     ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def");
     tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def");
@@ -579,9 +577,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def");
     online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def");
 
-    host = NULL;
-    if (!gbNoCDRom)
-        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def");
+    host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def");
 
     join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def");
     search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def");
@@ -602,15 +598,13 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                             font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, widget::TEXT_ENTRY_WIDGET, 0,
                                             7, 5);
 
-    if (hotSeat)
-        Widgets.push_back(hotSeat);
+    Widgets.push_back(hotSeat);
     Widgets.push_back(ipx);
     Widgets.push_back(tcp);
     Widgets.push_back(modem);
     Widgets.push_back(direct);
     Widgets.push_back(online);
-    if (host)
-        Widgets.push_back(host);
+    Widgets.push_back(host);
     Widgets.push_back(join);
     Widgets.push_back(search);
     Widgets.push_back(cancel);
@@ -680,14 +674,12 @@ void TMultiPlayerWindow::GoSessionList()
     inSessionList = true;
     showSplash = false;
     splash->hide();
-    if (hotSeat)
-        hotSeat->hide();
+    hotSeat->hide();
     ipx->hide();
     tcp->hide();
     modem->hide();
     direct->hide();
-    if (host)
-        host->show();
+    host->show();
     join->show();
     search->hide();
     online->hide();
@@ -702,14 +694,12 @@ void TMultiPlayerWindow::GoMainMenu()
     sessTimer = 0;
     hostJoinScreen = false;
     splash->show();
-    if (hotSeat)
-        hotSeat->show();
+    hotSeat->show();
     ipx->show();
     tcp->show();
     modem->show();
     direct->show();
-    if (host)
-        host->hide();
+    host->hide();
     join->hide();
     search->hide();
     online->show();
@@ -796,28 +786,23 @@ void TMultiPlayerWindow::Update()
                 join->enable(true);
             else
                 join->enable(false);
-            if (host) {
-                host->enable(haveName);
-                host->Draw();
-            }
+            host->enable(haveName);
+            host->Draw();
             join->Draw();
         } else {
             if (hostJoinScreen)
                 join->enable(haveName);
             else
                 join->enable(false);
-            if (host)
-                host->enable(haveName);
+            host->enable(haveName);
             DrawWindow(false);
         }
     } else {
         if (hostJoinScreen) {
-            if (host)
-                host->enable(haveName);
+            host->enable(haveName);
             join->enable(haveName);
         } else {
-            if (hotSeat)
-                hotSeat->enable(haveName);
+            hotSeat->enable(haveName);
             ipx->enable(haveName);
             tcp->enable(haveName);
             modem->enable(haveName);
@@ -1361,8 +1346,7 @@ bool TMultiPlayerWindow::OnTCP()
         return false;
     }
 
-    if (host)
-        host->show();
+    host->show();
     join->show();
     search->show();
     search->enable(true);
@@ -1395,8 +1379,7 @@ bool TMultiPlayerWindow::OnIPX()
         return false;
     }
 
-    if (host)
-        host->show();
+    host->show();
     join->show();
     join->enable(false);
     RefreshSessions();
@@ -1472,8 +1455,7 @@ bool TMultiPlayerWindow::OnModem()
     iMPNetProtocol = MP_MODEM;
     hostJoinScreen = true;
     splash->show();
-    if (host)
-        host->show();
+    host->show();
     join->show();
     join->enable(true);
     Update();
@@ -1485,8 +1467,7 @@ bool TMultiPlayerWindow::OnDirect()
     iMPNetProtocol = MP_SERIAL;
     hostJoinScreen = true;
     splash->show();
-    if (host)
-        host->show();
+    host->show();
     join->show();
     join->enable(true);
     Update();

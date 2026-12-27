@@ -24,15 +24,11 @@ namespace BinkManager {
         i32 paused;
     };
     extern BinkManagerStruct playingBINK;
-    extern i32 SurfaceType;
     extern bool updateScreen;
     extern bool needsUpdate;
     extern u8 PlayingBink;
 
     platform::BinkMovie GetBinkFilePtr(const char* filename, i32 binkOptions);
-    void SetPixelFormat(u32 redMask,
-                        u32 greenMask,
-                        u32 blueMask);
     void OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                   bool autoDraw);
     void DrawCurrentBinkFrame();

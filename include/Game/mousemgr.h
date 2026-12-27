@@ -51,7 +51,7 @@ public:
     i32 Disable() { return DisableCount; }
 
     bool IsVis() const;
-    // Client area under the pointer on the screen.
+    // The part of the screen under the pointer.
     const RECT& GetDrawnRect() const { return LastDraw; }
     i32 GetFrame() const;
     EPointerSet GetSet() const;
@@ -84,7 +84,7 @@ private:
     i32 iHideCount;
 
 public:
-    // Client coordinates of the click point.
+    // The click point on the screen.
     i32 CurrentX;
     i32 CurrentY;
 
@@ -99,8 +99,6 @@ public:
     friend void RobAppBlit(tagRECT* comb_rect);
     void ShowSystemCursor(bool show_it);
     void Reset();
-    // A display mode change recreates the cursor surfaces.
-    void ReloadFrame() { LoadFrame(GetFrame()); }
 
 private:
     void LoadFrame(i32 new_frame);

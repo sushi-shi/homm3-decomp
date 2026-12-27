@@ -19,7 +19,6 @@
 #include "creaturetype.h"
 #include "csprite.h"
 #include "drawing.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "hero.h"
 #include "herospec.h"
@@ -3312,7 +3311,6 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
                 }
             }
         }
-        force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
         for (frame = 0; frame < iMaxFrames; frame++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
@@ -3677,7 +3675,6 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
             target_army->stdIcon->GetNumFrames(cs_death);
         i32 frames = max(powFrames, deathFrames);
         target_army->bShowPowEffect = true;
-        force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
         for (i32 i = 0; i < frames; i++) {
             gCurSpellEffectFrame = i;
             if (target_army->currFrameType == cs_death) {

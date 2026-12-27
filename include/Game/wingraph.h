@@ -8,7 +8,7 @@
 // The surface format determines where each color component goes in a pixel.
 extern platform::ColorMasks PixelFormat;
 
-// A bitmap view of the locked DirectDraw back buffer.
+// A bitmap view of the back buffer.
 class Bitmap16Bit;
 extern Bitmap16Bit InitWin;
 
@@ -33,24 +33,12 @@ extern TPalette24* gPlayerPalette24;
 void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer);
 void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer);
 
-bool SetFullScreenStatus(i32 bFullScreenOn);
+void SetFullScreenStatus(i32 bFullScreenOn);
 void CleanUpWinGraphics();
 void InitGraphics();
-i32 GetDesktopWidth();
-i32 GetDesktopHeight();
-// Windowed mode needs a 16-bit desktop to match the game's surfaces.
-enum { SCREEN_BITS_PER_PIXEL = 16 };
-bool GetDesktopInfo();
 
 // Show a part of the back buffer.
 void RobAppBlit(tagRECT* comb_rect);
-
-// SetFullScreenStatus ignores requests while this flag is set.
-extern i32 gbInSmackMgr;
-
-void DDBlit(platform::Surface dst_surface, const tagRECT& udst_rect,
-            platform::Surface src_surface, const tagRECT& usrc_rect,
-            u32 flags);
 
 // Draw into the back buffer and copy the updated area to the front.
 extern platform::Surface lpFrontBuffer;

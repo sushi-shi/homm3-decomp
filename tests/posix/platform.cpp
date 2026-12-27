@@ -13,10 +13,10 @@
 #include <vector>
 
 #include "../../src/Platform/Desktop/InstalledGame.h"
-#include "../../src/Platform/Hosted/FileName.h"
-#include "../../src/Platform/Hosted/Files.h"
-#include "../../src/Platform/Hosted/Host.h"
-#include "../../src/Platform/Hosted/InputReplay.h"
+#include "../../src/Platform/FileName.h"
+#include "../../src/Platform/Files.h"
+#include "../../src/Platform/Host.h"
+#include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
@@ -307,10 +307,8 @@ void checkSurfaces()
 {
     platform::Surface from = platform::createSurface(4, 4);
     platform::Surface to = platform::createSurface(8, 8);
-    platform::SurfacePixels source;
-    platform::SurfacePixels target;
-    platform::lockSurface(from, &source);
-    platform::lockSurface(to, &target);
+    platform::SurfacePixels source = platform::surfacePixels(from);
+    platform::SurfacePixels target = platform::surfacePixels(to);
     check(target.width == 8 && target.height == 8 && target.pitch == 16, "the size and pitch");
     platform::fillSurface(from, 7);
     source.pixels[1] = 9;
@@ -318,16 +316,16 @@ void checkSurfaces()
     platform::setTransparentColor(from, 7);
     const RECT whole = { 0, 0, 4, 4 };
     const RECT corner = { 6, 6, 10, 10 };
-    platform::blitSurface(to, corner, from, whole, platform::blitWait);
+    platform::blitSurface(to, corner, from, whole);
     check(target.pixels[6 * 8 + 6] == 7 && target.pixels[6 * 8 + 7] == 9
               && target.pixels[7 * 8 + 7] == 7 && target.pixels[5 * 8 + 6] == 1,
           "a copy over the edge is cut off there");
     platform::fillSurface(to, 1);
-    platform::blitSurface(to, whole, from, whole, platform::blitWait | platform::blitKeyed);
+    platform::blitSurface(to, whole, from, whole, true);
     check(target.pixels[0] == 1 && target.pixels[1] == 9 && target.pixels[2] == 1,
           "the transparent color is left out");
     const RECT doubled = { 0, 0, 8, 8 };
-    platform::blitSurface(to, doubled, from, whole, platform::blitWait);
+    platform::blitSurface(to, doubled, from, whole);
     check(target.pixels[1] == 7 && target.pixels[2] == 9 && target.pixels[3] == 9
               && target.pixels[4] == 7 && target.pixels[8 + 2] == 9 && target.pixels[16 + 2] == 7,
           "a scaled copy repeats pixels");

@@ -5,7 +5,6 @@
 #include "platform.h"
 
 #include "struct.h"
-#include "Platform/Instance.h"
 #include "Platform/Window.h"
 
 void AppExit();
@@ -33,7 +32,6 @@ struct SMenuEnableStatus {
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
 extern platform::WindowHandle hwndApp;
-extern platform::ProgramHandle hInstApp;
 extern bool insideProcessMessage;
 extern platform::Menu hmnuCurrent;
 extern platform::Menu hmnuApp;
@@ -44,9 +42,8 @@ extern platform::Menu gCombatMenu;
 extern i32 gbCheatMenus;
 extern i32 gbInSetupDialog;
 
-extern char szAppName[];
+extern const char szProductVersion[];
 extern char szTitle[];
-extern platform::Instance gEventHandle;
 extern i32 giLimitPlayer;
 extern char gcCommandLine[61];
 extern i32 gbClosingApp;
@@ -54,8 +51,5 @@ extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;
 extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
-
-// The Windows hook is empty. The hero window still calls it.
-void InitVideo();
 
 #endif

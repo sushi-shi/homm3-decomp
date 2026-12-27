@@ -1,5 +1,5 @@
 // Flows as threads that take turns.
-#include "../Hosted/System.h"
+#include "../System.h"
 
 #include <condition_variable>
 #include <mutex>

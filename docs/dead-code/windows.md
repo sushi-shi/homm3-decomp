@@ -87,18 +87,6 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L622) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
 | [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L665) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
 
-## [src/Platform/Windows/WinMain.cpp](../../src/Platform/Windows/WinMain.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`WinMain`](../../src/Platform/Windows/WinMain.cpp#L7) | Debug only | SoD 3.1 | Enables the runtime's memory leak report at program exit. |
-
-## [src/Platform/Windows/Window.cpp](../../src/Platform/Windows/Window.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`repaint`](../../src/Platform/Windows/Window.cpp#L44) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
-
 ## [include/Game/button.h](../../include/Game/button.h)
 
 | Site | State | Evidence | What it does |

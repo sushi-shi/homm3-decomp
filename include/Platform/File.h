@@ -16,8 +16,8 @@
 //     on disk       .   Data       H3bitmap.lod      (one match each)
 namespace platform {
 
-// Writes the spelling that the system's own calls take into buffer. On
-// Windows that is the path itself. Elsewhere backslashes become slashes,
+// Writes the spelling that the system's own calls take into buffer. For the
+// editors that is the path itself. For the game backslashes become slashes,
 // and each component takes the spelling that exists in its directory: the
 // exact one first, otherwise the only one that differs in ASCII letter
 // case. The result is false when a component is missing or ambiguous; the

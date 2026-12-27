@@ -39,8 +39,4 @@ private:
     widget* RolloverWidget;
 };
 
-// SetupCDRom sets this flag when the disc is unavailable. The game
-// type menu then offers only Multiplayer and Back.
-extern i32 gbNoCDRom;
-
 #endif

@@ -54,12 +54,6 @@
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L7) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
 | [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L97) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
 
-## [src/Platform/Windows/Surface.cpp](../../src/Platform/Windows/Surface.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`regainSurfaces`](../../src/Platform/Windows/Surface.cpp#L219) | Debug only | SoD 3.1 | Traces a lost surface during a blit. |
-
 ## [vendor/victor-4.11/cover.c](../../vendor/victor-4.11/cover.c)
 
 | Site | State | Evidence | What it does |

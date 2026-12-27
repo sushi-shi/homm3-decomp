@@ -44,13 +44,11 @@ heroWindowManager::heroWindowManager()
 
 i32 heroWindowManager::Open(i32 newPriority)
 {
-    InitVideo();
-
     screenBitmap = new Bitmap16Bit(0, 0);
     if (screenBitmap == NULL)
         MemError();
 
-    // Draw directly into the locked back buffer.
+    // Draw directly into the back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
                             InitWin.GetPitch(), InitWin.GetMap());
     screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
@@ -443,7 +441,7 @@ void heroWindowManager::UpdateScreen(i32 x, i32 y, i32 width, i32 height)
     PollSound();
 }
 
-// DirectDraw rectangles exclude the right and bottom edges.
+// The surfaces' rectangles exclude the right and bottom edges.
 void heroWindowManager::BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h)
 {
     RECT tempRect;

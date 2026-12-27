@@ -16,7 +16,7 @@
 class CNetMsgHandler;
 class textWidget;
 class sample;
-struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
+struct _SAMPLE;
 
 // The setup window collects up to eight names in hot-seat turn order.
 // Each name has room for twenty characters and a terminator.
@@ -550,7 +550,6 @@ void RemoteCleanup();
 void PollRemote();
 void SendChat(const char* cChat, i32 toWho);
 bool LobbyLaunchConnect();
-extern i32 giTCPHostStatus;
 bool TestIfLobbyLaunched();
 
 extern i32 iMPBaseType;

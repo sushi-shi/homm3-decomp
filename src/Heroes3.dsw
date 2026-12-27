@@ -31,27 +31,6 @@ Package=<4>
 
 ###############################################################################
 
-Project: "Heroes3"=.\Game\Heroes3.dsp - Package Owner=<4>
-
-Package=<5>
-{{{
-}}}
-
-Package=<4>
-{{{
-    Begin Project Dependency
-    Project_Dep_Name Victor
-    End Project Dependency
-    Begin Project Dependency
-    Project_Dep_Name zlib
-    End Project Dependency
-    Begin Project Dependency
-    Project_Dep_Name Platform
-    End Project Dependency
-}}}
-
-###############################################################################
-
 Project: "Map Editor"=".\Editor\Map Editor.dsp" - Package Owner=<4>
 
 Package=<5>
@@ -76,7 +55,7 @@ Package=<4>
 
 ###############################################################################
 
-Project: "Platform"=.\Platform\Windows\Platform.dsp - Package Owner=<4>
+Project: "Platform"=.\Platform\Editors\Platform.dsp - Package Owner=<4>
 
 Package=<5>
 {{{

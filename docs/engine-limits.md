@@ -13,7 +13,7 @@ Use [`HOMM3_FIX_BUGS`](optional-fixes.md) for fixes and test both settings.
 Use `new-world` for large refactors and platform support. Preserve
 original gameplay on both branches.
 
-The C++17 game build compiles [EngineTypeChecks](../tests/engine_types.cpp).
+The game's build compiles [engine_types.cpp](../tests/engine_types.cpp).
 It checks selected Win32 layouts, field types and function signatures,
 including hero IDs and the two direction systems. The map editor compiles
 [EditorTypeChecks](../tests/editor_types.cpp) for player colours, skill

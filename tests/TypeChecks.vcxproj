@@ -33,20 +33,12 @@
   <!-- The files hold only static_assert checks of types and record sizes. No program links them. -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\include\Game;..\include\ResourceManager;..\include\Editor;..\include;..\src\Platform\Windows\include;..\vendor\victor-4.11;..\vendor\directplay-6.1\include;..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\include\Game;..\include\ResourceManager;..\include\Editor;..\include;..\src\Platform\Editors\include;..\vendor\victor-4.11;..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <ExceptionHandling>Sync</ExceptionHandling>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="engine_types.cpp">
-      <CallingConvention>FastCall</CallingConvention>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
-    </ClCompile>
-    <ClCompile Include="record_layouts.cpp">
-      <CallingConvention>FastCall</CallingConvention>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
-    </ClCompile>
     <ClCompile Include="editor_types.cpp">
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
     </ClCompile>

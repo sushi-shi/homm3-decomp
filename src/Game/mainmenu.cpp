@@ -21,9 +21,6 @@ static i32 MainMenuHandler(message& msg);
 #include "winmgr.h"
 
 TMainMenu* MainMenu;
-// Show the missing-CD notice only once, even if the player reopens
-// the menu. The disk space check has its own flag.
-bool bShowedMessage = false;
 // A lobby launch starts a new game after ten seconds on this menu.
 static u32 g_lobbyLaunchTime = 0;
 
@@ -39,7 +36,6 @@ TMainMenu::TMainMenu()
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     MainMenu = this;
-    bShowCDMessage = gbNoCDRom && !bShowedMessage;
 
     Widgets.reserve(NWIDGETS);
     Widgets.push_back(new button(
@@ -98,8 +94,6 @@ void TMainMenu::DoModal()
     gpWindowManager->DoDialog(this, MainMenuHandler);
 }
 
-// Use the specific CD warning for either older edition.
-// Only the Windows version formats the generic message.
 static i32 MainMenuHandler(message& msg)
 {
     static i32 lastIMHoverID = NO_WIDGET_ID;
@@ -115,31 +109,6 @@ static i32 MainMenuHandler(message& msg)
             done = true;
         }
         check_disk_space = false;
-    }
-
-    if (MainMenu->bShowCDMessage && !done) {
-        const char* requiredEdition = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
-
-        MainMenu->DrawWindow(true);
-        if (iCDRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
-            iCDRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
-            const char* discEdition = iCDRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
-                ? (*GameText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
-                : (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            NormalDialog(format_string(
-                (*GameText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
-                discEdition, requiredEdition, requiredEdition,
-                requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT);
-        } else {
-            NormalDialog(format_string(
-                (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
-                requiredEdition, requiredEdition,
-                requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT);
-        }
-        bShowedMessage = true;
-        MainMenu->bShowCDMessage = false;
     }
 
     PollSound();

@@ -12,16 +12,13 @@ struct SoundHeaderStruct {
     i32 size;
 };
 
-// LoadSoundHeaders fills the three directories. The sample loader groups
+// LoadSoundHeaders fills the two directories. The sample loader groups
 // each directory with its count and archive handle.
 extern SoundHeaderStruct* SoundHeader;
 extern SoundHeaderStruct* SoundHeaderCD;
-extern SoundHeaderStruct* g_discSoundHeaders;
 extern i32 numSound;
 extern i32 numSoundCD;
-extern i32 g_discSoundEntryCount;
 extern platform::FileHandle SoundFile;
 extern platform::FileHandle SoundFileCD;
-extern platform::FileHandle g_discSoundFile;
 
 #endif

@@ -7,9 +7,8 @@
 // The game's sounds and music. A device plays samples, WAV files in
 // memory that the game keeps a handful of handles for, and music, an MP3
 // file by its game path. Volumes run from 0 to 127 and a loop count of 0
-// means forever. On Windows this is the Miles Sound System; elsewhere a
-// mixer on the game's clock plays them. Miles ignores a null handle, and
-// so does the mixer.
+// means forever. A mixer on the game's clock plays them. It ignores a null
+// handle, as the Miles Sound System did.
 struct _SAMPLE;
 struct _STREAM;
 
@@ -24,7 +23,6 @@ typedef SoundOutput* SoundDevice;
 // What sampleStatus and musicStatus tell, in Miles' numbers.
 enum SoundStatus { soundDone = 2, soundPlaying = 4, soundPaused = 8 };
 
-void PLATFORM_CALL startSoundSystem();
 void PLATFORM_CALL stopSoundSystem();
 void PLATFORM_CALL serviceSound();
 

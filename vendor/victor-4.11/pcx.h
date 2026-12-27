@@ -8,7 +8,7 @@
 #define NOMINMAX
 #endif
 
-#ifdef _WIN32
+#ifdef _MSC_VER
 #include <windows.h>
 #else
 #include "Platform/Rgb.h"
@@ -51,7 +51,7 @@ typedef struct {
     RGBQUAD* palette;
     int colors;
     int imgtype;
-#ifdef _WIN32
+#ifdef _MSC_VER
     BITMAPINFOHEADER* bmh;
     HBITMAP hBitmap;
 #endif

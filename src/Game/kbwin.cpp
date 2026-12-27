@@ -7,7 +7,6 @@
 #include "kbwin.h"
 
 #include "exec.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -26,30 +25,17 @@
 static bool AppInit();
 static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle hwnd,
     u32 msg, platform::MessageWord wParam, platform::MessageLong lParam);
-static void PLATFORM_CALL SaveWindowPlace(i32 x, i32 y);
-static void PLATFORM_CALL RepaintWindow(RECT* area);
-static void PLATFORM_CALL ForgetPointer();
 static void PLATFORM_CALL KeepSoundPlaying();
 static void SetMenus(platform::Menu menu, i32 enabled);
 
-i32 PLATFORM_CALL AppMain(platform::ProgramHandle program, const char* commandLine)
+i32 PLATFORM_CALL AppMain(const char* commandLine)
 {
-    hInstApp = program;
-    bool alreadyRunning;
-    gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
-    if (gEventHandle == NULL || alreadyRunning) {
-        strcpy(gText, language::Tr("startup.already_running"));
-        platform::showNotice(NULL, gText, language::Tr("startup.error.title"), platform::noticeError);
-        return 0;
-    }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
-    platform::beginFineClock();
     if (!EarlySetup())
         return 0;
     if (!AppInit())
         return 0;
-    force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }
@@ -59,50 +45,19 @@ static bool AppInit()
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
     strcat(szTitle, "  ");
-    strcat(szTitle, platform::productVersion().c_str());
+    strcat(szTitle, szProductVersion);
     strcat(szTitle, " " __DATE__ " " __TIME__);
 #endif
     platform::WindowSetup setup;
-    setup.program = hInstApp;
-    setup.name = szAppName;
     setup.title = szTitle;
     setup.fullScreen = gConfig.wc.bFullScreen != 0;
-    setup.x = gConfig.wc.winX;
-    setup.y = gConfig.wc.winY;
     setup.menu = gDefaultMenu;
-    setup.width = SCREEN_WIDTH;
-    setup.height = SCREEN_HEIGHT;
     setup.procedure = AppWndProc;
-    setup.moved = SaveWindowPlace;
-    setup.repaint = RepaintWindow;
-    setup.forgetPointer = ForgetPointer;
     hwndApp = platform::openWindow(setup);
     if (!hwndApp)
         return false;
     InitGraphics();
     return true;
-}
-
-// A window that is closing keeps the place it had.
-static void PLATFORM_CALL SaveWindowPlace(i32 x, i32 y)
-{
-    if (!gbClosingApp && !gConfig.wc.bFullScreen) {
-        gConfig.wc.winX = x;
-        gConfig.wc.winY = y;
-        WritePrefs();
-    }
-}
-
-static void PLATFORM_CALL RepaintWindow(RECT* area)
-{
-    RobAppBlit(area);
-}
-
-// The window can become an icon before there is a pointer.
-static void PLATFORM_CALL ForgetPointer()
-{
-    if (gpMouseManager)
-        gpMouseManager->Reset();
 }
 
 static void PLATFORM_CALL KeepSoundPlaying()
@@ -114,8 +69,6 @@ static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle h
     u32 msg, platform::MessageWord wParam, platform::MessageLong lParam)
 {
     switch (msg) {
-        default:
-            return platform::handleByDefault(hwnd, msg, wParam, lParam);
         case platform::messageCreate:
             platform::msvcSrand(GameTime::Get());
             return 0;
@@ -184,7 +137,7 @@ static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle h
                 ShutDown(NULL);
             return 0;
     }
-    return platform::handleByDefault(hwnd, msg, wParam, lParam);
+    return 0;
 }
 
 void AppExit()
@@ -220,17 +173,14 @@ i32 AppCommand(platform::WindowHandle hwnd, u32, platform::MessageWord wParam,
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            platform::showAbout(hInstApp, hwnd, KeepSoundPlaying);
+            platform::showAbout(hwnd, KeepSoundPlaying);
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
             platform::openHelp(hwndApp, ".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
-                NormalDialog(
-                    language::Tr("video.needs_65536_colors"),
-                    NORMAL_DIALOG_DEFAULT);
+            SetFullScreenStatus(1 - gConfig.wc.bFullScreen);
             break;
         default:
             return HandleAppSpecificMenuCommands(command);
@@ -331,13 +281,7 @@ void GameTime::Delay(i32 interval)
     GameTime::DelayTil(GameTime::Get() + interval);
 }
 
-void InitVideo()
-{
-}
-
 platform::WindowHandle hwndApp = NULL;
-
-platform::ProgramHandle hInstApp;
 
 // Never read. The message
 // pump sets this flag on entry and clears it on exit.
@@ -353,13 +297,12 @@ bool bInShutDown = false;
 
 bool bWasInactive = false;
 
-// The class and the single-instance event share a name.
-char szAppName[] = "Heroes III";
+// The version in the resources of the original program. The players of a
+// network game must have the same one.
+const char szProductVersion[] = "4.0";
 
 // The title has room for the version and build time in a debug build.
 char szTitle[260] = "Heroes of Might and Magic III";
-
-platform::Instance gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.

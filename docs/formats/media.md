@@ -115,9 +115,9 @@ can select a different occurrence depending on the installation.
 
 ## IFR
 
-[Force feedback initialization](../../src/Game/forcefeedback.cpp)
-loads a single project. It reads a loose file to EOF or uses the
-expanded byte count of the archive member.
+The original's force feedback initialization loads a single project. It
+reads a loose file to EOF or uses the expanded byte count of the archive
+member. New World has no force feedback and does not read this file.
 
 ```text
    data\H3Shad.ifr   found  -----+

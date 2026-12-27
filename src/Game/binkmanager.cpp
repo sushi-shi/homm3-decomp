@@ -1,5 +1,4 @@
 #include <string.h>
-#include <string>
 
 #include "binkmanager.h"
 
@@ -18,7 +17,6 @@
 
 platform::MovieSummary BinkSummary;
 
-i32 BinkManager::SurfaceType;
 bool BinkManager::updateScreen;
 bool BinkManager::needsUpdate;
 static i32 bBinkSound = 0;
@@ -27,9 +25,8 @@ u8 BinkManager::PlayingBink = 0;
 
 BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
-// Search installed clips before the disc. Armageddon's Blade checks the
-// expansion archive first. openBink opens a clip at the current
-// position in the selected archive.
+// Armageddon's Blade checks the expansion archive first. openBink opens a
+// clip at the current position in the selected archive.
 platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOptions)
 {
     i32 i;
@@ -56,16 +53,6 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
         }
     }
 
-    if (AnimFile) {
-        for (i = 0; i < numAnim; i++) {
-            if (stricmp(AnimHeader[i].filename, name) == 0) {
-                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
-                gpSoundManager->service_sounds();
-                return platform::openBink(AnimFile, binkOptions);
-            }
-        }
-    }
-
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
@@ -78,13 +65,6 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
     return NULL;
 }
 
-// Windows gets the format from BinkDDSurfaceType when opening a clip or
-// realigning its buffers.
-void BinkManager::SetPixelFormat(u32 redMask, u32 greenMask,
-                                 u32 blueMask)
-{
-}
-
 void BinkManager::OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                    bool autoDraw)
 {
@@ -95,7 +75,6 @@ void BinkManager::OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
         bBinkSound = 1;
 
     VideoClose();
-    SurfaceType = platform::binkFormat(lpBackBuffer);
     playingBINK.paused = 0;
     playingBINK.id = id;
 
@@ -140,12 +119,12 @@ void BinkManager::DrawCurrentBinkFrame()
         if (platform::movieFrame(playingBINK.bink) == 1)
             platform::decodeFrame(playingBINK.bink);
         platform::copyFrame(playingBINK.bink, playingBINK.screen, playingBINK.pitch,
-            playingBINK.height, SurfaceType);
+            playingBINK.height);
     } else if (playingBINK.bink2 && PlayingBink) {
         if (platform::movieFrame(playingBINK.bink2) == 1)
             platform::decodeFrame(playingBINK.bink2);
         platform::copyFrame(playingBINK.bink2, playingBINK.screen, playingBINK.pitch,
-            playingBINK.height, SurfaceType);
+            playingBINK.height);
     }
 }
 
@@ -155,7 +134,7 @@ void BinkManager::RestartBink()
         platform::goToFrame(playingBINK.bink, 1);
         platform::decodeFrame(playingBINK.bink);
         platform::copyFrame(playingBINK.bink, playingBINK.screen, playingBINK.pitch,
-            playingBINK.height, SurfaceType);
+            playingBINK.height);
     }
 }
 
@@ -176,7 +155,7 @@ void BinkManager::NextBinkFrame()
     if (needsUpdate && !playingBINK.paused) {
         platform::decodeFrame(video);
         platform::copyFrame(video, playingBINK.screen, playingBINK.pitch,
-            playingBINK.height, SurfaceType);
+            playingBINK.height);
 
         if (platform::movieFrame(video) == platform::movieFrames(video)) {
             if (playingBINK.loop) {
@@ -191,7 +170,7 @@ void BinkManager::NextBinkFrame()
                     if (SmackManager::SmackOptions[playingBINK.id].m_fadeInSecondClip) {
                         platform::decodeFrame(video);
                         platform::copyFrame(video, playingBINK.screen, playingBINK.pitch,
-            playingBINK.height, SurfaceType);
+            playingBINK.height);
                         gpWindowManager->FadeScreen(
                             FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     }

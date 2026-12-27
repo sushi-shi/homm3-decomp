@@ -164,16 +164,13 @@ platform::FileHandle SoundFileCD = platform::noFile;
 platform::FileHandle SoundFile = platform::noFile;
 SoundHeaderStruct* SoundHeader;
 SoundHeaderStruct* SoundHeaderCD;
-platform::FileHandle g_discSoundFile = platform::noFile;
-SoundHeaderStruct* g_discSoundHeaders;
 i32 numSoundCD = 0;
 i32 numSound = 0;
-i32 g_discSoundEntryCount = 0;
 
 namespace ResourceManager {
 namespace {
 enum t_sound_file_id {
-    soundDisc, soundInstalled, soundExpansion, soundFileCount
+    soundInstalled, soundExpansion, soundFileCount
 };
 
 // LoadSoundHeaders fills these variables after the table is built.
@@ -191,8 +188,6 @@ struct t_sound_file_traits {
 };
 
 t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
-    t_sound_file_traits(g_discSoundHeaders, g_discSoundEntryCount,
-                        g_discSoundFile),
     t_sound_file_traits(SoundHeader, numSound, SoundFile),
     t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
@@ -200,16 +195,16 @@ t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
 // Search from left to right and use the first matching name.
 const t_lod_id g_roeSpriteArchives[2] = { lodPatchSprite, lodSprite };
 const t_lod_id g_roeBitmapArchives[2] = { lodPatchBitmap, lodBitmap };
-const t_sound_file_id g_roeSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_roeSoundArchives[1] = { soundInstalled };
 const t_lod_id g_abSpriteArchives[3] = { lodAbPatchSprite, lodAbSprite, lodSprite };
 const t_lod_id g_abBitmapArchives[3] = { lodAbPatchBitmap, lodAbBitmap, lodBitmap };
-const t_sound_file_id g_abSoundArchives[3] = { soundExpansion, soundInstalled, soundDisc };
+const t_sound_file_id g_abSoundArchives[2] = { soundExpansion, soundInstalled };
 const t_lod_id g_sodSpriteArchives[1] = { lodSprite };
 const t_lod_id g_sodBitmapArchives[1] = { lodBitmap };
-const t_sound_file_id g_sodSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_sodSoundArchives[1] = { soundInstalled };
 const t_lod_id g_completeSpriteArchives[2] = { lodSprite, lodAbSprite };
 const t_lod_id g_completeBitmapArchives[2] = { lodBitmap, lodAbBitmap };
-const t_sound_file_id g_completeSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_completeSoundArchives[1] = { soundInstalled };
 
 // g_installedGameContext selects the row. The first two lists index
 // the LOD archives. The sound list indexes the sound descriptors.
@@ -233,13 +228,13 @@ struct TResourceArchiveContext {
 
 TResourceArchiveContext g_resourceArchiveProfiles[4] = {
     TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
-                           2, g_roeSoundArchives),
+                           1, g_roeSoundArchives),
     TResourceArchiveContext(3, g_abSpriteArchives, 3, g_abBitmapArchives,
-                           3, g_abSoundArchives),
+                           2, g_abSoundArchives),
     TResourceArchiveContext(1, g_sodSpriteArchives, 1, g_sodBitmapArchives,
-                           2, g_sodSoundArchives),
+                           1, g_sodSoundArchives),
     TResourceArchiveContext(2, g_completeSpriteArchives, 2, g_completeBitmapArchives,
-                           2, g_completeSoundArchives)
+                           1, g_completeSoundArchives)
 };
 }
 }
@@ -481,8 +476,8 @@ void report_missing_sprite_resource(const char* caller,
 }
 }
 
-// When the display format changes, reload 16-bit pictures and palettes.
-// Indexed images already have RGB colors to convert to the new format.
+// Reload 16-bit pictures and palettes. Indexed images already have RGB
+// colors to convert again.
 void ResourceManager::RemapGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();

@@ -72,9 +72,6 @@ void DPSD(i32 iDPErr, const char* cFile, i32 iLine)
     else
         pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
-    platform::beep();
-    platform::beep();
-    platform::beep();
     sprintf(gText,
             language::Tr("network.error.message"),
             cTemp, cFile, iLine);

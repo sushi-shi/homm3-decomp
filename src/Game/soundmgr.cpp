@@ -103,7 +103,7 @@ void soundManager::SetMusicVolume()
 }
 
 // Inside the active range, the first setting plays at two tenths of the
-// input volume. Clamp the scaled result to the Miles range.
+// input volume. Clamp the scaled result to the sound device's range.
 i32 soundManager::ConvertVolume(i32 iVolumeValue, i32 iVolumeType)
 {
     i32 result = 0;
@@ -155,8 +155,7 @@ i32 soundManager::Open(i32 newPriority)
     m_sampleNum = 0;
 
     if (!gbNoSound) {
-        platform::startSoundSystem();
-        if (!gbDontTryDigital && !ds)
+        if (!ds)
             ds = platform::openSoundDevice();
 
         if (!ds)
@@ -565,7 +564,7 @@ static void PLATFORM_CALL waitEndSampleThread(void* arglist)
     platform::endThread();
 }
 
-// Service the Miles driver and, during normal playback, the music stream.
+// Service the sound device and, during normal playback, the music stream.
 void soundManager::service_sounds()
 {
     platform::enterCriticalSection(&section_sound_call);

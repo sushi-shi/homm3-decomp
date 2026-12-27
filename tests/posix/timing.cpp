@@ -17,8 +17,8 @@
 #include "Platform/Clock.h"
 #include "Platform/Window.h"
 
-#include "../../src/Platform/Hosted/Host.h"
-#include "../../src/Platform/Hosted/Trace.h"
+#include "../../src/Platform/Host.h"
+#include "../../src/Platform/Trace.h"
 
 #include <SDL3/SDL.h>
 
@@ -86,7 +86,7 @@ platform::MessageResult answer(platform::WindowHandle, u32 message, platform::Me
     if (message != platform::messageLeftDown && message != platform::messageLeftDoubleClick)
         return 0;
     const RECT all = { 0, 0, 64, 64 };
-    platform::blitSurface(g_screen, all, g_picture, all, platform::blitWait);
+    platform::blitSurface(g_screen, all, g_picture, all);
     platform::startSample(g_sample);
     if (g_then == Then::Sleep)
         platform::sleep(60);
@@ -202,8 +202,8 @@ i32 main(i32 argc, char** argv)
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder / "user");
     const std::string log = (folder / "log.txt").string();
-    setenv("HOMM3_DATA", folder.c_str(), 1);
-    setenv("HOMM3_USER_DATA", (folder / "user").c_str(), 1);
+    setenv("HOMM3_DATA", folder.string().c_str(), 1);
+    setenv("HOMM3_USER_DATA", (folder / "user").string().c_str(), 1);
     setenv("HOMM3_FEEL_LOG", log.c_str(), 1);
     setenv("HOMM3_INPUT_RECORD", std::strcmp(argv[2], "record") == 0 ? "" : "off", 1);
     unsetenv("HOMM3_INPUT_REPLAY");
@@ -227,7 +227,7 @@ i32 main(i32 argc, char** argv)
     g_window = windows ? SDL_GetWindowID(all[0]) : 0;
     SDL_free(all);
     platform::ColorMasks masks;
-    g_screen = platform::openScreen({}, &masks);
+    g_screen = platform::openScreen(&masks);
     g_picture = platform::createSurface(64, 64);
     const std::vector<u8> sound = wave();
     platform::SoundDevice device = platform::openSoundDevice();
