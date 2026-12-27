@@ -54,3 +54,4 @@ target_sources(EditorModel PRIVATE
   src/Editor/WorldDirections.cpp
   $<TARGET_OBJECTS:GameRules>)
 target_link_libraries(EditorModel PRIVATE ResourceManager zlib)
+include(tests/editor/map.cmake)
