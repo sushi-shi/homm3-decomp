@@ -590,6 +590,21 @@ void TMapView::onSize()
     _m_toolkitWnd.onSize();
 }
 
+// Give the obstacle mask as many levels as the map has, and leave the
+// underground if the map lost it. The original did not do the first after an
+// undo or a redo: with the underground back in the map, the mask's was read
+// from memory that was freed.
+void TMapView::_followMapLevels()
+{
+    const bool bTwoLayer = _getPMap()->isTwoLayer();
+    if (bTwoLayer && !_m_pObstacleMask->isTwoLayer())
+        _m_pObstacleMask->addSecondLayer();
+    if (!bTwoLayer && _m_pObstacleMask->isTwoLayer())
+        _m_pObstacleMask->removeSecondLayer();
+    if (_m_bViewUnderground && !bTwoLayer)
+        _setViewUnderground(false);
+}
+
 // Show the surface or the underground. Both windows keep the visible part
 // where it was.
 void TMapView::_setViewUnderground(bool bViewUnderground)
@@ -808,8 +823,7 @@ void TMapView::OnUpdate(const TMapDoc::TNotification* pNotification)
                 _m_pObstacleMask->clear();
         }
         _m_revision = pNotification->m_revision;
-        if (_m_bViewUnderground && !_getPMap()->isTwoLayer())
-            _setViewUnderground(false);
+        _followMapLevels();
         _m_pMapFrameWnd->onUndo();
         _m_pMiniMapWnd->update();
         break;

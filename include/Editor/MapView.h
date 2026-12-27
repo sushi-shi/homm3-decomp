@@ -210,6 +210,8 @@ private:
     void _placeObjectImpl(std::auto_ptr<TGameObject> pObj, u32 x, u32 y);
     void _placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, u32 x, u32 y);
     void _setViewUnderground(bool bViewUnderground);
+    // The map may have got or lost its underground.
+    void _followMapLevels();
     void _setMode(_TMode newMode);
     void _setCurrentPlayer(TPlayer player);
     void _realizeBrush(_TBrush brush);

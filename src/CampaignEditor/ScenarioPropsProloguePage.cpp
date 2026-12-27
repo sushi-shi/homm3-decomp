@@ -61,8 +61,8 @@ void TScenarioPropsProloguePageBase::_getPrologue(std::auto_ptr<TScenarioPrologu
 {
     if (_m_hasPrologueCheck.check() != 0) {
         const TScenarioPrologue* pOldPrologue = getPrologue(_m_newScenario);
-        i32 movie = getChosen(_m_movieCombo, pOldPrologue != NULL ? pOldPrologue->getMovie() : 0);
-        i32 music = getChosen(_m_musicList, pOldPrologue != NULL ? pOldPrologue->getMusic() : 0);
+        i32 movie = _m_movieCombo.selectedData(pOldPrologue != NULL ? pOldPrologue->getMovie() : 0);
+        i32 music = _m_musicList.selectedData(pOldPrologue != NULL ? pOldPrologue->getMusic() : 0);
         pPrologue = std::auto_ptr<TScenarioPrologue>(
             new TScenarioPrologue(movie, music, fromEditText(_m_messageEdit.text())));
     } else {

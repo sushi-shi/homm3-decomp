@@ -422,8 +422,7 @@ void TAquireArtifactDlg::onInit()
 void TAquireArtifactDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
-    if (_m_artifactCombo.selected() != -1)
-        _m_artifact = TArtifact(_m_artifactCombo.itemData(_m_artifactCombo.selected()));
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
 }
 
 TAccumulateCreatureDlg::TAccumulateCreatureDlg(EGameVersion mapVersion)
@@ -469,8 +468,7 @@ void TAccumulateCreatureDlg::onInit()
 void TAccumulateCreatureDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
-    if (_m_creatureCombo.selected() != -1)
-        _m_creatureType = TCreatureType(_m_creatureCombo.itemData(_m_creatureCombo.selected()));
+    _m_creatureType = TCreatureType(_m_creatureCombo.selectedData(_m_creatureType));
     i32 quantity = 0;
     sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     _m_quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
@@ -527,8 +525,7 @@ void TAccumulateResourceDlg::onInit()
 void TAccumulateResourceDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
-    if (_m_resourceCombo.selected() != -1)
-        _m_resourceType = TGameResourceType(_m_resourceCombo.itemData(_m_resourceCombo.selected()));
+    _m_resourceType = TGameResourceType(_m_resourceCombo.selectedData(_m_resourceType));
     i32 quantity = 0;
     sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     _m_quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
@@ -752,8 +749,7 @@ void TTransportArtifactDlg::onInit()
 void TTransportArtifactDlg::onOK()
 {
     TVictoryConditionDlg::onOK();
-    if (_m_artifactCombo.selected() != -1)
-        _m_artifact = TArtifact(_m_artifactCombo.itemData(_m_artifactCombo.selected()));
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
     _m_townRef = getSelectedObject(_m_townCombo, _m_aTownsOnMap);
 }
 

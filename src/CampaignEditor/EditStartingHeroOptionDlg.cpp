@@ -78,6 +78,6 @@ void TEditStartingHeroOptionDlg::onOK()
 {
     Dialog::onOK();
     i32 hero = _m_heroCombo.itemData(_m_heroCombo.selected());
-    i32 player = getChosen(_m_playerCombo, getPlayer());
+    i32 player = _m_playerCombo.selectedData(getPlayer());
     _m_choice = TScenarioOptionsStartingHero::TChoice(hero, player);
 }

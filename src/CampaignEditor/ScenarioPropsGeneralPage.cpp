@@ -123,7 +123,7 @@ void TScenarioPropsGeneralPage::onOK()
         .setRegionColor(_m_regionColorCombo.itemData(_m_regionColorCombo.selected()));
     if (scenario.getMap() != NULL) {
         _m_pCampaign->modifyScenario(_m_scenario)
-            .setDifficulty(getChosen(_m_difficultyCombo, scenario.getDifficulty()));
+            .setDifficulty(_m_difficultyCombo.selectedData(scenario.getDifficulty()));
         _m_pCampaign->modifyScenario(_getScenarioIndex()).setRegionDesc(fromEditText(_m_regionTextEdit.text()));
     }
     i32 scenarioIndex = _m_scenario;

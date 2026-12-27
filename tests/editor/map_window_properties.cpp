@@ -1,7 +1,7 @@
-// The properties of objects, through the window: for one object of each kind
-// in the maps that the game has, a double click and the context menu open its
-// dialog, and what OK does there is the same change to the map as the model's
-// own setter. dialogs_heroes*.cpp and dialogs_towns*.cpp try every field.
+// The properties of objects and of the map, through the window: for one object
+// of each kind in the maps that the game has, a double click and the context
+// menu open its dialog, and what OK does there is the same change to the map as
+// the model's own setter. dialogs_*.cpp try every field of every dialog.
 #include "map_window_test.h"
 
 #include "retailobjecttype.h"
@@ -9,10 +9,16 @@
 #include "Dialogs/StandardIds.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
+#include "Editor/BlackBox.h"
+#include "Editor/Event.h"
+#include "Editor/GameResource.h"
 #include "Editor/Generator.h"
 #include "Editor/Hero.h"
 #include "Editor/MapFile.h"
+#include "Editor/Monster.h"
 #include "Editor/ObjectSpecializations.h"
+#include "Editor/QuestGuard.h"
+#include "Editor/SeersHut.h"
 #include "Editor/resource.h"
 #include "Editor/Town.h"
 
@@ -56,6 +62,47 @@ void choosePatrol(Dialog& page)
 void chooseOwner(Dialog& front)
 {
     dialogs::choose(front.get<Dialog>(IDD_RANDOM_GENERATOR_OWNER), IDC_OWNER_COMBO, 1);
+}
+
+// A treasure, an event or a monster with a message of its own.
+template <class Object>
+Kind withMessage(const char* name, i32 page, std::function<bool(const Object& object)> isOne = nullptr)
+{
+    return kindOf<Object>(name,
+                          [isOne](const TGameMap&, const Object& object) {
+                              return object.getMessage() != "Rain." && (!isOne || isOne(object));
+                          },
+                          [page](Dialog& front) { dialogs::type(turnToPage(front, page), IDC_MESSAGE_EDIT, "Rain."); },
+                          [](Object& object) { object.setMessage("Rain."); });
+}
+
+// A deadline in the third week of the twelfth month.
+template <class Object>
+Kind withDeadline(const char* name)
+{
+    return kindOf<Object>(name,
+                          [](const TGameMap& map, const Object& object) {
+                              return map.getVersion() >= GAME_VERSION_AB && object.getPQuest()
+                                  && object.getDeadline() == QUEST_NO_DEADLINE;
+                          },
+                          [](Dialog& front) {
+                              press(front, IDC_DEADLINE_CHECK);
+                              dialogs::type(front, IDC_MONTH_EDIT, "12");
+                              dialogs::type(front, IDC_WEEK_EDIT, "3");
+                          },
+                          [](Object& object) { object.setDeadline(11 * kNumDaysPerMonth + 2 * kNumDaysPerWeek); });
+}
+
+// Something that the third player can own.
+template <class Object>
+Kind withOwner(const char* name, std::function<bool(const Object& object)> isOne)
+{
+    return kindOf<Object>(name,
+                          [isOne](const TGameMap&, const Object& object) {
+                              return object.getOwner() == ePlayerNone && isOne(object);
+                          },
+                          [](Dialog& front) { press(front, IDC_OWNER_PLAYER3_RADIO); },
+                          [](Object& object) { object.setOwner(TPlayer(2)); });
 }
 
 // What a list offered when the player chose from it.
@@ -106,12 +153,13 @@ const std::vector<Kind> kKinds = {
         "a random dwelling of a town",
         [](const TGameMap&, const TRandomlyLeveledGenerator& object) { return object.getOwner() == ePlayerNone; },
         chooseOwner, [](TRandomlyLeveledGenerator& object) { object.setOwner(ePlayerFirst); }),
-    kindOf<TMine>("a mine",
-                  [](const TGameMap&, const TMine& mine) {
-                      return mine.getType() == MINE && mine.getExtra() < kNumGameResourceTypes && mine.getOwner() == ePlayerNone;
-                  },
-                  [](Dialog& front) { press(front, IDC_OWNER_PLAYER3_RADIO); },
-                  [](TMine& mine) { mine.setOwner(TPlayer(2)); }),
+    withOwner<TMine>("a mine",
+                     [](const TMine& mine) { return mine.getType() == MINE && mine.getExtra() < kNumGameResourceTypes; }),
+    withOwner<TGenerator>("a dwelling", [](const TGenerator&) { return true; }),
+    withOwner<TFlaggableObject>("a lighthouse or a shipyard",
+                                [](const TFlaggableObject& object) {
+                                    return object.getType() == LIGHTHOUSE || object.getType() == SHIPYARD;
+                                }),
     kindOf<TAbandonedMine>("an abandoned mine",
                            [](const TGameMap&, const TAbandonedMine& mine) {
                                return mine.getNumPotentialResources() > 1 && mine.getBIsPotentialResource(eResourceMercury);
@@ -160,6 +208,15 @@ const std::vector<Kind> kKinds = {
                           skills[eSecSkillSchoolOfAirMagic] = false;
                           hut.setPotentialSkills(skills);
                       }),
+    withDeadline<TSeersHut>("a seer's hut"),
+    withDeadline<TQuestGuard>("a quest guard"),
+    withMessage<TEvent>("an event", IDD_EVENT_PROPS_GENERAL),
+    withMessage<TBlackBox>("Pandora's Box", IDD_BLACK_BOX_PROPS_GENERAL,
+                           [](const TBlackBox& box) { return box.getType() == BLACK_BOX; }),
+    withMessage<TMonster>("a monster", IDD_MONSTER_PROPS_GENERAL),
+    withMessage<TGameArtifact>("an artifact", IDD_ARTIFACT_PROPS_GENERAL),
+    withMessage<TSpellScroll>("a spell scroll", IDD_SPELL_SCROLL_PROPS_GENERAL),
+    withMessage<TGameResource>("a resource", IDD_RESOURCE_PROPS_GENERAL),
 };
 
 struct Place {
@@ -209,6 +266,18 @@ std::optional<Place> findOne(const Kind& kind, const TGameMap& map)
                 return Place{ secondLayer, *id };
     }
     return std::nullopt;
+}
+
+// The last change once more, and into a file.
+void save(Session& session, const std::string& name)
+{
+    session.command(ID_EDIT_REDO).command(ID_FILE_SAVE_AS).answer([](Dialog& front) {
+        typeFile(front, platform::systemPathOf("properties.h3m"));
+    });
+    session.then([&session, name] {
+        checkSame(session.bytes(), map_test::unpack(readFile("properties.h3m")), name + " in the saved file");
+        platform::deleteFile("properties.h3m");
+    });
 }
 
 void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string& path, const Place& place)
@@ -267,13 +336,60 @@ void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string&
                      close(IDOK);
                  },
                  model);
-    session.command(ID_EDIT_REDO).command(ID_FILE_SAVE_AS).answer([](Dialog& front) {
-        typeFile(front, platform::systemPathOf("properties.h3m"));
+    save(session, kind.name);
+    session.play();
+}
+
+void specifications(dialogs::WindowPainter& window)
+{
+    const std::string path = map_test::mapPath("Arrogance.h3m");
+    Session session(window, path);
+    Edit edit(session, path);
+    const auto open = [&session] { session.command(ID_TOOLS_MAP_SPECIFICATIONS); };
+    const auto rename = [&session](i32 button) {
+        session.answer([button](Dialog& front) {
+            dialogs::type(turnToPage(front, IDD_MAP_SPECS_GENERAL), IDC_MAP_NAME_EDIT, "The Long Way");
+            press(front, button);
+        });
+    };
+    const auto before = std::make_shared<std::string>();
+    session.then([&session, before] { *before = session.bytes(); });
+    open();
+    rename(IDCANCEL);
+    session.then([&session, before] {
+        checkSame(*before, session.bytes(), "the specifications with Cancel");
+        check(!session.doc().canUndo() && !session.doc().IsModified(), "Cancel is no step");
     });
-    session.then([&session, &kind] {
-        checkSame(session.bytes(), map_test::unpack(readFile("properties.h3m")), std::string(kind.name) + " in the saved file");
-        platform::deleteFile("properties.h3m");
-    });
+    edit.compare("the map's name",
+                 [&] {
+                     open();
+                     rename(IDOK);
+                 },
+                 [](TMapDoc& doc) {
+                     doc.backupMap();
+                     doc.getPMap()->setName("The Long Way");
+                 });
+    // The level that is in sight goes, after a question.
+    session.command(ID_VIEW_UNDERGROUND);
+    edit.compare("the underground deleted",
+                 [&] {
+                     open();
+                     session.answer([](Dialog& front) {
+                         press(turnToPage(front, IDD_MAP_SPECS_GENERAL), IDC_TWO_LEVEL_MAP_CHECK);
+                         press(front, IDOK);
+                     });
+                     session.answer([](Dialog& question) { press(question, IDYES); });
+                     session.then([&session] {
+                         const dialogs::CommandState state = session.app().getMainFrame().state(ID_VIEW_UNDERGROUND);
+                         check(!state.enabled && !state.checked, "the surface is in sight");
+                     });
+                 },
+                 [](TMapDoc& doc) {
+                     doc.backupMap();
+                     doc.getPMap()->removeSecondLayer();
+                 });
+    session.command(ID_VIEW_UNDERGROUND).command(ID_VIEW_UNDERGROUND);
+    save(session, "a map without its underground");
     session.play();
 }
 
@@ -281,6 +397,7 @@ void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string&
 
 void map_window::properties(dialogs::WindowPainter& window)
 {
+    specifications(window);
     // The scenarios have no placeholder, only the maps of the campaigns do.
     const std::vector<map_test::CampaignMap> campaigns = map_test::campaignMaps();
     std::vector<bool> found(kKinds.size());

@@ -13,6 +13,8 @@
 #include "Editor/resource.h"
 #include "Editor/Tile.h"
 
+#include <filesystem>
+
 namespace {
 
 using dialogs::press;
@@ -240,7 +242,8 @@ void files(Session& session)
         std::string text;
         for (const dialogs::Control* control : dialog.children())
             text += control->text();
-        check(text.find(userPath("missing.h3m") + ": No such file") != std::string::npos, "a missing file is named: " + text);
+        check(text.find(std::filesystem::u8path(userPath("missing.h3m")).generic_u8string() + ": No such file") != std::string::npos,
+              "a missing file is named: " + text);
         press(dialog, IDOK);
         check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "and leaves the map");
     });

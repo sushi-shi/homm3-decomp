@@ -49,8 +49,7 @@ void TSpellScrollPropsGeneralPage::onOK()
 {
     Page::onOK();
     replaceAll(_m_message, "\r\n", "\n");
-    if (_m_spellCombo.selected() != -1)
-        _m_spell = SpellID(_m_spellCombo.itemData(_m_spellCombo.selected()));
+    _m_spell = SpellID(_m_spellCombo.selectedData(_m_spell));
     _m_bModified = _m_bModified || _m_message != _m_pSpellScroll->getMessage()
                    || _m_spell != _m_pSpellScroll->getSpell();
 }

@@ -8,11 +8,6 @@ i32 showMessage(const std::string& text, dialogs::Buttons buttons, dialogs::Sign
     return dialogs::messageBox(text, kAppTitleStr, buttons, sign);
 }
 
-i32 getChosen(const dialogs::ItemControl& items, i32 value)
-{
-    return items.selected() == -1 ? value : static_cast<i32>(items.itemData(items.selected()));
-}
-
 std::string toEditText(std::string text)
 {
     replaceAll(text, "\n", "\r\n");

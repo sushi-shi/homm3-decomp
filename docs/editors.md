@@ -409,6 +409,8 @@ exchange objects.
 
 - While a mouse button is down for a stroke or a moved object, the commands and
   shortcuts rest. In the original an undo at that moment can stop the editor.
+- An underground that Map Specifications deleted can come back with undo and be
+  looked at. The original then read memory that it had freed.
 - The toolbars stay where they are. They can be hidden, but not moved.
 - There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in

@@ -61,9 +61,7 @@ void TEditCreatureStackDlg::onInit()
 void TEditCreatureStackDlg::onOK()
 {
     Dialog::onOK();
-    TCreatureType creature = _m_stack.getCreatureType();
-    if (_m_typeCombo.selected() != -1)
-        creature = TCreatureType(_m_typeCombo.itemData(_m_typeCombo.selected()));
+    const TCreatureType creature = TCreatureType(_m_typeCombo.selectedData(_m_stack.getCreatureType()));
     i32 quantity = 0;
     std::string text = _m_quantityEdit.text();
     sscanf(text.c_str(), "%d", &quantity);

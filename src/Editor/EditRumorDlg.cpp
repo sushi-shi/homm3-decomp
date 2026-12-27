@@ -39,7 +39,6 @@ void TEditRumorDlg::onInit()
     setText(kEditRumorCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_RUMOR_NAME_STATIC).setText(SEditRumorDlgText::kNameStaticStr);
     control(IDC_RUMOR_TEXT_STATIC).setText(SEditRumorDlgText::kTextStaticStr);
     _m_rumorName = _m_rumor.getName();

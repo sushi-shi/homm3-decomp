@@ -7,8 +7,11 @@
 #include "retailobjecttype.h"
 #include "Dialogs/Desktop.h"
 #include "Editor/AbandonedMinePropsDlg.h"
+#include "Editor/ArtifactPropsSheet.h"
 #include "Editor/BlackBox.h"
+#include "Editor/BlackBoxPropsSheet.h"
 #include "Editor/Event.h"
+#include "Editor/EventPropsSheet.h"
 #include "Editor/FlaggablePropsDlg.h"
 #include "Editor/FormattedStdString.h"
 #include "Editor/GameResource.h"
@@ -18,14 +21,20 @@
 #include "Editor/HeroPropsSheet.h"
 #include "Editor/HolyGrailPropsDlg.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapSpecsSheet.h"
 #include "Editor/Monster.h"
+#include "Editor/MonsterPropsSheet.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/QuestGuard.h"
+#include "Editor/QuestGuardPropsDlg.h"
 #include "Editor/RandomGeneratorPropsDlg.h"
+#include "Editor/ResourcePropsSheet.h"
 #include "Editor/ScholarPropsDlg.h"
 #include "Editor/SeersHut.h"
+#include "Editor/SeersHutPropsDlg.h"
 #include "Editor/ShrinePropsDlg.h"
 #include "Editor/SignPropsDlg.h"
+#include "Editor/SpellScrollPropsSheet.h"
 #include "Editor/Town.h"
 #include "Editor/TownPropsSheet.h"
 #include "Editor/WitchHutPropsDlg.h"
@@ -57,15 +66,6 @@ bool runDialog(TDialog&& dlg)
 {
     dlg.run();
     return dlg.wasModified();
-}
-
-// Stands where a dialog is still to come, which it names. Nothing is changed.
-bool reportMissingDialog(const std::string& object, const char* dialog)
-{
-    dialogs::messageBox("The dialog for the properties of \"" + object + "\" is not in this version of the editor yet ("
-                            + dialog + ").",
-                        kAppTitleStr, dialogs::Buttons::OK, dialogs::Sign::Information);
-    return false;
 }
 }
 
@@ -160,80 +160,59 @@ bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool, u32)
     return runDialog(TWitchHutPropsDlg(pObj, pMap->getVersion()));
 }
 
-// --- Dialogs that are still to come ---------------------------------------------
-//
-// Each is made as its line says and goes to runDialog, as above. When the last
-// is there, reportMissingDialog goes too.
-
-// Quests and rewards:
-//     TSeersHutPropsDlg(pMap, bSecondLayer, objID)
-//     TQuestGuardPropsDlg(pMap, bSecondLayer, objID)
-bool TMapView::onEditProperties(TSeersHut* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TSeersHut*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TSeersHutPropsDlg");
+    return runDialog(TSeersHutPropsDlg(pMap, bSecondLayer, objID));
 }
 
-bool TMapView::onEditProperties(TQuestGuard* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TQuestGuard*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TQuestGuardPropsDlg");
+    return runDialog(TQuestGuardPropsDlg(pMap, bSecondLayer, objID));
 }
 
-// Events, boxes, monsters and treasure:
-//     TEventPropsSheet(pObj, availablePlayers, pMap->getVersion()), a TPlayerMask
-//         with every player for whom pMap->isPlayerPresent holds
-//     TBlackBoxPropsSheet(pObj, pMap->getVersion())
-//     TMonsterPropsSheet(pObj, pMap->getVersion())
-//     TArtifactPropsSheet(pObj, pMap->getVersion())
-//     TSpellScrollPropsSheet(pObj, pMap->getVersion())
-//     TResourcePropsSheet(pObj, pMap->getVersion())
-bool TMapView::onEditProperties(TEvent* pObj, TGameMap*, bool, u32)
+// An event can be for any of the players on the map.
+bool TMapView::onEditProperties(TEvent* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TEventPropsSheet");
+    TPlayerMask availablePlayers;
+    for (u32 player = 0; player < kNumPlayers; ++player)
+        availablePlayers[player] = pMap->isPlayerPresent(TPlayer(player));
+    return runDialog(TEventPropsSheet(pObj, availablePlayers, pMap->getVersion()));
 }
 
-bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TBlackBoxPropsSheet");
+    return runDialog(TBlackBoxPropsSheet(pObj, pMap->getVersion()));
 }
 
-bool TMapView::onEditProperties(TMonster* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TMonster* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TMonsterPropsSheet");
+    return runDialog(TMonsterPropsSheet(pObj, pMap->getVersion()));
 }
 
-bool TMapView::onEditProperties(TGameArtifact* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TGameArtifact* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TArtifactPropsSheet");
+    return runDialog(TArtifactPropsSheet(pObj, pMap->getVersion()));
 }
 
-bool TMapView::onEditProperties(TSpellScroll* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TSpellScroll* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TSpellScrollPropsSheet");
+    return runDialog(TSpellScrollPropsSheet(pObj, pMap->getVersion()));
 }
 
-bool TMapView::onEditProperties(TGameResource* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TGameResource* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TResourcePropsSheet");
+    return runDialog(TResourcePropsSheet(pObj, pMap->getVersion()));
 }
 
 // Edit the map's specifications on a copy. When they changed, back the map
-// up for undo, commit the copy, give the obstacle mask a second layer or
-// take it away to match the map, and leave the underground if the map
-// lost it.
+// up for undo and commit the copy.
 void TMapView::OnToolsMapSpecifications()
 {
     TGameMap map(*_getPMap());
-    // Map specifications: TMapSpecsSheet(&map, TMapDoc::getSpecialTileFrequency()).
-    if (!reportMissingDialog(map.getName(), "TMapSpecsSheet"))
+    if (!runDialog(TMapSpecsSheet(&map, TMapDoc::getSpecialTileFrequency())))
         return;
     _m_pDocument->backupMap();
     *_getPMap() = map;
     _m_pDocument->SetModifiedFlag(true);
-    if (map.isTwoLayer()) {
-        if (!_m_pObstacleMask->isTwoLayer())
-            _m_pObstacleMask->addSecondLayer();
-    } else if (_m_pObstacleMask->isTwoLayer())
-        _m_pObstacleMask->removeSecondLayer();
-    if (_m_bViewUnderground && !map.isTwoLayer())
-        _setViewUnderground(false);
+    _followMapLevels();
 }

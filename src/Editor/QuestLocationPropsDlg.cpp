@@ -534,7 +534,6 @@ void TQuestLocationPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pNewLocation->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_QUEST_GROUP).setText(SSeersHutPropsDlgText::kQuestStaticStr);
     control(IDC_EDIT_QUEST_BUTTON).setText(SSeersHutPropsDlgText::kEditQuestButtonStr);
     control(IDC_DEADLINE_CHECK).setText(SSeersHutPropsDlgText::kHasDeadlineCheckStr);

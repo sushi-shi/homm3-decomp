@@ -95,7 +95,6 @@ void TMonsterPropsTreasurePage::onOK()
         sscanf(_m_aResourceControls[type].m_pQuantityEdit->text().c_str(), "%d", &value);
         _m_aResourceControls[type].m_quantity = value;
     }
-    if (_m_artifactCombo.selected() != -1)
-        _m_artifact = TArtifact(_m_artifactCombo.itemData(_m_artifactCombo.selected()));
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
     _m_bModified = _m_bModified || _areResourceQuantitiesModified() || _m_artifact != _m_pMonster->getArtifact();
 }

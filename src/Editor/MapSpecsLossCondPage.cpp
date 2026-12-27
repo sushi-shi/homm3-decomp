@@ -166,8 +166,7 @@ void TTimeExpiresDlg::setLossCondition(const TLCTimeExpires& lc)
 void TTimeExpiresDlg::onOK()
 {
     TLossConditionDlg::onOK();
-    if (_m_timeLimitCombo.selected() != -1)
-        _m_numDays = _m_timeLimitCombo.itemData(_m_timeLimitCombo.selected());
+    _m_numDays = _m_timeLimitCombo.selectedData(_m_numDays);
 }
 
 std::auto_ptr<TLossCondition> TTimeExpiresDlg::getLossCondition() const

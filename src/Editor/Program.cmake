@@ -33,8 +33,8 @@ target_sources(EditorWindows PRIVATE
   src/Editor/TileVRuler.cpp
   src/Editor/ToolkitBase.cpp
   src/Editor/ToolkitWnd.cpp)
-target_link_libraries(EditorWindows PUBLIC EditorDialogsHeroes EditorDialogsTowns EditorModel EditorResources
-  DialogTables Dialogs ResourceManager zlib)
+target_link_libraries(EditorWindows PUBLIC EditorDialogsEvents EditorDialogsQuests EditorDialogsSpecs
+  EditorDialogsTowns EditorDialogsHeroes EditorModel EditorResources DialogTables Dialogs ResourceManager zlib)
 
 add_executable(MapEditor src/Editor/Main.cpp)
 homm3_game_cpp(MapEditor)

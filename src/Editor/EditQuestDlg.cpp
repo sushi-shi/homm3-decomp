@@ -1240,7 +1240,6 @@ void TEditQuestDlg::onInit()
     setText(SEditQuestDlgText::kCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_SELECT_QUEST_TYPE_STATIC).setText(SEditQuestDlgText::kSelectQuestTypeStaticStr);
     control(IDC_NONE_RADIO).setText(SEditQuestDlgText::kNoneRadioStr);
     control(IDC_EXPERIENCE_LEVEL_RADIO).setText(SEditQuestDlgText::kExperienceLevelRadioStr);

@@ -637,7 +637,6 @@ void TEditSecondarySkillDlg::onInit()
     setText(kEditSecondarySkillCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_TYPE_STATIC).setText(SEditSecondarySkillDlgText::kTypeStaticStr);
     control(IDC_MASTERY_STATIC).setText(SEditSecondarySkillDlgText::kMasteryStaticStr);
     control(IDC_BASIC_RADIO).setText(SEditSecondarySkillDlgText::kBasicRadioStr);
@@ -954,7 +953,6 @@ void TSelectSpellDlg::onInit()
     setText(kSelectSpellCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     Dialog::onInit();
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school

@@ -76,7 +76,7 @@ void TCampaignPropsDlg::onOK()
     _m_name = _m_nameEdit.text();
     _m_description = _m_descriptionEdit.text();
     _m_bDifficultyChoice = _m_difficultyChoiceCheck.check() != 0;
-    _m_music = getChosen(_m_musicCombo, _m_music);
+    _m_music = _m_musicCombo.selectedData(_m_music);
     const TCampaign* pCampaign = _m_pDoc->getCampaign();
     _m_bChanged = _m_bChanged || _m_version > _m_pDoc->getVersion() || _m_name != pCampaign->getName()
                   || _m_description != pCampaign->getDescription()

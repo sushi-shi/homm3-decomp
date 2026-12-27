@@ -833,7 +833,6 @@ void TEditRewardDlg::onInit()
     setText(SEditRewardDlgText::kCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_SELECT_REWARD_TYPE_STATIC).setText(SEditRewardDlgText::kSelectRewardTypeStaticStr);
     control(IDC_NONE_RADIO).setText(SEditRewardDlgText::kNoneRadioStr);
     control(IDC_EXPERIENCE_RADIO).setText(SEditRewardDlgText::kExperienceRadioStr);

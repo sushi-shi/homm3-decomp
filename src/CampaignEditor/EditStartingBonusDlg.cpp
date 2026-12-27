@@ -297,7 +297,7 @@ void TStartingHeroBonusDlg::setBonus(const TScenarioHeroBonus& bonus)
 void TStartingHeroBonusDlg::onOK()
 {
     TStartingBonusTypeDlg::onOK();
-    _m_hero = getChosen(_m_heroCombo, _m_hero);
+    _m_hero = _m_heroCombo.selectedData(_m_hero);
 }
 
 TStartingBonusSpellDlg::TStartingBonusSpellDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player)
@@ -333,7 +333,7 @@ void TStartingBonusSpellDlg::onInit()
 void TStartingBonusSpellDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
-    _m_spell = getChosen(_m_spellCombo, _m_spell);
+    _m_spell = _m_spellCombo.selectedData(_m_spell);
 }
 
 TStartingBonusCreatureDlg::TStartingBonusCreatureDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player)
@@ -400,7 +400,7 @@ void TStartingBonusCreatureDlg::onInit()
 void TStartingBonusCreatureDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
-    _m_stack.setCreatureType(TCreatureType(getChosen(_m_creatureCombo, _m_stack.getCreatureType())));
+    _m_stack.setCreatureType(TCreatureType(_m_creatureCombo.selectedData(_m_stack.getCreatureType())));
     i32 quantity = 0;
     sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     _m_stack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
@@ -459,7 +459,7 @@ void TStartingBonusBuildingDlg::onInit()
 void TStartingBonusBuildingDlg::onOK()
 {
     TStartingBonusTypeDlg::onOK();
-    _m_building = getChosen(_m_buildingCombo, _m_building);
+    _m_building = _m_buildingCombo.selectedData(_m_building);
 }
 
 TStartingBonusArtifactDlg::TStartingBonusArtifactDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player,
@@ -504,7 +504,7 @@ void TStartingBonusArtifactDlg::onInit()
 void TStartingBonusArtifactDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
-    _m_artifact = getChosen(_m_artifactCombo, _m_artifact);
+    _m_artifact = _m_artifactCombo.selectedData(_m_artifact);
 }
 
 TStartingBonusSpellScrollDlg::TStartingBonusSpellScrollDlg(TClient* pClient, const TCampaignScenarioMap* pMap,
@@ -541,7 +541,7 @@ void TStartingBonusSpellScrollDlg::onInit()
 void TStartingBonusSpellScrollDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
-    _m_spell = getChosen(_m_spellCombo, _m_spell);
+    _m_spell = _m_spellCombo.selectedData(_m_spell);
 }
 
 void TStartingBonusPrimarySkillDlg::OnChangeAttackEdit()
@@ -705,8 +705,8 @@ void TStartingBonusSecondarySkillDlg::onInit()
 void TStartingBonusSecondarySkillDlg::onOK()
 {
     TStartingHeroBonusDlg::onOK();
-    _m_skill = getChosen(_m_skillCombo, _m_skill);
-    _m_mastery = getChosen(_m_masteryCombo, _m_mastery);
+    _m_skill = _m_skillCombo.selectedData(_m_skill);
+    _m_mastery = _m_masteryCombo.selectedData(_m_mastery);
 }
 
 TStartingBonusResourceDlg::TStartingBonusResourceDlg(TClient* pClient)
@@ -757,7 +757,7 @@ void TStartingBonusResourceDlg::onInit()
 void TStartingBonusResourceDlg::onOK()
 {
     TStartingBonusTypeDlg::onOK();
-    _m_resource = getChosen(_m_resourceCombo, _m_resource);
+    _m_resource = _m_resourceCombo.selectedData(_m_resource);
     i32 amount = 0;
     sscanf(_m_amountEdit.text().c_str(), "%d", &amount);
     _m_amount = ::clamp(1, amount, i32(s_kMaxAmount));

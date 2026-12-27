@@ -11,12 +11,6 @@
 i32 showMessage(const std::string& text, dialogs::Buttons buttons = dialogs::Buttons::OK,
                 dialogs::Sign sign = dialogs::Sign::Warning);
 
-// The number of the selected item. Without one it is value, what the dialog
-// was opened with: a file of another program can have a movie, a hero or an
-// artifact that the list does not offer, and it stays as it is until the
-// player chooses another. The original never stopped looking for its item.
-i32 getChosen(const dialogs::ItemControl& items, i32 value);
-
 // A campaign's texts have line ends of one character, the edits of the
 // dialogs of two.
 std::string toEditText(std::string text);
