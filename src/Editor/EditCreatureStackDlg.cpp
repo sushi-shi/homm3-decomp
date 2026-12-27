@@ -51,19 +51,20 @@ void TEditCreatureStackDlg::onInit()
         if (akCreatureTypeTraits[creature].level >= 0 && _m_abAllowedCreature[creature])
             insertCreature(_m_typeCombo, TCreatureType(creature));
     }
-    i32 index = 0;
-    while (_m_typeCombo.itemData(index) != _m_stack.getCreatureType())
-        index++;
-    _m_typeCombo.select(index);
+    _m_typeCombo.select(_m_typeCombo.itemWith(_m_stack.getCreatureType()));
     _m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
     _m_quantityEdit.setText(std::to_string(_m_stack.getQuantity()));
     _m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
 }
 
+// A creature that is not listed, which only another program gives a box,
+// stays.
 void TEditCreatureStackDlg::onOK()
 {
     Dialog::onOK();
-    TCreatureType creature = TCreatureType(_m_typeCombo.itemData(_m_typeCombo.selected()));
+    TCreatureType creature = _m_stack.getCreatureType();
+    if (_m_typeCombo.selected() != -1)
+        creature = TCreatureType(_m_typeCombo.itemData(_m_typeCombo.selected()));
     i32 quantity = 0;
     std::string text = _m_quantityEdit.text();
     sscanf(text.c_str(), "%d", &quantity);
