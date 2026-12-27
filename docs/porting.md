@@ -374,6 +374,10 @@ game was built without them, and they stop the program where its readers
 write past a buffer into the next field. The flake turns nixpkgs' `fortify` and
 `stackprotector` hardening off for the same reason.
 
+The game's zlib writes 0x0b, Windows' number, as the system byte of a gzip
+header on every system, as the original game did. The gameplay replays then
+save the same bytes on Windows and on Linux.
+
 The program links with `--exclude-libs,zlib.a`, so that the game's zlib
 1.1.3 stays inside it. Exported, its `inflate` took the place of the
 system's zlib in the shared libraries: on a Wayland desktop that draws
