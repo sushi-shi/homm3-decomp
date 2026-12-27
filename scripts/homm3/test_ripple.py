@@ -568,16 +568,60 @@ class ExportTests(Repo):
         self.assertEqual(git(self.origin, "rev-parse", "source-complete-4.0^"), source)
         self.assertFalse(any((self.root / "build/ripple").glob("export-*/")))
 
-    def test_refuses_a_push_that_is_not_a_fast_forward(self):
+    def published(self):
+        """A pushed export, then one more decomp commit."""
         self.push("decomp-complete-4.0")
-        other = Path(self.tmp.name) / "other"
-        git(Path(self.tmp.name), "clone", "-q", str(self.origin), str(other))
-        git(other, "checkout", "-q", "--orphan", "source-complete-4.0")
-        git(other, "-c", "user.name=T", "-c", "user.email=t@e", "commit", "-q",
-            "--allow-empty", "-m", "someone else's source")
-        git(other, "push", "-q", "origin", "source-complete-4.0")
-        with self.assertRaisesRegex(ripple.RippleError, "not be a fast-forward"):
-            self.run_export(push=True)
+        self.assertEqual(self.run_export(push=True), 0)
+        source = self.git.commit("refs/heads/source-complete-4.0")
+        self.commit("more", {"src/Game/a.cpp": "a2\n"})
+        return source
+
+    def test_a_local_export_continues_the_published_source(self):
+        """Without --push, and without a local source branch (issue 368)."""
+        source = self.published()
+        git(self.root, "branch", "-D", "source-complete-4.0")
+        self.assertEqual(self.run_export(push=False), 0)
+        self.assertEqual(self.git.commit("refs/heads/source-complete-4.0^"), source)
+
+    def test_an_export_continues_a_source_branch_this_clone_does_not_track(self):
+        source = self.published()
+        git(self.root, "branch", "-D", "source-complete-4.0")
+        git(self.root, "update-ref", "-d", "refs/remotes/origin/source-complete-4.0")
+        self.assertEqual(self.run_export(push=False), 0)
+        self.assertEqual(self.git.commit("refs/heads/source-complete-4.0^"), source)
+
+    def test_an_export_first_takes_the_newer_published_source(self):
+        source = self.published()
+        self.push("decomp-complete-4.0")
+        self.assertEqual(self.run_export(push=True), 0)
+        newer = self.git.commit("refs/heads/source-complete-4.0")
+        git(self.root, "branch", "-f", "source-complete-4.0", source)
+        self.commit("still more", {"src/Game/a.cpp": "a3\n"})
+        self.assertEqual(self.run_export(push=False), 0)
+        self.assertEqual(self.git.commit("refs/heads/source-complete-4.0^"), newer)
+
+    def test_a_failed_first_export_leaves_the_published_source(self):
+        source = self.published()
+        git(self.root, "branch", "-D", "source-complete-4.0")
+        self.assertEqual(self.run_export(push=False, runner=failed), 1)
+        self.assertEqual(self.git.commit("refs/heads/source-complete-4.0"), source)
+
+    def test_refuses_a_source_branch_that_diverged(self):
+        self.push("decomp-complete-4.0")
+        self.export(self.base)
+        other = git(self.root, "commit-tree", f"{self.base}^{{tree}}", "-m", "someone else's")
+        git(self.root, "push", "-q", "origin", f"{other}:refs/heads/source-complete-4.0")
+        for push in (True, False):
+            with self.assertRaisesRegex(ripple.RippleError, "not be a fast-forward"):
+                self.run_export(push=push)
+        self.assertEqual(self.generated, [])
+
+    def test_refuses_a_source_branch_checked_out_elsewhere(self):
+        self.export(self.base)
+        git(self.root, "worktree", "add", "-q", str(Path(self.tmp.name) / "reading"),
+            "source-complete-4.0")
+        with self.assertRaisesRegex(ripple.RippleError, "checked out at"):
+            self.run_export(push=False)
         self.assertEqual(self.generated, [])
 
     def test_refuses_to_push_an_export_of_an_unpushed_decomp_commit(self):

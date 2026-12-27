@@ -829,7 +829,9 @@ export --push`](ripple.md#export) to publish `source-complete-4.0` from
 generated tree. It retains enough of the build to reproduce the original
 game link without carrying the matching workspace.
 
-Each export adds a commit on top of its predecessor. The hand-edited
+Each export adds a commit on top of its predecessor. `homm3 ripple export`
+takes `origin`'s source branch first when there is no local one; `--publish`
+alone would then start a branch without a history. The hand-edited
 `engine-complete-4.0` merges that commit with `homm3 ripple merge engine`.
 Then `homm3 ripple merge new-world` takes the engine tip. Both branches
 keep their own edits and can change the bytes. Engine preserves the

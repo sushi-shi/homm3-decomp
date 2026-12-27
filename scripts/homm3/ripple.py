@@ -755,6 +755,28 @@ def generate_and_publish(root: Path, out: Path, branch: str, log) -> None:
         raise RippleError(f"homm3 clean exited {done.returncode}")
 
 
+def catch_up(git: Git, graph: Graph, branch: Branch, log) -> str | None:
+    """The local `branch`, first brought up to the remote's when it is missing
+    or behind, so that a generated commit always lands on the published ones."""
+    holder = git.checked_out(branch.ref)
+    if holder is not None:
+        raise RippleError(f"{branch.ref} is checked out at {holder}; switch that checkout to "
+                          "another branch first")
+    ref, tracking = f"refs/heads/{branch.ref}", f"refs/remotes/{graph.remote}/{branch.ref}"
+    local, remote = git.commit(ref), git.commit(tracking)
+    if local is None and remote is None:
+        fetch(git, graph, [branch])     # a clone of one branch tracks no other
+        remote = git.commit(tracking)
+    if remote is None or local == remote or (local and git.is_ancestor(remote, local)):
+        return local
+    if local and not git.is_ancestor(local, remote):
+        raise RippleError(f"local {branch.ref} {short(local)} and {graph.remote}'s "
+                          f"{short(remote)} diverged; the export would not be a fast-forward")
+    git.run("update-ref", ref, remote, local or "")
+    log(f"local {branch.ref} is {graph.remote}'s {short(remote)} (was {short(local)})")
+    return remote
+
+
 def export(root: Path, graph: Graph, *, push: bool, fetch_first: bool, log,
            generate=generate_and_publish, runner=run_check) -> int:
     edge = graph.only("export")
@@ -772,15 +794,9 @@ def export(root: Path, graph: Graph, *, push: bool, fetch_first: bool, log,
         fetch(git, graph, [edge.up, edge.down])
     if push:
         require_published(git, graph, edge.up, head, f"push {edge.up.ref} first")
-        remote = git.commit(f"refs/remotes/{graph.remote}/{edge.down.ref}")
-        local = git.commit(target)
-        if remote and (local is None or not git.is_ancestor(remote, local)):
-            raise RippleError(f"refusing to export: {graph.remote}'s {edge.down.ref} "
-                              f"{short(remote)} is not in the local branch "
-                              f"({short(local)}), so the push would not be a fast-forward")
+    before = catch_up(git, graph, edge.down, log)
     run_dir = root / SCRATCH / f"export-{_stamp()}"
     log.to(run_dir.with_suffix(".log"))
-    before = git.commit(target)
     generate(root, run_dir / "tree", edge.down.ref, log)
     after = git.commit(target)
     if after is None:

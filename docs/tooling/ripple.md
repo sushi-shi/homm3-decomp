@@ -158,19 +158,21 @@ Run it in a checkout of `decomp-complete-4.0` (the branch, not a lane
 branch or a detached HEAD) with nothing uncommitted or untracked. It:
 
 1. with `--push`, fetches decomp and source and refuses when the decomp
-   commit is not on `origin` yet (push decomp first) or when `origin`'s
-   source has commits the local branch lacks (the push would not be a
-   fast-forward). Both refusals come before any generation;
-2. runs `homm3 clean --out build/ripple/export-<time>/tree --publish
+   commit is not on `origin` yet (push decomp first);
+2. brings the local source branch up to `origin`'s when it is missing or
+   behind, also without `--push`, so the generated commit always lands on the
+   published ones. It refuses when the two diverged or the branch is checked
+   out somewhere. The refusals come before any generation;
+3. runs `homm3 clean --out build/ripple/export-<time>/tree --publish
    source-complete-4.0`, which adds the generated commit on top of the
    local source branch (or changes nothing when it already records this
    commit and tree), and checks that the tip records HEAD;
-3. clones the local source branch (`--depth 1`) into
+4. clones the local source branch (`--depth 1`) into
    `build/ripple/export-<time>/clone` and runs the edge's checks there: the
    byte-exact game (`nix run .#exact -- build/orig/HEROES3.EXE` must write
    `be59a088…`), the default build (`nix run .`) and all three programs
    (`nix run . -- all`);
-4. on success removes the run directory and, with `--push`, pushes
+5. on success removes the run directory and, with `--push`, pushes
    `source-complete-4.0` with a plain `git push` after checking again that
    it is a fast-forward. On a failed check it puts the local source branch
    back where it was, keeps the clone for inspection and exits 1.
