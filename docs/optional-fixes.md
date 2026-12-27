@@ -16,8 +16,6 @@ cmake --build build/fixed
 For C++17, add `-DHOMM3_CXX17=ON` to both configure commands in fresh
 directories. To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and
 rebuild. The earlier per-fix flags no longer select any behavior.
-Drawing mistakes are not on this page: the game and the editors
-[always correct them](porting.md#corrected-drawing).
 In Visual Studio, set [`Homm3FixBugs=1`](visual-studio.md#settings). For other
 direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
 
@@ -83,7 +81,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Player names | Supply a 21-character [lobby name](../src/Game/remote.cpp) or [registry name](../src/Game/misc.cpp). | Keeps all 21 characters from the lobby and accepts registry reads up to 31 bytes. | Ends either name after at most 20 characters. The registry write and player fields remain 21 bytes. |
 | Chat lines | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
-| Biographies | [Trade](../src/Game/events.cpp) with a player whose hero has a biography from the map. | Sends an address in the sender's memory, which can crash the receiver. | Sends an empty biography. The receiver keeps its own copy. The size of the message is unchanged. |
 | Trade messages | Receive a message that the [trade window](../src/Game/swapmgr.cpp) does not know. | Frees it twice. | Frees it once. |
 | Own address | Open TCP/IP while the computer's own name [cannot be looked up](../src/Game/multiplayerwindow.cpp). | Reads through a null pointer. | Leaves out the line with the address. |
 | Turn replay | Watch a turn in which a hero dies and another hero of the same player then picks something up ([replay](../src/Game/event_record.cpp)). | Can put the dead hero back on the map without an owner. | Forgets the dead hero as the current one. |
@@ -120,27 +117,29 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
 
-## VC6 object lifetimes
+## Victor in the editors
 
-Clang always uses the corrected lifetimes. With fixes enabled, VC6 uses
-the same paths.
+Clang always takes the corrected path. VC6 takes it with fixes enabled.
 
 | Fix | Trigger | Off in VC6 | On |
 | --- | --- | --- | --- |
-| Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
-| LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 | TGA palettes | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
 
 ## Always fixed here
 
-The compilers of the other platforms give the original code of these three
-another result, so every build of this branch has the fix.
+The compilers of the other platforms give the original code of these
+another result, so every build of this branch has the fix. The original's
+mistakes in drawing are always corrected too and have
+[a table of their own](porting.md#corrected-drawing).
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
 | Random map seeds | [Generate a random map](../src/Editor/rmg.cpp) with water or an underground twice from one seed. | Never sets the first border guard's color, nor the towns allowed in the water it adds. Leftover memory changes the map. | The first border guard has the first color and the added water allows no town. One seed gives one map. |
+| Biographies | [Trade](../src/Game/events.cpp) with a player whose hero has a biography from the map. | Sends an address in the sender's memory, which can crash the receiver. | Sends an empty biography. The receiver keeps its own copy. The size of the message is unchanged. |
+| Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
+| LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary

@@ -44,7 +44,7 @@ const i32 DEFAULT_FADE_SPEED = 4;
 // FizzleForwardX and Flash each supply their own duration.
 const i32 USE_DEFAULT_FADE_TIME = -1;
 
-class heroWindowManager HOMM3_FINAL : public baseManager {
+class heroWindowManager final : public baseManager {
 public:
     heroWindowManager();
     virtual i32 Open(i32 newPriority);

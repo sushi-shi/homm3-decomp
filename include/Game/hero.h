@@ -22,11 +22,7 @@
 #include "herotraits.h"
 
 class NewmapCell;
-// The std::string of any other library than Visual C++ 6.0's has another size.
-#if defined(_CPPLIB_VER) || !defined(_MSC_VER)
-#define HOMM3_HERO_RECORD
 struct THeroRecord;
-#endif
 
 // Heroes and boats remember the map object they cover so it can be
 // restored when they move.
@@ -321,19 +317,7 @@ public:
     MapText m_biography;
 
     hero();
-#ifdef HOMM3_HERO_RECORD
     hero& operator=(const THeroRecord& record);
-#elif HOMM3_FIX_BUGS
-    // A network message carries a hero without the biography. The receiver
-    // keeps its own.
-    void drop_biography() { std::string().swap(m_biography); }
-    void receive(const hero& record)
-    {
-        const std::string biography = m_biography;
-        *this = record;
-        m_biography = biography;
-    }
-#endif
     void initialize(THeroID index);
 
 private:
@@ -787,7 +771,6 @@ inline bool hero::SpellIsAvailable(i32 spell) const
 //   +------+----+--------+-----------+--------+
 //   | head | id | middle | biography |  tail  |
 //   +------+----+--------+-----------+--------+
-#ifdef HOMM3_HERO_RECORD
 // A hero has private members, so C++ leaves offsetof to the compiler. All of
 // ours give the member's place.
 #ifdef __clang__
@@ -821,9 +804,6 @@ inline hero& hero::operator=(const THeroRecord& record)
 }
 #ifdef __clang__
 #pragma clang diagnostic pop
-#endif
-#else
-typedef hero THeroRecord;
 #endif
 
 #pragma pack(pop)

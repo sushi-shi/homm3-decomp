@@ -62,13 +62,6 @@ ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
 };
 i32 giWalkingYMod = 0;
 
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
-
 army::army()
 {
     stdIcon = NULL;

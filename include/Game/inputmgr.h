@@ -98,7 +98,7 @@ enum EKeyCodes {
 };
 
 // The Windows queue holds 64 messages of 32 bytes each.
-class inputManager HOMM3_FINAL : public baseManager {
+class inputManager final : public baseManager {
 public:
     enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 

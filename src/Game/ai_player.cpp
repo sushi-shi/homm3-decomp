@@ -42,13 +42,6 @@ float type_AI_player::attack_human_bonus = 0.5f;
 static const float kTargetDestinationScale = 1.5f;
 type_AI_player AI_player[kNumPlayers];
 
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
-
 const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask();
 
 class type_AI_initializer {

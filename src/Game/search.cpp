@@ -65,10 +65,6 @@ i32 searchArray::BuildPath(const hero* current_hero, i32 limit)
     return result.size();
 }
 
-#ifdef min
-#undef min
-#endif
-
 // Remember the guarding stack already charged to this route.
 // An enemy search treats any new guard as impassable.
 bool check_adjacent_monster(const hero* current_hero,

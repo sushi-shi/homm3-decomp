@@ -726,9 +726,9 @@ public:
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
 // Retail bug: a hero holds its custom biography as a std::string. For a hero
-// that has one, the message carries an address in the sender's memory. The
-// receiver keeps that address as its own text (HandleTradeRequestMsg) and
-// can crash.
+// that has one, the original's message carries an address in the sender's
+// memory. The receiver keeps that address as its own text and can crash.
+// THeroRecord leaves the biography empty, and the receiver keeps its own.
 class CTradeRequestMsg : public CNetMsg {
 public:
     THeroRecord m_left;
@@ -739,10 +739,6 @@ public:
     {
         m_left = *left;
         m_right = *right;
-#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
-        m_left.drop_biography();
-        m_right.drop_biography();
-#endif
     }
 };
 
