@@ -90,8 +90,8 @@ TResourceManagerSession::TResourceManagerSession()
 {
     ResourceManager::SetPath("Data\\");
     if (!ResourceManager::Open(false, true, NULL))
-        throw TRuntimeError("The files of the installed Heroes III Complete in "
-                            + platform::systemPathOf("Data") + " are missing or damaged.");
+        throw TRuntimeError("The archives of the installed Heroes III Complete, such as Data/H3bitmap.lod, "
+                            "are missing or damaged.");
     // The editor draws with 5 bits for each of red, green and blue.
     ResourceManager::SetPixelFormat(0x7c00, 0x03e0, 0x001f);
     SText::initialize();
