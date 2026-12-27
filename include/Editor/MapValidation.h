@@ -1,12 +1,14 @@
 // The map validation function. TMapValidationFunc collects one line per
 // problem it finds in a map. It visits the map's conditions as both
-// visitors. The notes are one CString, each line ending in "\r\n", with
+// visitors. The notes are one string, each line ending in "\r\n", with
 // their count beside it. The accumulate-resource, defeat-monster and
 // time-expires conditions have nothing to check. The hero text takes any
 // basic hero, a placeholder too, and reads the map's hero prototypes, so
 // it is a member.
 #ifndef HOMM3_EDITOR_MAPVALIDATION_H
 #define HOMM3_EDITOR_MAPVALIDATION_H
+
+#include <string>
 
 #include "fixed_ints.h"
 #include "artifact_type.h"
@@ -24,7 +26,7 @@ class TMapValidationFunc : private TVictoryCondition::TVisitor, private TLossCon
 public:
     TMapValidationFunc(const TGameMap& gameMap);
 
-    CString operator()();
+    std::string operator()();
 
     virtual void visit(const TVCAquireArtifact& vc);
     virtual void visit(const TVCAccumulateCreature& vc);
@@ -50,17 +52,17 @@ private:
                 count += army[i].getQuantity();
         return count;
     }
-    static CString _createTownStr(const TTown& town, const TTilePoint& loc, bool bSecondLayer);
-    CString _createHeroStr(const TBasicHero& hero, const TTilePoint& loc, bool bSecondLayer) const;
-    static CString _createTeamStr(u32 teamNum);
+    static std::string _createTownStr(const TTown& town, const TTilePoint& loc, bool bSecondLayer);
+    std::string _createHeroStr(const TBasicHero& hero, const TTilePoint& loc, bool bSecondLayer) const;
+    static std::string _createTeamStr(u32 teamNum);
 
-    void _addNote(const CString& note);
+    void _addNote(const std::string& note);
     bool _isArtifactOnMap(TArtifact whichArtifact, const TSeersHut* pExcludedHut = NULL) const;
     bool _playerMayBeHuman(TPlayer whichPlayer) const;
     void _checkForUnreachableObjects();
 
     const TGameMap& _m_map;
-    CString _m_notes;
+    std::string _m_notes;
     u32 _m_numNotes;
 };
 
