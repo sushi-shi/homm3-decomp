@@ -534,10 +534,11 @@ bool startup(Program program)
         g_virtualDate = static_cast<i64>(std::time(nullptr)) - kVirtualStart / 1000;
     trace::open();
     g_paceOrigin = std::chrono::steady_clock::now();
+    if (program == Program::Editor)
+        return true;
     if (!window::startup(replay, record.value_or(""), environment("HOMM3_SCREENSHOT")))
         return false;
-    if (program == Program::Game)
-        session::describeHost();
+    session::describeHost();
     return true;
 }
 

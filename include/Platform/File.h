@@ -37,7 +37,7 @@ bool PLATFORM_CALL resolvePath(const char* path, char* buffer, size_t size);
 std::string PLATFORM_CALL absolutePath(const char* path);
 
 // The game path of a file that the system names, as its dialogs do, and the
-// system's name for the file of a game path, in the spelling on disk:
+// system's name for the file of a game path, which opens it:
 //
 //     gamePathOf("C:\Maps\Gem.h3c")       /C:/Maps/Gem.h3c
 //     gamePathOf("/home/gem/Gem.h3c")     the same
