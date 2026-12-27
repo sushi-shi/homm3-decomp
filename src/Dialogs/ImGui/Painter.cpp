@@ -201,7 +201,7 @@ public:
         const std::string title = toUtf8(question.title);
         // Without a name the path ends with a separator: SDL takes the last
         // part for the name of the file. Windows wants its own separators.
-        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(toUtf8(question.name)))
+        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(question.name))
                                       .make_preferred().u8string();
         m_askedFile = asked;
         m_onFile = std::move(answer);

@@ -42,7 +42,7 @@ struct FileQuestion {
     std::string title;
     std::vector<FileFilter> filters;
     std::string folder;
-    // The name to begin with, "" for none.
+    // The name of the file to begin with, as the system has it, "" for none.
     std::string name;
 };
 

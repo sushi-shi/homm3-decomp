@@ -31,9 +31,15 @@ string getShownName(const string& pathName)
     return textOfPath(platform::systemPathOf(pathName));
 }
 
+// The name of a file as the system has it, and for a person to read.
+string getSystemName(const string& pathName)
+{
+    return pathName.substr(pathName.find_last_of("\\/") + 1);
+}
+
 string getFileName(const string& pathName)
 {
-    return textOfPath(pathName.substr(pathName.find_last_of("\\/") + 1));
+    return textOfPath(getSystemName(pathName));
 }
 
 // what() begins with the path as it was given.
@@ -133,7 +139,7 @@ optional<string> TCampaignDoc::promptCampaignFileName(FileQuestion::Purpose purp
 optional<string> TCampaignDoc::_promptTextFileName(FileQuestion::Purpose purpose) const
 {
     const dialogs::FileFilter filter = dialogs::filterOf(kTextFileFilterStr);
-    string name = GetTitle();
+    string name = _m_pathName.empty() ? kNewTitle : getSystemName(_m_pathName);
     const size_t dot = name.rfind('.');
     if (dot != string::npos && name.size() - dot <= 4)
         name.erase(dot);
@@ -215,7 +221,7 @@ bool TCampaignDoc::_save()
 bool TCampaignDoc::_saveAs()
 {
     const optional<string> pathName = promptCampaignFileName(
-        FileQuestion::Purpose::Save, _m_pathName.empty() ? string(kNewTitle) + ".h3c" : GetTitle());
+        FileQuestion::Purpose::Save, _m_pathName.empty() ? string(kNewTitle) + ".h3c" : getSystemName(_m_pathName));
     if (!pathName)
         return false;
     setFolderOf(*pathName);

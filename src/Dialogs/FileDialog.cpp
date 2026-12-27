@@ -120,14 +120,16 @@ public:
             m_filter.add(filter.text);
         m_filter.select(0);
         m_filter.show(!m_question.filters.empty());
-        m_name.setText(m_question.name);
+        m_name.setText(textOfPath(m_question.name));
         fill();
         m_name.focus();
     }
 
     void onOK() override
     {
-        const fs::path typed = fs::u8path(pathOfText(m_name.text()));
+        // The name to begin with may have letters that the code page lacks.
+        const std::string name = m_name.text();
+        const fs::path typed = fs::u8path(name == textOfPath(m_question.name) ? m_question.name : pathOfText(name));
         const fs::path path = !m_item.empty() ? m_item : typed.empty() ? fs::path() : m_folder / typed;
         if (path.empty())
             return;

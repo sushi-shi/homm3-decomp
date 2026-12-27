@@ -579,6 +579,16 @@ void checkFiles()
     });
     checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "is the one of the list all the same");
+
+    question.purpose = FileQuestion::Purpose::Save;
+    question.folder = folder.path().u8string();
+    question.name = "\xE6\x97\xA5.h3c";
+    script.then([](Dialog& front) {
+        checkEqual(first<Edit>(front).text(), "?.h3c", "such a name to begin with");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+               "stays as it is, too");
     check(script.isDone(), "after every step");
 }
 
