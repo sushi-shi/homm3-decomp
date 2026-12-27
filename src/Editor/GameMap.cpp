@@ -2185,14 +2185,6 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
             slot.m_townTypes = townTypes.m_mask;
             slot.m_bRandomTown = townTypes.m_bRandom;
-#if HOMM3_FIX_BUGS
-        } else {
-            // Retail bug: Inactive slots leave both flags uninitialized.
-            // Every map writes the random-town flag and SoD also writes
-            // the custom-town flag. Use the inactive player's defaults.
-            slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
-            slot.m_bRandomTown = playerInfo.getTownTypes().m_bRandom;
-#endif
         }
         slot.m_bHasMainTown = playerInfo.getBHasMainTown();
         if (playerInfo.getBHasMainTown()) {
