@@ -262,6 +262,7 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
 }
 
 // heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]
+// Of several campaigns the first is opened.
 i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
 {
     string campaign;
@@ -269,7 +270,7 @@ i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
     for (size_t i = 0; i < arguments.size(); ++i) {
         if (arguments[i] == "--save-picture" && i + 1 < arguments.size())
             picture = arguments[++i];
-        else
+        else if (campaign.empty())
             campaign = platform::gamePathOf(
                 filesystem::absolute(filesystem::u8path(arguments[i])).lexically_normal().u8string());
     }

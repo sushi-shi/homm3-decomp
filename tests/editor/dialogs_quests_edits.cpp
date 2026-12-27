@@ -11,6 +11,7 @@
 #include "artifact.h"
 #include "questtype.h"
 #include "retailobjecttype.h"
+#include "Editor/EditQuestDlg.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
@@ -901,6 +902,22 @@ void strangeValues(Site& site)
     checkSame(before, unpackedBytes(site.map), "a hero of another version");
     check(confirm(IDC_EDIT_QUEST_BUTTON, IDD_QUEST_BE_A_SPECIFIC_HERO, IDC_IDENTITY_COMBO, 0),
           "another hero is chosen");
+
+    // The properties of a hut do not open for these, so the quest's own dialog
+    // does.
+    const u32 lacking = 12345;
+    const auto keeps = [&site](const TQuest& quest) {
+        Script script;
+        Desktop desktop(script, kMapEditorResources);
+        TEditQuestDlg dialog(&quest, &site.map);
+        script.then([](Dialog& front) { press(front, IDOK); });
+        dialog.run();
+        return dialog.getQuest();
+    };
+    check(dynamic_cast<const TQuestDefeatHero&>(*keeps(TQuestDefeatHero(lacking))).getHeroLinkID() == lacking,
+          "a hero that is not on the map stays");
+    check(dynamic_cast<const TQuestDefeatMonster&>(*keeps(TQuestDefeatMonster(lacking))).getMonsterLinkID() == lacking,
+          "a monster that is not on the map stays");
 }
 
 }

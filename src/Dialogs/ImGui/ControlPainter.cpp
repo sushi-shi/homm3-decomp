@@ -620,21 +620,21 @@ void ControlPainter::paintList(List& list, const Area& area)
             ImGui::PushID(index);
             const Area box = shrunk({ line.from, { line.from.x + row, line.to.y } }, (kRowHeight - kBoxSize) / 2);
             const bool itemUsable = usable && (!checks || checks->isItemEnabled(index));
-            const Touch boxTouch = checks ? this->touch("##box", box, itemUsable) : Touch();
+            const Touch boxTouch = checks ? this->touch("##box", box, usable) : Touch();
             const Touch item = this->touch("##item", padded(line, checks ? static_cast<i32>(kRowHeight) : 0, 0), usable);
             ImGui::PopID();
             if (index == list.selected())
                 fill(line, color::Row);
-            else if (item.hovered)
+            else if (item.hovered && itemUsable)
                 fill(line, color::RowHovered);
             if (checks)
-                paintBox(box, checks->check(index), itemUsable, boxTouch.hovered);
+                paintBox(box, checks->check(index), itemUsable, boxTouch.hovered && itemUsable);
             drawRowText(padded(line, checks ? kRowHeight + kPadding : static_cast<i32>(kPadding), 0), list.itemText(index),
                         list.tabStops(), { textColor(itemUsable) });
             if (boxTouch.clicked)
                 act(m_window, [checks, index] { checks->toggle(index); });
             if (item.pressed)
-                act(m_window, [&list, index] { list.choose(index); });
+                act(m_window, [&list, index] { list.click(index); });
             if (item.twice)
                 act(m_window, [&list] { list.doubleClick(); });
         }

@@ -33,6 +33,24 @@ i32 moved(Key key, i32 selected, i32 count, i32 page)
     }
 }
 
+// The next of count texts after the selected one that begins with the letter
+// of the press, and after the last the first again. -1 if there is none.
+template <class TextOf>
+i32 nextWithLetter(KeyPress press, i32 selected, i32 count, const TextOf& textOf)
+{
+    if (press.modifiers & (kControl | kAlt) || !isCharacter(press.key))
+        return -1;
+    const i32 codePage = Desktop::current().codePage();
+    const i32 letter = upperCase(static_cast<i32>(press.key), codePage);
+    for (i32 step = 1; step <= count; ++step) {
+        const i32 index = (selected + step) % count;
+        const std::string& text = textOf(index);
+        if (!text.empty() && upperCase(static_cast<u8>(text[0]), codePage) == letter)
+            return index;
+    }
+    return -1;
+}
+
 }
 
 // --- ItemControl --------------------------------------------------------------
@@ -121,19 +139,12 @@ void ItemControl::choose(i32 index)
 
 bool ItemControl::chooseByLetter(KeyPress press)
 {
-    if (press.modifiers & (kControl | kAlt) || !isCharacter(press.key))
+    const i32 index = nextWithLetter(press, m_selected, count(),
+                                     [this](i32 place) -> const std::string& { return itemText(place); });
+    if (index == -1)
         return false;
-    const i32 letter = static_cast<i32>(press.key);
-    const i32 codePage = Desktop::current().codePage();
-    for (i32 step = 1; step <= count(); ++step) {
-        const i32 index = (m_selected + step) % count();
-        const std::string& text = itemText(index);
-        if (!text.empty() && upperCase(static_cast<u8>(text[0]), codePage) == upperCase(letter, codePage)) {
-            choose(index);
-            return true;
-        }
-    }
-    return false;
+    choose(index);
+    return true;
 }
 
 // --- Combo ----------------------------------------------------------------------
@@ -242,12 +253,20 @@ bool CheckList::press(KeyPress press)
     return true;
 }
 
+void CheckList::click(i32 index)
+{
+    if (isItemEnabled(index))
+        choose(index);
+    else if (isUsable())
+        focus();
+}
+
 void CheckList::toggle(i32 index)
 {
     if (!isUsable())
         return;
     if (index != selected())
-        choose(index);
+        click(index);
     else
         focus();
     if (!isItemEnabled(index))
@@ -358,9 +377,14 @@ bool Tree::press(KeyPress press)
             select(m_selected->children.front().get());
         return true;
     }
-    const i32 selected = static_cast<i32>(std::find(items.begin(), items.end(), m_selected) - items.begin());
     const i32 count = static_cast<i32>(items.size());
-    const i32 index = moved(press.key, selected == count ? -1 : selected, count, rect().height / kRowHeight);
+    const auto found = std::find(items.begin(), items.end(), m_selected);
+    const i32 selected = found == items.end() ? -1 : static_cast<i32>(found - items.begin());
+    i32 index = moved(press.key, selected, count, rect().height / kRowHeight);
+    if (index == -1)
+        index = nextWithLetter(press, selected, count, [&items](i32 place) -> const std::string& {
+            return items[static_cast<size_t>(place)]->text;
+        });
     if (index == -1)
         return false;
     select(items[static_cast<size_t>(index)]);
@@ -501,7 +525,10 @@ void Table::select(i32 index)
 
 bool Table::press(KeyPress press)
 {
-    const i32 index = moved(press.key, m_selected, count(), std::max(1, rect().height / kRowHeight - 2));
+    i32 index = moved(press.key, m_selected, count(), std::max(1, rect().height / kRowHeight - 2));
+    if (index == -1)
+        index = nextWithLetter(press, m_selected, count(),
+                               [this](i32 row) -> const std::string& { return cell(row, 0); });
     if (index == -1)
         return false;
     select(index);

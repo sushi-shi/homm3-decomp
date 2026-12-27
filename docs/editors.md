@@ -521,7 +521,8 @@ files and the saved options. It opens no window and asks no questions.
   `GameRules` the random map generator, which only the campaign editor lacks.
   All link the same objects.
 - A saved map is written beside the old file and then takes its place, as MFC
-  does it. A save that fails leaves the old file.
+  does it. A save that fails leaves the old file. A symbolic link stays, and the
+  file that it points to is written. The file keeps its permissions.
 
 ## What the round trip proves
 

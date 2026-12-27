@@ -335,6 +335,7 @@ public:
     bool press(KeyPress press) override;
 
     // The player's.
+    virtual void click(i32 index) { choose(index); }
     void doubleClick();
 
 private:
@@ -356,7 +357,9 @@ public:
 
     bool press(KeyPress press) override;
 
-    // The player's: a click on the box, which selects the item too.
+    // The player's. A click does not select a disabled item, though the keys do.
+    void click(i32 index) override;
+    // A click on the box, which selects the item too.
     void toggle(i32 index);
 };
 

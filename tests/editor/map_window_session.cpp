@@ -346,9 +346,11 @@ void closing(Session& session)
 
 void map_window::session(dialogs::WindowPainter& window)
 {
-    TMainFrame::saveWindowSize({ 1000, 800, true });
+    // On a screen to the left of the main one.
+    TMainFrame::saveWindowSize({ 1000, 800, true, dialogs::Point{ -1500, 40 } });
     const dialogs::WindowSize size = TMainFrame::loadWindowSize();
-    check(size.width == 1000 && size.height == 800 && size.maximized, "the size of the window is kept");
+    check(size.width == 1000 && size.height == 800 && size.maximized && size.place == dialogs::Point{ -1500, 40 },
+          "the size and the place of the window are kept");
     TMainFrame::saveWindowSize(window.size());
     check(window.size().width == 1200 && window.size().height == 900, "a window tells its size");
     // What an earlier run left.

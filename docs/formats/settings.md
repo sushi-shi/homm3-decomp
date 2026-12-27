@@ -114,6 +114,7 @@ entries.
                       Autosave   SpecialTileFreq                 numbers
    Layout             ToolBar   ModeBar   StatusBar     1 if it is shown
                       Width   Height   Maximized        the window
+                      Left   Top
    Recent File List   File1 to File4                    the newest first
 ```
 

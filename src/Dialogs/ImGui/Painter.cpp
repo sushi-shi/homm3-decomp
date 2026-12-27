@@ -64,7 +64,7 @@ ImVec4 colorOf(ImU32 value)
 
 class ImGuiPainter final : public WindowPainter {
 public:
-    ImGuiPainter(const std::string& title, const WindowSize& size, const Rect& room) : m_size(size)
+    ImGuiPainter(const std::string& title, const WindowSize& size, const Rect& room)
     {
         // As near to each other as the clicks of a double click are on Windows.
         SDL_SetHint(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4");
@@ -72,22 +72,12 @@ public:
             throw failure("no video");
         const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
         g_scale = density > 0 ? density : 1;
-        WindowSize smallest{ room.width + 2 * kFrame, room.height + kTitleHeight + 2 * kFrame };
-        SDL_Rect screen;
-        if (isOnScreen() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen)) {
-            const WindowSize largest{ static_cast<i32>(static_cast<float>(screen.w) / g_scale),
-                                      static_cast<i32>(static_cast<float>(screen.h) / g_scale) };
-            smallest = { std::min(smallest.width, largest.width), std::min(smallest.height, largest.height) };
-            m_size = { std::min(size.width, largest.width), std::min(size.height, largest.height) };
-        }
-        m_size = { std::max(m_size.width, smallest.width), std::max(m_size.height, smallest.height) };
-        m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(scaled(m_size.width)), static_cast<int>(scaled(m_size.height)),
-                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
-                                        | (size.maximized ? SDL_WINDOW_MAXIMIZED : 0));
-        SDL_SetWindowMinimumSize(m_window, static_cast<int>(scaled(smallest.width)), static_cast<int>(scaled(smallest.height)));
+        m_window = SDL_CreateWindow(title.c_str(), toSystem(size.width), toSystem(size.height),
+                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN);
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
+        showWindow(size, room);
         // A picture that nobody sees need not wait for a screen.
         if (isOnScreen())
             SDL_SetRenderVSync(m_renderer, 1);
@@ -117,7 +107,7 @@ public:
 
     WindowSize size() const override
     {
-        return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0 };
+        return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0, m_size.place };
     }
 
     void setIcon(const std::vector<Image>& sizes) override
@@ -331,6 +321,68 @@ private:
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer);
     }
 
+    static int toSystem(i32 length) { return static_cast<int>(scaled(length)); }
+
+    void showWindow(const WindowSize& wanted, const Rect& room)
+    {
+        fit(wanted, room);
+        if (wanted.maximized)
+            SDL_MaximizeWindow(m_window);
+        SDL_ShowWindow(m_window);
+        // X11 tells the frame only of a window that is shown.
+        if (isOnScreen() && !wanted.maximized) {
+            SDL_SyncWindow(m_window);
+            fit(wanted, room);
+        }
+    }
+
+    // All of the window is in sight, with the frame that the system draws:
+    //
+    //     screen +---------------------------+
+    //            |  title and frame          |
+    //            |   place +---------------+ |
+    //            |         | width, height | |
+    //            |         +---------------+ |
+    //            +---------------------------+
+    //
+    // The screen is the one that the place is on, or the nearest if that one is
+    // gone.
+    void fit(const WindowSize& wanted, const Rect& room)
+    {
+        WindowSize smallest{ room.width + 2 * kFrame, room.height + kTitleHeight + 2 * kFrame };
+        m_size = wanted;
+        const Point place = wanted.place.value_or(Point{});
+        const SDL_Rect whole{ place.x, place.y, toSystem(wanted.width), toSystem(wanted.height) };
+        SDL_Rect screen;
+        const bool isScreen = isOnScreen()
+            && SDL_GetDisplayUsableBounds(wanted.place ? SDL_GetDisplayForRect(&whole) : SDL_GetPrimaryDisplay(), &screen);
+        if (isScreen) {
+            int top = 0;
+            int left = 0;
+            int bottom = 0;
+            int right = 0;
+            SDL_GetWindowBordersSize(m_window, &top, &left, &bottom, &right);
+            screen = { screen.x + left, screen.y + top, screen.w - left - right, screen.h - top - bottom };
+            const i32 width = static_cast<i32>(static_cast<float>(screen.w) / g_scale);
+            const i32 height = static_cast<i32>(static_cast<float>(screen.h) / g_scale);
+            smallest = { std::min(smallest.width, width), std::min(smallest.height, height) };
+            m_size.width = std::min(m_size.width, width);
+            m_size.height = std::min(m_size.height, height);
+        }
+        m_size.width = std::max(m_size.width, smallest.width);
+        m_size.height = std::max(m_size.height, smallest.height);
+        SDL_SetWindowMinimumSize(m_window, toSystem(smallest.width), toSystem(smallest.height));
+        SDL_SetWindowSize(m_window, toSystem(m_size.width), toSystem(m_size.height));
+        if (isScreen) {
+            const int roomRight = screen.w - toSystem(m_size.width);
+            const int roomBelow = screen.h - toSystem(m_size.height);
+            m_size.place = wanted.place ? Point{ std::clamp(place.x, screen.x, screen.x + roomRight),
+                                                 std::clamp(place.y, screen.y, screen.y + roomBelow) }
+                                        : Point{ screen.x + roomRight / 2, screen.y + roomBelow / 2 };
+            SDL_SetWindowPosition(m_window, m_size.place->x, m_size.place->y);
+        }
+    }
+
     // SDL's own drivers show nothing to anybody.
     static bool isOnScreen()
     {
@@ -367,10 +419,13 @@ private:
         ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
-        if (event.type == SDL_EVENT_WINDOW_RESIZED && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED)) {
+        const bool maximized = (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0;
+        if (event.type == SDL_EVENT_WINDOW_RESIZED && !maximized) {
             m_size.width = static_cast<i32>(std::lround(static_cast<float>(event.window.data1) / g_scale));
             m_size.height = static_cast<i32>(std::lround(static_cast<float>(event.window.data2) / g_scale));
         }
+        if (event.type == SDL_EVENT_WINDOW_MOVED && !maximized)
+            m_size.place = Point{ event.window.data1, event.window.data2 };
         if (event.type == SDL_EVENT_CLIPBOARD_UPDATE)
             m_isClipboardOld = true;
         if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
@@ -783,7 +838,7 @@ private:
         Area inside;
     };
 
-    WindowSize m_size;
+    WindowSize m_size{ 0, 0 };
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     std::unique_ptr<ControlPainter> m_controls;

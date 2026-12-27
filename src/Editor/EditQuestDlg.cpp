@@ -503,6 +503,8 @@ bool TQuestDefeatHeroDlg::isAvailable() const
     return _m_pMap->getVersion() >= GAME_VERSION_AB && _m_heroCombo.count() > 0;
 }
 
+// A hero that is not on the map, which another program can ask for, stays unless
+// the user picks one. So do a monster and a player on the other pages.
 void TQuestDefeatHeroDlg::setQuest(const TQuestDefeatHero& quest)
 {
     _m_heroLinkID = quest.getHeroLinkID();
@@ -546,6 +548,7 @@ void TQuestDefeatHeroDlg::onInit()
     }
     if (_m_heroCombo.count() > 0) {
         _m_heroCombo.select(0);
+        _m_heroLinkID = _m_heroCombo.itemData(0);
         _setValid(true);
     }
 }
@@ -553,7 +556,7 @@ void TQuestDefeatHeroDlg::onInit()
 void TQuestDefeatHeroDlg::onOK()
 {
     Dialog::onOK();
-    _m_heroLinkID = _m_heroCombo.itemData(_m_heroCombo.selected());
+    _m_heroLinkID = _m_heroCombo.selectedData(_m_heroLinkID);
 }
 
 bool TQuestDefeatMonsterDlg::isAvailable() const
@@ -594,6 +597,7 @@ void TQuestDefeatMonsterDlg::onInit()
     }
     if (_m_monsterCombo.count() > 0) {
         _m_monsterCombo.select(0);
+        _m_monsterLinkID = _m_monsterCombo.itemData(0);
         _setValid(true);
     }
 }
@@ -601,7 +605,7 @@ void TQuestDefeatMonsterDlg::onInit()
 void TQuestDefeatMonsterDlg::onOK()
 {
     Dialog::onOK();
-    _m_monsterLinkID = _m_monsterCombo.itemData(_m_monsterCombo.selected());
+    _m_monsterLinkID = _m_monsterCombo.selectedData(_m_monsterLinkID);
 }
 
 TQuestBringArtifactsDlg::TQuestBringArtifactsDlg(TClient* pClient, EGameVersion mapVersion)
@@ -1105,7 +1109,7 @@ void TQuestBelongToASpecificPlayerDlg::onInit()
 void TQuestBelongToASpecificPlayerDlg::onOK()
 {
     Dialog::onOK();
-    _m_player = TPlayer(_m_playerCombo.itemData(_m_playerCombo.selected()));
+    _m_player = TPlayer(_m_playerCombo.selectedData(_m_player));
 }
 
 TEditQuestDlg::_TPages::_TPages(TQuestTypeDlg::TClient* pClient, const TGameMap* pMap)
