@@ -134,6 +134,8 @@ public:
     // left behind in the autosave file is to be recovered.
     bool offerAutosave();
     void recoverAutosave();
+    // Nothing needs to be recovered any more. Another document's file stays.
+    void deleteAutosave();
 
     bool IsModified() const { return _m_bModified; }
     void SetModifiedFlag(bool bModified) { _m_bModified = bModified; }

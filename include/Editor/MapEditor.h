@@ -16,7 +16,6 @@ class TMapEditorApp : public dialogs::CommandTarget {
 public:
     // The desktop must be there, and the editor's data loaded (loadData).
     TMapEditorApp();
-    ~TMapEditorApp() override;
 
     // Once for the program: open the archives with the texts and the program's
     // pictures, then load the tables and read the options.

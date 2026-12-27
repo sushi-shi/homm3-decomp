@@ -353,7 +353,6 @@ TMainFrame::~TMainFrame()
         removeTarget(_m_pView->getEditTarget());
         removeTarget(*_m_pView);
     }
-    _saveLayout();
 }
 
 // Create the map view, which reports to the frame's status bar.
@@ -480,6 +479,7 @@ void TMainFrame::OnViewToolBar()
 void TMainFrame::OnUpdateViewToolBar(dialogs::CommandState& state)
 {
     state.checked = _m_toolBar.isVisible();
+    _saveLayout();
 }
 
 void TMainFrame::OnViewModeBar()
@@ -490,6 +490,7 @@ void TMainFrame::OnViewModeBar()
 void TMainFrame::OnUpdateViewModeBar(dialogs::CommandState& state)
 {
     state.checked = _m_modeBar.isVisible();
+    _saveLayout();
 }
 
 void TMainFrame::OnViewStatusBar()
@@ -500,4 +501,5 @@ void TMainFrame::OnViewStatusBar()
 void TMainFrame::OnUpdateViewStatusBar(dialogs::CommandState& state)
 {
     state.checked = statusBar().isVisible();
+    _saveLayout();
 }

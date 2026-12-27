@@ -294,6 +294,17 @@ void autosave(const std::string& name)
         owner.setOwnsAutosave(false);
     }
     check(!platform::fileExists(path.c_str()), "the owner takes the file away when it closes");
+    {
+        TMapDoc doc(path);
+        doc.setOwnsAutosave(true);
+        doc.OnOpenDocument(map_test::mapPath(name));
+        doc.SetModifiedFlag(true);
+        platform::sleep(5 * minute);
+        TMapDoc::autosaveAll();
+        check(platform::fileExists(path.c_str()), "the next map is saved too");
+        doc.OnSaveDocument("saved.map");
+        check(!platform::fileExists(path.c_str()), "a map that the player saved needs no recovery");
+    }
     TMapDoc::setAutosaveInterval(0);
 }
 

@@ -804,12 +804,16 @@ TMapDoc::TMapDoc(const std::string& autosavePathName)
     allMapDocs.insert(this);
 }
 
-// Delete the autosave file if this document owns it: the document was closed
-// in good order and needs no recovery.
+// The document was closed in good order.
 TMapDoc::~TMapDoc()
 {
     DeleteContents();
     allMapDocs.erase(this);
+    deleteAutosave();
+}
+
+void TMapDoc::deleteAutosave()
+{
     if (_m_bOwnsAutosave && platform::fileExists(_m_autosavePathName.c_str()))
         platform::deleteFile(_m_autosavePathName.c_str());
 }
@@ -914,6 +918,7 @@ void TMapDoc::OnSaveDocument(const std::string& pathName)
     _m_pathName = pathName;
     SetModifiedFlag(false);
     _m_lastSaveTime = platform::milliseconds();
+    deleteAutosave();
 }
 
 // Swap the map with the newest one undo can restore. The document is

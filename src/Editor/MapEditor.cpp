@@ -113,11 +113,6 @@ TMapEditorApp::TMapEditorApp()
     onStates(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1, &TMapEditorApp::OnUpdateFileRecent);
 }
 
-TMapEditorApp::~TMapEditorApp()
-{
-    SOptions::save();
-}
-
 void TMapEditorApp::InitInstance(const std::string& pathName)
 {
     if (!pathName.empty())
@@ -293,6 +288,7 @@ void TMapEditorApp::OnToolsOptions()
     TMapDoc::setSpecialTileFrequency(dlg.getSpecialTileFrequency());
     if (dlg.getBRepaint())
         OnToolsRepaintMap();
+    SOptions::save();
 }
 
 // Turning the object animation off resets the objects to their first
@@ -303,6 +299,7 @@ void TMapEditorApp::OnViewObjectAnimation()
     SOptions::setAnimation(bAnimation);
     if (!bAnimation)
         TMapView::resetAnimation();
+    SOptions::save();
     else if (!SOptions::kCycling)
         _m_animationTime = platform::milliseconds();
 }
@@ -318,6 +315,7 @@ void TMapEditorApp::OnViewTerrainAnimation()
     SOptions::setCycling(bCycling);
     if (bCycling && !SOptions::kAnimation)
         _m_animationTime = platform::milliseconds();
+    SOptions::save();
 }
 
 void TMapEditorApp::OnUpdateViewTerrainAnimation(dialogs::CommandState& state)
@@ -331,6 +329,7 @@ void TMapEditorApp::OnViewGrid()
     SOptions::setGrid(bGrid);
     TMapView::setViewGrid(bGrid);
 }
+    SOptions::save();
 
 void TMapEditorApp::OnUpdateViewGrid(dialogs::CommandState& state)
 {
@@ -343,6 +342,7 @@ void TMapEditorApp::OnViewPassability()
     SOptions::setPassability(bPassability);
     TMapView::setViewPassability(bPassability);
 }
+    SOptions::save();
 
 void TMapEditorApp::OnUpdateViewPassability(dialogs::CommandState& state)
 {
@@ -354,6 +354,7 @@ void TMapEditorApp::_setZoom(i32 zoom)
     SOptions::setZoom(zoom);
     TMapView::setZoom(TZoom(zoom));
 }
+    SOptions::save();
 
 void TMapEditorApp::OnViewZoomIn()
 {
