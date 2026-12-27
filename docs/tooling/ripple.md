@@ -74,8 +74,9 @@ exists. `[[edge]]` joins two branches with a `kind`:
 | `mirror` | decomp -> SoD | cherry-picks of the decomp commits that touch what the two share, each with a `(from Complete <hash>)` line |
 | `none` | decomp -- Loki | nothing: Loki shares engine source but is not kept in step; reported only |
 
-An export or merge edge lists its checks, each run in a fresh checkout
-of the result:
+A merge edge can list the files that describe a branch as `own`: the
+downstream branch keeps its version of them ([merge](#merge)). An export or
+merge edge lists its checks, each run in a fresh checkout of the result:
 
 ```toml
 [[edge.check]]
@@ -254,6 +255,12 @@ is a fast-forward and requires passing checks in the same run.
   file, commit, and repeat the ripple command. The engine's
   [notes](https://github.com/sushi-shi/homm3-decomp/blob/engine-complete-4.0/docs/integer-types.md)
   explain the script.
+- **Files that differ on purpose.** `README.md` and `AGENTS.md` describe their
+  own branch, so the edge lists them as `own` and the receiving branch keeps its
+  version, also where Git would merge the two without a conflict. The command
+  says when the upstream changed one of them: carry over by hand what applies.
+  `fixed_ints.py merge` does not know this rule. After it, and before
+  `git commit`, run `git checkout HEAD -- README.md AGENTS.md`.
 - **Failed check.** The checkout and merge stay local for inspection.
   Correct the problem on the branch that owns it and run the step again.
 

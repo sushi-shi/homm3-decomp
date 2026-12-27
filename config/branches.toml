@@ -11,7 +11,8 @@
 # A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
 # An edge's kind says how its downstream branch takes the upstream's work:
 #   export  generated from the upstream (`homm3 clean --publish`)
-#   merge   merges the upstream tip
+#   merge   merges the upstream tip. `own` lists the files that describe a branch:
+#           the downstream branch keeps its version of them
 #   mirror  cherry-picks the upstream commits that touch what the two share
 #   none    shares history but is not kept in step; reported only
 # A check runs in a fresh checkout of the result: `run` is the command
@@ -92,6 +93,7 @@ run = ["nix", "run", ".", "--", "all"]
 from = "source"
 to = "engine"
 kind = "merge"
+own = ["README.md", "AGENTS.md"]
 
 # Check that the game and both editors still build as the engine evolves.
 # Only the generated source above must reproduce the original game link.
@@ -103,6 +105,7 @@ run = ["nix", "run", ".", "--", "all"]
 from = "engine"
 to = "new-world"
 kind = "merge"
+own = ["README.md", "AGENTS.md"]
 
 [[edge.check]]
 name = "New World build"

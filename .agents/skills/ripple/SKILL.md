@@ -77,6 +77,9 @@ New World's implementations in `build/ripple/merge-new-world`. Never replace
 a whole branch with the exported tree. Commit the resolution in that
 checkout and repeat the same command for the checks and push.
 
+The receiving branch keeps its `README.md` and `AGENTS.md`. When the command
+says that the upstream changed one, carry over by hand what applies.
+
 ## Never
 
 - Edit or commit to `source-complete-4.0` by hand.

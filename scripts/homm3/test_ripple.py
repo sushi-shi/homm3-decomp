@@ -51,6 +51,7 @@ run = ["true"]
 from = "source"
 to = "engine"
 kind = "merge"
+own = ["README.md"]
 [[edge.check]]
 name = "engine build"
 run = ["true"]
@@ -482,6 +483,36 @@ class MergeTests(Repo):
             ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
                          log=self.log(), runner=passed)
 
+    def readmes(self, source, engine):
+        """A README on both branches: `source` changes it after engine made it its own."""
+        lines = "".join(f"{number}\n" for number in range(20))
+        git(self.root, "checkout", "-q", "source-complete-4.0")
+        self.commit("A README", {"README.md": lines})
+        git(self.root, "checkout", "-q", "engine-complete-4.0")
+        git(self.root, "merge", "-q", "--no-edit", "source-complete-4.0")
+        self.commit("A manual engine README", {"README.md": engine(lines)})
+        git(self.root, "checkout", "-q", "source-complete-4.0")
+        self.commit("Another README and code", {"README.md": source(lines), "new.cpp": "new\n"})
+        git(self.root, "checkout", "-q", "decomp-complete-4.0")
+        log = self.log()
+        rc = ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
+                          log=log, runner=passed)
+        self.assertEqual(rc, 0, log.out.text())
+        self.assertEqual(git(self.root, "show", "engine-complete-4.0:README.md") + "\n",
+                         engine(lines))
+        self.assertEqual(git(self.root, "show", "engine-complete-4.0:new.cpp"), "new")
+        self.assertIn("engine-complete-4.0 keeps its own README.md", log.out.text())
+        parents = git(self.root, "rev-list", "--parents", "-1", "engine-complete-4.0").split()
+        self.assertEqual(len(parents), 3)
+        self.assertNotIn("#", git(self.root, "log", "-1", "--format=%B", "engine-complete-4.0"))
+
+    def test_the_receiving_branch_keeps_its_own_files(self):
+        """Where Git would merge them without a conflict and have parts of both."""
+        self.readmes(lambda lines: "source\n" + lines, lambda lines: lines + "engine\n")
+
+    def test_a_conflict_in_an_own_file_does_not_stop_the_merge(self):
+        self.readmes(lambda lines: "source\n" + lines, lambda lines: "engine\n" + lines)
+
     def test_failed_check_keeps_the_merge_local(self):
         self.export(self.commit("more", {"src/Game/a.cpp": "a2\n"}), "int y;\n")
         before = git(self.origin, "rev-parse", "engine-complete-4.0")
@@ -581,6 +612,7 @@ class ConfigTests(unittest.TestCase):
             checks = graph.edge_into(key, "merge").checks
             self.assertTrue(any(c.needs is None for c in checks))
             self.assertFalse(any(c.sha256 for c in checks))
+            self.assertEqual(graph.edge_into(key, "merge").own, ("README.md", "AGENTS.md"))
         # Chinese SoD is finished: nothing is carried to it.
         with self.assertRaises(ripple.RippleError):
             graph.edge_into("decomp-sod-chs-3.1", "mirror")
@@ -594,6 +626,11 @@ class ConfigTests(unittest.TestCase):
         graph = ripple.load(CONFIG)
         with self.assertRaisesRegex(ripple.RippleError, "by mirror, not merge"):
             graph.edge_into("sod", "merge")
+        with self.assertRaisesRegex(ripple.RippleError, "nothing is carried to decomp-loki-1.0"):
+            graph.edge_into("loki", "merge")
+        with self.assertRaisesRegex(ripple.RippleError, "`own` belongs to a merge edge"):
+            ripple.load('[branch.a]\nref = "a"\n[branch.b]\nref = "b"\n'
+                        '[[edge]]\nfrom = "a"\nto = "b"\nkind = "export"\nown = ["x"]\n')
         with self.assertRaisesRegex(ripple.RippleError, "planned"):
             graph.edge_into("era", "merge")
 
