@@ -955,6 +955,9 @@ PROJECT_FILES = (
 # Copied verbatim: third-party SDK headers and zlib keep their own comments,
 # which carry their licence notices.
 VERBATIM_TREES = ("vendor",)
+# Copied as they are and never compiled: what the makers of Complete's maps
+# wrote, as text (maps/README.md).
+CONTENT_TREES = ("maps",)
 
 
 def link_dead_code(text: str, files: dict[str, str]) -> str:
@@ -1244,6 +1247,8 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
     for tree in VERBATIM_TREES:
         shutil.copytree(repo / tree, out_root / tree, dirs_exist_ok=True,
                         ignore=_skip_reconstructed(repo))
+    for tree in CONTENT_TREES:
+        shutil.copytree(repo / tree, out_root / tree)
     for source, target in PROJECT_FILES:
         shutil.copyfile(repo / source, out_root / target)
     write_guide(repo, out_root, result.files)

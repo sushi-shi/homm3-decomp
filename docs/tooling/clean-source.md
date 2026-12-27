@@ -39,7 +39,8 @@ the game (`config/units.toml`), the map editor and the campaign editor
 unit's source through the image's include roots after the passes below.
 The three resource scripts (`homm3.build.resources.SCRIPTS`) are cleaned
 like sources. `vendor/` is copied verbatim (its licence notices are
-comments), with the project `LICENSE`, a generated `README.md` and
+comments) and so is `maps/` (the texts of
+Complete's maps, `CONTENT_TREES`), with the project `LICENSE`, a generated `README.md` and
 `.gitignore`, the [reader's guide](../../scripts/homm3/clean/project/docs/README.md)
 and the build descriptions of [Building the tree](#building-the-tree).
 The guide lives under `scripts/homm3/clean/project/docs/`. Its Markdown
