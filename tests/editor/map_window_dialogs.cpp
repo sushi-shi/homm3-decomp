@@ -229,6 +229,7 @@ void autosave(dialogs::WindowPainter& window)
         session.then([&] {
             checkSame(map_test::unpackedBytes(*map_test::load(kMap)), session.bytes(), "the recovered map");
             check(session.doc().getPathName().empty(), "has no name");
+            check(session.doc().IsModified() == (HOMM3_FIX_BUGS != 0), "counts as changed only with the fix");
             platform::deleteFile(kAutosave);
             TMapDoc::setAutosaveInterval(1);
             platform::sleep(61000);

@@ -107,13 +107,14 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
 
-## Map editor
+## Editors
 
-The fix is in the [editor's model](editors.md#the-map-editors-model).
+These are in the [map editor and the campaign editor](editors.md).
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Obstacles | Save a map, paint an area with the obstacle tool and [fill it](../src/Editor/MapDoc.cpp). | The map does not count as changed, and closing it asks nothing. | The map counts as changed. |
+| Recovered map | Start the map editor after a crash, let it [recover the autosaved map](../src/Editor/MapDoc.cpp) and close it. | The map does not count as changed. The editor asks nothing and deletes the autosave file, the only one that has the map. | The map counts as changed. |
 
 ## Always fixed here
 

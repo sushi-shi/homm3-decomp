@@ -897,10 +897,17 @@ void TMapDoc::OnOpenDocument(const std::string& pathName)
 }
 
 // The recovered map has no name yet, like a new one.
+//
+// Retail bug: It does not count as modified, although only the autosave file
+// has it. The editor closes it without the question whether to save it, and
+// deletes that file.
 void TMapDoc::recoverAutosave()
 {
     OnOpenDocument(_m_autosavePathName);
     _m_pathName.erase();
+#if HOMM3_FIX_BUGS
+    SetModifiedFlag(true);
+#endif
 }
 
 void TMapDoc::OnSaveDocument(const std::string& pathName)
