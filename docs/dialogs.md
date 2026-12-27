@@ -26,6 +26,8 @@ the font and Dear ImGui come from.
 | [Dialog.h](../include/Dialogs/Dialog.h) | `Dialog`, `Page`, `Sheet` and `messageBox` |
 | [MainWindow.h](../include/Dialogs/MainWindow.h) | `MainWindow`, `Menu`, `Toolbar`, `StatusBar`, `CommandTarget` and `runContextMenu` |
 | [Desktop.h](../include/Dialogs/Desktop.h) | `Desktop`, what is on the screen, and `Painter`, who shows it |
+| [FileDialog.h](../include/Dialogs/FileDialog.h) | `askForFile`, for the path of a file to open or to save |
+| [Unicode.h](../include/Dialogs/Unicode.h) | Texts of a code page as UTF-8, and back |
 | [Resources.h](../include/Dialogs/Resources.h) | The rows of the tables |
 | [Layout.h](../include/Dialogs/Layout.h) | Line breaks, captions, sorting, and `misfits`, the captions that do not fit |
 | [Script.h](../include/Dialogs/Script.h) | The scripted player of the tests |
@@ -49,6 +51,7 @@ the font and Dear ImGui come from.
 | `Gauge` | `Slider`, `Progress` | a number within a range |
 | `Control` | `Group`, `Line` | a frame with a caption, a separator |
 | `Toolbar` | in tables of their own | the buttons of commands |
+| `View` | in no table | a picture that the program draws, with scroll bars: the middle of the main window |
 
 These are the kinds the editors use, with what they use of them. Their
 lists select one item at a time and hold all their items, so there is no list
@@ -114,6 +117,18 @@ one. The browser build can do the same, as the game's own loops do there
 ([porting](porting.md)). A long piece of work shows its progress in a dialog
 that `open()` shows, with `Desktop::refresh()` for each picture.
 
+**A file** is asked for with `askForFile`, which also waits. On Windows and the
+Mac, and on a Linux desktop that has one, the system's own dialog opens. Where
+there is none the library shows a dialog of its own, with a list of the folder
+and a name to type. The scripted player gets this one too. Paths are the
+system's, in UTF-8; `textOfPath` makes a text of one, and
+[platform::gamePathOf](../include/Platform/File.h) a path for the game's code.
+
+**The main window** shows one `View` between its bars, `setView`. A class
+derives from it, gives it a picture with `setImage`, and hears of the pointer
+in the pixels of that picture, wherever it is scrolled:
+[CampaignMapWnd.cpp](../src/CampaignEditor/CampaignMapWnd.cpp).
+
 **The focus** is the library's. An edit's dialog hears that the edit lost the
 focus before it hears of the click that took it. The Enter key presses the
 OK button, which counts as such a click, so the edit is heard first there
@@ -150,6 +165,7 @@ yet. A sorted list has the letters with accents after Z.
 | `ON_CBN_SELCHANGE`, `ON_LBN_SELCHANGE`, `TCN_SELCHANGE`, `TVN_SELCHANGED`, `LVN_ITEMCHANGED` | `onSelect` |
 | `ON_CLBN_CHKCHANGE` | `onCheck` |
 | `ON_EN_KILLFOCUS`, `ON_BN_KILLFOCUS`, `ON_BN_SETFOCUS` | `onFocusLost`, `onFocusLost`, `onFocus` |
+| `while (x.GetItemData(i) != value) i++;` and `x.SetCurSel(i)` | `x.select(x.itemWith(value))`; nothing is selected for a value that the list does not offer, where MFC's program never stopped |
 | `UDN_DELTAPOS`, with `*pResult = 1` to refuse | `onStep`, `false` to refuse |
 | `OnVKeyToItem`, `-2` for a key it took; `LVN_KEYDOWN` | `onKey`, `true` for it |
 | `LVN_COLUMNCLICK` | `onColumnClick` |
@@ -167,10 +183,23 @@ yet. A sorted list has the letters with accents after Z.
 | `GetCheck`, `SetCheck` | `check`, `setCheck`; with the item first in a check list |
 | `LimitText`, `SetRange`, `SetPos`, `GetPos` | `setLimit`, `setRange`, `setPosition`, `position` |
 | `ModifyStyle(0, ES_NUMBER)` of a combo's edit | `setDigitsOnly(true)` |
+| `InsertString(-1, text)` | `insert(count(), text)` |
+| `CFileDialog` | `askForFile(question)` |
+| `ON_COMMAND_RANGE`, `ON_UPDATE_COMMAND_UI_RANGE` | `onCommands`, `onStates`; `state.hidden = true` leaves an item out |
+| `CWnd` with `OnPaint`, `OnLButtonDown`, `OnHScroll` | `View`, `setImage`, `onPress`; it scrolls by itself |
 | `AfxMessageBox(text, MB_YESNO \| MB_ICONQUESTION)` | `messageBox(text, title, Buttons::YesNo, Sign::Question)` |
 | `ON_COMMAND`, `ON_UPDATE_COMMAND_UI` | `onCommand`, `onState` of a `CommandTarget` |
 | `pCmdUI->Enable(b)`, `SetCheck(b)`, `SetRadio(b)`, `SetText(s)` | `state.enabled = b`, `checked`, `isChoice`, `text` |
 | `CMenu::TrackPopupMenu` | `runContextMenu(menu)` |
+
+The [campaign editor](../src/CampaignEditor) is written this way. Its
+[starting options page](../src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp)
+and [bonus dialog](../src/CampaignEditor/EditStartingBonusDlg.cpp) have panels that
+take each other's place. There the panels are created and placed in `onInit`,
+from the last to the first, because `placeAt` puts each right behind the frame.
+MFC created them before the dialog had its controls. A handler registered in the
+constructor hears nothing before `onInit`, so a flag such as `_m_bInitialized` goes
+unless another object asks for it.
 
 An event is told as MFC told it. An edit of one line tells of a change that the
 program makes, one of several lines does not; `select` of a tree and of a
@@ -185,7 +214,8 @@ Windows returned -1; the index -1, for "nothing is selected", still returns
 [tools/dialog_tables.py](../tools/dialog_tables.py) made the tables from the
 two resource scripts, `MapEditor.rc` and `CampaignEditor.rc`: 152 dialogs, 67
 of them panels, with 1,250 controls, 4 menus, 2 tables of shortcuts, 9
-toolbars and 4 strings. From now on they are edited by hand, and the scripts
+toolbars and 4 strings. Five Help buttons of the campaign editor have gone
+since. From now on they are edited by hand, and the scripts
 go. The ids keep the names of `resource.h`;
 [StandardIds.h](../include/Dialogs/StandardIds.h) has those that MFC defined.
 
@@ -243,7 +273,7 @@ SDL_VIDEODRIVER=dummy $gallery map --misfits    # captions that do not fit
 
 | Test | Checks |
 | --- | --- |
-| `dialogs` | every dialog of both editors laid out: all controls inside it, none over another that it left free in the table; dialogs, sheets, panels, questions and the main window run by a script, without a window |
-| `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs |
+| `dialogs` | every dialog of both editors laid out: all controls inside it, none over another that it left free in the table; dialogs, sheets, panels, questions, files and the main window run by a script, without a window |
+| `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs and in the view |
 | `dialog_captions_map`, `dialog_captions_campaign` | with `HOMM3_DATA`: the captions of the installed game fit their controls |
 | `dialog_tables` | the tool that made the tables |

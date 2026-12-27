@@ -17,9 +17,9 @@ code and preserve the on-disk field widths when porting save readers.
   `nix run . -- all`: the game for Linux and for Windows.
   When `tools/Cargo.toml` is present, publication also runs the Rust
   workspace tests.
-- The map editor and the campaign editor are being rewritten without MFC,
-  for every system. Their sources stay in `src/Editor` and
-  `src/CampaignEditor`, and are compiled again part by part. Keep the names
+- The campaign editor (`src/CampaignEditor`) needs neither MFC nor Windows.
+  The map editor is being rewritten in the same way. Its sources stay in
+  `src/Editor` and are compiled again part by part. Keep the names
   of files, classes and functions, so that fixes of the engine branch, which
   builds the original editors, still fit. Do not bring back MFC or a build
   with VC6: all sources are C++17 for Clang.

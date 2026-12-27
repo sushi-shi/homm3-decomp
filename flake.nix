@@ -191,10 +191,10 @@
         '';
       };
 
-      # The game alone, built in the store. Its symbols stay, so that a
-      # crash report's backtrace names the game's functions.
-      heroes3 = pkgs.clangStdenv.mkDerivation {
-        pname = "heroes3";
+      # One program alone, built in the store. Its symbols stay, so that a
+      # crash report's backtrace names the program's functions.
+      linuxProgram = { pname, target, file }: pkgs.clangStdenv.mkDerivation {
+        inherit pname;
         version = "new-world";
         src = linuxSource;
         nativeBuildInputs = linuxTools;
@@ -203,12 +203,14 @@
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
-        ninjaFlags = [ "Heroes3" ];
+        ninjaFlags = [ target ];
         dontStrip = true;
         installPhase = ''
-          install -Dm755 Game/heroes3 "$out/bin/heroes3"
+          install -Dm755 -t "$out/bin" ${file}
         '';
       };
+      heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
+      campaignEditor = linuxProgram { pname = "h3ccmped"; target = "CampaignEditor"; file = "CampaignEditor/h3ccmped"; };
 
       # --- Windows (docs/porting.md) -----------------------------------------
       #
@@ -293,7 +295,7 @@
           cmake --build build -j"$NIX_BUILD_CORES"
           runHook postBuild
         '';
-        outputs = [ "out" "tests" ];
+        outputs = [ "out" "campaignEditor" "tests" ];
         dontStrip = true;
         dontFixup = true;
         # A library that is not Windows' own would be a "missing DLL" on the
@@ -302,9 +304,10 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
           mkdir -p "$tests/bin"
           cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
-          for program in "$out"/bin/*.exe "$tests"/bin/*.exe; do
+          for program in "$out"/bin/*.exe "$campaignEditor"/bin/*.exe "$tests"/bin/*.exe; do
             for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
               case $dll in
                 advapi32.dll | bcrypt.dll | cfgmgr32.dll | gdi32.dll | hid.dll | imm32.dll | kernel32.dll \
@@ -456,14 +459,14 @@
         '';
       };
 
-      # `nix run .`: the game for Linux and for Windows, both built in the
-      # store from this tree. Publication runs it with `all`, which means
-      # the same.
+      # `nix run .`: the game and the campaign editor for Linux and for
+      # Windows, built in the store from this tree. Publication runs it with
+      # `all`, which means the same.
       both = pkgs.writeShellApplication {
         name = "homm3-build";
         text = ''
           if [ "$#" -gt 1 ] || [ "''${1:-all}" != all ]; then
-            echo "usage: nix run . [-- all]    the game for Linux and for Windows" >&2
+            echo "usage: nix run . [-- all]    the game and the campaign editor for Linux and for Windows" >&2
             exit 2
           fi
           if [ ! -f CMakePresets.json ] || [ ! -d src/Game ]; then
@@ -471,15 +474,20 @@
             exit 2
           fi
           mkdir -p build/windows
-          install -m755 "${windows}/bin/Heroes III.exe" build/windows/
+          install -m755 "${windows}/bin/Heroes III.exe" \
+            "${windows.campaignEditor}/bin/Heroes III Campaign Editor.exe" build/windows/
           echo "Built ${heroes3}/bin/heroes3 (nix run .#play)"
+          echo "Built ${campaignEditor}/bin/h3ccmped (nix run .#campaign-editor)"
           echo "Built build/windows/Heroes III.exe"
+          echo "Built build/windows/Heroes III Campaign Editor.exe"
         '';
       };
     in {
       packages.${system} = {
         default = both;
         inherit linux wasm heroes3 windows play feel;
+        campaign-editor = campaignEditor;
+        campaign-editor-windows = windows.campaignEditor;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
@@ -490,6 +498,7 @@
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
+        campaign-editor = { type = "app"; program = "${campaignEditor}/bin/h3ccmped"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
       };
 

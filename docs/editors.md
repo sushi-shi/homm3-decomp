@@ -2,7 +2,9 @@
 
 Both editors are being rewritten so that they need neither MFC nor Windows
 ([porting](porting.md)). The original dialogs, rules and names stay; what goes is
-MFC and Windows below them.
+MFC and Windows below them. The [campaign editor](#the-campaign-editor) is a
+program again, on Linux and Windows. The Mac's build has it too, but nobody has
+tried that yet. The map editor is not one yet.
 
 ## Where their pictures and words come from
 
@@ -189,14 +191,93 @@ the editors are English in every language. To translate them:
   (`ResourceManager::SelectLanguageArchive`), and to show the words in the
   pack's code page.
 
+## The campaign editor
+
+It makes and changes campaigns: which map is played in which region, what must be
+won before, the prologues and epilogues, what the heroes keep, and what the
+player can choose at the start.
+
+```sh
+nix run .#campaign-editor                   # Linux, with a new campaign
+nix run .#campaign-editor -- Mine.h3c       # with that one
+nix build .#campaign-editor-windows         # result-campaignEditor/bin/Heroes III Campaign Editor.exe
+cmake --build --preset linux --target CampaignEditor    # build/linux/CampaignEditor/h3ccmped
+h3ccmped Mine.h3c --save-picture mine.png   # a picture of its window, which then closes
+```
+
+The builds for the [Mac](porting.md#the-mac) and for
+[Windows without Nix](porting.md#windows) make it with the game.
+
+It finds the installed game as the game does, by `HOMM3_DATA`, by the last
+choice or in the usual places, and otherwise asks for its folder. Campaigns are
+saved in `Maps` of the player's folder, where the game offers them. The game's
+own campaigns are inside its archives, and the editor cannot open them there.
+`HOMM3_USER_DATA` names another player's folder.
+
+```text
+ CampaignEditor.cpp     the start, and the commands New, Open and recent files
+   MainFrame.cpp        menu, toolbar, status bar
+     CampaignView.cpp     the properties of the campaign and of a scenario
+       CampaignMapWnd.cpp   the map: a click selects a region
+   CampaignDoc.cpp      the open campaign: Save, export, import
+                        *Dlg.cpp, *Page.cpp, ScenarioPropsSheet.cpp   dialogs
+                        Resources/                                    their tables
+```
+
+All commands, dialogs and windows of the original are there but these:
+
+- **Help.** Windows Help is gone, and with it the Help buttons, the F1 key and
+  "Help Topics".
+- **File types.** The editor does not make itself the program that opens `.h3c`
+  files. It opens one that is dropped on its window or named on the command line.
+
+### Differences from the original
+
+- The dialogs open inside the editor's window, so that is larger than the map.
+- The files of scenario maps are refreshed from and exported to `Maps` as long
+  as no campaign was opened from another folder. The original took the
+  current folder of Windows, which is the same one.
+- A map of `Maps` that is exported again does not replace the installed one. It
+  goes to the player's folder.
+- A campaign can have a movie, an artifact or a hero that the lists do not offer,
+  if another program made it. Its dialog then shows nothing for it, and OK keeps it.
+  The original stopped responding.
+- A campaign with a number that no table of the editor has, such as artifact 200,
+  is refused as damaged. The original read beyond the table, and could crash.
+- An "&" in the name of a map is shown.
+
+One campaign was compared with the original running under Wine: the part of the
+map that the original's window shows is the same pixel by pixel, and the five
+pages of one scenario show the same contents.
+
+### Kept as it was
+
+- **Cancel opens a new campaign.** Open another campaign while this one has
+  changes, and press Cancel at the question whether to save it. The editor
+  asks again, and any other answer than a second Cancel opens a new campaign.
+- **Recent files.** A file that is gone stays in the list. One that the player
+  chose, and then did not open because of that question, leaves it.
+- **A file that cannot be opened** leaves a new campaign, not the one that was
+  open before.
+
+### Its tests
+
+Run them with `ctest -R campaign_app`. All need `HOMM3_DATA` and none a display.
+
+| Test | What it checks |
+| --- | --- |
+| `campaign_app_unchanged` | Each of the 27 campaigns is opened, and OK is pressed in its properties, on every page of every scenario and in the dialog of every starting option. The saved file must be the same, byte for byte once unpacked. There is no exception: the lists offer every value that the campaigns have. |
+| `campaign_app_edits` | The same campaigns are changed through the controls: every field of the dialogs, each of the eight kinds of bonus, crossover choices, starting heroes and prerequisites. The file is saved, loaded again and compared with a campaign that got the same changes without the dialogs. With Cancel in place of OK nothing may change. |
+| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files |
+| `campaign_app_window` | The window on SDL's dummy screen: clicks on regions, menus, shortcuts, tips, and every dialog drawn with real data. Started by hand with a second folder, it writes a picture of each there. |
+
 ## The campaign editor's model
 
 See also [campaign files](formats/campaigns.md) and [text exports](formats/editor-text.md).
 
 The library `CampaignModel`
 ([Model.cmake](../src/CampaignEditor/Model.cmake)) is built with the game on
-every system. It opens no window and asks no questions. The windows and
-dialogs are still the MFC sources, which nothing compiles.
+every system. It opens no window and asks no questions.
 
 | Source | Contents |
 | --- | --- |
@@ -247,7 +328,7 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
 | `editor_campaign_edits` | In each campaign every scenario is taken out and put back, a map is added to each empty region, and every map is replaced by every other one of the campaign. The starting options must fit the new map, and after the changes are undone the file must be the same. The texts go out to a file and come back. |
 | `editor_campaign_formats` | Campaigns of versions 3, 5 and 6, written byte by byte in the test, with every kind of starting option and bonus; campaigns cut short; other versions; damaged maps, and maps that nobody can play. |
 
-### Differences from the original
+### Differences of its files
 
 - A damaged file is reported like any other file that is no campaign or no
   map. The original could end or stop responding.
