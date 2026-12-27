@@ -20,6 +20,8 @@ sdl=3.4.8
 sdl_sha256=e9fff7467fb60f037e6708da18b25560649e4c63edc2a69bb871b960d9cbfbba
 ffmpeg=8.1
 ffmpeg_sha256=b072aed6871998cce9b36e7774033105ca29e33632be5b6347f3206898e0756a
+imgui=1.93.1
+imgui_sha256=ab054563b427b32d3096a1bd975813d355aaabecfeb537f13cfda9d1dedfe2af
 export MACOSX_DEPLOYMENT_TARGET=11.0
 
 architectures=("$(uname -m)")
@@ -85,16 +87,19 @@ build_ffmpeg() {
 }
 
 # A finished build of the same versions is used again.
-stamp="SDL $sdl, FFmpeg $ffmpeg"
+stamp="SDL $sdl, FFmpeg $ffmpeg, Dear ImGui $imgui"
 if [ "$(cat "$libraries/versions" 2> /dev/null)" != "$stamp" ]; then
   rm -rf "$libraries"
   mkdir -p "$libraries"
   build_ffmpeg
   build_sdl
+  # The editors' dialogs compile Dear ImGui from its source.
+  source_of "https://github.com/ocornut/imgui/archive/refs/tags/v$imgui.tar.gz" "$imgui_sha256"
+  mv "$work/imgui-$imgui" "$libraries/imgui"
   echo "$stamp" > "$libraries/versions"
 fi
 
-cmake --preset mac -DHOMM3_LIBRARIES="$libraries" \
+cmake --preset mac -DHOMM3_LIBRARIES="$libraries" -DHOMM3_IMGUI="$libraries/imgui" \
   -DCMAKE_OSX_ARCHITECTURES="$(IFS=';'; echo "${architectures[*]}")"
 cmake --build --preset mac "$@"
 echo "Built $PWD/build/mac/Game/Heroes III.app"

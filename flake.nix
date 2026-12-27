@@ -21,6 +21,13 @@
       # The game's window, input, sound and movies.
       librariesOf = host: [ host.sdl3 host.ffmpeg-headless ];
       linuxLibraries = librariesOf pkgs;
+      # Dear ImGui paints the editors' dialogs (docs/dialogs.md). It is
+      # compiled with them from this source. nixpkgs has 1.91.4 here, which
+      # does not break the long lines of an edit yet.
+      imgui = pkgs.fetchzip {
+        url = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz";
+        hash = "sha256-CuEeHIhNvUYhIEgsRDHHt0e1scO8dcBkoWnP6sL4wdg=";
+      };
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
       linuxBuild = preset: host: pkgs.writeShellApplication {
@@ -34,6 +41,7 @@
           export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
           # The game is built without overflow checks, as it was (cmake/game.cmake).
           export NIX_HARDENING_ENABLE="${linuxHardening}"
+          export HOMM3_IMGUI=${imgui}
           export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake --preset ${preset}
           cmake --build --preset ${preset} "$@"
@@ -173,6 +181,7 @@
         src = linuxSource;
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
+        HOMM3_IMGUI = imgui;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
@@ -190,6 +199,7 @@
         src = linuxSource;
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
+        HOMM3_IMGUI = imgui;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
@@ -268,6 +278,7 @@
         version = "new-world";
         src = linuxSource;
         nativeBuildInputs = linuxTools ++ [ llvmMingw ];
+        HOMM3_IMGUI = imgui;
         configurePhase = ''
           runHook preConfigure
           cmake -S . -B build -G Ninja \
@@ -292,7 +303,7 @@
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
           mkdir -p "$tests/bin"
-          cp build/tests/*.exe "$tests/bin/"
+          cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
           for program in "$out"/bin/*.exe "$tests"/bin/*.exe; do
             for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
               case $dll in
@@ -491,6 +502,7 @@
           name = "homm3-linux";
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
+          HOMM3_IMGUI = imgui;
           hardeningDisable = [ "fortify" "stackprotector" ];
         };
         # tests/feel by hand.
