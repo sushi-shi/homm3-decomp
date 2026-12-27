@@ -296,7 +296,7 @@ void Dialog::stepRadio(Button& from, i32 step)
 
 Button* Dialog::defaultButton() const
 {
-    if (m_focus && m_focus->kind() == Kind::PushButton)
+    if (m_focus && m_focus->kind() == Kind::PushButton && m_focus->isUsable())
         return static_cast<Button*>(m_focus);
     for (Control* control : usableControls())
         if (control->kind() == Kind::PushButton && control->has(kDefault))

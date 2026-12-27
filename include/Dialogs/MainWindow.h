@@ -5,7 +5,7 @@
 //     | File  Edit  View              |   Menu
 //     | [ ][ ][ ] | [ ][ ]            |   Toolbar, one row each
 //     | +---------------------------+ |
-//     | | contents()                | |
+//     | | View                      | |
 //     | +---------------------------+ |
 //     | the command under the pointer |   StatusBar
 //     +-------------------------------+
@@ -25,6 +25,8 @@ struct CommandState {
     bool isChoice = false;
     // Instead of the menu item's text, if not empty.
     std::string text;
+    // Leaves the item out of the menu for now.
+    bool hidden = false;
 };
 
 // Something that carries out commands: the view, the document, the program.
@@ -37,12 +39,27 @@ public:
     {
         m_commands[command] = [self = static_cast<Self*>(this), handler] { (self->*handler)(); };
     }
+    // One handler for the commands from first to last, which it is told.
+    template <class Self>
+    void onCommands(i32 first, i32 last, void (Self::*handler)(i32 command))
+    {
+        for (i32 command = first; command <= last; ++command)
+            m_commands[command] = [self = static_cast<Self*>(this), handler, command] { (self->*handler)(command); };
+    }
     template <class Self>
     void onState(i32 command, void (Self::*handler)(CommandState& state))
     {
         m_states[command] = [self = static_cast<Self*>(this), handler](CommandState& state) {
             (self->*handler)(state);
         };
+    }
+    template <class Self>
+    void onStates(i32 first, i32 last, void (Self::*handler)(i32 command, CommandState& state))
+    {
+        for (i32 command = first; command <= last; ++command)
+            m_states[command] = [self = static_cast<Self*>(this), handler, command](CommandState& state) {
+                (self->*handler)(command, state);
+            };
     }
 
 private:
@@ -135,12 +152,16 @@ public:
     void run();
     void close() { m_open = false; }
 
-    const std::string& title() const { return m_title; }
+    // Shown as it is at the moment.
+    virtual std::string title() const { return m_title; }
     void setTitle(const std::string& title) { m_title = title; }
     Menu& menu() { return m_menu; }
     Toolbar& addToolbar(i32 id);
     const std::vector<std::unique_ptr<Toolbar>>& toolbars() const { return m_toolbars; }
     StatusBar& statusBar() { return m_statusBar; }
+    // What the window shows between its bars. The view stays its owner's.
+    void setView(View& view) { m_view = &view; }
+    View* view() const { return m_view; }
 
     // Who carries out the commands, asked in this order, the main window
     // itself last.
@@ -155,6 +176,8 @@ public:
     virtual std::string tip(i32) const { return {}; }
     // Whether the window may close: a chance to save.
     virtual bool onClose() { return true; }
+    // The player's: a file let go over the window, by its path (Dialogs/FileDialog.h).
+    virtual void onFileDropped(const std::string&) {}
 
     // The player's: a shortcut of the program.
     void pressKey(KeyPress press);
@@ -167,6 +190,7 @@ private:
     const ShortcutsTemplate& m_shortcuts;
     std::vector<std::unique_ptr<Toolbar>> m_toolbars;
     StatusBar m_statusBar;
+    View* m_view = nullptr;
     std::vector<CommandTarget*> m_targets;
     bool m_open = false;
 };

@@ -169,6 +169,41 @@ private:
     u32 m_version = 0;
 };
 
+// A picture in its own size that the program draws and the player points at, as
+// in the middle of the main window. Where there is less room it scrolls:
+//
+//     +-----------------+-+
+//     | the part of the |^|     The player's come with the pixel of the
+//     | picture that is | |     picture under the pointer, wherever it is
+//     | in sight        |v|     scrolled.
+//     +-----------------+-+
+//     |<               >| |
+//     +-----------------+-+
+class View : public Control {
+public:
+    View();
+
+    const Image& image() const { return m_image; }
+    // Changes with the picture.
+    u32 version() const { return m_version; }
+
+    // What the pointer says over a pixel, "" for nothing.
+    virtual std::string tip(i32, i32) const { return {}; }
+
+    // The player's: the left button goes down, the second time soon after the
+    // first, and a click with the right button.
+    virtual void onPress(i32, i32) {}
+    virtual void onDoublePress(i32, i32) {}
+    virtual void onRightClick(i32, i32) {}
+
+protected:
+    void setImage(Image image);
+
+private:
+    Image m_image;
+    u32 m_version = 0;
+};
+
 class Edit : public Control {
 public:
     explicit Edit(const ControlTemplate& shape);
@@ -243,6 +278,8 @@ public:
     intptr_t itemData(i32 index) const;
     void setItemData(i32 index, intptr_t data);
     i32 selected() const { return m_selected; }
+    // The first item with a number, -1 for none.
+    i32 itemWith(intptr_t data) const;
     // Does not tell the dialog, as the player's choose() does.
     virtual void select(i32 index);
 
@@ -313,6 +350,8 @@ public:
     const std::vector<i32>& tabStops() const { return m_tabStops; }
     // Of a list with kColumns, in pixels.
     void setColumnWidth(i32 width) { m_columnWidth = width; }
+    // The width inside the frame, which the columns share.
+    i32 innerWidth() const { return rect().width - 2; }
     i32 columnWidth() const { return m_columnWidth; }
     // How many items are in sight above one another.
     i32 rowsInSight() const;

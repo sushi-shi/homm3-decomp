@@ -25,6 +25,10 @@ public:
     // The buttons of a toolbar from a point on, in rows of a width; returns
     // the height they take.
     float paintToolbar(Toolbar& toolbar, ImVec2 origin, float width);
+    // The picture of the main window's view in an area, scrolled.
+    void paintView(View& view, const Area& area, bool usable);
+    // Where the last picture had the view's own, on the window.
+    Rect placeOfView() const { return m_viewPlace; }
     // What the player did since the last call.
     std::vector<Action> takeActions();
     void act(Dialog* window, std::function<void()> run) { m_actions.push_back({ window, std::move(run) }); }
@@ -102,6 +106,7 @@ private:
     bool m_front = false;
     bool m_listOpen = false;
     i32 m_pointed = 0;
+    Rect m_viewPlace;
 };
 
 }

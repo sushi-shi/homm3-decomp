@@ -6,11 +6,9 @@
 #include "Dialogs/WindowPainter.h"
 #include "EditCreatureStackDlg.h"
 #include "Editor/Resources.h"
-#include "check.h"
+#include "Hand.h"
 
 #include <SDL3/SDL.h>
-
-#include <deque>
 
 using namespace dialogs;
 
@@ -18,113 +16,9 @@ namespace {
 
 std::string g_folder;
 
-// Sends events before the pictures of a window painter. A step waits until
-// the window has followed the one before it.
-class Hand : public Painter {
-public:
-    explicit Hand(WindowPainter& window) : m_window(window)
-    {
-        SDL_Window** windows = SDL_GetWindows(nullptr);
-        m_id = SDL_GetWindowID(windows[0]);
-        SDL_free(windows);
-    }
-
-    void then(std::function<void()> step) { m_steps.push_back(std::move(step)); }
-    bool isDone() const { return m_steps.empty(); }
-
-    void point(SDL_FPoint at)
-    {
-        SDL_Event event{};
-        event.type = SDL_EVENT_MOUSE_MOTION;
-        event.motion.windowID = m_id;
-        event.motion.x = at.x;
-        event.motion.y = at.y;
-        SDL_PushEvent(&event);
-        m_at = at;
-    }
-
-    void button(bool down)
-    {
-        SDL_Event event{};
-        event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
-        event.button.windowID = m_id;
-        event.button.button = SDL_BUTTON_LEFT;
-        event.button.down = down;
-        event.button.x = m_at.x;
-        event.button.y = m_at.y;
-        SDL_PushEvent(&event);
-    }
-
-    // A click on a point of a control, counted from its middle.
-    void click(const Control& control, float right = 0, float down = 0)
-    {
-        const Rect place = m_window.placeOf(control);
-        click({ static_cast<float>(place.x) + static_cast<float>(place.width) / 2 + right,
-                static_cast<float>(place.y) + static_cast<float>(place.height) / 2 + down });
-    }
-
-    void click(SDL_FPoint at)
-    {
-        point(at);
-        button(true);
-        button(false);
-    }
-
-    void key(SDL_Keycode code, SDL_Keymod modifiers = SDL_KMOD_NONE)
-    {
-        for (const bool down : { true, false }) {
-            SDL_Event event{};
-            event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-            event.key.windowID = m_id;
-            event.key.key = code;
-            event.key.scancode = SDL_GetScancodeFromKey(code, nullptr);
-            event.key.mod = down ? modifiers : SDL_KMOD_NONE;
-            event.key.down = down;
-            SDL_PushEvent(&event);
-        }
-    }
-
-    void text(const char* utf8)
-    {
-        SDL_Event event{};
-        event.type = SDL_EVENT_TEXT_INPUT;
-        event.text.windowID = m_id;
-        event.text.text = utf8;
-        SDL_PushEvent(&event);
-    }
-
-    // Of the last picture, if there is a folder for them.
-    void save(const char* name)
-    {
-        if (!g_folder.empty())
-            check(m_window.savePicture(g_folder + "/" + name + ".png"), std::string("the picture of ") + name);
-    }
-
-    std::vector<Action> paint(Desktop& desktop, bool) override
-    {
-        if (++m_pictures % 8 == 0) {
-            if (m_steps.empty())
-                throw std::logic_error("the steps are over, and a dialog still waits");
-            const std::function<void()> step = std::move(m_steps.front());
-            m_steps.pop_front();
-            step();
-        }
-        return m_window.paint(desktop, false);
-    }
-
-    i32 textWidth(const std::string& text) override { return m_window.textWidth(text); }
-
-private:
-    WindowPainter& m_window;
-    SDL_WindowID m_id;
-    SDL_FPoint m_at{};
-    std::deque<std::function<void()>> m_steps;
-    i32 m_pictures = 0;
-};
-
 void checkCreatureStack(WindowPainter& window)
 {
-    Hand hand(window);
+    Hand hand(window, g_folder);
     const Desktop desktop(hand, kMapEditorResources);
     std::bitset<kNumCreatureTypes> allowed;
     allowed.set();
@@ -210,7 +104,7 @@ private:
 
 void checkTexts(WindowPainter& window)
 {
-    Hand hand(window);
+    Hand hand(window, g_folder);
     Desktop desktop(hand, kMapEditorResources);
     desktop.setCodePage(1251);
     TextsDialog dialog;
@@ -268,7 +162,7 @@ public:
 
 void checkSheet(WindowPainter& window)
 {
-    Hand hand(window);
+    Hand hand(window, g_folder);
     const Desktop desktop(hand, kMapEditorResources);
     Sheet sheet("Map Specifications");
     SheetPage general(IDD_MAP_SPECS_GENERAL, "General");
@@ -321,6 +215,22 @@ void checkSheet(WindowPainter& window)
     check(hand.isDone(), "after every step");
 }
 
+// A picture larger than the window, which notes what the player does on it.
+class PictureView : public View {
+public:
+    PictureView()
+    {
+        setImage({ 1200, 900, std::vector<u32>(1200 * 900, 0xFF00FF00u) });
+    }
+
+    std::string tip(i32 x, i32) const override { return x < 600 ? "left" : ""; }
+    void onPress(i32 x, i32 y) override { m_notes += "press " + std::to_string(x) + " " + std::to_string(y) + ", "; }
+    void onDoublePress(i32 x, i32) override { m_notes += "twice " + std::to_string(x) + ", "; }
+    void onRightClick(i32 x, i32) override { m_notes += "right " + std::to_string(x) + ", "; }
+
+    std::string m_notes;
+};
+
 class EditorWindow : public MainWindow {
 public:
     EditorWindow() : MainWindow("Editor", IDR_MAINFRAME, IDR_MAINFRAME)
@@ -333,8 +243,11 @@ public:
         addToolbar(IDR_MAINFRAME);
     }
 
+    void onFileDropped(const std::string& path) override { m_dropped = path; }
+
     i32 m_new = 0;
     i32 m_saved = 0;
+    std::string m_dropped;
 
 private:
     void OnFileNew() { ++m_new; }
@@ -343,9 +256,48 @@ private:
 
 void checkMainWindow(WindowPainter& window)
 {
-    Hand hand(window);
+    Hand hand(window, g_folder);
     Desktop desktop(hand, kMapEditorResources);
     EditorWindow editor;
+    PictureView view;
+    editor.setView(view);
+    hand.then([&] { hand.click(view, 30, 40); });
+    hand.then([&] {
+        checkEqual(std::exchange(view.m_notes, {}), "press 30 40, ", "a click on a pixel of the view");
+        hand.click(view, 31, 40, SDL_BUTTON_RIGHT);
+    });
+    hand.then([&] {
+        checkEqual(std::exchange(view.m_notes, {}), "right 31, ", "and one with the right button");
+        hand.wheel(-3);
+    });
+    hand.then([&] {
+        const Rect place = window.placeOf(view);
+        check(place.width == 1200 && place.y < 0, "the wheel scrolls it");
+        hand.click(view, 300, 600);
+    });
+    hand.then([&] {
+        checkEqual(std::exchange(view.m_notes, {}), "press 300 600, ", "and the pixels scroll along");
+        // Not the second click of that one.
+        SDL_Delay(400);
+        hand.click(view, 301, 600);
+        hand.click(view, 301, 600);
+    });
+    hand.then([&] {
+        checkEqual(std::exchange(view.m_notes, {}), "press 301 600, press 301 600, twice 301, ", "a double click");
+        SDL_Event event{};
+        event.type = SDL_EVENT_DROP_FILE;
+        event.drop.data = "/maps/Gem.h3c";
+        SDL_PushEvent(&event);
+    });
+    hand.then([&] {
+        checkEqual(editor.m_dropped, "/maps/Gem.h3c", "a file can be let go over the window");
+        messageBox("Is it here?", "View");
+    });
+    hand.then([&] { hand.click(view, 700, 300); });
+    hand.then([&] {
+        check(view.m_notes.empty(), "under a question the view cannot be used");
+        hand.key(SDLK_RETURN);
+    });
     hand.then([&] { hand.click({ 20, 12 }); });
     hand.then([&] {
         hand.save("menu");
@@ -401,6 +353,8 @@ int main(int argc, char** argv)
 {
     if (argc > 1)
         g_folder = argv[1];
+    // Never on the screen of the person who runs the tests.
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     const std::unique_ptr<WindowPainter> window = openWindow("Dialogs", 1000, 700);
     checkCreatureStack(*window);
     checkTexts(*window);

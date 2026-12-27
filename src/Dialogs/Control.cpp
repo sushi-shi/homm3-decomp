@@ -181,6 +181,16 @@ void Picture::setImage(Image image)
     ++m_version;
 }
 
+// --- View --------------------------------------------------------------------
+
+View::View() : Control({ Kind::View, 0, {}, 0, "" }) {}
+
+void View::setImage(Image image)
+{
+    m_image = std::move(image);
+    ++m_version;
+}
+
 // --- Edit --------------------------------------------------------------------
 
 Edit::Edit(const ControlTemplate& shape) : Control(shape), m_readOnly((shape.style & kReadOnly) != 0) {}
@@ -338,6 +348,7 @@ std::unique_ptr<Control> makeControl(const ControlTemplate& shape)
     case Kind::Symbol:
     case Kind::Panel:
     case Kind::Toolbar:
+    case Kind::View:
         break;
     }
     return std::make_unique<Control>(shape);

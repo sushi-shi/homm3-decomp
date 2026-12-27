@@ -26,6 +26,8 @@ struct Caption {
     i32 underlined = -1;
 };
 Caption captionOf(const std::string& text);
+// The caption that shows a text as it is, with each "&" in it.
+std::string captionShowing(const std::string& text);
 // The letter as an upper case one, or 0.
 i32 mnemonicOf(const std::string& text);
 

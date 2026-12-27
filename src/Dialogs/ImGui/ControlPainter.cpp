@@ -204,6 +204,7 @@ void ControlPainter::paintControl(Control& control, ImVec2 origin)
         paintSymbol(control, area);
         break;
     case Kind::Panel:
+    case Kind::View:
         break;
     }
 }
@@ -260,6 +261,7 @@ void ControlPainter::paintBox(const Area& area, i32 state, bool usable, bool hov
 void ControlPainter::paintButton(Button& button, const Area& area)
 {
     const bool usable = button.isUsable();
+    const bool focused = usable && m_front && button.hasFocus();
     const Touch touch = this->touch(button, area);
     if (touch.clicked)
         act(m_window, [&button] { button.click(); });
@@ -271,7 +273,7 @@ void ControlPainter::paintButton(Button& button, const Area& area)
         fill(area, !usable ? ImU32{ color::Off } : touch.held ? ImU32{ color::ButtonHeld }
                    : touch.hovered ? ImU32{ color::ButtonHovered } : ImU32{ color::Button }, scaled(4));
         frame(area, isDefault ? ImU32{ color::Accent } : borderColor(usable), scaled(4));
-        if (m_front && button.hasFocus())
+        if (focused)
             frame(shrunk(area, 2), color::Accent, scaled(3));
         drawCaption(padded(area, kPadding, kPadding), button.text(), { textColor(usable), 0.5f });
         return;
@@ -298,10 +300,10 @@ void ControlPainter::paintButton(Button& button, const Area& area)
         drawLines(text, button.text(), { textColor(usable) });
     else
         drawCaption(text, button.text(), { textColor(usable) });
-    if (m_front && button.hasFocus() && button.text().empty()) {
+    if (focused && button.text().empty()) {
         frame({ { box.from.x - scaled(2), box.from.y - scaled(2) }, { box.to.x + scaled(2), box.to.y + scaled(2) } },
               color::Accent, scaled(3));
-    } else if (m_front && button.hasFocus()) {
+    } else if (focused) {
         const float width = std::min(text.width(), widthOf(toUtf8(captionOf(button.text()).text)));
         frame({ { text.from.x - scaled(2), area.from.y }, { text.from.x + width + scaled(2), area.to.y } }, color::Accent,
               scaled(2));
@@ -839,6 +841,48 @@ float ControlPainter::paintToolbar(Toolbar& toolbar, ImVec2 origin, float width)
         ++number;
     }
     return at.y + height - origin.y;
+}
+
+// --- The view ------------------------------------------------------------------------------------------
+
+//     +------------------+
+//     |   +----------+   |     In the middle where there is more room than
+//     |   | picture  |   |     picture, and scrolled where there is less.
+//     |   +----------+   |
+//     +------------------+
+void ControlPainter::paintView(View& view, const Area& area, bool usable)
+{
+    fill(area, color::Off);
+    const ImVec2 size(scaled(view.image().width), scaled(view.image().height));
+    ImGui::SetCursorScreenPos(area.from);
+    ImGui::SetNextWindowContentSize(size);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 });
+    ImGui::BeginChild("##view", { area.width(), area.height() }, 0,
+                      ImGuiWindowFlags_HorizontalScrollbar | (usable ? 0 : ImGuiWindowFlags_NoInputs));
+    ImGui::PopStyleVar();
+    const ImVec2 room = ImGui::GetCurrentWindow()->InnerRect.GetSize();
+    ImVec2 corner = ImGui::GetCursorScreenPos();
+    corner.x += std::floor(std::max(0.0f, (room.x - size.x) / 2));
+    corner.y += std::floor(std::max(0.0f, (room.y - size.y) / 2));
+    const Area place{ corner, { corner.x + size.x, corner.y + size.y } };
+    m_viewPlace = { static_cast<i32>(corner.x), static_cast<i32>(corner.y), static_cast<i32>(size.x), static_cast<i32>(size.y) };
+    ImGui::GetWindowDrawList()->AddImage(texture(view, view.image(), view.version()), place.from, place.to);
+    if (usable) {
+        const ImVec2 pointer = ImGui::GetIO().MousePos;
+        const i32 x = static_cast<i32>((pointer.x - corner.x) / g_scale);
+        const i32 y = static_cast<i32>((pointer.y - corner.y) / g_scale);
+        const Touch touch = this->touch("##picture", place, true);
+        if (touch.pressed)
+            act(nullptr, [&view, x, y] { view.onPress(x, y); });
+        if (touch.twice)
+            act(nullptr, [&view, x, y] { view.onDoublePress(x, y); });
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+            act(nullptr, [&view, x, y] { view.onRightClick(x, y); });
+        const std::string tip = touch.hovered ? view.tip(x, y) : std::string();
+        if (!tip.empty())
+            ImGui::SetItemTooltip("%s", toUtf8(tip).c_str());
+    }
+    ImGui::EndChild();
 }
 
 }
