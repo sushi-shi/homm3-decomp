@@ -269,6 +269,16 @@ branch can fix some of them with a build option. A second page lists
   changed after you fill an area with obstacles. Close the editor right away,
   and it does not ask whether to save. (`OnToolsObstaclesPlace`,
   [MapView.cpp](../src/Editor/MapView.cpp))
+- **A recovered map can be lost without a question.** After a crash the map
+  editor offers to recover the map that it had saved by itself. That map does not
+  count as changed. Closing the editor asks nothing and deletes the only file that
+  has it. (`OnNewDocument`, [MapDoc.cpp](../src/Editor/MapDoc.cpp))
+- **Cancel does not always keep the open map or campaign.** If it has changes and
+  you open another file, both editors ask whether to save it. After Cancel they
+  ask again, and any answer but a second Cancel opens a new map or campaign. The
+  same happens if the file cannot be opened. (`OpenDocumentFile`,
+  [MapEditor.cpp](../src/Editor/MapEditor.cpp),
+  [CampaignEditor.cpp](../src/CampaignEditor/CampaignEditor.cpp))
 - **Another owner for a town or a hero undoes other settings of the map.**
   Random dwellings that take the type of a random town are no longer linked to
   it, and quests to defeat the hero are cleared. If you choose the old owner

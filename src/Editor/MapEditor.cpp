@@ -166,6 +166,10 @@ CDocument* TMapDocTemplate::CreateNewDocument()
 // A new map asks for its parameters first, except the one the editor
 // starts with, before any document exists. A map that fails to open leaves
 // a new map in its place.
+//
+// Retail bug: Cancel at the question whether to save the open map counts as a
+// map that fails to open. The editor asks again, and any answer but a second
+// Cancel opens a new map.
 VA(0x0045c2ea, 0x40)
 CDocument* TMapDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
 {

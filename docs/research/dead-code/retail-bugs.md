@@ -29,8 +29,9 @@ This was reading, not playing. The table marks a verdict `medium` where the
 code allows the mistake but its effect depends on the screen, a network game,
 the contents of memory or a rare order of events.
 
-Added on 27 December 2026: 19 mistakes of the map and campaign editors that
-only a map maker sees. Each was done in the original editors, not only read.
+Added on 27 December 2026: 22 mistakes of the map and campaign editors that
+only a map maker sees. 19 were done in the original editors, not only read. The
+other three are read from the code: a recovered map and the two about Cancel.
 
 ### Not mistakes after all
 

@@ -1091,6 +1091,9 @@ TMapDoc::~TMapDoc()
 // map is a random map when one was asked for and could be made, else an
 // empty map of all water, with all rock underground. The painting
 // operations' updates are held back while the map is made.
+//
+// Retail bug: the recovered map does not count as modified. Closing it asks
+// nothing and deletes the autosave file, the only one that has the map.
 VA(0x0045f329, 0x204)
 BOOL TMapDoc::OnNewDocument()
 {

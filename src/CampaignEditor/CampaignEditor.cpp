@@ -182,6 +182,11 @@ BOOL TCampaignDocTemplate::GetDocString(CString& rString, enum DocStringIndex in
     }
 }
 
+// A campaign that fails to open leaves a new campaign in its place.
+//
+// Retail bug: Cancel at the question whether to save the open campaign counts
+// as a campaign that fails to open. The editor asks again, and any answer but a
+// second Cancel opens a new campaign.
 VA(0x00403d50, 0x3c)
 CDocument* TCampaignDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
 {
