@@ -41,9 +41,8 @@ behind `HOMM3_FIX_BUGS`, which is off by default, and into that branch's
 refactoring and work on the platforms. There the game is one program for
 Windows, Linux, the Mac and the browser: SDL3 and FFmpeg took the place of
 DirectDraw and the sound and movie libraries. The same click on the adventure
-map should still select the same tile and issue the same order. The two editors
-are still MFC programs for Windows, and network games do not work in it.
-`HOMM3_FIX_BUGS` turns the fixes of original bugs on there too.
+map should still select the same tile and issue the same order. Network games do
+not work in it yet. `HOMM3_FIX_BUGS` turns the fixes of original bugs on there too.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
