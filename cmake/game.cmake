@@ -5,9 +5,6 @@
 # Emscripten's, whose wasm32 is a 32-bit little-endian target too.
 include(CTest)
 
-if(HOMM3_CXX17)
-  message(FATAL_ERROR "HOMM3_CXX17 is for the editors (HOMM3_EDITORS=ON). Use a separate build directory.")
-endif()
 if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   message(FATAL_ERROR "These builds need GCC or Clang, not ${CMAKE_CXX_COMPILER_ID}.")
 endif()
@@ -15,7 +12,7 @@ endif()
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build configuration" FORCE)
 endif()
-# HOMM3_ASSERTIONS decides NDEBUG, as it does for the editors.
+# HOMM3_ASSERTIONS decides NDEBUG.
 foreach(language C CXX)
   foreach(configuration RELEASE RELWITHDEBINFO MINSIZEREL)
     string(REPLACE "-DNDEBUG" "" CMAKE_${language}_FLAGS_${configuration}
@@ -26,7 +23,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Shared headers and libraries use the same setting as the editors.
+# Every library uses the same setting.
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
