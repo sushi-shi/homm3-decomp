@@ -80,7 +80,9 @@ public:
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
-        SDL_SetRenderVSync(m_renderer, 1);
+        // A picture that nobody sees need not wait for a screen.
+        if (isOnScreen())
+            SDL_SetRenderVSync(m_renderer, 1);
         ImGui::CreateContext();
         setUp();
         ImGui_ImplSDL3_InitForSDLRenderer(m_window, m_renderer);
@@ -143,7 +145,8 @@ public:
         countClicks();
         m_controls->beginFrame();
         m_places.clear();
-        if (desktop.mainWindow())
+        m_hasMainWindow = desktop.mainWindow() != nullptr;
+        if (m_hasMainWindow)
             paintMainWindow(desktop, *desktop.mainWindow());
         for (size_t place = 0; place < desktop.dialogs().size(); ++place)
             if (desktop.dialogs()[place]->isVisible())
@@ -310,7 +313,10 @@ private:
     {
         const float density = SDL_GetWindowPixelDensity(m_window);
         SDL_SetRenderScale(m_renderer, density, density);
-        SDL_SetRenderDrawColor(m_renderer, 0x8E, 0x98, 0xA3, 0xFF);
+        // The main window fills all of it.
+        const ImU32 ground = m_hasMainWindow ? ImU32{ color::Window } : ImU32{ 0xFFA3988E };
+        SDL_SetRenderDrawColor(m_renderer, static_cast<Uint8>(ground), static_cast<Uint8>(ground >> 8),
+                               static_cast<Uint8>(ground >> 16), 0xFF);
         SDL_RenderClear(m_renderer);
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer);
     }
@@ -513,7 +519,8 @@ private:
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 });
         ImGui::Begin("###main", nullptr,
-                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings
+                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoMove
+                         | ImGuiWindowFlags_NoSavedSettings
                          | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoNavInputs
                          | (usable ? 0 : ImGuiWindowFlags_NoInputs));
         ImGui::PopStyleVar(3);
@@ -776,6 +783,7 @@ private:
     std::deque<i32> m_clicks;
     // Those of the last key that went down.
     u32 m_keyModifiers = 0;
+    bool m_hasMainWindow = false;
     bool m_menuOpen = false;
     i32 m_pointedCommand = 0;
     const Menu* m_contextShown = nullptr;

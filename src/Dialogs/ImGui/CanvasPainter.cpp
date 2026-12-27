@@ -15,7 +15,12 @@ public:
     {
     }
 
-    void fill(const Rect& area, u32 color) override { paint::fill(placed(area, m_origin), color); }
+    void fill(const Rect& rect, u32 color) override
+    {
+        const Area area = placed(rect, m_origin);
+        Fill fill{ m_painter.m_renderer, color, { area.from.x, area.from.y, area.width(), area.height() } };
+        ImGui::GetWindowDrawList()->AddCallback(fillArea, &fill, sizeof(fill));
+    }
 
     void picture(Point at, const u16* pixels, i32 width, i32 height, i32 pitch, u32 version) override
     {
@@ -60,23 +65,44 @@ public:
     }
 
 private:
-    // A picture goes to the screen as it is. Dear ImGui would draw it as two
-    // triangles, and SDL without a graphics card leaves out those of a picture
-    // as large as the map's.
+    // A picture and an area of one color go to the screen as they are. Dear
+    // ImGui would draw them as two triangles with a texture. Without a graphics
+    // card SDL needs longer for those than for all the rest, and it leaves out
+    // those of a picture as large as the map's.
     struct Copy {
         SDL_Renderer* renderer;
         SDL_Texture* texture;
         SDL_FRect place;
     };
 
+    struct Fill {
+        SDL_Renderer* renderer;
+        u32 color;
+        SDL_FRect place;
+    };
+
+    static void clipTo(SDL_Renderer* renderer, const ImVec4& clip)
+    {
+        const SDL_Rect part{ static_cast<int>(clip.x), static_cast<int>(clip.y), static_cast<int>(clip.z - clip.x),
+                             static_cast<int>(clip.w - clip.y) };
+        SDL_SetRenderClipRect(renderer, &part);
+    }
+
     static void copyTexture(const ImDrawList*, const ImDrawCmd* command)
     {
         const Copy& copy = *static_cast<const Copy*>(command->UserCallbackData);
-        const ImVec4& clip = command->ClipRect;
-        const SDL_Rect part{ static_cast<int>(clip.x), static_cast<int>(clip.y), static_cast<int>(clip.z - clip.x),
-                             static_cast<int>(clip.w - clip.y) };
-        SDL_SetRenderClipRect(copy.renderer, &part);
+        clipTo(copy.renderer, command->ClipRect);
         SDL_RenderTexture(copy.renderer, copy.texture, nullptr, &copy.place);
+    }
+
+    static void fillArea(const ImDrawList*, const ImDrawCmd* command)
+    {
+        const Fill& fill = *static_cast<const Fill*>(command->UserCallbackData);
+        clipTo(fill.renderer, command->ClipRect);
+        SDL_SetRenderDrawBlendMode(fill.renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(fill.renderer, static_cast<Uint8>(fill.color), static_cast<Uint8>(fill.color >> 8),
+                               static_cast<Uint8>(fill.color >> 16), static_cast<Uint8>(fill.color >> 24));
+        SDL_RenderFillRect(fill.renderer, &fill.place);
     }
 
     ControlPainter& m_painter;
