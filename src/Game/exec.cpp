@@ -4,6 +4,7 @@
 #include "adventuremapwindow.h"
 #include "basemgr.h"
 #include "focus.h"
+#include "gamepad.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -225,6 +226,7 @@ void executive::MainLoop()
     i32 told = 0;
     while (!done) {
         Process1WindowsMessage();
+        CarryOutScroll();
         if (!TellMenuPointer(gpWindowManager->GetTopWindow(), told, execMessage))
             execMessage = gpInputManager->GetEvent();
         dispatch = 1;

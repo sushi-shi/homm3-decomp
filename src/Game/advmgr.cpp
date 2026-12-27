@@ -1,4 +1,5 @@
 #include "terrain.h"
+#include "gamepad.h"
 #include "text.h"
 #include "objnames.h"
 #include "includes.h"
@@ -1309,6 +1310,8 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_ESCAPE:
+        if (GoesBackOnly(msg))
+            break;
         VideoPause();
         NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
         VideoResume();
@@ -7400,7 +7403,12 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
     if (bChangeMouse)
         gpMouseManager->SetPointer(iDir + ADV_SCROLL_POINTER,
                                    mouseManager::ADVENTURE_SET);
+    MoveMapOrigin(newMapOriginX, newMapOriginY);
+}
 
+// Shows the map from another square, no further than its edges.
+void advManager::MoveMapOrigin(i32 newMapOriginX, i32 newMapOriginY)
+{
     if (newMapOriginX < -HERO_VIEW_TILE_X)
         newMapOriginX = -HERO_VIEW_TILE_X;
     if (newMapOriginX > MAP_WIDTH - 1 - HERO_VIEW_TILE_X)
@@ -7450,6 +7458,8 @@ void advManager::CheckScreenScroll()
             direction = MAP_DIRECTION_SOUTH;
         }
     }
+    if (ScrollsByStick())
+        direction = MAP_DIRECTION_NONE;
     if (direction != MAP_DIRECTION_NONE) {
         u32 curTime = GameTime::Get();
         if (curTime - iLastScrollTime >= scrollIntervalMs) {

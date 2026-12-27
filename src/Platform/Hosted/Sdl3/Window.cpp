@@ -4,6 +4,7 @@
 #include "Platform/Focus.h"
 #include "Platform/Window.h"
 
+#include "../Controls.h"
 #include "../Focus.h"
 #include "../Host.h"
 #include "../InputReplay.h"
@@ -429,35 +430,19 @@ void toGame(const ReplayAction& action)
         host::advanceClock(static_cast<std::uint32_t>(action.seconds));
         break;
     case ReplayAction::Kind::Date:
+    // Those of a gamepad end in focus::take.
+    case ReplayAction::Kind::FocusStart:
+    case ReplayAction::Kind::Scroll:
+    case ReplayAction::Kind::Gamepad:
         break;
     }
 }
 
-// One action of a replay or of the host's input. The focus takes its keys out
-// (Focus.h); another place or a click of the mouse ends it.
+// One action of a replay or of the host's input. Only the main task may ask
+// the game's windows.
 void apply(const ReplayAction& action)
 {
-    // Only the main task may ask the game's windows.
-    const bool asks = host::currentTask() == host::kMainTask;
-    switch (action.kind) {
-    case ReplayAction::Kind::Move:
-        // A mouse that is only touched stays where the pointer is drawn.
-        if (focusLeads && drawnPointer.held && action.x == drawnPointer.x && action.y == drawnPointer.y)
-            return;
-        [[fallthrough]];
-    case ReplayAction::Kind::LeftDown:
-    case ReplayAction::Kind::RightDown:
-        focus::leave();
-        break;
-    case ReplayAction::Kind::KeyDown:
-    case ReplayAction::Kind::KeyUp:
-        if (asks && focus::key(action, toGame))
-            return;
-        break;
-    default:
-        break;
-    }
-    toGame(action);
+    focus::take(action, host::currentTask() == host::kMainTask, toGame);
 }
 
 // A replay that is also recorded gives its actions as the host's input
@@ -559,9 +544,28 @@ ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
 // pump, so that even what the game reads from uninitialized memory
 // repeats.
 const std::uint64_t kEventInterval = 1000000;  // nanoseconds
+const std::uint64_t kGamepadInterval = 4000000;
+bool g_hasGamepads = false;
+
+// After the mouse, which takes the lead from a gamepad. While moves wait for a
+// recording the game's pointer is not where the last one put it.
+void gamepadInput(bool mouse)
+{
+    static std::uint64_t s_next = 0;
+    static bool s_mouse = false;
+    s_mouse = s_mouse || mouse;
+    const std::uint64_t now = SDL_GetTicksNS();
+    if (!g_hasGamepads || g_replay || host::currentTask() != host::kMainTask || now < s_next
+        || (g_recording && !g_recording->pending.empty()))
+        return;
+    s_next = now + kGamepadInterval;
+    controls::poll(s_mouse, hostInput);
+    s_mouse = false;
+}
 
 void hostEvents()
 {
+    bool mouse = false;
     static bool closing = false;
     static std::uint64_t last = 0;
     if (!g_replay) {
@@ -625,6 +629,7 @@ void hostEvents()
         case SDL_EVENT_MOUSE_MOTION:
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP: {
+            mouse = true;
             // Render coordinates are the 800x600 screen's; outside the
             // letterboxed picture they hold to its edge. The pointer is at
             // the centre of its window pixel, which shows the game's pixel
@@ -656,6 +661,7 @@ void hostEvents()
             break;
         }
     }
+    gamepadInput(mouse);
 }
 
 // Reads a script, compressed or not. A recording cut short by a crash
@@ -730,6 +736,10 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
         return false;
     }
     g_sdlVideo = true;
+    // A replay has what the gamepad did.
+    g_hasGamepads = !g_replay && controls::startDevices();
+    if (g_hasGamepads)
+        controls::start();
     return true;
 }
 

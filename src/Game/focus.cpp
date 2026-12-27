@@ -1,7 +1,9 @@
 // What the windows hold for a player without a mouse (Platform/Focus.h).
 #include "focus.h"
+#include "focusitems.h"
 
 #include "Platform/Focus.h"
+#include "Platform/Gamepad.h"
 
 #include "adventuremapwindow.h"
 #include "adventureoptionswindow.h"
@@ -21,6 +23,7 @@
 #include "customcampaignwindow.h"
 #include "dialogbox.h"
 #include "game.h"
+#include "gamepad.h"
 #include "gametypewindow.h"
 #include "hero.h"
 #include "hiscore.h"
@@ -1393,7 +1396,8 @@ bool TellMenuPointer(const heroWindow* window, i32& told, message& msg)
     // A town takes the outline away with each press, and with what it opens.
     if (window && isTown(*window) && msg.id != MESSAGE_NONE && msg.id != MESSAGE_MOUSE_MOVE)
         told = 0;
-    if (!platform::focusLeads || told >= 2 || !window
+    const bool leads = platform::focusLeads || platform::gamepad == platform::Gamepad::Leads;
+    if (!leads || told >= 2 || !window
         || !(isMenu(*window) || isTown(*window) || dynamic_cast<const TCampaignWindow*>(window)))
         return false;
     i32 x = -SCREEN_WIDTH;
@@ -1415,4 +1419,48 @@ bool PointerDrawnApart(i32& x, i32& y)
     x = platform::drawnPointer.x & ~1;
     y = platform::drawnPointer.y;
     return true;
+}
+
+namespace focusitems {
+
+bool offered()
+{
+    return focusWindow() != NULL;
+}
+
+const widget* clicked(const heroWindow& window, i32 x, i32 y)
+{
+    return clickedWidget(window, x, y);
+}
+
+bool takesClicks(const widget* found)
+{
+    return ::takesClicks(found);
+}
+
+bool isChosen(heroWindow& window, i32 x, i32 y)
+{
+    const Choice choice = freeChoice(window);
+    return choice.chosen >= 0 && contains(choice.items[choice.chosen], x - window.x, y - window.y);
+}
+
+const widget* chosenRow(heroWindow& window)
+{
+    return rowsOf(window).chosenItem();
+}
+
+platform::FocusStep stepOnField(i32 x, i32 y, i32 dx, i32 dy)
+{
+    return isBattle() ? stepInBattle(x, y, dx, dy) : platform::FocusStep();
+}
+
+platform::FocusStep attackFrom(i32 x, i32 y, float dx, float dy)
+{
+    const i32 hex = isBattle() && combatManager::InCombatArea(x, y) ? gpCombatManager->GetGridIndex(x, y) : -1;
+    if (!inField(hex) || !gpCombatManager->cell[hex].HasArmy())
+        return {};
+    const Place place = hexSide(combatManager::GridX(hex), combatManager::GridY(hex), dx, dy);
+    return pointAt(place.x, place.y);
+}
+
 }

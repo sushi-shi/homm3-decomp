@@ -3,6 +3,7 @@
 #include "Host.h"
 #include "InputReplay.h"
 #include "Platform/Focus.h"
+#include "Platform/Gamepad.h"
 #include "Platform/Window.h"
 #include "Window.h"
 
@@ -72,6 +73,9 @@ void moveTo(const FocusStep& step, const Give& give)
 enum class Pressed { Nothing, Click, Key };
 Pressed g_pressed = Pressed::Nothing;
 std::string g_pressedKey;
+
+// The right button is down on the focused thing, whose description is shown.
+bool g_describes = false;
 
 // The last step was a key for a list.
 bool g_movedList = false;
@@ -170,7 +174,7 @@ void leave()
 void keep(const Give& give)
 {
     // A button that is down is released where it was pressed.
-    if (!focusLeads || g_pressed != Pressed::Nothing || !keepFocus || !focusFrame)
+    if (!focusLeads || g_pressed != Pressed::Nothing || g_describes || !keepFocus || !focusFrame)
         return;
     i32 x = 0;
     i32 y = 0;
@@ -280,6 +284,8 @@ bool takesKeyDown(const std::string& name, bool repeats, const Give& give)
 bool key(const ReplayAction& action, const Give& give)
 {
     const std::string& name = action.name;
+    if (action.typed == kForWindow)
+        return false;
     const bool taken = has(g_taken, name);
     if (action.kind == Kind::KeyUp) {
         remove(g_taken, name);
@@ -299,6 +305,69 @@ bool key(const ReplayAction& action, const Give& give)
     }
     g_given.push_back(name);
     return false;
+}
+
+// --- All of the input -----------------------------------------------------------
+
+namespace {
+
+bool atMouse(const ReplayAction& action)
+{
+    i32 x = 0;
+    i32 y = 0;
+    window::cursorPosition(x, y);
+    return action.x == x && action.y == y;
+}
+
+}
+
+void take(const ReplayAction& action, bool asks, const Give& toGame)
+{
+    switch (action.kind) {
+    case Kind::Move:
+        // A mouse that is only touched stays where the pointer is drawn.
+        if (focusLeads && drawnPointer.held && action.x == drawnPointer.x && action.y == drawnPointer.y)
+            return;
+        leave();
+        break;
+    case Kind::LeftDown:
+        leave();
+        break;
+    case Kind::RightDown:
+        // A gamepad asks about the focused thing.
+        g_describes = focusLeads && drawnPointer.held && atMouse(action);
+        if (!g_describes)
+            leave();
+        break;
+    case Kind::RightUp:
+        g_describes = false;
+        break;
+    case Kind::KeyDown:
+    case Kind::KeyUp:
+        if (asks && key(action, toGame))
+            return;
+        break;
+    case Kind::FocusStart:
+        if (asks)
+            start(toGame);
+        return;
+    case Kind::Scroll:
+        // What the frame marks moves away beneath it.
+        if (drawnPointer.held)
+            toGame(pointerAction(Kind::Move, drawnPointer.x, drawnPointer.y));
+        leave();
+        if (asks && scroll)
+            scroll(action.x, action.y, action.columns, action.rows);
+        return;
+    case Kind::Gamepad:
+        gamepad = action.name == "leads" ? Gamepad::Leads
+            : action.name == "rests"     ? Gamepad::Rests
+                                         : Gamepad::None;
+        return;
+    default:
+        break;
+    }
+    toGame(action);
 }
 
 // --- The frame ----------------------------------------------------------------

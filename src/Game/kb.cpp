@@ -3,6 +3,7 @@
 #include <string.h>
 #include "platform.h"
 
+#include "gamepad.h"
 #include "kb.h"
 
 #include "advmgr.h"
@@ -318,11 +319,13 @@ static void InitMainClasses()
     gpSearchArray = new searchArray;
     gpPhilAI = new philAI;
     OfferFocus(true);
+    OfferGamepad(true);
 }
 
 static void DeleteMainClasses()
 {
     OfferFocus(false);
+    OfferGamepad(false);
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;
@@ -4102,6 +4105,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+        LetEscapeClose(dialogButton);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;

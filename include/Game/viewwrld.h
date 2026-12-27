@@ -14,6 +14,10 @@ public:
     void init(type_point new_center, bool updateFlag);
     void draw_window();
     virtual i32 WindowHandler(message& msg);
+    // The pixels of one square at the scale that is shown.
+    i32 TileSize() const;
+    // Shows the map so many squares further east and south.
+    void ScrollBy(i32 columns, i32 rows);
 
     enum EOtherWidgetIDs {
         MAP_ID = 0,

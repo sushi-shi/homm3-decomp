@@ -155,6 +155,23 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
                                                : ReplayAction::Kind::Restore;
             actions.push_back(action);
             ok = true;
+        } else if (verb == "focus-start") {
+            if (parts.size() != 2)
+                return fail("this action takes nothing");
+            action.kind = ReplayAction::Kind::FocusStart;
+            actions.push_back(action);
+            ok = true;
+        } else if (verb == "scroll") {
+            if (parts.size() != 6 || !number(parts[2], action.x) || !number(parts[3], action.y)
+                || !number(parts[4], action.columns) || !number(parts[5], action.rows))
+                return fail("scroll takes x, y, columns and rows");
+            action.kind = ReplayAction::Kind::Scroll;
+            actions.push_back(action);
+            ok = true;
+        } else if (verb == "gamepad") {
+            if (parts.size() != 3 || (parts[2] != "none" && parts[2] != "rests" && parts[2] != "leads"))
+                return fail("gamepad takes none, rests or leads");
+            ok = named(ReplayAction::Kind::Gamepad);
         } else if (verb == "advance") {
             i32 amount = 0;
             if (parts.size() != 3 || !number(parts[2], amount) || amount < 0)
@@ -227,6 +244,12 @@ std::string formatAction(const ReplayAction& action)
         return line + "minimize";
     case ReplayAction::Kind::Restore:
         return line + "restore";
+    case ReplayAction::Kind::FocusStart:
+        return line + "focus-start";
+    case ReplayAction::Kind::Scroll:
+        return point("scroll") + ' ' + std::to_string(action.columns) + ' ' + std::to_string(action.rows);
+    case ReplayAction::Kind::Gamepad:
+        return named("gamepad");
     case ReplayAction::Kind::Advance:
         return line + "advance " + std::to_string(action.seconds);
     case ReplayAction::Kind::Date:

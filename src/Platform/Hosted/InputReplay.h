@@ -21,6 +21,12 @@
 //     +10 restore                    and restored
 //     +0 advance 25                  the clock moves on by itself: the time
 //                                    a recorded game spent computing
+//     +10 focus-start                a gamepad's cross gives a window's
+//                                    first thing the focus (Focus.h)
+//     +10 scroll 300 200 0 -1        a gamepad scrolls what is at 300 200 so
+//                                    many steps to the right and down
+//     +0 gamepad leads               a gamepad is used; rests, a mouse is in
+//                                    its place; none, there is none
 //     0 date 1766400000              the time of day when the clock
 //                                    starts, in seconds since 1970
 //
@@ -56,12 +62,18 @@ struct ReplayAction {
         Restore,
         Date,
         Advance,
+        FocusStart,
+        Scroll,
+        Gamepad,
     };
     std::uint32_t time = 0;
     Kind kind = Kind::Move;
     i32 x = 0;
     i32 y = 0;
-    // The key name or the screenshot name.
+    // The steps of a scroll.
+    i32 columns = 0;
+    i32 rows = 0;
+    // The key name, the screenshot name or what a gamepad does.
     std::string name;
     // The character a key-down types, in Unicode; 0 leaves it to the game.
     std::uint32_t typed = 0;

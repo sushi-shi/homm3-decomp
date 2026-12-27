@@ -917,6 +917,7 @@ public:
     void CheckDimHero();
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
+    void MoveMapOrigin(i32 newMapOriginX, i32 newMapOriginY);
     void CheckScreenScroll();
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);

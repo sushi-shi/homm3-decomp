@@ -1,5 +1,6 @@
 #include <string.h>
 #include "objnames.h"
+#include "gamepad.h"
 #include "includes.h"
 
 #include "viewwrld.h"
@@ -1214,6 +1215,8 @@ TViewWorldWindow::TViewWorldWindow()
         686, 538, 32, 32, NO_WIDGET_ID, "iam010.def", show_underground);
     m_surfaceButton = new type_func_button(
         686, 538, 32, 32, NO_WIDGET_ID, "iam003.def", show_surface);
+    SetWorldLevelKey(m_undergroundButton);
+    SetWorldLevelKey(m_surfaceButton);
     Widgets.push_back(m_undergroundButton);
     Widgets.push_back(m_surfaceButton);
 
@@ -1469,6 +1472,27 @@ void advManager::VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
             VWDrawSymbols(startX + x, startY + y, z, x, y);
     }
     DrawAdventureMapGems();
+}
+
+i32 TViewWorldWindow::TileSize() const
+{
+    return giViewWorldScale;
+}
+
+void TViewWorldWindow::ScrollBy(i32 columns, i32 rows)
+{
+    const i32 x = max(0, min(origin.x + columns, MAP_WIDTH - viewable_width));
+    const i32 y = max(0, min(origin.y + rows, MAP_HEIGHT - viewable_height));
+    if (x == origin.x && y == origin.y)
+        return;
+    origin.x = x;
+    origin.y = y;
+    gpAdvManager->UpdateRadar(origin, true, true, iVWMines, iVWHeroes,
+                              iVWTowns);
+    draw_window();
+    gpWindowManager->UpdateScreen(
+        ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
 }
 
 void TViewWorldWindow::update_view_world(message& msg)

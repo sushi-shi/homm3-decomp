@@ -3,8 +3,9 @@
 //
 //     mouse --> Move, clicks ---> leave ---+
 //     keyboard --> KeyDown, KeyUp --> key -+--> the game's mouse and keys
-//     a gamepad's cross and buttons:       |
-//         start, step, press, release -----+
+//
+// A gamepad's cross gives the arrow keys and its button Return (Controls.h),
+// so that they do what the keyboard does.
 //
 // It takes the input as it goes to the game, so that a recording holds the
 // player's own keys, and its replay moves the same focus. The host's main task
@@ -23,8 +24,13 @@ struct ReplayAction;
 
 namespace platform::focus {
 
-// Takes what the focus makes of the input: moves, left clicks and keys.
+// Takes what the focus makes of the input: moves, clicks and keys.
 using Give = std::function<void(const ReplayAction&)>;
+
+// One action of the player on its way to the game. The focus takes its keys
+// out; another place or a click of the mouse ends it. asks is false on the
+// tasks that may not ask the game's windows.
+void take(const ReplayAction& action, bool asks, const Give& toGame);
 
 // The focus begins to lead, where the window has one or is the battlefield.
 // True if it leads then.

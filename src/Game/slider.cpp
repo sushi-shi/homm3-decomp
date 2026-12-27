@@ -98,6 +98,20 @@ void slider::SetState(i32 state)
         knobPos = knobRange * currentState / (numStates - 1) + knob_start;
 }
 
+void slider::ScrollBy(i32 states)
+{
+    SetState(currentState + states);
+    if (oldState == currentState)
+        return;
+    Draw();
+    gpWindowManager->UpdateScreen(
+        parentWindow->x + x, parentWindow->y + y, width, height);
+    oldState = currentState;
+    on_state_change();
+    if (sliderFunction)
+        sliderFunction(currentState, parentWindow);
+}
+
 // The scenario text slider overrides this change notification.
 void slider::on_state_change()
 {

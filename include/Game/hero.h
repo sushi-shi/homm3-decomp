@@ -932,6 +932,8 @@ private:
 public:
     void UpdateHeroLocators();
     void SetupHeroView();
+    // The hero at that place in the list.
+    void ShowHero(i32 index);
     virtual i32 ExitDialog(struct message& msg);
 };
 
