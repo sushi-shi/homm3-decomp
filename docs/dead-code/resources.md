@@ -1,4 +1,4 @@
-# Graphics, sound, resources and image processing
+# Graphics, sound and resources
 
 [How to read these entries](README.md#reading-the-index) | [All topics](README.md#by-topic)
 
@@ -40,12 +40,12 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L701) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1659) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1725) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1745) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1764) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1776) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L694) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1652) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1718) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1738) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1757) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1769) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 
@@ -53,36 +53,3 @@
 | --- | --- | --- | --- |
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L7) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
 | [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L97) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
-
-## [vendor/victor-4.11/cover.c](../../vendor/victor-4.11/cover.c)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`covertwo`](../../vendor/victor-4.11/cover.c#L14) | Never called | SoD 3.1 | Overlays the second pixel when its mean component value exceeds a threshold. |
-
-## [vendor/victor-4.11/onebit.c](../../vendor/victor-4.11/onebit.c)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`drawRepBits_`](../../vendor/victor-4.11/onebit.c#L62) | Never called | SoD 3.1 | Writes a run of bits into a row for monochrome image decoding. |
-| [`victorClearBits`](../../vendor/victor-4.11/onebit.c#L92) | Never called | SoD 3.1 | Clears an inclusive bit range for the monochrome resampler. |
-
-## [vendor/victor-4.11/rgbtopal.c](../../vendor/victor-4.11/rgbtopal.c)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`convertpaltorgb`](../../vendor/victor-4.11/rgbtopal.c#L36) | Never called | SoD 3.1 | Expands palette indices into 24-bit pixels one row at a time. |
-| [`processPaletteColorImage`](../../vendor/victor-4.11/rgbtopal.c#L84) | Never called | SoD 3.1 | Runs an RGB operation on the selected area of a palette image and quantizes the result. |
-
-## [vendor/victor-4.11/savejpg.c](../../vendor/victor-4.11/savejpg.c)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`m_nextMarker`](../../vendor/victor-4.11/savejpg.c#L136) | Never read | SoD 3.1 | Reserves the expected JPEG restart marker. The decoder accepts any restart marker. |
-
-## [vendor/victor-4.11/wtavg.c](../../vendor/victor-4.11/wtavg.c)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`wtavgtwo`](../../vendor/victor-4.11/wtavg.c#L11) | Never called | SoD 3.1 | Blends two byte rows using complementary percentage weights. The second row can also hold the output. |
-| [`wtaverage`](../../vendor/victor-4.11/wtavg.c#L24) | Never called | SoD 3.1 | Combines two images using the requested percentage of the first image and the balance of the second. |

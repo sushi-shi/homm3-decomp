@@ -49,8 +49,8 @@ open the file linked in its heading and search for the symbol.
 | [Towns, trading and army management](towns.md) | 8 | 11 |
 | [Application, input and windows](windows.md) | 12 | 34 |
 | [Multiplayer](network.md) | 2 | 2 |
-| [Graphics, sound, resources and image processing](resources.md) | 12 | 23 |
-| Total | 73 | 199 |
+| [Graphics, sound and resources](resources.md) | 7 | 15 |
+| Total | 68 | 191 |
 
 The game no longer calls Windows on this branch ([porting](../porting.md)).
 [Removed with the platform library](removed.md) lists the unreachable code
@@ -66,8 +66,8 @@ determines what gets redrawn.
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
-| Never read | 46 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 80 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Never read | 45 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
+| Never called | 73 | There is no live path from the program in question to this routine. Unused routines can call each other. |
 | Unused | 22 | A parameter, local, field, object or result has no effective consumer here. |
 | Debug only | 22 | Debugging code, checks or supporting declarations disappear from normal play. |
 | Redundant | 20 | An earlier operation or test already establishes the same result. |

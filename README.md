@@ -74,15 +74,12 @@ A map can carry its texts in several languages.
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
-| `nix run .#vc6` | The map editor and the campaign editor, with Visual C++ 6.0: `build/src/Editor/h3maped.exe`, `build/src/CampaignEditor/h3ccmped.exe` |
-| `nix run .#cxx17` | The two editors, with Clang, in `build/cxx17` |
-| `nix run . -- all` | The Windows game and both editors |
+| `nix run .` or `nix run . -- all` | The game for Linux, in the Nix store (it prints the path), and for Windows: `build/windows/Heroes III.exe` |
 
-The game is the same code on every system. The two editors are MFC programs
-for Windows and are not ported; they build as on the
-[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build),
-and [src/Heroes3.sln](src/Heroes3.sln) opens them in
-[Visual Studio](docs/visual-studio.md) 2022 or newer.
+The game is the same code on every system. The map editor and the campaign
+editor are being rewritten to run on all of them too, and do not build here
+until then. The original editors for Windows build on the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
 Every build corrects the original's
@@ -92,10 +89,9 @@ Every build corrects the original's
 
 See [Build and run on Linux](docs/porting.md#build-and-run-on-linux),
 [Windows](docs/porting.md#windows) and
-[in the browser](docs/porting.md#build-and-run-in-the-browser). For the two
-editors, follow the
+[in the browser](docs/porting.md#build-and-run-in-the-browser). The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix)
-with `-DHOMM3_EDITORS=ON`.
+says how to build the original editors.
 
 ## Reading the source
 
@@ -103,11 +99,11 @@ with `-DHOMM3_EDITORS=ON`.
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
-| [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
-| [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
+| [src/Editor](src/Editor) | The map editor, being rewritten, and the [random map generator](src/Editor/rmg.cpp) of the game |
+| [src/CampaignEditor](src/CampaignEditor) | The campaign editor, being rewritten |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
-| [vendor](vendor) | zlib, and Victor for the editors |
+| [vendor](vendor) | zlib |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [How the port works](docs/porting.md)

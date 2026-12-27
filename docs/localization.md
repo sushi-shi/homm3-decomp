@@ -372,8 +372,8 @@ repeated in the registry. Its code is its place, `genrltxt.txt:343` or
 A pack's `messages.po` is an ordinary PO file, with the code as context, and
 `messages.mo` is GNU gettext's binary form of it in the language's code
 page. The game reads it with a few lines of its own
-([messages.cpp](../src/ResourceManager/messages.cpp)), as Visual C++ 6 has no
-gettext. The packs stay outside the repository, so no build step runs
+([messages.cpp](../src/ResourceManager/messages.cpp)) and needs no gettext
+library. The packs stay outside the repository, so no build step runs
 xgettext or msgfmt; the tool writes both files. A catalog whose English text
 is not this version's is refused.
 

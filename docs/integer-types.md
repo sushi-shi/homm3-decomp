@@ -2,7 +2,7 @@
 
 `long` has 32 bits on Windows and 64 bits on 64-bit Linux and Android. The
 game's own code therefore names its integers by size. The names come from
-[fixed_ints.h](../include/fixed_ints.h) and work in Visual C++ 6.0 too.
+[fixed_ints.h](../include/fixed_ints.h).
 
 | Use | For |
 | --- | --- |
@@ -20,9 +20,6 @@ with `%d` and `u32` with `%u`.
 
 The original types remain where another interface fixes them: `afx_msg`
 handlers, functions with a Windows calling convention, and `vendor/`.
-
-The Bink and Smacker headers define macros named `u8`, `u16` and `u32`.
-`fixed_ints.h` removes them, so include it after those headers.
 
 ## Converting code
 
@@ -75,9 +72,8 @@ folders to change in that case.
 
 ## 64-bit programs
 
-The port runs in 64 bits on Linux and the Mac. The game's screens, sound
-and saved games are the same there as in 32 bits. The Windows programs
-stay 32-bit.
+The game runs in 64 bits on Windows, Linux and the Mac, and in 32 bits in
+the browser. Its screens, sound and saved games are the same in both.
 
 [record_layouts.cpp](../tests/record_layouts.cpp) checks the records that go
 to a file or to another player as one block of bytes. It cannot see the
@@ -100,15 +96,10 @@ leave gaps. All 2,070 `sizeof` expressions of the game were compared between
 the two builds. Those that differ are array lengths, a record's own memory
 and the records above.
 
-Places that still assume 32 bits, in the Windows programs and the texts:
+Places that still assume 32 bits, in the editors' old sources and the texts:
 
-- `type_random_map_generator` holds pointers. The check of its size in
-  [editor_types.cpp](../tests/editor_types.cpp) is for a 32-bit build.
-- Smacker, Bink and Miles Sound System take pointers as 32-bit numbers. The
-  libraries exist for 32-bit Windows only.
-- The editors pass pointers through `LPARAM` and `MAKEINTRESOURCE`. The
-  Visual C++ 6.0 headers define both with 32 bits. A newer Windows SDK is
-  enough to fix that.
+- The editors pass pointers through `LPARAM` and `MAKEINTRESOURCE`, which
+  the headers of Visual C++ 6.0 define with 32 bits.
 - The English text `random_map.description` in
   [messages.def](../locales/messages.def) prints the seed, an `i32`, with
   `%ld`. A language pack repeats the English texts it was made for, and the

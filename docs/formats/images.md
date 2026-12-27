@@ -32,7 +32,7 @@ converts the palette to the display's 16-bit pixel format.
 
 ### Loose PCX file
 
-The [Victor PCX code](../../vendor/victor-4.11/savepcx.c) reads a
+The [PCX code](../../src/Platform/Pcx.cpp) reads a
 128-byte header. Width and height include both ends of the coordinate
 range. Honor the per-plane line length even when a row ends in padding.
 

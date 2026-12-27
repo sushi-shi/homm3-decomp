@@ -13,14 +13,16 @@ and plays its sound, music and Smacker and Bink movies. It switches
 between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
-The map editor and the campaign editor are MFC programs. They stay
-Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
-[Visual Studio](visual-studio.md)), and share the game's sources.
+The map editor and the campaign editor are being rewritten so that they
+need neither MFC nor Windows. Their sources are in `src/Editor` and
+`src/CampaignEditor`, but nothing builds the two programs here for now. The
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
+builds the original editors.
 
 ## Layering
 
 ```text
-include/Platform/            the interface that the game, the resource manager and the editors call
+include/Platform/            the interface that the game and the resource manager call
 include/text_compare.h       the order of names and texts without regard to case
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
@@ -33,7 +35,6 @@ src/Platform/                that interface for the game (C++17): the window, cl
   Mac/                       that for the Mac, and what the application says about itself
   Web/                       that for the browser: its turns, fibers, reads of the installed game
   Desktop/                   what Windows, Linux and the Mac have in common
-  Editors/                   the seven files of the interface that the two editors call, over Windows' own calls
 
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the game, and the gameplay replays
@@ -65,19 +66,12 @@ spelled, the kind of window, and what a crash leaves behind. Each folder
 defines all of it, and its `Platform.cmake` holds what the build does
 differently: libraries, compiler options, and how the program is packed.
 A new system is a new folder. A `#if` for a system belongs in none of the
-other files. Three have one: the resource scripts of the two editors,
-where Microsoft's compiler wrote it, and the `pcx.h` of the Victor
-library, whose records hold Windows handles in the editors.
+other files. Only the resource scripts of the two editors still have one,
+where Microsoft's compiler wrote it.
 
-The two editors compile the shared sources with VC6, so shared code stays
-VC6-era C++. They do not use `src/Platform`: `src/Platform/Editors` has
-the files of the interface that they call (files, notices, the Microsoft
-runtime's random numbers and clock, the debug build's reports) over
-Windows' own calls. The types the interface takes from the system, such
-as `RECT`, are in the `PlatformTypes.h` of `src/Platform/include` for the
-game and of `src/Platform/Editors/include` for the editors; the build
-puts one of the two on the include path. Files that only the game
-compiles use C++17.
+Windows' types that the interface and the game's records use, such as
+`RECT`, are in [PlatformTypes.h](../include/Platform/PlatformTypes.h). The
+sources are C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile`,
   `platform::resolvePath` and `platform::absolutePath` for game paths
@@ -124,10 +118,11 @@ compiles use C++17.
   theirs to compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
   program, other programs and the debugger's lines.
-- [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
-  picture in the `Data` folder takes the place of an archive's; Victor
-  read it in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it
-  here behind the same five calls: 256 colors and 24-bit RGB.
+- [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry.
+- [Pcx.h](../include/Platform/Pcx.h): a loose PCX picture in the `Data`
+  folder takes the place of an archive's. The Victor image library read it
+  in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it here
+  behind the same calls: 256 colors and 24-bit RGB.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
 - [Program.h](../include/Platform/Program.h) and
@@ -392,10 +387,17 @@ The port builds with SSE2 (`-msse2 -mfpmath=sse`), whose double
 arithmetic is IEEE double, the same as the x87 at 53 bits inside the
 range of normal numbers, and evaluates float expressions as double
 (`-ffp-eval-method=double`), rounding them to float where VC6 does: at
-assignments, casts and arguments. VC6 did not round what a function
-returned, so the functions whose last step is a calculation return
-double, and two more places round or wrap by hand
-([Visual Studio](visual-studio.md#what-differs-from-the-visual-c-60-build)).
+assignments, casts and arguments. VC6 differed in three things, which the
+sources now write out:
+
+- It did not round what a function returned, so the functions whose last
+  step is a calculation return double. Otherwise Learning gives 1049
+  instead of 1050 experience for a chest of 1000.
+- A number too large for `i32` kept its low 32 bits. The code converts
+  through `i64` where this happens.
+- A `float` calculation was rounded when a function call interrupted it.
+  The sources round there with a cast or a variable.
+
 Contraction into fused multiply-adds is off. The x87 at 53 bits was the
 other choice; Clang keeps float values in registers across statements
 without `/Op`'s rounding, so it would match less often. The C library's transcendental functions may still
@@ -467,7 +469,7 @@ run on Linux, in 64 bits.
 
 ```sh
 nix build .#windows                 # result/bin/Heroes III.exe
-nix run . -- game                   # the same, copied to build/windows
+nix run .                           # the same in build/windows, and the game for Linux
 ```
 
 Windows gets the same program as Linux and the Mac, for 64-bit processors:
@@ -894,9 +896,9 @@ what the original does.
 | Order of stacks | Let two stacks that overlap [change their order](../src/Game/army.cpp) in depth without moving. | The old order stays outside the frame's bounds. | The bounds take in both stacks. |
 | Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
 
-The two editors share the resource manager and so its three corrections:
+Three of these are in the resource manager, which the editors use too:
 pictures with one name, quarter-size objects and general RLE. Among the
-installed game's files only the second changes anything there: at the
+installed game's files only the second changes anything in an editor: at the
 smallest zoom of the map editor, shadows and flags lie where they belong.
 
 ### Drawing that depends on the pixels below
@@ -1345,10 +1347,10 @@ the same, and otherwise one of its own, on Windows too:
 The editors compile the shared files among these with the same functions.
 Their `absolutePath` is still `_fullpath`, in `src/Platform/Editors`.
 
-`min` and `max` are those of `includes.h` in every file. It adds templates
-for compilers other than VC6, which ranks every integer to `int`
-conversion above integer to `double` and so gives any two integers to its
-`int` overloads.
+`min` and `max` are those of `includes.h` in every file. The game was
+compiled with VC6, which ranks every integer to `int` conversion above
+integer to `double` and so gives any two integers to the `int` overloads.
+Templates in `includes.h` make the same choice.
 
 ## Failures and deliberate no-ops
 
@@ -1463,12 +1465,11 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Open questions
 
-- The game no longer compiles with VC6, but the two editors do, and they
-  share its sources. Shared code is therefore still C++98 with VC6's
-  library: `std::auto_ptr`, `throw()` specifications and iterator
-  assumptions. libc++ (Emscripten, the Android NDK) removes
+- Nothing here compiles with VC6 any more, but much code still has the
+  C++98 of VC6's library: `std::auto_ptr`, `throw()` specifications and
+  iterator assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
-  defined, which the browser build does.
+  defined, which the build does. It can be replaced step by step.
 - Case matching covers ASCII letters only. Localized installations with
   non-ASCII file names would need byte-exact names.
 - The enum bit-fields of `mapcell.h` are signed on every compiler where

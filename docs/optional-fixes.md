@@ -1,7 +1,7 @@
 # Optional engine fixes
 
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
-for the game, both editors and their libraries. Its default is `OFF`.
+in everything this branch builds. Its default is `OFF`.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
@@ -13,11 +13,8 @@ cmake --build build/original
 cmake --build build/fixed
 ```
 
-For C++17, add `-DHOMM3_CXX17=ON` to both configure commands in fresh
-directories. To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and
-rebuild. The earlier per-fix flags no longer select any behavior.
-In Visual Studio, set [`Homm3FixBugs=1`](visual-studio.md#settings). For other
-direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
+To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and rebuild. The
+earlier per-fix flags no longer select any behavior.
 
 Use separate copies of the same save for a comparison. All peers should
 use the same setting because fixes can change game state and AI decisions.
@@ -112,17 +109,11 @@ or sent to a peer.
 
 ## Map editor
 
+The editor is [being rewritten](porting.md). The fix is in its source.
+
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
-
-## Victor in the editors
-
-Clang always takes the corrected path. VC6 takes it with fixes enabled.
-
-| Fix | Trigger | Off in VC6 | On |
-| --- | --- | --- | --- |
-| TGA palettes | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
 
 ## Always fixed here
 
