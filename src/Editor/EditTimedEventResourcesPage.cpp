@@ -28,12 +28,15 @@ bool TEditTimedEventResourcesPage::wasModified() const
 }
 
 // Move the resource quantities dialog to the frame's top-left corner,
-// after it in the tab order. The frame stays.
+// after it in the tab order, before removing the frame. In the original the
+// frame stayed, unseen behind the panel of the same size.
 void TEditTimedEventResourcesPage::onInit()
 {
     _m_pResourceQuantitiesDlg->create(*this);
     Page::onInit();
-    _m_pResourceQuantitiesDlg->placeAt(control(IDC_FRAME));
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_pResourceQuantitiesDlg->placeAt(frame);
+    frame.remove();
 }
 
 void TEditTimedEventResourcesPage::onOK()
