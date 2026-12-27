@@ -126,11 +126,11 @@ public:
     ~CChatManager();
     void Init();
     void ShutDown();
-    void __cdecl AddChat(const char* cChatMsg, ...);
-    void __cdecl SystemMsg(const char* cChatMsg, ...);
-    void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
-    void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
-    void __cdecl PlayerEnterMsg(const char* cChatMsg, ...);
+    void AddChat(const char* cChatMsg, ...);
+    void SystemMsg(const char* cChatMsg, ...);
+    void TurnDurationMsg(const char* cChatMsg, ...);
+    void PlayerDropMsg(const char* cChatMsg, ...);
+    void PlayerEnterMsg(const char* cChatMsg, ...);
     void PlayChatSound(sample* preferred);
 
     void UpdateWidget(textWidget* widget, bool killOld, i32 numLines);

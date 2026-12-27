@@ -15,6 +15,7 @@
 #include "smackmgr.h"
 #include "systemoptionswindow.h"
 #include "terrain.h"
+#include "text_compare.h"
 #include "wingraph.h"
 #include "Platform/Clock.h"
 #include "Platform/Random.h"
@@ -367,7 +368,7 @@ static void ReadPrefsFromRegistry()
         platform::currentFolder(appPath, sizeof(appPath));
         strcat(appPath, "\\");
         if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
-                stricmp(gcRegAppPath, appPath) != 0) {
+                compareIgnoringCase(gcRegAppPath, appPath) != 0) {
             strcpy(gcRegAppPath, appPath);
             platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
         }

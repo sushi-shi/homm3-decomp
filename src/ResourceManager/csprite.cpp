@@ -5,6 +5,7 @@
 #include "cspriteframe.h"
 #include "drawprobe.h"
 #include "palette.h"
+#include "text_compare.h"
 
 // ResourceManager::GetSprite builds all sequences when it loads a DEF.
 // A sequence holds references to named frames in the resource cache.
@@ -377,21 +378,21 @@ void CSprite::DrawTileScaled25(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
 
 i32 CSprite::GetSpriteType(const char* name)
 {
-    if (!stricmp(name, "sprite"))
+    if (!compareIgnoringCase(name, "sprite"))
         return RType_sprite;
-    if (!stricmp(name, "creature"))
+    if (!compareIgnoringCase(name, "creature"))
         return RType_creature;
-    if (!stricmp(name, "advobj"))
+    if (!compareIgnoringCase(name, "advobj"))
         return RType_advobj;
-    if (!stricmp(name, "hero"))
+    if (!compareIgnoringCase(name, "hero"))
         return RType_hero;
-    if (!stricmp(name, "tileset"))
+    if (!compareIgnoringCase(name, "tileset"))
         return RType_tileset;
-    if (!stricmp(name, "pointer"))
+    if (!compareIgnoringCase(name, "pointer"))
         return RType_pointer;
-    if (!stricmp(name, "interface"))
+    if (!compareIgnoringCase(name, "interface"))
         return RType_interface;
-    if (!stricmp(name, "combathero"))
+    if (!compareIgnoringCase(name, "combathero"))
         return RType_combat_hero;
     return RType_invalid;
 }
@@ -445,62 +446,62 @@ i32 CSprite::GetSequenceID(i32 type, const char* name)
 {
     switch (type) {
     case RType_creature:
-        if (!stricmp(name, "cs_walk")) return cs_walk;
-        if (!stricmp(name, "cs_fidget")) return cs_fidget;
-        if (!stricmp(name, "cs_wait")) return cs_wait;
-        if (!stricmp(name, "cs_wince")) return cs_wince;
-        if (!stricmp(name, "cs_defend")) return cs_defend;
-        if (!stricmp(name, "cs_death")) return cs_death;
-        if (!stricmp(name, "cs_specdeath")) return cs_specdeath;
-        if (!stricmp(name, "cs_turn_rf")) return cs_turn_rf;
-        if (!stricmp(name, "cs_turn_fr")) return cs_turn_fr;
-        if (!stricmp(name, "cs_turn_lf")) return cs_turn_lf;
-        if (!stricmp(name, "cs_turn_fl")) return cs_turn_fl;
-        if (!stricmp(name, "cs_attack_ur")) return cs_attack_ur;
-        if (!stricmp(name, "cs_attack_r")) return cs_attack_r;
-        if (!stricmp(name, "cs_attack_dr")) return cs_attack_dr;
-        if (!stricmp(name, "cs_range_ur")) return cs_range_ur;
-        if (!stricmp(name, "cs_range_r")) return cs_range_r;
-        if (!stricmp(name, "cs_range_dr")) return cs_range_dr;
-        if (!stricmp(name, "cs_special_ur")) return cs_special_ur;
-        if (!stricmp(name, "cs_special_r")) return cs_special_r;
-        if (!stricmp(name, "cs_special_dr")) return cs_special_dr;
-        if (!stricmp(name, "cs_prewalk")) return cs_prewalk;
-        if (!stricmp(name, "cs_postwalk")) return cs_postwalk;
+        if (!compareIgnoringCase(name, "cs_walk")) return cs_walk;
+        if (!compareIgnoringCase(name, "cs_fidget")) return cs_fidget;
+        if (!compareIgnoringCase(name, "cs_wait")) return cs_wait;
+        if (!compareIgnoringCase(name, "cs_wince")) return cs_wince;
+        if (!compareIgnoringCase(name, "cs_defend")) return cs_defend;
+        if (!compareIgnoringCase(name, "cs_death")) return cs_death;
+        if (!compareIgnoringCase(name, "cs_specdeath")) return cs_specdeath;
+        if (!compareIgnoringCase(name, "cs_turn_rf")) return cs_turn_rf;
+        if (!compareIgnoringCase(name, "cs_turn_fr")) return cs_turn_fr;
+        if (!compareIgnoringCase(name, "cs_turn_lf")) return cs_turn_lf;
+        if (!compareIgnoringCase(name, "cs_turn_fl")) return cs_turn_fl;
+        if (!compareIgnoringCase(name, "cs_attack_ur")) return cs_attack_ur;
+        if (!compareIgnoringCase(name, "cs_attack_r")) return cs_attack_r;
+        if (!compareIgnoringCase(name, "cs_attack_dr")) return cs_attack_dr;
+        if (!compareIgnoringCase(name, "cs_range_ur")) return cs_range_ur;
+        if (!compareIgnoringCase(name, "cs_range_r")) return cs_range_r;
+        if (!compareIgnoringCase(name, "cs_range_dr")) return cs_range_dr;
+        if (!compareIgnoringCase(name, "cs_special_ur")) return cs_special_ur;
+        if (!compareIgnoringCase(name, "cs_special_r")) return cs_special_r;
+        if (!compareIgnoringCase(name, "cs_special_dr")) return cs_special_dr;
+        if (!compareIgnoringCase(name, "cs_prewalk")) return cs_prewalk;
+        if (!compareIgnoringCase(name, "cs_postwalk")) return cs_postwalk;
         break;
     case RType_hero:
-        if (!stricmp(name, "hs_stand_n")) return hs_stand_n;
-        if (!stricmp(name, "hs_stand_ne")) return hs_stand_ne;
-        if (!stricmp(name, "hs_stand_e")) return hs_stand_e;
-        if (!stricmp(name, "hs_stand_se")) return hs_stand_se;
-        if (!stricmp(name, "hs_stand_s")) return hs_stand_s;
-        if (!stricmp(name, "hs_walk_n")) return hs_walk_n;
-        if (!stricmp(name, "hs_walk_ne")) return hs_walk_ne;
-        if (!stricmp(name, "hs_walk_e")) return hs_walk_e;
-        if (!stricmp(name, "hs_walk_se")) return hs_walk_se;
-        if (!stricmp(name, "hs_walk_s")) return hs_walk_s;
-        if (!stricmp(name, "hs_turn_n_ne")) return hs_turn_n_ne;
-        if (!stricmp(name, "hs_turn_ne_n")) return hs_turn_ne_n;
-        if (!stricmp(name, "hs_turn_ne_e")) return hs_turn_ne_e;
-        if (!stricmp(name, "hs_turn_e_ne")) return hs_turn_e_ne;
-        if (!stricmp(name, "hs_turn_e_se")) return hs_turn_e_se;
-        if (!stricmp(name, "hs_turn_se_e")) return hs_turn_se_e;
-        if (!stricmp(name, "hs_turn_se_s")) return hs_turn_se_s;
-        if (!stricmp(name, "hs_turn_s_se")) return hs_turn_s_se;
+        if (!compareIgnoringCase(name, "hs_stand_n")) return hs_stand_n;
+        if (!compareIgnoringCase(name, "hs_stand_ne")) return hs_stand_ne;
+        if (!compareIgnoringCase(name, "hs_stand_e")) return hs_stand_e;
+        if (!compareIgnoringCase(name, "hs_stand_se")) return hs_stand_se;
+        if (!compareIgnoringCase(name, "hs_stand_s")) return hs_stand_s;
+        if (!compareIgnoringCase(name, "hs_walk_n")) return hs_walk_n;
+        if (!compareIgnoringCase(name, "hs_walk_ne")) return hs_walk_ne;
+        if (!compareIgnoringCase(name, "hs_walk_e")) return hs_walk_e;
+        if (!compareIgnoringCase(name, "hs_walk_se")) return hs_walk_se;
+        if (!compareIgnoringCase(name, "hs_walk_s")) return hs_walk_s;
+        if (!compareIgnoringCase(name, "hs_turn_n_ne")) return hs_turn_n_ne;
+        if (!compareIgnoringCase(name, "hs_turn_ne_n")) return hs_turn_ne_n;
+        if (!compareIgnoringCase(name, "hs_turn_ne_e")) return hs_turn_ne_e;
+        if (!compareIgnoringCase(name, "hs_turn_e_ne")) return hs_turn_e_ne;
+        if (!compareIgnoringCase(name, "hs_turn_e_se")) return hs_turn_e_se;
+        if (!compareIgnoringCase(name, "hs_turn_se_e")) return hs_turn_se_e;
+        if (!compareIgnoringCase(name, "hs_turn_se_s")) return hs_turn_se_s;
+        if (!compareIgnoringCase(name, "hs_turn_s_se")) return hs_turn_s_se;
         break;
     case RType_combat_hero:
-        if (!stricmp(name, "chs_stand")) return chs_stand;
-        if (!stricmp(name, "chs_fidget")) return chs_fidget;
-        if (!stricmp(name, "chs_defeat")) return chs_defeat;
-        if (!stricmp(name, "chs_victory")) return chs_victory;
-        if (!stricmp(name, "chs_cast")) return chs_cast;
+        if (!compareIgnoringCase(name, "chs_stand")) return chs_stand;
+        if (!compareIgnoringCase(name, "chs_fidget")) return chs_fidget;
+        if (!compareIgnoringCase(name, "chs_defeat")) return chs_defeat;
+        if (!compareIgnoringCase(name, "chs_victory")) return chs_victory;
+        if (!compareIgnoringCase(name, "chs_cast")) return chs_cast;
         break;
     case RType_sprite:
     case RType_advobj:
     case RType_tileset:
     case RType_pointer:
     case RType_interface:
-        if (!stricmp(name, "default")) return 0;
+        if (!compareIgnoringCase(name, "default")) return 0;
         break;
     case RType_spritedef:
     case RType_spriteframe:

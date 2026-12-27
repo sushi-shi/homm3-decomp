@@ -1,9 +1,9 @@
 // The game's file system on the host. C++17, platform only.
 //
 // The game names files the Windows way, relative to its current folder
-// (".\DATA\h3bitmap.lod", or "*.GM1" after chdir("games")), or under the
-// folder _getcwd reports, kGameFolder. Such a game path has two roots: the
-// player's folder, which holds everything the game writes, and the
+// (".\DATA\h3bitmap.lod", or "*.GM1" after changeFolder("games")), or under
+// the folder currentFolder reports, kGameFolder. Such a game path has two
+// roots: the player's folder, which holds everything the game writes, and the
 // installed game, which is only read.
 //
 //     game path        games\Save1.GM1
@@ -27,10 +27,10 @@
 
 namespace platform::files {
 
-// What _getcwd reports for the top of the game's folders.
+// What currentFolder reports for the top of the game's folders.
 extern const char kGameFolder[];
 
-// The game's current folder as _getcwd reports it, and chdir.
+// The current folder of Platform/Folder.h.
 std::string currentFolder();
 bool changeFolder(const char* gamePath);
 

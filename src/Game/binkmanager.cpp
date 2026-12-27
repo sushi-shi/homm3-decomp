@@ -10,6 +10,7 @@
 #include "prefs.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "text_compare.h"
 #include "wingraph.h"
 #include "winmgr.h"
 #include "Platform/OpenFile.h"
@@ -37,7 +38,7 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return platform::openBink(g_expansionVideoFile, binkOptions);
@@ -46,7 +47,7 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
     }
 
     for (i = 0; i < g_installedSmackCount; i++) {
-        if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
+        if (compareIgnoringCase(g_installedSmackIndex[i].filename, name) == 0) {
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             gpSoundManager->service_sounds();
             return platform::openBink(g_installedVideoFile, binkOptions);
@@ -55,7 +56,7 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return platform::openBink(g_expansionVideoFile, binkOptions);

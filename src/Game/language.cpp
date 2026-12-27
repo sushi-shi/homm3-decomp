@@ -52,6 +52,7 @@
 #include "singleselectionwindow.h"
 #include "spelldefs.h"
 #include "text.h"
+#include "text_compare.h"
 #include "window.h"
 
 namespace language {
@@ -330,9 +331,7 @@ void readSmallerFonts(TLanguagePack& pack, const std::map<std::string, std::stri
 
 void findPacks()
 {
-    char folder[_MAX_PATH + 1];
-    _fullpath(folder, ".\\languages", _MAX_PATH);
-    g_languagesFolder = folder;
+    g_languagesFolder = platform::absolutePath(".\\languages");
 
     std::vector<std::string> folders;
     platform::FoundFile found;
@@ -380,7 +379,7 @@ std::string savedLanguage()
     platform::Settings key;
     if (!platform::openSettingsToRead(kSettingsKey, &key))
         return result;
-    char value[_MAX_PATH];
+    char value[260];
     u32 size = sizeof(value) - 1;
     if (platform::settingIsText(key, kSettingsValue)
             && platform::readSetting(key, kSettingsValue, value, &size)) {
@@ -702,7 +701,7 @@ void ReadSettings()
     if (saved.empty())
         return;
     for (u32 i = 0; i < g_packs.size(); i++) {
-        if (stricmp(g_packs[i].folder.c_str(), saved.c_str()) == 0) {
+        if (compareIgnoringCase(g_packs[i].folder.c_str(), saved.c_str()) == 0) {
             g_pending = i + 1;
             readMessages(g_packs[i]);
             SelectMessages(g_packs[i].messages);

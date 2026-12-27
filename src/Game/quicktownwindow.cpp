@@ -2,8 +2,8 @@
 #include "includes.h"
 
 #include <stdio.h>
+#include <sstream>
 #include <string>
-#include <strstream>
 
 #include "quicktownwindow.h"
 
@@ -172,31 +172,29 @@ void TQuickTownWindow::initialize_army_display(
 
             if (view_level >= ViewArmySizes) {
                 i32 count = army_group.numTroops[slot];
-                std::ostrstream quantity_text;
+                std::ostringstream quantity_text;
                 if (view_level >= ViewAll) {
                     if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                        quantity_text << count << std::ends;
+                        quantity_text << count;
                     else
-                        quantity_text << count / 1000 << "k" << std::ends;
+                        quantity_text << count / 1000 << "k";
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 13,
-                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
                         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
                 } else {
                     quantity_text << armyGroup::GetArmySizeName(
-                                      count, ARMY_SIZE_STACK)
-                                  << std::ends;
+                                      count, ARMY_SIZE_STACK);
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                         SMALL_STACK_ICON_SIZE, 13,
-                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        quantity_text.str().c_str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }
-                quantity_text.freeze(false);
             }
             ++displaySlot;
         }

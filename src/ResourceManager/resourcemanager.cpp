@@ -33,6 +33,7 @@
 #include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
+#include "text_compare.h"
 #include "Platform/File.h"
 #include "Platform/Notice.h"
 #include "Platform/OpenFile.h"
@@ -74,7 +75,7 @@ public:
     operator const char*() const { return name; }
 };
 
-bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y);
+bool operator<(const t_resource_name& x, const t_resource_name& y);
 
 typedef std::map<t_resource_name, resource*> TCacheMap;
 
@@ -240,9 +241,9 @@ TResourceArchiveContext g_resourceArchiveProfiles[4] = {
 
 namespace ResourceManager {
 namespace {
-bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
+bool operator<(const t_resource_name& x, const t_resource_name& y)
 {
-    return stricmp(x, y) < 0;
+    return compareIgnoringCase(x, y) < 0;
 }
 }
 }
@@ -638,9 +639,7 @@ void ResourceManager::Close()
 
 void ResourceManager::SetPath(const char* path)
 {
-    char fullpath[_MAX_PATH + 1];
-    _fullpath(fullpath, path, _MAX_PATH);
-    LODPath = fullpath;
+    LODPath = platform::absolutePath(path);
 }
 
 // A channel starts at the first set bit and spans the rest of the mask.
@@ -1332,8 +1331,7 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& siz
         t_sound_file_traits& descriptor =
             g_soundHeaderDescriptors[archiveIndex];
         for (i32 x = 0; x < descriptor.m_count; ++x) {
-            if (stricmp(descriptor.m_sounds[x].filename,
-                        soundName.c_str()))
+            if (compareIgnoringCase(descriptor.m_sounds[x].filename, soundName.c_str()))
                 continue;
 
             SoundHeaderStruct& header = descriptor.m_sounds[x];
@@ -1822,7 +1820,7 @@ bool listed(const std::vector<std::string>& names, const char* name)
 {
     for (std::vector<std::string>::const_iterator i = names.begin();
          i != names.end(); ++i)
-        if (strnicmp(i->c_str(), name, sizeof(resource::TResourceName) - 1) == 0)
+        if (compareIgnoringCase(i->c_str(), name, sizeof(resource::TResourceName) - 1) == 0)
             return true;
     return false;
 }

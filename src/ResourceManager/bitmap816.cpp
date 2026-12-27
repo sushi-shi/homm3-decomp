@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 #include "bitmap816.h"
 
@@ -44,11 +45,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[_MAX_PATH + 1];
-
-    strcpy(fileName, path);
-    strcat(fileName, name);
-    importPCXFile(fileName, rbits, rshift, gbits, gshift, bbits, bshift);
+    importPCXFile((std::string(path) + name).c_str(), rbits, rshift, gbits, gshift, bbits, bshift);
 }
 
 // Both embedded palettes are destroyed after the pixel buffer.

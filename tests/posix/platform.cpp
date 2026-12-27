@@ -1,6 +1,5 @@
-// Checks of the platform layer and the Win32 shim that need no game
-// data: the Microsoft random sequence, game path resolution and the
-// Microsoft runtime names.
+// Checks of the platform layer that need no game data: the Microsoft random
+// sequence and game path resolution among them.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,7 +20,6 @@
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
-#include "Platform/Win32Shim/msvcrt.h"
 #include "Platform/Surface.h"
 #include "pcx.h"
 
@@ -164,30 +162,6 @@ void checkPaths()
     check(!platform::openGzFile((root + "\\DATA\\none.gm1").c_str(), "rb"), "no such saved game");
 
     std::filesystem::remove_all(root);
-}
-
-i32 sign(i32 value)
-{
-    return value < 0 ? -1 : value > 0 ? 1 : 0;
-}
-
-void checkRuntimeNames()
-{
-    check(_stricmp("h3bitmap.lod", "H3BITMAP.LOD") == 0, "stricmp ignores case");
-    check(sign(_stricmp("A_B", "AAB")) < 0, "stricmp sorts '_' before the letters, as a LOD directory");
-    check(_stricmp("abc", "ABE") == 'c' - 'e', "stricmp returns the difference of the folded bytes");
-    check(sign(stricmp("ab", "abc")) < 0 && sign(_strcmpi("abc", "ab")) > 0, "a prefix sorts first");
-    check(sign(_stricmp("\xe9", "\xc9")) > 0, "bytes above 0x7f are not folded");
-
-    char buffer[_MAX_PATH];
-    check(_fullpath(buffer, "/games/h3/./maps/..\\DATA\\", sizeof(buffer)) != nullptr
-              && strcmp(buffer, "/games/h3/DATA/") == 0,
-          "_fullpath removes . and .. and keeps the trailing separator");
-    check(_fullpath(buffer, ".\\DATA\\", sizeof(buffer)) != nullptr
-              && strcmp(buffer, "C:/HEROES3/DATA/") == 0,
-          "_fullpath starts a relative path at the game's current folder");
-    char small[4];
-    check(_fullpath(small, "/games/h3", sizeof(small)) == nullptr, "_fullpath of a result that does not fit");
 }
 
 }
@@ -452,7 +426,6 @@ i32 main()
 {
     checkRandom();
     checkPaths();
-    checkRuntimeNames();
     checkReplayFormat();
     checkCodePages();
     checkUtf8Names();

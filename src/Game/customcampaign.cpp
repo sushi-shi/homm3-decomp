@@ -4,8 +4,8 @@
 #include "text.h"
 
 #include <algorithm>
+#include <sstream>
 #include <string.h>
-#include <strstream>
 
 #include "includes.h"
 #include "soundmgr.h"
@@ -1617,7 +1617,6 @@ t_campaign_header::t_campaign_header(
     const char* filename)
 {
     m_fileName = filename;
-    m_data = NULL;
     m_stream = NULL;
     m_fileError = CAMPAIGN_FILE_OK;
 }
@@ -1641,10 +1640,6 @@ void t_campaign_header::close()
     if (m_stream) {
         delete m_stream;
         m_stream = NULL;
-    }
-    if (m_data) {
-        delete[] m_data;
-        m_data = NULL;
     }
 }
 
@@ -1706,7 +1701,7 @@ bool t_campaign_header::open()
     char currentDirectory[200];
     platform::currentFolder(currentDirectory, sizeof(currentDirectory));
     platform::changeFolder("maps");
-    char hostPath[_MAX_PATH];
+    char hostPath[4096];
     if (platform::resolvePath(m_fileName.c_str(), hostPath, sizeof(hostPath)))
         fileBuf->open(hostPath, std::ios::in | std::ios::binary);
     platform::changeFolder("..");
@@ -1722,9 +1717,9 @@ bool t_campaign_header::open()
         }
         i32 resourceSize =
             ResourceManager::GetBitmapResourceSize(m_fileName.c_str());
-        m_data = new char[resourceSize];
-        ResourceManager::ReadFromResource(resource, m_data, resourceSize);
-        m_stream = new std::strstreambuf(m_data, resourceSize);
+        std::string data(resourceSize, 0);
+        ResourceManager::ReadFromResource(resource, &data[0], resourceSize);
+        m_stream = new std::stringbuf(data, std::ios::in);
     }
 
     i32 i;

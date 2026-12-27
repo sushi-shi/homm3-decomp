@@ -30,10 +30,7 @@ Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[_MAX_PATH + 1];
-    strcpy(fileName, path);
-    strcat(fileName, name);
-    importPCXFile(fileName);
+    importPCXFile((std::string(path) + name).c_str());
 }
 
 Bitmap8Bit::~Bitmap8Bit()

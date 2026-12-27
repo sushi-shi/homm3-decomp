@@ -3,6 +3,7 @@
 #include <string>
 
 #include "lodfile.h"
+#include "text_compare.h"
 #include "Platform/File.h"
 
 // clear frees dataBuffer but keeps the pointer. A read, clear, open and
@@ -106,7 +107,7 @@ void LODFile::Find(u32 begin, u32 end, const char* item_name)
 
     u32 half = (end - begin) / 2;
     u32 i;
-    i32 order = stricmp(item_name, subindex[begin + half].name);
+    i32 order = compareIgnoringCase(item_name, subindex[begin + half].name);
     if (order == 0) {
         matchindex = begin + half;
         return;
@@ -116,7 +117,7 @@ void LODFile::Find(u32 begin, u32 end, const char* item_name)
             Find(begin, begin + half, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (stricmp(item_name, subindex[i].name) == 0) {
+                if (compareIgnoringCase(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -128,7 +129,7 @@ void LODFile::Find(u32 begin, u32 end, const char* item_name)
             Find(begin + half, end, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (stricmp(item_name, subindex[i].name) == 0) {
+                if (compareIgnoringCase(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -307,11 +308,12 @@ i32 LODFile::open(const char* filename, i32 flags)
     return 0;
 }
 
-int __cdecl compare(const void* arg1, const void* arg2)
+// In the convention that qsort calls.
+int PLATFORM_CALL compare(const void* arg1, const void* arg2)
 {
     const LODEntry* entry1 = static_cast<const LODEntry*>(arg1);
     const LODEntry* entry2 = static_cast<const LODEntry*>(arg2);
-    return _strcmpi(entry1->name, entry2->name);
+    return compareIgnoringCase(entry1->name, entry2->name);
 }
 
 void LODFile::sort()

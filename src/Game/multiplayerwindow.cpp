@@ -18,6 +18,7 @@
 #include "soundmgr.h"
 #include "text.h"
 #include "terrain.h"
+#include "text_compare.h"
 #include "textresource.h"
 #include "videogamestate.h"
 #include "winmgr.h"
@@ -526,7 +527,7 @@ i32 CHotSeatEdit::OnKeyPress(message& msg)
 void DeleteTempSaveGame(const char* filename)
 {
     char cBuf[450];
-    if (!strnicmp(filename, "RMT", 3)) {
+    if (!compareIgnoringCase(filename, "RMT", 3)) {
         sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
         platform::deleteFile(cBuf);
     }

@@ -1,10 +1,10 @@
 // The watch over see-through drawing (drawprobe.h).
 #include "drawprobe.h"
 
-#include <stdlib.h>
 #include <algorithm>
 
 #include "bitmap16.h"
+#include "includes.h"
 
 namespace draw_probe {
 namespace {
@@ -77,12 +77,12 @@ SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, i3
     const i32 corner = static_cast<i32>(destination - g_pixels);
     const i32 originX = corner % g_width;
     const i32 originY = corner / g_width;
-    const i32 right = __min(left + width, clipWidth);
-    const i32 bottom = __min(top + height, clipHeight);
-    m_left = originX + __max(left, 0);
-    m_top = originY + __max(top, 0);
-    m_width = __min(originX + right, g_width) - m_left;
-    m_height = __min(originY + bottom, g_height) - m_top;
+    const i32 right = min(left + width, clipWidth);
+    const i32 bottom = min(top + height, clipHeight);
+    m_left = originX + max(left, 0);
+    m_top = originY + max(top, 0);
+    m_width = min(originX + right, g_width) - m_left;
+    m_height = min(originY + bottom, g_height) - m_top;
     m_x += originX;
     m_y += originY;
     if (m_width <= 0 || m_height <= 0) {
@@ -120,10 +120,10 @@ SeeThrough::~SeeThrough()
                 && (mark.epoch != g_epoch
                     || (m_kind != PROBE_MAP_SHADOW && mark.x == m_x && mark.y == m_y))) {
                 ++repeated;
-                left = __min(left, m_left + column);
-                right = __max(right, m_left + column);
-                top = __min(top, m_top + row);
-                bottom = __max(bottom, m_top + row);
+                left = min(left, m_left + column);
+                right = max(right, m_left + column);
+                top = min(top, m_top + row);
+                bottom = max(bottom, m_top + row);
             }
             mark.object = m_object;
             mark.epoch = g_epoch;

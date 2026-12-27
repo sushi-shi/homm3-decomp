@@ -1,9 +1,9 @@
 #include "game.h"
 #include "Platform/Rect.h"
 
+#include <sstream>
 #include <stdio.h>
 #include <string.h>
-#include <strstream>
 
 #include "bottomviewsubwindow.h"
 
@@ -129,18 +129,17 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
             sprite->GetWidth(), sprite->GetHeight(),
             BOTTOM_VIEW_RESOURCE_ICON_ID, "resour82.def", res));
 
-        std::ostrstream quantityText;
-        quantityText << quantity << std::ends;
+        std::ostringstream quantityText;
+        quantityText << quantity;
 
-        i32 textWidth = smallFont->LineWidth(quantityText.str());
+        i32 textWidth = smallFont->LineWidth(quantityText.str().c_str());
         i32 fontHeight = smallFont->fs.height;
 
         Widgets.push_back(new textWidget((Width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
-            quantityText.str(), "smalfont.fnt", font::PRIMARY,
+            quantityText.str().c_str(), "smalfont.fnt", font::PRIMARY,
             BOTTOM_VIEW_RESOURCE_QUANTITY_ID, font::CENTER_JUSTIFIED));
 
-        quantityText.freeze(false);
         ResourceManager::Dispose(sprite);
     }
 
@@ -366,20 +365,18 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, id++, "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
-            std::ostrstream quantityText;
+            std::ostringstream quantityText;
             if (which->get_army().numTroops[i] < STACK_COUNT_ABBREVIATION_THRESHOLD)
-                quantityText << which->get_army().numTroops[i] << std::ends;
+                quantityText << which->get_army().numTroops[i];
             else
-                quantityText << which->get_army().numTroops[i] / 1000 << "k"
-                              << std::ends;
+                quantityText << which->get_army().numTroops[i] / 1000 << "k";
 
             Widgets.push_back(new textWidget(army_pos[displaySlot][0],
                 army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
                 SMALL_STACK_ICON_SIZE, 13,
-                quantityText.str(), "tiny.fnt",
+                quantityText.str().c_str(), "tiny.fnt",
                 font::WHITE, id++, font::CENTER_JUSTIFIED));
 
-            quantityText.freeze(false);
             ++displaySlot;
         }
     }

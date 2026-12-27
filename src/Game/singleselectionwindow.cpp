@@ -50,6 +50,7 @@
 #include "slider.h"
 #include "soundmgr.h"
 #include "text.h"
+#include "text_compare.h"
 #include "textntry.h"
 #include "textscroller.h"
 #include "townmgr.h"
@@ -1002,19 +1003,19 @@ public:
         if (m_byFileName) {
             sa = a.m_setup.cFilename;
             sb = b.m_setup.cFilename;
-            if (strnicmp(sa, "AUTOSAVE.", 9) == 0) {
+            if (compareIgnoringCase(sa, "AUTOSAVE.", 9) == 0) {
                 strcat(nameA, sa);
                 sa = nameA;
             }
-            if (strnicmp(sb, "AUTOSAVE.", 9) == 0) {
+            if (compareIgnoringCase(sb, "AUTOSAVE.", 9) == 0) {
                 strcat(nameB, sb);
                 sb = nameB;
             }
         }
 
         if (m_direction)
-            return stricmp(sb, sa) < 0;
-        return stricmp(sa, sb) < 0;
+            return compareIgnoringCase(sb, sa) < 0;
+        return compareIgnoringCase(sa, sb) < 0;
     }
 };
 
@@ -1779,7 +1780,7 @@ public:
     virtual i32 OnKeyPress(message& msg)
     {
         i32 ret = textEntryWidget::OnKeyPress(msg);
-        if (stricmp(GetText(), lastSaveName) != 0
+        if (compareIgnoringCase(GetText(), lastSaveName) != 0
                 && g_scenarioSelectionWindow->currentMap != -1)
             g_scenarioSelectionWindow->SetCurrentMap(-1, true);
         return ret;
@@ -3634,8 +3635,9 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
             // Unreachable. Nothing sets the problem flag.
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_FILE_CORRUPTED]);
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
-        } else if (strnicmp(pHeader->m_setup.cFilename, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
-                      strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0) {
+        } else if (compareIgnoringCase(pHeader->m_setup.cFilename,
+                                       (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
+                                       strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0) {
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
         }
     } else {
@@ -5372,7 +5374,7 @@ static std::string getRandomMapName()
 
     do {
         for (i = 0; i < numNames; ++i) {
-            if (strcmpi(names[i], fileinfo.name) == 0) {
+            if (compareIgnoringCase(names[i], fileinfo.name) == 0) {
                 times[i] = fileinfo.time_write;
                 break;
             }
@@ -6024,11 +6026,9 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 
 bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
 {
-    if (stricmp(gameVersion,
-                 "1.0")
-            < 0)
+    if (compareIgnoringCase(gameVersion, "1.0") < 0)
         return true;
-    i32 cmp = stricmp(gameVersion, otherVersion);
+    i32 cmp = compareIgnoringCase(gameVersion, otherVersion);
     if (cmp == 0)
         return true;
     if (strcmp(gameVersion,
@@ -6276,8 +6276,7 @@ void TSingleSelectionWindow::OnDurationSlider(i32 newIndex)
 void TSingleSelectionWindow::SendChat(
     u32 dpid, const char* cChat)
 {
-    if (stricmp(cChat,
-                 (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
+    if (compareIgnoringCase(cChat, (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
         CPingMsg ping(GameTime::Get(), RS_SETUP_PING);
         TransmitRemoteDataDPID(&ping, dpid, false, false);
         return;
@@ -7103,7 +7102,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     i32 len = strlen(filename);
     for (i32 i = 0; i < SelectionHeaders.size(); ++i) {
-        if (strnicmp(filename, SelectionHeaders[i].m_setup.cFilename, len)
+        if (compareIgnoringCase(filename, SelectionHeaders[i].m_setup.cFilename, len)
                 == 0) {
             currentIndex = i;
             currentMap = i;

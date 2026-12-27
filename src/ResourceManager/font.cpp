@@ -8,6 +8,7 @@
 
 #include "Platform/Report.h"
 #include "bitmap16.h"
+#include "text_compare.h"
 
 // Never called.
 // An empty font has no glyph data to count.
@@ -612,7 +613,7 @@ static bool sameFace(const font& first, const font& second)
         if (names[i].size() > 1 && names[i][names[i].size() - 1] == '2')
             names[i].erase(names[i].size() - 1);
     }
-    return stricmp(names[0].c_str(), names[1].c_str()) == 0;
+    return compareIgnoringCase(names[0].c_str(), names[1].c_str()) == 0;
 }
 
 font& font::sizeWithin(const char* str, i32 width)

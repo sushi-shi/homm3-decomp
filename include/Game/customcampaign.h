@@ -333,9 +333,8 @@ public:
     MapText m_campaignDesc;
     std::vector<t_scenario*> m_scenarios;
 
-    char* m_data;
-    // open creates a filebuf for loose maps or a strstreambuf over
-    // m_data for an archive entry. close deletes the stream first.
+    // open creates a filebuf for loose maps or a stringbuf with the bytes
+    // of an archive entry.
     std::streambuf* m_stream;
     bool m_variableDifficulty;
     i32 m_campaignMusic;

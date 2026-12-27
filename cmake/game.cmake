@@ -44,14 +44,12 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 #   homm3_platform_program    makes the game a page or an application
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
-# Shared game sources. The Win32 shim goes first on the include path, and its
-# msvcrt.h stands in for the Microsoft runtime names. The code generation
-# options keep what the game assumes of VC6 for x86: char is signed, signed
-# overflow wraps and any pointer may alias any object.
+# Shared game sources. The code generation options keep what the game
+# assumes of VC6 for x86: char is signed, signed overflow wraps and any
+# pointer may alias any object.
 function(homm3_game_cpp target)
   set(vendor "${PROJECT_SOURCE_DIR}/vendor")
   target_include_directories(${target} PRIVATE
-    "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim"
     "${PROJECT_SOURCE_DIR}/include/Game"
     "${PROJECT_SOURCE_DIR}/include/ResourceManager"
     "${PROJECT_SOURCE_DIR}/include/Editor"
@@ -59,7 +57,6 @@ function(homm3_game_cpp target)
     "${vendor}/victor-4.11"
     "${vendor}/zlib-1.1.3")
   target_compile_options(${target} PRIVATE
-    "SHELL:-include \"${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim/msvcrt.h\""
     -fsigned-char -fwrapv -fno-strict-aliasing
     # Bit-fields are laid out as Visual C++ lays them out: a field that
     # does not fit in the rest of its declared type starts a new unit, even
@@ -76,10 +73,9 @@ function(homm3_game_cpp target)
     # double rounds them where VC6 does (docs/porting.md).
     ${HOMM3_PLATFORM_GAME_CXX}
     $<$<CXX_COMPILER_ID:Clang,AppleClang>:-ffp-eval-method=double> -ffp-contract=off
-    # std::auto_ptr and <strstream>, which C++17 deprecates and the
-    # libraries still offer, reads whose byte count the game does not
-    # check, and int limits that the game divides by as float, rounding
-    # as VC6 does. Microsoft's extensions give the i64 literal suffix.
+    # std::auto_ptr, which C++17 removed and the libraries still offer,
+    # reads whose byte count the game does not check, and int limits that
+    # the game divides by as float, rounding as VC6 does. Microsoft's extensions give the i64 literal suffix.
     -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
     $<$<CXX_COMPILER_ID:Clang,AppleClang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
     $<$<COMPILE_LANGUAGE:CXX>:${HOMM3_PLATFORM_CXX}>)
@@ -94,7 +90,7 @@ function(homm3_game_cpp target)
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()
-  target_link_libraries(${target} PRIVATE Platform Win32Shim)
+  target_link_libraries(${target} PRIVATE Platform)
 endfunction()
 
 # Code written for the port: the platform layer and the tests.

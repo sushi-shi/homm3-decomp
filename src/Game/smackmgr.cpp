@@ -17,6 +17,7 @@
 #include "resourcemanager_archive.h"
 #include "screen.h"
 #include "soundmgr.h"
+#include "text_compare.h"
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
@@ -518,7 +519,7 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return platform::openSmacker(g_expansionVideoFile, options);
@@ -527,7 +528,7 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
     }
 
     for (i = 0; i < g_installedSmackCount; i++) {
-        if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
+        if (compareIgnoringCase(g_installedSmackIndex[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             return platform::openSmacker(g_installedVideoFile, options);
@@ -536,7 +537,7 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
-            if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
+            if (compareIgnoringCase(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
                 platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return platform::openSmacker(g_expansionVideoFile, options);

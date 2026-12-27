@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 #include "bitmap16.h"
 
@@ -70,10 +71,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[_MAX_PATH + 1];
-    strcpy(fileName, path);
-    strcat(fileName, name);
-    importPCXFile(fileName);
+    importPCXFile((std::string(path) + name).c_str());
     referenced = false;
 }
 
@@ -451,7 +449,7 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
             u32 b =
                 (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
 
-            const float v = static_cast<float>(__max(__max(r, g), b));
+            const float v = static_cast<float>(strongest(r, g, b));
             const float f =
                 static_cast<float>(fmod(hue * 6.0f, 1.0));
             const float p = v * (1.0f - saturation);
@@ -521,7 +519,7 @@ void Bitmap16Bit::Gray(i32 x, i32 y, i32 w, i32 h)
             u32 r = (*pixel & Bitmap16Bit::red_mask) * red_norm;
             u32 g = (*pixel & Bitmap16Bit::green_mask) * green_norm;
             u32 b = (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
-            u32 gray = __max(__max(r, g), b);
+            u32 gray = strongest(r, g, b);
             *pixel = static_cast<u16>(
                 ((gray / red_norm) & Bitmap16Bit::red_mask) |
                 ((gray / green_norm) & Bitmap16Bit::green_mask) |

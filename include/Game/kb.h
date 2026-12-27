@@ -214,8 +214,7 @@ void NormalDialogTimeOut(const char* cText, i32 iMBType, i32 timeOut,
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
     i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER, i32 timeout = 0);
-void __fastcall get_quickview_size(const char* text, i32* width,
-                                   i32* height);
+void get_quickview_size(const char* text, i32* width, i32* height);
 // WinMain calls EarlySetup to create the managers and load game data.
 i32 EarlySetup();
 i32 oldmain();

@@ -29,9 +29,16 @@ endif()
 add_executable(homm3_platform_tests platform.cpp)
 target_include_directories(homm3_platform_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/vendor/victor-4.11" "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
-target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
+target_link_libraries(homm3_platform_tests PRIVATE Platform)
 homm3_port_cpp(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
+
+# The order of names and the absolute form of paths, as in the runtime that
+# the original called.
+add_executable(homm3_names names.cpp)
+target_link_libraries(homm3_names PRIVATE Platform)
+homm3_port_cpp(homm3_names)
+add_test(NAME names COMMAND homm3_names)
 
 # The delays between the player and the game, recording and not. They are
 # real time, so no other test runs beside them.

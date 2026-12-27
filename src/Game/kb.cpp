@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1405,7 +1406,8 @@ static i32 InterpretCommandLine()
     showUsage = 0;
     strcpy(gMapName, (*GameText)[GENERAL_TEXT_DEFAULT_MAP_FILENAME]);
     length = strlen(gcCommandLine);
-    strupr(gcCommandLine);
+    for (i = 0; i < length; i++)
+        gcCommandLine[i] = static_cast<char>(toupper(static_cast<u8>(gcCommandLine[i])));
     for (i = 0; i < length; i++) {
         if (gcCommandLine[i] == ' ' && i + 1 < length
             && (gcCommandLine[i + 1] == '?' || gcCommandLine[i + 1] == 'h'
