@@ -155,12 +155,6 @@ void Button::enter()
         parent()->answer(id());
 }
 
-void Button::doubleClick()
-{
-    if (isUsable())
-        tell(Event::DoubleClick);
-}
-
 // --- Text and Picture --------------------------------------------------------
 
 void Text::click()

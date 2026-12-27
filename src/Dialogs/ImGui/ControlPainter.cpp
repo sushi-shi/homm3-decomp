@@ -299,8 +299,6 @@ void ControlPainter::paintButton(Button& button, const Area& area)
     const Touch touch = this->touch(button, area);
     if (touch.clicked)
         act(m_window, [&button] { button.click(); });
-    if (touch.twice)
-        act(m_window, [&button] { button.doubleClick(); });
 
     if (button.kind() == Kind::PushButton) {
         const bool isDefault = usable && m_front && button.parent()->isDefault(button);

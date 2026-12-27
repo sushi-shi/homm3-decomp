@@ -1,5 +1,6 @@
-// The owner dialog of flaggable objects. run() stores the chosen owner
-// on OK; a double click on any owner radio is an OK.
+// The owner dialog of flaggable objects. run() stores the chosen owner on OK.
+// The original's double click on an owner was an OK too, but Windows never tells
+// a dialog of a double click on such a radio button.
 #include "Editor/common.h"
 
 #include "Editor/FlaggablePropsDlg.h"
@@ -15,15 +16,6 @@ TFlaggablePropsDlg::TFlaggablePropsDlg(TFlaggableObject* pFlaggable)
 {
     _m_owner = -1;
     bindRadio(IDC_NONE_RADIO, _m_owner);
-    onDoubleClick(IDC_NONE_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER1_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER2_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER3_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER4_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER5_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER6_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER7_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
-    onDoubleClick(IDC_OWNER_PLAYER8_RADIO, &TFlaggablePropsDlg::OnDoubleClickedOwnerRadio);
 }
 
 i32 TFlaggablePropsDlg::run()
@@ -66,9 +58,4 @@ void TFlaggablePropsDlg::onOK()
 {
     Dialog::onOK();
     _m_bModified = _m_bModified || _m_owner - 1 != _m_pFlaggable->getOwner();
-}
-
-void TFlaggablePropsDlg::OnDoubleClickedOwnerRadio()
-{
-    onOK();
 }

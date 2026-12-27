@@ -167,11 +167,6 @@ void flaggable(Script& script)
         press(front, IDC_OWNER_PLAYER3_RADIO);
     });
     check(mine.object<TMine>().getOwner() == TPlayer(2), "the mine is the third player's");
-    mine.confirm([](Dialog& front) {
-        press(front, IDC_OWNER_PLAYER8_RADIO);
-        front.get<Button>(IDC_OWNER_PLAYER8_RADIO).doubleClick();
-    });
-    check(mine.object<TMine>().getOwner() == TPlayer(7), "a double click on a player is OK");
 }
 
 void grail(Script& script)

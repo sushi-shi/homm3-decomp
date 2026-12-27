@@ -174,7 +174,7 @@ sorted list has the letters with accents after Z.
 | `x.DestroyWindow()` of a control | `x.remove()` |
 | `GetWindowRect` with `ScreenToClient`, `MoveWindow` | `rect()`, `setRect(rect)` |
 | `ON_BN_CLICKED(IDC_X, OnX)`, `STN_CLICKED` | `onClick(IDC_X, &TDlg::OnX);` in the constructor |
-| `ON_BN_DOUBLECLICKED`, `ON_LBN_DBLCLK`, `NM_DBLCLK` | `onDoubleClick` |
+| `ON_LBN_DBLCLK`, `NM_DBLCLK` | `onDoubleClick` |
 | `ON_EN_CHANGE` | `onChange` |
 | `ON_CBN_SELCHANGE`, `ON_LBN_SELCHANGE`, `TCN_SELCHANGE`, `TVN_SELCHANGED`, `LVN_ITEMCHANGED` | `onSelect` |
 | `ON_CLBN_CHKCHANGE` | `onCheck` |

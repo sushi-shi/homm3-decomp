@@ -121,7 +121,6 @@ public:
 
     // The player's.
     void click();
-    void doubleClick();
     // A push button by the Enter key, which leaves the focus where it is.
     void enter();
 
