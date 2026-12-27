@@ -249,6 +249,13 @@ branch can fix some of them with a build option. A second page lists
 - **Changes to a hero's custom spells are lost** if you clear the
   "customize" box and tick it again. The artifacts page keeps them. (`OnCustomizeCheck`,
   [HeroPropsSpellsPage.cpp](../src/Editor/HeroPropsSpellsPage.cpp))
+- **OK accepts a hero with an empty custom army or a blank custom name** if
+  the hero was like that when you opened it. The same goes for a hero whom no
+  player may hire. (`onEnableOK`, [HeroPropsSheet.cpp](../src/Editor/HeroPropsSheet.cpp);
+  `onInit`, [HeroPrototypePropsGeneralPage.cpp](../src/Editor/HeroPrototypePropsGeneralPage.cpp))
+- **The editor shows another hero's experience** if you pick another hero and
+  then tick the "customize" box of the experience and clear it. (`OnCustomizeExperienceCheck`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))
