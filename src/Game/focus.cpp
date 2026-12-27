@@ -704,9 +704,11 @@ bool isIdlePlace(heroWindow& window, const widget* found)
             return slot.isEmpty
                 && std::none_of(slots.begin(), slots.end(), [](const Slot& other) { return isDrawn(other.frame); });
     }
-    return dynamic_cast<const THeroScreenWindow*>(&window) && found->id >= THeroScreenWindow::ARMY_SLOT_0_ID
-        && found->id <= THeroScreenWindow::ARMY_SLOT_6_ID && !(found->status & widget::WIDGET_DRAWN)
-        && giHeroScreenSrcIndex == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT;
+    // The place is the frame, drawn when it is chosen; the creature is below it.
+    typedef THeroScreenWindow Hero;
+    return dynamic_cast<const Hero*>(&window) && found->id >= Hero::ARMY_SLOT_0_ID
+        && found->id <= Hero::ARMY_SLOT_6_ID && giHeroScreenSrcIndex == Hero::HERO_SCREEN_NO_ARMY_SLOT
+        && !isDrawn(window.GetWidget(found->id - Hero::ARMY_SLOT_0_ID + Hero::ARMY_PORTRAIT_FIRST_ID));
 }
 
 std::vector<const widget*> focusItems(heroWindow& window, const Rows& rows, const Shapes& shapes)
