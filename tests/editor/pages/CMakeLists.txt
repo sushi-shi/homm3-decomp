@@ -6,6 +6,7 @@
 set(clock "${PROJECT_SOURCE_DIR}/tests/editor/map.replay")
 if(HOMM3_PLATFORM STREQUAL "Web")
   # HOMM3_WEB_REFERENCE and the others are those of the game's test (tests/posix).
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
   foreach(editor map campaign)
     add_test(NAME browser_${editor}_editor
       COMMAND "${HOMM3_NODE}" "${PROJECT_SOURCE_DIR}/web/test/editor-test.mjs"
