@@ -47,14 +47,14 @@ open the file linked in its heading and search for the symbol.
 | [Combat, spells and AI](combat.md) | 14 | 35 |
 | [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
 | [Towns, trading and army management](towns.md) | 8 | 11 |
-| [Application, input and windows](windows.md) | 14 | 37 |
+| [Application, input and windows](windows.md) | 12 | 35 |
 | [Multiplayer and lobby](network.md) | 3 | 10 |
-| [Graphics, sound, resources and image processing](resources.md) | 13 | 24 |
-| Total | 77 | 211 |
+| [Graphics, sound, resources and image processing](resources.md) | 12 | 23 |
+| Total | 74 | 208 |
 
-The Windows calls of the game moved to [src/Platform/Windows](../../src/Platform/Windows)
-on this branch. [Removed with the platform library](removed.md) lists the
-code that did not move with them.
+The game no longer calls Windows on this branch ([porting](../porting.md)).
+[Removed with the platform library](removed.md) lists the unreachable code
+that went when those calls moved out of the game.
 
 ## Reading the index
 

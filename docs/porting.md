@@ -93,55 +93,47 @@ compiles use C++17.
 - [Time.h](../include/Platform/Time.h): `platform::currentTime`, the
   C runtime's `time`, with which the random map generator seeds itself.
 - [Clock.h](../include/Platform/Clock.h): `platform::milliseconds` and
-  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep`, and
-  `beginFineClock` and `endFineClock`, the game's `timeBeginPeriod(1)`
-  and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
-  `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
-  it; on the port it is the host's clock, virtual under a replay.
+  `platform::sleep`, winmm's `timeGetTime` and kernel32's `Sleep` in the
+  original. The game's own clock, `GameTime::Get` in `kbwin.cpp`, its
+  `CTimer` and the sound helpers' waits read and wait on it; it is the
+  host's clock, virtual under a replay.
 - [OpenFile.h](../include/Platform/OpenFile.h): the file handles of the
   sound and video archives and `winfile.cpp`, the descriptors of the
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
   listings, deleting a file and the free disk space.
 - [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
-  in an archive of `OpenFile.h`: RAD's calls and fields on Windows,
-  FFmpeg on the port. The cut is Loki's `smackmgr_linux.cpp`, but below
+  in an archive of `OpenFile.h`: RAD's calls and fields in the original,
+  FFmpeg here. The cut is Loki's `smackmgr_linux.cpp`, but below
   the game's own file, which stays.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
-  Miles on Windows, the mixer on the port. Opening the sound output tries
-  Miles' drivers one after another on Windows.
+  Miles in the original, a mixer here.
 - [Window.h](../include/Platform/Window.h): the window, its messages and
   menu, the message pump's two steps, and the state of the keys and the
-  pointer. Off Windows SDL's window sends the same messages to the
+  pointer. SDL's window sends the messages Windows sent to the
   game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
   calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
   because what the game does with a message is not Windows' own.
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
-  pointer's surfaces: DirectDraw's on Windows, memory on the port, where
-  the front buffer is the window's screen. The display mode, the clipper
-  and lost surfaces are DirectDraw's own and have no work elsewhere. No
+  pointer's surfaces: DirectDraw's in the original, memory here, where
+  the front buffer is the window's screen. No
   name of a Loki file for the screen survives, so there is no cut of
   theirs to compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
   program, other programs and the debugger's lines.
 - [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
   picture in the `Data` folder takes the place of an archive's; Victor
-  reads it on Windows and [Pcx.cpp](../src/Platform/Pcx.cpp), behind the
-  same five calls, on the port: 256 colors and 24-bit RGB.
-- [ForceFeedback.h](../include/Platform/ForceFeedback.h): the effects and
-  the enclosure of Immersion's mice, which only Windows ever had.
+  read it in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it
+  here behind the same five calls: 256 colors and 24-bit RGB.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
-- [Program.h](../include/Platform/Program.h),
-  [Report.h](../include/Platform/Report.h) and
-  [Disc.h](../include/Platform/Disc.h): the program's version, the debug
-  build's reports and the drive that holds the game's disc.
-- [Instance.h](../include/Platform/Instance.h): the named event that keeps
-  a second copy of the game from starting on Windows.
+- [Program.h](../include/Platform/Program.h) and
+  [Report.h](../include/Platform/Report.h): the game's entry after the
+  program's own, and the debug build's reports.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
-  registry values on Windows and `registry.reg` in the player's folder
-  on the port, in REGEDIT4 text: `misc.cpp`'s preferences,
+  registry values in the original and `registry.reg` in the player's
+  folder here, in REGEDIT4 text: `misc.cpp`'s preferences,
   `language.cpp`'s language and `remote.cpp`'s DirectPlay registration.
 - [Thread.h](../include/Platform/Thread.h): the game's threads and what
   they share: `startThread` and `endThread` (the C runtime's
@@ -149,13 +141,12 @@ compiles use C++17.
   for; `startWaitedThread`, `waitForThread` and `closeThread`
   (`_beginthreadex`, `WaitForSingleObject`, `CloseHandle`) and an `Event`
   for the set-up screen's pointer; the `CriticalSection`s of the sound
-  and pointer managers. On the port they are the host's tasks
+  and pointer managers. They are the host's tasks
   ([The game's threads](#the-games-threads)).
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
-services and then calls the game's own `AppMain`, as `WinMain` does on
-Windows. No Windows header is left in
-the port. The game's code is unchanged apart from the edits listed under
+services and then calls the game's own `AppMain`, as `WinMain` did. No
+Windows header is left in the game. The game's code is unchanged apart from the edits listed under
 [Shared-source edits](#shared-source-edits).
 
 ### Game paths
@@ -1319,30 +1310,21 @@ conversion above integer to `double` and so gives any two integers to its
 
 ## Failures and deliberate no-ops
 
-The interfaces of `include/Platform` drop nothing silently on the port. A
+The interfaces of `include/Platform` drop nothing silently. A
 call that fails either returns the failure to a caller that handles it (a
 file that does not exist, a setting not made yet), or writes a
 `[homm3]` line saying what failed and where, and mostly both. These do
 nothing, or answer with a fixed value, on purpose:
 
-| Call | On the port | Why |
+| Call | What happens | Why |
 | --- | --- | --- |
-| `claimInstance` | always succeeds | a second copy is not refused; the two share a player's folder, so the last to save a game or a setting wins |
 | `openForAccess` and `openFile` of an installed file for writing | open it for reading | the installed game is never written; the game only reads the archives it opens this way, and a write then fails and is logged |
-| `startSoundSystem`, `prepareSmacker` | nothing | Miles starts and Smacker's MMX switch have no counterpart |
 | `musicStatus`, `sampleStatus` of no handle | 0, no status | the game asks before its first music; Miles answers the same. Every other sound call without a handle is ignored as Miles does, and logged |
 | `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
-| the menu calls of `Window.h` | nothing; no menu loads | the window has no menu bar; the menu repeats keys and buttons of the game, and opens the about box, a Windows dialog |
-| `blitWait` | ignored | a copy in memory never waits for a display chip |
-| `styleWindow`, `placeWindow`, `windowOrigin` | nothing; 0,0 | the window system frames and places the window, and the pointer's coordinates are the screen's own |
-| `capturePointer`, `releasePointer` | nothing | SDL keeps the pointer's events while a button is down |
-| `readDesktopMode` | 16 bits, 1024x768 | the game asks whether its 16-bit pixels fit the desktop, and the window converts them |
-| `beep` | nothing | the game beeps only before a notice that says what is wrong |
+| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one |
 | `openHelp` (F1), `openProgram` | reported | `HEROES3.HLP` needs Windows' help program, and the online service's `autorun.exe` is a Windows program |
-| `force_feedback` | no device, no effect | Immersion's mice and library are for Windows; the game handles their absence |
-| `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
 
@@ -1356,21 +1338,21 @@ Windows path needs it; each keeps the Windows behaviour.
 - `hiscore.cpp` opens `HiScore.dat` through `platform::openDescriptor`.
   Its `::open` was the host's on the port, which wrote a file named
   `.\DATA\HiScore.dat` into the process's working folder.
-- `kbwin.cpp`: `WinMain` calls `AppMain`, which has its body. The messages
-  about a window's place, frame and repainting, the about box and the
-  window class are compiled on Windows alone.
-- `wingraph.cpp` creates, restores and releases DirectDraw's surfaces on
-  Windows and the port's own in a short part beside it; the error table
-  is Windows' too.
-- `forcefeedback.cpp` and `u2dvers.cpp` (the version resource) have a short
-  part, or none, for other hosts; the port gives its version as
-  `heroes3.rc` does.
+- `kbwin.cpp`: the program's entry calls `AppMain`. The check for a second
+  copy of the game, the window's place and frame and the window class are
+  gone with Windows' own window.
+- `wingraph.cpp` draws into surfaces in memory. DirectDraw's lost
+  surfaces, its error table, the display mode and the retries around them
+  are gone.
+- The CD check and the optional archives on the disc are gone: the game
+  takes its data from the installed folder. The force feedback of
+  Immersion's mice (`forcefeedback.cpp`) is gone too.
 - `ZeroMemory`, `LOWORD`, `HIWORD`, `MAKELONG`, `DWORD` and `BOOL` in game
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
 - `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
-  item, which is empty on Windows and shows the last drawing on the port.
+  item, which shows the last drawing.
 - `mapcell.cpp` draws as many random numbers as VC6's code does: `resize`
   with one `CObject()` made once. The engine branch writes out the order of
   two draws in one expression, and the order of equal elements in a sort.

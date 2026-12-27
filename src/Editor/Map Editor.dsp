@@ -41,8 +41,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /MT /GR /GX /O1 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /Yu"Editor/stdafx.h" /c
-# ADD CPP /nologo /MT /GR /GX /O1 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /Yu"Editor/stdafx.h" /c
+# ADD BASE CPP /nologo /MT /GR /GX /O1 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Editors\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /Yu"Editor/stdafx.h" /c
+# ADD CPP /nologo /MT /GR /GX /O1 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Editors\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /Yu"Editor/stdafx.h" /c
 LINK32=link.exe
 # ADD BASE LINK32 nafxcw.lib version.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /out:"Release/h3maped.exe" /opt:ref
 # ADD LINK32 nafxcw.lib version.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /out:"Release/h3maped.exe" /opt:ref

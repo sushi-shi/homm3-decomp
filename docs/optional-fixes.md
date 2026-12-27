@@ -2,7 +2,6 @@
 
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
 for the game, both editors and their libraries. Its default is `OFF`.
-The [physical CD check](disc.md) is independent and also defaults to `OFF`.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
