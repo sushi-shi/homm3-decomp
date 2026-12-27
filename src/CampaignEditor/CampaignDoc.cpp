@@ -1,61 +1,52 @@
 // The campaign document: the campaign being edited, and the commands that
-// refresh and export the scenarios' maps and export and import the
+// save it, refresh and export the scenarios' maps and export and import the
 // campaign's texts. CampaignFile.cpp reads and writes the files.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
-#include "Editor/FormattedString.h"
+#include <filesystem>
+
+#include "Editor/FormattedStdString.h"
 #include "CampaignEditor/Campaign.h"
-#include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditorText.h"
+#include "CampaignEditor/CampaignFile.h"
+#include "CampaignEditor/CampaignView.h"
+#include "CampaignEditor/DialogUtil.h"
 #include "CampaignEditor/NewCampaignDlg.h"
+#include "CampaignEditor/RecentFiles.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
+
+using dialogs::FileQuestion;
+using dialogs::pathOfText;
+using dialogs::textOfPath;
 
 namespace {
-// A CString's buffer for a callee to fill, released when it goes out of scope.
-class TStringBuffer {
-public:
-    TStringBuffer(CString& string, i32 minBufLength)
-        : m_pString(&string), m_pBuffer(string.GetBuffer(minBufLength)) {}
+const char kMapsFolder[] = "Maps\\";
+const char kNewTitle[] = "Untitled";
 
-    ~TStringBuffer() { m_pString->ReleaseBuffer(); }
-
-    operator LPTSTR() const { return m_pBuffer; }
-
-private:
-    CString* m_pString;
-    LPTSTR m_pBuffer;
-};
-
-// Asks for the text file a campaign is exported to or imported from, named
-// after the document. kTextFileFilterStr is the filter's description, a line
-// break and the extension (".txt").
-bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
+// The name of a file for a person to read.
+string getShownName(const string& pathName)
 {
-    CString filter;
-    CString defaultExt;
-    CString filterText(kTextFileFilterStr);
-    i32 separator = filterText.ReverseFind('\n');
-    defaultExt = filterText.Right(filterText.GetLength() - separator - 2);
-    filter = filterText.Left(separator);
-    filter += "|*";
-    filter += filterText.Right(filterText.GetLength() - separator - 1);
-    filter += "|";
-    TFormattedString allFilter(AFX_IDS_ALLFILTER);
-    filter += allFilter;
-    filter += "|*.*||";
-    CFileDialog dlg(bOpenFileDialog, defaultExt, NULL, flags, filter, NULL);
-    CString name(title);
-    i32 dot = name.ReverseFind('.');
-    if (dot != -1 && name.GetLength() - dot <= 4)
-        name.Delete(dot + 1, name.GetLength() - dot - 1);
-    else
-        name += '.';
-    name += defaultExt;
-    fileName = name;
-    TStringBuffer buffer(fileName, _MAX_PATH);
-    dlg.m_ofn.lpstrFile = buffer;
-    return dlg.DoModal() == IDOK;
+    return textOfPath(platform::systemPathOf(pathName));
+}
+
+string getFileName(const string& pathName)
+{
+    return textOfPath(pathName.substr(pathName.find_last_of("\\/") + 1));
+}
+
+// what() begins with the path as it was given.
+void showFailure(const string& pathName, const TFileFailure& failure)
+{
+    showMessage(getShownName(pathName) + string(failure.what()).substr(pathName.size()));
+}
+
+bool isReadOnly(const string& pathName)
+{
+    error_code error;
+    const filesystem::file_status status = filesystem::status(filesystem::u8path(platform::systemPathOf(pathName)), error);
+    return filesystem::exists(status) && (status.permissions() & filesystem::perms::owner_write) == filesystem::perms::none;
 }
 }
 
@@ -63,60 +54,111 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
 // dialog chose another.
 enum { kDefaultNewCampaignType = 1 };
 
-IMPLEMENT_DYNCREATE(TCampaignDoc, CDocument)
-
-BEGIN_MESSAGE_MAP(TCampaignDoc, CDocument)
-    ON_COMMAND(ID_FILE_REFRESH_SCENARIO_MAPS, OnRefreshScenarioMaps)
-    ON_COMMAND(ID_FILE_EXPORT_SCENARIO_MAPS, OnExportScenarioMaps)
-    ON_COMMAND(ID_FILE_EXPORT_TEXT, OnExportText)
-    ON_COMMAND(ID_FILE_IMPORT_TEXT, OnImportText)
-END_MESSAGE_MAP()
-
-TCampaignDoc::TCampaignDoc()
-    : _m_bNewCampaign(false), _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType)
+TCampaignDoc::TCampaignDoc(TRecentFiles* pRecentFiles)
+    : _m_pRecentFiles(pRecentFiles), _m_pView(NULL), _m_bModified(false), _m_folder(kMapsFolder), _m_bNewCampaign(false),
+      _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType)
 {
+    onCommand(ID_FILE_SAVE, &TCampaignDoc::OnFileSave);
+    onCommand(ID_FILE_SAVE_AS, &TCampaignDoc::OnFileSaveAs);
+    onCommand(ID_FILE_REFRESH_SCENARIO_MAPS, &TCampaignDoc::OnRefreshScenarioMaps);
+    onCommand(ID_FILE_EXPORT_SCENARIO_MAPS, &TCampaignDoc::OnExportScenarioMaps);
+    onCommand(ID_FILE_EXPORT_TEXT, &TCampaignDoc::OnExportText);
+    onCommand(ID_FILE_IMPORT_TEXT, &TCampaignDoc::OnImportText);
+    OnNewDocument();
 }
 
-TCampaignDoc::~TCampaignDoc()
+void TCampaignDoc::UpdateAllViews()
 {
+    if (_m_pView != NULL)
+        _m_pView->OnUpdate();
 }
 
-BOOL TCampaignDoc::OnNewDocument()
+void TCampaignDoc::SetPathName(const string& pathName)
 {
-    if (!CDocument::OnNewDocument())
-        return FALSE;
-    _m_pCampaign = auto_ptr<TCampaign>(new TCampaign(_m_newOptions.m_type));
-    if (_m_pCampaign.get() == NULL)
-        throw TAllocationFailure();
+    _m_pathName = pathName;
+    _m_pRecentFiles->add(pathName);
+}
+
+string TCampaignDoc::GetTitle() const
+{
+    return _m_pathName.empty() ? string(kNewTitle) : getFileName(_m_pathName);
+}
+
+void TCampaignDoc::OnNewDocument()
+{
+    _m_pCampaign = make_unique<TCampaign>(_m_newOptions.m_type);
     _m_version = _m_newOptions.m_version;
     _m_newOptions = TNewCampaignOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
-    return TRUE;
+    _m_pathName = string();
+    SetModifiedFlag(false);
+}
+
+void TCampaignDoc::setFolderOf(const string& pathName)
+{
+    _m_folder = pathName.substr(0, pathName.find_last_of("\\/") + 1);
+}
+
+// The player's own files and the installed game share the folder Maps
+// (Platform/File.h), and what is written goes to the player's own.
+string TCampaignDoc::_getFolderToSave() const
+{
+    return _m_folder == kMapsFolder ? platform::gamePathOf(platform::playersFolder(kMapsFolder)) + "/" : _m_folder;
+}
+
+optional<string> TCampaignDoc::promptFileName(FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
+                                              const string& name) const
+{
+    FileQuestion question;
+    question.purpose = purpose;
+    question.title = purpose == FileQuestion::Purpose::Open ? "Open" : "Save As";
+    question.filters = { filter, { "All Files (*.*)", "" } };
+    question.folder = platform::systemPathOf(purpose == FileQuestion::Purpose::Open ? _m_folder : _getFolderToSave());
+    question.name = name;
+    const optional<string> pathName = dialogs::askForFile(question);
+    if (!pathName)
+        return nullopt;
+    return platform::gamePathOf(*pathName);
+}
+
+optional<string> TCampaignDoc::promptCampaignFileName(FileQuestion::Purpose purpose, const string& name) const
+{
+    return promptFileName(purpose, { kCampaignFileFilterStr, "h3c" }, name);
+}
+
+// The text file a campaign is exported to or imported from is named after
+// the document.
+optional<string> TCampaignDoc::_promptTextFileName(FileQuestion::Purpose purpose) const
+{
+    const dialogs::FileFilter filter = filterOf(kTextFileFilterStr);
+    string name = GetTitle();
+    const size_t dot = name.rfind('.');
+    if (dot != string::npos && name.size() - dot <= 4)
+        name.erase(dot);
+    return promptFileName(purpose, filter, name + "." + filter.extension);
 }
 
 // Read a map file for a scenario. A map that cannot be a scenario is
 // reported and gives no map.
-auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& pathName)
+auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const string& pathName)
 {
-    CWaitCursor hourglass;
     try {
-        return ::loadScenarioMap(string(pathName), _m_version);
+        auto_ptr<TCampaignScenarioMap> pMap = ::loadScenarioMap(pathName, _m_version);
+        pMap->m_fileName = getFileName(pathName);
+        return pMap;
     } catch (const TCampaignScenarioMap::TCreateFailure& failure) {
-        i32 separator = pathName.ReverseFind('\\');
-        CString fileName = pathName.Right(pathName.GetLength() - separator - 1);
-        AfxMessageBox(getCreateFailureText(string(fileName), failure).c_str());
+        showMessage(getCreateFailureText(getFileName(pathName), failure));
     } catch (const TFileFailure& failure) {
-        AfxMessageBox(failure.what());
+        showFailure(pathName, failure);
     }
     return auto_ptr<TCampaignScenarioMap>();
 }
 
-void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const CString& pathName)
+void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const string& pathName)
 {
-    CWaitCursor hourglass;
     try {
-        ::exportScenarioMap(pMap, string(pathName));
+        ::exportScenarioMap(pMap, pathName);
     } catch (const TFileFailure& failure) {
-        AfxMessageBox(failure.what());
+        showFailure(pathName, failure);
     }
 }
 
@@ -125,145 +167,153 @@ void TCampaignDoc::setVersion(i32 newVersion)
     _m_version = newVersion;
 }
 
-void TCampaignDoc::DeleteContents()
+bool TCampaignDoc::OnOpenDocument(const string& pathName)
 {
-    _m_pCampaign = auto_ptr<TCampaign>();
-    CDocument::DeleteContents();
-}
-
-BOOL TCampaignDoc::OnOpenDocument(LPCTSTR lpszPathName)
-{
-    CWaitCursor hourglass;
-    DeleteContents();
     try {
-        pair<TCampaign, i32> loaded = loadCampaignFile(lpszPathName);
-        _m_pCampaign = auto_ptr<TCampaign>(new TCampaign(loaded.first));
+        const pair<TCampaign, i32> loaded = loadCampaignFile(pathName);
+        _m_pCampaign = make_unique<TCampaign>(loaded.first);
         _m_version = loaded.second;
     } catch (const TCampaignDocLoadFailure& failure) {
         if (!failure.getMapFailureText().empty())
-            AfxMessageBox(failure.getMapFailureText().c_str());
-        AfxMessageBox(failure.what(), MB_ICONEXCLAMATION);
-        return FALSE;
+            showMessage(failure.getMapFailureText());
+        showMessage(failure.what());
+        return false;
     } catch (const TFileFailure& failure) {
-        AfxMessageBox(failure.what());
-        return FALSE;
+        showFailure(pathName, failure);
+        return false;
     }
-    SetModifiedFlag(FALSE);
-    return TRUE;
+    SetModifiedFlag(false);
+    return true;
 }
 
-BOOL TCampaignDoc::OnSaveDocument(LPCTSTR lpszPathName)
+bool TCampaignDoc::OnSaveDocument(const string& pathName)
 {
-    CWaitCursor hourglass;
     try {
-        saveCampaignFile(*_m_pCampaign, _m_version, lpszPathName);
+        saveCampaignFile(*_m_pCampaign, _m_version, pathName);
     } catch (const TFileFailure& failure) {
-        AfxMessageBox(failure.what());
-        return FALSE;
+        showFailure(pathName, failure);
+        return false;
     }
-    SetModifiedFlag(FALSE);
-    return TRUE;
+    SetModifiedFlag(false);
+    return true;
 }
 
-// Read every scenario's map again from its file in the current directory.
+bool TCampaignDoc::_save()
+{
+    if (_m_pathName.empty() || isReadOnly(_m_pathName))
+        return _saveAs();
+    if (!OnSaveDocument(_m_pathName))
+        return false;
+    SetPathName(_m_pathName);
+    return true;
+}
+
+bool TCampaignDoc::_saveAs()
+{
+    const optional<string> pathName = promptCampaignFileName(
+        FileQuestion::Purpose::Save, _m_pathName.empty() ? string(kNewTitle) + ".h3c" : GetTitle());
+    if (!pathName)
+        return false;
+    setFolderOf(*pathName);
+    if (!OnSaveDocument(*pathName))
+        return false;
+    SetPathName(*pathName);
+    return true;
+}
+
+bool TCampaignDoc::SaveModified()
+{
+    bool bNewCampaign = _m_bNewCampaign;
+    _m_bNewCampaign = false;
+    if (IsModified()) {
+        const i32 answer = showMessage("Save changes to " + GetTitle() + "?", dialogs::Buttons::YesNoCancel);
+        if (answer == IDCANCEL || (answer == IDYES && !_save()))
+            return false;
+    }
+    if (bNewCampaign) {
+        TNewCampaignDlg dlg(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
+        if (dlg.run() != IDOK)
+            return false;
+        _m_newOptions = TNewCampaignOptions(dlg.getVersion(), dlg.getType());
+    }
+    return true;
+}
+
+void TCampaignDoc::OnFileSave()
+{
+    _save();
+}
+
+void TCampaignDoc::OnFileSaveAs()
+{
+    _saveAs();
+}
+
+// Read every scenario's map again from its file in the document's folder. The
+// campaign has the names of the files in the code page. The game's folder
+// takes them as they are, any other in Unicode.
 void TCampaignDoc::OnRefreshScenarioMaps()
 {
-    CWaitCursor hourglass;
-    CString directory;
-    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
-    directory.ReleaseBuffer();
-    i32 last = directory.GetLength() - 1;
-    if (directory[last] != '\\')
-        directory += '\\';
-    for (u32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
+    for (i32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
-        auto_ptr<TCampaignScenarioMap> pNewMap = loadScenarioMap(directory + pMap->m_fileName.c_str());
+        const string fileName = pMap->m_fileName;
+        auto_ptr<TCampaignScenarioMap> pNewMap =
+            loadScenarioMap(_m_folder + (_m_folder == kMapsFolder ? fileName : pathOfText(fileName)));
         if (pNewMap.get() != NULL) {
+            pNewMap->m_fileName = fileName;
             _m_pCampaign->setScenarioMap(scenario, pNewMap);
             SetModifiedFlag();
         }
     }
 }
 
-// Write every scenario's map file to the current directory, asking before
+// Write every scenario's map file to the document's folder, asking before
 // replacing a file.
 void TCampaignDoc::OnExportScenarioMaps()
 {
-    CWaitCursor hourglass;
-    CString directory;
-    GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
-    directory.ReleaseBuffer();
-    i32 last = directory.GetLength() - 1;
-    if (directory[last] != '\\')
-        directory += '\\';
-    for (u32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
+    for (i32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
-        CString pathName = directory + pMap->m_fileName.c_str();
-        WIN32_FIND_DATA findData;
-        HANDLE hFind = FindFirstFile(pathName, &findData);
-        if (hFind != INVALID_HANDLE_VALUE) {
-            FindClose(hFind);
-            if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-                CString prompt;
-                prompt.Format(kFileExistsFmtStr, (LPCTSTR)pathName);
-                if (AfxMessageBox(prompt, MB_YESNO | MB_ICONEXCLAMATION) == IDNO)
-                    continue;
-            }
+        const string pathName = _getFolderToSave() + pathOfText(pMap->m_fileName);
+        if (platform::fileExists(pathName.c_str())) {
+            const TFormattedStdString prompt(kFileExistsFmtStr, getShownName(pathName).c_str());
+            if (showMessage(prompt, dialogs::Buttons::YesNo) == IDNO)
+                continue;
         }
         exportScenarioMap(pMap, pathName);
     }
 }
 
-BOOL TCampaignDoc::SaveModified()
-{
-    bool bNewCampaign = _m_bNewCampaign;
-    _m_bNewCampaign = false;
-    if (!CDocument::SaveModified())
-        return FALSE;
-    if (bNewCampaign) {
-        TNewCampaignDlg dlg(AfxGetMainWnd(), eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
-        if (dlg.DoModal() != IDOK)
-            return FALSE;
-        _m_newOptions = TNewCampaignOptions(dlg.getVersion(), dlg.getType());
-    }
-    return TRUE;
-}
-
 void TCampaignDoc::OnExportText()
 {
-    CString pathName;
-    if (promptTextFileName(m_strTitle, FALSE,
-                            OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST, pathName)) {
-        try {
-            exportTextFile(*_m_pCampaign, _m_version, string(pathName));
-        } catch (const TFileFailure& failure) {
-            AfxMessageBox(failure.what());
-        }
+    const optional<string> pathName = _promptTextFileName(FileQuestion::Purpose::Save);
+    if (!pathName)
+        return;
+    try {
+        exportTextFile(*_m_pCampaign, _m_version, *pathName);
+    } catch (const TFileFailure& failure) {
+        showFailure(*pathName, failure);
     }
 }
 
 void TCampaignDoc::OnImportText()
 {
-    CString pathName;
-    if (promptTextFileName(m_strTitle, TRUE, OFN_HIDEREADONLY | OFN_NOCHANGEDIR | OFN_FILEMUSTEXIST, pathName)) {
-        try {
-            importTextFile(_m_pCampaign.get(), _m_version, string(pathName));
-        } catch (const TCampaign::TImportTextFailure&) {
-            CString prompt;
-            prompt.Format(kImportFailFmtStr, (LPCTSTR)pathName);
-            AfxMessageBox(prompt, MB_ICONSTOP);
-            return;
-        } catch (const TFileFailure& failure) {
-            AfxMessageBox(failure.what());
-            return;
-        }
-        SetModifiedFlag();
-        CString prompt;
-        prompt.Format(kTextImportDoneFormatStr, (LPCTSTR)pathName);
-        AfxMessageBox(prompt);
+    const optional<string> pathName = _promptTextFileName(FileQuestion::Purpose::Open);
+    if (!pathName)
+        return;
+    try {
+        importTextFile(_m_pCampaign.get(), _m_version, *pathName);
+    } catch (const TCampaign::TImportTextFailure&) {
+        showMessage(TFormattedStdString(kImportFailFmtStr, getShownName(*pathName).c_str()), dialogs::Buttons::OK,
+                    dialogs::Sign::Error);
+        return;
+    } catch (const TFileFailure& failure) {
+        showFailure(*pathName, failure);
+        return;
     }
+    SetModifiedFlag();
+    showMessage(TFormattedStdString(kTextImportDoneFormatStr, getShownName(*pathName).c_str()));
 }

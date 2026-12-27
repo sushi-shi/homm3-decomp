@@ -1,6 +1,5 @@
 // The player traits table: each player's display name and colour name,
 // from plcolors.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>

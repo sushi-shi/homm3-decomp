@@ -6,26 +6,24 @@
 
 #include "fixed_ints.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
-class TNewCampaignDlg : public CDialog {
+class TNewCampaignDlg : public dialogs::Dialog {
 public:
-    TNewCampaignDlg(CWnd* pParent, i32 version, i32 type);
+    TNewCampaignDlg(i32 version, i32 type);
 
     i32 getVersion() const { return _m_version; }
     i32 getType() const { return _m_type; }
 
     enum { IDD = IDD_NEW_CAMPAIGN };
-    CListBox _m_mapList;
+    dialogs::List& _m_mapList = get<dialogs::List>(IDC_MAP_LIST);
     i32 _m_versionRadio;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg void OnDblclkMapList();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnVersionRadio();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnDblclkMapList();
+    void OnVersionRadio();
 
 private:
     i32 _m_version;

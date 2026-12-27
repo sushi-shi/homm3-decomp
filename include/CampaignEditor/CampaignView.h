@@ -4,50 +4,42 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 
+#include <string>
+
 #include "fixed_ints.h"
 #include "CampaignEditor/CampaignMapWnd.h"
 
 class TCampaignDoc;
 
-class TCampaignView : public CView, private TCampaignMapWndClient {
-protected:
-    TCampaignView();
-    DECLARE_DYNCREATE(TCampaignView)
-
+class TCampaignView : public dialogs::CommandTarget, private TCampaignMapWndClient {
 public:
     // The status bar, which the main frame implements.
     class TStatusUI {
     public:
-        virtual void setScenarioName(const CString& name) = 0;
+        virtual void setScenarioName(const std::string& name) = 0;
     };
 
-    virtual ~TCampaignView();
+    TCampaignView(TCampaignDoc* pDocument, TStatusUI* pStatusUI);
 
-    TCampaignDoc* GetDocument();
-    void setStatusUI(TStatusUI* pStatusUI);
-    CSize getMapSize();
+    TCampaignDoc* GetDocument() const { return _m_pDocument; }
+    TCampaignMapWnd& getMapWnd() { return _m_mapWnd; }
 
-    virtual BOOL OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
-    virtual void OnDraw(CDC* pDC);
-    virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+    // The document has another campaign.
+    void OnInitialUpdate();
+    // The campaign has changed.
+    void OnUpdate();
 
 protected:
-    virtual void OnInitialUpdate();
-    virtual void OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint);
-
-    afx_msg void OnDestroy();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-    afx_msg void OnCampaignProperties();
-    DECLARE_MESSAGE_MAP()
+    void OnCampaignProperties();
 
 private:
-    virtual const TCampaign* getCampaign();
-    virtual void selectScenario(i32 scenario);
-    virtual void editScenario(i32 scenario);
+    const TCampaign* getCampaign() override;
+    void selectScenario(i32 scenario) override;
+    void editScenario(i32 scenario) override;
 
+    TCampaignDoc* _m_pDocument;
     TStatusUI* _m_pStatusUI;
-    TCampaignMapWnd* _m_pMapWnd;
+    TCampaignMapWnd _m_mapWnd;
 };
 
 #endif

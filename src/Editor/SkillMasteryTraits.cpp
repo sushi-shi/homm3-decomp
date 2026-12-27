@@ -1,6 +1,5 @@
 // SkillMasteryTraits.cpp - the secondary skill mastery names, basic
 // mastery first, filled from skilllev.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>
