@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsGeneralPage.h"
@@ -25,7 +26,7 @@ public:
 
     // Stores the edited prototype in the map when OK is pressed on a
     // changed one.
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual void onEnableOK();
@@ -39,7 +40,7 @@ private:
     THeroID _m_heroID;
     THeroPrototype _m_prototype;
     // The number of reasons holding OK off, as in THeroPropsSheet.
-    int _m_disableOKCtr;
+    i32 _m_disableOKCtr;
     std::auto_ptr<THeroPrototypePropsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<THeroPrototypePropsBiographyPage> _m_pBiographyPage;
     std::auto_ptr<THeroPrototypePropsPriSkillsPage> _m_pPriSkillsPage;

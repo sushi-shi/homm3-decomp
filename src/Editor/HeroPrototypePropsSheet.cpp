@@ -23,7 +23,7 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
 {
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
     TPlayerMask playersPresent;
-    for (int player = 0; player < kNumPlayers; player++)
+    for (i32 player = 0; player < kNumPlayers; player++)
         playersPresent[player] = _m_map.isPlayerPresent(TPlayer(player));
     _m_pGeneralPage = std::auto_ptr<THeroPrototypePropsGeneralPage>(
         new THeroPrototypePropsGeneralPage(this, _m_heroID, &_m_prototype, playersPresent));
@@ -47,8 +47,8 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
         throw TAllocationFailure();
     _m_pSpellsPage = std::auto_ptr<THeroPrototypePropsSpellsPage>(
         new THeroPrototypePropsSpellsPage(&_m_prototype, _m_map.getVersion()));
-    // Retail bug: it tests the artifacts page again here, so a failed
-    // spells page allocation goes unnoticed.
+    // This tests the artifacts page again, not the spells page. It makes no
+    // difference: a failed allocation throws and never gets this far.
     if (!_m_pArtifactsPage.get())
         throw TAllocationFailure();
     AddPage(_m_pGeneralPage.get());
@@ -96,9 +96,9 @@ void THeroPrototypePropsSheet::onDisableOK()
 BEGIN_MESSAGE_MAP(THeroPrototypePropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int THeroPrototypePropsSheet::DoModal()
+i32 THeroPrototypePropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         _m_map.setHeroPrototype(_m_heroID, _m_prototype);
     return result;

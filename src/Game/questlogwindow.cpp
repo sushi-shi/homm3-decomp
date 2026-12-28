@@ -18,7 +18,7 @@
 
 static TQuestLogWindow* g_questLogWnd;
 
-static void QuestSliderCallback(int state, heroWindow* parent_window)
+static void QuestSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_questLogWnd->m_firstVisibleQuest = state;
     g_questLogWnd->UpdateQuestLocators();
@@ -84,19 +84,19 @@ TQuestLogWindow::TQuestLogWindow()
 
 TQuestLogWindow::~TQuestLogWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
 // The slider gives the top entry in the filtered list. Decode the
 // map object at that position plus the visible row number.
-void TQuestLogWindow::UpdateQuestLocator(int i)
+void TQuestLogWindow::UpdateQuestLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     if (m_firstVisibleQuest + i < m_questLogList.size()) {
-        int quest = m_questLogList[m_firstVisibleQuest + i];
+        i32 quest = m_questLogList[m_firstVisibleQuest + i];
 
         if (quest >= gpGame->worldMap.SeerHutList.size()) {
             quest -= gpGame->worldMap.SeerHutList.size();
@@ -109,20 +109,20 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         BroadcastMessage(msg);
     }
 }
 
 void TQuestLogWindow::UpdateQuestLocators()
 {
-    for (int i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
+    for (i32 i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
         UpdateQuestLocator(i);
 }
 
-int TQuestLogWindow::WindowHandler(message& msg)
+i32 TQuestLogWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     return TrueFalseDialogHandler(msg);
@@ -136,9 +136,9 @@ int TQuestLogWindow::WindowHandler(message& msg)
 //
 // A player who knows only hut 2 and guard 0 sees entries 2 and 3.
 // The slider clamps a nonpositive resolution to a single position.
-void DoQuestLog(int player)
+void DoQuestLog(i32 player)
 {
-    int i;
+    i32 i;
     message msg;
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
@@ -148,7 +148,7 @@ void DoQuestLog(int player)
     if (!g_questLogWnd)
         MemError();
 
-    int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
+    i32 numberSeerHuts = gpGame->worldMap.SeerHutList.size();
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.has_log_text() && hut.has_quest(player))

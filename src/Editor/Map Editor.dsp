@@ -1045,6 +1045,10 @@ SOURCE=..\..\include\Editor\FindDlg.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\fixed_ints.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\FlaggablePropsDlg.h
 # End Source File
 # Begin Source File

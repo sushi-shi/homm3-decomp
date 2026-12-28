@@ -30,7 +30,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     static const POINT skill_loc[kNumPrimarySkills] = {
         {74, 62}, {101, 62}, {129, 62}, {157, 62}
     };
-    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+    static i32 army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         {45, 84}, {81, 84}, {117, 84}, {27, 132},
         {63, 132}, {99, 132}, {135, 132}
     };
@@ -54,8 +54,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         NAME_ID, font::LEFT_JUSTIFIED));
 
     if (view_level >= ViewAll) {
-        int widgetId = ATTACK_ID;
-        for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
+        i32 widgetId = ATTACK_ID;
+        for (i32 stat = 0; stat < kNumPrimarySkills; ++stat) {
             sprintf(gText, "%d", thisHero->GetPrimarySkill(stat));
             Widgets.push_back(new textWidget(
                 skill_loc[stat].x,
@@ -70,14 +70,14 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             format_string("%d", thisHero->mana).c_str(), "tiny.fnt",
             font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED));
 
-        int morale = limit(
+        i32 morale = limit(
             -MORALE_LUCK_LIMIT, thisHero->GetMorale(NULL, false, true),
             MORALE_LUCK_LIMIT);
         Widgets.push_back(new iconWidget(
             14, 86, 22, 12, MORALE_ID, "imrl22.def",
             morale + MORALE_LUCK_NEUTRAL_FRAME));
 
-        int luck = limit(
+        i32 luck = limit(
             -MORALE_LUCK_LIMIT, thisHero->GetLuck(NULL, false, true),
             MORALE_LUCK_LIMIT);
         Widgets.push_back(new iconWidget(
@@ -86,12 +86,12 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     }
 
     if (view_level >= ViewSome) {
-        int numArmies = thisHero->heroArmy.GetNumArmies();
+        i32 numArmies = thisHero->heroArmy.GetNumArmies();
         if (numArmies > 0) {
             TCreatureType disguiseCreature = eCreatureNone;
             if (thisHero->disguiseLevel != eMasteryInvalid &&
                 thisHero->disguiseLevel <= eMasteryAdvanced) {
-                for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+                for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
                     TCreatureType creature = thisHero->heroArmy.armies[slot];
 #if HOMM3_FIX_BUGS
                     if (creature != eCreatureNone &&
@@ -106,7 +106,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                         disguiseCreature = creature;
                 }
             } else if (thisHero->disguiseLevel == eMasteryExpert) {
-                int creature;
+                i32 creature;
                 if (gpGame->iGameType == GAME_TYPE_ROE)
                     creature = kNumRoECreatureTypes;
                 else
@@ -122,9 +122,9 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             }
 
             // Pack the icons together, skipping empty army slots.
-            int displaySlot = 0;
-            int widgetId = ARMY_1_SPRITE_ID;
-            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+            i32 displaySlot = 0;
+            i32 widgetId = ARMY_1_SPRITE_ID;
+            for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
                 TCreatureType creature = thisHero->heroArmy.armies[slot];
                 if (creature == eCreatureNone)
                     continue;
@@ -138,7 +138,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                     "cprsmall.def",
                     creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
-                int count = thisHero->disguiseLevel >= eMasteryAdvanced
+                i32 count = thisHero->disguiseLevel >= eMasteryAdvanced
                     ? 0 : thisHero->heroArmy.numTroops[slot];
                 std::ostrstream quantity_text;
                 if (view_level >= ViewAll) {
@@ -170,7 +170,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         }
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -178,7 +178,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
 TQuickHeroWindow::~TQuickHeroWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

@@ -9,6 +9,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/Quest.h"
 #include "Editor/resource.h"
 
@@ -76,10 +77,10 @@ protected:
 private:
     struct _TPages;
 
-    void _showPage(int questType);
+    void _showPage(i32 questType);
 
     CButton _m_okButton;
-    int _m_questType;
+    i32 _m_questType;
     std::auto_ptr<TQuest> _m_pQuest;
     std::auto_ptr<_TPages> _m_pPages;
     CButton _m_aQuestTypeRadio[s_kNumQuestTypes];

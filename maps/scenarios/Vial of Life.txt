@@ -1,0 +1,37 @@
+at 0 0x10a
+victory transport vial_of_lifeblood at 57, 16, 0 or_standard computers
+
+at 0 0x111
+loss standard
+
+at 0 0x142
+rumours {
+    rumour "Vampire rumor." "The Vampires have the Vial of Life Blood and are hiding it."
+    rumour "Island Liths." "The Islands are connected by monoliths."
+    rumour "Dragons in the middle." "The Dragon \"Wrethen\" guards the Vial of Life Blood.  Doom awaits those who bother him. "
+}
+
+# monster at 50, 60, 0
+at 0 0x1b903
+monster 50 savage never_flees
+    message ""
+    gives 1000 gold
+    artifact vial_of_lifeblood
+
+# sign at 89, 95, 0
+at 0 0x1d0ac
+sign "Refuge Peninsula, all creatures welcome!"
+
+# sign at 5, 93, 0
+at 0 0x1d0e8
+sign "Refugee Camps, Peninsula 2.  All Creatures welcome."
+
+# sign at 56, 26, 0
+at 0 0x1dafe
+sign "Current inhabitant - Fiona of the Flame - do not let out for 333 years."
+
+at 0 0x23811
+timed_events {
+    event "First message." day 1 for all humans
+        message "The King of Kyran needs the Vial of Life Blood to survive.  Be the first to bring it to him to claim victory!"
+}

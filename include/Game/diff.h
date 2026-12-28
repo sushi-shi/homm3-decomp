@@ -1,36 +1,38 @@
 #ifndef HOMM3_DIFF_H
 #define HOMM3_DIFF_H
 
+#include "fixed_ints.h"
+
 class CDiffFile
 {
 private:
     CDiffFile();
 
 public:
-    unsigned int m_numBytes;
+    u32 m_numBytes;
 
-    unsigned char* GetData();
+    u8* GetData();
 
-    void* Apply(unsigned char* oldSaveGame, int oldSaveGameSize);
+    void* Apply(u8* oldSaveGame, i32 oldSaveGameSize);
 };
 
 class CDiffMaker
 {
 public:
-    unsigned char* m_oldData;
-    unsigned char* m_newData;
-    int m_oldSize;
-    int m_newSize;
+    u8* m_oldData;
+    u8* m_newData;
+    i32 m_oldSize;
+    i32 m_newSize;
 
-    CDiffMaker(unsigned char* oldData, int oldSize,
-               unsigned char* newData, int newSize);
+    CDiffMaker(u8* oldData, i32 oldSize,
+               u8* newData, i32 newSize);
 
-    CDiffFile* MakeDiff(unsigned long& diffSize);
+    CDiffFile* MakeDiff(u32& diffSize);
 
 protected:
-    int CountSameBytes(int oldOffset, int newOffset);
-    bool FindNextSame(int oldOffset, int newOffset,
-                      int& oldCount, int& newCount);
+    i32 CountSameBytes(i32 oldOffset, i32 newOffset);
+    bool FindNextSame(i32 oldOffset, i32 newOffset,
+                      i32& oldCount, i32& newCount);
 };
 
 #endif

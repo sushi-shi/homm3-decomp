@@ -10,6 +10,8 @@
 #ifndef HOMM3_AUTOARRAYPTR_H
 #define HOMM3_AUTOARRAYPTR_H
 
+#include "fixed_ints.h"
+
 template<class T>
 class TAutoArrayPtr {
 public:
@@ -44,7 +46,7 @@ public:
 
     T* operator->() const throw() { return get(); }
 
-    T& operator[](int index) const throw() { return get()[index]; }
+    T& operator[](i32 index) const throw() { return get()[index]; }
 
     T* release() const throw() { _m_bOwns = false; return _m_ptr; }
 

@@ -1,6 +1,7 @@
 #ifndef HOMM3_ARMY_H
 #define HOMM3_ARMY_H
 
+#include "fixed_ints.h"
 #include "includes.h"
 
 #include <deque>
@@ -60,18 +61,18 @@ enum EArmySpellCancelType {
 };
 
 // Each creature in the casting stack contributes this much.
-const int ARCHANGEL_RESURRECTION_HP = 100;
-const int PIT_LORD_RESURRECTION_HP = 50;
-const int FAERIE_DRAGON_SPELL_POWER = 5;
+const i32 ARCHANGEL_RESURRECTION_HP = 100;
+const i32 PIT_LORD_RESURRECTION_HP = 50;
+const i32 FAERIE_DRAGON_SPELL_POWER = 5;
 
 // Master Genies, Ogre Mages and upgraded elementals cast at fixed power.
 // The AI uses this as the duration when valuing their enchantments.
-const int CREATURE_ENCHANTMENT_POWER = 6;
+const i32 CREATURE_ENCHANTMENT_POWER = 6;
 
 // Familiars return a fifth of the opposing hero's spell cost.
-const int FAMILIAR_MANA_DIVISOR = 5;
+const i32 FAMILIAR_MANA_DIVISOR = 5;
 
-const int MAX_BALLISTICS_DAMAGE = 2;
+const i32 MAX_BALLISTICS_DAMAGE = 2;
 
 // One row per Ballistics mastery. Hit chances are percentages.
 struct type_ballistics_traits {
@@ -142,48 +143,48 @@ public:
     // PowEffect advances each stack's animation independently.
     bool bShowAttackFrames;
     bool bShowRangeFrames;
-    signed char iShowAttackFrameType;
-    signed char iNextFrameType;
-    signed char iRemainingFramesToPlay;
+    i8 iShowAttackFrameType;
+    i8 iNextFrameType;
+    i8 iRemainingFramesToPlay;
     // Walk changes draw order as the stack crosses into a different row.
-    int iDrawPriority;
+    i32 iDrawPriority;
     bool bShowTroopCount;
     // Siege pairs -1 with an aim code. Melee can clear only the side, leaving the slot.
-    int groupToAttack;
-    int indexToAttack;
-    int attackLimit;
+    i32 groupToAttack;
+    i32 indexToAttack;
+    i32 attackLimit;
     // Destination accepted by ValidPath.
-    int targetCellIndex;
+    i32 targetCellIndex;
     bool bShowPowEffect;
-    int iMirrorSourceIndex;
-    int iMirrorDestIndex;
-    int iRoundsLeftBeforeVanish;
+    i32 iMirrorSourceIndex;
+    i32 iMirrorDestIndex;
+    i32 iRoundsLeftBeforeVanish;
     bool IsMoving;
     // Hide the stack for one frame to capture the background.
     bool LetsPretendImNotHere;
     enum TCreatureType armyType;
-    int gridIndex;
-    int currFrameType;
-    int currFrameIndex;
+    i32 gridIndex;
+    i32 currFrameType;
+    i32 currFrameIndex;
     EFacing facing;
     ECombatDirection walkDirection;
-    int numTroops;
+    i32 numTroops;
     // Damage can leave the old count on screen until the effect finishes.
     enum { NO_TROOP_COUNT_OVERRIDE = -1 };
-    int numTroopsToShowOverride;
-    int numTroopsBattleResurrected;
+    i32 numTroopsToShowOverride;
+    i32 numTroopsBattleResurrected;
     // Damage already taken by the top creature in the stack.
-    int residualDamage;
+    i32 residualDamage;
     // Original army-group slot, restored by combatManager::UpdateArmyGroup
     // when it writes surviving stacks back after combat.
-    int origPos;
+    i32 origPos;
     // Experience depends on losses relative to this starting count.
-    int origNumTroops;
-    int origSpeed;
-    int origWalkCycleTime;
-    int origHitPoints;
+    i32 origNumTroops;
+    i32 origSpeed;
+    i32 origWalkCycleTime;
+    i32 origHitPoints;
     // Multi-head attacks spend the luck roll on the first hit.
-    int iLuckStatus;
+    i32 iLuckStatus;
     // Each stack has its own traits, including shots and spells remaining.
     TCreatureTypeTraits sMonInfo;
     bool show_fire_shield;
@@ -196,50 +197,50 @@ public:
     bool hitByCreature;
     // Hypnotize changes the controlling side without changing ownership.
     ECombatSide group;
-    int index;
+    i32 index;
 
-    unsigned long iLastFidgetTime;
+    u32 iLastFidgetTime;
     // Mirror Image slides the clone from the original's hex into its own.
-    int ySpecialMod;
-    int xSpecialMod;
+    i32 ySpecialMod;
+    i32 xSpecialMod;
     // A stack that has returned to its waiting pose stops advancing.
-    int bPowSequenceComplete;
-    signed char* yModify;
+    i32 bPowSequenceComplete;
+    i8* yModify;
     SMonFrameInfo sMonFrameInfo;
     t_resource_ptr<CSprite> stdIcon;
     t_resource_ptr<CSprite> missileIcon;
-    int image_height;
+    i32 image_height;
     t_resource_ptr<sample> armySample[MAX_SAMPLES];
     // Larger values act sooner in the AI's predicted move order.
-    long expected_move_order;
+    i32 expected_move_order;
     // Each spell has a duration and a mastery level.
-    int numSpellInfluences;
-    int spellInfluence[kNumSpellsAndCreatureEffects];
+    i32 numSpellInfluences;
+    i32 spellInfluence[kNumSpellsAndCreatureEffects];
     typedef std::deque<SpellID> TSpellQueue;
     TSkillMastery spell_level[kNumSpellsAndCreatureEffects];
     TSpellQueue SpellInfluenceQueue;
     float PaletteEffect;
-    int retaliationCount;
+    i32 retaliationCount;
     // Bless adds to maximum damage and Curse subtracts from minimum damage.
-    long blessFactor;
-    long curseFactor;
+    i32 blessFactor;
+    i32 curseFactor;
     // Anti-Magic blocks spells below this level.
-    int antiMagicSpellLevel;
-    int bloodlustBonus;
-    int precisionBonus;
-    int weaknessPenalty;
-    int toughskinBonus;
-    int disruptiverayPenalty;
-    int prayerBonus;
-    int mirthBonus;
-    int sorrowPenalty;
-    int fortuneBonus;
-    int misfortunePenalty;
-    int slayerLevel;
+    i32 antiMagicSpellLevel;
+    i32 bloodlustBonus;
+    i32 precisionBonus;
+    i32 weaknessPenalty;
+    i32 toughskinBonus;
+    i32 disruptiverayPenalty;
+    i32 prayerBonus;
+    i32 mirthBonus;
+    i32 sorrowPenalty;
+    i32 fortuneBonus;
+    i32 misfortunePenalty;
+    i32 slayerLevel;
     // Jousting uses the distance traveled. Counterstrike increases the
     // number of retaliations allowed per round.
-    int joustBonus;
-    int counterstrokeBonus;
+    i32 joustBonus;
+    i32 counterstrokeBonus;
     // Frenzy converts defense to attack.
     float frenzyAdjust;
     // Fraction of damage dealt while recovering from Blind.
@@ -260,37 +261,37 @@ public:
     // Advanced or Expert Forgetfulness prevents ranged attacks.
     TSkillMastery forgetfulness_level;
     float slowPenalty;
-    int tailwindBonus;
-    int diseaseDefensePenalty;
-    int diseaseAttackPenalty;
+    i32 tailwindBonus;
+    i32 diseaseDefensePenalty;
+    i32 diseaseAttackPenalty;
     // Native terrain grants attack and defense, plus speed for mobile units.
     bool OnNativeTerrain;
     // new_turn removes the temporary defense bonus.
-    int DefendBonus;
-    int m_faerieDragonSpell;
+    i32 DefendBonus;
+    i32 m_faerieDragonSpell;
     // Magic Mirror redirection chance in percent.
-    long backlash_chance;
+    i32 backlash_chance;
 
     army();
-    void Init(TCreatureType armyId, int newNumTroops, const hero* owner, ECombatSide side,
-              int inIndex, int iGridIndex, int iOrigPos);
-    void initialize(TCreatureType type, long number, const hero* owner,
-                    ECombatSide new_group, long new_index, long new_grid_index);
+    void Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, ECombatSide side,
+              i32 inIndex, i32 iGridIndex, i32 iOrigPos);
+    void initialize(TCreatureType type, i32 number, const hero* owner,
+                    ECombatSide new_group, i32 new_index, i32 new_grid_index);
     void InitClean();
     void LoadResources();
     void ResetRound();
     void EndWalk();
     void Walk(ECombatDirection direction, bool end_walk, bool initial_walk);
-    bool WalkTo(int destIndex, bool restore_facing);
-    int Fly(int destIndex);
-    int FlyTo(int destIndex, bool restore_facing);
-    int Teleport(int destIndex);
-    int TeleportTo(int destIndex, bool restore_facing);
-    long adjust_damage(army* enemy, long base_damage, bool bIsShot,
-                       bool simulated, long distance,
-                       long* fire_damage) const;
+    bool WalkTo(i32 destIndex, bool restore_facing);
+    i32 Fly(i32 destIndex);
+    i32 FlyTo(i32 destIndex, bool restore_facing);
+    i32 Teleport(i32 destIndex);
+    i32 TeleportTo(i32 destIndex, bool restore_facing);
+    i32 adjust_damage(army* enemy, i32 base_damage, bool bIsShot,
+                      bool simulated, i32 distance,
+                      i32* fire_damage) const;
     void adjust_hitpoints();
-    bool attack_hex(int hex, bool restore_facing);
+    bool attack_hex(i32 hex, bool restore_facing);
 
 private:
     bool do_attack(army* armyToAttack, ECombatDirection direction);
@@ -298,8 +299,8 @@ private:
 public:
     void do_attack(ECombatDirection direction);
 
-    void do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
-                              long* fire_damage);
+    void do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
+                              i32* fire_damage);
 
 private:
     // One volley.
@@ -307,57 +308,57 @@ private:
 
 public:
     void range_attack();
-    void AttackWall(int iTargetGridIndex);
+    void AttackWall(i32 iTargetGridIndex);
     void Turn(bool play_animation);
     bool NeedToTurn(ECombatDirection direction) const;
-    bool can_cast_resurrect(long hex) const;
+    bool can_cast_resurrect(i32 hex) const;
     bool can_cast_resurrect() const;
-    bool can_cast_spell(long hex) const;
+    bool can_cast_spell(i32 hex) const;
     bool can_retaliate(const army& attacker) const;
     bool can_shoot(const army* excluded) const;
-    void cast_caliph_spell(long hex);
-    void cast_resurrect(long hex);
-    void cast_demonic_resurrect(long hex);
+    void cast_caliph_spell(i32 hex);
+    void cast_resurrect(i32 hex);
+    void cast_demonic_resurrect(i32 hex);
 
 private:
-    void cast_dragon_spell(long hex);
+    void cast_dragon_spell(i32 hex);
 
 public:
     bool check_special_attack(army* target);
-    void cast_spell(long hex);
+    void cast_spell(i32 hex);
     ~army();
     void set_dragon_spell();
     bool cast_enchanter_spell();
     bool check_obstacle_attacks(bool is_walking);
     void clear_AI_values();
-    void consider_attack(const army* enemy, long value,
-                         long attack_distance);
+    void consider_attack(const army* enemy, i32 value,
+                         i32 attack_distance);
     bool enemy_is_adjacent(const army* excluded) const;
-    int attack_direction_count() const
+    i32 attack_direction_count() const
     {
         return Is(creatureDoubleWide) ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
     }
 
-    unsigned GetAttackMask(int currIndex, EAttackCriteria criteria,
-                           int iLiteralTargetIndex) const;
-    long get_adjusted_attack(const army* enemy,
-                             bool ranged_attack) const;
-    long get_adjusted_defense(const army* enemy,
-                              bool frenzy_included) const;
-    long get_AI_expected_damage() const;
+    u32 GetAttackMask(i32 currIndex, EAttackCriteria criteria,
+                      i32 iLiteralTargetIndex) const;
+    i32 get_adjusted_attack(const army* enemy,
+                            bool ranged_attack) const;
+    i32 get_adjusted_defense(const army* enemy,
+                             bool frenzy_included) const;
+    i32 get_AI_expected_damage() const;
     const army* get_AI_target() const;
-    long get_AI_target_value() const;
-    long get_AI_target_time(long speed) const;
-    long get_AI_target_time() const;
-    long get_AI_possible_targets() const;
-    long get_attack_modifier(const army* enemy,
-                             bool ranged_attack) const;
-    long get_average_damage(const army& enemy, bool ranged_attack,
-                            long amount, bool limit_damage,
-                            long distance) const;
+    i32 get_AI_target_value() const;
+    i32 get_AI_target_time(i32 speed) const;
+    i32 get_AI_target_time() const;
+    i32 get_AI_possible_targets() const;
+    i32 get_attack_modifier(const army* enemy,
+                            bool ranged_attack) const;
+    i32 get_average_damage(const army& enemy, bool ranged_attack,
+                           i32 amount, bool limit_damage,
+                           i32 distance) const;
     double get_average_damage() const;
-    long getEstimatedDamage(const army* target, long amount,
-                              bool ranged, long distance) const;
+    i32 getEstimatedDamage(const army* target, i32 amount,
+                              bool ranged, i32 distance) const;
     void get_berserk_targets(army_array& armies) const;
     ECombatSide get_owning_side() const;
     ECombatSide get_controlling_side() const;
@@ -366,96 +367,96 @@ public:
     hero* get_controller() const;
     inline double get_defense_damage_modifier(
         bool ranged_attack) const;
-    long get_defense_modifier() const;
+    i32 get_defense_modifier() const;
     ECombatDirection get_clockwise(ECombatDirection direction) const;
     ECombatDirection get_counter_clockwise(ECombatDirection direction) const;
     float get_fire_shield_strength() const;
-    long get_loss_combat_value(long lowest_attack, long lowest_defense,
-                               bool ranged, long damage,
-                               bool kills_only) const;
-    long get_resurrection_size(const army* target) const;
-    int get_second_grid_index() const;
-    long get_total_combat_value(long lowest_attack,
-                                long lowest_defense) const;
-    long get_total_hit_points(bool simulated) const;
-    double get_unit_combat_value(long lowest_attack, long lowest_defense,
+    i32 get_loss_combat_value(i32 lowest_attack, i32 lowest_defense,
+                              bool ranged, i32 damage,
+                              bool kills_only) const;
+    i32 get_resurrection_size(const army* target) const;
+    i32 get_second_grid_index() const;
+    i32 get_total_combat_value(i32 lowest_attack,
+                               i32 lowest_defense) const;
+    i32 get_total_hit_points(bool simulated) const;
+    double get_unit_combat_value(i32 lowest_attack, i32 lowest_defense,
                                  bool ranged,
                                  const army* excluded) const;
-    long get_valid_caliph_spells(const army* target) const;
-    ECombatDirection GetBestDirection(int currIndex, int destIndex, int currMask);
+    i32 get_valid_caliph_spells(const army* target) const;
+    ECombatDirection GetBestDirection(i32 currIndex, i32 destIndex, i32 currMask);
     bool is_adjacent(const army& other_army) const;
-    bool is_adjacent(int arg) const;
+    bool is_adjacent(i32 arg) const;
     bool is_enemy(const army* arg) const;
     bool is_in_aura() const;
-    bool move_to(int hex, bool restore_facing);
+    bool move_to(i32 hex, bool restore_facing);
     void new_turn();
-    void set_AI_expected_damage(long arg);
-    int FindPath(int fpTargetCellIndex, int maxMoves,
+    void set_AI_expected_damage(i32 arg);
+    i32 FindPath(i32 fpTargetCellIndex, i32 maxMoves,
                  bool bMoveUnlimited,
                  bool bLiteralTarget);
     void set_retaliation_count();
-    int ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria criteria,
-                    int iLiteralIndex, int* testCellIndex) const;
+    i32 ValidAttack(i32 currIndex, ECombatDirection direction, EAttackCriteria criteria,
+                    i32 iLiteralIndex, i32* testCellIndex) const;
     void ResetPath();
-    bool ValidPath(int destIndex, bool bLiteralTest);
-    bool ValidFlight(int destIndex, bool bLiteralTest) const;
-    int ValidRange(int destIndex);
-    long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                     bool bIsShot);
-    int Damage(int damage);
-    int ComputeBaseDamage(bool simulate_only) const;
-    int ComputeAttackerDamageBonuses(int base_damage,
+    bool ValidPath(i32 destIndex, bool bLiteralTest);
+    bool ValidFlight(i32 destIndex, bool bLiteralTest) const;
+    i32 ValidRange(i32 destIndex);
+    i32 DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
+                    bool bIsShot);
+    i32 Damage(i32 damage);
+    i32 ComputeBaseDamage(bool simulate_only) const;
+    i32 ComputeAttackerDamageBonuses(i32 base_damage,
                                      bool is_shooting,
                                      army* defender,
                                      bool simulate_only,
-                                     long distance) const;
-    int ComputeDefenderDamageBonuses(int base_damage) const;
+                                     i32 distance) const;
+    i32 ComputeDefenderDamageBonuses(i32 base_damage) const;
     double ComputeAttackerDamageReduction(const army* defender,
                                           bool is_shooting) const;
     double ComputeDefenderDamageReduction(
         bool is_shooting) const;
-    int computeAttackerBonus(int baseDamage, bool isShooting,
+    i32 computeAttackerBonus(i32 baseDamage, bool isShooting,
                                army* defender, bool announce,
-                               long distance) const;
-    void CancelSpellType(int iSpellType);
+                               i32 distance) const;
+    void CancelSpellType(i32 iSpellType);
     void DecrementSpellRounds();
     void GoBerserk();
-    void Cure(int level, int iSpellPower, const hero* casting_hero);
-    int CanFit(int destIndex, int bAllowShifting,
-               int* iNewDestIndex) const;
-    void DrawToBuffer(int x, int y, int bNumBoxOnly);
+    void Cure(i32 level, i32 iSpellPower, const hero* casting_hero);
+    i32 CanFit(i32 destIndex, i32 bAllowShifting,
+               i32* iNewDestIndex) const;
+    void DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly);
     enum { PLAY_TO_END = -1 };
-    void PlayAnimation(int sequence, int nframes, int start_frame);
+    void PlayAnimation(i32 sequence, i32 nframes, i32 start_frame);
     void SetupAnimation();
-    unsigned long Strength();
+    u32 Strength();
     bool IsActive() const;
     void CheckLuck();
-    void SetSpellInfluence(int spell, int power, TSkillMastery mastery,
+    void SetSpellInfluence(i32 spell, i32 power, TSkillMastery mastery,
                            const hero* casting_hero);
-    void CancelIndividualSpell(int spell);
+    void CancelIndividualSpell(i32 spell);
     void CancelAllSpells();
-    int BottomY() const;
-    int MidY() const;
-    int TopY() const;
-    int LeftX() const;
-    int RightX() const;
-    int FrontX() const;
-    int MidX() const;
-    bool Is(unsigned attribute) const;
+    i32 BottomY() const;
+    i32 MidY() const;
+    i32 TopY() const;
+    i32 LeftX() const;
+    i32 RightX() const;
+    i32 FrontX() const;
+    i32 MidX() const;
+    bool Is(u32 attribute) const;
     bool is_in_area_highlight() const;
-    int OffsetToFront(ECombatDirection direction = COMBAT_DIRECTION_NONE) const;
-    void ProcessDeath(int bFadeElementals);
-    int OtherArmyAdjacent(int OAgroup, int OAindex);
-    int GetAdjacentCellIndex(int currIndex, ECombatDirection direction) const;
-    long get_adjacent_hex(long hex, ECombatDirection direction) const;
-    long get_adjacent_hex(ECombatDirection direction) const;
-    ECombatDirection get_attack_direction(long our_hex, const army* enemy,
-                              long enemy_hex) const;
-    ECombatDirection get_attack_direction(long our_hex, const army* enemy) const;
+    i32 OffsetToFront(ECombatDirection direction = COMBAT_DIRECTION_NONE) const;
+    void ProcessDeath(i32 bFadeElementals);
+    i32 OtherArmyAdjacent(i32 OAgroup, i32 OAindex);
+    i32 GetAdjacentCellIndex(i32 currIndex, ECombatDirection direction) const;
+    i32 get_adjacent_hex(i32 hex, ECombatDirection direction) const;
+    i32 get_adjacent_hex(ECombatDirection direction) const;
+    ECombatDirection get_attack_direction(i32 our_hex, const army* enemy,
+                              i32 enemy_hex) const;
+    ECombatDirection get_attack_direction(i32 our_hex, const army* enemy) const;
     ECombatDirection get_attack_direction(const army* enemy) const;
-    long get_multi_head_directions(long our_hex, const army* enemy,
-                                   long enemy_hex) const;
-    long get_spell_time(SpellID spell) const;
+    i32 get_multi_head_directions(i32 our_hex, const army* enemy,
+                                  i32 enemy_hex) const;
+    i32 get_spell_time(SpellID spell) const;
     TSkillMastery get_spell_level(SpellID spell) const;
     bool set_inside_area_effect(bool arg);
     void play_sample(TSampleID id);
@@ -466,41 +467,41 @@ public:
     void remove_binding();
     bool cannot_attack() const;
     inline const char* GetName() const;
-    inline const char* GetName(int count) const;
+    inline const char* GetName(i32 count) const;
     bool IsIncapacitated() const;
     // NextArmy checks this before testing for incapacitation.
     bool was_reset_this_round() const { return reset_this_round; }
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, TSpecialTerrainType magicTerrain);
-    int GetLuck(bool apply_limits) const;
+    i32 GetLuck(bool apply_limits) const;
     void SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
                    bool hasAngelicAlliance);
-    int GetMorale(bool apply_limits) const;
-    int GetSpeed() const;
+    i32 GetMorale(bool apply_limits) const;
+    i32 GetSpeed() const;
 
-    long get_backlash_chance() const;
+    i32 get_backlash_chance() const;
 
 private:
-    void attack_wall(TWallTargetId wall, long levelsDestroyed);
+    void attack_wall(TWallTargetId wall, i32 levelsDestroyed);
     void attack_wall(TWallTargetId wall,
                      const type_ballistics_traits& ballistics);
 
     void animate_missile(army* armyToAttack);
-    void do_fire_shield(long damage);
-    void do_post_attack(army* target, int iDamage, int iKilled,
-                        int total_life);
-    void DoHydraAttack(int direction);
-    bool find_flyer_attack_cell(int start, int target) const;
-    bool find_flyer_attack_cell(int target) const;
+    void do_fire_shield(i32 damage);
+    void do_post_attack(army* target, i32 iDamage, i32 iKilled,
+                        i32 total_life);
+    void DoHydraAttack(i32 direction);
+    bool find_flyer_attack_cell(i32 start, i32 target) const;
+    bool find_flyer_attack_cell(i32 target) const;
     bool LeavesNoBody() const;
-    bool simple_move(int hex, bool restore_facing);
+    bool simple_move(i32 hex, bool restore_facing);
     double ComputeKarma() const;
 
-    int iMorale;
-    int iLuck;
+    i32 iMorale;
+    i32 iLuck;
     bool reset_this_round;
     bool is_area_effect_target;
     army_array bound_armies;
@@ -508,11 +509,11 @@ private:
     army_array aura_clients;
     army_array aura_sources;
     // The AI converts the target distance to turns using the stack's speed.
-    long AI_expected_damage;
+    i32 AI_expected_damage;
     const army* AI_target;
-    long AI_target_value;
-    long AI_target_distance;
-    long AI_possible_targets;
+    i32 AI_target_value;
+    i32 AI_target_distance;
+    i32 AI_possible_targets;
 };
 
 inline bool army::can_cast_resurrect() const
@@ -522,20 +523,20 @@ inline bool army::can_cast_resurrect() const
                && sMonInfo.m_numSpells > 0;
     }
 
-inline int army::GetMorale(bool apply_limits) const
+inline i32 army::GetMorale(bool apply_limits) const
     {
         return apply_limits
             ? limit(-MORALE_LUCK_LIMIT, iMorale, MORALE_LUCK_LIMIT) : iMorale;
     }
 
-inline int army::GetLuck(bool apply_limits) const
+inline i32 army::GetLuck(bool apply_limits) const
     {
         return apply_limits
             ? limit(-MORALE_LUCK_LIMIT, iLuck, MORALE_LUCK_LIMIT) : iLuck;
     }
 
 // Without a direction, the second hex follows the current facing.
-inline int army::OffsetToFront(ECombatDirection direction) const
+inline i32 army::OffsetToFront(ECombatDirection direction) const
     {
         if (direction >= COMBAT_DIRECTION_NORTHEAST
                 && direction <= COMBAT_DIRECTION_SOUTHEAST)
@@ -562,12 +563,12 @@ inline bool army::NeedToTurn(ECombatDirection direction) const
     }
 
     // Any requested attribute suffices, including a combined trait mask.
-inline bool army::Is(unsigned attribute) const
+inline bool army::Is(u32 attribute) const
     {
         return (sMonInfo.attributes & attribute) != 0;
     }
 
-inline long army::get_AI_expected_damage() const
+inline i32 army::get_AI_expected_damage() const
     {
         return AI_expected_damage;
     }
@@ -577,17 +578,17 @@ inline const army* army::get_AI_target() const
         return AI_target;
     }
 
-inline long army::get_AI_target_value() const
+inline i32 army::get_AI_target_value() const
     {
         return AI_target_value;
     }
 
-inline long army::get_AI_target_time() const
+inline i32 army::get_AI_target_time() const
     {
         return get_AI_target_time(GetSpeed());
     }
 
-inline long army::get_AI_possible_targets() const
+inline i32 army::get_AI_possible_targets() const
     {
         return AI_possible_targets;
     }
@@ -609,13 +610,13 @@ inline const char* army::GetName() const
         return GetArmyName(armyType, numTroops);
     }
 
-inline const char* army::GetName(int count) const
+inline const char* army::GetName(i32 count) const
     {
         return GetArmyName(armyType, count);
     }
 
 // External readers use the getter.
-inline long army::get_spell_time(SpellID spell) const
+inline i32 army::get_spell_time(SpellID spell) const
     {
         return spellInfluence[spell];
     }
@@ -655,7 +656,7 @@ inline bool army::cannot_attack() const
                || armyType == eCreatureAmmoCart;
     }
 
-inline long army::get_adjacent_hex(ECombatDirection direction) const
+inline i32 army::get_adjacent_hex(ECombatDirection direction) const
     {
         return get_adjacent_hex(gridIndex, direction);
     }
@@ -677,16 +678,16 @@ inline bool army::is_in_area_highlight() const
 // In clockwise order the extra positions of a wide stack fall between
 // the six regular directions (0, 1, 2, 7, 3, 4, 5, 6). These tables map
 // between a direction and its position in that ring.
-extern long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT];
+extern i32 g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT];
 extern ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT];
 
 // During a walk the redraw needs both the old and new cells. The second
 // cell is -1 for a creature that occupies just one hex.
-extern int giWalkingFrom;
-extern int giWalkingFrom2;
-extern int giWalkingTo;
-extern int giWalkingTo2;
-extern int giWalkingYMod;
+extern i32 giWalkingFrom;
+extern i32 giWalkingFrom2;
+extern i32 giWalkingTo;
+extern i32 giWalkingTo2;
+extern i32 giWalkingYMod;
 
 bool is_valid_caliph_spell(SpellID spell, const army* target);
 

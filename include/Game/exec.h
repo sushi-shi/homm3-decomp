@@ -1,6 +1,7 @@
 #ifndef HOMM3_EXEC_H
 #define HOMM3_EXEC_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "textresource.h"
 
@@ -11,13 +12,13 @@ public:
     baseManager* headManager;
     baseManager* tailManager;
     baseManager* currentManager;
-    long dialogReturn;
+    i32 dialogReturn;
 
     executive();
-    int InitSystem();
+    i32 InitSystem();
     void ShutDownSystem();
-    int AddManager(baseManager* newManager, int newPriority);
-    int DoDialog(baseManager* newDialog);
+    i32 AddManager(baseManager* newManager, i32 newPriority);
+    i32 DoDialog(baseManager* newDialog);
     void RemoveManager(baseManager* killManager);
     void CallManager(baseManager* newManager);
     void MainLoop();
@@ -30,6 +31,6 @@ extern executive* gpExec;
 void AI_shut_down();
 
 // The AI services input between movement and pathfinding calculations.
-void CheckDoMain(int bForceMouseCheck, int bMouseOnly);
+void CheckDoMain(i32 bForceMouseCheck, i32 bMouseOnly);
 
 #endif

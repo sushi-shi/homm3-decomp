@@ -20,15 +20,15 @@ iconWidget::iconWidget() : widget(0, 0, 0, 0, 0, 0)
     IsFlipped = false;
 }
 
-iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
-                       int frame, int sequence, bool flipped,
-                       unsigned back_color, int style)
+iconWidget::iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+                       i32 frame, i32 sequence, bool flipped,
+                       u32 back_color, i32 style)
     : widget(x, y, w, h, id, style),
       Frame(frame),
       seqId(sequence),
       IsFlipped(flipped),
       PostPostWalkSequence(cs_wait),
-      BackColor(static_cast<unsigned short>(back_color))
+      BackColor(static_cast<u16>(back_color))
 {
     if (image)
         Sprite = ResourceManager::GetSprite(image);
@@ -36,16 +36,16 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
         Sprite = NULL;
 }
 
-void iconWidget::initialize(int x, int y, int w, int h, int id,
-    const char* image, int frame, int sequence, bool flipped,
-    unsigned int back_color, int style)
+void iconWidget::initialize(i32 x, i32 y, i32 w, i32 h, i32 id,
+    const char* image, i32 frame, i32 sequence, bool flipped,
+    u32 back_color, i32 style)
 {
     widget::initialize(x, y, w, h, id, style);
     Sprite = ResourceManager::GetSprite(image);
     Frame = frame;
     seqId = sequence;
     IsFlipped = flipped;
-    BackColor = static_cast<unsigned short>(back_color);
+    BackColor = static_cast<u16>(back_color);
     PostPostWalkSequence = cs_wait;
 }
 
@@ -55,10 +55,10 @@ iconWidget::~iconWidget()
         ResourceManager::Dispose(Sprite);
 }
 
-int iconWidget::Main(message& msg)
+i32 iconWidget::Main(message& msg)
 {
-    short mouseX;
-    short mouseY;
+    i16 mouseX;
+    i16 mouseY;
     if (is_asleep())
         return 0;
 
@@ -159,17 +159,17 @@ bool iconWidget::handle_click(bool down_click, bool right_click)
     return false;
 }
 
-int iconWidget::GetRealWidth() const
+i32 iconWidget::GetRealWidth() const
 {
     return Sprite->GetWidth();
 }
 
-int iconWidget::GetRealHeight() const
+i32 iconWidget::GetRealHeight() const
 {
     return Sprite->GetHeight();
 }
 
-void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
+void iconWidget::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
@@ -186,8 +186,8 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 void iconWidget::Draw() const
 {
     // The English releases draw them.
-    int drawX = parentWindow->x + x;
-    int drawY = parentWindow->y + y;
+    i32 drawX = parentWindow->x + x;
+    i32 drawY = parentWindow->y + y;
 
     switch (style) {
     case ICON_WIDGET_XC_YBM2:
@@ -241,12 +241,12 @@ void iconWidget::Draw() const
         break;
 
     case ICON_WIDGET_CREATURE: {
-        int sx;
-        int sy;
-        int sw;
-        int sh;
-        int offX;
-        int offY;
+        i32 sx;
+        i32 sy;
+        i32 sw;
+        i32 sh;
+        i32 offX;
+        i32 offY;
 
         sx = 0;
         sy = 0;
@@ -275,12 +275,12 @@ void iconWidget::Draw() const
     }
 }
 
-void iconWidget::SetIconFrame(int newFrame)
+void iconWidget::SetIconFrame(i32 newFrame)
 {
     Frame = newFrame % Sprite->GetNumFrames(seqId);
 }
 
-void iconWidget::SetIconSequence(int new_sequence)
+void iconWidget::SetIconSequence(i32 new_sequence)
 {
     seqId = new_sequence;
     Frame = 0;
@@ -295,7 +295,7 @@ void iconWidget::SetPalette(const char* palette_name)
     }
 }
 
-void iconWidget::SetPlayerPaletteColors(int whichPlayer)
+void iconWidget::SetPlayerPaletteColors(i32 whichPlayer)
 {
     ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
@@ -318,7 +318,7 @@ void iconWidget::NextRandomFrame()
         SetIconFrame(Frame + 1);
         return;
     }
-    int chosen;
+    i32 chosen;
     if (seqId == cs_prewalk) {
         chosen = cs_walk;
     } else if (seqId == cs_postwalk) {
@@ -327,7 +327,7 @@ void iconWidget::NextRandomFrame()
         do {
             const struct {
                 creature_seqid sequence_id;
-                int chance;
+                i32 chance;
             } sequenceList[11] = {
                 {cs_walk, 65},
                 {cs_wait, 15},
@@ -341,9 +341,9 @@ void iconWidget::NextRandomFrame()
                 {cs_range_r, 1},
                 {cs_range_dr, 1},
             };
-            int roll = Random(1, 100);
-            int cumulative = 0;
-            unsigned int pick = 0;
+            i32 roll = Random(1, 100);
+            i32 cumulative = 0;
+            u32 pick = 0;
             for (; pick < 11; ++pick) {
                 cumulative += sequenceList[pick].chance;
                 if (roll <= cumulative)
@@ -369,20 +369,20 @@ void iconWidget::NextRandomSiegeEngineFrame()
         SetIconFrame(Frame + 1);
         return;
     }
-    int chosen;
+    i32 chosen;
     do {
         const struct {
             creature_seqid sequence_id;
-            int chance;
+            i32 chance;
         } sequenceList[4] = {
             {cs_wait, 94},
             {cs_range_ur, 2},
             {cs_range_r, 2},
             {cs_range_dr, 2},
         };
-        int roll = Random(1, 100);
-        int cumulative = 0;
-        unsigned int pick = 0;
+        i32 roll = Random(1, 100);
+        i32 cumulative = 0;
+        u32 pick = 0;
         for (; pick < 4; ++pick) {
             cumulative += sequenceList[pick].chance;
             if (roll <= cumulative)

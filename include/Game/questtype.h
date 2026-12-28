@@ -1,6 +1,8 @@
 #ifndef HOMM3_QUESTTYPE_H
 #define HOMM3_QUESTTYPE_H
 
+#include "fixed_ints.h"
+
 // The map stores one byte per quest tag. The editor uses the same
 // order for the quest dialog pages and the game uses it to create
 // the matching subclass. Zero means no quest.
@@ -18,7 +20,7 @@ enum type_quest_type {
     kNumQuestTypes = 10
 };
 
-const int QUEST_NO_DEADLINE = -1;
+const i32 QUEST_NO_DEADLINE = -1;
 
 // The editor offers the first variant in each set of seerhut.txt columns.
 // The game chooses a variant when it creates a quest.

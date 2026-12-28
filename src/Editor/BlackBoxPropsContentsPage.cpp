@@ -27,7 +27,7 @@ class TExperienceBonusDlg : public CDialog {
 public:
     TExperienceBonusDlg(const TBlackBox* pBlackBox);
 
-    int getExperienceBonus() const { return _m_experienceBonus; }
+    i32 getExperienceBonus() const { return _m_experienceBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_EXPERIENCE_BONUS };
@@ -42,7 +42,7 @@ private:
     const TBlackBox* _m_pBlackBox;
     CEdit _m_experienceBonusEdit;
     CSpinButtonCtrl _m_experienceBonusSpin;
-    int _m_experienceBonus;
+    i32 _m_experienceBonus;
     bool _m_bModified;
 };
 
@@ -51,7 +51,7 @@ class TManaBonusDlg : public CDialog {
 public:
     TManaBonusDlg(const TBlackBox* pBlackBox);
 
-    int getManaBonus() const { return _m_manaBonus; }
+    i32 getManaBonus() const { return _m_manaBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MANA_BONUS };
@@ -66,8 +66,8 @@ private:
     const TBlackBox* _m_pBlackBox;
     CEdit _m_manaBonusEdit;
     CSpinButtonCtrl _m_manaBonusSpin;
-    int _m_take;
-    int _m_manaBonus;
+    i32 _m_take;
+    i32 _m_manaBonus;
     bool _m_bModified;
 };
 
@@ -77,7 +77,7 @@ public:
     TMoraleBonusDlg(const TBlackBox* pBlackBox)
         : CDialog(TMoraleBonusDlg::IDD), _m_pBlackBox(pBlackBox), _m_bModified(false) {}
 
-    int getMoraleBonus() const { return _m_moraleBonus; }
+    i32 getMoraleBonus() const { return _m_moraleBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MORALE_BONUS };
@@ -89,11 +89,11 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    static const int _s_kaBonus[TBlackBox::TContents::s_kMaxMoraleBonus - TBlackBox::TContents::s_kMinMoraleBonus + 1];
+    static const i32 _s_kaBonus[TBlackBox::TContents::s_kMaxMoraleBonus - TBlackBox::TContents::s_kMinMoraleBonus + 1];
 
     const TBlackBox* _m_pBlackBox;
-    int _m_bonusIndex;
-    int _m_moraleBonus;
+    i32 _m_bonusIndex;
+    i32 _m_moraleBonus;
     bool _m_bModified;
 };
 
@@ -103,7 +103,7 @@ public:
     TLuckBonusDlg(const TBlackBox* pBlackBox)
         : CDialog(TLuckBonusDlg::IDD), _m_pBlackBox(pBlackBox), _m_bModified(false) {}
 
-    int getLuckBonus() const { return _m_luckBonus; }
+    i32 getLuckBonus() const { return _m_luckBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_LUCK_BONUS };
@@ -115,11 +115,11 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    static const int _s_kaBonus[TBlackBox::TContents::s_kMaxLuckBonus - TBlackBox::TContents::s_kMinLuckBonus + 1];
+    static const i32 _s_kaBonus[TBlackBox::TContents::s_kMaxLuckBonus - TBlackBox::TContents::s_kMinLuckBonus + 1];
 
     const TBlackBox* _m_pBlackBox;
-    int _m_bonusIndex;
-    int _m_luckBonus;
+    i32 _m_bonusIndex;
+    i32 _m_luckBonus;
     bool _m_bModified;
 };
 
@@ -202,7 +202,7 @@ private:
     TSecondarySkillRecord _m_record;
     std::bitset<kNumSecSkills> _m_abAvailableSkill;
     CComboBox _m_typeCombo;
-    int _m_masteryIndex;
+    i32 _m_masteryIndex;
 };
 
 // The secondary skills a box gives, at most s_kMaxSecSkills.
@@ -479,7 +479,7 @@ void TManaBonusDlg::OnOK()
 
 // The bonus of each radio, in the dialog's order: none, +1 to +3, then -1
 // to -3.
-const int TMoraleBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
+const i32 TMoraleBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
 void TMoraleBonusDlg::DoDataExchange(CDataExchange* pDX)
 {
@@ -512,7 +512,7 @@ void TMoraleBonusDlg::OnOK()
 }
 
 // The bonus of each radio, as for morale.
-const int TLuckBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
+const i32 TLuckBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
 void TLuckBonusDlg::DoDataExchange(CDataExchange* pDX)
 {
@@ -598,7 +598,7 @@ void TResourcesDlg::OnOK()
 }
 
 // Each primary skill's edit and spin.
-static const int g_rewardSkillControlIds[kNumPrimarySkills][2] = {
+static const i32 g_rewardSkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
     { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
     { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
@@ -614,7 +614,7 @@ TPrimarySkillBonusesDlg::TPrimarySkillBonusesDlg(const TBlackBox* pBlackBox)
 
 void TPrimarySkillBonusesDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         DDX_Control(pDX, g_rewardSkillControlIds[skill][0], _m_aSkillControls[skill].m_edit);
         DDX_Control(pDX, g_rewardSkillControlIds[skill][1], _m_aSkillControls[skill].m_spin);
     }
@@ -629,7 +629,7 @@ BOOL TPrimarySkillBonusesDlg::OnInitDialog()
     _m_bModified = false;
     _m_primarySkillBonuses = _m_pBlackBox->getContents().getPrimarySkillBonuses();
     CDialog::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_aSkillControls[skill].m_edit.LimitText(TDigits<TPrimarySkillBonuses::s_kMax>::getDigits());
         CString text;
         text.Format("%d", _m_primarySkillBonuses.get(TPrimarySkill(skill)));
@@ -642,8 +642,8 @@ BOOL TPrimarySkillBonusesDlg::OnInitDialog()
 void TPrimarySkillBonusesDlg::OnOK()
 {
     CDialog::OnOK();
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
-        int bonus = 0;
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
+        i32 bonus = 0;
         CString text;
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
         sscanf(text, "%d", &bonus);
@@ -678,7 +678,7 @@ TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<
 // The first available skill at basic mastery. Some skill must be available.
 static TSecondarySkillRecord getFirstAvailableSkill(const std::bitset<kNumSecSkills>& abAvailableSkill)
 {
-    unsigned int skill = 0;
+    u32 skill = 0;
     while (!abAvailableSkill.test(skill))
         skill++;
     return TSecondarySkillRecord(TSecondarySkill(skill), eMasteryBasic);
@@ -712,11 +712,11 @@ BOOL TEditSecondarySkillDlg::OnInitDialog()
     GetDlgItem(IDC_EXPERT_RADIO)->SetWindowText(SEditSecondarySkillDlgText::kExpertRadioStr);
     _m_masteryIndex = _m_record.getMastery() - eMasteryBasic;
     CDialog::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumSecSkills; skill++) {
+    for (u32 skill = 0; skill < kNumSecSkills; skill++) {
         if (_m_abAvailableSkill[skill])
             _m_typeCombo.SetItemData(_m_typeCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name), skill);
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_typeCombo.GetItemData(index) != _m_record.getType())
         index++;
     _m_typeCombo.SetCurSel(index);
@@ -760,8 +760,8 @@ std::bitset<kNumSecSkills> TSecondarySkillsDlg::_getAvailableSkills() const
 {
     std::bitset<kNumSecSkills> abAvailableSkill;
     abAvailableSkill.set();
-    int count = _m_list.GetCount();
-    for (int index = 0; index < count; index++)
+    i32 count = _m_list.GetCount();
+    for (i32 index = 0; index < count; index++)
         abAvailableSkill.set(LOWORD(_m_list.GetItemData(index)), false);
     return abAvailableSkill;
 }
@@ -789,11 +789,11 @@ BOOL TSecondarySkillsDlg::OnInitDialog()
     _m_aSecondarySkill = _m_pBlackBox->getContents().getSecondarySkills();
     CDialog::OnInitDialog();
     // The mastery column's tab stop, in dialog units.
-    int tabStop = 171;
+    i32 tabStop = 171;
     _m_list.SetTabStops(1, &tabStop);
     for (std::vector<TSecondarySkillRecord>::const_iterator it = _m_aSecondarySkill.begin();
          it != _m_aSecondarySkill.end(); ++it) {
-        int index = _m_list.AddString(getSecondarySkillText(it->getType(), it->getMastery()));
+        i32 index = _m_list.AddString(getSecondarySkillText(it->getType(), it->getMastery()));
         _m_list.SetItemData(index, MAKELONG(it->getType(), it->getMastery()));
     }
     _m_list.SetCurSel(-1);
@@ -808,9 +808,9 @@ void TSecondarySkillsDlg::OnOK()
 {
     CDialog::OnOK();
     _m_aSecondarySkill.clear();
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     _m_aSecondarySkill.reserve(count);
-    for (int index = 0; index < count; index++) {
+    for (i32 index = 0; index < count; index++) {
         DWORD data = _m_list.GetItemData(index);
         _m_aSecondarySkill.push_back(TSecondarySkillRecord(TSecondarySkill(LOWORD(data)), TSkillMastery(HIWORD(data))));
     }
@@ -822,8 +822,8 @@ void TSecondarySkillsDlg::OnAddButton()
     TEditSecondarySkillDlg dlg(this, _getAvailableSkills());
     if (dlg.DoModal() == IDOK) {
         CString text = getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery());
-        int index = _m_list.GetCurSel();
-        int newIndex;
+        i32 index = _m_list.GetCurSel();
+        i32 newIndex;
         if (index == LB_ERR)
             newIndex = _m_list.AddString(text);
         else {
@@ -839,7 +839,7 @@ void TSecondarySkillsDlg::OnAddButton()
 
 void TSecondarySkillsDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     DWORD data = _m_list.GetItemData(index);
     TSecondarySkillRecord record(TSecondarySkill(LOWORD(data)), TSkillMastery(HIWORD(data)));
     TEditSecondarySkillDlg dlg(this, _getAvailableSkills(), record);
@@ -856,9 +856,9 @@ void TSecondarySkillsDlg::OnEditButton()
 // the new last one. An emptied list leaves only Add enabled, and focused.
 void TSecondarySkillsDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     _m_list.DeleteString(index);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxSecSkills)
             _m_addButton.EnableWindow(TRUE);
@@ -876,7 +876,7 @@ void TSecondarySkillsDlg::OnRemoveButton()
 // first.
 void TSecondarySkillsDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -968,9 +968,9 @@ void TArtifactsDlg::OnOK()
 {
     CDialog::OnOK();
     _m_aArtifact.clear();
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     _m_aArtifact.reserve(count);
-    for (int index = 0; index < count; index++) {
+    for (i32 index = 0; index < count; index++) {
         TArtifact artifact = TArtifact(_m_list.GetItemData(index));
         _m_aArtifact.push_back(artifact);
     }
@@ -982,8 +982,8 @@ void TArtifactsDlg::OnAddButton()
     TSelectArtifactDlg dlg(this, _m_mapVersion, eArtifactNone);
     if (dlg.DoModal() == IDOK) {
         TArtifact artifact = TArtifact(dlg.getArtifact());
-        int index = _m_list.GetCurSel();
-        int newIndex;
+        i32 index = _m_list.GetCurSel();
+        i32 newIndex;
         if (index == LB_ERR)
             newIndex = _m_list.AddString(akArtifactTraits[artifact].m_name);
         else {
@@ -999,7 +999,7 @@ void TArtifactsDlg::OnAddButton()
 
 void TArtifactsDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     TArtifact artifact = TArtifact(_m_list.GetItemData(_m_list.GetCurSel()));
     TSelectArtifactDlg dlg(this, _m_mapVersion, artifact);
     if (dlg.DoModal() == IDOK && dlg.getArtifact() != artifact) {
@@ -1013,9 +1013,9 @@ void TArtifactsDlg::OnEditButton()
 
 void TArtifactsDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     _m_list.DeleteString(index);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxArtifacts)
             _m_addButton.EnableWindow(TRUE);
@@ -1031,7 +1031,7 @@ void TArtifactsDlg::OnRemoveButton()
 
 void TArtifactsDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -1104,13 +1104,13 @@ BOOL TSelectSpellDlg::OnInitDialog()
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     CDialog::OnInitDialog();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && _m_abAvailableSpell[spell])
             _m_list.SetItemData(_m_list.AddString(akSpellTraits[spell].m_name), spell);
     }
     if (_m_spell != eSpellNone) {
-        int index = 0;
+        i32 index = 0;
         while (_m_list.GetItemData(index) != _m_spell)
             index++;
         _m_list.SetCurSel(index);
@@ -1183,7 +1183,7 @@ BOOL TSpellsDlg::OnInitDialog()
     _m_bModified = false;
     _m_aSpell = _m_pBlackBox->getContents().getSpells();
     _m_abAvailableSpell.set();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) || akSpellTraits[spell].m_school == const_invalid_school)
             _m_abAvailableSpell.set(spell, false);
     }
@@ -1207,9 +1207,9 @@ void TSpellsDlg::OnOK()
 {
     CDialog::OnOK();
     _m_aSpell.clear();
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     _m_aSpell.reserve(count);
-    for (int index = 0; index < count; index++) {
+    for (i32 index = 0; index < count; index++) {
         SpellID spell = SpellID(_m_list.GetItemData(index));
         _m_aSpell.push_back(spell);
     }
@@ -1222,8 +1222,8 @@ void TSpellsDlg::OnAddButton()
     if (dlg.DoModal() == IDOK) {
         SpellID spell = dlg.getSpell();
         _m_abAvailableSpell.set(spell, false);
-        int index = _m_list.GetCurSel();
-        int newIndex;
+        i32 index = _m_list.GetCurSel();
+        i32 newIndex;
         if (index == LB_ERR)
             newIndex = _m_list.AddString(akSpellTraits[spell].m_name);
         else {
@@ -1239,7 +1239,7 @@ void TSpellsDlg::OnAddButton()
 
 void TSpellsDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     SpellID spell = SpellID(_m_list.GetItemData(_m_list.GetCurSel()));
     TSelectSpellDlg dlg(this, _m_abAvailableSpell, spell);
     if (dlg.DoModal() == IDOK && dlg.getSpell() != spell) {
@@ -1255,11 +1255,11 @@ void TSpellsDlg::OnEditButton()
 
 void TSpellsDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     SpellID spell = SpellID(_m_list.GetItemData(index));
     _m_list.DeleteString(index);
     _m_abAvailableSpell.set(spell, true);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0) {
         _m_list.SetCurSel(index < count ? index : count - 1);
         if (_m_abAvailableSpell.any())
@@ -1275,7 +1275,7 @@ void TSpellsDlg::OnRemoveButton()
 
 void TSpellsDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -1321,7 +1321,7 @@ BEGIN_MESSAGE_MAP(TCreaturesDlg, CDialog)
 END_MESSAGE_MAP()
 
 // A list row: the creature's name, a tab, then the quantity.
-static CString getCreatureStackText(TCreatureType creature, unsigned int quantity)
+static CString getCreatureStackText(TCreatureType creature, u32 quantity)
 {
     CString quantityText;
     quantityText.Format("%d", quantity);
@@ -1359,11 +1359,11 @@ BOOL TCreaturesDlg::OnInitDialog()
     _m_aCreatureStack = _m_pBlackBox->getContents().getCreatureStacks();
     CDialog::OnInitDialog();
     // The quantity column's tab stop, in dialog units.
-    int tabStop = 171;
+    i32 tabStop = 171;
     _m_list.SetTabStops(1, &tabStop);
     for (std::vector<TCreatureStack>::const_iterator it = _m_aCreatureStack.begin(); it != _m_aCreatureStack.end();
          ++it) {
-        int index = _m_list.AddString(getCreatureStackText(it->getCreatureType(), it->getQuantity()));
+        i32 index = _m_list.AddString(getCreatureStackText(it->getCreatureType(), it->getQuantity()));
         _m_list.SetItemData(index, MAKELONG(it->getCreatureType(), it->getQuantity()));
     }
     _m_list.SetCurSel(-1);
@@ -1378,9 +1378,9 @@ void TCreaturesDlg::OnOK()
 {
     CDialog::OnOK();
     _m_aCreatureStack.clear();
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     _m_aCreatureStack.reserve(count);
-    for (int index = 0; index < count; index++) {
+    for (i32 index = 0; index < count; index++) {
         DWORD data = _m_list.GetItemData(index);
         _m_aCreatureStack.push_back(TCreatureStack(TCreatureType(LOWORD(data)), HIWORD(data)));
     }
@@ -1392,8 +1392,8 @@ void TCreaturesDlg::OnAddButton()
 {
     TEditCreatureStackDlg dlg(this, _m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
     if (dlg.DoModal() == IDOK) {
-        int index = _m_list.GetCurSel();
-        int newIndex;
+        i32 index = _m_list.GetCurSel();
+        i32 newIndex;
         if (index == LB_ERR)
             newIndex = _m_list.AddString(
                 getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
@@ -1411,7 +1411,7 @@ void TCreaturesDlg::OnAddButton()
 
 void TCreaturesDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     DWORD data = _m_list.GetItemData(index);
     TCreatureStack stack(TCreatureType(LOWORD(data)), HIWORD(data));
     TEditCreatureStackDlg dlg(this, stack, _m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
@@ -1427,9 +1427,9 @@ void TCreaturesDlg::OnEditButton()
 
 void TCreaturesDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     _m_list.DeleteString(index);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxCreatureStacks)
             _m_addButton.EnableWindow(TRUE);
@@ -1445,7 +1445,7 @@ void TCreaturesDlg::OnRemoveButton()
 
 void TCreaturesDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -1522,22 +1522,22 @@ TBlackBoxPropsContentsPage::~TBlackBoxPropsContentsPage()
     delete _m_pDialogs;
 }
 
-int TBlackBoxPropsContentsPage::getExperienceBonus() const
+i32 TBlackBoxPropsContentsPage::getExperienceBonus() const
 {
     return _m_pDialogs->m_experienceBonusDlg.getExperienceBonus();
 }
 
-int TBlackBoxPropsContentsPage::getManaBonus() const
+i32 TBlackBoxPropsContentsPage::getManaBonus() const
 {
     return _m_pDialogs->m_manaBonusDlg.getManaBonus();
 }
 
-int TBlackBoxPropsContentsPage::getMoraleBonus() const
+i32 TBlackBoxPropsContentsPage::getMoraleBonus() const
 {
     return _m_pDialogs->m_moraleBonusDlg.getMoraleBonus();
 }
 
-int TBlackBoxPropsContentsPage::getLuckBonus() const
+i32 TBlackBoxPropsContentsPage::getLuckBonus() const
 {
     return _m_pDialogs->m_luckBonusDlg.getLuckBonus();
 }
@@ -1624,7 +1624,7 @@ void TBlackBoxPropsContentsPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
-inline CString getCategoryName(unsigned int category);
+inline CString getCategoryName(u32 category);
 
 // Fill the category combo, move every category's dialog to the frame's
 // top-left corner, after the frame and each other in the tab order, then
@@ -1648,8 +1648,8 @@ BOOL TBlackBoxPropsContentsPage::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     CWnd* pInsertAfter = pFrame;
-    int index;
-    for (unsigned int category = 0; category < s_kNumCategories; category++) {
+    i32 index;
+    for (u32 category = 0; category < s_kNumCategories; category++) {
         index = _m_categoryCombo.AddString(getCategoryName(category));
         _m_categoryCombo.SetItemData(index, category);
         _m_apCategoryDlg[category]->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
@@ -1665,7 +1665,7 @@ BOOL TBlackBoxPropsContentsPage::OnInitDialog()
 }
 
 // A category's name in the combo.
-inline CString getCategoryName(unsigned int category)
+inline CString getCategoryName(u32 category)
 {
     static const char* const akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {
         kExperienceStr,

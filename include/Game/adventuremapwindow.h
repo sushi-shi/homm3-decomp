@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVENTUREMAPWINDOW_H
 #define HOMM3_ADVENTUREMAPWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 namespace force_feedback { class t_enclosure; }
@@ -113,8 +114,8 @@ public:
     class TResourceDisplay* ResourceDisplay;
 
     class bitmapBackedTextWidget* RolloverWidget;
-    int topHero;
-    int topTown;
+    i32 topHero;
+    i32 topTown;
 
 private:
     bool animate_in_background;
@@ -131,7 +132,7 @@ public:
     force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
-    virtual int Open(int zOrder, bool update);
+    virtual i32 Open(i32 zOrder, bool update);
     virtual void Close(bool update);
 
 protected:
@@ -140,21 +141,21 @@ protected:
 public:
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
-    bool ProcessHover(int hx, int hy);
+    bool ProcessHover(i32 hx, i32 hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    void UpdateHeroLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+    void UpdateHeroLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
                              bool update = true);
-    void UpdateTownLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+    void UpdateTownLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
                              bool update = true);
-    void UpdateHeroLocator(int which, bool drawWinSect = true, bool update = true);
-    void UpdateTownLocator(int which, bool drawWinSect, bool update);
+    void UpdateHeroLocator(i32 which, bool drawWinSect = true, bool update = true);
+    void UpdateTownLocator(i32 which, bool drawWinSect, bool update);
     void HighlightLocators(bool update);
     void UpdateSpellButton(const class hero* this_hero);
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
-    bool SetElevationToggleImage(int level);
-    void SetSleepImage(int image);
+    bool SetElevationToggleImage(i32 level);
+    void SetSleepImage(i32 image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();
     void draw_bottom_view(bool update);
@@ -165,7 +166,7 @@ public:
     void UpdateButtons(bool draw, bool update);
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 inline void TAdventureMapWindow::set_background_animation(bool enable)

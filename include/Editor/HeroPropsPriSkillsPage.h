@@ -7,6 +7,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "primaryskill.h"
 #include "Editor/Hero.h"
@@ -22,7 +23,7 @@ public:
 
     bool wasModified() const { return _m_bModified; }
     // The skills shown while uncustomized (the hero's identity's).
-    void setDefaultPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& skills);
+    void setDefaultPrimarySkills(const TArray<u32, kNumPrimarySkills>& skills);
 
     enum { IDD = IDD_HERO_PROPS_PRI_SKILLS };
     CButton _m_customizeCheck;

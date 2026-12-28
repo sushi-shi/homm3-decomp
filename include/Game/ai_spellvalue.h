@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "ai_creature_value.h"
 #include "armygrp.h"
 
@@ -15,41 +16,41 @@ public:
 
     bool can_cast_spells() const { return power > 0; }
 
-    long get_duration() const { return duration; }
-    long get_power() const { return power; }
+    i32 get_duration() const { return duration; }
+    i32 get_power() const { return power; }
 
-    long get_mana() const { return mana; }
-    long get_stack_value() const { return stack_value; }
-    long get_best_spell_value(long bits) const;
+    i32 get_mana() const { return mana; }
+    i32 get_stack_value() const { return stack_value; }
+    i32 get_best_spell_value(i32 bits) const;
     // Temporarily change power, duration and mana and return the change
     // in the best spell's value.
-    long get_value_of_increase(long base_value, long power_change,
-                               long duration_change, long mana_change);
-    long get_raw_spell_value(SpellID spell) const;
+    i32 get_value_of_increase(i32 base_value, i32 power_change,
+                              i32 duration_change, i32 mana_change);
+    i32 get_raw_spell_value(SpellID spell) const;
 
-    void set_duration(long arg) { duration = arg; }
+    void set_duration(i32 arg) { duration = arg; }
 
-    void set_power(long arg) { power = arg; }
+    void set_power(i32 arg) { power = arg; }
 
-    void set_mana(long arg) { mana = arg; }
+    void set_mana(i32 arg) { mana = arg; }
 
     // has_ranged_advantage supplies the whole side's combat value.
-    void set_stack_value(long arg) { stack_value = arg; }
+    void set_stack_value(i32 arg) { stack_value = arg; }
 
 protected:
     void fill_creature_value_list();
-    long get_damage_spell_value(SpellID spell, TSkillMastery mastery,
-                                long times_castable, long combat_value) const;
-    long get_enchantment_value(SpellID spell, TSkillMastery mastery,
-                               long times_castable) const;
-    long get_mass_damage_spell_value(SpellID spell, TSkillMastery mastery,
-                                     long times_castable) const;
-    long get_summoning_value(long damage, long times_castable) const;
+    i32 get_damage_spell_value(SpellID spell, TSkillMastery mastery,
+                               i32 times_castable, i32 combat_value) const;
+    i32 get_enchantment_value(SpellID spell, TSkillMastery mastery,
+                              i32 times_castable) const;
+    i32 get_mass_damage_spell_value(SpellID spell, TSkillMastery mastery,
+                                    i32 times_castable) const;
+    i32 get_summoning_value(i32 damage, i32 times_castable) const;
     const hero* our_hero;
-    long stack_value;
-    long power;
-    long duration;
-    long mana;
+    i32 stack_value;
+    i32 power;
+    i32 duration;
+    i32 mana;
     std::vector<type_creature_value> list;
 };
 

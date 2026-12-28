@@ -15,7 +15,7 @@
 // Register the ruler's window class once, create the child window and
 // make it as wide as the default GUI font (or the system font) is high,
 // with its external leading.
-TTileVRuler::TTileVRuler(CWnd* pParent, unsigned int range, TZoom zoom)
+TTileVRuler::TTileVRuler(CWnd* pParent, u32 range, TZoom zoom)
     : _m_startTileY(0),
       _m_range(range),
       _m_highlight(range),
@@ -40,12 +40,12 @@ TTileVRuler::~TTileVRuler()
 {
 }
 
-void TTileVRuler::move(const CPoint& pos, unsigned int height)
+void TTileVRuler::move(const CPoint& pos, u32 height)
 {
     MoveWindow(pos.x, pos.y, _m_width, height);
 }
 
-void TTileVRuler::setStartTile(int startTile)
+void TTileVRuler::setStartTile(i32 startTile)
 {
     if (startTile != _m_startTileY) {
         _m_startTileY = startTile;
@@ -63,7 +63,7 @@ void TTileVRuler::setZoom(TZoom zoom)
     }
 }
 
-void TTileVRuler::setRange(unsigned int range)
+void TTileVRuler::setRange(u32 range)
 {
     _m_range = range;
     _m_highlight = range;
@@ -72,7 +72,7 @@ void TTileVRuler::setRange(unsigned int range)
 
 // Move the highlight to a tile (the range for none): repaint the old
 // highlight's box and the new one's.
-void TTileVRuler::setHighlight(unsigned int tile)
+void TTileVRuler::setHighlight(u32 tile)
 {
     tile = min(tile, _m_range);
     if (tile == _m_highlight)
@@ -80,16 +80,16 @@ void TTileVRuler::setHighlight(unsigned int tile)
     CClientDC dc(this);
     TGDIObjectSelector<CFont> fontSelector(&dc, &_m_font);
     if (_m_highlight < _m_range) {
-        unsigned int height = _computeHighlightHeight(&dc);
-        int pos = _computeHighlightPos(height);
+        u32 height = _computeHighlightHeight(&dc);
+        i32 pos = _computeHighlightPos(height);
         CRect rect(0, pos, _m_width, pos + height);
         InvalidateRect(&rect, FALSE);
     }
     _m_highlight = tile;
     _m_highlightText.Format("%d", tile);
     if (_m_highlight < _m_range) {
-        unsigned int height = _computeHighlightHeight(&dc);
-        int pos = _computeHighlightPos(height);
+        u32 height = _computeHighlightHeight(&dc);
+        i32 pos = _computeHighlightPos(height);
         CRect rect(0, pos, _m_width, pos + height);
         InvalidateRect(&rect, FALSE);
     }
@@ -98,25 +98,25 @@ void TTileVRuler::setHighlight(unsigned int tile)
 
 // The highlight is the tile's height, or taller when its number and two
 // pixels on each end need more.
-unsigned int TTileVRuler::_computeHighlightHeight(CDC* pDC)
+u32 TTileVRuler::_computeHighlightHeight(CDC* pDC)
 {
     assert(_m_highlight < _m_range);
     assert(_m_highlight >= _m_startTileY);
     TGDIObjectSelector<CFont> fontSelector(pDC, &_m_font);
     // The label runs along the ruler: its text width is its height here.
-    unsigned int textHeight = pDC->GetTextExtent(_m_highlightText).cx + 4;
-    unsigned int tileHeight = akZoomTraits[_m_zoom].m_tileSize;
+    u32 textHeight = pDC->GetTextExtent(_m_highlightText).cx + 4;
+    u32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
     return max(textHeight, tileHeight);
 }
 
 // The highlight's top edge: the box is centred on its tile, so a box
 // taller than the tile overhangs both neighbours by half the excess.
-int TTileVRuler::_computeHighlightPos(unsigned int height) const
+i32 TTileVRuler::_computeHighlightPos(u32 height) const
 {
     assert(_m_highlight < _m_range);
-    unsigned int tileHeight = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
     assert(height >= tileHeight);
-    int tilePos = (_m_highlight - _m_startTileY) * tileHeight;
+    i32 tilePos = (_m_highlight - _m_startTileY) * tileHeight;
     return tilePos - (height - tileHeight) / 2;
 }
 
@@ -155,7 +155,7 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 void TTileVRuler::OnPaint()
 {
     CPaintDC paintDC(this);
-    int tileHeight = akZoomTraits[_m_zoom].m_tileSize;
+    i32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
     TMemoryDC dc(&paintDC);
     TGDIObjectSelector<CBitmap> bitmapSelector(&dc, &_m_backBuffer);
     CRect clipRect;
@@ -165,18 +165,18 @@ void TTileVRuler::OnPaint()
     CBrush backgroundBrush(GetSysColor(COLOR_WINDOW));
     TGDIObjectSelector<CBrush> backgroundBrushSelector(&dc, &backgroundBrush);
     dc.PatBlt(clipRect.left, clipRect.top, clipRect.Width(), clipRect.Height(), PATCOPY);
-    int fromY = _m_startTileY + clipRect.top / tileHeight;
+    i32 fromY = _m_startTileY + clipRect.top / tileHeight;
     assert(fromY >= 0);
     if (fromY < _m_range) {
-        int toY = _m_startTileY + (clipRect.bottom + tileHeight - 1) / tileHeight;
+        i32 toY = _m_startTileY + (clipRect.bottom + tileHeight - 1) / tileHeight;
         if (toY > _m_range)
             toY = _m_range;
         assert(toY >= fromY);
         CPen pen(PS_SOLID, 1, GetSysColor(COLOR_WINDOWTEXT));
         TGDIObjectSelector<CPen> penSelector(&dc, &pen);
-        int y;
+        i32 y;
         for (y = fromY; y < toY; y++) {
-            int lineY = (y - _m_startTileY + 1) * tileHeight - 1;
+            i32 lineY = (y - _m_startTileY + 1) * tileHeight - 1;
             dc.MoveTo(0, lineY);
             dc.LineTo(_m_width + 1, lineY);
         }
@@ -192,21 +192,21 @@ void TTileVRuler::OnPaint()
             CSize textSize = labelDC.GetTextExtent(text);
             CPoint textPos = CPoint((tileHeight - textSize.cx) / 2, (_m_width - textSize.cy) / 2);
             labelDC.TextOut(textPos.x, textPos.y, text);
-            int top = textPos.y > 0 ? textPos.y : 0;
-            int left = textPos.x;
+            i32 top = textPos.y > 0 ? textPos.y : 0;
+            i32 left = textPos.x;
             if (left <= 1)
                 left = 1;
-            int first = left;
-            int bottom = min(textPos.y + textSize.cy, _m_width);
-            int right = min(textPos.x + textSize.cx, tileHeight);
+            i32 first = left;
+            i32 bottom = min(textPos.y + textSize.cy, _m_width);
+            i32 right = min(textPos.x + textSize.cx, tileHeight);
             CPoint destPos(0, (y - _m_startTileY + 1) * tileHeight - left);
             if (destPos.y > clipRect.bottom) {
                 first = destPos.y - clipRect.bottom + left;
                 destPos.y = clipRect.bottom;
             }
             if (first < right) {
-                for (int row = top; row < bottom; row++) {
-                    const unsigned int offset = first * sizeof(uword);
+                for (i32 row = top; row < bottom; row++) {
+                    const u32 offset = first * sizeof(uword);
                     const uword* pSrc = (const uword*)((const ubyte*)labelBitmap.getLine(row) + offset);
                     const uword* pSrcEnd = pSrc + (right - first);
                     uword* pDest = _m_backBuffer.getLine(destPos.y - 1) + row;
@@ -219,9 +219,9 @@ void TTileVRuler::OnPaint()
         }
     }
     if (_m_highlight < _m_range) {
-        unsigned int height = _computeHighlightHeight(&dc);
-        int pos = _computeHighlightPos(height);
-        if (clipRect.bottom > pos && pos + height > (unsigned int)clipRect.top) {
+        u32 height = _computeHighlightHeight(&dc);
+        i32 pos = _computeHighlightPos(height);
+        if (clipRect.bottom > pos && pos + height > (u32)clipRect.top) {
             {
                 CBrush brush(GetSysColor(COLOR_WINDOWTEXT));
                 TGDIObjectSelector<CBrush> brushSelector(&dc, &brush);
@@ -241,8 +241,8 @@ void TTileVRuler::OnPaint()
                 TBkColorSelector bkColorSelector(&labelDC, GetSysColor(COLOR_WINDOWTEXT));
                 labelDC.TextOut(0, 0, _m_highlightText);
             }
-            int skip = 0;
-            int end = textSize.cx;
+            i32 skip = 0;
+            i32 end = textSize.cx;
             CPoint destPos((_m_width - textSize.cy) / 2,
                            pos + height - (height - textSize.cx) / 2);
             if (destPos.y > clipRect.bottom) {
@@ -252,7 +252,7 @@ void TTileVRuler::OnPaint()
             if (destPos.y - textSize.cx + skip < clipRect.top)
                 end = destPos.y - clipRect.top + skip;
             if (skip < end) {
-                for (int row = 0; row < textSize.cy; row++) {
+                for (i32 row = 0; row < textSize.cy; row++) {
                     const uword* pSrc = labelBitmap.getLine(row) + skip;
                     const uword* pSrcEnd = pSrc + (end - skip);
                     uword* pDest = _m_backBuffer.getLine(destPos.y - 1) + destPos.x + row;

@@ -1,6 +1,7 @@
 #ifndef HOMM3_DIALOGBOX_H
 #define HOMM3_DIALOGBOX_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -15,23 +16,23 @@ public:
         TILE_SIZE = 256
     };
 
-    TDialogBox(int winX, int winY, int winWidth, int winHeight,
-               unsigned winType);
-    TDialogBox(unsigned winType);
+    TDialogBox(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
+               u32 winType);
+    TDialogBox(u32 winType);
     virtual ~TDialogBox();
 
-    int beginID;
-    int endID;
-    virtual bool Setup(int winX, int winY,
-                                int winWidth, int winHeight);
+    i32 beginID;
+    i32 endID;
+    virtual bool Setup(i32 winX, i32 winY,
+                                i32 winWidth, i32 winHeight);
 };
 
 class CTextDialog : public TDialogBox {
 public:
-    CTextDialog(const char* cText, font* pFont, unsigned winType);
-    CTextDialog(unsigned winType);
+    CTextDialog(const char* cText, font* pFont, u32 winType);
+    CTextDialog(u32 winType);
 
-    int ExitDialog(message& msg);
+    i32 ExitDialog(message& msg);
     using TDialogBox::Setup;
     virtual bool Setup(const char* cText, font* pFont);
     virtual void UpdateText(const char* cNewText);
@@ -39,8 +40,8 @@ public:
 protected:
     textWidget* pTextWidget;
     virtual void CalcDimensions(const char* cText, font* pFont,
-                                int& winX, int& winY,
-                                int& winWidth, int& winHeight);
+                                i32& winX, i32& winY,
+                                i32& winWidth, i32& winHeight);
 };
 
 #endif

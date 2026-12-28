@@ -13,15 +13,15 @@
 #include "winmgr.h"
 
 // Hovered plate ID, or -1 while the pointer is over the background.
-static int g_campaignSetHoverId = NO_WIDGET_ID;
+static i32 g_campaignSetHoverId = NO_WIDGET_ID;
 
 // Only the Restoration of Erathia, custom campaign and exit buttons
 // have stored rectangles. The constructor places the others directly.
 struct TCampaignSetButtonRect {
-    short m_x;
-    short m_y;
-    short m_width;
-    short m_height;
+    i16 m_x;
+    i16 m_y;
+    i16 m_width;
+    i16 m_height;
 };
 
 static const TCampaignSetButtonRect g_campaignSetRoeRect = { 494, 116, 287, 130 };
@@ -35,7 +35,7 @@ t_campaign_type_window::t_campaign_type_window()
 {
     Widgets.reserve(4);
 
-    int widgetId = SOD_PLATE_ID;
+    i32 widgetId = SOD_PLATE_ID;
 
     type_func_button* plate;
     Widgets.push_back(plate = new type_func_button(
@@ -78,7 +78,7 @@ t_campaign_type_window::~t_campaign_type_window()
 
 // Right-click opens the plate's help. Left release ends the dialog
 // with a campaign set or the common cancel result.
-int t_campaign_type_window::select_shadow(message& msg)
+i32 t_campaign_type_window::select_shadow(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP],
@@ -95,7 +95,7 @@ int t_campaign_type_window::select_shadow(message& msg)
     return 0;
 }
 
-int t_campaign_type_window::select_armageddon(message& msg)
+i32 t_campaign_type_window::select_armageddon(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP],
@@ -112,7 +112,7 @@ int t_campaign_type_window::select_armageddon(message& msg)
     return 0;
 }
 
-int t_campaign_type_window::select_custom(message& msg)
+i32 t_campaign_type_window::select_custom(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP],
@@ -129,7 +129,7 @@ int t_campaign_type_window::select_custom(message& msg)
     return 0;
 }
 
-int t_campaign_type_window::select_exit(message& msg)
+i32 t_campaign_type_window::select_exit(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_EXIT_HELP], NORMAL_DIALOG_POPUP);
@@ -145,7 +145,7 @@ int t_campaign_type_window::select_exit(message& msg)
     return 0;
 }
 
-int t_campaign_type_window::select_restoration(message& msg)
+i32 t_campaign_type_window::select_restoration(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog((*GameText)[GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP],
@@ -169,14 +169,14 @@ void t_campaign_type_window::DoModal()
     gpWindowManager->DoDialog(this, HeroWindowHandler);
 }
 
-int t_campaign_type_window::handle_message(message& msg)
+i32 t_campaign_type_window::handle_message(message& msg)
 {
     bool hoverChanged = false;
 
     PollSound();
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hovered = findWidget(msg.mouseX, msg.mouseY);
+        i32 hovered = findWidget(msg.mouseX, msg.mouseY);
         if (hovered != g_campaignSetHoverId) {
             hoverChanged = true;
             if (g_campaignSetHoverId != NO_WIDGET_ID)
@@ -191,7 +191,7 @@ int t_campaign_type_window::handle_message(message& msg)
     }
 
     if (VideoNeedsUpdate() || hoverChanged) {
-        int lastPlate = LAST_PLATE_ID;
+        i32 lastPlate = LAST_PLATE_ID;
         if (g_installedGameContext == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         DrawWindow(false, SOD_PLATE_ID, lastPlate);

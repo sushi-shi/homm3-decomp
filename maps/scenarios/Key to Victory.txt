@@ -1,0 +1,22 @@
+at 0 0xc8
+victory standard
+
+at 0 0xc9
+loss standard
+
+at 0 0xfa
+rumours {}
+
+# seer's hut at 35, 19, 0
+at 0 0x8852
+seer
+    wants artifacts angel_feather_arrows
+    reward experience 5000
+
+at 0 0x9ee6
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "For 400 years, the Border Guards between your kingdom and the lands to the north have prevented your enemies from invading.  Now, however, your astrologers believe that the northern lands have weakened enough for you to invade, but you will still need a strong army to do so."
+    event "Intro part 2" day 1 for all humans
+        message "Build your forces, and when you are ready, command your Border Guards to stand down.  The time has come for you to eliminate, rather than block, the threat of invasion."
+}

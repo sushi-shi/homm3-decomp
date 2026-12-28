@@ -4,29 +4,31 @@
 #ifndef HOMM3_EDITOR_OPTIONS_H
 #define HOMM3_EDITOR_OPTIONS_H
 
+#include "fixed_ints.h"
+
 namespace SOptions {
 // The longest autosave period in minutes; a longer saved one turns
 // autosave off.
-const unsigned int kMaxAutosaveMinutes = 60;
+const u32 kMaxAutosaveMinutes = 60;
 // A saved frequency above the placement operation's limit returns to this value.
-const unsigned int kDefaultSpecialTileFrequency = 4;
+const u32 kDefaultSpecialTileFrequency = 4;
 
-extern const int& kZoom;
+extern const i32& kZoom;
 extern const bool& kGrid;
 extern const bool& kPassability;
 extern const bool& kAnimation;
 extern const bool& kCycling;
-extern const unsigned int& kAutosaveMinutes;
-extern const unsigned int& kSpecialTileFrequency;
+extern const u32& kAutosaveMinutes;
+extern const u32& kSpecialTileFrequency;
 
 void load();
-void setZoom(int zoom);
+void setZoom(i32 zoom);
 void setGrid(bool bGrid);
 void setPassability(bool bPassability);
 void setAnimation(bool bAnimation);
 void setCycling(bool bCycling);
-void setAutosaveMinutes(unsigned int minutes);
-void setSpecialTileFrequency(unsigned int frequency);
+void setAutosaveMinutes(u32 minutes);
+void setSpecialTileFrequency(u32 frequency);
 void save();
 }
 

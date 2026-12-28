@@ -1,6 +1,8 @@
 #ifndef HOMM3_NETGAME_H
 #define HOMM3_NETGAME_H
 
+#include "fixed_ints.h"
+
 enum eNetGameType {
     MP_SINGLE = 0,
     MP_IPX = 1,
@@ -12,8 +14,8 @@ enum eNetGameType {
 
 // Starting or loading a game resets both legacy selections. The lobby
 // records the network mode separately from hosting or joining a session.
-const int MP_TYPE_RESET = 10;
-const int MP_BASE_NETWORK = 1;
+const i32 MP_TYPE_RESET = 10;
+const i32 MP_BASE_NETWORK = 1;
 enum EMPExtendedType {
     MP_EXTENDED_HOST = 1,
     MP_EXTENDED_JOIN = 2

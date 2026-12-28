@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "mapcell.h"
 
@@ -13,14 +14,14 @@ class textWidget;
 class hero;
 class boat;
 
-bool hasFlag(int objType);
+bool hasFlag(i32 objType);
 
 // Temporarily uncover the trigger cell under a hero or boat.
 class type_cell_adjuster {
 public:
     type_cell_adjuster();
     ~type_cell_adjuster();
-    NewmapCell* get_trigger_cell(NewmapCell* map_cell, int x, int y);
+    NewmapCell* get_trigger_cell(NewmapCell* map_cell, i32 x, i32 y);
     void restore_cell();
 
 protected:

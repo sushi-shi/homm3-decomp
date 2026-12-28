@@ -1,12 +1,13 @@
 #ifndef HOMM3_ICONWDGT_H
 #define HOMM3_ICONWDGT_H
 
+#include "fixed_ints.h"
 #include "csprite.h"
 #include "widget.h"
 
 // Frame size of the player flags in itgflags.def.
-const short FLAG_WIDTH = 15;
-const short FLAG_HEIGHT = 20;
+const i16 FLAG_WIDTH = 15;
+const i16 FLAG_HEIGHT = 20;
 
 // TwCrPort.def supplies the creature portrait and its selection frame.
 // The narrower rows on the exchange and overview screens use CPrSmall.def.
@@ -54,32 +55,32 @@ const short FLAG_HEIGHT = 20;
 class iconWidget : public widget {
 public:
     iconWidget();
-    void initialize(int x, int y, int w, int h, int id, const char* image,
-                    int frame, int sequence, bool flipped,
-                    unsigned int back_color, int style);
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+                    i32 frame, i32 sequence, bool flipped,
+                    u32 back_color, i32 style);
 
     CSprite* Sprite;
-    int Frame;
-    int seqId;
+    i32 Frame;
+    i32 seqId;
     bool IsFlipped;
-    int PostPostWalkSequence;
-    unsigned short BackColor;
-    iconWidget(int x, int y, int w, int h, int id, const char* image,
-               int frame = 0, int sequence = 0, bool flipped = false,
-               unsigned back_color = 0, int style = widget::ICON_WIDGET);
+    i32 PostPostWalkSequence;
+    u16 BackColor;
+    iconWidget(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+               i32 frame = 0, i32 sequence = 0, bool flipped = false,
+               u32 back_color = 0, i32 style = widget::ICON_WIDGET);
     virtual ~iconWidget();
-    virtual int Main(message& msg);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    virtual i32 Main(message& msg);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
-    virtual int GetRealHeight() const;
-    virtual int GetRealWidth() const;
+    virtual i32 GetRealHeight() const;
+    virtual i32 GetRealWidth() const;
     virtual bool handle_click(bool down_click,
                                        bool right_click);
 
-    void SetIconFrame(int newFrame);
-    void SetIconSequence(int new_sequence);
+    void SetIconFrame(i32 newFrame);
+    void SetIconSequence(i32 new_sequence);
     void SetPalette(const char* palette_name);
-    void SetPlayerPaletteColors(int whichPlayer);
+    void SetPlayerPaletteColors(i32 whichPlayer);
     void SetSprite(const char* new_sprite);
     void NextRandomFrame();
     void NextRandomSiegeEngineFrame();

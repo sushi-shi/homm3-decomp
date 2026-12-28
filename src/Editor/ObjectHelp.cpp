@@ -13,25 +13,25 @@
 #include "retailobjecttype.h"
 #include "Editor/ObjectHelp.h"
 
-const unsigned int kObjectTypeHelpBase = 0x30000;
-const unsigned int kArtifactHelpBase = 0x30400;
-const unsigned int kCreatureBankHelpBase = 0x30800;
-const unsigned int kCreatureGenerator1HelpBase = 0x30a00;
-const unsigned int kCreatureGenerator4HelpBase = 0x30c00;
-const unsigned int kGarrisonHelpBase = 0x31000;
-const unsigned int kHeroHelpBase = 0x31200;
-const unsigned int kMineHelpBase = 0x31400;
-const unsigned int kMonsterHelpBase = 0x31600;
-const unsigned int kResourceHelpBase = 0x31a00;
-const unsigned int kTownHelpBase = 0x31c00;
-const unsigned int kRandomDwellingLvlHelpBase = 0x31e00;
-const unsigned int kRandomDwellingFactionHelpBase = 0x32000;
+const u32 kObjectTypeHelpBase = 0x30000;
+const u32 kArtifactHelpBase = 0x30400;
+const u32 kCreatureBankHelpBase = 0x30800;
+const u32 kCreatureGenerator1HelpBase = 0x30a00;
+const u32 kCreatureGenerator4HelpBase = 0x30c00;
+const u32 kGarrisonHelpBase = 0x31000;
+const u32 kHeroHelpBase = 0x31200;
+const u32 kMineHelpBase = 0x31400;
+const u32 kMonsterHelpBase = 0x31600;
+const u32 kResourceHelpBase = 0x31a00;
+const u32 kTownHelpBase = 0x31c00;
+const u32 kRandomDwellingLvlHelpBase = 0x31e00;
+const u32 kRandomDwellingFactionHelpBase = 0x32000;
 
 // Show the object type's topic as a context pop-up.
 void displayObjectHelp(const TObjectType& objType)
 {
-    unsigned int helpID;
-    int type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
+    u32 helpID;
+    i32 type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
     switch (type) {
     case ARTIFACT:
         helpID = kArtifactHelpBase + objType.getExtra();

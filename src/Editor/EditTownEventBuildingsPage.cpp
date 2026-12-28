@@ -39,7 +39,7 @@ void TEditTownEventBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITE
     assert(parentBuilding >= eBuildingNone && parentBuilding < kNumBuildings);
     const TTown::TBuildingTraits (&akBuildingTraits)[kNumBuildings] =
         TTown::s_akTypeTraits[_m_townType].m_akBuildingTraits;
-    for (unsigned int building = 0; building < kNumBuildings; building++) {
+    for (u32 building = 0; building < kNumBuildings; building++) {
         if (!akBuildingTraits[building].isDisallowed() && akBuildingTraits[building].m_building == parentBuilding) {
             assert(parentBuilding != building);
             HTREEITEM hItem = _m_buildingTree.InsertItem(akBuildingTraits[building].m_pName, hParent, TVI_LAST);

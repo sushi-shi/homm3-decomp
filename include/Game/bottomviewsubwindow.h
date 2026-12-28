@@ -1,6 +1,7 @@
 #ifndef HOMM3_BOTTOMVIEWSUBWINDOW_H
 #define HOMM3_BOTTOMVIEWSUBWINDOW_H
 
+#include "fixed_ints.h"
 #include "subwindow.h"
 #include "playercount.h"
 
@@ -52,19 +53,19 @@ public:
     // level and the falling sand loops underneath.
     iconWidget* m_hourGlass;
     iconWidget* m_sand;
-    unsigned long m_lastStepTime;  // GameTime::Get at the last step
+    u32 m_lastStepTime;            // GameTime::Get at the last step
     // Initial movement budget for each computer player, including the extra 1000.
-    long m_mobility[kNumPlayers];
-    int m_lastPlayerPos;
-    int m_frame;
-    int m_frameDelay;              // 50 ticks
-    int m_step;
+    i32 m_mobility[kNumPlayers];
+    i32 m_lastPlayerPos;
+    i32 m_frame;
+    i32 m_frameDelay;              // 50 ticks
+    i32 m_step;
 
     TBottomViewEnemyTurn(heroWindow* parent);
     virtual void animate();
 
 private:
-    long sum_mobility(long player_id);
+    i32 sum_mobility(i32 player_id);
 };
 
 // Redraw the week or day caption over the animated icon.
@@ -72,9 +73,9 @@ class TBottomViewNewTurn : public type_bottom_view_window {
 public:
     textWidget* m_caption;
     iconWidget* m_icon;
-    int m_frame;                   // the current sequence-0 frame
-    int m_frameDelay;              // ticks between steps
-    unsigned long m_lastStepTime;  // GameTime::Get at the last step
+    i32 m_frame;                   // the current sequence-0 frame
+    i32 m_frameDelay;              // ticks between steps
+    u32 m_lastStepTime;            // GameTime::Get at the last step
 
     TBottomViewNewTurn(heroWindow* parent);
     virtual void animate();
@@ -83,8 +84,8 @@ public:
 // The adventure manager supplies the message and the resource amount.
 class TBottomViewResourceMessage : public type_bottom_view_window {
 public:
-    TBottomViewResourceMessage(heroWindow* parent, int res,
-                               int quantity, const std::string& message);
+    TBottomViewResourceMessage(heroWindow* parent, i32 res,
+                               i32 quantity, const std::string& message);
 };
 
 class TBottomViewMessage : public type_bottom_view_window {

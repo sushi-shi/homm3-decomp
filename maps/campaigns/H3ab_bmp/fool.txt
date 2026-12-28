@@ -1,0 +1,1283 @@
+# map 0
+at campaign 0xd7
+scenario
+    colour tan
+    difficulty hard
+    region "While on a three-hour sight seeing tour Sir Christian's ship was blown off course by a sudden summer storm. When the storm cleared the captain and crew had no idea what their position might be. For nearly a week they sailed under an overcast sky, completely unable to determine their heading. Finally, a small rocky island was spotted. While landing their ship a large rock found it's way into the hull making the craft irreapirable.The curious natives seemed friendly in meeting with Sir Christian. They agreed to help him get off the island if he built them a capitol."
+    prologue video 48 music 0 "All I wanted was a simple vacation.  One hurriance later and I am here on this island with these foul smelling natives.  Perhaps my father was right when I told him about my dream to become a fragrance alchemist.  Maybe my military training can help me get off this forsaken sand prision."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 6 orc for christian
+        primary 3 attack for christian
+        skill basic wisdom for christian
+    }
+
+# map 1
+at campaign 0x4a7
+scenario
+    after 3
+    colour purple
+    difficulty expert
+    region "Sir Christian was on his way home when one of his crewmembers discovered that the boat had no navigational equipment. Instead of getting a sailing ship, they got a dinghy for short distance traveling.  After many days and nights at sea, they found their salvation and discovered another small island... full of pirates."
+    prologue video 50 music 7 "I do not know if it is poetic justice, a bad joke, or plain rudeness, but I was informed my native friends 'forgot' the rather important navigational equipment.  After many days and nights, we found our salvation and discovered another small island... full of pirates.  Apparently they too do not understand the art of the fragarance alchemist."
+    keeps experience, primary_skills, secondary_skills, spells
+    start purple bonus {
+        creatures 9 roc for christian
+        primary 1 attack, 1 defense for christian
+        resource 5421 gold
+    }
+
+# map 2
+at campaign 0x7b1
+scenario
+    after 1
+    colour red
+    difficulty impossible
+    region "After finding out he was being used as a tool against his own land and queen, Sir Christian finished his quest and fled the island, stole a real sailing ship and went to Queen Catherine's military island to protect it. The four surrounding islands that once protected the main island are now infested with Regnan Pirates. Queen Catherine may pay a visit to this island in four months."
+    prologue video 51 music 6 "If you were to ask me where my loyalities lie, in all honesty, I would answer, \"To whomever could get me home.\"  So, when I learned of the nearby Erathian outpost, I knew I had found my esacpe.  So, I left those filthy pirates in the middle of the night and arrived at the Erathian outpost the following morning.  Little did I know the outpost was the next target of my former pirate allies."
+    epilogue video 52 music 3 "What luck.  I have managed to catch a ride aboard Queen Catherine's ship, enroute to Erathia to attend her father's funeral.  I am told the Erathian countryside is quite beautiful.  At last I can leave all this combat behind.  I think it should make a fitting vacation spot.  I can't wait."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        scroll prayer for christian
+        creatures 2 angel for christian
+        artifact loins_of_legion for christian
+    }
+
+# map 3
+at campaign 0xc55
+scenario
+    after 0
+    colour green
+    difficulty hard
+    region "The natives where so happy at Sir Christian's success, they completely forgot about the agreement to help him in return. The days and days of celebration turned into weeks of endless parties leaving Sir Christian very angry.  While the natives were celebrating he traveled to the tavern and met with the former leaders of the towns he'd just beaten. The leaders come to the conclusion Sir Christian was too dangerous to have around.  The bargain was struck and Sir Christian would gain their lands and they would gladly help him to leave."
+    prologue video 49 music 1 "I swear... these natives only know two things: how to start a war and how to throw a party.  Apparantly, the natives I just defeated want me off the island as much as I want off.  One condition, I must reclaim the lands I just took from them.   Ugh.   The stench."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 8 archer for christian
+        primary 2 power for christian
+        scroll bless for christian
+    }
+
+at 0 0x1de
+victory upgrade capitol castle at 55, 65, 0 computers
+
+at 0 0x1e6
+loss hero at 33, 57, 0
+
+at 0 0x23b
+rumours {}
+
+# monster at 31, 58, 0
+at 0 0xe559
+monster 0 compliant
+    identifier 3448959978
+    message "You lance my boils and I'll lance yours."
+
+# seer's hut at 41, 34, 0
+at 0 0xf1f9
+seer
+    wants artifacts spyglass
+    reward experience 1000
+
+# sign at 39, 39, 0
+at 0 0xf22c
+sign "Venice II"
+
+# sign at 41, 34, 0
+at 0 0xf249
+sign "Venice I"
+
+# seer's hut at 50, 37, 0
+at 0 0xf265
+seer
+    wants artifacts shield_of_the_dwarven_lords
+    reward morale 2
+
+# sign at 50, 37, 0
+at 0 0xf289
+sign "Venice III"
+
+# seer's hut at 64, 51, 0
+at 0 0xf2a7
+seer
+    wants resources 59 gems
+    reward resource 59 ore
+
+# seer's hut at 52, 51, 0
+at 0 0xf2f8
+seer
+    wants artifacts rib_cage
+    reward primary 2 attack
+
+# sign at 52, 51, 0
+at 0 0xf31d
+sign "Malibu I"
+
+# seer's hut at 57, 68, 0
+at 0 0xf339
+seer
+    wants artifacts equestrians_gloves
+    reward skill advanced pathfinding
+
+# seer's hut at 65, 58, 0
+at 0 0xf35e
+seer
+    wants artifacts helm_of_chaos
+    reward resource 3287 gold
+
+# seer's hut at 10, 2, 0
+at 0 0xf39e
+seer
+    wants artifacts shield_of_the_yawning_dead
+    reward primary 3 defense
+
+# seer's hut at 7, 10, 0
+at 0 0xf3c3
+seer
+    wants artifacts armor_of_wonder
+    reward primary 2 power
+
+# sign at 10, 2, 0
+at 0 0xf3e8
+sign "Muscle Beach I"
+
+# sign at 7, 10, 0
+at 0 0xf40a
+sign "Muscle Beach II"
+
+# seer's hut at 15, 16, 0
+at 0 0xf42d
+seer
+    wants artifacts greater_gnolls_flail
+    reward creatures 5 ogre_mage
+
+# sign at 15, 16, 0
+at 0 0xf454
+sign "Muscle Beach IV"
+
+# sign at 10, 50, 0
+at 0 0xf48f
+sign "Zuma III"
+
+# sign at 24, 62, 0
+at 0 0xf4ab
+sign "Zuma V"
+
+# sign at 17, 44, 0
+at 0 0xf4c5
+sign "Zuma II"
+
+# sign at 64, 51, 0
+at 0 0xf4e0
+sign "Malibu V"
+
+# sign at 65, 58, 0
+at 0 0xf4fc
+sign "Malibu IV"
+
+# sign at 57, 68, 0
+at 0 0xf519
+sign "Malibu III"
+
+# sign at 59, 23, 0
+at 0 0xf55f
+sign "Waikiki II"
+
+# seer's hut at 59, 23, 0
+at 0 0xf57d
+seer
+    wants artifacts dragon_wing_tabard
+    reward primary 2 knowledge
+
+# artifact at 13, 12, 0
+at 0 0xf639
+artifact
+    message "Though no one is around to see, you have proven that you are worthy to have the Inexhaustible Cart of Ore. Do you wish to take it at this time?"
+
+# sign at 13, 58, 0
+at 0 0xf7d6
+sign "Zuma IV"
+
+# monster at 30, 57, 0
+at 0 0xfac1
+monster 0 compliant
+    identifier 3448959990
+    message "\"Ya ain't from around here are ya?\""
+
+# resource at 33, 51, 0
+at 0 0xfc0e
+resource 0
+    message ""
+    guards 4 troglodyte
+
+# quest guard at 36, 46, 0
+at 0 0xfc54
+quest_guard
+    wants level 7
+    proposal "You are wet behind the ears. The guard eyes you dubiously, but agrees to let you by when you have achieved the experience level 7."
+    progress "\"Level 7 you are not. When level 7 you reach permit to pass I will.\""
+    completed "The short green guard acknowledges that you have indeed reached level 7.  Do you wish to pass at this time?"
+
+# resource at 4, 20, 0
+at 0 0xfeba
+resource 0
+    message ""
+    guards 3 pikeman, 5 halberdier
+
+# resource at 42, 17, 0
+at 0 0xff5d
+resource 0
+    message ""
+    guards 2 zealot
+
+# artifact at 47, 22, 0
+at 0 0x1008e
+artifact
+    message ""
+    guards 13 champion
+
+# resource at 60, 54, 0
+at 0 0x10375
+resource 0
+    message ""
+    guards 9 harpy
+
+# sign at 13, 47, 0
+at 0 0x107bd
+sign "Beware of Area 51."
+
+# event at 23, 59, 0
+at 0 0x108bb
+event for red, tan, orange, teal, pink once
+    message "Feeling bad about being so short tempered to the poor merchant your conscience gets the best of you and you go back to apologize. You arrive only to find a huge disgusting monster in the merchant's place."
+    guards 1 minotaur_king
+
+# event at 24, 59, 0
+at 0 0x109f6
+event for red, tan, orange, teal, pink once
+    message "You come across a lowly merchant who looks as if he has not seen any business all day. The pale and desperate looking man gives his best sales spiel. \"Find all your treasures with this! A map to few refer to as the Market of Time.\" You look at the crumpled remains of a scroll and laugh. You toss a few gold coins at the poor soul and say \"The Market of Time? This place you speak of was pulled out of existence during the restoration of Erathia. Anybody who tells you differently is trying to sell you something.\" You walked away satisfied with your statement."
+
+# event at 39, 30, 0
+at 0 0x10c9e
+event for red, tan, orange, teal, pink once
+    message "A drunken fool staggers his way out of the tavern and with slurred words begins hollering at you. Trying not to laugh, you listen intently to the man's words. \"Thou mustith enter yon tavern...nnn. Blessed are the minstrels in the tavern!\" He paused to belch loudly and continued. \"They call themselves Smashing Melons...sss\" "
+    morale 1
+
+# event at 16, 56, 0
+at 0 0x10e36
+event for red, tan, orange, teal, pink once
+    message "Another fork in the road! Now very testy, you are getting tired of all the forks in the road. From now on you will leave the decision up to your advisors. After all, that is their job."
+    guards none
+
+# quest guard at 22, 27, 0
+at 0 0x10f5d
+quest_guard
+    wants resources 19 sulfur
+
+# event at 48, 27, 0
+at 0 0x11020
+event for red, tan, orange, purple, teal, pink once
+    message "While traveling, you see a tired peasant woman carrying large, heavy looking bags. Being kindly you ask the woman if she needs some assistance. \"You just want to help me because I'm a woman!\" she snaps. \"Oh no,\" you say, \"I wanted to help you because of your age.\""
+    morale 1
+
+# event at 54, 56, 0
+at 0 0x1117b
+event for all once
+    message "Another fork in the road! You yawn and wonder what you are going to do with all these forks. Your backpack is getting quite full and quite heavy. Which way to go, on the other hand, well, that's something entirely different. "
+
+# event at 59, 48, 0
+at 0 0x112af
+event for red, tan, orange, teal, pink once
+    message "Two! Two forks in the road! Slightly annoyed you wonder why this fork in the road reminds you of some counting vampire. You put the salad fork and the dinner fork into your backpack and travel on."
+
+# Pandora's box at 57, 55, 0
+at 0 0x113c6
+box
+    message "You tiptoe up to the box lying in the patch of grass between the trees. You are a little gun shy because the last time he opened up a mystery box you woke up nude behind a brothel with a tattoo on your bum. Carefully you open the box."
+    mana -11
+    morale -3
+    luck -3
+    gives -1027 wood, -1083 mercury, -1001 ore, -1010 sulfur, -1087 crystal, -1119 gems, -10025 gold
+
+# seer's hut at 48, 61, 0
+at 0 0x114fc
+seer
+    wants artifacts necklace_of_ocean_guidance
+    reward artifact boots_of_speed
+
+# sign at 48, 61, 0
+at 0 0x11521
+sign "Malibu II"
+
+# event at 53, 37, 0
+at 0 0x11616
+event for red, tan, orange, teal, pink once
+    message "A toll guard abruptly stops you and your troops at the fork in the road. The longhaired troll guard demands that you fork over 147 gold pieces in order to pass. You don't see things his way and reach for your sword when all of a sudden from the trees comes..."
+    guards 4 archer, 7 swordsman, 8 archer, 1 marksman, 3 archer
+    gives -15 gold
+
+# quest guard at 57, 48, 0
+at 0 0x1179d
+quest_guard
+    wants artifacts inexhaustible_cart_of_ore
+
+# event at 32, 55, 0
+at 0 0x117c9
+event for red, tan, orange, teal, pink once
+    message "You are confronted by a bunch of short odorous goblins. They all line up in front of you and begin singing in unison, \"Follow the cobblestone road, follow the cobblestone road. Follow, follow, follow, follow, follow the cobblestone road. Follow the cobblestone, follow the cobblestone, follow the cobblestone road. \" You are convinced that you are delusional from swallowing too much ocean water."
+
+# event at 44, 36, 0
+at 0 0x11b88
+event for red, tan, orange, teal, pink once
+    message "At a fork in the road you stop and ask the nearest creature for directions on how to get to a tavern. You look at him more closely. He looks strangely familiar but you dismiss the thought. The creature looks you dead in the eye and replies \"You got a lot of nerve comin' back here after what you pulled. You innocently point to yourself innocently, mouthing, \"Me?\" He walks towards you threateningly. Suddenly he throws his arm around you and shouts \"How ya doin' my old friend? I haven't seen you in ages.  Don't you remember me?\" You realize you have no idea who or what this creature is but you play along. He gives you directions to the tavern and a few gold pieces for a drink. \"Take this my friend. Get yourself a New World Long Neck Pale Ale. Perhaps I may join you?\""
+
+# sign at 65, 31, 0
+at 0 0x11ef6
+sign "Waikiki I"
+
+# seer's hut at 65, 31, 0
+at 0 0x11f13
+seer
+    wants artifacts red_dragon_flame_tongue
+    reward primary 2 attack
+
+# event at 61, 31, 0
+at 0 0x11f38
+event for red, tan, orange, teal, pink once
+    message "Blessed is the artless dizzy-eyed coxcomb who contrived these roads. You are becoming very dreary-eyed as you are again faced with which way to go. You pull out a gold piece and shout to your troops: \"Call it in the air! You point, \"Heads we go that way. Tails we go that way,\" you say pointing in the other direction. You flip the coin. \"TAILS!\" the group shouts."
+
+# event at 48, 19, 0
+at 0 0x12124
+event for red, tan, orange, teal, pink once
+    message "Standing at a divergence in the road was a family of tattered peasants and their decrepit cart pulled by a one-eyed, partially lame horse. You bend down to offer aid, but the pudgy, balding man is too busy trying to contain his four unruly children to notice.  The man's wife winks seductively at you. Your face begins to blush.  You run off as quickly as your dignity can carry you."
+
+# event at 45, 23, 0
+at 0 0x1230b
+event for red, tan, orange, teal, pink once
+    message "While deep in the woods you stumble onto a hidden, moss-covered, wooden chest that has been revealed from a previous rain.  After many hours of prying and beating on the chest, it wouldn't budge. A very fat member of your army offers his body weight and body-slams the chest and it bursts open."
+    morale 3
+    gives 42 wood, 21 mercury, 42 ore, 21 sulfur, 21 crystal, 21 gems, 21000 gold
+
+# event at 33, 56, 0
+at 0 0x12550
+event for red, tan, orange, teal, pink once
+    message "Several hobgoblins surround you. Suddenly there is an outburst of song.  \" We represent the War Hammers guild, the War Hammers guild, the War Hammers guild, And in the name of the War Hammers Guild........We wish to welcome you to Truncheon Land.\""
+
+# artifact at 52, 62, 0
+at 0 0x127b9
+artifact
+    message ""
+    guards 5 gold_golem
+
+# event at 23, 20, 0
+at 0 0x14537
+event for all once
+    message "You begin complaining to your troops. \"How are we supposed to follow the cobblestone road when there are so many forks in it? And whose idea was it for all passersby to get a fork at EVERY FORK IN THE ROAD!\" You lick your finger and stick it in the air. You determine the direction of the wind and travel in that direction."
+
+# event at 23, 17, 0
+at 0 0x146cd
+event for all once
+    message "You come to yet another parting in the road. Low and behold another fork for you to toss into his backpack. You grit your teeth.  An advisor then reminds you that you wouldn't have to worry about Christmas shopping."
+    morale 1
+
+# event at 23, 14, 0
+at 0 0x147f7
+event for all once
+    message "For a long time you have followed the straight and narrow path. But now you have no idea which way to turn. All these forks in the road would drive anyone to the nut house. You begin to laugh and then cry and then laugh again because he was crying and cry because he was laughing."
+    morale -1
+
+# event at 21, 11, 0
+at 0 0x14962
+event for all once
+    message "You let out a big sigh, bite your bottom lip, and mindlessly gaze up both paths that lay before you.  Will you claim the sawmill just ahead or continue around the bend on the other road? You hope that there was a tavern near by. A tall, stiff ale sounds good right about now."
+
+# sign at 18, 6, 0
+at 0 0x14ad4
+sign "Muscle Beach III"
+
+# event at 49, 34, 0
+at 0 0x14c51
+event for all once
+    message "A large boulder obstructs the road. You send one of your troops ahead to see what is on the other side. \"Sire!\" he yelled, \"You'll never guess...Another fork in the road!\" You glance at the huge rock and notice it that has inscriptions on it. In search of profound intellect, you read. \"Eat at Craig Hack's.\" \"The best way to a man's heart is to hack his breastplate open.\" \n\"Catherine Gryphonheart slept here\" \"S.W.M. seeks S.W.F. for F.U.N.A.S.A.P.\" \"Kilgore was here.\""
+    primary 1 knowledge
+
+# event at 55, 66, 0
+at 0 0x15349
+event for all once
+    message "You begin to weep. Your troops begin to mock you. There you stand in front of the refuse heap where you are to build a capitol."
+
+# event at 27, 33, 0
+at 0 0x154a9
+event for red, tan, orange, teal, pink once
+    message "You come upon two roads that fork in a yellow wood.  Travelers have worn them really about the same but the one on the left seemed a little grassier and perhaps was not so heavily traveled. You look down both roads and then make a decision."
+
+# sign at 20, 38, 0
+at 0 0x1564a
+sign "Zuma I"
+
+# event at 30, 55, 0
+at 0 0x15700
+event for red, tan, orange, teal, pink once
+    message "Gasp! A fork in the road!  What will you do? After long hours of heated debate and consulting with several of your learned counselors you promise to keep the fork to bestow upon your loving father's grave."
+
+# monster at 36, 54, 0
+at 0 0x15820
+monster 0 compliant
+    identifier 3448959989
+    message "Do you have a daughter? "
+
+# monster at 34, 55, 0
+at 0 0x15872
+monster 0 compliant
+    identifier 3448959988
+    message "Go to the stronghold town girly-man."
+
+# seer's hut at 18, 6, 0
+at 0 0x15930
+seer
+    wants artifacts skull_helmet
+    reward primary 2 knowledge
+
+# event at 24, 30, 0
+at 0 0x15a4f
+event for all once
+    message "You took the road less traveled, and that has made all the difference."
+    artifacts lions_shield_of_courage
+
+at 0 0x15e9f
+timed_events {
+    event "Intro 1" day 1 for red, tan, orange, teal, pink humans
+        message "While on a three-hour sight seeing tour, the mighty Sir Christian's ship was blown off course by a sudden summer storm. When the storm cleared, the captain and crew had no idea what their position might be. For nearly a week they sailed under an overcast sky, completely unable to determine their heading. Finally, a small rocky island was spotted. During the attempts at beaching the craft, a large rock slammed its way into the hull of the boat. Fortunately no one was injured and they were able to get to the shore safely. The curious natives seemed friendly. In meeting with the humble Sir Christian they agreed to help him get off the island if he built them a capitol."
+    event "Day 2" day 2 for all humans
+        message "The leader of the natives meets with you. The jolly old fellow seems very excited and says; \"Our prayers have been answered! You are the one who will help us. There is a town in ruins east of here owned and heavily guarded by our tribe. We don't want those raiders from the north taking this town away from us because it would go to their heads and then we'd have to go to war and that's just a big headache. But it'd be great fun.\" You stare at him blankly. He continues. \"If you would be so kind to help us build a capitol in that town we will gladly help you repair your boat so that you can be on your way. To get there you MUST follow the cobblestone road.\" After you thank him for his generosity you agree to the deal. "
+    event "Day 7" day 7 for red, tan, orange, teal, pink humans
+        message "Terrible news has reached you. A messenger from the natives delivers you the news. \"Sire, Last evening our town was ransacked. The foolish thieves took all of our wood but left the chests of gold nearby. There was trace of who it may have been. One of the townspeople found a note that read:"
+    event "Day 7b" day 7 every 14 for red, tan, orange, teal, pink humans
+        gives -28 wood
+        message "There is a severe toothpick shortage. Trust no one. We'll be back for more when you least expect it.  SINcerely yours, Prince Woody Sparkly Face"
+}
+
+at 1 0x1f1
+victory standard
+
+at 1 0x1f2
+loss hero at 27, 15, 0
+
+at 1 0x248
+rumours {}
+
+# artifact at 36, 11, 0
+at 1 0x30677
+artifact
+    message ""
+    guards 2 red_dragon
+
+# seer's hut at 38, 97, 0
+at 1 0x3197f
+seer
+    wants creatures 17 cerberus
+    reward creatures 5 diamond_golem
+
+# event at 105, 3, 0
+at 1 0x32a99
+event for all once
+    message ""
+    guards 39 water_elemental
+
+# seer's hut at 80, 35, 0
+at 1 0x33289
+seer
+    wants resources 22 wood, 11 mercury, 11 ore, 11 sulfur
+
+# seer's hut at 96, 22, 0
+at 1 0x332c5
+seer
+    wants creatures 17 archer
+    reward creatures 21 wolf_raider
+
+# seer's hut at 86, 90, 0
+at 1 0x33663
+seer
+    wants artifacts bowstring_of_the_unicorns_mane
+    reward skill expert archery
+
+# resource at 69, 73, 0
+at 1 0x33a3e
+resource 15
+    message ""
+    guards 52 royal_griffin
+
+# artifact at 40, 32, 0
+at 1 0x33ef6
+artifact
+    message ""
+    guards 24 fire_elemental
+
+# seer's hut at 36, 22, 0
+at 1 0x33f3d
+seer
+    wants level 24
+    reward creatures 5 titan
+
+# artifact at 25, 32, 0
+at 1 0x340e5
+artifact
+    message ""
+    guards 24 griffin
+
+# artifact at 19, 82, 0
+at 1 0x3418a
+artifact
+    message ""
+    guards 2 scorpicore, 2 scorpicore, 2 scorpicore, 2 scorpicore, 1 scorpicore, 1 scorpicore, 1 scorpicore
+
+# monster at 37, 88, 0
+at 1 0x342a4
+monster 0 aggressive
+    identifier 2480984692
+    message ""
+    artifact endless_purse_of_gold
+
+# resource at 32, 90, 0
+at 1 0x343f3
+resource 23
+    message ""
+    guards 13 royal_griffin
+
+# event at 24, 69, 0
+at 1 0x3451c
+event for all once
+    message "A pack of hideous, drunken zombies approach you. \"You best watch yourself. We're wanted men.\"  \"Men?\" you reply. \"We've got the death mark in twelve lands.\" \"I'll be careful.\" you say cautiously. \"You will be DEAD!\" \nSuddenly, they lunge at you.\n"
+    guards 11 zombie
+    gives 4 sulfur, 259 gold
+
+# monster at 28, 16, 0
+at 1 0x346a5
+monster 1 compliant
+    identifier 1394288831
+    message "Go to the Stronghold. "
+
+# event at 33, 28, 0
+at 1 0x34701
+event for red, tan, purple, pink once
+    message "While relieving yourself, you find a leprechaun. Expecting to get his pot of gold, the leprechaun gives you a bowl of cereal instead."
+
+# event at 26, 87, 0
+at 1 0x347fe
+event for all once
+    message "It sure is hot out. You could fry a dozen eggs over-easy on the saddle of your horse. You decide to stop at the stream for a drink of fresh water and rest."
+    morale 1
+
+# monster at 29, 15, 0
+at 1 0x34904
+monster 0 compliant
+    identifier 1394288832
+    message "\"You look like a sissy!\""
+
+# ocean bottle at 60, 67, 0
+at 1 0x35edb
+sign "I'm sending out an SOS"
+
+# ocean bottle at 8, 65, 0
+at 1 0x35f05
+sign "Help me, Rhonda"
+
+# ocean bottle at 82, 4, 0
+at 1 0x36228
+sign "Help! I need somebody"
+
+# ocean bottle at 90, 48, 0
+at 1 0x36251
+sign "I'll get by with a little help from my friends.\n"
+
+# ocean bottle at 5, 96, 0
+at 1 0x36295
+sign "This fine ale bottled at New World brewery."
+
+# ocean bottle at 24, 10, 0
+at 1 0x363c4
+sign "To he who may unscramble this message: A Greene Virus Toy. The heavens shall smile upon thee."
+
+# monster at 27, 18, 0
+at 1 0x37d22
+monster 0 compliant
+    identifier 1394288833
+    message "\"Go to the Stronghold and get yourself a real army!\" "
+
+# event at 13, 12, 0
+at 1 0x37fc4
+event for all once
+    message "Just as the goblins had said, there is a guard at the town entrance and he asks to see your ID badge. The tall gangly fellow takes his badge out. \"I wear mine proudly! You should to.\" You smile at him and take your badge. You look around in the town and notice that there is no sign of a tavern. A town full of pirates and no tavern? Strange. As you enter the fear of dealing with Alanon pirates crosses your mind. This could be bad."
+
+# artifact at 30, 48, 0
+at 1 0x38342
+artifact
+    message ""
+    guards 203 infernal_troglodyte
+
+# event at 88, 83, 0
+at 1 0x3853b
+event for all once
+    message "An undead dead drunk approaches you and invites you to the bi-annual undead convention. \"Come!\" He tells you overzealously. \"Come with me to Leper-con. You will be my guest.\" As he excitedly shook your hand with both hands his arms fall off right at the shoulders. He begins laughing loudly and apologizing. Your stomach turns but you notice that these arms are cold and very heavy. He continues to laugh at you. You heft the arms up so can get a closer look. \"Would you look at that?\" You show everyone."
+    artifacts arms_of_legion
+
+# seer's hut at 33, 22, 0
+at 1 0x38aa3
+seer
+    wants artifacts legs_of_legion, loins_of_legion, torso_of_legion, arms_of_legion, head_of_legion
+    reward creatures 12 titan
+
+# town at 15, 11, 0
+at 1 0x38b0e
+town_events {
+    event "Build Tavern" day 3 for all humans
+        message "The pirates have fallen off the wagon and have built a tavern in your name. (Of course.) You had a sneaking suspicion that the Alanon program would, for some reason, fall apart."
+        builds tavern
+}
+
+# artifact at 31, 37, 0
+at 1 0x38c3c
+artifact
+    message ""
+    guards 26 dragon_fly
+
+# monster at 40, 35, 0
+at 1 0x38dd8
+monster 0 savage never_flees never_grows
+    identifier 3930168065
+    message "A pack of mages appear in your path. They refuse to let anyone pass. This looks like a situation that could resort to violence, but you respect your those who might be more powerful than yourself. One mage challenges you to a battle of wits with a game of chess. If he wins, you die. If you win, the mages will permit you to pass. In this battle you are weaponless. You draw your sword."
+
+# event at 35, 83, 0
+at 1 0x39072
+event for red, blue, tan, green, orange, purple, teal once
+    message "From out of nowhere an extremely bright flashing light consumes the surroundings of you and your noble army. The flashing was so intense that you all fall unconscious.  In the center of the blinding light hordes of kreegans appear. Immediately they begin taking your belongings. Moments later they disappear and you and your troops awaken. You search to see what they had stolen."
+    gives -51 wood, -51 mercury, -51 ore, -51 sulfur, -51 crystal, -51 gems, -5100 gold
+
+# sign at 35, 84, 0
+at 1 0x39240
+sign "Area 51"
+
+# event at 19, 14, 0
+at 1 0x3925b
+event for all once
+    message "You meet the captain. A foul-smelling, foul-mouthed fat old ogre. In a gravely voice, he introduces himself and gives you your quest. \"Ahoy there matey. They call me Dread Pirate Hogfling. Pleasure to meet ya!\" He smacks you hard on the back. \"There's not much time. If my records are right, and they generally are not, you are to...no, that quest is for later. Ah, here is yours.  You see those neighboring three islands? Our enemies are on those islands. You quest is to defeat them and take over their islands. If you succeed my assistant, Hogfling, will await you aboard a ship to get you out of here and on your way home!\" You thank him and think to yourself \"Hogfling, What an unfortunate name.\""
+    creatures 1 ogre_mage
+
+# event at 23, 16, 0
+at 1 0x3956f
+event for all once
+    message "You approach the orcs that guard the stronghold town. Suddenly you are surrounded by goblins that bombard you with large stacks of paperwork.  Your ignorance consumes you. \"A pirates' union?\" you ask. \"Yes of course. And take this,\" one goblin says. He hands you an ID badge. \"You must show this at the town entrance. We can never be too careful around here. And with the ID you'll get a discount on all drinks at the town tavern!\"  After selling your soul to the Regnan Pirates you are instructed to go to the stronghold to receive your quest."
+    creatures 4 orc
+
+# seer's hut at 50, 54, 1
+at 1 0x39f2f
+seer
+    wants creatures 11 zealot
+    reward creatures 4 diamond_golem
+
+# monster at 20, 21, 1
+at 1 0x3b3e0
+monster 0 aggressive never_grows
+    identifier 4152217723
+    message "\"You come any closer and the whole cart goes up in flames!\""
+
+# event at 94, 73, 1
+at 1 0x3b9d7
+event for red, tan, purple, pink once
+    message "On the way to the tavern, several combat-hardened cyclopses stop you. They began looking over your troops. \"How long have you had these troops?\" asks one of the cyclopses. \"A while now Sir. These are not the troops you're looking for so lay off.\" \"Move along,\" said the cyclops."
+
+# resource at 91, 62, 1
+at 1 0x3bc3a
+resource 0
+    message ""
+    guards 23 horned_demon
+
+# sign at 39, 84, 1
+at 1 0x3da6c
+sign "Here's the gold. It's new and improved. Brought to you by the troglodytes. The sweetest smelling troglodytes in the world. "
+
+# quest guard at 40, 13, 1
+at 1 0x3db2f
+quest_guard
+    wants artifacts orb_of_inhibition
+    proposal "A powerful wizard owns this tower.  He refuses to let you pass unless you bring him the Orb of Inhibition. You'll find a teleporter near this artifact. It will lead you back near here."
+    progress "The wizard is admant.  Without the Orb of Inhibition, none will pass. Don't forget about the teleporter."
+
+# sign at 37, 13, 1
+at 1 0x3dc6f
+sign "The item you need lies in the southeast.  All your troubles end when passing the Quest Guard."
+
+at 1 0x3df2f
+timed_events {
+    event "Intro 1" day 1 for all humans
+        message "It looks as if Sir Christian would be on his way home when one of his crewmembers discovered that the boat had no navigational equipment. Instead of getting a sailing ship, they got a dinghy for short distance traveling. The crewmembers began to wonder what kind of bet Sir Christian had lost. On the clear nights he used the stars to navigate his craft. But still had no idea where they were heading. After several days, scurvy, horrendous body odor, and severe sunburn one of the crewmembers spotted a small island flying a purple flag. The weak vessel held up well for most of the journey but was really beginning to take a beating from the rough ocean waters. Sir Christian decided to land his galley before it sank right from under his feet. Once ashore he met with the leader of the village to learn they were the world famous Regnan Pirates in charge of smuggling stolen loot to between Erathia and Enroth. Sir Christian explained his situation to the leader of the village who then agreed to help him in one condition: Sir Christian would have to swear undying loyalty to the pirates and complete secrecy to their operation. The alternative was to get the comfy chair. After a moment of thought and consideration, Sir Christian came to the conclusion that he had no choice and joined the pirates. From the sound of it he didn't want to know what the comfy chair is. The pirates would help Sir Christian after he completed a small quest. Reluctantly, Sir Christian agrees but begins to sow the ocean with messages sealed in bottles hoping that one might reach Enroth and a rescue ship will be sent."
+    event "Day 8" day 8 for red, tan, purple, pink humans
+        message "Beware of the fiery swamps in the underground. The enemy has taken over a fairly large fort down there. Therefore, you must overthrow that fort as well as the others. Take extreme caution when traveling there. Watch out for the R.O.U.S.'s!  Remember, there's not much time... Good luck, The Captain"
+    event "Union Dues" day 28 every 28 for red, tan, purple, pink humans
+        gives -5 crystal, -7 gems, -1063 gold
+        message "Congratulations again on your joining the Regnan Pirates Union. It's great to have you with us. You are now among the finest in piracy.  To keep your dues paid up please contribute to your pirate brethren. Your generous donation will help find a cure for scurvy and help thousands of C.O.A.P. (Children of Adult Pirates) get nutrition and the best piracy training gold can buy. Once again, thank you for your support."
+    event "Day 9" day 9 for red, tan, purple, pink humans
+        message "Your advisor suggests that you send off some spies to the other islands to get inside information about the enemies. Lucky for you Rent-A-Spy was having a Two-For-One deal this week only. You hire four spies. You glance at your own troops and a sad and desperate look comes across your face. \"Bunch of drunken fools! You all should've been hired as jesters,\" you say to yourself. "
+    event "Day 30" day 30 for red, tan, purple, pink humans
+        message "Only half of the spies have returned back from their mission. They were beaten bloody and barely alive. The others were captured by inquisitors, and found out what the comfy chair is all about. The spies tell you that the powerful enemies were stronger and larger than expected. Their artillery alone could, quite possibly, completely wipe us out. You commend them for their excellence. Your troops stand aside, clearly amazed,  to let them pass to follow their orders to bathe immediately!"
+    event "Day 60" day 60 for red, tan, purple, pink humans
+        message "While traveling you meet with a messenger. He is resting on a rock.  You dismount and introduce yourself to the boy. In between his breaths he introduces himself as a messenger from Erathia.  Surprised, you almost fall off of the rock you're sitting on. The boy looks at you strangely and then laughs. \"...From Erathia?\" you ask.  \"Yes\" says the boy. \"I am to deliver a terrible message to a Sir Christian. Perhaps you know of him?\" \"Continue!\" you interrupt.  \"Can you tell me where he might be?' the boy asks. \"Perhaps I can. Tell me the message.\" you reply. \"Well...ok.\" The boy pulls out a scroll out of his back and unrolls it and the bottom of it hits your feet. \"It's rather...uh... lengthy,\" the boy says hesitantly. \"...Here goes. Erathia has gotten information that while Sir Christian was on a pleasure cruise he and his crew ran into some slight difficulties. Avoiding a painful death Sir Christian joined the Regnan Pirates in hopes they would help him to get back home. Am I correct so far?\" The boy asks. You ask the boy how Erathia learned about this information.  He answers, \"A fishing boat off the coast of Enroth found several messages sealed in bottles that told where he was. And it was signed by Sir Christian himself.\" \"A MIRACLE!\" you shout. The boy continues. \"Here's the bad part. The pirates are using Sir Christian to kill off all of the other pirate sects so they can take over all of their towns and gather all the resources to attack Queen Catherine's Military base just off of Enroth. Do you know where this Sir Christian might be?\"   \"I'll deliver the message to him at once. Give me that scroll. Here. Take some gold pieces and some food.  It is too dangerous around here for you, boy. I will see to it that your bravery is commended. I thank you. Now go back how you came. Talk to no one. And please...be careful.\"  The boy shakes your hand and then runs off. You sit on the rock and take in the information you just heard. You feel happy and angry at the same time. Happy that Erathia knows where your fleet is and very angry for being used as a tool to attack your homeland.  You begin think out loud. \"I must finish my quest as not to draw attention to me. Then I will desert this place. I will then go to Queen Catherine's Military base to protect it. And then, finally, I'll get a free ride home...If I live.\""
+}
+
+at 2 0x1dc
+victory standard
+
+at 2 0x1dd
+loss hero at 60, 45, 0
+
+at 2 0x233
+rumours {}
+
+# artifact at 48, 40, 0
+at 2 0x1c30d
+artifact
+    message ""
+    guards 10 dendroid_guard
+
+# Pandora's box at 73, 62, 0
+at 2 0x1c50b
+box
+    message "Thou hast chosen poorly."
+    morale -3
+    luck -3
+    gives -354 wood, -147 mercury, -334 ore, -287 sulfur, -761 crystal, -861 gems, -9674 gold
+
+# Pandora's box at 74, 62, 0
+at 2 0x1c56f
+box
+    message "I prey thee hath sharpened thine sword."
+    guards 15 cavalier, 21 cavalier, 31 zombie
+    morale -2
+    luck -2
+    gives -213 wood, -154 mercury, -52 ore, -61 sulfur, -91 crystal, -89 gems, -2548 gold
+
+# Pandora's box at 75, 62, 0
+at 2 0x1c5fe
+box
+    message "Thou hast chosen wisely. Thou art blessed."
+    experience 134972
+    mana 61
+    morale 3
+    luck 3
+    gives 67 wood, 52 mercury, 68 ore, 42 sulfur, 27 crystal, 29 gems, 9463 gold
+
+# sign at 13, 21, 0
+at 2 0x1e392
+sign "Krackatoa"
+
+# seer's hut at 13, 32, 0
+at 2 0x1e6ad
+seer
+    wants level 35
+    reward creatures 5 archangel
+
+# event at 29, 14, 0
+at 2 0x1e9f2
+event for all once
+    message "Thou shall not kill-ist or trade in precious life for treasure."
+    guards 1 angel, 1 angel, 1 angel, 1 angel, 1 angel, 1 angel, 2 angel
+
+# artifact at 12, 13, 0
+at 2 0x1eaac
+artifact
+    message ""
+    guards 321 pegasus
+
+# seer's hut at 26, 21, 0
+at 2 0x1eaff
+seer
+    wants artifacts titans_gladius, pendant_of_courage
+    reward mana 57
+
+# seer's hut at 7, 21, 0
+at 2 0x1ec02
+seer
+    wants artifacts angel_wings
+    reward primary 11 power
+
+# seer's hut at 21, 82, 0
+at 2 0x1f3d4
+seer
+    wants level 30
+    reward mana 101
+
+# seer's hut at 98, 87, 0
+at 2 0x1fbf6
+seer
+    wants resources 6547 gold
+    reward experience 3529
+
+# seer's hut at 81, 89, 0
+at 2 0x1fc36
+seer
+    wants resources 56 wood
+    reward creatures 4 gold_golem
+
+# seer's hut at 88, 103, 0
+at 2 0x1fc76
+seer
+    wants resources 64 ore
+    reward creatures 64 imp
+
+# seer's hut at 83, 103, 0
+at 2 0x1fd52
+seer
+    wants defeated_hero 2220376651
+    reward creatures 5 angel
+
+# seer's hut at 32, 66, 0
+at 2 0x20168
+seer
+    wants level 35
+    reward creatures 11 archangel
+
+# seer's hut at 80, 34, 0
+at 2 0x2040e
+seer
+    wants level 27
+    reward mana 62
+
+# artifact at 92, 82, 0
+at 2 0x20578
+artifact
+    message ""
+    guards 12 evil_eye, 13 evil_eye, 14 evil_eye, 15 evil_eye
+
+# seer's hut at 53, 61, 0
+at 2 0x20770
+seer
+    wants artifacts titans_gladius
+    reward experience 20648
+
+# seer's hut at 47, 58, 0
+at 2 0x207e8
+seer
+    wants level 31
+    reward experience 123849
+
+# seer's hut at 67, 64, 0
+at 2 0x20828
+seer
+    wants defeated_hero 2220376652
+    reward primary 9 power
+
+# seer's hut at 90, 13, 0
+at 2 0x20f2e
+seer
+    wants resources 91 wood, 43 mercury, 51 gems
+    reward skill expert navigation
+
+# seer's hut at 83, 4, 0
+at 2 0x21599
+seer
+    wants defeated_monster 1251631721
+    reward resource 277 wood
+
+# artifact at 92, 28, 0
+at 2 0x215d7
+artifact
+    message ""
+    guards 123 monk
+
+# seer's hut at 33, 43, 0
+at 2 0x21616
+seer
+    wants artifacts sword_of_hellfire
+    reward primary 5 attack
+
+# sign at 102, 34, 0
+at 2 0x2163b
+sign "We got fun and games."
+
+# sign at 85, 9, 0
+at 2 0x21664
+sign "We got everything you want\nwe know the names."
+
+# monster at 45, 35, 0
+at 2 0x21811
+monster 3 savage never_flees
+    identifier 563116924
+    message "It was a lovely day. A perfect day for the beach. A gang of cyclops blocks your path. \"This is our beach, \" grunt one of them. You smile. \"What are you looking at one eye? Stop winking at me? Out of the way you lummox!\" You draw your sword."
+
+# seer's hut at 12, 95, 0
+at 2 0x219aa
+seer
+    wants artifacts boots_of_levitation
+    reward skill expert wisdom
+
+# sign at 91, 33, 0
+at 2 0x21ae6
+sign "Welcome to the jungle."
+
+# ocean bottle at 71, 30, 0
+at 2 0x21ec4
+sign "I hope that someone gets my message in a bottle."
+
+# event at 47, 101, 0
+at 2 0x247cd
+event for all once
+    message "Beware Limbo of the lost."
+
+# event at 41, 101, 0
+at 2 0x24839
+event for all once
+    message "Beware the Triangle Bermuda"
+
+# event at 44, 106, 0
+at 2 0x248a7
+event for all once
+    message "Beware the Devils Triangle"
+
+# ocean bottle at 16, 57, 0
+at 2 0x24974
+sign "Help me think I'm somebody else"
+
+# resource at 86, 23, 0
+at 2 0x25dce
+resource 0
+    message ""
+    guards 12 naga
+
+# artifact at 27, 10, 0
+at 2 0x26022
+artifact
+    message ""
+    guards 10 archangel
+
+# event at 67, 28, 0
+at 2 0x2627f
+event for all once
+    message "As you approach the trading post you notice an outhouse. You walk over to it and it is locked. You go into the trading post and ask the keeper for the key. The keeper bends down behind the counter and heaves up a tree trunk. Tied to this it is a key. The keeper hefts the key and says, \"This is the key to the out house. DON'T LOSE IT!\" "
+
+# quest guard at 46, 67, 0
+at 2 0x26484
+quest_guard
+    wants artifacts blackshard_of_the_dead_knight, cape_of_velocity
+
+# event at 23, 89, 0
+at 2 0x266c4
+event for blue, tan, green, purple computers
+    experience 12800
+
+# event at 13, 3, 0
+at 2 0x267ee
+event for blue, green, purple, pink computers
+    experience 12800
+
+# monster at 47, 43, 0
+at 2 0x26a34
+monster 0 savage never_flees
+    identifier 790188055
+    message "\"Zug zug!\""
+
+# event at 94, 97, 0
+at 2 0x26c13
+event for blue, green, orange, purple once
+    experience 12800
+
+# event at 103, 15, 0
+at 2 0x26db9
+event for blue, green, purple, pink computers
+    experience 12800
+
+# sign at 74, 66, 0
+at 2 0x26fc8
+sign "Pick a box, any box. Any one shall do. For two contain absolute pain, anguish, and misery. The other is filled with... Thou shall see thine outcome."
+
+at 2 0x2709d
+timed_events {
+    event "Intro 1" day 1 for red, blue, green, purple humans
+        message "If someone were to ask you where your loyalties lie, at this point, you would answer, \"To whomever could get me home.\"  When you learned of the nearby Erathian outpost, you knew you had found an escape.  After completing your quest you left those filthy pirates in the middle of the night and arrived at the Erathian outpost the following morning.  Little did you know the outpost was the next target of your former pirate allies. The four islands surrounding Queen Catherine's outpost protected it quite well. The Regnan Pirates have taken over all of the surrounding islands and now their moving in on the main isle. Catherine may pay a visit to the island while on the way to Erathia in four months. Keep the Regnan Pirates from taking over the whole island until Queen Catherine can reinforce you in four months."
+    event "120A You made it!" day 120 for all humans
+        message "Queen Catherine's ships have been spotted on the horizon.  The Regnan Pirates have also spotted her, and will be taking their leave very soon.  With a full compliment of ships and troops they couldn't possibly withstand a head on confrontation.  This news is the best you've heard in a very long time.  A hot bath and a nice sea trip are in your very near future."
+    event "120B Gilligan's Island Spoof" day 120 for red, blue, green, purple humans
+        message "Just sit right back and you'll hear a tale,\na tale of a sci-fi trip,\nthat started in Agoura Hills,\naboard the New World ship.\nBig Mike was a mighty tired dad,\nand Ryan made us stuffed.\nFive others worked upon the game\nfor five long months.  (for five long months.)\n\nThunder Clap!!!!\n\nThe fans they started getting rough,\nthe Forge Town it was tossed,\nif not for the courage of the design crew\nthe Expansion would be lost.  (the Expansion would be lost)\n\nThe expansion got setup to ship\nin August summer time,\nwith Ryan Den,\nand Michael too,\nthe miser Dave,\nand old Walt.\nThe designer, Greg,\nMarcus and,\nJen's tough hand,\nIt's Armageddon's Blade!\n\nCast:\nProfessor..................................Greg Fulton\nMr. Howell................................David Botan\nMrs. Howell (a.k.a. Lovey)........Walter Johnson\nGinger.......................................Marcus Pregent\nMary Ann..................................Jennifer Bullard\nSkipper.....................................Michael Wolf\nGilligan......................................Ryan Den\n"
+    event "Whew!" day 7 for red, blue, green, purple humans
+        message "This week has been pretty easy.  Hopefully the Pirates will leave you alone, but your luck hasn't been running on the good side lately.  After all, a three-hour tour turned into a constant battle for your very life.  At this point you're wondering exactly how much your life is worth.  To an Alchemist you would be worth about thirty-eight copper pieces.  Just enough to buy a cheap ale, a hunk of cheese and bread.  Shaking off the despondent thoughts you hope you're worth more to Queen Catherine.  A lot more."
+    event "Those stupid teleporters" day 14 for all humans
+        gives 3 ore
+        message "Well it seems those stupid teleporters are making your life miserable.  With several unsuccessful attempts to destroy them you are beginning to wonder what you are going to do.  The Goblins and Goblin Raiders tried very hard to gnaw through one, but all that did was make the area a slimy mess.  The Ogres tried to bash one in with their clubs, but only succeeded in pounding some rocks.  At least you were able to use the ore.  The others you just gave up on."
+    event "Loser" day 22 for red, blue, green, purple humans
+        message "It looks like these pirates are serious. They will stop at nothing. You spot few of the enemy troops that look to be spying on you. They notice that you see them and they begin to panic. They all stand with their fingers and thumbs in the shape of an 'L on their foreheads. They chuckle and run off. You can only assume that that gesture is some kind of local greeting. You troops catch on quickly and they start saluting you the same way. They laugh every time they salute you with this gesture. You dismiss it as typical pond scum behavior that your troops so proudly live up to everyday."
+    event "You Cry" day 30 for red, blue, green, purple humans
+        message "Finding about the enemy is of utmost importance. You try to convince the goblins of that.\n\"We need to know what the enemy has,\" you say.\n\"Already Do. Big pointy teeth, sharp claws. Big pointy weapons.\" replies one of the goblins.\n\"Yes, But how many?\" you ask patiently\n\"To many, sir.\" he answers matter of factly.\n\"I need a number,\" you respond.\n\"Okay. How 'bout six?\" he replies.\n\"Six what?\"\n\"Don't know sir. You're the one who asked for the number.\"\n\"I need a number of enemy troops.\"\n\"Okay. It's over six.\"\n\"No no no. I need the EXACT number!\"\n\"Of what?\"\n\"Of troops.\"\n\"Sir, You don't know how many troops you have?\"\n\"Of course I do.\"\n\"Then why do you need a number from me, sir?\"\n\"I need a number of the enemy troops.\"\n\"So go ask them, sir.\"\n\"That's what I want you to do you nit wit!\"\n\"Uuummmm...No.\"\n\"What?\"\n\"Sir, I'm going on my coffee break. You should've asked me fifteen minutes ago.\"\nAll of the goblins leave you standing alone. You stand there completely dumbfounded. In utter frustration you begin weeping."
+    event "Grandma" day 38 for red, blue, green, purple humans
+        gives -50 gold
+        message "You come across an old woman, and you greet her with \"Good day Grandmother.\" She stops, leaning heavily on her cane, squints, and says, \"Sonny? Where have you been? You never write or send a message. Even after the woolen socks I knitted for you last winter.\" She begins a tirade, berating you for neglecting her. You quickly give up trying to explain to her you aren't her grandson because with each utterance she whacks you over the head with her cane. After an hour she gets tired and demands you walk her home. You pay one of your troops fifty gold to see her home."
+    event "A young boy" day 49 for red, blue, green, purple humans
+        message "A young boy about twelve years old mysteriously joins your camp one night. He says he is studying for a very important position in the queen's court. Refusing to say exactly what position you come to the conclusion he's probably trying to be a personal guard.\nWaking up to yelp of surprise and anger you jump out of bed and straight into a woolen blanket covered in honey. Seconds later you realize half the insects of the island had also fallen into the honey-wool blanket. On the ground you get free of the sticky wool only to stumble forth and fall again. The pile of hay was very soft, but is now sticking wildly from you. Screaming in terror, as you emerge from the tent is the cook, waving a skillet and a cast iron pot. She runs at you, screaming and flapping her arms like a great pink Walla Walla bird. You wake up a few minutes later with a skillet sized egg on your head, looking at your advisor who has dangling bits of tar paper and patches of beard missing. Surveying the camp you realize the position the boy is seeking - Court Jester."
+}
+
+at 3 0x1c1
+victory standard
+
+at 3 0x1c2
+loss hero at 39, 30, 0
+
+at 3 0x218
+rumours {}
+
+# sign at 39, 39, 0
+at 3 0xf1f4
+sign "Venice II"
+
+# sign at 41, 34, 0
+at 3 0xf211
+sign "Venice I"
+
+# sign at 50, 37, 0
+at 3 0xf22d
+sign "Venice III was here."
+
+# seer's hut at 64, 51, 0
+at 3 0xf255
+seer
+    wants resources 51 ore
+    reward resource 51 gems
+
+# sign at 52, 51, 0
+at 3 0xf2a6
+sign "Malibu I"
+
+# seer's hut at 65, 58, 0
+at 3 0xf2c2
+seer
+    wants artifacts statesmans_medal, talisman_of_mana
+    reward resource 16491 gold
+
+# seer's hut at 10, 2, 0
+at 3 0xf304
+seer
+    wants artifacts ring_of_conjuring
+    reward primary 3 defense
+
+# sign at 10, 2, 0
+at 3 0xf329
+sign "Muscle Beach I"
+
+# seer's hut at 15, 16, 0
+at 3 0xf34b
+seer
+    wants level 12
+    reward mana 26
+
+# sign at 15, 16, 0
+at 3 0xf373
+sign "Muscle Beach IV"
+
+# sign at 10, 50, 0
+at 3 0xf3ae
+sign "Zuma III"
+
+# sign at 17, 44, 0
+at 3 0xf3ca
+sign "Zuma II"
+
+# sign at 21, 38, 0
+at 3 0xf3e5
+sign "Zuma I"
+
+# sign at 64, 51, 0
+at 3 0xf3ff
+sign "Malibu V"
+
+# sign at 65, 58, 0
+at 3 0xf41b
+sign "Malibu IV"
+
+# sign at 57, 68, 0
+at 3 0xf438
+sign "Malibu III was here."
+
+# sign at 13, 58, 0
+at 3 0xf570
+sign "Zuma IV was here."
+
+# quest guard at 36, 46, 0
+at 3 0xf845
+quest_guard
+    wants artifacts surcoat_of_counterpoise
+
+# sign at 65, 31, 0
+at 3 0xfb01
+sign "Waikiki I"
+
+# seer's hut at 65, 31, 0
+at 3 0xfb1e
+seer
+    wants artifacts bird_of_perception
+    reward primary 2 attack
+
+# sign at 18, 6, 0
+at 3 0x1151b
+sign "Muscle Beach III"
+
+# seer's hut at 18, 6, 0
+at 3 0x11af9
+seer
+    wants artifacts necklace_of_ocean_guidance
+    reward primary 7 knowledge
+
+# sign at 63, 27, 0
+at 3 0x11bdb
+sign "Waikiki II was here."
+
+# sign at 24, 63, 0
+at 3 0x11d91
+sign "Zuma V was here."
+
+# sign at 29, 59, 0
+at 3 0x11dc1
+sign "Beware of Area 51."
+
+# sign at 48, 60, 0
+at 3 0x11e6c
+sign "Malibu II was here."
+
+# sign at 7, 10, 0
+at 3 0x1220a
+sign "Muscle Beach II was here."
+
+# artifact at 41, 26, 0
+at 3 0x122ee
+artifact
+    message ""
+    guards 15 fire_elemental
+
+# spell scroll at 57, 29, 0
+at 3 0x12320
+scroll fire_elemental
+    message ""
+    guards 13 water_elemental
+
+# seer's hut at 52, 51, 0
+at 3 0x125cf
+seer
+    wants artifacts necklace_of_swiftness
+    reward morale 3
+
+# event at 64, 16, 0
+at 3 0x12988
+event for all once
+    message "You look out to sea and daydream about home. Suddenly, something in the rocks catches your eye.  You bend over to pick up a small cylindrical package wrapped in a stained piece of parchment. You notice a tab that reads \"tug here\" and so you do. Carefully you unwrap the parchment."
+    artifacts cards_of_prophecy
+
+# event at 38, 16, 0
+at 3 0x12c1d
+event for all once
+    message "While traveling through a wood your horse stumbles across a small wooden box. You dismount and pick it up to see what might be in it. You pry open the box and much to everyone's surprise you pull out a six pack of New World Lager long neck bottles. You pass them around."
+    morale 2
+
+# event at 32, 27, 0
+at 3 0x12d7e
+event for all once
+    message "You hear a sudden rustling in the bushes nearby. Hushed, you and your troops hit the ground. All is silent for a few moments as you look around cautiously. Suddenly, a rock flies through the air and hits you square in the noggin, knocking you unconscious. An hour passes by before you come to. You find a note tied to the rock. \"We are watching your every move. You AND your little troops, too! We have a wonderful new capitol, and we can live quite happily there for some time...So whenever you feel like dying, feel free to visit!  P.S. Watch out for, well, falling rocks.\""
+
+# event at 27, 49, 0
+at 3 0x13025
+event for all once
+    message "You stop suddenly. \"Everything well, sir?\" asks one of your advisors. \"You have no idea what I just stepped in,\" You reply back."
+
+# artifact at 57, 19, 0
+at 3 0x13149
+artifact
+    message ""
+    guards 4 marksman, 9 crusader, 8 archer, 7 griffin, 5 swordsman, 2 genie, 4 pikeman
+
+# event at 32, 55, 0
+at 3 0x1317b
+event for all once
+    message "As you approach the town entrance, you overhear two maidens gossiping. \"Have you ever seen Sir Christian? He's so dreamy!\" One of them asks, giddily. Are you crazy? He washes his body. That's no unnatural. Not like the real men around here.\" the other maiden replies. \"He is a crude beast. A beast that slouches in the shape of a man.  He is remarkably unattractive. You like him?\" Yes, you're right,\" the first maiden says while laughing. Both of them giggle and walk off. You gather your broken ego and carry it away."
+    morale -3
+
+# monster at 43, 35, 0
+at 3 0x13906
+monster 0 compliant never_grows
+    identifier 3444290134
+    message "\"Please allow me to introduce myself. My name is Dushnar. I would like to commend your excellence and thank you for building a castle in my hometown. My fellow townsmen have greatly betrayed you. Ashamed of my homeland I beg for your forgiveness and wish to join you in your efforts.\""
+
+# Pandora's box at 38, 24, 0
+at 3 0x13b7a
+box
+    message "YOU GET NOTHING! YOU LOSE! GOOD DAY SIR!\n"
+
+# event at 5, 51, 0
+at 3 0x13c28
+event for all once
+    message "A decrepit old man with a walking cane approaches you. You stop and greet the old gentleman. He looks you dead in the eye and says, \"Your mother never told you. She never told you the truth about your father! I am your father.\" Shocked, you look at the old man in disbelief. \"Do I have a twin sister?\" you ask. He just stares at you and says, \"Take this.\" He hands you something loosely in his cloak and then disappears.\""
+    guards none
+    artifacts helm_of_the_alabaster_unicorn
+
+# event at 27, 31, 0
+at 3 0x13ec8
+event for all once
+    message "A young knight stops you in his tracks. \"HALT!\" he shouts. \"You mustn't go any further. Don't you see? If you go that way,\" he points, \"You're off the deep end of your rocker and if you go that way\" He points the other way, \"Your grappling hook don't reach the top battlement if you go that way! You'd be crazy to go so turn back now! GO! GO!\" You laugh at the young man in and carry on. While passing him, you throw him a few gold coins and thank him for the melodramatic moment and suggest that he audition for that Shakespeare fellow."
+
+# town at 57, 65, 0
+at 3 0x141a7
+town_events {
+    event "Day 39" day 1 for all humans
+        builds dwelling_7
+}
+
+# event at 48, 63, 0
+at 3 0x14212
+event for all once
+    message "\"Ooohhh scary\" you laugh. \"It's about time they build up some defense. Of course they couldn't do that when I ruled the roost.\" You think to yourself. \"But I seem to remember another way around that I'm quite sure these fools, judging by their intellect, or lack thereof, wouldn't have thought to guard.\" Feeling very full of yourself you bask in you self-proclaimed heroism. Suddenly a sharp object pokes you in the back. \"I don't mean to burst your bubble, sir, but can we get on with this?\" one of your troops asks. \"I got the wife and a cold ale waiting.\" "
+
+# event at 48, 33, 0
+at 3 0x14578
+event for all once
+    message "A merchant approaches you in a panic. \"Run Sir! Run for your life! The natives from the south approach quickly. You must get to your station now and prepare for war! Take this!' He gives you a green clover. \"This will give you lu...\"  From out of nowhere a flying arrow lands in a tree right in between the merchant and you. Tied to the arrow is a note that reads: \"BE AFRAID. BE VERY AFRAID.\""
+    luck 1
+
+# event at 47, 19, 0
+at 3 0x147e7
+event for all once
+    message "\"Stop!\" Groups of lizardmen emerge from the trees and completely surround you. One of them speaks. \"Well, well, well.  Do me a favor and walk over to me.\" (Insert dramatic pause here.) \"So you can remember what it's like to walk for the last time.\" "
+    guards 30 lizardman
+
+# event at 29, 30, 0
+at 3 0x14a0c
+event for all once
+    message ""
+    guards 1 red_dragon
+    experience 1446
+
+# monster at 30, 22, 0
+at 3 0x14b18
+monster 0 savage
+    identifier 2553842361
+    message "\"You killed my brother. Prepare to die.\""
+
+# event at 29, 10, 0
+at 3 0x14b92
+event for all once
+    message "You can hardly believe your eyes. There stands a dendroid feeding a large bonfire from a stack of branches. \"Are you cold, sir, uh...?\" you ask. \"No, I'm not cold, you odd little fleshy thing! I'm destroying a bane to all dendroids, a very curse upon creation!\" says the dendroid. He turns to you abruptly. \"Have you ever been married?\" \"Well, actually, no I haven't\" you answer. \"Oh, well I guess you wouldn't understand about mothers-in-law then.\" The dendroid begins to add more wood to the fire. He invites you over for dry roasted pine nuts and you contribute a bottle of New World Stout Ale."
+
+# event at 40, 32, 0
+at 3 0x14e48
+event for all once
+    message "You have found new confidence in yourself after meeting with your new allies. You finish off your last bottle of New World Dark Ale and began the journey to your new home-away-from-home, from which you will destroy all that you have just built for your old so-called allies."
+    morale 3
+
+at 3 0x1519f
+timed_events {
+    event "Intro 1" day 1 for all humans
+        message "The natives were so happy at Sir Christian's success that they completely forgot about the agreement to help him in return. The days and nights of celebration turned into weeks of endless parties. When Sir Christian reminded them of their end of the bargain they laughed and suggested that he kiss the south end of a northbound donkey. Leaving the celebrating natives behind, Sir Christian traveled to a tavern to drink his homesickness into oblivion. As he sat at the bar staring at the dregs of his New World Lager Lite, he suddenly felt a knife at his throat. \"Turn around, slowly.\" He turned and looked into the face of the defeated leader of the northern towns. Sir Christian thought as quickly as he could in his inebriated state. \"Can we talk?\" he asked. The leader and his troops sat with Sir Christian as he explained the situation. They were suspicious, but they all agreed that Sir Christian was too dangerous to have on the island. After a long and heated discussion and a lot of drinking a bargain was struck. If Sir Christian agreed to accept a mission to kill off those pesky natives down south, they would gladly help him in getting back home. To protect himself from another possible betrayal, Sir Christian staggered to his feet and demanded a treaty signed in blood by the leaders and himself. "
+    event "Day 4" day 4 for all humans
+        message "As you are traveling to your new quarters you sort out your thoughts and strategies as to how, exactly, you will complete your new quest. This trip is also giving your body a chance to heal from all the bumps and bruises you've acquired from previous battles and bar brawls  (not to mention the headache that you will get from drinking that entire bottle of Redwood Pale Ale). You dig into your backpack and take out the bottle. The label reads: \nREDWOOD PALE ALE \nWhile riding you suddenly hop off of your horse, run into the bushes and spill your oats (and barley and hops.) Your whole life passes before your eyes and you swear on your grandfather's grave that you'll never do this again. \n\"Quantity is our middle name.\"\n\"No wonder it was on sale.\" you think to yourself.\n"
+    event "Spies return" day 20 for all humans
+        message "Your valiant spies have returned! A very noxious stench fills your nostrils. The stench worsens as you get closer to them. Their matted hair and tattered clothing make you think twice about the credibility of your troops. One of them staggers forward to speak. \"Sir. We, your valiant spies, have returned...BURP!\" He staggers back into his ranks and starts to pick something foul out of his ear. \"You reek of New World Stout Longneck, vintage 1087!\" You shout. \"Sir. Ya certainly know your ales, sir,\" the spy slurs, obviously impressed. He belches loudly. The other spy speaks up next. \"Uh...The enemies are building their towns and...uh...their troops as fast as possible sir...HIC!\" \"Oh. So go ahead and tell us something we don't know, you vomitus hairballs!\" you scream. The spies fall over, bellowing with laughter, as you stomp away in a fit of rage saying to yourself,  \"Next time I'll call on Rent-A-Spy.\""
+    event "Day 29" day 29 for all humans
+        message "It is another blazing hot day. You and your troops are beyond exhaustion. You stop and sit down to take a load off. Suddenly two gorgeous, scantily clad women wearing little more than chainmail bodices approach and hand you a 12 pack of New World Genuine Draft Ale. You quickly look at the bottom of the bottle to be sure the ale is, in fact, fit to drink. You look back at the young ladies. On of the women winks at you, touches your lips with her finger, then touches her own lips. They turn and walk away. You have never seen such a beautiful sight.  Your hands become clammy and you experience a feeling that you have never felt before. \"This must be love!\" you shout. You then pop open the bottle and suddenly a strong breeze blows from the north. You take a drink. It is fresh, clean and has no aftertaste. The winds grow stronger and it begins to snow. \"This is too much.\" You again shout, \"I must be in love! Or this one fine ale!\" You pass around the rest of the NWGD to your troops. "
+    event "Day 15 send out spies" day 15 for all humans
+        message "Your advisor suggests that you send out spies to gather information from behind the enemy lines. You agree and order four of your troops to go and get all the information they could about the enemy and return in five days."
+    event "Pick up?" day 38 for all humans
+        message "You spot a young female warrior facing away from you. It looks like she is repairing her battle armor. Entranced by her beauty, you try desperately to think of a way to impress her. Since reading \"How to Pick Up Female Warriors\" at the tavern library corner last week, you feel suave and confident. You saunter up to her and try one of the \"never-fail\" lines from the book. \n\"Didn't we meet last year at the Psychus Town slaughtering?\" \nShe does not respond. Maybe she didn't hear you. The strong wind in the trees is rather loud. You didn't like that line any way. You think of another one that's sure to capture her heart. You draw closer so you know she'll hear you.  You speak.\n\"Every second of every hour of every day is like a thousand knives of fire stabbing me in the heart. I long for thee incessantly; so much that mine sorrow seems without surcease. My alliteration is small comfort next to the warm gaze of thine azure eyes. I crave the comfort of thine embrace like some lost child cold and alone in the dark.\" \n Again nothing. It is as if you're not even speaking. You tap her on the shoulder. She suddenly jumps to her feet with a dagger in her hand.  \n\"Can I help you?\" she asks abruptly. \n\" Greeting miss, My name is Sir...\"\n\"What?\" she interrupts.\n\"My name is...\"\n\"What? I can't hear you,\" she says louder than before. \nYou shout \"MY NAME IS SIR....\"\n\"Just a minute!\"  Again, she interrupts you. She reaches up and pulls something out of her ears. \n\"Sorry. I wear these earplugs to keep the nasty bugs out of my ears. So, what were you saying? \nYou stand there and just stare at her amazing beauty while panicking about to say you try desperately to think of another one of those great lines from that book. \n\"How about going out with a guy who doesn't have the plague for a change?\"\nShe folds her arms and glares at you. You start blushing and become uneasy. In a last ditch effort to strike up conversation you try another one.\n\"Uh...Want some jerky?\"\n\"You Pervert! I'll have you know that I want nothing to do with your sick fantasies!\" She walks up to you and slaps you across the face, gets on her horse and rides away.\n"
+}

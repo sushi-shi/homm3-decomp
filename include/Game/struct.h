@@ -4,6 +4,7 @@
 
 #include <string.h>
 
+#include "fixed_ints.h"
 #include "message_record.h"
 #include "videogamestate.h"
 
@@ -21,13 +22,13 @@ enum EMapCoordinate { NO_MAP_COORDINATE = 0x7ff, ANY_TOWN_COORDINATE = 0xff };
 #pragma pack(push, 1)
 struct type_point {
 public:
-    short x : 12;
-    short y : 12;
-    short z : 4;
+    i16 x : 12;
+    i16 y : 12;
+    i16 z : 4;
 
     type_point() {}
 
-    type_point(short new_x, short new_y, short new_z)
+    type_point(i16 new_x, i16 new_y, i16 new_z)
     {
         x = new_x;
         y = new_y;
@@ -47,10 +48,10 @@ public:
         return x != arg.x || y != arg.y || z != arg.z;
     }
 
-    int DistanceSquared(const type_point& p2) const
+    i32 DistanceSquared(const type_point& p2) const
     {
-        int dx = x - p2.x;
-        int dy = y - p2.y;
+        i32 dx = x - p2.x;
+        i32 dy = y - p2.y;
         return dy * dy + dx * dx;
     }
 };
@@ -80,19 +81,19 @@ enum EMapDirection {
 // code.
 struct SLimitData {
 public:
-    int iMinX;
-    int iMinY;
-    int iMaxX;
-    int iMaxY;
+    i32 iMinX;
+    i32 iMinY;
+    i32 iMaxX;
+    i32 iMaxY;
 
     SLimitData() {}
 
-    SLimitData(int minx, int miny, int maxx, int maxy)
+    SLimitData(i32 minx, i32 miny, i32 maxx, i32 maxy)
         : iMinX(minx), iMinY(miny), iMaxX(maxx), iMaxY(maxy) {}
 
-    int Width() const { return iMaxX - iMinX + 1; }
+    i32 Width() const { return iMaxX - iMinX + 1; }
 
-    int Height() const { return iMaxY - iMinY + 1; }
+    i32 Height() const { return iMaxY - iMinY + 1; }
 
     bool Intersects(const SLimitData& check_limits) const
     {
@@ -102,7 +103,7 @@ public:
             && iMaxY >= check_limits.iMinY;
     }
 
-    bool Contains(int x, int y) const
+    bool Contains(i32 x, i32 y) const
     {
         return iMinX <= x && x <= iMaxX
             && iMinY <= y && y <= iMaxY;
@@ -140,7 +141,7 @@ public:
 
 class CNetPlayerInfo {
 public:
-    unsigned long dpid;
+    u32 dpid;
     char sName[24];
     t_install_level m_installLevel;
 
@@ -151,7 +152,7 @@ public:
         m_installLevel = g_installedGameContext;
     }
 
-    CNetPlayerInfo(char* _sName, unsigned long _dpid, t_install_level installLevel)
+    CNetPlayerInfo(char* _sName, u32 _dpid, t_install_level installLevel)
     {
         dpid = _dpid;
         strcpy(sName, _sName);
@@ -160,31 +161,31 @@ public:
 };
 
 namespace GameTime {
-    unsigned long Get();
-    void DelayTil(unsigned long time);
-    void Delay(int interval);
+    u32 Get();
+    void DelayTil(u32 time);
+    void Delay(i32 interval);
 
     // The deadline is tested by the SIGN of the difference, not an unsigned
     // `Get() >= deadline`.
-    inline long Elapsed(unsigned long stop, unsigned long start)
+    inline i32 Elapsed(u32 stop, u32 start)
     {
-        return static_cast<long>(stop - start);
+        return static_cast<i32>(stop - start);
     }
 
-    inline long ElapsedSince(unsigned long time)
+    inline i32 ElapsedSince(u32 time)
     {
         return Elapsed(Get(), time);
     }
 
-    inline bool IsPast(unsigned long time)
+    inline bool IsPast(u32 time)
     {
         return ElapsedSince(time) >= 0;
     }
 
-    inline unsigned long NextFrameTime(unsigned long this_frame,
-                                       long interval)
+    inline u32 NextFrameTime(u32 this_frame,
+                             i32 interval)
     {
-        long lag = ElapsedSince(this_frame);
+        i32 lag = ElapsedSince(this_frame);
         return this_frame + (interval > lag ? interval : lag);
     }
 } // namespace GameTime

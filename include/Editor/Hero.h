@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "gameversion.h"
@@ -49,10 +50,10 @@ public:
     class TSecondarySkills : public std::map<TSecondarySkill, TSkillMastery> {
     public:
         TSecondarySkills() {}
-        TSecondarySkills(TRawIStream* pIStream, int version) { read(pIStream, version); }
+        TSecondarySkills(TRawIStream* pIStream, i32 version) { read(pIStream, version); }
 
-        void read(TRawIStream* pIStream, int version);
-        void write(TRawOStream* pOStream, int version) const;
+        void read(TRawIStream* pIStream, i32 version);
+        void write(TRawOStream* pOStream, i32 version) const;
     };
 
     // The worn artifact per slot (none: -1) and the backpack, a multiset.
@@ -63,13 +64,13 @@ public:
     class TArtifactContainer {
     public:
         TArtifactContainer() : _m_aSlot(eArtifactNone) {}
-        TArtifactContainer(TRawIStream* pIStream, int version) : _m_aSlot(eArtifactNone)
+        TArtifactContainer(TRawIStream* pIStream, i32 version) : _m_aSlot(eArtifactNone)
         {
             read(pIStream, version);
         }
 
-        void read(TRawIStream* pIStream, int version);
-        void write(TRawOStream* pOStream, int version) const;
+        void read(TRawIStream* pIStream, i32 version);
+        void write(TRawOStream* pOStream, i32 version) const;
 
         TArtifact getSlot(TArtifactSlot slot) const { return _m_aSlot[slot]; }
         void setSlot(TArtifactSlot slot, TArtifact artifact);
@@ -92,26 +93,26 @@ public:
     public:
         TSpells() {}
         TSpells(const std::bitset<kNumSpells>& spells) : std::bitset<kNumSpells>(spells) {}
-        TSpells(TRawIStream* pIStream, int version) { read(pIStream, version); }
+        TSpells(TRawIStream* pIStream, i32 version) { read(pIStream, version); }
 
-        void read(TRawIStream* pIStream, int version);
-        void write(TRawOStream* pOStream, int version) const;
+        void read(TRawIStream* pIStream, i32 version);
+        void write(TRawOStream* pOStream, i32 version) const;
     };
 
     // The four primary skills, a byte each in a map.
-    class TPrimarySkills : public TArray<unsigned int, kNumPrimarySkills> {
+    class TPrimarySkills : public TArray<u32, kNumPrimarySkills> {
     public:
-        TPrimarySkills() : TArray<unsigned int, kNumPrimarySkills>(0) {}
-        TPrimarySkills(TRawIStream* pIStream, int version) { read(pIStream, version); }
+        TPrimarySkills() : TArray<u32, kNumPrimarySkills>(0) {}
+        TPrimarySkills(TRawIStream* pIStream, i32 version) { read(pIStream, version); }
 
-        TPrimarySkills& operator=(const TArray<unsigned int, kNumPrimarySkills>& other)
+        TPrimarySkills& operator=(const TArray<u32, kNumPrimarySkills>& other)
         {
-            TArray<unsigned int, kNumPrimarySkills>::operator=(other);
+            TArray<u32, kNumPrimarySkills>::operator=(other);
             return *this;
         }
 
-        void read(TRawIStream* pIStream, int version);
-        void write(TRawOStream* pOStream, int version) const;
+        void read(TRawIStream* pIStream, i32 version);
+        void write(TRawOStream* pOStream, i32 version) const;
     };
 
     class TAvailability : public TPlayerMask {
@@ -130,10 +131,10 @@ public:
     void setSecondarySkills(const TSecondarySkills& newSecondarySkills);
     void setArtifacts(const TArtifactContainer& newArtifacts);
     void setSpells(const TSpells& newSpells);
-    void setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills);
-    void setSex(int newSex);
-    void setPortrait(int newPortrait);
-    void setExperience(int newExperience);
+    void setPrimarySkills(const TArray<u32, kNumPrimarySkills>& newPrimarySkills);
+    void setSex(i32 newSex);
+    void setPortrait(i32 newPortrait);
+    void setExperience(i32 newExperience);
     void setAvailability(const TPlayerMask& newAvailability);
 
     const std::string& getBiography() const { return _m_pImpl->m_biography; }
@@ -141,10 +142,10 @@ public:
     const TArtifactContainer& getArtifacts() const { return *_m_pImpl->m_pArtifacts; }
     const TSpells& getSpells() const { return _m_pImpl->m_spells; }
     const TPrimarySkills& getPrimarySkills() const { return _m_pImpl->m_aPrimarySkill; }
-    int getSex() const { return _m_pImpl->m_sex; }
-    int getExperience() const { return _m_pImpl->m_experience; }
+    i32 getSex() const { return _m_pImpl->m_sex; }
+    i32 getExperience() const { return _m_pImpl->m_experience; }
     const std::string& getName() const { return _m_pImpl->m_name; }
-    int getPortrait() const { return _m_pImpl->m_portrait; }
+    i32 getPortrait() const { return _m_pImpl->m_portrait; }
     const TPlayerMask& getAvailability() const { return _m_pImpl->m_availability; }
 
     friend bool operator==(const THeroPrototype& lhs, const THeroPrototype& rhs);
@@ -159,9 +160,9 @@ private:
         TRefCountingPtr<TArtifactContainer> m_pArtifacts;
         TSpells m_spells;
         TPrimarySkills m_aPrimarySkill;
-        int m_sex;
-        int m_portrait;
-        int m_experience;
+        i32 m_sex;
+        i32 m_portrait;
+        i32 m_experience;
         TAvailability m_availability;
     };
 
@@ -173,7 +174,7 @@ private:
 class TBasicHero : public TPlayableObject {
 public:
     TBasicHero(const TObjectType& objType, TPlayer owner);
-    TBasicHero(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TBasicHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual THeroID getHeroID() const;
     // Whether it stands for one of the game's heroes.
@@ -185,20 +186,20 @@ public:
 class THeroPlaceholder : public TBasicHero {
 public:
     THeroPlaceholder(const TObjectType& objType, TPlayer owner);
-    THeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, int version);
+    THeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     enum { s_kMinPowerRank = 1, s_kMaxPowerRank = 8 };
 
     virtual THeroID getHeroID() const;
     void setHeroID(THeroID newHeroID);
-    unsigned int getPowerRank() const { return _m_powerRank; }
-    void setPowerRank(unsigned int newPowerRank);
+    u32 getPowerRank() const { return _m_powerRank; }
+    void setPowerRank(u32 newPowerRank);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
 private:
-    unsigned int _m_powerRank;
+    u32 _m_powerRank;
     THeroID _m_heroID;
 };
 
@@ -267,11 +268,11 @@ public:
     THero(const TObjectType& objType, TPlayer owner);
 
     // The hero's id as the map stores it, a byte.
-    virtual void setStoredHeroID(unsigned char heroID) = 0;
-    virtual unsigned char getStoredHeroID() const = 0;
+    virtual void setStoredHeroID(u8 heroID) = 0;
+    virtual u8 getStoredHeroID() const = 0;
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
     virtual bool hasText() const { return getBCustomName() || getBCustomBiography(); }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -285,10 +286,10 @@ public:
     const THeroPrototype::TArtifactContainer& getArtifacts() const { return _m_artifacts; }
     bool getBCustomExperience() const { return _m_bCustomExperience; }
     void setBCustomExperience(bool bCustomExperience) { _m_bCustomExperience = bCustomExperience; }
-    int getExperience() const { return _m_experience; }
-    int getPatrol() const { return _m_patrolRadius; }
-    void setPatrol(int patrolRadius) { _m_patrolRadius = patrolRadius; }
-    int getSex() const { return _m_sex; }
+    i32 getExperience() const { return _m_experience; }
+    i32 getPatrol() const { return _m_patrolRadius; }
+    void setPatrol(i32 patrolRadius) { _m_patrolRadius = patrolRadius; }
+    i32 getSex() const { return _m_sex; }
     bool getBCustomSecondarySkills() const { return _m_bCustomSecondarySkills; }
     void setBCustomSecondarySkills(bool bCustomSecondarySkills) { _m_bCustomSecondarySkills = bCustomSecondarySkills; }
     bool getBCustomArmy() const { return _m_bCustomArmy; }
@@ -296,7 +297,7 @@ public:
     bool getBCustomBiography() const { return _m_bCustomBiography; }
     void setBCustomBiography(bool bCustomBiography) { _m_bCustomBiography = bCustomBiography; }
     const std::string& getName() const { return _m_name; }
-    int getPortrait() const { return _m_portrait; }
+    i32 getPortrait() const { return _m_portrait; }
     const THeroPrototype::TSecondarySkills& getSecondarySkills() const { return _m_secondarySkills; }
     const TArmy& getArmy() const { return _m_army; }
     bool getBCustomSpells() const { return _m_bCustomSpells; }
@@ -304,28 +305,28 @@ public:
     const std::bitset<kNumSpells>& getSpells() const { return _m_spells; }
     bool getBCustomPrimarySkills() const { return _m_bCustomPrimarySkills; }
     void setBCustomPrimarySkills(bool bCustomPrimarySkills) { _m_bCustomPrimarySkills = bCustomPrimarySkills; }
-    const TArray<unsigned int, kNumPrimarySkills>& getPrimarySkills() const { return _m_aPrimarySkill; }
+    const TArray<u32, kNumPrimarySkills>& getPrimarySkills() const { return _m_aPrimarySkill; }
     const std::string& getBiography() const { return _m_biography; }
     void setArmy(const TArmy& newArmy);
     bool getBGroupedFormation() const { return _m_bGroupedFormation; }
     void setBGroupedFormation(bool bGroupedFormation) { _m_bGroupedFormation = bGroupedFormation; }
 
     void setName(const std::string& newName);
-    void setPortrait(int newPortrait);
+    void setPortrait(i32 newPortrait);
     void setSecondarySkills(const THeroPrototype::TSecondarySkills& newSecondarySkills);
     void setArtifacts(const THeroPrototype::TArtifactContainer& newArtifacts);
     void setBiography(const std::string& newBiography);
     void setSpells(const std::bitset<kNumSpells>& newSpells);
-    void setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills);
-    void setExperience(int newExperience);
-    void setSex(int newSex);
+    void setPrimarySkills(const TArray<u32, kNumPrimarySkills>& newPrimarySkills);
+    void setExperience(i32 newExperience);
+    void setSex(i32 newSex);
 
     // Whether the hero carries the artifact, worn or in the backpack (only
     // a hero with custom artifacts carries any).
     bool getBHasArtifact(TArtifact whichArtifact) const;
 
 protected:
-    void read(TRawIStream* pIStream, int version);
+    void read(TRawIStream* pIStream, i32 version);
 
 private:
     bool _m_bCustomName : 1;
@@ -338,27 +339,27 @@ private:
     bool _m_bCustomPrimarySkills : 1;
     bool _m_bCustomExperience : 1;
     std::string _m_name;
-    int _m_portrait;
+    i32 _m_portrait;
     THeroPrototype::TSecondarySkills _m_secondarySkills;
     TArmy _m_army;
     THeroPrototype::TArtifactContainer _m_artifacts;
     std::string _m_biography;
     std::bitset<kNumSpells> _m_spells;
-    TArray<unsigned int, kNumPrimarySkills> _m_aPrimarySkill;
-    int _m_experience;
+    TArray<u32, kNumPrimarySkills> _m_aPrimarySkill;
+    i32 _m_experience;
     bool _m_bGroupedFormation;
-    int _m_patrolRadius;
-    int _m_sex;
+    i32 _m_patrolRadius;
+    i32 _m_sex;
 };
 
 // A hero of the map's choosing.
 class TRandomHero : public THero {
 public:
     TRandomHero(const TObjectType& objType, TPlayer owner);
-    TRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void setStoredHeroID(unsigned char heroID);
-    virtual unsigned char getStoredHeroID() const;
+    virtual void setStoredHeroID(u8 heroID);
+    virtual u8 getStoredHeroID() const;
 };
 
 class TIdentifiedHero : public THero {
@@ -367,8 +368,8 @@ public:
     TIdentifiedHero(const TObjectType& objType, TPlayer owner, THeroID heroID);
 
     virtual THeroID getHeroID() const;
-    virtual void setStoredHeroID(unsigned char heroID);
-    virtual unsigned char getStoredHeroID() const;
+    virtual void setStoredHeroID(u8 heroID);
+    virtual u8 getStoredHeroID() const;
     virtual void setHeroID(THeroID newHeroID);
 
     THeroClass getHeroClass() const { return s_akTraits[_m_heroID].m_class; }
@@ -383,7 +384,7 @@ private:
 class TNonRandomHero : public TIdentifiedHero {
 public:
     TNonRandomHero(const TObjectType& objType, TPlayer owner, THeroID heroID);
-    TNonRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TNonRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual std::string getTypeName() const;
 };
@@ -392,7 +393,7 @@ public:
 class TPrison : public TIdentifiedHero {
 public:
     TPrison(const TObjectType& objType, THeroID heroID);
-    TPrison(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TPrison(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 };
 
 // The primary skill names (PrimarySkillTraits.cpp) and the skill mastery

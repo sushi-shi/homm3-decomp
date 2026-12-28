@@ -40,30 +40,30 @@ BOOL TMapSpecsSpellsPage::OnInitDialog()
     GetDlgItem(IDC_AVAILABLE_SPELLS_STATIC)->SetWindowText(SMapSpecsSpellsPageText::kAvailableSpellsStaticStr);
     _m_bModified = false;
     _m_disabledSpells = _m_newMap.getDisabledSpells();
-    for (unsigned int level = 0; level < s_kNumSpellLevels; level++)
+    for (u32 level = 0; level < s_kNumSpellLevels; level++)
         _m_aNumAllowedSpells[level] = 0;
     CPropertyPage::OnInitDialog();
     CRect rect;
     _m_spellsList.GetClientRect(&rect);
     _m_spellsList.SetColumnWidth(rect.Width() / 2);
-    int index;
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    i32 index;
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school) {
             index = _m_spellsList.AddString(akSpellTraits[spell].m_name);
             _m_spellsList.SetItemData(index, spell);
         }
     }
     if (_m_newMap.getVersion() >= GAME_VERSION_SOD) {
-        int count = _m_spellsList.GetCount();
+        i32 count = _m_spellsList.GetCount();
         for (index = 0; index < count; index++) {
-            unsigned int spell = _m_spellsList.GetItemData(index);
+            u32 spell = _m_spellsList.GetItemData(index);
             if (!_m_disabledSpells[spell]) {
                 _m_spellsList.SetCheck(index, BST_CHECKED);
                 ++_m_aNumAllowedSpells[akSpellTraits[spell].m_level - 1];
             }
         }
     } else {
-        int count = _m_spellsList.GetCount();
+        i32 count = _m_spellsList.GetCount();
         for (index = 0; index < count; index++) {
             _m_spellsList.SetCheck(index, BST_CHECKED);
             _m_spellsList.Enable(index, FALSE);
@@ -84,8 +84,8 @@ void TMapSpecsSpellsPage::OnOK()
 // (the cleared spell itself when it is the level's only one) and allows it.
 void TMapSpecsSpellsPage::OnCheckChangeSpellsList()
 {
-    int curSel = _m_spellsList.GetCurSel();
-    unsigned int spell = _m_spellsList.GetItemData(curSel);
+    i32 curSel = _m_spellsList.GetCurSel();
+    u32 spell = _m_spellsList.GetItemData(curSel);
     if (_m_spellsList.GetCheck(curSel)) {
         if (_m_disabledSpells[spell]) {
             _m_disabledSpells.set(spell, false);
@@ -93,11 +93,11 @@ void TMapSpecsSpellsPage::OnCheckChangeSpellsList()
         }
     } else if (!_m_disabledSpells[spell]) {
         _m_disabledSpells.set(spell, true);
-        int level = akSpellTraits[spell].m_level;
+        i32 level = akSpellTraits[spell].m_level;
         if (--_m_aNumAllowedSpells[level - 1] == 0) {
-            int count = _m_spellsList.GetCount();
-            int index = curSel;
-            unsigned int otherSpell;
+            i32 count = _m_spellsList.GetCount();
+            i32 index = curSel;
+            u32 otherSpell;
             do {
                 if (++index >= count)
                     index = 0;

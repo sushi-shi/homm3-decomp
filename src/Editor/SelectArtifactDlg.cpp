@@ -9,7 +9,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/SelectArtifactDlg.h"
 
-TSelectArtifactDlg::TSelectArtifactDlg(CWnd* pParent, EGameVersion mapVersion, int artifact)
+TSelectArtifactDlg::TSelectArtifactDlg(CWnd* pParent, EGameVersion mapVersion, i32 artifact)
     : CDialog(TSelectArtifactDlg::IDD, pParent),
       _m_mapVersion(mapVersion),
       _m_artifact(artifact)
@@ -45,21 +45,21 @@ BOOL TSelectArtifactDlg::OnInitDialog()
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     CDialog::OnInitDialog();
-    int numArtifacts;
+    i32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
     else
         numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
             && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
-            int index = _m_artifactList.AddString(akArtifactTraits[artifact].m_name);
+            i32 index = _m_artifactList.AddString(akArtifactTraits[artifact].m_name);
             _m_artifactList.SetItemData(index, artifact);
         }
     }
     if (_m_artifact != eArtifactNone) {
-        int index = 0;
-        while (int(_m_artifactList.GetItemData(index)) != _m_artifact)
+        i32 index = 0;
+        while (i32(_m_artifactList.GetItemData(index)) != _m_artifact)
             index++;
         _m_artifactList.SetCurSel(index);
         _m_artifactList.SetTopIndex(index);

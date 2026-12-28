@@ -4,12 +4,13 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include "fixed_ints.h"
 #include "platform.h"
 
 namespace force_feedback {
 bool initialize(HINSTANCE instance, HWND hwnd);
 void on_window_moved();
-bool start_effect(const char* effectName, int count);
+bool start_effect(const char* effectName, i32 count);
 
 // The adventure window owns this handle and catches its creation failure.
 class t_enclosure {
@@ -20,15 +21,15 @@ public:
         t_create_failure() : std::runtime_error(std::string()) {}
     };
 
-    t_enclosure(const RECT& rect, long wallStiffness, unsigned long wallWidth,
-                unsigned long wallSaturation, bool innerWalls, bool outerWalls);
+    t_enclosure(const RECT& rect, i32 wallStiffness, u32 wallWidth,
+                u32 wallSaturation, bool innerWalls, bool outerWalls);
     ~t_enclosure();
     RECT get_boundary() const;
     bool start();
     void stop();
     bool move(const RECT& rect);
-    bool change_parameters(const RECT& rect, long wallStiffness,
-                           unsigned long wallWidth, unsigned long wallSaturation,
+    bool change_parameters(const RECT& rect, i32 wallStiffness,
+                           u32 wallWidth, u32 wallSaturation,
                            bool innerWalls, bool outerWalls);
 
 private:

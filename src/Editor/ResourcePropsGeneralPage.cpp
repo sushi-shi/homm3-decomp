@@ -87,11 +87,11 @@ void TResourcePropsGeneralPage::OnOK()
     CPropertyPage::OnOK();
     _m_message.Replace("\r\n", "\n");
     if (_m_quantityChoice) {
-        int value = 0;
+        i32 value = 0;
         CString text;
         _m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &value);
-        _m_quantity = clamp(0U, unsigned(value), unsigned(TGameResource::s_kMaxQuantity));
+        _m_quantity = ::clamp(0U, u32(value), u32(TGameResource::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
     }
@@ -100,13 +100,20 @@ void TResourcePropsGeneralPage::OnOK()
 }
 
 // A typed 0 switches to a random quantity.
+//
+// Retail bug: showing the random quantity puts the message back too, as on the
+// monster's page.
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {
-    int value = 0;
+    i32 value = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &value);
     if (value == 0) {
+#if HOMM3_FIX_BUGS
+        // The other fields keep what was typed.
+        UpdateData(TRUE);
+#endif
         _m_quantityChoice = 0;
         UpdateData(FALSE);
         _m_quantityEdit.SetWindowText("");

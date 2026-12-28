@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Writes the pictures and import libraries that the repository does not have.
+     The programs set Homm3Inputs to their option of tools/retail_inputs.py and
+     Homm3InputsExe to your own copy of the program, if you named one. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Homm3InputsStamp>$(Homm3Root)build\vs\retail\$(Homm3Inputs).stamp</Homm3InputsStamp>
+    <Homm3InputsCommand>"$(Homm3Root)tools\vs_inputs.cmd" --$(Homm3Inputs)</Homm3InputsCommand>
+    <Homm3InputsCommand Condition="'$(Homm3InputsExe)' != ''">$(Homm3InputsCommand) "$(Homm3InputsExe)"</Homm3InputsCommand>
+  </PropertyGroup>
+  <Target Name="WriteHeroes3Inputs" BeforeTargets="PrepareForBuild"
+          Condition="!Exists('$(Homm3InputsStamp)') or !Exists('$(Homm3InputsPicture)')">
+    <Exec Command="$(Homm3InputsCommand) --out &quot;$(Homm3Root)build\vs\retail&quot; --short-imports" />
+  </Target>
+</Project>

@@ -1,0 +1,11 @@
+at 0 0x1c4
+victory standard
+
+at 0 0x1c5
+loss standard
+
+at 0 0x217
+rumours {}
+
+at 0 0x1ba6d
+timed_events {}

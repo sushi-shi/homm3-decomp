@@ -157,6 +157,10 @@ CDocument* TMapDocTemplate::CreateNewDocument()
 // A new map asks for its parameters first, except the one the editor
 // starts with, before any document exists. A map that fails to open leaves
 // a new map in its place.
+//
+// Retail bug: Cancel at the question whether to save the open map counts as a
+// map that fails to open. The editor asks again, and any answer but a second
+// Cancel opens a new map.
 CDocument* TMapDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
 {
     if (lpszPathName == NULL && _m_pDocument != NULL)
@@ -277,7 +281,7 @@ BOOL TMapEditorApp::InitInstance()
         try {
             GetModuleFileName(NULL, _m_path.GetBuffer(MAX_PATH), MAX_PATH + 1);
             _m_path.ReleaseBuffer();
-            int index = _m_path.ReverseFind('\\');
+            i32 index = _m_path.ReverseFind('\\');
             if (index == -1)
                 throw false;
             _m_path.Delete(index + 1, _m_path.GetLength() - index - 1);
@@ -440,9 +444,9 @@ void TMapEditorApp::OnAppAbout()
 
 // Run the message loop; an error that reaches it is reported as fatal and
 // ends the editor.
-int TMapEditorApp::Run()
+i32 TMapEditorApp::Run()
 {
-    int result = 0;
+    i32 result = 0;
     try {
         DWORD time = GetTickCount();
         _m_lastIdleTime = time;
@@ -476,7 +480,7 @@ CDocument* TMapEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
     CDocument* pDocument = CWinApp::OpenDocumentFile(lpszFileName);
     if (pDocument != NULL && !pDocument->GetPathName().IsEmpty()) {
         CString directory(pDocument->GetPathName());
-        int index = directory.ReverseFind('\\');
+        i32 index = directory.ReverseFind('\\');
         if (index != -1) {
             directory.Delete(index + 1, directory.GetLength() - index - 1);
             SetCurrentDirectory(directory);
@@ -485,7 +489,7 @@ CDocument* TMapEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
     return pDocument;
 }
 
-int TMapEditorApp::ExitInstance()
+i32 TMapEditorApp::ExitInstance()
 {
     SOptions::save();
     return CWinApp::ExitInstance();
@@ -517,7 +521,7 @@ BOOL TMapEditorApp::OnIdle(LONG lCount)
         if (bAnimation || bCycling) {
             DWORD elapsed = time - _m_animationTime;
             if (elapsed >= kAnimationStep) {
-                unsigned int frames = elapsed / kAnimationStep;
+                u32 frames = elapsed / kAnimationStep;
                 _m_animationTime += frames * kAnimationStep;
                 if (bCycling)
                     animateTilesets(frames);
@@ -594,12 +598,12 @@ void TMapEditorApp::OnToolsOptions()
 {
     TOptionsDlg dlg(m_pMainWnd);
     if (dlg.DoModal() == IDOK) {
-        unsigned int minutes = dlg.getAutosaveMinutes();
+        u32 minutes = dlg.getAutosaveMinutes();
         if (minutes != SOptions::kAutosaveMinutes) {
             SOptions::setAutosaveMinutes(minutes);
             TMapDoc::setAutosaveInterval(minutes);
         }
-        unsigned int frequency = dlg.getSpecialTileFrequency();
+        u32 frequency = dlg.getSpecialTileFrequency();
         if (frequency != SOptions::kSpecialTileFrequency) {
             SOptions::setSpecialTileFrequency(frequency);
             TMapDoc::setSpecialTileFrequency(frequency);

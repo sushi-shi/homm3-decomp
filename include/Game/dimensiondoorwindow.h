@@ -1,6 +1,7 @@
 #ifndef HOMM3_DIMENSIONDOORWINDOW_H
 #define HOMM3_DIMENSIONDOORWINDOW_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "inputmgr.h"
 
@@ -24,13 +25,13 @@ public:
 
     TDimensionDoorWindow();
     virtual ~TDimensionDoorWindow();
-    virtual int WindowHandler(message& msg);
-    virtual int ExitDialog(message& msg);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 ExitDialog(message& msg);
 
 private:
     const widget* RolloverWidget;
 
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 class TSkuttleBoatWindow : public CAdvPopup {
@@ -43,13 +44,13 @@ public:
 
     TSkuttleBoatWindow();
     virtual ~TSkuttleBoatWindow();
-    virtual int WindowHandler(message& msg);
-    virtual int ExitDialog(message& msg);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 ExitDialog(message& msg);
 
 private:
     const widget* RolloverWidget;
 
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 #endif

@@ -1,0 +1,220 @@
+# map 0
+at campaign 0x11c
+scenario
+    colour red
+    difficulty normal
+    region "King Gryphonheart, the man who banished us from Erathia, is dead. The Nighon and Eeofol invasion has given us the gift of death. At last we can build our armies and invade Erathia ourselves. First, however, we need a tactician. You must find the tomb of King Gryphonheart."
+    prologue video 13 music 1 "Our nation's goal was to kill the man who banished us from Erathia. However, Nighon and Eeofol's subsequent invasion has done us an unexpected favor.  Erathia is strewn with the dead.  For the necromancers, this is a season of harvest. This is a season for war.  Queen Catherine is a formidable foe. To defeat Erathia's remaining military, we need a tactician greater than her. We have a plan... an ironic plan. While Catherine organizes the last stages of her war with Nighon and Eeofol, you will sneak into Erathia and locate King Gryphonheart\x92s grave. Be wary. The region is occupied by scattered Erathian. When the gravesite is found, we will resurrect the dead king and make him our pawn. With King Gryphonheart commanding our armies, his former home will become our land of the dead."
+    epilogue video 14 music 0 "While resurrecting King Gryphonheart from the dead, former King Vilmar met with an unfortunate accident. King Gryphonheart has taken command of the military... and the throne. His control over the dead is beyond anything we have seen. This bodes well for our invasion. However, our lords watch their new king, searching for a sign of weakness."
+    keeps experience, primary_skills, secondary_skills, spells
+    start purple bonus {
+        scroll death_ripple for strongest_hero
+        creatures 1 black_knight for strongest_hero
+        building special_3
+    }
+
+# map 1
+at campaign 0x6f5
+scenario
+    after 0
+    colour red
+    difficulty normal
+    region "We have found a perfect area along Erathia's border from which we can harvest enough creatures for our armies without attracting much notice from the Erathian Military. Build an army, but be quick - we need those troops immediately."
+    prologue video 15 music 8 "Before we begin our large scale invasion of Erathia, we must fill our ranks. Erathia\x92s populous will provide the recruits we need. Invade the local region and resurrect the needed troops."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts spirit_of_oppression, pendant_of_death
+    start purple bonus {
+        artifact vampires_cowl for vokial
+        building special_2
+        building horde_1
+    }
+
+# map 2
+at campaign 0x8eb
+scenario
+    after 0
+    colour red
+    difficulty normal
+    region "A rogue Death Knight does not wish to take part in the glory that will be our invasion of Erathia. He believes that by remaining out of the fighting, his lands will be spared from any counterattack by the Erathians. It is time we taught him a small lesson regarding obedience."
+    prologue video 16 music 4 "A Death Knight named Mot, refuses to obey King Gryphonheart\x92s orders.  An example must be made so others will not contemplate such traitorous action.  Mot has insulated himself with his armies.  Infiltrate his troops, kill him, and take his command.  When he is dead, resurrect his corpse and employ him in your ranks."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts collar_of_conjuring, spirit_of_oppression
+    start purple bonus {
+        artifact pendant_of_death for strongest_hero
+        scroll prot_from_earth for strongest_hero
+        creatures 25 zombie for strongest_hero
+    }
+
+# map 3
+at campaign 0xb97
+scenario
+    after 1, 2
+    colour red
+    difficulty hard
+    region "The time has come. The lich King Gryphonheart has chosen this as the moment of attack. Forces from across Deyja will pour into Erathia and overwhelm them. The point of your attack was chosen by King Gryphonheart himself. You have vowed not to fail."
+    prologue video 17 music 0 "Erathia's military lies before us. It is time to make a bold strike. King Gryphonheart has trained their generals and knows their tactics. Morale will decide this battle.  Morale is not a factor for the undead.  Once we fill our ranks with their dead, our horde will grow and their morale will falter.  Then we will swarm over them. Soon King Gryphonheart will rule Erathia once again."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts speculum, spyglass
+    start purple bonus {
+        scroll death_ripple for septienna
+        artifact dead_mans_boots for thant
+        creatures 3 ghost_dragon for vokial
+    }
+
+at 0 0x168
+victory transport spirit_of_oppression at 16, 23, 0 or_standard
+
+at 0 0x16f
+loss last_day 84
+
+at 0 0x1bb
+rumours {}
+
+# seer's hut at 24, 9, 0
+at 0 0x90c6
+seer
+    wants artifacts pendant_of_dispassion
+    reward artifact spirit_of_oppression
+
+# seer's hut at 8, 20, 0
+at 0 0x9123
+seer
+    wants artifacts pendant_of_total_recall
+    reward artifact hourglass_of_the_evil_hour
+
+# seer's hut at 33, 14, 1
+at 0 0x95d5
+seer
+    wants artifacts hourglass_of_the_evil_hour
+    reward artifact pendant_of_dispassion
+
+at 0 0x9c5f
+timed_events {
+    event "Intro part 1" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Our spies tell us that the tomb of King Gryphonheart is located in the town of Stonecastle, near Erathia's northern border, in a place that was clear of the war with Nighon and Eeofol. Seek this place out and capture it so that we may animate the body of the King."
+    event "Intro part 2" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "You must also seek out the Spirit of Oppression and bring it to Stonecastle, as it is one of the items we need for the ritual to animate the King's body. But you must act quickly - the body will be of no use to us if its spirit departs."
+}
+
+at 1 0x1b8
+victory creatures 2500 skeleton
+
+at 1 0x1c1
+loss last_day 84
+
+at 1 0x215
+rumours {}
+
+# seer's hut at 25, 39, 0
+at 1 0xe7f5
+seer
+    wants artifacts surcoat_of_counterpoise
+    reward primary 3 attack
+
+# seer's hut at 61, 41, 0
+at 1 0x11e3b
+seer
+    wants artifacts badge_of_courage
+    reward spell teleport
+
+# quest guard at 0, 3, 0
+at 1 0x11f3f
+quest_guard
+    wants artifacts pendant_of_death
+
+# quest guard at 8, 37, 0
+at 1 0x11f5f
+quest_guard
+    wants artifacts spirit_of_oppression
+
+at 1 0x11f73
+timed_events {
+    event "Intro part 1" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "To truly catch Erathia by surprise, we must attack within three months. However, our forces are not nearly strong enough for a full scale attack. We need you to harvest the creatures along the Erathian border, raising enough undead to allow us launch our campaign."
+    event "Intro part 2" day 1 for all humans
+        message "As before, you must move quickly. We must have the element of surprise when we attack Erathia, so we can not delay more than three months. In that time you must provide us with at least 2500 skeletons. If you fail, we will have no chance against Erathia. Do not fail."
+    event "Warning 3 weeks left" day 64 for all humans
+        message "You receive a letter from your superiors. \"Your initial progress is good, but you only have three weeks left to complete your task.\""
+    event "Warning 2 weeks left" day 71 for all humans
+        message "You receive a letter from your superiors. \"I trust you are making progress. Remember, we need at least 2500 skeletons, and you have but two weeks until we launch our attack.\""
+    event "Warning 1 week left" day 78 for all humans
+        message "You receive a letter from your superiors. \"One week from today, we launch our attack on Erathia. Your 2500 skeletons are key to our success. I trust that you understand that failure is not an option.\""
+    event "News of Sandro" day 5 for all humans
+        message "One of your advisors approaches. \"We have just learned that Sandro and his army are being held prisoner in this area. If you can find him and free him, he will certainly aid us in our quest.\""
+}
+
+at 2 0x192
+victory defeat_hero at 62, 66, 0
+
+at 2 0x198
+loss standard
+
+at 2 0x1e2
+rumours {
+    rumour "Whirlpool hint" "The whirlpool is the gateway to the Caverns of the Dead, but the Collar of Conjuring is the Key."
+}
+
+# quest guard at 65, 48, 0
+at 2 0x19ac9
+quest_guard
+    wants artifacts spirit_of_oppression
+
+# seer's hut at 32, 1, 1
+at 2 0x19db9
+seer
+    wants artifacts badge_of_courage
+    reward primary 2 power
+
+# quest guard at 65, 11, 1
+at 2 0x1a124
+quest_guard
+    wants artifacts collar_of_conjuring
+
+at 2 0x1a138
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "You receive a letter from the Lich King Gryphonheart. \"Commander: It would seem as though one of my generals, a Death Knight by the name of Mot, does not wish to follow my orders, and believes that we should not attack Erathia. This is fine, as we do not need him for our plans.\""
+    event "Intro part 2" day 1 for all humans
+        message "\"We do, however, need his armies, and I can not allow his disobedience to go unpunished. Your task is to find Mot and slay him. He will then be raised and made to serve as a minion in your own army. Succeed in this task and you shall replace him as my new general.\""
+    event "Intro part 3" day 1 for all humans
+        message "Even gazing at the signature of the undead King sends a cold chill through you. You quickly pen a response, stating simply, \"It shall be done.\" You must not let Mot defeat you."
+}
+
+at 3 0x191
+victory standard
+
+at 3 0x192
+loss standard
+
+at 3 0x1dc
+rumours {}
+
+# artifact at 56, 79, 0
+at 3 0x3583c
+artifact
+    message "Before you lies the fabled Titan's Gladius, which the Seer so long ago had foreseen you to possess. Do you wish to claim it as yours?"
+    guards none
+
+# artifact at 50, 79, 0
+at 3 0x358f3
+artifact
+    message "Before you lies the fabled Titan's Cuirass, which the Seer so long ago had foreseen you to possess. Do you wish to claim it as yours?"
+    guards none
+
+# quest guard at 51, 80, 0
+at 3 0x35d46
+quest_guard
+    wants artifacts speculum
+
+# quest guard at 55, 80, 0
+at 3 0x35d66
+quest_guard
+    wants artifacts spyglass
+
+at 3 0x3844f
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "You received your orders personally from King Gryphonheart. You will launch your attack from three fortresses along the Erathian border. Resistance should be light at first, but you must secure the area quickly before their reinforcements arrive."
+    event "Intro part 2" day 1 for all humans
+        message "It is clear that King Gryphonheart wishes to return to the Throne of Erathia, but this time he wishes to do it as a conqueror. You can smell the scent of lives waiting to be harvested even from here. Go now, the time has come."
+}

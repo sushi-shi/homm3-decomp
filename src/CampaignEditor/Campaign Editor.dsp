@@ -398,6 +398,10 @@ SOURCE=..\..\include\Game\exceptions.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\fixed_ints.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\FormattedString.h
 # End Source File
 # Begin Source File

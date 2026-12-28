@@ -62,9 +62,9 @@ void TEditTownEventSheet::onDisableOK()
     pOKButton->EnableWindow(FALSE);
 }
 
-int TEditTownEventSheet::DoModal()
+i32 TEditTownEventSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_event.setName(_m_pGeneralPage->getName());
         _m_event.setMessage(_m_pGeneralPage->getMessage());
@@ -72,7 +72,7 @@ int TEditTownEventSheet::DoModal()
         _m_event.setBApplyToComputer(_m_pGeneralPage->getBApplyToComputer());
         _m_event.setFirstOccurence(_m_pGeneralPage->getFirstOccurence());
         _m_event.setSubsequentInterval(_m_pGeneralPage->getSubsequentInterval());
-        for (unsigned int player = 0; player < kNumPlayers; player++)
+        for (u32 player = 0; player < kNumPlayers; player++)
             _m_event.setBApplyToPlayer(TPlayer(player), _m_pGeneralPage->getBApplyToPlayer(TPlayer(player)));
     }
     if (_m_pResourcesPage->wasModified())

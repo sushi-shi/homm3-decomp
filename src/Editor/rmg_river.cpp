@@ -28,7 +28,7 @@ TRiverOp::~TRiverOp()
 }
 
 // All river types use the same pattern table, so the argument is ignored.
-const TLineTilesetTraits& TRiverOp::getTilesetTraits(unsigned int) const
+const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 {
     return g_rmgRiverLineTileTraits;
 }
@@ -40,7 +40,7 @@ void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCell
         static_cast<TRiverType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
 
-void TRiverOp::_setCellType(const TTilePoint& point, unsigned int type)
+void TRiverOp::_setCellType(const TTilePoint& point, u32 type)
 {
     assert(type >= 0 && type < kNumRiverTypes);
     m_adapter->setTileRiverType(point, static_cast<TRiverType>(type));
@@ -63,7 +63,7 @@ void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* 
     pCellInfo->m_flipY = snapshot.m_flipY;
 }
 
-unsigned int TRiverOp::_getCellType(const TTilePoint& point) const
+u32 TRiverOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getTileRiverType(point);
 }

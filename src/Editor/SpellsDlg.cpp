@@ -20,15 +20,15 @@ TSpellsDlg::TSpellsDlg(CWnd* pParent, EGameVersion mapVersion)
 void TSpellsDlg::setSpells(const std::bitset<kNumSpells>& spells)
 {
     _m_spells = spells;
-    int count = _m_spellsList.GetCount();
-    for (int index = 0; index < count; index++)
+    i32 count = _m_spellsList.GetCount();
+    for (i32 index = 0; index < count; index++)
         _m_spellsList.SetCheck(index, _m_spells[_m_spellsList.GetItemData(index)]);
 }
 
 void TSpellsDlg::enableSpells(bool bEnable)
 {
-    int count;
-    int index;
+    i32 count;
+    i32 index;
     if (bEnable) {
         if (!_m_bEnabled) {
             _m_bEnabled = true;
@@ -62,7 +62,7 @@ BOOL TSpellsDlg::OnInitDialog()
     CRect rect;
     _m_spellsList.GetClientRect(&rect);
     _m_spellsList.SetColumnWidth(rect.Width() / 2);
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellsList.SetItemData(_m_spellsList.AddString(akSpellTraits[spell].m_name), spell);
     }
@@ -74,17 +74,17 @@ BOOL TSpellsDlg::OnInitDialog()
 // clears the one checked before it.
 void TSpellsDlg::OnCheckChangeSpellsList()
 {
-    int curSel = _m_spellsList.GetCurSel();
-    unsigned int spell = _m_spellsList.GetItemData(curSel);
+    i32 curSel = _m_spellsList.GetCurSel();
+    u32 spell = _m_spellsList.GetItemData(curSel);
     if (_m_mapVersion >= GAME_VERSION_SOD)
         _m_spells[spell] = _m_spellsList.GetCheck(curSel) != 0;
     else if (_m_spellsList.GetCheck(curSel)) {
         if (!_m_spells[spell]) {
             _m_spells[spell] = true;
-            int count = _m_spellsList.GetCount();
-            for (int index = 0; index < count; index++) {
+            i32 count = _m_spellsList.GetCount();
+            for (i32 index = 0; index < count; index++) {
                 if (index != curSel && _m_spellsList.GetCheck(index)) {
-                    unsigned int otherSpell = _m_spellsList.GetItemData(index);
+                    u32 otherSpell = _m_spellsList.GetItemData(index);
                     _m_spellsList.SetCheck(index, BST_UNCHECKED);
                     _m_spells[otherSpell] = false;
                     return;

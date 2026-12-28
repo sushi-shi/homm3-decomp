@@ -17,7 +17,7 @@
 #include "CampaignEditor/ScenarioPropsProloguePage.h"
 
 TScenarioPropsProloguePageBase::TScenarioPropsProloguePageBase(const TScenario& oldScenario, TScenario& newScenario,
-                                                               int campaignVersion, const CString& caption,
+                                                               i32 campaignVersion, const CString& caption,
                                                                UINT nIDHelp)
     : CPropertyPage(TScenarioPropsProloguePageBase::IDD),
       _m_oldScenario(oldScenario),
@@ -46,7 +46,7 @@ void TScenarioPropsProloguePageBase::_showPrologue(const TScenarioPrologue* pPro
     if (pPrologue != NULL) {
         _m_hasPrologueCheck.SetCheck(BST_CHECKED);
         _m_movieCombo.EnableWindow(TRUE);
-        int index = 0;
+        i32 index = 0;
         while (_m_movieCombo.GetItemData(index) != pPrologue->getMovie())
             index++;
         _m_movieCombo.SetCurSel(index);
@@ -93,8 +93,8 @@ void TScenarioPropsProloguePageBase::_showPrologue(const TScenarioPrologue* pPro
 void TScenarioPropsProloguePageBase::_getPrologue(std::auto_ptr<TScenarioPrologue>& pPrologue)
 {
     if (_m_hasPrologueCheck.GetCheck() != 0) {
-        int movie = _m_movieCombo.GetItemData(_m_movieCombo.GetCurSel());
-        int music = _m_musicList.GetItemData(_m_musicList.GetCurSel());
+        i32 movie = _m_movieCombo.GetItemData(_m_movieCombo.GetCurSel());
+        i32 music = _m_musicList.GetItemData(_m_musicList.GetCurSel());
         CString text;
         _m_messageEdit.GetWindowText(text);
         text.Replace("\r\n", "\n");
@@ -157,14 +157,14 @@ BOOL TScenarioPropsProloguePageBase::OnInitDialog()
         _m_previewBitmap.CreateCompatibleBitmap(&dc, rect.Width(), rect.Height());
     }
     _m_previewStatic.SetBitmap(_m_previewBitmap);
-    unsigned int numMovies = _m_campaignVersion >= eCampaignVersionShadowOfDeath
+    u32 numMovies = _m_campaignVersion >= eCampaignVersionShadowOfDeath
         ? CAMPAIGN_MOVIE_COUNT : CAMPAIGN_MOVIE_COUNT_AB;
-    unsigned int movie;
+    u32 movie;
     for (movie = 0; movie < numMovies; movie++)
         _m_movieCombo.SetItemData(_m_movieCombo.AddString(g_campaignMovieTraits[movie].m_name), movie);
-    unsigned int numMusic = _m_campaignVersion >= eCampaignVersionShadowOfDeath ? CAMPAIGN_MUSIC_CUE_COUNT
+    u32 numMusic = _m_campaignVersion >= eCampaignVersionShadowOfDeath ? CAMPAIGN_MUSIC_CUE_COUNT
                                                                                  : CAMPAIGN_MUSIC_CUE_COUNT - 1;
-    for (unsigned int music = 0; music < numMusic; music++)
+    for (u32 music = 0; music < numMusic; music++)
         _m_musicList.SetItemData(_m_musicList.AddString(g_campaignMusicTraits[music].m_track), music);
     _m_bInitialized = true;
     if (_m_newScenario.getMap() != NULL)
@@ -207,7 +207,7 @@ void TScenarioPropsProloguePageBase::OnHasPrologueCheck()
 void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
 {
     static std::auto_ptr<T16bppDIBSection> apPreviews[CAMPAIGN_MOVIE_COUNT];
-    int movie = _m_movieCombo.GetItemData(_m_movieCombo.GetCurSel());
+    i32 movie = _m_movieCombo.GetItemData(_m_movieCombo.GetCurSel());
     if (apPreviews[movie].get() == NULL) {
         TResourcePtr<Bitmap16Bit> pImage(ResourceManager::GetBitmap16(g_campaignMovieTraits[movie].m_imageName));
         if (pImage.get() == NULL)
@@ -231,7 +231,7 @@ void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
         }
         TGDIObjectSelector<CBitmap> sourceSelector(&sourceDC, apPreviews[movie].get());
         TGDIObjectSelector<CBitmap> destSelector(&destDC, &_m_previewBitmap);
-        int oldMode = destDC.SetStretchBltMode(COLORONCOLOR);
+        i32 oldMode = destDC.SetStretchBltMode(COLORONCOLOR);
         destDC.StretchBlt(0, 0, bm.bmWidth, bm.bmHeight, &sourceDC, 0, 0, apPreviews[movie]->getWidth(),
                           apPreviews[movie]->getHeight(), SRCCOPY);
         destDC.SetStretchBltMode(oldMode);
@@ -240,7 +240,7 @@ void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
 }
 
 TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario,
-                                                       int campaignVersion)
+                                                       i32 campaignVersion)
     : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kProloguePageTitleStr,
                                      IDD_SCENARIO_PROPS_PROLOGUE)
 {
@@ -267,7 +267,7 @@ void TScenarioPropsProloguePage::removePrologue(TScenario& scenario) const
 }
 
 TScenarioPropsEpiloguePage::TScenarioPropsEpiloguePage(const TScenario& oldScenario, TScenario& newScenario,
-                                                       int campaignVersion)
+                                                       i32 campaignVersion)
     : TScenarioPropsProloguePageBase(oldScenario, newScenario, campaignVersion, kEpiloguePageTitleStr,
                                      IDD_SCENARIO_PROPS_EPILOGUE)
 {

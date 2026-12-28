@@ -3,6 +3,7 @@
 #ifndef HOMM3_EDITOR_HOLYGRAILPROPSDLG_H
 #define HOMM3_EDITOR_HOLYGRAILPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class THolyGrail;
@@ -11,7 +12,7 @@ class THolyGrailPropsDlg : public CDialog {
 public:
     THolyGrailPropsDlg(CWnd* pParent, THolyGrail* pHolyGrail);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
@@ -29,7 +30,7 @@ protected:
 
 private:
     THolyGrail* _m_pHolyGrail;
-    unsigned int _m_radius;
+    u32 _m_radius;
     bool _m_bModified;
 };
 

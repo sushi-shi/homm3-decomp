@@ -1357,11 +1357,11 @@ void SText::initialize()
     if (!pTextResource.get())
         throw TRuntimeError();
 
-    unsigned int baseID = 2;
+    u32 baseID = 2;
     {
         assert(pTextResource->GetNumberOfStrings() - baseID >= kNumGeneralStrings);
         size_t totalLength = 0;
-        unsigned int i;
+        u32 i;
         for (i = 0; i < kNumGeneralStrings; i++)
             totalLength += stringLength(pTextResource->GetText(baseID + i)) + 1;
         static TAutoArrayPtr<char> pAutoTextBuf(new char[totalLength]);

@@ -27,7 +27,7 @@
 // Create the frame, the edit window and the two rulers, one tile number
 // for each map column and row, both starting at tile 0. The edit window
 // takes the focus when the frame has it.
-TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
+TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, i32 fileVersion, const TGameMap* pMap,
                            const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                            bool bShowPassability)
     : _m_pController(pController),
@@ -126,7 +126,7 @@ void TMapFrameWnd::showPassability(bool bShow)
     _m_pEditWnd->showPassability(bShow);
 }
 
-void TMapFrameWnd::selectObject(unsigned int objID)
+void TMapFrameWnd::selectObject(u32 objID)
 {
     assert(_m_pEditWnd != NULL);
     _m_pEditWnd->selectObject(objID);
@@ -144,13 +144,13 @@ void TMapFrameWnd::onUndo()
     _m_pEditWnd->onUndo();
 }
 
-void TMapFrameWnd::onObjectRemoved(unsigned int objID)
+void TMapFrameWnd::onObjectRemoved(u32 objID)
 {
     assert(_m_pEditWnd != NULL);
     _m_pEditWnd->onObjectRemoved(objID);
 }
 
-void TMapFrameWnd::animate(unsigned int frameNum, bool bForce)
+void TMapFrameWnd::animate(u32 frameNum, bool bForce)
 {
     assert(_m_pEditWnd != NULL);
     _m_pEditWnd->animate(frameNum, bForce);
@@ -162,7 +162,7 @@ void TMapFrameWnd::resetAnimation()
     _m_pEditWnd->resetAnimation();
 }
 
-void TMapFrameWnd::makeVisible(unsigned int objID)
+void TMapFrameWnd::makeVisible(u32 objID)
 {
     assert(_m_pEditWnd != NULL);
     _m_pEditWnd->makeVisible(objID);
@@ -216,38 +216,38 @@ void TMapFrameWnd::onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint
     _m_pVRuler->setHighlight(pos.y);
 }
 
-void TMapFrameWnd::onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapFrameWnd::onEditObjectSelected(TMapEditingWnd* pWnd, u32 objID)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditObjectSelected(this, objID);
 }
 
-void TMapFrameWnd::onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapFrameWnd::onEditEditObject(TMapEditingWnd* pWnd, u32 objID)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditEditObject(this, objID);
 }
 
-void TMapFrameWnd::onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapFrameWnd::onEditDeleteObject(TMapEditingWnd* pWnd, u32 objID)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditDeleteObject(this, objID);
 }
 
-void TMapFrameWnd::onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapFrameWnd::onEditGrabObject(TMapEditingWnd* pWnd, u32 objID)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditGrabObject(this, objID);
 }
 
-void TMapFrameWnd::onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapFrameWnd::onEditCopyObject(TMapEditingWnd* pWnd, u32 objID)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditCopyObject(this, objID);
 }
 
-void TMapFrameWnd::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x,
-                                     unsigned int y)
+void TMapFrameWnd::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, u32 x,
+                                     u32 y)
 {
     assert(_m_pController != NULL);
     _m_pController->onEditPlaceObject(this, obj, x, y);
@@ -314,7 +314,7 @@ BEGIN_MESSAGE_MAP(TMapFrameWnd, TMapEditingWnd)
 END_MESSAGE_MAP()
 
 // Commands go to the edit window first; the frame handles none itself.
-BOOL TMapFrameWnd::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
+BOOL TMapFrameWnd::OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
 {
     if (_m_pEditWnd != NULL && _m_pEditWnd->OnCmdMsg(nID, nCode, pExtra, pHandlerInfo))
         return TRUE;

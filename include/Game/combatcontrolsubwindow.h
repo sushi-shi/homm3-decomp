@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATCONTROLSUBWINDOW_H
 #define HOMM3_COMBATCONTROLSUBWINDOW_H
 
+#include "fixed_ints.h"
 #include "spell_type.h"
 #include "subwindow.h"
 
@@ -25,7 +26,7 @@ public:
     virtual ~type_combat_sub_window();
     // Both rollover methods do nothing on the placement bar.
     virtual void set_rollover(const char* newText);
-    virtual void set_rollover_buttons(long start, long count);
+    virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 };
 
@@ -37,7 +38,7 @@ public:
     TCombatControlSubWindow(heroWindow* parent);
     virtual ~TCombatControlSubWindow();
     virtual void set_rollover(const char* new_text);
-    virtual void set_rollover_buttons(long start, long count);
+    virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 };
 
@@ -69,7 +70,7 @@ public:
 
     bool m_shown;
 
-    TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent);
+    TCombatHeroSubWindow(i32 x, i32 y, i32 w, i32 h, heroWindow* parent);
     virtual ~TCombatHeroSubWindow();
     void Update(const hero& info, const hero* otherHero,
                 bool on_cursed_ground);
@@ -98,10 +99,10 @@ public:
     textWidget* m_spellText;
 
     bool m_shown;
-    int m_viewLevel;
+    i32 m_viewLevel;
 
-    TCombatCreatureSubWindow(int x, int y, int w, int h,
-                             heroWindow* parent, int view_level);
+    TCombatCreatureSubWindow(i32 x, i32 y, i32 w, i32 h,
+                             heroWindow* parent, i32 view_level);
     virtual ~TCombatCreatureSubWindow();
     void Update(const army& info, const hero* owner);
     void Show();

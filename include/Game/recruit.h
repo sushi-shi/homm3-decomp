@@ -1,6 +1,7 @@
 #ifndef HOMM3_RECRUIT_H
 #define HOMM3_RECRUIT_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact_type.h"
 #include "basemgr.h"
@@ -13,12 +14,12 @@ class recruitUnit;
 class slider;
 class town;
 
-void GetMonsterCost(TCreatureType monId, int (&resCost)[NUM_RESOURCES]);
+void GetMonsterCost(TCreatureType monId, i32 (&resCost)[NUM_RESOURCES]);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
-    long amount, long (&cost)[NUM_RESOURCES]);
+    i32 amount, i32 (&cost)[NUM_RESOURCES]);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
-void QuickViewRecruit(town* newTown, int newDwellingIndex);
-void QuickViewRecruit(enum TCreatureType MonType, short* numMon);
+void QuickViewRecruit(town* newTown, i32 newDwellingIndex);
+void QuickViewRecruit(enum TCreatureType MonType, i16* numMon);
 
 // The full dialog and quick view share IDs for the creature portrait,
 // availability and cost. Four consecutive IDs are reserved for each
@@ -69,17 +70,17 @@ public:
     slider* m_quantitySlider;
     iconWidget* m_creatureWidgets[RECRUIT_SLOT_COUNT];
 
-    TRecruitWindow(int x2, int y2, int altResource,
+    TRecruitWindow(i32 x2, i32 y2, i32 altResource,
                    recruitUnit* recruit_info);
     virtual ~TRecruitWindow();
 private:
-    void add_creature_widgets(long start_x, long start_y, long name_y,
-                              TCreatureType creature, long slot);
+    void add_creature_widgets(i32 start_x, i32 start_y, i32 name_y,
+                              TCreatureType creature, i32 slot);
 };
 
 class TRecruitQuickWindow : public heroWindow {
 public:
-    TRecruitQuickWindow(int x2, int y2);
+    TRecruitQuickWindow(i32 x2, i32 y2);
     virtual ~TRecruitQuickWindow();
 };
 
@@ -91,57 +92,57 @@ public:
     enum EWidgetIDs { DELAY = 100 };
 
 private:
-    int CurrentSpriteFrame[RECRUIT_SLOT_COUNT];
+    i32 CurrentSpriteFrame[RECRUIT_SLOT_COUNT];
 
 public:
     recruitUnit();
-    recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen);
+    recruitUnit(town* newTown, i32 newDwellingIndex, i32 bInInTownMainScreen);
     recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
-        TCreatureType _MonType1, short* _numMon1,
-        TCreatureType _MonType2, short* _numMon2,
-        TCreatureType _MonType3, short* _numMon3,
-        TCreatureType _MonType4, short* _numMon4);
+        TCreatureType _MonType1, i16* _numMon1,
+        TCreatureType _MonType2, i16* _numMon2,
+        TCreatureType _MonType3, i16* _numMon3,
+        TCreatureType _MonType4, i16* _numMon4);
     recruitUnit(hero* _thisHero,
-        TCreatureType _MonType1, short* _numMon1,
-        TCreatureType _MonType2, short* _numMon2,
-        TCreatureType _MonType3, short* _numMon3,
-        TCreatureType _MonType4, short* _numMon4);
+        TCreatureType _MonType1, i16* _numMon1,
+        TCreatureType _MonType2, i16* _numMon2,
+        TCreatureType _MonType3, i16* _numMon3,
+        TCreatureType _MonType4, i16* _numMon4);
 
     // TOWN for a town dwelling, -1 for a hero or an army group.
-    int type;
+    i32 type;
     bool view_only;
     TCreatureType monsterType;
-    short* numAvail;
-    int selectedPosition;
+    i16* numAvail;
+    i32 selectedPosition;
     TCreatureType MonType1;
     TCreatureType MonType2;
     TCreatureType MonType3;
     TCreatureType MonType4;
-    short* available[RECRUIT_SLOT_COUNT];
+    i16* available[RECRUIT_SLOT_COUNT];
     hero* thisHero;
-    int* availSource;
-    long goldPerTroop;
-    int altResource;
-    int resourcesPerTroop;
-    int bInTownMainScreen;
+    i32* availSource;
+    i32 goldPerTroop;
+    i32 altResource;
+    i32 resourcesPerTroop;
+    i32 bInTownMainScreen;
     heroWindow* errorWin;
     armyGroup* currArmyGroup;
     bool bCurrArmyGroupIsTownGarrison;
-    int addIndex;
-    int updateNeeded;
-    int errorExit;
-    int maxAvail;
+    i32 addIndex;
+    i32 updateNeeded;
+    i32 errorExit;
+    i32 maxAvail;
     void UpdateCost();
-    long totalGold;
-    int totalResources;
-    int numberToBuy;
+    i32 totalGold;
+    i32 totalResources;
+    i32 numberToBuy;
 
-    virtual int Main(message& msg);
-    virtual int Open(int newPriority);
+    virtual i32 Main(message& msg);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
 
-    void Update(bool new_monster, long slot);
-    void SetRolloverText(int codeY);
+    void Update(bool new_monster, i32 slot);
+    void SetRolloverText(i32 codeY);
 };
 
 #endif

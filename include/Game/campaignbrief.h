@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNBRIEF_H
 #define HOMM3_CAMPAIGNBRIEF_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 #include <string>
 #include <vector>
@@ -173,8 +174,8 @@ public:
 
     struct t_scenario_info;
 
-    unsigned short* zBuffer;
-    int oldVolume;
+    u16* zBuffer;
+    i32 oldVolume;
     std::vector<t_scenario_info> m_scenarios;
     t_campaign_header* m_campaign;
 private:
@@ -183,7 +184,7 @@ private:
     widget* RolloverWidget;
 
 public:
-    int m_selectedScenario;
+    i32 m_selectedScenario;
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
     bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
     iconWidget* m_spriteBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
@@ -198,20 +199,20 @@ public:
     void UpdateBonusIcons();
     using heroWindow::DoModal;
     void DoModal();
-    void Select(int which);
+    void Select(i32 which);
     void ClearSelected();
-    void ResetMapAndDescription(int which);
+    void ResetMapAndDescription(i32 which);
     void SetHumanSlot();
     void SetupCurrentTerritory();
     void UpdateAllyEnemyFlags();
 
 private:
-    static int message_handler(message& msg);
-    static int decrease_difficulty(message& msg);
-    static int increase_difficulty(message& msg);
+    static i32 message_handler(message& msg);
+    static i32 decrease_difficulty(message& msg);
+    static i32 increase_difficulty(message& msg);
     void update_difficulty();
 
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 std::string get_campaign_name();

@@ -30,8 +30,8 @@
 // A side without a hero uses the portrait of the stack with the largest
 // AI value. Casualties are combined by creature type for each side.
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
-    const hero* defender, int my_side, int winning_side,
-    bool is_siege, int experience)
+    const hero* defender, i32 my_side, i32 winning_side,
+    bool is_siege, i32 experience)
     : heroWindow(165, 19, 470, 561, DROP_SHADOW)
 {
     const hero* const my_hero = my_side == COMBAT_ATTACKER ? attacker : defender;
@@ -61,11 +61,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     } else {
         // Count occupied slots except the arrow tower. The plural name
         // depends on the number of stacks, regardless of troop counts.
-        int bestSlot = 0;
-        int bestValue = 0;
-        int value;
-        int slot;
-        int numMons = 0;
+        i32 bestSlot = 0;
+        i32 bestValue = 0;
+        i32 value;
+        i32 slot;
+        i32 numMons = 0;
         for (slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[COMBAT_ATTACKER][slot];
             if (stack.armyType != eCreatureNone &&
@@ -104,11 +104,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             392, 38, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, DEFENDER_PORTRAIT_ID,
             akHeroTraits[defender->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     } else {
-        int bestSlot = 0;
-        int bestValue = 0;
-        int value;
-        int slot;
-        int numMons = 0;
+        i32 bestSlot = 0;
+        i32 bestValue = 0;
+        i32 value;
+        i32 slot;
+        i32 numMons = 0;
         for (slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[COMBAT_DEFENDER][slot];
             if (stack.armyType != eCreatureNone &&
@@ -152,7 +152,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                           : (*GameText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED));
 
-    int videoId;
+    i32 videoId;
     if (my_side == winning_side) {
         if (gbSurrenderWin)
             strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
@@ -220,20 +220,20 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     // The display has room for seven types even if more took losses.
-    int iTtlDeadArmies[combatManager::NUM_SIDES];
-    int iDeadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
-    int iDeadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
-    int side;
-    int slot;
-    int row;
+    i32 iTtlDeadArmies[combatManager::NUM_SIDES];
+    i32 iDeadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    i32 iDeadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    i32 side;
+    i32 slot;
+    i32 row;
     TCreatureType type;
-    long amount;
-    int rowY;
-    int firstX;
-    int spacing;
+    i32 amount;
+    i32 rowY;
+    i32 firstX;
+    i32 spacing;
     char cText[100];
-    const short lossRowWidth = 468;
-    const short lossTextHeight = 36;
+    const i16 lossRowWidth = 468;
+    const i16 lossTextHeight = 36;
 
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
         iTtlDeadArmies[side] = 0;
@@ -262,11 +262,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             Widgets.push_back(new textWidget(
                 42, rowY + 10, 384, lossTextHeight, (*GameText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED));
-        int iMaxToShow = min(iTtlDeadArmies[side], 7);
+        i32 iMaxToShow = min(iTtlDeadArmies[side], 7);
         spacing = 42;
         firstX = (lossRowWidth - spacing * iMaxToShow) / 2 + 11;
         for (slot = 0; slot < iMaxToShow; slot++) {
-            int x = firstX + slot * spacing;
+            i32 x = firstX + slot * spacing;
             Widgets.push_back(new iconWidget(
                 x, rowY, SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
                 BACKGROUND_ID, "cprsmall.def",
@@ -288,7 +288,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -300,14 +300,14 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
 TCombatResultsWindow::~TCombatResultsWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
 
-int TCombatResultsWindow::Open(int newPriority, bool update)
+i32 TCombatResultsWindow::Open(i32 newPriority, bool update)
 {
-    int result = heroWindow::Open(newPriority, false);
+    i32 result = heroWindow::Open(newPriority, false);
     DrawWindow(false);
     VideoDrawCurrentFrame();
     if (update)
@@ -321,14 +321,14 @@ void TCombatResultsWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
-static int CombatResultsWindowHandler(message& msg);
+static i32 CombatResultsWindowHandler(message& msg);
 
 void TCombatResultsWindow::DoModal()
 {
     gpWindowManager->DoDialog(this, CombatResultsWindowHandler);
 }
 
-static int CombatResultsWindowHandler(message& msg)
+static i32 CombatResultsWindowHandler(message& msg)
 {
     bool exitFlag = false;
 

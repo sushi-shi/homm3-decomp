@@ -1,0 +1,20 @@
+at 0 0x1b5
+victory standard
+
+at 0 0x1b6
+loss standard
+
+at 0 0x20f
+rumours {}
+
+at 0 0x8e4d
+timed_events {
+    event "Intro" day 1 for all humans
+        message "For the past several months it has been raining continuously.  All the rain has flooded the lands, causing your kingdom to fracture.  The peasants reacted very quickly to this, and two other factions have risen up in a very short period of time.  Their intention is a simple one: to make your kingdom theirs.  You must stop these factions from succeeding."
+    event "Flooding" day 3 for all humans
+        message "Due to all the rain, flooding has changed the terrain around your castle drastically.  You are fairly sure the rain will have destroyed your shipyards and most, if not all, of your ships at the docks.  You must search for a way to get to the other factions.  This uprising must be stopped before it gets out of hand."
+    event "Scouts " day 11 for all humans
+        message "After a week of searching for a way to get to the others, you have given up.  Your last chance will be the scouts.  After sending the scouts on their way you sit back and relax, waiting for their return."
+    event "Luck" day 17 for all humans
+        message "As luck would have it, one of your scouts returned with just the information you needed.  Apparently the flooding didn't block the passages underground.  With that being the only way to the other factions, you gather your army and begin to march to a subterranean gate."
+}

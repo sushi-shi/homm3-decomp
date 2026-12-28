@@ -60,7 +60,7 @@ void initializeObjectSprites()
 // table grows to the largest image number asked for.
 const CSprite* TObjectSpritePtr::_lockSprite(const TObjectType& objType)
 {
-    unsigned int imageNum = objType.getImageNum();
+    u32 imageNum = objType.getImageNum();
     if (imageNum >= apObjectSprite.size())
         apObjectSprite.resize(imageNum + 1, NULL);
     if (apObjectSprite[imageNum] == NULL) {

@@ -2,23 +2,24 @@
 #ifndef HOMM3_GENERICRESOURCE_H
 #define HOMM3_GENERICRESOURCE_H
 
+#include "fixed_ints.h"
 #include "resrce.h"
 
 class TGenericResource : public resource {
 public:
-    TGenericResource(const char* name, int s, const void* d);
+    TGenericResource(const char* name, i32 s, const void* d);
     virtual ~TGenericResource();
 
-    int get_Size() const { return Size; }
+    i32 get_Size() const { return Size; }
 
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
     const void* get_Data() const { return Data; }
 
 private:
     TGenericResource& operator=(const TGenericResource&);
 
     char* Data;
-    int Size;
+    i32 Size;
 };
 
 #endif

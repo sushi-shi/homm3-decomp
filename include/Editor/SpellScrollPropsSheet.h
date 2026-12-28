@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/SpellScrollPropsGeneralPage.h"
 #include "Editor/TreasurePropsGuardiansPage.h"
@@ -17,7 +18,7 @@ public:
     TSpellScrollPropsSheet(CWnd* pParentWnd, TSpellScroll* pSpellScroll, EGameVersion mapVersion);
     virtual ~TSpellScrollPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

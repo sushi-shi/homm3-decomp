@@ -24,7 +24,7 @@ struct TToolBarData {
 class TToolBarCmdUI : public CCmdUI {
 public:
     virtual void Enable(BOOL bOn = TRUE);
-    virtual void SetCheck(int nCheck = 1);
+    virtual void SetCheck(i32 nCheck = 1);
     virtual void SetRadio(BOOL bOn = TRUE);
     virtual void SetText(LPCTSTR lpszText) {}
 };
@@ -70,7 +70,7 @@ void TToolBarCmdUI::Enable(BOOL bOn)
 }
 
 // 1 checks the button, 2 shows it indeterminate, 0 clears both.
-void TToolBarCmdUI::SetCheck(int nCheck)
+void TToolBarCmdUI::SetCheck(i32 nCheck)
 {
     CToolBarCtrl* pToolBar = static_cast<CToolBarCtrl*>(m_pOther);
     UINT state = pToolBar->GetState(m_nID) & ~(TBSTATE_CHECKED | TBSTATE_INDETERMINATE);
@@ -89,7 +89,7 @@ void TToolBarCmdUI::SetRadio(BOOL bOn)
 
 // Create the tool bar, load its buttons and wrap them into the given
 // number of rows, sizing the window to fit.
-TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int numRows)
+TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, u32 numRows)
     : _m_hInst(NULL),
       _m_hRsrc(NULL)
 {
@@ -124,7 +124,7 @@ bool TToolkitBaseToolBar::_loadToolBar(UINT id)
     TBBUTTON button;
     memset(&button, 0, sizeof(button));
     _m_numBitmaps = 0;
-    for (int i = 0; i < pData->m_itemCount; i++) {
+    for (i32 i = 0; i < pData->m_itemCount; i++) {
         button.fsState = TBSTATE_ENABLED;
         button.idCommand = pData->items()[i];
         if (button.idCommand == 0) {
@@ -206,9 +206,9 @@ void TToolkitBaseToolBar::OnSysColorChange()
         if (hBitmap != NULL) {
             TBREPLACEBITMAP replace;
             replace.hInstOld = NULL;
-            replace.nIDOld = (UINT)_m_bitmap.m_hObject;
+            replace.nIDOld = (uintptr_t)_m_bitmap.m_hObject;
             replace.hInstNew = NULL;
-            replace.nIDNew = (UINT)hBitmap;
+            replace.nIDNew = (uintptr_t)hBitmap;
             replace.nButtons = _m_numBitmaps;
             if (DefWindowProc(TB_REPLACEBITMAP, 0, (LPARAM)&replace)) {
                 ::DeleteObject(_m_bitmap.Detach());

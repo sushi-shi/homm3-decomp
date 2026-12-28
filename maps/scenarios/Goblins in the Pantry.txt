@@ -1,0 +1,38 @@
+at 0 0x125
+victory all_dwellings computers
+
+at 0 0x128
+loss standard
+
+at 0 0x181
+rumours {}
+
+# seer's hut at 43, 66, 0
+at 0 0x115eb
+seer
+    wants resources 15 mercury, 10 gems
+    reward spell armageddon
+
+# seer's hut at 7, 40, 0
+at 0 0x12204
+seer
+    wants primary 10 attack, 10 defense
+    reward creatures 5 mighty_gorgon
+
+# monster at 42, 19, 0
+at 0 0x1228c
+monster 500 savage never_flees never_grows
+    identifier 438320300
+    message "Only for the strong shall we bow down.  Defeat us and we shall join you, but you must defeat all of us."
+
+# monster at 28, 19, 0
+at 0 0x1232d
+monster 200 savage never_flees
+    identifier 438320303
+    message "We are here to fight.  Are you going to fight or run away in fear?"
+
+at 0 0x1442c
+timed_events {
+    event "Opening" day 1 for all humans
+        message "Here in this land are a great many goblin tribes.  All the tribes in the region, save one, have chosen sides for the coming Festival of Life.  You must convince this last tribe to join your cause.  The problem is that there are three other Barbarian lords trying the same thing."
+}

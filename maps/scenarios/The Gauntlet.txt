@@ -1,0 +1,98 @@
+at 0 0x1d2
+victory standard
+
+at 0 0x1d3
+loss last_day 140
+
+at 0 0x227
+rumours {
+    rumour "Sixth lord has holy grail." "The fifth lord has the holy grail."
+    rumour "Dungeon Lord." "The Dungeon lord has allied with hoards of Beholders."
+    rumour "Last lord" "The only way to get to the triad of Inferno castles is to fly over the mountains."
+}
+
+# Pandora's box at 83, 66, 0
+at 0 0x340fb
+box
+    message "A horde of demons pop out of the box..some decide to join you, others decide to put you to the test."
+    guards 35 demon, 30 horned_demon
+    creatures 250 demon, 200 horned_demon
+
+# ocean bottle at 55, 1, 0
+at 0 0x35f98
+sign "A note in a bottle reads: \"Time waits for no man, especially you.  Now stop stalling and get back to work\".\n\nSigned,\nThe gauntlet overseers."
+
+# spell scroll at 102, 26, 0
+at 0 0x39f7c
+scroll water_walk
+    message "Water elementals form from the nearby watering hole.  They move to block you from getting the scroll, do you want to fight them?"
+    guards 40 water_elemental
+
+# event at 18, 83, 0
+at 0 0x3a497
+event for red, pink once
+    message "You come upon the ships captain waiting before his ship and he tells you that it would be a good idea to visit the tents to the northwest of this island (if you have not already).  "
+
+# sign at 8, 75, 0
+at 0 0x3a5b7
+sign "The Brown tent to the north is not a necessity.\n\nSigned,\nThe Gauntlet Overseers."
+
+# ocean bottle at 23, 81, 0
+at 0 0x3a809
+sign "The note in the bottle reads:  \"The small Island directly north is your first destination try not to tarry\"\n\nSigned,\nThe Gauntlet Overseers"
+
+# event at 3, 0, 0
+at 0 0x3ade7
+event for all once
+    message "An ominous voice speaks: \"Congratulations on getting through the first opponent, here is your reward\""
+    experience 2500
+    gives 3 mercury, 3 sulfur, 3 crystal, 3 gems, 4000 gold
+    creatures 45 greater_basilisk, 70 dragon_fly, 40 mighty_gorgon
+
+# event at 68, 16, 0
+at 0 0x3aeab
+event for all once
+    message "An ominous voice states: \"You have gotten past the third opponent, here is your reward\""
+    experience 4000
+    gives 3 mercury, 3 sulfur, 3 crystal, 3 gems, 5000 gold
+    creatures 50 scorpicore, 60 minotaur_king, 70 medusa_queen
+
+# event at 75, 52, 0
+at 0 0x3af79
+event for all once
+    message "An ominous voice states: \"You have gotten through the fourth opponent, good luck on the fifth.  Here is your reward\".  The voice does not sound so optimistic."
+    experience 7000
+    gives 5 mercury, 5 sulfur, 5 crystal, 5 gems, 10000 gold
+    primary 5 attack, 5 defense, 5 power, 5 knowledge
+    artifacts spellbinders_hat
+    creatures 45 archangel, 250 crusader, 600 marksman
+
+# sign at 74, 44, 0
+at 0 0x3b5fb
+sign "Go before the Hut of the Magi to get your last reward.\n\nSigned,\nThe Gauntlet Overseers"
+
+# sign at 83, 33, 0
+at 0 0x3d1e0
+sign "The scroll is the key to move across the water, see?\n\nSigned,\nThe Gauntlet Overseers"
+
+# town at 71, 19, 1
+at 0 0x3d75c
+town_events {
+    event "Comp bonus" day 1 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 8 wood, 6 mercury, 8 ore, 5 sulfur, 6 crystal, 6 gems, 6 gold
+        message "This is the computer bonus stuff."
+}
+
+# event at 30, 23, 1
+at 0 0x3e655
+event for all once
+    message "An ominous voice speaks: \"Congratulations on getting past your second opponent, here is your reward\""
+    experience 4000
+    gives 3 mercury, 3 sulfur, 3 crystal, 3 gems, 5000 gold
+    creatures 45 thunderbird, 40 ogre_mage, 70 orc_chieftain
+
+at 0 0x3ea9c
+timed_events {
+    event "Starting message." day 1 for red, pink humans
+        message "Welcome to  \"The Gauntlet\"; defeat the five lords allied against you before time runs out.  Good luck!"
+}

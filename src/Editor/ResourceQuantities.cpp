@@ -8,7 +8,7 @@
 #include "Editor/RawStream.h"
 #include "Editor/ResourceQuantities.h"
 
-void TResourceQuantities::set(TGameResourceType resourceType, int newQuantity)
+void TResourceQuantities::set(TGameResourceType resourceType, i32 newQuantity)
 {
     assert(resourceType >= 0 && resourceType < kNumGameResourceTypes);
     assert(newQuantity >= s_kMin && newQuantity <= s_kMax);
@@ -17,22 +17,22 @@ void TResourceQuantities::set(TGameResourceType resourceType, int newQuantity)
 
 TRawOStream& operator<<(TRawOStream& stream, const TResourceQuantities& quantities)
 {
-    for (unsigned int i = 0; i < kNumGameResourceTypes; i++)
-        stream << static_cast<long>(quantities.get(TGameResourceType(i)));
+    for (u32 i = 0; i < kNumGameResourceTypes; i++)
+        stream << static_cast<i32>(quantities.get(TGameResourceType(i)));
     return stream;
 }
 
 TRawIStream& operator>>(TRawIStream& stream, TResourceQuantities& quantities)
 {
-    for (unsigned int i = 0; i < kNumGameResourceTypes; i++) {
-        long quantity;
+    for (u32 i = 0; i < kNumGameResourceTypes; i++) {
+        i32 quantity;
         stream >> quantity;
         quantities.set(TGameResourceType(i), quantity);
     }
     return stream;
 }
 
-int TResourceQuantities::get(TGameResourceType resourceType) const
+i32 TResourceQuantities::get(TGameResourceType resourceType) const
 {
     assert(resourceType >= 0 && resourceType < kNumGameResourceTypes);
     return _m_quantities[resourceType];

@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_FLAGGABLEPROPSDLG_H
 #define HOMM3_EDITOR_FLAGGABLEPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class TFlaggableObject;
@@ -12,12 +13,12 @@ class TFlaggablePropsDlg : public CDialog {
 public:
     TFlaggablePropsDlg(CWnd* pParent, TFlaggableObject* pFlaggable);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_FLAGGABLE_PROPS };
-    int _m_owner;
+    i32 _m_owner;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);

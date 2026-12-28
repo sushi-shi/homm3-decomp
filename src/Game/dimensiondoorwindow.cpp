@@ -22,7 +22,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -32,14 +32,14 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
 
-int TDimensionDoorWindow::WindowHandler(message& msg)
+i32 TDimensionDoorWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -48,8 +48,8 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
         gpAdvManager->UpdateScreen();
     }
 
-    int mouseX = msg.mouseX;
-    int mouseY = msg.mouseY;
+    i32 mouseX = msg.mouseX;
+    i32 mouseY = msg.mouseY;
 
     bool exitFlag = false;
     switch (msg.id) {
@@ -88,6 +88,9 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: leaving the map does not forget the last tile. If the
+        // mouse comes back over the same tile, the pointer stays an arrow and
+        // a click does nothing.
         if (gpAdvManager->InMapArea(mouseX, mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;
@@ -123,7 +126,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-int TDimensionDoorWindow::ExitDialog(message& msg)
+i32 TDimensionDoorWindow::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
@@ -141,7 +144,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -151,14 +154,14 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
 
-int TSkuttleBoatWindow::WindowHandler(message& msg)
+i32 TSkuttleBoatWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -167,8 +170,8 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
         gpAdvManager->UpdateScreen();
     }
 
-    int mouseX = msg.mouseX;
-    int mouseY = msg.mouseY;
+    i32 mouseX = msg.mouseX;
+    i32 mouseY = msg.mouseY;
 
     BOOL exitFlag = FALSE;
     switch (msg.id) {
@@ -196,6 +199,8 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: as in Dimension Door, coming back over the same tile
+        // leaves the arrow and a click does nothing.
         if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;
@@ -231,7 +236,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-int TSkuttleBoatWindow::ExitDialog(message& msg)
+i32 TSkuttleBoatWindow::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;

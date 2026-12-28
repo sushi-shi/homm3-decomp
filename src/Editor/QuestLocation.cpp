@@ -7,6 +7,8 @@
 #include "terrain.h"
 
 #include <algorithm>
+#include <istream>
+#include <ostream>
 
 #include "mapformat.h"
 #include "Editor/MapEditorText.h"
@@ -17,7 +19,7 @@
 namespace {
 class TQuestWriter : private TQuest::TVisitor {
 public:
-    TQuestWriter(TRawOStream* pOStream, int version) : _m_pOStream(pOStream), _m_version(version) {}
+    TQuestWriter(TRawOStream* pOStream, i32 version) : _m_pOStream(pOStream), _m_version(version) {}
 
     void write(const TQuest* pQuest);
 
@@ -32,15 +34,15 @@ public:
     virtual void visit(const TQuestBelongToASpecificPlayer& quest);
 
 private:
-    void writeType(type_quest_type type) { *_m_pOStream << static_cast<signed char>(type); }
+    void writeType(type_quest_type type) { *_m_pOStream << static_cast<i8>(type); }
 
     TRawOStream* _m_pOStream;
-    int _m_version;
+    i32 _m_version;
 };
 
 class TQuestReader {
 public:
-    TQuestReader(TRawIStream* pIStream, int version) : _m_pIStream(pIStream), _m_version(version) {}
+    TQuestReader(TRawIStream* pIStream, i32 version) : _m_pIStream(pIStream), _m_version(version) {}
 
     std::auto_ptr<TQuest> read();
 
@@ -58,7 +60,7 @@ private:
     static TQuest* (TQuestReader::* const _s_apfnRead[kNumQuestTypes])();
 
     TRawIStream* _m_pIStream;
-    int _m_version;
+    i32 _m_version;
 };
 
 TQuest* (TQuestReader::* const TQuestReader::_s_apfnRead[kNumQuestTypes])() = {
@@ -86,14 +88,14 @@ void TQuestWriter::write(const TQuest* pQuest)
 void TQuestWriter::visit(const TQuestAchieveExperienceLevel& quest)
 {
     writeType(eQuestAchieveExperienceLevel);
-    *_m_pOStream << static_cast<unsigned int>(quest.getLevel());
+    *_m_pOStream << static_cast<u32>(quest.getLevel());
 }
 
 void TQuestWriter::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
     writeType(eQuestAchievePrimarySkillLevel);
-    for (int primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill)
-        *_m_pOStream << static_cast<signed char>(quest.getLevel(TPrimarySkill(primarySkill)));
+    for (i32 primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill)
+        *_m_pOStream << static_cast<i8>(quest.getLevel(TPrimarySkill(primarySkill)));
 }
 
 void TQuestWriter::visit(const TQuestDefeatHero& quest)
@@ -111,48 +113,48 @@ void TQuestWriter::visit(const TQuestDefeatMonster& quest)
 void TQuestWriter::visit(const TQuestBringArtifacts& quest)
 {
     writeType(eQuestBringArtifacts);
-    writeValue<unsigned char>(*_m_pOStream, quest.getArtifacts().size());
+    writeValue<u8>(*_m_pOStream, quest.getArtifacts().size());
     for (std::multiset<TArtifact>::const_iterator pArtifact = quest.getArtifacts().begin();
          pArtifact != quest.getArtifacts().end(); ++pArtifact)
         if (_m_version >= GAME_VERSION_AB)
-            writeValue<short>(*_m_pOStream, *pArtifact);
+            writeValue<i16>(*_m_pOStream, *pArtifact);
         else
-            writeValue<unsigned char>(*_m_pOStream, *pArtifact);
+            writeValue<u8>(*_m_pOStream, *pArtifact);
 }
 
 void TQuestWriter::visit(const TQuestBringCreatures& quest)
 {
     writeType(eQuestBringCreatures);
-    writeValue<unsigned char>(*_m_pOStream, quest.getCreatures().size());
+    writeValue<u8>(*_m_pOStream, quest.getCreatures().size());
     for (TQuestBringCreatures::TCreatures::const_iterator pCreature = quest.getCreatures().begin();
          pCreature != quest.getCreatures().end(); ++pCreature) {
-        writeValue<unsigned short>(*_m_pOStream, pCreature->first);
-        writeValue<unsigned short>(*_m_pOStream, pCreature->second);
+        writeValue<u16>(*_m_pOStream, pCreature->first);
+        writeValue<u16>(*_m_pOStream, pCreature->second);
     }
 }
 
 void TQuestWriter::visit(const TQuestBringResources& quest)
 {
     writeType(eQuestBringResources);
-    for (int type = 0; type < kNumGameResourceTypes; ++type)
+    for (i32 type = 0; type < kNumGameResourceTypes; ++type)
         *_m_pOStream << quest.getQuantity(TGameResourceType(type));
 }
 
 void TQuestWriter::visit(const TQuestBeASpecificHero& quest)
 {
     writeType(eQuestBeASpecificHero);
-    *_m_pOStream << static_cast<unsigned char>(quest.getHeroID());
+    *_m_pOStream << static_cast<u8>(quest.getHeroID());
 }
 
 void TQuestWriter::visit(const TQuestBelongToASpecificPlayer& quest)
 {
     writeType(eQuestBelongToASpecificPlayer);
-    *_m_pOStream << static_cast<unsigned char>(quest.getPlayer());
+    *_m_pOStream << static_cast<u8>(quest.getPlayer());
 }
 
 std::auto_ptr<TQuest> TQuestReader::read()
 {
-    signed char type;
+    i8 type;
     *_m_pIStream >> type;
     type_quest_type questType = type_quest_type(type);
     if (questType == eQuestNone)
@@ -165,16 +167,16 @@ std::auto_ptr<TQuest> TQuestReader::read()
 
 TQuest* TQuestReader::readAchieveExperienceLevel()
 {
-    unsigned int level;
+    u32 level;
     *_m_pIStream >> level;
     return new TQuestAchieveExperienceLevel(level);
 }
 
 TQuest* TQuestReader::readAchievePrimarySkillLevel()
 {
-    TArray<int, kNumPrimarySkills> aLevel;
-    for (int primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill) {
-        signed char level;
+    TArray<i32, kNumPrimarySkills> aLevel;
+    for (i32 primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill) {
+        i8 level;
         *_m_pIStream >> level;
         aLevel[primarySkill] = level;
     }
@@ -183,28 +185,28 @@ TQuest* TQuestReader::readAchievePrimarySkillLevel()
 
 TQuest* TQuestReader::readDefeatHero()
 {
-    unsigned int heroLinkID;
+    u32 heroLinkID;
     *_m_pIStream >> heroLinkID;
     return new TQuestDefeatHero(heroLinkID);
 }
 
 TQuest* TQuestReader::readDefeatMonster()
 {
-    unsigned int monsterLinkID;
+    u32 monsterLinkID;
     *_m_pIStream >> monsterLinkID;
     return new TQuestDefeatMonster(monsterLinkID);
 }
 
 TQuest* TQuestReader::readBringArtifacts()
 {
-    unsigned int numArtifacts = readValue<unsigned char>(*_m_pIStream);
+    u32 numArtifacts = readValue<u8>(*_m_pIStream);
     std::multiset<TArtifact> artifacts;
     for (; numArtifacts > 0; --numArtifacts) {
-        int artifact;
+        i32 artifact;
         if (_m_version >= MAP_FORMAT_ARMAGEDDONS_BLADE)
-            artifact = readValue<short>(*_m_pIStream);
+            artifact = readValue<i16>(*_m_pIStream);
         else
-            artifact = readValue<unsigned char>(*_m_pIStream);
+            artifact = readValue<u8>(*_m_pIStream);
         artifacts.insert(TArtifact(artifact));
     }
     return new TQuestBringArtifacts(artifacts);
@@ -212,21 +214,21 @@ TQuest* TQuestReader::readBringArtifacts()
 
 TQuest* TQuestReader::readBringCreatures()
 {
-    unsigned int numCreatures = readValue<unsigned char>(*_m_pIStream);
+    u32 numCreatures = readValue<u8>(*_m_pIStream);
     TQuestBringCreatures::TCreatures creatures;
-    for (unsigned int i = 0; i < numCreatures; ++i) {
-        TCreatureType type = TCreatureType(readValue<unsigned short>(*_m_pIStream));
-        int& quantity = creatures[type];
-        quantity = readValue<unsigned short>(*_m_pIStream);
+    for (u32 i = 0; i < numCreatures; ++i) {
+        TCreatureType type = TCreatureType(readValue<u16>(*_m_pIStream));
+        i32& quantity = creatures[type];
+        quantity = readValue<u16>(*_m_pIStream);
     }
     return new TQuestBringCreatures(creatures);
 }
 
 TQuest* TQuestReader::readBringResources()
 {
-    TArray<unsigned int, kNumGameResourceTypes> aQuantity;
-    for (int type = 0; type < kNumGameResourceTypes; ++type) {
-        unsigned int quantity;
+    TArray<u32, kNumGameResourceTypes> aQuantity;
+    for (i32 type = 0; type < kNumGameResourceTypes; ++type) {
+        u32 quantity;
         *_m_pIStream >> quantity;
         aQuantity[type] = quantity;
     }
@@ -235,15 +237,15 @@ TQuest* TQuestReader::readBringResources()
 
 TQuest* TQuestReader::readBeASpecificHero()
 {
-    unsigned char value;
+    u8 value;
     *_m_pIStream >> value;
-    int heroID = value;
+    i32 heroID = value;
     return new TQuestBeASpecificHero(heroID);
 }
 
 TQuest* TQuestReader::readBelongToASpecificPlayer()
 {
-    unsigned char value;
+    u8 value;
     *_m_pIStream >> value;
     TPlayer player = TPlayer(value);
     return new TQuestBelongToASpecificPlayer(player);
@@ -253,7 +255,7 @@ TQuestLocation::TQuestLocation(const TObjectType& objType) : TGameObject(objType
 {
 }
 
-TQuestLocation::TQuestLocation(const TObjectType& objType, TRawIStream* pIStream, int version)
+TQuestLocation::TQuestLocation(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
     read(pIStream, version);
@@ -280,27 +282,27 @@ void TQuestLocation::clearQuest()
     resetQuestTerms();
 }
 
-void TQuestLocation::setDeadline(int newDeadline)
+void TQuestLocation::setDeadline(i32 newDeadline)
 {
     _m_deadline = newDeadline;
 }
 
-void TQuestLocation::setMessage(unsigned int i, const std::string& newMessage)
+void TQuestLocation::setMessage(u32 i, const std::string& newMessage)
 {
     _m_aMessage[i] = newMessage;
 }
 
-void TQuestLocation::read(TRawIStream* pIStream, int version)
+void TQuestLocation::read(TRawIStream* pIStream, i32 version)
 {
     TQuestReader reader(pIStream, version);
     _m_pQuest = reader.read();
     if (_m_pQuest.get() != NULL) {
-        long deadline;
+        i32 deadline;
         *pIStream >> deadline;
         _m_deadline = deadline;
         if (version >= MAP_FORMAT_QUEST_MESSAGES) {
             std::string message;
-            for (unsigned int i = 0; i < s_kNumMessages; ++i) {
+            for (u32 i = 0; i < s_kNumMessages; ++i) {
                 *pIStream >> message;
                 _m_aMessage[i] = message;
             }
@@ -311,7 +313,7 @@ void TQuestLocation::read(TRawIStream* pIStream, int version)
         }
     } else {
         _m_deadline = QUEST_NO_DEADLINE;
-        for (unsigned int i = 0; i < s_kNumMessages; ++i)
+        for (u32 i = 0; i < s_kNumMessages; ++i)
             _m_aMessage[i] = std::string();
     }
 }
@@ -322,7 +324,7 @@ void TQuestLocation::importText(std::istream* pIStream, EGameVersion version)
     getline(*pIStream, line);
     if (line != std::string(kMessageStr) + ':')
         throw TImportTextFailure();
-    for (unsigned int i = 0; i < s_kNumMessages; ++i)
+    for (u32 i = 0; i < s_kNumMessages; ++i)
         if (!_m_aMessage[i].empty()) {
             getline(*pIStream, line);
             replace(line.begin(), line.end(), '\t', '\n');
@@ -330,18 +332,18 @@ void TQuestLocation::importText(std::istream* pIStream, EGameVersion version)
         }
 }
 
-const std::string& TQuestLocation::getMessage(unsigned int i) const
+const std::string& TQuestLocation::getMessage(u32 i) const
 {
     return _m_aMessage[i];
 }
 
-void TQuestLocation::write(TRawOStream* pOStream, int version) const
+void TQuestLocation::write(TRawOStream* pOStream, i32 version) const
 {
     TQuestWriter writer(pOStream, version);
     writer.write(getPQuest());
     if (getPQuest() != NULL) {
-        *pOStream << static_cast<long>(_m_deadline);
-        for (unsigned int i = 0; i < s_kNumMessages; ++i)
+        *pOStream << static_cast<i32>(_m_deadline);
+        for (u32 i = 0; i < s_kNumMessages; ++i)
             *pOStream << _m_aMessage[i];
     }
 }
@@ -354,7 +356,7 @@ bool TQuestLocation::isCustomized() const
 bool TQuestLocation::hasText() const
 {
     if (getPQuest() != NULL)
-        for (unsigned int i = 0; i < s_kNumMessages; ++i)
+        for (u32 i = 0; i < s_kNumMessages; ++i)
             if (!_m_aMessage[i].empty())
                 return true;
     return false;
@@ -363,7 +365,7 @@ bool TQuestLocation::hasText() const
 void TQuestLocation::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     *pOStream << kMessageStr << ':' << '\n';
-    for (unsigned int i = 0; i < s_kNumMessages; ++i)
+    for (u32 i = 0; i < s_kNumMessages; ++i)
         if (!_m_aMessage[i].empty()) {
             std::string message = _m_aMessage[i];
             replace(message.begin(), message.end(), '\n', '\t');
@@ -375,6 +377,6 @@ void TQuestLocation::exportText(std::ostream* pOStream, EGameVersion version) co
 void TQuestLocation::resetQuestTerms()
 {
     _m_deadline = QUEST_NO_DEADLINE;
-    for (unsigned int i = 0; i < s_kNumMessages; ++i)
+    for (u32 i = 0; i < s_kNumMessages; ++i)
         _m_aMessage[i] = std::string();
 }

@@ -43,21 +43,21 @@ BOOL TMapSpecsArtifactsPage::OnInitDialog()
     _m_artifactsList.GetClientRect(&rect);
     _m_artifactsList.SetColumnWidth(rect.Width() / 2);
     EGameVersion version = _m_newMap.getVersion();
-    int numArtifacts;
+    i32 numArtifacts;
     if (version >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
     else
         numArtifacts = version >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
-            int index = _m_artifactsList.AddString(akArtifactTraits[artifact].m_name);
+            i32 index = _m_artifactsList.AddString(akArtifactTraits[artifact].m_name);
             _m_artifactsList.SetItemData(index, artifact);
             _m_artifactsList.SetCheck(index, !_m_disabledArtifacts[artifact]);
         }
     }
     if (version < GAME_VERSION_AB) {
-        int count = _m_artifactsList.GetCount();
-        for (int index = 0; index < count; index++)
+        i32 count = _m_artifactsList.GetCount();
+        for (i32 index = 0; index < count; index++)
             _m_artifactsList.Enable(index, FALSE);
     }
     return TRUE;
@@ -74,14 +74,14 @@ void TMapSpecsArtifactsPage::OnOK()
 // the next row after it (wrapping to the first) is checked again.
 void TMapSpecsArtifactsPage::OnCheckChangeArtifactsList()
 {
-    int index = _m_artifactsList.GetCaretIndex();
+    i32 index = _m_artifactsList.GetCaretIndex();
     _m_disabledArtifacts[_m_artifactsList.GetItemData(index)] = !_m_artifactsList.GetCheck(index);
-    for (int artifact = 0; artifact < kNumArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < kNumArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)
             && !_m_disabledArtifacts[artifact])
             return;
     }
-    int nextIndex = index + 1 < _m_artifactsList.GetCount() ? index + 1 : 0;
+    i32 nextIndex = index + 1 < _m_artifactsList.GetCount() ? index + 1 : 0;
     _m_disabledArtifacts.set(_m_artifactsList.GetItemData(nextIndex), false);
     _m_artifactsList.SetCheck(nextIndex, BST_CHECKED);
 }

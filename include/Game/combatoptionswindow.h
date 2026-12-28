@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATOPTIONSWINDOW_H
 #define HOMM3_COMBATOPTIONSWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -68,7 +69,7 @@ public:
     };
 
 private:
-    static int CombatOptionsWindowHandler(message& msg);
+    static i32 CombatOptionsWindowHandler(message& msg);
     void HighlightMusicVolume();
     void HighlightEffectsVolume();
     void HighlightMusicType();
@@ -81,7 +82,7 @@ private:
 
     // The constructor leaves this pointer untouched.
     textWidget* RolloverWidget;
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gCombatOptionsHelp[39];

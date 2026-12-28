@@ -51,12 +51,12 @@ bool TEventPropsSheet::wasModified() const
 BEGIN_MESSAGE_MAP(TEventPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TEventPropsSheet::DoModal()
+i32 TEventPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_pEvent->setMessage(_m_pGeneralPage->getMessage());
-        for (unsigned int player = 0; player < kNumPlayers; player++)
+        for (u32 player = 0; player < kNumPlayers; player++)
             _m_pEvent->setBAllowPlayer(TPlayer(player), _m_pGeneralPage->getBAllowPlayer(TPlayer(player)));
         _m_pEvent->setBAllowComputer(_m_pGeneralPage->getBAllowComputer());
         _m_pEvent->setBCancelAfterVisit(_m_pGeneralPage->getBCancelAfterVisit());

@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 
+#include "fixed_ints.h"
 #include "Editor/Array.h"
 #include "Editor/GameObject.h"
 #include "Editor/Quest.h"
@@ -16,11 +17,11 @@ public:
     enum { s_kNumMessages = 3 };
 
     TQuestLocation(const TObjectType& objType);
-    TQuestLocation(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TQuestLocation(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     TQuestLocation(const TQuestLocation& other);
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
     virtual bool hasText() const;
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -32,17 +33,17 @@ public:
     void setQuest(std::auto_ptr<TQuest> pQuest);
     // No quest, and no deadline or messages.
     void clearQuest();
-    int getDeadline() const { return _m_deadline; }
-    void setDeadline(int newDeadline);
-    const std::string& getMessage(unsigned int i) const;
-    void setMessage(unsigned int i, const std::string& newMessage);
+    i32 getDeadline() const { return _m_deadline; }
+    void setDeadline(i32 newDeadline);
+    const std::string& getMessage(u32 i) const;
+    void setMessage(u32 i, const std::string& newMessage);
 
 protected:
-    void read(TRawIStream* pIStream, int version);
+    void read(TRawIStream* pIStream, i32 version);
 
 private:
     std::auto_ptr<TQuest> _m_pQuest;
-    int _m_deadline;
+    i32 _m_deadline;
     TArray<std::string, s_kNumMessages> _m_aMessage;
 };
 

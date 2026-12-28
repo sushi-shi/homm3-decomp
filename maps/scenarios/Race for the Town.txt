@@ -1,0 +1,83 @@
+at 0 0x1a0
+victory capture_town at 12, 62, 0 computers
+
+at 0 0x1a6
+loss standard
+
+at 0 0x1ff
+rumours {}
+
+# seer's hut at 21, 36, 0
+at 0 0x1035b
+seer
+    wants artifacts talisman_of_mana
+    reward creatures 35 centaur_captain
+
+# Pandora's box at 37, 49, 0
+at 0 0x105a7
+box
+    creatures 25 beholder
+
+# seer's hut at 45, 37, 0
+at 0 0x106f1
+seer
+    wants artifacts still_eye_of_the_dragon
+    reward creatures 10 cavalier
+
+# Pandora's box at 22, 11, 0
+at 0 0x1072d
+box
+    creatures 30 monk
+
+# Pandora's box at 25, 8, 0
+at 0 0x10784
+box
+    spells implosion, earth_elemental, town_portal, meteor_shower, resurrection, sorrow, force_field, earthquake, prot_from_earth, anti_magic, animate_dead, visions, quicksand, death_ripple, view_earth, magic_arrow, shield, stone_skin, slow
+
+# Pandora's box at 2, 48, 0
+at 0 0x10890
+box
+    experience 15000
+
+# seer's hut at 52, 27, 0
+at 0 0x10919
+seer
+    wants artifacts speculum
+    reward creatures 50 rogue
+
+# seer's hut at 37, 1, 0
+at 0 0x10e83
+seer
+    wants artifacts collar_of_conjuring
+    reward resource 20000 gold
+
+# Pandora's box at 53, 14, 0
+at 0 0x110f6
+box
+    experience 10001
+
+# seer's hut at 64, 16, 0
+at 0 0x11226
+seer
+    wants artifacts bird_of_perception
+    reward creatures 15 troll
+
+# seer's hut at 59, 21, 0
+at 0 0x1128a
+seer
+    wants artifacts pendant_of_life
+    reward experience 15000
+
+# Pandora's box at 8, 36, 0
+at 0 0x128ae
+box
+    creatures 15 troll
+
+# seer's hut at 44, 4, 0
+at 0 0x139b1
+seer
+    wants artifacts pendant_of_dispassion
+    reward experience 20000
+
+at 0 0x13de2
+timed_events {}

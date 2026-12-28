@@ -1,0 +1,47 @@
+at 0 0xf7
+victory defeat_monster at 63, 42, 0 computers
+
+at 0 0xfd
+loss last_day 112
+
+at 0 0x130
+rumours {
+    rumour "Angels help?" "Some angels live in a canyon nearby, maybe they will help in the fight against the devils? "
+}
+
+# event at 39, 64, 0
+at 0 0x181d7
+event for all once
+    message "Uh oh... devil tracks in the grass, looks like some of the beasts have already made it over."
+
+# event at 0, 27, 0
+at 0 0x1836f
+event for all once
+    message "An old man hobbles up to you saying that he's hungry.  After you give him some food he tells you that there are angels in this canyon that you may wish to seek for assistance."
+
+# monster at 63, 42, 0
+at 0 0x186e4
+monster 40 savage never_flees never_grows
+    message "Memphos and his horde spot your army and gleefully attack.  This is it, defeat Memphos and the land is saved!"
+
+# sign at 66, 22, 0
+at 0 0x189d6
+sign "\"A tribute to the dead\""
+
+# monster at 5, 25, 0
+at 0 0x19133
+monster 20 compliant never_flees never_grows
+    message "The angels have decided to aid you in your fight against the devils."
+
+# event at 36, 27, 0
+at 0 0x19d34
+event for all once
+    message "Devil tracks abound in this area.  It looks like they are scouting the coast."
+
+at 0 0x1e7f6
+timed_events {
+    event "First warning." day 1 for all humans
+        message "Elven scouts tell you that it will take about four months for the devils to amass enough troops to cross over.  You need to take out Memphos to stop this from happening."
+    event "Time limit warning," day 88 for all humans
+        message "The shadow of the devils creeps closer.  You do not have much time left to defeat Memphos and save this land."
+}

@@ -18,9 +18,9 @@ using namespace std;
 // The edit, spin and give radio of each resource; the take radio follows
 // the give radio in its group.
 struct TResourceControlIDs {
-    int m_editID;
-    int m_spinID;
-    int m_giveRadioID;
+    i32 m_editID;
+    i32 m_spinID;
+    i32 m_giveRadioID;
 };
 
 static const TResourceControlIDs g_resourceQuantityControlIds[kNumGameResourceTypes] = {
@@ -42,7 +42,7 @@ TResourceQuantitiesDlg::TResourceQuantitiesDlg(const TResourceQuantities& resour
 
 void TResourceQuantitiesDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int i = 0; i < kNumGameResourceTypes; i++) {
+    for (u32 i = 0; i < kNumGameResourceTypes; i++) {
         DDX_Control(pDX, g_resourceQuantityControlIds[i].m_editID, _m_aControls[i].m_edit);
         DDX_Control(pDX, g_resourceQuantityControlIds[i].m_spinID, _m_aControls[i].m_spin);
         DDX_Radio(pDX, g_resourceQuantityControlIds[i].m_giveRadioID, _m_aControls[i].m_take);
@@ -77,13 +77,13 @@ BOOL TResourceQuantitiesDlg::OnInitDialog()
     GetDlgItem(IDC_RESOURCE7_TAKE_RADIO)->SetWindowText(SResourceQuantitiesDlgText::kTakeRadioStr);
     _m_bModified = false;
     _m_resourceQuantities = _m_originalQuantities;
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++)
         _m_aControls[type].m_take = _m_resourceQuantities.get(TGameResourceType(type)) < 0;
     CDialog::OnInitDialog();
     for (type = 0; type < kNumGameResourceTypes; type++) {
         _m_aControls[type].m_edit.LimitText(TDigits<TResourceQuantities::s_kMax>::getDigits());
-        int quantity = _m_resourceQuantities.get(TGameResourceType(type));
+        i32 quantity = _m_resourceQuantities.get(TGameResourceType(type));
         if (quantity < 0)
             quantity = -quantity;
         CString text;
@@ -98,8 +98,8 @@ BOOL TResourceQuantitiesDlg::OnInitDialog()
 void TResourceQuantitiesDlg::OnOK()
 {
     CDialog::OnOK();
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
-        int quantity = 0;
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
+        i32 quantity = 0;
         CString text;
         _m_aControls[type].m_edit.GetWindowText(text);
         sscanf(text, "%d", &quantity);

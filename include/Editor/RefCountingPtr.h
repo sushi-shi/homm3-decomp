@@ -18,6 +18,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 // The count and the object.
@@ -26,7 +27,7 @@ struct TRefCountingWrapper {
     TRefCountingWrapper() : m_refCnt(1) {}
     TRefCountingWrapper(const T& object) : m_refCnt(1), m_object(object) {}
 
-    unsigned int m_refCnt;
+    u32 m_refCnt;
     T m_object;
 };
 
@@ -135,7 +136,7 @@ private:
     struct _TWrapper {
         _TWrapper(std::auto_ptr<T> pObject) : m_refCnt(1), m_pObject(pObject) {}
 
-        unsigned int m_refCnt;
+        u32 m_refCnt;
         std::auto_ptr<T> m_pObject;
     };
 

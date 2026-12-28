@@ -1,0 +1,148 @@
+at 0 0x1bf
+victory standard
+
+at 0 0x1c0
+loss standard
+
+at 0 0x219
+rumours {}
+
+# town at 6, 9, 0
+at 0 0xccb2
+town_events {
+    event "a" day 5 every 7 for red, tan, green, teal, pink computers
+        message "a"
+        grows 25 dwelling_1, 5 dwelling_5, 3 dwelling_6, 1 dwelling_7
+}
+
+# town at 21, 35, 0
+at 0 0xcd42
+town_events {
+    event "a" day 6 every 7 for red, tan, green, teal, pink computers
+        gives 5 wood, 2 mercury, 5 ore, 2 sulfur, 2 crystal, 2 gems, 10000 gold
+        message "a"
+        grows 25 dwelling_1, 5 dwelling_5, 3 dwelling_6, 1 dwelling_7
+}
+
+# monster at 16, 59, 0
+at 0 0xefc2
+monster 0 savage
+    identifier 1932877714
+    message "Lord Ranaine has placed us here so we can fend off intruders like you.  Prepare to die, you scum.  No one can take this land!"
+
+# monster at 11, 22, 0
+at 0 0xf169
+monster 0 savage
+    identifier 1932877728
+    message "Lord Ranaine has placed us here so we can fend off intruders like you.  Prepare to die, you scum.  No one can take this land!"
+
+# town at 8, 67, 0
+at 0 0x10419
+town_events {
+    event "a" day 4 every 7 for red, tan, green, teal, pink computers
+        message "a"
+        grows 25 dwelling_1, 5 dwelling_5, 3 dwelling_6, 1 dwelling_7
+}
+
+# event at 31, 33, 0
+at 0 0x10a58
+event for blue, tan, green, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Moncien sends his regards.  He hopes you die quickly, but there is no way you will die honorably, for such scum as yourself cannot possibly understand honor.  Prepare to die!\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    morale 2
+
+# event at 43, 21, 0
+at 0 0x10bc6
+event for blue, tan, green, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Ranaine would appreciate it if you would surrender at this point.  No, you say?  Then you must surely have a death wish.  We hope the gods are kinder to you in the next life than they have been in this life."
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    experience 1000
+
+# event at 17, 17, 0
+at 0 0x10d54
+event for blue, tan, green, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Lenwin wishes for you to die quickly so he can be crowned Emperor.  Please oblige us so we can go home and serve the new Emperor.\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    luck 2
+
+# event at 67, 21, 0
+at 0 0x10e95
+event for tan, green, purple, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Ranaine would appreciate it if you would surrender at this point.  No, you say?  Then you must surely have a death wish.  We hope the gods are kinder to you in the next life than they have been in this life."
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    experience 1000
+
+# event at 50, 36, 0
+at 0 0x11023
+event for tan, green, purple, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Moncien sends his regards.  He hopes you die quickly, but there is no way you will die honorably, for such scum as yourself cannot possibly understand honor.  Prepare to die!\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    morale 2
+
+# event at 63, 16, 0
+at 0 0x11191
+event for tan, green, purple, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Lenwin wishes for you to die quickly so he can be crowned Emperor.  Please oblige us so we can go home and serve the new Emperor.\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    luck 2
+
+# event at 34, 71, 0
+at 0 0x112d2
+event for tan, green, orange, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Ranaine would appreciate it if you would surrender at this point.  No, you say?  Then you must surely have a death wish.  We hope the gods are kinder to you in the next life than they have been in this life."
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    experience 1000
+
+# event at 37, 55, 0
+at 0 0x11460
+event for tan, green, orange, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Lenwin wishes for you to die quickly so he can be crowned Emperor.  Please oblige us so we can go home and serve the new Emperor.\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    luck 2
+
+# event at 66, 52, 0
+at 0 0x117df
+event for tan, green, orange, teal, pink once
+    message "From out of nowhere spring several men, all ready for a fight.  They say, \"Lord Moncien sends his regards.  He hopes you die quickly, but there is no way you will die honorably, for such scum as yourself cannot possibly understand honor.  Prepare to die!\""
+    guards 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier, 5 halberdier
+    morale 2
+
+at 0 0x11941
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Not long ago you and the Emperor announced that he was going to pay a visit to one of the lords within his lands.  The four lords became very excited, for they knew that this could only mean that the reclusive and heirless Emperor wished to choose a successor.  Eager to prove that they were mighty enough to rule the land, each of the lords immediately declared war on one another.  You must defeat the other lords so that the Emperor will choose you to visit."
+    event "Blue Banner" day 4 for blue, tan, green, teal, pink humans
+        message "You stride forward under the blue banner to conquer your enemies and secure the throne for yourself.  It is obvious you are the best choice of the four because you survive in the harshest of climates, and your lands flourish even greater than those who have more fertile lands.  There is no doubt in your mind that you can just as easily beat the other three lords in battle."
+    event "Orange Banner" day 4 for tan, green, orange, teal, pink humans
+        message "The area you hold is one of the largest in the land.  With such abundant resources at your disposal, you are confident you can quickly build a great army, smash the weaker lords and show the Emperor your worth."
+    event "Purple Banner" day 4 for tan, green, purple, teal, pink humans
+        message "The land here is rough, hardening your army into mighty warriors.  With the harsh landscape to your advantage, you will easily roll over the weaklings from the softer lands, seize their castles, and perhaps turn one or two into a vacation home for spending some time with the family."
+    event "Blue Banner - 2" day 16 for blue, tan, green, teal, pink humans
+        message "Reports from the front lines have come back.  Lord Moncien carries the orange banner, proving he is not manly enough to become Emperor.  The purple banner, used by Lord Lenwin, is such an arrogant color for one who will not rule.  Lord Ranaine flies the red color, perhaps because of his bloodthirsty ways.  Now there is a man I can respect!  But the tactics of all three are sloppy, and do not seem to know which way to send their troops.  It shall be easy to trap them and take their castles."
+    event "Orange Banner - 2" day 16 for tan, green, orange, teal, pink humans
+        message "Reports from the front lines have come back.  Lord Ellant flies the Blue banner, obviously from sitting on that iceberg he calls a home for too long.  The purple banner, used by Lord Lenwin, is such an arrogant color for one who will not rule.  Lord Ranaine flies the red color, perhaps because of his bloodthirsty ways.  Now there is a man I can respect!  But the tactics of all three are sloppy, and do not seem to know which way to send their troops.  It shall be easy to trap them and take their castles."
+    event "Purple Banner - 2" day 16 for tan, green, purple, teal, pink humans
+        message "Reports from the front lines have come back.  Lord Ellant flies the Blue banner, obviously from sitting on that iceberg he calls a home for too long.  Lord Moncien carries the orange banner, proving he is not manly enough to become Emperor.  Is his banner Orange because he couldn't find any yellow?  Lord Ranaine flies the red color, perhaps because of his bloodthirsty ways.  Now there is a man I can respect!  But the tactics of all three are sloppy, and do not seem to know which way to send their troops.  It shall be easy to trap them and take their castles."
+    event "Blue Banner - 3" day 26 for blue, tan, green, teal, pink humans
+        message "A spy from Lord Lenwin's forces was caught in your castle.  He is immediately tortured, but the dungeon master is overzealous, and the spy dies before telling anything you need to hear.  Still wanting to put the captured spy to some use, you send his dismembered parts back to Lord Lenwin.  Your messenger later reports when Lord Lenwin opened the package, he staggered back in shock while his wife cried out, \"My brother!\"  You are now quite satisfied Lord Lenwin understands well your resolve to claim the thrown."
+    event "Orange Banner - 3" day 26 for tan, green, orange, teal, pink humans
+        message "A spy from Lord Lenwin's forces was caught in your castle.  He is immediately tortured, but the dungeon master is overzealous, and the spy dies before telling anything you need to hear.  Still wanting to put the captured spy to some use, you send his dismembered parts back to Lord Lenwin.  Your messenger later reports when Lord Lenwin opened the package, he fell to his knees and cried out, \"My brother!\"  You are now quite satisfied Lord Lenwin understands well your resolve to claim the thrown."
+    event "Purple Banner - 3" day 26 for tan, green, purple, teal, pink humans
+        gives 2 mercury, 2 sulfur, 2 crystal, 2 gems, 2000 gold
+        message "In just two days you have lost your two brothers and your wife's brother.  Lord Ranaine and Lord Moncien were both caught by Lord Ellant, tortured, dismembered and delivered to your castle.  You resolve to avenge their deaths by tearing your enemies limb from limb and sacrifice their remains to the god of war.  You humbly pray for good fortune, and the god smiles upon you, for you receive a gift."
+    event "Blue Banner - 4" day 37 for blue, tan, green, teal, pink humans
+        message "A large package arrived today, postmarked from your mother.  Suspicious, you place the package in a clearing and open it from a distance.  The package explodes once it is exposed to air - a magical burst obviously meant to destroy you.  Well, it was a poor attempt on your life.  Your mother died a few years ago, and the incident reminds you it's time to put new flowers on her grave."
+    event "Purple Banner - 4" day 37 for tan, green, orange, teal, pink humans
+        message "To avenge your loss, you have sent out three exploding devices to your enemies.  With any luck they will be killed and this war will end swiftly.  After all, you do want to be named the next Emperor and get the throne as quickly as possible.  Satisfied your vengeance will soon be complete, you visit the graves of your lost loved ones and pray that your enemies' deaths will not be too painless."
+    event "Orange Banner - 4" day 37 for tan, green, purple, teal, pink humans
+        message "Today a package came postmarked from your mother.  Mmmm, that can mean only one thing - cookies!  And maybe some warm socks for conquering that cursed land to the north that's always under six feet of ice and snow.  Eager to open the package, one of your apprentices rushes forward and knocks the box out of the window.  As it arches through the air, the box opens and explodes.  You guess Mom was pretty ticked off about you forgetting Mother's Day this year!  Or perhaps Lord Lenwin was upset that you killed a family member."
+    event "Blue Banner - 5" day 51 for blue, tan, green, teal, pink humans computers
+        gives -5000 gold
+        message "The Emperor will soon be here, and you've got to get the place looking presentable.  After all, he'll be announcing your coronation date!  You'll need food, wine, wenches and lots of party supplies.  The servants quickly prepare for the impending party, arranging for entertainment, cooks and other needs for the festivities.  Even a tailor has been brought in from afar to make the outfit you will be wearing when the Emperor arrives.  Everything must be perfect, and that means spending large amounts of money."
+    event "Orange Banner - 5" day 51 for tan, green, orange, teal, pink humans computers
+        gives -5000 gold
+        message "The Emperor will soon be here, and you've got to get the place looking presentable.  After all, he'll be announcing your coronation date!  You'll need food, wine, wenches and lots of party supplies.  The servants quickly prepare for the impending party, arranging for entertainment, cooks and other needs for the festivities.  Even a tailor has been brought in from afar to make the outfit you will be wearing when the Emperor arrives.  Everything must be perfect, and that means spending large amounts of money."
+    event "Purple Banner - 5" day 51 for tan, green, purple, teal, pink humans computers
+        gives -5000 gold
+        message "The Emperor will soon be here, and you've got to get the place looking presentable.  After all, he'll be announcing your coronation date!  You'll need food, wine, wenches and lots of party supplies.  The servants quickly prepare for the impending party, arranging for entertainment, cooks and other needs for the festivities.  Even a tailor has been brought in from afar to make the outfit you will be wearing when the Emperor arrives.  Everything must be perfect, and that means spending large amounts of money."
+}

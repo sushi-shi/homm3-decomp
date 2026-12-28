@@ -1,0 +1,56 @@
+at 0 0x1bf
+victory standard
+
+at 0 0x1c0
+loss standard
+
+at 0 0x219
+rumours {}
+
+# seer's hut at 18, 8, 0
+at 0 0x929e
+seer
+    wants artifacts dragon_wing_tabard
+    reward spell clone
+
+# quest guard at 32, 31, 0
+at 0 0x9475
+quest_guard
+    wants artifacts lions_shield_of_courage
+
+# seer's hut at 21, 34, 0
+at 0 0x9586
+seer
+    wants artifacts collar_of_conjuring
+    reward experience 20000
+
+# quest guard at 20, 30, 0
+at 0 0x95b9
+quest_guard
+    wants resources 5000 gold
+
+# Pandora's box at 26, 14, 0
+at 0 0xa03b
+box
+    experience 15000
+
+# Pandora's box at 9, 23, 0
+at 0 0xa13e
+box
+    creatures 20 zealot
+
+# quest guard at 20, 17, 0
+at 0 0xa411
+quest_guard
+    wants level 8
+
+# Pandora's box at 25, 11, 1
+at 0 0xaa7e
+box
+    experience 10000
+
+at 0 0xb9fc
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "Shortly after dubbing you his court investigator, King Milner III has sent you on errand to the Shireton.  As you know, The Shireton is the most dangerous region in the kingdom.  It is the sentinel land standing guard against the terrors of the underworld, and the only realm haunted by the presence of subterranean gates, which loom as gaping bridges between the two worlds.\n\nA rumor of unholy union, of foul deed and dark intents, has reached the King.  The two lords of Shireton, the Guardians as they are called, are rumored to have sided with the denizens of The Underworld against the King.  You must go and confirm this vile rumor.  If true, you must bring about the destruction of the Guardians and venture into the deep of the underworld to end the ever-present threat from below."
+}

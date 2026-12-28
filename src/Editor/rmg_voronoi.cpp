@@ -17,9 +17,9 @@
 #include "rmg.h"
 
 // The vector's length, rounded down.
-int type_2d_vector::length() const
+i32 type_2d_vector::length() const
 {
-    return static_cast<int>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
+    return static_cast<i32>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
 }
 
 // A new edge between two sites: this half runs from the first site, and
@@ -97,7 +97,7 @@ void type_edge::rotate()
 
 // Twice the signed area of the triangle. On the map, y grows down,
 // so a positive value looks clockwise.
-static int getRmgPointOrientation(type_2d_point first, type_2d_point second, type_2d_point third)
+static i32 getRmgPointOrientation(type_2d_point first, type_2d_point second, type_2d_point third)
 {
     return (second.m_x - first.m_x) * (third.m_y - first.m_y)
         - (second.m_y - first.m_y) * (third.m_x - first.m_x);
@@ -115,7 +115,7 @@ bool type_edge::point_is_right(type_2d_point point) const
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
 
-static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
+static i32 getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 {
     return (first.m_x - second.m_x) * (first.m_x - second.m_x)
         + (first.m_y - second.m_y) * (first.m_y - second.m_y);
@@ -131,14 +131,14 @@ static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 bool type_edge::point_on_edge(type_2d_point point) const
 {
     type_2d_point opposite = m_twin->m_sitePosition;
-    int firstDistance = getRmgSquaredDistance(point, m_sitePosition);
-    int secondDistance = getRmgSquaredDistance(point, opposite);
-    int edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
+    i32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
+    i32 secondDistance = getRmgSquaredDistance(point, opposite);
+    i32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
     if (firstDistance > edgeDistance || secondDistance > edgeDistance)
         return false;
-    int dx = opposite.m_x - m_sitePosition.m_x;
-    int dy = opposite.m_y - m_sitePosition.m_y;
-    int value = dy * point.m_x - dx * point.m_y
+    i32 dx = opposite.m_x - m_sitePosition.m_x;
+    i32 dy = opposite.m_y - m_sitePosition.m_y;
+    i32 value = dy * point.m_x - dx * point.m_y
         - (dy * m_sitePosition.m_x - dx * m_sitePosition.m_y);
     return value == 0;
 }
@@ -151,10 +151,10 @@ bool type_edge::point_on_edge(type_2d_point point) const
 //     4    5       2          y grows down
 //     |      \     v
 //   fourth <-3-- third
-type_triangle_map::type_triangle_map(int side)
+type_triangle_map::type_triangle_map(i32 side)
 {
     // Water and rock sites can be outside the map by a zone radius.
-    const int margin = side > 200 ? side : 200;
+    const i32 margin = side > 200 ? side : 200;
     type_2d_point first(-margin, -margin);
     type_2d_point second(2 * margin, -margin);
     type_2d_point third(2 * margin, 2 * margin);
@@ -174,7 +174,7 @@ type_triangle_map::type_triangle_map(int side)
 // Each half appears once in m_edges. Twins never delete each other.
 type_triangle_map::~type_triangle_map()
 {
-    unsigned int index;
+    u32 index;
     for (index = 0; index < m_edges.size(); ++index)
         delete m_edges[index];
 }
@@ -195,7 +195,7 @@ type_edge* type_triangle_map::create_edge(
 void type_triangle_map::delete_edge(type_edge* edge)
 {
     edge->disconnect();
-    unsigned int index;
+    u32 index;
     for (index = 0; index < m_edges.size(); ++index) {
         if (m_edges[index] == edge)
             break;
@@ -255,19 +255,19 @@ type_edge* type_triangle_map::connect(type_edge* first, type_edge* second)
 static bool isRmgPointInsideCircle(type_2d_point first, type_2d_point second,
     type_2d_point third, type_2d_point point)
 {
-    int firstArea = getRmgPointOrientation(second, third, point);
-    int secondArea = getRmgPointOrientation(first, third, point);
-    int thirdArea = getRmgPointOrientation(first, second, point);
-    int pointArea = getRmgPointOrientation(first, second, third);
-    __int64 firstSquare = first.m_x * first.m_x + first.m_y * first.m_y;
-    __int64 secondSquare = second.m_x * second.m_x + second.m_y * second.m_y;
-    __int64 thirdSquare = third.m_x * third.m_x + third.m_y * third.m_y;
-    __int64 pointSquare = point.m_x * point.m_x + point.m_y * point.m_y;
+    i32 firstArea = getRmgPointOrientation(second, third, point);
+    i32 secondArea = getRmgPointOrientation(first, third, point);
+    i32 thirdArea = getRmgPointOrientation(first, second, point);
+    i32 pointArea = getRmgPointOrientation(first, second, third);
+    i64 firstSquare = first.m_x * first.m_x + first.m_y * first.m_y;
+    i64 secondSquare = second.m_x * second.m_x + second.m_y * second.m_y;
+    i64 thirdSquare = third.m_x * third.m_x + third.m_y * third.m_y;
+    i64 pointSquare = point.m_x * point.m_x + point.m_y * point.m_y;
     firstSquare *= firstArea;
     secondSquare *= secondArea;
     thirdSquare *= thirdArea;
     pointSquare *= pointArea;
-    __int64 determinant = firstSquare - secondSquare + thirdSquare - pointSquare;
+    i64 determinant = firstSquare - secondSquare + thirdSquare - pointSquare;
     return determinant > 0;
 }
 
@@ -333,10 +333,10 @@ type_2d_point circumcenter(type_2d_point origin, type_2d_point second, type_2d_p
     type_2d_vector thirdSide = origin - third;
     // The product is cubic in the side length. Divide before narrowing,
     // preserving the original integer truncation on each axis.
-    const __int64 numerator = secondSide.dot(thirdSide);
-    const int denominator = perpendicular.dot(thirdSide);
-    type_2d_vector offset(static_cast<int>(perpendicular.m_x * numerator / denominator),
-                          static_cast<int>(perpendicular.m_y * numerator / denominator));
+    const i64 numerator = secondSide.dot(thirdSide);
+    const i32 denominator = perpendicular.dot(thirdSide);
+    type_2d_vector offset(static_cast<i32>(perpendicular.m_x * numerator / denominator),
+                          static_cast<i32>(perpendicular.m_y * numerator / denominator));
     return origin + (axis + offset) / 2;
 }
 
@@ -351,7 +351,7 @@ type_2d_point circumcenter(type_2d_point origin, type_2d_point second, type_2d_p
 //                           circumcenter(A,B,C)
 void type_triangle_map::compute_voronoi_vertices()
 {
-    unsigned int index;
+    u32 index;
     type_edge* edge;
     type_2d_point first;
     type_2d_point second;

@@ -9,6 +9,7 @@
 #include <memory>
 #include <set>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "primaryskill.h"
@@ -56,16 +57,16 @@ public:
 // target leaves.
 class TLinkedQuest : public TQuest {
 public:
-    virtual unsigned int getLinkID() const = 0;
+    virtual u32 getLinkID() const = 0;
 };
 
 class TQuestAchieveExperienceLevel : public TQuest {
 public:
-    TQuestAchieveExperienceLevel(int level);
+    TQuestAchieveExperienceLevel(i32 level);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    int getLevel() const { return _m_level; }
+    i32 getLevel() const { return _m_level; }
 
     friend bool operator==(const TQuestAchieveExperienceLevel& lhs, const TQuestAchieveExperienceLevel& rhs)
     {
@@ -73,17 +74,17 @@ public:
     }
 
 private:
-    int _m_level;
+    i32 _m_level;
 };
 
 class TQuestAchievePrimarySkillLevel : public TQuest {
 public:
-    TQuestAchievePrimarySkillLevel(const TArray<int, kNumPrimarySkills>& aLevel);
+    TQuestAchievePrimarySkillLevel(const TArray<i32, kNumPrimarySkills>& aLevel);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    int getLevel(TPrimarySkill primarySkill) const;
-    const TArray<int, kNumPrimarySkills>& getLevels() const { return _m_aLevel; }
+    i32 getLevel(TPrimarySkill primarySkill) const;
+    const TArray<i32, kNumPrimarySkills>& getLevels() const { return _m_aLevel; }
 
     friend bool operator==(const TQuestAchievePrimarySkillLevel& lhs, const TQuestAchievePrimarySkillLevel& rhs)
     {
@@ -91,18 +92,18 @@ public:
     }
 
 private:
-    TArray<int, kNumPrimarySkills> _m_aLevel;
+    TArray<i32, kNumPrimarySkills> _m_aLevel;
 };
 
 // Defeat a hero or a monster, named by its link id.
 class TQuestDefeatHero : public TLinkedQuest {
 public:
-    TQuestDefeatHero(unsigned int heroLinkID);
+    TQuestDefeatHero(u32 heroLinkID);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
-    virtual unsigned int getLinkID() const;
+    virtual u32 getLinkID() const;
 
-    unsigned int getHeroLinkID() const { return _m_heroLinkID; }
+    u32 getHeroLinkID() const { return _m_heroLinkID; }
 
     friend bool operator==(const TQuestDefeatHero& lhs, const TQuestDefeatHero& rhs)
     {
@@ -110,17 +111,17 @@ public:
     }
 
 private:
-    unsigned int _m_heroLinkID;
+    u32 _m_heroLinkID;
 };
 
 class TQuestDefeatMonster : public TLinkedQuest {
 public:
-    TQuestDefeatMonster(unsigned int monsterLinkID);
+    TQuestDefeatMonster(u32 monsterLinkID);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
-    virtual unsigned int getLinkID() const;
+    virtual u32 getLinkID() const;
 
-    unsigned int getMonsterLinkID() const { return _m_monsterLinkID; }
+    u32 getMonsterLinkID() const { return _m_monsterLinkID; }
 
     friend bool operator==(const TQuestDefeatMonster& lhs, const TQuestDefeatMonster& rhs)
     {
@@ -128,7 +129,7 @@ public:
     }
 
 private:
-    unsigned int _m_monsterLinkID;
+    u32 _m_monsterLinkID;
 };
 
 // Bring these artifacts.
@@ -153,7 +154,7 @@ private:
 // each pair as two shorts).
 class TQuestBringCreatures : public TQuest {
 public:
-    typedef std::map<TCreatureType, int> TCreatures;
+    typedef std::map<TCreatureType, i32> TCreatures;
 
     TQuestBringCreatures(const TCreatures& creatures);
 
@@ -173,12 +174,12 @@ private:
 // Bring resources: an amount of each of the seven resources.
 class TQuestBringResources : public TQuest {
 public:
-    TQuestBringResources(const TArray<unsigned int, kNumGameResourceTypes>& aQuantity);
+    TQuestBringResources(const TArray<u32, kNumGameResourceTypes>& aQuantity);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    unsigned int getQuantity(TGameResourceType type) const;
-    const TArray<unsigned int, kNumGameResourceTypes>& getQuantities() const { return _m_aQuantity; }
+    u32 getQuantity(TGameResourceType type) const;
+    const TArray<u32, kNumGameResourceTypes>& getQuantities() const { return _m_aQuantity; }
 
     friend bool operator==(const TQuestBringResources& lhs, const TQuestBringResources& rhs)
     {
@@ -186,16 +187,16 @@ public:
     }
 
 private:
-    TArray<unsigned int, kNumGameResourceTypes> _m_aQuantity;
+    TArray<u32, kNumGameResourceTypes> _m_aQuantity;
 };
 
 class TQuestBeASpecificHero : public TQuest {
 public:
-    TQuestBeASpecificHero(int heroID);
+    TQuestBeASpecificHero(i32 heroID);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    int getHeroID() const { return _m_heroID; }
+    i32 getHeroID() const { return _m_heroID; }
 
     friend bool operator==(const TQuestBeASpecificHero& lhs, const TQuestBeASpecificHero& rhs)
     {
@@ -203,7 +204,7 @@ public:
     }
 
 private:
-    int _m_heroID;
+    i32 _m_heroID;
 };
 
 class TQuestBelongToASpecificPlayer : public TQuest {

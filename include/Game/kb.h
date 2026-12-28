@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "border.h"
 #include "primaryskill.h"
 #include "screen.h"
@@ -21,20 +22,20 @@ enum EPrimaryIconFrame {
 
 struct type_dialog_icon {
     EGameResource m_resource;
-    long m_qualifier;
+    i32 m_qualifier;
     std::string m_spriteName;
     std::string m_text;
-    long m_spriteFrameIndex;
-    long m_spriteX;
-    long m_spriteY;
-    long m_spriteHeight;
-    long m_spriteWidth;
-    long m_textX;
-    long m_textY;
-    long m_textHeight;
-    long m_textWidth;
+    i32 m_spriteFrameIndex;
+    i32 m_spriteX;
+    i32 m_spriteY;
+    i32 m_spriteHeight;
+    i32 m_spriteWidth;
+    i32 m_textX;
+    i32 m_textY;
+    i32 m_textHeight;
+    i32 m_textWidth;
 
-    void set(EGameResource _resource, long _qualifier);
+    void set(EGameResource _resource, i32 _qualifier);
 };
 
 // Values 8 and 9 have no buttons. ExitNormalDialog returns Cancel
@@ -68,29 +69,29 @@ struct TNormalDialogInfo {
     enum { NORMAL_DIALOG_ICON_COUNT = 8 };
 
     std::string dialog_text;
-    int x;
-    int y;
-    int width;
-    int height;
-    int text_widget_x;
-    int text_widget_y;
-    int text_widget_width;
-    int text_widget_height;
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+    i32 text_widget_x;
+    i32 text_widget_y;
+    i32 text_widget_width;
+    i32 text_widget_height;
     bool m_useTextScroller;
     type_dialog_icon icons[NORMAL_DIALOG_ICON_COUNT];
-    int iMBType;
-    int iSpecial;
-    int timeout;
+    i32 iMBType;
+    i32 iSpecial;
+    i32 timeout;
 };
 
 // Each clickable icon frame keeps the resource and its qualifier.
 class type_normal_dialog_frame : public coloredBorderFrame {
 public:
     EGameResource m_resource;
-    long m_qualifier;
+    i32 m_qualifier;
 
-    type_normal_dialog_frame(long _x, long _y, long _w, long _h, long _id,
-                             EGameResource _resource, long _qualifier);
+    type_normal_dialog_frame(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id,
+                             EGameResource _resource, i32 _qualifier);
     virtual bool handle_click(bool down_click, bool right_click);
 };
 
@@ -172,7 +173,7 @@ public:
 class font;
 
 // DoCombat sets this while the interactive combat screen is open.
-extern int gbInCombat;
+extern i32 gbInCombat;
 
 // CreditsWait scrolls Credits[0] and uses Credits[1] for the last line.
 extern const char* Credits[];
@@ -189,50 +190,50 @@ void EarlyShutDownSystem();
 void FileError(const char* cBuf);
 // game::get_map_score indexes the five multipliers by difficulty.
 extern float diffPercent[];
-int HandleAppSpecificMenuCommands(int idItem);
+i32 HandleAppSpecificMenuCommands(i32 idItem);
 void CleanUpMenus();
-int GetNextHumanPlayer(int start);
+i32 GetNextHumanPlayer(i32 start);
 void DoNormalDialog(TNormalDialogInfo dialog_info);
 
 // DIALOG_CENTER works independently on each axis. Each icon takes a resource
 // and a qualifier, such as a creature and its count. The third pair
 // comes after the special text and timeout.
-void NormalDialog(const char* cText, int iMBType,
-    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
-    int iResType1 = const_no_resource, int iResExtra1 = 0,
-    int iResType2 = const_no_resource, int iResExtra2 = 0,
-    int iSpecial = NORMAL_DIALOG_NO_SPECIAL, int iTimeout = 0,
-    int iResType3 = const_no_resource, int iResExtra3 = 0);
-void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
-    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
-    int iResType1 = const_no_resource, int iResExtra1 = 0,
-    int iResType2 = const_no_resource, int iResExtra2 = 0,
-    int iSpecial = NORMAL_DIALOG_NO_SPECIAL,
-    int iResType3 = const_no_resource, int iResExtra3 = 0);
+void NormalDialog(const char* cText, i32 iMBType,
+    i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER,
+    i32 iResType1 = const_no_resource, i32 iResExtra1 = 0,
+    i32 iResType2 = const_no_resource, i32 iResExtra2 = 0,
+    i32 iSpecial = NORMAL_DIALOG_NO_SPECIAL, i32 iTimeout = 0,
+    i32 iResType3 = const_no_resource, i32 iResExtra3 = 0);
+void NormalDialogTimeOut(const char* cText, i32 iMBType, i32 timeOut,
+    i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER,
+    i32 iResType1 = const_no_resource, i32 iResExtra1 = 0,
+    i32 iResType2 = const_no_resource, i32 iResExtra2 = 0,
+    i32 iSpecial = NORMAL_DIALOG_NO_SPECIAL,
+    i32 iResType3 = const_no_resource, i32 iResExtra3 = 0);
 
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
-    long x = DIALOG_CENTER, long y = DIALOG_CENTER, long timeout = 0);
-void __fastcall get_quickview_size(const char* text, int* width,
-                                   int* height);
+    i32 x = DIALOG_CENTER, i32 y = DIALOG_CENTER, i32 timeout = 0);
+void __fastcall get_quickview_size(const char* text, i32* width,
+                                   i32* height);
 // WinMain calls EarlySetup to create the managers and load game data.
-int EarlySetup();
-int oldmain();
+i32 EarlySetup();
+i32 oldmain();
 // The tutorial stores its map filename here before loading the header.
 extern char gMapName[255];
 // CheckMem sets this alongside giHighMemBuffer.
-extern int giTotalHighMem;
+extern i32 giTotalHighMem;
 // Report allocation failure through ShutDown.
 void MemError();
-void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg);
-int GameUnsaved();
+void HandleRemoteDeadPlayerExit(i32 iDPGamePos, bool showMsg);
+i32 GameUnsaved();
 bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
-                      int& bGameWon, int& bGameLost, bool remoteCheck);
+                      i32& bGameWon, i32& bGameLost, bool remoteCheck);
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
-                      int& bGameWon, int& bGameLost, bool remoteCheck);
-int NormalDialogHandler(message& msg);
-int EventWindowHandler(message& msg);
-int TrueFalseDialogHandler(message& msg);
+                      i32& bGameWon, i32& bGameLost, bool remoteCheck);
+i32 NormalDialogHandler(message& msg);
+i32 EventWindowHandler(message& msg);
+i32 TrueFalseDialogHandler(message& msg);
 
 // Shared scratch space for formatted messages and troop counts.
 extern char gText[768];
@@ -244,6 +245,6 @@ void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
 void UnloadProgressBar();
 
-int NullHandler(message& msg);
+i32 NullHandler(message& msg);
 
 #endif

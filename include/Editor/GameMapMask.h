@@ -15,6 +15,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/Array.h"
 #include "Editor/RefCountingPtr.h"
 
@@ -26,15 +27,15 @@ public:
         eTileObstacle
     };
 
-    TGameMapMask(unsigned int width, unsigned int height, bool bTwoLayer);
+    TGameMapMask(u32 width, u32 height, bool bTwoLayer);
 
     bool isTwoLayer() const { return _m_pImpl->m_layers.size() > 1; }
     bool hasTiles(bool bSecondLayer) const { return _m_pImpl->m_layers[bSecondLayer]->m_numTiles > 0; }
-    void setTileState(unsigned int x, unsigned int y, bool bSecondLayer, int state);
+    void setTileState(u32 x, u32 y, bool bSecondLayer, i32 state);
     void clear();
     void addSecondLayer();
     void removeSecondLayer();
-    int getTileState(unsigned int x, unsigned int y, bool bSecondLayer) const;
+    i32 getTileState(u32 x, u32 y, bool bSecondLayer) const;
 
     enum { kBlockSize = 12, kTilesPerQuad = 4 };
 
@@ -44,19 +45,19 @@ private:
     public:
         _TQuad() : m_bits(0) {}
 
-        int getState(unsigned int i) const { return m_bits >> i * 2 & 3; }
-        void setState(unsigned int i, int state)
+        i32 getState(u32 i) const { return m_bits >> i * 2 & 3; }
+        void setState(u32 i, i32 state)
         {
-            unsigned int shift = i * 2;
+            u32 shift = i * 2;
             m_bits = (m_bits & ~(3 << shift)) | (state << shift);
         }
 
-        unsigned char m_bits;
+        u8 m_bits;
     };
 
     struct _TBlock {
         // The state of the block's tile (x, y).
-        int getState(unsigned int x, unsigned int y) const
+        i32 getState(u32 x, u32 y) const
         {
             return m_aaQuads[y][x / kTilesPerQuad].getState(x % kTilesPerQuad);
         }
@@ -65,12 +66,12 @@ private:
     };
 
     struct _TLayer {
-        unsigned int m_numTiles;
+        u32 m_numTiles;
         std::vector<TRefCountingPtr<_TBlock> > m_blocks;
     };
 
     struct _TImpl {
-        unsigned int m_numBlockColumns;
+        u32 m_numBlockColumns;
         std::vector<TRefCountingPtr<_TLayer> > m_layers;
     };
 

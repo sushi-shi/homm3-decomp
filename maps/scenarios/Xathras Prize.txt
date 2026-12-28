@@ -1,0 +1,42 @@
+at 0 0x131
+victory grail at 5, 105, 1 or_standard computers
+
+at 0 0x137
+loss standard
+
+at 0 0x168
+rumours {}
+
+# ocean bottle at 61, 92, 0
+at 0 0x32c96
+sign "Whirlpools are not safe, avoid if possible!"
+
+# sign at 60, 14, 0
+at 0 0x39872
+sign "Trevor's landlocked pirate treasure... no trespassing!"
+
+# sign at 94, 68, 1
+at 0 0x3a2a0
+sign "Tomb of Our Unknowns - Do Not Touch!"
+
+# event at 98, 70, 1
+at 0 0x3a39b
+event for all once
+    message "Ghosts of the past rise from the sarcophagus and attack!"
+    guards 40 wight
+
+# event at 97, 68, 1
+at 0 0x3a84a
+event for all once
+    message "The ghosts of the dead rise up and attack you!"
+    guards 40 wraith
+
+at 0 0x3b8a0
+timed_events {
+    event "Warning." day 7 for red, blue, tan, green, orange, purple, pink humans
+        message "Rumor has it that the leaders of Xathras will try to kill any heroes that come around, in hopes of finding the Grail first, thereby avoiding having to pay the reward!"
+    event "Intro part 1" day 1 for all humans
+        message "Ahhh, there's nothing like a nice, cash reward to get the blood racing. Until today, you were never even sure the City of Xathras existed, but you have the letter in your hands, signed by Xian, Overlord of Xathras, offering a reward of ONE MILLION gold to whoever brings the Grail to his city."
+    event "Intro part 2" day 2 for all humans
+        message "As you sit down to breakfast, an advisor approaches with news. Apparently the letter you received was also sent to each of the other kingdoms in the land, offering the same reward, and the other leaders are quite likely mobilizing their forces at this very moment. Others will be searching as well!"
+}

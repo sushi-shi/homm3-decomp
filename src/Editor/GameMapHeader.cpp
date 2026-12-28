@@ -23,7 +23,7 @@ TRawOStream& operator<<(TRawOStream& stream, const TMapLoc& loc);
 
 TRawIStream& operator>>(TRawIStream& stream, TMapLoc& loc)
 {
-    unsigned char value;
+    u8 value;
     stream >> value;
     loc.m_x = value;
     stream >> value;
@@ -38,9 +38,9 @@ TRawIStream& operator>>(TRawIStream& stream, TMapLoc& loc)
     return stream;
 }
 
-void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStream& stream, int version)
+void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStream& stream, i32 version)
 {
-    signed char value;
+    i8 value;
     stream >> value;
     data.m_type = value;
     if (data.m_type == eVCNone)
@@ -52,11 +52,11 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     switch (data.m_type) {
     case eVCAquireArtifact:
         if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            short artifact;
+            i16 artifact;
             stream >> artifact;
             data.m_aquireArtifact.m_artifact = TArtifact(artifact);
         } else {
-            signed char artifact;
+            i8 artifact;
             stream >> artifact;
             data.m_aquireArtifact.m_artifact = TArtifact(artifact);
         }
@@ -64,30 +64,30 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     case eVCAccumulateCreature:
         {
             if (version >= MAP_FORMAT_WIDE_CREATURE_IDS) {
-                short creatureType;
+                i16 creatureType;
                 stream >> creatureType;
                 data.m_accumulateCreature.m_creatureType = TCreatureType(creatureType);
             } else {
-                unsigned char creatureType;
+                u8 creatureType;
                 stream >> creatureType;
                 data.m_accumulateCreature.m_creatureType = TCreatureType(creatureType);
-                if (static_cast<unsigned char>(data.m_accumulateCreature.m_creatureType) == CREATURE_ID_NONE_BYTE)
+                if (static_cast<u8>(data.m_accumulateCreature.m_creatureType) == CREATURE_ID_NONE_BYTE)
                     data.m_accumulateCreature.m_creatureType = eCreatureNone;
             }
-            data.m_accumulateCreature.m_quantity = readValue<long>(stream);
+            data.m_accumulateCreature.m_quantity = readValue<i32>(stream);
         }
         break;
     case eVCAccumulateResource:
         {
-            data.m_accumulateResource.m_resourceType = TGameResourceType(readValue<signed char>(stream));
-            data.m_accumulateResource.m_quantity = readValue<long>(stream);
+            data.m_accumulateResource.m_resourceType = TGameResourceType(readValue<i8>(stream));
+            data.m_accumulateResource.m_quantity = readValue<i32>(stream);
         }
         break;
     case eVCUpgradeTown:
         {
             stream >> data.m_upgradeTown.m_townLoc;
-            data.m_upgradeTown.m_hallLevel = readValue<signed char>(stream);
-            data.m_upgradeTown.m_castleLevel = readValue<signed char>(stream);
+            data.m_upgradeTown.m_hallLevel = readValue<i8>(stream);
+            data.m_upgradeTown.m_castleLevel = readValue<i8>(stream);
         }
         break;
     case eVCBuildHolyGrailStruct:
@@ -104,7 +104,7 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
         break;
     case eVCTransportArtifact:
         {
-            unsigned char artifact;
+            u8 artifact;
             stream >> artifact;
             data.m_transportArtifact.m_artifact = TArtifact(artifact);
             stream >> data.m_transportArtifact.m_townLoc;
@@ -113,9 +113,9 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     }
 }
 
-void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& stream, int version)
+void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& stream, i32 version)
 {
-    data.m_type = readValue<signed char>(stream);
+    data.m_type = readValue<i8>(stream);
     switch (data.m_type) {
     case eLCLoseTown:
         stream >> data.m_loseTown.m_townLoc;
@@ -125,7 +125,7 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
         break;
     case eLCTimeExpires:
         {
-            short numDays;
+            i16 numDays;
             stream >> numDays;
             data.m_timeExpires.m_numDays = numDays;
         }
@@ -137,33 +137,33 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, TRawOStream& stream,
                                                    EGameVersion version)
 {
-    stream << static_cast<signed char>(data.m_type);
+    stream << static_cast<i8>(data.m_type);
     if (data.m_type == eVCNone)
         return;
-    stream << static_cast<signed char>(data.m_bAllowNormalVictory);
-    stream << static_cast<signed char>(data.m_bAppliesToComputer);
+    stream << static_cast<i8>(data.m_bAllowNormalVictory);
+    stream << static_cast<i8>(data.m_bAppliesToComputer);
     switch (data.m_type) {
     case eVCAquireArtifact:
         if (version >= GAME_VERSION_AB)
-            writeValue<short>(stream, data.m_aquireArtifact.m_artifact);
+            writeValue<i16>(stream, data.m_aquireArtifact.m_artifact);
         else
-            writeValue<signed char>(stream, data.m_aquireArtifact.m_artifact);
+            writeValue<i8>(stream, data.m_aquireArtifact.m_artifact);
         break;
     case eVCAccumulateCreature:
         if (version >= GAME_VERSION_AB)
-            writeValue<short>(stream, data.m_accumulateCreature.m_creatureType);
+            writeValue<i16>(stream, data.m_accumulateCreature.m_creatureType);
         else
-            writeValue<unsigned char>(stream, data.m_accumulateCreature.m_creatureType);
-        writeValue<long>(stream, data.m_accumulateCreature.m_quantity);
+            writeValue<u8>(stream, data.m_accumulateCreature.m_creatureType);
+        writeValue<i32>(stream, data.m_accumulateCreature.m_quantity);
         break;
     case eVCAccumulateResource:
-        writeValue<signed char>(stream, data.m_accumulateResource.m_resourceType);
-        writeValue<long>(stream, data.m_accumulateResource.m_quantity);
+        writeValue<i8>(stream, data.m_accumulateResource.m_resourceType);
+        writeValue<i32>(stream, data.m_accumulateResource.m_quantity);
         break;
     case eVCUpgradeTown:
         stream << data.m_upgradeTown.m_townLoc;
-        writeValue<signed char>(stream, data.m_upgradeTown.m_hallLevel);
-        writeValue<signed char>(stream, data.m_upgradeTown.m_castleLevel);
+        writeValue<i8>(stream, data.m_upgradeTown.m_hallLevel);
+        writeValue<i8>(stream, data.m_upgradeTown.m_castleLevel);
         break;
     case eVCBuildHolyGrailStruct:
         stream << data.m_buildHolyGrailStruct.m_townLoc;
@@ -178,7 +178,7 @@ void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, T
         stream << data.m_defeatMonster.m_monsterLoc;
         break;
     case eVCTransportArtifact:
-        writeValue<unsigned char>(stream, data.m_transportArtifact.m_artifact);
+        writeValue<u8>(stream, data.m_transportArtifact.m_artifact);
         stream << data.m_transportArtifact.m_townLoc;
         break;
     }
@@ -186,16 +186,16 @@ void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, T
 
 TRawOStream& operator<<(TRawOStream& stream, const TMapLoc& loc)
 {
-    stream << static_cast<unsigned char>(loc.m_x);
-    stream << static_cast<unsigned char>(loc.m_y);
-    stream << static_cast<unsigned char>(loc.m_layer);
+    stream << static_cast<u8>(loc.m_x);
+    stream << static_cast<u8>(loc.m_y);
+    stream << static_cast<u8>(loc.m_layer);
     return stream;
 }
 
 void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOStream& stream,
                                                 EGameVersion version)
 {
-    stream << static_cast<signed char>(data.m_type);
+    stream << static_cast<i8>(data.m_type);
     switch (data.m_type) {
     case eLCLoseTown:
         stream << data.m_loseTown.m_townLoc;
@@ -204,7 +204,7 @@ void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOSt
         stream << data.m_loseHero.m_heroLoc;
         break;
     case eLCTimeExpires:
-        stream << static_cast<short>(data.m_timeExpires.m_numDays);
+        stream << static_cast<i16>(data.m_timeExpires.m_numDays);
         break;
     }
 }
@@ -213,37 +213,37 @@ void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOSt
 // file's width and stored into the field.
 inline void readChar(TRawIStream& stream, bool& value)
 {
-    value = readValue<signed char>(stream) != 0;
+    value = readValue<i8>(stream) != 0;
 }
 
-inline void readChar(TRawIStream& stream, int& value)
+inline void readChar(TRawIStream& stream, i32& value)
 {
-    value = readValue<signed char>(stream);
+    value = readValue<i8>(stream);
 }
 
-inline void readChar(TRawIStream& stream, unsigned int& value)
+inline void readChar(TRawIStream& stream, u32& value)
 {
-    value = readValue<signed char>(stream);
+    value = readValue<i8>(stream);
 }
 
-inline void readByte(TRawIStream& stream, int& value)
+inline void readByte(TRawIStream& stream, i32& value)
 {
-    value = readValue<unsigned char>(stream);
+    value = readValue<u8>(stream);
 }
 
-inline void readByte(TRawIStream& stream, unsigned int& value)
+inline void readByte(TRawIStream& stream, u32& value)
 {
-    value = readValue<unsigned char>(stream);
+    value = readValue<u8>(stream);
 }
 
-inline void readLong(TRawIStream& stream, unsigned int& value)
+inline void readLong(TRawIStream& stream, u32& value)
 {
-    value = readValue<long>(stream);
+    value = readValue<i32>(stream);
 }
 
 // The header as a map file of the format version has it; older formats
 // lack fields, which take their defaults.
-TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
+TGameMapHeader::TGameMapHeader(TRawIStream& stream, i32 version)
 {
     if (version >= MAP_FORMAT_PLAYABLE_FLAG) {
         readChar(stream, m_bPlayable);
@@ -259,11 +259,11 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     } else {
         m_maxHeroLevel = MAP_NO_HERO_LEVEL_LIMIT;
     }
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         TPlayerSlot& slot = m_aPlayer[player];
         readChar(stream, slot.m_bHumanPlayable);
         readChar(stream, slot.m_bComputerPlayable);
-        slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<signed char>(stream));
+        slot.m_behaviorType = TPlayerInfo::TBehaviorType(readValue<i8>(stream));
         if (version >= MAP_FORMAT_PLAYER_MASKS) {
             if (version >= MAP_FORMAT_CUSTOM_TOWN_TYPES) {
                 readChar(stream, slot.m_bCustomTownTypes);
@@ -297,7 +297,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
         if (version >= MAP_FORMAT_STARTING_HERO) {
             readChar(stream, slot.m_bRandomHero);
             readByte(stream, slot.m_heroID);
-            if (static_cast<unsigned char>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
+            if (static_cast<u8>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
                 readByte(stream, slot.m_heroPortrait);
                 stream >> slot.m_heroName;
             }
@@ -308,27 +308,27 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             slot.m_numPlaceholders = 0;
         }
         if (version >= MAP_FORMAT_PLAYER_HERO_LISTS) {
-            unsigned int numHeroes = readValue<long>(stream);
+            u32 numHeroes = readValue<i32>(stream);
             slot.m_heroes.resize(numHeroes, THeroIdentity());
-            for (unsigned int i = 0; i < numHeroes; i++) {
+            for (u32 i = 0; i < numHeroes; i++) {
                 readByte(stream, slot.m_heroes[i].m_heroID);
                 stream >> slot.m_heroes[i].m_name;
             }
         }
     }
     if (version < MAP_FORMAT_MAIN_TOWN) {
-        signed char legacyHeaderByte;
+        i8 legacyHeaderByte;
         stream >> legacyHeaderByte;
     }
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);
     readChar(stream, m_numTeams);
     if (m_numTeams > 0) {
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             readChar(stream, m_aTeam[player]);
         }
     } else {
-        std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
+        std::fill_n(m_aTeam, static_cast<u32>(kNumPlayers), 0);
     }
     if (version >= MAP_FORMAT_EXPANDED_MASKS) {
         readBitset(&stream, m_availableHeroes);
@@ -339,20 +339,20 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                   TBitsetIterator<kNumHeroes>(m_availableHeroes, 0));
     }
     if (version >= MAP_FORMAT_HERO_PLACEHOLDERS) {
-        unsigned int numPlaceholderHeroes = readValue<long>(stream);
+        u32 numPlaceholderHeroes = readValue<i32>(stream);
         m_placeholderHeroIDs.reserve(numPlaceholderHeroes);
-        for (unsigned int i = 0; i < numPlaceholderHeroes; i++) {
-            THeroID heroID = THeroID(readValue<unsigned char>(stream));
+        for (u32 i = 0; i < numPlaceholderHeroes; i++) {
+            THeroID heroID = THeroID(readValue<u8>(stream));
             m_placeholderHeroIDs.push_back(heroID);
         }
     }
     if (version >= MAP_FORMAT_CUSTOM_HEROES) {
-        unsigned int numCustomHeroes = readValue<unsigned char>(stream);
-        for (unsigned int i = 0; i < numCustomHeroes; i++) {
+        u32 numCustomHeroes = readValue<u8>(stream);
+        for (u32 i = 0; i < numCustomHeroes; i++) {
             std::string name;
             TPlayerMask availability;
-            int heroID = readValue<unsigned char>(stream);
-            int portraitID = readValue<unsigned char>(stream);
+            i32 heroID = readValue<u8>(stream);
+            i32 portraitID = readValue<u8>(stream);
             if (portraitID == 0xff)
                 portraitID = -1;
             stream >> name;
@@ -361,7 +361,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             else
                 availability = ~TPlayerMask();
             TCustomHero customHero(portraitID, name, availability);
-            m_customHeroes.insert(std::map<int, TCustomHero>::value_type(heroID, customHero));
+            m_customHeroes.insert(std::map<i32, TCustomHero>::value_type(heroID, customHero));
         }
     }
 }
@@ -369,20 +369,20 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 // The header in the edition's format.
 void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
 {
-    writeValue<signed char>(stream, m_bPlayable);
-    writeValue<long>(stream, m_dimension);
-    writeValue<signed char>(stream, m_bTwoLayer);
+    writeValue<i8>(stream, m_bPlayable);
+    writeValue<i32>(stream, m_dimension);
+    writeValue<i8>(stream, m_bTwoLayer);
     stream << m_name << m_desc;
-    writeValue<signed char>(stream, m_difficulty);
+    writeValue<i8>(stream, m_difficulty);
     if (version >= GAME_VERSION_AB)
-        writeValue<unsigned char>(stream, m_maxHeroLevel);
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+        writeValue<u8>(stream, m_maxHeroLevel);
+    for (u32 player = 0; player < kNumPlayers; player++) {
         const TPlayerSlot& slot = m_aPlayer[player];
-        writeValue<signed char>(stream, slot.m_bHumanPlayable);
-        writeValue<signed char>(stream, slot.m_bComputerPlayable);
-        writeValue<signed char>(stream, slot.m_behaviorType);
+        writeValue<i8>(stream, slot.m_bHumanPlayable);
+        writeValue<i8>(stream, slot.m_bComputerPlayable);
+        writeValue<i8>(stream, slot.m_behaviorType);
         if (version >= GAME_VERSION_SOD)
-            writeValue<signed char>(stream, slot.m_bCustomTownTypes);
+            writeValue<i8>(stream, slot.m_bCustomTownTypes);
         if (version >= GAME_VERSION_AB) {
             writeBitset(&stream, slot.m_townTypes);
         } else {
@@ -392,42 +392,42 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
                       TBitsetIterator<kNumRoETownTypes>(townTypes, 0));
             writeBitset(&stream, townTypes);
         }
-        writeValue<signed char>(stream, slot.m_bRandomTown);
+        writeValue<i8>(stream, slot.m_bRandomTown);
         if (version >= GAME_VERSION_AB) {
-            writeValue<signed char>(stream, slot.m_bHasMainTown);
+            writeValue<i8>(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown) {
-                writeValue<signed char>(stream, slot.m_bGenerateHero);
-                writeValue<signed char>(stream, slot.m_mainTownType);
+                writeValue<i8>(stream, slot.m_bGenerateHero);
+                writeValue<i8>(stream, slot.m_mainTownType);
                 stream << slot.m_mainTownLoc;
             }
         } else {
-            writeValue<signed char>(stream, slot.m_bHasMainTown);
+            writeValue<i8>(stream, slot.m_bHasMainTown);
             if (slot.m_bHasMainTown)
                 stream << slot.m_mainTownLoc;
         }
-        writeValue<signed char>(stream, slot.m_bRandomHero);
-        writeValue<unsigned char>(stream, slot.m_heroID);
-        if (static_cast<unsigned char>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
-            writeValue<signed char>(stream, slot.m_heroPortrait);
+        writeValue<i8>(stream, slot.m_bRandomHero);
+        writeValue<u8>(stream, slot.m_heroID);
+        if (static_cast<u8>(slot.m_heroID) != HERO_ID_NONE_BYTE) {
+            writeValue<i8>(stream, slot.m_heroPortrait);
             stream << slot.m_heroName;
         }
         if (version >= GAME_VERSION_AB) {
-            writeValue<signed char>(stream, slot.m_numPlaceholders);
+            writeValue<i8>(stream, slot.m_numPlaceholders);
             std::vector<THeroIdentity>::size_type numHeroes = slot.m_heroes.size();
-            writeValue<long>(stream, numHeroes);
+            writeValue<i32>(stream, numHeroes);
             for (std::vector<THeroIdentity>::const_iterator pHero = slot.m_heroes.begin();
                  pHero != slot.m_heroes.end(); ++pHero) {
-                writeValue<unsigned char>(stream, pHero->m_heroID);
+                writeValue<u8>(stream, pHero->m_heroID);
                 stream << pHero->m_name;
             }
         }
     }
     _writeVictoryCondition(m_vcData, stream, version);
     _writeLossCondition(m_lcData, stream, version);
-    writeValue<signed char>(stream, m_numTeams);
+    writeValue<i8>(stream, m_numTeams);
     if (m_numTeams > 0) {
-        for (unsigned int player = 0; player < kNumPlayers; player++)
-            writeValue<signed char>(stream, m_aTeam[player]);
+        for (u32 player = 0; player < kNumPlayers; player++)
+            writeValue<i8>(stream, m_aTeam[player]);
     }
     if (version >= GAME_VERSION_AB) {
         writeBitset(&stream, m_availableHeroes);
@@ -439,17 +439,17 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
     }
     if (version >= GAME_VERSION_AB) {
         std::vector<THeroID>::size_type numPlaceholderHeroes = m_placeholderHeroIDs.size();
-        writeValue<long>(stream, numPlaceholderHeroes);
+        writeValue<i32>(stream, numPlaceholderHeroes);
         for (std::vector<THeroID>::const_iterator pHeroID = m_placeholderHeroIDs.begin();
              pHeroID != m_placeholderHeroIDs.end(); ++pHeroID)
-            writeValue<unsigned char>(stream, *pHeroID);
+            writeValue<u8>(stream, *pHeroID);
     }
     if (version >= GAME_VERSION_SOD) {
-        writeValue<unsigned char>(stream, m_customHeroes.size());
-        for (std::map<int, TCustomHero>::const_iterator pHero = m_customHeroes.begin(); pHero != m_customHeroes.end();
+        writeValue<u8>(stream, m_customHeroes.size());
+        for (std::map<i32, TCustomHero>::const_iterator pHero = m_customHeroes.begin(); pHero != m_customHeroes.end();
              ++pHero) {
-            writeValue<unsigned char>(stream, pHero->first);
-            writeValue<unsigned char>(stream, pHero->second.m_portrait);
+            writeValue<u8>(stream, pHero->first);
+            writeValue<u8>(stream, pHero->second.m_portrait);
             stream << pHero->second.m_name;
             writeBitset(&stream, pHero->second.m_availability);
         }

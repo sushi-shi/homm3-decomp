@@ -1,0 +1,19 @@
+at 0 0x11a
+victory standard
+
+at 0 0x11b
+loss standard
+
+at 0 0x14c
+rumours {}
+
+# Pandora's box at 71, 11, 0
+at 0 0x1afc2
+box
+    message "Upon opening the box you find an amazing piece of armor.  You decide to keep it, but your guilty conscience forces you to leave some gold for the previous and unfortunate owner. "
+    guards none
+    gives -5000 gold
+    artifacts dragon_scale_armor
+
+at 0 0x2468a
+timed_events {}

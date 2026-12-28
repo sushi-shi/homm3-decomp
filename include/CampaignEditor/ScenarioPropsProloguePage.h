@@ -7,12 +7,13 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
 
 class TScenarioPropsProloguePageBase : public CPropertyPage {
 public:
-    TScenarioPropsProloguePageBase(const TScenario& oldScenario, TScenario& newScenario, int campaignVersion,
+    TScenarioPropsProloguePageBase(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion,
                                    const CString& caption, UINT nIDHelp);
     virtual ~TScenarioPropsProloguePageBase();
 
@@ -52,7 +53,7 @@ private:
 
     const TScenario& _m_oldScenario;
     TScenario& _m_newScenario;
-    int _m_campaignVersion;
+    i32 _m_campaignVersion;
     bool _m_bModified;
     bool _m_bInitialized;
     CBitmap _m_previewBitmap;
@@ -60,7 +61,7 @@ private:
 
 class TScenarioPropsProloguePage : public TScenarioPropsProloguePageBase {
 public:
-    TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario, int campaignVersion);
+    TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
 
 protected:
     virtual CString getCheckText() const;
@@ -71,7 +72,7 @@ protected:
 
 class TScenarioPropsEpiloguePage : public TScenarioPropsProloguePageBase {
 public:
-    TScenarioPropsEpiloguePage(const TScenario& oldScenario, TScenario& newScenario, int campaignVersion);
+    TScenarioPropsEpiloguePage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
 
 protected:
     virtual CString getCheckText() const;

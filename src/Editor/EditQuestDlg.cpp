@@ -68,7 +68,7 @@ protected:
 
 private:
     EGameVersion _m_mapVersion;
-    int _m_level;
+    i32 _m_level;
     CEdit _m_levelEdit;
     CSpinButtonCtrl _m_levelSpin;
 };
@@ -103,11 +103,11 @@ private:
         CSpinButtonCtrl m_spin;
     };
 
-    void _onLevelChange(int skill);
+    void _onLevelChange(i32 skill);
 
     EGameVersion _m_mapVersion;
-    unsigned int _m_numSkills;
-    TArray<int, kNumPrimarySkills> _m_aLevel;
+    u32 _m_numSkills;
+    TArray<i32, kNumPrimarySkills> _m_aLevel;
     _TSkillControls _m_aSkillControls[kNumPrimarySkills];
     bool _m_bCreated;
 };
@@ -133,7 +133,7 @@ private:
     void _addHero(const THero* pHero, bool bSecondLayer, const TTilePoint& loc);
 
     const TGameMap* _m_pMap;
-    unsigned int _m_heroLinkID;
+    u32 _m_heroLinkID;
     CComboBox _m_heroCombo;
 };
 
@@ -157,7 +157,7 @@ private:
     void _addMonster(const TMonster* pMonster, bool bSecondLayer, const TTilePoint& loc);
 
     const TGameMap* _m_pMap;
-    unsigned int _m_monsterLinkID;
+    u32 _m_monsterLinkID;
     CComboBox _m_monsterCombo;
 };
 
@@ -188,7 +188,7 @@ protected:
 
 private:
     // Restoration of Erathia quests ask for one artifact.
-    unsigned int _getMaxArtifacts() const { return _m_mapVersion < GAME_VERSION_AB ? 1 : 8; }
+    u32 _getMaxArtifacts() const { return _m_mapVersion < GAME_VERSION_AB ? 1 : 8; }
 
     EGameVersion _m_mapVersion;
     std::multiset<TArtifact> _m_artifacts;
@@ -268,11 +268,11 @@ private:
         CSpinButtonCtrl m_spin;
     };
 
-    void _onQuantityChange(int type);
+    void _onQuantityChange(i32 type);
 
     EGameVersion _m_mapVersion;
-    unsigned int _m_numTypes;
-    TArray<unsigned int, kNumGameResourceTypes> _m_aQuantity;
+    u32 _m_numTypes;
+    TArray<u32, kNumGameResourceTypes> _m_aQuantity;
     _TResourceControls _m_aResourceControls[kNumGameResourceTypes];
     bool _m_bCreated;
 };
@@ -421,7 +421,7 @@ void TQuestAchieveExperienceLevelDlg::OnOK()
     CString text;
     _m_levelEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_level);
-    _m_level = clamp(1, _m_level, int(s_kMaxLevel));
+    _m_level = ::clamp(1, _m_level, i32(s_kMaxLevel));
 }
 
 // The quest is valid while the edit reads a level in range. Notices that
@@ -429,7 +429,7 @@ void TQuestAchieveExperienceLevelDlg::OnOK()
 void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
 {
     if (_m_levelEdit.m_hWnd != NULL) {
-        int level = 0;
+        i32 level = 0;
         CString text;
         _m_levelEdit.GetWindowText(text);
         sscanf(text, "%d", &level);
@@ -441,12 +441,12 @@ void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
 // that is not a number, and the quest is valid again.
 void TQuestAchieveExperienceLevelDlg::OnKillFocusLevelEdit()
 {
-    int level = 0;
+    i32 level = 0;
     CString text;
     _m_levelEdit.GetWindowText(text);
     sscanf(text, "%d", &level);
     if (level < 1 || level > s_kMaxLevel) {
-        level = clamp(1, level, int(s_kMaxLevel));
+        level = ::clamp(1, level, i32(s_kMaxLevel));
         text.Format("%d", level);
         _m_levelEdit.SetWindowText(text);
         _setValid(true);
@@ -482,8 +482,8 @@ BEGIN_MESSAGE_MAP(TQuestAchievePrimarySkillLevelDlg, TQuestTypeDlg)
 END_MESSAGE_MAP()
 
 struct TSkillControlIDs {
-    int m_editID;
-    int m_spinID;
+    i32 m_editID;
+    i32 m_spinID;
 };
 
 // Each primary skill's edit and spin.
@@ -498,7 +498,7 @@ void TQuestAchievePrimarySkillLevelDlg::setQuest(const TQuestAchievePrimarySkill
 {
     _m_aLevel = quest.getLevels();
     _m_numSkills = 0;
-    for (int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (i32 skill = 0; skill < kNumPrimarySkills; skill++) {
         if (_m_aLevel[skill] > 0)
             _m_numSkills++;
         TFormattedString text("%d", _m_aLevel[skill]);
@@ -519,7 +519,7 @@ std::auto_ptr<TQuest> TQuestAchievePrimarySkillLevelDlg::getQuest() const
 // them gone again, so _onLevelChange ignores notices outside that time.
 void TQuestAchievePrimarySkillLevelDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         DDX_Control(pDX, g_questSkillControlIds[skill].m_editID, _m_aSkillControls[skill].m_edit);
         DDX_Control(pDX, g_questSkillControlIds[skill].m_spinID, _m_aSkillControls[skill].m_spin);
     }
@@ -539,7 +539,7 @@ BOOL TQuestAchievePrimarySkillLevelDlg::OnInitDialog()
     GetDlgItem(IDC_DEFENSE_STATIC)->SetWindowText(SEditQuestDlgText::kDefenseSkillStaticStr);
     GetDlgItem(IDC_SPELL_POWER_STATIC)->SetWindowText(SEditQuestDlgText::kSpellPowerStaticStr);
     GetDlgItem(IDC_KNOWLEDGE_STATIC)->SetWindowText(SEditQuestDlgText::kKnowledgeStaticStr);
-    int skill;
+    i32 skill;
     for (skill = 0; skill < kNumPrimarySkills; skill++)
         _m_aLevel[skill] = 0;
     _m_numSkills = 0;
@@ -560,14 +560,14 @@ void TQuestAchievePrimarySkillLevelDlg::OnOK()
 
 // Keep a skill's level and the count of skills above 0; the quest becomes
 // valid when the count leaves 0 and invalid when it returns to 0.
-void TQuestAchievePrimarySkillLevelDlg::_onLevelChange(int skill)
+void TQuestAchievePrimarySkillLevelDlg::_onLevelChange(i32 skill)
 {
     if (_m_bCreated) {
-        int level = 0;
+        i32 level = 0;
         CString text;
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
         sscanf(text, "%d", &level);
-        int oldLevel = _m_aLevel[skill];
+        i32 oldLevel = _m_aLevel[skill];
         _m_aLevel[skill] = level;
         if (level == 0) {
             if (oldLevel != 0 && --_m_numSkills == 0)
@@ -585,7 +585,7 @@ bool TQuestDefeatHeroDlg::isAvailable() const
 void TQuestDefeatHeroDlg::setQuest(const TQuestDefeatHero& quest)
 {
     _m_heroLinkID = quest.getHeroLinkID();
-    int index;
+    i32 index;
     for (index = 0; _m_heroCombo.GetItemData(index) != _m_heroLinkID; index++)
         ;
     _m_heroCombo.SetCurSel(index);
@@ -618,7 +618,7 @@ void TQuestDefeatHeroDlg::_addHero(const THero* pHero, bool bSecondLayer, const 
     else
         heroName = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
     TFormattedString item(kObjectAtLocationFmtStr, (LPCTSTR)heroName, loc.x(), loc.y(), bSecondLayer);
-    int index = _m_heroCombo.AddString(item);
+    i32 index = _m_heroCombo.AddString(item);
     _m_heroCombo.SetItemData(index, pHero->getLinkID());
 }
 
@@ -634,8 +634,8 @@ BOOL TQuestDefeatHeroDlg::OnInitDialog()
 {
     GetDlgItem(IDC_QUEST_HERO_STATIC)->SetWindowText(SEditQuestDlgText::kHeroStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numLayers = _m_pMap->isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = _m_pMap->isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TGameMap::TLayer& layer = _m_pMap->getLayer(layerNum);
         for (TGameMap::TLayer::TObjectIDIter it = layer.objectIDBegin(); it != layer.objectIDEnd(); ++it) {
             const TGameObject* pObject = layer.getPObject(*it);
@@ -671,7 +671,7 @@ bool TQuestDefeatMonsterDlg::isAvailable() const
 void TQuestDefeatMonsterDlg::setQuest(const TQuestDefeatMonster& quest)
 {
     _m_monsterLinkID = quest.getMonsterLinkID();
-    int index;
+    i32 index;
     for (index = 0; _m_monsterCombo.GetItemData(index) != _m_monsterLinkID; index++)
         ;
     _m_monsterCombo.SetCurSel(index);
@@ -694,7 +694,7 @@ void TQuestDefeatMonsterDlg::_addMonster(const TMonster* pMonster, bool bSecondL
     else
         monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
     TFormattedString item(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), bSecondLayer);
-    int index = _m_monsterCombo.AddString(item);
+    i32 index = _m_monsterCombo.AddString(item);
     _m_monsterCombo.SetItemData(index, pMonster->getLinkID());
 }
 
@@ -707,8 +707,8 @@ BOOL TQuestDefeatMonsterDlg::OnInitDialog()
 {
     GetDlgItem(IDC_QUEST_MONSTER_STATIC)->SetWindowText(SEditQuestDlgText::kMonsterStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numLayers = _m_pMap->isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = _m_pMap->isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TGameMap::TLayer& layer = _m_pMap->getLayer(layerNum);
         for (TGameMap::TLayer::TObjectIDIter it = layer.objectIDBegin(); it != layer.objectIDEnd(); ++it) {
             const TMonster* pMonster = dynamic_cast<const TMonster*>(layer.getPObject(*it));
@@ -747,8 +747,8 @@ void TQuestBringArtifactsDlg::setQuest(const TQuestBringArtifacts& quest)
     _m_artifacts = quest.getArtifacts();
     for (std::multiset<TArtifact>::const_iterator it = _m_artifacts.begin(); it != _m_artifacts.end(); ++it)
         _m_list.SetItemData(_m_list.AddString(akArtifactTraits[*it].m_name), *it);
-    int count = _m_list.GetCount();
-    _m_addButton.EnableWindow(unsigned(count) < _getMaxArtifacts());
+    i32 count = _m_list.GetCount();
+    _m_addButton.EnableWindow(u32(count) < _getMaxArtifacts());
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
     _m_removeAllButton.EnableWindow(count > 0);
@@ -794,8 +794,8 @@ void TQuestBringArtifactsDlg::OnOK()
 {
     CDialog::OnOK();
     _m_artifacts.clear();
-    int count = _m_list.GetCount();
-    for (int index = 0; index < count; index++)
+    i32 count = _m_list.GetCount();
+    for (i32 index = 0; index < count; index++)
         _m_artifacts.insert(TArtifact(_m_list.GetItemData(index)));
 }
 
@@ -805,7 +805,7 @@ void TQuestBringArtifactsDlg::OnAddButton()
     if (dlg.DoModal() == IDOK) {
         TArtifact artifact = TArtifact(dlg.getArtifact());
         _m_list.SetItemData(_m_list.AddString(akArtifactTraits[artifact].m_name), artifact);
-        _m_addButton.EnableWindow(unsigned(_m_list.GetCount()) < _getMaxArtifacts());
+        _m_addButton.EnableWindow(u32(_m_list.GetCount()) < _getMaxArtifacts());
         _m_removeAllButton.EnableWindow(TRUE);
         _setValid(true);
     }
@@ -813,7 +813,7 @@ void TQuestBringArtifactsDlg::OnAddButton()
 
 void TQuestBringArtifactsDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     TArtifact artifact = TArtifact(_m_list.GetItemData(index));
     TSelectArtifactDlg dlg(this, _m_mapVersion, artifact);
     if (dlg.DoModal() == IDOK) {
@@ -831,10 +831,10 @@ void TQuestBringArtifactsDlg::OnEditButton()
 // or the new last one; an emptied list makes the quest invalid.
 void TQuestBringArtifactsDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     _m_list.DeleteString(index);
     _m_addButton.EnableWindow(TRUE);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0)
         _m_list.SetCurSel(index < count ? index : count - 1);
     else {
@@ -847,7 +847,7 @@ void TQuestBringArtifactsDlg::OnRemoveButton()
 
 void TQuestBringArtifactsDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -915,7 +915,7 @@ void TQuestBringCreaturesDlg::setQuest(const TQuestBringCreatures& quest)
     for (TQuestBringCreatures::TCreatures::const_iterator it = _m_creatures.begin(); it != _m_creatures.end();
          ++it) {
         TCreatureType type = it->first;
-        int quantity = it->second;
+        i32 quantity = it->second;
         TFormattedString item("%s\t%d", akCreatureTypeTraits[type].m_name, quantity);
         _m_list.SetItemData(_m_list.AddString(item), MAKELONG(type, quantity));
         _m_abAvailableCreature.set(type, false);
@@ -961,8 +961,8 @@ void TQuestBringCreaturesDlg::OnOK()
 {
     CDialog::OnOK();
     _m_creatures.clear();
-    int count = _m_list.GetCount();
-    for (int index = 0; index < count; index++) {
+    i32 count = _m_list.GetCount();
+    for (i32 index = 0; index < count; index++) {
         DWORD data = _m_list.GetItemData(index);
         _m_creatures[TCreatureType(LOWORD(data))] = HIWORD(data);
     }
@@ -974,7 +974,7 @@ void TQuestBringCreaturesDlg::OnAddButton()
     if (dlg.DoModal() == IDOK) {
         TCreatureStack stack = dlg.getStack();
         TFormattedString item("%s\t%d", akCreatureTypeTraits[stack.getCreatureType()].m_name, stack.getQuantity());
-        int index = _m_list.AddString(item);
+        i32 index = _m_list.AddString(item);
         _m_list.SetItemData(index, MAKELONG(stack.getCreatureType(), stack.getQuantity()));
         _m_abAvailableCreature.set(stack.getCreatureType(), false);
         _m_addButton.EnableWindow(_m_list.GetCount() < s_kMaxStacks);
@@ -987,7 +987,7 @@ void TQuestBringCreaturesDlg::OnAddButton()
 // new one.
 void TQuestBringCreaturesDlg::OnEditButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     DWORD data = _m_list.GetItemData(index);
     TCreatureStack oldStack(TCreatureType(LOWORD(data)), HIWORD(data));
     TEditCreatureStackDlg dlg(this, oldStack, _m_mapVersion, _m_abAvailableCreature);
@@ -1008,11 +1008,11 @@ void TQuestBringCreaturesDlg::OnEditButton()
 
 void TQuestBringCreaturesDlg::OnRemoveButton()
 {
-    int index = _m_list.GetCurSel();
+    i32 index = _m_list.GetCurSel();
     _m_abAvailableCreature.set(LOWORD(_m_list.GetItemData(index)), true);
     _m_list.DeleteString(index);
     _m_addButton.EnableWindow(TRUE);
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (count > 0) {
         if (index >= count)
             index = count - 1;
@@ -1027,7 +1027,7 @@ void TQuestBringCreaturesDlg::OnRemoveButton()
 
 void TQuestBringCreaturesDlg::OnRemoveAllButton()
 {
-    int count = _m_list.GetCount();
+    i32 count = _m_list.GetCount();
     if (_m_list.GetCurSel() == LB_ERR)
         _m_list.SetCurSel(0);
     for (; count > 0; count--)
@@ -1108,8 +1108,8 @@ BEGIN_MESSAGE_MAP(TQuestBringResourcesDlg, TQuestTypeDlg)
 END_MESSAGE_MAP()
 
 struct TResourceControlIDs {
-    int m_editID;
-    int m_spinID;
+    i32 m_editID;
+    i32 m_spinID;
 };
 
 // Each resource's edit and spin.
@@ -1127,7 +1127,7 @@ void TQuestBringResourcesDlg::setQuest(const TQuestBringResources& quest)
 {
     _m_aQuantity = quest.getQuantities();
     _m_numTypes = 0;
-    for (int type = 0; type < kNumGameResourceTypes; type++) {
+    for (i32 type = 0; type < kNumGameResourceTypes; type++) {
         if (_m_aQuantity[type] > 0)
             _m_numTypes++;
         TFormattedString text("%d", _m_aQuantity[type]);
@@ -1146,7 +1146,7 @@ std::auto_ptr<TQuest> TQuestBringResourcesDlg::getQuest() const
 
 void TQuestBringResourcesDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
         DDX_Control(pDX, g_questResourceControlIds[type].m_editID, _m_aResourceControls[type].m_edit);
         DDX_Control(pDX, g_questResourceControlIds[type].m_spinID, _m_aResourceControls[type].m_spin);
     }
@@ -1169,7 +1169,7 @@ BOOL TQuestBringResourcesDlg::OnInitDialog()
     GetDlgItem(IDC_QUEST_RES5_STATIC)->SetWindowText(SEditQuestDlgText::kRes4StaticStr);
     GetDlgItem(IDC_QUEST_RES6_STATIC)->SetWindowText(SEditQuestDlgText::kRes5StaticStr);
     GetDlgItem(IDC_QUEST_RES7_STATIC)->SetWindowText(SEditQuestDlgText::kRes6StaticStr);
-    int type;
+    i32 type;
     for (type = 0; type < kNumGameResourceTypes; type++)
         _m_aQuantity[type] = 0;
     _m_numTypes = 0;
@@ -1190,14 +1190,14 @@ void TQuestBringResourcesDlg::OnOK()
 
 // Keep a resource's quantity and the count of resources above 0, as
 // _onLevelChange does for the skills.
-void TQuestBringResourcesDlg::_onQuantityChange(int type)
+void TQuestBringResourcesDlg::_onQuantityChange(i32 type)
 {
     if (_m_bCreated) {
-        int quantity = 0;
+        i32 quantity = 0;
         CString text;
         _m_aResourceControls[type].m_edit.GetWindowText(text);
         sscanf(text, "%d", &quantity);
-        int oldQuantity = _m_aQuantity[type];
+        i32 oldQuantity = _m_aQuantity[type];
         _m_aQuantity[type] = quantity;
         if (quantity == 0) {
             if (oldQuantity != 0 && --_m_numTypes == 0)
@@ -1217,7 +1217,7 @@ void TQuestBeASpecificHeroDlg::setQuest(const TQuestBeASpecificHero& quest)
 {
     _m_heroID = THeroID(quest.getHeroID());
     THeroClass heroClass = THero::s_akTraits[_m_heroID].m_class;
-    int index;
+    i32 index;
     for (index = 0; THeroClass(_m_classCombo.GetItemData(index)) != heroClass; index++)
         ;
     if (_m_classCombo.GetCurSel() != index) {
@@ -1249,8 +1249,8 @@ BOOL TQuestBeASpecificHeroDlg::OnInitDialog()
     GetDlgItem(IDC_HERO_IDENTITY_STATIC)->SetWindowText(SEditQuestDlgText::kIdentityStaticStr);
     CDialog::OnInitDialog();
     EGameVersion mapVersion = _m_pMap->getVersion();
-    int numClasses = mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlaneswalker;
-    for (int heroClass = 0; heroClass < numClasses; heroClass++)
+    i32 numClasses = mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlaneswalker;
+    for (i32 heroClass = 0; heroClass < numClasses; heroClass++)
         _m_classCombo.SetItemData(_m_classCombo.AddString(THero::s_akClassTraits[heroClass].m_name), heroClass);
     _m_classCombo.SetCurSel(0);
     const THero::TClassTraits& classTraits = THero::s_akClassTraits[_m_classCombo.GetItemData(0)];
@@ -1274,7 +1274,7 @@ void TQuestBeASpecificHeroDlg::OnOK()
 // first.
 void TQuestBeASpecificHeroDlg::OnSelChangeClassCombo()
 {
-    int heroClass = _m_classCombo.GetItemData(_m_classCombo.GetCurSel());
+    i32 heroClass = _m_classCombo.GetItemData(_m_classCombo.GetCurSel());
     _m_identityCombo.ResetContent();
     EGameVersion mapVersion = _m_pMap->getVersion();
     const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
@@ -1289,7 +1289,7 @@ void TQuestBeASpecificHeroDlg::OnSelChangeClassCombo()
 void TQuestBelongToASpecificPlayerDlg::setQuest(const TQuestBelongToASpecificPlayer& quest)
 {
     _m_player = quest.getPlayer();
-    int index;
+    i32 index;
     for (index = 0; TPlayer(_m_playerCombo.GetItemData(index)) != _m_player; index++)
         ;
     _m_playerCombo.SetCurSel(index);
@@ -1312,7 +1312,7 @@ BOOL TQuestBelongToASpecificPlayerDlg::OnInitDialog()
 {
     GetDlgItem(IDC_QUEST_PLAYER_STATIC)->SetWindowText(SEditQuestDlgText::kPlayerStaticStr);
     CDialog::OnInitDialog();
-    for (int player = 0; player < kNumPlayers; player++)
+    for (i32 player = 0; player < kNumPlayers; player++)
         _m_playerCombo.SetItemData(_m_playerCombo.AddString(akPlayerTraits[player].m_pName), player);
     _m_playerCombo.SetCurSel(0);
     _m_player = TPlayer(_m_playerCombo.GetItemData(0));
@@ -1380,7 +1380,7 @@ std::auto_ptr<TQuest> TEditQuestDlg::getQuest()
 
 // Show a quest kind's page, check its radio and enable OK with its
 // validity.
-void TEditQuestDlg::_showPage(int questType)
+void TEditQuestDlg::_showPage(i32 questType)
 {
     _m_pPages->m_apDlg[_m_questType]->ShowWindow(SW_HIDE);
     _m_questType = questType;
@@ -1445,7 +1445,7 @@ void TEditQuestDlg::visit(const TQuestBelongToASpecificPlayer& quest)
 }
 
 // Each quest kind's radio.
-static const int g_questTypeRadioIds[TEditQuestDlg::s_kNumQuestTypes] = {
+static const i32 g_questTypeRadioIds[TEditQuestDlg::s_kNumQuestTypes] = {
     IDC_NONE_RADIO,
     IDC_EXPERIENCE_LEVEL_RADIO,
     IDC_PRIMARY_SKILL_LEVEL_RADIO,
@@ -1462,7 +1462,7 @@ void TEditQuestDlg::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDOK, _m_okButton);
     DDX_Radio(pDX, IDC_NONE_RADIO, _m_questType);
-    for (unsigned int questType = 0; questType < s_kNumQuestTypes; questType++)
+    for (u32 questType = 0; questType < s_kNumQuestTypes; questType++)
         DDX_Control(pDX, g_questTypeRadioIds[questType], _m_aQuestTypeRadio[questType]);
 }
 
@@ -1486,7 +1486,7 @@ int TEditQuestDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (CDialog::OnCreate(lpCreateStruct) == -1)
         return -1;
     SetWindowText(SEditQuestDlgText::kCaptionStr);
-    for (unsigned int questType = 0; questType < s_kNumQuestTypes; questType++) {
+    for (u32 questType = 0; questType < s_kNumQuestTypes; questType++) {
         if (!_m_pPages->m_apDlg[questType]->create(this))
             return -1;
     }
@@ -1495,7 +1495,7 @@ int TEditQuestDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void TEditQuestDlg::OnDestroy()
 {
-    for (unsigned int questType = 0; questType < s_kNumQuestTypes; questType++)
+    for (u32 questType = 0; questType < s_kNumQuestTypes; questType++)
         _m_pPages->m_apDlg[questType]->DestroyWindow();
     CDialog::OnDestroy();
     _m_bDestroyed = true;
@@ -1527,7 +1527,7 @@ BOOL TEditQuestDlg::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     const CWnd* pInsertAfter = pFrame;
-    unsigned int questType;
+    u32 questType;
     for (questType = 0; questType < s_kNumQuestTypes; questType++) {
         TQuestTypeDlg* pDlg = _m_pPages->m_apDlg[questType];
         pDlg->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);

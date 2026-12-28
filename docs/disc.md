@@ -2,8 +2,9 @@
 
 The game uses the installed Complete data by default. Configure with
 `-DHOMM3_CHECK_GAME_DISC=ON` to build the original CD version of the
-startup checks. With Visual C++ projects, define `HOMM3_CHECK_GAME_DISC=1`
-in the game project. Rebuild the game after changing the setting.
+startup checks. In Visual C++ 6.0, define `HOMM3_CHECK_GAME_DISC=1` in the
+game project. In Visual Studio, set [`Homm3CheckGameDisc=1`](visual-studio.md#settings).
+Rebuild the game after changing the setting.
 
 Both builds check the game directory and `DATA\H3BITMAP.LOD`, load the
 required resource archives and keep the main menu's free-space check.

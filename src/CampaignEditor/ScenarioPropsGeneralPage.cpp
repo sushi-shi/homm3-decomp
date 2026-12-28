@@ -24,7 +24,7 @@ bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString&
     CString filter;
     CString defaultExt;
     CString filterText(kMapFileFilterStr);
-    int separator = filterText.ReverseFind('\n');
+    i32 separator = filterText.ReverseFind('\n');
     defaultExt = filterText.Right(filterText.GetLength() - separator - 2);
     filter = filterText.Left(separator);
     filter += "|*";
@@ -36,13 +36,13 @@ bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString&
     CFileDialog dlg(bOpenFileDialog, defaultExt, NULL, flags, filter, NULL);
     fileName = name != NULL ? name : "";
     dlg.m_ofn.lpstrFile = fileName.GetBuffer(_MAX_PATH);
-    int result = dlg.DoModal();
+    i32 result = dlg.DoModal();
     fileName.ReleaseBuffer();
     return result == IDOK;
 }
 
 TScenarioPropsGeneralPage::TScenarioPropsGeneralPage(TParentSheet* pSheet, TCampaignDoc* pDoc,
-                                                     TCampaign* pCampaign, int scenario)
+                                                     TCampaign* pCampaign, i32 scenario)
     : CPropertyPage(TScenarioPropsGeneralPage::IDD),
       _m_pSheet(pSheet),
       _m_pDoc(pDoc),
@@ -62,7 +62,7 @@ TScenarioPropsGeneralPage::~TScenarioPropsGeneralPage()
 void TScenarioPropsGeneralPage::_fillPrerequisiteList()
 {
     _m_prerequisiteList.ResetContent();
-    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
+    for (u32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         if (scenario == _m_scenario)
             continue;
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
@@ -70,7 +70,7 @@ void TScenarioPropsGeneralPage::_fillPrerequisiteList()
             continue;
         const TCampaignMapTraits::TRegionTraits& region =
             _m_pCampaign->getMapTraits().m_akRegionTraits[scenario];
-        int index = _m_prerequisiteList.AddString(
+        i32 index = _m_prerequisiteList.AddString(
             (pMap->m_name + " - " + region.m_name).c_str());
         _m_prerequisiteList.SetItemData(index, scenario);
     }
@@ -78,9 +78,9 @@ void TScenarioPropsGeneralPage::_fillPrerequisiteList()
 
 void TScenarioPropsGeneralPage::_checkPrerequisites()
 {
-    int count = _m_prerequisiteList.GetCount();
-    for (int i = 0; i < count; i++) {
-        int prerequisite = _m_prerequisiteList.GetItemData(i);
+    i32 count = _m_prerequisiteList.GetCount();
+    for (i32 i = 0; i < count; i++) {
+        i32 prerequisite = _m_prerequisiteList.GetItemData(i);
         if (_m_pCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)) {
             _m_prerequisiteList.Enable(i, TRUE);
             _m_prerequisiteList.SetCheck(i, BST_CHECKED);
@@ -133,17 +133,17 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     _m_bModified = false;
     _m_bMapChanged = false;
     CPropertyPage::OnInitDialog();
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         _m_regionColorCombo.SetItemData(_m_regionColorCombo.AddString(akPlayerTraits[player].m_pColorName), player);
-    int regionColor = _getScenario().getRegionColor();
-    int index = 0;
+    i32 regionColor = _getScenario().getRegionColor();
+    i32 index = 0;
     while (_m_regionColorCombo.GetItemData(index) != regionColor)
         index++;
     _m_regionColorCombo.SetCurSel(index);
     static const char* const akDifficultyNames[TScenario::kNumDifficulties] = {
         kEasyDifficultyStr, kNormalDifficultyStr, kToughDifficultyStr, kExpertDifficultyStr, kImpossibleDifficultyStr
     };
-    for (unsigned int difficulty = 0; difficulty < TScenario::kNumDifficulties; difficulty++)
+    for (u32 difficulty = 0; difficulty < TScenario::kNumDifficulties; difficulty++)
         _m_difficultyCombo.SetItemData(_m_difficultyCombo.AddString(akDifficultyNames[difficulty]), difficulty);
     _m_regionTextEdit.LimitText(TScenario::s_kMaxRegionDescLen);
     _m_regionNameStatic.SetWindowText(_m_pCampaign->getMapTraits().m_akRegionTraits[_m_scenario].m_name);
@@ -154,7 +154,7 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
         _m_importButton.ShowWindow(SW_HIDE);
         _fillPrerequisiteList();
         _checkPrerequisites();
-        int difficulty = _getScenario().getDifficulty();
+        i32 difficulty = _getScenario().getDifficulty();
         index = 0;
         while (_m_difficultyCombo.GetItemData(index) != difficulty)
             index++;
@@ -192,7 +192,7 @@ void TScenarioPropsGeneralPage::OnOK()
         regionDesc.Replace("\r\n", "\n");
         _m_pCampaign->modifyScenario(_getScenarioIndex()).setRegionDesc(std::string(regionDesc));
     }
-    int scenarioIndex = _m_scenario;
+    i32 scenarioIndex = _m_scenario;
     const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
     const TScenario& oldScenario = pOldCampaign->getScenario(scenarioIndex);
     const TScenario& newScenario = _getScenario();
@@ -202,7 +202,7 @@ void TScenarioPropsGeneralPage::OnOK()
             || newScenario.getRegionDesc() != oldScenario.getRegionDesc()) {
             _m_bModified = true;
         } else {
-            for (unsigned int prerequisite = 0; prerequisite < _m_pCampaign->getMapTraits().m_numRegions;
+            for (u32 prerequisite = 0; prerequisite < _m_pCampaign->getMapTraits().m_numRegions;
                  prerequisite++) {
                 if (prerequisite != _m_scenario
                     && pOldCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)
@@ -234,7 +234,7 @@ void TScenarioPropsGeneralPage::OnImportButton()
             _fillPrerequisiteList();
             _checkPrerequisites();
             _m_difficultyCombo.EnableWindow(TRUE);
-            int index = 0;
+            i32 index = 0;
             while (_m_difficultyCombo.GetItemData(index) != TScenario::eDifficultyNormal)
                 index++;
             _m_difficultyCombo.SetCurSel(index);
@@ -290,8 +290,8 @@ void TScenarioPropsGeneralPage::OnRemoveButton()
 
 void TScenarioPropsGeneralPage::OnCheckChangePrerequisiteList()
 {
-    int index = _m_prerequisiteList.GetCurSel();
-    int prerequisite = _m_prerequisiteList.GetItemData(index);
+    i32 index = _m_prerequisiteList.GetCurSel();
+    i32 prerequisite = _m_prerequisiteList.GetItemData(index);
     _m_pCampaign->setBPrerequisite(_m_scenario, prerequisite, _m_prerequisiteList.GetCheck(index) != 0);
     _checkPrerequisites();
 }

@@ -21,7 +21,7 @@ T16bppDIBSection::T16bppDIBSection()
 {
 }
 
-T16bppDIBSection::T16bppDIBSection(unsigned int width, unsigned int height)
+T16bppDIBSection::T16bppDIBSection(u32 width, u32 height)
 {
     create(width, height);
 }
@@ -36,17 +36,17 @@ T16bppDIBSection& T16bppDIBSection::operator=(const T16bppDIBSection& other)
 {
     if (&other == this)
         return *this;
-    TBitmapBase<unsigned short>::operator=(other);
+    TBitmapBase<u16>::operator=(other);
     return *this;
 }
 
 // Create a top-down 16-bit (5:5:5) DIB section of the given size.
-unsigned short* T16bppDIBSection::allocate(unsigned int width, unsigned int height)
+u16* T16bppDIBSection::allocate(u32 width, u32 height)
 {
     BITMAPINFO info;
     info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
     info.bmiHeader.biWidth = width;
-    info.bmiHeader.biHeight = -static_cast<int>(height);
+    info.bmiHeader.biHeight = -static_cast<i32>(height);
     info.bmiHeader.biPlanes = 1;
     info.bmiHeader.biBitCount = 16;
     info.bmiHeader.biCompression = BI_RGB;
@@ -62,10 +62,10 @@ unsigned short* T16bppDIBSection::allocate(unsigned int width, unsigned int heig
     if (hBitmap == NULL)
         throw TRuntimeError();
     Attach(hBitmap);
-    return static_cast<unsigned short*>(pBits);
+    return static_cast<u16*>(pBits);
 }
 
-void T16bppDIBSection::free(unsigned short* pPixels)
+void T16bppDIBSection::free(u16* pPixels)
 {
     ::DeleteObject(Detach());
 }

@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/BlackBoxPropsContentsPage.h"
 #include "Editor/BlackBoxPropsGeneralPage.h"
@@ -17,7 +18,7 @@ public:
     TBlackBoxPropsSheet(CWnd* pParentWnd, TBlackBox* pBlackBox, EGameVersion mapVersion);
     virtual ~TBlackBoxPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

@@ -1,0 +1,370 @@
+# map 0
+at campaign 0xf6
+scenario
+    colour red
+    difficulty normal
+    region "Ethric is a sly old Warlock.  He has spread word of Sandro and the artifacts he carries to the lords of this region.  Some of the lords want these artifacts for their own use; others want to destroy them.  Sandro must defeat all these lords and get into Deyja."
+    prologue video 78 music 36 "It seems Ethric, my old master, has finally tracked me down.  He hasn't been too happy about me becoming a Necromancer and wants to remove the blight from his career.  Ethric is no fool.  He spread word of my location to those who would stop me.  It does not matter.  I will defeat these fools, soundly beat my master and continue on to Deyja, where they will appreciate my talents."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts blackshard_of_the_dead_knight, shield_of_the_yawning_dead, skull_helmet, rib_cage, amulet_of_the_undertaker, vampires_cowl, dead_mans_boots, cloak_of_the_undead_king, armor_of_the_damned
+    start red bonus {
+        scroll lightning_bolt for sandro
+        creatures 8 walking_dead for sandro
+        primary 2 attack for sandro
+    }
+
+# map 1
+at campaign 0x3d6
+scenario
+    after 0
+    colour orange
+    difficulty hard
+    region "Sandro now faces Ethric and one of his allies.  He must defeat the old Warlock before moving on to Deyja."
+    prologue video 79 music 17 "Ethric just doesn't give up, but I have found an ally.  Vidomina is a young wizard with aspirations of being a Necromancer.  For the time being she will be useful, but we will part ways once we get past Ethric and into Deyja proper."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts blackshard_of_the_dead_knight, shield_of_the_yawning_dead, skull_helmet, rib_cage, amulet_of_the_undertaker, vampires_cowl, dead_mans_boots, cloak_of_the_undead_king, armor_of_the_damned
+    start red bonus {
+        resource 3000 gold
+        primary 2 knowledge for sandro
+        creatures 3 lich for daremyth
+    }
+
+# map 2
+at campaign 0x587
+scenario
+    after 1
+    colour green
+    difficulty expert
+    region "Sandro and Finneas Vilmar are going to wipe out Lord Alarice before he can tell the others of Finneas' transgressions against the old King of Deyja.  Once they have completed this trivial task, they will be able to work on removing other bothersome lords from the Deyja court."
+    prologue video 80 music 25 "Traveling to Deyja, I met Finneas Vilmar, an ambitious but slightly foolish Necromancer.  He has some holdings here and is trying to increase his realm of power.  With my skills of persuasion he should soon find himself in the position he craves.  Of course, I will be the shadow whispering orders into his ear."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts blackshard_of_the_dead_knight, shield_of_the_yawning_dead, skull_helmet, rib_cage, amulet_of_the_undertaker, vampires_cowl, dead_mans_boots, cloak_of_the_undead_king, armor_of_the_damned
+    start red bonus {
+        primary 2 defense for sandro
+        creatures 8 vampire for sandro
+        resource 15 wood_and_ore
+    }
+
+# map 3
+at campaign 0x832
+scenario
+    after 2
+    colour purple
+    difficulty expert
+    region "All Finneas or Sandro must do is remove the Duke of this area.  Once he is gone, they will be literally a step away from the throne.  The new king is still not settled into his throne and will be easily replaced.  With any luck, he will suffer an accident in the future."
+    prologue video 81 music 19 "Soon Duke Alarice will find himself permanently among the dead.  Right now our plans go well as we prepare to launch an assault.  Finneas does not agree with my tactics, but I know that his tactics are certain death.  It is only a matter of time before he realizes his error and follows my direction.  Soon he will come to see that he cannot survive without my guidance."
+    epilogue video 82 music 16 "Our plan has been a great success!  We are quickly on the rise.  The King is impressed with Finneas' stunning show of force and ability.  Soon the King will understand the full view of my vision.  Then it will be too late for him."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts blackshard_of_the_dead_knight, shield_of_the_yawning_dead, skull_helmet, rib_cage, amulet_of_the_undertaker, vampires_cowl, dead_mans_boots, cloak_of_the_undead_king, armor_of_the_damned
+    start red bonus {
+        creatures 5 vampire for sandro
+        building citadel
+        resource 10 rare_resources
+    }
+
+at 0 0x1aa
+victory standard
+
+at 0 0x1ab
+loss hero at 32, 61, 0
+
+at 0 0x438
+rumours {}
+
+# seer's hut at 65, 5, 0
+at 0 0x1bdbd
+seer
+    wants artifacts clover_of_fortune
+    reward primary 3 knowledge
+
+# seer's hut at 20, 49, 0
+at 0 0x1c3c8
+seer
+    wants artifacts sentinels_shield
+    reward primary 13 defense
+
+# seer's hut at 39, 68, 0
+at 0 0x1c502
+seer
+    wants creatures 12 griffin
+
+# monster at 60, 2, 0
+at 0 0x1c527
+monster 50 savage never_flees
+    identifier 3703317576
+    message ""
+    artifact spellbinders_hat
+
+# seer's hut at 17, 54, 0
+at 0 0x1c879
+seer
+    wants artifacts quiet_eye_of_the_dragon
+    reward primary 2 knowledge
+
+# event at 15, 27, 0
+at 0 0x1e2a2
+event for red, teal, pink once
+    message "This place looks familiar.  You have a hazy memory of bringing a beautiful maiden here several years back, and... your thoughts are interrupted when one of your spies approaches.  \"Sir, Lord Jabarkas knows you are in the area and is planning to kill you.  He has not forgotten you kidnapping his daughter and violating her.  He has recruited a large army from another Stronghold in the northeast and plans to attack you shortly.\"\n\n\"Did he make mention of the artifacts?\" you ask.\n\n\"No, sir.\" \n\"Well done.  Dismissed.\""
+
+# event at 40, 46, 0
+at 0 0x1e58f
+event for red, teal, pink once
+    message "Your spies report overhearing the following conversation between Lord Ufretin and one of his commanders:\n\n\"Yes, sir.  Ethric's message was received this morning.  Sandro is in the area and does hold the artifacts.  We have replied to Ethric that we will retrieve the artifacts and give them to Jeddite.  Shall we prepare to attack Sandro's army, sir?\"\n\n\"Yes, we had best do that, and quickly.  That Sandro is a sly one.  He could be right under our noses.  He is said to strike as suddenly and silently as a wraith!  Prepare your men.\"\n\nWord travels fast in these parts, you think to yourself.  So much for a surprise attack!"
+
+# event at 49, 63, 0
+at 0 0x1e8fc
+event for red, teal, pink once
+    message "Your neighboring town is coming into view.  Jeddite has become quite a powerful lord as well as a powerful warlock.  You have learned he is a man of his word and has never backed down from a battle.  You wonder if going into combat against a former friend will affect his strategy.  After all, both sides have the advantage of knowing exactly what and how each other will act in battle."
+
+# event at 17, 19, 0
+at 0 0x1ebb7
+event for red, teal, pink once
+    message "A rustle comes from a bush alongside the road. You leap off your horse, sword in hand, to investigate. You peer into the bush for a moment and then suddenly thrust your arm inside and pull out a man-sized, red-skinned creature.  The pit fiend picks himself off the ground and dusts himself off.\n\n\"Who are you and why have you been spying on us!\" you demand.\n\nThe pit fiend looks at you and smirks.  \"I am Shalongrarg.  I am here on orders from my brother from the north-east.\"\n\n\"And just who is your brother to order you to spy on me?\"\n\"My brother is The Great Lord Jared,\" the pit fiend declares proudly. \"No doubt you have heard of him.  His conquests are legendary.  All tremble at his name.\"\n\nThe pit fiend's arrogant smile vanishes as you burst out laughing.  \"Jared?  Yes, I know of him.  I have heard that he is a two-bit highwayman who leads a ragtag band of hedge thieves on miserable little raids.  Legendary conquests?  His laughable escapades are like the buzzing of a gnat that is barely worth the effort to swat.   And you, Shalongrarg, have the gall to try to intimidate me with such a pathetic reputation!.  Tell me, you sunburned toad, what does this laughingstock of a lord want with the great Sandro?\"\n \n\"I... I have orders to remain silent.\" Shalongrarg stammers, at a loss for words.  Never before has anyone dared to speak of his brother thus. \n\"Tell me of your brother's plans or I will have you quartered one limb at a time.\"\n\nThe pit fiend slouches and stares silently at the ground.  You grab his horns and force him to look you in the eyes.  \"You have been looking for Sandro and now you have found him. Now tell me why your worm of a brother is interested in him!\"  Shalongrarg's eyes bulge and ears bleed under the immense pressure of your grip.  You pull him close to your face.  \"I will crush your skull like an eggshell if you don't answer my questions!\"  You suddenly release the wretched demon, and he falls to the ground.  You raise your foot and place it on top of his head.\n\n\"Wait, wait!\" the pit fiend sobs.  \"I'll tell you want to know.  When my brother learned that you had the artifacts, he ordered his troops to seize them from you at all costs.  I was sent to get information on your numbers and movements.\"\n\nYou pick Shalongrarg up by the head again and look him in his terrified eyes again.  \"So, your brother plans to challenge me.  Perhaps some of your people have courage in them.  Perhaps they are not all like you, sheep to be slaughtered.\"  With a quick twist of your wrist, Shalongrarg's neck snaps loudly and he falls to the ground.  Suddenly you hear a loud noise from all of the bushes surrounding you.  A large army attacks you."
+    guards 56 pit_fiend
+
+# seer's hut at 44, 4, 0
+at 0 0x1fc72
+seer
+    wants artifacts titans_gladius
+    reward primary 13 attack
+
+# event at 39, 49, 1
+at 0 0x20ed9
+event for all once
+    message ""
+    guards 121 orc
+
+at 0 0x2110c
+timed_events {
+    event "Day 1" day 1 for red, teal, pink humans
+        message "At last!  You have the Cloak of the Undead King and the Armor of the Damned!  Your plans to take over Deyja can now commence!  Ethric, your old master, became furious when he received word you became a Necromancer.  When he learns about your plans with these two artifacts, he will be absolutely livid!\n\nYou have also learned Ethric has spread word of your whereabouts to those who lost these two precious artifacts and to others who have their own reasons for despising Necromancers. Your journey to Deyja might have a difficult start, so you send a party of scouts ahead to search for any signs of an ambush."
+    event "Letter from Jeddite" day 2 for all humans
+        message "You have just received a threatening letter from the Barbarians due west.  It reads:\n\n\"Sandro,\n\nMy name is Jeddite.  Perhaps you remember me, if your memories are not clouded by your undead mind.  We were students together under Ethric.  By becoming Necromancer, you have completely shamed me, for it was I who introduced you to Ethric.  I should have listened to him.  From the start, he doubted your ability to wisely endure the burden of magical knowledge.\n\nEthric told me of the two artifacts now in your possession.  Know this, Sandro: you will not get past me on your journey to Deyja.  I have allied with the Rampart town up north, and they stand with me against you.  I will take the artifacts from your rotting corpse and return them to Ethric.\"\n\nYou do remember this Jeddite.  Not only was he one of Ethric's best students, he was also your best friend.  So, he feels guilty for introducing you to Ethric.  You will have to find a way use this weakness against him."
+    event "Reply to Jeddite" day 8 for red, teal, pink humans
+        message "Your advisors remind you it has been almost a week since you received that threatening letter from your old friend.  They suggest you reply to it soon if you are to use your friendship to your advantage.  You order for a messenger.\n\n\"Deliver this message to Jeddite: I have received your letter of warning.  Am I suppose run and hide, fearful of your vow to stop me?  No, your threat only strengthens my resolve.  I will take these artifacts to Deyja, where I shall use them rise to the top of the Deyja hierarchy.  You and your pitiful little band cannot stop me.  If you stand in my way, I will kill every living soul under your command and convert their undead bodies to my cause.  By the way, thank you for introducing me to the powers of magic.  Without your help, I would never have achieved such greatness.\"\n\nThe messenger quickly writes your message onto a scroll and goes on his way.  You wonder to yourself if the message was perhaps a little too confident.  But, hopefully, giving him a glimpse of the monster he helped to create will shatter his own confidence."
+    event "Letters to Enemies." day 13 for red, teal, pink humans
+        message "Sending a message confidently announcing your intentions to your enemy is not normally your approach. You prefer a deceitful manipulation or a surprise attack to the chivalry of civilized warfare.  However, you are paying your advisors a large sum of gold to reveal your enemies' weaknesses to you, and they advise you thusly: \"Send a message to all towns in this area announcing you hold the artifacts.  Then explain with excruciating detail just how terribly powerful you will become when you use them. Tell them if they don't permit you to pass, you will use the artifacts in battle and cast the shadow of death over their land.\"\n\nYou agree that the announcement will at the very least shake your enemy's confidence and perhaps even delay them with debate so that you can continue your journey into Deyja.  If the message fails to deter them from blocking your passage, then you can always fall back on the more sinister methods of persuasion you prefer.  After several hours of rough drafts and wine goblets, you finally settle upon the final wording to be sent at the next dawn."
+    event "Everyone knows" day 18 for all humans
+        message "By now, all the fools standing between you and Deyja know about carry the artifacts you carry; however, there has been no official response to your message.  This could mean a few things: they are quietly preparing a surprise attack; they don't believe you are a threat worthy of serious consideration, or they are a very weak and easily frightened people.  You suspect that latter explanation and wonder what Ethric was thinking when he enlisted these people in his cause."
+    event "Rumors" day 24 for red, teal, pink humans
+        message "A spy returns with word has come about internal conflicts among your enemies.  Your old friend Jeddite and his allies want to seize the artifacts and promptly return them to Ethric.  However, two other allied stronghold towns to the North and to the Northeast want the artifacts to remain in their possession.  According to you advisors, Lord Jabarkas, the leader of these two towns, is Ethric's illegitimate younger brother suffers from Little Man's Syndrome.  It seems that Jabarkas has always been envious of his older brother's prestige, and you suspect that he believes he can gain more respect from his peers were he to have the two artifacts.\n\nYou permit yourself a sinister smile.  Psychological attacks are the kind you enjoy most.  With any luck, your enemies might just kill each other off, and you can pass through to Deyja like a shadow in the night.\""
+    event "Message" day 6 for red, teal, pink humans
+        message "Your spies send a message: \n\n\"My Sovereign,\n\nAs difficult as our travels may be now, we don't foresee them getting any easier.  We have learned desert surrounds our base of operations.  This desert is infested with hostile creatures guarding all mines, taverns and anything else they can lay claim to.  Our enemies have great numbers with many heroes to command them. You must travel very carefully and be prepared for battle at all times.\""
+    event "Attempt to assassinate" day 36 for all humans
+        gives -10003 gold
+        message "\"Dreadful news, sir!\"  A soldier frantically runs up to you and tells you that someone broke into your quarters, slashed your linens, and drove a large sword through the middle of you bed.  Attached was a note saying, \"Sandro, death to you and all who would follow you.  I will seize those artifacts you have stolen.\"  The note was unsigned.\n\n\"Sir, I'm sorry to report that the intruder, whoever it was, came and went undetected,\" the soldier continues.  \"And the news gets worse, sir.  The intruder took your hidden gold --. all of it.  A thousand apologies, sir.\"\n\nWith a snarl, you raise your sword and lop off the soldier's head.  You could have been assassinated had you slept in your bed last night.  Your troops need to be better trained in the art of defending against covert attacks."
+}
+
+at 1 0x1bd
+victory standard
+
+at 1 0x1be
+loss hero at 24, 30, 0
+
+at 1 0x36c
+rumours {}
+
+# seer's hut at 15, 1, 0
+at 1 0x8d9d
+seer
+    wants artifacts spyglass
+    reward skill advanced logistics
+
+# seer's hut at 3, 14, 0
+at 1 0x99bc
+seer
+    wants level 10
+    reward primary 9 knowledge
+
+# seer's hut at 28, 14, 0
+at 1 0x9c2f
+seer
+    wants artifacts eversmoking_ring_of_sulfur
+    reward artifact pendant_of_death
+
+# hero at 27, 31, 0
+at 1 0xa395
+biography "Vidomina should have been dead long ago.  Her \"go anywhere, do anything\" attitude has put her into situations that she should have never survived.  Her biggest secret is she yearns to become a true Necromancer."
+
+# event at 12, 29, 0
+at 1 0xa59a
+event for red, tan, orange, teal, pink once
+    message "Long thick branches wrap around your body and pull you to the ground. You are attacked by Dendroid Soldiers."
+    guards 5 dendroid_soldier
+
+# event at 24, 10, 0
+at 1 0xa82f
+event for red, tan, orange, teal, pink once
+    message "An operating sawmill stands before you. Lots of Power Liches guard it. You never thought you'd fight against your own kind."
+    guards 33 power_lich
+
+# event at 22, 18, 0
+at 1 0xa919
+event for red, tan, orange, teal, pink once
+    message "The trees around come to life. You are attacked!"
+    guards 21 dendroid_guard
+
+# event at 2, 18, 0
+at 1 0xa9cd
+event for red, tan, orange, teal, pink once
+    message ""
+    guards 37 centaur
+
+# event at 19, 19, 0
+at 1 0xaa5a
+event for red, tan, orange, teal, pink once
+    message "Your spies report those border guards flying a black standard are guarding all the monoliths throughout this land.  Curse that meddling Ethric!  His warnings have apparently given these people time to set up an extensive network of defenses.  You order your spies back out into the wilderness to find a black keymaster's tent."
+
+# event at 9, 25, 0
+at 1 0xac53
+event for red, tan, orange, teal, pink once
+    message "The Silver Pegasi don't look too happy to see you.  As you begin to approach the ore pit, they lash out at you."
+    guards 11 silver_pegasus
+
+# hero at 16, 9, 0
+at 1 0xaf1c
+biography ""
+
+# event at 29, 22, 0
+at 1 0xb01d
+event for red, tan, orange, teal, pink once
+    message "This must be sacred sulfur!"
+    guards 3 green_dragon
+
+# event at 7, 15, 0
+at 1 0xb1c6
+event for red, tan, orange, teal, pink once
+    message "From out of the lava you see fiery creatures approach you. Quickly, you draw your sword."
+    guards 51 fire_elemental
+
+# event at 3, 22, 1
+at 1 0xc143
+event for red, tan, orange, teal, pink once
+    message "The dwarven tunnels cover a vast area. As you look down into the mining shaft, you see that it is filled with hundreds of dwarves.  The look they return to you is less than welcoming."
+
+at 1 0xc2d2
+timed_events {
+    event "Intro" day 1 for all humans
+        message "During your journey to Deyja, you meet a young Wizard named Vidomina who wishes to become a Necromancer.  You agree to take the grim young woman on as your apprentice after she demonstrates a natural talent for necromancy by killing and temporarily resurrecting small animals.  Her training goes well, and you soon take her into your confidence.  You explain to her your quest, the powerful artifacts you possess, and why Ethric wants your head.  She grasps the situation quickly and begins making suggestions for attacking Ethric.  Defeating him will be difficult, but with this bright new apprentice your odds have improved considerably."
+    event "First Lesson." day 2 for red, tan, orange, teal, pink humans
+        message "Vidomina continues to demonstrate great talent and dedication to becoming a Necromancer.  Having spent the day conferring with your advisors, you were not available to tutor today, but in the evening you check upon her studies.  As you watch her practice incantations under the moonlight, you realize that she is also quite beautiful.  Suddenly her eyes meet yours and she smiles warmly.  You turn away, slightly ashamed for the momentary indulgence.  Necromancers are not supposed to have such feelings! \n\nVidomina walks over and places her hand on your shoulder.  \"Good evening, Master.  It is good to see you.  I missed your company today,\"\n\nYou brush her hand away.  \"Your first lesson for this evening: do not be so familiar with me.  Necromancers must constantly deal in death, and it is wise to remain distant to those around you, even your mentors.\"\n\n\"Yes, Master,\" Vidomina replies sheepishly.\n\n\"Now for your second lesson.  Do not place too much trust in other people, especially the living.  All day long my advisors have been providing information about this land we journey through, but I worry that I have grown to rely on them too much.  I need you to go forth and bring me your own impressions of our situation.  Discover how powerful our enemies are, how many troops they have, and what kind of magic they use.  The last four towns I encountered were quite easy to defeat, but I do not wish to fall into the trap of being over-confident.  I need a fresh pair of eyes to appraise what lies before us.  Now go!\"\n\nAs you watch Vidomina ride off on her first lone excursion, you can't decide whether to feel relief or apprehension."
+    event "You're in love" day 8 for all humans
+        message "\"He's in love, I tell you,\" a skeleton warrior whispers to his comrades.  \"Haven't you seen the way he looks at her?  Why when she rode off, he practically got all misty-eyed.\"\n\n\"Shut up, you fool,\" a zombie warns.  \"Spreading gossip like that can get you killed.\"\n\n\"Ha!  I'm not afraid of Sandro,\" the skeleton snorts.  \"Why, he's so love-struck, I wonder if he still has the mettle to lead us into...\"\n\nA sudden bolt of lighting sends the skeleton's charred bones flying in all directions.  \"There will be no more of such talk!  Now, back to your duties,\" Sandro snarls at the surviving troops.  They quickly scatter off to their posts.\n\nCurse your human frailties, you admonish yourself.  If you fail to keep your emotions in better check, your armies may lose confidence in your leadership."
+    event "Vidomina Message" day 15 for all humans
+        message "A message from Vidomina arrives: \"Master, there are two Rampart towns in this region.  Ethric sent word to them explaining the incredible danger posed by you because of the artifacts you carry.  Unfortunately, dwarves populate one of these towns, and when they learned that one of your artifacts was stone from their people, they agreed to join Ethric's fight against you.  Be wary when passing through this area.  Signed, Vidomina.\""
+    event "More info" day 23 for red, tan, orange, teal, pink humans
+        message "One of your spies asks to speak to you: \"Sir, after studying our dwarven enemies for a week, we have learned much.  When the artifact was stolen, each dwarven tribe thought the other one stole it, and they have been at war in the years since.  However, when Ethric's letter arrived, they have joined forces for the first time.  You must be ready for a large battle.\""
+}
+
+at 2 0x214
+victory standard
+
+at 2 0x215
+loss hero at 55, 54, 0
+
+at 2 0x49c
+rumours {}
+
+# seer's hut at 49, 42, 0
+at 2 0x1f2ba
+seer
+    wants creatures 16 halberdier
+    reward creatures 4 power_lich
+
+# seer's hut at 55, 14, 0
+at 2 0x1f2e3
+seer
+    wants resources 75 wood
+    reward resource 5000 gold
+
+# ocean bottle at 69, 63, 0
+at 2 0x1fa44
+sign "What are you doing in the water?"
+
+# event at 5, 28, 0
+at 2 0x21266
+event for red, pink once
+    message "You are greeted with sharpened sticks pointed directly at your face.  A stout dwarf passes between his tribesmen and approaches.  \"Who goes there?\" he demands.  Before he can see your face, an illusion covers your bones with flesh.\n\n\"No one of consequence,\" you answer meekly.  \"Why do you stop us from passing through?  We mean you no harm.\"\n\n\"We are on the look out for a criminal named Sandro.\"\n\n\"Criminal?  What crime has he committed?\"\n\n\"He has slain our brethren, and we intend to exact vengeance upon him.  They stood opposed to the evil he created but fell beneath his mighty sword,\" the dwarf replies.\n\n\"You certainly look prepared.  What makes you think this Sandro might be near?\"\n\n\"We've received warning from Lord Alarice.  He may be a Necromancer as well, but he too wishes Sandro to be stopped.  We will allow his armies to be depleted and then defeat the both of them, removing the evil artifacts from possession of the Necromancers.\"\n\n\"Well, I wish you luck.  It sounds like you're going to need it.  By the way, do you have any idea who I am?\"\n\n\"You?  I don't believe we've met before.\"\n\n\"Then allow me to introduce myself.  My name is Sandro, and I take great pleasure in ridding the world of stupid, boastful Dwarves like yourself.\"  You wave to your army.  \"Attack!\""
+    guards 101 centaur_captain, 52 battle_dwarf, 41 grand_elf, 32 silver_pegasus, 24 dendroid_soldier, 19 war_unicorn, 8 green_dragon
+
+# event at 51, 37, 0
+at 2 0x21849
+event for red, pink once
+    message "Your spies inform you there are three tribes of dwarves in this area.  None of them are allied with Alarice, but all have gained much information from him.  Two are here to avenge the death of their family members.  Apparently, those dwarves you slaughtered on the way here have some big brothers or cousins who want to use your bones for toothpicks.  Like the others, they will soon join your undead armies."
+
+# event at 56, 27, 0
+at 2 0x21aaa
+event for red, pink once
+    message "A contingent of skeletons blocks your way, refusing to let you pass.  Grabbing one by its sternum and jerking its whole body, you growl, \"Tell me what you are guarding!\"\n\n\"W-we've been ordered to keep any intruders from entering Lord Alarice's territory.\"\n\nYou rattle his bones, and he decides no lord is worth this treatment.  The skeleton tells you everything.  \"Alarice plans to wipe you out and take the Armor of the Damned and the Cloak of the Undead King for himself.  Anything else he may have said about these artifacts is a pack of lies.\"\n\nTossing the skeleton aside, you prepare to kill the entire contingent."
+    guards 11 skeleton_warrior, 11 skeleton_warrior, 11 skeleton_warrior, 11 skeleton_warrior, 11 skeleton_warrior
+
+# hero at 65, 53, 0
+at 2 0x21dc2
+biography "Though Finneas Vilmar's thirst for power makes him a virtually unstoppable Necromancer, the ability of political manipulation and battle tactics elude him.  He has joined with Sandro so he can use his skills to move himself through the ranks."
+
+# event at 61, 7, 1
+at 2 0x240b0
+event for red, pink once
+    message "\"Stop where you are!\" shouts a voice out of nowhere.\n\n\"Why do you stop us?\" you shout back.\n\n\"We already told you, Lord Alarice, we will not join you!\"\n\n\"I'm not Lord Alarice,\" you explain.\n\n\"Oh,\" the voice says, relieved.  A dwarf appears from the top of the building before you.  \"Greetings.  I am Taruzdandu.  Thank goodness you are not Lord Alarice.  That man is so exasperating!\"\n\n\"Oh?  Why do you say that?\"\n\n\"He never gives up,\" the dwarf sighs.  \"He wants us to provide him with gold so he can fund a take-over or some such nonsense.  But the fact is, we don't give a hoot about aboveground politics.  We just want to mine in peace.\"\n\n\"Oh, really?  What mine are you referring to?\"\n\n\"There is a good gold mine not too far from, produces more than any other mine.  We can't get to it until they stop trying to raid this area for resources.  Apparently, this Sandro fellow is also after all of our gold, not just Alarice.\"  The dwarf looks closely at you.  \"Hey, you're not that Sandro fellow, are you?  I've heard some bad things about you.  People say you just go about killing everyone so you can get bigger armies.\"\n\n\"I would be glad to have such intelligent servants within my army.  It is true, I am Sandro, and to me you are simply recruits who don't know it yet.\"\n\nHaving said that, you push forward and attempt to take over the town."
+
+# event at 47, 33, 1
+at 2 0x24a2e
+event for all once
+    message "Out of nowhere, a contingent of Wood Elves attacks!"
+    guards 103 wood_elf
+
+at 2 0x24e95
+timed_events {
+    event "Day 1" day 1 for red, pink humans
+        message "Finneas Vilmar is a young lord who desires power.  With such a greedy appetite but a poor head for tactics and political manipulations, he has quickly taken to your direction.  He is a prime candidate for becoming a puppet; he just doesn't know it yet.  You decide to make him very dependent upon you and get him promoted through the ranks."
+    event "Underground Dwarves" day 7 for all humans
+        message "Reports confirm that two separate groups of AvLee forces have tunneled underground and intend to launch surprise attacks.  Unfortunately for them, you will be prepared for their paltry attempt, and they will rise as members of your undead army."
+    event "Duke Alarice" day 4 for all humans
+        message "Duke Alarice has a problem with Finneas Vilmar and with you waltzing into Deyja with a full army... not to mention you possessing two powerful combination artifacts the Duke wouldn't mind getting his hands on.  Reports have confirmed that Duke Alarice warned nearby AvLee lords about your powerful standing army, and they are preparing for war."
+}
+
+at 3 0x1d3
+victory standard
+
+at 3 0x1d4
+loss hero at 64, 25, 0
+
+at 3 0x239
+rumours {}
+
+# seer's hut at 62, 55, 0
+at 3 0x13ec2
+seer
+    wants artifacts dragon_wing_tabard
+    reward primary 4 knowledge
+
+# seer's hut at 30, 71, 0
+at 3 0x14137
+seer
+    wants artifacts endless_purse_of_gold
+    reward artifact endless_sack_of_gold
+
+# monster at 27, 23, 0
+at 3 0x16995
+monster 0 savage never_flees never_grows
+    identifier 438168688
+    message "You are forbidden to pass here."
+
+# quest guard at 61, 38, 0
+at 3 0x16dde
+quest_guard
+    wants level 25
+    proposal "This town is very dangerous.  The guards eye you dubiously but agree to let you by when you have achieved the experience level 25."
+    completed "The guards acknowledge that you have indeed reached level 25.  Do you wish to enter the town at this time?"
+
+# monster at 67, 9, 0
+at 3 0x17751
+monster 30 savage never_flees
+    identifier 944228752
+    message "Our knowledge has been stored here, and we will not share it with anyone!"
+
+at 3 0x17810
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "Soon the Duke Alarice will find himself among the dead.  Your plans are going well as you prepare to launch an assault.  Finneas does not agree with your tactics, but you know his are certain death.  He suffers from the delusion that he is a tactical genius.  Soon he will come to see that he cannot survive without your guidance."
+}

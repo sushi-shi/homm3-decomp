@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "creature_bank_types.h"
 
 // CRBANKS.TXT lists the banks in this order.
@@ -39,15 +40,15 @@ enum type_creature_bank_guard_shape {
 // Guards and rewards for one of the four possible encounters.
 struct type_creature_bank_level {
     armyGroup m_guards;
-    int m_resources[NUM_RESOURCES];
+    i32 m_resources[NUM_RESOURCES];
     TCreatureType m_rewardCreature;
-    signed char m_rewardCreatures;
-    signed char m_chance;
-    signed char m_upgradeChance;
-    signed char m_treasureArtifacts;
-    signed char m_minorArtifacts;
-    signed char m_majorArtifacts;
-    signed char m_relicArtifacts;
+    i8 m_rewardCreatures;
+    i8 m_chance;
+    i8 m_upgradeChance;
+    i8 m_treasureArtifacts;
+    i8 m_minorArtifacts;
+    i8 m_majorArtifacts;
+    i8 m_relicArtifacts;
 };
 
 enum ECreatureBankLevelCount {

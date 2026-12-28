@@ -1,0 +1,14 @@
+at 0 0x11c
+victory standard
+
+at 0 0x11d
+loss standard
+
+at 0 0x156
+rumours {}
+
+at 0 0xb09c
+timed_events {
+    event "Barbarians are coming." day 1 for red, tan, orange, purple, teal, pink humans
+        message "You must build up your forces quickly. The Barbarians, though isolated, are looking to claim your lands as theirs. They won't wait forever!"
+}

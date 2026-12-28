@@ -143,8 +143,10 @@ The [random map generator](../src/Editor/rmg.cpp) has its own limits.
   rows hold -1. Assigned rows 1 through 8 contain game seats 0 through 7.
   Selection counts starting zones, but assignment needs distinct positions.
   For example, two human starts both marked player 1 can pass selection
-  for two humans. The second search then reaches the end of the flags
-  and writes row 9. Count distinct positions before accepting a template.
+  for two humans. The second search then reaches the end of the flags,
+  and the generator goes on with the first template, as the original does.
+  [`HOMM3_FIX_BUGS`](optional-fixes.md#campaigns-and-random-maps) counts
+  distinct positions before it accepts a template.
 * Human and computer teams are drawn separately. The draw indexes
   `playersPerTeam` by a local offset. Adding `firstTeam` produces the
   saved team ID. The first computer team follows the last human team.

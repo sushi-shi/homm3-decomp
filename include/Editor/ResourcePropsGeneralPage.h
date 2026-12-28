@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/resource.h"
 
@@ -17,7 +18,7 @@ public:
     virtual ~TResourcePropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    unsigned int getQuantity() const { return _m_quantity; }
+    u32 getQuantity() const { return _m_quantity; }
     std::string getMessage() const { return std::string(_m_message); }
 
     enum { IDD = IDD_RESOURCE_PROPS_GENERAL };
@@ -25,7 +26,7 @@ public:
     CEdit _m_quantityEdit;
     CEdit _m_messageEdit;
     CString _m_message;
-    int _m_quantityChoice;
+    i32 _m_quantityChoice;
     CString _m_typeName;
 
     virtual BOOL OnInitDialog();
@@ -41,7 +42,7 @@ protected:
 private:
     TGameResource* _m_pResource;
     EGameVersion _m_mapVersion;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
     bool _m_bModified;
 };
 

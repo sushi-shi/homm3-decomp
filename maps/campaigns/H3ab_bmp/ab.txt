@@ -1,0 +1,764 @@
+# map 0
+at campaign 0x12e
+scenario
+    colour red
+    difficulty hard
+    region "Eeofol troops have pushed to Erathia's border.  Queen Catherine herself has chosen to stay the tide of these invaders by controlling the border and digging in until reinforcements can arrive.  Catherine must not fail."
+    prologue video 24 music 13 "I have underestimated my opponent's strength and resolve.  During the Restoration Wars, the Kreegans were of minor concern.  Now they fight with an urgency neither I nor Roland have encountered.  I have pulled the bulk of my forces back behind Erathia's border.  Between us and the Kreegans lies Moss Valley.  It is one of Erathia's more beautiful landscapes.  Tactically, it is ideal.  If I can hold this valley, I can close the border.  Then I can determine how to destroy the demon king Lucifer and his quest to set the world on fire with Armageddon's Blade."
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 30 pikeman for catherine
+        creatures 20 archer for catherine
+        creatures 8 griffin for catherine
+    }
+
+# map 1
+at campaign 0x4a5
+scenario
+    after 0, 2
+    colour blue
+    difficulty hard
+    region "The greatest hero in all Eeofol is Xeron the Terrible.  He has been attempting to fulfill King Lucifer's vision for some time now, but every time he has gotten close to one of the objects needed to build Armageddon's Blade, a hero from the Elemental Conflux has arrived to take it.  Now he has them cornered in Avlee and they are ripe for the picking."
+    prologue video 25 music 36 "My quest is sacred, given to me by the king himself.  I have searched the continent for the relics he desires.  When I have come close, a mysterious hero has spirited my prize away.  I have pursued these heroes for months.  Now, I have them cornered.  They will either surrender the relics, their lives... or both."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact speculum for xeron
+        artifact equestrians_gloves for xeron
+        artifact necklace_of_swiftness for xeron
+    }
+
+# map 2
+at campaign 0x7a8
+scenario
+    colour red
+    difficulty hard
+    region "Gelu, the half-Vori elf leader of Erathia's elite unit known as the Forestguard, has been ordered to wage a shadow war along the Avlee-Eeofol border.  This area is rife with small garrisons and outposts.  It is from these levies that Gelu shall draw his guerilla force."
+    prologue video 26 music 3 "Messengers inform me Queen Catherine and Roland Ironfist are retreating to the Erathian border.  Avlee has chosen to turn a blind eye toward the war, but have purposely left local heroes to their own will.  Under the Queen's orders we are to wage a 'hit-and-run' war along the Avlee border.  Our only support will be local militia hostile toward the Kreegans.  Should we be captured, Erathia and Avlee will disavow any knowledge of our actions.  Otherwise... this task is no different than before."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 20 marksman for gelu
+        creatures 15 grand_elf for gelu
+        creatures 10 sharpshooter for gelu
+    }
+
+# map 3
+at campaign 0xb11
+scenario
+    after 1
+    colour blue
+    difficulty expert
+    region "Xeron must seek out the Grand Forgesmith, Khazandar.  He is the only man with the knowledge and skill to build Armageddon's Blade and it is vital that he \"convince\" him to do this.  There shall be interference from the accrused Conflux towns.  He must complete this quest and then return to the capitol."
+    prologue video 27 music 28 "My king seeks to build Armageddon's Blade.  With this fabled weapon he will set the world on fire.  I have the elements to build the blade, but only the grand forgesmith Khazandar can fashion it from the relics I carry.  Again, a collection of mysterious heroes gather to end my quest.  Ironically, they have surrounded Khazandar, but have not killed him as I would.  This proves they are soft.  They will not stand in my way."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts sword_of_hellfire, shield_of_the_damned, breastplate_of_brimstone
+    start red bonus {
+        creatures 5 pit_lord for xeron
+        artifact loins_of_legion for xeron
+        building upgraded_dwelling_3
+    }
+
+# map 4
+at campaign 0xe50
+scenario
+    after 3
+    colour red
+    difficulty expert
+    region "King Roland and General Morgan Kendal are on the western shores of the Great Lake and must take a mixed Erathian-Conflux army deep into Kreegan territory.  They must cross the lake and go through the mountains and prepare to make a push towards Catherine's army in the north, thus trapping the devils between the two forces."
+    prologue video 28 music 33 "Heroes from the Confluxes tell us the elemental gods have sent them to us, so together, we might destroy Lucifer Kreegan and his quest to set the world on fire.  Catherine trusts these new allies.  I am not as giving.  However, we do not have a choice as support for the war wanes and our forces dwindle.  If these elemental heroes are to be our allies, they will prove themselves in this forthcoming battle... under my command."
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 5 zealot for strongest_hero
+        artifact torso_of_legion for strongest_hero
+        building upgraded_dwelling_5
+    }
+
+# map 5
+at campaign 0x11a7
+scenario
+    after 4
+    colour red
+    difficulty expert
+    region "Gelu must take his army to cut off any escape routes the Eeofol army might be able to use.  King Roland and general Kendal are moving against the Kreegans and pushing them towards him, along with Queen Catherine's forces.  To ensure King Lucifer is defeated, the Kreegans must not be allowed to escape."
+    prologue video 29 music 37 "In my operations, information is always scarce, and never given full trust.  Now I am told the elemental Confluxes we have encountered, have allied with Queen Catherine in her war to destroy King Lucifer Kreegan.  I have orders to move deep into Eeofol, behind the main Kreegan force Catherine holds at the border.  There I am to cut off any potential escape route.  I pray this is not a trap."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        artifact endless_sack_of_gold for gelu
+        building upgraded_dwelling_5
+        artifact angel_feather_arrows for gelu
+    }
+
+# map 6
+at campaign 0x14be
+scenario
+    after 5
+    colour red
+    difficulty expert
+    region "Catherine has lost support in Erathia.  They are tired of war and do not wish to pursue this any further.  To ensure victory, Catherine has stepped down as Queen and joined Roland with the Conflux army, pushing deeper into Eeofol.  General Kendal has been left to see to the task of picking Erathia's next ruler.  In secret, he has dispatched Gelu and his Forestguard to help his former Queen and good friend in this most serious of endeavors."
+    prologue video 30 music 7 "With the majority of the Kreegan forces destroyed, Erathia's lords have grown weary of this war and have withdrawn their support.  They do not understand.  This is a critical moment.  To continue this war, I have stepped down as Erathia's Queen.   Myself, Roland, and the Conflux forces will continue to press to the capitol of Eeofol.  However, between us and the demon king stands the hero Xeron.  We are told he wields Armageddon's Blade.  We must succeed for the safety of Erathia, and the world."
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 5 firebird for strongest_hero
+        spell town_portal for strongest_hero
+        artifact sword_of_judgement for strongest_hero
+    }
+
+# map 7
+at campaign 0x18d2
+scenario
+    after 6
+    colour red
+    difficulty impossible
+    region "The Kreegan race borders on extinction, yet remains defiant.  King Lucifer has sent for aid from the Overlords of Nighon.  It is estimated that it shall take no more than 60 days for an army to arrive and reinforce the Kreegan king.  The tide has turned as Catherine's army now has the Blade and the irony of Lucifer's downfall under the Blade he created to destroy the world has not escaped Catherine.  She intends to bring the Blade to Hell itself if need be."
+    prologue video 31 music 15 "Armageddon's Blade is no longer a threat.  However, King Lucifer Kreegan still sits upon the throne of Eeofol.  What few clans remain have rallied to defend their king and his lost cause.  Erathian spies tell us the demon king has requested support from the dungeon overlords of Nighon.  We cannot confirm this.  If it is true, we cannot allow Lucifer to receive this aid.  We must dethrone the demon king.   Time is short, but now we wield Armageddon's Blade.  It is time we take armageddon into the heart of hell itself."
+    epilogue video 32 music 8 "Lucifer Kreegan is dead.  The few remaining Kreegan clans have gone into hiding.   All but a few of the elemental Confluxes have disappeared.  I am sure we will see them again... if needed.  As for myself and Roland, we will soon depart for Enroth and I will see my son again.  As for Gelu, I left Armageddon's Blade in his hands.   Following our victory, he and his guerilla army vanished into the Erathian forests.   I do not know if he intends to destroy the weapon... or keep it for himself.   In time, I am sure we will all know."
+    keeps experience, primary_skills, secondary_skills, spells, artifacts
+    artifacts armageddons_blade
+    start blue bonus {
+        creatures 10 phoenix for catherine
+        creatures 75 sharpshooter for gelu
+        creatures 25 magic_elemental for roland
+    }
+
+at 0 0x1ee
+victory standard
+
+at 0 0x1ef
+loss hero at 8, 40, 0
+
+at 0 0x23c
+rumours {}
+
+# town at 6, 39, 0
+at 0 0xeb42
+town_events {
+    event "Troops Trickle In" day 149 for blue, tan, green, orange, purple, teal, pink humans
+        message "The following reinforcements have arrived."
+        grows 60 dwelling_1, 35 dwelling_2, 25 dwelling_3, 15 dwelling_4, 10 dwelling_6
+}
+
+# monster at 25, 4, 0
+at 0 0x1063f
+monster 150 savage never_flees never_grows
+    identifier 2679673142
+    message "\"We pixies have been entrusted to maintain the sanctity of this Elemental Conflux.  Enter if you dare.  This is a sacred valley and we will not let it be disturbed lightly.  If we deem you worthy, perhaps we shall let you in.\""
+
+# monster at 41, 67, 0
+at 0 0x10d27
+monster 70 savage never_flees
+    identifier 1991667408
+    message "The walls of the mountain to your left and right suddenly shift and out from them meld several dozen large man-shaped creatures.  Staring into their eyeless sockets is highly unnerving, but you do what you must to protect your men."
+
+# monster at 24, 69, 0
+at 0 0x10e48
+monster 70 savage never_flees
+    identifier 1991667409
+    message "Standing before you is a troop of men made of living flame.  Their unblinking eyes stare at you.  They do not speak but instead move to attack.  They appear to be protecting something or some place."
+
+# event at 33, 68, 0
+at 0 0x10f60
+event for blue, tan, green, orange, purple, teal, pink once
+    message "Standing before you is a city whose architecture you do not recognize.  The rounded roofs, the tall spires, the strange sounds emanating from within all coalesce to form some sort of strange entity your scholars cannot explain.  This town wasn't here the last time you passed through.  Where did it come from?  Who built it?  These are all questions racing through your mind.  All you hope is the answers within will not lead you to a worse fate than the one that already befalls Erathia should you fail in your endeavor."
+
+# event at 36, 5, 0
+at 0 0x111bc
+event for blue, tan, green, orange, purple, teal, pink once
+    message "This gleaming citadel stands tall and defiant against the darkening skies that lay overhead.  A sense of hope and wonderment overcomes you as you approach the front gates.  At this point a scout from your outrider group trots back to report of creatures not spotted in Erathia for quite some time.  They stand atop the walls and prepare for an assault.  They seem wary of strangers but oddly are prepared for war.  Is there something they know and you do not?  With only one way to find out, you press on."
+
+# monster at 23, 40, 0
+at 0 0x11797
+monster 50 savage never_flees
+    identifier 1991667440
+    message "\"No one may pass.  Take your best shot.  We will defeat you.\""
+
+# event at 56, 7, 0
+at 0 0x133c5
+event for blue, tan, green, orange, purple, teal, pink once
+    message "Beyond these walls lies the dread land of Eeofol, a land of tremendous volcanic rifts and prodigious lava flows.  Demons of all types and forms patrol the land, a land once fertile and green and populated by a peaceful race of little people called Halflings.  That was until the Night of Shooting Stars when the Kreegans came.  Now all that is left of their race is a few pocket villages.  The demons scattered them to the four winds and turned them into an embittered people with little hope and no place to truly call home."
+
+# event at 51, 38, 0
+at 0 0x13625
+event for blue, tan, green, orange, purple, teal, pink once
+    message "Eeofol, land of demons and devilkin.  It is said that the Kreegans were a punishment from the gods for the sins committed by a people who strayed from the path of righteousness.  The Night of Shooting Stars is seen by many as some sort of terrible omen of doom and despair.  The once fertile land of Eeofol now lies burned and blackened, rivers of magma have replaced sparkling clear water and bubbling brooks now bubble with molten rock.  It is a depressing sight indeed, but the need for perseverance has never presented itself more.  King Lucifer must be stopped, else the whole of Antagarich suffer the same fate as the former homeland of the Halflings."
+
+# event at 54, 57, 0
+at 0 0x13909
+event for blue, tan, green, orange, purple, teal, pink once
+    message "The blackened walls of the border gate that once protected these lands from the horrors that lay beyond now bears the heraldry of the Kreegan Clans of Eeofol.  A sickening smell permeates the area, seeping beneath your clothing and into the pores of your skin.  The noxious vapors of the volcanic lands of Eeofol have polluted the land and killed a great many trees.  This is the fate that threatens to befall all of Erathia should the mad King Lucifer get his way.  This is all you have to look forward to if you fail.  This realization both terrifies you and strengthens your resolve."
+
+# event at 64, 14, 0
+at 0 0x13c9b
+event for blue, tan, green, orange, purple, teal, pink once
+    message "This city is Darqtane, named for a dark god long ago thought forgotten by the people of this land.  His spirit lives on within the walls of this monument to his twisted soul, for Darqtane was a god of torture and suffering.  The screams of Kreegan torture victims are like prayers to his glory."
+
+# monster at 18, 40, 0
+at 0 0x13f2c
+monster 5 savage never_flees never_grows
+    identifier 1991667419
+    message "\"Welcome, Your Highness\", the devil sneers.  \"King Lucifer sends his regards for the small part you played in his ascension to the throne.  He also would like to pay his respects . . .over your cold grave for helping to slaughter his kin.\"  With that, the group of devilkin launches into a brutal assault, bent on your destruction."
+
+at 0 0x140b1
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Following the initial invasion of Eeofol, you ran into the elite force of Kreegans known as the Fist of Unholy Might.  These battle-hardened regiments pushed you back clear across the border and now threaten to push deeper into Erathia.  It is here, in the Contested Lands that lie betwixt Erathia and Eeofol, where you plan to make your stand.  Digging in until reinforcements can arrive is your plan and quite possibly Erathia's only hope.\n\nShould you fail or be defeated, Erathia will forever know emptiness, despair, and shall suffer an eternity of darkness.  May the blessings of the Temple of Light be upon you and those who serve under your command."
+    event "An alert" day 6 for blue, tan, green, orange, purple, teal, pink humans
+        message "A scout comes racing to your camp bearing a message.  He bows deeply before you and presents a scroll from General Morgan Kendal. His trembling fingers release the rolled parchment into your hands as sweat beads on his brow.  This is not good news he brings.\n\n\"My Queen, I regret to inform you that the dark forces of Eeofol have broken through our eastern lines.  I have failed you, but I swear to you on the grave of your beloved father that I shall fall back and protect Steadwick from these foul creatures.\" -- Morgan"
+    event "Good News at Last" day 15 for blue, tan, green, orange, purple, teal, pink humans
+        message "A runner leaps off his steed in a hurry to bring urgent news to his Queen.  You take the message scroll from the smiling runner and unfurl it.  The note is smudged from water stains, but legible.  Reading it brings some much-needed light to your soul.  Good news at last has come.\n\n\"My dearest Catherine, I have amassed a sizeable force outside Steadwick.  It will take some time to reach your position, as we will be first shoring up the eastern front.  I plan to meet Kendal's army somewhere near Killian's Wake and push back those forces plaguing him there.\n\nOnce that task is completed and the Kreegan troops are routed, I shall bring our combined forces to your aid.  You must hold out my love.  Erathia's fate depends upon you holding the region.  I will see you again.  That I swear.\" -- Your loving husband, Roland"
+    event "Rains Come" day 31 for blue, tan, green, orange, purple, teal, pink humans
+        gives -3 ore, -2000 gold
+        message "A torrential rain begins.  The rain bears an odd odor and seems to be eating away at steel weapons and armor.  The court wizards do what they can to protect the troops from this acidic rain, but their powers are severely limited against such an assault.  It will cost dearly to fix the damaged items."
+    event "Rains Are Useful" day 33 for blue, tan, green, orange, purple, teal, pink humans
+        gives 6 sulfur
+        message "The chief alchemist reports to you that they have found a way to collect the rain and extract some trace elements from it.  This means a small quantity of sulfur can be gleaned from this otherwise gloomy downpour."
+    event "Delays and Despair" day 29 for blue, tan, green, orange, purple, teal, pink humans
+        message "A bedraggled and forlorn looking runner arrived at your tent.  He was wounded but waved off the attendants who tried to aid him.  He had a message to bring.  You could tell immediately by his countenance that the news was grave.\n\n\"My dearest wife, I must regret to inform you that we have met with great resistance in our journey to join up with General Kendal's forces.  The minions of Eeofol are formidable indeed, much more so than I had anticipated.\n\nSeveral hundred loyal warriors have fallen and I fear that many more will be sacrificed before this is over. I am now unable to predict when we will be available to fortify your position. You will need to hold out longer than I had originally been planning on.\n\nI miss you terribly.  Know that I will be there, no matter the price I must pay.  Nothing shall keep me from your side.  Perhaps one day soon we shall be able to return to Enroth and our beloved son, Nicolai.\" -- Roland.\n\nCrushing the scroll, you entered your tent, eyes filled with tears."
+    event "A Ray of Hope" day 51 for blue, tan, green, orange, purple, teal, pink humans
+        message "On the First Day of the Festival of Life, the fearsome clouds that brought the hateful rainfall break.  A brilliant light shines down upon the fields and bathes over you as you step out to view your troops, soothing your troubled soul.  Perhaps the gods are favoring you at last."
+    event "Terrible News" day 60 for blue, tan, green, orange, purple, teal, pink humans
+        message "A panic stricken man arrives in your camp one day with a message.  Tearing it open, you pour over the letter, utter despair rapidly overcoming your otherwise noble visage.  News that King Roland has been injured has arrived.  Grief stricken, you retire to your tent in great haste."
+    event "A Letter from Roland" day 62 for blue, tan, green, orange, purple, teal, pink humans
+        message "As you continue on your quest to exact revenge on the followers of the mad King Lucifer, your rage grows.  The shadow that covers your soul threatens to engulf you fully, but a small light flickers when another runner arrives, haggard but smiling.\n\n\"My dearest Catherine.  I am truly sorry I have not written, but I did hear you had received word of my injury.  Let me assure you there is nothing to fear.  The injuries I received were not severe, nor should you have been burdened with being informed of them.\n\nI received the injuries when we finally met up with General Kendal's forces.  A large army of demons and hellhounds had been guarding a pass and we needed to punch through.  I led the charge but received some minor wounds as a result.  I killed the thing responsible, fear not.  All is well, as I hope it is with you and your campaign.\" -- Roland"
+    event "Assassin" day 66 for blue, tan, green, orange, purple, teal, pink humans
+        message "Last night, during the Hour of the Wolf, a lone assassin armed with demonic magic artifacts infiltrated your encampment with murder in his heart.  As he passed near your tent opening, someone spotted him and Ketai, a young swordsman, captured him.\n\nUpon his capture, you were immediately awoken, much to your chagrin.  Your steely-eyed countenance later stared down this would be assassin.  He was questioned for only a short time before you turned to your advisor.\n\n\"Have him drawn and quartered, then put on display as a warning.\""
+    event "Catherine's Speech" day 112 for blue, tan, green, orange, purple, teal, pink humans
+        message "You call your troops before you.  Their morale is low and all are exhausted from the constant fighting and marching.  You sit astride your steed, noble and proud in appearance, and ride to the top of a small rise.  There you thrust high the banner of Erathia and speak.\n\n\"It has been one hundred and twelve days since the minions of this King Lucifer have invaded our land.  We have held out bravely so far, but the true test of our courage and prowess is yet to come.  King Roland and General Kendal are currently battling to save the eastern border, while we defend this region from Kreegan forces.  However, we do battle with a powerful foe.  The abominations we face in this conflict are hideous and fierce warriors, armed with potent elements of magic.\n\nYou have done well, my warriors, and I ask that you continue to do so in the fights to come.  This will not be easy, but I promise you we will win, for we are of Erathia.  We defeated the combined forces of Deyja, Eeofol, and Nighon before.  This is only one third of that triumvirate.  Fight on my warriors, for not just Erathia, but all of Antagarich depends on our victory here.\"\n\nYou sit tall and proud as the cheers of your men rise to meet you.  You smile, knowing the coming fight, while difficult, will be won.  You are confident of that."
+    event "The War Drags On" day 121 for blue, tan, green, orange, purple, teal, pink humans
+        message "As the conflict drags on into its fourth month, the men seemed inspired yet weary.  Reports from Steadwick have been trickling in from time to time, but it is getting longer and longer between messengers.  Roland hasn't even sent a message for weeks.\n\nRefusing to show weakness, you dispatch a messenger to learn about the fate of your husband's army.  Concern for his safety and the need for your army's waning strength of resolve to improve pushed you to act.  The messenger is urged to make sure the scroll is delivered to Roland's hands personally."
+    event "The Messenger Returns" day 135 for blue, tan, green, orange, purple, teal, pink humans
+        message "A horseman approaches bearing a scroll.  The man is the same one sent by you to locate Roland's forces.  He bows deeply and passes his helm to a nearby page.  Dusting himself off, he accepts an offered waterskin and takes a long drag from it.  The cool water washes away some of the road's dirt.\n\n\"King Roland is deep in battle with the Kreegan forces and is unable to divert troops to you at this time.  In the next few weeks some forces should be available for your use my Queen.  He regrets he cannot be here to fight at your side.\"\n\nSending him away, you wander back to your tent."
+    event "Troops Trickle In" day 149 for blue, tan, green, orange, purple, teal, pink humans
+        message "A messenger arrives, snaps a scroll into your hand, salutes, and leaves.  Quickly you open the message and read, your face lighting up as you do so.  As soon as you finish, you roll it back up and stuffed it into the pouch it came in, snap some orders, and press onward.\n\n\"My dearest Catherine, I have found it possible to order a small contingent of troops to your position.  They have not been paid in a long while, so they will need that as well.  They should arrive at Fort Defiance by the time you receive this letter.  Walk with the Light my love.\" -- Roland"
+    event "A Second Message From Kendal" day 10 for blue, tan, green, orange, purple, teal, pink humans
+        message "A rider enters your camp carrying a message scroll that bears the seal of General Morgan Kendal.  You accept the scroll from the rider, break the seal, unroll the parchment, and peruse its contents.\n\n\"Pray pardon my Queen, but I must bring you grave news.  Recently I have been witness to the strangest of occurrences.  A town of odd architecture simply appeared from thin air.  It had roofs like tulip bulbs made of bronze, brightly colored tent cloth everywhere, and the walls were guarded by elementals of all types.  Since that first sighting, I have seen several more similar citadels dotting the countryside.  I do not know the nature of these towns, nor do I know if they are hostile.  Perhaps they might be persuaded to join us in our fight; perhaps we shall need to guard against them.  I do not believe anyone in this region can remain neutral for long.\" -- Morgan"
+    event "Catherine Sends For Gelu" day 72 for blue, tan, green, orange, purple, teal, pink humans
+        message "The forces of Eeofol have proven to be mighty indeed.  As such, daring plans and cunning tactics are going to be needed to win this conflict.  You summon one of your most trusted runners.  You have need of a different type of soldier for the plan forming in your mind.\n\nThe Forest Guard has been acting as Erathia's eyes and ears for generations, perhaps now it is time to employ them for a different purpose.  Quickly scribing a note on a piece of parchment, you send word to Gelu, the Forest Guard's captain, to undertake a special mission for you."
+    event "Nicolai" day 90 for blue, tan, green, orange, purple, teal, pink humans
+        message "In the long months since you left Enroth, your days have been filled with strife, terror, grief, and triumph, yet you have never lost sight of what is important to you, your son Nicolai.  Your thoughts drift now to him, as your worry for him, for he is alone in Enroth and has been ever since you were summoned home to Erathia and Roland was taken captive on the Night of Shooting Stars.  Only the knowledge that Nicolai has the aid of Wilbur Humphrey, Roland's appointed Regent, consoles your aching heart.  You miss your son terribly and desire greatly to return home.  Perhaps when this war is over and peace finally settles on the land of your birth, you can return home to your son, even if for only a little while."
+    event "A Message from Lucifer" day 21 for blue, tan, green, orange, purple, teal, pink humans
+        message "Pacing across the field, you wrack your brain for a way to make sense of this insane war you are waging.  For what purpose could Lucifer be engaging in such insanity?  What was there to gain from this?  The answers to such questions will not come easily, nor without a heavy price attached.\n\nAs you ponder these and other matters, a timid monk clears his throat quietly to announce his presence.  Spinning on your heels to face the sudden sound, your flame colored hair frames your face in such a way as to bring fear to the poor cleric.  He shakily informs you that a crystal shard has been delivered moments ago with express instructions that it be shown to you immediately.  Fearing it is a trap; the mages in your council choose to study it.  Finding no magical traps or spells to harm their Queen, they show it to you.\n\nA demonic face appears from inside the shard as soon as you approach.  The face is bearded, horned, and has glistening sharp teeth.  A wicked grin is firmly in place which rapidly becomes a sneer as it speaks.\n\n\"Ah, the famed Catherine Gryphonheart, or should I say Ironfist.  Seems a much more appropriate name for you.  In case you did not know, I am Lucifer Kreegan, King of Eeofol and Bringer of Doom.\n\nI hope you realize your efforts to engage me are fruitless as was proven by my pushing your pathetic invasion back nearly to your own capitol.  You cannot win against the might of my armies or the power of my secret weapon.  This day shall see the end of your precious Antagarich, Enroth, and all that I survey.  Prepare yourself for oblivion Catherine, Queen of Erathia, for it is coming soon.\" \n\nWith that, the image fades out and you are left alone with the threat hanging in the air.  Muttering something about madmen, you go back to your planning session and prepare for the coming battles."
+}
+
+at 1 0x1c7
+victory artifact sword_of_judgement or_standard
+
+at 1 0x1cc
+loss hero at 63, 65, 0
+
+at 1 0x219
+rumours {}
+
+# event at 4, 55, 0
+at 1 0x123c9
+event for blue, tan, green, orange, purple, teal, pink computers once
+    primary 6 power, 6 knowledge
+
+# artifact at 11, 25, 0
+at 1 0x1263f
+artifact
+    message "Gleaming in the sun is a breastplate that glows with an eerie orange light.  As you get closer, you notice that flames appear to dance within the metal, under its surface.  It is an odd looking sight to be sure.  You immediately recognize that which you have sought for so long, The Breastplate of Brimstone."
+    guards none
+
+# artifact at 1, 56, 0
+at 1 0x12883
+artifact
+    message "As the ground glistens from the coursing magical energy surrounding it, you notice a shield that is charged with hellish flame.  Red and black flames lick about its surface and outline it in an ominous way."
+    guards none
+
+# artifact at 1, 7, 0
+at 1 0x129b3
+artifact
+    message "Lying atop a small altar is a sword, its blade forged in the putrid flames of Hell itself.  It calls to you and you oblige its wicked desire for carnage by strapping it to your side."
+    guards none
+
+at 1 0x12b65
+timed_events {
+    event "Opening" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "\"You, my faithful Xeron, have been given the glorious task of locating the artifacts needed to construct Armageddon's Blade.  Your past failures aside, you are the one best suited to this task.  My visions have told me such,\" the visage of Lucifer speaks in gentle but powerful tones.\n\n\"The three Elemental heroes who bested you in the past have been located and seem contained for the moment.  Though they have taunted you by gathering that which you seek prior to your arrival, you must concentrate on your quest.  Do not let petty things like pride get in your way.  Xenofex was a fool and allowed himself to be arrogant and prideful.  It was these things that lead to his demise at the hands of those heroes from Erathia.\"\n\n\"You have been given the Shackles of War as a method of ensuring that these heroes will not get away.  Corner them, locate the artifacts you need, and punish them for their transgression.  How dare they stand in our way.\"\n\n\"You were chosen for your loyalty and tenacity.  Do not fail me.  I will be watching your progress.\"  With that, the image fades and you are left to your own devices and planning.  This time, you vow by all that is dark and unholy, failure is no longer acceptable.  To fail is to die; to succeed, your only purpose in life."
+    event "A Visit from Sleen" day 2 for red, blue, green, orange, purple, teal, pink humans
+        message "With a \"bamf\" sound and a cloud of brimstone teleports in Xex, the messenger you sent to locate a knowledgeable sage.  Xex has in his clutches a smallish human with dark features and a bushy mustache.  The man dusts himself off as if he could simply brush away the noxious smell of the demonic teleportation.\n\n\"Are you that which I seek human?\"\n  \nSleen looks a bit nervous, but bows deeply and replied \"I am he, Judge Sleen, Master Sage and Arcane Historian.\"\n\n\"Tell me all you know of the three Conflux heroes who have eluded me so these many weeks.  I shall know that which you know or I shall rip your heart from your breast and have myself a little snack.\"\n\nGulping deeply, Sleen replies \"They are Fiur of the Fire Domain, Ciele of the Eternal Ocean, and Erdamon, he of the Plane of Earth.  Fiur guards the Shield of the Damned; Ciele the Sword of Hellfire; and Erdamon the Breastplate of Brimstone.  When combined correctly, the three can be formed into a weapon of immense power, dubbed most aptly Armageddon's Blade.\"\n\n\"Excellent, human.  You may live yet another hour.  And tell me, where might I find these heroes?\"  You then begin drumming your fingertips against one another in a contemplative fashion.\n\n\"Fiur can be found to the Southwest.  I know not the location of the other two your unholiness,\" Sleen oozes.  \"But I would be most pleased and honored if you would allow me to discover the whereabouts of this elusive pair.\"\n\n\"Very well, Sage, but if you do not bring me that which I seek in one week I shall send Xex to retrieve your still beating heart for my supper.  Now GO!\" \n\n With that Xex grabs the frightened sage and \"bamfs\" away.  You smile an evil smile and call to your captains.  Fiur is again within your grasp with nowhere to go this time."
+    event "To Catch a Spy" day 35 for red, blue, green, orange, purple, teal, pink humans
+        message "You were out pacing in the darkness last night, pondering the possibilities, when you suddenly heard a noise to your left.  Slowly you spun to see the source of said noise.  To your delight you noticed a small elven man shimmying up a tree with a spyglass and quiver of arrows.  You grinned to yourself and teleported to the man's position.  The stench of brimstone filled the elf's nostrils and nearly caused him to gag.  You smiled evilly at the spy and snatched him away to interrogate him.\n\nThe interrogation was long and excruciatingly painful for the elf, but alas, he would not talk.  The Erathians train their Forestguard well, or so it would appear.  The leader of these raids must be located and dealt with."
+    event "Guerilla Raid" day 15 every 14 for red, blue, green, orange, purple, teal, pink humans
+        gives -4 wood, -2 mercury, -4 ore, -2 sulfur, -2 crystal, -2 gems, -2000 gold
+        message "Your minions report that several key supply trains have been ambushed, the contents looted, and the wagons smashed.  Unfortunately the bandits escaped before any could be captured.  This will be a costly problem."
+    event "Sleen Returns" day 9 for red, blue, green, orange, purple, teal, pink humans
+        message "The flap to your tent is flung aside and a human figure thrown to the floor at his feet.  You twist your face into a toothy grin and gaze down upon the pathetic excuse for a man that lay there, broken and battered.  \n\n\"Good morning Sleen, what brings you to my door on this fine dreary day?\"\n\nSleen simply rolls over onto his back and tries to focus his eyes, which are glazing over due to injuries caused by your rather overanxious guards.  \n\n\"I bring news to you, Your Eminence, of the two Conflux heroes you seek.  Ciele the Waverider is to be found near the town of Phaedral and is heavily fortified.  Erdamon the Earth Channeler is located southeast of that town, and not too far away either,\" the slippery human reports, his eyes darting about the tent seeking a way out should this dark lord become displeased with the report.\n\n\"Very well, human.  You may return to your wretched little life.  I shall spare you as I said I would.  Now go!  Leave my presence before I decide it is time to snack.  XEX!  Get this pathetic worm away from here.  Take him someplace. . .unpleasant.\" \n\nWith that, the big devil Xex grasps Sleen by the wrist and \"bamfs\" out.  Returning moments later, Xex reports he dropped Sleen in the midst of a battle between some young wizard's army of Archmagi and a group of purple dragons with butterfly wings.  He figured it was as unpleasant as he could get without killing him."
+    event "Bad News Guerillas" day 16 for red, blue, green, orange, purple, teal, pink humans
+        message "Reports start pouring in from all across the land.  Someone has been hitting small encampments and even a few daring runs into cities.  They are small in number, yet very powerful.  These hit and fade style attacks are difficult to guard against, but you manage to convince your minions it is indeed possible to stop these guerilla raids."
+    event "Treasure!!!" day 5 for red, blue, green, orange, purple, teal, pink humans
+        message "One of your spies reports a large cache of gold and resources lies to the north."
+    event "Sit Rep" day 40 for red, blue, green, orange, purple, teal, pink humans
+        message "\"King Lucifer wishes to know what you are doing to acquire the pieces needed to build that which he has dreamt of non-stop for weeks now, Armageddon's Blade,\" came the deep baritone voice in the red crystal shard kept in the Chamber of Speaking.  Your heart leapt into your throat.\n\n\"I have learned the location of the three heroes you seek, my master.  All that is left is to destroy these excuses for armies.  I shall have them in my possession soon.  Fear not, for failure is not an option for me.\"\n\n\"See that you do, Xeron.  I would hate to think what would happen should you fail.\"  The voice then trails off into the blackness, the crimson stone strangely silent and dull in color, and you are left alone."
+    event "A Union is Formed" day 66 for red, blue, green, orange, purple, teal, pink humans
+        message "A young pit fiend strides into the center of the encampment and makes his way to you.  Once there, he snaps a salute and informs you that rumor has it Queen Catherine and these accursed Elemental Confluxes have reached an agreement allying themselves against the might of Eeofol.\n\n\"No matter of great concern.  Once the Blade has been constructed, nothing may stand in the way.  They shall all drown in lakes of blood, with fire as their only epitaph.\""
+}
+
+at 2 0x1af
+victory standard
+
+at 2 0x1b0
+loss hero at 65, 29, 0
+
+at 2 0x1fd
+rumours {
+    rumour "Birth" "Gelu was a foundling child discovered by a member of the Talon Brigade under Captain Catherine Gryphonheart.  That member is now a General in Erathia's army."
+    rumour "Homeland" "The leader of the Forest Guard is said to be a half-breed child of Human and Vori Elf descent."
+    rumour "Hair" "Gelu's flame-red hair is not a color found in Vori Elves normally."
+    rumour "Kendal" "General Morgan Kendal once served in the Talon Brigade."
+    rumour "Catherine" "Queen Catherine was once a Captain in the Talon Brigade."
+    rumour "Talon Brigade" "The Talon Brigade is an elite unit in the Erathian Army."
+    rumour "Gelu's Skill" "Gelu was born with a knack for the bow.  He is an expert shot."
+    rumour "Forest Guard" "The Forest Guard are Erathia's eyes and ears before a battle.  Stealth is their greatest weapon."
+    rumour "Diasamere" "The town of Diasamere is a great place to work and live."
+    rumour "Diasamere 2" "In Diasamere, there is a wealth of information on things like the Kreegan demons."
+    rumour "Kreegans" "The Kreegan demons first appeared during the Night of Shooting Stars."
+    rumour "Childhood" "Gelu was raised by a noted Erathian General."
+}
+
+# town at 67, 27, 0
+at 2 0xe337
+town_events {
+    event "Join ups" day 2 for blue, tan, green, orange, purple, teal, pink humans
+        message "Several new recruits have arrived."
+        grows 10 dwelling_1, 10 dwelling_2, 10 dwelling_3
+}
+
+# spell scroll at 26, 2, 0
+at 2 0x10846
+scroll precision
+    message "Half buried in the ground near the edge of the ore pit, there appears to be a small tube.  Uncovering it, you see the magical writing swimming before your eyes.  A sage rushes over to tell you what spell it is."
+
+# monster at 29, 3, 0
+at 2 0x10f13
+monster 30 compliant never_flees never_grows
+    identifier 3630747084
+    message "A smiling band of little fairies stand milling about looking for something to do.  As you approach, they beam and flock to your side.  It seems these are pixies and they are eager to fight against the evil beings that have come."
+
+# event at 33, 6, 0
+at 2 0x1297c
+event for blue, tan, green, orange, purple, teal, pink once
+    message "What manner of oddity is this?  The architecture matches nothing seen in Erathia, Avlee or any other place, save maybe Bracada.  But what would a Bracadan city be doing so far from its homeland?  Worse still, how did it get here when it was not here a few months ago?  All good questions, perhaps going inside will net some answers."
+
+# monster at 32, 15, 0
+at 2 0x12c20
+monster 10 compliant never_flees never_grows
+    identifier 2228214903
+    message "\"We found these gauntlets.  We thought you might like to have them.\""
+
+at 2 0x12c92
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Gelu, early this morning you received word your special skills are needed for a daring plan.  While Catherine and the Erathian forces keep the Eeofol army locked in conflict on the western border, you have been ordered to slip in through Avlee with a small guerilla force to harry the enemy there.\n\nYou have also been instructed to recruit allies from the local populace.  To that end, you have set up your base camp in the city of Diasamere along the Avlee-Eeofol border.  The elves there have offered shelter and aid in the coming fight.  The region is dotted with small garrisons and outposts.  A large number of mercenaries, some of whom fought in the recent wars, call this area home.  Many are loyal to Avlee, but there are those who prefer to remain neutral and will fight for that choice.\n\nMovement, stealth, and cunning tactics will win this Shadow War, not brute force, for the enemy is indeed powerful.  Good luck!"
+    event "Guerilla Raids" day 15 every 14 for blue, tan, green, orange, purple, teal, pink humans
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 2000 gold
+        message "The men you sent in to raid the enemy supply lines have returned with a healthy take."
+    event "A Message From Ciele" day 34 for blue, tan, green, orange, purple, teal, pink humans
+        message "As you pass a small puddle, you hear a voice call out to you, gentle and soft.  The voice is that of a woman, or so it sounds.  You kneel down beside the tiny pool and peer into its stillness.  To your surprise there is a face of a beauteous woman.  She is beckoning you to her, whispering your name on warm winds blowing across the puddle causing slight ripples on it's surface.\n\n\"I am Ciele the Waverider.  I represent the Elemental Plane of Water and am one of many called here to protect this world from those who would see it harmed.  I am sending this message to you, Gelu, because your destiny lies along a similar path to ours.  Beware the Dark Lord, for he is assembling a weapon of near immeasurable power.\"\n\nAt that point a stiff wind comes up and scatters the water about, sending the image of Ciele away.  Confused at this warning, yet drawn to this woman somehow, you mount your horse and continue on with your mission.  Figuring out the cryptic message will have to wait, time is of the essence."
+    event "Gypsy Fortuneteller" day 25 for blue, tan, green, orange, purple, teal, pink humans
+        gives -1 gems, -7 gold
+        message "A travelling caravan of gypsies passes near your encampment and several of the men decide to have their fortunes told.  As this is a time of great strife and with the possibility of death being quite high, you agree to let your men partake of this little distraction.  You even decide to join them.  \n\nThe gypsy, a woman calling herself Nayestra the Oracle, reads their futures, one by one, some good, some not so good.  Eventually she reaches you.  Upon seeing your pale complexion, solid jet black eyes, and flame-red hair, she backs away, startled.  Your odd appearance and striking presence both intrigue and frighten her, but she is a professional.   She takes your hand, sits you down at her table and begins to read your palm.  What she sees is very strange.  Your lifeline is uncertain and yet your destiny is clear.  Your are to be a widely known figure, one of great import, yet there is a dark road as well.  Something in your future gives her pause.  She sees great evil in your future, yet cannot be sure if it is an outside force influencing your destiny or something from within.  A strange dichotomy to be sure, this Gelu is.  Both where you came from and where you were going are blurred, something Nayestra has never seen before.  Each one of these things is told to you in turn and you listen in rapt attention, hanging on her every word.\n\nAs you get up to exit her tent, you press a gem and several gold coins into her palm and leave, bowing deeply as if she were royalty.  She glows at the overpayment, for normally all she asks is a few silver coins and a promise to live up to one's potential.  You are indeed a hero, at least to her."
+    event "Talon Brigade Member Found" day 54 for blue, tan, green, orange, purple, teal, pink humans
+        message "A pair of warriors dragging a third enters the encampment early in the morning.  The dragged man is gravely wounded and appears near death.  Healers rush for the man and begin their work as you approach.\n\nAs he gets closer, you can see that this man is a member of the Talon Brigade.  How he has gotten this far north, you cannot understand, but the fact remains he is here.  As you kneel beside him, the swordsman grasps you by the edges of your cloak and in a raspy voice speaks his warning.\n\n\"There is one out there milord, a devil named Xeron ..cough.. who is the one seeking Armageddon's Blade.  ..cough..  My unit was sent here by  ..cough.. General Kendal to aid you.  ..choke.. I am all that is left of us.  Xeron is close to ..choke.. completing the Blade.  He is going to use ..choke.. it to destroy ..cough.. us aaalllll.\"  \n\nHis words trail off into silence as he collapses into death.  His body limp and lifeless, the man's last words hang in your mind.  What is this Armageddon's Blade and who is this Xeron you keep hearing about?  Answers are needed and needed quickly, for Erathia is running out of time."
+    event "A Message From Erdamon" day 40 for blue, tan, green, orange, purple, teal, pink humans
+        message "You are awoken to an odd feeling in the back of your neck, a tingling sensation warning of danger.  You spin; blade in hand faster than the eye can catch, and are faced with a small figure grown from the earth itself.  This figure is vaguely humanoid and stands approximately two feet tall.  \n\nThe figure bows deeply, introduces itself as a minion of Erdamon, and claims he bears a message for the ears of Gelu alone.  Confused, you agree, albeit warily.\n\n\"You are the one known as Gelu, are you not?  Very well, I am Erdamon the Earthshaper.  I have come from the Elemental Plane of Earth and have been sent to protect this world from those who would see it harm.  Ciele told me you have spoken to her.  I trust you have already met the minions of the Dark Lord?  Excellent.\n\nThe Dark Lord has many names and many minions, the worst of which is Xeron, he who was born of man and demon.  Be wary of this one, for he is most skilled in the dark arts as well as having an affinity for devilkin.\"  Then the small figure melded back into the ground as if it never had been.  Thinking you were merely dreaming, you lay back down and contemplate what this Erdamon has told you."
+    event "A Message From Fiur" day 50 for blue, tan, green, orange, purple, teal, pink humans
+        message "Sitting around the campfire last night, you and several of your most trusted advisors were knocked off your feet when the flames suddenly exploded outward.  The flames licked skyward and coalesced into a humanoid shape, it's eyes glowing a brilliant green.\n\n\"I come to speak to the half-human warrior known as Gelu, he with eyes of obsidian darkness, skin of alabaster white, and hair the color of flame.  I am called Fiur the Flamewalker.  I am he, born of fire, come here to protect this world from those who would harm it.  A tide of growing darkness is flowing across this world, gaining momentum with every day.  The one known as Xeron is a servant to the Dark Lord and is even now seeking the tools needed to build a weapon of terrible destructive power, Armageddon's Blade.   My fellow Conflux heroes, Ciele and Erdamon, have secreted these tools away in a far off land.  Yet this Xeron has located us anyway.  He is powerful and we shall attempt to stop him, but we now fear that we cannot stop the weapon's creation.  We can, however, let you know the wielder of the Blade is not invincible.\"\n\nThat said, the flames form into a great fiery phoenix which gouts its breath into the sky, shoving aside the darkness of night for the merest of moments.  It then poured back down into the firepit and returned to being a simple campfire, as if nothing had happened."
+}
+
+at 3 0x17c
+victory artifact armageddons_blade or_standard
+
+at 3 0x181
+loss hero at 102, 18, 0
+
+at 3 0x1cf
+rumours {
+    rumour "Xeron's Mom" "Xeron is born of the union between an Erathian knight and a succubus."
+    rumour "Xeron's Dad" "Xeron's father was seduced by a succubus but not slain afterward.  Rather he was tainted and never the same again."
+    rumour "Khazandar's Homeland" "Khazandar was once an alchemist in Bracada."
+    rumour "Khazandar's Mercenary Ways" "Khazandar was once a wizard who got kicked out of Bracada for acting too mercenary."
+    rumour "Khazandar's Former Profession" "The Forgesmith was once a wizard, but never finished his studies."
+    rumour "Khazandar's Ties" "It is said that Khazandar apprenticed as a smith under Galen, a smith who built a powerful sword for Lord Haart."
+    rumour "Khazandar's Ties 2" "I hear Khazandar once lived in Tarach's Cove and was commissioned to make an adamantine hammer for the high priest of the Temple of Baa."
+    rumour "Tarach's Cove" "Tarach's Cove is a port town in Bracada with a reputation for being a home for people who live on the shadowy side of the law.  It's not a nice place."
+    rumour "Xeron's Minion" "Xex is a childhood friend of Xeron's.  He has been a loyal follower of his for a very long time."
+    rumour "Kreegan Stuff" "The Kreegans worship dark gods like Erebus, the God of Darkness and Destruction."
+}
+
+# event at 34, 62, 0
+at 3 0x3a170
+event for red, blue, tan, green, orange, pink once
+    message "Ahead is an entrance to an old Nighon tunnel system.  At last Sleen's information is starting to pay off."
+    morale 1
+
+# seer's hut at 28, 50, 1
+at 3 0x3a7e3
+seer
+    wants resources 30000 gold
+    proposal "As you approach the hut, you hear some odd whistling emanating from within.  The song is a sad, angry tune, filled with a sense of bitterness and angst.  Finding the tune strangely intriguing, you go up to the door and kick it open.  Sitting calmly in a rocking chair is an old man with a long white beard smoking a pipe.  His eyes stare out into oblivion, unblinking.  Clearing your throat, you get his attention, somewhat.\n\n\"Yeah?  What do you want?\" the old man asks most irritatedly.  \"Speak quickly, I'm a busy man.\"\n\n\"I have come a long way old man.  I hear you are the one called Khazandar, the Grand Forgesmith, and you are he who can harness Armageddon.  I've brought the legendary artifacts needed for the ritual.  All I need now is for you to make me Armageddon's Blade.\"\n\nThe old man looks at you, contemplates his words carefully, and puffs on his pipe.  \"So, you have finally come to ask me to build my last great piece.  Yes, I'm Khazandar and yes, I'll make your Blade.  A few conditions though.  First, I want to be spared your Armageddon.  Second, I want to be paid. . .well paid.  I figure 30,000 pieces of Gold ought to do it.  Once I get that, you may take the artifacts to my apprentice and I shall build your sword.\""
+    progress "Staring deeply into your eyes, Khazandar wheezes, coughs, and spits a glob of greenish fluid at your feet.  \"When you have my 30,000 Gold I'll make your Blade.  Not a moment before.   Begone!\""
+    completed "\"Finally!  Here, give the 30,000 Gold to me!  By the way, since you are going there anyway, take this to my apprentice, he's been looking for it.  I will be along shortly once my work here is done.  Then I shall make your weapon.\""
+    reward artifact sphere_of_permanence
+
+# event at 45, 63, 1
+at 3 0x3bce7
+event for red, blue, tan, green, orange, pink once
+    message "The dank, moldy smell of dragon dung hangs thick in the air.  Perhaps this way is not a good idea."
+
+# event at 58, 67, 1
+at 3 0x3bd9c
+event for red, blue, tan, green, orange, pink once
+    message "There is the crackling of electricity up ahead and several of your men have their hair standing on end.  'Tis an odd feeling indeed."
+
+# event at 62, 68, 1
+at 3 0x3be73
+event for red, blue, tan, green, orange, pink once
+    message "Washes of heat are coming from down this passageway.  Perhaps a nice cozy lava pool is up ahead.  At least there you could relax and loosen up the toughness of your muscles.  However, with your luck, you're not too hopeful of that."
+
+# event at 44, 72, 1
+at 3 0x3bfad
+event for red, blue, tan, green, orange, pink once
+    message "The musty smell down here is stifling.  A feeling of uncertainty is nagging at the backside of your brain.  Too bad Sleen couldn't actually find the bloody hut.  Is that crackling flames you hear?"
+
+# event at 54, 53, 1
+at 3 0x3c0dc
+event for red, blue, tan, green, orange, pink once
+    message "Echoing off the walls of the caverns comes a sound you've never heard before.  It's a sort of wail mixed with a crackle.  Not entirely sure what is making it, yet it could just be a trick of the wind down here. . . or maybe not."
+
+# seer's hut at 22, 67, 1
+at 3 0x3c213
+seer
+    wants artifacts sword_of_hellfire, shield_of_the_damned, breastplate_of_brimstone, sphere_of_permanence
+    proposal "\"My master said you would be coming.  He told me to meet you here and to expect that several artifacts would be delivered.  Do you have the Sword of Hellfire, Breastplate of Brimstone, Shield of the Damned?  Oh yes, he also mentioned you would be bringing my Sphere of Permanence.  I've been missing that for many months now.  Do you have all of these things?\""
+    progress "\"If you do not bring all that you are supposed to, how do you expect my master and I to work on your Blade?  We must do everything properly, else the intricate workings shall fail and the Blade will be useless.\""
+    completed "Khazandar and his apprentice go in the back and soon is heard the sounds of spells being cast, the pounding of hammer on steel, and the swearing of an injured hand now and again.  After some time, old man Khazandar emerges from the forge bearing a blade wrapped in thick cloth.\n\nHe unwraps the cloth slowly and a pulsating light emanates from the weapon so recently forged.  The blade looks odd, like none ever seen in Antagarich before. The hiltguard is shaped like an eagle and the blade has a strange shape to it, yet it bears the unmistakeable appearance of a weapon most foul. \n\n \"Here is your blade, Dark One.  Thank you for your payment.  Now leave me be.\""
+    reward artifact armageddons_blade
+
+at 3 0x3c8c5
+timed_events {
+    event "Opening" day 1 for red, blue, tan, green, orange, pink humans
+        message "\"Sleen has provided us with the name of the man whom you will seek out.  Grand Forgesmith Khazandar, an alchemist and weaponsmith of great repute is the sole man in all Antagarich who has the knowledge and skill to build Armageddon's Blade.  Find him Xeron.  Find him and force him to construct the Blade, for if he does not consent, make him suffer until he does.  My vision will become reality and you will carry it out for me.\n\nAccording to Sleen, he is being held somewhere in this area of the Contested Lands, protected by those accursed Confluxes.  Destroy them.  Make them suffer for daring to stand in the way of destiny.  You are too close to achieving my victory to be held off by this rabble.  Succeed and the rewards will be glorious.  I shall wear your skin as a cloak and your eyes shall adorn my rings should you fail me.\"\n\nAs the vision fades from the red crystal shard, you stand and summon Sleen to your side.  Xex, your faithful servant, \"bamfs\" away and returns shortly with the slimy human. \n\n\"So Sleen, here is my task for you.  Find me the location of that smith.  Failure is not an option.\""
+    event "Guerilla Attacks News" day 6 for red, blue, tan, green, orange, pink humans
+        gives -4 wood, -2 mercury, -4 ore, -2 sulfur, -2 crystal, -2 gems, -2000 gold
+        message "Xex teleports into your presence with a message on his lips.  Kneeling before his lord and master, Xex begins his report.\n\n\"My master, I have come to regretfully inform you that our enemy has again begun their shadowy attacks on our supply lines.  We lost three more caravans and the mark of that accursed pale warrior was left behind on one of the wagons.\"\n\n\"Arise Xex, my faithful companion.  I have a task for you.  Seek out Sleen and put a name to this mysterious pale warrior.  I wish to know his name, so I might know it when I kill him.\""
+    event "Khazandar's Location" day 11 for red, blue, tan, green, orange, pink humans
+        message "Sleen stumbles into the meeting area, having been pushed there by Xex.  You turn and face the little man who has provided you with much worthy information.  He is visibly sweating and you know that fear courses through his veins.  It is obvious that Sleen is still worried if you are going to carry out your threat to eat his heart.\n\n\"I bring news Your Eminence,\" Sleen states fearfully.  \"The Grand Forgesmith Khazandar is being held in a simple hut somewhere in the tunnels left behind by the Overlords of Nighon when they invaded Erathia not long ago.  He should be easy to find as he will be heavily guarded.\"\n\n\"Congratulations Sleen, you have managed to exceed my expectations as to how skilled and useful you are.  Perhaps you will not need to be eaten after all.  However, I wouldn't be making any long term plans if I were you.\""
+    event "New about Catherine" day 21 for red, blue, tan, green, orange, pink humans
+        message "A hurried messenger demon rushes into your planning session early in the pre-dawn hours. Infuriated at the intrusion, you grasp the demon by the throat and lift him off the ground.  Your fetid breath in his face, you ask him why you are being interrupted.\n\n\"My master, I come to pass on a message sent by our spies in The Contested Lands.  They tell of a meeting between the Elemental Lords of the Conflux and Queen Catherine.  They also say an agreement has been reached between the two armies.  They are now allies!\" the demon manages to croak out just before you crush his windpipe.\n\nThrowing his lifeless corpse to the ground, you bellow out in rage.\n\n\"Bring me Sleen!  I want to know why this little piece of information escaped his attention.  I want to know why Queen Catherine is still alive!  I want to know why incompetents SURROUND me so!  Xex!  Get this useless sack of griffin droppings out of my sight.  I need to think.\""
+    event "Cat Marches on Kreelah" day 66 for red, blue, tan, green, orange, pink humans
+        message "Xex \"bamfs\" in and kneels before you while you are deeply involved in examining tactical maps.  You turn and put your hand on Xex's shoulder.  \n\n\"What is it my trusted friend?  Is it bad news again?  You may feel at ease when speaking to me.\"\n\n\"I have grave news to bring you my master.  Our spies have informed me that Queen Catherine and her forces now march on Kreelah itself.  Our northern lines have failed to breach her defenses enough to gain a foothold in Erathia and I have reason to believe King Roland has reinforced her position and made his own push into Eeofol.  My lord, I fear we might be beaten.\"\n\n\"NEVER!\"\n\nYou backhanded Xex across the face, sending him sliding across the floor.\n\n\"I cannot believe what they have brought me to.  No longer shall I tolerate failure.  I want them all slaughtered.  Kill everything.  Leave no survivors. GO!!!\"\n\nXex quickly flees his master's presence just as you unleash your fury on the map table in front of you.  Maps and markers fly across the tent, scattering like spores in the wind.  \n\n\"Know this Catherine Ironfist, I shall have my revenge.  I swear by Erebus the Dark I will flay the skin from your child's bones as you watch.  You shall suffer my wrath for this insolence!\""
+    event "Gelu Kills Xeron's Mother" day 38 for red, blue, tan, green, orange, pink humans
+        message "A forlorn-looking Xex enters your chambers, a long look on his face.  He obviously bears grave news.  He kneels down as is tradition, but is waved to stand and give his report.\n\n\"My master I regret to inform you that your mother has been slain in battle.  It was the pale warrior who has been plaguing us so.  She fought bravely yet was slain by that accursed one during one of the raids that he has been leading.  I am truly sorry my lord,\" Xex states as he takes a step backward.\n\n\"Leave me.\"\n\nWhen the tent is clear you drop to your knees and sob.  Soon your sobs turn to laughter; laughter with no humor; laughter filled with insane rage.  Moments later, the tent erupts in a steady stream of swearing and the crashing sounds of destruction."
+    event "Spirits of the Dead" day 48 for red, blue, tan, green, orange, pink humans
+        message "In your sleep, you are visited by haunting dreams.  In it spirits come to you, with a warning.  Your present course of action is leading towards your destruction.  You laugh in their faces and the visions get worse.  Still you laugh at their pathetic attempts to sway you from your appointed task.  You have suffered far worse fates than some insipid ghosts haunting you in your sleep."
+    event "Hamper the computer" day 7 every 7 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives -3500 gold
+}
+
+at 4 0x1cf
+victory standard
+
+at 4 0x1d0
+loss hero at 1, 67, 0
+
+at 4 0x21d
+rumours {
+    rumour "Black Market" "Hidden away on an island in the middle of the Great Lake is a thieves haven for stolen goods of a magical variety."
+    rumour "Gold Mine" "The near inexhaustible treasure of some Regnan pirates can be found on an island east of Faler-on-Sea."
+    rumour "Regnan Pirates 1" "The Great Lake was once a hiding place for Regnan pirates escaping the Erathian Navy.  Many a ship may yet still be there, awaiting plunder."
+    rumour "Regnan Pirates 2" "Erathian Admiral Magnus Bonn cornered the dread female pirate Pirouette in this lake.  Here she was defeated in battle and thus the Regnans ceased using this lake as a hiding place."
+    rumour "Halflings 1" "I recently saw some Halflings and they looked mean, like they were getting ready for a fight or something."
+    rumour "Halflings 2" "Eeofol used to be the homeland of the Halflings.  That is, until the Night of Shooting Stars when the devils came."
+    rumour "Halflings 3" "A Kreegan supply wagon was destroyed inexplicably last week and the only indication of who did it was a note carved in the wood that read \"Tavin's Guerillas were here.\""
+    rumour "Xeron's Helper" "Someone of great knowledge is helping the Kreegan general Xeron.  I hear that he was once in contention for some arbiter post somewhere."
+}
+
+# event at 17, 56, 0
+at 4 0x111df
+event for all computers once
+    message "This small tidal pool is in fact the resting place of a powerful Aquamancer.  Upon disturbing his final resting place, the guardians he ensorcelled into protecting his body commence their brutal attack. "
+    guards none, none, 20 magic_elemental, 50 storm_elemental, 50 ice_elemental
+
+at 4 0x12ebf
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Standing on the edge of the Great Lake, you, the King of Enroth, contemplate the situation.  Your army stands on the western shores looking out over the smoldering fields of the Eeofol controlled regions to the east.  Yours and General Kendal's forces have arrived recently on a mission of great import.  \n\nHere you have met with your new allies from the Elemental Conflux to cut off the Kreegan supply routes and push the Eeofol army back from the Erathia/Eeofol border right into Catherine and Gelu's troops.  If successful, the Kreegans from Eeofol will be forced to wage a defensive war.  \n\nYou must keep this alliance together, for Erathian support is growing increasingly difficult to maintain.  Even Catherine herself is facing increasing pressure to end the conflict quickly.  It is obvious those fools truly have no idea of the gravity of consequences of failure.  Should you be ineffective in stopping King Lucifer in his mad campaign of terror and destruction, not just Erathia will suffer his wrath, but all of Antagarich.  Perhaps even your beloved Enroth may fall under the flames of this accursed demon king.\n\nShuddering at that dark thought, you compose yourself, straighten your tunic, and stride back to your officers.  Mounting your powerful Erathian-bred stallion, you shout the order to move out.  There is a war to be waged and a world to be won."
+    event "Letter from Catherine" day 5 for blue, tan, green, orange, purple, teal, pink humans
+        message "A letter arrived in your encampment last night from Catherine.  You lit up like a child at Solstice time.  The note smelled of many things, the most important being her special perfume, the one you loved so much for her to wear.\n\n\"My dearest Roland, I write you to bring you bad news.  My spies have reported the Kreegan hero called Xeron has achieved the unthinkable, he has built Armageddon's Blade.  Be warned, for I hear he is sending a great force to your position.  Come back safe to me and give my best to General Kendal.  I know you will succeed, for I have faith in you both.\" -- Catherine."
+    event "Spies Find Gold" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        message "A message came in late last night that some scouts located an island east of Faler-on-Sea that was unapproachable.  The glitter of gold could be seen on its shores.  Perhaps this is where the dreaded Regnan Pirates' treasure troves are kept.  The trouble is how does one get to the island?  There must be some way, either a tunnel or monolith."
+    event "The Farmer" day 13 for blue, tan, green, orange, purple, teal, pink humans
+        message "As General Kendal prepares to address his troops for the morning, a timid farmer is brought before him.  This farmer tells the noble General of the encroachment by these wicked devilkin and how he feels they are the ones responsible for stealing his cattle.\n\nGeneral Kendal, being the diplomat that he is, made the farmer feel that he personally was going to see that this man's cattle was returned or avenged. The farmer leaves, contented and assured, as he knows that Morgan Kendal is a man of his word."
+    event "Centaur Messenger" day 22 for blue, tan, green, orange, purple, teal, pink humans
+        message "A young centaur messenger arrives this morning just after breakfast was being cleared up, presenting you a message from Gelu.  You thank the young scout and the centaur trots off to return to his master.  You open the letter and read it's contents.\n\n\"My lord and husband of my Queen, I have sent Hrisleagh here with this message to report on our status.  Our guerilla actions are proceeding well and the enemy is feeling the sting of loss due to our attacks.  He has been pulling back steadily, but I have lost a great many men doing it.  I have begun integrating the troops from our new allies and have found them to be very effective.  They fight hard and well.  You would do well to trust them, for they are loyal and fierce.  Good fortune be with you my lord.  May the Light always shine upon thee.\" -- Gelu, Captain of the Forest Guard."
+    event "Roland's Nightmare" day 33 for blue, tan, green, orange, purple, teal, pink humans
+        message "Images and sounds swirl through your mind as you sleep; terrible images brought forth from your damaged soul which cries out for peace of mind.  You had been held captive for nearly seven years and the torture inflicted upon you was unimaginable.  Now you suffer the ill effects of those seven years.\n\nThe dream is the same every time.  You are locked in a cell; the walls made of some dank, cool gray stone, with a single door the only egress.  You are chained to a bed, your flesh crawling with bugs of some sort, and forced to listen to the screams of the tortured souls that accompany you on your road to hell.  The sickening sounds of a whip cracking on flesh tear at your very being with each snap and wail from the lash's victims.  You struggle to be free of this terrible nightmare, but are instead dragged down even further.\n\nAs the sounds of suffering continue, your door is opened and several grotesque figures enter the cell, unchain you, and drag your near useless body out into a courtyard.  There you are placed in the stocks and have your skin slowly peeled away.  You try desperately not to cry out, but can only hold out for so long.  While you are being flayed alive, you catch a glimpse of the demons' lords, all of who are laughing at the helpless king.  You grit your teeth at the pain and hold back the tears that want to flow heavily.\n\nAfter finishing their fun, they throw you back in your cell, healed of the wounds, but not relieved of the pain.  Unable to move from the sheer agony of your injuries, you simply lie there, writhing in a near fetal position.  Lifting your head from the cold stone floor, you peer through eyes swollen shut from fists and see the spectral face of your twisted brother laughing at you.  Archibald's dreamghost points at you and laughs a chilling laugh, one that angers you beyond your knowing.  You have never been so helpless as then.  Not since your banishment during the Succession Wars have you felt so alone.\n\nYou want to die, to simply cease to exist, but the devils come again and whisk you away to be beaten once more.  As they reach for your arms your eyes shoot open and you curl deeper into your bedding.  This is not the first night that this nightmare has visited you, but is the first time in many weeks.  You must find a way to quiet these inner demons, something to chase away the nightmares once and for all."
+    event "Nicolai's Birthday" day 40 for blue, tan, green, orange, purple, teal, pink humans
+        message "You stand atop a small rise and look out over the Great Lake, eyes filled with tears, for today is the 16th anniversary of your son Nicolai's birth and here you are, far away fighting a war.  The pang of loss and the grief of missing your son fuels your depression even more, what with the nightmares returning and now this.  Life did not seem very fair.\n\nIn a far off land your son is becoming a man while you stay here to battle these accursed demons once more.  You hope this time will be the last.  You have had enough of war."
+}
+
+at 5 0x1b8
+victory standard
+
+at 5 0x1b9
+loss hero at 6, 8, 0
+
+at 5 0x207
+rumours {
+    rumour "Halfling Assault Squads" "A group calling themselves Tavin's Guerillas has begun attacking Kreegan trade caravans and barracks in and around Kreelah."
+    rumour "Halflings 2" "Several halfling corpses were found in a battle site near Moortanis."
+    rumour "Sons of Erebus" "King Lucifer's most elite unit, the Sons of Erebus, is getting ready to march."
+    rumour "Xeron and the Blade" "Xeron, King Lucifer's right hand man, has acquired Armageddon's Blade, or so it is said."
+    rumour "Lucifer 1" "King Lucifer is not going to leave Kreelah supposedly because of his big plan."
+    rumour "Lucifer 2" "King Lucifer wants to destroy the world."
+}
+
+# monster at 38, 2, 0
+at 5 0xd9cd
+monster 0 savage never_flees
+    identifier 2033398557
+    message "\"You'sa gonna get eaten by big nasty Sons of Erebus.  We'sa gonna taste you'sa first.\""
+
+# monster at 2, 13, 0
+at 5 0xda5d
+monster 0 savage never_flees
+    identifier 2033398559
+    message "\"Son of Erebus almost here.  They'sa gonna paste you for attacking us.\""
+
+# monster at 39, 12, 0
+at 5 0xe04c
+monster 0 savage never_flees
+    identifier 2033398555
+    message "\"We, the lesser Sons of Erebus, shall not allow you to pass.  Stand fast and die, else turn your tail and flee from us.  We neither ask quarter nor shall we give it.\""
+
+# monster at 38, 9, 0
+at 5 0xe12c
+monster 0 savage never_flees
+    identifier 2033398556
+    message "\"If you'sa sees em big Sons of Erebus, you'sa gonna be a scared.  We'sa are.\""
+
+# monster at 2, 1, 0
+at 5 0xf46e
+monster 0 savage never_flees
+    identifier 2033398626
+    message "\"We do not like you.  You die now.\""
+
+# monster at 10, 36, 0
+at 5 0xf5d4
+monster 65 savage never_flees
+    identifier 2033398628
+    message "\"We are the lesser Sons of Erebus.  Prepare yourself for oblivion.\""
+
+# monster at 13, 19, 0
+at 5 0x10654
+monster 10 savage never_flees
+    identifier 2446973420
+    message "\"Ye shiver and despair for the Sons of Erebus shall feast upon thy bloodied husks.\""
+
+# monster at 25, 10, 0
+at 5 0x10efc
+monster 40 savage never_flees
+    identifier 2446973452
+    message "\"We'sa gonna eat your knuckles!\" shouts the leader.  \"KNUCKLES! KNUCKLES!\" chant the rest of the familiars at his back, peeking out from behind the leader.  Brave warriors indeed."
+
+# monster at 20, 18, 0
+at 5 0x10fe9
+monster 0 savage never_flees
+    identifier 2446973453
+    message "\"Never more shall you walk in the light.  The Sons of Erebus are on their way.\""
+
+# monster at 9, 2, 0
+at 5 0x11072
+monster 35 savage never_flees
+    identifier 2446973454
+    message "\"Advance no further meat.  Our flames of purification shall be your end if you defy us.\""
+
+# monster at 14, 3, 0
+at 5 0x11104
+monster 0 savage never_flees
+    identifier 2033398558
+    message "\"Son of Erebus coming.  Watch out!  They'sa gonna eat you!\""
+
+# monster at 21, 1, 0
+at 5 0x11186
+monster 0 savage never_flees
+    identifier 2446973455
+    message "\"Your entrails shall decorate our lair.  Flee now, for it is your only hope of salvation.\""
+
+# event at 66, 65, 0
+at 5 0x122ab
+event for blue, tan, green, orange, purple, teal, pink once
+    message "As your army approaches the city of Jagos, you can see a peculiar thing.  There are scores of men crucified upon the battlements.  One in particular stands out.  He has longish gray hair, a full beard, mustache, and a strange aura about him, even while dead.  It appears as though Grand Forgesmith Khazandar has met his untimely end, and not in a pleasant manner either.  Rather, not only has he been killed, but he has been humiliated and put on display for others to mock and jeer as well.\n\nYou can smell the carnage for miles, yet you are drawn to this place inexplicably.  Something must be done to stop this madness.  Those who follow the dark one called Lucifer shall pay with their lives is the silent vow you mutter to yourself as you continue up the road."
+
+# event at 43, 17, 0
+at 5 0x12612
+event for blue, tan, green, orange, purple, teal, pink once
+    message "You see ahead what appears to be a battlefield with several dozen dead on both sides of the conflict.  The dead demons' ichor fills the mid-morning air with a crisp smell of evil, while their opponents' corpses confirm the rumors that the Halflings want their land back.\n\nSickened by the hundreds of dead Halflings, you are forced to leave the scene or wretch.  Your men are not so lucky, for not all of them have horses as agile as yours and must pass through the carnage much more slowly.  Many empty their stomachs, adding to the virtually impregnable wall of odors assaulting them as they march."
+    morale -2
+
+# event at 9, 29, 0
+at 5 0x129fc
+event for blue, tan, green, orange, purple, teal, pink once
+    message "A group of demons appears to be fleeing.  Either that or they've been sent on a suicide mission.  What a pathetic array of troops; they should be no match for your troops."
+    guards none, none, 6 imp, 3 demon, 4 gog
+    morale 1
+
+at 5 0x12bbb
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "The message sent last night told you the following:\n\n\"Gelu, you have been doing well thus far in your guerilla attacks, but the time has come to make our push towards the Eeofol capital city of Kreelah and end this once and for all.  While my husband and I march from the south, you are to invade through Avlee and cut off any escape route the Kreegans may have.  I do not wish to be traversing the Eeofol countryside looking for this King Lucifer.  We cannot allow him to use Armageddon's Blade.  Not now, not ever!  Do not fail me, my loyal Gelu.  Too much is at stake.\""
+    event "Sleen Captured" day 3 for blue, tan, green, orange, purple, teal, pink humans
+        message "Stemming the tide of escaping refugees when one is looking for the enemy is never an easy task and this time is no exception.  Your troops are combing the countryside seeking out those who would be fleeing their homeland in an attempt to cheat fate.  You have been ordered to put pressure on the Kreegans from the north and that you shall.\n\nTowards that end, you have set up several teams of people whose job it is to watch the floods and look for potential targets.  One of these teams sent word they had captured a rather important \"refugee\", the Arbiter candidate named Sleen.  Under orders from you, he was brought to you immediately for questioning.\n\nAfter several hours of questioning, Sleen finally broke and gave the following information: Xeron indeed does have the Blade and is intending to use it very soon.  Also, Sleen mentioned a great smith who was \"convinced\" to make the weapon.  Pressing, Sleen refuses to give up the name of the smith.  You figure it is unimportant for now.  The fact of the matter is the Blade is real and unleashed upon the world.  Now the difficult part is to locate the weapon and deal with it.\n\nSleen, in chains, will be taken to Steadwick to stand trial for his crimes."
+    event "Guerilla Raid" day 5 for blue, tan, green, orange, purple, teal, pink humans
+        message "A note is delivered to you via a strange messenger, a corpse spiked to a tree.  When you get the note, you are told of how it was delivered.  This makes you wince slightly, as it was truly cruel.\n\nThe note reads; \"To the murderer Gelu, this is the only warning you will receive and is to inform you I will be killing you and all that you love as you have done to me.  This message is revenge for my mother, you monster.\" -- Xeron, Leader of the Sons of Erebus, and bearer of Armageddon's Blade.\n\nConfused, you have to think back on those that you had slain recently.  No women come to mind.  There was a succubus on that raid 2 weeks ago, but the thought of her being anyone's mother was the furthest thing from your mind as she was trying to drink your soul."
+    event "Halfling Guerrillas" day 12 for blue, tan, green, orange, purple, teal, pink humans
+        message "Kieran, one of your most trusted scouts, reports that yesterday his team was on a watchdog patrol of the area near Moortanis.  There they watched as a group of demons tried to sneak across the border into Avlee, but before his team could act, the devils were cut down by a horde of smallish humanoid warriors wielding slings and shortswords.  While the numbers of these little people were not very numerous, the demons never stood a chance.  They did manage to slay a few, but not enough to make an account for themselves.\n\nWhen the demons were all dead, the little people disappeared into well-hidden tunnel entrances.  Kieran and his team were stunned by the swiftness and ferocity of the attack, but eventually went down to take a look at the battlefield.  The little people were in fact Halflings.  It has been believed by many that the Halflings who used to live in Eeofol were all killed, but apparently this is not true.  Interesting."
+    event "Note From Roland" day 21 for blue, tan, green, orange, purple, teal, pink humans
+        message "A letter is delivered by griffin rider this morning bearing the seal of the King of Enroth.  Opening it quickly, you read it twice to make sure you know its contents completely, then destroy it.  It read as follows:\n\n\"Gelu, this letter is to inform you my army is on the move.  General Kendal is returning to Steadwick to deal with some political problems back home, but his presence is felt with us still.  You've done an excellent job thus far with your skillful guerilla attacks and have the enemy scrambling.  Keep up the good work and may the Light shine down upon you.\" -- Roland."
+    event "Political Unrest" day 2 for blue, tan, green, orange, purple, teal, pink humans
+        message "A letter arrives from Queen Catherine by griffin rider.  The rider, in an obvious hurry, simply leaves the letter without even so much as dismounting the great winged beast.  Upon ripping open the sealed message, you read in total shock and disbelief.\n\n\"Gelu, my faithful servant, I am sending this letter to inform you the nobility in Erathia is becoming increasingly difficult to work with on this war.  They are beginning to refuse to support me with monies and supplies.  Troops are even beginning to be withheld or delayed.  They tell me they consider this war at its end.  Little do those shortsighted fools understand the gravity of the situation we face.  As such, I am recommending we utilize our newfound allies more as we shall need them to win this war.  I have a plan to deal with the nobles, but the timing must be just right.\n\nGood luck, we are all counting on you.\" -- Catherine"
+    event "Gelu sends a runner" day 22 for blue, tan, green, orange, purple, teal, pink humans
+        message "All this talk of the Sons of Erebus has you wondering, so you summon a runner to visit with Judge Fairweather and deliver a message.  Knowing the Judge to be the wisest sage in all Antagarich, you send this runner with a long list of queries on subjects broad and narrow.  Your priority is to keep the demon hordes from fleeing your way, but it never hurts to know thy enemy."
+    event "Runner returns" day 40 for blue, tan, green, orange, purple, teal, pink humans
+        message "Early in the morning, the runner you sent to consult with Judge Fairweather returns.  He is tired, weak, and suffering from lack of sleep, yet he has returned.  A letter is stored in his things and found after he collapsed.  The letter opened, you read the following:\n\n\"In answer to your queries, I shall tell you this, young Gelu of the Forest Guard.  The Unholy Order of the Sons of Erebus is a near monastic order of demoniacs and heretics sharing one desire, to carry out the wishes of their liege, King Lucifer.\n\nAll are well trained and seasoned veterans.  The most evil and devious of their order is the one called Xeron.  According to what I have been able to learn, he is their current leader; hand picked by King Lucifer himself for the job.\n\nThough times for them may look grim, never count one out, for they enjoy cheating.  There is always some trick up their sleeve.  Trust them not even if they should choose to surrender.  Good fortune on your quest.\" -- Judge Fairweather, Arbiter and Sage"
+    event "Halflings Strike Back" day 33 for blue, tan, green, orange, purple, teal, pink humans
+        message "Your spies report several halfling guerillas have won a minor victory and taken the supply route from the south away from the Kreegans.  They shall not hold it long, for the Sons of Erebus have begun to rally.  If you hurry, you can aid them in getting their homeland back.  They are timid, so do not expect them to help you openly."
+    event "Smith name revealed" day 50 for blue, tan, green, orange, purple, teal, pink humans
+        message "At dusk last night a small boy came running into camp, seeking the pale warrior called Devil's Bane.  He stumbled in, all haggard and underfed, falling at your feet.  He looked up, gazing into your face and passed out.  \n\nA couple of hours later, the boy revived and spoke of his time as an apprentice to the Grand Forgesmith, Khazandar.  He then spun a tale of working as a simple boy in a simple forge, when along came these mysterious people looking like fantastical creatures, who spoke in hush tones to Khazandar and the whole lot of them vanished in a puff of blue smoke.  \n\nWeeks later, he was summoned to again work for Khazandar as his primary apprentice, a great honor it was indeed.  The difference this time was the people around Khazandar were not the mysterious figures from before, but rather these people were demonic and frightening.  A tall, powerful-looking devil sneered at the boy day in and day out.  And when they had completed that which they were being forced to create, the devil, called Xeron by his minions, ordered them taken to Jagos for their execution.  Khazandar, the boy said, was taken away and the boy left to die in a cell.  He never saw him again.  After only a few days, the boy managed to escape and just now reached here.  He had heard of this pale warrior who was steadily defeating the devils these past few months and chose to seek him out.  The boy wanted to warn you of the thing that he helped to create, a weapon dubbed Armageddon's Blade."
+}
+
+at 6 0x1b7
+victory defeat_hero at 33, 37, 0
+
+at 6 0x1bd
+loss hero at 57, 12, 0
+
+at 6 0x20e
+rumours {
+    rumour "Halflings 1" "Halfling spies have infiltrated the palace."
+    rumour "Halflings 2" "Xeron has taken several Halflings as slaves.  These slaves are actually planted spies."
+    rumour "Xeron 1" "Gelu killed Xeron's mother and he wants revenge as a result of it."
+    rumour "Xeron 2" "Xeron's mother, a succubus, seduced an Erathian knight who was changed as a result of their encounter.  His soul was tainted irrevocably."
+    rumour "Xeron 3" "Xeron wears the Blade on his back nearly all the time and even sleeps with it."
+    rumour "Armageddon's Blade 1" "Armageddon's Blade allows the wielder to cast the spell Armageddon."
+    rumour "Armageddon's Blade 2" "It is said that he who wields the Blade is immune to the spell of its namesake."
+    rumour "Armageddon's Blade 3" "He who wields the Blade is nigh invincible."
+    rumour "Halflings 3" "Tavin's Guerillas are operating in the area in secret."
+    rumour "Armageddon's Blade 4" "Armageddon's Blade was born of Chaos, shaped by Magic, and bound by steel and flesh."
+    rumour "Armageddon's Blade 5" "The Blade feeds on the souls of the dead."
+    rumour "Armageddon's Blade 6" "The Blade was forged of all four elements mixed with demon ichor."
+    rumour "Xeron 4" "Xeron has been feeding the Blade by sowing the seeds of chaos.  It thrives on turmoil and strife."
+}
+
+# town at 35, 35, 0
+at 6 0xd762
+town_events {
+    event "Fresh troops" day 1 for red, tan, green, orange, purple, teal, pink humans computers
+        message "Here."
+        grows 40 dwelling_1, 40 dwelling_2, 20 dwelling_3, 20 dwelling_4, 10 dwelling_5, 5 dwelling_6, 5 dwelling_7
+}
+
+# town at 35, 57, 0
+at 6 0xd80c
+town_events {
+    event "Fresh Troops" day 1 for red, tan, green, orange, purple, teal, pink humans computers
+        message "Here"
+        grows 10 dwelling_1, 10 dwelling_2, 10 dwelling_3, 10 dwelling_4, 10 dwelling_5, 5 dwelling_6, 2 dwelling_7
+}
+
+# town at 27, 12, 0
+at 6 0xe5f6
+town_events {
+    event "Fresh troops" day 1 every 21 for red, tan, green, orange, purple, teal, pink humans computers
+        grows 10 dwelling_1, 10 dwelling_2, 10 dwelling_3, 10 dwelling_4, 10 dwelling_5, 5 dwelling_6, 2 dwelling_7
+}
+
+# town at 63, 43, 0
+at 6 0xe96a
+town_events {
+    event "Fresh Troops" day 1 for red, tan, green, orange, purple, teal, pink humans computers
+        message "Her"
+        grows 10 dwelling_1, 10 dwelling_2, 10 dwelling_3, 10 dwelling_4, 10 dwelling_5, 5 dwelling_6, 2 dwelling_7
+}
+
+# artifact at 33, 38, 0
+at 6 0x12d2b
+artifact
+    message "Here ya go Xeron.  Here's the big bad sword."
+    guards none
+
+# monster at 59, 10, 0
+at 6 0x12d89
+monster 100 compliant never_flees
+    identifier 2335925506
+    message "\"Armed and ready sir.  What are your orders?\""
+
+# monster at 61, 10, 0
+at 6 0x12e42
+monster 100 compliant never_flees
+    identifier 990415049
+    message "\"Armed and ready sir.  What are your orders?\""
+
+at 6 0x13022
+timed_events {
+    event "Opening" day 1 for blue, tan, green, purple, teal, pink humans
+        message "Support has greatly waned amongst the Erathian nobility, for this war in the past few months.  It has been costly in both gold and lives, precious commodities all to be certain.  However, this endeavor is of utmost import if what the soothsayer said is true.  Should they really have Armageddon's Blade, King Lucifer must not be allowed to continue in his mad quest.  The line must be drawn here and now.\n\nSeeing as how the Erathian people see this war as being over, they have refused to fund your war any longer.  Disheartened, as you were, you decreed General Morgan Kendal would act as Regent in your stead, his primary task to find a new leader for the kingdom your father made so great.  You chose to abdicate the Erathian throne and ally yourself with the Elemental Confluxes in an effort to destroy this mad king and his demonic hordes once and for all.  \nTeary eyed, yet stoic, you transferred control of the kingdom of your birth to General Kendal and rode off towards your destiny.  When all was said and done, you and Roland were going to return to Enroth and your son Nicolai at last.  Erathia was free to rule itself, without interference from Enroth.  Its destiny was now it's own.  You had a war to win, a world to save, and could not be burdened by grief over the terrible choices you were forced to make."
+    event "Opening Part II" day 1 for blue, tan, green, purple, teal, pink humans
+        message "The days ahead will be filled with rough terrain and sleepless nights.  Roland and your forces marched across the fire-ravaged plains of Eeofol en route to Kreelah, the capital city.  Word soon spread of your approach and you were met with great resistance.  Though the fighting was brutal, your tactical prowess and Roland's tenacity proved to be the better of the enemy and you forced them back nearly to the capitol itself.  Now, you have a firm hold on the majority of Eeofol, Conflux fortresses sprouting up everywhere.\n\nThe problem came when word was sent that Xeron, Eeofol's brilliant warlord, had arrived with the near totality of his Sons of Erebus, Eeofol's elite royal guard.  Worse still, spies report he bears a great sword of immense power.  It appears in fact that your worst fears have been realized; Armageddon's Blade is not only real, but here on the field of battle as well.\n\nXeron must fall and the Blade recovered if this assault is to succeed.  Once he has been defeated, the rest will be mere practice."
+    event "Cat Learns Gelu is here" day 2 for blue, tan, green, purple, teal, pink humans
+        message "A runner from the north approaches your encampment with caution.  He wears the markings of a Forest Guard scout and bears a scroll in hand.\n\nYou wave him over, take the scroll, open it and read its contents.  After a brief reading, you turn to the runner and tell him to inform King Roland of this message.  The runner leaves to go inform King Roland that Gelu has been sent along as well, at the request of General Kendal.  Erathia still supports your quest, just not as it has in the past.  It is a good feeling to know this war will be won and won much more easily now that Gelu and his forces have arrived as well.  However, the nagging feeling that Xeron is not going to be easy to defeat continues to plague you in the back of your mind.  This is a dangerous time, a possible turning point, one you cannot back away from.  That Blade has to be taken from the terrible hands which now wield it, no matter the cost."
+    event "Conflux Warning" day 11 for blue, tan, green, purple, teal, pink humans
+        message "A shadowy figure slips into the meeting chamber where you sit with your advisors.  This wispy figure takes shape, that of a humanoid made of pure wind.  It's voice, one of crackling lightning and booming thunder, rips through the meeting area gaining everyone's attention.\n\n\"I represent the Elemental Lords of the Great Conflux.  I come before you to bring a warning.  The use of Armageddon's Blade will soon tear this world asunder.  It must be contained else it consumes us all.  Do not dally with this Xeron.  He is cunning and treacherous.  Be wary of his power, be warned of his might.\"\n\nIt's warning having been issued; the elemental being dissipates and returns to its masters.  Those in attendance sit stock-still; unable to comment on the proclamation of dread just uttered here this day.  You clear your throat and draw their attention back to you.\n\n\"My friends and compatriots, we have now seen proof positive these Conflux Lords are indeed working for our benefit and the benefit of the world as a whole.  We must heed this warning and take Armageddon's Blade for ourselves.  This way, WE control the weapon, thus controlling our enemy.  If we can locate and defeat this Xeron, we can contain his terrible weapon of annihilation before he gets an opportunity to use its complete power.  Now, let's get back to work and figure out a way to stop these madmen.\""
+    event "Kendal Sends Covert Aid" day 25 for blue, tan, green, purple, teal, pink humans
+        gives 3 wood, 1 mercury, 3 ore, 1 sulfur, 1 crystal, 1 gems, 5000 gold
+        message "A small supply wagon shows up with a note proclaiming this wagon is a gift from a friend.  Upon reading this note, you smile and allow your thoughts to drift back to Steadwick and an old friend."
+    event "Roland's Semi-Evil Speech" day 20 for blue, tan, green, purple, teal, pink humans
+        message "Roland stood to address his troops, marching back and forth across the makeshift stage he had set up expressly for this purpose.  The need for a morale boost became an almost tangible feeling, for tensions were high and some infighting had taken place.  No major injuries reported, but there were some incidents.  He needed to do something quickly to rally the troops.\n\n\"Lo these many months we have pressed onward, trudging through the bleak desolate regions of this accursed land.  The time has come where again we are the ones on the attack.  Our enemy is in sight and the opportunity has arisen to deliver a crushing blow to these twisted freaks.  As you all know, I was held captive by these animals for many years, so I know of which I speak when I say we cannot allow these things to exist ANY longer in our world!  They must be excised from the face of Antagarich like the boil they are!  To that end I need you, your strength, your courage.  We must press forward, on to Kreelah, and obliterate these monsters once and for all; send them back to Hell!  There shall be no quarter; no survivors.\"\n\nThe crowd's cheers bring Roland's speech of genocide to a rousing close.  Upon leaving the stage, Roland is near visibly shaking.  The rage in his heart on the surface at last, bringing with it a cloud to his once sparkling eyes; a dark cloud showing the damage done to his soul.  Captivity has marred his spirit such that nothing short of total victory can bring him peace.  The Kreegans must pay for what they have done to him, regardless of the cost to him and his immortal soul."
+    event "Portents of Doom" day 31 for blue, tan, green, purple, teal, pink humans
+        message "\"My Queen,\" reports a page to you, \"you have a visitor.  He is claiming he represents the Conflux.\"  \n\nYou wave the boy to show the man in and off he goes to retrieve this visitor.  He returns moments later with a tall slender man dressed in long robes, his face hidden behind an azure hood.  The silver runic trim of the deep blue robes glimmers slightly, diverting attention away from his withdrawn countenance.  All that is visible of this mysterious man's face is his neatly trimmed black beard and strong lower jaw.  He speaks in low tones, barely above a whisper, with a slight accent noticeable.\n\n\"Greetings Catherine Ironfist of Enroth.  I am called Tamar the Wanderer.  I am a walker of the planes, a seeker of knowledge, a protector of lives worth saving.  I am also the Elemental Lord of Air.  I come here this day to share with you a vision I have had.  In this vision I saw possible futures, both of light and of shadow.  You just passed a crossroads, Catherine, choosing the path of Light.  There are others, loved ones and those trusted deeply, who now face that same crossroad.  They are beginning to choose a path, which may be divergent from yours.  It is not too late to alter their course.  They can be persuaded to return to the path carved in the sun, as opposed to the one entrenched in the night.  Choose wisely Catherine, for if you do not help those whom you love and trust, I fear you will know much grief.\"\n\nA flash of lightning rips across the stormy sky and when your eyes clear from the momentary blindness, Tamar the Wanderer is no longer in your presence.  The warnings of this so-called Elemental Lord stir in your mind and give you to pause.  Could he have meant Roland?  His pain and suffering might be getting the better of him.  Perhaps you should speak to him about this war and it's effect on his mind.  Your fear that he might slip away and let his need for revenge consume him is almost overwhelming.  \n\nYou send a letter to Roland immediately.  Dispatching the messenger brings a slight lift to your wounded soul and allows you to sleep, albeit not well."
+    event "Atrocities" day 35 for blue, tan, green, purple, teal, pink humans
+        message "A report comes in to Roland.  The message tells of horrible atrocities committed by the Kreegans.  Tales of slaves being stripped and beaten, impaled upon spikes for apparent sport, used for hideous black magic rites, even used as food for monstrous beasts.\n\nAs he reads, the fires of vengeance burn deep in Roland's breast.  These monsters are doing the unthinkable.  The memories of torture and the screams flood his mind once again, bringing with them the smells and sounds of his capture.  He seethes in rage, slowly shredding the parchment he is reading.  When the pressure finally gets to him, he bellows out in rage.  \"I shall kill them all!!!  No matter where they hide, no matter where they choose to flee.  There will be no escape from my wrath.  Know this King Lucifer, your minion's will all drown in lakes of their own ichor.  I will have my vengeance!\"  \nAfter tossing the torn parchment to the ashen ground, he storms off to gather his armor and weapons to prepare for battle once more."
+    event "A Letter to Roland from Catherine" day 40 for blue, tan, green, purple, teal, pink humans
+        message "Roland awoke early this morning to a messenger bringing with him a letter bearing the scent of perfume he knew immediately belonged to Catherine, a scent she knew he loved.  He tore open the seal and read it immediately.\n\n\"Dearest husband Roland, I have recently received a visit from someone who brought me a warning.  His warning spoke of crossroads we all reach and I had made my choice recently, taken my path.  His warning also spoke of others whom I love and trust deeply, who face these same crossroads and are on a road different than mine.  I fear that he speaks of you and your recent imprisonment.  I do hope you are not taking the road cloaked in shadow, but are preparing to join me on the path of light.  Please write me back and make me believe I have not lost you to revenge.  I do not want to walk the path alone.  I love you my husband and shall always do so, no matter the path you choose, but do not expect me to allow you down the road of shadow without a fight.  This journey can be altered.  If you have become consumed with feelings of revenge and hate, I will be there to help, any way I can.  Take care my love.  I shall meet you once we have defeated this Xeron and his Sons of Erebus.\"\n\nRoland rolled up the scroll and returned to his tent, eyes filled with tears, for he was beginning to suspect she might be right."
+}
+
+at 7 0x1a0
+victory transport armageddons_blade at 35, 36, 0 or_standard
+
+at 7 0x1a7
+loss last_day 56
+
+at 7 0x1f7
+rumours {}
+
+# town at 37, 36, 0
+at 7 0xc06a
+town_events {
+    event "Cash Flow" day 7 every 7 for red, tan, green, orange, purple, teal, pink humans computers
+        gives 10 mercury, 40000 gold
+        message "Here ya go dude.  Kick ass!"
+}
+
+# monster at 8, 7, 0
+at 7 0x10662
+monster 100 compliant never_flees
+    identifier 284601084
+    message "\"We are members of Tavin's Guerillas and have been instructed to aid you.  Tavin is quite pleased that you are helping us regain our homeland.\""
+
+at 7 0x10c21
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Xeron has been defeated, but managed to teleport away before he could be finished off.  Still, we now possess the Blade and it is time to end this.  The last remnants of the Kreegan clans have chosen their capital city of Kreelah to make their stand.  We outnumber them, however they are still powerful and may yet take the day, with some help.\n\nOur spies have learned that King Lucifer, in desperation, has sent an emissary to the Overlords and Warlocks of Nighon to beseech them for aid.  We have no way of knowing if they said yes or not, therefore we must fear the worst.  At the earliest, it would take an army from Nighon some 60 days to reach this valley.  We must hurry.  King Lucifer must be slain before that time.\n\nAll that stands in our way is the remaining members of the Sons of Erebus and supposedly Xeron has chosen to stand by his king to the very last.  They will be dug in quite heavily, so gathering powerful forces is imperative.  May the Light shine down upon and bless this undertaking.  All of Antagarich is depending on our success.  Good luck to us all."
+    event "Nighon Emissary Captured" day 4 for blue, tan, green, orange, purple, teal, pink humans
+        message "During the early hours after breakfast, a runner reports to Catherine that some outer patrols have captured an apprentice Warlock apparently on his way to Kreelah.  On his person they found a note addressed to King Lucifer.\n\nUpon closer inspection of the note, it reveals their worst fears: the Overlords of Nighon have indeed allied themselves with the devils of Eeofol once again.  A sizeable army travelling underground from the land of Nighon is on its way and is expected in some 50 days or so.\n\nCatherine blanches at the news, yet shows nothing to the people under her command.  She has to be strong at this most dangerous point in their war.  Any sign of weakness might lessen their chances of success.  Time is not only of the essence at this point, it's a crucial obstacle to overcome."
+    event "Seduced by the Blade" day 10 for blue, tan, green, orange, purple, teal, pink humans
+        message "Last eve as Gelu lay sleeping in his bunk; an odd dream came to him.  It was filled with visions of glorious battles and immense personal power being heaped upon him.  He saw himself chosen by General Kendal as the new king of Erathia.  Later he saw himself as ending the feuds in Antagarich and being named leader of the entire continent.  He saw Antagarich finally at peace.  All the while in the background was this lovely woman, her eyes the color of emeralds, her skin like fine silk, her hair the color of steel.  She was intoxicating, invigorating, and mysterious.  In every sequence of this possible future he saw, there she was and she gave him a sense of calm and strength.\n\nThe last image he witnessed before waking was that of a finely crafted sword.  Instantly he knew this was his key to which he dreamt of.  He immediately knew this sword was to be his and had been instrumental in creating the world in which he lived during that dream.  That sword looked mysteriously like Armageddon's Blade."
+    event "Tamar's Return" day 14 for blue, tan, green, orange, purple, teal, pink humans
+        message "In the darkest hours before dawn, Catherine is awoken by a soft wind blowing across her body, caressing it like Roland often had, pleasant and loving.  She turns, expecting to see her loving husband there with her, when she sees a figure in azure robes trimmed in silver runic writing.  The figure simply stands there, not saying a word.\n\n\"Greetings Tamar.  What are you doing here?  What visions have you come to warn me about now?\"  Catherine asks, quite annoyed at the fact it is not Roland.\n\n\"I have come to impart some wisdom to you, Queen of Enroth,\" Tamar says in that soft whisper of a voice.  \"The pale warrior often called Devil's Bane I have foreseen to be of great import in your endeavor.  He alone is the key to victory here.  You must see he is given the Blade and sent to Kreelah to face King Lucifer.  He has a destiny to fulfill that no one must be allowed to interfere with, for if he is to fall, everything shall turn to chaos.  Oceans will boil, the ground shall swallow entire cities, and everyone will die a horrifying death.  I do not think that you would want this possibility to come to pass, am I wrong?\"\n\nCatherine stares at the shadow shrouded face of this Elemental Lord and sighs, \"No, of course not.\"\n\n\"As I suspected.  So, rest now, Catherine Ironfist, for the days ahead shall be plagued by troubles and filled with glorious victories.  You shall prevail if you trust your heart and relax your mind.  Heart is the one thing the devils cannot crush; use it as your most prominent weapon.  Good luck.  I pray you will be well, as I do for those under your command.\"  With that, Tamar vanishes as if he had never come, as if he were a mere dream.  Exhausted and confused somewhat, Catherine goes back to sleep, her task set before her.  Gelu is the one who must bear the Blade to Kreelah and kill King Lucifer.  It seems a task easier said than done."
+    event "Sleen Sentenced" day 16 for blue, tan, green, orange, purple, teal, pink humans
+        message "A message was received by all this morning informing the leaders of Catherine's army about the fate of Sleen. Sleen was judged by General Kendal's appointed judicator, Johannes Bonn, and sentenced to live out his miserable life in prison, performing acts of hard labor and housed alone so he may contemplate that which he has done."
+    event "Tavin's Guerillas Strike Again" day 25 for blue, tan, green, orange, purple, teal, pink humans
+        message "Early in the morning a legion of halfling slingers from Tavin's Guerillas stopped by to inform Gelu they had struck a blow for his army.  A lackey of Xeron's had been slain while on a mission for his lord.  The Archdevil Xex was now and forever dead.\n\nGelu, smiling, addresses his troops and tells them the good news.  Once the cheers begin to die down, he sets upon them the task of taking Kreelah sooner.  Their spirits high, they accept his challenge with great aplomb.  Nothing could stop them now."
+    event "Ghosts of Conscience" day 33 for blue, tan, green, orange, purple, teal, pink humans
+        message "Roland lay sleeping in his bed last eve, drenched in sweat, his mind racing and filled with visions of vengeance and malice.  As he slept, the heat brought with it dreams, dreams of places and people long forgotten as well as specters of recent events.\n\nAs the heat rose, so did the intensity of these dreams, each coming faster and more powerful than the last.  Some came as ghosts others as visions of warning, but all pointed to one thing; he was headed down the dark path.\n\nOne of the most powerful of these dreams was a visit from a longhaired old man with long wizened features and gnarled fingers.  He spoke in the raspy voice of the dead.\n\n\"King Roland, I come to you with a tale.  'Tis a tale of vengeance and suffering, pain and loss.  I was once a mage of great repute in Bracada, but was stripped of my title of Archmage and sentenced to become just a lowly alchemist for the crime of being far too mercenary in my ways.  This, however, was where I thrived.  My skills as a weaponsmith and alchemist went unchallenged and I was hailed as a hero by some.  I made weapons for kings and priests, lords and ruffians.  Anyone and everyone with the gold could purchase my services, both on the side of light and dark.  I did not care.  But then, came Xeron and his terrible request.  He fed my greed and anger at being used and abused by those who claimed to be my superiors by giving me gold and a chance at revenge.  This burning desire blinded me to the reality that Xeron was a truly evil man and I paid for my mistake with my life and immortal soul.\n\nI stand before you now, Roland Ironfist, to make you see that you are treading down the dark path, a path that will lead you away from your loving wife and son.  Turn back now and all shall be forgiven.  Ignore my warnings and forever shall you be like your brother, Archibald.  Your innocence may be lost, but do not allow your good humor and noble heart go with it.\"\n\nThe image faded and was replaced by that of his father, old King Ironfist.  The image of his father was one long ago nearly forgotten.  It had been so many years since his beloved father had passed away.  This brought up memories of the indignities and pain he had suffered at the hands of his brother.  It also reminded him of the strength he had back then and how he persevered during the Succession Wars.  His father's countenance carried with it a look of disappointment in his noble son.  King Ironfist simply shook his head and walked away, back into the shadowy fog of death.  \n\nRoland awoke with a shot, calling out his father's name and reaching for his hand.  Realizing it had been a mere dream, he lay back down to return to sleep.  As he tried to drift back into sleep's grasp, he could not help shake the image of his father turning his back on his favored son.  Roland understood at the moment, what Khazandar's ghost and Catherine's letter had been trying to tell him.  He immediately got dressed and sought out a cleric.  He had strayed from the path of light; it was time to return to the way. "
+}

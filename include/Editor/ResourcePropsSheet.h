@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/ResourcePropsGeneralPage.h"
 #include "Editor/TreasurePropsGuardiansPage.h"
@@ -17,7 +18,7 @@ public:
     TResourcePropsSheet(CWnd* pParentWnd, TGameResource* pResource, EGameVersion mapVersion);
     virtual ~TResourcePropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

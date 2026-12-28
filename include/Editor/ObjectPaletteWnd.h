@@ -12,6 +12,7 @@
 #ifndef HOMM3_EDITOR_OBJECTPALETTEWND_H
 #define HOMM3_EDITOR_OBJECTPALETTEWND_H
 
+#include "fixed_ints.h"
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -62,16 +63,16 @@ private:
     struct _TSlotInfo {
         _TSlotInfo() : m_scrollPos(0) {}
 
-        unsigned int m_scrollPos;
+        u32 m_scrollPos;
         vector<const TObjectType*> m_objTypes;
     };
 
     // The palette's columns of object frames.
     enum { _s_kNumColumns = 3 };
 
-    void _setupTools(int height);
+    void _setupTools(i32 height);
     void _removeAllTools();
-    int _computeRows() const
+    i32 _computeRows() const
     {
         return (_m_aSlotInfo[_m_slot].m_objTypes.size() + _s_kNumColumns - 1) / _s_kNumColumns;
     }
@@ -80,8 +81,8 @@ private:
 
     TObjectPaletteWndClient* _m_pClient;
     TObjectPaletteWndToolTip _m_toolTip;
-    unsigned int _m_firstTool;
-    unsigned int _m_endTool;
+    u32 _m_firstTool;
+    u32 _m_endTool;
     vector<bool> _m_abToolEnabled;
     T16bppDIBSection _m_backBuffer;
     TObjectSlot _m_slot;

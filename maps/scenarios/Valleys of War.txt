@@ -1,0 +1,76 @@
+at 0 0x1be
+victory standard
+
+at 0 0x1bf
+loss standard
+
+at 0 0x209
+rumours {}
+
+# artifact at 0, 66, 0
+at 0 0x1a6dc
+artifact
+    message ""
+    guards none, none, none, 15 black_dragon
+
+# seer's hut at 46, 49, 0
+at 0 0x1b26c
+seer
+    wants artifacts necklace_of_dragonteeth
+    reward artifact equestrians_gloves
+
+# seer's hut at 18, 37, 0
+at 0 0x1b2aa
+seer
+    wants artifacts sword_of_judgement
+    reward artifact helm_of_heavenly_enlightenment
+
+# quest guard at 40, 22, 0
+at 0 0x1b2cf
+quest_guard
+    wants artifacts pendant_of_negativity
+
+# event at 7, 71, 0
+at 0 0x1ba9e
+event for all once
+    message "As you walk along the beach you turn to your left and see the apparition of your long dead father.  Shortly afterwards starts to fade away. The moment that he disappears you start to feel very strange inside. "
+    skills expert water_magic
+
+# artifact at 55, 46, 0
+at 0 0x1db98
+artifact
+    message ""
+    guards none, none, none, 8 black_dragon
+
+# artifact at 37, 24, 0
+at 0 0x1dc06
+artifact
+    message ""
+    guards none, none, none, 3 gold_dragon
+
+# artifact at 49, 35, 1
+at 0 0x1e4e1
+artifact
+    message ""
+    guards none, none, none, 15 black_dragon
+
+# artifact at 45, 26, 1
+at 0 0x1e597
+artifact
+    message ""
+    guards none, none, none, 15 black_dragon
+
+# seer's hut at 67, 11, 1
+at 0 0x1f808
+seer
+    wants resources 25 wood, 6 mercury, 25 ore, 6 sulfur, 10 crystal, 6 gems, 5000 gold
+    reward skill expert water_magic
+
+# seer's hut at 11, 36, 1
+at 0 0x1f846
+seer
+    wants resources 25 wood, 6 mercury, 25 ore, 6 sulfur, 10 crystal, 10 gems, 10000 gold
+    reward spell summon_boat
+
+at 0 0x22df3
+timed_events {}
