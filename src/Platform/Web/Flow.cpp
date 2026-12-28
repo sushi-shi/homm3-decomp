@@ -5,6 +5,7 @@
 #include <emscripten/fiber.h>
 
 #include <utility>
+#include <cstdint>
 #include <vector>
 
 namespace platform::system {
@@ -50,9 +51,12 @@ Flow::Flow(std::function<void()> body, Flow& back) : m_state(std::make_unique<St
     m_state->back = back.m_state.get();
     m_state->stack.resize(kStack);
     m_state->unwound.resize(kUnwound);
-    emscripten_fiber_init(&m_state->fiber, State::enter, m_state.get(), m_state->stack.data(),
-                          m_state->stack.size(), m_state->unwound.data(),
-                          m_state->unwound.size());
+    // The stack grows down from its end, which compiled code takes for a
+    // multiple of 16. The memory of a vector promises only 8.
+    char* const end = m_state->stack.data() + m_state->stack.size();
+    const std::size_t size = m_state->stack.size() - reinterpret_cast<std::uintptr_t>(end) % 16;
+    emscripten_fiber_init(&m_state->fiber, State::enter, m_state.get(), m_state->stack.data(), size,
+                          m_state->unwound.data(), m_state->unwound.size());
 }
 
 Flow::~Flow() = default;
