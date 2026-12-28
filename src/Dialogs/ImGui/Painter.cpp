@@ -468,7 +468,7 @@ private:
         // A slow picture sees a key only after Ctrl is up again.
         if (event.type == SDL_EVENT_KEY_DOWN)
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
-                | (event.key.mod & SDL_KMOD_CTRL ? u32{ kControl } : 0)
+                | (event.key.mod & controlKeys() ? u32{ kControl } : 0)
                 | (event.key.mod & SDL_KMOD_ALT ? u32{ kAlt } : 0);
         // Option on a Mac and AltGr type characters. An accent alone is edited
         // until its letter follows.
@@ -478,8 +478,23 @@ private:
             m_hasKeyTyped = true;
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
-        if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
+        if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)))
             m_letters.push_back(event.key.key);
+    }
+
+    // On a Mac, Command does what Ctrl does elsewhere, as in the edits of Dear
+    // ImGui. Ctrl works as well: the system keeps Command+Tab for itself.
+    static u32 controlKeys()
+    {
+        return ImGui::GetIO().ConfigMacOSXBehaviors ? SDL_KMOD_CTRL | SDL_KMOD_GUI : SDL_KMOD_CTRL;
+    }
+
+    static std::string shortcutText(std::string text)
+    {
+        const std::string control = "Ctrl";
+        if (ImGui::GetIO().ConfigMacOSXBehaviors && text.compare(0, control.size(), control) == 0)
+            text.replace(0, control.size(), "Cmd");
+        return text;
     }
 
     // SDL counts the clicks at a place by the times of its events. Dear ImGui
@@ -725,7 +740,7 @@ private:
                 }
                 continue;
             }
-            const std::string shortcut = tab < text.size() ? toUtf8(text.substr(tab + 1)) : std::string();
+            const std::string shortcut = tab < text.size() ? shortcutText(toUtf8(text.substr(tab + 1))) : std::string();
             ImGui::PushStyleColor(ImGuiCol_Text, state.enabled ? ImU32{ color::Text } : ImU32{ color::TextOff });
             if (ImGui::MenuItem(label.c_str(), shortcut.c_str(), state.checked, state.enabled))
                 m_controls->act(nullptr, [&desktop, command = item.command] {

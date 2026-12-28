@@ -104,9 +104,13 @@ public:
         hold(code, false);
     }
 
-    // A key goes down, or up again.
+    // A key goes down, or up again. A player of a Mac presses Command for Ctrl.
     void hold(SDL_Keycode code, bool down, SDL_Keymod modifiers = SDL_KMOD_NONE)
     {
+        if (isMac()) {
+            code = code == SDLK_LCTRL ? SDLK_LGUI : code;
+            modifiers = modifiers == SDL_KMOD_LCTRL ? SDL_KMOD_LGUI : modifiers;
+        }
         SDL_Event event{};
         event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
         event.key.windowID = m_id;
@@ -174,6 +178,8 @@ public:
     const std::string& clipboard() override { return m_window.clipboard(); }
 
 private:
+    static bool isMac() { return std::string(SDL_GetPlatform()) == "macOS"; }
+
     // An event has no copy of its text.
     const char* kept(const std::string& text)
     {
