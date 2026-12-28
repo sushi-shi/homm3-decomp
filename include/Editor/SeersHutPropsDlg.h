@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/QuestLocationPropsDlg.h"
 #include "Editor/SeersHut.h"
 #include "Editor/resource.h"
@@ -16,10 +17,10 @@ class TGameMap;
 
 class TSeersHutPropsDlg : public TQuestLocationPropsDlg {
 public:
-    TSeersHutPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    TSeersHutPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual ~TSeersHutPropsDlg();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SEERS_HUT_PROPS };
@@ -37,7 +38,7 @@ private:
 
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objID;
+    u32 _m_objID;
     const TSeersHut* _m_pOldHut;
     std::auto_ptr<TGameMap> _m_pNewMap;
     TSeersHut* _m_pNewHut;

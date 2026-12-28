@@ -236,7 +236,7 @@ void construction(town& city,int building)
     store(ConstructionCount,city.id,count<2 ? count+1 : 2);
     if (r.allowSecond && !count)
         city.builtThisTurn=0;
-    long* funds=gpGame->player[city.playerOwner].resources;
+    i32* funds=gpGame->player[city.playerOwner].resources;
     if (e.ai && count==1)
         for (int i=0; i<NUM_RESOURCES; ++i)
             if (r.refund[i]<=e.prices[i] && funds[i]<=INT_MAX-r.refund[i])
@@ -263,7 +263,7 @@ bool purchase(town& city,bool ask)
         (ask && !gpGame->IsLocalHuman(city.playerOwner)))
         return false;
     armyGroup& group=city.get_army();
-    long* resources=gpGame->player[city.playerOwner].resources;
+    i32* resources=gpGame->player[city.playerOwner].resources;
     int slot[7];
     BulkOrder e = {{0}};
     int i;

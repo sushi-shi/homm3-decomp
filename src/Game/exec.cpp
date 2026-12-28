@@ -20,7 +20,7 @@ executive::executive()
     dialogReturn = 0;
 }
 
-int executive::InitSystem()
+i32 executive::InitSystem()
 {
     if (gpInputManager->Open(-1))
         ShutDown((*GameText)[GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR]);
@@ -53,16 +53,16 @@ void executive::ShutDownSystem()
 
 // The nested loop borrows the mouse and window managers. Save their
 // links and those of the other managers before assembling its list.
-int executive::DoDialog(baseManager* newDialog)
+i32 executive::DoDialog(baseManager* newDialog)
 {
     executive localExec;
-    const int managerCapacity = 20;
+    const i32 managerCapacity = 20;
     baseManager* inst[managerCapacity];
     baseManager* prev[managerCapacity];
     baseManager* next[managerCapacity];
     baseManager* m;
-    int count = 0;
-    int i;
+    i32 count = 0;
+    i32 i;
 
     m = headManager;
     while (m) {
@@ -91,7 +91,7 @@ int executive::DoDialog(baseManager* newDialog)
 
 // A priority of -1 appends the manager. For equal priorities, existing
 // managers receive messages first.
-int executive::AddManager(baseManager* newManager, int newPriority)
+i32 executive::AddManager(baseManager* newManager, i32 newPriority)
 {
     if (!newManager)
         return 3;
@@ -215,8 +215,8 @@ void executive::CallManager(baseManager* newManager)
 void executive::MainLoop()
 {
     message execMessage;
-    int done = 0;
-    int dispatch = 1;
+    i32 done = 0;
+    i32 dispatch = 1;
 
     if (!headManager)
         return;

@@ -67,7 +67,7 @@ std::streampos TMFCFileBuf::seekpos(std::streampos pos, std::ios_base::openmode 
 }
 
 // Write the put area out and flush the file.
-int TMFCFileBuf::sync()
+i32 TMFCFileBuf::sync()
 {
     if (pptr() > pbase()) {
         try {
@@ -83,7 +83,7 @@ int TMFCFileBuf::sync()
 }
 
 // Refill the get area with up to 512 bytes from the file.
-int TMFCFileBuf::underflow()
+i32 TMFCFileBuf::underflow()
 {
     try {
         setg(_m_pBuf, _m_pBuf, _m_pBuf + _m_pFile->Read(eback(), s_kBufSize));
@@ -92,13 +92,13 @@ int TMFCFileBuf::underflow()
         return EOF;
     }
     if (egptr() > eback())
-        return static_cast<unsigned char>(*gptr());
+        return static_cast<u8>(*gptr());
     return EOF;
 }
 
 // The put area is full: write it out, without flushing, and start it again
 // with the character.
-int TMFCFileBuf::overflow(int c)
+i32 TMFCFileBuf::overflow(i32 c)
 {
     if (c != EOF) {
         if (pptr() > pbase()) {

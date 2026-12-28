@@ -15,7 +15,8 @@ saves separate from test installations.
 ## Shared engine compatibility
 
 - Prefer clearer control flow, safer interfaces and incremental C++17
-  migration. Keep the Win32 C++17 and Visual C++ 6.0 builds working.
+  migration. Keep the Visual C++ 6.0, Clang C++17 and
+  [Visual Studio](docs/visual-studio.md) builds working.
   Use the shared subset of the original STL and MFC where both require it.
   Update the [game](tests/engine_types.cpp) and [editor](tests/editor_types.cpp)
   compile-time checks when changing packed layouts or strongly typed interfaces.
@@ -33,12 +34,16 @@ saves separate from test installations.
 
 ## Where changes go
 
-Base compatible engine PRs on `engine-complete-4.0`. Correct a mistake in
-the reconstruction on `decomp-complete-4.0` first. The generated
-`source-complete-4.0` is the byte-exact reference.
+Base compatible engine PRs on `engine-complete-4.0`
+(`gh pr create --base engine-complete-4.0`), and clone it by name
+(`git clone --branch engine-complete-4.0`). GitHub's default branch is the
+generated `source-complete-4.0`, which is the byte-exact reference. `Fixes #N`
+closes no issue from here: close it by hand when the change is merged. Correct
+a mistake in the reconstruction on `decomp-complete-4.0` first. Large refactors
+and work on the platforms go to `new-world`.
 
 The [publication commands](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
-run from a matching checkout. Upstream merges source into engine and
+run from a checkout of `decomp-complete-4.0`. Upstream merges source into engine and
 engine into `new-world`. Merge the published engine into ERA separately
 and preserve the ERA integrations when resolving conflicts. Never
 regenerate this branch.

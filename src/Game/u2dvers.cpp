@@ -2,8 +2,8 @@
 
 TFileVersionInfo::TFileVersionInfo(const char* filename)
 {
-    unsigned long ignoredHandle;
-    unsigned long size = GetFileVersionInfoSizeA(
+    DWORD ignoredHandle;
+    DWORD size = GetFileVersionInfoSizeA(
         const_cast<char*>(filename), &ignoredHandle);
     if (size > 0) {
         VersionData = new char[size];
@@ -30,7 +30,7 @@ bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) con
         "\\StringFileInfo\\040904e4\\";
     bool found = false;
     if (VersionData) {
-        unsigned int length;
+        UINT length;
         // The returned pointer is valid only while VersionData exists.
         void* value;
         std::string subBlock;

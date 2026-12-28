@@ -17,7 +17,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <UseOfMfc>Static</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
@@ -27,32 +27,28 @@
   <ImportGroup Label="Shared">
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="..\Heroes3.props" />
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros">
+    <Homm3Inputs>h3ccmped</Homm3Inputs>
+    <Homm3InputsExe>$(HOMM3_H3CCMPED_EXE)</Homm3InputsExe>
+    <Homm3InputsPicture>res\CampaignEditor.ico</Homm3InputsPicture>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>Release\</OutDir>
-    <IntDir>Release\</IntDir>
     <TargetName>h3ccmped</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_MBCS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
       <ExceptionHandling>Sync</ExceptionHandling>
-      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
-      <FloatingPointModel>Strict</FloatingPointModel>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>CampaignEditor/stdafx.h</PrecompiledHeaderFile>
-      <WarningLevel>Level1</WarningLevel>
-      <DebugInformationFormat>None</DebugInformationFormat>
-      <SuppressStartupBanner>true</SuppressStartupBanner>
     </ClCompile>
     <Link>
-      <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalDependencies>nafxcw.lib;version.lib</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -62,7 +58,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\invalid_parameter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\Editor\Army.cpp">
+      <AdditionalIncludeDirectories>..\..\include\CampaignEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\Game\artifact.cpp">
@@ -189,6 +189,7 @@
     <ClInclude Include="..\..\include\CampaignEditor\EditStartingBonusDlg.h" />
     <ClInclude Include="..\..\include\CampaignEditor\EditStartingHeroOptionDlg.h" />
     <ClInclude Include="..\..\include\Game\exceptions.h" />
+    <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\Editor\FormattedString.h" />
     <ClInclude Include="..\..\include\CampaignEditor\GameMapHeader.h" />
     <ClInclude Include="..\..\include\Editor\GameObject.h" />
@@ -282,5 +283,6 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\Heroes3.targets" />
   </ImportGroup>
 </Project>

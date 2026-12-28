@@ -174,7 +174,7 @@ static void wound(army* target, int amount, int spell)
         amount = gpCombatManager->ModifySpellDamageForSpells(amount,spell,target);
         amount = exposure(target->armyType,spell,amount);
     }
-    long hp = target->get_total_hit_points(false);
+    i32 hp = target->get_total_hit_points(false);
     if (hp>0 && amount>0)
         target->Damage(amount>hp ? hp : amount);
 }

@@ -60,6 +60,10 @@ void advManager::CheckCastSpell()
             CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
 
+        // Retail bug: after a spell that does not move the hero, the
+        // pointer is not worked out again. It stays as it was until the
+        // mouse moves. After Scuttle Boat it keeps the spell's pointer
+        // until the mouse reaches another tile.
         UpdBottomView(true, true, true);
     }
 }
@@ -143,8 +147,8 @@ void advManager::SummonBoat(TSkillMastery level)
 
     bool foundWater = false;
     NewmapCell* cell;
-    int x;
-    int y;
+    i32 x;
+    i32 y;
     for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
          direction = EMapDirection(direction + 1)) {
         x = who->mapX + normalDirTable[direction].m_x;
@@ -189,6 +193,10 @@ void advManager::SummonBoat(TSkillMastery level)
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
             }
+            // Retail bug: moving the boat is neither recorded nor sent. A
+            // replay shows it in its new place from the start. Waiting
+            // network players see it in the old place until the next saved
+            // game arrives.
             theBoat->mapX = x;
             theBoat->mapY = y;
             theBoat->mapZ = who->mapZ;
@@ -266,6 +274,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
         gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
+        // Retail bug: sinking the boat is neither recorded nor sent. A
+        // replay does not show the boat at all. Waiting network players
+        // still see it until the next saved game arrives.
         theBoat.allocated = 0;
         Reseed();
         WaitEndSample(sample);
@@ -348,12 +359,12 @@ void advManager::DimensionDoor(TSkillMastery level)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
-    const int movement_cost[kNumMasteries + 1] = {
+    const i32 movement_cost[kNumMasteries + 1] = {
         TELEPORT_MOVE_COST, TELEPORT_MOVE_COST,
         TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
     };
     hero* who = gpGame->GetCurrHero();
-    int selectedTown = NO_TOWN_ID;
+    i32 selectedTown = NO_TOWN_ID;
 
     if (who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -363,8 +374,8 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    int numTowns = 0;
-    for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+    i32 numTowns = 0;
+    for (u32 i = 0; i < gpGame->townPool.size(); i++) {
         if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner))
             numTowns++;
     }
@@ -386,9 +397,9 @@ void advManager::TownGate(TSkillMastery level)
 
     if (level >= eMasteryAdvanced) {
         TTownGateWindow TGWindow(true);
-        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                int townId = i;
+                i32 townId = i;
                 if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
                 }
@@ -397,12 +408,12 @@ void advManager::TownGate(TSkillMastery level)
         TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
     } else {
-        int closest_town = NO_TOWN_ID;
-        int closest_distance_2 = (std::numeric_limits<int>::max)();
+        i32 closest_town = NO_TOWN_ID;
+        i32 closest_distance_2 = (std::numeric_limits<i32>::max)();
         type_point hero_loc = who->get_location();
-        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                int townId = i;
+                i32 townId = i;
                 type_point town_loc = gpGame->GetTown(townId)->get_location();
                 if (hero_loc.DistanceSquared(town_loc)
                     < closest_distance_2) {
@@ -427,7 +438,7 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    int move = Era::reMagic() ? Era::castQuantity(eSpellPortal, who->GetMobility(), level,
+    i32 move = Era::reMagic() ? Era::castQuantity(eSpellPortal, who->GetMobility(), level,
                                                movement_cost[level]) : movement_cost[level];
     TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
     destination->GiveSpells(NULL);
@@ -459,6 +470,8 @@ void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
     hero* who = gpGame->GetCurrHero();
+    // Retail bug: unlike Fly, the spell can be cast in a boat. It costs the
+    // spell points and has no effect there.
     if (who->CanWalkOnWater(false))
         return;
 
@@ -508,7 +521,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
                             bool draw_changes,
                             bool is_replay)
 {
-    int bOldShowIt = bShowIt;
+    i32 bOldShowIt = bShowIt;
     if (!draw_changes)
         bShowIt = 0;
 
@@ -530,6 +543,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
         CompleteDraw(false);
     }
     if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
+        // Retail bug: the option to hide the computer's moves is only asked
+        // for the place of departure. An arrival in sight is always shown.
         if ((gConfig.BlackoutComputer == 0
              && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                            giCurWatchPlayerBit))
@@ -565,8 +580,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            int fizzleWidth = ADVENTURE_VIEW_WIDTH;
-            int fizzleHeight = ADVENTURE_VIEW_HEIGHT;
+            i32 fizzleWidth = ADVENTURE_VIEW_WIDTH;
+            i32 fizzleHeight = ADVENTURE_VIEW_HEIGHT;
             gpWindowManager->SaveFizzleSourceX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);

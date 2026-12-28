@@ -6,6 +6,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
@@ -20,8 +21,8 @@ public:
                                     const std::vector<bool>& abScenarioAllowed, const TPlayerMask& players,
                                     const TScenarioOptionsCrossoverScenario::TChoice& choice);
 
-    int getScenario() const { return _m_choice.getScenario(); }
-    int getPlayer() const { return _m_choice.getPlayer(); }
+    i32 getScenario() const { return _m_choice.getScenario(); }
+    i32 getPlayer() const { return _m_choice.getPlayer(); }
 
     enum { IDD = IDD_EDIT_CROSSOVER_SCENARIO_OPTION };
     CComboBox _m_playerCombo;

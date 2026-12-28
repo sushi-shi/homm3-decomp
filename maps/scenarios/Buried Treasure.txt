@@ -1,0 +1,22 @@
+at 0 0x142
+victory artifact titans_gladius or_standard computers
+
+at 0 0x146
+loss standard
+
+at 0 0x177
+rumours {}
+
+# artifact at 9, 58, 1
+at 0 0x1c246
+artifact
+    message "You reach for the Gladius, and Ten Terrible Titans appear out of thin air, just as was described in the story! If you want the Gladius you are clearly going to have to fight them. Do you stay and fight?"
+    guards none, none, 5 titan, none, 5 titan
+
+at 0 0x1e480
+timed_events {
+    event "Intro Hint (part 1)" day 1 for all humans
+        message "According to the many scrolls and texts your sages have studied, the greatest clue, surprisingly, came from a children's story, 'Tim and the Terrible Titan.'"
+    event "Intro Hint (part 2)" day 1 for all humans
+        message "In this story, it is told that the great Cloud Titans would store their precious belongings below ground, to prevent them from accidentally falling to earth. But the story also talks of scary monsters and traps that the Titans use to guard their treasure. The Gladius MUST be underground!"
+}

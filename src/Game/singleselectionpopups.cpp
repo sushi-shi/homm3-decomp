@@ -23,9 +23,9 @@
 class CSpriteWidget : public widget {
 public:
     CSprite* m_sprite;
-    int m_frame;
+    i32 m_frame;
 
-    CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
+    CSpriteWidget(i32 xPos, i32 yPos, CSprite* pSprite, i32 frame)
     {
         m_sprite = pSprite;
         m_frame = frame;
@@ -36,12 +36,12 @@ public:
         m_frame = frame % pSprite->GetNumFrames();
     }
 
-    virtual int Main(message& msg)
+    virtual i32 Main(message& msg)
     {
         return widget::Main(msg);
     }
 
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const
     {
     }
 
@@ -57,7 +57,7 @@ class CBitmapWidget : public widget {
 public:
     Bitmap816* m_image;
 
-    CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
+    CBitmapWidget(i32 xPos, i32 yPos, Bitmap816* pImage)
     {
         m_image = pImage;
         x = xPos;
@@ -66,12 +66,12 @@ public:
         height = pImage->GetHeight();
     }
 
-    virtual int Main(message& msg)
+    virtual i32 Main(message& msg)
     {
         return widget::Main(msg);
     }
 
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const
     {
     }
 
@@ -83,7 +83,7 @@ public:
     }
 };
 
-CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
+CHotspotWidget::CHotspotWidget(i32 xPos, i32 yPos, i32 w, i32 h, i32 widgetId)
 {
     x = xPos;
     y = yPos;
@@ -94,7 +94,7 @@ CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
 
 // A disabled hotspot still accepts right clicks for information.
 // Only the left button sets the selected bit.
-int CHotspotWidget::Main(message& msg)
+i32 CHotspotWidget::Main(message& msg)
 {
     if (is_asleep())
         return 0;
@@ -102,8 +102,8 @@ int CHotspotWidget::Main(message& msg)
     if (!(status & WIDGET_ACTIVE))
         return widget::Main(msg);
 
-    int mouseX;
-    int mouseY;
+    i32 mouseX;
+    i32 mouseY;
     bool isDisabled = false;
     if (status & WIDGET_DISABLED)
         isDisabled = true;
@@ -157,7 +157,7 @@ CBonusDlg::CBonusDlg(bool newGameMode)
 {
 }
 
-bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame,
+bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, i32 frame,
                           const char* botTitle, const char* description)
 {
     if (!Setup((SCREEN_WIDTH - 200) / 2, (SCREEN_HEIGHT - 150) / 2,
@@ -195,7 +195,7 @@ CHeroDlg::CHeroDlg(bool newGameMode)
 }
 
 bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName,
-                         CSprite* specialtyIcon, int frame,
+                         CSprite* specialtyIcon, i32 frame,
                          const char* specialtyName, const char* desc)
 {
     char sTemp[256];
@@ -240,7 +240,7 @@ CTownDlg::CTownDlg(bool newGameMode)
 //          x=40        92       144       196
 //
 // The labels start 10 pixels left of each picture and span 52 pixels.
-bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
+bool CTownDlg::CreateWin(CSprite* town, i32 frame, TTownType townType)
 {
     if (!Setup((SCREEN_WIDTH - 256) / 2, (SCREEN_HEIGHT - 320) / 2,
                256, 320))
@@ -259,12 +259,12 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 
     // Redundant.
     // The first row replaces 35 with an offset from the center.
-    int iconX = 35;
-    int spacing;
-    int centerX = width / 2;
+    i32 iconX = 35;
+    i32 spacing;
+    i32 centerX = width / 2;
     iconWidget* portrait;
     TCreatureType creature;
-    int slot;
+    i32 slot;
     iconX = centerX - 68;
     spacing = 52;
     for (slot = 0; slot < 3; ++slot) {
@@ -315,7 +315,7 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
 // The frame height goes to the next 64-pixel boundary.
 bool CTeamAlignmentDlg::CreateWin()
 {
-    int dialogHeight = ((teamCount * 50 + 56) / EDGE_SIZE + 1) * EDGE_SIZE;
+    i32 dialogHeight = ((teamCount * 50 + 56) / EDGE_SIZE + 1) * EDGE_SIZE;
     if (!Setup((SCREEN_WIDTH - 256) / 2, (SCREEN_HEIGHT - dialogHeight) / 2,
                256, dialogHeight))
         return false;
@@ -325,12 +325,12 @@ bool CTeamAlignmentDlg::CreateWin()
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
     char sTemp[256];
-    int numPlayers;
-    int rowWidth;
-    int xStart;
-    int yStart = 56;
-    int xOffset;
-    for (int team = 0; team < teamCount; ++team) {
+    i32 numPlayers;
+    i32 rowWidth;
+    i32 xStart;
+    i32 yStart = 56;
+    i32 xOffset;
+    for (i32 team = 0; team < teamCount; ++team) {
         sprintf(sTemp, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
         Add(new textWidget(10, yStart + team * 50, width - 20, 18, sTemp,
             "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
@@ -339,7 +339,7 @@ bool CTeamAlignmentDlg::CreateWin()
         rowWidth = numPlayers * FLAG_WIDTH + (numPlayers - 1) * 3;
         xStart = (width - rowWidth) / 2;
         xOffset = 0;
-        for (int player = 0; player < kNumPlayers; ++player) {
+        for (i32 player = 0; player < kNumPlayers; ++player) {
             if (teams[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * (FLAG_WIDTH + 3), yStart + team * 50 + 20,
@@ -353,10 +353,10 @@ bool CTeamAlignmentDlg::CreateWin()
     return true;
 }
 
-int CTeamAlignmentDlg::CountNumPlayers(int teamNbr)
+i32 CTeamAlignmentDlg::CountNumPlayers(i32 teamNbr)
 {
-    int count = 0;
-    for (int player = 0; player < kNumPlayers; ++player) {
+    i32 count = 0;
+    for (i32 player = 0; player < kNumPlayers; ++player) {
         if (teams[teamNbr] & (1 << player))
             ++count;
     }
@@ -365,8 +365,8 @@ int CTeamAlignmentDlg::CountNumPlayers(int teamNbr)
 
 void CTeamAlignmentDlg::GetTeams()
 {
-    unsigned char playerTeamed[kNumPlayers] = { 0 };
-    int player;
+    u8 playerTeamed[kNumPlayers] = { 0 };
+    i32 player;
 
     memset(teams, 0, sizeof(teams));
     teamCount = 0;
@@ -377,7 +377,7 @@ void CTeamAlignmentDlg::GetTeams()
             continue;
         teams[teamCount] = 1 << player;
         playerTeamed[player] = 1;
-        for (int other = player + 1; other < kNumPlayers; ++other) {
+        for (i32 other = player + 1; other < kNumPlayers; ++other) {
             if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
             if (gpGame->OnSameTeam(player, other)) {

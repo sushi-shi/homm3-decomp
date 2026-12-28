@@ -1,0 +1,66 @@
+at 0 0x136
+victory standard
+
+at 0 0x137
+loss standard
+
+at 0 0x170
+rumours {
+    rumour "Allied trade" "Allied heroes can trade monsters and items."
+}
+
+# sign at 17, 66, 0
+at 0 0x1a181
+sign "Orc village Wensal, no elves allowed."
+
+# sign at 23, 26, 0
+at 0 0x1a581
+sign "Welcome to the beautiful goblin villa of Atha."
+
+# resource at 68, 62, 0
+at 0 0x1b6a4
+resource 14
+    message "A group of Ogres and Ogre Magi are milling about a pile of gold, do you want to fight them for it?"
+    guards 25 ogre, 15 ogre_mage
+
+# resource at 6, 23, 0
+at 0 0x1b78d
+resource 15
+    message "A small army of dwarves seems to be guarding this gold, do you wish to attack?"
+    guards 35 battle_dwarf, 50 dwarf
+
+# sign at 51, 26, 1
+at 0 0x1fbcf
+sign "Troglodyte mating baths...no loud noises Please!"
+
+# event at 0, 62, 1
+at 0 0x20b8b
+event for all computers once
+    message "Bandits jump out from behind the trees and attack."
+    guards 20 pikeman, 20 halberdier, 15 swordsman
+
+# resource at 21, 33, 1
+at 0 0x20e4b
+resource 18
+    message "Dwarves guard this gold, do you want to fight them for it?"
+    guards 50 dwarf, 15 battle_dwarf
+
+# sign at 23, 38, 1
+at 0 0x20ee8
+sign "Welcome to the Dwarven Villa of  Dwith. "
+
+# event at 39, 20, 1
+at 0 0x21e61
+event for all computers once
+    message "Rather angry looking dwarves jump out of the mine and attack."
+    guards 25 dwarf, 15 battle_dwarf
+
+# sign at 37, 19, 1
+at 0 0x21f06
+sign "Dwarven gold mine, no admittance."
+
+at 0 0x25389
+timed_events {
+    event "Warning." day 1 for all humans computers
+        message "Build your forces and crush your enemies, but be warned - the proximity of the Subterranean Gates means that an enemy can sneak up on you!"
+}

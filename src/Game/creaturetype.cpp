@@ -384,7 +384,7 @@ TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS] = {
     },
 };
 
-static void InitializeCreatureTypeTraits(int id,
+static void InitializeCreatureTypeTraits(i32 id,
     const TSpreadsheetResource::TStringVector& resource);
 
 // A base creature and its upgrade share a zero-based dwelling level.
@@ -397,14 +397,14 @@ static void InitializeCreatureTypeTraits(int id,
 // Retail bug: Ice, Energy and Magma Elementals look in the wrong
 // column for their dwelling. They return no base creature, even
 // though their base forms find the correct upgrade.
-int get_dwelling_number(TCreatureType type)
+i32 get_dwelling_number(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
     TTownType townType = traits.townType;
     if (townType == eTownNeutral || traits.level < 0 || traits.level >= kNumCreatureTypesPerTown)
         return -1;
 
-    int creatureIndex = traits.level;
+    i32 creatureIndex = traits.level;
     if (type == gDwellingType[townType][creatureIndex])
         return creatureIndex;
     creatureIndex += kNumCreatureTypesPerTown;
@@ -415,7 +415,7 @@ int get_dwelling_number(TCreatureType type)
 
 bool IsBaseCreature(TCreatureType monType)
 {
-    int creatureIndex = get_dwelling_number(monType);
+    i32 creatureIndex = get_dwelling_number(monType);
     return creatureIndex >= 0 && creatureIndex < kNumCreatureTypesPerTown;
 }
 
@@ -434,7 +434,7 @@ bool IsSiegeWeapon(TCreatureType creature)
 
 TCreatureType UpgradedCreatureType(TCreatureType type)
 {
-    int creatureIndex = get_dwelling_number(type);
+    i32 creatureIndex = get_dwelling_number(type);
     if (creatureIndex < 0 || creatureIndex >= kNumCreatureTypesPerTown)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
@@ -443,7 +443,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
 
 TCreatureType get_base_creature(TCreatureType type)
 {
-    int creatureIndex = get_dwelling_number(type);
+    i32 creatureIndex = get_dwelling_number(type);
     if (creatureIndex < kNumCreatureTypesPerTown)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
@@ -457,9 +457,9 @@ TCreatureType get_base_creature(TCreatureType type)
 // corresponding unit in the installed game.
 struct ExpansionUnit {
     const char* sprite;
-    int sample;
-    int tier;
-    unsigned long flags;
+    i32 sample;
+    i32 tier;
+    u32 flags;
 };
 
 static const ExpansionUnit expansionUnits[] = {
@@ -509,8 +509,8 @@ static void initializeExpansionUnits()
     if (!sheet)
         return;
     if (sheet->GetNumberOfRows() >= 232) {
-        for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-            int row = id + 35;
+        for (i32 id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+            i32 row = id + 35;
             if (sheet->GetNumberOfColumns(row) < 24)
                 continue;
             const ExpansionUnit& unit = expansionUnits[id - eCreatureSupremeArchangel
@@ -549,9 +549,9 @@ bool InitializeCreatureTypeTraitsTable()
         return false;
     }
 
-    int i;
-    int row = 0;
-    int id = 0;
+    i32 i;
+    i32 row = 0;
+    i32 id = 0;
     row += CREATURE_SHEET_HEADER_ROWS;
     for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
@@ -649,7 +649,7 @@ private:
 
 // Copy the two creature names and the special ability text. The columns
 // between them give the cost, combat statistics and wandering group size.
-static void InitializeCreatureTypeTraits(int id,
+static void InitializeCreatureTypeTraits(i32 id,
     const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumCreatureAndSiegeWeaponTypes);

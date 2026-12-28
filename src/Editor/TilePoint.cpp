@@ -9,20 +9,20 @@
 
 #include "TilePoint.h"
 
-const TPoint<int> akAdjOffset[kNumDirs] = {
-    TPoint<int>(0, -1),
-    TPoint<int>(1, -1),
-    TPoint<int>(1, 0),
-    TPoint<int>(1, 1),
-    TPoint<int>(0, 1),
-    TPoint<int>(-1, 1),
-    TPoint<int>(-1, 0),
-    TPoint<int>(-1, -1),
+const TPoint<i32> akAdjOffset[kNumDirs] = {
+    TPoint<i32>(0, -1),
+    TPoint<i32>(1, -1),
+    TPoint<i32>(1, 0),
+    TPoint<i32>(1, 1),
+    TPoint<i32>(0, 1),
+    TPoint<i32>(-1, 1),
+    TPoint<i32>(-1, 0),
+    TPoint<i32>(-1, -1),
 };
 
 // The neighbours a cell has: those that are on the map.
-void computeAdjacentDirs(unsigned int width, unsigned int height,
-                         unsigned int x, unsigned int y, bool (&abDir)[kNumDirs])
+void computeAdjacentDirs(u32 width, u32 height,
+                         u32 x, u32 y, bool (&abDir)[kNumDirs])
 {
     assert(width > 0);
     assert(height > 0);

@@ -8,7 +8,7 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/ScenarioPropsSheet.h"
 
-TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario)
+TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, i32 scenario)
     : CPropertySheet(kScenarioPropsSheetCaptionStr, pParent),
       _m_pDoc(pDoc),
       _m_scenario(scenario)
@@ -83,9 +83,9 @@ void TScenarioPropsSheet::removeMap()
 BEGIN_MESSAGE_MAP(TScenarioPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TScenarioPropsSheet::DoModal()
+i32 TScenarioPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pDoc->getCampaign() = *_m_pCampaign;
     return result;

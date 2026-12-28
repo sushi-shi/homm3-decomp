@@ -5,11 +5,18 @@
 #define HOMM3_CAMPAIGNEDITOR_BITSETITERATOR_H
 
 #include <bitset>
+#include <iterator>
 #include <stddef.h>
 
 template <size_t N>
 class bitset_iterator {
 public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef bool value_type;
+    typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef typename std::bitset<N>::reference reference;
+
     bitset_iterator()
         : m_bits(0), m_position(0)
     {

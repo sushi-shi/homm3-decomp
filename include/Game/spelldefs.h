@@ -3,9 +3,10 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 
-inline bool IsMindSpell(int spell)
+inline bool IsMindSpell(i32 spell)
 {
     return (akSpellTraits[spell].m_flags & SPELL_FLAG_MIND) != 0;
 }
@@ -18,7 +19,7 @@ struct TSpellEffectTraits {
 public:
     const char* m_name;  // the .def sprite
     const char* m_immName;  // the Immersion effect
-    unsigned int m_flags;
+    u32 m_flags;
 };
 extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
 

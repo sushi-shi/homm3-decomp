@@ -1,0 +1,28 @@
+at 0 0x116
+victory artifact sword_of_judgement or_standard computers
+
+at 0 0x11a
+loss standard
+
+at 0 0x14b
+rumours {}
+
+# artifact at 1, 16, 0
+at 0 0x3f91
+artifact
+    message "Placed on an altar made of pure obsidian lies a sword forged from the finest steel.  Do you wish to grasp its shimmering jeweled hilt?"
+    guards none
+
+# monster at 1, 17, 0
+at 0 0x47bc
+monster 0 savage never_flees never_grows
+    message "These guardians have been given the grand task of protecting the sacred Sword of Judgment.  For centuries these sentinels have stood watch over the blade.  Defeat them and the sword is yours."
+
+at 0 0x50a2
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "Hidden somewhere in these caverns is the Sword of Judgment.  Three of the most powerful Dungeon Overlords have gathered to attempt a swift retrieval of the weapon.  Whoever can control the Sword, shall control all."
+    event "Weekly Tribute" day 8 every 7 for red, blue, green, orange, purple, teal, pink humans computers
+        gives 2 wood, 2 mercury, 2 ore, 2 sulfur, 2 crystal, 2 gems, 3000 gold
+        message "Your tax collector is proud to announce the weekly tax contributions have arrived."
+}

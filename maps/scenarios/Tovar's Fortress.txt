@@ -1,0 +1,61 @@
+at 0 0x1a1
+victory capture_town at 63, 38, 0 computers
+
+at 0 0x1a7
+loss standard
+
+at 0 0x1f1
+rumours {}
+
+# event at 48, 46, 0
+at 0 0x1c671
+event for all once
+    message "Looks like Tovar didn't bury some of his treasure very well!"
+    gives 8 mercury, 8 sulfur, 12 crystal, 12 gems, 2500 gold
+
+# event at 49, 37, 0
+at 0 0x1c700
+event for all once
+    message "Tovar's flunkies attack!"
+    guards 90 gnoll_marauder, 70 lizard_warrior
+
+# event at 45, 32, 0
+at 0 0x1cb95
+event for all once
+    message "Looks like Tovar didn't bury some of his treasure very well!"
+    gives 8 mercury, 8 sulfur, 12 crystal, 12 gems, 2500 gold
+
+# hero at 48, 39, 0
+at 0 0x201b4
+biography "Logain the pirate, scourge of the nine seas.  His favorite saying:  \"Your money or your arms and legs, I don't care I'll take either one\". Needless to say Logain has made a name for himself as one of the richest pirates in this part of the world.  "
+
+# event at 63, 39, 0
+at 0 0x202ff
+event for all once
+    message "A drunken pirate swaggers up to you saying:  \"Gooods..you being here means Tovar ith defeated, I'm outa here\".  With that the guy passes out.  Figuring no one is looking you loot the body. "
+    morale 1
+    gives 2 gems, 300 gold
+
+# town at 26, 15, 1
+at 0 0x2059c
+town_events {
+    event "Resource bonus." day 7 every 7 for teal, pink humans computers
+        gives 8 wood, 5 mercury, 8 ore, 5 sulfur, 5 crystal, 5 gems, 2000 gold
+        message "This is a resource bonus from the underground lords."
+}
+
+at 0 0x214e3
+timed_events {
+    event "Day one event." day 1 for all humans
+        message "The scramble to be the first to reach Tovar's treasure hoard (stashed in his castle) is on.  Be warned that two dungeon overlords (formerly allied with Tovar) have joined in the fray, so watch the ground carefully."
+    event "Investors contribute." day 7 every 7 for red, blue, tan, green, purple, teal, pink humans computers
+        gives 2500 gold
+        message "Investors contribute money in hopes of getting a piece of Tovar's pie."
+    event "Scouts report on underground." day 30 for all humans
+        message "Scouts report that the Dungeon Overlords have barricaded themselves in their caverns so no army can enter, so barring using spells you will not be able to get to their castles (but of course they know how to get out).  Scouts also report a rumor that Tovar is not really dead, just hiding out."
+    event "Bonus resources for the computer." day 7 every 7 for orange, purple, teal, pink humans computers
+        gives 8 wood, 4 mercury, 8 ore, 4 sulfur, 4 crystal, 4 gems, 2500 gold
+        message "The underground lords receive a bonus because their subjects work so hard."
+    event "Advisor's report." day 30 for all humans
+        message "Based on scout reports your advisor's tell you to forget about trying to finish off the underground lords (or any other lords) and just try to get to Tovar's fortress where his treasure hoard (and victory) awaits.  "
+}

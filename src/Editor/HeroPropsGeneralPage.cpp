@@ -34,7 +34,7 @@
 // squares.
 struct TPatrolRadiusTraits {
     const char* m_name;
-    int m_radius;
+    i32 m_radius;
 };
 
 BEGIN_MESSAGE_MAP(THeroPropsGeneralPage, CPropertyPage)
@@ -42,10 +42,10 @@ BEGIN_MESSAGE_MAP(THeroPropsGeneralPage, CPropertyPage)
 END_MESSAGE_MAP()
 
 // The experience of each of the first twelve levels, the combo's choices.
-static const int g_levelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
+static const i32 g_levelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 
 THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap,
-                                             bool bSecondLayer, unsigned int objID)
+                                             bool bSecondLayer, u32 objID)
     : CPropertyPage(nIDTemplate),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -62,6 +62,9 @@ THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& o
 // An uncustomized experience shows the hero identity's default.
 void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
 {
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = heroID;
+#endif
     if (!_m_bCustomExperience)
         _m_experienceCombo.SetWindowText(TFormattedString("%d", _m_newMap.getHeroPrototype(heroID).getExperience()));
 }
@@ -99,6 +102,10 @@ void THeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 // takes digits only; an uncustomized experience shows the identity's
 // default (0 for a random hero), disabled. The patrol combo selects the
 // hero's radius.
+//
+// Retail bug: the search for the radius has no end. A radius over 10, which
+// only another program's map can have, freezes the editor. Most lists of the
+// property dialogs are searched like this.
 BOOL THeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_EXPERIENCE_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kExperienceStaticStr);
@@ -107,8 +114,11 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
     _m_bModified = false;
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
     _m_experience = _m_bCustomExperience ? _m_pNewHero->getExperience() : 0;
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = _m_pNewHero->hasHeroID() ? _m_pNewHero->getHeroID() : eHeroNone;
+#endif
     CPropertyPage::OnInitDialog();
-    for (const int* pExperience = g_levelExperience;
+    for (const i32* pExperience = g_levelExperience;
          pExperience < g_levelExperience + sizeof(g_levelExperience) / sizeof(g_levelExperience[0]);
          pExperience++)
         _m_experienceCombo.AddString(TFormattedString("%d", *pExperience));
@@ -138,11 +148,11 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
         { kRadiusNineSquaresStr, 9 },
         { kRadiusTenSquaresStr, 10 }
     };
-    for (unsigned int radiusIndex = 0; radiusIndex < sizeof(akPatrolRadii) / sizeof(akPatrolRadii[0]); radiusIndex++)
+    for (u32 radiusIndex = 0; radiusIndex < sizeof(akPatrolRadii) / sizeof(akPatrolRadii[0]); radiusIndex++)
         _m_patrolCombo.SetItemData(_m_patrolCombo.AddString(akPatrolRadii[radiusIndex].m_name),
                                    akPatrolRadii[radiusIndex].m_radius);
-    int index;
-    for (index = 0; int(_m_patrolCombo.GetItemData(index)) != _m_pNewHero->getPatrol(); index++)
+    i32 index;
+    for (index = 0; i32(_m_patrolCombo.GetItemData(index)) != _m_pNewHero->getPatrol(); index++)
         ;
     _m_patrolCombo.SetCurSel(index);
     return TRUE;
@@ -157,7 +167,7 @@ void THeroPropsGeneralPage::OnOK()
         _m_experienceCombo.GetWindowText(text);
         sscanf(text, "%d", &_m_experience);
     }
-    int patrolRadius = _m_patrolCombo.GetItemData(_m_patrolCombo.GetCurSel());
+    i32 patrolRadius = _m_patrolCombo.GetItemData(_m_patrolCombo.GetCurSel());
     _m_pNewHero->setBCustomExperience(_m_bCustomExperience);
     _m_pNewHero->setExperience(_m_experience);
     _m_pNewHero->setPatrol(patrolRadius);
@@ -168,6 +178,10 @@ void THeroPropsGeneralPage::OnOK()
 
 // Customizing shows the custom experience kept so far; uncustomizing drops
 // it and shows the default, disabled.
+//
+// Retail bug: that default is the one of the hero that the page opened with.
+// If another hero was picked since, the page shows the wrong hero's
+// experience until the identity changes again.
 void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
 {
     if (_m_customizeExperienceCheck.GetCheck()) {
@@ -177,9 +191,14 @@ void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
             _m_bCustomExperience = true;
         }
     } else if (_m_bCustomExperience) {
+#if HOMM3_FIX_BUGS
+        _m_experienceCombo.SetWindowText(TFormattedString(
+            "%d", _m_shownHeroID != eHeroNone ? _m_newMap.getHeroPrototype(_m_shownHeroID).getExperience() : 0));
+#else
         _m_experienceCombo.SetWindowText(TFormattedString(
             "%d", _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience()
                                            : 0));
+#endif
         _m_experienceCombo.EnableWindow(FALSE);
         _m_experience = 0;
         _m_bCustomExperience = false;
@@ -187,7 +206,7 @@ void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
 }
 
 TRandomHeroPropsGeneralPage::TRandomHeroPropsGeneralPage(const TGameMap& oldMap, TGameMap& newMap,
-                                                         bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner)
+                                                         bool bSecondLayer, u32 objID, bool bAnyAvailableOwner)
     : THeroPropsGeneralPage(TRandomHeroPropsGeneralPage::IDD, oldMap, newMap, bSecondLayer, objID),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -239,11 +258,11 @@ BOOL TRandomHeroPropsGeneralPage::OnInitDialog()
     if (_m_bAnyAvailableOwner)
         availableOwners = _m_newMap.getAvailableHeroOwnersMask();
     availableOwners[_m_pNewHero->getOwner()] = true;
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (availableOwners[player])
             _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(akPlayerTraits[player].m_pName), player);
     }
-    int index;
+    i32 index;
     for (index = 0; TPlayer(_m_ownerCombo.GetItemData(index)) != _m_pNewHero->getOwner(); index++)
         ;
     _m_ownerCombo.SetCurSel(index);
@@ -271,7 +290,7 @@ END_MESSAGE_MAP()
 // Render every hero's large portrait once into a 16-bit DIB section.
 TIdentifiedHeroPropsGeneralPage::TIdentifiedHeroPropsGeneralPage(
     UINT nIDTemplate, TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-    TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+    TGameMap& newMap, bool bSecondLayer, u32 objID)
     : THeroPropsGeneralPage(nIDTemplate, oldMap, newMap, bSecondLayer, objID),
       _m_pParentSheet(pParentSheet),
       _m_oldMap(oldMap),
@@ -287,7 +306,7 @@ TIdentifiedHeroPropsGeneralPage::TIdentifiedHeroPropsGeneralPage(
         new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
     if (!_m_apPortrait.get())
         throw TAllocationFailure();
-    for (unsigned int portrait = 0; portrait < kNumHeroPortraits; portrait++) {
+    for (u32 portrait = 0; portrait < kNumHeroPortraits; portrait++) {
         TResourcePtr<Bitmap816> pBitmap(ResourceManager::GetBitmap816(akHeroTraits[portrait].m_large_portrait_name));
         if (!pBitmap.get())
             throw TRuntimeError();
@@ -321,7 +340,7 @@ void TIdentifiedHeroPropsGeneralPage::setHeroID(THeroID heroID)
             _m_identityCombo.SetItemData(
                 _m_identityCombo.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str()), *it);
     }
-    int index;
+    i32 index;
     for (index = 0; THeroID(_m_identityCombo.GetItemData(index)) != _m_heroID; index++)
         ;
     _m_identityCombo.SetCurSel(index);
@@ -366,7 +385,7 @@ void TIdentifiedHeroPropsGeneralPage::_onSetHeroID()
     _m_pParentSheet->onSetHeroID(_m_heroID);
 }
 
-inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait)
+inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(i32& portrait)
 {
     if (portrait == ROE_CATHERINE_ID)
         portrait = eHeroCatherine;
@@ -377,7 +396,7 @@ inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait)
 // Stretch a portrait into the portrait bitmap, or fill the bitmap with the
 // dialog color for no portrait, then show it. The bitmap is taken from the
 // control while it is drawn, and the DCs are gone before it is given back.
-void TIdentifiedHeroPropsGeneralPage::_setPortrait(int portrait)
+void TIdentifiedHeroPropsGeneralPage::_setPortrait(i32 portrait)
 {
     if (_m_newMap.getVersion() == GAME_VERSION_ROE)
         _adjustPortrait(portrait);
@@ -396,7 +415,7 @@ void TIdentifiedHeroPropsGeneralPage::_setPortrait(int portrait)
             BITMAP portraitBitmap;
             pPortrait->GetBitmap(&portraitBitmap);
             TGDIObjectSelector<CBitmap> portraitSelector(&portraitDC, pPortrait);
-            int oldMode = memDC.SetStretchBltMode(COLORONCOLOR);
+            i32 oldMode = memDC.SetStretchBltMode(COLORONCOLOR);
             memDC.StretchBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &portraitDC, 0, 0, portraitBitmap.bmWidth,
                              portraitBitmap.bmHeight, SRCCOPY);
             memDC.SetStretchBltMode(oldMode);
@@ -440,6 +459,10 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 //
 // The portrait spin counts the version's portraits one at a time; before
 // Armageddon's Blade only the default gender can be chosen.
+//
+// Retail bug: a hero who opens with a blank custom name does not hold OK off,
+// as a town does. A name that is typed then takes the sheet's count below
+// zero, and OK stays enabled when the name is blank again.
 BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_IDENTITY_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kIdentityStaticStr);
@@ -465,7 +488,7 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
     for (std::set<THeroID>::const_iterator it = heroes.begin(); it != heroes.end(); ++it)
         _m_identityCombo.SetItemData(_m_identityCombo.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str()),
                                      *it);
-    int index;
+    i32 index;
     for (index = 0; THeroID(_m_identityCombo.GetItemData(index)) != _m_heroID; index++)
         ;
     _m_identityCombo.SetCurSel(index);
@@ -507,6 +530,10 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
         _m_maleRadio.EnableWindow(FALSE);
         _m_femaleRadio.EnableWindow(FALSE);
     }
+#if HOMM3_FIX_BUGS
+    if (bCustomName && _m_bNameIsSpace)
+        _m_pParentSheet->onDisableOK();
+#endif
     return TRUE;
 }
 
@@ -558,8 +585,8 @@ void TIdentifiedHeroPropsGeneralPage::OnSelChangeIdentityCombo()
 void TIdentifiedHeroPropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult)
 {
     NM_UPDOWN* pNMUpDown = (NM_UPDOWN*)pNMHDR;
-    int portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
-    int numPortraits = _getNumPortraits(_m_newMap.getVersion());
+    i32 portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
+    i32 numPortraits = _getNumPortraits(_m_newMap.getVersion());
     if (portrait >= 0 && portrait < numPortraits) {
         _setPortrait(portrait);
         _m_portrait = portrait;
@@ -617,7 +644,7 @@ void TIdentifiedHeroPropsGeneralPage::OnCustomizePortraitCheck()
 
 TNonRandomHeroPropsGeneralPage::TNonRandomHeroPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
                                                                const TGameMap& oldMap, TGameMap& newMap,
-                                                               bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner)
+                                                               bool bSecondLayer, u32 objID, bool bAnyAvailableOwner)
     : TIdentifiedHeroPropsGeneralPage(TNonRandomHeroPropsGeneralPage::IDD, pParentSheet, oldMap, newMap, bSecondLayer, objID),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -669,11 +696,11 @@ BOOL TNonRandomHeroPropsGeneralPage::OnInitDialog()
     if (_m_bAnyAvailableOwner)
         availableOwners = _m_newMap.getAvailableHeroOwnersMask();
     availableOwners[_m_pNewHero->getOwner()] = true;
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (availableOwners[player])
             _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(akPlayerTraits[player].m_pName), player);
     }
-    int index;
+    i32 index;
     for (index = 0; TPlayer(_m_ownerCombo.GetItemData(index)) != _m_pNewHero->getOwner(); index++)
         ;
     _m_ownerCombo.SetCurSel(index);
@@ -695,7 +722,7 @@ BEGIN_MESSAGE_MAP(TPrisonPropsGeneralPage, TIdentifiedHeroPropsGeneralPage)
 END_MESSAGE_MAP()
 
 TPrisonPropsGeneralPage::TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
-                                                 const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+                                                 const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
     : TIdentifiedHeroPropsGeneralPage(TPrisonPropsGeneralPage::IDD, pParentSheet, oldMap, newMap, bSecondLayer, objID),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -743,7 +770,7 @@ BOOL TPrisonPropsGeneralPage::OnInitDialog()
     heroClasses.insert(_m_heroClass);
     for (std::set<THeroClass>::const_iterator it = heroClasses.begin(); it != heroClasses.end(); ++it)
         _m_classCombo.SetItemData(_m_classCombo.AddString(THero::s_akClassTraits[*it].m_name), *it);
-    int index;
+    i32 index;
     for (index = 0; THeroClass(_m_classCombo.GetItemData(index)) != _m_heroClass; index++)
         ;
     _m_classCombo.SetCurSel(index);

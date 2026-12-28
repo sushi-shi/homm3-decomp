@@ -1,6 +1,7 @@
 #ifndef HOMM3_SAMPLE_H
 #define HOMM3_SAMPLE_H
 
+#include "fixed_ints.h"
 #include "resource.h"
 
 struct _SAMPLE;  // Miles sample handle
@@ -17,21 +18,21 @@ struct _SAMPLE;  // Miles sample handle
 struct MemorySampleStructure {
     _SAMPLE* memHSample;
     char* m_data;
-    unsigned int m_size;
+    u32 m_size;
     // Sound-channel range, volume, and AIL loop count for playback.
-    long memCindex;
-    long memVolume;
-    long memLooping;
+    i32 memCindex;
+    i32 memVolume;
+    i32 memLooping;
 };
 
 class sample : public resource {
 public:
     MemorySampleStructure memSample;
 
-    sample(const char* newName, char* src, int len,
-           long channel, long volume, long loop);
+    sample(const char* newName, char* src, i32 len,
+           i32 channel, i32 volume, i32 loop);
     virtual ~sample();
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
 };
 
 #endif

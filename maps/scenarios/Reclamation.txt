@@ -1,0 +1,33 @@
+at 0 0x1c0
+victory standard
+
+at 0 0x1c1
+loss standard
+
+at 0 0x21a
+rumours {}
+
+# sign at 84, 29, 0
+at 0 0x3523f
+sign "Welcome to Canada, Eh!"
+
+# sign at 23, 77, 0
+at 0 0x35d85
+sign "Now leaving California. Please resume normal behavior."
+
+# seer's hut at 27, 28, 0
+at 0 0x36fed
+seer
+    wants level 10
+    reward experience 5002
+
+# quest guard at 32, 63, 0
+at 0 0x3a0b9
+quest_guard
+    wants level 10
+
+at 0 0x3c28f
+timed_events {
+    event "intro" day 1 for all humans
+        message "Eons ago, three nations were defeated by invaders and driven from their ancestral lands, forced to settle on islands to the South or in the frozen wastes to the North.  The victorious invading nation has since split into several smaller kingdoms, loosely united under the leadership of a counsel of four high kings.\n\nRecently, volcanic eruptions have destroyed the settler's islands.  The settlers are now returning to lay claim to their homeland, to take back the land stolen from their ancestors.  However, the current inhabitants will not budge.  They were not the one's who stole the land, they explain, for all this happened thousands of years ago!  With neither side giving ground to the other, the situation has erupted into war."
+}

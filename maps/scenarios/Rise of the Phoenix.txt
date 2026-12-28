@@ -1,0 +1,64 @@
+at 0 0x1b8
+victory defeat_monster at 50, 58, 0 or_standard computers
+
+at 0 0x1be
+loss standard
+
+at 0 0x217
+rumours {}
+
+# seer's hut at 6, 38, 0
+at 0 0x37ddf
+seer
+    wants primary 12 attack
+    reward resource 15000 gold
+
+# seer's hut at 31, 100, 0
+at 0 0x37e08
+seer
+    wants primary 12 defense
+    reward resource 15000 gold
+
+# seer's hut at 93, 81, 0
+at 0 0x37e3d
+seer
+    wants primary 12 power
+    reward resource 15000 gold
+
+# seer's hut at 70, 13, 0
+at 0 0x37e66
+seer
+    wants primary 12 knowledge
+    reward resource 15000 gold
+
+# event at 48, 58, 0
+at 0 0x3ac85
+event for all once
+    message "Fire elementals jump out of the surrounding lava and attack!"
+    guards 50 fire_elemental, 50 fire_elemental
+
+# monster at 50, 58, 0
+at 0 0x3ad54
+monster 34 savage never_flees never_grows
+    identifier 1414925515
+    message "It looks like the First Phoenix has spawned some progeny, and they all immediately attack."
+
+at 0 0x3b33d
+timed_events {
+    event "Hunt for the Phoenix." day 1 for all humans computers
+        message "The hunt for the First Phoenix is on!  Be the first to defeat it and claim the right to rule the region!  (Or you could do it the boring way and defeat the three other lords.  The choice is yours.)"
+    event "The Great Phoenix Hunt" day 7 every 7 for all humans computers
+        gives 3 wood, 2 mercury, 3 ore, 2 sulfur, 2 crystal, 2 gems, 1500 gold
+        message "People everywhere celebrate what is now termed \"The Great Phoenix Hunt\" and pitch in gold to help out in your efforts to hunt it down."
+    event "Sale of phoenix-mon dolls go up!" day 13 every 14 for all humans
+        gives 500 gold
+        message "With all the Phoenix hype, the sales of the new Phoenix-mon doll and other related toys has gone through the roof!"
+    event "Angry fire elementals." day 18 every 14 for all humans
+        gives -5 wood, -3 mercury, -5 ore, -3 sulfur, -3 crystal, -3 gems, -400 gold
+        message "Fire elementals, jealous about all the attention given to their Phoenix cousins, break into your stores and destroy some resources."
+    event "Bribing of the water elementals. " day 24 for all humans
+        gives -1000 gold
+        message "Angered at all the trouble the fire elementals are causing, you hire some water elementals to teach them a lesson.  Hopefully, this will keep them busy and leave you free to pursue the Phoenix."
+    event "Smoke and steam." day 30 for all humans
+        message "Smoke and steam arise over the battlefield.  It looks like the elementals are really going at it!  Hopefully, this will be the last you hear from them."
+}

@@ -23,15 +23,15 @@
 #include "Editor/Town.h"
 
 // Each mage guild level's number of spells (Town.h).
-const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
+const i32 g_spellsPerGuildLevel[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
-unsigned int TTown::TGeneratorBonuses::get(TGeneratorType type) const
+u32 TTown::TGeneratorBonuses::get(TGeneratorType type) const
 {
     assert(type >= eGeneratorFirst && type <= eGeneratorLast);
     return _m_bonuses[type];
 }
 
-void TTown::TGeneratorBonuses::set(TGeneratorType type, unsigned int newBonus)
+void TTown::TGeneratorBonuses::set(TGeneratorType type, u32 newBonus)
 {
     assert(type >= eGeneratorFirst && type <= eGeneratorLast);
     assert(newBonus <= s_kMax);
@@ -40,22 +40,22 @@ void TTown::TGeneratorBonuses::set(TGeneratorType type, unsigned int newBonus)
 
 TRawOStream& operator<<(TRawOStream& stream, const TTown::TGeneratorBonuses& bonuses)
 {
-    for (unsigned int type = 0; type < TTown::s_kNumGeneratorTypes; type++)
-        stream << static_cast<short>(bonuses.get(TTown::TGeneratorType(type)));
+    for (u32 type = 0; type < TTown::s_kNumGeneratorTypes; type++)
+        stream << static_cast<i16>(bonuses.get(TTown::TGeneratorType(type)));
     return stream;
 }
 
 TRawIStream& operator>>(TRawIStream& stream, TTown::TGeneratorBonuses& bonuses)
 {
-    for (unsigned int type = 0; type < TTown::s_kNumGeneratorTypes; type++) {
-        short bonus;
+    for (u32 type = 0; type < TTown::s_kNumGeneratorTypes; type++) {
+        i16 bonus;
         stream >> bonus;
         bonuses.set(TTown::TGeneratorType(type), bonus);
     }
     return stream;
 }
 
-void TTown::TTimedEvent::read(TRawIStream* pIStream, int version)
+void TTown::TTimedEvent::read(TRawIStream* pIStream, i32 version)
 {
     static_cast< ::TTimedEvent*>(this)->read(pIStream, version);
     std::bitset<s_kNumBuildings> buildMask;
@@ -64,20 +64,20 @@ void TTown::TTimedEvent::read(TRawIStream* pIStream, int version)
     TGeneratorBonuses generatorBonuses;
     *pIStream >> generatorBonuses;
     setGeneratorBonuses(generatorBonuses);
-    signed char aReserved[kNumTownEventReserved];
+    i8 aReserved[kNumTownEventReserved];
     *pIStream >> aReserved;
 }
 
-void TTown::TTimedEvent::write(TRawOStream* pOStream, int version) const
+void TTown::TTimedEvent::write(TRawOStream* pOStream, i32 version) const
 {
     static_cast<const ::TTimedEvent*>(this)->write(pOStream, version);
-    unsigned char aBuildMask[(s_kNumBuildings + 7) / 8];
+    u8 aBuildMask[(s_kNumBuildings + 7) / 8];
     fill_n(aBuildMask, sizeof(aBuildMask), 0);
-    for (unsigned int building = 0; building < s_kNumBuildings; building++)
+    for (u32 building = 0; building < s_kNumBuildings; building++)
         if (_m_buildMask.test(building))
             aBuildMask[building / 8] |= 1 << building % 8;
     *pOStream << aBuildMask << _m_generatorBonuses;
-    signed char aReserved[kNumTownEventReserved];
+    i8 aReserved[kNumTownEventReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -117,7 +117,7 @@ TTown::TTown(const TObjectType& objType, TPlayer owner)
 }
 
 // A town as the map file has it.
-TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
+TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TLinkableObject(objType), TPlayableObject(objType), _m_pVisitingHero(NULL)
 {
     assert(objType.getType() == TOWN || objType.getType() == RANDOM_TOWN);
@@ -125,7 +125,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     if (version >= MAP_FORMAT_OBJECT_LINKS)
         TLinkableObject::read(pIStream, version);
     TPlayableObject::read(pIStream, version);
-    signed char bCustom;
+    i8 bCustom;
     *pIStream >> bCustom;
     setBCustomName(bCustom != 0);
     if (getBCustomName()) {
@@ -142,7 +142,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     setBCustomGarrison(bCustom != 0);
     if (getBCustomGarrison())
         setGarrison(TArmy(pIStream, version));
-    signed char bGroupedFormation;
+    i8 bGroupedFormation;
     *pIStream >> bGroupedFormation;
     setBGroupedFormation(bGroupedFormation != 0);
     if (version >= MAP_FORMAT_OPTIONAL_TOWN_DATA)
@@ -151,19 +151,19 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
         bCustom = 1;
     setBCustomBuildings(bCustom != 0);
     if (getBCustomBuildings()) {
-        unsigned char aBuilt[(s_kNumBuildings + 7) / 8];
-        unsigned char aDisabled[(s_kNumBuildings + 7) / 8];
+        u8 aBuilt[(s_kNumBuildings + 7) / 8];
+        u8 aDisabled[(s_kNumBuildings + 7) / 8];
         *pIStream >> aBuilt >> aDisabled;
         TArray<TBuildingState, s_kNumBuildings> aBuildingState;
-        for (unsigned int building = 0; building < s_kNumBuildings; building++) {
-            unsigned int index = building / 8;
-            unsigned char mask = 1 << building % 8;
+        for (u32 building = 0; building < s_kNumBuildings; building++) {
+            u32 index = building / 8;
+            u8 mask = 1 << building % 8;
             aBuildingState[building].setBBuilt((aBuilt[index] & mask) != 0);
             aBuildingState[building].setBDisabled((aDisabled[index] & mask) != 0);
         }
         setBuildingStates(aBuildingState);
     } else {
-        signed char bFortBuilt;
+        i8 bFortBuilt;
         *pIStream >> bFortBuilt;
         TArray<TBuildingState, s_kNumBuildings> aBuildingState;
         aBuildingState[eBuildingFort].setBBuilt(bFortBuilt != 0);
@@ -174,7 +174,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     std::bitset<kNumSpells> spellsMask;
     if (version >= MAP_FORMAT_OBLIGATORY_TOWN_SPELLS) {
         readBitset(pIStream, spellsMask);
-        for (int spell = 0; spell < kNumSpells; spell++) {
+        for (i32 spell = 0; spell < kNumSpells; spell++) {
             if (spellsMask[spell]
                 && ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                     || akSpellTraits[spell].m_school == const_invalid_school
@@ -184,7 +184,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
         setObligatorySpellsMask(spellsMask);
     }
     readBitset(pIStream, spellsMask);
-    for (int spell = 0; spell < kNumSpells; spell++) {
+    for (i32 spell = 0; spell < kNumSpells; spell++) {
         if (spellsMask[spell]
             && ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 || akSpellTraits[spell].m_school == const_invalid_school
@@ -193,18 +193,18 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
             spellsMask[spell] = false;
     }
     setDisabledSpellsMask(spellsMask);
-    long numEvents = readValue<long>(*pIStream);
+    i32 numEvents = readValue<i32>(*pIStream);
     _m_events.resize(numEvents);
-    for (unsigned int event = 0; event < numEvents; event++)
+    for (u32 event = 0; event < numEvents; event++)
         _m_events[event].read(pIStream, version);
     if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
-        signed char alignment;
+        i8 alignment;
         *pIStream >> alignment;
         _m_alignment = TPlayer(alignment);
     } else {
         _m_alignment = ePlayerNone;
     }
-    signed char aReserved[kNumTownReserved];
+    i8 aReserved[kNumTownReserved];
     *pIStream >> aReserved;
 }
 
@@ -348,27 +348,27 @@ bool TTown::isCustomized() const
            || _m_alignment != ePlayerNone;
 }
 
-void TTown::write(TRawOStream* pOStream, int version) const
+void TTown::write(TRawOStream* pOStream, i32 version) const
 {
     if (version >= GAME_VERSION_AB)
         TLinkableObject::write(pOStream, version);
     TPlayableObject::write(pOStream, version);
-    *pOStream << static_cast<signed char>(_m_bCustomName);
+    *pOStream << static_cast<i8>(_m_bCustomName);
     if (_m_bCustomName)
         *pOStream << _m_name;
-    *pOStream << static_cast<signed char>(_m_bCustomGarrison);
+    *pOStream << static_cast<i8>(_m_bCustomGarrison);
     if (_m_bCustomGarrison)
         getGarrison().write(pOStream, version);
-    *pOStream << static_cast<signed char>(getBGroupedFormation());
-    *pOStream << static_cast<signed char>(_m_bCustomBuildings);
+    *pOStream << static_cast<i8>(getBGroupedFormation());
+    *pOStream << static_cast<i8>(_m_bCustomBuildings);
     if (_m_bCustomBuildings) {
-        unsigned char aBuilt[(s_kNumBuildings + 7) / 8];
-        unsigned char aDisabled[(s_kNumBuildings + 7) / 8];
+        u8 aBuilt[(s_kNumBuildings + 7) / 8];
+        u8 aDisabled[(s_kNumBuildings + 7) / 8];
         fill_n(aBuilt, sizeof(aBuilt), 0);
         fill_n(aDisabled, sizeof(aDisabled), 0);
-        for (unsigned int building = 0; building < s_kNumBuildings; building++) {
-            unsigned int index = building / 8;
-            unsigned char mask = 1 << building % 8;
+        for (u32 building = 0; building < s_kNumBuildings; building++) {
+            u32 index = building / 8;
+            u8 mask = 1 << building % 8;
             if (_m_aBuildingState[building].getBDisabled())
                 aDisabled[index] |= mask;
             else if (_m_aBuildingState[building].getBBuilt())
@@ -376,28 +376,28 @@ void TTown::write(TRawOStream* pOStream, int version) const
         }
         *pOStream << aBuilt << aDisabled;
     } else {
-        *pOStream << static_cast<signed char>(_m_aBuildingState[eBuildingFort].getBBuilt());
+        *pOStream << static_cast<i8>(_m_aBuildingState[eBuildingFort].getBBuilt());
     }
-    unsigned char aSpells[(kNumSpells + 7) / 8];
+    u8 aSpells[(kNumSpells + 7) / 8];
     if (version >= GAME_VERSION_AB) {
         fill_n(aSpells, sizeof(aSpells), 0);
-        for (unsigned int spell = 0; spell < kNumSpells; spell++)
+        for (u32 spell = 0; spell < kNumSpells; spell++)
             if (_m_obligatorySpellsMask[spell])
                 aSpells[spell / 8] |= 1 << spell % 8;
         *pOStream << aSpells;
     }
     fill_n(aSpells, sizeof(aSpells), 0);
-    for (unsigned int spell = 0; spell < kNumSpells; spell++)
+    for (u32 spell = 0; spell < kNumSpells; spell++)
         if (_m_disabledSpellsMask[spell])
             aSpells[spell / 8] |= 1 << spell % 8;
     *pOStream << aSpells;
-    unsigned int numEvents = _m_events.size();
-    *pOStream << static_cast<long>(numEvents);
+    u32 numEvents = _m_events.size();
+    *pOStream << static_cast<i32>(numEvents);
     for (std::vector<TTimedEvent>::const_iterator iter = _m_events.begin(); iter != _m_events.end(); ++iter)
         iter->write(pOStream, version);
     if (version >= GAME_VERSION_SOD)
-        *pOStream << static_cast<signed char>(_m_alignment);
-    signed char aReserved[kNumTownReserved];
+        *pOStream << static_cast<i8>(_m_alignment);
+    i8 aReserved[kNumTownReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }

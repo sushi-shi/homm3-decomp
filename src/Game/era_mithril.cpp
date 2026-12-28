@@ -114,7 +114,7 @@ void mithrilMorning(int player)
     MithrilFind e = {IncomeAI,0,read(Mithril,player)};
     MithrilFindResult r = {0};
     if (e.amount && emit(e,r)) {
-        long& stock = gpGame->player[player].resources[GOLD];
+        i32& stock = gpGame->player[player].resources[GOLD];
         stock = stock > INT_MAX-r.gold ? INT_MAX : stock+r.gold;
     }
 }
@@ -180,7 +180,7 @@ void advancedStudy(NewmapCell* cell, hero* student, bool human)
         return;
     University e = {{0}};
     e.human = human;
-    long& gold = gpGame->player[student->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[student->playerOwner].resources[GOLD];
     e.gold = gold;
     int i;
     for (i=0; i<4; ++i)

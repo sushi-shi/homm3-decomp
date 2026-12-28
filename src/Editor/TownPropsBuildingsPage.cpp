@@ -35,7 +35,7 @@ void demolishDependentBuildings(const TTown::TBuildingTraits (&akBuildingTraits)
 {
     assert(baseBuilding >= 0 && baseBuilding < kNumBuildings);
     assert(pBuildingStates != NULL);
-    for (unsigned int building = 0; building < kNumBuildings; building++) {
+    for (u32 building = 0; building < kNumBuildings; building++) {
         if (akBuildingTraits[building].m_building == baseBuilding && (*pBuildingStates)[building].getBBuilt()) {
             demolishDependentBuildings(akBuildingTraits, TBuilding(building), pBuildingStates);
             (*pBuildingStates)[building].setBBuilt(false);
@@ -44,7 +44,7 @@ void demolishDependentBuildings(const TTown::TBuildingTraits (&akBuildingTraits)
 }
 }
 
-TTownPropsBuildingsPage::TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+TTownPropsBuildingsPage::TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
     : CPropertyPage(TTownPropsBuildingsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -69,7 +69,7 @@ void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hP
     assert(parentBuilding >= eBuildingNone && parentBuilding < kNumBuildings);
     const TTown::TBuildingTraits (&akBuildingTraits)[kNumBuildings] =
         _getNewTown()->getTownTypeTraits().m_akBuildingTraits;
-    for (unsigned int building = 0; building < kNumBuildings; building++) {
+    for (u32 building = 0; building < kNumBuildings; building++) {
         if (!akBuildingTraits[building].isDisallowed() && akBuildingTraits[building].m_building == parentBuilding) {
             assert(parentBuilding != building);
             HTREEITEM hItem = _m_buildingTree.InsertItem(TVIF_TEXT, akBuildingTraits[building].m_pName, 0, 0, 0, 0, 0,
@@ -357,7 +357,7 @@ void TTownPropsBuildingsPage::OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* p
     NM_TREEVIEW* pNMTreeView = (NM_TREEVIEW*)pNMHDR;
     if (pNMTreeView->itemNew.hItem != NULL) {
         _setCheckStates(HIWORD(pNMTreeView->itemNew.lParam));
-        unsigned int building = LOWORD(pNMTreeView->itemNew.lParam);
+        u32 building = LOWORD(pNMTreeView->itemNew.lParam);
         _m_descriptionStatic.SetWindowText(
             _getNewTown()->getTownTypeTraits().m_akBuildingTraits[building].m_pDescription);
     } else {

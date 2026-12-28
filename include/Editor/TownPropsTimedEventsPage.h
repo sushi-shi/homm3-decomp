@@ -5,6 +5,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
@@ -14,7 +15,7 @@ class TGameMap;
 
 class TTownPropsTimedEventsPage : public CPropertyPage {
 public:
-    TTownPropsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+    TTownPropsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
     virtual ~TTownPropsTimedEventsPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -46,14 +47,14 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _addToEventListBox(unsigned int eventNum);
+    i32 _addToEventListBox(u32 eventNum);
     const TTown* _getOldTown() const;
     TTown* _getNewTown();
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     bool _m_bModified;
     TPlayerMask _m_playersPresent;

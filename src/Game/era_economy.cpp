@@ -68,7 +68,7 @@ bool expand(town& site, int tier, bool ask, int aiRoll)
             investmentNote(r.message);
         return false;
     }
-    long* resources=gpGame->player[owner].resources;
+    i32* resources=gpGame->player[owner].resources;
     int mithril=read(Mithril,owner);
     bool paid=true;
     char line[256];

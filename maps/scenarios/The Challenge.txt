@@ -1,0 +1,48 @@
+at 0 0x1d0
+victory grail at 3, 15, 0 or_standard computers
+
+at 0 0x1d6
+loss last_day 168
+
+at 0 0x222
+rumours {}
+
+# seer's hut at 62, 15, 0
+at 0 0xeb0e
+seer
+    wants artifacts pendant_of_negativity
+    reward primary 3 defense
+
+# event at 56, 7, 0
+at 0 0xeebc
+event for all once
+
+# event at 64, 47, 0
+at 0 0xf118
+event for all computers
+    message "A band of goblins approach you and demand a \"donation\"  for walking through their valley.  "
+    guards none
+    gives -3000 gold
+
+# sign at 45, 14, 0
+at 0 0x10160
+sign "Isle of Gold\n"
+
+# event at 59, 28, 0
+at 0 0x15638
+event for all computers once
+    message "You have found buried treasure"
+    gives 4 wood, 3 mercury, 10 gems, 500 gold
+
+# sign at 58, 26, 0
+at 0 0x156a9
+sign "No buried treasure here!"
+
+# event at 41, 7, 0
+at 0 0x1582f
+event for all once
+    message "As you walk in the sand your foot kicks something hard.  Upon inspection you uncover gold. Lots of gold. "
+    gives 50000 gold
+
+at 0 0x15948
+timed_events {}

@@ -14,12 +14,12 @@
 #include "Editor/SeersHut.h"
 
 // The reserved bytes after a hut's reward.
-const unsigned int kNumSeersHutReserved = 2;
+const u32 kNumSeersHutReserved = 2;
 
 namespace {
 class TRewardWriter : private TSeersHut::TReward::TVisitor {
 public:
-    TRewardWriter(TRawOStream* pOStream, int version) : _m_pOStream(pOStream), _m_version(version) {}
+    TRewardWriter(TRawOStream* pOStream, i32 version) : _m_pOStream(pOStream), _m_version(version) {}
 
     void write(const TSeersHut::TReward* pReward);
 
@@ -35,15 +35,15 @@ public:
     virtual void visit(const TSeersHut::TRewardCreature& reward);
 
 private:
-    void writeType(TSeerRewardType type) { *_m_pOStream << static_cast<signed char>(type); }
+    void writeType(TSeerRewardType type) { *_m_pOStream << static_cast<i8>(type); }
 
     TRawOStream* _m_pOStream;
-    int _m_version;
+    i32 _m_version;
 };
 
 class TRewardReader {
 public:
-    TRewardReader(TRawIStream* pIStream, int version) : _m_pIStream(pIStream), _m_version(version) {}
+    TRewardReader(TRawIStream* pIStream, i32 version) : _m_pIStream(pIStream), _m_version(version) {}
 
     std::auto_ptr<TSeersHut::TReward> read();
 
@@ -62,7 +62,7 @@ private:
     static TSeersHut::TReward* (TRewardReader::* const _s_apfnRead[kNumRewardTypes])();
 
     TRawIStream* _m_pIStream;
-    int _m_version;
+    i32 _m_version;
 };
 
 TSeersHut::TReward* (TRewardReader::* const TRewardReader::_s_apfnRead[kNumRewardTypes])() = {
@@ -172,58 +172,58 @@ void TRewardWriter::write(const TSeersHut::TReward* pReward)
 void TRewardWriter::visit(const TSeersHut::TRewardExperience& reward)
 {
     writeType(eRewardExperience);
-    *_m_pOStream << static_cast<long>(reward.getBonus());
+    *_m_pOStream << static_cast<i32>(reward.getBonus());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardMana& reward)
 {
     writeType(eRewardMana);
-    *_m_pOStream << static_cast<long>(reward.getBonus());
+    *_m_pOStream << static_cast<i32>(reward.getBonus());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardMorale& reward)
 {
     writeType(eRewardMorale);
-    *_m_pOStream << static_cast<signed char>(reward.getBonus());
+    *_m_pOStream << static_cast<i8>(reward.getBonus());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardLuck& reward)
 {
     writeType(eRewardLuck);
-    *_m_pOStream << static_cast<signed char>(reward.getBonus());
+    *_m_pOStream << static_cast<i8>(reward.getBonus());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardResource& reward)
 {
     writeType(eRewardResource);
-    *_m_pOStream << static_cast<signed char>(reward.getType()) << static_cast<long>(reward.getQuantity());
+    *_m_pOStream << static_cast<i8>(reward.getType()) << static_cast<i32>(reward.getQuantity());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardPrimarySkill& reward)
 {
     writeType(eRewardPrimarySkill);
-    *_m_pOStream << static_cast<signed char>(reward.getSkill()) << static_cast<signed char>(reward.getBonus());
+    *_m_pOStream << static_cast<i8>(reward.getSkill()) << static_cast<i8>(reward.getBonus());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardSecondarySkill& reward)
 {
     writeType(eRewardSecondarySkill);
-    *_m_pOStream << static_cast<signed char>(reward.getSkill()) << static_cast<signed char>(reward.getMastery());
+    *_m_pOStream << static_cast<i8>(reward.getSkill()) << static_cast<i8>(reward.getMastery());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardArtifact& reward)
 {
     writeType(eRewardArtifact);
     if (_m_version >= GAME_VERSION_AB)
-        *_m_pOStream << static_cast<short>(reward.getArtifact());
+        *_m_pOStream << static_cast<i16>(reward.getArtifact());
     else
-        *_m_pOStream << static_cast<signed char>(reward.getArtifact());
+        *_m_pOStream << static_cast<i8>(reward.getArtifact());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardSpell& reward)
 {
     writeType(eRewardSpell);
-    *_m_pOStream << static_cast<signed char>(reward.getSpell());
+    *_m_pOStream << static_cast<i8>(reward.getSpell());
 }
 
 void TRewardWriter::visit(const TSeersHut::TRewardCreature& reward)
@@ -234,7 +234,7 @@ void TRewardWriter::visit(const TSeersHut::TRewardCreature& reward)
 
 std::auto_ptr<TSeersHut::TReward> TRewardReader::read()
 {
-    signed char type;
+    i8 type;
     *_m_pIStream >> type;
     if (type == eRewardNone)
         return std::auto_ptr<TSeersHut::TReward>();
@@ -246,65 +246,65 @@ std::auto_ptr<TSeersHut::TReward> TRewardReader::read()
 
 TSeersHut::TReward* TRewardReader::readExperience()
 {
-    long bonus;
+    i32 bonus;
     *_m_pIStream >> bonus;
     return new TSeersHut::TRewardExperience(bonus);
 }
 
 TSeersHut::TReward* TRewardReader::readMana()
 {
-    long bonus;
+    i32 bonus;
     *_m_pIStream >> bonus;
     return new TSeersHut::TRewardMana(bonus);
 }
 
 TSeersHut::TReward* TRewardReader::readMorale()
 {
-    signed char bonus;
+    i8 bonus;
     *_m_pIStream >> bonus;
     return new TSeersHut::TRewardMorale(bonus);
 }
 
 TSeersHut::TReward* TRewardReader::readLuck()
 {
-    signed char bonus;
+    i8 bonus;
     *_m_pIStream >> bonus;
     return new TSeersHut::TRewardLuck(bonus);
 }
 
 TSeersHut::TReward* TRewardReader::readResource()
 {
-    signed char type;
-    long quantity;
+    i8 type;
+    i32 quantity;
     *_m_pIStream >> type >> quantity;
     return new TSeersHut::TRewardResource(TGameResourceType(type), quantity);
 }
 
 TSeersHut::TReward* TRewardReader::readPrimarySkill()
 {
-    signed char skill;
-    signed char bonus;
+    i8 skill;
+    i8 bonus;
     *_m_pIStream >> skill >> bonus;
     return new TSeersHut::TRewardPrimarySkill(TPrimarySkill(skill), bonus);
 }
 
 TSeersHut::TReward* TRewardReader::readSecondarySkill()
 {
-    signed char skill;
-    signed char mastery;
+    i8 skill;
+    i8 mastery;
     *_m_pIStream >> skill >> mastery;
     return new TSeersHut::TRewardSecondarySkill(TSecondarySkill(skill), TSkillMastery(mastery));
 }
 
 TSeersHut::TReward* TRewardReader::readArtifact()
 {
-    int artifact;
+    i32 artifact;
     if (_m_version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        short value;
+        i16 value;
         *_m_pIStream >> value;
         artifact = value;
     } else {
-        signed char value;
+        i8 value;
         *_m_pIStream >> value;
         artifact = value;
     }
@@ -313,7 +313,7 @@ TSeersHut::TReward* TRewardReader::readArtifact()
 
 TSeersHut::TReward* TRewardReader::readSpell()
 {
-    signed char spell;
+    i8 spell;
     *_m_pIStream >> spell;
     return new TSeersHut::TRewardSpell(SpellID(spell));
 }
@@ -336,12 +336,12 @@ std::auto_ptr<TSeersHut::TReward> TSeersHut::TReward::clone() const
     return cloner.clone(*this);
 }
 
-TSeersHut::TRewardResource::TRewardResource(TGameResourceType type, unsigned int quantity)
+TSeersHut::TRewardResource::TRewardResource(TGameResourceType type, u32 quantity)
     : _m_type(type), _m_quantity(quantity)
 {
 }
 
-TSeersHut::TRewardPrimarySkill::TRewardPrimarySkill(TPrimarySkill skill, int bonus)
+TSeersHut::TRewardPrimarySkill::TRewardPrimarySkill(TPrimarySkill skill, i32 bonus)
     : TSimpleBonusReward<s_kMaxBonus>(bonus), _m_skill(skill)
 {
 }
@@ -372,11 +372,11 @@ TSeersHut::TSeersHut(const TObjectType& objType) : TGameObject(objType), TQuestL
 {
 }
 
-TSeersHut::TSeersHut(const TObjectType& objType, TRawIStream* pIStream, int version)
+TSeersHut::TSeersHut(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TQuestLocation(objType)
 {
     if (version < MAP_FORMAT_SEER_QUEST_TYPES) {
-        signed char artifact;
+        i8 artifact;
         *pIStream >> artifact;
         if (artifact != eArtifactNone) {
             std::multiset<TArtifact> artifacts;
@@ -391,7 +391,7 @@ TSeersHut::TSeersHut(const TObjectType& objType, TRawIStream* pIStream, int vers
     }
     TRewardReader reader(pIStream, version);
     _m_pReward = reader.read();
-    signed char aReserved[kNumSeersHutReserved];
+    i8 aReserved[kNumSeersHutReserved];
     *pIStream >> aReserved;
 }
 
@@ -414,21 +414,21 @@ bool TSeersHut::isCustomized() const
     return TQuestLocation::isCustomized() || getPQuestReward() != NULL;
 }
 
-void TSeersHut::write(TRawOStream* pOStream, int version) const
+void TSeersHut::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     if (version < GAME_VERSION_AB) {
         const TQuestBringArtifacts* pQuest = static_cast<const TQuestBringArtifacts*>(getPQuest());
         if (pQuest != NULL)
-            *pOStream << static_cast<signed char>(*pQuest->getArtifacts().begin());
+            *pOStream << static_cast<i8>(*pQuest->getArtifacts().begin());
         else
-            *pOStream << static_cast<signed char>(eArtifactNone);
+            *pOStream << static_cast<i8>(eArtifactNone);
     } else {
         TQuestLocation::write(pOStream, version);
     }
     TRewardWriter writer(pOStream, version);
     writer.write(getPQuestReward());
-    signed char aReserved[kNumSeersHutReserved];
+    i8 aReserved[kNumSeersHutReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }

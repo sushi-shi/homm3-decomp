@@ -168,7 +168,7 @@ void leavePass(int id, hero* victor)
         return;
     store(FortGuard,id,2);
     int owner=victor->playerOwner;
-    long* res=gpGame->player[owner].resources;
+    i32* res=gpGame->player[owner].resources;
     r.funds[GOLD]=r.gold;
     for (i=0; i<7; ++i)
         if (res[i]<=INT_MAX-r.funds[i])

@@ -314,7 +314,7 @@ static void checkInteractions(bool data)
 
     hero* student = gpGame->GetHero(eHeroCuthbert);
     student->clear_spellbook();
-    long gold = 124;
+    i32 gold = 124;
     check(student->equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook) &&
           student->equip_artifact(type_artifact(eSpellMagicBolt), eArtifactSlotMisc1),
           "equip a spellbook and scroll");
@@ -465,7 +465,7 @@ static void checkSpecialActions()
     int machines = Era::machines(worker);
     worker->DestroySiegeWeaponArtifact(eCreatureBallista);
     int fee = akCreatureTypeTraits[eCreatureBallista].cost[GOLD] * 180 / 100;
-    long gold = gpGame->player[5].resources[GOLD];
+    i32 gold = gpGame->player[5].resources[GOLD];
     gpGame->player[5].resources[GOLD] = fee;
     check(!worker->IsWieldingArtifact(eArtifactBallista) && (machines & 1), "combat loses the deployed weapon");
     Era::repair(worker, machines, false);
@@ -756,8 +756,8 @@ static void checkEconomy()
     gpGame->sSetup.difficulty = 2;
     gpGame->sMapHeader.teamInfo[5] = 1;
     gpGame->sMapHeader.teamInfo[0] = 0;
-    long oldGold = p.resources[GOLD];
-    long playerGold = gpGame->player[0].resources[GOLD];
+    i32 oldGold = p.resources[GOLD];
+    i32 playerGold = gpGame->player[0].resources[GOLD];
     p.resources[GOLD] = 1001;
     Era::store(Era::Mithril, 5, 100);
     Era::treasury(home, 0, false);
@@ -892,8 +892,8 @@ static void checkMonsters()
     cell->extraInfo = 0;
     cell->objectIndex = eCreatureGoldGolem;
     cell->monster_info.qty = 4;
-    long& gold = gpGame->player[5].resources[GOLD];
-    long original = gold;
+    i32& gold = gpGame->player[5].resources[GOLD];
+    i32 original = gold;
     int reward = akCreatureTypeTraits[eCreatureGoldGolem].cost[GOLD] * 4 / 10;
     who->currMobility = 500;
     Era::encounter(who, cell, point, 4, Era::Won, false);
@@ -926,9 +926,9 @@ static void checkSites()
     cell->object_type_index = 9;
     cell->extraInfo = 0;
     cell->SetGarden(0, GOLD);
-    long& gold = gpGame->player[5].resources[GOLD];
-    long& gems = gpGame->player[5].resources[GEMS];
-    long initial = gold, startGems = gems;
+    i32& gold = gpGame->player[5].resources[GOLD];
+    i32& gems = gpGame->player[5].resources[GEMS];
+    i32 initial = gold, startGems = gems;
     check(Era::harvest(cell, 5, false) && gold == initial + 500 && !cell->GardenIsFull(),
           "garden collection");
     check(Era::harvest(cell, 5, false) && gold == initial + 500, "only one crop each week");
@@ -1086,7 +1086,7 @@ static void checkSites()
     memset(who->SSOrder, 0, sizeof(who->SSOrder));
     memset(who->SSLevel, 0, sizeof(who->SSLevel));
     cell->SetScholar(const_scholar_secondary_skill, TPrimarySkill(0), eSecSkillLogistics, eSpellNone);
-    long& purse = gpGame->player[0].resources[GOLD];
+    i32& purse = gpGame->player[0].resources[GOLD];
     initial = purse;
     purse = 499;
     check(Era::scholar(who, cell, false) == Era::Stay && purse == 499 &&
@@ -1312,7 +1312,7 @@ static void checkDragonTowns()
     builder->playerOwner = 0;
     builder->hero_class = eClassCleric;
     playerData& p = gpGame->player[0];
-    long balance[NUM_RESOURCES];
+    i32 balance[NUM_RESOURCES];
     for (i = 0; i < NUM_RESOURCES; ++i) {
         balance[i] = p.resources[i];
         p.resources[i] = 50;
@@ -1356,7 +1356,7 @@ static void checkBank()
 {
     playerData& p = gpGame->player[0];
     playerData& ai = gpGame->player[5];
-    long original[7], before[7];
+    i32 original[7], before[7];
     for (int i = 0; i < 7; ++i) {
         original[i] = p.resources[i];
         before[i] = ai.resources[i];
@@ -1398,7 +1398,7 @@ static void checkBank()
     check(Era::settle(0, WOOD, false) && Era::read(Era::Interest, WOOD) == 4, "large early payoff lowers rate");
     check(Era::remit(0, 5, SULFUR, 12) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
           "transfer one resource");
-    ai.resources[GEMS] = LONG_MAX;
+    ai.resources[GEMS] = INT_MAX;
     check(!Era::remit(0, 5, -1, 0) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
           "failed full transfer has no side effects");
     ai.resources[GEMS] = 0;
@@ -1822,7 +1822,7 @@ static void checkWarfare()
     check(who->TakeSS(eSecSkillFirstAid, 3) == 2 && who->numSSs == 2 &&
           who->GetNthSS(1) == eSecSkillEstates && !who->SSLevel[eSecSkillSiegeBallistics],
           "removing Warfare compacts subsequent slots");
-    long& gold = gpGame->player[5].resources[GOLD];
+    i32& gold = gpGame->player[5].resources[GOLD];
     int before = gold;
     gold = 500;
     check(Era::witchHut(who, eSecSkillFirstAid, false) && !gold && who->numSSs == 3 &&
@@ -1966,7 +1966,7 @@ static void checkLandmarks()
     int day = gpGame->day, week = gpGame->week, month = gpGame->month;
     gpGame->week = gpGame->month = 1;
     gpGame->day = 5;
-    long& gold = gpGame->player[5].resources[GOLD];
+    i32& gold = gpGame->player[5].resources[GOLD];
     int originalGold = gold;
     gold = 0;
     {
@@ -2089,7 +2089,7 @@ static void checkLandmarks()
     check(Era::read(Era::Coffer,entry) == 1, "set up an inscribed chest");
     Era::store(Era::CofferSeed,entry*8,50 << 16);
     Era::store(Era::CofferSeed,entry*8+1,0);
-    long& mercury = gpGame->player[5].resources[MERCURY];
+    i32& mercury = gpGame->player[5].resources[MERCURY];
     int originalMercury = mercury;
     check(Era::openChest(who,chest,coffer,false) && mercury == originalMercury+4 &&
           !Era::read(Era::Coffer,entry), "trade the two-unit chest for four mercury");
@@ -2775,7 +2775,7 @@ static void checkWeeklyGear()
     who->playerOwner = 0;
     who->heroArmy.Initialize();
     who->heroArmy.Add(eCreatureSkeleton,20,0);
-    long gold = gpGame->player[0].resources[GOLD];
+    i32 gold = gpGame->player[0].resources[GOLD];
     gpGame->player[0].resources[GOLD] = 0;
     check(who->equip_artifact(eArtifactDeadMansBoots,eArtifactSlotFeet) &&
           who->equip_artifact(eArtifactSurcoatOfCounterpoise,eArtifactSlotShoulders) &&
@@ -2795,10 +2795,10 @@ static void checkWeeklyGear()
     check(who->equip_artifact(eArtifactStatesmansMedal,eArtifactSlotNeck) &&
           who->equip_artifact(eArtifactAmbassadorsSash,eArtifactSlotShoulders) &&
           who->equip_artifact(eArtifactDiplomatsRing,eArtifactSlotRightRing), "three diplomacy items");
-    long strength = 300;
+    i32 strength = 300;
     check(Era::negotiate(who,strength)==3 && strength==900, "diplomacy applies to level and strength");
-    strength = LONG_MAX;
-    check(Era::negotiate(who,strength)==3 && strength==LONG_MAX, "diplomacy strength saturates");
+    strength = INT_MAX;
+    check(Era::negotiate(who,strength)==3 && strength==INT_MAX, "diplomacy strength saturates");
     if (Era::unitAvailable(eCreatureCommanderAttacker)) {
         Era::configureGear(false);
         int packed = Era::read(Era::GearSeed,1);
@@ -2988,11 +2988,11 @@ static void checkRosterAI()
             ++neutral;
             armyGroup offered(type, 20);
             type_AI_creature_swapper swapper;
-            long ordinary = swapper.get_swap_value(&leader, &offered, NULL, false);
-            long alliance = swapper.get_swap_value(&leader, &offered, NULL, true);
+            i32 ordinary = swapper.get_swap_value(&leader, &offered, NULL, false);
+            i32 alliance = swapper.get_swap_value(&leader, &offered, NULL, true);
             if (ordinary != alliance || offered.get_creature_total(type) != 20 ||
                 leader.heroArmy.get_creature_total(eCreaturePikeman) != 20) {
-                printf("Unexpected neutral swap for unit %d: %ld, %ld\n", id, ordinary, alliance);
+                printf("Unexpected neutral swap for unit %d: %d, %d\n", id, ordinary, alliance);
                 exchange = false;
             }
         }
@@ -3409,7 +3409,7 @@ static void checkBulkEngines()
     own.initialize(eHeroHalon);
     other.initialize(eHeroThorgrim);
     own.playerOwner = other.playerOwner = 0;
-    long saved = gpGame->player[0].resources[GOLD];
+    i32 saved = gpGame->player[0].resources[GOLD];
     gpGame->player[0].resources[GOLD] = 10000;
     town city;
     city.id = 9;
@@ -3493,8 +3493,8 @@ static void checkGarrisons()
           Era::passMine(21,hex) && hex==185,"grass fort layout");
     hero* winner=gpGame->GetHero(eHeroKyrre);
     winner->playerOwner=0;
-    long& gold=gpGame->player[0].resources[GOLD];
-    long previous[7];
+    i32& gold=gpGame->player[0].resources[GOLD];
+    i32 previous[7];
     memcpy(previous,gpGame->player[0].resources,sizeof(previous));
     gold=0;
     Era::leavePass(id,winner);
@@ -3516,8 +3516,8 @@ static void checkInvestment()
     city.playerOwner=5;
     city.garrisonHero=city.occupyingHero=eHeroNone;
     city.set_mask(bitNumber[HALL_CITY_ID] | bitNumber[DWELLING_0_ID] | bitNumber[DWELLING_0_UPG_ID]);
-    long* res=gpGame->player[5].resources;
-    long saved[7];
+    i32* res=gpGame->player[5].resources;
+    i32 saved[7];
     memcpy(saved,res,sizeof(saved));
     int date=gpGame->day;
     gpGame->day=2;
@@ -3571,8 +3571,8 @@ static void checkSpies()
     check(!Era::mission(&agent,Era::Report,0,false),"spy in transit for three days");
     gpGame->day=5;
     check(Era::mission(&agent,Era::Report,0,false),"infiltrated town can be inspected");
-    long& src=gpGame->player[1].resources[GOLD];
-    long& dst=gpGame->player[2].resources[GOLD];
+    i32& src=gpGame->player[1].resources[GOLD];
+    i32& dst=gpGame->player[2].resources[GOLD];
     int a=src,b=dst;
     src=10000;
     dst=0;
@@ -3842,8 +3842,8 @@ static void checkOptions()
     city.population[0]=4;
     city.population[8]=3;
     int marksman=gDwellingType[eTownCastle][8];
-    long* resources=gpGame->player[0].resources;
-    long saved[NUM_RESOURCES];
+    i32* resources=gpGame->player[0].resources;
+    i32 saved[NUM_RESOURCES];
     memcpy(saved,resources,sizeof(saved));
     memset(resources,0,sizeof(saved));
     resources[GOLD]=3*akCreatureTypeTraits[marksman].cost[GOLD]+2*akCreatureTypeTraits[eCreaturePikeman].cost[GOLD];
@@ -4507,8 +4507,8 @@ static void checkCareer()
     Era::nobleVisit(lead,city,false,false);
     // Sylvia's specialty adds 3% per level (25 * 1.60).
     check(city.population[0]==0 && city.population[7]==40,"Nobility fills the upgraded dwelling once per week");
-    long& gold=gpGame->player[5].resources[GOLD];
-    long balance=gold;
+    i32& gold=gpGame->player[5].resources[GOLD];
+    i32 balance=gold;
     gold=1000;
     Era::setCareerValue(3,Era::ActivePath,4);
     Era::setCareerValue(3,Era::ActiveLevel,5);
@@ -4563,7 +4563,7 @@ static void checkCareer()
               "Brute enters with the hero");
         army& enemy=battle.Armies[1][0];
         enemy.numTroops=0;
-        long before=gold;
+        i32 before=gold;
         for (i=0; i<5; ++i)
             Era::afterHit(&captain,&enemy,false,100,false);
         check(Era::careerValue(lead->id,Era::CommanderKills)==4 &&
@@ -4595,7 +4595,7 @@ static void checkCareer()
         check(!Era::careerValue(lead->id,Era::CommanderKills) && !Era::careerValue(lead->id,Era::CommanderPath),
               "A newly hired Commander has no inherited combat credit");
     }
-    long original[7];
+    i32 original[7];
     for (i=0; i<7; ++i) {
         original[i]=gpGame->player[5].resources[i];
         gpGame->player[5].resources[i]=i==6 ? 15000 : 5;
@@ -4705,8 +4705,8 @@ static void checkSkillLoot()
     memset(leader.SSOrder, 0, sizeof(leader.SSOrder));
     Era::resetCareer(leader.id);
     // Seed 6 picks ore. The original Estates trigger reads only the attacker.
-    long& ore = gpGame->player[leader.playerOwner].resources[ORE];
-    long previous = ore;
+    i32& ore = gpGame->player[leader.playerOwner].resources[ORE];
+    i32 previous = ore;
     Era::setRank(&leader, eSecSkillEstates, 1);
     check(survivors(leader, false) == 1 && ore == previous,
           "The defending winner does not earn the attacker's Estates reward");
@@ -4745,8 +4745,8 @@ static void checkDiplomacyOffer()
     leader.heroArmy.Add(eCreatureArchangel, 100, 0);
     Era::resetCareer(leader.id);
     Era::setRank(&leader, eSecSkillDiplomacy, 1);
-    long* resources = gpGame->player[leader.playerOwner].resources;
-    long gold = resources[GOLD], gems = resources[GEMS];
+    i32* resources = gpGame->player[leader.playerOwner].resources;
+    i32 gold = resources[GOLD], gems = resources[GEMS];
     const TCreatureTypeTraits& t = akCreatureTypeTraits[eCreatureArchangel];
     // Seed 6 passes the 20% roll and picks a two percent increase.
     // Leave one unit of each resource after paying for two archangels.
@@ -4855,8 +4855,8 @@ static void checkAdventurer()
     check(Era::supplyDistance(&traveler) == 0, "A supply upgrade alone grants no movement");
     traveler.GiveArtifact(type_artifact(eArtifactAmmoCart), false, false);
     check(Era::supplyDistance(&traveler) == 300, "The equipped supply cart grants 100 movement per rank");
-    long& gold = gpGame->player[traveler.playerOwner].resources[GOLD];
-    long previous = gold;
+    i32& gold = gpGame->player[traveler.playerOwner].resources[GOLD];
+    i32 previous = gold;
     gold = 0;
     traveler.GiveArtifact(type_artifact(eArtifactStatesmansMedal), false, false);
     Era::bankMedal(&traveler, false);
@@ -5352,7 +5352,7 @@ static void checkResearch()
         if (!h->IsWieldingArtifact(eArtifactSpellbook))
             h->GiveArtifact(type_artifact(eArtifactSpellbook),true,true);
         h->ForgetSpell(library);
-        long resources[7];
+        i32 resources[7];
         memcpy(resources,p.resources,sizeof(resources));
         for (int i=0;i<7;++i)
             p.resources[i]=2;
@@ -5413,7 +5413,7 @@ static void checkTownCommands()
     bool human=p.isHuman;
     bool local=p.isLocal;
     p.isHuman=p.isLocal=true;
-    long resources[7];
+    i32 resources[7];
     memcpy(resources,p.resources,sizeof(resources));
     memset(p.resources,0,sizeof(resources));
     hero* h=gpGame->GetHero(eHeroGem);
@@ -5587,7 +5587,7 @@ static void checkRepairs()
 
 class TestTownBudget : public type_AI_player {
 public:
-    long demand(int resource) const { return resource_demand[resource]; }
+    i32 demand(int resource) const { return resource_demand[resource]; }
 };
 
 static void checkDragonBudget()
@@ -5751,7 +5751,7 @@ int __cdecl main(int argc, char** argv)
     check(Era::allowTownless(), "townless rule");
     check(Era::learningStone(7) == 1600, "stone scaling");
 
-    gpGame->player[5].resources[GOLD] = LONG_MAX;
+    gpGame->player[5].resources[GOLD] = INT_MAX;
     Era::newGame();
     check(gpGame->player[0].resources[GOLD] == 50 &&
           gpGame->player[5].resources[WOOD] == 50, "overflow cancels the entire award");

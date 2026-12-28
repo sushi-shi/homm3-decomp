@@ -50,7 +50,7 @@ static void deal(hero* h)
     e.fortune = h->is_in_spellbook(eSpellFortune) || h->SpellIsAvailable(eSpellFortune);
     e.air = h->SSLevel[eSecSkillSchoolOfAirMagic];
     e.mana = h->mana;
-    long& gold = gpGame->player[h->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[h->playerOwner].resources[GOLD];
     e.gold = gold;
     e.movement = h->currMobility;
     e.roll = Random(1,100);

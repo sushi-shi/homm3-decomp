@@ -386,7 +386,7 @@ static bool inspectSave(const char* slot)
         printf("stock=");
         int i;
         for (i = 0; i < NUM_RESOURCES; ++i)
-            printf("%s%ld", i ? "," : "", gpCurPlayer->resources[i]);
+            printf("%s%d", i ? "," : "", gpCurPlayer->resources[i]);
         printf("\n");
         for (i = 0; i < gpCurPlayer->numHeroes; ++i) {
             const hero* h = gpGame->GetHero(gpCurPlayer->heroes[i]);
@@ -526,7 +526,7 @@ struct WoGSave {
         int expected = loading ? mark & ~MAP_EXTRA_MONSTER : mark;
         if (gbInCampaign || gpGame->get_current_turn() != turn || mapExtra[47] != expected ||
             gpCurPlayer != &gpGame->player[0] || gpCurPlayer->resources[GOLD] != gold) {
-            printf("turn %d/%d marker %u/%d gold %ld/%d campaign %d active %d\n",
+            printf("turn %d/%d marker %u/%d gold %d/%d campaign %d active %d\n",
                    gpGame->get_current_turn(), turn, unsigned(mapExtra[47]), expected,
                    gpGame->player[0].resources[GOLD], gold, int(gbInCampaign),
                    int(gpCurPlayer == &gpGame->player[0]));

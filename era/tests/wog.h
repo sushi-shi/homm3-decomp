@@ -474,8 +474,8 @@ static void checkWoGVisits()
     memset(own.SSLevel,0,sizeof(own.SSLevel));
     own.SetSS(eSecSkillLearning,eMasteryAdvanced);
     own.currMobility=500;
-    long& gold=gpGame->player[0].resources[GOLD];
-    long previous=gold;
+    i32& gold=gpGame->player[0].resources[GOLD];
+    i32 previous=gold;
     gold=1999;
     Era::Visit e={0};
     e.site=51;
@@ -543,11 +543,11 @@ static void checkWoGCave()
     check(Era::caveOffer(&own,&stall,location,offer,quote) && quote.item==0 &&
           quote.gold==9000 && strstr(quote.prompt,"9000") && Era::read(Era::CaveGoods,own.id*8)==3,
           "Level three shrine offers 3000 per item without consuming the cargo");
-    long& gold=gpGame->player[0].resources[GOLD];
-    long savedGold=gold;
-    gold=LONG_MAX-8999;
+    i32& gold=gpGame->player[0].resources[GOLD];
+    i32 savedGold=gold;
+    gold=INT_MAX-8999;
     Era::caveSale(&own,&stall,location,true);
-    check(gold==LONG_MAX-8999 && Era::read(Era::CaveGoods,own.id*8)==3,
+    check(gold==INT_MAX-8999 && Era::read(Era::CaveGoods,own.id*8)==3,
           "An overflowing cave sale leaves the treasury and goods untouched");
     gold=savedGold;
     Era::store(Era::CaveGoods,own.id*8,0);

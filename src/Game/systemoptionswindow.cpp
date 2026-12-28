@@ -32,7 +32,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
 
-    int i;
+    i32 i;
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
@@ -161,7 +161,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -248,20 +248,20 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
 TSystemOptionsWindow::~TSystemOptionsWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
 
 // The first six Help.txt entries describe the command buttons.
-int TSystemOptionsWindow::convertID2HelpID(int id) const
+i32 TSystemOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
     if (id >= MUSIC_VOLUME_0_ID && id <= ANIMATE_SPELLBOOK_ID)
         return id - 195;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case TMainMenu::MAIN_MENU_ID: helpID = 0; break;
     case TMainMenu::LOAD_GAME_ID: helpID = 1; break;
@@ -293,14 +293,14 @@ void TSystemOptionsWindow::DoModal()
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
 // remembers that something changed during the entire dialog.
-int TSystemOptionsWindow::WindowHandler(message& msg)
+i32 TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int i;
-    int save;
+    i32 i;
+    i32 save;
     bool exitFlag = false;
     PollSound();
 
@@ -309,7 +309,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
-            int helpID = convertID2HelpID(msg.codeY);
+            i32 helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -323,7 +323,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         {
         case widget::WIDGET_SELECT:
         {
-            int id = findWidget(msg.mouseX, msg.mouseY);
+            i32 id = findWidget(msg.mouseX, msg.mouseY);
             if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
                 button::click_sample)
             {

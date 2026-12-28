@@ -1,8 +1,10 @@
 #ifndef HOMM3_FONT_H
 #define HOMM3_FONT_H
 
+#include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "palette.h"
 #include "resource.h"
 
@@ -23,25 +25,25 @@ public:
         //     ^             ^
         //     pen           next pen
         struct myABC {
-            int abcA;
-            unsigned int abcB;
-            int abcC;
+            i32 abcA;
+            u32 abcB;
+            i32 abcC;
         };
 
-        unsigned char first;
-        unsigned char last;
-        unsigned char depth;
+        u8 first;
+        u8 last;
+        u8 depth;
         char xspace;
         char yspace;
         // Glyph row count (DrawCharacter's outer loop bound).
-        unsigned char height;
+        u8 height;
         // Signed vertical adjustment applied before clipping.
         char baseyoffset;
         char pad;
-        unsigned long numpal;
-        unsigned short* pal[MAXFONTPAL];
+        u32 numpal;
+        u16* pal[MAXFONTPAL];
         myABC abc[GLYPH_COUNT];
-        unsigned long Offset[GLYPH_COUNT];
+        u32 Offset[GLYPH_COUNT];
     };
     // Zero leaves the destination alone. Any nonzero value other than
     // solid selects the shadow color.
@@ -84,45 +86,45 @@ public:
 
 private:
     TPalette16 Palette;
-    unsigned char* Data;
-    int m_dataSize;  // Glyph data in bytes, excluding the file header.
+    u8* Data;
+    i32 m_dataSize;  // Glyph data in bytes, excluding the file header.
 
 public:
     font();
-    font(const char* name, const TFontSpec& fontspec, int dsize,
-         unsigned char* d);
+    font(const char* name, const TFontSpec& fontspec, i32 dsize,
+         u8* d);
     virtual ~font();
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
     void SetPalette(const TPalette16& new_palette);
-    void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
-    void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
+    void DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const;
+    void DrawString(const char* text, Bitmap16Bit* bitmap, i32 x, i32 y, TColor color);
     // The cursor is hidden unless the caller supplies a character position.
-    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y,
-                           int boxWidth, int boxHeight, font::TColor color_scheme,
-                           unsigned justification, int cursorPos = -1);
-    int LineLength(const char* str, int boxWidth) const;
-    int LineWidth(const char* text) const;
-    int LongestLineWidth(const char* str) const;
-    int LongestWrappedLineWidth(const char* str, int boxWidth) const;
-    int longest_word_length(const char* str) const;
-    int GetCharacterWidth(unsigned char currChar) const;
-    long get_string_width(const char* arg) const;
+    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
+                           i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                           u32 justification, i32 cursorPos = -1);
+    i32 LineLength(const char* str, i32 boxWidth) const;
+    i32 LineWidth(const char* text) const;
+    i32 LongestLineWidth(const char* str) const;
+    i32 LongestWrappedLineWidth(const char* str, i32 boxWidth) const;
+    i32 longest_word_length(const char* str) const;
+    i32 GetCharacterWidth(u8 currChar) const;
+    i32 get_string_width(const char* arg) const;
 
     const TPalette16& GetPalette() const { return Palette; }
 
-    void DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
-                    int clipX, int clipY, int clipWidth, int clipHeight,
+    void DrawCursor(Bitmap16Bit* bitmap, i32 x, i32 y, i32 color,
+                    i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight,
                     bool highlighted);
 
 private:
-    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
+    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos);
 
 public:
-    void wrap_text(const char* str, int boxWidth,
+    void wrap_text(const char* str, i32 boxWidth,
                    std::vector<std::string>& result);
 
 private:
-    int GetColor(font::TColor color_scheme, bool highlighted);
+    i32 GetColor(font::TColor color_scheme, bool highlighted);
 };
 
 extern font* smallFont;

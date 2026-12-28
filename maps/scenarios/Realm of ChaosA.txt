@@ -1,0 +1,106 @@
+at 0 0x14c
+victory standard
+
+at 0 0x14d
+loss standard
+
+at 0 0x186
+rumours {}
+
+# sign at 9, 7, 0
+at 0 0x1e552
+sign "Just below the frozen lands lies the gateway to the underworld.  Long live the forces of Light!"
+
+# monster at 36, 60, 0
+at 0 0x1f1b8
+monster 0 aggressive
+    message ""
+    artifact glyph_of_gallantry
+
+# monster at 48, 3, 0
+at 0 0x1f375
+monster 0 aggressive
+    message "You see them playing with a sparkling necklace and decide you want it for yourself."
+    artifact necklace_of_ocean_guidance
+
+# monster at 62, 28, 0
+at 0 0x1f805
+monster 0 aggressive
+    message ""
+    artifact skull_helmet
+
+# seer's hut at 36, 15, 0
+at 0 0x1fdd3
+seer
+    wants artifacts necklace_of_ocean_guidance
+    reward experience 1000
+
+# seer's hut at 53, 37, 0
+at 0 0x1fe2f
+seer
+    wants artifacts skull_helmet
+    reward experience 1000
+
+# sign at 57, 62, 0
+at 0 0x20274
+sign "This way for better troops."
+
+# seer's hut at 48, 70, 0
+at 0 0x2063c
+seer
+    wants artifacts glyph_of_gallantry
+    reward experience 1000
+
+# sign at 46, 34, 1
+at 0 0x223fa
+sign "Trespassers will be slain on sight!"
+
+# sign at 51, 65, 1
+at 0 0x22827
+sign "Beware of pesky do-gooders."
+
+# event at 9, 22, 1
+at 0 0x22a12
+event for all once
+    message "A great battle was fought on this ground.  A knight of great goodness fought hard, and lost against the dark forces of evil.  With his dying breath he cursed the darkness.  To this day the ground holds closely to the curse."
+
+# event at 23, 39, 1
+at 0 0x22e14
+event for all once
+    message "As you enter this area you come across the land that gives this magical green underworld it's power.  This is the source of Shangri-La's power."
+
+# sign at 18, 43, 1
+at 0 0x22ef6
+sign "500 gold piece fine for littering in Shangri-La."
+
+# event at 18, 38, 1
+at 0 0x2308a
+event for all once
+    message "An elf in a strange blue uniform pops out of the bushes just after you wipe guts off  your weapons.  He frowns sternly and says, \"You were warned not to litter in Shangri-La.  It takes quite a bit of work to keep this area beautiful.  That will be a  500 gold piece fine.\"  Sheepishly you pay him."
+    gives -500 gold
+
+# sign at 23, 43, 1
+at 0 0x23486
+sign "Welcome to Shangri-La."
+
+# monster at 63, 42, 1
+at 0 0x24776
+monster 0 aggressive
+    message ""
+    artifact bird_of_perception
+
+# seer's hut at 69, 52, 1
+at 0 0x25441
+seer
+    wants artifacts bird_of_perception
+    reward experience 1000
+
+at 0 0x27106
+timed_events {
+    event "Day 1 Good" day 1 for red, blue, tan humans
+        message "You have received word the Evil Lords of the land have teamed up and are out to destroy all of the Good Lords.  You have formed an alliance with the other Good Lords to protect yourself and rid the world of Evil."
+    event "Day 1 Neutral" day 1 for green, orange humans
+        message "You have found a comrade who would help you conquer the world's riches.  The Good and Evil Lords are at war and now is the perfect time to plunder the world!  Those silly Good and Evil Lords will never know what hit them!"
+    event "Day 1 Evil" day 1 for purple, teal, pink humans
+        message "For many years you and your two vile neighbors have argued over how to conquer the world. Two recent fatal \"accidents\" have caused the Evil Lord's successors to agree to your conquest plan.  Those Good fools will have no chance against your combined armies."
+}

@@ -1,15 +1,16 @@
 #ifndef HOMM3_BORDER_H
 #define HOMM3_BORDER_H
 
+#include "fixed_ints.h"
 #include "widget.h"
 
 class border : public widget {
 public:
-    border(int x, int y, int w, int h, int id, int style);
+    border(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style);
     border();
-    void initialize(int x, int y, int w, int h, int id, int style);
-    virtual int Main(message& msg);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style);
+    virtual i32 Main(message& msg);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
     // Main lets derived borders handle either mouse button.
     virtual bool handle_click(bool down_click,
@@ -20,10 +21,10 @@ public:
 // Fills the whole rectangle with one color.
 class coloredBorder : public border {
 public:
-    coloredBorder(int x, int y, int w, int h, int id, int color_, int style);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    coloredBorder(i32 x, i32 y, i32 w, i32 h, i32 id, i32 color_, i32 style);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
-    int color;
+    i32 color;
 };
 
 // Draws just the edge. A message can change its color or enable
@@ -32,12 +33,12 @@ class coloredBorderFrame : public border {
 public:
     // The game palette marks the selected skill, bonus or reward.
     enum { SELECTION_COLOR = 45 };
-    coloredBorderFrame(int x, int y, int w, int h, int id,
-                       int color_, int style);
-    virtual int Main(message& msg);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    coloredBorderFrame(i32 x, i32 y, i32 w, i32 h, i32 id,
+                       i32 color_, i32 style);
+    virtual i32 Main(message& msg);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
-    int color;
+    i32 color;
     bool colorize;
 };
 
@@ -55,17 +56,17 @@ class Bitmap816;
 class bitmapBorder : public border {
 public:
     Bitmap816* borderBitmap;
-    bitmapBorder(int x, int y, int w, int h, int id,
-                 const char* image, int style);
+    bitmapBorder(i32 x, i32 y, i32 w, i32 h, i32 id,
+                 const char* image, i32 style);
     virtual ~bitmapBorder();
     virtual void Draw() const;
-    virtual int GetRealHeight() const;
-    virtual int GetRealWidth() const;
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual int Main(message& msg);
+    virtual i32 GetRealHeight() const;
+    virtual i32 GetRealWidth() const;
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
+    virtual i32 Main(message& msg);
     void SetPalette(const char* palette_name);
     void SetImage(const char* bitmap_name);
-    void SetPlayerPaletteColors(int whichPlayer);
+    void SetPlayerPaletteColors(i32 whichPlayer);
 };
 
 class Bitmap16Bit;
@@ -74,15 +75,15 @@ class Bitmap16Bit;
 class bitmapBorder16 : public border {
 public:
     Bitmap16Bit* borderBitmap16;
-    bitmapBorder16(int x, int y, int w, int h, int id,
-                   const char* image, int style);
+    bitmapBorder16(i32 x, i32 y, i32 w, i32 h, i32 id,
+                   const char* image, i32 style);
     virtual ~bitmapBorder16();
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
     void Draw2() const;
-    virtual int GetRealWidth() const;
-    virtual int GetRealHeight() const;
-    virtual int Main(message& msg);
+    virtual i32 GetRealWidth() const;
+    virtual i32 GetRealHeight() const;
+    virtual i32 Main(message& msg);
     void SetImage(const char* bitmap_name);
 };
 

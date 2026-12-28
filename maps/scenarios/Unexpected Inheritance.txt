@@ -1,0 +1,169 @@
+at 0 0x14b
+victory standard
+
+at 0 0x14c
+loss standard
+
+at 0 0x196
+rumours {
+    rumour "Xanadu near Sanctuary" "If you have found a place of sanctuary, you are near the fabled Xanadu."
+    rumour "Xanadu near Sanctuary 2" "If you have found two places of sanctuary, you have passed the fabled Xanadu."
+    rumour "Scholars" "A group of Scholars are exploring the mountains to the NorthWest with a guide named Donner."
+}
+
+# seer's hut at 14, 36, 0
+at 0 0x18bea
+seer
+    wants artifacts hourglass_of_the_evil_hour
+    reward creatures 2 giant
+
+# seer's hut at 56, 34, 0
+at 0 0x18c11
+seer
+    wants artifacts spirit_of_oppression
+    reward creatures 2 green_dragon
+
+# sign at 37, 5, 0
+at 0 0x18ce2
+sign "Please Don't Feed the Monsters!"
+
+# sign at 71, 36, 0
+at 0 0x18d15
+sign "Big Bad Monsters Below.  Enter at own risk!"
+
+# sign at 32, 68, 0
+at 0 0x18d54
+sign "Warning, entering Magical Disaster Area."
+
+# sign at 0, 36, 0
+at 0 0x18d90
+sign "Hungry Monsters Below.  Don't forget your spellbook."
+
+# event at 37, 63, 0
+at 0 0x19659
+event for red, tan, green, orange, purple, teal, pink computers once
+    message "Your troops are ambushed by a scruffy looking group of monsters."
+    guards none, 25 swordsman, 20 archer, 10 crusader, 20 archer, 25 swordsman
+    gives 500 gold
+
+# event at 34, 10, 0
+at 0 0x1bead
+event for blue, tan, green, orange, purple, teal, pink computers once
+    message "Your troops are ambushed by a scruffy looking group of monsters."
+    guards none, 25 swordsman, 20 archer, 10 crusader, 20 archer, 25 swordsman
+    gives 500 gold
+
+# event at 40, 21, 0
+at 0 0x1bfea
+event for red, tan, green, orange, purple, teal, pink once
+    message "Ambush!  Strange troops charge out of the woods and attack!"
+    guards none, 10 master_gremlin, none, 5 master_gremlin, none, 10 master_gremlin
+    morale 1
+    luck 1
+
+# event at 63, 34, 0
+at 0 0x1c094
+event for red, tan, green, orange, purple, teal, pink once
+    message "Ambush!  Strange troops charge out of the woods and attack!"
+    guards none, 10 master_gremlin, none, 5 master_gremlin, none, 10 master_gremlin
+    morale 1
+    luck 1
+
+# event at 31, 67, 0
+at 0 0x1c13e
+event for all once
+    message "Ambush!  Strange troops rush out of the trees and attack!"
+    guards none, 4 wood_elf, none, 3 wood_elf, none, 4 wood_elf
+    morale 1
+    luck 1
+
+# event at 15, 61, 0
+at 0 0x1c1e6
+event for all once
+    message "Ambush!  Strange troops rush out of the trees and attack!"
+    guards none, 4 wood_elf, none, 3 wood_elf, none, 4 wood_elf
+    morale 1
+    luck 1
+
+# Pandora's box at 6, 6, 1
+at 0 0x1c8b3
+box
+    message "A pretty box, in a dreary cave, guarded by who knows what.  The skeletons nearby warn of danger.  Yet still, such a pretty, rich looking box.  Hmm..."
+    guards none, 20 crusader, none, 10 angel, none, 20 zealot
+    experience 4500
+    morale 1
+    primary 1 attack, 1 defense, 1 power, 1 knowledge
+
+# Pandora's box at 61, 64, 1
+at 0 0x1ca7d
+box
+    message "A gold encrusted box, in a dreary cave, guarded by who knows what.  The skeletons nearby warn of danger.  Yet still, such a pretty box, with just a hint of magic.  Hmm..."
+    guards none, 18 unicorn, none, 9 green_dragon, none, 18 silver_pegasus
+    experience 4500
+    morale 1
+    primary 1 attack, 1 defense, 1 power, 1 knowledge
+
+at 0 0x1dc50
+timed_events {
+    event "\"Black\" Box Message" day 33 for all humans
+        gives -100 gold
+        message "A wandering Bard stops by your castle and tells you a tale about a Pandora's box said to be located in this area.  The box is said to contain a great treasure and be guarded by powerful guardians.   You thank him for his tale and give him a generous gift when he leaves in the morning."
+    event "Intro" day 1 for all humans
+        message "This morning you surveyed your new estate.  Sure, the roof has a few leaks and the castle towers need new mortar, but it's yours.  To start the day, you ordered the cook to prepare you a hearty breakfast.  You noticed a few odd looks from your servants at this order.  Maybe the old Lord didn't eat breakfast?  You've got to find out your distant relative's name and how he died.  The old lawyer you inherited told you (you think), but he mumbles so much you couldn't understand more than one word in ten."
+    event "Food Taster" day 2 for all humans
+        message "At dawn you hung the cook and promoted old Cough-mumble-mumble, the lawyer, to personal food taster.  He didn't seem too thrilled with the honor.  He also seemed unhappy with the pair of personal guards you gave him to make sure he didn't wander off and get lost."
+    event "Intro (cont)" day 1 for all humans
+        message "Most of the way through breakfast the lawyer, Cough-mumble-mumble, showed up and mumbled your predecessor, old mumble Something-or-other, died of poison.  You are supposed to pronounce sentence on the cook today.  You spit out your mouthful of food and barely restrain yourself from lawyercide.  After a quick visit to the outhouse, where you toss the rest of your breakfast, you calmly tell Cough-mumble-mumble to give you all the details of Something-or-other's death.  You notice your hands around the lawyer's throat seemed to have cured his mumbling problem.\n\nAfter you calm down from breakfast, your Generals approach you.  They tell you that a patrol though to be lost in the underground managed to seize a castle down there."
+    event "Library map" day 8 for all humans
+        message "This morning you found an old map in the Library.  Your neighbor is located on the other side of a large mountain range.  According to your map, the mountains are impassable to an army but not to individuals and small groups."
+    event "Dispatch spies" day 11 for all humans
+        message "Last night you dispatched three spies to find out what your enemy is plotting."
+    event "Falling block" day 17 for all humans
+        message "A large block of stone fell from the castle tower today, narrowly missing you.  Maybe you should have sent those spies sooner."
+    event "Late message" day 18 for all humans
+        message "This afternoon you received an urgent message from your spies.  The enemy Lord has hired a gardener to push a loose crenellation on you.  You order your guards to question the gardeners.  They report one gardener has been missing since last night."
+    event "Masons" day 20 for all humans
+        gives -500 gold
+        message "You hired some masons today.  They are to repair all the mortar and loose stonework on your castle towers."
+    event "Council of war" day 23 for all humans
+        message "Earlier today, you held a council of war with your generals.  Your generals said the only invasion route to your enemy was underground.  You told them to open the invasion route as soon as possible."
+    event "Supply train raid" day 27 for all humans
+        gives 2 wood, 1 mercury, 1 ore, 1 sulfur, 1 crystal, 1 gems, 1275 gold
+        message "Your spies finally proved useful.  They made a deal with some bandits to raid your enemy's supply train.  They supplied information on the train and the bandits did the raid.  You even got a share of the supplies!"
+    event "Depot raid" day 38 for all humans
+        gives -3 wood, -2 mercury, -4 ore, -2 sulfur, -1 crystal, -1 gems, -2000 gold
+        message "One of you supply depots was raided last night.  Your troops are convinced it was not bandits that attacked the depot."
+    event "Chambermaid" day 42 for all humans
+        message "A special messager from your spies tells you they have found a chambermaid in your enemy's castle who hates the Lord.  For a safe place to live and a small sum of money she is willing to help your cause.  You laugh and rub you hands with glee.  You need to ponder how to use your newest agent effectively."
+    event "Snake" day 43 for all humans
+        gives -1 gems, -175 gold
+        message "After some thinking, you decide the best and most poetic use of your chambermaid is to have her put a poisonous snake in your enemy's chamberpot.  After she places the snake she can flee to your castle and safety.  You send the necessary orders to your spies along with some gold and gems for the maid."
+    event "Strange look" day 49 for all humans
+        message "After dinner you noticed the lawyer, Cough-mumble-mumble, seems to have lost a lot of weight.  You try to decide whether this is a good or bad thing for a food tester.  On impulse you tell him he can retire from food tasting after the war is won.  He gives you a strange look, which worries you."
+    event "Dorie" day 53 for all humans
+        message "Your chambermaid agent, Dorie, arrived today.  You told your Chamberlain to put her on the servant payroll at a generous salary.  She seem to think she was now one of your spies when you interviewed her.  After some thought, you told her to keep a close watch on your food taster, Cough-mumble-mumble.  She seemed delighted with her new orders."
+    event "Repeating Bandit raid" day 57 every 21 for all humans
+        gives 2 wood, 1 mercury, 2 ore, 1 sulfur, 1 crystal, 1 gems, 2500 gold
+        message "Your spies sent word of another successful \"bandit\" raid on your enemy's supply depot.  Your share of the raid arrived today."
+    event "Repeating Depot raid" day 66 every 21 for all humans
+        gives -7 wood, -3 mercury, -7 ore, -3 sulfur, -3 crystal, -3 gems, -3000 gold
+        message "Your supply depot was raided again last night.  You agree with your troops, your enemy was behind the raid, even if bandits carried it out."
+    event "Pillow" day 61 for all humans
+        message "After dinner you discovered your chamberpot had several scorpions in it.  Fortunately you were expecting something like that and had become very cautious about using it.  It was the snake under the pillow that almost got you.  Luckily, the snake decided the pillow was more dangerous than you were.  The guards caught one of the Chamberlain clerks trying to sneak out over the wall later that night.  You had him thrown in the dungeon.  Then you had the scorpions, a pillow, and the snake thrown in the cell with him."
+    event "Dorie whispers" day 63 for all humans
+        message "Early this morning your bemused Captain of the Guard woke you.  He said you had a \"secret\" visitor.  Your met your \"secret\" visitor in his quarters.  It turned out to be Dorie, chambermaid agent at large.  She said she was certain the food taster was up to \"No Good,\" but she hadn't been able to catch him at \"Anything.\"  She thought he might be passing notes in the tavern, but she couldn't get close enough to tell without being noticed.  She needed to recruit a couple of stable lads to keep a closer watch on Cough-mumble-mumble (and wasn't that a clever nickname), if you didn't mind.  You were amazed.  You hadn't realized it was possible to talk that fast while whispering.  Suppressing you laughter, you gave her the permission she wanted and went back to bed."
+    event "Imminent assassination" day 69 for all humans
+        message "An urgent message arrived from your spies at lunchtime.  They think another attempt on your life is imminent.  After a few seconds thought, you decide now would be an excellent time for a surprise inspection of the guards at your supply depot.  Before you leave, you warn the Captain of the Guard there may be some trouble in the next few days and to keep the men alert."
+    event "Bush killer" day 72 for all humans
+        message "The surprise inspection was a great success.  The depot guards seemed alert and well trained.  They seem surprised when you decided to spend a few days with them.  Morale seemed to improve, once they found you were staying in the barracks with the guards.  The second night there was a bandit raid.  It was a dark, confusing, fight but the bandits were driven off.  The guards seem greatly cheered by your presence, not that you did anything more than swing at half-seen shapes not in guard uniforms.  You don't think you hit any bandits but you certainly killed a bush or two."
+    event "Exploding chair" day 76 for all humans
+        message "You arrived back at your castle this afternoon.  Apparently there was some excitement while your were away.  Your chair in the Great Hall exploded the morning after you left on your surprise inspection.  You usually spend some time each morning in the Great Hall listening to petitions and reports from various bureaucrats.  You send word to you spies set up a retaliatory assassination attempt on your enemy, preferably one that goes \"BANG\"."
+    event "Dead bed" day 77 for all humans
+        message "You were awoken around midnight by a loud scream outside your door.  You leaped out of bed, grabbed your sword and ran towards the door.  Then you really woke up, turned and hid behind your chest of drawers.  The door to the room shuddered a few times, then burst open.  Masked men came charging into your room and proceeded to hack the bed, sheets, pillows, blankets, spread and bed curtains to pieces.  While they were killing the bed, you tiptoed out of the room, past the wounded guard by the door, and ran for the nearest guardroom.  From there you had the guard turn out and attack the assassins.  At the end of the night the score was one bed for them, seven assassins for you."
+    event "Another meeting with Dorie" day 79 for all humans
+        message "Shortly before dawn the Captain of the Guard awakened you.  Dorie, the chambermaid spy, had information for you in his quarters.  As soon as you arrived, Dorie began to speed whisper her report.  Cough-mumble-mumble, the food taster and lawyer, \"Was\" the enemy spymaster.  He was the \"One\" responsible for all the \"Assassinations\".  He was running his \"Operation\" from his secret headquarters located in the castle \"Outhouse\".  You had to sit down after hearing this news.  What idiot would run a spy operation from an outhouse?  After pondering this question for a moment, you ordered the Captain to get some guards and come with you to arrest Cough-mumble-mumble.  "
+    event "Outhouse" day 79 for all humans
+        message "The food taster was just leaving his room when you showed up with the Captain, guards, and a heavily cloaked Dorie.  One look at your group was enough.  He took off running for his headquarters with everyone in hot pursuit.  He made it to the outhouse before anyone else and slammed and locked the old rickety door.  The four guards with you tried to break the door down, but instead knocked the whole outhouse over. His sanctuary gone, Cough-mumble-mumble sprang at you and tried to strangle you.  The Captain knocked him off of you then Dorie tripped him and old Cough-mumble-mumble fell down the shaft of the pit toilet and drowned before anyone could fish him out.  Thus ended the saga of Cough-mumble-mumble.  What was his name anyway?"
+    event "Embarrassing responsibly" day 84 for all humans
+        message "Day 84\nAn embarrassed messager left a note for you last night and then fled.  Apparently you were responsible for a plot where several not very bright Ogres attacked your enemy while he was eating lunch in a tavern.  They ran at his table screaming \"BANG, BANG, BANG\" at the top of their lungs.  They apparently destroyed the table and most of the tavern, but you enemy managed to escape out one of the windows.  You send a polite note to your spies telling them NOT to use anymore ogres.  You tell them just stick to the bandits."
+}

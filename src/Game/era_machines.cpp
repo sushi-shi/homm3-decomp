@@ -192,7 +192,7 @@ static bool offer(hero* h, int index, town* city, int key, bool ai, bool built)
         return false;
     int day = gpGame->get_current_turn();
     int week = (day-1)/7+1;
-    long& gold = gpGame->player[h->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[h->playerOwner].resources[GOLD];
     const TCreatureTypeTraits& unit = creatureTable[s_type[index]];
     int n = machineAmount(h,index);
     int used = city && read(WorkshopDay,city->id)==day ? read(WorkshopCount,city->id) : 0;

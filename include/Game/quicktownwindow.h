@@ -1,6 +1,7 @@
 #ifndef HOMM3_QUICKTOWNWINDOW_H
 #define HOMM3_QUICKTOWNWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 class town;
@@ -19,7 +20,7 @@ public:
     TQuickTownWindow(const town* thisTown, TViewLevel view_level);
     TQuickTownWindow(const garrison* this_garrison, TViewLevel view_level);
     virtual ~TQuickTownWindow();
-    void center(long new_x, long new_y);
+    void center(i32 new_x, i32 new_y);
     void QuickWindowWait();
     void initialize_army_display(const armyGroup& army_group,
                                  TViewLevel view_level);

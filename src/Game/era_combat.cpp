@@ -517,7 +517,7 @@ void repair(hero* who, int before, bool human)
         return;
     int lost = before & ~machines(who);
     const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     for (int i = 0; i < 4; ++i) {
         if (!(lost & (1 << i)))
             continue;

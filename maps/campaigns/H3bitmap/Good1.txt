@@ -1,0 +1,201 @@
+# map 0
+at campaign 0xc4
+scenario
+    colour blue
+    difficulty easy
+    region "Queen Catherine has departed to elicit military support from King Gavin Magnus of Bracada. Other generals are fanning through the region. Establish a base of operations, rally local militia, determine the extent of the Nighon occupation, and find their invasion route."
+    prologue video 0 music 4 "Our initial landing has captured a devastated outpost.  Information is scarce and unreliable at best.  Neighboring citizens have fled their villages.  Remaining survivors tell conflicting stories.  Evidence points to a Nighon invasion.  Rally local militia and train them quickly.  Destroy all hostile forces you encounter.  Assume the worst.  Assume we are at war."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 14 pikeman for strongest_hero
+        resource 5 rare_resources
+        artifact first_aid_tent for strongest_hero
+    }
+
+# map 1
+at campaign 0x399
+scenario
+    after 0
+    colour blue
+    difficulty normal
+    region "Reports of Angels near the town of Fair Feather deserve our investigation. If the rumors are true, then we must ensure the safety of this town, and perhaps convince the Angels to ally with us."
+    prologue video 1 music 3 "Pressing toward Erathia\x92s capitol of Steadwick, we have encountered peasants talking of Fair Feather, a town to the north. Though surrounded, it has withstood the Nighon invasion.  Reports are unconfirmed, but these peasants believe 'angels' watch over the town.  Angels have been spotted in Erathia before. During the Kreegan infestation, scattered reports told of winged beings massacring large Kreegan forces. Either the angels have returned, or they never left. How long Fair Feather can last against the Nighon and Kreegan onslaught is unknown.  If Fair Feather falls, a potential ally may be lost."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 1 angel for strongest_hero
+        creatures 3 zealot for strongest_hero
+        scroll prayer for strongest_hero
+    }
+
+# map 2
+at campaign 0x710
+scenario
+    after 1
+    colour blue
+    difficulty normal
+    region "The region of Griffin Cliff, the annual breeding grounds from which nearly all of Erathia's Griffin population comes from, is currently under the control of the combined Nighon and Kreegan forces. Generations ago, the Griffins were key to building Erathia, and today they are key to reclaiming it."
+    prologue video 2 music 0 "Each year, griffins from around the world migrate to Griffin Cliff.  Armies of King Gryphonheart the First tamed the griffins and trained them for war. With these great beasts, King Gryphonheart unified the divergent human colonies and formed Erathia. King Gryphonheart felt the land\x92s native griffins were key to any Erathian war. To secure Steadwick, we need the griffins."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact golden_bow for strongest_hero
+        artifact lions_shield_of_courage for strongest_hero
+        artifact endless_sack_of_gold for strongest_hero
+    }
+
+at 0 0x16f
+victory capture_town at 33, 35, 1
+
+at 0 0x175
+loss standard
+
+at 0 0x1bf
+rumours {
+    rumour "Imprisoned Erathian Heroes" "Before the Nighon Overlords invaded, this region was protected by some of Erathia's finest heroes. No one knows where they have gone."
+    rumour "Is it true Queen Catherine has returned to Erathia?" "Is it true Queen Catherine has returned to Erathia?"
+    rumour "The Knight Gier" "I have heard the knight, Gier, is being held prisoner northwest of Mirham."
+    rumour "Whirlpools" "Debris from many ships orbit ocean whirlpools. Surviving captains consider themselves stronger for suffering the ordeal. However, the crew many think otherwise."
+    rumour "Thanks for the Rescue" "Many thanks for rescuing our city."
+    rumour "Nighon occupation" "Many cities in this region are still under Nighon occupation."
+    rumour "Contact with Steadwick" "Have you heard any news from Steadwick?"
+    rumour "Has Steadwick fallen?" "Has Steadwick fallen? Is our nation's capitol under Nighon occupation?"
+    rumour "How much of Erathia has fallen?" "Is it true more than half of Erathia has fallen to Nighon, Krewlod, and Tatalia?"
+    rumour "Eeofol and Nighon are working together" "We have seen dungeon dwellers and devils. Eeofol must be allied with Nighon."
+    rumour "King Gryphonheart: murdered" "Enroth may not have heard. King Gryphonheart did not die of natural causes."
+    rumour "King Gryphonheart: poisoned" "I have heard King Gryphonheart died from poison in his food."
+    rumour "Griffin Tower north of Caryatid" "There is a Griffin Tower north of Caryatid. It was one of the first targets of the invasion."
+    rumour "Guardhouse north of Caryatid" "I have a relative who was training to be a Pikeman in the Guardhouse north of Caryatid. I pray he survived the invasion."
+    rumour "Archer's Tower northeast of Plinth" "I heard the Archer's Tower northeast of Plinth fell easily to a horde of Troglodytes."
+    rumour "Monastery northwest of Mirham" "Though we haven't heard from the Monastery northwest of Mirham, it is known enemy reinforcements were recently sent to their location."
+    rumour "Barracks southwest of Trailia" "Some of the best Swordsmen in Erathia are trained in the Barracks southwest of Trailia."
+    rumour "Hut of the Magi" "East of Mirham in a large hut lives a magi. One of the local heroes told me he 'keeps an eye' on troop movements over the western mountain line in Bracada."
+    rumour "Bracada Mountain Range" "Being from Enroth, you should know the western mountain range is the border shared between our region and the nation of Bracada."
+    rumour "Invasion: They came without warning" "There was no warning. During the night, we found ourselves surrounded by dungeon dwellers and devils. Some believe the armies were part of a 'mass teleport'."
+    rumour "Invasion: Where did they come from" "Nighon is across the ocean, but we haven't seen any boats."
+    rumour "Creature Generator: Pikemen_Mirham" "West of Mirham is a Guardhouse where new recruits to the Erathian military receive their initial training."
+}
+
+# sign at 26, 41, 0
+at 0 0x1be1b
+sign "Plinth: Southwest.   Mirham: Northeast."
+
+# sign at 41, 23, 0
+at 0 0x1be56
+sign "Trailia: Northeast.  Mirham: Southwest."
+
+# sign at 48, 35, 0
+at 0 0x1be91
+sign "Mirham: west.  Caryatid: Follow the mountains east, then south."
+
+# event at 18, 35, 0
+at 0 0x1d0ba
+event for all computers once
+    message "Having defeated the Troglodytes, your men free the Guardhouse.  Within, the occupying Pikemen are eager to fight at your side."
+
+# town at 35, 35, 1
+at 0 0x1d1e3
+town_events {
+    event "Computer Timber Supplies" day 1 every 7 for blue, tan, green, orange, purple, teal, pink humans
+        gives 14 wood
+        message "A caravan from the surface arrives with your weekly wood supplies."
+}
+
+at 0 0x1e57a
+timed_events {
+    event "Story Background, pt1" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "From Catherine Ironfist, Queen of Enroth: \"General, our initial landing shows evidence of an invasion by the Dungeon Overlords of Nighon.\""
+    event "Story Background, pt2" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "\"These people have been under Nighon military rule for the past thirty days. We assume the adjacent towns of Plinth, Mirham, and Trailia are also under Nighon or Eeofol occupation.\""
+    event "Story Background, pt3" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "\"Other generals are fanning through the region to determine the extent of the territorial violation. For this area, your goal is simple. Establish a base of operations, rally local militia, determine the extent of the Nighon occupation, and find their invasion route.\""
+    event "Story Background, pt4" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "\"If you can secure their main base of operations, we will be able to quickly eliminate any remaining forces. Good luck.\""
+    event "Recon: Mirham" day 2 for red, blue, green, orange, purple, teal, pink humans
+        message "Returning from Mirham, a scout enters the Caryatid courtyard and reports, \"Mirham is under occupation by Eeofol and Nighon troops.\""
+    event "Recon: Plinth" day 4 for red, blue, green, orange, purple, teal, pink humans
+        message "One of your aids approaches and hands you a scroll, mentioning that the scout who just delivered it was suffering from numerous injuries. You unfurl and read the scroll: \"Plinth is occupied by Eeofol's troops.\""
+    event "Recon: Trailia" day 6 for red, blue, green, orange, purple, teal, pink humans
+        message "Leading his griffin mount, a scout bearing the cuts of arrows and harpy scratches, approaches, kneels, and delivers his report, \"General, Trailia is under the strong hand of Nighon monsters.\""
+}
+
+at 1 0x179
+victory standard
+
+at 1 0x17a
+loss standard
+
+at 1 0x1c4
+rumours {}
+
+# seer's hut at 23, 11, 0
+at 1 0x892f
+seer
+    wants artifacts angel_wings
+    reward creatures 10 angel
+
+at 1 0xa104
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "We must reach Fair Feather before the Nighon and Eeofol forces.  If we can show our support, then we should be able to convince the angels to help us in reclaiming Erathia.  We must secure this area before we can move on to Steadwick."
+    event "News" day 3 for all humans
+        message "Scouts report that there are several cave entrances in the area. It is likely that we will find several Nighon or Eeofol fortifications hidden below ground."
+}
+
+at 2 0xc7
+victory all_dwellings
+
+at 2 0xca
+loss standard
+
+at 2 0x11c
+rumours {
+    rumour "Steadwick" "I have heard that Steadwick has been attacked by Devils!"
+    rumour "Refugees" "There have been many refugees fleeing the east.  Most travel toward the safety of Steadwick."
+}
+
+# seer's hut at 20, 62, 0
+at 2 0x17fbb
+seer
+    wants artifacts bird_of_perception
+    reward skill expert eagle_eye
+
+# seer's hut at 43, 59, 0
+at 2 0x180e9
+seer
+    wants artifacts ladybird_of_luck
+    reward creatures 50 griffin
+
+# sign at 37, 64, 0
+at 2 0x18f68
+sign "Ye Old Griffin Road"
+
+# event at 29, 8, 0
+at 2 0x1927f
+event for red, blue, green, purple, teal, pink
+    message "Looks like an avalanche has blocked this pass."
+
+# event at 46, 23, 0
+at 2 0x1a152
+event for red, blue, green, purple, teal, pink once
+    message "One of your soldiers suddenly cries out, \"Ambush!\" You have just enough time to draw your weapons."
+    guards 50 familiar, 50 infernal_troglodyte, 30 harpy_hag, 30 magog, 20 cerberus, 20 evil_eye, 5 efreet_sultan
+    gives 1500 gold
+
+# event at 25, 23, 0
+at 2 0x1a223
+event for red, blue, green, purple, teal, pink once
+    message "One of your soldiers suddenly cries out, \"Ambush!\" You have just enough time to draw your weapons."
+    guards 50 familiar, 50 infernal_troglodyte, 30 harpy_hag, 30 magog, 20 cerberus, 20 evil_eye, 5 scorpicore
+    gives 1500 gold
+
+at 2 0x1e587
+timed_events {
+    event "Bonus wood." day 5 every 5 for blue, green, orange, purple, teal, pink humans computers
+        gives 10 wood
+        message "Wood for the dungeon overlords war effort"
+    event "Intro part 1" day 1 for all humans
+        message "The region of Griffin Cliff, the annual breeding grounds from which nearly all of Erathia's Griffin population comes from, is currently under the control of the combined Nighon and Kreegan forces. Generations ago, the Griffins were key to building Erathia, and today they are key to reclaiming it."
+    event "Intro part 2" day 1 for all humans
+        message "Nighon and Kreegan infestation in this area is significant, but we must free the Griffins who are currently being forced to serve them. We have received reports that the capitol city of Steadwick is under siege. Should it fall, we will need the assistance of the Griffins."
+    event "Intro part 3" day 1 for all humans
+        message "Seek out the Griffin Towers to the north. We must free them all before we can press on toward Steadwick. Good luck."
+}

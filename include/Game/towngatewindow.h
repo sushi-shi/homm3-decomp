@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class TTownGateWindow : public CAdvPopup {
@@ -28,20 +29,20 @@ public:
 
     TTownGateWindow(bool _adventure_spell);
     virtual ~TTownGateWindow();
-    void AddTown(int new_town);
+    void AddTown(i32 new_town);
     using CAdvPopup::DoModal;
     void DoModal();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
-    static void TownGateSliderCallback(int state, heroWindow* parent_window);
+    static void TownGateSliderCallback(i32 state, heroWindow* parent_window);
     void UpdateTownLocators();
-    void UpdateTownLocator(int i);
+    void UpdateTownLocator(i32 i);
 
-    typedef std::vector<int> TownVector;
+    typedef std::vector<i32> TownVector;
     TownVector Towns;
-    int topTown;
-    int selectedTown;
+    i32 topTown;
+    i32 selectedTown;
     bool adventure_spell;
 };
 

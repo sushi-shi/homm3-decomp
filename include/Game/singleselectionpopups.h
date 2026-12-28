@@ -1,6 +1,7 @@
 #ifndef HOMM3_SINGLESELECTIONPOPUPS_H
 #define HOMM3_SINGLESELECTIONPOPUPS_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 
 #include "dialogbox.h"
@@ -21,7 +22,7 @@ class CSingleSelPopup : public TDialogBox {
 public:
     bool m_gameMode;
 
-    CSingleSelPopup(int type, bool newGameMode)
+    CSingleSelPopup(i32 type, bool newGameMode)
         : TDialogBox(type)
     {
         m_gameMode = newGameMode;
@@ -34,7 +35,7 @@ public:
         AddWidget(w, APPEND_PRIORITY);
     }
 
-    virtual int handle_message(message& msg)
+    virtual i32 handle_message(message& msg)
     {
         switch (msg.id) {
         case MESSAGE_RIGHT_BUTTON_UP:
@@ -53,7 +54,7 @@ public:
     }
 
     // Save the original codeY before forwarding the close message.
-    int ExitDialog(message& msg)
+    i32 ExitDialog(message& msg)
     {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = msg.codeY;
@@ -66,10 +67,10 @@ public:
 // A hit target over artwork drawn by the parent window.
 class CHotspotWidget : public widget {
 public:
-    CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId);
-    virtual int Main(message& msg);
+    CHotspotWidget(i32 xPos, i32 yPos, i32 w, i32 h, i32 widgetId);
+    virtual i32 Main(message& msg);
 
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const {}
 
     virtual void Draw() const {}
 };
@@ -77,7 +78,7 @@ public:
 class CBonusDlg : public CSingleSelPopup {
 public:
     CBonusDlg(bool newGameMode);
-    bool CreateWin(const char* title, CSprite* sprite, int frame,
+    bool CreateWin(const char* title, CSprite* sprite, i32 frame,
                    const char* botTitle, const char* description);
     bool CreateWin(const char* title, Bitmap816* pImage,
                    const char* botTitle, const char* description);
@@ -87,29 +88,29 @@ class CHeroDlg : public CSingleSelPopup {
 public:
     CHeroDlg(bool newGameMode);
     bool CreateWin(Bitmap816* heroPick, const char* heroName,
-                   CSprite* specialtyIcon, int frame,
+                   CSprite* specialtyIcon, i32 frame,
                    const char* specialtyName, const char* desc);
 };
 
 class CTownDlg : public CSingleSelPopup {
 public:
     CTownDlg(bool newGameMode);
-    bool CreateWin(CSprite* town, int frame, TTownType townType);
+    bool CreateWin(CSprite* town, i32 frame, TTownType townType);
 };
 
 // Teams are numbered by the first active player on each team.
 // Each mask uses the original player colors as bit positions.
 class CTeamAlignmentDlg : public CSingleSelPopup {
 public:
-    int teams[kNumPlayers];
-    int teamCount;
+    i32 teams[kNumPlayers];
+    i32 teamCount;
 
     CTeamAlignmentDlg(bool newGameMode);
     bool CreateWin();
 
 protected:
     void GetTeams();
-    int CountNumPlayers(int teamNbr);
+    i32 CountNumPlayers(i32 teamNbr);
 };
 
 #endif

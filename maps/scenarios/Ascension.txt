@@ -1,0 +1,45 @@
+at 0 0x115
+victory standard
+
+at 0 0x116
+loss standard
+
+at 0 0x147
+rumours {}
+
+# resource at 5, 32, 0
+at 0 0xf06c
+resource 0
+    message ""
+    guards none, none, 2 green_dragon
+
+# sign at 13, 42, 0
+at 0 0xf0ab
+sign "No Fishing"
+
+# artifact at 29, 14, 0
+at 0 0xf5e8
+artifact
+    message ""
+    guards 10 halberdier, none, none, none, 14 pikeman
+
+# artifact at 50, 6, 0
+at 0 0xf7b2
+artifact
+    message ""
+    guards 10 archer, 10 archer, 10 archer, 10 archer, 10 archer, 10 archer, 6 griffin
+
+# artifact at 42, 5, 0
+at 0 0xf7dd
+artifact
+    message ""
+    guards none, none, none, 8 marksman, 8 marksman, 20 pikeman
+
+# artifact at 20, 8, 0
+at 0 0x11d6b
+artifact
+    message ""
+    guards 30 archer
+
+at 0 0x11f9a
+timed_events {}

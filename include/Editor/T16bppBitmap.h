@@ -19,6 +19,7 @@
 
 #include <string.h>
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 template <class TPixel>
@@ -35,26 +36,26 @@ public:
 
     virtual TBitmapBase& operator=(const TBitmapBase& other);
 
-    unsigned int getWidth() const { return _m_width; }
-    unsigned int getHeight() const { return _m_height; }
-    unsigned int getPitch() const { return _m_pitch; }
+    u32 getWidth() const { return _m_width; }
+    u32 getHeight() const { return _m_height; }
+    u32 getPitch() const { return _m_pitch; }
     TPixel* getPixels() { return _m_pPixels; }
     // The first pixel of row y.
-    TPixel* getLine(int y) { return (TPixel*)((unsigned char*)_m_pPixels + y * _m_pitch); }
+    TPixel* getLine(i32 y) { return (TPixel*)((u8*)_m_pPixels + y * _m_pitch); }
 
-    void create(unsigned int width, unsigned int height);
+    void create(u32 width, u32 height);
     void destroy();
-    void copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
-              unsigned int width, unsigned int height, unsigned char flags);
+    void copy(i32 x, i32 y, const TBitmapBase& src, i32 srcX, i32 srcY,
+              u32 width, u32 height, u8 flags);
 
-    virtual TPixel* allocate(unsigned int width, unsigned int height) = 0;
+    virtual TPixel* allocate(u32 width, u32 height) = 0;
     virtual void free(TPixel* pPixels) = 0;
-    virtual unsigned int computePitch(unsigned int width) const = 0;
+    virtual u32 computePitch(u32 width) const = 0;
 
 protected:
-    unsigned int _m_width;
-    unsigned int _m_height;
-    unsigned int _m_pitch;
+    u32 _m_width;
+    u32 _m_height;
+    u32 _m_pitch;
     TPixel* _m_pPixels;
 };
 
@@ -78,7 +79,7 @@ TBitmapBase<TPixel>& TBitmapBase<TPixel>::operator=(const TBitmapBase& other)
 }
 
 template <class TPixel>
-void TBitmapBase<TPixel>::create(unsigned int width, unsigned int height)
+void TBitmapBase<TPixel>::create(u32 width, u32 height)
 {
     if (_m_pPixels != NULL) {
         free(_m_pPixels);
@@ -109,12 +110,12 @@ void TBitmapBase<TPixel>::destroy()
 // Nothing is clipped. A vertical flip reads the source rows from the
 // block's bottom up; a horizontal one writes each row's pixels in reverse.
 template <class TPixel>
-void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, int srcY,
-                               unsigned int width, unsigned int height, unsigned char flags)
+void TBitmapBase<TPixel>::copy(i32 x, i32 y, const TBitmapBase& src, i32 srcX, i32 srcY,
+                               u32 width, u32 height, u8 flags)
 {
     if (!(flags & kFlipVertical)) {
-        unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
-        const unsigned char* pSrc = (const unsigned char*)src._m_pPixels + srcY * src._m_pitch
+        u8* pDest = (u8*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
+        const u8* pSrc = (const u8*)src._m_pPixels + srcY * src._m_pitch
                                     + srcX * sizeof(TPixel);
         if (!(flags & kFlipHorizontal)) {
             while (height-- > 0) {
@@ -125,7 +126,7 @@ void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, i
         } else {
             while (height-- > 0) {
                 TPixel* pDestPixel = (TPixel*)pDest;
-                unsigned int i = width;
+                u32 i = width;
                 while (i-- > 0)
                     *pDestPixel++ = ((const TPixel*)pSrc)[i];
                 pDest += _m_pitch;
@@ -133,8 +134,8 @@ void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, i
             }
         }
     } else {
-        unsigned char* pDest = (unsigned char*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
-        const unsigned char* pSrc = (const unsigned char*)src._m_pPixels
+        u8* pDest = (u8*)_m_pPixels + y * _m_pitch + x * sizeof(TPixel);
+        const u8* pSrc = (const u8*)src._m_pPixels
                                     + (srcY + height - 1) * src._m_pitch + srcX * sizeof(TPixel);
         if (!(flags & kFlipHorizontal)) {
             while (height-- > 0) {
@@ -145,7 +146,7 @@ void TBitmapBase<TPixel>::copy(int x, int y, const TBitmapBase& src, int srcX, i
         } else {
             while (height-- > 0) {
                 TPixel* pDestPixel = (TPixel*)pDest;
-                unsigned int i = width;
+                u32 i = width;
                 while (i-- > 0)
                     *pDestPixel++ = ((const TPixel*)pSrc)[i];
                 pDest += _m_pitch;
@@ -162,11 +163,11 @@ public:
     virtual ~TBitmap();
 
     // Rows of whole pixels padded to a multiple of four bytes.
-    static unsigned int _alignedPitch(unsigned int width) { return (width * sizeof(TPixel) + 3) & ~3; }
+    static u32 _alignedPitch(u32 width) { return (width * sizeof(TPixel) + 3) & ~3; }
 
-    virtual TPixel* allocate(unsigned int width, unsigned int height);
+    virtual TPixel* allocate(u32 width, u32 height);
     virtual void free(TPixel* pPixels);
-    virtual unsigned int computePitch(unsigned int width) const;
+    virtual u32 computePitch(u32 width) const;
 };
 
 template <class TPixel, class TPaletteIndex>
@@ -176,7 +177,7 @@ TBitmap<TPixel, TPaletteIndex>::~TBitmap()
 }
 
 template <class TPixel, class TPaletteIndex>
-TPixel* TBitmap<TPixel, TPaletteIndex>::allocate(unsigned int width, unsigned int height)
+TPixel* TBitmap<TPixel, TPaletteIndex>::allocate(u32 width, u32 height)
 {
     TPixel* pPixels = static_cast<TPixel*>(operator new(_alignedPitch(width) * height));
     if (pPixels == NULL)
@@ -191,7 +192,7 @@ void TBitmap<TPixel, TPaletteIndex>::free(TPixel* pPixels)
 }
 
 template <class TPixel, class TPaletteIndex>
-unsigned int TBitmap<TPixel, TPaletteIndex>::computePitch(unsigned int width) const
+u32 TBitmap<TPixel, TPaletteIndex>::computePitch(u32 width) const
 {
     return _alignedPitch(width);
 }
@@ -201,19 +202,19 @@ unsigned int TBitmap<TPixel, TPaletteIndex>::computePitch(unsigned int width) co
 //     bit   15   14 .. 10   9 .. 5   4 .. 0
 //           -    red        green    blue
 template <class TPaletteIndex>
-class T16bppBitmapBase : public TBitmap<unsigned short, TPaletteIndex> {
+class T16bppBitmapBase : public TBitmap<u16, TPaletteIndex> {
 public:
     T16bppBitmapBase() {}
 
-    static int redBits() { return 5; }
-    static int redShift() { return 10; }
-    static int greenBits() { return 5; }
-    static int greenShift() { return 5; }
-    static int blueBits() { return 5; }
-    static int blueShift() { return 0; }
-    static unsigned short redMask() { return 0x7c00; }
-    static unsigned short greenMask() { return 0x3e0; }
-    static unsigned short blueMask() { return 0x1f; }
+    static i32 redBits() { return 5; }
+    static i32 redShift() { return 10; }
+    static i32 greenBits() { return 5; }
+    static i32 greenShift() { return 5; }
+    static i32 blueBits() { return 5; }
+    static i32 blueShift() { return 0; }
+    static u16 redMask() { return 0x7c00; }
+    static u16 greenMask() { return 0x3e0; }
+    static u16 blueMask() { return 0x1f; }
 
     enum { kBlendMask = 0xfbdf };
 
@@ -233,12 +234,12 @@ public:
     // the clipping of a negative x or y never runs. No caller passes one:
     // the map edit window clips its cells to the painted rectangle, and the
     // mini map's cells start at 0.
-    void blendRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
+    void blendRect(i32 x, i32 y, u32 width, u32 height, u16 color)
     {
         if (x >= this->_m_width || width == 0 || y >= this->_m_height || height == 0)
             return;
         if (x < 0) {
-            if (unsigned(-x) >= width)
+            if (u32(-x) >= width)
                 return;
             width += x;
             x = 0;
@@ -246,7 +247,7 @@ public:
         if (x + width > this->_m_width)
             width = this->_m_width - x;
         if (y < 0) {
-            if (unsigned(-y) >= height)
+            if (u32(-y) >= height)
                 return;
             height += y;
             y = 0;
@@ -255,20 +256,20 @@ public:
             height = this->_m_height - y;
         color &= kBlendMask;
         for (; height > 0; height--, y++) {
-            unsigned short* pPixel = this->getLine(y) + x;
-            for (unsigned int i = 0; i < width; i++, pPixel++)
-                *pPixel = static_cast<unsigned short>((*pPixel & kBlendMask) + color) >> 1;
+            u16* pPixel = this->getLine(y) + x;
+            for (u32 i = 0; i < width; i++, pPixel++)
+                *pPixel = static_cast<u16>((*pPixel & kBlendMask) + color) >> 1;
         }
     }
 
     // Fill a rectangle clipped to the bitmap (the mini map's cells).
-    void fillRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
+    void fillRect(i32 x, i32 y, u32 width, u32 height, u16 color)
     {
         if (width == 0 || height == 0)
             return;
-        if (int(x + width) < 0 || x >= int(this->_m_width))
+        if (i32(x + width) < 0 || x >= i32(this->_m_width))
             return;
-        if (int(y + height) < 0 || y >= int(this->_m_height))
+        if (i32(y + height) < 0 || y >= i32(this->_m_height))
             return;
         if (x < 0) {
             width += x;
@@ -282,12 +283,12 @@ public:
         }
         if (y + height > this->_m_height)
             height = this->_m_height - y;
-        unsigned short* pRow = this->getLine(y) + x;
+        u16* pRow = this->getLine(y) + x;
         while (height-- > 0) {
-            unsigned int i = width;
+            u32 i = width;
             while (i-- > 0)
                 pRow[i] = color;
-            pRow = (unsigned short*)((unsigned char*)pRow + this->_m_pitch);
+            pRow = (u16*)((u8*)pRow + this->_m_pitch);
         }
     }
 
@@ -298,12 +299,12 @@ public:
     //
     // As in blendRect, a rectangle that starts left of or above the bitmap
     // would be skipped whole; the callers never pass one.
-    void tintRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
+    void tintRect(i32 x, i32 y, u32 width, u32 height, u16 color)
     {
         if (x >= this->_m_width || width == 0 || y >= this->_m_height || height == 0)
             return;
         if (x < 0) {
-            if (unsigned(-x) >= width)
+            if (u32(-x) >= width)
                 return;
             width += x;
             x = 0;
@@ -311,7 +312,7 @@ public:
         if (x + width > this->_m_width)
             width = this->_m_width - x;
         if (y < 0) {
-            if (unsigned(-y) >= height)
+            if (u32(-y) >= height)
                 return;
             height += y;
             y = 0;
@@ -320,10 +321,10 @@ public:
             height = this->_m_height - y;
         color &= kBlendMask;
         for (; height > 0; height--, y++) {
-            unsigned short* pPixel = this->getLine(y) + x;
-            for (unsigned int i = 0; i < width; i++, pPixel++) {
+            u16* pPixel = this->getLine(y) + x;
+            for (u32 i = 0; i < width; i++, pPixel++) {
                 *pPixel &= kBlendMask;
-                *pPixel = (unsigned short)((((*pPixel + color) >> 1) & kBlendMask) + *pPixel) >> 1;
+                *pPixel = (u16)((((*pPixel + color) >> 1) & kBlendMask) + *pPixel) >> 1;
             }
         }
     }

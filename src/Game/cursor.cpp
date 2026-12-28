@@ -31,10 +31,10 @@ enum ECursorMoveTuning {
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-static const int g_walkSpeedPixels[] = {
+static const i32 giPixelsPerStep[] = {
     2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
 };
-static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
+static const i32 giStepDelay[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -84,13 +84,13 @@ void advManager::StopCursor(bool standEnd)
     cursorTurning = 0;
 }
 
-void advManager::DrawCursor(int CellX, int CellY)
+void advManager::DrawCursor(i32 CellX, i32 CellY)
 {
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -136,13 +136,13 @@ void advManager::DrawCursor(int CellX, int CellY)
     }
 }
 
-void advManager::DrawCursorShadow(int CellX, int CellY)
+void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
 {
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -181,25 +181,27 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
-    int refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
-    int clipx = 0;
-    int clipy = 0;
-    int rightClip = 0;
-    int bottomClip = 0;
+    i32 refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
+    i32 refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 clipx = 0;
+    i32 clipy = 0;
+    i32 rightClip = 0;
+    i32 bottomClip = 0;
 
     if (map_origin.x + CURSOR_DEST_X0 < 0) {
-        int shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+        i32 shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
                    + scrollX;
         clipx += shiftX;
         refX += shiftX;
     }
+    // Retail bug: the right and bottom edges leave out the scroll offset, so
+    // a see-through hero that moves there is cut off in the wrong place.
     if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
         rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
                          * ADV_TILE_SIZE);
 
     if (map_origin.y + CURSOR_DEST_Y0 < 0) {
-        int shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
+        i32 shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
                    + scrollY;
         clipy += shiftY;
         refY += shiftY;
@@ -259,10 +261,10 @@ void advManager::TurnTo(EMapDirection newDirection)
     StopCursor(false);
 }
 
-int advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
+i32 advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 {
-    int xInc = normalDirTable[direction].m_x;
-    int yInc = normalDirTable[direction].m_y;
+    i32 xInc = normalDirTable[direction].m_x;
+    i32 yInc = normalDirTable[direction].m_y;
 
     if (gpCurPlayer->IsLocalHuman() || !gConfig.BlackoutComputer) {
         // Show a step if the viewer can see either end of it.
@@ -277,8 +279,8 @@ int advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 }
 
 NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
-        bool bIsRemoteMove, long iOrigX, long iOrigY, bool standEnd,
-        int* bFoughtBattle)
+        bool bIsRemoteMove, i32 iOrigX, i32 iOrigY, bool standEnd,
+        i32* bFoughtBattle)
 {
     UpdateRadar(true, true, false, false, false);
 
@@ -310,7 +312,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
     return returnCell;
 }
 
-NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell, bool bIsRemoteMove, bool standEnd, int* bFoughtBattle, long curMoveCost, long nextMoveMinCost)
+NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell, bool bIsRemoteMove, bool standEnd, i32* bFoughtBattle, i32 curMoveCost, i32 nextMoveMinCost)
 {
     StopCursor(true);
 
@@ -339,7 +341,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
 // two extra pixels.
 //
 //   remaining offset   32 --10--> 22 --12--> 10 --10--> 0
-void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int yInc)
+void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32 yInc)
 {
     scrollX = scrollY = 0;
     StartCursor(direction);
@@ -349,7 +351,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
     curr->mapY += yInc;
 
     if (bShowIt) {
-        int speedIndex;
+        i32 speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
@@ -363,20 +365,20 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
                 ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                 ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
         } else {
-            int walk_speed;
-            int iScrollDelayValue;
-            int iterations;
-            static const int startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
+            i32 walk_speed;
+            i32 iScrollDelayValue;
+            i32 iterations;
+            static const i32 startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
 
-            walk_speed = g_walkSpeedPixels[speedIndex];
-            iScrollDelayValue = g_scrollDelayValues[speedIndex];
+            walk_speed = giPixelsPerStep[speedIndex];
+            iScrollDelayValue = giStepDelay[speedIndex];
             iterations = ADV_TILE_SIZE / walk_speed;
 
             scrollX = startVals[xInc + 1];
             scrollY = startVals[yInc + 1];
 
-            for (int i = 0; i < iterations; ++i) {
-                unsigned long next_frame_time;
+            for (i32 i = 0; i < iterations; ++i) {
+                u32 next_frame_time;
                 next_frame_time = GameTime::Get() + iScrollDelayValue;
 
                 if (walk_speed == CURSOR_IRREGULAR_STEP_PIXELS && i == 1) {
@@ -412,19 +414,19 @@ static bool visits_object(hero* curr, const NewmapCell* cell, const type_point& 
 // disembarking record separate hide and show operations for the boat and
 // hero. A remote step replays the move without sending another message.
 NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
-                                 type_point& trigger_point, int* bNoMove,
-                                 bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
+                                 type_point& trigger_point, i32* bNoMove,
+                                 bool bComputerMove, i32* bFoughtBattle, bool bIsRemoteMove)
 {
-    int curMoveCost;
-    int nextMoveMinCost;
+    i32 curMoveCost;
+    i32 nextMoveMinCost;
     bool hasEvent = false;
     bool became_boat = false;
     NewmapCell* returnCell;
     hero* curr;
-    int iOrigX;
-    int iOrigY;
-    int xInc;
-    int yInc;
+    i32 iOrigX;
+    i32 iOrigY;
+    i32 xInc;
+    i32 yInc;
 
     if (gpCurPlayer->IsLocalHuman())
         SetNoDialogMenus(0);
@@ -459,6 +461,11 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
             eMasteryInvalid, eMasteryInvalid,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
+        // Retail bug: only the spells count here, not Angel Wings or Boots of
+        // Levitation. The cost comes out too high on cursed ground with slow
+        // terrain. It also does over an obstacle or water, if a weaker spell
+        // of the same kind is active. The hero then loses the points left
+        // and can hang there.
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
@@ -478,7 +485,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         cursorVisible = true;
     if (cursorDirection != direction)
         TurnTo(direction);
-    curr->facing = static_cast<unsigned char>(direction);
+    curr->facing = static_cast<u8>(direction);
 
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
         && destCell->type == ANCHOR_POINT) {
@@ -507,7 +514,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     }
 
     if (bShowRoute) {
-        unsigned short* route =
+        u16* route =
             GetRouteArrayPtr(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ);
         *route = 0;
     }
@@ -596,6 +603,10 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     if (bIsRemoteMove && !gbFollowPlayerMode)
         curr->restore_cell();
 
+    // Retail bug: the step is recorded before the tiles it opens. A replay
+    // walks the hero of an ally into the fog first and then stops to draw
+    // the opened tiles, so the hero moves in jerks. An enemy's hero opens
+    // no tiles for the viewer.
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
@@ -604,8 +615,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
                           bIsRemoteMove);
 
     if (gbRemoteOn && bIsRemoteMove) {
-        unsigned short teamMask = gpGame->GetTeamMask(curr->playerOwner);
-        int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
+        u16 teamMask = gpGame->GetTeamMask(curr->playerOwner);
+        i32 playerBit = 1 << gpGame->GetLocalPlayerGamePos();
         if (playerBit & teamMask)
             UpdateRadar(true, true, false, false, false);
     }
@@ -623,7 +634,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
     animate_move(curr, direction, xInc, yInc);
 
-    int stepCost = curMoveCost - Era::cartRefund(curr, curMoveCost);
+    i32 stepCost = curMoveCost - Era::cartRefund(curr, curMoveCost);
     if (destCell->is_trigger && Era::advancedClasses() && visits_object(curr, destCell, trigger_point))
         stepCost = Era::adventureStep(curr, destCell, stepCost);
     curr->currMobility -= stepCost;
@@ -632,6 +643,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         standEnd = true;
     }
 
+    // Retail bug: a hero with Fly or Water Walk also sets off events that it
+    // only passes over, and the move ends there.
     hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
     if (!bComputerMove && hasEvent)
         standEnd = true;
@@ -712,6 +725,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
     returnCell = end_move_hero(curr, returnCell, bIsRemoteMove,
                              iOrigX, iOrigY, standEnd, bFoughtBattle);
+    // Retail bug: a monster beside the tile is fought first. If the hero
+    // dies there, the event is still given to the dead hero.
     if (hasEvent) {
         gbHitEvent = 1;
         StopCursor(true);
@@ -722,7 +737,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
 // Stop for a wandering monster in any neighboring square. The invalid
 // coordinate means no monster is excluded from the search.
-void advManager::CheckAdjacentMon(int* bFoughtBattle)
+void advManager::CheckAdjacentMon(i32* bFoughtBattle)
 {
     hero* curr = gpGame->GetCurrHero();
     type_point location(curr->mapX, curr->mapY, curr->mapZ);
@@ -735,6 +750,9 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         CompleteDraw(false);
         UpdateScreen();
 
+        // Retail bug: the hero panel is not drawn again after this fight. The
+        // skills of an artifact won from the monsters are missing there until
+        // the next event or selection.
         NewmapCell* monsterCell = GetCell(monster);
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 gpCurPlayer->IsLocalHuman()
@@ -743,12 +761,12 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
     }
 }
 
-int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
+i32 advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
 {
-    int deltaX = normalDirTable[direction].m_x;
-    int deltaY = normalDirTable[direction].m_y;
-    int destX = thisHero->mapX + deltaX;
-    int destY = thisHero->mapY + deltaY;
+    i32 deltaX = normalDirTable[direction].m_x;
+    i32 deltaY = normalDirTable[direction].m_y;
+    i32 destX = thisHero->mapX + deltaX;
+    i32 destY = thisHero->mapY + deltaY;
 
     if (destX < 0 || destX > MAP_WIDTH - 1
             || destY < 0 || destY > MAP_HEIGHT - 1)
@@ -763,15 +781,15 @@ int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
     return ValidMove(thisHero, direction, 1, false);
 }
 
-int advManager::ValidMove(const hero* currHero, EMapDirection direction, int bWithEvent,
+i32 advManager::ValidMove(const hero* currHero, EMapDirection direction, i32 bWithEvent,
                           bool normal_move_only)
 {
-    int deltaX = normalDirTable[direction].m_x;
-    int deltaY = normalDirTable[direction].m_y;
-    int srcX = currHero->mapX;
-    int srcY = currHero->mapY;
-    int destX = srcX + deltaX;
-    int destY = srcY + deltaY;
+    i32 deltaX = normalDirTable[direction].m_x;
+    i32 deltaY = normalDirTable[direction].m_y;
+    i32 srcX = currHero->mapX;
+    i32 srcY = currHero->mapY;
+    i32 destX = srcX + deltaX;
+    i32 destY = srcY + deltaY;
 
     if (destX < 0 || destX >= MAP_WIDTH)
         return 0;
@@ -823,8 +841,8 @@ int advManager::ValidMove(const hero* currHero, EMapDirection direction, int bWi
     // Objects with restricted approaches cannot be crossed on the north
     // side. Check the source when moving north and the destination when
     // moving south.
-    int stepsNorth = (1 << direction) & MAP_STEPS_NORTH;
-    int stepsSouth = (1 << direction) & MAP_STEPS_SOUTH;
+    i32 stepsNorth = (1 << direction) & MAP_STEPS_NORTH;
+    i32 stepsSouth = (1 << direction) & MAP_STEPS_SOUTH;
     if (stepsNorth) {
         if (srcCell->cell_is_trigger()
                 && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection)
@@ -857,8 +875,8 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
 
     gpAdvManager->SetHeroContext(heroId);
     type_point trigger_point;
-    int dummy1;
-    int dummy2;
+    i32 dummy1;
+    i32 dummy2;
     eventCell = MoveHero(
         EMapDirection(change->m_dir), change->m_standEnd != 0, trigger_point, &dummy1,
         true, &dummy2, true);
@@ -892,8 +910,8 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
 
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
-    // The message carries the position and player only. Remote clients
-    // use the shipyard hull even when a spell created the boat.
+    // Retail bug: the message carries the position and player only. The
+    // other players see a shipyard boat even when a spell created it.
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
     gpGame->CreateBoat(change->m_point.x, change->m_point.y, change->m_point.z,
                        change->m_playerPos, true, BOAT_TYPE_SHIPYARD);
@@ -910,7 +928,8 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     UpdateScreen();
 }
 
-// Retail bug: the hero lookup result is stored twice in the same pointer.
+// The hero lookup result is stored twice in the same pointer. The second
+// store changes nothing.
 void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);
@@ -931,7 +950,7 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->mapZ = change->m_point.z;
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
-    currentHero->playerOwner = static_cast<signed char>(change->m_playerPos);
+    currentHero->playerOwner = static_cast<i8>(change->m_playerPos);
     currentHero->obscure_cell();
 }
 

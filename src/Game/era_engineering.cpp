@@ -210,7 +210,7 @@ int spareMachine(const hero* h,int amount)
 static void gain(hero* h,int kind,int amount)
 {
     if (amount>0) {
-        long& stock=gpGame->player[h->playerOwner].resources[kind];
+        i32& stock=gpGame->player[h->playerOwner].resources[kind];
         stock=stock>INT_MAX-amount ? INT_MAX : stock+amount;
     }
 }

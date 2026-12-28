@@ -215,7 +215,7 @@ void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool huma
     CaveSaleResult r={0};
     if (!human || !caveOffer(who,cell,point,e,r))
         return;
-    long& gold=gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
     if (e.trail) {
         store(RogueLead,tile(point)*8+who->playerOwner,0);
         for (int i=0; i<2; ++i) {

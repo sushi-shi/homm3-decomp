@@ -10,6 +10,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "artifact.h"
 #include "gameversion.h"
 #include "Editor/Array.h"
@@ -17,14 +18,14 @@
 
 // The combination an artifact assembles, or -1, and a combination's
 // component artifacts.
-inline int artifactCombination(TArtifact artifact)
+inline i32 artifactCombination(TArtifact artifact)
 {
     return akArtifactTraits[artifact].m_comboType;
 }
 
 // Use the full equipment table for the mask. Only the first kNumArtifacts
 // entries can be selected in a Complete scenario.
-inline const std::bitset<kNumArtifactTypes>& combinationComponents(int combination)
+inline const std::bitset<kNumArtifactTypes>& combinationComponents(i32 combination)
 {
     return g_combinationArtifacts[combination].m_components;
 }
@@ -35,7 +36,7 @@ public:
     enum { s_kBackpackSlot = kNumArtifactSlots, s_kNumSlotClasses = kNumArtifactSlotClasses };
 
     typedef std::bitset<kNumArtifactSlots> TSlots;
-    typedef TArray<int, s_kNumSlotClasses> TSlotClassCounts;
+    typedef TArray<i32, s_kNumSlotClasses> TSlotClassCounts;
 
     TEditArtifactDlg(CWnd* pParent, const TSlots& unusedSlots, const TSlotClassCounts& slotClassCounts,
                      bool bBackpackFull, EGameVersion mapVersion);

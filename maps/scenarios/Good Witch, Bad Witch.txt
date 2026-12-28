@@ -1,0 +1,196 @@
+at 0 0x1f0
+victory defeat_hero at 105, 74, 0
+
+at 0 0x1f6
+loss last_day 84
+
+at 0 0x251
+rumours {}
+
+# town at 107, 73, 0
+at 0 0x1d459
+town_events {
+    event "Bad witch bonus." day 14 every 14 for all humans
+        gives 10 wood, 5 mercury, 10 ore, 5 sulfur, 5 crystal, 5 gems, 10000 gold
+        message "The Necromancers are giving the Bad Witch a bonus."
+}
+
+# hero at 106, 74, 0
+at 0 0x1d570
+biography "Gulcheria is the bad witch of the East, with plans to take over the whole place with the help of the necromancer to the south.  Glinda, her archenemy, is the only one who can stop her."
+
+# sign at 36, 39, 0
+at 0 0x1d79a
+sign "Grey brick road."
+
+# event at 13, 43, 0
+at 0 0x1d85e
+event for red, tan, green, orange, purple, teal, pink once
+    message "You marvel at the wonderful poppies, yawn and then suddenly fall asleep.  A short time later you wake, feeling strange, and suddenly dozens of Imps rush you from all sides."
+    guards 100 imp
+    skills basic resistance
+
+# sign at 19, 40, 0
+at 0 0x1da6d
+sign "South to Munchkin Town."
+
+# event at 72, 15, 0
+at 0 0x1dc1d
+event for all once
+    message "Gulcheria's forces ambush you!"
+    guards 90 gnoll, 50 lizard_warrior
+
+# sign at 63, 61, 0
+at 0 0x1dd76
+sign "Canyon of the Gargoyle.  Keep Out!"
+
+# event at 62, 61, 0
+at 0 0x1dddc
+event for red, tan, green, orange, purple, teal, pink once
+    message "Gargoyles flap down from the mountains and attack!"
+    guards 30 stone_gargoyle, 20 obsidian_gargoyle
+
+# resource at 0, 32, 0
+at 0 0x1deb6
+resource 8
+    message "Golems step out from amid the crystals and attack."
+    guards 1 gold_golem
+
+# resource at 3, 33, 0
+at 0 0x1df22
+resource 10
+    message "Golems step out from amid the crystals and attack."
+    guards 6 diamond_golem
+
+# sign at 3, 31, 0
+at 0 0x1dfa3
+sign "Crystal Fields.  Beware Guardians!"
+
+# monster at 2, 71, 0
+at 0 0x1e05a
+monster 0 compliant
+    identifier 2237793560
+    message "The elves willingly join you against the evil witch and let you have the resources as a bonus."
+
+# event at 3, 81, 0
+at 0 0x1e0f2
+event for all once
+    message "A horde of monks standing before the gate demand resources to enter the school. You better give them what they want, for failure to do so would be bad, very bad."
+    gives -3 wood, -3 mercury, -3 ore, -3 sulfur, -3 crystal, -3 gems, -1000 gold
+
+# sign at 16, 52, 0
+at 0 0x1e1fe
+sign "Munchkin retreat."
+
+# sign at 66, 37, 0
+at 0 0x1e223
+sign "Canyon of the Harpy."
+
+# Pandora's box at 87, 48, 0
+at 0 0x1e4c2
+box
+    message "You find some rusted golems in the box.  After you give them a little oil, they come to life and join you!"
+    creatures 50 stone_golem
+
+# event at 11, 32, 0
+at 0 0x1e6f8
+event for red, tan, green, orange, purple, teal, pink once
+    message "You find a group of cowering Gnolls on the side of the road.  After an hour of heart-to-heart talking they take courage and decide to join you."
+    creatures 40 gnoll_marauder
+
+# sign at 74, 47, 0
+at 0 0x1e892
+sign "The Forlorn Swamp."
+
+# artifact at 107, 65, 0
+at 0 0x1e970
+artifact
+    message "As you approach the relic a small group of green dragons fly down to challenge you.  Do you want to fight them?"
+    guards 6 green_dragon
+
+# sign at 102, 63, 0
+at 0 0x1ea41
+sign "Casara's Cache.  Keep Out!"
+
+# sign at 74, 54, 0
+at 0 0x1ecc4
+sign "Beware the Evil Forest!"
+
+# monster at 25, 22, 0
+at 0 0x1ef9a
+monster 18 savage never_grows
+    identifier 2237793564
+    message "The evil knights of the north salute you and then attack."
+
+# sign at 26, 64, 0
+at 0 0x1f21e
+sign "Munchkin stores."
+
+# sign at 44, 51, 0
+at 0 0x1f27b
+sign "Emergency fund."
+
+# sign at 5, 63, 0
+at 0 0x1f2aa
+sign "Munchkin Pond.  No Swimming!"
+
+# event at 97, 41, 0
+at 0 0x205f7
+event for red, tan, green, orange, purple, teal, pink once
+    message "When you get closer to the tomb you notice a plaque with the word \"Glinda\" above it."
+
+# monster at 40, 9, 0
+at 0 0x2080f
+monster 40 savage never_flees
+    identifier 718866592
+    message "The evil gargoyles of the north glare at you, call you nasty names and show you rude hand gestures before they attack."
+    gives 12 gems, 1350 gold
+
+# event at 94, 74, 0
+at 0 0x25b43
+event for all once
+    message "This garrison was built to keep Gulcheria in; unfortunately, it will probably keep you out too."
+
+# event at 75, 57, 0
+at 0 0x25c19
+event for red, tan, green, orange, purple, teal, pink once
+    message "You find an apple still clinging to a tree and pick it off.  \"How would you like it if I picked fruit off you,\" the tree yells.  Suddenly it and other nearby trees attack!"
+    guards 20 dendroid_guard, 20 dendroid_soldier
+    skills advanced diplomacy
+
+# event at 32, 31, 0
+at 0 0x25d9b
+event for all once
+    message "Undead rise from the sand and attack.  Obviously, this is the bad witch's doing."
+    guards 15 walking_dead, 10 zombie
+
+# quest guard at 96, 78, 0
+at 0 0x25e9f
+quest_guard
+    wants defeated_monster 718866592
+    proposal "A tired old guard says, \"Only with the defeat of the evil Gargoyles of the north shall thy way be free\"."
+    progress "The tired old guard looks at you and says, \"I haven't heard anything about the defeat of the northern Gargoyles, and therefore you shall not pass\"."
+    completed "News of your defeat of the Evil Gargoyles of the northern has traveled quickly.  Do you wish to pass, oh brave Witch?"
+
+# event at 96, 79, 0
+at 0 0x26030
+event for all once
+    message "You come across a small pool of crystal clear water with some clothes around it.  After picking through the garments you determine that they probably belonged to a witch at one time, although why she left her clothes here is a mystery.  As you're about to leave, you notice a message scrawled into the mud near the water.  It reads, \"I'm meltinggg...\""
+    artifacts cape_of_conjuring
+
+# event at 97, 77, 0
+at 0 0x264ac
+event for all once
+    message "Gargoyles loyal to Gulchera boil out of the swamp and attack."
+    guards 100 obsidian_gargoyle, 100 obsidian_gargoyle
+
+at 0 0x2663f
+timed_events {
+    event "Dog Toto joins." day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "As you set out on your journey to stop Gulcheria, your faithful Hellhound Toto and a small pack of his friends runs up to join your group."
+    event "Evil laugh" day 3 for all humans
+        message "A disembodied voice cackles, \"I'll get you, my pretties, and your Hellhound Toto too!\"  The laughing fades into the distance. "
+    event "Munchkin bonus" day 7 every 7 for red, tan, green, orange, purple, teal, pink humans
+        gives 2000 gold
+        message "A group of dwarf munchkins who have been verbally abused by Gulcheria donate 2000 gold pieces to the \"Beat Up The Bad Witch\" fund."
+}

@@ -208,13 +208,13 @@ static void openingShot(combatManager& b,int side,army& ballista,int rank)
     OpeningShot e={rank};
     int number=ballista.numTroops;
     ballista.numTroops=1;
-    long base=ballista.ComputeBaseDamage(true);
+    i32 base=ballista.ComputeBaseDamage(true);
     int other=1-side;
     for (int i=0; i<b.numArmies[other] && i<21; ++i) {
         army& a=b.Armies[other][i];
         if (a.numTroops<=0 || a.armyType==eCreatureArrowTower || a.sMonInfo.hitPoints<=0)
             continue;
-        long fire=0;
+        i32 fire=0;
         int damage=ballista.adjust_damage(&a,base*rank,true,true,ballista.joustBonus,&fire);
         int killed=min(a.numTroops,damage/a.sMonInfo.hitPoints);
         int value=a.sMonInfo.baseFightValue;

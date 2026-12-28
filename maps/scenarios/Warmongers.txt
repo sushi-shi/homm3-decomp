@@ -1,0 +1,106 @@
+at 0 0x138
+victory standard
+
+at 0 0x139
+loss standard
+
+at 0 0x172
+rumours {
+    rumour "Bandits." "Beware! bandits can appear without warning."
+}
+
+# resource at 21, 102, 0
+at 0 0x304c2
+resource 15
+    message "You find a small cache of resources."
+
+# resource at 21, 103, 0
+at 0 0x30504
+resource 10
+    message "You find a small cache of resources."
+
+# resource at 31, 0, 0
+at 0 0x30552
+resource 15
+    message "You find a small cache of resources."
+
+# resource at 32, 0, 0
+at 0 0x30594
+resource 10
+    message "You find a small cache of resources."
+
+# sign at 18, 32, 0
+at 0 0x30e5a
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 21, 28, 0
+at 0 0x30eb2
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 53, 44, 0
+at 0 0x30f0a
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 54, 40, 0
+at 0 0x30f62
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 37, 85, 0
+at 0 0x30fba
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 34, 82, 0
+at 0 0x31012
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 15, 113, 0
+at 0 0x3106a
+sign "This gate is manned at all times.  No passing without authorization."
+
+# sign at 16, 116, 0
+at 0 0x310c2
+sign "This gate is manned at all times.  No passing without authorization."
+
+# event at 82, 125, 0
+at 0 0x32097
+event for all computers once
+    message "Bandits leap out from behind some rocks and attack!"
+    guards 80 halberdier, 40 marksman
+    gives 15 gold
+
+# event at 47, 3, 0
+at 0 0x322a3
+event for all computers once
+    message "Bandits pop out from underneath the snow and attack!"
+    guards 70 hobgoblin, 50 ogre, 40 roc, 10 cyclops
+
+# sign at 92, 55, 0
+at 0 0x333b6
+sign "Welcome to Lighthouse Isle, no buried treasure please."
+
+# event at 90, 58, 0
+at 0 0x33400
+event for all once
+    message "You find buried treasure!"
+    gives 7 mercury, 6 sulfur, 6 crystal, 5 gems, 14 gold
+    artifacts dead_mans_boots
+
+# event at 96, 53, 0
+at 0 0x334cd
+event for all once
+    message "You find buried treasure!"
+    gives 8 mercury, 7 sulfur, 5 crystal, 6 gems, 16 gold
+    artifacts hellstorm_helmet
+
+# event at 59, 51, 0
+at 0 0x36a2f
+event for all computers once
+    message "Bandits jump out from behind the trees and attack."
+    guards 45 wood_elf, 30 battle_dwarf
+    gives 15 gold
+
+at 0 0x3b516
+timed_events {
+    event "First Day" day 1 for red, blue, tan, teal, pink humans
+        message "The three enemies across the straits have teamed up and will invade soon. Be ready, but watch out for your neighbors as well."
+}

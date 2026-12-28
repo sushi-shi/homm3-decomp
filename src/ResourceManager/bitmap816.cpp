@@ -7,30 +7,30 @@
 #include "screen.h"
 
 // Windows allocates a byte per pixel.
-Bitmap816::Bitmap816(int w, int h)
+Bitmap816::Bitmap816(i32 w, i32 h)
     : resource(NULL, RType_null),
       ImageSize(w * h), Width(w), Height(h), Pitch(w)
 {
     DataSize = ImageSize;
     if (w && h)
-        map = new unsigned char[DataSize];
+        map = new u8[DataSize];
     else
         map = NULL;
 }
 
-Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
-                     const TPalette16& p16, int csize)
+Bitmap816::Bitmap816(const char* name, i32 w, i32 h, u8* data,
+                     const TPalette16& p16, i32 csize)
     : resource(name, RType_bitmap),
       ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(p16)
 {
     DataSize = csize ? csize : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
 }
 
-Bitmap816::Bitmap816(const char* name, int rbits, int rshift,
-                     int gbits, int gshift, int bbits, int bshift)
+Bitmap816::Bitmap816(const char* name, i32 rbits, i32 rshift,
+                     i32 gbits, i32 gshift, i32 bbits, i32 bshift)
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
@@ -38,8 +38,8 @@ Bitmap816::Bitmap816(const char* name, int rbits, int rshift,
 }
 
 Bitmap816::Bitmap816(const char* name, const char* path,
-                     int rbits, int rshift, int gbits, int gshift,
-                     int bbits, int bshift)
+                     i32 rbits, i32 rshift, i32 gbits, i32 gshift,
+                     i32 bbits, i32 bshift)
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
@@ -57,8 +57,8 @@ Bitmap816::~Bitmap816()
         delete[] map;
 }
 
-void Bitmap816::import(int w, int h, unsigned char* data,
-                       const TPalette16& p16, int size)
+void Bitmap816::import(i32 w, i32 h, u8* data,
+                       const TPalette16& p16, i32 size)
 {
     clear();
     Width = w;
@@ -66,7 +66,7 @@ void Bitmap816::import(int w, int h, unsigned char* data,
     Pitch = w;
     ImageSize = w * h;
     DataSize = size ? size : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
     Palette = TPalette16(p16);
@@ -85,13 +85,13 @@ void Bitmap816::clear()
     }
 }
 
-int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
-                             int gbits, int gshift, int bbits, int bshift)
+i32 Bitmap816::importPCXFile(const char* filename, i32 rbits, i32 rshift,
+                             i32 gbits, i32 gshift, i32 bbits, i32 bshift)
 {
     imgdes pcxfile;
-    int error;
+    i32 error;
     PcxData pdat;
-    int i;
+    i32 i;
 
     error = pcxinfo(filename, &pdat);
     if (error)
@@ -102,7 +102,7 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     Pitch = pdat.width;
     ImageSize = Width * Height;
     DataSize = ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (!map)
         return 2;
 
@@ -112,14 +112,14 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     error = flipimage(&pcxfile, &pcxfile);
 
     for (i = 0; i < Height; ++i) {
-        unsigned char* src = pcxfile.ibuff + i * pcxfile.buffwidth;
-        unsigned char* dst = map + i * Pitch;
+        u8* src = pcxfile.ibuff + i * pcxfile.buffwidth;
+        u8* dst = map + i * Pitch;
         memcpy(dst, src, Width);
     }
 
     for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
         Palette.Palette[i] =
-            static_cast<unsigned short>(
+            static_cast<u16>(
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
                 ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
@@ -130,9 +130,9 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
 }
 
 // Write the object id wherever the source index is nonzero.
-void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
-                            unsigned short* dst, int dx, int dy,
-                            int dw, int dh, int dpitch, int id) const
+void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
+                            u16* dst, i32 dx, i32 dy,
+                            i32 dw, i32 dh, i32 dpitch, i32 id) const
 {
     if (dx < 0) {
         sx += -dx;
@@ -151,29 +151,29 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const unsigned char* src = map + sy * Pitch + sx;
-    dst = static_cast<unsigned short*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+    const u8* src = map + sy * Pitch + sx;
+    dst = static_cast<u16*>(static_cast<void*>(
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    for (int y = 0; y < sh; ++y) {
-        unsigned short* out = dst;
-        const unsigned char* in = src;
-        for (int x = 0; x < sw; ++x) {
-            unsigned char pixel = *in++;
+    for (i32 y = 0; y < sh; ++y) {
+        u16* out = dst;
+        const u8* in = src;
+        for (i32 x = 0; x < sw; ++x) {
+            u8 pixel = *in++;
             if (pixel)
-                *out = static_cast<unsigned short>(id);
+                *out = static_cast<u16>(id);
             ++out;
         }
-        dst = static_cast<unsigned short*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+        dst = static_cast<u16*>(static_cast<void*>(
+            static_cast<u8*>(static_cast<void*>(dst))
             + dpitch));
         src += Pitch;
     }
 }
 
 // A transparent blit skips palette index zero. An opaque blit uses all 256.
-void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
-                     int dx, int dy, int dw, int dh, int dpitch,
+void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+                     i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                      bool tblit) const
 {
     if (dx < 0) {
@@ -193,62 +193,62 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const unsigned char* src = map + sy * Pitch + sx;
-    dst = static_cast<unsigned short*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+    const u8* src = map + sy * Pitch + sx;
+    dst = static_cast<u16*>(static_cast<void*>(
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    const unsigned short* p16 = Palette.Palette;
+    const u16* p16 = Palette.Palette;
     if (tblit) {
-        for (int y = 0; y < sh; ++y) {
-            unsigned short* out = dst;
-            const unsigned char* in = src;
-            for (int x = 0; x < sw; ++x) {
-                unsigned char pixel = *in++;
+        for (i32 y = 0; y < sh; ++y) {
+            u16* out = dst;
+            const u8* in = src;
+            for (i32 x = 0; x < sw; ++x) {
+                u8 pixel = *in++;
                 if (pixel)
                     *out = p16[pixel];
                 ++out;
             }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+            dst = static_cast<u16*>(static_cast<void*>(
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dpitch));
             src += Pitch;
         }
     } else {
-        for (int y = 0; y < sh; ++y) {
-            unsigned short* out = dst;
-            const unsigned char* in = src;
-            for (int x = 0; x < sw; ++x) {
+        for (i32 y = 0; y < sh; ++y) {
+            u16* out = dst;
+            const u8* in = src;
+            for (i32 x = 0; x < sw; ++x) {
                 *out++ = p16[*in++];
             }
-            dst = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+            dst = static_cast<u16*>(static_cast<void*>(
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dpitch));
             src += Pitch;
         }
     }
 }
 
-void Bitmap816::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
-                     int dx, int dy, bool tblit) const
+void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst,
+                     i32 dx, i32 dy, bool tblit) const
 {
     Draw(sx, sy, sw, sh, dst->GetMap(), dx, dy,
          dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), tblit);
 }
 
-void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
-                            unsigned short* zBuffer, int dx, int dy,
-                            int id) const
+void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
+                            u16* zBuffer, i32 dx, i32 dy,
+                            i32 id) const
 {
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
                 SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH * 2, id);
 }
 
-int Bitmap816::get_memory_usage() const
+i32 Bitmap816::get_memory_usage() const
 {
     return DataSize + sizeof(*this);
 }
 
-void Bitmap816::SetPalette(const unsigned short* pal)
+void Bitmap816::SetPalette(const u16* pal)
 {
     memcpy(Palette.Palette, pal, sizeof(Palette.Palette));
 }

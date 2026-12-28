@@ -1,6 +1,7 @@
 #ifndef HOMM3_VICTORYLOSSCONDITIONS_H
 #define HOMM3_VICTORYLOSSCONDITIONS_H
 
+#include "fixed_ints.h"
 #include "artifact.h"
 #include "conditiontype.h"
 #include "heroid.h"
@@ -30,39 +31,39 @@ public:
     bool AppliesToComputer;
     TArtifact ArtifactNum;
     TCreatureType CreatureType;
-    int NumCreatures;
-    int ResourceType;
-    int NumResources;
-    int TownX;
-    int TownY;
-    int TownZ;
+    i32 NumCreatures;
+    i32 ResourceType;
+    i32 NumResources;
+    i32 TownX;
+    i32 TownY;
+    i32 TownZ;
     // Each level is a zero-based offset from the first building
     // in its row, Town Hall or Fort.
     char HallLevel;
     char CastleLevel;
     // The map identifies a hero by position. The game resolves
     // HeroID once it knows which heroes occupy those squares.
-    int HeroX;
-    int HeroY;
-    int HeroZ;
+    i32 HeroX;
+    i32 HeroY;
+    i32 HeroZ;
     THeroID HeroID;
-    int MonsterX;
-    int MonsterY;
-    int MonsterZ;
+    i32 MonsterX;
+    i32 MonsterY;
+    i32 MonsterZ;
     // A survival objective counts whole days completed.
-    int m_numDays;
+    i32 m_numDays;
     bool GameWon;
     char playerWinner;
 
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(false), playerWinner(NO_PLAYER) {}
-    bool applies_to_player(long player_id) const;
+    bool applies_to_player(i32 player_id) const;
     bool CheckForArtifactWin();
     bool CheckForTotalCreatures();
     bool CheckForTotalResources();
     bool CheckForUpgradedTown();
     bool CheckForGrailBuildingWin();
-    bool CheckForHeroDefeatWin(const int winning_player, const hero* loser);
+    bool CheckForHeroDefeatWin(const i32 winning_player, const hero* loser);
     bool IsTargetHeroDead();
     bool IsTownCaptureTarget(town* thisTown);
     bool CheckForTownCaptureWin();
@@ -79,14 +80,14 @@ public:
 struct LossConditionStruct {
 public:
     char Type;
-    int TownX;
-    int TownY;
-    int TownZ;
-    int HeroX;
-    int HeroY;
-    int HeroZ;
+    i32 TownX;
+    i32 TownY;
+    i32 TownZ;
+    i32 HeroX;
+    i32 HeroY;
+    i32 HeroZ;
     THeroID HeroID;
-    short NumDays;
+    i16 NumDays;
     bool GameLost;
     char playerLoser;
 
@@ -94,7 +95,7 @@ public:
       : Type(eLCNone), GameLost(false), playerLoser(NO_PLAYER) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);
     bool heroKilled(const hero* loser);
-    bool CheckForDefeatedTownLoss(const int old_owner, const town* lost_town);
+    bool CheckForDefeatedTownLoss(const i32 old_owner, const town* lost_town);
     bool CheckForTimeLimitExpired();
 };
 

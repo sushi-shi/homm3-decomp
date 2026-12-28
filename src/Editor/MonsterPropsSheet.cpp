@@ -44,9 +44,9 @@ END_MESSAGE_MAP()
 
 // Copy each page that OK changed into the monster; a cancelled sheet changes
 // nothing, as only OK marks a page modified.
-int TMonsterPropsSheet::DoModal()
+i32 TMonsterPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_pMonster->setQuantity(_m_pGeneralPage->getQuantity());
         _m_pMonster->setDisposition(TMonster::TDisposition(_m_pGeneralPage->getDisposition()));
@@ -55,7 +55,7 @@ int TMonsterPropsSheet::DoModal()
         _m_pMonster->setMessage(_m_pGeneralPage->getMessage());
     }
     if (_m_pTreasurePage->wasModified()) {
-        for (unsigned int type = 0; type < kNumGameResourceTypes; type++)
+        for (u32 type = 0; type < kNumGameResourceTypes; type++)
             _m_pMonster->setResourceQuantity(TGameResourceType(type),
                                              _m_pTreasurePage->getResourceQuantity(TGameResourceType(type)));
         _m_pMonster->setArtifact(_m_pTreasurePage->getArtifact());

@@ -75,7 +75,7 @@ static bool marketAttempt(hero* who,int skill,int attempts,int roll,TimeMarketRe
     TimeMarket e={0};
     e.skill=skill;
     e.rank=r.rank=skillRank(who,skill);
-    long& gold=gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
     e.gold=max(0L,gold);
     e.attempts=attempts;
     e.roll=roll;
@@ -289,7 +289,7 @@ void nobleVisit(hero* who,town& site,bool enemy,bool announce)
         store(PlunderedTown,site.id,day+14);
     else
         store(NobleGrowth,who->id,week);
-    long& gold=gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
     if (gold<=INT_MAX-r.gold)
         gold+=r.gold;
     if (announce && r.text[0])
@@ -316,7 +316,7 @@ static void invite(hero& h,const SkillLootResult& r,bool show)
         return;
     int id=party.armies[slot];
     const TCreatureTypeTraits& t=akCreatureTypeTraits[id];
-    long* resources=gpGame->player[h.playerOwner].resources;
+    i32* resources=gpGame->player[h.playerOwner].resources;
     const int* cost=r.cost;
     int i;
     if (show) {
@@ -391,7 +391,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
             troops->numTroops[i]+=n;
             restored+=n;
         }
-        long& stock=gpGame->player[owner].resources[i];
+        i32& stock=gpGame->player[owner].resources[i];
         if (stock<=INT_MAX-r.goods[i])
             stock+=r.goods[i];
     }

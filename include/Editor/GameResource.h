@@ -2,6 +2,8 @@
 #ifndef HOMM3_EDITOR_GAMERESOURCE_H
 #define HOMM3_EDITOR_GAMERESOURCE_H
 
+#include "fixed_ints.h"
+
 enum TGameResourceType {
     eResourceWood = 0,
     eResourceMercury = 1,
@@ -14,7 +16,7 @@ enum TGameResourceType {
 };
 
 // Map objects and rewards accept up to five digits per resource.
-const int kMaxMapResourceQuantity = 99999;
+const i32 kMaxMapResourceQuantity = 99999;
 
 // One row per resource type: its name.
 struct TGameResourceTypeTraits {

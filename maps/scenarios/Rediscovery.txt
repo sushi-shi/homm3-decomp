@@ -1,0 +1,38 @@
+at 0 0x18f
+victory standard
+
+at 0 0x190
+loss standard
+
+at 0 0x1da
+rumours {}
+
+# seer's hut at 2, 40, 0
+at 0 0x19bc5
+seer
+    wants resources 10 wood, 5 mercury, 10 ore, 5 sulfur, 5 crystal, 5 gems, 2500 gold
+    reward experience 5000
+
+# seer's hut at 72, 71, 0
+at 0 0x1b378
+seer
+    wants creatures 6 ghost_dragon
+    reward creatures 4 black_dragon
+
+# seer's hut at 24, 1, 1
+at 0 0x1ff64
+seer
+    wants creatures 150 skeleton_warrior
+    reward experience 7500
+
+# seer's hut at 42, 24, 1
+at 0 0x20e7d
+seer
+    wants level 10
+    reward resource 10000 gold
+
+at 0 0x245ed
+timed_events {
+    event "Intro" day 1 for all humans
+        message "For several months you and your people have lived isolated inside your castle walls.  No other person was let in or out of the town.  The Lord of this town declared this to be because the people were getting into combat with the other lords too often.   Now the seclusion is driving you and everyone else mad.  Its time to venture out into the real world again, and if war starts...so be it. "
+}

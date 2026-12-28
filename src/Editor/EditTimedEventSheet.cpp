@@ -46,9 +46,9 @@ void TEditTimedEventSheet::onDisableOK()
     pOKButton->EnableWindow(FALSE);
 }
 
-int TEditTimedEventSheet::DoModal()
+i32 TEditTimedEventSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_event.setName(_m_pGeneralPage->getName());
         _m_event.setMessage(_m_pGeneralPage->getMessage());
@@ -56,7 +56,7 @@ int TEditTimedEventSheet::DoModal()
         _m_event.setBApplyToComputer(_m_pGeneralPage->getBApplyToComputer());
         _m_event.setFirstOccurence(_m_pGeneralPage->getFirstOccurence());
         _m_event.setSubsequentInterval(_m_pGeneralPage->getSubsequentInterval());
-        for (unsigned int player = 0; player < kNumPlayers; player++)
+        for (u32 player = 0; player < kNumPlayers; player++)
             _m_event.setBApplyToPlayer(TPlayer(player), _m_pGeneralPage->getBApplyToPlayer(TPlayer(player)));
     }
     if (_m_pResourcesPage->wasModified())

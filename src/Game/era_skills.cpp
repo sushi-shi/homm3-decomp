@@ -119,7 +119,7 @@ bool witchHut(hero* who, int skill, bool human)
     if (!handles(onWitchHut) || unsigned(skill) >= kNumSecSkills ||
         unsigned(who->playerOwner) >= kNumPlayers)
         return false;
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     // After learning Basic the visitor can buy Advanced in the same visit.
     for (int phase = 0; phase < 2; ++phase) {
         WitchHut e = { human, who->numSSs >= maxSkills(), skill };
@@ -200,7 +200,7 @@ void estateDay()
             continue;
         store(EstateChoice, id, r.choice);
         for (int i = 0; i < NUM_RESOURCES; ++i) {
-            long& value = gpGame->player[p].resources[i];
+            i32& value = gpGame->player[p].resources[i];
             if (value <= INT_MAX - r.bonuses[i])
                 value += r.bonuses[i];
         }

@@ -1,0 +1,19 @@
+at 0 0x15f
+victory standard
+
+at 0 0x160
+loss standard
+
+at 0 0x1aa
+rumours {}
+
+# sign at 15, 11, 0
+at 0 0x794c
+sign "Unicorn Valley to the south.  Enter at your own risk. \n"
+
+# sign at 35, 32, 0
+at 0 0x7997
+sign "Unicorn Valley to the North.  Enter at your own risk. "
+
+at 0 0xa008
+timed_events {}

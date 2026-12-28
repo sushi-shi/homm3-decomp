@@ -20,7 +20,7 @@
 namespace {
 // artraits.txt lists equipment in reverse order starting with the
 // spellbook. The fifth miscellaneous slot follows the war machines.
-static const int g_artifactSlotColumnBits[kNumArtifactSlots] = {
+static const i32 g_artifactSlotColumnBits[kNumArtifactSlots] = {
     eArtifactSlotSpellbook,
     eArtifactSlotWarMachine4, eArtifactSlotWarMachine3,
     eArtifactSlotWarMachine2, eArtifactSlotWarMachine1,
@@ -31,13 +31,13 @@ static const int g_artifactSlotColumnBits[kNumArtifactSlots] = {
     eArtifactSlotNeck, eArtifactSlotShoulders, eArtifactSlotHead
 };
 
-static const int g_disabledArtifacts[] = {
+static const i32 g_disabledArtifacts[] = {
     eArtifactDiplomatsSuit,
     eArtifactMiredInNeutrality,
     eArtifactIronfistOfTheOgre
 };
 
-static const int g_spellGivingArtifacts[] = {
+static const i32 g_spellGivingArtifacts[] = {
     eArtifactSpellScroll,
     eArtifactArmageddonsBlade,
     eArtifactSeaCaptainsHat,
@@ -58,14 +58,14 @@ namespace Era {
 TArtifactTraits (&artifactTable)[kNumArtifactTypes] = aArtifactTraitsImp;
 }
 
-std::bitset<kNumArtifactSlots> makeArtifactSlotMask(unsigned count, ...)
+std::bitset<kNumArtifactSlots> makeArtifactSlotMask(u32 count, ...)
 {
     std::bitset<kNumArtifactSlots> mask;
     va_list slots;
     va_start(slots, count);
     try {
         while (count > 0) {
-            int slot = va_arg(slots, int);
+            i32 slot = va_arg(slots, i32);
             mask[slot] = true;
             --count;
         }
@@ -77,14 +77,14 @@ std::bitset<kNumArtifactSlots> makeArtifactSlotMask(unsigned count, ...)
     return mask;
 }
 
-std::bitset<kNumArtifactTypes> makeArtifactComponentMask(unsigned count, ...)
+std::bitset<kNumArtifactTypes> makeArtifactComponentMask(u32 count, ...)
 {
     std::bitset<kNumArtifactTypes> mask;
     va_list components;
     va_start(components, count);
     try {
         while (count > 0) {
-            int component = va_arg(components, int);
+            i32 component = va_arg(components, i32);
             mask[component] = true;
             --count;
         }
@@ -209,8 +209,8 @@ TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts] = kCombinationArti
 }
 
 namespace Era {
-static int s_relics;
-bool relicAvailable(int id)
+static i32 s_relics;
+bool relicAvailable(i32 id)
 {
     return id>=141 && id<=143 && (s_relics & (1<<(id-141)))!=0;
 }
@@ -223,7 +223,7 @@ static void expansionItems()
     Era::s_relics=0;
     static char names[kNumArtifactTypes - 141][64];
     static char details[kNumArtifactTypes - 141][1024];
-    int id;
+    i32 id;
     for (id = kNumArtifacts; id < kNumArtifactTypes; ++id) {
         TArtifactTraits& t = aArtifactTraitsImp[id];
         t.m_name = t.m_description = "";
@@ -237,14 +237,14 @@ static void expansionItems()
     id = 0;
     // Some releases contain unescaped quotes and wrapped lines in the
     // Commander descriptions. Only complete records advance the item ID.
-    for (int row = 2; row < sheet->GetNumberOfRows() && id < kNumArtifactTypes; ++row) {
+    for (i32 row = 2; row < sheet->GetNumberOfRows() && id < kNumArtifactTypes; ++row) {
         if (sheet->GetNumberOfColumns(row) < 23)
             continue;
-        int item = id++;
+        i32 item = id++;
         if (item < 141 || (item >= kNumArtifacts && item < eArtifactAxeOfSmashing))
             continue;
         const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
-        int index = item - 141;
+        i32 index = item - 141;
         if (strlen(cells[0]) >= sizeof(names[index]) || strlen(cells[22]) >= sizeof(details[index]))
             continue;
         TArtifactTraits& t = aArtifactTraitsImp[item];
@@ -257,10 +257,10 @@ static void expansionItems()
                     *cells[21] == 'J' ? ArtifactClassMajor : ArtifactClassRelic;
         t.m_cost = atoi(cells[1]);
         std::bitset<kNumArtifactSlots> allowed;
-        for (int col = 0; col < kNumArtifactSlots; ++col)
+        for (i32 col = 0; col < kNumArtifactSlots; ++col)
             if (cells[2 + col][0] == 'x' || cells[2 + col][0] == 'X')
                 allowed[g_artifactSlotColumnBits[col]] = true;
-        for (int mask = 1; mask < 15; ++mask)
+        for (i32 mask = 1; mask < 15; ++mask)
             if (aArtifactSlotMasks[mask] == allowed) {
                 t.m_allowableSlotMask = mask;
                 if (item<kNumArtifacts)
@@ -277,13 +277,13 @@ static void expansionItems()
 // and record the recipe on each component.
 bool InitializeArtifactTraitsTable()
 {
-    const int kFirstArtifactRow = 2;
-    const int kNameColumn = 0;
-    const int kCostColumn = 1;
-    const int kFirstSlotColumn = 2;
-    const int kNumSlotColumns = kNumArtifactSlots;
-    const int kClassColumn = kFirstSlotColumn + kNumSlotColumns;
-    const int kDescriptionColumn = kClassColumn + 1;
+    const i32 kFirstArtifactRow = 2;
+    const i32 kNameColumn = 0;
+    const i32 kCostColumn = 1;
+    const i32 kFirstSlotColumn = 2;
+    const i32 kNumSlotColumns = kNumArtifactSlots;
+    const i32 kClassColumn = kFirstSlotColumn + kNumSlotColumns;
+    const i32 kDescriptionColumn = kClassColumn + 1;
     {
         TResourcePtr<TSpreadsheetResource> traitsSheet(
             ResourceManager::GetSpreadsheet(
@@ -293,8 +293,8 @@ bool InitializeArtifactTraitsTable()
             return false;
         }
 
-        unsigned stringBytes = 0;
-        int id;
+        u32 stringBytes = 0;
+        i32 id;
         for (id = 0; id < kNumArtifacts; ++id) {
             stringBytes += strlen(traitsSheet->GetSpreadsheet(
                 id + kFirstArtifactRow, kNameColumn))
@@ -314,7 +314,7 @@ bool InitializeArtifactTraitsTable()
             assert(resource.size() >= kDescriptionColumn + 1);
             TArtifactTraits& traits = aArtifactTraitsImp[id];
             const char* source = resource[kNameColumn];
-            int length = strlen(source) + 1;
+            i32 length = strlen(source) + 1;
             memcpy(destination, source, length);
             traits.m_name = destination;
             destination += length;
@@ -327,13 +327,13 @@ bool InitializeArtifactTraitsTable()
 
             traits.m_cost = atoi(resource[kCostColumn]);
             std::bitset<kNumArtifactSlots> allowableSlots;
-            for (int column = 0; column < kNumSlotColumns; ++column) {
-                int resourceColumn = column + kFirstSlotColumn;
-                int bit = g_artifactSlotColumnBits[column];
+            for (i32 column = 0; column < kNumSlotColumns; ++column) {
+                i32 resourceColumn = column + kFirstSlotColumn;
+                i32 bit = g_artifactSlotColumnBits[column];
                 allowableSlots[bit] = resource[resourceColumn][0] != 0
                     && resource[resourceColumn][0] != ' ';
             }
-            int mask;
+            i32 mask;
             for (mask = 0; true; ++mask)
                 if (allowableSlots == aArtifactSlotMasks[mask])
                     break;
@@ -359,16 +359,16 @@ bool InitializeArtifactTraitsTable()
     }
 
     expansionItems();
-    for (unsigned disabled = 0;
+    for (u32 disabled = 0;
          disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]);
          ++disabled)
         aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = true;
-    for (unsigned spellGiving = 0;
+    for (u32 spellGiving = 0;
          spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]);
          ++spellGiving)
         aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 
-    for (int combo = 0; combo < kNumStockCombinations; ++combo) {
+    for (i32 combo = 0; combo < kNumStockCombinations; ++combo) {
         const TArtifactComboTraits& combination =
             g_combinationArtifacts[combo];
         TArtifactTraits& assembled =
@@ -382,7 +382,7 @@ bool InitializeArtifactTraitsTable()
                                    std::bind2nd(std::not_equal_to<bool>(), false));
             if (current == end(combination.m_components))
                 break;
-            int component = current - begin(combination.m_components);
+            i32 component = current - begin(combination.m_components);
             TArtifactTraits& componentTraits = aArtifactTraitsImp[component];
             componentTraits.m_targetCombo = combo;
             assembled.m_cost += componentTraits.m_cost;
@@ -399,8 +399,8 @@ bool InitializeArtifactTraitsTable()
             return false;
         }
 
-        unsigned stringBytes = 0;
-        int slot;
+        u32 stringBytes = 0;
+        i32 slot;
         for (slot = 0; slot < kNumArtifactSlots; ++slot)
             stringBytes += strlen(slotsSheet->GetSpreadsheet(slot, 0)) + 1;
 
@@ -411,12 +411,12 @@ bool InitializeArtifactTraitsTable()
         char* destination = pAutoStringBuffer.get();
         for (slot = 0; slot < kNumArtifactSlots; ++slot) {
             const char* source = slotsSheet->GetSpreadsheet(slot, 0);
-            int length = strlen(source) + 1;
+            i32 length = strlen(source) + 1;
             memcpy(destination, source, length);
             aArtifactSlotTraitsImp[slot].m_name = destination;
             destination += length;
 
-            int mask;
+            i32 mask;
             for (mask = 0; true; ++mask)
                 if (aArtifactSlotMasks[mask][slot])
                     break;

@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVENTUREOPTIONSWINDOW_H
 #define HOMM3_ADVENTUREOPTIONSWINDOW_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class textWidget;
@@ -24,11 +25,11 @@ public:
 
     TAdventureOptionsWindow();
     virtual ~TAdventureOptionsWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     textWidget* RolloverWidget;
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 #endif

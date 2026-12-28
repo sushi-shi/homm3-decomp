@@ -34,7 +34,7 @@
 // Use the localized conjunction before the last item.
 std::string joinTextList(const std::vector<std::string>& items)
 {
-    int i;
+    i32 i;
     std::string result;
 
     for (i = 0; i < items.size(); ++i) {
@@ -62,11 +62,14 @@ type_quest::~type_quest()
 }
 
 // Most quests have no price and ignore one or both defeat reports.
-int type_quest::AI_cost(int player) const
+i32 type_quest::AI_cost(i32 player) const
 {
     return 0;
 }
 
+// Retail bug: the map editor counts the deadline's days from 0, and turns
+// count from 1. A quest ends one day before the day its maker chose, and
+// a deadline on the first day is over before anybody can meet it.
 bool type_quest::deadline_expired() const
 {
     if (m_limit < 0)
@@ -78,18 +81,18 @@ void type_quest::complete_quest(hero* currentHero)
 {
 }
 
-void type_quest::hero_defeated(THeroID heroId, int player)
+void type_quest::hero_defeated(THeroID heroId, i32 player)
 {
 }
 
-void type_quest::monster_defeated(type_point where, int player)
+void type_quest::monster_defeated(type_point where, i32 player)
 {
 }
 
 // A save records the kind of location and text variant. A map
 // definition gets both from the constructor. The deadline and the
 // three messages follow in the same order in either format.
-void type_quest::read(TAbstractFile* file, int version)
+void type_quest::read(TAbstractFile* file, i32 version)
 {
     m_seerHut = read_uchar(file);
     m_textVariant = read_uchar(file);
@@ -110,7 +113,7 @@ void type_quest::read_definition(TAbstractFile* file)
 void type_quest::save(TAbstractFile* file)
 {
     write_uchar(file, m_seerHut);
-    write_uchar(file, static_cast<unsigned char>(m_textVariant));
+    write_uchar(file, static_cast<u8>(m_textVariant));
     write_long(file, m_limit);
     write_string32(file, m_proposalText);
     write_string32(file, m_progressText);
@@ -121,7 +124,7 @@ void type_quest::save(TAbstractFile* file)
 // still complete the quest this turn.
 std::string type_quest::get_deadline_text() const
 {
-    int days = gpGame->get_current_turn();
+    i32 days = gpGame->get_current_turn();
     std::string text(" ");
     days = m_limit - days;
     text += format_string(get_text().m_timeLimitFormat.c_str(), days);
@@ -182,7 +185,7 @@ void type_experience_quest::do_proposal_dialog()
                  DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, m_requiredLevel);
 }
 
-void type_experience_quest::read(TAbstractFile* file, int version)
+void type_experience_quest::read(TAbstractFile* file, i32 version)
 {
     m_requiredLevel = read_ushort(file);
     type_quest::read(file, version);
@@ -238,7 +241,7 @@ type_quest_type type_skill_quest::get_type() const
 
 bool type_skill_quest::can_complete_quest(const hero* currentHero)
 {
-    for (int i = 0; i < kNumPrimarySkills; ++i) {
+    for (i32 i = 0; i < kNumPrimarySkills; ++i) {
         if (currentHero->GetPrimarySkill(i) < m_requiredSkills[i])
             return false;
     }
@@ -252,7 +255,7 @@ void type_skill_quest::do_dialog(
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    for (int i = 0; i < kNumPrimarySkills; ++i) {
+    for (i32 i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
             resource.resource = EGameResource(RES_PRIMARY_SKILL_ATTACK + i);
             resource.qualifier = MAKELONG(skills[i], 1);
@@ -266,7 +269,7 @@ void type_skill_quest::do_dialog(
 // A custom progress message replaces the list but keeps the pictures.
 void type_skill_quest::do_progress_dialog(const hero* currentHero)
 {
-    int i;
+    i32 i;
     char missing[kNumPrimarySkills];
     for (i = 0; i < kNumPrimarySkills; ++i) {
         if (m_requiredSkills[i] > currentHero->GetPrimarySkill(i))
@@ -293,7 +296,7 @@ void type_skill_quest::do_proposal_dialog()
     do_dialog(get_proposal_text().c_str(), m_requiredSkills);
 }
 
-void type_skill_quest::read(TAbstractFile* file, int version)
+void type_skill_quest::read(TAbstractFile* file, i32 version)
 {
     file->read(m_requiredSkills, sizeof(m_requiredSkills));
     type_quest::read(file, version);
@@ -317,7 +320,7 @@ void type_skill_quest::save(TAbstractFile* file)
 std::string type_skill_quest::get_skill_string(
     const char skills[kNumPrimarySkills]) const
 {
-    int i;
+    i32 i;
     std::vector<std::string> requirements;
     for (i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0)
@@ -383,14 +386,14 @@ void type_defeat_hero_quest::do_proposal_dialog()
     NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
-void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
+void type_defeat_hero_quest::hero_defeated(THeroID heroId, i32 player)
 {
     if (player < 0 || heroId != m_targetHero)
         return;
     m_satisfiedMask |= 1 << player;
 }
 
-void type_defeat_hero_quest::read(TAbstractFile* file, int version)
+void type_defeat_hero_quest::read(TAbstractFile* file, i32 version)
 {
     m_targetHero = THeroID(read_short(file));
     // The last AB save has the mask. Early SoD saves omit it again.
@@ -414,7 +417,7 @@ void type_defeat_hero_quest::read_definition(TAbstractFile* file)
 void type_defeat_hero_quest::save(TAbstractFile* file)
 {
     write_short(file, m_targetHero);
-    write_uchar(file, static_cast<unsigned char>(m_satisfiedMask));
+    write_uchar(file, static_cast<u8>(m_satisfiedMask));
 
     type_quest::save(file);
 }
@@ -424,7 +427,7 @@ void type_defeat_hero_quest::update()
     const type_quest_text& texts = get_quest_text();
     hero* targetHero = NULL;
     m_targetHero = eHeroNone;
-    for (int i = kNumHeroes - 1; i >= 0; --i) {
+    for (i32 i = kNumHeroes - 1; i >= 0; --i) {
         const THeroID candidate = THeroID(i);
         targetHero = gpGame->GetHero(candidate);
         if (targetHero->m_mapIdentifier == m_mapIdentifier) {
@@ -471,7 +474,7 @@ type_quest_type type_monster_quest::get_type() const
 
 bool type_monster_quest::can_complete_quest(const hero* currentHero)
 {
-    int owner = currentHero->playerOwner;
+    i32 owner = currentHero->playerOwner;
 
     if (owner < 0)
         return false;
@@ -490,7 +493,7 @@ void type_monster_quest::do_proposal_dialog()
                  DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER, m_creatureType);
 }
 
-void type_monster_quest::monster_defeated(type_point where, int player)
+void type_monster_quest::monster_defeated(type_point where, i32 player)
 {
     if (m_defeatedBy >= 0)
         return;
@@ -499,7 +502,7 @@ void type_monster_quest::monster_defeated(type_point where, int player)
     m_defeatedBy = player;
 }
 
-void type_monster_quest::read(TAbstractFile* file, int version)
+void type_monster_quest::read(TAbstractFile* file, i32 version)
 {
     file->read(&m_position, sizeof(m_position));
     m_creatureType = TCreatureType(read_short(file));
@@ -564,11 +567,11 @@ type_artifact_quest::type_artifact_quest(bool seerHut)
 {
 }
 
-int type_artifact_quest::AI_cost(int player) const
+i32 type_artifact_quest::AI_cost(i32 player) const
 {
-    int total = 0;
+    i32 total = 0;
 
-    for (unsigned i = 0; i < m_artifacts.size(); ++i) {
+    for (u32 i = 0; i < m_artifacts.size(); ++i) {
         type_artifact wanted(m_artifacts[i]);
 
         total += AI_get_value_of_artifact(wanted, player);
@@ -578,19 +581,19 @@ int type_artifact_quest::AI_cost(int player) const
 
 // Convert a single requirement from an old map or save. Reserve the
 // artifact so a random placement cannot draw it again.
-type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
+type_artifact_quest::type_artifact_quest(TArtifact artifact, i32 textVariant)
     : type_quest(true)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
-    gpGame->reservedArtifactInfo[artifact] = 1;
+    gpGame->reservedArtifactInfo[artifact] = true;
     update();
 }
 
 std::string type_artifact_quest::get_goal_text() const
 {
     std::vector<std::string> requirements;
-    for (unsigned i = 0; i < m_artifacts.size(); ++i)
+    for (u32 i = 0; i < m_artifacts.size(); ++i)
         requirements.push_back(akArtifactTraits[m_artifacts[i]].m_name);
     return joinTextList(requirements);
 }
@@ -610,7 +613,7 @@ bool type_artifact_quest::can_complete_quest(const hero* currentHero)
 {
     if (m_artifacts.size() == 0)
         return false;
-    for (unsigned i = 0; i < m_artifacts.size(); ++i)
+    for (u32 i = 0; i < m_artifacts.size(); ++i)
         if (!currentHero->HasArtifact(m_artifacts[i]))
             return false;
     return true;
@@ -618,17 +621,20 @@ bool type_artifact_quest::can_complete_quest(const hero* currentHero)
 
 void type_artifact_quest::complete_quest(hero* currentHero)
 {
-    for (unsigned i = 0; i < m_artifacts.size(); ++i)
+    for (u32 i = 0; i < m_artifacts.size(); ++i)
         currentHero->remove_artifact(m_artifacts[i]);
 }
 
 // Show only the artifacts the hero still needs. A custom message
 // changes the text and leaves those same pictures in place.
+//
+// Retail bug: the reminders of the artifact, creature and resource quests
+// leave out the time limit that the other quests' reminders have.
 void type_artifact_quest::do_progress_dialog(const hero* currentHero)
 {
     std::vector<TArtifact> missingArtifacts;
     std::vector<std::string> requirements;
-    unsigned i;
+    u32 i;
     for (i = 0; i < m_artifacts.size(); ++i) {
         if (!currentHero->HasArtifact(m_artifacts[i])) {
             missingArtifacts.push_back(m_artifacts[i]);
@@ -657,7 +663,7 @@ void type_artifact_quest::do_dialog(
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    for (unsigned i = 0; i < artifacts.size(); ++i) {
+    for (u32 i = 0; i < artifacts.size(); ++i) {
         resource.resource = RES_ARTIFACT;
         resource.qualifier = artifacts[i];
         dialogResources.push_back(resource);
@@ -665,11 +671,11 @@ void type_artifact_quest::do_dialog(
     extended_dialog(text, dialogResources);
 }
 
-void type_artifact_quest::read(TAbstractFile* file, int version)
+void type_artifact_quest::read(TAbstractFile* file, i32 version)
 {
     TArtifact artifact;
-    int count = read_uchar(file);
-    for (int i = 0; i < count; i++) {
+    i32 count = read_uchar(file);
+    for (i32 i = 0; i < count; i++) {
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
     }
@@ -679,11 +685,11 @@ void type_artifact_quest::read(TAbstractFile* file, int version)
 void type_artifact_quest::read_definition(TAbstractFile* file)
 {
     TArtifact artifact;
-    int count = read_uchar(file);
-    for (int i = 0; i < count; i++) {
+    i32 count = read_uchar(file);
+    for (i32 i = 0; i < count; i++) {
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
-        gpGame->reservedArtifactInfo[artifact] = 1;
+        gpGame->reservedArtifactInfo[artifact] = true;
     }
     type_quest::read_definition(file);
 }
@@ -691,7 +697,7 @@ void type_artifact_quest::read_definition(TAbstractFile* file)
 void type_artifact_quest::save(TAbstractFile* file)
 {
     write_uchar(file, m_artifacts.size());
-    for (unsigned int i = 0; i < m_artifacts.size(); i++)
+    for (u32 i = 0; i < m_artifacts.size(); i++)
         write_short(file, m_artifacts[i]);
 
     type_quest::save(file);
@@ -716,11 +722,11 @@ type_creature_quest::type_creature_quest(bool seerHut)
 {
 }
 
-int type_creature_quest::AI_cost(int player) const
+i32 type_creature_quest::AI_cost(i32 player) const
 {
-    int total = 0;
+    i32 total = 0;
 
-    for (unsigned i = 0; i < m_types.size(); ++i)
+    for (u32 i = 0; i < m_types.size(); ++i)
         total += akCreatureTypeTraits[m_types[i]].AI_value * m_counts[i];
     return total;
 }
@@ -729,7 +735,7 @@ std::string type_creature_quest::get_goal_text() const
 {
     std::string requirement;
     std::vector<std::string> requirements;
-    for (unsigned i = 0; i < m_types.size(); ++i) {
+    for (u32 i = 0; i < m_types.size(); ++i) {
         requirement = format_string(
             "%d %s",
             m_counts[i], GetArmyName(m_types[i], m_counts[i]));
@@ -753,7 +759,7 @@ bool type_creature_quest::can_complete_quest(const hero* currentHero)
 {
     if (m_types.size() == 0)
         return false;
-    for (unsigned i = 0; i < m_types.size(); ++i)
+    for (u32 i = 0; i < m_types.size(); ++i)
         if (currentHero->heroArmy.get_creature_total(m_types[i]) < m_counts[i])
             return false;
     return true;
@@ -763,8 +769,8 @@ void type_creature_quest::complete_quest(hero* currentHero)
 {
     // Take matching stacks in army order. Dismissing a whole stack
     // reduces the count still owed. A larger stack keeps the excess.
-    for (unsigned i = 0; i < m_types.size(); ++i) {
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+    for (u32 i = 0; i < m_types.size(); ++i) {
+        for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (currentHero->heroArmy.armies[slot] != m_types[i])
                 continue;
             if (currentHero->heroArmy.numTroops[slot] > m_counts[i]) {
@@ -786,7 +792,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
 
-    for (unsigned i = 0; i < m_types.size(); ++i) {
+    for (u32 i = 0; i < m_types.size(); ++i) {
         if (currentHero->heroArmy.get_creature_total(m_types[i]) >= m_counts[i])
             continue;
         text = format_string(
@@ -819,7 +825,7 @@ void type_creature_quest::do_proposal_dialog()
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
 
-    for (unsigned i = 0; i < m_types.size(); ++i) {
+    for (u32 i = 0; i < m_types.size(); ++i) {
         text = format_string(
             "%d %s",
             m_counts[i], GetArmyName(m_types[i], m_counts[i]));
@@ -843,11 +849,11 @@ void type_creature_quest::do_proposal_dialog()
     extended_dialog(text.c_str(), dialogResources);
 }
 
-void type_creature_quest::read(TAbstractFile* file, int version)
+void type_creature_quest::read(TAbstractFile* file, i32 version)
 {
-    int i = read_uchar(file);
+    i32 i = read_uchar(file);
     while (i--) {
-        int amount;
+        i32 amount;
         TCreatureType creature
             = TCreatureType(read_ushort(file));
         amount = read_ulong(file);
@@ -859,9 +865,9 @@ void type_creature_quest::read(TAbstractFile* file, int version)
 
 void type_creature_quest::read_definition(TAbstractFile* file)
 {
-    int i = read_uchar(file);
+    i32 i = read_uchar(file);
     while (i--) {
-        int amount;
+        i32 amount;
         TCreatureType creature
             = TCreatureType(read_ushort(file));
         amount = read_ushort(file);
@@ -875,7 +881,7 @@ void type_creature_quest::read_definition(TAbstractFile* file)
 void type_creature_quest::save(TAbstractFile* file)
 {
     write_uchar(file, m_types.size());
-    for (unsigned int i = 0; i < m_types.size(); i++) {
+    for (u32 i = 0; i < m_types.size(); i++) {
         write_ushort(file, m_types[i]);
         write_ulong(file, m_counts[i]);
     }
@@ -899,7 +905,7 @@ type_resource_quest::type_resource_quest(bool seerHut)
     memset(m_resources, 0, sizeof(m_resources));
 }
 
-int type_resource_quest::AI_cost(int player) const
+i32 type_resource_quest::AI_cost(i32 player) const
 {
     return AI_resource_cost(player, m_resources);
 }
@@ -908,7 +914,7 @@ std::string type_resource_quest::get_goal_text() const
 {
     std::vector<std::string> requirements;
     std::string requirement;
-    for (int i = 0; i <= GOLD; i++) {
+    for (i32 i = 0; i <= GOLD; i++) {
         if (m_resources[i] <= 0)
             continue;
         requirement = format_string(
@@ -933,12 +939,12 @@ type_quest_type type_resource_quest::get_type() const
 // Check the owner's entire treasury before taking any resources.
 bool type_resource_quest::can_complete_quest(const hero* currentHero)
 {
-    int owner = currentHero->playerOwner;
+    i32 owner = currentHero->playerOwner;
     if (owner < 0)
         return false;
 
-    long* playerResources = gpGame->player[owner].resources;
-    for (int i = 0; i <= GOLD; i++) {
+    i32* playerResources = gpGame->player[owner].resources;
+    for (i32 i = 0; i <= GOLD; i++) {
         if (playerResources[i] < m_resources[i])
             return false;
     }
@@ -947,9 +953,9 @@ bool type_resource_quest::can_complete_quest(const hero* currentHero)
 
 void type_resource_quest::complete_quest(hero* currentHero)
 {
-    int owner = currentHero->playerOwner;
-    long* playerResource = gpGame->player[owner].resources;
-    for (int i = 0; i <= GOLD; i++)
+    i32 owner = currentHero->playerOwner;
+    i32* playerResource = gpGame->player[owner].resources;
+    for (i32 i = 0; i <= GOLD; i++)
         playerResource[i] -= m_resources[i];
 }
 
@@ -959,9 +965,9 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
     std::string text;
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    int i;
-    int owner = currentHero->playerOwner;
-    long* playerResources = gpGame->player[owner].resources;
+    i32 i;
+    i32 owner = currentHero->playerOwner;
+    i32* playerResources = gpGame->player[owner].resources;
 
     for (i = 0; i <= GOLD; ++i) {
         if (playerResources[i] >= m_resources[i])
@@ -987,11 +993,13 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
     extended_dialog(text.c_str(), dialogResources);
 }
 
+// Retail bug: this shows the bare proposal. The player never learns that
+// a resource quest has a time limit.
 void type_resource_quest::do_proposal_dialog()
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    for (int i = 0; i <= GOLD; ++i) {
+    for (i32 i = 0; i <= GOLD; ++i) {
         if (m_resources[i] <= 0)
             continue;
         resource.resource = EGameResource(i);
@@ -1002,7 +1010,7 @@ void type_resource_quest::do_proposal_dialog()
 }
 
 // The seven four-byte amounts are contiguous and little-endian.
-void type_resource_quest::read(TAbstractFile* file, int version)
+void type_resource_quest::read(TAbstractFile* file, i32 version)
 {
     file->read(m_resources, sizeof(m_resources));
     type_quest::read(file, version);
@@ -1025,7 +1033,7 @@ void type_resource_quest::update()
 {
     std::vector<std::string> requirements;
     std::string requirement;
-    int i;
+    i32 i;
     const type_quest_text& texts = get_quest_text();
     for (i = 0; i <= GOLD; i++) {
         if (m_resources[i] <= 0)
@@ -1080,7 +1088,7 @@ type_quest_type type_be_hero_quest::get_type() const
     return eQuestBeASpecificHero;
 }
 
-void type_be_hero_quest::read(TAbstractFile* file, int version)
+void type_be_hero_quest::read(TAbstractFile* file, i32 version)
 {
     m_requiredHero = THeroID(read_short(file));
     type_quest::read(file, version);
@@ -1152,7 +1160,7 @@ type_quest_type type_belong_to_player_quest::get_type() const
     return eQuestBelongToASpecificPlayer;
 }
 
-void type_belong_to_player_quest::read(TAbstractFile* file, int version)
+void type_belong_to_player_quest::read(TAbstractFile* file, i32 version)
 {
     m_requiredOwner = read_uchar(file);
     type_quest::read(file, version);
@@ -1238,7 +1246,7 @@ std::string type_quest_guard::get_log_text() const
         m_quest->get_goal_text().c_str());
 }
 
-std::string type_quest_guard::get_right_click_text(int player) const
+std::string type_quest_guard::get_right_click_text(i32 player) const
 {
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
@@ -1251,7 +1259,7 @@ std::string type_quest_guard::get_right_click_text(int player) const
     return text;
 }
 
-std::string type_quest_guard::get_rollover_text(int player) const
+std::string type_quest_guard::get_rollover_text(i32 player) const
 {
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
@@ -1264,7 +1272,7 @@ std::string type_quest_guard::get_rollover_text(int player) const
     return text;
 }
 
-type_quest* createQuest(int questType, bool seerHut)
+type_quest* createQuest(i32 questType, bool seerHut)
 {
     switch (questType) {
     case eQuestAchieveExperienceLevel:
@@ -1291,9 +1299,9 @@ type_quest* createQuest(int questType, bool seerHut)
 
 // A saved guard adds one visited-player mask after its quest.
 // Even an empty guard has that byte.
-void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
+void type_quest_guard::load(TAbstractFile* infile, i32 saveVersion)
 {
-    int questType = read_uchar(infile);
+    i32 questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->read(infile, saveVersion);
@@ -1302,7 +1310,7 @@ void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
 
 void type_quest_guard::read_definition(TAbstractFile* infile)
 {
-    int questType = read_uchar(infile);
+    i32 questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->read_definition(infile);
@@ -1331,9 +1339,9 @@ TSeerHut::TSeerHut()
 
 // An unexplored hut has some value even if it turns out to be empty.
 // After the first visit only a payable quest can have value.
-int TSeerHut::get_AI_value(const hero* currentHero) const
+i32 TSeerHut::get_AI_value(const hero* currentHero) const
 {
-    int value = m_reward.get_AI_value(currentHero);
+    i32 value = m_reward.get_AI_value(currentHero);
 
     if (!PlayerHasInfo(currentHero->playerOwner))
         return ::max(value, 20);
@@ -1356,7 +1364,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             return;
 
         std::string text;
-        int textIndex = rand() % kNumQuestTextVariants;
+        i32 textIndex = rand() % kNumQuestTextVariants;
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
@@ -1394,11 +1402,11 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
     }
 }
 
-int TSeerData::get_AI_value(const hero* currentHero) const
+i32 TSeerData::get_AI_value(const hero* currentHero) const
 {
     switch (RewardType) {
     case eRewardExperience:
-        return static_cast<int>(ExperienceBonus
+        return static_cast<i32>(ExperienceBonus
             * currentHero->turnExperienceToRVRatio);
 
     case eRewardMana:
@@ -1414,7 +1422,7 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         // fall through
 
     case eRewardResource:
-        return static_cast<int>(currentHero->get_player()
+        return static_cast<i32>(currentHero->get_player()
                 ->ai.resource_value[ResourceReward.resType]
             * ResourceReward.resQty);
 
@@ -1422,7 +1430,7 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         switch (PrimarySkillReward.skillType) {
         case ePriSkillAttack:
         case ePriSkillDefense:
-            return static_cast<int>(currentHero->GetExperienceIncrement()
+            return static_cast<i32>(currentHero->GetExperienceIncrement()
                 * currentHero->turnExperienceToRVRatio
                 * PrimarySkillReward.bonus);
         case ePriSkillPower:
@@ -1464,17 +1472,20 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
 {
     switch (RewardType) {
     case eRewardExperience:
-        current_hero->GiveExperience(static_cast<int>(
-            ExperienceBonus * current_hero->GetExperienceBonusFactor()));
+        current_hero->GiveExperience(static_cast<i32>(
+            static_cast<float>(ExperienceBonus) * current_hero->GetExperienceBonusFactor()));
         break;
 
     case eRewardMana:
     {
-        int amount;
+        i32 amount;
+        // Retail bug: a hero who already has more than 999 spell points is
+        // set back to 999.
         if (ManaBonus + current_hero->mana > REWARD_MANA_CAP)
             amount = REWARD_MANA_CAP - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
-        // hero's mana instead of subtracting it, doubling it.
+        // hero's mana instead of subtracting it, doubling it. The map editor
+        // only allows 1 to 999, so this needs a map made with another tool.
         else if (ManaBonus + current_hero->mana < 0)
             amount = current_hero->mana;
         else
@@ -1554,12 +1565,12 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     }
 }
 
-int TSeerData::GetRewardExtra(const hero* this_hero)
+i32 TSeerData::GetRewardExtra(const hero* this_hero)
 {
     switch (RewardType) {
     case eRewardExperience:
-        return static_cast<int>(
-            ExperienceBonus * this_hero->GetExperienceBonusFactor());
+        return static_cast<i32>(
+            static_cast<float>(ExperienceBonus) * this_hero->GetExperienceBonusFactor());
     case eRewardMana:
         return ManaBonus;
     case eRewardMorale:
@@ -1651,9 +1662,9 @@ std::string TSeerHut::get_log_text() const
 
 // Before the first visit both views show just the type of location.
 // Afterward the name remains visible even if the quest is complete.
-std::string TSeerHut::get_rollover_text(int player) const
+std::string TSeerHut::get_rollover_text(i32 player) const
 {
-    if (!PlayerHasInfo(static_cast<unsigned char>(player)))
+    if (!PlayerHasInfo(static_cast<u8>(player)))
         return gQuickViewText[SEER];
 
     std::string text;
@@ -1669,9 +1680,9 @@ std::string TSeerHut::get_rollover_text(int player) const
     return text;
 }
 
-std::string TSeerHut::get_right_click_text(int player) const
+std::string TSeerHut::get_right_click_text(i32 player) const
 {
-    if (!PlayerHasInfo(static_cast<unsigned char>(player)))
+    if (!PlayerHasInfo(static_cast<u8>(player)))
         return gQuickViewText[SEER];
 
     std::string text;
@@ -1690,7 +1701,7 @@ std::string TSeerHut::get_right_click_text(int player) const
 type_quest* read_quest_definition(TAbstractFile* infile, bool seerHut)
 {
     type_quest* quest;
-    int questType = read_uchar(infile);
+    i32 questType = read_uchar(infile);
     quest = createQuest(questType, seerHut);
     if (quest)
         quest->read_definition(infile);
@@ -1707,8 +1718,8 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         // The requirement byte is signed. A value of -1 means no quest.
-        int artifact;
-        int textVariant = rand() % kNumQuestTextVariants;
+        i32 artifact;
+        i32 textVariant = rand() % kNumQuestTextVariants;
         artifact = read_char(infile);
         if (artifact == eArtifactNone) {
             m_quest = NULL;
@@ -1795,7 +1806,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     // Pick an unused name by its rank among the remaining entries.
     // The editor and map generator allow 48 huts. The standard
     // table supplies 48 names. No fallback handles an exhausted list.
-    unsigned int i;
+    u32 i;
     std::vector<bool> nameAvailable(g_seerHutNameList.size());
     for (i = 0; i < nameAvailable.size(); ++i)
         nameAvailable[i] = true;
@@ -1803,7 +1814,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     for (i = 0; i < gpGame->worldMap.SeerHutList.size(); ++i)
         nameAvailable[gpGame->worldMap.SeerHutList[i].NameIndex] = false;
 
-    int pick = rand()
+    i32 pick = rand()
         % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
     for (i = 0; i < nameAvailable.size(); ++i) {
         if (nameAvailable[i]) {
@@ -1825,7 +1836,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 // C = completed, B = completed by, V = visits, G = given quest,
 // T = text variant, N = name index. Each letter is one byte.
 // Modern quests store their own text variant.
-void TSeerHut::load(TAbstractFile* infile, int saveVersion)
+void TSeerHut::load(TAbstractFile* infile, i32 saveVersion)
 {
     if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         TArtifact questArtifact;
@@ -1835,14 +1846,14 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         CompletedByPlayer = read_uchar(infile);
         playerInfo = read_uchar(infile);
         read_uchar(infile);
-        int textVariant = read_uchar(infile);
+        i32 textVariant = read_uchar(infile);
         NameIndex = read_uchar(infile);
         if (questCompleted || questArtifact == eArtifactNone)
             m_quest = NULL;
         else
             m_quest = new type_artifact_quest(questArtifact, textVariant);
     } else {
-        int questType = read_uchar(infile);
+        i32 questType = read_uchar(infile);
         m_quest = createQuest(questType, true);
         if (m_quest)
             m_quest->read(infile, saveVersion);

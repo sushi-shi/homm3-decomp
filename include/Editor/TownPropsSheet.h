@@ -7,6 +7,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/TownPropsGeneralPage.h"
@@ -19,12 +20,12 @@ class TTownPropsTimedEventsPage;
 // The sheet answers the general page through a private interface base.
 class TTownPropsSheet : public CPropertySheet, private TTownPropsGeneralPageParentSheet {
 public:
-    TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual ~TTownPropsSheet();
 
     // Stores the edited copy in the map when OK is pressed on a changed
     // one.
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual void onEnableOK();

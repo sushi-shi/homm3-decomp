@@ -111,7 +111,7 @@ mouseManager::~mouseManager()
     DeleteCriticalSection(&CriticalSection);
 }
 
-int mouseManager::Open(int newPriority)
+i32 mouseManager::Open(i32 newPriority)
 {
     bNoChangePointer = 0;
     Reset();
@@ -149,12 +149,12 @@ void mouseManager::Reset()
     CurrentY = 0;
 }
 
-int mouseManager::Main(message& msg)
+i32 mouseManager::Main(message& msg)
 {
     return 0;
 }
 
-void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
+void mouseManager::SetPointer(i32 new_frame, mouseManager::EPointerSet new_set)
 {
     // Ignore a second pointer change while replacing the first sprite.
     static bool __inside__ = false;
@@ -276,11 +276,11 @@ void mouseManager::Update(bool bForceIt)
         lpFrontBuffer->GetSurfaceDesc(&ddsd);
         if (front_rect.left < 0)
             front_rect.left = 0;
-        if (front_rect.right > static_cast<long>(ddsd.dwWidth))
+        if (front_rect.right > static_cast<i32>(ddsd.dwWidth))
             front_rect.right = ddsd.dwWidth;
         if (front_rect.top < 0)
             front_rect.top = 0;
-        if (front_rect.bottom > static_cast<long>(ddsd.dwHeight))
+        if (front_rect.bottom > static_cast<i32>(ddsd.dwHeight))
             front_rect.bottom = ddsd.dwHeight;
 
         new_rect = front_rect;
@@ -292,11 +292,11 @@ void mouseManager::Update(bool bForceIt)
         OffsetRect(&LastDraw, window_origin.x, window_origin.y);
         if (LastDraw.left < 0)
             LastDraw.left = 0;
-        if (LastDraw.right > static_cast<long>(ddsd.dwWidth))
+        if (LastDraw.right > static_cast<i32>(ddsd.dwWidth))
             LastDraw.right = ddsd.dwWidth;
         if (LastDraw.top < 0)
             LastDraw.top = 0;
-        if (LastDraw.bottom > static_cast<long>(ddsd.dwHeight))
+        if (LastDraw.bottom > static_cast<i32>(ddsd.dwHeight))
             LastDraw.bottom = ddsd.dwHeight;
         RestoreUnderlying(lpFrontBuffer,
             LastDraw);
@@ -325,11 +325,11 @@ void mouseManager::Update(bool bForceIt)
         lpFrontBuffer->GetSurfaceDesc(&ddsd);
         if (front_work_rect.left < 0)
             front_work_rect.left = 0;
-        if (front_work_rect.right > static_cast<long>(ddsd.dwWidth))
+        if (front_work_rect.right > static_cast<i32>(ddsd.dwWidth))
             front_work_rect.right = ddsd.dwWidth;
         if (front_work_rect.top < 0)
             front_work_rect.top = 0;
-        if (front_work_rect.bottom > static_cast<long>(ddsd.dwHeight))
+        if (front_work_rect.bottom > static_cast<i32>(ddsd.dwHeight))
             front_work_rect.bottom = ddsd.dwHeight;
 
         RECT work_rect;
@@ -353,12 +353,12 @@ void mouseManager::Update(bool bForceIt)
         if (new_rect.left < -window_origin.x)
             new_rect.left = -window_origin.x;
         if (new_rect.right
-                > static_cast<long>(ddsd.dwWidth) - window_origin.x)
+                > static_cast<i32>(ddsd.dwWidth) - window_origin.x)
             new_rect.right = ddsd.dwWidth - window_origin.x;
         if (new_rect.top < -window_origin.y)
             new_rect.top = -window_origin.y;
         if (new_rect.bottom
-                > static_cast<long>(ddsd.dwHeight) - window_origin.y)
+                > static_cast<i32>(ddsd.dwHeight) - window_origin.y)
             new_rect.bottom = ddsd.dwHeight - window_origin.y;
 
         LastDraw = new_rect;
@@ -381,7 +381,7 @@ void mouseManager::Update(bool bForceIt)
     Busy--;
 }
 
-void mouseManager::MouseCoords(int& x, int& y)
+void mouseManager::MouseCoords(i32& x, i32& y)
 {
     POINT Point;
     GetCursorPos(&Point);
@@ -396,7 +396,7 @@ void mouseManager::MouseCoords(int& x, int& y)
 void mouseManager::SaveAndDraw(
     IDirectDrawSurface* dst_surface,
     IDirectDrawSurface* save_surface,
-    const RECT& dst_rect, int x, int y)
+    const RECT& dst_rect, i32 x, i32 y)
 {
     if (!IsRectEmpty(&dst_rect)) {
         RECT save_rect = {0, 0, dst_rect.right - dst_rect.left,
@@ -448,7 +448,7 @@ void mouseManager::ShowPointer(bool force)
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
-    int x, y;
+    i32 x, y;
     MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
@@ -458,10 +458,10 @@ void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
     // Poll movement every 33 ms and animate spell pointers every 100 ms.
-    const int kUpdatePeriod = 33;
-    const int kAnimatePeriod = 100;
-    static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
-    static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
+    const i32 kUpdatePeriod = 33;
+    const i32 kAnimatePeriod = 100;
+    static u32 update_time = GameTime::Get() + kUpdatePeriod;
+    static u32 animate_time = GameTime::Get() + kAnimatePeriod;
     if (IsIconic(hwndApp))
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
@@ -492,7 +492,7 @@ void mouseManager::CheckUpdate()
 }
 
 // Fill with the transparency key before drawing the new pointer frame.
-void mouseManager::LoadFrame(int new_frame)
+void mouseManager::LoadFrame(i32 new_frame)
 {
     TCSLock lock(&CriticalSection);
 
@@ -512,7 +512,7 @@ void mouseManager::LoadFrame(int new_frame)
     Bitmap16Bit mouse_bitmap(0, 0);
     mouse_bitmap.reference(ddsd.dwWidth, ddsd.dwHeight,
         ddsd.lPitch,
-        static_cast<unsigned short*>(ddsd.lpSurface));
+        static_cast<u16*>(ddsd.lpSurface));
     Sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
     MouseSurface->Unlock(NULL);
     Frame = new_frame;

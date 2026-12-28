@@ -1,6 +1,7 @@
 #ifndef HOMM3_RESOURCEMANAGER_H
 #define HOMM3_RESOURCEMANAGER_H
 
+#include "fixed_ints.h"
 #include "resource.h"
 #include "sample.h"
 
@@ -30,15 +31,15 @@ void Close();
 void Expunge();
 bool Report(const char* filename);
 void SetPath(const char* path);
-void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
-                    unsigned long blue_mask);
+void SetPixelFormat(u32 red_mask, u32 green_mask,
+                    u32 blue_mask);
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
 font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);
 TPalette24* GetPalette24(const char* name);
-sample* GetSample(const char* name);
+::sample* GetSample(const char* name);
 Bitmap816* GetBitmap816(const char* name);
 Bitmap24Bit* GetBitmap24(const char* name);
 Bitmap16Bit* GetBitmap16(const char* name);
@@ -57,9 +58,9 @@ inline void Dispose(resource* item)
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
 
-int ReadFromResource(LODFile* resource, void* data, int numBytes);
+i32 ReadFromResource(LODFile* resource, void* data, i32 numBytes);
 // Return the uncompressed size from the current bitmap archives.
-int GetBitmapResourceSize(const char* name);
+i32 GetBitmapResourceSize(const char* name);
 }
 
 #endif

@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "difficulty.h"
 #include "gameversion.h"
@@ -67,7 +68,7 @@ class TRandomGenerator;
 class TQuestGuard;
 class TWitchHut;
 
-typedef unsigned int TMapLayerObjectID;
+typedef u32 TMapLayerObjectID;
 
 // The artifacts a map may disable are TArtifact's kNumArtifacts.
 
@@ -190,16 +191,16 @@ public:
     friend bool operator!=(const TTeamInfo& lhs, const TTeamInfo& rhs) { return !(lhs == rhs); }
 
     bool getBHasTeams() const { return _m_bHasTeams; }
-    unsigned int getNumTeams() const { return _m_numTeams; }
+    u32 getNumTeams() const { return _m_numTeams; }
     void setBHasTeams(bool bHasTeams) { _m_bHasTeams = bHasTeams; }
-    void setNumTeams(unsigned int newNumTeams);
-    unsigned int getPlayerTeam(TPlayer player) const;
-    void setPlayerTeam(TPlayer player, unsigned int newTeam);
+    void setNumTeams(u32 newNumTeams);
+    u32 getPlayerTeam(TPlayer player) const;
+    void setPlayerTeam(TPlayer player, u32 newTeam);
 
 private:
     bool _m_bHasTeams;
-    unsigned int _m_numTeams;
-    TArray<unsigned int, kNumPlayers> _m_aPlayerTeam;
+    u32 _m_numTeams;
+    TArray<u32, kNumPlayers> _m_aPlayerTeam;
 };
 
 // Why an object could not be created.
@@ -208,14 +209,14 @@ class TCreateObjectFailure : public exception {
 
 class TCreateObjFailureTooManyInstancesOfTypeOnMap : public TCreateObjectFailure {
 public:
-    TCreateObjFailureTooManyInstancesOfTypeOnMap(int type, unsigned int cap) : _m_type(type), _m_cap(cap) {}
+    TCreateObjFailureTooManyInstancesOfTypeOnMap(i32 type, u32 cap) : _m_type(type), _m_cap(cap) {}
 
-    int getType() const { return _m_type; }
-    unsigned int getCap() const { return _m_cap; }
+    i32 getType() const { return _m_type; }
+    u32 getCap() const { return _m_cap; }
 
 private:
-    int _m_type;
-    unsigned int _m_cap;
+    i32 _m_type;
+    u32 _m_cap;
 };
 
 class TCreateObjFailureNotSupportedByReleaseVersion : public TCreateObjectFailure {
@@ -257,14 +258,14 @@ class TPlaceObjectFailure : public exception {
 
 class TPlaceObjFailureTooManyInstancesOfTypeOnMap : public TPlaceObjectFailure {
 public:
-    TPlaceObjFailureTooManyInstancesOfTypeOnMap(int type, unsigned int cap) : _m_type(type), _m_cap(cap) {}
+    TPlaceObjFailureTooManyInstancesOfTypeOnMap(i32 type, u32 cap) : _m_type(type), _m_cap(cap) {}
 
-    int getType() const { return _m_type; }
-    unsigned int getCap() const { return _m_cap; }
+    i32 getType() const { return _m_type; }
+    u32 getCap() const { return _m_cap; }
 
 private:
-    int _m_type;
-    unsigned int _m_cap;
+    i32 _m_type;
+    u32 _m_cap;
 };
 
 class TPlaceObjFailureNotSupportedByReleaseVersion : public TPlaceObjectFailure {
@@ -309,7 +310,7 @@ class TPlaceObjFailureHolyGrailAlreadyPlaced : public TPlaceObjectFailure {
 // The map file's format version per edition (14, 21 and 28). The document
 // stores the map's and checks a loaded file's against them; a Restoration
 // of Erathia map's treasure messages keep its length limit.
-extern const int akMapFileVersion[kNumGameVersions];
+extern const i32 akMapFileVersion[kNumGameVersions];
 
 // The map: its specifications, its one or two layers and the bookkeeping
 // of what is placed on them. A handle to a copy-on-write implementation;
@@ -351,7 +352,7 @@ public:
     class _TImpl;
 
     TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
-    TGameMap(TClient* pClient, EGameVersion version, std::streambuf* pStreamBuf, int fileVersion);
+    TGameMap(TClient* pClient, EGameVersion version, std::streambuf* pStreamBuf, i32 fileVersion);
     // A copy sharing the map's state until either changes; the map
     // specifications sheet edits one.
     TGameMap(const TGameMap& other);
@@ -359,7 +360,7 @@ public:
     TGameMap& operator=(const TGameMap& other);
 
     // The side in tiles of a map of the given size.
-    static unsigned int getDimension(TSize size);
+    static u32 getDimension(TSize size);
     // The factory every map creates its objects with; the editor's factory
     // installs itself on construction.
     static void setObjectFactory(const TObjectFactory* pObjectFactory);
@@ -368,12 +369,12 @@ public:
     void importText(std::istream* pIStream);
     // Layers are numbered: 0 is the surface and 1 the underground. Callers
     // that know which pass bool bSecondLayer.
-    TLayer* getPLayer(unsigned int num);
+    TLayer* getPLayer(u32 num);
     TLayer* getPLayer(bool bSecondLayer) { return getPLayer(bSecondLayer ? 1U : 0U); }
     void setName(const std::string& newName);
     void setDesc(const std::string& newDesc);
     void setDifficulty(TDifficulty newDifficulty);
-    void setMaxHeroLevel(unsigned int newMaxHeroLevel);
+    void setMaxHeroLevel(u32 newMaxHeroLevel);
     void setPlayers(const TArray<TPlayerInfo, kNumPlayers>& newPlayers);
     void setTeamInfo(const TTeamInfo& newTeamInfo);
     void setRumors(const std::vector<TRumor>& newRumors);
@@ -388,25 +389,25 @@ public:
 
     TMapLayerObjectID placeObject(bool bSecondLayer, std::auto_ptr<TGameObject> pObj, const TTilePoint& loc,
                                   TTileExtent* pUpdatedExtent);
-    void removeObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent);
+    void removeObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent);
     TMapLayerObjectID insertObject(bool bSecondLayer, std::auto_ptr<TGameObject> pObj, const TTilePoint& loc);
-    void eraseObject(bool bSecondLayer, unsigned int objID);
-    void floatObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent);
-    void unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y, TTileExtent* pUpdatedExtent);
+    void eraseObject(bool bSecondLayer, u32 objID);
+    void floatObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent);
+    void unfloatObject(bool bSecondLayer, u32 x, u32 y, TTileExtent* pUpdatedExtent);
     void removeFloatingObject(bool bSecondLayer);
-    bool onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldTerrainType,
+    bool onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y, TTerrainType oldTerrainType,
                               TTileExtent* pUpdatedExtent);
     // The props dialogs' edits that move an object between the books: a hero
     // placeholder's hero and owner, a hero's id and owner, a town's visiting
     // hero and owner, a random dwelling's town and a quest location's quest.
-    void setPlaceholderHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID);
-    void clearPlaceholderHeroID(bool bSecondLayer, unsigned int objID);
-    void setPlaceholderOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner);
-    void setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID);
-    void setHeroOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner);
-    void setVisitingHero(const THero* pHero, bool bSecondLayer, unsigned int objID);
-    void removeVisitingHero(bool bSecondLayer, unsigned int objID);
-    void setTownOwner(TPlayer newOwner, bool bSecondLayer, unsigned int objID);
+    void setPlaceholderHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID);
+    void clearPlaceholderHeroID(bool bSecondLayer, u32 objID);
+    void setPlaceholderOwner(bool bSecondLayer, u32 objID, TPlayer newOwner);
+    void setHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID);
+    void setHeroOwner(bool bSecondLayer, u32 objID, TPlayer newOwner);
+    void setVisitingHero(const THero* pHero, bool bSecondLayer, u32 objID);
+    void removeVisitingHero(bool bSecondLayer, u32 objID);
+    void setTownOwner(TPlayer newOwner, bool bSecondLayer, u32 objID);
     void linkGeneratorToTown(const TMapObjectRef& generatorRef, const TMapObjectRef& townRef);
     void unlinkGenerator(const TMapObjectRef& generatorRef);
     void setQuest(const TMapObjectRef& questLocationRef, std::auto_ptr<TQuest> pQuest);
@@ -418,11 +419,11 @@ public:
     void save(std::streambuf* pStreamBuf) const;
     void exportText(std::ostream* pOStream) const;
     EGameVersion getVersion() const;
-    unsigned int getWidth() const;
-    unsigned int getHeight() const;
+    u32 getWidth() const;
+    u32 getHeight() const;
     bool isTwoLayer() const;
-    const TGameObject* getPObject(bool bSecondLayer, unsigned int objID) const;
-    TTilePoint getObjectLoc(bool bSecondLayer, unsigned int objID) const;
+    const TGameObject* getPObject(bool bSecondLayer, u32 objID) const;
+    TTilePoint getObjectLoc(bool bSecondLayer, u32 objID) const;
     const TGameObject* getPObject(const TMapObjectRef& ref) const
     {
         return getPObject(ref.getBSecondLayer(), ref.getObjectID());
@@ -431,18 +432,18 @@ public:
     {
         return getObjectLoc(ref.getBSecondLayer(), ref.getObjectID());
     }
-    TMapObjectRef getLinkableObjectRef(int linkID) const;
-    const TLinkableObject* getPLinkableObject(int linkID) const;
+    TMapObjectRef getLinkableObjectRef(i32 linkID) const;
+    const TLinkableObject* getPLinkableObject(i32 linkID) const;
     std::auto_ptr<TGameObject> createObject(const TObjectType& objType, TPlayer owner) const;
-    std::auto_ptr<TGameObject> reconstructObject(std::streambuf* pStreamBuf, int version) const;
+    std::auto_ptr<TGameObject> reconstructObject(std::streambuf* pStreamBuf, i32 version) const;
     bool canCreate(const TObjectType& objType, TPlayer player) const;
     std::set<THeroID> getAvailableHeroesInClass(THeroClass heroClass) const;
-    const TLayer* getPLayer(unsigned int num) const;
+    const TLayer* getPLayer(u32 num) const;
     const TLayer* getPLayer(bool bSecondLayer) const { return getPLayer(bSecondLayer ? 1U : 0U); }
     const std::string& getName() const;
     const std::string& getDesc() const;
     TDifficulty getDifficulty() const;
-    unsigned int getMaxHeroLevel() const;
+    u32 getMaxHeroLevel() const;
     const TArray<TPlayerInfo, kNumPlayers>& getPlayers() const;
     const TTeamInfo& getTeamInfo() const;
     const std::vector<TRumor>& getRumors() const;
@@ -455,16 +456,16 @@ public:
     const std::bitset<kNumSecSkills>& getDisabledSkills() const;
     const THeroPrototype& getHeroPrototype(THeroID heroID) const;
     bool isPlayerPresent(TPlayer player) const;
-    unsigned int getNumPlayableSlots() const;
+    u32 getNumPlayableSlots() const;
     std::bitset<kNumHeroes> getHeroesOnMap() const;
     std::bitset<kNumPlayers> getAvailableHeroOwnersMask() const;
     const std::set<TMapObjectRef>& getPlayerTownRefs(TPlayer player) const;
-    unsigned int getNumTownsOnMap() const;
+    u32 getNumTownsOnMap() const;
     bool isGrailOnMap() const;
-    unsigned int getNumObelisksOnMap() const;
-    bool isValidPlacement(const TGameObject& obj, bool bSecondLayer, unsigned int x, unsigned int y) const;
+    u32 getNumObelisksOnMap() const;
+    bool isValidPlacement(const TGameObject& obj, bool bSecondLayer, u32 x, u32 y) const;
     TPlayerInfo::TTownTypes getDefaultTownTypes(TPlayer player) const;
-    const TLayer& getLayer(unsigned int num) const;
+    const TLayer& getLayer(u32 num) const;
     const TLayer& getLayer(bool bSecondLayer) const;
 
 private:
@@ -480,93 +481,93 @@ public:
     virtual ~TObjectFactory() {}
     virtual std::auto_ptr<TGenericObject> createGenericObject(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TGenericObject> createGenericObject(const TObjectType& objType, TRawIStream* pIStream,
-                                                              int version) const = 0;
+                                                              i32 version) const = 0;
     virtual std::auto_ptr<THeroPlaceholder> createHeroPlaceholder(const TObjectType& objType,
                                                                   TPlayer owner) const = 0;
     virtual std::auto_ptr<THeroPlaceholder> createHeroPlaceholder(const TObjectType& objType,
-                                                                  TRawIStream* pIStream, int version) const = 0;
+                                                                  TRawIStream* pIStream, i32 version) const = 0;
     virtual std::auto_ptr<TNonRandomHero> createNonRandomHero(const TObjectType& objType, TPlayer owner,
                                                               THeroID heroID) const = 0;
     virtual std::auto_ptr<TNonRandomHero> createNonRandomHero(const TObjectType& objType, TRawIStream* pIStream,
-                                                              int version) const = 0;
+                                                              i32 version) const = 0;
     virtual std::auto_ptr<TRandomHero> createRandomHero(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TRandomHero> createRandomHero(const TObjectType& objType, TRawIStream* pIStream,
-                                                        int version) const = 0;
+                                                        i32 version) const = 0;
     virtual std::auto_ptr<TPrison> createPrison(const TObjectType& objType, THeroID heroID) const = 0;
     virtual std::auto_ptr<TPrison> createPrison(const TObjectType& objType, TRawIStream* pIStream,
-                                                int version) const = 0;
+                                                i32 version) const = 0;
     virtual std::auto_ptr<TTown> createTown(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TTown> createTown(const TObjectType& objType, TRawIStream* pIStream,
-                                            int version) const = 0;
+                                            i32 version) const = 0;
     virtual std::auto_ptr<TEvent> createEvent(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TEvent> createEvent(const TObjectType& objType, TRawIStream* pIStream,
-                                              int version) const = 0;
+                                              i32 version) const = 0;
     virtual std::auto_ptr<TMonster> createMonster(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TMonster> createMonster(const TObjectType& objType, TRawIStream* pIStream,
-                                                  int version) const = 0;
+                                                  i32 version) const = 0;
     virtual std::auto_ptr<TSign> createSign(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TSign> createSign(const TObjectType& objType, TRawIStream* pIStream,
-                                            int version) const = 0;
+                                            i32 version) const = 0;
     virtual std::auto_ptr<TFlaggableObject> createFlaggable(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TFlaggableObject> createFlaggable(const TObjectType& objType, TRawIStream* pIStream,
-                                                            int version) const = 0;
+                                                            i32 version) const = 0;
     virtual std::auto_ptr<TMine> createMine(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TMine> createMine(const TObjectType& objType, TRawIStream* pIStream,
-                                            int version) const = 0;
+                                            i32 version) const = 0;
     virtual std::auto_ptr<TAbandonedMine> createAbandonedMine(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TAbandonedMine> createAbandonedMine(const TObjectType& objType, TRawIStream* pIStream,
-                                                              int version) const = 0;
+                                                              i32 version) const = 0;
     virtual std::auto_ptr<TGarrison> createGarrison(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TGarrison> createGarrison(const TObjectType& objType, TRawIStream* pIStream,
-                                                    int version) const = 0;
+                                                    i32 version) const = 0;
     virtual std::auto_ptr<TGameArtifact> createArtifact(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TGameArtifact> createArtifact(const TObjectType& objType, TRawIStream* pIStream,
-                                                        int version) const = 0;
+                                                        i32 version) const = 0;
     virtual std::auto_ptr<TSpellScroll> createSpellScroll(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TSpellScroll> createSpellScroll(const TObjectType& objType, TRawIStream* pIStream,
-                                                          int version) const = 0;
+                                                          i32 version) const = 0;
     virtual std::auto_ptr<TGameResource> createResource(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TGameResource> createResource(const TObjectType& objType, TRawIStream* pIStream,
-                                                        int version) const = 0;
+                                                        i32 version) const = 0;
     virtual std::auto_ptr<TBlackBox> createBlackBox(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TBlackBox> createBlackBox(const TObjectType& objType, TRawIStream* pIStream,
-                                                    int version) const = 0;
+                                                    i32 version) const = 0;
     virtual std::auto_ptr<TScholar> createScholar(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TScholar> createScholar(const TObjectType& objType, TRawIStream* pIStream,
-                                                  int version) const = 0;
+                                                  i32 version) const = 0;
     virtual std::auto_ptr<TSeersHut> createSeersHut(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TSeersHut> createSeersHut(const TObjectType& objType, TRawIStream* pIStream,
-                                                    int version) const = 0;
+                                                    i32 version) const = 0;
     virtual std::auto_ptr<THolyGrail> createHolyGrail(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<THolyGrail> createHolyGrail(const TObjectType& objType, TRawIStream* pIStream,
-                                                      int version) const = 0;
+                                                      i32 version) const = 0;
     virtual std::auto_ptr<TShrine> createShrine(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TShrine> createShrine(const TObjectType& objType, TRawIStream* pIStream,
-                                                int version) const = 0;
+                                                i32 version) const = 0;
     virtual std::auto_ptr<TGenerator> createGenerator(const TObjectType& objType, TPlayer owner) const = 0;
     virtual std::auto_ptr<TGenerator> createGenerator(const TObjectType& objType, TRawIStream* pIStream,
-                                                      int version) const = 0;
+                                                      i32 version) const = 0;
     virtual std::auto_ptr<TRandomlyAlignedGenerator> createRandomlyAlignedGenerator(const TObjectType& objType,
                                                                                     TPlayer owner) const = 0;
     virtual std::auto_ptr<TRandomlyAlignedGenerator> createRandomlyAlignedGenerator(const TObjectType& objType,
-        TRawIStream* pIStream, int version) const = 0;
+        TRawIStream* pIStream, i32 version) const = 0;
     virtual std::auto_ptr<TRandomlyLeveledGenerator> createRandomlyLeveledGenerator(const TObjectType& objType,
                                                                                     TPlayer owner) const = 0;
     virtual std::auto_ptr<TRandomlyLeveledGenerator> createRandomlyLeveledGenerator(const TObjectType& objType,
-        TRawIStream* pIStream, int version) const = 0;
+        TRawIStream* pIStream, i32 version) const = 0;
     virtual std::auto_ptr<TRandomGenerator> createRandomGenerator(const TObjectType& objType,
                                                                   TPlayer owner) const = 0;
     virtual std::auto_ptr<TRandomGenerator> createRandomGenerator(const TObjectType& objType,
-                                                                  TRawIStream* pIStream, int version) const = 0;
+                                                                  TRawIStream* pIStream, i32 version) const = 0;
     virtual std::auto_ptr<TQuestGuard> createQuestGuard(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TQuestGuard> createQuestGuard(const TObjectType& objType, TRawIStream* pIStream,
-                                                        int version) const = 0;
+                                                        i32 version) const = 0;
     virtual std::auto_ptr<TWitchHut> createWitchHut(const TObjectType& objType) const = 0;
     virtual std::auto_ptr<TWitchHut> createWitchHut(const TObjectType& objType, TRawIStream* pIStream,
-                                                    int version) const = 0;
+                                                    i32 version) const = 0;
 };
 
-inline const TGameMap::TLayer& TGameMap::getLayer(unsigned int num) const
+inline const TGameMap::TLayer& TGameMap::getLayer(u32 num) const
 {
     return *getPLayer(num);
 }
@@ -584,10 +585,10 @@ public:
     // One object's footprint record in a cell: the object and the height of
     // its placed cell there.
     struct _TObjectCellInfo {
-        _TObjectCellInfo(unsigned int objID, unsigned int height) : m_objID(objID), m_height(height) {}
+        _TObjectCellInfo(u32 objID, u32 height) : m_objID(objID), m_height(height) {}
 
-        unsigned int m_objID;
-        unsigned int m_height;
+        u32 m_objID;
+        u32 m_height;
     };
 
     class TCell;
@@ -600,7 +601,7 @@ public:
             _m_objID = _m_pLayer->getNextObjectID(_m_objID);
             return *this;
         }
-        TObjectIDIter operator++(int)
+        TObjectIDIter operator++(i32)
         {
             TObjectIDIter result = *this;
             ++*this;
@@ -616,7 +617,7 @@ public:
     private:
         friend class TLayer;
 
-        TObjectIDIter(const TLayer* pLayer, unsigned int objID) : _m_pLayer(pLayer), _m_objID(objID) {}
+        TObjectIDIter(const TLayer* pLayer, u32 objID) : _m_pLayer(pLayer), _m_objID(objID) {}
 
         const TLayer* _m_pLayer;
         TMapLayerObjectID _m_objID;
@@ -628,37 +629,37 @@ public:
     TLayer(TSize size);
     ~TLayer();
 
-    TCell* getPCell(unsigned int x, unsigned int y);
-    TGameObject* getPObject(unsigned int objID);
-    unsigned int getWidth() const;
-    unsigned int getHeight() const;
-    const TCell* getPCell(unsigned int x, unsigned int y) const;
-    const TCell& getCell(unsigned int x, unsigned int y) const { return *getPCell(x, y); }
+    TCell* getPCell(u32 x, u32 y);
+    TGameObject* getPObject(u32 objID);
+    u32 getWidth() const;
+    u32 getHeight() const;
+    const TCell* getPCell(u32 x, u32 y) const;
+    const TCell& getCell(u32 x, u32 y) const { return *getPCell(x, y); }
     const TCell& getCell(const TTilePoint& loc) const { return getCell(loc.x(), loc.y()); }
-    const TGameObject* getPObject(unsigned int objID) const;
-    const TGameObject& getObject(unsigned int objID) const { return *getPObject(objID); }
-    TTilePoint getObjectLoc(unsigned int objID) const;
-    TTileExtent getObjectExtent(unsigned int objID) const;
+    const TGameObject* getPObject(u32 objID) const;
+    const TGameObject& getObject(u32 objID) const { return *getPObject(objID); }
+    TTilePoint getObjectLoc(u32 objID) const;
+    TTileExtent getObjectExtent(u32 objID) const;
     TMapLayerObjectID getFloatingObjID() const;
-    bool isObjectIDValid(unsigned int objID) const;
+    bool isObjectIDValid(u32 objID) const;
     TMapLayerObjectID getFirstObjectID() const;
     TMapLayerObjectID getLastObjectID() const;
-    TMapLayerObjectID getNextObjectID(unsigned int objID) const;
-    TMapLayerObjectID getPrevObjectID(unsigned int objID) const;
+    TMapLayerObjectID getNextObjectID(u32 objID) const;
+    TMapLayerObjectID getPrevObjectID(u32 objID) const;
     TObjectIDIter objectIDBegin() const { return TObjectIDIter(this, getFirstObjectID()); }
     TObjectIDIter objectIDEnd() const { return TObjectIDIter(this, s_kInvalidObjID); }
-    unsigned int getNumObjectIDsAtCell(unsigned int x, unsigned int y) const;
-    unsigned int getNumObjectIDsAtCell(const TTilePoint& loc) const
+    u32 getNumObjectIDsAtCell(u32 x, u32 y) const;
+    u32 getNumObjectIDsAtCell(const TTilePoint& loc) const
     {
         return getNumObjectIDsAtCell(loc.x(), loc.y());
     }
-    TMapLayerObjectID getObjectIDAtCell(unsigned int x, unsigned int y, unsigned int which) const;
-    TMapLayerObjectID getObjectIDAtCell(const TTilePoint& loc, unsigned int which) const
+    TMapLayerObjectID getObjectIDAtCell(u32 x, u32 y, u32 which) const;
+    TMapLayerObjectID getObjectIDAtCell(const TTilePoint& loc, u32 which) const
     {
         return getObjectIDAtCell(loc.x(), loc.y(), which);
     }
-    unsigned int getNumShadowIDsAtCell(unsigned int x, unsigned int y) const;
-    TMapLayerObjectID getShadowIDAtCell(unsigned int x, unsigned int y, unsigned int which) const;
+    u32 getNumShadowIDsAtCell(u32 x, u32 y) const;
+    TMapLayerObjectID getShadowIDAtCell(u32 x, u32 y, u32 which) const;
 
 private:
     class _TImpl;
@@ -669,13 +670,13 @@ private:
     // The layer takes the object over.
     TMapLayerObjectID _placeObject(std::auto_ptr<TGameObject> pObj, const TTilePoint& loc);
     // The map reader's own placement.
-    TMapLayerObjectID _placeObject(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y)
+    TMapLayerObjectID _placeObject(std::auto_ptr<TGameObject> pObj, u32 x, u32 y)
     {
         return _placeObject(pObj, TTilePoint(x, y));
     }
     TMapLayerObjectID _findObject(const TTilePoint& loc, bool (*pfnPredicate)(const TGameObject&)) const;
-    void _removeObject(unsigned int objID);
-    void _floatObject(unsigned int objID);
+    void _removeObject(u32 objID);
+    void _floatObject(u32 objID);
     void _unfloatObject(const TTilePoint& loc);
 
     TRefCountingPtr<_TImpl> _m_pImpl;
@@ -698,11 +699,11 @@ public:
               _m_bRoadVFlipped(false) {}
 
     TTerrainType getTerrainType() const { return TTerrainType(_m_terrainType); }
-    unsigned int getTileNum() const { return _m_tileNum; }
-    unsigned int getRiverType() const { return _m_riverType; }
-    unsigned int getRiverTileNum() const { return _m_riverTileNum; }
-    unsigned int getRoadType() const { return _m_roadType; }
-    unsigned int getRoadTileNum() const { return _m_roadTileNum; }
+    u32 getTileNum() const { return _m_tileNum; }
+    u32 getRiverType() const { return _m_riverType; }
+    u32 getRiverTileNum() const { return _m_riverTileNum; }
+    u32 getRoadType() const { return _m_roadType; }
+    u32 getRoadTileNum() const { return _m_roadTileNum; }
     bool getBHFlipped() const { return _m_bHFlipped; }
     bool getBVFlipped() const { return _m_bVFlipped; }
     bool getBRiverHFlipped() const { return _m_bRiverHFlipped; }
@@ -711,11 +712,11 @@ public:
     bool getBRoadVFlipped() const { return _m_bRoadVFlipped; }
 
     void setTerrainType(TTerrainType newTerrainType) { _m_terrainType = newTerrainType; }
-    void setTileNum(unsigned int newTileNum) { _m_tileNum = newTileNum; }
+    void setTileNum(u32 newTileNum) { _m_tileNum = newTileNum; }
     void setRiverType(TRiverType newRiverType) { _m_riverType = newRiverType; }
-    void setRiverTileNum(unsigned int newTileNum) { _m_riverTileNum = newTileNum; }
+    void setRiverTileNum(u32 newTileNum) { _m_riverTileNum = newTileNum; }
     void setRoadType(TRoadType newRoadType) { _m_roadType = newRoadType; }
-    void setRoadTileNum(unsigned int newTileNum) { _m_roadTileNum = newTileNum; }
+    void setRoadTileNum(u32 newTileNum) { _m_roadTileNum = newTileNum; }
     void setBHFlipped(bool bFlipped) { _m_bHFlipped = bFlipped; }
     void setBVFlipped(bool bFlipped) { _m_bVFlipped = bFlipped; }
     void setBRiverHFlipped(bool bFlipped) { _m_bRiverHFlipped = bFlipped; }
@@ -776,7 +777,7 @@ private:
             _TWrapper() : m_refCnt(1) {}
             _TWrapper(const std::vector<_TObjectCellInfo>& a) : m_refCnt(1), m_a(a) {}
 
-            unsigned int m_refCnt;
+            u32 m_refCnt;
             std::vector<_TObjectCellInfo> m_a;
         };
 
@@ -823,7 +824,7 @@ private:
             _m_pWrapper = NULL;
         }
 
-        std::vector<unsigned int>* get()
+        std::vector<u32>* get()
         {
             if (_m_pWrapper == NULL)
                 construct();
@@ -831,20 +832,20 @@ private:
                 _split();
             return &_m_pWrapper->m_a;
         }
-        std::vector<unsigned int>& operator*() { return *get(); }
-        const std::vector<unsigned int>* get() const
+        std::vector<u32>& operator*() { return *get(); }
+        const std::vector<u32>* get() const
         {
             return _m_pWrapper == NULL ? NULL : &_m_pWrapper->m_a;
         }
-        const std::vector<unsigned int>& operator*() const { return *get(); }
+        const std::vector<u32>& operator*() const { return *get(); }
 
     private:
         struct _TWrapper {
             _TWrapper() : m_refCnt(1) {}
-            _TWrapper(const std::vector<unsigned int>& a) : m_refCnt(1), m_a(a) {}
+            _TWrapper(const std::vector<u32>& a) : m_refCnt(1), m_a(a) {}
 
-            unsigned int m_refCnt;
-            std::vector<unsigned int> m_a;
+            u32 m_refCnt;
+            std::vector<u32> m_a;
         };
 
         void _split()
@@ -863,18 +864,18 @@ private:
         _TWrapper* _m_pWrapper;
     };
 
-    unsigned int _m_terrainType : 4;
-    unsigned int _m_riverType : 3;
-    unsigned int _m_roadType : 3;
-    unsigned int _m_tileNum : 7;
-    unsigned int _m_riverTileNum : 4;
-    unsigned int _m_roadTileNum : 5;
-    unsigned int _m_bHFlipped : 1;
-    unsigned int _m_bVFlipped : 1;
-    unsigned int _m_bRiverHFlipped : 1;
-    unsigned int _m_bRiverVFlipped : 1;
-    unsigned int _m_bRoadHFlipped : 1;
-    unsigned int _m_bRoadVFlipped : 1;
+    u32 _m_terrainType : 4;
+    u32 _m_riverType : 3;
+    u32 _m_roadType : 3;
+    u32 _m_tileNum : 7;
+    u32 _m_riverTileNum : 4;
+    u32 _m_roadTileNum : 5;
+    u32 _m_bHFlipped : 1;
+    u32 _m_bVFlipped : 1;
+    u32 _m_bRiverHFlipped : 1;
+    u32 _m_bRiverVFlipped : 1;
+    u32 _m_bRoadHFlipped : 1;
+    u32 _m_bRoadVFlipped : 1;
     _TPObjectCellInfoList _m_paObjInfo;
     _TPAObjectID _m_paShadowID;
 };

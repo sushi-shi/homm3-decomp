@@ -198,7 +198,7 @@ void morning(hero* who)
 {
     if (!handles(onHindrance) || who->playerOwner < 0 || gpGame->get_current_turn() <= 1)
         return;
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     for (int i = 0; i < 3; ++i) {
         int key = 3 * who->id + i;
         if (read(BannedUntil, key) < gpGame->get_current_turn())

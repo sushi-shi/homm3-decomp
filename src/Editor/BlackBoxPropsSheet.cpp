@@ -49,9 +49,9 @@ bool TBlackBoxPropsSheet::wasModified() const
 BEGIN_MESSAGE_MAP(TBlackBoxPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TBlackBoxPropsSheet::DoModal()
+i32 TBlackBoxPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified())
         _m_pBlackBox->setMessage(_m_pGeneralPage->getMessage());
     if (_m_pGuardiansPage->wasModified()) {

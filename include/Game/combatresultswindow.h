@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATRESULTSWINDOW_H
 #define HOMM3_COMBATRESULTSWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 class hero;
@@ -9,10 +10,10 @@ struct message;
 class TCombatResultsWindow : public heroWindow {
 public:
     TCombatResultsWindow(const hero* attacker, const hero* defender,
-        int my_side, int winning_side, bool is_siege,
-        int experience);
+        i32 my_side, i32 winning_side, bool is_siege,
+        i32 experience);
     virtual ~TCombatResultsWindow();
-    virtual int Open(int newPriority, bool update);
+    virtual i32 Open(i32 newPriority, bool update);
     virtual void Close(bool update);
     using heroWindow::DoModal;
     void DoModal();
@@ -57,7 +58,7 @@ enum ECombatMusic {
     NUM_COMBAT_MUSIC_TRACKS
 };
 
-extern int combatMusic;
+extern i32 combatMusic;
 extern const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
 
 #endif

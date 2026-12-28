@@ -559,7 +559,7 @@ void rivalEquipment(hero* h,const int* priority)
 static void sell(hero* h,int slot,int amount)
 {
     if (!amount || h->playerOwner<0) return;
-    long& gold=gpGame->player[h->playerOwner].resources[GOLD];
+    i32& gold=gpGame->player[h->playerOwner].resources[GOLD];
     if (gold>INT_MAX-amount) return;
     take(h,slot);
     gold+=amount;

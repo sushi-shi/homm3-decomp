@@ -168,7 +168,7 @@ void gearPower(const hero* who,int unit,TCreatureTypeTraits& stats)
     }
 }
 
-int negotiate(const hero* who,long& strength)
+int negotiate(const hero* who,i32& strength)
 {
     int level = who->SSLevel[eSecSkillDiplomacy];
     if (!handles(onGearPower))
@@ -356,7 +356,7 @@ static void reward(hero* who,const WeeklyGear& e,const WeeklyGearResult& r)
         if (fits)
             group.Add(TCreatureType(gift.unit),gift.count,-1);
     }
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     if (r.gold)
         gold = gold <= INT_MAX-r.gold ? gold+r.gold : INT_MAX;
     if (r.experience && who->experience <= INT_MAX-r.experience)

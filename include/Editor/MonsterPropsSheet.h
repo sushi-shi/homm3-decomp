@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/MonsterPropsGeneralPage.h"
 #include "Editor/MonsterPropsTreasurePage.h"
@@ -16,7 +17,7 @@ public:
     TMonsterPropsSheet(CWnd* pParentWnd, TMonster* pMonster, EGameVersion mapVersion);
     virtual ~TMonsterPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

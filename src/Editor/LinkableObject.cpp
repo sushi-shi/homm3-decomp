@@ -8,8 +8,8 @@
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/RawStream.h"
 
-const unsigned int TLinkableObject::s_kNoLinkID = 0;
-unsigned int TLinkableObject::s_nextLinkID = 0;
+const u32 TLinkableObject::s_kNoLinkID = 0;
+u32 TLinkableObject::s_nextLinkID = 0;
 
 TLinkableObject::TLinkableObject(const TObjectType& objType)
     : TGameObject(objType)
@@ -17,7 +17,7 @@ TLinkableObject::TLinkableObject(const TObjectType& objType)
     assignNewLinkID();
 }
 
-TLinkableObject::TLinkableObject(const TObjectType& objType, TRawIStream* pIStream, int version)
+TLinkableObject::TLinkableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
     assignNewLinkID();
@@ -34,16 +34,16 @@ const TLinkableObject* TLinkableObject::getPContainedObject() const
     return NULL;
 }
 
-void TLinkableObject::write(TRawOStream* pOStream, int version) const
+void TLinkableObject::write(TRawOStream* pOStream, i32 version) const
 {
     if (version >= GAME_VERSION_AB)
         *pOStream << _m_linkID;
 }
 
-void TLinkableObject::read(TRawIStream* pIStream, int version)
+void TLinkableObject::read(TRawIStream* pIStream, i32 version)
 {
     if (version >= MAP_FORMAT_OBJECT_LINKS) {
-        unsigned int linkID;
+        u32 linkID;
         *pIStream >> linkID;
         _m_linkID = linkID;
     }

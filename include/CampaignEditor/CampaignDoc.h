@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 
 // A file that is not a campaign file.
@@ -21,15 +22,15 @@ class TCampaignDocInvalidFileVersion : public TCampaignDocLoadFailure {
     DECLARE_DYNAMIC(TCampaignDocInvalidFileVersion)
 
 public:
-    TCampaignDocInvalidFileVersion(int fileVersion, int currentVersion)
+    TCampaignDocInvalidFileVersion(i32 fileVersion, i32 currentVersion)
         : _m_fileVersion(fileVersion), _m_currentVersion(currentVersion) {}
 
-    int getFileVersion() const { return _m_fileVersion; }
-    int getCurrentVersion() const { return _m_currentVersion; }
+    i32 getFileVersion() const { return _m_fileVersion; }
+    i32 getCurrentVersion() const { return _m_currentVersion; }
 
 private:
-    int _m_fileVersion;
-    int _m_currentVersion;
+    i32 _m_fileVersion;
+    i32 _m_currentVersion;
 };
 
 class TCampaignDoc : public CDocument {
@@ -41,8 +42,8 @@ public:
     virtual ~TCampaignDoc();
 
     TCampaign* getCampaign() const { return _m_pCampaign.get(); }
-    int getVersion() const { return _m_version; }
-    void setVersion(int newVersion);
+    i32 getVersion() const { return _m_version; }
+    void setVersion(i32 newVersion);
     // File New on an open document: SaveModified asks for the new
     // campaign's map (the document template sets it).
     void setBNewCampaign(bool bNewCampaign) { _m_bNewCampaign = bNewCampaign; }
@@ -66,15 +67,15 @@ protected:
 
 private:
     std::auto_ptr<TCampaign> _m_pCampaign;
-    int _m_version;
+    i32 _m_version;
     bool _m_bNewCampaign;
     // What File New asked for: the campaign version and type the next new
     // document gets. OnNewDocument resets it by assigning a temporary.
     struct TNewCampaignOptions {
-        TNewCampaignOptions(int version, int type) : m_version(version), m_type(type) {}
+        TNewCampaignOptions(i32 version, i32 type) : m_version(version), m_type(type) {}
 
-        int m_version;
-        int m_type;
+        i32 m_version;
+        i32 m_type;
     };
     TNewCampaignOptions _m_newOptions;
 };

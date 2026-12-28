@@ -1,0 +1,1107 @@
+# map 0
+at campaign 0x119
+scenario
+    colour red
+    difficulty normal
+    region "The peasantry has been slaughtered to make an undead army.  It is as if someone is farming the people to grow a mammoth crop of mindless soldiers.  The purpose of this army is still unknown, but someone must restore order on the Ertahian-Tatalian border.  That someone is you."
+    prologue video 53 music 16 "Traveling from Erathia to my homeland of Tatalia, I have passed through several towns.   I have yet to encounter a living soul.  There is only the lingering stench of the undead.  I fear a necromancer in the area is raising an army.  'Who...' is unknown.  'Why...' is unknown."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact still_eye_of_the_dragon for adrienne
+        artifact talisman_of_mana for adrienne
+        artifact quiet_eye_of_the_dragon for adrienne
+    }
+
+# map 1
+at campaign 0x39c
+scenario
+    after 0
+    colour red
+    difficulty hard
+    region "It has been confirmed.  Lord Haart was raised from the dead and is now sweeping through Tatalia creating an undead army of mammoth proportions.  Behind the Undead Knight lies a trail of death and destruction.  To track him down is the easy thing.  Restoring the land he has destroyed is another matter all together.  Free the inhabitants from their undead captors and they will join your cause."
+    prologue video 54 music 20 "With the conclusion of the Restoration War, Lord Haart's necromantic cult disbanded and went into hiding.  It appears they have resurfaced and resurrected their leader.   Now Lord Haart walks the Tatalian lands a Death Knight.  If I am to continue my hunt for the dead warrior, I will need help.  I hope my countrymen will be wise and not shun a hero who embraces fire magic."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 20 gnoll_marauder for strongest_hero
+        creatures 10 lizard_warrior for strongest_hero
+        creatures 5 dragon_fly for strongest_hero
+    }
+
+# map 2
+at campaign 0x6fe
+scenario
+    after 1
+    colour red
+    difficulty expert
+    region "It is time to confront the Death Knight Lord Haart.  Take your armies and defeat the traitorous fiend.  His loyal followers assist this force of death as he mows a path through Tatalia several miles wide all the way to the ocean."
+    prologue video 55 music 6 "I do not know what the dead remember from their time among the living.  If Lord Haart had memory of Tatalia, it has failed him.  Scouts report the dead knight has turned northwest and set up along the coast.  Now I have him trapped.  However, army morale is low.   My people do not like following a fire witch, yet they dislike becoming undead even more.  "
+    epilogue video 56 music 1 "Tomorrow, I will wake and this nightmare will end for both myself, Tatalia, and its people.  I do not know if I have buried a hero... or a villan.  In my travels I have heard many stories of Lord Haart's bravery and ultimate downfall.  When I lay to rest, I wonder if the stories my countrymen tell will speak of me as a fire witch in a land of earth and water... or as hero."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 30 lizardman for strongest_hero
+        creatures 10 serpent_fly for strongest_hero
+        creatures 5 basilisk for strongest_hero
+    }
+
+at 0 0x1c7
+victory standard
+
+at 0 0x1c8
+loss hero at 69, 69, 0
+
+at 0 0x215
+rumours {
+    rumour "Sir Michael" "Sir Michael is to the Northeast and is being held by the NightStalkers."
+    rumour "Festival of Life" "Krewlod's Festival of Life should be renamed the Festival of Bloodshed and Gore!"
+    rumour "Undead" "Undead block all passages between Erathia and Tatalia"
+    rumour "Nosferatu" "Some Nosferatu guard a great wealth of treasure."
+    rumour "Adrienne" "Adrienne the Witch uses Fire Magic!"
+}
+
+# seer's hut at 37, 70, 0
+at 0 0xec45
+seer
+    wants primary 10 attack
+    proposal "Your skills are pathetic.  When you have attained an attack skill ten times that of a novice return to me.  Only then will you be worthy of learning the true tactics of a great warrior."
+    reward skill advanced tactics
+
+# monster at 60, 67, 0
+at 0 0xfb23
+monster 0 savage never_flees
+    identifier 3056628661
+    message "Within the ranks of these creatures you see the faint forms of once living peasantry, their tortured souls unable to escape this hell and enter into the afterlife.  With grim determination you begin to free their souls the only way you know how."
+
+# monster at 7, 2, 0
+at 0 0x1186c
+monster 0 savage never_flees
+    identifier 3194008903
+    message "The Keymaster may have said you can pass, but you forgot to ask our permission.  Permission Denied."
+
+# monster at 58, 10, 0
+at 0 0x11f1a
+monster 0 savage never_flees
+    identifier 3194008882
+    message "Ahh, look!  Recruits!"
+
+# event at 14, 6, 0
+at 0 0x13577
+event for all once
+    message "Ahead of you lies unguarded treasure.  Rushing forward to claim the much-needed supplies the troops do not see the eyes peering out of the underbrush.  When all of the men are in place the trap is sprung!"
+    guards 7 cerberus, 7 cerberus, 7 cerberus, 10 cerberus, 7 cerberus, 7 cerberus, 7 cerberus
+
+# monster at 12, 71, 0
+at 0 0x13aae
+monster 0 savage never_flees
+    identifier 2855486032
+    message "We are glad to have you join our forces.  Please, come on in.  Welcome."
+
+# sign at 55, 9, 0
+at 0 0x14bad
+sign "Beware the NightStalkers!"
+
+# monster at 56, 8, 0
+at 0 0x14bef
+monster 0 savage never_flees
+    identifier 2385916978
+    message "\"Look what we have here boys.  A rag tag bunch of people who want to become our dinner.  Mmmm, Mmmm Good.  Finger-licking good that is.  Dig in boys! Soups on!\""
+
+# monster at 58, 3, 0
+at 0 0x14cc9
+monster 0 savage never_flees
+    identifier 2385916979
+    message "Hey look!  Lunch!"
+
+# monster at 52, 3, 0
+at 0 0x14d14
+monster 20 savage never_flees never_grows
+    identifier 2385916980
+    message "\"See I told you guys this guard duty would get interesting.  These nice people are providing us with entertainment!\""
+
+# monster at 69, 6, 0
+at 0 0x14dc2
+monster 0 savage never_flees
+    identifier 2385916982
+    message "\"Well, well, well.  Lookie what showed up on our doorstep.  So you think you can take us?  We don't think so.\""
+
+# monster at 71, 7, 0
+at 0 0x14e97
+monster 0 savage never_flees
+    identifier 553939134
+    message "So the Erathians do not wish to pay the price?  Very well then.  Suits us well to have you for a late night snack.  The others will be our meals until they expire.  Then all will know not to cross the NightStalkers."
+
+# event at 71, 8, 0
+at 0 0x14fa8
+event for all once
+    message "Approaching the prison you see a group of Erathians clamoring to be freed.  Calling out to Sir Michael he comes forward.  You show him the letter, he reads it and drops to one knee.  \"I pledge the loyalty of me and my men.\"  Satisfied you move forward to free them from the prison."
+    morale 2
+
+# event at 47, 24, 0
+at 0 0x151b1
+event for all once
+    message "The stench of death fills your lungs and you can taste the decay in the air.  The undead horrors foul the land, creating a waste none can stand to live in. Rallying the troops you are able to push on with renewed determination.  Morale soars."
+    morale 2
+
+# event at 17, 71, 0
+at 0 0x15320
+event for all once
+    message "Ahead is a roaring campfire.  There, bandits drink and toy with their loot.  The rustle to your left warns to the presence of onlookers.  A family, poor and lost peers out, fearing you will harm them.  With reassurance you are able to send them to safety.  Now you turn to deal with the bandits."
+    luck 2
+
+# event at 41, 41, 0
+at 0 0x154a6
+event for all once
+    message "Stumbling onto your path is a young girl.  Her dress is torn and tattered, and she is half starved.  Bringing her food and water she wolfs down the offering.  Her story is a brave one, as she counted the numbers in the garrison while hiding from the scouting parties for several days.  Last count there were five men on large, black horses.  Ten had glowing staffs, and there are twenty of the bloodsuckers.  There were thirty-five women in rags with glowing eyes and could float.  Fifty of the slow moving, rotting corpses shuffled around, with one hundred of the skeletons in broken bits of armor.  Once done telling her story she begins to sob uncontrollably, relieved to be out of harm's way and away from horrors a child should never witness."
+
+# event at 71, 4, 0
+at 0 0x157f9
+event for all once
+    message "Passing through the small valley the troops come across the scarred land where a great battle had taken place.  Bodies, weapons and horses litter the ground as a somber reminder of war.  Not far the screams of tortured and dying men echo through the trees.  Taking a quick look scouts report of Vampires feeding on the survivors of the battle.  The tattered remains of an army are food for these soulless creatures.  The shouts of their leader can be heard.  Sir Michael lives."
+
+# seer's hut at 28, 28, 0
+at 0 0x15afd
+seer
+    wants resources 20 wood, 10 mercury, 20 ore, 10 sulfur, 10 crystal, 10 gems, 5000 gold
+    proposal "I will gladly teach you the Chain Lightening spell, but first you must gather the ingredients for another of my spells.  Once done I will give you the secrets to Chain Lightening."
+    reward spell chain_lightning
+
+# event at 55, 29, 0
+at 0 0x162c2
+event for all once
+    message "On the rock face written in blood is the message, \"Unless you are type A+, B- or AB+ we are not interested in having you for lunch. Everyone else should just leave us alone.  But those who are the right type may take a nap in our crystal mine.\""
+    morale -1
+
+at 0 0x16415
+timed_events {
+    event "Introduction" day 1 for all humans
+        message "You enter into this region, not too far from the Tatalian border, glad to be almost home.  The time spent in Steadwick studying with the Clerics was useful and productive, but it was too long away from the swamps you love and call home.  The Fire Witch, as you are called, cannot bear to be away from her lands, but is not readily welcome there either.  For the people of Tatalia fear Fire Magic and shun all who use it.  Knowing the power it holds, and wanting to wield it you gave up a life of acceptance for your power. "
+    event "Please help us!" day 2 for all humans
+        message "The bushes rustle and you prepare for attack.  Even in Erathia there are beasts to be wary of.  It is not beasts, but peasants.  Blood is caked and dried on their faces and wraith-like bodies.  Terror grips these peasants and holds them captive. Barely able to stutter out the horrors they were witness to.  Finally, after a bit of water and some coaxing one of them tells the tale in a near-senseless jumble of words. \n\n \"I-I was farming and my wife was out picking berries with the children.\"  He closes his eyes to squeeze out the images and breathes deeply. \"Th-then we were beset upon by a wailing none of us had ever heard before.  Frozen in terror, I watched as these ghastly things flew towards my wife and children.\"  He sobs, unable to speak for a moment.  \"Then I ran and ran and ran.   Never looked back.  Mortimer found me two days later.  But he's dead now, or at least sort of.  He walks, but does not see or hear that we are his friends.  He killed his own son!\"  The man finally breaks down completely and sobs like a child.  This was worse, much worse.  Reports from the others confirm your worst fears.  "
+    event "Undead" day 2 for all humans
+        message "Someone is slaughtering the peasantry to make an undead army.  "
+    event "Messengers" day 4 for all humans
+        message "Quickly, messengers are sent out to the Tatalian leaders and to an Erathian lord to the east.  The first reads, \"Erathia has been attacked by strange new enemies.  They are extremely powerful.  We should prepare in case Erathia cannot hold the tide.\""
+    event "Second Message" day 5 for all humans
+        message "Before you send off the message to the Erathian government you give it one last look through.  \"My name is Adrienne, Witch of Tatalia.  I am aware we recently were at war, but now is a time for our lands to work together.  Recently, on a journey home from Steadwick, I crossed paths with a group of peasants from Brastleton.  My men have confirmed news of undead overrunning the land.  Erathia is under attack by these vile creatures.  I am the only one who has answered their pleas.  I do know of the troubles you are having with this new menace, but any help would be appreciated.\"  Satisfied the message conveys the urgency of the situation you send it off, hoping the Erathians will take seriously a request for help from a Tatalian.  Praying for good fortune you turn to the more immediate matters."
+    event "Messenger returns" day 15 for all humans
+        message "Of the group you sent to Tatalia only one returns.  He confirms your worst fears.  The infection of undead has spread across the border and into Tatalia.  There will be no way to get word to the leaders anytime soon.  You must deal with this problem without help from your beloved homeland."
+    event "Reply" day 20 for all humans
+        message "A messenger returns from the knight's castle.  He does not carry the official word, but the news is not good.  The Knight sent a message to you saying, \"There will be no aid from Erathia.  We have been attacked by hideous beasts wielding powerful weaponry.  All of our Knights and Clerics have been called to defend Erathia from these demonic beasts.  Good luck.\"  His words are honest, but do not bode well for your cause.  At least there are some Erathians you can recruit to aid this cause."
+    event "Official Response" day 25 for all humans
+        message "Finally, after several days the messengers return with an official response.  \"We regretfully inform you of our inability to assist in this manner.  Due to a new and formidable menace we are unable to spare a single Knight or Cleric.  Since the disturbance takes place on the Erathian-Tatalian border we would be grateful if you and your people were able to remove this nuisance.  There is however, one Knight whom you may be able to recruit.  He is being ransomed by a group calling themselves, \"The NightStalkers\".  If you free him and show this letter he will offer the aid you need.\"  Barely containing the burning fury welling up within, you crumple the letter and stuff it into your pocket. Abruptly, you shout orders to break camp, not saying a word about the bad news.  Your instincts tell you this is more than a mere nuisance, but fools never listen."
+    event "Burning of the Dead" day 30 for all humans
+        message "Last night you came across lots of piles of rotting flesh.  Even though they did not move you were confident it was a trap.  Rather than risking another confrontation, you loosed the full force of your Fire Magic, cleansing the area of the rotting bodies.  At first the men where horrified at the show of fiery magic.  Recoiling from your destruction of what obviously had become Zombies they stood far from you. All night your own men, fearful of your fire magic, shunned you.  In the morning black smoke plumed into the sky.  Rushing to see why the forest was burning you saw most amazing sight.  The men were grimly surrounding a pyre.  There, the bodies of the dead were being burned.  Apparently they had come to terms with fire and realized its value here.  If the bodies were not utterly destroyed then they would soon join the ranks of undead.  It was best this way."
+    event "Death Knight" day 45 for all humans
+        message "Sighting of the leader occurred some days ago.  It is a Death Knight on a great Black Charger.  Loyal followers obey his every wish and command.  He has moved deeper into Tatalia, and you know this does not bode well for your homeland.  Time is of the essence. You must eradicate this menace!"
+    event "Advisor" day 5 for all humans
+        message "Your most trusted friend and advisor, Baltron, enters your tent.  \"Adrienne, there is no way Erathia is going to assist us and yet you attempt to beg help from them.  They are still upset at the war and are probably under attack.  Why do you bother?\" \n\n \"Well, I must try.\" A small quirky smile brushes past your face.  \"This way I have covered all of my bases.  If we fail then no one can say I should have asked for help.   What if they do not refuse?  It is a possibility I cannot pass up.  You are no warrior.  I need troops and other warriors or spell casters.  I do value your assistance, but we simply need more help.  This is not going to be an easy battle and you know it.\"  A frown settles back to its accustomed place. "
+    event "Baltron's opinion" day 26 for all humans
+        message "\"My dearest young Witch,\" you know this is going to be an 'I told you' session. \"I did warn you against begging for aid from Erathia.  Even the Tatalains are unreachable.  I am truly surprised they even took the time to write what they did-\"  \n\nYou cut him off angrily. \"Quiet!  I am the one who makes the decisions around here.  Don't give me that \"I told you so\" crap.  I am well aware of what the response was going to be.  Now I have covered my bases and we can get on with this business of burning the plague of undead from the land.\"  Unconsciously your hands have clenched and power had begun to slither out and curl around you like a snake ready to strike.  Seeing the terror in his eyes you stalk out, and curse him for getting you so angry. "
+    event "Troubles" day 35 for all humans
+        message "Baltron rushes into your tent, waking you from a near dead sleep.  \"Adrienne!  There is trouble with the men!  Come quick!\"  Throwing on clothes you stumble sleepy eyed out into camp and straight into a free for all.  Tatalians and Erathians are brawling, a huge fistfight has engulfed the camp!  \"Stop this now!\"  Your strong voice carries, but none listen.  Vainly you shout again and know it will only give you a sore throat.  From deep within you call the anger needed to release the power of Fire. \n\nUnleashing flames high into the night sky men quickly scramble for cover. Letting your temper cool, each man warily keeps their distance as you stalk through the camp, looking for the instigators.  It is easy to find them.  Two hotheaded Cavaliers were disciplined twice already for inciting the Mighty Gorgons within the ranks - by trying to ride them.  Now one of the troublemakers lies dead, having discovered why most don't lock eyes with a Mighty Gorgon.  Staring coldly at the remaining Cavalier you wordlessly snag the fool in one hand.  \n\nBetween gritted teeth you manage to speak these words, \"There - will - be - no - more - FIGHTING!\"  The camp jumps as you punctuate the last word with a small burst of fire from your free hand.  The Cavalier will need to change his shorts.  Dropping him you stalk back towards your tent.  Baltron takes over, scolding them further and arranging for healing of the wounded and burial of the dead.  "
+    event "Flowers" day 40 for all humans
+        message "It has been a long and tiring day.  Traveling through familiar territory that has been turned into a pile of rotting corpses takes it toll on everyone.  Sighing heavily you retire to your simple tent to find a few hours of sleep.  Noticing the flap is open you cautiously enter, wondering if undead understand the notion of assassins.  If they do you were not going to find the answer today.  Dozens of flowers litter the inside of the tent, their sweet perfume a heavenly scent.  You breathe deeply and realize this is not something soldiers or Baltron would do.  Giggling from just outside the door lets you know who is responsible for such a gesture.  Children, recently rescued are watching you enjoy the simple pleasure of flowers amidst the horrors of war.  You toss them a smile and shoo them off to bed.  For that night, at least, you sleep well and dream only of your childhood."
+    event "Warning of War" day 3 for all humans
+        message "Now it is time to speak to the Tatalian leaders for there is a new menace that plagues Erathia.  This power behind this menace is yet unknown, but you suspect it is greater than the leaders of Erathia have guessed.  Tatalia needs to be warned to support Erathia if it falls.  Pushing aside the thoughts of yet another war you look forward to simply going home.  "
+    event "Who is he?" day 75 for all humans
+        message "Scouts have been tracking the Death Knight, and have finally returned with word of who he is.  Those Death Knights and Necromancers seen here used to be living members of a cult that served Lord Haart.  From Erathia it has been confirmed - Lord Haart was raised from the dead.  He then raised the dead members of his cult who now serve him with utter loyalty.  He is a force of death moving through a land of great life."
+    event "Death Knight" day 50 for all humans
+        message "This strange Death Knight seems more powerful than the others.  Not knowing who he is, and why he does not seem upset by your presence is worrisome.  Knowing that it could seriously harm you to not know this enemy you send out scouts to Tatalia and Erathia to see what they can find out."
+    event "Tatalia" day 60 for all humans
+        message "An answer has come back from Tatalia.  They do not know who this Death Knight is.  They are having problems of their own, and leave you to take care of the few necromancers seen in the valley.  Since at least half of the land affected belongs to Erathia, you know Tatalia will do little to aid you. "
+    event "Money" day 65 for all humans
+        gives -50 wood, -25 mercury, -50 ore, -25 sulfur, -25 crystal, -25 gems, -10000 gold
+        message "A messenger comes in from Erathia.  They need money to run a war.  Busy with their own problems they have neglected to realize there are problems on the border.  The messenger says if he does not return with the tithe due from this area then he will have to tell the Erathian military there is a Tatalian Witch running the territories here, and that could be very bad for you.  Grinding your teeth at having to be political you fork over the tithe."
+}
+
+at 1 0x1da
+victory all_dwellings
+
+at 1 0x1dd
+loss last_day 196
+
+at 1 0x232
+rumours {
+    rumour "Conflux" "Strange beings have come from another plane."
+    rumour "Conflux" "Powerful entities are here to help us!"
+    rumour "Adrienne" "Adrienne is a Fire Witch."
+    rumour "Adrienne" "Adrienne used to practice with Demons!"
+    rumour "Treasure" "To the north is great treasure."
+    rumour "Wood" "It takes more wood than any other resource to build a Fortress."
+    rumour "Christian" "A foolish soldier from Enroth once took a three-hour tour."
+    rumour "Dragon slayer" "There is an Azure Dragon - beware it is most powerful!"
+    rumour "Dragon slayer" "A young boy wants to slay the Azure Dragon!"
+    rumour "Dragon's Blood" "A Nighon Overlord wants to be Queen."
+    rumour "Dragon's Blood" "The Vial of Dragon's Blood came from the Grandfather of all Dragons."
+    rumour "Dragon's Blood" "If you drink the Vial of Dragon's Blood you will turn into a dragon."
+    rumour "Faerie Dragons" "If a Faerie Dragon pees you on you will turn purple."
+    rumour "Christian" "Only an Enrothian would aspire to be a Fragrance Alchemist."
+}
+
+# town at 63, 103, 0
+at 1 0x2e46c
+town_events {
+    event "Troops!" day 130 for red, blue, tan, green, orange, teal, pink humans
+        message "Ready for action Sir!"
+        grows 30 dwelling_1, 15 dwelling_2, 10 dwelling_3, 5 dwelling_4
+    event "More Troops" day 140 for red, blue, tan, green, orange, teal, pink humans
+        message "More troops have begun to arrive from the border, at first a trickle and now some more.  With any luck, more will be arriving soon."
+        grows 80 dwelling_1, 40 dwelling_2, 20 dwelling_3, 10 dwelling_4, 5 dwelling_5
+    event "Troops" day 150 for red, blue, tan, green, orange, teal, pink humans
+        message "This will be the last of the reinforcements.  "
+        grows 160 dwelling_1, 80 dwelling_2, 40 dwelling_3, 20 dwelling_4, 10 dwelling_5
+}
+
+# town at 98, 81, 0
+at 1 0x2e6a9
+town_events {
+    event "Creatures!" day 14 every 7 for blue, tan, green, orange, teal, pink humans
+        grows 100 dwelling_1, 50 dwelling_2, 25 dwelling_3, 15 dwelling_4, 5 dwelling_5
+}
+
+# town at 28, 7, 0
+at 1 0x2e7b3
+town_events {
+    event "Creatures!" day 14 every 7 for blue, green, orange, purple, teal, pink humans computers
+        grows 100 dwelling_1, 50 dwelling_2, 25 dwelling_3, 15 dwelling_4, 5 dwelling_5
+}
+
+# seer's hut at 107, 37, 0
+at 1 0x32ca4
+seer
+    wants defeated_monster 4219271635
+    proposal "You come across a camp of Gnoll Mauraders with mining equipment.  Upon seeing such a powerful hero they jump up and rush towards you.  One Gnoll pushes foward and asks, \"Can you get rid of the Water Elementals who have taken over our mine?  If you do we will join your ranks.\" "
+    reward creatures 1000 gnoll_marauder
+
+# monster at 7, 107, 0
+at 1 0x32df9
+monster 50 compliant
+    identifier 4219271636
+    message "Help!  Please help us!  Some Death Knight came through here a few weeks ago, burning the swamp to the ground.  Fortunately swampland grows quickly, but he is still moving through Tatalia burning the land.  We will join you in order to destroy this force of evil."
+
+# monster at 25, 103, 0
+at 1 0x32f39
+monster 30 compliant
+    identifier 4219271637
+    message "\"Halt!  Only those who are loyal to Tatalia may pass.\"  One Lizardman comes forward and realizes you are flying the Tatalian Banner, and you are a great hero.  \"Excellent!  Help has finally come.  We will join in the fight to get rid of the undead plaguing our lands.\""
+
+# monster at 67, 18, 0
+at 1 0x33949
+monster 20 savage never_flees never_grows
+    identifier 4219271781
+    message "This group of dragons once had great treasuries, of the likes which none had ever witnessed.  Now they are mere ghosts of their former selves guarding nothing more than a pathetic mine.  You almost feel pity for these poor souls, trapped in a greedy, faded reminder of their former glory."
+
+# seer's hut at 8, 88, 0
+at 1 0x35620
+seer
+    wants artifacts crest_of_valor
+    proposal "Prove to me you are worthy of learning a powerful spell.  Return with the Crest of Valor and I will teach you Counterstrike."
+    reward spell counterstrike
+
+# seer's hut at 10, 74, 0
+at 1 0x356d8
+seer
+    wants defeated_monster 403068131
+    proposal "An evil wizard does not want me to teach others the mysteries of the Arcane arts.  To that end he drove me out and placed guardians at the entrance to my valley.  Please destroy these Golems and I will give you a Crest for your Valor."
+    reward artifact crest_of_valor
+
+# event at 5, 53, 0
+at 1 0x35818
+event for all once
+    message "The teacher sees you and says, \"Ahh thank you for allowing me to return to my school.  Come in and we will teach you how to improve upon what you already know."
+
+# seer's hut at 41, 103, 0
+at 1 0x3590a
+seer
+    wants defeated_monster 403068132
+    proposal "I knew you would be coming here soon, Adrienne.  I will teach you what you want to know - powerful fire magic.  But first, prove to me your capabilities are what they say.  To the north a Throng of Fire Elementals have been terrorizing the locals.  Defeat this menance and return to me."
+    reward spell inferno
+
+# seer's hut at 41, 65, 0
+at 1 0x35b99
+seer
+    wants artifacts speculum
+    proposal "So the Great Fire Witch has come to my doorstep.  This works well for me.  I must go visit my family farther west, but want to see danger before it sees me.  So I need the Speculum, give it to me and I will teach you a little something to aid your travels."
+    reward spell prayer
+
+# seer's hut at 70, 43, 0
+at 1 0x35cbd
+seer
+    wants resources 50 crystal
+    proposal "You enter the Seer's Hut and the Seer grins in anticipation.  \"Seems I need something you can get and you need something I have.  I'll give you the Speculum if you give me 50 Crystal.  Don't ask me why you impudent little twerp!  Just do it!\""
+    reward artifact speculum
+
+# seer's hut at 30, 18, 0
+at 1 0x35e89
+seer
+    wants creatures 30 water_elemental
+    proposal "It is time our people come to terms with the Water Elementals who heavily inhabit our lands.  Prove to me you have made peace with these creatures.  Bring back thirty of their kind and I will teach you the Town Portal Spell."
+    reward spell town_portal
+
+# event at 104, 65, 0
+at 1 0x35fa7
+event for all once
+    message "Here you see where some of the citizens of Tatalia went below to escape the undead who have invaded their homeland.  Unfortunately it looks as if they were followed."
+
+# event at 8, 28, 0
+at 1 0x3610b
+event for all once
+    message "Here is where many of the Tatalians fled below ground.  Now you must free them because the undead blindly followed.  Your troops steel themselves as you enter into a dark, swampy underworld.  No telling what resides down there."
+
+# event at 71, 23, 0
+at 1 0x3627d
+event for all once
+    message "Here is where many of the Tatalians fled below ground.  Now you must free them because the undead blindly followed."
+
+# monster at 24, 97, 0
+at 1 0x36946
+monster 15 compliant
+    identifier 403068275
+    message "Have you freed Greenville to the East of here?  It is being guarded by an Undead Outpost, but the residents are more than willing to join any who free them.  We will show you the way if you need us to."
+
+# resource at 43, 0, 0
+at 1 0x3802d
+resource 50
+    message "Discovering quite a bit of gold here the men are happy to go about collecting their pay from the ground.  The first few to die are not even aware they had been watched.  Undead are not the only dangers within the deep wilds of the swamps."
+    guards 6 horned_demon, 6 horned_demon, 6 horned_demon, 10 pit_lord, 6 horned_demon, 6 horned_demon, 6 horned_demon
+
+# event at 39, 25, 0
+at 1 0x3aaf4
+event for all once
+    message "You see some Tatalians clutching onto driftwood.  Hauling them aboard they say, \"Thank you for setting us free!  Our ship crashed some time ago and it seems that no one has been able to rescue us.  We are extremely grateful and will be happy to join your ranks.\""
+    creatures 80 greater_basilisk, 60 dragon_fly
+
+# event at 37, 105, 0
+at 1 0x3ad09
+event for all once
+    message "These battlements usually hold the Tatalian military.  Now, they hold the stench of death and decay.  Even though the last few months have been spent slogging through trenches of undead, nothing can ever prepare you for the sight of rotted flesh staring at its dinner."
+
+# event at 86, 28, 0
+at 1 0x3ae98
+event for all once
+    message "This used to be the entrance to one of the largest cities in the area.  It boasted all of the comforts of civilization and drew in hundreds of people to live and work here.  Now it is a disconnected collection of buildings, losing the battle against the undead."
+    morale -1
+
+# event at 9, 101, 0
+at 1 0x3b008
+event for all once
+    message "Once, not too long in the past this was a pretty little town where a traveler could rest their head at the Tavern.  Now there isn't much left.  The few citizens who have stayed here are being slaughtered as they emerge from their dwellings, in order to enlarge the horrid army rotting in their town."
+
+# event at 31, 72, 0
+at 1 0x3b186
+event for all once
+    message "Upon approaching the half destroyed town of Basdar, mutterings can be heard within the troop ranks.  Worried about their homes and families they begin to wonder if they will ever return, and if there will be anything to return to.  Such talk causes the men's morale to falter.  Something must be done soon.  Good news needs to arrive, for if it does not you will surely lose the war."
+    morale -2
+
+# event at 41, 47, 0
+at 1 0x3b370
+event for all once
+    message "This small fishing village has been destroyed.  Only a few of the dwellings still exist and are scattered about.  Undead have stopped all production within the town and are laying waste to the land.  People are huddled into corners, fearing the worst.  Time to liberate the Tatalians."
+    morale 1
+
+# event at 6, 7, 0
+at 1 0x3b52d
+event for all once
+    message "In order to utilize the Tatalian resources you must first seek the blessing of an elder.  Once you have visited his tent he will send word and you can gain access to the great riches held safe behind this gate.  What is contained here will most certainly pay for many troops in the upcoming battles."
+
+# event at 44, 0, 0
+at 1 0x3b7e6
+event for all once
+    message "This area is quiet and peaceful, the undead invasion not quite so prevalent.  Even so, nervous glances are cast at every rustle within the forests.  As the men move forward to collect gold, just as many keep an eye out for an attack that never comes.  For once there may be relief from the tension."
+
+# event at 26, 25, 0
+at 1 0x3b97b
+event for all once
+    message "As your men stumble along, exhausted from the lengthy battles, you rejoice as you about to liberate another Tatalian town.  Before your men can take one more step they are fired at - Ambush!  Quickly the lines are formed up and you face the enemy head on."
+    guards none, none, 10 lich, 10 vampire, 10 wight
+    gives 20 wood, 20 ore, 5000 gold
+
+# event at 6, 67, 0
+at 1 0x3bae9
+event for all once
+    message "The winds are blowing southerly today, bringing with them the stench of decaying bodies and rotting abominations.  They can be seen patrolling what once was a Tatalian Garrison.  Now it oozes with the slime and excrement of undead and a faint wail can be heard as you move closer."
+    morale -1
+
+# event at 12, 90, 0
+at 1 0x3bc54
+event for all once
+    message "A child's broken doll lies in the path.  Stopping to pick it up, one of the men stares blankly at the doll before breaking down.  He clutches the tattered toy to his chest, weeping for the lost children  of this war.  Along with all others he has seen and killed his fair share of the undead children who listlessly shuffle forward in battles.  The horror of slaying a walking corpse, which used to be a child wears on the most steeled and cold of soldiers."
+    morale -1
+
+# event at 74, 99, 0
+at 1 0x3be88
+event for all once
+    message "Playing quietly by the fountain are some ragged looking children.  Their gay laughter warms the heart.  Long, red welts and scars can be seen in between the tattered rags of their clothing.  Despite the possibility of death these children seem happy.  Ordering the orphans to be fed and properly tended to, a boy of near twelve approaches.  \"Thank you for your care.  Take this Badge, it gave us courage, but I am sure you will need it more in the future.\""
+    artifacts badge_of_courage
+
+# event at 58, 106, 0
+at 1 0x3c0a5
+event for all once
+    message "With relief your troops push forward to Scarlum.  This town has a reputation for being tough and ready for anything.  You know the undead here will not have had an easy time of bullying or keeping the locals in tow.  From this town some of the toughest Beastmasters have been born and raised.  Heroes of the Restoration War have called Scarlum home.  The citizens of Scarlum may not have much, but they are proud of what they accomplish and do not cherish the frills of life, but cherish sturdy hearts and bodies.  Citizens of Scarlum will be a welcome addition to your ranks."
+
+# event at 93, 105, 0
+at 1 0x3c34d
+event for all once
+    message "Approaching the school you are glad it's doors never had to close.  Here you can sharpen a skill and become better at fending off undead menace.  Somehow, the mindless rotting creatures missed this place, sparing its teachers the horrors of being raised into the enemies' army."
+
+# event at 80, 77, 0
+at 1 0x3c4cd
+event for all once
+    message "Peeking at the serene waters of a Great Lake you wish for days of ease and peace.  Turning to go back down the path a young child with the wisdom of the ages approaches you.  \"For those who enter my sheltered cove and have a pure heart I offer many rewards.\"  The child vanishes, but leaves a reward."
+    luck 2
+    artifacts red_dragon_flame_tongue, crown_of_the_supreme_magi
+
+# event at 97, 46, 0
+at 1 0x3c665
+event for red, blue, green, orange, teal, pink once
+    message "In this ravine the stench of undead is gone.  All traces of unnatural horrors are wiped away, as if they have never been here.  Who knows, maybe they missed this area by accident.  If so, it is a boon to all living creatures here.  Fear of attack washes away, floating downstream like yesterday's garbage.  Breathing a sigh of relief you continue to carefully pick your way along the river.  For once, it is calm"
+    morale 2
+
+# event at 41, 36, 0
+at 1 0x3c854
+event for all once
+    message "Huddled in the underbrush are hundreds of frightened Gnolls.  Not until the horrid creatures were crushed would they dare come out.  Seeing the menace gone they greet you joyfully and show the supplies they have been able to hide for some time.  Immediately they are brought into your ranks."
+    gives 40 wood, 20 mercury, 40 ore, 20 sulfur, 20 crystal, 20 gems, 10000 gold
+    creatures 300 gnoll
+
+# monster at 20, 106, 0
+at 1 0x3cc3d
+monster 50 compliant
+    identifier 2719832983
+    message "Help!  Please help us!  Some Death Knight came through here a few weeks ago, burning the swamp to the ground.  Fortunately swampland regrows quickly, but he is still moving through Tatalia burning the land.  We will join you in order to destroy this force of evil."
+
+# monster at 13, 101, 0
+at 1 0x3cd7f
+monster 30 compliant
+    identifier 2719832984
+    message "\"Halt!  Only those who are loyal to Tatalia may pass.\"  One Lizardman comes forward and realizes you are flying the Tatalian Banner, and you are a great hero.  \"Excellent!  Help has finally come.  We will join in the fight to get rid of the undead plaguing our lands.\""
+
+# artifact at 43, 103, 0
+at 1 0x3cec5
+artifact
+    message ""
+    guards 10 skeleton_warrior
+
+# artifact at 61, 106, 0
+at 1 0x3cf30
+artifact
+    message ""
+    guards none
+
+# event at 39, 101, 0
+at 1 0x3d4f3
+event for all once
+    message "A peasant comes forward and says, \"Beware the one way monoliths.  The Necromancers use them to quickly arrive here and quell uprising.  If you are not wary they will attack you when you least expect it."
+
+# event at 29, 67, 1
+at 1 0x41fff
+event for all once
+    message "Following the river you come to an area where it has worn down the bedrock and created another place where plant life can flourish.  Down here the stench is immense, as no winds can wash away the constant smell of rotting corpses.  Here you must find and liberate the trapped Tatalians."
+
+# event at 25, 81, 1
+at 1 0x4217c
+event for all once
+    message "Down here the Hydras had fled, temporarily escaping the hordes of undead.  Now the most powerful of beasts, the Dragons, wait at their door and slaughter the new Hydras emerging from the dwellings.  It is a battle they can only lose, unless someone helps them quickly."
+
+# event at 15, 88, 1
+at 1 0x422ff
+event for all once
+    message "It seems the undead are indiscriminate as to who they slaughter to fill their ranks.  The Elementals of Water have found themselves victim of the same tactics Tatalia is suffering.  If you can obliterate the undead invading their homes it is most likely these Water Elementals will join your cause."
+
+at 1 0x42614
+timed_events {
+    event "History" day 1 for all humans
+        message "Freeing the Erathian-Tatalian border from the grasp of undead you push further into Tatalia, fearing what you see.  This Death Knight has a good lead on you and your troops.  And he has not squandered that lead.  Smoldering ruins were here not too long ago.  Now the land is recuperating, but it will be a while before the lush swamps heal the land.  For the time being plants and trees are starting to quickly grow back in certain areas, but others are still a little bare.  The First Lieutenant asks why you are smiling to yourself.  \"It is difficult to burn these swamps, there is much water to extinguish the fires.  These fires burned large sections of the forests and mountains, but the land is healing faster than they might have expected.  Only outsiders do not understand how quickly our swamplands recover.\"  Your smile turns to a grimace at the sight of decaying bodies."
+    event "Purpose" day 2 for all humans
+        message "You begin to look around, searching for a place to set up home base.  Reports tell of such a town to the east, but the path is blocked by undead.  Scouts are sent out to look for the enemy and discover their strengths.  The rest of your forces are to spread out, find the town and wipe out the undead."
+    event "Reports" day 5 for all humans
+        message "Scouts are beginning to return and the news is not good.  The first to return did not get far before running into groups of the undead.  It seems the Death Knight had an ingenious thought.  His troops were left to guard the dwellings of all citizens of Tatalia.  When the new recruits, ready to fight for Tatalia emerged each week, the undead were to attack.  Powerful magicks were placed so if a group of undead simply stayed in the area, their numbers would cause the fallen Tatalians to rise from the dead and join the ranks of the enemy.  With this tactic the Death Knight's armies will swell each week, and soon be unstoppable.  The next few scouts reported this tactic as being used in a widespread manner.  The undead must be cleared from the land and the Tatalians freed from their bony grasp. "
+    event "Scouts" day 10 for all humans
+        message "The last few scouts return with more news.  None of it is good.  Fleeing Tatalians went deep underground into the marshy tunnels that run underneath this area.  Undead blindly followed and have continued to do as instructed.  Deep beneath the earth are several dwellings of powerful Tatalian citizens who are being slaughtered and turned into powerful undead.  Wincing at the news, your troubled looks are hard to hide from the men.  Word spreads of great forces of Undead ready to erupt from under their very feet.  It will be some time before the rumors fade away."
+    event "Intelligence" day 15 for all humans
+        message "It may be that the troops of undead are not all that smart, but it seems one of the Death Knights or Liches got a brilliant idea.  Because Tatalians rely so heavily on wood and ore to build their towns and cities more powerful creations would guard them.  Leaving the lowest creations to guard the least needed mines, more powerful ones can be found lurking around the wood and ore mines.  It seems these undead are more wretched than you had imagined."
+    event "Rumors" day 20 for all humans
+        message "Rumors of Basilisks trapped on one of the Great Lakes have reached your ears.  Seems they were trying to escape the hordes and swarms of undead only to be brought down by some Water Elemental who did not appreciate the invasion into their territory.  With any luck some could still be alive."
+    event "Trouble" day 30 for all humans
+        message "\"My lady, there is trouble.  An outside Witch has come to the area in order to aid us.  She was pleased to find some were already working hard to rid Tatalia of this plague, until she found out about you, Adrienne.  Your use of Fire Magic has caused her to leave, going to the Leaders in order to report of your transgression.  Her fear may very well cause our efforts to be for naught.\"  The advisor's face is solemn.  He has been a good advisor, honest and forthright.  You are waiting for the bad news.  \"If she does make it to the Leaders it will be several weeks from now. Then she must wait in order to present her case to the Leaders.  With the advent of the Festival of Life in Krewlod our leaders wait to see who will be the new king, if there is indeed one.  Until Krewlod's new leader is assessed our leaders will want to keep heavy forces on their border.\"  He pauses, and continues, \"But once all of that has been determined the Leaders will be able to turn their attention to you.  If we fail they will blame you, even if none of this is your fault.  Because of your use of Fire Magic Tatalians will shun you unless their lives are in jeopardy.\"  He spat on the ground, disgusted at his own people's view of Fire Magic.  Only with such knowledge have you been able to rid the border of those undead, and now free the citizens.  People have such short memories.  \"We should be well clear of this area by then, and hopefully hot on the trail of the real menace.\"  \"I agree, my friend.  My choice in power is my burden to bear.  It is not one you have to bear as well.\"  You say to him, knowing his answer.  \"That is rubbish and you know it.\"  He replies.  \"Now we should get back to the matter at hand - destroying these abominations.\"  You nod in agreement."
+    event "Lord Haart" day 25 for all humans
+        message "A scout returns, Lord Haart has definitely moved out of the area, leaving only two of his minions behind in order to keep the area under his sway.  You will have to defeat both of them in order to free all of Tatalia.  There is one far to the north and west, and another not so far and to the east.  The latter will be of greater trouble."
+    event "Information" day 35 for all humans
+        message "In order to see how things are going you send a scout to the Krewlod border.  There they can find out who wins, if anyone does, The Festival of Life.  Once the King has been decided Tatalia will know how to react to the king, and have time to turn attentions elsewhere.  It would be best if you had freed another area before they hear the other Hero's case."
+    event "Great Treasure" day 40 for all humans
+        message "Rumors of great treasure far to the northeast have trickled into camp.  Much needed supplies could be found there, along with other riches beyond the wildest imagination.  You're not so sure about that, you can imagine quite a bit.  Either way it is worth checking into."
+    event "Treasure" day 50 for all humans
+        message "The rumors have been confirmed.  There is a great treasure far to the north.  Of course you'll have to go through the Necromancers.  Also, there is a catch.  You will need to visit someone named the Key master - as a matter of fact; you'll need to visit two.  Apparently there are two areas of great treasure, but both are heavily guarded.  Only word from the Key master will let you pass."
+    event "Below" day 60 for all humans
+        message "Below the surface the stacks of undead grow as young creatures leave their homes each week.  Several dwellings of Hydras are there, but the Dragons cannot create more of themselves from the Hydras.  At least that is one bit of good news."
+    event "Kilgor" day 75 for all humans
+        message "It has been confirmed.  Kilgor is the new King of Krewlod, having successfully passed the Four Trials.  You know nothing of this young Barbarian, but he must be an excellent warrior.  It does not matter.  Soon the Leaders will have time to turn their attentions toward your activities here.  You will need a distraction."
+    event "Birthday" day 90 for all humans
+        message "Today is a depressing day for you.  It is your Birthday.  Unlike so many others you cannot celebrate with your family, and not even your countrymen would celebrate an event with you.  Quietly, you go into the forests to be alone and contemplate.  A day of quiet would be nice, but a few hours in the early morning shall have to suffice."
+    event "Birthday Present" day 95 for all humans
+        message "\"Excuse me\" One of your lieutenants approaches cautiously, knowing your bad mood the past few days.  \"We understand it was your Birthday a few days ago.  Well we have gotten you a little something.\"  Curious, you accept the rolled up scroll.  This is what it says;\n\nLeaders:\n\n   The situation is dire.  We are overrun with undead.  All of the villages have fallen in the area.  We are few in number, and the enemy is twice as great in number.  It has been confirmed that Lord Haart was raised from the dead and is leading his followers, who are all Liches and Death Knights.  They are burning the swampland until there is nothing left.  Help us or all of Tatalia will burn.\n\nTiva\n\nYou love your Birthday Present."
+    event "It worked!" day 105 for all humans
+        message "With the delivering of the message the Leaders had no choice but to investigate such a claim.  If Lord Haart were truly on the loose, then it would take precedence over a Witch using fire.  The Leaders have been stalled - at least for now."
+    event "Leaders" day 115 for all humans
+        message "The leaders have responded:\n\nTiva,\n\n   We have assessed the immediate situation.  It is definitely Lord Haart and his followers who are burning Tatalia, not the Fire Witch.  Henceforth any indiscretion on her part will be assessed at a later date.  We will send aid soon as possible.  Continue with your excellent progress.\n\nLeaders.\n\nYou laugh out loud.  Any other response would have turned ugly."
+    event "True to their word" day 130 for all humans
+        message "True to their word the Leaders have sent help.  Some troops are now assembling in Scarlum, having returned home from the border.  These will be seasoned, and hardened troops, ready for battle."
+    event "Scholars" day 7 for all humans
+        message "It has been rumored that Scholars have knowledge of great spells, but are heavily guarded.  Seems these Scholars do not want to be disturbed by the fainthearted.  Only those willing to destroy the Diamond Golems blocking the path will learn of the powerful spell each Scholar has."
+}
+
+at 2 0x288
+victory standard
+
+at 2 0x289
+loss hero at 139, 141, 0
+
+at 2 0x2df
+rumours {
+    rumour "Water Elementals" "Water Elementals are taking advantage of the chaos and invading our lands!"
+}
+
+# town at 70, 39, 0
+at 2 0x4f4a5
+town_events {
+    event "Troops" day 1 for blue, tan, green, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# town at 89, 5, 0
+at 2 0x4f5c4
+town_events {
+    event "Troops" day 1 every 7 for tan, green, purple, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# town at 19, 128, 0
+at 2 0x4f69c
+town_events {
+    event "Troops" day 1 every 7 for tan, green, teal, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# town at 100, 136, 0
+at 2 0x4f82f
+town_events {
+    event "Troops" day 70 for red, tan, green, pink humans
+        message "There are troops available in Rakops."
+        grows 200 dwelling_1, 100 dwelling_2, 50 dwelling_3, 40 dwelling_4, 30 dwelling_5, 20 dwelling_6, 10 dwelling_7
+}
+
+# town at 137, 120, 0
+at 2 0x4f8f2
+town_events {
+    event "Troops" day 70 for all humans
+        message "The troops are ready for hire in Sehithwa."
+        grows 200 dwelling_1, 100 dwelling_2, 50 dwelling_3, 40 dwelling_4, 30 dwelling_5, 20 dwelling_6, 10 dwelling_7
+}
+
+# town at 129, 94, 0
+at 2 0x4f9bb
+town_events {
+    event "Troops" day 70 for red, tan, green, pink humans
+        message "There are troops available in Aseranton."
+        grows 200 dwelling_1, 100 dwelling_2, 50 dwelling_3, 40 dwelling_4, 30 dwelling_5, 20 dwelling_6, 10 dwelling_7
+}
+
+# monster at 4, 32, 0
+at 2 0x5271d
+monster 0 savage never_flees
+    identifier 3245336088
+    message "Huddled inside the Fort are peasantry who want nothing more than to return to their homes and start rebuilding their lives.  In the way of their freedom is a group of Liches.  The Liches are not in a mood to negotiate or back down, which is just fine with you."
+
+# sign at 132, 142, 0
+at 2 0x528bb
+sign "<------- Ocean\n\n"
+
+# quest guard at 127, 119, 0
+at 2 0x535ff
+quest_guard
+    wants defeated_monster 1075875696
+    proposal "We have been forced to live here, rather than at our home near the fountain.  Not until the Bone Dragons have been destroyed shall we leave here, and no one shall pass until then.  "
+
+# event at 124, 70, 0
+at 2 0x56b5b
+event for all computers once
+    message "Up ahead are loose resources for gathering. Since you had defeated the undead in the Garrison you didn't expect the ambush!  Water Elementals come at your forces from all sides, protecting their loot!"
+    guards 30 water_elemental, 30 water_elemental, 30 water_elemental, 30 water_elemental, 30 water_elemental, 30 water_elemental, 30 water_elemental
+
+# town at 142, 57, 0
+at 2 0x56e3d
+town_events {
+    event "Troops" day 1 every 7 for tan, green, orange, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# seer's hut at 68, 113, 0
+at 2 0x5a34c
+seer
+    wants creatures 200 skeleton_warrior
+    proposal "I am researching a better way to kill the undead plaguing our lands.  Bring me 200 Skeleton Warriors and I will teach you what I know about the undead."
+    completed "At last, the 200 Skeleton Warriors that will help our war effort.  Give them to me and you will gain 20,000 experience."
+    reward experience 20000
+
+# seer's hut at 75, 89, 0
+at 2 0x5a483
+seer
+    wants artifacts armor_of_wonder
+    proposal "I have heard of your need, but also have needs of my own.  In order to leave my humble home I should be well protected before giving up my only other defense - the Tome of Earth Magic.  Bring me the Armor of Wonder and I will give you the Tome."
+    reward artifact tome_of_earth_magic
+
+# seer's hut at 85, 76, 0
+at 2 0x5a59c
+seer
+    wants artifacts sword_of_hellfire
+    proposal "In order to finish my Tome of Fire Magic I need the Sword of Hellfire.  Bring it to me and I will donate the Tome to your cause."
+    reward artifact tome_of_fire_magic
+
+# seer's hut at 116, 86, 0
+at 2 0x5a641
+seer
+    wants defeated_monster 1075875716
+    proposal "Wights have taken over our home!  If you defeat them we will have our males join your cause for the war.  They are just south and east of here, beyond the Garrison."
+    completed "Excellent!  Our wives and children can go home.  We will help you with the war effort."
+    reward creatures 30 serpent_fly
+
+# seer's hut at 96, 59, 0
+at 2 0x5a763
+seer
+    wants level 32
+    proposal "If you prove your worth, I will give you money to help your war fund.  Reach thirty-second level and I will give you 10,000 gold pieces. Until then do not bother me!"
+    completed "I thought you had promise.  You have indeed reached level 32. Come in, come in.  Here is the money I have promised you."
+    reward resource 10000 gold
+
+# seer's hut at 111, 41, 0
+at 2 0x5a8a8
+seer
+    wants resources 20 wood, 10 mercury, 20 ore, 10 sulfur, 10 crystal, 10 gems, 5000 gold
+    proposal "I can help you create the Sword of Hellfire.  To do so you must return with 20 Wood and Ore, 20 Mercury, Sulfur, Gems and Crystal, and 5,000 gold I will make the weapon for the war effort."
+    completed "Finally!  Here, give the 10 Wood, 5 Mercury, 10 Ore, 5 Sulfur, 5 Crystal, 5 Gems and 3000 Gold to me, and I'll make the sword for you."
+    reward artifact sword_of_hellfire
+
+# seer's hut at 84, 24, 0
+at 2 0x5aa28
+seer
+    wants defeated_hero 1540049906
+    proposal "Qenay is an evil and horrid beastly thing.  He is a scourage of this land, killing all in sight.  He used to be my beloved husband, but was slaughtered and turned into a hideous thing.  I will teach you the spell Fly if you put his soul to rest."
+    completed "Qenay is finally at rest.  Thank you so much for doing this for me.  I am glad his soul will be able to find redemption for his actions as a Necromancer.  Study the scroll and you will know how to Fly."
+    reward spell fly
+
+# seer's hut at 114, 59, 0
+at 2 0x5ac0b
+seer
+    wants defeated_hero 1540049908
+    proposal "Photima has betrayed her people and joined the side of darkness and evil.  I want her dead.  I will pay 20 Mercury for any who puts her soul in Hell where it belongs.  "
+    completed "I thought the day would never come!  Photima is no more.  You have earned your 20 Mercury."
+    reward resource 20 mercury
+
+# monster at 143, 137, 0
+at 2 0x5ae9e
+monster 10 compliant
+    identifier 1075875686
+    message "We were told of your coming and have been here protecting this area from Lord Haart and his followers.  They have moved on, but we stand here - just in case.  Some undead have gotten past us, but not many.  We will help you purge the land."
+
+# monster at 137, 135, 0
+at 2 0x5afc7
+monster 10 compliant
+    identifier 1075875687
+    message "Our brethren told us of your coming.  We are glad to see you.  This war has taken its toll on us, and we have lost all of our leaders to the Death Knight.  Let us join you so we may fight against this plague."
+
+# monster at 143, 130, 0
+at 2 0x5b0d1
+monster 10 compliant
+    identifier 1075875688
+    message "There are more within the hut who will join, just go and call to them."
+
+# monster at 133, 128, 0
+at 2 0x5b151
+monster 10 compliant
+    identifier 1075875690
+    message "Word has reached us and we are prepared to join your forces.  More are waiting inside, just have to go collect them."
+
+# monster at 124, 127, 0
+at 2 0x5b1ff
+monster 10 compliant
+    identifier 1075875692
+    message "Excellent!  We were hoping you would come by and have us join your army.  Can't wait to get rid of the undead who have been plaguing our lands."
+
+# monster at 119, 125, 0
+at 2 0x5b328
+monster 10 compliant
+    identifier 1075875698
+    message "We have heard of you and wish to join your army.  Our only desire is to rid our homeland of this evil and return it to its former glory and beauty."
+
+# monster at 111, 122, 0
+at 2 0x5b3f5
+monster 10 compliant
+    identifier 1075875701
+    message "There is something we must tell you.  To the north some of our people have been able to hold out against the undead, but will not do so for long.  Move quickly or they will surely fall.  We are willing to join you to defeat our enemies."
+
+# monster at 133, 105, 0
+at 2 0x5b593
+monster 10 compliant
+    identifier 1075875707
+    message "Luckily the undead consider us insignificant enough to leave us alone.  We would like to join your forces for the honor of ridding Tatalia of her enemies.  "
+
+# monster at 141, 97, 0
+at 2 0x5b6b1
+monster 10 compliant
+    identifier 1075875711
+    message "Hello there!  Heard you were coming this way and wanted to make sure you stopped by to have us join your forces.  Don't forget those north of here either, they are anxious to join the war."
+
+# monster at 142, 92, 0
+at 2 0x5b7a7
+monster 10 compliant
+    identifier 1075875712
+    message "Our brethren to the south must have told you we wanted to join your forces as well.  Scouts have told of some imps who moved in just north of us.  Apparently they fled their homeland after Erathia defeated them and came here.  We should get rid of them before more arrive!"
+
+# event at 118, 92, 0
+at 2 0x5b956
+event for red, tan, green, pink once
+    message "An old man is sitting on the ground, whittling a small toy from wood.  He looks up at you and says, \"Good thing the undead follow orders to the letter.  The Lich says to them 'Don't let anyone pass' and after that they wouldn't even let their own kind pass!  Mindless creatures they are, mindless.\""
+    morale 1
+
+# monster at 119, 98, 0
+at 2 0x5bb03
+monster 10 compliant
+    identifier 1075875717
+    message "Glad to see the heroes are finally moving farther into enemy territory.  Pick up our brethren just north west of here and we should go free those poor serpent flies.  Guess they're powerful enough for the undead to notice."
+
+# monster at 111, 95, 0
+at 2 0x5bc1b
+monster 10 compliant
+    identifier 1075875718
+    message "Will you let us join your army?  We too want to rid Tatalia of this scourge."
+
+# monster at 135, 111, 0
+at 2 0x5bdb1
+monster 10 compliant
+    identifier 1075875730
+    message "Please!  We are trying to free the Serpent Flies, but haven't been able to.  Let us join you and maybe together we can free the Tatalians!"
+
+# event at 137, 141, 0
+at 2 0x5c9d5
+event for red, tan, green, pink once
+    message "A recovering path of destruction was left behind by Lord Haart and his undead followers.  Small bits of green can be seen poking through the mountains.  With amazing restorative capabilities the swamps of Tatalia will soon recover from the extensive burnings.  You know if Lord Haart and his followers are not soon defeated they will turn the beautiful swamps of Tatalia into nothing but barren lands of Undead.   Even the swamps need some part left intact in order to grow again. "
+
+# event at 113, 137, 0
+at 2 0x5ccc0
+event for all computers once
+    message "Unable to completely break through the fierce Tatalian defenses Lord Haart has penned them into this small area.  Once the Followers of Lord Haart have settled into their new homes, they will come back to finish the job here.  Soon resources will run out and the Tatalian defenses will fall."
+    morale -1
+
+# quest guard at 114, 143, 0
+at 2 0x5ceae
+quest_guard
+    wants defeated_monster 768744947
+
+# event at 45, 110, 0
+at 2 0x5f10c
+event for all computers once
+    message "The Tatalians within are fighting to keep Lord Haart and his followers from their lands, but are slowly losing the war of attrition.  When their fallen comrades rise again to fight on the side of the enemy, hope slips from them like water through their fingers."
+
+# monster at 120, 81, 0
+at 2 0x5f291
+monster 0 savage never_flees
+    identifier 2934131529
+    message "So you wish to steal our mercury?  No one can withstand our magicks.  Prepare to join our ranks, you foolish living freak."
+
+# monster at 98, 73, 0
+at 2 0x5f51f
+monster 0 savage never_flees
+    identifier 2934131533
+    message "You may think we are but paltry guardians of this valley, but looks can be very deceiving.  If you even get past us, there are great guardians to wrench the tender flesh from your bones!"
+
+# monster at 3, 62, 0
+at 2 0x5f705
+monster 200 savage never_flees never_grows
+    identifier 2934131796
+    message "Here is where the ghosts of dragons haunt the entrance to their ancient lairs.  Even though they were slain by Heroes hundreds of years ago, their greed has kept their spirits anchored here.  It is time to have them sail into the afterlife and see what riches they have kept hidden for centuries."
+
+# monster at 55, 96, 0
+at 2 0x5fcbe
+monster 20 savage never_flees
+    identifier 2934131843
+    message "A lost and forgotten Alchemist has left his creations here to guard the entrance to his lab.  Now acting automatically they will let no one pass without a fierce fight.  In order to reap the benefits of the Lab you must destroy these mindless automatons."
+
+# monster at 46, 84, 0
+at 2 0x5fecb
+monster 50 savage never_flees
+    identifier 2934131844
+    message "You come across a group of Greater Basilisks who have decided to go it on their own.  By attacking other residents they have taken control of a local sulfur mine and accumulated some wealth.  Time to show them Tatalia can only win if all are unified."
+
+# event at 45, 84, 0
+at 2 0x5ffff
+event for red, tan, green, pink once
+    message "Passing into the Greater Basilisks territory you see dozens of Basilisks come at you.  They motion their surrender.  \"We do not wish to go against Tatalia, but were forced to do so.  Please allow us to join your ranks and fight at your side."
+    creatures 30 basilisk
+
+# event at 36, 81, 0
+at 2 0x601e6
+event for red, tan, green, pink once
+    message "The air whips suddenly, spinning into several small tornadoes.  Fearing an early monsoon you turn to get farther from the coast, into the sheltered area of the forest, but are stopped.  It seems these tornadoes are Air Elementals blocking your path, ready to spill your blood!"
+    guards 10 air_elemental, 10 air_elemental, 10 air_elemental, 10 storm_elemental, 10 air_elemental, 10 air_elemental, 10 air_elemental
+
+# monster at 23, 56, 0
+at 2 0x605c1
+monster 50 savage never_flees
+    identifier 2934131847
+    message "We need the diamonds within this gem pond to survive.  If we let you have it, we die.  So logic dictates that we will not let you have it.  We do not see why you won't just leave us in peace with our pond, but if you insist we will oblige and crush you."
+
+# monster at 139, 47, 0
+at 2 0x61186
+monster 0 savage never_flees
+    identifier 4162024727
+    message "For many years we have been subjected to the whims of others.  No more!  Now we have found a home and we shall fight to keep it.  No Beastmaster or Witch shall ever order us around again.  We'd rather die than become your indentured fodder!"
+
+# resource at 131, 1, 0
+at 2 0x6176d
+resource 20
+    message "A large pile of wood lies before you in the road, beside the pile are the bodies of the woodcutters.  They died trying to do their part in the Tatalian effort.  Starting to collect the wood you discover the murderers..."
+    guards 19 zombie, 28 zombie, 29 wraith, 27 vampire_lord, 20 wraith, 16 zombie, 15 zombie
+
+# event at 111, 38, 0
+at 2 0x61cd5
+event for all once
+    message "The infestation has spread widely here.  The cries of dying Tatalians can be heard faintly as they fall, one by one.  The strange, unnatural sounds of undead slowly stalking their prey can be heard over the quiet chattering of the few remaining wild animals. "
+
+# event at 114, 38, 0
+at 2 0x61e4c
+event for all once
+    message "As your troops move around the bend you can see a garrison not too far off.  The stench of death and decay fills the air, causing many to retch.  All know this area is barely hanging onto the last vestiges of life.  Rotted flesh will soon be all that is left."
+    morale -1
+
+# event at 115, 39, 0
+at 2 0x61fd8
+event for all once
+    message "From out behind trees the rotting corpses crawl.  The men freeze in fear as the rotting corpses stumble towards them.  Realizing the trap for what it is, you command the troops to beat a hasty retreat, but your path soon becomes blocked by more undead.  Surrounded, you face no choice but to fight these horrors."
+    guards 160 skeleton, 80 walking_dead, 40 wight, 20 vampire
+    gives 20 wood, 10 mercury, 20 ore, 10 sulfur, 10 crystal, 10 gems, 5000 gold
+
+# event at 55, 121, 0
+at 2 0x66103
+event for all once
+    message "You can see the battlements are caked with the dried blood of your people. Bits and pieces of rotting bodies litter the area.  A stench causes the dinners of the last week to be retched onto the ground.  Once the men have recovered you push forward with grim determination."
+    morale -1
+
+# event at 34, 120, 0
+at 2 0x662ea
+event for red, tan, green, pink once
+    message "Rotting flesh and stinking corpses seem to have become a part of every day life in the fight to eradicate this undead menace from Tatalia.  Knowing if you fail, Lord Haart will be able to raise an army no one will ever be able to stop, is what keeps you and your troops moving forward.  "
+
+# monster at 93, 138, 0
+at 2 0x66471
+monster 500 savage never_flees never_grows
+    identifier 768744947
+    message "Excellent!  Our lunch has been delivered, we are eternally grateful for such prompt service.  Compliments to the chef."
+
+# event at 140, 109, 0
+at 2 0x667bb
+event for red, tan, green, pink once
+    message "In the clearing ahead you can see the cave entrance leading to the lands below the surface.  There, more of the undead have infiltrated the subterranean inhabitants.  You hear the whisperings of rumors; sunken towns existing below the surface even to this day.  Time someone confirmed the myths."
+
+# event at 130, 95, 0
+at 2 0x6697d
+event for red, tan, green, pink once
+    message "What used to be a thriving community is now a smoking pile of ruin.  Some people can be seen living deep within the underbrush.  In order to call out the citizens you will have to disperse the horrific creatures."
+
+# event at 134, 80, 0
+at 2 0x66aa4
+event for red, tan, green, pink once
+    message "Follow the trail of destruction left behind by this follower has been an all too easy task.  You wish it were harder.  Such devastation could easily cripple Tatalia for a very long time.  It breaks your heart to see the blackened bodies of swamp creatures and broken limbs of Tatalian citizens."
+    morale -1
+
+# event at 122, 57, 0
+at 2 0x66c6b
+event for red, tan, green, pink once
+    message "Here is where the undead beasts must have gone to the underworld, originally.  The path to and from the cavern is well trodden.  They left no stone unturned, no part of the land could escape.   It is disturbing to think of how thorough these Death Knights and Necromancers really are."
+
+# event at 129, 57, 0
+at 2 0x66dda
+event for red, tan, green, pink once
+    message "This little clearing is untouched by the undead, clean from their bony grasp. How they missed this spot you do not know, nor do you care.  You are grateful they did not leave hundreds of their beastly apparitions behind.  Quickly you move forward to sweep the clearing and be gone. "
+
+# event at 129, 54, 0
+at 2 0x66f47
+event for red, tan, green, pink once
+    message "Stepping into the clearing you are suddenly surrounded by at least a hundred of the horrors now serving a dark master.  With precise agility you form up and prepare to destroy the blasphemous undead."
+    guards 59 zombie, 37 zombie, 49 zombie, 34 vampire_lord, 43 zombie, 37 zombie, 38 zombie
+
+# event at 131, 22, 0
+at 2 0x6707d
+event for red, tan, green, pink once
+    message "Hiding in the underbrush is a young man.  Boldly he approaches the army.  Smiling and cracking jokes he puts your men at ease.  Wary, you keep an eye on him.  He is friendly throughout the evening meal and bids you goodbye after.  Long gone, you discover he left with a few items."
+    gives -2 wood, -1 mercury, -2 ore, -1 sulfur, -1 crystal, -1 gems, -500 gold
+
+# event at 9, 22, 0
+at 2 0x672d8
+event for red, tan, green, pink once
+    message "Exploring this small island has been a test of character.  Amidst the lush swamp are horrors raised from the dead.  Experienced warriors quake in their boots each time a fight arises, but somehow find the courage to fend off this plague.  Your pride in the men grows, raising morale."
+    morale 2
+
+# event at 122, 11, 0
+at 2 0x67446
+event for red, tan, green, pink once
+    message "Here, among the floating wreckage you see the glint of something metallic just below the murky waters of the swamp.  Splashing overboard one man retrieves the object.  Seems your luck is turning."
+    artifacts ladybird_of_luck
+
+# event at 107, 8, 0
+at 2 0x6755e
+event for red, tan, green, pink once
+    message "Rooting about in the underbrush while others take a quick break from the day's trek, some of the men turn up a few lost items.  Not a bad find at all."
+    gives 2 wood, 1 ore, 1 crystal, 200 gold
+
+# event at 22, 51, 0
+at 2 0x67647
+event for red, tan, green, pink once
+    message "This small area of Tatalia seems untouched by death and destruction.  A beautiful fountain bubbles merrily in the distance as birds twitter and sing to themselves.  For a moment all is peaceful with the world.  Maybe, just maybe, your luck is turning for the better."
+    luck 1
+
+# monster at 127, 130, 0
+at 2 0x6a5ea
+monster 10 compliant
+    identifier 1075875691
+    message "About time you made it here!  Seems like we've been waiting forever for you to come by.  I hope you don't consider us unworthy of joining your army!"
+
+# event at 99, 73, 0
+at 2 0x6a6b8
+event for all computers once
+    message "From the thin air, and the ground below, rise the ghostly remains of Dragons long since dead.  They howl and scream, as your men cower in fear and cover their ears, vainly trying to block the horrid sounds.  Surrounded by the vengeful screams you have no choice but to stand and fight."
+    guards 2 bone_dragon, 2 bone_dragon, 2 bone_dragon, 1 ghost_dragon, 1 ghost_dragon, 2 bone_dragon, 2 bone_dragon
+    morale -1
+
+# town at 52, 15, 0
+at 2 0x6a9f4
+town_events {
+    event "Troops" day 1 every 7 for tan, green, purple, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# town at 56, 74, 0
+at 2 0x6aab0
+town_events {
+    event "Troops" day 1 for blue, tan, green, pink humans computers
+        gives 5000 gold
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# town at 53, 136, 0
+at 2 0x6ab88
+town_events {
+    event "Troops" day 1 every 7 for tan, green, teal, pink humans computers
+        message "This will give the computer player troops."
+        grows 30 dwelling_1, 25 dwelling_2, 20 dwelling_3, 15 dwelling_4, 10 dwelling_5, 5 dwelling_6
+}
+
+# monster at 71, 91, 0
+at 2 0x6ac1d
+monster 5 savage never_flees
+    identifier 2820346450
+    message "No one will ever defeat us!  We are not like those wimpy Gnolls or Lizardmen who fall over with a stiff wind.  We are big, buff and tough - and have powerful armor!"
+    artifact armor_of_wonder
+
+# artifact at 55, 78, 0
+at 2 0x6ae0e
+artifact
+    message ""
+    guards none
+
+# resource at 127, 100, 1
+at 2 0x6bfa7
+resource 100
+    message "Guess that tuition is taken care of."
+
+# monster at 119, 99, 1
+at 2 0x6bfe9
+monster 2000 savage never_flees
+    identifier 1705967740
+    message "We are the Guardians of the Underground.  None shall get past us."
+
+# resource at 123, 101, 1
+at 2 0x6c20c
+resource 50
+    message "No wonder they were guarding this area!"
+
+# resource at 120, 104, 1
+at 2 0x6c251
+resource 50
+    message "These will cover some costs quite nicely."
+
+# resource at 123, 104, 1
+at 2 0x6c2c2
+resource 50
+    message "You'll never be short on Ore again."
+
+# resource at 119, 104, 1
+at 2 0x6c318
+resource 50
+    message "Hey, now you can finally build the gnolls that treehouse they wanted."
+
+# resource at 122, 104, 1
+at 2 0x6c37b
+resource 50
+    message "What are you going to do with all this sulfur?"
+
+# resource at 120, 102, 1
+at 2 0x6c3c7
+resource 50
+    message "Guess they were guarding the area for a reason.  Lots of mercury down here."
+
+# artifact at 101, 3, 1
+at 2 0x6e810
+artifact
+    message "Do you think such a puny excuse such as you can take this from us?  Go away!  If you do not leave us we will crunch your bones and drink your blood!  You ask yourself, \"Do I want to leave or do I want to stay?\" (Yes-fight, No-run!)"
+    guards 5 ogre, 5 ogre, 5 ogre, 5 ogre, 5 ogre, 5 ogre, 5 ogre
+
+# monster at 80, 51, 1
+at 2 0x6f98d
+monster 5 savage never_flees
+    identifier 2934131789
+    message "They have stolen our homes, but they will not steal our gold! "
+
+# monster at 56, 59, 1
+at 2 0x7029f
+monster 200 savage never_flees
+    identifier 2934131792
+    message "The Keymaster does not want to be disturbed by the likes of you.  Only those worthy of his attention shall pass.  Prove yourself by defeating us in combat!"
+    gives 20 wood, 10 mercury, 20 ore, 10 sulfur, 10 crystal, 10 gems, 5000 gold
+
+# monster at 59, 68, 1
+at 2 0x70374
+monster 50 savage never_flees
+    identifier 2934131793
+    message "We are the last of our kind here.  With our fiery breaths we will purge the infidels from this land.  Prepare to meet thy maker, mortal fool."
+
+at 2 0x75534
+timed_events {
+    event "Burning" day 1 for all humans
+        message "For days you have traveled, following the thick plume of smoke.  Finally, after days of fires burning out of control the smoke thins and you come across the destruction.  Here Lord Haart burned a path through Tatalia, creating an undead army of those killed in the fires.  "
+    event "Followers" day 8 for red, tan, green, pink humans
+        message "Lord Haart's followers split up and went three ways.  They too burned paths through the once lush swamps.  Even though the burning occurred only a week ago, the swamp is already beginning to repair itself.  "
+    event "Help!" day 12 for red, tan, green, pink humans
+        message "A messenger returns with news of a few towns that have been able to hold out.  However, they will not hold out for long.  The Undead followers of Lord Haart have whittled their forces down.  They beg you to give them aid before they are forced to become undead.  Their location is on the southern sea."
+    event "Cry for help" day 30 for red, tan, green, pink humans
+        message "Hacking your way through the underbrush a small creature skitters just out of view.  Drawing weapons and readying spells the men clear away some more underbrush, and corner the vicious Gnoll child in a small outcropping of rock.  Relaxing, you carefully approach the young child. He is battered and bruised, smudges of ash and smoke spattered on his face and clothes.  Realizing you are an ally he immediately begins to babble, \"There is a town north of here, called Terisan.  We've been holding out against the undead for a few months now, but the tide will turn soon enough.  We beg of you, help us be free from this menace.  Please, I don't want my family to die.  We promise to follow you if you help us.  I am the only one to survive the expedition outside of our immediate area.  Please, I beg you.\"  You must do something soon or this town will fall, only to be raised against you."
+    event "Thanel Falls" day 20 for red, tan, green, pink humans
+        gives -10 wood, -3 mercury, -5 ore, -3 sulfur, -3 crystal, -3 gems, -5000 gold
+        message "A message arrives from the north, from the citizens of Thanel Falls.  They are holding out thus far, but do not know how much longer it will be when their supplies run out.  If you could send some, they might be able to hold out longer.  Realizing you can't lose anymore ground you send resources."
+    event "Message" day 35 for red, tan, green, pink humans
+        message "You send messengers out to the towns still out of your reach.  The messages read, \"Please hold out just a while longer.  We are working as quickly as possible through the swamps.  With luck we should be there soon.\"  Hopefully they will be able to hold out against the waves of undead."
+    event "A message" day 45 for red, tan, green, pink humans
+        message "A messenger, out of breath and exhausted runs into camp, shouting for Adrienne.  Taking the message you quickly scan the contents and smile.  The leaders have taken notice of the events in Northern Tatalia.  They now know your value to them - at least for the moment.  Help will arrive soon."
+    event "Cash" day 55 for red, tan, green, pink humans
+        gives 30 mercury, 30 sulfur, 30 crystal, 30 gems, 10000 gold
+        message "Four riders, moving swiftly through the swamps arrive at camp.  Each horse is trailing two more, all loaded with saddlebags.  They dismount quickly and pull bags off the horses, dropping them heavily to the ground.  Inspection quickly reveals supplies.  One of the riders says, \"Greeting Adrienne, we have brought word from the leaders.  They cannot send troops right now, but have sent supplies in order to help the construction of towns and cities here.  Troops will begin to arrive soon.\""
+    event "Slow carts" day 60 for red, tan, green, pink humans
+        gives 60 wood, 60 ore
+        message "Lumbering into camp are two covered carts.  Each are drawn by four horses, lathered with sweat and wild-eyed from a terrifying ride through enemy territory.  Uncovering the carts you quickly discover the wood and ore you greatly need."
+    event "Troops!" day 70 for red, tan, green, pink humans
+        message "Finally!  Troops are arriving at your main camps.  Now available, you can recruit those you need and let the others rest.  These troops will be great additions to your army.  "
+}

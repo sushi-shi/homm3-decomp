@@ -65,7 +65,7 @@ bool upgradeUnits(town& city,int widget,bool all,bool ask,char* hint)
         int to=upgradeTarget(&city,owners[i/7],from);
         if (!unitAvailable(to) || to==from)
             continue;
-        long cost[NUM_RESOURCES];
+        i32 cost[NUM_RESOURCES];
         get_upgrade_cost(from,TCreatureType(to),1,cost);
         for (j=0; j<NUM_RESOURCES; ++j) {
             if (cost[j]<0 || cost[j]>INT_MAX/n)

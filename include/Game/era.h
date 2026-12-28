@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_H
 #define HOMM3_ERA_H
 
+#include "fixed_ints.h"
+
 #include <string>
 
 class army;
@@ -151,7 +153,7 @@ void transferRecruits(generator& source);
 bool reorder(playerData* player, bool towns, int first, int selected, int modifiers);
 bool divest(NewmapCell* cell);
 bool study(town& current);
-bool studySpell(hero* who, int spell, long& gold, int price);
+bool studySpell(hero* who, int spell, i32& gold, int price);
 int townUpgrade(const town* site, int unit, int ordinary);
 bool skillClick(hero* who, int skill);
 bool necromancyDisabled(int id);

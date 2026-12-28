@@ -5,12 +5,12 @@ CSequence::CSequence()
 {
 }
 
-CSequence::CSequence(int num)
+CSequence::CSequence(i32 num)
 {
     numFrames = 0;
     allocatedFrames = num;
     f = new CSpriteFrame*[num];
-    for (int i = 0; i < num; ++i) {
+    for (i32 i = 0; i < num; ++i) {
         f[i] = 0;
     }
 }
@@ -22,7 +22,7 @@ CSequence::~CSequence()
         delete[] f;
 }
 
-int CSequence::AddFrame(const char* name)
+i32 CSequence::AddFrame(const char* name)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = new CSpriteFrame(name, false);
@@ -31,8 +31,8 @@ int CSequence::AddFrame(const char* name)
     return 0;
 }
 
-int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
-                        int csize, TEncodingMethod encoding)
+i32 CSequence::AddFrame(const char* name, i32 w, i32 h, u8* data,
+                        i32 csize, TEncodingMethod encoding)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = new CSpriteFrame(name, w, h, data, csize, encoding);
@@ -41,9 +41,9 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
     return 0;
 }
 
-int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
-                        int csize, TEncodingMethod encoding,
-                        int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
+i32 CSequence::AddFrame(const char* name, i32 w, i32 h, u8* data,
+                        i32 csize, TEncodingMethod encoding,
+                        i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = new CSpriteFrame(name, w, h, data, csize, encoding,
@@ -54,7 +54,7 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
     return 0;
 }
 
-int CSequence::AddFrame(CSpriteFrame* frame)
+i32 CSequence::AddFrame(CSpriteFrame* frame)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = frame;

@@ -376,7 +376,7 @@ bool useMonolith(int owner, bool human)
 {
     if (!handles(onMonolith) || owner < 0 || owner >= kNumPlayers)
         return true;
-    long& gold = gpGame->player[owner].resources[GOLD];
+    i32& gold = gpGame->player[owner].resources[GOLD];
     Monolith e = { (gpGame->month - 1) * 4 + gpGame->week, gold, human };
     MonolithResult r = {0, 1};
     if (!emit(e, r))

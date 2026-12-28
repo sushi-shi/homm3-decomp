@@ -1,0 +1,439 @@
+# map 0
+at campaign 0x15d
+scenario
+    colour blue
+    difficulty normal
+    region "You have never really been that good at magic.  Not even your Genie blood helped you much.  But still, life was fine up until a few months ago when the love of your life, Vidomina, became overconfident.  Her magic corrupted her and turned her into a Necromancer.  Since then, you have grown to despise magic.  Now you have made a decision to leave the life of a Wizard and become what you have always dreamed of... a Barbarian."
+    prologue video 57 music 28 "All my life I have been studying magic under the Wizards of Bracada to please my mother, a Genie.  But it is the blood of my Barbarian father that runs through my veins, and I feel that my hands were meant to carry a sword rather than a staff.  Fate seems to agree, for I have received an invitation from Duke Winston Boragus of Krewlod to join his army.  The time has come for me to leave this place, but I know that my teachers will not permit that without a fight."
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        artifact spirit_of_oppression for solmyr
+        artifact pendant_of_negativity for solmyr
+        creatures 3 naga for solmyr
+    }
+
+# map 1
+at campaign 0x535
+scenario
+    after 0
+    colour blue
+    difficulty hard
+    region "Not long after you conquered the town of Groa a messenger arrived from Ulgak, the capital city of Krewlod.  To your surprise, it was from the Duke himself.  As you read through the letter you found out that the Barbarians of Krewlod are quite interested in your skills."
+    prologue video 58 music 7 "Since escaping from Bracada, I have been attacked by a number of Krewlod's armies.  I do not understand why this would be, for I was invited here by the Duke himself!  I must travel to the capital to find out why Winston Boragus and all of his forces have turned against me."
+    keeps experience, primary_skills, secondary_skills
+    start blue bonus {
+        building citadel
+        resource 10 crystal
+        building dwelling_4
+    }
+
+# map 2
+at campaign 0x7a7
+scenario
+    after 1
+    colour blue
+    difficulty hard
+    region "You left the meeting with Boragus in a very happy mood.  Wanting to prove yourself, you hurry off to Tatalia to deliver the first two pieces of the Armor of the Angelic.  At first you thought this would be an easy task: you would walk into town and give the first two pieces of the Angelic Alliance to Alendora.  After a few days ride from the border, you discover that Tatalians aren't going to make it that easy for you."
+    prologue video 59 music 35 "When I confronted Winston Boragus, he admitted to setting Krewlod's armies against me to test my worthiness to join them.  At first I was angry at this deception until the Duke pointed out that it was I who wanted to be a fighter.  The Barbarian within me saw his point.  But Boragus has a test designed to see whether I am truly ready to part with the Wizards of Bracada.  I must take the magical Angelic Alliance sword, break it apart and distribute the pieces throughout Tatalia, Erathia and Bracada."
+    keeps experience, primary_skills, secondary_skills
+    start blue bonus {
+        resource 10 wood
+        artifact ring_of_the_wayfarer for solmyr
+        resource 3500 gold
+    }
+
+# map 3
+at campaign 0xb9e
+scenario
+    after 2
+    colour blue
+    difficulty hard
+    region "The time spent in Tatalia wasn't very long, and you were quickly on your way to Erathia in search of Falor and Terwen.  With any luck, the Erathians will be less hostile than the Tatalians were."
+    prologue video 60 music 3 "I gave up the first piece of the Sword, although I had to resist all of my wizardly training to do so.  Now I am to find the hut of a seer named Falor and give him two more pieces: the Celestial Necklace of Bliss and the Lion's Shield of Courage.  This will be no simple errand, for the Erathians don't take kindly to large armies traipsing across their country."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts celestial_necklace_of_bliss, lions_shield_of_courage, sword_of_judgement, helm_of_heavenly_enlightenment
+    start blue bonus {
+        artifact badge_of_courage for solmyr
+        creatures 3 ogre for solmyr
+        creatures 8 orc_chieftain for solmyr
+    }
+
+# map 4
+at campaign 0xe26
+scenario
+    after 3
+    colour blue
+    difficulty expert
+    region "The last leg of your journey has taken you back to Bracada.  You realize that Aine will probably be waiting for you.  Despite this, you decide you don't really have a choice, so you break camp and set out to search for Beleg and Orruk."
+    prologue video 61 music 6 "The last of Winston Boragus' tests will take me back to Bracada, my forsaken homeland.  I am to find a couple named Beleg and Orruk and give them the two most powerful pieces of the Angelic Alliance: the Sword of Judgment and the Helm of Heavenly Enlightenment.  That will be the easy part, now that I am certain I am ready to give up the ways of magic.  The hard part will be fighting my way past Bracada's armies, for they will not be as willing to give me up."
+    epilogue video 62 music 0 "I have passed all the Duke's tests, proving I have given up magic forever, and he has accepted me into his Barbarian horde!  My mother would no doubt be disappointed in me, but now my new Krewlod family welcomes me with raised tankards and promises of many adventures to come!"
+    keeps experience, primary_skills, secondary_skills
+    artifacts sword_of_judgement, helm_of_heavenly_enlightenment
+    start blue bonus {
+        artifact everflowing_crystal_cloak for solmyr
+        creatures 2 cyclops for solmyr
+        creatures 4 roc for solmyr
+    }
+
+at 0 0x1c7
+victory capture_town at 68, 4, 0
+
+at 0 0x1cd
+loss last_day 140
+
+at 0 0x228
+rumours {}
+
+# seer's hut at 71, 37, 0
+at 0 0xe28c
+seer
+    wants creatures 3 titan
+    reward creatures 12 naga_queen
+
+# monster at 57, 8, 0
+at 0 0x10568
+monster 35 savage never_flees never_grows
+    identifier 1001481790
+    message "\"We have lived peacefully and undisturbed in this valley for many years.  Now you come with an army seeking to defeat us.  We will not tolerate such aggression!\"  Before you are able to convince the Ancient Behemoths of your peaceful intentions toward them, they attack."
+
+# event at 58, 7, 0
+at 0 0x106b0
+event for all once
+    message "Journal Entry 7:  This battle could have been avoided.  All I wanted was to hold out here until the search for me relented a bit; there was no need for bloodshed.  The townspeople must have been truly frightened to send out so many Ancient Behemoths.  Well, if an army marched up to my home I suppose I too would be alarmed, but the town's defenses are now crippled with most of their Ancient Behemoths gone.  When my troops are rested I will plan an attack upon the city of Groa, because who knows what else they may unleash on me if I allow them another opportunity to take the initiative."
+
+# event at 8, 24, 0
+at 0 0x10952
+event for all once
+    message "Journal Entry 4:  I am resting my army before we begin the battle to cross the border.  Just as my scout reported, the border garrison is heavily guarded.  Although my troops look apprehensive, I think they will hold together.  If... when we get across the border, their morale will hopefully improve."
+
+# event at 6, 22, 0
+at 0 0x10ade
+event for all once
+    message "Journal Entry 4 (Continued):  The battle was indeed fierce.  I did not expect to lose as many troops as I did.  I must be more careful next time.  But for now it is done.  I have made it across the border.  I just hope the academy doesn't attempt to cross the border too, if they haven't already.  This area isn't that well traveled, and it would probably take a while before the Duke of Krewlod realizes that Aine has invaded his territory."
+
+# event at 32, 7, 0
+at 0 0x10cea
+event for all once
+    message "Journal Entry 5:  My scout has advised me to head south because an army of this size cannot pass through the mountains.  A two-to-four day march south will take me to the entrance of the valley leading to the city of Groa."
+
+# event at 48, 20, 0
+at 0 0x10e1b
+event for all once
+    message "Journal Entry 6:  It is almost over.  The scout's map indicates this to be the entrance to Groa's valley. I will gather my generals and enter the gates of my new home. "
+    morale 3
+
+# resource at 41, 60, 0
+at 0 0x10f5b
+resource 15
+    message ""
+    guards none
+
+# quest guard at 56, 9, 0
+at 0 0x11126
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# hero at 72, 14, 0
+at 0 0x11955
+biography "Yog studied many years with the Wizards of Bracada, but he would rather spend his time engaging in swordplay rather than studying magic."
+
+at 0 0x11a0d
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Born the son of a Barbarian chieftain and a Genie enchantress, you have always found your mind to be at odds with your heart.  Your mother enrolled you in the magic academy at a young age, but as much as you tried to fulfill her wish for you to grow up to become Wizard, you found academy life to be excruciatingly boring.  In many ways you were more like your father, spending your time engaged in swordplay rather than studying your magic textbooks.  To your teacher's dismay, your studies suffered as your fighting skills grew.  However, the more the academy attempted to discipline you, the more you came to hate magic and yearn for a more adventurous life.\n\nSuch a life always seemed out of your grasp until last week, when you received an invitation from Winston Boragus, the Duke of Krewlod, to join his armed forces.  Your reputation as a swordsman had reached the neighboring country of Krewlod, and the Duke, who desperately needed to supplement his armed forces, was aggressively seeking foreign recruits.  You saw this opportunity as a sign that now was the time for you to give up your life of magic.\n\nKnowing how zealously the academy guards its secrets, you are certain they will close the borders and give you chase.  Undaunted, you send one of your sparring partners out find a town where you could build up troops to help you fight your way to Krewlod.  Last night your friend sent word of a town not far from Calarnen.  All you have to do is follow the road south, and you would get to safety in a few days."
+    event "Journal Entry 1- Day 4" day 4 for all humans
+        message "Journal Entry 1:  I have been on the run for four days now, and still there is no sign of the town my friend spoke of.  Still I must press on, for I have learned that the academy has sent an army commanded by one of their most adept mages, a Wizard named Aine, to hunt me down.  My only hope is to find this elusive town so that I can lose Aine and raise my own army to get through the border."
+    event "Journal Entry 2 - Day 8" day 8 for all humans
+        message "Journal Entry 2:  We arrived at Padon not too long ago.  So far everything is going well, although the army is taking longer to build than I would like.  However, I don't think the border gate will hold off Aine's forces much longer.  No doubt she will devise a way to get through it.  This morning I sent a scout across the border into Krewlod to find an isolated city, a place where I can hold out at until Aine tires of searching for me.  The sooner I get out of Bracada, the better off I will be."
+    event "Journal Entry 3 - Day 14" day 14 for all humans
+        message "Journal Entry 3:  Late last night my scout returned with the good news that a city named Groa lies east of Krewlod's border.  He also warned me that the border is indeed heavily guarded.  Although the scout couldn't identify every troop in the garrison, he did see signs of Titans, Naga Queens, and Arch Magi.  I must be well prepared before I can assault the garrison."
+    event "Take this!!!!!" day 1 for red, tan, green, orange, purple, teal, pink humans computers
+        gives -20 wood, -10 mercury, -20 ore, -10 sulfur, -10 crystal, -10 gems, -20000 gold
+    event "Good Find" day 23 for blue, tan, green, orange, purple, teal, pink humans
+        gives 10 gems, 7000 gold
+        message "You discover an ancient magical text on the black art of Necromancy.  This is not the first time you have seen such a book.\n\nWhen you were at the magic academy, you fell in love with another student, named Vidomina.  It must be true that opposites attract because, unlike you, she was the quite scholarly and bookish.  And how she loved studying magic!  It was her life, or would have been, had it not corrupted her.  For Vidomina spent her spare time scouring libraries for arcane magical tomes, and she eventually came across a manuscript such as the one now in your possession.  Against the advice of her teachers, she studied the book, but its evil glyphs transformed her into a Necromancer.  She now resides in Deyja, where she will live out the rest of her days.\n\nYou waste no time in selling the cursed book for gold and resources."
+    event "Take this too!!!!" day 7 for red, tan, green, orange, purple, teal, pink humans computers
+        gives -100 wood, -100 mercury, -100 ore, -100 sulfur, -100 crystal, -100 gems, -50000 gold
+}
+
+at 1 0x1b9
+victory capture_town at 14, 16, 0
+
+at 1 0x1bf
+loss hero at 31, 32, 0
+
+at 1 0x21c
+rumours {}
+
+# seer's hut at 19, 8, 0
+at 1 0x7e14
+seer
+    wants creatures 50 orc
+    reward creatures 15 cyclops
+
+# event at 18, 13, 0
+at 1 0x85a4
+event for all once
+    message "Journal Entry 11: I would think that my being this close to the capital would attract Winston Boragus' attention.  Well, I'm not just going to sit here while they prepare an attack.  I'm going to make this Barbarian pay for duping me!"
+
+# event at 7, 25, 1
+at 1 0x9ad1
+event for all once
+    message "Journal Entry 10:  I tried getting past the garrison, but the Barbarians have packed them pretty tight.  I again considered finding a pass through the mountains, but my army is just too large to survive such a trek.  Fortunately I spotted some caves leading to underground tunnels.  It may be that my luck is turning around because these caves don't look to be guarded."
+
+at 1 0x9d16
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Aine gave up pursuit even sooner than you hoped.  Not wanting to start a war between Bracada and Krewlod, she retreated shortly after you crossed the border.  To be on the safe side, you still decided to lay low for a couple of weeks before beginning your trek to Ulgak, Krewlod's capital city, to offer your services to Duke Winston Boragus."
+    event "Journal Entry 8 - Day 2" day 2 for all humans
+        message "Journal Entry 8: My scouts report that there are several routes leading to Ulgak, but large garrisons guard them all.  Krewlod must be expecting a major threat if it all its forces are on alert!  I much reach the capital quickly to offer my assistance."
+    event "Journal Entry 9 - Day 4" day 4 for all humans
+        message "Journal Entry 9: My scouts reported have returned with very disturbing news.  Krewlod is readying its military to go to war with my army and me.  I have been tricked!  Duke Winston Boragus lured me here with his invitation to join him, and now I find myself surrounded by hostile forces.  I don't know why I should be the target of such a ploy, but I mean to find out.  I will fight my way to Winston Boragus' doorstep and cut his treacherous throat!"
+}
+
+at 2 0x1de
+victory artifact pendant_of_courage or_standard
+
+at 2 0x1e3
+loss hero at 33, 36, 0
+
+at 2 0x240
+rumours {}
+
+# town at 67, 13, 0
+at 2 0x16dc7
+town_events {
+    event "Give Comp Hydras" day 20 for red, tan, green, orange, purple, teal, pink computers
+        builds dwelling_7
+    event "Give Comp Upg Hydras" day 27 for all computers
+        builds dwelling_7, upgraded_dwelling_7
+    event "Give Comp Creatures" day 7 every 7 for red, tan, green, orange, purple, teal, pink computers
+        grows 15 dwelling_1, 8 dwelling_2, 10 dwelling_3, 4 dwelling_4, 4 dwelling_5, 3 dwelling_6, 2 dwelling_7
+}
+
+# seer's hut at 12, 68, 0
+at 2 0x17c7d
+seer
+    wants artifacts orb_of_the_firmament, orb_of_silt, orb_of_tempestuous_fire, orb_of_driving_rain
+    proposal "I seek the Orb of the Firmament, Orb of Silt, Orb of Tempestuous Fire and Orb of Driving Rain.  If you bring those four to me I will give you the Orb of Inhibition.  You will need the Orb of Inhibition in order to get the Sword of Hellfire, and I hear that is what you are looking for to complete a mission."
+    completed "Wonderful doing business with you.  Give me the four orbs and I will give you the Orb of Inhibition.  Now don't lose it or you won't be able to get the Sword of Hellfire and complete your mission."
+    reward artifact orb_of_inhibition
+
+# seer's hut at 43, 61, 0
+at 2 0x18503
+seer
+    wants artifacts orb_of_inhibition
+    proposal "I need the Orb of Inhibition and if you give it to me I will give you the Sword of Hellfire.  I know you will need the sword in order to open the Quest Gate that guards the Subterranean Gate."
+    completed "Excellent!  Give me the Orb and I will give you the Sword of Hellfire so you can open the Quest Gate that guards the Subterranean Gate.  Remember, if you lose the Sword of Hellfire you will be unable to go below and finish your mission."
+    reward artifact sword_of_hellfire
+
+# quest guard at 21, 8, 0
+at 2 0x188d8
+quest_guard
+    wants creatures 15 chaos_hydra
+
+# quest guard at 44, 30, 0
+at 2 0x19b86
+quest_guard
+    wants artifacts sword_of_hellfire
+
+# quest guard at 17, 67, 0
+at 2 0x19f16
+quest_guard
+    wants artifacts clover_of_fortune
+
+# artifact at 10, 36, 0
+at 2 0x1acd8
+artifact
+    message "You have found the Orb of Tempestuous Fire.  If you lose the orb you will be unable to complete your quest."
+    guards none
+
+# quest guard at 9, 36, 0
+at 2 0x1ad75
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# artifact at 8, 31, 0
+at 2 0x1ae1d
+artifact
+    message "You have found the Orb of Silt.  If you lose this item you will not be able to complete your quest.  "
+    guards none
+
+# artifact at 3, 31, 0
+at 2 0x1aed8
+artifact
+    message "You have found the Orb of Driving Rain.  If you lose this item you will not be able to complete your quest.  "
+    guards none
+
+# artifact at 1, 27, 0
+at 2 0x1b130
+artifact
+    message "You have found the Orb of Firmament.  If you lose this item you will not be able to complete your quest.  "
+    guards none
+
+# quest guard at 9, 31, 0
+at 2 0x1b235
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# quest guard at 2, 27, 0
+at 2 0x1b2dd
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# quest guard at 2, 31, 0
+at 2 0x1b385
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# seer's hut at 37, 27, 1
+at 2 0x1b5b9
+seer
+    wants artifacts armor_of_wonder, sandals_of_the_saint
+    proposal "Ah, there you are.  I have been waiting for you.  I am Alendora.  Winston Boragus told me of your coming.  I was also told you have the Armor of Wonder and the Sandals of the Saint to give me."
+    completed "Here is the Pendant of Courage.  Send it to Winston Boragus, and he will know that you have completed the first part of your quest.  "
+    reward artifact pendant_of_courage
+
+# quest guard at 35, 27, 1
+at 2 0x1b79d
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+at 2 0x1b839
+timed_events {
+    event "Intro" day 1 for all humans
+        message "After a few days travel into Tatalia, you discovered the Tatalians really don't want you in their territory.  Since it will probably take some time to find Alendora, you are fortifying your army inside a little valley before beginning the search."
+    event "Journal Entry 12" day 4 for all humans
+        message "Journal Entry 12:  I sent my scouts out yesterday to search the countryside while I search the town, but we haven't found any sign of Alendora."
+    event "Journal Entry 13" day 11 for all humans
+        message "Journal Entry 13:  All but one of my scouts have returned to report they have been unable to locate Alendora.  Hopefully the last scout is delayed because he is having better luck."
+    event "Journal Entry 14" day 20 for all humans
+        message "Journal Entry 14:  Just when I was beginning to fear that my last scout had been killed, he returned with the news that he found Alendora.  Unfortunately, the man was so exhausted from his travels he managed only to blurt out something about a cave before collapsing.  I ordered him to get some sleep and report to me first thing in the morning. "
+    event "Journal Entry 15" day 21 for all humans
+        message "Journal Entry 15:  I had the scout who located Alendora brought before me after he had a proper rest.  His more detailed report gave the exact location of the cave, North off the main road."
+    event "Comp Resources" day 7 every 7 for red, tan, green, orange, purple, teal, pink computers
+        gives 14 wood, 7 mercury, 14 ore, 25 sulfur, 7 crystal, 7 gems, 10000 gold
+}
+
+at 3 0x1e0
+victory artifact pendant_of_courage or_standard
+
+at 3 0x1e5
+loss hero at 3, 5, 0
+
+at 3 0x242
+rumours {}
+
+# quest guard at 27, 35, 0
+at 3 0x83a3
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+# seer's hut at 26, 18, 1
+at 3 0x86a4
+seer
+    wants artifacts celestial_necklace_of_bliss, lions_shield_of_courage
+    proposal "\"Hello.  I am Falor, and this is Terwen.  Duke Winston Boragus informed us you might be coming here.  You are to give us the Lion's Shield of Courage and the Celestial Necklace of Bliss, I believe.\""
+    completed "   Well, don't just stand there!  Give us the Shield and Necklace and be on your way!  Oh, wait!  Take this and give it to the Dukes so that he will know you have visited us and done what you were supposed to do.\n\n   As you reach the door Falor comes up and apologizes for Terwen's rude behavior.  \n\n   \"Please excuse Terwen.  He gets into moods sometimes.  Good luck on the rest of your quest.\"\n   With that, Falor shakes your hand.  You are now on your way in search of Beleg and Orruk to complete your quest. "
+    reward artifact pendant_of_courage
+
+# event at 18, 8, 1
+at 3 0x8991
+event for all once
+    message "Journal Entry 17:  It has been a while since my last journal entry, but I have been very busy.  The Erathian army attacked me sooner than I thought.  It looks as if my luck is taking a turn for the better, though.  I found a cave in the middle of the lake.  It was good thing too because Falor and Terwen are both down here somewhere."
+
+at 3 0x8b56
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Before leaving Tatalia you sent a messenger off to deliver the Pendant of Courage to Winston Boragus so that he would know you have successfully completed the first part of your quest.  After dismissing the messenger, you marched off to Erathia to complete the second part.  You now been in Erathia for several days, but you have been unable to locate Falor and Terwen.  The best clue you have to their whereabouts is a hazy recollection from a peasant that they live somewhere underground."
+    event "Journal Entry 16" day 4 for all humans
+        message "Journal Entry 16:  Fortifying my position wasn't difficult, for the mountains make an effective barrier.  However, my scouts brought back information that suggests the rest of my quest will not be as easy.  For me to gain access to Falor and Terwen's underground lair, I must visit a Keymaster's tent located deep in enemy territory."
+}
+
+at 4 0x1e9
+victory artifact pendant_of_courage or_standard
+
+at 4 0x1ee
+loss hero at 32, 5, 0
+
+at 4 0x31d
+rumours {}
+
+# town at 4, 34, 0
+at 4 0x7a3e
+town_events {
+    event "Comp Stuff." day 16 for red, tan, green, orange, purple, teal, pink computers
+        gives 4 gems, 20000 gold
+        builds dwelling_6, upgraded_dwelling_6, dwelling_7, upgraded_dwelling_7
+        grows 20 dwelling_1, 16 dwelling_2, 12 dwelling_3, 10 dwelling_4, 8 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# seer's hut at 35, 35, 0
+at 4 0x7ea7
+seer
+    wants artifacts sword_of_judgement
+    proposal "Finally.  I am Orruk.  I feared something had happened to you.  Do you have The Sword of Judgment for me?"
+    completed "Excellent.  Take this item to Winston Boragus as proof that you have completed your quest."
+    reward artifact pendant_of_courage
+
+# seer's hut at 35, 31, 0
+at 4 0x7f8f
+seer
+    wants artifacts helm_of_heavenly_enlightenment
+    proposal "I am Beleg.  I was told you would be coming.  Do you have the Helm of Heavenly Enlightenment as promised?"
+    completed "Well done.  Now take The Sword of Judgment to Orruk's house.  In exchange he will give you The Pendant of Courage to give to the Duke.  Good luck and farewell. "
+    reward artifact badge_of_courage
+
+# seer's hut at 27, 10, 0
+at 4 0x8a87
+seer
+    wants defeated_monster 2124940001
+    reward resource 20 crystal
+
+# quest guard at 33, 35, 0
+at 4 0x933c
+quest_guard
+    wants artifacts badge_of_courage
+
+# quest guard at 12, 17, 1
+at 4 0x951b
+quest_guard
+    wants hero solmyr
+    proposal "The guards here say they have orders to only let Yog pass."
+    progress "The guards here will only let Yog pass."
+    completed "At last, it is Yog.  Do you wish to pass?"
+
+at 4 0x95c3
+timed_events {
+    event "Intro" day 1 for all humans
+        message "You dispatched a messenger immediately to Winston Boragus, informing him that you found Falor and Terwen and gave them the Celestial Necklace of Bliss and the Lion's Shield of Courage.  The messenger soon returned with very specific instructions from the Duke: enter Bracada and bring the Helm of Heavenly Enlightenment to Beleg and the Sword of Judgment to Orruk, then sending proof of each delivery back to the capital.  You realize that Aine will probably be waiting to capture you when you return to Bracada, so you will have to be very careful."
+    event "Journal Entry 18" day 3 for all humans
+        message "Journal Entry 18:  I have sent my scouts out into Bracada hoping to get some good intelligence on where Aine is and what she is planning.  While I am waiting for them to return, I will build up my army."
+    event "Journal Entry 19" day 6 for all humans
+        message "Journal entry 19:  My scouts returned a few hours ago without any information on Aine.  She apparently knew that I was scouting for her and used magic to avoid detection.  The only useful thing my scouts had to report was that all of Bracada's cities were preparing for a war.  I don't want to spend any more time in my former homeland than necessary, so I will send out my scouts out again to locate Beleg and Orruk."
+    event "Journal Entry 20" day 13 for all humans
+        message "Journal Entry 20:  My scouts have found Beleg and Orruk: they are due south from my city.  I am fortunate to have located them so quickly.  The sooner I get out of Aine's reach, the better."
+    event "Comp Stuff" day 1 every 7 for all computers
+        gives 10 wood, 7 mercury, 10 ore, 7 sulfur, 7 crystal, 25 gems, 15000 gold
+}

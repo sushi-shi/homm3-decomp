@@ -225,7 +225,7 @@ static int scrollSlot(const hero* who, int spell)
     return -1;
 }
 
-bool studySpell(hero* who, int spell, long& gold, int price)
+bool studySpell(hero* who, int spell, i32& gold, int price)
 {
     if (spell < 0 || spell >= kNumSpells || price < 0 || gold < price ||
         !who->IsWieldingArtifact(eArtifactSpellbook) || who->is_in_spellbook(SpellID(spell)))
@@ -258,7 +258,7 @@ bool study(town& current)
             NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return true;
     }
-    long& gold = gpGame->player[current.playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[current.playerOwner].resources[GOLD];
     bool found = false;
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (scrollSlot(who, spell) < 0)

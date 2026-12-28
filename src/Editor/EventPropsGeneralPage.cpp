@@ -11,7 +11,7 @@
 #include "Editor/MapEditorText.h"
 
 // Each player's check.
-static const int g_playerCheckIds[kNumPlayers] = {
+static const i32 g_playerCheckIds[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
     IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
 };
@@ -47,7 +47,7 @@ void TEventPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Check(pDX, IDC_EVENT_COMPUTER_CHECK, _m_bAllowComputer);
     DDX_Check(pDX, IDC_EVENT_CANCEL_CHECK, _m_bCancelAfterVisit);
     DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         DDX_Control(pDX, g_playerCheckIds[player], _m_aPlayerChecks[player]);
 }
 
@@ -73,7 +73,7 @@ BOOL TEventPropsGeneralPage::OnInitDialog()
     _m_message.Replace("\n", "\r\n");
     _m_bAllowComputer = _m_pEvent->getBAllowComputer();
     _m_bCancelAfterVisit = _m_pEvent->getBCancelAfterVisit();
-    unsigned int player;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++)
         _m_bAllowPlayer[player] = _m_pEvent->getBAllowPlayer(TPlayer(player));
     CPropertyPage::OnInitDialog();
@@ -92,7 +92,7 @@ void TEventPropsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
     _m_message.Replace("\r\n", "\n");
-    unsigned int player;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
             _m_bAllowPlayer.set(player, _m_aPlayerChecks[player].GetCheck() != 0);

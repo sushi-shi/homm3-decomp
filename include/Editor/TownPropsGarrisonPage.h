@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSGARRISONPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSGARRISONPAGE_H
 
+#include "fixed_ints.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/resource.h"
 
@@ -14,14 +15,14 @@ class TTown;
 
 class TTownPropsGarrisonPage : public CPropertyPage {
 public:
-    TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+    TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
     virtual ~TTownPropsGarrisonPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_TOWN_PROPS_GARRISON };
     CButton _m_customizeCheck;
-    int _m_formation;
+    i32 _m_formation;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -40,7 +41,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     bool _m_bModified;
     bool _m_bCustomGarrison;

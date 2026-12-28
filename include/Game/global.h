@@ -1,6 +1,8 @@
 #ifndef HOMM3_GLOBAL_H
 #define HOMM3_GLOBAL_H
 
+#include "fixed_ints.h"
+
 // InitVars clears this pointer. No local operation needs the class body.
 class palette;
 
@@ -17,7 +19,7 @@ class palette;
 // Buttons and slider arrows share one repeat timer.
 enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
 
-extern unsigned long glTimers[GLOBAL_TIMER_COUNT];
+extern u32 glTimers[GLOBAL_TIMER_COUNT];
 
 // One unsigned short per map square. Each level stores rows from top
 // to bottom, with x increasing to the right.
@@ -27,23 +29,23 @@ extern unsigned long glTimers[GLOBAL_TIMER_COUNT];
 //     ^                     ^
 //     0                     MAP_WIDTH * MAP_HEIGHT
 //     index = (z * MAP_HEIGHT + y) * MAP_WIDTH + x
-extern unsigned short* mapExtra;
+extern u16* mapExtra;
 
-unsigned short GetMapExtra(int x, int y, int z);
-unsigned short* GetMapExtraPtr(int x, int y, int z);
+u16 GetMapExtra(i32 x, i32 y, i32 z);
+u16* GetMapExtraPtr(i32 x, i32 y, i32 z);
 
 // The front end reads this command when the adventure loop ends.
 // A restart from the campaign briefing takes the same route.
-extern int gGameCommand;
-extern int giDebugBuildingToBuild;
-extern int giScreenScroll;
-extern unsigned char giSetupGameType;
-extern int gbTextEntryEscaped;
+extern i32 gGameCommand;
+extern i32 giDebugBuildingToBuild;
+extern i32 giScreenScroll;
+extern u8 giSetupGameType;
+extern i32 gbTextEntryEscaped;
 extern palette* gPalette;
-extern int gbUseWaveout;
+extern i32 gbUseWaveout;
 
 // Controls adventure redraws and the fizzle transition.
-extern int bShowIt;
+extern i32 bShowIt;
 
 // PollSound cycles the map palette every 200 ms, or every 110 ms in
 // combat and in the fast mode.
@@ -52,6 +54,6 @@ extern int bShowIt;
 #define COLOR_CYCLE_VIEW_WORLD 2
 #define COLOR_CYCLE_FAST 3
 
-extern int giCycleType;
+extern i32 giCycleType;
 
 #endif

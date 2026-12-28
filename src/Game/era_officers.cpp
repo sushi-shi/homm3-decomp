@@ -359,7 +359,7 @@ static bool studySpell(hero* who,const OfficerCareerResult& state)
         return false;
     OfficerStudy e={0};
     OfficerStudyResult r={{0}};
-    long& gold=gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
     e.gold=gold;
     e.path=state.path;
     e.kills=state.kills;
@@ -670,7 +670,7 @@ static void summonOfficerTroops(OfficerBattle& f,int unit,int count,int origin)
 static void reward(hero* h,int resource,int amount)
 {
     if (amount>0 && unsigned(h->playerOwner)<kNumPlayers) {
-        long& stock=gpGame->player[h->playerOwner].resources[resource];
+        i32& stock=gpGame->player[h->playerOwner].resources[resource];
         stock=stock>INT_MAX-amount ? INT_MAX : stock+amount;
     }
 }

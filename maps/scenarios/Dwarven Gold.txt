@@ -1,0 +1,134 @@
+at 0 0x198
+victory resource 75000 gold or_standard computers
+
+at 0 0x1a0
+loss standard
+
+at 0 0x1f9
+rumours {
+    rumour "Big veins still out there." "There are veins of gold worth over 50,000 gold pieces still out there."
+    rumour "Dwarven treasury." "The dwarves have an underground treasury with tons of treasure worth more than 150,000 gold pieces."
+}
+
+# monster at 22, 18, 0
+at 0 0x8e60
+monster 0 hostile
+    identifier 4069253744
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 850 gold
+
+# monster at 28, 13, 0
+at 0 0x9cfb
+monster 50 savage never_flees never_grows
+    identifier 4069253781
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 800 gold
+
+# monster at 8, 2, 0
+at 0 0x9da4
+monster 50 savage never_flees never_grows
+    identifier 4069253793
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 900 gold
+
+# monster at 9, 16, 0
+at 0 0x9e6d
+monster 50 savage never_flees never_grows
+    identifier 4069253799
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 800 gold
+
+# monster at 18, 21, 0
+at 0 0x9f06
+monster 50 savage never_flees never_grows
+    identifier 4069253805
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 1000 gold
+
+# monster at 32, 3, 0
+at 0 0x9fd3
+monster 50 savage never_flees never_grows
+    identifier 4069253746
+    message "As the dwarves attack, you notice they have some of the mine's gold stuffed into their pockets."
+    gives 600 gold
+
+# event at 28, 33, 1
+at 0 0xb197
+event for all once
+    message "Gold-eating rock slime bubbles out of the ground and eats some of your resources."
+    gives -10 crystal, -3000 gold
+
+# sign at 13, 16, 1
+at 0 0xb247
+sign "Dwarven Treasury.  Keep out!"
+
+# resource at 16, 35, 1
+at 0 0xb417
+resource 20
+    message "Evil Eyes seem to be guarding this large stack of mined gold; do you want to try to take it?"
+    guards 30 evil_eye
+
+# event at 11, 34, 1
+at 0 0xb523
+event for all once
+    message "A cave-in sends your army into disarray.  You must hire a small group of mining dwarves to dig out all your units.  With all the confusion going on, gold-eating rock slime takes some of your resources also."
+    gives -15 gems, -3000 gold
+
+# event at 29, 5, 1
+at 0 0xb85a
+event for all
+    message "Gold0eating rock slime bubbles out of the ground and eats some of your resources."
+    gives -10 crystal, -3400 gold
+
+# event at 14, 7, 1
+at 0 0xba09
+event for all once
+    message "At the end of the room gold glints in the wall."
+
+# resource at 34, 33, 1
+at 0 0xbafd
+resource 50
+    message "A small army of dwarves suddenly appears before the gold vein and warns that you will have to go through them to take the gold.  It looks like a rich, thick vein.  Do you want to fight them?"
+    guards 60 dwarf, 30 battle_dwarf
+
+# event at 3, 14, 1
+at 0 0xbd4a
+event for all once
+    message "More dwarves boil out of the ground and attack."
+    guards 40 battle_dwarf
+
+# event at 4, 19, 1
+at 0 0xbde8
+event for all once
+    message "More dwarves boil out of the ground and attack."
+    guards 50 battle_dwarf
+
+# resource at 8, 9, 1
+at 0 0xbf3a
+resource 50
+    message "A small army of dwarves suddenly appears before the gold vein and warns that you will have to go through them to take it.  It looks like a rich thick vein.  Do you want to fight them?"
+    guards 60 dwarf, 30 battle_dwarf
+
+# monster at 10, 16, 1
+at 0 0xc8bc
+monster 70 savage never_flees
+    identifier 4069253763
+    message "An army of dwarves rushes towards you to protect their treasure area."
+
+# resource at 34, 6, 1
+at 0 0xc963
+resource 50
+    message "A small army of dwarves suddenly appears before the gold vein and warns that you will have to go through them to take it.  It looks like a rich thick vein.  Do you want to fight them?"
+    guards 60 dwarf, 30 battle_dwarf
+
+at 0 0xca54
+timed_events {
+    event "Warning." day 1 for all humans computers
+        message "Gold rush fever has struck the region with the discovery of vast veins of gold in the underground mines.  Scouts report the dwarves can be highly protective of their gold, so be warned."
+    event "Gold miners are a drain." day 7 every 14 for all humans computers
+        gives -1000 gold
+        message "A flood of poor gold miners arrives in the area.  You give them gold so they will go away before they find the rich gold vein that should belong to you."
+    event "Gold eating rock slime." day 15 every 14 for all humans
+        gives -2000 gold
+        message "Gold-eating rock slime has bubbled up into your storeroom and eaten some of your profits.  Curse that slime!  The cleaning crew will be working overtime tonight."
+}

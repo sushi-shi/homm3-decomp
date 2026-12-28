@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/SeersHut.h"
 #include "Editor/resource.h"
@@ -47,9 +48,9 @@ protected:
 private:
     struct _TPages;
 
-    void _showPage(int rewardType);
+    void _showPage(i32 rewardType);
 
-    int _m_rewardType;
+    i32 _m_rewardType;
     std::auto_ptr<TSeersHut::TReward> _m_pReward;
     std::auto_ptr<_TPages> _m_pPages;
 };

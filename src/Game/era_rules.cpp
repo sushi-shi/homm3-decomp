@@ -430,7 +430,7 @@ void endTurn()
     playerData& giver = gpGame->player[giCurPlayer];
     playerData& receiver = gpGame->player[r.sendResourcesTo];
     for (i = 0; i < NUM_RESOURCES; ++i)
-        if (giver.resources[i] < 0 || receiver.resources[i] > LONG_MAX - giver.resources[i])
+        if (giver.resources[i] < 0 || receiver.resources[i] > INT_MAX - giver.resources[i])
             return;
     for (i = 0; i < NUM_RESOURCES; ++i) {
         receiver.resources[i] += giver.resources[i];

@@ -350,7 +350,7 @@ bool hireBand(hero* h, const type_point& point, int offer, int owner, int target
     NewmapCell* c = gpGame->get_cell(p);
     if (!openGround(*c) || read(NightEvents,tile(p)*8))
         return false;
-    long& gold = gpGame->player[h->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[h->playerOwner].resources[GOLD];
     FreelancersResult r;
     int u = quote(offer,r);
     if (u<0 || r.cost>gold)

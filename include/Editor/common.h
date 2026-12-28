@@ -13,11 +13,12 @@
 
 using namespace std;
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 // The sized integer names of the editor's source.
-typedef unsigned char ubyte;
-typedef unsigned short uword;
+typedef u8 ubyte;
+typedef u16 uword;
 
 // A 15-bit editor colour, five bits each of red, green and blue:
 //

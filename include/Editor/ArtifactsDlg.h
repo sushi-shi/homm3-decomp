@@ -10,6 +10,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "artifact.h"
 #include "gameversion.h"
 #include "Editor/Array.h"
@@ -26,7 +27,7 @@ public:
     };
 
     typedef std::bitset<kNumArtifactSlots> TSlots;
-    typedef TArray<int, s_kNumSlotClasses> TSlotClassCounts;
+    typedef TArray<i32, s_kNumSlotClasses> TSlotClassCounts;
 
     TArtifactsDlg(CWnd* pParent, EGameVersion mapVersion);
 
@@ -58,7 +59,7 @@ private:
         TArtifactSlot m_slot;
     };
 
-    TItem _getItem(int index) const
+    TItem _getItem(i32 index) const
     {
         DWORD data = _m_list.GetItemData(index);
         TItem item;
@@ -68,8 +69,8 @@ private:
     }
     void _enableControls();
     void _disableControls();
-    int _insertItem(int index, TArtifact artifact, TArtifactSlot slot);
-    void _removeItem(int index);
+    i32 _insertItem(i32 index, TArtifact artifact, TArtifactSlot slot);
+    void _removeItem(i32 index);
     void _updateUnusedSlots();
 
     CButton _m_hasSpellbookCheck;

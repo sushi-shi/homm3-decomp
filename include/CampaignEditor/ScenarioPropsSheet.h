@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/ScenarioPropsCrossoverPage.h"
 #include "CampaignEditor/ScenarioPropsGeneralPage.h"
@@ -16,12 +17,12 @@ class TCampaignDoc;
 
 class TScenarioPropsSheet : public CPropertySheet, private TScenarioPropsGeneralPage::TParentSheet {
 public:
-    TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario);
+    TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, i32 scenario);
     virtual ~TScenarioPropsSheet();
 
     bool wasModified() const;
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
 protected:
     DECLARE_MESSAGE_MAP()
@@ -30,10 +31,10 @@ private:
     virtual void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
     virtual void removeMap();
 
-    int _getScenarioIndex() const { return _m_scenario; }
+    i32 _getScenarioIndex() const { return _m_scenario; }
 
     TCampaignDoc* _m_pDoc;
-    int _m_scenario;
+    i32 _m_scenario;
     std::auto_ptr<TCampaign> _m_pCampaign;
     std::auto_ptr<TScenarioPropsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<TScenarioPropsProloguePage> _m_pProloguePage;

@@ -115,7 +115,7 @@ static void clearFootprint(NewfullMap& map, int id)
     for (int y = 0; y < old.Height && y <= object.y; ++y) {
         for (int col = 0; col < old.Width && col <= object.x; ++col) {
             NewmapCell* part = map.cell(object.x - col, object.y - y, object.z);
-            for (NewmapCell::TObjectCell* it = part->ObjectCellList.begin();
+            for (NewmapCell::TObjectCellList::iterator it = part->ObjectCellList.begin();
                  it != part->ObjectCellList.end(); ++it) {
                 if (it->ObjectIndex == id) {
                     part->ObjectCellList.erase(it);
@@ -635,7 +635,7 @@ bool harvest(NewmapCell* cell, int visitor, bool visible)
         sprintf(r.notice, "The weekly delivery adds %d Mithril. Your balance is %d.",
                 bars, read(Mithril,r.owner));
     } else if (r.deliver && r.owner >= 0 && e.resource >= 0 && e.resource < NUM_RESOURCES && e.amount) {
-        long& stock = gpGame->player[r.owner].resources[e.resource];
+        i32& stock = gpGame->player[r.owner].resources[e.resource];
         if (stock <= INT_MAX - e.amount) {
             stock += e.amount;
             paid = true;
@@ -688,7 +688,7 @@ ScholarLesson scholar(hero* who, NewmapCell* cell, bool ask)
     Scholar e = {0};
     if (!subject(cell, e))
         return StandardLesson;
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     e.gold = gold;
     e.discount = discount(who);
     e.wisdom = who->SSLevel[eSecSkillWisdom];

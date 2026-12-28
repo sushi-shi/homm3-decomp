@@ -2,12 +2,13 @@
 #ifndef HOMM3_RESOURCEMANAGER_ARCHIVE_H
 #define HOMM3_RESOURCEMANAGER_ARCHIVE_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 struct SoundHeaderStruct {
     char filename[40];
-    int offset;
-    int size;
+    i32 offset;
+    i32 size;
 };
 
 // LoadSoundHeaders fills the three directories. The sample loader groups
@@ -15,9 +16,9 @@ struct SoundHeaderStruct {
 extern SoundHeaderStruct* SoundHeader;
 extern SoundHeaderStruct* SoundHeaderCD;
 extern SoundHeaderStruct* g_discSoundHeaders;
-extern int numSound;
-extern int numSoundCD;
-extern int g_discSoundEntryCount;
+extern i32 numSound;
+extern i32 numSoundCD;
+extern i32 g_discSoundEntryCount;
 extern HANDLE SoundFile;
 extern HANDLE SoundFileCD;
 extern HANDLE g_discSoundFile;

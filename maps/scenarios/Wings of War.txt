@@ -1,0 +1,50 @@
+at 0 0xfa
+victory defeat_hero at 66, 36, 0
+
+at 0 0x100
+loss standard
+
+at 0 0x131
+rumours {
+    rumour "King" "The Griffin King was once wise and good.  His griffins were once the greatest protection of this land."
+    rumour "Sorceress" "Castle servants told me that the Griffin King took a mistress a few years ago.  It was rumored that she was a sorceress."
+    rumour "Poison" "The griffins started their raids so suddenly that one wonders if the king was bewitched or poisoned."
+}
+
+# monster at 31, 7, 0
+at 0 0xbe69
+monster 40 savage
+    message "You see griffins flying around their homes.  They spy you and dive in."
+    artifact ladybird_of_luck
+
+# seer's hut at 9, 39, 0
+at 0 0xcaba
+seer
+    wants artifacts arms_of_legion
+    reward creatures 30 griffin
+
+# event at 48, 53, 0
+at 0 0xcc52
+event for all once
+    message "The narrow strip of land is guarded by a number of griffins.  They warn you to stay away from their King's home."
+    guards 10 griffin, 10 griffin, 10 griffin, 20 royal_griffin, 10 griffin, 10 griffin, 10 griffin
+    experience 1500
+
+# event at 53, 58, 0
+at 0 0xcd2a
+event for all once
+    message "As you round a bend, you see more griffins.  They screech in outrage.  \"How dare you intrude on our lands!\"  Talons outstretched, they dive towards you."
+    guards 15 griffin, 15 griffin, 15 griffin, 25 royal_griffin, 15 griffin, 15 griffin, 15 griffin
+
+# seer's hut at 41, 56, 0
+at 0 0xda4a
+seer
+    wants artifacts glyph_of_gallantry
+    reward primary 3 power
+
+at 0 0xef56
+timed_events {
+    event "RAIDERS!" day 20 every 21 for red, blue, tan, green, purple, teal, pink humans computers
+        gives -10 wood, -5 mercury, -10 ore, -5 sulfur, -5 crystal, -5 gems, -1000 gold
+        message "Griffins descend out of the sky and raid your mineral stores.  They fly off before you are able to attack them."
+}

@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact.h"
 
@@ -10,7 +11,7 @@
 struct type_creature_bank {
 public:
     armyGroup guards;
-    int resources[NUM_RESOURCES];
+    i32 resources[NUM_RESOURCES];
     TCreatureType reward_creature;
     char reward_creatures;
     std::vector<TArtifact> artifacts;

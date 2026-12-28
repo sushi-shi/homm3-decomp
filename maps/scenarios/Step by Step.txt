@@ -1,0 +1,35 @@
+at 0 0x13a
+victory standard
+
+at 0 0x13b
+loss standard
+
+at 0 0x185
+rumours {}
+
+# seer's hut at 26, 50, 0
+at 0 0x181ae
+seer
+    wants artifacts dragon_scale_armor
+    reward creatures 10 gold_dragon
+
+# seer's hut at 24, 1, 0
+at 0 0x19dba
+seer
+    wants level 10
+    reward artifact dragon_scale_armor
+
+# seer's hut at 28, 5, 1
+at 0 0x1ef22
+seer
+    wants creatures 10 gold_dragon
+    reward primary 10 attack
+
+# seer's hut at 54, 56, 1
+at 0 0x1ef49
+seer
+    wants primary 25 attack
+    reward creatures 20 gold_dragon
+
+at 0 0x1fed7
+timed_events {}

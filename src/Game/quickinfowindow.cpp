@@ -13,7 +13,7 @@
 #include "winmgr.h"
 
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
-    TCreatureType id, int count, TDisposition disposition, int cost)
+    TCreatureType id, i32 count, TDisposition disposition, i32 cost)
     : TDialogBox(0, 0, 256, 256,
                  SAVEBACK | DROP_SHADOW)
 {

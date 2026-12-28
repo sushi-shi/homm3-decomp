@@ -7,6 +7,7 @@
 #ifndef HOMM3_EDITOR_MAPEDITOR_H
 #define HOMM3_EDITOR_MAPEDITOR_H
 
+#include "fixed_ints.h"
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -18,9 +19,9 @@ public:
     virtual ~TMapEditorApp();
 
     virtual BOOL InitInstance();
-    virtual int Run();
+    virtual i32 Run();
     virtual BOOL OnIdle(LONG lCount);
-    virtual int ExitInstance();
+    virtual i32 ExitInstance();
     virtual LRESULT ProcessWndProcException(CException* e, const MSG* pMsg);
     virtual CDocument* OpenDocumentFile(LPCTSTR lpszFileName);
 

@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
 
@@ -20,7 +21,7 @@ public:
         virtual void removeMap() = 0;
     };
 
-    TScenarioPropsGeneralPage(TParentSheet* pSheet, TCampaignDoc* pDoc, TCampaign* pCampaign, int scenario);
+    TScenarioPropsGeneralPage(TParentSheet* pSheet, TCampaignDoc* pDoc, TCampaign* pCampaign, i32 scenario);
     virtual ~TScenarioPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -51,7 +52,7 @@ protected:
 
 private:
     // The edited scenario, as every handler of the page reads and changes it.
-    int _getScenarioIndex() const { return _m_scenario; }
+    i32 _getScenarioIndex() const { return _m_scenario; }
     const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
     void _fillPrerequisiteList();
     void _checkPrerequisites();
@@ -59,7 +60,7 @@ private:
     TParentSheet* _m_pSheet;
     TCampaignDoc* _m_pDoc;
     TCampaign* _m_pCampaign;
-    int _m_scenario;
+    i32 _m_scenario;
     bool _m_bModified;
     bool _m_bMapChanged;
     CCheckListBox _m_prerequisiteList;

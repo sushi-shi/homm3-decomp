@@ -1,0 +1,33 @@
+at 0 0x13e
+victory standard
+
+at 0 0x13f
+loss standard
+
+at 0 0x189
+rumours {}
+
+# sign at 36, 36, 0
+at 0 0x1aeb1
+sign "North - Wood Hill.  East - Cypris Place.  South - Flame Tower."
+
+# seer's hut at 11, 34, 0
+at 0 0x1b494
+seer
+    wants defeated_monster 2266143902
+    reward experience 3500
+
+# seer's hut at 67, 3, 0
+at 0 0x1b4bc
+seer
+    wants defeated_monster 2266143907
+    reward experience 3500
+
+# seer's hut at 64, 62, 0
+at 0 0x1b4e4
+seer
+    wants defeated_monster 2266143906
+    reward experience 3500
+
+at 0 0x1eaff
+timed_events {}

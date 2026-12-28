@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/Army.h"
 #include "Editor/Array.h"
 #include "Editor/ObjectSpecializations.h"
@@ -132,7 +133,7 @@ public:
         const TTownGeneratorTraits* const (&m_apGeneratorTraits)[s_kNumGeneratorTypes];
 
         // Whether the town type's mage guild has the 0-based level.
-        bool hasMageGuildLevel(unsigned int level) const;
+        bool hasMageGuildLevel(u32 level) const;
     };
 
     // The rows, one per town type, set from TownTypeTraits.cpp's table at
@@ -147,14 +148,14 @@ public:
 
         TGeneratorBonuses() : _m_bonuses(0) {}
 
-        unsigned int get(TGeneratorType type) const;
-        void set(TGeneratorType type, unsigned int newBonus);
+        u32 get(TGeneratorType type) const;
+        void set(TGeneratorType type, u32 newBonus);
 
         bool operator==(const TGeneratorBonuses& other) const { return _m_bonuses == other._m_bonuses; }
         bool operator!=(const TGeneratorBonuses& other) const { return !(*this == other); }
 
     private:
-        TArray<unsigned int, s_kNumGeneratorTypes> _m_bonuses;
+        TArray<u32, s_kNumGeneratorTypes> _m_bonuses;
     };
 
     // A town's timed event: the map's, plus the buildings it builds and the
@@ -172,8 +173,8 @@ public:
         }
 
         // The map file's record.
-        void read(TRawIStream* pIStream, int version);
-        void write(TRawOStream* pOStream, int version) const;
+        void read(TRawIStream* pIStream, i32 version);
+        void write(TRawOStream* pOStream, i32 version) const;
 
         void setBuildMask(const std::bitset<s_kNumBuildings>& newMask) { _m_buildMask = newMask; }
         void setGeneratorBonuses(const TGeneratorBonuses& newBonuses) { _m_generatorBonuses = newBonuses; }
@@ -196,14 +197,14 @@ public:
 
     TTown(const TTown& other);
     TTown(const TObjectType& objType, TPlayer owner);
-    TTown(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TTown(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TTown();
 
     virtual TLinkableObject* getPContainedObject();
     virtual const TLinkableObject* getPContainedObject() const;
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
     virtual bool hasText() const;
@@ -265,7 +266,7 @@ extern const TTown::TTypeTraits* akTownTypeTraits;
 
 // Each mage guild level's number of spells: 5, 4, 3, 2 and 1. The town
 // spells page is its only reader.
-extern const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS];
+extern const i32 g_spellsPerGuildLevel[MAGE_GUILD_LEVELS];
 
 void InitializeTownTypeTraitsTable();
 

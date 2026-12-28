@@ -1,0 +1,82 @@
+at 0 0x1ab
+victory standard
+
+at 0 0x1ac
+loss standard
+
+at 0 0x20d
+rumours {}
+
+# sign at 31, 78, 0
+at 0 0x3be72
+sign "Now entering - Valley of the Clover"
+
+# sign at 56, 31, 0
+at 0 0x3bf17
+sign "Now entering - Valley of Mists"
+
+# sign at 64, 59, 0
+at 0 0x3bf9a
+sign "Now entering - Valley of Clay"
+
+# event at 62, 60, 0
+at 0 0x3c137
+event for all once
+    message "Monks look down on you menacingly from the battlements."
+    morale -1
+
+# event at 29, 79, 0
+at 0 0x3c1d9
+event for all once
+    message "Monks look down on you menacingly from the battlements."
+    morale -1
+
+# event at 59, 32, 0
+at 0 0x3c263
+event for all once
+    message "Monks look down on you menacingly from the battlements."
+    morale -1
+
+# sign at 52, 31, 1
+at 0 0x3c3b9
+sign "Living is not permitted for more than an hour within these walls."
+
+# monster at 38, 79, 1
+at 0 0x3cb07
+monster 0 savage never_flees
+    identifier 4036259730
+    message "We will not allow you to disturb the dead!"
+
+# monster at 71, 62, 1
+at 0 0x3cb6b
+monster 0 savage never_flees
+    identifier 4036259731
+    message "We will not allow you to disturb the dead!"
+
+# monster at 50, 33, 1
+at 0 0x3cbcf
+monster 0 savage never_flees
+    identifier 4036259732
+    message "We will not allow you to disturb the dead!"
+
+# sign at 74, 61, 1
+at 0 0x3ce9a
+sign "Walk quietly, for the dead do not want to be disturbed."
+
+# sign at 40, 77, 1
+at 0 0x3cee5
+sign "Let the dead rest.  Unauthorized entry is prohibited."
+
+at 0 0x3d1ec
+timed_events {
+    event "Monks are still around." day 1 for all humans
+        message "As you start out to conquer the region, you hear rumors that the monks who used to rule are still barricaded somewhere on their home islands.  If you could get into those areas and plunder all the gold and artifacts the monks have taken over the years, it could help in your fight against the other teams."
+    event "Monks guarding burial grounds." day 7 for all humans
+        message "Scouts report the monks are guarding underground burial tombs.  This would explain why they fell back to these areas.  It also makes your eyes light up with the all the possible resources and artifacts that might be buried down there."
+    event "Valley of the Clover" day 14 for all humans
+        message "You overhear from a passing merchant that there are vast riches in the Valley of the Clover, but because the monks are guarding it, he couldn't get in to see for himself."
+    event "Valley of Mists" day 21 for all humans
+        message "Some adventurers tell you of the Valley of Mists and all the wealth and artifacts hidden in the dense clouds.  Unfortunately, the monks guard it all so getting to it would be a big problem."
+    event "Valley of Clay" day 28 for all humans
+        message "You find a book on a nearby island where the \"Valley of Clay\" is located.  The book tells of the rich flora and fauna on this island and also of the riches to be had there.  Unfortunately, like the other valleys, monks heavily guard it."
+}

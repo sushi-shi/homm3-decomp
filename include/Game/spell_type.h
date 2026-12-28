@@ -1,9 +1,11 @@
 #ifndef HOMM3_SPELL_TYPE_H
 #define HOMM3_SPELL_TYPE_H
 
-const int MAX_SPELL_LEVEL = 5;
-const int MAX_SPELL_LEVEL_ON_CURSED_GROUND = 1;
-const int MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK = 2;
+#include "fixed_ints.h"
+
+const i32 MAX_SPELL_LEVEL = 5;
+const i32 MAX_SPELL_LEVEL_ON_CURSED_GROUND = 1;
+const i32 MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK = 2;
 
 // The combat panel and the stack window both show the last three active
 // spells. In spellint.def, frame zero clears an unused slot.

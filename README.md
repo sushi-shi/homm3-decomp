@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[engine](https://github.com/sushi-shi/homm3-decomp/tree/c56f9324b59fc37b693ece9323ff37b54449cb4f)
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/e48a7435f15d09958cc254ea52c9ec4978f588ac)
 with a typed, single-player mod interface and a [Rust launcher](launcher).
 
 **Experimental.** The inventory records which code implements each script.
@@ -16,75 +16,97 @@ the 252 selectable Luau modules, shared libraries and engine changes,
 including known differences. Use your own Complete installation and
 keep the modded saves separate.
 
-| Start here | What's inside |
+## Branches
+
+```text
+decomp-complete-4.0 - - + - -> decomp-sod-chs-3.1
+    |                   :
+    | export            + - -> decomp-loki-1.0
+    v
+source-complete-4.0
+    |
+    | merge
+    v
+engine-complete-4.0 ----merge----> review/era-complete-4.0 (you are here)
+    |
+    | merge
+    v
+new-world
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
 | --- | --- |
-| [Game](src/Game) | Adventure map, combat, AI, campaigns, menus and networking |
-| [Map editor](src/Editor) | Editor tools, shared object types and the [random map generator](src/Editor/rmg.cpp) |
-| [Campaign editor](src/CampaignEditor) | Campaigns, scenarios and carryover settings |
-| [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
-| [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| `review/era-complete-4.0` | Single-player ERA rules, game integration, launcher and tests with separate saves. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
+
+A change starts on the branch that owns it and follows the solid arrows from there.
+[How changes move between branches](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
 
 ## Reading the source
 
-- [Engine limits](docs/engine-limits.md) traces map dimensions, IDs, movement
-  costs and other constraints to their files and consumers.
-- The C++17 builds check sizes, offsets and interfaces in the
-  [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
-- [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
-  describe the two independent settings and how to test them.
-- [Dead code](docs/dead-code/README.md) explains what the unused routines
-  and data do, which paths are unreachable and what still runs.
-- [Shadow of Death and Complete](docs/versions.md) compares the rules
-  and file readers, with separate notes on the Chinese edition.
-- [File formats](docs/formats/README.md) follows the bytes from archives
-  to sprites, maps, campaigns and saved games with 7-bit ASCII diagrams.
+| Folder | Contents |
+| --- | --- |
+| [era](era) | Typed Luau modules, the runtime and tests |
+| [launcher](launcher) | Profiles, script selection and game startup |
+| [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
+| [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
+| [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
+| [include](include) | Headers |
+| [vendor](vendor) | Victor, zlib and SDK headers |
+| [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
+
+- [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
+- [Dead code](docs/dead-code/README.md)
+- [What came from Heroes II](docs/heroes2.md)
+- [What changed since Shadow of Death](docs/versions.md)
+- [Limits on map size, heroes and armies](docs/engine-limits.md)
+- [File formats](docs/formats/README.md)
 
 ## Build
 
 The game build below produces the ERA executable. For a playable modded profile,
 [build the Luau runtime and script pack](era/README.md) as well.
 
-On Linux with [Nix](https://nixos.org/download), run the command for
-your compiler from the root of this checkout. With no arguments each
-command builds the game. Add `all` for both editors too.
+A plain clone of the repository has the source branch, so name this one:
 
-| Command | Compiler | Output root |
+```sh
+git clone --branch review/era-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
+```
+
+On Linux with [Nix](https://nixos.org/download):
+
+| Command | Compiler | Folder |
 | --- | --- | --- |
-| `nix run .` or `nix run .#vc6` | Visual C++ 6.0 SP3 under Wine | `build/` |
-| `nix run .#cxx17` | Clang and LLD 21 targeting Win32 | `build/cxx17/` |
+| `nix run .` | Visual C++ 6.0 SP3 under Wine | `build` |
+| `nix run .#cxx17` | Clang 21 | `build/cxx17` |
 
-Both use the [pinned SDK and MFC release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3)
-and treat compiler warnings as errors. The C++17 build uses the original
-VC6 standard library, MFC and 32-bit Windows layouts. It stages compatible
-headers and libraries inside its build directory. Use C++17 language
-features with the library facilities available in those headers.
-
-The Clang build checks project sources at `/W3`. The external Immersion
-SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
-target permits old-style K&R function definitions. VC6 keeps its default
-warning level. Both Nix commands enable `/WX`.
-
-If Nix asks for experimental features, add
-`--extra-experimental-features 'nix-command flakes'` after `nix`.
+Both build the game. Add names for the editors, or the paths of your own
+executables to get the original icons and toolbar pictures. Without them the
+pictures are grey.
 
 ```sh
 nix run .#cxx17 -- all
-nix run . -- h3maped h3ccmped
-nix run .#cxx17 -- /path/to/HEROES3.EXE h3maped
-nix run . -- /path/to/h3maped.exe /path/to/h3ccmped.exe
+nix run .#cxx17 -- h3maped h3ccmped
+nix run .#cxx17 -- /path/to/HEROES3.EXE /path/to/h3maped.exe
 ```
 
-The paths below are relative to the selected output root.
+In the folder from the table, the game is `src/Game/H3ERA.EXE`, the map
+editor `src/Editor/h3maped.exe` and the campaign editor
+`src/CampaignEditor/h3ccmped.exe`.
 
-| Argument | Program |
-| --- | --- |
-| `game` | `src/Game/H3ERA.EXE` |
-| `h3maped` | `src/Editor/h3maped.exe` |
-| `h3ccmped` | `src/CampaignEditor/h3ccmped.exe` |
-
-A program named by argument gets placeholder pictures. Supply your own
-English GOG Complete executable in its place for the original icon, cursors
-and toolbar art. The executable supplies resources only.
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
 
 ## Run
 
@@ -115,69 +137,49 @@ Windows, install the x86 Visual C++ Redistributable. On Wine you can
 use the prefix's Microsoft runtime with
 `WINEDLLOVERRIDES="vcruntime140=n,b" wine H3ERA.EXE`.
 
-## Rebuild after a local change
-
-You can edit a local copy and repeat the same `nix run` command. Only
-changed files and their dependents recompile. For changes you plan to
-share, [choose a branch](#contributing) first.
-
-`nix develop` opens a shell with the compilers,
-Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
-set to the downloaded toolchains.
-
-Comments explain the game's rules and data structures. `Retail bug:`
-marks behavior preserved from the original game.
-
 ## Build without Nix
 
-Use CMake 3.20 or newer, Ninja, Python 3 and the VC6 SP3 tree with the
-DirectX 7 SDK from the [toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3).
-The editors use the MFC 4.2 SP3 overlay from that release. In `nix develop`,
-the two environment variables below are already set.
+You need CMake 3.20 or newer, Ninja, Python 3 and the
+[toolchain](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3),
+which is Visual C++ 6.0 SP3 with the DirectX 7 SDK. The editors also need
+`homm3-mfc42-sp3.tar.xz` from the same page.
+
+`nix develop` opens a shell that has all of this, with the two variables set.
 
 ```sh
 export HOMM3_MSVC_DIR=/path/to/VC98
-export HOMM3_MSVC_OVERLAYS=/path/to/unpacked/homm3-mfc42-sp3
+export HOMM3_MSVC_OVERLAYS=/path/to/homm3-mfc42-sp3
 
-# Linux with 32-bit Wine and the original VC6 compiler
-export WINEPREFIX="$PWD/build/wineprefix"
-cmake -S . -B build -G Ninja -DHOMM3_WARNINGS_AS_ERRORS=ON
+# Visual C++ 6.0. On Linux this needs Wine with 32-bit support.
+cmake -S . -B build -G Ninja
 cmake --build build --target Heroes3
 
-# Linux with clang-cl, lld-link and the LLVM 21 tools on PATH
-cmake -S . -B build/cxx17 -G Ninja -DHOMM3_CXX17=ON -DHOMM3_WARNINGS_AS_ERRORS=ON
-cmake --build build/cxx17
+# Clang. This needs clang-cl, lld-link and the other LLVM 21 tools, but not Wine.
+cmake -S . -B build/cxx17 -G Ninja -DHOMM3_CXX17=ON
+cmake --build build/cxx17 --target Heroes3
 ```
 
-Use a separate build directory per compiler. The other targets are
-`MapEditor` and `CampaignEditor`. Omit `--target` to build all programs.
-For original artwork, configure with `-DHOMM3_GAME_EXE=/path/to/HEROES3.EXE`,
-`-DHOMM3_H3MAPED_EXE=...` or `-DHOMM3_H3CCMPED_EXE=...`.
-The C++17 build does not use Wine to compile. It needs the complete
-LLVM tool set including `llvm-ar`, `llvm-lib`, `llvm-objcopy`,
-`llvm-dlltool` and `llvm-rc`.
+On Windows, run the Visual C++ 6.0 commands in its own command prompt with the
+SDK on `INCLUDE` and `LIB`, and leave out the two variables.
 
-On Windows, run the VC6 commands from a VC6 command prompt with the SDK
-on `INCLUDE` and `LIB`. Omit the Linux environment setup.
+| Option | Meaning |
+| --- | --- |
+| `--target MapEditor`, `--target CampaignEditor` | Build an editor. Without `--target`, everything is built. |
+| `-DHOMM3_FIX_BUGS=ON` | Fix [these bugs](docs/optional-fixes.md). |
+| `-DHOMM3_CHECK_GAME_DISC=ON` | Ask for the CD, like the original. |
+| `-DHOMM3_ASSERTIONS=ON` | Turn on the original `assert` checks. The program stops when one fails. |
+| `-DHOMM3_WARNINGS_AS_ERRORS=ON` | Stop at compiler warnings. The Nix commands do this. |
+| `-DHOMM3_GAME_EXE=...`, `-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...` | Take the icons and other pictures from your executables. |
 
-### Checking engine assumptions
+The Clang build uses the C++17 language with the standard library of
+Visual C++ 6.0, so newer library headers are not available.
 
-Use a separate directory for the original C++ `assert` checks. They use
-the same Win32 libraries as the default build and can stop the program
-on invalid game state. The C++17 game and map editor builds always compile
-the interface checks, regardless of this setting.
+### Visual Studio
 
-```sh
-cmake -S . -B build/checks -G Ninja -DHOMM3_CXX17=ON -DHOMM3_ASSERTIONS=ON -DHOMM3_WARNINGS_AS_ERRORS=ON
-cmake --build build/checks
-```
-
-### Upstream projects
-
-Use CMake for the ERA game. The Visual Studio projects describe the base
-source export. See the [engine build guide](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#visual-studio)
-for the original projects and the [generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte)
-to reproduce the original executable.
+The [Visual Studio solution](docs/visual-studio.md) also builds the ERA game.
+It keeps the upstream output name `build\vs\HEROES3.EXE`. Rename this copy
+to `H3ERA.EXE` before installing it alongside the original game. The
+[runtime and script pack](era/README.md) are built separately.
 
 ## Contributing
 
@@ -191,30 +193,3 @@ for optional engine fixes and check both settings. The physical CD check
 remains independent. Both settings default to off.
 Use `new-world` for larger refactors and platform support. Correct
 reconstruction or exporter mistakes on `decomp-complete-4.0` first.
-
-## Branches
-
-| Branch | What goes here | Compatibility |
-| --- | --- | --- |
-| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
-| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
-| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Compatible C++ improvements, stronger types and C++17 support | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
-| [`review/era-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/review/era-complete-4.0) | ERA rules, engine integration, launcher and tests | Experimental single-player profiles with separate saves. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
-
-```text
-decomp --export--> source --merge--> engine --merge--> new-world
-                                        |                  |
-                                        +-- ERA            +-- ERA*
-                                        +-- HotA*          +-- HotA*
-                                        +-- HD*            +-- HD*
-```
-
-An asterisk marks a planned branch.
-
-<details><summary>Other decompilations</summary>
-
-- [Simplified Chinese Shadow of Death 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) preserves the July 2000 Windows game and its localization.
-- [Loki 1.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) covers the Linux map editor built with GCC 2.95.2.
-
-</details>

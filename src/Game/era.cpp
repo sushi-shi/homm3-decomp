@@ -366,13 +366,13 @@ void newGame()
     if (!emit(event, result))
         return;
 
-    long balances[kNumPlayers][NUM_RESOURCES];
+    i32 balances[kNumPlayers][NUM_RESOURCES];
     for (i = 0; i < kNumPlayers; ++i) {
         const Bonus& b = result.bonuses[i];
         const int grants[] = { b.wood, b.mercury, b.ore, b.sulfur, b.crystal, b.gems, b.gold };
         for (j = 0; j < NUM_RESOURCES; ++j) {
-            long balance = gpGame->player[i].resources[j];
-            if (balance > LONG_MAX - grants[j] || (grants[j] && !event.players[i].occupied)) {
+            i32 balance = gpGame->player[i].resources[j];
+            if (balance > INT_MAX - grants[j] || (grants[j] && !event.players[i].occupied)) {
                 report("Rejected starting grants for missing player or balance overflow");
                 return;
             }

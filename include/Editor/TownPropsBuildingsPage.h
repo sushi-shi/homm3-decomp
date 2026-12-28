@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 
+#include "fixed_ints.h"
 #include "Editor/Array.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/resource.h"
@@ -14,7 +15,7 @@ class TGameMap;
 
 class TTownPropsBuildingsPage : public CPropertyPage {
 public:
-    TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+    TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
     virtual ~TTownPropsBuildingsPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -63,7 +64,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     bool _m_bModified;
     bool _m_bCustomBuildings;

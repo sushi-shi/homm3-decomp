@@ -1,15 +1,16 @@
 #ifndef HOMM3_MISC_H
 #define HOMM3_MISC_H
 
+#include "fixed_ints.h"
 #include "includes.h"
 
 #include <string>
 #include <vector>
 
-int SafeRandom(int min, int max);
-int Random(int min, int max);
-void SRand(int iSeed);
-int SRandom(int iLower, int iUpper);
+i32 SafeRandom(i32 min, i32 max);
+i32 Random(i32 min, i32 max);
+void SRand(i32 iSeed);
+i32 SRandom(i32 iLower, i32 iUpper);
 void CheckConfigFile();
 void SetGameDefaults();
 void SetDefaultCombatOptions();
@@ -17,7 +18,7 @@ void ReadPrefs();
 void WritePrefsToRegistry();
 void WritePrefs();
 std::string format_string(const char* format, ...);
-unsigned long get_available_disk_space();
+u32 get_available_disk_space();
 
 // Installed games use the archives in DATA. The CD build also searches
 // removable media for the original movie and sound archives.
@@ -25,7 +26,7 @@ unsigned long get_available_disk_space();
 #define HOMM3_CHECK_GAME_DISC 0
 #endif
 
-int SetupCDDrive();
+i32 SetupCDDrive();
 
 // Both builds check the installation directory. Only CD_ROM_READY asks
 // EarlySetup to identify the disc edition by its movies. The installed
@@ -45,8 +46,8 @@ enum ECDRomSetupResult {
 // room for one more byte.
 extern char gcRegAppPath[351];
 extern char gcRegCDRomPath[350];
-extern int giShowIntro;
+extern i32 giShowIntro;
 
-long FileSize(char* filename);
+i32 FileSize(char* filename);
 
 #endif

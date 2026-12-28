@@ -3,14 +3,15 @@
 #ifndef HOMM3_EDITOR_SELECTARTIFACTDLG_H
 #define HOMM3_EDITOR_SELECTARTIFACTDLG_H
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/resource.h"
 
 class TSelectArtifactDlg : public CDialog {
 public:
-    TSelectArtifactDlg(CWnd* pParent, EGameVersion mapVersion, int artifact);
+    TSelectArtifactDlg(CWnd* pParent, EGameVersion mapVersion, i32 artifact);
 
-    int getArtifact() const { return _m_artifact; }
+    i32 getArtifact() const { return _m_artifact; }
 
     enum { IDD = IDD_SELECT_ARTIFACT };
     CListBox _m_artifactList;
@@ -28,7 +29,7 @@ protected:
 
 private:
     EGameVersion _m_mapVersion;
-    int _m_artifact;
+    i32 _m_artifact;
 };
 
 #endif

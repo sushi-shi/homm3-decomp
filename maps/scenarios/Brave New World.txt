@@ -1,0 +1,148 @@
+at 0 0x196
+victory standard
+
+at 0 0x197
+loss standard
+
+at 0 0x1e1
+rumours {
+    rumour "Crag Hack" "Crag Hack is an immortal who will always be with us."
+    rumour "Mark" "The grouchy old ruler took away our free meals."
+    rumour "Greg" "One of the Visonaries is a neat freak."
+    rumour "David" "If you tug on one of the Visoniary's goatee you will get good luck - or a slap."
+    rumour "Gus" "The Grand Engineer has created contraptions the likes of which even he cannot defeat."
+    rumour "Jen" "There is a lady who has tamed two purple dragons."
+    rumour "Marcus" "A Visionary likes loud noise he calls music."
+    rumour "Ryan" "One of the Visionaries played with children's toys."
+    rumour "Dave" "One of the Visionaries is a cheapskate."
+    rumour "Mike" "One of the Visionaries already has four kids!"
+    rumour "Walter" "There is an old Visionary, much older than all the others."
+    rumour "Jon" "The creator of the world is so powerful he tamed the Viper and uses it to ride across the sky."
+    rumour "Jeff" "The assistant to the creator has a list of people to fire.  One of the Visionaries is on it!"
+    rumour "Bonnie" "The leader of the Artists is a Faire Lady with the power of Crystals at her beck and call."
+    rumour "David R." "A Great Engineer has created the tools needed for the Visionaries to shape this world."
+    rumour "George" "One of the Artists likes to sketch the creatures of the world."
+    rumour "Adam" "One of the Artists likes to draw women in scanty, leather outfits."
+    rumour "Ed & Becky" "There are two Artists who are a couple, and have a Grand Garden in their workplace."
+    rumour "Julia" "An Artist has let her garden grow wild and free as nature intended."
+}
+
+# seer's hut at 20, 9, 0
+at 0 0x1edb4
+seer
+    wants artifacts vampires_cowl
+    proposal "Please help us!  We are completely unable to fend off those horrible bloodsucking vampires who always attack our homes.  Right now there is a guardpost to keep them out, but it didn't work!  They just flew right over the flowers!  If you kill them, return with the Vampire's Cowl as proof.  Then you can escort us to our home, and there you will find a big reward!"
+    progress "I'm sorry, but we can't go home until the Vampires are all dead."
+    completed "Yaaay!  You did it!  Our hero.  Give us the Cowl and we'll join you.  That way you can bring us home.  OK?"
+    reward creatures 100 sprite
+
+# seer's hut at 97, 95, 0
+at 0 0x1f893
+seer
+    wants artifacts orb_of_inhibition
+    proposal "<Ugh> Me Grog.  You get Orb of Inhibition for me.  Me give you old Scale Armor.  Stupid Magic Elementals gots Orb.  They cast lots of spells.  Me no win battle against pansy mages.  <Ugh> Bring me orb or I bite head off!  Go North near the ocean to find Elementals."
+    progress "No Orb?  Me bite your head off!  Go north to other School of War.  Stupid!"
+    completed "Good! <Ugh> Give me Orb and I give you Dragon Scale Armor.  You want to trade don't you? <Ugh>"
+    reward artifact dragon_scale_armor
+
+# event at 64, 43, 0
+at 0 0x1fe8f
+event for all once
+    message "Half burried somewhere behind the freelancer's guild is a very old book.  Deciding that no one else needs the book you put it in your backpack. "
+    artifacts tome_of_water_magic
+
+# seer's hut at 14, 84, 0
+at 0 0x205d1
+seer
+    wants defeated_monster 1436641325
+    proposal "Please help us!  We were living peacefully to the south of here in the hills until some Ice Elementals claimed the area!  If you get rid of them we can pay you.  Our savings is quite substantial, about 10,000 gold.  We'll give you all of it just to return home."
+    progress "Don't lose heart.  Defeating the Ice Elementals is a difficult task, but you will surely succeed."
+    completed "At last, you defeated the Ice Elementals, and we can go home again!  Are you ready to accept the 10,000 gold?"
+    reward resource 10000 gold
+
+# seer's hut at 50, 39, 0
+at 0 0x209d6
+seer
+    wants artifacts lions_shield_of_courage
+    reward artifact sword_of_judgement
+
+# sign at 18, 52, 0
+at 0 0x20efe
+sign "Look at that artifact over there."
+
+# monster at 89, 73, 0
+at 0 0x2718b
+monster 50 savage never_flees never_grows
+    identifier 1436641324
+    message ""
+    artifact orb_of_inhibition
+
+# seer's hut at 35, 92, 0
+at 0 0x271da
+seer
+    wants creatures 1 crystal_dragon
+    proposal "Hello there.  Come in out of the cold.  Right now I am working on some new formulas, but I need Crystal Dragons.  If I was to obtain say, two of these dragons I would be willing to part with a potion of mine that increases your Attack by ten.  But only if you bring me two Crystal Dragons."
+    progress "No luck in finding the 2 Crystal Dragons?  I'm sure you'll find some to the west of here.  "
+    completed "At last, 2 Crystal Dragons.  If you would be so kind as to chain them outside I will give you the potion.  You are still willing to trade aren't you?"
+    reward primary 10 attack
+
+# seer's hut at 79, 27, 0
+at 0 0x2743a
+seer
+    wants primary 10 attack, 10 defense, 10 power, 10 knowledge
+    proposal "Only those who are well rounded enough can come in and kiss the Blattner Stone.  Once you have reached 10 in each of your primary skills you may come in and raise the morale of your men by three."
+    progress "You're not worthy."
+    completed "Now you are worthy.  Come in and kiss the Blattner Stone to raise the morale of your men by three."
+    reward morale 3
+
+# seer's hut at 60, 62, 0
+at 0 0x275a6
+seer
+    wants resources 10 wood, 5 mercury, 10 ore, 5 sulfur, 5 crystal, 5 gems, 3000 gold
+    proposal "We're trying to build a new place on one of those cozy islands off the coast.   If you could bring me 10 Wood, 5 Mercury, 10 Ore, 5 Sulfur, 5 Crystal, 5 Gems and 3000 Gold, we could get the construction underway.  If you do so I'll teach you some tricks I bet you didn't learn in school!"
+    progress "Oh my, that's simply not enough.  I need 10 Wood, 5 Mercury, 10 Ore, 5 Sulfur, 5 Crystal, 5 Gems and 3000 Gold.  I'll never complete it with what you have."
+    completed "Finally!  Here, give me the resources and I'll teach you what they don't know in schools.  You'll learn a lot and it'll help you rise through the ranks quicker.  Still willing to fess up the resources?"
+    reward experience 5000
+
+# quest guard at 18, 37, 0
+at 0 0x278ea
+quest_guard
+    wants creatures 75 sprite
+    proposal "I am sorry, but this glen belongs to the Sprites.  Only when all 75 of them have found transportation here shall we move from our post."
+    progress "I am sorry, you have not returned with all of them."
+    completed "Now you may enter their territory as they have come home.  If you will be so kind as to release them to us so we can be on our way.  You will do this won't you?"
+
+# artifact at 18, 36, 0
+at 0 0x27aa6
+artifact
+    message "\"Thanks so much!\"  The Sprites say as the flit about in their little home.  \"Have this pretty Necklace we've been hanging onto.  Just being home will be enough bliss for us!\""
+    guards none
+
+# seer's hut at 97, 7, 0
+at 0 0x283b1
+seer
+    wants level 10
+    proposal "We are a horde of Magma Elementals who are looking for someone to follow.  Only a hero of great renown and at least rank ten will be able to lead us.  Come back when you are worthy of our loyalty."
+    progress "Faugh.  You again.  Come back when you are level 10, for you are not worthy."
+    completed "Finally!  Someone who is worthy to lead us.  Will you take us with you?"
+    reward creatures 50 magma_elemental
+
+# monster at 18, 38, 0
+at 0 0x28530
+monster 20 savage never_flees never_grows
+    identifier 4151851454
+    message ""
+    artifact vampires_cowl
+
+# monster at 64, 48, 0
+at 0 0x2856a
+monster 30 savage never_flees never_grows
+    identifier 4151851455
+    message ""
+    artifact lions_shield_of_courage
+
+at 0 0x28617
+timed_events {
+    event "Day one" day 1 for all humans
+        message "After the Great Upheaval factions have sprung up, but some have learned to work together.  No one Visionary could rule the New World, so the eight Visionaries have chosen their partner and will conquer the world together.  You are one of these powerful Visionaries who will bring about the new age, the Age of Wonder.  Use your vast resources to encourage troops and heroes to follow your banner and unify the other, errant Visionaries under your glorious vision."
+}

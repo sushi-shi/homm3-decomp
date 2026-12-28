@@ -4,14 +4,14 @@
 
 // Miles plays the copied file bytes. The sample can outlive the loader's
 // temporary buffer.
-sample::sample(const char* newName, char* src, int len,
-               long channel, long volume, long loop)
+sample::sample(const char* newName, char* src, i32 len,
+               i32 channel, i32 volume, i32 loop)
     : resource(newName, RType_sfx)
 {
     memSample.memCindex = channel;
     memSample.memVolume = volume;
     memSample.memLooping = loop;
-    int sampleSize = len;
+    i32 sampleSize = len;
     memSample.m_data = new char[sampleSize];
     memSample.m_size = sampleSize;
     memcpy(memSample.m_data, src, sampleSize);
@@ -26,7 +26,7 @@ sample::~sample()
     memSample.memVolume = 0;
 }
 
-int sample::get_memory_usage() const
+i32 sample::get_memory_usage() const
 {
     return sizeof(sample) + memSample.m_size;
 }

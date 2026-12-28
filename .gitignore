@@ -9,3 +9,7 @@ retail/
 /src/CampaignEditor/res/
 
 __pycache__/
+
+# Visual Studio
+/src/.vs/
+*.vcxproj.user

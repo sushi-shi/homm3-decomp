@@ -17,14 +17,14 @@
 #include "Editor/Town.h"
 
 // The time limits in days: 2..6 days, 1..7 weeks, 2..12 four-week months.
-static const unsigned int akTimeLimitEntryInfo[] = {
+static const u32 akTimeLimitEntryInfo[] = {
     2, 3, 4, 5, 6, 7, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168, 196, 224, 252, 280, 308, 336
 };
 
 namespace {
 enum { kNumTimeLimitEntries = sizeof(akTimeLimitEntryInfo) / sizeof(akTimeLimitEntryInfo[0]) };
 
-inline const char* getTimeLimitEntryName(unsigned int i);
+inline const char* getTimeLimitEntryName(u32 i);
 
 // No loss condition: an empty dialog.
 class TNullLossConditionDlg : public TLossConditionDlg {
@@ -96,7 +96,7 @@ protected:
 
 private:
     CComboBox _m_timeLimitCombo;
-    unsigned int _m_numDays;
+    u32 _m_numDays;
 };
 }
 
@@ -121,13 +121,13 @@ BOOL TLoseTownDlg::OnInitDialog()
     GetDlgItem(IDC_TOWN_STATIC)->SetWindowText(SMapSpecsLossCondPageText::kTownStaticStr);
     TLossConditionDlg::OnInitDialog();
     if (_m_aTownsOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aTownsOnMap.size(); i++) {
+        for (u32 i = 0; i < _m_aTownsOnMap.size(); i++) {
             const TTown* pTown = dynamic_cast<const TTown*>(_m_map.getPObject(_m_aTownsOnMap[i]));
             TTilePoint loc = _m_map.getObjectLoc(_m_aTownsOnMap[i]) - pTown->getTriggerLoc();
             CString name;
             name.Format(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
                         _m_aTownsOnMap[i].getBSecondLayer());
-            int index = _m_townCombo.AddString(name);
+            i32 index = _m_townCombo.AddString(name);
             _m_townCombo.SetItemData(index, i);
         }
         _m_townCombo.SetCurSel(0);
@@ -138,7 +138,7 @@ BOOL TLoseTownDlg::OnInitDialog()
 // Select the condition's town in the combo.
 void TLoseTownDlg::setLossCondition(const TLCLoseTown& lc)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != lc.getTownRef(); index++)
         ;
     _m_townCombo.SetCurSel(index);
@@ -166,7 +166,7 @@ BOOL TLoseHeroDlg::OnInitDialog()
     GetDlgItem(IDC_HERO_STATIC)->SetWindowText(SMapSpecsLossCondPageText::kHeroStaticStr);
     TLossConditionDlg::OnInitDialog();
     if (_m_aHeroesOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aHeroesOnMap.size(); i++) {
+        for (u32 i = 0; i < _m_aHeroesOnMap.size(); i++) {
             const TGameObject* pObject = _m_map.getPObject(_m_aHeroesOnMap[i]);
             TTilePoint loc = _m_map.getObjectLoc(_m_aHeroesOnMap[i]) - pObject->getTriggerLoc();
             const TBasicHero* pHero = dynamic_cast<const TBasicHero*>(pObject);
@@ -207,7 +207,7 @@ BOOL TLoseHeroDlg::OnInitDialog()
             CString name;
             name.Format(kObjectAtLocationFmtStr, (LPCTSTR)heroName, loc.x(), loc.y(),
                         _m_aHeroesOnMap[i].getBSecondLayer());
-            int index = _m_heroCombo.AddString(name);
+            i32 index = _m_heroCombo.AddString(name);
             _m_heroCombo.SetItemData(index, i);
         }
         _m_heroCombo.SetCurSel(0);
@@ -217,7 +217,7 @@ BOOL TLoseHeroDlg::OnInitDialog()
 
 void TLoseHeroDlg::setLossCondition(const TLCLoseHero& lc)
 {
-    int index;
+    i32 index;
     for (index = 0; _m_aHeroesOnMap[_m_heroCombo.GetItemData(index)] != lc.getHeroRef(); index++)
         ;
     _m_heroCombo.SetCurSel(index);
@@ -237,7 +237,7 @@ void TLoseTownDlg::OnOK()
 
 void TTimeExpiresDlg::setLossCondition(const TLCTimeExpires& lc)
 {
-    int index;
+    i32 index;
     for (index = 0; akTimeLimitEntryInfo[_m_timeLimitCombo.GetItemData(index)] != lc.getNumDays(); index++)
         ;
     _m_timeLimitCombo.SetCurSel(index);
@@ -260,8 +260,8 @@ BOOL TTimeExpiresDlg::OnInitDialog()
 {
     GetDlgItem(IDC_TIME_LIMIT_STATIC)->SetWindowText(SMapSpecsLossCondPageText::kTimeLimitStaticStr);
     TLossConditionDlg::OnInitDialog();
-    for (unsigned int i = 0; i < kNumTimeLimitEntries; i++) {
-        int index = _m_timeLimitCombo.AddString(getTimeLimitEntryName(i));
+    for (u32 i = 0; i < kNumTimeLimitEntries; i++) {
+        i32 index = _m_timeLimitCombo.AddString(getTimeLimitEntryName(i));
         _m_timeLimitCombo.SetItemData(index, i);
     }
     _m_timeLimitCombo.SetCurSel(0);
@@ -270,7 +270,7 @@ BOOL TTimeExpiresDlg::OnInitDialog()
 
 namespace {
 // The name of a time limit entry.
-inline const char* getTimeLimitEntryName(unsigned int i)
+inline const char* getTimeLimitEntryName(u32 i)
 {
     const char* const akName[kNumTimeLimitEntries] = {
         k2DaysStr, k3DaysStr, k4DaysStr, k5DaysStr, k6DaysStr, k1WeekStr, k2WeeksStr, k3WeeksStr,
@@ -346,7 +346,7 @@ void TMapSpecsLossCondPage::visit(const TLCTimeExpires& lc)
     _m_pDialogs->m_timeExpiresDlg.setLossCondition(lc);
 }
 
-void TMapSpecsLossCondPage::_setLossConditionType(int lossConditionType)
+void TMapSpecsLossCondPage::_setLossConditionType(i32 lossConditionType)
 {
     _m_apDialog[_m_lossConditionType]->ShowWindow(SW_HIDE);
     _m_lossConditionType = lossConditionType;
@@ -418,7 +418,7 @@ BOOL TMapSpecsLossCondPage::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     const CWnd* pInsertAfter = pFrame;
-    for (int type = 0; type < _s_kNumLossConditionTypes; type++) {
+    for (i32 type = 0; type < _s_kNumLossConditionTypes; type++) {
         _m_apDialog[type]->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
         pInsertAfter = _m_apDialog[type];
     }

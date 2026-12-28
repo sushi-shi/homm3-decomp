@@ -1,0 +1,148 @@
+at 0 0x17c
+victory defeat_hero at 88, 34, 1
+
+at 0 0x182
+loss hero at 71, 67, 0
+
+at 0 0x1b6
+rumours {}
+
+# monster at 70, 68, 0
+at 0 0x4d3fa
+monster 40 compliant never_flees
+    message "Please let us join your quest."
+
+# monster at 72, 70, 0
+at 0 0x4d44d
+monster 22 compliant never_flees
+    message "We volunteer to join you and your army."
+
+# monster at 70, 71, 0
+at 0 0x4d4a9
+monster 15 compliant never_flees
+    message "We stand ready to fight by your side."
+
+# monster at 69, 74, 0
+at 0 0x4d503
+monster 10 compliant never_flees
+    message "With nothing better to do, we felt compelled to join you."
+
+# sign at 67, 73, 0
+at 0 0x4d571
+sign "\"Noma Flactis Xombuxer\". Wait a second... doesn't that mean, \"Pit of the Fire Demons?\""
+
+# artifact at 66, 70, 0
+at 0 0x4d7f7
+artifact
+    message "An Imp stands guard. He says, \"Keep away, I hold this gift for my Lord. He will be here soon and then all will be ours\"."
+    guards 1 imp
+
+# monster at 66, 80, 0
+at 0 0x4d966
+monster 1 savage
+    message "I have gathered my things and await a ship. I will not go below ground ever again. You will have to kill me or I will swim for it, but I shall never join such a crazy quest!"
+    gives 9 crystal, 22 gems, 300 gold
+
+# monster at 71, 76, 0
+at 0 0x4da6c
+monster 1 savage
+    message "Leave me be. I have just broke free from the underworld. I ran into this forest to hide. The only help below are the remains of the living - seek their bones for they still fight to free their souls."
+
+# monster at 130, 96, 0
+at 0 0x4e102
+monster 0 compliant never_flees
+    message "Welcome, we have been awaiting your arrival. Most will wish to join your cause, but there are a few in the castles that are scared and would rather die by your blade then return to the underworld. Let us go forth and take all that we need to cleanse the world."
+
+# sign at 130, 110, 0
+at 0 0x4e3bf
+sign "Undead Not Welcome"
+
+# monster at 135, 109, 0
+at 0 0x4e3e5
+monster 1 compliant never_flees never_grows
+    message "Be gone with those bones! You will need a new army to fight the underworld and you have come to the right place. Make use of everything good and return to slay the evil one, Fiona."
+
+# monster at 132, 110, 0
+at 0 0x4e4ce
+monster 1 compliant never_flees never_grows
+    message "Be gone with those bones! You will need a new army to fight the underworld and you have come to the right place. Make use of everything good and return to slay the evil one, Fiona."
+
+# monster at 134, 110, 0
+at 0 0x4e5b7
+monster 1 compliant never_flees never_grows
+    message "Be gone with those bones! You will need a new army to fight the underworld and you have come to the right place. Make use of everything good and return to slay the evil one, Fiona."
+
+# monster at 136, 135, 0
+at 0 0x4e81f
+monster 0 friendly never_flees
+    message "We have been training long and hard for such a quest, but still we are not sure if we should join those that have fought along side of the dead. Let us think."
+
+# monster at 60, 125, 0
+at 0 0x4ed96
+monster 0 compliant never_flees
+    message "We will join your quest to rid the underworld of the evil Fiona, if you and your army help me take back this castle."
+
+# monster at 13, 10, 1
+at 0 0x518aa
+monster 50 compliant never_flees
+    message "Oh, our weary bones have been enslaved for sooooo long. Your army does not stand a chance down here. Set them free. Let us and many more make up your new force. It's the only way."
+
+# sign at 1, 23, 1
+at 0 0x51a2e
+sign "GOING DOWN!"
+
+# monster at 9, 53, 1
+at 0 0x51b2e
+monster 36 compliant never_flees
+    message "Come quick! We have taken one of the garrisons and many await to join you."
+    artifact shield_of_the_yawning_dead
+
+# sign at 24, 134, 1
+at 0 0x52143
+sign "GOING DOWN!"
+
+# monster at 57, 100, 1
+at 0 0x522de
+monster 0 compliant never_flees
+    message "Follow the sulfur!"
+
+# monster at 104, 105, 1
+at 0 0x52639
+monster 0 compliant never_flees
+    message ""
+    gives 12 crystal
+
+# monster at 93, 133, 1
+at 0 0x526fe
+monster 0 savage never_flees
+    message "Why have you enlisted the aid of the dead?  All these bones should be left alone.  Fight us, then follow this tunnel to the Land of the Blessed.  You must be purified!"
+
+# sign at 67, 106, 1
+at 0 0x52909
+sign "Don't Trust The Skeletons"
+
+# monster at 62, 105, 1
+at 0 0x52936
+monster 200 savage never_flees
+    message "We have helped you in every way we can, but you must stay out of here. Be GONE!"
+
+# sign at 90, 54, 1
+at 0 0x53947
+sign "BEWARE, I LIVE!"
+
+# monster at 25, 18, 1
+at 0 0x5396a
+monster 88 compliant never_flees
+    message "Good, you found us. We have been hiding in this corner in hopes that our scouts would find you."
+
+# sign at 79, 67, 1
+at 0 0x55089
+sign "Shortcut, this way!"
+
+# monster at 67, 90, 1
+at 0 0x552da
+monster 1 compliant never_flees never_grows
+    message "Shame on you! Don't follow the sulfur, follow the gems to your salvation!"
+
+at 0 0x5552f
+timed_events {}

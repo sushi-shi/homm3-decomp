@@ -38,9 +38,9 @@ int TCampaignPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int TCampaignPropsDlg::DoModal()
+i32 TCampaignPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK && _m_bChanged) {
         if (_m_version > _m_pDoc->getVersion())
             _m_pDoc->setVersion(_m_version);
@@ -84,11 +84,11 @@ BOOL TCampaignPropsDlg::OnInitDialog()
     _m_nameEdit.SetWindowText(_m_name.c_str());
     _m_descriptionEdit.LimitText(TCampaign::s_kMaxDescriptionLen);
     _m_descriptionEdit.SetWindowText(_m_description.c_str());
-    unsigned int numThemes = _m_pDoc->getVersion() > eCampaignVersionArmageddonsBlade ? CAMPAIGN_MUSIC_CUE_COUNT
+    u32 numThemes = _m_pDoc->getVersion() > eCampaignVersionArmageddonsBlade ? CAMPAIGN_MUSIC_CUE_COUNT
                                                                                        : CAMPAIGN_MUSIC_CUE_COUNT - 1;
-    for (unsigned int theme = 0; theme < numThemes; theme++)
+    for (u32 theme = 0; theme < numThemes; theme++)
         _m_musicCombo.SetItemData(_m_musicCombo.AddString(g_campaignMusicTraits[theme].m_track), theme);
-    int item;
+    i32 item;
     for (item = 0; _m_musicCombo.GetItemData(item) != _m_music; item++)
         ;
     _m_musicCombo.SetCurSel(item);

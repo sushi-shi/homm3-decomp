@@ -232,7 +232,7 @@ void blessings(hero* who)
     LegacyBonusResult r = {0};
     if (!emit(e,r))
         return;
-    long& gold = gpGame->player[who->playerOwner].resources[GOLD];
+    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
     if (gold <= INT_MAX-r.gold)
         gold += r.gold;
     if (r.mana && who->mana < who->GetMaxMana()) {

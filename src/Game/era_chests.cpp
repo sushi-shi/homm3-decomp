@@ -92,7 +92,7 @@ static bool grant(hero* who, const Chest& e, const ChestResult& r, int selection
 {
     const ChestReward& item = r.rewards[selection];
     int id = item.id, amount = item.amount;
-    long* resources = gpGame->player[who->playerOwner].resources;
+    i32* resources = gpGame->player[who->playerOwner].resources;
     int gold = r.gold;
     switch (item.kind) {
     case 1:

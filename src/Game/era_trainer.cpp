@@ -479,7 +479,7 @@ static bool place(const type_point& point,int kind,int subtype)
     gpGame->InsertObject(x0,y0,point.z,TAdventureObjectType(kind),subtype,data.extraInfo);
     if (kind==TOWN) {
         char name[32];
-        sprintf(name,"Settlement %lu",data.extraInfo+1);
+        sprintf(name,"Settlement %u",data.extraInfo+1);
         addTown(point,subtype,owner,name,0,1);
     }
     gpGame->SetupAdjacentMons();

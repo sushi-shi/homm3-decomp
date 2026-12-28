@@ -63,23 +63,23 @@ THero::TClassTraits* THero::s_akClassTraits = aHeroClassTraitsImp;
 THero::TSecondarySkillTraits* THero::s_akSecondarySkillTraits = aHeroSecondarySkillTraitsImp;
 
 // The count comes through readValue<long>.
-void THeroPrototype::TSecondarySkills::read(TRawIStream* pIStream, int version)
+void THeroPrototype::TSecondarySkills::read(TRawIStream* pIStream, i32 version)
 {
-    for (unsigned int count = readValue<long>(*pIStream); count > 0; count--) {
-        signed char skill;
-        signed char mastery;
+    for (u32 count = readValue<i32>(*pIStream); count > 0; count--) {
+        i8 skill;
+        i8 mastery;
         *pIStream >> skill;
         *pIStream >> mastery;
         insert(value_type(TSecondarySkill(skill), TSkillMastery(mastery)));
     }
 }
 
-void THeroPrototype::TSecondarySkills::write(TRawOStream* pOStream, int version) const
+void THeroPrototype::TSecondarySkills::write(TRawOStream* pOStream, i32 version) const
 {
-    *pOStream << static_cast<long>(size());
+    *pOStream << static_cast<i32>(size());
     for (const_iterator iter = begin(); iter != end(); ++iter) {
-        writeValue<signed char>(*pOStream, iter->first);
-        writeValue<signed char>(*pOStream, iter->second);
+        writeValue<i8>(*pOStream, iter->first);
+        writeValue<i8>(*pOStream, iter->second);
     }
 }
 
@@ -88,31 +88,31 @@ void THeroPrototype::TArtifactContainer::setSlot(TArtifactSlot slot, TArtifact a
     _m_aSlot[slot] = artifact;
 }
 
-void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version)
+void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, i32 version)
 {
-    int numSlots = kNumRoEArtifactSlots + (version >= MAP_FORMAT_FIFTH_MISC_SLOT ? 1 : 0);
-    for (int slot = 0; slot < numSlots; slot++) {
-        int artifact;
+    i32 numSlots = kNumRoEArtifactSlots + (version >= MAP_FORMAT_FIFTH_MISC_SLOT ? 1 : 0);
+    for (i32 slot = 0; slot < numSlots; slot++) {
+        i32 artifact;
         if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            short value;
+            i16 value;
             *pIStream >> value;
             artifact = value;
         } else {
-            signed char value;
+            i8 value;
             *pIStream >> value;
             artifact = value;
         }
         if (artifact != eArtifactNone)
             _m_aSlot[slot] = TArtifact(artifact);
     }
-    for (unsigned int count = readValue<short>(*pIStream); count > 0; count--) {
-        int artifact;
+    for (u32 count = readValue<i16>(*pIStream); count > 0; count--) {
+        i32 artifact;
         if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            short value;
+            i16 value;
             *pIStream >> value;
             artifact = value;
         } else {
-            signed char value;
+            i8 value;
             *pIStream >> value;
             artifact = value;
         }
@@ -120,48 +120,48 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
     }
 }
 
-void THeroPrototype::TArtifactContainer::write(TRawOStream* pOStream, int version) const
+void THeroPrototype::TArtifactContainer::write(TRawOStream* pOStream, i32 version) const
 {
-    int numSlots = kNumRoEArtifactSlots + (version >= GAME_VERSION_SOD ? 1 : 0);
-    for (int slot = 0; slot < numSlots; slot++) {
+    i32 numSlots = kNumRoEArtifactSlots + (version >= GAME_VERSION_SOD ? 1 : 0);
+    for (i32 slot = 0; slot < numSlots; slot++) {
         TArtifact artifact = _m_aSlot[slot];
         if (version >= GAME_VERSION_AB)
-            *pOStream << static_cast<short>(artifact);
+            *pOStream << static_cast<i16>(artifact);
         else
-            *pOStream << static_cast<signed char>(artifact);
+            *pOStream << static_cast<i8>(artifact);
     }
-    *pOStream << static_cast<short>(_m_backpack.size());
+    *pOStream << static_cast<i16>(_m_backpack.size());
     for (std::multiset<TArtifact>::const_iterator iter = _m_backpack.begin(); iter != _m_backpack.end(); ++iter) {
         if (version >= GAME_VERSION_AB)
-            *pOStream << static_cast<short>(*iter);
+            *pOStream << static_cast<i16>(*iter);
         else
-            *pOStream << static_cast<signed char>(*iter);
+            *pOStream << static_cast<i8>(*iter);
     }
 }
 
-void THeroPrototype::TSpells::read(TRawIStream* pIStream, int version)
+void THeroPrototype::TSpells::read(TRawIStream* pIStream, i32 version)
 {
     readBitset(pIStream, *this);
 }
 
-void THeroPrototype::TSpells::write(TRawOStream* pOStream, int version) const
+void THeroPrototype::TSpells::write(TRawOStream* pOStream, i32 version) const
 {
     writeBitset(pOStream, *this);
 }
 
-void THeroPrototype::TPrimarySkills::read(TRawIStream* pIStream, int version)
+void THeroPrototype::TPrimarySkills::read(TRawIStream* pIStream, i32 version)
 {
-    for (unsigned int i = 0; i < kNumPrimarySkills; i++) {
-        unsigned char value;
+    for (u32 i = 0; i < kNumPrimarySkills; i++) {
+        u8 value;
         *pIStream >> value;
         (*this)[i] = value;
     }
 }
 
-void THeroPrototype::TPrimarySkills::write(TRawOStream* pOStream, int version) const
+void THeroPrototype::TPrimarySkills::write(TRawOStream* pOStream, i32 version) const
 {
-    for (unsigned int i = 0; i < kNumPrimarySkills; i++)
-        *pOStream << static_cast<unsigned char>((*this)[i]);
+    for (u32 i = 0; i < kNumPrimarySkills; i++)
+        *pOStream << static_cast<u8>((*this)[i]);
 }
 
 void THeroPrototype::setName(const std::string& newName)
@@ -199,26 +199,26 @@ void THeroPrototype::setSpells(const TSpells& newSpells)
         _m_pImpl->m_spells = newSpells;
 }
 
-void THeroPrototype::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills)
+void THeroPrototype::setPrimarySkills(const TArray<u32, kNumPrimarySkills>& newPrimarySkills)
 {
-    const TArray<unsigned int, kNumPrimarySkills>& current = getPrimarySkills();
+    const TArray<u32, kNumPrimarySkills>& current = getPrimarySkills();
     if (!(newPrimarySkills == current))
         _m_pImpl->m_aPrimarySkill = newPrimarySkills;
 }
 
-void THeroPrototype::setSex(int newSex)
+void THeroPrototype::setSex(i32 newSex)
 {
     if (newSex != getSex())
         _m_pImpl->m_sex = newSex;
 }
 
-void THeroPrototype::setPortrait(int newPortrait)
+void THeroPrototype::setPortrait(i32 newPortrait)
 {
     if (newPortrait != getPortrait())
         _m_pImpl->m_portrait = newPortrait;
 }
 
-void THeroPrototype::setExperience(int newExperience)
+void THeroPrototype::setExperience(i32 newExperience)
 {
     if (newExperience != getExperience())
         _m_pImpl->m_experience = newExperience;
@@ -255,7 +255,7 @@ void initializeTraitsTable()
 {
     aHeroObjType.load("heroes.txt");
     assert(aHeroObjType.m_objectTypes.size() == kNumHeroClasses + 1);
-    for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
+    for (i32 heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
         aHeroClassTraitsImp[heroClass].m_name = akHeroClassTraits[heroClass].m_name;
     aHeroClassTraitsImp[kNumHeroClasses].m_name = kRandomStr;
     TResourcePtr<TTextResource> pBiographies(ResourceManager::GetText("HeroBios.txt"));
@@ -311,7 +311,7 @@ TBasicHero::TBasicHero(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TBasicHero::TBasicHero(const TObjectType& objType, TRawIStream* pIStream, int version)
+TBasicHero::TBasicHero(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TPlayableObject(objType, pIStream, version)
 {
 }
@@ -326,14 +326,14 @@ THeroPlaceholder::THeroPlaceholder(const TObjectType& objType, TPlayer owner)
 {
 }
 
-THeroPlaceholder::THeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, int version)
+THeroPlaceholder::THeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TBasicHero(objType, pIStream, version)
 {
-    unsigned char heroID;
+    u8 heroID;
     *pIStream >> heroID;
     _m_heroID = heroID != HERO_ID_NONE_BYTE ? THeroID(heroID) : eHeroNone;
     if (!hasHeroID()) {
-        signed char powerRank;
+        i8 powerRank;
         *pIStream >> powerRank;
         _m_powerRank = powerRank;
     }
@@ -349,7 +349,7 @@ void THeroPlaceholder::setHeroID(THeroID newHeroID)
     _m_heroID = newHeroID;
 }
 
-void THeroPlaceholder::setPowerRank(unsigned int newPowerRank)
+void THeroPlaceholder::setPowerRank(u32 newPowerRank)
 {
     _m_powerRank = newPowerRank;
 }
@@ -359,12 +359,12 @@ bool THeroPlaceholder::isCustomized() const
     return getHeroID() != eHeroNone || _m_powerRank != s_kMinPowerRank;
 }
 
-void THeroPlaceholder::write(TRawOStream* pOStream, int version) const
+void THeroPlaceholder::write(TRawOStream* pOStream, i32 version) const
 {
     TPlayableObject::write(pOStream, version);
-    *pOStream << static_cast<unsigned char>(_m_heroID);
+    *pOStream << static_cast<u8>(_m_heroID);
     if (getHeroID() == eHeroNone)
-        *pOStream << static_cast<signed char>(_m_powerRank);
+        *pOStream << static_cast<i8>(_m_powerRank);
 }
 
 void THero::initialize()
@@ -373,7 +373,7 @@ void THero::initialize()
     assert(kUnknownStr != NULL);
     initializeTraitsTable();
     InitializePrimarySkillTraitsTable();
-    for (unsigned int skill = 0; skill < kNumSecSkills; skill++)
+    for (u32 skill = 0; skill < kNumSecSkills; skill++)
         aHeroSecondarySkillTraitsImp[skill].m_name = akSSkillTraits[skill].m_name;
     InitializeSkillMasteryTraitsTable();
 }
@@ -391,15 +391,15 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 {
 }
 
-void THero::read(TRawIStream* pIStream, int version)
+void THero::read(TRawIStream* pIStream, i32 version)
 {
     if (version >= MAP_FORMAT_OBJECT_LINKS)
         TLinkableObject::read(pIStream, version);
     TPlayableObject::read(pIStream, version);
-    unsigned char heroID;
+    u8 heroID;
     *pIStream >> heroID;
     setStoredHeroID(heroID);
-    signed char flag;
+    i8 flag;
     *pIStream >> flag;
     _m_bCustomName = flag != 0;
     if (_m_bCustomName) {
@@ -411,14 +411,14 @@ void THero::read(TRawIStream* pIStream, int version)
         *pIStream >> flag;
         _m_bCustomExperience = flag != 0;
         if (_m_bCustomExperience) {
-            long experience = readValue<long>(*pIStream);
+            i32 experience = readValue<i32>(*pIStream);
             setExperience(experience);
         } else if (version == MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
             // Only format 23 keeps the experience field when the flag is clear.
-            readValue<long>(*pIStream);
+            readValue<i32>(*pIStream);
         }
     } else {
-        long experience = readValue<long>(*pIStream);
+        i32 experience = readValue<i32>(*pIStream);
         _m_bCustomExperience = experience != 0;
         if (_m_bCustomExperience)
             setExperience(experience);
@@ -426,7 +426,7 @@ void THero::read(TRawIStream* pIStream, int version)
     *pIStream >> flag;
     _m_bCustomPortrait = flag != 0;
     if (_m_bCustomPortrait) {
-        unsigned char portrait;
+        u8 portrait;
         *pIStream >> portrait;
         // Conflux heroes took the two RoE campaign slots. write() reverses the mapping.
         if (version < MAP_FORMAT_CONFLUX_PORTRAITS) {
@@ -445,14 +445,14 @@ void THero::read(TRawIStream* pIStream, int version)
     _m_bCustomArmy = flag != 0;
     if (_m_bCustomArmy)
         setArmy(TArmy(pIStream, version));
-    signed char bGroupedFormation;
+    i8 bGroupedFormation;
     *pIStream >> bGroupedFormation;
     setBGroupedFormation(bGroupedFormation != 0);
     *pIStream >> flag;
     _m_bCustomArtifacts = flag != 0;
     if (_m_bCustomArtifacts)
         setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
-    signed char patrolRadius;
+    i8 patrolRadius;
     *pIStream >> patrolRadius;
     setPatrol(patrolRadius);
     if (version >= MAP_FORMAT_HERO_PROFILE) {
@@ -463,7 +463,7 @@ void THero::read(TRawIStream* pIStream, int version)
             *pIStream >> biography;
             setBiography(biography);
         }
-        setSex(readValue<signed char>(*pIStream));
+        setSex(readValue<i8>(*pIStream));
         if (version >= MAP_FORMAT_HERO_SPELLS_AND_SKILLS) {
             *pIStream >> flag;
             _m_bCustomSpells = flag != 0;
@@ -473,9 +473,9 @@ void THero::read(TRawIStream* pIStream, int version)
                 setSpells(spells);
             }
         } else {
-            signed char spell;
+            i8 spell;
             *pIStream >> spell;
-            int startingSpell = spell;
+            i32 startingSpell = spell;
             _m_bCustomSpells = startingSpell != MAP_HERO_DEFAULT_SPELL;
             if (_m_bCustomSpells) {
                 std::bitset<kNumSpells> spells;
@@ -491,7 +491,7 @@ void THero::read(TRawIStream* pIStream, int version)
         if (_m_bCustomPrimarySkills)
             setPrimarySkills(THeroPrototype::TPrimarySkills(pIStream, version));
     }
-    signed char aReserved[kNumHeroReserved];
+    i8 aReserved[kNumHeroReserved];
     *pIStream >> aReserved;
 }
 
@@ -500,7 +500,7 @@ void THero::setName(const std::string& newName)
     _m_name = newName;
 }
 
-void THero::setPortrait(int newPortrait)
+void THero::setPortrait(i32 newPortrait)
 {
     _m_portrait = newPortrait;
 }
@@ -530,18 +530,18 @@ void THero::setSpells(const std::bitset<kNumSpells>& newSpells)
     _m_spells = newSpells;
 }
 
-void THero::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills)
+void THero::setPrimarySkills(const TArray<u32, kNumPrimarySkills>& newPrimarySkills)
 {
     _m_aPrimarySkill = newPrimarySkills;
 }
 
-void THero::setExperience(int newExperience)
+void THero::setExperience(i32 newExperience)
 {
     assert(newExperience >= 0 && newExperience <= s_kMaxExperience);
     _m_experience = newExperience;
 }
 
-void THero::setSex(int newSex)
+void THero::setSex(i32 newSex)
 {
     _m_sex = newSex;
 }
@@ -578,7 +578,7 @@ bool THero::getBHasArtifact(TArtifact whichArtifact) const
     if (!_m_bCustomArtifacts)
         return false;
     const THeroPrototype::TArtifactContainer& artifacts = getArtifacts();
-    for (unsigned int slot = 0; slot < kNumArtifactSlots; slot++)
+    for (u32 slot = 0; slot < kNumArtifactSlots; slot++)
         if (artifacts.getSlot(TArtifactSlot(slot)) == whichArtifact)
             return true;
     const std::multiset<TArtifact>& backpack = artifacts.getBackpack();
@@ -593,78 +593,78 @@ bool THero::isCustomized() const
            || _m_patrolRadius != MAP_HERO_NO_PATROL || _m_sex != MAP_HERO_DEFAULT_SEX;
 }
 
-void THero::write(TRawOStream* pOStream, int version) const
+void THero::write(TRawOStream* pOStream, i32 version) const
 {
     if (version >= GAME_VERSION_AB)
         TLinkableObject::write(pOStream, version);
     TPlayableObject::write(pOStream, version);
     *pOStream << getStoredHeroID();
-    *pOStream << static_cast<signed char>(_m_bCustomName);
+    *pOStream << static_cast<i8>(_m_bCustomName);
     if (_m_bCustomName)
         *pOStream << _m_name;
     if (version >= GAME_VERSION_SOD) {
-        *pOStream << static_cast<signed char>(_m_bCustomExperience);
+        *pOStream << static_cast<i8>(_m_bCustomExperience);
         if (_m_bCustomExperience)
-            *pOStream << static_cast<long>(_m_experience);
+            *pOStream << static_cast<i32>(_m_experience);
     } else {
-        int experience;
+        i32 experience;
         if (_m_bCustomExperience)
             experience = _m_experience;
         else
             experience = 0;
-        *pOStream << static_cast<long>(experience);
+        *pOStream << static_cast<i32>(experience);
     }
-    *pOStream << static_cast<signed char>(_m_bCustomPortrait);
+    *pOStream << static_cast<i8>(_m_bCustomPortrait);
     if (_m_bCustomPortrait) {
-        int portrait = _m_portrait;
+        i32 portrait = _m_portrait;
         if (version == GAME_VERSION_ROE) {
             if (portrait == eHeroCatherine)
                 portrait = ROE_CATHERINE_ID;
             else if (portrait == GENERAL_KENDAL_PORTRAIT)
                 portrait = ROE_SECOND_SPECIAL_ID;
         }
-        *pOStream << static_cast<unsigned char>(portrait);
+        *pOStream << static_cast<u8>(portrait);
     }
-    *pOStream << static_cast<signed char>(_m_bCustomSecondarySkills);
+    *pOStream << static_cast<i8>(_m_bCustomSecondarySkills);
     if (_m_bCustomSecondarySkills)
         _m_secondarySkills.write(pOStream, version);
-    *pOStream << static_cast<signed char>(_m_bCustomArmy);
+    *pOStream << static_cast<i8>(_m_bCustomArmy);
     if (_m_bCustomArmy)
         _m_army.write(pOStream, version);
-    *pOStream << static_cast<signed char>(_m_bGroupedFormation);
-    *pOStream << static_cast<signed char>(_m_bCustomArtifacts);
+    *pOStream << static_cast<i8>(_m_bGroupedFormation);
+    *pOStream << static_cast<i8>(_m_bCustomArtifacts);
     if (_m_bCustomArtifacts)
         _m_artifacts.write(pOStream, version);
-    *pOStream << static_cast<signed char>(getPatrol());
+    *pOStream << static_cast<i8>(getPatrol());
     if (version >= GAME_VERSION_AB) {
-        *pOStream << static_cast<signed char>(_m_bCustomBiography);
+        *pOStream << static_cast<i8>(_m_bCustomBiography);
         if (_m_bCustomBiography)
             *pOStream << _m_biography;
-        *pOStream << static_cast<signed char>(_m_sex);
+        *pOStream << static_cast<i8>(_m_sex);
         if (version >= GAME_VERSION_SOD) {
-            *pOStream << static_cast<signed char>(_m_bCustomSpells);
+            *pOStream << static_cast<i8>(_m_bCustomSpells);
             if (_m_bCustomSpells)
                 writeBitset(pOStream, _m_spells);
         } else if (_m_bCustomSpells) {
             if (_m_spells.none()) {
-                *pOStream << static_cast<signed char>(eSpellNone);
+                *pOStream << static_cast<i8>(eSpellNone);
             } else {
-                unsigned int spell = 0;
+                u32 spell = 0;
                 while (!_m_spells.test(spell))
                     spell++;
-                *pOStream << static_cast<signed char>(spell);
+                *pOStream << static_cast<i8>(spell);
             }
         } else {
-            *pOStream << static_cast<signed char>(MAP_HERO_DEFAULT_SPELL);
+            *pOStream << static_cast<i8>(MAP_HERO_DEFAULT_SPELL);
         }
     }
     if (version >= GAME_VERSION_SOD) {
-        *pOStream << static_cast<signed char>(_m_bCustomPrimarySkills);
+        *pOStream << static_cast<i8>(_m_bCustomPrimarySkills);
         if (_m_bCustomPrimarySkills)
-            for (unsigned int i = 0; i < kNumPrimarySkills; i++)
-                *pOStream << static_cast<unsigned char>(_m_aPrimarySkill[i]);
+            for (u32 i = 0; i < kNumPrimarySkills; i++)
+                *pOStream << static_cast<u8>(_m_aPrimarySkill[i]);
     }
-    signed char aReserved[kNumHeroReserved];
+    i8 aReserved[kNumHeroReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -686,18 +686,18 @@ TRandomHero::TRandomHero(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TRandomHero::TRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version)
+TRandomHero::TRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), THero(objType, ePlayerNone)
 {
     read(pIStream, version);
 }
 
 // A random hero has no stored id to take.
-void TRandomHero::setStoredHeroID(unsigned char heroID)
+void TRandomHero::setStoredHeroID(u8 heroID)
 {
 }
 
-unsigned char TRandomHero::getStoredHeroID() const
+u8 TRandomHero::getStoredHeroID() const
 {
     return HERO_ID_NONE_BYTE;
 }
@@ -717,12 +717,12 @@ THeroID TIdentifiedHero::getHeroID() const
     return _m_heroID;
 }
 
-void TIdentifiedHero::setStoredHeroID(unsigned char heroID)
+void TIdentifiedHero::setStoredHeroID(u8 heroID)
 {
     setHeroID(THeroID(heroID));
 }
 
-unsigned char TIdentifiedHero::getStoredHeroID() const
+u8 TIdentifiedHero::getStoredHeroID() const
 {
     return _m_heroID;
 }
@@ -733,7 +733,7 @@ TNonRandomHero::TNonRandomHero(const TObjectType& objType, TPlayer owner, THeroI
     setPortrait(*getClassTraits().m_heroes.begin());
 }
 
-TNonRandomHero::TNonRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version)
+TNonRandomHero::TNonRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TIdentifiedHero(objType)
 {
     read(pIStream, version);
@@ -756,7 +756,7 @@ TPrison::TPrison(const TObjectType& objType, THeroID heroID)
 {
 }
 
-TPrison::TPrison(const TObjectType& objType, TRawIStream* pIStream, int version)
+TPrison::TPrison(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TIdentifiedHero(objType)
 {
     read(pIStream, version);

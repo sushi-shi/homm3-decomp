@@ -83,12 +83,12 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
     newButton->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(newButton);
 
-    int xStep;
-    int x;
-    int y;
-    int width;
-    int height;
-    int i;
+    i32 xStep;
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+    i32 i;
 
     x = 0x6b;
     y = 60;
@@ -96,13 +96,13 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
     height = STACK_ICON_HEIGHT;
     xStep = 0x4c;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        int id = CREATURE_PORTRAIT_1_ID + i;
-        int num_id = CREATURE_NUM_1_ID + i;
-        int gold_icon_id = GOLD_ICON_1_ID + i;
-        int gold_cost_id = GOLD_COST_1_ID + i;
-        int res_icon_id = RES_ICON_1_ID + i;
-        int resCostId = RES_COST_1_ID + i;
-        int numY = y + height - caligFont->fs.height;
+        i32 id = CREATURE_PORTRAIT_1_ID + i;
+        i32 num_id = CREATURE_NUM_1_ID + i;
+        i32 gold_icon_id = GOLD_ICON_1_ID + i;
+        i32 gold_cost_id = GOLD_COST_1_ID + i;
+        i32 res_icon_id = RES_ICON_1_ID + i;
+        i32 resCostId = RES_COST_1_ID + i;
+        i32 numY = y + height - caligFont->fs.height;
 
         Widgets.push_back(new iconWidget(
             x, y, width, height, id,
@@ -134,8 +134,8 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
     height = 20;
     xStep = 0x4c;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        int iconId = TOTAL_RES_ICON_1_ID + i;
-        int costId = TOTAL_RES_COST_1_ID + i;
+        i32 iconId = TOTAL_RES_ICON_1_ID + i;
+        i32 costId = TOTAL_RES_COST_1_ID + i;
         Widgets.push_back(new iconWidget(
             x, y, width, height, iconId,
             "smalres.def", i));
@@ -152,7 +152,7 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
     height = 29;
     xStep = 0x4c;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        int buttonId = UPGRADE_BUTTON_1_ID + i;
+        i32 buttonId = UPGRADE_BUTTON_1_ID + i;
         newButton = new button(
             x, y, width, height, buttonId,
             g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE]);
@@ -167,7 +167,7 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -180,13 +180,13 @@ THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
 THillFortWindow::~THillFortWindow()
 {
     g_hillFortView = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
 // Never called.
 // The handler switches on widget IDs directly.
-int THillFortWindow::convertID2HelpID(int id) const
+i32 THillFortWindow::convertID2HelpID(i32 id) const
 {
     if (id < BACKGROUND_ID || id > UPGRADE_BUTTON_7_ID)
         return -1;
@@ -199,9 +199,9 @@ void THillFortWindow::DoModal()
     gpWindowManager->DoDialog(this, HillFortWindowHandler);
 }
 
-bool CanAfford(const long cost[], const long playerRes[])
+bool CanAfford(const i32 cost[], const i32 playerRes[])
 {
-    for (int i = 0; i < NUM_RESOURCES; i++) {
+    for (i32 i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > playerRes[i])
             return false;
     }
@@ -211,7 +211,7 @@ bool CanAfford(const long cost[], const long playerRes[])
 void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 {
     message msg;
-    int i;
+    i32 i;
     hero* currHero = gpGame->GetCurrHero();
 
     bool upgrade_all_valid = false;
@@ -226,7 +226,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-        int percent = 100;
+        i32 percent = 100;
         s.m_upgrade = TCreatureType(m_visit ? m_visit->target(currHero, s.m_type, true, percent)
                                            : Era::hillFort(s.m_type));
         s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
@@ -244,32 +244,32 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                                  s.m_upgrade,
                                  s.m_count, s.m_cost);
                 float rate = m_visit ? percent / 100.0f : Era::hillRate(currHero, s.m_level);
-                s.m_cost[GOLD] = static_cast<int>(s.m_cost[GOLD] * rate);
+                s.m_cost[GOLD] = static_cast<i32>(s.m_cost[GOLD] * rate);
                 totalCost[GOLD] += s.m_cost[GOLD];
-                for (int r = 0; r < GOLD; r++) {
+                for (i32 r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {
                         totalCost[r] += s.m_cost[r];
                         s.m_resourceIndex = r;
                     }
                 }
-                sprintf(s.m_goldCost, "%ld", s.m_cost[GOLD]);
+                sprintf(s.m_goldCost, "%d", s.m_cost[GOLD]);
                 if (s.m_resourceIndex == -1)
                     sprintf(s.m_resourceCost, "");
                 else
-                    sprintf(s.m_resourceCost, "%ld",
+                    sprintf(s.m_resourceCost, "%d",
                             s.m_cost[s.m_resourceIndex]);
             }
         } else {
             strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_UPGRADE_NOT_AVAILABLE]);
         }
 
-        int portraitId = CREATURE_PORTRAIT_1_ID + i;
-        int num_id = CREATURE_NUM_1_ID + i;
-        int gold_icon_id = GOLD_ICON_1_ID + i;
-        int gold_cost_id = GOLD_COST_1_ID + i;
-        int res_icon_id = RES_ICON_1_ID + i;
-        int res_cost_id = RES_COST_1_ID + i;
-        int button_id = UPGRADE_BUTTON_1_ID + i;
+        i32 portraitId = CREATURE_PORTRAIT_1_ID + i;
+        i32 num_id = CREATURE_NUM_1_ID + i;
+        i32 gold_icon_id = GOLD_ICON_1_ID + i;
+        i32 gold_cost_id = GOLD_COST_1_ID + i;
+        i32 res_icon_id = RES_ICON_1_ID + i;
+        i32 res_cost_id = RES_COST_1_ID + i;
+        i32 button_id = UPGRADE_BUTTON_1_ID + i;
 
         if (s.m_type != eCreatureNone && s.m_count > 0) {
             msg.id = MESSAGE_WIDGET;
@@ -281,13 +281,13 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = num_id;
-            msg.extra = reinterpret_cast<int>(s.m_countText);
+            msg.extra = reinterpret_cast<intptr_t>(s.m_countText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gold_cost_id;
-            msg.extra = reinterpret_cast<int>(s.m_goldCost);
+            msg.extra = reinterpret_cast<intptr_t>(s.m_goldCost);
             BroadcastMessage(msg);
 
             if (s.m_resourceIndex == -1) {
@@ -306,7 +306,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = res_cost_id;
-                msg.extra = reinterpret_cast<int>(s.m_resourceCost);
+                msg.extra = reinterpret_cast<intptr_t>(s.m_resourceCost);
                 BroadcastMessage(msg);
             }
 
@@ -321,7 +321,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
             msg.codeY = button_id;
-            msg.extra = reinterpret_cast<int>(g_upgradeIconNames[s.m_state]);
+            msg.extra = reinterpret_cast<intptr_t>(g_upgradeIconNames[s.m_state]);
             BroadcastMessage(msg);
         } else {
 #if HOMM3_FIX_BUGS
@@ -362,22 +362,22 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     }
 
     for (i = 0; i < NUM_RESOURCES; i++) {
-        int iconID = TOTAL_RES_ICON_1_ID + i;
-        int totalID = TOTAL_RES_COST_1_ID + i;
+        i32 iconID = TOTAL_RES_ICON_1_ID + i;
+        i32 totalID = TOTAL_RES_COST_1_ID + i;
         char totalCostText[10];
         if (totalCost[i] > 0) {
-            sprintf(totalCostText, "%ld", totalCost[i]);
+            sprintf(totalCostText, "%d", totalCost[i]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.extra = reinterpret_cast<int>(totalCostText);
+            msg.extra = reinterpret_cast<intptr_t>(totalCostText);
             BroadcastMessage(msg);
         } else {
             strcpy(totalCostText, "");
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
-            msg.extra = reinterpret_cast<int>(totalCostText);
+            msg.extra = reinterpret_cast<intptr_t>(totalCostText);
             BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -398,11 +398,11 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
-    msg.extra = reinterpret_cast<int>(g_upgradeAllIconNames[UpgradeAllButtonState]);
+    msg.extra = reinterpret_cast<intptr_t>(g_upgradeAllIconNames[UpgradeAllButtonState]);
     BroadcastMessage(msg);
 }
 
-void THillFortWindow::UpgradeSlot(int which, bool show_message)
+void THillFortWindow::UpgradeSlot(i32 which, bool show_message)
 {
     switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
@@ -423,7 +423,7 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
             TCreatureType upgraded =
                 slot[which].m_upgrade;
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
-            for (int i = 0; i < NUM_RESOURCES; i++)
+            for (i32 i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];
         }
         break;
@@ -442,7 +442,7 @@ void THillFortWindow::UpgradeAll()
                      NORMAL_DIALOG_DEFAULT);
         break;
     case UPGRADE_STATE_AFFORDABLE:
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
+        for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             UpgradeSlot(i, false);
         break;
     }
@@ -498,9 +498,9 @@ void THillFortWindow::HandleClick(message& msg)
     }
 }
 
-int THillFortWindow::HillFortWindowHandler(message& msg)
+i32 THillFortWindow::HillFortWindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     bool closeWindow = false;
     PollSound();
@@ -544,7 +544,7 @@ int THillFortWindow::HillFortWindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_hillFortView->findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = g_hillFortView->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
             gpMouseManager->SetPointer(
@@ -555,11 +555,11 @@ int THillFortWindow::HillFortWindowHandler(message& msg)
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                         gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 break;
 
             case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-                msg.extra = reinterpret_cast<int>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
+                msg.extra = reinterpret_cast<intptr_t>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
                 break;
 
             case THillFortWindow::CREATURE_PORTRAIT_1_ID:
@@ -571,7 +571,7 @@ int THillFortWindow::HillFortWindowHandler(message& msg)
             case THillFortWindow::CREATURE_PORTRAIT_7_ID: {
                 TCreatureType creature = g_hillFortView->GetCreatureType(
                     hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID);
-                msg.extra = reinterpret_cast<int>(
+                msg.extra = reinterpret_cast<intptr_t>(
                     akCreatureTypeTraits[creature].m_plural_name);
                 break;
             }
@@ -587,14 +587,14 @@ int THillFortWindow::HillFortWindowHandler(message& msg)
                     hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 break;
             }
 
             default:
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
-                msg.extra = reinterpret_cast<int>("");
+                msg.extra = reinterpret_cast<intptr_t>("");
                 break;
             }
 

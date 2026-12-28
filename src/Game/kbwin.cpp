@@ -22,11 +22,11 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
+static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine);
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
-static void SetMenus(HMENU menu, int enabled);
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
+static void SetMenus(HMENU menu, i32 enabled);
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
@@ -34,7 +34,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 #ifdef _DEBUG
     // Debug only.
     // Report memory leaks when the game exits.
-    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    i32 tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
     tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
     _CrtSetDbgFlag(tmpFlag);
 #endif
@@ -77,14 +77,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     return 0;
 }
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
+static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine)
 {
     WNDCLASSA cls;
     if (!hPrev) {
         cls.hCursor = NULL;
         cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
         cls.lpszMenuName = NULL;
-        cls.lpszClassName = g_windowClassName;
+        cls.lpszClassName = szAppName;
         cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
         cls.hInstance = hInst;
         cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
@@ -96,15 +96,15 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     }
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
-    strcat(g_windowTitle, "  ");
+    strcat(szTitle, "  ");
     {
         char path[352];
         GetModuleFileNameA(NULL, path, sizeof(path) - 1);
         TFileVersionInfo versionInfo(path);
         std::string version;
         if (versionInfo.GetProductVersion(&version))
-            strcat(g_windowTitle, version.c_str());
-        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
+            strcat(szTitle, version.c_str());
+        strcat(szTitle, " " __DATE__ " " __TIME__);
     }
 #endif
     DWORD windowStyle;
@@ -122,7 +122,7 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     rectWind.right = SCREEN_WIDTH;
     rectWind.bottom = SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
+    hwndApp = CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
@@ -143,7 +143,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             GdiSetBatchLimit(1);
             return 0;
         case WM_SYSKEYDOWN:
-            if ((lParam & (1L << 29)) && Era::altShortcut(wParam) &&
+            if ((lParam & (1 << 29)) && Era::altShortcut(wParam) &&
                 KeyboardMessageHandler(hwnd, WM_KEYDOWN, wParam, lParam) == 0)
                 return 0;
             break;
@@ -168,6 +168,9 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 if (gbForegroundApp) {
                     if (bWasInactive) {
                         g_musicWasPlaying = false;
+                        // Retail bug: this plays the last track even if the
+                        // game had stopped the music before the player
+                        // switched away. g_musicWasPlaying is not used.
                         gpSoundManager->ResumeStream();
                         gpSoundManager->ResumeSamples();
                         if (!gbRemoteOn)
@@ -274,14 +277,14 @@ void Process1WindowsMessage()
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
 LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    int command;
+    i32 command;
 
     command = LOWORD(wParam);
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
             DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)appAbout, 0);
+                (DLGPROC)AppAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
@@ -303,7 +306,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
 {
     switch (message) {
         case WM_INITDIALOG:
@@ -341,7 +344,7 @@ void KBChangeMenu(HMENU newMenu)
     }
 }
 
-void SetNoDialogMenus(int bEnabled)
+void SetNoDialogMenus(i32 bEnabled)
 {
     if (gbNoDialogMenusOn && !bEnabled)
         return;
@@ -353,19 +356,19 @@ void SetNoDialogMenus(int bEnabled)
     SetMenus(hmnuApp, bEnabled);
 }
 
-static void SetMenus(HMENU menu, int enabled)
+static void SetMenus(HMENU menu, i32 enabled)
 {
-    int index;
-    unsigned int statusIndex;
-    unsigned int commandId;
-    int count;
-    int changeItem;
-    unsigned int matchedIndex;
+    i32 index;
+    u32 statusIndex;
+    u32 commandId;
+    i32 count;
+    i32 changeItem;
+    u32 matchedIndex;
 
     count = GetMenuItemCount(menu);
     for (index = 0; index < count; index++) {
         commandId = GetMenuItemID(menu, index);
-        if (commandId == static_cast<unsigned int>(-1)) {
+        if (commandId == static_cast<u32>(-1)) {
             SetMenus(GetSubMenu(menu, index), enabled);
             changeItem = 0;
         } else {
@@ -376,14 +379,14 @@ static void SetMenus(HMENU menu, int enabled)
                 matchedIndex = 0;
                 for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
                      statusIndex++) {
-                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                    if (gsMenuEnableStatus[statusIndex].m_command == commandId) {
                         matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {
@@ -392,12 +395,12 @@ static void SetMenus(HMENU menu, int enabled)
     }
 }
 
-unsigned long GameTime::Get()
+u32 GameTime::Get()
 {
     return timeGetTime();
 }
 
-void GameTime::DelayTil(unsigned long time)
+void GameTime::DelayTil(u32 time)
 {
     while (!GameTime::IsPast(time)) {
         Process1WindowsMessage();
@@ -405,7 +408,7 @@ void GameTime::DelayTil(unsigned long time)
     }
 }
 
-void GameTime::Delay(int interval)
+void GameTime::Delay(i32 interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
 }
@@ -433,16 +436,16 @@ bool bInShutDown = false;
 bool bWasInactive = false;
 
 // The class and the single-instance event share a name.
-char g_windowClassName[] = "Heroes III";
+char szAppName[] = "Heroes III";
 
 // The title has room for the version and build time in a debug build.
-char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
+char szTitle[MAX_PATH] = "Heroes of Might and Magic III";
 
 HANDLE gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.
-long lLastCycleColorsTickCount = 0;
+i32 lLastCycleColorsTickCount = 0;
 
 char gcCommandLine[61];
 
@@ -452,19 +455,19 @@ RECT rcTemp;
 
 // Unused. Neither
 // temporary coordinate is used.
-int iTempX;
+i32 iTempX;
 
-int iTempY;
+i32 iTempY;
 
 // Never read. Deactivation
 // records whether music was playing. Reactivation resumes the
 // stream without testing this flag.
 bool g_musicWasPlaying = false;
 
-int gbNoDialogMenusOn = 0;
+i32 gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
-SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
+SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },

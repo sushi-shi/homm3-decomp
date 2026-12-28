@@ -5,6 +5,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "Editor/GameResource.h"
 #include "Editor/resource.h"
 
@@ -14,7 +15,7 @@ class TAbandonedMinePropsDlg : public CDialog {
 public:
     TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pMine);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
@@ -34,11 +35,11 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    void _onResourceCheck(unsigned int type);
+    void _onResourceCheck(u32 type);
 
     TAbandonedMine* _m_pMine;
     bool _m_bModified;
-    unsigned int _m_numPotentialResources;
+    u32 _m_numPotentialResources;
     std::bitset<kNumGameResourceTypes> _m_abPotentialResource;
     CButton _m_aResourceCheck[kNumGameResourceTypes];
 };
