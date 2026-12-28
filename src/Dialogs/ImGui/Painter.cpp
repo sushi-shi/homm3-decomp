@@ -78,6 +78,7 @@ public:
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
+        m_browser = Browser::around();
         showWindow(size, room);
         // A picture that nobody sees need not wait for a screen.
         if (isOnScreen())
@@ -87,7 +88,6 @@ public:
         ImGui_ImplSDL3_InitForSDLRenderer(m_window, m_renderer);
         ImGui_ImplSDLRenderer3_Init(m_renderer);
         m_controls = std::make_unique<ControlPainter>(m_renderer);
-        m_browser = Browser::around();
         // The font answers questions about widths after the first picture.
         beginPicture();
         ImGui::EndFrame();
@@ -333,6 +333,12 @@ private:
 
     void showWindow(const WindowSize& wanted, const Rect& room)
     {
+        if (m_browser) {
+            // SDL has made it as large as the page.
+            SDL_ShowWindow(m_window);
+            takeSize();
+            return;
+        }
         fit(wanted, room);
         if (wanted.maximized)
             SDL_MaximizeWindow(m_window);
@@ -391,6 +397,15 @@ private:
         }
     }
 
+    void takeSize()
+    {
+        int width = 0;
+        int height = 0;
+        SDL_GetWindowSize(m_window, &width, &height);
+        m_size.width = static_cast<i32>(std::lround(static_cast<float>(width) / g_scale));
+        m_size.height = static_cast<i32>(std::lround(static_cast<float>(height) / g_scale));
+    }
+
     // SDL's own drivers show nothing to anybody.
     static bool isOnScreen()
     {
@@ -428,10 +443,8 @@ private:
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
         const bool maximized = (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0;
-        if (event.type == SDL_EVENT_WINDOW_RESIZED && !maximized) {
-            m_size.width = static_cast<i32>(std::lround(static_cast<float>(event.window.data1) / g_scale));
-            m_size.height = static_cast<i32>(std::lround(static_cast<float>(event.window.data2) / g_scale));
-        }
+        if (event.type == SDL_EVENT_WINDOW_RESIZED && !maximized)
+            takeSize();
         if (event.type == SDL_EVENT_WINDOW_MOVED && !maximized)
             m_size.place = Point{ event.window.data1, event.window.data2 };
         if (event.type == SDL_EVENT_CLIPBOARD_UPDATE) {

@@ -4,7 +4,7 @@
 //
 //     node web/test/editor-test.mjs --editor map --page DIR --data HOMM3_DATA
 //         --chromium PATH --steps tests/editor/pages --work DIR
-//         [--reference LINUX_GAMEPLAY_DIR] [--python python3] [--only steps,page,together]
+//         [--reference LINUX_GAMEPLAY_DIR] [--python python3] [--only steps,page,size,together]
 //
 // 1. steps: a player's steps of map.steps or campaign.steps, by the mouse and the
 //    keys of the browser. The Linux build's test (editor_page_map) plays the same
@@ -14,7 +14,8 @@
 // 2. page: what a page has of its own: the unsaved changes when it is left, a file
 //    from the computer and one to it, the clipboard, the settings and the
 //    autosave at the next visit, and a chosen folder instead of packaged data.
-// 3. together, with the map editor only: both editors and two map editors in two
+// 3. size: the picture has the size of the page, at the start and later.
+// 4. together, with the map editor only: both editors and two map editors in two
 //    tabs share the player's folder.
 //
 // --reference names the Linux build's tests/gameplay folder, beside which the
@@ -133,7 +134,8 @@ class Player {
     await this.session.send('Page.setInterceptFileChooserDialog', { enabled: true });
     const chosen = new Promise((resolve) => { this.session.on('Page.fileChooserOpened', resolve); });
     await this.click(...kComputerButton);
-    const { backendNodeId } = await chosen;
+    const late = sleep(30 * 1000).then(() => { throw new Error('the button for a file of the computer does nothing'); });
+    const { backendNodeId } = await Promise.race([chosen, late]);
     await this.session.send('DOM.setFileInputFiles', { backendNodeId, files: [file] });
     await this.session.send('Page.setInterceptFileChooserDialog', { enabled: false });
     await this.settle(20);
@@ -453,6 +455,31 @@ async function autosaveTest({ session, address, base }, player, check, change) {
   check(/^"Autosave"=dword:00000001/m.test(kept['registry.reg'].toString('latin1')), 'the options are kept');
 }
 
+// The picture has a pixel for every pixel of the page, whatever its size.
+async function sizeTest(context) {
+  const { session, base, address, failures } = context;
+  const pixels = `(() => { const { width, height, clientWidth, clientHeight } = document.getElementById('canvas');
+    return [width, height, clientWidth, clientHeight].join(' '); })()`;
+  const check = async (width, height, what) => {
+    const right = [width, height, width, height].join(' ');
+    const passed = await until(session, `${pixels} === '${right}'`);
+    log(`size: ${width} by ${height}, ${what}: ${passed ? 'yes' : await session.evaluate(pixels)}`);
+    if (!passed) failures.push(`size: the picture does not fit a page of ${width} by ${height}, ${what}`);
+  };
+  const resize = (width, height) => session.send('Emulation.setDeviceMetricsOverride',
+    { width, height, deviceScaleFactor: 1, mobile: false });
+  await leave(session, 'about:blank');
+  await forget(session, base);
+  await resize(1360, 980);
+  await open(session, address);
+  await sleep(1000);
+  await check(1360, 980, 'at the start');
+  await resize(1040, 780);
+  await check(1040, 780, 'later');
+  await leave(session, 'about:blank');
+  await resize(kWidth, kHeight);
+}
+
 // Two tabs: each sees what the other saves, and neither takes it away.
 async function togetherTest(context) {
   const { session, base, address, option, work, failures, root, attach } = context;
@@ -497,7 +524,7 @@ async function togetherTest(context) {
 }
 
 async function main() {
-  const option = options({ only: 'steps,page,together' });
+  const option = options({ only: 'steps,page,size,together' });
   if (!option.data || !existsSync(option.data)) {
     console.log('skipped: HOMM3_DATA does not name an installed game');
     return 0;
@@ -556,6 +583,7 @@ async function main() {
       await stepsTest(context, '');
     }
     if (only.includes('page')) await pageTest(context);
+    if (only.includes('size')) await sizeTest(context);
     if (only.includes('together') && option.editor === 'map') await togetherTest(context);
   } finally {
     browser.kill();
