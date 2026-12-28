@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "Es kann nur Einen geben"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Um die Häufigkeit der Kriege zwischen den verschiedenen Nationen zu reduzieren, hat der Herrscher eine kleine Region zur Verfügung gestellt, die als Schlachtplatz für sich streitende Lords dient. Euer Schloß ist schon fertiggestellt, so daß Ihr Euch auf Eure Gegner konzentrieren solltet."
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "Das Duell hat begonnen und endet erst, wenn nur noch einer übrig ist. Es gehört zum Kampfritual dieser Region, daß Ihr ausreichend Vorräte habt, mit denen Ihr Krieg führen könnt."
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Ihr müßt auf die Eingeborenen aufpassen, die Euch und Euren Gegner davon abhalten wollen, zu gewinnen!"

@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "Závod o Ardintinny"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Ty a čtyři další vládci prahnete po Medailové zátoce, jež je výnosnou obchodní cestou. Jako první musíš obsadit město Ardintinny, které zátoku ovládá. Na tento úkol máš pouze 6 měsíců."
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "Do podzemí vedou dvě brány."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "Pouze z ostrova dosažitelného jen monolitem vede cesta do Ardintinn."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Konec cesty"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Zahřál jsi zmrzlou stařenku a ona ti z vděčnosti žehná štěstím do tvé další bitvy."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Pozor! V okolí se něco děje!"
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "To, že jste tak daleko od domova, je důvodem, že tvé družině se stýská po rodinách."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Náhle se odněkud zjevila skupina loupežníků a obrala tě o zlato a drahokamy!"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Ztratil jsi svoji králičí packu, kterou nosíš pro štěstí!"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Táboříš nad starým pohřebištěm. Vzal sis koně a kontroluješ hlídky. Protože jsi koňskými kopytami znesvětil toto místo, tvým oddílům klesla morálka."
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "Pozor na mělčiny!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Zrovna před sebou vidíš podivuhodnou kouli. Vyzařuje takovou sílu, že cítíš nutkání ji prozkoumat. Bohužel je hlídaná pěti archanděly, kteří ji používají jako míč v jakési hře. Chceš s nimi o kouli bojovat?"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Tvůj mistr pořád říkal: \"Před vstupem do neznámých oblasti je moudré být dobře připravený na možnost nenadálého boje.\" Poučil ses z vlastních zkušenosti, že měl pravdu. V každém případě radši dvakrát zkontroluješ svoji družinu."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Mistr ti vždy říkal: \"Pokud cestuješ po neznámé zemi, musíš být vždy ve střehu.\" Měl takový zlozvyk, že měl vždy pravdu. Bude možná moudré radši dvakrát zkontrolovat připravenost tvých oddílů."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Tvůj starý mistr měl rčení: \"Nejlepší cestování je s dobře připravenými vojenskými oddíly. Nepřipíšete si žádnou vítěznou bitvu, pokud prohrajete válku kvůli tomu, že neumíte předvídat.\" Teď je nejvhodnější doba poslechnout moudrá mistrova slova a dvakrát zkontrolovat svoji družinu."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Vše, co ti o životě řekl tvůj otec, bylo: \"Do neznáma jdi připravený.\" Byl vždy připravený na nepředvídané. I proto byl jeho život dlouhý a prospěšný. Bylo by vhodné poslechnout teď jeho slova."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Tvůj mistr pořád říkal: \"Před vstupem do neznámých oblasti je moudré být dobře připravený na možnost nenadálého boje.\" Poučil ses z vlastních zkušenosti, že měl pravdu. V každém případě radši dvakrát zkontroluješ svoji družinu."
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Tvé oddíly postrádají sluneční světlo ve volné přírodě. Ztratily naději, že se ještě někdy dostanou na povrch země."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Tvé oddíly začaly postrádat denní světlo a ztratily naději."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "Lid Ardintinn se vzbouřil a pověsil lorda Thormise. Tak získal pod svoji kontrolu veškeré bohatství Medailové zátoky, která byla prohlášena za nezávislý stát. Král Magdor vydal dekret, že ten, kdo město dobude zpátky, může ovládat celou Medailovou zátoku."
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "Ty a další čtyři vládci soupeříte, komu se povede dobýt Ardintinny jako prvnímu. Podle tvých zvědů jsou Ardintinny obklopené vysokými horami a neprostupnými lesy."
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Tví rádcové předpokládají, že svoji zemi prozkoumáš rychle. Nedávné povstání a s tím související problémy způsobily, že výnos z dolů rapidně poklesl. Měl bys někoho pověřit, aby získal nové pracovní síly. A také aby zajistil nábor nových oddílů pro tvoji výpravu do Ardintinn."
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Přicházejí zprávy o zamoření krajiny ohavnými tvory. Zatímco jsi byl mimo hrad, tvorové se hrozně rozmnožili. Hrůza!"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Okamžitě vysíláš zvědy, aby zjistili více informací o monolitech. Je vždy dobře vědět, jestli potřebuješ pannu, tele nebo něco jiného k ovládnutí jejich síly. Musíš vydat část surovin, abys pokryl tuto operaci."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Existuje možnost výskytu nějakých pokladů na širém moři podél pobřeží. Vysíláš proto flotilu několika lodí, aby prozkoumala co největší oblast. V hlavě se ti honí vidiny zlatem přetížených lodí. Okamžitě jsi nařídil postavit šest nových lodí."
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Do přístavu dorazila jedna vážně poškozená loď. Hrozivý vítr a strašné vlnobití zahnaly flotilu na pobřežní útesy. Námořníci mluví o silných vodních vírech, které se objevily v Medailové zátoce. Bohužel, na ostrově nenašli žádné místo k vylodění."
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "Tví zvědové již měli být zpátky. Cesta k monolitům a zpět přece nemůže trvat tak dlouho. Měli pouze jeden úkol - zjistit, co je potřebné pro přepravu oddílů přes monolity. Kam se asi poděli?"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Kdy se asi objeví zvědové..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Další z tvých osudem pronásledovaných lodí se vrátila do přístavu. Dovezla náklad krystalů. Jen s velkým štěstím se ji povedlo minout útesy a vrátit se domu. Posádce se povedlo objevit malý ostrov na severozápadě, na kterém je hojnost krystalů. Neodvážili se však navázat bližší kontakt s domorodci."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "Z pokojného nočního odpočinku tě vyrušil křik stráží, které se snaží utišit tvé vracející se zvědy."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Konečně dorazil jeden z tvých zvědů. Naneštěstí ztratil většinu mužstva a všechny peníze, které jsi mu dal. \"Dorazili jsme až do druhého království, ale nikdo z nás se nedostal do Ardintinn. Měli jsme ohromné štěstí, že se nám vůbec podařilo vrátit se domů.\" Tak toto nebyla nejlepší zpráva."
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Další zvěd, který vyrazil jako poslední, se vrátil po dlouhé době. Dostal se do Ardintinn! Se štěstím, pouze sám se dostal na ostrov, odkud vede cesta do Ardintinn. Měl bys vypracovat plán cesty na tak zrádnou a náročnou výpravu."

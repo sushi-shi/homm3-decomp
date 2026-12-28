@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaos.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d367ee8dbf53ed9d"
+msgstr "Das Reich des Chaos"
+
+msgctxt "map.description"
+msgid "fnv:0d59b8a8a1914f6b"
+msgstr "Das Gute will das Böse zerstören, das Neutrale will einfach alles für sich und das Böse will die Welt vernichten! Natürlich haben alle ihre eigenen Pläne, ihre hinterhältigen Ziele zu verfolgen..."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "Direkt unter den gefrorenen Ländern liegt das Tor zur Unterwelt.  Lang leben die Kräfte des Lichts!"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Ihr seht, wie einige Monster mit einer glitzernden Halskette spielen. Ihr entscheidet, daß Ihr sie haben wollt."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Bessere Soldaten hier entlang."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "Eindringlinge werden ohne Vorwarnung erschlagen!"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Vorsicht vor lästigen Weltverbesserern."
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Eine große Schlacht fand hier statt. Ein Ritter großer Nobelsse kämpfte verbittert und unterlag gegen die dunklen Kräfte des Bösen. Mit seinem letzten Atemhauch verfluchte er die Dunkelheit. Bis zum heutigen Tag wirkt sein Fluch hier noch."
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "Als Ihr dieses Gebiet betretet, entdeckt ihr das Land, das dieser magischen, grünen Unterwelt seine Kraft verleiht. Das ist der Ursprung der Kraft Shangri-Las."
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "500 Goldstücke Strafe für Umweltverschmutzung in Shangri-La."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Ein Elfe in einer blauen Uniform springt aus einem Gebüsch hervor, als Ihr gerade Eingeweide von Euren Waffen streift. Er runzelt ernst seine Stirn und sagt: \"Ihr wurdet gewarnt, Shangri-La nicht zu verschmutzen. Das macht dann 500 Goldstücke Strafe, bitte.\" Verlegen zahlt Ihr ihm das Gold."
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Willkommen in Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:85598f0eaa7ac655"
+msgstr "Jeder Eurer guten Nachbarn hat seinen eigenen Plan, wie das Böse zu zerstören ist. Eure Meinungen gehen soweit auseinander, daß Kämpfe zwischen den Verbündeten ausgebrochen sind. Zeigt ihnen, wer der Boß ist, und befreit dann die Welt vom Bösen!"
+
+msgctxt "event.2.message"
+msgid "fnv:d10738d95e2e7b71"
+msgstr "Ihr habt gedacht, einen Kameraden gefunden zu haben, der Euch helfen würde, die Reichtümer dieser Welt zu erobern. Anscheinend will er aber alles für sich behalten. Erteilt ihm eine Lektion und geht dann plündern!"
+
+msgctxt "event.3.message"
+msgid "fnv:5874cf2a100f0b85"
+msgstr "Seit Jahren habt Ihr und Eure zwei niederträchtigen Nachbarn darüber gestritten, wie die Welt zu erobern sei. Als Ihr einseht, daß es zu keinem Kompromiß kommen wird, beschließt Ihr, Eure Nachbarn auszulöschen und Euren Plan, die Welt zu erobern, alleine zu verwirklichen!"

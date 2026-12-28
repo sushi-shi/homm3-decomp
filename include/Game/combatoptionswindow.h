@@ -1,17 +1,17 @@
 #ifndef HOMM3_COMBATOPTIONSWINDOW_H
 #define HOMM3_COMBATOPTIONSWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
 class textWidget;
 
-static int CombatOptionsWindowHandler(message& msg);
-
 class TCombatOptionsWindow : public heroWindow {
 public:
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     bool bPrefsChanged;
@@ -64,12 +64,12 @@ public:
     enum ECreatureInfoLevel {
         CREATURE_INFO_LEVEL_NONE = 0,
         CREATURE_INFO_LEVEL_VERBOSE = 1,
-        CREATURE_INFO_LEVEL_COMPACT = 2
+        CREATURE_INFO_LEVEL_COMPACT = 2,
+        CREATURE_INFO_LEVEL_COUNT = 3
     };
 
-    friend int CombatOptionsWindowHandler(message& msg);
-
 private:
+    static i32 CombatOptionsWindowHandler(message& msg);
     void HighlightMusicVolume();
     void HighlightEffectsVolume();
     void HighlightMusicType();
@@ -82,7 +82,7 @@ private:
 
     // The constructor leaves this pointer untouched.
     textWidget* RolloverWidget;
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gCombatOptionsHelp[39];

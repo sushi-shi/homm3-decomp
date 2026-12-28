@@ -7,18 +7,59 @@
 #include <string.h>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "hero.h"
 #include "playercount.h"
 #include "town.h"
 
 #include "gzfile.h"
 
+// The setup screen keeps the filename and directory separately.
+// A save stores the full path in a single fixed-size field.
+enum EGamePathSize {
+    GAME_FILENAME_SIZE = 251,
+    GAME_DIRECTORY_SIZE = 100,
+    GAME_PATH_SIZE = GAME_FILENAME_SIZE + GAME_DIRECTORY_SIZE
+};
+
+// The save version covers the player, hero and campaign records.
+// The embedded map has its own format number.
+//
+//   version    16..18   19..24   25..30       31..39        40..42
+//   product     RoE      gap       AB     Shadow of Death   in file
+//
+// The header reader and the file list both reject versions 19 through 24.
+// Some revisions change several independent records at once.
+#define SAVE_FORMAT_FIRST_ROE 16
+#define SAVE_FORMAT_LAST_ROE 18
+
+#define SAVE_FORMAT_FIRST_AB 25
+#define SAVE_FORMAT_SECRET_CAMPAIGN 26
+#define SAVE_FORMAT_MAX_HERO_LEVEL 27
+// Version 28 widens town masks, stores troop permissions per garrison
+// and adds variable-length campaign and quest records.
+#define SAVE_FORMAT_EXTENDED_AB 28
+#define SAVE_FORMAT_DISABLED_SKILLS 29
+#define SAVE_FORMAT_LAST_AB 30
+
+#define SAVE_FORMAT_FIRST_SOD 31
+#define SAVE_FORMAT_ALL_MONOLITH_POOLS 32
+#define SAVE_FORMAT_LOCKED_SLOTS 32
+#define SAVE_FORMAT_FULL_ARTIFACT_TABLES 34
+#define SAVE_FORMAT_BOAT_FIELDS_RESTORED 35
+#define SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST 36
+#define SAVE_FORMAT_DEFEAT_MASK_RESTORED 36
+#define SAVE_FORMAT_OFFERED_COMBINATIONS 37
+#define SAVE_FORMAT_PRODUCT_FIELD 40
+#define SAVE_FORMAT_GRAIL_FINDER 41
+#define SAVE_FORMAT_TIMED_EVENT_HUMANS 42
+
 // The number of human players determines the .GM1, .GM2, etc. suffix
 // for ordinary saves.
-extern int giNumHumanPlayers;
+extern i32 giNumHumanPlayers;
 
 // Loading a save restores these player flags for the selection window.
-extern int g_wasHuman[kNumPlayers];
+extern i32 g_wasHuman[kNumPlayers];
 
 class CMapHeaderData;
 class NewSMapHeader;
@@ -36,10 +77,10 @@ class t_campaign_header;
 struct t_scenario_state {
 public:
     bool m_completed;
-    int m_days;
-    int m_score;
-    int m_index;
-    int m_completeOrder;
+    i32 m_days;
+    i32 m_score;
+    i32 m_index;
+    i32 m_completeOrder;
 
     t_scenario_state();
     void read(TAbstractFile* infile);
@@ -90,16 +131,16 @@ public:
         MUTARE_START_LEVEL_BONUS = 5
     };
     bool bIsCheater;
-    unsigned char bSecretActive;
-    signed char iCurMap;
-    int iCurrentCampaign;
-    int NumMapRegions;
-    signed char m_crossoverArrayIndex;
-    int briefing_choice;
+    u8 bSecretActive;
+    i8 iCurMap;
+    i32 iCurrentCampaign;
+    i32 NumMapRegions;
+    i8 m_crossoverArrayIndex;
+    i32 briefing_choice;
     std::string CampaignFilename;
     std::string get_file_name() const { return CampaignFilename; }
-    bool bCampaignCompleted[21];
-    bool isCampaignCompleted(int campaign) const
+    bool bCampaignCompleted[CAMPAIGN_CUSTOM + 1];
+    bool isCampaignCompleted(i32 campaign) const
     {
         return bCampaignCompleted[campaign];
     }
@@ -111,35 +152,35 @@ private:
     std::vector<std::vector<type_artifact> > carryover_artifact;
 
 public:
-    int get_scenario_id() const { return iCurMap; }
-    void set_scenario(int map) { iCurMap = map; }
-    int getCurrentCampaign() const { return iCurrentCampaign; }
+    i32 get_scenario_id() const { return iCurMap; }
+    void set_scenario(i32 map) { iCurMap = map; }
+    i32 getCurrentCampaign() const { return iCurrentCampaign; }
     // Placement modifies the hero pool. The portrait query reads the
     // const pool, and transfer takes a copy of the artifacts.
-    std::vector<hero>& get_hero_pool(int pool)
+    std::vector<hero>& get_hero_pool(i32 pool)
     {
         return carryover_pool[pool];
     }
-    const std::vector<hero>& get_hero_pool(int pool) const
+    const std::vector<hero>& get_hero_pool(i32 pool) const
     {
         return carryover_pool[pool];
     }
-    const std::vector<type_artifact>& get_artifact_pool(int pool) const
+    const std::vector<type_artifact>& get_artifact_pool(i32 pool) const
     {
         return carryover_artifact[pool];
     }
     // Never called.
     // set_won creates the hero and artifact pools directly.
-    int addCrossoverHeroPool()
+    i32 addCrossoverHeroPool()
     {
         carryover_pool.push_back(std::vector<hero>());
         return carryover_pool.size() - 1;
     }
-    t_scenario_state& get_scenario(int map) { return m_mapScores[map]; }
-    const t_scenario_state& get_scenario(int map) const { return m_mapScores[map]; }
-    int get_bonus_choice() const { return briefing_choice; }
-    void set_bonus_choice(int choice) { briefing_choice = choice; }
-    int get_last_hero_pool_id() const;
+    t_scenario_state& get_scenario(i32 map) { return m_mapScores[map]; }
+    const t_scenario_state& get_scenario(i32 map) const { return m_mapScores[map]; }
+    i32 get_bonus_choice() const { return briefing_choice; }
+    void set_bonus_choice(i32 choice) { briefing_choice = choice; }
+    i32 get_last_hero_pool_id() const;
     // Each cheat marks the entire campaign.
     void set_cheated(bool cheater);
     // The high score table checks this flag.
@@ -156,26 +197,26 @@ public:
         assigned_carryover.push_back(heroId);
     }
     t_campaign_state();
-    void selectCampaign(int campaignIndex, const char* filename);
+    void selectCampaign(i32 campaignIndex, const char* filename);
     void show_prolog(t_campaign_header& header);
     // oldmain records the win before saving and shows the epilogue after.
     void set_won(const t_campaign_header& header);
 protected:
     void trim_hero_pools(const t_campaign_header& header);
 public:
-    int get_pool_scenario(int slot) const;
+    i32 get_pool_scenario(i32 slot) const;
     void show_epilog(t_campaign_header& header);
-    void start_scenario(int option);
+    void start_scenario(i32 option);
     void DoPreLoadCustomization() const;
     // Test whether every scenario is complete. Only set_won records
     // the campaign victory.
     bool campaign_won() const;
-    int GetDifficulty() const;
-    int get_score() const;
-    int get_total_time() const;
+    i32 GetDifficulty() const;
+    i32 get_score() const;
+    i32 get_total_time() const;
     hero* find_hero(THeroID heroId);
     void write(TAbstractFile* outfile);
-    void read(TAbstractFile* infile, int saveVersion);
+    void read(TAbstractFile* infile, i32 saveVersion);
 
     t_scenario_state& get_scenario()
     {

@@ -1,10 +1,9 @@
 #ifndef HOMM3_ARMYGRP_H
 #define HOMM3_ARMYGRP_H
 
-#include "va.h"
-
 #include <string>
 
+#include "fixed_ints.h"
 #include "creature_flags.h"
 #include "secondaryskill.h"
 #include "spellschool.h"
@@ -63,6 +62,19 @@ enum EGameResource {
 enum EGameResourceCount {
     NUM_RESOURCES = 7
 };
+
+const i32 kNumCreatureLevels = 7;
+
+// The attacker starts on the left. Only the defender can occupy a town.
+enum ECombatSide {
+    COMBAT_ATTACKER = 0,
+    COMBAT_DEFENDER = 1
+};
+
+inline ECombatSide opposite_combat_side(ECombatSide side)
+{
+    return side == COMBAT_ATTACKER ? COMBAT_DEFENDER : COMBAT_ATTACKER;
+}
 
 // Creature IDs in the order used by saved armies and CRTRAITS.TXT.
 // Internal and displayed names can differ. IDs 58 and 59 appear in the
@@ -240,25 +252,47 @@ enum TCreatureType {
     kNumRoECreatureTypes = eCreaturePixie
 };
 
+const i32 STACK_COUNT_ABBREVIATION_THRESHOLD = 10000;
+
+// Pass these counts to GetArmyName or army::GetName when the text
+// calls for a particular form regardless of the actual stack size.
+const i32 CREATURE_NAME_SINGULAR = 1;
+const i32 CREATURE_NAME_PLURAL = 2;
+
+// TwCrPort.def draws the selection highlight over a creature portrait.
+const i32 CREATURE_PORTRAIT_SELECTION_FRAME = 1;
+// In both TwCrPort.def and cprsmall.def, Pikeman (creature 0) is frame 2.
+const i32 CREATURE_PORTRAIT_FIRST_FRAME = 2;
+
+// The middle frame on both icon strips represents a neutral score.
+//
+//   morale or luck   -3  -2  -1   0   1   2   3
+//   icon frame        0   1   2   3   4   5   6
+const i32 MORALE_LUCK_LIMIT = 3;
+const i32 MORALE_LUCK_NEUTRAL_FRAME = MORALE_LUCK_LIMIT;
+
+// Each positive point gives one chance in 24 to trigger its effect.
+const i32 GOOD_MORALE_LUCK_ROLL = 24;
+
 struct TSpellTraits {
-    int m_karma;              // Negative for harmful spells, positive for beneficial spells.
+    i32 m_karma;              // Negative for harmful spells, positive for beneficial spells.
     const char* m_sample;
     TSpellEffectID m_effect;
-    unsigned long m_flags;
+    u32 m_flags;
     const char* m_name;
     const char* m_abbreviated_name;
-    int m_level;                // the dragons' magic-immunity gate
+    i32 m_level;                // the dragons' magic-immunity gate
     TSpellSchool m_school;
-    int m_manaCost[kNumMasteries + 1];
-    long m_power_factor;
-    int m_mastery_bonus[kNumMasteries + 1];
+    i32 m_manaCost[kNumMasteries + 1];
+    i32 m_power_factor;
+    i32 m_mastery_bonus[kNumMasteries + 1];
     // nine faction weights used by town::initialize_spells.
-    int m_townGetsItChance[kNumTownTypes];
-    int m_AI_value[kNumMasteries + 1];
+    i32 m_townGetsItChance[kNumTownTypes];
+    i32 m_AI_value[kNumMasteries + 1];
     const char* m_description[kNumMasteries + 1];
 };
 
-// Flags from SPTRAITS.TXT.
+// The built-in spell table supplies these flags before SPTRAITS.TXT loads.
 enum ESpellTraitFlags {
     // The spell book filters on these two bits. Creature effects
     // have neither bit.
@@ -290,13 +324,15 @@ enum ESpellTraitFlags {
     SPELL_FLAG_AI_ENCHANTMENT = 0x40000,
     SPELL_FLAG_AI_SUMMONING = 0x80000,
     SPELL_FLAG_AI_SPECIAL = 0x100000,
-    SPELL_FLAG_AI_ANY_DAMAGE = 0x38000,
-    SPELL_FLAG_AI_CLASS_MASK = 0x1f8000
+    SPELL_FLAG_AI_ANY_DAMAGE = SPELL_FLAG_AI_DAMAGE | SPELL_FLAG_AI_DAMAGE_ONCE
+                               | SPELL_FLAG_AI_MASS_DAMAGE,
+    SPELL_FLAG_AI_CLASS_MASK = SPELL_FLAG_AI_ANY_DAMAGE | SPELL_FLAG_AI_ENCHANTMENT
+                               | SPELL_FLAG_AI_SUMMONING | SPELL_FLAG_AI_SPECIAL
 };
 
 extern const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects];
 
-bool SpellTargetsASingleArmy(int spell, int sslevel);
+bool SpellTargetsASingleArmy(i32 spell, i32 sslevel);
 
 // Magic terrain can change morale, luck and spell mastery.
 enum TSpecialTerrainType {
@@ -313,32 +349,58 @@ enum TSpecialTerrainType {
     MAGIC_TERRAIN_MAGIC_CLOUDS = 0x9
 };
 
+// Magic Plains grant expert mastery in all schools. Four other terrains
+// boost just their matching school.
+inline TSpellSchool boostedSpellSchools(TSpecialTerrainType terrain)
+{
+    switch (terrain) {
+    case MAGIC_TERRAIN_MAGIC_PLAINS:
+        return eSchoolAll;
+    case MAGIC_TERRAIN_LUCID_POOLS:
+        return eSchoolWater;
+    case MAGIC_TERRAIN_FIERY_FIELDS:
+        return eSchoolFire;
+    case MAGIC_TERRAIN_ROCKLANDS:
+        return eSchoolEarth;
+    case MAGIC_TERRAIN_MAGIC_CLOUDS:
+        return eSchoolAir;
+    case MAGIC_TERRAIN_INVALID:
+    case MAGIC_TERRAIN_COAST:
+    case MAGIC_TERRAIN_CURSED_GROUND:
+    case MAGIC_TERRAIN_HOLY_GROUND:
+    case MAGIC_TERRAIN_EVIL_FOG:
+    case MAGIC_TERRAIN_CLOVER_FIELD:
+        break;
+    }
+    return const_invalid_school;
+}
+
 struct TCreatureTypeTraits {
     TTownType townType;
-    int level;
+    i32 level;
     const char* cSamplePrefix;
     const char* m_sprite_name;
-    unsigned long attributes;
+    u32 attributes;
     const char* m_name;
     const char* m_plural_name;
     const char* special_ability;
-    int cost[NUM_RESOURCES];
-    int baseFightValue;
-    int AI_value;
-    int growthRate;
+    i32 cost[NUM_RESOURCES];
+    i32 baseFightValue;
+    i32 AI_value;
+    i32 growthRate;
     // The CRTRAITS.TXT reader stores this value as a short.
-    short horde_growth_rate;
-    int hitPoints;
-    int speed;
-    int attackSkill;
-    int defenseSkill;
-    int damageLowBound;
-    int damageHighBound;
-    int numShots;
+    i16 horde_growth_rate;
+    i32 hitPoints;
+    i32 speed;
+    i32 attackSkill;
+    i32 defenseSkill;
+    i32 damageLowBound;
+    i32 damageHighBound;
+    i32 numShots;
     // Creature spells and Phoenix rebirth each consume a charge.
-    int m_numSpells;
-    int wanderingLow;
-    int wanderingHigh;
+    i32 m_numSpells;
+    i32 wanderingLow;
+    i32 wanderingHigh;
 };
 
 extern const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes];
@@ -352,72 +414,73 @@ public:
     enum { ARMY_GROUP_SLOT_COUNT = 7 };
 
     armyGroup();
-    armyGroup(TCreatureType type, int amount);
+    armyGroup(TCreatureType type, i32 amount);
 
     TCreatureType armies[ARMY_GROUP_SLOT_COUNT];
-    int numTroops[ARMY_GROUP_SLOT_COUNT];
+    i32 numTroops[ARMY_GROUP_SLOT_COUNT];
     void Initialize();
     void DamageGroup(float casualtyRate);
-    int GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) const;
-    long get_AI_value() const;
-    int get_creature_total() const;
-    int get_creature_total(TCreatureType monType) const;
+    i32 GetAlignments(u8 (*alignments)[kNumTownTypes + 1]) const;
+    i32 get_AI_value() const;
+    i32 get_creature_total() const;
+    i32 get_creature_total(TCreatureType monType) const;
     bool IsMember(TCreatureType monType) const;
-    int GetHomogeneityMoraleAdjust() const;
-    int CanJoin(int monType) const;
+    i32 GetHomogeneityMoraleAdjust() const;
+    i32 CanJoin(TCreatureType monType) const;
     bool HasAllUndead() const;
     bool HasSomeUndead() const;
     bool Merge(armyGroup* ag);
     void merge_armies(armyGroup& source);
-    void SplitArmy(int srcIndex, armyGroup* ag, int destIndex,
+    void SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex,
                    bool inSrcRestricted,
                    bool inDestRestricted);
     bool HasCreatures() const;
     TTerrainType GetNativeTerrain() const;
-    int GetLuck(const class hero* ownerHero, const class town* ownerTown,
+    i32 GetLuck(const class hero* ownerHero, const class town* ownerTown,
                 const class hero* otherHero, const armyGroup* otherGroup,
                 bool on_cursed_ground,
                 bool apply_limits) const;
-    int GetMorale(const class hero* ownerHero, const class town* ownerTown,
+    i32 GetMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
                   bool on_cursed_ground,
                   bool hasAngelicAlliance,
                   bool apply_limits) const;
-    int GetArmyMorale(int index, const class hero* ownerHero,
+    i32 GetArmyMorale(i32 index, const class hero* ownerHero,
                       const class town* ownerTown,
                       TSpecialTerrainType magicTerrain,
                       bool hasAngelicAlliance,
                       bool apply_limits) const;
-    int GetArmyLuck(int index, const class hero* ownerHero,
+    i32 GetArmyLuck(i32 index, const class hero* ownerHero,
                     const class town* ownerTown,
                     TSpecialTerrainType magicTerrain,
                     bool apply_limits) const;
     // Windows passes the full terrain type in place of a cursed-ground flag.
-    std::string get_morale_description(TCreatureType creature, int morale,
+    std::string get_morale_description(TCreatureType creature, i32 morale,
                                const class hero* ownerHero,
                                const class town* ownerTown,
                                const class hero* other_hero,
                                const armyGroup* other_group,
                                TSpecialTerrainType magicTerrain,
                                bool hasAngelicAlliance) const;
-    std::string get_luck_description(TCreatureType creature, int luck,
+    std::string get_luck_description(TCreatureType creature, i32 luck,
                              const class hero* our_hero,
                              const class town* our_town,
                              const class hero* enemy_hero,
                              const armyGroup* enemy_group,
                              TSpecialTerrainType magicTerrain) const;
-    int save(TAbstractFile* outfile);
-    int load(TAbstractFile* infile);
-    int Add(int armyType, int newNumTroops, int newIndex);
-    void Dismiss(int whichIndex);
-    void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
-    int GetNumArmies() const;
-    static const char* GetArmySizeName(int howMany, int iNameSet);
+    i32 save(TAbstractFile* outfile);
+    i32 load(TAbstractFile* infile);
+    // By default, join a matching stack or take the first empty slot.
+    i32 Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex = -1);
+    void Dismiss(i32 whichIndex);
+    void Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex);
+    i32 GetNumArmies() const;
+    static const char* GetArmySizeName(i32 howMany, i32 iNameSet);
 };
 
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,
                             const class hero* const casting_hero,
                             const class hero* const target_hero);
-long modify_spell_damage(long damage, SpellID spell, TCreatureType creature);
+i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature);
 
 #endif

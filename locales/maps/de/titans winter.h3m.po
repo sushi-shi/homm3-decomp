@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "Titanen-Winter"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Ein schreckliches Erdbeben hat das Land auseinandergerissen. Viele verschiedene Splittergruppen sind entstanden. Jetzt ist es an der Zeit, das Königreich wieder zu vereinigen, aber diesmal unter EUREM Banner! "
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "Nach dem Öffnen der Kiste findet Ihr eine erstaunliche Rüstung. Ihr entscheidet Euch, sie zu behalten, aber Euer schlechtes Gewissen zwingt Euch, etwas Gold für den vorherigen, unglücklichen Besitzer dazulassen. "

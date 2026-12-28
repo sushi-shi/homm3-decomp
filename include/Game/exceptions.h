@@ -3,9 +3,8 @@
 #ifndef HOMM3_EXCEPTIONS_H
 #define HOMM3_EXCEPTIONS_H
 
-#include "va.h"
-
 #include <stdexcept>
+#include <string>
 
 // Both errors can also be caught as TDebugBreak.
 class TDebugBreak {

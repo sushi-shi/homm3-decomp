@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fort noxis.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "Форт Ноксис"
+
+msgctxt "map.description"
+msgid "fnv:f31614312e54959e"
+msgstr "Форт Ноксис - это ваш главный источник доходов, и он находится в осаде!  Защитите его до прибытия подкрепления или, потеряв его, закончите игру."
+
+msgctxt "town.19.18.1.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "Форт Ноксис"
+
+msgctxt "town.6.5.1.event.1.message"
+msgid "fnv:4fdba3aab0daaca9"
+msgstr "Граждане, желающие поучаствовать в битве, присылают Вам знак своей воли."
+
+msgctxt "event.1.message"
+msgid "fnv:a11a9d4fd0dca009"
+msgstr "Вы должны защитить Форт Ноксис пока не прибудет помощь. Советник сообщает, что было бы целесообразно держать вашего подземного героя неподалеку. Удачи!"

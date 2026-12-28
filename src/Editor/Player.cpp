@@ -1,13 +1,11 @@
 // The player traits table: each player's display name and colour name,
 // from plcolors.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "textresource.h"
@@ -30,7 +28,7 @@ bool InitializePlayerTraitsTable()
     if (!pTextResource.get())
         throw TRuntimeError();
     assert(pTextResource->GetNumberOfStrings() >= kNumPlayers);
-    for (int i = 0; i < kNumPlayers; i++) {
+    for (i32 i = 0; i < kNumPlayers; i++) {
         aColorNames[i] = TAutoArrayPtr<char>(new char[strlen(pTextResource->GetText(i)) + 1]);
         if (!aColorNames[i].get())
             throw TAllocationFailure();

@@ -1,7 +1,7 @@
 #ifndef HOMM3_SEERHUTTEXT_H
 #define HOMM3_SEERHUTTEXT_H
 
-#include "va.h"
+#include "fixed_ints.h"
 #include "questtype.h"
 
 #include <string>
@@ -16,6 +16,12 @@ struct type_quest_text {
     std::string m_questLogFormat;
 };
 
+// The first of the five rows for a kind of quest.
+inline i32 questTextRow(type_quest_type type)
+{
+    return kFirstQuestTextRow + (type - 1) * kNumQuestTextRows;
+}
+
 // One column of seerhut.txt. Index zero is reserved for an empty
 // quest and has no group of five rows.
 struct type_quest_text_set {
@@ -25,8 +31,8 @@ struct type_quest_text_set {
 };
 
 // The spreadsheet has three variants per kind of location.
-extern type_quest_text_set g_questGuardColumns[3];
-extern type_quest_text_set g_seerHutTextColumns[3];
+extern type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
+extern type_quest_text_set g_seerHutTextColumns[kNumQuestTextVariants];
 
 extern const type_quest_text_set* g_seerHutQuestText;
 extern const type_quest_text_set* g_questGuardText;

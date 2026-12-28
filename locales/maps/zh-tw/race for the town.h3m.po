@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr "里森瀑布"
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "蘿莉兒小姐已經到了適婚年齡了，不過她的父親無法幫她從眾多追求者中選出一個做為她的丈夫。為了確保她未來的丈夫是個有擔當的人，他決定舉辦一項比賽。第一個攻下里森瀑布這個城鎮的領主，將可以成為蘿莉兒的丈夫。 "

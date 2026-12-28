@@ -1,4 +1,3 @@
-#include "va.h"
 #include "text.h"
 
 #include "gametypewindow.h"
@@ -18,7 +17,7 @@
 // The modal handler uses this pointer to find the active window.
 static TGameTypeWindow* g_gameTypeDlg;
 
-char* NewLoadPic[2] = {
+const char* const NewLoadPic[2] = {
     "newgame.pcx", "loadgame.pcx"
 };
 
@@ -46,42 +45,45 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     gpGame->is_tutorial = false;
 
     Widgets.reserve(NWIDGETS);
-    int x = 114;
-    int y = 312;
+    i32 x = 114;
+    i32 y = 312;
     Widgets.push_back(new bitmapBorder16(
         x, y, 300, 48, NEW_LOAD_ID,
         NewLoadPic[loadGameMode], widget::BITMAP_BORDER));
 
-    if (!gbNoCDRom) {
-        Widgets.push_back(new button(
-            g_singlePlayerRect.m_x, g_singlePlayerRect.m_y,
-            g_singlePlayerRect.m_width, g_singlePlayerRect.m_height,
-            SINGLE_ID, "gtsingl.def", 0, 1, false, KEYCODE_S, widget::BUTTON));
+    Widgets.push_back(new button(
+        g_singlePlayerRect.m_x, g_singlePlayerRect.m_y,
+        g_singlePlayerRect.m_width, g_singlePlayerRect.m_height,
+        SINGLE_ID, "gtsingl.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_S));
 
-        Widgets.push_back(new button(
-            g_campaignRect.m_x, g_campaignRect.m_y,
-            g_campaignRect.m_width, g_campaignRect.m_height,
-            CAMPAIGN_ID, "gtcampn.def", 0, 1, false, KEYCODE_C, widget::BUTTON));
+    Widgets.push_back(new button(
+        g_campaignRect.m_x, g_campaignRect.m_y,
+        g_campaignRect.m_width, g_campaignRect.m_height,
+        CAMPAIGN_ID, "gtcampn.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_C));
 
-        Widgets.push_back(new button(
-            g_tutorialRect.m_x, g_tutorialRect.m_y,
-            g_tutorialRect.m_width, g_tutorialRect.m_height,
-            TUTORIAL_ID, "gttutor.def", 0, 1, false, KEYCODE_T, widget::BUTTON));
-    }
+    Widgets.push_back(new button(
+        g_tutorialRect.m_x, g_tutorialRect.m_y,
+        g_tutorialRect.m_width, g_tutorialRect.m_height,
+        TUTORIAL_ID, "gttutor.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_T));
 
     Widgets.push_back(new button(
         g_multiplayerRect.m_x, g_multiplayerRect.m_y,
         g_multiplayerRect.m_width, g_multiplayerRect.m_height,
-        MULTIPLAYER_ID, "gtmulti.def", 0, 1, false, KEYCODE_M, widget::BUTTON));
+        MULTIPLAYER_ID, "gtmulti.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_M));
 
     Widgets.push_back(new button(
         g_backRect.m_x, g_backRect.m_y,
         g_backRect.m_width, g_backRect.m_height,
-        QUIT_ID, "gtback.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
+        QUIT_ID, "gtback.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -89,24 +91,24 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
 
 TGameTypeWindow::~TGameTypeWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
     g_gameTypeDlg = NULL;
 }
 
-static int GameTypeWindowHandler(message& msg);
+static i32 GameTypeWindowHandler(message& msg);
 
 void TGameTypeWindow::DoModal()
 {
     gpSoundManager->StartMP3(
-        "MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, GameTypeWindowHandler, 0);
+        "MainMenu");
+    gpWindowManager->DoDialog(this, GameTypeWindowHandler);
 }
 
-static int GameTypeWindowHandler(message& msg)
+static i32 GameTypeWindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
     bool redraw = false;
@@ -116,7 +118,7 @@ static int GameTypeWindowHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpIndex;
+            i32 helpIndex;
             switch (msg.codeY) {
             case TGameTypeWindow::SINGLE_ID:
                 helpIndex = 0;
@@ -138,8 +140,7 @@ static int GameTypeWindowHandler(message& msg)
                 break;
             }
             if (helpIndex >= 0)
-                NormalDialog(gNewGameHelp[helpIndex].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gNewGameHelp[helpIndex].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         if (msg.codeX == widget::WIDGET_DESELECT) {
@@ -155,30 +156,19 @@ static int GameTypeWindowHandler(message& msg)
             }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             redraw = true;
             lastIMHoverID = hoverID;
 
-            if (!gbNoCDRom) {
-                for (int id = TGameTypeWindow::SINGLE_ID;
-                     id <= TGameTypeWindow::QUIT_ID; ++id) {
-                    g_gameTypeDlg->GetWidget(id)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
-                }
-            } else {
-                g_gameTypeDlg->GetWidget(
-                    TGameTypeWindow::MULTIPLAYER_ID)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
-                g_gameTypeDlg->GetWidget(
-                    TGameTypeWindow::QUIT_ID)->send_message(
-                        widget::WIDGET_CLEAR_STATUS,
-                        widget::WIDGET_HIGHLIGHTED);
+            for (i32 id = TGameTypeWindow::SINGLE_ID;
+                 id <= TGameTypeWindow::QUIT_ID; ++id) {
+                g_gameTypeDlg->GetWidget(id)->send_message(
+                    widget::WIDGET_CLEAR_STATUS,
+                    widget::WIDGET_HIGHLIGHTED);
             }
 
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 g_gameTypeDlg->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
@@ -189,7 +179,9 @@ static int GameTypeWindowHandler(message& msg)
         g_gameTypeDlg->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
-        gpWindowManager->UpdateScreen(526, 7, 250, 560);
+        // Retail bug: the original shows less than the outer buttons take.
+        g_gameTypeDlg->ShowWidgets(TGameTypeWindow::SINGLE_ID,
+                                   TGameTypeWindow::NEW_LOAD_ID);
         gpWindowManager->UpdateScreen(114, 312, 300, 48);
         VideoDrawRects();
     }

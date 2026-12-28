@@ -5,37 +5,37 @@
 #ifndef HOMM3_EDITOR_GARRISONPROPSDLG_H
 #define HOMM3_EDITOR_GARRISONPROPSDLG_H
 
+#include <memory>
+
+#include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TArmyDlg;
 class TGarrison;
 
-class TGarrisonPropsDlg : public CDialog {
+class TGarrisonPropsDlg : public dialogs::Dialog {
 public:
-    TGarrisonPropsDlg(CWnd* pParent, TGarrison* pGarrison, EGameVersion version);
-    virtual ~TGarrisonPropsDlg();
+    TGarrisonPropsDlg(TGarrison* pGarrison, EGameVersion version);
+    ~TGarrisonPropsDlg() override;
 
-    virtual int DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_GARRISON_PROPS };
-    CButton _m_removableCheck;
-    int _m_owner;
+    dialogs::Button& _m_removableCheck = get<dialogs::Button>(IDC_REMOVABLE_CHECK);
+    i32 _m_owner;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TGarrison* _m_pGarrison;
     EGameVersion _m_version;
-    TArmyDlg* _m_pArmyDlg;
+    std::unique_ptr<TArmyDlg> _m_pArmyDlg;
     bool _m_bModified;
     bool _m_bRemovableUnits;
 };

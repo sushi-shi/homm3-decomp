@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peaceful ending.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3993aa79f4890d6b"
+msgstr "Pokojowe rozwiązanie"
+
+msgctxt "map.description"
+msgid "fnv:e69c4ee79b136da5"
+msgstr "Od niepamiętnych czasów handel stanowił w tej krainie gwarancję pokoju. Wszystko szło znakomicie do momentu, w którym jedno z państw z niewiadomych przyczyn zaprzestało handlu z pozostałymi. Wybuchła wojna spowodowana rozpaczliwym zapotrzebowaniem na zasoby, a walki toczą się do dziś. Trzeba doprowa"
+
+msgctxt "event.1.message"
+msgid "fnv:54a34474ee809f26"
+msgstr ""
+"Lata brutalnego rozlewu krwi wreszcie dobiegły końca. Dotąd, gdy ktoś czegoś chciał, najpierw myślał o podboju. Jakoś nikomu nie przychodziło do głowy, że można ze sobą handlować, zamiast walczyć.\n"
+"Dzisiejszego ranka twoi szpiedzy donieśli, że pozostałe państwa planują coś zupełnie innego, a mianowicie oszczędzanie surowców na ostatnią fazę wojny. Tylko tyle zostało z pomysłu pokojowego rozwiązania konfliktu..."
+
+msgctxt "event.2.message"
+msgid "fnv:1044dd082aec76b6"
+msgstr "Handel toczył się tak spokojnie! Wciąż nie rozumiesz, dlaczego w obliczu problemów oni zawsze muszą odwoływać się do brutalnej siły. Po krótkim zastanowieniu dochodzisz do wniosku, że jeśli kiedyś zgodzili się zawrzeć pokój, to może zrobią to jeszcze raz. Szybko redagujesz odezwę do pozostałych władców, a potem wzywasz kilku posłańców."
+
+msgctxt "event.3.message"
+msgid "fnv:db8bea6b803534da"
+msgstr "Pierwszy odpowiedział lord Galan. W jego liście czytasz, co następuje: \"Lordzie Vitiusie, mam nadzieję, że zdrowie cię nie opuszcza. Nie żywię do ciebie żadnej osobistej urazy, potrzebuję jednak znajdujących się na twoich ziemiach surowców. Handel był już dla mnie i moich poddanych zbyt kosztowny. Pozostając z szacunkiem, Lord Galan.\" Liczyłeś na inną odpowiedź, ale trudno. Skoro lord Galan chce wojny, to będzie ją miał."
+
+msgctxt "event.4.message"
+msgid "fnv:b24c59f809c16e09"
+msgstr "Odpowiedzi zaczynają się coraz bardziej opóźniać. Niestety, nie można ich w żaden sposób przyspieszyć. Pozostali władcy odpowiedzą we właściwym sobie czasie. Niestety, nie wierzysz już w to, że zapanuje pokój. "
+
+msgctxt "event.5.message"
+msgid "fnv:f8dc94ea85075bad"
+msgstr "Jako druga pojawia się odpowiedź od lorda Dusana. Gdy czytasz jego list, czujesz ogarniającą cię falę gniewu. Jak śmie pisać do ciebie w takim tonie! Po szybkim spaleniu listu nakazujesz wymarsz wszystkich wojsk. Jakoś nie wyszło z tymi wiadomościami tak jak sobie zaplanowałeś..."
+
+msgctxt "event.6.message"
+msgid "fnv:3594be4a70526ee1"
+msgstr "Obrażono cię już po raz drugi! Nie masz zamiaru darować obrazy lordowi Halorukowi!"
+
+msgctxt "event.7.message"
+msgid "fnv:9e27eb79503b1329"
+msgstr "To oburzające! Najpierw zostałeś dwukrotnie obrażony, a teraz to! Głowę twojego posłańca znaleziono właśnie w koszyku przytroczonym do grzbietu jakiejś porzuconej szkapy. Na dodatek posłaniec był twoim szwagrem! Tobie może niespecjalnie go żal, lecz twoja żona będzie z pewnością nieukontentowana. Zdaje się, że najlepiej będzie powiadomić ją o tym listownie i na kilka dni opuścić zamek. Być może, jeśli przyślesz żonie głowę lorda Glorila, wybaczy ci... do pewnego stopnia."
+
+msgctxt "event.8.message"
+msgid "fnv:151d7b5d6f924da0"
+msgstr "Jako ostatni odpowiedział lord Ellian. Cóż, przynajmniej posłaniec wrócił z głową na karku. Gdyby twoja żona dowiedziała się, że zaangażowałeś w to jej drugiego brata, zaatakowałaby cię na czele własnej armii! Z uwagą studiujesz kartę. \"Vitiusie\", zaczyna się list. Zwracasz uwagę, że nadawca nie użył słowa \"lord\". To od razu wygląda niezbyt pomyślnie. \"Odpisuję na Twoją wiadomość, będę się streszczał. NIE, nie będzie pokoju. Dasz mi swoją ziemię i surowce albo zginiesz.\" Skoro sprawę listów masz już z głowy, to odmawiasz pokorną modlitwę do boga wojny i nakazujesz wymarsz wszystkich oddziałów. Do tej pory odnosiłeś się do pozostałych władców pobłażliwie w nadziei, że zmienią swe decyzje i przystaną na pokój, ale teraz rozumiesz, że nie ma na to żadnych szans. Spoglądając jeszcze raz na swój zamek, rozpoczynasz marsz na armie pozostałych lordów, gotów nieść śmierć i zniszczenie."

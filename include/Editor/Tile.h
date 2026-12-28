@@ -3,10 +3,8 @@
 #ifndef HOMM3_EDITOR_TILE_H
 #define HOMM3_EDITOR_TILE_H
 
-#include "Editor/stdafx.h"
+#include "fixed_ints.h"
 #include "Editor/common.h"
-
-#include "va.h"
 
 class CSprite;
 
@@ -15,7 +13,7 @@ struct TGroundTilesetTraits {
         bool m_bAnimated;
     };
 
-    TGroundTilesetTraits(bool bAnimated, unsigned int numTiles,
+    TGroundTilesetTraits(bool bAnimated, u32 numTiles,
                          const TTileTraits* pTileTraits)
         : m_pSprite(NULL),
           m_bAnimated(bAnimated),
@@ -26,7 +24,7 @@ struct TGroundTilesetTraits {
 
     CSprite* m_pSprite;
     bool m_bAnimated;
-    unsigned int m_numTiles;
+    u32 m_numTiles;
     const TTileTraits* m_pTileTraits;
 };
 
@@ -58,21 +56,21 @@ enum TZoom {
 // A zoom level's tile size and scale and the functions that draw a tile and
 // an adventure object at it: 32 pixels at scale 1, 16 at 2 and 8 at 4.
 struct TZoomTraits {
-    typedef void (*TDrawTileFunc)(const CSprite* pSprite, unsigned int frameNum, int x, int y, uword* pBuffer,
-                                  unsigned int width, unsigned int height, unsigned int pitch, bool bHFlip,
+    typedef void (*TDrawTileFunc)(const CSprite* pSprite, u32 frameNum, i32 x, i32 y, uword* pBuffer,
+                                  u32 width, u32 height, u32 pitch, bool bHFlip,
                                   bool bVFlip);
-    typedef void (*TDrawAdvObjFunc)(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                                    unsigned int srcWidth, unsigned int srcHeight, int x, int y, uword* pBuffer,
-                                    unsigned int width, unsigned int height, unsigned int pitch,
-                                    unsigned short flagColor);
-    typedef void (*TDrawAdvObjShadowFunc)(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                                          unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                                          uword* pBuffer, unsigned int width, unsigned int height,
-                                          unsigned int pitch);
+    typedef void (*TDrawAdvObjFunc)(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                                    u32 srcWidth, u32 srcHeight, i32 x, i32 y, uword* pBuffer,
+                                    u32 width, u32 height, u32 pitch,
+                                    u16 flagColor);
+    typedef void (*TDrawAdvObjShadowFunc)(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                                          u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                                          uword* pBuffer, u32 width, u32 height,
+                                          u32 pitch);
 
-    unsigned int m_tileSize;
-    unsigned int m_scale;
-    unsigned int m_scaleShift;
+    u32 m_tileSize;
+    u32 m_scale;
+    u32 m_scaleShift;
     TDrawTileFunc m_pDrawTile;
     TDrawAdvObjFunc m_pDrawAdvObj;
     TDrawAdvObjShadowFunc m_pDrawAdvObjShadow;
@@ -83,6 +81,6 @@ extern const TZoomTraits akZoomTraits[kNumZooms];
 // Loads the tileset sprites into the traits tables; cycles the animated
 // tilesets' palettes for an animation frame.
 void loadTilesets();
-void animateTilesets(unsigned int frameNum);
+void animateTilesets(u32 frameNum);
 
 #endif

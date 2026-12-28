@@ -1,57 +1,80 @@
-// The map editor application. An AppWizard MFC application: the single
-// document template, the splash window and the about box are the source
-// file's own classes. The application keeps its directory, the animation
-// and idle clocks, and a watchdog thread that kicks the idle loop when the
-// editor has been busy for ten seconds, so autosave and the animations go
-// on.
+// The map editor application: the document, the main window, the recent files,
+// the clocks of the animations, and the commands of the File, View and Tools
+// menus that are not the map view's.
 #ifndef HOMM3_EDITOR_MAPEDITOR_H
 #define HOMM3_EDITOR_MAPEDITOR_H
 
-#include "Editor/stdafx.h"
-#include "Editor/common.h"
+#include <string>
 
-#include <afxmt.h>
+#include "fixed_ints.h"
+#include "Dialogs/MainWindow.h"
+#include "Editor/MainFrame.h"
+#include "Editor/MapDoc.h"
+#include "Editor/RecentFiles.h"
 
-class TMapEditorApp : public CWinApp {
+class TMapEditorApp : public dialogs::CommandTarget {
 public:
+    // The desktop must be there, and the editor's data loaded (loadData).
     TMapEditorApp();
-    virtual ~TMapEditorApp();
 
-    virtual BOOL InitInstance();
-    virtual int Run();
-    virtual BOOL OnIdle(LONG lCount);
-    virtual int ExitInstance();
-    virtual LRESULT ProcessWndProcException(CException* e, const MSG* pMsg);
-    virtual CDocument* OpenDocumentFile(LPCTSTR lpszFileName);
+    // Once for the program: open the archives with the texts and the program's
+    // pictures, then load the tables and read the options.
+    static void openData();
+    static void loadData();
 
-protected:
-    afx_msg void OnAppAbout();
-    afx_msg void OnFileNew();
-    afx_msg void OnViewObjectAnimation();
-    afx_msg void OnUpdateViewObjectAnimation(CCmdUI* pCmdUI);
-    afx_msg void OnViewTerrainAnimation();
-    afx_msg void OnUpdateViewTerrainAnimation(CCmdUI* pCmdUI);
-    afx_msg void OnViewGrid();
-    afx_msg void OnUpdateViewGrid(CCmdUI* pCmdUI);
-    afx_msg void OnViewPassability();
-    afx_msg void OnUpdateViewPassability(CCmdUI* pCmdUI);
-    afx_msg void OnToolsOptions();
-    afx_msg void OnViewZoomIn();
-    afx_msg void OnUpdateViewZoomIn(CCmdUI* pCmdUI);
-    afx_msg void OnViewZoomOut();
-    afx_msg void OnUpdateViewZoomOut(CCmdUI* pCmdUI);
-    DECLARE_MESSAGE_MAP()
+    // Open a map, or make a new one if there is no path or it cannot be opened,
+    // and show the main window's view of it.
+    void InitInstance(const std::string& pathName);
+    // Show the main window until it is closed.
+    void Run() { _m_mainFrame.run(); }
+
+    TMapDoc& getDocument() { return _m_document; }
+    TMainFrame& getMainFrame() { return _m_mainFrame; }
+
+    // The main window's: whether it may close, the time between two pictures,
+    // and a file that was dropped on it.
+    bool OnClose();
+    i32 OnIdle();
+    void OnFileDropped(const std::string& name);
 
 private:
-    static UINT _watchdogThreadProc(LPVOID pParam);
-    void _watchdog();
+    void OnAppAbout();
+    void OnAppExit();
+    void OnFileNew();
+    void OnFileOpen();
+    void OnFileSave();
+    void OnFileSaveAs();
+    void OnFileExportText();
+    void OnFileImportText();
+    void OnFileRecent(i32 id);
+    void OnUpdateFileRecent(i32 id, dialogs::CommandState& state);
+    void OnToolsRepaintMap();
+    void OnToolsOptions();
+    void OnViewObjectAnimation();
+    void OnUpdateViewObjectAnimation(dialogs::CommandState& state);
+    void OnViewTerrainAnimation();
+    void OnUpdateViewTerrainAnimation(dialogs::CommandState& state);
+    void OnViewGrid();
+    void OnUpdateViewGrid(dialogs::CommandState& state);
+    void OnViewPassability();
+    void OnUpdateViewPassability(dialogs::CommandState& state);
+    void OnViewZoomIn();
+    void OnUpdateViewZoomIn(dialogs::CommandState& state);
+    void OnViewZoomOut();
+    void OnUpdateViewZoomOut(dialogs::CommandState& state);
 
-    CString _m_path;
-    DWORD _m_animationTime;
-    volatile DWORD _m_lastIdleTime;
-    bool _m_bWatchdogStarted;
-    CWinThread _m_watchdogThread;
-    CEvent _m_quitEvent;
+    bool _openDocument(const std::string& pathName);
+    bool _loadDocument(const std::string& pathName);
+    void _onDocumentNamed();
+    void _setZoom(i32 zoom);
+    void _autosave(u32 time);
+
+    TMapDoc _m_document;
+    bool _m_bOwnsAutosave;
+    u32 _m_ownsAutosaveTime;
+    TRecentFiles _m_recentFiles;
+    u32 _m_animationTime;
+    TMainFrame _m_mainFrame;
 };
 
 #endif

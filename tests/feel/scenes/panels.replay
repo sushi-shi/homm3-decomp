@@ -1,0 +1,89 @@
+# The panel over a stack in combat: it stays while the stacks behind it
+# move, and the battlefield shows again when the pointer leaves.
+# saves: START
+# allow: 02-panel 78 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 03-panel-turn 472 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 04-closed 532 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 05-hero 138 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# settings: Combat Army Info Level=1,Show Combat Mouse Hex=1,Combat Shade Level=1
+2000 click 640 180
++1500 click 640 75
++2000 click 480 550
++5000 shot 00
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key R
++40 key I
++40 key N
++40 key I
++40 key T
++40 key Y
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key H
++40 key E
++40 key R
++40 key E
++40 key I
++40 key S
++40 key N
++40 key O
++40 key S
++40 key P
++40 key O
++40 key O
++40 key N
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key W
++40 key H
++40 key A
++40 key T
++40 key I
++40 key S
++40 key T
++40 key H
++40 key E
++40 key M
++40 key A
++40 key T
++40 key R
++40 key I
++40 key X
++200 key Return
++800 move 300 440
++500 click 232 372
++1000 click 232 372
++4000 key Return
++9000 shot 01-battle
++500 move 100 270
++1500 shot 02-panel
++500 key D
++3000 shot 03-panel-turn
++500 move 400 300
++800 shot 04-closed
++500 move 24 60
++1500 shot 05-hero
++3000 move 400 300
++800 shot 06-closed
++500 move 100 350
++500 key D
++4000 move 103 353
++1500 shot 07-panel
++500 move 100 430
++800 shot 08-next
++500 move 400 300
++300 shot 09-closed
++100 exit 0

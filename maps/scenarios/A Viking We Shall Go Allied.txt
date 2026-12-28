@@ -1,0 +1,99 @@
+at 0 0x160
+victory standard
+
+at 0 0x161
+loss standard
+
+at 0 0x2cc
+rumours {
+    rumour "North Sea" "In the North Sea, to west of Eire there is said to be a graveyard of dead ships."
+}
+
+# seer's hut at 40, 128, 0
+at 0 0x2c43b
+seer
+    wants artifacts badge_of_courage
+    reward artifact ambassadors_sash
+
+# seer's hut at 54, 116, 0
+at 0 0x2c46c
+seer
+    wants artifacts dead_mans_boots
+    reward artifact statesmans_medal
+
+# seer's hut at 48, 121, 0
+at 0 0x2c509
+seer
+    wants artifacts sphere_of_permanence
+    reward artifact diplomats_ring
+
+# sign at 74, 87, 0
+at 0 0x2e397
+sign "North to Paris\nSouth to Nice\nEast to Zurich"
+
+# quest guard at 85, 86, 0
+at 0 0x31fba
+quest_guard
+    wants artifacts statesmans_medal, diplomats_ring, ambassadors_sash
+
+# sign at 54, 4, 0
+at 0 0x35db8
+sign "Congratulations!  You have landed at the Arctic Circle."
+
+# sign at 11, 119, 0
+at 0 0x35e03
+sign "Now entering Portugal."
+
+# sign at 34, 101, 0
+at 0 0x35e2d
+sign "North to France.  South to Spain and Portugal."
+
+# sign at 75, 74, 0
+at 0 0x35e6f
+sign "West to France.  East to Germany."
+
+# sign at 107, 52, 0
+at 0 0x35ea4
+sign "Welcome to North Russia.  Beware of Cossacks!"
+
+# sign at 89, 27, 0
+at 0 0x35ee5
+sign "Welcome to Norway, home of the Vikings!"
+
+# sign at 33, 56, 0
+at 0 0x35f20
+sign "The British Isles"
+
+# sign at 19, 40, 0
+at 0 0x35f45
+sign "Welcome to the emerald isle of Ireland."
+
+at 0 0x36198
+timed_events {
+    event "Viking Opening" day 1 for red, teal, pink humans
+        message "You are the Jarl of the Viking nation.  It has come to pass that you have been overtaken by the burning in your blood to pillage and plunder.  Now you must plunder the land and destroy all of the other so-called kings.  Those that oppose you shall meet you in Valhalla.  Glory be to Odin, the All-Father."
+    event "French Opening" day 1 for blue, teal, pink humans
+        message "Rumor has it the Norsemen have begun their surge into the lands again.  Now is a prime opportunity for you to take land for France.  Those irritating Spaniards to the south as well as the English to the northwest will most assuredly attempt to stop you.  We must be especially careful when taking land from Italy to not upset the Pope.  Perhaps by taking their land we can show His Eminence that he is vulnerable and should move the center of Christendom to Paris.  Hmm... an interesting idea.\n\nViva la France!"
+    event "Italian Opening" day 1 for tan, teal, pink humans
+        message "The Pope has learned that the Norsemen have begun raids along the coastline and are pressing into Russia.  These savages must be stopped, and he has decreed it a Holy Crusade for you to bring the word of God to them by whatever means are necessary.  Gaining their attention is not going to be easy, but he has the utmost of confidence in you.  God speed."
+    event "Spanish Opening" day 1 for orange, teal, pink humans
+        message "The Norse have attacked and are threatening to bring their heathen ways to the world.  This cannot be allowed to happen.  If you were to stop them, grabbing some territory along the way, I'm sure the Pope could be convinced to ignore the means with which we stop these barbarians.  Stop the Vikings if you can, but take the French lands as is due us for putting up with their insufferable attitude. We are the Spanish, the mightiest nation on Earth.  We should rule."
+    event "English Opening" day 1 for green, teal, pink humans
+        message "The raids have begun once more.  Those dread Norsemen have come to raid the coast of Europe again and this time we shall not sit idly by and let the plunder continue.  Take your armies and crush the Viking raiders.  The Russians have already offered to assist us in this.\n\nThe French minister informed us they shall not allow English armies upon their soil and will declare war should we leave our island.  I take this as a declaration of war, and we shall not sit for this.  The Spanish are no better nor are the Italians.  They will surely take this as an opportunity to grab for land.  Defend England and further her empire.  God save the Queen."
+    event "The Pope's Blessing - Italy, France, and Spain" day 8 every 28 for tan, orange, teal, pink humans
+        gives 1000 gold
+        message "His Eminence, the Pope, sends his blessings to you for your assistance in this most holy of Crusades."
+    event "Thor's Fury" day 24 for red, teal, pink humans
+        message "A raging storm whips the land and sea, and your shaman tells you this means Thor is eager to assist in your conquest.  Press on, and achieve honor and much glory."
+    event "A terrible storm" day 24 for blue, tan, green, orange, purple, teal, pink humans
+        gives -8 wood, -6 ore, -1500 gold
+        message "A terrible storm rages across the land and destroys crops everywhere.  Starvation runs rampant and the cost of cleaning up the dead is astronomical.  Perhaps God himself is punishing us."
+    event "The 13th Day" day 13 for blue, tan, green, orange, purple, teal, pink humans
+        message "'Tis the 13th day since the Norsemen began their attacks on our beloved Christendom, and a black day it is.  His Eminence, the Pope, has fallen ill and no one can seem to revive him.  This bodes ill."
+    event "2 Months Have Passed" day 69 for blue, tan, green, orange, purple, teal, pink humans
+        message "It has been two long months since His Eminence fell into a fevered slumber.  The pox, which rages through his body, threatens to consume him and return him to God.  The time has come when the Council of Cardinals must choose a successor.  As soon as one has been chosen, you shall all be notified."
+    event "News About the Pope" day 21 for red, teal, pink humans
+        message "I have heard the Pope has fallen ill and is dying.  This will cause our enemies to bicker amongst themselves even more than usual.  Now is the time to strike.  If we are able to sack Rome, the Christians will be fearful of our wrath and might.  We must remain true to the teachings of Odin and his sire.  Perhaps if we are successful, Heimdal shall greet us at the Bridge when we die with stout ale, a salute, and many fine young women."
+    event "The Pope Worsens" day 40 for blue, tan, green, orange, purple, teal, pink humans
+        message "The Pope's condition has worsened, or so the rumormongers claim.  This is a dark time we live in."
+}

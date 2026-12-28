@@ -1,0 +1,31 @@
+at 0 0xec
+victory standard
+
+at 0 0xed
+loss standard
+
+at 0 0x11e
+rumours {}
+
+# event at 34, 13, 0
+at 0 0x6430
+event for red, tan, green, orange, purple, teal, pink once
+    message "As you approach the frozen regions of the Necrolord you get a sense of foreboding."
+    morale -1
+
+# sign at 24, 19, 0
+at 0 0x68e4
+sign "West to Castle.  East to the marshalling fields."
+
+at 0 0x6b73
+timed_events {
+    event "Day 1" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "While on maneuvers, your army camped and fell into a deep sleep.  Upon awakening you find yourselves surrounded by a massive army of zombies, many of whom appear to be your former perimeter sentries.  Disoriented, you must escape and find your home."
+    event "Day 2" day 2 for red, tan, green, orange, purple, teal, pink humans
+        message "It appears that you have become the victim of a legend that claims that on the full moon of the first year of the seventh Cycle of the Wyrm, the Necrolord will arrive and rise the dead from their graves to take back the land of the living.  If you could only find the Necrolord and banish him..."
+    event "Evil Laughter" day 3 every 7 for red, tan, green, orange, purple, teal, pink humans
+        message "You hear a sickening evil laughter on the wind.  Did you really hear it or was it just your overactive imagination?"
+    event "Shipment of Goods" day 8 for red, tan, green, orange, purple, teal, pink humans
+        gives 5 wood, 5 mercury, 5 ore, 5 sulfur, 5 crystal, 5 gems, 3000 gold
+        message "A shipment from the outer reaches of your kingdom arrives.  This shipment is one of vital import.  Many of the supplies you will need for the coming battle are included."
+}

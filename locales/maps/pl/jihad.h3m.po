@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: jihad.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:e905faf85b3ab299"
+msgstr "Dżihad"
+
+msgctxt "map.description"
+msgid "fnv:423abec1a86b37fd"
+msgstr "Wszyscy wypowiedzieli tobie i sobie nawzajem dżihad - świętą wojnę. Tylko ty zachowałeś cierpliwość i czekałeś, aż wszelkie znaki na niebie i ziemi wskażą, że nadszedł właściwy czas. Jako siódmy i ostatni wypowiadasz swoim wrogom dżihad. Zmieciesz ich z powierzchni ziemi niczym pustynna burza."
+
+msgctxt "object.0.35.1.sign.text"
+msgid "fnv:415922fa3f3269fd"
+msgstr "Idź do monumentu mroku."
+
+msgctxt "event.1.message"
+msgid "fnv:67f1a4e58959876e"
+msgstr "Twoi wrogowie zbyt długo chodzą po tej ziemi. Pora uwolnić piaski pustyni od ich ciężaru."

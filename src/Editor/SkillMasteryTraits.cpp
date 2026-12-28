@@ -1,11 +1,9 @@
 // SkillMasteryTraits.cpp - the secondary skill mastery names, basic
 // mastery first, filled from skilllev.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "herospec.h"
 #include "resourcemanager.h"
@@ -25,8 +23,8 @@ void InitializeSkillMasteryTraitsTable()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("skilllev.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    int size = 0;
-    unsigned int i;
+    i32 size = 0;
+    u32 i;
     for (i = 0; i < kNumMasteries; i++)
         size += strlen(pTextResource->GetText(i)) + 1;
     pNames = TAutoArrayPtr<char>(new char[size]);
@@ -35,7 +33,7 @@ void InitializeSkillMasteryTraitsTable()
     char* p = pNames.get();
     for (i = 0; i < kNumMasteries; i++) {
         const char* text = pTextResource->GetText(i);
-        int length = strlen(text) + 1;
+        i32 length = strlen(text) + 1;
         memcpy(p, text, length);
         aHeroSkillMasteryTraitsImp[i].m_name = p;
         p += length;

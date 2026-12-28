@@ -1,11 +1,11 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "csprite.h"
 
 #include "cspriteframe.h"
+#include "drawprobe.h"
 #include "palette.h"
+#include "text_compare.h"
 
 // ResourceManager::GetSprite builds all sequences when it loads a DEF.
 // A sequence holds references to named frames in the resource cache.
@@ -17,16 +17,17 @@ CSprite::CSprite()
 }
 
 // Retail bug: If GetNumSeqs returns zero, the destructor tests an
-// uninitialized validSeqMask pointer.
-CSprite::CSprite(const char* name, int sprtype, int w, int h)
+// uninitialized validSeqMask pointer. No sprite in the game's archives
+// has a type without sequences.
+CSprite::CSprite(const char* name, i32 sprtype, i32 w, i32 h)
     : resource(name, (EResourceType)sprtype),
       s(NULL), p(NULL), p24(NULL), numSequences(0), Width(w), Height(h)
 {
     numSequences = GetNumSeqs(sprtype);
     if (numSequences) {
         s = new CSequence*[numSequences];
-        validSeqMask = new int[numSequences];
-        for (int i = 0; i < numSequences; ++i) {
+        validSeqMask = new i32[numSequences];
+        for (i32 i = 0; i < numSequences; ++i) {
             s[i] = NULL;
             validSeqMask[i] = 0;
         }
@@ -35,7 +36,7 @@ CSprite::CSprite(const char* name, int sprtype, int w, int h)
 
 CSprite::~CSprite()
 {
-    for (int i = 0; i < numSequences; ++i) {
+    for (i32 i = 0; i < numSequences; ++i) {
         delete s[i];
     }
     if (s) {
@@ -56,7 +57,7 @@ CSprite::~CSprite()
 // Clear resets the released pointers but leaves numSequences unchanged.
 void CSprite::clear()
 {
-    for (int i = 0; i < numSequences; ++i) {
+    for (i32 i = 0; i < numSequences; ++i) {
         delete s[i];
     }
     if (s) {
@@ -77,37 +78,37 @@ void CSprite::clear()
     }
 }
 
-void CSprite::AllocateSeq(int seqnum, int numFrames)
+void CSprite::AllocateSeq(i32 seqnum, i32 numFrames)
 {
     s[seqnum] = new CSequence(numFrames);
     validSeqMask[seqnum] = 1;
 }
 
-void CSprite::AddFrame(int seqnum, const char* name)
+void CSprite::AddFrame(i32 seqnum, const char* name)
 {
     s[seqnum]->AddFrame(name);
 }
 
-int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
-                      unsigned char* data, int csize, TEncodingMethod encoding,
-                      int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
+i32 CSprite::AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+                      u8* data, i32 csize, TEncodingMethod encoding,
+                      i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY)
 {
     return s[seqnum]->AddFrame(name, w, h, data, csize, encoding,
                                 CroppedWidth, CroppedHeight, CroppedX, CroppedY);
 }
 
-int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
-                      unsigned char* data, int csize, TEncodingMethod encoding)
+i32 CSprite::AddFrame(i32 seqnum, const char* name, i32 w, i32 h,
+                      u8* data, i32 csize, TEncodingMethod encoding)
 {
     return s[seqnum]->AddFrame(name, w, h, data, csize, encoding);
 }
 
-int CSprite::AddFrame(int seqnum, CSpriteFrame* frame)
+i32 CSprite::AddFrame(i32 seqnum, CSpriteFrame* frame)
 {
     return s[seqnum]->AddFrame(frame);
 }
 
-void CSprite::SetPalette(const unsigned short* pal)
+void CSprite::SetPalette(const u16* pal)
 {
     if (p)
         delete p;
@@ -120,245 +121,283 @@ void CSprite::ResetPalette()
     SetPalette(TPalette16(p24->Palette));
 }
 
-unsigned short* CSprite::GetPalette()
+u16* CSprite::GetPalette()
 {
     return p ? p->Palette : NULL;
 }
 
-const unsigned short* CSprite::GetPalette() const
+const u16* CSprite::GetPalette() const
 {
     return p ? p->Palette : NULL;
 }
 
-void CSprite::ColorCycle(int begin, int end, int step)
+void CSprite::ColorCycle(i32 begin, i32 end, i32 step)
 {
     p->Cycle(begin, end, step);
 }
 
-void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
-                   unsigned short* dst, int dx, int dy, int dw, int dh,
-                   int dpitch, bool hflip, bool tblit) const
+void CSprite::Draw(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                   u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                   i32 dpitch, bool hflip, bool tblit) const
 {
     s[seqnum]->f[framenum]->Draw(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, tblit);
 }
 
 // Counts the sprite itself, excluding its sequences, frames and palettes.
-int CSprite::get_memory_usage() const
+i32 CSprite::get_memory_usage() const
 {
-    unsigned int size = sizeof(*this);
+    u32 size = sizeof(*this);
     return size;
 }
 
-void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
-                           int sw, int sh, unsigned short* dst,
-                           int dx, int dy, int dw, int dh, int dpitch,
-                           bool hflip, unsigned short outcolor) const
+void CSprite::DrawCreature(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                           i32 sw, i32 sh, u16* dst,
+                           i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+                           bool hflip, u16 outcolor) const
 {
+    // The sequence tells a stack from the corpse of its kind on its hex.
+    const draw_probe::SeeThrough watched(
+        "DrawCreature", draw_probe::PROBE_SHADOW, this, dx - sx + (seqnum << 12), dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
         *p, hflip, outcolor);
 }
 
-void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
-                                int sw, int sh, unsigned short* dst,
-                                int dx, int dy, int dw, int dh, int dpitch,
-                                bool hflip, unsigned short outcolor) const
+void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                                i32 sw, i32 sh, u16* dst,
+                                i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+                                bool hflip, u16 outcolor) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawCreatureAlpha", draw_probe::PROBE_BLEND, this, dx - sx + (seqnum << 12), dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreatureAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, outcolor);
 }
 
-void CSprite::DrawAdvObj(int framenum, int sx, int sy, int sw, int sh,
-                         unsigned short* dst, int dx, int dy, int dw, int dh,
-                         int dpitch, bool hflip) const
+void CSprite::DrawAdvObj(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                         u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                         i32 dpitch, bool hflip) const
 {
     s[0]->f[framenum]->DrawAdvObj(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw,
-                                 int sh, unsigned short* dst, int dx, int dy,
-                                 int dw, int dh, int dpitch,
-                                 unsigned short outcolor,
+void CSprite::DrawAdvObjWithFlag(i32 framenum, i32 sx, i32 sy, i32 sw,
+                                 i32 sh, u16* dst, i32 dx, i32 dy,
+                                 i32 dw, i32 dh, i32 dpitch,
+                                 u16 outcolor,
                                  bool hflip) const
 {
     s[0]->f[framenum]->DrawAdvObjWithFlag(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
 
-void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
-                                     int sw, int sh, unsigned short* dst,
-                                     int dx, int dy, int dw, int dh, int dpitch,
-                                     unsigned short outcolor,
+void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
+                                     i32 sw, i32 sh, u16* dst,
+                                     i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+                                     u16 outcolor,
                                      bool hflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjWithFlagAlpha", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjWithFlagAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
 
-void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
-                               unsigned short* dst, int dx, int dy, int dw,
-                               int dh, int dpitch, bool hflip) const
+void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                               u16* dst, i32 dx, i32 dy, i32 dw,
+                               i32 dh, i32 dpitch, bool hflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadow", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawPointer(int framenum, unsigned short* dst, int dx, int dy,
-                          int dw, int dh, int dpitch, bool hflip) const
+void CSprite::DrawPointer(i32 framenum, u16* dst, i32 dx, i32 dy,
+                          i32 dw, i32 dh, i32 dpitch, bool hflip) const
 {
     s[0]->f[framenum]->DrawPointer(
         dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawInterface(int framenum, int sx, int sy, int sw, int sh,
-                            unsigned short* dst, int dx, int dy, int dw,
-                            int dh, int dpitch, bool hflip) const
+void CSprite::DrawInterface(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                            u16* dst, i32 dx, i32 dy, i32 dw,
+                            i32 dh, i32 dpitch, bool hflip) const
 {
     s[0]->f[framenum]->DrawInterface(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawTile(int framenum, int sx, int sy, int sw, int sh,
-                       unsigned short* dst, int dx, int dy, int dw, int dh,
-                       int dpitch, bool hflip, bool vflip) const
+void CSprite::DrawTile(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                       u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                       i32 dpitch, bool hflip, bool vflip) const
 {
     s[0]->f[framenum]->DrawTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
-void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
-                             unsigned short* dst, int dx, int dy, int dw,
-                             int dh, int dpitch, bool hflip,
+void CSprite::DrawTileShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                             u16* dst, i32 dx, i32 dy, i32 dw,
+                             i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawTileShadow", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawTileShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
-void CSprite::DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
-                             unsigned short* dst, int dx, int dy, int dw,
-                             int dh, int dpitch, bool hflip,
+void CSprite::DrawShroudTile(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+                             u16* dst, i32 dx, i32 dy, i32 dw,
+                             i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawShroudTile", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawShroudTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
 
-void CSprite::DrawHero(int seqnum, int framenum, int sx, int sy, int sw,
-                       int sh, unsigned short* dst, int dx, int dy, int dw,
-                       int dh, int dpitch, bool hflip) const
+void CSprite::DrawHero(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw,
+                       i32 sh, u16* dst, i32 dx, i32 dy, i32 dw,
+                       i32 dh, i32 dpitch, bool hflip) const
 {
     s[seqnum]->f[framenum]->DrawHero(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy,
-                             int sw, int sh, unsigned short* dst,
-                             int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawHeroShadow(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                             i32 sw, i32 sh, u16* dst,
+                             i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawHeroShadow", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawHeroShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
-                            int sw, int sh, unsigned short* dst,
-                            int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawHeroAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                            i32 sw, i32 sh, u16* dst,
+                            i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                             bool hflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawHeroAlpha", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawHeroAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
 // A combat hero uses the creature renderer with no outline.
-void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
-                             int sw, int sh, unsigned short* dst,
-                             int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawCombatHero(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                             i32 sw, i32 sh, u16* dst,
+                             i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawCombatHero", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, 0);
 }
 
-void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy,
-                              int sw, int sh, unsigned short* dst,
-                              int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy,
+                              i32 sw, i32 sh, u16* dst,
+                              i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                               bool hflip, bool alpha) const
 {
+    // A repeated opaque picture says nothing: only the blend is watched.
+    const draw_probe::SeeThrough watched(
+        "DrawSpellEffect", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, alpha ? sw : 0, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawSpellEffect(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }
 
-void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
-    int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-    unsigned short outcolor) const
+void CSprite::DrawAdvObjWithFlagScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
+    i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+    u16 outcolor) const
 {
     s[0]->f[framenum]->DrawAdvObjWithFlagScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
-void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
-    int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
+void CSprite::DrawAdvObjShadowScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
+    i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadowScaled50", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
-void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
-    unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawTileScaled50(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+    u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     bool hFlipped, bool vFlipped) const
 {
     s[0]->f[framenum]->DrawTileScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
-void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
-    int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-    unsigned short outcolor) const
+void CSprite::DrawAdvObjWithFlagScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
+    i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+    u16 outcolor) const
 {
     s[0]->f[framenum]->DrawAdvObjWithFlagScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor);
 }
 
-void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
-    int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
+void CSprite::DrawAdvObjShadowScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
+    i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadowScaled25", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
 
-void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
-    unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
+void CSprite::DrawTileScaled25(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
+    u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
     bool hFlipped, bool vFlipped) const
 {
     s[0]->f[framenum]->DrawTileScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
-int CSprite::GetSpriteType(const char* name)
+i32 CSprite::GetSpriteType(const char* name)
 {
-    if (!stricmp(name, "sprite"))
+    if (!compareIgnoringCase(name, "sprite"))
         return RType_sprite;
-    if (!stricmp(name, "creature"))
+    if (!compareIgnoringCase(name, "creature"))
         return RType_creature;
-    if (!stricmp(name, "advobj"))
+    if (!compareIgnoringCase(name, "advobj"))
         return RType_advobj;
-    if (!stricmp(name, "hero"))
+    if (!compareIgnoringCase(name, "hero"))
         return RType_hero;
-    if (!stricmp(name, "tileset"))
+    if (!compareIgnoringCase(name, "tileset"))
         return RType_tileset;
-    if (!stricmp(name, "pointer"))
+    if (!compareIgnoringCase(name, "pointer"))
         return RType_pointer;
-    if (!stricmp(name, "interface"))
+    if (!compareIgnoringCase(name, "interface"))
         return RType_interface;
-    if (!stricmp(name, "combathero"))
+    if (!compareIgnoringCase(name, "combathero"))
         return RType_combat_hero;
     return RType_invalid;
 }
 
-const char* CSprite::GetSpriteTypeName(const int type)
+const char* CSprite::GetSpriteTypeName(const i32 type)
 {
     switch (type) {
     case RType_sprite: return "Sprite";
@@ -378,7 +417,7 @@ const char* CSprite::GetSpriteTypeName(const int type)
 }
 
 // Return the number of sequence slots, including any absent from the DEF.
-int CSprite::GetNumSeqs(int type)
+i32 CSprite::GetNumSeqs(i32 type)
 {
     switch (type) {
     case RType_creature:
@@ -403,66 +442,66 @@ int CSprite::GetNumSeqs(int type)
 }
 
 // The animation names are specific to the sprite type.
-int CSprite::GetSequenceID(int type, const char* name)
+i32 CSprite::GetSequenceID(i32 type, const char* name)
 {
     switch (type) {
     case RType_creature:
-        if (!stricmp(name, "cs_walk")) return cs_walk;
-        if (!stricmp(name, "cs_fidget")) return cs_fidget;
-        if (!stricmp(name, "cs_wait")) return cs_wait;
-        if (!stricmp(name, "cs_wince")) return cs_wince;
-        if (!stricmp(name, "cs_defend")) return cs_defend;
-        if (!stricmp(name, "cs_death")) return cs_death;
-        if (!stricmp(name, "cs_specdeath")) return cs_specdeath;
-        if (!stricmp(name, "cs_turn_rf")) return cs_turn_rf;
-        if (!stricmp(name, "cs_turn_fr")) return cs_turn_fr;
-        if (!stricmp(name, "cs_turn_lf")) return cs_turn_lf;
-        if (!stricmp(name, "cs_turn_fl")) return cs_turn_fl;
-        if (!stricmp(name, "cs_attack_ur")) return cs_attack_ur;
-        if (!stricmp(name, "cs_attack_r")) return cs_attack_r;
-        if (!stricmp(name, "cs_attack_dr")) return cs_attack_dr;
-        if (!stricmp(name, "cs_range_ur")) return cs_range_ur;
-        if (!stricmp(name, "cs_range_r")) return cs_range_r;
-        if (!stricmp(name, "cs_range_dr")) return cs_range_dr;
-        if (!stricmp(name, "cs_special_ur")) return cs_special_ur;
-        if (!stricmp(name, "cs_special_r")) return cs_special_r;
-        if (!stricmp(name, "cs_special_dr")) return cs_special_dr;
-        if (!stricmp(name, "cs_prewalk")) return cs_prewalk;
-        if (!stricmp(name, "cs_postwalk")) return cs_postwalk;
+        if (!compareIgnoringCase(name, "cs_walk")) return cs_walk;
+        if (!compareIgnoringCase(name, "cs_fidget")) return cs_fidget;
+        if (!compareIgnoringCase(name, "cs_wait")) return cs_wait;
+        if (!compareIgnoringCase(name, "cs_wince")) return cs_wince;
+        if (!compareIgnoringCase(name, "cs_defend")) return cs_defend;
+        if (!compareIgnoringCase(name, "cs_death")) return cs_death;
+        if (!compareIgnoringCase(name, "cs_specdeath")) return cs_specdeath;
+        if (!compareIgnoringCase(name, "cs_turn_rf")) return cs_turn_rf;
+        if (!compareIgnoringCase(name, "cs_turn_fr")) return cs_turn_fr;
+        if (!compareIgnoringCase(name, "cs_turn_lf")) return cs_turn_lf;
+        if (!compareIgnoringCase(name, "cs_turn_fl")) return cs_turn_fl;
+        if (!compareIgnoringCase(name, "cs_attack_ur")) return cs_attack_ur;
+        if (!compareIgnoringCase(name, "cs_attack_r")) return cs_attack_r;
+        if (!compareIgnoringCase(name, "cs_attack_dr")) return cs_attack_dr;
+        if (!compareIgnoringCase(name, "cs_range_ur")) return cs_range_ur;
+        if (!compareIgnoringCase(name, "cs_range_r")) return cs_range_r;
+        if (!compareIgnoringCase(name, "cs_range_dr")) return cs_range_dr;
+        if (!compareIgnoringCase(name, "cs_special_ur")) return cs_special_ur;
+        if (!compareIgnoringCase(name, "cs_special_r")) return cs_special_r;
+        if (!compareIgnoringCase(name, "cs_special_dr")) return cs_special_dr;
+        if (!compareIgnoringCase(name, "cs_prewalk")) return cs_prewalk;
+        if (!compareIgnoringCase(name, "cs_postwalk")) return cs_postwalk;
         break;
     case RType_hero:
-        if (!stricmp(name, "hs_stand_n")) return hs_stand_n;
-        if (!stricmp(name, "hs_stand_ne")) return hs_stand_ne;
-        if (!stricmp(name, "hs_stand_e")) return hs_stand_e;
-        if (!stricmp(name, "hs_stand_se")) return hs_stand_se;
-        if (!stricmp(name, "hs_stand_s")) return hs_stand_s;
-        if (!stricmp(name, "hs_walk_n")) return hs_walk_n;
-        if (!stricmp(name, "hs_walk_ne")) return hs_walk_ne;
-        if (!stricmp(name, "hs_walk_e")) return hs_walk_e;
-        if (!stricmp(name, "hs_walk_se")) return hs_walk_se;
-        if (!stricmp(name, "hs_walk_s")) return hs_walk_s;
-        if (!stricmp(name, "hs_turn_n_ne")) return hs_turn_n_ne;
-        if (!stricmp(name, "hs_turn_ne_n")) return hs_turn_ne_n;
-        if (!stricmp(name, "hs_turn_ne_e")) return hs_turn_ne_e;
-        if (!stricmp(name, "hs_turn_e_ne")) return hs_turn_e_ne;
-        if (!stricmp(name, "hs_turn_e_se")) return hs_turn_e_se;
-        if (!stricmp(name, "hs_turn_se_e")) return hs_turn_se_e;
-        if (!stricmp(name, "hs_turn_se_s")) return hs_turn_se_s;
-        if (!stricmp(name, "hs_turn_s_se")) return hs_turn_s_se;
+        if (!compareIgnoringCase(name, "hs_stand_n")) return hs_stand_n;
+        if (!compareIgnoringCase(name, "hs_stand_ne")) return hs_stand_ne;
+        if (!compareIgnoringCase(name, "hs_stand_e")) return hs_stand_e;
+        if (!compareIgnoringCase(name, "hs_stand_se")) return hs_stand_se;
+        if (!compareIgnoringCase(name, "hs_stand_s")) return hs_stand_s;
+        if (!compareIgnoringCase(name, "hs_walk_n")) return hs_walk_n;
+        if (!compareIgnoringCase(name, "hs_walk_ne")) return hs_walk_ne;
+        if (!compareIgnoringCase(name, "hs_walk_e")) return hs_walk_e;
+        if (!compareIgnoringCase(name, "hs_walk_se")) return hs_walk_se;
+        if (!compareIgnoringCase(name, "hs_walk_s")) return hs_walk_s;
+        if (!compareIgnoringCase(name, "hs_turn_n_ne")) return hs_turn_n_ne;
+        if (!compareIgnoringCase(name, "hs_turn_ne_n")) return hs_turn_ne_n;
+        if (!compareIgnoringCase(name, "hs_turn_ne_e")) return hs_turn_ne_e;
+        if (!compareIgnoringCase(name, "hs_turn_e_ne")) return hs_turn_e_ne;
+        if (!compareIgnoringCase(name, "hs_turn_e_se")) return hs_turn_e_se;
+        if (!compareIgnoringCase(name, "hs_turn_se_e")) return hs_turn_se_e;
+        if (!compareIgnoringCase(name, "hs_turn_se_s")) return hs_turn_se_s;
+        if (!compareIgnoringCase(name, "hs_turn_s_se")) return hs_turn_s_se;
         break;
     case RType_combat_hero:
-        if (!stricmp(name, "chs_stand")) return chs_stand;
-        if (!stricmp(name, "chs_fidget")) return chs_fidget;
-        if (!stricmp(name, "chs_defeat")) return chs_defeat;
-        if (!stricmp(name, "chs_victory")) return chs_victory;
-        if (!stricmp(name, "chs_cast")) return chs_cast;
+        if (!compareIgnoringCase(name, "chs_stand")) return chs_stand;
+        if (!compareIgnoringCase(name, "chs_fidget")) return chs_fidget;
+        if (!compareIgnoringCase(name, "chs_defeat")) return chs_defeat;
+        if (!compareIgnoringCase(name, "chs_victory")) return chs_victory;
+        if (!compareIgnoringCase(name, "chs_cast")) return chs_cast;
         break;
     case RType_sprite:
     case RType_advobj:
     case RType_tileset:
     case RType_pointer:
     case RType_interface:
-        if (!stricmp(name, "default")) return 0;
+        if (!compareIgnoringCase(name, "default")) return 0;
         break;
     case RType_spritedef:
     case RType_spriteframe:
@@ -472,7 +511,7 @@ int CSprite::GetSequenceID(int type, const char* name)
     return -1;
 }
 
-const char* CSprite::GetSequenceName(int type, int num)
+const char* CSprite::GetSequenceName(i32 type, i32 num)
 {
     switch (type) {
     case RType_creature:

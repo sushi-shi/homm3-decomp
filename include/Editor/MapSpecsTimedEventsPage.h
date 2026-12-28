@@ -5,46 +5,44 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 #include "Editor/TimedEvent.h"
 
 class TGameMap;
 
-class TMapSpecsTimedEventsPage : public CPropertyPage {
+class TMapSpecsTimedEventsPage : public dialogs::Page {
 public:
     TMapSpecsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsTimedEventsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_TIMED_EVENTS };
-    CButton _m_moveDownButton;
-    CButton _m_moveUpButton;
-    CButton _m_removeAllButton;
-    CButton _m_removeButton;
-    CButton _m_editButton;
-    CButton _m_addButton;
-    CListBox _m_eventsList;
+    dialogs::Button& _m_moveDownButton = get<dialogs::Button>(IDC_EVENTS_MOVE_DOWN_BUTTON);
+    dialogs::Button& _m_moveUpButton = get<dialogs::Button>(IDC_EVENTS_MOVE_UP_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_EVENTS_REMOVE_ALL_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_EVENTS_REMOVE_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_EVENTS_EDIT_BUTTON);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_EVENTS_ADD_BUTTON);
+    dialogs::List& _m_eventsList = get<dialogs::List>(IDC_EVENTS_LIST);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnAddEventButton();
-    afx_msg void OnEditEventButton();
-    afx_msg void OnRemoveEventButton();
-    afx_msg void OnRemoveAllEventButton();
-    afx_msg void OnSelChangeEventsListbox();
-    afx_msg void OnSelCancelEventsListbox();
-    afx_msg void OnDblClkEventsListbox();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    afx_msg void OnMoveUpButton();
-    afx_msg void OnMoveDownButton();
-    DECLARE_MESSAGE_MAP()
+    void OnAddEventButton();
+    void OnEditEventButton();
+    void OnRemoveEventButton();
+    void OnRemoveAllEventButton();
+    void OnSelChangeEventsListbox();
+    void OnDblClkEventsListbox();
+    bool OnVKeyToItem(dialogs::KeyPress press);
+    void OnMoveUpButton();
+    void OnMoveDownButton();
 
 private:
-    int _addToEventListBox(unsigned int eventNum);
+    i32 _addToEventListBox(u32 eventNum);
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;

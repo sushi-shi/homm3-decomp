@@ -1,9 +1,9 @@
 #ifndef HOMM3_SUBWINDOW_H
 #define HOMM3_SUBWINDOW_H
 
-#include "va.h"
-
 #include <vector>
+
+#include "fixed_ints.h"
 
 class Bitmap16Bit;
 class heroWindow;
@@ -13,21 +13,23 @@ class widget;
 class TSubWindow {
 public:
     TSubWindow();
-    TSubWindow(int x, int y, int w, int h, heroWindow* parent_window);
+    TSubWindow(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window);
     virtual ~TSubWindow();
 
-    void initialize(int x, int y, int w, int h, heroWindow* parent_window);
-    void AddWidget(widget* newWidget, int newPriority);
+    void initialize(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window);
+    void AddWidget(widget* newWidget, i32 newPriority);
     void RemoveWidget(widget* killWidget);
-    void Draw(bool update, int iLowID, int iHighID);
+    void Draw(bool update, i32 iLowID, i32 iHighID);
     void SaveBackground();
     void RestoreBackground();
+    // What the window covers, from a new picture of the screen.
+    void ReplaceBackground(const Bitmap16Bit& screen);
 
 public:
-    int X;
-    int Y;
-    int Width;
-    int Height;
+    i32 X;
+    i32 Y;
+    i32 Width;
+    i32 Height;
 
 protected:
     typedef std::vector<widget*> TWidgetVector;
@@ -35,8 +37,8 @@ protected:
     heroWindow* ParentWindow;
 
 private:
-    int FirstWidgetID;
-    int LastWidgetID;
+    i32 FirstWidgetID;
+    i32 LastWidgetID;
     Bitmap16Bit* Background;
 };
 

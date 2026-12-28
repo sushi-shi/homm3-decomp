@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: one bad day - allied.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ab1e3070b919d887"
+msgstr "好事多磨(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:b75920cc36c51747"
+msgstr "连绵的战争使这片大陆生灵涂炭，民不聊生。现在四大领主决定用和亲的方法结束这场战争，从此永结和好。可惜新郎和新娘们似乎并不同意这种包办婚姻，他们在婚礼那天神秘的失踪了。领主们对自己子女的行为大发雷霆，并且埋怨对方管教不严。战争的乌云又开始笼罩这片多灾多难的土地，这真是好事多磨啊！"
+
+msgctxt "object.11.13.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "无法进入"
+
+msgctxt "object.15.62.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "无法进入"
+
+msgctxt "object.48.47.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "无法进入"
+
+msgctxt "object.70.8.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "无法进入"
+
+msgctxt "town.28.19.0.event.1.message"
+msgid "fnv:136ac07d1a93460c"
+msgstr "收税总是一件令人高兴的事。"
+
+msgctxt "object.53.6.0.seer.proposal"
+msgid "fnv:4f41f35046c5ace4"
+msgstr "你好，陌生人。我就是你们要找的奥特娜。龙牙冠就在我的手里，不过我得为它找一个勇敢的主人。现在我兄弟的竞技场正受到一群大雕的围攻，要是你能帮忙把那些讨厌的小鸟赶走，我就把龙牙冠送给你。"
+
+msgctxt "object.53.6.0.seer.progress"
+msgid "fnv:aaff93a52788bd17"
+msgstr "现在我的兄弟情况非常危急，你只有消灭那些大雕，我才会把龙牙冠给你。"
+
+msgctxt "object.53.6.0.seer.completion"
+msgid "fnv:97d8cdc35a50c862"
+msgstr "大雕被全部消灭了，真是太感谢你们了！这件龙牙冠现在属于你们了。我还听说龙王神力中的另一个部件就在最南端的勇士坟墓里，另一个可能在岩浆地区。"
+
+msgctxt "object.32.56.0.event.message"
+msgid "fnv:6c0e9da1274201cc"
+msgstr "我在这里等了几十年，就是为了找人较量较量。可现在我实在太累了，就便宜你们，把龙盾拿去吧。好象它是龙王神力的一个部分，希望你们运气好，能找到所有的配件。"
+
+msgctxt "object.72.42.0.seer.proposal"
+msgid "fnv:d1618cae7c00938d"
+msgstr "你好，陌生人。龙翼袍就在我的手里。不过你们得去离这不远的一个宝石矿去拿五十个单位的宝石给我，这样我会用龙翼袍来和你们交换的。"
+
+msgctxt "object.72.42.0.seer.progress"
+msgid "fnv:c7cc93d43c94860c"
+msgstr "你手上的宝石还不够，我不会把龙翼袍交给你们的。"
+
+msgctxt "object.72.42.0.seer.completion"
+msgid "fnv:01bfaf072c2c1d1c"
+msgstr "好极了，看来你们已经得到足够的宝石了。我的龙翼袍可是龙王神力中很重要的一个配件，你是否要用宝石和我交换？"
+
+msgctxt "object.19.45.0.seer.proposal"
+msgid "fnv:75fd9c0207de23f2"
+msgstr "你们好，过路人。我就是你们要找的李拉顿，龙牙项链就在我手里。如果你能去离此不远处为我招募四十个盗贼，我绝对会让你不虚此行。"
+
+msgctxt "object.19.45.0.seer.progress"
+msgid "fnv:d4322917ef29116b"
+msgstr "伙计，你还没有招募到四十个盗贼，这笔买卖可没法再谈下去了。"
+
+msgctxt "object.19.45.0.seer.completion"
+msgid "fnv:ebc8a42e1aebc759"
+msgstr "不错，你已经招募到四十个盗贼了。要是你能把这些人给我，我就把龙牙项链送给你。这笔买卖你答不答应？"
+
+msgctxt "object.14.25.0.seer.proposal"
+msgid "fnv:8af03b6fdde8d3d2"
+msgstr "我天生崇拜一些游历甚广，本领高强的英雄人物。如果你的等级达到10级以上，我会把知道的全告诉你，而且还把这个戒指送给你，这可是龙眼戒啊！"
+
+msgctxt "object.14.25.0.seer.progress"
+msgid "fnv:85c559f82bdda5ff"
+msgstr "你的等级还不到10级，快找别人去练练吧！"
+
+msgctxt "object.14.25.0.seer.completion"
+msgid "fnv:f958a4517d184425"
+msgstr "好极了，你终于达到要求了。这个龙眼戒现在属于你了，快来给我说说你的冒险经历吧！"
+
+msgctxt "object.21.19.0.artifact.message"
+msgid "fnv:cb1d1af5a6c60a22"
+msgstr "我们就是保卫祖先遗物的红龙战队。识相的话快点滚回去，不然让你死无葬身之地。"
+
+msgctxt "object.50.31.0.event.message"
+msgid "fnv:9ddcef099e1c1dff"
+msgstr "经过仔细搜寻，你终于找到了龙骨胫甲。为了防备敌人的突然袭击，你命令部队高度戒备，然后自己穿上龙骨胫甲，飞快逃离这个是非之地。"
+
+msgctxt "object.65.35.0.event.message"
+msgid "fnv:aca79e2e38dfef2e"
+msgstr "你在路边发现一副盔甲。当你正要捡起它时，一群怒气冲冲的绿龙为了保护它们的财产，向你们发动突然袭击。正当你准备撤退时，手下的魔法师发现这副盔甲就是你们寻觅已久的龙甲。于是你只得硬着头皮，与这些畜生决一死战。"
+
+msgctxt "event.1.message"
+msgid "fnv:4c2a0ce844bdb307"
+msgstr "多年的战争已使这片土地千疮百孔。现在四大领主决定用和亲的方法结束这场战争，迎来渴望已久的和平。但双方的父母没有料到自己的子女会在成婚那天各自逃婚出走。于是他们互相责怪对方不守信用，并决定重新用武力来征服对方。"
+
+msgctxt "event.2.message"
+msgid "fnv:986a050206e81c9f"
+msgstr "你的女儿伊瑞尔竟然逃跑了，这全要怪那个托瑞兰。要是他的儿子能够英俊聪明一些，你的女儿就不至于惊惶失措地逃跑了。那头蠢猪一定是在什么地方冒犯她了，你发誓一定要教训一下这对傻瓜父子。"
+
+msgctxt "event.3.message"
+msgid "fnv:3fb7d37472375e62"
+msgstr "你的女儿艾尔塔迪竟然逃跑了，这全要怪那个古克。要是他的儿子能够英俊聪明一些，你的女儿就不至于惊惶失措地逃跑了。那头蠢猪一定是在什么地方冒犯她了，你发誓一定要教训一下这对傻瓜父子。"
+
+msgctxt "event.4.message"
+msgid "fnv:93bbacb44c11159a"
+msgstr "你的儿子科西恩竟然逃跑了。这全要怪那个麦尼拉普斯。他怎么有本事生出这么丑陋的女儿？你活了一大把年纪，什么女人没见过，但看到他的女儿如此“姿色”还是平生第一遭。你的孩子逃跑实在是明智之举，换了你要是逃不了就索性自杀了事。就是下地狱和骷髅厮混也比和这个丑八怪打交道强得多。为了保护自己的孩子，你一定要把麦尼拉普斯的头颅砍下来当球踢。"
+
+msgctxt "event.5.message"
+msgid "fnv:b285feaeb89cb977"
+msgstr "你的儿子伯鲁克竟然逃跑了。这全要怪那个巴拉克。他怎么有本事生出这么丑陋的女儿？你活了一大把年纪，什么女人没见过，但看到他的女儿如此“姿色”还是平生第一遭。你的孩子逃跑实在是明智之举，换了你要是逃不了就索性自杀了事。就是下地狱和骷髅厮混也比和这个丑八怪打交道强得多。为了保护自己的孩子，你一定要把巴拉克的头颅砍下来当球踢。"
+
+msgctxt "event.6.message"
+msgid "fnv:200353a06acd1ffd"
+msgstr "最近正流传着关于龙王神力的传说。你以前可从没听说过这种东西，但也许它能帮助你打赢这场战争。你手下的学者们正在追查这件神器的来历，你目前对它还一无所知。"
+
+msgctxt "event.7.message"
+msgid "fnv:ae0521a5d6d10be0"
+msgstr "学者们终于有了线索。龙王神力原来是一个神器组合，它可以赐予携带者神奇的力量，使其能够防御四级魔法，神器携带者还可使所有对手消除敌意。如此宝物你当然不会放过，你立刻派遣侦察部队去搞清楚这个神器组合到底有那些部件组成。"
+
+msgctxt "event.8.message"
+msgid "fnv:6e055032587cdf22"
+msgstr "侦察兵带来了你盼望的消息。组成龙王神力的龙牙神冠在一个名叫奥特娜的女智者的小屋里。龙牙项链在智者李拉顿的小屋里。龙眼戒在智者吉亚德那里。龙翼袍在智者伊哥塔手中。至于其它部件，它们散落各处，还无法得知其确切所在。"
+
+msgctxt "event.9.message"
+msgid "fnv:2f2f2f3f4e5695ae"
+msgstr "龙骨胫甲终于有消息了。有传言说它就在岩浆地区的幸运雕像后面。"
+
+msgctxt "event.10.message"
+msgid "fnv:66f1062524af0e1d"
+msgstr "龙甲据说就藏在东面雪地与草地的交界处。那个地方传言有绿龙守卫。为了万无一失，你决定派出一批精锐部队前往那里夺取龙甲。"
+
+msgctxt "event.11.message"
+msgid "fnv:db3b12a86689e532"
+msgstr "赤龙剑这件古老的神器据说是用红龙祖先的舌头制成的，它位于四叶草所在的幸运之地，你必须通过传送门才能到达那里。不过你千万得小心，那些红龙为了保卫祖先的神器，会和你拼命的。"
+
+msgctxt "event.12.message"
+msgid "fnv:f05fa330893d8a68"
+msgstr "传说记载，龙盾在最南面的勇士坟墓里，沿着海岸线一直向南走就可以到达那里。不过去那里的人似乎没有一个回来过。"
+
+msgctxt "event.13.message"
+msgid "fnv:af39401f6c964e1d"
+msgstr "其它领主把他们孩子的逃婚事件都怪在你的头上。你可不会买他们的帐，自己的孩子还照顾不过来呢！这大大激发了你统一全国的雄心壮志，只有这样，自己就可以一个人说了算，不用和那伙笨蛋浪费时间了。"
+
+msgctxt "event.14.message"
+msgid "fnv:7f8cd4a405de0998"
+msgstr "你的女儿和她的心上人一起回来了。看来她已经和这个混蛋把生米煮成熟饭，连孩子快要诞生了。那个男人竟说他们只要能厮守终身，就是整天吃萝卜咸菜也愿意。这个没良心的家伙要是真敢这样对待你的宝贝女儿，你非得把他扒皮抽筋不可。现在你已经无话可说，只能把他俩藏在城堡里。家丑可不能外扬，希望其它领主不会找你来兴师问罪。"
+
+msgctxt "event.15.message"
+msgid "fnv:c65ca5a6789a0e05"
+msgstr "你的儿子和他的心上人一起回来了。看来他已经和这个女人把生米煮成熟饭，连孩子快要诞生了。那个女人竟说他们只要能厮守终身，就是整天吃萝卜咸菜也愿意。你可不会让自己的宝贝儿子受这样的罪。现在你已经无话可说，只能把他俩藏在城堡里。家丑可不能外扬，希望其它领主不会找你来兴师问罪。"

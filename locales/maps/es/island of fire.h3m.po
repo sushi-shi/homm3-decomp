@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "Isla de fuego"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "El diablo Memphos y sus hordas se aposentado en la isla que hay al sudeste. Destrúyelos antes de que su influencia se extienda por toda la región."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "En un cañón cercano viven unos Ángeles. Quizá nos ayuden a combatir contra los diablos."
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Oh, oh... hay unas huellas extrañas en la hierba. Parece que algunas bestias han llegado hasta aquí."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Un hombre se acerca pidiendo que comida. Se la das y te informa de que en este cañón habitan unos ángeles a los que podrás pedir ayuda."
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Memphos y sus hordas te atacan. Ahora o nunca: vence a Memphos y salva la tierra."
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Una ofrenda para los muertos\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Los ángeles han decidido ayudarte en tu lucha contra los diablos."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Las huellas de los diablos son abundantes. Parece que exploran la costa."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Los exploradores elfos nos informan que los diablos tardarán cuatro meses en conseguir el número suficiente de tropas. Acaba con Memphos y evita que esto suceda."
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "La sombra del diablo se acerca. No te queda mucho tiempo para acabar con Memphos y salvar la tierra."

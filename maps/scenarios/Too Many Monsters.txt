@@ -1,0 +1,14 @@
+at 0 0x177
+victory all_dwellings computers
+
+at 0 0x17a
+loss standard
+
+at 0 0x1d3
+rumours {}
+
+at 0 0x7984
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "Monsters are taking over this region.  Their numbers are quickly outgrowing their natural habitats, and now they are seizing new places to live by attacking our towns.   Your king is offering a reward of one million gold pieces to the first lord who can plant his flag at every creature habitat so that the monsters will be first to live under the rule of law.  There are three other lords out to claim the reward, but you are certain you shall be the one to save the kingdom."
+}

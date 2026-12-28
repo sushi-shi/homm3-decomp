@@ -1,153 +1,181 @@
-# Heroes of Might and Magic III Complete
+# Heroes of Might and Magic III: New World
 
-The C++ source of the English Complete 4.0 game, its map editor and its
-campaign editor, reconstructed from the original programs. Compiled with
-the original compiler, the game comes out byte for byte as its developers
-linked it.
+Heroes III Complete 4.0 for Windows, Linux, the Mac and the browser: one
+program over SDL3 and FFmpeg, built from the reconstructed C++ source. The game
+plays the same as the original and uses the same maps and saved games. You can
+switch between ten languages while playing. Network games do not work yet.
 
-This tree has the code. The maps, graphics and sound come from your own
-copy of the game.
+You need your own copy of Heroes III Complete, from GOG or Steam. The maps,
+graphics and sound come from there.
 
-| Start here | What's inside |
+## Branches
+
+```text
+decomp-complete-4.0 - - + - -> decomp-sod-chs-3.1
+    |                   :
+    | export            + - -> decomp-loki-1.0
+    v
+source-complete-4.0
+    |
+    | merge
+    v
+engine-complete-4.0
+    |
+    | merge
+    v
+new-world (you are here)
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
 | --- | --- |
-| [Game](src/Game) | Adventure map, combat, AI, campaigns, menus and networking |
-| [Map editor](src/Editor) | Editor tools, shared object types and the [random map generator](src/Editor/rmg.cpp) |
-| [Campaign editor](src/CampaignEditor) | Campaigns, scenarios and carryover settings |
-| [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
-| [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| `new-world` | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
+
+A change starts on the branch that owns it and follows the solid arrows from there.
+[How changes move between branches](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
+
+## Play on Linux
+
+With [Nix](https://nixos.org/download):
+
+```sh
+nix run github:sushi-shi/homm3-decomp/new-world#play -- /path/to/Heroes3
+```
+
+The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
+It is remembered, so the next time you can leave it out. In a checkout of this
+branch, `nix run .#play` does the same. The first start builds the game.
+
+Saved games and settings are in `~/.local/share/homm3`. When something goes
+wrong, the newest folder in `~/.local/share/homm3/sessions` has a log, a
+recording of what you did and, after a crash, the last picture. Please attach it
+to your report. `--replay <that folder>` in place of the path plays it again.
+
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
+
+## Play on Windows
+
+This version is new and has hardly been played on Windows yet.
+
+Build the program on Linux or in WSL, with Nix:
+
+```sh
+nix build github:sushi-shi/homm3-decomp/new-world#windows
+```
+
+Copy `result/bin/Heroes III.exe` to your computer with Windows, for example into
+the folder of your game, and start it. It needs Windows 10 (version 1903) or
+newer and no other file. It does not replace the original `HEROES3.EXE`. If it
+does not find your game, it asks for the folder. Saved games, settings and
+recorded sessions are in `%APPDATA%\homm3`.
+[More about the Windows version](docs/porting.md#windows)
+
+## Play on a Mac
+
+This version is new. It builds and passes its tests, but nobody has played it on
+a Mac yet.
+
+You need Apple's command line tools (`xcode-select --install`),
+[CMake](https://cmake.org) and [Ninja](https://ninja-build.org):
+
+```sh
+git clone --branch new-world https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
+tools/mac/build.sh
+open "build/mac/Game/Heroes III.app"
+```
+
+The first start asks for the installed game's folder, the one with `Data`,
+`Maps` and `MP3`. You can copy it from a Windows computer. Saved games,
+settings and recorded sessions are in `~/Library/Application Support/homm3`.
+[More about the Mac version](docs/porting.md#the-mac)
+
+## Play in the browser
+
+On Linux or in WSL, with Nix:
+
+```sh
+git clone --branch new-world https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
+HOMM3_DATA=/path/to/Heroes3 nix run .#wasm
+nix develop .#wasm -c node web/serve.mjs build/wasm/Game
+```
+
+Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
+game. The page reads the files on your computer and uploads nothing. The map
+editor and the campaign editor are pages beside it, with links under the Start
+button. The game lists the maps that you save there.
+[More about the browser version](docs/porting.md#the-browser)
+
+## Controls
+
+The game is played with the mouse, as the original was. These keys work on the
+adventure map:
+
+| Action | Keyboard / mouse |
+| --- | --- |
+| Select, move, confirm | Left mouse button |
+| Information about anything | Hold the right mouse button |
+| Move the selected hero one step | Arrow keys or keypad |
+| Scroll the map | Ctrl + arrow keys |
+| Next hero / next town | H / T |
+| Open the selected hero or town | Enter |
+| Cast an adventure spell | C |
+| Dig for the Grail / view the puzzle | D / P |
+| View the world | V |
+| Change between the surface and the underground | U |
+| Kingdom overview / quest log | K / Q |
+| Scenario or campaign information | I |
+| End the turn | E |
+| Save / load / new game / main menu | S / L / N / Escape |
+| Full screen or a window | F4 |
+
+## Languages
+
+Besides English, the game can switch to Czech, French, German, Italian, Polish,
+Russian, Spanish, and Simplified and Traditional Chinese in System Options. The
+translations come from the official releases, so you need a copy of the release
+in that language. [How to make a language pack](docs/localization.md#language-packs)
+
+A map can carry its texts in several languages.
+[How to translate a map](docs/map-texts.md#translate-a-map)
 
 ## Build
 
-On Linux with [Nix](https://nixos.org/download), in a clone of this
-branch:
+| Command | Result |
+| --- | --- |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
+| `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
+| `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
+| `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
+| `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
+| `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
 
-```sh
-nix run .
-```
+The game and its [two editors](docs/editors.md) are the same code on every
+system. The original editors for Windows build on the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
-This builds the game into `build/src/Game/HEROES3.EXE`. The first run
-downloads Visual C++ 6.0 from this repository's
-[toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3) and compiles under Wine. If Nix says that
-`nix-command` or `flakes` is disabled, add
-`--extra-experimental-features 'nix-command flakes'` after `nix`.
+`-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
+Every build corrects the original's
+[drawing mistakes](docs/porting.md#corrected-drawing).
 
-The tree has none of the original pictures, so this game has a
-placeholder icon. Give the build your own `HEROES3.EXE` (English GOG
-Complete) and it takes the icon from there:
+### Build without Nix
 
-```sh
-nix run . -- /path/to/HEROES3.EXE
-```
-
-Name the programs you want, or give their executables, in any order:
-
-```sh
-nix run . -- h3maped                         # the map editor
-nix run . -- h3ccmped                        # the campaign editor
-nix run . -- all                             # the game and both editors
-nix run . -- /path/to/h3maped.exe            # the map editor with its own pictures
-nix run . -- /path/to/HEROES3.EXE h3maped    # mixed
-```
-
-The editors are written to `build/src/Editor/h3maped.exe` and
-`build/src/CampaignEditor/h3ccmped.exe`. Built by name alone, their
-toolbars, cursors and icons are grey placeholders; built from your
-`h3maped.exe` or `h3ccmped.exe`, they are the originals.
-
-## Run
-
-Keep a copy of your installed `HEROES3.EXE`, put the built one in its
-place and start it there (on Linux, `wine HEROES3.EXE`). It uses the
-installation's data files and the DLLs beside them: `binkw32.dll` and
-`smackw32.dll` for video, `mss32.dll` for sound and music, and
-`IFC20.dll` for force feedback.
-
-The build is the game as it shipped on CD, so it looks for the disc.
-Without one it starts, says so at the main menu, and does not offer new
-single-player games, campaigns, the tutorial, hot seat or hosting. The
-GOG executable has that check removed.
-
-## Change the game
-
-Edit the source and run the same `nix run` command again; only what
-changed is recompiled. `nix develop` opens a shell with the compilers,
-Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
-set to the downloaded toolchains.
-
-Comments explain the game's rules and data structures. `Retail bug:`
-marks behavior preserved from the original game.
-
-## Build without Nix
-
-You need Visual C++ 6.0 SP3 with the DirectX 7 SDK (both are in one
-archive of the [toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3)), CMake 3.20 or newer, Ninja
-and Python 3. On Linux, also Wine with 32-bit support.
-
-```sh
-cmake -S . -B build -G Ninja -DHOMM3_MSVC_DIR=/path/to/VC98
-cmake --build build --target Heroes3
-```
-
-The other targets are `MapEditor` and `CampaignEditor`; without
-`--target` all three are built. For a program's original pictures, add
-its executable when configuring: `-DHOMM3_GAME_EXE=/path/to/HEROES3.EXE`,
-`-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...`.
-
-On Windows, run this from a VC6 command prompt with the SDK on `INCLUDE`
-and `LIB`, and leave out `HOMM3_MSVC_DIR`.
-
-The editors need MFC 4.2 SP3: on Linux, set `HOMM3_MSVC_OVERLAYS` to the
-unpacked `homm3-mfc42-sp3.tar.xz` of the release.
-
-### Visual Studio
-
-Write the icon, cursor and bitmap files once, for the programs you want
-to build. A program named without a path gets placeholders:
-
-```sh
-python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
-```
-
-- **Visual C++ 6.0**: open [Heroes3.dsw](src/Heroes3.dsw) and select
-  `Win32 Release` for the game. The editor projects are in the workspace
-  but build only through CMake so far.
-- **Current Visual Studio**: open [Heroes3.sln](src/Heroes3.sln) to browse
-  the code. Compiling it with a current compiler means porting VC6-era C++
-  and MFC first; see the [conversion notes](src/Heroes3.upgrade.md).
-
-## The original game, byte for byte
-
-```sh
-nix run .#exact -- /path/to/HEROES3.EXE
-```
-
-builds the game into `build/exact/` the way the original build did, with
-the icon from your executable, and prints the SHA-256 of the result:
-`be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`. That
-is the executable the original linker wrote. Your GOG file differs from
-it in 461 bytes that were changed after linking: the copy-protection
-header, the CD check, the import table and a few header fields.
-
-The same build by hand, on Linux only, needs libfaketime, the two older
-compilers the original used for its libraries (Visual C++ 5.0 SP3 for
-Victor, Visual C++ 6.0 RTM for zlib) and Visual C++ 6.0 SP3's
-`MSVCRT.DLL`, all in the release. The RTM archive holds only the
-compiler's `bin/`: put the SP3 toolchain's `include/`, `lib/`, `lib-rtm/`
-and `mfc/` beside it.
-
-```sh
-cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \
-  -DHOMM3_MSVC_DIR=/path/to/VC98 \
-  -DHOMM3_MSVC5_DIR=/path/to/VC5/VC \
-  -DHOMM3_MSVC6_RTM_DIR=/path/to/VC6-RTM/VC98 \
-  -DHOMM3_MSVCRT=/path/to/MSVCRT.DLL \
-  -DHOMM3_FAKETIME_LIB=/path/to/libfaketime.so.1 \
-  -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE
-cmake --build build --target Heroes3
-```
-
-How the build reproduces the original's paths, times and line numbers is
-described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
+See [Build and run on Linux](docs/porting.md#build-and-run-on-linux),
+[Windows](docs/porting.md#windows) and
+[in the browser](docs/porting.md#build-and-run-in-the-browser). The
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix)
+says how to build the original editors.
 
 ## Random map generator in Rust
 
@@ -157,7 +185,7 @@ directory of a Complete installation and writes `.h3m` maps for
 Restoration of Erathia, Armageddon's Blade and Shadow of Death. It runs
 without the game, Wine or Visual C++.
 
-Build it in the development shell:
+Build the command-line tool in the Linux development shell.
 
 ```sh
 nix develop
@@ -165,7 +193,7 @@ cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
 ```
 
 The build reads the generator's tables from the C++ in `src/` with
-Clang, so no number is copied by hand. Then generate a map:
+Clang. To generate a map, supply the path to your game data.
 
 ```sh
 tools/target/debug/homm3-rmg generate --data /path/to/Data --output map.h3m \
@@ -173,57 +201,50 @@ tools/target/debug/homm3-rmg generate --data /path/to/Data --output map.h3m \
 ```
 
 `nix run .#rmg -- generate ...` builds and runs it in one step.
-`--mode retail` behaves like the game's generator; where the game reads
-outside the map, it stops with an error. `--mode hotfix` applies the
-fixes of the C++ generator's `HOMM3_RMG_HOTFIX` build on the
-[decomp branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0). Each run also
-writes a `.rmg-replay` report that `homm3-rmg replay` repeats. The
-[CLI guide](tools/homm3-rmg-cli/README.md) lists the options.
+Use `--mode retail` for the original rules or `--mode hotfix` for
+the generator fixes. Each run writes a `.rmg-replay` report that
+`homm3-rmg replay` can repeat. The [CLI guide](tools/homm3-rmg-cli/README.md)
+lists the options and limits.
 
-The library also has HotA 1.8.1's rules: its templates, objects,
-artifacts and terrain, read from HotA's own archives. The command line
-uses Complete's.
+The [Rust library](tools/homm3-rmg) also reads HotA 1.8.1 templates,
+objects, artifacts and terrain from its archives. The command line uses
+Complete's data. Whole-map comparisons use the uncompressed map bytes.
+Full agreement with all recorded C++ runs and play in the game remain
+unverified.
 
-The known differences from the C++ generator, in whole maps and in
-random number draws, are fixed. Agreement over the full set of recorded
-C++ results is not established, and neither is play in the game. Maps
-are gzip-compressed as the game's are, but the compressed bytes may
-differ from the game's; comparisons use the uncompressed map.
+## Reading the source
+
+| Folder | Contents |
+| --- | --- |
+| [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
+| [src/Editor](src/Editor) | The [map editor](docs/editors.md#the-map-editor) and the [random map generator](src/Editor/rmg.cpp) of the game |
+| [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
+| [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
+| [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
+| [include](include) | Headers |
+| [tools](tools) | The [Rust random map generator](#random-map-generator-in-rust), format readers and CLI, alongside the port’s build tools |
+| [vendor](vendor) | zlib |
+| [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
+
+- [How the port works](docs/porting.md)
+- [Bugs in the original game](docs/bugs.md)
+- [Dead code](docs/dead-code/README.md)
+- [What came from Heroes II](docs/heroes2.md)
+- [What changed since Shadow of Death](docs/versions.md)
+- [Limits on map size, heroes and armies](docs/engine-limits.md)
+- [File formats](docs/formats/README.md)
 
 ## Contributing
 
-This branch is generated from [the matching source](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0),
-so send fixes there: when you open a pull request, choose
-`decomp-complete-4.0` as its base. A change made only here is lost at the
-next export.
+Send large refactors and work on the platforms to `new-world`
+(`gh pr create --base new-world`). Say which systems you tested and how you
+checked that the game still behaves the same. [AGENTS.md](AGENTS.md) has the
+rules.
 
-## Branches
+| Branch | What to send there |
+| --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Mistakes in the reconstruction |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes |
 
-[**Source**](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
-[Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
-
-```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
-```
-
-\* Planned directions.
-
-<details><summary>Other decompilations</summary>
-
-- [Simplified Chinese Shadow of Death 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) preserves the July 2000 Windows game and its localization.
-- [Loki 1.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) covers the Linux map editor built with GCC 2.95.2.
-
-</details>
+Both reach this branch by merges.

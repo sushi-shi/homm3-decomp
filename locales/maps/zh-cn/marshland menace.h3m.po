@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: marshland menace.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ea8f04eef52891a8"
+msgstr "远古封印"
+
+msgctxt "map.description"
+msgid "fnv:b7282333efc48cac"
+msgstr "传说你的先辈把一个极其危险的怪物封禁在北面的沼泽中。而如今一些贪婪的领主为了争夺传说中的宝藏，准备把边界那些讨厌的卫兵扫荡干净，然后进入那块神秘的沼泽好好搜查一遍。"
+
+msgctxt "event.1.message"
+msgid "fnv:1594142818e01f0f"
+msgstr "昨天晚上三个寻宝的领主破解了守卫在边界的首领营帐的防护魔法。霎时间风云突变，可怕的魔法风暴持续了整整一个晚上，直到早晨仍余波未尽。正当风暴肆虐的时候，你收到情报称原来负责守卫矿藏的怪兽纷纷兽性大发，在你的领土上猖狂作乱。你顾不得找那三个混蛋算帐，急忙率军前去平息各地的怪兽暴乱。不过你也不会善罢甘休，等到国内局势平息，你一定要好好教训一下这三个白痴，让他们为自己的愚蠢付出代价。但愿祖先们封在北方沼泽里的那个怪物不会来找你麻烦。希望如此，你回去可得好好祈祷，乞求神灵的保佑。"

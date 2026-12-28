@@ -1,7 +1,6 @@
 // Comparing victory and loss conditions through their visitors.
 // Equivalence dispatches on the left kind, then on the right, and compares
 // two conditions of the same kind with their operator==.
-#include "va.h"
 #include "Editor/VictoryCondition.h"
 
 namespace {

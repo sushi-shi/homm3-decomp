@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral.h3c\n"
+"X-Origin: none\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "campaign.description"
+msgid "fnv:7fcc346abf856f67"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.region"
+msgid "fnv:05483c0ef3704640"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr ""

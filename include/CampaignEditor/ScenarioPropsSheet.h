@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/ScenarioPropsCrossoverPage.h"
 #include "CampaignEditor/ScenarioPropsGeneralPage.h"
@@ -14,32 +15,28 @@
 
 class TCampaignDoc;
 
-class TScenarioPropsSheet : public CPropertySheet, private TScenarioPropsGeneralPage::TParentSheet {
+class TScenarioPropsSheet : public dialogs::Sheet, private TScenarioPropsGeneralPage::TParentSheet {
 public:
-    TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario);
-    virtual ~TScenarioPropsSheet();
+    TScenarioPropsSheet(TCampaignDoc* pDoc, i32 scenario);
 
     bool wasModified() const;
 
-    virtual int DoModal();
-
-protected:
-    DECLARE_MESSAGE_MAP()
+    i32 run() override;
 
 private:
-    virtual void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
-    virtual void removeMap();
+    void setMap(std::auto_ptr<TCampaignScenarioMap> pMap) override;
+    void removeMap() override;
 
-    int _getScenarioIndex() const { return _m_scenario; }
+    void _updatePages();
 
     TCampaignDoc* _m_pDoc;
-    int _m_scenario;
-    std::auto_ptr<TCampaign> _m_pCampaign;
-    std::auto_ptr<TScenarioPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<TScenarioPropsProloguePage> _m_pProloguePage;
-    std::auto_ptr<TScenarioPropsEpiloguePage> _m_pEpiloguePage;
-    std::auto_ptr<TScenarioPropsCrossoverPage> _m_pCrossoverPage;
-    std::auto_ptr<TScenarioPropsStartingOptionsPage> _m_pStartingOptionsPage;
+    i32 _m_scenario;
+    TCampaign _m_campaign;
+    TScenarioPropsGeneralPage _m_generalPage;
+    TScenarioPropsProloguePage _m_prologuePage;
+    TScenarioPropsEpiloguePage _m_epiloguePage;
+    TScenarioPropsCrossoverPage _m_crossoverPage;
+    TScenarioPropsStartingOptionsPage _m_startingOptionsPage;
 };
 
 #endif

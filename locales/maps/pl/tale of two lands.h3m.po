@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tale of two lands.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:385b50fc17958a42"
+msgstr "Dwa kraje"
+
+msgctxt "map.description"
+msgid "fnv:9c1ca5c017982549"
+msgstr "Kontynenty wschodniego i zachodniego Varesburga postanowiły po raz ostatni rzucić wszystko na szalę wojny. Najlepszą strategią dla obu stron jest przejęcie całkowitej kontroli nad jednym kontynentem, a potem wyruszenie na drugi."
+
+msgctxt "object.20.14.0.sign.text"
+msgid "fnv:3a82c0af45b3c0e7"
+msgstr "Zachodni Varesburg - północny przylądek"
+
+msgctxt "object.104.19.0.sign.text"
+msgid "fnv:8c5379c58cda7fe6"
+msgstr "Wschodni Varesburg - północny przylądek"
+
+msgctxt "object.102.124.0.sign.text"
+msgid "fnv:6f4cc671757b9a08"
+msgstr "Wschodni Varesburg - południowy przylądek"
+
+msgctxt "object.35.115.0.sign.text"
+msgid "fnv:b767663349cdd43b"
+msgstr "Zachodni Varesburg - południowy przylądek"
+
+msgctxt "object.34.78.0.sign.text"
+msgid "fnv:3bbf936dad4d080c"
+msgstr "Uniwersytet zachodniego Varesburga... bo ceną wolności jest wiedza."
+
+msgctxt "object.95.64.0.sign.text"
+msgid "fnv:b58fd1e512cdb27c"
+msgstr "Uniwersytet wschodniego Varesburga... płacisz, bo opłaca się uczyć."
+
+msgctxt "object.34.67.1.guard.proposal"
+msgid "fnv:f15de5c30b753e77"
+msgstr "Duch starego strażnika mówi: \"Przepuszczę tylko osobę o doświadczeniu równym co najmniej ośmiornicy.\""
+
+msgctxt "object.40.57.1.guard.proposal"
+msgid "fnv:53372deccfc9907b"
+msgstr "Stary strażnik mówi: \"Przepuszczę tylko osobę o mocy i wiedzy równych co najmniej ośmiornicy.\""
+
+msgctxt "object.51.57.1.guard.proposal"
+msgid "fnv:739dd20dfec9f1e4"
+msgstr "Stary, upiorny strażnik mówi: \"Przepuszczę tylko osobę o sile i umiejętnościach obrony równych co najmniej ośmiornicy.\" "
+
+msgctxt "object.116.71.1.guard.proposal"
+msgid "fnv:739e2b1d9cfea0dd"
+msgstr "Stary, upiorny strażnik mówi: \"Na kolejnych poziomach potrzeba tego jeszcze więcej.\" "
+
+msgctxt "object.109.87.1.guard.proposal"
+msgid "fnv:4faf245186e4368c"
+msgstr "Stary, upiorny strażnik mówi:  \"Przepuszczę tylko osobę o doświadczeniu równym co najmniej dekohydrze.\" "
+
+msgctxt "event.1.message"
+msgid "fnv:a15cc16f00540fac"
+msgstr "Wojna o Varesburg rozpoczęta! Czy uda ci się zwyciężyć? "
+
+msgctxt "event.2.message"
+msgid "fnv:ed1af46c6df8d8d6"
+msgstr "Podatki podniesione z powodu wojny przynoszą dodatkowe dochód."
+
+msgctxt "event.3.message"
+msgid "fnv:1b299a7ddbaaf4d6"
+msgstr "Na kontynentach Varesburga miesiąc zawsze kończył się dniem odpoczynku. Niestety oznacza to, że nie robi się niczego, co wzmocniłoby kraj na czas wojny i pieniądze idą na marne. "

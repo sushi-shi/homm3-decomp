@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: just a visit.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:b5548d6765e9e75f"
+msgstr "Nur ein Besuch"
+
+msgctxt "map.description"
+msgid "fnv:20eba278f619de24"
+msgstr "Vor kurzem kündigte der zurückgezogen lebende Imperator an, bald einen der vier Lords seiner Ländereien zu besuchen. Da ein solcher Besuch gewöhnlich der Wahl eines Nachfolgers dient, begannen die vier Lords sofort Krieg gegeneinander zu führen, um Ihre Würdigkeit, das Land zu regieren, zu beweisen."
+
+#. same: the release has the same text
+msgctxt "town.6.9.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.21.35.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.16.59.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine hat uns angewiesen hier zu wachen, um Eindringlinge wie Ihr es seid, fernzuhalten. Bereitet Euch auf Euren Tod vor, Abschaum! Keiner wird ihm dieses Land wegnehmen!"
+
+msgctxt "object.11.22.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine hat uns angewiesen hier zu wachen, um Eindringlinge wie Ihr es seid, fernzuhalten. Bereitet Euch auf Euren Tod vor, Abschaum! Keiner wird ihm dieses Land wegnehmen!"
+
+#. same: the release has the same text
+msgctxt "town.8.67.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.31.33.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Schöne Grüße von Lord Moncien.\" Er hofft, dass Ihr schnell sterben werdet, allerdings werdet Ihr auf keinen Fall ehrenhaft sterben, da Abschaum wie Ihr es seid, das Wort \"Ehre\" weder kennt noch versteht. Bereitet Euch auf den Tod vor!\""
+
+msgctxt "object.43.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Ranaine würde es gerne sehen, wenn Ihr Euch nun ergeben würdet. Ihr möchtet Euch nicht ergeben? Dann müsst Ihr mit Sicherheit von dem Wunsch beseelt sein, zu sterben. Wir hoffen, dass die Götter Euch im nächsten Leben besser gesinnt sein werden, als sie es in diesem Leben waren."
+
+msgctxt "object.17.17.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Lenwin möchte, dass Ihr schnell sterbt, so dass er Imperator werden kann. Bitte tut uns den Gefallen, so dass wir nach Hause gehen und dem neuen Imperator dienen können.\""
+
+msgctxt "object.67.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Ranaine würde es gerne sehen, wenn Ihr Euch nun ergeben würdet. Ihr möchtet Euch nicht ergeben? Dann müsst Ihr mit Sicherheit von dem Wunsch beseelt sein, zu sterben. Wir hoffen, dass die Götter Euch im nächsten Leben besser gesinnt sein werden, als sie es in diesem Leben waren."
+
+msgctxt "object.50.36.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Schöne Grüße von Lord Moncien.\" Er hofft, dass Ihr schnell sterben werdet, allerdings werdet Ihr auf keinen Fall ehrenhaft sterben, da Abschaum wie Ihr es seid, das Wort \"Ehre\" weder kennt noch versteht. Bereitet Euch auf den Tod vor!\""
+
+msgctxt "object.63.16.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Lenwin möchte, dass Ihr schnell sterbt, so dass er Imperator werden kann. Bitte tut uns den Gefallen, so dass wir nach Hause gehen und dem neuen Imperator dienen können.\""
+
+msgctxt "object.34.71.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Ranaine würde es gerne sehen, wenn Ihr Euch nun ergeben würdet. Ihr möchtet Euch nicht ergeben? Dann müsst Ihr mit Sicherheit von dem Wunsch beseelt sein, zu sterben. Wir hoffen, dass die Götter Euch im nächsten Leben besser gesinnt sein werden, als sie es in diesem Leben waren."
+
+msgctxt "object.37.55.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Lord Lenwin möchte, dass Ihr schnell sterbt, so dass er Imperator werden kann. Bitte tut uns den Gefallen, so dass wir nach Hause gehen und dem neuen Imperator dienen können.\""
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Plötzlich tauchen mehrere Männer auf, alle kampfbereit. Sie sagen: \"Schöne Grüße von Lord Moncien.\" Er hofft, dass Ihr schnell sterben werdet, allerdings werdet Ihr auf keinen Fall ehrenhaft sterben, da Abschaum wie Ihr es seid, das Wort \"Ehre\" weder kennt noch versteht. Bereitet Euch auf den Tod vor!\""
+
+msgctxt "event.1.message"
+msgid "fnv:c6fc9d07228ce808"
+msgstr "Es ist noch nicht lange her, dass der Imperator bekannt gab, er würde einem seiner Lords einen Besuch abstatten. Die vier Lords waren sehr aufgeregt ob dieser Neuigkeit, da sie wussten, dass dies nur bedeuten konnte, dass der einsiedlerische und kinderlose Imperator einen Nachfolger wählen möchte. Begierig darauf zu beweisen, dass sie mächtig genug seien das Land zu regieren, erklärte jeder der Lords den anderen den Krieg. Ihr müsst die anderen Lords besiegen, so dass der Imperator Euch besuchen wird."
+
+msgctxt "event.2.message"
+msgid "fnv:283d6fb65349e6f8"
+msgstr "Ihr kämpft unter dem blauen Banner, um Eure Feinde zu besiegen und den Thron für Euch selbst in Anspruch zu nehmen. Es ist offensichtlich, dass Ihr die beste Wahl für den Thron seid, da Ihr auch unter widrigsten Klimabedingungen überlebt habt und Eure Ländereien noch mehr abwerfen, als die derjenigen, die fruchtbarere Ländereien besitzen. Für Euch besteht kein Zweifel, dass Ihr die anderen drei genauso leicht im Kampf werdet schlagen können."
+
+msgctxt "event.3.message"
+msgid "fnv:f6c2d3bd6dcf7f43"
+msgstr "Das Gebiet, das Euch gehört, ist eines der größten Gebiete dieses Landes. Ihr seid Euch sicher, dass Ihr mit solch im Überfluss vorhandenen Ressourcen schnell eine große Armee aufstellen, die schwächeren Lords besiegen und dem Imperator zeigen könnt, was Ihr wert seid."
+
+msgctxt "event.4.message"
+msgid "fnv:f8ac7113eb8e33ea"
+msgstr "Das Land ist unwirtlich, wodurch Eure Männer zu mächtigen Kriegern werden. Die raue Landschaft ist Euer Vorteil und Ihr werdet die Schwächlinge der Landstriche, in denen man unter angenehmeren Lebensbedingungen leben kann, ohne Probleme besiegen, ihre Burgen einnehmen und vielleicht aus einen oder zweien eine Ferienburg machen, um mehr Zeit mit der Familie verbringen zu können."
+
+msgctxt "event.5.message"
+msgid "fnv:6c16a1dd134d682b"
+msgstr "Ihr habt Berichte von der Front erhalten. Lord Moncien trägt das orangefarbene Banner, womit er beweist, dass er nicht Manns genug ist Imperator zu werden. Das lilafarbene Banner, das von Lord Lenwin verwendet wird, ist für jemanden, der sowieso nicht regieren wird, eine überaus arrogante Farbe. Lord Ranaine reitet unter dem roten Banner, vielleicht, weil er so blutrünstig ist. Das ist ein Mann, den ich akzeptieren kann! Aber alle drei sind scheinbar keine Taktiker, da keiner zu wissen scheint, wohin er seine Truppen schicken soll. Es sollte leicht sein, sie in eine Falle zu locken und ihnen ihre Burgen abzunehmen."
+
+msgctxt "event.6.message"
+msgid "fnv:3ecc68915de30fd0"
+msgstr "Ihr habt Berichte von der Front erhalten. Lord Ellant verwendet das blaue Banner. Scheinbar saß er zu lang auf diesem Eisberg fest, den er sein Heim nennt. Das lilafarbene Banner, das von Lord Lenwin verwendet wird, ist für jemanden, der sowieso nicht regieren wird, eine überaus arrogante Farbe. Lord Ranaine reitet unter dem roten Banner, vielleicht, weil er so blutrünstig ist. Das ist ein Mann, den ich akzeptieren kann! Aber alle drei sind scheinbar keine Taktiker, da keiner zu wissen scheint, wohin er seine Truppen schicken soll. Es sollte leicht sein, sie in eine Falle zu locken und ihnen ihre Burgen abzunehmen."
+
+msgctxt "event.7.message"
+msgid "fnv:71bce00250bd9a0b"
+msgstr "Ihr habt Berichte von der Front erhalten. Lord Ellant verwendet das blaue Banner. Scheinbar saß er zu lang auf diesem Eisberg fest, den er sein Heim nennt. Lord Moncien trägt das orangefarbene Banner, womit er beweist, dass er nicht Manns genug ist Imperator zu werden. Hat er ein orangefarbenes Banner, weil er kein gelbes finden konnte? Lord Ranaine reitet unter dem roten Banner, vielleicht, weil er so blutrünstig ist. Das ist ein Mann, den ich akzeptieren kann! Aber alle drei sind scheinbar keine Taktiker, da keiner zu wissen scheint, wohin er seine Truppen schicken soll. Es sollte leicht sein, sie in eine Falle zu locken und ihnen ihre Burgen abzunehmen."
+
+msgctxt "event.8.message"
+msgid "fnv:9330ab94384ce963"
+msgstr "Ein Spion Lord Lenwins wurde in Eurer Burg gefangen. Er wird sofort gefoltert aber der Kerkermeister ist zu übereifrig, so dass der Spion stirbt, bevor er Euch irgendetwas von Interesse hat sagen können. Da Ihr den gefangenen Spion trotzdem nutzbringend einsetzen wollt, schickt Ihr seine Einzelteile an Lord Lenwin. Euer Bote berichtete später, dass Lord Lenwin geschockt zurückwich, als er das Päckchen öffnete während seine Frau schrie: \"Mein Bruder!\" Ihr seid sehr zufrieden, dass Lord Lenwin nun Euren Entschluss den Thron für Euch zu beanspruchen, sehr gut nachvollziehen kann."
+
+msgctxt "event.9.message"
+msgid "fnv:512e6cec883b861a"
+msgstr "Ein Spion Lord Lenwins wurde in Eurer Burg gefangen. Er wird sofort gefoltert aber der Kerkermeister ist zu übereifrig, so dass der Spion stirbt, bevor er Euch irgendetwas von Interesse hat sagen können. Da Ihr den gefangenen Spion trotzdem nutzbringend einsetzen wollt, schickt Ihr seine Einzelteile an Lord Lenwin. Euer Bote berichtete später, dass Lord Lenwin, als er das Päckchen öffnete, schrie: \"Mein Bruder!\" Ihr seid sehr zufrieden, dass Lord Lenwin nun Euren Entschluss, den Thron für Euch zu beanspruchen, sehr gut nachvollziehen kann."
+
+msgctxt "event.10.message"
+msgid "fnv:c0178b7ee4c78eb4"
+msgstr "In nur zwei Tagen habt Ihr sowohl Eure zwei Brüder als auch den Bruder Eurer Frau verloren. Lord Ranaine und Lord Moncien wurden beide von Lord Ellant gefangengenommen, gefoltert, zerstückelt und in Eurer Burg abgeliefert. Ihr beschließt ihre Tode zu rächen, indem Ihr Euren Feinden ein Glied nach dem anderen herausreißen und Ihre Überreste dem Gott des Krieges als Opfer darbringen werdet. Ihr betet demütig um Glück und Gott lächelt Euch zu und Ihr erhaltet ein Geschenk."
+
+msgctxt "event.11.message"
+msgid "fnv:5bad2989e30bd495"
+msgstr "Ein größeres Päckchen von Eurer Mutter kam heute an. Misstrauisch legt Ihr das Päckchen auf eine Lichtung und öffnet es aus einer gewissen Entfernung. Sobald das Päckchen der Luft ausgesetzt ist, explodiert es - eine magische Explosion, die Euch wohl hätte töten sollen. Nun, es war aber ein schlecht ausgeführter Mordversuch. Eure Mutter starb schon vor ein paar Jahren und dieser Vorfall erinnert Euch daran, dass Ihr mal wieder neue Blumen auf das Grab legen solltet."
+
+msgctxt "event.12.message"
+msgid "fnv:01d775937cb5918a"
+msgstr "Um Euch zu rächen, sendet Ihr Euren Feinden drei Bomben. Mit etwas Glück werden sie getötet und der Krieg wird ein schnelles Ende finden. Schließlich wollt Ihr zum nächsten Imperator ernannt werden und den Thron so schnell wie möglich besteigen. Befriedigt darüber, dass Eure Rache schon bald ausgeübt sein wird, besucht Ihr die Gräber Eurer verstorbenen Lieben, und betet darum, dass der Tod Eurer Feinde nicht allzu schmerzlos sein wird."
+
+msgctxt "event.13.message"
+msgid "fnv:b63b785f0d9d5ae9"
+msgstr "Ein Päckchen von Eurer Mutter kam heute an. Mmmm, das können ja nur Plätzchen sein! Und vielleicht ein paar warme Socken, um das Land zu erobern, das immer unter meterhohem Eis und Schnee vergraben ist. Als Ihr gerade eifrig das Päckchen öffnen wollt, kommt einer Eurer Lehrlinge angerannt und wirft das Päckchen aus dem Fenster. Noch während es durch die Luft fliegt, öffnet sich das Päckchen und explodiert. Eure Mutter scheint etwas missmutig zu sein, weil Ihr dieses Jahr Muttertag vergessen habt! Oder vielleicht war es doch Lord Lenwin, der ungehalten darüber war, dass Ihr eines seiner Familienmitglieder getötet habt."
+
+msgctxt "event.14.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Der Imperator wird bald eintreffen und Ihr müsst alles präsentabel herrichten. Schließlich wird er den Tag Eurer Krönung bekannt geben! Ihr werdet etwas zu essen, Wein, Weiber und viele anderen Dinge für die Festlichkeiten benötigen. Die Bediensteten starten die Vorbereitungen für das bevorstehende Fest, und organisieren Köche und alles was zur Unterhaltung und sonstigen Bedürfnissen für die Feierlichkeiten benötigt wird. Sogar ein Schneider wurde von auswärts eingestellt, um die Robe zu fertigen, die Ihr tragen werdet, wenn der Imperator eintrifft. Alles muss perfekt sein und das heißt, dass Ihr Unsummen an Gold ausgebt."
+
+msgctxt "event.15.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Der Imperator wird bald eintreffen und Ihr müsst alles präsentabel herrichten. Schließlich wird er den Tag Eurer Krönung bekannt geben! Ihr werdet etwas zu essen, Wein, Weiber und viele anderen Dinge für die Festlichkeiten benötigen. Die Bediensteten starten die Vorbereitungen für das bevorstehende Fest, und organisieren Köche und alles was zur Unterhaltung und sonstigen Bedürfnissen für die Feierlichkeiten benötigt wird. Sogar ein Schneider wurde von auswärts eingestellt, um die Robe zu fertigen, die Ihr tragen werdet, wenn der Imperator eintrifft. Alles muss perfekt sein und das heißt, dass Ihr Unsummen an Gold ausgebt."
+
+msgctxt "event.16.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Der Imperator wird bald eintreffen und Ihr müsst alles präsentabel herrichten. Schließlich wird er den Tag Eurer Krönung bekannt geben! Ihr werdet etwas zu essen, Wein, Weiber und viele anderen Dinge für die Festlichkeiten benötigen. Die Bediensteten starten die Vorbereitungen für das bevorstehende Fest, und organisieren Köche und alles was zur Unterhaltung und sonstigen Bedürfnissen für die Feierlichkeiten benötigt wird. Sogar ein Schneider wurde von auswärts eingestellt, um die Robe zu fertigen, die Ihr tragen werdet, wenn der Imperator eintrifft. Alles muss perfekt sein und das heißt, dass Ihr Unsummen an Gold ausgebt."

@@ -7,30 +7,27 @@
 
 #include "gameversion.h"
 #include "heroclass.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 // The hero classes, and the random class after them.
 typedef std::bitset<kNumHeroClasses + 1> THeroClassMask;
 
-class TSelectHeroClassDlg : public CDialog {
+class TSelectHeroClassDlg : public dialogs::Dialog {
 public:
-    TSelectHeroClassDlg(CWnd* pParent, const THeroClassMask& mask, EGameVersion mapVersion);
+    TSelectHeroClassDlg(const THeroClassMask& mask, EGameVersion mapVersion);
 
     THeroClass getHeroClass() const { return _m_heroClass; }
 
     enum { IDD = IDD_SELECT_HERO_CLASS };
-    CButton _m_okButton;
-    CListBox _m_heroClassListBox;
+    dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
+    dialogs::List& _m_heroClassListBox = get<dialogs::List>(IDC_HERO_CLASS_LIST);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg void OnSelChangeHeroClassList();
-    afx_msg void OnSelCancelHeroClassList();
-    afx_msg void OnDblClkHeroClassList();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnSelChangeHeroClassList();
+    void OnDblClkHeroClassList();
 
 private:
     THeroClassMask _m_mask;

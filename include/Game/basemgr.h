@@ -1,7 +1,10 @@
 #ifndef HOMM3_BASEMGR_H
 #define HOMM3_BASEMGR_H
 
-#include "va.h"
+#include "fixed_ints.h"
+
+// Concrete managers are destroyed through their own types. Keep the
+// three virtual operations in baseManager and seal these classes.
 
 struct message;
 
@@ -9,21 +12,21 @@ class baseManager {
 public:
     // CallManager suspends the adventure manager while another manager
     // runs. The suspended window keeps its place in the list.
-    enum { STATUS_ACTIVE = 1, STATUS_SUSPENDED = 2 };
+    enum { STATUS_INACTIVE = 0, STATUS_ACTIVE = 1, STATUS_SUSPENDED = 2 };
 
     baseManager* nextManager;
     baseManager* prevManager;
-    int id;
-    int priority;
+    i32 id;
+    i32 priority;
     char cMgrName[32];
-    int status;
+    i32 status;
 
     baseManager();
-    virtual int Open(int) = 0;
+    virtual i32 Open(i32) = 0;
     virtual void Close() = 0;
-    virtual int Main(message& msg) = 0;
+    virtual i32 Main(message& msg) = 0;
 
-    void SetStatus(short newStatus) { status = newStatus; }
+    void SetStatus(i16 newStatus) { status = newStatus; }
 };
 
 #endif

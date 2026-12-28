@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: caught in the middle.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:376a53778e0da315"
+msgstr "Entre Arbre et Ecorce (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:2bb1513e29dd416a"
+msgstr "Pendant des lustres, deux des plus grands propriétaires du Royaume ont été amis. Enfin, jusqu'à ce qu'ils se disputent pour savoir qui avait le domaine le plus étendu. Aucun n'accepte de reconnaître que sa terre est plus petite. C'est la guerre ! Et vous, vous êtes pris au piège au milieu des deux."
+
+msgctxt "object.14.10.0.seer.proposal"
+msgid "fnv:657450c1a46886c0"
+msgstr "Des créatures campent à proximité du monolithe dont j'ai besoin pour rentrer chez moi. Pouvez-vous les faire partir ? Si vous y arrivez, je vous donnerai les 40 golems que j'ai fabriqués. Bien sûr, il vous faudra deviner le code de mise en route. "
+
+msgctxt "object.14.10.0.seer.progress"
+msgid "fnv:e86078af26d60b95"
+msgstr "Désolé, mais je ne vous laisserai pas ces golems tant que mon chemin de retour ne sera pas entièrement sûr."
+
+msgctxt "object.14.10.0.seer.completion"
+msgid "fnv:70f1aa4be0b46054"
+msgstr "Excellent ! Je peux rentrer chez moi ! Voici les golems. Bonne chance pour découvrir le code de mise ne route !"
+
+msgctxt "object.28.46.0.seer.proposal"
+msgid "fnv:196182bdde896558"
+msgstr "Bienvenue. Je suis l'Amiral Smirnov. Des créatures se sont emparées de ma casquette et je ne peux pas prendre la mer sans elle. A ce moment-là, j'étais ivr.. euh... malade... et je n'ai pas pu voir qui elles étaient et par où elles sont parties. Tout ce que je sais, c'est qu'elles m'ont pris ma casquette d'amiral et que je récompenserai généreusement celui qui me la rendra."
+
+msgctxt "object.28.46.0.seer.completion"
+msgid "fnv:1539a6036a9bfdcb"
+msgstr "Voici dix mille pièces d'or pour m'avoir rendu ma casquette. Voulez-vous me la tendre ?"
+
+#. same: the release has the same text
+msgctxt "town.36.38.1.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:2a0d33df7a45e93c"
+msgstr "Il n'a pas fallu longtemps aux deux plus grands propriétaires terriens du royaume pour se déclarer la guerre. L'un d'entre eux a prétendu avoir le domaine le plus grand et l'autre a dit le contraire. Pendant une heure, les insultes ont fusé. Maintenant, c'est la guerre. Malheureusement, pour se rendre chez leur adversaire, ils doivent traverser vos terres. Cela ne va pas être agréable de se trouver pris entre l'écorce et l'arbre. "
+
+msgctxt "event.3.message"
+msgid "fnv:1c44ba5af942d2c8"
+msgstr "Pour vous préparer au combat, vous commencez par nettoyer le vieux château poussiéreux, et vous rouvrez des ailes qui n'ont pas été utilisées depuis longtemps. Les servantes étaient surveillées par des gardes, juste pour le cas où il leur viendrait à l'idée d'emporter quelque chose de valeur caché ici. Vous avez bien fait, car elles ont trouvé des trésors cachés par votre grand-mère en prévision des mauvais jours. Et ces jours-ci ne sont pas de bons jours, n'est-ce pas ?"
+
+msgctxt "event.4.message"
+msgid "fnv:132b9a329bb028da"
+msgstr "Il est clair maintenant que les deux Seigneurs, Aurre et Nennia, vont couper à travers vos terres et celles de vos voisins pour s'affronter. Vous vous y attendiez de la part du Sire Aurre, qui a toujours été un suppôt du mal, mais ce la semble étrange de voir Dame Nennia suivre ce chemin. C'est peut-être votre dernière chance d'essayer de la ramener à la raison."
+
+msgctxt "event.5.message"
+msgid "fnv:dc6e9eea90590fe7"
+msgstr "Ne sachant comment aider Dame Nennia, vous lui envoyez un message lui demandant de vous entendre. Voici le message : \" Dame Nennia, je sais combien vous êtes fière de votre famille et quelle détermination vous mettez à défendre son honneur. C'est pourquoi je souhaite faire la paix avec vous et permettre à vos troupes de traverser mes terres en toute sécurité. Vous pourrez ainsi défendre votre honneur sans causer de tort aux paysans qui seront sur votre chemin. De grâce, donnez-moi une réponse rapide. \" Satisfait, vous envoyez le message et espérez."
+
+msgctxt "event.6.message"
+msgid "fnv:43aa7c991245f25e"
+msgstr "Jusque là, elle n'a pas répondu et vous savez que les troupes vont bientôt se présenter à votre seuil. Il serait ridicule de proposer la paix à Sire Aurre, qui cherchera, de toute façon, à envahir votre domaine. Vous ne lui envoyez pas de lettre, espérant que la puissante Dame Nennia aura le dessus."
+
+msgctxt "event.7.message"
+msgid "fnv:866281e90d945a87"
+msgstr "Enfin, une réponse de Dame Nennia vous parvient. Ce n'est pas une réponse très amicale, et vous comprenez que vous avez été joué : \" Il ne me sied pas de faire avec vous de tels arrangements. Je gage que vous avez fait alliance avec Sire Aurre pour me conduire sur un terrain défavorable, et vous avez convenu ensuite de partager mes terres. Puisque vous vous êtes allié à ce vilain, je n'ai pas d'autre choix que de vous détruire. Préparez-vous à rencontrer votre créateur, espèce de traître. \" Vous rangez la lettre en secouant la tête, espérant être en mesure de la relire un jour."
+
+msgctxt "event.8.message"
+msgid "fnv:0f546e85c25d3c46"
+msgstr "Sire Aurre vous pose un problème. Il vous demande de lui envoyer des subsides sous peine de voir votre ville détruite. Vous ne croyez pas vraiment à ses menaces, mais vous payez pour que les crapules qu'il a envoyées vous laissent en paix. Ils repartent pour le moment, mais vous savez qu'ils vont revenir."
+
+msgctxt "event.9.message"
+msgid "fnv:f1c395e3ecc52dd4"
+msgstr "Avec les deux armées à vos portes et les autres seigneurs luttant pour leur survie, tout le monde est sous tension. Vous en arrivez à oublier l'anniversaire de votre fils, ce qui ne vous était jamais arrivé. Avec tout ce qui arrive, il est même étonnant que vous arriviez à vous rappeler de vous habiller le matin. Vous baissez la tête et soupirez."
+
+msgctxt "event.10.message"
+msgid "fnv:c47c6ff88c5eeb68"
+msgstr "La guerre dure depuis quatre semaine et vous pouvez prendre un peu de repos. Vous passez la matinée dans un bain agrémenté de sels de soin et d'huiles aromatiques. Détendu et prêt à affronter la journée, vous réalisez que la situation pourrait tourner à votre avantage. L'un des hommes a trouvé une carte dans un vieux camp. Il semble que Sire Aurre cherchait un trésor pour mener à bien sa petite guerre. En suivant les indications de la carte, vous déterrez un petit trésor qui couvre une partie de vos dépenses."
+
+msgctxt "event.11.message"
+msgid "fnv:7a03bd20cf9e038b"
+msgstr "Dame Nennia veut maintenant faire la paix avec vous, mais ce n'est plus nécessaire pour vous. Vous avez réussi à conquérir quelques terres, et vous pourriez bien gagner cette guerre. Il se pourrait même que VOUS ayez le domaine le plus grand : tout le Royaume. Les autres seigneurs ne vous ont pas causé de souci et se sont rapidement ralliés à votre bannière. Sire Aurre est en route et il se pourrait, peut-être, que vous ayez le dessus."
+
+msgctxt "event.12.message"
+msgid "fnv:9746700eee1ad93f"
+msgstr "Votre mère se rappelle à vous. Elle est très en colère. Vous ne comprenez pas comment elle peut vous reprocher d'avoir oublié la fête des Mères. Si vous ne lui envoyez rien dans l'instant, elle va se mettre dans une rage épouvantable. Gageant qu'il faut lui envoyer quelque chose dont elle rêve, vous vous précipitez pour acheter les bijoux qu'elle a toujours voulus et payez un petit extra pour qu'ils soient livrés immédiatement."
+
+msgctxt "event.13.message"
+msgid "fnv:14ece4724bd3fe37"
+msgstr "Votre Môman a aimé les bijoux, et vous êtes dans ses petits papiers. Vous espérez que cela vous vaudra quelques pâtisseries maison. Au lieu de cela, un homme de loi se présente à votre porte avec des papiers. Il vous explique que votre héritage vous sera donné en versements réguliers sur les cinq années à venir. Abasourdi, vous signez les papiers et vous dépensez l'argent que vous avez aujourd'hui. Vous grillez d'impatience de recevoir le versement suivant."
+
+msgctxt "event.14.message"
+msgid "fnv:cd8edfb7b1a348c4"
+msgstr "Votre héritage vous a été versé. Vous pouvez en faire bon usage et gagner cette guerre."

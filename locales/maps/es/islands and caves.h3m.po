@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "Islas y cuevas"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "Al igual que tus tres vecinos, posees una isla. Para evitar problemas entre las islas, el Rey ha prohibido utilizar barcos, pero ahora has descubierto una red de cuevas que conecta las islas entre si. Agrupa tus fuerzas y destruye a tus rivales."
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "Hace varias generaciones, las rencillas internas llegaron a amenazar la integridad del Reino. El Rey exilió a los cuatro líderes en disputa a una serie de islas, y prohibió el uso de barcos, para evitar que volvieran a surgir los problemas."
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "Lo que el Rey no sabía es que las islas se encuentran comunicadas por una serie de túneles. Ahora tienes la oportunidad de acabar la guerra que comenzaron tus antepasados."

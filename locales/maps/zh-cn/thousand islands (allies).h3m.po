@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: thousand islands (allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:1ff04a41ecf82d96"
+msgstr "千岛之战(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:da7e7824bdf3224a"
+msgstr "一个邪恶的术士使诺克尔群岛的火山爆发了，这人间天堂现在变得满目疮痍。作为一名优秀的将领，你发誓要铲除邪恶，使你的人民重新过上幸福美满的生活。"
+
+msgctxt "event.1.message"
+msgid "fnv:bca4ad6a27aaf793"
+msgstr "许多世纪以来，诺克尔群岛一直被视为人间天堂，这儿风景如画，物产丰饶，人们安居乐业，幸福美满。但不知何时南方出现了一个可怕的术士，此人用魔法使火山爆发，搞得群岛上生灵涂炭。你是一名优秀的将领，人们对你非常有信心，他们相信你一定能够为民除害。不过，你对这个术士一无所知，只听说他拥有土系魔法书和火系魔法书。"

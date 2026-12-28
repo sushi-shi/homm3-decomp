@@ -1,9 +1,8 @@
-#include "va.h"
-
 #include <assert.h>
 #include <string.h>
 #include <string>
 
+#include "adventureobjecttype.h"
 #include "objnames.h"
 #include "autoarrayptr.h"
 
@@ -22,44 +21,114 @@ const TAdvObjectTypeTraits* akAdvObjectTypeTraits =
 
 // The first list pairs each variant with its base object type. Each
 // remaining list identifies the objects that get one particular flag.
-static const int g_adventureObjectBaseTypes[] = {
-    165, 114, 166, 115, 167, 116, 168, 117, 169, 118, 170, 119,
-    171, 120, 172, 121, 173, 122, 174, 123, 175, 124, 176, 125,
-    177, 126, 178, 127, 179, 128, 180, 129, 181, 130, 182, 131,
-    183, 132, 184, 133, 185, 134, 186, 135, 187, 136, 188, 137,
-    189, 138, 190, 143, 191, 147, 192, 148, 193, 149, 194, 150,
-    195, 151, 196, 152, 197, 153, 198, 154, 199, 155, 200, 156,
-    201, 157, 202, 158, 203, 159, 204, 160, 205, 161, 219, 33,
-    220, 53, 221, 99, 223, 21, 230, 46
+static const TAdventureObjectType g_adventureObjectBaseTypes[] = {
+    TERRAIN_BRUSH_2,           TERRAIN_BRUSH,
+    TERRAIN_BUSH_2,            TERRAIN_BUSH,
+    TERRAIN_CACTUS_2,          TERRAIN_CACTUS,
+    TERRAIN_CANYON_2,          TERRAIN_CANYON,
+    TERRAIN_CRATER_2,          TERRAIN_CRATER,
+    TERRAIN_DEAD_VEGETATION_2, TERRAIN_DEAD_VEGETATION,
+    TERRAIN_FLOWER_2,          TERRAIN_FLOWER,
+    TERRAIN_FROZEN_LAKE_2,     TERRAIN_FROZEN_LAKE,
+    TERRAIN_HEDGE_2,           TERRAIN_HEDGE,
+    TERRAIN_HILL_2,            TERRAIN_HILL,
+    TERRAIN_HOLE_2,            TERRAIN_HOLE,
+    TERRAIN_KELP_2,            TERRAIN_KELP,
+    TERRAIN_LAKE_2,            TERRAIN_LAKE,
+    TERRAIN_LAVA_FLOW_2,       TERRAIN_LAVA_FLOW,
+    TERRAIN_LAVA_LAKE_2,       TERRAIN_LAVA_LAKE,
+    TERRAIN_MUSHROOM_2,        TERRAIN_MUSHROOM,
+    TERRAIN_LOG_2,             TERRAIN_LOG,
+    TERRAIN_MANDRAKE_2,        TERRAIN_MANDRAKE,
+    TERRAIN_MOSS_2,            TERRAIN_MOSS,
+    TERRAIN_MOUND_2,           TERRAIN_MOUND,
+    TERRAIN_MOUNTAIN_2,        TERRAIN_MOUNTAIN,
+    TERRAIN_OAK_TREE_2,        TERRAIN_OAK_TREE,
+    TERRAIN_OUTCROPPING_2,     TERRAIN_OUTCROPPING,
+    TERRAIN_PINE_TREE_2,       TERRAIN_PINE_TREE,
+    TERRAIN_PLANT_2,           TERRAIN_PLANT,
+    TERRAIN_RIVER_DELTA_2,     TERRAIN_RIVER_DELTA,
+    TERRAIN_ROCK_2,            TERRAIN_ROCK,
+    TERRAIN_SAND_DUNE_2,       TERRAIN_SAND_DUNE,
+    TERRAIN_SAND_PIT_2,        TERRAIN_SAND_PIT,
+    TERRAIN_SHRUB_2,           TERRAIN_SHRUB,
+    TERRAIN_SKULL_2,           TERRAIN_SKULL,
+    TERRAIN_STALAGMITE_2,      TERRAIN_STALAGMITE,
+    TERRAIN_STUMP_2,           TERRAIN_STUMP,
+    TERRAIN_TAR_PIT_2,         TERRAIN_TAR_PIT,
+    TERRAIN_TREE_2,            TERRAIN_TREE,
+    TERRAIN_VINE_2,            TERRAIN_VINE,
+    TERRAIN_VOLCANIC_VENT_2,   TERRAIN_VOLCANIC_VENT,
+    TERRAIN_VOLCANO_2,         TERRAIN_VOLCANO,
+    TERRAIN_WILLOW_TREE_2,     TERRAIN_WILLOW_TREE,
+    TERRAIN_YUCCA_TREE_2,      TERRAIN_YUCCA_TREE,
+    TERRAIN_REEF_2,            TERRAIN_REEF,
+    GARRISON2,                 GARRISON,
+    ABANDONED_MINE,            MINE,
+    TRADING_POST_2,            TRADING_POST,
+    CURSED_GROUND_2,           CURSED_GROUND,
+    MAGIC_PLAINS_2,            MAGIC_PLAINS
 };
 
-static const int g_adventureObjectDecorationIds[] = {
-    114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
-    127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139,
-    140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152,
-    153, 154, 155, 156, 157, 158, 159, 160, 161, 165, 166, 167, 168,
-    169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
-    182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194,
-    195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
-    208, 209, 210, 211
+static const TAdventureObjectType g_adventureObjectDecorationIds[] = {
+    TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON, TERRAIN_CRATER,
+    TERRAIN_DEAD_VEGETATION, TERRAIN_FLOWER, TERRAIN_FROZEN_LAKE, TERRAIN_HEDGE,
+    TERRAIN_HILL, TERRAIN_HOLE, TERRAIN_KELP, TERRAIN_LAKE, TERRAIN_LAVA_FLOW,
+    TERRAIN_LAVA_LAKE, TERRAIN_MUSHROOM, TERRAIN_LOG, TERRAIN_MANDRAKE,
+    TERRAIN_MOSS, TERRAIN_MOUND, TERRAIN_MOUNTAIN, TERRAIN_OAK_TREE,
+    TERRAIN_OUTCROPPING, TERRAIN_PINE_TREE, TERRAIN_PLANT, TERRAIN_RIVER_1,
+    TERRAIN_RIVER_2, TERRAIN_RIVER_3, TERRAIN_RIVER_4, TERRAIN_RIVER_DELTA,
+    TERRAIN_ROAD_1, TERRAIN_ROAD_2, TERRAIN_ROAD_3, TERRAIN_ROCK,
+    TERRAIN_SAND_DUNE, TERRAIN_SAND_PIT, TERRAIN_SHRUB, TERRAIN_SKULL,
+    TERRAIN_STALAGMITE, TERRAIN_STUMP, TERRAIN_TAR_PIT, TERRAIN_TREE,
+    TERRAIN_VINE, TERRAIN_VOLCANIC_VENT, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
+    TERRAIN_YUCCA_TREE, TERRAIN_REEF, TERRAIN_BRUSH_2, TERRAIN_BUSH_2,
+    TERRAIN_CACTUS_2, TERRAIN_CANYON_2, TERRAIN_CRATER_2,
+    TERRAIN_DEAD_VEGETATION_2, TERRAIN_FLOWER_2, TERRAIN_FROZEN_LAKE_2,
+    TERRAIN_HEDGE_2, TERRAIN_HILL_2, TERRAIN_HOLE_2, TERRAIN_KELP_2,
+    TERRAIN_LAKE_2, TERRAIN_LAVA_FLOW_2, TERRAIN_LAVA_LAKE_2,
+    TERRAIN_MUSHROOM_2, TERRAIN_LOG_2, TERRAIN_MANDRAKE_2, TERRAIN_MOSS_2,
+    TERRAIN_MOUND_2, TERRAIN_MOUNTAIN_2, TERRAIN_OAK_TREE_2,
+    TERRAIN_OUTCROPPING_2, TERRAIN_PINE_TREE_2, TERRAIN_PLANT_2,
+    TERRAIN_RIVER_DELTA_2, TERRAIN_ROCK_2, TERRAIN_SAND_DUNE_2,
+    TERRAIN_SAND_PIT_2, TERRAIN_SHRUB_2, TERRAIN_SKULL_2, TERRAIN_STALAGMITE_2,
+    TERRAIN_STUMP_2, TERRAIN_TAR_PIT_2, TERRAIN_TREE_2, TERRAIN_VINE_2,
+    TERRAIN_VOLCANIC_VENT_2, TERRAIN_VOLCANO_2, TERRAIN_WILLOW_TREE_2,
+    TERRAIN_YUCCA_TREE_2, TERRAIN_REEF_2, TERRAIN_DESERT_HILLS,
+    TERRAIN_DIRT_HILLS, TERRAIN_GRASS_HILLS, TERRAIN_ROUGH_HILLS,
+    TERRAIN_SUBTERRANEAN_ROCKS, TERRAIN_SWAMP_FOLIAGE
 };
 
-static const int g_adventureObjectClearedOnVisitIds[] = {
-    5, 6, 9, 12, 26, 29, 34, 54, 59, 62, 65, 66, 67, 68, 69, 70, 71, 72,
-    73, 74, 75, 162, 163, 164, 76, 79, 81, 82, 86, 93, 101, 212, 214,
-    215
+static const TAdventureObjectType g_adventureObjectClearedOnVisitIds[] = {
+    ARTIFACT, BLACK_BOX, BORDER_GUARD, CAMPFIRE, EVENT, FLOTSAM, HERO, MONSTER,
+    OCEAN_BOTTLE, PRISON, RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2,
+    RANDOM_ARTIFACT_3, RANDOM_ARTIFACT_4, RANDOM_HERO, RANDOM_MONSTER,
+    RANDOM_MONSTER_1, RANDOM_MONSTER_2, RANDOM_MONSTER_3, RANDOM_MONSTER_4,
+    RANDOM_MONSTER_5, RANDOM_MONSTER_6, RANDOM_MONSTER_7, RANDOM_RESOURCE,
+    RESOURCE, SCHOLAR, SEA_CHEST, SHIPWRECK_SURVIVOR, SPELL_SCROLL,
+    TREASURE_CHEST, BORDER_GATE, HERO_PLACEHOLDER, QUEST_GUARD
 };
 
-static const int g_stopOnTriggerIds[] = {
-    3, 5, 6, 8, 9, 11, 12, 22, 26, 29, 34, 36, 52, 54, 59, 62, 65, 66,
-    67, 68, 69, 70, 71, 72, 73, 74, 75, 162, 163, 164, 76, 79, 81, 82,
-    85, 86, 92, 93, 95, 101, 214, 215
+static const TAdventureObjectType g_stopOnTriggerIds[] = {
+    ANCHOR_POINT, ARTIFACT, BLACK_BOX, BOAT, BORDER_GUARD, BUOY, CAMPFIRE,
+    DEAD_GUY, EVENT, FLOTSAM, HERO, HOLY_GRAIL, MERMAID, MONSTER, OCEAN_BOTTLE,
+    PRISON, RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2,
+    RANDOM_ARTIFACT_3, RANDOM_ARTIFACT_4, RANDOM_HERO, RANDOM_MONSTER,
+    RANDOM_MONSTER_1, RANDOM_MONSTER_2, RANDOM_MONSTER_3, RANDOM_MONSTER_4,
+    RANDOM_MONSTER_5, RANDOM_MONSTER_6, RANDOM_MONSTER_7, RANDOM_RESOURCE,
+    RESOURCE, SCHOLAR, SEA_CHEST, SHIPWRECK, SHIPWRECK_SURVIVOR, SIREN,
+    SPELL_SCROLL, TAVERN, TREASURE_CHEST, HERO_PLACEHOLDER, QUEST_GUARD
 };
 
-static const int g_approachFromAnyDirectionIds[] = {
-    3, 5, 6, 8, 9, 11, 12, 22, 26, 29, 33, 34, 36, 54, 59, 65, 66, 67,
-    68, 69, 70, 71, 72, 73, 74, 75, 162, 163, 164, 76, 79, 81, 82, 85,
-    86, 93, 101, 111, 212, 214, 215, 219
+static const TAdventureObjectType g_approachFromAnyDirectionIds[] = {
+    ANCHOR_POINT, ARTIFACT, BLACK_BOX, BOAT, BORDER_GUARD, BUOY, CAMPFIRE,
+    DEAD_GUY, EVENT, FLOTSAM, GARRISON, HERO, HOLY_GRAIL, MONSTER, OCEAN_BOTTLE,
+    RANDOM_ARTIFACT, RANDOM_ARTIFACT_1, RANDOM_ARTIFACT_2, RANDOM_ARTIFACT_3,
+    RANDOM_ARTIFACT_4, RANDOM_HERO, RANDOM_MONSTER, RANDOM_MONSTER_1,
+    RANDOM_MONSTER_2, RANDOM_MONSTER_3, RANDOM_MONSTER_4, RANDOM_MONSTER_5,
+    RANDOM_MONSTER_6, RANDOM_MONSTER_7, RANDOM_RESOURCE, RESOURCE, SCHOLAR,
+    SEA_CHEST, SHIPWRECK, SHIPWRECK_SURVIVOR, SPELL_SCROLL, TREASURE_CHEST,
+    WHIRLPOOL, BORDER_GATE, HERO_PLACEHOLDER, QUEST_GUARD, GARRISON2
 };
 
 // Every object starts with empty flags and itself as the base type.
@@ -67,10 +136,8 @@ static const int g_approachFromAnyDirectionIds[] = {
 // all names into one buffer before releasing the text resource.
 void InitializeAdvObjectTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> pAutoNameBuf;
-
     TAdvObjectTypeTraits* row = aAdvObjectTypeTraitsImp;
-    int i;
+    i32 i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++, row++) {
         row->m_approachFromAnyDirection = false;
         row->m_clearedOnVisit = false;
@@ -80,7 +147,7 @@ void InitializeAdvObjectTypeTraitsTable()
         row->m_baseType = i;
     }
 
-    int j;
+    i32 j;
     for (j = 0; j < sizeof(g_adventureObjectBaseTypes)
                         / sizeof(g_adventureObjectBaseTypes[0]); j += 2) {
         aAdvObjectTypeTraitsImp[g_adventureObjectBaseTypes[j]]
@@ -110,21 +177,36 @@ void InitializeAdvObjectTypeTraitsTable()
         throw TRuntimeError();
 
     assert(pTextResource->GetNumberOfStrings() >= ADVENTURE_OBJECT_TRAIT_COUNT);
-    unsigned int total = 0;
-    unsigned int line;
+    u32 total = 0;
+    u32 line;
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
         total += strlen(pTextResource->GetText(line)) + 1;
 
-    pAutoNameBuf = TAutoArrayPtr<char>(new char[total]);
-    if (pAutoNameBuf.get() == NULL)
-        throw TAllocationFailure();
-
-    char* next = pAutoNameBuf.get();
+    // The names live as long as the game. A language switch copies them
+    // again into a new buffer; tables may still point at the old.
+    char* next = new char[total];
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line) {
         const char* text = pTextResource->GetText(line);
-        unsigned int size = strlen(text) + 1;
+        u32 size = strlen(text) + 1;
         memcpy(next, text, size);
         aAdvObjectTypeTraitsImp[line].m_name = next;
         next += size;
     }
+}
+
+// A language switch loads the object names again. The other traits
+// stay as they are.
+void RefreshAdvObjectTypeNames()
+{
+    TAdvObjectTypeTraits* rules =
+        new TAdvObjectTypeTraits[ADVENTURE_OBJECT_TRAIT_COUNT];
+    i32 i;
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
+        rules[i] = aAdvObjectTypeTraitsImp[i];
+    InitializeAdvObjectTypeTraitsTable();
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++) {
+        rules[i].m_name = aAdvObjectTypeTraitsImp[i].m_name;
+        aAdvObjectTypeTraitsImp[i] = rules[i];
+    }
+    delete[] rules;
 }

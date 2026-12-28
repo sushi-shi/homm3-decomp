@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warmongers.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:940d838ace927262"
+msgstr "战争贩子"
+
+msgctxt "map.description"
+msgid "fnv:3b596dd52f2b6e4c"
+msgstr "海峡对面的三个领主决定联合起来并向你宣战。你要在他们进犯之前建立起强大的军队。同时，请对你的邻国保持警惕，他们也在蠢蠢欲动。"
+
+msgctxt "rumour.1"
+msgid "fnv:6234402355de2398"
+msgstr "小心！盗贼随时可能出现。"
+
+msgctxt "object.21.102.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一些资源。"
+
+msgctxt "object.21.103.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一些资源。"
+
+msgctxt "object.31.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一些资源。"
+
+msgctxt "object.32.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一些资源。"
+
+msgctxt "object.18.32.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.21.28.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.53.44.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.54.40.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.37.85.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.34.82.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.15.113.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.16.116.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "无论什么时候总有人把守大门。未经许可不准通过。"
+
+msgctxt "object.82.125.0.event.message"
+msgid "fnv:ba4fbbe6f6b3395e"
+msgstr "盗贼从岩石后跳出来并发起攻击。"
+
+msgctxt "object.47.3.0.event.message"
+msgid "fnv:2490fa46f79731af"
+msgstr "盗贼从岩石后跳出来并发起攻击。"
+
+msgctxt "object.92.55.0.sign.text"
+msgid "fnv:a56d520b7131e792"
+msgstr "欢迎来到灯塔岛，请勿乱动藏宝。"
+
+msgctxt "object.90.58.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "你找到了藏宝！"
+
+msgctxt "object.96.53.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "你找到了藏宝！"
+
+msgctxt "object.59.51.0.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "盗贼从岩石后跳出来并发起攻击。"
+
+msgctxt "event.1.message"
+msgid "fnv:1e31cd549f6aa88d"
+msgstr "三个敌人已组成联军并穿越了海峡，不久就会发动侵略。好好准备吧，但是同样要提防你的邻邦。"

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 
 #include "winmgr.h"
@@ -12,6 +10,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -20,16 +19,17 @@
 #include "wingraph.h"
 
 // The outermost dialog disables the menus until the last dialog closes.
-int g_dialogNestCount = 0;
+i32 iDialogNestCount = 0;
 
 // ScreenLimits includes the last pixel.
 const SLimitData heroWindowManager::ScreenLimits(
     0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
-const SLimitData heroWindowManager::NullLimits(799, 599, 0, 0);
+const SLimitData heroWindowManager::NullLimits(
+    SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0, 0);
 
 heroWindowManager::heroWindowManager()
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     activeWindow = NULL;
     lastActive = NULL;
     tailWindow = NULL;
@@ -37,22 +37,20 @@ heroWindowManager::heroWindowManager()
     screenBitmap = NULL;
     colorCyclingOn = 0;
     bmpFizzleSource = NULL;
-    lastHover = -1;
-    dialogReturn = -1;
+    lastHover = NO_WIDGET_ID;
+    dialogReturn = DIALOG_RETURN_NONE;
     isWaitingForFadeIn = false;
 }
 
-int heroWindowManager::Open(int newPriority)
+i32 heroWindowManager::Open(i32 newPriority)
 {
-    InitVideo();
-
     screenBitmap = new Bitmap16Bit(0, 0);
     if (screenBitmap == NULL)
         MemError();
 
-    // Draw directly into the locked back buffer.
+    // Draw directly into the back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
-                            InitWin.GetPitch(), InitWin.GetMap(0, 0));
+                            InitWin.GetPitch(), InitWin.GetMap());
     screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
     RECT tempRect;
@@ -62,7 +60,8 @@ int heroWindowManager::Open(int newPriority)
     tempRect.bottom = SCREEN_HEIGHT;
     RobAppBlit(&tempRect);
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(true);
 
     id = 32;
@@ -87,12 +86,12 @@ void heroWindowManager::Close()
         delete screenBitmap;
     if (bmpFizzleSource)
         delete bmpFizzleSource;
-    status = 0;
+    status = STATUS_INACTIVE;
 }
 
-int heroWindowManager::Main(message& msg)
+i32 heroWindowManager::Main(message& msg)
 {
-    int result = 0;
+    i32 result = 0;
 
     heroWindow* w = tailWindow;
     while (w) {
@@ -109,12 +108,12 @@ int heroWindowManager::Main(message& msg)
     return result;
 }
 
-int heroWindowManager::ConvertToHover(message& msg)
+i32 heroWindowManager::ConvertToHover(message& msg)
 {
     return Main(msg);
 }
 
-int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra)
+i32 heroWindowManager::BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, intptr_t msgExtra)
 {
     message msg;
 
@@ -127,14 +126,14 @@ int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
 
 // The first window must open at priority zero. Backdrops use zero and
 // ordinary dialogs request the next priority above the current top.
-void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
+void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
                                   bool update)
 {
     heroWindow* at = tailWindow;
 
     if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
-    if (newPriority == -1) {
+    if (newPriority == APPEND_PRIORITY) {
         if (!at)
             newPriority = 0;
         else
@@ -150,6 +149,8 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
         at = at->prevWindow;
 
     if (!at) {
+        // Retail bug: inserting before the head leaves the old head's
+        // previous link unchanged. A backward walk misses the new window.
         newWindow->nextWindow = headWindow;
         newWindow->prevWindow = NULL;
         headWindow = newWindow;
@@ -206,29 +207,30 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 //       set dialog flag <---->   clear flag
 //         sleep windows <---->   wake windows
 //           add dialog  <---->   remove dialog
-int heroWindowManager::DoDialog(heroWindow* dialogWindow,
-                                TDialogHandler dialogFunction, int bFadeIn)
+i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
+                                TDialogHandler dialogFunction, i32 bFadeIn)
 {
-    int endFlag;
+    i32 endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
-                    AddWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
                     if (bFadeIn)
-                        gpWindowManager->FadeScreen(0, 4, false);
+                        gpWindowManager->FadeScreen(
+                            FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     endFlag = 0;
                     message msg;
-                    int result;
+                    i32 result;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
@@ -273,11 +275,11 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }
@@ -285,32 +287,33 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
 // Draw once before the optional fade, then redraw when the handler asks.
 // Here the handler also sees messages consumed by a widget. Flush pending
 // input again when the dialog closes normally.
-int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
+i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                                     TDialogHandler dialogFunction,
                                     TDialogHandler dialogDrawFunction,
-                                    int bFadeIn)
+                                    i32 bFadeIn)
 {
-    int endFlag;
+    i32 endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
-                    AddWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
                     endFlag = 0;
                     message msg;
-                    int result;
+                    i32 result;
                     dialogDrawFunction(msg);
                     if (bFadeIn)
-                        gpWindowManager->FadeScreen(0, 4, false);
+                        gpWindowManager->FadeScreen(
+                            FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
@@ -361,11 +364,11 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }
@@ -379,7 +382,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
         SleepAllWindows(true);
         try {
             if (window)
-                AddWindow(window, -1, true);
+                AddWindow(window, APPEND_PRIORITY, true);
             try {
                 message msg;
                 bool done = false;
@@ -419,7 +422,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
     gpMouseManager->ShowPointer(false);
 }
 
-void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
+void heroWindowManager::UpdateScreen(i32 x, i32 y, i32 width, i32 height)
 {
     if (isWaitingForFadeIn)
         return;
@@ -438,8 +441,8 @@ void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
     PollSound();
 }
 
-// DirectDraw rectangles exclude the right and bottom edges.
-void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
+// The surfaces' rectangles exclude the right and bottom edges.
+void heroWindowManager::BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h)
 {
     RECT tempRect;
     if (w <= 0 || h <= 0)
@@ -449,11 +452,12 @@ void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
     tempRect.right = x + w;
     tempRect.bottom = y + h;
     RobAppBlit(&tempRect);
+    redraw_check::shown();
 }
 
-void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
+void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein)
 {
-    if (inOut == 1) {
+    if (inOut == FADE_TO_BLACK) {
         if (expect_fadein)
             gpMouseManager->HidePointer();
         FadeToBlack(speed, expect_fadein);
@@ -470,7 +474,7 @@ void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
 // Generate the next file name and flush input. No image is written.
 void heroWindowManager::ScreenShot()
 {
-    static int currScreenShot = 1;
+    static i32 currScreenShot = 1;
     char name[16];
     sprintf(name, "SHOT%04d.PCX", currScreenShot);
     ++currScreenShot;
@@ -478,8 +482,8 @@ void heroWindowManager::ScreenShot()
 }
 
 // Save the visible part of the old image before drawing the new one.
-void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
-                                          int height)
+void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
+                                          i32 height)
 {
     if (!bShowIt)
         return;
@@ -511,11 +515,11 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
 //    frame         0   1   2   3   4   5   6   7   final copy
 //    old eighths   8   7   6   5   4   3   2   1       0
 //    new eighths   0   1   2   3   4   5   6   7       8
-void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
-                                       int height, int iFadeTime)
+void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
+                                       i32 height, i32 iFadeTime)
 {
-    const int DEFAULT_FADE_TIME = 33;
-    int frame;
+    const i32 DEFAULT_FADE_TIME = 33;
+    i32 frame;
     if (!bShowIt)
         return;
     if (startX < 0) {
@@ -533,41 +537,41 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
 
     if (width <= 0 || height <= 0)
         return;
-    int iColorCyclingSave = colorCyclingOn;
+    i32 iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
-    if (iFadeTime == -1)
+    if (iFadeTime == USE_DEFAULT_FADE_TIME)
         iFadeTime = DEFAULT_FADE_TIME;
 
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
 
     for (frame = 0; frame < 8; frame++) {
-        unsigned long next_frame_time = GameTime::Get() + iFadeTime;
-        const int FRACTION_BITS = 16;
-        const int factor = (frame << FRACTION_BITS) / 8;
+        u32 next_frame_time = GameTime::Get() + iFadeTime;
+        const i32 FRACTION_BITS = 16;
+        const i32 factor = (frame << FRACTION_BITS) / 8;
 
-        const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
-        unsigned short* dst = screenBitmap->GetMap(startX, startY);
-        const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
+        const u16* src = bmpFizzleTarget.GetMap();
+        u16* dst = screenBitmap->GetMap(startX, startY);
+        const u16* odst = bmpFizzleSource->GetMap();
 
-        for (int y = 0; y < height; y++) {
-            unsigned short* d = dst;
-            const unsigned short* s = src;
-            const unsigned short* od = odst;
-            for (int x = 0; x < width; x++) {
-                const int oldRed = *od & Bitmap16Bit::red_mask;
-                int toRed = *s & Bitmap16Bit::red_mask;
-                const int og = *od & Bitmap16Bit::green_mask;
-                int toGreen = *s & Bitmap16Bit::green_mask;
-                const int oldBlue = *od & Bitmap16Bit::blue_mask;
-                int toBlue = *s & Bitmap16Bit::blue_mask;
-                const int outRed =
+        for (i32 y = 0; y < height; y++) {
+            u16* d = dst;
+            const u16* s = src;
+            const u16* od = odst;
+            for (i32 x = 0; x < width; x++) {
+                const i32 oldRed = *od & Bitmap16Bit::red_mask;
+                i32 toRed = *s & Bitmap16Bit::red_mask;
+                const i32 og = *od & Bitmap16Bit::green_mask;
+                i32 toGreen = *s & Bitmap16Bit::green_mask;
+                const i32 oldBlue = *od & Bitmap16Bit::blue_mask;
+                i32 toBlue = *s & Bitmap16Bit::blue_mask;
+                const i32 outRed =
                     ((toRed - oldRed) * factor >> FRACTION_BITS) + oldRed;
-                const int outGreen =
+                const i32 outGreen =
                     ((toGreen - og) * factor >> FRACTION_BITS) + og;
-                const int outBlue =
+                const i32 outBlue =
                     ((toBlue - oldBlue) * factor >> FRACTION_BITS) + oldBlue;
-                *d = static_cast<unsigned short>(
+                *d = static_cast<u16>(
                     (outRed & Bitmap16Bit::red_mask)
                     | (outGreen & Bitmap16Bit::green_mask)
                     | (outBlue & Bitmap16Bit::blue_mask));
@@ -576,12 +580,12 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                 od++;
             }
         // Each bitmap has its own pitch in bytes.
-            dst = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
-            src = reinterpret_cast<const unsigned short*>(
-                reinterpret_cast<const unsigned char*>(src) + bmpFizzleTarget.GetPitch());
-            odst = reinterpret_cast<const unsigned short*>(
-                reinterpret_cast<const unsigned char*>(odst) + bmpFizzleSource->GetPitch());
+            dst = reinterpret_cast<u16*>(
+                reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const u16*>(
+                reinterpret_cast<const u8*>(src) + bmpFizzleTarget.GetPitch());
+            odst = reinterpret_cast<const u16*>(
+                reinterpret_cast<const u8*>(odst) + bmpFizzleSource->GetPitch());
         }
 
         PollSound();
@@ -604,10 +608,10 @@ void heroWindowManager::ReleaseFizzleSource()
     bmpFizzleSource = NULL;
 }
 
-void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
-                                      int height, int iFadeTime)
+void heroWindowManager::NextFlashFrame(i32 startX, i32 startY, i32 width,
+                                      i32 height, i32 iFadeTime)
 {
-    unsigned long next_frame_time = GameTime::Get() + iFadeTime;
+    u32 next_frame_time = GameTime::Get() + iFadeTime;
     PollSound();
     BlitToScreenWithPointer(startX, startY, width, height);
     GameTime::DelayTil(next_frame_time);
@@ -615,10 +619,10 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
 
 // Never called. Alternate the two images three times, ending on the saved
 // source. The default interval is 100 milliseconds.
-void heroWindowManager::Flash(int startX, int startY, int width, int height,
-                             int iFadeTime)
+void heroWindowManager::Flash(i32 startX, i32 startY, i32 width, i32 height,
+                             i32 iFadeTime)
 {
-    const int DEFAULT_FADE_TIME = 100;
+    const i32 DEFAULT_FADE_TIME = 100;
     if (!bShowIt)
         return;
     if (startX < 0) {
@@ -635,9 +639,9 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
         height = SCREEN_HEIGHT - startY;
     if (width <= 0 || height <= 0)
         return;
-    int iColorCyclingSave = colorCyclingOn;
+    i32 iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
-    if (iFadeTime == -1)
+    if (iFadeTime == USE_DEFAULT_FADE_TIME)
         iFadeTime = DEFAULT_FADE_TIME;
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
@@ -658,9 +662,9 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
 
 // Never called. Blend an indexed bitmap into a saved copy of the destination.
 // For transparent blits, skip pixels with palette index zero.
-void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
-                                 const Bitmap816* src_bmp, int dx, int dy,
-                                 bool tblit, int nframes, int period)
+void heroWindowManager::FadeBlit(i32 sx, i32 sy, i32 sw, i32 sh,
+                                 const Bitmap816* src_bmp, i32 dx, i32 dy,
+                                 bool tblit, i32 nframes, i32 period)
 {
     if (dx < 0) {
         sx += -dx;
@@ -682,32 +686,32 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 
     Bitmap16Bit saved_dest(sw, sh);
     saved_dest.Grab(screenBitmap, dx, dy);
-    const unsigned short* spal = src_bmp->GetPalette().Palette;
-    for (int frame = 1; frame <= nframes; ++frame) {
-        unsigned long next_frame_time = GameTime::Get() + period;
-        const int shift = 16;
-        const int factor = (frame << shift) / nframes;
-        const unsigned char* src = src_bmp->GetMap(sx, sy);
-        unsigned short* dst = screenBitmap->GetMap(dx, dy);
-        const unsigned short* odst = saved_dest.GetMap(0, 0);
+    const u16* spal = src_bmp->GetPalette().Palette;
+    for (i32 frame = 1; frame <= nframes; ++frame) {
+        u32 next_frame_time = GameTime::Get() + period;
+        const i32 shift = 16;
+        const i32 factor = (frame << shift) / nframes;
+        const u8* src = src_bmp->GetMap(sx, sy);
+        u16* dst = screenBitmap->GetMap(dx, dy);
+        const u16* odst = saved_dest.GetMap();
         if (tblit) {
-            for (int y = 0; y < sh; ++y) {
-                unsigned short* d = dst;
-                const unsigned char* s = src;
-                const unsigned short* od = odst;
-                for (int x = 0; x < sw; ++x) {
+            for (i32 y = 0; y < sh; ++y) {
+                u16* d = dst;
+                const u8* s = src;
+                const u16* od = odst;
+                for (i32 x = 0; x < sw; ++x) {
                     if (*s) {
-                        unsigned short color = spal[*s];
-                        const int oldRed = *od & Bitmap16Bit::red_mask;
-                        int red = color & Bitmap16Bit::red_mask;
-                        const int og = *od & Bitmap16Bit::green_mask;
-                        int green = color & Bitmap16Bit::green_mask;
-                        const int oldBlue = *od & Bitmap16Bit::blue_mask;
-                        int blue = color & Bitmap16Bit::blue_mask;
-                        int newRed = ((red - oldRed) * factor >> shift) + oldRed;
-                        int newGreen = ((green - og) * factor >> shift) + og;
-                        int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
-                        *d = static_cast<unsigned short>(
+                        u16 color = spal[*s];
+                        const i32 oldRed = *od & Bitmap16Bit::red_mask;
+                        i32 red = color & Bitmap16Bit::red_mask;
+                        const i32 og = *od & Bitmap16Bit::green_mask;
+                        i32 green = color & Bitmap16Bit::green_mask;
+                        const i32 oldBlue = *od & Bitmap16Bit::blue_mask;
+                        i32 blue = color & Bitmap16Bit::blue_mask;
+                        i32 newRed = ((red - oldRed) * factor >> shift) + oldRed;
+                        i32 newGreen = ((green - og) * factor >> shift) + og;
+                        i32 newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
+                        *d = static_cast<u16>(
                             (newRed & Bitmap16Bit::red_mask)
                             | (newGreen & Bitmap16Bit::green_mask)
                             | (newBlue & Bitmap16Bit::blue_mask));
@@ -716,29 +720,29 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                     ++s;
                     ++od;
                 }
-                dst = reinterpret_cast<unsigned short*>(
-                    reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+                dst = reinterpret_cast<u16*>(
+                    reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
                 src += src_bmp->GetPitch();
-                odst = reinterpret_cast<const unsigned short*>(
-                    reinterpret_cast<const unsigned char*>(odst) + saved_dest.GetPitch());
+                odst = reinterpret_cast<const u16*>(
+                    reinterpret_cast<const u8*>(odst) + saved_dest.GetPitch());
             }
         } else {
-            for (int y = 0; y < sh; ++y) {
-                unsigned short* d = dst;
-                const unsigned char* s = src;
-                const unsigned short* od = odst;
-                for (int x = 0; x < sw; ++x) {
-                    unsigned short color = spal[*s];
-                    const int oldRed = *od & Bitmap16Bit::red_mask;
-                    int red = color & Bitmap16Bit::red_mask;
-                    const int og = *od & Bitmap16Bit::green_mask;
-                    int green = color & Bitmap16Bit::green_mask;
-                    const int oldBlue = *od & Bitmap16Bit::blue_mask;
-                    int blue = color & Bitmap16Bit::blue_mask;
-                    int newRed = ((red - oldRed) * factor >> shift) + oldRed;
-                    int newGreen = ((green - og) * factor >> shift) + og;
-                    int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
-                    *d = static_cast<unsigned short>(
+            for (i32 y = 0; y < sh; ++y) {
+                u16* d = dst;
+                const u8* s = src;
+                const u16* od = odst;
+                for (i32 x = 0; x < sw; ++x) {
+                    u16 color = spal[*s];
+                    const i32 oldRed = *od & Bitmap16Bit::red_mask;
+                    i32 red = color & Bitmap16Bit::red_mask;
+                    const i32 og = *od & Bitmap16Bit::green_mask;
+                    i32 green = color & Bitmap16Bit::green_mask;
+                    const i32 oldBlue = *od & Bitmap16Bit::blue_mask;
+                    i32 blue = color & Bitmap16Bit::blue_mask;
+                    i32 newRed = ((red - oldRed) * factor >> shift) + oldRed;
+                    i32 newGreen = ((green - og) * factor >> shift) + og;
+                    i32 newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
+                    *d = static_cast<u16>(
                         (newRed & Bitmap16Bit::red_mask)
                         | (newGreen & Bitmap16Bit::green_mask)
                         | (newBlue & Bitmap16Bit::blue_mask));
@@ -746,11 +750,11 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                     ++s;
                     ++od;
                 }
-                dst = reinterpret_cast<unsigned short*>(
-                    reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
+                dst = reinterpret_cast<u16*>(
+                    reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
                 src += src_bmp->GetPitch();
-                odst = reinterpret_cast<const unsigned short*>(
-                    reinterpret_cast<const unsigned char*>(odst) + saved_dest.GetPitch());
+                odst = reinterpret_cast<const u16*>(
+                    reinterpret_cast<const u8*>(odst) + saved_dest.GetPitch());
             }
         }
         UpdateScreen(dx, dy, sw, sh);
@@ -770,45 +774,45 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
 //
 // When a fade-in follows, put the original image back in the drawing
 // buffer while the display stays black.
-void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
+void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
 {
-    const int FADE_PERIOD = 50;
-    const int FADE_STEPS = 3;
-    const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
-    const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
-    const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
+    const i32 FADE_PERIOD = 50;
+    const i32 FADE_STEPS = 3;
+    const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
+    const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
+    const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
     Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
     gpMouseManager->Disable();
 
-    for (int shift = 0; shift < FADE_STEPS; shift++) {
-        unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
-        unsigned long time1 = GameTime::Get();
-        unsigned int* dst = reinterpret_cast<unsigned int*>(
-            screenBitmap->GetMap(0, 0));
-        const unsigned int* src = reinterpret_cast<const unsigned int*>(
-            bmpFadeSource.GetMap(0, 0));
-        for (int y = 0; y < SCREEN_HEIGHT; y++) {
-            unsigned int* pixelDst = dst;
-            const unsigned int* pixelSrc = src;
-            for (int x = 0; x < SCREEN_WIDTH / 2; x++) {
-                const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
-                const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
-                const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
+    for (i32 shift = 0; shift < FADE_STEPS; shift++) {
+        u32 next_fade_time = GameTime::Get() + FADE_PERIOD;
+        u32 time1 = GameTime::Get();
+        u32* dst = reinterpret_cast<u32*>(
+            screenBitmap->GetMap());
+        const u32* src = reinterpret_cast<const u32*>(
+            bmpFadeSource.GetMap());
+        for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
+            u32* pixelDst = dst;
+            const u32* pixelSrc = src;
+            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+                const u32 r = (*pixelSrc & red_mask_2) >> shift;
+                const u32 g = (*pixelSrc & green_mask_2) >> shift;
+                const u32 b = (*pixelSrc & blue_mask_2) >> shift;
                 *pixelDst = (r & red_mask_2) | (g & green_mask_2)
                     | (b & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }
-            dst = reinterpret_cast<unsigned int*>(
-                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
-            src = reinterpret_cast<const unsigned int*>(
-                reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
+            dst = reinterpret_cast<u32*>(
+                reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const u32*>(
+                reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
         BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
                                 SCREEN_HEIGHT);
-        unsigned long time2 = GameTime::Get();
+        u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
@@ -825,43 +829,43 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
 
 // Restore quarter and half brightness in turn, then copy the undimmed
 // image back to the display.
-void heroWindowManager::FadeFromBlack(int speed)
+void heroWindowManager::FadeFromBlack(i32 speed)
 {
-    const int FADE_PERIOD = 50;
-    const int FADE_STEPS = 3;
-    const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
-    const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
-    const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
+    const i32 FADE_PERIOD = 50;
+    const i32 FADE_STEPS = 3;
+    const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
+    const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
+    const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
     Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
-    for (int shift = FADE_STEPS - 1; shift > 0; shift--) {
-        unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
-        unsigned long time1 = GameTime::Get();
-        unsigned int* dst = reinterpret_cast<unsigned int*>(
-            screenBitmap->GetMap(0, 0));
-        const unsigned int* src = reinterpret_cast<const unsigned int*>(
-            bmpFadeSource.GetMap(0, 0));
-        for (int y = 0; y < SCREEN_HEIGHT; y++) {
-            unsigned int* pixelDst = dst;
-            const unsigned int* pixelSrc = src;
-            for (int x = 0; x < SCREEN_WIDTH / 2; x++) {
-                const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
-                const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
-                const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
+    for (i32 shift = FADE_STEPS - 1; shift > 0; shift--) {
+        u32 next_fade_time = GameTime::Get() + FADE_PERIOD;
+        u32 time1 = GameTime::Get();
+        u32* dst = reinterpret_cast<u32*>(
+            screenBitmap->GetMap());
+        const u32* src = reinterpret_cast<const u32*>(
+            bmpFadeSource.GetMap());
+        for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
+            u32* pixelDst = dst;
+            const u32* pixelSrc = src;
+            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+                const u32 r = (*pixelSrc & red_mask_2) >> shift;
+                const u32 g = (*pixelSrc & green_mask_2) >> shift;
+                const u32 b = (*pixelSrc & blue_mask_2) >> shift;
                 *pixelDst = (r & red_mask_2) | (g & green_mask_2)
                     | (b & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }
-            dst = reinterpret_cast<unsigned int*>(
-                reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
-            src = reinterpret_cast<const unsigned int*>(
-                reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
+            dst = reinterpret_cast<u32*>(
+                reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
+            src = reinterpret_cast<const u32*>(
+                reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
         BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
                                 SCREEN_HEIGHT);
-        unsigned long time2 = GameTime::Get();
+        u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);

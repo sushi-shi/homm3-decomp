@@ -2,8 +2,7 @@
 // TObjectSpritePtr and THeroFlagSpritePtr. Sprites load on first lock and
 // stay loaded; unlocking only checks the table. The tables are released by
 // a function-local TInitializer that initializeObjectSprites registers for
-// exit. The map model's sources read no MFC, so this file does without
-// stdafx.h.
+// exit.
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -12,7 +11,6 @@
 #include <string>
 #include <vector>
 
-#include "va.h"
 #include "csprite.h"
 #include "exceptions.h"
 #include "objecttype.h"
@@ -61,7 +59,7 @@ void initializeObjectSprites()
 // table grows to the largest image number asked for.
 const CSprite* TObjectSpritePtr::_lockSprite(const TObjectType& objType)
 {
-    unsigned int imageNum = objType.getImageNum();
+    u32 imageNum = objType.getImageNum();
     if (imageNum >= apObjectSprite.size())
         apObjectSprite.resize(imageNum + 1, NULL);
     if (apObjectSprite[imageNum] == NULL) {
@@ -82,7 +80,7 @@ void TObjectSpritePtr::_unlockSprite(const TObjectType& objType)
 // use.
 const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     static const char* const akFlagSpriteNames[kNumPlayers] = {
         "af00e.def", "af01e.def", "af02e.def", "af03e.def",
         "af04e.def", "af05e.def", "af06e.def", "af07e.def"
@@ -97,6 +95,6 @@ const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 
 void THeroFlagSpritePtr::_unlockSprite(TPlayer player)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     assert(apHeroFlagSprite[player] != NULL);
 }

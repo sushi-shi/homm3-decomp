@@ -566,9 +566,9 @@ impl TreasureWorkspace {
     fn dwellings(&mut self, prototypes: &PrototypeCatalog<'_>) -> Result<(), TreasureError> {
         use TreasureReward as T;
         let count = if prototypes.version() == MapVersion::Restoration {
-            raw::RMG_ROE_DWELLING_SUBTYPE_COUNT
+            raw::ROE_CREATURE_GENERATOR_1_TYPE_COUNT
         } else {
-            raw::RMG_DWELLING_SUBTYPE_COUNT
+            raw::CREATURE_GENERATOR_1_TYPE_COUNT
         };
         for subtype in (0..count).rev() {
             let index = usize::try_from(subtype).map_err(|_| TreasureError::Arithmetic)?;

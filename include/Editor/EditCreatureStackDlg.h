@@ -9,32 +9,29 @@
 
 #include "armygrp.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Army.h"
 #include "Editor/resource.h"
 
-class TEditCreatureStackDlg : public CDialog {
+class TEditCreatureStackDlg : public dialogs::Dialog {
 public:
     // A new stack: one of the first allowed creature that has a level.
-    TEditCreatureStackDlg(CWnd* pParent, EGameVersion mapVersion,
-                          const std::bitset<kNumCreatureTypes>& abAllowedCreature);
+    TEditCreatureStackDlg(EGameVersion mapVersion, const std::bitset<kNumCreatureTypes>& abAllowedCreature);
     // An existing stack, whose creature stays allowed.
-    TEditCreatureStackDlg(CWnd* pParent, const TCreatureStack& stack, EGameVersion mapVersion,
+    TEditCreatureStackDlg(const TCreatureStack& stack, EGameVersion mapVersion,
                           const std::bitset<kNumCreatureTypes>& abAllowedCreature);
 
     const TCreatureStack& getStack() const { return _m_stack; }
 
     enum { IDD = IDD_EDIT_CREATURE_STACK };
-    CSpinButtonCtrl _m_quantitySpin;
-    CEdit _m_quantityEdit;
-    CComboBox _m_typeCombo;
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_STACK_QUANTITY_SPIN);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_STACK_QUANTITY_EDIT);
+    dialogs::Combo& _m_typeCombo = get<dialogs::Combo>(IDC_TYPE_COMBO);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnKillFocusQuantityEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnKillFocusQuantityEdit();
 
 private:
     TCreatureStack _m_stack;

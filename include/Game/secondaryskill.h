@@ -1,6 +1,8 @@
 #ifndef HOMM3_SECONDARYSKILL_H
 #define HOMM3_SECONDARYSKILL_H
 
+#include "fixed_ints.h"
+
 enum TSecondarySkill {
     eSecSkillNone = -1,
     eSecSkillPathfinding = 0,
@@ -50,5 +52,8 @@ enum TSkillMastery {
     eMasteryExpert = 3,
     kNumMasteries = 3
 };
+
+// Each rank of Wisdom opens the next level of spells for learning.
+const i32 MAX_SPELL_LEVEL_WITHOUT_WISDOM = 2;
 
 #endif

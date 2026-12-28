@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "Les Labyrinthes"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "Vous êtes l'heureux propriétaire d'une île de rêve. Malheureusement, vos trois pires ennemis sont dans la même situation et cela vous contrarie. Vous avez récemment découvert un réseau de galeries reliant les îles entre elles. Regroupez vos forces et finissez-en avec ces indésirables voisins. "
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "Voilà bien longtemps, une guerre entre quatre clans rivaux mit le pays à feu et à sang. Le Roi bannit les quatre chefs de guerre et leurs fidèles sur une chaîne d'îles. Interdiction leur fut faite, à eux comme à leur descendance, d'utiliser des navires, afin de prévenir toute reprise de la guerre."
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "Ce que le Roi ne savait pas, c'est que ces îles étaient reliées entre elles par des souterrains. Suite à un concours de circonstances, vous avez découvert l'existence de ce réseau de galeries, y voyant l'opportunité d'en finir enfin avec ces ennemis de longue date!"

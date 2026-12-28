@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "Lotta per il comando"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "I territori confinanti sono diventati sempre più affollati. Solo un regno dominerà incontrastato: è tempo di dimostrare agli altri insignificanti nobili che il destino ha scelto VOI per governare la regione! "
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Avete lanciato il guanto di sfida ed equipaggiato le vostre guarnigioni. Ora è tempo di agire: colui che controllerà le risorse, dominerà la regione. Assicuratevi solo che il prescelto siate voi!"

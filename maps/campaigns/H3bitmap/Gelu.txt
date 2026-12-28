@@ -1,0 +1,264 @@
+# map 0
+at campaign 0x13a
+scenario
+    colour green
+    difficulty normal
+    region "This area is a special training area and is the site for your final exam.  Many have failed this test, while more have passed it.  Good luck."
+    prologue video 63 music 0 "The Forest Guard is Erathia's eyes and ears.  We go where we are needed most and that is usually places difficult for traditional fighting forces to reach.  We are shadows of the forest that see all and bring silent death with a single, unseen bowshot.  You have done well in your training, Gelu, but now has come the time to take the final test.  A small valley near Gaia's Crest will be the site of this trial.  Clear the region of all the enemies to earn your place among the ranks of the Forest Guard.  Good luck."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        artifact spyglass for gelu
+        creatures 15 grand_elf for gelu
+        creatures 10 sharpshooter for gelu
+    }
+
+# map 1
+at campaign 0x428
+scenario
+    after 0
+    colour orange
+    difficulty normal
+    region "Bandits infest this region.  Wherever possible, enlist the aid of the Thieves' Guild, as they can be very informative."
+    prologue video 64 music 9 "Rumor has it that the Ring of Health, one of the essential components of the Elixir of Life, is located in the Shantanna region of southern AvLee.  Time is of the essence, for a Death Knight has been spotted talking to bandits who have long been terrorizing the area, and we believe that he has hired them to find the Ring first."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 10 rogue for gelu
+        resource 2000 gold
+        artifact equestrians_gloves for gelu
+    }
+
+# map 2
+at campaign 0x642
+scenario
+    after 1
+    colour tan
+    difficulty hard
+    region "The Dragon Lords are not known for being all that reasonable, but perhaps you persuade them to part with the Ring without any bloodshed."
+    prologue video 65 music 0 "The Ring of Life, the second component of the Elixir of Life, is hidden in the valley of Dagrond.  There lives a group of powerful Elven nobility who are the caretakers of several warrens of gold and green dragons.  These Dragon Lords have always been loyal to AvLee, but we fear that one of these lords has been corrupted by the Necromancers.  If this treacherous Dragon Lord gets the Ring before you, he will become an enemy too powerful for the forces of AvLee to withstand."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts ring_of_vitality
+    start green bonus {
+        creatures 1 green_dragon for gelu
+        artifact boots_of_speed for gelu
+        resource 3000 gold
+    }
+
+# map 3
+at campaign 0x902
+scenario
+    after 2
+    colour red
+    difficulty hard
+    region "The Vampire Lord Vokial has been using the Vial of Lifeblood to supplement his feedings.  Take it, and he will be forced to suffer the indignation of feeding the old fashioned way.  Stealing it from him will cause him great harm and embarrassment."
+    prologue video 66 music 0 "The final artifact needed to construct the Elixir of Life is in the undead hands of the Vampire Lord Vokial.  It is said the Vial of Lifeblood allows him to sustain himself without having to resort to more distasteful means of bloodletting.  Although this artifact can be said to be preventing some evil where it is, our need for the Vial is even more desperate.  You must find a way to steal the Vial from this Vampire.  But keep in mind that not every task need be accomplished by direct means.  Use your training wisely and stay sharp."
+    epilogue video 67 music 24 "I have completed construction of the Elixir of Life and saved AvLee from the threat of the Necromancers of Deyja, earning myself an honorable position within the Forest Guard.  I look forward to my service faithfully protecting this beautiful land I love so much."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts ring_of_vitality, ring_of_life
+    start green bonus {
+        resource 3000 gold
+        creatures 20 rogue for strongest_hero
+        creatures 10 sharpshooter for strongest_hero
+    }
+
+at 0 0x1ae
+victory standard
+
+at 0 0x1af
+loss hero at 33, 2, 0
+
+at 0 0x20b
+rumours {}
+
+# monster at 34, 4, 0
+at 0 0x810d
+monster 10 compliant
+    identifier 1718978199
+    message "\"Ready and willing, sir.  What are your orders?\""
+
+# monster at 31, 1, 0
+at 0 0x8177
+monster 5 compliant
+    identifier 1718978200
+    message "\"By your command.\""
+
+# monster at 17, 5, 0
+at 0 0x8497
+monster 50 savage never_flees
+    identifier 1718978204
+    message "The dark and foreboding trail is ominously quiet.  Suddenly you hear the hissing of hundreds of snakes.  Before you even get a chance to turn back, more than two dozen Medusae slither out and attack."
+
+# Pandora's box at 16, 16, 0
+at 0 0x8815
+box
+    message "You receive an eerie feeling from the box before you.  A glow pulsates around it and an odd colored fog issues forth from its cracks."
+    guards none, none, 5 master_genie, 5 efreet_sultan
+    gives 20 crystal, 20 gems, 5000 gold
+    primary 1 attack, 1 defense, 1 power, 1 knowledge
+
+# event at 20, 13, 0
+at 0 0x8c26
+event for all once
+    message "This city looks like the perfect place for a base of operations.  Take it and build it up quickly.  But we wary!  Your opponents might slip in and take it from you while you are away.  Be sure to leave some troops and possibly a lieutenant behind to defend the city from attacks."
+
+at 0 0x962b
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Congratulations, cadet.  You have but one test left to complete your training and join the illustrious ranks of the Forest Guard.  You are to conquer this region of the valley near Gaia's Crest.  This region is filled with monsters, several towns and a few Forest Guard members posing as potential enemies.  This is a well-traveled land, so navigation should be quite easy.  To pass this trial, you must defeat everyone in the land by whatever means necessary.  Good luck, cadet.  May the Light shine down upon you."
+    event "Words of Encouragement" day 31 for all humans
+        message "It has been 30 days since you began your mission.  You are taking too long.  As a member of the Forest Guard, you must be able move quickly to strike your enemy, attacking him while he is still weak and vulnerable.  The less he knows about our activities in a region, the less likely he is to be prepared for our assaults.  Hasten your attacks and secure this region immediately.  Lives depend upon our rapid deployment."
+    event "60 Days Later" day 61 every 14 for all humans
+        message "Cadet, this is getting ridiculous!  A region of this size should have been cleared by now.  Forest Guard missions require speed, stealth, and efficiency.  Perhaps we should re-evaluate your progress and send you back to training.  Now hurry up and secure the area!"
+    event "A Lesson in Adversity" day 11 for all humans
+        gives -5 wood, -2 mercury, -5 ore, -2 sulfur, -2 crystal, -2 gems, -1000 gold
+        message "Forest Guard rangers must deal with a wide variety of unexpected and troublesome situations.  There will come times when things will not go as planned or envisioned.  This is one of those times.  Several of your supply trains have been hit by raiders and their contents looted.  Deal with this situation."
+}
+
+at 1 0x1c8
+victory artifact ring_of_vitality or_standard
+
+at 1 0x1cd
+loss hero at 11, 8, 0
+
+at 1 0x22a
+rumours {}
+
+# seer's hut at 1, 69, 0
+at 1 0x11372
+seer
+    wants hero gelu
+    proposal "My friend Phelan has told me to expect the pale one called Gelu.  Are you he?"
+    progress "I was told to wait for the one called Gelu.  If you see him in your travels, let him know where to find my home."
+    reward artifact ring_of_vitality
+
+# seer's hut at 64, 2, 0
+at 1 0x11452
+seer
+    wants artifacts badge_of_courage
+    proposal "Before I can tell you where the Ring is located, you must prove your worth to me by bringing me the Badge of Courage.  Do not return without this artifact."
+    progress "Have you not found the Badge of Courage?  Tsk, tsk.  I thought you were made of sterner stuff than that.  Go back into the wilderness and find it.  Only then will I tell you were you can find the Ring of Vitality."
+    completed "You have proven your worthiness.  For this, I reveal the location of the Ring of Vitality to you.\n\nThe man who has it is lives in a small hut south west of here.  He has hidden the Ring and will give it only to those whom I deem worthy of it.  I will alert him to your impending arrival.  Take these Angel Wings to speed you on your way.  When you arrive he will give you what you seek."
+    reward artifact angel_wings
+
+# quest guard at 61, 23, 0
+at 1 0x129bd
+quest_guard
+    wants hero gelu
+
+at 1 0x12cef
+timed_events {
+    event "Opening" day 1 for all humans
+        message "The Forest Guard has been assigned to recover several artifacts needed to concoct the Elixir of Life.  Were this powerful potion to fall into the hands of the Necromancers of Deyja, they would pervert its beneficent magic to their own twisted purposes.\n\nYou, Gelu, have been selected to lead a raid into a region controlled by vicious thugs.  It is believed they have the Ring of Vitality, or at least know where it is, and are planning to sell it to the Necromancers.  You must stop them and attain the ring for yourself.  Do not fail us, for lives other than your own are on the line.  Good luck."
+    event "Scout Report" day 7 for all humans
+        message "Your spies tell of a seer in the Northeast who knows the location of the Ring of Vitality.  Seek him out, learn the Ring's location, and then retrieve it.  Be wary!  The necromancers are also looking for the Ring."
+    event "The Lords" day 2 for blue, green, orange, purple, teal, pink humans
+        message "The warlords in this region are cutthroats and madmen.  They have been looting caravans, razing villages, and butchering garrisons with no thought given to the consequences to their homeland.  They will foolishly sell the Ring of Vitality to the Necromancers and betray their countrymen merely to fill their coffers with gold.  These traitors should be given no quarter and shown no mercy."
+    event "An Arrangement" day 13 for blue, green, orange, purple, teal, pink humans
+        message "Our scouts report that one of the warlords has made contact with the Necromancers and is planning a meeting very soon.  Time is of the essence.  Should that Ring fall into the Necromancers' hands you will need to take it from them by force.  Use whatever means are necessary to keep that Ring safe.  Remember that the best defense is a strong offense: clear this region of the cutthroats inhabiting this region before they organize and steal the Ring for themselves.  However, only invade Deyja if you absolutely must."
+    event "The Seer" day 15 for blue, green, orange, purple, teal, pink humans
+        message "The seer in the Northeast is an old wise man named Feredor.  Seek his advice, but be warned he shall not give you the Ring outright.  He is said to issue a test to those who seek the Ring.  Perform whatever task he asks, for you must obtain that Ring."
+    event "The Vision" day 26 for blue, green, orange, purple, teal, pink humans
+        message "Last night your sleep was wracked with terrible dreams, visions of the dark events to come.  You were haunted by images of a cloaked figure sweeping his skeletal hand across a grassy plain, leaving behind a desolate land overrun by legions of undead monsters.  Sinister laughter echoed throughout your mind and soul.  You awoke, fearful and shaken but still resolved to obtain the Ring of Vitality."
+    event "Terrain" day 21 for blue, green, orange, purple, teal, pink humans
+        message "Be warned, this region was the site of a glorious battle and is now holy ground.  Do not desecrate it."
+    event "Bandits Attack!" day 5 every 21 for all humans
+        gives -5 wood, -3 mercury, -5 ore, -3 sulfur, -3 crystal, -3 gems, -1500 gold
+        message "Bandits have attacked your supply lines and taken valuable resources."
+}
+
+at 2 0x1db
+victory artifact ring_of_life or_standard
+
+at 2 0x1e0
+loss hero at 62, 12, 0
+
+at 2 0x23d
+rumours {}
+
+# seer's hut at 55, 49, 0
+at 2 0xf79b
+seer
+    wants level 10
+    reward creatures 20 sharpshooter
+
+# quest guard at 25, 60, 0
+at 2 0x11999
+quest_guard
+    wants hero gelu
+
+at 2 0x11b11
+timed_events {
+    event "Opening" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "Somewhere in the Valley of Dagrond is the Ring of Life, the second component needed for the Elixir of Life.  The Ring is located in a valley where the Dragon Lords live.  The Dragon Lords care for the green and gold dragons living throughout AvLee.  However, the one Dragon Lord in this region is corrupt and now conspiring against AvLee.  We believe he is in league with Deyja, working with the Necromancers.\n\nHe has discovered that the Ring is here and intends to claim it for himself.  You need to make certain that he does not do so.  Obtain the Ring for us so that we can create the Elixir of Life before the Necromancers get their clutches on this powerful artifact."
+    event "More on the Dragon Lords" day 3 for red, blue, tan, green, purple, teal, pink humans
+        message "We now know for certain that this Dragon Lord is working against AvLee and her people.  He is in league with dark powers, entities so twisted they would have you believe he is an upstanding member of the AvLee nobility rather than a treacherous murder.  The facade he shows to the world is that of a well-respected Dragon Lord, while he allows the Necromancers to secretly harvest our people.  Destroying him and his followers will be a great service to AvLee, one for which they shall reward you handsomely and remember your name for generations to come."
+    event "The Ring" day 8 for all humans
+        message "Rumor has it the Ring of Life is to found near a lake made of pure flames."
+    event "Lord Falorel" day 11 for all humans
+        message "Your work Lord Falorel has been excellent for honing your skills.  Not since the days in early training at the Forest Guard Academy have you seen so much action.  Though you fear that dark times are on the horizon, you feel you are participating in a noble cause.  The Elixir of Life will help heal many of AvLee's ills."
+    event "Smoke on the Horizon" day 18 for all humans
+        message "The smell of smoke in the morning wind leads you to suspect that this lake of fire you seek is south of here."
+}
+
+at 3 0x1ca
+victory artifact elixir_of_life or_standard
+
+at 3 0x1cf
+loss hero at 50, 9, 0
+
+at 3 0x22c
+rumours {}
+
+# seer's hut at 71, 14, 0
+at 3 0x11518
+seer
+    wants artifacts titans_gladius, sentinels_shield
+    proposal "\"Psst.  Hey.  Over here.  We hear you are looking for a vial owned by a particular Vampire Lord.  We of the Thieves' Guild are looking for a few things ourselves.  You do us a favor and we do you one in return.  If you bring us the Titan's Gladius and the Sentinel's Shield, we can acquire said vial from this particular Vampire Lord's home.  Do we have a deal?  I thought so.\""
+    progress "\"Haven't found it yet, eh?  Well if you want that vial so bad, you better get out there and start looking a little harder, capiche?\""
+    completed "\"Alright!  Now we're talking merchandise.  So, we had a deal.  Hand over the Sentinel's Shield and Titan's Gladius, and my friend here will give you the Vial of Lifeblood.  Do we have a deal?\""
+    reward artifact vial_of_lifeblood
+
+# monster at 7, 67, 0
+at 3 0x134da
+monster 5 savage never_flees
+    identifier 2604545351
+    message "How dare you enter my domain to thieve from us!  Now we shall feast upon your charred remains."
+
+# quest guard at 7, 66, 0
+at 3 0x13572
+quest_guard
+    wants player green
+
+# monster at 67, 69, 0
+at 3 0x135b4
+monster 5 savage never_flees
+    identifier 2604545350
+    message "Thieves!  Awaken my children, for lunch is served!"
+
+# quest guard at 67, 70, 0
+at 3 0x13620
+quest_guard
+    wants player green
+
+# quest guard at 21, 71, 0
+at 3 0x13743
+quest_guard
+    wants hero gelu
+
+at 3 0x13755
+timed_events {
+    event "Opening" day 1 for all humans
+        message "Now the time has come to obtain the Elixir of Life's final component, the Vial of Lifeblood.  For a long time the Vial has been in the clutches of the Vampire Lord Vokial.  He uses the Vial to supplement his need to feed on human blood.  It is said he finds the old fashioned way of feeding to be distasteful, boorish, and beneath one such as he.  Stealing this artifact from him will accomplish two things: complete the Elixir and cause him great embarrassment and discomfort.  It might even kill him, but I doubt we will be so lucky."
+    event "Words of Encouragement" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        gives 2500 gold
+        message "You have served me well thus far, Gelu.  I, Lord Falorel, am pleased with your service and shall report this to your superiors in the Forest Guard.  This joint venture with Erathia has served us well and perhaps will go a long way to heal the wounds suffered in the Timber Wars.  I shall reward your loyalty to me with a small token of gold.  Please accept this with my thankful gratitude for your endeavors to save AvLee and protect her people."
+    event "Vokial" day 5 for all humans
+        message "Vokial is a powerful vampire lord and will be well defended.  Take great care when you invade Deyja to steal the Vial, for he will be wary of thieves such as you."
+    event "The Titans Gladius" day 15 for all humans
+        message "Rumor has it the sword of a Titan can be found guarded by Black Dragons living in a valley to the Southwest."
+    event "The Sentinel Shield" day 18 for all humans
+        message "A passerby tells tales of a glimmering shield he saw once somewhere in the Southeast.  He would have taken the shield but a Red Dragon chased him away."
+    event "Beware the Guild of Cutthroats" day 8 for all humans
+        message "Be wary of the Thieves Guild, for they are treacherous and cunning.  Make certain you have what they seek and be sure to see the object you seek before you give them that which they desire."
+    event "Elixir" day 24 for all humans
+        message "Once you have the Vial of Lifeblood, combine it with the Ring of Life and the Ring of Vitality to create the Elixir of Life.  You must have all three to form the Elixir and all three must remain together to keep the Elixir stable.\n\nThe process is simple.  Place the Rings inside the Vial and thrice chant the words on the scroll you were given.  Once you complete the third chant, the Elixir will come into being.  Then bring it to me immediately."
+}

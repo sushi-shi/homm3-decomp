@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tutorial.tut\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:82f2bac1dd489e79"
+msgstr " Übungsspiel"
+
+msgctxt "map.description"
+msgid "fnv:8285924185b4a465"
+msgstr "Diese Karte bietet Anfängern eine ausgezeichnete Gelegenheit, die Grundlagen des Spiels zu lernen und auch erfahrene Spieler werden einiges Neues sehen."
+
+#. same: the release has the same text
+msgctxt "town.5.5.0.name"
+msgid "fnv:b005a8c80751df58"
+msgstr ""
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:9d2aca3f1f7f4839"
+msgstr "Über Ihnen zeichnet sich eine gefürchtete Infernostadt ab. Die Zitadelle bedeutet, dass die Stadt mindestens über grundlegende Abwehr verfügt, es ist also gut, dass Sie vorher bei der Kriegsmaschinenfabrik waren. Um sicher zu gehen, dass Sie keine Schwierigkeiten mit diesem Kampf haben werden, haben"
+
+msgctxt "object.10.4.0.event.message"
+msgid "fnv:b9831560a690ccfc"
+msgstr "Wow, dieser Ort sieht unheimlich aus - und aus gutem Grund - es ist verfluchter Boden. Jedes Mal, wenn Sie einen Kampf auf verfluchtem Boden führen, verlieren sowohl Sie als auch Ihr Gegner jeden Glücks- oder Moralbonus, die Sie momentan haben. Folgen Sie der Strasse."
+
+msgctxt "object.24.17.1.artifact.message"
+msgid "fnv:b3e4c1aa4efc874e"
+msgstr "O-oh, als Sie sich nähern, sehen Sie, dass einige Gnolle diesen Gegenstand bewachen. Möchtet Ihr mit ihnen kämpfen? (Kleiner Tipp: Sagen Sie ja - Sie sollten diesen Kampf mit Leichtigkeit gewinnen)"
+
+msgctxt "object.23.19.1.sign.text"
+msgid "fnv:0c69bdf5a39aec27"
+msgstr "Nachrichten können sich auch auf Schildern befinden. Vor Ihnen werden Sie vier weitere Minen sehen. Markieren Sie alle. Reisen Sie dann Richtung SW."
+
+msgctxt "event.1.message"
+msgid "fnv:3bb17b36adc0cb48"
+msgstr "Willkommen zum Heroes of Might and Magic III Übungsspiel! Ganz gleich, ob dies das erste Heroes-Spiel ist, das Sie spielen, oder ob Sie schon ein erfahrener Spieler sind - hier sind Sie goldrichtig! Klicken Sie auf die Schaltfläche 'Check', wenn Sie das Spiel beginnen möchten."
+
+msgctxt "event.2.message"
+msgid "fnv:c690867417c2becb"
+msgstr "Falls Sie es noch nicht getan haben, sollten Sie sich das Dokument zum Heroes III Übungsspiel ausdrucken, das sich in dem Ordner befindet, in dem Sie Heroes of Might and Magic III installiert haben. Nach Auswahl aus dem Windows-Startmenü, können Sie das Dokument einsehen (und ausdrucken)."

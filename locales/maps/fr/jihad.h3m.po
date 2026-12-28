@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: jihad.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:e905faf85b3ab299"
+msgstr "Guerre Sainte"
+
+msgctxt "map.description"
+msgid "fnv:423abec1a86b37fd"
+msgstr "Vos six voisins vous ont déclaré la guerre, une guerre sainte envers et contre tous. Mais vous avez été patient, et avez attendu des signes, des augures et l'aval de vos prêtres avant de lancer la septième guerre sainte contre vos ennemis. Vous les annihilerez comme une vraie tempête du désert."
+
+msgctxt "object.0.35.1.sign.text"
+msgid "fnv:415922fa3f3269fd"
+msgstr "Allez au Voile de Ténèbres."
+
+msgctxt "event.1.message"
+msgid "fnv:67f1a4e58959876e"
+msgstr "Vos ennemis ont survécu déjà trop longtemps. Débarrassez-vous d'eux."

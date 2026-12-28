@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: terrible rumor.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:867817e0d649b7d2"
+msgstr "Ein schreckliches Gerücht"
+
+msgctxt "map.description"
+msgid "fnv:5ef053e81323ccd9"
+msgstr "Die zwei Lords von Shireton, die Hüter, wie sie genannt werden, sollen sich mit den Bewohnern der Unterwelt gegen den König verbunden haben. Wenn dies der Wahrheit entspricht, müsst Ihr die Hüter vernichten und tief in die Unterwelt vordringen, um die Bedrohung von unten zu beenden."
+
+msgctxt "event.1.message"
+msgid "fnv:caa6a9c3f8e7e57c"
+msgstr ""
+"Kurz nachdem er Euch zum Hofermittler ernannt hat, sendet Euch König Milner III. zu den Shiretons. Wie Ihr wisst, ist Shireton das gefährlichste Gebiet des Königreichs. Es ist das Land, das gegen den Terror der Unterwelt Wache steht und das einzige Gebiet, das unter der Präsenz unterirdischer Tore, die als Brücken zwischen den zwei Welten dienen, leidet.\n"
+"\n"
+"Dem König kam das Gerücht einer unheiligen Union schlechter Taten und dunkler Absichten zu Ohren. Die zwei Lords von Shireton, die Hüter, wie sie genannt werden, sollen sich mit den Bewohnern der Unterwelt gegen den König verbündet haben. Ihr müsst sehen, dieses Gerücht der Wahrheit entspricht. Wenn es wahr ist, müsst Ihr die Hüter vernichten und tief in die Unterwelt vordringen, um die Bedrohung von unten zu beenden."

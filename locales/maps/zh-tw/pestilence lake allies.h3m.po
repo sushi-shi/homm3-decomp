@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pestilence lake allies.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:7ebae5f08cb0bf27"
+msgstr "鼠疫湖(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:34290f7bb77388ed"
+msgstr "鼠疫湖座落在一個深山的山谷中，由於鄰國只有一個，對你來說也是一種優勢。但是最近有一個領主遷入此區域，而他想要把你逐出。你得想個計劃把他趕出去！"
+
+msgctxt "object.53.69.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"鼠疫湖\n"
+"請勿生飲此水。"
+
+msgctxt "object.67.54.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"鼠疫湖\n"
+"請勿生飲此水。"
+
+msgctxt "object.41.55.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"鼠疫湖\n"
+"請勿生飲此水。"
+
+msgctxt "object.48.44.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"鼠疫湖\n"
+"請勿生飲此水。"
+
+msgctxt "object.76.13.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法平原給了你一些特殊的幫助！"
+
+msgctxt "object.92.27.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法平原給了你一些特殊的幫助！"
+
+msgctxt "object.41.10.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法平原給了你一些特殊的幫助！"
+
+msgctxt "event.1.message"
+msgid "fnv:c289e6b8d3ea7829"
+msgstr "你和你的同盟是最早遷入鼠疫湖的人，以避免世間的紛擾。上星期你的斥候報告說有位領主遷入此區域。你的斥候發現他正在集結大軍準備作戰。原來他是來討打的！你會把他的勢力逐出山谷外，恢復此地的和平。"

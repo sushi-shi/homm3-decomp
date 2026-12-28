@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class textWidget;
@@ -43,10 +44,14 @@ enum EOverviewIconId {
     OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID = 5,
     OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID = 12,
     OVERVIEW_TOWN_RECRUIT_FIRST_ID = 19,
-    // The daily income appears in widget 27. Its border handles rollover.
+    OVERVIEW_MINE_COUNT_FIRST_ID = 20,
+    // The border around the income text handles rollover.
+    OVERVIEW_DAILY_INCOME_TEXT_ID = 27,
     OVERVIEW_DAILY_INCOME_ID = 28,
     OVERVIEW_MINE_FIRST_ID = 29,
     OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID = 33,
+    OVERVIEW_ROLLOVER_BACK_ID = 36,
+    OVERVIEW_ROLLOVER_TEXT_ID = 37,
     OVERVIEW_FLAGGABLE_FIRST_ID = 40,
     // The visiting portrait uses 48. Click and hover also accept 50.
     OVERVIEW_TOWN_VISITING_HERO_ID = 48,
@@ -81,38 +86,46 @@ enum EOverviewIconId {
     OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID = 195,
     OVERVIEW_SELECT_HEROES_ID = 195,
     OVERVIEW_SELECT_TOWNS_ID = 196,
+    OVERVIEW_TITLE_BACK_ID = 197,
     OVERVIEW_ROW_FIRST_ID = 200,
-    OVERVIEW_ROW_STRIDE = 200,
-    OVERVIEW_HELP_FIRST_ID = 1001,
-    OVERVIEW_HELP_SECOND_BAND_FIRST_ID = 1009
+    OVERVIEW_ROW_STRIDE = 200
+};
+
+// In FlagPort.def, frames 0 through 79 are single-creature dwelling
+// subtypes. The overview skips frame 86 (FlagFlux.pcx).
+enum EOverviewFlaggableFrame {
+    OVERVIEW_ELEMENTAL_CONFLUX_FRAME = 80,
+    OVERVIEW_GOLEM_FACTORY_FRAME = 81,
+    OVERVIEW_LIGHTHOUSE_FRAME = 82,
+    OVERVIEW_GARRISON_FRAME = 83,
+    OVERVIEW_ANTI_MAGIC_GARRISON_FRAME = 84,
+    OVERVIEW_ABANDONED_MINE_FRAME = 85,
+    OVERVIEW_SHIPYARD_FRAME = 87
 };
 
 // One record per kind of object the local player owns.
 struct t_generator_info {
-    // Frame in FlagPort.def. Frames below 80 are dwelling subtypes.
-    // P and Q are the Elemental Conflux and Golem Factory, R is a
-    // lighthouse, S and T are garrisons, U is an abandoned mine and
-    // W is a shipyard.
-    int m_itemType;
-    int m_count;
+    // A dwelling subtype or one of the special frames above.
+    i32 m_itemType;
+    i32 m_count;
 };
 
 class TOverviewWindow : public CAdvPopup {
 public:
     TOverviewWindow();
     virtual ~TOverviewWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
     void UpdateFlaggableIcons();
 
 private:
-    void add_generator(int itemType);
-    void UpdateFlaggableIcon(int i);
-    void DoFlaggableButtons(int which);
-    void artifact_mode_click(int row, int rowWidgetId, int pageId);
-    void ClearButtons(int slot);
+    void add_generator(i32 itemType);
+    void UpdateFlaggableIcon(i32 i);
+    void DoFlaggableButtons(i32 which);
+    void artifact_mode_click(i32 row, i32 rowWidgetId, i32 pageId);
+    void ClearButtons(i32 slot);
     void UpdateRollover(char* cText);
-    void DoRollover(int codeY);
+    void DoRollover(i32 codeY);
 
     // Categories appear in the order the window first encounters them.
     std::vector<t_generator_info> m_flaggableItems;

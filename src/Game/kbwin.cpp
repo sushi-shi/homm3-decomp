@@ -1,8 +1,5 @@
 #include "prefs.h"
-#include "va.h"
 
-#include <crtdbg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -10,7 +7,6 @@
 #include "kbwin.h"
 
 #include "exec.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -18,219 +14,123 @@
 #include "mousemgr.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
-#include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
+#include "Platform/Clock.h"
+#include "Platform/Input.h"
+#include "Platform/Notice.h"
+#include "Platform/Program.h"
+#include "Platform/Random.h"
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
-static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
-    WPARAM wParam, LPARAM lParam);
-static void SetMenus(HMENU menu, int enabled);
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
-    LPARAM messageData);
+static bool AppInit();
+static void AppEvent(const platform::InputEvent& event);
+static void PLATFORM_CALL KeepSoundPlaying();
+static void SetMenus(platform::Menu menu, i32 enabled);
 
-int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
+i32 PLATFORM_CALL AppMain(const char* commandLine)
 {
-    // Debug only.
-    // Report memory leaks when the game exits.
-    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
-    tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
-    _CrtSetDbgFlag(tmpFlag);
-    DWORD lastError;
-    // Never read.
-    // The game ignores the timer request's return value.
-    MMRESULT timerResult;
-
-    hInstApp = hInst;
-    gEventHandle = CreateEventA(NULL, 0, 0,
-        "Heroes III");
-    lastError = GetLastError();
-    if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
-        // The title argument goes unused. The message has no format specifier
-        // in either language.
-        sprintf(gText,
-            "Heroes of Might and Magic III is already running.",
-            "Heroes of Might and Magic III");
-        MessageBoxA(NULL, gText,
-            "Startup error",
-            MB_ICONHAND);
-        return 0;
-    }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
-    strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
-    timerResult = timeBeginPeriod(1);
+    strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
     if (!EarlySetup())
         return 0;
-    if (!AppInit(hInst, hPrev, sw, szCmdLine))
+    if (!AppInit())
         return 0;
-    force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
+static bool AppInit()
 {
-    WNDCLASSA cls;
-    if (!hPrev) {
-        cls.hCursor = NULL;
-        cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
-        cls.lpszMenuName = NULL;
-        cls.lpszClassName = g_windowClassName;
-        cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-        cls.hInstance = hInst;
-        cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        cls.lpfnWndProc = AppWndProc;
-        cls.cbWndExtra = 0;
-        cls.cbClsExtra = 0;
-        if (!RegisterClassA(&cls))
-            return 0;
-    }
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
-    strcat(g_windowTitle, "  ");
-    {
-        char path[352];
-        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
-        TFileVersionInfo versionInfo(path);
-        std::string version;
-        if (versionInfo.GetProductVersion(&version))
-            strcat(g_windowTitle, version.c_str());
-        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
-    }
+    strcat(szTitle, "  ");
+    strcat(szTitle, szProductVersion);
+    strcat(szTitle, " " __DATE__ " " __TIME__);
 #endif
-    DWORD windowStyle;
-    DWORD windowExStyle;
-    RECT rectWind;
-    if (gConfig.wc.bFullScreen) {
-        windowStyle = WS_POPUP | WS_VISIBLE;
-        windowExStyle = WS_EX_TOPMOST;
-    } else {
-        windowExStyle = 0;
-        windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    }
-    rectWind.left = 0;
-    rectWind.top = 0;
-    rectWind.right = SCREEN_WIDTH;
-    rectWind.bottom = SCREEN_HEIGHT;
-    AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
-        gConfig.wc.winX, gConfig.wc.winY,
-        rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
-        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
-    if (!hwndApp)
-        return 0;
+    platform::WindowSetup setup;
+    setup.title = szTitle;
+    setup.fullScreen = gConfig.wc.bFullScreen != 0;
+    setup.menu = gDefaultMenu;
+    if (!platform::openWindow(setup))
+        return false;
+    platform::msvcSrand(GameTime::Get());
     InitGraphics();
-    SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    return 1;
+    return true;
 }
 
-static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+static void PLATFORM_CALL KeepSoundPlaying()
 {
-    // Never read.
-    // WM_ACTIVATE supplies an activation code as well as
-    // the minimized flag.
-    int active;
-    bool minimized;
+    PollSound();
+}
 
-    switch (msg) {
-        default:
-            return DefWindowProcA(hwnd, msg, wParam, lParam);
-        case WM_CREATE:
-            srand(GameTime::Get());
-            GdiSetBatchLimit(1);
-            return 0;
-        case WM_KEYDOWN:
-        case WM_KEYUP:
-            if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
-                return 0;
+// What the game does with one event of the window.
+static void AppEvent(const platform::InputEvent& event)
+{
+    switch (event.kind) {
+        case platform::inputKeyDown:
+            KeyboardMessageHandler(MESSAGE_KEY_DOWN, event);
             break;
-        case WM_MOUSEMOVE:
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONUP:
-        case WM_LBUTTONDBLCLK:
-        case WM_RBUTTONDOWN:
-        case WM_RBUTTONUP:
-        case WM_RBUTTONDBLCLK:
-            if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
-                return 0;
+        case platform::inputKeyUp:
+            KeyboardMessageHandler(MESSAGE_KEY_UP, event);
             break;
-        case WM_ACTIVATEAPP:
-            if (hwnd == hwndApp) {
-                gbForegroundApp = wParam != 0;
-                if (gbForegroundApp) {
-                    if (bWasInactive) {
-                        g_musicWasPlaying = false;
-                        gpSoundManager->ResumeStream();
-                        gpSoundManager->ResumeSamples();
-                        if (!gbRemoteOn)
-                            VideoResume();
-                        gpMouseManager->ShowSystemCursor(false);
-                        bWasInactive = false;
-                    }
-                } else {
-                    if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
-                        g_musicWasPlaying = true;
-                    gpSoundManager->PauseSamples();
-                    if (!gbRemoteOn)
-                        VideoPause();
-                    if (!bWasInactive)
-                        gpMouseManager->ShowSystemCursor(true);
-                    bWasInactive = true;
-                }
-                return 0;
+        case platform::inputPointerMove:
+            MouseMessageHandler(MESSAGE_MOUSE_MOVE, event);
+            break;
+        case platform::inputLeftDown:
+            MouseMessageHandler(MESSAGE_LEFT_BUTTON_DOWN, event);
+            break;
+        case platform::inputLeftUp:
+            MouseMessageHandler(MESSAGE_LEFT_BUTTON_UP, event);
+            break;
+        case platform::inputRightDown:
+            MouseMessageHandler(MESSAGE_RIGHT_BUTTON_DOWN, event);
+            break;
+        case platform::inputRightUp:
+            MouseMessageHandler(MESSAGE_RIGHT_BUTTON_UP, event);
+            break;
+        case platform::inputFocusGained:
+            gbForegroundApp = true;
+            if (bWasInactive) {
+                g_musicWasPlaying = false;
+                // Retail bug: this plays the last track even if the
+                // game had stopped the music before the player
+                // switched away. g_musicWasPlaying is not used.
+                gpSoundManager->ResumeStream();
+                gpSoundManager->ResumeSamples();
+                if (!gbRemoteOn)
+                    VideoResume();
+                gpMouseManager->ShowSystemCursor(false);
+                bWasInactive = false;
             }
             break;
-        case WM_ACTIVATE:
-            if (hwnd == hwndApp) {
-                active = LOWORD(wParam);
-                minimized = (BOOL)HIWORD(wParam);
-                if (gpMouseManager && (IsIconic(hwndApp) != 0) != minimized)
-                    gpMouseManager->Reset();
-                return 0;
-            }
-            break;
-        case WM_ERASEBKGND:
-            return 1;
-        case WM_MOVE:
-            if (!hwndApp)
-                return 0;
-            lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
-            if (!(lTemp & WS_MAXIMIZE) && !(lTemp & WS_MINIMIZE) && !gbClosingApp) {
-                force_feedback::on_window_moved();
-                if (!gConfig.wc.bFullScreen) {
-                    GetWindowRect(hwnd, &rcTemp);
-                    gConfig.wc.winX = rcTemp.left;
-                    gConfig.wc.winY = rcTemp.top;
-                    WritePrefs();
-                }
-            }
-            return 0;
-        case WM_COMMAND:
-            return AppCommand(hwnd, msg, wParam, lParam);
-        case WM_PAINT:
-            AppPaint(hwnd, NULL);
-            return 0;
-        case WM_CLOSE:
-            if (hwnd == hwndApp && GameUnsaved()) {
+        case platform::inputFocusLost:
+            gbForegroundApp = false;
+            if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
+                g_musicWasPlaying = true;
+            gpSoundManager->PauseSamples();
+            if (!gbRemoteOn)
                 VideoPause();
-                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            if (!bWasInactive)
+                gpMouseManager->ShowSystemCursor(true);
+            bWasInactive = true;
+            break;
+        case platform::inputMenuCommand:
+            AppCommand(event.command);
+            break;
+        case platform::inputClose:
+            if (GameUnsaved()) {
+                VideoPause();
+                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                 VideoResume();
-                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    DestroyWindow(hwnd);
-                return 0;
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                    break;
             }
-            // fall through
-        case WM_DESTROY:
             gbClosingApp = 1;
-            PostQuitMessage(0);
-            // fall through
-        case WM_QUIT:
             if (!bInShutDown)
                 ShutDown(NULL);
-            return 0;
+            break;
     }
-    return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
 void AppExit()
@@ -239,26 +139,22 @@ void AppExit()
     CleanUpMenus();
 }
 
-// A minimized local game waits for messages. A network game must
+// A minimized local game waits for events. A network game must
 // continue even when minimized.
 void Process1WindowsMessage()
 {
-    MSG winMsg;
+    platform::InputEvent event;
+
     insideProcessMessage = true;
     for (;;) {
-        if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
-            TranslateMessage(&winMsg);
-            DispatchMessageA(&winMsg);
-        } else if (IsIconic(hwndApp) && !gbRemoteOn) {
-            do {
-                if (GetMessageA(&winMsg, NULL, 0, 0)) {
-                    TranslateMessage(&winMsg);
-                    DispatchMessageA(&winMsg);
-                }
-            } while (IsIconic(hwndApp) && !gbRemoteOn);
-        } else {
+        while (platform::nextInput(event))
+            AppEvent(event);
+        if (!platform::isMinimized() || gbRemoteOn)
             break;
-        }
+        do {
+            platform::waitForInput(event);
+            AppEvent(event);
+        } while (platform::isMinimized() && !gbRemoteOn);
     }
     VideoNextFrame();
     insideProcessMessage = false;
@@ -266,68 +162,33 @@ void Process1WindowsMessage()
 
 // The Chinese build still sends the Help command on F1 but has no
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
-LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+void AppCommand(i32 command)
 {
-    int command;
-
-    command = LOWORD(wParam);
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)appAbout, 0);
+            platform::showAbout(KeepSoundPlaying);
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
-            if (gConfig.wc.bFullScreen)
-                SetForegroundWindow(GetDesktopWindow());
-            WinHelpA(hwndApp,
-                ".\\HEROES3.HLP",
-                HELP_FINDER, 0);
+            platform::openHelp(".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
-                NormalDialog(
-                    "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game.",
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            SetFullScreenStatus(1 - gConfig.wc.bFullScreen);
             break;
         default:
-            return HandleAppSpecificMenuCommands(command);
+            HandleAppSpecificMenuCommands(command);
+            break;
     }
-    return 0;
-}
-
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
-{
-    int command;
-    // Never read.
-    // WM_COMMAND supplies the sender and notification code.
-    // Only the command ID is used.
-    HWND control;
-    WORD notification;
-
-    switch (message) {
-        case WM_INITDIALOG:
-            return 1;
-        case WM_COMMAND:
-            command = LOWORD(messageParam);
-            control = (HWND)messageData;
-            notification = HIWORD(messageParam);
-            if (command == IDOK)
-                EndDialog(dialog, 1);
-            return 1;
-    }
-    PollSound();
-    return 0;
 }
 
 // Never called.
 // This menu hook has an empty body.
-void UpdateDfltMenu(HMENU menu)
+void UpdateDfltMenu(platform::Menu menu)
 {
 }
 
-void KBChangeMenu(HMENU newMenu)
+void KBChangeMenu(platform::Menu newMenu)
 {
     if (!newMenu)
         newMenu = hmnuCurrent;
@@ -336,16 +197,16 @@ void KBChangeMenu(HMENU newMenu)
     hmnuApp = newMenu;
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
-            SetMenu(hwndApp, newMenu);
-            DrawMenuBar(hwndApp);
+            platform::setMenu(newMenu);
+            platform::redrawMenu();
         }
     } else {
-        SetMenu(hwndApp, NULL);
-        DrawMenuBar(hwndApp);
+        platform::setMenu(NULL);
+        platform::redrawMenu();
     }
 }
 
-void SetNoDialogMenus(int bEnabled)
+void SetNoDialogMenus(i32 bEnabled)
 {
     if (gbNoDialogMenusOn && !bEnabled)
         return;
@@ -357,20 +218,20 @@ void SetNoDialogMenus(int bEnabled)
     SetMenus(hmnuApp, bEnabled);
 }
 
-static void SetMenus(HMENU menu, int enabled)
+static void SetMenus(platform::Menu menu, i32 enabled)
 {
-    int index;
-    unsigned int statusIndex;
-    unsigned int commandId;
-    int count;
-    int changeItem;
-    unsigned int matchedIndex;
+    i32 index;
+    u32 statusIndex;
+    u32 commandId;
+    i32 count;
+    i32 changeItem;
+    u32 matchedIndex;
 
-    count = GetMenuItemCount(menu);
+    count = platform::menuItemCount(menu);
     for (index = 0; index < count; index++) {
-        commandId = GetMenuItemID(menu, index);
-        if (commandId == static_cast<unsigned int>(-1)) {
-            SetMenus(GetSubMenu(menu, index), enabled);
+        commandId = platform::menuItemCommand(menu, index);
+        if (commandId == static_cast<u32>(-1)) {
+            SetMenus(platform::subMenu(menu, index), enabled);
             changeItem = 0;
         } else {
             changeItem = 0;
@@ -380,28 +241,28 @@ static void SetMenus(HMENU menu, int enabled)
                 matchedIndex = 0;
                 for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
                      statusIndex++) {
-                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                    if (gsMenuEnableStatus[statusIndex].m_command == commandId) {
                         matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {
-            EnableMenuItem(menu, commandId, enabled == 0 ? MF_GRAYED : MF_ENABLED);
+            platform::enableMenuItem(menu, commandId, enabled != 0);
         }
     }
 }
 
-unsigned long GameTime::Get()
+u32 GameTime::Get()
 {
-    return timeGetTime();
+    return platform::milliseconds();
 }
 
-void GameTime::DelayTil(unsigned long time)
+void GameTime::DelayTil(u32 time)
 {
     while (!GameTime::IsPast(time)) {
         Process1WindowsMessage();
@@ -409,26 +270,18 @@ void GameTime::DelayTil(unsigned long time)
     }
 }
 
-void GameTime::Delay(int interval)
+void GameTime::Delay(i32 interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
 }
-
-void InitVideo()
-{
-}
-
-HWND hwndApp = NULL;
-
-HINSTANCE hInstApp;
 
 // Never read. The message
 // pump sets this flag on entry and clears it on exit.
 bool insideProcessMessage;
 
-HMENU hmnuCurrent;
+platform::Menu hmnuCurrent;
 
-HMENU hmnuApp = NULL;
+platform::Menu hmnuApp = NULL;
 
 // Shared by the window and sound handlers. ShutDown has a separate
 // guard against reentry.
@@ -436,39 +289,34 @@ bool bInShutDown = false;
 
 bool bWasInactive = false;
 
-// The class and the single-instance event share a name.
-char g_windowClassName[] = "Heroes III";
+// The version in the resources of the original program. The players of a
+// network game must have the same one.
+const char szProductVersion[] = "4.0";
 
 // The title has room for the version and build time in a debug build.
-char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
-
-HANDLE gEventHandle = NULL;
+char szTitle[260] = "Heroes of Might and Magic III";
 
 // Unused. The color
 // cycling timer stays at zero.
-long lLastCycleColorsTickCount = 0;
+i32 lLastCycleColorsTickCount = 0;
 
 char gcCommandLine[61];
 
-LONG lTemp;
-
-RECT rcTemp;
-
 // Unused. Neither
 // temporary coordinate is used.
-int iTempX;
+i32 iTempX;
 
-int iTempY;
+i32 iTempY;
 
 // Never read. Deactivation
 // records whether music was playing. Reactivation resumes the
 // stream without testing this flag.
 bool g_musicWasPlaying = false;
 
-int gbNoDialogMenusOn = 0;
+i32 gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
-SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
+SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },

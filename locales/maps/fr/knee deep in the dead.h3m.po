@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knee deep in the dead.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:38ee3728d5ca2136"
+msgstr "Un Pied dans la Tombe"
+
+msgctxt "map.description"
+msgid "fnv:e006376265e92975"
+msgstr "Vous vous éveillez, et le monde est complètement bouleversé. Les Zombies sont partout, la Mort vous cerne, et tout est fini, à moins que..."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.21.20.0.hero.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.5.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.3.6.0.hero.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr ""
+
+msgctxt "object.34.13.0.event.message"
+msgid "fnv:f4cf5bd71460c23a"
+msgstr "Alors que vous parvenez à proximité des régions glacées du Necrolord, un sentiment d'appréhension vous gagne."
+
+msgctxt "object.24.19.0.sign.text"
+msgid "fnv:de7c11170acaaac5"
+msgstr "A l'ouest vers le Château. A l'est vers les terrains de rassemblement."
+
+msgctxt "event.1.message"
+msgid "fnv:a1c2e8b117702df0"
+msgstr "Alors que votre armée en manoeuvres profitait d'un repos bien mérité, vos hommes et vous avez été pris d'un lourd sommeil. A votre réveil, vous vous retrouvez encerclés par une armée de Zombies. Sortez votre armée de ce piège effroyable et ramenez vos hommes chez eux."
+
+msgctxt "event.2.message"
+msgid "fnv:dd277f3fd1ed6299"
+msgstr "Vous avez été la victime d'une très ancienne prophétie qui annonçait l'arrivée du Necrolord à la pleine lune de la première année du 7ème cycle de Wyrm. Il est venu, faisant sortir les morts de leurs tombes pour s'emparer du monde des vivants. Ah, si seulement vous pouviez le trouver et le bannir..."
+
+msgctxt "event.3.message"
+msgid "fnv:2d9defa8e8b30153"
+msgstr "Le vent porte à vos oreilles les terrifiants éclats d'un rire diabolique. Est-ce votre imagination qui vous joue des tours?"
+
+msgctxt "event.4.message"
+msgid "fnv:ceb89cd0e660a948"
+msgstr "Une expédition en provenance de votre Royaume est arrivée. Le chargement qu'elle vous apporte est d'une importance capitale pour la bataille qui se profile à l'horizon."

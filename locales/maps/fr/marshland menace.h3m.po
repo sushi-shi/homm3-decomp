@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: marshland menace.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:ea8f04eef52891a8"
+msgstr "Menace dans les marais"
+
+msgctxt "map.description"
+msgid "fnv:b7282333efc48cac"
+msgstr "Vos ancêtres ont scellé les Marais du Nord, qui renfermaient un grand danger. Mais certains des plus avides parmi vos seigneurs de guerre parlent de se débarrasser des gardes-frontières pour accéder aux trésors merveilleux que l'on prétend cachés dans les marais."
+
+msgctxt "event.1.message"
+msgid "fnv:1594142818e01f0f"
+msgstr "La nuit dernière, trois Seigneurs de Guerre ont levé le sort qui tenait cachée la Tente du Maître des Clés pour les gardes-frontières. Un monstrueux orage magique a fait rage toute la nuit et une partie de la matinée. Aussitôt, vous avez reçu des renseignements faisant état de monstres gardant l'entrée de vos mines et semant l'épouvante sur vos terres. Maudissant les Seigneurs de Guerre, vous êtes partis reconquérir vos terres avec votre garde personnelle. Après quoi vous vous occuperez personnellement de chacun des seigneurs responsables de ce désastre. Et peut-être, vous l'espérez, ce que vos ancêtres avaient enfermé dans les Marais du Nord y restera et vous laissera en paix."

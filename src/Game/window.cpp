@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,35 +16,32 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Match the seven sections of jktext.txt to their window and widget IDs.
-// InitializeWinSetupText fills the last column after loading the file.
-//
-//     window ID     6      9         12        14        22     24    25
-//     section      Hero Overview Shipyard Thieves Guild Tavern Gate Smith
-//     labels         9      1          2        20         2      2     1
-SWinSetup gWinSetup[37] = {
-    { 0x06, 0x0067, NULL }, { 0x06, 0x0068, NULL },
-    { 0x06, 0x0069, NULL }, { 0x06, 0x006a, NULL },
-    { 0x06, 0x006b, NULL }, { 0x06, 0x006c, NULL },
-    { 0x06, 0x006d, NULL }, { 0x06, 0x006e, NULL },
-    { 0x06, 0x006f, NULL }, { 0x09, 0x0029, NULL },
-    { 0x0c, 0x0001, NULL }, { 0x0c, 0x0002, NULL },
-    { 0x0e, 0x0320, NULL }, { 0x0e, 0x0321, NULL },
-    { 0x0e, 0x0322, NULL }, { 0x0e, 0x0323, NULL },
-    { 0x0e, 0x0324, NULL }, { 0x0e, 0x0325, NULL },
-    { 0x0e, 0x0326, NULL }, { 0x0e, 0x0327, NULL },
-    { 0x0e, 0x025c, NULL }, { 0x0e, 0x025d, NULL },
-    { 0x0e, 0x025e, NULL }, { 0x0e, 0x025f, NULL },
-    { 0x0e, 0x0260, NULL }, { 0x0e, 0x0261, NULL },
-    { 0x0e, 0x0262, NULL }, { 0x0e, 0x0263, NULL },
-    { 0x0e, 0x0264, NULL }, { 0x0e, 0x026c, NULL },
-    { 0x0e, 0x026d, NULL }, { 0x0e, 0x026e, NULL },
-    { 0x16, 0x0001, NULL }, { 0x16, 0x0003, NULL },
-    { 0x18, 0x0001, NULL }, { 0x18, 0x0002, NULL },
-    { 0x19, 0x0002, NULL }
+// InitializeWinSetupText reads the sections of jktext.txt in this order.
+// Each section starts with a heading that the game skips.
+SWinSetup gWinSetup[] = {
+    { WIN_TEXT_HERO, 103, NULL }, { WIN_TEXT_HERO, 104, NULL },
+    { WIN_TEXT_HERO, 105, NULL }, { WIN_TEXT_HERO, 106, NULL },
+    { WIN_TEXT_HERO, 107, NULL }, { WIN_TEXT_HERO, 108, NULL },
+    { WIN_TEXT_HERO, 109, NULL }, { WIN_TEXT_HERO, 110, NULL },
+    { WIN_TEXT_HERO, 111, NULL },
+    { WIN_TEXT_OVERVIEW, 41, NULL },
+    { WIN_TEXT_SHIPYARD, 1, NULL }, { WIN_TEXT_SHIPYARD, 2, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 800, NULL }, { WIN_TEXT_THIEVES_GUILD, 801, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 802, NULL }, { WIN_TEXT_THIEVES_GUILD, 803, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 804, NULL }, { WIN_TEXT_THIEVES_GUILD, 805, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 806, NULL }, { WIN_TEXT_THIEVES_GUILD, 807, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 604, NULL }, { WIN_TEXT_THIEVES_GUILD, 605, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 606, NULL }, { WIN_TEXT_THIEVES_GUILD, 607, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 608, NULL }, { WIN_TEXT_THIEVES_GUILD, 609, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 610, NULL }, { WIN_TEXT_THIEVES_GUILD, 611, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 612, NULL }, { WIN_TEXT_THIEVES_GUILD, 620, NULL },
+    { WIN_TEXT_THIEVES_GUILD, 621, NULL }, { WIN_TEXT_THIEVES_GUILD, 622, NULL },
+    { WIN_TEXT_TAVERN, 1, NULL }, { WIN_TEXT_TAVERN, 3, NULL },
+    { WIN_TEXT_GATE, 1, NULL }, { WIN_TEXT_GATE, 2, NULL },
+    { WIN_TEXT_BLACKSMITH, 2, NULL }
 };
 
-heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType)
+heroWindow::heroWindow(i32 winX, i32 winY, i32 winWidth, i32 winHeight, u32 winType)
     : m_sleepCount(0)
 {
     nextWindow = prevWindow = NULL;
@@ -59,7 +54,7 @@ heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned
     status = NO_STATUS;
     headWidget = tailWidget = NULL;
     background = NULL;
-    focusId = -1;
+    focusId = NO_WIDGET_ID;
 }
 
 heroWindow::~heroWindow()
@@ -68,8 +63,8 @@ heroWindow::~heroWindow()
         delete background;
 }
 
-// Save the background before darkening the shadow. A second pass over
-// a smaller rectangle leaves a lighter rim on each strip.
+// A second pass over a smaller rectangle leaves a lighter rim on each
+// strip of the shadow.
 //
 //     +----------------+  .  top of window
 //     |                |  .  8 pixels
@@ -80,7 +75,20 @@ heroWindow::~heroWindow()
 //        |################|  bottom strip
 //        +----------------+
 //     <8>
-int heroWindow::Open(int newPriority, bool update)
+void heroWindow::DarkenShadow() const
+{
+    gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
+                                           DropShadowXOffset - 1, height - DropShadowYOffset - 1);
+    gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
+                                           DropShadowXOffset, height - DropShadowYOffset);
+    gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
+                                           width - 2, DropShadowYOffset - 1);
+    gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
+                                           width, DropShadowYOffset);
+}
+
+// Save the background before darkening the shadow.
+i32 heroWindow::Open(i32 newPriority, bool update)
 {
     if (status & VISIBLE)
         return 3;
@@ -89,18 +97,10 @@ int heroWindow::Open(int newPriority, bool update)
             return 3;
     }
     priority = newPriority;
-    if (type & DROP_SHADOW) {
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
-                                               DropShadowXOffset - 1, height - DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
-                                               DropShadowXOffset, height - DropShadowYOffset);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
-                                               width - 2, DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
-                                               width, DropShadowYOffset);
-    }
+    if (type & DROP_SHADOW)
+        DarkenShadow();
     if (VideoPlaying()) {
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false);
         VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
@@ -109,7 +109,7 @@ int heroWindow::Open(int newPriority, bool update)
                 gpWindowManager->UpdateScreen(x, y, width, height);
         }
     } else {
-        DrawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(update);
     }
     status = VISIBLE;
     return 0;
@@ -128,7 +128,7 @@ void heroWindow::Close(bool update)
     status = NO_STATUS;
 }
 
-int heroWindow::handle_message(message& msg)
+i32 heroWindow::handle_message(message& msg)
 {
     return 0;
 }
@@ -139,10 +139,10 @@ void heroWindow::handle_widget_hover(widget* current)
 
 // Draw from the head forward. Dispatch input from the tail backward.
 // Equal priorities keep insertion order. Priority -1 appends at the top.
-void heroWindow::AddWidget(widget* newWidget, int newPriority)
+void heroWindow::AddWidget(widget* newWidget, i32 newPriority)
 {
     widget* current = tailWidget;
-    if (newPriority == -1) {
+    if (newPriority == APPEND_PRIORITY) {
         if (!current)
             newPriority = 0;
         else
@@ -206,7 +206,7 @@ void heroWindow::RemoveWidget(widget* killWidget)
 
 // Despite the name, this only removes the widgets from the message list.
 // Their owner remains responsible for deleting them.
-void heroWindow::RemoveAndDeleteWidget(int inID)
+void heroWindow::RemoveAndDeleteWidget(i32 inID)
 {
     widget* current = tailWidget;
     while (current) {
@@ -219,11 +219,11 @@ void heroWindow::RemoveAndDeleteWidget(int inID)
 
 // The focused widget gets first refusal. If it returns zero, start over
 // at the tail. The focused widget may receive the message twice.
-int heroWindow::BroadcastMessage(message& msg)
+i32 heroWindow::BroadcastMessage(message& msg)
 {
-    int result = 0;
+    i32 result = 0;
     widget* current = tailWidget;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         widget* focused = GetWidget(focusId);
         if (focused) {
             result = focused->Main(msg);
@@ -243,7 +243,7 @@ int heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
-int heroWindow::BroadcastMessage(int id, int codeX, int codeY, int extra)
+i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
     msg.id = id;
@@ -253,19 +253,19 @@ int heroWindow::BroadcastMessage(int id, int codeX, int codeY, int extra)
     return BroadcastMessage(msg);
 }
 
-int heroWindow::WidgetSetStatus(int id, int status)
+i32 heroWindow::WidgetSetStatus(i32 id, i32 status)
 {
     return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                             id, status);
 }
 
-int heroWindow::WidgetClearStatus(int id, int status)
+i32 heroWindow::WidgetClearStatus(i32 id, i32 status)
 {
     return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                             id, status);
 }
 
-widget* heroWindow::GetWidget(int id)
+widget* heroWindow::GetWidget(i32 id)
 {
     widget* current = tailWidget;
     while (current) {
@@ -276,7 +276,7 @@ widget* heroWindow::GetWidget(int id)
     return NULL;
 }
 
-void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
+void heroWindow::DrawWindow(bool update, i32 iLowID, i32 iHighID)
 {
     message drawMessage;
     widget* current = headWidget;
@@ -299,7 +299,35 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
     }
 }
 
-int heroWindow::SaveBackground()
+void heroWindow::ShowWidgets(i32 lowId, i32 highId) const
+{
+    SLimitData area = heroWindowManager::NullLimits;
+    for (const widget* current = headWidget; current; current = current->nextWidget) {
+        if (lowId <= current->id && current->id <= highId) {
+            const i32 left = x + current->x;
+            const i32 top = y + current->y;
+            area.Include(SLimitData(left, top, left + current->width - 1,
+                                    top + current->height - 1));
+        }
+    }
+    area.Clip(SLimitData(0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1));
+    if (!area.IsEmpty())
+        gpWindowManager->UpdateScreen(area);
+}
+
+// Draw the window as Open does, for redrawcheck.cpp.
+void heroWindow::DrawReference()
+{
+    if (background) {
+        background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                         gpWindowManager->screenBitmap, x, y, false);
+        if (type & DROP_SHADOW)
+            DarkenShadow();
+    }
+    DrawWindow(false);
+}
+
+i32 heroWindow::SaveBackground()
 {
     if (type & DROP_SHADOW)
         background = new Bitmap16Bit(width + DropShadowXOffset, height + DropShadowYOffset);
@@ -307,6 +335,16 @@ int heroWindow::SaveBackground()
         background = new Bitmap16Bit(width, height);
     background->Grab(gpWindowManager->screenBitmap, x, y);
     return 0;
+}
+
+// Something below the open window was drawn again, over the window too.
+// Save the new background, shade it and leave the window to be drawn.
+void heroWindow::ReplaceBackground()
+{
+    if (background)
+        background->Grab(gpWindowManager->screenBitmap, x, y);
+    if (type & DROP_SHADOW)
+        DarkenShadow();
 }
 
 // Restore the whole saved bitmap, including any shadow, then discard it.
@@ -323,14 +361,14 @@ void heroWindow::RestoreBackground(bool update)
 }
 
 // Never called. Move by a relative offset, keeping the window on screen.
-void heroWindow::MoveWindow(int deltaX, int deltaY)
+void heroWindow::MoveWindow(i32 deltaX, i32 deltaY)
 {
-    int newX;
-    int newY;
-    int startX = x;
-    int startY = y;
-    int startW = width;
-    int startH = height;
+    i32 newX;
+    i32 newY;
+    i32 startX = x;
+    i32 startY = y;
+    i32 startW = width;
+    i32 startH = height;
     newX = x + deltaX;
     newY = y + deltaY;
     if (newX < 0)
@@ -346,7 +384,7 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
     x = newX;
     y = newY;
     background->Grab(gpWindowManager->screenBitmap, x, y);
-    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false);
     startW += abs(x - startX);
     startH += abs(y - startY);
     if (x < startX)
@@ -359,17 +397,17 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
 // A coordinate of -1 centers that axis. With a saved background, erase
 // the old window, save the new location and refresh the rectangle that
 // covers both positions.
-void heroWindow::CenterWindow(int centerX, int centerY)
+void heroWindow::CenterWindow(i32 centerX, i32 centerY)
 {
-    int newX;
-    int newY;
-    int startX = x;
-    int startY = y;
-    int startW = width;
-    int startH = height;
-    if (centerX == -1)
+    i32 newX;
+    i32 newY;
+    i32 startX = x;
+    i32 startY = y;
+    i32 startW = width;
+    i32 startH = height;
+    if (centerX == DIALOG_CENTER)
         centerX = (SCREEN_WIDTH - width) / 2;
-    if (centerY == -1)
+    if (centerY == DIALOG_CENTER)
         centerY = (SCREEN_HEIGHT - height) / 2;
     newX = centerX;
     newY = centerY;
@@ -390,7 +428,7 @@ void heroWindow::CenterWindow(int centerX, int centerY)
         x = newX;
         y = newY;
         background->Grab(gpWindowManager->screenBitmap, x, y);
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false);
         startW += abs(x - startX);
         startH += abs(y - startY);
         if (x < startX)
@@ -401,31 +439,30 @@ void heroWindow::CenterWindow(int centerX, int centerY)
     }
 }
 
-int heroWindow::findWidget(int mx, int my) const
+i32 heroWindow::findWidget(i32 mx, i32 my) const
 {
     widget* found = findWidgetPtr(mx, my);
     if (found)
         return found->id;
-    return -1;
+    return NO_WIDGET_ID;
 }
 
 // Hit testing uses the widget vector in reverse insertion order, which
 // may differ from the priority order used for messages.
-widget* heroWindow::findWidgetPtr(int mx, int my) const
+widget* heroWindow::findWidgetPtr(i32 mx, i32 my) const
 {
     mx -= x;
     my -= y;
     for (TWidgetVector::const_reverse_iterator it = Widgets.rbegin();
          it != Widgets.rend(); it++) {
         widget* found = *it;
-        if (mx >= found->x && my >= found->y
-            && mx < found->x + found->width
-            && my < found->y + found->height
-            && (found->status & widget::WIDGET_ACTIVE)
+        if (mx < found->x || my < found->y
+            || mx >= found->x + found->width || my >= found->y + found->height)
+            continue;
+        if ((found->status & widget::WIDGET_ACTIVE)
             && !(found->status & widget::WIDGET_DIMMED)
-            && !(found->status & widget::WIDGET_DIMMED_NODRAW)) {
+            && !(found->status & widget::WIDGET_DIMMED_NODRAW))
             return found;
-        }
     }
     return NULL;
 }
@@ -444,17 +481,17 @@ void heroWindow::DoModal(bool fadeIn)
     gpWindowManager->DoDialog(this, HeroWindowHandler, fadeIn);
 }
 
-void heroWindow::SetFocus(int id)
+void heroWindow::SetFocus(i32 id)
 {
     widget* current;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         current = GetWidget(focusId);
-        focusId = -1;
+        focusId = NO_WIDGET_ID;
         if (current)
             current->OnKillFocus();
     }
     focusId = id;
-    if (focusId != -1) {
+    if (focusId != NO_WIDGET_ID) {
         current = GetWidget(focusId);
         if (current)
             current->OnSetFocus();
@@ -462,23 +499,23 @@ void heroWindow::SetFocus(int id)
 }
 
 // DoModal uses this callback to reach the window stored in the message.
-int heroWindow::HeroWindowHandler(message& msg)
+i32 heroWindow::HeroWindowHandler(message& msg)
 {
     return msg.window->handle_message(msg);
 }
 
 void heroWindow::delete_widgets()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     Widgets.clear();
 }
 
 void heroWindow::AddWidgetsToMessageStream()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -498,24 +535,24 @@ void heroWindow::Sleep(bool sleep)
 
 void heroWindow::OnSleep(bool goToSleep)
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(goToSleep);
 }
 
-CHeroWindowEx::CHeroWindowEx(int winX, int winY, int winWidth, int winHeight,
-                             unsigned winType)
+CHeroWindowEx::CHeroWindowEx(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
+                             u32 winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
-    m_lastIMHoverID = -1;
+    m_lastIMHoverID = NO_WIDGET_ID;
 }
 
-bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
+bool CHeroWindowEx::ProcessHover(i32 mouseX, i32 mouseY)
 {
     textWidget* rollover = GetRolloverWidget();
     if (!rollover)
         return false;
     widget* hit = findWidgetPtr(mouseX, mouseY);
-    int id = -1;
+    i32 id = NO_WIDGET_ID;
     if (hit)
         id = hit->id;
     if (id != m_lastIMHoverID) {
@@ -525,9 +562,11 @@ bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
             text = hit->get_help_text();
             if (!text)
                 text = "";
-            gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
         } else {
-            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
         }
         rollover->SetText(text);
         DrawWindow(false, rollover->id, rollover->id);
@@ -537,7 +576,7 @@ bool CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
     return true;
 }
 
-bool CHeroWindowEx::ProcessRightSelect(int id)
+bool CHeroWindowEx::ProcessRightSelect(i32 id)
 {
     widget* current = GetWidget(id);
     if (!current)
@@ -547,16 +586,14 @@ bool CHeroWindowEx::ProcessRightSelect(int id)
         return false;
     if (strlen(text) == 0)
         return false;
-    NormalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(text, NORMAL_DIALOG_POPUP);
     return true;
 }
 
 // Right clicks show help. Moving the mouse updates rollover text. A
 // released widget can ask to close the dialog through bExitFlag.
-int CHeroWindowEx::WindowHandler(message& msg)
+i32 CHeroWindowEx::WindowHandler(message& msg)
 {
-    // Never read. Rv saves the return value from OnWidgetDeselect.
-    int rv = 0;
     bool bExitFlag = false;
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -570,7 +607,7 @@ int CHeroWindowEx::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            rv = OnWidgetDeselect(msg.codeY, bExitFlag);
+            OnWidgetDeselect(msg.codeY, bExitFlag);
             break;
         }
     }
@@ -583,7 +620,7 @@ int CHeroWindowEx::WindowHandler(message& msg)
     return 0;
 }
 
-int CHeroWindowEx::OnWidgetDeselect(int id, bool& bExitFlag)
+i32 CHeroWindowEx::OnWidgetDeselect(i32 id, bool& bExitFlag)
 {
     return 0;
 }
@@ -593,11 +630,11 @@ textWidget* CHeroWindowEx::GetRolloverWidget()
     return NULL;
 }
 
-void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
+void CHeroWindowEx::SetHelpText(THelpText* pHelpText, i32 start, i32 stop,
                                 bool copyText)
 {
     widget* current;
-    for (int i = start; i < stop; i++) {
+    for (i32 i = start; i < stop; i++) {
         current = GetWidget(i);
         if (current)
             current->set_help_text(pHelpText[i - start].Rollover,
@@ -607,14 +644,14 @@ void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
 
 bool InitializeWinSetupText()
 {
-    int i;
+    i32 i;
     TTextResource* textResource = ResourceManager::GetText(
         "jktext.txt");
     if (!textResource)
         return false;
 
-    int textLine = 0;
-    int setup = 0;
+    i32 textLine = 0;
+    i32 setup = 0;
 
     ++textLine;
     for (i = 0; i < 9; i++) {
@@ -668,18 +705,15 @@ bool InitializeWinSetupText()
     return true;
 }
 
-void SetWinText(heroWindow* win, int winId)
+void SetWinText(heroWindow* win, i32 winId)
 {
     message msg;
-    // Never read. The count of texts sent.
-    int count = 0;
-    for (unsigned i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); i++) {
+    for (u32 i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); i++) {
         if (gWinSetup[i].m_windowId == winId) {
-            count++;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.extra = reinterpret_cast<int>(gWinSetup[i].m_text);
+            msg.extra = reinterpret_cast<intptr_t>(gWinSetup[i].m_text);
             win->BroadcastMessage(msg);
         }
     }

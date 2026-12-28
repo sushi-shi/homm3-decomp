@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogsa.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:f7f8b5beec4c27aa"
+msgstr "Hřmení v bažinách (S)"
+
+msgctxt "map.description"
+msgid "fnv:5342f8004c89f7fa"
+msgstr "Klasický příklad toho, kdy se tráva více zelená na druhé straně. Musíš se svým spojencem překonat bažiny, abyste dosáhli pokladů, jež tam na vás čekají."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Zastavil ses na místě a uvědomuješ si, že jsi pravděpodobně první žijící stvoření, které sem po staletí vkročilo. Zamrazilo tě z toho v zádech, až ses zachvěl zimou."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Dosud jsi žil pokojným životem. V klidu jsi vycházel se svým sousedem v skromném přímořském kraji, jehož největší zajímavostí je fakt, že ho obklopují pochmurné bažiny."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Jednoho dne k překvapení všech z bažin vyšel cestovatel. Vyprávěl podivuhodné příběhy nejen o bohatství v bažinách, ale ještě více o fantastické zemi na druhé straně! Dychtivý dozvědět se víc vyslal jsi zvědy do bažin - ti se však nikdy nevrátili."
+
+msgctxt "event.4.message"
+msgid "fnv:57cb6a66882dc081"
+msgstr "Nejdříve sis myslel, že se zvědové ztratili. Ale napadly tě i jiné myšlenky. Co když země za bažinami je TAK fantastická, že zvědové se nechtějí vrátit zpět? Vyslovil jsi názor před svým sousedem a ten s tebou souhlasil."
+
+msgctxt "event.5.message"
+msgid "fnv:db9561587bf737a3"
+msgstr "Rozhodneš se, že to zjistíš na vlastní oči. Tvůj soused je ochoten jít do toho dobrodružství s tebou, a tak spolu uzavřete dohodu, že společně získáte tyto fantastické poklady a spravedlivě se rozdělíte."

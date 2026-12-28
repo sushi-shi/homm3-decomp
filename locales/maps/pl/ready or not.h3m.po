@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ready or not.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:635bca44ad74ea84"
+msgstr "Teraz albo nigdy"
+
+msgctxt "map.description"
+msgid "fnv:190e63631b7e0f57"
+msgstr "Nadchodzi czas wojny... teraz albo nigdy. Twoi wrogowie nabierają sił... teraz albo nigdy. Musisz zwyciężyć... teraz albo nigdy. Inaczej to oni wygrają... teraz albo nigdy!"
+
+msgctxt "town.62.35.0.name"
+msgid "fnv:0c0f4371bdb3d7dc"
+msgstr "Cyprysowy zaga"
+
+msgctxt "town.30.59.0.name"
+msgid "fnv:ecabff8fed5e654d"
+msgstr "Płonąca wieża"
+
+msgctxt "town.32.13.0.name"
+msgid "fnv:04e2ada9c9062d3b"
+msgstr "Leśny pagórek"
+
+msgctxt "object.36.36.0.sign.text"
+msgid "fnv:fdae1af6f3e71c52"
+msgstr "Północ - Leśny pagórek.  Wschód - Cyprysowy zagajnik.  Południe - Płonąca wieża."

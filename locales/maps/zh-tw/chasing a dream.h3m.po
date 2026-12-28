@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "追逐夢想"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "你和兩位年輕有為的英雄獲得一個機會，可以參加由一位偉大領主所舉辦的比賽，賺取土地與邊境領主的頭銜，要贏得這個頭銜，你必須擊敗兩位對手。"
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "當你還是小孩的時候，你就夢想能成為一位領主，如今你終於有機會成為一位領主，要贏得這個頭銜，你必須擊敗另外兩位也垂涎這個頭銜的年輕英雄。"

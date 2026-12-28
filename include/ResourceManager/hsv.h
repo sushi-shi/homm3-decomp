@@ -1,6 +1,8 @@
 #ifndef HOMM3_HSV_H
 #define HOMM3_HSV_H
 
+#include "fixed_ints.h"
+
 // Multiply hue by six to select a sector of the color wheel.
 enum THueSector {
     HSV_RED_SECTOR,
@@ -10,5 +12,19 @@ enum THueSector {
     HSV_BLUE_SECTOR,
     HSV_MAGENTA_SECTOR
 };
+
+// The strongest component is the value of a color, and what the weakest lacks
+// of it gives the saturation.
+inline u32 strongest(u32 r, u32 g, u32 b)
+{
+    const u32 most = r > g ? r : g;
+    return most > b ? most : b;
+}
+
+inline u32 weakest(u32 r, u32 g, u32 b)
+{
+    const u32 least = r < g ? r : g;
+    return least < b ? least : b;
+}
 
 #endif

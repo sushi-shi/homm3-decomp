@@ -3,7 +3,6 @@
 // scholar, grail, shrine and witch hut, and the creature bank, monolith,
 // keymaster's tent, mine and garrison name tables, filled from the game's
 // text resources at start-up.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -11,8 +10,10 @@
 #include <ctype.h>
 #include <string.h>
 #include <algorithm>
+#include <istream>
+#include <ostream>
 
-#include "va.h"
+#include "mapformat.h"
 #include "artifact.h"
 #include "autoarrayptr.h"
 #include "resourcemanager.h"
@@ -24,19 +25,7 @@
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/RawStream.h"
 
-// The reserved byte counts of the map format records this file reads and
-// writes.
-const unsigned int kNumFlaggableObjectReserved = 3;
-const unsigned int kNumAbandonedMineReserved = 3;
-const unsigned int kNumGarrisonReserved = 8;
-const unsigned int kNumTreasureReserved = 4;
-const unsigned int kNumOldAbandonedMineReserved = 4;
-const unsigned int kNumSpellScrollReserved = 3;
-const unsigned int kNumGameResourceReserved = 4;
-const unsigned int kNumSignReserved = 4;
-const unsigned int kNumScholarReserved = 6;
-const unsigned int kNumHolyGrailReserved = 3;
-const unsigned int kNumShrineReserved = 3;
+const u32 kNumOldAbandonedMineReserved = 4;
 
 namespace {
 TCreatureBankTypeTraits aCreatureBankTypeTraitsImp[kNumCreatureBankTypes];
@@ -58,9 +47,9 @@ void InitializeCreatureBankTypeTraitsTable()
     TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet("crbanks.txt"));
     if (!pSpreadsheet.get())
         throw TRuntimeError();
-    int row = 2;
-    unsigned int namesSize = 0;
-    unsigned int i;
+    i32 row = 2;
+    u32 namesSize = 0;
+    u32 i;
     for (i = 0; i < kNumCreatureBankTypes; ++i) {
         namesSize += strlen(pSpreadsheet->GetRow(row)[0]) + 1;
         row += 4;
@@ -87,8 +76,8 @@ void InitializeMonolithTypeTraitsTables()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("monolith.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    unsigned int namesSize = 0;
-    unsigned int i;
+    u32 namesSize = 0;
+    u32 i;
     for (i = 0; i < kNumMonolithTypes + kNumOneWayMonolithTypes; ++i)
         namesSize += strlen(pTextResource->GetText(i)) + 1;
     apMonolithNames = TAutoArrayPtr<char>(new char[namesSize]);
@@ -103,7 +92,7 @@ void InitializeMonolithTypeTraitsTables()
     }
     }
     const char* pNext = apMonolithNames.get();
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumMonolithTypes; ++type) {
         aMonolithTypeTraitsImp[type].m_name = pNext;
         pNext += strlen(pNext) + 1;
@@ -119,8 +108,8 @@ void InitializeKeymasterTentTypeTraitsTable()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("TentColr.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    unsigned int namesSize = 0;
-    unsigned int i;
+    u32 namesSize = 0;
+    u32 i;
     for (i = 0; i < kNumKeymasterTentTypes; ++i)
         namesSize += strlen(pTextResource->GetText(i)) + 1;
     static TAutoArrayPtr<char> apTentColorNames(new char[namesSize]);
@@ -141,13 +130,13 @@ TGenericObject::TGenericObject(const TObjectType& objType) : TGameObject(objType
 {
 }
 
-TGenericObject::TGenericObject(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGenericObject::TGenericObject(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
     assert(pIStream != NULL);
 }
 
-void TGenericObject::write(TRawOStream* pOStream, int version) const
+void TGenericObject::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
 }
@@ -162,30 +151,31 @@ std::string TGenericObject::getTypeName() const
 TFlaggableObject::TFlaggableObject(const TObjectType& objType, TPlayer owner)
     : TGameObject(objType), _m_owner(owner)
 {
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
+    assert(isPlayerOrNone(_m_owner));
 }
 
-TFlaggableObject::TFlaggableObject(const TObjectType& objType, TRawIStream* pIStream, int version)
+TFlaggableObject::TFlaggableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
     assert(pIStream != NULL);
-    if ((objType.getType() == GARRISON && version < 4) || (objType.getType() == SHIPYARD && version < 10)) {
+    if ((objType.getType() == GARRISON && version < MAP_FORMAT_GARRISON_DATA)
+        || (objType.getType() == SHIPYARD && version < MAP_FORMAT_SHIPYARD_OWNER)) {
         _m_owner = ePlayerNone;
         return;
     }
-    signed char owner;
+    i8 owner;
     *pIStream >> owner;
-    signed char aReserved[kNumFlaggableObjectReserved];
+    i8 aReserved[kNumFlaggableObjectReserved];
     *pIStream >> aReserved;
+    assert(isPlayerOrNone(owner));
     _m_owner = TPlayer(owner);
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
 }
 
-void TFlaggableObject::write(TRawOStream* pOStream, int version) const
+void TFlaggableObject::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    *pOStream << static_cast<signed char>(_m_owner);
-    signed char aReserved[kNumFlaggableObjectReserved];
+    *pOStream << static_cast<i8>(_m_owner);
+    i8 aReserved[kNumFlaggableObjectReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -198,8 +188,8 @@ void TMine::initializeTypeTraitsTable()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("minename.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    unsigned int namesSize = 0;
-    unsigned int i;
+    u32 namesSize = 0;
+    u32 i;
     for (i = 0; i < s_kNumMineTypes; ++i)
         namesSize += strlen(pTextResource->GetText(i)) + 1;
     apMineNames = TAutoArrayPtr<char>(new char[namesSize]);
@@ -217,13 +207,13 @@ void TMine::initializeTypeTraitsTable()
 
 TMine::TMine(const TObjectType& objType, TPlayer owner) : TGameObject(objType), TFlaggableObject(objType, owner)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
-TMine::TMine(const TObjectType& objType, TRawIStream* pIStream, int version)
+TMine::TMine(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
 std::string TMine::getTypeName() const
@@ -234,29 +224,31 @@ std::string TMine::getTypeName() const
 }
 
 const std::bitset<kNumGameResourceTypes> TAbandonedMine::_s_kabDefaultPotentialResource
-    = ~std::bitset<kNumGameResourceTypes>(1);
+    = ~std::bitset<kNumGameResourceTypes>(1 << eResourceWood);
 
 TAbandonedMine::TAbandonedMine(const TObjectType& objType)
     : TGameObject(objType), TMine(objType, ePlayerNone), _m_abPotentialResource(_s_kabDefaultPotentialResource)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
 }
 
-TAbandonedMine::TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version)
+TAbandonedMine::TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TMine(objType, ePlayerNone)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
-    if (version < 12) {
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
+    if (version < MAP_FORMAT_ABANDONED_MINE_RESOURCES) {
         _m_abPotentialResource = _s_kabDefaultPotentialResource;
-        signed char aReserved[kNumOldAbandonedMineReserved];
+        i8 aReserved[kNumOldAbandonedMineReserved];
         *pIStream >> aReserved;
         return;
     }
-    unsigned char potentialResources;
+    u8 potentialResources;
     *pIStream >> potentialResources;
-    for (unsigned int type = 0; type < kNumGameResourceTypes; ++type)
+    for (u32 type = 0; type < kNumGameResourceTypes; ++type)
         _m_abPotentialResource[type] = (potentialResources & (1 << type)) != 0;
-    signed char aReserved[kNumAbandonedMineReserved];
+    i8 aReserved[kNumAbandonedMineReserved];
     *pIStream >> aReserved;
 }
 
@@ -273,15 +265,15 @@ bool TAbandonedMine::getBIsPotentialResource(TGameResourceType type) const
     return _m_abPotentialResource[type];
 }
 
-void TAbandonedMine::write(TRawOStream* pOStream, int version) const
+void TAbandonedMine::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    unsigned char potentialResources = 0;
-    for (unsigned int type = 0; type < kNumGameResourceTypes; ++type)
+    u8 potentialResources = 0;
+    for (u32 type = 0; type < kNumGameResourceTypes; ++type)
         if (_m_abPotentialResource[type])
             potentialResources |= 1 << type;
     *pOStream << potentialResources;
-    signed char aReserved[kNumAbandonedMineReserved];
+    i8 aReserved[kNumAbandonedMineReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -294,8 +286,8 @@ void TGarrison::initializeTypeTraitsTable()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("garrison.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    unsigned int namesSize = 0;
-    unsigned int i;
+    u32 namesSize = 0;
+    u32 i;
     for (i = 0; i < s_kNumTypes; ++i)
         namesSize += strlen(pTextResource->GetText(i)) + 1;
     apGarrisonNames = TAutoArrayPtr<char>(new char[namesSize]);
@@ -316,21 +308,21 @@ TGarrison::TGarrison(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TGarrison::TGarrison(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGarrison::TGarrison(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == GARRISON);
-    if (version < 4)
+    assert(objType.getType() == GARRISON || objType.getType() == GARRISON2);
+    if (version < MAP_FORMAT_GARRISON_DATA)
         return;
     setArmy(TArmy(pIStream, version));
-    if (version >= 20) {
-        signed char bRemovableUnits;
+    if (version >= MAP_FORMAT_GARRISON_REMOVAL_FLAG) {
+        i8 bRemovableUnits;
         *pIStream >> bRemovableUnits;
         _m_bRemovableUnits = bRemovableUnits != 0;
     } else {
         _m_bRemovableUnits = true;
     }
-    signed char aReserved[kNumGarrisonReserved];
+    i8 aReserved[kNumGarrisonReserved];
     *pIStream >> aReserved;
 }
 
@@ -346,13 +338,13 @@ bool TGarrison::isCustomized() const
               != _m_army.end();
 }
 
-void TGarrison::write(TRawOStream* pOStream, int version) const
+void TGarrison::write(TRawOStream* pOStream, i32 version) const
 {
     TFlaggableObject::write(pOStream, version);
     _m_army.write(pOStream, version);
     if (version >= GAME_VERSION_AB)
-        *pOStream << static_cast<signed char>(_m_bRemovableUnits);
-    signed char aReserved[kNumGarrisonReserved];
+        *pOStream << static_cast<i8>(_m_bRemovableUnits);
+    i8 aReserved[kNumGarrisonReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -365,28 +357,28 @@ std::string TGarrison::getTypeName() const
 TPlayableObject::TPlayableObject(const TObjectType& objType, TPlayer owner)
     : TGameObject(objType), _m_owner(owner)
 {
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
+    assert(isPlayerOrNone(_m_owner));
 }
 
-TPlayableObject::TPlayableObject(const TObjectType& objType, TRawIStream* pIStream, int version)
+TPlayableObject::TPlayableObject(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
     assert(pIStream != NULL);
-    signed char owner;
+    i8 owner;
     *pIStream >> owner;
+    assert(isPlayerOrNone(owner));
     _m_owner = TPlayer(owner);
-    assert(_m_owner >= ePlayerNone && _m_owner < kNumPlayers);
 }
 
-void TPlayableObject::write(TRawOStream* pOStream, int version) const
+void TPlayableObject::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    *pOStream << static_cast<signed char>(_m_owner);
+    *pOStream << static_cast<i8>(_m_owner);
 }
 
-void TPlayableObject::read(TRawIStream* pIStream, int version)
+void TPlayableObject::read(TRawIStream* pIStream, i32 version)
 {
-    signed char owner;
+    i8 owner;
     *pIStream >> owner;
     _m_owner = TPlayer(owner);
 }
@@ -395,18 +387,18 @@ TTreasure::TTreasure(const TObjectType& objType) : TGameObject(objType), _m_bCus
 {
 }
 
-TTreasure::TTreasure(const TObjectType& objType, TRawIStream* pIStream, int version)
+TTreasure::TTreasure(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), _m_bCustomGuardians(false)
 {
     read(pIStream, version);
 }
 
-void TTreasure::read(TRawIStream* pIStream, int version)
+void TTreasure::read(TRawIStream* pIStream, i32 version)
 {
     assert(pIStream != NULL);
-    if (version < 5)
+    if (version < MAP_FORMAT_TREASURE_DATA)
         return;
-    signed char flag;
+    i8 flag;
     *pIStream >> flag;
     if (!flag)
         return;
@@ -420,13 +412,14 @@ void TTreasure::read(TRawIStream* pIStream, int version)
         _m_bCustomGuardians = true;
         setGuardians(TArmy(pIStream, version));
     }
-    signed char aReserved[kNumTreasureReserved];
+    i8 aReserved[kNumTreasureReserved];
     *pIStream >> aReserved;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that.
 void TTreasure::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 
@@ -454,18 +447,18 @@ bool TTreasure::isCustomized() const
     return !getMessage().empty() || getBCustomGuardians();
 }
 
-void TTreasure::write(TRawOStream* pOStream, int version) const
+void TTreasure::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     if (!getMessage().empty() || getBCustomGuardians()) {
-        *pOStream << static_cast<signed char>(1) << _m_message << static_cast<signed char>(_m_bCustomGuardians);
+        *pOStream << static_cast<i8>(1) << _m_message << static_cast<i8>(_m_bCustomGuardians);
         if (_m_bCustomGuardians)
             _m_guardians.write(pOStream, version);
-        signed char aReserved[kNumTreasureReserved];
+        i8 aReserved[kNumTreasureReserved];
         fill_n(aReserved, sizeof(aReserved), 0);
         *pOStream << aReserved;
     } else {
-        *pOStream << static_cast<signed char>(0);
+        *pOStream << static_cast<i8>(0);
     }
 }
 
@@ -482,7 +475,7 @@ TGameArtifact::TGameArtifact(const TObjectType& objType) : TGameObject(objType),
     assert(objType.getType() == ARTIFACT || objType.getType() == RANDOM_ARTIFACT || objType.getType() == RANDOM_ARTIFACT_1 || objType.getType() == RANDOM_ARTIFACT_2 || objType.getType() == RANDOM_ARTIFACT_3 || objType.getType() == RANDOM_ARTIFACT_4);
 }
 
-TGameArtifact::TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGameArtifact::TGameArtifact(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TTreasure(objType, pIStream, version)
 {
     assert(pIStream != NULL);
@@ -501,15 +494,15 @@ TSpellScroll::TSpellScroll(const TObjectType& objType)
 {
 }
 
-TSpellScroll::TSpellScroll(const TObjectType& objType, TRawIStream* pIStream, int version)
+TSpellScroll::TSpellScroll(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TTreasure(objType, pIStream, version)
 {
     assert(objType.getType() == SPELL_SCROLL);
     assert(pIStream != NULL);
-    signed char spell;
+    i8 spell;
     *pIStream >> spell;
     setSpell(SpellID(spell));
-    signed char aReserved[kNumSpellScrollReserved];
+    i8 aReserved[kNumSpellScrollReserved];
     *pIStream >> aReserved;
 }
 
@@ -523,12 +516,12 @@ bool TSpellScroll::isCustomized() const
     return TTreasure::isCustomized() || _m_spell != eSpellMagicBolt;
 }
 
-void TSpellScroll::write(TRawOStream* pOStream, int version) const
+void TSpellScroll::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     TTreasure::write(pOStream, version);
-    *pOStream << static_cast<signed char>(_m_spell);
-    signed char aReserved[kNumSpellScrollReserved];
+    *pOStream << static_cast<i8>(_m_spell);
+    i8 aReserved[kNumSpellScrollReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -539,23 +532,23 @@ TGameResource::TGameResource(const TObjectType& objType)
     assert(objType.getType() == RESOURCE || objType.getType() == RANDOM_RESOURCE);
 }
 
-TGameResource::TGameResource(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGameResource::TGameResource(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TTreasure(objType, pIStream, version)
 {
     assert(pIStream != NULL);
     assert(objType.getType() == RESOURCE || objType.getType() == RANDOM_RESOURCE);
-    if (version >= 5) {
-        long quantity;
+    if (version >= MAP_FORMAT_TREASURE_DATA) {
+        i32 quantity;
         *pIStream >> quantity;
         setQuantity(quantity);
-        signed char aReserved[kNumGameResourceReserved];
+        i8 aReserved[kNumGameResourceReserved];
         *pIStream >> aReserved;
     } else {
         _m_quantity = 0;
     }
 }
 
-void TGameResource::setQuantity(unsigned int newQuantity)
+void TGameResource::setQuantity(u32 newQuantity)
 {
     assert(newQuantity <= s_kMaxQuantity);
     _m_quantity = newQuantity;
@@ -566,12 +559,12 @@ bool TGameResource::isCustomized() const
     return TTreasure::isCustomized() || _m_quantity != 0;
 }
 
-void TGameResource::write(TRawOStream* pOStream, int version) const
+void TGameResource::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     TTreasure::write(pOStream, version);
-    *pOStream << static_cast<long>(_m_quantity);
-    signed char aReserved[kNumGameResourceReserved];
+    *pOStream << static_cast<i32>(_m_quantity);
+    i8 aReserved[kNumGameResourceReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -588,14 +581,14 @@ TSign::TSign(const TObjectType& objType) : TGameObject(objType)
     assert(objType.getType() == SIGN || objType.getType() == OCEAN_BOTTLE);
 }
 
-TSign::TSign(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
+TSign::TSign(const TObjectType& objType, TRawIStream* pIStream, i32 version) : TGameObject(objType)
 {
     assert(objType.getType() == SIGN || objType.getType() == OCEAN_BOTTLE);
     assert(pIStream != NULL);
     *pIStream >> _m_text;
     if (_m_text.size() > s_kMaxTextLen)
         _m_text.erase(s_kMaxTextLen);
-    signed char aReserved[kNumSignReserved];
+    i8 aReserved[kNumSignReserved];
     *pIStream >> aReserved;
 }
 
@@ -619,11 +612,11 @@ void TSign::importText(std::istream* pIStream, EGameVersion version)
     setText(line);
 }
 
-void TSign::write(TRawOStream* pOStream, int version) const
+void TSign::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     *pOStream << _m_text;
-    signed char aReserved[kNumSignReserved];
+    i8 aReserved[kNumSignReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -637,20 +630,22 @@ void TSign::exportText(std::ostream* pOStream, EGameVersion version) const
 }
 
 TScholar::TScholar(const TObjectType& objType)
-    : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(TPrimarySkill(0)),
-      _m_secondarySkill(TSecondarySkill(0)), _m_spell(eSpellMagicBolt)
+    : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(ePriSkillAttack),
+      _m_secondarySkill(eSecSkillPathfinding), _m_spell(eSpellMagicBolt)
 {
 }
 
-TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int version)
-    : TGameObject(objType), _m_primarySkill(TPrimarySkill(0)), _m_secondarySkill(TSecondarySkill(0)),
+TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, i32 version)
+    : TGameObject(objType), _m_primarySkill(ePriSkillAttack), _m_secondarySkill(eSecSkillPathfinding),
       _m_spell(eSpellMagicBolt)
 {
-    signed char rewardType;
-    signed char reward;
+    i8 rewardType;
+    i8 reward;
     *pIStream >> rewardType >> reward;
     setRewardType(TRewardType(rewardType));
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         setPrimarySkill(TPrimarySkill(reward));
         break;
@@ -661,7 +656,7 @@ TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int versio
         setSpell(SpellID(reward));
         break;
     }
-    signed char aReserved[kNumScholarReserved];
+    i8 aReserved[kNumScholarReserved];
     *pIStream >> aReserved;
 }
 
@@ -688,11 +683,13 @@ void TScholar::setSpell(SpellID newSpell)
     _m_spell = newSpell;
 }
 
-void TScholar::write(TRawOStream* pOStream, int version) const
+void TScholar::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    signed char reward = 0;
+    i8 reward = 0;
     switch (_m_rewardType) {
+    case eRewardRandom:
+        break;
     case eRewardPrimarySkill:
         reward = _m_primarySkill;
         break;
@@ -703,8 +700,8 @@ void TScholar::write(TRawOStream* pOStream, int version) const
         reward = _m_spell;
         break;
     }
-    *pOStream << static_cast<signed char>(_m_rewardType) << reward;
-    signed char aReserved[kNumScholarReserved];
+    *pOStream << static_cast<i8>(_m_rewardType) << reward;
+    i8 aReserved[kNumScholarReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -714,32 +711,32 @@ THolyGrail::THolyGrail(const TObjectType& objType) : TGameObject(objType), _m_ra
     assert(objType.getType() == HOLY_GRAIL);
 }
 
-void THolyGrail::setRadius(unsigned int newRadius)
+void THolyGrail::setRadius(u32 newRadius)
 {
     assert(newRadius <= s_kMaxRadius);
     _m_radius = newRadius;
 }
 
-THolyGrail::THolyGrail(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
+THolyGrail::THolyGrail(const TObjectType& objType, TRawIStream* pIStream, i32 version) : TGameObject(objType)
 {
     assert(objType.getType() == HOLY_GRAIL);
     assert(pIStream != NULL);
-    if (version < 3) {
+    if (version < MAP_FORMAT_GRAIL_RADIUS) {
         _m_radius = 0;
     } else {
-        signed char radius;
+        i8 radius;
         *pIStream >> radius;
         setRadius(radius);
-        signed char aReserved[kNumHolyGrailReserved];
+        i8 aReserved[kNumHolyGrailReserved];
         *pIStream >> aReserved;
     }
 }
 
-void THolyGrail::write(TRawOStream* pOStream, int version) const
+void THolyGrail::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    *pOStream << static_cast<signed char>(_m_radius);
-    signed char aReserved[kNumHolyGrailReserved];
+    *pOStream << static_cast<i8>(_m_radius);
+    i8 aReserved[kNumHolyGrailReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -754,28 +751,29 @@ void TShrine::setSpell(SpellID newSpell)
     _m_spell = newSpell;
 }
 
-TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
+TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, i32 version) : TGameObject(objType)
 {
     assert(objType.getType() == SHRINE1 || objType.getType() == SHRINE2 || objType.getType() == SHRINE3);
     assert(pIStream != NULL);
-    if (version < 11) {
+    if (version < MAP_FORMAT_SHRINE_SPELL) {
         _m_spell = eSpellNone;
     } else {
-        signed char spell;
+        i8 spell;
         *pIStream >> spell;
         assert(spell >= eSpellNone && spell < kNumSpells);
-        int newSpell = spell;
+        i32 newSpell = spell;
         if (newSpell != eSpellNone
-            && (akSpellTraits[newSpell].m_level != getSpellLevel() || (akSpellTraits[newSpell].m_flags & 0x2000)
+            && (akSpellTraits[newSpell].m_level != getSpellLevel()
+                || (akSpellTraits[newSpell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 || akSpellTraits[newSpell].m_school == const_invalid_school))
             newSpell = eSpellNone;
         setSpell(SpellID(newSpell));
-        signed char aReserved[kNumShrineReserved];
+        i8 aReserved[kNumShrineReserved];
         *pIStream >> aReserved;
     }
 }
 
-int TShrine::getSpellLevel() const
+i32 TShrine::getSpellLevel() const
 {
     switch (getType()) {
     case SHRINE1:
@@ -784,8 +782,9 @@ int TShrine::getSpellLevel() const
         return 2;
     case SHRINE3:
         return 3;
+    default:
+        return 0;
     }
-    return 0;
 }
 
 bool TShrine::isCustomized() const
@@ -793,26 +792,27 @@ bool TShrine::isCustomized() const
     return _m_spell != eSpellNone;
 }
 
-void TShrine::write(TRawOStream* pOStream, int version) const
+void TShrine::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
-    *pOStream << static_cast<signed char>(_m_spell);
-    signed char aReserved[kNumShrineReserved];
+    *pOStream << static_cast<i8>(_m_spell);
+    i8 aReserved[kNumShrineReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
 
 const std::bitset<kNumSecSkills> TWitchHut::_s_kabDefaultPotentialSkill
-    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership) & ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy);
+    = ~(std::bitset<kNumSecSkills>(1) << eSecSkillNecromancy)
+    & ~(std::bitset<kNumSecSkills>(1) << eSecSkillLeadership);
 
 TWitchHut::TWitchHut(const TObjectType& objType)
     : TGameObject(objType), _m_abPotentialSkill(_s_kabDefaultPotentialSkill)
 {
 }
 
-TWitchHut::TWitchHut(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
+TWitchHut::TWitchHut(const TObjectType& objType, TRawIStream* pIStream, i32 version) : TGameObject(objType)
 {
-    if (version >= 20)
+    if (version >= MAP_FORMAT_WITCH_HUT_SKILLS)
         readBitset(pIStream, _m_abPotentialSkill);
     else
         _m_abPotentialSkill = _s_kabDefaultPotentialSkill;
@@ -828,12 +828,12 @@ bool TWitchHut::isCustomized() const
     return _m_abPotentialSkill != _s_kabDefaultPotentialSkill;
 }
 
-void TWitchHut::write(TRawOStream* pOStream, int version) const
+void TWitchHut::write(TRawOStream* pOStream, i32 version) const
 {
     if (version >= GAME_VERSION_AB) {
-        unsigned char aByte[(kNumSecSkills + 7) / 8];
+        u8 aByte[(kNumSecSkills + 7) / 8];
         std::fill_n(aByte, sizeof(aByte), 0);
-        for (unsigned int i = 0; i < kNumSecSkills; i++)
+        for (u32 i = 0; i < kNumSecSkills; i++)
             if (_m_abPotentialSkill.test(i))
                 aByte[i / 8] |= 1 << (i % 8);
         *pOStream << aByte;

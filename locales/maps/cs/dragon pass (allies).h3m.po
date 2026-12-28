@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon pass (allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b443774c58205d0"
+msgstr "Dračí průsmyk (S)"
+
+msgctxt "map.description"
+msgid "fnv:3dded56be2f10fc8"
+msgstr "Dračí průsmyk - zdroj konfliktů trvajících již po celé generace. To všechno kvůli jeho bohatství na artefakty a suroviny. Dostaň se do průsmyku a zaber všechno bohatství. Pak se pusť i se svým spojencem do vašich nepřátel."
+
+msgctxt "town.10.34.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Investoři, kteří potřebují nové zdroje surovin a chtějí se zbavit draků v průsmyku, ti posílají bojovníky a peníze, aby tvoje výprava byla úspěšná."
+
+msgctxt "town.40.65.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Investoři, kteří potřebují nové zdroje surovin a chtějí se zbavit draků v průsmyku, ti posílají bojovníky a peníze, aby tvoje výprava byla úspěšná."
+
+msgctxt "town.66.42.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Investoři, kteří potřebují nové zdroje surovin a chtějí se zbavit draků v průsmyku, ti posílají bojovníky a peníze, aby tvoje výprava byla úspěšná."
+
+msgctxt "town.37.8.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Investoři, kteří potřebují nové zdroje surovin a chtějí se zbavit draků v průsmyku, ti posílají bojovníky a peníze, aby tvoje výprava byla úspěšná."
+
+msgctxt "object.18.48.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Vítejte v Dračím průsmyku."
+
+msgctxt "object.49.21.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Vítejte v Dračím průsmyku."
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Vítejte v Dračím průsmyku."
+
+msgctxt "object.24.60.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Vítejte v Dračím průsmyku."
+
+msgctxt "event.1.message"
+msgid "fnv:70d278a85ca3255e"
+msgstr "Začíná tvůj hlavní úkol - dostaň se do Dračího průsmyku a vypleň ho. Zdá se však, že nějací draci se dostali z průsmyku do okolní krajiny a hlídají stany, ke kterým se musíš dostat. Jinak nezískáš klíč k bráně do Dračího průsmyku. Nic není tak snadné, jak to na první pohled vypadá..."
+
+msgctxt "event.2.message"
+msgid "fnv:85c06b39a76e0f28"
+msgstr "Několika obchodníkům se povedlo dostat se přes Dračí průsmyk. Šíří zvěsti, že draci se v poslední době nějak rozmnožili. Dostat se k surovinám nebude tak lehké, jak tomu bylo dosud."

@@ -1,88 +1,84 @@
-// CampaignEditor.cpp - the campaign editor application: its splash
-// window, document template and about box. Startup finds the game's Data
-// directory beside the executable (or else uses the current directory),
-// opens the resource manager on it and loads the editor's text and trait
+// CampaignEditor.cpp - the campaign editor application: its splash window,
+// the opening of campaigns, and about box. Startup opens the resource manager
+// on the installed game's Data directory and loads the editor's text and trait
 // tables.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
-#include <stdlib.h>
-#include <string.h>
+#include <stdio.h>
 
-#include "va.h"
-#include "autoarrayptr.h"
+#include <filesystem>
+#include <optional>
+
 #include "campaignmap.h"
 #include "campaignmovie.h"
 #include "campaignmusic.h"
 #include "herodefs.h"
-#include "spelldefs.h"
-#include "Editor/FormattedString.h"
-#include "Editor/GameResource.h"
-#include "Editor/GDIObjectSelector.h"
-#include "Editor/MemoryDC.h"
-#include "Editor/Player.h"
-// The resource manager is read behind MemoryDC.h. PtVisible stands at 90 KB
-// of the precompiled stream; the common block takes 74 KB of this source's
-// and the resource manager's headers 17 KB. Where behind MemoryDC.h the
-// original read them is not known.
+#include "herotraits.h"
 #include "resourcemanager.h"
-#include "CampaignEditor/CampaignDoc.h"
+#include "spelldefs.h"
+#include "sskilltraits.h"
+#include "Editor/FormattedStdString.h"
+#include "Editor/GameResource.h"
+#include "Editor/Player.h"
+#include "Editor/SplashWnd.h"
 #include "CampaignEditor/CampaignEditor.h"
 #include "CampaignEditor/CampaignEditorText.h"
-#include "CampaignEditor/CampaignView.h"
-#include "CampaignEditor/MainFrame.h"
+#include "CampaignEditor/CampaignFile.h"
+#include "CampaignEditor/Hero.h"
+#include "CampaignEditor/Resources.h"
+#include "CampaignEditor/Town.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Layout.h"
+#include "Dialogs/WindowPainter.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
+#include "Platform/Notice.h"
+#include "Platform/Program.h"
+#include "Platform/Report.h"
 
 bool InitializeArtifactTraitsTable();
 bool InitializeCreatureTypeTraitsTable();
-void InitializePrimarySkillTraitsTable();
-void InitializeSkillMasteryTraitsTable();
-void InitializeTownTypeTraitsTable();
 
-// The product version from the executable's version resource (US English,
-// Unicode or Windows code page), empty without one.
-class TProductVersion : public CString {
+namespace {
+// The version that the original's program has in its resources.
+const char kProductVersion[] = "3.00";
+
+const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List";
+
+// The original's window was no larger than the campaign map, 456 by 600
+// pixels. Here the dialogs open inside the window, so it has room for the
+// scenario properties sheet too.
+enum { kWindowWidth = 900, kWindowHeight = 740 };
+const char kWindowTitle[] = "Heroes of Might and Magic III Campaign Editor";
+
+class CAboutDlg : public dialogs::Dialog {
 public:
-    TProductVersion();
+    explicit CAboutDlg(const editorresources::Icon& icon);
+
+    enum { IDD = IDD_ABOUTBOX };
+
+protected:
+    void onInit() override;
+
+private:
+    const editorresources::Icon& _m_icon;
 };
 
-TProductVersion::TProductVersion()
+string getFatalErrorText(const exception& e)
 {
-    char fileName[MAX_PATH + 1];
-    if (::GetModuleFileName(NULL, fileName, sizeof(fileName)) > 0) {
-        DWORD handle;
-        DWORD size = ::GetFileVersionInfoSize(fileName, &handle);
-        if (size > 0) {
-            TAutoArrayPtr<char> pVersionInfo(new char[size]);
-            if (pVersionInfo.get() != NULL && ::GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
-                UINT length;
-                void* pValue;
-                if (::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion", &pValue,
-                                    &length)
-                    || ::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
-                                       &pValue, &length)) {
-                    char* buffer = GetBuffer(length);
-                    strcpy(buffer, static_cast<const char*>(pValue));
-                    ReleaseBuffer();
-                }
-            }
-        }
-    }
+    return string(kCampaignEditorResources.string(IDS_FATAL_ERROR)) + "\n\n" + e.what();
+}
 }
 
-// The resource manager over the game's Data directory, open for the
-// application's lifetime.
-class TResourceManagerSession {
-public:
-    TResourceManagerSession(const CString& directory);
-    ~TResourceManagerSession();
-};
-
-TResourceManagerSession::TResourceManagerSession(const CString& directory)
+TResourceManagerSession::TResourceManagerSession()
 {
-    ResourceManager::SetPath(directory + "Data\\");
-    ResourceManager::Open(false, true, NULL);
-    ResourceManager::SetPixelFormat(0x7c00, 0x3e0, 0x1f);
+    ResourceManager::SetPath("Data\\");
+    if (!ResourceManager::Open(false, true, NULL))
+        throw TRuntimeError("The archives of the installed Heroes III Complete, such as Data/H3bitmap.lod, "
+                            "are missing or damaged.");
+    // The editor draws with 5 bits for each of red, green and blue.
+    ResourceManager::SetPixelFormat(0x7c00, 0x03e0, 0x001f);
+    SText::initialize();
 }
 
 TResourceManagerSession::~TResourceManagerSession()
@@ -90,301 +86,214 @@ TResourceManagerSession::~TResourceManagerSession()
     ResourceManager::Close();
 }
 
-namespace {
-// The splash bitmap, centred on the screen while the editor starts.
-class TSplashWnd : public CWnd {
-public:
-    TSplashWnd(LPCTSTR lpszTitle);
-
-protected:
-    afx_msg void OnPaint();
-    DECLARE_MESSAGE_MAP()
-
-private:
-    CBitmap _m_bitmap;
-};
-
-BEGIN_MESSAGE_MAP(TSplashWnd, CWnd)
-    ON_WM_PAINT()
-END_MESSAGE_MAP()
-
-TSplashWnd::TSplashWnd(LPCTSTR lpszTitle)
+void InitializeTraitsTables()
 {
-    _m_bitmap.LoadBitmap(IDB_SPLASH);
-    BITMAP bitmap;
-    _m_bitmap.GetBitmap(&bitmap);
-    static CString className;
-    if (className.IsEmpty())
-        className = AfxRegisterWndClass(0, ::LoadCursor(NULL, IDC_ARROW));
-    if (!CreateEx(0, className, lpszTitle, WS_POPUP | WS_VISIBLE, 0, 0, bitmap.bmWidth, bitmap.bmHeight, NULL, NULL))
+    if (!InitializeCampaignMapTraitsTable())
         throw TRuntimeError();
-    CenterWindow();
-    UpdateWindow();
+    if (!InitializeCampaignMusicTraitsTable())
+        throw TRuntimeError();
+    if (!InitializeCampaignMovieTraitsTable())
+        throw TRuntimeError();
+    InitializePlayerTraitsTable();
+    InitializeArtifactTraitsTable();
+    InitializeCreatureTypeTraitsTable();
+    InitializeSpellTraitsTable();
+    InitializePrimarySkillTraitsTable();
+    InitializeSSkillTraitsTable();
+    InitializeSkillMasteryTraitsTable();
+    InitializeHeroClassTraitsTable();
+    InitializeHeroTraitsTable();
+    InitializeTownTypeTraitsTable();
+    InitializeGameResourceTypeTraitsTable();
 }
 
-void TSplashWnd::OnPaint()
+TEditorPictures::TEditorPictures()
 {
-    CPaintDC dc(this);
-    BITMAP bitmap;
-    _m_bitmap.GetBitmap(&bitmap);
-    TMemoryDC memoryDC(&dc);
-    TGDIObjectSelector<CBitmap> selector(&memoryDC, &_m_bitmap);
-    dc.BitBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &memoryDC, 0, 0, SRCCOPY);
-}
-
-// The single document template: the editor's own document strings, and
-// File New asks for the new campaign's map.
-class TCampaignDocTemplate : public CSingleDocTemplate {
-public:
-    TCampaignDocTemplate();
-
-    virtual BOOL GetDocString(CString& rString, enum DocStringIndex index) const;
-    virtual CDocument* OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible = TRUE);
-};
-
-TCampaignDocTemplate::TCampaignDocTemplate()
-    : CSingleDocTemplate(IDR_MAINFRAME, RUNTIME_CLASS(TCampaignDoc), RUNTIME_CLASS(TMainFrame),
-                         RUNTIME_CLASS(TCampaignView))
-{
-}
-
-BOOL TCampaignDocTemplate::GetDocString(CString& rString, enum DocStringIndex index) const
-{
-    switch (index) {
-    case windowTitle:
-        rString = kAppTitleStr;
-        return TRUE;
-    case filterName:
-        rString = kCampaignFileFilterStr;
-        return TRUE;
-    case regFileTypeName:
-        rString = kCampaignFileRegNameStr;
-        return TRUE;
-    default:
-        return CSingleDocTemplate::GetDocString(rString, index);
+    const auto result = editorresources::installedPictures(editorresources::campaignEditorProgram());
+    if (const auto* problem = get_if<editorresources::Problem>(&result)) {
+        platform::noteOnce("campaign editor's pictures", problem->text.c_str());
+        return;
     }
+    const auto& pictures = get<editorresources::EditorPictures>(result);
+    m_toolBar = pictures.toolbars.at(IDR_MAINFRAME);
+    m_splash = pictures.bitmaps.at(IDB_SPLASH);
+    m_icon = pictures.icons.at(IDR_MAINFRAME);
 }
 
-CDocument* TCampaignDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
+TCampaignEditorApp::TCampaignEditorApp(const TEditorPictures& pictures)
+    : _m_icon(pictures.m_icon), _m_recentFiles(kRecentFilesKey), _m_document(&_m_recentFiles),
+      _m_mainFrame(this, &_m_document, pictures.m_toolBar)
 {
-    if (lpszPathName == NULL && m_pOnlyDoc != NULL)
-        static_cast<TCampaignDoc*>(m_pOnlyDoc)->setBNewCampaign(true);
-    CDocument* pDocument = CSingleDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
-    if (pDocument == NULL && lpszPathName != NULL)
-        pDocument = CSingleDocTemplate::OpenDocumentFile(NULL, bMakeVisible);
-    return pDocument;
-}
-}  // namespace
-
-class CAboutDlg : public CDialog {
-public:
-    CAboutDlg();
-
-    enum { IDD = IDD_ABOUTBOX };
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
-};
-
-BEGIN_MESSAGE_MAP(TCampaignEditorApp, CWinApp)
-    ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
-    ON_COMMAND(ID_FILE_NEW, OnFileNew)
-    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
-END_MESSAGE_MAP()
-
-TCampaignEditorApp::TCampaignEditorApp()
-{
+    onCommand(ID_APP_ABOUT, &TCampaignEditorApp::OnAppAbout);
+    onCommand(ID_FILE_NEW, &TCampaignEditorApp::OnFileNew);
+    onCommand(ID_FILE_OPEN, &TCampaignEditorApp::OnFileOpen);
+    onCommands(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1, &TCampaignEditorApp::OnOpenRecentFile);
+    onStates(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1,
+             &TCampaignEditorApp::OnUpdateRecentFileMenu);
+    _m_mainFrame.addTarget(*this);
+    _m_document.setView(&_m_mainFrame.getView());
+    _m_mainFrame.getView().OnInitialUpdate();
 }
 
-TCampaignEditorApp theApp;
-
-// Native passes theApp to the constructor.
-
-BOOL TCampaignEditorApp::InitInstance()
+void TCampaignEditorApp::_newDocument()
 {
-    try {
-        bool bInstalled = true;
-        try {
-            ::GetModuleFileName(NULL, _m_directory.GetBuffer(MAX_PATH), MAX_PATH);
-            _m_directory.ReleaseBuffer();
-            int separator = _m_directory.ReverseFind('\\');
-            if (separator == -1)
-                throw false;
-            _m_directory.Delete(separator + 1, _m_directory.GetLength() - separator - 1);
-            WIN32_FIND_DATA findData;
-            HANDLE hFind = ::FindFirstFile(_m_directory + "Data", &findData);
-            if (hFind == INVALID_HANDLE_VALUE)
-                throw false;
-            ::FindClose(hFind);
-            if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-                throw false;
-        } catch (bool) {
-            _fullpath(_m_directory.GetBuffer(MAX_PATH), ".\\", MAX_PATH);
-            _m_directory.ReleaseBuffer();
-            bInstalled = false;
-        }
-        static TResourceManagerSession resourceManager(_m_directory);
-        SText::initialize();
-        if (m_pszAppName != NULL) {
-            free(const_cast<LPTSTR>(m_pszAppName));
-            m_pszAppName = NULL;
-        }
-        // _tcsdup here, OLDNAMES' strdup for the registry key and profile name
-        // below.
-        m_pszAppName = _tcsdup(kAppTitleStr);
-        AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
-        {
-            CClientDC dc(NULL);
-            if (dc.GetDeviceCaps(BITSPIXEL) < 16) {
-                AfxMessageBox(kDisplayBitDepthErrorStr);
-                exit(-1);
-            }
-        }
-        CCommandLineInfo cmdInfo;
-        ParseCommandLine(cmdInfo);
-        std::auto_ptr<TSplashWnd> pSplashWnd;
-        if (cmdInfo.m_bShowSplash) {
-            pSplashWnd = std::auto_ptr<TSplashWnd>(new TSplashWnd(kAppTitleStr));
-            if (pSplashWnd.get() == NULL)
-                throw TAllocationFailure();
-        }
-        if (!InitializeCampaignMapTraitsTable())
-            throw TRuntimeError();
-        if (!InitializeCampaignMusicTraitsTable())
-            throw TRuntimeError();
-        if (!InitializeCampaignMovieTraitsTable())
-            throw TRuntimeError();
-        InitializePlayerTraitsTable();
-        InitializeArtifactTraitsTable();
-        InitializeCreatureTypeTraitsTable();
-        InitializeSpellTraitsTable();
-        InitializePrimarySkillTraitsTable();
-        InitializeSSkillTraitsTable();
-        InitializeSkillMasteryTraitsTable();
-        InitializeHeroClassTraitsTable();
-        InitializeHeroTraitsTable();
-        InitializeTownTypeTraitsTable();
-        InitializeGameResourceTypeTraitsTable();
-        AfxEnableControlContainer();
-        Enable3dControlsStatic();
-        if (m_pszRegistryKey != NULL)
-            free(const_cast<LPTSTR>(m_pszRegistryKey));
-        m_pszRegistryKey = strdup("New World Computing");
-        if (m_pszProfileName != NULL)
-            free(const_cast<LPTSTR>(m_pszProfileName));
-        m_pszProfileName = strdup("Heroes of Might and Magic\xae III Campaign Editor");
-        LoadStdProfileSettings(4);
-        AddDocTemplate(new TCampaignDocTemplate);
-        if (bInstalled) {
-            EnableShellOpen();
-            RegisterShellFileTypes(FALSE);
-        }
-        ParseCommandLine(cmdInfo);
-        if (!ProcessShellCommand(cmdInfo))
-            return FALSE;
-        m_pMainWnd->ShowWindow(SW_SHOW);
-        m_pMainWnd->UpdateWindow();
-        m_pMainWnd->DragAcceptFiles();
-        return TRUE;
-    } catch (const exception& e) {
-        TFormattedString fatalError(IDS_FATAL_ERROR);
-        AfxMessageBox(fatalError + "\n\n" + e.what(), MB_ICONSTOP);
-    } catch (CException* e) {
-        TCHAR message[256];
-        if (!e->GetErrorMessage(message, sizeof(message)))
-            throw;
-        TFormattedString fatalError(IDS_FATAL_ERROR);
-        AfxMessageBox(fatalError + "\n\n" + message, MB_ICONSTOP);
+    _m_document.OnNewDocument();
+    _m_mainFrame.getView().OnInitialUpdate();
+}
+
+// The campaign that is open already stays as it is, unless its file is another
+// one now.
+//
+// Retail bug: Cancel at the question whether to save the open campaign does not
+// end it, nor does a file that cannot be opened. The editor then opens a new
+// campaign. It asks a second time if there are changes, and only Cancel keeps
+// the campaign.
+bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
+{
+    const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
+    if (platform::isSameFile(pathName.c_str(), _m_document.GetPathName().c_str()) && !bReplaced)
+        return true;
+    if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
+#if HOMM3_FIX_BUGS
+        return false;
+#else
+        if (!_m_document.SaveModified())
+            return false;
+        _newDocument();
+        return true;
+#endif
     }
-    return FALSE;
-}
-
-CAboutDlg::CAboutDlg()
-    : CDialog(CAboutDlg::IDD)
-{
-}
-
-void CAboutDlg::DoDataExchange(CDataExchange* pDX)
-{
-    CDialog::DoDataExchange(pDX);
-}
-
-BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int CAboutDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kAboutBoxCaptionStr);
-    return 0;
-}
-
-BOOL CAboutDlg::OnInitDialog()
-{
-    static const char* const buildStr = kReleaseBuildStr;
-    static TProductVersion version;
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDC_ABOUT_TITLE_STATIC)->SetWindowText(kAppTitleStr);
-    GetDlgItem(IDC_ABOUT_VERSION_STATIC)->SetWindowText(TFormattedString(kVersionFmtStr, (LPCTSTR)version));
-    GetDlgItem(IDC_ABOUT_BUILD_STATIC)->SetWindowText(buildStr);
-    GetDlgItem(IDC_ABOUT_COPYRIGHT_STATIC)->SetWindowText(kCopyrightStr);
-    CDialog::OnInitDialog();
-    return TRUE;
-}
-
-void TCampaignEditorApp::OnAppAbout()
-{
-    CAboutDlg aboutDlg;
-    aboutDlg.DoModal();
-}
-
-// Both catch handlers reload the resource CString address after construction;
-// named resources preserve that access and the three-string cleanup order.
-int TCampaignEditorApp::Run()
-{
-    int exitCode = 0;
-    try {
-        exitCode = CWinApp::Run();
-    } catch (const exception& e) {
-        TFormattedString fatalError(IDS_FATAL_ERROR);
-        m_pMainWnd->MessageBox(fatalError + "\n\n" + e.what(), NULL, MB_ICONSTOP);
-    } catch (CException* e) {
-        TCHAR message[256];
-        if (!e->GetErrorMessage(message, sizeof(message)))
-            throw;
-        TFormattedString fatalError(IDS_FATAL_ERROR);
-        m_pMainWnd->MessageBox(fatalError + "\n\n" + message, NULL, MB_ICONSTOP);
-    }
-    return exitCode;
-}
-
-LRESULT TCampaignEditorApp::ProcessWndProcException(CException* e, const MSG* pMsg)
-{
-    throw e;
+    _m_document.SetPathName(pathName);
+    _m_document.setFolderOf(pathName);
+    _m_mainFrame.getView().OnInitialUpdate();
+    return true;
 }
 
 void TCampaignEditorApp::OnFileNew()
 {
-    if (m_pMainWnd == NULL)
-        ::SetCurrentDirectory(_m_directory + "Maps");
-    CWinApp::OnFileNew();
+    _m_document.setBNewCampaign(true);
+    if (_m_document.SaveModified())
+        _newDocument();
 }
 
-CDocument* TCampaignEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
+// Retail bug: The question for the file changes the folder of the scenario maps,
+// even if the campaign then does not change.
+void TCampaignEditorApp::OnFileOpen()
 {
-    CDocument* pDocument = CWinApp::OpenDocumentFile(lpszFileName);
-    if (pDocument != NULL && !pDocument->GetPathName().IsEmpty()) {
-        CString directory(pDocument->GetPathName());
-        int separator = directory.ReverseFind('\\');
-        if (separator != -1) {
-            directory.Delete(separator + 1, directory.GetLength() - separator - 1);
-            ::SetCurrentDirectory(directory);
-        }
+    const optional<string> pathName = _m_document.promptCampaignFileName(dialogs::FileQuestion::Purpose::Open, "");
+    if (!pathName)
+        return;
+#if !HOMM3_FIX_BUGS
+    _m_document.setFolderOf(*pathName);
+#endif
+    OpenDocumentFile(*pathName);
+}
+
+// Retail bug: A file that is gone stays in the list. One that the player chose
+// and then decided not to open leaves it.
+void TCampaignEditorApp::OnOpenRecentFile(i32 id)
+{
+    const string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
+    bool bRemove = !OpenDocumentFile(pathName);
+#if HOMM3_FIX_BUGS
+    bRemove = !platform::fileExists(pathName.c_str());
+#endif
+    if (bRemove)
+        _m_recentFiles.remove(pathName);
+}
+
+void TCampaignEditorApp::OnUpdateRecentFileMenu(i32 id, dialogs::CommandState& state)
+{
+    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, _m_document.getFolderToSave(), state);
+}
+
+CAboutDlg::CAboutDlg(const editorresources::Icon& icon) : Dialog(CAboutDlg::IDD), _m_icon(icon)
+{
+}
+
+void CAboutDlg::onInit()
+{
+    setText(kAboutBoxCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDC_ABOUT_TITLE_STATIC).setText(kAppTitleStr);
+    control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kProductVersion));
+    control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
+    control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
+    showIcon(get<dialogs::Picture>(IDC_STATIC), _m_icon);
+    Dialog::onInit();
+}
+
+void TCampaignEditorApp::OnAppAbout()
+{
+    CAboutDlg(_m_icon).run();
+}
+
+// The editor from its start to its end, on a window that is open. picture is
+// the file for a picture of the window, which then closes at once.
+static void run(dialogs::WindowPainter& painter, const string& campaign, const string& picture)
+{
+    const TResourceManagerSession resourceManager;
+    dialogs::Desktop& desktop = dialogs::Desktop::current();
+    dialogs::Desktop::Words words;
+    words.ok = kOKStr;
+    words.cancel = kCancelStr;
+    words.replace = kFileExistsFmtStr;
+    desktop.setWords(words);
+    const TEditorPictures pictures;
+    painter.setIcon(pictures.m_icon);
+    TSplashWnd splash(pictures.m_splash);
+    InitializeTraitsTables();
+    TCampaignEditorApp app(pictures);
+    splash.close(IDOK);
+    // Nobody may be there to answer the message of a file that does not open:
+    // the program ends with it instead.
+    if (!campaign.empty() && !picture.empty())
+        loadCampaignFile(campaign);
+    if (!campaign.empty())
+        app.OpenDocumentFile(campaign);
+    if (picture.empty()) {
+        app.Run();
+        return;
     }
-    return pDocument;
+    // Dear ImGui is done with a new window after a few pictures, and the map
+    // gets its room after the first.
+    for (i32 count = 0; count < 4; ++count)
+        desktop.frame();
+    if (!painter.savePicture(picture))
+        throw TRuntimeError("cannot write " + picture);
+}
+
+// heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]
+// Of several campaigns the first is opened.
+i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
+{
+    string campaign;
+    string picture;
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        if (arguments[i] == "--save-picture" && i + 1 < arguments.size())
+            picture = arguments[++i];
+        else if (campaign.empty())
+            campaign = platform::gamePathOf(
+                filesystem::absolute(filesystem::u8path(arguments[i])).lexically_normal().u8string());
+    }
+    try {
+        const unique_ptr<dialogs::WindowPainter> pPainter =
+            dialogs::openWindow(kWindowTitle, { kWindowWidth, kWindowHeight },
+                                dialogs::roomForDialogs(kCampaignEditorResources));
+        const dialogs::Desktop desktop(*pPainter, kCampaignEditorResources);
+        try {
+            run(*pPainter, campaign, picture);
+            return 0;
+        } catch (const exception& e) {
+            if (!picture.empty())
+                throw;
+            dialogs::messageBox(getFatalErrorText(e), kWindowTitle, dialogs::Buttons::OK, dialogs::Sign::Error);
+        }
+    } catch (const exception& e) {
+        if (picture.empty())
+            platform::showNotice(NULL, getFatalErrorText(e).c_str(), kWindowTitle, platform::noticeError);
+        else
+            fprintf(stderr, "%s\n", getFatalErrorText(e).c_str());
+    }
+    return 1;
 }

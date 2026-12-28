@@ -9,36 +9,35 @@
 #ifndef HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 
-#include <memory>
+#include <string>
 
-#include "autoarrayptr.h"
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "heroclass.h"
-#include "Editor/DIBSection.h"
+#include "herotraits.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
 
 class TGameMap;
 
-class THeroPropsGeneralPage : public CPropertyPage {
+class THeroPropsGeneralPage : public dialogs::Page {
 public:
-    THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+    THeroPropsGeneralPage(i32 nIDTemplate, const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
     // The largest experience the combo's edit takes, eight digits.
-    enum { s_kMaxExperience = 99999999 };
+    enum { s_kMaxExperience = THero::s_kMaxExperience };
 
     // Shows the hero's default experience unless the page customizes it.
     void _setDefaultExperience(THeroID heroID);
 
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCustomizeExperienceCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnCustomizeExperienceCheck();
 
 private:
     const THero* _getOldHero() const;
@@ -47,35 +46,34 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
-    // Never read or written.
-    int _m_unused;
+    u32 _m_objectID;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
     bool _m_bModified;
-    int _m_experience;
+    i32 _m_experience;
     bool _m_bCustomExperience;
+#if HOMM3_FIX_BUGS
+    // The hero whose default experience the page shows.
+    THeroID _m_shownHeroID;
+#endif
 
 public:
-    CComboBox _m_experienceCombo;
-    CComboBox _m_patrolCombo;
-    CButton _m_customizeExperienceCheck;
+    dialogs::Combo& _m_experienceCombo = get<dialogs::Combo>(IDC_EXPERIENCE_COMBO);
+    dialogs::Combo& _m_patrolCombo = get<dialogs::Combo>(IDC_PATROL_COMBO);
+    dialogs::Button& _m_customizeExperienceCheck = get<dialogs::Button>(IDC_CUSTOMIZE_EXPERIENCE_CHECK);
 };
 
 class TRandomHeroPropsGeneralPage : public THeroPropsGeneralPage {
 public:
-    TRandomHeroPropsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID,
+    TRandomHeroPropsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID,
                                 bool bAnyAvailableOwner);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_RANDOM_HERO_PROPS_GENERAL };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
+    void onInit() override;
+    void onOK() override;
 
 private:
     const TRandomHero* _getOldHero() const;
@@ -84,14 +82,14 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     bool _m_bAnyAvailableOwner;
     const TRandomHero* _m_pOldHero;
     TRandomHero* _m_pNewHero;
     bool _m_bModified;
 
 public:
-    CComboBox _m_ownerCombo;
+    dialogs::Combo& _m_ownerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
 };
 
 // The sheet of a specific hero's page: told when its OK button may be
@@ -105,9 +103,8 @@ public:
 
 class TIdentifiedHeroPropsGeneralPage : public THeroPropsGeneralPage {
 public:
-    TIdentifiedHeroPropsGeneralPage(UINT nIDTemplate, TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
-                                    const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
-    virtual ~TIdentifiedHeroPropsGeneralPage();
+    TIdentifiedHeroPropsGeneralPage(i32 nIDTemplate, TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet,
+                                    const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     // Picks the hero, listing the available heroes of its class first
     // when the class changes.
@@ -115,82 +112,70 @@ public:
 
     bool wasModified() const { return _m_bModified; }
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnSelChangeIdentityCombo();
-    afx_msg void OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnChangeNameEdit();
-    afx_msg void OnCustomizeNameCheck();
-    afx_msg void OnCustomizePortraitCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnSelChangeIdentityCombo();
+    bool OnDeltaposPortraitSpin(i32 position, i32 step);
+    void OnChangeNameEdit();
+    void OnCustomizeNameCheck();
+    void OnCustomizePortraitCheck();
 
 private:
     // The portraits a map of the version may show.
-    static int _getNumPortraits(EGameVersion version)
+    static i32 _getNumPortraits(EGameVersion version)
     {
-        return version >= GAME_VERSION_SOD ? 163 : version >= GAME_VERSION_AB ? 159 : 130;
+        return version >= GAME_VERSION_SOD ? kNumHeroPortraits : version >= GAME_VERSION_AB ? 159 : 130;
     }
 
     const TIdentifiedHero* _getOldHero() const;
     TIdentifiedHero* _getNewHero();
     // A Restoration of Erathia map shows other portraits in place of 128
     // and 129; the callers test the version.
-    static void _adjustPortrait(int& portrait);
+    static void _adjustPortrait(i32& portrait);
     void _onSetHeroID();
-    void _setPortrait(int portrait);
+    void _setPortrait(i32 portrait);
 
     TIdentifiedHeroPropsGeneralPageParentSheet* _m_pParentSheet;
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TIdentifiedHero* _m_pOldHero;
     TIdentifiedHero* _m_pNewHero;
     bool _m_bModified;
-    TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> > _m_apPortrait;
-    CBitmap _m_portraitBitmap;
 
 public:
-    CComboBox _m_identityCombo;
-    CEdit _m_nameEdit;
-    CButton _m_customizeNameCheck;
-    CStatic _m_portraitStatic;
-    CSpinButtonCtrl _m_portraitSpin;
-    CButton _m_customizePortraitCheck;
-    CButton _m_defaultGenderRadio;
-    CButton _m_maleRadio;
-    CButton _m_femaleRadio;
-    // Constructed but never exchanged; the common page's experience
-    // controls are the ones shown.
-    CComboBox _m_experienceCombo;
-    CButton _m_customizeExperienceCheck;
+    dialogs::Combo& _m_identityCombo = get<dialogs::Combo>(IDC_IDENTITY_COMBO);
+    dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_NAME_EDIT);
+    dialogs::Button& _m_customizeNameCheck = get<dialogs::Button>(IDC_CUSTOMIZE_NAME_CHECK);
+    dialogs::Picture& _m_portraitStatic = get<dialogs::Picture>(IDC_PORTRAIT);
+    dialogs::Spin& _m_portraitSpin = get<dialogs::Spin>(IDC_PORTRAIT_SPIN);
+    dialogs::Button& _m_customizePortraitCheck = get<dialogs::Button>(IDC_CUSTOMIZE_PORTRAIT_CHECK);
+    dialogs::Button& _m_defaultGenderRadio = get<dialogs::Button>(IDC_DEFAULT_GENDER_RADIO);
+    dialogs::Button& _m_maleRadio = get<dialogs::Button>(IDC_MALE_RADIO);
+    dialogs::Button& _m_femaleRadio = get<dialogs::Button>(IDC_FEMALE_RADIO);
 
 private:
     THeroID _m_heroID;
-    CString _m_name;
-    int _m_portrait;
+    std::string _m_name;
+    i32 _m_portrait;
     bool _m_bNameIsSpace;
-    int _m_gender;
-    unsigned char _m_unknown440[4];
+    i32 _m_gender;
 };
 
 class TNonRandomHeroPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {
 public:
     TNonRandomHeroPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-                                   TGameMap& newMap, bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner);
+                                   TGameMap& newMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_HERO_PROPS_GENERAL };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
+    void onInit() override;
+    void onOK() override;
 
 private:
     const TNonRandomHero* _getOldHero() const;
@@ -199,49 +184,46 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     bool _m_bAnyAvailableOwner;
     const TNonRandomHero* _m_pOldHero;
     TNonRandomHero* _m_pNewHero;
     bool _m_bModified;
 
 public:
-    CComboBox _m_ownerCombo;
-    CString _m_className;
+    dialogs::Combo& _m_ownerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
+    std::string _m_className;
 };
 
 class TPrisonPropsGeneralPage : public TIdentifiedHeroPropsGeneralPage {
 public:
     TPrisonPropsGeneralPage(TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-                            TGameMap& newMap, bool bSecondLayer, unsigned int objID);
+                            TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_PRISON_PROPS_GENERAL };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnSelChangeClassCombo();
-    DECLARE_MESSAGE_MAP()
+    void OnSelChangeClassCombo();
 
 private:
     const TPrison* _getOldPrison() const;
     TPrison* _getNewPrison();
 
-    TIdentifiedHeroPropsGeneralPageParentSheet* _m_pParentSheet;
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TPrison* _m_pOldPrison;
     TPrison* _m_pNewPrison;
     bool _m_bModified;
 
 public:
-    CComboBox _m_classCombo;
+    dialogs::Combo& _m_classCombo = get<dialogs::Combo>(IDC_CLASS_COMBO);
 
 private:
     THeroClass _m_heroClass;

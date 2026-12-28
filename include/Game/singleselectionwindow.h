@@ -1,15 +1,18 @@
 #ifndef HOMM3_SINGLESELECTIONWINDOW_H
 #define HOMM3_SINGLESELECTIONWINDOW_H
 
-#include "va.h"
+#include "fixed_ints.h"
 #include "platform_file_time.h"
 
 #include <string.h>
 #include <vector>
 
 #include "advmgr_popup.h"
+#include "button.h"
+#include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
+#include "mapformat.h"
 #include "playercount.h"
 #include "remote.h"
 #include "savegame.h"
@@ -21,8 +24,32 @@
 extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
 
-const char* GetResourceBonusCaption(int townType);
-const char* GetResourceBonusDescription(int townType);
+const char* GetResourceBonusCaption(TTownType townType);
+const char* GetResourceBonusDescription(TTownType townType);
+
+// ScnrStar.def starts with the eight original towns' resource icons.
+// Conflux shares Inferno's icon. Its town index, 8, would show gold.
+enum EStartingBonusFrame {
+    BONUS_FRAME_GOLD = 8,
+    BONUS_FRAME_ARTIFACT = 9,
+    BONUS_FRAME_RANDOM = 10
+};
+
+// scnrmpsz.def uses the last frame for the "all sizes" filter
+// and for maps whose dimensions don't match one of the four sizes.
+const i32 MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
+#define MAP_SIZE_ICON_WIDTH 29
+#define MAP_SIZE_ICON_HEIGHT 23
+
+// The arrow of gspbutt.def ends in its 14th column; a label starts two later.
+const i32 LABEL_ARROW_WIDTH = 16;
+
+// Scenario selection, scenario info and the campaign briefing share
+// the five difficulty buttons from gspbut3.def through gspbut7.def.
+#define DIFFICULTY_BUTTON_WIDTH 30
+#define DIFFICULTY_BUTTON_HEIGHT 46
+
+#define SINGLE_SELECTION_BACKGROUNDS 4
 
 // New games use the default mode. Load and save use these two commands.
 enum ESingleSelectionGameMode {
@@ -30,11 +57,14 @@ enum ESingleSelectionGameMode {
     SINGLE_SELECTION_SAVE_GAME = 2
 };
 
+// The lobby exchanges the same version string in three messages.
+const i32 LOBBY_VERSION_SIZE = 20;
+
 // A request selects a list of headers and a row in that list.
 struct t_map_header_request {
 public:
     bool m_randomMapList;
-    int m_number;
+    i32 m_number;
 };
 
 class slider;
@@ -53,8 +83,8 @@ bool InitializeLCDescriptions();
 bool InitializeTurnDurationText();
 
 // Scenario information and the selection window share these tables.
-extern const char* TurnDurations[11];
-extern unsigned long difficultyRating[5];
+extern const char* TurnDurations[TURN_DURATION_COUNT];
+extern u32 difficultyRating[GAME_DIFFICULTY_COUNT];
 
 // One cached map or saved-game header in the selection list.
 struct GameSelectionHeadersStruct {
@@ -62,9 +92,9 @@ public:
     NewSMapHeader m_header;
     SGameSetupOptions m_setup;
     // The game restores the live player flags from m_saved.
-    int m_wasHuman[kNumPlayers];
+    i32 m_wasHuman[kNumPlayers];
     // Copied to the game before assigning the selected map header.
-    unsigned char m_heroAvailability[kNumHeroes];
+    u8 m_heroAvailability[kNumHeroes];
     // The scenario list sorts by title. Save and load modes compare
     // m_setup.cFilename, with autosaves first.
     char m_title[61];
@@ -76,39 +106,59 @@ public:
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
-        m_setup.difficulty = 1;
+        m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
     }
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
+
+    // The scenario, also of a saved game.
+    TMapOfText get_map() const;
+    // In the player's language. m_title and m_description hold the map's bytes
+    // or, in place of these, why the file cannot be played.
+    const char* get_title() const;
+    const char* get_description() const;
 };
+
+#define NO_PLAYER_SEAT (-1)
+#define NO_NET_PLAYER (-1)
+
+// The arrows step through m_availableHeroes. Clearing the choice
+// restores the map's default, which may itself be a random hero.
+//
+//    m_heroIndex       -1       0     1     2
+//                   default <-> A <-> B <-> C
+//                      ^                    ^
+//                      +--------------------+
+#define DEFAULT_HERO_INDEX (-1)
+#define MAX_AVAILABLE_HEROES 16
 
 // A network player can change seats while keeping the same connection.
 // DeletePlayer clears the network ID, hero, town and seat.
 class CNetPlayerHandlerPlayer : public CNetPlayerInfo {
 public:
-    int m_heroIndex;
+    i32 m_heroIndex;
     TTownType m_townType;
 
-    int m_availableHeroesCount;
-    THeroID m_availableHeroes[16];
-    int m_startBonusIndex;
+    i32 m_availableHeroesCount;
+    THeroID m_availableHeroes[MAX_AVAILABLE_HEROES];
+    i32 m_startBonusIndex;
 
-    int m_playerPos;
+    i32 m_playerPos;
 
     // Fixed index in m_humanPlayers. SetNextPlayer changes m_playerPos
     // independently as a network player moves between seats.
-    int m_netPos;
-    signed char m_handicap;
+    i32 m_netPos;
+    i8 m_handicap;
 
     CNetPlayerHandlerPlayer()
     {
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
         m_townType = eTownNeutral;
         m_availableHeroesCount = 0;
         m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-        m_playerPos = -1;
-        m_netPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_netPos = NO_NET_PLAYER;
         m_handicap = NEW_MAP_HANDICAP_NONE;
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
@@ -123,16 +173,16 @@ public:
     void Clear()
     {
         dpid = 0;
-        m_playerPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
         m_townType = eTownNeutral;
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 
     void ResetAdvancedOptions()
     {
         m_townType = eTownNeutral;
-        m_playerPos = -1;
-        m_heroIndex = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 };
 
@@ -142,25 +192,25 @@ public:
 
     CNetPlayerHandlerPlayer m_computerPlayers[kNumPlayers];
 
-    int m_playerPos;
-    int m_playersCount;
-    int m_unused;
-    int m_assignedPos;
+    i32 m_playerPos;
+    i32 m_playersCount;
+    i32 m_unused;
+    i32 m_assignedPos;
 
     CNetPlayerHandler();
-    int GetNetPos(unsigned long dpid);
-    int GetGamePos(unsigned long dpid);
-    bool DeletePlayer(unsigned long dpid);
-    CNetPlayerHandlerPlayer* GetPlayerInPos(int pos);
-    CNetPlayerHandlerPlayer* GetCompPlayerInPos(int pos);
-    CNetPlayerHandlerPlayer* GetPlayer(unsigned long dpid);
-    bool IsFaceTaken(int face, int exclude);
+    i32 GetNetPos(u32 dpid);
+    i32 GetGamePos(u32 dpid);
+    bool DeletePlayer(u32 dpid);
+    CNetPlayerHandlerPlayer* GetPlayerInPos(i32 pos);
+    CNetPlayerHandlerPlayer* GetCompPlayerInPos(i32 pos);
+    CNetPlayerHandlerPlayer* GetPlayer(u32 dpid);
+    bool IsFaceTaken(i32 face, i32 exclude);
     bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
-    bool PlayerExists(unsigned long dpid);
-    bool SetNextPlayer(int pos);
-    bool SetComputer(int pos);
-    int GetUnassignedPlayerPos();
-    int GetPlayerCount(bool assignedOnly);
+    bool PlayerExists(u32 dpid);
+    bool SetNextPlayer(i32 pos);
+    bool SetComputer(i32 pos);
+    i32 GetUnassignedPlayerPos();
+    i32 GetPlayerCount(bool assignedOnly);
 };
 
 class CSingleSelectionNetMsgHandler : public CNetMsgHandler {
@@ -438,18 +488,19 @@ public:
         ENEMY_TEXT_ID = 386,
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
-        SSW_CHAT_SLIDER_BACKGROUND = 389
+        SSW_CHAT_SLIDER_BACKGROUND = 389,
+        SSW_CODE_PAGE = 390
     };
     enum { NWIDGETS = 111 };
 
     // Go reads gameVersion for the setup message.
     friend class CNewPlayerUpdateProc;
-    unsigned long clickTime;
+    u32 clickTime;
     bool loadGameMode;
     bool saveGameMode;
     // SortMaps selects m_randomMapHeaders when this flag is set.
     bool m_randomMapMode;
-    int textIndex;  // clicked file row or -1
+    i32 textIndex;  // clicked file row or -1
     // Update draws the format, victory and loss strips at x = 91, 309, 342.
     CSprite* m_versionIcon;
     CSprite* VictoryIcon;
@@ -475,9 +526,9 @@ public:
     Bitmap816* noDice;
     Bitmap816* noHero;
     bool sortDirection;
-    int currentIndex;  // top visible file row
-    int currentMap;
-    int durationIndex;
+    i32 currentIndex;  // top visible file row
+    i32 currentMap;
+    i32 durationIndex;
     bool inAdvancedOptions;
     bool inScenarioOptions;
     // setup_random_map and turn_off_random_map show and hide the pane.
@@ -486,7 +537,7 @@ public:
     // pane. UpdateGameVars uses m_localHeader for a generated map.
     bool m_randomMapSelected;
     textEntryWidget* saveGameEdit;
-    unsigned char mode;
+    u8 mode;
     CNewPlayerUpdateMan* pNewPlayerUpdateMan;
     // The window owns the generated map header in place.
     GameSelectionHeadersStruct m_localHeader;
@@ -515,15 +566,15 @@ private:
     textWidget* nameList1;
     textWidget* nameList2;
     bool mapChanged;
-    unsigned char readingMaps;
+    u8 readingMaps;
 
     // The selection window supplies its own chat editor.
     CChatEdit* chatEdit;
-    int sortWhich;
+    i32 sortWhich;
 
 public:
     // Zero admits all map sizes.
-    int filterSize;
+    i32 filterSize;
 
 private:
     // A new host resets this before opening the scenario options.
@@ -533,26 +584,29 @@ private:
     bool receivingMaps;  // cleared after the last header
 
     CSaveScreen* flagBack;
-    char gameVersion[20];  // product version for OnBadVersionMsg
+    char gameVersion[LOBBY_VERSION_SIZE];  // product version for OnBadVersionMsg
     CSingleSelectionNetMsgHandler netMsgHandler;
 
 public:
     // Recalculate the features shared by all seated humans whenever
     // someone joins or leaves.
     t_install_level m_commonInstallLevel;
-    int m_townHeadingId;
+    i32 m_townHeadingId;
+
+    // The monster buttons use 0, 1, 2 for weak, normal and strong.
+    enum { RANDOM_MONSTER_STRENGTH = -1 };
 
     // CNewSetupInfoMsg sends these eight settings in order. A zero
     // team count gives each player a separate team. Random settings
     // use -1 for counts and monster strength, and 3 for water.
-    int m_mapSize;              // MAP_DIMENSION_*
-    int m_mapLevels;            // 1 or 2
-    int m_humanPlayerCount;
-    int m_humanTeamCount;
-    int m_computerPlayerCount;
-    int m_computerTeamCount;
-    int m_waterContent;
-    int m_monsterStrength;
+    i32 m_mapSize;              // MAP_DIMENSION_*
+    i32 m_mapLevels;            // 1 or 2
+    i32 m_humanPlayerCount;
+    i32 m_humanTeamCount;
+    i32 m_computerPlayerCount;
+    i32 m_computerTeamCount;
+    i32 m_waterContent;
+    i32 m_monsterStrength;
 
     // Each button row ends in a random choice. Some counts are
     // disabled when a different row leaves too few players.
@@ -572,26 +626,34 @@ public:
 
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
+    // The letters of a scenario that does not name its language.
+    textButton* m_codePageButton;
+    TArrowButtons m_arrowButtons;
 
-    TSingleSelectionWindow(int gameMode);
+    TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void DoModal(bool fade);
     void UpdatePlayerPositions(bool updateCurPlayer);
-    virtual int WindowHandler(message& msg);
-    void OnChatWindowSlider(int newIndex);
-    void OnDurationSlider(int newIndex);
-    void OnFileMenuSlider(int newIndex);
-    void OnNameSlider(int newIndex);
+    virtual i32 WindowHandler(message& msg);
+    void OnChatWindowSlider(i32 newIndex);
+    void OnDurationSlider(i32 newIndex);
+    void OnFileMenuSlider(i32 newIndex);
+    void OnNameSlider(i32 newIndex);
     void UpdateAllyEnemyFlags(bool update);
 
 private:
-    virtual bool ProcessRightSelect(int id);
+    virtual bool ProcessRightSelect(i32 id);
+
+protected:
+    using CAdvPopup::OnWidgetDeselect;
 
 public:
-    virtual int ExitDialog(message& msg);
-    int Update();
-    const char* GetMapName(int which);
-    const char* GetFileName(int which);
+    virtual i32 ExitDialog(message& msg);
+    i32 Update();
+    // The scenario whose header the game holds.
+    TMapOfText get_current_map() const;
+    const char* GetMapName(i32 which);
+    const char* GetFileName(i32 which);
     void DrawBasicMapInfo();
     bool OnGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
@@ -606,24 +668,26 @@ public:
     // Reseat human players after refreshing the slot attributes.
     void SetHumanSlot();
     bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
-    void OnSortMaps(int how);
+    void OnSortMaps(i32 how);
+    void update_code_page();
+    void next_code_page();
     bool OnBeginGame();
-    void OnPlayerPosClick(int pos);
-    int GetThisPlayerGamePos();
+    void OnPlayerPosClick(i32 pos);
+    i32 GetThisPlayerGamePos();
     void SetDifficultyHiLite();
-    int OnWidgetDeselect(message& msg, bool& bExitFlag,
+    i32 OnWidgetDeselect(message& msg, bool& bExitFlag,
                          bool remoteClick);
-    bool CanChooseTown(int gamePos);
-    bool CanChooseHero(int gamePos);
-    bool HasMultipleTowns(int gamePos);
-    THeroID GetDisplayFace(int gamePos);
-    THeroID GetHeroInPos(int gamePos);
-    TTownType GetDisplayTown(int gamePos);
-    const char* GetHeroName(int gamePos);
-    void OnNameChange(int gamePos, const char* newName);
+    bool CanChooseTown(i32 gamePos);
+    bool CanChooseHero(i32 gamePos);
+    bool HasMultipleTowns(i32 gamePos);
+    THeroID GetDisplayFace(i32 gamePos);
+    THeroID GetHeroInPos(i32 gamePos);
+    TTownType GetDisplayTown(i32 gamePos);
+    const char* GetHeroName(i32 gamePos);
+    void OnNameChange(i32 gamePos, const char* newName);
     void UpdateNames();
     bool HighlightFile(char* filename);
-    void OnNameClick(int pos);
+    void OnNameClick(i32 pos);
     bool IsVersionCompatible(const char* otherVersion);
 
 private:
@@ -631,25 +695,25 @@ private:
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
-    void SetCurrentMap(int map, bool bUpdate);
-    void DrawHeroAdvancedOption(int playerPos, bool update,
-                                int position);
+    void SetCurrentMap(i32 map, bool bUpdate);
+    void DrawHeroAdvancedOption(i32 playerPos, bool update,
+                                i32 position);
     void OnDeleteFile();
-    bool SetNewPlayerSlot(unsigned long dpid);
+    bool SetNewPlayerSlot(u32 dpid);
     bool OnNewPlayerMsg(CNetMsg* pNetMsg);
     bool OnPlayerDroppedMsg(CNetMsg* pNetMsg);
     bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
     void receive_map_list(CNetMsg* netMsg);
     void MakeHeroFilter();
-    void SortMaps(int how, bool sendSortMsg, bool bUpdate);
+    void SortMaps(i32 how, bool sendSortMsg, bool bUpdate);
     bool OnSetAsHostMsg(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoMsg(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
     bool OnScrollMsg(CNetMsg* pNetMsg);
     bool OnBadVersionMsg(CNetMsg* pNetMsg);
-    void SendChat(unsigned long dpid, const char* cChat);
-    void ReceiveChat(unsigned long dpid, char* cChat,
+    void SendChat(u32 dpid, const char* cChat);
+    void ReceiveChat(u32 dpid, char* cChat,
                      bool inPopup);
     void DisplayChat();
     void OnRequestHeroFaceMsg(CNetMsg* pNetMsg,
@@ -658,7 +722,7 @@ public:
                                    bool inPopup);
     void OnPingMsg(CNetMsg* pNetMsg);
     void OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup);
-    void GetHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer);
+    void GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPlayer);
     void OnSetAGRMsg(CNetMsg* pNetMsg, bool inPopup);
     void OnNewHostMsg(CNetMsg* pNetMsg);
     void OnUpdatePlayerPosMsg(CNetMsg* pNetMsg);
@@ -667,7 +731,7 @@ public:
     bool OnHeaderConfirmMsg(CNetMsg* pNetMsg);
     bool OnReqHeaderConfirmMsg(CNetMsg* pNetMsg);
     bool OnMapHeaderRequestMsg(CNetMsg* pNetMsg);
-    bool CheckMissingHeaders(unsigned long dpidHost);
+    bool CheckMissingHeaders(u32 dpidHost);
     void TurnOffScenarioOptions();
     void TurnOffAdvancedOptions();
     bool OnClickMsg(CNetMsg* pNetMsg);
@@ -675,9 +739,9 @@ public:
     void TurnChatOff(bool update);
     void OnTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
     void UpdateNameLists();
-    void UpdateTown(int pos, TTownType town, bool inPopup);
+    void UpdateTown(i32 pos, TTownType town, bool inPopup);
     void add_new_player(CNetPlayerInfo* playerInfo);
-    void remove_player(unsigned long dpid);
+    void remove_player(u32 dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
     t_install_level calc_max_common_install_level() const;
@@ -686,7 +750,7 @@ public:
     bool BeginSavedGame();
     bool BeginNewGame();
     void UpdateMainWindow();
-    int GetFileSpecNbr();
+    i32 GetFileSpecNbr();
 
 private:
     const char* get_file_directory() const;
@@ -697,32 +761,34 @@ public:
     void GetHeaders(std::vector<GameSelectionHeadersStruct>& headers);
     void setMapHeaders(
         std::vector<GameSelectionHeadersStruct>* list);
-    int GetHeader(const char* dir, const char* cFilename,
+    i32 GetHeader(const char* dir, const char* cFilename,
                   GameSelectionHeadersStruct* pHeader);
     void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();
     void setup_random_map();
     void create_random_map_widgets();
-    bool SendPlayerPositions(unsigned long dpidTo);
-    bool SendSetupInfo(unsigned long dpid);
+    bool SendPlayerPositions(u32 dpidTo);
+    bool SendSetupInfo(u32 dpid);
     bool IsHost();
     void SendPlayerFaces();
     bool IsMultiPlayer();
-    void ShowWidget(int id);
+    void ShowWidget(i32 id);
     void turn_off_random_map();
-    int CalcPosition(int playerPos);
+    i32 CalcPosition(i32 playerPos);
 
 private:
     void update_game_vars(GameSelectionHeadersStruct& header);
     void set_random_header();
-    void SetFilter(int size);
+    void SetFilter(i32 size);
     CNetPlayerHandlerPlayer* GetThisPlayer();
 };
 
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+// The name the save dialog proposes: the last save, or the release's default.
+extern char lastSaveName[260];
 extern char suffix[];
-extern int bFreshSave;
+extern i32 bFreshSave;
 
 #endif

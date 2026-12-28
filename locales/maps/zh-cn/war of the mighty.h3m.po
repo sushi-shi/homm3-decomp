@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: war of the mighty.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:6b08d0e1ad950139"
+msgstr "先发制人"
+
+msgctxt "map.description"
+msgid "fnv:8225a4a7b6595863"
+msgstr "据说地下隧道里到处都是可怕的生物，你的邻国正打算招募它们来和你作战。得到这个消息后，你决定先发制人。"
+
+msgctxt "object.54.57.0.seer.proposal"
+msgid "fnv:8cf544f10723a948"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.14.8.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.135.11.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.59.79.0.seer.proposal"
+msgid "fnv:b6387fdae28cb612"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.12.135.0.seer.proposal"
+msgid "fnv:bae22d570a2ad403"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.84.92.0.seer.proposal"
+msgid "fnv:c8e4519619e6cc4b"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.132.139.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.94.58.0.seer.proposal"
+msgid "fnv:a4e25a12a5907883"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你6000金币。"
+
+msgctxt "object.60.51.0.sign.text"
+msgid "fnv:920f852f89b937ad"
+msgstr "请节约使用资源。"
+
+msgctxt "object.49.60.0.sign.text"
+msgid "fnv:c5a18d08d4360557"
+msgstr "请节约使用资源。"
+
+msgctxt "object.49.89.0.sign.text"
+msgid "fnv:ae1affc5b61b35ba"
+msgstr "请节约使用资源。"
+
+msgctxt "object.56.96.0.sign.text"
+msgid "fnv:19b876fba2cd9832"
+msgstr "请节约使用资源。"
+
+msgctxt "object.86.94.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "请节约使用资源。"
+
+msgctxt "object.93.88.0.sign.text"
+msgid "fnv:843dbf0e2cc64dc9"
+msgstr "请节约使用资源。"
+
+msgctxt "object.89.50.0.sign.text"
+msgid "fnv:fb050910b160bad1"
+msgstr "请节约使用资源。"
+
+msgctxt "object.94.62.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "请节约使用资源。"
+
+msgctxt "object.71.66.0.guard.proposal"
+msgid "fnv:ea32f9ff849813e0"
+msgstr "这儿的卫兵认为你至少应该达到8级才有资格进入。"
+
+msgctxt "object.76.67.1.seer.proposal"
+msgid "fnv:bf068e56f35f7d0b"
+msgstr "我的朋友是个学者，听说他被一群怪兽关起来了，如果你能把他救出来，我就付你8000金币。"
+
+msgctxt "event.1.message"
+msgid "fnv:f52759ce1950be1a"
+msgstr "你的邻国想招募地下的生物来和你作战，你一定要抢先一步，将这些生物收入你的麾下。"

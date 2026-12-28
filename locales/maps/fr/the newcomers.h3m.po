@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the newcomers.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:c0937a6c9467fce1"
+msgstr "Les Nouveaux"
+
+msgctxt "map.description"
+msgid "fnv:298180a781c56de4"
+msgstr "L'an passé, la région a connu des problèmes de surpopulation. Douze villes se partagent désormais les collines déjà fort peuplées de Magaria. Les ressources naturelles produites dans la région sont insuffisantes. Ces nouvelles villes vous dérobent votre bien. Vous devez combattre ces villes."
+
+msgctxt "object.19.13.0.event.message"
+msgid "fnv:21d306ed0f322119"
+msgstr "Une brise glaciale mord votre visage. La réverbération du soleil sur l'étendue enneigée est presque aveuglante. A l'odeur, vous savez qu'une ville minière est installée dans les environs."
+
+msgctxt "object.14.16.0.event.message"
+msgid "fnv:0825af32a42a22c4"
+msgstr "Au bout de la route, vous apercevez une mine de soufre. Elle semble n'appartenir à personne et pourtant il y règne une certaine activité. Vous essayez de trouver des indices vous permettant de savoir qui pourrait être passé dans les environs dernièrement. Vous remarquez des traces de pas qui ne semblent vieilles que de quelques jours. Vous vous souvenez de ce que votre messager vous avait dit au sujet de ces mines gardées mais semblant n'appartenir à personne."
+
+msgctxt "object.2.19.0.event.message"
+msgid "fnv:d9e51ca5a8b044db"
+msgstr "Vous serrez les poings en regardant à l'horizon la ville voisine. Il n'y a aucun doute qu'elle est à l'origine de la puanteur ambiante. Il est temps d'en finir une bonne fois pour toute."
+
+msgctxt "object.24.25.0.event.message"
+msgid "fnv:e604cd3c9ea4af51"
+msgstr "Vous vous êtes toujours considéré comme un aventurier, et vous ne le regrettez pas aujourd'hui."
+
+msgctxt "object.33.21.0.event.message"
+msgid "fnv:4f3d0aae73e1fb46"
+msgstr "Lorsque vous étiez enfant, vous veniez avec votre père jouer dans la neige. Il n'y a pas si longtemps, vous pensiez honorer cette tradition avec vos propres enfants. Il n'en est plus question aujourd'hui..."
+
+msgctxt "event.1.message"
+msgid "fnv:35103ce6a623e66f"
+msgstr "Des années durant, ces terres ont accordé leurs richesses au habitants de cette partie d'Antagrich. Mais l'an passé, de nouveaux colons sont venus s'y installer en grand nombre. L'espace et les ressources, satisfaisantes pour les six villes originales, viennent à manquer. La région est devenue une véritable fourmilière. Les collines de Magaria comptent aujourd'hui douze villes et les colons les plus anciens, dont vous êtes, refusent que les choses continuent ainsi. Ce pays est le vôtre, vos ancêtres l'ont colonisé et ces nouveaux venus vous dérobent votre bien. Vous devez combattre et vous débarrasser de ces villes."
+
+msgctxt "event.2.message"
+msgid "fnv:5636a4c5c7087db3"
+msgstr "Quelle belle journée. Un léger brouillard s'étend aux alentours de votre ville. Vous tentez de prendre une grande bouffée de l'air des montagnes, mais vos narines se remplissent d'une odeur insupportable. Vous réalisez alors que ce que vous avez devant les yeux n'est pas un brouillard, mais un mélange de fumée et de soufre qui provient de la ville voisine..."
+
+msgctxt "event.3.message"
+msgid "fnv:b6eb57ce9d821eaf"
+msgstr "Votre messager revient pour vous annoncer que les nouvelles villes entendent bien continuer à s'étendre. Vous remarquez que le messager utilise bien plus sa jambe gauche que la droite. En y regardant de plus près, vous vous apercevez qu'il se tient debout dans une petite flaque de sang..."
+
+msgctxt "event.4.message"
+msgid "fnv:e30f63d7c305cf94"
+msgstr "Il vous annonce alors que d'horribles monstres vivent dans les nouvelles villes. \"Une bête vicieuse aux yeux sombres m'a attaqué sur la route.\" Il s'effondre en pleurant. Vous commencez à panser ses plaies tandis qu'il dresse le plan des nouvelles villes. Ils se préparent à la guerre totale et comptent bien envahir toute la région."
+
+msgctxt "event.5.message"
+msgid "fnv:caa5fcdeee57a36b"
+msgstr "Entre deux sanglots, il vous annonce : \"Ils ne laissent personne pénétrer dans leurs villes sans combat. Ils essaient de conserver leurs secrets, ne laissent aucune trace qui permettent de les suivre. Ils ont le contrôle de la plupart des mines et pourtant elles ne semblent pas leur appartenir ou les garder. Ils n'envoient aucune troupe, mais cela ne les empêche pas de continuer les opérations."
+
+msgctxt "event.6.message"
+msgid "fnv:5aa8c83af3fc2fd2"
+msgstr "Ils veulent que personne ne sache qui ils sont ou ce qu'ils sont. Il faut les arrêter! Sinon, ils finiront par nous affamer et nous réduire en esclavage. Je suggère que nous nous préparions à la guerre.\" Vous félicitez le jeune homme pour son courage. Vous finissez de panser sa plaie avant de l'envoyer prévenir le reste des troupes."
+
+msgctxt "event.7.message"
+msgid "fnv:86cf2902ae561a47"
+msgstr "Vous donnez l'ordre à un messager d'aller prévenir la ville voisine que vous n'appréciez pas particulièrement l'odeur nauséabonde qui provient de chez eux. Vous précisez que s'ils ne font rien pour remédier à la situation, vous le ferez vous-même."

@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakout.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6d0444388c9f2a"
+msgstr "Ausbruch der Barbaren"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "Baut Eure Truppen aus, bevor die Barbaren aus ihrer Isolation ausbrechen und Euch überrennen. Paßt auf, denn sie sind zäher, als Ihr denkt. Teamwork wäre also angebracht."
+
+#. same: the release has the same text
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "Ihr müßt schnell Eure Truppen ausbauen. Die Barbaren sind zwar isoliert, wollen aber Euer Land für sich beanspruchen. Sie werden nicht ewig warten!"

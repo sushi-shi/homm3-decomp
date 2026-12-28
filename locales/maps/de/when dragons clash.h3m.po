@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Wenn Drachen streiten"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "Im Krieg Gut gegen Böse muß es letztendlich einen Sieger geben. Der Sieg jedoch hängt von Eurer Fähigkeit ab, die Kreaturen dieses Landes zu kontrollieren."
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Ein alter Mann lebt hier in den Wäldern und beschließt, Euch ein oder zwei Dinge beizubringen."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Euer zweiter Befehlshaber informiert Euch, daß die Verstärkung angekommen ist, zusammen mit der Nachricht, daß Ihr gut im Rennen liegt."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Ein alter Mann wartet geduldig auf einen wilden Krieger. Als er Euch erblickt, übergibt er Euch eine Schriftrolle. \"Das wird Euch bei den Kämpfen helfen, die vor Euch liegen.\""
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Diese verweichlichten Weltverbesserer an der Oberfläche waren so unverschämt, Euch den Krieg zu erklären!  Damit sie das tun können, werden sie Truppen rekrutieren müssen.  Sorgt dafür, daß EURE Flagge über jeder Behausung dieses Landes weht und der Sieg ist Euer!"
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Ihr habt schon immer gewußt, daß das Böse unter der Oberfläche dieses Landes lauert, aber nun haben sie Euch offiziell den Krieg erklärt. Beflaggt jede Behausung und verweigert so Euren Feinden die Soldaten, die sie für den Sieg benötigen!"

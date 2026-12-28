@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <stdio.h>
 
 #include "resourcedisplay.h"
@@ -19,30 +17,30 @@
 TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     : IsSmall(is_small)
 {
-    if (is_small) {
+    if (IsSmall) {
         initialize(7, 575, 738, 22, parent);
     } else {
         initialize(3, 575, 794, 22, parent);
     }
-    if (is_small) {
+    if (IsSmall) {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", 0x800);
+            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", widget::BITMAP_BORDER);
     } else {
         BackgroundWidget = new bitmapBorder(
-            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", 0x800);
+            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", widget::BITMAP_BORDER);
     }
 
     BackgroundWidget->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
-    AddWidget(BackgroundWidget, -1);
+    AddWidget(BackgroundWidget, APPEND_PRIORITY);
 
-    int textX;
-    int textY;
-    int spacing;
-    int textWidth;
-    int textHeight;
-    int borderWidth;
-    if (is_small) {
+    i32 textX;
+    i32 textY;
+    i32 spacing;
+    i32 textWidth;
+    i32 textHeight;
+    i32 borderWidth;
+    if (IsSmall) {
         textX = 29;
         textY = 3;
         textWidth = 50;
@@ -58,39 +56,39 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
         borderWidth = 30;
     }
 
-    int textId = WOOD_ID;
-    int borderId = WOOD_ICON_ID;
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
+    i32 textId = WOOD_ID;
+    i32 borderId = WOOD_ICON_ID;
+    for (i32 i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = new textWidget(
             textX, textY, textWidth, textHeight, NULL, "smalfont.fnt", font::WHITE,
-            textId, font::LEFT_JUSTIFIED, 0, 8);
-        AddWidget(ResourceWidgets[i], -1);
+            textId, font::LEFT_JUSTIFIED);
+        AddWidget(ResourceWidgets[i], APPEND_PRIORITY);
         ResourceIconWidgets[i] = new border(
             textX - borderWidth, textY, borderWidth, textHeight,
-            borderId, 1);
-        AddWidget(ResourceIconWidgets[i], -1);
+            borderId, widget::BORDER);
+        AddWidget(ResourceIconWidgets[i], APPEND_PRIORITY);
         textX += spacing;
         ++textId;
         ++borderId;
     }
 
-    if (is_small) {
+    if (IsSmall) {
         DayWidget = new textWidget(
             555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
+            DAY_ID, font::CENTER_JUSTIFIED);
     } else {
         DayWidget = new textWidget(
             607, 3, 180, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
+            DAY_ID, font::CENTER_JUSTIFIED);
     }
-    AddWidget(DayWidget, -1);
+    AddWidget(DayWidget, APPEND_PRIORITY);
 }
 
 TResourceDisplay::~TResourceDisplay()
 {
     if (BackgroundWidget)
         delete BackgroundWidget;
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
+    for (i32 i = 0; i < NUM_RESOURCES; ++i) {
         if (ResourceWidgets[i])
             delete ResourceWidgets[i];
         if (ResourceIconWidgets[i])
@@ -106,23 +104,23 @@ TResourceDisplay::~TResourceDisplay()
 void TResourceDisplay::Update(bool draw, bool update)
 {
     // Map display positions to the player's resource indices.
-    static const int slot_order[NUM_RESOURCES] = {
+    static const i32 slot_order[NUM_RESOURCES] = {
         WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
     };
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
+    for (i32 i = 0; i < NUM_RESOURCES; ++i) {
         sprintf(gText, "%d", player.resources[slot_order[i]]);
         ResourceWidgets[i]->SetText(gText);
     }
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],
-        static_cast<unsigned short>(gpGame->month),
+        static_cast<u16>(gpGame->month),
         (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
-        static_cast<unsigned short>(gpGame->week),
+        static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
-        static_cast<unsigned short>(gpGame->day));
+        static_cast<u16>(gpGame->day));
     DayWidget->SetText(gText);
     if (draw)
         Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -130,25 +128,17 @@ void TResourceDisplay::Update(bool draw, bool update)
 
 void TResourceDisplay::Clear()
 {
-    // Never read.
-    // Clear blanks all seven amounts without looking up their values.
-    static const int slot_order[NUM_RESOURCES] = {
-        WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
-    };
-    // Never read.
-    // The date and the background color do not need the player's record.
-    playerData* player = &gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
-    for (int i = 0; i < NUM_RESOURCES; ++i)
+    for (i32 i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
 
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*GameText)[GENERAL_TEXT_CALENDAR_MONTH],
-        static_cast<unsigned short>(gpGame->month),
+        static_cast<u16>(gpGame->month),
         (*GameText)[GENERAL_TEXT_CALENDAR_WEEK],
-        static_cast<unsigned short>(gpGame->week),
+        static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
-        static_cast<unsigned short>(gpGame->day));
+        static_cast<u16>(gpGame->day));
     DayWidget->SetText(gText);
     Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

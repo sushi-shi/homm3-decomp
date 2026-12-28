@@ -1,6 +1,5 @@
 // Each subwindow registers its widgets with the parent and remembers
 // their range of IDs. Before the first addition the range is empty.
-#include "va.h"
 
 #include <string>
 
@@ -19,7 +18,7 @@ TSubWindow::TSubWindow()
 {
 }
 
-TSubWindow::TSubWindow(int x, int y, int w, int h, heroWindow* parent_window)
+TSubWindow::TSubWindow(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window)
     : X(x), Y(y), Width(w), Height(h), ParentWindow(parent_window),
       FirstWidgetID(heroWindow::MAX_WIDGET_ID), LastWidgetID(heroWindow::MIN_WIDGET_ID),
       Background(NULL)
@@ -32,7 +31,7 @@ TSubWindow::~TSubWindow()
         delete Background;
 }
 
-void TSubWindow::initialize(int x, int y, int w, int h, heroWindow* parent_window)
+void TSubWindow::initialize(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window)
 {
     X = x;
     Y = y;
@@ -41,10 +40,10 @@ void TSubWindow::initialize(int x, int y, int w, int h, heroWindow* parent_windo
     ParentWindow = parent_window;
 }
 
-void TSubWindow::AddWidget(widget* newWidget, int newPriority)
+void TSubWindow::AddWidget(widget* newWidget, i32 newPriority)
 {
-    newWidget->x += static_cast<short>(X);
-    newWidget->y += static_cast<short>(Y);
+    newWidget->x += static_cast<i16>(X);
+    newWidget->y += static_cast<i16>(Y);
     if (newWidget->id < FirstWidgetID)
         FirstWidgetID = newWidget->id;
     if (newWidget->id > LastWidgetID)
@@ -57,7 +56,7 @@ void TSubWindow::RemoveWidget(widget* killWidget)
     ParentWindow->RemoveWidget(killWidget);
 }
 
-void TSubWindow::Draw(bool update, int iLowID, int iHighID)
+void TSubWindow::Draw(bool update, i32 iLowID, i32 iHighID)
 {
     if (iLowID == heroWindow::MIN_WIDGET_ID)
         iLowID = FirstWidgetID;
@@ -79,12 +78,18 @@ void TSubWindow::SaveBackground()
     PollSound();
 }
 
+void TSubWindow::ReplaceBackground(const Bitmap16Bit& screen)
+{
+    if (Background)
+        Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
+}
+
 void TSubWindow::RestoreBackground()
 {
     if (!Background)
         return;
-    int drawX = X + ParentWindow->x;
-    int drawY = Y + ParentWindow->y;
+    i32 drawX = X + ParentWindow->x;
+    i32 drawY = Y + ParentWindow->y;
     Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
     // Refresh one extra column at the right edge.

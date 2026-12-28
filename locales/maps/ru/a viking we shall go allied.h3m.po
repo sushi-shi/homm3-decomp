@@ -1,0 +1,240 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a viking we shall go allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:4a2ed1527432afef"
+msgstr "Вперед, Викинги! (С)"
+
+msgctxt "map.description"
+msgid "fnv:13ff6f584c6f1ba0"
+msgstr "Викинги Темных Веков начинали свои набеги в то время, когда короли Европы пользовались благоприятной возможностью для захвата земель своих соседей."
+
+msgctxt "rumour.1"
+msgid "fnv:3d8fe2ab019dd728"
+msgstr "В Северном Море, западнее Ейры, поговаривают, есть кладбище мертвых кораблей."
+
+msgctxt "town.10.6.0.name"
+msgid "fnv:df46a695cd1b13a9"
+msgstr "Рейкьявик"
+
+msgctxt "town.86.34.0.name"
+msgid "fnv:187d4ec05e49bc0a"
+msgstr "Осло"
+
+msgctxt "town.22.126.0.name"
+msgid "fnv:36b7adf5a4f0c69d"
+msgstr "Гренада"
+
+msgctxt "town.20.97.0.name"
+msgid "fnv:d15a0e282469b7d3"
+msgstr "Сантьяго"
+
+msgctxt "town.25.37.0.name"
+msgid "fnv:600c51812bf2252b"
+msgstr "Дублин"
+
+msgctxt "town.10.114.0.name"
+msgid "fnv:a13f2d71441954f2"
+msgstr "Лиссабон"
+
+msgctxt "town.25.111.0.name"
+msgid "fnv:11b7bbf33842fa38"
+msgstr "Мадрид"
+
+msgctxt "town.107.129.0.name"
+msgid "fnv:fe8e736e3f91fd55"
+msgstr "Палермо"
+
+msgctxt "town.114.79.0.name"
+msgid "fnv:b928111edc4b2d05"
+msgstr "Венеция"
+
+msgctxt "town.129.11.0.name"
+msgid "fnv:641c501939c77a11"
+msgstr "Бодин"
+
+msgctxt "town.71.99.0.name"
+msgid "fnv:339a12c6b63c357c"
+msgstr "Ницца"
+
+msgctxt "town.48.89.0.name"
+msgid "fnv:6fae5917d8aaef3f"
+msgstr "Бордо"
+
+msgctxt "town.114.54.0.name"
+msgid "fnv:924985461af8c14a"
+msgstr "Варшава"
+
+msgctxt "town.139.86.0.name"
+msgid "fnv:d4914b4f1e556bbe"
+msgstr "Сараево"
+
+msgctxt "town.93.60.0.name"
+msgid "fnv:867093d65b4dfd51"
+msgstr "Берлин"
+
+msgctxt "town.123.41.0.name"
+msgid "fnv:bc24fa6152c05b35"
+msgstr "Талин"
+
+msgctxt "town.80.53.0.name"
+msgid "fnv:4687b2b8634b176b"
+msgstr "Гамбург"
+
+msgctxt "town.63.78.0.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr "Париж"
+
+msgctxt "town.78.69.0.name"
+msgid "fnv:68a5aa31927ff470"
+msgstr "Франкфурт"
+
+msgctxt "town.89.82.0.name"
+msgid "fnv:1bedff04652ebc6e"
+msgstr "Цюрих"
+
+msgctxt "town.112.105.0.name"
+msgid "fnv:ca84192bef57ff34"
+msgstr "Рим"
+
+msgctxt "town.105.14.0.name"
+msgid "fnv:7f1ede3809c856c3"
+msgstr "Стокгольм"
+
+msgctxt "town.103.94.0.name"
+msgid "fnv:0bf9f900e5804b1d"
+msgstr "Женева"
+
+msgctxt "town.136.114.0.name"
+msgid "fnv:ca942474034d2406"
+msgstr "Торонто"
+
+msgctxt "town.91.107.0.name"
+msgid "fnv:bde4b39a38195182"
+msgstr "Монако"
+
+msgctxt "object.74.87.0.sign.text"
+msgid "fnv:780ec41582b73672"
+msgstr ""
+"Севернее Парижа,\n"
+"Южнее Ниццы. Восточнее Цюриха"
+
+msgctxt "town.48.66.0.name"
+msgid "fnv:dd2d08ad6da4494e"
+msgstr "Кале"
+
+msgctxt "town.137.27.0.name"
+msgid "fnv:a7725c4778eb9ea4"
+msgstr "Хельсинки"
+
+msgctxt "town.100.42.0.name"
+msgid "fnv:71b1cc4742210a45"
+msgstr "Копенгаген"
+
+msgctxt "town.37.34.0.name"
+msgid "fnv:1ac2ba8b087a835d"
+msgstr "Глазго"
+
+msgctxt "town.37.54.0.name"
+msgid "fnv:de223b0a1d1dfb3f"
+msgstr "Лондон"
+
+msgctxt "object.54.4.0.sign.text"
+msgid "fnv:514677689861adf4"
+msgstr "Поздравляю! Ты уже на Полярном Круге."
+
+msgctxt "object.11.119.0.sign.text"
+msgid "fnv:8c631e3f2b303d47"
+msgstr "Теперь входи в Португалию"
+
+msgctxt "object.34.101.0.sign.text"
+msgid "fnv:70f019d015810de8"
+msgstr "Севернее Франции. Южнее Испании и Португалии."
+
+msgctxt "object.75.74.0.sign.text"
+msgid "fnv:cb805fa7d8a00c57"
+msgstr "Западнее Франции. Восточнее Германии."
+
+msgctxt "object.107.52.0.sign.text"
+msgid "fnv:adee662acc9a7a0e"
+msgstr "Добро пожаловать на север России. Остерегайтесь Казаков!"
+
+msgctxt "object.89.27.0.sign.text"
+msgid "fnv:c09362f5fb4f4edd"
+msgstr "Добро пожаловать в Норвегию, дом Викингов!"
+
+msgctxt "object.33.56.0.sign.text"
+msgid "fnv:51fce5ee750ebef3"
+msgstr "Британские острова"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:99cc0ac59fc6ddda"
+msgstr "Добро пожаловать на изумрудный остров Ирландии."
+
+msgctxt "town.131.67.0.name"
+msgid "fnv:70c087de3ae75326"
+msgstr "Киев"
+
+msgctxt "town.143.47.0.name"
+msgid "fnv:f5b30ced9bebff69"
+msgstr "Москва"
+
+msgctxt "town.47.137.0.name"
+msgid "fnv:9485e91759f303a0"
+msgstr "Алжир"
+
+msgctxt "town.20.135.0.name"
+msgid "fnv:365f4039d49208f0"
+msgstr "Касабланка"
+
+msgctxt "event.1.message"
+msgid "fnv:897eb7cbe8b16c5d"
+msgstr "Ты Жарл, из страны Викингов. Пришло время подумать о том, как ты был обманут. Кровь бурлит в твоих жилах, требуя отомстить за все. Сейчас ты должен разграбить и уничтожить всех этих королей. Пусть следующая встреча с ними будет уже в Валгалле. Бог поможет тебе."
+
+msgctxt "event.2.message"
+msgid "fnv:848bc628e5270de2"
+msgstr "По слухам, Скандинавы опять нахлынули на эти территории. Сейчас очень удобный случай, чтобы завоевать эту землю для Франции. Надоедливые Испанцы на юге, так же как и Англичане на севере, попытаются помешать тебе. Нам надо быть чрезвычайно осторожными, занимая земли Италии, чтобы не рассердить Римского Папу. Возможно, занимая их землю, придется убедить Его Преосвященство, что он очень уязвим и ему следовало бы переехать в Центр Христианского мира - Париж. Да здравствует Франция!"
+
+msgctxt "event.3.message"
+msgid "fnv:eeef8b41dff54a05"
+msgstr "Римский Папа узнал, что Скандинавы вторглись на побережье и угрожают России. Этих дикарей надо остановить, и он вынес решение: вести Крестовый Поход, чтобы донести до них слово Божье любой ценой. Привлечь их внимание будет нелегко, но Папа верит в ваши возможности."
+
+msgctxt "event.4.message"
+msgid "fnv:608c98f3e118e9d8"
+msgstr "Норвежцы наступают и угрожают подчинить себе весь мир. Во что бы то ни стало надо не допустить этого. Если мы остановим их, я уверен, Папа простит нам даже грабеж соседних земель. Мы ведь Испанцы, самая могущественная нация на земле, мы будем правы в своих действиях."
+
+msgctxt "event.5.message"
+msgid "fnv:3572177a8086d89f"
+msgstr "Набеги участились. Эти наводящие ужас Норвежцы пытаются опять завоевать побережье Европы, мы не можем ждать и позволять им грабить. Берите свои армии и уничтожьте Викингов. Русские уже готовы помогать нам. Однако, французский министр проинформировал нас, что не желает видеть Англичан на своих землях и объявит войну, если английские войска выйдут за пределы своего острова. Я принимаю такое заявление как объявление войны. Испанцы не лучше, наверняка они воспользуются такой возможностью для захвата земель. Защитите Англию. Боже, храни Королеву."
+
+msgctxt "event.6.message"
+msgid "fnv:d3885d63ba5104fc"
+msgstr "Его Величество Папа благословляет тебя на участие в Священном Крестовом Походе."
+
+msgctxt "event.7.message"
+msgid "fnv:1dc4c9457531c8f7"
+msgstr "Рассвирепевший ураган захлестнул землю и море, ваш шаман говорит, что Тор содействует вашей победе. Спешите, добейтесь уважения и славы."
+
+msgctxt "event.8.message"
+msgid "fnv:64445eab9d9ec001"
+msgstr "Ужасный ураган свирепствует по всей земле и уничтожает урожай. Голод безудержно возрастает и за очищение приходиться платить голодной смертью в огромных масштабах. Возможно, сам Бог наказывает нас."
+
+msgctxt "event.9.message"
+msgid "fnv:5a8f2fde13a2ba3d"
+msgstr "Вот уже 13 дней прошло с тех пор, как Норвежцы вторглись в наш любимый Христианский Мир, и этот день самый мрачный. Его Величество Папа заболел, и никто не в силах помочь ему."
+
+msgctxt "event.10.message"
+msgid "fnv:8e165192f40e5a60"
+msgstr "Прошло уже два месяца с тех пор, как Его Величество впал в летаргический сон. Сыпь, которая покрывает все его тело, грозит поглотить его до конца и вернуть к Богу. Приходит время, когда главный Консул должен выбрать преемника. Как только он будет выбран, вы будете обо всем извещены."
+
+msgctxt "event.11.message"
+msgid "fnv:be8749ad1edfd277"
+msgstr "Я узнал, что Папа заболел и умирает. В такой ситуации наши враги перессорятся между собой еще больше. Самое время нанести удар. Если нам удастся разграбить Рим, Христиане испугаются нашей ярости и гнева. Мы должны оставаться верны принципам нашего Бога. Может быть, нам повезет и Хеймдал будет приветствовать нас на том свете напитками, яствами и прекрасными молодыми женщинами."
+
+msgctxt "event.12.message"
+msgid "fnv:9554e693f1225da5"
+msgstr "Папа медленно умирает, а может, это просто народная молва. Это худшие времена за всю нашу жизнь."

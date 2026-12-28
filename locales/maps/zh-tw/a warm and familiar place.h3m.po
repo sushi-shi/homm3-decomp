@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a warm and familiar place.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:ddf9499a76f999c4"
+msgstr "溫暖熟悉的地方"
+
+msgctxt "map.description"
+msgid "fnv:2c08b79d28babfbf"
+msgstr "地獄的兩位次要領主爭相搶奪成為小妖的國王。"
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "我們看守地獄各層的通道，那個與你競爭小鬼國王位置的領主就在我們後方，小心！他很狡猾，要與他正面衝突是很危險的。"
+
+msgctxt "object.2.23.0.event.message"
+msgid "fnv:aa300742eb3e261d"
+msgstr "在這裡你有一種遭人監視的詭異感覺，你不知道為何如此，但是這種感覺就是揮之不去。"
+
+msgctxt "object.30.3.1.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "我們看守地獄各層的通道，那個與你競爭小鬼國王位置的領主就在我們後方，小心！他很狡猾，要與他正面衝突是很危險的。"
+
+msgctxt "object.32.18.1.event.message"
+msgid "fnv:366496d1c74cba80"
+msgstr "你感到一股寒氣爬上脊背，覺得自己好像遭人監視。"
+
+msgctxt "event.1.message"
+msgid "fnv:99977409d1071871"
+msgstr "你和敵手對地獄軍隊階級中的空位垂涎已久，較低階層的惡魔長久以來缺乏一個統治者，你決定填補這個空缺，成為小妖的國王，想要請求地獄大王給你這個職位，你必須先獲取未來子民的支持，他們不會認真看待你，除非你能證明一半的小鬼軍團都是在由你統帥的，現在要集結500個小妖，應該是相當容易的，不是嗎？"
+
+msgctxt "event.2.message"
+msgid "fnv:43bc5f45ad552e6f"
+msgstr "地獄之神要求進貢，此項支付是義務的，否則將遭受其他苦頭。"

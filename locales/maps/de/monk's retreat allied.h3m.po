@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:5dc9a965fa4192b8"
+msgstr "Rückzug der Mönche (Team)"
+
+msgctxt "map.description"
+msgid "fnv:86b5a3a97d25d9d6"
+msgstr "Die Mönche, die diesen Teil der Welt seit Jahren regiert haben, wurden endlich wieder auf ihre Inseln vertrieben. Als einer der Lords, der durch den Rückzug der Mönche befreit wurde, denkt Ihr es sei Eure Aufgabe, diese Länder unter Euch zu vereinigen."
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "Ihr betretet nun das Tal des Klees"
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "Ihr betretet nun das Tal des Nebels"
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "Ihr betretet nun das Tal des Tons"
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Die Mönche schauen drohend von den Zinnen auf Euch herab."
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Die Mönche schauen drohend von den Zinnen auf Euch herab."
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Die Mönche schauen drohend von den Zinnen auf Euch herab."
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "Innerhalb dieser Mauern ist das Leben nicht länger als eine Stunde gestattet."
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Wir werden nicht zulassen, dass Ihr die Toten stört!"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Wir werden nicht zulassen, dass Ihr die Toten stört!"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Wir werden nicht zulassen, dass Ihr die Toten stört!"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "Lauft leise, da die Toten nicht gestört werden möchten."
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "Lasst die Toten ruhen. Unbefugten ist der Zutritt verboten."
+
+msgctxt "event.1.message"
+msgid "fnv:6e41c72fb766a8f3"
+msgstr "Als Ihr damit beginnt, das Gebiet zu erobern, kommen Euch Gerüchte zu Ohren, dass die Mönche, die hier einst regiert haben, sich irgendwo auf ihren Inseln verbarrikadiert hätten. Wenn Ihr in diese Gebiete gelangen und all das Gold und die Artefakte plündern könntet, welche die Mönche im Laufe der Jahre angesammelt haben, so würde dies Euch im Kampf gegen die anderen Teams helfen."
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "Späher berichten, dass die Mönche unterirdische Grabstätten bewachen. Das würde erklären, warum sie sich in diese Gebiete zurückgezogen haben. Eure Augen beginnen zu leuchten, als Ihr an all die möglichen Ressourcen und Artefakte denkt, die da unten wohl begraben sind."
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "Ihr hört von einem reisenden Händler, dass sich im Tal des Klees große Reichtümer befinden sollen, aber da die Mönche das Tal bewachen, konnte er nicht nah genug ran, um es zu bestätigen."
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "Einige Abenteurer haben Euch vom Tal des Nebels und von den Reichtümern und Artefakten, die in den dichten Wolken versteckt sind, erzählt. Leider bewachen die Mönche alles, so dass es sehr problematisch werden wird dorthin zu gelangen."
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "Ihr findet ein Buch auf einer in der Nähe gelegenen Insel, auf der sich das \"Tal des Tons\" befindet. Das Buch erzählt sowohl von der reichhaltigen Flora und Fauna dieser Insel als auch von den Reichtümern, die es hier gibt. Leider bewachen auch hier die Mönche dieses Tal, wie alle anderen Täler in diesem Land."

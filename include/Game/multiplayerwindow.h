@@ -1,42 +1,26 @@
 #ifndef HOMM3_MULTIPLAYERWINDOW_H
 #define HOMM3_MULTIPLAYERWINDOW_H
 
-#include "va.h"
-
 #include <string.h>
-#include "platform.h"
+#include <vector>
 
-#include "dxplay.h"
-
+#include "fixed_ints.h"
 #include "netgame.h"
+#include "platform.h"
 #include "textntry.h"
 #include "textwdgt.h"
 #include "window.h"
-
-struct _DPCOMPORTADDRESS;
+#include "Platform/Network.h"
 
 // Host sets 1, Join sets 2, and the game resets this to 10 during setup.
-extern int iMPExtendedType;
-extern int gbWaitForRemoteReceive;
-// The /K debug switch disables DirectPlay keep-alive when hosting.
-extern bool gbKeepAlive;
+extern i32 iMPExtendedType;
+extern i32 gbWaitForRemoteReceive;
 
 class bitmapBorder;
 class button;
 class slider;
 
 class CSprite;
-
-class CHeroSessions : public CAutoArray<CDPlaySession> {
-public:
-    enum eSessionStatus {
-        closed,
-        open,
-        password
-    };
-    bool GetSessionInfo(unsigned long index, char* sessName, char* userName,
-                        int& numPlayers, eSessionStatus& status);
-};
 
 // Transport selection and the session browser share one window.
 // currentIndex is the first visible row and currentGame is the selected
@@ -46,21 +30,19 @@ public:
     CSprite* GameState;
     bool inSessionList;
     bool showSplash;
-    int currentGame;
-    int currentIndex;
-    CHeroSessions* pSessions;
-    unsigned long sessTimer;
-    unsigned long sessionRefreshTimeout;
-    char localIPAddress[80];
+    i32 currentGame;
+    i32 currentIndex;
+    std::vector<platform::NetworkSession> sessions;
+    u32 sessTimer;
     textEntryWidget* playerName;
     bool hostJoinScreen;
     bitmapBorder* splash;
 
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
-    bool InitRemote(eNetGameType netGameType, const char* sExtra,
-                             _DPCOMPORTADDRESS* comportInfo);
-    bool JoinSession(CDPlaySession* pSession, const char* password);
+    bool InitRemote(eNetGameType netGameType, const char* address);
+    platform::JoinResult JoinSession(const platform::NetworkSession& session,
+                                     const char* password);
     bool HostSession(const char* sessName, const char* password);
     void RefreshSessions();
     void CheckSessions();
@@ -80,14 +62,13 @@ public:
     void GoSessionList();
     void GoMainMenu();
     void ClearButtons();
-    virtual int WindowHandler(message& msg);
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag);
 
     virtual textWidget* GetRolloverWidget()
     {
         return RolloverWidget;
     }
-    bool IsNT();
 
 private:
     button* hotSeat;

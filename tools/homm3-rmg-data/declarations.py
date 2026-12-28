@@ -21,6 +21,8 @@ DOMAIN_TYPES = (
     'TRiverType', 'TRoadType', 'THeroID', 'TCreatureType', 'SpellID',
     'TSlotCategory', 'EPlayerCount', 'TLineShape', 'type_map_water',
     'type_release_version', 'type_monster_level', 'TGroundShape', 'TTransType',
+    'ETerrainWaterFrames', 'EMonolithSubtypeLimits', 'ECreatureGenerator1TypeCount',
+    'ESpellTraitFlags',
 )
 RECORDS = (
     'type_map_generator', 'TNormalTerrainTypeTraits::TTileProps', 'TRmgTerrainTransitionEntry',
@@ -159,7 +161,10 @@ class Declarations:
             if target.kind == cx.CursorKind.ENUM_CONSTANT_DECL:
                 target = target.semantic_parent
             if qualified(target) == 'std::bitset':
-                continue  # Host implementation, never the VC6 container layout.
+                continue  # The host standard library supplies this container.
+            if (target.kind == cx.CursorKind.TYPEDEF_DECL and target.location.file
+                    and Path(target.location.file.name).resolve() == self.sources.root / 'include/fixed_ints.h'):
+                continue  # Included directly by both consumers below.
             if not self.is_game(target):
                 raise ValueError(f'{child.location}: unsupported external dependency {qualified(target)}')
             if target.kind not in DECLARATIONS:
@@ -273,5 +278,6 @@ def generate(sources):
     return ('// Generated from ordinary game declarations; do not edit.\n'
             '#ifndef HOMM3_RMG_GENERATED_DECLARATIONS_H\n'
             '#define HOMM3_RMG_GENERATED_DECLARATIONS_H\n'
+            '#include "include/fixed_ints.h"\n'
             '#ifndef HOMM3_RMG_BINDGEN\n#include <bitset>\n#endif\n\n'
             + '\n'.join(declarations.output) + '\n#endif\n')

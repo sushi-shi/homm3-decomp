@@ -1,25 +1,19 @@
 #ifndef HOMM3_HILLFORTWINDOW_H
 #define HOMM3_HILLFORTWINDOW_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "window.h"
 
 struct message;
 
-extern const float hill_fort_discount[7];
-
-static void UpdateHillFort(bool bFirstUpdate);
-static int HillFortWindowHandler(message& msg);
+extern const float hill_fort_discount[kNumCreatureLevels];
 
 class THillFortWindow : public heroWindow {
-    friend void UpdateHillFort(bool bFirstUpdate);
-    friend int HillFortWindowHandler(message& msg);
-
 public:
     THillFortWindow();
     virtual ~THillFortWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     enum EWidgetIDs {
@@ -98,36 +92,39 @@ public:
         char m_countText[10];
         char m_goldCost[10];
         char m_resourceCost[12];
-        long m_cost[NUM_RESOURCES];
-        int m_resourceIndex;
+        i32 m_cost[NUM_RESOURCES];
+        i32 m_resourceIndex;
         TCreatureType m_type;
-        int m_count;
-        int m_level;
-        int m_state;
+        i32 m_count;
+        i32 m_level;
+        i32 m_state;
     };
 
     // Both upgrade buttons use the same three icon colors.
     enum EUpgradeState {
         UPGRADE_STATE_NONE = 0,
         UPGRADE_STATE_AFFORDABLE = 1,
-        UPGRADE_STATE_TOO_EXPENSIVE = 2
+        UPGRADE_STATE_TOO_EXPENSIVE = 2,
+        UPGRADE_STATE_COUNT
     };
 
 private:
     TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    long totalCost[NUM_RESOURCES];
-    int UpgradeAllButtonState;
+    i32 totalCost[NUM_RESOURCES];
+    i32 UpgradeAllButtonState;
     enum { NWIDGETS = 60 };
 
     const widget* RolloverWidget;
 
-    int convertID2HelpID(int id) const;
+    static i32 HillFortWindowHandler(message& msg);
+    void UpdateHillFort(bool bFirstUpdate);
+    i32 convertID2HelpID(i32 id) const;
     void HandleClick(message& msg);
     void Recalculate(bool DrawDimmedButtons);
-    void UpgradeSlot(int which, bool show_message);
+    void UpgradeSlot(i32 which, bool show_message);
     void UpgradeAll();
 
-    TCreatureType GetCreatureType(int slotnum) const { return slot[slotnum].m_type; }
+    TCreatureType GetCreatureType(i32 slotnum) const { return slot[slotnum].m_type; }
 };
 
 #endif

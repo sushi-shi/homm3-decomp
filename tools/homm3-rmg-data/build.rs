@@ -17,7 +17,7 @@ fn extract_sources(manifest: &Path, output: &Path) -> PathBuf {
     ] {
         println!("cargo:rerun-if-changed={}", path.display());
     }
-    for variable in ["HOMM3_PYTHON", "HOMM3_MSVC_DIR"] {
+    for variable in ["HOMM3_PYTHON", "BINDGEN_EXTRA_CLANG_ARGS"] {
         println!("cargo:rerun-if-env-changed={variable}");
     }
     let source = output.join("export.cpp");
@@ -58,20 +58,22 @@ fn main() {
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let source = extract_sources(&manifest, &output);
     let wrapper = output.join("declarations.h");
+    let root = manifest.parent().unwrap().parent().unwrap();
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("locales/messages.def").display()
+    );
 
     // C enums stay integers at the untrusted boundary. No rustified enum can
     // accidentally turn an unknown input discriminant into undefined behavior.
     // The extracted header holds only the boundary, so all of it is bound.
     let bindings = bindgen::Builder::default()
         .header(wrapper.to_string_lossy())
-        .clang_args([
-            "-x",
-            "c++",
-            "-std=c++14",
-            "-fms-extensions",
-            "-DHOMM3_RMG_BINDGEN",
-        ])
+        .clang_arg(format!("-I{}", root.display()))
+        .clang_args(["-x", "c++", "-std=c++17", "-DHOMM3_RMG_BINDGEN"])
         .allowlist_file(literal_pattern(&wrapper.to_string_lossy()))
+        // The game's fixed-width aliases have the Rust primitives' names.
+        .blocklist_type("[iu](8|16|32|64)")
         .ignore_functions()
         .ignore_methods()
         .with_codegen_config(bindgen::CodegenConfig::TYPES | bindgen::CodegenConfig::VARS)
@@ -101,6 +103,7 @@ fn main() {
     });
     let compiler = cc::Build::new()
         .cpp(true)
+        .include(root)
         .target(&host)
         .host(&host)
         .cargo_metadata(false)
@@ -114,7 +117,7 @@ fn main() {
             .arg(format!("/Fe{}", executable.display()));
     } else {
         compile
-            .arg("-std=c++11")
+            .arg("-std=c++17")
             .arg(&source)
             .arg("-o")
             .arg(&executable);

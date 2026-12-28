@@ -1,5 +1,4 @@
 // Movie previews for the campaign editor's prologue and epilogue pages.
-#include "va.h"
 
 #include <string.h>
 #include <string>
@@ -127,8 +126,8 @@ bool InitializeCampaignMovieTraitsTable()
     if (!textResource.get())
         return false;
 
-    unsigned strSize = 0;
-    unsigned movie;
+    u32 strSize = 0;
+    u32 movie;
     for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie)
         strSize += strlen(textResource->GetText(movie)) + 1;
 
@@ -139,7 +138,7 @@ bool InitializeCampaignMovieTraitsTable()
     char* destination = pAutoTextBuf.get();
     for (movie = 0; movie < CAMPAIGN_MOVIE_COUNT; ++movie) {
         const char* source = textResource->GetText(movie);
-        unsigned length = strlen(source) + 1;
+        u32 length = strlen(source) + 1;
         memcpy(destination, source, length);
         g_campaignMovieTraitsImp[movie].m_name = destination;
         destination += length;

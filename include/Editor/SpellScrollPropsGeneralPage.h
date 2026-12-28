@@ -8,32 +8,27 @@
 
 #include "armygrp.h"
 #include "gameversion.h"
-#include "va.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TSpellScroll;
 
-class TSpellScrollPropsGeneralPage : public CPropertyPage {
+class TSpellScrollPropsGeneralPage : public dialogs::Page {
 public:
     TSpellScrollPropsGeneralPage(TSpellScroll* pSpellScroll, EGameVersion mapVersion);
-    virtual ~TSpellScrollPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return std::string(_m_message); }
+    std::string getMessage() const { return _m_message; }
     SpellID getSpell() const { return _m_spell; }
 
     enum { IDD = IDD_SPELL_SCROLL_PROPS_GENERAL };
-    CComboBox _m_spellCombo;
-    CEdit _m_messageEdit;
-    CString _m_typeName;
-    CString _m_message;
+    dialogs::Combo& _m_spellCombo = get<dialogs::Combo>(IDC_SCROLL_SPELL_COMBO);
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_typeName;
+    std::string _m_message;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TSpellScroll* _m_pSpellScroll;

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knight of darkness.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:601d6f72f339cc58"
+msgstr "Rycerz Ciemności"
+
+msgctxt "map.description"
+msgid "fnv:15f8a12c84839d24"
+msgstr "Straszliwy Nekromanta sieje spustoszenie w twoim kraju. Królowa wysłała cię, byś go zgładził."
+
+msgctxt "event.1.message"
+msgid "fnv:883e2561139fbb94"
+msgstr "Straszliwy Nekromanta sieje spustoszenie w twoim kraju. Królowa wysłała cię, byś go zgładził. Jest bardzo potężny, zbierz zatem silną armię."

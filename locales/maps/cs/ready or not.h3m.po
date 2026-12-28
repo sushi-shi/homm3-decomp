@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ready or not.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:635bca44ad74ea84"
+msgstr "Připravený nebo ne"
+
+msgctxt "map.description"
+msgid "fnv:190e63631b7e0f57"
+msgstr "Začíná válka... připravený nebo ne. Tví nepřátelé začínají útočit... připravený nebo ne. Budeš muset vyhrát... připravený nebo ne. Jinak budeš pohřben... připravený nebo ne!"
+
+msgctxt "town.62.35.0.name"
+msgid "fnv:0c0f4371bdb3d7dc"
+msgstr "Cypřišový háj"
+
+msgctxt "town.30.59.0.name"
+msgid "fnv:ecabff8fed5e654d"
+msgstr "Ohnivá věž "
+
+msgctxt "town.32.13.0.name"
+msgid "fnv:04e2ada9c9062d3b"
+msgstr "Zalesněný vrch"
+
+msgctxt "object.36.36.0.sign.text"
+msgid "fnv:fdae1af6f3e71c52"
+msgstr ""
+"Sever - Zalesněný vrch\n"
+"Východ - Cypřišový háj\n"
+"Jih - Ohnivá věž "

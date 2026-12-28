@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: one bad day - allied.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:ab1e3070b919d887"
+msgstr "糟糕的一天(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:b75920cc36c51747"
+msgstr "戰爭已經破壞這塊大地有好一段時間了，經過多年之後，戰爭終於因為一樁婚事而有停歇的可能。一切都進行得頗為順利，除了一件事：新郎新娘對方對這樁婚事都不同意，所以逃婚了。現在兩家的雙親又開始交戰了，真是糟糕。"
+
+msgctxt "object.11.13.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "請勿進入"
+
+msgctxt "object.15.62.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "請勿進入"
+
+msgctxt "object.48.47.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "請勿進入"
+
+msgctxt "object.70.8.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "請勿進入"
+
+msgctxt "town.28.19.0.event.1.message"
+msgid "fnv:136ac07d1a93460c"
+msgstr "收稅永遠是件令你高興的事。"
+
+msgctxt "object.53.6.0.seer.proposal"
+msgid "fnv:4f41f35046c5ace4"
+msgstr "歡迎來到寒舍，冒險者。我的名字是奧提娜，而且我知道你是來找我的。我會幫你完成組合龍父之力的任務，不過你得先證明自己是個能人。我的弟弟開設的一座競技場最近被一群巨鷹圍攻，當時他的身邊只有一批年輕的護衛，沒有人能夠驅走那批巨鷹。請殺死那批巨鷹，我就會給你龍牙皇冠。"
+
+msgctxt "object.53.6.0.seer.progress"
+msgid "fnv:aaff93a52788bd17"
+msgstr "很抱歉，我的弟弟仍然被困在那座競技場中，只有當你擊敗那群巨鷹時，我才會給你龍牙皇冠。"
+
+msgctxt "object.53.6.0.seer.completion"
+msgid "fnv:97d8cdc35a50c862"
+msgstr "你確實夠格使用龍父之力，拿著這頂龍牙皇冠，繼續你的旅程吧。我聽說熔岩之地的南方也有一個組件，它被藏在人跡罕至的戰士之墓南方。"
+
+msgctxt "object.32.56.0.event.message"
+msgid "fnv:6c0e9da1274201cc"
+msgstr "我在這裡等了許多年，等待有人來挑戰，不過現在我已經太疲倦了，我會給你龍鱗甲盾。這是傳說中的龍父之力的組件之一，希望你能很快完成這件神器。"
+
+msgctxt "object.72.42.0.seer.proposal"
+msgid "fnv:d1618cae7c00938d"
+msgstr "嗨，我的朋友，我已經很久都沒有從事冒險活動了。離這裡不遠的地方有個出產寶石的礦坑，這是我以前賴以維生的珍貴資源。但我現在已經太年老，無法前去收集資源了，所以如果你能給我....這樣吧....50個單位，我就把龍翼披風給你做為交換。  "
+
+msgctxt "object.72.42.0.seer.progress"
+msgid "fnv:c7cc93d43c94860c"
+msgstr "我的天啊，這根本不夠呀。我是要50單位的寶石，少於這數量的話我很難過日子。"
+
+msgctxt "object.72.42.0.seer.completion"
+msgid "fnv:01bfaf072c2c1d1c"
+msgstr "太好了，我有足夠讓我好好退休過日子的寶石了。給我50單位的寶石，我就給你龍翼披風。不要懷疑，這是龍父之力護甲的組件之一，如果缺少這個組件你是無法完成這件超級神器的。你準備好要交換了嗎？"
+
+msgctxt "object.19.45.0.seer.proposal"
+msgid "fnv:75fd9c0207de23f2"
+msgstr "嗨，冒險者。我是里拉頓，我的部下已經快要凋零殆盡了。如果沒有部下，我也只不過是個普通的惡棍而已。幫我一個忙，幫我召募40名盜匪，他們住的離這裡不遠，不過我身上的現金不夠用來召募他們。只有你完成了，我們再來好好談談你想要的這條龍牙項鍊。"
+
+msgctxt "object.19.45.0.seer.progress"
+msgid "fnv:d4322917ef29116b"
+msgstr "抱歉，老兄，除非你給我40名盜匪，否則我們連談都不用談了。"
+
+msgctxt "object.19.45.0.seer.completion"
+msgid "fnv:ebc8a42e1aebc759"
+msgstr "嗯，由於你把他們都帶來了而且幫我支付了所有的費用，我就不要再刁難你了。你把他們留在我房裡，我就給你這條龍牙項鍊，如何？"
+
+msgctxt "object.14.25.0.seer.proposal"
+msgid "fnv:8af03b6fdde8d3d2"
+msgstr "我一直很願意坐下來和比我強的人好好聊一聊，如果你升到第10級的話我會和你談一下我所知道的事情，你也告訴我一些你的經驗。不夠？那我再送你這只跟了我許多年的戒指，你看，這是龍之默眼。"
+
+msgctxt "object.14.25.0.seer.progress"
+msgid "fnv:85c559f82bdda5ff"
+msgstr "去....又是你！等你升到第10級時再來找我吧，我已經跟你說過了。"
+
+msgctxt "object.14.25.0.seer.completion"
+msgid "fnv:f958a4517d184425"
+msgstr "太好了！我們坐下來好好聊聊吧，互相瞭解一下，你願意跟我聊聊嗎？如果你願意的話，我就把龍之默眼給你。"
+
+msgctxt "object.21.19.0.artifact.message"
+msgid "fnv:cb1d1af5a6c60a22"
+msgstr "我們是一群保護祖先遺產的紅龍，如果你堅持要做個小偷，我們會用炙熱的噴氣將你烤成灰燼。快滾吧，你這小人，否則準備接受痛苦的死亡。"
+
+msgctxt "object.50.31.0.event.message"
+msgid "fnv:9ddcef099e1c1dff"
+msgstr "經過無數個小時的搜索，你終於找到了龍骨脛甲。在仔細提防有無埋伏後，你放心地喘了口氣。你把脛甲收好，繼續踏上征途。"
+
+msgctxt "object.65.35.0.event.message"
+msgid "fnv:aca79e2e38dfef2e"
+msgstr "你在路旁看到了一些鱗甲，在伸手要拿之時，你突然間受到暴怒的綠龍攻擊，他們不希望自己守衛的寶藏被偷走。就在你尖叫要逃跑去時，你的一位法師看穿了真相，你轉而回去攻擊那些懦夫。"
+
+msgctxt "event.1.message"
+msgid "fnv:4c2a0ce844bdb307"
+msgstr "戰爭已經破壞這塊大地有好一段時間了，經過多年之後，戰爭終於因為一樁婚事而有停歇的可能。事情照著計劃─至少是雙方家長的計劃─完美的進行著，沒想到結婚當天新郎新娘竟然雙雙失蹤逃婚去了。現在兩家的雙親開始互相指責另一家人的不對，再度對彼此宣戰。"
+
+msgctxt "event.2.message"
+msgid "fnv:986a050206e81c9f"
+msgstr "你的女兒艾絲蕾繞跑了，這很明顯都是托利蘭的錯，因為他的兒子是如此的不成材，所以你的女兒不願意屈就嫁給他就跑了。這隻豬在前幾晚的相親後一定做了甚麼事讓你的寶貝女兒傷心，你發誓要對他們兩個報仇。"
+
+msgctxt "event.3.message"
+msgid "fnv:3fb7d37472375e62"
+msgstr "你的女兒亞特迪兒繞跑了，這很明顯都是艾古克的錯，因為他的兒子是如此的不成材，所以你的女兒不願意屈就嫁給他就跑了。這隻豬在前幾晚的相親後一定做了甚麼事讓你的寶貝女兒傷心，你發誓要對他們兩個報仇。"
+
+msgctxt "event.4.message"
+msgid "fnv:93bbacb44c11159a"
+msgstr "你的兒子柯辛姆繞跑了，這很明顯都是馬尼拉皮斯的錯，因為他女兒是我見過長得最醜的女人。她可能是從一顆醜樹上掉下來，而且還撞斷了所有的樹枝。難怪你的兒子被嚇跑了─當你第一次見到她時你也差點被嚇跑！為了保護你的兒子，你非把馬尼拉皮斯的頭骨捏碎不可。"
+
+msgctxt "event.5.message"
+msgid "fnv:b285feaeb89cb977"
+msgstr "你的兒子波魯克繞跑了，這很明顯都是布拉克的錯，因為他女兒是我見過長得最醜的女人。她可能是從一顆醜樹上掉下來，而且還撞斷了所有的樹枝。難怪你的兒子被嚇跑了─當你第一次見到她時你也差點被嚇跑！為了保護你的兒子，你非把布拉克的頭骨捏碎不可。"
+
+msgctxt "event.6.message"
+msgid "fnv:200353a06acd1ffd"
+msgstr "最近聽說有種神器叫做龍父之力，你從未聽說這東西，不過這對你復仇的計劃應該很有幫助。你的一些學者在研究這個名字，他們到現在還是想不出個所以然來。"
+
+msgctxt "event.7.message"
+msgid "fnv:ae0521a5d6d10be0"
+msgstr "學者們有好消息了，龍父之力是一種組合型的神器，具有古老的神力。它能夠增加使用者的能力，而且能讓使用者與其同盟生物對第四級或以下的法術完全免疫。此等神器當然一定要收藏進你的軍械庫中！你派出斥候尋找各個組件的下落。"
+
+msgctxt "event.8.message"
+msgid "fnv:6e055032587cdf22"
+msgstr "斥後回來了，你已經得知龍父之力的四個組件在何處了。龍牙皇冠在一個聰慧女人的小屋裡，她的名字是奧提娜。龍牙項鍊是藏在里拉頓的房子裡，蓋雅德則握有龍之默眼，依賈塔擁有龍翼披風。其它的組件則分散在各處，地點不詳。"
+
+msgctxt "event.9.message"
+msgid "fnv:2f2f2f3f4e5695ae"
+msgstr "龍骨護脛的位置已被發現了，如果你前往滾燙熔岩之地，站在幸運雕像之後，你就會發現脛甲。至少傳說是這麼記載的。"
+
+msgctxt "event.10.message"
+msgid "fnv:66f1062524af0e1d"
+msgstr "在東邊的草與雪之大地上，藏有龍鱗甲。據說綠龍守護著這項神器，不過也有人說那只不過是個幻像。你知道抱著遇到幻像的希望是很愚蠢的，因此你決定派遣你最精良的部隊前去取回鱗甲。"
+
+msgctxt "event.11.message"
+msgid "fnv:db3b12a86689e532"
+msgstr "在幸運和四瓣目蓿的大地上，藏有紅龍火舌，那是以紅龍之祖的舌頭製成的上古神器。你必須利用巨石柱抵達該處，到了以後請準備打一場硬仗。紅龍以絕不輕易交出牠們所繼承與看管的神器而聞名於世。"
+
+msgctxt "event.12.message"
+msgid "fnv:f05fa330893d8a68"
+msgstr "根據傳說，戰士之墓座落在冷卻的岩漿之地的南端，那裡藏有龍鱗甲盾。如果你沿著海岸一直在南端走，你就會發現那個神器。由於那裡人煙稀少，所以該神器一直沒被發現。"
+
+msgctxt "event.13.message"
+msgid "fnv:af39401f6c964e1d"
+msgstr "其他的領主責怪說都是你讓他們的孩子惹上麻煩，那些小痞子的問題關你甚麼事呢？你自己的小孩也有麻煩呀！基於這個原因，你必須統一這塊大陸！這些人無能到連自己的責任都不敢擔負。"
+
+msgctxt "event.14.message"
+msgid "fnv:7f8cd4a405de0998"
+msgstr "你的女兒牽著一個年輕男子的手回來了，她嫁給了這個痞子而且已經懷有身孕了。很顯然地這名男子一點都不關心她，否則他怎麼會說出寧願過貧窮的日子也不願意分開這種話呢？你不知道還能怎麼辦，只好把他們兩個藏在城堡中，以免被其他的領主發現這丟臉的事。"
+
+msgctxt "event.15.message"
+msgid "fnv:c65ca5a6789a0e05"
+msgstr "你的兒子牽著一個年輕女孩的手回來了，他娶了這名村姑，而她也已懷有身孕。很顯然地這個女孩一點都不關心他，否則她怎麼會說出寧願過貧窮的日子也不願意分開這種話呢？你不知道還能怎麼辦，只好把他們兩個藏在城堡中，以免被其他的領主發現這丟臉的事。"

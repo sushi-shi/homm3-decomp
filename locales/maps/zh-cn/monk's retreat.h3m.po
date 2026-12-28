@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:29e97a21a88a4493"
+msgstr "负隅顽抗"
+
+msgctxt "map.description"
+msgid "fnv:28ba5da0c1b7ad60"
+msgstr "长久以来这片土地一直被僧侣所控制，现在他们被赶回以前在小岛上的老家。你作为这里的一个领主，这下可以扬眉吐气了。但为什么不趁此大好时机把所有的领土都占为己有呢？"
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "进入三叶草山谷"
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "进入浓雾山谷"
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "进入黄土山谷"
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侣们满怀敌意地注视着你们。"
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侣们满怀敌意地注视着你们。"
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侣们满怀敌意地注视着你们。"
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "到这里来的人休想活着出去。"
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "死者的亡灵不许任何人打扰！"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "死者的亡灵不许任何人打扰！"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "死者的亡灵不许任何人打扰！"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "小心点，别打扰死者的亡灵。"
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "让死者的灵魂好好安息吧。这里不欢迎不速之客。"
+
+msgctxt "event.1.message"
+msgid "fnv:1f832fe9261119c1"
+msgstr "在你的大军纵马驰骋的征途中，你听说过去曾统治这片土地的僧侣们仍在他们群岛上的老家里蠢蠢欲动。那个地方到处都是金银财宝和威力无比的神器，这些东西都是僧侣们多年来搜刮的成果。要是能够得到僧侣们的财富和宝藏，击败其它领主，统一天下就只是时间问题了！"
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "侦察兵报告僧侣们正全力以赴守卫着一些地下墓地。你忽然心中一动，难道他们把金银财宝和神器都藏在这些地下墓地中？"
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "有个过路商人告诉你他在三叶草山谷里发现了大量的金银财宝。但因为那里有僧侣守卫，他没法进去看个究竟。"
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "一些过路人告诉你在终日乌云蔽日的浓雾山谷中藏有大量的金银财宝和神器。但因为那里有僧侣守卫，他们始终没敢进去。"
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "你在附近一个小岛上发现一本古书，上面记载着黄土山谷的方位。书上说那是个百花盛开，生机盎然的人间乐土，里面还有一个巨大的宝藏。不幸的是，那里同样有防卫森严的僧侣。"

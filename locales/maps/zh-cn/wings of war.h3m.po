@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: wings of war.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d63391b6354adde6"
+msgstr "战争之翼"
+
+msgctxt "map.description"
+msgid "fnv:8982391ade3fb4bc"
+msgstr "狮鹫们杀气腾腾。看来狮鹫王已经准备征服世界......你需要给他一点教训。"
+
+msgctxt "player.5.start.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "狮鹫王"
+
+msgctxt "rumour.1"
+msgid "fnv:367dc2dc02b125cd"
+msgstr "狮鹫王曾经是个聪明仁慈的王者。他的狮鹫也曾经是这个地方最好的保护者。"
+
+msgctxt "rumour.2"
+msgid "fnv:b174d5712f09188e"
+msgstr "城堡里的仆人告诉我狮鹫王几年前有了个情妇，传说她是个女巫师。"
+
+msgctxt "rumour.3"
+msgid "fnv:ba93ba61fa2cd028"
+msgstr "狮鹫们突然变得如此残暴，有人不禁怀疑狮鹫王被魔法盅惑了。"
+
+msgctxt "object.31.7.0.monster.message"
+msgid "fnv:e7d99c02f46b6954"
+msgstr "你看到狮鹫们在它们的住处上空盘旋。它们窥探着你的动静并开始俯冲下来。"
+
+msgctxt "town.68.36.0.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "狮鹫王"
+
+msgctxt "object.68.36.0.hero.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "狮鹫王"
+
+msgctxt "object.48.53.0.event.message"
+msgid "fnv:8cd0251bac31bc10"
+msgstr "一大群狮鹫守卫着这一条狭长地带。它们警告你远离狮鹫王的住所。"
+
+msgctxt "object.53.58.0.event.message"
+msgid "fnv:2cb37395f13d8d58"
+msgstr "你一转身，看到了更多的狮鹫。它们尖声怒吼。“你竟敢进入我们的地盘！”它们张开双爪向你俯冲下来。"
+
+msgctxt "event.1.message"
+msgid "fnv:d153eaf5b5c513ed"
+msgstr "狮鹫们从天而降袭击你的仓库，在你还来不及还手之前，它们又飞走了。"

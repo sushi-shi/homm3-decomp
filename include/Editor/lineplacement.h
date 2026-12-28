@@ -3,8 +3,7 @@
 #ifndef HOMM3_LINEPLACEMENT_H
 #define HOMM3_LINEPLACEMENT_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "Point.h"
 #include "Uncopyable.h"
 #include "terrain_type.h"
@@ -55,22 +54,22 @@ enum TLineShape {
 // Keeping a frame when the shape and both flips still agree also keeps
 // the random sequence stable when the next tile is painted.
 struct TRmgLinePatternRange {
-    unsigned int m_firstFrame;
-    unsigned int m_numTiles;
+    u32 m_firstFrame;
+    u32 m_numTiles;
 };
 
 // The frames of a road or river tileset sorted by shape.
 class TLineTilesetTraits {
 public:
-    unsigned int _m_numTiles;
+    u32 _m_numTiles;
     TLineShape* m_framePatterns;
     TRmgLinePatternRange _m_aLineShapeProps[kNumLineShapes];
 
-    TLineTilesetTraits(unsigned int frameCount, const TLineShape* akTileLineShape);
+    TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape);
     ~TLineTilesetTraits();
-    unsigned int pickRandom(TLineShape lineShape) const;
-    TLineShape getLineShape(unsigned int tileNum) const { return m_framePatterns[tileNum]; }
-    unsigned int getNumTilesOfLineShape(TLineShape lineShape) const
+    u32 pickRandom(TLineShape lineShape) const;
+    TLineShape getLineShape(u32 tileNum) const { return m_framePatterns[tileNum]; }
+    u32 getNumTilesOfLineShape(TLineShape lineShape) const
     {
         return _m_aLineShapeProps[lineShape].m_numTiles;
     }
@@ -93,18 +92,16 @@ public:
 // At each rise the walker paints two tiles in one column. The stroke
 // stays connected through edges even though the pointer moved diagonally.
 // A blocked tile is skipped. The walk continues past it.
-//
-// Each painter adds a pure virtual destructor after the filter's six slots.
 class TMapLineFilter : private TUncopyable {
 public:
     struct TCellInfo {
-        unsigned int m_type;
-        unsigned int m_frame;
+        u32 m_type;
+        u32 m_frame;
         bool m_flipX;
         bool m_flipY;
 
         TCellInfo() {}
-        TCellInfo(unsigned int type, unsigned int frame, bool flipX, bool flipY)
+        TCellInfo(u32 type, u32 frame, bool flipX, bool flipY)
             : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
     };
 
@@ -114,21 +111,21 @@ public:
         : m_size(size)
     {
     }
-    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
+    virtual const TLineTilesetTraits& getTilesetTraits(u32 type) const = 0;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile) = 0;
-    virtual void _setCellType(const TTilePoint& point, unsigned int value) = 0;
+    virtual void _setCellType(const TTilePoint& point, u32 value) = 0;
     virtual bool _isCellBlocked(const TTilePoint& point) const = 0;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const = 0;
-    virtual unsigned int _getCellType(const TTilePoint& point) const = 0;
+    virtual u32 _getCellType(const TTilePoint& point) const = 0;
 
     class TCellConstRef;
     class TCellRef;
     TCellRef getCell(const TTilePoint& tilePoint);
     TCellConstRef getCell(const TTilePoint& tilePoint) const;
-    TCellRef getCell(unsigned int x, unsigned int y);
-    TCellConstRef getCell(unsigned int x, unsigned int y) const;
-    unsigned int getWidth() const { return m_size.x(); }
-    unsigned int getHeight() const { return m_size.y(); }
+    TCellRef getCell(u32 x, u32 y);
+    TCellConstRef getCell(u32 x, u32 y) const;
+    u32 getWidth() const { return m_size.x(); }
+    u32 getHeight() const { return m_size.y(); }
 };
 
 // A cell reference remembers the painter and coordinates. Only references
@@ -145,7 +142,7 @@ private:
         : m_painter(&painter), m_point(point) {}
 
 public:
-    unsigned int getType() const { return m_painter->_getCellType(m_point); }
+    u32 getType() const { return m_painter->_getCellType(m_point); }
     void getInfo(TCellInfo* tile) const
     {
         m_painter->_getCellInfo(m_point, tile);
@@ -163,13 +160,13 @@ public:
     {
         const_cast<TMapLineFilter*>(m_painter)->_setCellInfo(m_point, tile);
     }
-    void setType(unsigned int value) const
+    void setType(u32 value) const
     {
         const_cast<TMapLineFilter*>(m_painter)->_setCellType(m_point, value);
     }
 };
 
-// The placement and erase operations pass themselves to the line walker.
+// River tools use this filter to read and update the active map layer.
 class TRiverOp : protected TMapLineFilter {
 public:
     // The map a river operation paints.
@@ -178,12 +175,12 @@ public:
         // The river map has its own tile.
         struct TTileInfo {
             TRiverType m_type;
-            unsigned int m_frame;
+            u32 m_frame;
             bool m_flipX;
             bool m_flipY;
 
             TTileInfo() {}
-            TTileInfo(TRiverType type, unsigned int frame, bool flipX, bool flipY)
+            TTileInfo(TRiverType type, u32 frame, bool flipX, bool flipY)
                 : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
         };
 
@@ -205,15 +202,15 @@ private:
     TRiverOp(TAbstractMap* newAdapter);
 
 public:
-    virtual ~TRiverOp() = 0;
+    virtual ~TRiverOp();
 
 private:
-    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
+    virtual const TLineTilesetTraits& getTilesetTraits(u32 type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& cellInfo);
-    virtual void _setCellType(const TTilePoint& point, unsigned int type);
+    virtual void _setCellType(const TTilePoint& point, u32 type);
     virtual bool _isCellBlocked(const TTilePoint& point) const;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* pCellInfo) const;
-    virtual unsigned int _getCellType(const TTilePoint& point) const;
+    virtual u32 _getCellType(const TTilePoint& point) const;
 };
 
 inline TRiverOp::TAbstractMap::~TAbstractMap() {}
@@ -221,22 +218,23 @@ inline TRiverOp::TAbstractMap::~TAbstractMap() {}
 // One axis of a walk from the destination back to the last painted cell.
 // The distances are unsigned. The step is either +1 or -1.
 struct TRmgLineWalkAxis {
-    unsigned int m_position;
-    unsigned int m_distance;
-    int m_step;
+    u32 m_position;
+    u32 m_distance;
+    i32 m_step;
 };
 
-// The first cell is painted on construction. Each subsequent point
-// completes the next segment and becomes the new starting point.
+// Each road or river operation owns its filter. The filter must be ready
+// when the walker paints its first cell during construction. Each later
+// point completes a segment and becomes the new starting point.
 class TLinePlacementOp : private TUncopyable {
 public:
     TMapLineFilter* _m_pMapFilter;
-    unsigned int _m_lineType;
+    u32 _m_lineType;
     TTilePoint m_position;
 
     TLinePlacementOp(
         TMapLineFilter* newPainter,
-        unsigned int newLineType,
+        u32 newLineType,
         const TTilePoint& start);
     void operator()(const TTilePoint& destination);
 
@@ -248,39 +246,41 @@ private:
 class TLineEraseOp : private TUncopyable {
 public:
     TLineEraseOp(TMapLineFilter* newPainter);
-    void operator()(unsigned int left, unsigned int top, unsigned int width,
-                    unsigned int height);
+    void operator()(u32 left, u32 top, u32 width,
+                    u32 height);
 
     TMapLineFilter* _m_pMapFilter;
 };
 
-class TRiverPlacementOp : public TRiverOp {
+class TRiverPlacementOp {
 public:
     TRiverPlacementOp(
         TRiverOp::TAbstractMap* newAdapter,
         TRiverType newRiverType,
         const TTilePoint& start);
-    virtual ~TRiverPlacementOp();
 
     void operator()(const TTilePoint& point) { m_walker(point); }
 
+private:
+    TRiverOp m_filter;
     TLinePlacementOp m_walker;
 };
 
-class TRiverEraseOp : public TRiverOp {
+class TRiverEraseOp {
 public:
     // Erases the river of a cell whose terrain became water or rock.
     static void onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTilePoint& point);
 
     TRiverEraseOp(TRiverOp::TAbstractMap* newAdapter);
-    virtual ~TRiverEraseOp() {}
 
-    void operator()(unsigned int left, unsigned int top, unsigned int width,
-                    unsigned int height)
+    void operator()(u32 left, u32 top, u32 width,
+                    u32 height)
     {
         m_eraser(left, top, width, height);
     }
 
+private:
+    TRiverOp m_filter;
     TLineEraseOp m_eraser;
 };
 
@@ -292,12 +292,12 @@ public:
         // The road map has its own tile.
         struct TTileInfo {
             TRoadType m_type;
-            unsigned int m_frame;
+            u32 m_frame;
             bool m_flipX;
             bool m_flipY;
 
             TTileInfo() {}
-            TTileInfo(TRoadType type, unsigned int frame, bool flipX, bool flipY)
+            TTileInfo(TRoadType type, u32 frame, bool flipX, bool flipY)
                 : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
         };
 
@@ -319,46 +319,48 @@ private:
     TRoadOp(TAbstractMap* newAdapter);
 
 public:
-    virtual ~TRoadOp() = 0;
+    virtual ~TRoadOp();
 
 private:
-    virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
+    virtual const TLineTilesetTraits& getTilesetTraits(u32 type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& cellInfo);
-    virtual void _setCellType(const TTilePoint& point, unsigned int type);
+    virtual void _setCellType(const TTilePoint& point, u32 type);
     virtual bool _isCellBlocked(const TTilePoint& point) const;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* pCellInfo) const;
-    virtual unsigned int _getCellType(const TTilePoint& point) const;
+    virtual u32 _getCellType(const TTilePoint& point) const;
 };
 
 inline TRoadOp::TAbstractMap::~TAbstractMap() {}
 
-class TRoadPlacementOp : public TRoadOp {
+class TRoadPlacementOp {
 public:
     TRoadPlacementOp(
         TRoadOp::TAbstractMap* newAdapter,
         TRoadType newRoadType,
         const TTilePoint& start);
-    virtual ~TRoadPlacementOp();
 
     void operator()(const TTilePoint& point) { m_walker(point); }
 
+private:
+    TRoadOp m_filter;
     TLinePlacementOp m_walker;
 };
 
-class TRoadEraseOp : public TRoadOp {
+class TRoadEraseOp {
 public:
     // Erases the road of a cell whose terrain became water or rock.
     static void onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTilePoint& point);
 
     TRoadEraseOp(TRoadOp::TAbstractMap* newAdapter);
-    virtual ~TRoadEraseOp() {}
 
-    void operator()(unsigned int left, unsigned int top, unsigned int width,
-                    unsigned int height)
+    void operator()(u32 left, u32 top, u32 width,
+                    u32 height)
     {
         m_eraser(left, top, width, height);
     }
 
+private:
+    TRoadOp m_filter;
     TLineEraseOp m_eraser;
 };
 

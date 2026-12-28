@@ -1,7 +1,6 @@
 #ifndef HOMM3_RESOURCEPTR_H
 #define HOMM3_RESOURCEPTR_H
 
-#include "va.h"
 #include "resourcemanager.h"
 
 class TTextResource;

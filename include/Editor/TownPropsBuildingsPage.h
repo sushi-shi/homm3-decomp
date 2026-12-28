@@ -5,65 +5,63 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Array.h"
-#include "Editor/MapObjectRef.h"
 #include "Editor/resource.h"
 #include "Editor/Town.h"
 
 class TGameMap;
 
-class TTownPropsBuildingsPage : public CPropertyPage {
+class TTownPropsBuildingsPage : public dialogs::Page {
 public:
-    TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
-    virtual ~TTownPropsBuildingsPage();
+    TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_TOWN_PROPS_BUILDINGS };
-    CButton _m_demolishAllButton;
-    CButton _m_buildAllButton;
-    CStatic _m_descriptionStatic;
-    CStatic _m_treeStatic;
-    CButton _m_hasFortCheck;
-    CButton _m_customizeCheck;
-    CButton _m_enabledCheck;
-    CButton _m_builtCheck;
-    CTreeCtrl _m_buildingTree;
+    dialogs::Button& _m_demolishAllButton = get<dialogs::Button>(IDC_DEMOLISH_ALL_BUTTON);
+    dialogs::Button& _m_buildAllButton = get<dialogs::Button>(IDC_BUILD_ALL_BUTTON);
+    dialogs::Control& _m_descriptionStatic = control(IDC_BUILDING_DESCRIPTION_STATIC);
+    dialogs::Control& _m_treeStatic = control(IDC_BUILDING_TREE_STATIC);
+    dialogs::Button& _m_hasFortCheck = get<dialogs::Button>(IDC_HAS_FORT_CHECK);
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOMIZE_CHECK);
+    dialogs::Button& _m_enabledCheck = get<dialogs::Button>(IDC_ENABLED_CHECK);
+    dialogs::Button& _m_builtCheck = get<dialogs::Button>(IDC_BUILT_CHECK);
+    dialogs::Tree& _m_buildingTree = get<dialogs::Tree>(IDC_BUILDING_TREE);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnBuiltCheck();
-    afx_msg void OnEnabledCheck();
-    afx_msg void OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnCustomizeCheck();
-    afx_msg void OnHasFortCheck();
-    afx_msg void OnBuildAllButton();
-    afx_msg void OnDemolishAllButton();
-    DECLARE_MESSAGE_MAP()
+    void OnBuiltCheck();
+    void OnEnabledCheck();
+    void OnSelChangedBuildingTree();
+    void OnCustomizeCheck();
+    void OnHasFortCheck();
+    void OnBuildAllButton();
+    void OnDemolishAllButton();
 
 private:
-    void _createTree(TBuilding parentBuilding = eBuildingNone, HTREEITEM hParent = NULL);
+    void _createTree(TBuilding parentBuilding = eBuildingNone, dialogs::Tree::Item* pParent = nullptr);
     void _resetTree();
-    void _resetTree(HTREEITEM hParent);
-    void _showBuildingStates(HTREEITEM hParent);
-    void _retrieveBuildingStates(HTREEITEM hParent);
-    void _disableTree(HTREEITEM hItem);
-    void _enableTree(HTREEITEM hItem);
-    void _buildItem(HTREEITEM hItem);
-    void _buildAll(HTREEITEM hParent);
-    void _demolishItem(HTREEITEM hItem);
-    void _demolishAll(HTREEITEM hParent);
-    void _setCheckStates(WORD stateFlags);
+    void _resetTree(dialogs::Tree::Item* pParent);
+    void _showBuildingStates(dialogs::Tree::Item* pParent);
+    void _retrieveBuildingStates(dialogs::Tree::Item* pParent);
+    void _disableTree(dialogs::Tree::Item* pItem);
+    void _enableTree(dialogs::Tree::Item* pItem);
+    void _buildItem(dialogs::Tree::Item* pItem);
+    void _buildAll(dialogs::Tree::Item* pParent);
+    void _demolishItem(dialogs::Tree::Item* pItem);
+    void _demolishAll(dialogs::Tree::Item* pParent);
+    void _setCheckStates(u32 stateFlags);
     const TTown* _getOldTown() const;
     TTown* _getNewTown();
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     bool _m_bModified;
     bool _m_bCustomBuildings;

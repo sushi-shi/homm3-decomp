@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "Bezbožná výprava"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "Hluboko pod povrchem země číhají monstra, která svět ještě neviděl. Šeptá se, že se chystají vystoupit na povrch a podmanit si celý svět. Vyjdi jim vstříc a sraz jejich vojska dřív, než se stanou příliš silnými. Možná jsi jediná naděje světa!"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "Dovol nám, prosíme, následovat tě!"
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "Hlásíme se dobrovolně do tvé armády."
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "Jsme připraveni bojovat pod tvým praporem."
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "Nemáme nic lepšího na práci, a tak bychom rádi šli s tebou."
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\". Moment ... neznamená to \"Jámy ohnivých démonů?\""
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "Ďáblík na hlídce říká: \"Drž se radši zpátky. Hlídám tento dar pro svého pána. Brzy dorazí, a pak bude všechno patřit nám.\""
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "Mám už všechny věci sbalené a čekám jenom na loď. Nemám nejmenší chuť vracet se znova do podzemí. Musíš mne zabít nebo radši přeplavu moře, ale nikdy se nepřidám k tak bláznivé výpravě!"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "Nech mne na pokoji. Právě jsem se dostal z podsvětí a ukryl v tomto lese. Jedinou pomoc nalezneš ve zbytcích žijících - najdi jejich kosti, které zbyly po boji, a osvoboď jejich duše."
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "Vítej, už tě očekáváme. Většina si přeje následovat tě, ale přece jen se najde několik jedinců v hradech, kteří jsou ustrašení a radši by zemřeli tvým mečem, než by vstoupili do podsvětí. Tak jdem! Vezmeme si vše, co potřebujeme pro očistu světa."
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "Nemrtvi nejsou vítání!"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Odejdi, kdo jsi nemrtvý!!! Budeš potřebovat silnou armádu pro boj s podsvětím. Tady jsi na správném místě. Použij všechno dobro a vrať se zabít zlo vtělené do Fiony."
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Odejdi, kdo jsi nemrtvý!!! Budeš potřebovat silnou armádu pro boj s podsvětím. Tady jsi na správném místě. Použij všechno dobro a vrať se zabít zlo vtělené do Fiony."
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Odejdi, kdo jsi nemrtvý!!! Budeš potřebovat silnou armádu pro boj s podsvětím. Tady jsi na správném místě. Použij všechno dobro a vrať se zabít zlo vtělené do Fiony."
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "Trénovali jsme dlouho a tvrdě, abychom byli připraveni na tuto výpravu. Teď si však nejsme jisti, zda se máme přidat k někomu, kdo bojuje po boku mrtvých."
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "Chceme ti pomoci na tvé výpravě do podzemí s cílem zbavit svět Fiony. Musíš nám ale se svou armádou pomoci získat zpět tento hrad."
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "Oóó!, naše unavené kosti otročily tááák dlouho. Tvá armáda nemá šanci přežít tady v podzemí. Vyslyš nás! Dovol nám a dalším posílit tvé řady. To je jediná cesta."
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "VEJDI!!!"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "Pospěš! Zabrali jsme jednu z posádek a další z nás tě očekávají."
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "VEJDI!!!"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "Sleduj stopu síry."
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "Proč jsi přijal pomoc mrtvého? Všechny tyhle kosti mají dávno odpočívat v pokoji. Poraz nás, potom pokračuj tímto tunelem do Svaté země. Musíš být očištěn!"
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "Nevěř kostlivcům!"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "Chceme ti pomoci ve všem, co bude v našich silách, ale nesmíš tu zůstat. ODEJDI!"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "Pozor! ŽIJU!"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "Tak přece jsi nás našel. Ukryli jsme se v tomto koutě s naději, že tě naši průzkumníci objeví."
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "Zkratka."
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "Styď se! Nesleduj síru, pro spásu tvé duše sleduj drahokamy!"

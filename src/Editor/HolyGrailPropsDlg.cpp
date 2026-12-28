@@ -1,92 +1,62 @@
-// The grail's placement radius dialog. DoModal stores the radius on OK;
+// The grail's placement radius dialog. run() stores the radius on OK;
 // leaving the edit clamps a too large radius.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/HolyGrailPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 
-THolyGrailPropsDlg::THolyGrailPropsDlg(CWnd* pParent, THolyGrail* pHolyGrail)
-    : CDialog(THolyGrailPropsDlg::IDD, pParent),
+THolyGrailPropsDlg::THolyGrailPropsDlg(THolyGrail* pHolyGrail)
+    : Dialog(THolyGrailPropsDlg::IDD),
       _m_pHolyGrail(pHolyGrail),
+      _m_radius(0),
       _m_bModified(false)
 {
+    onFocusLost(IDC_RADIUS_EDIT, &THolyGrailPropsDlg::OnKillFocusRadiusEdit);
 }
 
-void THolyGrailPropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 THolyGrailPropsDlg::run()
 {
-    DDX_Control(pDX, IDC_RADIUS_SPIN, _m_radiusSpin);
-    DDX_Control(pDX, IDC_RADIUS_EDIT, _m_radiusEdit);
-}
-
-BEGIN_MESSAGE_MAP(THolyGrailPropsDlg, CDialog)
-    ON_EN_KILLFOCUS(IDC_RADIUS_EDIT, OnKillFocusRadiusEdit)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int THolyGrailPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pHolyGrail->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-int THolyGrailPropsDlg::DoModal()
-{
-    int result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (result == IDOK)
         _m_pHolyGrail->setRadius(_m_radius);
     return result;
 }
 
-BOOL THolyGrailPropsDlg::OnInitDialog()
+void THolyGrailPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_RADIUS_STATIC)->SetWindowText(kPlacementRadiusStaticStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pHolyGrail->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_RADIUS_STATIC).setText(kPlacementRadiusStaticStr);
     _m_bModified = false;
     _m_radius = _m_pHolyGrail->getRadius();
-    CDialog::OnInitDialog();
-    _m_radiusEdit.LimitText(TDigits<THolyGrail::s_kMaxRadius>::getDigits());
-    CString text;
-    text.Format("%d", _m_radius);
-    _m_radiusEdit.SetWindowText(text);
-    _m_radiusSpin.SetRange(0, THolyGrail::s_kMaxRadius);
-    return TRUE;
+    Dialog::onInit();
+    _m_radiusEdit.setLimit(TDigits<THolyGrail::s_kMaxRadius>::getDigits());
+    _m_radiusEdit.setText(to_string(i32(_m_radius)));
+    _m_radiusSpin.setRange(0, THolyGrail::s_kMaxRadius);
 }
 
 // Read the radius, pulled into range. The value is taken as unsigned, so
 // a negative one becomes the largest radius.
-void THolyGrailPropsDlg::OnOK()
+void THolyGrailPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    int value = 0;
-    CString text;
-    _m_radiusEdit.GetWindowText(text);
-    sscanf(text, "%d", &value);
-    _m_radius = clamp(0U, unsigned(value), unsigned(THolyGrail::s_kMaxRadius));
+    Dialog::onOK();
+    i32 value = 0;
+    sscanf(_m_radiusEdit.text().c_str(), "%d", &value);
+    _m_radius = ::clamp(0U, u32(value), u32(THolyGrail::s_kMaxRadius));
     _m_bModified = _m_bModified || _m_radius != _m_pHolyGrail->getRadius();
 }
 
 void THolyGrailPropsDlg::OnKillFocusRadiusEdit()
 {
-    int value = 0;
-    CString text;
-    _m_radiusEdit.GetWindowText(text);
-    sscanf(text, "%d", &value);
-    if (value > THolyGrail::s_kMaxRadius) {
-        text.Format("%d", THolyGrail::s_kMaxRadius);
-        _m_radiusEdit.SetWindowText(text);
-    }
+    i32 value = 0;
+    sscanf(_m_radiusEdit.text().c_str(), "%d", &value);
+    if (value > THolyGrail::s_kMaxRadius)
+        _m_radiusEdit.setText(to_string(THolyGrail::s_kMaxRadius));
 }

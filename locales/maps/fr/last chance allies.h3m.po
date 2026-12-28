@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance allies.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:7cd35b87e7598190"
+msgstr "Dernière chance (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:642efab47923cc36"
+msgstr "Votre roi, fatigué par les affrontements permanents entre les seigneurs de votre région, a décidé que seule la moitié d'entre eux devraient la contrôler. Que ce soit le Roi ou les seigneurs eux-mêmes qui choisissent, cela se fera certainement dans le sang."
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Des créatures payées par l'un de vos adversaires gardent ces ressources. Elles vous rient au nez et vous font des gestes obscènes. Quelle barbarie !"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "Des créatures aux ordres de Godehard gardent cette mine. Elles tentent de tuer quiconque s'approche."
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "Des créatures aux ordres de Tarleton gardent cette mine. Elles refusent de laisser passer quiconque."
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Des traîtres servants vos ennemis gardent ces ressources. Ils vous défient en combat singulier. Vous leur riez au visage !"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "Des créatures aux ordres de Godehard gardent cette mine. Ils vous conspuent et font des commentaires disgracieux sur votre soeur."
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Des créatures payées par l'un de vos adversaires gardent ces ressources. Elles vous rient au nez et vous font des gestes obscènes. Quelle barbarie !"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "Quelques brutes de Bardene tentent de vous attirer dans une embuscade."
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "Des créatures aux ordres de Riston gardent cette mine. Elles refusent de laisser passer quiconque."
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Des traîtres servants vos ennemis gardent ces ressources. Ils vous défient en combat singulier. Vous leur riez au visage !"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "Des créatures aux ordres de Riston gardent cette mine. Elles refusent de laisser passer quiconque."
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "Des créatures aux ordres de Tarleton gardent cette mine. Elles refusent de laisser passer quiconque."
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "Des créatures aux ordres de Bardene gardent ce laboratoire. Ils vous conspuent et font des commentaires disgracieux sur votre mère."
+
+msgctxt "event.1.message"
+msgid "fnv:68ca7fb927dc491a"
+msgstr "Le bourreau royal est arrivé aujourd'hui avec un message de votre roi. Ce dernier est irrité par les affrontements incessants entre vous et vos voisins. Il pense que ces combats risquent de vous empêcher, tous les quatre, de protéger efficacement les frontières du royaume. Le Roi a pris une décision. S'il reste plus d'une alliance au pouvoir dans deux mois, il fera exécuter tous les survivants et nommera lui-même un successeur choisi parmi sa cour. Sa majesté vous souhaite bonne chance pour la guerre à venir."
+
+msgctxt "event.2.message"
+msgid "fnv:f33e5438cb0f9752"
+msgstr "Après avoir pris connaissance du message du roi, vous invitez le bourreau à manger avec vous. Vous l'assurez que vous pensez pouvoir être la dernière alliance en place dans les délais impartis. Pendant le repas, vous ordonnez à vos généraux de réunir vos troupes et, après le dessert, vous prenez la tête de votre armée."
+
+msgctxt "event.3.message"
+msgid "fnv:e0a158fae604b0bc"
+msgstr "Seuls les avertissements de votre conseiller sur les conséquences d'une décision irréfléchie vous retiennent de faire tuer le bourreau. Ca et l'excuse que son message vous donne pour transformer vos quelques raids en une guerre ouverte contre ces fous de l'autre alliance. Désormais vous n'avez plus d'entraves."
+
+msgctxt "event.4.message"
+msgid "fnv:495d3709f5561f4e"
+msgstr "Les lords Bardene et Godehard jouxtent votre province et sont alliés. Tarleton est votre allié. Le drapeau de Bardene est bleu, celui de Godehard est vert et celui de Tarleton est brun."
+
+msgctxt "event.5.message"
+msgid "fnv:d1efca78dcff3501"
+msgstr "Les lords Riston et Tarleton jouxtent votre province et sont alliés. Godehard est votre allié. Le drapeau de Riston est rouge, celui de Godehard est vert et celui de Tarleton est brun."
+
+msgctxt "event.6.message"
+msgid "fnv:9ae77ba3161a15d2"
+msgstr "Les lords Bardene et Godehard jouxtent votre province et sont alliés. Riston est votre allié. Le drapeau de Bardene est bleu, celui de Godehard est vert et celui de Riston est rouge."
+
+msgctxt "event.7.message"
+msgid "fnv:56b5afc4367bf6bc"
+msgstr "Les lords Riston et Tarleton jouxtent votre province et sont alliés. Bardene est votre allié. Le drapeau de Bardene est bleu, celui de Tarleton est brun et celui de Riston est rouge."
+
+msgctxt "event.8.message"
+msgid "fnv:59a22a1e5920722f"
+msgstr "Des nouvelles de vos postes de garde avancés sont arrivées aujourd'hui. L'un de vos ennemis s'est grimé et a tenté de s'emparer d'une de vos mines en se faisant passer pour votre allié. Vous ordonnez sèchement à vos hommes de ne laisser approcher personne avant la fin du délai royal. Personne, pas même vous."
+
+msgctxt "event.9.message"
+msgid "fnv:dca7fa87fc79dd37"
+msgstr "Un de vos larbins a trahi votre confiance il y a trois jours. Il a bâclé une tentative de capture sur une mine de Tarleton. Vous lui aviez ordonné de faire relever les hommes de Tarleton par les vôtres en usurpant l'identité de Riston. Cependant, cet imbécile s'est trahi. Heureusement qu'il en est mort. Vos ennemis risquent maintenant d'utiliser votre stratagème. Vous ordonnez sèchement à vos hommes de ne laisser approcher personne avant la fin du délai royal."
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "L'un de vos plus soporifiques conseillers ne cesse de vous rappeler qu'il ne reste qu'un mois avant l'expiration du délai royal. Vous le faîte exécuter pendant le repas, entre les ménestrels et les danseuses. Voilà une diversion agréable au stress qu'impose la guerre."
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "Ce matin, pendant votre conseil de guerre quotidien, vous avez rappelé à vos officiers que le délai royal expirait dans un mois. Vous leur avez assuré de votre confiance en la victoire et leur avez promis des récompenses en accord avec les efforts qu'ils font pour vous servir au mieux. Ils vous ont acclamé."
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "Après quelques hésitations, vous avez engagé quelques scélérats en vue d'un raid sur le trésor de vos ennemis. C'est une tactique peu reluisante, mais il reste trop peu de temps pour être chevaleresque."
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "Aujourd'hui, quelqu'un s'est introduit dans votre trésor. Vous êtes agréablement surpris par leur action. Ils ne sont pas aussi niais qu'ils en ont l'air. Il est de leur intérêt d'être morts lorsque vous leur mettrez la main dessus !"

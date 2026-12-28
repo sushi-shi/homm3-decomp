@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "Przeklęta Misja"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "Głęboko pod powierzchnią czają się potwory, jakich nikt jeszcze nie widział. Krąży plotka, iż potwory te przygotowują się do wyjścia z głębin, aby upomnieć się o świat na powierzchni. Idź pierwszy i pokonaj diabelskie moce, zanim będą nie do pokonania. Tylko ty możesz uratować świat!"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "Proszę, pozwól dołączyć do twojej armii."
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "Chcemy dołączyć do twojej armii."
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "Jesteśmy gotowi stanąć u twego boku."
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "Wokół nuda, nie pozostaje nam nic innego jak do ciebie dołączyć."
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\". Chwileczkę... czy to nie znaczy \"Jama Demonów?\""
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "Chochlik trzymający straż mówi: \"Trzymaj się z daleka. Trzymam ten dar dla mojego Pana. Będzie tu wkrótce i wtedy wszystko będzie nasze.\""
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "Zebrałem wszystkie moje rzeczy i oczekuję na statek. Nigdy więcej nie zejdę do podziemi. Będziesz musiał mnie zabić. Prędzej oszaleję, ale przenigdy nie wezmę udziału w tak szalonej wyprawie!"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "Zostaw mnie. Dopiero co udało mi się wyrwać z podziemi. Przybiegłem do lasu, żeby się tu ukryć. Jedyną nadzieją tam poniżej są niedobitki żyjących - szukaj kości, oni nadal walczą, aby uwolnić swoje dusze."
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "Witaj, oczekiwaliśmy twojego przyjazdu. Większość chce dołączyć do twojej armii ale w zamku jest kilku przestraszonych, którzy woleliby raczej zginąć od miecza, niż wrócić do podziemnego świata."
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "Nieumarłych NIE witamy z otwartymi ramionami."
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Zabieraj się stąd z tymi kośćmi! Będziesz potrzebował nowej armii, aby walczyć z podziemnym światem, przyszedłeś więc we właściwe miejsce. Pamiętaj - musisz zabić Fionę."
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Zabieraj się stąd z tymi kośćmi! Będziesz potrzebował nowej armii, aby walczyć z podziemnym światem, przyszedłeś więc we właściwe miejsce. Pamiętaj - musisz zabić Fionę."
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Zabieraj się stąd z tymi kośćmi! Będziesz potrzebował nowej armii, aby walczyć z podziemnym światem, przyszedłeś więc we właściwe miejsce. Pamiętaj - musisz zabić Fionę."
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "Ciężko i długo trenowaliśmy do tej misji, wciąż jednak nie jesteśmy pewni czy powinniśmy przyłączyć się do tych, którzy walczyli ramię w ramię z nieumałymi. Musimy się zastanowić."
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "Przyłączymy się do waszej misji i pomożemy wam pokonać Fionę jeśli ty i twoja armia pomożecie mi odzyskać ten zamek."
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "Och, nasze umęczone kości były tak długo w niewoli. Twoi żołnierze nie mają tutaj najmniejszej szansy. Puść ich wolno. Pozwól nam sformować twoją nową armię. To jedyna droga."
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "DROGA W DÓŁ!"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "Przybywaj szybko! Zajęliśmy jeden z garnizonów i wielu z nas chce co ciebie dołączyć."
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "DROGA W DÓŁ!"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "Podążaj za siarką!"
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "Dlaczego zgodziłeś się na pomoc ze strony umarłych? Ich kości powinny spoczywać w spokoju. Stań do walki, później udaj się tunelem do Ziemi Błogosławionych. Musisz się oczyścić!"
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "Nie ufaj Szkieletom."
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "Pomogliśmy ci jak najlepiej umieliśmy, ale musisz trzymać się z dala od tego miejsca. UCIEKAJ STĄD!"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "JA ŻYJĘ!"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "Dobrze, że nas znalazłeś. Ukrywaliśmy się w tym zakamarku w nadziei, że nasi zwiadowcy w końcu cię znajdą."
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "Na skróty tędy!"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "Wstydź się! Nie siarka, lecz klejnoty wskazują drogę do zbawienia!"

@@ -1,8 +1,10 @@
 #ifndef HOMM3_TRADPOST_H
 #define HOMM3_TRADPOST_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "artifact.h"
+#include "playercount.h"
 #include "town.h"
 
 // DoMarket opens the dialog selected by g_tradePane.
@@ -24,9 +26,25 @@ enum EMarketSource {
 };
 
 enum EMarketWidgetId {
-    // The maximum button moves the slider as far as the offer allows.
+    MARKET_BACKGROUND_ID = 0,
+    MARKET_TITLE_ID = 1,
+    MARKET_MESSAGE_ID = 2,
+
+    // The bottom row previews the deal. The selected items depend on
+    // the tab, but the left and right labels stay in place.
+    MARKET_OFFER_RESOURCE_ID = 3,
+    MARKET_OFFER_TEXT_ID = 4,
     MARKET_DEAL_ID = 5,
+    MARKET_SLIDER_ID = 6,
     MARKET_MAX_ID = 7,
+    MARKET_RECEIVE_ARTIFACT_ID = 8,
+    MARKET_OFFER_ARTIFACT_ID = 9,
+    MARKET_OFFER_CREATURE_ID = 10,
+    MARKET_RECEIVE_RESOURCE_ID = 11,
+    MARKET_RECEIVE_TEXT_ID = 12,
+    MARKET_RECIPIENT_ID = 13,
+    MARKET_LEFT_HEADING_ID = 14,
+    MARKET_RIGHT_HEADING_ID = 15,
 
     // Subtract MARKET_TAB_TRADE_ID to get the next EMarketWindow.
     MARKET_TAB_TRADE_ID = 16,
@@ -34,6 +52,10 @@ enum EMarketWidgetId {
     MARKET_TAB_BUY_ARTIFACT_ID = 18,
     MARKET_TAB_SELL_ARTIFACT_ID = 19,
     MARKET_TAB_SELL_CREATURE_ID = 20,
+
+    // Each grid cell has separate widgets for its picture, label and
+    // click target. One slot index selects the matching three widgets.
+    MARKET_SELL_ICON_FIRST_ID = 21,
 
     // Sell-side resource buttons, one per resource (WOOD..GOLD).
     MARKET_SELL_WOOD_ID = 0x1c,
@@ -44,6 +66,11 @@ enum EMarketWidgetId {
     MARKET_SELL_GEMS_ID = 0x21,
     MARKET_SELL_GOLD_ID = 0x22,
 
+    MARKET_LEFT_LABEL_FIRST_ID = 35,
+    MARKET_BUY_ICON_FIRST_ID = 42,
+    MARKET_CREST_FIRST_ID = 49,
+    MARKET_STOCK_ICON_FIRST_ID = 56,
+
     // Buy-side resource buttons, same resource order.
     MARKET_BUY_WOOD_ID = 0x3f,
     MARKET_BUY_MERCURY_ID = 0x40,
@@ -52,6 +79,13 @@ enum EMarketWidgetId {
     MARKET_BUY_CRYSTAL_ID = 0x43,
     MARKET_BUY_GEMS_ID = 0x44,
     MARKET_BUY_GOLD_ID = 0x45,
+
+    MARKET_RIGHT_LABEL_FIRST_ID = 77,
+    MARKET_ARTIFACT_ICON_FIRST_ID = 84,
+    MARKET_BACKPACK_ICON_FIRST_ID = MARKET_ARTIFACT_ICON_FIRST_ID + kNumRoEArtifactSlots,
+    MARKET_CREATURE_ICON_FIRST_ID = 132,
+    MARKET_STATUS_BAR_ID = 146,
+    MARKET_STATUS_TEXT_ID = 147,
 
     // Close the dialog.
     MARKET_COMMAND_ID = 0x7802
@@ -88,6 +122,13 @@ enum EMarketArtifactArrowId {
     MARKET_ARTIFACT_RIGHT_ARROW_ID = 0x83
 };
 
+// The sell window shows the original equipment slots and a scrolling
+// strip of five backpack items.
+enum EMarketArtifactCount {
+    MARKET_ARTIFACT_SLOTS = MARKET_ARTIFACT_SLOT_22_ID - MARKET_ARTIFACT_SLOT_00_ID + 1,
+    MARKET_BACKPACK_SLOTS = MARKET_ARTIFACT_SLOTS - kNumRoEArtifactSlots
+};
+
 // The left column has one button per army slot for selling creatures.
 enum EMarketCreatureSlotId {
     MARKET_CREATURE_SLOT_0_ID = 0x8b,
@@ -109,120 +150,120 @@ class slider;
 // Retail bug: All five windows compare m_lastHoverId on the first
 // mouse move without initializing it in their constructors.
 class TTradeResourceWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
     slider* m_resourceSlider;
-    int m_lastHoverId;
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
 
 public:
-    TTradeResourceWindow(int x2, int y2);
+    TTradeResourceWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TTradeResourceWindow();
 };
 
 class TGiveResourceWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
 public:
     // DoMarket fills one color per eligible opponent or ally. The
     // rollover text uses the same slot number to look up that color.
-    int m_recipientCount;
-    int m_slotPlayerColor[7];
-    int m_field80;
+    i32 m_recipientCount;
+    i32 m_slotPlayerColor[kNumPlayers - 1];
+    i32 m_field80;
     slider* m_resourceSlider;
-    int m_lastHoverId;
+    i32 m_lastHoverId;
 
-    TGiveResourceWindow(int x2, int y2);
+    TGiveResourceWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TGiveResourceWindow();
 };
 
 class TBuyArtifactWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
-    int m_lastHoverId;
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
 
 public:
-    TBuyArtifactWindow(int x2, int y2);
+    TBuyArtifactWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TBuyArtifactWindow();
 };
 
 class TSellArtifactWindow : public CAdvPopup {
 private:
-    int m_lastHoverId;
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
     void SetupNewTrade();
     void UpdateMarketBackpack();
     void increment_backpack_start();
     void decrement_backpack_start();
-    void update_sell_artifact_widget(message& msg, long i);
+    void update_sell_artifact_widget(message& msg, i32 i);
 
 public:
-    TSellArtifactWindow(int x2, int y2);
+    TSellArtifactWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TSellArtifactWindow();
 };
 
 class TSellCreatureWindow : public CAdvPopup {
 private:
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
     void SetupNewTrade();
     slider* m_creatureSlider;
-    int m_lastHoverId;
+    i32 m_lastHoverId;
 
 public:
-    TSellCreatureWindow(int x2, int y2);
+    TSellCreatureWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TSellCreatureWindow();
 };
 
-long get_market_value(EGameResource resource);
+i32 get_market_value(EGameResource resource);
 
 void DoTradingPost();
 void DoMarketplace();
@@ -231,10 +272,15 @@ void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 
-// Each table has eleven entries. CountMarkets caps its result at ten.
-extern float fTradingPostEfficency[];
-extern float fArtifactEfficency[];
-extern float fCreatureEfficency[];
+// Town markets use the number of active marketplaces, capped at the
+// last table row. The three adventure map traders always use row five.
+enum EMarketRate {
+    ADVENTURE_MARKET_COUNT = 5,
+    MARKETPLACE_COUNT_LIMIT = 10
+};
+extern float fTradingPostEfficency[MARKETPLACE_COUNT_LIMIT + 1];
+extern float fArtifactEfficency[MARKETPLACE_COUNT_LIMIT + 1];
+extern float fCreatureEfficency[MARKETPLACE_COUNT_LIMIT + 1];
 
 double get_trade_ratio(EGameResource source, EGameResource dest,
                        double efficiency);

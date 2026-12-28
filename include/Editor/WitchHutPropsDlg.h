@@ -7,32 +7,30 @@
 
 #include "gameversion.h"
 #include "secondaryskill.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TWitchHut;
 
-class TWitchHutPropsDlg : public CDialog {
+class TWitchHutPropsDlg : public dialogs::Dialog {
 public:
-    TWitchHutPropsDlg(CWnd* pParent, TWitchHut* pWitchHut, EGameVersion version);
+    TWitchHutPropsDlg(TWitchHut* pWitchHut, EGameVersion version);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_WITCH_HUT_PROPS };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnCheckChangeSkillsList();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnCheckChangeSkillsList();
 
 private:
     TWitchHut* _m_pWitchHut;
     EGameVersion _m_version;
     bool _m_bModified;
     std::bitset<kNumSecSkills> _m_abPotentialSkill;
-    CCheckListBox _m_skillsList;
+    dialogs::CheckList& _m_skillsList = get<dialogs::CheckList>(IDC_POTENTIAL_SKILLS_LIST);
 };
 
 #endif

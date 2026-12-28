@@ -6,44 +6,41 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
-#include "va.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
 
 class TEvent;
 
-class TEventPropsGeneralPage : public CPropertyPage {
+class TEventPropsGeneralPage : public dialogs::Page {
 public:
     TEventPropsGeneralPage(TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion);
-    virtual ~TEventPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return std::string(_m_message); }
+    std::string getMessage() const { return _m_message; }
     bool getBAllowPlayer(TPlayer player) const;
-    bool getBAllowComputer() const { return _m_bAllowComputer != FALSE; }
-    bool getBCancelAfterVisit() const { return _m_bCancelAfterVisit != FALSE; }
+    bool getBAllowComputer() const { return _m_bAllowComputer != 0; }
+    bool getBCancelAfterVisit() const { return _m_bCancelAfterVisit != 0; }
 
     enum { IDD = IDD_EVENT_PROPS_GENERAL };
-    CEdit _m_messageEdit;
-    BOOL _m_bAllowComputer;
-    BOOL _m_bCancelAfterVisit;
-    CString _m_message;
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    i32 _m_bAllowComputer;
+    i32 _m_bCancelAfterVisit;
+    std::string _m_message;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
+    dialogs::Button& _playerCheck(u32 player);
+
     TEvent* _m_pEvent;
     TPlayerMask _m_playersPresent;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
     TPlayerMask _m_bAllowPlayer;
-    CButton _m_aPlayerChecks[kNumPlayers];
 };
 
 #endif

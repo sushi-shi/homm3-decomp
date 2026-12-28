@@ -11,12 +11,38 @@
 #include <memory>
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "objecttype.h"
 #include "Point.h"
 
 class TRawIStream;
 class TRawOStream;
+
+// The map editor can read object records from intermediate map formats.
+// Each value is the first file version with the indicated field or layout.
+// Writers select the layout by game edition (EGameVersion).
+enum EObjectFormatVersion {
+    MAP_FORMAT_GRAIL_RADIUS = 3,
+    MAP_FORMAT_GARRISON_DATA = 4,
+    MAP_FORMAT_TREASURE_DATA = 5,
+    MAP_FORMAT_SHARED_EVENT_REWARDS = 6,
+    MAP_FORMAT_OPTIONAL_TOWN_DATA = 7,
+    MAP_FORMAT_SHIPYARD_OWNER = 10,
+    MAP_FORMAT_SHRINE_SPELL = 11,
+    MAP_FORMAT_ABANDONED_MINE_RESOURCES = 12,
+    MAP_FORMAT_OBJECT_LINKS = 15,
+    MAP_FORMAT_OBLIGATORY_TOWN_SPELLS = 15,
+    MAP_FORMAT_SEER_QUEST_TYPES = 15,
+    MAP_FORMAT_CONFLUX_PORTRAITS = 16,
+    MAP_FORMAT_HERO_PROFILE = 18,
+    MAP_FORMAT_QUEST_MESSAGES = 19,
+    MAP_FORMAT_GARRISON_REMOVAL_FLAG = 20,
+    MAP_FORMAT_WITCH_HUT_SKILLS = 20,
+    MAP_FORMAT_HERO_SPELLS_AND_SKILLS = 22,
+    MAP_FORMAT_HERO_EXPERIENCE_FLAG = 23,
+    MAP_FORMAT_FIFTH_MISC_SLOT = 27
+};
 
 class TGameObject {
 public:
@@ -33,26 +59,26 @@ public:
     virtual void importText(std::istream* pIStream, EGameVersion version) {}
     virtual std::auto_ptr<TGameObject> clone() const = 0;
     // The map format version follows the stream.
-    virtual void write(TRawOStream* pOStream, int version) const = 0;
+    virtual void write(TRawOStream* pOStream, i32 version) const = 0;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const { return false; }
     virtual bool hasText() const { return false; }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const {}
 
     const TObjectType& getObjectType() const { return _m_objectTypeIter->first; }
-    bool getBCellPlaced(unsigned int x, unsigned int y) const
+    bool getBCellPlaced(u32 x, u32 y) const
     {
         return _m_objectTypeIter->first.getBCellPlaced(x, y);
     }
-    bool getBCellPassable(unsigned int x, unsigned int y) const
+    bool getBCellPassable(u32 x, u32 y) const
     {
         return _m_objectTypeIter->first.getBCellPassable(x, y);
     }
-    bool getBCellShadow(unsigned int x, unsigned int y) const
+    bool getBCellShadow(u32 x, u32 y) const
     {
         return _m_objectTypeIter->first.getBCellShadow(x, y);
     }
-    bool getBCellTrigger(unsigned int x, unsigned int y) const
+    bool getBCellTrigger(u32 x, u32 y) const
     {
         return _m_objectTypeIter->first.getBCellTrigger(x, y);
     }
@@ -63,12 +89,12 @@ public:
     {
         return TAdventureObjectType(_m_objectTypeIter->first.getType());
     }
-    int getExtra() const { return _m_objectTypeIter->first.getExtra(); }
+    i32 getExtra() const { return _m_objectTypeIter->first.getExtra(); }
     bool getBUnderlay() const { return _m_objectTypeIter->first.getBUnderlay() != 0; }
-    unsigned int getWidth() const { return _m_objectTypeIter->first.getWidth(); }
-    unsigned int getHeight() const { return _m_objectTypeIter->first.getHeight(); }
+    u32 getWidth() const { return _m_objectTypeIter->first.getWidth(); }
+    u32 getHeight() const { return _m_objectTypeIter->first.getHeight(); }
     const std::string& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
-    unsigned int getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
+    u32 getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
     const TTerrainMask& getRecommendedTerrainMask() const
     {
         return _m_objectTypeIter->first.getRecommendedTerrainMask();
@@ -76,7 +102,7 @@ public:
     TSlotCategory getSlotCategory() const { return _m_objectTypeIter->first.getSlotCategory(); }
 
 private:
-    typedef std::map<TObjectType, unsigned int, std::less<TObjectType> > _TObjectTypeMap;
+    typedef std::map<TObjectType, u32, std::less<TObjectType> > _TObjectTypeMap;
 
     // One entry per distinct object type, counting the objects that use it.
     static _TObjectTypeMap _s_objectTypeMap;

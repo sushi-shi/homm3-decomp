@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "Smocze dziedzictwo"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "W minionych stuleciach Smoki rządziły tym królestwem. Czy  ta historia się powtórzy (oczywiście z twoją pomocą)?"
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "Więzień: Kleryk Rion. Skazany za: Zbyt dużo Śrutututu. Wyrok: Dożywocie."
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "Więzienne psy strażnicze atakują!"
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "Ratujesz starszego człowieka przeganiając małą Wiwernę. On w ramach podziękowania wręcza ci kilka przedmiotów ze swojej chaty."
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "Atakują cię Żywiołaki Ziemi i Ognia."
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "Posłaniec od byłego Smoczego władcy przekazuje ci wiadomość, jeśli dostarczysz mu 25 czarnych smoków, to pomoże ci w walce z twoimi wrogami. Zgadzasz się, ale kiedy posłaniec odjeżdża, zaczynasz się zastanawiać kto właściwie zostanie władcą, kiedy wszyscy Lordowie zostaną  już pokonani."
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "Smoczy Lordowie przysyłają ci 1000 sztuk złota, aby wspomóc twoją (ich) sprawę."

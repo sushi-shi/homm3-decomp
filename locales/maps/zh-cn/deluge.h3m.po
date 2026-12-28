@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "洪水滔天"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "几个月以来暴雨成灾。洪水冲毁了你的大片土地，把整个王国弄得四分五裂。其中两个地区的暴民趁机宣布独立，并要推翻你的统治。他们真是胆大包天，一定会为自己愚蠢的行为付出代价。你必须收复失地，并好好教训一下这帮家伙。"
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "几个月以来瓢泼大雨不停地冲刷着这片土地。洪水把全国冲得四分五裂。其中两个地区的暴民趁机宣布独立，而且他们野心勃勃，竟要夺取你的整个王国。你只有把他们彻底消灭，才能平息这场暴乱。"
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "由于洪水滔天，你城堡周围已经是一片泽国。而且暴风雨还摧毁了码头和所有的战舰。为了尽快平息暴乱，你必须立即找到合适的交通工具，火速赶往暴乱地区。"
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "忙活了一个星期，你还是没有找到前往暴乱地区的办法。你简直绝望了。唯一的希望只能寄托在侦察兵身上。你把他们全部派了出去，然后焦急地等待他们的回音。"
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "看来幸运女神对你确实非常眷顾。侦察兵终于带来一个好消息。洪水尽管猖狂，却无法进入地下城。因此地下城的通道是可以到达暴乱地区的唯一途径。你马上集合队伍，向地下城的入口火速赶去。"

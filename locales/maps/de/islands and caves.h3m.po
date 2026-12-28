@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "Inseln und Höhlen"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "Ihr besitzt eine Insel, genau wie drei Eurer Rivalen.  Der König hat den Gebrauch von Booten schon vor langer Zeit verboten, um Euch vor Ärger zu bewahren, aber Ihr habt vor kurzem ein Höhlensystem entdeckt, welches die Inseln miteinander verbindet. Sammelt Eure Truppen und vernichtet Eure Rivalen!"
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "Vier feindliche Gruppierungen drohten vor Generationen, das gesamte Königreich ins Chaos zu stürzen.  Der König verbannte die vier Anführer und ihr Gefolge auf eine Inselkette und verbot den Gebrauch von Booten, um sie und ihre Nachfahren vor Ärger zu bewahren."
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "Der König jedoch wußte nicht, daß die Inseln durch eine Reihe von unterirdischen Tunneln und Höhlen verbunden sind, die den Zugang zu fast allen Inseln der Gegend ermöglichen!  Wenigstens habt Ihr jetzt die Gelegenheit, die Fehde zu beenden, die Eure Vorfahren vor so langer Zeit begonnen hatten!"

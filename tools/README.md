@@ -22,9 +22,8 @@ game's C++ parsers or sharing their pointer arithmetic.
 ## Build and test
 
 `homm3-rmg-data` extracts its tables from the C++ sources in `src/` at build
-time, so every command runs in `nix develop`. The shell supplies Rust, Clang's
-Python bindings and the VC6 SP3 headers (`HOMM3_MSVC_DIR`). From the
-repository root:
+time. Run these commands from the repository root in `nix develop`. The shell
+supplies Rust, Clang's Python bindings and the C++17 headers used by the game.
 
 ```sh
 cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
@@ -37,4 +36,4 @@ Tests that need a game installation or native checkpoints read their paths
 from environment variables (`HOMM3_RMG_DATA`, `HOMM3_RMG_ORACLE` and others).
 Without them they are ignored or skip; `-- --ignored` runs the ignored ones
 once the variables are set. The extraction's own Python contracts run with
-`python -m unittest discover -s tools/homm3-rmg-data -p 'test_*.py'`.
+`"$HOMM3_PYTHON" -B -m unittest discover -s tools/homm3-rmg-data -p 'test_*.py'`.

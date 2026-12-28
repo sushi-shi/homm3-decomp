@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyalties.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:201e9d75aafb709a"
+msgstr "分裂"
+
+msgctxt "map.description"
+msgid "fnv:baf24894402b5513"
+msgstr "以往友好的地面居民已经互相宣战，战争也波及到地下领主。你要占领敌人所有的城堡去夺取胜利。"
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "半兽人的威苏村，不欢迎精灵。"
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "欢迎你来到阿奇的大耳怪别墅。"
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "一群食人魔正围着一堆金子乱转，你想和他们打一仗得到这些金子吗？"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "一小支矮人部队看起来正守卫着这些金子，你想攻击他们吗？"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "洞穴人澡堂......请勿大声喧哗！"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "盗贼从树后面跳出来并发起了攻击。"
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "矮人们监护着这堆金子，你想打一仗得到金子吗？"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "欢迎你来到位于德维斯的矮人别墅。"
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "愤怒的矮人从坑道里跳出来发起攻击。"
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "矮人的金矿，不许进入。"
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "部署好你的力量，粉碎敌人的进攻，但是要提醒你----当心敌人通过地道偷袭！"

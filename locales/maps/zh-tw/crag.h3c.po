@@ -1,0 +1,446 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crag.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6cd5b26462e69134"
+msgstr "大混戰"
+
+msgctxt "campaign.description"
+msgid "fnv:52bacfa0c1273ff0"
+msgstr "克雷海克最近才來到伊拉西亞從事冒險，他遇到了一位名叫山德羅的年輕巫師，他雇用克雷海克找尋詛咒護甲的四個組件，這樣子他才能摧毀這項被詛咒的神器。事成之後必有重賞。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:8e213c631cbb6b38"
+msgstr "亞凡奈爾的這個岐嶇地區數百年來都是許多野蠻人的家鄉（可能是因為距離克魯洛德）很近的緣故。許多伊拉西亞人嘗試在此處定居都未果，因為環境實在太過惡劣，又會遭到野蠻人的劫掠，不過此地還是有一兩個城鎮。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3324b3892bc9aead"
+msgstr "巫師山德羅看到我在酒吧中隻身擺平一大票的小惡鬼，便邀請我過去，他要我幫他找一頂名為骷髏頭盔的神器。我可能得要把某人的頭骨打碎才能拿到那個東西，聽起來就蠻好玩的！"
+
+msgctxt "scenario.2.region"
+msgid "fnv:24f1369562e3fc03"
+msgstr "亞凡奈爾的這個區域原本是野蠻人氏族的家鄉，但是這裡繁茂的原野和森林（其中只有一小部份是沼澤）吸引了許多外地人來此地居。這些外地人必須不時抵禦野蠻人的劫掠和盜匪的攻擊，因此他們自己組成了一支不屬伊拉西亞正規部隊的民兵。任何非伊拉西亞人進入此區域時都得要小心。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:469bdfff70166cb6"
+msgstr "我回到酒館中，把這具難看得要死的頭盔拿給山德羅。現在他要我從一個死亡騎士手中搶回一把劍，這個全副武裝的死人是躲在一個沼澤中，所以我得先穿越數哩長如糞坑般的區域，才能從那冰冷腐爛的手中奪下那把劍！"
+
+msgctxt "scenario.3.region"
+msgid "fnv:67286044fe52dc40"
+msgstr "一小群自稱「黑手」的降巫師住在這個亞凡奈爾區域中，伊拉西亞人還沒有和他們打過交道，因為這裡是個偏遠的沼澤區，不值得浪費兵力到這裡和他們作戰。據說他們奉某種不死生物為神，並使其與世隔絕。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:bdf247d19715c9b4"
+msgstr "我拿到山德羅的那把詛咒之劍了，現在他叫我再去和更多的降巫師作戰，以獲得某種以人骨製成的護甲。哈！我會用他們的骨頭來做這副護甲的。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:37de42b121091ba7"
+msgstr "亞凡奈爾區域內有另一批降巫師，他們賄賂了一小批伊拉西亞民兵。那群自稱「死亡之手」的降巫師並沒有惹事生非，而伊拉西亞人還不知道他們的部隊已被賄賂，就這樣子雙方維持此種關係已達數十年之久。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:7a50a8553affb8d5"
+msgstr "我已經給了他那把死亡騎士之劍了，山德羅叫我再去多殺幾隻降巫師以獲得一面盾牌。又要再和更多噁心的不死生物作戰了！這個一點都不好玩。噁！至少忙完這件事後就可以找那個混蛋巫師要錢了。"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:58c56b11521ea617"
+msgstr "我中計了！那個混蛋巫師帶著神器沒有付錢就跑了！下次再讓我遇到山德羅，我一定要把他先肢解然後斷頭！可恨啊！！！"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d2be6c5b13fc4acd"
+msgstr "打碎頭骨"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:c7f190b2f6edfd06"
+msgstr "克雷海克必須從野蠻人巴申手中搶到山德羅所要的第一項神器，骷髏頭盔，才能贏得這個場景的勝利。但是如果克雷海克失敗了，便輸掉了整個場景。克雷海克最多只能升到第 10 級，但是他的經驗點數、技能、以及法術可被帶到下一個場景。"
+
+msgctxt "scenario.1.player.1.start.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr "葛尼森"
+
+msgctxt "scenario.1.player.1.hero.97.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr "葛尼森"
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.start.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.hero.101.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.53.12.0.guard.proposal"
+msgid "fnv:6901741358f69c09"
+msgstr "一小隊的野蠻人守衛表示，如果你把騷擾此區域的巨魔清除掉，他們就讓你過去。有些野蠻人透露說這些巨魔可能躲藏在地底下。"
+
+msgctxt "scenario.1.object.53.12.0.guard.progress"
+msgid "fnv:8881da81bf78d7f6"
+msgstr "野蠻人部隊仍然不讓你過去，因為你還沒有把中央地底區的巨魔清除掉。"
+
+msgctxt "scenario.1.object.53.12.0.guard.completion"
+msgid "fnv:8c358b026fa71e60"
+msgstr "你蕩平中央地底區的巨魔的消息很快便傳開來了，你要通過嗎？"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.55.28.0.name"
+msgid "fnv:73c115978436d097"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.69.4.0.hero.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.27.33.0.monster.message"
+msgid "fnv:d82558abe66c27b9"
+msgstr "「你快走吧，底下的巨魔老大不想見到任何人。」"
+
+msgctxt "scenario.1.object.54.12.0.event.message"
+msgid "fnv:d1abef93c2f6e490"
+msgstr ""
+"來自巴申的訊息：「我知道你想從我這裡拿走骷髏頭盔，但是我不會不戰而屈的。這是我的家族的傳家之寶，如果你想要拿走它，你得從我冰冷死亡的手中奪走。」 \n"
+"\n"
+"當你把骷髏撕開時，你想起來山德羅說過是巴申找到這具頭盔的。你聳聳肩，巴申是條騙人的毒蛇。你該去把它的舌頭割下了。"
+
+msgctxt "scenario.1.object.34.49.0.guard.proposal"
+msgid "fnv:f9feb61beab1539d"
+msgstr "一位老巫師宣稱他的小屋可通往巴申的所在地，他向你索取 2000 黃金的過路費。"
+
+msgctxt "scenario.1.object.34.49.0.guard.progress"
+msgid "fnv:e8f10da8f7de974e"
+msgstr "由於你身上並沒有 2000 黃金，這位貪心的巫師就不讓你進入小屋。"
+
+msgctxt "scenario.1.object.34.49.0.guard.completion"
+msgid "fnv:697658ea83975cd3"
+msgstr "這個老巫師一直盯著你腰帶上繫著的裝滿黃金的錢包，只要你支付 2000 黃金，他便答應讓你進入他的小屋。你要付這筆錢嗎？"
+
+msgctxt "scenario.1.object.54.29.0.sign.text"
+msgid "fnv:e10cb94579356508"
+msgstr "提明特城，只准伊拉西亞公民進入。"
+
+msgctxt "scenario.1.object.50.66.0.hero.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr "葛尼森"
+
+msgctxt "scenario.1.object.50.66.0.event.message"
+msgid "fnv:c1e57a1cdc44ac1f"
+msgstr "一位騎在馬上的年輕野蠻人喊道：「我是野蠻人葛尼森，在此宣佈你不能再往裡面前進，回頭去吧，否則就準備領死！」"
+
+msgctxt "scenario.1.object.35.28.1.monster.message"
+msgid "fnv:dfde9b8d26a303fc"
+msgstr "巨魔大喊道：「滾出我的房子！」"
+
+msgctxt "scenario.1.object.27.33.1.event.message"
+msgid "fnv:1f33f1f9052d0619"
+msgstr "由四處散佈的骨骸來看，這裡無疑是巨魔的巢穴。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:52a48830985a2abe"
+msgstr ""
+"「你看起來很適合接下我的一連串工作，海克先生，」山德羅說道，他是一個頭髮整齊，眼睛如珠的人，正坐在風尾酒館中。他看著你那標準的野蠻人健壯身材頻頻點頭。\n"
+"\n"
+"「我是克雷海克，」你咆哮道，「別人都說你很聰明，結果你連我的名字都不會講！」\n"
+"\n"
+"「我在找某個邪惡的人所做的四件東西，分開來的話這些東西只值幾文錢。但只要合在一起，他們就能組合成一件偉大的武器，而我非常渴望這項武器。」\n"
+"\n"
+"你對著那個弱小的魔法師吐出一塊雞骨。「我為甚麼要幫你？」\n"
+"\n"
+"山德羅瞇了瞇眼睛。「如果你幫我找到這些東西，我不只會給你50萬黃金和一小塊土地，而且只要我把他們組合起來，我就能摧毀詛咒護甲，這是一個無法言喻的威力強大的邪惡神器。現在你有興趣了嗎？」\n"
+"\n"
+"你搔著你的頭，陷入一片沉思毀掉一切事物─尤其是一個邪惡的魔法物品─似乎頗符合你的野蠻人性格。「你知道這四樣東西的下落嗎？」 \n"
+"\n"
+"「是的，我知道，在這裡。」山得羅交給你一小張地圖。「這裡是野蠻人巴申的居所，他是一個非常邪惡的人，他發現了我要找的第一件東西，那東西叫做骷髏頭盔。現在我要警告你，不要相信他所說的任何話。雖然他跟你一樣是個野蠻人，但是他並沒有任何的榮譽感，像條毒蛇一樣。此外該區域內也有許多野蠻人盜匪會試圖阻止你，這當然是樁非常危險的差事，你願意接受我的工作嗎？」\n"
+"\n"
+"你突然間跳起來，抓起你的戰斧，然後把它深深砍入桌子中，離山德羅的手只有幾英吋距離。「我一定會辦到的！但是如果你騙我，巫師，我保證會活剝你的皮。」"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:a8c4626354e3f113"
+msgstr "當你進入亞凡奈爾區域時，你決定自己先建立一座要塞，最快的方法就是從此區域的野蠻人盜匪手中搶下一座城鎮。事成之後，剩下來的事便是把這個叫巴申的揪出來，然後拿到頭盔了。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:55eaf3ee8ea92a1e"
+msgstr "情報指出巴申已經和此區域的野蠻人盜匪結盟了，此外，東北方也發現了一座伊拉西亞村落。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fad0fb7fdee0ccd3"
+msgstr "黑綿羊"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:42d1a149af510683"
+msgstr "克雷海克必須從馬哲斯手中搶到死亡騎士的黑劍，才能贏得這個場景的勝利。但是如果克雷海克失敗了，便輸掉了整個場景。克雷海克最多只能升到第 15 級，但是他的經驗點數、技能、以及法術可被帶到下一個場景。"
+
+msgctxt "scenario.2.player.1.hero.65.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr "馬哲斯"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.39.44.0.name"
+msgid "fnv:45f4825f4cb898dc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.57.58.0.name"
+msgid "fnv:b6ac386a80f53d97"
+msgstr ""
+
+msgctxt "scenario.2.object.15.68.0.event.message"
+msgid "fnv:784a569051bbf4a3"
+msgstr "從沼澤地跑出一群蜥蜴人攻擊你！"
+
+msgctxt "scenario.2.object.5.69.0.sign.text"
+msgid "fnv:385df0541adb5f50"
+msgstr "禁止進入坑道，否則將嚐到死亡的痛苦滋味。馬哲斯"
+
+msgctxt "scenario.2.object.64.9.0.event.message"
+msgid "fnv:1f430b27b7f33956"
+msgstr "要塞的領導者和他的族人騎馬出來迎接你，當你緊緊擁抱你的野蠻人盟友時，你注意到他的雙眼看起來空空洞洞的，雖然他說了許多山德羅的好話，但是你仍覺得納悶，那個弱小的巫師到底是如何說服這個粗壯的野蠻人來協助你。"
+
+msgctxt "scenario.2.object.19.19.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "這些土地屬於劍騎士，如果你未獲得許可進入，請回！"
+
+msgctxt "scenario.2.object.49.36.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "這些土地屬於劍騎士，如果你未獲得許可進入，請回！"
+
+msgctxt "scenario.2.object.15.19.0.event.message"
+msgid "fnv:00b69027d8c956a2"
+msgstr "在樹林下的草叢中出現一群鬥士，小心翼翼地打量著你，「你有通行證嗎？」他們的隊長問道，你亮出你的斧頭宣告著：「這就是我的通行證！」隊長聽到你這麼說之後，馬上命令他的戰士攻擊你。"
+
+msgctxt "scenario.2.object.46.39.0.event.message"
+msgid "fnv:f3312eff2ba8d973"
+msgstr "在樹林下的草叢中出現一群鬥士，小心翼翼地打量著你，「你有通行證嗎？」他們的隊長問道，「通行證？」你笑著說，「我不需要什麼臭通行證！」隊長聽到你這麼說之後，馬上命令他的戰士攻擊你。"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.13.32.0.name"
+msgid "fnv:afc766dce3328b70"
+msgstr ""
+
+msgctxt "scenario.2.object.11.61.1.hero.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr "馬哲斯"
+
+msgctxt "scenario.2.object.11.61.1.hero.biography"
+msgid "fnv:a6b5612786e6509a"
+msgstr "馬哲斯曾經是一位劍騎士，繼承了一把受詛咒的劍，因此變成一個死亡騎士，除了死亡之外，沒有任何方法可以解決他的痛苦。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:3e61b0cd0fbf11ef"
+msgstr ""
+"「啊！你帶來了我所要的骷髏頭盔了，海克先生，」山德羅在風尾酒館驚呼道。\n"
+"\n"
+"「叫我克雷海克，我告訴過你了，而且你知道巴申跟我說什麼嗎？他說這頂頭盔是他的，歸他和他的家族所有。」 \n"
+" 「你看，我不是警告過你，他會為了保護一個小物品而撒謊的？ 他還敢自稱野蠻人！ 這個膽小鬼根本不知羞恥，希望他將來不得好死。」\n"
+"\n"
+"你從未聽過一個巫師說話會如此殘忍，當山德羅繼續往下說時，你不禁皺起眉來。  「我所需的第二項神器是死亡騎士的黑劍，一位名叫馬哲斯的死亡騎士從一位偉大英雄的墳墓中盜走了這把劍，希望你不用費太多力氣就能找到這個傢伙，他住在沼澤區，此區的地形非常不同於你們野蠻人喜愛的岩石山地形，更糟的是馬哲斯在這個地區裡有不少盟友努力在保護他。」\n"
+"\n"
+"你站起身來，握住你的戰斧說道：「不用擔心，我會踏遍那片如糞土般的地區，殺他一大群蜥蜴人，為那位墳墓遭到褻瀆的戰士復仇。」  「你離去之前還有一件事交代，在此區我也有盟友，我認識其中一個野蠻人城鎮的領導者，他答應讓你使用他的城鎮作為你的要塞。」\n"
+"你第一次帶著些許敬意注視著山德羅，這個巫師居然能贏得一位野蠻人的信任，還是一座要塞的領導者呢！還不賴嘛！  「那麼，我不要浪費時間了，山德羅，這就出發前去尋找一把能夠與你的頭盔匹配的劍，」你邊走向門口邊說道。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:cab2f0f569beda41"
+msgstr "斥候回報在這個地區有三座城堡，聽說馬哲斯就是躲在其中一座城堡接受保護，這座城堡是由一個名叫劍騎士的教團所統治的，奇怪的是為何人類騎士會保護死亡騎士呢？你搖了搖頭，思考太傷大腦了。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:067f3bc6f24a34e7"
+msgstr "斥候又回報另一樁謠言，據稱馬哲斯從前是一位劍騎士，繼承了這把黑劍，但是這把受詛咒的劍扭曲了他的靈魂，讓他變成死亡騎士。這可以解釋為何人類騎士要保護他，然而這又與山德羅講述馬哲斯是從一位戰士墳墓盜走這把劍的故事有所出入，這個謠言最多也只有部分是事實吧！"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e577b2bff2d077c1"
+msgstr "手中的牢籠"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:8af5f9cdfe385db5"
+msgstr "克雷海克必須從那些出沒於菲利斯沼澤地的死亡法師手中拿取力量肋骨獸籠，才能贏得這個場景的勝利。但是如果克雷海克失敗了，便輸掉了整個場景。克雷海克最多只能升到第 20 級，但是他的經驗點數、技能、以及法術可被帶到下一個場景。"
+
+msgctxt "scenario.3.town.55.56.0.event.1.message"
+msgid "fnv:becbc8b1fe31d481"
+msgstr "這些錢是由狂熱的跟隨者捐獻的。"
+
+msgctxt "scenario.3.town.11.13.0.event.1.message"
+msgid "fnv:d45f1dc6d1c3a47d"
+msgstr "附近一個大的惡鬼部落派遣他們的戰士進貢給他們的野蠻人盟友，以答謝他們幫他們抵抗兇猛的食人巨魔部落。"
+
+msgctxt "scenario.3.object.5.29.0.sign.text"
+msgid "fnv:b6978423f858ce45"
+msgstr ""
+"金礦─北方\n"
+"\n"
+"帳蓬─南方"
+
+msgctxt "scenario.3.object.9.22.0.sign.text"
+msgid "fnv:26f57f03d394ffad"
+msgstr ""
+"淺藍色─日落 \n"
+"\n"
+"深藍色─日出"
+
+msgctxt "scenario.3.object.5.5.0.resource.message"
+msgid "fnv:994d09c792ace348"
+msgstr "你在山的旁邊找到一條豐富的金礦礦脈。"
+
+msgctxt "scenario.3.object.27.59.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "木乃伊發出噓聲：「沒有人可以騷擾我們的墳墓。」"
+
+msgctxt "scenario.3.object.15.61.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "木乃伊發出噓聲：「沒有人可以騷擾我們的墳墓。」"
+
+msgctxt "scenario.3.object.53.61.0.event.message"
+msgid "fnv:5d66edc8b79bf0c3"
+msgstr "看樣子這群自稱「黑手」降巫師被擋在自己的主堡裡了！或許你稍後再來處理這些膽小鬼，現在你可以繼續尋找肋骨獸籠了。"
+
+msgctxt "scenario.3.object.69.68.0.monster.message"
+msgid "fnv:f7b39c056be6b6da"
+msgstr "當這些死亡法師攻擊的時候，你注意到其中一個法師所穿的護甲看起來好像是用人的肋骨製成的。"
+
+msgctxt "scenario.3.object.59.35.0.sign.text"
+msgid "fnv:a943cf9b134eb491"
+msgstr "向南通往菲利斯沼澤地─當心，那是由黑手所擁有的，他們不喜歡擅闖者。"
+
+msgctxt "scenario.3.object.18.64.0.sign.text"
+msgid "fnv:bef6584523e78393"
+msgstr "向東通往菲利斯沼澤地─當心，那是由黑手所擁有的，他們不喜歡擅闖者。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:23f7e563604ae445"
+msgstr ""
+"「好極了！我看你又再次成功了，海克先生！」山德羅回到風尾酒館說道。 \n"
+"\n"
+"「是克雷海克，」你咕噥著說。「那個討厭的死亡騎士馬哲斯現在真的成了一個死亡的騎士了。」\n"
+"\n"
+"「現在，我所需要的第三項神器是力量肋骨獸籠，目前由菲利斯沼澤地某處的降巫師所有。」他遞給你一張地圖，「這個肋骨獸籠本來安全地放在一處避難所中，但是這些降巫師知道它對我的研究非常重要，所以就放火燒了避難所，並偷走了肋骨獸籠。他們一定會盡其所能地阻止你得到它的。」\n"
+"\n"
+"「又要跟不死生物戰鬥嗎？我真不喜歡他們的味道，臭死人了。」   你邊看著地圖邊皺著眉。\n"
+"\n"
+"山德羅拿出一個袋子，稍微打開袋口，露出裡面的黃金和寶石，「想想看我承諾給你的報酬，以及一旦你獲得全部四項神器，即可替安洛斯剷除壞人。」\n"
+"\n"
+"你想了一會兒，慢慢地點頭表示同意。　終究，這些降巫師確實燒毀了一個英雄理應覺得安全的地方，他們應該要對自己所幹下的壞事付出代價。然而，替這個巫師作戰已經不再如你所預期的有趣了，山德羅逼你想太多了。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:eace8fbf9c1e662a"
+msgstr "當你進入山德羅在地圖上標示的地區時，你的第一個想法就是興建一座要塞，這個巫師在此區中顯然沒有任何野蠻人朋友願意將他們的房子借給你，但是，很幸運地，你的斥候回報附近有一座有人佔用的要塞..."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e881ecce69a35e9d"
+msgstr "你命令一位斥候傳話給這些降巫師：「放棄力量肋骨獸籠，否則克雷海克一定如同你們燒毀避難所一樣，把你們的老骨頭搗成灰。」傳令員快步離去，很快就消失於叢林中。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:26afe1f27eb56423"
+msgstr "你的傳令員回來了，他全身瘀腫、淌著血，還殘廢了，只是還活著...勉強活著。他一瘸一拐地走向你，交給你一張紙條，上面寫著：「海克先生，我們不知道避難所的事，但是我們確定一件事，那就是你死定了，只是你自己不知道罷了！」你將紙條捏碎，非常生氣地指出你的名字叫克雷，不是「先生」。當你將那張碎紙條塞回傳令員手中時，那隻手掉到地面上，他已經變成僵屍了，你快速地舉起斧頭一揮，他的頭馬上落地。可惡的降巫師！你恨死他們了！"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:f274a3b3134f7eb2"
+msgstr "盜墓者"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:f74dde079162304a"
+msgstr "克雷海克必須從「死亡之手」法師教團手中奪取死者之盾，才能贏得這個場景的勝利。但是如果克雷海克失敗了，便輸掉了整個場景。克雷海克最多只能升到第 25 級，但是他的經驗點數、技能、以及法術可被帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.67.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+msgctxt "scenario.4.object.55.62.0.guard.proposal"
+msgid "fnv:0516a57b1686a869"
+msgstr "一個穿著黑色長袍的骨架人物說話了：「卡那斯曾經嘗試要褻瀆你前方的墓地，他現在躲起來，但是只有擊敗他，我才能讓你通過。」"
+
+msgctxt "scenario.4.object.55.62.0.guard.progress"
+msgid "fnv:e5f8455600aebff4"
+msgstr "這個骨架人物知道卡那斯並沒有死，所以不會讓你通過。"
+
+msgctxt "scenario.4.object.55.62.0.guard.completion"
+msgid "fnv:7fdff70c1d1c9c96"
+msgstr "現在你已經擊敗卡那斯，他的罪連同你的都一起被赦免了，你想要通過嗎？"
+
+msgctxt "scenario.4.town.12.10.0.event.1.message"
+msgid "fnv:6b7aa332f541326c"
+msgstr "由城堡隊長和他的外籍傭兵所舉辦的一場激烈的徵兵活動產生許多成果。"
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.69.70.0.hero.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.35.15.0.prison.name"
+msgid "fnv:2f280ccd5811f80a"
+msgstr ""
+
+msgctxt "scenario.4.object.35.15.0.prison.biography"
+msgid "fnv:09b3df47cd3c4399"
+msgstr "斯雷胥是克雷海克回到安洛斯的老酒友，他為了躲避保安官對他質詢有關他與一些農民的爭吵事件而來到伊拉西亞，然而，剛抵達伊拉西亞，他很快就因為在牌桌上作弊而遭到逮捕。"
+
+msgctxt "scenario.4.object.23.25.0.event.message"
+msgid "fnv:d3814b04b9a849bf"
+msgstr "從外觀來看，這座城鎮已經遭到不死生物的佔領，斥候建議你要提高警覺─還有數量相當可觀的軍隊在支援你─小心進入。"
+
+msgctxt "scenario.4.object.56.62.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "埋在此處的死人鬼魂爬起來攻擊你！"
+
+msgctxt "scenario.4.object.50.62.0.event.message"
+msgid "fnv:01243dcf804a630e"
+msgstr "「當心！」一名造船工人告訴你，看得出來在發抖。「我在島上看過不死生物會從暗地裡突然竄出來。」你丟了一些銅板給他，感謝他的警告。"
+
+msgctxt "scenario.4.object.33.15.0.sign.text"
+msgid "fnv:798345168a12af9b"
+msgstr "安洛斯監獄 #520。  目前的囚犯：斯雷胥。"
+
+msgctxt "scenario.4.object.54.58.0.sign.text"
+msgid "fnv:41d33268c82269ae"
+msgstr "死亡可能埋伏等待著，死亡也可能飛過，但是在消逝的永恆裡，甚至死亡也會死亡。歡迎來到死亡之手墓地。"
+
+msgctxt "scenario.4.object.34.16.0.monster.message"
+msgid "fnv:d3e89b1bc9b39c36"
+msgstr "看樣子這些吸血鬼已殺掉了正規守衛，現在正渴望地看著囚犯。"
+
+msgctxt "scenario.4.object.19.25.0.event.message"
+msgid "fnv:1ffe23e52448306d"
+msgstr "通往東方的道路消失在一堆雜草與枯骨中。"
+
+msgctxt "scenario.4.object.51.55.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "埋在此處的死人鬼魂爬起來攻擊你！"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:0ff322edb5ab0d54"
+msgstr ""
+"「你拿到肋骨獸籠啦！做得好極了，海克先生！」山德羅回到風尾酒館說道。\n"
+"\n"
+"「克雷海克」，你不耐煩地糾正巫師。\n"
+"\n"
+" 「現在輪到我所需要的最後一項神器了。」　山德羅拿出一張地圖，指著一個地區。 「為了最後一個任務，我召募了一些以前的伊拉西亞國民兵來協助你，現在他們已經是外籍傭兵了，且已擁有一座城堡，可以作為你的作戰基地。你會需要他們的協助，因為最後一項神器死者之盾，落在一個自稱為「死亡之手」的降巫師教團手中。他們是從一位專門屠殺吸血鬼的鬥士身上取到這面盾牌的，就在他向這群死亡法師挑戰時，他終於遇到對手了。」\n"
+"\n"
+"「不要又是不死生物了！」你抱怨著。\n"
+"\n"
+"「只要想想你完成任務就能得到的酬勞，只要你幫我把盾牌帶回來，你不但會變成有錢人，而且你又再次為伊拉西亞做件善事。」山德羅提醒你，「最後切記，就像你之前所交戰的其他人一樣，這些降巫師也會對你撒謊，不要聽他們胡說。」\n"
+"\n"
+"然而，當你離開酒館時，你回憶起所有你在執行山德羅任務時所聽到的謊言，或許在交出最後一項神器之前，你應該先收取酬勞。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:664e966c6ee55c78"
+msgstr ""
+"當你接近山德羅在地圖上所指示的城堡時，城堡隊長騎馬出來迎接你，「哈囉！山德羅已經通知我們你即將到來的消息，我們會完全配合你。」\n"
+"「很好，告訴我你們所知道的任務內容，我們快點騎，然後我想要弄清楚前方有什麼。」\n"
+"這個外籍傭兵隊長點頭示意，並告訴你有關南方降巫師的事。就如這個教團的名稱「死亡之手」，這群降巫師一向保持沉默，然而，就在山德羅僱用這個隊長之後不久，這群降巫師變得騷動不安，開始送不死生物到北方來。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:c1cbf85540ad203c"
+msgstr "一封來自「死亡之手」的信上說道：「我們知道你是由我們的一位老朋友派來的，也知道你在找什麼，警告你這面死者之盾是我們的遺物，成為我們墓地的一部分已經有好多年了，我們已經全體動員要阻止你，也會不惜任何代價繼續這麼做的。」又是一大篇謊言，你一邊撕掉卷軸，一邊這樣想著，但是仍然存疑著，山德羅是否才是不能讓人信任的人？"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:7b03d91799e732ab"
+msgstr "山德羅送黃金來支助你的任務所需費用。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:6822d1b9e8382adb"
+msgstr "斥候回報死亡之手已經很有效地築柵防禦，他們這種怯懦的表現十足惹腦了你，只是你決定尋獲盾牌的任務比攻進降巫師的城堡更為重要。"

@@ -1,94 +1,69 @@
 // The new campaign dialog.
-#include "CampaignEditor/stdafx.h"
-
-#include "va.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/CampaignVersion.h"
 #include "CampaignEditor/NewCampaignDlg.h"
 
-TNewCampaignDlg::TNewCampaignDlg(CWnd* pParent, int version, int type)
-    : CDialog(TNewCampaignDlg::IDD, pParent), _m_version(version), _m_type(type)
+TNewCampaignDlg::TNewCampaignDlg(i32 version, i32 type)
+    : Dialog(TNewCampaignDlg::IDD), _m_versionRadio(-1), _m_version(version), _m_type(type)
 {
-    _m_versionRadio = -1;
+    bindRadio(IDC_ARMAGEDDONS_BLADE_RADIO, _m_versionRadio);
+    onDoubleClick(IDC_MAP_LIST, &TNewCampaignDlg::OnDblclkMapList);
+    onClick(IDC_ARMAGEDDONS_BLADE_RADIO, &TNewCampaignDlg::OnVersionRadio);
+    onClick(IDC_SHADOW_OF_DEATH_RADIO, &TNewCampaignDlg::OnVersionRadio);
 }
 
-void TNewCampaignDlg::DoDataExchange(CDataExchange* pDX)
+void TNewCampaignDlg::onInit()
 {
-    DDX_Control(pDX, IDC_MAP_LIST, _m_mapList);
-    DDX_Radio(pDX, IDC_ARMAGEDDONS_BLADE_RADIO, _m_versionRadio);
-}
-
-BEGIN_MESSAGE_MAP(TNewCampaignDlg, CDialog)
-    ON_LBN_DBLCLK(IDC_MAP_LIST, OnDblclkMapList)
-    ON_WM_CREATE()
-    ON_BN_CLICKED(IDC_ARMAGEDDONS_BLADE_RADIO, OnVersionRadio)
-    ON_BN_CLICKED(IDC_SHADOW_OF_DEATH_RADIO, OnVersionRadio)
-END_MESSAGE_MAP()
-
-int TNewCampaignDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(SNewCampaignDlgText::kCaptionStr);
-    return 0;
-}
-
-BOOL TNewCampaignDlg::OnInitDialog()
-{
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_NEW_CAMPAIGN_MAP_STATIC)->SetWindowText(SNewCampaignDlgText::kMapStaticStr);
-    GetDlgItem(IDC_VERSION_GROUP)->SetWindowText(SNewCampaignDlgText::kVersionGroupStr);
-    GetDlgItem(IDC_ARMAGEDDONS_BLADE_RADIO)->SetWindowText(SNewCampaignDlgText::kABVersionButtonStr);
-    GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SNewCampaignDlgText::kSoDVersionButtonStr);
+    setText(SNewCampaignDlgText::kCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_NEW_CAMPAIGN_MAP_STATIC).setText(SNewCampaignDlgText::kMapStaticStr);
+    control(IDC_VERSION_GROUP).setText(SNewCampaignDlgText::kVersionGroupStr);
+    control(IDC_ARMAGEDDONS_BLADE_RADIO).setText(SNewCampaignDlgText::kABVersionButtonStr);
+    control(IDC_SHADOW_OF_DEATH_RADIO).setText(SNewCampaignDlgText::kSoDVersionButtonStr);
     _m_versionRadio = _m_version - kFirstRadioCampaignVersion;
-    CDialog::OnInitDialog();
-    int numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
-                                                                    : kNumArmageddonsBladeCampaigns;
-    for (int campaign = 0; campaign < numCampaigns; campaign++) {
+    Dialog::onInit();
+    i32 numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
+                                                                   : kNumArmageddonsBladeCampaigns;
+    for (i32 campaign = 0; campaign < numCampaigns; campaign++) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0)
-            _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
+            _m_mapList.setItemData(_m_mapList.add(akCampaignMapTraits[campaign].m_name), campaign);
     }
-    int item;
-    for (item = 0; _m_mapList.GetItemData(item) != _m_type; item++)
-        ;
-    _m_mapList.SetCurSel(item);
-    return TRUE;
+    _m_mapList.select(_m_mapList.itemWith(_m_type));
 }
 
-void TNewCampaignDlg::OnOK()
+void TNewCampaignDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_version = _m_versionRadio + kFirstRadioCampaignVersion;
-    _m_type = _m_mapList.GetItemData(_m_mapList.GetCurSel());
+    _m_type = _m_mapList.itemData(_m_mapList.selected());
 }
 
 void TNewCampaignDlg::OnDblclkMapList()
 {
-    OnOK();
+    onOK();
 }
 
 void TNewCampaignDlg::OnVersionRadio()
 {
-    UpdateData(TRUE);
+    takeValues();
     if (_m_versionRadio + kFirstRadioCampaignVersion == eCampaignVersionArmageddonsBlade) {
         if (_m_version == eCampaignVersionShadowOfDeath) {
-            for (int item = _m_mapList.GetCount(); item > 0;) {
+            for (i32 item = _m_mapList.count(); item > 0;) {
                 --item;
-                int campaign = _m_mapList.GetItemData(item);
+                i32 campaign = _m_mapList.itemData(item);
                 if (campaign >= kNumArmageddonsBladeCampaigns)
-                    _m_mapList.DeleteString(item);
+                    _m_mapList.removeItem(item);
             }
-            if (_m_mapList.GetCurSel() == LB_ERR)
-                _m_mapList.SetCurSel(0);
+            if (_m_mapList.selected() == -1)
+                _m_mapList.select(0);
             _m_version = eCampaignVersionArmageddonsBlade;
         }
     } else if (_m_version == eCampaignVersionArmageddonsBlade) {
-        for (int campaign = kNumArmageddonsBladeCampaigns; campaign < kNumShadowOfDeathCampaigns; campaign++) {
+        for (i32 campaign = kNumArmageddonsBladeCampaigns; campaign < kNumShadowOfDeathCampaigns; campaign++) {
             if (akCampaignMapTraits[campaign].m_numRegions > 0)
-                _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
+                _m_mapList.setItemData(_m_mapList.add(akCampaignMapTraits[campaign].m_name), campaign);
         }
         _m_version = eCampaignVersionShadowOfDeath;
     }

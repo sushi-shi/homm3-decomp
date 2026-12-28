@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "岛屿与洞穴"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "你和其他三个对手都呆在各自的小岛上。国王很久前就禁止你出海以避免纠纷，但是最近你发现一些洞穴可以连结所有的岛屿。集中你的力量，果断彻底的消灭你的对手！"
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "多年以来，四个互相交战的城邦使整个国家陷入混乱。国王把四个城邦的首领及他们的追随者流放到各个小岛上，并禁止他们使用船只，尽力来避免他们以及他们的子孙后代之间的纠纷。"
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "但是，国王只知其一，不知其二，那些岛屿由一连串的地下隧道和洞穴连接在一起，通过那些通道可以到达大部分的岛屿。你终于可以有机会去了结祖先们留下的世代深仇。"

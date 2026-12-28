@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "campaignwindow.h"
 
 #include "binkmanager.h"
@@ -17,6 +15,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "Platform/Video.h"
 
 // Each box gives the CampaignSmacks index of a 200 x 116 preview.
 // The table follows save order. Here are the three pages on screen,
@@ -26,7 +25,7 @@
 //   72        [ 0]      [ 4]         [ 7]      [ 8]      [15]      [16]
 //  244       [ 1]  [ 2]  [ 5]       [ 9]  [10]  [12]    [13]  [17]  [14]
 //  414       [ 3]     [ 6]          [11]                [18]     [19]
-CampaignSmackStruct CampaignSmacks[20] = {
+CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", TCampaignWindow::CAMPAIGN1_ID, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", TCampaignWindow::CAMPAIGN2_ID, { NULL } },
     { 10, 313, 244, 276, 364, 270, "campneus.pcx", TCampaignWindow::CAMPAIGN3_ID, { NULL } },
@@ -54,7 +53,7 @@ static TCampaignWindow* g_campaignWindow;
 // Armageddon's Blade has six campaigns, so its seventh caption is absent.
 void TCampaignWindow::HideText()
 {
-    for (int line = CAMP1_TEXT_ID; line <= SECRET_TEXT_ID; ++line) {
+    for (i32 line = CAMP1_TEXT_ID; line <= SECRET_TEXT_ID; ++line) {
         widget* text = GetWidget(line);
         if (text)
             text->hide();
@@ -64,25 +63,25 @@ void TCampaignWindow::HideText()
 // Start the movie and save its playback state in the row. Detach the
 // handle so the next preview can open its own movie. Until the player
 // points at this row, the window displays its still image.
-void TCampaignWindow::openPreview(int campaignIndex)
+void TCampaignWindow::openPreview(i32 campaignIndex)
 {
     CampaignSmackStruct* preview = &CampaignSmacks[campaignIndex];
 
     VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
     BinkManager::playingBINK.paused = 0;
-    BinkPause(BinkManager::playingBINK.bink, 0);
+    platform::pauseMovie(BinkManager::playingBINK.bink, false);
     preview->m_binkState = BinkManager::playingBINK;
     BinkManager::playingBINK.bink = NULL;
 
     Widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
         PREVIEW_WIDTH, PREVIEW_HEIGHT, preview->m_widgetId, preview->m_image,
-        0x800));
+        widget::BITMAP_BORDER));
 }
 
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
-TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
+TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;
@@ -121,7 +120,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         m_campaignAvailable[CAMPAIGN_FIRE] = true;
         m_campaignAvailable[CAMPAIGN_FOOL] = true;
         // Foolhardy Waywardness unlocks after all five other campaigns.
-        for (int chain = CAMPAIGN_AB; chain <= CAMPAIGN_FIRE; ++chain) {
+        for (i32 chain = CAMPAIGN_AB; chain <= CAMPAIGN_FIRE; ++chain) {
             if (!gpGame->sCampaign.isCampaignCompleted(chain)
                     && chain != CAMPAIGN_FOOL) {
                 m_campaignAvailable[CAMPAIGN_FOOL] = false;
@@ -153,12 +152,12 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
         SCREEN_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
-        "cmpscan.def", 0, 1, false, 0, 2));
+        "cmpscan.def"));
 
-    int campaign;
-    for (campaign = 0; campaign < 20; ++campaign) {
+    i32 campaign;
+    for (campaign = 0; campaign < CAMPAIGN_CUSTOM; ++campaign) {
         if (m_campaignAvailable[campaign])
             openPreview(campaign);
     }
@@ -167,14 +166,14 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             || campaignSet == CAMPAIGN_SET_AB
             || (campaignSet == CAMPAIGN_SET_SOD && !m_campaignAvailable[CAMPAIGN_SECRET]))
         Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
-            BACKGROUND_ID, "campnosc.pcx", 0x800));
+            BACKGROUND_ID, "campnosc.pcx", widget::BITMAP_BORDER));
 
     if (!m_campaignAvailable[CAMPAIGN_FOOL]
             && campaignSet == CAMPAIGN_SET_AB)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
-            BACKGROUND_ID, "camp1fwX.pcx", 0x800));
+            BACKGROUND_ID, "camp1fwX.pcx", widget::BITMAP_BORDER));
 
-    int last;
+    i32 last;
     switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
         last = CAMPAIGN_SECRET1;
@@ -194,7 +193,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
                 preview->m_x + 6,
                 preview->m_y + 74, 42, 40,
                 campaign + FIRST_CHECK_ID - m_firstCampaign,
-                "CampChk.pcx", 0x800));
+                "CampChk.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
             preview->m_textX,
             preview->m_textY,
@@ -202,12 +201,12 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             gCampaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
             campaign + CAMP1_TEXT_ID - m_firstCampaign,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -220,7 +219,7 @@ TCampaignWindow::~TCampaignWindow()
     // Retail bug: only the first six movies are closed. The secret
     // Restoration of Erathia campaign and both expansions keep their
     // handles open.
-    for (int preview = 0; preview < 6; ++preview) {
+    for (i32 preview = 0; preview < 6; ++preview) {
         if (CampaignSmacks[preview].m_binkState.bink) {
             BinkManager::playingBINK = CampaignSmacks[preview].m_binkState;
             BinkManager::CloseBink();
@@ -229,24 +228,21 @@ TCampaignWindow::~TCampaignWindow()
     }
 
     g_campaignWindow = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
 void TCampaignWindow::DoModal()
 {
-    gpSoundManager->StartMP3("MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
+    gpSoundManager->StartMP3("MainMenu");
+    gpWindowManager->DoDialog(this, CampaignWindowHandler);
 }
 
 // On hover, restore the selected preview and show its caption. Escape
 // and Cancel both leave the chooser without selecting a campaign.
-int TCampaignWindow::CampaignWindowHandler(message& msg)
+i32 TCampaignWindow::CampaignWindowHandler(message& msg)
 {
-    // Unused. X and q.
-    static int x;
-    static int q;
-    static int lastIMHoverID = -1;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
 
@@ -280,11 +276,11 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_SANDRO_ID:
             case TCampaignWindow::CAMPAIGN_FINAL_ID:
             case TCampaignWindow::CAMPAIGN_SOD_SECRET_ID: {
-                int campaign = msg.codeY - TCampaignWindow::CAMPAIGN1_ID;
+                i32 campaign = msg.codeY - TCampaignWindow::CAMPAIGN1_ID;
                 gpGame->sCampaign.selectCampaign(
                     campaign, campaignMapNames[campaign]);
                 BinkManager::playingBINK.paused = 1;
-                BinkPause(BinkManager::playingBINK.bink, 1);
+                platform::pauseMovie(BinkManager::playingBINK.bink, true);
                 exitFlag = true;
                 break;
             }
@@ -302,7 +298,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
 
@@ -337,13 +333,13 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
                         + TCampaignWindow::CAMP1_TEXT_ID)->show();
                 BinkManager::playingBINK = preview->m_binkState;
                 BinkManager::playingBINK.paused = 0;
-                BinkPause(BinkManager::playingBINK.bink, 0);
+                platform::pauseMovie(BinkManager::playingBINK.bink, false);
                 BinkManager::RestartBink();
                 break;
             }
             default:
                 BinkManager::playingBINK.paused = 1;
-                BinkPause(BinkManager::playingBINK.bink, 1);
+                platform::pauseMovie(BinkManager::playingBINK.bink, true);
                 g_campaignWindow->HideText();
                 break;
             }
@@ -354,8 +350,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             else
                 g_campaignWindow->GetWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-            g_campaignWindow->DrawWindow(false,
-                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            g_campaignWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
         }
     }
@@ -369,7 +364,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-char* campaignMapNames[20] = {
+const char* const campaignMapNames[CAMPAIGN_CUSTOM] = {
     "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
     "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
     "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"

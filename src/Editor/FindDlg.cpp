@@ -1,9 +1,6 @@
-// The Edit > Find dialog. Its list is a table of patterns built once, in
-// display order: the general object types first, then the artifacts,
-// creature banks, dwellings, garrisons, hero classes, mines, creatures,
-// resources and town types, each matching an object's type and (for the
-// latter) subtype.
-#include "Editor/stdafx.h"
+// Edit > Find builds its list once in display order. General patterns
+// match only the object type. The more specific ones also check the
+// subtype, such as the artifact on the ground or the mine's resource.
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -12,7 +9,6 @@
 #include "artifact.h"
 #include "objnames.h"
 #include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/FindDlg.h"
 #include "Editor/GameObject.h"
 #include "Editor/GameResource.h"
@@ -51,28 +47,28 @@ private:
 // The objects of one type and subtype.
 class TSingleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, int extra)
+    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra)
         : TObjectPattern(pName), _m_type(type), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
     TAdventureObjectType _m_type;
-    int _m_extra;
+    i32 _m_extra;
 };
 
 // The objects of one type and either of two subtypes.
 class TSingleTypeDoubleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, int extra1, int extra2)
+    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra1, i32 extra2)
         : TObjectPattern(pName), _m_type(type), _m_extra1(extra1), _m_extra2(extra2) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
     TAdventureObjectType _m_type;
-    int _m_extra1;
-    int _m_extra2;
+    i32 _m_extra1;
+    i32 _m_extra2;
 };
 
 // The objects of either of two types.
@@ -91,7 +87,7 @@ private:
 // The objects of either of two types and one subtype.
 class TDoubleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, int extra)
+    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, i32 extra)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
@@ -99,7 +95,7 @@ public:
 private:
     TAdventureObjectType _m_type1;
     TAdventureObjectType _m_type2;
-    int _m_extra;
+    i32 _m_extra;
 };
 
 // An object type, named after it.
@@ -117,19 +113,19 @@ public:
 
 class TArtifactPattern : public TSingleTypeSingleExtraPattern {
 public:
-    TArtifactPattern(int artifact)
+    TArtifactPattern(i32 artifact)
         : TSingleTypeSingleExtraPattern(akArtifactTraits[artifact].m_name, ARTIFACT, artifact) {}
 };
 
 class TCreatureBankPattern : public TSingleTypeSingleExtraPattern {
 public:
-    TCreatureBankPattern(int bank)
+    TCreatureBankPattern(i32 bank)
         : TSingleTypeSingleExtraPattern(akCreatureBankTypeTraits[bank].m_name, CREATURE_BANK, bank) {}
 };
 
 class TGenerator1Pattern : public TSingleTypeSingleExtraPattern {
 public:
-    TGenerator1Pattern(int generator)
+    TGenerator1Pattern(i32 generator)
         : TSingleTypeSingleExtraPattern(TGenerator::s_akGenerator1TypeTraits[generator].m_name, CREATURE_GENERATOR_1,
                                         generator) {}
 };
@@ -137,51 +133,51 @@ public:
 // A dwelling and its second subtype (the same creatures).
 class TGenerator1DoublePattern : public TSingleTypeDoubleExtraPattern {
 public:
-    TGenerator1DoublePattern(int generator1, int generator2)
+    TGenerator1DoublePattern(i32 generator1, i32 generator2)
         : TSingleTypeDoubleExtraPattern(TGenerator::s_akGenerator1TypeTraits[generator1].m_name,
                                         CREATURE_GENERATOR_1, generator1, generator2) {}
 };
 
 class TGenerator4Pattern : public TSingleTypeSingleExtraPattern {
 public:
-    TGenerator4Pattern(int generator)
+    TGenerator4Pattern(i32 generator)
         : TSingleTypeSingleExtraPattern(TGenerator::s_akGenerator4TypeTraits[generator].m_name, CREATURE_GENERATOR_4,
                                         generator) {}
 };
 
 class TGarrisonPattern : public TDoubleTypeSingleExtraPattern {
 public:
-    TGarrisonPattern(int garrison)
+    TGarrisonPattern(i32 garrison)
         : TDoubleTypeSingleExtraPattern(TGarrison::s_akTypeTraits[garrison].m_name, GARRISON, GARRISON2, garrison) {}
 };
 
 class THeroClassPattern : public TSingleTypeSingleExtraPattern {
 public:
-    THeroClassPattern(int heroClass)
+    THeroClassPattern(i32 heroClass)
         : TSingleTypeSingleExtraPattern(THero::s_akClassTraits[heroClass].m_name, HERO, heroClass) {}
 };
 
 class TMinePattern : public TDoubleTypeSingleExtraPattern {
 public:
-    TMinePattern(int mine)
+    TMinePattern(i32 mine)
         : TDoubleTypeSingleExtraPattern(TMine::s_akMineTypeTraits[mine].m_name, MINE, ABANDONED_MINE, mine) {}
 };
 
 class TCreaturePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TCreaturePattern(int creature)
+    TCreaturePattern(i32 creature)
         : TSingleTypeSingleExtraPattern(akCreatureTypeTraits[creature].m_name, MONSTER, creature) {}
 };
 
 class TResourcePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TResourcePattern(int resource)
+    TResourcePattern(i32 resource)
         : TSingleTypeSingleExtraPattern(akGameResourceTypeTraits[resource].m_name, RESOURCE, resource) {}
 };
 
 class TTownTypePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TTownTypePattern(int townType)
+    TTownTypePattern(i32 townType)
         : TSingleTypeSingleExtraPattern(TTown::s_akTypeTraits[townType].m_pName, TOWN, townType) {}
 };
 
@@ -195,7 +191,7 @@ private:
     template <class TTable>
     void _add(const TTable& aPattern)
     {
-        for (unsigned int i = 0; i < sizeof(aPattern) / sizeof(aPattern[0]); i++)
+        for (u32 i = 0; i < sizeof(aPattern) / sizeof(aPattern[0]); i++)
             push_back(&aPattern[i]);
     }
 };
@@ -399,140 +395,140 @@ TPatterns::TPatterns()
         TGeneralDoubleTypePattern(MAGIC_PLAINS, MAGIC_PLAINS_2)
     };
     static const TArtifactPattern akArtifactPatterns[] = {
-        TArtifactPattern(7),
-        TArtifactPattern(8),
-        TArtifactPattern(9),
-        TArtifactPattern(10),
-        TArtifactPattern(11),
-        TArtifactPattern(12),
-        TArtifactPattern(13),
-        TArtifactPattern(14),
-        TArtifactPattern(15),
-        TArtifactPattern(16),
-        TArtifactPattern(17),
-        TArtifactPattern(18),
-        TArtifactPattern(19),
-        TArtifactPattern(20),
-        TArtifactPattern(21),
-        TArtifactPattern(22),
-        TArtifactPattern(23),
-        TArtifactPattern(24),
-        TArtifactPattern(25),
-        TArtifactPattern(26),
-        TArtifactPattern(27),
-        TArtifactPattern(28),
-        TArtifactPattern(29),
-        TArtifactPattern(30),
-        TArtifactPattern(31),
-        TArtifactPattern(32),
-        TArtifactPattern(33),
-        TArtifactPattern(34),
-        TArtifactPattern(35),
-        TArtifactPattern(36),
-        TArtifactPattern(37),
-        TArtifactPattern(38),
-        TArtifactPattern(39),
-        TArtifactPattern(40),
-        TArtifactPattern(41),
-        TArtifactPattern(42),
-        TArtifactPattern(43),
-        TArtifactPattern(44),
-        TArtifactPattern(45),
-        TArtifactPattern(46),
-        TArtifactPattern(47),
-        TArtifactPattern(48),
-        TArtifactPattern(49),
-        TArtifactPattern(50),
-        TArtifactPattern(51),
-        TArtifactPattern(52),
-        TArtifactPattern(53),
-        TArtifactPattern(54),
-        TArtifactPattern(55),
-        TArtifactPattern(56),
-        TArtifactPattern(57),
-        TArtifactPattern(58),
-        TArtifactPattern(59),
-        TArtifactPattern(60),
-        TArtifactPattern(61),
-        TArtifactPattern(62),
-        TArtifactPattern(63),
-        TArtifactPattern(64),
-        TArtifactPattern(65),
-        TArtifactPattern(66),
-        TArtifactPattern(67),
-        TArtifactPattern(68),
-        TArtifactPattern(69),
-        TArtifactPattern(70),
-        TArtifactPattern(71),
-        TArtifactPattern(72),
-        TArtifactPattern(73),
-        TArtifactPattern(74),
-        TArtifactPattern(75),
-        TArtifactPattern(76),
-        TArtifactPattern(77),
-        TArtifactPattern(78),
-        TArtifactPattern(79),
-        TArtifactPattern(80),
-        TArtifactPattern(81),
-        TArtifactPattern(82),
-        TArtifactPattern(83),
-        TArtifactPattern(84),
-        TArtifactPattern(85),
-        TArtifactPattern(86),
-        TArtifactPattern(87),
-        TArtifactPattern(88),
-        TArtifactPattern(89),
-        TArtifactPattern(90),
-        TArtifactPattern(91),
-        TArtifactPattern(92),
-        TArtifactPattern(93),
-        TArtifactPattern(94),
-        TArtifactPattern(95),
-        TArtifactPattern(96),
-        TArtifactPattern(97),
-        TArtifactPattern(98),
-        TArtifactPattern(99),
-        TArtifactPattern(100),
-        TArtifactPattern(101),
-        TArtifactPattern(102),
-        TArtifactPattern(103),
-        TArtifactPattern(104),
-        TArtifactPattern(105),
-        TArtifactPattern(106),
-        TArtifactPattern(107),
-        TArtifactPattern(108),
-        TArtifactPattern(109),
-        TArtifactPattern(110),
-        TArtifactPattern(111),
-        TArtifactPattern(112),
-        TArtifactPattern(113),
-        TArtifactPattern(114),
-        TArtifactPattern(115),
-        TArtifactPattern(116),
-        TArtifactPattern(117),
-        TArtifactPattern(118),
-        TArtifactPattern(119),
-        TArtifactPattern(120),
-        TArtifactPattern(121),
-        TArtifactPattern(122),
-        TArtifactPattern(123),
-        TArtifactPattern(124),
-        TArtifactPattern(125),
-        TArtifactPattern(126),
-        TArtifactPattern(127),
-        TArtifactPattern(128),
-        TArtifactPattern(129),
-        TArtifactPattern(130),
-        TArtifactPattern(131),
-        TArtifactPattern(132),
-        TArtifactPattern(133),
-        TArtifactPattern(134),
-        TArtifactPattern(135),
-        TArtifactPattern(136),
-        TArtifactPattern(137),
-        TArtifactPattern(138),
-        TArtifactPattern(139),
-        TArtifactPattern(140)
+        TArtifactPattern(eArtifactCentaursAxe),
+        TArtifactPattern(eArtifactBlackshardOfTheDeadKnight),
+        TArtifactPattern(eArtifactGreaterGnollsFlail),
+        TArtifactPattern(eArtifactOgresClubOfHavoc),
+        TArtifactPattern(eArtifactSwordOfHellfire),
+        TArtifactPattern(eArtifactTitansGladius),
+        TArtifactPattern(eArtifactShieldOfTheDwarvenLords),
+        TArtifactPattern(eArtifactShieldOfTheYawningDead),
+        TArtifactPattern(eArtifactBucklerOfTheGnollKing),
+        TArtifactPattern(eArtifactTargOfTheRampagingOgre),
+        TArtifactPattern(eArtifactShieldOfTheDamned),
+        TArtifactPattern(eArtifactSentinelsShield),
+        TArtifactPattern(eArtifactHelmOfTheAlabasterUnicorn),
+        TArtifactPattern(eArtifactSkullHelmet),
+        TArtifactPattern(eArtifactHelmOfTheChaos),
+        TArtifactPattern(eArtifactCrownOfTheSupremeMagi),
+        TArtifactPattern(eArtifactHellstormHelmet),
+        TArtifactPattern(eArtifactThunderHelmet),
+        TArtifactPattern(eArtifactBreastplateOfPetrifiedWood),
+        TArtifactPattern(eArtifactRibCage),
+        TArtifactPattern(eArtifactScalesOfTheGreaterBasilisk),
+        TArtifactPattern(eArtifactTunicOfTheCyclopsKing),
+        TArtifactPattern(eArtifactBreastplateOfBrimstone),
+        TArtifactPattern(eArtifactTitansCuirass),
+        TArtifactPattern(eArtifactArmorOfWonder),
+        TArtifactPattern(eArtifactSandalsOfTheSaint),
+        TArtifactPattern(eArtifactCelestialNecklaceOfBliss),
+        TArtifactPattern(eArtifactLionsShieldOfCourage),
+        TArtifactPattern(eArtifactSwordOfJudgement),
+        TArtifactPattern(eArtifactHelmOfHeavenlyEnlightenment),
+        TArtifactPattern(eArtifactQuietEyeOfTheDragon),
+        TArtifactPattern(eArtifactRedDragonFlameTongue),
+        TArtifactPattern(eArtifactDragonScaleShield),
+        TArtifactPattern(eArtifactDragonScaleArmor),
+        TArtifactPattern(eArtifactDragonboneGreaves),
+        TArtifactPattern(eArtifactDragonWingTabard),
+        TArtifactPattern(eArtifactNecklaceOfDragonteeth),
+        TArtifactPattern(eArtifactCrownOfDragonTooth),
+        TArtifactPattern(eArtifactStillEyeOfTheDragon),
+        TArtifactPattern(eArtifactCloverOfFortune),
+        TArtifactPattern(eArtifactCardsOfProphecy),
+        TArtifactPattern(eArtifactLadybirdOfLuck),
+        TArtifactPattern(eArtifactBadgeOfCourage),
+        TArtifactPattern(eArtifactCrestOfValor),
+        TArtifactPattern(eArtifactGlyphOfGallantry),
+        TArtifactPattern(eArtifactSpeculum),
+        TArtifactPattern(eArtifactSpyglass),
+        TArtifactPattern(eArtifactAmuletOfTheUndertaker),
+        TArtifactPattern(eArtifactVampiresCowl),
+        TArtifactPattern(eArtifactDeadMansBoots),
+        TArtifactPattern(eArtifactGarnitureOfInterference),
+        TArtifactPattern(eArtifactSurcoatOfCounterpoise),
+        TArtifactPattern(eArtifactBootsOfPolarity),
+        TArtifactPattern(eArtifactBowOfElvenCherrywood),
+        TArtifactPattern(eArtifactBowstringOfTheUnicornsMane),
+        TArtifactPattern(eArtifactAngelFeatherArrows),
+        TArtifactPattern(eArtifactBirdOfPerception),
+        TArtifactPattern(eArtifactStoicWatchman),
+        TArtifactPattern(eArtifactEmblemOfCognizance),
+        TArtifactPattern(eArtifactStatesmansMedal),
+        TArtifactPattern(eArtifactDiplomatsRing),
+        TArtifactPattern(eArtifactAmbassadorsSash),
+        TArtifactPattern(eArtifactRingOfTheWayfarer),
+        TArtifactPattern(eArtifactEquestriansGloves),
+        TArtifactPattern(eArtifactNecklaceOfOceanGuidance),
+        TArtifactPattern(eArtifactAngelWings),
+        TArtifactPattern(eArtifactCharmOfMana),
+        TArtifactPattern(eArtifactTalismanOfMana),
+        TArtifactPattern(eArtifactMysticOrbOfMana),
+        TArtifactPattern(eArtifactCollarOfConjuring),
+        TArtifactPattern(eArtifactRingOfConjuring),
+        TArtifactPattern(eArtifactCapeOfConjuring),
+        TArtifactPattern(eArtifactOrbOfTheFirmament),
+        TArtifactPattern(eArtifactOrbOfSilt),
+        TArtifactPattern(eArtifactOrbOfTempestuousFire),
+        TArtifactPattern(eArtifactOrbOfDrivingRain),
+        TArtifactPattern(eArtifactRecantersCloak),
+        TArtifactPattern(eArtifactSpiritOfOppression),
+        TArtifactPattern(eArtifactHourglassOfTheEvilHour),
+        TArtifactPattern(eArtifactTomeOfFireMagic),
+        TArtifactPattern(eArtifactTomeOfAirMagic),
+        TArtifactPattern(eArtifactTomeOfWaterMagic),
+        TArtifactPattern(eArtifactTomeOfEarthMagic),
+        TArtifactPattern(eArtifactBootsOfLevitation),
+        TArtifactPattern(eArtifactGoldenBow),
+        TArtifactPattern(eArtifactSphereOfPermanence),
+        TArtifactPattern(eArtifactOrbOfVulnerability),
+        TArtifactPattern(eArtifactRingOfVitality),
+        TArtifactPattern(eArtifactRingOfLife),
+        TArtifactPattern(eArtifactVialOfLifeblood),
+        TArtifactPattern(eArtifactNecklaceOfSwiftness),
+        TArtifactPattern(eArtifactBootsOfSpeed),
+        TArtifactPattern(eArtifactCapeOfVelocity),
+        TArtifactPattern(eArtifactPendantOfDispassion),
+        TArtifactPattern(eArtifactPendantOfSecondSight),
+        TArtifactPattern(eArtifactPendantOfHoliness),
+        TArtifactPattern(eArtifactPendantOfLife),
+        TArtifactPattern(eArtifactPendantOfDeath),
+        TArtifactPattern(eArtifactPendantOfFreeWill),
+        TArtifactPattern(eArtifactPendantOfAgitation),
+        TArtifactPattern(eArtifactPendantOfTotalRecall),
+        TArtifactPattern(eArtifactPendantOfCourage),
+        TArtifactPattern(eArtifactEverflowingCrystalCloak),
+        TArtifactPattern(eArtifactRingOfInfiniteGems),
+        TArtifactPattern(eArtifactEverpouringVialOfMercury),
+        TArtifactPattern(eArtifactInexhaustableCartOfOre),
+        TArtifactPattern(eArtifactEversmokingRingOfSulfur),
+        TArtifactPattern(eArtifactInexhaustableCartOfLumber),
+        TArtifactPattern(eArtifactEndlessSackOfGold),
+        TArtifactPattern(eArtifactEndlessBagOfGold),
+        TArtifactPattern(eArtifactEndlessPurseOfGold),
+        TArtifactPattern(eArtifactLegsOfLegion),
+        TArtifactPattern(eArtifactHipsOfLegion),
+        TArtifactPattern(eArtifactTorsoOfLegion),
+        TArtifactPattern(eArtifactArmsOfLegion),
+        TArtifactPattern(eArtifactHeadOfLegion),
+        TArtifactPattern(eArtifactSeaCaptainsHat),
+        TArtifactPattern(eArtifactSpellbindersHat),
+        TArtifactPattern(eArtifactShacklesOfWar),
+        TArtifactPattern(eArtifactOrbOfInhibition),
+        TArtifactPattern(eArtifactVialOfDragonBlood),
+        TArtifactPattern(eArtifactArmageddonsBlade),
+        TArtifactPattern(eArtifactAngelicAlliance),
+        TArtifactPattern(eArtifactCloakOfTheUndeadKing),
+        TArtifactPattern(eArtifactElixirOfLife),
+        TArtifactPattern(eArtifactArmorOfTheDamned),
+        TArtifactPattern(eArtifactStatueOfLegion),
+        TArtifactPattern(eArtifactPowerOfTheDragonFather),
+        TArtifactPattern(eArtifactTitansThunder),
+        TArtifactPattern(eArtifactAdmiralsHat),
+        TArtifactPattern(eArtifactBowOfTheSharpshooter),
+        TArtifactPattern(eArtifactWizardsWell),
+        TArtifactPattern(eArtifactRingOfTheMagi),
+        TArtifactPattern(eArtifactCornucopia)
     };
     static const TCreatureBankPattern akCreatureBankPatterns[] = {
         TCreatureBankPattern(0),
@@ -615,6 +611,9 @@ TPatterns::TPatterns()
         TGenerator1Pattern(78),
         TGenerator1Pattern(79)
     };
+    // A single search finds both subtypes in each pair.
+    // Rows 68..72 of gCreatureGenerator1Types repeat the unicorn
+    // and the air, earth, fire and water elementals, in that order.
     static const TGenerator1DoublePattern akGenerator1DoublePatterns[] = {
         TGenerator1DoublePattern(51, 68),
         TGenerator1DoublePattern(7, 69),
@@ -626,10 +625,14 @@ TPatterns::TPatterns()
         TGenerator4Pattern(0),
         TGenerator4Pattern(1)
     };
+    // Both garrison orientations offer normal and anti-magic variants.
     static const TGarrisonPattern akGarrisonPatterns[] = {
         TGarrisonPattern(0),
         TGarrisonPattern(1)
     };
+    // Retail bug: the two Conflux classes, Planeswalker and Elementalist,
+    // are missing, so heroes cannot be searched for by these classes. The
+    // general entry for heroes still finds them.
     static const THeroClassPattern akHeroClassPatterns[] = {
         THeroClassPattern(eClassKnight),
         THeroClassPattern(eClassCleric),
@@ -649,14 +652,14 @@ TPatterns::TPatterns()
         THeroClassPattern(eClassWitch)
     };
     static const TMinePattern akMinePatterns[] = {
-        TMinePattern(0),
-        TMinePattern(1),
-        TMinePattern(2),
-        TMinePattern(3),
-        TMinePattern(4),
-        TMinePattern(5),
-        TMinePattern(6),
-        TMinePattern(7)
+        TMinePattern(eResourceWood),
+        TMinePattern(eResourceMercury),
+        TMinePattern(eResourceOre),
+        TMinePattern(eResourceSulfur),
+        TMinePattern(eResourceCrystal),
+        TMinePattern(eResourceGems),
+        TMinePattern(eResourceGold),
+        TMinePattern(kNumGameResourceTypes)  // Abandoned mine
     };
     static const TCreaturePattern akCreaturePatterns[] = {
         TCreaturePattern(eCreaturePikeman),
@@ -802,13 +805,13 @@ TPatterns::TPatterns()
         TCreaturePattern(eCreatureTroll)
     };
     static const TResourcePattern akResourcePatterns[] = {
-        TResourcePattern(0),
-        TResourcePattern(1),
-        TResourcePattern(2),
-        TResourcePattern(3),
-        TResourcePattern(4),
-        TResourcePattern(5),
-        TResourcePattern(6)
+        TResourcePattern(eResourceWood),
+        TResourcePattern(eResourceMercury),
+        TResourcePattern(eResourceOre),
+        TResourcePattern(eResourceSulfur),
+        TResourcePattern(eResourceCrystal),
+        TResourcePattern(eResourceGems),
+        TResourcePattern(eResourceGold)
     };
     static const TTownTypePattern akTownTypePatterns[] = {
         TTownTypePattern(eTownCastle),
@@ -852,14 +855,14 @@ TPatterns::TPatterns()
 
 inline const TPatterns& getPatterns();
 
-int TFindDlg::findType(const TGameObject& object)
+i32 TFindDlg::findType(const TGameObject& object)
 {
     const TPatterns& patterns = getPatterns();
-    for (unsigned int i = 0; i < patterns.size(); i++) {
+    for (u32 i = 0; i < patterns.size(); i++) {
         if (patterns[i]->matches(object))
             return i;
     }
-    return -1;
+    return s_kNoFindType;
 }
 
 // The find list, built on the first call.
@@ -869,72 +872,52 @@ inline const TPatterns& getPatterns()
     return patterns;
 }
 
-bool TFindDlg::matches(const TGameObject& object, int findType)
+bool TFindDlg::matches(const TGameObject& object, i32 findType)
 {
     return getPatterns()[findType]->matches(object);
 }
 
-TFindDlg::TFindDlg(CWnd* pParent, int findType)
-    : CDialog(TFindDlg::IDD, pParent),
+TFindDlg::TFindDlg(i32 findType)
+    : Dialog(TFindDlg::IDD),
       _m_findType(findType),
       _m_bSearchBackwards(false)
 {
-}
-
-void TFindDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_FIND_PREV_BUTTON, _m_findPrevButton);
-    DDX_Control(pDX, IDC_FIND_NEXT_BUTTON, _m_findNextButton);
-    DDX_Control(pDX, IDC_FIND_WHAT_LIST, _m_findWhatList);
-}
-
-BEGIN_MESSAGE_MAP(TFindDlg, CDialog)
-    ON_BN_CLICKED(IDC_FIND_NEXT_BUTTON, OnFindNextButton)
-    ON_BN_CLICKED(IDC_FIND_PREV_BUTTON, OnFindPrevButton)
-    ON_LBN_DBLCLK(IDC_FIND_WHAT_LIST, OnDblClkFindWhatList)
-    ON_LBN_SELCHANGE(IDC_FIND_WHAT_LIST, OnSelChangeFindWhatList)
-    ON_LBN_SELCANCEL(IDC_FIND_WHAT_LIST, OnSelCancelFindWhatList)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TFindDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kFindCaptionStr);
-    return 0;
+    onClick(IDC_FIND_NEXT_BUTTON, &TFindDlg::OnFindNextButton);
+    onClick(IDC_FIND_PREV_BUTTON, &TFindDlg::OnFindPrevButton);
+    onDoubleClick(IDC_FIND_WHAT_LIST, &TFindDlg::OnDblClkFindWhatList);
+    onSelect(IDC_FIND_WHAT_LIST, &TFindDlg::OnSelChangeFindWhatList);
 }
 
 // List every entry, each row's item data its index, and select the entry
 // the dialog opened with; with none, both find buttons stay disabled until
 // a row is selected.
-BOOL TFindDlg::OnInitDialog()
+void TFindDlg::onInit()
 {
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(IDC_FIND_WHAT_STATIC)->SetWindowText(SFindDlgText::kFindWhatStaticStr);
-    GetDlgItem(IDC_FIND_NEXT_BUTTON)->SetWindowText(SFindDlgText::kFindNextButtonStr);
-    GetDlgItem(IDC_FIND_PREV_BUTTON)->SetWindowText(SFindDlgText::kFindPrevButtonStr);
+    setText(kFindCaptionStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_FIND_WHAT_STATIC).setText(SFindDlgText::kFindWhatStaticStr);
+    control(IDC_FIND_NEXT_BUTTON).setText(SFindDlgText::kFindNextButtonStr);
+    control(IDC_FIND_PREV_BUTTON).setText(SFindDlgText::kFindPrevButtonStr);
+    Dialog::onInit();
     const TPatterns& patterns = getPatterns();
-    CDialog::OnInitDialog();
-    for (unsigned int i = 0; i < patterns.size(); i++)
-        _m_findWhatList.SetItemData(_m_findWhatList.AddString(patterns[i]->getName()), i);
-    if (_m_findType != -1) {
-        int index = 0;
-        while (int(_m_findWhatList.GetItemData(index)) != _m_findType)
+    for (u32 i = 0; i < patterns.size(); i++)
+        _m_findWhatList.setItemData(_m_findWhatList.add(patterns[i]->getName()), i);
+    if (_m_findType != s_kNoFindType) {
+        i32 index = 0;
+        while (_m_findWhatList.itemData(index) != _m_findType)
             index++;
-        _m_findWhatList.SetCurSel(index);
-        _m_findWhatList.SetTopIndex(index);
+        _m_findWhatList.select(index);
+        _m_findWhatList.setTop(index);
     } else {
-        _m_findNextButton.EnableWindow(FALSE);
-        _m_findPrevButton.EnableWindow(FALSE);
+        _m_findNextButton.enable(false);
+        _m_findPrevButton.enable(false);
     }
-    return TRUE;
 }
 
-void TFindDlg::OnOK()
+void TFindDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_findType = _m_findWhatList.GetItemData(_m_findWhatList.GetCurSel());
+    Dialog::onOK();
+    _m_findType = _m_findWhatList.itemData(_m_findWhatList.selected());
 }
 
 // Find Next and Find Previous close the dialog with their direction; a
@@ -942,28 +925,22 @@ void TFindDlg::OnOK()
 void TFindDlg::OnFindNextButton()
 {
     _m_bSearchBackwards = false;
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnFindPrevButton()
 {
     _m_bSearchBackwards = true;
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnDblClkFindWhatList()
 {
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnSelChangeFindWhatList()
 {
-    _m_findNextButton.EnableWindow(TRUE);
-    _m_findPrevButton.EnableWindow(TRUE);
-}
-
-void TFindDlg::OnSelCancelFindWhatList()
-{
-    _m_findNextButton.EnableWindow(FALSE);
-    _m_findPrevButton.EnableWindow(FALSE);
+    _m_findNextButton.enable();
+    _m_findPrevButton.enable();
 }

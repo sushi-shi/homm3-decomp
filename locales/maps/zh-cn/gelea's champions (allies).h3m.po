@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelea's champions (allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:4e3f88069e65f744"
+msgstr "勇者之路(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:e9a565caf9b4d65f"
+msgstr "可怕的敌人正企图吞并你的王国，你一定要和盟友紧密合作，将这帮侵略者彻底击溃。"
+
+msgctxt "object.56.26.0.event.message"
+msgid "fnv:0a7d7944d089a84a"
+msgstr "你虔诚的进行了祈祷，受到了神明的祝福。"
+
+msgctxt "object.62.71.0.event.message"
+msgid "fnv:7dea6b00ca6a8956"
+msgstr "方尖塔附近似乎有些人影。"
+
+msgctxt "object.51.58.0.event.message"
+msgid "fnv:5840e8997d8f132e"
+msgstr "你遇到了一个悲痛的女人，她的女儿被侵略者抓走了，你答应尽一切可能帮她把女儿找回来。"
+
+msgctxt "object.51.10.0.event.message"
+msgid "fnv:2f670c9e255a9a5f"
+msgstr "你在河边发现了一具尸体，那是你手下的一个英勇的将领！这帮畜生！"
+
+msgctxt "object.38.15.0.event.message"
+msgid "fnv:18b79518dcc38059"
+msgstr "一群匪徒向你发动了突袭。"
+
+msgctxt "object.12.51.0.event.message"
+msgid "fnv:c5d6482eb0d83b46"
+msgstr "你在路上遇到了一个老人，你礼貌的问他要上哪儿去，但他对你不理不睬。"
+
+msgctxt "object.22.25.0.event.message"
+msgid "fnv:b628c1b67911ad1f"
+msgstr "你在沼泽地里发现了一辆破旧的马车，你的士兵仔细搜查了一下，发现了一些黄金和宝石。"
+
+msgctxt "object.28.58.0.event.message"
+msgid "fnv:269ac96c0955e3a2"
+msgstr "你遇到了一群强盗，他们之中有些人想加入你，有些人则决定向你发起攻击。"
+
+msgctxt "object.10.37.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "你对士兵进行了集训，他们的能力提高了不少。"
+
+msgctxt "object.53.52.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "你对士兵进行了集训，他们的能力提高了不少。"
+
+msgctxt "object.27.33.1.sign.text"
+msgid "fnv:dae4806114f0a3ed"
+msgstr "这儿不欢迎访客。"
+
+msgctxt "object.25.38.1.bottle.text"
+msgid "fnv:9e51824ebaaafc90"
+msgstr "漩涡通往另一个世界。"
+
+msgctxt "object.2.4.1.event.message"
+msgid "fnv:b2eb1788d1f0530b"
+msgstr "你正驾船向漩涡驶去，突然发现一艘挂着海盗旗的大船。"
+
+msgctxt "event.1.message"
+msgid "fnv:77eeeed0895d3673"
+msgstr "你的王国受到了敌人的威胁，将侵略者赶回他们的老家吧。"
+
+msgctxt "event.2.message"
+msgid "fnv:f1fb2f731dc6854a"
+msgstr "当地的人民向你提供了援助。"

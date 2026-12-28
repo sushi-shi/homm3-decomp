@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the challenge.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d46f7cdc9d63c05"
+msgstr "Výzva"
+
+msgctxt "map.description"
+msgid "fnv:398b36be61f0857a"
+msgstr "Král právě oznámil, že jeho dny se chýlí ke konci. Protože nebude žít déle než 6 měsíců, poslal ti jednu výzvu. První osoba, která postaví svatostánek grálu v hlavním městě Osha, se stane královým následníkem. Rukavice byla hozená. Přijmeš výzvu?"
+
+msgctxt "object.64.47.0.event.message"
+msgid "fnv:20e363541010b30e"
+msgstr "Zastavila tě tlupa goblinů a žádají \"příspěvek\" za průchod jejich údolím."
+
+msgctxt "object.45.14.0.sign.text"
+msgid "fnv:8737265935d25e53"
+msgstr "Ostrov zlata"
+
+msgctxt "object.59.28.0.event.message"
+msgid "fnv:6d517f948b62b75c"
+msgstr "Našel jsi zakopaný poklad."
+
+msgctxt "object.58.26.0.sign.text"
+msgid "fnv:3b9c953001e3f539"
+msgstr "Zde nejsou zakopané žádné poklady!"
+
+#. same: the release has the same text
+msgctxt "town.5.15.0.name"
+msgid "fnv:188a58c05e545764"
+msgstr ""
+
+msgctxt "object.41.7.0.event.message"
+msgid "fnv:9395fbc0fc9a11e4"
+msgstr "Když jsi vstoupil na pláž, tvůj kůň o něco zakopl. Po prozkoumání tohoto místa jsi objevil zlato. Hodně zlata!"

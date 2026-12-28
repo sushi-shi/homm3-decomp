@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Kriegsherren"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "Das Gebiet, in dem sich die Flüsse Stin und Devos treffen, wird von acht Kriegsherren bewohnt, die ständig um die Vorherrschaft über die Region kämpfen. Der Sieger dieses Kampfes wird über die Region herrschen und den Handel aller vier Nationen kontrollieren."

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "Ein Traum wird wahr"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "Euch und zwei weiteren angehenden Helden wurde die Chance gegeben, in einem Wettbewerb, der von einem großen Lord abgehalten wird, Land und den Titel eines Grenzlords zu erhalten. Um den Titel zu erhalten, müsst Ihr Eure beiden Gegner besiegen."
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "Als Ihr ein Kind wart, habt Ihr davon geträumt ein Lord zu sein. Nun habt Ihr endlich die Chance, ein Grenzlord zu werden. Um den Titel zu erhalten, müsst Ihr die zwei anderen jungen Helden besiegen, die mit Euch um diesen Titel kämpfen."

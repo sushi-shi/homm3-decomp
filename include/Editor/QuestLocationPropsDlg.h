@@ -10,37 +10,40 @@
 #define HOMM3_EDITOR_QUESTLOCATIONPROPSDLG_H
 
 #include <memory>
+#include <string>
 
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/QuestLocation.h"
+#include "Editor/resource.h"
 
 class TGameMap;
 class TQuest;
 
-class TQuestLocationPropsDlg : public CDialog {
+class TQuestLocationPropsDlg : public dialogs::Dialog {
 public:
-    TQuestLocationPropsDlg(UINT nIDTemplate, CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID,
-                           int textColumn);
-    virtual ~TQuestLocationPropsDlg() = 0;
+    ~TQuestLocationPropsDlg() override = 0;
 
     bool wasModified() const { return _m_bModified; }
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    // The object's place in the map, the dialog's number and the column of
+    // the default messages.
+    TQuestLocationPropsDlg(i32 id, TGameMap* pMap, bool bSecondLayer, u32 objID, i32 textColumn);
+
+    void onInit() override;
+    void onOK() override;
     // The quest is about to change to pNewQuest (none when NULL): the
     // deadline and the messages follow it.
     virtual void _onQuestChanged(const TQuest* pNewQuest);
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnEditQuestButton();
-    afx_msg void OnDeadlineCheck();
-    afx_msg void OnKillFocusMonthEdit();
-    afx_msg void OnKillFocusWeekEdit();
-    afx_msg void OnKillFocusDayEdit();
-    afx_msg void OnSelChangeMessageTab(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnCustomizeMessageCheck();
-    afx_msg void OnChangeMessageEdit();
-    DECLARE_MESSAGE_MAP()
+    void OnEditQuestButton();
+    void OnDeadlineCheck();
+    void OnKillFocusMonthEdit();
+    void OnKillFocusWeekEdit();
+    void OnKillFocusDayEdit();
+    void OnSelChangeMessageTab();
+    void OnCustomizeMessageCheck();
+    void OnChangeMessageEdit();
 
     const TQuestLocation* _getOldLocation() const;
     void _setNewMap(TGameMap* pNewMap);
@@ -50,42 +53,42 @@ private:
     enum { _s_kMaxDeadlineMonths = 99 };
 
     struct _TMessage {
-        CString m_text;
+        std::string m_text;
         bool m_bCustomized;
         bool m_bBlank;
     };
 
     void _addBlankMessage();
     void _removeBlankMessage();
-    CString _getDefaultMessage(const TQuest* pQuest, unsigned int message) const;
+    std::string _getDefaultMessage(const TQuest* pQuest, u32 message) const;
 
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objID;
-    int _m_textColumn;
+    u32 _m_objID;
+    i32 _m_textColumn;
     bool _m_bModified;
     const TQuestLocation* _m_pOldLocation;
     TGameMap* _m_pNewMap;
     TQuestLocation* _m_pNewLocation;
     std::auto_ptr<TQuest> _m_pQuest;
-    unsigned int _m_curMessage;
+    u32 _m_curMessage;
     _TMessage _m_aMessage[TQuestLocation::s_kNumMessages];
-    CEdit _m_questEdit;
-    CButton _m_deadlineCheck;
-    CStatic _m_monthStatic;
-    CEdit _m_monthEdit;
-    CSpinButtonCtrl _m_monthSpin;
-    CStatic _m_weekStatic;
-    CEdit _m_weekEdit;
-    CSpinButtonCtrl _m_weekSpin;
-    CStatic _m_dayStatic;
-    CEdit _m_dayEdit;
-    CSpinButtonCtrl _m_daySpin;
-    CTabCtrl _m_messageTab;
-    CButton _m_customizeMessageCheck;
-    CEdit _m_messageEdit;
-    CButton _m_okButton;
-    unsigned int _m_numBlankMessages;
+    dialogs::Edit& _m_questEdit = get<dialogs::Edit>(IDC_QUEST_EDIT);
+    dialogs::Button& _m_deadlineCheck = get<dialogs::Button>(IDC_DEADLINE_CHECK);
+    dialogs::Text& _m_monthStatic = get<dialogs::Text>(IDC_MONTH_STATIC);
+    dialogs::Edit& _m_monthEdit = get<dialogs::Edit>(IDC_MONTH_EDIT);
+    dialogs::Spin& _m_monthSpin = get<dialogs::Spin>(IDC_MONTH_SPIN);
+    dialogs::Text& _m_weekStatic = get<dialogs::Text>(IDC_WEEK_STATIC);
+    dialogs::Edit& _m_weekEdit = get<dialogs::Edit>(IDC_WEEK_EDIT);
+    dialogs::Spin& _m_weekSpin = get<dialogs::Spin>(IDC_WEEK_SPIN);
+    dialogs::Text& _m_dayStatic = get<dialogs::Text>(IDC_DAY_STATIC);
+    dialogs::Edit& _m_dayEdit = get<dialogs::Edit>(IDC_DAY_EDIT);
+    dialogs::Spin& _m_daySpin = get<dialogs::Spin>(IDC_DAY_SPIN);
+    dialogs::TabStrip& _m_messageTab = get<dialogs::TabStrip>(IDC_MESSAGE_TAB);
+    dialogs::Button& _m_customizeMessageCheck = get<dialogs::Button>(IDC_CUSTOMIZE_MESSAGE_CHECK);
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
+    u32 _m_numBlankMessages;
 };
 
 #endif

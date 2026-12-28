@@ -1,0 +1,586 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: blood.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2a982467ca684008"
+msgstr "Dračí krev"
+
+msgctxt "campaign.description"
+msgid "fnv:a0e0d77662557c95"
+msgstr "Vládkyně Mutare, ctižádostivá dáma z Nighonu, chce mezi mocnými nighonskými vládci zaujmout místo, které jí oprávněně náleží. V Nighonu se země nedědí - musíte je zabrat slabším a snažit se je udržet před silnějšími. Vládnout mohou pouze silní. Kosti slabých jsou smeteny do Nighonských tunelů."
+
+msgctxt "scenario.1.region"
+msgid "fnv:eef69438029a88f8"
+msgstr "Tvůj blízký soused Ordwald je nejstarším vládcem v Nighonu. Na tom starém čaroději se už dost podepsal věk, ale pořad je schopný odrážet ostatní mladé lordy. Ty však nejsi jako ostatní. Na rozdíl od nich trpělivě vyčkáváš na Ordwaldovo klopýtnutí a teprve potom na něho zaútočíš. Minulý týden udělal Ordwald chybu. Je čas ho porazit."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:cc13dfb2a4e10d44"
+msgstr "Ordwald. S tím odporným jménem jsem se už setkala. Tento stařec vlastnil bohaté nighonské země, které mu odkázal jeho mnohem slavnější otec. Doba jeho největší slávy však dávno pominula a Ordwald pro upevnění svého postavení stihl udělat velice málo. Trpěla jsem jeho stín vedle svých hranic dost dlouho. Jeho země budou patřit mně."
+
+msgctxt "scenario.2.region"
+msgid "fnv:5e01aeb5d0f7ea17"
+msgstr "Mé pátrání odhalilo, že Ordwald sám osobně nebránil své země, protože neustále hledá legendární Ampulku dračí krve. Bohužel se o tom doslechl také Caomham a Preuet a oba zajisté vyrazí do hlubokého podzemí za Ordwaldem. Potřebuješ se nejdřív zbavit nežádoucích konkurentů."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:787ae80d66cfba5d"
+msgstr "Ordwald nikde není. Není divu, že zabrat jeho země bylo tak snadné. Zdá se, že promarnil svůj život a štěstí svého otce snahou o získání legendární Ampulky dračí krve. Říká se, že krev pochází od samotného Dračího otce. Všichni věří, že kdo ji vypije, změní se ve vnímavého draka. Ordwald není tak hloupý, jak jsem předpokládala. Naštěstí je už starý. Najdu ho i s ampulkou, ale nejdřív se musím zbavit mladých lordů, kteří se o ní také dozvěděli a pověsili se mi na paty."
+
+msgctxt "scenario.3.region"
+msgid "fnv:3f27367dc71aba1f"
+msgstr "Kdokoliv získá Ampulku dračí krve a vypije krev Dračího otce, změní se ve vnímavého draka. Za každou cenu MUSÍŠ porazit Ordwalda a jeho ochranku a získat legendární ampulku. Všechno ostatní je nepodstatné. Všechno!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:172e289d36cf116b"
+msgstr "Našla jsem Ordwalda. Jeho hledání ampulky se blíží ke konci, ale Ordwaldův pomalý postup a pomalé myšlení mi otevírají cestu k jeho porážce. Ordwalda se moc obávat nemusím, spíše je potřeba brát do úvahy ampulku. Pokud se přes něho dostanu, musím získat ještě ji, a ta bude bezpochyby hlídána... dračí hlídkou."
+
+msgctxt "scenario.4.region"
+msgid "fnv:74ee377bd18fe7f4"
+msgstr "Ordwald obelhal tři mocné nighonské lordy. Řekl jim, že pokud vypijí tvoji krev, mohli by se změnit v draky. Teď ti tvůj starý protivník Ordwald a tři silní lordi blokují cestu do horních tunelů. Chtějí tě zabít a vypít tvou krev. Ty máš v plánu vypít jejich."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:e52aac1bdfc46cde"
+msgstr "Uspěla jsem. Ordwald a jeho nohsledi teď po mně jdou, aby mě zabili a vypili moji krev. Věří, že je to změní tak, jako ampulka změnila mě. Nikdy moji krev neochutnají. To já vypiji tu jejich."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:11a6cd277b8bcc75"
+msgstr "Ordwald je mrtev. Jeho poskoci jsou mrtví. Jejich země a bohatství patří mně. Brzy mi bude patřit celý Nighon."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:addac84fe4f87418"
+msgstr "Odstranění slabých"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:d975ff32575828bc"
+msgstr "Znič své nepřátele, ale dej si pozor, abys neztratil Mutare. Mutare může postoupit na 10. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla. Získej v Chatě věštce Amulet many, který ti v dalším scénáři zpřístupní bonusovou oblast. "
+
+msgctxt "scenario.1.town.18.33.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dnes dorazily posily."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.62.57.0.name"
+msgid "fnv:1a5eaf348542f5b8"
+msgstr ""
+
+msgctxt "scenario.1.town.62.57.0.event.1.message"
+msgid "fnv:24e4881d86a9016d"
+msgstr "Do hradu Sinkhole dnes dorazily posily."
+
+msgctxt "scenario.1.town.60.30.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dnes dorazily posily."
+
+msgctxt "scenario.1.object.70.53.0.seer.proposal"
+msgid "fnv:ddc20af170b5c442"
+msgstr "Pro můj soukromý pokus bych potřeboval 13 jednotek síry, 17 krystalů a 13 drahokamů. Pokud si chceš u mě trochu šplhnout, dones mi tyto suroviny. Dám ti za to magický artefakt. Mám tušení, že se ti ten artefakt bude hodit v příštím roce nebo v nějaké spojitosti s hradem No Quarter. Dones mi suroviny a artefakt je tvůj."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.24.57.1.name"
+msgid "fnv:9577394c1dffc38e"
+msgstr ""
+
+msgctxt "scenario.1.town.24.57.1.event.1.message"
+msgid "fnv:38dba1dadb6fff5b"
+msgstr "Do hradu Harpy's Rock dnes dorazily posily."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.54.19.1.name"
+msgid "fnv:f2ec6a9be4e889aa"
+msgstr ""
+
+msgctxt "scenario.1.town.54.19.1.event.1.message"
+msgid "fnv:e9187b14693a2bd7"
+msgstr "Do hradu Dead Timber dnes dorazily posily."
+
+msgctxt "scenario.1.town.21.18.1.event.1.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc pro Ordwalda"
+
+msgctxt "scenario.1.town.21.18.1.event.2.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc pro Ordwalda"
+
+msgctxt "scenario.1.town.21.18.1.event.3.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc pro Ordwalda"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.54.57.1.name"
+msgid "fnv:346dccd294dedf9d"
+msgstr ""
+
+msgctxt "scenario.1.town.54.57.1.event.1.message"
+msgid "fnv:02a731f47e09cec0"
+msgstr "Do hradu Death Kiss dnes dorazily posily."
+
+msgctxt "scenario.1.town.59.38.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dnes dorazily posily."
+
+msgctxt "scenario.1.object.37.38.1.monster.message"
+msgid "fnv:9e7489fa64f09257"
+msgstr ""
+"Před sebou vidíš hnízdo divokých draků.\n"
+"Chceš na ně zaútočit?"
+
+msgctxt "scenario.1.town.37.57.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dnes dorazily posily."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f5d979ee754af5dc"
+msgstr ""
+"Moji zvědové mi přinesli zprávu, že nějací dva mladí lordi zaútočili současně na Ordwalda.\n"
+"Kupodivu byli úspěšní. Před rokem by je Ordwald hravě odrazil. Ale dnes už na to nemá. To je pro mě jen dobré."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:5ea310d46025d93d"
+msgstr ""
+"Teď mají mladí lordi velkou šanci, aby zaútočili a získali země toho starého čaroděje. Ordwaldův válečný prapor je modrý, zatímco mladíci bojují pod zeleným a hnědým praporem. Nastal čas, aby zavlál i můj červený prapor.\n"
+"Nastal čas vyhladit slabé."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:98ae010068c9bdce"
+msgstr "Válečný deník: Dnes mi moji zvědové ohlásili malou skupinku divokých červených draků, kteří si postavili hnízdo zrovna na místě, které blokuje přímou cestu k Ordwaldovým zbývajícím zemím."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:089b704fcf946448"
+msgstr "Válečný deník: Zvědové ze západu mi ohlásili, že zelený prapor lorda Caomhama vlaje nad hradem Harpy's Rock, což byl jeden z hradů Ordwalda."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5d32ddde32751d08"
+msgstr "Válečný deník: Dnes ráno doběhl do hradu udýchaný zvěd a tvrdil, že hnědá vojska lorda Preueta zabrala Ordwaldův hrad Dead Timber. Ten se nachází severně od hradu Death Kiss."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:966aedb66186a242"
+msgstr ""
+"Válečný deník: Mí zvědové říkají, že v horních jeskyních jsou přinejmenším tři hrady. Nejblíže leží Sinkhole. Jména ostatních zvědové neznají, ani nevědí jejich přesnou polohu.\n"
+"Velitel zvědů říká, že v jeskyních se nachází jakýsi nepravidelný teleportační systém, který vede do horních jeskyň."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:7a87abfc21b687a4"
+msgstr "Válečný deník: Dnes přijmu poselství starého mudrce, který žije nedaleko hradu Sinkhole. Žádá mě o návštěvu. Podle všeho potřebuje pomoc v soukromých záležitostech a je ochoten zaplatit za mou pomoc něčím, co mi bude užitečné v budoucnosti. Rozhodla jsem se ho navštívit hned, jak mi to umožní mé povinnosti. V minulosti byli mudrci tajemní, ale užiteční."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:c79aad2b6d474c3b"
+msgstr "Válečný deník: Generál Miah mi poslal poselství. Sousední lordi s konečnou platností zaznamenali můj vpád do zemí Ordwalda. Miah říká, že nyní zkoušejí sondovat, zda by mohli zabrat mé země, dokud jsem tady. Znám je až moc dobře. Stačí náznak slabosti a okamžitě se vyrojí přes hranice. Na druhé straně - žádný z lordů proti mně nemá nic osobního. Silné posádky hradu a silná armáda pod velením schopného vůdce, jakým je Miah, zabrání jejich invazi. Nechci ztratit žádnou zemi. Chystám se poslat Miahovi nějaké rekruty, aby posílil hradní posádky."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:1c69102c10b42a82"
+msgstr "Válečný deník: Dnes mi zvědové oznámili, ze čtyři Ordwaldova města se vzbouřila a jsou teď neutrální. Podle všeho by v nich měla být minimální posádka. Zbývající vojsko obyvatelé měst vyhnali. Ordwald je známý tím, že má své věci pod kontrolou. Takže kde je armáda, která chránila města?"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:f4947eb2a1933e8a"
+msgstr "Válečný deník: Ordwald zatím nebyl vypátrán. I když má své chyby, je mocným čarodějem. A pokud zmizely posádky spolu s ním, má teď s sebou mocnou armádu. Přikázala jsem veliteli zvědů, aby ho nalezl. Nechci, aby mi zasadil překvapivý úder."
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:eb2abaa40972f56d"
+msgstr "Válečný deník: Nerozumím tomu. Po Ordwaldovi pořád ani stopy. Veliteli zvědů se nepovedlo Ordwalda vypátrat. Teď se krčí, kdykoliv se na něj podívám. Asi si neuvědomuje, že je pro mne příliš důležitý, než abych ho příkladně potrestala. Napadá mě dokonce myšlenka, zda se některému z mladých lordů nepovedlo Ordwalda zavraždit."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:9606d30d7bebfcb4"
+msgstr "Válečný deník: Dnes dorazilo další poselství od Miaha. Lordi obklopují mé domovské země a testují jejich obranyschopnost. Miah také podává zprávu o nynějším sporu kolem zemí lordů Preueta a Caomhama. Jestliže jeden z nich byl takový blázen a nezanechal ve své zemi dostatečnou obranu, teď za to zaplatí. Miah si myslí, že by mi mohl poslat několik dobře vycvičených bojovníků, pokud budu mít zájem. Odepsala jsem, že bojovníky budu očekávat."
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:1664375a9c5e6025"
+msgstr "Válečný deník: Dnes dorazily mimořádné posily. Nařídila jsem je rozdělit rovnoměrně do všech hradů."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:12a0942554311af5"
+msgstr "Divocí mrchožrouti"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f75f54c28c5a2833"
+msgstr "Rozdrť své nepřátele, ale Mutare nesmí zahynout. Mutare může postoupit maximálně na 18. úroveň a do dalšího scénáře si přenáší kromě svých zkušeností, schopností a kouzel i artefakt Štít z dračí kůže, pokud ho v tomto scénáři získá."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.92.87.0.name"
+msgid "fnv:b5c5d093c1142fd4"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.12.92.0.name"
+msgid "fnv:cb325605fa5f5642"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.72.13.0.name"
+msgid "fnv:00043365f4642915"
+msgstr ""
+
+msgctxt "scenario.2.town.21.61.0.name"
+msgid "fnv:fb89c6285042a1ba"
+msgstr "Green Point"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.99.12.0.name"
+msgid "fnv:139d03cb17bbd7da"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.62.53.0.name"
+msgid "fnv:cfae88861bdfa78e"
+msgstr ""
+
+msgctxt "scenario.2.object.100.100.0.sign.text"
+msgid "fnv:05850e9d85ca7135"
+msgstr "Cesta k hradu Gloom Cave"
+
+msgctxt "scenario.2.object.104.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do horních tunelů."
+
+msgctxt "scenario.2.object.105.1.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do horních tunelů."
+
+msgctxt "scenario.2.object.0.100.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do horních tunelů."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6e1c66c381494529"
+msgstr "Ampulka dračí krve mi dá výhodu, kterou potřebuji, abych si vymohla přijetí mezi mocné vládce Nighonu. Abych získala ampulku, musím porazit její hlídače, Ordwalda nebo oba. Musím také předběhnout lordy Caomhama a Preueta, kteří mne sledují, aby mne napadli ze zálohy, až získám ampulku. A já se nerada vzdávám něčeho, co je moje. Pokud by zabrali nějaké mé země, zatímco budu hledat ampulku, bylo by to... nepříjemné. Má nynější armáda by měla stačit na to, abych si udržela země Raurica a starého Ordwalda. Zvlášť když všechny své artefakty kromě Talismanu many přenechám svým generálům."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9374ba1ad4d65a4d"
+msgstr "Generál Miah potlačí poslední zbytky odporu v Ordwaldových starých zemích a pak znovu posílí obrany hradů a místní posádky. Generál Sengana by měl podle mých předpokladů velet domobraně, hradům a posádkám. Když mluvím o Ampulce dračí krve, pohraničí se chystá podporovat lordy Nighonu, kteří ji také hledají. Zatímco Miah a Sengana zpomalí ostatní nighonské lordy, já si vezmu malou armádu, založím základnu poblíž Hlubokých jeskyní a jízdní oddíly Caomhama a Preueta mě nebudou moci následovat. Moji zvědové budou pátrat po Ordwaldovi. Jednoho dne budou Caomham a Preuet poraženi a já budu pronásledovat Ordwalda, abych Ampulku dračí krve získala sama pro sebe."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:f084df57474f130f"
+msgstr "Válečný deník: Mám artefakt Talisman many, ale zatím je pro mě jen bezcennou tretkou. Věštec, žijící poblíž hradu Sinkhole, mi řekl, že ho budu potřebovat v blízké budoucnosti. Doufám, že měl pravdu. Pokud mi nebude v nejbližší době k ničemu, pověsím toho starce na hradbách."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:7fb42bbe1cae198e"
+msgstr "Válečný deník: Moji zvědové našli v kobkách druhý hrad - No Quarter. Leží severozápadně od Temného jezera. Zatím tam není ani stopa po lordu Caomhamovi ani Preuetovi."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fe39dab9955c0cc4"
+msgstr "Válečný deník: Několika mým zvědům se povedlo objevit základnu lorda Preueta, jehož armáda nese prapor hnědé barvy. Jeho oddíly zřejmě obsadily hrad na západě - Dank Rock. Teď se hrad stal jejich operační základnou."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:287450c4865333a1"
+msgstr "Válečný deník: Před několika dny zvědové vypátrali zelenou standartu vojenských oddílů v malém hradě Fetit Cavern. Hrad je podle všeho několik dnů cesty na severovýchod od Temného jezera."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:cfe0669578df2e76"
+msgstr "Válečný deník: Dnes mi velitel zvědů oznámil, že objevili strážce úkolu, který nechá projít pouze toho, kdo má Talisman many. Zvědové říkají, že k strážci se musí jít přes podzemní bránu nedaleko hradu No Quarter.  Myslím, že nakonec věštce nebudu muset pověsit."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:2d644727fc683b58"
+msgstr "Válečný deník: Dnes jsem musela zabít zvěda. Skučel o převaze 2 ku 1. Zaslechla jsem jeho řeč a došla k němu. Jsem ve vynikající formě. Můj štít zůstal bez poskvrnky, zatímco jeho hlava spadla k mým nohám. Pak jsem všem vysvětlila, že 2 ku 1 znamená dvakrát větší kořist. To oddílům pozvedlo morálku."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:6822ecf3ca7f4794"
+msgstr "Válečný deník: Bylo by mnohem těžší porazit Preueta a Caomhama, kdyby byli natolik chytří a uzavřeli spojenectví. Ale myslím si, že žádné spojenectví neuzavřeli. Pravděpodobně si každý z nich myslí, že ten druhý mě zraní natolik (a samozřejmě sám utrpí také zranění), že bude snadné zvítězit nad oběma. Takže bych mohla převzít iniciativu. Pokud nejsou spojenci, porazím nejdřív jednoho, potom druhého a vyhnu se boji s oběma najednou."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:aae49d87920c8925"
+msgstr "Válečný deník: Mí zvědové zahlédli v Hlubokých jeskyních jeden z Ordwaldových oddílů. Z jejich výslechu alespoň vím, že Ordwald nezná přesné umístění Ampulky dračí krve. Ještěže tak. Nesmím mu nechat příliš velký náskok. Musím to tady skončit a vyrazit za ním."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:6decbac4db280b39"
+msgstr "Válečný deník: Dnes jsem dostala vzkaz od generála Miaha. Říká, že za nighonskou hranici zatím pronikl pouze Ordwald, Caomham, Preuet a já, avšak nikdo z nás neví, kde jsou ostatní. Miah odrazil několik pokusů jiných lordů, kteří se chtěli dostat za hranici. Zkoušejí zabírat země a chtěli by získat nějaké informace."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:09211e1d0aa52b42"
+msgstr "Válečný deník: Miah hlásí, že lordi na hranicích změnili taktiku. Doslova zaplavují oblast zvědy - zatím jich chytil víc než tucet. Generál si myslí, že nastal čas odhalit naši základnu. Země Caomhama a Preueta budou nejspíš brzy zabrány. Možná bych měla začít posílat projevy soustrasti."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:732272fafd47744c"
+msgstr "Krev Dračího otce"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:726e0d005a47fee8"
+msgstr "Najdi Ampulku dračí krve dřív než Ordwald, jinak prohraješ. Také ztráta Mutare znamená konec hry. Mutare a její 2 nejlepší hrdinové postupují do dalšího scénáře. Úroveň, na niž mohou hrdinové postoupit, není omezena."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:b5464c24d18c2bc3"
+msgstr "Kdesi v Hlubokých jeskyních žije nový druh draka, který je prý dočista rezavý. Předpokládá se, že tito draci jsou mnohem mocnější než černí draci."
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:4577f7f5ed3685eb"
+msgstr "V Hlubokých jeskyních se prý vyskytuje podivný druh draka, který chrání velký poklad. Tito draci jsou stvořeni z krystalů."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.33.25.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.object.33.25.0.hero.biography"
+msgid "fnv:a85728f1669ec5ba"
+msgstr "Jeho otec mu dal válečnické jméno, ale Ordwald odmítl cestu bojovníka a obrátil se k magii. Je starým, ale mocným čarodějem v zemi, kde muži málokdy žijí tak dlouho, aby stihli zestárnout."
+
+msgctxt "scenario.3.object.88.50.1.event.message"
+msgid "fnv:6365b51bca41e479"
+msgstr "Skupina zvědů, která se zrovna vrátila z průzkumu, mi oznámila, že Ordwald se svojí armádou je blízko. Ordwaldova hlavní základna leží za podzemní bránou. Ampulka dračí krve se bude jistě nacházet na druhé straně brány."
+
+msgctxt "scenario.3.object.18.22.1.guard.proposal"
+msgid "fnv:875272608ec0d616"
+msgstr "Tuto věž hlídají bíle pruhovaní rytíři Erathie. Nechají projít jen toho, kdo patří k nim. A kdo k nim chce patřit, musí nejdřív porazit duchy draků v severozápadní sluji."
+
+msgctxt "scenario.3.object.18.22.1.guard.progress"
+msgid "fnv:e8935beac7829ba3"
+msgstr "Bíle pruhovaní rytíři tě zatím nenechají projít. Musíš nejdřív porazit duchy draků v severozápadní sluji."
+
+msgctxt "scenario.3.object.18.22.1.guard.completion"
+msgid "fnv:275711bf111e7b8e"
+msgstr "Zprávy o porážce duchů draků v severozápadní sluji cestují krajinou velmi rychle. Přeješ si projít, nejnovější bíle pruhovaná bojovnice?"
+
+msgctxt "scenario.3.object.29.13.1.guard.proposal"
+msgid "fnv:9607903b3b1f942c"
+msgstr "Tuto věž hlídají zeleně pruhovaní rytíři Erathie. Nechají projít jen toho, kdo patří k nim. A kdo k nim chce patřit, musí nejdřív porazit zelené draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.29.13.1.guard.progress"
+msgid "fnv:788c77db60998a4d"
+msgstr "Zeleně pruhovaní rytíři tě zatím nenechají projít. Musíš nejdřív porazit zelené draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.29.13.1.guard.completion"
+msgid "fnv:40d5318f3fb6b086"
+msgstr "Zprávy o porážce zelených draků v severozápadní sluji cestují krajinou velmi rychle. Přeješ si projít, nejnovější zeleně pruhovaná bojovnice?"
+
+msgctxt "scenario.3.object.36.15.1.guard.proposal"
+msgid "fnv:c6e0497e49b7baf6"
+msgstr "Tuto věž hlídají zlatě pruhovaní rytíři Erathie. Nechají projít jen toho, kdo patří k nim. A kdo k nim chce patřit, musí nejdřív porazit zlaté draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.36.15.1.guard.progress"
+msgid "fnv:ee65a57ce3892cdb"
+msgstr "Zlatě pruhovaní rytíři tě zatím nenechají projít. Musíš nejdřív porazit zlaté draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.36.15.1.guard.completion"
+msgid "fnv:447e1b261cacb135"
+msgstr "Zprávy o porážce zlatých draků v severozápadní sluji cestují krajinou velmi rychle. Přeješ si projít, nejnovější zlatě pruhovaná bojovnice?"
+
+msgctxt "scenario.3.object.26.30.1.guard.proposal"
+msgid "fnv:c3cb444fa1685f90"
+msgstr ""
+"Tuto věž hlídají červeně pruhovaní rytíři Erathie. Nechají projít jen toho, kdo patří k nim.\n"
+"A kdo k nim chce patřit, musí nejdřív porazit červené draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.26.30.1.guard.progress"
+msgid "fnv:aa3eee645917da4d"
+msgstr " Červeně pruhovaní rytíři tě zatím nenechají projít. Musíš nejdřív porazit červené draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.26.30.1.guard.completion"
+msgid "fnv:654fe305605b901a"
+msgstr "Již k nám dorazily zprávy o tvém vítězství nad červenými draky v severozápadní podzemí oblasti. Přeješ si projít, nový člene našeho řádu?"
+
+msgctxt "scenario.3.object.32.32.1.guard.proposal"
+msgid "fnv:bf691651d45d9a99"
+msgstr ""
+"Tuto věž hlídají černě pruhovaní rytíři Erathie. Nechají projít jen toho, kdo patří k nim.\n"
+"A kdo k nim chce patřit, musí nejdřív porazit černé draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.32.32.1.guard.progress"
+msgid "fnv:aa929f5d602d1ed8"
+msgstr " Černě pruhovaní rytíři tě zatím nenechají projít. Musíš nejdřív porazit černé draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.32.32.1.guard.completion"
+msgid "fnv:61f16db8209097f3"
+msgstr "Zprávy o porážce černých draků v severozápadní sluji cestují krajinou velmi rychle. Přeješ si projít, nejnovější černě pruhovaná bojovnice?"
+
+msgctxt "scenario.3.object.40.22.1.guard.proposal"
+msgid "fnv:d23dc407efb6a33a"
+msgstr "Tuto stráž hlídají ďábelské duše. Nechají tě projít pouze tehdy, pokud porazíš pohádkové draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.40.22.1.guard.progress"
+msgid "fnv:16a5d5f0091a2804"
+msgstr "Nemůžeš projít, dokud se ti nepovede porazit pohádkové draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.40.22.1.guard.completion"
+msgid "fnv:ce68f80e489099b7"
+msgstr "Slib je slib. Přeješ si projít?"
+
+msgctxt "scenario.3.object.41.31.1.guard.proposal"
+msgid "fnv:28157b5546fc5314"
+msgstr "Tuto věž hlídají monstra s krvavýma očima. Dál pustí pouze toho, kdo porazí rezavé draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.41.31.1.guard.progress"
+msgid "fnv:735afb5f13667070"
+msgstr "Nemůžeš ještě projít. Nejdřív musíš porazit rezavé draky v severozápadní sluji."
+
+msgctxt "scenario.3.object.41.31.1.guard.completion"
+msgid "fnv:8f75e33a472106b5"
+msgstr "Slova o tvém vítězství k nám pronikla rychle. Přeješ si nyní projít?"
+
+msgctxt "scenario.3.object.8.22.1.box.message"
+msgid "fnv:0b4a2071178fcc08"
+msgstr "Zdá se, jako by se jeskyně kolem tajemné skříňky zvětšovala."
+
+msgctxt "scenario.3.object.7.21.1.guard.proposal"
+msgid "fnv:137d0647cbeee714"
+msgstr "Věž hlídají duše legendárních rytířů. Dál pustí jen toho, kdo dokáže, že je toho hoden. Abys to dokázal, musíš nejdřív porazit krystalové draky v severní sluji."
+
+msgctxt "scenario.3.object.7.21.1.guard.progress"
+msgid "fnv:3f8ca058aa5e7b9d"
+msgstr "Tvoji cenu ještě neznáme. Zabij krystalové draky v severní sluji. Pak můžeš projít."
+
+msgctxt "scenario.3.object.7.21.1.guard.completion"
+msgid "fnv:5f45bb24ee5b1b9d"
+msgstr "Slyšeli jsme zprávu o porážce krystalových draků. Přeješ si nyní projít?"
+
+msgctxt "scenario.3.object.5.6.1.event.message"
+msgid "fnv:0433092bc89763f5"
+msgstr "Válečný deník: Zvědové mi oznámili, že objevili neznámé druhy draků. Měla bych se na ně jít podívat. Třeba se mi nějaké povede naverbovat do mé armády."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4e0cdcc4839a8147"
+msgstr "Vždycky jsem chtěla být urozenou alespoň na jeden den. Zabrání zemí Raurica bylo pouze prvním krokem. Nemyslím si však, že se mé plány nenaplní. Vždyť ještě nejsem tak stará. Je mi teprve 26 nebo 27 let. Nevím to přesně, protože Ampulka dračí krve mi počítání trochu rozhodila. Ale kdokoli se změní na draka, bude schopen prorazit mezi nejvyšší šlechtu Nighonu."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:6dd0b1f762a8ce20"
+msgstr "Generál Miah převezme pod své velení armády v poslední dobyté oblasti (a hrady) poblíž vstupu do Hlubokých jeskyní. Měl by být schopen zadržet všechny ostatní lordy, aby mě nemohli následovat. Stačí odrážet nájezdy, pochytat a pozabíjet jejich zvědy a mást je falešnými stopami. Já zatím s malou armádou založím malý tábor v Hlubokých jeskyních poblíž místa, kde moji zvědové viděli Ordwaldovy oddíly. S malou armádou bych se tam měla dostat, aniž by mě někdo zpozoroval."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0219968a9f879931"
+msgstr "Válečný deník: Dnes mi zvědové oznámili, že Ordwaldovy oddíly drží nějaký hrad na západě. Nad hradem vlaje modrý prapor. Dále říkají, že k hradu vedou 4 průchody, které jsou střeženy divokými bojovníky. Zvědové nevěří, že by o mé armádě někdo věděl."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:e73ad543df18e6f5"
+msgstr "Válečný deník: Domnívám se, že Ordwaldovy oddíly jsou tu jako návnada. Jakmile je napadnu, Ordwald bude vědět, že jsem v Hlubokých jeskyních. Důvod, proč jsem tady, je Ampulka dračí krve. Nemyslím si však, že mě Ordwald nechá vystoupit nahoru a vzít si ji bez boje."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:ad537f4ad608e5c1"
+msgstr ""
+"Válečný deník: Dnes mi zvědové oznámili, že na západ od hradu, který objevili minule, se nachází strážní věž a za ní je podzemní řeka.\n"
+"Jedině po této řece se dá dostat do dalších podzemních jeskyní. Velitel mých zvědů je přesvědčen, že Ordwaldovo vojsko tím místem prošlo asi před 6 až 8 měsíci."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:e6017cb50e192408"
+msgstr "Válečný deník: Minule jsem mluvila s hradním krčmářem. Tvrdil, že něco zaslechl, ale nechtěl nejdřív říct, o co jde. Když jsem mu však přiložila dýku na krk, prozradil mi, že slyšel jednu fámu. Podle ní se v podzemí nachází nový druh draka zvaný \"skřítkovský\" nebo \"pohádkový\" drak."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:d2b6e82eb4801b51"
+msgstr "Podle všeho má duši skřítka a sílu normálního draka. Zcela mě to fascinovalo. Miluji své červené a černé draky, dokonce i zelení a zlatí draci mi nevadí (škoda že žijí v daleké Jasné krajině). Kdo ví, jestli se ke mně budou hlásit i tito pohádkoví draci?"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:491fc6466826323d"
+msgstr "Válečný deník: V této části Hlubokých jeskyní se některé suroviny vyskytují velice vzácně. Zatím jsem nenalezla žádné doly na krystaly nebo drahokamy. A to nemluvím o síře. Alespoň že hrady mají svá skladiště surovin. Nenávidím jednání z obchodníky. Nejraději bych všechny ty vydřiduchy pozabíjela. Jenomže kdo by mi pak prodal nějaké suroviny?"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:8aac88ec39caa538"
+msgstr "Válečný deník: Přemýšlela jsem o magických pláních, na kterých jsou stromy a další věci z Jasné země. Zdalipak bych mohla přemístit nějaké zelené nebo zlaté Draky do těchto oblastí? Byla by to alespoň nějaká útěcha v té hnusné zelené barvě. Rostliny by měly být hnědé, a ne zelené."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:d57d2e4d0383afc2"
+msgstr "Válečný deník: Napadlo mě, že Otec všech draků musel kdysi žít pouze v Hlubokých jeskyních. To by byl důstojný úkol - vypátrat Otce draků. Domnívám se, že je možná ještě naživu, jen už celé věky spí. Možná že až zestárnu, skončím stejně."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:647755ae07b1fa32"
+msgstr "Válečný deník: Dobří velitelé musí počítat se vším. Ať se stane cokoliv, můžete stále vyhrát, nebo přinejmenším přežít. Rauric to nechápal. Proto jsem ho tak snadno zabila a získala jeho země. Pokud Ordwald získá Ampulku dračí krve jako první, mohu v nouzi uprchnout do Nighonu."
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:b93274bb6345fa1f"
+msgstr "Válečný deník: Miah mi poslal zprávu, že se k hranicím blíží tři mocní lordi. Podle všeho se doslechli o Ampulce dračí krve. Pokud se dostanu mezi ně a Ordwalda bez ampulky, nemohu vyhrát. Mám však ještě šanci, než se jim povede najít cestu dolů a vpadnout mi do zad."
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f2081fc9a6028a50"
+msgstr "Válečný deník: Mí zvědové dnes objevili u řeky vězení. V něm je držen Alamar, který je odhodlán přidat se na stranu toho, kdo ho osvobodí. Svému osvoboditeli Alamar věnuje také bezedný pytlík zlata."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:63210bb275f7ab90"
+msgstr "Toužící po krvi"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:2a3d06cc9eddfe6c"
+msgstr "Ještě jednou musíš porazit všechny své nepřátele. Mutare přitom nesmí zemřít. I když má s sebou své 2 nejlepší hrdiny, nebude to snadný boj."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.4.object.107.2.0.sign.text"
+msgid "fnv:834c4dd04571c23f"
+msgstr "Do horních tunelů."
+
+msgctxt "scenario.4.object.5.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do horních tunelů."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.36.87.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.57.52.1.name"
+msgid "fnv:1bc77bbe5dd61f4e"
+msgstr ""
+
+msgctxt "scenario.4.object.72.58.1.event.message"
+msgid "fnv:9b6f630597fbc76f"
+msgstr "Z Hlubokých jeskyní dorazily posily z tvé země."
+
+msgctxt "scenario.4.object.62.58.1.sign.text"
+msgid "fnv:6069434c152fb129"
+msgstr "Do Hlubokých jeskyní."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:a9721dfdb3473bef"
+msgstr "Poražením lordů, kteří ti blokují přístup do povrchových tunelů a pohraničí Nighonu, dokážeš ostatním lordům svoji sílu. Při myšlence na nastávající bitvu ses rozesmála na celé kolo. Přestala jsi obdivovat své nové drápy a zařvala jsi na posly, ať zavolají tvé dva nejlepší hrdiny z předešlého tažení. Je čas ukázat nedůvěřivcům, že jsi hodná vstupu mezi nejmocnější nighonské lordy. Takže oni chtějí vypít mou krev? To já vypiji jejich!"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:470b9b07e48f6917"
+msgstr ""
+"Válečný deník: Všechno jde podle plánu. Založila jsem základnu v tunelech pod mými nepřáteli a nevěřím, že tuší, kde vůbec jsem.\n"
+"Místní obyvatelé říkají, že zde existují ještě dva hrady. Mám v plánu je urychleně obsadit a potom podniknut překvapivý útok skrz podzemní brány."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:ca952e8111776f41"
+msgstr "Válečný deník: Dnes mi velitel zvědů oznámil, že jeho lidé objevili neutrální hrad v jeskyních na severozápad od mé základny. Teď pátrají po dalších hradech."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:da9b256854016137"
+msgstr "Válečný deník: Mí zvědové lokalizovali další hrad na jihovýchod od mé základny."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:aaee84cba7d1dfc9"
+msgstr "Válečný deník: Dnes dorazilo poselství od generála Miaha z pohraničí. Generál má informace, o kterých se domnívá, že jsou pravdivé. Informace říkají, že nejméně dva lordi, kteří mi blokují přístup do horních tunelů, uzavřeli spojenectví. Nebyla bych překvapena, kdyby to byla pravda. Žádný z lordů, proti kterým teď bojuji, není blázen. Stejně proti mně nemají šanci. Čím bude boj těžší, tím bude vítězství sladší."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:e3313df851796f38"
+msgstr "Válečný deník: Podle všeho to vypadá, že Ordwald lže. Pokud jeho lidé skutečně věří, že se mohou proměnit v draky, když vypijí mou krev, půjde teď po mně každý lord v Nighonu. Nejchytřejší lež, jakou kdy lidé slyšeli."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:75ab1b2f8294b704"
+msgstr "Válečný deník: Zvědové objevili poblíž podzemní brány na severovýchodě dračí utopii. Před několika dny objevili jinou dračí utopii, která je dosažitelná pouze skrz podzemní bránu na jihozápadě. Dračí utopie je asi den cesty na východ od brány."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:a4cc2615015f3814"
+msgstr "Válečný deník: Dnes jsem poslala generálu Miahovi zprávu, ve které mu píšu, že pokud někdo vypije mou krev, onemocní z ní. Generál rozšíří tuto fámu v tom smyslu, že jsem dala několika svým hrdinům vypít svou krev a všichni z toho byli přes týden nemocní. Počítám s tím, že se pověst rychle rozšíří z pohraničí do celého Nighonu. Doufám, že to odradí dost hrdinů, kteří prahnou po mé krvi."
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:876facdf552269dd"
+msgstr "Válečný deník: Dnes jsem vyslala posla k mudrcovi, který žije poblíž hradu Sinkhole. Požádám ho, aby provedl výzkum, který by dokázal, že je potřebné vypít krev Dračího otce, ne MOU krev, aby se nějaký člověk změnil v draka. Nabídla jsem mu bohatou odměnu, pokud to dokáže."
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:f26517ce1a4cda58"
+msgstr "Válečný deník: Mám odpověď na své poselství. Mudrc souhlasí s výzkumem. Bohužel chce nějakou zálohu a cenné suroviny, aby mohl vést výzkum, bla, bla, bla. Dobře, bude mít, co chce! Pokud však bude ještě něco požadovat, dám si ho k večeři! Zlato obětovat nemůžu. Ale můžu platit surovinami."
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:4f923e008ba56cc8"
+msgstr "Válečný deník: Vrchní velitel mých zvědů mi oznámil, že podzemní brána poblíž hradu Bat Fang vede do nádherné oblasti s mystickou zahradou a zlatým dolem."
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:d0eeeaf39f32e0d5"
+msgstr "Válečný deník: Velitel zvědů mi přinesl jednu dobrou a jednu špatnou zprávu. Dobrá zpráva je, že dorazily posily z Hlubokých jeskyní. Špatná zpráva je, že se ke mně nemůžou dostat kvůli bojovníkům, kteří jim zablokovali cestu vedoucí z Hlubokých jeskyní. Naštěstí cesta končí blízko mé základny Bat Fang."

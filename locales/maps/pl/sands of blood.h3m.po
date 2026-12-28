@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sands of blood.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:70b213a85e90fcdd"
+msgstr "Krwawe piaski"
+
+msgctxt "map.description"
+msgid "fnv:fe6bdb5108be4efe"
+msgstr "Twoja kraina obfituje w piach i złoto. Chodzą głosy o skarbach, które kryje ziemia. Z pewnością pierwszy władca, któremu uda się położyć rękę na podziemnych zasobach zapanuje nad swoimi sąsiadami."
+
+msgctxt "event.1.message"
+msgid "fnv:442cce8eeef07f26"
+msgstr "Szpiedzy donoszą, że kilku z niezbyt przyjaznych ci sąsiadów zamierza wejść w posiadanie podziemnych bogactw i zająć piaszczyste pustynie będące twoją ziemią. Musisz coś z nimi zrobić, zanim oni zrobią coś z tobą."

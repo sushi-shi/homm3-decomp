@@ -1,11 +1,10 @@
 // CampaignEditorText.cpp - the campaign editor's text strings: CmpEditr.txt's
 // general strings, then one group per dialog, page and menu, each after its
-// heading line. No stdafx.h: the text reads no MFC.
+// heading line.
 #include "CampaignEditor/common.h"
 
 #include <string.h>
 
-#include "va.h"
 #include "exceptions.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
@@ -15,13 +14,13 @@
 
 namespace {
 // The length of a text once each ellipsis is spelled out.
-int getTextLength(const char* pText)
+i32 getTextLength(const char* pText)
 {
-    int length = strcspn(pText, "\x85");
+    i32 length = strcspn(pText, "\x85");
     const char* p = pText + length;
     while (*p != '\0') {
         p++;
-        int span = strcspn(p, "\x85");
+        i32 span = strcspn(p, "\x85");
         p += span;
         length += span + 3;
     }
@@ -306,7 +305,7 @@ void SText::initialize()
     TResourcePtr<TTextResource> pText(ResourceManager::GetText("CmpEditr.txt"));
     if (pText.get() == NULL)
         throw TRuntimeError();
-    unsigned int baseID = 2;
+    u32 baseID = 2;
     LOAD_TEXT_GROUP(akGeneralStringImp, kNumGeneralStrings,
         static TAutoArrayPtr<char> pAutoTextBuf(new char[size]);)
     LOAD_TEXT_GROUP(SCampaignPropsDlgText::akStringImp, SCampaignPropsDlgText::kNumStrings,

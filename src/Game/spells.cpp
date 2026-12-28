@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 #include "misc.h"
 
@@ -13,11 +12,12 @@
 #include "armygrp.h"
 #include "bitmap16.h"
 #include "cmbtmgr.h"
+#include "drawprobe.h"
+#include "redrawcheck.h"
 #include "combatwindow.h"
 #include "creaturetype.h"
 #include "csprite.h"
 #include "drawing.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "hero.h"
 #include "herospec.h"
@@ -36,25 +36,27 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "language.h"
+#include "Platform/Sound.h"
 
-static int handle_sacrifice_beneficiary(message& msg);
-static int HandleCastSacrifice(message& msg);
-static int HandleCastSpell(message& msg);
-static int HandleCastWallSpell(message& msg);
-static int HandleCastTeleport(message& msg);
-static int HandleGetTeleportDestination(message& msg);
-static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex);
-static int updateSpellTarget(long hex);
+static i32 handle_sacrifice_beneficiary(message& msg);
+static i32 HandleCastSacrifice(message& msg);
+static i32 HandleCastSpell(message& msg);
+static i32 HandleCastWallSpell(message& msg);
+static i32 HandleCastTeleport(message& msg);
+static i32 HandleGetTeleportDestination(message& msg);
+static void mark_area_highlights(SpellID spell, TSkillMastery mastery, i32 hex);
+static i32 updateSpellTarget(i32 hex);
 
 // Teleport prompts for a destination after the first click.
-static bool g_teleportOriginPicked;
+static bool bInTeleportGetDest;
 
 // The Orb of Inhibition prevents opening the book. Its message names
 // the holder. The Recanter's Cloak check comes after spell selection
 // and names the hero trying to cast.
 SpellID combatManager::ViewSpells() const
 {
-    int i;
+    i32 i;
 
     if (!Heroes[currControl])
         return eSpellNone;
@@ -63,9 +65,7 @@ SpellID combatManager::ViewSpells() const
         return eSpellNone;
 
     if (OnAntiMagicGarrison) {
-        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
-                     0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON], NORMAL_DIALOG_DEFAULT);
         return eSpellNone;
     }
 
@@ -74,10 +74,10 @@ SpellID combatManager::ViewSpells() const
             && Heroes[i]->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
             NormalDialog(
                 format_string(
-                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->name,
+                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->get_name(),
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return eSpellNone;
         }
     }
@@ -85,7 +85,7 @@ SpellID combatManager::ViewSpells() const
     // Close the book before showing any reason the spell cannot be cast.
     {
         TSpellbookWindow spell_book_window(*Heroes[currControl],
-                                   ArmyGroups[1 - currControl],
+                                   ArmyGroups[opposite_combat_side(currControl)],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
         spell_book_window.DoModal(false);
@@ -94,24 +94,24 @@ SpellID combatManager::ViewSpells() const
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return eSpellNone;
 
-    if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1
+    if (akSpellTraits[gpWindowManager->dialogReturn].m_level
+            > MAX_SPELL_LEVEL_ON_CURSED_GROUND
         && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
-                     0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT);
         return eSpellNone;
     }
 
-    if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 2) {
-        for (int j = 0; j < NUM_SIDES; ++j) {
+    if (akSpellTraits[gpWindowManager->dialogReturn].m_level
+            > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK) {
+        for (i32 j = 0; j < NUM_SIDES; ++j) {
             if (Heroes[j]
                 && Heroes[j]->IsWieldingArtifact(eArtifactRecantersCloak)) {
                 std::string msg = format_string(
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
-                    Heroes[currControl]->name);
-                NormalDialog(msg.c_str(),
-                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    Heroes[currControl]->get_name());
+                NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
                 return eSpellNone;
             }
         }
@@ -123,12 +123,12 @@ SpellID combatManager::ViewSpells() const
 // Highlight each eligible stack that would be hit. With mouse hexes
 // enabled, also show the spell's footprint, leaving out squares occupied
 // by unaffected stacks.
-static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
+static void mark_area_highlights(SpellID spell, TSkillMastery mastery, i32 hex)
 {
     army_array targets;
-    int i;
+    i32 i;
     bool changed = false;
-    int side;
+    i32 side;
     army* thisArmy;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
@@ -146,11 +146,11 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
         }
     }
     if (gConfig.bCombatShowMouseHex) {
-        std::vector<long> hexes;
+        std::vector<i32> hexes;
         if (spell == eSpellBerserk) {
             gpCombatManager->mark_berserk_area_effect(hex, mastery, hexes);
         } else {
-            long radius = spell == eSpellFireblast ? 2 : 1;
+            i32 radius = spell == eSpellFireblast ? 2 : 1;
             bool includeCenter = spell != eSpellFrostRing;
             gpCombatManager->mark_area_effect(hex, radius, includeCenter,
                                               hexes);
@@ -168,15 +168,15 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
     }
     gpCombatManager->ClearEffects();
     if (changed)
-        gpCombatManager->DrawFrame(true, true, false, 0, true, false);
+        gpCombatManager->DrawFrame(true, true);
 }
 
-static int updateSpellTargetFromMouse()
+static i32 updateSpellTargetFromMouse()
 {
-    int x;
-    int y;
+    i32 x;
+    i32 y;
     gpMouseManager->MouseCoords(x, y);
-    int hex = gpCombatManager->GetGridIndex(x, y);
+    i32 hex = gpCombatManager->GetGridIndex(x, y);
     return updateSpellTarget(hex);
 }
 
@@ -185,6 +185,9 @@ static int updateSpellTargetFromMouse()
 // before the donor. Teleport selects the stack before the destination.
 void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell)
 {
+    // Retail bug: this also refuses a Faerie Dragon's spell from the F key
+    // or the Cast button once the hero has cast one. A click on the enemy
+    // works.
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
         return;
     if (spellToCast == eSpellNone)
@@ -195,8 +198,17 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
+    // Retail bug: a Faerie Dragon can get here without a hero, for example
+    // in the garrison of a town. There is no hero to ask, and the game
+    // crashes.
+#if HOMM3_FIX_BUGS
+    TSkillMastery mastery = eMasteryNone;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
+#else
     TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
                                                         m_magicTerrain);
+#endif
     switch (spellToCast) {
     case eSpellQuicksand:
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -204,10 +216,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellLandMine:
-        if (OnNativeTerrain[1 - currControl]) {
+        if (OnNativeTerrain[opposite_combat_side(currControl)]) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         } else {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
@@ -217,8 +228,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellEarthquake:
         if (fortificationLevel <= eFortificationNone) {
             NormalDialog((*GameText)[GENERAL_TEXT_EARTHQUAKE_NO_WALLS],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         } else {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
@@ -269,8 +279,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellBlind: {
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             break;
         }
 
@@ -281,7 +290,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         giNextActionExtra = spellToCast;
         if (SpellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
-            gpWindowManager->DoDialog(NULL, HandleCastSpell, 0);
+            gpWindowManager->DoDialog(NULL, HandleCastSpell);
             // Cancelling leaves no target to test for Magic Mirror.
             if (giNextAction) {
                 army* target = find_spell_target(spellToCast, currControl,
@@ -291,7 +300,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                         && !target->Is(creatureDead)) {
                     if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
-                        int picked;
+                        i32 picked;
                         do {
                             picked = picker.Pick();
                         } while (picked >= 0
@@ -311,7 +320,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellFireblast:
     case eSpellMeteorShower:
     case eSpellBerserk: {
-        int shadeLevel = gConfig.iCombatGridLevel;
+        i32 shadeLevel = gConfig.iCombatGridLevel;
         if (creatureSpell == eCasterCreature)
             giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         else
@@ -320,7 +329,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         updateSpellTargetFromMouse();
-        gpWindowManager->DoDialog(NULL, HandleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastSpell);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == COMBAT_ACTION_NONE);
@@ -329,12 +338,12 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
 
     case eSpellStoneWall:
     case eSpellFireWall: {
-        int shadeLevel = gConfig.iCombatGridLevel;
+        i32 shadeLevel = gConfig.iCombatGridLevel;
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
-        gpWindowManager->DoDialog(NULL, HandleCastWallSpell, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastWallSpell);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == COMBAT_ACTION_NONE);
@@ -342,72 +351,72 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     }
 
     case eSpellTeleport:
-        g_teleportOriginPicked = false;
+        bInTeleportGetDest = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->DoDialog(NULL, HandleCastTeleport, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastTeleport);
         if (!giNextAction)
             break;
-        g_teleportOriginPicked = true;
-        gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination, 0);
+        bInTeleportGetDest = true;
+        gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination);
         break;
 
     case eSpellSacrifice:
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
+        // Retail bug: a wounded stack passes both tests on its own. With
+        // only one stack the spell starts, but there is nobody to give up
+        // for it.
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, false, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->DoDialog(NULL, handle_sacrifice_beneficiary, 0);
+        gpWindowManager->DoDialog(NULL, handle_sacrifice_beneficiary);
         if (!giNextAction)
             break;
-        gpWindowManager->DoDialog(NULL, HandleCastSacrifice, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastSacrifice);
         break;
 
     case eSpellRemoveObstacle:
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->DoDialog(NULL, HandleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastSpell);
         break;
 
     case eSpellClone:
+        // Retail bug: numArmies never goes down. After 20 stacks no clone
+        // can be made, although AddArmy could reuse the slot of a dead
+        // summoned stack.
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
-            NormalDialog(gText,
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->DoDialog(NULL, HandleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, HandleCastSpell);
         break;
 
     case eSpellSummonFireElemental:
@@ -419,13 +428,12 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
             giNextActionExtra = spellToCast;
         } else {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
-                    Heroes[currControl]->name,
+                    Heroes[currControl]->get_name(),
                     GetArmyName(SummonedElemental[currControl]),
                     Heroes[currControl]->IsMale()
                         ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
                         : (*GameText)[GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN]);
-            NormalDialog(gText,
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -439,17 +447,17 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
 // Chain Lightning must start on an enemy stack. A later jump may hit
 // either side. An area spell previews its footprint even over a hex
 // where the cast would fail.
-static int updateSpellTarget(long hex)
+static i32 updateSpellTarget(i32 hex)
 {
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     SpellID spell = SpellID(gpCombatManager->giNextActionExtra);
     combatManager::TSpellCasterType creatureSpell = combatManager::TSpellCasterType(
         gpCombatManager->giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL);
-    unsigned int spellFlags = akSpellTraits[spell].m_flags;
+    u32 spellFlags = akSpellTraits[spell].m_flags;
     TSkillMastery mastery;
     bool markArea = false;
-    int result = hex;
+    i32 result = hex;
     if (!castingHero)
         mastery = eMasteryNone;
     else
@@ -460,21 +468,21 @@ static int updateSpellTarget(long hex)
             || spell == eSpellBerserk)
         markArea = true;
 
-    if (!combatManager::InInvisibleColumn(hex)
-            && gpCombatManager->ValidSpellTarget(
-                spell, mastery, hex, gpCombatManager->currControl, true,
-                creatureSpell)
-            && (spell != eSpellChainLightning
-                || !gpCombatManager->cell[hex].HasArmy()
-                || gpCombatManager->cell[hex].get_army()->get_owning_side()
-                    != gpCombatManager->currControl)) {
+    const bool validTarget = !combatManager::InInvisibleColumn(hex)
+        && gpCombatManager->ValidSpellTarget(
+            spell, mastery, hex, gpCombatManager->currControl, true, creatureSpell);
+    if (validTarget
+        && (spell != eSpellChainLightning
+            || !gpCombatManager->cell[hex].HasArmy()
+            || gpCombatManager->cell[hex].get_army()->get_owning_side()
+                != gpCombatManager->currControl)) {
         result = hex;
         gpMouseManager->SetPointer(spell + 1, mouseManager::SPELL_SET);
         gpCombatManager->SpellTargetMessage(spell, hex, true);
         if (!markArea)
             gpCombatManager->CheckChangeHighlighter(hex);
     } else {
-        result = -1;
+        result = combatManager::INVALID_HEX_INDEX;
         gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
         gpCombatManager->display_failure_reason(
             spell,
@@ -488,7 +496,7 @@ static int updateSpellTarget(long hex)
 
 // A stack can walk over a mine its side can see. An explosion removes
 // the mine and interrupts the walking sound.
-bool combatManager::check_landmine(long hex, army* current_army,
+bool combatManager::check_landmine(i32 hex, army* current_army,
                                       bool is_walking)
 {
     if (!current_army->numTroops)
@@ -508,8 +516,8 @@ bool combatManager::check_landmine(long hex, army* current_army,
     if (is_walking)
         current_army->stop_sample(army::WALK_SAMPLE);
 
-    long damage = obstacle->damage;
-    int deaths = 0;
+    i32 damage = obstacle->damage;
+    i32 deaths = 0;
     damage = ModifySpellDamage(damage, eSpellLandMine,
                                Heroes[obstacle->owner],
                                current_army->get_controller(),
@@ -529,7 +537,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
     }
     PowEffect(eSpellEffectLandMineExplosion, 1);
     if (!IsQuickCombat())
-        WaitEndSample(mine_sample, -1);
+        WaitEndSample(mine_sample);
 
     if (current_army->numTroops > 0 && is_walking)
         current_army->play_sample(army::WALK_SAMPLE);
@@ -538,7 +546,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
 }
 
 // A fire wall stays in place after dealing damage.
-bool combatManager::check_fire_wall(long hex, army* current_army,
+bool combatManager::check_fire_wall(i32 hex, army* current_army,
                                       bool is_walking)
 {
     if (!current_army->numTroops)
@@ -555,8 +563,8 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     if (is_walking)
         current_army->stop_sample(army::WALK_SAMPLE);
 
-    long damage = obstacle->damage;
-    int deaths = 0;
+    i32 damage = obstacle->damage;
+    i32 deaths = 0;
     damage = ModifySpellDamage(damage, eSpellFireWall,
                                Heroes[obstacle->owner],
                                current_army->get_controller(),
@@ -573,7 +581,7 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     return true;
 }
 
-void combatManager::shoot_magic_arrow(int x, int y, const army* target)
+void combatManager::shoot_magic_arrow(i32 x, i32 y, const army* target)
 {
     static const char* const bolt_files[5] = { "c20spx0.def", "c20spx1.def", "c20spx2.def", "c20spx3.def", "c20spx4.def" };
     static const float angles[5] = { 0.0f, -16.0f, -34.0f, -56.0f, -83.0f };
@@ -586,12 +594,12 @@ void combatManager::shoot_magic_arrow(int x, int y, const army* target)
 // A hero spends mana before the spell's resistance roll. Creatures use
 // their own power and mastery. Artifacts use the hero's casting animation
 // but leave the round's spell available.
-void combatManager::CastSpell(SpellID spellId, int targetIndex,
+void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                               TSpellCasterType bIsMonsterSpell,
-                              int secondaryIndex, TSkillMastery monster_skill,
-                              long monster_power)
+                              i32 secondaryIndex, TSkillMastery monster_skill,
+                              i32 monster_power)
 {
-    const int other_side = 1 - currControl;
+    const ECombatSide other_side = opposite_combat_side(currControl);
     hero* castingHero = bIsMonsterSpell == eCasterCreature
         ? NULL : Heroes[currControl];
     hero* const other_hero = Heroes[other_side];
@@ -606,12 +614,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             mastery = eMasteryExpert;
     }
 
-    int mana_cost = 0;
+    i32 mana_cost = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->get_name());
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
 
@@ -621,7 +628,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             && other_hero->SSLevel[eSecSkillEagleEye] + 1
                 >= traits->m_level) {
             if (SRandom(1, 100)
-                <= static_cast<int>(other_hero->GetEagleEyeChance()
+                <= static_cast<i32>(other_hero->GetEagleEyeChance()
                                     * 100.0f))
                 EagleEyeSpellLearned[other_side].insert(spellId);
         }
@@ -650,9 +657,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     // Duration bonuses extend lasting hero spells.
-    long power;
-    int castX;
-    int castY;
+    i32 power;
+    i32 castX;
+    i32 castY;
     if (!bIsMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
@@ -662,25 +669,25 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
-        if (currControl == 0) {
+        if (currControl == COMBAT_ATTACKER) {
             castX = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].castX - 43;
+                akHeroTraits[castingHero->id].m_sex].castX + COMBAT_ATTACKER_HERO_X;
             castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].castY - 19;
+                akHeroTraits[castingHero->id].m_sex].castY + COMBAT_HERO_Y;
         } else {
-            castX = cmbtHero[1]->GetWidth() + 693
+            castX = cmbtHero[COMBAT_DEFENDER]->GetWidth() + COMBAT_DEFENDER_HERO_X
                 - sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castX;
             castY = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
-                akHeroTraits[castingHero->id].m_sex].castY - 19;
+                akHeroTraits[castingHero->id].m_sex].castY + COMBAT_HERO_Y;
         }
 
         cmbtHeroFrameType[currControl] = chs_cast;
-        for (int frame = 0;
+        for (i32 frame = 0;
              frame < sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castFrame; frame++) {
             cmbtHeroFrameIndex[currControl] = frame;
-            DrawFrame(true, false, false, 100, true, true);
+            DrawFrame(true, false, false, DEFAULT_FRAME_DELAY, true, true);
         }
     } else {
         army* caster = get_current_army();
@@ -690,10 +697,18 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
     }
 
+    // A second hex usually means Magic Mirror bounced the spell. Two
+    // spells ask the player to pick both hexes before casting.
+    //
+    //                  targetIndex         secondaryIndex
+    //   Magic Mirror   original target     reflected target
+    //   Teleport       moving stack        destination
+    //   Sacrifice      stack to raise      stack to consume
     bool redirected;
-    if (secondaryIndex != -1 && spellId != eSpellTeleport
+    if (secondaryIndex != INVALID_HEX_INDEX
+        && spellId != eSpellTeleport
         && spellId != eSpellSacrifice) {
-        SpellEffect(akSpellTraits[eSpellBacklash].m_effect, target, 100,
+        SpellEffect(akSpellTraits[eSpellBacklash].m_effect, target, DEFAULT_FRAME_DELAY,
                     false);
         target = find_spell_target(
             spellId, other_side, secondaryIndex, false, bIsMonsterSpell);
@@ -703,7 +718,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     bool spellWorks;
-    int damage;
+    i32 damage;
     if (bIsMonsterSpell == eCasterCreature || !target)
         spellWorks = true;
     else
@@ -712,22 +727,22 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     if (spellWorks) {
         if (!IsQuickCombat())
-            launch_sample(traits->m_sample, -1, 3);
+            launch_sample(traits->m_sample);
 
         switch (spellId) {
     // Each pit or mine needs its own free hex. Stop when every
     // possible site has been tried.
     case eSpellQuicksand: {
-        static const int hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
-        const int nhexes = hex_count[mastery];
+        static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
+        const i32 nhexes = hex_count[mastery];
         sample* sample2b;
         if (!IsQuickCombat())
             sample2b = ResourceManager::GetSample(
                 "Quiksand.wav");
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
-        for (int i = 0; i < nhexes; ++i) {
-            int hex;
+        for (i32 i = 0; i < nhexes; ++i) {
+            i32 hex;
             do {
                 hex = picker.Pick();
             } while (hex >= 0
@@ -738,29 +753,29 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
-            SpellEffect(traits->m_effect, hex, 100, true);
+            SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             const TObstacleInfo* shape = &QuicksandInfo[0];
             TObstacle new_quicksand = {
                 ResourceManager::GetSprite(shape->FileName),
                 shape,
-                static_cast<unsigned char>(hex),
-                static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                static_cast<u8>(hex),
+                static_cast<i8>(currControl),
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 0,
                 0,
                 eSpellEffectDispelQuicksand
             };
             Obstacles.push_back(new_quicksand);
             PlaceObstacle(new_quicksand, Obstacles.size() - 1, hex, hexcell::IS_QUICKSAND);
-            DrawFrame(true, false, false, 0, true, false);
+            DrawFrame();
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -769,9 +784,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellLandMine: {
-        static const int hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
-        const int nhexes = hex_count[mastery];
-        const int damage = ComputeSpellDamage(eSpellLandMine, power,
+        static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
+        const i32 nhexes = hex_count[mastery];
+        const i32 damage = ComputeSpellDamage(eSpellLandMine, power,
                                               mastery, NULL, NULL, NULL, false);
         sample* sample2b;
         if (!IsQuickCombat())
@@ -779,8 +794,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 "landmine.wav");
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
-        for (int i = 0; i < nhexes; ++i) {
-            int hex;
+        for (i32 i = 0; i < nhexes; ++i) {
+            i32 hex;
             do {
                 hex = picker.Pick();
             } while (hex >= 0
@@ -791,29 +806,29 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
-            SpellEffect(traits->m_effect, hex, 100, true);
+            SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             const TObstacleInfo* shape = &LandMineInfo[0];
             TObstacle new_landmine = {
                 ResourceManager::GetSprite(shape->FileName),
                 shape,
-                static_cast<unsigned char>(hex),
-                static_cast<signed char>(currControl),
-                OnNativeTerrain[1 - currControl],
+                static_cast<u8>(hex),
+                static_cast<i8>(currControl),
+                OnNativeTerrain[opposite_combat_side(currControl)],
                 damage,
                 0,
                 eSpellEffectDispelLandMine
             };
             Obstacles.push_back(new_landmine);
             PlaceObstacle(new_landmine, Obstacles.size() - 1, hex, hexcell::IS_LANDMINE);
-            DrawFrame(true, false, false, 0, true, false);
+            DrawFrame();
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -822,18 +837,18 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellStoneWall: {
-        const int duration = 2;
+        const i32 duration = 2;
         SpellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
                                                : eSpellEffectForcefield_2,
-                    targetIndex, 100, true);
+                    targetIndex, DEFAULT_FRAME_DELAY, true);
         const TObstacleInfo* shape = &(mastery < eMasteryAdvanced
             ? WallObstacleInfo[0] : WallObstacleInfo[1]);
 
         TObstacle new_wall = {
             ResourceManager::GetSprite(shape->FileName),
             shape,
-            static_cast<unsigned char>(targetIndex),
-            static_cast<signed char>(currControl),
+            static_cast<u8>(targetIndex),
+            static_cast<i8>(currControl),
             1,
             0,
             duration,
@@ -847,21 +862,23 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     case eSpellFireWall: {
-        const int duration = 2;
-        const int damage = ComputeSpellDamage(eSpellFireWall, power,
+        const i32 duration = 2;
+        const i32 damage = ComputeSpellDamage(eSpellFireWall, power,
                                               mastery, NULL, NULL, NULL, false);
-        const int n_hexes = (mastery >= eMasteryAdvanced) + 2;
+        const i32 n_hexes = (mastery >= eMasteryAdvanced) + 2;
         const TObstacleInfo* shape = &WallObstacleInfo[4];
-        int hex = targetIndex;
-        for (int i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
-            SpellEffect(traits->m_effect, hex, 100, true);
+        i32 hex = targetIndex;
+        for (i32 i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
+            // Retail bug: the flames rise on the target hex every time, not
+            // on the hex of the wall that is placed next.
+            SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             TObstacle new_wall = {
                 ResourceManager::GetSprite(shape->FileName),
                 shape,
-                static_cast<unsigned char>(
+                static_cast<u8>(
                     GetSpellWallHex(targetIndex, i, currControl)),
-                static_cast<signed char>(currControl),
+                static_cast<i8>(currControl),
                 1,
                 damage,
                 duration,
@@ -869,7 +886,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             };
             Obstacles.push_back(new_wall);
             PlaceObstacle(new_wall, Obstacles.size() - 1, new_wall.grid_index, hexcell::IS_FIREWALL);
-            DrawFrame(true, false, false, 0, true, false);
+            DrawFrame();
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         break;
@@ -884,7 +901,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         damage = ComputeSpellDamage(eSpellMagicBolt, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
-        int deaths = target->Damage(damage);
+        i32 deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
         damage_message(traits->m_name, 1, damage, target, deaths);
@@ -902,7 +919,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         damage = ComputeSpellDamage(eSpellIceRay, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
-        int deaths = target->Damage(damage);
+        i32 deaths = target->Damage(damage);
         SAMPLE2 iceray_sample;
         if (!IsQuickCombat()) {
             iceray_sample = LoadPlaySample(
@@ -912,7 +929,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         PowEffect(traits->m_effect, 1);
         if (!IsQuickCombat()) {
             damage_message(traits->m_name, 1, damage, target, deaths);
-            WaitEndSample(iceray_sample, -1);
+            WaitEndSample(iceray_sample);
         }
         checkRebirth();
         break;
@@ -922,11 +939,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // own damage tables.
     case eSpellTitansLightningBolt:
     case eSpellLightningBolt: {
-        SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
+        SpellEffect(eSpellEffectLightning_Bolt, target, LIGHTNING_BOLT_DELAY, false);
         damage = ComputeSpellDamage(spellId, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
-        int deaths = target->Damage(damage);
+        i32 deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
         damage_message(traits->m_name, 1, damage, target, deaths);
@@ -938,7 +955,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         damage = ComputeSpellDamage(eSpellDecay, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
-        int deaths = target->Damage(damage);
+        i32 deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
         damage_message(traits->m_name, 1, damage, target, deaths);
@@ -974,10 +991,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         ShowSpellMessage(eCasterHero, eSpellDeathRipple, NULL);
         ClearEffects();
         bool bAnyEffects = false;
-        int damage;
+        i32 damage;
         bool multiple_victims = false;
-        for (int iGroup = 0; iGroup < NUM_SIDES; ++iGroup) {
-            for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
+        for (i32 iGroup = 0; iGroup < NUM_SIDES; ++iGroup) {
+            for (i32 iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellDeathRipple, currControl,
                                    targetArmy, false, bIsMonsterSpell)) {
@@ -1005,7 +1022,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
         if (bAnyEffects)
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
         checkRebirth();
         break;
     }
@@ -1014,10 +1031,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         ShowSpellMessage(eCasterHero, eSpellSacredBreath, NULL);
         ClearEffects();
         bool bAnyEffects = false;
-        int damage;
+        i32 damage;
         bool multiple_victims = false;
-        for (int iGroup = 0; iGroup < NUM_SIDES; ++iGroup) {
-            for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
+        for (i32 iGroup = 0; iGroup < NUM_SIDES; ++iGroup) {
+            for (i32 iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellSacredBreath, currControl,
                                    targetArmy, false, bIsMonsterSpell)) {
@@ -1044,7 +1061,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
             }
             mainWindow->combat_message(gText, true, false);
-            DrawFrame(true, false, false, 0, true, false);
+            DrawFrame();
         }
         checkRebirth();
         break;
@@ -1087,7 +1104,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             target->SetSpellInfluence(spellId, power, mastery,
                                       castingHero);
             ShowSpellMessage(bIsMonsterSpell, spellId, target);
-            SpellEffect(traits->m_effect, target, 100, false);
+            SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         } else {
             SetMassSpellInfluence(castingHero, spellId, mastery,
                                   power, currControl,
@@ -1107,12 +1124,12 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         ResetLimitCreature();
         MarkCreatureEffect(target->group, target->index);
         ComputeMaxExtent();
-        for (int frame = 10; frame > 0; --frame) {
+        for (i32 frame = 10; frame > 0; --frame) {
             target->PaletteEffect = frame * 0.1;
-            DrawFrame(true, true, false, 100, true, true);
+            DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
         }
         target->sMonInfo.attributes &= ~creatureGreyColoring;
-        DrawFrame(true, true, false, 0, true, false);
+        DrawFrame(true, true);
         break;
     }
 
@@ -1127,14 +1144,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ResetLimitCreature();
             MarkCreatureEffect(target->group, target->index);
             ComputeMaxExtent();
-            int frame;
+            i32 frame;
             for (frame = 0; frame < 10; ++frame) {
                 target->PaletteEffect = frame * 0.1;
-                DrawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
             }
             for (frame = 10; frame > 0; --frame) {
                 target->PaletteEffect = frame * 0.1;
-                DrawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
             }
             target->sMonInfo.attributes &= ~creatureRedColoring;
         } else {
@@ -1145,8 +1162,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (IsQuickCombat())
                 break;
             ResetLimitCreature();
-            int side;
-            int index;
+            i32 side;
+            i32 index;
             for (side = 0; side < NUM_SIDES; ++side) {
                 for (index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index]) {
@@ -1157,7 +1174,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             }
             ComputeMaxExtent();
 
-            int frame;
+            i32 frame;
             for (frame = 0; frame < 10; ++frame) {
                 for (side = 0; side < NUM_SIDES; ++side) {
                     for (index = 0; index < numArmies[side]; ++index) {
@@ -1165,7 +1182,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                             Armies[side][index].PaletteEffect = frame * 0.1;
                     }
                 }
-                DrawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
             }
             for (frame = 10; frame > 0; --frame) {
                 for (side = 0; side < NUM_SIDES; ++side) {
@@ -1174,7 +1191,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                             Armies[side][index].PaletteEffect = frame * 0.1;
                     }
                 }
-                DrawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
             }
             for (side = 0; side < NUM_SIDES; ++side) {
                 for (index = 0; index < numArmies[side]; ++index) {
@@ -1183,27 +1200,27 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 }
             }
         }
-        DrawFrame(true, true, false, 0, true, false);
+        DrawFrame(true, true);
         break;
 
     case eSpellPoison:
         target->SetSpellInfluence(spellId, power, mastery, NULL);
         ShowSpellMessage(bIsMonsterSpell, spellId, target);
-        SpellEffect(traits->m_effect, target, 100, true);
+        SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, true);
         break;
 
     case eSpellBind:
     case eSpellAge:
         target->SetSpellInfluence(spellId, power, mastery, NULL);
         ShowSpellMessage(bIsMonsterSpell, spellId, target);
-        SpellEffect(traits->m_effect, target, 100, false);
+        SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         break;
 
     // Poison survives Dispel. The mass version also removes magic
     // obstacles and plays their disappearance effects.
     case eSpellDispel:
         if (target) {
-            SpellEffect(traits->m_effect, target, 100, false);
+            SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
             for (SpellID dispelledSpell = eSpellSummonBoat;
                  dispelledSpell < kNumSpellsAndCreatureEffects;
                  dispelledSpell = SpellID(dispelledSpell + 1)) {
@@ -1213,8 +1230,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, target);
         } else {
             ClearEffects();
-            for (int side = 0; side < NUM_SIDES; ++side) {
-                for (int index = 0; index < numArmies[side]; ++index) {
+            for (i32 side = 0; side < NUM_SIDES; ++side) {
+                for (i32 index = 0; index < numArmies[side]; ++index) {
                     army& this_army = Armies[side][index];
                     if (ValidSpellTargetArmy(spellId, currControl,
                                              &this_army, true,
@@ -1233,7 +1250,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* it = Obstacles.begin();
+            for (std::vector<TObstacle>::iterator it = Obstacles.begin();
                  it != Obstacles.end(); ++it) {
                 TObstacle& obstacle = *it;
                 if (obstacle.sprite
@@ -1241,7 +1258,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     RemoveObstacle(it - Obstacles.begin());
                     if (obstacle.dispel_effect != eSpellEffectNone)
                         SpellEffect(obstacle.dispel_effect, obstacle.grid_index,
-                                    100, false);
+                                    DEFAULT_FRAME_DELAY, false);
                 }
             }
         }
@@ -1259,7 +1276,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             }
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, target);
-        SpellEffect(traits->m_effect, target, 100, false);
+        SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         break;
     }
 
@@ -1267,11 +1284,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellCure:
         if (target) {
             target->Cure(mastery, power, castingHero);
-            SpellEffect(traits->m_effect, target, 100, false);
+            SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
             ShowSpellMessage(bIsMonsterSpell, eSpellCure, target);
         } else {
             ClearEffects();
-            for (int index = 0; index < numArmies[currControl]; ++index) {
+            for (i32 index = 0; index < numArmies[currControl]; ++index) {
                 army& this_army = Armies[currControl][index];
                 if (!this_army.spellInfluence[eSpellHypnotize]
                     && ValidSpellTargetArmy(eSpellCure, currControl,
@@ -1289,6 +1306,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellResurrection:
     case eSpellAnimateDead:
+        // Retail bug: this searches again on the first hex of a wide body.
+        // If a small body lies there on top, the spell raises the small one
+        // instead of the one the player chose.
         Resurrect(spellId, target->gridIndex, power, mastery,
                   castingHero);
         break;
@@ -1299,7 +1319,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         if (!ValidHex(secondaryIndex))
             break;
         army* sacrifice_army = cell[secondaryIndex].get_army();
-        long hitPointsResurrected =
+        i32 hitPointsResurrected =
             (power + traits->m_mastery_bonus[mastery]
              + akCreatureTypeTraits[sacrifice_army->armyType].hitPoints)
             * sacrifice_army->numTroops;
@@ -1324,7 +1344,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                  angles,
                                  ray_files);
         }
-        const int previous_skill = target->sMonInfo.defenseSkill;
+        const i32 previous_skill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
         if (castingHero) {
             target->sMonInfo.defenseSkill -= castingHero->GetHeroSpellBonus(
@@ -1333,7 +1353,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
-        SpellEffect(traits->m_effect, target, 100, false);
+        SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         target->SetSpellInfluence(spellId, power, mastery,
                                   castingHero);
         if (!IsQuickCombat()) {
@@ -1348,31 +1368,30 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // the stack and apply it again around the landing hex.
     case eSpellTeleport:
         targetIndex = secondaryIndex;
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
         gpWindowManager->SaveFizzleSourceX(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
         target->remove_aura();
         target->remove_binding();
         target->CancelIndividualSpell(eSpellBind);
         RemoveArmyFromGrid(*target);
-        if (target->Is(creatureDoubleWide)) {
-        // Never read.
-        // The chosen hex before fitting a wide stack.
-            int previous_hex = targetIndex;
+        if (target->Is(creatureDoubleWide))
             target->CanFit(targetIndex, 1, &targetIndex);
-        }
+        // Retail bug: nobody lowers the gate. A defender's stack sent into
+        // the gateway stands inside the closed gate.
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
-        DrawFrame(false, false, false, 0, true, false);
-        gpWindowManager->FizzleForwardX(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, -1);
+        DrawFrame(false);
+        gpWindowManager->FizzleForwardX(
+            0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
         break;
 
     // Without a dispel animation, fade only the rectangle occupied
     // by the obstacle.
     case eSpellRemoveObstacle: {
-        int obstacleIndex = cell[targetIndex].obstacleIndex;
+        i32 obstacleIndex = cell[targetIndex].obstacleIndex;
         TSpellEffectID replacementEffect = Obstacles[obstacleIndex].dispel_effect;
-        SpellEffect(traits->m_effect, targetIndex, 100, false);
+        SpellEffect(traits->m_effect, targetIndex, DEFAULT_FRAME_DELAY, false);
         if (replacementEffect == eSpellEffectNone) {
             SaveBiggestExtent = true;
             ComputeExtentOnly = 1;
@@ -1381,11 +1400,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             SaveBiggestExtent = false;
             gpWindowManager->SaveFizzleSourceX(Extent);
             RemoveObstacle(obstacleIndex);
-            DrawFrame(false, false, false, 0, true, false);
-            gpWindowManager->FizzleForwardX(Extent, -1);
+            DrawFrame(false);
+            gpWindowManager->FizzleForwardX(Extent, USE_DEFAULT_FADE_TIME);
         } else {
             RemoveObstacle(obstacleIndex);
-            SpellEffect(replacementEffect, targetIndex, 100, false);
+            // Retail bug: the hex under the pointer need not be the
+            // obstacle's own. A Force Field removed by another of its hexes
+            // fades in the wrong place.
+            SpellEffect(replacementEffect, targetIndex, DEFAULT_FRAME_DELAY, false);
         }
         break;
     }
@@ -1431,11 +1453,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     // A Rust Dragon's breath removes up to three points of defense.
     case eSpellAcidBreathDefense: {
-        const int previous_skill = target->sMonInfo.defenseSkill;
+        const i32 previous_skill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= 3;
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
-        SpellEffect(traits->m_effect, target, 100, false);
+        SpellEffect(traits->m_effect, target, DEFAULT_FRAME_DELAY, false);
         if (!IsQuickCombat()) {
             // Never read.
             // The old Disrupting Ray message goes to gText. The combat
@@ -1443,7 +1465,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string("Acid breath reduces the defense of the %s by %i",
+                format_string(language::Tr("combat.acid_breath"),
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),
@@ -1460,41 +1482,43 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     }
 
     // Reset the reaction even if the spell failed.
-    for (int side = 0; side < NUM_SIDES; ++side) {
-        for (int index = 0; index < numArmies[side]; ++index) {
+    for (i32 side = 0; side < NUM_SIDES; ++side) {
+        for (i32 index = 0; index < numArmies[side]; ++index) {
             army* currentArmy = &Armies[side][index];
             currentArmy->bSomeUnitsDamaged = false;
             currentArmy->iDrawPriority = DP_NORMAL;
             currentArmy->bShowAttackFrames = false;
-            currentArmy->numTroopsToShowOverride = -1;
+            currentArmy->numTroopsToShowOverride = army::NO_TROOP_COUNT_OVERRIDE;
         }
     }
 
     if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
-        int nframes = cmbtHero[currControl]->GetNumFrames(chs_cast);
-        for (int frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
+        i32 nframes = cmbtHero[currControl]->GetNumFrames(chs_cast);
+        for (i32 frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castFrame;
              frame < nframes; ++frame) {
             cmbtHeroFrameIndex[currControl] = frame;
-            DrawFrame(true, false, false, 100, true, true);
+            DrawFrame(true, false, false, DEFAULT_FRAME_DELAY, true, true);
         }
         cmbtHeroFrameType[currControl] = chs_stand;
         cmbtHeroFrameIndex[currControl] = 0;
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
     }
     CheckChangeSelector();
 
     if (other_hero && bIsMonsterSpell == eCasterHero
-        && mana_cost >= 5) {
-        int manaRecovered = mana_cost / 5;
-        int numFamiliars = 0;
+        && mana_cost >= FAMILIAR_MANA_DIVISOR) {
+        i32 manaRecovered = mana_cost / FAMILIAR_MANA_DIVISOR;
+        i32 numFamiliars = 0;
         // Retail bug: Both rows use the opposing army's length. This
         // can miss hypnotized Familiars in the caster's later slots.
-        for (int side = 0; side < NUM_SIDES; ++side) {
-            for (int index = 0; index < numArmies[other_side]; ++index) {
+        for (i32 side = 0; side < NUM_SIDES; ++side) {
+            for (i32 index = 0; index < numArmies[other_side]; ++index) {
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
                     && currentArmy->get_controlling_side() != currControl) {
+                    // Retail bug: Familiar clones whose time ran out keep
+                    // their numTroops, so they still channel mana.
                     numFamiliars += currentArmy->numTroops;
                 }
             }
@@ -1506,7 +1530,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 std::string msg;
                 if (numFamiliars == 1) {
                     msg = format_string((*GameText)[GENERAL_TEXT_MANA_ABSORBED_ONE_FORMAT],
-                                        GetArmyName(eCreatureFamiliar, 1),
+                                        GetArmyName(eCreatureFamiliar,
+                                                    CREATURE_NAME_SINGULAR),
                                         manaRecovered);
                 } else {
                     msg = format_string((*GameText)[GENERAL_TEXT_MANA_ABSORBED_MANY_FORMAT],
@@ -1516,12 +1541,14 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 mainWindow->combat_message(msg.c_str(), true, false);
                 SAMPLE2 drainSample = LoadPlaySample("MagChDrn.wav");
                 SpellEffect(eSpellEffectMagicChannel_Spew,
-                            currControl ? COMBAT_GRID_LAST_COLUMN : 0, 100, false);
+                            currControl ? COMBAT_GRID_LAST_COLUMN : 0,
+                    DEFAULT_FRAME_DELAY, false);
                 SAMPLE2 fillSample = LoadPlaySample("MagChFil.wav");
                 SpellEffect(eSpellEffectMagicChannel_Suck,
-                            currControl ? 0 : COMBAT_GRID_LAST_COLUMN, 100, false);
-                WaitEndSample(drainSample, -1);
-                WaitEndSample(fillSample, -1);
+                            currControl ? 0 : COMBAT_GRID_LAST_COLUMN,
+                    DEFAULT_FRAME_DELAY, false);
+                WaitEndSample(drainSample);
+                WaitEndSample(fillSample);
             }
         }
     }
@@ -1530,7 +1557,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 // Keep the caller's prompt unless the spell or target provides a more
 // specific reason to reject the cast.
 std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
-                                              long hex)
+                                              i32 hex)
 {
     const TSpellTraits& spell_traits = akSpellTraits[spell];
     if (spell_traits.m_flags
@@ -1559,10 +1586,12 @@ std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
             if (spell == eSpellResurrection || spell == eSpellAnimateDead
                 || spell == eSpellSacrifice)
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
-                                     spell_traits.m_name, target->GetName(2));
+                                     spell_traits.m_name,
+                                     target->GetName(CREATURE_NAME_PLURAL));
             else
                 return format_string((*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT],
-                                     target->GetName(2), spell_traits.m_name);
+                                     target->GetName(CREATURE_NAME_PLURAL),
+                                     spell_traits.m_name);
         }
         return msg;
     } else {
@@ -1574,22 +1603,22 @@ std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
 }
 
 void combatManager::display_failure_reason(SpellID spell, const char* msg,
-                                           long hex)
+                                           i32 hex)
 {
     mainWindow->combat_message(get_failure_reason(spell, msg, hex).c_str(),
                                  false, false);
 }
 
 // Each targeting dialog remembers the last hex under the mouse.
-static int handle_sacrifice_beneficiary(message& msg)
+static i32 handle_sacrifice_beneficiary(message& msg)
 {
-    static int last_index = -1;
+    static i32 last_index = combatManager::INVALID_HEX_INDEX;
     static bool valid_target = false;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1615,7 +1644,7 @@ static int handle_sacrifice_beneficiary(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (valid_target) {
             gpCombatManager->giNextActionGridIndex = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             valid_target = false;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1628,7 +1657,7 @@ static int handle_sacrifice_beneficiary(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         valid_target = false;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1637,15 +1666,15 @@ static int handle_sacrifice_beneficiary(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static int HandleCastSacrifice(message& msg)
+static i32 HandleCastSacrifice(message& msg)
 {
-    static int last_index = -1;
-    static int index_is_valid = 0;
+    static i32 last_index = combatManager::INVALID_HEX_INDEX;
+    static i32 index_is_valid = 0;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex != last_index) {
             TSkillMastery mastery = castingHero->get_spell_level(
                 eSpellSacrifice, gpCombatManager->m_magicTerrain);
@@ -1673,7 +1702,7 @@ static int HandleCastSacrifice(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (index_is_valid) {
             gpCombatManager->giNextActionGridIndex2 = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             index_is_valid = 0;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1686,7 +1715,7 @@ static int HandleCastSacrifice(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1697,8 +1726,8 @@ static int HandleCastSacrifice(message& msg)
 
 static void clear_area_highlights()
 {
-    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
-        int i;
+    for (i32 side = 0; side < combatManager::NUM_SIDES; side++) {
+        i32 i;
         army* thisArmy = gpCombatManager->Armies[side];
         for (i = 0; i < gpCombatManager->numArmies[side]; i++, thisArmy++) {
             if (thisArmy->Is(creatureDead))
@@ -1708,26 +1737,26 @@ static void clear_area_highlights()
     }
 }
 
-static int HandleCastSpell(message& msg)
+static i32 HandleCastSpell(message& msg)
 {
-    static int indexToCastOn = -1;
+    static i32 indexToCastOn = combatManager::INVALID_HEX_INDEX;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex != indexToCastOn)
             indexToCastOn = updateSpellTarget(hex);
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             clear_area_highlights();
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             return MESSAGE_DISPATCH_FORWARD;
         }
         break;
@@ -1739,7 +1768,7 @@ static int HandleCastSpell(message& msg)
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        indexToCastOn = -1;
+        indexToCastOn = combatManager::INVALID_HEX_INDEX;
         clear_area_highlights();
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -1751,13 +1780,10 @@ static int HandleCastSpell(message& msg)
 //
 // Retail bug: The last valid hex survives a click or cancellation.
 // A new wall dialog can reuse it before the mouse moves.
-static int HandleCastWallSpell(message& msg)
+static i32 HandleCastWallSpell(message& msg)
 {
-    static int indexToCastOn = -1;
+    static i32 indexToCastOn = combatManager::INVALID_HEX_INDEX;
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra);
-    // Never read.
-    // The spell's targeting flags.
-    const unsigned int attributes = akSpellTraits[spell].m_flags;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     gpCombatManager->do_animations();
@@ -1765,7 +1791,7 @@ static int HandleCastWallSpell(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex == indexToCastOn)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
@@ -1778,25 +1804,25 @@ static int HandleCastWallSpell(message& msg)
             gpCombatManager->SpellTargetMessage(spell, hex, true);
             if (gConfig.bCombatShowMouseHex
                 && spell != eSpellStoneWall) {
-                std::vector<long> hexes;
+                std::vector<i32> hexes;
                 gpCombatManager->mark_wall_area_effect(hex, mastery, hexes);
                 gpCombatManager->UpdateMouseGrid(hex, hexes, false);
             }
         } else {
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 spell,
                 (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
             if (gConfig.bCombatShowMouseHex
                 && spell != eSpellStoneWall) {
-                gpCombatManager->UpdateMouseGrid(hex, std::vector<long>(), false);
+                gpCombatManager->UpdateMouseGrid(hex, std::vector<i32>(), false);
             }
         }
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1816,13 +1842,13 @@ static int HandleCastWallSpell(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static int HandleCastTeleport(message& msg)
+static i32 HandleCastTeleport(message& msg)
 {
-    static int army_hex = -1;
-    static int previous_hex = -1;
+    static i32 army_hex = combatManager::INVALID_HEX_INDEX;
+    static i32 previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex != previous_hex) {
             hero* currentHero =
                 gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1837,7 +1863,7 @@ static int HandleCastTeleport(message& msg)
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
                 gpCombatManager->CheckChangeHighlighter(hex);
             } else {
-                army_hex = -1;
+                army_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->display_failure_reason(
                     eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
@@ -1848,9 +1874,9 @@ static int HandleCastTeleport(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (army_hex != -1) {
+        if (army_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = army_hex;
-            army_hex = previous_hex = -1;
+            army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -1862,7 +1888,7 @@ static int HandleCastTeleport(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        army_hex = previous_hex = -1;
+        army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1871,9 +1897,9 @@ static int HandleCastTeleport(message& msg)
 }
 
 // Advanced Teleport can cross the moat. Expert can cross a wall.
-bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
+bool combatManager::is_valid_teleport(const army* this_army, i32 new_hex)
 {
-    int oldHex = this_army->gridIndex;
+    i32 oldHex = this_army->gridIndex;
     if (new_hex == oldHex)
         return false;
     if (!this_army->CanFit(new_hex, 0, NULL))
@@ -1894,15 +1920,15 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
 }
 
 // The first click chose the stack. Test only its landing hex here.
-static int HandleGetTeleportDestination(message& msg)
+static i32 HandleGetTeleportDestination(message& msg)
 {
-    static int destination_hex = -1;
-    static int previous_hex = -1;
+    static i32 destination_hex = combatManager::INVALID_HEX_INDEX;
+    static i32 previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
+        i32 hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex != previous_hex) {
-            long sourceHex = gpCombatManager->giNextActionGridIndex;
+            i32 sourceHex = gpCombatManager->giNextActionGridIndex;
             const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
             if (!gpCombatManager->ValidHex(sourceHex))
                 break;
@@ -1912,7 +1938,7 @@ static int HandleGetTeleportDestination(message& msg)
                 gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
             } else {
-                destination_hex = -1;
+                destination_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->mainWindow->combat_message(
                     (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
@@ -1922,9 +1948,9 @@ static int HandleGetTeleportDestination(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (destination_hex != -1) {
+        if (destination_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex2 = destination_hex;
-            destination_hex = previous_hex = -1;
+            destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -1936,7 +1962,7 @@ static int HandleGetTeleportDestination(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        destination_hex = previous_hex = -1;
+        destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1945,7 +1971,7 @@ static int HandleGetTeleportDestination(message& msg)
 }
 
 // Sacrifice first needs a stack that can be raised, then a live donor.
-army* combatManager::find_spell_target(SpellID spell, long side, long hex,
+army* combatManager::find_spell_target(SpellID spell, i32 side, i32 hex,
                                      bool first_target,
                                      TSpellCasterType creature_spell)
 {
@@ -1956,6 +1982,9 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
     switch (spell) {
     case eSpellSacrifice:
         if (first_target) {
+            // Retail bug: this looks for a target of Resurrection, a spell
+            // one level lower. Gold Dragons are immune to that, so
+            // Sacrifice cannot raise them.
             target = find_resurrection_target(side, hex, creature_spell);
         } else {
             target = cell[hex].get_army();
@@ -1978,14 +2007,14 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 // with ordinary obstacles, adds Fire Wall at Advanced and allows all
 // obstacles at Expert. A new wall needs every hex in its shape free.
 bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                                     int targetIndex,
-                                     int casting_side,
+                                     i32 targetIndex,
+                                     i32 casting_side,
                                      bool first_target,
                                      TSpellCasterType creature_spell)
 {
     if (!ValidHex(targetIndex))
         return false;
-    const unsigned int attributes = akSpellTraits[spellId].m_flags;
+    const u32 attributes = akSpellTraits[spellId].m_flags;
     if (attributes & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
                       | SPELL_TARGET_MASS_AT_EXPERT | SPELL_FLAG_AI_MASS_DAMAGE)) {
         army* target = find_spell_target(spellId, casting_side, targetIndex,
@@ -2006,15 +2035,19 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                         || (cell[targetIndex].attributes & hexcell::IS_FIREWALL))
                     return true;
                 break;
+            // Retail bug: the enemy's hidden Quicksand and Land Mines count
+            // too, so the pointer shows the player where they are.
             case eMasteryExpert:
                 return true;
+            case eMasteryInvalid:
+                break;
             }
         }
         return false;
     } else if (spellId == eSpellFireWall) {
-        long wallCells = mastery < eMasteryAdvanced ? 2 : 3;
-        for (long i = SPELL_WALL_BASE_ROW; i < wallCells; i++) {
-            long hex = GetSpellWallHex(targetIndex, i, currControl);
+        i32 wallCells = mastery < eMasteryAdvanced ? 2 : 3;
+        for (i32 i = SPELL_WALL_BASE_ROW; i < wallCells; i++) {
+            i32 hex = GetSpellWallHex(targetIndex, i, currControl);
             const hexcell* tcell = &cell[hex];
             if (!ValidHex(hex) || InInvisibleColumn(hex)
                 || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->HasArmy())
@@ -2025,8 +2058,8 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
         const TObstacleInfo* shape = mastery < eMasteryAdvanced
             ? &WallObstacleInfo[0] : &WallObstacleInfo[1];
         const bool base_row_is_odd = RowIsOdd(GridY(targetIndex));
-        for (long i = 0; i < shape->numSquares; i++) {
-            long hex = targetIndex + shape->sOffsets[i];
+        for (i32 i = 0; i < shape->numSquares; i++) {
+            i32 hex = targetIndex + shape->sOffsets[i];
             if (base_row_is_odd && !RowIsOdd(GridY(hex)))
                 hex--;
             const hexcell* tcell = &cell[hex];
@@ -2040,7 +2073,7 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
 }
 
 bool combatManager::ValidSpellTargetArmy(SpellID spellId,
-                                         int casting_side,
+                                         i32 casting_side,
                                          const army* targetArmy,
                                          bool first_target,
                                          TSpellCasterType creature_spell) const
@@ -2052,7 +2085,7 @@ bool combatManager::ValidSpellTargetArmy(SpellID spellId,
 // A wounded stack takes precedence over bodies beneath it. On an empty
 // hex, search from the most recent death back. A wide stack needs both
 // of its original hexes clear.
-army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
+army* combatManager::find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
                                               TSpellCasterType creature_spell)
 {
     if (!ValidHex(targetIndex))
@@ -2067,6 +2100,9 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
                                     creature_spell))
             return target;
     } else {
+        // Retail bug: the gateway counts as a wall for the whole siege,
+        // even with the gate down or destroyed. Bodies there can never be
+        // raised. Animate Dead and the Pit Lords have the same test.
         if (tcell.attributes & hexcell::IS_BLOCKED)
             return NULL;
         // A wide corpse appears in both hex lists. Its part number
@@ -2077,9 +2113,9 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
         //             +--------+--------+
         //     on part 0   hex      hex+1
         //     on part 1  hex-1      hex
-        for (int i = tcell.iBodiesInHex - 1; i >= 0; i--) {
-            int group = tcell.deadArmyGroup[i];
-            int index = tcell.deadArmyIndex[i];
+        for (i32 i = tcell.iBodiesInHex - 1; i >= 0; i--) {
+            i32 group = tcell.deadArmyGroup[i];
+            i32 index = tcell.deadArmyIndex[i];
             army* corpse = &Armies[group][index];
             if (group != iArmyGroup || !corpse->Is(creatureAlive))
                 continue;
@@ -2106,16 +2142,20 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
 
 // A Pit Lord raises Demons from a friendly corpse. This requires an
 // empty hex and bypasses the normal spell resistance check.
-army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int targetIndex)
+army* combatManager::find_demonic_resurrection_target(i32 iArmyGroup, i32 targetIndex)
 {
     if (!ValidHex(targetIndex))
         return NULL;
+#if HOMM3_FIX_BUGS
+    if (!has_army_slot(iArmyGroup))
+        return NULL;
+#endif
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())
         return NULL;
-    for (int i = tcell.iBodiesInHex - 1; i >= 0; i--) {
-        int deadSide = tcell.deadArmyGroup[i];
-        int deadSlot = tcell.deadArmyIndex[i];
+    for (i32 i = tcell.iBodiesInHex - 1; i >= 0; i--) {
+        i32 deadSide = tcell.deadArmyGroup[i];
+        i32 deadSlot = tcell.deadArmyIndex[i];
         if (deadSide != iArmyGroup
             || !Armies[deadSide][deadSlot].Is(creatureAlive))
             continue;
@@ -2136,7 +2176,7 @@ army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int target
     return NULL;
 }
 
-army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
+army* combatManager::find_animate_dead_target(i32 iArmyGroup, i32 targetIndex)
 {
     if (!ValidHex(targetIndex))
         return NULL;
@@ -2153,9 +2193,9 @@ army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
     } else {
         if (tcell.attributes & hexcell::IS_BLOCKED)
             return NULL;
-        for (int i = tcell.iBodiesInHex - 1; i >= 0; i--) {
-            int group = tcell.deadArmyGroup[i];
-            int index = tcell.deadArmyIndex[i];
+        for (i32 i = tcell.iBodiesInHex - 1; i >= 0; i--) {
+            i32 group = tcell.deadArmyGroup[i];
+            i32 index = tcell.deadArmyIndex[i];
             target = &Armies[group][index];
             if (group != iArmyGroup)
                 continue;
@@ -2184,16 +2224,18 @@ army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
 
 // The first Chain Lightning target must be an enemy.
 bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                                        int casting_side,
+                                        i32 casting_side,
                                         bool first_target,
                                         TSpellCasterType creature_spell)
 {
-    for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if (!InInvisibleColumn(i)
-            && !(spellId == eSpellChainLightning && cell[i].HasArmy()
-                 && cell[i].get_army()->get_owning_side() == casting_side)
-            && ValidSpellTarget(spellId, mastery, i, casting_side,
-                                first_target, creature_spell))
+    for (i32 i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (InInvisibleColumn(i))
+            continue;
+        if (spellId == eSpellChainLightning && cell[i].HasArmy()
+            && cell[i].get_army()->get_owning_side() == casting_side)
+            continue;
+        if (ValidSpellTarget(spellId, mastery, i, casting_side,
+                             first_target, creature_spell))
             return true;
     }
     return false;
@@ -2208,20 +2250,20 @@ bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
 //            NW 0,-1      NE +1,0
 //      W -1,-1       H       E +1,+1
 //            SW -1,0      SE 0,+1
-tagPOINT combatManager::hex_to_point(long hex)
+tagPOINT combatManager::hex_to_point(i32 hex)
 {
-    long col = GridX(hex);
-    long row = GridY(hex);
+    i32 col = GridX(hex);
+    i32 row = GridY(hex);
     tagPOINT result;
     result.x = col - (row + 1) / 2;
     result.y = col + row / 2;
     return result;
 }
 
-long combatManager::point_to_hex(tagPOINT point)
+i32 combatManager::point_to_hex(tagPOINT point)
 {
-    long x = (point.x + point.y + 1) / 2;
-    long y = point.y - point.x;
+    i32 x = (point.x + point.y + 1) / 2;
+    i32 y = point.y - point.x;
     if (x <= 0 || x >= COMBAT_GRID_LAST_COLUMN)
         return INVALID_HEX_INDEX;
     if (y < 0 || y >= COMBAT_GRID_ROW_COUNT)
@@ -2229,10 +2271,10 @@ long combatManager::point_to_hex(tagPOINT point)
     return GetHexIndex(x, y);
 }
 
-long combatManager::get_distance(tagPOINT start, tagPOINT stop)
+i32 combatManager::get_distance(tagPOINT start, tagPOINT stop)
 {
-    long dx = stop.x - start.x;
-    long dy = stop.y - start.y;
+    i32 dx = stop.x - start.x;
+    i32 dy = stop.y - start.y;
     if ((dx < 0) == (dy < 0))
         return max(abs(dx), abs(dy));
     return abs(dx) + abs(dy);
@@ -2240,9 +2282,9 @@ long combatManager::get_distance(tagPOINT start, tagPOINT stop)
 
 // Sweep the square on the two diagonal axes. The distance test cuts off
 // its opposite corners to leave the hexagonal area of the spell.
-void combatManager::mark_area_effect(long target_hex, long radius,
+void combatManager::mark_area_effect(i32 target_hex, i32 radius,
                                      bool include_center,
-                                     std::vector<long>& result)
+                                     std::vector<i32>& result)
 {
     // Distance from the selected hex. The radius-two footprint
     // covers 19 hexes. Frost Ring uses only the six marked 1.
@@ -2252,7 +2294,7 @@ void combatManager::mark_area_effect(long target_hex, long radius,
     //         2 1 0 1 2
     //          2 1 1 2
     //           2 2 2
-    long hex;
+    i32 hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius; point.x <= center.x + radius; point.x++) {
@@ -2270,11 +2312,11 @@ void combatManager::mark_area_effect(long target_hex, long radius,
 
 // Berserk always includes the center. Advanced adds one ring and Expert
 // adds a second.
-void combatManager::mark_berserk_area_effect(long target_hex, TSkillMastery mastery,
-                                             std::vector<long>& result)
+void combatManager::mark_berserk_area_effect(i32 target_hex, TSkillMastery mastery,
+                                             std::vector<i32>& result)
 {
-    static const int radius[kNumMasteries + 1] = { 0, 0, 1, 2 };
-    long hex;
+    static const i32 radius[kNumMasteries + 1] = { 0, 0, 1, 2 };
+    i32 hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius[mastery];
@@ -2291,26 +2333,26 @@ void combatManager::mark_berserk_area_effect(long target_hex, TSkillMastery mast
 }
 
 // Fire Wall starts on the selected hex and grows up the battlefield.
-void combatManager::mark_wall_area_effect(long target_hex,
+void combatManager::mark_wall_area_effect(i32 target_hex,
                                           TSkillMastery mastery,
-                                          std::vector<long>& result)
+                                          std::vector<i32>& result)
 {
-    int rows = mastery < eMasteryAdvanced ? 2 : 3;
-    for (int i = SPELL_WALL_BASE_ROW; i < rows; i++) {
-        long hex = GetSpellWallHex(target_hex, i, currControl);
+    i32 rows = mastery < eMasteryAdvanced ? 2 : 3;
+    for (i32 i = SPELL_WALL_BASE_ROW; i < rows; i++) {
+        i32 hex = GetSpellWallHex(target_hex, i, currControl);
         result.push_back(hex);
     }
 }
 
 // A wide stack can occupy two affected hexes. Record it only once.
-void combatManager::mark_area_effect(long target_hex, long radius,
+void combatManager::mark_area_effect(i32 target_hex, i32 radius,
                                          bool include_center,
                                          army_array& result)
 {
-    std::vector<long> hex_list;
+    std::vector<i32> hex_list;
     mark_area_effect(target_hex, radius, include_center, hex_list);
     ClearEffects();
-    int i = hex_list.size();
+    i32 i = hex_list.size();
     while (i-- > 0) {
         if (!ValidHex(hex_list[i]))
             continue;
@@ -2326,14 +2368,14 @@ void combatManager::mark_area_effect(long target_hex, long radius,
     }
 }
 
-void combatManager::mark_berserk_area_effect(long target_hex,
+void combatManager::mark_berserk_area_effect(i32 target_hex,
                                              TSkillMastery mastery,
                                              army_array& result)
 {
-    std::vector<long> hex_list;
+    std::vector<i32> hex_list;
     mark_berserk_area_effect(target_hex, mastery, hex_list);
     ClearEffects();
-    int i = hex_list.size();
+    i32 i = hex_list.size();
     while (i-- > 0) {
         if (!ValidHex(hex_list[i]))
             continue;
@@ -2349,14 +2391,14 @@ void combatManager::mark_berserk_area_effect(long target_hex,
     }
 }
 
-void combatManager::mark_area_effect(SpellID spell, long target_hex,
+void combatManager::mark_area_effect(SpellID spell, i32 target_hex,
                                      TSkillMastery mastery, army_array& result)
 {
     if (spell == eSpellBerserk) {
         mark_berserk_area_effect(target_hex, mastery, result);
         return;
     }
-    long radius = spell == eSpellFireblast ? 2 : 1;
+    i32 radius = spell == eSpellFireblast ? 2 : 1;
     bool includeCenter = spell != eSpellFrostRing;
     mark_area_effect(target_hex, radius, includeCenter, result);
 }
@@ -2365,15 +2407,19 @@ void combatManager::mark_area_effect(SpellID spell, long target_hex,
 // animation. With one victim the message names it and gives its damage.
 // With several, show the damage before target modifiers and count all
 // casualties.
-void combatManager::AreaEffect(int targetCell, SpellID iSpellType,
-                               TSkillMastery mastery, int power)
+void combatManager::AreaEffect(i32 targetCell, SpellID iSpellType,
+                               TSkillMastery mastery, i32 power)
 {
-    SpellEffect(akSpellTraits[iSpellType].m_effect, targetCell, 100, false);
+    SpellEffect(akSpellTraits[iSpellType].m_effect, targetCell,
+        DEFAULT_FRAME_DELAY, false);
     army_array targets;
-    int damage;
+    i32 damage;
     mark_area_effect(iSpellType, targetCell, mastery, targets);
-    long deaths = 0;
-    int i;
+    i32 deaths = 0;
+    i32 i;
+    // Retail bug: a Faerie Dragon's Fireball also gets the Sorcery and the
+    // artifacts of the hero on its side. So does its Chain Lightning, but
+    // not its spells that hit a single stack.
     hero* casting_hero = Heroes[currControl];
     army* target;
     army* victim = NULL;
@@ -2412,13 +2458,13 @@ void combatManager::AreaEffect(int targetCell, SpellID iSpellType,
 // Armageddon tests both armies and tiles the fire animation across the
 // battlefield. The tile count covers all 600 screen rows. Drawing stops
 // above the controls at y=556.
-void combatManager::Armageddon(int level, int power)
+void combatManager::Armageddon(i32 level, i32 power)
 {
     const TSpellTraits& spell_traits = akSpellTraits[eSpellFirestorm];
     bool bDamageDone;
-    int side;
-    int i;
-    int damage;
+    i32 side;
+    i32 i;
+    i32 damage;
     ClearEffects();
     bDamageDone = false;
 
@@ -2439,8 +2485,8 @@ void combatManager::Armageddon(int level, int power)
 
     if (!IsQuickCombat()) {
         LoadSpellEffect(spell_traits.m_effect);
-        int iMaxFrames = gCurLoadedSpellIcon
-            ? gCurLoadedSpellIcon->GetNumFrames(0) : 0;
+        i32 iMaxFrames = gCurLoadedSpellIcon
+            ? gCurLoadedSpellIcon->GetNumFrames() : 0;
 
         // Keep drawing until the last fire, wince or death frame.
         for (side = 0; side < NUM_SIDES; side++) {
@@ -2467,11 +2513,11 @@ void combatManager::Armageddon(int level, int power)
             }
         }
 
-        const int twidth = gCurLoadedSpellIcon->GetWidth();
-        const int theight = gCurLoadedSpellIcon->GetHeight();
-        const int xtiles = (twidth + SCREEN_WIDTH - 1) / twidth;
-        const int ytiles = (theight + SCREEN_HEIGHT - 1) / theight;
-        for (int frame = 0; frame < iMaxFrames; frame++) {
+        const i32 twidth = gCurLoadedSpellIcon->GetWidth();
+        const i32 theight = gCurLoadedSpellIcon->GetHeight();
+        const i32 xtiles = (twidth + SCREEN_WIDTH - 1) / twidth;
+        const i32 ytiles = (theight + SCREEN_HEIGHT - 1) / theight;
+        for (i32 frame = 0; frame < iMaxFrames; frame++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
                     army* currentArmy = &Armies[side][i];
@@ -2488,15 +2534,15 @@ void combatManager::Armageddon(int level, int power)
                     }
                 }
             }
-            DrawFrame(false, false, false, 100, true, true);
-            if (gCurLoadedSpellIcon && frame < gCurLoadedSpellIcon->GetNumFrames(0)) {
-                for (int ty = 0; ty < ytiles; ty++) {
-                    const int dy = ty * theight;
-                    const int sh = theight <= COMBAT_AREA_HEIGHT - dy
+            DrawFrame(false, false, false, DEFAULT_FRAME_DELAY, true, true);
+            if (gCurLoadedSpellIcon && frame < gCurLoadedSpellIcon->GetNumFrames()) {
+                for (i32 ty = 0; ty < ytiles; ty++) {
+                    const i32 dy = ty * theight;
+                    const i32 sh = theight <= COMBAT_AREA_HEIGHT - dy
                         ? theight : COMBAT_AREA_HEIGHT - dy;
-                    for (int tx = 0; tx < xtiles; tx++) {
-                        const int dx = tx * twidth;
-                        const int sw = twidth <= SCREEN_WIDTH - dx
+                    for (i32 tx = 0; tx < xtiles; tx++) {
+                        const i32 dx = tx * twidth;
+                        const i32 sw = twidth <= SCREEN_WIDTH - dx
                             ? twidth : SCREEN_WIDTH - dx;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
@@ -2505,6 +2551,7 @@ void combatManager::Armageddon(int level, int power)
                 }
             }
             UpdateCombatArea();
+            redraw_check::buffer("Armageddon", false);
         }
     }
 
@@ -2530,11 +2577,14 @@ void combatManager::Armageddon(int level, int power)
         }
     }
     if (deaths)
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
     if (bDamageDone
         && !IsQuickCombat()) {
+        // Retail bug: the damage in the log leaves out the hero's Sorcery
+        // and the Orb of Tempestuous Fire. The real damage above includes
+        // them.
         sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
                 ComputeSpellDamage(eSpellFirestorm, power, level,
                                    NULL, NULL, NULL, false));
@@ -2547,13 +2597,13 @@ void combatManager::Armageddon(int level, int power)
 // Distortion is measured in hundredths of a radian.
 void combatManager::ResetBoltAngle(SBolt* psBolt)
 {
-    long dx;
-    long dy;
-    long thickness;
-    long span;
-    long remaining;
-    long toX;
-    long toY;
+    i32 dx;
+    i32 dy;
+    i32 thickness;
+    i32 span;
+    i32 remaining;
+    i32 toX;
+    i32 toY;
     float wobble;
     float scaled;
 
@@ -2562,7 +2612,7 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
 
     dx = abs(psBolt->m_destX - psBolt->m_pixelX);
     dy = abs(psBolt->m_destY - psBolt->m_pixelY);
-    remaining = static_cast<long>(sqrt(static_cast<double>(dx * dx + dy * dy)));
+    remaining = static_cast<i32>(sqrt(static_cast<double>(dx * dx + dy * dy)));
     if (remaining > psBolt->m_totalLength) {
         psBolt->m_progress = 0;
     } else {
@@ -2580,7 +2630,7 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
         else
             span--;
         thickness = psBolt->m_startThickness
-            + static_cast<long>(span * psBolt->m_progress);
+            + static_cast<i32>(span * psBolt->m_progress);
         if (thickness < 1)
             thickness = 1;
         psBolt->m_thickness = thickness;
@@ -2592,6 +2642,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     toX = psBolt->m_destX - psBolt->m_pixelX;
     toY = psBolt->m_destY - psBolt->m_pixelY;
     psBolt->m_angle = atan2(static_cast<double>(toX), static_cast<double>(toY));
+    // Retail bug: integer division. The limits are hundredths of a radian
+    // and every caller's sum is below 200, so the average is always 0.
     wobble = (psBolt->m_angleDistortMin + psBolt->m_angleDistortMax) / 200;
     wobble = wobble * ((2.5 - psBolt->m_progress) / 2.0);
     psBolt->m_distortedAngle = wobble + psBolt->m_angle;
@@ -2611,17 +2663,17 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     }
 }
 
-unsigned char g_boltGreenSpanColors[5][3] = {
+u8 g_boltGreenSpanColors[5][3] = {
     { 0x98, 0xbc, 0x18 }, { 0x7c, 0xd8, 0x7c }, { 0x24, 0xb4, 0x24 },
     { 0x0c, 0x84, 0x0c }, { 0x00, 0x60, 0x00 }
 };
 
-unsigned char g_boltWhiteSpanColors[5][3] = {
+u8 g_boltWhiteSpanColors[5][3] = {
     { 0xc0, 0xc0, 0xc0 }, { 0xd0, 0xd0, 0xd0 }, { 0xe0, 0xe0, 0xe0 },
     { 0xf0, 0xf0, 0xf0 }, { 0xff, 0xff, 0xff }
 };
 
-unsigned char g_boltSpectrumColors[15][3] = {
+u8 g_boltSpectrumColors[15][3] = {
     { 0xb4, 0x24, 0x24 }, { 0xbc, 0x38, 0x38 }, { 0xe0, 0x84, 0x2c },
     { 0xec, 0xb8, 0x60 }, { 0xf4, 0xd0, 0x7c }, { 0xf0, 0xdc, 0x6c },
     { 0xe8, 0xcc, 0x34 }, { 0xe0, 0xc4, 0x00 }, { 0xa4, 0xd0, 0x00 },
@@ -2632,33 +2684,31 @@ unsigned char g_boltSpectrumColors[15][3] = {
 // Advance the pen along the bolt. Draw one span at each new pixel.
 // Within 15 pixels of the target, track the smallest Manhattan distance.
 // Stop within two pixels or when that distance rises by more than one.
-void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
+void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
 {
-    int k;
-    int i;
-    int x;
-    int y;
-    int iLastX;
-    int iLastY;
-    int remaining;
-    int fromEdge;
-    int spanFirst;
-    int spanLast;
-    int iUseThicknessStopOffset;
+    i32 k;
+    i32 i;
+    i32 x;
+    i32 y;
+    i32 iLastX;
+    i32 iLastY;
+    i32 remaining;
+    i32 fromEdge;
+    i32 spanFirst;
+    i32 spanLast;
 
-    iLastX = static_cast<long>(psBolt->m_x);
-    iLastY = static_cast<long>(psBolt->m_y);
+    iLastX = static_cast<i32>(psBolt->m_x);
+    iLastY = static_cast<i32>(psBolt->m_y);
     spanFirst = psBolt->m_spanFirst;
     spanLast = psBolt->m_spanLast;
-    // Never read.
-    // This draw still advances the random sequence.
-    iUseThicknessStopOffset = Random(7, 12);
+    // Preserve the thickness roll so later random draws stay in sequence.
+    Random(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
         psBolt->m_x += sin(psBolt->m_angle);
         psBolt->m_y += cos(psBolt->m_angle);
-        psBolt->m_pixelX = static_cast<long>(psBolt->m_x);
-        psBolt->m_pixelY = static_cast<long>(psBolt->m_y);
+        psBolt->m_pixelX = static_cast<i32>(psBolt->m_x);
+        psBolt->m_pixelY = static_cast<i32>(psBolt->m_y);
         if (psBolt->m_pixelX < 0) {
             psBolt->m_pixelX = 0;
             psBolt->m_x = 0;
@@ -2705,35 +2755,35 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
-                unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] =
-                    static_cast<unsigned short>(
+                u8* rgb = g_boltWhiteSpanColors[fromEdge];
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                    static_cast<u16>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
-                unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] =
-                    static_cast<unsigned short>(
+                u8* rgb = g_boltGreenSpanColors[fromEdge];
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                    static_cast<u16>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
-                unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] =
-                    static_cast<unsigned short>(RGBto16(
+                u8* rgb = g_boltSpectrumColors[k - spanFirst];
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                    static_cast<u16>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
-                unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] =
-                    static_cast<unsigned short>(RGBto16(
+                u8* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                    static_cast<u16>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_CHAIN_LIGHTNING: {
-                unsigned short color;
+                u16 color;
                 if (fromEdge == 0)
                     color = RGBto16(255, 255, 255);
                 else if (fromEdge == 1)
@@ -2746,13 +2796,13 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                     color = RGBto16(200, 200, 255);
                 else
                     color = RGBto16(192, 192, 255);
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] = color;
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] = color;
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * SCREEN_WIDTH)[x] =
-                    static_cast<unsigned short>(psBolt->m_color);
+                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                    static_cast<u16>(psBolt->m_color);
                 break;
             }
         }
@@ -2776,12 +2826,12 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 // Clamp both ends to the battlefield. Normally the longer axis sets
 // the direction of the stroke. A spectrum bolt runs across the screen
 // if it enters from a side edge, down the screen otherwise.
-void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
-                            int iDestX, int iDestY, int iSplitFrequency,
-                            int iStartThickness, int iEndThickness,
-                            int iColor, int iAngleDistortMin,
-                            int iAngleDistortMax, int iSegmentLength,
-                            int bDistortAlways)
+void combatManager::AddBolt(SBolt* psBolt, i32 iSourceX, i32 iSourceY,
+                            i32 iDestX, i32 iDestY, i32 iSplitFrequency,
+                            i32 iStartThickness, i32 iEndThickness,
+                            i32 iColor, i32 iAngleDistortMin,
+                            i32 iAngleDistortMax, i32 iSegmentLength,
+                            i32 bDistortAlways)
 {
     if (iSourceX < 0)
         iSourceX = 0;
@@ -2832,9 +2882,9 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
         psBolt->m_shallow = abs(iDestX - iSourceX) > abs(iDestY - iSourceY);
     }
 
-    long dx = abs(iDestX - iSourceX);
-    long dy = abs(iDestY - iSourceY);
-    psBolt->m_totalLength = static_cast<long>(
+    i32 dx = abs(iDestX - iSourceX);
+    i32 dy = abs(iDestY - iSourceY);
+    psBolt->m_totalLength = static_cast<i32>(
         sqrt(static_cast<double>(dx * dx + dy * dy)));
     ResetBoltAngle(psBolt);
 }
@@ -2842,42 +2892,41 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 // Draw one segment of every active bolt and present their combined
 // rectangle. New branches start moving on the next step. At most 25
 // bolts share this animation.
-void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
-                           int iDestX, int iDestY, int iSplitFrequency,
-                           int iMaxSplitLength, int iStartThickness,
-                           int iEndThickness, int iColor,
-                           int iAngleDistortMin, int iAngleDistortMax,
-                           int iSegmentLength, int iDrawsPerSegment,
-                           int bDistortAlways, int iDelay, int bFlashLighten)
+void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
+                           i32 iDestX, i32 iDestY, i32 iSplitFrequency,
+                           i32 iMaxSplitLength, i32 iStartThickness,
+                           i32 iEndThickness, i32 iColor,
+                           i32 iAngleDistortMin, i32 iAngleDistortMax,
+                           i32 iSegmentLength, i32 iDrawsPerSegment,
+                           i32 bDistortAlways, i32 iDelay, i32 bFlashLighten)
 {
+    const i32 maxBolts = 25;
     SBolt* bolts;
-    long i;
-    int j;
-    int iStepLength;
-    int bComplete;
-    int iDrawsPerSeg;
-    long updTLX;
-    long updTLY;
-    long updBRX;
-    int iUpdBRY;
-    int iHalfThickness;
-    int iMaxBolt;
-    int iAbsDist;
-    int iSplitChanceTimes100;
-    int iMaxBoltForThisCycle;
-    int unusedFirst;
-    int unusedSecond;
-    unsigned long iDelayTil;
-    int iForkDist;
+    i32 i;
+    i32 j;
+    i32 iStepLength;
+    i32 bComplete;
+    i32 iDrawsPerSeg;
+    i32 updTLX;
+    i32 updTLY;
+    i32 updBRX;
+    i32 iUpdBRY;
+    i32 iHalfThickness;
+    i32 iMaxBolt;
+    i32 iAbsDist;
+    i32 iSplitChanceTimes100;
+    i32 iMaxBoltForThisCycle;
+    u32 iDelayTil;
+    i32 iForkDist;
     float angle;
     float offset;
-    long splitX;
-    long splitY;
-    int iDrawLength;
-    long splitThickness;
+    i32 splitX;
+    i32 splitY;
+    i32 iDrawLength;
+    i32 splitThickness;
     army* currentArmy;
-    long frames;
-    long frameDelay;
+    i32 frames;
+    i32 frameDelay;
 
     if (IsQuickCombat())
         return;
@@ -2891,10 +2940,6 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
     // produces one draw. The caller's iDrawsPerSegment is ignored.
     iDrawsPerSeg = (iSegmentLength - 1) / iStepLength + 1;
     iSplitChanceTimes100 = iSplitFrequency * 100 / iSegmentLength;
-    // Never read.
-    // Two integers cleared together. Their purpose is unknown.
-    unusedFirst = 0;
-    unusedSecond = 0;
 
     // Mirror the deflection on a leftward flight, then order the limits.
     if (iSourceX > iDestX) {
@@ -2907,14 +2952,14 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
         iAngleDistortMin = i;
     }
 
-    bolts = new SBolt[25];
+    bolts = new SBolt[maxBolts];
     iHalfThickness = max(iStartThickness, iEndThickness) >> 1;
 
     AddBolt(bolts, iSourceX, iSourceY, iDestX, iDestY, iSplitFrequency,
             iStartThickness, iEndThickness, iColor, iAngleDistortMin,
             iAngleDistortMax, iSegmentLength, bDistortAlways);
 
-    iDelay = static_cast<long>(
+    iDelay = static_cast<i32>(
         static_cast<float>(iDelay)
         * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
     iDelayTil = GameTime::Get() + iDelay;
@@ -2967,6 +3012,7 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
             gpWindowManager->UpdateScreen(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
+            redraw_check::buffer("DoBolt", true);
 
             for (i = 0; i < iMaxBolt; i++)
                 if (!bolts[i].m_atDestination)
@@ -2977,67 +3023,68 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
             if (iSplitFrequency) {
                 iMaxBoltForThisCycle = iMaxBolt;
                 for (i = 0; i < iMaxBoltForThisCycle; i++) {
-                    if (!bolts[i].m_atDestination) {
-                        iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
-                            + abs(bolts[i].m_destY - bolts[i].m_pixelY);
-                        if (iMaxBolt < 25 && iAbsDist > iSegmentLength * 2
-                            && Random(0, iSplitChanceTimes100) < 100) {
-                            // Space out forks from the same bolt. A start
-                            // point on the left screen edge skips this test.
-                            if (bolts[i].m_startX != 0) {
-                                iForkDist = abs(bolts[i].m_startX
-                                                - bolts[i].m_pixelX)
-                                    + abs(bolts[i].m_startY
-                                          - bolts[i].m_pixelY);
-                                if (iForkDist < iSplitFrequency * 0.75)
-                                    continue;
-                            }
-                            bolts[i].m_startX = bolts[i].m_pixelX;
-                            bolts[i].m_startY = bolts[i].m_pixelY;
-                            // Angles start at +y, clockwise on screen for
-                            // negative angles. A fork offsets the heading
-                            // by 0.5 to 0.8 radians in either direction.
-                            //
-                            //               o------> +x
-                            //              /|\    positive toward +x
-                            //             - | +
-                            //               v +y
-                            offset = static_cast<float>(Random(50, 80))
-                                / 100.0f;
-                            if (Random(0, 1))
-                                offset = -offset;
-                            angle = bolts[i].m_distortedAngle;
-                            angle += offset;
-                            iDrawLength = Random(iMaxSplitLength >> 1,
-                                                 iMaxSplitLength);
-                            if (iDrawLength > (iAbsDist >> 1))
-                                iDrawLength = iAbsDist >> 1;
-                            splitX = static_cast<long>(
-                                bolts[i].m_pixelX
-                                + iDrawLength
-                                    * sin(static_cast<double>(angle)));
-                            splitY = static_cast<long>(
-                                bolts[i].m_pixelY
-                                + iDrawLength
-                                    * cos(static_cast<double>(angle)));
-                            if (bolts[i].m_endThickness
-                                < bolts[i].m_startThickness)
-                                splitThickness = bolts[i].m_thickness - 1;
-                            else
-                                splitThickness = bolts[i].m_thickness;
-                            AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
-                                    bolts[i].m_pixelY, splitX, splitY,
-                                    iSplitFrequency, splitThickness, 1,
-                                    iColor,
-                                    static_cast<long>(
-                                        -20 + iAngleDistortMin * 0.66),
-                                    static_cast<long>(
-                                        20 + iAngleDistortMax * 0.66),
-                                    iSegmentLength,
-                                    bolts[i].m_distortAlways);
-                            iMaxBolt++;
-                        }
+                    if (bolts[i].m_atDestination)
+                        continue;
+                    iAbsDist = abs(bolts[i].m_destX - bolts[i].m_pixelX)
+                        + abs(bolts[i].m_destY - bolts[i].m_pixelY);
+                    if (iMaxBolt >= maxBolts || iAbsDist <= iSegmentLength * 2
+                        || Random(0, iSplitChanceTimes100) >= 100)
+                        continue;
+
+                    // Space out forks from the same bolt. A start
+                    // point on the left screen edge skips this test.
+                    if (bolts[i].m_startX != 0) {
+                        iForkDist = abs(bolts[i].m_startX
+                                        - bolts[i].m_pixelX)
+                            + abs(bolts[i].m_startY
+                                  - bolts[i].m_pixelY);
+                        if (iForkDist < iSplitFrequency * 0.75)
+                            continue;
                     }
+                    bolts[i].m_startX = bolts[i].m_pixelX;
+                    bolts[i].m_startY = bolts[i].m_pixelY;
+                    // Angles start at +y, clockwise on screen for
+                    // negative angles. A fork offsets the heading
+                    // by 0.5 to 0.8 radians in either direction.
+                    //
+                    //               o------> +x
+                    //              /|\    positive toward +x
+                    //             - | +
+                    //               v +y
+                    offset = static_cast<float>(Random(50, 80))
+                        / 100.0f;
+                    if (Random(0, 1))
+                        offset = -offset;
+                    angle = bolts[i].m_distortedAngle;
+                    angle += offset;
+                    iDrawLength = Random(iMaxSplitLength >> 1,
+                                         iMaxSplitLength);
+                    if (iDrawLength > (iAbsDist >> 1))
+                        iDrawLength = iAbsDist >> 1;
+                    splitX = static_cast<i32>(
+                        bolts[i].m_pixelX
+                        + iDrawLength
+                            * sin(static_cast<double>(angle)));
+                    splitY = static_cast<i32>(
+                        bolts[i].m_pixelY
+                        + iDrawLength
+                            * cos(static_cast<double>(angle)));
+                    if (bolts[i].m_endThickness
+                        < bolts[i].m_startThickness)
+                        splitThickness = bolts[i].m_thickness - 1;
+                    else
+                        splitThickness = bolts[i].m_thickness;
+                    AddBolt(&bolts[iMaxBolt], bolts[i].m_pixelX,
+                            bolts[i].m_pixelY, splitX, splitY,
+                            iSplitFrequency, splitThickness, 1,
+                            iColor,
+                            static_cast<i32>(
+                                -20 + iAngleDistortMin * 0.66),
+                            static_cast<i32>(
+                                20 + iAngleDistortMax * 0.66),
+                            iSegmentLength,
+                            bolts[i].m_distortAlways);
+                    iMaxBolt++;
                 }
             }
         }
@@ -3051,7 +3098,7 @@ done:
     delete [] bolts;
 
     if (bHandleResets) {
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
         // Finish the caster's attack before restoring the pointer.
         currentArmy = get_current_army();
         if (currentArmy->sMonFrameInfo.iAttackFrames) {
@@ -3073,21 +3120,21 @@ done:
 
 // Choose the nearest unhit stack in screen pixels. The AI can test for
 // a possible hit without consuming the combat random sequence.
-int combatManager::GetNextChainLightningTarget(const army* lastTargetArmy,
-                                                int bUseSRandom)
+i32 combatManager::GetNextChainLightningTarget(const army* lastTargetArmy,
+                                                i32 bUseSRandom)
 {
-    int iCurX;
-    int iCurY;
-    int dx;
-    int dy;
-    int distance;
-    int iBestDist = 999999;
-    int bestIndex = INVALID_HEX_INDEX;
+    i32 iCurX;
+    i32 iCurY;
+    i32 dx;
+    i32 dy;
+    i32 distance;
+    i32 iBestDist = 999999;
+    i32 bestIndex = INVALID_HEX_INDEX;
     army* target;
     iCurX = lastTargetArmy->MidX();
     iCurY = lastTargetArmy->MidY();
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int i = 0; i < numArmies[side]; i++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 i = 0; i < numArmies[side]; i++) {
             target = &Armies[side][i];
             if (ArmyEffected[side][i])
                 continue;
@@ -3101,7 +3148,7 @@ int combatManager::GetNextChainLightningTarget(const army* lastTargetArmy,
             }
             dx = abs(target->MidX() - iCurX);
             dy = abs(target->MidY() - iCurY);
-            distance = static_cast<int>(
+            distance = static_cast<i32>(
                 sqrt(static_cast<double>(dx * dx + dy * dy)));
             if (distance < iBestDist) {
                 iBestDist = distance;
@@ -3116,19 +3163,19 @@ int combatManager::GetNextChainLightningTarget(const army* lastTargetArmy,
 // base damage at each jump, then apply the new target's modifiers. The
 // first strike uses the spell sprite. Later ones connect the midpoints
 // of successive stacks with drawn bolts.
-void combatManager::ChainLightning(int index, int level, int power)
+void combatManager::ChainLightning(i32 index, i32 level, i32 power)
 {
-    static const int max_affected[kNumMasteries + 1] = { 4, 4, 5, 5 };
+    static const i32 max_affected[kNumMasteries + 1] = { 4, 4, 5, 5 };
     ClearEffects();
     gpMouseManager->HidePointer();
 
-    long baseDamage = ComputeSpellDamage(eSpellChainLightning, power, level,
-                                         NULL, NULL, NULL, false);
-    int total_killed = 0;
-    int current_damage = baseDamage;
-    int i;
-    int iCurX;
-    int iCurY;
+    i32 baseDamage = ComputeSpellDamage(eSpellChainLightning, power, level,
+                                        NULL, NULL, NULL, false);
+    i32 total_killed = 0;
+    i32 current_damage = baseDamage;
+    i32 i;
+    i32 iCurX;
+    i32 iCurY;
 
     for (i = 0; i < max_affected[level]; i++) {
         if (!ValidHex(index))
@@ -3141,23 +3188,23 @@ void combatManager::ChainLightning(int index, int level, int power)
                 iCurX = target->MidX();
                 iCurY = target->MidY();
             } else {
-                const int dest_x = target->MidX();
-                long destY = target->MidY();
-                const int dx = dest_x - iCurX;
-                const int dy = destY - iCurY;
-                long distance = static_cast<long>(
+                const i32 dest_x = target->MidX();
+                i32 destY = target->MidY();
+                const i32 dx = dest_x - iCurX;
+                const i32 dy = destY - iCurY;
+                i32 distance = static_cast<i32>(
                     sqrt(static_cast<double>(dx * dx + dy * dy)));
-                const int iSegmentLength = limit(8, distance / 10, 30);
-                int iDrawsPerSegment = iSegmentLength > 20 ? 3 : 2;
+                const i32 iSegmentLength = limit(8, distance / 10, 30);
+                i32 iDrawsPerSegment = iSegmentLength > 20 ? 3 : 2;
                 DoBolt(0, iCurX, iCurY, dest_x, destY, 0, 80, 9, 2,
                        BOLT_COLOR_CHAIN_LIGHTNING, 10, 80,
                        iSegmentLength, iDrawsPerSegment, 0, 0, 0);
                 iCurX = dest_x;
                 iCurY = destY;
-                GameTime::Delay(static_cast<long>(
+                GameTime::Delay(static_cast<i32>(
                     100.0f
                     * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
-                DrawFrame(true, false, false, 0, true, false);
+                DrawFrame();
             }
             if (i <= 2 && target->get_owning_side() == currControl)
                 PlayDoh[currControl] = 1;
@@ -3172,18 +3219,18 @@ void combatManager::ChainLightning(int index, int level, int power)
         current_damage /= 2;
     }
 
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int i = 0; i < numArmies[side]; i++)
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 i = 0; i < numArmies[side]; i++)
             Armies[side][i].bShowPowEffect = ArmyEffected[side][i];
     }
 
     baseDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
-        Heroes[1 - currControl], NULL, false);
+        Heroes[opposite_combat_side(currControl)], NULL, false);
     PowEffect(akSpellTraits[eSpellChainLightning].m_effect, 1);
     damage_message(akSpellTraits[eSpellChainLightning].m_name, 1,
                    baseDamage, NULL, total_killed);
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
     gpMouseManager->ShowPointer(false);
 }
 
@@ -3194,13 +3241,13 @@ void combatManager::ClearEffects()
 
 // Hypnotized stacks are excluded from mass enchantments.
 void combatManager::SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
-                                          TSkillMastery level, int power,
-                                          int casting_side,
+                                          TSkillMastery level, i32 power,
+                                          i32 casting_side,
                                           TSpellCasterType creature_spell)
 {
     ClearEffects();
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int i = 0; i < numArmies[side]; i++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 i = 0; i < numArmies[side]; i++) {
             army* target = &Armies[side][i];
             if (!target->spellInfluence[eSpellHypnotize]
                 && SpellCastWorks(spell, casting_side, target, false,
@@ -3217,15 +3264,15 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, SpellID spel
 // skips the drawing but still processes casualties and destroyed siege
 // weapons.
 void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES],
-                                  int spellEffect, bool bShowWince)
+                                  i32 spellEffect, bool bShowWince)
 {
-    int side;
-    int i;
-    int frame;
+    i32 side;
+    i32 i;
+    i32 frame;
     if (!IsQuickCombat()) {
         LoadSpellEffect(spellEffect);
-        int iMaxFrames = gCurLoadedSpellIcon
-            ? gCurLoadedSpellIcon->GetNumFrames(0) : 0;
+        i32 iMaxFrames = gCurLoadedSpellIcon
+            ? gCurLoadedSpellIcon->GetNumFrames() : 0;
         for (side = 0; side < NUM_SIDES; side++) {
             for (i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
@@ -3263,7 +3310,6 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
                 }
             }
         }
-        force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
         for (frame = 0; frame < iMaxFrames; frame++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
@@ -3278,11 +3324,11 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
                         }
                     }
                     if (gCurLoadedSpellIcon
-                        && frame + 1 < gCurLoadedSpellIcon->GetNumFrames(0))
+                        && frame + 1 < gCurLoadedSpellIcon->GetNumFrames())
                         gCurSpellEffectFrame = frame;
                 }
             }
-            DrawFrame(true, false, false, 100, true, true);
+            DrawFrame(true, false, false, DEFAULT_FRAME_DELAY, true, true);
         }
         for (side = 0; side < NUM_SIDES; side++) {
             for (i = 0; i < numArmies[side]; i++)
@@ -3290,7 +3336,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
         }
     }
 
-    int anyDied = 0;
+    i32 anyDied = 0;
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = false;
     for (side = 0; side < NUM_SIDES; side++) {
@@ -3306,7 +3352,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
         }
     }
     if (anyDied)
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
     checkRebirth();
@@ -3318,30 +3364,27 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
 //
 // Never read.
 // The speed-adjusted delay. Each frame uses the base period.
-void combatManager::MirrorImage(int targetIndex, int level)
+void combatManager::MirrorImage(i32 targetIndex, i32 level)
 {
     if (!ValidHex(targetIndex))
         return;
     army* source = cell[targetIndex].get_army();
-    long hex;
-    for (int distance = 1; distance < 11; distance++) {
-        for (int iSourceHexCount = 0; iSourceHexCount < 2; iSourceHexCount++) {
-            int iSourceHexIndex;
+    i32 hex;
+    for (i32 distance = 1; distance < 11; distance++) {
+        for (i32 iSourceHexCount = 0; iSourceHexCount < 2; iSourceHexCount++) {
+            i32 iSourceHexIndex;
             if (iSourceHexCount == 0) {
                 iSourceHexIndex = source->gridIndex;
             } else {
                 if (!source->Is(creatureDoubleWide))
                     continue;
                 iSourceHexIndex =
-                    source->gridIndex + source->OffsetToFront(-1);
+                    source->gridIndex + source->OffsetToFront();
             }
-            for (int iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
+            for (i32 iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
                  iDirCount++) {
-                int dir;
-                if (source->facing == FACING_RIGHT)
-                    dir = iDirCount;
-                else
-                    dir = COMBAT_DIRECTION_COUNT - 1 - iDirCount;
+                const ECombatDirection dir = ECombatDirection(source->facing == FACING_RIGHT
+                    ? iDirCount : COMBAT_DIRECTION_COUNT - 1 - iDirCount);
                 // Pass N starts each search next to the source again
                 // and goes up to N hexes out. Diagonals start on pass 1.
                 //
@@ -3368,22 +3411,30 @@ void combatManager::MirrorImage(int targetIndex, int level)
                     iSourceHexCount == 1 && distance <= 2)
                     continue;
                 hex = iSourceHexIndex;
-                for (int iHexCount = 0; iHexCount < distance;
+                for (i32 iHexCount = 0; iHexCount < distance;
                      iHexCount++) {
                     hex = GetAdjacentCellIndexNoArmy(hex, dir);
                     if (!ValidHex(hex) || InInvisibleColumn(hex))
                         continue;
+                    // Retail bug: the hexes of the original count as free.
+                    // A two-hex stack with no room around it is found as
+                    // the place for its own copy. No copy appears. The
+                    // original is taken for it and vanishes when the spell
+                    // ends. If only the hex behind the stack is free, the
+                    // copy appears there, half on top of the original.
                     if (source->CanFit(hex, 0, NULL))
                         goto found;
                 }
             }
         }
     }
-    NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
     return;
 
 found:
+    // Retail bug: a defender's copy can be placed in the closed gateway.
+    // The gate would have to be lowered first, as it is for summoned
+    // creatures.
     AddArmy(currControl, source->armyType, source->numTroops, hex,
             creatureClone, 0);
     army* mirror = cell[hex].get_army();
@@ -3392,47 +3443,52 @@ found:
         + Heroes[currControl]->GetSpellDurationBonus();
     source->iMirrorDestIndex = mirror->index;
     mirror->iMirrorSourceIndex = source->index;
-    long dx = cell[source->gridIndex].refX - cell[mirror->gridIndex].refX;
-    long dy = cell[source->gridIndex].refY - cell[mirror->gridIndex].refY;
+    i32 dx = cell[source->gridIndex].refX - cell[mirror->gridIndex].refX;
+    i32 dy = cell[source->gridIndex].refY - cell[mirror->gridIndex].refY;
     ResetLimitCreature();
     MarkCreatureEffect(cell[hex].armyGroup, cell[hex].armyIndex);
     MarkCreatureEffect(cell[targetIndex].armyGroup,
                        cell[targetIndex].armyIndex);
     ComputeMaxExtent();
-    long iDelay = static_cast<long>(
-        BASE_COMBAT_ANIMATION_PERIOD
-        * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
-    for (int frame = 0; frame < 16; frame++) {
+    for (i32 frame = 0; frame < 16; frame++) {
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
+        // The image leaves its original's place, shadow over shadow.
+        const draw_probe::Pause pause(frame == 0);
         DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
     }
     mirror->xSpecialMod = 0;
     mirror->ySpecialMod = 0;
     UpdateGrid(0, 1);
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
 // Try columns from the caster's side inward. In each column draw rows
 // without replacement. A temporary army tests the fit before AddArmy
 // creates the permanent stack.
+//
+// Retail bug: if every placement fails, summonHex stays -1. With an army
+// slot free, AddArmy reads cell[-1]. A Water Elemental needs two adjacent
+// hexes in one row even when many isolated hexes are free.
 void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
-                                    int iSpellPower, int level)
+                                    i32 iSpellPower, i32 level)
 {
     army test_army;
     test_army.InitClean();
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     test_army.group = currControl;
-    test_army.index = -1;
-    test_army.facing = 1 - currControl;
-    int summonHex = INVALID_HEX_INDEX;
-    for (int i = 1; i < COMBAT_GRID_LAST_COLUMN; i++) {
-        const int col = currControl == 0 ? i : COMBAT_GRID_LAST_COLUMN - i;
-        int pick;
+    test_army.index = NO_COMBAT_STACK;
+    test_army.facing = initial_combat_facing(currControl);
+    i32 summonHex = INVALID_HEX_INDEX;
+    for (i32 i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
+            i < COMBAT_GRID_LAST_COLUMN; i++) {
+        const i32 col = currControl == COMBAT_ATTACKER
+            ? i : COMBAT_GRID_LAST_COLUMN - i;
+        i32 pick;
         TPickANumber row_picker(0, COMBAT_GRID_ROW_COUNT - 1);
         do {
             pick = row_picker.Pick();
-            const int hex = GetHexIndex(col, pick);
+            const i32 hex = GetHexIndex(col, pick);
             if (pick >= 0 && test_army.CanFit(hex, 0, NULL))
                 summonHex = hex;
         } while (pick >= 0 && summonHex == INVALID_HEX_INDEX);
@@ -3441,14 +3497,14 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     }
     SummonedElemental[currControl] = iMonType;
     if (should_lower_door(&test_army, summonHex)) {
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
         LowerDoor();
     }
-    int count = akSpellTraits[spell].m_mastery_bonus[level] * iSpellPower;
+    i32 count = akSpellTraits[spell].m_mastery_bonus[level] * iSpellPower;
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
             format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          Heroes[currControl]->name, count,
+                          Heroes[currControl]->get_name(), count,
                           GetArmyName(iMonType, count))
                 .c_str(),
             true, false);
@@ -3459,26 +3515,30 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
 // Never called.
 // A rainbow reaches the lucky stack from above or from a side edge.
 // CheckLuck uses the Fortune effect instead.
-void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
+void combatManager::DoLuck(i32 iTargetGroup, i32 iTargetIndex)
 {
+    const i32 sideMargin = 200;
+    const i32 arcOffset = 150;
+
     army* target = &Armies[iTargetGroup][iTargetIndex];
-    int targetX = target->MidX();
-    int targetY = target->TopY();
+    i32 targetX = target->MidX();
+    i32 targetY = target->TopY();
     if (targetY < 50)
         targetY = 50;
-    int startX;
-    int startY = 0;
+    i32 startX;
+    i32 startY = 0;
     if (target->facing == FACING_RIGHT) {
-        if (targetX < 600)
-            startX = targetX + targetY / 2 + 150;
+        if (targetX < SCREEN_WIDTH - sideMargin)
+            startX = targetX + targetY / 2 + arcOffset;
         else
-            startX = targetX - 150 - targetY / 2;
+            startX = targetX - arcOffset - targetY / 2;
     } else {
-        if (targetX > 200)
-            startX = targetX - 150 - targetY / 2;
+        if (targetX > sideMargin)
+            startX = targetX - arcOffset - targetY / 2;
         else
-            startX = targetX + targetY / 2 + 150;
+            startX = targetX + targetY / 2 + arcOffset;
     }
+    // Near the top, start on the side edge, 75 pixels below the target.
     if (targetY < 140) {
         startX = iTargetGroup ? SCREEN_WIDTH - 1 : 0;
         startY = targetY + 75;
@@ -3495,9 +3555,9 @@ void combatManager::DoLuck(int iTargetGroup, int iTargetIndex)
 // Retail bug: The shift reads one slot past the last body. At the
 // capacity of 14, the two trailing clears then overwrite the first
 // deadArmyIndex and deadPartOfDouble entries.
-void combatManager::remove_corpse(hexcell& hex, long group, long index)
+void combatManager::remove_corpse(hexcell& hex, i32 group, i32 index)
 {
-    int i;
+    i32 i;
     for (i = 0; i < hex.iBodiesInHex; i++) {
         if (hex.deadArmyGroup[i] == group && hex.deadArmyIndex[i] == index)
             break;
@@ -3508,8 +3568,8 @@ void combatManager::remove_corpse(hexcell& hex, long group, long index)
         hex.deadPartOfDouble[i] = hex.deadPartOfDouble[i + 1];
         i++;
     }
-    hex.deadArmyGroup[i] = -1;
-    hex.deadArmyIndex[i] = -1;
+    hex.deadArmyGroup[i] = NO_COMBAT_STACK;
+    hex.deadArmyIndex[i] = NO_COMBAT_STACK;
     hex.iBodiesInHex--;
 }
 
@@ -3533,8 +3593,11 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     remove_corpse(target);
 
-    long raised = caster->get_resurrection_size(target);
-    long origPosition = target->origPos;
+    i32 raised = caster->get_resurrection_size(target);
+    i32 origPosition = target->origPos;
+    // Retail bug: if the side already has 20 stacks and none of them is a
+    // dead summoned one, AddArmy returns NULL and the game crashes on the
+    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -3542,7 +3605,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
     ResetLimitCreature();
     if (!IsQuickCombat()) {
         UpdateGrid(0, 1);
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
         if (raised != 1)
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT], raised,
                     target->GetName(raised));
@@ -3550,24 +3613,24 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
                     target->GetName(raised));
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sound, -1);
+        WaitEndSample(sound);
     }
 }
 
 // Round the hit points up to a whole stack count. The top creature
 // carries the shortfall as damage. When a dead stack returns, play its
 // death animation backwards under the spell effect.
-void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
+void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
                               bool temporary)
 {
-    long hex = target_army->gridIndex;
-    long oldCount = target_army->numTroops;
-    long oldHitPoints;
+    i32 hex = target_army->gridIndex;
+    i32 oldCount = target_army->numTroops;
+    i32 oldHitPoints;
     if (oldCount == 0)
         oldHitPoints = 0;
     else
         oldHitPoints = target_army->get_total_hit_points(false);
-    long total = oldHitPoints + hit_points_resurrected;
+    i32 total = oldHitPoints + hit_points_resurrected;
     target_army->numTroops =
         (total + target_army->sMonInfo.hitPoints - 1) / target_army->sMonInfo.hitPoints;
     target_army->residualDamage =
@@ -3606,15 +3669,19 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
 
         TSpellEffectID effect = akSpellTraits[eSpellResurrection].m_effect;
         LoadSpellEffect(effect);
-        long powFrames = gCurLoadedSpellIcon ? gCurLoadedSpellIcon->GetNumFrames(0) : 0;
-        long deathFrames =
+        i32 powFrames = gCurLoadedSpellIcon ? gCurLoadedSpellIcon->GetNumFrames() : 0;
+        i32 deathFrames =
             target_army->stdIcon->GetNumFrames(cs_death);
-        long frames = max(powFrames, deathFrames);
+        i32 frames = max(powFrames, deathFrames);
         target_army->bShowPowEffect = true;
-        force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
-        for (long i = 0; i < frames; i++) {
+        for (i32 i = 0; i < frames; i++) {
             gCurSpellEffectFrame = i;
             if (target_army->currFrameType == cs_death) {
+                // Retail bug: if the death animation is as long as the
+                // spell effect or longer, the else branch is never reached.
+                // The stack then keeps the first pose of its death until
+                // the next action. The game's own death animations are all
+                // shorter than the effect, so this takes changed ones.
                 if (i < deathFrames) {
                     target_army->currFrameIndex = deathFrames - i - 1;
                 } else {
@@ -3622,26 +3689,26 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
                     target_army->currFrameIndex = 0;
                 }
             }
-            DrawFrame(true, false, false, 100, true, true);
+            DrawFrame(true, false, false, DEFAULT_FRAME_DELAY, true, true);
         }
     }
 
     target_army->bShowPowEffect = false;
     target_army->sMonInfo.attributes &= ~creatureDead;
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
 // Resurrection below Advanced restores troops only for this battle.
 // Animate Dead always makes the return permanent.
-void combatManager::Resurrect(SpellID spell, int target_hex,
-                              int power, TSkillMastery mastery,
+void combatManager::Resurrect(SpellID spell, i32 target_hex,
+                              i32 power, TSkillMastery mastery,
                               const hero* casting_hero)
 {
     army* targetArmy =
         find_resurrection_target(spell, currControl, target_hex, eCasterHero);
     if (!targetArmy)
         return;
-    long hitPointsResurrected =
+    i32 hitPointsResurrected =
         akSpellTraits[spell].m_power_factor * power
         + akSpellTraits[spell].m_mastery_bonus[mastery];
     hitPointsResurrected += casting_hero->GetHeroSpellBonus(
@@ -3651,7 +3718,7 @@ void combatManager::Resurrect(SpellID spell, int target_hex,
     Resurrect(targetArmy, hitPointsResurrected, temporary);
 }
 
-void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
+void combatManager::ShowSpellCastFailure(army* targetArmy, i32 spellId)
 {
     if (IsQuickCombat())
         return;
@@ -3662,17 +3729,17 @@ void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
                 ? (*GameText)[GENERAL_TEXT_RESIST_ONE]
                 : (*GameText)[GENERAL_TEXT_RESIST_MANY]);
     mainWindow->combat_message(gText, true, false);
-    SpellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
-    WaitEndSample(sample, -1);
+    SpellEffect(eSpellEffectMagicResistance, targetArmy, DEFAULT_FRAME_DELAY, false);
+    WaitEndSample(sample);
 }
 
-int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
+i32 combatManager::ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
                                       const hero* casting_hero,
                                       const hero* affected_hero,
                                       const army* target_army,
                                       bool print_result) const
 {
-    long damage = akSpellTraits[id].m_power_factor * power
+    i32 damage = akSpellTraits[id].m_power_factor * power
         + akSpellTraits[id].m_mastery_bonus[spell_level];
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, print_result);
@@ -3681,13 +3748,13 @@ int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
 
 // Apply the caster's bonuses before the creature and protection spell
 // modifiers. The message gives the total change from the base damage.
-int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
+i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
                                      const hero* castingHero,
                                      const hero* affectedHero,
                                      const army* targetArmy,
                                      bool print_result) const
 {
-    long damage = base_damage;
+    i32 damage = base_damage;
     if (castingHero)
         damage = castingHero->modify_spell_damage(
             SpellID(iSpellType), damage, targetArmy);
@@ -3699,7 +3766,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;
-            long delta = damage - base_damage;
+            i32 delta = damage - base_damage;
             if (delta < 0) {
                 if (targetArmy->numTroops == 1)
                     msg = format_string(
@@ -3729,9 +3796,10 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
     return damage;
 }
 
-// A spell can belong to several schools. Only the first applicable
-// protection reduces its damage.
-int combatManager::ModifySpellDamageForSpells(int damage, int iSpellType,
+// Retail bug: Magic Arrow belongs to all four schools, but only the first
+// protection found here lowers its damage, not the best one. A weak
+// Protection from Earth makes an Expert Protection from Air useless.
+i32 combatManager::ModifySpellDamageForSpells(i32 damage, i32 iSpellType,
                                               const army* targetArmy) const
 {
     if (!targetArmy)
@@ -3739,42 +3807,42 @@ int combatManager::ModifySpellDamageForSpells(int damage, int iSpellType,
     TSpellSchool school = akSpellTraits[iSpellType].m_school;
     if ((school & eSchoolEarth)
         && targetArmy->get_spell_time(eSpellProtectionFromEarth))
-        return static_cast<long>(static_cast<float>(damage)
-                                 * targetArmy->protectionFromEarthFactor);
+        return static_cast<i32>(static_cast<float>(damage)
+                                * targetArmy->protectionFromEarthFactor);
     if ((school & eSchoolAir)
         && targetArmy->get_spell_time(eSpellProtectionFromAir))
-        return static_cast<long>(static_cast<float>(damage)
-                                 * targetArmy->protectionFromAirFactor);
+        return static_cast<i32>(static_cast<float>(damage)
+                                * targetArmy->protectionFromAirFactor);
     if ((school & eSchoolFire)
         && targetArmy->get_spell_time(eSpellProtectionFromFire))
-        return static_cast<long>(static_cast<float>(damage)
-                                 * targetArmy->protectionFromFireFactor);
+        return static_cast<i32>(static_cast<float>(damage)
+                                * targetArmy->protectionFromFireFactor);
     if ((school & eSchoolWater)
         && targetArmy->get_spell_time(eSpellProtectionFromWater))
-        return static_cast<long>(static_cast<float>(damage)
-                                 * targetArmy->protectionFromWaterFactor);
+        return static_cast<i32>(static_cast<float>(damage)
+                                * targetArmy->protectionFromWaterFactor);
     return damage;
 }
 
 // Shake the screen, distribute hits among the walls, then blow up the
 // affected sections together. Quick combat applies the damage at once.
-void combatManager::Earthquake(int level)
+void combatManager::Earthquake(i32 level)
 {
     // Three passes over these pixel offsets return to the original view.
-    static const int iOff[15][2] = {
+    static const i32 iOff[15][2] = {
         {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
         { -1,  3 }, { -5,  4 }, { -8,  6 }, { -4,  2 }, { -1,  1 },
         { -3, -3 }, { -7, -5 }, { -5, -7 }, { -2, -3 }, {  0,  0 }
     };
-    const int EARTHQUAKE_FRAMES = 15;
+    const i32 EARTHQUAKE_FRAMES = 15;
     if (!IsQuickCombat()) {
         gpMouseManager->HidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
-        const int FRAME_PERIOD = static_cast<int>(
+        const i32 FRAME_PERIOD = static_cast<i32>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
-        for (int pass = 0; pass < 3; ++pass) {
-            for (int step = 0; step < EARTHQUAKE_FRAMES; step++) {
-                unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
+        for (i32 pass = 0; pass < 3; ++pass) {
+            for (i32 step = 0; step < EARTHQUAKE_FRAMES; step++) {
+                u32 iDelayTil = GameTime::Get() + FRAME_PERIOD;
                 PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
@@ -3785,14 +3853,14 @@ void combatManager::Earthquake(int level)
             }
         }
         bBackgroundDrawn = 0;
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
     }
 
-    int damage[kNumWallTargets];
-    int remaining = akSpellTraits[eSpellEarthquake].m_mastery_bonus[level];
-    int candidates;
-    int drawn = 0;
-    int i;
+    i32 damage[kNumWallTargets];
+    i32 remaining = akSpellTraits[eSpellEarthquake].m_mastery_bonus[level];
+    i32 candidates;
+    i32 drawn = 0;
+    i32 i;
     memset(damage, 0, sizeof damage);
     // A wall loses strength only when the blast lands. During the draw
     // each new hit is still pending.
@@ -3828,18 +3896,20 @@ void combatManager::Earthquake(int level)
 
     if (drawn != 0
         && !IsQuickCombat()) {
-        const int FRAME_PERIOD = static_cast<int>(
+        const i32 FRAME_PERIOD = static_cast<i32>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
-        launch_sample("WallHit.82m", -1, 3);
-        for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
-            unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
-            DrawFrame(false, false, true, 0, false, false);
+        launch_sample("WallHit.82m");
+        for (i32 frame = 0; frame < blast->GetNumFrames(); frame++) {
+            u32 iDelayTil = GameTime::Get() + FRAME_PERIOD;
+            // Retail bug: the original draws each frame over the one
+            // before. The blasts pile up and every shadow grows darker.
+            DrawFrame(false, false, false, 0, true);
             for (i = 0; i < kNumWallTargets; i++) {
                 if (damage[i] == 0)
                     continue;
-                long destX = wallTargets[i].hit_x;
-                long destY = wallTargets[i].hit_y;
+                i32 destX = wallTargets[i].hit_x;
+                i32 destY = wallTargets[i].hit_y;
                 Extent = SLimitData(
                     destX - blast->GetWidth() / 2,
                     destY - blast->GetHeight() / 2,
@@ -3855,12 +3925,15 @@ void combatManager::Earthquake(int level)
                             gpWindowManager->screenBitmap,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
-                gpWindowManager->UpdateScreen(Extent);
             }
+            // A wall that falls changes outside its blast too. Retail bug:
+            // the original shows only the blasts.
+            UpdateCombatArea();
+            redraw_check::buffer("Earthquake", false);
             GameTime::DelayTil(iDelayTil);
         }
         ResourceManager::Dispose(blast);
-        DrawFrame(true, false, false, 0, true, false);
+        DrawFrame();
     } else {
         for (i = 0; i < kNumWallTargets; i++) {
             DamageWall(static_cast<TWallTargetId>(i), damage[i]);
@@ -3871,7 +3944,7 @@ void combatManager::Earthquake(int level)
 
 // Never read.
 // These 51 offsets describe the height of each column in a moving wave.
-extern const unsigned char g_waveColumnOffsets[51] = {
+extern const u8 g_waveColumnOffsets[51] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 6, 6, 6,
     7, 7, 7, 7, 7,
     6, 6, 6, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0
@@ -3881,7 +3954,7 @@ extern const unsigned char g_waveColumnOffsets[51] = {
 // resistance. A reflected spell bypasses the friendly and hostile
 // targeting rules. An aura reduces the chance of neutral or harmful
 // magic by one fifth.
-float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
+double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
                                          const army* target_army,
                                          bool redirected,
                                          bool first_target,
@@ -3893,15 +3966,15 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
     const TSpellTraits& spell_traits = akSpellTraits[spellId];
 
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
-        int maxLevel = 1;
+        i32 maxLevel = MAX_SPELL_LEVEL_ON_CURSED_GROUND;
         if (spell_traits.m_level > maxLevel)
             return 0.0f;
     }
-    if (spell_traits.m_level > 2) {
-        if ((Heroes[0]
-             && Heroes[0]->IsWieldingArtifact(eArtifactRecantersCloak))
-            || (Heroes[1]
-                && Heroes[1]->IsWieldingArtifact(eArtifactRecantersCloak)))
+    if (spell_traits.m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK) {
+        if ((Heroes[COMBAT_ATTACKER]
+             && Heroes[COMBAT_ATTACKER]->IsWieldingArtifact(eArtifactRecantersCloak))
+            || (Heroes[COMBAT_DEFENDER]
+                && Heroes[COMBAT_DEFENDER]->IsWieldingArtifact(eArtifactRecantersCloak)))
             return 0.0f;
     }
     if (spellId == eSpellDispel) {
@@ -3913,8 +3986,10 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             && target_army->get_owning_side() != casting_side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
+            // Retail bug: Poison or Disrupting Ray alone can qualify a
+            // target for Dispel. Both survive the cancellation pass.
             bool found = false;
-            for (int i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
+            for (i32 i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
                 if (target_army->get_spell_time(SpellID(i))) {
                     found = true;
                     break;
@@ -3929,7 +4004,7 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
         if (targetHero
             && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
-        for (int i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
+        for (i32 i = eSpellFirstCombatSpell; i < kNumSpellsAndCreatureEffects; i++) {
             if (target_army->get_spell_time(SpellID(i))
                 && akSpellTraits[i].m_karma > 0)
                 return 1.0f;
@@ -3948,7 +4023,7 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
     if (spellId == eSpellSacrifice && !first_target
         && target_army->get_controlling_side() != casting_side)
         return 0.0f;
-    const int karma = spell_traits.m_karma;
+    const i32 karma = spell_traits.m_karma;
     if (!redirected && karma < 0
         && target_army->get_owning_side() == casting_side
         && spellId != eSpellBerserk)
@@ -3961,7 +4036,7 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
     case eSpellHypnotize: {
         TSkillMastery mastery = casting_hero->get_spell_level(eSpellHypnotize,
                                                     m_magicTerrain);
-        int value = iSideSpellPower[casting_side]
+        i32 value = iSideSpellPower[casting_side]
                 * akSpellTraits[eSpellHypnotize].m_power_factor
             + akSpellTraits[eSpellHypnotize].m_mastery_bonus[mastery];
         value += casting_hero->GetHeroSpellBonus(eSpellHypnotize,
@@ -3981,7 +4056,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             return 0.0f;
         break;
     case eSpellClone:
-        if (target_army->Is(creatureClone) || target_army->iMirrorDestIndex != -1)
+        if (target_army->Is(creatureClone) ||
+                target_army->iMirrorDestIndex != NO_COMBAT_STACK)
             return 0.0f;
         {
             TSkillMastery mastery = casting_hero->get_spell_level(eSpellClone,
@@ -3993,16 +4069,16 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
         break;
     case eSpellResurrection:
     case eSpellAnimateDead: {
-        int value;
+        i32 value;
         if (creature_spell == eCasterCreature) {
             const army* caster = get_current_army();
             if (caster->armyType == eCreatureArchangel)
-                value = caster->numTroops * 100;
+                value = caster->numTroops * ARCHANGEL_RESURRECTION_HP;
             else
-                value = caster->numTroops * 50;
+                value = caster->numTroops * PIT_LORD_RESURRECTION_HP;
         } else {
             TSkillMastery mastery = casting_hero->get_spell_level(spellId, m_magicTerrain);
-            int power_factor = akSpellTraits[spellId].m_power_factor;
+            i32 power_factor = akSpellTraits[spellId].m_power_factor;
             value = iSideSpellPower[casting_side] * power_factor
                 + akSpellTraits[spellId].m_mastery_bonus[mastery];
             value += casting_hero->GetHeroSpellBonus(spellId,
@@ -4027,31 +4103,34 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             return 0.0f;
         }
         break;
+    default:
+        // Continue with the shared spell resistance checks.
+        break;
     }
 
     if (karma <= 0 && target_army->is_in_aura())
-        return get_spell_work_chance(spellId, target_army_type,
-                                     casting_hero, targetHero)
+        return static_cast<double>(get_spell_work_chance(spellId, target_army_type,
+                                                         casting_hero, targetHero))
             * 0.8f;
     return get_spell_work_chance(spellId, target_army_type,
                                  casting_hero, targetHero);
 }
 
-bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
+bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    const army* target_army,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
     return SRandom(1, 100)
-        <= static_cast<long>(SpellCastWorkChance(
+        <= static_cast<i32>(SpellCastWorkChance(
                spellId, casting_side, target_army, redirected, true,
                creature_spell)
-                             * 100.0f);
+                            * 100.0f);
 }
 
 // Show the target under the spell cursor. Resurrection and Animate
 // Dead can name a stack buried under the selected hex.
-void combatManager::SpellTargetMessage(int spellId, int targetIndex,
+void combatManager::SpellTargetMessage(i32 spellId, i32 targetIndex,
                                        bool first_target)
 {
     if (IsQuickCombat())
@@ -4072,7 +4151,7 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
         mainWindow->combat_message(gText, false, false);
         return;
     case eSpellTeleport:
-        if (g_teleportOriginPicked) {
+        if (bInTeleportGetDest) {
             mainWindow->combat_message((*GameText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
@@ -4110,7 +4189,7 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
 
 // Artifact casts name the item that supplied the spell. Angelic Alliance
 // opens with Prayer. Armor of the Damned casts the four curses.
-void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spellId,
+void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spellId,
                                      army* targetArmy)
 {
     if (IsQuickCombat())
@@ -4125,7 +4204,7 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
         case eSpellAge: {
             // Subtract the current hit points from the maximum after
             // poison so the message reports only the loss from aging.
-            long lost = static_cast<long>(
+            i32 lost = static_cast<i32>(
                             static_cast<float>(targetArmy->origHitPoints)
                             * targetArmy->poison_penalty + 0.95f)
                 - targetArmy->sMonInfo.hitPoints;
@@ -4174,6 +4253,9 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
                 result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
             break;
         default: {
+            // Retail bug: a stack that strikes back is not the current one.
+            // When Dragon Flies retaliate, the log says that their attacker
+            // cast Weakness.
             const army* caster = get_current_army();
             const char* casterName = caster->GetName();
             if (caster->numTroops == 1)
@@ -4209,11 +4291,11 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
     default:
         if (targetName)
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
-                                    Heroes[currControl]->name, spellName,
+                                    Heroes[currControl]->get_name(), spellName,
                                     targetName);
         else
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
-                                    Heroes[currControl]->name, spellName);
+                                    Heroes[currControl]->get_name(), spellName);
         break;
     }
     mainWindow->combat_message(result.c_str(), true, false);
@@ -4221,7 +4303,7 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
 
 // The effect sprite stays loaded until a different one is requested.
 // Passing eSpellEffectNone releases it at the end of combat.
-CSprite* combatManager::LoadSpellEffect(int effect)
+CSprite* combatManager::LoadSpellEffect(i32 effect)
 {
     if (gCurLoadedSpellEffect != effect) {
         if (gCurLoadedSpellIcon)
@@ -4252,8 +4334,10 @@ TCreatureType get_elemental_type(SpellID spell)
     }
 }
 
-bool combatManager::AbleToSummonElemental(SpellID spell, long side)
+bool combatManager::AbleToSummonElemental(SpellID spell, i32 side)
 {
+    // Retail bug: numArmies never goes down. After 20 stacks no elemental
+    // can be summoned, although AddArmy could reuse a dead one's slot.
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
     if (SummonedElemental[side] == eCreatureNone)
@@ -4261,7 +4345,7 @@ bool combatManager::AbleToSummonElemental(SpellID spell, long side)
     return get_elemental_type(spell) == SummonedElemental[side];
 }
 
-int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
+i32 combatManager::GetSpellWallHex(i32 base_index, i32 row_offset, i32 side)
 {
     // The first step goes diagonally toward the opposing side.
     // From Advanced mastery the second step comes back over the base.
@@ -4270,13 +4354,13 @@ int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
     //    two rows up       2           2
     //    one row up         1         1
     //    target            0           0
-    int hex = base_index;
+    i32 hex = base_index;
     if (row_offset == SPELL_WALL_FIRST_ROW) {
         hex -= COMBAT_GRID_ROW_STRIDE;
         if (RowIsOdd(GridY(base_index))) {
-            if (side == 1)
+            if (side == COMBAT_DEFENDER)
                 --hex;
-        } else if (side == 0) {
+        } else if (side == COMBAT_ATTACKER) {
             ++hex;
         }
     } else if (row_offset == SPELL_WALL_SECOND_ROW) {

@@ -1,0 +1,452 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gem.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:83dbbea6a44fb492"
+msgstr "Neuanfang"
+
+msgctxt "campaign.description"
+msgid "fnv:6151ea4a313b587f"
+msgstr "Gem trifft direkt nach den Erbfolgekriegen in Enroth ein.  Erst hilft sie der Clovergreen-Miliz und anschließend einem Zauberlehrling gegen die Totenbeschwörer von Deyja."
+
+msgctxt "scenario.1.region"
+msgid "fnv:bf7f3c294dcea3fc"
+msgstr "Ihr habt zugestimmt, das Kommando der ortsansässigen Clovergreen-Miliz zu übernehmen und das Grenzgebiet von untoten Banditen zu befreien."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:f074553b303d054a"
+msgstr "Es ist kaum zu glauben, dass ein Jahr vergangen ist, seit Archibald und seine nekromantischen Verbündeten besiegt und die Thronfolgekriege beendet wurden. Es war wie ein Albtraum, überall in Enroth die Geister der Gefallenen zu sehen. Ich hoffe, Amanda, meine frühere Lehrerin, hat Recht und der Umzug nach Antagarich beruhigt die Geister des Krieges."
+
+msgctxt "scenario.2.region"
+msgid "fnv:628a10f2235a5748"
+msgstr "Ihr habt Euch damit einverstanden erklärt, einem Zauberlehrling namens Sandro zu helfen.  Sandros Meister, Ethric, braucht ein Amulett der Totengräber um Forschungen zum Kampf gegen Totenbeschwörer anzustellen. Aber Ethric ist ein Akademiker und Sandro ist zu unerfahren, um selber das Amulett zu besorgen."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d66eb6629e55e41e"
+msgstr "Ich habe einen Zauberer namens Sandro getroffen, der Forschungen im Kampf gegen die Totenbeschwörer anstellt. Er erschafft ein magisches Amulett, das die Untoten abwehrt und verspricht mir viel Gold, wenn ich ihm die dazu nötigen Bestandteile verschaffe. Er hält mich wohl für käuflich."
+
+msgctxt "scenario.3.region"
+msgid "fnv:b97e8ffbbd9ebcf9"
+msgstr "Es gelang Terek, Sandros Handlanger, eine Vampirkutte zu stehlen.  Unglückseligerweise nahmen ihn auf dem Weg über die Grenze die Grenzlandbanditen gefangen.  Ihr müsst Terek auslösen und die Kutte an Euch nehmen."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:afd23cce652465c4"
+msgstr "Als ich das Amulett der Totengräber an Sandro übergab, sagte er mir, er habe auch einen Barbaren namens Tarek angeheuert,  um ein weiteres Artefakt zu finden, die Vampirkutte. Aber Tarek ist lange überfällig, und Sandro fürchtet um sein Leben. Es sieht aus, als hielten Banditen Tarek als Geisel an der Grenze zu Deyja, um Lösegeld zu fordern."
+
+msgctxt "scenario.4.region"
+msgid "fnv:7cc6db64e17c8785"
+msgstr "Der letzte Gegenstand, den Gem für Sandros Meister auffinden muss, befindet sich sehr nahe an der Grenze zu Deyja, vielleicht sogar schon im Grenzgebiet.  Die Grenzlords Deyjas werden nicht sonderlich über Gems Anwesenheit erfreut sein."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ee25e2fcd8c2c84a"
+msgstr "Ich beginne meine Suche nach dem letzten Artefakt für Sandro - den Totenstiefeln. Anders als die anderen Artefakte könnten sie tatsächlich in Deyja sein, auf Grund der Grenzstreitigkeiten. Eins ist sicher: Es werden einige Fürsten von der Grenze hier sein, und sie werden mich nicht gerne hier sehen. Es wird ein harter, aber notwendiger Kampf werden. Wichtige Dinge gibt es nie umsonst."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:53ed3360ee2b0f07"
+msgstr "Sandro hat mich ausgetrickst! Aber warum? Warum sollte er mit den Totenstiefeln davonlaufen, ohne mich zu bezahlen? Hat er das Geld für sich behalten? Gab er Ethric die anderen Artefakte? Er war keinesfalls ein Scherge Deyjas. Die untoten Armeen, die ich vernichtet habe, um das Artefakt zu bekommen, waren wertvoller als die Artefakte selbst. Es ergibt keinen Sinn! Ich werde Ethric in Bracada schreiben und Lord Fayette davon sofort erzählen."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:85886a8c0560f77d"
+msgstr "Grenze räumen"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:5ed382b75eef089a"
+msgstr "Schlagen Sie alle Feinde, um das Szenario zu gewinnen.  Wenn Gem den Kampf allerdings verliert, ist das Szenario verloren.  Gem kann maximal Stufe 10 erreichen, wird aber ihre Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+msgctxt "scenario.1.hero.27.biography"
+msgid "fnv:6500f914ba6a4c93"
+msgstr "Gem war eine der größten Zauberinnen, die Enroth je gesehen hat. Sie diente König Roland Ironfist während der Erbfolgekriege.  Kurz nachdem sich Roland den Thron von Enroth gesichert hatte, machte sich Gem auf den Weg nach Antagarich."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:d19bf9c53280d764"
+msgstr ""
+"Vor acht Monaten erzählte mir mein Mentor, Amanda, von etwas, was in Antagarich erfunden wurde und was eventuell meinen Alpträumen ein Ende bereiten könnte.  Diese Erfindung, die sie das Erste Hilfe-Zelt nannte, ist in der Lage alle Arten von Wunden zu heilen.  Ich reiste von Enroth aus über den Ozean nach Antagarich und suchte bis ich zu dem Ort Clovergreen kam. Dort war ich in der Lage, dieses Wunder zu kaufen.\n"
+"\n"
+"Ich habe schon bald gelernt, dass Erste Hilfe-Zelte hier sehr gefragt sind.  Clovergreen liegt in den zerstrittenen Ländern zwischen Erathia, AvLee und Deyja. Zur Zeit gehören diese Länder noch zu erathianischem Hoheitsgebiet, aber deyjanische Totenbeschwörer machten über die Grenze hinweg Raubzüge.  Da das erathianische Militär nur sehr langsam auf diese Bedrohung reagiert, stellte Clovergreens Bürgermeister Delino Milizen auf. Ihm fehlte aber ein erfahrener Befehlshaber, der diese Truppen leitete."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:41bc91e388df022d"
+msgstr "Als Delino erfuhr, dass ich in Enroths Erbfolgekriegen als General gedient hatte, ließ er mich nach Clovergreen ins Rathaus kommen, um seine missliche Lage zu diskutieren.  Er war mir sympathisch und ich stimmte zu, Delinos Miliz in einem Feldzug anzuführen, um die Totenbeschwörer zu zerstören.  Ich bin nicht gerade begeistert davon, wieder in den Krieg zu ziehen, aber die Totenbeschwörer müssen aufgehalten werden, bevor sie Erathia so verwüsten, wie sie es mit Enroth getan haben."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:269a2ccc19ca7003"
+msgstr "Einer meiner Zentauren kam auf mich zu, während wir das Lager aufschlugen.  \"Lady Gem\" fragte er, \"wie kommt es, dass Euer Haar vor und während einer Schlacht schwarz wird?\"  Die Frage überraschte mich.  Ich starrte ihn einen Moment lang an.  Er wurde nervös und wich zurück.  \"Ich wollte nicht...\" Ich lachte.  \"Nein, das ist schon in Ordnung.  Ich denke, Ihr könnt es nicht wissen.  Da, wo ich herkomme, haben die meisten Zauberer kohlrabenschwarze Haare.\"  Ich sah die Verwirrung in seinen Augen und erklärte ihm: \"Wir verwirren damit unsere Feinde.  So ist es für die Beobachter schwieriger, herauszufinden, welcher Zauberer sich jetzt wirklich auf dem Schlachtfeld befindet.    Allerdings gibt es keine anderen Zauberer in Antagarich, die mir bekannt wären.\"  Sein Blick brachte mich zum Lachen.  Er verstand offenbar rein gar nichts.  Aber wenigstens stellte er keinerlei Fragen mehr über mein Haar."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:88659afad8ee3a8b"
+msgstr "Ich folgte Delinos Rat und stationierte meine Armeen in zwei leerstehenden Schutzwall-Burgen nördlich von Clovergreen.  Diese Burgen sind für mich eine seltsame Mischung aus alt und neu. Einige der Kreaturen, die in diesen Burgen leben sind so etwas wie alte Freunde: Die Zwerge, Elfen und Einhörner.  Ich führte in der Vergangenheit auch schon mal den Oberbefehl über Zentauren, obwohl diese Bogenschützen waren, keine Lanzenträger.  Ich empfinde es aber komisch, dass Pegasi, Dendroiden und Drachen diese Burgen ebenfalls als ihr Heim ansehen."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:c987a41a3f218b17"
+msgstr "Meine Elfen-Späher haben mir gerade berichtet, dass sich zwei Totenbeschwörer-Burgen nördlich von hier befinden.  Die Banditen haben in einer davon ihr Lager aufgeschlagen und solange sie diese Lager halten, werden sie weiterhin über die Grenzen kommen.  Die Vernichtung dieser Burgen ist der Schlüssel zum Ende der Überfälle."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:912c04bbb99baa14"
+msgstr ""
+"Gestern ritt ich durch einen kleinen Ort und hatte ein schreckliches Déja Vu-Gefühl.  Ein Totenbeschwörer kam durch diesen Ort auf einem \"Erntefeldzug\".  Dabei tötete er alle Einwohner eines Dorfes und ließ sie alle als Skelette oder Zombies wieder auferstehen.  Die einzigen Körper, die er nicht verwenden konnte, sind die kleiner Kinder, da sie einfach zu klein sind.\n"
+"\n"
+"Menschen sind natürlich nicht die einzigen Opfer.  Wenn die ganzen Menschen tot sind, verhungern oder verdursten alle eingepferchten Tiere früher oder später."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:444baf078c4b80fa"
+msgstr ""
+"In der Stunde, bevor die Dämmerung zur Nacht überging, ritt ich mit einer kleinen Patrouille durch den Wald. Fledermäuse flogen durch die Abendluft und jagten Insekten.  Plötzlich schienen sie ein Ziel zu haben, umzingelten uns und verwandelten sich in Vampirlords.\n"
+"\n"
+"Alle schrien durcheinander.  Skeletthände kamen aus der Erde heraus und zogen mein Pferd hinab.  Auf meinen Knien liegend rief ich Blitze aus dem Himmel, um die Geister zu zerstören, die meine Zwerge umschwärmten.  Die Einhörner griffen an und spießten die Vampirlords mit ihren Hörnern auf.  In unmittelbarer Nähe tötete ein Skelett einen meiner Druiden.\n"
+"\n"
+"Der Himmel explodierte in einem Lichtermeer, als meine Phönixe mit von ihren Flügeln tropfenden Flammen anfingen, die übrig gebliebenen Vampire und Skelette zu verbrennen.  Die Totenbeschwörer sprachen einen letzten Zauber aus und drehten sich um, um zu fliehen."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:492d9f514f95937c"
+msgstr ""
+"Ich rollte zitternd vor Angst und Wut von meinem Schlafplatz.  Diesmal würden die Totenbeschwörer für den Tod, für die Toten zahlen müssen.  Ich stürmte aus meinem Zelt und erhob meine Hand, um Blitze zu rufen, um die Totenbeschwörer an der Flucht zu hindern und bemerkte verwirrt, dass das ganze Lager schlief.\n"
+"\n"
+"\"Milady?\" sagte eine Wache besorgt.\n"
+"\n"
+"\"Ich hatte einen Traum\" sagte ich. \"Es war nur ein...Traum.  Ein Alptraum.  Mir geht es gut.  Gut.\""
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:75c8c0d0cf5e664a"
+msgstr "Letzte Nacht traf ich Clancy, einen Helden der Waldläufer, den ein Band der Freundschaft mit den Einhörnern verbindet.  Sein Meister ist ein avleeanischer Grenzlord namens Fayette. Wir wurden schnell Freunde und ich erzählte Clancy von meiner Heimat Enroth und den dortigen Zauberern, während er mir von AvLee und seinen Druiden und Waldläufern erzählte.  Clancy schien in den zerstrittenen Ländern nach deyjanischen Überfällen zu suchen, obwohl er es nicht so offen sagte.  Ich erzählte ihm, dass ich der Clovergreen-Miliz dabei helfe, die untoten Banditen zu vernichten.  Ich befürchte, dass ich meiner Abscheu zu sehr Ausdruck verliehen habe."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:e889ff8cfa0d6ff1"
+msgstr "Ich träumte letzte Nacht von Amanda.  Sie fragte mich, wie mir Antagarich gefiele.  Ich sagte ihr, dass ich dachte, Erathia wäre größtenteils sehr dicht besiedelt und ... nun gut organisiert.  Von dem, was ich gesehen habe, mag ich die Landschaft der zerstrittenen Länder, aber mir gefällt es nicht, wie die erathianischen Lords anscheinend ihr Volk vernachlässigen.  Ich erzählte Amanda auch, was der Waldläufer Clancy über AvLee erzählt hatte.  Es hört sich an, als wäre es ein guter Ort, um dort zu leben - sehr offen und wild.  Ich mag das.  Ich mag auch die Schutzwall-Kreaturen sehr gern, die einen Großteil der avleeanischen Bewohner und Truppen ausmachen."
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:27b8bde6a85ccaa6"
+msgstr ""
+"Ich begrub die Kinder und befreite diejenigen Tiere, die noch am Leben waren.  Der wahre Horror ist, dass die toten Kinder die Glücklichen sind.  Sie können nun das Leben nach dem Tode leben.  Die gequälten Seelen der Erwachsenen sind an ihre untoten Körper gefesselt und können nicht zur Ruhe kommen, solange ihre untoten Körper nicht zerstört werden.\n"
+"\n"
+"WO WAR DER LORD DIESER LEUTE, UM SIE ZU VERTEIDIGEN?  Diese Ländereien sollten eigentlich zu Erathia gehören und ich sah kein Anzeichen organisierter Truppen, die sich diesen Totenbeschwörern entgegensetzen würden.  Wissen sie nicht, dass die Totenbeschwörer nicht mit ihrer Ernte aufhören würden, bis jeder einzelne Bewohner TOT ist?"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:634e3c11c962bd24"
+msgstr "Auf der Suche nach dem Amulett"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:28b62113d36dac32"
+msgstr "Erlangt das Amulett der Totengräber, um dieses Szenario zu gewinnen.  Wenn Gem oder Clancy den Kampf allerdings verlieren, ist das Szenario verloren.  Eure Helden können maximal Stufe 15 erreichen, aber Gem und Clancy werden ihre Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+msgctxt "scenario.2.hero.27.biography"
+msgid "fnv:de5d83b085086685"
+msgstr "Nach Ihrer Kampagne gegen die deyjanischen Räuber erklärte sich Gem damit einverstanden, einem Zauberer bei seinen Forschungen im Kampf gegen die Totenbeschwörung zu helfen, indem sie ihm das Amulett der Totengräber beschaffen würde."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.59.0.name"
+msgid "fnv:cbd0f96f7f5348f9"
+msgstr ""
+
+msgctxt "scenario.2.object.32.5.0.event.message"
+msgid "fnv:045b2ec42b283e72"
+msgstr "Plötzlich wird der Geruch nach Tod überwältigend stark.  \"Hinterhalt!\" schreit einer Eurer Soldaten und zeigt auf den Himmel."
+
+msgctxt "scenario.2.object.39.8.0.artifact.message"
+msgid "fnv:29f3aa5a005bc054"
+msgstr "Tief unter den Edelsteinen und dem Gold der Geisterdrachen vergraben findet Ihr das Amulett der Totengräber."
+
+msgctxt "scenario.2.object.38.8.0.monster.message"
+msgid "fnv:4ab92ce8fb23b1ae"
+msgstr "Trotz der schönen Umgebung durchdringt der unverkennbare Geruch des Todes die Gegend.  Vor Euch seht Ihr eine Gruppe Geisterdrachen."
+
+msgctxt "scenario.2.object.54.64.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "Als Ihr den Goldklumpen aufhebt, wird Euch klar, dass sich der Großteil des Goldes unter der Erde befindet.  Dieser Goldklumpen ist riesig!"
+
+msgctxt "scenario.2.object.42.20.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "Als Ihr den Goldklumpen aufhebt, wird Euch klar, dass sich der Großteil des Goldes unter der Erde befindet.  Dieser Goldklumpen ist riesig!"
+
+msgctxt "scenario.2.object.17.60.0.hero.biography"
+msgid "fnv:62a64f978b295ce7"
+msgstr "Da Clancy von seinen Pflichten als General für Lord Fayette zeitweilig freigestellt wurde, entschloss er sich, Gem bei Ihrer Aufgabe zu helfen."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:191cfb716deb7aee"
+msgstr "Ich habe Clancy von meinem Abkommen mit einem Zauberlehrling namens Sandro erzählt. Ich werde ihm helfen, für seinen Meister Ethric, das Amulett des Totengräbers zu finden.  Clancy strich beifällig über seinen Bart, als ich ihm sagte, dass das Amulett für Forschungen im Kampf gegen Totenbeschwörer verwendet werden würde und er überraschte mich, als er mir anbot mir bei meiner Aufgabe zu helfen."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:994d4f0161a18d6d"
+msgstr "Sandros Angaben zufolge befindet sich das Amulett der Totengräber nord-nordöstlich der Clifftree-Burg bei einer Gruppe Geisterdrachen."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:bb1da7854cb4734c"
+msgstr "Ich fühle mich langsam wie zu Hause in der Schutzwall-Burg.  Ich habe sogar angefangen, mich an die Drachen zu gewöhnen!  Eigentlich sind es ja die Dendroiden, die mich nervös machen.  Nicht direkt.  Sie sind im Grunde recht freundlich.  Es ist nur so, dass sie mich an Vergangenes erinnern, das ich lieber vergessen würde.  Das letzte Mal, dass ich sich bewegende Bäume gesehen habe, war als kleines Mädchen."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:1133edcfa7194008"
+msgstr "Meine Elfen-Späher haben mir gerade berichtet, dass sich ein Totenbeschwörer nordöstlich von hier aufhält.  Es macht den Anschein, als wäre er in der Nähe des Amuletts.  Die Späher berichten außerdem, dass er die örtliche Bevölkerung terrorisiert und tötet.  Ich werde jeder gemarterten Seele zur Ruhe verhelfen, die dieser Totenbeschwörer in einen untoten Körper eingeschlossen hat."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:57ac45f821843e59"
+msgstr "Einer meiner Elfenspäher sprach mit einem Einheimischen, der ihm erzählte, dass er vor einigen Monaten eine Gruppe Geisterdrachen durch ein Untergrundtor gehen sah.  Vielleicht kann der Geisterdrachen mit dem Amulett unter der Erde gefunden werden?"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:cf0ed20e173ff2c1"
+msgstr ""
+"Gerade als wir letzte Nacht unser Lager aufschlugen, erschien ein alter Druide.  Er sagte, dass er sowohl von Major Dilino als auch von Clancy viel über mich gehört hätte und mich kennen lernen wolle.  Er strahlte etwas aus, dass ihn mir auf Anhieb sympathisch machte und wir unterhielten uns die ganze Nacht lang.  Er war sehr an den Unterschieden zwischen Zauberer- und Druidenmagie interessiert und wollte, dass ich ihm von meinen Lehrern erzähle.\n"
+"\n"
+"Ich begann, ihm von meiner Ausbilderin Amanda zu erzählen, nachdem ich bemerkte hatte, dass er den selben ruhigen und verstehenden Ausdruck in seinen Augen hatte.  Ich überraschte den Druiden, als ich ihn darauf ansprach, aber ich fühlte mich nicht wohl dabei, ihm mehr über Amanda zu verraten.  Man kann heutzutage Fremden gegenüber nicht vorsichtig genug sein, obwohl wir uns am nächsten Morgen in gutem Einvernehmen getrennt haben."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:c15e36a337d0f6d8"
+msgstr "Heute morgen führten uns Schreie zu einem winzigen Dorf.  Eine kleine Bande umherstreifender Skelette und Zombies griffen die Bewohner an. Sie waren aber für meine Truppen keine ernstzunehmender Gegner.  Das letzte Skelett habe ich selber über den Haufen geritten.  Ich stieß das Skelett um und ritt immer wieder darüber hinweg, bis nur noch ein flacher Berg Knochensplitter übrig war.  Ich schwöre, ich habe einen erleichterten Seufzer gehört, als die gefangene Seele des Skeletts ins Leben nach dem Tode entlassen wurde.  Allerdings schauten mich meine Truppen anschließend ein wenig komisch an."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:b5acca9545e56059"
+msgstr "Die Leute werden komisch, wenn es um Gold geht.  Wenn man das von ihnen angebotene Gold nicht annimmt, wissen sie nicht, was sie damit tun sollen und werden ungehalten.  Ich bin dazu übergegangen, dass ich es einfach nehme, wenn man es mir anbietet - wenn sie es sich leisten können.  So ist es einfacher.  Ich wußte, dass Sandro nicht gewusst hätte, was er mit mir tun solle, wenn ich meine Bezahlung nicht genommen hätte. Er war sich so sicher, dass er meine Loyalität kaufen könne.  Das Lustige ist, dass ich ihm auch geholfen hätte, ohne Gold dafür zu verlangen."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:e95f71c6321ac4aa"
+msgstr "Ich habe heute einen sehr interessanten Brief von Sandro erhalten.  Scheinbar konnte er seinen Meister davon überzeugen, dass man mir soweit vertrauen kann, mir die ganze Geschichte zu erzählen.  Es sieht so aus, als ob Ethric sich nicht nur mit Forschungsarbeiten beschäftigt.  Er glaubt, dass er einen Weg gefunden habe, ein Artefakt zur Unterbindung von Totenbeschwörung zu konstruieren. Allerdings benötigt er dazu drei unbedeutendere Artefakte:  Ein Amulett der Totengräber, eine Vampirkutte und ein Paar Totenstiefel.  Sandro bot mir noch mehr Gold, wenn ich die anderen zwei Artefakte für ihn finde, nachdem ich das Amulett ausfindig gemacht habe."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:a3ee77fbd4b961d2"
+msgstr "Ich antwortete Sandro, dass Ethrics Projekt ein lohnendes sei und versprach ihm, nach den zwei Artefakten zu suchen, sobald ich das Amulett des Totengräbers gefunden hätte.  Nachdem ich den Brief auf den Weg gebracht hatte, fasste ich den Entschluss, Ethric aufzusuchen, sobald ich meine Aufgaben erfüllt habe. Ich möchte ihn überreden, ihm für seine Forschungsarbeiten Gold spenden zu dürfen.  Ich bewundere seine Wertvorstellungen."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:f8ada9b38516b7e4"
+msgstr "Ich ließ Clancy eine Nachricht zukommen und erzählte ihm von Ethrics Projekt und dass ich Sandro versprach, ihm zu helfen, eine Vampirkutte und ein Paar Totenstiefel zu finden."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:a6e895c28347c52f"
+msgstr "Clancy ließ mir eine Nachricht zukommen, dass er Ethric auch gerne helfen würde, aber bräuchte dazu erst die Erlaubnis seines Herrn, Lord Fayette.  Clancy meinte, Lord Fayette würde ihm bestimmt erlauben, Ethric zu helfen, solange wir nichts unternehmen würden, dass die Erathianer verstimmen würde."
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:b0cf08c1fb4cb7d7"
+msgstr "Ich antwortete ihm, dass es mich freuen würde, wenn er mit dabei sein würde, solange er sich darüber im Klaren sei, dass die Aufgabe mir aufgetragen worden sei.  Er versicherte mir, dies sehr gut zu verstehen und beglückwünschte mich zu meiner Kampagne mit der Clovergreen-Miliz und brachte mich damit zum Lachen.  Schmeichler!  Natürlich - was soll man von einem Mann anderes erwarten, der sogar Einhörner bezirzen kann?"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:6f5b0b274e38b07a"
+msgstr "Beschaffung der Kutte"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:49203927b35893bb"
+msgstr "Ihr müsst die Vampirkutte in die Stadt Leafhall bringen. Verlieren Gem oder Clancy den Kampf oder die Kutte, ist das Szenario verloren. Eure Helden können maximal Stufe 20 erreichen, aber Gem und Clancy werden ihre Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.11.11.0.name"
+msgid "fnv:c1b1c06bbd56af42"
+msgstr ""
+
+msgctxt "scenario.3.object.54.44.1.guard.proposal"
+msgid "fnv:b1813df694ac69e0"
+msgstr "Eine Gruppe von Banditen hält diesen Turm besetzt.  Sie sagen: \"Wenn Ihr Terek und seine Ausrüstung wollt, müsst Ihr ein Lösegeld in Höhe von 40.000 Goldstücken zahlen.\""
+
+msgctxt "scenario.3.object.54.44.1.guard.progress"
+msgid "fnv:468522c698248542"
+msgstr "Keine 40.000 Goldstücke, kein Terek"
+
+msgctxt "scenario.3.object.54.44.1.guard.completion"
+msgid "fnv:1223b0509521a9bb"
+msgstr "Terek befindet sich in einem Gefängnis nördlich von hier.  Das Lösegeld beträgt 40.000 Goldstücke.  Möchtet Ihr das Lösegeld zahlen?"
+
+msgctxt "scenario.3.object.3.17.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "Eine Gruppe von Medusen hält sich bei dem Artefakt auf.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.9.29.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Eine Herde Harpyien sitzt über dem Artefakt auf der Stange.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.18.16.1.artifact.message"
+msgid "fnv:7ac2af0ec1ecdd10"
+msgstr "Ein Garten mit Statuen warnt vor dem Naturell der Medusen, welche das Artefakt bewachen.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.22.7.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Viele Minotauren und Manticoren bewachen dieses Artefakt.  Möchtet Ihr ihnen das Artefakt mit Waffengewalt entreißen?"
+
+msgctxt "scenario.3.object.25.17.1.artifact.message"
+msgid "fnv:31691ecd98f53e7d"
+msgstr "Viele Betrachter bewachen besitzergreifend dieses Artefakt.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.23.54.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Eine Herde Harpyien sitzt über dem Artefakt auf der Stange.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.29.63.1.artifact.message"
+msgid "fnv:480664ce1af18cd5"
+msgstr "Eine Gruppe von Medusen hält sich bei dem Artefakt auf.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.22.61.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Viele Minotauren und Manticoren bewachen dieses Artefakt.  Möchtet Ihr ihnen das Artefakt mit Waffengewalt entreißen?"
+
+msgctxt "scenario.3.object.65.31.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "Eine Gruppe von Medusen hält sich bei dem Artefakt auf.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.65.23.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Eine Herde Harpyien sitzt über dem Artefakt auf der Stange.  Möchtet Ihr sie angreifen?"
+
+msgctxt "scenario.3.object.66.28.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Viele Minotauren und Manticoren bewachen dieses Artefakt.  Möchtet Ihr ihnen das Artefakt mit Waffengewalt entreißen?"
+
+msgctxt "scenario.3.object.49.52.1.artifact.message"
+msgid "fnv:f2614e1a3a1d0f2c"
+msgstr "Viele schlafende Drachen liegen um dieses Relikt herum.  Möchtet Ihr sie zum Kampf herausfordern?"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:72c3013d4b124fe4"
+msgstr ""
+"Ein Barbar namens Terek hat die Vampirkutte für Sandro ausfindig gemacht.  Unglückseligerweise haben Banditen Terek gefangengenommen, als sich dieser auf dem Rückweg von Deyja befand.   Terek überzeugte die Banditen davon, dass seine Freunde ein großzügiges Lösegeld zahlen würden, wenn er und seine Habseligkeiten unbeschadet zurückkehren könnten.\n"
+"\n"
+"Ein Blick in meine Kristallkugel verriet mir, dass er in einem unterirdischen Gefängnis in der Nähe der deyjanischen Grenze gefangen gehalten wird."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:4b6d2cca2b0db672"
+msgstr "Ein Spähtrupp ist nördlich unseres ersten Lagers auf eine neutrale Schutzwall-Stadt gestoßen."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:2bc61ceff7e68171"
+msgstr "Scheinbar habe ich auf die deyjanischen Grenzlords einen gewissen Eindruck gemacht.  Meine Elfenspäher berichteten, dass die am nächsten gelegenen Grenzlords eine Armee aufstellen, um unserer Anwesenheit in der Nähe der Grenze zu trotzen.  Sie nehmen an, dass ein Vampirspäher uns gesehen hat, als wir in dieses Gebiet der zerstrittenen Länder kamen."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:246865949e3919f7"
+msgstr "Ich habe heute auch gute Nachrichten erhalten.  Clancy erhielt die Erlaubnis seines Lords, mir bei der Suche nach den anderen zwei Artefakten zu helfen.  Lord Fayette sagte, dass es in Ordnung sei, so lange wir nicht in AvLee einfallen würden.  Ich glaube, dass das ein Scherz war."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:96d2b495ec5950fe"
+msgstr ""
+"Heute ritten wir durch eine weitere Siedlung, die vor ungefähr einem Monat von einem Totenbeschwörer \"abgeerntet\" wurde.  Ich begrub das, was von den Körpern der Kinder noch übrig war.  Es gab keine Erwachsenen. Ich bin mir sicher, dass sie alle als Skelette wiederbelebt wurden.\n"
+"\n"
+"Wenn ich so etwas sehe, fühle ich mich so alt und müde und verärgert und aus dem Gleichgewicht gebracht.  Ich weiß nicht, wie Erathia die zerstrittenen Länder behalten kann, wenn sie noch nicht einmal ihr Volk vor diesem Horror schützen können."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:9cd2b454818d571f"
+msgstr "Ich habe heute über ... gewisse Dinge nachgedacht.  Manchmal will ich über gewisse Dinge einfach nicht nachdenken, aber es tut zu sehr weh und außerdem fühle ich mich ruhiger.  Ich denke nicht, dass es falsch ist diejenigen zu hassen, die hassenswert sind oder nicht zu verzeihen, was nicht zu verzeihen ist.  Aber was ich verkehrt finde ist, wenn dieser Hass und das nicht-vergeben-können jemanden in die Person verwandelt, die sie eigentlich hasst oder der sie nicht vergeben kann.  Ich werde diesen Fehler nicht wieder machen.  Ich werde nicht so wie sie."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:45a79c2b75204dac"
+msgstr ""
+"Ich träumte letzte Nacht wieder von Amanda.  Ich denke, diese Träume sind real und sie kommuniziert mit mir mit Hilfe von Magie.\n"
+"\n"
+"Sie fragte mich, wie es mir ergangen sei.  Ich erzählte ihr, dass ich das Amulett für Sandro beschafft hätte und versprach, seinem Meister Ethric zu helfen, eine Vampirkutte und ein Paar Totenstiefel zu finden.  Zitternd vor Wut erzählte ich ihr auch über die \"Ernte\" und wie ich versuchte, den Bewohnern in dieser Gegend zu helfen.  Sie schaute mich nur mit ihren weisen und ruhigen Augen an, riet mir vorsichtig zu sein und sagte es wäre nicht wie beim letzten Mal."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:b0b12aaaf27da7c5"
+msgstr "Clancys Lord Fayette kam heute hier an!  Welch eine freudige Überraschung!  Er behauptete, er sei auf einem \"Jagdausflug\" und zwinkerte mir zu.  Dies war das erste Mal, dass ich mit ihm reden konnte und ich mochte ihn sehr.  Wir redeten über den Wald, die Tiere und die Leute.  Kurz bevor er ging, sagte er, dass er es gern sehen würde, wenn ich den avleeanischen Streitkräften beitreten würde - entweder unter ihm oder einem anderen avleeanischen Lord.  Er bat mich, ihm in ein paar Tagen eine Nachricht zukommen zu lassen, was ich von der Idee halten würde."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:373a5e18d72c0977"
+msgstr "Ich wollte Lord Fayette eigentlich direkt nach seinem Besuch schreiben, aber ich zwang mich dazu, eine zeitlang zu warten.  Ich habe ihm schließlich heute geschrieben, dass es mich glücklich machen würde, seiner Armee beizutreten, aber ich müsse erst die Gegenstände beschaffen, die Ethric benötigt.  Ich nehme an, dass er das verstehen wird.  Ich werde einfach abwarten müssen."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:5fb5f479f6c865e0"
+msgstr "Ich habe heute einen Brief von Lord Fayette erhalten.  Ich musste ihn sofort öffnen.  Es war die formelle Einladung, seinen Truppen als General beizutreten, sobald ich mein Versprechen Sandro gegenüber eingehalten hätte.  Er sagte ein paar schmeichelhafte Dinge, die mich zum Lachen brachten.  Dieser Elfenlord ist ein Charmeur.  Es wird ein Vergnügen sein, für ihn zu arbeiten."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:0d162609a11bca17"
+msgstr "Ich muss mich auf meine Aufgabe konzentrieren.  Ich habe auf die harte Art die Erfahrung machen müssen, dass ich die Welt nicht im Alleingang vom Bösen befreien kann.  Das Beste, was ich tun kann, ist anderen zu helfen, sich selbst zu helfen.  Ich habe Bürgermeister Delino Gold gegeben, das ihm helfen soll Bürger in die Nähe von Clovergreen umzusiedeln, so dass sie in der Nähe der Miliz wohnen, die sie beschützen kann.  Ich gab ihm den Rest meiner Münzen, um die Miliz zu unterstützen.  Die Mitglieder der Miliz sind alle Freiwillige. Sie brauchen aber noch Waffen, Ausrüstung und Vorräte."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:37dad64a6d8b71dd"
+msgstr "Suche nach den Stiefeln"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:22e26846c91cf492"
+msgstr "Beschafft die Totenstiefel und bringt sie in Gems Anfangsstadt. Verlieren Gem oder Clancy den Kampf oder die Stiefel, ist das Szenario verloren. Eure Helden können maximal Stufe 25 erreichen, aber Gem wird ihre Erfahrung, Fähigkeiten und Zauber mit in die nächste Kampagne nehmen."
+
+msgctxt "scenario.4.object.75.3.0.seer.proposal"
+msgid "fnv:63fcf20612404aa3"
+msgstr "Ich bin eine Seherin.  Ich habe vorhergesehen, dass Ihr die Sandalen des Heiligen benötigen werdet.  Ich habe hier ein Paar, dass ich Euch im Tausch für 25 Geisterdrachen geben würde-  Sie lacht, als Ihr Eure Zähne zusammenbeisst.  \"Ihr werdet wiederkommen.\""
+
+msgctxt "scenario.4.object.75.3.0.seer.progress"
+msgid "fnv:9899fc410cffaf17"
+msgstr "Keine 25 Geisterdrachen?  Okay, dann bekommt Ihr eben keine Sandalen."
+
+msgctxt "scenario.4.object.75.3.0.seer.completion"
+msgid "fnv:a79b4132b1106575"
+msgstr "Na endlich, die 25 Geisterdrachen!  Hat ja auch lange genug gedauert.  Hier habt Ihr die Sandalen.  Ihre Aura der Güte macht mich ganz krank."
+
+msgctxt "scenario.4.object.3.104.0.guard.proposal"
+msgid "fnv:10bf7b8251445f9a"
+msgstr "Dieser Turm gehört einem mächtigen Zauberer.  Er lässt Euch nur passieren, wenn Ihr ihm die Sandalen des Heiligen besorgt."
+
+msgctxt "scenario.4.object.3.104.0.guard.progress"
+msgid "fnv:f25e0066e26bbf91"
+msgstr "Der Zauberer ist unerbittlich.  Wenn Ihr passieren möchtet, so bringt mir die Sandalen des Heiligen."
+
+msgctxt "scenario.4.object.3.104.0.guard.completion"
+msgid "fnv:3ee4fdc2fe2060f2"
+msgstr "Der Zauberer erklärt sich damit einverstanden, Euch im Austausch mit den Sandalen des Heiligen passieren zu lassen.  Möchtet Ihr nun passieren?"
+
+msgctxt "scenario.4.object.2.103.0.artifact.message"
+msgid "fnv:15078a55f190f787"
+msgstr "Mitten auf einer kleinen Bergschneise stehen ein Paar Totenstiefel.  Eure Nackenhaare stellen sich auf.  Ein leichter Windhauch trägt einen schwachen Verwesungsgeruch zu Euch hinüber.  Möchtet Ihr die Stiefel aufheben?"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:8ab9043e203ed6f2"
+msgstr ""
+"Es wird nicht einfach werden, die Totenstiefel zu besorgen.  Meine Elfen berichten, dass sich mindestens zwei Grenzlords in dieser Gegend aufhalten.  Sie werden sehr wahrscheinlich recht heftig auf meine Anwesenheit, so nah bei Deyja, reagieren.\n"
+"\n"
+"Ich werde versuchen müssen, mich von den Grenzlords nicht ablenken zu lassen und mich auf die Suche nach den Stiefeln zu konzentrieren.\n"
+"\n"
+"Natürlich wäre es perfekt, wenn ich einige deyjanische Truppen zerstören und gleichzeitig die Stiefel bekommen könnte."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:cd69a60ccd7e27fe"
+msgstr "Ich versuchte mit Hilfe meiner Kristallkugel herauszufinden, wo sich die Stiefel befinden, konnte aber nichts Nützliches herausfinden.  Die Kristallkugel lässt sich besser bei lebenden Objekten einsetzen.  Sandro sagte allerdings, dass sich die Stiefel im Besitz eines Zauberers befinden, der südlich von hier lebt."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:a7dfb4d43fc21c9b"
+msgstr ""
+"Heute Morgen hatte ich einen Überraschungsbesuch: Der alte Druide, mit dem ich vor einer Weile gesprochen hatte.  Während wir frühstückten, bat er mich darüber nachzudenken, ein Druide zu werden.\n"
+"\n"
+"Einen Moment lang war ich verblüfft, aber dann schüttelte ich meinen Kopf und sagte ihm, dass ich eine Zauberin sei.  Der alte Druide kaute ruhig weiter und sagte mir dann, dass soweit er informiert sei, der Umstand, dass ich eine Zauberin sei, mich nicht unbedingt davon abhalten müsste, auch ein Druide zu sein.  Er verabschiedete sich nach dem Frühstück, gab mir aber, bevor er ging, ein Buch und sagte, dass es mir helfen würde, zu verstehen, was es heißt ein Druide zu sein."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:44d6e56cfa7726bd"
+msgstr "Ich träumte letzte Nacht von Amanda und war froh, sie zu sehen.  Ich erzählte ihr alles über den alten Druiden, sein überraschendes Angebot und meine Schlussfolgerungen, nachdem ich das Buch gelesen hatte.  Amanda fragte mich, was ich von dem Angebot des Druiden hielte.  \"Ich fühle mich geehrt\", sagte ich nach einer Pause."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:a536b09a3515b648"
+msgstr "Ich befinde mich in meinem einundsechzigsten Jahr als Zauberin.  Mit der Zeit lernt man, sich und seine Truppen vor böser Magie zu schützen.  Jeden Morgen bei Sonnenaufgang konsultiere ich meine Kristallkugel und suche mit ihrer Hilfe nach Anzeichen böser Magie in meinen Truppen."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:def4a985ce7d6bb3"
+msgstr "Diesen Morgen bemerkte ich, dass die Hälfte meiner Truppen unter dem Einfluss eines Zauberspruches stand.  Es sah aus wie eine Abwandlung des Zauberspruches eines Totenbeschwörers, den ich vor fünf Jahren sah und der sich \"Der Schwarze Griff\" nennt.  Durch den Zauber verfaulen die Opfer von innen heraus.  Glücklicherweise war ich in der Lage, den Zauber aufzuheben, bevor wir das Lager abbrachen."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:6e7dd610d0853e45"
+msgstr "Ich bin nicht mehr so vertrauensselig, wie ich es einmal war.  Nachdem ich das Buch erhalten hatte, das der Druide mir gab, überprüfte ich es gewissenhaft auf Schutzzauber oder andere Magie.  Ich fand nichts außer einem unbedeutenden Schutzzauber vor Witterungseinflüssen.  Vielleicht werde ich heute Abend ein bisschen lesen."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:5138590d28256a68"
+msgstr ""
+"Letzte Nacht las ich das Druidenbuch zu Ende.  Ich habe es langsam gelesen und darüber nachgedacht, was es sagt und was es nicht sagt.  Obwohl es Unterschiede in bestimmten Gebieten gibt, so sind die Kernpunkte praktisch identisch.\n"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:71152fec2b1aa871"
+msgstr "\"Gem\", antwortete Amanda, \"wenn unsere zwei Philosophien sich so sehr gleichen, wie Du es sagst, dann ist es vielleicht eine gute Idee sie zu verbinden.\"  Ich sagte ihr, das könne ich nicht tun.  Ich würde mich ihr und meinen Schwestern der Magie gegenüber wie eine Verräterin fühlen.  Amanda schüttelte ihren Kopf und sagte mir, ich solle herausfinden, welche Eide ich ablegen müsse, bevor ich irgendeine Entscheidung träfe."
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:bc4de433b2341b2d"
+msgstr "Ich dachte über das Angebot des Druiden nach und darüber, was Amanda gesagt hatte.  Ich denke, ich werde nachfragen, welche Eide man ablegen muss.  Wenn sich die Eide nicht widersprechen, werde ich mich den Druiden anschließen und mir hier in Antagarich eine neue Heimat aufbauen.  Ich werde dem alten Druiden heute eine Nachricht zukommen lassen und ihn um ein Treffen bitten, so dass wir uns darüber unterhalten können, welche Eide von Druiden verlangt werden."
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:ee8e1427d66057e6"
+msgstr "Ich traf mich heute Morgen mit dem alten Druiden zum Frühstück.  Ich war ihm gegenüber ehrlich.  Ich sagte ihm, dass ich erwäge, sein Angebot anzunehmen, aber dass ich große Vorbehalte in Bezug auf die Eide hätte, die ich ablegen müsste."
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:1d276cd574e6113c"
+msgstr "Er erklärte mir, dass jeder Druide seinen eigenen Eid ablegt und bis zur Mittagszeit haben wir einige Eide geschrieben, mit denen ich zufrieden war.  Mit der Erinnerung daran, was Amanda gesagt hatte, konnte ich getrost dem alten Druiden erlauben meine Eide dem Hohen Rat der Druiden vorzulegen."
+
+msgctxt "scenario.4.event.13.message"
+msgid "fnv:e744b58c3cda6f3c"
+msgstr "Amanda erschien mir letzte Nacht in meine Träumen.  Nachdem wir uns begrüßt hatten, erzählte ich ihr von meinem Treffen mit dem alten Druiden und wie ich in der Lage war, meine alten Eide in mein neues Leben hier zu integrieren.  Ein Teil von mir wird immer eine Zauberin bleiben, aber ich habe mich zu einer Druidin entwickelt und endlich hier in Antagarich mein eigenes Leben gefunden.  Ich bat Amanda, die anderen Magierinnen um einen Dispens zu ersuchen, so dass ich eine Druidin werden könne."
+
+msgctxt "scenario.4.event.14.message"
+msgid "fnv:f3aeb66743468b46"
+msgstr "Amanda erschien mir letzte Nacht und erzählte mir, dass meine Schwestern der Magie mein Gesuch den Druiden beizutreten, genehmigt hätten.  Sie umarmte mich und sagte mir, das sei \"Der Neuanfang\", von dem sie hoffte, dass ich ihn in Antagarich finden würde."
+
+msgctxt "scenario.4.event.15.message"
+msgid "fnv:b73ec8b7cf292beb"
+msgstr "Ich habe dem alten Druiden heute morgen den abgeänderten Eid geschickt.  Ich sagte ihm, dass die Änderungen einige Nuancen beinhalten würde, die ich der alten Fassung vorziehen würde.  Ich sagte ihm außerdem, dass ich meine letzte Aufgabe noch als Zauberin zuende führen möchte.  Anschließend würde ich, falls der Hohe Rat der Druiden meine Eide genehmigt hätte, diese beim nächsten Vollmond abgeben.  Mir wurde froh ums Herz.  Schon bald würde ich ein Held AvLees und eine Druidin sein.  Aber zuerst müsste ich diese Stiefel besorgen."

@@ -2,22 +2,19 @@
 // without the underground level asks before deleting it. A map's version
 // can only rise, and only to versions the installed game supports. A new
 // underground level is painted rock. A hero level limit of 0 means none.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 #include <string>
 
-#include "va.h"
 #include "gamecontext.h"
 #include "terrainplacement.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsGeneralPage.h"
+#include "Editor/StringUtil.h"
 
 namespace {
 // One layer of the map as the terrain placement's map.
@@ -26,11 +23,11 @@ public:
     TTerrainPlacementMapAdapter(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer) {}
 
     virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
-    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual void setTileNum(const TTilePoint& loc, u32 frame);
     virtual TTilePoint getDimensions() const;
     virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
     virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
-    virtual unsigned int getTileNum(const TTilePoint& loc) const;
+    virtual u32 getTileNum(const TTilePoint& loc) const;
 
 private:
     TGameMap* _m_pMap;
@@ -48,7 +45,7 @@ void TTerrainPlacementMapAdapter::setTileInfo(const TTilePoint& loc, const TTile
     pCell->setBVFlipped(tile.m_flipY);
 }
 
-void TTerrainPlacementMapAdapter::setTileNum(const TTilePoint& loc, unsigned int frame)
+void TTerrainPlacementMapAdapter::setTileNum(const TTilePoint& loc, u32 frame)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
@@ -76,7 +73,7 @@ TTerrainType TTerrainPlacementMapAdapter::getTileTerrainType(const TTilePoint& l
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-unsigned int TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) const
+u32 TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -84,121 +81,99 @@ unsigned int TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) cons
 }
 }
 
-TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int specialTileFrequency)
-    : CPropertyPage(TMapSpecsGeneralPage::IDD),
+TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, i32 specialTileFrequency)
+    : Page(TMapSpecsGeneralPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_specialTileFrequency(specialTileFrequency),
       _m_bModified(false)
 {
     _m_difficulty = -1;
-    _m_description = _T("");
-    _m_name = _T("");
-    _m_bTwoLevel = FALSE;
+    _m_bTwoLevel = 0;
     _m_version = -1;
-    m_psp.pszTitle = m_strCaption = kGeneralPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(kGeneralPageCaptionStr);
+    bindRadio(IDC_DIFFICULTY_EASY_RADIO, _m_difficulty);
+    bindText(IDC_MAP_DESCRIPTION_EDIT, _m_description);
+    bindText(IDC_MAP_NAME_EDIT, _m_name);
+    bindCheck(IDC_TWO_LEVEL_MAP_CHECK, _m_bTwoLevel);
+    bindRadio(IDC_VERSION_ROE_RADIO, _m_version);
+    onFocusLost(IDC_HERO_LEVEL_EDIT, &TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit);
+    onClick(IDC_LIMIT_HERO_LEVEL_CHECK, &TMapSpecsGeneralPage::OnLimitHeroLevelCheck);
 }
-
-TMapSpecsGeneralPage::~TMapSpecsGeneralPage()
-{
-}
-
-void TMapSpecsGeneralPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_VERSION_ROE_RADIO, _m_roeRadio);
-    DDX_Control(pDX, IDC_HERO_LEVEL_SPIN, _m_heroLevelSpin);
-    DDX_Control(pDX, IDC_HERO_LEVEL_EDIT, _m_heroLevelEdit);
-    DDX_Control(pDX, IDC_LIMIT_HERO_LEVEL_CHECK, _m_limitHeroLevelCheck);
-    DDX_Control(pDX, IDC_MAP_DESCRIPTION_EDIT, _m_descriptionEdit);
-    DDX_Control(pDX, IDC_MAP_NAME_EDIT, _m_nameEdit);
-    DDX_Radio(pDX, IDC_DIFFICULTY_EASY_RADIO, _m_difficulty);
-    DDX_Text(pDX, IDC_MAP_DESCRIPTION_EDIT, _m_description);
-    DDX_Text(pDX, IDC_MAP_NAME_EDIT, _m_name);
-    DDX_Check(pDX, IDC_TWO_LEVEL_MAP_CHECK, _m_bTwoLevel);
-    DDX_Radio(pDX, IDC_VERSION_ROE_RADIO, _m_version);
-    DDX_Control(pDX, IDC_VERSION_AB_RADIO, _m_abRadio);
-}
-
-BEGIN_MESSAGE_MAP(TMapSpecsGeneralPage, CPropertyPage)
-    ON_EN_KILLFOCUS(IDC_HERO_LEVEL_EDIT, OnKillFocusHeroLevelEdit)
-    ON_BN_CLICKED(IDC_LIMIT_HERO_LEVEL_CHECK, OnLimitHeroLevelCheck)
-END_MESSAGE_MAP()
 
 // Show the map's settings. A version radio below the map's version is
 // disabled, as is the Armageddon's Blade radio when the installed game
 // lacks it; before Armageddon's Blade the hero level cannot be limited.
-BOOL TMapSpecsGeneralPage::OnInitDialog()
+void TMapSpecsGeneralPage::onInit()
 {
-    GetDlgItem(IDC_DIFFICULTY_STATIC)->SetWindowText(SMapSpecsGeneralPageText::kDifficultyStaticStr);
-    GetDlgItem(IDC_DIFFICULTY_EASY_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kEasyRadioStr);
-    GetDlgItem(IDC_DIFFICULTY_NORMAL_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kNormalRadioStr);
-    GetDlgItem(IDC_DIFFICULTY_TOUGH_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kToughRadioStr);
-    GetDlgItem(IDC_DIFFICULTY_EXPERT_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kExpertRadioStr);
-    GetDlgItem(IDC_DIFFICULTY_IMPOSSIBLE_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kImpossibleRadioStr);
-    GetDlgItem(IDC_TWO_LEVEL_MAP_CHECK)->SetWindowText(SMapSpecsGeneralPageText::kTwoLevelMapCheckStr);
-    GetDlgItem(IDC_LIMIT_HERO_LEVEL_CHECK)->SetWindowText(SMapSpecsGeneralPageText::kLimitHeroLevelCheckStr);
-    GetDlgItem(IDC_MAP_NAME_STATIC)->SetWindowText(SMapSpecsGeneralPageText::kMapNameStaticStr);
-    GetDlgItem(IDC_MAP_DESCRIPTION_STATIC)->SetWindowText(SMapSpecsGeneralPageText::kDescriptionStaticStr);
-    GetDlgItem(IDC_VERSION_STATIC)->SetWindowText(SMapSpecsGeneralPageText::kMapVersionStaticStr);
-    GetDlgItem(IDC_VERSION_ROE_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kRoERadioStr);
-    GetDlgItem(IDC_VERSION_AB_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kABRadioStr);
-    GetDlgItem(IDC_VERSION_SOD_RADIO)->SetWindowText(SMapSpecsGeneralPageText::kSoDRadioStr);
+    control(IDC_DIFFICULTY_STATIC).setText(SMapSpecsGeneralPageText::kDifficultyStaticStr);
+    control(IDC_DIFFICULTY_EASY_RADIO).setText(SMapSpecsGeneralPageText::kEasyRadioStr);
+    control(IDC_DIFFICULTY_NORMAL_RADIO).setText(SMapSpecsGeneralPageText::kNormalRadioStr);
+    control(IDC_DIFFICULTY_TOUGH_RADIO).setText(SMapSpecsGeneralPageText::kToughRadioStr);
+    control(IDC_DIFFICULTY_EXPERT_RADIO).setText(SMapSpecsGeneralPageText::kExpertRadioStr);
+    control(IDC_DIFFICULTY_IMPOSSIBLE_RADIO).setText(SMapSpecsGeneralPageText::kImpossibleRadioStr);
+    control(IDC_TWO_LEVEL_MAP_CHECK).setText(SMapSpecsGeneralPageText::kTwoLevelMapCheckStr);
+    control(IDC_LIMIT_HERO_LEVEL_CHECK).setText(SMapSpecsGeneralPageText::kLimitHeroLevelCheckStr);
+    control(IDC_MAP_NAME_STATIC).setText(SMapSpecsGeneralPageText::kMapNameStaticStr);
+    control(IDC_MAP_DESCRIPTION_STATIC).setText(SMapSpecsGeneralPageText::kDescriptionStaticStr);
+    control(IDC_VERSION_STATIC).setText(SMapSpecsGeneralPageText::kMapVersionStaticStr);
+    control(IDC_VERSION_ROE_RADIO).setText(SMapSpecsGeneralPageText::kRoERadioStr);
+    control(IDC_VERSION_AB_RADIO).setText(SMapSpecsGeneralPageText::kABRadioStr);
+    control(IDC_VERSION_SOD_RADIO).setText(SMapSpecsGeneralPageText::kSoDRadioStr);
     _m_bModified = false;
     _m_version = _m_newMap.getVersion();
     _m_difficulty = _m_newMap.getDifficulty();
     _m_bTwoLevel = _m_newMap.isTwoLayer();
-    _m_name = _m_newMap.getName().c_str();
-    _m_description = _m_newMap.getDesc().c_str();
-    _m_description.Replace("\n", "\r\n");
-    CPropertyPage::OnInitDialog();
+    _m_name = _m_newMap.getName();
+    _m_description = _m_newMap.getDesc();
+    replaceAll(_m_description, "\n", "\r\n");
+    Page::onInit();
     if (_m_version > GAME_VERSION_ROE)
-        _m_roeRadio.EnableWindow(FALSE);
+        _m_roeRadio.enable(false);
     else if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB))
-        _m_abRadio.EnableWindow(FALSE);
+        _m_abRadio.enable(false);
     if (_m_version > GAME_VERSION_AB)
-        _m_abRadio.EnableWindow(FALSE);
-    _m_nameEdit.LimitText(s_kMaxNameLen);
-    _m_descriptionEdit.LimitText(s_kMaxDescLen);
-    _m_heroLevelEdit.LimitText(TDigits<s_kMaxHeroLevel>::getDigits());
-    _m_heroLevelSpin.SetRange(1, s_kMaxHeroLevel);
-    if (_m_newMap.getMaxHeroLevel() == 0) {
-        _m_limitHeroLevelCheck.SetCheck(BST_UNCHECKED);
-        _m_heroLevelEdit.EnableWindow(FALSE);
-        _m_heroLevelSpin.EnableWindow(FALSE);
-        _m_heroLevelEdit.SetWindowText("");
+        _m_abRadio.enable(false);
+    _m_nameEdit.setLimit(s_kMaxNameLen);
+    _m_descriptionEdit.setLimit(s_kMaxDescLen);
+    _m_heroLevelEdit.setLimit(TDigits<s_kMaxHeroLevel>::getDigits());
+    _m_heroLevelSpin.setRange(1, s_kMaxHeroLevel);
+    if (_m_newMap.getMaxHeroLevel() == MAP_NO_HERO_LEVEL_LIMIT) {
+        _m_limitHeroLevelCheck.setCheck(0);
+        _m_heroLevelEdit.enable(false);
+        _m_heroLevelSpin.enable(false);
+        _m_heroLevelEdit.setText("");
     } else {
-        _m_limitHeroLevelCheck.SetCheck(BST_CHECKED);
-        _m_heroLevelEdit.SetWindowText(TFormattedString("%d", _m_newMap.getMaxHeroLevel()));
+        _m_limitHeroLevelCheck.setCheck(1);
+        _m_heroLevelEdit.setText(to_string(_m_newMap.getMaxHeroLevel()));
     }
     if (_m_newMap.getVersion() < GAME_VERSION_AB)
-        _m_limitHeroLevelCheck.EnableWindow(FALSE);
-    return TRUE;
+        _m_limitHeroLevelCheck.enable(false);
 }
 
 // Write the page into the map being edited. A new underground level covers
 // the whole map with rock, its special tiles at the sheet's frequency.
-void TMapSpecsGeneralPage::OnOK()
+void TMapSpecsGeneralPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_description.Replace("\r\n", "\n");
+    Page::onOK();
+    replaceAll(_m_description, "\r\n", "\n");
     if (_m_version > _m_newMap.getVersion())
         _m_newMap.setVersion(EGameVersion(_m_version));
     _m_newMap.setDifficulty(TGameMap::TDifficulty(_m_difficulty));
-    _m_newMap.setName(string(_m_name));
-    _m_newMap.setDesc(string(_m_description));
-    if (_m_limitHeroLevelCheck.GetCheck()) {
-        int level = 0;
-        CString text;
-        _m_heroLevelEdit.GetWindowText(text);
-        sscanf(text, "%d", &level);
-        _m_newMap.setMaxHeroLevel(clamp(1, level, int(s_kMaxHeroLevel)));
+    _m_newMap.setName(_m_name);
+    _m_newMap.setDesc(_m_description);
+    if (_m_limitHeroLevelCheck.check()) {
+        i32 level = 0;
+        sscanf(_m_heroLevelEdit.text().c_str(), "%d", &level);
+        _m_newMap.setMaxHeroLevel(::clamp(1, level, i32(s_kMaxHeroLevel)));
     } else {
-        _m_newMap.setMaxHeroLevel(0);
+        _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
     if (_m_newMap.isTwoLayer()) {
+#if !HOMM3_FIX_BUGS
         if (!_m_bTwoLevel)
             _m_newMap.removeSecondLayer();
+#endif
     } else if (_m_bTwoLevel) {
         _m_newMap.addSecondLayer();
         TTerrainPlacementMapAdapter map(&_m_newMap, true);
@@ -210,44 +185,43 @@ void TMapSpecsGeneralPage::OnOK()
                    || _m_newMap.getDesc() != _m_oldMap.getDesc()
                    || _m_newMap.getDifficulty() != _m_oldMap.getDifficulty()
                    || _m_newMap.getMaxHeroLevel() != _m_oldMap.getMaxHeroLevel()
+#if HOMM3_FIX_BUGS
+                   || isTwoLevel() != _m_oldMap.isTwoLayer();
+#else
                    || _m_newMap.isTwoLayer() != _m_oldMap.isTwoLayer();
+#endif
 }
 
-// Ask before an unchecked underground level is deleted; No keeps the sheet
-// open.
-BOOL TMapSpecsGeneralPage::OnApply()
+// Ask before the underground level is deleted; No keeps the sheet open.
+bool TMapSpecsGeneralPage::onApply()
 {
-    if (_m_newMap.isTwoLayer() && !_m_bTwoLevel
-        && MessageBox(kContinuingWillDeleteUndergroundLayerStr, kWarningStr, MB_YESNO | MB_ICONQUESTION) == IDNO)
-        return FALSE;
-    return CPropertyPage::OnApply();
+    return !_m_newMap.isTwoLayer() || _m_bTwoLevel
+           || dialogs::messageBox(kContinuingWillDeleteUndergroundLayerStr, kWarningStr, dialogs::Buttons::YesNo,
+                                  dialogs::Sign::Question) != IDNO;
 }
 
 // Leaving a level out of range writes the nearest one back, 1 for text
 // that is not a number.
 void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
 {
-    int level = 0;
-    CString text;
-    _m_heroLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &level);
+    i32 level = 0;
+    sscanf(_m_heroLevelEdit.text().c_str(), "%d", &level);
     if (level < 1 || level > s_kMaxHeroLevel) {
-        level = clamp(1, level, int(s_kMaxHeroLevel));
-        text.Format("%d", level);
-        _m_heroLevelEdit.SetWindowText(text);
+        level = ::clamp(1, level, i32(s_kMaxHeroLevel));
+        _m_heroLevelEdit.setText(to_string(level));
     }
 }
 
 // Limiting starts the level at 1; no limit clears and disables the edit.
 void TMapSpecsGeneralPage::OnLimitHeroLevelCheck()
 {
-    if (_m_limitHeroLevelCheck.GetCheck()) {
-        _m_heroLevelEdit.EnableWindow(TRUE);
-        _m_heroLevelSpin.EnableWindow(TRUE);
-        _m_heroLevelEdit.SetWindowText("1");
+    if (_m_limitHeroLevelCheck.check()) {
+        _m_heroLevelEdit.enable();
+        _m_heroLevelSpin.enable();
+        _m_heroLevelEdit.setText("1");
     } else {
-        _m_heroLevelEdit.SetWindowText("");
-        _m_heroLevelEdit.EnableWindow(FALSE);
-        _m_heroLevelSpin.EnableWindow(FALSE);
+        _m_heroLevelEdit.setText("");
+        _m_heroLevelEdit.enable(false);
+        _m_heroLevelSpin.enable(false);
     }
 }

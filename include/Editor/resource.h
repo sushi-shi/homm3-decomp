@@ -660,9 +660,7 @@ enum {
     ID_TOOLS_OPTIONS = 32900,
     ID_FILE_EXPORT_TEXT = 32901,
     ID_FILE_IMPORT_TEXT = 32902,
-    ID_HELP_WHATS_THIS = 32903,
     ID_TOOLS_REPAINT_MAP = 32904,
-    ID_FILE_BATCH_CONVERT = 32905,
     ID_EDIT_FIND_NEXT = 32906,
     ID_EDIT_FIND_PREV = 32907,
     ID_VIEW_ZOOM_OUT = 32908,
@@ -1008,16 +1006,6 @@ enum {
     IDD_BLACK_BOX_PROPS_GENERAL = 243,
     IDD_EVENT_PROPS_GENERAL = 261,
     IDC_EVENT_CANCEL_CHECK = 1299
-};
-
-// The guardians and contents pages' help contexts, one per treasure sheet.
-enum {
-    IDH_BLACK_BOX_CONTENTS = 244,
-    IDH_EVENT_GUARDIANS = 280,
-    IDH_EVENT_CONTENTS = 281,
-    IDH_ARTIFACT_GUARDIANS = 282,
-    IDH_BLACK_BOX_GUARDIANS = 283,
-    IDH_RESOURCE_GUARDIANS = 284
 };
 
 // The random dwellings' properties dialogs and their owner, level and

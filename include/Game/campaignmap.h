@@ -1,8 +1,25 @@
 #ifndef HOMM3_CAMPAIGNMAP_H
 #define HOMM3_CAMPAIGNMAP_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
-#include "va.h"
+
+// The editor indexes its three targets with 0, 1 and 2. The format
+// number at the start of a campaign tells the reader what to expect.
+//
+// The game accepts format 4 even though the editor skips it.
+enum ECampaignFileVersion {
+    CAMPAIGN_FORMAT_SCENARIO_OPTIONS = 2,
+    CAMPAIGN_FORMAT_ROE = 3,
+    CAMPAIGN_FORMAT_EXPANDED_CREATURES = 4,
+    CAMPAIGN_FORMAT_AB = 5,
+    CAMPAIGN_FORMAT_SOD = 6
+};
+
+// A new campaign starts with GoodTheme. Format 4 has no music byte,
+// so the game plays SecretTheme when it reads one of those files.
+#define CAMPAIGN_MUSIC_DEFAULT_CUE 0x22
+#define CAMPAIGN_MUSIC_LEGACY_CUE 0x25
 
 // The table reserves index zero. A campaign file selects a region map
 // by index. The editor offers the maps available in the chosen version.
@@ -16,8 +33,8 @@ enum {
 struct TCampaignMapTraits {
     struct TRegionTraits {
         const char* m_name;
-        int m_offsetX;
-        int m_offsetY;
+        i32 m_offsetX;
+        i32 m_offsetY;
         const char* m_enabledImageName[kNumPlayers];
         const char* m_selectedImageName[kNumPlayers];
         const char* m_conqueredImageName[kNumPlayers];
@@ -25,7 +42,7 @@ struct TCampaignMapTraits {
 
     const char* m_name;
     const char* m_imageName;
-    int m_numRegions;
+    i32 m_numRegions;
     const TRegionTraits* m_akRegionTraits;
 };
 
@@ -37,6 +54,9 @@ enum TScenarioOptionsType {
     eOptionsCrossoverScenario,
     eOptionsStartingHero
 };
+
+// The briefing has three slots for bonuses, crossover scenarios or heroes.
+enum { kMaxStartingChoices = 3 };
 
 // Each starting bonus also begins with a type byte.
 enum TScenarioBonusType {

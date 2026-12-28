@@ -1,27 +1,30 @@
 // The contents page of the black box and event property sheets: a
-// category combo over one child dialog per kind of content - experience,
-// mana, morale, luck, resources, primary skills, secondary skills,
-// artifacts, spells and creatures.
+// category combo over one panel per kind of content - experience, mana,
+// morale, luck, resources, primary skills, secondary skills, artifacts,
+// spells and creatures.
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSCONTENTSPAGE_H
 #define HOMM3_EDITOR_BLACKBOXPROPSCONTENTSPAGE_H
 
+#include <memory>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/BlackBox.h"
 #include "Editor/resource.h"
 
-class TBlackBoxPropsContentsPage : public CPropertyPage {
+class TBlackBoxPropsContentsPage : public dialogs::Page {
 public:
     enum { s_kNumCategories = 10 };
 
-    TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion, UINT nIDHelp);
-    virtual ~TBlackBoxPropsContentsPage();
+    TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion);
+    ~TBlackBoxPropsContentsPage() override;
 
-    int getExperienceBonus() const;
-    int getManaBonus() const;
-    int getMoraleBonus() const;
-    int getLuckBonus() const;
+    i32 getExperienceBonus() const;
+    i32 getManaBonus() const;
+    i32 getMoraleBonus() const;
+    i32 getLuckBonus() const;
     const TResourceQuantities& getResourceQuantities() const;
     const TPrimarySkillBonuses& getPrimarySkillBonuses() const;
     const std::vector<TSecondarySkillRecord>& getSecondarySkills() const;
@@ -31,23 +34,20 @@ public:
     bool wasModified() const;
 
     enum { IDD = IDD_BLACK_BOX_PROPS_CONTENTS };
-    CComboBox _m_categoryCombo;
+    dialogs::Combo& _m_categoryCombo = get<dialogs::Combo>(IDC_CATEGORY_COMBO);
+
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    afx_msg void OnSelChangeCategoryCombo();
-    DECLARE_MESSAGE_MAP()
+    void OnSelChangeCategoryCombo();
 
 private:
     struct _TDialogs;
 
-    unsigned int _m_category;
-    _TDialogs* _m_pDialogs;
-    CDialog* _m_apCategoryDlg[s_kNumCategories];
+    u32 _m_category;
+    std::unique_ptr<_TDialogs> _m_pDialogs;
+    dialogs::Dialog* _m_apCategoryDlg[s_kNumCategories];
 };
 
 #endif

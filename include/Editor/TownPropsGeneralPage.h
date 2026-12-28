@@ -5,7 +5,11 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 
-#include "Editor/MapObjectRef.h"
+#include <memory>
+#include <string>
+
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameMap;
@@ -17,46 +21,46 @@ class TTownPropsGeneralPageParentSheet {
 public:
     virtual void onEnableOK() = 0;
     virtual void onDisableOK() = 0;
+
+protected:
+    ~TTownPropsGeneralPageParentSheet() = default;
 };
 
-class TTownPropsGeneralPage : public CPropertyPage {
+class TTownPropsGeneralPage : public dialogs::Page {
 public:
     TTownPropsGeneralPage(TTownPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap, TGameMap& newMap,
-                          bool bSecondLayer, unsigned int objID);
-    virtual ~TTownPropsGeneralPage();
+                          bool bSecondLayer, u32 objID);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_TOWN_PROPS_GENERAL };
-    CStatic _m_alignmentStatic;
-    CComboBox _m_alignmentCombo;
-    CComboBox _m_playerCombo;
-    CEdit _m_nameEdit;
-    CButton _m_removeHeroButton;
-    CButton _m_editHeroButton;
-    CButton _m_addHeroButton;
-    CString _m_townType;
-    CString _m_visitingHeroClass;
-    CString _m_visitingHeroName;
-    BOOL _m_bCustomName;
-    CString _m_name;
+    dialogs::Control& _m_alignmentStatic = control(IDC_ALIGNMENT_STATIC);
+    dialogs::Combo& _m_alignmentCombo = get<dialogs::Combo>(IDC_ALIGNMENT_COMBO);
+    dialogs::Combo& _m_playerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
+    dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_NAME_EDIT);
+    dialogs::Button& _m_removeHeroButton = get<dialogs::Button>(IDC_REMOVE_HERO_BUTTON);
+    dialogs::Button& _m_editHeroButton = get<dialogs::Button>(IDC_EDIT_HERO_BUTTON);
+    dialogs::Button& _m_addHeroButton = get<dialogs::Button>(IDC_ADD_HERO_BUTTON);
+    std::string _m_townType;
+    std::string _m_visitingHeroClass;
+    std::string _m_visitingHeroName;
+    i32 _m_bCustomName;
+    std::string _m_name;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnVisitingAddButton();
-    afx_msg void OnVisitingEditButton();
-    afx_msg void OnVisitingRemoveButton();
-    afx_msg void OnChangeNameEdit();
-    afx_msg void OnCustomizeCheck();
-    afx_msg void OnSelChangePlayerCombo();
-    DECLARE_MESSAGE_MAP()
+    void OnVisitingAddButton();
+    void OnVisitingEditButton();
+    void OnVisitingRemoveButton();
+    void OnChangeNameEdit();
+    void OnCustomizeCheck();
+    void OnSelChangePlayerCombo();
 
 private:
     // Creates a hero of a class the user picks, or none.
-    THero* _createHero();
+    std::unique_ptr<THero> _createHero();
     const TTown* _getOldTown() const;
     TTown* _getNewTown();
 
@@ -64,13 +68,13 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     // The owner's main town, where the owner generates a hero: it takes no
     // visiting hero from this page.
     bool _m_bIsMainTown;
     bool _m_bNameIsSpace;
-    CString _m_customName;
+    std::string _m_customName;
     bool _m_bModified;
     bool _m_bVisitingHeroModified;
 };

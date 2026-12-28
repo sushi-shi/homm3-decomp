@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "dialogbox.h"
 
 #include "border.h"
@@ -11,21 +9,21 @@
 #include "widget.h"
 #include "winmgr.h"
 
-TDialogBox::TDialogBox(int winX, int winY, int winWidth,
-                       int winHeight, unsigned winType)
+TDialogBox::TDialogBox(i32 winX, i32 winY, i32 winWidth,
+                       i32 winHeight, u32 winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
     Setup(winX, winY, winWidth, winHeight);
 }
 
-TDialogBox::TDialogBox(unsigned winType)
+TDialogBox::TDialogBox(u32 winType)
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, winType)
 {
 }
 
 TDialogBox::~TDialogBox()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -42,19 +40,19 @@ TDialogBox::~TDialogBox()
 //   |   B   | C |            2 7 7 7 7 3
 //   +-------+---+
 //   R right strip, B bottom strip, C corner
-bool TDialogBox::Setup(int winX, int winY,
-                                int winWidth, int winHeight)
+bool TDialogBox::Setup(i32 winX, i32 winY,
+                                i32 winWidth, i32 winHeight)
 {
-    int i;
-    int j;
-    int id = 200;
+    i32 i;
+    i32 j;
+    i32 id = 200;
     x = winX;
     y = winY;
 
-    int tilesWide = winWidth / TILE_SIZE;
-    int tilesHigh = winHeight / TILE_SIZE;
-    const int tilesWide2 = (winWidth + EDGE_SIZE - 1) / EDGE_SIZE;
-    const int tilesHigh2 = (winHeight + EDGE_SIZE - 1) / EDGE_SIZE;
+    i32 tilesWide = winWidth / TILE_SIZE;
+    i32 tilesHigh = winHeight / TILE_SIZE;
+    const i32 tilesWide2 = (winWidth + EDGE_SIZE - 1) / EDGE_SIZE;
+    const i32 tilesHigh2 = (winHeight + EDGE_SIZE - 1) / EDGE_SIZE;
     width = tilesWide2 * EDGE_SIZE;
     height = tilesHigh2 * EDGE_SIZE;
 
@@ -64,76 +62,73 @@ bool TDialogBox::Setup(int winX, int winY,
         for (i = 0; i < tilesWide; ++i) {
             Widgets.push_back(new bitmapBorder(
                 i * TILE_SIZE, j * TILE_SIZE,
-                TILE_SIZE, TILE_SIZE, id++, "diboxbck.pcx", 0x800));
+                TILE_SIZE, TILE_SIZE, id++, "diboxbck.pcx", widget::BITMAP_BORDER));
         }
     }
 
-    const int moreWidth = width - tilesWide * TILE_SIZE;
+    const i32 moreWidth = width - tilesWide * TILE_SIZE;
     if (moreWidth > 0) {
         for (j = 0; j < tilesHigh; ++j) {
             Widgets.push_back(new bitmapBorder(
                 tilesWide * TILE_SIZE, j * TILE_SIZE,
-                moreWidth, TILE_SIZE, id++, "diboxbck.pcx", 0x800));
+                moreWidth, TILE_SIZE, id++, "diboxbck.pcx", widget::BITMAP_BORDER));
         }
     }
 
-    const int moreHeight = height - tilesHigh * TILE_SIZE;
+    const i32 moreHeight = height - tilesHigh * TILE_SIZE;
     if (moreHeight > 0) {
         for (j = 0; j < tilesWide; ++j) {
             Widgets.push_back(new bitmapBorder(
                 j * TILE_SIZE, tilesHigh * TILE_SIZE,
-                TILE_SIZE, moreHeight, id++, "diboxbck.pcx", 0x800));
+                TILE_SIZE, moreHeight, id++, "diboxbck.pcx", widget::BITMAP_BORDER));
         }
     }
 
     if (moreWidth > 0 && moreHeight > 0) {
         Widgets.push_back(new bitmapBorder(
             tilesWide * TILE_SIZE, tilesHigh * TILE_SIZE,
-            moreWidth, moreHeight, id++, "diboxbck.pcx", 0x800));
+            moreWidth, moreHeight, id++, "diboxbck.pcx", widget::BITMAP_BORDER));
     }
 
     beginID = id;
 
     Widgets.push_back(new iconWidget(
-        0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def"));
     Widgets.push_back(new iconWidget(
         width - EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1));
     Widgets.push_back(new iconWidget(
         0, height - EDGE_SIZE, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2));
     Widgets.push_back(new iconWidget(
         width - EDGE_SIZE, height - EDGE_SIZE,
         EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3));
 
     for (i = 1; i < tilesWide2 - 1; ++i) {
         Widgets.push_back(new iconWidget(
             i * EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 6, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN));
+            id++, "dialgbox.def", 6));
         Widgets.push_back(new iconWidget(
             i * EDGE_SIZE, height - EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            7, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            7));
     }
 
     for (i = 1; i < tilesHigh2 - 1; ++i) {
         Widgets.push_back(new iconWidget(
             0, i * EDGE_SIZE, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 4, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN));
+            id++, "dialgbox.def", 4));
         Widgets.push_back(new iconWidget(
             width - EDGE_SIZE, i * EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            5));
     }
 
     endID = id - 1;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -143,14 +138,14 @@ bool TDialogBox::Setup(int winX, int winY,
 
 // Never called.
 // Callers construct an empty text dialog and supply its contents later.
-CTextDialog::CTextDialog(const char* cText, font* pFont, unsigned winType)
+CTextDialog::CTextDialog(const char* cText, font* pFont, u32 winType)
     : TDialogBox(winType)
 {
     pTextWidget = NULL;
     Setup(cText, pFont);
 }
 
-CTextDialog::CTextDialog(unsigned winType)
+CTextDialog::CTextDialog(u32 winType)
     : TDialogBox(winType)
 {
     pTextWidget = NULL;
@@ -158,10 +153,10 @@ CTextDialog::CTextDialog(unsigned winType)
 
 bool CTextDialog::Setup(const char* cText, font* pFont)
 {
-    int winX;
-    int winY;
-    int winWidth;
-    int winHeight;
+    i32 winX;
+    i32 winY;
+    i32 winWidth;
+    i32 winHeight;
 
     CalcDimensions(cText, pFont, winX, winY, winWidth, winHeight);
     x = winX;
@@ -172,18 +167,17 @@ bool CTextDialog::Setup(const char* cText, font* pFont)
 
     pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
-        cText, pFont->get_Name(), font::PRIMARY, -1,
-        font::CENTER_JUSTIFIED, 0, 8);
+        cText, pFont->get_Name(), font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
     Widgets.push_back(pTextWidget);
-    AddWidget(pTextWidget, -1);
+    AddWidget(pTextWidget, APPEND_PRIORITY);
     return true;
 }
 
 void CTextDialog::CalcDimensions(const char* cText, font* pFont,
-                                 int& winX, int& winY,
-                                 int& winWidth, int& winHeight)
+                                 i32& winX, i32& winY,
+                                 i32& winWidth, i32& winHeight)
 {
-    int lines = pFont->LineLength(cText, 344);
+    i32 lines = pFont->LineLength(cText, 344);
     winHeight = lines * pFont->fs.height;
     winWidth = pFont->LongestLineWidth(cText);
     if (winWidth > 344)
@@ -196,7 +190,7 @@ void CTextDialog::CalcDimensions(const char* cText, font* pFont,
     winY = (SCREEN_HEIGHT - winHeight) / 2;
 }
 
-int CTextDialog::ExitDialog(message& msg)
+i32 CTextDialog::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = msg.codeY;

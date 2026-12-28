@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: middletown.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:b9b9a8b35fef1a24"
+msgstr "Las tierras de Carpatha siempre han estado revueltas. Para acabar con el caos, necesitan una ciudad en su centro geográfico. Hazte con esa ciudad o derrota al resto de jugadores."
+
+msgctxt "town.80.37.0.event.1.message"
+msgid "fnv:8adb53ab1f741771"
+msgstr "Bonificación Comp"
+
+msgctxt "object.55.53.0.sign.text"
+msgid "fnv:64e6db68642348ce"
+msgstr "Bienvenido a Middletown, Carpatha.  (Cuidado, estamos en obras)"
+
+msgctxt "object.61.98.0.event.message"
+msgid "fnv:92f8b7ea38bfe357"
+msgstr "Los guardas te exigen un tributo."
+
+msgctxt "object.26.80.0.event.message"
+msgid "fnv:3ab12fea242cf0e3"
+msgstr "De los árboles surge un gran número de piratas. Uno de ellos grita: \"Quieren llevarse a nuestros hombres del faro... arrr.\" Te das cuenta de que hay algo de tesoro en la zona."
+
+msgctxt "object.80.17.0.box.message"
+msgid "fnv:f4afc13665899de3"
+msgstr "Una horda de gárgolas se ceba en los restos de un grupo de piratas."
+
+msgctxt "object.86.16.0.event.message"
+msgid "fnv:a00ecdefae0370e3"
+msgstr "¡Un grupo de Imps os ataca!"
+
+msgctxt "object.66.27.0.sign.text"
+msgid "fnv:6785643afe90a2e4"
+msgstr "Escuela de las Artes de la Guerra. Precios especiales para estudiantes."
+
+msgctxt "object.25.50.0.sign.text"
+msgid "fnv:6e834aef072ca514"
+msgstr "Universidad de Carpatha. Solicite ahora su beca."
+
+msgctxt "object.3.80.0.sign.text"
+msgid "fnv:fa35e0281e77670d"
+msgstr "Tumba de Carpatha I. No molestar."
+
+#. same: the release has the same text
+msgctxt "town.56.51.0.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr ""
+
+msgctxt "object.58.95.0.sign.text"
+msgid "fnv:bd444a9518f33762"
+msgstr "Bienvenido al estadio de Carpatha, hogar de los Gusanos de Carpatha."
+
+msgctxt "object.76.53.1.sign.text"
+msgid "fnv:86ecfe7808611fca"
+msgstr "Minas de Carpatha: Este.  Cuidado con los cascotes."
+
+msgctxt "object.21.54.1.sign.text"
+msgid "fnv:ac16620b016cd7e0"
+msgstr "Minas de Carpatha: Oeste.  Cuidado con los cascotes."
+
+msgctxt "object.47.57.1.artifact.message"
+msgid "fnv:f05133e8a576378d"
+msgstr "Un grupo de Wyverns está construyendo su nido. ¿Quieres arriesgarte a coger el artefacto?"
+
+msgctxt "event.1.message"
+msgid "fnv:7284b82232c8f5ba"
+msgstr "Carpatha necesita una mano que la dirija. La victoria será del primer Héroe que capture Middletown."

@@ -1,0 +1,69 @@
+# The player folder that new-game.replay left: the hero walks, the map
+# scrolls, the hero sleeps and wakes, and the windows of the adventure map
+# open and close.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++20000 key Tab
++40 key N
++40 key W
++40 key C
++40 key W
++40 key H
++40 key A
++40 key T
++40 key I
++40 key S
++40 key T
++40 key H
++40 key E
++40 key M
++40 key A
++40 key T
++40 key R
++40 key I
++40 key X
++200 key Return
++800 move 300 440
++500 click 430 265
++1000 click 430 265
++4000 shot 01-walked
++0 move 799 300
++1500 move 400 599
++1500 move 0 300
++3000 move 400 0
++1500 move 300 300
++500 shot 02-scrolled
++0 right-down 200 200
++700 right-up 200 200
++500 right-down 775 215
++700 right-up 775 215
++500 click 640 215
++1500 shot 03-hero
++0 key Escape
++1000 key K
++1500 click 767 520
++800 shot 04-kingdom
++0 click 760 578
++1000 key V
++2000 key Escape
++1500 key P
++3500 key Escape
++1500 key C
++1500 key Escape
++1000 key I
++1500 key Escape
++1500 key Z
++1500 click 767 520
++800 key Escape
++1500 key Z
++1500 click 709 212
++800 right-down 700 450
++700 right-up 700 450
++500 shot 05-map
++10 exit 0

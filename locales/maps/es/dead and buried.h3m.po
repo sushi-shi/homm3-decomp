@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "Muertos y Enterrados"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "¿Contra quién quieres luchar primero? ¿Contra los muertos o contra los enterrados?"

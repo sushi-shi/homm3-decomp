@@ -1,0 +1,451 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gem.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:83dbbea6a44fb492"
+msgstr "Nový počátek"
+
+msgctxt "campaign.description"
+msgid "fnv:6151ea4a313b587f"
+msgstr "Gem přijíždí z Enrothu, aby si odpočinula po válkách o trůn Enrothu. Nejdříve pomáhala domobraně Zelený čtyřlístek, pak vypomáhala jako učednice čaroděje proti nekromantům z Deyji."
+
+msgctxt "scenario.1.region"
+msgid "fnv:bf7f3c294dcea3fc"
+msgstr "Souhlasila jsi, že převezmeš velení nad domobranou Zelený čtyřlístek a vyčistíš tuto pohraniční oblast od nemrtvých nájezdníků."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:f074553b303d054a"
+msgstr "Je těžké uvěřit, že od porážky Archibalda a jeho nekromantických spojenců, kterou byly zakončeny války o trůn Enrothu, uplynul již celý rok. V těch dobách byl život noční můrou, protože po celém Enrothu bloudily duše padlých bojovníků. Doufám, že má učitelka Amanda je v pořádku. Doufám také, že se přestěhuje do nové země, Antagarichu, aby zahnala přízrak války."
+
+msgctxt "scenario.2.region"
+msgid "fnv:628a10f2235a5748"
+msgstr "Souhlasila jsi, že budeš pomáhat schopnému mladému čarodějnickému učni jménem Sandro. Sandrův mistr, Ethric, potřebuje pro svůj protinekromantský výzkum Amulet hrobníka. Ale Ethric je akademik a Sandro je příliš nezkušený na to, aby získal amulet sám."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d66eb6629e55e41e"
+msgstr "Potkala jsem čaroděje Sandra, který zkoumá, jak bojovat proti nekromancii. Vytváří magický amulet, jenž bude odhánět nemrtvé. Chce po mně, abych mu nalezla jednotlivé části amuletu. Za každý z nich mi dobře zaplatí zlatem. Asi si myslí, že si mě jednoduše najme."
+
+msgctxt "scenario.3.region"
+msgid "fnv:b97e8ffbbd9ebcf9"
+msgstr "Sandrův špeh Terek získal Upíří kutnu. Bohužel, na jeho cestě napříč pohraničím ho zajali loupežníci. Musíš Tereka vykoupit a získat kutnu."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:afd23cce652465c4"
+msgstr "Když jsem přinesla Amulet hrobníka Sandrovi, řekl mi, že jím najatý barbar Terek objevil další artefakt, Upíří kutnu. Již delší dobu však o sobě Terek nedal vědět a Sandro má strach o jeho život. Podle všeho to vypadá, že Tereka zajali lupiči a drží ho kvůli výkupnému někde v podzemním vězení poblíž hranice s Deyjou."
+
+msgctxt "scenario.4.region"
+msgid "fnv:7cc6db64e17c8785"
+msgstr "Poslední položka, kterou Gem potřebuje získat pro Sandrova mistra, je velmi daleko za hranicemi Deyji. Možná dokonce hluboko ve vnitrozemí. Pohraniční lordi v Deyje nejsou přítomností Gem příliš nadšeni."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ee25e2fcd8c2c84a"
+msgstr "Začala jsem pátrat po posledním artefaktu, který Sandro potřebuje. Jsou to Boty mrtvého muže. Na rozdíl od jiných artefaktů se nacházejí ve vnitrozemí Deyji. Jedna věc je jistá: v oblasti bude několik pohraničních lordů, kteří mou přítomností určitě nebudou nadšeni. Asi dojde k tuhému boji, ale bude to boj, který bude mít smysl. Důležité věci nikdy nejsou zadarmo."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:53ed3360ee2b0f07"
+msgstr "Sandro mě podvedl! Ale z jakého důvodu? Proč utekl s Botami mrtvého muže a nezaplatil mi? Chce si nechat peníze sám pro sebe? Dal vůbec Ethricovi ostatní artefakty? Určitě nemohl být agentem Deyji - armády nemrtvých, které jsem zničila, měly mnohem větší cenu než artefakty samotné. Nic z toho mi nedává žádný smysl! Budu muset okamžitě napsat Ethricovi do Bracady a o všem říci lordovi Fayettovi."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:85886a8c0560f77d"
+msgstr "Vyčištění hranice"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:5ed382b75eef089a"
+msgstr "Abys zvítězil, musíš porazit všechny své nepřátele. Gem nesmí zemřít, jinak tvé tažení končí. Gem může postoupit na 10. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+msgctxt "scenario.1.hero.27.biography"
+msgid "fnv:6500f914ba6a4c93"
+msgstr "Gem byla jednou z největších čarodějek, jakou kdy Enroth viděl. Během následnických válek sloužila králi Rolandu Železné pěsti. Krátce poté, co Roland zabezpečil trůn Enrothu, odešla Gem do Antagarichu."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:d19bf9c53280d764"
+msgstr ""
+"Před osmi měsíci mi má učitelka Amanda řekla o zařízení, jež bylo vynalezeno v Antagarichu. Mohlo by ukončit noční můry, které mě sužují. Tento vynález, který se nazývá Stan první pomoci, dokáže vyléčit všechny druhy zranění. Cestovala jsem z Enrothu napříč oceánem do Antagarichu a hledala ho. Dostala jsem se až sem, do města Clovergreen, kde jsem si mohla tento zázrak koupit.\n"
+"\n"
+"Stan první pomoci jsem se naučila ovládat velmi rychle. Jinak je tu po něm velká poptávka. Město Clovergreen se nachází mezi Erathií, AvLee a Deyjou, na území Porobených zemí. V současné době toto území patří Erathii, ale nekromanti z Deyji podnikají nájezdy na hranice. Od doby, co erathijská armáda nestíhá na tuto hrozbu odpovídat, zřídil starosta města Clovergreen, Delino, domobranu. Potřebuje však zkušeného velitele, který by ji vedl."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:41bc91e388df022d"
+msgstr "Když se Delino dozvěděl, že jsem velela v enrotských následnických válkách, zavolal si mě na clovergreenskou radnici k projednání jeho situace. Získal si mé sympatie a já jsem souhlasila s vedením jeho domobrany v tažení na zničení nekromantů. Nejsem sice ráda, že budu opět bojovat, ale nekromanti musí být zastaveni dříve, než zničí Erathii, jak to udělali s Enrothem."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:269a2ccc19ca7003"
+msgstr "Zatímco mí bojovníci připravovali tábor, přišel za mnou jeden z kentaurů. \"Má paní, Gem,\" říká. \"Čím to je, že se tvé vlasy před a během boje změní na černé?\" Tou otázkou mě překvapil. Chvilku jsem ze sebe nemohla dostat ani slovo. Znepokojený začal pomalu couvat. \"Nemyslel jsem to...\" Rozesmála jsem se. \"Nic se neděje. To je v pořádku. Neměla jsem tušení, že to nevíte. Tam, odkud pocházím, má většina čarodějek  vlasy černé.\" V jeho očích jsem uviděla zmatek, a tak vysvětluji: \"To je kvůli zmatení nepřítele. Takhle je pro pozorovatele velmi těžké rozeznat, která z čarodějek na bojišti skutečně je. Pochopitelně vím, že v Antagarichu žádné další čarodějky nejsou.\" Usmála jsem se na něho. Jasné jako facka. Ale žádnou další otázku ohledně mých černých vlasů jsem již nedostala."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:88659afad8ee3a8b"
+msgstr "Podle rady Delina jsem založila základnu v opuštěné baště severně od města Clovergreen. Hrady tohoto typu v sobě spojují hodně starého a nového. Někteří bojovníci v těchto hradech mi připadají jako staří známí: trpaslíci, elfové a jednorožci. V minulosti jsem velela i kentaurům, ačkoli to tehdy byli lučištníci, ne kopiníci. Zjistila jsem však, že bašta je domovem i pro pegasy, stromy a draky, které zatím neznám."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:c987a41a3f218b17"
+msgstr "Mí elfí zvědové mi zrovna oznámili, že na severu se nacházejí dva nekromantské hrady. Nájezdníci v nich zrovna nejsou, ale pokud si tyto základny udrží, budou ve svých výpadech v pohraničí pokračovat. Obsazení těchto hradů je klíčem k zastavení jejich nájezdů."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:912c04bbb99baa14"
+msgstr ""
+"Včera jsem jela přes malou samotu a měla jsem strašný pocit deja vu. Nekromanti zničili samotu při zuřivých \"žních\". Vybili celou vesnici a pak všechna těla oživili jako kostlivce a zombie. Unikly pouze děti, protože jejich těla jsou příliš malá.\n"
+"\n"
+"Samozřejmě že lidé nejsou jediné ztráty. Po smrti lidí zahynula hladem a žízní všechna zvířata."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:444baf078c4b80fa"
+msgstr ""
+"Cestovala jsem s malou hlídkou temným lesem za soumraku, chvíli předtím, než začala temná noc. Vzduchem se míhali netopýři, kteří lovili hmyz. Náhle se dráha jejich letu změnila. Obklopili nás a změnili se v pány upírů.\n"
+"\n"
+"Víly ječely, elfové stříleli. Ze země vyrazily kostnaté ruce a strhly mě z koně. Na kolenou jsem začala házet ohnivé blesky do velkého hejna duchů, které napadlo mé trpaslíky. Jednorožci svými rohy probodávali pány upírů, o kousek dál kostlivec zabil jednoho z mých druidů.\n"
+"\n"
+"Obloha explodovala světlem, když se mí fénixové vrhli se svými hořícími křídly na zbytek upírů a kostlivců. Nekromant ještě seslal poslední kouzlo a utekl."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:492d9f514f95937c"
+msgstr ""
+"Svalila jsem se z lůžka a třesu se bolestí a hněvem. Tentokrát by nekromant za smrt zaplatil svou smrtí. Vyběhla jsem ze svého stanu a zvedla ruce, abych za prchajícím nekromantem vyslala blesk. Zmateně jsem se zastavila a nevěřícně zírala na spící tábor.\n"
+"\n"
+"\"Má paní?\" ptá se starostlivě hlídka.\n"
+"\n"
+"\"Měla jsem sen,\" říkám. \"Byl to... pouze sen. Taková noční můra. Jsem v pořádku. Opravdu.\""
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:75c8c0d0cf5e664a"
+msgstr "Včera večer jsem se potkala s Clancym, hrdinným hraničářem, který celý svůj život zasvětil jednorožcům. Jeho pánem je pohraniční lord AvLee, Fayette. Rychle jsme se spřátelili. Vyprávěla jsem mu všechno o mé milované vlasti Enrothu a čarodějkách, zatímco on mi řekl hodně zajímavého o AvLee a jejich druidech a hraničářích. Clancy byl během deyjských nájezdů zvědem Porobených zemí. Domyslela jsem si to, i když on sám to přímo neřekl. Já jsem mu řekla o své službě v domobraně Zelený čtyřlístek a o tom, jak jsem pomáhala bojovat proti nemrtvým nájezdníkům. Obávám se, jestli jsem svůj odpor vůči nemrtvým nevyjádřila trochu příliš silně."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:e889ff8cfa0d6ff1"
+msgstr "Minulou noc se mi zdálo o Amandě. Ptala se mě, jak se mi líbí Antagarich. Odpověděla jsem jí, že si myslím, že většina Erathie je příliš přeplněná a dost hustě obydlená. Podle toho, co jsem zatím viděla, se mi tu líbí, ale nelíbí se mi, že erathijští vládci zanedbávají svůj národ. Také jsem jí řekla, co o AvLee vyprávěl Clancy. Podle něho je to dobré místo pro život. Velice otevřené a nespoutané. To se mi líbí. Jsem nadšená i obyvateli bašty, které tvoří většinou bojovníci z AvLee."
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:27b8bde6a85ccaa6"
+msgstr ""
+"Pohřbila jsem děti a těch pár zvířat, která přežila, jsem pustila na svobodu. Skutečnou hrůzou je, že mrtvé děti měly vlastně štěstí. Jejich duše zůstaly svobodné. Duše dospělých jsou připoutány ke svým nemrtvým tělům. Nemohou odejít na věčný odpočinek, dokud tělo nebude zničeno.\n"
+"\n"
+"KDE BYL PÁN TĚCHTO LIDÍ? PROČ JE NEBRÁNIL? Tyto země patří Erathii a já jsem neviděla žádný náznak, že by proti nekromantům někdo bojoval. Nevědí snad o tom, že nekromanti své žně nezastaví, dokud nebudou všichni lidé MRTVÍ?"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:634e3c11c962bd24"
+msgstr "Za amuletem"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:28b62113d36dac32"
+msgstr "Abys vyhrál scénář, musíš získat Amulet hrobníka. Pokud Gem padne v boji, scénář končí. Hrdinové mohou postoupit maximálně na 15. úroveň, ale Gem a Clancy si své zkušenosti, schopnosti a kouzla přenášejí do dalšího scénáře."
+
+msgctxt "scenario.2.hero.27.biography"
+msgid "fnv:de5d83b085086685"
+msgstr "Po svém tažení v Deyje Gem souhlasila, že pomůže čarodějovi s protinekromantským výzkumem a získá pro něj Amulet hrobníka."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.59.0.name"
+msgid "fnv:cbd0f96f7f5348f9"
+msgstr ""
+
+msgctxt "scenario.2.object.32.5.0.event.message"
+msgid "fnv:045b2ec42b283e72"
+msgstr "Náhle tě ovanul nepředstavitelný zápach smrti. \"Přepadení!\" křičíš na své oddíly a ukazuješ prstem k obloze."
+
+msgctxt "scenario.2.object.39.8.0.artifact.message"
+msgid "fnv:29f3aa5a005bc054"
+msgstr "Pod hromadou drahokamů a zlata, které si tu nashromáždili duchové draků, jsi objevil Amulet hrobníka."
+
+msgctxt "scenario.2.object.38.8.0.monster.message"
+msgid "fnv:4ab92ce8fb23b1ae"
+msgstr "Navzdory příjemnému okolí prostupuje oblast neklamný zápach smrti. Před sebou vidíš skupinu přízračných draků."
+
+msgctxt "scenario.2.object.54.64.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "Jak jsi zvedl hromádku zlata, zjistil jsi, že větší část se ukrývala v zemi. A je ho tu opravdu hodně!"
+
+msgctxt "scenario.2.object.42.20.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "Jak jsi zvedl hromádku zlata, zjistil jsi, že větší část se ukrývala v zemi. A je ho tu opravdu hodně!"
+
+msgctxt "scenario.2.object.17.60.0.hero.biography"
+msgid "fnv:62a64f978b295ce7"
+msgstr "Když byl Clancy uvolněn ze služeb lorda Fayetta, kde sloužil jako generál, rozhodl se, že bude pomáhat Gem v jejím úsilí."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:191cfb716deb7aee"
+msgstr "Oznámila jsem Clancymu, že jsem se rozhodla pomoci čarodějnickému učni Sandrovi. Musím najít Amulet hrobníka pro jeho mistra Ethrica. Když se Clancy dozvěděl, že amulet bude použit v protinekromantském výzkumu, poškrábal se na bradě a překvapivě mi nabídl svou pomoc."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:994d4f0161a18d6d"
+msgstr "Podle Sandra se Amulet hrobníka nachází na severo-severovýchodě od hradu Clifftree a hlídají ho hordy duchů draků."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:bb1da7854cb4734c"
+msgstr "V baště se začínám cítit jako doma. Začínám si dokonce zvykat i na draky! Pouze stromy mě ještě uvádějí do rozpaků. Nemyslím to nijak osobně, oni jsou skutečně přátelští. Jen mi připomínají minulost, na kterou bych nejraději zapomněla. Od doby, kdy jsem byla malá holka, jsem žádné pohybující se stromy neviděla."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:1133edcfa7194008"
+msgstr "Mí elfí zvědové mi oznámili, že na severovýchodě je nějaký nekromant. Zdá se, že je poblíž amuletu. Zvědové mi také řekli, že terorizuje a zabíjí místní obyvatele. Osvobodím každou trpící duši, kterou tento nekromant uvěznil v nemrtvém těle."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:57ac45f821843e59"
+msgstr "Jeden z mých elfích zvědů mluvil s místním obyvatelem, a ten mu prozradil, že před několika měsíci viděl skupinu přízračných draků, kteří prošli skrze podzemní bránu. Možná se přízrační draci i s amuletem nacházejí v podzemí!"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:cf0ed20e173ff2c1"
+msgstr ""
+"Zrovna když jsme se včera večer utábořili, objevil se v našem ležení starý druid. Řekl, že o mně hodně slyšel od starosty Delina a Clancyho a chtěl mě osobně potkat. Z nějakého důvodu jsem si ho okamžitě oblíbila a prohovořili jsme skoro celou noc. Zajímalo ho, jaké jsou rozdíly mezi magií druidů a čarodějek, a zejména byl zvědavý na mé učitele.\n"
+"\n"
+"Začala jsem mu vyprávět o své učitelce Amandě a uvědomila jsem si, že má stejně klidné a uznalé oči, jako měla ona. Když jsem mu to řekla, byl velice překvapený, ale já jsem se už necítila na to, abych mu o ní vypravovala víc. V těchto dnech si musíte dávat pozor, hlavně před cizinci. Příští dopoledne jsme se s druidem v klidu rozešli."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:c15e36a337d0f6d8"
+msgstr "Dnes ráno nás křik přivedl k malé vesničce. Na vesničany útočila malá potulná skupina kostlivců a zombií. Pro mou armádu bylo hračkou je porazit a posledního kostlivce jsem poslala k zemi já osobně. Srazila jsem ho do prachu a kopyta mého koně po něm šlapala znova a znova, dokud z něho nezbyla hromádka kostěných úlomků. Mohu odpřisáhnout, že jsem zaslechla povzdech ulehčení, když byla duše uvězněná v kostlivci konečně uvolněna. Pouze mí bojovníci se na mě dívali s nepochopením."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:b5acca9545e56059"
+msgstr "Lidé jsou zvláštní, pokud jde o zlato. Pokud je nenecháte, aby vám ho dali, nevědí, co dělat a urazí se. Dostala jsem se do situace, že pokud mi někdo něco nabídne, neodmítnu to. To je asi nejlepší způsob. Chtěla bych to říci Sandrovi, ale nevím, jak by se ke mně choval, kdybych si nevzala svou odměnu. Byl si tak jistý, že si mou oddanost může koupit. Zábavné na tom je, že bych mu chtěla pomoci s jeho protinekromantským výzkumem zadarmo."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:e95f71c6321ac4aa"
+msgstr "Dnes jsem dostala velmi zajímavý dopis od Sandra. Podle všeho přesvědčil svého mistra, abych byla obeznámena s celým příběhem. Zdá se, že Ethric dělá víc než jenom výzkum. Věří, že se mu povede najít způsob, jak vytvořit artefakt, který bude potlačovat nekromancii. Ale aby to udělal, potřebuje k tomu tři nevýznamné artefakty: Amulet hrobníka, Upíří kutnu a Boty mrtvého muže. Sandro mi nabídl mnohem víc zlata, pokud pro něho získám i další dva artefakty. Samozřejmě poté, co mu donesu amulet."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:a3ee77fbd4b961d2"
+msgstr "Odepsala jsem Sandrovi, že Ethricův projekt za tu námahu stojí. Slíbila jsem mu, že až získám Amulet hrobníka, pustím se do pátrání po dalších dvou artefaktech. Po odeslání dopisu jsem se rozhodla, že po splnění mého úkolu vyhledám Ethrica a přiměji ho, aby mi dovolil darovat nějaké peníze na jeho výzkum. Cením si jeho práce."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:f8ada9b38516b7e4"
+msgstr "Poslala jsem Clancymu zprávu, kde mu píšu o Ethricově projektu a o tom, že jsem slíbila Sandrovi svou pomoc při hledání Upíří kutny a Bot mrtvého muže."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:a6e895c28347c52f"
+msgstr "Dostala jsem od Clancyho odpověď. Píše mi, že by chtěl také pomáhat Ethricovi, ale nejdřív potřebuje souhlas od svého mistra, lorda Fayetta. Clancy si myslí, že lord Fayette by mu dovolil pomáhat Ethricovi, pokud bychom nepodnikli nic proti Erathii."
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:b0cf08c1fb4cb7d7"
+msgstr "Odpověděla jsem mu, že mi bude potěšením mít ho opět nablízku. Musí však pochopit, že toto je moje poslání, a ne jeho. Ujistil mě, že rozuměl zcela dobře, a pak mi složil poklonu za mé tažení v domobraně Zelený čtyřlístek. Docela mě tím pobavil. Lichotník! Ovšem - co jiného byste také očekávali od podivného člověka, který dokáže rozmlouvat s jednorožci?"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:6f5b0b274e38b07a"
+msgstr "Získání kutny"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:49203927b35893bb"
+msgstr "Doprav Upíří kutnu do města Leafhall a vítězství je tvé. Pokud Gem nebo Clancy zahynou nebo přijdeš o Upíří kutnu, scénář končí. Hrdinové mohou postoupit maximálně na 20. úroveň, ale Gem a Clancy si své zkušenosti, schopnosti a kouzla přenášejí do dalšího scénáře."
+
+#. missing: the release has another map here
+msgctxt "scenario.3.town.11.11.0.name"
+msgid "fnv:c1b1c06bbd56af42"
+msgstr ""
+
+msgctxt "scenario.3.object.54.44.1.guard.proposal"
+msgid "fnv:b1813df694ac69e0"
+msgstr "Věž obývá tlupa loupežníků. Říkají: \"Pokud chceš Tereka a jeho výbavu, musíš zaplatit výkupné ve výši 40.000 zlatých.\""
+
+msgctxt "scenario.3.object.54.44.1.guard.progress"
+msgid "fnv:468522c698248542"
+msgstr "Není 40.000 zlatých, nebude Terek."
+
+msgctxt "scenario.3.object.54.44.1.guard.completion"
+msgid "fnv:1223b0509521a9bb"
+msgstr "Terek je ve vězení na sever odtud. Zanech tu výkupné ve výši 40.000 zlatých a můžeš si ho vyzvednout. Tak co? Zaplatíš?"
+
+msgctxt "scenario.3.object.3.17.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "Artefakt obklopila skupina medúz. Chceš na ně zaútočit?"
+
+msgctxt "scenario.3.object.9.29.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Kolem artefaktu posedává hejno harpyjí. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "scenario.3.object.18.16.1.artifact.message"
+msgid "fnv:7ac2af0ec1ecdd10"
+msgstr "Okolo stojící sochy tě varují, že artefakt střeží medúzy. Přeješ si o artefakt bojovat?"
+
+msgctxt "scenario.3.object.22.7.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Artefakt hlídá skupina minotaurů a mantikor. Přeješ si s nimi svést boj o artefakt?"
+
+msgctxt "scenario.3.object.25.17.1.artifact.message"
+msgid "fnv:31691ecd98f53e7d"
+msgstr "Na artefakt si dělá nárok i skupina pozorovatelů. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "scenario.3.object.23.54.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Kolem artefaktu posedává hejno harpyjí. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "scenario.3.object.29.63.1.artifact.message"
+msgid "fnv:480664ce1af18cd5"
+msgstr "Artefakt obklopila skupina medúz. Chceš na ně zaútočit?"
+
+msgctxt "scenario.3.object.22.61.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Artefakt hlídá skupina minotaurů a mantikor. Přeješ si s nimi svést boj o artefakt?"
+
+msgctxt "scenario.3.object.65.31.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "Artefakt obklopila skupina medúz. Chceš na ně zaútočit?"
+
+msgctxt "scenario.3.object.65.23.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "Kolem artefaktu posedává hejno harpyjí. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "scenario.3.object.66.28.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "Artefakt hlídá skupina minotaurů a mantikor. Přeješ si s nimi svést boj o artefakt?"
+
+msgctxt "scenario.3.object.49.52.1.artifact.message"
+msgid "fnv:f2614e1a3a1d0f2c"
+msgstr "Tuto relikvii obklopuje houf spících draků. Chceš ji přesto vzít a riskovat, že je probudíš? Nezapomínej, že draci mají velice lehký spánek."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:72c3013d4b124fe4"
+msgstr ""
+"Barbar Terek získal pro Sandra Upíří kutnu, ale na jeho zpáteční cestě z Deyji ho zajali bandité z Porobených zemí. Terekovi se je naštěstí podařilo přesvědčit, že pokud se bude moci vrátit i se svou nedotčenou výbavou, zaplatí za něj jeho přátelé výkupné.\n"
+"\n"
+"Má křišťálová koule mi ukázala, že je držen v podzemí, někde poblíž hranice s Deyjou."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:4b6d2cca2b0db672"
+msgstr "Skupina zvědů objevila na severovýchod od naší základny neutrální baštu."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:2bc61ceff7e68171"
+msgstr "Jak se zdá, udělala jsem na pohraniční pány Deyji dojem. Mí elfí zvědové mi oznámili, že nejbližší deyjský lord v začal zvětšovat svou armádu, když se dozvěděl o mé přítomnosti poblíž hranic. Zvědové mají podezření, že když jsme dorazili do této oblasti Porobených zemí, zahlédli nás nepřítelovi špehové."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:246865949e3919f7"
+msgstr "Dostala jsem však i jednu dobrou zprávu. Clancy dostal od svého lorda povolení, aby mi pomohl při pátrání po dalších dvou artefaktech. Lord Fayette si myslí, že všechno bude v pořádku, pokud nenapadneme AvLee. Domnívám se, že poslední věta byla míněna jako žert."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:96d2b495ec5950fe"
+msgstr ""
+"Dnes jsme projížděli další malou vesnicí, která asi před měsícem padla za oběť nekromantům. Pohřbila jsem zbytky dětských těl. Žádné pozůstatky dospělých jsme neobjevili, takže jsem si jistá, že určitě byli proměněni v kostlivce.\n"
+"\n"
+"Když kolem sebe vidím tyto hrůzné věci, připadám si tak stará, unavená a rozzlobená... Nechápu, proč si Erathie drží Porobené země, když nedokáže místní obyvatelstvo ochránit před těmito hrůzami."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:9cd2b454818d571f"
+msgstr "Přemýšlela jsem o dnešních událostech. Někdy nechci na jisté věci myslet, ale bolest je příliš velká a navíc se nyní cítím mnohem silnější. Nemyslím si, že je špatné nenávidět nenáviděné nebo neodpouštět neodpustitelné. Jen by se nemělo dopustit, aby se nenáviděná a nemilosrdná osoba změnila ve věc, kterou všichni nenávidí nebo jí nedokáží odpustit. Nebudu dělat stejné chyby. Nechci být jako oni."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:45a79c2b75204dac"
+msgstr ""
+"Minulou noc jsem měla další sen o Amandě. Domnívám se, že tyto sny jsou skutečné a Amanda se mnou komunikuje pomocí magie.\n"
+"\n"
+"Zeptala se mě, jak jsem zatím postoupila. Řekla jsem jí, že jsem pro Sandra získala amulet a souhlasila jsem, že pomůžu jeho mistrovi Ethricovi získat Upíří kutnu a Boty mrtvého muže. Hlas se mi třásl zuřivostí, když jsem jí vyprávěla o nekromantských \"žních\" a o tom, jak se snažím pomáhat vesničanům v této oblasti. Amanda se na mě moudře podívala a doporučila mi, abych si na sebe dávala pozor. Velký pozor při všem, co budu dělat."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:b0b12aaaf27da7c5"
+msgstr "Dnes přijel Clancyho pán, lord Fayette! Jak příjemné překvapení! Požádal mě, zda by se nemohl zúčastnit \"lovu\" a vidět mě v akci. Tohle je první příležitost, kdy si s ním mohu promluvit. Hovořili jsme spolu o lesích, zvířatech i lidech. Než odjel, tak mi řekl, abych zvážila, zda se i se svou armádou nepřipojit k vojenským silám AvLee. Řekl mi, že už pro ně pracuje několik jiných hrdinů. Ostatní lordi z AvLee prý uvažují stejně. Za několik dnů mu mám poslat zprávu, jak jsem se rozhodla."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:373a5e18d72c0977"
+msgstr "Chtěla jsem napsat lordu Fayettovi hned po jeho odjezdu, ale okolnosti mě donutily odložit psaní o několik dnů. Dnes jsem se konečně dostala k tomu, abych mu odepsala. Ve zprávě mu píšu, že by pro mě bylo velkou ctí přidat se k němu i se svou armádou. Nejdřív však musím dokončit pátrání po artefaktech, které potřebuje Ethric. Myslím, že to pochopí. Počkám na jeho odpověď a uvidím."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:5fb5f479f6c865e0"
+msgstr "Dnes mi přišla odpověď od lorda Fayetta. Ihned jsem si ji musela přečíst. Je to formální pozvání pro mou armádu i pro mě jako její velitelku. Jakmile dokončím svůj úkol pro Sandra, jsem očekávána v AvLee. Pak je dopis plný lichotek, nad kterými se musím usmívat. Ten elfí lord je tedy okouzlující. Zdá se, že práce pro něho bude potěšením."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:0d162609a11bca17"
+msgstr "Musím se soustředit na svůj úkol. Zjištění, že zbavit svět zla nelze tak jednoduše, je velice bolestivé. Jediné, co mohu udělat, je poradit ostatním, aby se naučili bránit sami. Dala jsem starostovi Delinovi nějaké zlato, aby pomohl lidem poblíž Clovergreenu, kde může místní obyvatelstvo chránit domobrana. Dala jsem mu to zlato na podporu domobrany. Jsou to všechno dobrovolníci, ale mají zoufalý nedostatek zbraní, výstroje i potravin."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:37dad64a6d8b71dd"
+msgstr "Cesta za botami"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:22e26846c91cf492"
+msgstr "Chceš-li vyhrát kampaň, doprav Boty mrtvého muže do startovního města Gem. Pokud Gem nebo Clancy zemřou nebo  o boty přijdeš, je scénář ztracený. Hrdinové mohou postoupit na 25. úroveň, ale Gem si své zkušenosti, schopnosti a kouzla přenáší do další kampaně."
+
+msgctxt "scenario.4.object.75.3.0.seer.proposal"
+msgid "fnv:63fcf20612404aa3"
+msgstr "Já jsem věštec. Předvídal jsem, že budeš potřebovat Sandály svatého, a náhodou jeden pár mám. Vyměním je s tebou za 25 duchů draků. Vztekem skřípeš zubama, ale věštec se směje. \"Však ty se ještě vrátíš.\""
+
+msgctxt "scenario.4.object.75.3.0.seer.progress"
+msgid "fnv:9899fc410cffaf17"
+msgstr "Nemáš 25 duchů draků? Pak já pro tebe nemám žádné sandály."
+
+msgctxt "scenario.4.object.75.3.0.seer.completion"
+msgid "fnv:a79b4132b1106575"
+msgstr "No to ti ale trvalo sehnat 25 duchů draků! Nemohla sis trochu pospíšit? Tady jsou ty sandály. Jejich aura milosrdnosti mi škodí. Vezmi si je a běž pryč."
+
+msgctxt "scenario.4.object.3.104.0.guard.proposal"
+msgid "fnv:10bf7b8251445f9a"
+msgstr "Věž vlastní mocný kouzelník. Odmítá tě pustit dál, dokud mu nedoneseš Sandály svatého."
+
+msgctxt "scenario.4.object.3.104.0.guard.progress"
+msgid "fnv:f25e0066e26bbf91"
+msgstr "Kouzelník je neoblomný. Pokud se chceš dostat dál, musíš mu přinést Sandály svatého."
+
+msgctxt "scenario.4.object.3.104.0.guard.completion"
+msgid "fnv:3ee4fdc2fe2060f2"
+msgstr "Kouzelník tě pustí dál, pokud mu necháš Sandály svatého. Přeješ si projít?"
+
+msgctxt "scenario.4.object.2.103.0.artifact.message"
+msgid "fnv:15078a55f190f787"
+msgstr "Uprostřed malé horské mýtiny leží pár Bot nemrtvého muže. Cítíš, jak se ti zježily vlasy na krku. Mírný vánek k tobě přináší zápach rozkladu. Přeješ si boty vzít?"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:8ab9043e203ed6f2"
+msgstr ""
+"Získat Boty mrtvého muže nebude snadné. Podle toho, co mi řekli mí elfí zvědové, jsou v této oblasti přinejmenším dva pohraniční lordi z Deyji, jimž se pravděpodobně má přítomnost poblíž hranic Deyji nebude líbit.\n"
+"\n"
+"Budu se snažit těm šílencům vyhýbat a pokusím se získat ty boty co nejdříve.\n"
+"\n"
+"Pochopitelně by bylo perfektní, kdybych mohla zničit nějaké jednotky z Deyje a zároveň získat boty."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:cd69a60ccd7e27fe"
+msgstr "Zkoušela jsem zjistit ve své křišťálové kouli, kde se Boty mrtvého muže nacházejí. Nepovedlo se mi však zjistit nic užitečného. Mé věštecké schopnosti fungují lépe na živé věci. Podle Sandra jsou boty v držení nějakého kouzelníka na jih odtud."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:a7dfb4d43fc21c9b"
+msgstr ""
+"Dnes ráno jsem dostala překvapivou návštěvu. Je to starý druid, se kterým jsem se kdysi potkala. U snídaně se mě zeptal, jestli bych se nechtěla stát druidkou.\n"
+"\n"
+"Chvíli jsem byla jako omráčená, ale pak jsem potřásla hlavou a řekla mu, že zůstanu navždy čarodějkou. Starý druid si vzal v klidu další sousto a pak mi sdělil, že podle jeho vědomostí nic nebrání tomu, aby se čarodějka nemohla stát taky druidkou. Po snídani odjel, ale ještě před odjezdem mi dal knihu a řekl, že by mi mohla pomoci porozumět, co je míněno slovy \"být druidem\"."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:44d6e56cfa7726bd"
+msgstr "Včera večer se mi opět zdálo o mé učitelce Amandě a byla jsem šťastná, že ji znova vidím. Řekla jsem jí všechno o starém druidovi, jeho překvapivé nabídce a o mých závěrech po přečtení knihy. Amanda se mě zeptala, co si o druidově nabídce myslím. \"Je to pro mě pocta,\" řekla jsem po chvíli ticha."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:a536b09a3515b648"
+msgstr "Jsem čarodějkou již 61 let, ale až teď jsem se naučila, jak chránit sebe samu i své bojovníky před zhoubnou magií. Každé ráno při východu slunce trávím několik minut složitým zaříkáváním."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:def4a985ce7d6bb3"
+msgstr "Dnes ráno jsem zjistila, že polovina mých bojovníků byla postižena zhoubným kouzlem. Vypadá to jako nějaká varianta nekromantského kouzla, které jsem viděla před několika lety. Kouzlu se říká \"černý stisk\" a způsobuje, že se oběti začnou rozpadat zevnitř. Naštěstí jsem to zjistila brzo a ještě než jsme zvedli tábor, kouzlo jsem úspěšně odstranila."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:6e7dd610d0853e45"
+msgstr "Má víra už není taková jako dosud. Po přečtení knihy, kterou mi dal starý druid, jsem ji ještě jednou důkladně prohlédla. Pátrala jsem v ní po nějakých kouzlech, ale kromě menšího ochranného kouzla před počasím jsem nenašla nic zvláštního. Snad se z knihy dozvím víc, když si ji přečtu ještě jednou."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:5138590d28256a68"
+msgstr "Včera večer jsem dočetla knihu, kterou mi dal starý druid. Četla jsem ji pomalu a o všem jsem důkladně přemýšlela. Tentokrát jsem ale snažila číst i mezi řádky. Objevila jsem určité rozdíly, ale v jádru je její filozofie stejná jako ta moje."
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:71152fec2b1aa871"
+msgstr "\"Gem,\" odpověděla mi Amanda, \"pokud jsou obě naše filozofie tak podobné, jak říkáš, možná je to dobrý nápad - přidat se k nim.\" Řekla jsem jí, že bych to asi nemohla udělat. Cítila bych to jako zpronevěru vůči ní a mým sestrám čarodějkám. Amanda potřásla hlavou a řekla mi, abych zjistila, jakou přísahu by po mně chtěli, kdybych se pro ně rozhodla."
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:bc4de433b2341b2d"
+msgstr "Přemýšlela jsem o nabídce starého druida i o tom, co mi řekla Amanda. Myslím, že se zeptám, co je obsahem té přísahy. Pokud to nebude nic, co se neslučuje s mým svědomím, přidám se k druidům a najdu si nový domov zde v Antagarichu. Dnes pošlu starému druidovi zprávu a požádám ho o setkání, na kterém si můžeme probrat, co druidi vyžadují v přísaze."
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:ee8e1427d66057e6"
+msgstr "Dnes jsem se u snídaně setkala se starým druidem. Byla jsem k němu upřímná. Řekla jsem mu, že jsem zvážila jeho nabídku, abych se přidala k druidům, ale chci vědět, co obnáší přísaha, kterou musím složit."
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:1d276cd574e6113c"
+msgstr "Vysvětlil mi, že každý druid si píše svou vlastní přísahu, a během oběda jsme společně vypracovali několik přísah, s kterými jsem ráda souhlasila. Dobře jsem si pamatovala, co mi řekla Amanda. Proto jsem dovolila starému druidovi, aby mé přísahy předložil Radě starších druidů."
+
+msgctxt "scenario.4.event.13.message"
+msgid "fnv:e744b58c3cda6f3c"
+msgstr "Minulou noc se mi ve snu opět ukázala Amanda. Po vzájemných pozdravech jsem jí řekla o svém setkání se starým druidem a o tom, jak jsem přepracovala své staré přísahy pro nový život tady. Část mého já zůstane navždy čarodějkou, ale dál se budu vyvíjet jako druid. Nakonec najdu nový život zde v Antagarichu. Požádala jsem Amandu, aby mi vymohla od ostatních čarodějek souhlas, že se můžu stát druidkou."
+
+msgctxt "scenario.4.event.14.message"
+msgid "fnv:f3aeb66743468b46"
+msgstr "Minulou noc se objevila Amanda a oznámila mi radostnou zprávu. Mé sestry čarodějky souhlasí s mým vstupem mezi druidy. Pak mě objala a řekla mi, že si myslí, že tohle by mohl být \"nový začátek\". Doufala, že ho najdu zde v Antagarichu."
+
+msgctxt "scenario.4.event.15.message"
+msgid "fnv:b73ec8b7cf292beb"
+msgstr "Dnes ráno jsem poslala zkontrolované přísahy starému druidovi. Napsala jsem mu, že jsem udělala nějaké menší opravy, které pro mě hodně znamenají. Také jsem mu napsala, že bych nejdříve ráda dokončila toto své poslední pátrání po Botách mrtvého muže. Teprve potom, jestliže Rada starších druidů odsouhlasí mé přísahy, chtěla bych přísahat při dalším úplňku. Cítím, jak se mi v srdci ulevilo. Brzy se stanu hrdinkou z AvLee a druidkou. Ale nejdřív musím získat pro Sandra ty boty."

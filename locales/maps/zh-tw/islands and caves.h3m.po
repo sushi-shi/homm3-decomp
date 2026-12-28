@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "島嶼與洞穴"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "你擁有一座島嶼，你的 3 個對手也一樣。國王很久以前禁止你們使用船隻，怕你們惹上麻煩，但是你最近發現了有一連串的洞穴連接這些島嶼。聚集你的軍隊，將你的對手殲滅！"
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "數世代以前，4 個交戰的派系威脅要讓整個王國陷入混亂。國王將這 4 個領導者和他們的追隨者放逐到一整排的島嶼上，並禁止他們使用船隻，希望能就此讓他們和他們的子孫不要惹麻煩。"
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "然而國王並不知道這些島嶼是由一連串的地下通道和洞穴相連，你可以透過這些通道到達該區域大部分的島嶼上。你終於有機會能夠解決你的祖先所結下的樑子！"

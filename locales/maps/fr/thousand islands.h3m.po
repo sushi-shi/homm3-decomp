@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: thousand islands.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:c51c7b3af7ca164b"
+msgstr "Les Mille Iles "
+
+msgctxt "map.description"
+msgid "fnv:da7e7824bdf3224a"
+msgstr "Un sorcier maléfique a lancé un sort qui a réveillé les volcans des îles de Norkko. La panique règne et personne ne sait qui est ce sorcier. Les volcans ont déjà détruit plusieurs villes. Quelqu'un doit le retrouver et le détruire."
+
+msgctxt "event.1.message"
+msgid "fnv:bca4ad6a27aaf793"
+msgstr ""
+"Pendant plusieurs générations, les îles de Norkko ont vécu dans la paix. Riches en ressources et peuplées de courageux travailleurs, ces îles furent un havre paradisiaque jusqu'à ce jour. Sur les îles du sud, les volcans sont entrés en éruption et la lave a englouti des îles entières. Un sorcier maléfique a décidé de détruire les îles une à une en faisant apparaître de nouveaux volcans. Personne ne sait qui est ce sorcier et quelles sont ses motivations. La panique s'est emparée de la population et toutes les armées se sont lancées à la recherche du sorcier. Votre conseiller vous a prévenu que les volcans ont complètement anéanti les îles du sud. Vous devez retrouver le sorcier et l'éliminer. Personne ne sait qui il est. Tout ce que vous savez, c'est qu'il dispose de deux objets magiques : le Tome de la Terre et le Tome du Feu. Ce sorcier pourrait être n'importe qui, méfiez-vous donc de tous et de toutes. Allez, et sauvez votre terre!\n"
+"\n"
+" "

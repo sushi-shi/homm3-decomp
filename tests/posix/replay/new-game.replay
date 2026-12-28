@@ -1,0 +1,44 @@
+# A fresh player folder: the intro plays to its end, then the main menu.
+250000 shot 01-menu
+# New Game, Single Scenario, then Begin with the first scenario of the list.
++200 click 640 75
++2000 click 640 75
++3000 shot 02-scenario
++200 click 480 553
++8000 shot 03-start
+# Close the scenario's opening message and end the first turn.
++200 click 407 380
++2000 click 707 372
++1000 shot 04-end-turn
++200 click 356 346
++30000 shot 05-day-2
+# System Options, Save Game, named PORTTEST.
++500 click 725 305
++1500 click 563 377
++3000 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key P
++100 key O
++100 key R
++100 key T
++100 key T
++100 key E
++100 key S
++100 key T
++500 shot 06-save-name
++200 click 497 550
++3000 shot 07-saved
++200 click 388 350
+# System Options, Quit to Desktop.
++500 click 725 305
++1500 click 462 493
++1500 shot 08-quit
++200 click 360 346
+# The game ends itself; the test fails if it gets here.
++5000 shot 09-not-quit
++10 exit 3

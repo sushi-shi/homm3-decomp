@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: and one for all.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:c164316e73ac205a"
+msgstr "Et Un Pour Tous"
+
+msgctxt "map.description"
+msgid "fnv:fdb06f6e59d52650"
+msgstr "Quatre rois, quatre domaines, une rébellion unifiée. Etes-vous capable de reprendre ce qui était à vous ?"
+
+msgctxt "object.33.34.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Chemin d'Azur : au-delà de ce point, vous allez trouver des dragons ! "
+
+msgctxt "object.34.37.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Chemin d'Azur : au-delà de ce point, vous allez trouver des dragons ! "
+
+msgctxt "object.36.36.0.monster.message"
+msgid "fnv:4ca1a9441865ed22"
+msgstr "Votre souhait de passer le Chemin d'Azur discrètement, sans livrer bataille, est battu en brèche : ce n'est pas un dragon, mais deux, un couple, qui fond vers vous depuis les nuées. "
+
+msgctxt "object.37.33.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Chemin d'Azur : au-delà de ce point, vous allez trouver des dragons ! "
+
+msgctxt "object.38.36.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Chemin d'Azur : au-delà de ce point, vous allez trouver des dragons ! "
+
+msgctxt "object.65.52.0.event.message"
+msgid "fnv:c098e5fad7dc50f8"
+msgstr "Vous trouvez une bouteille jetée à la mer échouée sur le rivage. A l'intérieur, vous trouvez le message suivant : \" Je ne puis croire à ce qui m'arrive : ma visite guidée de trois heures a été déroutée et nous avons fait naufrage sur une île inconnue, au milieu de nulle part : les indigènes avaient l'air amicaux, au début, mais le contrat d'assistance mutuelle que nous avions passé se modifiait au fur et à mesure que je remplissais ma part de l'échange. De plus, pour quelque obscure raison, ils ont l'air de croire que je suis un alchimiste parfumeur ou une ânerie de ce genre. Pour l'amour des Dieux, sauvez-moi ! Seigneur Christian \""
+
+msgctxt "event.1.message"
+msgid "fnv:235ae02391e3d465"
+msgstr "Sur votre terre natale, la configuration naturelle du terrain a permis la division du royaume en quatre domaines de taille à peu près égale. Durant quatre générations, votre famille a dirigé le sien pacifiquement, coexistant avec les autres seigneurs, bien que vous vous soyez souvent demandé s'il ne serait pas possible d'unir tout le royaume sous la férule d'un seul roi. "
+
+msgctxt "event.2.message"
+msgid "fnv:3930c03934999072"
+msgstr "Des événements récents vont peut-être vous permettre d'apporter une réponse à cette interrogation. Vos loyaux sujets ont joint leurs forces à celles de leurs frères des autres domaines, proclamant leur indépendance à l'égard des familles régnantes ! Vous comprenez qu'il vous faut agir vite pour reprendre vos terres, mais pourquoi vous arrêter en si bon chemin ? Vous pourriez profiter de ce que les autres seigneurs essayent eux aussi de reprendre le contrôle de leur terre pour la leur enlever !"
+
+msgctxt "event.3.message"
+msgid "fnv:37eefa79efb86308"
+msgstr "La situation est pire que ce que vous imaginiez a priori. Vos espions ont appris que le seigneur de l'ouest, au-delà du Chemin d'Azur, a lui aussi conçu le projet de conquérir le royaume tout entier. Il faut agir vite ou vous allez vous retrouver sous SA domination ! "
+
+msgctxt "event.4.message"
+msgid "fnv:60117b4d16cae82e"
+msgstr "La situation est pire que ce que vous imaginiez a priori. Vos espions ont appris que le seigneur de l'est, au-delà du Chemin d'Azur, a lui aussi conçu le projet de conquérir le royaume tout entier. Il faut agir vite ou vous allez vous retrouver sous SA domination ! "
+
+msgctxt "event.5.message"
+msgid "fnv:9835bd10dd8a1e42"
+msgstr "La situation est pire que ce que vous imaginiez a priori. Vos espions ont appris que le seigneur du sud, au-delà du Chemin d'Azur, a lui aussi conçu le projet de conquérir le royaume tout entier. Il faut agir vite ou vous allez vous retrouver sous SA domination ! "
+
+msgctxt "event.6.message"
+msgid "fnv:aa43fada84b02644"
+msgstr "La situation est pire que ce que vous imaginiez a priori. Vos espions ont appris que le seigneur du nord, au-delà du Chemin d'Azur, a lui aussi conçu le projet de conquérir le royaume tout entier. Il faut agir vite ou vous allez vous retrouver sous SA domination ! "

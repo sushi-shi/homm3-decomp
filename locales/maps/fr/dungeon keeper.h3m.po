@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dungeon keeper.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:0e7828f5aa70f311"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:9b8e72067910e4e6"
+msgstr "Vous êtes le Seigneur de Guerre maléfique, maître de tout ce qui est sombre et perfide. Votre Mentor a décidé qu'il était temps pour vous de répandre le mal dans la contrée et de détruire tous ces fous ignorants et insupportablement heureux qui habitent Pleasantville."
+
+#. same: the release has the same text
+msgctxt "town.19.18.0.name"
+msgid "fnv:cc07f175170b46e7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.17.15.1.name"
+msgid "fnv:2d3a610203acd6aa"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b1a668ce7c409166"
+msgstr "Vous recevez un message de votre Mentor. Le petit village un peu plus au nord est bien trop joyeux depuis bien trop longtemps. Il est temps pour vous de vous y rendre et de leur montrer la vraie signification du mot \"MAL\". Méfiez-vous des héros qui courent ces terres : ils sont puissants et tenteront de vous détourner de votre but."
+
+msgctxt "event.2.message"
+msgid "fnv:aabc987bf88b3b94"
+msgstr "Une espèce de fête a lieu par ici. Vous entendez les bruits insupportables de l'amusement et de la danse. Le bruit est si horripilant que vous claquez un de vos serviteurs... un peu fort (à en croire ses trois côtes cassées)."
+
+msgctxt "event.3.message"
+msgid "fnv:6af23d7e5158962e"
+msgstr "Aujourd'hui est un jour spécial : votre anniversaire. Vos serviteurs vous ont préparé une surprise. Ils ont ressorti les fouets, les chaînes et les chats à neuf queues afin que vous puissiez les utiliser sur quelques elfes capturés pour l'occasion. En quelques coups allègres, vous écorchez vif le premier elfe et continuez ainsi toute la journée."
+
+msgctxt "event.4.message"
+msgid "fnv:c3615fabb4763ecb"
+msgstr "Vous vous sentez un peu vieux aujourd'hui ; vous avez trouvé un cheveu gris dans votre magnifique crinière. Vous décidez donc de voir si vous pouvez encore valoir quelque chose au corps à corps... en affrontant trois monstres énormes, à main nues. Après avoir rompu les os du premier, déchiré le second et étripé le troisième, une pensée vous vient: \"Bah! Ca doit être les soucis...\""
+
+msgctxt "event.5.message"
+msgid "fnv:b15ff3dbdd7417f3"
+msgstr "Il semble que vos larbins se battent entre eux. De quelques coups bien placés, vous immobilisez la méduse, aveuglez le troglodyte et pochez l'oeil maléfique. Une fois votre agressivité exprimée, vous abandonnez les trois inconscients et retournez au calme de votre salle de torture."
+
+msgctxt "event.6.message"
+msgid "fnv:753e72f9fb69277b"
+msgstr "Ces elfes puants sont d'une arrogance! Certains sont allés jusqu'à tenter de faire pousser des fleurs horribles, ignobles, malodorantes, répugnantes, putrides autour de votre Donjon. Comment peut-on être aussi infâme? En réponse, vous envoyez vos Minotaures décapiter toutes ces lavettes et faîtes placer leurs têtes sur des pieux, en lieu et place de ces horreurs colorées."

@@ -1,0 +1,18 @@
+at 0 0x1d8
+victory standard
+
+at 0 0x1d9
+loss standard
+
+at 0 0x223
+rumours {}
+
+# sign at 0, 35, 1
+at 0 0x984d
+sign "Proceed to Cover of Darkness."
+
+at 0 0xa4fc
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Your enemies have existed long enough.  Sweep them from the sands."
+}

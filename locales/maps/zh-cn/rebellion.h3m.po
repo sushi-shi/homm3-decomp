@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "反叛"
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "正当你需要农民去打仗的时候，他们却造反了。和平的唯一希望就是找到神器。"
+
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr "潘森多"
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "由于你缺乏领导能力，这个城市的百姓生活得很不幸。你必须花费相当的时间和财力来平息市民的骚乱。"
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "这些荒芜的地方是野蛮人的居住地。那些曾经试图攻占此地的残余部队驻守在关口，警告人们别作无谓的尝试。"
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "当你和两个邻国准备共同远征时，三个国家的老百姓却同时造反了，他们要求和平、睦邻和仁爱。看来一定要有人来统一这个国家以结束这次叛乱。"
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "潘森多市位于三个国家的交界处。你深信统一国家的唯一途径是占领这个城市，并且把神器永久地留在那里。"
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "很自然，问题就在于赶在你的对手之前找到圣杯。如果你能第一个找到圣杯并把它带到潘森多市，三个国家的人民会对你齐声歌颂。"

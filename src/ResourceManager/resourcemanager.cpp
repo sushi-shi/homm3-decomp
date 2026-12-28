@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "messages.h"
 #include "resourcemanager.h"
 #include "lodfile.h"
 #include "abstractfile.h"
@@ -24,13 +26,15 @@
 #include "cspriteframe.h"
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
-
-#pragma hdrstop
 #include "resourcemanager_archive.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
+#include "text_compare.h"
+#include "Platform/File.h"
+#include "Platform/Notice.h"
+#include "Platform/OpenFile.h"
 
 namespace ResourceManager {
 // Give the resource readers a common input stream for disk files and
@@ -40,8 +44,8 @@ class t_stdio_file_adapter : public TAbstractFile {
 public:
     explicit t_stdio_file_adapter(FILE* value) : m_file(value) {}
 
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void*, unsigned int);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void*, u32);
 
     FILE* m_file;
 };
@@ -50,8 +54,8 @@ class t_lod_file_adapter : public TAbstractFile {
 public:
     explicit t_lod_file_adapter(LODFile* value) : m_lodFile(value) {}
 
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void*, unsigned int);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void*, u32);
 
     LODFile* m_lodFile;
 };
@@ -60,16 +64,16 @@ public:
 // ignores case. Resources of different types share this namespace.
 class t_resource_name {
 public:
-    char name[13];
+    resource::TResourceName name;
     t_resource_name(const char* n)
     {
-        strncpy(name, n, 12);
-        name[12] = 0;
+        strncpy(name, n, sizeof(name) - 1);
+        name[sizeof(name) - 1] = 0;
     }
     operator const char*() const { return name; }
 };
 
-bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y);
+bool operator<(const t_resource_name& x, const t_resource_name& y);
 
 typedef std::map<t_resource_name, resource*> TCacheMap;
 
@@ -77,40 +81,41 @@ resource* get_from_cache(const char* name);
 void add_to_cache(resource* r);
 TGenericResource* find_and_load_generic_resource(const char* name);
 TGenericResource* load_generic_resource(const char* name, TAbstractFile& stream,
-                                        int fileSize);
+                                        i32 fileSize);
 Bitmap16Bit* find_and_load_bitmap16(const char* name);
 TPalette16* find_and_load_palette(const char* name);
 TPalette16* load_palette(const char* name, TAbstractFile& stream);
 TPalette24* load_palette24(const char* name, TAbstractFile& stream);
 font* find_and_load_font(const char* name);
-font* load_font(const char* name, TAbstractFile& stream, int fileSize);
+font* load_font(const char* name, TAbstractFile& stream, i32 fileSize);
 TTextResource* find_and_load_text(const char* name);
 TTextResource* load_text(const char* name, TAbstractFile& stream,
-                         int fileSize);
+                         i32 fileSize);
 
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
 TSpreadsheetResource* load_spreadsheet(const char* name,
                                        TAbstractFile& stream,
-                                       int fileSize);
+                                       i32 fileSize);
+CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared);
 }  // namespace
 }
 
-unsigned int ResourceManager::t_stdio_file_adapter::read(void* data, unsigned int size)
+u32 ResourceManager::t_stdio_file_adapter::read(void* data, u32 size)
 {
     return fread(data, 1, size, m_file);
 }
 
-unsigned int ResourceManager::t_stdio_file_adapter::write(const void*, unsigned int)
+u32 ResourceManager::t_stdio_file_adapter::write(const void*, u32)
 {
     return 0;
 }
 
-unsigned int ResourceManager::t_lod_file_adapter::read(void* data, unsigned int size)
+u32 ResourceManager::t_lod_file_adapter::read(void* data, u32 size)
 {
     return m_lodFile->read(data, size) ? 0 : size;
 }
 
-unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned int)
+u32 ResourceManager::t_lod_file_adapter::write(const void*, u32)
 {
     return 0;
 }
@@ -153,39 +158,34 @@ static std::string LODPath;
 }
 }
 
-HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
-HANDLE SoundFile = INVALID_HANDLE_VALUE;
+platform::FileHandle SoundFileCD = platform::noFile;
+platform::FileHandle SoundFile = platform::noFile;
 SoundHeaderStruct* SoundHeader;
 SoundHeaderStruct* SoundHeaderCD;
-HANDLE g_discSoundFile = INVALID_HANDLE_VALUE;
-SoundHeaderStruct* g_discSoundHeaders;
-int numSoundCD = 0;
-int numSound = 0;
-int g_discSoundEntryCount = 0;
+i32 numSoundCD = 0;
+i32 numSound = 0;
 
 namespace ResourceManager {
 namespace {
 enum t_sound_file_id {
-    soundDisc, soundInstalled, soundExpansion, soundFileCount
+    soundInstalled, soundExpansion, soundFileCount
 };
 
 // LoadSoundHeaders fills these variables after the table is built.
 // Keep references so future lookups see the new directories and handles.
 struct t_sound_file_traits {
-    t_sound_file_traits(SoundHeaderStruct* const& sounds, const int& count,
-                        HANDLE const& file)
+    t_sound_file_traits(SoundHeaderStruct* const& sounds, const i32& count,
+                        platform::FileHandle const& file)
         : m_sounds(sounds), m_count(count), m_file(file)
     {
     }
 
     SoundHeaderStruct* const& m_sounds;
-    const int& m_count;
-    HANDLE const& m_file;
+    const i32& m_count;
+    platform::FileHandle const& m_file;
 };
 
 t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
-    t_sound_file_traits(g_discSoundHeaders, g_discSoundEntryCount,
-                        g_discSoundFile),
     t_sound_file_traits(SoundHeader, numSound, SoundFile),
     t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
@@ -193,55 +193,55 @@ t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
 // Search from left to right and use the first matching name.
 const t_lod_id g_roeSpriteArchives[2] = { lodPatchSprite, lodSprite };
 const t_lod_id g_roeBitmapArchives[2] = { lodPatchBitmap, lodBitmap };
-const t_sound_file_id g_roeSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_roeSoundArchives[1] = { soundInstalled };
 const t_lod_id g_abSpriteArchives[3] = { lodAbPatchSprite, lodAbSprite, lodSprite };
 const t_lod_id g_abBitmapArchives[3] = { lodAbPatchBitmap, lodAbBitmap, lodBitmap };
-const t_sound_file_id g_abSoundArchives[3] = { soundExpansion, soundInstalled, soundDisc };
+const t_sound_file_id g_abSoundArchives[2] = { soundExpansion, soundInstalled };
 const t_lod_id g_sodSpriteArchives[1] = { lodSprite };
 const t_lod_id g_sodBitmapArchives[1] = { lodBitmap };
-const t_sound_file_id g_sodSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_sodSoundArchives[1] = { soundInstalled };
 const t_lod_id g_completeSpriteArchives[2] = { lodSprite, lodAbSprite };
 const t_lod_id g_completeBitmapArchives[2] = { lodBitmap, lodAbBitmap };
-const t_sound_file_id g_completeSoundArchives[2] = { soundInstalled, soundDisc };
+const t_sound_file_id g_completeSoundArchives[1] = { soundInstalled };
 
 // g_installedGameContext selects the row. The first two lists index
 // the LOD archives. The sound list indexes the sound descriptors.
 struct TResourceArchiveContext {
-    TResourceArchiveContext(int spriteCount, const t_lod_id* sprites,
-                            int bitmapCount, const t_lod_id* bitmaps,
-                            int soundCount, const t_sound_file_id* sounds)
+    TResourceArchiveContext(i32 spriteCount, const t_lod_id* sprites,
+                            i32 bitmapCount, const t_lod_id* bitmaps,
+                            i32 soundCount, const t_sound_file_id* sounds)
         : m_spriteCount(spriteCount), m_sprites(sprites),
           m_bitmapCount(bitmapCount), m_bitmaps(bitmaps),
           m_soundCount(soundCount), m_sounds(sounds)
     {
     }
 
-    int m_spriteCount;
+    i32 m_spriteCount;
     const t_lod_id* m_sprites;
-    int m_bitmapCount;
+    i32 m_bitmapCount;
     const t_lod_id* m_bitmaps;
-    int m_soundCount;
+    i32 m_soundCount;
     const t_sound_file_id* m_sounds;
 };
 
 TResourceArchiveContext g_resourceArchiveProfiles[4] = {
     TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
-                           2, g_roeSoundArchives),
+                           1, g_roeSoundArchives),
     TResourceArchiveContext(3, g_abSpriteArchives, 3, g_abBitmapArchives,
-                           3, g_abSoundArchives),
+                           2, g_abSoundArchives),
     TResourceArchiveContext(1, g_sodSpriteArchives, 1, g_sodBitmapArchives,
-                           2, g_sodSoundArchives),
+                           1, g_sodSoundArchives),
     TResourceArchiveContext(2, g_completeSpriteArchives, 2, g_completeBitmapArchives,
-                           2, g_completeSoundArchives)
+                           1, g_completeSoundArchives)
 };
 }
 }
 
 namespace ResourceManager {
 namespace {
-bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
+bool operator<(const t_resource_name& x, const t_resource_name& y)
 {
-    return stricmp(x, y) < 0;
+    return compareIgnoringCase(x, y) < 0;
 }
 }
 }
@@ -249,6 +249,12 @@ bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
 namespace ResourceManager {
 namespace {
 ResourceManager::TCacheMap g_resourceCacheMap;
+
+// The cached spreadsheets and sprites. Text and spreadsheet resources
+// share RType_text, and a sprite of type RType_sprite looks like its
+// frames, so a language switch looks here to know how to load one again.
+std::set<const resource*> g_cachedSpreadsheets;
+std::set<const resource*> g_cachedSprites;
 }
 }
 
@@ -282,6 +288,12 @@ bool open_lod(t_lod_id archiveIndex)
     return opened;
 }
 
+// A language pack's archive holds the members of the game's archives that
+// its release localized (docs/localization.md). While one is selected,
+// every sprite and bitmap lookup searches it first.
+LODFile g_languageArchive;
+bool g_languageArchiveOpen = false;
+
 // All search lists contain at least one entry. Step to the next archive
 // if any remain.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
@@ -289,9 +301,11 @@ bool open_lod(t_lod_id archiveIndex)
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
+    if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
+        return &g_languageArchive;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_spriteCount;
+    u32 remaining = context.m_spriteCount;
     const t_lod_id* archive = context.m_sprites;
     do {
         LODFile* file = &g_resourceLodArchives[*archive].m_file;
@@ -304,9 +318,11 @@ LODFile* lookup_sprite_resource(const char* name)
 
 LODFile* lookup_bitmap_resource(const char* name)
 {
+    if (g_languageArchiveOpen && g_languageArchive.pointAt(name))
+        return &g_languageArchive;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_bitmapCount;
+    u32 remaining = context.m_bitmapCount;
     const t_lod_id* archive = context.m_bitmaps;
     do {
         LODFile* file = &g_resourceLodArchives[*archive].m_file;
@@ -321,15 +337,15 @@ LODFile* lookup_bitmap_resource(const char* name)
 
 // SetPixelFormat computes a bit count and shift for each channel.
 namespace ResourceManager {
-unsigned long RedMask;
-int BlueBits;
-unsigned long GreenMask;
-unsigned long BlueMask;
-int RedShift;
-int RedBits;
-int GreenShift;
-int GreenBits;
-int BlueShift;
+u32 RedMask;
+i32 BlueBits;
+u32 GreenMask;
+u32 BlueMask;
+i32 RedShift;
+i32 RedBits;
+i32 GreenShift;
+i32 GreenBits;
+i32 BlueShift;
 // The adventure map's graphics cheat also applies to newly loaded art.
 bool SaturatedGraphicsEasterEgg = false;
 }
@@ -339,19 +355,12 @@ namespace {
 void report_missing_resource(const char* caller, const char* typeName,
                              const char* resourceName)
 {
-    std::ostringstream message;
-    message
-        << "ResourceManager::"
-        << caller
-        << " could not find the \""
-        << typeName
-        << "\" resource \""
-        << resourceName
-        << "\".";
-    MessageBoxA(
-        GetForegroundWindow(), message.str().c_str(),
+    std::vector<char> message(1024 + strlen(caller) + strlen(typeName) + strlen(resourceName));
+    language::FormatText(&message[0], language::Tr("resource.error.missing"),
+                         caller, typeName, resourceName);
+    platform::showNotice(platform::activeWindow(), &message[0],
         "ResourceManager",
-        MB_OK);
+        platform::noticePlain);
 }
 
 // Report unknown bitmap archive types by their hexadecimal code.
@@ -465,8 +474,8 @@ void report_missing_sprite_resource(const char* caller,
 }
 }
 
-// When the display format changes, reload 16-bit pictures and palettes.
-// Indexed images already have RGB colors to convert to the new format.
+// Reload 16-bit pictures and palettes. Indexed images already have RGB
+// colors to convert again.
 void ResourceManager::RemapGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
@@ -513,6 +522,8 @@ void ResourceManager::RemapGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }
@@ -569,64 +580,50 @@ void ResourceManager::SaturateGraphics()
                        loaded->Palette, sizeof(loaded->Palette));
             break;
         }
+        default:
+            break;
         }
     }
 }
 
-// Retail bug: the inner handler drains a list of opened archives, but
-// neither loop records a successful open. The list always stays empty.
+// The game opens sprites before bitmaps. Missing base archives request
+// a reinstall, while missing expansion and patch files use the generic error.
 bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                            t_open_errors* errorCode)
 {
-    try {
-        std::vector<t_lod_id> openedArchives;
-        openedArchives.reserve(lodCount);
-
-        try {
-            TResourceArchiveContext* context =
-                &g_resourceArchiveProfiles[g_installedGameContext];
-
-            if (open_sprites) {
-                unsigned int remaining = context->m_spriteCount;
-                const t_lod_id* archive = context->m_sprites;
-                do {
-                    t_lod_id archiveIndex = *archive;
-                    if (!open_lod(archiveIndex)) {
-                        if (archiveIndex == lodSprite)
-                            throw openErrorRequiredArchive;
-                        else
-                            throw openErrorGeneric;
-                    }
-                } while (NEXT_ARCHIVE(archive, remaining));
-            }
-
-            if (open_bitmaps) {
-                unsigned int remaining = context->m_bitmapCount;
-                const t_lod_id* archive = context->m_bitmaps;
-                do {
-                    t_lod_id archiveIndex = *archive;
-                    if (!open_lod(archiveIndex)) {
-                        if (archiveIndex == lodBitmap)
-                            throw openErrorRequiredArchive;
-                        else
-                            throw openErrorGeneric;
-                    }
-                } while (NEXT_ARCHIVE(archive, remaining));
-            }
-        } catch (...) {
-            while (!openedArchives.empty()) {
-                t_lod_id archiveIndex = openedArchives.back();
-                openedArchives.pop_back();
-                g_resourceLodArchives[archiveIndex].m_file.clear();
-            }
-            throw;
-        }
-    } catch (t_open_errors error) {
-        if (errorCode)
-            *errorCode = error;
-        return false;
+    const TResourceArchiveContext& context =
+        g_resourceArchiveProfiles[g_installedGameContext];
+    t_lod_id archives[lodCount];
+    i32 count = 0;
+    i32 i;
+    if (open_sprites) {
+        for (i = 0; i < context.m_spriteCount; ++i)
+            archives[count++] = context.m_sprites[i];
+    }
+    if (open_bitmaps) {
+        for (i = 0; i < context.m_bitmapCount; ++i)
+            archives[count++] = context.m_bitmaps[i];
     }
 
+    for (i = 0; i < count; ++i) {
+        const t_lod_id archive = archives[i];
+        if (open_lod(archive))
+            continue;
+
+        // Retail bug: the old exception handler never recorded successful
+        // opens, so a later failure left the earlier archives open.
+#if HOMM3_FIX_BUGS
+        while (i > 0) {
+            --i;
+            g_resourceLodArchives[archives[i]].m_file.clear();
+        }
+#endif
+        if (errorCode) {
+            const bool required = archive == lodSprite || archive == lodBitmap;
+            *errorCode = required ? openErrorRequiredArchive : openErrorGeneric;
+        }
+        return false;
+    }
     return true;
 }
 
@@ -634,15 +631,13 @@ void ResourceManager::Close()
 {
     Expunge();
 
-    for (int i = 0; i < lodCount; ++i)
+    for (i32 i = 0; i < lodCount; ++i)
         g_resourceLodArchives[i].m_file.clear();
 }
 
 void ResourceManager::SetPath(const char* path)
 {
-    char fullpath[_MAX_PATH + 1];
-    _fullpath(fullpath, path, _MAX_PATH);
-    LODPath = fullpath;
+    LODPath = platform::absolutePath(path);
 }
 
 // A channel starts at the first set bit and spans the rest of the mask.
@@ -650,9 +645,9 @@ void ResourceManager::SetPath(const char* path)
 //     RGB 565     rrrrrggggggbbbbb
 //     shift          11     5    0
 //     bits            5     6    5
-void ResourceManager::SetPixelFormat(unsigned long red_mask,
-                                     unsigned long green_mask,
-                                     unsigned long blue_mask)
+void ResourceManager::SetPixelFormat(u32 red_mask,
+                                     u32 green_mask,
+                                     u32 blue_mask)
 {
     CSprite::SetPixelFormat(red_mask, green_mask, blue_mask);
     Bitmap16Bit::SetPixelFormat(red_mask, green_mask, blue_mask);
@@ -704,7 +699,7 @@ namespace ResourceManager {
 namespace {
 TGenericResource* load_generic_resource(const char* name,
                                         TAbstractFile& stream,
-                                        int fileSize)
+                                        i32 fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
     stream.read(data.get(), fileSize);
@@ -713,13 +708,13 @@ TGenericResource* load_generic_resource(const char* name,
 
 TGenericResource* find_and_load_generic_resource(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TGenericResource* result;
         try {
             fseek(file, 0, SEEK_END);
-            int fileSize = ftell(file);
+            i32 fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
@@ -737,7 +732,7 @@ TGenericResource* find_and_load_generic_resource(const char* name)
 
     if (lodFile) {
         LODEntry* entry = lodFile->getItemIndex(name);
-        int fileSize = entry->size;
+        i32 fileSize = entry->size;
         t_lod_file_adapter stream(lodFile);
         return load_generic_resource(name, stream, fileSize);
     }
@@ -772,7 +767,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap816(
@@ -804,15 +799,15 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     }
 
     struct {
-        int DataSize;
-        int Width;
-        int Height;
+        i32 DataSize;
+        i32 Width;
+        i32 Height;
     } bmpHeader;
     lodFile->read(&bmpHeader, sizeof(bmpHeader));
 
     {
-        TAutoArrayPtr<unsigned char> data(
-            new unsigned char[bmpHeader.DataSize]);
+        TAutoArrayPtr<u8> data(
+            new u8[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
 
         TPalette24 palette24;
@@ -846,7 +841,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (result)
         return result;
 
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         fclose(file);
         result = new Bitmap24Bit(name, LODPath.c_str());
@@ -866,12 +861,12 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
         }
 
         struct {
-            int DataSize;
-            int Width;
-            int Height;
+            i32 DataSize;
+            i32 Width;
+            i32 Height;
         } bmpHeader;
         lodFile->read(&bmpHeader, sizeof(bmpHeader));
-        TAutoArrayPtr<unsigned char> data(new unsigned char[bmpHeader.DataSize]);
+        TAutoArrayPtr<u8> data(new u8[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
         result = new Bitmap24Bit(name, bmpHeader.Width, bmpHeader.Height,
                                  data.get(), bmpHeader.DataSize);
@@ -887,7 +882,7 @@ namespace {
 Bitmap16Bit* find_and_load_bitmap16(const char* name)
 {
     Bitmap16Bit* result;
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         fclose(file);
@@ -922,13 +917,13 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
         }
 
         struct {
-            int DataSize;
-            int Width;
-            int Height;
+            i32 DataSize;
+            i32 Width;
+            i32 Height;
         } bmpHeader;
         lodFile->read(&bmpHeader, sizeof(bmpHeader));
-        TAutoArrayPtr<unsigned char> data(
-            new unsigned char[bmpHeader.DataSize]);
+        TAutoArrayPtr<u8> data(
+            new u8[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
 
         std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
@@ -968,7 +963,7 @@ namespace {
 TPalette16* load_palette(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
     TPalette24 palette24(rgba);
@@ -982,7 +977,7 @@ TPalette16* load_palette(const char* name, TAbstractFile& stream)
 
 TPalette16* find_and_load_palette(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TPalette16* result;
@@ -1039,7 +1034,7 @@ namespace {
 TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
 
@@ -1055,7 +1050,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 // GetPalette can cache the 16-bit version under the same name.
 TPalette24* ResourceManager::GetPalette24(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {
         TPalette24* result;
         try {
@@ -1094,20 +1089,20 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 
 namespace ResourceManager {
 namespace {
-font* load_font(const char* name, TAbstractFile& stream, int fileSize)
+font* load_font(const char* name, TAbstractFile& stream, i32 fileSize)
 {
     font::TFontSpec fs;
     stream.read(&fs, sizeof(fs));
 
-    int dataSize = fileSize - sizeof(fs);
-    TAutoArrayPtr<unsigned char> data(new unsigned char[dataSize]);
+    i32 dataSize = fileSize - sizeof(fs);
+    TAutoArrayPtr<u8> data(new u8[dataSize]);
     stream.read(data.get(), dataSize);
 
     std::auto_ptr<font> result(
         new font(name, fs, dataSize, data.get()));
     // The font copied the glyphs. Free the temporary buffer before
     // loading the palette.
-    data = TAutoArrayPtr<unsigned char>(NULL);
+    data = TAutoArrayPtr<u8>(NULL);
 
     TPalette16* palette = GetPalette("game.pal");
     if (palette) {
@@ -1129,13 +1124,13 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 // directory entry.
 font* find_and_load_font(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         font* result;
         try {
             fseek(file, 0, SEEK_END);
-            int fileSize = ftell(file);
+            i32 fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
@@ -1168,7 +1163,7 @@ font* find_and_load_font(const char* name)
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
-    int fileSize = entry->size;
+    i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
     return load_font(name, stream, fileSize);
 }
@@ -1190,7 +1185,7 @@ font* ResourceManager::GetFont(const char* name)
 namespace ResourceManager {
 namespace {
 TTextResource* load_text(const char* name, TAbstractFile& stream,
-                         int fileSize)
+                         i32 fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
     stream.read(data.get(), fileSize);
@@ -1199,7 +1194,7 @@ TTextResource* load_text(const char* name, TAbstractFile& stream,
 
 TTextResource* find_and_load_text(const char* name)
 {
-    FILE* file = fopen(
+    FILE* file = platform::openFile(
         (LODPath + name).c_str(),
         "rb");
 
@@ -1207,7 +1202,7 @@ TTextResource* find_and_load_text(const char* name)
         TTextResource* result;
         try {
             fseek(file, 0, SEEK_END);
-            int fileSize = ftell(file);
+            i32 fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
@@ -1231,7 +1226,7 @@ TTextResource* find_and_load_text(const char* name)
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
-    int fileSize = entry->size;
+    i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
     return load_text(name, stream, fileSize);
 }
@@ -1253,7 +1248,7 @@ TTextResource* ResourceManager::GetText(const char* name)
 namespace ResourceManager {
 namespace {
 TSpreadsheetResource* load_spreadsheet(
-    const char* name, TAbstractFile& stream, int fileSize)
+    const char* name, TAbstractFile& stream, i32 fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
     stream.read(data.get(), fileSize);
@@ -1262,13 +1257,13 @@ TSpreadsheetResource* load_spreadsheet(
 
 TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
-    FILE* file = fopen((LODPath + name).c_str(), "rb");
+    FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
 
     if (file) {
         TSpreadsheetResource* result;
         try {
             fseek(file, 0, SEEK_END);
-            int fileSize = ftell(file);
+            i32 fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
@@ -1292,7 +1287,7 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
     }
 
     LODEntry* entry = lodFile->getItemIndex(name);
-    int fileSize = entry->size;
+    i32 fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
     return load_spreadsheet(name, stream, fileSize);
 }
@@ -1306,8 +1301,10 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
         return result;
 
     result = find_and_load_spreadsheet(name);
-    if (result)
+    if (result) {
         add_to_cache(result);
+        g_cachedSpreadsheets.insert(result);
+    }
     return result;
 }
 
@@ -1315,7 +1312,7 @@ namespace ResourceManager {
 namespace {
 // A sound directory stores the name without its extension. Search the
 // active archives in order and take the first match.
-bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& size)
+bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, i32& size)
 {
     std::string soundName = localName;
     std::string::size_type extension = soundName.find('.');
@@ -1324,25 +1321,23 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
 
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_soundCount;
+    u32 remaining = context.m_soundCount;
     const t_sound_file_id* archive = context.m_sounds;
 
     do {
         t_sound_file_id archiveIndex = *archive;
         t_sound_file_traits& descriptor =
             g_soundHeaderDescriptors[archiveIndex];
-        for (int x = 0; x < descriptor.m_count; ++x) {
-            if (stricmp(descriptor.m_sounds[x].filename,
-                        soundName.c_str()))
+        for (i32 x = 0; x < descriptor.m_count; ++x) {
+            if (compareIgnoringCase(descriptor.m_sounds[x].filename, soundName.c_str()))
                 continue;
 
             SoundHeaderStruct& header = descriptor.m_sounds[x];
             size = header.size;
             data = TAutoArrayPtr<char>(new char[size]);
-            SetFilePointer(descriptor.m_file, header.offset, NULL,
-                           FILE_BEGIN);
-            DWORD bytesRead;
-            ReadFile(descriptor.m_file, data.get(), size, &bytesRead, NULL);
+            platform::seekFile(descriptor.m_file, header.offset, platform::seekBegin);
+            u32 bytesRead;
+            platform::readFile(descriptor.m_file, data.get(), size, &bytesRead);
             return true;
         }
     } while (NEXT_ARCHIVE(archive, remaining));
@@ -1360,7 +1355,7 @@ inline void report_missing_sound_resource(const char* context, const char* name)
 
 sample* find_and_load_sample(const char* name)
 {
-    FILE* file = fopen(
+    FILE* file = platform::openFile(
         (LODPath + name).c_str(),
         "rb");
 
@@ -1368,11 +1363,11 @@ sample* find_and_load_sample(const char* name)
         sample* result;
         try {
             fseek(file, 0, SEEK_END);
-            int size = ftell(file);
+            i32 size = ftell(file);
             fseek(file, 0, SEEK_SET);
             TAutoArrayPtr<char> data(new char[size]);
             fread(data.get(), size, 1, file);
-            result = new sample(name, data.get(), size, 0, 127, 1);
+            result = new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
         }
         catch (...) {
             fclose(file);
@@ -1383,7 +1378,7 @@ sample* find_and_load_sample(const char* name)
     }
 
     TAutoArrayPtr<char> data;
-    int size;
+    i32 size;
     if (!load_sample_data(name, data, size)) {
         report_missing_sound_resource(
             "GetSample",
@@ -1397,7 +1392,7 @@ sample* find_and_load_sample(const char* name)
         }
     }
 
-    return new sample(name, data.get(), size, 0, 127, 1);
+    return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, MILES_PLAY_ONCE);
 }
 }
 }
@@ -1431,32 +1426,42 @@ CSprite* ResourceManager::GetSprite(const char* name)
     LODFile* lodFile = lookup_sprite_resource(name);
 
     if (!lodFile) {
-#ifdef _WIN32
         report_missing_sprite_resource(
             "GetSprite",
             RType_sprite, name);
-#endif
 
-        // Never read.
-        // This was to be the fallback sprite.
-        static const char fallbackName[] = "default.def";
-        // Retail bug: The second lookup repeats the original name.
+        // Retail bug: The second lookup repeats the original name
+        // instead of trying the fallback sprite default.def.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
-#ifdef _WIN32
             report_missing_sprite_resource(
                 "GetSprite",
                 RType_sprite, name);
-#endif
             return NULL;
         }
     }
 
+    CSprite* loaded = load_sprite(name, lodFile, true);
+    if (loaded) {
+        add_to_cache(loaded);
+        g_cachedSprites.insert(loaded);
+    }
+    return loaded;
+}
+
+namespace ResourceManager {
+namespace {
+// Build the sprite of the DEF the archive points at. A shared load takes
+// each frame from the cache by its name and caches the new ones. The
+// private copy that a language switch loads does neither.
+CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
+{
+    CSprite* sprite;
     LODEntry* entry = lodFile->getItemIndex(name);
     SpriteDefHeader Sdef;
-    unsigned char* fileData = new unsigned char[entry->size];
-    unsigned char* definitionPosition = fileData;
+    u8* fileData = new u8[entry->size];
+    u8* definitionPosition = fileData;
     lodFile->read(fileData, entry->size);
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
@@ -1466,54 +1471,57 @@ CSprite* ResourceManager::GetSprite(const char* name)
     if (!sprite)
         return NULL;
 
-    SpriteDataHeader* sequences =
-        new SpriteDataHeader[Sdef.numseqs];
+    SpriteSequence* sequences =
+        new SpriteSequence[Sdef.numseqs];
 
-    int sequenceIndex;
+    i32 sequenceIndex;
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(SpriteDataHeader));
-        definitionPosition += sizeof(SpriteDataHeader);
+        SpriteDataHeader header;
+        memcpy(&header, definitionPosition, sizeof(header));
+        definitionPosition += sizeof(header);
+        sequences[sequenceIndex].seqnumber = header.seqnumber;
+        sequences[sequenceIndex].numframes = header.numframes;
 
-        sequences[sequenceIndex].fname = new char[sequences[sequenceIndex].numframes][13];
+        sequences[sequenceIndex].fname =
+            new SpriteFrameName[sequences[sequenceIndex].numframes];
         memcpy(sequences[sequenceIndex].fname, definitionPosition,
-               sequences[sequenceIndex].numframes * 13);
-        definitionPosition += sequences[sequenceIndex].numframes * 13;
+               sequences[sequenceIndex].numframes * sizeof(SpriteFrameName));
+        definitionPosition += sequences[sequenceIndex].numframes * sizeof(SpriteFrameName);
 
-        sequences[sequenceIndex].frameOffsets = new int[sequences[sequenceIndex].numframes];
+        sequences[sequenceIndex].frameOffsets = new i32[sequences[sequenceIndex].numframes];
         memcpy(sequences[sequenceIndex].frameOffsets, definitionPosition,
-               sequences[sequenceIndex].numframes * sizeof(int));
-        definitionPosition += sequences[sequenceIndex].numframes * sizeof(int);
+               sequences[sequenceIndex].numframes * sizeof(i32));
+        definitionPosition += sequences[sequenceIndex].numframes * sizeof(i32);
     }
 
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
         // Directory position and animation number can differ.
-        int sequenceNumber = sequences[sequenceIndex].seqnumber;
+        i32 sequenceNumber = sequences[sequenceIndex].seqnumber;
         sprite->AllocateSeq(sequenceNumber, sequences[sequenceIndex].numframes);
 
-        for (int frameIndex = 0; frameIndex < sequences[sequenceIndex].numframes;
+        for (i32 frameIndex = 0; frameIndex < sequences[sequenceIndex].numframes;
              ++frameIndex) {
             struct {
-                int DataSize;
-                int EncodingMethod;
-                int Width;
-                int Height;
+                i32 DataSize;
+                i32 EncodingMethod;
+                i32 Width;
+                i32 Height;
             } sfHdr;
             struct {
-                int DataSize;
-                int EncodingMethod;
-                int Width;
-                int Height;
-                int CroppedWidth;
-                int CroppedHeight;
-                int CroppedX;
-                int CroppedY;
+                i32 DataSize;
+                i32 EncodingMethod;
+                i32 Width;
+                i32 Height;
+                i32 CroppedWidth;
+                i32 CroppedHeight;
+                i32 CroppedX;
+                i32 CroppedY;
             } CroppedsfHdr;
-            unsigned char* framedata;
-            int added;
+            u8* framedata;
 
             if (Sdef.type == RType_sprite ||
                 Sdef.type == RType_creature ||
@@ -1525,22 +1533,41 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 Sdef.type == RType_combat_hero) {
                 memcpy(&CroppedsfHdr,
                        fileData + sequences[sequenceIndex].frameOffsets[frameIndex], sizeof(CroppedsfHdr));
-                framedata = new unsigned char[CroppedsfHdr.DataSize];
+                framedata = new u8[CroppedsfHdr.DataSize];
                 memcpy(framedata, fileData + (sequences[sequenceIndex].frameOffsets[frameIndex] + sizeof(CroppedsfHdr)),
                        CroppedsfHdr.DataSize);
             } else {
                 memcpy(&sfHdr, definitionPosition,
                        sizeof(sfHdr));
                 definitionPosition += sizeof(sfHdr);
-                framedata = new unsigned char[sfHdr.DataSize];
+                framedata = new u8[sfHdr.DataSize];
                 memcpy(framedata,
                        fileData + sequences[sequenceIndex].frameOffsets[frameIndex],
                        sfHdr.DataSize);
             }
 
             CSpriteFrame* frame = NULL;
-            frame = static_cast<CSpriteFrame*>(get_from_cache(
-                sequences[sequenceIndex].fname[frameIndex]));
+            if (shared)
+                frame = static_cast<CSpriteFrame*>(get_from_cache(
+                    sequences[sequenceIndex].fname[frameIndex]));
+            const char* frameName = sequences[sequenceIndex].fname[frameIndex];
+            // Some sprites give their own pictures the names of another's
+            // (scnrvict.def and scnrvl.def, the spell effects C01spW0.def
+            // and c01spw.def). Keep a different picture under a name of its
+            // own. Retail bug: the original draws whichever was loaded
+            // first.
+            char ownName[16];
+            if (frame && !frame->IsImage(
+                    CroppedsfHdr.EncodingMethod, CroppedsfHdr.Width, CroppedsfHdr.Height,
+                    CroppedsfHdr.CroppedWidth, CroppedsfHdr.CroppedHeight,
+                    CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY,
+                    framedata, CroppedsfHdr.DataSize)) {
+                static u32 ownNames = 0;
+                frame->Dispose();
+                frame = NULL;
+                sprintf(ownName, "#%u", ++ownNames);
+                frameName = ownName;
+            }
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||
@@ -1552,7 +1579,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                     Sdef.type == RType_pointer ||
                     Sdef.type == RType_combat_hero) {
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         CroppedsfHdr.Width, CroppedsfHdr.Height,
                         framedata, CroppedsfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod),
@@ -1561,18 +1588,20 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
                     // Retail bug: The compact frame uses an uninitialized
-                    // encoding from the cropped header.
+                    // encoding from the cropped header. No sprite in the
+                    // game's archives has compact frames.
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         sfHdr.Width, sfHdr.Height,
                         framedata, sfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod));
                 }
 
-                add_to_cache(frame);
+                if (shared)
+                    add_to_cache(frame);
             }
 
-            added = sprite->AddFrame(sequenceNumber, frame);
+            sprite->AddFrame(sequenceNumber, frame);
             delete[] framedata;
         }
     }
@@ -1585,7 +1614,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     }
     delete[] sequences;
 
-    TPalette24 pal24(reinterpret_cast<unsigned char*>(Sdef.pal));
+    TPalette24 pal24(reinterpret_cast<u8*>(Sdef.pal));
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         pal24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -1599,8 +1628,9 @@ CSprite* ResourceManager::GetSprite(const char* name)
     sprite->SetPalette(pal24);
 
     delete[] fileData;
-    add_to_cache(sprite);
     return sprite;
+}
+}
 }
 
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
@@ -1641,15 +1671,19 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// The caller must first locate the file with PointToBitmapResource.
-//
-// Retail bug: This loop ignores the result of NEXT_ARCHIVE. A missing
-// name takes the search past the end of the archive list.
-int ResourceManager::GetBitmapResourceSize(const char* name)
+// The caller must first locate the file with PointToBitmapResource, as both
+// callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
+// would take the search past the end of the archive list.
+i32 ResourceManager::GetBitmapResourceSize(const char* name)
 {
+    if (g_languageArchiveOpen) {
+        LODEntry* localized = g_languageArchive.getItemIndex(name);
+        if (localized)
+            return localized->size;
+    }
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context.m_bitmapCount;
+    i32 remaining = context.m_bitmapCount;
     const t_lod_id* archive = context.m_bitmaps;
 
     for (;;) {
@@ -1661,8 +1695,8 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
     }
 }
 
-int ResourceManager::ReadFromResource(LODFile* resource, void* data,
-                                       int numBytes)
+i32 ResourceManager::ReadFromResource(LODFile* resource, void* data,
+                                       i32 numBytes)
 {
     return resource->read(data, numBytes);
 }
@@ -1675,6 +1709,8 @@ void ResourceManager::Expunge()
         delete position->second;
 
     g_resourceCacheMap.clear();
+    g_cachedSpreadsheets.clear();
+    g_cachedSprites.clear();
 }
 
 // Never called.
@@ -1682,14 +1718,14 @@ void ResourceManager::Expunge()
 // reference count.
 bool ResourceManager::Report(const char* filename)
 {
-    FILE* file = fopen(filename, "w");
+    FILE* file = platform::openFile(filename, "w");
     if (!file)
         return false;
 
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", (const char*)position->first,
+        fprintf(file, "%13s: %13s 0x%08x %d\n", static_cast<const char*>(position->first),
                 value->get_Name(), value->get_resType(), value->GetReferenceCount());
     }
 
@@ -1699,21 +1735,21 @@ bool ResourceManager::Report(const char* filename)
 
 // Never called.
 // Only the unused cache report reads the count.
-inline int resource::GetReferenceCount() const
+inline i32 resource::GetReferenceCount() const
 {
     return ReferenceCount;
 }
 
 void resource::Dispose()
 {
-    if (!this)
-        return;
-    int referenceCount = Release();
+    i32 referenceCount = Release();
     if (referenceCount == 0) {
         ResourceManager::TCacheMap::iterator found =
             ResourceManager::g_resourceCacheMap.find(get_Name());
         if (found != ResourceManager::g_resourceCacheMap.end()) {
             ResourceManager::g_resourceCacheMap.erase(found);
+            ResourceManager::g_cachedSpreadsheets.erase(this);
+            ResourceManager::g_cachedSprites.erase(this);
             delete this;
         }
         // Debug only. The report of a resource missing from
@@ -1723,8 +1759,8 @@ void resource::Dispose()
             std::ostringstream message;
             message << "ResourceManager::Dispose tried to find '" << get_Name()
                     << "' in the cache and failed.";
-            MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                        "ResourceManager", MB_OK);
+            platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                        "ResourceManager", platform::noticePlain);
         }
 #endif
     }
@@ -1734,8 +1770,8 @@ void resource::Dispose()
         std::ostringstream message;
         message << "ResourceManager::Dispose tried to dispose '" << get_Name()
                 << "' but this object is not maintained by ResourceManager.";
-        MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                    "ResourceManager", MB_OK);
+        platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                    "ResourceManager", platform::noticePlain);
     }
 #endif
 }
@@ -1745,15 +1781,13 @@ void resource::Dispose()
 // the base call can still remove the cache entry.
 void CSprite::Dispose()
 {
-    if (!this)
-        return;
-    int referenceCount = Release();
+    i32 referenceCount = Release();
     if (referenceCount == 0) {
-        int sequenceCount = GetNumSeqs(get_resType());
-        for (int sequence = 0; sequence < sequenceCount; ++sequence) {
+        i32 sequenceCount = GetNumSeqs(get_resType());
+        for (i32 sequence = 0; sequence < sequenceCount; ++sequence) {
             if (IsValidSeq(sequence)) {
-                int frameCount = GetNumFrames(sequence);
-                for (int frame = 0; frame < frameCount; ++frame) {
+                i32 frameCount = GetNumFrames(sequence);
+                for (i32 frame = 0; frame < frameCount; ++frame) {
                     CSpriteFrame* image = GetFrame(sequence, frame);
                     if (image)
                         image->Dispose();
@@ -1762,4 +1796,198 @@ void CSprite::Dispose()
         }
         resource::Dispose();
     }
+}
+
+// A language switch reloads each cached resource that the previous or the
+// next language archive holds and exchanges the contents of the two
+// copies. Every window, widget and table that holds the cached object then
+// draws the new language. The old contents stay allocated until the game
+// ends: text tables may still point into them.
+namespace ResourceManager {
+namespace {
+std::vector<resource*> g_replacedLanguageContents;
+
+void add_archive_names(const LODFile& archive, std::vector<std::string>& names)
+{
+    for (i32 i = 0; i < archive.numEntries; ++i)
+        if (archive.subindex[i].name[0])
+            names.push_back(archive.subindex[i].name);
+}
+
+bool listed(const std::vector<std::string>& names, const char* name)
+{
+    for (std::vector<std::string>::const_iterator i = names.begin();
+         i != names.end(); ++i)
+        if (compareIgnoringCase(i->c_str(), name, sizeof(resource::TResourceName) - 1) == 0)
+            return true;
+    return false;
+}
+
+// Load a second copy of a sprite and exchange its frames and colors with
+// the cached one, frame by frame where both have the same sequences. The
+// frames are resources of their own that other sprites may share. A copy
+// with other sequences (Buka's sysob12.def has a fourth frame) gives the
+// cached sprite all of its own frames instead.
+bool reload_sprite(CSprite& cached)
+{
+    LODFile* lodFile = lookup_sprite_resource(cached.get_Name());
+    if (!lodFile)
+        return false;
+    CSprite* fresh = load_sprite(cached.get_Name(), lodFile, false);
+    if (!fresh)
+        return false;
+    bool same = fresh->GetNumSeqs() == cached.GetNumSeqs();
+    i32 sequence;
+    for (sequence = 0; same && sequence < cached.GetNumSeqs(); ++sequence)
+        same = fresh->IsValidSeq(sequence) == cached.IsValidSeq(sequence)
+            && fresh->GetNumFrames(sequence) == cached.GetNumFrames(sequence);
+    if (same) {
+        for (sequence = 0; sequence < cached.GetNumSeqs(); ++sequence) {
+            for (i32 frame = 0; frame < cached.GetNumFrames(sequence); ++frame) {
+                CSpriteFrame* mine = cached.GetFrame(sequence, frame);
+                CSpriteFrame* theirs = fresh->GetFrame(sequence, frame);
+                if (mine && theirs)
+                    mine->swap_content(*theirs);
+            }
+        }
+        i32 i;
+        for (i = 0; i < PALETTE_COLOR_COUNT; ++i)
+            swap_resource_value(cached.GetPalette()[i], fresh->GetPalette()[i]);
+        for (i = 0; i < TPalette24::Size; ++i)
+            swap_resource_value(cached.GetPalette24().Palette[i],
+                                fresh->GetPalette24().Palette[i]);
+    } else {
+        cached.swap_content(*fresh);
+    }
+    g_replacedLanguageContents.push_back(fresh);
+    return true;
+}
+
+template <class T>
+void exchange(T* cached, T* fresh)
+{
+    if (!fresh)
+        return;
+    cached->swap_content(*fresh);
+    g_replacedLanguageContents.push_back(fresh);
+}
+
+void reload(resource& cached)
+{
+    const char* name = cached.get_Name();
+    switch (cached.get_resType()) {
+    case RType_text:
+        if (g_cachedSpreadsheets.count(&cached))
+            exchange(static_cast<TSpreadsheetResource*>(&cached),
+                     find_and_load_spreadsheet(name));
+        else
+            exchange(static_cast<TTextResource*>(&cached), find_and_load_text(name));
+        break;
+    case RType_font:
+        exchange(static_cast<font*>(&cached), find_and_load_font(name));
+        break;
+    case RType_bitmap16:
+        exchange(static_cast<Bitmap16Bit*>(&cached), find_and_load_bitmap16(name));
+        break;
+    case RType_bitmap8:
+    case RType_bitmap24:
+        // Both read through their Get functions, which consult the cache
+        // first. Take the cached copy out of it for the moment.
+        {
+            TCacheMap::iterator entry = g_resourceCacheMap.find(name);
+            if (entry == g_resourceCacheMap.end() || entry->second != &cached)
+                break;
+            g_resourceCacheMap.erase(entry);
+            resource* fresh;
+            if (cached.get_resType() == RType_bitmap8)
+                fresh = GetBitmap816(name);
+            else
+                fresh = GetBitmap24(name);
+            TCacheMap::iterator added = g_resourceCacheMap.find(name);
+            if (added != g_resourceCacheMap.end())
+                g_resourceCacheMap.erase(added);
+            g_resourceCacheMap.insert(std::make_pair(t_resource_name(name), &cached));
+            if (fresh && fresh != &cached) {
+                if (cached.get_resType() == RType_bitmap8)
+                    exchange(static_cast<Bitmap816*>(&cached), static_cast<Bitmap816*>(fresh));
+                else
+                    exchange(static_cast<Bitmap24Bit*>(&cached), static_cast<Bitmap24Bit*>(fresh));
+            }
+        }
+        break;
+    default:
+        if (g_cachedSprites.count(&cached))
+            reload_sprite(*static_cast<CSprite*>(&cached));
+        break;
+    }
+}
+
+// The archive that has the file: the one at path, which opened keeps, or for
+// NULL one of the game's own. NULL if none has it.
+LODFile* archive_with(const char* path, const char* name, LODFile& opened)
+{
+    if (path)
+        return opened.open(path, 1) == 0 && opened.pointAt(name) ? &opened : NULL;
+    bool selected = g_languageArchiveOpen;
+    g_languageArchiveOpen = false;
+    LODFile* archive = lookup_bitmap_resource(name);
+    g_languageArchiveOpen = selected;
+    return archive;
+}
+}
+}
+
+font* ResourceManager::LoadFontOf(const char* path, const char* name)
+{
+    LODFile opened;
+    LODFile* archive = archive_with(path, name, opened);
+    if (!archive)
+        return NULL;
+    i32 size = archive->getItemIndex(name)->size;
+    t_lod_file_adapter stream(archive);
+    return load_font(name, stream, size);
+}
+
+bool ResourceManager::ReadTextOf(const char* path, const char* name, std::string& data)
+{
+    LODFile opened;
+    LODFile* archive = archive_with(path, name, opened);
+    if (!archive)
+        return false;
+    data.resize(archive->getItemIndex(name)->size);
+    return !data.empty() && archive->read(&data[0], data.size()) == 0;
+}
+
+bool ResourceManager::SelectLanguageArchive(const char* path)
+{
+    std::vector<std::string> names;
+    if (g_languageArchiveOpen)
+        add_archive_names(g_languageArchive, names);
+
+    LODFile* next = NULL;
+    LODFile opened;
+    if (path) {
+        if (opened.open(path, 1) != 0)
+            return false;
+        next = &opened;
+        add_archive_names(opened, names);
+    }
+
+    g_languageArchive.clear();
+    g_languageArchiveOpen = false;
+    if (next) {
+        if (g_languageArchive.open(path, 1) != 0)
+            return false;
+        g_languageArchiveOpen = true;
+    }
+
+    // Reloading cannot add or remove cache entries other than its own.
+    std::vector<resource*> affected;
+    for (TCacheMap::iterator i = g_resourceCacheMap.begin();
+         i != g_resourceCacheMap.end(); ++i)
+        if (listed(names, i->second->get_Name()))
+            affected.push_back(i->second);
+    for (std::vector<resource*>::iterator j = affected.begin(); j != affected.end(); ++j)
+        reload(**j);
+    return true;
 }

@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "questlogwindow.h"
@@ -20,12 +18,11 @@
 
 static TQuestLogWindow* g_questLogWnd;
 
-static void QuestSliderCallback(int state, heroWindow* parent_window)
+static void QuestSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_questLogWnd->m_firstVisibleQuest = state;
     g_questLogWnd->UpdateQuestLocators();
-    g_questLogWnd->DrawWindow(
-        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_questLogWnd->DrawWindow(true);
 }
 
 TQuestLogWindow::TQuestLogWindow()
@@ -34,68 +31,52 @@ TQuestLogWindow::TQuestLogWindow()
 {
     Widgets.reserve(20);
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, "QuestLog.pcx", 0x800));
+        0, 0, width, height, 0, "QuestLog.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(
-        45, 122, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 1,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 122, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 1, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 142, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 2,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 142, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 2, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 162, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 3,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 162, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 3, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 182, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 4,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 182, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 4, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 202, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 5,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 202, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 5, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 222, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 6,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 222, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 6, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 242, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 7,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 242, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 7, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 262, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 8,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 262, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 8, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 282, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 9,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 282, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 9, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 302, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 10,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 302, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 10, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 322, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 11,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 322, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 11, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 342, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 12,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 342, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 12, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 362, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 13,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 362, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 13, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 382, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 14,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 382, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 14, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 402, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 15,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 402, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 15, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        45, 422, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 16,
-        font::CENTER_JUSTIFIED, 0, 8));
+        45, 422, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 16, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new slider(
-        335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
-        slider::BROWN, QUEST_LOG_VISIBLE_ROWS, false));
+        335, 112, SLIDER_FRAME_SIZE, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
+        slider::BROWN, QUEST_LOG_VISIBLE_ROWS));
     Widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
-        0, 1, true, KEYCODE_ENTER, 2));
+        button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -103,19 +84,19 @@ TQuestLogWindow::TQuestLogWindow()
 
 TQuestLogWindow::~TQuestLogWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
 // The slider gives the top entry in the filtered list. Decode the
 // map object at that position plus the visible row number.
-void TQuestLogWindow::UpdateQuestLocator(int i)
+void TQuestLogWindow::UpdateQuestLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     if (m_firstVisibleQuest + i < m_questLogList.size()) {
-        int quest = m_questLogList[m_firstVisibleQuest + i];
+        i32 quest = m_questLogList[m_firstVisibleQuest + i];
 
         if (quest >= gpGame->worldMap.SeerHutList.size()) {
             quest -= gpGame->worldMap.SeerHutList.size();
@@ -128,20 +109,20 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         BroadcastMessage(msg);
     }
 }
 
 void TQuestLogWindow::UpdateQuestLocators()
 {
-    for (int i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
+    for (i32 i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
         UpdateQuestLocator(i);
 }
 
-int TQuestLogWindow::WindowHandler(message& msg)
+i32 TQuestLogWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     return TrueFalseDialogHandler(msg);
@@ -155,18 +136,19 @@ int TQuestLogWindow::WindowHandler(message& msg)
 //
 // A player who knows only hut 2 and guard 0 sees entries 2 and 3.
 // The slider clamps a nonpositive resolution to a single position.
-void DoQuestLog(int player)
+void DoQuestLog(i32 player)
 {
-    int i;
+    i32 i;
     message msg;
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
 
     g_questLogWnd = new TQuestLogWindow;
     if (!g_questLogWnd)
         MemError();
 
-    int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
+    i32 numberSeerHuts = gpGame->worldMap.SeerHutList.size();
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.has_log_text() && hut.has_quest(player))

@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr "地下城和魔鬼"
+
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr "纵观埃拉西亚的整个历史， 斯坦德威克从来没有被其他国家占领过。而今天，历史将要改变。我们一定要占领整个埃拉西亚，在这片大陆上推行我们神圣的宗教信仰。你要出其不意地对那些异教徒展开进攻，胜利终将属于我们！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "在埃拉西亚得到埃里的精灵们的援助之前，我们必须打败埃里的中心人物，他们的金龙女王。这样一来，他们就无力再去援助埃拉西亚了。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "埃拉西亚的东南沿海居住着大量的精灵，再加上当地的绿龙和金龙，其军事力量不容忽视。在占领该地区、进军斯坦德威克之前，我们必须消灭所有的龙族。从欧弗来的克里根盟军要求参与此次行动，他们个个威猛强悍，将协助你完成这项任务。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "通过地道，我们已占领了埃拉西亚国会附近的大部分土地。为了扩大战果下去，你必须攻击任何你所发现的埃拉西亚的军事设施。你可以利用庞大的地下网络来完成任务。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "据报告，一支恩洛斯舰队已经在埃拉西亚的南海岸登陆。但根据来自欧弗的情报，我们知道罗兰德-艾恩法斯特不可能是他们的首领。无论如何，原定的计划不变。我们将从地下发起总攻，以巩固我们在东南沿海一带的地位。然后，我们就能从尼根运输更多的援军。我们已经挖通通向这个地区的最后一批地道，这样你在战术上应该占有绝对优势。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "你要袭击埃拉西亚首都斯坦德威克。这次战役有一定的难度，因为这座城堡易守难攻。更糟的是，凯瑟琳王后已向此地逼近。你必须在她到达之前占领斯坦德威克。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "凯瑟琳-艾恩法斯特已经赢得了布拉卡达和埃里的帮助。她知道我们已经接近了斯坦德威克，我们必须抢在她之前占领斯坦德威克，一旦我们控制了埃拉西亚的首都，即便是凯瑟琳王后也无法从我们手中夺回去。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr "邪恶的计划"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "胜利条件：你必须找到并杀死金龙皇后。你的英雄在这个场景中最多能升至第12级，但是你的八个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "在西南方向有一个人知道如何进入龙谷。"
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "你的侦探报告邻近地区有着丰富的资源。南方有一个萨满教徒，他熟悉此地并且可能为我们提供帮助。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "我们的手下干得非常漂亮。他们已经成功地使火山爆发，并且在埃拉西亚国边界外的一片人口稀少的森林中建立起了一座城堡。在地下领主挖掘地道攻向埃拉西亚的国会时，你的任务是攻打敌人的同盟军，即埃里的精灵。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "金龙皇后是埃里的强大的同盟者。你必须找到它的老巢并且彻底将其消灭，这将大大削弱精灵的力量，使之几乎不能对我们消灭埃拉西亚的计划构成威胁。现在是出发的时候了，为我们的荣誉而战！"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "地裂"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "胜利条件：你必须攻占敌方所有的市镇和城堡并打败他们所有的英雄。你的英雄在这个场景中最多能升至第12级，但是你的八个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "一声震耳欲聋怒吼从云端响起：“异教徒们！你们已经亵渎了神的圣地，必将受到神的惩罚！”你意识到只顾贪婪而不顾使命是不明智的。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "在挖掘地道的过程中，我们偶然发现一个在很久以前就被认为已经灭绝的部落还有幸存者。如果能够说服他们加入我们的部队，就能得到足够的补充兵源以保护地面城镇。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "我们还有一个间谍正在一个隐蔽的小岛上监视着敌人的城镇。找到他就可得到详尽的地形资料。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "一个参谋靠近说：“我们已经得到报告，从恩洛斯出发的战舰已经在埃拉西亚的南海靠岸登陆。这次我们不知道谁指挥这支军队，也不知道它的规模。通过在欧弗的内线情报，我们仅得知舰队不是由罗兰德-艾恩法斯特统领的。”　"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "又有一个参谋靠近说：“有个坏消息。恩洛斯的兵力由埃拉西亚前国王格芬哈特的女儿凯瑟琳--艾恩法斯特率领去了南方。她指挥着一支强大的军队，并且已经沿着海岸建立了滩头堡。除非我们急速前进，否则她就会很容易地在我们之前到达斯坦德威克。”"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "占领斯坦德威克"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "胜利条件；你必须在三个月内占领斯坦德威克城。"
+
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "摩甘-肯达尔"
+
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "摩甘-肯达尔"
+
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr "斯坦德威克"
+
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "摩甘-肯达尔"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "祝贺你取得如此辉煌的胜利。你已经摧毁了东埃拉西亚，现在离埃拉西亚的首都斯坦德威克只是咫尺之遥，请尽快将它攻克！"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "我们已经得到消息，布拉卡达和埃里都派遣了救兵，而凯瑟琳--艾恩法斯特王后正率领一支庞大的军队从南方急速赶来。我们必须在她到达之前攻占敌军首都及附近的要塞。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "你获得了有关凯瑟琳王后的最新报告。从尼根和欧弗来的兵力正试图延迟她到达斯坦德威克的时间，但是能否拖延二、三个月以上则很值得怀疑。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "你收到来自南方的报告。凯瑟琳王后的兵力已经被完全地拖住了，你到达国会议堂的时间又延长了至少二个月以上。但是我们的兵力也已经遭受到相当的损失，不要再做无谓的牺牲了。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "你收到来自南方的报告。我们的军队继续在沿途打击凯瑟琳王后的军队，但是她还继续向北进军。在她到达国会议堂前你最多还有三到四个星期。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "凯瑟琳王后继续向前推进，她的部队离开那儿只有二星期的路程了。如果你不在她到达以前尽快赶到，我们就没有时间去保卫国会了。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "你的侦探报告说凯瑟琳王后的军队七天后就将到达西南地区。如果她在你之前抵达国会，那么一切都完了。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "清晨，凯瑟琳王后带领着大部队开进了斯坦德威克的埃拉西亚国会议堂。我们只能撤退。你让我们非常失望！"

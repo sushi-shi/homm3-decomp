@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "Sekyrka, sekera a pila"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "Oblíbenci pekla zoufale potřebují dřevo a pro své žně si vybrali malou vesnici stromů. O jejich plánech se dozvěděla skupina elfů a přišli sem, aby jim jejich plány překazili."
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "Dál se žádný slaboch nedostane. Necháme projít pouze statné a silné válečníky. Pokud chceš projít, musíš dosáhnout alespoň 10. úrovně."
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "Vítr jsou vrtkavý, stejně jako stromy. Musíš být opatrný, protože nebezpečí číhá na každém kroku. Pokud chceš pod své velení získat stromy, musíš nejdříve dokázat, že jsi hoden je vést."
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr " Žádný slaboch se dál nedostane. Necháme projít pouze statné válečníky. Pokud chceš projít, musíš dosáhnout alespoň 10. úrovně."
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr ""
+"Všechno dřevo ve tvé zemi shnilo. Občas se dají najít nějaké použitelné kusy, ale sklady dřeva zejí prázdnotou. Byli vysláni zvědové, aby našli nějaké jiné zdroje dřeva. Za nějaký čas se jim povedlo jistý zdroj dřeva objevit: stromy.\n"
+"\n"
+"Dřevo z živých stromů je mnohem ohebnější a silnější než dubové nebo javorové. Bylo ti nařízeno, abys našel a podrobil si vesnice stromů, které jsou roztroušené kolem řeky. Dávej si však pozor! Elfové jsou spojenci stromů a jsou jejich zapřísáhlými ochránci. Pokud by tě porazili, naše města zaniknou."
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr ""
+"Nedávno se přisluhovači temného pekla opět postavili proti zbývajícímu světu a ničí všechno, na co přijdou. Na nikoho neberou ohledy a nikoho nenechávají přežít. Teď začali spotřebovávat všechno dřevo.\n"
+"\n"
+"Naši zvědové nám oznámili, že temní alchymisté z pekla mají v plánu sklízet ohebná a silná těla stromů. Musíš postavit silnou armádu a vyrazit proti temným lordům, kteří přepadli tuto krajinu. Musíš zachránit vesnice stromů podél břehů řeky. Hodně štěstí a ať nad tebou svítí posvátné světlo."
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "Celou oblast postihla nákaza. Druidi ti oznámili, že stromy jsou postižené nějakou hnilobou. Léky mohou pomoci, ale ne nadlouho. Snad by se něco účinnějšího dalo nalézt v některém z měst pekla."
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "Naše stromy napadla hniloba a podle všeho se rozšířila po celém kraji. Potřeba porazit stromy je víc než nutná."
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "Opět vypukla pohroma. Ve tvých skladech shnila hromada dřeva."

@@ -6,29 +6,25 @@
 #include <string>
 
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameArtifact;
 
-class TArtifactPropsGeneralPage : public CPropertyPage {
+class TArtifactPropsGeneralPage : public dialogs::Page {
 public:
     TArtifactPropsGeneralPage(TGameArtifact* pArtifact, EGameVersion mapVersion);
-    virtual ~TArtifactPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return std::string(_m_message); }
+    std::string getMessage() const { return _m_message; }
 
     enum { IDD = IDD_ARTIFACT_PROPS_GENERAL };
-    CEdit _m_messageEdit;
-    CString _m_typeName;
-    CString _m_message;
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_typeName;
+    std::string _m_message;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TGameArtifact* _m_pArtifact;

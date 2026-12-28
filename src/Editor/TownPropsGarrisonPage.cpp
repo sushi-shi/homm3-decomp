@@ -1,38 +1,31 @@
 // The garrison page of the town property sheet. The army dialog takes the
 // frame control's place; unchecking customize disables it.
-#include "Editor/stdafx.h"
+// The army dialog keeps a reference to the army it is given. That is the
+// garrison of the map as it was, which the copy shares until OK: editing the
+// visiting hero replaces the town in the copy.
 #include "Editor/common.h"
-#include "terrain.h"
 
-#include "va.h"
-#include "Editor/ArmyDlg.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Town.h"
 #include "Editor/TownPropsGarrisonPage.h"
 
-TTownPropsGarrisonPage::TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
-    : CPropertyPage(TTownPropsGarrisonPage::IDD),
+TTownPropsGarrisonPage::TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
+    : Page(TTownPropsGarrisonPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bSecondLayer(bSecondLayer),
       _m_objectID(objID),
       _m_pOldTown(_getOldTown()),
       _m_bModified(false),
-      _m_pArmyDlg(NULL)
+      _m_bCustomGarrison(false),
+      _m_armyDlg(_m_pOldTown->getGarrison(), newMap.getVersion(), _m_pOldTown->getType() == RANDOM_TOWN),
+      _m_bGroupedFormation(false)
 {
     _m_formation = -1;
-    m_psp.pszTitle = m_strCaption = kGarrisonPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    TTown* pNewTown = _getNewTown();
-    _m_pArmyDlg = new TArmyDlg(pNewTown->getGarrison(), newMap.getVersion(), pNewTown->getType() == RANDOM_TOWN);
-    if (!_m_pArmyDlg)
-        throw TAllocationFailure();
-}
-
-TTownPropsGarrisonPage::~TTownPropsGarrisonPage()
-{
-    delete _m_pArmyDlg;
+    setText(kGarrisonPageCaptionStr);
+    bindRadio(IDC_SPREAD_RADIO, _m_formation);
+    onClick(IDC_CUSTOMIZE_CHECK, &TTownPropsGarrisonPage::OnCustomizeCheck);
 }
 
 const TTown* TTownPropsGarrisonPage::_getOldTown() const
@@ -47,80 +40,52 @@ TTown* TTownPropsGarrisonPage::_getNewTown()
     return dynamic_cast<TTown*>(pLayer->getPObject(_m_objectID));
 }
 
-void TTownPropsGarrisonPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_CUSTOMIZE_CHECK, _m_customizeCheck);
-    DDX_Radio(pDX, IDC_SPREAD_RADIO, _m_formation);
-}
-
-BEGIN_MESSAGE_MAP(TTownPropsGarrisonPage, CPropertyPage)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-    ON_BN_CLICKED(IDC_CUSTOMIZE_CHECK, OnCustomizeCheck)
-END_MESSAGE_MAP()
-
-int TTownPropsGarrisonPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1 || !_m_pArmyDlg->Create(TArmyDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void TTownPropsGarrisonPage::OnDestroy()
-{
-    _m_pArmyDlg->DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
 // Name the controls, load the formation, put the army dialog at the frame's
-// top left (after it in the z order) and remove the frame; without a custom
+// top left (after it in the tab order) and remove the frame; without a custom
 // garrison the army dialog is disabled.
-BOOL TTownPropsGarrisonPage::OnInitDialog()
+void TTownPropsGarrisonPage::onInit()
 {
-    GetDlgItem(IDC_CUSTOMIZE_CHECK)->SetWindowText(kCustomizeCheckStr);
-    GetDlgItem(IDC_FORMATION_STATIC)->SetWindowText(STownPropsGarrisonPageText::kFormationStaticStr);
-    GetDlgItem(IDC_SPREAD_RADIO)->SetWindowText(STownPropsGarrisonPageText::kSpreadRadioStr);
-    GetDlgItem(IDC_GROUPED_RADIO)->SetWindowText(STownPropsGarrisonPageText::kGroupedRadioStr);
+    _m_armyDlg.create(*this);
+    control(IDC_CUSTOMIZE_CHECK).setText(kCustomizeCheckStr);
+    control(IDC_FORMATION_STATIC).setText(STownPropsGarrisonPageText::kFormationStaticStr);
+    control(IDC_SPREAD_RADIO).setText(STownPropsGarrisonPageText::kSpreadRadioStr);
+    control(IDC_GROUPED_RADIO).setText(STownPropsGarrisonPageText::kGroupedRadioStr);
     _m_bModified = false;
     const TTown* pNewTown = _getNewTown();
     _m_bCustomGarrison = pNewTown->getBCustomGarrison();
     _m_bGroupedFormation = pNewTown->getBGroupedFormation();
     _m_formation = _m_bGroupedFormation ? 1 : 0;
-    CPropertyPage::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pArmyDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
+    Page::onInit();
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_armyDlg.placeAt(frame);
+    frame.remove();
     if (_m_bCustomGarrison)
-        _m_customizeCheck.SetCheck(BST_CHECKED);
+        _m_customizeCheck.setCheck(1);
     else
-        _m_pArmyDlg->EnableWindow(FALSE);
-    return TRUE;
+        _m_armyDlg.enable(false);
 }
 
 // Store the customize flag, the army dialog's garrison and the formation.
-void TTownPropsGarrisonPage::OnOK()
+void TTownPropsGarrisonPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_pArmyDlg->OnOK();
+    Page::onOK();
+    _m_armyDlg.onOK();
     TTown* pNewTown = _getNewTown();
-    pNewTown->setBCustomGarrison(_m_customizeCheck.GetCheck() != 0);
-    pNewTown->setGarrison(_m_pArmyDlg->getArmy());
+    pNewTown->setBCustomGarrison(_m_customizeCheck.check() != 0);
+    pNewTown->setGarrison(_m_armyDlg.getArmy());
     pNewTown->setBGroupedFormation(_m_formation != 0);
     _m_bModified = _m_bModified || _m_pOldTown->getBCustomGarrison() != pNewTown->getBCustomGarrison()
-                   || _m_pArmyDlg->wasModified()
+                   || _m_armyDlg.wasModified()
                    || _m_pOldTown->getBGroupedFormation() != pNewTown->getBGroupedFormation();
 }
 
 void TTownPropsGarrisonPage::OnCustomizeCheck()
 {
-    if (_m_customizeCheck.GetCheck()) {
-        if (!_m_pArmyDlg->IsWindowEnabled())
-            _m_pArmyDlg->EnableWindow(TRUE);
+    if (_m_customizeCheck.check()) {
+        if (!_m_armyDlg.isEnabled())
+            _m_armyDlg.enable();
     } else {
-        if (_m_pArmyDlg->IsWindowEnabled())
-            _m_pArmyDlg->EnableWindow(FALSE);
+        if (_m_armyDlg.isEnabled())
+            _m_armyDlg.enable(false);
     }
 }

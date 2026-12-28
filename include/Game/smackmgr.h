@@ -1,75 +1,73 @@
 #ifndef HOMM3_SMACKMGR_H
 #define HOMM3_SMACKMGR_H
 
-#include "va.h"
 #include "videogamestate.h"
 
-#include <string>
+#include "Platform/Video.h"
 
-#include <SMACK.H>
+#include "fixed_ints.h"
 
 namespace SmackManager {
 // Playback state for the main Smacker clip and its optional loop.
 struct SmackManagerStruct {
-    Smack* m_smack;               // video track handle
-    Smack* m_smack2;              // second (looping) clip handle
-    int m_x;                      // blit origin on the screen bitmap
-    int m_y;
-    int m_w;                      // requested extent
-    int m_h;
-    int m_id;
-    int m_loop;
-    int m_paused;
-    int m_advance;                // widened from VideoOpen's bool
-    unsigned long m_bufferFlags;  // SMACKBUFFER555/565
+    platform::SmackerMovie m_smack;               // video track handle
+    platform::SmackerMovie m_smack2;              // second (looping) clip handle
+    i32 m_x;                      // blit origin on the screen bitmap
+    i32 m_y;
+    i32 m_w;                      // requested extent
+    i32 m_h;
+    i32 m_id;
+    i32 m_loop;
+    i32 m_paused;
+    i32 m_advance;                // widened from VideoOpen's bool
 };
 extern SmackManagerStruct g_playingSmackState;
 extern bool updateScreen;
 extern bool needsUpdate;
-extern unsigned char PlayingSmacker;
-void OpenSmacker(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+extern u8 PlayingSmacker;
+void OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
                  bool advance);
 void DrawCurrentSmackFrame();
 void NextSmackerFrame();
 void RestartSmack();
-int PlaySmacker(int id, int x, int y, int w, int h);
-void SetSmackFrame(int frame);
+i32 PlaySmacker(i32 id, i32 x, i32 y, i32 w, i32 h);
+void SetSmackFrame(i32 frame);
 void CloseSmacker();
-void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
-                    unsigned long blue_mask);
 }
 
 // One archive directory entry. The offset is measured from the beginning
 // of the archive to the first byte of this clip.
 struct AnimHeaderStruct {
     char filename[40];
-    int offset;
+    i32 offset;
 };
 
 // Both codecs look up file stems and playback options by video ID.
 struct SVideoDescriptor {
-    char* m_mainStem;
+    const char* m_mainStem;
     // An empty string means no loop. Otherwise both clips open together
     // and the second one repeats after the first finishes.
-    char* m_loopStem;
+    const char* m_loopStem;
     bool m_useBink;
     // Both decoders can fade in the second clip on the transition.
     bool m_fadeInSecondClip;
     // Fade out on abort, at the clip switch and at the natural end.
     bool m_fadeOut;
-    // Bink checks this row for BINKNOSKIP. Smacker reads row zero.
+    // Bink checks this row for binkNoSkip. Smacker reads row zero.
     bool m_noFrameSkip;
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];
+
+    bool hasLoop() const
+    {
+        // The original compares the address with that of the pooled empty
+        // string, and equal strings need not share one.
+        return m_loopStem[0] != '\0';
+    }
 };
 namespace SmackManager {
-extern SVideoDescriptor SmackOptions[];
+extern const SVideoDescriptor SmackOptions[];
 }
-
-// The drive letter of the selected install disc (misc.cpp's install scan
-// writes it) and the path of the base video archive on that drive.
-extern char g_archiveDriveLetter;
-std::string get_video_file_name();
 
 // IDs below 3DOLogo always use Bink. NWCLogo uses a full-screen blit.
 enum EVideoId {
@@ -99,10 +97,10 @@ enum EVideoId {
     VIDEO_ID_PROGRESS_BAR = 0x3f
 };
 
-void VideoSoundOnOff(int on);
-void VideoRealignBuffers();
-int VideoPlay(int id, int x, int y, int w, int h);
-void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+void VideoSoundOnOff(i32 on);
+// A negative width or height uses that dimension of the video.
+i32 VideoPlay(i32 id, i32 x, i32 y, i32 w = -1, i32 h = -1);
+void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
                bool advance);
 void VideoClose();
 void VideoNextFrame();
@@ -119,17 +117,13 @@ void DeleteSoundHeaders();
 bool LoadAnimHeaders();
 void DeleteAnimHeaders();
 
-// EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
-// and GetSmackFilePtr also search the installed and expansion directories.
-extern AnimHeaderStruct* AnimHeader;
-extern int numAnim;
+// The directories of the two installed archives, which GetBinkFilePtr and
+// GetSmackFilePtr search.
 extern AnimHeaderStruct* g_armageddonSmackIndex;
 extern AnimHeaderStruct* g_installedSmackIndex;
-extern int g_armageddonSmackEntryCount;
-extern int g_installedSmackCount;
-// These Windows file handles are opaque to other modules.
-extern void* g_expansionVideoFile;
-extern void* g_installedVideoFile;
-extern void* AnimFile;
+extern i32 g_armageddonSmackEntryCount;
+extern i32 g_installedSmackCount;
+extern platform::FileHandle g_expansionVideoFile;
+extern platform::FileHandle g_installedVideoFile;
 
 #endif

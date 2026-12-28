@@ -1,0 +1,1250 @@
+at 0 0x1ec
+victory artifact titans_cuirass or_standard computers
+
+at 0 0x1f0
+loss standard
+
+at 0 0x221
+rumours {}
+
+# town at 68, 132, 0
+at 0 0x4f49c
+town_events {
+    event "An Intro" day 1 for orange humans
+        message "You are Poseidon, the God of the Sea.  Normally you reject the idea of fun and frolic, but your brother Zeus is right, it's been pretty boring as of late.  Not to mention this is the perfect opportunity to show him you're the better of the family."
+    event "Heroes" day 1 for orange humans
+        message "It was an easy choice to make.  Amphritrite, your wife and Nauplius, your son were more than willing to team up with you and look for the Titan's Cuirass."
+    event "Medusa" day 4 for orange humans
+        message "You see a most beautiful woman walking along the seacoast.  Her name is Medusa.  You talk with her a while and the two of you become enamored with each other.  She suggests that you meet her here again tomorrow evening."
+    event "The Temple" day 6 for orange humans
+        message "You meet Medusa in a darkened temple.  You enjoy her company for the rest of the evening.  She is definitely a beautiful woman, most exquisite in form and face.  She relishes every moment you have together.  As you are leaving you notice this is Athena's temple.  You hope that she did not notice."
+    event "Hideous" day 10 for orange humans
+        message "Medusa's cries reach your ears and you go to her immediately.  When you arrive at the seacoast all you find is this hideous creature with snakes for hair.  Horrified you realize that your beautiful Medusa has been turned into this thing.  She is so ugly her gaze will turn mortals to stone.  "
+    event "The Gorgons" day 12 for orange humans
+        message "You quickly take Medusa and place her on an island.  Realizing she will be far too lonely, you place her sisters on the island with her.  Medusa screams, \"Change me back!  I cannot bear to live like this.\"  You reply, \"You committed a transgression against a goddess.  What do you expect?\"  "
+    event "Children" day 18 for orange humans
+        message "You realize that Medusa is going to have a baby.  Not particularly happy about the entire idea you decide that you really don't want another child.    Using your god like powers you change the baby to something completely different.  Won't Medusa be very surprised?"
+    event "Pegasus" day 24 for orange humans
+        message "Needless to say Medusa was more than surprised when she gave birth to a horse with wings.  It's a beautiful white stallion, strong and independent.  Within hours he's on his feet and flitting all about Greece.  Pleased with yourself you ignore Medusa's insults."
+    event "Rough Day" day 38 for orange humans
+        message "Getting back after a long day at sea you realize that it would be a lot easier if the ocean wasn't so rough.  Thinking about this little problem you decide it would be nice to have someone to soothe the waters for you.  You collect the components and get ready to create them tomorrow."
+    event "Tritons" day 40 for orange humans
+        message "You wake early this morning and know it is a good day to create some servants.  Gathering your things you go about creating half men, half fish creatures who will blow horns to soothe the waters before you.  Definitely creates a great entrance.  Very cool."
+    event "Good Idea" day 46 for orange humans
+        message "These Tritons were definitely a good idea.  They have elected a King, named Triton (not very original).  Since you just made men before, you create Mermaids, very nice women who will help perpetuate the species.  They've made a wonderful underwater city.  You're quite pleased with them."
+    event "Amymone" day 54 for orange humans
+        message "Feeling rather wiped out by all of this hard work you go visit an old fling, Amymone.  She's doing quite well and hasn't had any problems with Satyrs.  The perennial spring you made for her is still flowing freely and the land is lush. \" Of course\", you tell her, \"Not as lush as you.\"  "
+    event "A good night" day 50 for orange humans
+        message "You feel good this morning.  Last night you spent with Amymone and had a pleasant evening.  You chatted about old times and told her how Nauplias is doing.  He's been enjoying himself destroying cities and such.  Eventually you relived (almost - you borrowed a lambskin) the night he was conceived."
+    event "Aethiopia" day 56 for orange humans
+        message "That king who usually rules your main castle has been bragging that he could do a better job than you!  What an insult!  You've been doing well.  This is ridiculous.   Enraged you pay the snippety mortal a visit.  With the Tritons thundering your arrival, it is a majestic one.  "
+    event "Aethiopia - Con't" day 56 for orange humans
+        message "The King quivers in his boots as you boom out the penance for his transgressions.  \"You will chain Andromeda, your daughter to a rock for my Sea Monster to eat in three days.  Otherwise I will level this town.\"  Thinking on it you add, \"After I leave.\"  You leave him to clean out his underpants."
+    event "Andromeda" day 62 for orange humans
+        message "You send the Sea Monster to go eat Andromeda, but a Hero type shows up and rescues her!  Not only did he show up, but he did it on Pegasus - your own offspring!  Such insolence.  You are definitely going to ground that disobedient little horse!  Busy with other things you let them off the hook."
+    event "Grounding" day 76 for orange humans
+        message "Remembering that you had promised yourself to ground that Pegasus you call him to you.  Flying just isn't your thing.  Scolding him thoroughly his only answer is, \"Sounded like fun Dad.  Sorry.\"  You ground him to his room for a week."
+    event "Hippolytus" day 94 for orange humans
+        message "Theseus comes to pay you a visit.  He's one of those Hero types who is running around helping people.  As you remember he's Zeus's kid.  Of course Hera isn't happy about his existence.  Curious as to what he wants you admit him.  An advisor reminds you of a prior meeting.  You'll see him tomorrow."
+    event "The request" day 92 for orange humans
+        message "Theseus says to you, \"It appears that my son has committed atrocious acts against his stepmother, Phaedra.  He propositioned her.\"  You don't find this so unusual, but then again you're a God.  \"I would like to you strike him so dead that not even his body is left.  I cannot bear to see him again.\""
+    event "The reply" day 92 for orange humans
+        message "Thinking on this for a moment you agree.  You haven't smited anyone in a while and nasty boys like this are always great targets.  While Theseus is leaving you look into your pool and find Hippolytus.  He's playing with a bunch of friends.  Careful not to get anyone else you smite him mightily."
+    event "Innocence!" day 108 for orange humans
+        message "You are chatting with Hades and he tells you an interesting tidbit.  Seems that Phaedra committed suicide the other day.  She was upset about getting Hippolytus killed when he really didn't do anything wrong.  Feeling a little guilty you decide to raise him from the dead and tell Theseus the truth."
+    event "Orion" day 114 for orange humans
+        message "Your son Orion asks you for help.  He was promised a pretty maiden named Merope if he could ride the Chios.  He rode the Chios with success, but was not granted Merope.  You suggest that he seduces Merope and she'll be his.  Thanking you he takes off quickly to find her."
+    event "Seduction" day 112 for orange humans
+        message "Orion successfully seduced Merope, but things aren't going as planned.  Rather than giving in to him she's putting up a fight.  He's really sad over the whole thing and is just moping around.  You try cheer him up, but he's been struck by Cupid's arrow and nothing will console him."
+    event "Merope" day 120 for orange humans
+        message "She has requested to have Orion killed!  What an ungrateful - you don't finish the thought.  Asking around you find out that it's Apollo who was supposed to kill him.  You beg him not to kill Orion, but place his image in the stars.  He'd be happier there.  And he's sorry about the whole thing.  "
+    event "Constellation" day 122 for orange humans
+        message "Apollo was true to his word and had Artemis use an arrow on Orion.  His image is in there as he is at heart - a hunter.  Satisfied you know that each night you can look into the stars and see your son.  You're right, he's happier there."
+}
+
+# town at 96, 108, 0
+at 0 0x51acd
+town_events {
+    event "Pretty Woman" day 4 for purple humans
+        message "While driving your chariot about you come across a pretty little woman, Creusa.  She steals your heart (for at least the moment) and you offer her the chance of a lifetime.  Unable to refuse, you enjoy her company before getting back to this little contest."
+    event "An Intro" day 1 for purple humans
+        message "You are Apollo, the Sun God.  You drive your chariot across the sky so that the world has light.  Well, you've been doing it so long that your horses know the way and really don't need you anymore.  So, you've decided to leave your lofty perch and take a look around."
+    event "Heroes" day 1 for purple humans
+        message "Your priest, Abaris has offered to join you on this quest.  Ion, your son is looking forward to running amok in Greece and having a grand old time, just like his dad.  Well not _exactly_ like his dad."
+    event "Talking" day 8 for purple humans
+        message "Creusa sends a message to you.  She wants to talk.  Still enamored by her assets you wander over to her place and the two of you talk for while.  After about three hours of her droning on about boring stuff you get agitated and convince her to quick yapping and start doing.  She's happy to oblige."
+    event "Enough!" day 12 for purple humans
+        message "For the third day in a row you have spent the evening just talking with Creusa.  As a man of action you're getting bored.  You tell her because of the contest you can't see her until later.  With any luck she'll have married some mortal by then, getting you off the hook."
+    event "Hey Good Looking" day 38 for purple humans
+        message "You spy a very beautiful maiden.  After following her for the day you find out that her name is Daphne.  She's very shy and timid, but you know she'll come around.  You send her dozens of flowers and gifts of candy in hopes that she'll be interested in visiting your castle.  So far no response."
+    event "Well?" day 44 for purple humans
+        message "So far you haven't heard a word from Daphne.  She's been avoiding you, having her parents tell you that she's not home.  At first you were real nice about it, but you do know that she's hiding in her bedroom.  After all you are a god.  The next time you will see her, and say so loudly."
+    event "Laurel Tree" day 46 for purple humans
+        message "You go to see Daphne at her house and she flees out the back.  Chasing her she cries to Demeter, \"Save me!\"  Suddenly her arms reach upwards and turn brown and leafy, her feet take root.  Next you know she's a Laurel tree!  Guess she REALLY didn't want to see you.  You take your bruised ego home."
+    event "Calliope" day 18 for purple humans
+        message "Calliope, the Muse of Eloquence and Heroic Poems stops by, looking for inspiration.  You decide to help her out and recant some of your recent heroics.  The two of you spend a quiet evening by the fire.  After a few glasses of wine you two decide to play out a few ballads...."
+    event "A Son!" day 22 for red, purple humans
+        message "With all the other gods having little kiddies, you're extremely happy when Calliope has a son, Orpheus.  He's a handsome baby boy with a bright future.  One of the maids giggles.  \"The son of Apollo, God of the Sun has a bright future.\"  You let the joke slide because you're too happy."
+    event "Cherion" day 26 for purple humans
+        message "Artemis arrives with a Centaur in tow.  He's a good-natured chap who has been taking hunting lessons.  Now he's interested in Healing.  You consider it and agree to teach him what you know.  Not all that bad of an idea.  He's a natural at it and really willing to learn.  "
+    event "Marsyas" day 66 for purple humans
+        message "It seems this snotty little satyr got his hands on Athena's pipes and now thinks he's better than you!  Such arrogance in mortals.  Deciding it's time to put a little mortal fear in the population you stop by his place.  At first he's a little startled that you show up, but soon rises to the contest"
+    event "Lesson" day 66 for purple humans
+        message "Marsyas isn't that bad on the pipes, and playing Athena's helps him a lot, but you are without a doubt the best in the biz.  Half trying you easily beat him.  Humbly he hands you the pipes and tries to slink away.  Not wanting to let him off that easily you flay him alive. "
+    event "Pan" day 50 for purple humans
+        message "Playing the pipes has always been a passion of yours.  For the longest time it was undisputed that you are the best, and that little contest with Marsyas proved it.  No one has even come close to challenging your expertise.  But now Pan has been said to be better than you."
+    event "Nonsense" day 50 for purple humans
+        message "It rankles that someone might even be in your league, especially Pan.  He's such a pain and impudent to boot.  People are actually whispering that he might be better - but not loudly and not often.  Not really wanting to get into argument or contest over it you simply decide to talk a walk."
+    event "Midas" day 54 for purple humans
+        message "While out walking you come across a man who is whistling a tune.  It's one of Pan's.  He tells you that Pan is far better than Apollo ever was.  He gushes on and on about how great Pan is, and you feel your temperature rise every second.  Finally you explode and tell him that you're Apollo."
+    event "Ears" day 54 for purple humans
+        message "Poor Midas trembles beneath your wrath.  You realize in an instant that you can't do anything truly drastic or you'll end up with a bad rep.  Wanting to take your frustration out somehow you come up with a solution.  \"Here are a pair of donkey ears - to show the world that you're such an ass.\""
+    event "Terpsichors" day 60 for purple humans
+        message "Feeling a little blue about the whole Pan thing you decide to swear off pipes forever.  Maybe you'll switch to the triangle or something.  Hearing about this Terpsichors arrives.  She's the muse of dancing and is very upset that you won't be able to play for her anymore.   "
+    event "Coaxing" day 60 for purple humans
+        message "Terpsichors says to you, \"Guess I'll just have to stop dancing now that you won't play for me anymore.   I need the best pipe player to accompany me.\"  Feeling a little better you decide maybe she's right.  After a little more coaxing the two of you are making beautiful art together."
+    event "Orpheus" day 70 for purple humans
+        message "Your son Orpheus married this wonderful woman, Eurydice.  Unfortunately she was bitten by a snake while gardening.  You told him to hire an exterminator, but kids never listen.  Parents always know best.  Deciding it's not the best time to lecture you suggest he chat with Hades. "
+    event "The Deal" day 70 for purple humans
+        message "Orpheus made a deal with Hades.  If he could lead Eurydice out of Hades she would be his again.  All he had to do was not look back until she stepped out into the sunlight.  Just before she stepped out into the sunlight he looked back and she was irretrievably lost.  "
+    event "Thrace" day 74 for purple humans
+        message "Grieving Orpheus managed to lash out at anyone and everyone.  Unfortunately he didn't stay clear of the maenad women of Thrace and offended them.  Just as they were going to tear him to pieces for his offensive behavior you strike him dead.  Now he's with Eurydice and very happy in his unlife."
+    event "Coronis" day 64 for purple humans
+        message "You meet this exquisite woman named Coronis at the celebration.  The two of you get cozy in the woods and celebrate in your own little way."
+    event "Trouble" day 76 for purple, teal humans
+        message "Coronis is due anytime now.  She was taking long walks into the woods until Artemis yelled at her for scaring away her prey.  You suggest that since she's so close to delivery that she simply stay around the house.  She agrees it's a good idea and sticks close to home."
+    event "Aesculapius" day 78 for purple humans
+        message "Coronis delivered a wonderful baby boy, Aesculapius.  He's healthy and happy.  She decided to take him for a walk into the woods.  While walking she scared away a deer that Artemis was hunting.  Enraged she shot Coronis with an arrow, turning her into a Songbird.  "
+    event "Cherion" day 78 for purple humans
+        message "Not knowing what to do you stare helplessly at the cheerfully singing Songbird that once was Coronis.  Athena arrives on the scene, apologizes for Artemis and suggests that you send the boy off to live with Cherion.  He's capable and in your debt.  You realize it's a good idea and do so."
+    event "Thalia" day 84 for purple humans
+        message "Feeling sad about your son Thalia comes over to cheer you up.  She's the Muse of Comedy and Burlesque.  This time she has some pretty interesting lyrics and moves she wants your opinion on.  The first one starts off like this, \"There once was a man from Nantucket...\""
+    event "Feeling Better" day 84 for purple humans
+        message "After a few hours of lyrics, dances and even the ballad of Big-Assed Lil and Yukon Pete you're feeling a lot more like your old self.  She definitely has a flair for this sort of debauchery.  You also like the one that starts, \"There once was a man from Brighton..\""
+    event "Polymnia" day 94 for purple humans
+        message "Polymnia is going to make a speech and wants your advice.  She is the muse of Song and Oratory.  (She's really good at the latter.)  Very politely you listen to her debate on why it's better respect nature than pollute.  Not a bad speech, and you've decide to start recycling after this century."
+    event "Niobe" day 96 for purple humans
+        message "You attend a dinner with a friend of yours, but in a mortal form.  While at dinner you overhear some gossip.  Apparently this woman Niobe was bragging that she's given birth to twelve children and most of them are out of the house, and all are doing well.  Not too bad you think to yourself.  "
+    event "Vengeance!" day 96 for purple humans
+        message "It's the next sentence that makes your blood run cold.  She slandered your mother, Leta for only having two children!  How dare she!  Who does this mortal twit think she is?  Enraged you storm out and find your sister Artemis to tell her of this.  The two of you decide to see Zeus the next day."
+    event "Vengeance Now!" day 98 for purple humans
+        message "Enraged the two of you approach Zeus with your problem.  He agrees that something must be done.  He promises to come up with something truly fitting.  The punishment will be dealt by him - mainly because he's upset about it too."
+    event "The Plan" day 102 for purple humans
+        message "Zeus lets you know that he plans to do something truly fitting, but you must have patience and wait for the punishment to be dealt.  Not wanting him to stop his plans you bite your tongue and pace in the hall for a few days."
+    event "Vengeance" day 110 for purple humans
+        message "You find out what Zeus has in mind for Niobe.  He has called all of the children to him in the garden.  While sitting on the bench he roots them to their spot and tells them he is punishing them for their mother's wagging tongue.  Their horrified looks are forever imprinted in stone.  "
+    event "Niobe's punishment." day 114 for purple humans
+        message "Niobe doesn't go into her private garden for a few days, but when she does the reaction confirms the punishment.  Sitting on the ground where Zeus stood, all of her children staring at her, she is more terrified than she can bear.  Mortals will think twice about slandering gods from now on. "
+    event "Merope" day 112 for purple humans
+        message "A young woman, Merope prays fervently at your temple.  She wishes vengeance on a young hunter, Orion.  He is Poseidon's son.  Not wanting to rashly attack Orion you question the young girl.  Apparently he was supposed to receive her if he performed a task, which he did.  "
+    event "Merope-cont'd" day 112 for purple humans
+        message "Merope's father decided to give her to another instead of Orion.  So Orion seduced her.  Now she wants vengeance for the wrong done to her - since none of this was her fault.  You agree that he did wrong her, but it should be taken care of with great care."
+}
+
+# event at 30, 37, 0
+at 0 0x58ca7
+event for all once
+
+# event at 44, 41, 0
+at 0 0x58d61
+event for all once
+    message "As you approach the Faerie Ring where beautiful little winged maidens playing about a  woman.  Her long hair ripples with every movement, poetry in motion.  She motions for you to join and you happily oblige.  After hours of merriment she tells you her name is Ariadne, Dionysus's wife."
+    morale 2
+
+# event at 54, 37, 0
+at 0 0x58ed2
+event for all once
+    message "Approaching the lovely statue you remember something about a story your mother once told you.  It was about Arethusa, a nymph changed by Artemis into a fountain so she could escape Alpheas.  If this is her, then she has found a perfect place to rest."
+
+# event at 52, 39, 0
+at 0 0x5904b
+event for all once
+    message "Upon closer inspection of the scholarly man you see that he is tending to what appear to be several bee hives.  He waves you forward and says, \"Don't fear, the bees are friendly.  Would like a bit of honey?  My name is Aristaeus.\"  He notes your puzzled look, \"Apollo's son.  I invented bee-keeping.\""
+
+# event at 48, 33, 0
+at 0 0x591d6
+event for all once
+    message "Rounding the mill you notice a beautiful young maiden.  She giggles and waves you on. Enchanted, you follow her  through the river, losing coins and jewels, but not caring.  Falling down you realize this is no ordinary river, but one of wine.  With glee you and your men drink deeply."
+    gives -5 crystal, -5 gems, -1000 gold
+
+# event at 49, 33, 0
+at 0 0x59345
+event for all once
+    message "Waking up the next day in the river of wine you have the worst hangover.  Asking one of the centaurs who that woman was he laughs.  \"That was Ate, she is the goddess of infatuation, mischief and guilt.\"  You feel guilty for taking a day from your quest and now you're missing troops!"
+    creatures 10 halberdier, 10 centaur_captain, 10 master_gremlin, 10 familiar, 10 infernal_troglodyte, 10 hobgoblin, 10 gnoll_marauder
+
+# event at 44, 27, 0
+at 0 0x594c8
+event for all once
+    message "This is Dionysus's caste.  From underneath flows a river of wine into the valley below.  The sounds of merriment and laughter can be easily heard.  The guards appear to be extremely hammered and are singing off key at the top of their lungs.  Wine flows freely over the side of walls.  "
+
+# artifact at 47, 36, 0
+at 0 0x59665
+artifact
+    message "You come across Dionysus's Endless Purse of Gold that he dropped.  It appears that Dionysus is getting forgetful in his old age.  Then again, he could have left it here in a drunken stupor."
+    guards none
+
+# artifact at 49, 42, 0
+at 0 0x5974d
+artifact
+    message "A woman sits quietly in the glade, a beautiful ring adorning her finger.  She looks up at you and says, \"I am the Goddess of Peace, Eirene.  I see that you have traveled a long way and have many more trials ahead of you.  Take this ring.  It will help you negotiate out of battles better.\""
+    guards none
+
+# event at 56, 32, 0
+at 0 0x598b5
+event for all once
+    message "You see a handsome youth lounging beside a gem filled-pond. On a flute he is playing a mesmerizing tune.  Soon you forget all else, throw down your weapons and dance.  All night you dance until collapsing into exhausted sleep.  The next morning he is gone and so are some of your gems!"
+    gives -10 gems
+
+# event at 42, 41, 0
+at 0 0x59a25
+event for all once
+    message "As you approach the observatory you see twins playing in a field of flowers.  They place garlands of flowers about you, and you join them in song and dance.  You learn they are the Goddesses Flora and Fauna.  Protectors of women, youth, flowers and spring.  They leave behind a small present for you."
+    artifacts ring_of_life
+
+# event at 63, 64, 0
+at 0 0x59d25
+event for all once
+    message "Guarding this valley is a group of Silver Pegasus.  Originally only Centaurs inhabited this fertile valley.  But after a while all sorts of wondrous folk came to live here.  "
+
+# event at 80, 86, 0
+at 0 0x59e26
+event for all once
+    message "Guarding this valley is a group of Unicorns.  Originally only Centaurs inhabited this fertile valley.  But after a while all sorts of wondrous folk came to live here.  "
+
+# monster at 57, 75, 0
+at 0 0x59ffd
+monster 0 aggressive
+    message "The Centaurs guard their valley well and only let the peaceful pass through."
+
+# event at 55, 74, 0
+at 0 0x5a07e
+event for all once
+    message "This is the Valley of Learning, dedicated to Athena, the Goddess of Wisdom.  Here all schools of thought and training have gathered to educated those who pass through."
+
+# event at 44, 59, 0
+at 0 0x5a18c
+event for all once
+    message "This is the Valley of Learning, dedicated to Athena, the Goddess of Wisdom.  Here all schools of thought and training have gathered to educated those who pass through."
+
+# event at 126, 109, 0
+at 0 0x5a4ce
+event for all once
+    message "A pretty woman approaches you and introduces herself as Circe.  She asks you to dinner.  Minding  your manners you all have a nice, quiet dinner with her.  When all is done she says, \" You are much nicer than Odysseus and his piggish men.  I'm glad that some people remember their manners.\""
+
+# artifact at 125, 109, 0
+at 0 0x5a643
+artifact
+    message "As you leave dinner Circe offers you this pendant to help with your sea travels."
+    guards none
+
+# event at 104, 40, 0
+at 0 0x5adb6
+event for all once
+    message "You meet an old blind prophet.  He introduces himself as Tiresias.  He explains that he was blinded by Hera for siding with Zeus.  But Zeus rewarded him with prophetic powers.  Come inside and I will show you all that you need to know."
+
+# event at 22, 66, 0
+at 0 0x5afae
+event for all once
+    message "You see a man and beautiful woman having a picnic not too far from a statue.  They are discussing the qualities of the statue.  The woman says, \"So Aphrodite may not bring this one to life, as she did me, but I'm sure that it is quite good.  Don't fret so my dear Pygmalion.\""
+
+# event at 21, 67, 0
+at 0 0x5b114
+event for all once
+    message "Approaching the couple he calls out, \"What do you think?  Does that statue look as if it worth a blessing by the gods?  Please, inspect it closer and tell me what you think.\"  From here you know that it is definitely worthy of a blessing from the gods.  You tell him so and he beams proudly."
+
+# monster at 28, 59, 0
+at 0 0x5b2a2
+monster 0 aggressive
+    message "Out from the bushes jump a misfit band of thieves, led by a dashing man.  He introduces himself as Sceiron and says, \"If you give me all of your gold I will let you go.  Otherwise I will throw you into the sea so a tortoise may eat you up.\"  You decline his thoughtful offer."
+
+# event at 135, 117, 0
+at 0 0x5b3ea
+event for all once
+    message "You wake with a sudden, sharp pain and realize you've been had.  this is Procrustes, a robber and murderer.  He ties his victim to a special bed.  Short ones get stretched, long ones get chopped.  Screaming suddenly, he is surprised.  The sound of your troops drives him off before he can kill you."
+    gives -5 gems, -1000 gold
+
+# event at 135, 118, 0
+at 0 0x5b567
+event for all once
+    message "Lost after the battle you meet a kindly old man.  He offers you some of his dinner and a place to sleep.  You notice that his hands are quite strong for someone of his age.  He guides you to his house and you have a nice dinner and settle in for a good night's sleep."
+
+# event at 41, 66, 0
+at 0 0x5b76e
+event for all once
+    message "Flitting around the tower you see a group of seven doves.  You remember a story about the Pleiades, seven daughters of Atlas and Pleione.  They were turned into doves by Zeus to protect them from the attentions of Orion."
+
+# event at 31, 27, 0
+at 0 0x5d35c
+event for all once
+    message "After the battle with the Lizardmen you notice that one of them transforms into a human man.  \"Thank you for freeing from that evil form.  I foolishly mocked Demeter and she turned me into a Lizardman.  Take my shield and use it for good.\"  He dies and you take the shield from him."
+    artifacts shield_of_the_dwarven_lords
+
+# event at 61, 7, 0
+at 0 0x5d4ca
+event for all once
+    message "This is the ancient Greek city of Abdera.  Hercules founded and named this city in memory of his good friend Abderus who accompanied him on some of his Trials.  Abderus was eaten alive by the mare Diomedes.  Not exactly a nice way to go."
+
+# monster at 61, 18, 0
+at 0 0x5d64f
+monster 0 friendly
+    message "Approaching the marksmen one in particular stands out.  He shoots an arrow with such force that it lights on fire!  What an amazing skill!  You then remember that he is Acestes, a Sicilian bowman whose skill is parallel to none."
+
+# event at 32, 24, 0
+at 0 0x5d780
+event for all once
+    message "You approach the tent and see a group of men leaving.  You chat with their leader, Achaeus.  He tells you that he is returning to Thessaly to recover the dominions that his father has been deprived of.  "
+
+# monster at 28, 91, 0
+at 0 0x5d90a
+monster 10 aggressive
+    message "You come across a one horned demon who is obviously missing the other horn.  He is shouting, \"I'll get you one day Hercules!\"  His friends are unsuccessfully trying to console him."
+
+# monster at 34, 93, 0
+at 0 0x5d9f3
+monster 2 savage never_flees
+    message "You approach two Cyclops tied by the feet, to a club.  They are desperately trying to get out of the situation, but can't seem to agree on how to do it.  Sick of their fighting you free their feet.  Sheepishly they say, \"We won't fight with each other anymore, but you're another story!\" "
+    artifact ogres_club_of_havoc
+
+# monster at 65, 52, 0
+at 0 0x5db90
+monster 0 savage never_flees
+    message "You see a Cyclops standing over a man about to crush him.  His wife is being held by a group of Cyclops who are cheering the leader on.  Quickly, you rush up and attack them."
+
+# event at 66, 52, 0
+at 0 0x5dc73
+event for all once
+    message "Upon escaping the nasty Cyclops the man gets up and runs over to his wife.  She exclaims, \"Acis, you're alive!  Thank the gods!\"  He replies, \"Yes Galatea I'm alright.  Thank goodness these kind people killed Polyphemus.  Now we can live in peace.\"  They hurry off, but do leave a little gift."
+    gives 10 wood, 10 ore
+
+# event at 73, 77, 0
+at 0 0x5ddeb
+event for all once
+    message "Curious you stop and ask another who they are.  He replies, \"They are Acontius and Cydippe.  Acontius swore by Artemis to marry Cydippe.  She was going to marry another, but fell so ill that her father is forcing her to marry Acontius.\"  You leave a small gift at the table and continue on your way."
+    gives -500 gold
+
+# event at 74, 77, 0
+at 0 0x5df69
+event for all once
+    message "You see a young couple getting married in the glade ahead.  He looks extremely happy, as does his family, but the bride doesn't look so thrilled.  Her parents have very stern looks on their faces and she looks pretty sick.  You approach, wanting to pass by the wedding."
+
+# monster at 28, 30, 0
+at 0 0x5e11e
+monster 0 savage
+    message "You approach the marine monster Addanc, and her companions.  They torture travelers who try to use the waters of lake Ilyon.  You think it best to try and get rid of these nasty creatures."
+
+# artifact at 137, 54, 0
+at 0 0x5e233
+artifact
+    message ""
+    guards none
+
+# sign at 18, 91, 0
+at 0 0x5e2d6
+sign "Here lies Agamemnon and Cassandra, may they rest in peace."
+
+# event at 19, 90, 0
+at 0 0x5e324
+event for all once
+    message "As you approach the tomb you begin to remember a story about a man named Agamemnon.  He was a hero of the Trojan wars who won Priam's daughter, Cassandra, as a prize.  Wasn't he also the guy who sacrificed his son Iphigenia to secure favorable winds for the Greek ships?"
+
+# event at 19, 89, 0
+at 0 0x5e485
+event for all once
+    message "Now that you think of it, this is the guy.  His wife, Clytemnestra and her lover, Aegisthus, killed him and Cassandra when they returned.  The story went that Orestes and Electra, his other two children, later killed their mother and her lover, after Orestes returned to Mycenae."
+
+# event at 55, 30, 0
+at 0 0x5e5ef
+event for all once
+    message "Before the spring you meet Alcmene, the mother of Hercules.  She is extremely beautiful and wise.  Thinking that you may learn something from you sit and discuss many issues.  After a while she leaves for home, but you have retained much of what she taught you."
+    skills advanced wisdom
+
+# event at 123, 53, 0
+at 0 0x5e785
+event for all once
+    message "Just ahead, sitting with the Sirens you see Alcyone, a Goddess of the Sea.  She is one who brings life to death and death to life.   Seeing you arrive she sends her Naga out to attack you, bringing death to life!"
+    guards 3 naga, 3 naga, 3 naga
+
+# event at 123, 52, 0
+at 0 0x5e8c1
+event for all once
+    message "Coming in closer she turns to you and raises up those lost in sea battle and adds them to your ranks, bringing life to death."
+    creatures 20 wraith
+
+# event at 123, 128, 0
+at 0 0x5ea24
+event for all once
+    message "Approaching the mill you see an ugly hag.  You recognize the Hag of the Mill, the Goddess of the Moon & Destiny.  She says, \"You know who I am.  That is surprising since half the Goddess are that of the Moon.  At least I'm not just another pretty face.\"  You agree. She teaches you a new spell."
+    spells visions
+
+# event at 27, 42, 0
+at 0 0x5ebb6
+event for all once
+    message "You see the burial mound of a great Amazon Queen, Penthesilea.  There is an inscription on a tree, \"Here lies Penthesilea, a brave Amazon who died at the siege of Troy.  May her soul rest well in the Elysium Fields.\""
+
+# event at 23, 110, 0
+at 0 0x5eea9
+event for all once
+    message "You now know that only Ambrosia, the life giving fruit of the Gods could be on this well-protected isle.  You quickly begin your fervent search for it.  For anyone who eats so much as a bite will have eternal life.  What a wonderful thing indeed!"
+
+# sign at 26, 114, 0
+at 0 0x5f0fe
+sign "Resting place of Ambrosia."
+
+# event at 14, 106, 0
+at 0 0x5f150
+event for all once
+    message "As you reach for the fruit, your hand passes through it.  Only an Illusion!  The laughter of someone can be heard.  \"Nice try mortal but do you really think we'd put that in so easy reach?  Haha!\"  You turn eight shades of red.  \"Ha ha!  You are a good laugh.  For such entertainment here is a gift."
+    artifacts helm_of_heavenly_enlightenment
+
+# event at 45, 33, 0
+at 0 0x5f2f3
+event for all once
+    message "Three people are sitting in the Garden, two Kings and a woman.  She is negotiating a peace treaty between the two hotheads.  You decide to eavesdrop and maybe learn a little something.  You discover that it is Amphictyonis, the Goddess of Friendship between nations is negotiating the treaty!"
+    primary 1 knowledge
+
+# event at 27, 28, 0
+at 0 0x5f47a
+event for all once
+    message "You see a man playing a lyre, moving the final stones for this Hill Fort into place.  He greets you and says, \"I am Amphion, a musician.  Hermes taught me how to play, that is why the stones move at the sound of my lyre.\"  He shows you a few tunes and you go to see his newly constructed fort."
+    experience 500
+
+# sign at 30, 94, 0
+at 0 0x5f5f2
+sign "Island of People who hate Hercules."
+
+# event at 71, 80, 0
+at 0 0x5f641
+event for all once
+    message "You come across a footrace, an extremely swift woman outruns a young man.  He falls to his knees, begs for mercy, but finds none.  He is slain instantly.  Another young man challenges her.  He relies on three golden apples, each more tempting than the last to slow her down as she picks them up."
+
+# artifact at 72, 80, 0
+at 0 0x5f7bb
+artifact
+    message "The young man's ploy worked and he has the privilege of marrying Atalanta, the huntress.  Ecstatic he sweeps her off her feet, and right out of her sandals.  Nonchalantly you pick them up and put them on.  Nice fit."
+    guards none
+
+# event at 121, 141, 0
+at 0 0x5f959
+event for all once
+
+# event at 27, 39, 0
+at 0 0x5f9bb
+event for all once
+    message "You notice the river Alpheus flows through the Stables.  Then you realize that these are the Augean Stables, and Hercules diverted the river through them to clean them out.  You're very glad that he did because they smell bad, and there's a river running through there.  Imagine if there wasn't?"
+
+# event at 50, 66, 0
+at 0 0x5fb4d
+event for all once
+    message "As you approach the School a beggar comes up to you.  He pleads, \"A coin sir?  I am Bellerophon, who was slandered wrongly.  They made me fight the Chimera.  Only with the help of Pegasus was I able to win.  He has retired and my travels have left me penniless.\"  You take pity and toss him coins."
+    gives -50 gold
+
+# event at 54, 63, 0
+at 0 0x5ff0f
+event for all once
+    message "You come across a man teaching to several young people.  He is Cadmus, the inventor of the Alphabet.  It appears that he is teaching young people to read and write.  Not wanting to pass up this opportunity you join the class.  You leave, knowing so much more."
+    skills advanced intelligence
+
+# town at 73, 57, 0
+at 0 0x60102
+town_events {
+    event "An Intro" day 1 for blue humans
+        message "You are Hera, the Queen of the Gods.  The only reason you decided to join in this little party was to keep your husband, Zeus under some relative control.  The little pervert loves the ladies, and this is just another excuse to go carousing.  Maybe you'll do a little of your own."
+    event "Heroes" day 1 for blue humans
+        message "You were able to easily recruit Hephaestus, your son and his friend, Prometheus.  Unlike Zeus you understand the meaning of fidelity and don't have gads of offspring running around Mt. Olympus."
+    event "Leda" day 2 for blue humans
+        message "Zeus is up to his old tricks again.  He turns himself into a swan so he can go visit some pretty peasant girl.  Enraged you decide to get him good.  Since he used the swan form you decide it's fitting that she lays eggs.  Giggling, you enjoy the look on his face when he figures it out."
+    event "Hatched" day 5 for blue humans
+        message "Leda's eggs hatched.  Two boys and a girl.  You smile secretively and go visit the girl.  You place a special little curse on her and sneak off again.  She'll be nothing but trouble for the mortal society.  Eventually women will reject Zeus because it'll be too much trouble."
+    event "The Eggs" day 3 for blue humans
+        message "You ensure that the rumor mill knows that Leda gave birth to eggs and it's probably Zeus's fault.  The entire circle is buzzing about the news.  How extremely strange, and what will Hera do?  You figure this could be good to get something out of the cheating Hubby of yours."
+    event "Trouble!" day 6 for blue humans
+        gives 5 crystal
+        message "You storm over to Zeus's castle and publicly humiliate him.  He doesn't dare do anything because he fears that you'll do something nasty to the kids.  You carry on for a while until he bribes you with some crystal.  Since you have that castle to build you accept his bribe."
+    event "Theseus" day 8 for blue humans
+        message "It seems that Theseus is wandering about doing good stuff again.  You hate it when he does that.  He keeps mucking about in your plans to make some mortals life more interesting.  Today he spoiled a perfect plan for vengeance on that mouthy peasant in the village. "
+    event "Vengeance" day 10 for blue humans
+        message "Deciding that it would be better if he was more occupied with something else you send a horde of barbarians his way.  He spends the entire day fighting them off.  He does succeed, but won't be bothering you for a while.  His town got burned and he's going to spend his time and resources rebuilding."
+}
+
+# town at 60, 19, 0
+at 0 0x60c68
+town_events {
+    event "An Intro" day 1 for teal humans
+        message "You are Zeus, the King of the Gods.  You are almighty, all powerful, and very interested in that blond woman who just wandered by...  Oh, ahem, excuse me.  Anyway you are going to win this contest, and in the meantime enjoy the peasantry as much as possible."
+    event "Heroes" day 1 for teal humans
+        message "You take quick stock of the two sons you have chosen.  Hercules and Perseus are definitely the best two of your offspring.  At least Hera hasn't been able to kill them off yet."
+    event "Leda" day 4 for teal humans
+        message "You decide that the beautiful Leda should receive a visit from you.  Not wanting to attract too much attention you change into a swan and go for a swim with her in the duck pond.  When you leave her you know that she will lay eggs."
+    event "The Eggs" day 15 for teal humans
+        message "As you expected Leda laid two eggs.  They're quite large and one of them holds two babies.  You sigh heavily because Hera will most definitely hear about this and be extremely angry with you.  She should be used to this sort of thing by now."
+    event "Hatched!" day 32 for teal humans
+        gives -500 gold
+        message "Leda's eggs hatched.  Helen and Polydeuces came from one egg and Castor from the other.  There is no doubting whose children these are now.  All three of them resemble you - when you're in mortal form that is.  To top it all off the midwife wants to be paid, and Leda needs new baby stuff."
+    event "Trouble" day 10 for teal humans
+        gives -5 crystal
+        message "Hera comes storming up to your castle and begins to let you have it - right in front of everyone.  She's livid and ready to kill.  Fearing that she'll do something nasty to your kids you bribe her with a few crystal to keep her temper in check.  She thinks the bribe over and accepts it.  "
+    event "Curetes" day 22 for teal humans
+        gives 2000 gold
+        message "The Curetes, your mother's attendants pay you a visit.  They have protected you since infancy.  \"You shouldn't do such things with other women.  It's not nice to your wife, Hera.  We do not approve.  However, we don't want those poor children to suffer.  Here are a few coins to tide you over.\""
+    event "Invention" day 42 for teal humans
+        gives -2 crystal
+        message "Aphrodite arrives in a swirl of pastel smoke.  She's very excited about something she calls a 'lambskin'.  Explaining it's function you slowly realize this just might be the answer to your problems.  You hug her and gratefully accept the gift.  You're so happy that you give her some crystal."
+    event "Europa" day 26 for teal humans
+        message "You meet this extraordinary woman named Europa.  Infatuated with her you prepare to find some quiet cozy spot to meet her.  Then you remember all of the troubles you've had with women in the past.  You know that if Hera finds out she'll knock your head off - or worse.  You take a cold shower."
+    event "Darn!" day 38 for teal humans
+        message "You saw Europa at the celebration a couple of days ago and she stills make your blood catch fire.  Trying to keep your mind off of her by thinking about nasty sights.  Ares yakking in the punch bowl, Bacchus streaking through Mt. Olympus and other things.  They aren't working."
+    event "Yipee!" day 44 for teal humans
+        message "You had to wait until today to try out this new invention, but you're definitely looking forward to this afternoon.  Europa has promised to meet you by the Sawmill.  You explained  that there was a new innovation to test.  She seemed pretty excited about it as well."
+    event "Awww Yeaaah." day 46 for teal humans
+        message "Yesterday afternoon was a good one.  After accomplishing everything you and Europa tested that lambskin - several times.  What a wonderful release from all that built up tension over the last week or so.  Europa seemed extremely pleased as well.  Then again you're a god and know what to do."
+    event "Andromeda" day 58 for teal humans
+        message "Hermes paid your son Perseus a visit last night.  Today when you send the messenger to him he sends a message back.  It appears that Perseus wants some time to go rescue this woman Andromeda from being eaten by a sea monster.  Things like that are really good PR so you agree."
+    event "The Rescue" day 62 for teal humans
+        message "Well, Perseus was able to rescue Andromeda, with the help of Pegasus the flying horse.  He seems quite enamored with her and they're all lovey dovey.  Overjoyed that he has found someone you agree to pay for their wedding.  Andromeda quickly goes to work and makes up an invitation list.  It's long."
+    event "Wedding bells" day 62 for teal humans
+        gives -500 gold
+        message "Wasting no time they get married that very same day.  Somehow all of these guests come pouring into the castle and bring all sorts of really nifty stuff for the couple.  Since she's not talking to her father you get to foot the bill.  Luckily it's all last minute so it' not that expensive. "
+    event "Lonely Herc" day 68 for teal humans
+        message "Since one of your sons was married off you take a look at lonely Hercules and wonder what sort of woman would interest him.  Of course he should rescue her, after all he is your favorite and should look just as good as his little brother.  Pondering the issue you find the perfect woman."
+    event "Deianeira" day 70 for teal humans
+        message "Deianeira has the perfect temperament to be wife to Hercules.  She's very nice, even-tempered, understanding and of course is very pretty.  She'll not be upset about the long trips and rescues he does.  You set her up to be in grave danger, to be eaten by a dragon.  Hercules rescues her, of course. "
+    event "Wedding" day 70 for teal humans
+        message "Since Deianeira isn't fighting with her father he gets to foot the bill.  You encourage them to take out time and plan a splashy wedding.  Hercules doesn't want one - because of the cost.  Deianeira doesn't either, but her parents do.  Excellent, someone else gets to foot a bill for once."
+    event "Priapus" day 74 for teal humans
+        message "Hera stops by quickly and tells you of a most hideous child that Aphrodite and Dionysus had, a son named Priapus.  Curious you go over and check it out.  The child is so hideous that it would give Mt. Olympus a bad name.  You banish it from Mt. Olympus and send it off to be raised with shepherds."
+    event "Trouble" day 80 for teal humans
+        message "It took her a few days, but she got around to chewing you out.  Enraged that you so wantonly throw your godly seed about she lays it on thick.  Finally, you get a word in edgewise.  You explain all about the lambskin and that you were just testing it for Aphrodite.  "
+    event "Scum" day 80 for teal humans
+        message "Hera seems to buy the tale, but still isn't the happiest person.  The two of you sit down and discuss the entire issue from top to bottom, finding out where things went wrong.  After hours of discussion, screaming and promises the two of you come to an agreement.  You're scum and sorry about it."
+    event "Making up" day 80 for teal humans
+        message "After the two of you are all done you cuddle on the couch for a while.  Well, one thing leads to another and you two remember why you decided to get hitched in the first place.  Life is good again and it seems that you'll be having a daughter tomorrow morning.  The two of you pick Hebe as her name."
+    event "Request" day 100 for teal humans
+        message "Artemis and Apollo ask for help.  They wish vengeance upon Niobe, a woman who has slandered their mother.  She thinks little of Leto for only having two children.  You agree that such slanderous tongues should not be allowed to wag about Greece.  You want a few days to think up something."
+    event "Punishment" day 106 for teal humans
+        message "You have determined what would hurt Niobe the most.  Calling all twelve of the children to Niobe's private garden you ask them to stand in a ring about you.  They do so and as all are looking directly at you they are turned to stone, terrified looks forever on their faces. "
+    event "Niobe" day 114 for teal humans
+        message "She doesn't go into her private garden for a few days, but when she does the reaction confirms the punishment.  Sitting on the ground where you stood all of her children staring at her, terrified is more than she can bear.  Mortals will think twice about slandering gods from now on."
+    event "Aesculapius" day 120 for teal humans
+        message "This foolish mortal has it in his head that it's OK for him to bring people back from the dead.  Feeling the need to lash out you locate him in Greece and strike him dead with a lightning bolt.  Can't have mortals wandering around with god-like powers.  Even if he is Apollo's son."
+    event "Ooops!" day 76 for teal humans
+        message "While visiting Europa last night the silly lambskin broke.  Not really caring at that point the two of you continued on.  This morning you realize that Hera is definitely going to find out about this and you're in for it.  You prepare for trouble ahead of time, complete with her favorite candies."
+    event "Meeting" day 108 for green, teal humans
+        message "You pass this woman in the village.  Her name is Io and she captures your heart like no woman has before.  Quickly you sweep her off her feet and impress her with lightning bolts and thundering clouds.  Smitten there is no way you will ever let her go."
+    event "Goddess" day 110 for teal humans
+        message "Deciding that you cannot live without Io it is time to make her a Goddess.  She will be your new wife, and Hera can go jump in a lake.  Why on earth did you ever marry that hag anyway?  She's always nagging and stuff.  Io is so perfect and lovely, there is no other for you."
+    event "White Dove" day 116 for teal humans
+        message "Hera rolls into Mt. Olympus with only one thing on her mind.  Now you remember why you married her - she's extremely powerful.  That power is about to be turned upon poor Io.  Not knowing what else to do you turn the scared woman into a dove.  Before she can fly away Hera captures her. "
+    event "White Cow" day 116 for teal humans
+        message "Carrying the trembling dove to the courtyard she throws Io.  Poor Io changes from a graceful dove to a white cow.  Hera looks at you and says, \"Never again will you do this to me.\"  She drags you inside and the two of you have one huge screaming match.  She's right, you'll not be doing that again."
+}
+
+# artifact at 26, 44, 0
+at 0 0x6396a
+artifact
+    message "A young man approaches you and challenges you to a wrestling contest.  You quickly accept and after a long battle you beat him.  He says, \"Only other person to beat me was Theseus, you are a great warrior indeed.  My name is Cercyon.\"  He leaves, forgetting his pack.  You look inside."
+    guards none
+
+# event at 26, 101, 0
+at 0 0x63aee
+event for all once
+    message "You come across three graceful and charming  women.  They greet you warmly and ask you to stay with them for a while.  Eventually you figure out that these three women are the Charities.  Awed by their presence you attempt to impress them, but instead amuse them.   They give you a gift."
+    gives 5 crystal, 5 gems
+
+# sign at 82, 143, 0
+at 0 0x63d48
+sign "Chryse, Goddess of Gold has guarded her private mine.  Travelers beware!"
+
+# resource at 82, 142, 0
+at 0 0x63db8
+resource 1000
+    message ""
+    guards none
+
+# resource at 83, 141, 0
+at 0 0x63deb
+resource 1000
+    message ""
+    guards none
+
+# monster at 49, 41, 0
+at 0 0x63e1e
+monster 0 savage never_flees
+    message "You see a drunken youth and his pals harassing a couple of pretty young maidens.  You gallantly step in and tell them to cut it out and go sleep it off.  The leader, called Comus, decides to pick a fight.  Unwilling to back down you are glad the God of Revelry and Banquets is six sheets to the wind."
+
+# sign at 139, 136, 0
+at 0 0x6403f
+sign "Welcome to Crete"
+
+# event at 142, 131, 0
+at 0 0x6407b
+event for all once
+    message "You see a large cave entrance, leading to the deep underground.  You realize this is what Daedalus was talking about.  This must be the entrance to the Minotaur's lair.  Maybe Pasiphae is still alive and can help you find the Titan's Cuirass."
+
+# event at 138, 136, 0
+at 0 0x641c0
+event for all once
+    message "As you land on the island you come across two people, a father and son.  The father tells you where you are, \"You are on the tip of Crete.  My son Icarus and I plan on leaving using these wings I created.\"  You notice the pair of wings each carry.  Not a bad way to travel.  You bade him farewell."
+
+# sign at 13, 47, 0
+at 0 0x643fc
+sign "Welcome to Demeter's Isle.  Tours available."
+
+# sign at 139, 50, 0
+at 0 0x645a9
+sign "Elemental Lands"
+
+# event at 5, 38, 0
+at 0 0x6462c
+event for all once
+    message "You almost trip over a handsome sleeping young man.  Demeter warns you just in time.  She explains, \"He is Endymion who was loved by Selene, the Goddess of the Moon.  He was granted eternal sleep in order to stay forever young.\"  What a price to pay."
+
+# monster at 136, 49, 0
+at 0 0x64831
+monster 0 aggressive
+    message "You come across the Medusa, not the original.  Obviously her head is being held in a bag, but her offspring are no less deadly.  These women are not exactly as beautiful as the original, but what do you expect with cheap copies?"
+
+# event at 37, 23, 0
+at 0 0x64962
+event for all once
+    message "You look at your map and wonder where these mountains came from.  You second tells you that a couple presumed to take the names of Zeus and Hera.  The following decision was probably the only one the two gods agreed upon.  They turned the mortal couple into these mountains. "
+
+# event at 0, 31, 0
+at 0 0x64ad4
+event for all once
+    message "You come across what appears to be a young man.  He has a goatee and breasts!  He, it stalks off at the sight of your evident shock.  Demeter explains, \"Hermaphroditus was loved by a nymph who wanted eternal union with him.  Zeus granted it and the two became one.  Careful what you wish for.\""
+
+# event at 56, 62, 0
+at 0 0x64c58
+event for all once
+    message "Here, in the glade is Hermes, teaching students on the art of public speaking.  Quietly you decide to slip by, but he won't let you until you've stayed for the rest of the lesson.  You sit down and join in, learning against your will."
+    experience 500
+
+# town at 34, 70, 0
+at 0 0x64db7
+town_events {
+    event "An Intro" day 1 for pink humans
+        message "You are Aphrodite, the Goddess of Love and Beauty.  You are generally bored with things and this is definitely an amusing diversion.  More than likely there will be some mortals to toy with along the way, and of course the company of a few men to pass the time with."
+    event "Heroes" day 1 for pink humans
+        message "Cupid has always been prone to merriment such as this, so he was your first choice.  Aeneas was a Trojan Hero, so you figure that he'll be a good one for fighting battles and all that serious stuff."
+    event "Minos" day 4 for pink humans
+        message "Your eye wanders to the King of Crete, Minos.  He's a handsome man who is reportedly very talented.  Curious you go and find out how talented he is.  The rumors were true and you reward his various talents with a few well proportioned diversions within his castle."
+    event "Pasiphae" day 6 for pink humans
+        message "It seems that Mino's wife, Pasiphae has decided to bad mouth you for giving him rewards.  Angered you pay her a visit.  \"For your prudish behavior I'm going to give you a little desire - for bulls.  After all that's what this is.\"  You leave her stunned, feeling pleased with yourself."
+    event "Eggs" day 8 for pink humans
+        message "You hear about Leda, the woman who gave birth to two eggs.  That Helen is very beautiful, and it's apparent that her father is Zeus.  Wonder how Hera is taking all of this, but you're sure that she's just not very happy at all."
+    event "Minotaur" day 6 for pink humans
+        message "What a hoot!  It appears that Pasiphae convinced an advisor to create a costume that would attract a bull!  Well it worked and she gave birth to the Minotaur!  Minos is extremely ticked off and has put the two of them in a labyrinth.  How much more hysterical could this get?"
+    event "Ares" day 18 for pink humans
+        message "Bored you decide to go visit Ares.  He always has something going on.  Not to mention he's really cute with bulging muscles.  Showing up at his place you notice that he's just as bored as you are.  Seems the peasants got upset about all of those raids.  You cheer him up with some nightly activities."
+    event "Baby" day 22 for pink humans
+        message "Ugh!  Now you're pregnant!  Seems that night with Ares had more than one side effect.  Well, this should be an interesting experience.  After the first bout of morning sickness, swelling, irritability and the rest of the pregnancy nonsense you decide enough is enough.  Time for a cute bundle of joy."
+    event "Present" day 24 for pink humans
+        gives 5 gems
+        message "Ares stops by quickly to see his new little girl.  He seems upset that she's not butch and tough and all that nonsense.  Good, you'll have fun dressing her up in pretty silks and ribbons.  At least he gave you a nice present."
+    event "Grow up!" day 28 for pink humans
+        message "Well, this baby thing was cute - for about 10 seconds.  Then she threw up all over your favorite dress.  That's it.  No more mommy nonsense.  Bing! She's an adult.  Much better, now you two can go shopping together, she has all of her emotional trauma out of the way and is on her own.  Whew!"
+    event "Pitho" day 38 for pink humans
+        message "Lucky for you she grew up.  There is an extremely handsome young man named Pitho.  You show him the joys of being with the Goddess of Love.  This is the way things should be.  Except for that fertility thing!  This has got to stop!  At least you have another perfect daughter to go shopping with."
+    event "Lambskin" day 40 for pink humans
+        message "You've been thinking on the topic since your second child.  It seems that people should be able to fool around and not have kids every single time.  It's really hurting your god business.  There must be something to help stop the process.  The rest of the day is spent in deep thought."
+    event "Eureka!" day 42 for pink humans
+        message "It comes to you in a dream.  Lambskin over him will work wonderfully!  Quickly you go about and collect some lambskin.  Fashioning it to fit a male you try a few styles and finally settle on one that works.  Excited you rush over to show Zeus.  You know he'll be needing one soon."
+    event "Invention" day 42 for pink humans
+        gives 2 crystal
+        message "You run over and tell Zeus about your invention.  He doesn't quite get it at first, but after a little explaining he's overjoyed at the idea of a lambskin.  So overjoyed in fact that he gives you a few crystals for your efforts.  What a great day!"
+    event "Dionysus" day 64 for pink humans
+        message "During the feast in your honor you sample some of Dionysus's wine.  It's rather good and quite strong.  The two of you find a quiet spot in his lands and drink to love, wine and good cheer.  Eventually the evening goes the way it should during such a festival.  "
+    event "This time" day 66 for pink humans
+        message "This time you decide that maybe you should carry this one all the way through.  Mainly because Dionysus said you looked really cute in maternity wear.  You agree, as the Goddess of love and beauty you look cute at any time.  Of course it's going to be all uncomfortable for a while."
+    event "Hera" day 70 for pink humans
+        message "Hera pays you a visit to see how things are going.  She knows that you're not all that happy with the situation, but are toughing it out.  You complain about back pain, swelling, puffiness, and those horrible stretch marks.  It's so annoying having perfect babies all the time.  This has got to stop!"
+    event "Blight" day 74 for pink humans
+        message "Hera returns a few days later, a strange look on her face.  She smiles ever so sweetly and says she knows a way to ease your pains.  She rubs your belly and you feel something strange happen.  She chuckles to herself on the way out.  Confused you decide it's time for this baby to pop out."
+    event "Witch!" day 74 for pink humans
+        message "That witch!  She blighted your perfect baby boy.  Now he's hideous and awful.  Twisted and wretched you are ashamed to even look upon him.  While trying to figure out what to do Zeus arrives.  He takes one look at your baby and banishes him from Mt. Olympus to a shepherd's field."
+    event "Priapus" day 78 for pink humans
+        message "Watching your son Priapus from far away you realize he would have made a beautiful man.  He should have been graceful and elegant, not a horrid twisted thing.  Enraged at this injustice you decide to get even.  The perfect opportunity will show itself, of this you know."
+    event "Possibility" day 82 for pink humans
+        message "Pacing the halls of Troy you realize that an opportunity has arisen.  Paris, the King here is madly in love with Helen.  She's very beautiful and very married.  Not to mention he's got a few screws loose.  This could be the thing."
+    event "Contest" day 86 for pink humans
+        message "You wander over to visit Hera.  She's very busy keeping an eye Zeus.  He cheated on her yet again.  This time they came to some sort of agreement and have patched things up.  But for how long?  Using your charm and court to steer the course of beauty you broach the subject."
+    event "One down" day 86 for pink humans
+        message "You say ever so casually, \"Well of course Athena is quite beautiful, after all she does take after her father Zeus.  Many say I am the most beautiful, simply because I'm the Goddess of Love.  Of course that fits you see.  And still more say that you are the most beautiful because you are the Queen.\""
+    event "Cont." day 86 for pink humans
+        message "\"So I wonder who really is.\"  Hera replies.  \"Maybe we should ask some mortal man.\"  Hera offers, rising to the challenge.  \"You think so?\"  You say innocently.  \"Yes, I do.\"  Hera Replies \"Well I'll ask Athena if she's interested in this little Contest.\"   You agree to ask Athena tomorrow.  "
+    event "Athena" day 88 for pink humans
+        message "It isn't too hard to get the Goddess of Competition involved in this.  It'll be loads of fun.  You suggest Paris, he's a King, a man of excellent taste.  The three of you agree and when he gets back from his hunting expedition you'll put him to the test."
+    event "Bribe" day 92 for pink humans
+        message "You know exactly where Paris's hunting expedition is and pay him a little visit.  Promising him Helen if he says you are the most beautiful he quickly agrees.  Clapping your hands gleefully you return to the castle before anyone notices that you ever left.  "
+    event "The Contest" day 100 for pink humans
+        message "The three of you meet at Troy.  Paris has gotten back from his hunting trip and is prepared to judge the beauty of three goddesses.  Carefully he inspects each in turn.  In the end he stops in front of Aphrodite and says, \"You my dear are the fairest of them all.\"  Enraged Hera storms out.  "
+    event "Helen" day 102 for pink humans
+        message "As promised you turn Helen over to Paris.  Her husband however, has something else to say about all of this.  The Trojan war begins over this extraordinarily beautiful woman.  At least, if people are going to fight they should do so over beauty and love."
+    event "Not enough" day 106 for pink humans
+        message "Humiliating Hera just wasn't enough to quench your thirst for vengeance.  You've decided that there is something even better in store for her.  And this gets back Zeus for banishing your baby boy rather than fixing him.  It involves that nice girl in the village, Io."
+    event "Meeting" day 108 for pink humans
+        message "You arrange for Cupid and his arrows to be perched in a tree out of sight.  Zeus passes by the pretty woman, but only gives her one glance.  As he is giving her that glance Cupid's arrow strikes, and he falls instantly in love.  Of course, he makes an utter fool of himself trying to impress her."
+    event "Perfect" day 110 for pink humans
+        message "It's perfect.  Zeus is in utter love and has decided that he's had enough of Hera and her nagging.  He's madly in love with this Io and won't let her go.  He's even considering making her a goddess.  Gleefully you roll about the floor, laughing until tears wobble out of your eyes.  How perfect! "
+    event "White Heifer" day 116 for pink humans
+        message "Hera finds out about the whole deal and has had it up to here.  Bellowing like a war train she rolls into Mt Olympus with nasty intent.  Fearing that his wife is going to kill Io Zeus turns her into a white dove.  Hera is so infuriated that she transforms Io into a white cow!  "
+}
+
+# event at 37, 69, 0
+at 0 0x67b0e
+event for all once
+    message "You see the great ravine that created after the fall of Troy.  You know that Priam's daughter, Laodice was swallowed by it during the fall of Troy.  It's always best to keep well away from such places."
+
+# event at 0, 39, 0
+at 0 0x67c42
+event for all once
+    message "You see a white poplar tree.  \"That was once Leuce who was loved by Hades.  I forget why, but for her protection he turned her into a white poplar tree.  Strange guy.\"  She shakes her head and waits for you to finish your inspection of the chest."
+
+# event at 134, 69, 0
+at 0 0x67ed7
+event for all once
+    message "You see in the distance a forge.  The clanging of steel on steel rings through this valley.  Someone is hard at work here.  Unfortunately there are some other creatures here as well, guardians perhaps."
+
+# event at 131, 65, 0
+at 0 0x68013
+event for all once
+    message "You come across a huge man wielding a large hammer, who happens to be hard at work on something.  You're not exactly sure what.  \"Who are you?\" He asks gruffly.  You tell him.  \"I'm Hephaestus.  Go away.\"  You know him, he displeased the gods and Zeus put him here, on Lemnos as punishment. "
+
+# sign at 134, 70, 0
+at 0 0x68189
+sign "Welcome to the island Lemnos."
+
+# artifact at 48, 57, 0
+at 0 0x681ba
+artifact
+    message "You see a man who is crying.  He explains that He is Midas and has the touch of Gold.  He hasn't eaten in forever and he turned his daughter to gold.  Only if someone who kills the beasts shall he be free.  He has this bag to pay you.  "
+    guards 10 genie
+
+# event at 48, 36, 0
+at 0 0x682d1
+event for all once
+    message "One of the flowers by the lake stands out, a Narcissus.  You remember the story of a handsome youth named Narcissus who rejected the love of Echo, a nymph.  She condemned him to fall in love with his own reflection in a pool.  This must be him.  He inspires you to be more humble and learn from him."
+    experience 500
+
+# event at 58, 98, 0
+at 0 0x6845b
+event for all once
+    message "You come across two men on the road.  They are having an argument.  The younger kills the older when swords are drawn.  \"I am Oedipus.  I didn't even know his name, but he was a stubborn fool who drew his sword on me.\"  You nod your head, having seen it all. "
+
+# event at 59, 98, 0
+at 0 0x685b1
+event for all once
+    message "A few steps later you remember what the Delphic Oracle said about Oedipus.  He was to kill his father Laius.  So his father left him to die.  Obviously he did not.  You turn and watch the young man walk away.  It will be your good deed for the day not to tell him that he just killed his father."
+
+# event at 54, 94, 0
+at 0 0x6872b
+event for all once
+    message "You come across a woman holding an ornate box.  She tells you here name is Pandora, the one made to release all the troubles of man.  \"There is no Hope.\" She mumbles.  Unable to contain your curiosity you force the box open to see the inside.  Out rushes Hope.  \"Thank You!\" she cries."
+    morale 3
+
+# event at 52, 26, 0
+at 0 0x6889b
+event for all once
+    message "You come across an old, wrinkled man and know you the poor fool is.  He's Tithonus, the man given eternal life by Zeus at the request of Eos.  However, Eos forgot to ask for eternal youth so he just gets older and more decrepit every year.  Of course she doesn't love him any more.  Wench."
+
+# event at 3, 43, 0
+at 0 0x68b65
+event for all once
+    message "Through the path you see a beautiful Laurel tree.  Demeter tells you that once she was a young woman named Daphne.  She was being pursued by Apollo and did not want his attentions.  Begged me to turn her into a tree so I chose the Laurel.  She's rather happy now in my garden."
+
+# event at 21, 124, 0
+at 0 0x6a1cd
+event for all once
+    message "These are the Sirens, changed into strange creatures by Demeter for not protecting her only daughter Persephone.  Once they were beautiful nymphs, but now they are embittered by what Demeter has done for them."
+
+# monster at 113, 135, 0
+at 0 0x6a2fd
+monster 0 compliant
+    message "Grateful for taking them from this tiny island they empty their pockets into your coffer."
+    gives 563 gold
+
+# monster at 95, 38, 0
+at 0 0x6a3bd
+monster 0 savage never_flees
+    message "This is Typhoeus (and some of his buddies) who were imprisoned here by Zeus.  They have decided to take your ship and sail away to wreak havoc.  It is up to you to stop them."
+
+# event at 113, 136, 0
+at 0 0x6a4b5
+event for all once
+    message "You see some men sitting in the field of flowers, trying to keep a campfire alive.  As you approach one of the men comes forth.  \"Greetings I am Acastus, one of the Argonauts.  We got separated from the rest of the group and are looking for a way off of this little island.  Please take us with you.\""
+
+# event at 139, 55, 0
+at 0 0x6a640
+event for all once
+    message "You come across an old man who lives in the caves.  He introduces himself as Aeolus, the Keeper of the Winds.  He lets them loose when the gods so say.  You chat for a while and he his grateful for your company.  \"Go up the beach a bit and you'll find something nice.  It's yours.\""
+
+# event at 12, 46, 0
+at 0 0x6a7ac
+event for all once
+    message "\"Why thank you for getting rid of those beasts.\" Says a pretty woman wearing earth tones.  \"I hate it when those undead things try to get onto my island.  Since you have helped me I will give you a personal tour.  Come along.\"  She motions for you to follow, and who are you to argue with a  goddess?"
+
+# monster at 31, 92, 0
+at 0 0x6a94c
+monster 1 aggressive never_flees never_grows
+    message "The giant, surprisingly, already looks dead.  Asking him about this he explains, \"I'm Anteaeus, son of Poseidon, invincible so long as I remained in contact with the ground.  Hercules killed me by picking me up and strangling me.  Since I was buried I've been slowly been coming back to life.\" "
+
+# event at 94, 143, 0
+at 0 0x6aafb
+event for all once
+    message "You approach the gate to the underworld and all of the tales come to haunt you.  Bolstering your courage you continue forward, keeping an eye out for the lost souls and horrifying creatures rumored to dwell below."
+
+# event at 25, 112, 0
+at 0 0x6afd3
+event for all once
+    message "You are not sure which way the Ambrosia would be, even if it is truly here.  However, you do see a couple of groups of creatures who look as if they are protection something rather important.  Who knows, maybe it is here."
+
+# event at 15, 107, 0
+at 0 0x6b127
+event for all once
+    message "Rounding the mountains you see a beautiful tree growing not too far off.  The strangest fruit hangs from it's limbs.  This must be the Ambrosia!  You want to hurry, but there is a slight problem, the path is blocked!  No matter, you should be able to easily dispatch these beasts and be on your way."
+    morale 2
+
+# event at 49, 55, 0
+at 0 0x6bd21
+event for all once
+    message "As you approach the sanctuary you realize that this is Helicon Mountain.  This sanctuary is held sacred by the Muses.  You had better be very polite and proper here.  It wouldn't be very nice to upset the Muses."
+
+# town at 111, 106, 0
+at 0 0x6c5f8
+town_events {
+    event "An Intro" day 1 for green humans
+        message "You are Athena, the Goddess of Wisdom.  You are going to prove that you are most definitely the wisest of the Gods and find the Cuirass first.  Not to mention there hasn't been much to do of late.  Maybe you'll have to find some mortals to torture along the way."
+    event "Heroes" day 1 for green humans
+        message "You were able to easily get Erechtheus to help you in this.  After all you did raise him as your own son.  Artemis, the Goddess of the Hunt has happily joined forces with you.  After all, she loves a good chase just as much as you do."
+    event "Medusa" day 4 for green humans
+        message "One of your priestesses has met Poseidon.  You really don't mind, this might give you an edge in the contest.  Their conversation doesn't cover anything of use to you.  That is unfortunate, but irrelevant."
+    event "Transgression" day 6 for green humans
+        message "Enraged you storm about your castle, screaming and kicking over barrels.  How dare they?!  Poseidon and that harlot Medusa committed such disgusting acts - and in your temple!!  The have done such transgressions on your altar and they'll pay for this.  Oh yes, they'll pay."
+    event "Punishment" day 8 for green humans
+        message "The perfect punishment has come to you.  Without warning you greet Medusa.  You can see the fear in her face.  Reaching forth you twist her face and body.  The lower half becomes snakelike and her face so ugly it will turn people to stone!  Her luxurious hair becomes writhing, hissing snakes.  "
+    event "The Gorgons" day 12 for green humans
+        message "Poseidon places Medusa and her sisters on an island.  Gleefully you clap your hands at their despair.  Then the sisters begin to ridicule Medusa.  She turns them to stone.  You decide it would be better if they had to live there and all of them be ugly.  So it happens, and your amusement begins."
+    event "Bath" day 18 for green humans
+        message "Artemis complains to you that all of this traveling around is horrid and dusty.  You tell her about  this wonderful little pond with refreshing waterfall and wonderful flowers.  She takes up your suggestion and goes to take a bath.  Unfortunately a hunter, one of her followers, is a peeping Tom."
+    event "Acteon" day 20 for green humans
+        message "You find out that Artemis turned Acteon, the hunter, into a stag.  Not that bad of a punishment for someone who peeps in on a goddess.  Then you hear the sounds of dogs on a hunt yapping and the sound of a human voice coming from a stag!  Poor Acteon is being attacked by his own dogs!  "
+    event "Careful" day 20 for green humans
+        message "You quickly decide to turn poor Acteon back into his human form.  The dogs are really confused as they find their master instead of a deer.  He's overjoyed about not being shredded.  You tell Artemis to be more careful about bathing.  Men will be men."
+    event "Cherion" day 24 for green humans
+        message "You meet this young Centaur in your travels.  He has natural talent to be a hunter.  Impressed you send him to Artemis to learn hunting from her.  She agrees to take him in as a student, also impressed with his talent.  You'd do it yourself, but you haven't the time."
+    event "Cherion 2" day 26 for green humans
+        message "Artemis teaches Cherion all she can about hunting.  His thirst for knowledge seems endless.  Not knowing what else to do with him you send him over to Apollo.  Apparently he also has a talent for healing.  Apollo is more than happy to have a new student."
+    event "Arachne" day 38 for green humans
+        message "This young proud girl in one of the villages has a great talent for weaving and spinning.  Quietly you go to visit her and take a look at her work.  It's rather good and you're impressed enough to buy some.  Of course you don't tell anyone, because it just wouldn't look good."
+    event "Braggart" day 40 for green humans
+        message "It seems that Arachne can also spin fairy tales as well as cloth.  She's going around saying that she's a better weaver than you!  ha!  Deciding that you have time to teach this little mortal a lesson you show up in her hut again, this time with different intentions."
+    event "Contest" day 40 for green humans
+        message "Arriving in her hut she's bragging to several ladies about how she is better than Athena herself.  \"Well\", you say, \"let us see just how good you are.\"  Blanching only a little the dark-haired woman quickly sets up two looms and you get to work.  When all is done, it is obvious that you are better."
+    event "Arachnid" day 40 for green humans
+        message "Wanting to leave a fitting punishment you say this, \"For all of your spinning I am still the best.  Let you be a reminder to the world that I am the true weaver of the world.\"  Her body begins to shrivel up, become dark and hairy.  You turn her into a spider.  No one will ever question you again."
+    event "Laelaps" day 44 for green humans
+        message "Artemis has this really huge hound named Laelaps.  Since it's getting into trouble by itself she asks if you could watch while she's out adventuring, for you.  Feeling a little guilty you agree to dog-sit.  After all, it's just a dog, right?"
+    event "Bad Dog!" day 50 for green humans
+        message "After the last three days you've decided you're a cat person.  That dog has shredded four sets of curtains, chewed up three of your best slippers, not one alike, and shed everywhere.  Not to mention it got all nervous and peed on the floor, just as you were trying to impress this guy!"
+    event "Out!" day 50 for green humans
+        message "You've tried putting the dog out at nights, but it just wails until you let it in.  That of course keeps you up until then, losing precious beauty sleep.  If you're playing chess he'll thump the table with his tail.  That dog has got to go!  Telling Artemis about all of this, she says, \"He's yours.\""
+    event "Help!" day 54 for green humans
+        message "Artemis has made it clear that she doesn't want him back either.  Nice dog, very friendly, but he wrecks the place in under five minutes.  We're talking clumsy bull in a china shop.  Muttering, you don't have the faintest idea what to do with the dog!  But he most certainly can't stay here!"
+    event "Procris" day 56 for green humans
+        message "Finally!  Artemis arrives and says that she wants to take Laelaps with her.  She's attending a wedding and Procris, the bride, loves dogs.  She'll love Laelaps and he'll be the perfect wedding present.  You quickly hand over the leash and send them on their way.  Peace at last!"
+    event "Pipes" day 66 for green humans
+        message "It's the day after the celebration and you could have sworn that you left your pipes on the table in the Hall, or was it the Conservatory?  Oh, well, they'll turn up sooner or later.  You realize that you shouldn't imbibe so much wine at these shindigs.  Just isn't good in the end."
+    event "Marysas" day 68 for green humans
+        message "Seems that someone found your pipes, a satyr by the name of Marysas.  He was playing his own at the celebration, but must have picked up yours after the party.  He challenged Apollo to a contest and lost.  Seems Apollo reacts worse to challenges than you do.  Shouldn't leave those lying around."
+    event "Orion" day 122 for green humans
+        message "Seems that Apollo is supposed to kill Orion, Poseidon's son.  Poseidon has requested that he not be killed and Apollo has passed the task to Artemis.  She's going to put the image of the Hunter, Orion's favorite activity in the sky.  Not a bad way around all of this."
+    event "Beauty contest" day 88 for green humans
+        message "Aphrodite pops over and explains that they're having a beauty contest.  Seems the mortals are arguing over who's the most beautiful, Aphrodite, Hera or Athena.  Knowing there's something more to this you agree, but don't expect to win, but won't turn down a challenge either."
+    event "Judgement" day 100 for green humans
+        message "You arrive at Troy where this contest is supposed to take place.  Seems some guy named Paris is an expert on the subject.  You figure he's been bribed.  At least he makes a show of it, but in the end chooses Aphrodite.  Hera storms out, all upset and ticked off.  You shrug your shoulders and go home"
+    event "Contests" day 100 for green humans
+        message "Artemis asks why you weren't upset at losing.  You explain, \"First, it's a contest of what you're born with, not a skill that you develop through training and hard work.  Second, it was rigged.  Besides, it was to tick off Hera, and was definitely worth it.  You chuckle over the look on her face."
+    event "Niobe" day 98 for green humans
+        message "Artemis comes to you and requests that she be allowed to speak with Zeus.  Apparently Niobe has been slandering her mother, Leta for only having two children.  You send her on her way and with you blessings."
+    event "Punishment" day 110 for green humans
+        message "The punishment is rather harsh for Niobe, but befitting for a woman who slanders gods.  All of her twelve children are turned to statues, in her garden.  Zeus was the one who came up with the punishment, a rather fitting one you think."
+    event "Artemis" day 72 for green humans
+        message "Artemis has been rather irritable lately.  She turned another hunter who caught her bathing into a toad.  That wasn't so bad.  He'll just live out the remainder of his days catching flies and avoiding water snakes.  Not so bad.  But, she's always grouchy and cranky these days."
+    event "Uh-oh" day 74 for green humans
+        message "A very nice pregnant woman in one of the villages often goes into the forest and hums tunes and sings to her baby.  Artemis gets really annoyed because she chases away all of the deer and other animals to hunt.  Finally fed up Artemis told her to stay out of the forest.  The woman agreed."
+    event "Aesculapius" day 78 for green humans
+        message "The nice woman who sang in the forest had her baby the other day.  She took her son, Aesculapius into the woods to show him it's wonders.  Talking and singing to him she annoyed Artemis.  So annoyed Artemis shot her with an arrow and turned her into a Songbird.  \"Serves her right.\" Artemis muttered."
+    event "To Cherion" day 78 for green humans
+        message "Apollo arrives afterward and stares helplessly at the songbird.  He picks up the boy, whom you realize is his son.  You suggest he brings the boy to Cherion, who could raise him and teach him healing and hunting.  Apollo thinks it's a good idea and does so.  You discipline Artemis for being nasty."
+}
+
+# event at 136, 95, 0
+at 0 0x7006d
+event for all once
+    message "Upon landing you see a beautiful sea nymph walking the beach.  She bids you to join her.  That little inner voice pipes up and whispers, \"Isn't she Calypso, who waylaid Odysseus on his way home?  Don't say that you'll stay!\"  You listen to your own good advice and decline.  Enraged she curses you."
+    luck -3
+
+# monster at 77, 107, 0
+at 0 0x72cd2
+monster 0 aggressive
+    message ""
+    artifact helm_of_chaos
+
+# event at 136, 58, 0
+at 0 0x72ea8
+event for all once
+    message "Approaching the whirlpool you call out to Aeolus who lives on the islands.  You tell him that the gods want you to go to the underground.  He complies, letting loose such winds that you have never seen before.  They create a great whirlpool that will lead to the Underworld."
+
+# monster at 51, 95, 1
+at 0 0x733f1
+monster 0 aggressive
+    message ""
+    gives 10 gems
+
+# monster at 50, 95, 1
+at 0 0x73426
+monster 0 aggressive
+    message ""
+    gives 10 crystal
+
+# monster at 49, 95, 1
+at 0 0x7345b
+monster 0 aggressive
+    message ""
+    gives 10 sulfur
+
+# monster at 48, 95, 1
+at 0 0x73490
+monster 0 aggressive
+    message ""
+    gives 10 mercury
+
+# monster at 52, 95, 1
+at 0 0x734c5
+monster 0 aggressive
+    message ""
+    gives 1000 gold
+
+# event at 54, 96, 1
+at 0 0x73512
+event for all once
+    message "Just ahead you see the pit that Odysseus dug in order to call the spirits of the dead.  He poured milk, honey, wine and water over the area and sprinkled it with white barley.  Only after he slit the throats of a ram and ewe did the spirits of the dead come and answer his questions."
+
+# event at 54, 95, 1
+at 0 0x73680
+event for all once
+    message "It seems that the souls of the dead that Odysseus called never bothered to return from which they came.  Or maybe they couldn't return and aren't happy about spending eternity here."
+
+# event at 57, 101, 1
+at 0 0x73ac4
+event for all once
+    message "You find it strange that such a place should exist in Hades Underworld.  Yet, here within the land of the dead is a beautiful green area twisting between the void of the underworld."
+
+# event at 54, 122, 1
+at 0 0x73bcc
+event for all once
+    message "On a bench nestled in the trees you see a beautiful young woman.  Approaching her she greets you cheerily, telling you that her name is Persephone, Hades wife.  This is her private grove.  You chat with her for a while, dispelling her loneliness.  She grants you permission to explore her grove.  "
+
+# event at 54, 123, 1
+at 0 0x73d54
+event for all once
+    message "Your troops are inspired by the kindness that you have shown such a lonely, and lovely young woman.  "
+    morale 2
+
+# town at 95, 28, 1
+at 0 0x73f25
+town_events {
+    event "Heroes" day 1 for pink humans
+        message "You take a quick stock your loyal followers.  First, there is Erebus, the God of Darkness.  He is always willing to have some fun.  And then there is Rhadamanthus, a judge within your realm.  Since you gave him the post he's willing to take time out of his busy schedule to search for you."
+    event "An Intro" day 1 for pink humans
+        message "Is it not obvious that you are Hades?  You are the God of the Underworld, and have a distinct advantage over the rest of the Gods.  You're better than they are.  Not to mention so distracted by the constant squabbling that occurs.  More than likely they'll quarrel while you look for the Cuirass."
+}
+
+# sign at 70, 97, 1
+at 0 0x742f7
+sign "Unlucky are the souls who are not buried, for Charon will not take them across Lake Cocytus to cross to the other side."
+
+# sign at 128, 23, 1
+at 0 0x743e2
+sign "Welcome to the River Lethe.  Only those who are not yet born or those who are to be reborn should drink from oblivion's waters."
+
+# event at 128, 24, 1
+at 0 0x74475
+event for all once
+    message "As you approach the beach there are hundreds of transparent souls dipping into the waters and drinking deeply from Oblivion.  When they are done their soul suddenly shoots upwards and disappears.  Maybe you shouldn't get too close to the water."
+
+# sign at 103, 32, 1
+at 0 0x74730
+sign "Welcome to the Elysium Fields. "
+
+# event at 105, 31, 1
+at 0 0x7476f
+event for all once
+    message "You see before you a place filled with wonder and beauty.  This must be the Elysium fields.  You can hear the laughter and happy sounds of it's inhabitants.  Children and adults alike play and laugh here, for the rest of eternity."
+
+# sign at 75, 24, 1
+at 0 0x74c2c
+sign "Welcome to the realm of Hades."
+
+# event at 77, 25, 1
+at 0 0x74c5e
+event for all once
+    message "Peeking into the terrifying underworld realm of Hades you are glad that you don't have to spend a long time here.  It's incredibly hot and filled with dangerous lava flows and active volcanoes.  Not to mention some of his pets."
+
+# sign at 82, 140, 1
+at 0 0x74f38
+sign "To reach Hades realm you must pass through the eight horrors of the Underworld."
+
+# event at 65, 58, 1
+at 0 0x757b1
+event for all once
+    message "Following the path you enter the Asphodel Fields.  You know that here lie the souls who cannot pass through the Vale of Mourning.  They are those who died in Childhood, condemned to death on a false charge, and those who kill themselves.  You pity these poor lost souls for the fate they must suffer."
+    morale -2
+
+# event at 65, 62, 1
+at 0 0x75948
+event for all once
+    message "Just ahead you See Cerberus, the three headed dog that is to protect the lands of the undead from those who do not belong.  That would mean you.  You  notice that there are many Cerberus!  It seems that after the embarrassment with Hercules he decided to spawn a few more of himself, just in case."
+
+# event at 65, 57, 1
+at 0 0x75b22
+event for all once
+    message "On the craggy hills you see them sitting there, the souls unable to pass into the Vale.  You see Ajax, a Hero of the Trojan war.  He killed himself from shame after he went mad with jealously because Agamemnon awarded the armor of Achilles to Odysseus.  You decide not tarry here and move along."
+    morale -2
+
+# sign at 65, 52, 1
+at 0 0x75c9c
+sign "This is the Vale of Mourning, where those consumed by unhappy love dwell."
+
+# event at 63, 46, 1
+at 0 0x75d23
+event for all once
+    message "You remember a lost love as you pass through this sad Vale.  It tears at your heart to remember them.  Saddened, you continue on your way.  "
+    luck -2
+
+# event at 70, 33, 1
+at 0 0x76050
+event for all once
+    message "Finally!  You are out of the depressing Vale.  Just ahead you see a group of men and women milling about, chatting casually.  Off to one side you see another group sparring with each other.  Curiously you get close to take a look.  What does the sign say this area is?"
+
+# sign at 71, 32, 1
+at 0 0x761af
+sign "Here rest those famous in war."
+
+# monster at 66, 30, 1
+at 0 0x761e1
+monster 0 aggressive
+    message "As you approach the group of men you realize that the one in the center is Jason!  The men standing around him the Argonauts.  Awed by the presence of such great warriors you pause a moment before approaching."
+
+# sign at 68, 27, 1
+at 0 0x762e7
+sign "---> Palace of Hades\n---> Elysium Fields\n<--- Tartarus"
+
+# monster at 72, 31, 1
+at 0 0x7633d
+monster 0 compliant
+    message "\"Greetings, traveler.  My name is Hector.  I was a Trojan Prince killed at the battle of Troy by Achilles.  Me and my men will join you so we can defeat him and his rabble.\""
+
+# monster at 73, 32, 1
+at 0 0x76437
+monster 10 savage never_flees
+    message "\"Hello there!\" Calls a cheery fellow.  \"Are you interested in sparring with me?  Well, us anyway.  Seems I've made friends down here.  We've been sparring with each other for a while, but someone new would be great.\"  You think about it and agree.  \"Great!  Mine name is Achilles.  Let's fight!\""
+    artifact dead_mans_boots
+
+# artifact at 74, 32, 1
+at 0 0x7659f
+artifact
+    message "Upon defeating Achilles and his men you come across this little item he had been hiding back here.  Hector is extremely grateful towards you and thanks you many times over for allowing him revenge on Achilles."
+    guards none
+
+# event at 28, 26, 1
+at 0 0x76c25
+event for all once
+    message "You have made it to Tartarus.  It has been a long and arduous journey, but you are now here.  This is where the damned souls are kept in their eternal hell.  They wail endlessly, tortured and twisted.  You know these hideous souls will stop at nothing to devour you."
+
+# monster at 64, 28, 1
+at 0 0x7758f
+monster 1 compliant
+    message "\"Hello there.  My name is Sarpedon, yet another soldier in the Trojan war.  Before that I was King of Lycia in Asia Minor.  My father is Zeus and Europa.  I...\"  You tune him out realizing that he's probably another lonely soldier looking for one last glorious battle to fight."
+
+# monster at 105, 30, 1
+at 0 0x78138
+monster 500 savage
+    message "These are the guardians to the Elysium Fields.  They keep out those who do not belong here.  However, it's been such a long time since anyone hasn't been down here that they're way out of practice, but they'll put up a good fight.  After all you can't die twice. "
+
+# monster at 107, 25, 1
+at 0 0x78274
+monster 0 aggressive
+    message "You come across of men who are reenacting the great Trojan war.  Seems that's all the men down here can think of.  But then again, that was what most of them were doing right when they were killed.  "
+
+# monster at 110, 29, 1
+at 0 0x7837c
+monster 0 aggressive
+    message "A group of squabbling men draw your attention.  These are all of the dead zealous monks who have come here to discuss theology and other such high ideas.  What else would they do with eternity?"
+
+# monster at 113, 21, 1
+at 0 0x78472
+monster 0 friendly
+    message "This seems to be the Centaur area.  These Centaur are romping about the fields and enjoying a dip in the lake.  When you pass through the forest they stop to chat with you."
+
+# monster at 122, 21, 1
+at 0 0x78553
+monster 0 aggressive
+    message "Here frolic the dwarves of the Elysium Fields.  Men, women and children roll about enjoying themselves.  Upon seeing intruders into their eternal happiness the men form up quickly and decide what to do with you."
+
+# monster at 130, 22, 1
+at 0 0x78670
+monster 0 savage never_flees
+    message "Seems as if a group has gotten together for an archery contest.  They ask if you want to join.  Upon declining they decide to use you for target practice."
+
+# event at 112, 32, 1
+at 0 0x7874b
+event for all once
+    message "Like she always did, your mother sneaks up on you and begins to lecture you about washing behind your ears, and eating right.  You listen to her for about an hour then your dad rescues you.  Luckily they leave before she goes into more personal issues.  The men snicker behind your back for days."
+    morale -1
+
+# monster at 121, 25, 1
+at 0 0x788c6
+monster 0 aggressive
+    message "It seems horses get to come along with their masters when they die in battle together.  The group of champions are practicing with lances.  You decide it would be fun to join in."
+
+# sign at 76, 119, 1
+at 0 0x78b8d
+sign "Ahead lies the Tree from which False Dreams cling."
+
+# event at 73, 117, 1
+at 0 0x78bd3
+event for all once
+    message "Not believing the sign you decided to see if you true dreams were clinging to this tree as well.  After dreaming of great wealth you realize you should have believed the sign.  For now your dreams of wealth are gone, and so is some of your precious items!"
+    gives -5 gems, -1000 gold
+
+# monster at 65, 92, 1
+at 0 0x78f9b
+monster 0 aggressive never_flees
+    message "You are beset by the Erinys, the revered goddesses who punish the departed for crimes they had not yet atoned for.  Nothing escapes their sharp eyes as they follow evil-doers with speed and fury, permitting no rest.  You wonder if they know about that little incident a while back..."
+
+# monster at 47, 15, 1
+at 0 0x790f7
+monster 150 savage never_flees
+    message "You come across three hags with only one eye and one tooth.  They squabble and fight between themselves.  You tell them to move aside and let you pass, but they cackle with glee. \" Set upon them the Wyverns! We'll boil them for soup!\"  Out of nowhere come wyverns, savagely attacking."
+
+# event at 46, 15, 1
+at 0 0x79248
+event for all once
+    message "After defeating the hags' Wyverns you quickly slaughter them.  Passing by their dead carcasses one of your men notes the eye.  It doesn't seem to be a human eye after all, but a dragon eye.  You examine it and stuff it in your pocket.  It could have some sort of magic to it after all."
+    artifacts quiet_eye_of_the_dragon
+
+# monster at 64, 19, 1
+at 0 0x793e3
+monster 0 savage never_flees
+    message "You recognize this creature, he is Typhon the father of fierce and destructive winds.  It seems he is another creature imprisoned by Zeus.  He says, \"If I destroy you then I can go free.  Come my friends! Let us join together and free ourselves.  Many more of his kind band together and attack you."
+    artifact tome_of_air_magic
+
+# event at 4, 15, 1
+at 0 0x79542
+event for all once
+    message "Carefully you step around a tortured man who lies on the ground.  He is Tityos, who offered violence to Leto.  In punishment he is to spend eternity stretched on the ground as two vultures perpetually eat his liver."
+    morale -1
+
+# event at 17, 24, 1
+at 0 0x7966c
+event for all once
+    message "You stop at a nearby lake to get a quick drink of water.  You notice that a man is there, unable to bend his head enough to drink from the lake or reach high enough to eat the fruit that dangles just above his head.  You decide it's best to leave Tantalus to his torture and hurry along your way."
+    morale -1
+
+# event at 24, 26, 1
+at 0 0x797e7
+event for all once
+    message "You come across a tortured soul here, not an uncommon sight in these parts.  He is Sisyphus the once evil king of Corinth.  Now he is condemned to roll a hug boulder uphill, but it always rolls back downhill before he reaches the top.  You quickly pass by before it rolls back and crushes you."
+    morale -1
+
+# event at 49, 126, 1
+at 0 0x7995f
+event for all once
+    message "Idly sitting by the fountain you see a woman.  She introduces herself as Styx.  You can tell that she is a nymph, and quite beautiful.  You remember that she helped Zeus defeat the Titans.  As a reward she is allowed to wander about as she pleases.  She and Persephone have become friends since then."
+
+# event at 138, 136, 1
+at 0 0x7a2c9
+event for all once
+    message "You enter into the dark Labyrinth and realize that other inhabitants have also moved in.  Looks like the Minotaur hasn't been lonely.  You hope that this trip is worth it."
+
+# monster at 96, 105, 1
+at 0 0x7a897
+monster 0 savage never_flees
+    message "Finally!  You found the Minotaur, and well some of his friends.  He instantly begins to attack you."
+
+# event at 94, 104, 1
+at 0 0x7a957
+event for all once
+    message "You see a woman sitting in what passes for a chair.  She leaps up, and gives you a hug.  \"Thank you for saving me!  Take all that you can carry.  Just take me away from here.\"  You agree to take Pasiphae away from here, to someplace safe.  She gives you a Helm in gratitude."
+    artifacts helm_of_heavenly_enlightenment
+
+# monster at 0, 14, 1
+at 0 0x7aad5
+monster 0 savage never_flees
+    message "\"So you have come to take the Titan's Cuirass from me?  Good luck you little weakling!  Bwhahahahahahahaha!\""
+    artifact titans_cuirass
+
+# event at 29, 25, 1
+at 0 0x7aeb2
+event for all once
+    message "Hypnos, the son of Night greets you as you enter Tartarus.  He gives you and your troops refreshing rest and alleviates your pain.  In order to help you along your way he gives you a present.  Thanking him you continue on your way."
+    morale 3
+    artifacts vial_of_lifeblood
+
+# event at 4, 19, 1
+at 0 0x7aff9
+event for all once
+    message "You pass by a man who has been tied to a revolving wheel of fire.  You remember hearing a story about the King of Lapithae, Ixion, who was very wicked and evil.  The gods punished him forever in Tartarus.  You had assumed this was a tale your mom used to make you behave.  Aren't you glad you did?"
+
+# event at 70, 12, 1
+at 0 0x7b1ba
+event for all once
+    message "You see a man bound to the chair.  There is an inscription.  \"Here sits Peirithous so he cannot carry off any other women.\"  You know that he helped Theseus carry off the Amazon Antiope and later Helen.  He must have tried for Persephone for Hades to get so upset.  Idiot."
+
+# event at 65, 63, 1
+at 0 0x7b425
+event for all
+    message "Charon tells you, \"I will accept my fee on the other bank when I bring you back across.  Until then I will wait for you here.\""
+
+# event at 48, 131, 1
+at 0 0x7b4f6
+event for all once
+    message "Upon landing you meet a sad young woman.  Seeing that she is very lonely you chat with her a while.  She tells you that she is Persephone, Hades wife.  She grants you permission to explore her personal grove, as it is the only living area in the Underworld."
+
+# event at 65, 90, 1
+at 0 0x7b656
+event for all computers
+    message "Charon the ferryman now demands his fee for taking you across Lake Cocytus.  He stretches out his bony hand and accepts the gold piece that you hand him.  He climbs back into his boat, waiting patiently."
+    gives -1 gold
+
+# seer's hut at 99, 36, 1
+at 0 0x7ce18
+seer
+    wants artifacts dead_mans_boots
+    reward experience 1000
+
+# event at 80, 141, 1
+at 0 0x7e43d
+event for all once
+    message "You enter into the land of the dead and  wonder why Aeneas took this route.  It's barren and desolate, filled with horrors beyond imagining.  Now you are beginning to wonder why you entered into this lifeless void.  Surrounding the narrow path is nothingness.  Your troops are not happy about this."
+    morale -3
+
+at 0 0x7e66e
+timed_events {
+    event "Anthesteria" day 32 for all humans
+        message "Hurray!  It is Anthesteria, the Celebration of Spring.  The long winter is over, Persephone has returned from the underworld, to enter into the sunlight with her mother Demeter.  Demeter has released her icy grip on the world and let all things grow again.  What a wonderful time!"
+    event "Party" day 32 for all humans
+        message "Time to Paaarty!  In celebration of Spring everyone cuts loose.  Even Hera lets her hair down.  Everyone drinks deeply and eats well.  Peasants and craftsmen make merry all day long.  You enjoy the parties and contests, just living it up well into the night."
+    event "Hangover" day 34 for all humans
+        message "Well, you're paying for last night's parties.  Your head feels like it's going to explode and the last thing you remember was praying to stop turning your stomach inside out.  The cats walk far too heavily and you swear the dead are making the loudest racket you've ever heard."
+    event "Aphrodisia" day 64 for all humans
+        message "Aphrodisia is the celebration of Aphrodite, or more specifically of love.  It is celebrated across Greece, by people of all walks of life.  Even you, a god celebrates today by spending it with your loved ones.  You buy your significant other a nice present, plan a romantic dinner & enjoy the night."
+    event "Bacchanalia" day 88 for all humans
+        message "This is the celebration of Wine and Song, Bacchanalia in honor of Bacchus who brings such wonderful things.  Singing contests, ballads, poetry, and plenty of drink go around today.  Many people spend the day eating and enjoying wine-tasting contests.  "
+    event "Bacchanalia2" day 88 for all humans
+        message "That evening you relax with your troops, drinking as much wine as you can consume and singing until your throat is sore.  No one cares if anyone can sing well or off-key.  It's a night for parties and friends, a good night to be alive and well."
+    event "Ow." day 90 for all humans
+        message "You're paying for last night.  When will you ever learn that wine gives you a headache?  People are in a good mood, despite the abundance of hangovers.  At least you were smart enough to drink lots of water and avoid the worst of it.  Can't wait until next year."
+}

@@ -5,29 +5,24 @@
 #include <string>
 
 #include "gameversion.h"
-#include "va.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TBlackBox;
 
-class TBlackBoxPropsGeneralPage : public CPropertyPage {
+class TBlackBoxPropsGeneralPage : public dialogs::Page {
 public:
     TBlackBoxPropsGeneralPage(TBlackBox* pBlackBox, EGameVersion mapVersion);
-    virtual ~TBlackBoxPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    std::string getMessage() const { return std::string(_m_message); }
+    std::string getMessage() const { return _m_message; }
 
     enum { IDD = IDD_BLACK_BOX_PROPS_GENERAL };
-    CEdit _m_messageEdit;
-    CString _m_message;
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_message;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TBlackBox* _m_pBlackBox;

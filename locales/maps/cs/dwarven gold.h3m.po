@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven gold.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:039310b4da43746a"
+msgstr "Trpasličí zlato"
+
+msgctxt "map.description"
+msgid "fnv:51ad5074a99a34b9"
+msgstr "Krajinu ovládla šílená touha po trpasličím zlatě. Stalo se to tehdy, když proslavený trpasličí zlatokop Invis Smythers objevil bohatou zlatou žílu o hodnotě 75 000 zlatých. Místní vládci nechtějí zůstat pozadu. První vládce, který shromáždí 75 000 zlatých, se stane vítězem."
+
+msgctxt "rumour.1"
+msgid "fnv:6a3948a344ad3707"
+msgstr "Povídá se, že někde se nachází zlatá žíla, ve které je zlato o hodnotě 50 000 zlatých."
+
+msgctxt "rumour.2"
+msgid "fnv:30b132412d329bb0"
+msgstr "Trpaslíci mají v podzemí ukrytý poklad, který má cenu víc než 150 000 zlatých."
+
+msgctxt "object.22.18.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.28.13.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.8.2.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.9.16.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.18.21.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.32.3.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Když trpaslíci zaútočili, stačil sis všimnout, že mají kapsy plné zlata."
+
+msgctxt "object.28.33.1.event.message"
+msgid "fnv:e8a49ba8bf4a202c"
+msgstr "Před tebou se objevil \"zlatožrout\" a sežral ti tvůj pytlík se zlatem."
+
+msgctxt "object.13.16.1.sign.text"
+msgid "fnv:caa24fa068251fbf"
+msgstr "Trpasličí poklad.  Vstup zakázán!"
+
+msgctxt "object.16.35.1.resource.message"
+msgid "fnv:da91a81ab5c682ec"
+msgstr "Tuto hromadu zlata hlídají oči zla. Budeš s nimi o zlato bojovat?"
+
+msgctxt "object.11.34.1.event.message"
+msgid "fnv:3b7fd3740990b37a"
+msgstr "Při náhlém podzemním otřesu byla zavalena část tvých oddílů. Musel jsi najmout skupinu trpasličích horníků, aby je vysvobodili. Zadarmo to však neudělali."
+
+msgctxt "object.29.5.1.event.message"
+msgid "fnv:69311942aee50f8b"
+msgstr "Před tebou se objevil \"zlatožrout\" a sežral ti tvůj pytlík se zlatem."
+
+msgctxt "object.14.7.1.event.message"
+msgid "fnv:75f4be6980d2d406"
+msgstr "Na konci sluje jsi zahlédl zlatý třpyt."
+
+msgctxt "object.34.33.1.resource.message"
+msgid "fnv:03ac44172e7e768e"
+msgstr "U hromady zlata se náhle objevila skupina trpaslíků a varuje tě, že je to jejich zlato. Hromada zlata je však příliš lákavá. Budeš s nimi o zlato bojovat?"
+
+msgctxt "object.3.14.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Obklopili tě trpaslíci a útočí."
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Obklopili tě trpaslíci a útočí."
+
+msgctxt "object.8.9.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "U hromady zlata se náhle objevila skupina trpaslíků a varuje tě, že je to jejich zlato. Hromada zlata je však příliš lákavá. Budeš s nimi o zlato bojovat?"
+
+msgctxt "object.10.16.1.monster.message"
+msgid "fnv:51060dab4fdf20ef"
+msgstr "Valí se na tebe armáda trpaslíků, aby ochránili svůj poklad."
+
+msgctxt "object.34.6.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "U hromady zlata se náhle objevila skupina trpaslíků a varuje tě, že je to jejich zlato. Hromada zlata je však příliš lákavá. Budeš s nimi o zlato bojovat?"
+
+msgctxt "event.1.message"
+msgid "fnv:f3a90ba0b080f587"
+msgstr "Krajinu ovládla zlatá horečka, když v podzemních zlatých dolech byly objeveny výnosné zlaté žíly. Zvědové ti ohlásili, že trpaslíci budou své zlato chránit všemi prostředky. Měj se na pozoru."
+
+msgctxt "event.2.message"
+msgid "fnv:551d02edbae82d8a"
+msgstr "Oblast zaplavili chudí zlatokopové. Dal jsi jim nějaké zlato, aby šli pro tebe hledat nová naleziště zlata."
+
+msgctxt "event.3.message"
+msgid "fnv:113e96c0b6880a4b"
+msgstr "Do tvých skladišť pronikl nějaký druh \"zlatožrouta\" a dal si menší svačinu z tvých zásob zlata. Prokletá nestvůra! Nadělal ti ve skladu pěkný nepořádek. Tví bojovníci budou muset celé odpoledne uklízet, aby to tam dali do pořádku."

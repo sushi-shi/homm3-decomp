@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dawn of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e3564d98c45cf92"
+msgstr "Aube de Guerre"
+
+msgctxt "map.description"
+msgid "fnv:19af86446706d0f0"
+msgstr "Les rumeurs disent que les barbares se préparent à entrer en guerre depuis quelques temps. Aujourd'hui semble être la date qu'ils attendaient. Ils ont lancé des attaques sur les cités et les conflits éclatent un peu partout. C'est à vous, désormais, qu'incombe la responsabilité de ramener le calme."
+
+msgctxt "object.0.1.0.event.message"
+msgid "fnv:df4347f2adcac92c"
+msgstr "Lors que marchez à travers la forêt, vous passez près d'un squelette à moitié enterré. Pensant qu'il serait fort inconvenant de le laisser avec une telle sépulture, vous entreprenez de lui creuser une tombe décente. Ceci fait, pendant le transfert du squelette, vous remarquez qu'il a été enterré avec une magnifique épée. Vous décidez de la garder et de l'utiliser en l'honneur des générations de combattants qui ont dû la porter avant vous."
+
+msgctxt "event.1.message"
+msgid "fnv:b4312416d6b05e61"
+msgstr "Les rumeurs disent que les barbares se préparent à entrer en guerre depuis quelques temps. Quelques jours plus tôt, ils ont déclenché leur plan de conquête. Ce faisant, ils ont conduit la contrée dans une guerre générale. Il est désormais de votre devoir de mettre tout ce beau monde au pas."

@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: battle of the sexes allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:8f1d63776c6a1890"
+msgstr "Guerre des sexes (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:2ff0aa04996ac418"
+msgstr "Pendant des siècles, les hommes et les femmes ont vécu dans des mondes différents. Aujourd'hui ils vivent dans des châteaux séparés, rivalisant ouvertement dans une guerre qui a commencé il y a des décennies. Les femmes ont les Bannières Rouge et Verte, les hommes les Bannières Bleue et Brune."
+
+msgctxt "object.103.6.0.seer.proposal"
+msgid "fnv:df626f64e154dacd"
+msgstr "Si vous nous donnez 10 Mercure, Soufre, Cristaux et Gemmes pour nourrir nos familles pendant que nous serons absents, nous nous joindrons à vous pour rendre ces idiotes soumises !"
+
+msgctxt "object.103.6.0.seer.progress"
+msgid "fnv:36cdeaa60602de2d"
+msgstr "Désolé, copain, notre prix ne baissera pas. On n'est pas donné, vous voyez. \r"
+
+msgctxt "object.103.6.0.seer.completion"
+msgid "fnv:543160263e9127f9"
+msgstr "Génial ! Maintenant nous sommes sûrs que nos familles seront prises en charge et pouvons aller botter les fesses de ces femelles !"
+
+msgctxt "object.100.76.0.seer.proposal"
+msgid "fnv:add3a04ed20113c7"
+msgstr "Ces vieilles Sorcières nous ont volé des affaires et nous ont conduit hors de notre maison. Si vous voulez donner une leçon à ses harpies, nous nous rallierons à vous."
+
+msgctxt "object.100.76.0.seer.progress"
+msgid "fnv:a429904fbc48cbdf"
+msgstr "Elles sont encore là. Impossible d'avoir la paix avec ces enquiquineuses qui s'agitent tout le temps."
+
+msgctxt "object.100.76.0.seer.completion"
+msgid "fnv:641c7d4264154c34"
+msgstr "Génial ! Ces vieilles Sorcières sont enfin parties. Bon débarras. Voulez-vous toujours notre aide ?"
+
+msgctxt "object.28.2.0.seer.proposal"
+msgid "fnv:76bab7f7f8ae181e"
+msgstr "Prouvez que vous êtes une bonne guerrière et nous rallierons votre cause. Allez chercher la Médaille du Courage chez ces spadassins minables à l'ouest."
+
+msgctxt "object.28.2.0.seer.progress"
+msgid "fnv:6ed9ee8191de306f"
+msgstr "Vous n'êtes pas encore une bonne guerrière. Ne revenez pas tant que vous n'en êtes pas une."
+
+msgctxt "object.28.2.0.seer.completion"
+msgid "fnv:443f017e6230442c"
+msgstr "Maintenant vous êtes une bonne guerrière. Nous rallierons votre cause si vous nous acceptez."
+
+msgctxt "object.8.89.0.seer.proposal"
+msgid "fnv:e152cfcb9fc124bd"
+msgstr "Il y a des Ogres barbares au nord. Ils ont envahi la zone près du Séquoia. Si vous parvenez à vous débarrasser d'eux, nous rallierons votre cause, car cela prouvera que vous êtes vraiment une femme indépendante. "
+
+msgctxt "object.8.89.0.seer.progress"
+msgid "fnv:80a871a0b90d9f65"
+msgstr "Vous n'avez pas encore prouvé que vous étiez une vraie femme."
+
+msgctxt "object.8.89.0.seer.completion"
+msgid "fnv:3f013812757e3d0c"
+msgstr "Vous vous êtes débarrassé de ces hommes répugnants, voulez-vous que nous rejoignions vos rangs maintenant ?"
+
+msgctxt "event.1.message"
+msgid "fnv:5df6d3270a0626c9"
+msgstr "Pendant des siècles, chaque société était consciente que les femmes sont bien supérieures aux hommes dans tous les domaines. Les femmes sont chargées d'élever les enfants et de ramener presque toutes les vivres. Les hommes se vantent de ramener le dîner à la maison, mais ils attrapent rarement quelque chose et passent la majeure partie de leur temps à affirmer combien ils sont grands et forts. En gros, ils n'effectuent aucun véritable travail et ne sont que des gros fainéants. Il est temps de leur montrer que les femmes peuvent les battre même dans l'art de la guerre : la seule chose pour laquelle ils soutiennent être meilleurs que les femmes."
+
+msgctxt "event.2.message"
+msgid "fnv:f34538b5a0d9600e"
+msgstr "Les femmes sont devenues trop arrogantes. Elles essaient de sortir de la cuisine et veulent être égales aux hommes. Elles pensent qu'elles peuvent se passer de nous ! Quelle blague ! Elles ne pourraient pas vivre trois jours sans notre présence. Qui ramènera le dîner à la maison ? Qui tuera les araignées et autres insectes dégoûtants ? Elles craqueront au bout de quelques jours, mais cette guerre prouvera une fois pour toutes que les hommes leur sont bien supérieurs."
+
+msgctxt "event.3.message"
+msgid "fnv:6769c39efe060517"
+msgstr "La vie est agréable sans femmes aux alentours. C'est vraiment calme lorsque personne n'est là pour vous crier dans les oreilles constamment. Vous avez pu dormir jusqu'à midi et rester debout toute la nuit avec vos copains. Personne ne vous a forcé à ramasser vos affaires derrière vous, à sortir la poubelle ou à vous laver. Jusqu'ici, c'est génial. Peut-être que toute cette guerre n'était pas une mauvaise idée après tout."
+
+msgctxt "event.4.message"
+msgid "fnv:a28dc2b9c1e779ca"
+msgstr "L'indépendance est une chose formidable. Jusqu'à maintenant vous avez pu donner aux lieux l'aspect que vous vouliez. Toutes les horreurs dont elle avait parsemé la maison ont été écrabouillées contre le mur extérieur, et les babioles roses sont dans la poubelle. Les étranges sous-vêtements qui séchaient sur le fil ont été jetés, et l'odeur douceâtre de la fleur mauve dont le nom vous est complètement inconnu a été remplacée par une odeur corporelle musquée. La vie n'a jamais été aussi belle et pour rien au monde vous ne souhaitez le retour de cette idiote babillarde dans votre maison."
+
+msgctxt "event.5.message"
+msgid "fnv:e294f5d5967296c6"
+msgstr "Ce matin, vous avez pu vous entraîner pour le concours de rots. La dernière fois, ils vous avaient déclaré champion. Mais après ça, la sorcière ne vous a plus laissé roter et vous avez donc perdu la main. Qu'importe ! Après quelques bières vraiment gazeuses et quelques jours d'entraînement intensif, vous ramènerez le Prix du Meilleur Rot à la maison."
+
+msgctxt "event.6.message"
+msgid "fnv:6497d0261269afdd"
+msgstr "Cherchant quelque chose de propre à vous mettre, vous trouvez ses réserves de produits de beauté. Vous n'avez jamais vraiment compris pourquoi elle s'embête avec cette camelote ; cela ne lui a jamais rien apporté. Sans parler des nuits où elle vous forçait à coucher sur le divan à chaque fois que vous éclatiez de rire en la voyant porter ce masque à la crème verte. Cela vous donne une idée, qui pourrait bien rendre utile toute cette pacotille."
+
+msgctxt "event.7.message"
+msgid "fnv:a7309c07a30886da"
+msgstr "J'ai finalement trouvé une utilisation à chacune de ses babioles qui traînaient. Le truc vert a été utilisé comme enduit pour faire tenir des briques (un des Barbares a réussi à enfoncer légèrement le mur rien qu'avec son front. Il est trop cool). La cire pour épilation fait une excellente colle pour poignées, empêchant le bois de craquer à cause de la sécheresse, et le truc gras huile plutôt bien toutes les parties grinçantes de votre armoire. Pour une raison ou une autre, les chevaux ont aimé que vous leur étendiez la substance rose puante sur leurs arrière-trains, mais l'odeur est vraiment écœurante alors vous n'avez pas recommencé."
+
+msgctxt "event.8.message"
+msgid "fnv:6c3974b664445506"
+msgstr "Un mot est arrivé aujourd'hui, accompagné d'un paquet. Espérant qu'il s'agit de biscuits faits maison par maman, vous êtes très déçu lorsque vous découvrez que cela vient de la sorcière. Le mot dit : \"Voilà tes frusques dégoûtantes. J'ai brûlé les autres affaires parce qu'elles étaient pleines de puces. Prend un bain s'il te plaît. Je peux sentir ton odeur d'ici.\" Vous mettant dans une colère folle, vous déblatérez des jurons orduriers pendant un moment puis finalement ouvrez le colis. L'odeur nauséabonde de mycose plantaire vous fait vomir, ajoutant de curieuses couleurs et odeurs à vos chaussettes déjà chargées. Vous brûlez tout dehors. Reniflant vos aisselles, vous décidez qu'il est temps de prendre votre bain mensuel."
+
+msgctxt "event.9.message"
+msgid "fnv:a00d2b78791d41f0"
+msgstr "Souhaitant prendre votre revanche, vous lui renvoyez tous ses objets cassés et ses bouteilles à moitié vide de truc à l'eau de rose, accompagnés d'une note : \"Voici ton bric-à-brac. Comme ça ne vaut rien, je l'ai juste jeté dans la boîte. Dis-moi où est-ce que je peux trouver de cet excellent enduit. Il est vraiment efficace.\" Souriant d'une oreille à l'autre, vous envoyez le pauvre coursier."
+
+msgctxt "event.10.message"
+msgid "fnv:7ff37c233bc23ef7"
+msgstr "Sa réponse est plutôt rapide, ce qui est inhabituel. Elle ne mettait jamais longtemps avant de vous insulter mais était toujours lente à la détente. Le mot dit : \"Je viens d'utiliser les saletés entre tes orteils comme enduit. Tu en produis assez pour recouvrir le château entier.\" Vous jetez le mot au feu avec colère. Vous êtes à peu près sûr qu'elle vous insulte mais examinez quand même le mortier, au cas où."
+
+msgctxt "event.11.message"
+msgid "fnv:02cfa3b577fdd7ed"
+msgstr "Une mise en demeure est arrivée aujourd'hui, en même temps qu'un huissier. Vous avez oublié de payer la pension alimentaire le mois dernier et vos parents sont vraiment furieux contre vous. Ce sont eux qui s'occupent des enfants pendant cette dispute et vous êtes supposé payer la pension alimentaire chaque mois ! Maintenant vous devez raquer plein de fric pour empêcher l'huissier de finir son sale boulot."
+
+msgctxt "event.12.message"
+msgid "fnv:e5bc970c6020a08d"
+msgstr "Vous avez encore oublié d'envoyer la pension alimentaire et depuis le mois dernier, vous avez décidé qu'il valait mieux donner carrément l'argent une fois par mois."
+
+msgctxt "event.13.message"
+msgid "fnv:ff103a2efdb6a6c4"
+msgstr "Cela a été une semaine de luxe. Les lieux sont propres, vraiment propres. Il n'y a personne qui laisse tout traîner, personne ne laisse de chaussettes puantes et des slips sales partout. Sans hommes autour de vous, vous pouvez savourer un dîner paisible, lire un livre, écouter de la musique et profiter de la vie sans avoir à sentir les odeurs toxiques qu'ils dégagent régulièrement. Ceci constitue le meilleur tournant de votre vie, et avec un peu de chance ils seront bientôt soumis par la force et vous pourrez continuer à apprécier les petits plaisirs de la vie."
+
+msgctxt "event.14.message"
+msgid "fnv:203b73e86ebc9362"
+msgstr "N'ayant plus à attendre la venue d'un gros bébé vous donne plus de temps pour vous intéresser à autre chose. Les classes de méditation se passent bien et vous explorez votre moi intérieur brillamment. Il semble que vous êtes une bonne plongeuse car le plongeoir de 10 mètres ne vous fait pas peur et vous réussissez même des flips arrières. Vous espérez apprendre à réaliser des triples flips avec twist et montez rapidement au plongeoir de 15 mètres."
+
+msgctxt "event.15.message"
+msgid "fnv:d6e9a6af99c781d7"
+msgstr "La chambre d'amis est restée en chantier depuis quelques temps et vous devez vraiment terminer les travaux. Malheureusement, vous n'avez jamais été très douée avec un mètre : vous semblez toujours surévaluer l'espace, ce qui pourrait vous poser des problèmes pendant les travaux. Alors vous achetez plusieurs mètres pour connaître les mesures exactes. Avant de commencer, vous commandez trois livres sur la décoration, vous vous asseyez et les lisez."
+
+msgctxt "event.16.message"
+msgid "fnv:d5771e80e783cabc"
+msgstr "La chambre d'amis devra attendre la semaine prochaine. Vous devez payer la pension alimentaire. Vous réglez ce problème en vitesse et passez une bonne partie de la journée avec les enfants. Vous emmenez Onya et Thallan faire une longue promenade, à la piscine et faire un pique-nique. Ils vous posent des questions sur les combats, et vous leur décrivez comment vous êtes venu à bout de monstres malfaisants et avez gagné de glorieuses batailles. Bien sûr, tous les détails sanglants sont omis. Ils n'ont que douze et dix ans, et cela ne convient pas aux enfants de leurs âges."
+
+msgctxt "event.17.message"
+msgid "fnv:748320560ce873dc"
+msgstr "Vous vous êtes remise à décorer la chambre d'amis et vous avez découvert pourquoi vous aviez toujours des difficultés avec les maths. Votre ex a essayé de vous convaincre que \"ça\" faisait 23 centimètres."
+
+msgctxt "event.18.message"
+msgid "fnv:e92c5494052e59b9"
+msgstr "Beurk, cet homme dégoûtant a laissé son linge sale ici. Et il a des puces ! Depuis que vous avez déménagé, il n'a pas pris de bain, même pas son bain parasiticide mensuel ! C'est dégoûtant. Vous ramassez les vêtements et les brûlez tous, vous débarrassant ainsi de toutes les puces. Puis il vous vient une idée. Vous emballez ses chaussettes dans une enveloppe en papier kraft accompagnée d'un mot et vous l'envoyez. Qu'il s'occupe de sa puanteur !"
+
+msgctxt "event.19.message"
+msgid "fnv:14f1516f3af8fff7"
+msgstr "Un paquet arrive de sa part : ce sont des bouteilles cassées et des bibelots. Vous êtes sur le point de vous énerver lorsque vous vous rendez comte que depuis qu'il est parti, ses ronflements n'ont pas tenu éveillé ni vous, ni personne. Aujourd'hui, les valises sous vos yeux ont disparu, et vous avez gagné dix ans rien qu'en passant une bonne nuit de sommeil. Haussant les épaules, vous jetez cette ancienne partie de vous-même dans la poubelle. Vous devriez lui envoyer vos remerciements."
+
+msgctxt "event.20.message"
+msgid "fnv:28b174d2b04f6ac7"
+msgstr "Vous lui envoyez effectivement un mot, mais pas de remerciements. Comme enduit, il n'a qu'à utiliser les cochonneries entre ses orteils. Cela a toujours marché jadis. Bien sûr, vous omettez le détail sur les feuilles de menthe et les aiguilles de pin pour se débarrasser de l'odeur nauséabonde."
+
+msgctxt "event.21.message"
+msgid "fnv:80e66175fa392772"
+msgstr "Maintenant que la guerre bat son plein, vous n'avez plus beaucoup le temps de voir les enfants. Vous envoyez l'argent et leur achetez un petit cadeau à chacun, ainsi qu'un mot disant combien ils vous manquent. Vous espérez que cette guerre va bientôt finir pour que vous puissiez vous consacrer de nouveau aux choses importantes de la vie."
+
+msgctxt "event.22.message"
+msgid "fnv:89545dafab72e4e1"
+msgstr "Il semble que la sorcière avait raison. Elle a vraiment utilisé les saletés entre vos orteils comme mortier. Alors vous récupérez la crasse existant entre les orteils de tous les hommes et commencer à mélanger l'enduit. Au bout d'une heure, lorsque c'est le moment de chauffer le tout, ça commence vraiment à empester. Puis la puanteur est telle que vous manquez de vous évanouir. Un des gars verse une grande quantité d'hydromel dans le mélange, et l'odeur commence à se dissiper. Cette femme a du perdre son odorat parce que ça pue vraiment ! Mais ça marche."
+
+msgctxt "event.23.message"
+msgid "fnv:3b89ae53d2c9fe26"
+msgstr "Vous entendez parler du nuage de puanteur qu'il crée et riez de bon cœur. L'imbécile utilise de l'hydromel pour atténuer l'odeur, mais ça ne fait que la diluer, créant un mélange plus liquide. Le château entier va s'écrouler tout autour de lui ! Cela va être encore plus comique que lorsqu'il avait mis quatre jours pour revenir du lac. Il y a deux choses que les hommes ne font jamais : demander des conseils et en suivre."
+
+msgctxt "event.24.message"
+msgid "fnv:850c9a93986b5101"
+msgstr "L'hydromel dans l'enduit n'était pas une si bonne idée. Hier, les éléments que vous avez assemblés ont commencé à s'effondrer. Cela a provoqué la chute de plusieurs autres morceaux, et maintenant vous devez dénicher ce vieux manuel de construction pour trouver une solution. Cette femme vous a piégé, mais vous vous vengerez et elle se retrouvera avec une épée dans le ventre !"
+
+msgctxt "event.25.message"
+msgid "fnv:f4c3a8b727330099"
+msgstr "C'était l'hystérie ! Vous avez tout vu depuis votre télescope. Son château a commencé à s'effondrer tout autour de lui ! Ah, quelle justice ! Maintenant ce pauvre crétin va devoir employer quelqu'un ou réessayer. Il est peut-être temps pour lui d'utiliser un manuel. Vous vous demandez s'il sait même lire. Aucune importance. Son château étant dans un tel état, c'est une excellente occasion pour l'attaquer."

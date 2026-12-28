@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "Todos para uno"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "Tres amigos se convierten en enemigos cuando, tras la muerte del Rey, cada uno de ellos hereda una parte del Reino. Demuestra a tus amigos cómo gobernar... con la conquista."
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "Encuentra el Grial, es tu única esperanza"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "Un anciano se acerca y te dice: \"Se dice que la Bruja Verdish tiene las Botas de Polaridad, pero está encerrada en prisión\""
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "Preciosssso, jeje..."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "Lo que se da no se quita, jeje..."
+
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr "¡Oh, #%$&!"
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "Tus dos mejores amigos y tú, inseparables desde niños, nunca hacíais nada sin la presencia del resto. Al crecer, entrasteis al servicio del Rey y, aunque os encomendaran tareas distintas, siempre procurabais reuniros."
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "Tras la muerte del Rey, vuestra amistad cambió. Cada uno heredó una parte del reino y a la hora de gobernarlo, los tres teníais ideas muy distintas."
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "Ayer dejasteis, por fin, de hablaros. La única forma que tienes ahora de comunicarte con tus antiguos amigos es usando el lenguaje de la guerra."

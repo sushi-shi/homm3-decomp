@@ -1,16 +1,25 @@
 #ifndef HOMM3_ADVENTUREMAPWINDOW_H
 #define HOMM3_ADVENTUREMAPWINDOW_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "window.h"
-
-namespace force_feedback { class t_enclosure; }
 
 class CChatEdit;
 
 // DoCombat tests both GoSolo flags before replaying a battle.
 extern bool gbGoSoloTest;
+
+// Refresh the visible list without scrolling to a particular hero or town.
+#define KEEP_LOCATOR_TOP (-1)
+
+// Refresh the selected hero's portrait if it is in the visible list.
+#define CURRENT_HERO_LOCATOR (-1)
+
+// The locator popups and their hero and town backgrounds share this size.
+enum EAdventureQuickViewSize {
+    QUICK_VIEW_WIDTH = 194,
+    QUICK_VIEW_HEIGHT = 186
+};
 
 // Windows keeps the adventure map and locator controls in one window.
 class TAdventureMapWindow : public heroWindow {
@@ -69,6 +78,31 @@ public:
         ROLLOVER_ID = 200
     };
 
+    // Rows in gAdventureWindowHelp. All five hero portraits, highlights
+    // and movement and mana bars share the same help entry.
+    enum ESharedHelpIDs {
+        HELP_RADAR = 0,
+        HELP_SELECTION_WINDOW,
+        HELP_KINGDOM_OVERVIEW,
+        HELP_ELEVATION_TOGGLE,
+        HELP_QUEST_LOG,
+        HELP_SLEEP,
+        HELP_MOVE,
+        HELP_CAST_SPELL,
+        HELP_ADVENTURE_OPTIONS,
+        HELP_SYSTEM_OPTIONS,
+        HELP_NEXT_HERO,
+        HELP_END_TURN,
+        HELP_HERO_UP,
+        HELP_HERO_DOWN,
+        HELP_HERO,
+        HELP_TOWN_UP,
+        HELP_TOWN_DOWN,
+        HELP_TOWN,
+        // TResourceDisplay supplies the resource and date rows, 18..25.
+        HELP_ROLLOVER = 26
+    };
+
     enum { NWIDGETS = 39 };
 
     const widget* RadarWidget;
@@ -78,46 +112,39 @@ public:
     class TResourceDisplay* ResourceDisplay;
 
     class bitmapBackedTextWidget* RolloverWidget;
-    int topHero;
-    int topTown;
+    i32 topHero;
+    i32 topTown;
 
 private:
     bool animate_in_background;
 
 public:
-    class bitmapBorder* m_heroPortraits[5];
-    class bitmapBorder* m_heroLocators[5];
+    class bitmapBorder* m_heroPortraits[NUM_HERO_BUTTONS];
+    class bitmapBorder* m_heroLocators[NUM_HERO_BUTTONS];
 
 private:
     class type_bottom_view_window* bottom_view;
 
 public:
-    // OnSleep suspends and resumes the force feedback enclosure.
-    force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
-    virtual int Open(int zOrder, bool update);
-    virtual void Close(bool update);
-
-protected:
-    virtual void OnSleep(bool goToSleep);
-
-public:
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
-    bool ProcessHover(int hx, int hy);
+    bool ProcessHover(i32 hx, i32 hy);
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    void UpdateHeroLocators(int top, bool drawWin, bool update);
-    void UpdateTownLocators(int top, bool drawWin, bool update);
-    void UpdateHeroLocator(int which, bool drawWinSect, bool update);
-    void UpdateTownLocator(int which, bool drawWinSect, bool update);
+    void UpdateHeroLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
+    void UpdateTownLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
+                             bool update = true);
+    void UpdateHeroLocator(i32 which, bool drawWinSect = true, bool update = true);
+    void UpdateTownLocator(i32 which, bool drawWinSect, bool update);
     void HighlightLocators(bool update);
     void UpdateSpellButton(const class hero* this_hero);
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
-    bool SetElevationToggleImage(int level);
-    void SetSleepImage(int image);
+    bool SetElevationToggleImage(i32 level);
+    void SetSleepImage(i32 image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();
     void draw_bottom_view(bool update);
@@ -128,7 +155,7 @@ public:
     void UpdateButtons(bool draw, bool update);
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 inline void TAdventureMapWindow::set_background_animation(bool enable)

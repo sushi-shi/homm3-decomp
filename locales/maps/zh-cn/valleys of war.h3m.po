@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: valleys of war.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:1b1b911bbb8a243e"
+msgstr "远征"
+
+msgctxt "map.description"
+msgid "fnv:c3913cb48516f908"
+msgstr "你的氏族在小山村里住了许多年，现在你决定带领他们出去探索新的世界。"
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:aeeffd2c1a933b6e"
+msgstr "你在海滩边散步的时候意外发现了父亲的幽灵，但他一转眼就消失了，你感到非常失落。"

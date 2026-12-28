@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "Il ritorno dei dragoni"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "Nel passato, questa regione era dominata dai dragoni. Riusciranno a ritornare al comando? Con il vostro aiuto, naturalmente."
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "Imprigionato: Rion il clerico. Accusato di: eccessiva ipocrisia. Sentenza: vita."
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "I cani da guardia della prigione attaccano! "
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "Trovate e liberate un uomo anziano da un piccolo drago alato: egli vi ricompensa con alcuni oggetti."
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "Dal terreno sbucano alcuni elementali della terra e del fuoco, che attaccano."
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "Un messaggero inviato dal precedente Dragone Capo vi informa che, se riuscirete a reclutare 25 dragoni neri, egli vi aiuterà a sconfiggere i vostri nemici. Voi acconsentite, ma non potete fare a meno di pensare a chi governerebbe la regione qualora tutti i capi fossero sconfitti..."
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "I Dragoni Capi vi danno 1000 pezzi d'oro a sostegno della vostra causa."

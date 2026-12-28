@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hold the middle.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:06174a005fb5c07c"
+msgstr "坚持到底"
+
+msgctxt "map.description"
+msgid "fnv:a332c05211364181"
+msgstr "你要抢占中心城市，然后一直坚持到造出国会。"
+
+msgctxt "event.1.message"
+msgid "fnv:9d6991684a5736f9"
+msgstr "你要抢占中心城市，然后在抵御敌人入侵的同时建造国会。"
+
+msgctxt "event.2.message"
+msgid "fnv:4d7d433041ec77ef"
+msgstr "当地的人民向你提供了援助。"

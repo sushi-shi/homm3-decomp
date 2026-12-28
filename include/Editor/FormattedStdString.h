@@ -1,13 +1,10 @@
 // A std::string built from a printf format, as the random dwellings name
-// their levels and towns (Generator.cpp). It prints into a 4 KB static
-// buffer and assigns the text.
+// their levels and towns (Generator.cpp) and the validation words its notes.
 #ifndef HOMM3_EDITOR_FORMATTEDSTDSTRING_H
 #define HOMM3_EDITOR_FORMATTEDSTDSTRING_H
 
 #include <stdarg.h>
 #include <string>
-
-#include "va.h"
 
 class TFormattedStdString : public std::string {
 public:

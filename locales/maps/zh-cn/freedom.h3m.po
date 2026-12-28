@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: freedom.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:2dfe527ea3103571"
+msgstr "独立"
+
+msgctxt "map.description"
+msgid "fnv:ae9793191c3d805b"
+msgstr "你决定从王国里独立出来，不再受人指使，不过忠于国王的领主立刻向你发起了攻击。"

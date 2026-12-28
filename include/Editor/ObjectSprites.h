@@ -8,7 +8,6 @@
 #include <stddef.h>
 
 #include "Editor/Player.h"
-#include "va.h"
 
 class CSprite;
 class TObjectType;

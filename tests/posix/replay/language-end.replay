@@ -1,0 +1,118 @@
+# The last part of the language test: back to the map, then the screens
+# that draw text, in the language the test switched to: quick views, the
+# town and its buildings, the hero screen, the kingdom overview, the spell
+# book, the puzzle map, a battle with a creature's
+# information and the results, the end-of-turn question, the save dialog
+# with its default name and text typed on the release's keyboard, the main
+# menu, the high scores, the credits, the campaign screen and the scenario
+# list with its advanced options.
++500 click 566 495
++1500 shot 07-map
++500 right-down 300 275
++500 shot 08-hero
++200 right-up 300 275
++500 right-down 300 215
++500 shot 20-town-quick-view
++200 right-up 300 215
+# The town of the list, twice to open it; its town hall, marketplace, mage
+# guild, fort and a dwelling.
++500 click 770 222
++1000 click 770 222
++3000 shot 21-town
++500 move 100 300
++1500 click 100 300
++3000 shot 22-hall
++1000 key Escape
++2000 move 390 275
++1500 click 390 275
++3000 shot 23-marketplace
++1000 click 655 541
++2000 move 260 230
++1500 click 260 230
++3000 shot 24-mage-guild
++1000 key Escape
++2000 move 600 180
++1500 click 600 180
++3000 shot 25-fort
++1000 key Escape
++2000 move 750 230
++1500 click 750 230
++3000 shot 26-recruit
++1000 key Escape
++2000 key Escape
++2000 click 640 222
++1000 click 640 222
++3000 shot 27-hero-screen
++500 key Escape
++2000 click 698 214
++3000 shot 28-overview
++500 click 776 578
++3000 move 728 275
++1000 click 728 275
++3000 shot 30-spell-book
++500 key Escape
++2000 move 698 305
++1000 click 698 305
++3000 shot 31-adventure-options
++500 move 304 213
++1000 click 304 213
++3000 shot 32-puzzle
++500 key Escape
++2000 move 400 300
+# A battle with the monster south-west of the town: a creature's
+# information, then the computer fights it out to the results. The monster
+# is a random one. A weak one flees and the game asks whether to pursue it;
+# the third click says yes, and without the question it only orders a move.
+# The information is that of the hero's own Air Elementals, which stand in
+# the same place against any monster.
++1000 move 237 370
++1000 click 237 370
++1500 click 237 370
++4000 click 358 350
++8000 shot 33-battle
++1000 move 85 328
++1000 right-down 85 328
++700 shot 34-creature
++200 right-up 85 328
++1000 move 190 588
++1000 click 190 588
++120000 shot 35-results
++500 click 580 540
++3000 shot 10-map
++500 click 707 372
++1000 shot 09-end-turn
++200 click 446 346
++1000 click 725 305
++1500 click 563 377
++3000 key G
++100 key H
++100 key B
++100 key D
++100 key T
++100 key N
++100 key Q
++100 key W
++100 key 2
++500 shot 11-save
++200 key Escape
++1500 shot 12-map
++500 click 725 305
++1500 click 566 437
++1500 shot 13-confirm
++200 click 356 346
++4000 shot 14-menu
++500 click 640 296
++3000 shot 36-high-scores
++500 key Escape
++2000 click 640 410
++3000 shot 37-credits
++500 click 400 300
++3000 click 640 76
++2000 click 640 296
++3000 shot 38-campaigns
++500 key Escape
++2000 click 640 76
++3000 shot 15-scenarios
++500 click 514 519
++2000 shot 39-advanced-options
++10 exit 0

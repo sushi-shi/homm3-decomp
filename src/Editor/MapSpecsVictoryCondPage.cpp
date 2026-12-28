@@ -1,36 +1,34 @@
 // The special victory condition page of the map specifications sheet. The
-// page creates a child dialog per condition type in its frame and shows the
-// chosen type's; the dialogs list the map's towns, heroes and monsters as
-// "name at (x, y)", the artifacts and creatures of the map's version, or the
-// resources. Each condition's dialog holds a general dialog with the "normal
+// page has a panel per condition type in its frame and shows the chosen
+// type's; the panels list the map's towns, heroes and monsters as "name at
+// (x, y)", the artifacts and creatures of the map's version, or the
+// resources. Each condition's panel holds a general panel with the "normal
 // victory too" and "computer players too" checks the condition supports.
-#include "Editor/stdafx.h"
+//
+// A map of another program can have a condition whose artifact, creature or
+// resource the panels do not offer. The panel then shows none, and OK keeps it
+// unless the player chooses one; the original stopped responding. A condition
+// whose town, hero or monster is not on the map goes with OK.
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
-#include "adventureobjecttype.h"
 #include "artifact.h"
-#include "objnames.h"
-#include "retailobjecttype.h"
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"
-#include "Editor/DialogTemplate.h"
 #include "Editor/Digits.h"
-#include "Editor/GameObject.h"
 #include "Editor/GameResource.h"
-#include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapObjectCombo.h"
+#include "Editor/MapObjectName.h"
 #include "Editor/MapSpecsVictoryCondPage.h"
-#include "Editor/Monster.h"
-#include "Editor/Town.h"
 
 namespace {
 enum {
     kMaxCreatureQuantity = 99999,
-    kMaxResourceQuantity = 9999999
+    kMaxResourceQuantity = 9999999,
+    // The arrows of a quantity go no further, as those of Windows did not.
+    kMaxSpinQuantity = 0x7fff
 };
 
 // The "normal victory too" and "computer players too" checks; a
@@ -38,14 +36,12 @@ enum {
 //
 //     [ ] normal victory too       removed when not shown; the
 //     [ ] computer players too     computer check then moves up
-class TVictoryConditionGeneralDlg : public CDialog {
+class TVictoryConditionGeneralDlg : public dialogs::Dialog {
 public:
     enum { IDD = IDD_VICTORY_CONDITION_GENERAL };
 
-    TVictoryConditionGeneralDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer)
-        : _m_bShowAllowNormalVictory(bShowAllowNormalVictory), _m_bShowAppliesToComputer(bShowAppliesToComputer) {}
+    TVictoryConditionGeneralDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer);
 
-    virtual void OnOK() { CDialog::OnOK(); }
     void setVictoryCondition(const TVictoryCondition& vc);
 
 private:
@@ -53,23 +49,26 @@ private:
     bool _m_bShowAppliesToComputer;
 
 public:
-    int _m_allowNormalVictory;
-    int _m_appliesToComputer;
+    i32 _m_allowNormalVictory;
+    i32 _m_appliesToComputer;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 };
 }
 
-// A child dialog of the victory condition page, with its general dialog
-// in its frame.
-class TVictoryConditionDlg : public CDialog {
+// A panel of the victory condition page, with its general panel in its
+// frame.
+class TVictoryConditionDlg : public dialogs::Dialog {
 public:
-    TVictoryConditionDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer, bool bGeneral);
-    virtual ~TVictoryConditionDlg();
+    // Without the general panel, for a condition that supports neither check.
+    explicit TVictoryConditionDlg(i32 id) : Dialog(id) {}
+    explicit TVictoryConditionDlg(const dialogs::DialogTemplate& shape) : Dialog(shape) {}
+    TVictoryConditionDlg(i32 id, bool bShowAllowNormalVictory, bool bShowAppliesToComputer)
+        : Dialog(id),
+          _m_pGeneralDlg(new TVictoryConditionGeneralDlg(bShowAllowNormalVictory, bShowAppliesToComputer)) {}
 
-    virtual void OnOK();
+    void onOK() override;
     virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const = 0;
     void setVictoryCondition(const TVictoryCondition& vc)
     {
@@ -78,30 +77,18 @@ public:
     }
 
 protected:
-    virtual BOOL OnInitDialog();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
 
-    TVictoryConditionGeneralDlg* _m_pGeneralDlg;
+    std::unique_ptr<TVictoryConditionGeneralDlg> _m_pGeneralDlg;
 };
 
 namespace {
-// No victory condition: an empty dialog.
+// No victory condition: an empty panel.
 class TNullVictoryConditionDlg : public TVictoryConditionDlg {
 public:
-    TNullVictoryConditionDlg() : TVictoryConditionDlg(false, false, false) {}
+    TNullVictoryConditionDlg() : TVictoryConditionDlg(dialogs::kEmptyPanel) {}
 
-    BOOL Create(CWnd* pParentWnd)
-    {
-        TEmptyDialogTemplate dialogTemplate;
-        return CreateIndirect(&dialogTemplate, pParentWnd);
-    }
-
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const
-    {
-        return std::auto_ptr<TVictoryCondition>(NULL);
-    }
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override { return std::auto_ptr<TVictoryCondition>(); }
 };
 
 // Acquiring an artifact: a combo of the version's artifacts.
@@ -111,18 +98,17 @@ public:
 
     TAquireArtifactDlg(EGameVersion mapVersion);
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCAquireArtifact& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     EGameVersion _m_mapVersion;
-    CComboBox _m_artifactCombo;
-    TArtifact _m_artifact;
+    dialogs::Combo& _m_artifactCombo = get<dialogs::Combo>(IDC_ARTIFACT_COMBO);
+    TArtifact _m_artifact = eArtifactHolyGrail;
 };
 
 // Accumulating creatures: a combo of the version's creatures and a
@@ -133,23 +119,21 @@ public:
 
     TAccumulateCreatureDlg(EGameVersion mapVersion);
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCAccumulateCreature& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusQuantityEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusQuantityEdit();
 
 private:
     EGameVersion _m_mapVersion;
-    CComboBox _m_creatureCombo;
-    CEdit _m_quantityEdit;
-    CSpinButtonCtrl _m_quantitySpin;
-    TCreatureType _m_creatureType;
-    unsigned int _m_quantity;
+    dialogs::Combo& _m_creatureCombo = get<dialogs::Combo>(IDC_CREATURE_COMBO);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
+    TCreatureType _m_creatureType = TCreatureType(0);
+    u32 _m_quantity = 0;
 };
 
 // Accumulating a resource: a combo of the resources and a quantity.
@@ -157,24 +141,22 @@ class TAccumulateResourceDlg : public TVictoryConditionDlg {
 public:
     enum { IDD = IDD_ACCUMULATE_RESOURCES };
 
-    TAccumulateResourceDlg() : TVictoryConditionDlg(true, true, true) {}
+    TAccumulateResourceDlg();
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCAccumulateResource& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusQuantityEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusQuantityEdit();
 
 private:
-    CComboBox _m_resourceCombo;
-    CEdit _m_quantityEdit;
-    CSpinButtonCtrl _m_quantitySpin;
-    TGameResourceType _m_resourceType;
-    unsigned int _m_quantity;
+    dialogs::Combo& _m_resourceCombo = get<dialogs::Combo>(IDC_RESOURCE_COMBO);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
+    TGameResourceType _m_resourceType = eResourceGold;
+    u32 _m_quantity = 0;
 };
 
 // Upgrading a town: a combo of the map's towns and the hall and castle
@@ -183,24 +165,22 @@ class TUpgradeTownDlg : public TVictoryConditionDlg {
 public:
     enum { IDD = IDD_UPGRADE_TOWN };
 
-    TUpgradeTownDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap)
-        : TVictoryConditionDlg(true, false, true), _m_map(gameMap), _m_aTownsOnMap(townsOnMap) {}
+    TUpgradeTownDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap);
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCUpgradeTown& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aTownsOnMap;
-    CComboBox _m_townCombo;
+    dialogs::Combo& _m_townCombo = get<dialogs::Combo>(IDC_TOWN_COMBO);
     TMapObjectRef _m_townRef;
-    int _m_hallLevel;
-    int _m_castleLevel;
+    i32 _m_hallLevel;
+    i32 _m_castleLevel;
 };
 
 // Building the grail structure: in any town, or one of the map's.
@@ -209,20 +189,19 @@ public:
     enum { IDD = IDD_BUILD_GRAIL };
 
     TBuildHolyGrailStructDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap)
-        : TVictoryConditionDlg(false, false, false), _m_map(gameMap), _m_aTownsOnMap(townsOnMap) {}
+        : TVictoryConditionDlg(IDD), _m_map(gameMap), _m_aTownsOnMap(townsOnMap) {}
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCBuildHolyGrailStruct& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aTownsOnMap;
-    CComboBox _m_townCombo;
+    dialogs::Combo& _m_townCombo = get<dialogs::Combo>(IDC_TOWN_COMBO);
     TMapObjectRef _m_townRef;
 };
 
@@ -232,20 +211,19 @@ public:
     enum { IDD = IDD_DEFEAT_HERO };
 
     TDefeatHeroDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& heroesOnMap)
-        : TVictoryConditionDlg(false, false, false), _m_map(gameMap), _m_aHeroesOnMap(heroesOnMap) {}
+        : TVictoryConditionDlg(IDD), _m_map(gameMap), _m_aHeroesOnMap(heroesOnMap) {}
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCDefeatHero& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aHeroesOnMap;
-    CComboBox _m_heroCombo;
+    dialogs::Combo& _m_heroCombo = get<dialogs::Combo>(IDC_HERO_COMBO);
     TMapObjectRef _m_heroRef;
 };
 
@@ -255,20 +233,19 @@ public:
     enum { IDD = IDD_CAPTURE_TOWN };
 
     TCaptureTownDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap)
-        : TVictoryConditionDlg(true, true, true), _m_map(gameMap), _m_aTownsOnMap(townsOnMap) {}
+        : TVictoryConditionDlg(IDD, true, true), _m_map(gameMap), _m_aTownsOnMap(townsOnMap) {}
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCCaptureTown& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aTownsOnMap;
-    CComboBox _m_townCombo;
+    dialogs::Combo& _m_townCombo = get<dialogs::Combo>(IDC_TOWN_COMBO);
     TMapObjectRef _m_townRef;
 };
 
@@ -278,20 +255,19 @@ public:
     enum { IDD = IDD_DEFEAT_MONSTER };
 
     TDefeatMonsterDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& monstersOnMap)
-        : TVictoryConditionDlg(true, false, true), _m_map(gameMap), _m_aMonstersOnMap(monstersOnMap) {}
+        : TVictoryConditionDlg(IDD, true, false), _m_map(gameMap), _m_aMonstersOnMap(monstersOnMap) {}
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCDefeatMonster& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aMonstersOnMap;
-    CComboBox _m_monsterCombo;
+    dialogs::Combo& _m_monsterCombo = get<dialogs::Combo>(IDC_MONSTER_COMBO);
     TMapObjectRef _m_monsterRef;
 };
 
@@ -300,9 +276,9 @@ class TFlagAllCreatureGeneratorsDlg : public TVictoryConditionDlg {
 public:
     enum { IDD = IDD_FLAG_ALL };
 
-    TFlagAllCreatureGeneratorsDlg() : TVictoryConditionDlg(true, true, true) {}
+    TFlagAllCreatureGeneratorsDlg() : TVictoryConditionDlg(IDD, true, true) {}
 
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
 };
 
 // Flagging all mines: the general checks only.
@@ -310,9 +286,9 @@ class TFlagAllMinesDlg : public TVictoryConditionDlg {
 public:
     enum { IDD = IDD_FLAG_ALL };
 
-    TFlagAllMinesDlg() : TVictoryConditionDlg(true, true, true) {}
+    TFlagAllMinesDlg() : TVictoryConditionDlg(IDD, true, true) {}
 
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
 };
 
 // Transporting an artifact to a town: combos of the version's artifacts
@@ -323,747 +299,461 @@ public:
 
     TTransportArtifactDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap, EGameVersion mapVersion);
 
-    virtual void OnOK();
-    virtual std::auto_ptr<TVictoryCondition> getVictoryCondition() const;
+    void onOK() override;
+    std::auto_ptr<TVictoryCondition> getVictoryCondition() const override;
     void setVictoryCondition(const TVCTransportArtifact& vc);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TGameMap& _m_map;
     const std::vector<TMapObjectRef>& _m_aTownsOnMap;
     EGameVersion _m_mapVersion;
-    CComboBox _m_artifactCombo;
-    CComboBox _m_townCombo;
-    TArtifact _m_artifact;
+    dialogs::Combo& _m_artifactCombo = get<dialogs::Combo>(IDC_ARTIFACT_COMBO);
+    dialogs::Combo& _m_townCombo = get<dialogs::Combo>(IDC_TOWN_COMBO);
+    TArtifact _m_artifact = eArtifactHolyGrail;
     TMapObjectRef _m_townRef;
 };
 
-// Lists the map's towns ("name at (x, y)"), each item's data its index.
-void fillTownCombo(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap, CComboBox& combo)
+// List the grail, then the version's artifacts that are enabled and not
+// special, and select the grail.
+void fillArtifactCombo(dialogs::Combo& combo, EGameVersion mapVersion)
 {
-    for (unsigned int i = 0; i < townsOnMap.size(); i++) {
-        const TTown* pTown = dynamic_cast<const TTown*>(gameMap.getPObject(townsOnMap[i]));
-        TTilePoint loc = gameMap.getObjectLoc(townsOnMap[i]) - pTown->getTriggerLoc();
-        CString name;
-        name.Format(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
-                    townsOnMap[i].getBSecondLayer());
-        int index = combo.AddString(name);
-        combo.SetItemData(index, i);
+    i32 index = combo.add(akArtifactTraits[eArtifactHolyGrail].m_name);
+    combo.setItemData(index, eArtifactHolyGrail);
+    i32 numArtifacts = mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
+                       : (mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
+        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
+            index = combo.add(akArtifactTraits[artifact].m_name);
+            combo.setItemData(index, artifact);
+        }
     }
+    combo.select(combo.itemWith(eArtifactHolyGrail));
+}
+
+TVictoryConditionGeneralDlg::TVictoryConditionGeneralDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer)
+    : Dialog(TVictoryConditionGeneralDlg::IDD),
+      _m_bShowAllowNormalVictory(bShowAllowNormalVictory),
+      _m_bShowAppliesToComputer(bShowAppliesToComputer),
+      _m_allowNormalVictory(0),
+      _m_appliesToComputer(0)
+{
+    if (_m_bShowAllowNormalVictory)
+        bindCheck(IDC_ALLOW_NORMAL_VICTORY_CHECK, _m_allowNormalVictory);
+    if (_m_bShowAppliesToComputer)
+        bindCheck(IDC_APPLIES_TO_COMPUTER_CHECK, _m_appliesToComputer);
 }
 
 void TVictoryConditionGeneralDlg::setVictoryCondition(const TVictoryCondition& vc)
 {
     _m_allowNormalVictory = vc.getBAllowNormalVictory();
     _m_appliesToComputer = vc.getBAppliesToComputer();
-    UpdateData(FALSE);
-}
-
-void TVictoryConditionGeneralDlg::DoDataExchange(CDataExchange* pDX)
-{
-    if (_m_bShowAllowNormalVictory)
-        DDX_Check(pDX, IDC_ALLOW_NORMAL_VICTORY_CHECK, _m_allowNormalVictory);
-    if (_m_bShowAppliesToComputer)
-        DDX_Check(pDX, IDC_APPLIES_TO_COMPUTER_CHECK, _m_appliesToComputer);
+    showValues();
 }
 
 // Remove the checks the condition does not support. Without the normal
 // victory check, the computer check takes its place.
-BOOL TVictoryConditionGeneralDlg::OnInitDialog()
+void TVictoryConditionGeneralDlg::onInit()
 {
-    GetDlgItem(IDC_ALLOW_NORMAL_VICTORY_CHECK)->SetWindowText(SMapSpecsVictoryCondPageText::kNormalVictoryCheckStr);
-    GetDlgItem(IDC_APPLIES_TO_COMPUTER_CHECK)->SetWindowText(SMapSpecsVictoryCondPageText::kComputerAlsoCheckStr);
-    _m_allowNormalVictory = 0;
-    _m_appliesToComputer = 0;
-    CDialog::OnInitDialog();
+    dialogs::Control& allowNormalVictoryCheck = control(IDC_ALLOW_NORMAL_VICTORY_CHECK);
+    dialogs::Control& appliesToComputerCheck = control(IDC_APPLIES_TO_COMPUTER_CHECK);
+    allowNormalVictoryCheck.setText(SMapSpecsVictoryCondPageText::kNormalVictoryCheckStr);
+    appliesToComputerCheck.setText(SMapSpecsVictoryCondPageText::kComputerAlsoCheckStr);
+    Dialog::onInit();
     if (!_m_bShowAllowNormalVictory) {
-        CWnd* pAllowNormalVictoryCheck = GetDlgItem(IDC_ALLOW_NORMAL_VICTORY_CHECK);
-        CRect allowNormalVictoryRect;
-        pAllowNormalVictoryCheck->GetWindowRect(&allowNormalVictoryRect);
-        ScreenToClient(&allowNormalVictoryRect);
-        pAllowNormalVictoryCheck->DestroyWindow();
-        CWnd* pAppliesToComputerCheck = GetDlgItem(IDC_APPLIES_TO_COMPUTER_CHECK);
-        CRect appliesToComputerRect;
-        pAppliesToComputerCheck->GetWindowRect(&appliesToComputerRect);
-        ScreenToClient(&appliesToComputerRect);
-        appliesToComputerRect.OffsetRect(allowNormalVictoryRect.TopLeft() - appliesToComputerRect.TopLeft());
-        pAppliesToComputerCheck->MoveWindow(&appliesToComputerRect);
+        const dialogs::Rect& place = allowNormalVictoryCheck.rect();
+        const dialogs::Rect& size = appliesToComputerCheck.rect();
+        appliesToComputerCheck.setRect({ place.x, place.y, size.width, size.height });
+        allowNormalVictoryCheck.remove();
     }
     if (!_m_bShowAppliesToComputer)
-        GetDlgItem(IDC_APPLIES_TO_COMPUTER_CHECK)->DestroyWindow();
-    return TRUE;
+        appliesToComputerCheck.remove();
 }
 }
 
-BEGIN_MESSAGE_MAP(TVictoryConditionDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-TVictoryConditionDlg::TVictoryConditionDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer, bool bGeneral)
-    : _m_pGeneralDlg(NULL)
-{
-    if (bGeneral) {
-        _m_pGeneralDlg = new TVictoryConditionGeneralDlg(bShowAllowNormalVictory, bShowAppliesToComputer);
-        if (_m_pGeneralDlg == NULL)
-            throw TAllocationFailure();
-    }
-}
-
-void TVictoryConditionDlg::OnOK()
+void TVictoryConditionDlg::onOK()
 {
     if (_m_pGeneralDlg != NULL)
-        _m_pGeneralDlg->OnOK();
-    CDialog::OnOK();
+        _m_pGeneralDlg->onOK();
+    Dialog::onOK();
 }
 
-TVictoryConditionDlg::~TVictoryConditionDlg()
+// Fit the general panel into the frame and remove the frame.
+void TVictoryConditionDlg::onInit()
 {
-    delete _m_pGeneralDlg;
-}
-
-int TVictoryConditionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1
-        || (_m_pGeneralDlg != NULL && !_m_pGeneralDlg->Create(TVictoryConditionGeneralDlg::IDD, this)))
-        return -1;
-    return 0;
-}
-
-void TVictoryConditionDlg::OnDestroy()
-{
-    if (_m_pGeneralDlg != NULL)
-        _m_pGeneralDlg->DestroyWindow();
-}
-
-// Fit the general dialog to the frame, after it in the z order, and remove
-// the frame.
-BOOL TVictoryConditionDlg::OnInitDialog()
-{
-    CDialog::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    if (pFrame != NULL) {
-        if (_m_pGeneralDlg != NULL) {
-            CRect rect;
-            pFrame->GetWindowRect(&rect);
-            ScreenToClient(&rect);
-            _m_pGeneralDlg->SetWindowPos(pFrame, rect.left, rect.top, rect.Width(), rect.Height(), 0);
-            _m_pGeneralDlg->ShowWindow(SW_SHOW);
-        }
-        pFrame->DestroyWindow();
+    Dialog::onInit();
+    if (_m_pGeneralDlg != NULL) {
+        dialogs::Control& frame = control(IDC_FRAME);
+        _m_pGeneralDlg->create(*this);
+        _m_pGeneralDlg->placeAt(frame);
+        _m_pGeneralDlg->setRect(frame.rect());
+        _m_pGeneralDlg->show();
+        frame.remove();
     }
-    return TRUE;
 }
 
 TAquireArtifactDlg::TAquireArtifactDlg(EGameVersion mapVersion)
-    : TVictoryConditionDlg(false, true, true), _m_mapVersion(mapVersion)
+    : TVictoryConditionDlg(IDD, false, true), _m_mapVersion(mapVersion)
 {
 }
 
 void TAquireArtifactDlg::setVictoryCondition(const TVCAquireArtifact& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)
-        ;
-    _m_artifactCombo.SetCurSel(index);
+    _m_artifact = vc.getArtifact();
+    _m_artifactCombo.select(_m_artifactCombo.itemWith(_m_artifact));
 }
 
 std::auto_ptr<TVictoryCondition> TAquireArtifactDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCAquireArtifact(_m_pGeneralDlg->_m_appliesToComputer != 0, _m_artifact));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
-void TAquireArtifactDlg::DoDataExchange(CDataExchange* pDX)
+void TAquireArtifactDlg::onInit()
 {
-    DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
+    control(IDC_ARTIFACT_STATIC).setText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
+    TVictoryConditionDlg::onInit();
+    fillArtifactCombo(_m_artifactCombo, _m_mapVersion);
 }
 
-// List the grail first, then the version's artifacts that are enabled and
-// not special, and select the grail.
-BOOL TAquireArtifactDlg::OnInitDialog()
+void TAquireArtifactDlg::onOK()
 {
-    GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
-    _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-    int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
-                       : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
-        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
-            index = _m_artifactCombo.AddString(akArtifactTraits[artifact].m_name);
-            _m_artifactCombo.SetItemData(index, artifact);
-        }
-    }
-    for (index = 0; _m_artifactCombo.GetItemData(index) != eArtifactHolyGrail; index++)
-        ;
-    _m_artifactCombo.SetCurSel(index);
-    return TRUE;
+    TVictoryConditionDlg::onOK();
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
 }
-
-void TAquireArtifactDlg::OnOK()
-{
-    TVictoryConditionDlg::OnOK();
-    _m_artifact = TArtifact(_m_artifactCombo.GetItemData(_m_artifactCombo.GetCurSel()));
-}
-
-BEGIN_MESSAGE_MAP(TAccumulateCreatureDlg, TVictoryConditionDlg)
-    ON_EN_KILLFOCUS(IDC_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
 
 TAccumulateCreatureDlg::TAccumulateCreatureDlg(EGameVersion mapVersion)
-    : TVictoryConditionDlg(true, true, true), _m_mapVersion(mapVersion)
+    : TVictoryConditionDlg(IDD, true, true), _m_mapVersion(mapVersion)
 {
-}
-
-// The creature lists' order: by town (the neutrals last), then level, then
-// id.
-bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
-{
-    TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
-    TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    int lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    int rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
-    if (lhsTown != rhsTown)
-        return lhsTown < rhsTown;
-    if (lhsTraits.level != rhsTraits.level)
-        return lhsTraits.level < rhsTraits.level;
-    return lhs < rhs;
+    onFocusLost(IDC_QUANTITY_EDIT, &TAccumulateCreatureDlg::OnKillFocusQuantityEdit);
 }
 
 void TAccumulateCreatureDlg::setVictoryCondition(const TVCAccumulateCreature& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_creatureCombo.GetItemData(index) != vc.getCreatureType(); index++)
-        ;
-    _m_creatureCombo.SetCurSel(index);
-    CString text;
-    text.Format("%d", vc.getQuantity());
-    _m_quantityEdit.SetWindowText(text);
+    _m_creatureType = vc.getCreatureType();
+    _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureType));
+    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateCreatureDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCAccumulateCreature(_m_pGeneralDlg->_m_allowNormalVictory != 0,
                                   _m_pGeneralDlg->_m_appliesToComputer != 0, _m_creatureType, _m_quantity));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
-}
-
-void TAccumulateCreatureDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_CREATURE_COMBO, _m_creatureCombo);
-    DDX_Control(pDX, IDC_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_QUANTITY_SPIN, _m_quantitySpin);
 }
 
 // List the version's creatures that have a level, in the lists' order, and
 // select creature 0; the quantity starts at 1.
-BOOL TAccumulateCreatureDlg::OnInitDialog()
+void TAccumulateCreatureDlg::onInit()
 {
-    GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kCreatureTypeStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatureTypes;
-    for (unsigned int creature = 0; creature < numCreatures; creature++) {
+    control(IDC_CREATURE_TYPE_STATIC).setText(SMapSpecsVictoryCondPageText::kCreatureTypeStaticStr);
+    control(IDC_QUANTITY_STATIC).setText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
+    TVictoryConditionDlg::onInit();
+    u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatureTypes;
+    for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             insertCreature(_m_creatureCombo, TCreatureType(creature));
     }
-    int index;
-    for (index = 0; _m_creatureCombo.GetItemData(index) != 0; index++)
-        ;
-    _m_creatureCombo.SetCurSel(index);
-    _m_quantityEdit.SetWindowText("1");
-    _m_quantityEdit.LimitText(TDigits<kMaxCreatureQuantity>::getDigits());
-    _m_quantitySpin.SetRange(1, UD_MAXVAL);
-    return TRUE;
+    _m_creatureCombo.select(_m_creatureCombo.itemWith(0));
+    _m_quantityEdit.setText("1");
+    _m_quantityEdit.setLimit(TDigits<kMaxCreatureQuantity>::getDigits());
+    _m_quantitySpin.setRange(1, kMaxSpinQuantity);
 }
 
 // Take the creature and its quantity, clamped to 1..99999.
-void TAccumulateCreatureDlg::OnOK()
+void TAccumulateCreatureDlg::onOK()
 {
-    TVictoryConditionDlg::OnOK();
-    _m_creatureType = TCreatureType(_m_creatureCombo.GetItemData(_m_creatureCombo.GetCurSel()));
-    int quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<int>(1, quantity, kMaxCreatureQuantity);
+    TVictoryConditionDlg::onOK();
+    _m_creatureType = TCreatureType(_m_creatureCombo.selectedData(_m_creatureType));
+    i32 quantity = 0;
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    _m_quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
 }
 
 // Clamp the typed quantity when the edit loses the focus.
 void TAccumulateCreatureDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    i32 quantity = 0;
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     if (quantity < 1 || quantity > kMaxCreatureQuantity) {
-        quantity = clamp<int>(1, quantity, kMaxCreatureQuantity);
-        text.Format("%d", quantity);
-        _m_quantityEdit.SetWindowText(text);
+        quantity = ::clamp<i32>(1, quantity, kMaxCreatureQuantity);
+        _m_quantityEdit.setText(to_string(quantity));
     }
 }
 
-BEGIN_MESSAGE_MAP(TAccumulateResourceDlg, TVictoryConditionDlg)
-    ON_EN_KILLFOCUS(IDC_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
+TAccumulateResourceDlg::TAccumulateResourceDlg() : TVictoryConditionDlg(IDD, true, true)
+{
+    onFocusLost(IDC_QUANTITY_EDIT, &TAccumulateResourceDlg::OnKillFocusQuantityEdit);
+}
 
 void TAccumulateResourceDlg::setVictoryCondition(const TVCAccumulateResource& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_resourceCombo.GetItemData(index) != vc.getResourceType(); index++)
-        ;
-    _m_resourceCombo.SetCurSel(index);
-    CString text;
-    text.Format("%d", vc.getQuantity());
-    _m_quantityEdit.SetWindowText(text);
+    _m_resourceType = vc.getResourceType();
+    _m_resourceCombo.select(_m_resourceCombo.itemWith(_m_resourceType));
+    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateResourceDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCAccumulateResource(_m_pGeneralDlg->_m_allowNormalVictory != 0,
                                   _m_pGeneralDlg->_m_appliesToComputer != 0, _m_resourceType, _m_quantity));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
-}
-
-void TAccumulateResourceDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_RESOURCE_COMBO, _m_resourceCombo);
-    DDX_Control(pDX, IDC_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_QUANTITY_SPIN, _m_quantitySpin);
 }
 
 // List the resources and select gold; the quantity starts at 1.
-BOOL TAccumulateResourceDlg::OnInitDialog()
+void TAccumulateResourceDlg::onInit()
 {
-    GetDlgItem(IDC_RESOURCE_TYPE_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kResourceTypeStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    for (unsigned int resourceType = 0; resourceType < kNumGameResourceTypes; resourceType++) {
-        int index = _m_resourceCombo.AddString(akGameResourceTypeTraits[resourceType].m_name);
-        _m_resourceCombo.SetItemData(index, resourceType);
+    control(IDC_RESOURCE_TYPE_STATIC).setText(SMapSpecsVictoryCondPageText::kResourceTypeStaticStr);
+    control(IDC_QUANTITY_STATIC).setText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
+    TVictoryConditionDlg::onInit();
+    for (u32 resourceType = 0; resourceType < kNumGameResourceTypes; resourceType++) {
+        i32 index = _m_resourceCombo.add(akGameResourceTypeTraits[resourceType].m_name);
+        _m_resourceCombo.setItemData(index, resourceType);
     }
-    int index;
-    for (index = 0; _m_resourceCombo.GetItemData(index) != eResourceGold; index++)
-        ;
-    _m_resourceCombo.SetCurSel(index);
-    _m_quantityEdit.SetWindowText("1");
-    _m_quantityEdit.LimitText(TDigits<kMaxResourceQuantity>::getDigits());
-    _m_quantitySpin.SetRange(1, UD_MAXVAL);
-    return TRUE;
+    _m_resourceCombo.select(_m_resourceCombo.itemWith(eResourceGold));
+    _m_quantityEdit.setText("1");
+    _m_quantityEdit.setLimit(TDigits<kMaxResourceQuantity>::getDigits());
+    _m_quantitySpin.setRange(1, kMaxSpinQuantity);
 }
 
 // Take the resource and its quantity, clamped to 1..9999999.
-void TAccumulateResourceDlg::OnOK()
+void TAccumulateResourceDlg::onOK()
 {
-    TVictoryConditionDlg::OnOK();
-    _m_resourceType = TGameResourceType(_m_resourceCombo.GetItemData(_m_resourceCombo.GetCurSel()));
-    int quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<int>(1, quantity, kMaxResourceQuantity);
+    TVictoryConditionDlg::onOK();
+    _m_resourceType = TGameResourceType(_m_resourceCombo.selectedData(_m_resourceType));
+    i32 quantity = 0;
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
+    _m_quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
 }
 
 void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    i32 quantity = 0;
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     if (quantity < 1 || quantity > kMaxResourceQuantity) {
-        quantity = clamp<int>(1, quantity, kMaxResourceQuantity);
-        text.Format("%d", quantity);
-        _m_quantityEdit.SetWindowText(text);
+        quantity = ::clamp<i32>(1, quantity, kMaxResourceQuantity);
+        _m_quantityEdit.setText(to_string(quantity));
     }
+}
+
+TUpgradeTownDlg::TUpgradeTownDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap)
+    : TVictoryConditionDlg(IDD, true, false),
+      _m_map(gameMap),
+      _m_aTownsOnMap(townsOnMap),
+      _m_hallLevel(VICTORY_HALL_TOWN),
+      _m_castleLevel(VICTORY_CASTLE_FORT)
+{
+    bindRadio(IDC_TOWN_HALL_RADIO, _m_hallLevel);
+    bindRadio(IDC_FORT_RADIO, _m_castleLevel);
 }
 
 void TUpgradeTownDlg::setVictoryCondition(const TVCUpgradeTown& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != vc.getTownRef(); index++)
-        ;
-    _m_townCombo.SetCurSel(index);
+    selectObject(_m_townCombo, _m_aTownsOnMap, vc.getTownRef());
     _m_hallLevel = vc.getHallLevel();
     _m_castleLevel = vc.getCastleLevel();
-    UpdateData(FALSE);
+    showValues();
 }
 
 std::auto_ptr<TVictoryCondition> TUpgradeTownDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCUpgradeTown(_m_pGeneralDlg->_m_allowNormalVictory != 0, _m_townRef,
                            TVCUpgradeTown::THallLevel(_m_hallLevel), TVCUpgradeTown::TCastleLevel(_m_castleLevel)));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
-void TUpgradeTownDlg::DoDataExchange(CDataExchange* pDX)
+void TUpgradeTownDlg::onInit()
 {
-    DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
-    DDX_Radio(pDX, IDC_TOWN_HALL_RADIO, _m_hallLevel);
-    DDX_Radio(pDX, IDC_FORT_RADIO, _m_castleLevel);
+    control(IDC_TOWN_STATIC).setText(SMapSpecsVictoryCondPageText::kTownStaticStr);
+    control(IDC_HALL_LEVEL_STATIC).setText(SMapSpecsVictoryCondPageText::kHallLevelStaticStr);
+    control(IDC_TOWN_HALL_RADIO).setText(SMapSpecsVictoryCondPageText::kTownHallRadioStr);
+    control(IDC_CITY_HALL_RADIO).setText(SMapSpecsVictoryCondPageText::kCityHallRadioStr);
+    control(IDC_CAPITOL_RADIO).setText(SMapSpecsVictoryCondPageText::kCapitolHallRadioStr);
+    control(IDC_CASTLE_LEVEL_STATIC).setText(SMapSpecsVictoryCondPageText::kCastleLevelStaticStr);
+    control(IDC_FORT_RADIO).setText(SMapSpecsVictoryCondPageText::kFortCastleRadioStr);
+    control(IDC_CITADEL_RADIO).setText(SMapSpecsVictoryCondPageText::kCitadelCastleRadioStr);
+    control(IDC_CASTLE_RADIO).setText(SMapSpecsVictoryCondPageText::kCastleCastleRadioStr);
+    TVictoryConditionDlg::onInit();
+    fillObjectCombo(_m_townCombo, _m_map, _m_aTownsOnMap, createTownStr);
+    _m_townCombo.select(0);
 }
 
-BOOL TUpgradeTownDlg::OnInitDialog()
+void TUpgradeTownDlg::onOK()
 {
-    GetDlgItem(IDC_TOWN_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kTownStaticStr);
-    GetDlgItem(IDC_HALL_LEVEL_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kHallLevelStaticStr);
-    GetDlgItem(IDC_TOWN_HALL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kTownHallRadioStr);
-    GetDlgItem(IDC_CITY_HALL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCityHallRadioStr);
-    GetDlgItem(IDC_CAPITOL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCapitolHallRadioStr);
-    GetDlgItem(IDC_CASTLE_LEVEL_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kCastleLevelStaticStr);
-    GetDlgItem(IDC_FORT_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kFortCastleRadioStr);
-    GetDlgItem(IDC_CITADEL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCitadelCastleRadioStr);
-    GetDlgItem(IDC_CASTLE_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCastleCastleRadioStr);
-    _m_hallLevel = 0;
-    _m_castleLevel = 0;
-    TVictoryConditionDlg::OnInitDialog();
-    if (_m_aTownsOnMap.size() > 0) {
-        fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);
-        _m_townCombo.SetCurSel(0);
-    }
-    return TRUE;
+    TVictoryConditionDlg::onOK();
+    _m_townRef = getSelectedObject(_m_townCombo, _m_aTownsOnMap);
 }
 
-void TUpgradeTownDlg::OnOK()
-{
-    TVictoryConditionDlg::OnOK();
-    _m_townRef = _m_aTownsOnMap[_m_townCombo.GetItemData(_m_townCombo.GetCurSel())];
-}
-
-// Select the condition's town, or "any town" for a condition without one.
+// Select the condition's town. No town has the place after the last one, as
+// "any town" has.
 void TBuildHolyGrailStructDlg::setVictoryCondition(const TVCBuildHolyGrailStruct& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0;; index++) {
-        if (vc.getTownRef() == TMapObjectRef()) {
-            if (_m_townCombo.GetItemData(index) >= _m_aTownsOnMap.size())
-                break;
-        } else if (_m_aTownsOnMap[_m_townCombo.GetItemData(index)] == vc.getTownRef())
-            break;
-    }
-    _m_townCombo.SetCurSel(index);
+    selectObject(_m_townCombo, _m_aTownsOnMap, vc.getTownRef());
 }
 
 std::auto_ptr<TVictoryCondition> TBuildHolyGrailStructDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(new TVCBuildHolyGrailStruct(_m_townRef));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
+    return std::auto_ptr<TVictoryCondition>(new TVCBuildHolyGrailStruct(_m_townRef));
 }
 
 // List "any town" first, its item data one past the town list, then the
 // map's towns, and select "any town".
-BOOL TBuildHolyGrailStructDlg::OnInitDialog()
+void TBuildHolyGrailStructDlg::onInit()
 {
-    GetDlgItem(IDC_TOWN_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kTownStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
+    control(IDC_TOWN_STATIC).setText(SMapSpecsVictoryCondPageText::kTownStaticStr);
+    TVictoryConditionDlg::onInit();
     if (_m_aTownsOnMap.size() > 0) {
-        int index = _m_townCombo.AddString(kAnyTownStr);
-        _m_townCombo.SetItemData(index, _m_aTownsOnMap.size());
-        fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);
-        _m_townCombo.SetCurSel(index);
+        i32 index = _m_townCombo.add(kAnyTownStr);
+        _m_townCombo.setItemData(index, _m_aTownsOnMap.size());
+        fillObjectCombo(_m_townCombo, _m_map, _m_aTownsOnMap, createTownStr);
+        _m_townCombo.select(index);
     }
-    return TRUE;
 }
 
-void TBuildHolyGrailStructDlg::OnOK()
+void TBuildHolyGrailStructDlg::onOK()
 {
-    TVictoryConditionDlg::OnOK();
-    unsigned int itemData = _m_townCombo.GetItemData(_m_townCombo.GetCurSel());
-    _m_townRef = itemData < _m_aTownsOnMap.size() ? _m_aTownsOnMap[itemData] : TMapObjectRef();
+    TVictoryConditionDlg::onOK();
+    _m_townRef = getSelectedObject(_m_townCombo, _m_aTownsOnMap);
 }
 
 void TDefeatHeroDlg::setVictoryCondition(const TVCDefeatHero& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_aHeroesOnMap[_m_heroCombo.GetItemData(index)] != vc.getHeroRef(); index++)
-        ;
-    _m_heroCombo.SetCurSel(index);
+    selectObject(_m_heroCombo, _m_aHeroesOnMap, vc.getHeroRef());
 }
 
 std::auto_ptr<TVictoryCondition> TDefeatHeroDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(new TVCDefeatHero(_m_heroRef));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
+    return std::auto_ptr<TVictoryCondition>(new TVCDefeatHero(_m_heroRef));
 }
 
-void TDefeatHeroDlg::DoDataExchange(CDataExchange* pDX)
+void TDefeatHeroDlg::onInit()
 {
-    DDX_Control(pDX, IDC_HERO_COMBO, _m_heroCombo);
+    control(IDC_HERO_STATIC).setText(SMapSpecsVictoryCondPageText::kHeroStaticStr);
+    TVictoryConditionDlg::onInit();
+    fillObjectCombo(_m_heroCombo, _m_map, _m_aHeroesOnMap, createHeroStr);
+    _m_heroCombo.select(0);
 }
 
-// List the map's heroes as the loss condition's hero dialog does.
-BOOL TDefeatHeroDlg::OnInitDialog()
+void TDefeatHeroDlg::onOK()
 {
-    GetDlgItem(IDC_HERO_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kHeroStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    if (_m_aHeroesOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aHeroesOnMap.size(); i++) {
-            const TGameObject* pObject = _m_map.getPObject(_m_aHeroesOnMap[i]);
-            TTilePoint loc = _m_map.getObjectLoc(_m_aHeroesOnMap[i]) - pObject->getTriggerLoc();
-            const TBasicHero* pHero = dynamic_cast<const TBasicHero*>(pObject);
-            if (pHero == NULL) {
-                const TTown* pTown = dynamic_cast<const TTown*>(pObject);
-                pHero = pTown->getPVisitingHero();
-            }
-            CString heroName;
-            const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(pHero);
-            if (pIdentifiedHero != NULL) {
-                const std::string& name = pIdentifiedHero->getBCustomName()
-                                              ? pIdentifiedHero->getName()
-                                              : _m_map.getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
-                heroName.Format(kSpecificHeroAndClassFmtStr, name.c_str(),
-                                pIdentifiedHero->getClassTraits().m_name);
-            } else {
-                const THeroPlaceholder* pPlaceholder = dynamic_cast<const THeroPlaceholder*>(pHero);
-                if (pPlaceholder != NULL) {
-                    bool bHasHero = pPlaceholder->getHeroID() != eHeroNone;
-                    if (bHasHero) {
-                        THeroID heroID = pPlaceholder->getHeroID();
-                        const THero::TTraits& heroTraits = THero::s_akTraits[heroID];
-                        THeroClass heroClass = heroTraits.m_class;
-                        const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
-                        heroName.Format(kSpecificHeroAndClassFmtStr, _m_map.getHeroPrototype(heroID).getName().c_str(),
-                                        classTraits.m_name);
-                    } else
-                        heroName = akAdvObjectTypeTraits[HERO_PLACEHOLDER].m_name;
-                } else {
-                    const THero* pRandomHero = static_cast<const THero*>(pHero);
-                    if (pRandomHero->getBCustomName())
-                        heroName.Format(kSpecificHeroAndClassFmtStr, pRandomHero->getName().c_str(),
-                                        akAdvObjectTypeTraits[RANDOM_HERO].m_name);
-                    else
-                        heroName = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
-                }
-            }
-            CString name;
-            name.Format(kObjectAtLocationFmtStr, (LPCTSTR)heroName, loc.x(), loc.y(),
-                        _m_aHeroesOnMap[i].getBSecondLayer());
-            int index = _m_heroCombo.AddString(name);
-            _m_heroCombo.SetItemData(index, i);
-        }
-        _m_heroCombo.SetCurSel(0);
-    }
-    return TRUE;
-}
-
-void TDefeatHeroDlg::OnOK()
-{
-    TVictoryConditionDlg::OnOK();
-    _m_heroRef = _m_aHeroesOnMap[_m_heroCombo.GetItemData(_m_heroCombo.GetCurSel())];
+    TVictoryConditionDlg::onOK();
+    _m_heroRef = getSelectedObject(_m_heroCombo, _m_aHeroesOnMap);
 }
 
 void TCaptureTownDlg::setVictoryCondition(const TVCCaptureTown& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != vc.getTownRef(); index++)
-        ;
-    _m_townCombo.SetCurSel(index);
+    selectObject(_m_townCombo, _m_aTownsOnMap, vc.getTownRef());
 }
 
 std::auto_ptr<TVictoryCondition> TCaptureTownDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCCaptureTown(_m_pGeneralDlg->_m_allowNormalVictory != 0, _m_pGeneralDlg->_m_appliesToComputer != 0,
                            _m_townRef));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
-void TCaptureTownDlg::DoDataExchange(CDataExchange* pDX)
+void TCaptureTownDlg::onInit()
 {
-    DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
+    control(IDC_TOWN_STATIC).setText(SMapSpecsVictoryCondPageText::kTownStaticStr);
+    TVictoryConditionDlg::onInit();
+    fillObjectCombo(_m_townCombo, _m_map, _m_aTownsOnMap, createTownStr);
+    _m_townCombo.select(0);
 }
 
-void TBuildHolyGrailStructDlg::DoDataExchange(CDataExchange* pDX)
+void TCaptureTownDlg::onOK()
 {
-    DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
-}
-
-BOOL TCaptureTownDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_TOWN_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kTownStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    if (_m_aTownsOnMap.size() > 0) {
-        fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);
-        _m_townCombo.SetCurSel(0);
-    }
-    return TRUE;
-}
-
-void TCaptureTownDlg::OnOK()
-{
-    TVictoryConditionDlg::OnOK();
-    _m_townRef = _m_aTownsOnMap[_m_townCombo.GetItemData(_m_townCombo.GetCurSel())];
+    TVictoryConditionDlg::onOK();
+    _m_townRef = getSelectedObject(_m_townCombo, _m_aTownsOnMap);
 }
 
 void TDefeatMonsterDlg::setVictoryCondition(const TVCDefeatMonster& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_aMonstersOnMap[_m_monsterCombo.GetItemData(index)] != vc.getMonsterRef(); index++)
-        ;
-    _m_monsterCombo.SetCurSel(index);
+    selectObject(_m_monsterCombo, _m_aMonstersOnMap, vc.getMonsterRef());
 }
 
 std::auto_ptr<TVictoryCondition> TDefeatMonsterDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCDefeatMonster(_m_pGeneralDlg->_m_allowNormalVictory != 0, _m_monsterRef));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
-void TDefeatMonsterDlg::DoDataExchange(CDataExchange* pDX)
+void TDefeatMonsterDlg::onInit()
 {
-    DDX_Control(pDX, IDC_MONSTER_COMBO, _m_monsterCombo);
+    control(IDC_MONSTER_STATIC).setText(SMapSpecsVictoryCondPageText::kMonsterStaticStr);
+    TVictoryConditionDlg::onInit();
+    fillObjectCombo(_m_monsterCombo, _m_map, _m_aMonstersOnMap, createMonsterStr);
+    _m_monsterCombo.select(0);
 }
 
-// List the map's monsters as "name at (x, y)": a placed monster by its
-// creature's name for its quantity, a random one as "random monster" or
-// "random monsters".
-BOOL TDefeatMonsterDlg::OnInitDialog()
+void TDefeatMonsterDlg::onOK()
 {
-    GetDlgItem(IDC_MONSTER_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kMonsterStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
-    if (_m_aMonstersOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aMonstersOnMap.size(); i++) {
-            const TMonster* pMonster = dynamic_cast<const TMonster*>(_m_map.getPObject(_m_aMonstersOnMap[i]));
-            TTilePoint loc = _m_map.getObjectLoc(_m_aMonstersOnMap[i]) - pMonster->getTriggerLoc();
-            const char* monsterName;
-            if (pMonster->getType() == MONSTER)
-                monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
-            else
-                monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
-            CString name;
-            name.Format(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), _m_aMonstersOnMap[i].getBSecondLayer());
-            int index = _m_monsterCombo.AddString(name);
-            _m_monsterCombo.SetItemData(index, i);
-        }
-        _m_monsterCombo.SetCurSel(0);
-    }
-    return TRUE;
-}
-
-void TDefeatMonsterDlg::OnOK()
-{
-    TVictoryConditionDlg::OnOK();
-    _m_monsterRef = _m_aMonstersOnMap[_m_monsterCombo.GetItemData(_m_monsterCombo.GetCurSel())];
+    TVictoryConditionDlg::onOK();
+    _m_monsterRef = getSelectedObject(_m_monsterCombo, _m_aMonstersOnMap);
 }
 
 std::auto_ptr<TVictoryCondition> TFlagAllCreatureGeneratorsDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(new TVCFlagAllCreatureGenerators(
+    return std::auto_ptr<TVictoryCondition>(new TVCFlagAllCreatureGenerators(
         _m_pGeneralDlg->_m_allowNormalVictory != 0, _m_pGeneralDlg->_m_appliesToComputer != 0));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
 std::auto_ptr<TVictoryCondition> TFlagAllMinesDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCFlagAllMines(_m_pGeneralDlg->_m_allowNormalVictory != 0, _m_pGeneralDlg->_m_appliesToComputer != 0));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
 TTransportArtifactDlg::TTransportArtifactDlg(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap,
                                              EGameVersion mapVersion)
-    : TVictoryConditionDlg(false, true, true), _m_map(gameMap), _m_aTownsOnMap(townsOnMap), _m_mapVersion(mapVersion)
+    : TVictoryConditionDlg(IDD, false, true), _m_map(gameMap), _m_aTownsOnMap(townsOnMap), _m_mapVersion(mapVersion)
 {
 }
 
 void TTransportArtifactDlg::setVictoryCondition(const TVCTransportArtifact& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
-    for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)
-        ;
-    _m_artifactCombo.SetCurSel(index);
-    for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != vc.getTownRef(); index++)
-        ;
-    _m_townCombo.SetCurSel(index);
+    _m_artifact = vc.getArtifact();
+    _m_artifactCombo.select(_m_artifactCombo.itemWith(_m_artifact));
+    selectObject(_m_townCombo, _m_aTownsOnMap, vc.getTownRef());
 }
 
 std::auto_ptr<TVictoryCondition> TTransportArtifactDlg::getVictoryCondition() const
 {
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
+    return std::auto_ptr<TVictoryCondition>(
         new TVCTransportArtifact(_m_pGeneralDlg->_m_appliesToComputer != 0, _m_artifact, _m_townRef));
-    if (!pVictoryCondition.get())
-        throw TAllocationFailure();
-    return pVictoryCondition;
 }
 
-void TTransportArtifactDlg::DoDataExchange(CDataExchange* pDX)
+// Both combos stay empty on a map without towns.
+void TTransportArtifactDlg::onInit()
 {
-    DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
-    DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
-}
-
-// List the artifacts as the acquire artifact dialog does, and the map's
-// towns; both stay empty on a map without towns.
-BOOL TTransportArtifactDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
-    GetDlgItem(IDC_DESTINATION_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kDestinationStaticStr);
-    TVictoryConditionDlg::OnInitDialog();
+    control(IDC_ARTIFACT_STATIC).setText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
+    control(IDC_DESTINATION_STATIC).setText(SMapSpecsVictoryCondPageText::kDestinationStaticStr);
+    TVictoryConditionDlg::onInit();
     if (_m_aTownsOnMap.size() > 0) {
-        int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
-        _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-        int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
-                           : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
-        for (int artifact = 0; artifact < numArtifacts; artifact++) {
-            if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
-                index = _m_artifactCombo.AddString(akArtifactTraits[artifact].m_name);
-                _m_artifactCombo.SetItemData(index, artifact);
-            }
-        }
-        for (index = 0; _m_artifactCombo.GetItemData(index) != eArtifactHolyGrail; index++)
-            ;
-        _m_artifactCombo.SetCurSel(index);
-        fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);
-        _m_townCombo.SetCurSel(0);
+        fillArtifactCombo(_m_artifactCombo, _m_mapVersion);
+        fillObjectCombo(_m_townCombo, _m_map, _m_aTownsOnMap, createTownStr);
+        _m_townCombo.select(0);
     }
-    return TRUE;
 }
 
-void TTransportArtifactDlg::OnOK()
+void TTransportArtifactDlg::onOK()
 {
-    TVictoryConditionDlg::OnOK();
-    _m_artifact = TArtifact(_m_artifactCombo.GetItemData(_m_artifactCombo.GetCurSel()));
-    _m_townRef = _m_aTownsOnMap[_m_townCombo.GetItemData(_m_townCombo.GetCurSel())];
+    TVictoryConditionDlg::onOK();
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
+    _m_townRef = getSelectedObject(_m_townCombo, _m_aTownsOnMap);
 }
 
-// The page's child dialogs, one per condition type.
+// The page's panels, one per condition type.
 struct TMapSpecsVictoryCondPage::_TDialogs {
     _TDialogs(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap,
               const std::vector<TMapObjectRef>& heroesOnMap, const std::vector<TMapObjectRef>& monstersOnMap)
@@ -1094,21 +784,23 @@ TMapSpecsVictoryCondPage::TMapSpecsVictoryCondPage(const TGameMap& oldMap, TGame
                                                    const std::vector<TMapObjectRef>& townsOnMap,
                                                    const std::vector<TMapObjectRef>& heroesOnMap,
                                                    const std::vector<TMapObjectRef>& monstersOnMap)
-    : CPropertyPage(TMapSpecsVictoryCondPage::IDD),
+    : Page(TMapSpecsVictoryCondPage::IDD),
+      _m_victoryConditionType(eVCNone + 1),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bTownsOnMap(townsOnMap.size() > 0),
       _m_bHeroesOnMap(heroesOnMap.size() > 0),
       _m_bMonstersOnMap(monstersOnMap.size() > 0),
       _m_bModified(false),
-      _m_pDialogs(NULL)
+      _m_pDialogs(new _TDialogs(newMap, townsOnMap, heroesOnMap, monstersOnMap))
 {
-    _m_victoryConditionType = -1;
-    m_psp.pszTitle = m_strCaption = kSpecialVictoryConditionPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    _m_pDialogs = new _TDialogs(_m_newMap, townsOnMap, heroesOnMap, monstersOnMap);
-    if (_m_pDialogs == NULL)
-        throw TAllocationFailure();
+    setText(kSpecialVictoryConditionPageCaptionStr);
+    // Radio buttons and panels share an index. The first button
+    // selects "none", stored as -1 on the map.
+    //
+    //                  none   artifact   creatures
+    //   map condition    -1       0          1
+    //   radio / panel     0       1          2
     _m_apDialog[eVCNone + 1] = &_m_pDialogs->m_nullDlg;
     _m_apDialog[eVCAquireArtifact + 1] = &_m_pDialogs->m_aquireArtifactDlg;
     _m_apDialog[eVCAccumulateCreature + 1] = &_m_pDialogs->m_accumulateCreatureDlg;
@@ -1121,19 +813,19 @@ TMapSpecsVictoryCondPage::TMapSpecsVictoryCondPage(const TGameMap& oldMap, TGame
     _m_apDialog[eVCFlagAllCreatureGenerators + 1] = &_m_pDialogs->m_flagAllCreatureGeneratorsDlg;
     _m_apDialog[eVCFlagAllMines + 1] = &_m_pDialogs->m_flagAllMinesDlg;
     _m_apDialog[eVCTransportArtifact + 1] = &_m_pDialogs->m_transportArtifactDlg;
+    bindRadio(IDC_NONE_RADIO, _m_victoryConditionType);
+    for (dialogs::Button* pRadio : get<dialogs::Button>(IDC_NONE_RADIO).group())
+        onClick(pRadio->id(), &TMapSpecsVictoryCondPage::OnVictoryConditionRadio);
 }
 
-TMapSpecsVictoryCondPage::~TMapSpecsVictoryCondPage()
-{
-    delete _m_pDialogs;
-}
+TMapSpecsVictoryCondPage::~TMapSpecsVictoryCondPage() = default;
 
-void TMapSpecsVictoryCondPage::_setVictoryConditionType(int victoryConditionType)
+void TMapSpecsVictoryCondPage::_setVictoryConditionType(i32 victoryConditionType)
 {
-    _m_apDialog[_m_victoryConditionType]->ShowWindow(SW_HIDE);
+    _m_apDialog[_m_victoryConditionType]->show(false);
     _m_victoryConditionType = victoryConditionType;
-    UpdateData(FALSE);
-    _m_apDialog[_m_victoryConditionType]->ShowWindow(SW_SHOW);
+    showValues();
+    _m_apDialog[_m_victoryConditionType]->show();
 }
 
 void TMapSpecsVictoryCondPage::visit(const TVCAquireArtifact& vc)
@@ -1202,122 +894,57 @@ void TMapSpecsVictoryCondPage::visit(const TVCTransportArtifact& vc)
     _m_pDialogs->m_transportArtifactDlg.setVictoryCondition(vc);
 }
 
-void TMapSpecsVictoryCondPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Radio(pDX, IDC_NONE_RADIO, _m_victoryConditionType);
-}
-
-BEGIN_MESSAGE_MAP(TMapSpecsVictoryCondPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_NONE_RADIO, OnVictoryConditionRadio)
-    ON_WM_DESTROY()
-    ON_BN_CLICKED(IDC_AQUIRE_ARTIFACT_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_ACCUMULATE_CREATURES_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_ACCUMULATE_RESOURCES_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_UPGRADE_TOWN_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_BUILD_GRAIL_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_DEFEAT_HERO_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_CAPTURE_TOWN_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_DEFEAT_MONSTER_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_FLAG_GENERATORS_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_FLAG_MINES_RADIO, OnVictoryConditionRadio)
-    ON_BN_CLICKED(IDC_TRANSPORT_ARTIFACT_RADIO, OnVictoryConditionRadio)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TMapSpecsVictoryCondPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1 || !_m_pDialogs->m_nullDlg.Create(this)
-        || !_m_pDialogs->m_aquireArtifactDlg.Create(TAquireArtifactDlg::IDD, this)
-        || !_m_pDialogs->m_accumulateCreatureDlg.Create(TAccumulateCreatureDlg::IDD, this)
-        || !_m_pDialogs->m_accumulateResourceDlg.Create(TAccumulateResourceDlg::IDD, this)
-        || !_m_pDialogs->m_upgradeTownDlg.Create(TUpgradeTownDlg::IDD, this)
-        || !_m_pDialogs->m_buildHolyGrailStructDlg.Create(TBuildHolyGrailStructDlg::IDD, this)
-        || !_m_pDialogs->m_defeatHeroDlg.Create(TDefeatHeroDlg::IDD, this)
-        || !_m_pDialogs->m_captureTownDlg.Create(TCaptureTownDlg::IDD, this)
-        || !_m_pDialogs->m_defeatMonsterDlg.Create(TDefeatMonsterDlg::IDD, this)
-        || !_m_pDialogs->m_flagAllCreatureGeneratorsDlg.Create(TFlagAllCreatureGeneratorsDlg::IDD, this)
-        || !_m_pDialogs->m_flagAllMinesDlg.Create(TFlagAllMinesDlg::IDD, this)
-        || !_m_pDialogs->m_transportArtifactDlg.Create(TTransportArtifactDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void TMapSpecsVictoryCondPage::OnDestroy()
-{
-    _m_pDialogs->m_transportArtifactDlg.DestroyWindow();
-    _m_pDialogs->m_flagAllMinesDlg.DestroyWindow();
-    _m_pDialogs->m_flagAllCreatureGeneratorsDlg.DestroyWindow();
-    _m_pDialogs->m_defeatMonsterDlg.DestroyWindow();
-    _m_pDialogs->m_captureTownDlg.DestroyWindow();
-    _m_pDialogs->m_defeatHeroDlg.DestroyWindow();
-    _m_pDialogs->m_buildHolyGrailStructDlg.DestroyWindow();
-    _m_pDialogs->m_upgradeTownDlg.DestroyWindow();
-    _m_pDialogs->m_accumulateResourceDlg.DestroyWindow();
-    _m_pDialogs->m_accumulateCreatureDlg.DestroyWindow();
-    _m_pDialogs->m_aquireArtifactDlg.DestroyWindow();
-    _m_pDialogs->m_nullDlg.DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
 // Name the controls, disable the conditions the map has no towns, heroes or
-// monsters for, then stack every child dialog at the frame's top left, after
-// the frame in the z order, and remove the frame. The map's condition, if
-// any, selects its type and fills its dialog.
-BOOL TMapSpecsVictoryCondPage::OnInitDialog()
+// monsters for, then put every panel where the frame is, in the order of the
+// types, and remove the frame. The map's condition, if any, selects its type
+// and fills its panel.
+void TMapSpecsVictoryCondPage::onInit()
 {
-    GetDlgItem(IDC_SELECT_VICTORY_CONDITION_STATIC)
-        ->SetWindowText(SMapSpecsVictoryCondPageText::kSelectVictoryConditionStaticStr);
-    GetDlgItem(IDC_NONE_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kNoneRadioStr);
-    GetDlgItem(IDC_AQUIRE_ARTIFACT_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kAquireArtifactRadioStr);
-    GetDlgItem(IDC_ACCUMULATE_CREATURES_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kAccumCreaturesRadioStr);
-    GetDlgItem(IDC_ACCUMULATE_RESOURCES_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kAccumResourcesRadioStr);
-    GetDlgItem(IDC_UPGRADE_TOWN_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kUpgradeTownRadioStr);
-    GetDlgItem(IDC_BUILD_GRAIL_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kBuildGrailRadioStr);
-    GetDlgItem(IDC_DEFEAT_HERO_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kDefeatHeroRadioStr);
-    GetDlgItem(IDC_CAPTURE_TOWN_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kCaptureTownRadioStr);
-    GetDlgItem(IDC_DEFEAT_MONSTER_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kDefeatMonsterRadioStr);
-    GetDlgItem(IDC_FLAG_GENERATORS_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kFlagGeneratorsRadioStr);
-    GetDlgItem(IDC_FLAG_MINES_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kFlagMinesRadioStr);
-    GetDlgItem(IDC_TRANSPORT_ARTIFACT_RADIO)->SetWindowText(SMapSpecsVictoryCondPageText::kTransportArtifactRadioStr);
+    control(IDC_SELECT_VICTORY_CONDITION_STATIC).setText(SMapSpecsVictoryCondPageText::kSelectVictoryConditionStaticStr);
+    control(IDC_NONE_RADIO).setText(SMapSpecsVictoryCondPageText::kNoneRadioStr);
+    control(IDC_AQUIRE_ARTIFACT_RADIO).setText(SMapSpecsVictoryCondPageText::kAquireArtifactRadioStr);
+    control(IDC_ACCUMULATE_CREATURES_RADIO).setText(SMapSpecsVictoryCondPageText::kAccumCreaturesRadioStr);
+    control(IDC_ACCUMULATE_RESOURCES_RADIO).setText(SMapSpecsVictoryCondPageText::kAccumResourcesRadioStr);
+    control(IDC_UPGRADE_TOWN_RADIO).setText(SMapSpecsVictoryCondPageText::kUpgradeTownRadioStr);
+    control(IDC_BUILD_GRAIL_RADIO).setText(SMapSpecsVictoryCondPageText::kBuildGrailRadioStr);
+    control(IDC_DEFEAT_HERO_RADIO).setText(SMapSpecsVictoryCondPageText::kDefeatHeroRadioStr);
+    control(IDC_CAPTURE_TOWN_RADIO).setText(SMapSpecsVictoryCondPageText::kCaptureTownRadioStr);
+    control(IDC_DEFEAT_MONSTER_RADIO).setText(SMapSpecsVictoryCondPageText::kDefeatMonsterRadioStr);
+    control(IDC_FLAG_GENERATORS_RADIO).setText(SMapSpecsVictoryCondPageText::kFlagGeneratorsRadioStr);
+    control(IDC_FLAG_MINES_RADIO).setText(SMapSpecsVictoryCondPageText::kFlagMinesRadioStr);
+    control(IDC_TRANSPORT_ARTIFACT_RADIO).setText(SMapSpecsVictoryCondPageText::kTransportArtifactRadioStr);
     _m_bModified = false;
     _m_victoryConditionType = eVCNone + 1;
-    const TVictoryCondition* pVictoryCondition = _m_newMap.getPVictoryCondition();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     if (!_m_bTownsOnMap) {
-        GetDlgItem(IDC_UPGRADE_TOWN_RADIO)->EnableWindow(FALSE);
-        GetDlgItem(IDC_BUILD_GRAIL_RADIO)->EnableWindow(FALSE);
-        GetDlgItem(IDC_CAPTURE_TOWN_RADIO)->EnableWindow(FALSE);
-        GetDlgItem(IDC_TRANSPORT_ARTIFACT_RADIO)->EnableWindow(FALSE);
+        control(IDC_UPGRADE_TOWN_RADIO).enable(false);
+        control(IDC_BUILD_GRAIL_RADIO).enable(false);
+        control(IDC_CAPTURE_TOWN_RADIO).enable(false);
+        control(IDC_TRANSPORT_ARTIFACT_RADIO).enable(false);
     }
     if (!_m_bHeroesOnMap)
-        GetDlgItem(IDC_DEFEAT_HERO_RADIO)->EnableWindow(FALSE);
+        control(IDC_DEFEAT_HERO_RADIO).enable(false);
     if (!_m_bMonstersOnMap)
-        GetDlgItem(IDC_DEFEAT_MONSTER_RADIO)->EnableWindow(FALSE);
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    const CWnd* pInsertAfter = pFrame;
-    for (int type = 0; type < _s_kNumVictoryConditionTypes; type++) {
-        _m_apDialog[type]->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-        pInsertAfter = _m_apDialog[type];
+        control(IDC_DEFEAT_MONSTER_RADIO).enable(false);
+    dialogs::Control& frame = control(IDC_FRAME);
+    for (i32 type = _s_kNumVictoryConditionTypes - 1; type >= 0; type--) {
+        _m_apDialog[type]->create(*this);
+        _m_apDialog[type]->placeAt(frame);
     }
-    pFrame->DestroyWindow();
-    _m_apDialog[eVCNone + 1]->ShowWindow(SW_SHOW);
+    frame.remove();
+    _m_apDialog[eVCNone + 1]->show();
+    const TVictoryCondition* pVictoryCondition = _m_newMap.getPVictoryCondition();
     if (pVictoryCondition != NULL)
         pVictoryCondition->accept(this);
-    return TRUE;
 }
 
-// Give the map the chosen dialog's condition. The page is modified when the
+// Give the map the chosen panel's condition. The page is modified when the
 // map gained or lost a condition, or its condition changed.
-void TMapSpecsVictoryCondPage::OnOK()
+void TMapSpecsVictoryCondPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_apDialog[_m_victoryConditionType]->OnOK();
-    std::auto_ptr<TVictoryCondition> pVictoryCondition(
-        _m_apDialog[_m_victoryConditionType]->getVictoryCondition().release());
-    _m_newMap.setVictoryCondition(pVictoryCondition);
+    Page::onOK();
+    _m_apDialog[_m_victoryConditionType]->onOK();
+    _m_newMap.setVictoryCondition(_m_apDialog[_m_victoryConditionType]->getVictoryCondition());
     _m_bModified = _m_bModified
                    || (_m_newMap.getPVictoryCondition() != NULL) != (_m_oldMap.getPVictoryCondition() != NULL)
                    || (_m_newMap.getPVictoryCondition() != NULL
@@ -1327,7 +954,7 @@ void TMapSpecsVictoryCondPage::OnOK()
 
 void TMapSpecsVictoryCondPage::OnVictoryConditionRadio()
 {
-    _m_apDialog[_m_victoryConditionType]->ShowWindow(SW_HIDE);
-    UpdateData(TRUE);
-    _m_apDialog[_m_victoryConditionType]->ShowWindow(SW_SHOW);
+    _m_apDialog[_m_victoryConditionType]->show(false);
+    takeValues();
+    _m_apDialog[_m_victoryConditionType]->show();
 }

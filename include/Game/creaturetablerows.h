@@ -6,6 +6,9 @@
 // Conflux follows, then the expansion neutrals and the war machines.
 // CRANIM.TXT has no final arrow-tower row.
 enum ECreatureSpreadsheetRows {
+    CREATURE_SHEET_HEADER_ROWS = 2,
+    CREATURE_SHEET_GROUP_GAP = 3,
+    CREATURE_SHEET_MIN_ROWS = 179,
     TOWN_CREATURE_ROWS = 14,
     ORIGINAL_NEUTRAL_CREATURE_ROWS = 6,
     EXPANSION_NEUTRAL_CREATURE_ROWS = 13,

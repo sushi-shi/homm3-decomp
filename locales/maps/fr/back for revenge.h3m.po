@@ -1,0 +1,164 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bc4d72ea9713033"
+msgstr "Revenus pour se venger"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "Une rumeur annonce qu'il y a plusieurs centaines d'années, les derniers des Béhémoths se seraient réfugiés dans les montagnes, à l'abri des chasseurs et des trappeurs. Aujourd'hui ils sont revenus pour se venger. Les villages entourants les montagnes ont besoin de votre aide pour éliminer la menace."
+
+#. same: the release has the same text
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "Dans une clairière, non loin du marché aux esclaves, vous trouvez un squelette. Il serre un livre de sort dans sa main osseuse. Certain que le squelette n'en aura plus l'usage, vous prenez le livre, non sans un certain sentiment de culpabilité."
+
+#. same: the release has the same text
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Nous avons entendu parler de votre action visant à éliminer ces monstres et avons décidé de rejoindre votre armée."
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Nous avons entendu parler de votre action visant à éliminer ces monstres et avons décidé de rejoindre votre armée."
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Nous avons entendu parler de votre action visant à éliminer ces monstres et avons décidé de rejoindre votre armée."
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Nous avons entendu parler de votre action visant à éliminer ces monstres et avons décidé de rejoindre votre armée."
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "Les habitants de cette ville sont très satisfaits de votre action. Ils ont décidé de vous soutenir dans votre quête."
+
+#. same: the release has the same text
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "Les habitants de cette ville sont très contents d'être sous vos ordres. Ils ont décidé de vous soutenir dans votre action contres ces monstres."
+
+#. same: the release has the same text
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "Les habitants de cette ville sont très contents d'être sous vos ordres. Ils ont décidé de vous soutenir dans votre action contres ces monstres."
+
+#. same: the release has the same text
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr ""
+"Comme vous préparez vos hommes avant de charger les nombreuses créatures, l'une d'elles s'approche. Il parle alors d'une voix claire et forte : \"Nous avons été chassés depuis trop longtemps. Pendant des siècles, nos peaux ont été vendues de part le monde. Aujourd'hui, tout cela est terminé. Aujourd'hui, c'est votre tour de MOURIR.\"\n"
+"Et sur ces mots, ils chargent."
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "Vous arrêtez vos troupes en vue du portail devant vous, leur accordant un peu de repos avant le combat. Comme vous vous apprêtez à boire une gorgée de vin, l'air devant vous commence à miroiter. Avec une rapidité fulgurante, vous tirez votre lame et portez une attaque, mais votre coup passe au travers de l'image. Ce n'est qu'une illusion et vous attendez patiemment qu'elle disparaisse. Juste avant de retourner au néant, l'image parle : \"Attention, cet endroit n'est pas fait pour les vivants.\" Puis, comme elle était venue, elle s'évanouit sans un bruit."
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr ""
+"Vous faites passer rapidement vos troupes par le portail. Le combat s'est bien déroulé. Les pertes furent heureusement légères. Comme vous ordonnez le départ, l'air environnant recommence à miroiter. Une fois encore l'illusion apparaît et une fois encore, elle vous parle. Sachant qu'une illusion ne constitue pas un danger pour vous, vous attendez simplement qu'elle disparaisse.\n"
+"   \"Je vous ai prévenu déjà, et vous n'avez pas écouté. Maintenant, vous allez payer !\"\n"
+"Le temps de réaliser, et vous êtes assaillis par des Dragons Fantômes."
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "Vous regardez au devant de vous, sur la route encore déserte cinq minutes plus tôt. Des centaines de gobelins sortent des arbres en hurlant à l'unisson : \"Restez à l'écart de notre château\"."
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "Passage de Lutins"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "Bienvenue sur l'Ile de Cristal. Passez un bon séjour."
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "Comme vous traversez les montagnes, vous prenez un moment pour examiner les environs. Des os et des... choses... à moitié dévorés sont éparpillés un peu partout. Vous approchez des Béhémoths, vous en êtes certain."
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr "Comme vous approchez du dernier portail, vous vous arrêtez et écoutez ce qui semble être un  bruit de tonnerre. Du tonnerre ? Un jour sans nuages ? C'est absurde. Sachant qu'il n'y a plus d'échappatoire, vous rassemblez vos troupes et poursuivez votre voyage vers votre destin."
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "Comme vous parvenez au sommet d'une petite colline, vous entendez le tonnerre s'intensifier. Et vous réalisez soudainement : ce n'est pas le tonnerre que vous entendez, mais les rugissements de centaines de Béhémoths. Tout ceci risque d'être un peu plus difficile que prévu."
+
+#. same: the release has the same text
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "Il y a plusieurs centaines d'années, les Béhémoths étaient chassés pour leurs peaux. Leurs dépouilles étaient, et sont encore extrêmement prisées. A tel point que les Béhémoths ont pratiquement disparu. Les quelques survivants s'enfuirent vers les montagnes et nul n'en eu plus de nouvelles. La plupart des gens pensait qu'ils s'étaient éteints, jusqu'à ce qu'ils réapparaissent et commencent à semer la terreur aux abords de leur montagne. Les villageois ont besoin de votre aide pour éliminer les Béhémoths avant les cinq prochains mois, après quoi ils auront causé tant de dégâts qu'il ne restera rien à sauver."
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "Vos collecteurs d'impôts ont fait leur tournée et renfloué les caisses de votre trésorerie."
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr ""
+"Un rien après le crépuscule, vous montez le camp. Presque immédiatement, vous commencez à entendre un cavalier arriver. Il fait irruption à travers les arbres et vient se planter devant vous, un message à la main. Vous le prenez et commencez à le lire : \"Deux villes ont encore été détruites. Vous devez vous hâter de trouver ces Béhémoths... Ils sont en train de détruire la région ! Je ne veux pas savoir comment vous y parviendrez, ni qui vous devrez affronter pour les éliminer. Ils sont plus malins qu'il n'y paraît : Après chaque attaque, nos éclaireurs les suivent, mais n'aboutissent qu'à un cul-de-sac. Nous combattons un ennemi insaisissable. Dépêchez-vous !\"\n"
+"   Vous griffonnez rapidement une réponse et la donnez au messager. Vous ordonnez à l'un de vos hommes de lui fournir des montures fraîches, et le voilà parti."
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "Jusqu'à maintenant, les Béhémoths restaient cachés. Vous entendez dire qu'aujourd'hui ils augmentent la fréquence de leurs attaques et qu'ils sortent de la montagne en nombre toujours grandissant. Ne sachant pas ce qu'en pense le roi, vous décidez de lui faire parvenir un message, dans l'espoir qu'il pourra avoir une idée sur ce qu'il convient de faire."
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "Tout devient clair maintenant. Si les Béhémoths peuvent disparaître devant vos éclaireurs, c'est qu'ils passent par un poste douanier que vos hommes ne peuvent traverser. Enfin, vous avancez d'un pas. Refusant de laisser votre roi à l'écart, vous lui écrivez un message rapide et le lui faîtes parvenir."

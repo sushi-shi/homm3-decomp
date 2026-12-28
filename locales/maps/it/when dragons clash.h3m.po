@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Lo scontro dei dragoni"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "Qualcuno deve pur vincere fra il bene e il male, ma il tutto sta nel controllare le creature della regione."
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Un vecchio uomo che vive in questa regione decide di insegnarvi un paio di cose."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Il vostro secondo vi informa che sono arrivati i rinforzi, unitamente a un messaggio che elogia i vostri risultati."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Un vecchio è in paziente attesa di un coraggioso guerriero. Vedendovi, vi lascia nelle mani una pergamena: \"Vi aiuterà nelle battaglie a venire\"."
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Quei rompiscatole di superficie si sono spinti a dichiararvi guerra! Tuttavia, per procedere dovranno reclutare delle unità. Fate in modo che sia il VOSTRO vessillo a trovarsi sopra tutte le creature della regione e la vittoria sarà vostra."
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Avete sempre saputo che il male si trova sotto la superficie terrestre, ma ora esso si è spinto a dichiararvi guerra. Portate il vostro vessillo sopra ogni casa e impedite ai nemici di accedere a ciò di cui hanno bisogno per ottenere la vittoria."

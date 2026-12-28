@@ -6,33 +6,32 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
-class TEditCrossoverScenarioOptionDlg : public CDialog {
+class TEditCrossoverScenarioOptionDlg : public dialogs::Dialog {
 public:
     // A new choice: the first allowed scenario and player.
-    TEditCrossoverScenarioOptionDlg(CWnd* pParent, const TCampaign* pCampaign,
-                                    const std::vector<bool>& abScenarioAllowed, const TPlayerMask& players);
+    TEditCrossoverScenarioOptionDlg(const TCampaign* pCampaign, const std::vector<bool>& abScenarioAllowed,
+                                    const TPlayerMask& players);
     // An existing choice, which the lists offer besides the allowed ones.
-    TEditCrossoverScenarioOptionDlg(CWnd* pParent, const TCampaign* pCampaign,
-                                    const std::vector<bool>& abScenarioAllowed, const TPlayerMask& players,
+    TEditCrossoverScenarioOptionDlg(const TCampaign* pCampaign, const std::vector<bool>& abScenarioAllowed,
+                                    const TPlayerMask& players,
                                     const TScenarioOptionsCrossoverScenario::TChoice& choice);
 
-    int getScenario() const { return _m_choice.getScenario(); }
-    int getPlayer() const { return _m_choice.getPlayer(); }
+    i32 getScenario() const { return _m_choice.getScenario(); }
+    i32 getPlayer() const { return _m_choice.getPlayer(); }
 
     enum { IDD = IDD_EDIT_CROSSOVER_SCENARIO_OPTION };
-    CComboBox _m_playerCombo;
-    CComboBox _m_scenarioCombo;
+    dialogs::Combo& _m_playerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
+    dialogs::Combo& _m_scenarioCombo = get<dialogs::Combo>(IDC_SCENARIO_COMBO);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     const TCampaign* _m_pCampaign;

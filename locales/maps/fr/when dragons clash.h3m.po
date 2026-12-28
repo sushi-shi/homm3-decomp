@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Le Combat des Dragons"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "Dans l'éternelle lutte du Bien contre le Mal, il y aura un vainqueur. Et la victoire sourira au camp qui saura contrôler toutes les créatures de ce pays. "
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Un vieil homme qui habite dans ces bois souhaite vous enseigner une chose ou deux."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Votre bras droit vous fait savoir que des renforts sont arrivés, et ils portent un message d'encouragement et de félicitations."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Reconnaissant en vous le plus féroce des guerriers, un vieil homme s'approche et vous tend un manuscrit: \"Ceci vous sera utile, soldat\"."
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Les culs-bénis de la surface ont dépassé les bornes en osant vous déclarer la guerre. Mais pour cela, il va leur falloir mobiliser. Votre seule préoccupation est de voir flotter votre drapeau sur chaque demeure de créature. Le Diable est avec vous. "
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Vous avez toujours su que le Mal se terrait dans les profondeurs, ressassant sa haine, et voilà qu'il vous déclare ouvertement la guerre. Faites flotter votre drapeau sur chaque demeure, ou le Démon enrôlera des troupes. Que Dieu soit avec vous."

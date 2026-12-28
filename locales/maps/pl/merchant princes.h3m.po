@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:f0aa63a3055a26c7"
+msgstr "Książęta kupców"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "Spór o ceny surowców prowadzi do wojny między kupcami. Pieniądz to chyba rzeczywiście przyczyna wszelkiego zła na świecie."
+
+msgctxt "event.1.message"
+msgid "fnv:e79696d60eb84294"
+msgstr "Nie możesz już znieść ustawicznego kwękania pozostałych kupców i odczuwasz nieodpartą potrzebę uciszenia ich raz na zawsze. Usunięcie konkurencji nie tylko umożliwi stabilizację cen, ale także da twoim znękanym uszom wytchnienie od ciągłych narzekań. Nie czujesz wyrzutów sumienia z powodu rozpętania wojny, gdyż twoim bogiem jest wszechmogące złoto."
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "Nadszedł Dzień Rozliczenia. Wszyscy kupcy muszą zgodnie z tradycją przekazać sporą część swoich surowców i pieniędzy na rzecz gildii. W każdym razie tak twierdzi naczelny poborca."

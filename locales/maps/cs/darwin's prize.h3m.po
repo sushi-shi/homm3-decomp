@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: darwin's prize.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:1168fc10691c6f2c"
+msgstr "Darwinova cena"
+
+msgctxt "map.description"
+msgid "fnv:316ef70787a1a276"
+msgstr "Bojuješ proti třem lordům. Přežije pouze ten nejlepší. Znič ostatní dřív, než zničí oni tebe. Budeš muset zničit alespoň jednoho, možná dva co nejdříve, abys měl dostatek vzácných surovin. Dlouho neotálej a převezmi iniciativu."
+
+#. same: the release has the same text
+msgctxt "town.5.4.0.name"
+msgid "fnv:509dd40b53de9c83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.47.0.name"
+msgid "fnv:ffbc1dae02b3f3ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.69.50.0.name"
+msgid "fnv:fbb607fe28bf1598"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.47.66.0.name"
+msgid "fnv:e0b151199227559d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.57.6.0.name"
+msgid "fnv:0e16e1c294a495c8"
+msgstr ""

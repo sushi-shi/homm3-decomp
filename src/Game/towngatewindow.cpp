@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include <string.h>
 
 #include "towngatewindow.h"
@@ -33,70 +31,70 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     const char* selectTown = adventure_spell
         ? (*GameText)[GENERAL_TEXT_SELECT_DESTINATION] : NULL;
 
-    Towns.reserve(72 * gpGame->GetNumAllies(giCurPlayer));
+    Towns.reserve(playerData::TOWN_SLOT_COUNT * gpGame->GetNumAllies(giCurPlayer));
     Widgets.reserve(17);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, BACKGROUND_ID, "TPGate.pcx", 0x800));
+        0, 0, width, height, BACKGROUND_ID, "TPGate.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         0, 15, width, 30, title, "bigfont.fnt", font::HEADING,
-        TITLE_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TITLE_TEXT_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 125, 262, 20, selectTown, "smalfont.fnt", font::PRIMARY,
-        SELECT_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
+        SELECT_TEXT_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 155, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_0_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_0_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 180, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_1_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_1_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 205, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_2_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_2_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 230, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_3_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_3_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 255, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_4_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_4_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 280, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_5_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_5_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 305, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_6_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_6_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 330, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_7_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_7_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         14, 355, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_8_ID, font::CENTER_JUSTIFIED, 0, 8));
+        TOWN_8_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new bitmapBorder(
-        14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", 0x800));
+        14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", widget::BITMAP_BORDER));
 
     if (adventure_spell) {
         Widgets.push_back(new iconWidget(
-            111, 44, 83, 61, ICON_ID, "SpellScr.def",
-            eSpellPortal, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            111, 44, 83, 61, ICON_ID, "SpellScr.def", eSpellPortal));
     } else {
         Widgets.push_back(new iconWidget(
-            78, 40, 150, 70, ICON_ID, "hallinfr.def",
-            CASTLE_GATE_ID, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            78, 40, 150, 70, ICON_ID, "hallinfr.def", CASTLE_GATE_ID));
     }
 
     Widgets.push_back(new slider(
-        277, 120, 16, 258, SLIDER_ID, 10, TownGateSliderCallback,
-        slider::BROWN, NUM_TOWN_ENTRIES, false));
+        277, 120, SLIDER_FRAME_SIZE, 258, SLIDER_ID, 10, TownGateSliderCallback,
+        slider::BROWN, NUM_TOWN_ENTRIES));
     Widgets.push_back(new button(
-        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, KEYCODE_ENTER, 2));
+        15, 402, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iOkay.def",
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
     Widgets.push_back(new button(
-        228, 402, 64, 30,
-        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, KEYCODE_ESCAPE, 2));
+        228, 402, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ESCAPE));
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -119,16 +117,16 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
 
 TTownGateWindow::~TTownGateWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-void TTownGateWindow::AddTown(int new_town)
+void TTownGateWindow::AddTown(i32 new_town)
 {
     Towns.push_back(new_town);
 }
 
-void TTownGateWindow::UpdateTownLocator(int i)
+void TTownGateWindow::UpdateTownLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -143,7 +141,7 @@ void TTownGateWindow::UpdateTownLocator(int i)
 
         strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;
@@ -180,10 +178,10 @@ void TTownGateWindow::UpdateTownLocators()
     msg.extra = widget::WIDGET_DRAWN;
     BroadcastMessage(msg);
 
-    for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
+    for (i32 i = 0; i < NUM_TOWN_ENTRIES; ++i)
         UpdateTownLocator(i);
 
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true);
 }
 
 void TTownGateWindow::DoModal()
@@ -202,9 +200,9 @@ void TTownGateWindow::DoModal()
 }
 
 // A row selects a town. OK returns its map ID and Cancel returns -1.
-int TTownGateWindow::WindowHandler(message& msg)
+i32 TTownGateWindow::WindowHandler(message& msg)
 {
-    int handled = CAdvPopup::WindowHandler(msg);
+    i32 handled = CAdvPopup::WindowHandler(msg);
     if (handled != 0)
         return handled;
 
@@ -213,7 +211,7 @@ int TTownGateWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_CANCEL:
-                gpWindowManager->dialogReturn = -1;
+                gpWindowManager->dialogReturn = NO_TOWN_ID;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
@@ -246,10 +244,9 @@ int TTownGateWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void TownGateSliderCallback(int state, heroWindow* parent_window)
+void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_townGatewayScreen->topTown = state;
     g_townGatewayScreen->UpdateTownLocators();
-    g_townGatewayScreen->DrawWindow(true,
-        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_townGatewayScreen->DrawWindow(true);
 }

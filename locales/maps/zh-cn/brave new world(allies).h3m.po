@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: brave new world(allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:423d50bfbbe1d9e4"
+msgstr "奇迹时代(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:c18161e38990db8e"
+msgstr "一场可怕的地震使整个大陆四分五裂，世界发生了巨变，造就了这群雄逐鹿的奇迹时代。"
+
+msgctxt "rumour.1"
+msgid "fnv:853b42cbdc0eb063"
+msgstr "科拉格是个不会老也不会死的人。"
+
+msgctxt "rumour.2"
+msgid "fnv:a5a934815be01049"
+msgstr "我们的午餐被夺去了。"
+
+msgctxt "rumour.3"
+msgid "fnv:ee5255bc6a347b22"
+msgstr "有一个领主是个怪人。"
+
+msgctxt "rumour.4"
+msgid "fnv:3ec6f0aaa3d98061"
+msgstr "和领主打交道的时候要小心谨慎。"
+
+msgctxt "rumour.5"
+msgid "fnv:37abcafd36091771"
+msgstr "那个伟大的工程师可以造出让所有人都意想不到的东西。"
+
+msgctxt "rumour.6"
+msgid "fnv:a4a5b526187a64e1"
+msgstr "据说有位女士驯服了两头紫龙。"
+
+msgctxt "rumour.7"
+msgid "fnv:1e2c58521296e2d5"
+msgstr "那些领主喜欢奇怪的调子，他们管那些叫音乐。"
+
+msgctxt "rumour.8"
+msgid "fnv:4411c1cdc8716498"
+msgstr "有个领主喜欢小孩的玩具。"
+
+msgctxt "rumour.9"
+msgid "fnv:310653363b60d737"
+msgstr "有个领主是守财奴。"
+
+msgctxt "rumour.10"
+msgid "fnv:ac9ded6b824094bf"
+msgstr "有个领主已经有4个孩子了。"
+
+msgctxt "rumour.11"
+msgid "fnv:1fb40f186e94bbaa"
+msgstr "有个领主非常非常老。"
+
+msgctxt "rumour.12"
+msgid "fnv:53f84b82a53dfa89"
+msgstr "造物主真是太神奇了，他驯服了毒蛇，让它驮着自己到处游历。"
+
+msgctxt "rumour.13"
+msgid "fnv:1e042fc5f955b013"
+msgstr "有个领主冒犯了造物主。"
+
+msgctxt "rumour.14"
+msgid "fnv:9852023f220e8a59"
+msgstr "艺术家的首领是位女士。"
+
+msgctxt "rumour.15"
+msgid "fnv:e5031d259fba3705"
+msgstr "有个伟大的工程师造出了大家梦寐以求的东西。"
+
+msgctxt "rumour.16"
+msgid "fnv:a04ee18dd41aa2cd"
+msgstr "有位艺术家喜欢画各种生物。"
+
+msgctxt "rumour.17"
+msgid "fnv:30567ffb2775231a"
+msgstr "有位艺术家喜欢画穿盛装的女士。"
+
+msgctxt "rumour.18"
+msgid "fnv:5222b142a08782e2"
+msgstr "有两位艺术家是夫妇，他们有个大花园。"
+
+msgctxt "rumour.19"
+msgid "fnv:ce13c44c7802836e"
+msgstr "有位艺术家从不修剪花园里的花草，她喜欢自然原始的风味。"
+
+msgctxt "object.20.9.0.seer.proposal"
+msgid "fnv:5578ca5adf8bbd95"
+msgstr "快帮帮我们吧，我们的家园被吸血鬼占领了。如果你能为我们消灭吸血鬼，并且把吸血鬼披风带来作为证据，我们就会带给你一个惊喜。"
+
+msgctxt "object.20.9.0.seer.progress"
+msgid "fnv:4924d7a987f22497"
+msgstr "你还没有消灭吸血鬼，我们不能回家。"
+
+msgctxt "object.20.9.0.seer.completion"
+msgid "fnv:7a3979a8425db0de"
+msgstr "噢！太好啦！把吸血鬼披风给我们吧，我们会加入你，然后你和我们一起回家去一趟，我们会好好报答你的。"
+
+msgctxt "object.97.95.0.seer.proposal"
+msgid "fnv:8776ea21ad77bd87"
+msgstr "我叫科拉格，我需要禁魔球，快把它带给我吧，我会送你一件铠甲。禁魔球就在北面的魔法元素手上。"
+
+msgctxt "object.97.95.0.seer.progress"
+msgid "fnv:49b8814e9fbc3b6c"
+msgstr "禁魔球就在北面的魔法元素手上。快去给我找来。"
+
+msgctxt "object.97.95.0.seer.completion"
+msgid "fnv:894154e5e165341d"
+msgstr "好，快把禁魔球给我，我会把龙甲送给你。"
+
+msgctxt "object.64.43.0.event.message"
+msgid "fnv:4c509833d338f8ca"
+msgstr "你发现了一本奇异的书，既然是没人要的，那就是你的了。"
+
+msgctxt "object.14.84.0.seer.proposal"
+msgid "fnv:619607531a7ff2d6"
+msgstr "快帮帮我们吧，我们南方的家园被冰元素占领了。如果你能为我们消灭冰元素，我们就给你10000金币作为酬金。"
+
+msgctxt "object.14.84.0.seer.progress"
+msgid "fnv:e466d01ae25997c7"
+msgstr "我们知道冰元素不好对付，但你一定行的。"
+
+msgctxt "object.14.84.0.seer.completion"
+msgid "fnv:4f4103b7b6448ede"
+msgstr "你终于消灭了冰元素，请收下这10000金币吧。"
+
+msgctxt "object.18.52.0.sign.text"
+msgid "fnv:5ed69472d0523594"
+msgstr "看到那边的宝物了吗？"
+
+msgctxt "object.35.92.0.seer.proposal"
+msgid "fnv:2d126b813a2ddd89"
+msgstr "你好，我正在做研究，现在我还缺两头水晶龙。如果你能帮我找两头水晶龙来，我就给你一颗灵丹，它能增加10点攻击力。"
+
+msgctxt "object.35.92.0.seer.progress"
+msgid "fnv:12635a678dc2c478"
+msgstr "我知道水晶龙不好对付，但你一定行的。 "
+
+msgctxt "object.35.92.0.seer.completion"
+msgid "fnv:63a94b6d8a1940cf"
+msgstr "噢，我梦寐以求的水晶龙！怎么样，和我交换吧，我用灵丹换你的水晶龙。"
+
+msgctxt "object.79.27.0.seer.proposal"
+msgid "fnv:b01daa82474c6ebe"
+msgstr "只要你的所有基本技能都达到10，我就让你进来，并且让你的士兵的士气加3。"
+
+msgctxt "object.79.27.0.seer.progress"
+msgid "fnv:3df052393e8cadca"
+msgstr "你还太嫩。"
+
+msgctxt "object.79.27.0.seer.completion"
+msgid "fnv:2b2182ba7128f810"
+msgstr "你是个伟大的战士，快进来吧，我让你的士兵士气加3。"
+
+msgctxt "object.60.62.0.seer.proposal"
+msgid "fnv:0dad82e8802d6a0f"
+msgstr "我们准备建造一座小城，现在还缺10木材、5水银、10矿石、5硫磺、5水晶、5宝石和3000金币。如果你答应捐助这些物资，我就教你两招绝的。"
+
+msgctxt "object.60.62.0.seer.progress"
+msgid "fnv:0aee6987b0f9c135"
+msgstr "我要的是10木材、5水银、10矿石、5硫磺、5水晶、5宝石和3000金币。快去准备吧。"
+
+msgctxt "object.60.62.0.seer.completion"
+msgid "fnv:ad5d0bb56c9b3823"
+msgstr "好啦，把这些物资给我吧，我会把生平所学都传授给你。"
+
+msgctxt "object.18.37.0.guard.proposal"
+msgid "fnv:d102aeef625a9797"
+msgstr "如果你能带来75个精灵，我们就让你通过。"
+
+msgctxt "object.18.37.0.guard.progress"
+msgid "fnv:633285ac6e691d74"
+msgstr "你还没有找到75个精灵。"
+
+msgctxt "object.18.37.0.guard.completion"
+msgid "fnv:c878425606c2b8ea"
+msgstr "让这些精灵和我们一起走吧，我们同意让你通过。"
+
+msgctxt "object.18.36.0.artifact.message"
+msgid "fnv:40d3ab5f19850705"
+msgstr "谢谢你，把这串项链收下吧，祝你好运。"
+
+msgctxt "object.97.7.0.seer.proposal"
+msgid "fnv:4d8f4674e811829e"
+msgstr "我们是一群渴望战斗的石元素，如果你的等级达到10，我们就加入你。"
+
+msgctxt "object.97.7.0.seer.progress"
+msgid "fnv:d70666b0606d8550"
+msgstr "你这毛头小子，我们懒得理你。"
+
+msgctxt "object.97.7.0.seer.completion"
+msgid "fnv:bd72a8a7b7248bbb"
+msgstr "伟大的勇士，我们可以加入你吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:e7dd245070e22f46"
+msgstr "地震过后，整个世界一片混乱，各地的领主们意识到这是争夺霸权的好机会，立即展开了混战。作为一个年轻有为的领主，你决定以统一天下为己任。"

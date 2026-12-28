@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warmongers.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:940d838ace927262"
+msgstr "Kriegshetzer"
+
+msgctxt "map.description"
+msgid "fnv:3b596dd52f2b6e4c"
+msgstr "Das Leben war eigentlich friedlich, bis die drei Lords von jenseits des Meeres sich verbündeten und Euch den Krieg erklärten. Rüstet Euch auf, bevor sie ihre Invasion starten, aber paßt auf Eure Nachbarn auf, denn sie könnten auf dumme Ideen kommen."
+
+msgctxt "rumour.1"
+msgid "fnv:6234402355de2398"
+msgstr "Achtung! Banditen können jederzeit auftauchen."
+
+msgctxt "object.21.102.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Ihr entdeckt ein kleines Versteck mit Ressourcen."
+
+msgctxt "object.21.103.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Ihr entdeckt ein kleines Versteck mit Ressourcen."
+
+msgctxt "object.31.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Ihr entdeckt ein kleines Versteck mit Ressourcen."
+
+msgctxt "object.32.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Ihr entdeckt ein kleines Versteck mit Ressourcen."
+
+msgctxt "object.18.32.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.21.28.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.53.44.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.54.40.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.37.85.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.34.82.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.15.113.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.16.116.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Dieses Tor ist rund um die Uhr bemannt. Kein Zutritt ohne Befugnis."
+
+msgctxt "object.82.125.0.event.message"
+msgid "fnv:ba4fbbe6f6b3395e"
+msgstr "Banditen springen hinter ein paar Felsen hervor und greifen an!"
+
+msgctxt "object.47.3.0.event.message"
+msgid "fnv:2490fa46f79731af"
+msgstr "Banditen lauern unter dem Schnee und greifen an!"
+
+msgctxt "object.92.55.0.sign.text"
+msgid "fnv:a56d520b7131e792"
+msgstr "Willkommen auf der Leuchtturm-Insel, keine vergrabenen Schätze bitte."
+
+msgctxt "object.90.58.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Ihr findet einen vergrabenen Schatz!"
+
+msgctxt "object.96.53.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Ihr findet einen vergrabenen Schatz!"
+
+msgctxt "object.59.51.0.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Banditen springen hinter den Bäumen hervor und greifen an."
+
+msgctxt "event.1.message"
+msgid "fnv:1e31cd549f6aa88d"
+msgstr "Die drei Feinde von jenseits der Meerenge haben sich zusammengeschlossen und werden bald in Euer Land einfallen. Seid bereit, aber gebt auch auf Eure Nachbarn acht."

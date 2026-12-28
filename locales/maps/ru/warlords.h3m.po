@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Воинственные Лорды! "
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "Область, где реки Стин и Девос пересекаются, место постоянных сражений восьми воинствующих лордов. Победитель этих сражений получит управление над этими местами и над торговлей ресурсами."

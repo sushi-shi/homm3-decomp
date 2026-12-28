@@ -1,0 +1,312 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the mandate of heaven.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:0476fbd277fe4198"
+msgstr "Le Mandat Céleste "
+
+msgctxt "map.description"
+msgid "fnv:5a9bcf2d51a2d815"
+msgstr "L'invasion des Diables est survenue et le sort de la défaillante dynastie Ironfist est entre vos mains. Le Mandat du Ciel doit leur être restitué."
+
+msgctxt "player.3.start.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "La Reine"
+
+#. same: the release has the same text
+msgctxt "town.74.68.0.name"
+msgid "fnv:92eb4ede5760604b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.50.0.name"
+msgid "fnv:bb99f787ffce837b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.124.105.0.name"
+msgid "fnv:0840d601608e78ea"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.112.94.0.name"
+msgid "fnv:bb8de05824f593fd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.139.72.0.name"
+msgid "fnv:04e601aea907834c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.37.44.0.name"
+msgid "fnv:eea8971114fd09a6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.66.90.0.name"
+msgid "fnv:056751b67ae26af4"
+msgstr ""
+
+msgctxt "object.49.94.0.event.message"
+msgid "fnv:4618c7d10400a708"
+msgstr "Un joli petit tombeau vous attire irrésistiblement, et vous y pénétrez. Etrange atmosphère... Soudain le ciel semble s'ouvrir, et les Dieux vous illuminent. Bienvenue dans le Tombeau des Dieux."
+
+#. same: the release has the same text
+msgctxt "town.82.43.0.name"
+msgid "fnv:04f23c13e8ffdcba"
+msgstr ""
+
+msgctxt "object.46.76.0.event.message"
+msgid "fnv:6fa3c35d90903dcf"
+msgstr "Obélisque #6: ysruds_cev_tv_ee"
+
+msgctxt "object.120.88.0.event.message"
+msgid "fnv:b209503190a45502"
+msgstr "Obélisque #1: arreaapdvii_si_ii"
+
+msgctxt "object.17.77.0.sign.text"
+msgid "fnv:72104c68d7a3e119"
+msgstr "Bienvenue à Dragonsand"
+
+msgctxt "object.141.63.0.event.message"
+msgid "fnv:2c8eb5e6a720b253"
+msgstr "Obélisque #2: uad_ciorarlfoelgl"
+
+msgctxt "object.110.18.0.event.message"
+msgid "fnv:9c93f6245450df6f"
+msgstr "Obélisque #11: sutaplo_oqeeao'é"
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:14552b3b7d779fed"
+msgstr "Obélisque #13: dosct_uua'e_psuo"
+
+msgctxt "object.28.24.0.event.message"
+msgid "fnv:7eb63d52673f654d"
+msgstr "Obélisque #10: e_sla_més_sulvld"
+
+#. same: the release has the same text
+msgctxt "town.77.28.0.name"
+msgid "fnv:41adb408d64cee1a"
+msgstr ""
+
+msgctxt "town.7.16.0.name"
+msgid "fnv:009dfef6643345d2"
+msgstr "La Ruche"
+
+msgctxt "object.7.33.0.sign.text"
+msgid "fnv:18fb30cca232e038"
+msgstr "A l'est vers Sweetwater"
+
+msgctxt "object.17.36.0.event.message"
+msgid "fnv:f1e46330e7ab37b0"
+msgstr "Obélisque #7: s_dvuodaaacieezs"
+
+#. same: the release has the same text
+msgctxt "object.62.66.0.sign.text"
+msgid "fnv:376724f09c558686"
+msgstr ""
+
+msgctxt "object.81.52.0.sign.text"
+msgid "fnv:f65b688acb1ba913"
+msgstr "La Guilde des Fantômes"
+
+msgctxt "object.115.110.0.sign.text"
+msgid "fnv:9dc253c7d7bca41d"
+msgstr "Guet Gobelin "
+
+msgctxt "object.89.31.0.sign.text"
+msgid "fnv:bbbccd02db37581b"
+msgstr "Forteresse du Seigneur de Guerre"
+
+msgctxt "object.127.34.0.sign.text"
+msgid "fnv:f393c85d13026eb9"
+msgstr "Les Donjons de Fort Alamos"
+
+msgctxt "object.109.43.0.sign.text"
+msgid "fnv:ce5cc30a8259ccb1"
+msgstr "Bastion de Silverhelm"
+
+msgctxt "object.91.116.0.sign.text"
+msgid "fnv:013d7b2933d06c52"
+msgstr "Crypte Corlagon "
+
+msgctxt "object.99.107.0.sign.text"
+msgid "fnv:7aaf1b10b972b69d"
+msgstr "Mines de Fer de Snergle"
+
+msgctxt "object.105.108.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Temple de Baa"
+
+msgctxt "object.115.118.0.sign.text"
+msgid "fnv:383baca050cf5809"
+msgstr "Caverne des Dragons"
+
+msgctxt "object.31.87.0.sign.text"
+msgid "fnv:120d55ffb7fc2ff4"
+msgstr "Tombe de Varn"
+
+msgctxt "object.34.108.0.sign.text"
+msgid "fnv:c7cde754c0e21437"
+msgstr "Chez Abdul - Hôtel du Désert"
+
+msgctxt "object.5.137.0.sign.text"
+msgid "fnv:e99e86e4f7978165"
+msgstr "Temple Suprême de Baa"
+
+msgctxt "object.12.126.0.sign.text"
+msgid "fnv:c37eae0851b04be0"
+msgstr "Bienvenue à l'Ile de l'Ermite"
+
+msgctxt "object.51.68.0.sign.text"
+msgid "fnv:c1d110bc2c5e41be"
+msgstr "Temple du Serpent"
+
+msgctxt "object.32.55.0.sign.text"
+msgid "fnv:67d15336fb96a837"
+msgstr "Donjons du Château Kriegspire"
+
+msgctxt "object.50.48.0.sign.text"
+msgid "fnv:1e1366f055264d08"
+msgstr "Temple Supérieur de Baa"
+
+msgctxt "object.8.67.0.sign.text"
+msgid "fnv:9a5ebd5a5ee000c9"
+msgstr "Bienvenue à Edenbrook"
+
+msgctxt "object.22.67.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Temple de Baa"
+
+msgctxt "object.45.22.0.sign.text"
+msgid "fnv:2b181d9aef729249"
+msgstr "Laboratoire d'Agar"
+
+msgctxt "object.57.75.0.sign.text"
+msgid "fnv:b5c7ff2fa504d622"
+msgstr "Tombe d'Ethric Le Fou"
+
+msgctxt "object.68.81.0.sign.text"
+msgid "fnv:600439629c091758"
+msgstr "Donjon du Dragon"
+
+msgctxt "object.57.80.0.event.message"
+msgid "fnv:63d7f05245b5a54a"
+msgstr "Obélisque #4: poureed.s_uulraee"
+
+msgctxt "object.107.60.0.sign.text"
+msgid "fnv:3be93430d017d67f"
+msgstr "Temple de Tsantsa"
+
+msgctxt "object.100.78.0.sign.text"
+msgid "fnv:b94b098fc8ec7108"
+msgstr "Temple du Soleil"
+
+msgctxt "object.111.73.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Temple de Baa"
+
+msgctxt "object.92.84.0.sign.text"
+msgid "fnv:b6063aa08a73e26c"
+msgstr "Temple du Poing"
+
+msgctxt "object.116.104.0.sign.text"
+msgid "fnv:ed1e3a8c2882dbf1"
+msgstr "Le Temple Perdu"
+
+msgctxt "object.101.102.0.sign.text"
+msgid "fnv:fd4d687a664ae48e"
+msgstr "Cachette de la Guilde des Fantômes"
+
+msgctxt "object.102.89.0.sign.text"
+msgid "fnv:8815cc6fcfa971ff"
+msgstr "Salle de conseil du Seigneur du Feu"
+
+msgctxt "object.81.111.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Temple de Baa"
+
+msgctxt "object.90.95.0.sign.text"
+msgid "fnv:215cb72e3ac81127"
+msgstr "Caverne de Snergle "
+
+msgctxt "object.16.67.0.event.message"
+msgid "fnv:762a8b4fe583d5f4"
+msgstr "Obélisque #8: _a-e_uucuneozt.t"
+
+msgctxt "object.91.47.0.sign.text"
+msgid "fnv:015fcde9a6e0dcb8"
+msgstr "Le Monolithe"
+
+msgctxt "object.36.33.0.sign.text"
+msgid "fnv:bb1f39307ea25eb1"
+msgstr "Repaire des chevaucheurs de Dragons"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:4adcb5977d6bb6cd"
+msgstr "Bienvenue à White Cap"
+
+#. same: the release has the same text
+msgctxt "town.138.32.0.name"
+msgid "fnv:aeb696be1d86cab4"
+msgstr ""
+
+msgctxt "object.66.94.0.sign.text"
+msgid "fnv:f4d9b65ed2cc7ed5"
+msgstr "Les Donjons du Château de Darkmoor"
+
+#. same: the release has the same text
+msgctxt "object.96.87.0.sign.text"
+msgid "fnv:1c21cb94c1a5bc6b"
+msgstr ""
+
+msgctxt "object.37.70.0.sign.text"
+msgid "fnv:f3ef048c132359df"
+msgstr "Repaire du Loup"
+
+msgctxt "object.95.114.0.event.message"
+msgid "fnv:0bf97e0074c18c79"
+msgstr "Obélisque #3: _g_thuieieour'mé"
+
+msgctxt "object.95.116.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Temple de Baa"
+
+#. same: the release has the same text
+msgctxt "town.34.68.0.name"
+msgid "fnv:19cf2206501667b7"
+msgstr ""
+
+msgctxt "object.5.21.0.hero.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "La Reine"
+
+msgctxt "object.122.54.0.event.message"
+msgid "fnv:34d328479e901b86"
+msgstr "Obélisque #12: ____ieidlu_r_uév"
+
+msgctxt "object.104.89.0.event.message"
+msgid "fnv:17b6632ffd804c2a"
+msgstr "auoo__s_saeceev_."
+
+msgctxt "object.79.26.0.event.message"
+msgid "fnv:a8fdf4f6789ce4b3"
+msgstr "Obélisque #9: due_cs_h_tsu____"
+
+msgctxt "object.137.79.0.sign.text"
+msgid "fnv:30b26bdc76cd1fc7"
+msgstr "Avant-poste de Silverhelm"
+
+#. same: the release has the same text
+msgctxt "object.55.94.1.sign.text"
+msgid "fnv:ca88026e581b7968"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:d545a9a042238dad"
+msgstr "Les Diables ont envahi Enroth et le Roi Roland est porté disparu. Votre Maître le vieux Falagar vous a choisi parmi tous les autres. Vous devez vaincre les Diables et aider la dynastie des Ironfist à honorer le Mandat Céleste.  "

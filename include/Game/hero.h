@@ -1,11 +1,12 @@
 #ifndef HOMM3_HERO_H
 #define HOMM3_HERO_H
 
-#include "va.h"
-
 #include <algorithm>
+#include <stddef.h>
+#include <string.h>
 #include <string>
 
+#include "fixed_ints.h"
 #include "adventureobjecttype.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
@@ -13,6 +14,7 @@
 #include "csprite.h"
 #include "heroid.h"
 #include "herospec.h"
+#include "maptext.h"
 #include "primaryskill.h"
 #include "spellschool.h"
 
@@ -20,10 +22,7 @@
 #include "herotraits.h"
 
 class NewmapCell;
-
-enum EHeroBackpackLimit {
-    HERO_BACKPACK_CAPACITY = 64
-};
+struct THeroRecord;
 
 // Heroes and boats remember the map object they cover so it can be
 // restored when they move.
@@ -40,7 +39,7 @@ public:
 
     bool obscured_is_trigger() const { return was_trigger; }
 
-    unsigned long get_obscured_extra_info() const { return extra_info; }
+    u32 get_obscured_extra_info() const { return extra_info; }
 
     void initialize();
     bool is_on_map() const;
@@ -49,19 +48,19 @@ public:
     void restore_cell();
     bool save(TAbstractFile* outfile);
 
-    short mapX;
-    short mapY;
-    short mapZ;
+    i16 mapX;
+    i16 mapY;
+    i16 mapZ;
 
 protected:
-    void obscure_cell(TAdventureObjectType new_type, long id);
+    void obscure_cell(TAdventureObjectType new_type, i32 id);
 
 private:
     bool valid;
     type_point obscured_location;
     TAdventureObjectType type;
     bool was_trigger;
-    unsigned long extra_info;
+    u32 extra_info;
 };
 
 inline bool type_obscuring_object::is_on_map() const
@@ -94,15 +93,21 @@ inline bool type_obscuring_object::get_obscured_trigger() const
 // Like a hero, a boat can temporarily cover another object on the map.
 class boat : public type_obscuring_object {
 public:
-    unsigned char allocated;
-    unsigned char id;
-    signed char type;
-    signed char facing;
-    signed char playerOwner;
+    u8 allocated;
+    u8 id;
+    i8 type;
+    i8 facing;
+    i8 playerOwner;
     THeroID occupying_hero;
-    unsigned char occupied;
+    u8 occupied;
 
-    boat() : allocated(0) {}
+    // Asking whether a boat can be built already adds one, which a saved game
+    // then holds (game::get_new_boat_id).
+    boat() : allocated(0), id(0), type(0), facing(MAP_DIRECTION_NORTH), playerOwner(-1),
+             occupying_hero(eHeroNone), occupied(0)
+    {
+        initialize();
+    }
 
     bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
     hero_seqid GetStandSequence();
@@ -141,9 +146,20 @@ extern bool gbRetreatWin;
 extern bool gbSurrenderWin;
 
 // The town screen suppresses the hero list.
-extern int castleOpen;
+extern i32 castleOpen;
+// Campaign maps ignore custom experience below the starting roll's minimum.
+const i32 MIN_STARTING_HERO_EXPERIENCE = 40;
+
+// A map event can finish the pickup or mark a visit before the hero
+// chooses a skill. The event then calls CheckLevel itself.
+#define DEFER_LEVEL_CHECK 0
+#define CHECK_LEVEL_NOW 1
+
+// Clearing a destination resets X and Y. The level in targetZ may remain.
+#define NO_HERO_TARGET (-1)
+
 // Movement points granted by a visit to the Stables.
-extern int stables_bonus;
+extern i32 stables_bonus;
 
 class hero : public type_obscuring_object {
     friend class advManager;
@@ -151,19 +167,17 @@ class hero : public type_obscuring_object {
 
 public:
     enum {
-        // General Kendal's portrait and biography follow the playable heroes.
-        GENERAL_KENDAL_PORTRAIT = kNumHeroes,
         HERO_SCREEN_DIALOG_Y = 28,
+        HERO_EXPERIENCE_ABBREVIATION_THRESHOLD = 10000,
         // Show the skill adjustment as a quantity beside the skill icon.
         PRIMARY_STAT_RESOURCE_QUANTITY = 0x10000
     };
-    // A reserved hero cannot appear in the tavern pool. Dragon's Blood
-    // recognizes Ordwald by portrait and Playing with Fire identifies
-    // Lord Haart by hero ID.
+    // heroAllocInfo holds the owning player number for heroes in play.
+    // The tavern draws from free heroes allowed by the map's player mask.
     enum {
+        HERO_AVAILABILITY_FREE = -1,
         HERO_AVAILABILITY_RESERVED = 0x40,
-        HERO_AVAILABILITY_PRISON = 0x41,
-        ORDWALD_PORTRAIT = 0x9e
+        HERO_AVAILABILITY_PRISON = 0x41
     };
     // Level 10 switches to the second primary skill probability table.
     enum {
@@ -172,62 +186,62 @@ public:
     };
     // Explorers receive extra movement on higher difficulties.
     enum { AI_PERSONALITY_EXPLORER = 2, AI_PERSONALITY_HUMAN = 3 };
-    short mana;
+    i16 mana;
     THeroID id;
     // hero::initialize copies the identifier from HeroExtra. Defeat-hero
     // quests use it to identify their target. Restoration of Erathia maps
     // lack this field, and campaign setup clears it for crossover heroes.
-    int m_mapIdentifier;
-    signed char playerOwner;
-    char name[13];
+    i32 m_mapIdentifier;
+    i8 playerOwner;
+    char name[kMaxHeroNameLength + 1];
     THeroClass hero_class;
-    unsigned char portrait;
-    int targetX;
-    int targetY;
-    short targetZ;
+    u8 portrait;
+    i32 targetX;
+    i32 targetY;
+    i16 targetZ;
     // Level at which the hero was last offered a magic school.
-    short last_magic_school_level;
-    unsigned short target_distance;
+    i16 last_magic_school_level;
+    u16 target_distance;
     bool target_is_critical;
     // A patrol X coordinate of 0xff means no patrol.
     enum { kPatrolNone = 0xff };
-    unsigned char patrolX;
-    unsigned char patrolY;
-    signed char patrolRadius;
-    unsigned char facing;
+    u8 patrolX;
+    u8 patrolY;
+    i8 patrolRadius;
+    u8 facing;
     // Tight formation and the Tactics toggle are independent.
     enum Formation {
         GroupedFormation = 1,
         PlacementFormation = 2
     };
-    unsigned char formation;
+    u8 formation;
     // Movement allowance for estimating turns on a route.
-    int maxMobility;
-    int currMobility;
-    int experience;
-    short Level;
-    unsigned long TrainingGroundFlags;
-    unsigned long DefenseTowerFlags;
-    unsigned long GardenOfRevelationFlags;
-    unsigned long MercCampFlags;
-    unsigned long PowerSchoolFlags;
-    unsigned long TreeOfKnowledgeFlags;
-    unsigned long LibraryFlags;
-    unsigned long ArenaFlags;
-    unsigned long MagicSchoolFlags;
-    unsigned long WarSchoolFlags;
-    unsigned long UniversityFlags;
-    unsigned long Shrine1Flags;
-    unsigned long Shrine2Flags;
-    unsigned long Shrine3Flags;
+    i32 maxMobility;
+    i32 currMobility;
+    i32 experience;
+    i16 Level;
+    u32 TrainingGroundFlags;
+    u32 DefenseTowerFlags;
+    u32 GardenOfRevelationFlags;
+    u32 MercCampFlags;
+    u32 PowerSchoolFlags;
+    u32 TreeOfKnowledgeFlags;
+    u32 LibraryFlags;
+    u32 ArenaFlags;
+    u32 MagicSchoolFlags;
+    u32 WarSchoolFlags;
+    u32 UniversityFlags;
+    u32 Shrine1Flags;
+    u32 Shrine2Flags;
+    u32 Shrine3Flags;
     // Seed for level-up choices and the last level that offered Wisdom.
-    unsigned char iLevelSeed;
-    unsigned char lastWisdom;
+    u8 iLevelSeed;
+    u8 lastWisdom;
     armyGroup heroArmy;
-    signed char SSLevel[kNumSecSkills];
+    i8 SSLevel[kNumSecSkills];
     // Acquisition order, starting at one. Unknown skills have order zero.
-    unsigned char SSOrder[kNumSecSkills];
-    int numSSs;
+    u8 SSOrder[kNumSecSkills];
+    i32 numSSs;
     // Most morale and luck bonuses expire after combat. The Magic Well
     // resets daily and the Stables reset weekly.
     enum EHeroFlags {
@@ -264,19 +278,19 @@ public:
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_2 = 0x10000000,
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_3 = 0x20000000
     };
-    unsigned long flags;
+    u32 flags;
     float turnExperienceToRVRatio;
     char dWalkSpellsCast;
     TSkillMastery disguiseLevel;
     TSkillMastery flightLevel;
     TSkillMastery waterWalkLevel;
     // Temporary bonuses from adventure map visits.
-    signed char moraleBonus;
-    signed char luckBonus;
+    i8 moraleBonus;
+    i8 luckBonus;
     // NextHero skips sleeping heroes.
-    unsigned char IsSleeping;
-    long bounty;
-    std::bitset<48> TownSpecialGrantedMask;
+    u8 IsSleeping;
+    i32 bounty;
+    std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
     // Rogues also grant expert identification.
     TSkillMastery identifyLevel;
 
@@ -286,43 +300,44 @@ private:
 public:
     // Each combination artifact locks a position for each component,
     // except the piece whose slot the assembled artifact uses.
-    unsigned char m_lockedSlotCounts[15];
-    unsigned int getLockedSlotCount(int slotClass) const
+    u8 m_lockedSlotCounts[kNumArtifactSlotClasses];
+    u32 getLockedSlotCount(i32 slotClass) const
     {
         return m_lockedSlotCounts[slotClass];
     }
 
 private:
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
-    signed char backpack_count;
+    i8 backpack_count;
 
 public:
     TSex m_sex;
 
     bool m_hasCustomBiography;
-    std::string m_biography;
+    MapText m_biography;
 
     hero();
-    void initialize(short index);
+    hero& operator=(const THeroRecord& record);
+    void initialize(THeroID index);
 
 private:
     // Learned spells persist. Available spells also include temporary
     // grants from equipped artifacts.
     bool in_spellbook[kNumSpells];
     bool available_spells[kNumSpells];
-    signed char stats[kNumPrimarySkills];
+    i8 stats[kNumPrimarySkills];
 
     float aggression;
 
-    long value_of_power;
-    long value_of_duration;
-    long value_of_knowledge;
-    long value_of_spring;
-    long value_of_well;
+    i32 value_of_power;
+    i32 value_of_duration;
+    i32 value_of_knowledge;
+    i32 value_of_spring;
+    i32 value_of_well;
 
 public:
     bool HasArtifact(TArtifact whichArtifact) const;
-    bool HasSecondarySkill(int iWhich);
+    bool HasSecondarySkill(i32 iWhich);
     void clear_spellbook()
     {
         std::fill_n(in_spellbook, sizeof(in_spellbook), false);
@@ -346,15 +361,15 @@ public:
     {
         m_sex = sex;
     }
-    long get_equipped_artifacts(bool countWarMachines) const;
-    long get_number_in_backpack(bool countWarMachines) const;
-    void AddSpell(int whichSpell);
+    i32 get_equipped_artifacts(bool countWarMachines) const;
+    i32 get_number_in_backpack(bool countWarMachines) const;
+    void AddSpell(i32 whichSpell);
 
     void Deallocate(bool bGameLoaded, bool remote_move);
     void UpdateArmies();
     void HeroScreenUpdate();
-    void GetArmyStrengths(unsigned long*);
-    static int GetLevel(int iExperience);
+    void GetArmyStrengths(u32*);
+    static i32 GetLevel(i32 iExperience);
 
 private:
     void update_spell_list();
@@ -362,25 +377,29 @@ private:
 public:
     void CheckLevel();
     void initialize(const struct HeroExtra* setup);
-    int showDisassembleArtifactDialog(TArtifact artifact);
-    int showAssembleArtifactDialog(TArtifact artifact);
-    void ViewArtifact(const type_artifact& artifact, int isQuickView);
+    i32 showDisassembleArtifactDialog(TArtifact artifact);
+    i32 showAssembleArtifactDialog(TArtifact artifact);
+    void ViewArtifact(const type_artifact& artifact, i32 isQuickView);
     void UpdateStats();
 
     // A slot of -1 allows any legal position. Locked slots count as occupied.
     bool can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const;
     // Check a possible replacement, including the space freed by the old item.
-    bool canReplaceArtifactInSlot(long artifact, long slot);
+    bool canReplaceArtifactInSlot(i32 artifact, i32 slot);
     bool can_summon_boat() const;
-    void UpgradeCreatures(int sourceCreatureType, int destCreatureType);
-    long GetNavigationFactor() const;
-    float GetLogisticsFactor() const;
-    float GetSorceryFactor() const;
-    int GetMobility(bool sea_movement) const;
-    int GetMobility() const;
-    short get_primary_skill_total() const;
-    void Fly(int level);
-    void WalkOnWater(int level);
+    void UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType);
+    i32 GetNavigationFactor() const;
+    // The factors that end in 1 + x or 1 - x are double. Visual C++ 6.0 left the
+    // sum unrounded in an x87 register even when the function returned float.
+    // Rounded to float, 1000 experience with basic Learning would give 1049
+    // instead of 1050.
+    double GetLogisticsFactor() const;
+    double GetSorceryFactor() const;
+    i32 GetMobility(bool sea_movement) const;
+    i32 GetMobility() const;
+    i16 get_primary_skill_total() const;
+    void Fly(i32 level);
+    void WalkOnWater(i32 level);
     bool IsInIdentifyRange(const type_point& location) const;
 
 private:
@@ -390,19 +409,22 @@ public:
     TSkillMastery get_identify_level() const;
     // Visions sets this level. The daily reset clears it.
     void set_identify_level(TSkillMastery level) { identifyLevel = level; }
-    void applyCreatureStatBonuses(int creatureType,
+    void applyCreatureStatBonuses(TCreatureType creatureType,
                          TCreatureTypeTraits* traits) const;
     class playerData* get_player() const;
     bool belongs_to_human() const;
-    int GetMobilityFrame() const;
-    int GetManaFrame() const;
-    static int GetExperience(int iLevel);
-    static int GetExperienceIncrement(int level);
-    int GetEstatesBonus() const;
-    long get_hit_point_bonus(TCreatureType creatureType) const;
-    long get_last_backpack_index() const;
+    i32 GetMobilityFrame() const;
+    i32 GetManaFrame() const;
+    static i32 GetExperience(i32 iLevel);
+    static i32 GetExperienceIncrement(i32 level);
+    i32 GetEstatesBonus() const;
+    i32 get_hit_point_bonus(TCreatureType creatureType) const;
+    i32 get_last_backpack_index() const;
     bool is_in_patrol_radius(struct type_point point) const;
-    void remove_backpack_artifact(short slot);
+    void remove_backpack_artifact(i16 slot);
+#if HOMM3_FIX_BUGS
+    void close_backpack_gaps();
+#endif
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
@@ -410,7 +432,7 @@ public:
     void remove_artifact(TArtifactSlot slot);
     // A negative slot selects the first legal position.
     bool equip_artifact(const type_artifact& artifact, TArtifactSlot slot);
-    void disassembleCombinationArtifact(long slot);
+    void disassembleCombinationArtifact(i32 slot);
 
     bool GetHflip()
     {
@@ -418,14 +440,18 @@ public:
     }
     hero_seqid GetStandSequence();
     // Insert at the requested position, or use the first free slot for -1.
-    bool add_to_backpack(const type_artifact& artifact, long slot);
-    void DestroySiegeWeaponArtifact(int creature_type);
+    bool add_to_backpack(const type_artifact& artifact, i32 slot = -1);
+    void DestroySiegeWeaponArtifact(TCreatureType creature_type);
     std::string get_backpack_error(TArtifact artifact) const;
     // Try to equip the item first, then use the backpack. The two flags
     // control the combination offer and the victory check.
-    bool GiveArtifact(const type_artifact& artifact, bool allowAssembly, bool bCheckEnd);
-    void UseSpell(int cost);
-    void hire(int iPlayer, type_point point);
+    bool GiveArtifact(const type_artifact& artifact, bool allowAssembly = true,
+                      bool bCheckEnd = true);
+    void UseSpell(i32 cost);
+    void hire(i32 iPlayer, type_point point);
+    // The name on the screen. The field name holds the map's bytes.
+    const char* get_name() const;
+    bool has_default_name() const;
     const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
@@ -436,53 +462,53 @@ public:
     bool IsMobile() const;
     const char* GetSpecificAbilityText();
     const char* GetSpecificAbilityTextShort();
-    long get_value_of_spell(SpellID spell) const;
+    i32 get_value_of_spell(SpellID spell) const;
     std::string get_luck_description() const;
     std::string get_morale_description() const;
-    int GetLuck(const hero* otherHero, bool on_cursed_ground,
+    i32 GetLuck(const hero* otherHero, bool on_cursed_ground,
                 bool apply_limits) const;
-    int GetMorale(const hero* otherHero, bool on_cursed_ground,
+    i32 GetMorale(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const;
-    long get_value_of_morale(int value) const;
-    long get_value_of_luck(int value) const;
-    long get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const;
+    i32 get_value_of_morale(i32 value) const;
+    i32 get_value_of_luck(i32 value) const;
+    i32 get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const;
     void reset_artifacts();
-    int GiveRandomArtifact();
-    int GetSpellDurationBonus() const;
-    int GiveExperience(int howMuch, int bCheckLevel,
-                       bool show_cap_window);
-    void GiveResource(int whichRes, int howMuch);
-    int GetVisibility() const;
-    float GetMagicResistanceFactor() const;
+    i32 GiveRandomArtifact();
+    i32 GetSpellDurationBonus() const;
+    i32 GiveExperience(i32 howMuch, i32 bCheckLevel = CHECK_LEVEL_NOW,
+                       bool show_cap_window = true);
+    void GiveResource(i32 whichRes, i32 howMuch);
+    i32 GetVisibility() const;
+    double GetMagicResistanceFactor() const;
     float GetArcheryFactor() const;
     float GetEagleEyeChance() const;
-    float GetExperienceBonusFactor() const;
-    int GetMysticismBonus() const;
+    double GetExperienceBonusFactor() const;
+    i32 GetMysticismBonus() const;
     TAdventureObjectType get_special_terrain() const;
-    long get_combat_speed_bonus() const;
+    i32 get_combat_speed_bonus() const;
 
     void obscure_cell();
 
-    int GetMaxMana() const;
-    void ViewStat(int whichStat, int isQuickView);
-    int GiveSS(int iWhichSS, int iNumLevelsToGive);
-    void SetSS(int iWhichSS, int iLevelToSet);
-    int TakeSS(int iWhichSS, int iNumLevelsToTake);
-    int CreatureTypeCount(int creatureType);
-    int GetNthSS(int iWhich);
+    i32 GetMaxMana() const;
+    void ViewStat(i32 whichStat, i32 isQuickView);
+    i32 GiveSS(i32 iWhichSS, i32 iNumLevelsToGive);
+    void SetSS(i32 iWhichSS, i32 iLevelToSet);
+    i32 TakeSS(i32 iWhichSS, i32 iNumLevelsToTake);
+    i32 CreatureTypeCount(TCreatureType creatureType);
+    i32 GetNthSS(i32 iWhich);
 
     inline town* GetOccupiedTown();
-    float GetSurrenderCostFactor() const;
+    double GetSurrenderCostFactor() const;
     float GetOffenseFactor() const;
-    float GetDefenseFactor() const;
-    float GetIntelligenceFactor() const;
-    float GetFirstAidFactor() const;
+    double GetDefenseFactor() const;
+    double GetIntelligenceFactor() const;
+    double GetFirstAidFactor() const;
 
-    void AdjustPrimarySkill(int skill, int amount);
+    void AdjustPrimarySkill(i32 skill, i32 amount);
 
-    int GetPrimarySkill(int skill) const;
+    i32 GetPrimarySkill(i32 skill) const;
 
-    void SetPrimarySkill(int skill, int amount);
+    void SetPrimarySkill(i32 skill, i32 amount);
 
     bool IsFlying(bool check_terrain) const;
 
@@ -490,7 +516,7 @@ public:
 
     bool IsDisguised() const;
     TSpecialTerrainType get_location_special_terrain() const;
-    long modify_spell_damage(SpellID spell, int damage, const class army* target_army) const;
+    i32 modify_spell_damage(SpellID spell, i32 damage, const class army* target_army) const;
 
     type_point get_target() const;
 
@@ -500,33 +526,33 @@ public:
 
     const type_artifact& get_artifact(TArtifactSlot slot) const;
 
-    const type_artifact& get_backpack(long slot) const;
+    const type_artifact& get_backpack(i32 slot) const;
     TSkillMastery get_spell_level(SpellID spell,
                                   TSpecialTerrainType magicTerrain) const;
 
     TSkillMastery get_spell_level(SpellID spell) const;
 
-    long get_value_of_duration() const;
+    i32 get_value_of_duration() const;
 
-    long get_value_of_knowledge() const;
+    i32 get_value_of_knowledge() const;
 
-    long get_value_of_power() const;
+    i32 get_value_of_power() const;
 
-    long get_value_of_spring() const;
+    i32 get_value_of_spring() const;
 
-    long get_value_of_well() const;
+    i32 get_value_of_well() const;
 
     bool is_in_spellbook(SpellID spell) const;
 
-    void set_value_of_duration(long arg);
+    void set_value_of_duration(i32 arg);
 
-    void set_value_of_knowledge(long arg);
+    void set_value_of_knowledge(i32 arg);
 
-    void set_value_of_power(long arg);
+    void set_value_of_power(i32 arg);
 
-    void set_value_of_spring(long arg);
+    void set_value_of_spring(i32 arg);
 
-    void set_value_of_well(long arg);
+    void set_value_of_well(i32 arg);
 
 private:
     TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask,
@@ -536,37 +562,37 @@ public:
     TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask) const;
     TSpellSchool GetHighestSchool(TSpellSchool school_mask) const;
 
-    bool SpellIsAvailable(int spell) const;
-    int GetManaCost(SpellID iWhichSpell, const class armyGroup* enemy,
+    bool SpellIsAvailable(i32 spell) const;
+    i32 GetManaCost(SpellID iWhichSpell, const class armyGroup* enemy,
                     TSpecialTerrainType magicTerrain) const;
 
-    int GetManaCost(SpellID iWhichSpell) const;
+    i32 GetManaCost(SpellID iWhichSpell) const;
     float get_combat_value_modifier() const;
 
     bool HasArmy(TCreatureType type) const;
 
-    int GetExperienceIncrement() const;
+    i32 GetExperienceIncrement() const;
 
     TSkillMastery get_secondary_skill(TSecondarySkill skill) const;
     float GetNecromancyFactor(bool apply_limit) const;
-    int GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const;
+    i32 GetHeroSpellBonus(SpellID spell_id, i32 target_level, i32 value) const;
 
     bool IsMale() const;
     TCreatureType getNecromancyCreature();
     const char* get_biography() const;
-    bool hasCombinationArtifactComponents(int combination);
-    bool assembleCombinationArtifact(int combination, long slot);
-    void offerCombinationArtifactAssembly(long slot);
+    bool hasCombinationArtifactComponents(i32 combination);
+    bool assembleCombinationArtifact(i32 combination, i32 slot);
+    void offerCombinationArtifactAssembly(i32 slot);
     boat* find_summonable_boat() const;
-    void PlaceInMap(int iPlayer, type_point point, bool reset_flags);
+    void PlaceInMap(i32 iPlayer, type_point point, bool reset_flags);
     void loadUnversioned(TAbstractFile* infile);
-    int load(TAbstractFile* infile, int saveVersion);
-    int save(TAbstractFile* outfile);
+    i32 load(TAbstractFile* infile, i32 saveVersion);
+    i32 save(TAbstractFile* outfile);
 };
 
-inline int hero::GetMaxMana() const
+inline i32 hero::GetMaxMana() const
 {
-    return static_cast<int>(
+    return static_cast<i32>(
         GetPrimarySkill(ePriSkillKnowledge) * 10 * GetIntelligenceFactor());
 }
 
@@ -590,10 +616,10 @@ inline town* hero::GetOccupiedTown()
 }
 
 // Power and Knowledge have a minimum of one. Attack and Defense can reach zero.
-inline int hero::GetPrimarySkill(int skill) const
+inline i32 hero::GetPrimarySkill(i32 skill) const
 {
-    if (stats[skill] > 99)
-        return 99;
+    if (stats[skill] > kMaxPrimarySkillLevel)
+        return kMaxPrimarySkillLevel;
     if (stats[skill] > 0)
         return stats[skill];
     if (skill >= ePriSkillPower)
@@ -606,13 +632,15 @@ inline void hero::obscure_cell()
     type_obscuring_object::obscure_cell(HERO, id);
 }
 
-inline void hero::SetPrimarySkill(int skill, int amount)
+inline void hero::SetPrimarySkill(i32 skill, i32 amount)
 {
     stats[skill] = amount;
 }
 
 // Apply adjustments to the raw value. GetPrimarySkill limits it on read.
-inline void hero::AdjustPrimarySkill(int skill, int amount)
+// Retail bug: the raw value is a signed byte. Raised past 127 it turns
+// negative, and the skill drops from 99 to 0 or 1.
+inline void hero::AdjustPrimarySkill(i32 skill, i32 amount)
 {
     stats[skill] += amount;
 }
@@ -622,7 +650,7 @@ inline bool hero::HasArmy(TCreatureType type) const
     return heroArmy.IsMember(type);
 }
 
-inline int hero::GetManaCost(SpellID iWhichSpell) const
+inline i32 hero::GetManaCost(SpellID iWhichSpell) const
 {
     return GetManaCost(
         iWhichSpell, NULL,
@@ -654,12 +682,12 @@ inline const type_artifact& hero::get_artifact(TArtifactSlot slot) const
     return equipped[slot];
 }
 
-inline const type_artifact& hero::get_backpack(long slot) const
+inline const type_artifact& hero::get_backpack(i32 slot) const
 {
     return backpack[slot];
 }
 
-inline int hero::GetExperienceIncrement() const
+inline i32 hero::GetExperienceIncrement() const
 {
     return GetExperienceIncrement(Level);
 }
@@ -674,27 +702,27 @@ inline type_point hero::get_target() const
     return type_point(targetX, targetY, targetZ);
 }
 
-inline long hero::get_value_of_duration() const
+inline i32 hero::get_value_of_duration() const
 {
     return value_of_duration;
 }
 
-inline long hero::get_value_of_knowledge() const
+inline i32 hero::get_value_of_knowledge() const
 {
     return value_of_knowledge;
 }
 
-inline long hero::get_value_of_power() const
+inline i32 hero::get_value_of_power() const
 {
     return value_of_power;
 }
 
-inline long hero::get_value_of_spring() const
+inline i32 hero::get_value_of_spring() const
 {
     return value_of_spring;
 }
 
-inline long hero::get_value_of_well() const
+inline i32 hero::get_value_of_well() const
 {
     return value_of_well;
 }
@@ -704,71 +732,114 @@ inline bool hero::is_in_spellbook(SpellID spell) const
     return in_spellbook[spell];
 }
 
-inline void hero::set_value_of_duration(long arg)
+inline void hero::set_value_of_duration(i32 arg)
 {
     value_of_duration = arg;
 }
 
-inline void hero::set_value_of_knowledge(long arg)
+inline void hero::set_value_of_knowledge(i32 arg)
 {
     value_of_knowledge = arg;
 }
 
-inline void hero::set_value_of_power(long arg)
+inline void hero::set_value_of_power(i32 arg)
 {
     value_of_power = arg;
 }
 
-inline void hero::set_value_of_spring(long arg)
+inline void hero::set_value_of_spring(i32 arg)
 {
     value_of_spring = arg;
 }
 
-inline void hero::set_value_of_well(long arg)
+inline void hero::set_value_of_well(i32 arg)
 {
     value_of_well = arg;
 }
 
-inline bool hero::SpellIsAvailable(int spell) const
+inline bool hero::SpellIsAvailable(i32 spell) const
 {
     return available_spells[spell];
 }
+
+// A hero in CTradeRequestMsg and CHeroUpdateMsg. The original sends the whole
+// object, 1170 bytes. A current std::string is larger than the 16 bytes of
+// Visual C++ 6.0's, so the record keeps those 16 bytes and leaves them zero.
+// The original reads that as an empty string. The receiver keeps its own copy
+// of the biography, which came with the map.
+//
+//   +------+----+--------+-----------+--------+
+//   | head | id | middle | biography |  tail  |
+//   +------+----+--------+-----------+--------+
+// A hero has private members, so C++ leaves offsetof to the compiler. All of
+// ours give the member's place.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+struct THeroRecord {
+    enum { BIOGRAPHY_SIZE = 16 };
+    u8 m_head[offsetof(hero, id)];
+    THeroID id;
+    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
+    u8 m_biography[BIOGRAPHY_SIZE];
+    u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(MapText)];
+
+    THeroRecord& operator=(const hero& source)
+    {
+        const u8* bytes = reinterpret_cast<const u8*>(&source);
+        memcpy(this, bytes, offsetof(hero, m_biography));
+        memset(m_biography, 0, sizeof(m_biography));
+        memcpy(m_tail, bytes + sizeof(hero) - sizeof(m_tail), sizeof(m_tail));
+        return *this;
+    }
+};
+
+inline hero& hero::operator=(const THeroRecord& record)
+{
+    u8* bytes = reinterpret_cast<u8*>(this);
+    memcpy(bytes, &record, offsetof(hero, m_biography));
+    memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
+    return *this;
+}
+#pragma GCC diagnostic pop
 
 #pragma pack(pop)
 
 // Movement allowances from movement.txt. The Stables bonus is stored separately.
 struct type_movement_constants {
 public:
-    int m_land[21];
-    int m_sea[kNumMasteries + 1];
-    int m_equestriansGlovesBonus;
-    int m_bootsOfSpeedBonus;
-    int m_oceanGuidanceBonus;
-    int m_seaCaptainsHatBonus;
-    int m_lighthouseBonus;
+    // The slowest creature sets the index, capped at the final row.
+    enum { MAX_LAND_SPEED = 20 };
+    i32 m_land[MAX_LAND_SPEED + 1];
+    i32 m_sea[kNumMasteries + 1];
+    i32 m_equestriansGlovesBonus;
+    i32 m_bootsOfSpeedBonus;
+    i32 m_oceanGuidanceBonus;
+    i32 m_seaCaptainsHatBonus;
+    i32 m_lighthouseBonus;
 };
 extern type_movement_constants move_constants;
 // This hero.cpp entry point loads both the ballistics and movement tables.
 bool initialize_ballistics_table();
 
-std::bitset<kNumSpells> markArtifactSpells(int artifactId);
-int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
+std::bitset<kNumSpells> markArtifactSpells(i32 artifactId);
+i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded,
              bool bQuickView);
 
 // The artifact being dragged and the selected army slot.
 extern type_artifact holding_artifact;
-extern int giHeroScreenSrcIndex;
-extern int gbNoDismiss;
-extern int iOrigHeroViewID;
+extern i32 giHeroScreenSrcIndex;
+extern i32 gbNoDismiss;
+extern THeroID iOrigHeroViewID;
 
 class THeroScreenWindow : public CAdvPopup {
 public:
     enum EArtifactSlotBounds {
-        ARTIFACT_SLOT_FIRST = 0,
+        ARTIFACT_SLOT_FIRST = const_first_artifact_slot,
         ARTIFACT_SLOT_COUNT = kNumArtifactSlots
     };
     // Widget IDs shared by the hero screen, rollover text and click handling.
     enum EHeroScreenWidgetId {
+        HERO_NAME_ID = 0x01,
         ARTIFACT_SLOT_0_ID = 0x02,  ARTIFACT_SLOT_1_ID,  ARTIFACT_SLOT_2_ID,
         ARTIFACT_SLOT_3_ID,  ARTIFACT_SLOT_4_ID,  ARTIFACT_SLOT_5_ID,
         ARTIFACT_SLOT_6_ID,  ARTIFACT_SLOT_7_ID,  ARTIFACT_SLOT_8_ID,
@@ -776,11 +847,16 @@ public:
         ARTIFACT_SLOT_12_ID, ARTIFACT_SLOT_13_ID, ARTIFACT_SLOT_14_ID,
         ARTIFACT_SLOT_15_ID, ARTIFACT_SLOT_16_ID, ARTIFACT_SLOT_17_ID,
         ARTIFACT_SLOT_18_ID,
+        // A highlighted slot draws its old contents underneath.
+        ARTIFACT_UNDERLAY_FIRST_ID = 0x15,
         BACKPACK_SLOT_0_ID = 0x28, BACKPACK_SLOT_1_ID, BACKPACK_SLOT_2_ID,
         BACKPACK_SLOT_3_ID, BACKPACK_SLOT_4_ID,
         PORTRAIT_ID = 0x2d,
+        PRIMARY_VALUE_FIRST_ID = 0x2e,
         PRIMARY_SKILL_0_ID = 0x32, PRIMARY_SKILL_1_ID, PRIMARY_SKILL_2_ID,
         PRIMARY_SKILL_3_ID,
+        ARMY_PORTRAIT_FIRST_ID = 0x36,
+        ARMY_COUNT_FIRST_ID = 0x3d,
         ARMY_SLOT_0_ID = 0x44, ARMY_SLOT_1_ID, ARMY_SLOT_2_ID,
         ARMY_SLOT_3_ID, ARMY_SLOT_4_ID, ARMY_SLOT_5_ID, ARMY_SLOT_6_ID,
         BACKPACK_SCROLL_LEFT_ID = 0x4d, BACKPACK_SCROLL_RIGHT_ID = 0x4e,
@@ -801,36 +877,42 @@ public:
         SPLIT_ID = 0x7f,
         QUEST_LOG_ID = 0x80,
         DISMISS_ID = 0x81,
-        SPECIALTY_TEXT_ID = 0x8b,
         HERO_LOCATOR_0_ID = 0x82, HERO_LOCATOR_1_ID, HERO_LOCATOR_2_ID,
         HERO_LOCATOR_3_ID, HERO_LOCATOR_4_ID, HERO_LOCATOR_5_ID,
         HERO_LOCATOR_6_ID, HERO_LOCATOR_7_ID,
+        ACTIVE_HERO_BORDER_ID = 0x8a,
+        SPECIALTY_TEXT_ID = 0x8b,
+        HERO_LEVEL_CLASS_ID = 0x8c,
+        OWNER_CREST_ID = 0x8d,
         EXIT_ID = 0x7800
     };
-    enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
+    enum {
+        HERO_SCREEN_NO_ARMY_SLOT = -1,
+        VISIBLE_BACKPACK_SLOTS = BACKPACK_SLOT_4_ID - BACKPACK_SLOT_0_ID + 1
+    };
     // Index of the first hero in the list on the right.
-    int m_topHeroIndex;
+    i32 m_topHeroIndex;
     // Retail bug: the constructor reads Widgets.back() before adding a widget.
     widget* m_field64;
     THeroScreenWindow();
     virtual ~THeroScreenWindow();
 private:
-    virtual int WindowHandler(struct message& msg);
+    virtual i32 WindowHandler(struct message& msg);
 public:
     void update_slot(TArtifactSlot slot);
     void update_all_slots();
 private:
     void HeroMessageUpdate(char* cText);
     void UpdateHeroScreenStatusBar(struct message& msg);
-    void UpdateHeroLocator(int iWhich);
+    void UpdateHeroLocator(i32 iWhich);
 public:
     void UpdateHeroLocators();
     void SetupHeroView();
-    virtual int ExitDialog(struct message& msg);
+    virtual i32 ExitDialog(struct message& msg);
 };
 
 extern THeroScreenWindow* heroWin;
 // Splitting highlights empty army slots and matching stacks.
-extern int divideStatus;
+extern i32 divideStatus;
 
 #endif

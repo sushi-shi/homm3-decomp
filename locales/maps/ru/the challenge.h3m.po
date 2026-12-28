@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the challenge.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d46f7cdc9d63c05"
+msgstr "Вызов"
+
+msgctxt "map.description"
+msgid "fnv:398b36be61f0857a"
+msgstr "Король объявил, что он умирает. Жить ему осталось около 6 месяцев, он предлагает вызов. Первый человек, который построит грааль в городе, Оша, будет назван наследником короля. Вызов брошен, Вы его принимаете."
+
+msgctxt "object.64.47.0.event.message"
+msgid "fnv:20e363541010b30e"
+msgstr "Отряд гоблинов приближается к Вам и требует денег за проход через их долину."
+
+msgctxt "object.45.14.0.sign.text"
+msgid "fnv:8737265935d25e53"
+msgstr ""
+"Золотой Остров\n"
+
+msgctxt "object.59.28.0.event.message"
+msgid "fnv:6d517f948b62b75c"
+msgstr "Вы нашли могильное сокровище."
+
+msgctxt "object.58.26.0.sign.text"
+msgid "fnv:3b9c953001e3f539"
+msgstr "В этой могиле нет сокровищ!"
+
+msgctxt "town.5.15.0.name"
+msgid "fnv:188a58c05e545764"
+msgstr "Оша"
+
+msgctxt "object.41.7.0.event.message"
+msgid "fnv:9395fbc0fc9a11e4"
+msgstr "Вы продвигаетесь по песку, ваша нога задевает что-то. После осмотра Вы видите золото. Много золота."

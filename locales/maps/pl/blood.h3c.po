@@ -1,0 +1,569 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: blood.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2a982467ca684008"
+msgstr "Smocza krew"
+
+msgctxt "campaign.description"
+msgid "fnv:a0e0d77662557c95"
+msgstr "Pani Mutare, ambitna księżna Nighonu, pragnie zająć miejsce wśród najpotężniejszych władców podziemia. W Nighonie nie ma tradycji dziedziczenia ziem - po prostu silniejsi odbierają je słabszym. Rządzić mogą jedynie silni. Kości tych, co okazali słabość, zalegają korytarze Nighonu."
+
+msgctxt "scenario.1.region"
+msgid "fnv:eef69438029a88f8"
+msgstr ""
+"Orwald, twój najbliższy sąsiad, jest najstarszym z lordów Nighonu. Wiek zaczyna już doskwierać sędziwemu dowódcy, ale wciąż jeszcze jest w stanie pokonać młodszych rywali. W przeciwieństwie do innych, cierpliwie czekałaś na jakieś jego potknięcie. Tydzień temu Orwald zniknął. Czas zająć jego ziemie. \n"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:cc13dfb2a4e10d44"
+msgstr "Orwald. Imię to napawa mnie odrazą. Ten starzec włada bogatymi prowincjami Nighonu, które przejął po znamienitym ojcu. Zmarnotrawił swój czas, nie uczynił nic, by zapisać się w pamięci potomnych. Zbyt długo już stałam w cieniu, u granic jego włości. Jego ziemie będą moje."
+
+msgctxt "scenario.2.region"
+msgid "fnv:5e01aeb5d0f7ea17"
+msgstr "W wyniku przesłuchań wyszło na jaw, że Orwald nie uczestniczył osobiście w obronie swych ziem, gdyż poszukuje legendarnej fiolki ze smoczą krwią. Niestety Caomham i Preuet też już o tym wiedzą.  I na pewno spróbują podążyć za Orwaldem do Głębokich Grot. Musisz się ich szybko pozbyć."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:787ae80d66cfba5d"
+msgstr "Orwald zaginął. Nic dziwnego zatem, że przejęcie jego ziem było tak łatwe. Wygląda na to, iż strawił swój żywot i majątek ojca na poszukiwaniu osławionej fiolki z krwią smoka. Mówi się, że przechowywana w niej krew Ojca Smoków przeistoczy każdego, kto się jej napije, w prawdziwego smoka. A więc Orwald nie jest tak głupi, za jakiego go uważałam. Wystarczy jednak, że jest stary. Odnajdę zarówno jego, jak i fiolkę. Najpierw jednak muszę się pozbyć młodych pretendentów, którzy, usłyszawszy o obaleniu władcy, zapragnęli zająć jego miejsce."
+
+msgctxt "scenario.3.region"
+msgid "fnv:3f27367dc71aba1f"
+msgstr "Ktokolwiek odnajdzie fiolkę smoczej krwi i wypije krew Ojca Smoków, zamieni się w prawdziwego smoka. MUSISZ pierwsza dotrzeć do fiolki i pokonać jej strażników. Nic innego się nie liczy. Nic!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:172e289d36cf116b"
+msgstr "Odnalazłam Orwalda. Chociaż jest już blisko celu, jego ociężałość umysłowa i nieudolność dają mi szanse na zwycięstwo w tym wyścigu. Jednak poza Orwaldem, jest jeszcze do rozwiązania problem samej fiolki. Jeśli dotrę do niej pierwsza, na pewno spotkam strażników… smoczych strażników."
+
+msgctxt "scenario.4.region"
+msgid "fnv:74ee377bd18fe7f4"
+msgstr "Orwald okłamał trzech nighońskich lordów. Powiedział im, że jeśli wypiją twoją krew, przemienią się w potężne smoki. Teraz Orwald wraz z nimi blokuje przejście do wyższych tuneli. Chcą cię zabić, by napić się twojej krwi. Ty masz zamiar zakosztować ich."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:e52aac1bdfc46cde"
+msgstr "Udało mi się. Teraz Orwald i jego pachołkowie próbują mnie zabić i wypić mą krew. Wierzą, że zmieni ich to tak, jak mnie zmieniła zawartość fiolki. Ale nigdy im się to nie uda. To JA wypiję ich krew…"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:11a6cd277b8bcc75"
+msgstr "Orwald nie żyje. Jego pachołkowie są martwi. Ich włości i bogactwa należą do mnie. Niebawem cały Nighon będzie mój."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:addac84fe4f87418"
+msgstr "Zgnieć słabeuszy"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:d975ff32575828bc"
+msgstr "Zniszcz swoich wrogów, ale nie strać Mutare. Mutare będzie mogła awansować maksymalnie na poziom 10, jednak przejdzie do następnego scenariusza. Zdobądź Magiczny Znak u jasnowidza i przenieś do następnego scenariusza, by uzyskać dostęp do specjalnego obszaru."
+
+msgctxt "scenario.1.town.18.33.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dziś pod twe rozkazy przybyli dodatkowi rekruci."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.62.57.0.name"
+msgid "fnv:1a5eaf348542f5b8"
+msgstr ""
+
+msgctxt "scenario.1.town.62.57.0.event.1.message"
+msgid "fnv:24e4881d86a9016d"
+msgstr "Do zamku Sinkhole dotarły posiłki."
+
+msgctxt "scenario.1.town.60.30.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dziś pod twe rozkazy przybyli dodatkowi rekruci."
+
+msgctxt "scenario.1.object.70.53.0.seer.proposal"
+msgid "fnv:ddc20af170b5c442"
+msgstr "Do mojego kolejnego eksperymentu potrzebuję 13 uncji siarki, 7 klejnotów i 13 kryształów. Jeśli dostarczysz mi te surowce, dam ci w zamian magiczny przedmiot, który okaże się przydatny za około rok w zamku No Quarter lub w jego okolicach. Przynieś mi te surowce, a dostaniesz nagrodę."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.24.57.1.name"
+msgid "fnv:9577394c1dffc38e"
+msgstr ""
+
+msgctxt "scenario.1.town.24.57.1.event.1.message"
+msgid "fnv:38dba1dadb6fff5b"
+msgstr "Do zamku Harpy's Rock przybyły posiłki."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.54.19.1.name"
+msgid "fnv:f2ec6a9be4e889aa"
+msgstr ""
+
+msgctxt "scenario.1.town.54.19.1.event.1.message"
+msgid "fnv:e9187b14693a2bd7"
+msgstr "Do zamku Dead Timber przybyły posiłki."
+
+msgctxt "scenario.1.town.21.18.1.event.1.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc dla Orwalda"
+
+msgctxt "scenario.1.town.21.18.1.event.2.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc dla Orwalda"
+
+msgctxt "scenario.1.town.21.18.1.event.3.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Pomoc dla Orwalda"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.54.57.1.name"
+msgid "fnv:346dccd294dedf9d"
+msgstr ""
+
+msgctxt "scenario.1.town.54.57.1.event.1.message"
+msgid "fnv:02a731f47e09cec0"
+msgstr "Do zamku Death Kiss przybyły posiłki."
+
+msgctxt "scenario.1.town.59.38.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dziś pod twe rozkazy przybyli dodatkowi rekruci."
+
+msgctxt "scenario.1.object.37.38.1.monster.message"
+msgid "fnv:9e7489fa64f09257"
+msgstr "Nad tobą znajduje się gniazdo czerwonych smoków. Czy je zaatakujesz?"
+
+msgctxt "scenario.1.town.37.57.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Dziś pod twe rozkazy przybyli dodatkowi rekruci."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f5d979ee754af5dc"
+msgstr "Moi szpiedzy donoszą, że dwaj młodzi i głodni sławy władcy przypuścili jednoczesny atak na Orwalda. Powodzi się im nadspodziewanie dobrze. Jeszcze rok temu bez problemu by ich pokonał... Musiał stracić wprawę, jeśli uległ im tak łatwo."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:5ea310d46025d93d"
+msgstr "Najwyższy już czas nauczyć moresu tych młodzików i zagarnąć ziemie starego czarnoksiężnika. Kolorem Orwalda jest niebieski, pretendenci noszą kolor zielony i żółty. Oto nadszedł czas pokazać moje czerwone sztandary. Czas zgnieść słabeuszy."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:98ae010068c9bdce"
+msgstr "Dziennik: Dziś moi zwiadowcy donieśli o małej grupce czerwonych smoków, która zagnieździła się na drodze wiodącej do ziem Orwalda."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:089b704fcf946448"
+msgstr "Dziennik: Na zachodzie zwiadowcy zaobserwowali zielone flagi powiewające nad zamkiem Harpy's Rock, który do niedawna był własnością Orwalda."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5d32ddde32751d08"
+msgstr "Dziennik: Dziś wieczorem wyczerpany zwiadowca przekazał mi, iż wojska lorda Preueta zdobyły zamek Dead Timber. Położony na północ od zamku Death Kiss należał do niedawna do Orwalda."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:966aedb66186a242"
+msgstr "Dziennik: Moi zwiadowcy donoszą o co najmniej trzech zamkach w górnych jaskiniach. Najbliżej nas położony jest Sinkhole, nazw innych nie znamy, nie wiemy też, gdzie dokładnie się znajdują. Dowódca zwiadowców mówi, że w jaskiniach znajduje się system teleportów, łączących niektóre jaskinie."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:7a87abfc21b687a4"
+msgstr "Dziennik: Dziś dotarła do nas wiadomość od mędrca zamieszkującego niedaleko zamku Sinkhole. Prosi nas o złożenie mu wizyty. Wygląda na to, że potrzebuje pomocy, za którą jest w stanie dobrze zapłacić. Jeśli czas na to pozwoli, na pewno kogoś tam poślę. Ta wizyta może okazać się pożyteczna."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:c79aad2b6d474c3b"
+msgstr "Dziennik: Otrzymałam wiadomość od generała Maiha. Moi sąsiedzi zauważyli w końcu, że udałam się na podbój terenów Orwalda. Miah twierdzi, że dokonują wypadów na moje ziemie sprawdzając, ile zdołają zagarnąć podczas gdy ja będę tutaj. Znam ich dobrze. Przy najmniejszej oznace mojej słabości wyruszą na łowy. Z drugiej strony nie mają oni do mnie żadnej osobistej urazy. Dlatego silna armia plus mocny garnizon pod dobrym dowództwem, na przykład generała Maiha, bez problemu poradzi sobie z ich atakami. Nie dam sobie odebrać ziemi! Wyślę do niego nieco oddziałów niższych poziomów, by wzmocnić nieco garnizony w ojczyźnie. "
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:1c69102c10b42a82"
+msgstr "Dziennik: Według ostatnich doniesień, cztery miasta Orwalda zbuntowały się i są teraz neutralne. Widocznie było tam zbyt mało wojsk. Dziwne, Orwald znany był z dość srogich rządów. Ciekawe, gdzie są jednostki do tej pory tam stacjonujące."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:f4947eb2a1933e8a"
+msgstr "Dziennik: Nadal nie ma śladu Orwalda. Ale jest to potężny czarnoksiężnik i posiada zapewne silną armię złożoną z wojsk, które zabrał z miast. Dowódca zwiadowców otrzymał rozkaz odnalezienia Orwalda. Nie mogę sobie pozwolić na niespodziewany atak z jego strony. "
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:eb2abaa40972f56d"
+msgstr "Dziennik: Nadal ani śladu Orwalda. Dowódca zwiadowców nie znalazł ani jego, ani jego oddziałów, a teraz kuli się ze strachu gdy tylko na niego spojrzę. Głupiec, nie rozumie, że mimo wszystko jest dla mnie zbyt przydatny, bym chciała go przykładnie ukarać. Zaczynam myśleć, że jednak któremuś z młodych lordów udało się skrycie zabić Orwalda."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:9606d30d7bebfcb4"
+msgstr "Dziennik: Dostałam dziś wiadomość od Miaha. Sąsiedzi zaprzestali swych nieudolnych prób. Generał przeszedł do kontrataku na ziemiach Preueta i Caomhama. Jeśli któryś był na tyle głupi, by nie zostawić żadnych rezerw, teraz to odczuje. Miah jest również gotów podesłać mi nieco posiłków. Z chęcią na to przystałam. "
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:1664375a9c5e6025"
+msgstr "Dziennik: Nadeszły oczekiwane posiłki. Rozdzieliłam je pomiędzy wszystkie nowe zamki. "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:12a0942554311af5"
+msgstr "Walka z padlinożercami"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f75f54c28c5a2833"
+msgstr "Zniszcz wrogów, lecz pamiętaj o ocaleniu Mutare. Jej utrata oznacza natychmiastową przegraną. Doświadczenie Mutare ograniczone jest do 18 poziomu, ale do następnego scenariusza weźmie ze sobą Tarczę ze Smoczych Łusek. "
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.92.87.0.name"
+msgid "fnv:b5c5d093c1142fd4"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.12.92.0.name"
+msgid "fnv:cb325605fa5f5642"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.72.13.0.name"
+msgid "fnv:00043365f4642915"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.21.61.0.name"
+msgid "fnv:fb89c6285042a1ba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.99.12.0.name"
+msgid "fnv:139d03cb17bbd7da"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.62.53.0.name"
+msgid "fnv:cfae88861bdfa78e"
+msgstr ""
+
+msgctxt "scenario.2.object.100.100.0.sign.text"
+msgid "fnv:05850e9d85ca7135"
+msgstr "Droga do zamku Gloom Cave"
+
+msgctxt "scenario.2.object.104.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do górnych tuneli"
+
+msgctxt "scenario.2.object.105.1.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do dolnych tuneli"
+
+msgctxt "scenario.2.object.0.100.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do górnych tuneli"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6e1c66c381494529"
+msgstr "Fiolka z krwią smoka da mi siły, których potrzebuję do walki z władcami Nighonu. By zdobyć fiolkę, będę musiała pokonać jej strażników lub Orwalda... albo też wszystkich. Muszę również zapobiec podstępnemu atakowi Caomhama lub Preueta.  Poza tym nie znoszę oddawać tego co mam. Utrata chociaż części moich ziem byłaby... taka denerwująca.  Moje obecne siły to aż nadto, by utrzymać tereny należące dotychczas do Orwalda i Raurica, szczególnie, że zostawiłam moim generałom wszystkie moje artefakty, poza Magicznym Znakiem."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9374ba1ad4d65a4d"
+msgstr "Generał Miah zmiecie ostatnie ośrodki oporu na ziemiach Orwalda, a potem odbuduje zniszczone zamki i wystawi nowe garnizony. Generał Sengana otrzyma dowództwo nad wojskami na moich ojczystych terenach.  Gdy rozejdą się pogłoski o fiolce smoczej krwi, moi sąsiedzi sprzymierzą się z Nighonem w jej poszukiwaniu.  Podczas gdy Miah i Sengana będą utrzymywać z dala agresorów, ja wraz z małym oddziałem rozbiję obóz nieopodal wejścia do Głębokich Grot, pozbywając się jednocześnie Preueta i Caomhama.  W tym samym czasie moi zwiadowcy będą poszukiwać Orwalda. Gdy pokonam Preueta i Camhama, podążę za Orwaldem i zdobędę fiolkę."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:f084df57474f130f"
+msgstr "Dziennik:  Zatrzymałam Magiczny Znak, niemal bezużyteczny artefakt, tylko dlatego, że jasnowidz z okolic zamku Sinkhole powiedział, iż mogę go potrzebować.  Lepiej, żeby miał rację.  Jeśli nie okaże się przydatny, rozkażę powiesić jasnowidza."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:7fb42bbe1cae198e"
+msgstr "Dziennik:  Moi zwiadowcy znaleźli w jaskiniach kolejny zamek zwący się No Quarter.  Jednak nie ma tu śladów ani Preueta, ani Coamhama."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fe39dab9955c0cc4"
+msgstr "Dziennik:  Wreszcie odnaleźliśmy bazę Preueta.  Jego wojska noszą żółte barwy i najwidoczniej opanowały zamek Dank Rock.  Wydaje się, że jest to ich baza wypadowa."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:287450c4865333a1"
+msgstr "Dziennik:  Kilka dni temu, niedaleko, spostrzeżono zielone barwy wojsk lorda Coamhama. Było to w okolicach zamku Fetid Cavern, który leży parę dni drogi na północny wschód od Ponurego Jeziora."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:cfe0669578df2e76"
+msgstr "Dziennik:  Dziś dowódca zwiadu złożył raport, w którym donosi o dziwnym strażniku. Podobno ma on przepuścić tylko tego, kto ma Magiczny Znak.  Chyba jednak nie będę musiała powiesić tego nieszczęsnego jasnowidza. "
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:2d644727fc683b58"
+msgstr "Dziennik: Musiałam dziś zabić zwiadowcę.  Mówił coś o dwukrotnie silniejszym wrogu.  Podsłuchałam jego narzekania, podeszłam od tyłu i ścięłam mu głowę jednym płynnym ruchem.  Potem powiedziałam, że dwukrotna przewaga oznacza dwa razy więcej łupów.  To podniosło morale. "
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:6822ecf3ca7f4794"
+msgstr "Dziennik: Jeśli Preuet i Coamham mieli dość rozumu i zjednoczyli swe siły, ciężko będzie ich pokonać.  Ale nie wydaje mi się, żeby tak było.  Zapewne każdy z nich ma nadzieję, że to ten drugi poważnie nadweręży moje siły i wtedy sam wkroczy do akcji.  To daje mi dużą przewagę.  Najpierw pokonam jednego, a potem drugiego."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:aae49d87920c8925"
+msgstr "Dziennik: W końcu zlokalizowaliśmy część sił Orwalda w Głębokich Grotach.  Po serii przesłuchań ustaliłam, że nie zna on dokładnego położenia Fiolki.  Nadal nie mogę dopuścić, żeby mi się nie wymknął.  Muszę dokończyć swoje sprawy tutaj i ruszać w drogę."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:6decbac4db280b39"
+msgstr "Dziennik: Dotarło dziś do mnie sprawozdanie od generała Miaha.  Krążą plotki o mojej nieobecności, jak również o walkach toczonych przez mnie, Orwalda i innych na drodze do smoczej krwi. Nikt jednak nie wie gdzie jesteśmy.  Miah odparł kilka ataków skierowanych na nasze ziemie.  Mówi, że najeźdźcy nie szukają zdobyczy, tylko informacji..."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:09211e1d0aa52b42"
+msgstr "Dziennik: Moi sąsiedzi zmienili taktykę.  Teraz zalewają moje ziemie swoimi zwiadowcami.  Miah złapał już kilkudziesięciu, ale mówi, że to zaledwie drobna część.  Twierdzi też, że odnalezienie mojego obozu będzie dla nich tylko kwestią czasu.  Wygląda na to, że ziemie Preueta i Coamhama są już niemal podbite.  Może wyślę im kondolencje. "
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:732272fafd47744c"
+msgstr "Krew ojca smoków"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:726e0d005a47fee8"
+msgstr "Odnajdź fiolkę z krwią smoka zanim zrobi to Orwald albo przegrasz. Także utrata Mutare oznacza przegraną. Ona sama i jej dwaj najlepsi towarzysze przejdą do następnego scenariusza, bez ograniczeń w poziomie doświadczenia. "
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:b5464c24d18c2bc3"
+msgstr "Prawdopodobnie w czeluściach Głębokich Grot żyją rdzawe smoki, jeszcze silniejsze niż czarne."
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:4577f7f5ed3685eb"
+msgstr "Krążą niesprawdzone wciąż pogłoski o dziwnym strażniku skarbów w otchłaniach Głębokich Grot. Wygląda jak smok zrobiony z kryształu. "
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.33.25.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.object.33.25.0.hero.biography"
+msgid "fnv:a85728f1669ec5ba"
+msgstr "Ojciec nadał mu imię wojownika, lecz Orwald wolał poświęcić się magii. Jest stary, lecz potężnym czarnoksiężnikiem w krainie, gdzie większość nie żyje dość długo, by się zestarzeć. "
+
+msgctxt "scenario.3.object.88.50.1.event.message"
+msgid "fnv:6365b51bca41e479"
+msgstr "Grupa zwiadowców donosi o armiach Orwalda. Jego główny obóz znajduje się za wrotami do podziemi. Fiolka z krwią smoka musi znajdować się po ich drugiej stronie. "
+
+msgctxt "scenario.3.object.18.22.1.guard.proposal"
+msgid "fnv:875272608ec0d616"
+msgstr "Wieży tej strzegą biało pasowani rycerze. Przepuszczą tędy tylko tego, kto należy do ich bractwa. Jeśli chcesz do nich dołączyć, musisz pokonać upiorne smoki żyjące w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.18.22.1.guard.progress"
+msgid "fnv:e8935beac7829ba3"
+msgstr "Biało pasowani rycerze nie puszczą cię tędy, ponieważ nadal nie udało ci się pokonać upiornych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.18.22.1.guard.completion"
+msgid "fnv:275711bf111e7b8e"
+msgstr "Wieści o twej wiktorii szybko tutaj dotarły. Czy pragniesz się tędy przeprawić, o najmłodszy z biało pasowanych rycerzy? "
+
+msgctxt "scenario.3.object.29.13.1.guard.proposal"
+msgid "fnv:9607903b3b1f942c"
+msgstr "Wieży tej strzegą zielono pasowani rycerze. Puszczą tędy tylko tego, kto należy do ich bractwa. Jeśli chcesz do nich dołączyć, musisz pokonać zielone smoki żyjące w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.29.13.1.guard.progress"
+msgid "fnv:788c77db60998a4d"
+msgstr "Zielono pasowani rycerze nie puszczą cię tędy, ponieważ nadal nie udało ci się pokonać zielonych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.29.13.1.guard.completion"
+msgid "fnv:40d5318f3fb6b086"
+msgstr "Wieści o twej wiktorii szybko tutaj dotarły. Czy pragniesz się tędy przeprawić, o najmłodszy z zielono pasowanych rycerzy?"
+
+msgctxt "scenario.3.object.36.15.1.guard.proposal"
+msgid "fnv:c6e0497e49b7baf6"
+msgstr "Wieży tej strzegą złoto pasowani pasowani rycerze. Puszczą tędy tylko tego, kto należy do ich bractwa. Jeśli chcesz do nich dołączyć, musisz pokonać złote smoki żyjące w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.36.15.1.guard.progress"
+msgid "fnv:ee65a57ce3892cdb"
+msgstr "Złoto pasowani rycerze nie puszczą cię tędy, ponieważ nadal nie udało ci się pokonać złotych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.36.15.1.guard.completion"
+msgid "fnv:447e1b261cacb135"
+msgstr "Wieści o twej wiktorii szybko tutaj dotarły. Czy pragniesz się tędy przeprawić, o najmłodszy ze złoto pasowanych rycerzy?"
+
+msgctxt "scenario.3.object.26.30.1.guard.proposal"
+msgid "fnv:c3cb444fa1685f90"
+msgstr "Wieży tej strzegą czerwono pasowani rycerze. Puszczą tędy tylko tego, kto należy do ich bractwa. Jeśli chcesz do nich dołączyć, musisz pokonać czerwone smoki żyjące w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.26.30.1.guard.progress"
+msgid "fnv:aa3eee645917da4d"
+msgstr "Czerwono pasowani rycerze nie puszczą cię tędy, ponieważ nadal nie udało ci się pokonać czerwonych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.26.30.1.guard.completion"
+msgid "fnv:654fe305605b901a"
+msgstr "Wieści o twej wiktorii szybko tutaj dotarły. Czy pragniesz się tędy przeprawić, o najmłodszy z czerwono pasowanych rycerzy?"
+
+msgctxt "scenario.3.object.32.32.1.guard.proposal"
+msgid "fnv:bf691651d45d9a99"
+msgstr "Wieży tej strzegą czarno pasowani rycerze. Puszczą tędy tylko tego, kto należy do ich bractwa. Jeśli chcesz do nich dołączyć, musisz pokonać czarne smoki żyjące w północnej części podziemi. "
+
+msgctxt "scenario.3.object.32.32.1.guard.progress"
+msgid "fnv:aa929f5d602d1ed8"
+msgstr "Czarno pasowani rycerze nie puszczą cię tędy, ponieważ nadal nie udało ci się pokonać czarnych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.32.32.1.guard.completion"
+msgid "fnv:61f16db8209097f3"
+msgstr "Wieści o twej wiktorii szybko tutaj dotarły. Czy pragniesz się tędy przeprawić, o najmłodszy z czarno pasowanych rycerzy?"
+
+msgctxt "scenario.3.object.40.22.1.guard.proposal"
+msgid "fnv:d23dc407efb6a33a"
+msgstr "Wieży tej strzegą złe duchy. Przepuszczą cię tylko wtedy, gdy pokonasz czarodziejskie smoki w północno-zachodniej części podziemi."
+
+msgctxt "scenario.3.object.40.22.1.guard.progress"
+msgid "fnv:16a5d5f0091a2804"
+msgstr "Nie przejdziesz tędy, dopóki nie pokonasz czarodziejskich smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.40.22.1.guard.completion"
+msgid "fnv:ce68f80e489099b7"
+msgstr "Umowa to umowa. Na pewno chcesz tędy przejść? "
+
+msgctxt "scenario.3.object.41.31.1.guard.proposal"
+msgid "fnv:28157b5546fc5314"
+msgstr "Wieży tej strzegą potwory o krwi cieknącej z oczu. Przepuszczą cię tylko wtedy, gdy pokonasz rdzawe smoki w północno-zachodniej części podziemi."
+
+msgctxt "scenario.3.object.41.31.1.guard.progress"
+msgid "fnv:735afb5f13667070"
+msgstr "Nie przejdziesz tędy. Idź i pokonaj rdzawe smoki w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.41.31.1.guard.completion"
+msgid "fnv:8f75e33a472106b5"
+msgstr "Wieści o pokonaniu przez ciebie rdzawych smoków dotarły i w to miejsce. Na pewno chcesz tędy przejść? "
+
+msgctxt "scenario.3.object.8.22.1.box.message"
+msgid "fnv:0b4a2071178fcc08"
+msgstr "Te jaskinie sprawiają wrażenie, jakby wyrosły wokół starożytnego, bogato zdobionego puzderka. "
+
+msgctxt "scenario.3.object.7.21.1.guard.proposal"
+msgid "fnv:137d0647cbeee714"
+msgstr "Wieży tej strzegą duchy legendarnych rycerzy. Przepuszczą tylko tego, kto będzie dostatecznie godzien tego zaszczytu. Aby udowodnić, iż to właśnie ty, musisz pokonać kryształowe smoki w północno-zachodniej części podziemi."
+
+msgctxt "scenario.3.object.7.21.1.guard.progress"
+msgid "fnv:3f8ca058aa5e7b9d"
+msgstr "Nie przejdziesz tędy, dopóki nie pokonasz kryształowych smoków w północno-zachodniej części podziemi. "
+
+msgctxt "scenario.3.object.7.21.1.guard.completion"
+msgid "fnv:5f45bb24ee5b1b9d"
+msgstr "Otrzymaliśmy właśnie potwierdzenie twych wspaniałych czynów. Czy chcesz tędy przejść? "
+
+msgctxt "scenario.3.object.5.6.1.event.message"
+msgid "fnv:0433092bc89763f5"
+msgstr "Dziennik: Moi zwiadowcy odkryli nowe, dziwne, niespotykane dotąd smoki. Gdy tylko zakończę tę kampanię, spróbuję nakłonić kilka z nich do współpracy. "
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4e0cdcc4839a8147"
+msgstr "Zawsze myślałam, że pewnego dnia będę szanowana i poważana. Zdobycie ziem Raurica stanowiło tylko pierwszy krok. Ale nigdy nie sądziłam, że dokonam tego w tak młodym wieku. Fiolka zmieni wszelkie moje spekulacje. Każdy, kto zmieni się w smoka, bez problemu zdoła przebić się do najwyższych sfer Nighonu. "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:6dd0b1f762a8ce20"
+msgstr "Generał Miah obejmie dowództwo moich nowo zdobytych ziem nieopodal Głębokich Grot. Powinien sobie poradzić z każdym lordem, który chciałby odbić moje nowe nabytki.  Będzie najeżdżał ich ziemie, zabijał wrogich, zwodził ich i oszukiwał. W międzyczasie ja wraz z małym oddziałem wślizgnę się do Głębokich Grot i tam poszukam śladów Orwalda. Powinniśmy dostać się tam niezauważenie. "
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0219968a9f879931"
+msgstr "Dziennik: Dziś powiedziano mi, że Orwald trzyma w swej pieczy zamek na zachodzie. Powiewają na jego blankach niebieskie sztandary. Zwiadowcy mówią, że do zamku wiodą cztery drogi. Każda jest strzeżona przez silne potwory. Jednocześnie nadal nikt nie zauważył mojej obecności. "
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:e73ad543df18e6f5"
+msgstr "Dziennik: Te oddziały Orwalda to zapewne tylko przynęta albo zwiad - bez problemu się ich pozbędę. Wtedy też wejdę do Głębokich Grot. Muszę pierwsza zdobyć Fiolkę, ale Orwald nie podda się tak łatwo. Jestem tego pewna."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:ad537f4ad608e5c1"
+msgstr "Dziennik:  Dalej za zamkiem wroga na zachodzie i strażnikiem granicznym płynie podziemna rzeka. Wygląda, że jest ona jedynym wyjściem z tych podziemi. Moi zwiadowcy są przekonani, iż jakieś sześć do ośmiu miesięcy temu przechodziły tamtędy armie Orwalda. "
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:e6017cb50e192408"
+msgstr "Dziennik: Rozmawiałam niedawno z zarządcą zamku. Gdy dałam mu parę złotych monet i połaskotałam swoim sztyletem po żebrach, usłyszałam następującą historię: W okolicy coraz częściej słyszy się plotki o jakimś nowym smoku. Jedni nazywają go magicznym, inni czarodziejskim, jeszcze inni bajkowym. Najwyraźniej mają duszę leprekauna"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:d2b6e82eb4801b51"
+msgstr "i siłę normalnego smoka. Byłam zafascynowana. Kocham moje czerwone i czarne smoki, również zielone i złote poddają się mym rozkazom (szkoda tylko, że mieszkają w Krainach Światła). Ciekawe, czy moje zdolności będą oddziaływać również na te nowe smoki? "
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:491fc6466826323d"
+msgstr "Dziennik: Wygląda na to, że te okolice cierpią na niedostatek pewnych surowców. Nie udało mi się zlokalizować żadnych kopalni kryształów czy klejnotów. Nie widać też złóż siarki. Przynajmniej jest magazyn zasobów w zamku. Nienawidzę tych zdzierców handlarzy. Z chęcią bym ich wszystkich zabiła. Tylko kto by wtedy ze mną handlował? "
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:8aac88ec39caa538"
+msgstr "Dziennik: Rozmyślałam nad Krainami Światła, ich roślinnością i magiczną aurą. Może uda mi się dostarczyć tam kilka zielonych i złotych smoków. To byłaby jakaś pociecha wśród tej paskudnej zieleni. Przecież wiadomo, że rośliny powinny być brązowe, a nie zielone. "
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:d57d2e4d0383afc2"
+msgstr "Dziennik: Muszę przemyśleć, czy Ojciec wszystkich smoków nie mieszkał niegdyś tutaj, w Głębokich Grotach. To byłaby wspaniała wyprawa - odnaleźć Ojca Smoków. Wydaje mi się, że wciąż jeszcze żyje, być może śpiąc przez eony. Kto wie, może zrobię podobnie, gdy sama się zestarzeję."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:647755ae07b1fa32"
+msgstr "Dziennik: Dobry dowódca w swych planach przewiduje nawet to, co nieprzewidywalne. W ten sposób nic cię nie zaskoczy i możesz nadal dążyć do zwycięstwa, a przynajmniej przeżyć porażkę. Rauric tego nie rozumiał. Oto czemu tak łatwo zdołałam go zabić i odebrać jego ziemie. Jeśli Orwald pierwszy dostanie się do Fiolki, być może zostanę zmuszona do opuszczenia Nighonu. "
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:b93274bb6345fa1f"
+msgstr "Dziennik:  Miah wysłał wiadomość, że do granic zbliżają się trzej władcy Nighonu. Najprawdopodobniej usłyszeli o smoczej krwi. Jeśli wpadnę w kleszcze między nich a Orwalda, nie poradzę sobie - chyba że będę miała już Fiolkę. Na szczęście zanim znajdą drogę tutaj, minie nieco czasu. "
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f2081fc9a6028a50"
+msgstr "Dziennik:  Moi zwiadowcy znaleźli więzienie nad rzeką. Jest w nim zamknięty czarnoksiężnik Alamar. Jest gotów dołączyć do tego, kto zdoła go uwolnić. Swemu wybawcy odda również bezdenną sakiewkę złota."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:63210bb275f7ab90"
+msgstr "Pragnienie krwi"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:2a3d06cc9eddfe6c"
+msgstr "Ponownie musisz pokonać swych wrogów zanim oni zniszczą ciebie. Jeśli Mutare zginie, wszystko będzie stracone. Mając tylko dwóch najlepszych bohaterów, ciężko będzie wygrać. "
+
+msgctxt "scenario.4.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "Orwald"
+
+msgctxt "scenario.4.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "Orwald"
+
+msgctxt "scenario.4.object.107.2.0.sign.text"
+msgid "fnv:834c4dd04571c23f"
+msgstr "Do tuneli na powierzchnię "
+
+msgctxt "scenario.4.object.5.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Do górnych tuneli "
+
+msgctxt "scenario.4.object.36.87.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "Orwald"
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.57.52.1.name"
+msgid "fnv:1bc77bbe5dd61f4e"
+msgstr ""
+
+msgctxt "scenario.4.object.72.58.1.event.message"
+msgid "fnv:9b6f630597fbc76f"
+msgstr "Przybyły posiłki z Głębokich Jaskiń. "
+
+msgctxt "scenario.4.object.62.58.1.sign.text"
+msgid "fnv:6069434c152fb129"
+msgstr "Do Głębokich Jaskiń"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:a9721dfdb3473bef"
+msgstr "Pokonanie władców blokujących dostępu do tuneli, które wiodą na powierzchnię oraz do granicy Nighonu pokaże reszcie moją prawdziwą siłę. Myśląc tak, spoglądasz z dumą na swe nowe szpony i śmiejesz się ironicznie. Ryczysz, by przyzwać dwóch najlepszych bohaterów. Oto czas, by pokazać niedowiarkom, iż jestem warta bycia jedną z władczyń Nighonu. A więc chcą pić mą krew? Nie, to ja wypiję ich! "
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:470b9b07e48f6917"
+msgstr "Dziennik: Wszystko idzie zgodnie z planem. Założyłam bazę w tunelach dokładnie pod moimi wrogami. Nawet nie wiedzą, że tam jestem. Miejscowi mówią, że w pobliżu są jeszcze dwa zamki. Zamierzam szybko je opanować i potem rozpocząć niespodziewany atak przez wrota do podziemi. "
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:ca952e8111776f41"
+msgstr "Dziennik: Dziś dowódca zwiadu złożył meldunek o neutralnym zamku w jaskiniach na północny zachód od miejsca, w którym zaczynaliśmy. Nadal poszukują innych zamków. "
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:da9b256854016137"
+msgstr "Dziennik: Dziś dowódca zwiadu złożył meldunek o neutralnym zamku na południowy wschód od miejsca, w którym zaczynaliśmy."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:aaee84cba7d1dfc9"
+msgstr "Dziennik: Dziś przybył posłaniec od generała Miaha. Zgodnie z jego informacjami co najmniej dwóch spośród blokujących mi przejście wrogów, zawarło sojusz. Wcale mnie to nie dziwi. Tym razem naprzeciw mnie nie stanęli głupcy. Ale i tak ich pokonam. Po prostu będzie nieco trudniej, lecz w zamian tym słodsze będzie zwycięstwo. "
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:e3313df851796f38"
+msgstr "Dziennik: Chyba będę musiała sprostować kłamstwa Orwalda. Jeśli ludzie wierzą, że wypicie mojej krwi przemieni ich w smoka, każdy władca tego świata będzie chciał mnie pokonać, by ją zdobyć. Najlepsze kłamstwa to te, w które ludzie chcą wierzyć."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:75ab1b2f8294b704"
+msgstr "Dziennik: Całkiem niedawno zwiadowcy zlokalizowali Smoczą Utopię na północnym zachodzie, niedaleko wrót do podziemi. Kilka dni wcześniej odnaleźli inną na południowym wschodzie. Leży mniej więcej o dzień drogi na wschód od wrót. "
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:a4cc2615015f3814"
+msgstr "Dziennik:  Dziś rozkazałam generałowi Miahowi rozpuścić plotkę, że wypicie mojej krwi powoduje tylko chorobę. Ma rozgłaszać, że kazałam kilku moim bohaterom wypić mą krew, a oni jedynie pochorowali się na tydzień. Być może to wystarczy, by choć częściowo zaprzestali polowań na mnie. "
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:876facdf552269dd"
+msgstr "Dziennik: Dziś wysłałam posłańca do jasnowidza z okolic zamku Sinkhole. Poprosiłam go, by dokonał pewnych badań i ogłosił, że do przemiany w smoka wymagana jest krew Ojca Smoków, NIE moja. Ofiarowałam mu dość dużo złota, mówiąc jednocześnie, że lepiej, by umiał to udowodnić. "
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:f26517ce1a4cda58"
+msgstr "Dziennik: Otrzymałam wiadomość, że jasnowidz się zgodził. Niestety, badania wymagają sporej ilości cennych surowców, bla, bla, bla. DOBRZE, dam mu je! Ale jeśli poprosi o coś jeszcze, będę miała wspaniałą kolację. Ja dam mu niezbędne surowce, inne moje ziemie dadzą złoto. "
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:4f923e008ba56cc8"
+msgstr "Dziennik: Dowódca zwiadu powiadomił mnie, że wrota do podziemi niedaleko zamku Bat Fang wiodą na zaklęte tereny, gdzie można znaleźć leprekauna i kopalnię złota. "
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:d0eeeaf39f32e0d5"
+msgstr "Dziennik: Dowódca zwiadowców ma dziś dobre i złe wieści. Dobre wieści to posiłki, które dziś przybyły w pobliże, by wzmocnić moje oddziały. Złe to fakt, że nie dotrą do mnie, dopóki nie oczyszczę im drogi z potworów, jakie się pojawiły na drodze do Głębokich Jaskiń. Na szczęście to niedaleko od zamku Bat Fang. "

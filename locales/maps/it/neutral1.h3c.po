@@ -1,0 +1,191 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "Bottino di guerra"
+
+#. wording: the English of the release's edition differs in a word
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "Il conflitto imperversa, offrendo una ghiotta opportunità a un mercenario come voi. L'Erathia sta cadendo sotto i colpi di Nighon a est, mentre voi potete depredare il territorio a ovest. Soddisferemo la nostra brama di ricchezze!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "Vi è stato proposto di unirvi a re Tralossk di Tatalia come mercenario; egli desidera trasformare una volta per tutte questa nazione. Con l'Erathia impegnata su un altro fronte, ha deciso che è ora di espandere i confini della Tatalia."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "Come avevate previsto, Signore, la morte di Re Cuor di Grifone offrirà numerose opportunità a chi possiede le giuste doti. Siamo stati contattati da un messaggero proveniente dalla Tatalia, inviato da Re Tralossk. Venti anni fa, in seguito a numerose scaramucce presso il confine occidentale dell’Erathia, la Tatalia firmò un trattato di pace per porre fine alle ostilità. Ora, con la morte di Re Cuor di Grifone, l’accordo è decaduto. L’aggressività non è mai stata una prerogativa militare della Tatalia; ciò nonostante, il suo esercito è numeroso e, se riuscirà a impadronirsi dei territori dell’Erathia, ne manterrà sicuramente il controllo. In ogni caso, essa ha bisogno di generali che sappiano guidare i suoi eroi, in modo da espanderne i confini e favorire l’emigrazione."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "Il duca Winston Boragus, signore di Krewlod, vi vorrebbe con lui, in qualità di mercenario, per una serie di incursioni nel territorio erathiano. L'obiettivo è quello di saccheggiare la maggior quantità d'oro per permettere all'esercito di rifornirsi di quanto necessita."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "Le vostre capacità hanno attirato l’attenzione della nazione barbara di Krewlod: le loro scaramucce con l’esercito dell’Erathia sul confine occidentale sono ormai leggendarie. Probabilmente è grazie a questi continui scontri che l’esercito erathiano è diventato così temibile. Di recente, un raid oltre i confini ha conseguito un notevole successo e, fatto piuttosto insolito, un gran numero di prigionieri. Sotto interrogatorio, questi hanno confermato i sospetti: senza Re Cuor di Grifone, l’Erathia è in grave difficoltà. Il vostro obiettivo è quello di saccheggiare velocemente i territori dell’Erathia vicini a quelli di Krewlod. Dopo aver ottenuto le risorse necessarie… si penserà alla guerra. Fino ad allora, dovrete agire senza il nostro supporto. Qualora foste catturato, Krewlod sosterrà che voi siete un capo-clan troppo zelante, che agisce al di fuori degli interessi della nazione."
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "Sia re Tralossk di Tatalia che duca Boragus di Krewlod stanno cercando di garantirsi i vostri servigi. Per la situazione di grande equilibrio creatasi, nessuno dei due ha la forza per rivendicare l'ultima striscia di territorio posta tra i loro paesi. Ironia della sorte, queste terre sono anche prive di valore. Dovete decidere da che parte schierarvi - la scelta è tutta vostra."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "I rappresentanti della Tatalia e di Krewlod chiedono nuovamente i vostri servigi… Entrambe le nazioni vogliono impossessarsi dell’ultima striscia di terra appartenente all’Erathia. Nella zona, vi sono ormai solo pochi castelli e la resistenza è pressoché simbolica. Le battaglie più feroci sono quelle tra la Tatalia e Krewlod. Strano a dirsi, il valore del territorio combattuto è pressoché nullo. Si tratta in realtà di una guerra di confine: la Tatalia cerca di estendere ulteriormente i suoi possedimenti, dalle pianure alle colline; Krewlod vuole invece fermare l’avanzata nemica prima che vengano raggiunti i confini settentrionali. Non importa per quale fazione combatterete: l’altra vi considererà comunque un traditore. Scegliete pertanto con attenzione: solo stando dalla parte del vincitore, potrete sperare di sopravvivere."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "Zone di confine"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "Per vincere, dovete conquistare tutte le miniere. I vostri eroi verranno limitati al dodicesimo livello, ma gli 8 più forti saranno disponibili nello scenario finale di questa campagna."
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "Benvenuti in Tatalia."
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "Benvenuti in Erathia."
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "Sei templi di Tatalia"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "Fabbrica di armi d'assedio di Abdul. Nessun rimborso"
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "Villaggio sauriano - I turisti non sono i benvenuti "
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "Questi gnomi sembrano stanchi di fare da guardia a questa tenda e, dopo una piccola discussione, decidono di unirsi a voi."
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "Imbarcazione regia - Solo per ambasciatori!"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "Un piccolo gruppo di gnomi sbuca sulla strada. Camminando verso di voi con atteggiamento pacifico, il capo vi porge una nota ufficiale: \"Queste truppe sono per la grande gloria di Tatalia, utilizzatele a piacimento. Firmato, re Tralossk.\""
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "Addestramento difensivo di Absdul - Tutti sono i benvenuti "
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "Questa strada conduce all'interno dell'Erathia, ma probabilmente dovrete conquistare la regione prima di proseguire."
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "Fate della palude - non disturbare"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "I primi ordini ricevuti da re Tralossk sono abbastanza semplici: catturare tutte le miniere della regione, cosicché l'esercito di Tatalia non avrà più le risorse necessarie per condurre una campagna in grande stile contro l'Erathia."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "Ci sono delle notizie buone e delle notizie cattive. Quelle buone sono che i tre avamposti erathiani nell'aria sono vuoti, a causa della guerra a est. Quelle cattive sono che il nemico può ottenere rinforzi più velocemente di noi, pertanto dovete agire velocemente."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "Naturalmente, qualora eliminaste la resistenza nell'area, riuscireste a portare a termine la missione in tutta tranquillità..."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "La febbre dell'oro"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "Per vincere, dovete accumulare 200.000 pezzi d'oro. I vostri eroi saranno limitati al dodicesimo livello, ma gli 8 più forti si renderanno disponibili nello scenario finale di questa campagna."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "Da molto tempo abbiamo combattuto contro l'esercito erathiano sul nostro confine orientale. Molti sostengono che abbiamo contribuito a irrobustire le loro unità. Un recente attacco al confine si è risolto con una vittoria, ma anche con un numero insolitamente alto di prigionieri."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "Sotto interrogatorio, questi ultimi hanno confermato i nostri sospetti. Senza il suo re, l'Erathia è allo sbando. Il nostro obiettivo non è di iniziare una guerra, ma di saccheggiare i territori vicini ai nostri. Quando saremo in possesso delle risorse necessarie... si parlerà della guerra. "
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "Fino ad allora, avremo bisogno del vostro intervento indipendente per depredare i territori dell'Erathia che si trovano a est rispetto a noi. Qualora veniste catturato, affermeremmo che siete un capo-clan fin troppo zelante, che agisce al di fuori degli interessi della nazione."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "Verrete pagato bene, ma dovrete sudarvi la ricompensa. Il duca ha stabilito che Krewlod ha bisogno di almeno 200.000 pezzi d'oro per finanziare le missioni successive. Mettetevi in moto e buona fortuna."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "Avidità"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "Per vincere, dovete catturare tutte le torri e i castelli, uccidendo gli eroi ostili. A prescindere dalla fazione che sceglierete, l'altra vi considererà per sempre un traditore."
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "Strada verso sud"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "Strada verso nord"
+
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr "Villa di goblin "
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "Villa di orchi"
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Dei banditi escono dalla boscaglia e attaccano!"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Dei banditi escono dalla boscaglia e attaccano!"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Dei banditi escono dalla boscaglia e attaccano!"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Dei banditi escono dalla boscaglia e attaccano!"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "Ricevete un messaggio da re Tralossk: \"Sono contento che abbiate scelto di unirvi a noi. La vostra conoscenza del modo di combattere di quegli stupidi barbari vi darà un vantaggio, anche se è assai probabile che il Duca Boragus abbia messo una taglia sulla vostra testa per averlo tradito.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "\"Sarà una guerra fino all'ultimo. Noi vogliamo estendere i nostri confini alle colline di Krewlod, mentre loro vogliono fermarci. Un esercito dell'Erathia entrerà nel conflitto, ma non c'è praticamente nulla che possiamo o vogliamo fare a riguardo.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "\"Agite bene e verrete idolatrato da tutta la Tatalia. Fallite... beh, non è il caso di parlarne ora.\" La lettera è firmata semplicemente con l'insegna della Casa di Tralossk."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "Ricevete gli ordini da uno dei generali del duca Boragus. \"Non mi sono mai piaciuti i mercenari, ma voi vi siete dimostrato estremamente valido. Ho sentito che il vecchio Tralossk si è talmente infuriato per la vostra decisione, che ha ordinato che gli sia portata la vostra testa in un paniere!\""
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "\"In ogni modo, nel caso in cui non ve ne siate accorti, questa è una guerra di confine. Il vecchio Tralossk si è messo in testa di sottrarci dei territori. VOI dovete fermarlo. Piacete al duca Boragus, ma la vostra vita non varrà un centesimo se i tataliani arriveranno alle porte del suo palazzo.\""
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "\"Gli ordini sono chiari. Fermate l'avanzata di Tatalia, quindi annientate quelle misere lucertole così da togliere per sempre dalla loro testa l'idea di tornare in queste terre. Già che ci siete, fate fuori quei fastidiosi avamposti erathiani. Divertitevi!\""

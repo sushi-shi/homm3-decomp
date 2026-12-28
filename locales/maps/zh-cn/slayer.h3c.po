@@ -1,0 +1,369 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: slayer.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0f0ab001c7ebed44"
+msgstr "屠龙英雄"
+
+msgctxt "campaign.description"
+msgid "fnv:745dac639bb6f93d"
+msgstr "有个叫德肯的年轻人梦想成为最伟大的屠龙英雄，他要依次杀死水晶龙、毒龙、紫龙和圣龙以得到这个前无古人的称号。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:2e2ffa977d0f246e"
+msgstr "听说北方地区最近遭到了巨龙的侵袭，村庄被摧毁、矿产被霸占，当地人民生活在水深火热之中。作为正义的勇士，你当然不会坐视不理，你决定上那儿走一趟，为当地人民除此大害。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:b6b5534b4f2f2c44"
+msgstr "奥克里城附近出现了一群毒龙，它们肆意破坏庄稼，杀害无辜百姓，搞得那儿民不聊生。作为一个屠龙英雄，杀死毒龙为民除害是我的神圣职责，而且我还可以借此提高自己的战斗经验，为将来和圣龙的战斗作准备。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:3fad8d442a2d05de"
+msgstr "你最近听说有一种紫色的龙，它们都是些惹是生非的专家。既然要成为屠龙英雄，就得什么龙都杀过几条，所以你决定拿它们来练练身手。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:70cd2e0cf578bf34"
+msgstr "我从来没有见过那些紫色的龙，而且历史书上也很少有相关的记载，只知道它们非常任性，到处惹是生非。有些人说它们能够隐身，有人说它们能够施放魔法，也有人说它们只有三英尺高，还有人认为它们是圣龙的手下。对于这些传言我都无动于衷，我只想在战斗中增强自己的实力，为将来和圣龙的决战作准备。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:16bbdec9f5bb2765"
+msgstr "经过不懈的奋斗，你离成功就只剩一步了，你要消灭的最后一个对手就是传说中的圣龙。没人知道它们有多可怕，因为遇到它们之后没人能活着回来。另外，所有的龙族都聚集在圣龙周围，如果你想消灭圣龙，就得杀开一条血路。据说当地人会乐意对你提供帮助，但你一定得有上佳的表现才行。现在就看你的了！"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:8b0c3c5913665a4e"
+msgstr "我终于发现了圣龙的巢穴，不过，周围有各种各样的龙在守护着它。但无论这次的对手有多强大，我都会勇往直前，坦然接受命运的挑战。"
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:1ae8f4750f3999f9"
+msgstr "我终于成功了，但伴随成功而来的却是强烈的失落感。不知为什么，我总觉得这种成功没有太大的价值，我还是我，不会因为任何外界的影响而改变。看来生命的意义并不完全是追求功成名就，也许我探索人生的旅程仅仅是迈出了第一步。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:04f1622acaad7535"
+msgstr "这次你要对付的是水晶龙，听说它们不但凶恶狡诈，而且这一路上你会遇到许多挡路的怪兽，要消灭它们也得费一番周折。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:a79a8dcd6a63a6e0"
+msgstr "我的母亲为我准备了一项测试，她用纯净的水晶造出了一群巨龙，我的任务就是将它们消灭。她的魔法真是不可思议，竟然能够造出这么可怕的生物！不过，我会将巨龙打败，那才是真的了不起！我的最终目标是要杀死传说中的圣龙，成为天下闻名的屠龙英雄。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d194bec0f786efb7"
+msgstr "毒龙"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:ed7b3946a6c1d99b"
+msgstr "德肯必须在六个月之内杀死为害人间的毒龙，他在这个场景中最多能升至第24级，但他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.1.town.100.44.0.name"
+msgid "fnv:fea2322c9c441ead"
+msgstr "阿瑟尼斯"
+
+msgctxt "scenario.1.object.93.102.0.sign.text"
+msgid "fnv:3a97c15f00dc4c86"
+msgstr ""
+"阿瑟尼斯城堡----- 北面\n"
+"泰里亚德城堡----- 东面"
+
+msgctxt "scenario.1.object.50.69.0.event.message"
+msgid "fnv:69f47fa83986bb32"
+msgstr "你在破旧的磨坊里找到一本古老的魔法书。"
+
+msgctxt "scenario.1.town.60.53.0.name"
+msgid "fnv:b22ce0633886bdc8"
+msgstr "奥克里"
+
+msgctxt "scenario.1.object.98.73.0.sign.text"
+msgid "fnv:fc5fc07f080e03f4"
+msgstr "钻石谷"
+
+msgctxt "scenario.1.town.22.93.0.name"
+msgid "fnv:cdcdcbbcd0cdb221"
+msgstr "泰里亚德"
+
+msgctxt "scenario.1.object.16.46.0.event.message"
+msgid "fnv:196a9a745bba2907"
+msgstr "入口附近非常平静，你正准备进去的时候，忽然飞来了一群巨龙，看来只能仓促应战了。"
+
+msgctxt "scenario.1.object.64.53.0.monster.message"
+msgid "fnv:3f6a1222c77fc7c4"
+msgstr "你一路急行军来到了锯木场，你要为当地的百姓将作恶多端的恶龙除掉。"
+
+msgctxt "scenario.1.object.2.74.0.monster.message"
+msgid "fnv:aa737e553fc2d6e4"
+msgstr "你来到了水晶矿前，看见一群毒龙正在残害当地的百姓，你立刻拔出剑冲上前去。"
+
+msgctxt "scenario.1.object.32.53.0.monster.message"
+msgid "fnv:064f363095035956"
+msgstr "你在路上发现了一个奄奄一息的老人，他被毒龙咬到，活不了几天了。大家都悲痛不已，发誓要将毒龙碎尸万段。"
+
+msgctxt "scenario.1.object.2.104.0.monster.message"
+msgid "fnv:91c1b7b3d5561637"
+msgstr "前方出现了一个宝石矿，根据以往的经验，你知道附近一定有毒龙。果然，很快就有一群毒龙气势汹汹的向你扑来。"
+
+msgctxt "scenario.1.object.82.34.0.monster.message"
+msgid "fnv:8f7450bb109b2c34"
+msgstr "你又闻到了毒龙特有的气味，看来一场大战在所难免了。"
+
+msgctxt "scenario.1.object.23.57.0.monster.message"
+msgid "fnv:98f4c838c99ef416"
+msgstr "前方出现了一个金矿，根据以往的经验，你知道附近一定有毒龙。果然，很快就有一群毒龙气势汹汹的向你扑来。"
+
+msgctxt "scenario.1.object.100.106.0.monster.message"
+msgid "fnv:6d71b0091b669c2a"
+msgstr "你看见一群毒龙正在残害当地的百姓，立刻拔出了剑，冲上前去和它们激战起来。"
+
+msgctxt "scenario.1.object.16.47.0.event.message"
+msgid "fnv:202c4fc5bd90e365"
+msgstr "你发现这附近非常非常平静。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:74034d6c575fb9e0"
+msgstr "附近的百姓赖以生存的矿产资源被一大群毒龙占领了，你必须在六个月之内将它们杀死，不然这些矿产将被永久破坏。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:829764a98390604d"
+msgstr "酒足饭饱之后，你和朋友们谈天说地，你从他们那儿听说拥有魔力项圈的人可以得到巨大的财富。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:6729d1a302a1b476"
+msgstr "今天晚上你睡得很早，并且做了一个奇怪的梦，醒来之后你对梦的内容念念不忘。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:7a351becef2e4a6b"
+msgstr "你梦见自己和一只蓝色的巨龙战斗，而且头上戴了个王冠，那应该就是龙牙冠。你意识到这个梦一定是对你的指示，所以立即出发寻找龙牙冠。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "这儿"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:ba6f9055e55fe4f1"
+msgstr "紫龙"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:315d51ea7a1f5a53"
+msgstr "德肯必须在六个月之内杀死紫龙以证明自己的实力，他在这个场景中最多能升至第24级，但他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.2.object.14.12.0.event.message"
+msgid "fnv:3eeb851cd75042a8"
+msgstr "你发现这是座荒无人烟的城市，正当你仔细思考如果将之重建的时候，一群紫龙突然出现，发动了偷袭。"
+
+msgctxt "scenario.2.object.14.11.0.event.message"
+msgid "fnv:e92bcf2c46f6196b"
+msgstr "击败紫龙后，你忽然发现那座荒废的城市只是个幻像，矗立在这儿的其实是一座繁荣的城市。"
+
+msgctxt "scenario.2.object.19.19.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "你已经选择了..."
+
+msgctxt "scenario.2.object.19.18.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "你已经选择了..."
+
+msgctxt "scenario.2.object.22.17.0.sign.text"
+msgid "fnv:c6bba397bd48cebb"
+msgstr "一个盒子带给你财富，而另外一个呢？"
+
+msgctxt "scenario.2.object.45.59.0.box.message"
+msgid "fnv:b5662416eda92398"
+msgstr "你经过一片森林的时候看到地上有个奇异的盒子。到底要不要打开呢，你的心里犹豫不决，生怕从里面跑出什么怪物来。"
+
+msgctxt "scenario.2.object.102.54.0.event.message"
+msgid "fnv:ecca52b4cc7dd439"
+msgstr "你在路边看到一座红木了望塔，附近还驻扎着一队士兵，他们看到你之后不分青红皂白的杀了过来。真是的，招谁惹谁了？"
+
+msgctxt "scenario.2.object.104.55.0.event.message"
+msgid "fnv:4bb9f7f93e4566df"
+msgstr "击败他们之后，你终于知道他们向你进攻的原因：这儿有宝物。"
+
+msgctxt "scenario.2.object.93.1.0.box.message"
+msgid "fnv:70ced5001725065d"
+msgstr "后果自负！"
+
+msgctxt "scenario.2.object.84.3.0.box.message"
+msgid "fnv:c52e386dc35cd501"
+msgstr "噢，真不幸。"
+
+msgctxt "scenario.2.object.6.51.0.event.message"
+msgid "fnv:83431ad1978cb12b"
+msgstr "嗨，你在干什么？错啦！"
+
+msgctxt "scenario.2.object.8.51.0.event.message"
+msgid "fnv:c81ce171d0a60d14"
+msgstr "哈哈哈，这次也不对。"
+
+msgctxt "scenario.2.object.11.53.0.event.message"
+msgid "fnv:b7d07ffbf056ce7c"
+msgstr "走过了这么多传送碑，你已经头昏脑胀了，此时你忽然发现前面不远处有个人。你走上前去向他问路，想不到他竟然对你做了个鬼脸，然后平地冒出一股浓烟，他走进浓烟，就这么消失了。你定睛一看，发现周围出现了三群紫龙，原来是它们在搞鬼。"
+
+msgctxt "scenario.2.object.10.51.0.event.message"
+msgid "fnv:4a225655fde1759a"
+msgstr "就在你要进攻的时候，耳边响起一个声音：“你真的认为应该这样做没错？”"
+
+msgctxt "scenario.2.object.72.12.0.box.message"
+msgid "fnv:7fed454c1ae974d3"
+msgstr "一阵风吹过树林，风中似乎夹杂着笑声，但你怀疑那只是你的幻觉。"
+
+msgctxt "scenario.2.object.98.72.0.box.message"
+msgid "fnv:ecc81b77b8337210"
+msgstr "你又在路上发现了这种奇怪的盒子，但这次打定主意不去打开它了。但走了几步之后，好奇心又驱使你想去看看盒子里到底有些什么东西。就在你准备打开盒子的时候，一个精灵出现在你的面前，他对你说道：“克服你的好奇心吧，这盒子不会给你带来好处的。”说完这句话之后，他又神秘的消失了。"
+
+msgctxt "scenario.2.object.98.58.0.event.message"
+msgid "fnv:286cb1892fc80cc2"
+msgstr "你在路上发现了一个身受重伤的人，你亲自背起他，将他送进城堡悉心照料。苏醒之后，他告诉你他是在大红木树附近被人袭击的，他的同伴都已经死了。"
+
+msgctxt "scenario.2.object.98.73.0.event.message"
+msgid "fnv:0da0f08760ea7f6a"
+msgstr "这次精灵又出现在你面前：“我不是警告过你永远也不要打开盒子吗？如果你不听我的话，迟早会受到惩罚的。”他很快又消失了，留下了一棵三叶草。"
+
+msgctxt "scenario.2.object.53.68.0.box.message"
+msgid "fnv:6c563fb126cb1a2d"
+msgstr "这次精灵又出现在你面前：“我不是警告过你永远也不要打开盒子吗？如果你不听我的话，迟早会受到惩罚的。”你觉得他说的也有道理，你的目标是紫龙，的确没必要跟个盒子较劲。"
+
+msgctxt "scenario.2.object.53.67.0.event.message"
+msgid "fnv:d96968dbea085363"
+msgstr ""
+"那个讨厌的精灵又出现了：“喂，你干嘛总不听我的话呢，我可是一心要帮你才告诉你这些事的，我是个真正的好心人。”然后他一直跟着你，不断的说教，让你厌烦透顶。你终于忍不住大吼一声，挥拳想要教训教训他，却发现他一眨眼就不见了。\n"
+
+msgctxt "scenario.2.object.85.10.0.event.message"
+msgid "fnv:dcf8b88d4f96a301"
+msgstr "你的眼前出现了一个神秘的城堡，里面没有半个人影。你派侦察兵去调查后才知道这儿已经被紫龙占领了，你决定要给这些讨厌的家伙一个教训。"
+
+msgctxt "scenario.2.object.88.7.0.event.message"
+msgid "fnv:c9a7f78d9f34bb0f"
+msgstr "经过一座小山丘的时候，你又遇到了精灵：“嗨，老兄，我可一直在帮你啊，这次我要告诉你附近有许多紫龙，你可不是它们的对手，还是老老实实的回家吧，无冤无仇的干嘛惹它们？”“你不觉得自己屁话太多吗？快滚，我烦透你了！”被你这么数落后，精灵消失得无影无踪了。"
+
+msgctxt "scenario.2.object.84.44.0.box.message"
+msgid "fnv:3c0a4d43cb502515"
+msgstr "你走近盒子的时候耳边响起了一句话：“希望这次你有好运。”你犹豫了一会儿，最终还是决定把盒子打开。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:d805db7089eabc5f"
+msgstr "你听说西面的边境地区出现了许多紫色的龙，它们专搞破坏。你决定帮助当地人民在六个月内消灭这些恶龙，顺便增强自己的实力。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7f3682ab705230e4"
+msgstr "你遇到一个算命人，她看来很有点道行，于是你给了她几块金币让她给你算命。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:409d0a81006eabaa"
+msgstr "算命人告诉你：“你很快就会用到天使项链的。”留下这句话之后，她就消失在树丛里了。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:776d09af9507d580"
+msgstr "生命挂件一直以来都是镇压邪恶的密宝，但它最近被偷了。据说失主愿意重金酬谢将生命挂件带回给他的人。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85edbe3946c88d68"
+msgstr "圣龙"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:fc669dc1af051b71"
+msgstr "只要德肯在六个月之内杀死圣龙，就能成为最伟大的屠龙英雄。努力吧！"
+
+msgctxt "scenario.3.object.99.88.0.sign.text"
+msgid "fnv:cca93ec247fb8d8f"
+msgstr "当心巨龙"
+
+msgctxt "scenario.3.object.38.0.0.event.message"
+msgid "fnv:b4abc5e74e401aa0"
+msgstr "你发现附近有许多美杜莎，也许她们正在等待无知的旅行者上钩。"
+
+msgctxt "scenario.3.object.84.81.0.event.message"
+msgid "fnv:ce41d758d199b399"
+msgstr "你祈祷上天让你平安无事。"
+
+msgctxt "scenario.3.object.23.71.0.event.message"
+msgid "fnv:fe00db5550e95b85"
+msgstr "战斗结束之后，你停下来喘了口气，敌人真是越来越难对付了。"
+
+msgctxt "scenario.3.object.89.2.0.event.message"
+msgid "fnv:8baca4195b5b623f"
+msgstr "你的面前出现了一群恐怖的巨龙，但你毫不畏惧，身先士卒，杀了上去。"
+
+msgctxt "scenario.3.object.26.11.0.event.message"
+msgid "fnv:cac96a36a3156064"
+msgstr "经过这么多天的战斗，你的士兵已经疲惫不堪了，但想到杀死圣龙后即将得到的荣耀，大家还是打起精神继续赶路。"
+
+msgctxt "scenario.3.object.41.33.0.event.message"
+msgid "fnv:2636ad2600e824f5"
+msgstr "你发现地上有圣龙的鳞片，鳞片上沾着血迹，你对士兵说：“既然我们能让圣龙流血，一定也能杀死它们。”士兵们都深表赞同。"
+
+msgctxt "scenario.3.object.87.32.0.event.message"
+msgid "fnv:ff4d1a2f6c26759b"
+msgstr "你的士兵每人都拿了一片龙鳞带在身边，每次他们看到龙鳞，就会想到圣龙并不是刀枪不入的，这大大增强了他们必胜的信心。"
+
+msgctxt "scenario.3.object.104.4.0.monster.message"
+msgid "fnv:615b41e034edd1a5"
+msgstr "你的旅程到此为止了！"
+
+msgctxt "scenario.3.object.11.32.0.sign.text"
+msgid "fnv:259bab2eb09bd317"
+msgstr "多试几次，要耐心点儿。"
+
+msgctxt "scenario.3.object.107.3.0.monster.message"
+msgid "fnv:09b28fedc73f64c0"
+msgstr "看来不把你打个头破血流你是不会死心的。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:818f82b92a2b78d9"
+msgstr "是时候啦！你终于有机会成为最伟大的屠龙英雄，闻名于天下了。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:cfe2eafa5a922c19"
+msgstr "你发现附近的城堡里没有魔法行会，也就是说你不能补充魔法值了，这可真是糟糕。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:0bcdf989afd7e705"
+msgstr "水晶龙"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:deaa84e6379bbf2b"
+msgstr "德肯必须在两个月之内杀死水晶龙以证明自己的实力，他在这个场景中最多能升至第8级，但他的经验值、魔法、技能、军队以及宝物礼仪之戒可以随他进入下一个场景。"
+
+msgctxt "scenario.4.town.16.3.0.name"
+msgid "fnv:e72b69a4374bd5f3"
+msgstr "德肯城"
+
+msgctxt "scenario.4.object.65.57.0.event.message"
+msgid "fnv:f8dbf3872b856b3f"
+msgstr "在去黑市的路上，你被一群敌视你的人包围了。你不想横生枝节，决定化干戈为玉帛，给了他们几个小钱去填饱肚子。"
+
+msgctxt "scenario.4.object.7.48.0.sign.text"
+msgid "fnv:b0ee207faa335bea"
+msgstr "有些传送碑会把你导入歧途。"
+
+msgctxt "scenario.4.object.57.11.0.event.message"
+msgid "fnv:6ed44be506266e16"
+msgstr "这里有那么多条路，你实在没有方向了，只能听天由命，跟着感觉走。    "
+
+msgctxt "scenario.4.object.6.15.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "地上满是水晶碎片，看来水晶龙离这儿已经不远了。"
+
+msgctxt "scenario.4.object.59.61.0.event.message"
+msgid "fnv:6e081406a9219495"
+msgstr "一群水晶龙出现在你的面前，这次的任务终于可以搞定了。"
+
+msgctxt "scenario.4.object.25.5.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "地上满是水晶碎片，看来水晶龙离这儿已经不远了。"
+
+msgctxt "scenario.4.object.11.5.0.sign.text"
+msgid "fnv:b8e46db06a238281"
+msgstr "贪婪是七宗罪之一。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:78fae9d658fd4e64"
+msgstr "在行军途中，你时刻不忘母亲的教诲：“勇往直前，不要犹豫，这样才不会迷失自己。”"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:9fe54f412dcd695c"
+msgstr "你的母亲是这个大陆上最负盛名的屠龙英雄导师，她当然希望自己的儿子成为最伟大的屠龙英雄。你是个英勇善战的年轻人，所以你的母亲决定用她制造出的水晶龙来考验你，你要在两个月之内杀死水晶龙以证明自己的实力。你在这个场景里不能招募军队，但你拥有一个非常神奇的能力，可以把跟随你的僧侣、祭司、法师和大法师升级为魔幻法师。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:8432d03a45830a7a"
+msgstr "你在晚上不能入睡，心中想起了母亲的教导：“礼仪之戒能使敌人不战而降。”"

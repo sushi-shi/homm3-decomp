@@ -7,39 +7,34 @@
 
 #include <bitset>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
 
-class TMapSpecsAvailableHeroesPage : public CPropertyPage {
+class TMapSpecsAvailableHeroesPage : public dialogs::Page {
 public:
     TMapSpecsAvailableHeroesPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsAvailableHeroesPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_AVAILABLE_HEROES };
-    CButton _m_propertiesButton;
+    dialogs::Button& _m_propertiesButton = get<dialogs::Button>(IDC_PROPERTIES_BUTTON);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnSelChangeHeroList();
-    afx_msg void OnSelCancelHeroList();
-    afx_msg void OnPropertiesButton();
-    afx_msg void OnDblClkHeroList();
-    afx_msg void OnCheckChangeHeroList();
-    DECLARE_MESSAGE_MAP()
+    void OnSelChangeHeroList();
+    void OnPropertiesButton();
+    void OnDblClkHeroList();
+    void OnCheckChangeHeroList();
 
 private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
-    // Never read: the page builds the mask in OnOK.
-    std::bitset<kNumHeroes> _m_disabledHeroes;
-    CCheckListBox _m_heroList;
+    dialogs::CheckList& _m_heroList = get<dialogs::CheckList>(IDC_HERO_LIST);
 };
 
 #endif

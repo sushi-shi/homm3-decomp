@@ -1,7 +1,7 @@
 #ifndef HOMM3_RESRCE_H
 #define HOMM3_RESRCE_H
 
-#include "va.h"
+#include "fixed_ints.h"
 
 // Several formats share a type code. Both bitmap names mean an
 // indexed eight-bit image.
@@ -37,6 +37,17 @@ enum EResourceType {
 
 // Resource names fit an 8.3 filename and its terminator. Dispose drops
 // a reference and handles removal from the cache.
+// Exchange two values. A language switch exchanges the contents of two
+// copies of a resource, so that every holder of the cached one sees the
+// other language.
+template <class T>
+inline void swap_resource_value(T& first, T& second)
+{
+    T value = first;
+    first = second;
+    second = value;
+}
+
 class resource {
 public:
     typedef char TResourceName[13];
@@ -48,24 +59,24 @@ public:
 
     const char* get_Name() const { return Name; }
 
-    int AddRef() { return ++ReferenceCount; }
+    i32 AddRef() { return ++ReferenceCount; }
 
-    int Release()
+    i32 Release()
     {
         if (ReferenceCount > 0)
             --ReferenceCount;
         return ReferenceCount;
     }
-    inline int GetReferenceCount() const;
+    inline i32 GetReferenceCount() const;
 
 private:
     TResourceName Name;
     EResourceType resType;
-    int ReferenceCount;
+    i32 ReferenceCount;
 
 public:
     virtual void Dispose();
-    virtual int get_memory_usage() const = 0;
+    virtual i32 get_memory_usage() const = 0;
 };
 
 #endif

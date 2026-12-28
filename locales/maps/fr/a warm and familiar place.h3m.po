@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a warm and familiar place.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:ddf9499a76f999c4"
+msgstr "Chaleureux et Familier"
+
+msgctxt "map.description"
+msgid "fnv:2c08b79d28babfbf"
+msgstr "Deux petits seigneurs de l'Enfer ont entamé une compétition pour acquérir le titre de Roi des Familiers. "
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Nous gardons les portes entre les différents niveaux des Enfers. Derrière nous se trouve le Seigneur qui concourt lui aussi au titre de Roi des Diablotins. Prenez garde, il est habile. C'est à vos risques et périls que vous le rencontrez. "
+
+msgctxt "object.2.23.0.event.message"
+msgid "fnv:aa300742eb3e261d"
+msgstr "Vous ne pouvez vous défaire de l'étrange sensation d'être observé. Vous ne savez pas pourquoi, mais cette impression ne disparaît pas. "
+
+msgctxt "object.30.3.1.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Nous gardons les portes entre les différents niveaux des Enfers. Derrière nous se trouve le Seigneur qui concourt lui aussi au titre de Roi des Diablotins. Prenez garde, il est habile. C'est à vos risques et périls que vous le rencontrez. "
+
+msgctxt "object.32.18.1.event.message"
+msgid "fnv:366496d1c74cba80"
+msgstr "Vous sentez un frisson glacé vous parcourir la colonne vertébrale. Vous avez l'impression d'être observé. "
+
+msgctxt "event.1.message"
+msgid "fnv:99977409d1071871"
+msgstr ""
+"Votre adversaire et vous cherchez à remplir un vide dans la hiérarchie des armées infernales. Personne ne dirige les hordes démoniaques les moins gradées. Vous avez choisi de remplir ce rôle et de devenir Roi des Familiers.\n"
+"\n"
+"Pour convaincre les Seigneurs des Enfers de vous reconnaître ce titre, vous devez avoir l'appui de ceux que vous voulez contrôler. Ils ne vous accorderont aucun crédit tant que vous n'aurez pas à votre disposition une demi-Légion de Diablotins. Cela dit, ce devrait être facile de rassembler 500 Familiers, non ? "
+
+msgctxt "event.2.message"
+msgid "fnv:43bc5f45ad552e6f"
+msgstr "Les Dieux des Enfers exigent que vous payiez cotre tribut, sans cela le tourment s'abattra sur vous. "

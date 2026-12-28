@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rediscovery.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:66ade041a5bd3bf2"
+msgstr "Redécouverte"
+
+msgctxt "map.description"
+msgid "fnv:249e50f7273c486c"
+msgstr "Vous n'avez plus aucun contact avec personne depuis la dernière guerre. Les autres seigneurs ont décidé qu'un peu d'isolement vous ferait le plus grand bien. Après un mois de solitude intense, votre peuple et vous-même n'y tenez plus. Le temps de l'autarcie est terminé! Vive la guerre!"
+
+msgctxt "event.1.message"
+msgid "fnv:61da9476e475c659"
+msgstr "Pendant plusieurs semaines, votre peuple et vous-même êtes restés confinés derrière les murs de votre château. Personne n'avait le droit d'entrer ou de sortir de la ville. Tout cela parce que les autres seigneurs vous trouvaient un peu trop bagarreurs... Le résultat, c'est que vous n'avez plus qu'une envie : leur faire payer cette humiliation!"

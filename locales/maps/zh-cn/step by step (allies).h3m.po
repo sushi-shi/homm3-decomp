@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: step by step (allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:9136947454318843"
+msgstr "步步紧逼(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:55b626d5efc1d0cb"
+msgstr "你已经把敌人包围起来，现在就差最后消灭他们了。"

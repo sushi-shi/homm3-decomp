@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: noahs ark.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:91abc8d97e6c7b19"
+msgstr "L'Arche de Noé"
+
+msgctxt "map.description"
+msgid "fnv:c22d0ebc3bb77a76"
+msgstr "C'est le Déluge, le niveau de l'eau monte irrémédiablement. Ce n'est qu'en contrôlant deux demeures pour chaque créature existante que vous pourrez espérer survivre."
+
+msgctxt "rumour.1"
+msgid "fnv:828c78bd9953cbe5"
+msgstr "Certains groupes de grands monstres se joindraient volontiers à celui prêt à les enrôler."
+
+msgctxt "rumour.2"
+msgid "fnv:92b593378e04ffee"
+msgstr "Les passages souterrains relient les habitations de créatures entre elles. Prudence! Les monstres foisonnent dans le coin!"
+
+msgctxt "object.83.66.0.event.message"
+msgid "fnv:0dee6d6884e69b16"
+msgstr "Au détour d'un chemin, vous tombez sur une clairière dans laquelle des Ogres s'ennuient ferme. Et si vous trouviez à les occuper?"
+
+msgctxt "object.30.88.0.event.message"
+msgid "fnv:67b46eceb2f9051e"
+msgstr "Les Wiverns dans le coin ont l'air passablement affaiblis faute de nourriture. Si vous les rassasiez, ils se montreront peut-être reconnaissants."
+
+msgctxt "object.77.26.0.event.message"
+msgid "fnv:43f0c06fa61380f2"
+msgstr "Ces Chevaucheurs de loups ont l'air désoeuvrés et désorganisés. Vous êtes peut-être le chef qu'il leur manque."
+
+msgctxt "object.47.22.0.event.message"
+msgid "fnv:06ce0d3300631090"
+msgstr "Les Mages près de la tour ont l'air trop occupés à étudier pour perdre leur temps à vous combattre."
+
+msgctxt "object.21.35.0.event.message"
+msgid "fnv:6860b21a433bd83e"
+msgstr "Ces Moines ont l'air de trouver un certain intérêt à votre aventure, peut-être pourriez-vous essayer de les recruter. "
+
+msgctxt "object.56.83.0.sign.text"
+msgid "fnv:4dda5494cdcc6344"
+msgstr "Guilde de l'Or - Gardez vos mains dans vos poches!"
+
+msgctxt "object.8.24.1.event.message"
+msgid "fnv:af6fea6c227e1255"
+msgstr "Les Méduses vous regardent avec un intérêt non dissimulé, mais si vous savez parler aux femmes."
+
+msgctxt "object.4.65.1.event.message"
+msgid "fnv:53dcc45b617db9a3"
+msgstr "Ces Vampires ont l'air totalement rassasiés, c'est le moment de les entreprendre. Ils vous rejoindront peut-être. "
+
+msgctxt "object.102.100.1.event.message"
+msgid "fnv:1479508c8dbe6112"
+msgstr "Ces Hydres sont enchaînées au sol. Elles se montreront peut-être reconnaissantes si vous les libérez."
+
+msgctxt "object.24.12.1.event.message"
+msgid "fnv:7f3bf08f6ba85112"
+msgstr "Ces Gnolls ont l'air de fameux gredins. En leur faisant miroiter de superbes pillages, ils vous suivront peut-être."
+
+msgctxt "object.5.102.1.event.message"
+msgid "fnv:6beae5d6df5842ca"
+msgstr "Ces Diablotins ont plus l'esprit à la rigolade qu'à la bataille."
+
+msgctxt "object.102.52.1.event.message"
+msgid "fnv:5cb0299bae587848"
+msgstr "Les Nains ont l'air d'avoir nettoyé toutes les mines d'or du coin. Peut-être se joindront-ils à vous pour le partage du butin."
+
+msgctxt "object.51.99.1.event.message"
+msgid "fnv:c8e772763068deb0"
+msgstr "Les chiens qui se sont installés dans cette grotte n'ont pas l'air très méchants."
+
+msgctxt "object.95.93.1.sign.text"
+msgid "fnv:bab228dcd6fd4573"
+msgstr "Champ de bataille des Squelettes - Prudence!"
+
+msgctxt "event.1.message"
+msgid "fnv:7882922fde27a4a4"
+msgstr "Nos Reconnaissances assurent que les passages souterrains relient aussi toutes les demeures, peut-être devrions-nous les emprunter pour atteindre notre but."

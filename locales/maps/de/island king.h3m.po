@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:760f241b79232923"
+msgstr "Inselkönig"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "Der König ist tot. Er hinterlässt sieben Söhne, von denen jeder einen Anspruch auf den Thron zu haben glaubt. Die Rivalität heizt sich zu einem Krieg auf, in dem jeder seine Anhänger versammelt und sie in die Schlacht schickt. Das Königreich wird zerfallen, wenn es nicht bald einen Nachfolger gibt."
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr "Diese Goldmine ist sehr gefährlich. Die Wachen betrachten Euch misstrauisch, aber willigen ein, Euch passieren zu lassen, wenn Ihr die Erfahrungsstufe 11 erreicht habt."
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "Die Wachen gestatten niemandem zu passieren, dessen Erfahrungsstufe unter 11 liegt."
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "Der König ist unerwartet verstorben, ohne einen Erben zu benennen. Er hinterlässt sieben Söhne, die allen gleichen Alters sind und von sieben verschiedenen Frauen aus dem Harem des Königs stammen. Jeder Sohn glaubt, Anspruch auf den Thron zu haben und daher sind sie untereinander geradezu feindselig. Ihre Rivalität heizt sich bald zu einem Krieg auf, in dem die Prinzen ihre Anhänger versammeln und sie in die Schlacht ziehen lassen. Das Königreich wird mit Sicherheit zerfallen, wenn die Frage des Nachfolgers nicht bald gelöst wird."

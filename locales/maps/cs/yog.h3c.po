@@ -1,0 +1,419 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: yog.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0dd32c90fcaebba2"
+msgstr "Zrození barbara"
+
+msgctxt "campaign.description"
+msgid "fnv:8889369f1ed13a08"
+msgstr "Yog původně studoval na Akademii magie v Bracadě, aby se stal čarodějem, ale jeho barbarský původ ho zlákal na cestu válečníka. Yog přijal nabídku vévody Winstona Boraga, aby přijel k němu do Krewlodu. Bohužel, čarodějové z Bracady použijí veškerou svou moc, aby Yogovi zabránili v odjezdu."
+
+msgctxt "scenario.1.region"
+msgid "fnv:92939ff0cffd0780"
+msgstr "Ve skutečnosti jsi v magii nikdy nevynikal, ba ani krev džinů, která ti koluje v žilách, ti moc nepomohla. Až donedávna byl tvůj život fajn, dokud tě neopustila tvá životní láska, Vidomina. Ovládla ji její zkažená magie a přivedla ji na cestu nekromancie. Od té doby magií pouze pohrdáš. Teď ses definitivně rozhodl, že navždy opustíš život čaroděje a staneš se tím, kým jsi vždy toužil být... barbarem."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:6d7610942aaf8941"
+msgstr "Celý svůj život jsem studoval magii u čarodějů v Bracadě, abych udělal radost své matce, která je původem džin. V mých žilách však proudí horká krev mého barbarského otce. Jsem naprosto přesvědčený, že mým rukám přistane spíše ostrý meč než čarodějnická hůl. Zdá se, že osud je mi nakloněn, a proto jsem přijal nabídku vévody Winstona Boraga, abych vstoupil do jeho armády. Nyní nastala vhodná chvíle na opuštění tohoto místa. Vím však, že mě mí učitelé bez boje nepustí."
+
+msgctxt "scenario.2.region"
+msgid "fnv:fe1c45779f55d8be"
+msgstr "Nedlouho poté, co sis podrobil město Groa, dorazil posel z Ulgaku, hlavního města Krewlodu. K tvému překvapení posel přichází od samotného vévody. Když sis přečetl poselství, zjistil jsi, že barbaři z Krewlodu se zajímají o tvé schopnosti."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:dcccd23173379c12"
+msgstr "Od mého útěku z Bracady jsem byl již několikrát napaden krewlodskými armádami. Nevím, proč k tomu došlo, když mě sem pozval samotný vévoda Boragus. Musím se vydat do hlavního města a zjistit, proč tak náhle změnil postoj."
+
+msgctxt "scenario.3.region"
+msgid "fnv:2b3bd46de132bf56"
+msgstr "Po setkání s Boragem jsi odjel v dobré náladě. Aby sis dokázal, že v tobě dřímá barbar, spěcháš do Tatalie zbavit se prvních dvou částí Andělské aliance. Zpočátku sis myslel, že tento úkol bude snadný: měl bys vyrazit do města a předat první dva díly Andělské aliance Alendoře. Po několika dnech jízdy za hranicí však zjišťuješ, že Tatalijci ti nehodlají tvůj úkol ulehčit."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e5668e61883bfff6"
+msgstr "Když jsem stanul tváří v tvář Winstonu Boragovi, přiznal se mi, že své armády poslal proti mně schválně, aby zjistil, zda jsem hoden bojovat pod jeho velením. Nejdříve jsem se rozzlobil, ale jen do té chvíle, kdy mi vévoda řekl, že to bylo nutné, abych se stal prvotřídním válečníkem. V tomto okamžiku se v mém nitru probudil barbar. Boragus však pro mě přichystal ještě jednu zkoušku, ve které mám dokázat, že jsem připravený navždy se rozejít s čaroději z Bracady. Musím vzít magický meč Andělské aliance, rozložit ho na jednotlivé díly a ty roznést po Tatalii, Erathii a Bracadě."
+
+msgctxt "scenario.4.region"
+msgid "fnv:1788158ce3384aba"
+msgstr "V Tatalii ses dlouho nezdržel a rychle pokračuješ do Erathie, abys našel Falora a Terwena. Nepředpokládáš, že Erathijci budou méně nepřátelští, než byli Tatalijci."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8f9fb4e3d77fb091"
+msgstr "Vzdal jsem se prvních dvou částí meče, i když se ve mně bouřilo vše, co jsem se naučil během studia u čarodějů. Teď musím najít chatu věštce Falora a dát mu další dva kusy: Blankytný náhrdelník blaženosti a Lví štít odvahy. Nebude to snadný úkol, protože po kraji se potulují erathijská vojska."
+
+msgctxt "scenario.5.region"
+msgid "fnv:1128c4032551c556"
+msgstr "Poslední kroky tvé výpravy tě zavedly zpátky do Bracady. Uvědomuješ si, že už tam na tebe nepochybně čeká Aine. Navzdory tomu musíš pokračovat - nemáš jinou možnost. Rozkázals strhnout tábor a vyrážíte pátrat po Belegovi a Orrukovi."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:fce0d1b20ba4999d"
+msgstr "Poslední část testu Winstona Boraga mě vrací zpět do Bracady, mé domoviny, kterou jsem před časem opustil. Musím najít Belega a Orruka a dát jim dvě nejmocnější části meče Andělské aliance: Meč práva a Helmu nebeského osvícení. Bude to snadný úkol. Už jsem si jistý, že jsem připraven opustit cestu magie. Těžším úkolem bude vybojovat si cestu přes armády Bracady, protože ty se mě jistě pokusí zastavit."
+
+msgctxt "scenario.5.epilogue"
+msgid "fnv:6a4035d0a42c1d6f"
+msgstr "Zdárně jsem prošel všemi vévodovými testy a dokázal, že jsem se vzdal magie navždy. Odměnou mi bylo vévodovo přijetí do jeho barbarských hord! Svou matku jsem určitě velmi zklamal, ale má nová krewlodská rodina mě vítá se zdviženými korbely a příslibem nadcházejících dobrodružství!"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:e0c6133cfa95c57e"
+msgstr "Na útěku"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:dba559191cb3ad01"
+msgstr "Abys vyhrál scénář, musí Yog utéci z Bracady a dobýt krewlodské město Groa. Pokud Yog padne v boji nebo do 5 měsíců nedobude Groa, scénář končí. Yog může postoupit na 9. úroveň, ale své zkušenosti a schopnosti si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.2.hero.45.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.13.0.name"
+msgid "fnv:e3ef39e949176f91"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.5.50.0.name"
+msgid "fnv:751e000de2b6f483"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.4.0.name"
+msgid "fnv:25da977e4545fe18"
+msgstr ""
+
+msgctxt "scenario.1.object.57.8.0.monster.message"
+msgid "fnv:beeea2e1943a419c"
+msgstr "\"Mnoho let jsme žili v tomto údolí v klidu a nerušeně. Teď ses tu objevil ty se svou armádou a chceš nás zničit. Nemysli si, že budeme nečinně vyčkávat!\" Než jsi stihl starověké behemoty přesvědčit, že jim nechceš ublížit, zaútočili na tebe."
+
+msgctxt "scenario.1.object.58.7.0.event.message"
+msgid "fnv:93eb9a7571356615"
+msgstr "Zápis v deníku 7: K té bitvě nemuselo vůbec dojít. Všechno, co jsem chtěl, bylo zůstat tady, než pátrání po mě trochu ochabne. Nechtěl jsem žádné krveprolití. Obyvatelé města musí být skutečně vystrašení, když poslali na hlídku takové množství starověkých behemotů. Myslím si však, že pokud by se k mému domovu blížila taková armáda, jednal bych asi stejně. Obrana města je teď dost slabá, když město přišlo o většinu svých nejmocnějších bojovníků. Až si mé oddíly trochu odpočinou, mám v plánu Grou dobýt. Kdo ví, co by na mě ještě mohli obyvatelé města poslat, kdybych déle otálel. To však nepřipustím a další příležitost jim nedám. Teď převezmu iniciativu do svých rukou."
+
+msgctxt "scenario.1.object.8.24.0.event.message"
+msgid "fnv:5815274966604bb1"
+msgstr "Zápis v deníku 4: Než zaútočím na hraniční posádku, nechám své oddíly trochu odpočinout. Jak mi oznámil můj zvěd, posádku tvoří množství bojovníků. I když mí lidé vypadají ustrašeně, myslím si, že odvedou dobrou práci. Pokud... když se dostaneme přes hranici, jejich morálka jistě vzroste."
+
+msgctxt "scenario.1.object.6.22.0.event.message"
+msgid "fnv:f59ac92937b8a36f"
+msgstr "Zápis v deníku 4 (pokračování): Byl to skutečně zuřivý boj. Nečekal jsem, že přijdu o tolik bojovníků. Příště musím být opatrnější. Ale tento boj je už za mnou - už jsem za hranicí. Doufám, že vojska z univerzity se také nepokusí o překročení hranice. Tato oblast není pro cestování ideální. Bude mi nepochybně chvíli trvat, než se dostanu k vévodovi abych mu řekl, že Aine vpadla na jeho teritorium."
+
+msgctxt "scenario.1.object.32.7.0.event.message"
+msgid "fnv:31751d483b52ddde"
+msgstr "Zápis v deníku 5: Můj zvěd mi doporučil, abych se pustil směrem na jih, protože tak velká armáda nemůže přejít přes hory. Po dvou až čtyřech dnech pochodu bych se měl dostat k údolí, které vede k městu Groa."
+
+msgctxt "scenario.1.object.48.20.0.event.message"
+msgid "fnv:7ed9d4f0e61ca76f"
+msgstr "Zápis v deníku 6: Jsem skoro u cíle. Podle mapy, kterou mi dal zvěd, vede toto údolí k městu Groa. Shromáždím své generály a vstoupím do svého nového domova. "
+
+msgctxt "scenario.1.object.56.9.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.1.object.56.9.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.1.object.56.9.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.72.14.0.hero.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+msgctxt "scenario.1.object.72.14.0.hero.biography"
+msgid "fnv:4e627b8934cf3b8c"
+msgstr "Yog studoval mnoho let u čarodějů v Bracadě, ale spíše než magii se věnuje šermu."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1430f78580c4d22"
+msgstr ""
+"Coby syn barbarského náčelníka a kouzelnice sis vždy uvědomoval, že se tvá mysl neshoduje s tvým srdcem. V mladém věku tě tvá matka zapsala na magickou univerzitu, ale i když ses snažil vyplnit její přání, aby ses stal čarodějem, život na univerzitě byl pro tebe nesnesitelně nudný. V mnoha věcech jsi byl jako tvůj otec a radši jsi svůj volný čas trávil šermem než studiem starých magických knih. O co víc se tě učitelé snažili ukáznit, o to víc rostla tvá nenávist k magii a toužil jsi po dobrodružném životě.\n"
+"\n"
+"Až do minulého týdne se ti  život venku zdál nedosažitelný. Pak jsi přijal pozvání od Winstona Boraga, krewlodského vévody, abys vstoupil do jeho služeb. Pověst o tvém šermířském umění brzy dorazila až do sousedního Krewlodu a vévoda, který zoufale potřebuje doplnit svou armádu, uvítá každého schopného válečníka. A ty tuto příležitost považuješ znamení, že nastal čas, aby ses vzdal života čaroděje.\n"
+"\n"
+"Protože víš, jak horlivě si univerzita střeží svá tajemství, je ti jasné, že se tě budou snažit za každou cenu chytit. Neohroženě jsi vyslal jednoho svého společníka ven, aby nalezl město, ve kterém se dá shromáždit armáda, jež ti pomůže probojovat si cestu do Krewlodu. Včera večer ti přítel poslal zprávu o městě nedaleko od Calarnenu. Stačí sledovat cestu, která vede na jih, a za několik dnů bezpečně do města dorazíš."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:08c0159f2a9b36f6"
+msgstr "Zápis v deníku 1: Už jsem na cestě čtyři dny a po městě, o kterém mluvil přítel, pořád ani stopa. Musím si pospíšit, protože jak dobře vím, univerzita za mnou vyslala armádu, která mě má zadržet. Vede ji jedna z nejlepších znalkyň magie, Aine. Mou jedinou nadějí je najít město, kde se mohu před Aine ukrýt a postavit vlastní armádu. Pak vyrazím k hranicím."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:d5d309edb64afb90"
+msgstr "Zápis v deníku 2: Nedávno jsme přijeli do Padonu. Doposud nám štěstí přeje, i když postavení armády zabere více času, než jsem předpokládal. Nemyslím si však, že strážní brána zadrží Aine nadlouho. Nepochybně již hledá způsob, jak se přes ni dostat. Ráno jsem vyslal přes hranici do Krewlodu zvěda, aby našel izolované město, ve kterém mohu zůstat do doby, než se Aine vyčerpá hledáním. Čím dříve se z Bracady dostanu, tím lépe pro mě."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:921098cf6c9093af"
+msgstr "Zápis v deníku 3: Včera pozdě večer se vrátil můj zvěd s dobrou zprávou, že východně od krewlodské hranice leží město Groa. Také mě varoval, že posádka na hranicích je silně střežena. Ačkoli nemohl identifikovat každý oddíl, v posádce zahlédl znaky titánů, nag královen a arcimágů. Než posádku přepadnu, musím se dobře připravit."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:3ae97af0ac6fcd10"
+msgstr ""
+"Objevil jsi prastarý text o temném umění nekromancie. Není to poprvé, co vidíš podobnou knihu.\n"
+"\n"
+"Když jsi byl na magické univerzitě, zamiloval ses do studentky jménem Vidomina. Musí být pravda, že protiklady se přitahují, protože na rozdíl od tebe se Vidomina učila ráda a pořád ležela v knihách. A studium magie přímo zbožňovala! Magie byla jejím životem nebo by byla, kdyby ji nakonec nezkazila. Vidomina trávila všechen svůj volný čas sezením v knihovně, kde studovala tajemné magické knihy, až nakonec narazila na podobný rukopis jako ten, který jsi teď objevil. Navzdory radám svých učitelů se pustila do studia knihy. Ďábelské piktografy ji změnily v nekromanta. Teď žije v Deyje, kde asi stráví zbytek svých dnů.\n"
+"\n"
+"Radši ses tím rukopisem dál nezabýval a prodal ho za zlato a drahokamy."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:095b7c90b990575d"
+msgstr "Setkání "
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:43918ace3093ac18"
+msgstr "Abys vyhrál tento scénář, musí Yog dobýt Ulgak, hlavní město Krewlodu. Tam nabídne své služby vévodovi Winstonu Boragovi. Pokud Yog zemře v boji, scénář končí. Yog může postoupit na 15. úroveň a do dalšího scénáře si přenáší své zkušenosti a schopnosti."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.16.16.0.name"
+msgid "fnv:d3bb46a342f5e649"
+msgstr ""
+
+msgctxt "scenario.2.object.18.13.0.event.message"
+msgid "fnv:3ac810dcd79b4e25"
+msgstr "Zápis v deníku 11: Myslím si, že má přítomnost poblíž hlavního města by mohla upoutat pozornost Winstona Boraga. Nebudu nečinně sedět, zatímco se oni chystají zaútočit. Přinutím toho barbara zaplatit za všechno, co jsem kvůli němu vytrpěl!"
+
+msgctxt "scenario.2.object.7.25.1.event.message"
+msgid "fnv:e585e8470c13f1b2"
+msgstr "Zápis v deníku 10: Zkoušel jsem se dostat přes posádku, ale barbaři byli rozestavěni příliš těsně. Pak jsem uvažoval o přechodu přes hory, ale má armáda je na takovýto úkol příliš velká a hodně bojovníků by tu cestu nepřežilo. Naštěstí jsem objevil nějaké jeskyně, které vedou do podzemních tunelů. Možná se na mě usmálo štěstí, protože to vypadá, že tyto jeskyně nejsou hlídané."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6d066917a36aac3e"
+msgstr "Aine se vzdala pronásledování dřív, než jsi očekával. Nechtěla rozpoutat válku mezi Bracadou a Krewlodem, a tak se vrátila zpět hned, když jsi překročil hranici. Pro jistotu ses rozhodl, že si před cestou do Ulgaku radši pár týdnů odpočineš. Potom vyrazíš do hlavního města, abys nabídl své služby vévodovi Winstonu Boragovi."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:dc4f78167a108030"
+msgstr "Zápis v deníku 8: Mí zvědové mi hlásí, že do Ulgaku vede několik cest, ale všechny hlídají silné posádky. Pokud jsou vojska tak ostražitá, Krewlod asi očekává nějakou větší hrozbu! Musím urychleně dorazit do hlavního města a nabídnout mu svou pomoc."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:17f47da3c858771c"
+msgstr "Zápis v deníku 9: Mí zvědové se dnes vrátili se znepokojivou zprávou. Krewlood připravuje svou armádu, aby mohl vyrazit do války proti mně a mým oddílům. Byl jsem podveden! Vévoda Winston Boragus mě sem svým pozváním nalákal, abych se k němu přidal, a teď jsem sám obklopen nepřátelskými vojsky. Nevím, proč bych měl být po tom všem trmácení terčem jeho vojsk, ale jsem rozhodnutý to zjistit. Probojuju si svou cestu k Winstonu Boragovi a podříznu mu jeho zrádný krk!"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e406a419c4a717e7"
+msgstr "Těžký začátek"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:d55b74f5fadefbcd"
+msgstr "Abys vyhrál scénář, musí Yog odnést Sandály svatého a Zázračné brnění Alendoře. Pokud Yog zemře v boji nebo přijde o některou část Andělské aliance, scénář končí. Yog může postoupit maximálně na 18. úroveň a do dalšího scénáře si přenáší své zkušenosti a schopnosti."
+
+msgctxt "scenario.3.object.12.68.0.seer.proposal"
+msgid "fnv:ae058f9e1d87a844"
+msgstr "Hledám Kouli nebeské klenby, Kouli naplaveného bahna, Kouli divokého ohně a Kouli prudkého deště. Pokud mi je všechny přineseš, dám ti za ně Blokující kouli, kterou musíš mít, abys získal Meč pekelného ohně. Slyšel jsem, že ho budeš potřebovat, abys mohl splnit svůj úkol."
+
+msgctxt "scenario.3.object.12.68.0.seer.completion"
+msgid "fnv:a2981eb7809ba2b1"
+msgstr "S tebou je radost obchodovat. Dej mi ty čtyři koule a já ti dám Blokující kouli. Neztrať ji, nebo nikdy nezískáš Meč pekelného ohně."
+
+msgctxt "scenario.3.object.43.61.0.seer.proposal"
+msgid "fnv:c4919f0871273759"
+msgstr "Potřebuji Blokující kouli. Pokud mi ji přineseš, dám ti za ni Meč pekelného ohně. Vím, že ten meč budeš později potřebovat pro Strážce úkolu, který hlídá bránu do podzemí."
+
+msgctxt "scenario.3.object.43.61.0.seer.completion"
+msgid "fnv:361da9d420d1b9ed"
+msgstr "Vynikající! Dej mi kouli a dostaneš ode mě Meč pekelného ohně. Ten můžeš dát strážci úkolu, který hlídá bránu do podzemí. Pamatuj, že pokud ztratíš Meč pekelného ohně, nebudeš moci svůj úkol dokončit."
+
+msgctxt "scenario.3.object.10.36.0.artifact.message"
+msgid "fnv:30b5a2ed63e21e9c"
+msgstr "Našel jsi Kouli divokého ohně. Pokud ji ztratíš, nebudeš moci dokončit svůj úkol."
+
+msgctxt "scenario.3.object.9.36.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.3.object.9.36.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.3.object.9.36.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.3.object.8.31.0.artifact.message"
+msgid "fnv:7c07ecfddc145f23"
+msgstr "Našel jsi Kouli naplaveného bahna. Pokud ji ztratíš, nebudeš moci dokončit svůj úkol."
+
+msgctxt "scenario.3.object.3.31.0.artifact.message"
+msgid "fnv:674caad9f69d1c9a"
+msgstr "Našel jsi Kouli prudkého deště. Pokud ji ztratíš, nebudeš moci dokončit svůj úkol."
+
+msgctxt "scenario.3.object.1.27.0.artifact.message"
+msgid "fnv:b4436c48cd2e54b0"
+msgstr "Našel jsi Kouli nebeské klenby. Pokud ji ztratíš, nebudeš moci dokončit svůj úkol."
+
+msgctxt "scenario.3.object.9.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.3.object.9.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.3.object.9.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.3.object.2.27.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.3.object.2.27.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.3.object.2.27.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.3.object.2.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.3.object.2.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.3.object.2.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.3.object.37.27.1.seer.proposal"
+msgid "fnv:5c72f39c9ea4e4c5"
+msgstr "Ah, tady jsi. Čekala jsem tě. Jsem Alendora. Winston Boragus mi psal, že přijdeš. Také mi psal, že mi dáš Zázračné brnění a Sandály svatého."
+
+msgctxt "scenario.3.object.37.27.1.seer.completion"
+msgid "fnv:9775010fdf996a82"
+msgstr "Vezmi si tento Přívěsek odvahy. Pošli ho Winstonu Boragovi a on bude vědět, že jsi úspěšně dokončil první část svého úkolu."
+
+msgctxt "scenario.3.object.35.27.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.3.object.35.27.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.3.object.35.27.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:cfe55c4be1e9d1c0"
+msgstr "Po několika dnech cesty skrze Tatalii jsi zjistil, že tě Tatalijci na svém území nevidí rádi. Najít Alendoru ti však nějaký čas zabere, proto ses před zahájením pátrání opevnil i se svou armádou v malém údolí."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:82f42ee0d6926225"
+msgstr "Zápis v deníku 12: Včera jsem vyslal své zvědy pročesat krajinu. Já zatím prohledávám město, ale o Alendoře jsem nenašel ani zmínku."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:66b7513964764f2e"
+msgstr "Zápis v deníku 13: Až na jednoho zvěda se ostatní vrátili a hlásí, že se jim Alendoru zatím nepovedlo objevit. Doufám, že můj poslední zvěd měl i navzdory svému zpoždění větší štěstí."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4f5d52e7668adfc6"
+msgstr "Zápis v deníku 14: Právě když jsem se začal obávat o osud svého posledního zvěda, pohřešovaný špeh se vrátil se zprávou, že nalezl Alendoru. Z putování byl však tak vyčerpaný, že než se zhroutil, stačil mi pouze říct něco o jeskyni. Poslal jsem ho odpočinout a vyslechnu ho ráno. "
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:15df6cd877cef746"
+msgstr "Zápis v deníku 15: Po odpočinku mi můj zvěd sdělil podrobnější informace. Předal mi plán, na kterém mi ukázal, kde se na severu nachází ta jeskyně."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e010a5046c57e7fb"
+msgstr "Falor a Terwen"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:ba4554dfa5ba7891"
+msgstr "Abys vyhrál tento scénář, musí Yog odnést Blankytný náhrdelník blaženosti a Lví štít odvahy Falorovi a Terwenovi. Pokud Yog zemře v boji nebo přijde o některý artefakt, scénář končí. Yog může postoupit na 21. úroveň a do dalšího scénáře si přenáší své zkušenosti a schopnosti."
+
+msgctxt "scenario.4.object.27.35.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.4.object.27.35.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.4.object.27.35.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.4.object.26.18.1.seer.proposal"
+msgid "fnv:d6a201329cfb926d"
+msgstr "\"Zdravím. Já jsem Falor a toto je Terwen. Vévoda Winston Boragus nás informoval, že se tu zastavíš. Máš nám odevzdat Lví štít odvahy a Blankytný náhrdelník blaženosti. Doufám, že je máš s sebou.\""
+
+msgctxt "scenario.4.object.26.18.1.seer.completion"
+msgid "fnv:9ec37233cf08227e"
+msgstr ""
+"\"Dobře, vydrž chvíli! Dej nám štít a náhrdelník a jdi si po svém! Počkej! Vezmi si tohle a dej to vévodovi. Tak bude vědět, že jsi nás navštívil. Nakonec to předpokládal správně, že to uděláš.\"\n"
+"\n"
+"Když jsi došel ke dveřím, dostihl tě Falor a omlouvá se za Terwenovo hrubé chování.\n"
+"\"Prosím, omluv Terwena. Občas bývá náladový. Přeji ti hodně štěstí v dalším úkolu.\"\n"
+"Poté ti Falor potřásl rukou a ty se vydáváš pátrat po Belegovi a Orrukovi, abys dokončil svůj úkol. "
+
+msgctxt "scenario.4.object.18.8.1.event.message"
+msgid "fnv:69a3932eb7d5ddf9"
+msgstr "Zápis v deníku 17: Tohle je asi poslední zápis z této výpravy, protože jsem velmi zaneprázdněný. Erathijská armáda na nás zaútočila dříve, než jsem očekával. Ale myslím, že se na mě opět usmálo štěstí. Objevil jsem jeskyni uprostřed jezera. To je dobré znamení, protože Falor a Terwen jsou někde tady v podzemí."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:681e22f508fb447f"
+msgstr "Před odjezdem z Tatalie jsi vyslal posla s Přívěskem odvahy k Winstonu Boragovi, aby věděl, že se ti povedlo úspěšně splnit první část úkolu. Po odjezdu posla jsi pokračoval do Erathie, kde bys měl splnit druhý úkol. Teď jsi už několik dnů v Erathii, ale zatím se ti Falora a Terwena nepodařilo najít. Povedlo se ti zjistit jednu jedinou stopu. Nějaký sedlák si mlhavě vzpomněl, že žijí někde v podzemí."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:48aa26ef1a0d3fe3"
+msgstr "Zápis v deníku 16: Opevnění mé pozice nebylo těžké, protože hory tvoří účinnou bariéru. Zvědové mi však oznámili, že další část mého úkolu nebude tak snadná. Abych získal přístup k Falorovi a Tarwenovi v podzemí, musím navštívit klíčníkův stan. Ten se nachází hluboko v nepřátelském území."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:2ceee39ce0526d72"
+msgstr "Zpět do Bracady"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:d1b5d7a48944b8c0"
+msgstr "Abys vyhrál tažení, musí Yog odnést Helmu nebeského osvícení a Meč práva Belegovi a Orrukovi. Pokud Yog zemře v boji nebo přijde o některý artefakt, scénář končí. Yog může postoupit maximálně na 25. úroveň a své zkušenosti, schopnosti a kouzla si přenáší do další kampaně."
+
+msgctxt "scenario.5.object.35.35.0.seer.proposal"
+msgid "fnv:1883897305d33ccb"
+msgstr "Konečně. Já jsem Orruk. Už jsem se obával, že se ti něco stalo. Máš pro mě Meč práva?"
+
+msgctxt "scenario.5.object.35.35.0.seer.completion"
+msgid "fnv:6f0076647501668d"
+msgstr "Znamenitě. Vezmi si tohle pro Winstona Boraguse jako důkaz, že jsi dokončil svůj úkol."
+
+msgctxt "scenario.5.object.35.31.0.seer.proposal"
+msgid "fnv:b4aae5bd6fe50416"
+msgstr "Já jsem Beleg. Bylo mi řečeno, že přijdeš. Máš Helmu nebeského osvícení, jak bylo řečeno?"
+
+msgctxt "scenario.5.object.35.31.0.seer.completion"
+msgid "fnv:d245991152ad93f2"
+msgstr "Dobrá práce. Teď odnes Meč práva do Orrukova domu. Od něho dostaneš Přívěsek odvahy. Hodně štěstí a sbohem. "
+
+msgctxt "scenario.5.object.12.17.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Místní stráž říká, že nechá projít pouze Yoga."
+
+msgctxt "scenario.5.object.12.17.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Stráž dovolí projít pouze Yogovi."
+
+msgctxt "scenario.5.object.12.17.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Konečně Yog. Přeješ si projít?"
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:e56cdc8180d86f58"
+msgstr "Ihned jsi vyslal posla k Winstonu Boragusovi, abys ho informoval, že jsi našel Falora a Terwena a dal jsi jim Blankytný náhrdelník blaženosti a Lví štít odvahy. Posel se brzy vrátil a od vévody přinesl zvláštní instrukce: máš jít do Bracady a zanést Helmu nebeského osvícení Belegovi a Meč práva Orrukovi. Důkaz o doručení jednotlivých artefaktů máš poslat opět do hlavního města. Uvědomuješ si, že pokud se vrátíš do Bracady, Aine pravděpodobně využije příležitosti a pokusí se tě zajmout. Budeš muset být velmi opatrný."
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:44bbfd46d158b6da"
+msgstr "Zápis v deníku 18: Vyslal jsem své zvědy pročesat krajinu Bracady, aby zjistili něco o Aine a její plánech. Než se vrátí, pokusím se sestavit silnou armádu."
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:0977445e55d91815"
+msgstr "Zápis v deníku 19: Před několika hodinami se vrátili mí zvědové, ale o Aine nemají žádné zprávy. Zřejmě o nich věděla, a tak použila svou magii, aby nebyla odhalena. Zvědové však zjistili alespoň jednu užitečnou věc - všechna města Bracady se připravují na válku. Nechci ve své mateřské zemi trávit víc času, než je nezbytně nutné. Vyšlu proto své lidi, aby pátrali po Belegovi a Orrukovi."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:aa7ae4969219efc8"
+msgstr "Zápis v deníku 20: Mí zvědové našli Belega a Orruka: oba jsou jižně od mého města. Jsem velmi rád, že jsem je našel tak rychle. Chci se konečně dostat z dosahu Aine, čím dříve, tím lépe."

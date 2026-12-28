@@ -1,8 +1,6 @@
-#include "va.h"
 #include <assert.h>
 
 #include "platform.h"
-#include <ddraw.h>
 #include <string>
 #include <string.h>
 
@@ -13,9 +11,10 @@
 #include "resourcemanager.h"
 #include "screen.h"
 #include "wingraph.h"
+#include "Platform/Input.h"
 
 // One sprite per pointer set, indexed by EPointerSet.
-static char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
+static const char* const PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     "crdeflt.DEF",
     "cradvntr.DEF",
     "crcombat.DEF",
@@ -82,41 +81,41 @@ POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mouseManager::MAX_P
 class TCSLock {
 public:
 
-    TCSLock(CRITICAL_SECTION* lpCriticalSection) {
+    TCSLock(platform::CriticalSection* lpCriticalSection) {
         assert(lpCriticalSection != NULL);
         m_lpCriticalSection = lpCriticalSection;
-        EnterCriticalSection(m_lpCriticalSection);
+        platform::enterCriticalSection(m_lpCriticalSection);
     }
 
-    ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
+    ~TCSLock() { platform::leaveCriticalSection(m_lpCriticalSection); }
 
 private:
-    CRITICAL_SECTION* m_lpCriticalSection;
+    platform::CriticalSection* m_lpCriticalSection;
 };
 
 mouseManager::mouseManager()
 {
     Busy = 0;
     Set = INVALID_SET;
-    status = 0;
+    status = STATUS_INACTIVE;
     strcpy(cMgrName, "mouseManager");
     Frame = -1;
     Sprite = NULL;
     DisableCount = 0;
     iHideCount = 1;
-    InitializeCriticalSection(&CriticalSection);
+    platform::initializeCriticalSection(&CriticalSection);
 }
 
 mouseManager::~mouseManager()
 {
-    DeleteCriticalSection(&CriticalSection);
+    platform::deleteCriticalSection(&CriticalSection);
 }
 
-int mouseManager::Open(int newPriority)
+i32 mouseManager::Open(i32 newPriority)
 {
     bNoChangePointer = 0;
     Reset();
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     SystemPointerIsOn = false;
     id = 0x40;
     priority = newPriority;
@@ -128,9 +127,9 @@ void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    status = 0;
+    status = STATUS_INACTIVE;
     if (!SystemPointerIsOn) {
-        ShowCursor(1);
+        platform::showSystemPointer(true);
         SystemPointerIsOn = true;
     }
     if (Sprite)
@@ -150,12 +149,12 @@ void mouseManager::Reset()
     CurrentY = 0;
 }
 
-int mouseManager::Main(message& msg)
+i32 mouseManager::Main(message& msg)
 {
     return 0;
 }
 
-void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
+void mouseManager::SetPointer(i32 new_frame, mouseManager::EPointerSet new_set)
 {
     // Ignore a second pointer change while replacing the first sprite.
     static bool __inside__ = false;
@@ -188,6 +187,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
         __inside__ = false;
         return;
     }
+    // A spell cursor always starts its animation on the first frame.
     LoadFrame(Set == SPELL_SET ? 0 : new_frame);
     Enable();
     Update(true);
@@ -207,9 +207,6 @@ static bool InUpdate = false;
 //   +-----+       +-----+            |  +--+---+
 //                                    +--+--+new|
 //                                    +--+------+
-//
-// LastDraw stays in client coordinates between updates. The front buffer
-// uses screen coordinates, including when part of the window is offscreen.
 void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
@@ -262,172 +259,87 @@ void mouseManager::Update(bool bForceIt)
             || new_rect.right <= LastDraw.left
             || new_rect.top >= LastDraw.bottom
             || new_rect.bottom <= LastDraw.top) {
-        RECT front_rect;
-        front_rect = new_rect;
-        POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
-        ClientToScreen(hwndApp, &window_origin);
-        OffsetRect(&front_rect, window_origin.x, window_origin.y);
-
-        DDSURFACEDESC ddsd;
-        memset(&ddsd, 0, sizeof(ddsd));
-        ddsd.dwSize = sizeof(ddsd);
-        lpFrontBuffer->GetSurfaceDesc(&ddsd);
-        if (front_rect.left < 0)
-            front_rect.left = 0;
-        if (front_rect.right > static_cast<long>(ddsd.dwWidth))
-            front_rect.right = ddsd.dwWidth;
-        if (front_rect.top < 0)
-            front_rect.top = 0;
-        if (front_rect.bottom > static_cast<long>(ddsd.dwHeight))
-            front_rect.bottom = ddsd.dwHeight;
-
-        new_rect = front_rect;
-        OffsetRect(&new_rect, -window_origin.x, -window_origin.y);
-        SaveAndDraw(lpFrontBuffer,
-            MouseWorkSurface, front_rect,
-            ImageX + window_origin.x, ImageY + window_origin.y);
-
-        OffsetRect(&LastDraw, window_origin.x, window_origin.y);
-        if (LastDraw.left < 0)
-            LastDraw.left = 0;
-        if (LastDraw.right > static_cast<long>(ddsd.dwWidth))
-            LastDraw.right = ddsd.dwWidth;
-        if (LastDraw.top < 0)
-            LastDraw.top = 0;
-        if (LastDraw.bottom > static_cast<long>(ddsd.dwHeight))
-            LastDraw.bottom = ddsd.dwHeight;
-        RestoreUnderlying(lpFrontBuffer,
-            LastDraw);
+        SaveAndDraw(lpFrontBuffer, MouseWorkSurface, new_rect, ImageX, ImageY);
+        RestoreUnderlying(lpFrontBuffer, LastDraw);
 
         RECT copy_rect;
         copy_rect.left = 0;
         copy_rect.top = 0;
         copy_rect.right = new_rect.right - new_rect.left;
         copy_rect.bottom = new_rect.bottom - new_rect.top;
-        DDBlit(SaveMouseSurface, copy_rect,
-            MouseWorkSurface, copy_rect, DDBLT_WAIT);
+        platform::blitSurface(SaveMouseSurface, copy_rect, MouseWorkSurface, copy_rect);
         LastDraw = new_rect;
     } else {
-        RECT front_work_rect;
-        UnionRect(&front_work_rect, &new_rect, &LastDraw);
-
-        POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
-        ClientToScreen(hwndApp, &window_origin);
-        OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
-
-        DDSURFACEDESC ddsd;
-        memset(&ddsd, 0, sizeof(ddsd));
-        ddsd.dwSize = sizeof(ddsd);
-        lpFrontBuffer->GetSurfaceDesc(&ddsd);
-        if (front_work_rect.left < 0)
-            front_work_rect.left = 0;
-        if (front_work_rect.right > static_cast<long>(ddsd.dwWidth))
-            front_work_rect.right = ddsd.dwWidth;
-        if (front_work_rect.top < 0)
-            front_work_rect.top = 0;
-        if (front_work_rect.bottom > static_cast<long>(ddsd.dwHeight))
-            front_work_rect.bottom = ddsd.dwHeight;
+        RECT screen_rect;
+        platform::unionRect(&screen_rect, &new_rect, &LastDraw);
 
         RECT work_rect;
-        work_rect = front_work_rect;
-        OffsetRect(&work_rect, -window_origin.x, -window_origin.y);
-
-        RECT dst_rect;
-        dst_rect.left = 0;
-        dst_rect.top = 0;
-        dst_rect.right = front_work_rect.right - front_work_rect.left;
-        dst_rect.bottom = front_work_rect.bottom - front_work_rect.top;
-        DDBlit(MouseWorkSurface, dst_rect,
-            lpFrontBuffer,
-            front_work_rect, DDBLT_WAIT);
+        work_rect.left = 0;
+        work_rect.top = 0;
+        work_rect.right = screen_rect.right - screen_rect.left;
+        work_rect.bottom = screen_rect.bottom - screen_rect.top;
+        platform::blitSurface(MouseWorkSurface, work_rect, lpFrontBuffer, screen_rect);
 
         RECT old_rect;
         old_rect = LastDraw;
-        OffsetRect(&old_rect, -work_rect.left, -work_rect.top);
+        platform::offsetRect(&old_rect, -screen_rect.left, -screen_rect.top);
         RestoreUnderlying(MouseWorkSurface, old_rect);
 
-        if (new_rect.left < -window_origin.x)
-            new_rect.left = -window_origin.x;
-        if (new_rect.right
-                > static_cast<long>(ddsd.dwWidth) - window_origin.x)
-            new_rect.right = ddsd.dwWidth - window_origin.x;
-        if (new_rect.top < -window_origin.y)
-            new_rect.top = -window_origin.y;
-        if (new_rect.bottom
-                > static_cast<long>(ddsd.dwHeight) - window_origin.y)
-            new_rect.bottom = ddsd.dwHeight - window_origin.y;
-
         LastDraw = new_rect;
-        OffsetRect(&new_rect, -work_rect.left, -work_rect.top);
+        platform::offsetRect(&new_rect, -screen_rect.left, -screen_rect.top);
         SaveAndDraw(MouseWorkSurface, SaveMouseSurface,
-            new_rect, ImageX - work_rect.left,
-            ImageY - work_rect.top);
+            new_rect, ImageX - screen_rect.left,
+            ImageY - screen_rect.top);
 
-        RECT src_rect;
-        src_rect.left = 0;
-        src_rect.top = 0;
-        src_rect.right = front_work_rect.right - front_work_rect.left;
-        src_rect.bottom = front_work_rect.bottom - front_work_rect.top;
-        DDBlit(
-            lpFrontBuffer,
-            front_work_rect, MouseWorkSurface, src_rect, DDBLT_WAIT);
+        platform::blitSurface(lpFrontBuffer, screen_rect, MouseWorkSurface, work_rect);
     }
 
     InUpdate = false;
     Busy--;
 }
 
-void mouseManager::MouseCoords(int& x, int& y)
+void mouseManager::MouseCoords(i32& x, i32& y)
 {
-    POINT Point;
-    GetCursorPos(&Point);
-    Point.x &= ~1;
-    ScreenToClient(hwndApp, &Point);
-    x = Point.x;
-    y = Point.y;
+    platform::ScreenPoint point = platform::pointerPosition();
+    x = point.x & ~1;
+    y = point.y;
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
 // left or top edge advances the source within its sprite.
 void mouseManager::SaveAndDraw(
-    IDirectDrawSurface* dst_surface,
-    IDirectDrawSurface* save_surface,
-    const RECT& dst_rect, int x, int y)
+    platform::Surface dst_surface,
+    platform::Surface save_surface,
+    const RECT& dst_rect, i32 x, i32 y)
 {
-    if (!IsRectEmpty(&dst_rect)) {
+    if (!platform::isRectEmpty(&dst_rect)) {
         RECT save_rect = {0, 0, dst_rect.right - dst_rect.left,
                          dst_rect.bottom - dst_rect.top};
         RECT src_rect = save_rect;
-        OffsetRect(&src_rect, dst_rect.left - x, dst_rect.top - y);
-        DDBlit(save_surface, save_rect, dst_surface, dst_rect, DDBLT_WAIT);
+        platform::offsetRect(&src_rect, dst_rect.left - x, dst_rect.top - y);
+        platform::blitSurface(save_surface, save_rect, dst_surface, dst_rect);
         if (iHideCount == 0)
-            DDBlit(dst_surface, dst_rect, MouseSurface, src_rect,
-                DDBLT_WAIT | DDBLT_KEYSRC);
+            platform::blitSurface(dst_surface, dst_rect, MouseSurface, src_rect, true);
     }
 }
 
 void mouseManager::RestoreUnderlying(
-    IDirectDrawSurface* surface, const RECT& dst_rect)
+    platform::Surface surface, const RECT& dst_rect)
 {
-    if (!IsRectEmpty(&dst_rect)) {
+    if (!platform::isRectEmpty(&dst_rect)) {
         RECT src_rect;
         src_rect.left = 0;
         src_rect.top = 0;
         src_rect.right = dst_rect.right - dst_rect.left;
         src_rect.bottom = dst_rect.bottom - dst_rect.top;
-        DDBlit(surface, dst_rect, SaveMouseSurface, src_rect,
-            DDBLT_WAIT);
+        platform::blitSurface(surface, dst_rect, SaveMouseSurface, src_rect);
     }
 }
 
 void mouseManager::HidePointer()
 {
     TCSLock lock(&CriticalSection);
-    if (++iHideCount == 1 && !IsIconic(hwndApp))
+    if (++iHideCount == 1 && !platform::isMinimized())
         Update(true);
 }
 
@@ -439,7 +351,7 @@ void mouseManager::ShowPointer(bool force)
     if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
         GetPointerPosition();
-        if (!IsIconic(hwndApp))
+        if (!platform::isMinimized())
             Update(true);
         Busy--;
     }
@@ -448,7 +360,7 @@ void mouseManager::ShowPointer(bool force)
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
-    int x, y;
+    i32 x, y;
     MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
@@ -458,16 +370,16 @@ void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
     // Poll movement every 33 ms and animate spell pointers every 100 ms.
-    const int kUpdatePeriod = 33;
-    const int kAnimatePeriod = 100;
-    static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
-    static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
-    if (IsIconic(hwndApp))
+    const i32 kUpdatePeriod = 33;
+    const i32 kAnimatePeriod = 100;
+    static u32 update_time = GameTime::Get() + kUpdatePeriod;
+    static u32 animate_time = GameTime::Get() + kAnimatePeriod;
+    if (platform::isMinimized())
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
-        if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
+        if (platform::onWindowThread()) {
             if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
                 || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
                 if (!SystemPointerIsOn) {
@@ -485,46 +397,33 @@ void mouseManager::CheckUpdate()
     if (GameTime::IsPast(animate_time) && !isBusy()) {
         animate_time = GameTime::NextFrameTime(animate_time, kAnimatePeriod);
         if (Set == SPELL_SET) {
-            LoadFrame((Frame + 1) % Sprite->GetNumFrames(0));
+            LoadFrame((Frame + 1) % Sprite->GetNumFrames());
             Update(true);
         }
     }
 }
 
 // Fill with the transparency key before drawing the new pointer frame.
-void mouseManager::LoadFrame(int new_frame)
+void mouseManager::LoadFrame(i32 new_frame)
 {
     TCSLock lock(&CriticalSection);
 
-    DDBLTFX ddbltfx;
-    memset(&ddbltfx, 0, sizeof(ddbltfx));
-    ddbltfx.dwSize = sizeof(ddbltfx);
-    ddbltfx.dwFillColor = RGBto16(0, 255, 255);
-    MouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+    platform::fillSurface(MouseSurface, RGBto16(0, 255, 255));
 
-    DDSURFACEDESC ddsd;
-    memset(&ddsd, 0, sizeof(ddsd));
-    ddsd.dwSize = sizeof(ddsd);
-    HRESULT result = MouseSurface->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
-    if (result != DD_OK)
-        return;
-
+    const platform::SurfacePixels surface = platform::surfacePixels(MouseSurface);
     Bitmap16Bit mouse_bitmap(0, 0);
-    mouse_bitmap.reference(ddsd.dwWidth, ddsd.dwHeight,
-        ddsd.lPitch,
-        static_cast<unsigned short*>(ddsd.lpSurface));
+    mouse_bitmap.reference(surface.width, surface.height, surface.pitch, surface.pixels);
     Sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
-    MouseSurface->Unlock(NULL);
     Frame = new_frame;
 }
 
 void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {
-        ShowCursor(1);
+        platform::showSystemPointer(true);
         HidePointer();
     } else {
         ShowPointer(false);
-        ShowCursor(0);
+        platform::showSystemPointer(false);
     }
 }

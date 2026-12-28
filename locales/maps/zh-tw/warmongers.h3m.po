@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warmongers.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:940d838ace927262"
+msgstr "好戰者"
+
+msgctxt "map.description"
+msgid "fnv:3b596dd52f2b6e4c"
+msgstr "日子本來是很平靜的，直到海峽對岸的三位領主決定結盟並對你宣戰時為止。請在他們入侵之前儘快擴軍，而且密切注意你的鄰國，他們可能有不同的想法。"
+
+msgctxt "rumour.1"
+msgid "fnv:6234402355de2398"
+msgstr "小心！強盜會突然出現。"
+
+msgctxt "object.21.102.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一小批的資源。"
+
+msgctxt "object.21.103.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一小批的資源。"
+
+msgctxt "object.31.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一小批的資源。"
+
+msgctxt "object.32.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "你找到一小批的資源。"
+
+msgctxt "object.18.32.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.21.28.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.53.44.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.54.40.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.37.85.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.34.82.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.15.113.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.16.116.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "城門一直都有人守衛著，非經許可是不准通過的。"
+
+msgctxt "object.82.125.0.event.message"
+msgid "fnv:ba4fbbe6f6b3395e"
+msgstr "強盜從巨石後方跳出並且展開攻擊！"
+
+msgctxt "object.47.3.0.event.message"
+msgid "fnv:2490fa46f79731af"
+msgstr "強盜從雪地底下跳出並且展開攻擊！"
+
+msgctxt "object.92.55.0.sign.text"
+msgid "fnv:a56d520b7131e792"
+msgstr "歡迎來到燈塔島，請勿埋藏任何寶藏。"
+
+msgctxt "object.90.58.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "你找到埋在地上的寶藏！"
+
+msgctxt "object.96.53.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "你找到埋在地上的寶藏！"
+
+msgctxt "object.59.51.0.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "強盜從大樹後面跳出並且展開攻擊！"
+
+msgctxt "event.1.message"
+msgid "fnv:1e31cd549f6aa88d"
+msgstr "海峽對岸的三個敵人已經結盟，而且馬上就會一起打過來了。要準備好，同時也要小心你的鄰國。"

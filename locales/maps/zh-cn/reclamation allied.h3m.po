@@ -1,0 +1,113 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation allied.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d67f4b3f57988fb"
+msgstr "重归故土(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "数千年前，这片土地上的三个国家遭到入侵者的沉重打击，被迫背井离乡，流落四方。而入侵者在这里定居后，分裂成几个小王国。现在，当初战败者的后裔回来复仇了，他们要洗刷自己祖先的耻辱。你当然不会让他们踏入你的领地半步。"
+
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr "斯特拉斯堡"
+
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr "瑞德伍德"
+
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr "丹佛"
+
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr "卡斯勒洛克"
+
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr "皮尔斯堡"
+
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr "芝加哥"
+
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr "卡格瑞"
+
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr "魁北克"
+
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr "基图墨尔"
+
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr "温哥华"
+
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr "谢菲维尔"
+
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr "弗赖格塔夫"
+
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr "皮埃尔"
+
+msgctxt "town.91.79.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "哥伦布"
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "欢迎来到加拿大！"
+
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "里奇蒙德"
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "现在离开加利福尼亚，一切恢复正常。"
+
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr "科迪"
+
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr "汤普森"
+
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr "普伯拉"
+
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr "尼哥拉斯"
+
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr "奥斯汀"
+
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr "阿哥拉"
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr ""
+"数千年前，这片土地上的三个国家遭到入侵者的沉重打击，被迫背井离乡。他们有的安身在南方的小岛上，有的则居住在北面的冰原。而入侵者在这里定居后，分裂成几个小王国，并由四大领主组成的议会共同统治。\n"
+"\n"
+"最近，南方群岛上火山喷发，摧毁了岛上居民的家园。这些原来战败者的后裔于是返回这片土地，要重新夺回属于自己的东西。这一举动理所当然遭到所有王国的反对，他们已经在这里居住了几千年，绝不会因为以前的恩怨而放弃脚下的土地。在谈判破裂的情况下，一场战争就要爆发了。"

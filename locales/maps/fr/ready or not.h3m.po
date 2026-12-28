@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ready or not.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:635bca44ad74ea84"
+msgstr "Prêt ou Pas"
+
+msgctxt "map.description"
+msgid "fnv:190e63631b7e0f57"
+msgstr "La guerre approche... Que vous soyez prêt ou pas... Vos ennemis chargent... Que vous soyez prêt ou pas... Vous devez gagner... Que vous soyez prêt ou pas... Sinon, ils vous enterreront... Que vous soyez prêt ou pas..."
+
+msgctxt "town.62.35.0.name"
+msgid "fnv:0c0f4371bdb3d7dc"
+msgstr "Palais de Cypr"
+
+msgctxt "town.30.59.0.name"
+msgid "fnv:ecabff8fed5e654d"
+msgstr "Tour Infernale"
+
+msgctxt "town.32.13.0.name"
+msgid "fnv:04e2ada9c9062d3b"
+msgstr "Colline du Boi"
+
+msgctxt "object.36.36.0.sign.text"
+msgid "fnv:fdae1af6f3e71c52"
+msgstr "Nord - Colline du Bois.  Est - Palais de Cypris.  Sud - Tour Infernale."

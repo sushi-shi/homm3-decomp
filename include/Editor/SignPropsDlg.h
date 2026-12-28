@@ -2,28 +2,29 @@
 #ifndef HOMM3_EDITOR_SIGNPROPSDLG_H
 #define HOMM3_EDITOR_SIGNPROPSDLG_H
 
+#include <string>
+
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TSign;
 
-class TSignPropsDlg : public CDialog {
+class TSignPropsDlg : public dialogs::Dialog {
 public:
-    TSignPropsDlg(CWnd* pParent, TSign* pSign);
+    explicit TSignPropsDlg(TSign* pSign);
 
-    virtual int DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SIGN_PROPS };
-    CEdit _m_messageEdit;
-    CString _m_text;
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_SIGN_MESSAGE_EDIT);
+    std::string _m_text;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TSign* _m_pSign;

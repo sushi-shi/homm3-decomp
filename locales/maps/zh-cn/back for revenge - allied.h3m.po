@@ -1,0 +1,159 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge - allied.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:914753a373afb918"
+msgstr "卷土重来(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "传说数千年以前，最后一批比蒙巨兽为了逃避捕猎者的追杀，被迫躲进了深山老林。如今它们重整旗鼓，决定对人类展开疯狂的报复。你一定要设法杀死这些远古巨兽，保护住在山区周围的村民，他们的全部希望都寄托在你的身上。"
+
+#. same: the release has the same text
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "在自由职业者协会附近你发现一具骷髅，里面竟然藏着一本魔法书。你把书放入怀中，认为自己应该是它合适的主人。"
+
+#. same: the release has the same text
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "听说你肩负消灭远古巨兽的伟大使命，我们愿加入你的队伍。"
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "听说你肩负消灭远古巨兽的伟大使命，我们愿加入你的队伍。"
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "听说你肩负消灭远古巨兽的伟大使命，我们愿加入你的队伍。"
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "听说你肩负消灭远古巨兽的伟大使命，我们愿加入你的队伍。"
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "这个城镇的居民把你视为英明的领袖，他们原意为你效劳。"
+
+#. same: the release has the same text
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "这个城镇的居民把你视为英明的领袖，他们原意为你效劳，共同与比蒙巨兽作战。"
+
+#. same: the release has the same text
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "这个城镇的居民把你视为英明的领袖，他们原意为你效劳，共同与比蒙巨兽作战。"
+
+#. same: the release has the same text
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr ""
+"你的部队遇到了大批比蒙巨兽。其中一个首领上前叫喊：“贪婪的人类为了获得我们珍贵的毛皮，千百年来对我们残酷捕杀。现在我们报仇的时候到了，你们去死吧！”\n"
+"说着这帮畜生如潮水般涌了上来。"
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "你来到了边界之门前，命令部队好好休整一番，准备最后的决战。此时在你面前忽然出现一个幻影，开口向你说话，“小心啊，这里不是活人应该来的地方。”说完就消失得无影无踪。"
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr "你正要率领部队穿过了边界之门。战局似乎颇为顺利，整支部队并未损失多少人马。正当你要向部队下令时，那个神秘的幻影再次出现。“我已经警告过你了，你要为自己的固执付出代价。”幻影消失后，你发现自己被成群的鬼龙包围了。"
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "前方的道路上的一切障碍已经扫清了。你正要挥兵而上，忽然大批小妖精潮水般向你涌来。它们齐声高喊，“入侵者，滚出去。”"
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "小妖精路口"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "欢迎来到水晶岛，好好享受一下吧。"
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "在穿越山区的行军途中你驻足向四周查看，到处是被比蒙吃剩的残尸碎骨。你知道自己离目标已经不远了。"
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr "在接近最后一道关口时，整支部队竟然听到雷声轰鸣。大晴天打雷真是遇见鬼了。你明白自己已经没有退路了，于是集中手下部队，向最后的目的地冲去。"
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "当你翻越了一座山丘，听到雷声越来越响，仿佛要把天都震碎。天啊！那不是雷声，而是成千上万比蒙巨兽在嚎叫。看来以前低估了它们的实力，你只能硬着头皮往上冲了。"
+
+#. same: the release has the same text
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "数千年以前人们为了谋取珍贵的毛皮，大批捕猎比蒙巨兽。很快这种远古动物就趋于绝迹，幸存者被迫躲入深山老林，从此这种动物再也没有出现过。很多人都以为比蒙已经绝迹，谁知如今它们重现人间，并对人类展开了疯狂的报复。居住在山区附近的居民首当其冲将成为它们的牺牲品。他们只有靠你来杀死这些比蒙巨兽，解救他们的性命。你必须在5个月内把比蒙消灭干净，不然它们将摧毁这个地区内的所有村庄。"
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "你的税务官员工作勤奋，税收大大充实了你的国库。"
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr "黎明时分你命令部队开拔出征。途中你的部队遇到了一个信使，他交给你一封信。上面写者“又有两个城镇被摧毁了。比蒙巨兽看来要把这个地方抹平，现在只有靠你了，请尽快采取行动。别看这些野兽样子傻乎乎的，其实非常机灵。我们派出多名侦察兵追踪它们的行踪，结果都死于非命。我们已经无法抵挡这些该死的畜生，一切希望寄托在你的身上。”你打发了信使，命令部队加紧行军。"
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "比蒙巨兽的进攻愈演愈烈，而且数量越来越多，势如潮水。你决定把这些情况向国王报告，希望他能提供一些对策。"
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "事情终于有了些眉目。侦察兵之所以无法追踪比蒙巨兽，是因为它们能够在人类无法通过的边界之门间通行无阻。你决定把目前所掌握的情况报告给国王，让他对局势有所了解。"

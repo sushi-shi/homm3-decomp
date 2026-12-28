@@ -7,7 +7,9 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
 
@@ -18,56 +20,57 @@ class TEditTimedEventGeneralPageParentSheet {
 public:
     virtual void onEnableOK() = 0;
     virtual void onDisableOK() = 0;
+
+protected:
+    ~TEditTimedEventGeneralPageParentSheet() = default;
 };
 
-class TEditTimedEventGeneralPage : public CPropertyPage {
+class TEditTimedEventGeneralPage : public dialogs::Page {
 public:
     TEditTimedEventGeneralPage(TEditTimedEventGeneralPageParentSheet* pParentSheet, const TTimedEvent& event,
                                const TPlayerMask& playersPresent, EGameVersion mapVersion);
-    virtual ~TEditTimedEventGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    std::string getName() const { return std::string(_m_name); }
-    std::string getMessage() const { return std::string(_m_message); }
+    std::string getName() const { return _m_name; }
+    std::string getMessage() const { return _m_message; }
     bool getBApplyToPlayer(TPlayer player) const;
-    bool getBApplyToHuman() const { return _m_bApplyToHuman != FALSE; }
-    bool getBApplyToComputer() const { return _m_bApplyToComputer != FALSE; }
-    unsigned int getFirstOccurence() const { return _m_firstOccurence; }
-    unsigned int getSubsequentInterval() const { return _m_subsequentInterval; }
+    bool getBApplyToHuman() const { return _m_bApplyToHuman != 0; }
+    bool getBApplyToComputer() const { return _m_bApplyToComputer != 0; }
+    u32 getFirstOccurence() const { return _m_firstOccurence; }
+    u32 getSubsequentInterval() const { return _m_subsequentInterval; }
 
     enum { IDD = IDD_EDIT_TIMED_EVENT_GENERAL };
-    CButton _m_humanCheck;
-    CComboBox _m_subsequentCombo;
-    CSpinButtonCtrl _m_firstOccurenceSpin;
-    CEdit _m_firstOccurenceEdit;
-    CEdit _m_messageEdit;
-    CString _m_name;
-    CString _m_message;
-    BOOL _m_bApplyToComputer;
-    BOOL _m_bApplyToHuman;
+    dialogs::Button& _m_humanCheck = get<dialogs::Button>(IDC_EVENT_HUMAN_CHECK);
+    dialogs::Combo& _m_subsequentCombo = get<dialogs::Combo>(IDC_EVENT_SUBSEQUENT_COMBO);
+    dialogs::Spin& _m_firstOccurenceSpin = get<dialogs::Spin>(IDC_EVENT_FIRST_OCCURENCE_SPIN);
+    dialogs::Edit& _m_firstOccurenceEdit = get<dialogs::Edit>(IDC_EVENT_FIRST_OCCURENCE_EDIT);
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_name;
+    std::string _m_message;
+    i32 _m_bApplyToComputer;
+    i32 _m_bApplyToHuman;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnChangeEventNameEdit();
-    afx_msg void OnKillFocusFirstOccurenceEdit();
-    afx_msg void OnComputerCheck();
-    afx_msg void OnHumanCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnChangeEventNameEdit();
+    void OnKillFocusFirstOccurenceEdit();
+    void OnComputerCheck();
+    void OnHumanCheck();
 
 private:
+    dialogs::Button& _playerCheck(u32 player);
+
     TEditTimedEventGeneralPageParentSheet* _m_pParentSheet;
     const TTimedEvent& _m_event;
     TPlayerMask _m_playersPresent;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
-    CButton _m_aPlayerChecks[kNumPlayers];
     bool _m_bBlankName;
     TPlayerMask _m_bApplyToPlayer;
-    unsigned int _m_firstOccurence;
-    unsigned int _m_subsequentInterval;
+    u32 _m_firstOccurence;
+    u32 _m_subsequentInterval;
 };
 
 #endif

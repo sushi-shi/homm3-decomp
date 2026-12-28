@@ -1,12 +1,14 @@
-// File wraps Windows file handles. CTextFile reads and writes lines
-// through the C runtime. CFindFile wraps a directory search.
+// File wraps the platform's file handles. CTextFile reads and writes lines
+// through the C runtime.
 
-#include "va.h"
-
-#include <io.h>
+#include <string.h>
 #include <string>
 
 #include "winfile.h"
+
+#include "Platform/File.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 
 File::File()
 {
@@ -16,7 +18,7 @@ File::File()
 File::~File()
 {
     if (m_hFile)
-        CloseHandle(m_hFile);
+        platform::closeFile(m_hFile);
 }
 
 bool File::IsOpen()
@@ -29,24 +31,14 @@ bool File::Close()
     if (!m_hFile)
         return false;
 
-    CloseHandle(m_hFile);
+    platform::closeFile(m_hFile);
     m_hFile = NULL;
     return true;
 }
 
-char* File::GetLastError()
-{
-    return sLastError;
-}
-
-void File::UpdateError(char* sError)
-{
-    strcpy(sLastError, sError);
-}
-
 bool File::Exists(const char* sFilename)
 {
-    return _access(sFilename, 0) == 0;
+    return platform::fileExists(sFilename);
 }
 
 bool File::Delete(const char* sFilename)
@@ -54,50 +46,9 @@ bool File::Delete(const char* sFilename)
     if (!Exists(sFilename))
         return false;
 
-    if (DeleteFileA(sFilename))
+    if (platform::deleteFile(sFilename))
         return true;
     return false;
-}
-
-// Never called. Refuse to overwrite a file and report why a rename failed.
-bool File::Rename(char* sOldName, char* sNewName)
-{
-    if (!Exists(sOldName)) {
-        UpdateError("Rename source file does not exist.");
-        return false;
-    }
-
-    if (Exists(sNewName)) {
-        UpdateError("Rename destination file already exists");
-        return false;
-    }
-
-    int result = rename(sOldName, sNewName);
-    if (result == 0)
-        return true;
-
-    UpdateError("Access to file to rename was denied");
-    return false;
-}
-
-// Never called. Set the file attributes.
-bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
-{
-    if (SetFileAttributesA(sFilename, fileAttribute))
-        return true;
-    return false;
-}
-
-FileAttribute File::GetAttribute(char* sFilename)
-{
-    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(sFilename));
-
-    if (attribute == faError) {
-        UpdateError("Unable to get file attribute");
-        return faError;
-    }
-
-    return attribute;
 }
 
 // Reopening an existing file preserves its contents. A missing file
@@ -105,99 +56,97 @@ FileAttribute File::GetAttribute(char* sFilename)
 bool File::Open(const char* sFilename, FileMode mode)
 {
     if (m_hFile) {
-        CloseHandle(m_hFile);
+        platform::closeFile(m_hFile);
         m_hFile = NULL;
     }
 
     if (Exists(sFilename)) {
-        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                              FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
+        m_hFile = platform::openForAccess(sFilename, mode, false);
     } else {
         if (mode == modeRead)
             return false;
-        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
-                              FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
+        m_hFile = platform::openForAccess(sFilename, mode, true);
     }
 
-    if (m_hFile == INVALID_HANDLE_VALUE) {
+    if (m_hFile == platform::noFile) {
         m_hFile = NULL;
         return false;
     }
     return true;
 }
 
-unsigned long File::Write(void* pData, unsigned long dBytes)
+u32 File::Write(void* pData, u32 dBytes)
 {
-    unsigned long dBytesWritten;
+    u32 dBytesWritten;
 
     if (!m_hFile)
         return 0;
 
-    if (!WriteFile(m_hFile, pData, dBytes, &dBytesWritten, NULL))
+    if (!platform::writeFile(m_hFile, pData, dBytes, &dBytesWritten))
         return 0;
     return dBytesWritten;
 }
 
-unsigned long File::Read(void* pData, unsigned long dBytes)
+u32 File::Read(void* pData, u32 dBytes)
 {
-    unsigned long dBytesRead;
+    u32 dBytesRead;
 
     if (!m_hFile)
         return 0;
 
-    if (!ReadFile(m_hFile, pData, dBytes, &dBytesRead, NULL))
+    if (!platform::readFile(m_hFile, pData, dBytes, &dBytesRead))
         return 0;
     return dBytesRead;
 }
 
-unsigned long File::SeekEnd()
+u32 File::SeekEnd()
 {
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_END);
+    return platform::seekFile(m_hFile, 0, platform::seekEnd);
 }
 
-unsigned long File::SeekBegin()
+u32 File::SeekBegin()
 {
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
+    return platform::seekFile(m_hFile, 0, platform::seekBegin);
 }
 
-unsigned long File::SeekCur(int seekAmt)
+u32 File::SeekCur(i32 seekAmt)
 {
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, seekAmt, NULL, FILE_CURRENT);
+    return platform::seekFile(m_hFile, seekAmt, platform::seekCurrent);
 }
 
-unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
+u32 File::Seek(u32 dBytesToSeek, u32 dStart)
 {
     if (!m_hFile)
         return 0;
 
     if (dStart == 0)
-        return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_BEGIN);
+        return platform::seekFile(m_hFile, dBytesToSeek, platform::seekBegin);
 
-    SetFilePointer(m_hFile, dStart, NULL, FILE_BEGIN);
-    return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_CURRENT);
+    platform::seekFile(m_hFile, dStart, platform::seekBegin);
+    return platform::seekFile(m_hFile, dBytesToSeek, platform::seekCurrent);
 }
 
-unsigned long File::GetPosition()
+u32 File::GetPosition()
 {
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_CURRENT);
+    return platform::seekFile(m_hFile, 0, platform::seekCurrent);
 }
 
-unsigned long File::GetLength()
+u32 File::GetLength()
 {
-    unsigned long savedPosition;
-    unsigned long length;
+    u32 savedPosition;
+    u32 length;
 
     if (!m_hFile)
         return 0;
@@ -223,11 +172,11 @@ CTextFile::~CTextFile()
 bool CTextFile::Open(const char* fileName, FileMode mode)
 {
     if (mode == modeRead)
-        m_file = fopen(fileName, "r");
+        m_file = platform::openFile(fileName, "r");
     else if (File::Exists(fileName))
-        m_file = fopen(fileName, "a");
+        m_file = platform::openFile(fileName, "a");
     else
-        m_file = fopen(fileName, "w");
+        m_file = platform::openFile(fileName, "w");
 
     return IsOpen();
 }
@@ -248,7 +197,7 @@ bool CTextFile::IsOpen()
 }
 
 // Remove the trailing newline if fgets included it.
-bool CTextFile::ReadLine(char* buffer, int bufferSize)
+bool CTextFile::ReadLine(char* buffer, i32 bufferSize)
 {
     if (!IsOpen())
         return false;
@@ -261,7 +210,7 @@ bool CTextFile::ReadLine(char* buffer, int bufferSize)
 
     // Retail bug: an empty result, for example from a one-byte buffer,
     // makes the newline check read before the start of the buffer.
-    int length = strlen(buffer);
+    i32 length = strlen(buffer);
     if (buffer[length - 1] == '\n')
         buffer[length - 1] = '\0';
 
@@ -279,111 +228,4 @@ bool CTextFile::WriteLine(char* line)
     fwrite(line, strlen(line), 1, m_file);
     fwrite(newLine, 1, 1, m_file);
     return true;
-}
-
-CFindFile::CFindFile()
-{
-    m_searchHandle = INVALID_HANDLE_VALUE;
-    memset(&m_findData, 0, sizeof(m_findData));
-}
-
-CFindFile::~CFindFile()
-{
-    Close();
-}
-
-bool CFindFile::FindFile(const char* sFile)
-{
-    Close();
-    m_searchHandle = FindFirstFileA(sFile, &m_findData);
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return false;
-
-    return true;
-}
-
-bool CFindFile::FindNext()
-{
-    if (!FindNextFileA(m_searchHandle, &m_findData))
-        return false;
-
-    return true;
-}
-
-void CFindFile::Close()
-{
-    if (m_searchHandle != INVALID_HANDLE_VALUE)
-        FindClose(m_searchHandle);
-
-    m_searchHandle = INVALID_HANDLE_VALUE;
-}
-
-unsigned long CFindFile::GetLength()
-{
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return 0;
-
-    // Retail bug: the result is only 32 bits wide. Multiplying by
-    // MAXDWORD subtracts the high word from the low word.
-    return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
-}
-
-// Never called. Return the current entry name, or null without a search.
-char* CFindFile::GetFilename()
-{
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return NULL;
-    return m_findData.cFileName;
-}
-
-bool CFindFile::IsReadOnly()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_READONLY)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsSystem()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsNormal()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_NORMAL)
-        return true;
-    return false;
-}
-
-// Never called. Recognize the current and parent directory entries.
-bool CFindFile::IsDots()
-{
-    if (strcmp(m_findData.cFileName, ".") == 0
-        || strcmp(m_findData.cFileName, "..") == 0)
-        return true;
-    return false;
-}
-
-// Never called. Count both dot entries as directories.
-bool CFindFile::IsDirectory()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-        return true;
-    return IsDots();
-}
-
-bool CFindFile::IsHidden()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsArchived()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)
-        return true;
-    return false;
 }

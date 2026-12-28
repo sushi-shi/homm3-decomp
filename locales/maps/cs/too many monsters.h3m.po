@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: too many monsters.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:a7186f2f6259399b"
+msgstr "Příliš mnoho zrůd"
+
+msgctxt "map.description"
+msgid "fnv:fe705b35262018a6"
+msgstr "Všechna města v království byla napadena monstry. Král proto vyzval všechny lordy, aby obsadili všechna jejich obydlí. Vyhraje ten, jehož vlajka bude vlát nad všemi obydlími. Tak všechny hrozné zrůdy budou přinuceny žít pod královou vládou."
+
+msgctxt "event.1.message"
+msgid "fnv:0f1f07de182b05c4"
+msgstr "Krajinu zaplavila monstra. Jejich množství převýšilo počet jejich obydlí. Teď zabírají nová místa a útočí na města. Král nabídl odměnu 1 000 000 zlatých tomu, kdo jako první vyvěsí svoji vlajku nad všemi obydlími. Tak budou monstra přinucena žít pod vládou krále. Na královskou odměnu si dělají nárok i další tři lordi, ale ty pevně věříš, že to budeš právě ty, kdo zachrání království."

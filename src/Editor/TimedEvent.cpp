@@ -2,23 +2,19 @@
 // text. The record has an apply-to-human flag in maps from version 28,
 // written from Shadow of Death on; a Restoration of Erathia map keeps 300
 // characters of the message.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <algorithm>
 #include <functional>
 #include <iostream>
 
-#include "va.h"
+#include "mapformat.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "Editor/StringUtil.h"
 #include "Editor/TimedEvent.h"
-
-// The reserved byte count of the map format record.
-const unsigned int kNumTimedEventReserved = 16;
 
 TTimedEvent::TTimedEvent()
     : _m_bApplyToPlayer(~TPlayerMask(0)), _m_bApplyToHuman(true), _m_bApplyToComputer(false), _m_firstOccurence(0),
@@ -28,24 +24,24 @@ TTimedEvent::TTimedEvent()
 
 void TTimedEvent::setBApplyToPlayer(TPlayer player, bool bApply)
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     _m_bApplyToPlayer[player] = bApply;
 }
 
-void TTimedEvent::setFirstOccurence(unsigned int newDay)
+void TTimedEvent::setFirstOccurence(u32 newDay)
 {
     assert(newDay < kNumDaysPerYear * 2);
     _m_firstOccurence = newDay;
 }
 
-void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
+void TTimedEvent::setSubsequentInterval(u32 newInterval)
 {
     assert(newInterval <= kNumDaysPerYear);
     _m_subsequentInterval = newInterval;
 }
 
 // The event's record in the map file.
-void TTimedEvent::read(TRawIStream* pIStream, int version)
+void TTimedEvent::read(TRawIStream* pIStream, i32 version)
 {
     std::string text;
     *pIStream >> text;
@@ -55,19 +51,19 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
         text.erase(s_kMaxMessageLen);
     setMessage(text);
     *pIStream >> _m_resourceQuantities;
-    unsigned char players;
+    u8 players;
     *pIStream >> players;
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
-    if (version >= 28) {
-        _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
+    if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
+        _m_bApplyToHuman = readValue<i8>(*pIStream) != 0;
     } else {
         _m_bApplyToHuman = true;
     }
-    _m_bApplyToComputer = readValue<signed char>(*pIStream) != 0;
-    setFirstOccurence(readValue<short>(*pIStream));
-    setSubsequentInterval(readValue<short>(*pIStream));
-    signed char aReserved[kNumTimedEventReserved];
+    _m_bApplyToComputer = readValue<i8>(*pIStream) != 0;
+    setFirstOccurence(readValue<i16>(*pIStream));
+    setSubsequentInterval(readValue<i16>(*pIStream));
+    i8 aReserved[kNumTimedEventReserved];
     *pIStream >> aReserved;
 }
 
@@ -80,8 +76,7 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
         throw TImportTextFailure();
     getline(*pIStream, line);
     replace(line.begin(), line.end(), '\t', ' ');
-    // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
-    if (find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
+    if (_isspace(line))
         throw TImportTextFailure();
     setName(line);
     getline(*pIStream, line);
@@ -96,25 +91,25 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
 
 bool TTimedEvent::getBApplyToPlayer(TPlayer player) const
 {
-    assert(player >= 0 && player < kNumPlayers);
+    assert(isPlayerColor(player));
     return _m_bApplyToPlayer.test(player);
 }
 
-void TTimedEvent::write(TRawOStream* pOStream, int version) const
+void TTimedEvent::write(TRawOStream* pOStream, i32 version) const
 {
     *pOStream << _m_name << _m_message << _m_resourceQuantities;
-    unsigned char players = 0;
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    u8 players = 0;
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (_m_bApplyToPlayer.test(player))
             players |= 1 << player;
     }
     *pOStream << players;
     if (version >= GAME_VERSION_SOD)
-        *pOStream << static_cast<signed char>(_m_bApplyToHuman);
-    *pOStream << static_cast<signed char>(_m_bApplyToComputer);
-    *pOStream << static_cast<short>(_m_firstOccurence);
-    *pOStream << static_cast<short>(_m_subsequentInterval);
-    signed char aReserved[kNumTimedEventReserved];
+        *pOStream << static_cast<i8>(_m_bApplyToHuman);
+    *pOStream << static_cast<i8>(_m_bApplyToComputer);
+    *pOStream << static_cast<i16>(_m_firstOccurence);
+    *pOStream << static_cast<i16>(_m_subsequentInterval);
+    i8 aReserved[kNumTimedEventReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }
@@ -122,7 +117,7 @@ void TTimedEvent::write(TRawOStream* pOStream, int version) const
 void TTimedEvent::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
-    assert(std::find_if(_m_name.begin(), _m_name.end(), std::not1(std::ptr_fun(::isspace))) != _m_name.end());
+    assert(!_isspace(_m_name));
     *pOStream << kNameStr << ':' << '\n' << _m_name << '\n';
     std::string message = _m_message;
     replace(message.begin(), message.end(), '\n', '\t');

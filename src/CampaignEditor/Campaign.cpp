@@ -1,15 +1,15 @@
 // The campaign model: the copy-on-write campaign and its scenarios, the
 // starting options and bonuses a scenario offers, what crosses over from
 // the previous scenario, and the export and import of the campaign's texts.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include <string.h>
 
 #include <algorithm>
+#include <istream>
 #include <map>
+#include <ostream>
 
-#include "va.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "CampaignEditor/BitsetIterator.h"
@@ -18,31 +18,32 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/RawStream.h"
 #include "CampaignEditor/GameMapHeader.h"
+#include "mapformat.h"
 #include "herotraits.h"
 
 class TCampaign::_TImpl {
 public:
-    explicit _TImpl(int type);
+    explicit _TImpl(i32 type);
 
-    unsigned int getNumScenarios() const { return getNumRegions(akCampaignMapTraits[m_type]); }
+    u32 getNumScenarios() const { return getNumRegions(akCampaignMapTraits[m_type]); }
 
     void setName(const string& newName);
     void setDescription(const string& newDescription);
-    void setMusic(int newMusic);
-    void setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap);
-    void removeScenarioMap(int scenario);
-    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
-    void setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions);
-    bool getBPrerequisite(int scenario, int prerequisite) const;
-    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
-    void importText(istream& stream, int version);
-    void exportText(ostream& stream, int version) const;
+    void setMusic(i32 newMusic);
+    void setScenarioMap(i32 scenario, auto_ptr<TCampaignScenarioMap> pMap);
+    void removeScenarioMap(i32 scenario);
+    void setBPrerequisite(i32 scenario, i32 prerequisite, bool bPrerequisite);
+    void setScenarioStartingOptions(i32 scenario, auto_ptr<TScenarioStartingOptions> pOptions);
+    bool getBPrerequisite(i32 scenario, i32 prerequisite) const;
+    bool getBDirectPrerequisite(i32 scenario, i32 prerequisite) const;
+    void importText(istream& stream, i32 version);
+    void exportText(ostream& stream, i32 version) const;
 
-    int m_type;
+    i32 m_type;
     string m_name;
     string m_description;
     bool m_bDifficultyChoice;
-    int m_music;
+    i32 m_music;
     vector<TScenario> m_scenarios;
 };
 
@@ -192,6 +193,12 @@ private:
 template<size_t N>
 class const_bitset_iterator {
 public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef bool value_type;
+    typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef bool reference;
+
     const_bitset_iterator(const bitset<N>& bits, size_t position = 0)
         : m_bits(&bits), m_position(position) {}
 
@@ -285,18 +292,34 @@ auto_ptr<TScenarioStartingBonus> TScenarioStartingBonus::clone() const
     return cloner.clone(*this);
 }
 
-TScenarioBonusPrimarySkill::TScenarioBonusPrimarySkill(int hero,
-                                                       const TArray<unsigned int, kNumPrimarySkills>& skills)
+TStartingBonusPtr::TStartingBonusPtr(const TStartingBonusPtr& other)
+    : m_pBonus(other->clone())
+{
+    if (m_pBonus.get() == NULL)
+        throw TAllocationFailure();
+}
+
+TStartingBonusPtr& TStartingBonusPtr::operator=(const TStartingBonusPtr& other)
+{
+    std::auto_ptr<TScenarioStartingBonus> pBonus = other->clone();
+    if (pBonus.get() == NULL)
+        throw TAllocationFailure();
+    m_pBonus = pBonus;
+    return *this;
+}
+
+TScenarioBonusPrimarySkill::TScenarioBonusPrimarySkill(i32 hero,
+                                                       const TArray<u32, kNumPrimarySkills>& skills)
     : TScenarioHeroBonus(hero), m_skills(skills)
 {
 }
 
-TScenarioBonusSecondarySkill::TScenarioBonusSecondarySkill(int hero, int skill, int level)
+TScenarioBonusSecondarySkill::TScenarioBonusSecondarySkill(i32 hero, i32 skill, i32 level)
     : TScenarioHeroBonus(hero), m_skill(skill), m_level(level)
 {
 }
 
-TScenarioBonusResource::TScenarioBonusResource(int resource, int amount)
+TScenarioBonusResource::TScenarioBonusResource(i32 resource, i32 amount)
     : m_resource(resource), m_amount(amount)
 {
 }
@@ -343,7 +366,7 @@ TScenarioOptionsBonus::TScenarioOptionsBonus(const TScenarioOptionsBonus& other)
     : m_player(other.m_player)
 {
     m_bonuses.reserve(other.m_bonuses.size());
-    for (vector<auto_ptr<TScenarioStartingBonus> >::const_iterator it = other.m_bonuses.begin();
+    for (vector<TStartingBonusPtr>::const_iterator it = other.m_bonuses.begin();
          it != other.m_bonuses.end(); ++it) {
         auto_ptr<TScenarioStartingBonus> pBonus = (*it)->clone();
         if (pBonus.get() == NULL)
@@ -352,13 +375,13 @@ TScenarioOptionsBonus::TScenarioOptionsBonus(const TScenarioOptionsBonus& other)
     }
 }
 
-TScenarioOptionsBonus::TScenarioOptionsBonus(int player,
-                                             const vector<auto_ptr<TScenarioStartingBonus> >& bonuses)
+TScenarioOptionsBonus::TScenarioOptionsBonus(i32 player,
+                                             const vector<TStartingBonusPtr>& bonuses)
     : m_player(player), m_bonuses(bonuses)
 {
 }
 
-void TScenarioOptionsBonus::removeBonus(int index)
+void TScenarioOptionsBonus::removeBonus(i32 index)
 {
     m_bonuses.erase(m_bonuses.begin() + index);
 }
@@ -367,7 +390,7 @@ bool operator==(const TScenarioOptionsBonus& lhs, const TScenarioOptionsBonus& r
 {
     if (lhs.getPlayer() != rhs.getPlayer() || lhs.getBonuses().size() != rhs.getBonuses().size())
         return false;
-    for (unsigned int i = 0; i < lhs.getBonuses().size(); i++) {
+    for (u32 i = 0; i < lhs.getBonuses().size(); i++) {
         if (!(*lhs.getBonuses()[i] == *rhs.getBonuses()[i]))
             return false;
     }
@@ -379,7 +402,7 @@ TScenarioOptionsCrossoverScenario::TScenarioOptionsCrossoverScenario(const vecto
 {
 }
 
-void TScenarioOptionsCrossoverScenario::removeChoice(int index)
+void TScenarioOptionsCrossoverScenario::removeChoice(i32 index)
 {
     m_choices.erase(m_choices.begin() + index);
 }
@@ -389,16 +412,16 @@ TScenarioOptionsStartingHero::TScenarioOptionsStartingHero(const vector<TChoice>
 {
 }
 
-void TScenarioOptionsStartingHero::removeChoice(int index)
+void TScenarioOptionsStartingHero::removeChoice(i32 index)
 {
     m_choices.erase(m_choices.begin() + index);
 }
 
-// A new campaign plays GoodTheme, cue 0x22 of the game's music table.
-TCampaign::_TImpl::_TImpl(int type)
-    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
+// A new campaign plays GoodTheme.
+TCampaign::_TImpl::_TImpl(i32 type)
+    : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
 {
-    unsigned int numScenarios = getNumRegions(akCampaignMapTraits[type]);
+    u32 numScenarios = getNumRegions(akCampaignMapTraits[type]);
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 
@@ -426,7 +449,7 @@ TCampaign::_TImpl::_TImpl(int type)
 //     <kEpilogueStr>:        } has an epilogue
 //     epilogue text          }
 //     (empty line)
-void TCampaign::_TImpl::importText(istream& stream, int version)
+void TCampaign::_TImpl::importText(istream& stream, i32 version)
 {
     string line;
     getline(stream, line);
@@ -450,7 +473,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
     getline(stream, line);
     if (!line.empty())
         throw TImportTextFailure();
-    for (int scenario = 0; scenario < getNumScenarios(); scenario++) {
+    for (i32 scenario = 0; scenario < getNumScenarios(); scenario++) {
         TScenario& rScenario = m_scenarios[scenario];
         if (rScenario.getMap() == NULL)
             continue;
@@ -511,7 +534,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
 }
 
 // Write the campaign's texts in the layout importText reads.
-void TCampaign::_TImpl::exportText(ostream& stream, int version) const
+void TCampaign::_TImpl::exportText(ostream& stream, i32 version) const
 {
     stream << kNameStr << ':' << '\n' << m_name << '\n' << '\n';
     {
@@ -519,7 +542,7 @@ void TCampaign::_TImpl::exportText(ostream& stream, int version) const
         replace(description.begin(), description.end(), '\n', '\t');
         stream << kDescriptionStr << ':' << '\n' << description << '\n' << '\n';
     }
-    for (unsigned int scenario = 0; scenario < getNumScenarios(); scenario++) {
+    for (u32 scenario = 0; scenario < getNumScenarios(); scenario++) {
         const TScenario& rScenario = m_scenarios[scenario];
         if (rScenario.getMap() == NULL)
             continue;
@@ -557,12 +580,12 @@ void TCampaign::_TImpl::setDescription(const string& newDescription)
     m_description = newDescription;
 }
 
-void TCampaign::_TImpl::setMusic(int newMusic)
+void TCampaign::_TImpl::setMusic(i32 newMusic)
 {
     m_music = newMusic;
 }
 
-void TCampaign::_TImpl::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap)
+void TCampaign::_TImpl::setScenarioMap(i32 scenario, auto_ptr<TCampaignScenarioMap> pMap)
 {
     m_scenarios[scenario].setMap(pMap);
 }
@@ -570,11 +593,11 @@ void TCampaign::_TImpl::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioM
 // Removing a scenario's map also removes the scenario from every
 // prerequisite relation and drops the crossover choices that bring heroes
 // from it.
-void TCampaign::_TImpl::removeScenarioMap(int scenario)
+void TCampaign::_TImpl::removeScenarioMap(i32 scenario)
 {
     TScenario& rScenario = m_scenarios[scenario];
     rScenario.removeMap();
-    for (unsigned int other = 0; other < getNumScenarios(); other++) {
+    for (u32 other = 0; other < getNumScenarios(); other++) {
         if (other == scenario)
             continue;
         if (getBPrerequisite(scenario, other))
@@ -587,7 +610,7 @@ void TCampaign::_TImpl::removeScenarioMap(int scenario)
             dynamic_cast<const TScenarioOptionsCrossoverScenario*>(rOther.getStartingOptions());
         if (pCrossover == NULL)
             continue;
-        for (unsigned int choice = pCrossover->getChoices().size(); choice > 0;) {
+        for (u32 choice = pCrossover->getChoices().size(); choice > 0;) {
             --choice;
             if (pCrossover->getChoices()[choice].getScenario() == scenario) {
                 rOther.removeStartingOptionsChoice(choice);
@@ -601,13 +624,13 @@ void TCampaign::_TImpl::removeScenarioMap(int scenario)
 // that directly requires this one, and gives this scenario the
 // prerequisite's own prerequisites. Removing one drops the crossover choice
 // that brings heroes from it.
-void TCampaign::_TImpl::setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite)
+void TCampaign::_TImpl::setBPrerequisite(i32 scenario, i32 prerequisite, bool bPrerequisite)
 {
     TScenario& rScenario = m_scenarios[scenario];
     if (bPrerequisite == rScenario.getBPrerequisite(prerequisite))
         return;
     if (bPrerequisite) {
-        unsigned int other;
+        u32 other;
         for (other = 0; other < getNumScenarios(); other++) {
             if (other != scenario && other != prerequisite && getBDirectPrerequisite(other, scenario))
                 setBPrerequisite(other, prerequisite, true);
@@ -620,7 +643,7 @@ void TCampaign::_TImpl::setBPrerequisite(int scenario, int prerequisite, bool bP
         const TScenarioOptionsCrossoverScenario* pCrossover =
             dynamic_cast<const TScenarioOptionsCrossoverScenario*>(rScenario.getStartingOptions());
         if (pCrossover != NULL) {
-            for (unsigned int choice = pCrossover->getChoices().size(); choice > 0;) {
+            for (u32 choice = pCrossover->getChoices().size(); choice > 0;) {
                 --choice;
                 if (pCrossover->getChoices()[choice].getScenario() == prerequisite) {
                     rScenario.removeStartingOptionsChoice(choice);
@@ -632,23 +655,23 @@ void TCampaign::_TImpl::setBPrerequisite(int scenario, int prerequisite, bool bP
     rScenario.setBPrerequisite(prerequisite, bPrerequisite);
 }
 
-void TCampaign::_TImpl::setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions)
+void TCampaign::_TImpl::setScenarioStartingOptions(i32 scenario, auto_ptr<TScenarioStartingOptions> pOptions)
 {
     m_scenarios[scenario].setStartingOptions(pOptions);
 }
 
-bool TCampaign::_TImpl::getBPrerequisite(int scenario, int prerequisite) const
+bool TCampaign::_TImpl::getBPrerequisite(i32 scenario, i32 prerequisite) const
 {
     return m_scenarios[scenario].getBPrerequisite(prerequisite);
 }
 
 // A prerequisite that no other prerequisite of the scenario already
 // requires. The campaign file stores only these.
-bool TCampaign::_TImpl::getBDirectPrerequisite(int scenario, int prerequisite) const
+bool TCampaign::_TImpl::getBDirectPrerequisite(i32 scenario, i32 prerequisite) const
 {
     if (!getBPrerequisite(scenario, prerequisite))
         return false;
-    for (unsigned int other = 0; other < getNumScenarios(); other++) {
+    for (u32 other = 0; other < getNumScenarios(); other++) {
         if (other != scenario && other != prerequisite && getBPrerequisite(scenario, other)
             && getBPrerequisite(other, prerequisite))
             return false;
@@ -661,7 +684,7 @@ TCampaign::TCampaign(const TCampaign& other)
 {
 }
 
-TCampaign::TCampaign(int type)
+TCampaign::TCampaign(i32 type)
     : _m_pImpl(_TImpl(type))
 {
 }
@@ -676,7 +699,7 @@ TCampaign& TCampaign::operator=(const TCampaign& other)
     return *this;
 }
 
-void TCampaign::importText(istream& stream, int version)
+void TCampaign::importText(istream& stream, i32 version)
 {
     _m_pImpl->importText(stream, version);
 }
@@ -696,42 +719,42 @@ void TCampaign::setBDifficultyChoice(bool bDifficultyChoice)
     _m_pImpl->m_bDifficultyChoice = bDifficultyChoice;
 }
 
-void TCampaign::setMusic(int newMusic)
+void TCampaign::setMusic(i32 newMusic)
 {
     _m_pImpl->setMusic(newMusic);
 }
 
-void TCampaign::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioMap> pMap)
+void TCampaign::setScenarioMap(i32 scenario, auto_ptr<TCampaignScenarioMap> pMap)
 {
     _m_pImpl->setScenarioMap(scenario, pMap);
 }
 
-void TCampaign::removeScenarioMap(int scenario)
+void TCampaign::removeScenarioMap(i32 scenario)
 {
     _m_pImpl->removeScenarioMap(scenario);
 }
 
-void TCampaign::setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite)
+void TCampaign::setBPrerequisite(i32 scenario, i32 prerequisite, bool bPrerequisite)
 {
     _m_pImpl->setBPrerequisite(scenario, prerequisite, bPrerequisite);
 }
 
-void TCampaign::setScenarioStartingOptions(int scenario, auto_ptr<TScenarioStartingOptions> pOptions)
+void TCampaign::setScenarioStartingOptions(i32 scenario, auto_ptr<TScenarioStartingOptions> pOptions)
 {
     _m_pImpl->setScenarioStartingOptions(scenario, pOptions);
 }
 
-TScenario& TCampaign::modifyScenario(int scenario)
+TScenario& TCampaign::modifyScenario(i32 scenario)
 {
     return _m_pImpl->m_scenarios[scenario];
 }
 
-void TCampaign::exportText(ostream& stream, int version) const
+void TCampaign::exportText(ostream& stream, i32 version) const
 {
     _m_pImpl->exportText(stream, version);
 }
 
-int TCampaign::getType() const
+i32 TCampaign::getType() const
 {
     return _m_pImpl->m_type;
 }
@@ -751,22 +774,22 @@ bool TCampaign::getBDifficultyChoice() const
     return _m_pImpl->m_bDifficultyChoice;
 }
 
-int TCampaign::getMusic() const
+i32 TCampaign::getMusic() const
 {
     return _m_pImpl->m_music;
 }
 
-const TScenario& TCampaign::getScenario(int scenario) const
+const TScenario& TCampaign::getScenario(i32 scenario) const
 {
     return _m_pImpl->m_scenarios[scenario];
 }
 
-bool TCampaign::getBPrerequisite(int scenario, int prerequisite) const
+bool TCampaign::getBPrerequisite(i32 scenario, i32 prerequisite) const
 {
     return _m_pImpl->getBPrerequisite(scenario, prerequisite);
 }
 
-bool TCampaign::getBDirectPrerequisite(int scenario, int prerequisite) const
+bool TCampaign::getBDirectPrerequisite(i32 scenario, i32 prerequisite) const
 {
     return _m_pImpl->getBDirectPrerequisite(scenario, prerequisite);
 }
@@ -786,10 +809,10 @@ TScenarioCrossover::TScenarioCrossover()
 // Erathia campaign), and the artifacts before version 6 (Armageddon's
 // Blade's plane). The original artifact plane belongs to file versions
 // before 3, which the document no longer accepts.
-void TScenarioCrossover::read(TRawIStream& stream, int version)
+void TScenarioCrossover::read(TRawIStream& stream, i32 version)
 {
     readBitset(stream, &m_retained);
-    if (version >= 4) {
+    if (version >= CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
         readBitset(stream, &m_creatures);
     } else {
         bitset<kNumOldCreatures> oldCreatures;
@@ -798,9 +821,9 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
              bitset_iterator<kNumOldCreatures>(oldCreatures, kNumOldCreatures),
              bitset_iterator<kNumCreatures>(m_creatures));
     }
-    if (version >= 6) {
+    if (version >= CAMPAIGN_FORMAT_SOD) {
         readBitset(stream, &m_artifacts);
-    } else if (version >= 3) {
+    } else if (version >= CAMPAIGN_FORMAT_ROE) {
         bitset<kNumOldArtifacts> oldArtifacts;
         readBitset(stream, &oldArtifacts);
         copy(bitset_iterator<kNumOldArtifacts>(oldArtifacts),
@@ -822,11 +845,11 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 // file of version 3) writes the full 145-creature plane, 19 bytes, where
 // read() expects the 138-creature plane of 18, so each scenario record of
 // the saved file is read a further byte out of step (see saveCampaign).
-void TScenarioCrossover::write(TRawOStream& stream, int version) const
+void TScenarioCrossover::write(TRawOStream& stream, i32 version) const
 {
     writeBitset(stream, m_retained);
     writeBitset(stream, m_creatures);
-    if (version >= 2) {
+    if (version >= eCampaignVersionShadowOfDeath) {
         writeBitset(stream, m_artifacts);
     } else {
         bitset<kNumOldArtifacts> oldArtifacts;
@@ -842,7 +865,7 @@ TScenarioPrologue::TScenarioPrologue()
 {
 }
 
-TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
+TScenarioPrologue::TScenarioPrologue(i32 movie, i32 music, const string& text)
     : m_movie(movie), m_music(music), m_text(text)
 {
 }
@@ -851,8 +874,8 @@ TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
 {
     string text;
-    int movie = readValue<signed char>(stream);
-    int music = readValue<signed char>(stream);
+    i32 movie = readValue<i8>(stream);
+    i32 music = readValue<i8>(stream);
     stream >> text;
     prologue = TScenarioPrologue(movie, music, text);
     return stream;
@@ -868,7 +891,7 @@ TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue)
 
 class TScenario::_TImpl {
 public:
-    explicit _TImpl(int numScenarios);
+    explicit _TImpl(i32 numScenarios);
     _TImpl(const _TImpl& other);
 
     void setMap(auto_ptr<TCampaignScenarioMap> pMap);
@@ -885,7 +908,7 @@ public:
         m_pStartingOptions = auto_ptr<TScenarioStartingOptions>();
     }
     void setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions);
-    void removeStartingOptionsChoice(int index);
+    void removeStartingOptionsChoice(i32 index);
     void setPrologue(auto_ptr<TScenarioPrologue> pPrologue) { m_pPrologue = pPrologue; }
     void removePrologue() { m_pPrologue = auto_ptr<TScenarioPrologue>(); }
     void setEpilogue(auto_ptr<TScenarioPrologue> pEpilogue) { m_pEpilogue = pEpilogue; }
@@ -893,8 +916,8 @@ public:
 
     TRefCountingAutoPtr<TCampaignScenarioMap> m_pMap;
     vector<bool> m_prerequisites;
-    int m_regionColor;
-    int m_difficulty;
+    i32 m_regionColor;
+    i32 m_difficulty;
     string m_regionDesc;
     auto_ptr<TScenarioPrologue> m_pPrologue;
     auto_ptr<TScenarioPrologue> m_pEpilogue;
@@ -924,7 +947,7 @@ TScenario::_TImpl::_TImpl(const _TImpl& other)
         throw TAllocationFailure();
 }
 
-TScenario::_TImpl::_TImpl(int numScenarios)
+TScenario::_TImpl::_TImpl(i32 numScenarios)
     : m_pMap(auto_ptr<TCampaignScenarioMap>()), m_prerequisites(numScenarios),
       m_regionColor(0), m_difficulty(TScenario::eDifficultyNormal)
 {
@@ -935,42 +958,51 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // and the heroes the player no longer has; crossover choices move to a
 // playable player; starting hero choices drop heroes the map does not offer.
 // Options left without a choice become an empty bonus list.
+//
+// Retail bug: a bonus for the hero generated at the main town is always lost.
+// Its number, kGeneratedHero, is looked for among the player's own heroes too,
+// so reading the same map again drops the bonus.
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
     TRefCountingAutoPtr<TCampaignScenarioMap> pOldMap(m_pMap);
     m_pMap = pMap;
-    int firstPlayer = 0;
+    i32 firstPlayer = 0;
     while (!m_pMap.get()->getPlayer(firstPlayer).isHumanPlayable())
         firstPlayer++;
     if (m_pStartingOptions.get() != NULL) {
         if (dynamic_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get()) != NULL) {
             TScenarioOptionsBonus* pBonusOptions = static_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get());
-            int oldTownType = pOldMap.get()->getPlayer(pBonusOptions->getPlayer()).getMainTownType();
+            i32 oldTownType = pOldMap.get()->getPlayer(pBonusOptions->getPlayer()).getMainTownType();
             const TCampaignScenarioMap::TPlayerInfo* pPlayer = &m_pMap.get()->getPlayer(pBonusOptions->getPlayer());
             if (!pPlayer->isHumanPlayable()) {
                 pBonusOptions = static_cast<TScenarioOptionsBonus*>(m_pStartingOptions.get());
                 pBonusOptions->setPlayer(firstPlayer);
                 pPlayer = &m_pMap.get()->getPlayer(firstPlayer);
             }
-            int newTownType = pPlayer->getMainTownType();
-            if (oldTownType != -1 && newTownType != oldTownType) {
-                unsigned int i = pBonusOptions->getNumBonuses();
+            i32 newTownType = pPlayer->getMainTownType();
+            if (oldTownType != eTownNeutral && newTownType != oldTownType) {
+                u32 i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
                     if (dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get()) != NULL)
                         pBonusOptions->removeBonus(i);
                 }
             }
-            unsigned int i = pBonusOptions->getBonuses().size();
+            u32 i = pBonusOptions->getBonuses().size();
             while (i > 0) {
                 i--;
                 TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
                 if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
-                    int hero = pHeroBonus->getHero();
+                    i32 hero = pHeroBonus->getHero();
+#if HOMM3_FIX_BUGS
+                    // The generated hero is not among the player's own heroes.
+                    if (hero == kGeneratedHero && pPlayer->getBGenerateHeroAtMainTown())
+                        continue;
+#endif
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {
-                        const map<int, string>& heroes = pPlayer->getHeroes();
+                        const map<i32, string>& heroes = pPlayer->getHeroes();
                         if (heroes.find(hero) == heroes.end())
                             pBonusOptions->removeBonus(i);
                     }
@@ -980,27 +1012,27 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
             if (dynamic_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get()) != NULL) {
                 TScenarioOptionsCrossoverScenario* pCrossoverOptions
                     = static_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get());
-                for (unsigned int i = 0; i < pCrossoverOptions->getChoices().size(); i++) {
+                for (u32 i = 0; i < pCrossoverOptions->getChoices().size(); i++) {
                     TScenarioOptionsCrossoverScenario::TChoice& choice = pCrossoverOptions->m_choices[i];
                     if (!m_pMap.get()->getPlayer(pCrossoverOptions->getChoices()[i].getPlayer()).isHumanPlayable())
                         choice.m_player = firstPlayer;
                 }
             } else {
-                unsigned int playerIndex;
+                u32 playerIndex;
                 for (playerIndex = 0; playerIndex < TCampaignScenarioMap::kNumPlayers; playerIndex++) {
                     const TCampaignScenarioMap::TPlayerInfo& player = m_pMap.get()->getPlayer(playerIndex);
                     if (player.isHumanPlayable() && (player.getBGenerateHeroAtMainTown() || player.getBHasRandomHero()))
                         break;
                 }
-                int heroPlayer = playerIndex;
+                i32 heroPlayer = playerIndex;
                 if (heroPlayer < TCampaignScenarioMap::kNumPlayers) {
                     TScenarioOptionsStartingHero* pHeroOptions
                         = static_cast<TScenarioOptionsStartingHero*>(m_pStartingOptions.get());
-                    unsigned int i = pHeroOptions->getChoices().size();
+                    u32 i = pHeroOptions->getChoices().size();
                     while (i > 0) {
                         i--;
                         TScenarioOptionsStartingHero::TChoice& choice = pHeroOptions->m_choices[i];
-                        int hero = choice.getHero();
+                        i32 hero = choice.getHero();
                         if (hero != TScenarioOptionsStartingHero::kRandomHero && !m_pMap.get()->getHeroes()[hero]) {
                             pHeroOptions->removeChoice(i);
                             continue;
@@ -1021,7 +1053,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
     }
     if (m_pStartingOptions.get() == NULL) {
         m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
-            new TScenarioOptionsBonus(firstPlayer, vector<auto_ptr<TScenarioStartingBonus> >()));
+            new TScenarioOptionsBonus(firstPlayer, vector<TStartingBonusPtr>()));
         if (m_pStartingOptions.get() == NULL)
             throw TAllocationFailure();
     }
@@ -1034,33 +1066,33 @@ void TScenario::_TImpl::setStartingOptions(auto_ptr<TScenarioStartingOptions> pO
 
 // Removing the last crossover choice leaves the scenario an empty bonus list
 // for its first playable player.
-void TScenario::_TImpl::removeStartingOptionsChoice(int index)
+void TScenario::_TImpl::removeStartingOptionsChoice(i32 index)
 {
     TScenarioOptionsCrossoverScenario* pOptions
         = static_cast<TScenarioOptionsCrossoverScenario*>(m_pStartingOptions.get());
     pOptions->removeChoice(index);
     if (pOptions->getChoices().size() != 0)
         return;
-    int player = 0;
+    i32 player = 0;
     while (!m_pMap.get()->getPlayer(player).isHumanPlayable())
         player++;
     m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
-        new TScenarioOptionsBonus(player, vector<auto_ptr<TScenarioStartingBonus> >()));
+        new TScenarioOptionsBonus(player, vector<TStartingBonusPtr>()));
     if (m_pStartingOptions.get() == NULL)
         throw TAllocationFailure();
 }
 
-TScenario::TScenario(int numScenarios)
+TScenario::TScenario(i32 numScenarios)
     : _m_pImpl(_TImpl(numScenarios))
 {
 }
 
-void TScenario::setRegionColor(int newRegionColor)
+void TScenario::setRegionColor(i32 newRegionColor)
 {
     _m_pImpl->m_regionColor = newRegionColor;
 }
 
-void TScenario::setDifficulty(int newDifficulty)
+void TScenario::setDifficulty(i32 newDifficulty)
 {
     _m_pImpl->m_difficulty = newDifficulty;
 }
@@ -1100,12 +1132,12 @@ const TCampaignScenarioMap* TScenario::getMap() const
     return _m_pImpl->m_pMap.get();
 }
 
-int TScenario::getRegionColor() const
+i32 TScenario::getRegionColor() const
 {
     return _m_pImpl->m_regionColor;
 }
 
-int TScenario::getDifficulty() const
+i32 TScenario::getDifficulty() const
 {
     return _m_pImpl->m_difficulty;
 }
@@ -1145,7 +1177,7 @@ void TScenario::removeMap()
     _m_pImpl->removeMap();
 }
 
-void TScenario::setBPrerequisite(int scenario, bool bPrerequisite)
+void TScenario::setBPrerequisite(i32 scenario, bool bPrerequisite)
 {
     _m_pImpl->m_prerequisites[scenario] = bPrerequisite;
 }
@@ -1155,12 +1187,12 @@ void TScenario::setStartingOptions(auto_ptr<TScenarioStartingOptions> pOptions)
     _m_pImpl->setStartingOptions(pOptions);
 }
 
-void TScenario::removeStartingOptionsChoice(int index)
+void TScenario::removeStartingOptionsChoice(i32 index)
 {
     _m_pImpl->removeStartingOptionsChoice(index);
 }
 
-bool TScenario::getBPrerequisite(int scenario) const
+bool TScenario::getBPrerequisite(i32 scenario) const
 {
     return _m_pImpl->m_prerequisites[scenario];
 }
@@ -1172,50 +1204,53 @@ void TCampaignScenarioMap::TPlayerInfo::setBPresent(bool bPresent)
         m_bHumanPlayable = false;
         m_bHasMainTown = false;
         m_numPlaceholders = 0;
-        m_mainTownType = -1;
+        m_mainTownType = eTownNeutral;
     }
     m_bPresent = bPresent;
 }
 
-void TCampaignScenarioMap::TPlayerInfo::setMainTown(int townType)
+void TCampaignScenarioMap::TPlayerInfo::setMainTown(i32 townType)
 {
     m_bHasMainTown = true;
     m_mainTownType = townType;
 }
 
-void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<int, string>& newHeroes)
+void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<i32, string>& newHeroes)
 {
     m_heroes = newHeroes;
 }
 
-// The map's header as a scenario offers it. A map of a later format than
-// the campaign's game fails, and so does one of no released format unless
-// any version is allowed, or one the stream cannot read. Map formats 14, 21
-// and 28 are Restoration of Erathia's, Armageddon's Blade's and The Shadow
-// of Death's.
-TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, int campaignVersion,
+// bAnyVersion admits intermediate formats. The map must still be old
+// enough for the edition the campaign targets.
+TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, i32 campaignVersion,
                                            bool bAnyVersion)
     : m_fileName(fileName)
 {
-    int maxVersion = campaignVersion == eCampaignVersionShadowOfDeath ? 28
-                     : campaignVersion == eCampaignVersionArmageddonsBlade ? 21 : 14;
+    i32 maxVersion = campaignVersion == eCampaignVersionShadowOfDeath
+        ? MAP_FORMAT_SHADOW_OF_DEATH
+        : campaignVersion == eCampaignVersionArmageddonsBlade
+            ? MAP_FORMAT_ARMAGEDDONS_BLADE
+            : MAP_FORMAT_RESTORATION_OF_ERATHIA;
     TRawIStream stream(pStreamBuf);
     try {
-        long version = readValue<long>(stream);
-        if (version > maxVersion || (!bAnyVersion && version != 28 && version != 21 && version != 14))
+        i32 version = readValue<i32>(stream);
+        if (version > maxVersion
+            || (!bAnyVersion && version != MAP_FORMAT_SHADOW_OF_DEATH
+                && version != MAP_FORMAT_ARMAGEDDONS_BLADE
+                && version != MAP_FORMAT_RESTORATION_OF_ERATHIA))
             throw TMapFileIsIncorrectVersion(maxVersion, version);
         TGameMapHeader header(stream, version);
         if (!header.m_bPlayable)
             throw TMapIsUnplayable();
         m_name = header.m_name;
         m_heroes = header.m_availableHeroes;
-        const map<int, TGameMapHeader::TCustomHero>& customHeroes = header.m_customHeroes;
-        for (map<int, TGameMapHeader::TCustomHero>::const_iterator pHero = customHeroes.begin();
+        const map<i32, TGameMapHeader::TCustomHero>& customHeroes = header.m_customHeroes;
+        for (map<i32, TGameMapHeader::TCustomHero>::const_iterator pHero = customHeroes.begin();
              pHero != customHeroes.end(); ++pHero) {
             if (!pHero->second.m_name.empty())
-                m_heroNames.insert(map<int, string>::value_type(pHero->first, pHero->second.m_name));
+                m_heroNames.insert(map<i32, string>::value_type(pHero->first, pHero->second.m_name));
         }
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             const TGameMapHeader::TPlayerSlot& slot = header.m_aPlayer[player];
             TPlayerInfo& info = m_aPlayer[player];
             if (slot.m_bHumanPlayable || slot.m_bComputerPlayable) {
@@ -1226,13 +1261,13 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
                     info.setMainTown(slot.m_mainTownType);
                     info.setBGenerateHeroAtMainTown(slot.m_bGenerateHero);
                 }
-                map<int, string> heroes;
+                map<i32, string> heroes;
                 for (vector<TGameMapHeader::THeroIdentity>::const_iterator pHero = slot.m_heroes.begin();
                      pHero != slot.m_heroes.end(); ++pHero) {
                     string name = pHero->m_name;
                     if (name.empty())
                         name = getHeroName(pHero->m_heroID);
-                    heroes.insert(map<int, string>::value_type(pHero->m_heroID, name));
+                    heroes.insert(map<i32, string>::value_type(pHero->m_heroID, name));
                 }
                 info.setHeroes(heroes);
                 info.setBHasRandomHero(slot.m_bRandomHero);
@@ -1248,9 +1283,9 @@ TCampaignScenarioMap::~TCampaignScenarioMap()
 }
 
 // A hero's custom name in the map, else the hero's own.
-string TCampaignScenarioMap::getHeroName(int hero) const
+string TCampaignScenarioMap::getHeroName(i32 hero) const
 {
-    map<int, string>::const_iterator it = m_heroNames.find(hero);
+    map<i32, string>::const_iterator it = m_heroNames.find(hero);
     if (it != m_heroNames.end())
         return it->second;
     return akHeroTraits[hero].m_name;

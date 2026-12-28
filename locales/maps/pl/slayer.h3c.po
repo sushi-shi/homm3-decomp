@@ -1,0 +1,371 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: slayer.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0f0ab001c7ebed44"
+msgstr "Pogromca smoków"
+
+msgctxt "campaign.description"
+msgid "fnv:745dac639bb6f93d"
+msgstr "Aby zyskać miano pogromcy smoków, Dracon musi pokonać golema kryształowego smoka. Jeśli zwycięży, będzie szukał błękitnego smoka, aby pokonać tę największą na świecie bestię. Najpierw czeka go jednak spotkanie z purpurowymi i rdzawymi smokami."
+
+msgctxt "scenario.1.region"
+msgid "fnv:2e2ffa977d0f246e"
+msgstr "W trakcie poszukiwań błękitnego smoka doszły cię słuchy o zamieszkach na północy.  Ludzie mówią o spalonych wioskach i zniszczonych kopalniach. Jeśli kopalnie nie mogą normalnie funkcjonować, wkrótce zabraknie środków do obrony przed inwazją Krewlodu, a mieszkańcy zaczną głodować. Jako pogromca smoków powinieneś więc skierować się na północ - znajdziesz tam zapewne wiele okazji do ulepszania swoich umiejętności."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:b6b5534b4f2f2c44"
+msgstr "Rdzawe smoki rozpanoszyły się w okolicach kopalń niedaleko miasta Ochre. Te rzadkie bestie przegoniły chłopów i buszują teraz w ich obejściach. Jako bohater, powinienem zrobić to dla miasta, jednak będę walczyć z nimi przede wszystkim po to, by podnieść swe umiejętności. Tam, gdzie są rdzawe smoki, może pojawić się też Błękitny."
+
+msgctxt "scenario.2.region"
+msgid "fnv:3fad8d442a2d05de"
+msgstr "Poszukując słynnego i nieuchwytnego błękitnego smoka dowiadujesz się o pewnych dziwnych wydarzeniach na zachodzie.  Szybko okazuje się, że to tylko czarodziejski smok bawi się kosztem tamtejszej ludności. Po początkowym rozczarowaniu odkrywasz, że smoków jest więcej - porywają dziewice, wyludniają miasta i ogólnie rzecz biorąc robią wiele zamieszania. Okazuje się, że to jednak będzie  interesujące wyzwanie."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:70cd2e0cf578bf34"
+msgstr "Nigdy nie widziałem czarodziejskich smoków. Niewiele wiem o tych stworzeniach. A to, co wiem, ma swe źródło raczej w baśniach, a nie w wiedzy czy magii. Niektórzy mówią, że są niewidzialne. Inni, że mogą rzucać zaklęcia. Jeszcze inni, że mają tylko metr wysokości. Mówi się też, że są one giermkami samego błękitnego. Nie wiem, czego oczekiwać ani na jakie próby zostaną wystawione moje umiejętności. Ale im więcej zyskam doświadczenia, tym lepiej będę przygotowany na spotkanie z błękitnym..."
+
+msgctxt "scenario.3.region"
+msgid "fnv:16bbdec9f5bb2765"
+msgstr "Wreszcie wytropiłeś błękitne smoki. Przyszedł czas, by spotkać się z największymi bestiami na ich własnym terytorium. Mieszkańcy są chętni do pomocy, ale drogi strzeżone są przez pomniejsze smoki. Oczyść je, a zyskasz poparcie ludu. Błękitne smoki są potężne i nieuchwytne. Wytrop je i zabij, zanim przeniosą się na nowe terytorium.  Oceniasz, że ruszą dalej za pół roku. Strzeż się innych smoków stojących na straży Błękitnych i nie pozwalających zbliżyć się tym, którzy są tego niegodni."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:8b0c3c5913665a4e"
+msgstr "Odnalazłem gniazdo błękitnego smoka. Tutaj dokona się moje przeznaczenie. Błękitne smoki nie gniazdują zbyt długo, za to przewodzą wielkim stadom różnobarwnych smoków. Wyzwanie jest wielkie, ale jestem gotów stawić mu czoło."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:1ae8f4750f3999f9"
+msgstr "Zwycięstwo mnie nie cieszy. Nie wiem czemu. Dokonałem czynów, o których marzą najlepsi. W głębi duszy łudziłem się, że pokonanie tej bestii wyzwoli we mnie zadowolenie i dumę. Myliłem się. Popadam w coraz większe rozczarowania, lękam się, co będzie dalej."
+
+msgctxt "scenario.4.region"
+msgid "fnv:04f1622acaad7535"
+msgstr ""
+"Przed tobą ostatnia próba, której musisz podołać, aby zostać pogromcą smoków. Jeśli nie uda ci się pokonać kryształowych smoków w ciągu sześciu miesięcy, poniesiesz porażkę. Aby dotrzeć do smoków, musisz pokonać golemy, gargulce i żywiołaki, które bronią dostępu do smoczej doliny. \n"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:a79a8dcd6a63a6e0"
+msgstr "Matka zakończyła już przygotowania do mego ostatniego testu. Smoczy golem powstał z najczystszego kryształu, potajemnie wykradzionego z jaskiń Krewlod. Konstrukcja tego stworzenia wymagała niezwykłych magicznych umiejętności. Ale zniszczenie go będzie jeszcze większym wyzwaniem. Słyszałem jednak, że największym wyzwaniem dla pogromcy smoków jest pokonanie rzadkiego i potężnego błękitnego smoka."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d194bec0f786efb7"
+msgstr "Rdzawe smoki "
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:ed7b3946a6c1d99b"
+msgstr "Ten obszar opanowały rdzawe smoki. W kopalniach wstrzymano wydobycie. Musisz ciągu 6 miesięcy oflagować wszystkie kopalnie. Nie wolno ci stracić pogromcy smoków. Dracon może osiągnąć 24 poziom, a jego umiejętności, zaklęcia i doświadczenie przejdą do następnego scenariusza."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.100.44.0.name"
+msgid "fnv:fea2322c9c441ead"
+msgstr ""
+
+msgctxt "scenario.1.object.93.102.0.sign.text"
+msgid "fnv:3a97c15f00dc4c86"
+msgstr ""
+"Zamek Asenius------- Na północ\n"
+"Zamek Talirindë------ Na wschód"
+
+msgctxt "scenario.1.object.50.69.0.event.message"
+msgid "fnv:69f47fa83986bb32"
+msgstr "W nieużywanej części młyna wodnego znajduje się bardzo stara księga. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.53.0.name"
+msgid "fnv:b22ce0633886bdc8"
+msgstr ""
+
+msgctxt "scenario.1.object.98.73.0.sign.text"
+msgid "fnv:fc5fc07f080e03f4"
+msgstr "Kryształowa Dolina"
+
+msgctxt "scenario.1.town.22.93.0.name"
+msgid "fnv:cdcdcbbcd0cdb221"
+msgstr "Talirindë"
+
+msgctxt "scenario.1.object.16.46.0.event.message"
+msgid "fnv:196a9a745bba2907"
+msgstr "Gdy pochodzisz do wejścia, twoją uwagę zwraca panująca wokół niezwykła cisza. Nagle, przed samą pieczarą, pojawiają się dwa smoki i nie pozwalają przejść dalej. Kiedy cofasz się, by przygotować sobie pole do walki, okazuje się, że jesteś otoczony."
+
+msgctxt "scenario.1.object.64.53.0.monster.message"
+msgid "fnv:3f6a1222c77fc7c4"
+msgstr "Dotarcie do tartaku zajęło ci cały dzień. Mieszkańcy pobliskiej wioski uprzedzali, że nie ma krótszej drogi. Gdy słońce chowało się już za horyzontem, pojawiły się smoki, które pozbawiły wieśniaków pracy. Zaczerpnąwszy głęboki oddech, gotujesz się do walki. "
+
+msgctxt "scenario.1.object.2.74.0.monster.message"
+msgid "fnv:aa737e553fc2d6e4"
+msgstr "Po wejściu do kopalni kryształów słyszysz jęki agonii, które przyprawiłyby o szaleństwo człowieka o słabszych nerwach. Ale ty dzielnie podążasz w kierunku nikłego światła migoczącego w głębi korytarza. Zbliżywszy się do źródła światła, widzisz smoka trzymającego w szponach człowieka, który odwraca głowę w twoją stronę i błagalnym szeptem prosi: \"Pomóż nam\". "
+
+msgctxt "scenario.1.object.32.53.0.monster.message"
+msgid "fnv:064f363095035956"
+msgstr "W czasie swej wędrówki spotykasz leżącego na ziemi starca. Ma zabandażowaną głowę, a z szyi zwisa mu temblak. Jest nieprzytomny lub martwy. Zamykasz oczy i potrząsając głową przysięgasz sobie, że oczyścisz tę ziemię ze smoków, które uczyniły tu tyle zła."
+
+msgctxt "scenario.1.object.2.104.0.monster.message"
+msgid "fnv:91c1b7b3d5561637"
+msgstr "Przeprawa przez zalesione, górskie szczyty trwała długo. Przed tobą leży staw z klejnotami. Mówi się, że kontrolę nad nim  przejęły smoki. W chwili, gdy zamierzasz wyjść spośród drzew, czujesz jak owiewa cię kwaśny oddech. Spoglądasz w górę i w tym momencie smoki zaczynają cię atakować."
+
+msgctxt "scenario.1.object.82.34.0.monster.message"
+msgid "fnv:8f7450bb109b2c34"
+msgstr "Co za ohydna woń. Słońce odbija się we krwi pokrywającej złoże siarki. Smoki bardzo się tu rozpanoszyły. Najwyższa pora, by je odnaleźć i przywrócić dawny stan rzeczy. "
+
+msgctxt "scenario.1.object.23.57.0.monster.message"
+msgid "fnv:98f4c838c99ef416"
+msgstr "Wspinając się na górskie zbocza kątem oka dostrzegasz na niebie czerwono-pomarańczowe iskry. Gdy docierasz do kopalni złota, czujesz lekki powiew wiatru. Uśmiechasz się na widok lądujących smoków, zadowolony, że udało ci się tak precyzyjnie określić czas spotkania.  \"Tym razem klęskę poniosą smoki, nie ludzie\" - mruczysz pod nosem. "
+
+msgctxt "scenario.1.object.100.106.0.monster.message"
+msgid "fnv:6d71b0091b669c2a"
+msgstr "Przy stawie opadła cię gromada poszukiwaczy złota. Na pierwszy rzut oka widać było, jak sponiewierani i załamani są ci ludzie. Pragnąc jak najszybciej przerwać cierpienia tych biedaków, błyskawicznie rzucasz się na smoki, które wyrządziły im tyle zła."
+
+msgctxt "scenario.1.object.16.47.0.event.message"
+msgid "fnv:202c4fc5bd90e365"
+msgstr "Podchodząc do kopalni zauważasz, że okolica jest podejrzanie spokojna i cicha."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:74034d6c575fb9e0"
+msgstr "Mieszkańcy Erathii trzymali barbarzyńców w ryzach dzięki kontroli nad kopalniami. Teraz rdzawe smoki opanowały te ziemie i w ciągu sześciu miesięcy wyczerpią się pozyskiwane stąd zasoby. Mieszkańcy potrzebują twojej pomocy. Jest to jednocześnie wspaniała okazja, by podszlifować umiejętności. "
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:829764a98390604d"
+msgstr "Po kilku głębszych ty i twoi żołnierze zaczęliście snuć wojenne opowieści. Jedna z nich szczególnie utkwiła ci w pamięci. Niestety, alkohol sprawił, że nie potrafisz przypomnieć sobie całości. Ale wciąż brzmi ci w głowie kilka słów: \"...Kołnierz Podboju... wielkie bogactwo.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:6729d1a302a1b476"
+msgstr "Nie chcąc wpaść w nałóg, decydujesz się wcześniej udać na spoczynek. Noc była spokojna i udało ci się wypocząć. Miałeś nawet sen, który zadziwiająco dobrze pamiętasz. "
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:7a351becef2e4a6b"
+msgstr "Śniło ci się, że walczysz z przeogromnym, niebieskim smokiem. Ale to, co najbardziej utkwiło ci w pamięci, to spoczywająca na twych skroniach korona. Korona Smoczych Zębów. Zrozumiawszy, co należy zrobić, przygotowujesz się do poszukiwań korony. "
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Tutaj."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:ba6f9055e55fe4f1"
+msgstr "Czarodziejskie smoki "
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:315d51ea7a1f5a53"
+msgstr "Masz sześć miesięcy na odnalezienie i pokonanie czarodziejskich smoków okupujących tę prowincję. Śmierć Dracona oznacza zakończenie misji. Dracon może osiągnąć 24 poziom doświadczenia, które wraz umiejętnościami i zaklęciami zatrzyma na następnym poziomie."
+
+msgctxt "scenario.2.object.14.12.0.event.message"
+msgid "fnv:3eeb851cd75042a8"
+msgstr "Wkraczasz do opuszczonego miasta. Przemierzając ulice masz wrażenie, że to niegdyś musiało być przytulne miejsce. Zatopiony w myślach nie zauważyłeś, że okrążyły cię czarodziejskie smoki. "
+
+msgctxt "scenario.2.object.14.11.0.event.message"
+msgid "fnv:e92bcf2c46f6196b"
+msgstr "Gdy tylko przepędziłeś smoki, wszystko wokół zaczęło się rozmazywać i falować. A potem, w mgnieniu oka, iluzja znikła. Rozglądając się wokół ze zdziwieniem zdajesz sobie sprawę, że miasto wcale nie jest opuszczone. "
+
+msgctxt "scenario.2.object.19.19.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Wybrałeś..."
+
+msgctxt "scenario.2.object.19.18.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Wybrałeś..."
+
+msgctxt "scenario.2.object.22.17.0.sign.text"
+msgid "fnv:c6bba397bd48cebb"
+msgstr "Jedna skrzynia zapewniła ci bogactwo, a druga...?"
+
+msgctxt "scenario.2.object.45.59.0.box.message"
+msgid "fnv:b5662416eda92398"
+msgstr "Wędrując przez las podchodzisz do polany, ale przejście do niej tarasuje wielka skrzynia. Pamiętając, co stało się, gdy ostatnio otworzyłeś podobną skrzynię, wahasz się, czy podnieść wieko. "
+
+msgctxt "scenario.2.object.102.54.0.event.message"
+msgid "fnv:ecca52b4cc7dd439"
+msgstr "Po długiej wędrówce docierasz do Obserwatorium Redwood. U jego stóp dostrzegasz kilku zbrojnych. Zbliżywszy się jeszcze bardziej, widzisz łuczników z bronią gotową do strzału. Nie masz już czasu zastanawiać się, czym mogłeś się im narazić. "
+
+msgctxt "scenario.2.object.104.55.0.event.message"
+msgid "fnv:4bb9f7f93e4566df"
+msgstr "Podchodząc do obserwatorium zaczynasz rozumieć, czemu ci ludzie cię zaatakowali. Od razu powinieneś odgadnąć, że czegoś bronią. "
+
+msgctxt "scenario.2.object.93.1.0.box.message"
+msgid "fnv:70ced5001725065d"
+msgstr "Otwieraj ostrożnie!"
+
+msgctxt "scenario.2.object.84.3.0.box.message"
+msgid "fnv:c52e386dc35cd501"
+msgstr "Och! To może być niebezpieczne.  "
+
+msgctxt "scenario.2.object.6.51.0.event.message"
+msgid "fnv:83431ad1978cb12b"
+msgstr "HEJ! CO ROBISZ? TO NIE TA!"
+
+msgctxt "scenario.2.object.8.51.0.event.message"
+msgid "fnv:c81ce171d0a60d14"
+msgstr "HA, HA, HA... Ta też nie!"
+
+msgctxt "scenario.2.object.11.53.0.event.message"
+msgid "fnv:b7d07ffbf056ce7c"
+msgstr "Gdy już dochodzisz do siebie po szoku wywołanym teleportacją, ruszasz wąską ścieżką. Na czymś, co wygląda na bardzo stary pień, widzisz karzełka. \"Miło znów cię widzieć\" mówi karzełek szczerząc zęby. \"Witaj,\" odpowiadasz, zastanawiając się jednocześnie, czemu nie jest wściekły, że próbowałeś urwać mu głowę gołymi rękami. Zdziwienie mija, gdy zauważasz, że karzełek zaczyna migotać i przygasać. Tam, gdzie przed chwilą siedział karzełek, siedzą teraz trzy czarodziejskie smoki. Zdając sobie sprawę, że zakpiono z ciebie, zastanawiasz się, który z nich jest prawdziwy. "
+
+msgctxt "scenario.2.object.10.51.0.event.message"
+msgid "fnv:4a225655fde1759a"
+msgstr "W momencie, gdy decydujesz się na atak, w twoich uszach rozbrzmiewa głos karzełka: \"Jesteś pewien, że to prawdziwy...?\""
+
+msgctxt "scenario.2.object.72.12.0.box.message"
+msgid "fnv:7fed454c1ae974d3"
+msgstr "W pewnym momencie przez szum wiatru przedziera się echo śmiechu z oddali. Potrząsasz głową i dochodzisz do wniosku, że to było tylko złudzenie. "
+
+msgctxt "scenario.2.object.98.72.0.box.message"
+msgid "fnv:ecc81b77b8337210"
+msgstr "Idąc przez las zbliżasz się do skrzyni. Widziałeś już takie skrzynie i wiesz, że lepiej ich nie otwierać. Jednak oddalając się od niej czujesz, że ciekawość bierze górę nad rozsądkiem. Wracasz z zamiarem otwarcia skrzyni, W momencie, gdy już niemal dotykasz ręką wieka, z lasu wyskakuje karzełek i siada na skrzyni. Nie bardzo wiedząc co zrobić z karzełkiem, którego nigdy wcześniej nie widziałeś, przyglądasz mu się chwilę. Po pewnym czasie karzełek przerywa kłopotliwe milczenie: \"Mam na imię Eryk, a ty kim jesteś?\" Przedstawiając się, próbujesz odgadnąć o co chodzi temu małemu człowieczkowi.  \"Dobrze wiem, co się tu dzieje. I dlatego chcę dać ci pewną radę... Pod żadnym pozorem nie otwieraj tej skrzyni\" powiedział karzełek stukając w bok skrzyni. A potem, zanim zdołałeś wykrztusić \"Dlaczego?\", karzełek zniknął pozostawiając obłok dymu. Znów jesteś sam na sam ze skrzynią."
+
+msgctxt "scenario.2.object.98.58.0.event.message"
+msgid "fnv:286cb1892fc80cc2"
+msgstr "Niedaleko od zamku znalazłeś leżącego na ziemi mężczyznę, który resztką sił próbował czołgać się w stronę twierdzy. Honor nie pozwolił ci odmówić mu pomocy. Odprowadzenie go do domu zajęło ci mniej więcej godzinę, więc gdy tylko sprawdziłeś, czy niczego mu nie brakuje, chciałeś ruszyć z powrotem. Lecz nim nacisnąłeś klamkę, starszy człowiek odzyskał świadomość i opowiedział ci, co się stało. On i jego kompani wpadli w zasadzkę na drodze do Redwood Tree."
+
+msgctxt "scenario.2.object.98.73.0.event.message"
+msgid "fnv:0da0f08760ea7f6a"
+msgstr "Szybko biegniesz przed siebie, aby zwiększyć dystans dzielący cię od czarodziejskiego smoka. Odwracasz głowę, by ocenić odległość od... od... od tej rzeczy. Około 50 kroków. Spojrzawszy znów przed siebie omal nie przewróciłeś się o karzełka, który niespodziewanie wyrósł na ścieżce przed Tobą. \"Mówiłem ci przecież!\" odezwał się. \"No dalej, powtórz za mną: Po żadnym pozorem nie otwierać skrzyni. Dlaczego mnie nie posłuchałeś? He he, następnym razem posłuchasz!\" zaśmiał się. I znów zniknął, nim zdążyłeś o cokolwiek zapytać, pozostawiając po sobie czterolistną koniczynkę. "
+
+msgctxt "scenario.2.object.53.68.0.box.message"
+msgid "fnv:6c563fb126cb1a2d"
+msgstr "\"Dobrze, spróbujmy jeszcze raz,\" powiedział karzełek, który tym razem zmaterializował się po lewej stronie drogi. Jego nagłe pojawienia przestały cię już dziwić. Udaje ci się nawet podtrzymywać rozmowę: \"Niech zgadnę, mam nie otwierać tej skrzyni...?\"  \"Szybko się uczysz\" odparł karzełek i znów zniknął. Potrząsasz głową, nawet nie próbując zrozumieć tego wszystkiego. W końcu twoim celem jest zabicie czarodziejskiego smoka, nie warto zawracać sobie głowy karzełkiem. "
+
+msgctxt "scenario.2.object.53.67.0.event.message"
+msgid "fnv:d96968dbea085363"
+msgstr "Znów pojawił się karzełek - potrząsa głową i śmieje się do siebie. Jego pojawianie się i znikanie już cię nie dziwi. Pytasz, co go tak bawi.  \"Celowo nie zwracasz uwagi na innych?\" pyta karzełek nie przestając się śmiać. Chcąc przerwać tę bezsensowną wymianę zdań, obojętnie przechodzisz koło niego w nadziei, że znów zniknie. Ku twemu rozczarowaniu, karzełek nie znika. Wręcz przeciwnie, wlecze się za Tobą rozwodząc się nad tym, że powinieneś go wysłuchać. Po kilku godzinach w towarzystwie gadającego karzełka dochodzisz do wniosku, że masz szczerze dość jego błazeństw. Ze złością odwracasz się, aby złapać go za głowę. Ale gdy tylko go dotykasz, karzełek znika. Zirytowany zaczynasz mamrotać pod nosem nie przerywając wędrówki. "
+
+msgctxt "scenario.2.object.85.10.0.event.message"
+msgid "fnv:dcf8b88d4f96a301"
+msgstr "Gdy zbliżasz się do garnizonu, zaskakuje cię panujący wokół spokój. Ukryty w pobliskich zaroślach obserwujesz otoczenie, aby lepiej zorientować się w sytuacji. Wreszcie bramy otwierają się, aby wypuścić dwa czarodziejskie smoki, które oddalają się i znikają ci z oczu. \"Aha\" myślisz, \"należało się tego spodziewać.\" Kierując się zdecydowanym krokiem w stronę zabudowań, twardo postanawiasz, że to najwyższy czas, by wreszcie pozbyć się tych bestii raz na zawsze. Po kilku krokach zatrzymujesz się jednak i zaczynasz zastanawiać się, gdzie podział się karzełek."
+
+msgctxt "scenario.2.object.88.7.0.event.message"
+msgid "fnv:c9a7f78d9f34bb0f"
+msgstr "Przechodząc przez bramę garnizonu zauważasz błysk nad małym wzniesieniem leżącym przed tobą. Wiesz, co to oznacza. Zastanawiasz się, czy jest inna droga prowadząca na wzgórze. Dochodzisz do wniosku, że nie ma i ruszasz wprost przed siebie. Dotarłszy na szczyt widzisz karzełka, który macha do ciebie. Mały człowieczek szybkim krokiem rusza w twoim kierunku.  \"Pomyślałem, że skoro nie chcesz mnie słuchać, nie będę się fatygował, by ostrzec cię o czarodziejskich smokach strzegących garnizonu\" powiedział.  \"I bardzo dobrze. Twoje towarzystwo popsułoby tylko zabawę.\" Tym razem straciłeś cierpliwość do karzełka.  \"Jeśli będziesz się do mnie tak odzywać, nie powiem ci, że jeden smok odleciał, a teraz wraca prowadząc tu całe stado.\" Powiedział karzełek i zniknął.  "
+
+msgctxt "scenario.2.object.84.44.0.box.message"
+msgid "fnv:3c0a4d43cb502515"
+msgstr "Podchodząc do skrzyni słyszysz w lewym uchu delikatny szept: \"Powodzenia...\" Wzruszając ramionami postanawiasz podnieść wieko."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:d805db7089eabc5f"
+msgstr "Doniesiono ci, że czarodziejskie smoki czatują na wędrowców w okolicach zachodniej granicy. Mając świadomość, że warto zdobyć trochę praktyki przed spotkaniem z błękitnym smokiem, decydujesz się pomóc mieszkańcom Brakady w pozbyciu się tych bestii. Jeśli czarodziejskie smoki nie zostaną przepędzone w ciągu sześciu miesięcy, zniszczą wszystkie wioski na wybrzeżu. "
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7f3682ab705230e4"
+msgstr "W drodze spotykasz starszą kobietę, która twierdzi, że potrafi przepowiadać przyszłość. Nie chcąc robić staruszce przykrości, dajesz jej kilka monet i wyciągasz dłoń, by mogła ci powróżyć. "
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:409d0a81006eabaa"
+msgstr "Wróżba staruszki jest dość zaskakująca: \"Naszyjnik Boskiej Mocy w niedługim czasie będzie ci bardzo pomocny.\" Obserwując, jak kobieta odchodzi z nieodgadnionym uśmiechem na twarzy, czujesz, że zasłużyła na zapłatę."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:776d09af9507d580"
+msgstr "Niegdyś Amulet Życia służył do utrzymywania w ryzach złych mocy. Niestety przepadł jakiś czas temu. Prawdopodobnie padł łupem złodziei. Powiadają, że ten kto zwróci amulet prawowitemu właścicielowi, otrzyma wielką nagrodę. "
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85edbe3946c88d68"
+msgstr "Błękitne smoki "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:fc669dc1af051b71"
+msgstr "Zyskasz wieczną sławę jeśli uda ci się pokonać wielkie błękitne smoki w ciągu sześciu miesięcy. Gdy już ujarzmisz te prastare bestie, udowodnisz, że jesteś nadzwyczajnym pogromcą smoków. Śmierć Dracona oznacza klęskę i przylepinie mu etykietki głupawego wyrostka."
+
+msgctxt "scenario.3.object.99.88.0.sign.text"
+msgid "fnv:cca93ec247fb8d8f"
+msgstr "Strzeż się smoczych śladów."
+
+msgctxt "scenario.3.object.38.0.0.event.message"
+msgid "fnv:b4abc5e74e401aa0"
+msgstr "Mijając kamienie meduzy uświadamiasz sobie, że za nimi drzemią żywe stworzenia czyhające na naiwnych wędrowców. "
+
+msgctxt "scenario.3.object.84.81.0.event.message"
+msgid "fnv:ce41d758d199b399"
+msgstr "Gdy zdajesz sobie sprawę, że nieprędko - jeśli w ogóle - postawisz stopy na ojczystej ziemi, zamykasz oczy i modlisz się. "
+
+msgctxt "scenario.3.object.23.71.0.event.message"
+msgid "fnv:fe00db5550e95b85"
+msgstr "Po skończonej walce bez tchu opadasz na ziemię. W twojej głowie rodzi się myśl: \"Będzie znacznie trudniej, niż przewidywałem.\" "
+
+msgctxt "scenario.3.object.89.2.0.event.message"
+msgid "fnv:8baca4195b5b623f"
+msgstr "To była najdłuższa podróż. A teraz prawie dobiega końca. Ostatni krok na drodze twego przeznaczenia to spotkanie z błękitnym smokiem. Uśmiechając się do siebie podążasz naprzód, ku zwycięstwu, na które tak długo czekałeś."
+
+msgctxt "scenario.3.object.26.11.0.event.message"
+msgid "fnv:cac96a36a3156064"
+msgstr "Po kilku dniach górskich wędrówek twoje oddziały zaczynają odczuwać zmęczenie. Stoczyliście wiele bitew, wielu żołnierzy zginęło. Do tej pory jednak nikt nie upadał na duchu. Teraz morale zaczęło spadać. Żołnierze mogą nie wytrzymać kolejnej bitwy. Jednak po odpoczynku zgadzają się ruszyć dalej. "
+
+msgctxt "scenario.3.object.41.33.0.event.message"
+msgid "fnv:2636ad2600e824f5"
+msgstr "Dotarliście już tak daleko. Spadające ostatnio morale zyskało silne oparcie. Na ziemi leżą ciemnoniebieskie łuski pokryte krwią. \"Jeśli można zranić tego smoka, można też go zabić\" myślisz wiedząc, że pozostali myślą tak samo. "
+
+msgctxt "scenario.3.object.87.32.0.event.message"
+msgid "fnv:ff4d1a2f6c26759b"
+msgstr "Żołnierze rozbili łuski i podzielili je między siebie. Noszą je teraz jako talizmany na zbrojach. Wszyscy są wciąż przerażeni, ale świadomość, że można zabić coś, co do tej pory uważano za niepokonane, podnosi ich na duchu. "
+
+msgctxt "scenario.3.object.104.4.0.monster.message"
+msgid "fnv:615b41e034edd1a5"
+msgstr "Jesteśmy ostatnimi strażnikami naszego pana. Nie pozwolimy ci przejść dalej."
+
+msgctxt "scenario.3.object.11.32.0.sign.text"
+msgid "fnv:259bab2eb09bd317"
+msgstr "Próbuj dalej, zorientujesz się, gdy dotrzesz na miejsce."
+
+msgctxt "scenario.3.object.107.3.0.monster.message"
+msgid "fnv:09b28fedc73f64c0"
+msgstr "Już od jakiegoś czasu cię obserwuję. Przekonaj się, ile naprawdę jesteś wart..."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:818f82b92a2b78d9"
+msgstr "\"Nadszedł czas\" powtarzasz sobie przygotowując się do dalekiej podróży. Od dawna czekałeś na ten moment. Zebrawszy całą potrzebną w tej wyprawie odwagę, możesz wyruszyć na spotkanie z ostatnim wyzwaniem, które udowodni, że jesteś najlepszym pogromcą smoków... przed tobą spotkanie z błękitnym smokiem."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:cfe2eafa5a922c19"
+msgstr "W czasie wędrówki nasuwa ci się myśl, że miasta położone u podnóża gór są bardzo prymitywne. Nie ma tu nawet gildii magów.  Zdajesz sobie sprawę, że musisz rozważnie korzystać ze swej magii, gdyż nie ma tu możliwości uzupełnienia zasobów many. "
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:0bcdf989afd7e705"
+msgstr "Kryształowe smoki "
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:deaa84e6379bbf2b"
+msgstr "Musisz zabić kryształowego smoka. Jeśli nie zrobisz tego w ciągu 2 miesięcy, nie zostaniesz pogromcą smoków. Dracon, jego umiejętności, zaklęcia, doświadczenie, oddziały oraz Pierścień Dyplomaty przejdą do następnego scenariusza. Dracon może osiągnąć 8 poziom doświadczenia."
+
+msgctxt "scenario.4.town.16.3.0.name"
+msgid "fnv:e72b69a4374bd5f3"
+msgstr "Camp Dracon "
+
+msgctxt "scenario.4.object.65.57.0.event.message"
+msgid "fnv:f8dbf3872b856b3f"
+msgstr "Podążając w kierunku Czarnego Rynku natrafiasz na mały obóz. Podchodząc zauważasz, że odpoczywający tu ludzie nie są przyjaźnie nastawieni. Zbyt późno zdajesz sobie sprawę, że nie jesteś mile widziany nawet poza granicami obozu i wpadasz w pułapkę. Aby uniknąć walki, wykupujesz się z niewoli."
+
+msgctxt "scenario.4.object.7.48.0.sign.text"
+msgid "fnv:b0ee207faa335bea"
+msgstr "Nie wszystkie teleporty prowadzą do miejsca, którego szukasz."
+
+msgctxt "scenario.4.object.57.11.0.event.message"
+msgid "fnv:6ed44be506266e16"
+msgstr "Zbliżając się do polany odkrywasz, że krzyżuje się tu kilka dróg. Nie wiedząc, która z nich jest właściwa, postanawiasz zdać się na los - pójdziesz drogą, którą wskaże rozkręcona butelka."
+
+msgctxt "scenario.4.object.6.15.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Na ziemi leżą małe okruchy czerwonego kryształu. Wiesz, co to oznacza - kryształowe smoki nie były zadowolone, ponieważ ich sługi nie potrafiły cię powstrzymać. Uśmiechasz się z wyższością. \"Jestem gotów...\" powtarzasz w myślach."
+
+msgctxt "scenario.4.object.59.61.0.event.message"
+msgid "fnv:6e081406a9219495"
+msgstr "Przed tobą pojawił się kryształowy smok. \"Matka będzie zadowolona\" - myślisz rozpoczynając atak. "
+
+msgctxt "scenario.4.object.25.5.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Na ziemi leżą małe okruchy czerwonego kryształu. Wiesz, co to oznacza - kryształowe smoki nie były zadowolone, ponieważ ich sługi nie potrafiły cię powstrzymać. Uśmiechasz się z wyższością. \"Jestem gotów...\" powtarzasz w myślach."
+
+msgctxt "scenario.4.object.11.5.0.sign.text"
+msgid "fnv:b8e46db06a238281"
+msgstr "Chciwość to jeden z siedmiu posłańców śmierci."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:78fae9d658fd4e64"
+msgstr "Siedząc rankiem przy ognisku przypominasz sobie słowa matki: \"Jeśli się zgubisz, połóż prawą lub lewą rękę na ścianie i idź wzdłuż niej, dopóki nie odnajdziesz swego przeznaczenia.\""
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:9fe54f412dcd695c"
+msgstr "Odkąd sięgasz pamięcią, twoja matka szkoli pogromców smoków. Teraz nadszedł czas, by zajęła się szkoleniem swego jedynego syna. Matka zna cię jak nikt inny i wie, jak jesteś przebiegły. Dlatego też nie może przeprowadzić zwykłego testu. Mniej więcej 30 lat temu twoja matka uczestniczyła w Festiwalu Życia. Było to dla niej inspiracją. Zdobyła czerwony kryształ i skupiając swe myśli stworzyła golema - kryształowego smoka. Następnie wypuściła go wolno do niewielkiej kotliny.  Pamiętaj, że posiadłeś umiejętność szkolenia kapłanów i magów na zaklinaczy. Kontrolujesz też małą wioskę. Twoim zadaniem jest zabicie kryształowego smoka przy pomocy powierzonych ci oddziałów, w ten sposób udowodnisz swej matce, że jesteś gotów, by zostać prawdziwym pogromcą smoków. To trudne zadanie, więc bądź ostrożny. "
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:8432d03a45830a7a"
+msgstr "Ostatniej nocy przyszła ci do głowy pewna myśl. Nie mogąc spać, postanowiłeś się przejść. Spacerując przypomniałeś sobie ostatnią radę mamy. Powiedziała, że Pierścień Dyplomaty oświetli twoją przyszłość."

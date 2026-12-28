@@ -6,8 +6,6 @@
 //
 // A selection of -2 hides every selector.
 
-#include "va.h"
-
 #include <stdio.h>
 
 #include "strip.h"
@@ -20,9 +18,9 @@
 #include "window.h"
 #include "winmgr.h"
 
-strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
-             long new_owner, hero* new_hero, armyGroup* groupToDraw,
-             int firstId, bool update, heroWindow* inWin)
+strip::strip(i32 inX, i32 inY, i32 inPos, i32 newIcons, i32 newIconFrame,
+             i32 new_owner, hero* new_hero, armyGroup* groupToDraw,
+             i32 firstId, bool update, heroWindow* inWin)
 {
     m_current = -2;
     m_x = inX;
@@ -51,7 +49,7 @@ void strip::Draw(TCreatureType divide_creature)
 // empty destinations. Otherwise highlight the current selection.
 void strip::DrawIcons(bool update, TCreatureType divide_creature)
 {
-    int i;
+    i32 i;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
@@ -62,7 +60,7 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
         } else {
             TCreatureType type = m_group->armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
-                DrawMonster(i, type + 2);
+                DrawMonster(i, type + CREATURE_PORTRAIT_FIRST_FRAME);
                 sprintf(gText, "%d", m_group->numTroops[i]);
                 DrawNumber(i);
                 if (divide_creature == type && i != m_current)
@@ -77,24 +75,24 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
     if (divide_creature == eCreatureNone && m_current > -2)
         DrawSelector(m_current + 1);
     if (update)
-        m_win->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        m_win->DrawWindow(false);
 }
 
-void strip::DrawNumber(int i)
+void strip::DrawNumber(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID
                              : i + STRIP_BOTTOM_NUMBER_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     m_win->BroadcastMessage(msg);
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
     m_win->BroadcastMessage(msg);
 }
 
-void strip::DrawOwner(int frame)
+void strip::DrawOwner(i32 frame)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -121,7 +119,7 @@ void strip::DrawOwner(int frame)
         } else {
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             msg.codeX = widget::WIDGET_SET_IMAGE;
-            msg.extra = reinterpret_cast<int>(akHeroTraits[frame].m_large_portrait_name);
+            msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
             m_win->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -144,7 +142,7 @@ void strip::DrawOwner(int frame)
         m_win->BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_IMAGE;
-        msg.extra = reinterpret_cast<int>(akHeroTraits[frame].m_large_portrait_name);
+        msg.extra = reinterpret_cast<intptr_t>(akHeroTraits[frame].m_large_portrait_name);
         m_win->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
@@ -156,7 +154,7 @@ void strip::DrawOwner(int frame)
     m_win->BroadcastMessage(msg);
 }
 
-void strip::DrawMonster(int i, int frame)
+void strip::DrawMonster(i32 i, i32 frame)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -184,7 +182,7 @@ void strip::DrawMonster(int i, int frame)
     m_win->BroadcastMessage(msg);
 }
 
-void strip::DrawSelector(int i)
+void strip::DrawSelector(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;

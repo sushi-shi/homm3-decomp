@@ -1,0 +1,89 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: twins.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:489d6c261a9af5a0"
+msgstr "Les Jumelles"
+
+msgctxt "map.description"
+msgid "fnv:c04d8fc7bc419f24"
+msgstr "Le fils du roi a choisi sa future épouse. Le mariage doit avoir lieu dans six mois et toute la population se réjouit à l'avance de l'événement. Enfin, presque tout le monde."
+
+msgctxt "object.20.21.0.event.message"
+msgid "fnv:379aaccc947cace5"
+msgstr ""
+"Vous arrivez sur une terre qui semble enchantée. Les gardes ne semblent pas ravis de votre visite. \"Quel est cet endroit?\", leur demandez-vous. Ils vous lancent un regard glacial. Vous sentez que cette relation ne va pas vous mener loin.\n"
+
+msgctxt "object.10.3.0.sign.text"
+msgid "fnv:5560bd7e05599c27"
+msgstr ""
+"Attention à l'Est.\n"
+
+msgctxt "object.28.12.0.event.message"
+msgid "fnv:dc78ccdead10ea56"
+msgstr ""
+"Vous remarquez un morceau de corde qui part du sol et disparaît dans les arbres. Vous passez par dessus la corde avec beaucoup de prudence. L'un de vos hommes, tiraillé par la faim, remarque une pomme attachée au bout de la corde et tend la main. Vous hurlez \n"
+"\"NON C'EST UN PIEGE!\""
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:5dab77f65e3afc07"
+msgstr "Vous pouvez voir une femme dans la clairière, qui prend le soleil. Elle s'approche de vous pratiquement dénudée. Ne souhaitant pas la mettre dans l'embarras, vous retirez votre heaume et vous vous présentez à la dame. Elle vous regarde et s'enfuit pour aller se couvrir. Vous remarquez qu'elle a abandonné toutes ses affaires derrière elle."
+
+msgctxt "object.1.24.0.event.message"
+msgid "fnv:a70344a403a6f461"
+msgstr "Une embuscade! Un groupe de Maraudeurs vous charge."
+
+msgctxt "object.10.27.0.event.message"
+msgid "fnv:c20059fa4e35b652"
+msgstr "Une de vos sentinelles a aperçu un homme qui abat des arbres sur vos terres. Vos gardes se lancent à l'attaque. En abandonnant toutes ses affaires, il parvient à s'enfuir."
+
+msgctxt "town.8.25.0.event.1.message"
+msgid "fnv:0ef00914d22c3380"
+msgstr ""
+"Vous recevez un message du roi concernant votre relation avec son fils. Il dit: \n"
+"\"Bien que mon fils se soit entiché de votre soeur au fil des ans, j'en suis venu à la conclusion que c'est vous qu'il devait épouser et non pas elle. Je pense en effet que vous êtes plus à même de régner à ses côtés. Comprenez que je le souhaite pour le bonheur de mon royaume et celui de mon fils. Le mariage doit se tenir dans six mois. J'espère que vous accueillerez ce message comme il convient et que vous accepterez de satisfaire ma volonté.\"\n"
+"Vous restez là, relisant la lettre sans en croire vos yeux. C'est une grande occasion!"
+
+msgctxt "town.8.25.0.event.2.message"
+msgid "fnv:3b4065729b878031"
+msgstr "Vous vous préparez pour le grand jour. Une de vos femmes de chambre vous demande comment votre soeur va prendre cette nouvelle. Vous savez qu'elle va avoir le coeur brisé. Dans le même temps, vous vous sentez rassurée : elle a toujours été capricieuse. Vous vous inquiétez tout de même car c'est le type de personne capable de ruiner un mariage si elle n'est pas la mariée."
+
+msgctxt "town.8.25.0.event.3.message"
+msgid "fnv:e0f2069a90787ab2"
+msgstr "Vous envoyez un messager demander un rendez-vous à votre soeur, en espérant qu'elle ne prendra pas trop mal la nouvelle. Le messager hésite un instant avant de prendre la lettre et de partir la porter."
+
+msgctxt "town.8.25.0.event.4.message"
+msgid "fnv:6aeaf883c60db1eb"
+msgstr ""
+"Le messager revient avec une réponse qu'il vous lit tout haut :\n"
+"\"Il est à moi! Tu ne l'épouseras pas. Il est à moi! Souviens-toi bien, ma chère soeur, que personne ne peut nous différencier. Te souviens-tu comme il nous était facile de nous faire passer l'une pour l'autre dans notre jeunesse?\"\n"
+"Elle est devenue folle, vous n'en doutez plus. Elle va probablement tenter de vous tuer et de prendre votre place. Vous donnez l'ordre de renforcer l'armée de la ville et de ne laisser entrer personne sans que vous en ayez donné l'ordre."
+
+msgctxt "town.8.25.0.event.5.message"
+msgid "fnv:5f3dd2501dad3e3e"
+msgstr "Le grand jour est arrivé. Vous voilà dans votre magnifique robe de mariée. Les serviteurs du roi viennent vous escorter jusqu'à l'autel. Par sa jalousie, votre soeur a tenté de ruiner ce grand événement. Elle a échoué. A cause de sa tentative d'assassinat contre vous, elle sera arrêtée et emprisonnée. Vous et le prince pourrez vivre heureux et avoir beaucoup d'enfants."
+
+msgctxt "object.22.26.1.event.message"
+msgid "fnv:e28a0a945abe4c81"
+msgstr "Alors que vous inspectez vos terres, vous découvrez une grotte dans l'une des montagnes que vous décidez d'explorer. Vous y découvrez des lambeaux de chair mutilée. Alors que vous sortez de la grotte en courant, vous trébuchez sur quelque chose."
+
+msgctxt "town.29.23.1.event.1.message"
+msgid "fnv:a7f0f9486d218850"
+msgstr ""
+"Vous venez de recevoir un message du Roi concernant votre relation avec son fils. Il dit : \n"
+"\"Bien que mon fils se soit amouraché de vous au fil des ans, j'en suis venu à la conclusion qu'il devait épouser votre jumelle. Je pense qu'elle saura mieux l'assister dans sa tâche de monarque. Comprenez que j'agis pour le bonheur de mon royaume,\n"
+"Le Roi\"\n"
+"Quel outrage! Vous déchirez la lettre en petits morceaux et entreprenez de détruire tout le mobilier de vos quartiers. C'est alors qu'il vous vient une idée... Personne ne peut vous différencier de votre soeur. Et si vous preniez sa place?\n"
+"Vous riez. Vous vous regardez dans le miroir et repartez d'un éclat de rire."
+
+msgctxt "town.29.23.1.event.2.message"
+msgid "fnv:13fdd09a68594d15"
+msgstr "Votre soeur se marie aujourd'hui. Vos tentatives d'assassinat ont échoué. Le roi a eu connaissance de vos plans et envoie ses gardes vous arrêter. Vous allez passer le reste de votre vie en prison, à cause de votre jalousie..."
+
+msgctxt "event.1.message"
+msgid "fnv:365228ca6f0aee88"
+msgstr "L'annonce a été faite. Le fils du roi a choisi sa future épouse. On prépare fiévreusement ce grand événement. Toute la population se réjouit à l'avance de l'événement. Enfin, presque tout le monde."

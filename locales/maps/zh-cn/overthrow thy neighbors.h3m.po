@@ -1,0 +1,178 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: overthrow thy neighbors.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:9276e88b7feed865"
+msgstr "邻里之战"
+
+msgctxt "map.description"
+msgid "fnv:9749cec6f2bb6c8b"
+msgstr "好国家，坏国家，还有拥挤不堪的国家。"
+
+msgctxt "rumour.1"
+msgid "fnv:a96c11396c78947c"
+msgstr "在北方高地的森林里有许多珍贵的古物。"
+
+msgctxt "rumour.2"
+msgid "fnv:9cfff58761453b49"
+msgstr "很多侦探说在沙漠里有一座荒芜人烟的城镇，也有一些人说那里有龙守护着。"
+
+msgctxt "object.8.35.0.sign.text"
+msgid "fnv:18175e3b87eb7b6c"
+msgstr "长发畸形的人不能使用。"
+
+msgctxt "object.71.71.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "你心中猜疑：这一大堆钱财是谁的？但不管怎样，你要得到它吗？"
+
+msgctxt "object.65.61.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "你心中猜疑：这一大堆钱财是谁的？但不管怎样，你要得到它吗？"
+
+msgctxt "object.69.1.0.bottle.text"
+msgid "fnv:a3782eb0b5d10b99"
+msgstr "很久以前，人们总是在路边留下财宝。"
+
+msgctxt "town.6.21.0.event.1.message"
+msgid "fnv:524442ed00cfe3f9"
+msgstr "又是一个大热天。在这个不毛之地的中部建立一个城堡是谁的主意？在这个沙漠的海洋里至少还有二天的旅程。大部分的资源只要步行一天就能看到。有人告诉你牧师们和魔鬼为了抢夺这里的资源将会有一场大战。"
+
+msgctxt "town.6.21.0.event.2.message"
+msgid "fnv:a096c708ceaaa50c"
+msgstr "你必须立刻行动。不可想象一旦丢失矿场后会发生什么情况。你应为征程做好准备并且要为战斗制定计划。"
+
+msgctxt "town.6.21.0.event.3.message"
+msgid "fnv:0077ca5bb93813c6"
+msgstr "对于你方城市的人口普查已经完成，从数据上看，在过去的几年里人口增长迅速。然而，目前整个城市已经拥挤不堪。你与你的参谋就此进行了探讨，结论是必须再造一座城市。现在，有几种方案可供选择。"
+
+msgctxt "town.6.21.0.event.4.message"
+msgid "fnv:0b765ea2f48a5466"
+msgstr "第一种选择： 与在西部牧师城堡的那些祭司结盟。第二种选择：与地狱城的怪物结盟。第三种选择：打败他们，并攻占他们的城市。您的参谋正站在那里，等待你的指示。"
+
+msgctxt "town.6.21.0.event.5.message"
+msgid "fnv:dc7b13ae8cad3ef9"
+msgstr "“就是这样”，您喃喃自语，“现在正是打败他们的最佳时刻了”。"
+
+msgctxt "town.6.21.0.event.6.message"
+msgid "fnv:e1d535d13e5e7829"
+msgstr "侦探报告说在沙漠里有一个被人废弃的城镇。但还是有龙守卫在那里。打败它们的活，你就可以永久的解决人口问题。"
+
+msgctxt "town.56.25.0.event.1.message"
+msgid "fnv:49cfd5ea8abc4904"
+msgstr "事情进行得很顺利。你的影响几乎已经扩展到全国各地。你用非凡的才能教育国民和平相处，保持这个生存环境，不要让这片土地荒废，使之成为一个理想的生存之地。"
+
+msgctxt "town.56.25.0.event.2.message"
+msgid "fnv:8185eebac1be66a6"
+msgstr "在你的国家一切都很美好，妙不可言。可是，地狱城的怪物拒绝承认你，阻碍你实现理想，对于你要建立的完美国度是一个极大的威胁。"
+
+msgctxt "town.56.25.0.event.3.message"
+msgid "fnv:073b975f4d84da46"
+msgstr "于是你决定给地狱城主写封信，警告他若不臣服的话你将要采取行动。你派出了使者，希望找到一种调停的方式。"
+
+msgctxt "town.56.25.0.event.4.message"
+msgid "fnv:7f2df1ae85786744"
+msgstr "你的参谋告诉你许多矿场已经被敌人所占领。你意识到事态的严重性。你立刻派兵去尽可能多的占领矿场。"
+
+msgctxt "town.56.25.0.event.5.message"
+msgid "fnv:6151a6eeb94633f6"
+msgstr "从敌人那儿收到回信。那个可耻的禽兽将使者的头挂在长矛尖上送了回来，死者的头发上系着一块沾满了血迹的皮革，上面只有三个字母：W-A-R（战争）。"
+
+msgctxt "town.56.25.0.event.6.message"
+msgid "fnv:ae1b463b17fd846b"
+msgstr "甚至还有更卑鄙的事，他派了一个画家去画下死者家属的痛苦的神情。整个城市沉浸在悲哀之中，哀悼了三天。"
+
+msgctxt "town.56.25.0.event.7.message"
+msgid "fnv:10ddf8cf7988edad"
+msgstr "城里人决定合起双手祷告，祈求有一个办法来帮助在地狱城的人。他们认为在地狱城几乎没有了希望。你命令参谋派去一个牧师并送上十二朵玫瑰，对他们进行抚慰。"
+
+msgctxt "town.56.25.0.event.8.message"
+msgid "fnv:53a9c7ee4ef51101"
+msgstr "你的参谋告诉你那个牧师从地狱城逃跑了，一边走一边痛苦的挖着自己的眼睛，声称自己看到了不可想象的暴行。你自言自语说，“真奇怪他能坚持那么久。”"
+
+msgctxt "object.40.11.0.sign.text"
+msgid "fnv:b3b17e8ee73dda1e"
+msgstr "这一边的草地通常比那一边绿。"
+
+msgctxt "town.64.50.0.event.1.message"
+msgid "fnv:3c19c6e74f819578"
+msgstr "在地狱城里的又一个阴暗天。你----国王，刚刚又收到从西方的城市传来的威胁函。你把这些威胁要颠覆你的城市的信拿到这里，堆起来是相当厚的一叠。"
+
+msgctxt "town.64.50.0.event.2.message"
+msgid "fnv:7e53dde8f86056c1"
+msgstr "你很快决定把这些信烧掉。你的仆人阻止你在书桌边烧信，劝你将之扔进火堆。正当你将信投进火堆时，今天的这封信引起了你的注意。于是你又重读起来。"
+
+msgctxt "town.64.50.0.event.3.message"
+msgid "fnv:706cd3e1247bb44d"
+msgstr "当你读着来信时你明白他们是多么的危险。信中说到他们在沿路烧毁你的城镇。信中没有说到他们什么时候会到这里，但是信中却说“你不要抱什么希望”。你愤怒地把信扔进了火里。"
+
+msgctxt "town.64.50.0.event.4.message"
+msgid "fnv:d629c3a2938a1422"
+msgstr "你告诉手下给他们一些永远忘不了的东西作为答复。你集中思想考虑战争事宜。一个参谋提醒你，如果能够控制所有的矿场，敌人在短时间内就会用光他们的资源。真是一个绝妙的主意。"
+
+msgctxt "town.64.50.0.event.5.message"
+msgid "fnv:61345e4ed1312afc"
+msgstr "敌人收到你的答复--那个使者的头。你有幸拖延了不少时间，敌人却不幸少了一个使者。"
+
+msgctxt "town.64.50.0.event.6.message"
+msgid "fnv:6628026730e0b35b"
+msgstr "不管怎么说，你来这里只是为了杀戮。“杀光他们！”你高叫着。“把他们全杀掉，占据他们的住处，抢夺他们的矿场！”你停一下又说“先干哪样都可以。”"
+
+msgctxt "town.64.50.0.event.7.message"
+msgid "fnv:9c0b93448ee7cc3c"
+msgstr "你派了一个画家去画下对方使者家属的痛苦表情。他带了一幅漂亮的油画回来，现在就挂在你的书房里。"
+
+msgctxt "town.64.50.0.event.8.message"
+msgid "fnv:196f4c6715e829ce"
+msgstr "由于你的可怕行为，敌军聚集起来向神祈祷，并得出结论你已经发狂。他们送来一束玫瑰和一个牧师，说要帮助你度过现在的非常时期。"
+
+msgctxt "town.64.50.0.event.9.message"
+msgid "fnv:7c05ca91858f55e4"
+msgstr "牧师一边逃跑一边痛苦的挖着自己的眼睛，声称自己看到了不可想象的暴行。你喃喃自语：“如果我的头发上有跳蚤，该是将它们清除出去的时候了。”"
+
+msgctxt "object.63.51.0.sign.text"
+msgid "fnv:10ae22488aca35cb"
+msgstr "祝你快乐！"
+
+msgctxt "object.12.40.0.sign.text"
+msgid "fnv:5e679186c737adca"
+msgstr "请不要读"
+
+msgctxt "object.28.23.0.bottle.text"
+msgid "fnv:26b2978e19b114d8"
+msgstr "我的美人躺在海上......"
+
+msgctxt "object.21.54.0.event.message"
+msgid "fnv:fe750e35de91e1df"
+msgstr "你简直不相信你的侦察员，但他们是对的......四条龙守卫着一个荒芜的城堡。你真希望自己会屠龙术。等一下，前面的路上那本卷着的是什么书？"
+
+msgctxt "object.22.53.0.scroll.message"
+msgid "fnv:a56bb9a9a6d286ff"
+msgstr "运气太好了！这是一本有关屠龙术的书！把它丢在这里的人应该不介意你借用吧......把它捡起来吗？"
+
+msgctxt "object.12.54.1.event.message"
+msgid "fnv:b2cff0894c7a16ab"
+msgstr "你现在所在的地方似乎人迹罕至。你很快地向四周看了一下。周围很安静。在空气中弥漫着一股发霉的气味。当你看到地上的骷髅时，你的心猛地一沉。"
+
+msgctxt "object.13.56.1.sign.text"
+msgid "fnv:f71fb438d7a9eb12"
+msgstr "别想活着逃跑。"
+
+msgctxt "object.12.57.1.monster.message"
+msgid "fnv:6c75ac187aafdbc4"
+msgstr "“似乎我在这里已经几星期了。我曾经以为我会死在这里。现在有三条路可供选择。其中一条路的尽头有找到神器的线索。如果选择正确，你就能得到线索。否则的话...你所要碰到的困难很难用语言来描述。"
+
+msgctxt "object.24.46.1.sign.text"
+msgid "fnv:baee4e50b3db4daa"
+msgstr "再走下去你将必死无疑。"
+
+msgctxt "object.15.44.1.sign.text"
+msgid "fnv:6196a131c75c1efd"
+msgstr "愿上帝保佑继续往下走的人。"
+
+msgctxt "object.27.53.1.sign.text"
+msgid "fnv:cf0d39e98675ead0"
+msgstr "现在快回去！"

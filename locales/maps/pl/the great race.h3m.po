@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the great race.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:09817ef2f591d326"
+msgstr "Wielki wyścig"
+
+msgctxt "map.description"
+msgid "fnv:50ef21cbdbf7ea9d"
+msgstr "Z powodu straszliwej przepowiedni, ojciec księżniczki odwołał jej ślub z pewnym szlachcicem. Wieści o proroctwie pochodzą od złego władcy, który również pożąda ręki jego córki... Przerażony ojciec zamknął dziewczynę w jakiejś wieży. Ciekawe czy dobry szlachcic zdoła ją uratować?"
+
+msgctxt "rumour.1"
+msgid "fnv:e8154ae4bd9dec65"
+msgstr "Aby zająć miasto, bohater musi odwiedzić wszystkich jasnowidzów."
+
+msgctxt "object.26.46.0.guard.proposal"
+msgid "fnv:c52f975b9eca6497"
+msgstr "Strażnicy pobierają myto od wszystkich podróżnych. Przepuszczą cię, jeśli  zapłacisz im 25000 sztuk złota."
+
+msgctxt "event.1.message"
+msgid "fnv:aa4cadca7f3393c2"
+msgstr ""
+"Szlachcic z wielkiego rodu zaręczył się z piękną księżniczką, którą głęboko pokochał. Niestety, zły władca, który również pożądał ręki księżniczki, podjął desperackie kroki, by zapobiec ślubowi. Podrzucił jej ojcu straszliwą (choć nieprawdziwą) przepowiednię: Gdyby ślub odbył się zgodnie z planem, księżniczka urodziłaby dziecko, które wyrosłoby na potężnego wodza i zniszczyłoby wszystkie królestwa tej krainy.\n"
+"\n"
+"\n"
+"Jednak plan złego władcy, którego celem było zdobycie księżniczki, zawiódł. Przerażony ojciec zamknął dziewczynę w najwyższej wieży, ogłaszając, że księżniczka na zawsze pozostanie niezamężna i bezdzietna. Pomimo błagań i perswazji, zarówno ze strony dobrego szlachcica, jak i złego władcy, ojciec nie chce odstąpić od swej decyzji - tak bardzo obawia się spełnienia przepowiedni.\n"
+"\n"
+"Teraz obaj kandydaci postanawiają uratować księżniczkę z rąk prawego, lecz oszukanego ojca. Niestety, misja szlachcica jest podwójnie trudna, jako że zły władca sprzymierzył się ze złym czarnoksiężnikiem z pobliskiego miasta. Czarnoksiężnik, w zamian za królestwo ojca, zgodził się rzucić zaklęcie, które sprawi, że księżniczka pokocha złego władcę.\n"
+"\n"
+"Rozpoczyna się więc wyścig o zajęcie miasta ojca panny młodej i uratowanie (lub zgubę) księżniczki."
+
+msgctxt "event.2.message"
+msgid "fnv:260e58835992fd6c"
+msgstr "Posłaniec przynosi ci wiadomość od zaufanych doradców. List brzmi: \"Mój panie, doszły do nas wieści o jasnowidzach rozproszonych po całej krainie. Aby ocalić swą ukochaną, musisz wykonać wszystkie zlecone przez nich zadania.\""

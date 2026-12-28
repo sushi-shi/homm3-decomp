@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:29e97a21a88a4493"
+msgstr "Odwrót mnichów"
+
+msgctxt "map.description"
+msgid "fnv:28ba5da0c1b7ad60"
+msgstr "Mnisi, którzy przez wiele lat władali tą częścią świata, zostali w końcu wyparci z powrotem na swoje ojczyste wyspy. Jako jeden z władców oswobodzonych dzięki ich odwrotowi wierzysz, że musisz teraz zjednoczyć wszystkie prowincje pod swoją władzą."
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "Właśnie wchodzisz do Doliny Koniczyny. "
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "Właśnie wchodzisz do Doliny Mgieł."
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "Właśnie wchodzisz do Doliny Gliny."
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Mnisi patrzą na ciebie złowrogo zza umocnień."
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Mnisi patrzą na ciebie złowrogo zza umocnień."
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Mnisi patrzą na ciebie złowrogo zza umocnień."
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "Zabrania się żywym przebywać w tych murach dłużej niż godzinę."
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nie pozwolimy ci zakłócać spokoju zmarłych!"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nie pozwolimy ci zakłócać spokoju zmarłych!"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nie pozwolimy ci zakłócać spokoju zmarłych!"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "Stąpaj lekko, jako że zmarli nie lubią, gdy zakłóca się ich spokój."
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "Niech zmarli spoczywają w pokoju. Nieupoważnionym wstęp wzbroniony."
+
+msgctxt "event.1.message"
+msgid "fnv:1f832fe9261119c1"
+msgstr "Gdy przystępujesz do podbijania okolicy, dochodzą cię plotki, że mnisi, którzy władali do tej pory tą krainą, nadal ukrywają się gdzieś na swych ojczystych wyspach. Gdyby udało ci się dotrzeć do tego rejonu i zagarnąć złoto oraz wszystkie przedmioty, które mnisi gromadzili przez całe lata, stanowiłoby to wielką pomoc w walce z rywalami."
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "Zwiadowcy donoszą, że mnisi strzegą podziemnych grobowców. To by wyjaśniało, dlaczego się wycofali. Przy okazji twoje oczy rozjaśniają się na myśl o tych wszystkich surowcach i przedmiotach, które mogą być tam ukryte."
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "Od spotkanego przypadkiem chłopa dowiadujesz się, że w Dolinie Koniczyny ukryte są wielkie skarby. On nie mógł się do nich dostać z powodu mnisich straży."
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "Podróżnicy opowiadają ci o Dolinie Mgieł oraz bogactwie i przedmiotach, ukrytych wśród kłębów mgły. Niestety, mnisi pilnują tych skarbów, więc dobranie się do nich może stanowić pewien problem."
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "Na pobliskiej wyspie, gdzie znajduje się Dolina Gliny, natrafiasz na jakąś książkę. Dzieło opowiada o bogactwach flory i fauny, a także o innych skarbach występujących w tym rejonie. Niestety, tak jak w przypadku pozostałych dolin, strzegą ich silne oddziały mnichów."

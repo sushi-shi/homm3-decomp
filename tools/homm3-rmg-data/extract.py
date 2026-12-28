@@ -1,7 +1,7 @@
 """Expand build-host exporter inputs from ordinary game translation units.
 
 Clang selects definitions and expression boundaries using the game project's
-Windows profiles (src/Game/CMakeLists.txt, read by game_profile.py). The host
+shared C++17 profile (cmake/game.cmake, read by game_profile.py). The host
 compiler evaluates their initializer expressions; this tool does not implement
 C++ arithmetic, layout, preprocessing or constructor execution. Only explicit
 template directives are text-matched, never game declarations.
@@ -88,7 +88,6 @@ class Sources:
                 *self.profiles.for_source(path), '-ferror-limit=0'],
                 options=cx.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
             errors = [d for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
-            # VC6 permits constructs Clang rejects in unrelated function bodies.
             # Header/file-scope errors invalidate the TU; an erroneous body must
             # never supply an extracted declaration or recipe.
             bad = error_bodies(tu, path, errors) if errors else set()
@@ -415,7 +414,7 @@ def expand(template, sources):
 def main():
     template, output = map(Path, sys.argv[1:])
     from game_profile import Profiles
-    profiles = Profiles(ROOT, output.parent / 'msvc-include')
+    profiles = Profiles(ROOT)
     sources = Sources(ROOT, profiles)
     generated = expand(template.read_text(), sources)
     if '// @rmg ' in generated or '[@count]' in generated:
@@ -426,7 +425,7 @@ def main():
     output.with_name('declarations.h').write_text(header)
     output.write_text(generated)
     here = Path(__file__).resolve().parent
-    sources.dependencies.add(profiles.project.root / profiles.project.path)
+    sources.dependencies.add(profiles.path)
     sources.dependencies.update(here / name for name in ('game_profile.py', 'declarations.py', 'constants.py'))
     for path in sorted(sources.dependencies):
         print(f'cargo:rerun-if-changed={path}')

@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:b105c44ab5cb06a6"
+msgstr "Renaissance du Phénix (A)"
+
+msgctxt "map.description"
+msgid "fnv:5d05884f82079349"
+msgstr "Renaissant de ses cendres, le Grand Phénix a interrompu une guerre incessante entre deux camps. Le détruire serait un grand honneur, et les belligérants se rendront certainement au clan qui y parviendra."
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "des élémentaires du feu surgissent de la lave alentour et vous attaquent !"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "Il semble que le Grand Phénix ait engendré sa progéniture. Tous les Phénix attaquent dès qu'ils vous aperçoivent."
+
+msgctxt "event.1.message"
+msgid "fnv:dba7ca4091f12302"
+msgstr "La chasse au Grand Phénix est ouverte ! Soyez le premier à le tuer et vous prendrez certainement l'ascendant sur la région ! (Ou vous pouvez jouer profil bas et tenter de vaincre l'autre camp. c'est à vous de choisir.)"
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "Les gens accueillent avec joie ce que chacun appelle \"la chasse au Grand Phénix\" et organisent une collecte destinée à la soutenir."
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "Suite au matraquage sur les Phénix, les ventes de la nouvelle poupée Phénixémon et autres produits dérivés ont battu des records !"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "Des élémentaires du feu, jaloux de l'attention portée à leurs cousins les Phénix, commettent quelques déprédations dans vos magasins."
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "Enervé par les troubles causés par les élémentaires du feu, vous engager des élémentaires de l'eau pour leur donner une leçon. Vous espérez que cela les tiendra à l'écart et vous permettra de vous concentrer sur votre poursuite du Phénix."
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "De la fumée et de la vapeur s'élèvent du champ de bataille. Il semble que les élémentaires n'y vont pas de main morte. Avec un peu de chance, c'est la dernière fois que vous entendrez parler d'eux."

@@ -1,12 +1,7 @@
 // The properties sheet of one hero's map definition. The pages edit a copy
-// of the map's prototype; the players on the map may hire the hero. The
-// sheet has no Apply button.
-#include "Editor/stdafx.h"
+// of the map's prototype; the players on the map may hire the hero.
 #include "Editor/common.h"
-#include "terrain.h"
 
-#include "exceptions.h"
-#include "va.h"
 #include "Editor/HeroPrototypePropsArtifactsPage.h"
 #include "Editor/HeroPrototypePropsBiographyPage.h"
 #include "Editor/HeroPrototypePropsPriSkillsPage.h"
@@ -15,61 +10,31 @@
 #include "Editor/HeroPrototypePropsSpellsPage.h"
 #include "Editor/MapEditorText.h"
 
-THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& gameMap, THeroID heroID)
-    : CPropertySheet(SHeroPrototypePropsSheetText::kCaptionStr, pParentWnd),
+THeroPrototypePropsSheet::THeroPrototypePropsSheet(TGameMap& gameMap, THeroID heroID)
+    : Sheet(SHeroPrototypePropsSheetText::kCaptionStr),
       _m_map(gameMap),
       _m_heroID(heroID),
       _m_prototype(gameMap.getHeroPrototype(heroID)),
       _m_disableOKCtr(0)
 {
-    m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    const THeroPrototype& oldPrototype = _m_map.getHeroPrototype(_m_heroID);
     TPlayerMask playersPresent;
-    for (int player = 0; player < kNumPlayers; player++)
+    for (i32 player = 0; player < kNumPlayers; player++)
         playersPresent[player] = _m_map.isPlayerPresent(TPlayer(player));
-    _m_pGeneralPage = std::auto_ptr<THeroPrototypePropsGeneralPage>(
-        new THeroPrototypePropsGeneralPage(this, _m_heroID, oldPrototype, &_m_prototype, playersPresent));
-    if (!_m_pGeneralPage.get())
-        throw TAllocationFailure();
-    _m_pBiographyPage = std::auto_ptr<THeroPrototypePropsBiographyPage>(
-        new THeroPrototypePropsBiographyPage(oldPrototype, &_m_prototype));
-    if (!_m_pBiographyPage.get())
-        throw TAllocationFailure();
-    _m_pPriSkillsPage = std::auto_ptr<THeroPrototypePropsPriSkillsPage>(
-        new THeroPrototypePropsPriSkillsPage(oldPrototype, &_m_prototype));
-    if (!_m_pPriSkillsPage.get())
-        throw TAllocationFailure();
-    _m_pSecSkillsPage = std::auto_ptr<THeroPrototypePropsSecSkillsPage>(
-        new THeroPrototypePropsSecSkillsPage(oldPrototype, &_m_prototype));
-    if (!_m_pSecSkillsPage.get())
-        throw TAllocationFailure();
-    _m_pArtifactsPage = std::auto_ptr<THeroPrototypePropsArtifactsPage>(
-        new THeroPrototypePropsArtifactsPage(oldPrototype, &_m_prototype, _m_map.getVersion()));
-    if (!_m_pArtifactsPage.get())
-        throw TAllocationFailure();
-    _m_pSpellsPage = std::auto_ptr<THeroPrototypePropsSpellsPage>(
-        new THeroPrototypePropsSpellsPage(oldPrototype, &_m_prototype, _m_map.getVersion()));
-    // Retail bug: it tests the artifacts page again here, so a failed
-    // spells page allocation goes unnoticed.
-    if (!_m_pArtifactsPage.get())
-        throw TAllocationFailure();
-    AddPage(_m_pGeneralPage.get());
-    AddPage(_m_pBiographyPage.get());
-    AddPage(_m_pPriSkillsPage.get());
-    AddPage(_m_pSecSkillsPage.get());
-    AddPage(_m_pArtifactsPage.get());
-    AddPage(_m_pSpellsPage.get());
+    _m_pGeneralPage.reset(new THeroPrototypePropsGeneralPage(this, _m_heroID, &_m_prototype, playersPresent));
+    _m_pBiographyPage = std::make_unique<THeroPrototypePropsBiographyPage>(&_m_prototype);
+    _m_pPriSkillsPage = std::make_unique<THeroPrototypePropsPriSkillsPage>(&_m_prototype);
+    _m_pSecSkillsPage = std::make_unique<THeroPrototypePropsSecSkillsPage>(&_m_prototype);
+    _m_pArtifactsPage = std::make_unique<THeroPrototypePropsArtifactsPage>(&_m_prototype, _m_map.getVersion());
+    _m_pSpellsPage = std::make_unique<THeroPrototypePropsSpellsPage>(&_m_prototype, _m_map.getVersion());
+    addPage(*_m_pGeneralPage);
+    addPage(*_m_pBiographyPage);
+    addPage(*_m_pPriSkillsPage);
+    addPage(*_m_pSecSkillsPage);
+    addPage(*_m_pArtifactsPage);
+    addPage(*_m_pSpellsPage);
 }
 
-THeroPrototypePropsSheet::~THeroPrototypePropsSheet()
-{
-    RemovePage(_m_pSpellsPage.get());
-    RemovePage(_m_pArtifactsPage.get());
-    RemovePage(_m_pSecSkillsPage.get());
-    RemovePage(_m_pPriSkillsPage.get());
-    RemovePage(_m_pBiographyPage.get());
-    RemovePage(_m_pGeneralPage.get());
-}
+THeroPrototypePropsSheet::~THeroPrototypePropsSheet() = default;
 
 bool THeroPrototypePropsSheet::wasModified() const
 {
@@ -80,27 +45,20 @@ bool THeroPrototypePropsSheet::wasModified() const
 // A reason to hold OK off went away; when none is left, OK is enabled.
 void THeroPrototypePropsSheet::onEnableOK()
 {
-    if (--_m_disableOKCtr == 0) {
-        CWnd* pOKButton = GetDlgItem(IDOK);
-        pOKButton->EnableWindow(TRUE);
-    }
+    if (--_m_disableOKCtr == 0)
+        control(IDOK).enable();
 }
 
 // A reason to hold OK off; the first one disables it.
 void THeroPrototypePropsSheet::onDisableOK()
 {
-    if (_m_disableOKCtr++ == 0) {
-        CWnd* pOKButton = GetDlgItem(IDOK);
-        pOKButton->EnableWindow(FALSE);
-    }
+    if (_m_disableOKCtr++ == 0)
+        control(IDOK).enable(false);
 }
 
-BEGIN_MESSAGE_MAP(THeroPrototypePropsSheet, CPropertySheet)
-END_MESSAGE_MAP()
-
-int THeroPrototypePropsSheet::DoModal()
+i32 THeroPrototypePropsSheet::run()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = Sheet::run();
     if (result == IDOK && wasModified())
         _m_map.setHeroPrototype(_m_heroID, _m_prototype);
     return result;

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "Zřejmý osud"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "Sousední země se přelidnily. Avšak pouze jedno království může vládnout ostatním. Je čas, abys těm princátkům ukázal, že vládnout v této zemi je tvým zřejmým osudem."
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Přijímáš výzvu k boji a vyzbrojuješ své posádky. Je čas vyrazit a naplnit svůj osud. Ten, kdo ovládne surovinové zdroje, ovládne zemi. Přesvědč ostatní, že tím vyvoleným jsi ty!"

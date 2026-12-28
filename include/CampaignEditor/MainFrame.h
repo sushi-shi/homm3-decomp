@@ -1,45 +1,50 @@
-// The campaign editor's main frame: a single-document frame with a tool
-// bar and a two-pane status bar, which shows the selected region's name
-// for the view. The frame never grows past the map window and its bars,
-// and it refuses displays of fewer than 15 bits per pixel. Menu texts,
-// command prompts and tool tips come from the editor's text files.
+// The campaign editor's main frame: a tool bar and a two-pane status bar
+// around the campaign map, whose second pane shows the selected region's
+// name for the view. Menu texts, command prompts and tool tips come from the
+// editor's text files.
 #ifndef HOMM3_CAMPAIGN_EDITOR_MAINFRAME_H
 #define HOMM3_CAMPAIGN_EDITOR_MAINFRAME_H
 
+#include <map>
+#include <string>
+#include <utility>
+
 #include "CampaignEditor/CampaignView.h"
+#include "Dialogs/MainWindow.h"
 
-class TMainFrame : public CFrameWnd, private TCampaignView::TStatusUI {
-protected:
-    TMainFrame();
-    DECLARE_DYNCREATE(TMainFrame)
+class TCampaignDoc;
 
+class TMainFrame : public dialogs::MainWindow, private TCampaignView::TStatusUI {
 public:
-    virtual ~TMainFrame();
+    // The application, which opens a campaign dropped on the window.
+    class TClient {
+    public:
+        virtual bool OpenDocumentFile(const std::string& pathName) = 0;
+    };
 
-    virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
-    virtual void GetMessageString(UINT nID, CString& rMessage) const;
+    // The tool bar has the pictures, or words if there are none.
+    TMainFrame(TClient* pClient, TCampaignDoc* pDocument, const dialogs::Image& toolBarPictures);
+
+    TCampaignView& getView() { return _m_view; }
+    // The document's name and the editor's.
+    std::string title() const override;
+    std::string prompt(i32 id) const override;
+    std::string tip(i32 id) const override;
+    bool onClose() override;
+    void onFileDropped(const std::string& path) override;
+    bool hasChanges() const override;
 
 protected:
-    virtual BOOL OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext);
-
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnGetMinMaxInfo(MINMAXINFO* lpMMI);
-    afx_msg void OnWindowPosChanging(WINDOWPOS* lpwndpos);
-    afx_msg LRESULT OnCommandHelp(WPARAM wParam, LPARAM lParam);
-    afx_msg LRESULT OnDisplayChange(WPARAM wParam, LPARAM lParam);
-    afx_msg void OnSysCommand(UINT nID, LPARAM lParam);
-    afx_msg BOOL OnQueryOpen();
-    afx_msg BOOL OnToolTipText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
-    DECLARE_MESSAGE_MAP()
+    void OnAppExit();
 
 private:
-    virtual void setScenarioName(const CString& name);
+    void setScenarioName(const std::string& name) override;
 
-    CSize _getMaxSize();
-
-    CStatusBar _m_statusBar;
-    CToolBar _m_toolBar;
-    TCampaignView* _m_pView;
+    TClient* _m_pClient;
+    TCampaignDoc* _m_pDocument;
+    TCampaignView _m_view;
+    // The prompt and the tool tip of each command.
+    std::map<i32, std::pair<std::string, std::string>> _m_commandTexts;
 };
 
 #endif

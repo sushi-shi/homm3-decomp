@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crimson and clovera.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:bc579ffa2d828759"
+msgstr "El trébol carmesí (Aliados)"
+
+msgctxt "map.description"
+msgid "fnv:cf286adc38b2b3f8"
+msgstr "Ayer, cuando navegabas cerca de la costa de tu tierra natal, te viste envuelto por una misteriosa niebla, surgida de la nada. Unos minutos después, tu barco encalló. La niebla se despejó, revelando un castillo desocupado. ¿Qué está ocurriendo?"
+
+msgctxt "event.1.message"
+msgid "fnv:fd4d18a6bc6d9807"
+msgstr "En mitad de la noche, un trueno te sobresalta. En el patio del castillo, un gigantesco fantasma con cabeza de ciervo es mecido por el viento. \"Tú, y otros tres más, lucharéis por el título de Señor de las Tierras. "
+
+msgctxt "event.2.message"
+msgid "fnv:8679a55c6bf08434"
+msgstr "\"Uno de los señores es tu aliado. El resto son enemigos despiadados. Que tu sangre no cubra el trébol.\""

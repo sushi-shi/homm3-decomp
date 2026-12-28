@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: valleys of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:1b1b911bbb8a243e"
+msgstr "Dolina wojny"
+
+msgctxt "map.description"
+msgid "fnv:c3913cb48516f908"
+msgstr "Od lat żyjesz spokojnie w tej małej dolinie wraz ze swoimi ludźmi. Jesteście tu już tak długo, że ludzi zaczyna trawić niepokój. Postanowiłeś więc wyruszyć na ekspedycję poza dolinę, aby zobaczyć świat. Wiedząc, że życie nie zawsze jest sprawiedliwe, przygotowujesz się na najgorsze. "
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:aeeffd2c1a933b6e"
+msgstr "W czasie spaceru po plaży odwracasz się w lewo i widzisz zjawę swojego dawno zmarłego ojca. Po krótkiej chwili zjawa zaczyna się rozpływać. W momencie, gdy znika ogarnia cię bardzo dziwne uczucie. "

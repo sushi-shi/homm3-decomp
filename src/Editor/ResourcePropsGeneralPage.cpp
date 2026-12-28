@@ -1,132 +1,114 @@
 // The general page of the resource property sheet. A quantity of 0 is
 // random: the edit shows nothing and is disabled; entering 0 selects random.
 // It works as the monster's general page does.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
-#include "va.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ResourcePropsGeneralPage.h"
+#include "Editor/StringUtil.h"
+
+// The highest number that the arrows reach; a higher one can be typed.
+static const i32 kMaxSpinQuantity = 0x7fff;
 
 TResourcePropsGeneralPage::TResourcePropsGeneralPage(TGameResource* pResource, EGameVersion mapVersion)
-    : CPropertyPage(TResourcePropsGeneralPage::IDD),
+    : Page(TResourcePropsGeneralPage::IDD),
       _m_pResource(pResource),
       _m_mapVersion(mapVersion),
+      _m_quantity(0),
       _m_bModified(false)
 {
-    _m_message = _T("");
     _m_quantityChoice = -1;
-    _m_typeName = _T("");
-    m_psp.pszTitle = m_strCaption = kGeneralPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(kGeneralPageCaptionStr);
+    bindText(IDC_MESSAGE_EDIT, _m_message);
+    bindRadio(IDC_RANDOM_QTY_RADIO, _m_quantityChoice);
+    bindText(IDC_RESOURCE_TYPE_STATIC, _m_typeName);
+    onClick(IDC_RANDOM_QTY_RADIO, &TResourcePropsGeneralPage::OnRandomQtyRadio);
+    onClick(IDC_CUSTOM_QTY_RADIO, &TResourcePropsGeneralPage::OnCustomQtyRadio);
+    onFocusLost(IDC_QUANTITY_EDIT, &TResourcePropsGeneralPage::OnKillFocusQuantityEdit);
 }
-
-TResourcePropsGeneralPage::~TResourcePropsGeneralPage()
-{
-}
-
-void TResourcePropsGeneralPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_QUANTITY_SPIN, _m_quantitySpin);
-    DDX_Control(pDX, IDC_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_MESSAGE_EDIT, _m_messageEdit);
-    DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
-    DDX_Radio(pDX, IDC_RANDOM_QTY_RADIO, _m_quantityChoice);
-    DDX_Text(pDX, IDC_RESOURCE_TYPE_STATIC, _m_typeName);
-}
-
-BEGIN_MESSAGE_MAP(TResourcePropsGeneralPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_RANDOM_QTY_RADIO, OnRandomQtyRadio)
-    ON_BN_CLICKED(IDC_CUSTOM_QTY_RADIO, OnCustomQtyRadio)
-    ON_EN_KILLFOCUS(IDC_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
 
 // Load the resource into the controls; the message edit shows Windows line
 // breaks, and on a Restoration of Erathia map is limited in length.
-BOOL TResourcePropsGeneralPage::OnInitDialog()
+void TResourcePropsGeneralPage::onInit()
 {
-    GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SResourcePropsGeneralPageText::kTypeStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SResourcePropsGeneralPageText::kQuantityStaticStr);
-    GetDlgItem(IDC_RANDOM_QTY_RADIO)->SetWindowText(SResourcePropsGeneralPageText::kRandomQtyRadioStr);
-    GetDlgItem(IDC_CUSTOM_QTY_RADIO)->SetWindowText(SResourcePropsGeneralPageText::kCustomQtyRadioStr);
-    GetDlgItem(IDC_QUANTITY_NOTE_STATIC)->SetWindowText(SResourcePropsGeneralPageText::kQuantityNoteStaticStr);
-    GetDlgItem(IDC_MESSAGE_STATIC)->SetWindowText(SResourcePropsGeneralPageText::kMessageStaticStr);
-    GetDlgItem(IDC_NOTE_STATIC)->SetWindowText(SResourcePropsGeneralPageText::kNoteStaticStr);
+    control(IDC_TYPE_STATIC).setText(SResourcePropsGeneralPageText::kTypeStaticStr);
+    control(IDC_QUANTITY_STATIC).setText(SResourcePropsGeneralPageText::kQuantityStaticStr);
+    control(IDC_RANDOM_QTY_RADIO).setText(SResourcePropsGeneralPageText::kRandomQtyRadioStr);
+    control(IDC_CUSTOM_QTY_RADIO).setText(SResourcePropsGeneralPageText::kCustomQtyRadioStr);
+    control(IDC_QUANTITY_NOTE_STATIC).setText(SResourcePropsGeneralPageText::kQuantityNoteStaticStr);
+    control(IDC_MESSAGE_STATIC).setText(SResourcePropsGeneralPageText::kMessageStaticStr);
+    control(IDC_NOTE_STATIC).setText(SResourcePropsGeneralPageText::kNoteStaticStr);
     _m_bModified = false;
-    _m_typeName = _m_pResource->getTypeName().c_str();
+    _m_typeName = _m_pResource->getTypeName();
     _m_quantity = _m_pResource->getQuantity();
     _m_quantityChoice = _m_quantity > 0;
-    _m_message = _m_pResource->getMessage().c_str();
-    _m_message.Replace("\n", "\r\n");
-    CPropertyPage::OnInitDialog();
-    _m_quantityEdit.LimitText(TDigits<TGameResource::s_kMaxQuantity>::getDigits());
-    _m_quantitySpin.SetRange(1, UD_MAXVAL);
+    _m_message = _m_pResource->getMessage();
+    replaceAll(_m_message, "\n", "\r\n");
+    Page::onInit();
+    _m_quantityEdit.setLimit(TDigits<TGameResource::s_kMaxQuantity>::getDigits());
+    _m_quantitySpin.setRange(1, kMaxSpinQuantity);
     if (_m_quantityChoice) {
-        CString text;
-        text.Format("%d", _m_quantity);
-        _m_quantityEdit.SetWindowText(text);
+        _m_quantityEdit.setText(to_string(i32(_m_quantity)));
     } else {
-        _m_quantityEdit.SetWindowText("");
-        _m_quantitySpin.EnableWindow(FALSE);
-        _m_quantityEdit.EnableWindow(FALSE);
+        _m_quantityEdit.setText("");
+        _m_quantitySpin.enable(false);
+        _m_quantityEdit.enable(false);
     }
     if (_m_mapVersion == GAME_VERSION_ROE)
-        _m_messageEdit.LimitText(TTreasure::s_kMaxMessageLen);
-    return TRUE;
+        _m_messageEdit.setLimit(TTreasure::s_kMaxMessageLen);
 }
 
 // Take the quantity (0 for random, at most the maximum) and the message.
-void TResourcePropsGeneralPage::OnOK()
+void TResourcePropsGeneralPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_message.Replace("\r\n", "\n");
+    Page::onOK();
+    replaceAll(_m_message, "\r\n", "\n");
     if (_m_quantityChoice) {
-        int value = 0;
-        CString text;
-        _m_quantityEdit.GetWindowText(text);
-        sscanf(text, "%d", &value);
-        _m_quantity = clamp(0U, unsigned(value), unsigned(TGameResource::s_kMaxQuantity));
+        i32 value = 0;
+        sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
+        _m_quantity = ::clamp(0U, u32(value), u32(TGameResource::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
     }
     _m_bModified = _m_bModified || _m_quantity != _m_pResource->getQuantity()
-                   || std::string(_m_message) != _m_pResource->getMessage();
+                   || _m_message != _m_pResource->getMessage();
 }
 
 // A typed 0 switches to a random quantity.
+// Retail bug: showing that puts the message back too, as on the monster's
+// page.
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {
-    int value = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &value);
+    i32 value = 0;
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
     if (value == 0) {
+#if HOMM3_FIX_BUGS
+        // The other fields keep what was typed.
+        takeValues();
+#endif
         _m_quantityChoice = 0;
-        UpdateData(FALSE);
-        _m_quantityEdit.SetWindowText("");
-        _m_quantitySpin.EnableWindow(FALSE);
-        _m_quantityEdit.EnableWindow(FALSE);
+        showValues();
+        _m_quantityEdit.setText("");
+        _m_quantitySpin.enable(false);
+        _m_quantityEdit.enable(false);
     } else if (value > TGameResource::s_kMaxQuantity) {
-        text.Format("%d", TGameResource::s_kMaxQuantity);
-        _m_quantityEdit.SetWindowText(text);
+        _m_quantityEdit.setText(to_string(TGameResource::s_kMaxQuantity));
     }
 }
 
 void TResourcePropsGeneralPage::OnRandomQtyRadio()
 {
     if (_m_quantityChoice) {
-        UpdateData(TRUE);
+        takeValues();
         if (!_m_quantityChoice) {
-            _m_quantityEdit.SetWindowText("");
-            _m_quantitySpin.EnableWindow(FALSE);
-            _m_quantityEdit.EnableWindow(FALSE);
+            _m_quantityEdit.setText("");
+            _m_quantitySpin.enable(false);
+            _m_quantityEdit.enable(false);
         }
     }
 }
@@ -135,11 +117,11 @@ void TResourcePropsGeneralPage::OnRandomQtyRadio()
 void TResourcePropsGeneralPage::OnCustomQtyRadio()
 {
     if (!_m_quantityChoice) {
-        UpdateData(TRUE);
+        takeValues();
         if (_m_quantityChoice) {
-            _m_quantityEdit.EnableWindow(TRUE);
-            _m_quantitySpin.EnableWindow(TRUE);
-            _m_quantityEdit.SetWindowText("1");
+            _m_quantityEdit.enable();
+            _m_quantitySpin.enable();
+            _m_quantityEdit.setText("1");
         }
     }
 }

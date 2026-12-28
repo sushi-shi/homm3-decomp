@@ -6,12 +6,14 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
 class TCampaignDoc;
 
-class TScenarioPropsGeneralPage : public CPropertyPage {
+class TScenarioPropsGeneralPage : public dialogs::Page {
 public:
     // What the page asks of its sheet when the scenario's map changes.
     class TParentSheet {
@@ -20,38 +22,35 @@ public:
         virtual void removeMap() = 0;
     };
 
-    TScenarioPropsGeneralPage(TParentSheet* pSheet, TCampaignDoc* pDoc, TCampaign* pCampaign, int scenario);
-    virtual ~TScenarioPropsGeneralPage();
+    TScenarioPropsGeneralPage(TParentSheet* pSheet, TCampaignDoc* pDoc, TCampaign* pCampaign, i32 scenario);
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SCENARIO_PROPS_GENERAL };
-    CComboBox _m_regionColorCombo;
-    CComboBox _m_difficultyCombo;
-    CEdit _m_regionTextEdit;
-    CButton _m_exportButton;
-    CButton _m_refreshButton;
-    CButton _m_importButton;
-    CButton _m_removeButton;
-    CStatic _m_mapFileStatic;
-    CStatic _m_scenarioNameStatic;
-    CStatic _m_regionNameStatic;
+    dialogs::Combo& _m_regionColorCombo = get<dialogs::Combo>(IDC_REGION_COLOR_COMBO);
+    dialogs::Combo& _m_difficultyCombo = get<dialogs::Combo>(IDC_DIFFICULTY_COMBO);
+    dialogs::Edit& _m_regionTextEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    dialogs::Button& _m_exportButton = get<dialogs::Button>(IDC_EXPORT_BUTTON);
+    dialogs::Button& _m_refreshButton = get<dialogs::Button>(IDC_REFRESH_BUTTON);
+    dialogs::Button& _m_importButton = get<dialogs::Button>(IDC_IMPORT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_REMOVE_BUTTON);
+    dialogs::Text& _m_mapFileStatic = get<dialogs::Text>(IDC_MAP_FILE_STATIC);
+    dialogs::Text& _m_scenarioNameStatic = get<dialogs::Text>(IDC_SCENARIO_NAME_VALUE_STATIC);
+    dialogs::Text& _m_regionNameStatic = get<dialogs::Text>(IDC_REGION_NAME_VALUE_STATIC);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnImportButton();
-    afx_msg void OnExportButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRefreshButton();
-    afx_msg void OnCheckChangePrerequisiteList();
-    DECLARE_MESSAGE_MAP()
+    void OnImportButton();
+    void OnExportButton();
+    void OnRemoveButton();
+    void OnRefreshButton();
+    void OnCheckChangePrerequisiteList();
 
 private:
     // The edited scenario, as every handler of the page reads and changes it.
-    int _getScenarioIndex() const { return _m_scenario; }
+    i32 _getScenarioIndex() const { return _m_scenario; }
     const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
     void _fillPrerequisiteList();
     void _checkPrerequisites();
@@ -59,10 +58,10 @@ private:
     TParentSheet* _m_pSheet;
     TCampaignDoc* _m_pDoc;
     TCampaign* _m_pCampaign;
-    int _m_scenario;
+    i32 _m_scenario;
     bool _m_bModified;
     bool _m_bMapChanged;
-    CCheckListBox _m_prerequisiteList;
+    dialogs::CheckList& _m_prerequisiteList = get<dialogs::CheckList>(IDC_PREREQUISITE_LIST);
 };
 
 #endif

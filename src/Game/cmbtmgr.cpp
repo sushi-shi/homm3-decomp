@@ -1,4 +1,3 @@
-#include "va.h"
 #include "DC_precompiledheaders.h"
 
 #include <math.h>
@@ -14,7 +13,6 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "findpath.h"
-#include "forcefeedback.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "global.h"
@@ -28,6 +26,7 @@
 #include "monframeinfo.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "sample.h"
@@ -39,6 +38,7 @@
 #include "widget.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
@@ -64,17 +64,19 @@
 //   o moat2Cell (Fortress only)   m moatCell
 //   # wallCell                    W wallCell a wall section reopens
 //   G the gate, hex 96
-const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
-    11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
+const u8 combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
+    11, 28, 44, 61, 77, COMBAT_HEX_GATE_MOAT, 111, 129, 146, 164, 181
 };
-const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
-    10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
+const u8 combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
+    10, 27, 43, 60, 76, COMBAT_HEX_OUTER_MOAT, 110, 128, 145, 163, 180
 };
-const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
+const u8 combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = {
+    12, 29, 45, 62, 78, DOOR_GRIDINDEX, 112, 130, 147, 165, 182
+};
 // Never read.
 // First visible hex of each row.
-const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
-const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
+const u8 combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
+const i32 g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
 const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTownTypes][2] = {
     { { "CH00.DEF", 92, 67, 5 }, { "CH01.DEF", 94, 54, 5 } },
     { { "CH02.DEF", 102, 62, 5 }, { "CH03.DEF", 102, 62, 5 } },
@@ -113,338 +115,532 @@ const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
 // Never read.
 // SetupCombat saves the incoming seed but seeds the obstacle generator
 // from the map coordinates.
-int g_combatSeed = 1;
+i32 giSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
+//
+// The third field tells DrawFrame when to draw a section. It draws the
+// upper tower before the first row and the lower tower after the last.
+// The keep uses hex 135 (row 7, column 16) in the normal sweep. The
+// door, moat and back wall are drawn separately.
 combatManager::TWallTraits combatManager::akWallTraits[kNumTownTypes][combatManager::kNumWallSections] = {
     { // Castle
-        { 400, 276, -1, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 400, 276, -1, { NULL, "SgCsDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { "SgCsMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 80, -1, { "SgCsMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 600, 49, -1, { "SgCsTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 569, 35, 255, { "SgCsTw22.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx" }, NULL, 0 },
-        { 524, 32, 45, { NULL, "SgCsWa62.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx" }, NULL, 0 },
-        { 489, 79, 62, { "SgCsWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 470, 127, 78, { NULL, "SgCsWa42.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx" }, NULL, 0 },
-        { 477, 238, 112, { "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx" }, NULL, 0 },
-        { 469, 291, 130, { NULL, "SgCsWa32.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx" }, NULL, 0 },
-        { 512, 347, 165, { "SgCsWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 528, 350, 182, { NULL, "SgCsWa12.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx" }, NULL, 0 },
-        { 602, 500, 251, { "SgCsTw12.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx" }, NULL, 0 },
-        { 720, 158, 135, { "SgCsMan2.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx" }, NULL, 0 },
-        { 720, 158, 135, { NULL, "SgCsManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 602, 500, 251, { NULL, "SgCsTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 557, 24, 255, { NULL, "SgCsTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 400, 276, INVALID_HEX_INDEX, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx" } },
+        { 400, 276, INVALID_HEX_INDEX, { NULL, "SgCsDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { "SgCsMoat.pcx" } },
+        { 403,  80, INVALID_HEX_INDEX, { "SgCsMlip.pcx" } },
+        { 600,  49, INVALID_HEX_INDEX, { "SgCsTpWl.pcx" } },
+        { 569,  35, UPPER_TOWER_GRIDINDEX,
+            { "SgCsTw22.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx", "SgCsTw21.pcx" } },
+        { 524,  32, 45,
+            { NULL, "SgCsWa62.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx", "SgCsWa61.pcx" } },
+        { 489,  79, 62, { "SgCsWa5.pcx" } },
+        { 470, 127, 78,
+            { NULL, "SgCsWa42.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx", "SgCsWa41.pcx" } },
+        { 477, 238, 112,
+            { "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx", "SgCsArch.pcx" } },
+        { 469, 291, 130,
+            { NULL, "SgCsWa32.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx", "SgCsWa31.pcx" } },
+        { 512, 347, 165, { "SgCsWa2.pcx" } },
+        { 528, 350, 182,
+            { NULL, "SgCsWa12.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx", "SgCsWa11.pcx" } },
+        { 602, 500, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgCsTw12.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx", "SgCsTw11.pcx" } },
+        { 720, 158, 135,
+            { "SgCsMan2.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx", "SgCsMan1.pcx" } },
+        { 720, 158, 135, { NULL, "SgCsManC.pcx" } },
+        { 602, 500, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgCsTw1C.pcx" } },
+        { 557,  24, UPPER_TOWER_GRIDINDEX, { NULL, "SgCsTw2C.pcx" } }
     },
     { // Rampart
-        { 404, 271, -1, { "SgRmDrw3.pcx", "SgRmDrw2.pcx", "SgRmDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 404, 271, -1, { NULL, "SgRmDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 77, -1, { "SgRmMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 410, 97, -1, { "SgRmMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 608, 46, -1, { "SgRmTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 565, 31, 255, { "SgRmTw22.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx" }, NULL, 0 },
-        { 530, 57, 45, { NULL, "SgRmWa62.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx" }, NULL, 0 },
-        { 492, 103, 62, { "SgRmWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 469, 186, 78, { NULL, "SgRmWa42.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx" }, NULL, 0 },
-        { 460, 220, 112, { "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx" }, NULL, 0 },
-        { 469, 309, 130, { NULL, "SgRmWa32.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx" }, NULL, 0 },
-        { 510, 364, 165, { "SgRmWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 549, 451, 182, { NULL, "SgRmWa12.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx" }, NULL, 0 },
-        { 594, 511, 251, { "SgRmTw12.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx" }, NULL, 0 },
-        { 724, 189, 135, { "SgRmMan2.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx" }, NULL, 0 },
-        { 724, 189, 135, { NULL, "SgRmManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 594, 511, 251, { NULL, "SgRmTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 566, 31, 255, { NULL, "SgRmTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 404, 271, INVALID_HEX_INDEX, { "SgRmDrw3.pcx", "SgRmDrw2.pcx", "SgRmDrw1.pcx" } },
+        { 404, 271, INVALID_HEX_INDEX, { NULL, "SgRmDrwC.pcx" } },
+        { 410,  77, INVALID_HEX_INDEX, { "SgRmMoat.pcx" } },
+        { 410,  97, INVALID_HEX_INDEX, { "SgRmMlip.pcx" } },
+        { 608,  46, INVALID_HEX_INDEX, { "SgRmTpW1.pcx" } },
+        { 565,  31, UPPER_TOWER_GRIDINDEX,
+            { "SgRmTw22.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx", "SgRmTw21.pcx" } },
+        { 530,  57, 45,
+            { NULL, "SgRmWa62.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx", "SgRmWa61.pcx" } },
+        { 492, 103, 62, { "SgRmWa5.pcx" } },
+        { 469, 186, 78,
+            { NULL, "SgRmWa42.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx", "SgRmWa41.pcx" } },
+        { 460, 220, 112,
+            { "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx", "SgRmArch.pcx" } },
+        { 469, 309, 130,
+            { NULL, "SgRmWa32.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx", "SgRmWa31.pcx" } },
+        { 510, 364, 165, { "SgRmWa2.pcx" } },
+        { 549, 451, 182,
+            { NULL, "SgRmWa12.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx", "SgRmWa11.pcx" } },
+        { 594, 511, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgRmTw12.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx", "SgRmTw11.pcx" } },
+        { 724, 189, 135,
+            { "SgRmMan2.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx", "SgRmMan1.pcx" } },
+        { 724, 189, 135, { NULL, "SgRmManC.pcx" } },
+        { 594, 511, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgRmTw1C.pcx" } },
+        { 566,  31, UPPER_TOWER_GRIDINDEX, { NULL, "SgRmTw2C.pcx" } }
     },
     { // Tower
-        { 401, 253, -1, { "SgTwDrw3.pcx", "SgTwDrw2.pcx", "SgTwDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 401, 253, -1, { NULL, "SgTwDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { NULL, NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 80, -1, { NULL, NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 615, 57, -1, { "SgTwTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 580, 36, 255, { "SgTwTw22.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx" }, NULL, 0 },
-        { 547, 66, 45, { NULL, "SgTwWa62.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx" }, NULL, 0 },
-        { 514, 79, 62, { "SgTwWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 488, 190, 78, { NULL, "SgTwWa42.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx" }, NULL, 0 },
-        { 471, 187, 112, { "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx" }, NULL, 0 },
-        { 475, 298, 130, { NULL, "SgTwWa32.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx" }, NULL, 0 },
-        { 517, 365, 165, { "SgTwWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 547, 452, 182, { NULL, "SgTwWa12.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx" }, NULL, 0 },
-        { 592, 516, 251, { "SgTwTw12.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx" }, NULL, 0 },
-        { 726, 148, 135, { "SgTwMan2.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx" }, NULL, 0 },
-        { 726, 148, 135, { NULL, "SgTwManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 592, 516, 251, { NULL, "SgTwTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 580, 36, 255, { NULL, "SgTwTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 401, 253, INVALID_HEX_INDEX, { "SgTwDrw3.pcx", "SgTwDrw2.pcx", "SgTwDrw1.pcx" } },
+        { 401, 253, INVALID_HEX_INDEX, { NULL, "SgTwDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { NULL } },
+        { 403,  80, INVALID_HEX_INDEX, { NULL } },
+        { 615,  57, INVALID_HEX_INDEX, { "SgTwTpWl.pcx" } },
+        { 580,  36, UPPER_TOWER_GRIDINDEX,
+            { "SgTwTw22.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx", "SgTwTw21.pcx" } },
+        { 547,  66, 45,
+            { NULL, "SgTwWa62.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx", "SgTwWa61.pcx" } },
+        { 514,  79, 62, { "SgTwWa5.pcx" } },
+        { 488, 190, 78,
+            { NULL, "SgTwWa42.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx", "SgTwWa41.pcx" } },
+        { 471, 187, 112,
+            { "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx", "SgTwArch.pcx" } },
+        { 475, 298, 130,
+            { NULL, "SgTwWa32.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx", "SgTwWa31.pcx" } },
+        { 517, 365, 165, { "SgTwWa2.pcx" } },
+        { 547, 452, 182,
+            { NULL, "SgTwWa12.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx", "SgTwWa11.pcx" } },
+        { 592, 516, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgTwTw12.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx", "SgTwTw11.pcx" } },
+        { 726, 148, 135,
+            { "SgTwMan2.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx", "SgTwMan1.pcx" } },
+        { 726, 148, 135, { NULL, "SgTwManC.pcx" } },
+        { 592, 516, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgTwTw1C.pcx" } },
+        { 580,  36, UPPER_TOWER_GRIDINDEX, { NULL, "SgTwTw2C.pcx" } }
     },
     { // Inferno
-        { 409, 254, -1, { "SgInDrw3.pcx", "SgInDrw2.pcx", "SgInDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 409, 254, -1, { NULL, "SgInDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 403, 68, -1, { "SgInMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 403, 68, -1, { "SgInMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 606, 52, -1, { "SgInTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 569, 27, 255, { "SgInTw22.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx" }, NULL, 0 },
-        { 532, 71, 45, { NULL, "SgInWa62.pcx", "SgInWa61.pcx", "SgInWa61.pcx", "SgInWa61.pcx" }, NULL, 0 },
-        { 502, 92, 62, { "SgInWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 480, 151, 78, { NULL, "SgInWa42.pcx", "SgInWa41.pcx", "SgInWa41.pcx", "SgInWa41.pcx" }, NULL, 0 },
-        { 477, 221, 112, { "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx" }, NULL, 0 },
-        { 485, 316, 130, { NULL, "SgInWa32.pcx", "SgInWa31.pcx", "SgInWa31.pcx", "SgInWa31.pcx" }, NULL, 0 },
-        { 522, 376, 165, { "SgInWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 561, 451, 182, { NULL, "SgInWa12.pcx", "SgInWa11.pcx", "SgInWa11.pcx", "SgInWa11.pcx" }, NULL, 0 },
-        { 595, 514, 251, { "SgInTw12.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx" }, NULL, 0 },
-        { 730, 179, 135, { "SgInMan2.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx" }, NULL, 0 },
-        { 730, 179, 135, { NULL, "SgInManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 595, 514, 251, { NULL, "SgInTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 569, 27, 255, { NULL, "SgInTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 409, 254, INVALID_HEX_INDEX, { "SgInDrw3.pcx", "SgInDrw2.pcx", "SgInDrw1.pcx" } },
+        { 409, 254, INVALID_HEX_INDEX, { NULL, "SgInDrwC.pcx" } },
+        { 403,  68, INVALID_HEX_INDEX, { "SgInMoat.pcx" } },
+        { 403,  68, INVALID_HEX_INDEX, { "SgInMlip.pcx" } },
+        { 606,  52, INVALID_HEX_INDEX, { "SgInTpWl.pcx" } },
+        { 569,  27, UPPER_TOWER_GRIDINDEX,
+            { "SgInTw22.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx", "SgInTw21.pcx" } },
+        { 532,  71, 45,
+            { NULL, "SgInWa62.pcx", "SgInWa61.pcx", "SgInWa61.pcx", "SgInWa61.pcx" } },
+        { 502,  92, 62, { "SgInWa5.pcx" } },
+        { 480, 151, 78,
+            { NULL, "SgInWa42.pcx", "SgInWa41.pcx", "SgInWa41.pcx", "SgInWa41.pcx" } },
+        { 477, 221, 112,
+            { "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx", "SgInArch.pcx" } },
+        { 485, 316, 130,
+            { NULL, "SgInWa32.pcx", "SgInWa31.pcx", "SgInWa31.pcx", "SgInWa31.pcx" } },
+        { 522, 376, 165, { "SgInWa2.pcx" } },
+        { 561, 451, 182,
+            { NULL, "SgInWa12.pcx", "SgInWa11.pcx", "SgInWa11.pcx", "SgInWa11.pcx" } },
+        { 595, 514, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgInTw12.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx", "SgInTw11.pcx" } },
+        { 730, 179, 135,
+            { "SgInMan2.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx", "SgInMan1.pcx" } },
+        { 730, 179, 135, { NULL, "SgInManC.pcx" } },
+        { 595, 514, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgInTw1C.pcx" } },
+        { 569,  27, UPPER_TOWER_GRIDINDEX, { NULL, "SgInTw2C.pcx" } }
     },
     { // Necropolis
-        { 402, 262, -1, { "SgNcDrw3.pcx", "SgNcDrw2.pcx", "SgNcDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 402, 262, -1, { NULL, "SgNcDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 406, 77, -1, { "SgNcMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 474, 109, -1, { "SgNcMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 604, 58, -1, { "SgNcTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 561, 26, 255, { "SgNcTw22.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx" }, NULL, 0 },
-        { 543, 66, 45, { NULL, "SgNcWa62.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx" }, NULL, 0 },
-        { 504, 97, 62, { "SgNcWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 487, 164, 78, { NULL, "SgNcWa42.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx" }, NULL, 0 },
-        { 474, 240, 112, { "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx" }, NULL, 0 },
-        { 478, 323, 130, { NULL, "SgNcWa32.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx" }, NULL, 0 },
-        { 509, 372, 165, { "SgNcWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 536, 445, 182, { NULL, "SgNcWa12.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx" }, NULL, 0 },
-        { 592, 512, 251, { "SgNcTw12.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx" }, NULL, 0 },
-        { 730, 164, 135, { "SgNcMan2.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx" }, NULL, 0 },
-        { 730, 164, 135, { NULL, "SgNcManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 592, 512, 251, { NULL, "SgNcTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 561, 26, 255, { NULL, "SgNcTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 402, 262, INVALID_HEX_INDEX, { "SgNcDrw3.pcx", "SgNcDrw2.pcx", "SgNcDrw1.pcx" } },
+        { 402, 262, INVALID_HEX_INDEX, { NULL, "SgNcDrwC.pcx" } },
+        { 406,  77, INVALID_HEX_INDEX, { "SgNcMoat.pcx" } },
+        { 474, 109, INVALID_HEX_INDEX, { "SgNcMlip.pcx" } },
+        { 604,  58, INVALID_HEX_INDEX, { "SgNcTpW1.pcx" } },
+        { 561,  26, UPPER_TOWER_GRIDINDEX,
+            { "SgNcTw22.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx", "SgNcTw21.pcx" } },
+        { 543,  66, 45,
+            { NULL, "SgNcWa62.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx", "SgNcWa61.pcx" } },
+        { 504,  97, 62, { "SgNcWa5.pcx" } },
+        { 487, 164, 78,
+            { NULL, "SgNcWa42.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx", "SgNcWa41.pcx" } },
+        { 474, 240, 112,
+            { "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx", "SgNcArch.pcx" } },
+        { 478, 323, 130,
+            { NULL, "SgNcWa32.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx", "SgNcWa31.pcx" } },
+        { 509, 372, 165, { "SgNcWa2.pcx" } },
+        { 536, 445, 182,
+            { NULL, "SgNcWa12.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx", "SgNcWa11.pcx" } },
+        { 592, 512, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgNcTw12.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx", "SgNcTw11.pcx" } },
+        { 730, 164, 135,
+            { "SgNcMan2.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx", "SgNcMan1.pcx" } },
+        { 730, 164, 135, { NULL, "SgNcManC.pcx" } },
+        { 592, 512, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgNcTw1C.pcx" } },
+        { 561,  26, UPPER_TOWER_GRIDINDEX, { NULL, "SgNcTw2C.pcx" } }
     },
     { // Dungeon
-        { 396, 260, -1, { "SgDnDrw3.pcx", "SgDnDrw2.pcx", "SgDnDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 396, 260, -1, { NULL, "SgDnDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 283, 94, -1, { "SgDnMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 283, 94, -1, { "SgDnMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 608, 50, -1, { "SgDnTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 565, 15, 255, { "SgDnTw22.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx" }, NULL, 0 },
-        { 523, 56, 45, { NULL, "SgDnWa62.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx" }, NULL, 0 },
-        { 494, 53, 62, { "SgDnWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 477, 180, 78, { NULL, "SgDnWa42.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx" }, NULL, 0 },
-        { 471, 164, 112, { "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx" }, NULL, 0 },
-        { 471, 296, 130, { NULL, "SgDnWa32.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx" }, NULL, 0 },
-        { 522, 305, 165, { "SgDnWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 559, 448, 182, { NULL, "SgDnWa12.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx" }, NULL, 0 },
-        { 600, 495, 251, { "SgDnTw12.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx" }, NULL, 0 },
-        { 732, 162, 135, { "SgDnMan2.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx" }, NULL, 0 },
-        { 732, 162, 135, { NULL, "SgDnManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 600, 495, 251, { NULL, "SgDnTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 565, 15, 255, { NULL, "SgDnTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 396, 260, INVALID_HEX_INDEX, { "SgDnDrw3.pcx", "SgDnDrw2.pcx", "SgDnDrw1.pcx" } },
+        { 396, 260, INVALID_HEX_INDEX, { NULL, "SgDnDrwC.pcx" } },
+        { 283,  94, INVALID_HEX_INDEX, { "SgDnMoat.pcx" } },
+        { 283,  94, INVALID_HEX_INDEX, { "SgDnMlip.pcx" } },
+        { 608,  50, INVALID_HEX_INDEX, { "SgDnTpW1.pcx" } },
+        { 565,  15, UPPER_TOWER_GRIDINDEX,
+            { "SgDnTw22.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx", "SgDnTw21.pcx" } },
+        { 523,  56, 45,
+            { NULL, "SgDnWa62.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx", "SgDnWa61.pcx" } },
+        { 494,  53, 62, { "SgDnWa5.pcx" } },
+        { 477, 180, 78,
+            { NULL, "SgDnWa42.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx", "SgDnWa41.pcx" } },
+        { 471, 164, 112,
+            { "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx", "SgDnArch.pcx" } },
+        { 471, 296, 130,
+            { NULL, "SgDnWa32.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx", "SgDnWa31.pcx" } },
+        { 522, 305, 165, { "SgDnWa2.pcx" } },
+        { 559, 448, 182,
+            { NULL, "SgDnWa12.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx", "SgDnWa11.pcx" } },
+        { 600, 495, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgDnTw12.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx", "SgDnTw11.pcx" } },
+        { 732, 162, 135,
+            { "SgDnMan2.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx", "SgDnMan1.pcx" } },
+        { 732, 162, 135, { NULL, "SgDnManC.pcx" } },
+        { 600, 495, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgDnTw1C.pcx" } },
+        { 565,  15, UPPER_TOWER_GRIDINDEX, { NULL, "SgDnTw2C.pcx" } }
     },
     { // Stronghold
-        { 408, 267, -1, { "SgStDrw3.pcx", "SgStDrw2.pcx", "SgStDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 408, 267, -1, { NULL, "SgStDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 410, 90, -1, { "SgStMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 410, 91, -1, { "SgStMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 617, 62, -1, { "SgStTpW1.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 568, 30, 255, { "SgStTw22.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx" }, NULL, 0 },
-        { 534, 69, 45, { NULL, "SgStWa62.pcx", "SgStWa61.pcx", "SgStWa61.pcx", "SgStWa61.pcx" }, NULL, 0 },
-        { 499, 107, 62, { "SgStWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 476, 189, 78, { NULL, "SgStWa42.pcx", "SgStWa41.pcx", "SgStWa41.pcx", "SgStWa41.pcx" }, NULL, 0 },
-        { 478, 235, 112, { "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx" }, NULL, 0 },
-        { 483, 304, 130, { NULL, "SgStWa32.pcx", "SgStWa31.pcx", "SgStWa31.pcx", "SgStWa31.pcx" }, NULL, 0 },
-        { 511, 380, 165, { "SgStWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 553, 440, 182, { NULL, "SgStWa12.pcx", "SgStWa11.pcx", "SgStWa11.pcx", "SgStWa11.pcx" }, NULL, 0 },
-        { 586, 508, 251, { "SgStTw12.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx" }, NULL, 0 },
-        { 731, 168, 135, { "SgStMan2.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx" }, NULL, 0 },
-        { 731, 168, 135, { NULL, "SgStManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 586, 508, 251, { NULL, "SgStTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 568, 30, 255, { NULL, "SgStTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 408, 267, INVALID_HEX_INDEX, { "SgStDrw3.pcx", "SgStDrw2.pcx", "SgStDrw1.pcx" } },
+        { 408, 267, INVALID_HEX_INDEX, { NULL, "SgStDrwC.pcx" } },
+        { 410,  90, INVALID_HEX_INDEX, { "SgStMoat.pcx" } },
+        { 410,  91, INVALID_HEX_INDEX, { "SgStMlip.pcx" } },
+        { 617,  62, INVALID_HEX_INDEX, { "SgStTpW1.pcx" } },
+        { 568,  30, UPPER_TOWER_GRIDINDEX,
+            { "SgStTw22.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx", "SgStTw21.pcx" } },
+        { 534,  69, 45,
+            { NULL, "SgStWa62.pcx", "SgStWa61.pcx", "SgStWa61.pcx", "SgStWa61.pcx" } },
+        { 499, 107, 62, { "SgStWa5.pcx" } },
+        { 476, 189, 78,
+            { NULL, "SgStWa42.pcx", "SgStWa41.pcx", "SgStWa41.pcx", "SgStWa41.pcx" } },
+        { 478, 235, 112,
+            { "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx", "SgStArch.pcx" } },
+        { 483, 304, 130,
+            { NULL, "SgStWa32.pcx", "SgStWa31.pcx", "SgStWa31.pcx", "SgStWa31.pcx" } },
+        { 511, 380, 165, { "SgStWa2.pcx" } },
+        { 553, 440, 182,
+            { NULL, "SgStWa12.pcx", "SgStWa11.pcx", "SgStWa11.pcx", "SgStWa11.pcx" } },
+        { 586, 508, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgStTw12.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx", "SgStTw11.pcx" } },
+        { 731, 168, 135,
+            { "SgStMan2.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx", "SgStMan1.pcx" } },
+        { 731, 168, 135, { NULL, "SgStManC.pcx" } },
+        { 586, 508, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgStTw1C.pcx" } },
+        { 568,  30, UPPER_TOWER_GRIDINDEX, { NULL, "SgStTw2C.pcx" } }
     },
     { // Fortress
-        { 393, 253, -1, { "SgFrDrw3.pcx", "SgFrDrw2.pcx", "SgFrDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 393, 253, -1, { NULL, "SgFrDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 383, 95, -1, { "SgFrMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 376, 70, -1, { "SgFrMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 599, 62, -1, { "SgFrTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 548, 27, 255, { "SgFrTw22.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx" }, NULL, 0 },
-        { 526, 80, 45, { NULL, "SgFrWa62.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx" }, NULL, 0 },
-        { 508, 130, 62, { "SgFrWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 498, 184, 78, { NULL, "SgFrWa42.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx" }, NULL, 0 },
-        { 483, 236, 112, { "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx" }, NULL, 0 },
-        { 487, 306, 130, { NULL, "SgFrWa32.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx" }, NULL, 0 },
-        { 522, 382, 165, { "SgFrWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 546, 441, 182, { NULL, "SgFrWa12.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx" }, NULL, 0 },
-        { 599, 505, 251, { "SgFrTw12.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx" }, NULL, 0 },
-        { 721, 178, 135, { "SgFrMan2.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx" }, NULL, 0 },
-        { 721, 178, 135, { NULL, "SgFrManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 599, 505, 251, { NULL, "SgFrTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 548, 27, 255, { NULL, "SgFrTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 393, 253, INVALID_HEX_INDEX, { "SgFrDrw3.pcx", "SgFrDrw2.pcx", "SgFrDrw1.pcx" } },
+        { 393, 253, INVALID_HEX_INDEX, { NULL, "SgFrDrwC.pcx" } },
+        { 383,  95, INVALID_HEX_INDEX, { "SgFrMoat.pcx" } },
+        { 376,  70, INVALID_HEX_INDEX, { "SgFrMlip.pcx" } },
+        { 599,  62, INVALID_HEX_INDEX, { "SgFrTpWl.pcx" } },
+        { 548,  27, UPPER_TOWER_GRIDINDEX,
+            { "SgFrTw22.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx", "SgFrTw21.pcx" } },
+        { 526,  80, 45,
+            { NULL, "SgFrWa62.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx", "SgFrWa61.pcx" } },
+        { 508, 130, 62, { "SgFrWa5.pcx" } },
+        { 498, 184, 78,
+            { NULL, "SgFrWa42.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx", "SgFrWa41.pcx" } },
+        { 483, 236, 112,
+            { "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx", "SgFrArch.pcx" } },
+        { 487, 306, 130,
+            { NULL, "SgFrWa32.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx", "SgFrWa31.pcx" } },
+        { 522, 382, 165, { "SgFrWa2.pcx" } },
+        { 546, 441, 182,
+            { NULL, "SgFrWa12.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx", "SgFrWa11.pcx" } },
+        { 599, 505, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgFrTw12.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx", "SgFrTw11.pcx" } },
+        { 721, 178, 135,
+            { "SgFrMan2.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx", "SgFrMan1.pcx" } },
+        { 721, 178, 135, { NULL, "SgFrManC.pcx" } },
+        { 599, 505, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgFrTw1C.pcx" } },
+        { 548,  27, UPPER_TOWER_GRIDINDEX, { NULL, "SgFrTw2C.pcx" } }
     },
     { // Conflux
-        { 409, 254, -1, { "SgElDrw3.pcx", "SgElDrw2.pcx", "SgElDrw1.pcx", NULL, NULL }, NULL, 0 },
-        { 409, 254, -1, { NULL, "SgElDrwC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 407, 80, -1, { "SgElMoat.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 407, 80, -1, { "SgElMlip.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 600, 50, -1, { "SgElTpWl.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 576, 28, 255, { "SgElTw22.pcx", "SgElTw21.pcx", "SgElTw21.pcx", "SgElTw22.pcx", NULL }, NULL, 0 },
-        { 521, 41, 45, { NULL, "SgElWa62.pcx", "SgElWa61.pcx", "SgElWa61.pcx", NULL }, NULL, 0 },
-        { 490, 97, 62, { "SgElWa5.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 471, 147, 78, { NULL, "SgElWa42.pcx", "SgElWa41.pcx", "SgElWa41.pcx", NULL }, NULL, 0 },
-        { 486, 232, 112, { "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", NULL }, NULL, 0 },
-        { 468, 299, 130, { NULL, "SgElWa32.pcx", "SgElWa31.pcx", "SgElWa31.pcx", NULL }, NULL, 0 },
-        { 509, 346, 165, { "SgElWa2.pcx", NULL, NULL, NULL, NULL }, NULL, 0 },
-        { 509, 346, 182, { NULL, "SgElWa12.pcx", "SgElWa11.pcx", "SgElWa11.pcx", NULL }, NULL, 0 },
-        { 608, 505, 251, { "SgElTw12.pcx", "SgElTw11.pcx", "SgElTw11.pcx", "SGElTw11.pcx", NULL }, NULL, 0 },
-        { 736, 159, 135, { "SgElMan2.pcx", "SgElMan1.pcx", "SgElMan1.pcx", "SgElMan1.pcx", NULL }, NULL, 0 },
-        { 736, 159, 135, { NULL, "SgElManC.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 608, 505, 251, { NULL, "SgElTw1C.pcx", NULL, NULL, NULL }, NULL, 0 },
-        { 576, 28, 255, { NULL, "SgElTw2C.pcx", NULL, NULL, NULL }, NULL, 0 }
+        { 409, 254, INVALID_HEX_INDEX, { "SgElDrw3.pcx", "SgElDrw2.pcx", "SgElDrw1.pcx" } },
+        { 409, 254, INVALID_HEX_INDEX, { NULL, "SgElDrwC.pcx" } },
+        { 407,  80, INVALID_HEX_INDEX, { "SgElMoat.pcx" } },
+        { 407,  80, INVALID_HEX_INDEX, { "SgElMlip.pcx" } },
+        { 600,  50, INVALID_HEX_INDEX, { "SgElTpWl.pcx" } },
+        { 576,  28, UPPER_TOWER_GRIDINDEX,
+            { "SgElTw22.pcx", "SgElTw21.pcx", "SgElTw21.pcx", "SgElTw22.pcx" } },
+        { 521,  41, 45, { NULL, "SgElWa62.pcx", "SgElWa61.pcx", "SgElWa61.pcx" } },
+        { 490,  97, 62, { "SgElWa5.pcx" } },
+        { 471, 147, 78, { NULL, "SgElWa42.pcx", "SgElWa41.pcx", "SgElWa41.pcx" } },
+        { 486, 232, 112,
+            { "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx", "SgElArch.pcx" } },
+        { 468, 299, 130, { NULL, "SgElWa32.pcx", "SgElWa31.pcx", "SgElWa31.pcx" } },
+        { 509, 346, 165, { "SgElWa2.pcx" } },
+        { 509, 346, 182, { NULL, "SgElWa12.pcx", "SgElWa11.pcx", "SgElWa11.pcx" } },
+        { 608, 505, LOWER_TOWER_DRAW_GRIDINDEX,
+            { "SgElTw12.pcx", "SgElTw11.pcx", "SgElTw11.pcx", "SGElTw11.pcx" } },
+        { 736, 159, 135,
+            { "SgElMan2.pcx", "SgElMan1.pcx", "SgElMan1.pcx", "SgElMan1.pcx" } },
+        { 736, 159, 135, { NULL, "SgElManC.pcx" } },
+        { 608, 505, LOWER_TOWER_DRAW_GRIDINDEX, { NULL, "SgElTw1C.pcx" } },
+        { 576,  28, UPPER_TOWER_GRIDINDEX, { NULL, "SgElTw2C.pcx" } }
     }
 };
 
-const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
-    { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
-    { 1, 0, 256, 254, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL06.pcx" },
-    { 1, 0, 168, 212, { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, -1, 0, 0, 0, 0 }, "ObDtL10.pcx" },
-    { 1, 0, 124, 254, { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL02.pcx" },
-    { 1, 0, 146, 254, { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL03.pcx" },
-    { 4, 0, 173, 221, { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL01.pcx" },
-    { 4, 0, 180, 264, { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL02.pcx" },
-    { 8, 0, 166, 255, { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL01.pcx" },
-    { 8, 0, 302, 172, { 41, 42, 43, 58, 75, 92, 108, 126, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL14.pcx" },
-    { 16, 0, 300, 170, { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL15.pcx" },
-    { 16, 0, 278, 171, { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL14.pcx" },
-    { 16, 0, 256, 254, { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL22.pcx" },
-    { 128, 0, 124, 254, { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLvL01.pcx" },
-    { 128, 0, 256, 128, { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "OBLvL02.pcx" },
-    { 32, 4, 186, 212, { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL01.pcx" },
-    { 32, 4, 347, 174, { 41, 59, 76, 94, 111, 129, 143, 144, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL02.pcx" },
-    { 32, 4, 294, 169, { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL03.pcx" },
-    { 32, 4, 165, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL04.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 252, 254, { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL06.pcx" },
-    { 32, 4, 278, 128, { 23, 40, 58, 75, 93, 110, 128, 145, 163, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL15.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 168, 212, { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112, -1, 0, 0 }, "ObRgL22.pcx" },
-    { 0, 1, 147, 264, { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL02.pcx" },
-    { 0, 1, 178, 262, { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0 }, "ObBhL03.pcx" },
-    { 0, 1, 173, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL05.pcx" },
-    { 0, 1, 241, 272, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL06.pcx" },
-    { 0, 1, 261, 129, { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143, 159, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL14.pcx" },
-    { 0, 1, 180, 154, { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131, 140, 141, 146, 147, 148, -1, 0, 0 }, "ObBhL16.pcx" },
-    { 0, 32, 304, 264, { 76, 77, 92, 93, 94, 95, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFL00.pcx" },
-    { 0, 64, 256, 257, { 76, 77, 78, 92, 93, 94, 107, 108, 109, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPL00.pcx" },
-    { 0, 128, 257, 255, { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFL00.pcx" },
-    { 0, 256, 277, 218, { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLL00.pcx" },
-    { 0, 512, 300, 214, { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCL00.pcx" }
+// A special battlefield selects the second mask instead of the first.
+// Large obstacles use absolute grid indices terminated by INVALID_HEX_INDEX.
+// The x and y coordinates place the background image in pixels.
+const combatManager::SElevationOverlay combatManager::sElevationOverlay[] = {
+    { 1 << eTerrainDirt, 0, 124, 254,
+      { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, INVALID_HEX_INDEX },
+      "ObDtL04.pcx" },
+    { 1 << eTerrainDirt, 0, 256, 254,
+      { 73, 91, 108, 109, 110, 111, 112, 113, INVALID_HEX_INDEX },
+      "ObDtL06.pcx" },
+    { 1 << eTerrainDirt, 0, 168, 212,
+      { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145,
+        146, 147, 148, 149, INVALID_HEX_INDEX }, "ObDtL10.pcx" },
+    { 1 << eTerrainDirt, 0, 124, 254,
+      { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, INVALID_HEX_INDEX },
+      "ObDtL02.pcx" },
+    { 1 << eTerrainDirt, 0, 146, 254,
+      { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, INVALID_HEX_INDEX },
+      "ObDtL03.pcx" },
+    { 1 << eTerrainGrass, 0, 173, 221,
+      { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, INVALID_HEX_INDEX },
+      "ObGrL01.pcx" },
+    { 1 << eTerrainGrass, 0, 180, 264,
+      { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, INVALID_HEX_INDEX },
+      "ObGrL02.pcx" },
+    { 1 << eTerrainSnow, 0, 166, 255,
+      { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, INVALID_HEX_INDEX },
+      "ObSnL01.pcx" },
+    { 1 << eTerrainSnow, 0, 302, 172,
+      { 41, 42, 43, 58, 75, 92, 108, 126, 143, INVALID_HEX_INDEX },
+      "ObSnL14.pcx" },
+    { 1 << eTerrainSwamp, 0, 300, 170,
+      { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130,
+        INVALID_HEX_INDEX }, "ObSwL15.pcx" },
+    { 1 << eTerrainSwamp, 0, 278, 171,
+      { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, INVALID_HEX_INDEX },
+      "ObSwL14.pcx" },
+    { 1 << eTerrainSwamp, 0, 256, 254,
+      { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, INVALID_HEX_INDEX },
+      "ObSwL22.pcx" },
+    { 1 << eTerrainLava, 0, 124, 254,
+      { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, INVALID_HEX_INDEX },
+      "ObLvL01.pcx" },
+    { 1 << eTerrainLava, 0, 256, 128,
+      { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, INVALID_HEX_INDEX },
+      "OBLvL02.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 186, 212,
+      { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132,
+        INVALID_HEX_INDEX }, "ObRgL01.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 347, 174,
+      { 41, 59, 76, 94, 111, 129, 143, 144, 145, INVALID_HEX_INDEX },
+      "ObRgL02.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 294, 169,
+      { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, INVALID_HEX_INDEX },
+      "ObRgL03.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 165, 257,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, INVALID_HEX_INDEX },
+      "ObRgL04.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 208, 268,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97,
+        INVALID_HEX_INDEX }, "ObRgL05.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 252, 254,
+      { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, INVALID_HEX_INDEX },
+      "ObRgL06.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 278, 128,
+      { 23, 40, 58, 75, 93, 110, 128, 145, 163, INVALID_HEX_INDEX },
+      "ObRgL15.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 208, 268,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97,
+        INVALID_HEX_INDEX }, "ObRgL05.pcx" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 168, 212,
+      { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107,
+        108, 109, 110, 111, 112, INVALID_HEX_INDEX }, "ObRgL22.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 147, 264,
+      { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+        INVALID_HEX_INDEX }, "ObBhL02.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 178, 262,
+      { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+        INVALID_HEX_INDEX }, "ObBhL03.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 173, 257,
+      { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106,
+        INVALID_HEX_INDEX }, "ObBhL05.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 241, 272,
+      { 73, 91, 108, 109, 110, 111, 112, 113, INVALID_HEX_INDEX },
+      "ObBhL06.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 261, 129,
+      { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143,
+        159, INVALID_HEX_INDEX }, "ObBhL14.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 180, 154,
+      { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131,
+        140, 141, 146, 147, 148, INVALID_HEX_INDEX }, "ObBhL16.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 304, 264,
+      { 76, 77, 92, 93, 94, 95, 109, 110, 111, INVALID_HEX_INDEX },
+      "ObCFL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 256, 257,
+      { 76, 77, 78, 92, 93, 94, 107, 108, 109, INVALID_HEX_INDEX },
+      "ObLPL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 257, 255,
+      { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, INVALID_HEX_INDEX },
+      "ObFFL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 277, 218,
+      { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, INVALID_HEX_INDEX },
+      "ObRLL00.pcx" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 300, 214,
+      { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, INVALID_HEX_INDEX },
+      "ObMCL00.pcx" }
 };
-const combatManager::TObstacleInfo combatManager::ObstacleInfo[91] = {
-    { 1, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDino1.def" },
-    { 99, 1, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObDino2.def" },
-    { 1, 0, 2, 4, 5, 1, { 0, 1, -14, -15, -16, 0, 0, 0 }, "ObDino3.def" },
-    { 33, 4, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSkel1.def" },
-    { 97, 5, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSkel2.def" },
-    { 1, 0, 2, 4, 3, 1, { 1, 2, 3, -14, -15, -16, 0, 0 }, "ObBDT01.def" },
-    { 1, 0, 2, 3, 2, 1, { -15, -16, 0, 0, 0, 0, 0, 0 }, "ObDRk01.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDRk02.def" },
-    { 1, 0, 2, 2, 1, 1, { -16, 0, 0, 0, 0, 0, 0, 0 }, "ObDRk03.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDRk04.def" },
-    { 1, 0, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDSh01.def" },
-    { 1, 0, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDTF03.def" },
-    { 33, 4, 3, 3, 4, 0, { 0, 1, 2, 3, 0, 0, 0, 0 }, "ObDtS03.def" },
-    { 33, 4, 2, 3, 3, 1, { 1, 2, -15, 0, 0, 0, 0, 0 }, "ObDtS04.def" },
-    { 33, 4, 2, 3, 3, 1, { 2, -15, -16, 0, 0, 0, 0, 0 }, "ObDtS14.def" },
-    { 33, 4, 3, 3, 3, 1, { 1, -16, -33, 0, 0, 0, 0, 0 }, "ObDtS15.def" },
-    { 2, 0, 4, 4, 6, 1, { -15, -16, -32, -33, -48, -49, 0, 0 }, "ObDsM01.def" },
-    { 2, 0, 2, 3, 3, 1, { 1, -15, -16, 0, 0, 0, 0, 0 }, "ObDsS02.def" },
-    { 2, 0, 2, 4, 5, 1, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObDsS17.def" },
-    { 20, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObGLg01.def" },
-    { 20, 2, 2, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObGRk01.def" },
-    { 20, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGSt01.def" },
-    { 4, 2, 2, 6, 8, 1, { 1, 2, 3, 4, -13, -14, -15, -16 }, "ObGrS01.def" },
-    { 4, 0, 1, 7, 2, 1, { 1, 2, 0, 0, 0, 0, 0, 0 }, "OBGrS02.def" },
-    { 8, 0, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS01.def" },
-    { 8, 0, 1, 5, 4, 1, { 1, 2, 3, 4, 0, 0, 0, 0 }, "ObSnS02.def" },
-    { 8, 0, 3, 3, 3, 1, { 0, -16, -33, 0, 0, 0, 0, 0 }, "ObSnS03.def" },
-    { 8, 0, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS04.def" },
-    { 8, 0, 1, 3, 1, 1, { 1, 0, 0, 0, 0, 0, 0, 0 }, "ObSnS05.def" },
-    { 8, 0, 2, 3, 2, 0, { 1, 2, 0, 0, 0, 0, 0, 0 }, "ObSnS06.def" },
-    { 8, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSnS07.def" },
-    { 8, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSnS08.def" },
-    { 8, 0, 2, 7, 8, 1, { 2, 3, 4, 5, -13, -14, -15, -16 }, "ObSnS09.def" },
-    { 8, 0, 5, 5, 7, 1, { 3, -13, -14, -15, -33, -49, -66, -67 }, "ObSnS10.def" },
-    { 16, 0, 2, 2, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwS01.def" },
-    { 16, 0, 3, 8, 7, 1, { -10, -11, -12, -13, -14, -15, -16, 0 }, "ObSwS02.def" },
-    { 16, 0, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObSwS03.def" },
-    { 16, 0, 1, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSwS04.def" },
-    { 16, 0, 4, 5, 8, 1, { -13, -14, -15, -16, -30, -31, -32, -33 }, "ObSwS11b.def" },
-    { 16, 0, 3, 4, 6, 1, { -16, -17, -31, -32, -33, -34, 0, 0 }, "ObSwS13a.def" },
-    { 32, 4, 2, 2, 3, 1, { 0, 1, -16, 0, 0, 0, 0, 0 }, "ObRgS01.def" },
-    { 32, 4, 3, 4, 5, 1, { -14, -15, -16, -32, -33, 0, 0, 0 }, "ObRgS02.def" },
-    { 32, 4, 2, 3, 4, 1, { 1, 2, -15, -16, 0, 0, 0, 0 }, "ObRgS03.def" },
-    { 32, 4, 3, 3, 3, 1, { -16, -32, -33, 0, 0, 0, 0, 0 }, "ObRgS04.def" },
-    { 32, 4, 3, 3, 3, 1, { -15, -16, -32, 0, 0, 0, 0, 0 }, "ObRgS05.def" },
-    { 64, 0, 3, 3, 5, 0, { 0, 1, 2, -15, -16, 0, 0, 0 }, "ObSuS01.def" },
-    { 64, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObSuS02.def" },
-    { 64, 0, 3, 4, 7, 0, { 0, 1, 2, 3, -14, -15, -16, 0 }, "ObSuS11b.def" },
-    { 128, 0, 3, 4, 3, 1, { -14, -32, -33, 0, 0, 0, 0, 0 }, "ObLvS01.def" },
-    { 128, 0, 2, 4, 6, 1, { 0, 1, 2, -14, -15, -16, 0, 0 }, "ObLvS02.def" },
-    { 128, 0, 3, 5, 7, 1, { -13, -14, -15, -30, -31, -32, -33, 0 }, "ObLvS03.def" },
-    { 128, 0, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObLvS04.def" },
-    { 128, 0, 4, 4, 6, 1, { -14, -15, -32, -33, -49, -50, 0, 0 }, "ObLvS09.def" },
-    { 128, 0, 3, 5, 6, 1, { -13, -14, -15, -16, -30, -31, 0, 0 }, "ObLvS17.def" },
-    { 128, 0, 3, 5, 7, 1, { -13, -14, -15, -16, -31, -32, -33, 0 }, "ObLvS22.def" },
-    { 256, 0, 3, 3, 3, 1, { -15, -16, -33, 0, 0, 0, 0, 0 }, "ObBtS04.def" },
-    { 0, 1, 2, 3, 3, 1, { 1, -15, -16, 0, 0, 0, 0, 0 }, "ObBhS02.def" },
-    { 0, 1, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObBhS03.def" },
-    { 0, 1, 2, 5, 6, 1, { 1, 2, 3, -14, -15, -16, 0, 0 }, "ObBhS11a.def" },
-    { 0, 1, 2, 4, 4, 1, { 1, 2, -14, -15, 0, 0, 0, 0 }, "ObBhS12b.def" },
-    { 0, 1, 2, 2, 3, 1, { 0, 1, -16, 0, 0, 0, 0, 0 }, "ObBhS14b.def" },
-    { 0, 8, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObHGs00.def" },
-    { 0, 8, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObHGs01.def" },
-    { 0, 8, 3, 3, 1, 0, { 1, 0, 0, 0, 0, 0, 0, 0 }, "ObHGs02.def" },
-    { 0, 8, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObHGs03.def" },
-    { 0, 8, 3, 4, 4, 0, { 0, 1, 2, 3, 0, 0, 0, 0 }, "ObHGs04.def" },
-    { 0, 16, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObEFs00.def" },
-    { 0, 16, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObEFs01.def" },
-    { 0, 16, 2, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObEFs02.def" },
-    { 0, 16, 2, 4, 2, 0, { 1, 2, 0, 0, 0, 0, 0, 0 }, "ObEFs03.def" },
-    { 0, 16, 2, 6, 5, 0, { 1, 2, 3, -12, -13, 0, 0, 0 }, "ObEFs04.def" },
-    { 0, 32, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFs00.def" },
-    { 0, 32, 1, 3, 3, 1, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObCFs01.def" },
-    { 0, 32, 2, 3, 4, 1, { 1, 2, -15, -16, 0, 0, 0, 0 }, "ObCFs02.def" },
-    { 0, 32, 2, 4, 6, 1, { 0, 1, 2, -14, -15, -16, 0, 0 }, "ObCFs03.def" },
-    { 0, 64, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPs00.def" },
-    { 0, 64, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObLPs01.def" },
-    { 0, 64, 2, 3, 3, 1, { 0, -15, -16, 0, 0, 0, 0, 0 }, "ObLPs02.def" },
-    { 0, 64, 2, 5, 7, 1, { 1, 2, 3, -13, -14, -15, -16, 0 }, "ObLPs03.def" },
-    { 0, 128, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFs00.def" },
-    { 0, 128, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObFFs01.def" },
-    { 0, 128, 2, 3, 4, 0, { 0, 1, 2, -15, 0, 0, 0, 0 }, "ObFFs02.def" },
-    { 0, 128, 2, 4, 5, 0, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObFFs03.def" },
-    { 0, 128, 3, 3, 7, 0, { 0, 1, 2, 3, -14, -15, -16, 0 }, "ObFFs04.def" },
-    { 0, 256, 1, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLs00.def" },
-    { 0, 256, 1, 2, 2, 0, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObRLs01.def" },
-    { 0, 256, 1, 3, 3, 0, { 0, 1, 2, 0, 0, 0, 0, 0 }, "ObRLs02.def" },
-    { 0, 256, 2, 4, 5, 0, { 1, 2, 3, -15, -16, 0, 0, 0 }, "ObRLs03.def" },
-    { 0, 512, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCs00.def" },
-    { 0, 512, 2, 2, 2, 1, { 1, -16, 0, 0, 0, 0, 0, 0 }, "ObMCs01.def" },
-    { 0, 512, 2, 4, 4, 1, { 0, 1, -14, -15, 0, 0, 0, 0 }, "ObMCs02.def" }
+
+// Smaller obstacles use offsets from the chosen anchor. Only numSquares
+// offsets count, even where ObBDT01 and ObSnS10 list extra values.
+//
+//    terrain, special terrain, height, width, numSquares, underlay, offsets, sprite
+const combatManager::TObstacleInfo combatManager::ObstacleInfo[] = {
+    { 1 << eTerrainDirt, 0, 1, 2, 2, true, { 0, 1 }, "ObDino1.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainSand)
+          | (1 << eTerrainRough) | (1 << eTerrainSubterranean), 1 << MAGIC_TERRAIN_COAST,
+      2, 3, 3, false, { 0, 1, 2 }, "ObDino2.def" },
+    { 1 << eTerrainDirt, 0, 2, 4, 5, true, { 0, 1, -14, -15, -16 }, "ObDino3.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      1, 2, 2, true, { 0, 1 }, "ObSkel1.def" },
+    { (1 << eTerrainDirt)
+          | (1 << eTerrainRough) | (1 << eTerrainSubterranean),
+      (1 << MAGIC_TERRAIN_COAST) | (1 << MAGIC_TERRAIN_CURSED_GROUND),
+      1, 2, 2, true, { 0, 1 }, "ObSkel2.def" },
+    { 1 << eTerrainDirt, 0, 2, 4, 3, true, { 1, 2, 3, -14, -15, -16 }, "ObBDT01.def" },
+    { 1 << eTerrainDirt, 0, 2, 3, 2, true, { -15, -16 }, "ObDRk01.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDRk02.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 1, true, { -16 }, "ObDRk03.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDRk04.def" },
+    { 1 << eTerrainDirt, 0, 2, 2, 2, false, { 0, 1 }, "ObDSh01.def" },
+    { 1 << eTerrainDirt, 0, 1, 2, 2, false, { 0, 1 }, "ObDTF03.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      3, 3, 4, false, { 0, 1, 2, 3 }, "ObDtS03.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      2, 3, 3, true, { 1, 2, -15 }, "ObDtS04.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      2, 3, 3, true, { 2, -15, -16 }, "ObDtS14.def" },
+    { (1 << eTerrainDirt) | (1 << eTerrainRough), 1 << MAGIC_TERRAIN_CURSED_GROUND,
+      3, 3, 3, true, { 1, -16, -33 }, "ObDtS15.def" },
+    { 1 << eTerrainSand, 0, 4, 4, 6, true,
+      { -15, -16, -32, -33, -48, -49 }, "ObDsM01.def" },
+    { 1 << eTerrainSand, 0, 2, 3, 3, true, { 1, -15, -16 }, "ObDsS02.def" },
+    { 1 << eTerrainSand, 0, 2, 4, 5, true, { 1, 2, 3, -15, -16 }, "ObDsS17.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 0, 1, 2, 2, true,
+      { 0, 1 }, "ObGLg01.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 1 << MAGIC_TERRAIN_MAGIC_PLAINS,
+      2, 2, 2, false, { 0, 1 }, "ObGRk01.def" },
+    { (1 << eTerrainGrass) | (1 << eTerrainSwamp), 0, 1, 1, 1, true,
+      { 0 }, "ObGSt01.def" },
+    { 1 << eTerrainGrass, 1 << MAGIC_TERRAIN_MAGIC_PLAINS, 2, 6, 8, true,
+      { 1, 2, 3, 4, -13, -14, -15, -16 }, "ObGrS01.def" },
+    { 1 << eTerrainGrass, 0, 1, 7, 2, true, { 1, 2 }, "OBGrS02.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 3, true, { 0, 1, 2 }, "ObSnS01.def" },
+    { 1 << eTerrainSnow, 0, 1, 5, 4, true, { 1, 2, 3, 4 }, "ObSnS02.def" },
+    { 1 << eTerrainSnow, 0, 3, 3, 3, true, { 0, -16, -33 }, "ObSnS03.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 3, true, { 0, 1, 2 }, "ObSnS04.def" },
+    { 1 << eTerrainSnow, 0, 1, 3, 1, true, { 1 }, "ObSnS05.def" },
+    { 1 << eTerrainSnow, 0, 2, 3, 2, false, { 1, 2 }, "ObSnS06.def" },
+    { 1 << eTerrainSnow, 0, 1, 2, 2, true, { 0, 1 }, "ObSnS07.def" },
+    { 1 << eTerrainSnow, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObSnS08.def" },
+    { 1 << eTerrainSnow, 0, 2, 7, 8, true,
+      { 2, 3, 4, 5, -13, -14, -15, -16 }, "ObSnS09.def" },
+    { 1 << eTerrainSnow, 0, 5, 5, 7, true,
+      { 3, -13, -14, -15, -33, -49, -66, -67 }, "ObSnS10.def" },
+    { 1 << eTerrainSwamp, 0, 2, 2, 1, false, { 0 }, "ObSwS01.def" },
+    { 1 << eTerrainSwamp, 0, 3, 8, 7, true,
+      { -10, -11, -12, -13, -14, -15, -16 }, "ObSwS02.def" },
+    { 1 << eTerrainSwamp, 0, 1, 2, 2, false, { 0, 1 }, "ObSwS03.def" },
+    { 1 << eTerrainSwamp, 0, 1, 3, 3, false, { 0, 1, 2 }, "ObSwS04.def" },
+    { 1 << eTerrainSwamp, 0, 4, 5, 8, true,
+      { -13, -14, -15, -16, -30, -31, -32, -33 }, "ObSwS11b.def" },
+    { 1 << eTerrainSwamp, 0, 3, 4, 6, true,
+      { -16, -17, -31, -32, -33, -34 }, "ObSwS13a.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 2, 2, 3, true,
+      { 0, 1, -16 }, "ObRgS01.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 4, 5, true,
+      { -14, -15, -16, -32, -33 }, "ObRgS02.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 2, 3, 4, true,
+      { 1, 2, -15, -16 }, "ObRgS03.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 3, 3, true,
+      { -16, -32, -33 }, "ObRgS04.def" },
+    { 1 << eTerrainRough, 1 << MAGIC_TERRAIN_CURSED_GROUND, 3, 3, 3, true,
+      { -15, -16, -32 }, "ObRgS05.def" },
+    { 1 << eTerrainSubterranean, 0, 3, 3, 5, false,
+      { 0, 1, 2, -15, -16 }, "ObSuS01.def" },
+    { 1 << eTerrainSubterranean, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObSuS02.def" },
+    { 1 << eTerrainSubterranean, 0, 3, 4, 7, false,
+      { 0, 1, 2, 3, -14, -15, -16 }, "ObSuS11b.def" },
+    { 1 << eTerrainLava, 0, 3, 4, 3, true, { -14, -32, -33 }, "ObLvS01.def" },
+    { 1 << eTerrainLava, 0, 2, 4, 6, true, { 0, 1, 2, -14, -15, -16 }, "ObLvS02.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 7, true,
+      { -13, -14, -15, -30, -31, -32, -33 }, "ObLvS03.def" },
+    { 1 << eTerrainLava, 0, 2, 3, 3, false, { 0, 1, 2 }, "ObLvS04.def" },
+    { 1 << eTerrainLava, 0, 4, 4, 6, true,
+      { -14, -15, -32, -33, -49, -50 }, "ObLvS09.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 6, true,
+      { -13, -14, -15, -16, -30, -31 }, "ObLvS17.def" },
+    { 1 << eTerrainLava, 0, 3, 5, 7, true,
+      { -13, -14, -15, -16, -31, -32, -33 }, "ObLvS22.def" },
+    { 1 << eTerrainWater, 0, 3, 3, 3, true, { -15, -16, -33 }, "ObBtS04.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 3, 3, true, { 1, -15, -16 }, "ObBhS02.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 3, 3, false, { 0, 1, 2 }, "ObBhS03.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 5, 6, true,
+      { 1, 2, 3, -14, -15, -16 }, "ObBhS11a.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 4, 4, true, { 1, 2, -14, -15 }, "ObBhS12b.def" },
+    { 0, 1 << MAGIC_TERRAIN_COAST, 2, 2, 3, true, { 0, 1, -16 }, "ObBhS14b.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 1, 1, 1, false, { 0 }, "ObHGs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 1, 2, 2, false, { 0, 1 }, "ObHGs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 3, 3, 1, false, { 1 }, "ObHGs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 2, 3, 3, false, { 0, 1, 2 }, "ObHGs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_HOLY_GROUND, 3, 4, 4, false,
+      { 0, 1, 2, 3 }, "ObHGs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 1, 1, 1, false, { 0 }, "ObEFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 1, 2, 2, false, { 0, 1 }, "ObEFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 3, 3, false, { 0, 1, 2 }, "ObEFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 4, 2, false, { 1, 2 }, "ObEFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_EVIL_FOG, 2, 6, 5, false,
+      { 1, 2, 3, -12, -13 }, "ObEFs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 1, 1, 1, true, { 0 }, "ObCFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 1, 3, 3, true, { 0, 1, 2 }, "ObCFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 2, 3, 4, true,
+      { 1, 2, -15, -16 }, "ObCFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_CLOVER_FIELD, 2, 4, 6, true,
+      { 0, 1, 2, -14, -15, -16 }, "ObCFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 1, 1, 1, true, { 0 }, "ObLPs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 1, 2, 2, true, { 0, 1 }, "ObLPs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 2, 3, 3, true,
+      { 0, -15, -16 }, "ObLPs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_LUCID_POOLS, 2, 5, 7, true,
+      { 1, 2, 3, -13, -14, -15, -16 }, "ObLPs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 1, 1, 1, false, { 0 }, "ObFFs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 1, 2, 2, false, { 0, 1 }, "ObFFs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 2, 3, 4, false,
+      { 0, 1, 2, -15 }, "ObFFs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 2, 4, 5, false,
+      { 1, 2, 3, -15, -16 }, "ObFFs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_FIERY_FIELDS, 3, 3, 7, false,
+      { 0, 1, 2, 3, -14, -15, -16 }, "ObFFs04.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 1, 1, false, { 0 }, "ObRLs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 2, 2, false, { 0, 1 }, "ObRLs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 1, 3, 3, false, { 0, 1, 2 }, "ObRLs02.def" },
+    { 0, 1 << MAGIC_TERRAIN_ROCKLANDS, 2, 4, 5, false,
+      { 1, 2, 3, -15, -16 }, "ObRLs03.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 1, 1, 1, true, { 0 }, "ObMCs00.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 2, 2, 2, true, { 1, -16 }, "ObMCs01.def" },
+    { 0, 1 << MAGIC_TERRAIN_MAGIC_CLOUDS, 2, 4, 4, true,
+      { 0, 1, -14, -15 }, "ObMCs02.def" }
 };
 const combatManager::TObstacleInfo combatManager::QuicksandInfo[1] = {
-    { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C17SPE1.DEF" }
+    { 0, 0, 1, 1, 1, true, { 0 }, "C17SPE1.DEF" }
 };
 const combatManager::TObstacleInfo combatManager::LandMineInfo[1] = {
-    { 0, 0, 1, 1, 1, 1, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C09spF1.def" }
+    { 0, 0, 1, 1, 1, true, { 0 }, "C09spF1.def" }
 };
 const combatManager::TObstacleInfo combatManager::WallObstacleInfo[5] = {
-    { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C15spE1.def" },
-    { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C15spE10.def" },
-    { 0, 0, 3, 1, 2, 0, { 0, -16, 0, 0, 0, 0, 0, 0 }, "C07spF1.def" },
-    { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
-    { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
+    { 0, 0, 3, 1, 2, false, { 0, -16 }, "C15spE1.def" },
+    { 0, 0, 4, 1, 3, false, { 0, -16, -34 }, "C15spE10.def" },
+    { 0, 0, 3, 1, 2, false, { 0, -16 }, "C07spF1.def" },
+    { 0, 0, 4, 1, 3, false, { 0, -16, -34 }, "C07spF10.def" },
+    { 0, 0, 3, 1, 1, false, { 0 }, "C07spF61.def" }
 };
 // Combat animation delays are multiplied by this, by the speed setting.
 // Each faster setting scales them by about 0.63, the square root of 0.4,
 // so two steps give 0.4.
-const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.63f, 0.4f };
+const float combatManager::CombatSpeedMod[COMBAT_SPEED_COUNT] = {
+    1.0f, 0.63f, 0.4f
+};
 const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
     { eCreatureLightCrossbowman, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
@@ -460,10 +656,6 @@ const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = 
 // These clipping rectangles include their right and bottom edges.
 const SLimitData combatManager::CombatAreaLimits(
     0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
-const SLimitData combatManager::GridAreaLimits(
-    COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
-    COMBAT_GRID_LEFT + COMBAT_GRID_VISIBLE_WIDTH - 1,
-    COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
 const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
 const SLimitData combatManager::RightHeroLimits(
@@ -472,24 +664,17 @@ const SLimitData combatManager::MainBuildingLimits(
     SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
 const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
-// Never read.
-// One word between the grass and sand masks.
-static int g_combatUnreadTime;
-// Never read.
-// An additional zero word follows the sand mask.
-static int g_combatUnreadZero = 0;
-
 combatManager::combatManager()
     : mainWindow(NULL)
 {
     SaveBiggestExtent = false;
     LimitToExtent = 0;
     ComputeExtentOnly = 0;
-    currArmyGroup = 1;
-    currArmyIndex = -1;
-    currControl = 1;
+    currArmyGroup = COMBAT_DEFENDER;
+    currArmyIndex = NO_COMBAT_STACK;
+    currControl = COMBAT_DEFENDER;
     m_selectorArmy = NULL;
-    highlighterIndex = -1;
+    highlighterIndex = INVALID_HEX_INDEX;
     highlighterOn = false;
     combatCommand = SELECT_NULL;
     fortificationLevel = eFortificationNone;
@@ -513,16 +698,16 @@ bool combatManager::LoadWallTraitsTable()
         return false;
     }
 
-    int row = 0;
+    i32 row = 0;
     row++;
-    for (int townType = 0; townType < kNumTownTypes; townType++) {
+    for (i32 townType = 0; townType < kNumTownTypes; townType++) {
         row += 2;
-        for (int wall = 0; wall < kNumWallSections; wall++) {
+        for (i32 wall = 0; wall < kNumWallSections; wall++) {
             const TSpreadsheetResource::TStringVector& values =
                 sheet->GetRow(row);
             TWallTraits& traits = akWallTraits[townType][wall];
             traits.name = values[0];
-            traits.hitpoints = static_cast<short>(atoi(values[1]));
+            traits.hitpoints = static_cast<i16>(atoi(values[1]));
             row++;
         }
     }
@@ -531,13 +716,13 @@ bool combatManager::LoadWallTraitsTable()
 
 // Quick combat skips the visible setup, including the code that restores
 // the mouse hex setting and releases the lock on pointer changes.
-int combatManager::Open(int newPriority)
+i32 combatManager::Open(i32 newPriority)
 {
     gpMouseManager->bNoChangePointer = 1;
-    int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
+    i32 iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
@@ -546,10 +731,10 @@ int combatManager::Open(int newPriority)
                 "battle%02d.wav",
                 Random(1, 8) - 1);
         sample2 = LoadPlaySample(tempText);
-        gpWindowManager->FadeScreen(1, 4, true);
+        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
-    SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    SaveScreenPreGrid = new Bitmap16Bit(SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
     SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
@@ -567,11 +752,11 @@ int combatManager::Open(int newPriority)
     gCurLoadedSpellIcon = NULL;
     gCurLoadedSpellEffect = eSpellEffectNone;
 
-    int leftTactics = Heroes[0]
-        ? Heroes[0]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
-    int rightTactics = Heroes[1]
-        ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
-    int tacticsSide = rightTactics > leftTactics;
+    i32 leftTactics = Heroes[COMBAT_ATTACKER]
+        ? Heroes[COMBAT_ATTACKER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
+    i32 rightTactics = Heroes[COMBAT_DEFENDER]
+        ? Heroes[COMBAT_DEFENDER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
+    i32 tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
@@ -579,8 +764,8 @@ int combatManager::Open(int newPriority)
         InPlacementPhase = false;
 
     turn_number = 0;
-    currControl = 1;
-    currArmyGroup = 1;
+    currControl = COMBAT_DEFENDER;
+    currArmyGroup = COMBAT_DEFENDER;
     currArmyIndex = 0;
     chatMan.PauseTimeOuts();
     bCombatShowIt = 1;
@@ -591,13 +776,13 @@ int combatManager::Open(int newPriority)
         mainWindow = new TCombatWindow(InPlacementPhase);
         if (!mainWindow)
             MemError();
-        gpWindowManager->AddWindow(mainWindow, -1, true);
+        gpWindowManager->AddWindow(mainWindow, APPEND_PRIORITY, true);
     }
 
     UpdateArmyLuckAndMorale();
     in_second_phase = false;
     if (InPlacementPhase && !IsQuickCombat()) {
-        currControl = BattleTacticsAdvantage <= 0;
+        currControl = BattleTacticsAdvantage <= 0 ? COMBAT_DEFENDER : COMBAT_ATTACKER;
         if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_WAIT_ID,
@@ -609,30 +794,29 @@ int combatManager::Open(int newPriority)
     }
 
     if (!IsQuickCombat()) {
-        DrawFrame(true, false, false, 0, true, false);
-        mainWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                   heroWindow::MAX_WIDGET_ID);
-        glTimers[0] = GameTime::Get();
+        DrawFrame();
+        mainWindow->DrawWindow(true);
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
-        gpWindowManager->FadeScreen(0, 4, false);
+        gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
         WaitEndSample(sample2, 10000);
 
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
                 SRandom(1, 4));
-        gpSoundManager->StartMP3(tempName, 0, true);
+        gpSoundManager->StartMP3(tempName);
     }
 
-    glTimers[8] = GameTime::Get();
+    glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
     ResetCycleTimers();
     gpInputManager->Flush();
     ResetMouse();
@@ -649,9 +833,8 @@ int combatManager::Open(int newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
-        NormalDialogTimeOut(
-            (*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-            NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
+                            NORMAL_DIALOG_DEFAULT, 10000);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
@@ -664,9 +847,9 @@ int combatManager::Open(int newPriority)
 void combatManager::Close()
 {
     if (!IsQuickCombat())
-        gpWindowManager->FadeScreen(1, 4, true);
+        gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
 
-    giCycleType = 0;
+    giCycleType = COLOR_CYCLE_NORMAL;
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     if (combatMouseBackground)
@@ -681,7 +864,7 @@ void combatManager::Close()
     }
     if (netMsgHandlerPause)
         delete netMsgHandlerPause;
-    status = 0;
+    status = STATUS_INACTIVE;
     bCombatShowIt = 0;
 }
 
@@ -696,8 +879,8 @@ void combatManager::LoadIcons()
 
     if (fortificationLevel > eFortificationNone) {
         TWallTraits* traits = akWallTraits[combatTown->townType];
-        for (int wall = 0; wall < kNumWallSections; wall++) {
-            for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
+        for (i32 wall = 0; wall < kNumWallSections; wall++) {
+            for (i32 icon = 0; icon < MAX_WALL_LEVELS; icon++) {
                 if ((gpGame->iGameType >= GAME_TYPE_SOD
                         || combatTown->townType != eTownStronghold
                         || wall != eWallSectionMoat)
@@ -712,7 +895,7 @@ void combatManager::LoadIcons()
         memset(wallImages, 0, sizeof(wallImages));
     }
 
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
@@ -720,7 +903,7 @@ void combatManager::LoadIcons()
                 sCmbtHero[
                     akHeroClassTraits[Heroes[side]->hero_class].m_townType][
                     akHeroTraits[Heroes[side]->id].m_sex].SpriteName);
-            cmbtHeroFlag[side] = ResourceManager::GetSprite(side == 0
+            cmbtHeroFlag[side] = ResourceManager::GetSprite(side == COMBAT_ATTACKER
                 ? "CmFlagL.def"
                 : "CmFlagR.def");
             SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
@@ -734,15 +917,15 @@ void combatManager::LoadIcons()
 
 void combatManager::FreeIcons()
 {
-    int group;
+    i32 group;
     for (group = 0; group < kNumWallSections; ++group) {
-        for (int icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
+        for (i32 icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
             if (wallImages[group][icon])
                 ResourceManager::Dispose(wallImages[group][icon]);
         }
     }
 
-    for (TObstacle* obstacle = Obstacles.begin();
+    for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->sprite)
             ResourceManager::Dispose(obstacle->sprite);
@@ -783,15 +966,15 @@ void combatManager::LoadArmies(bool is_surrounded)
     //           8    A5  D5       ...............
     //           9                ...............
     //          10    A6  D6       .D............D
-    static const int initial_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 initial_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 1, 35, 69, 86, 103, 137, 171 },
         { 15, 49, 83, 100, 117, 151, 185 }
     };
-    static const int surrounded_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 surrounded_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 57, 61, 90, 93, 96, 125, 129 },
         { 15, 185, 172, 2, 100, 87, 8 }
     };
-    static const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 3, 0, 0, 0, 0, 0, 0 },
         { 1, 5, 0, 0, 0, 0, 0 },
         { 1, 3, 5, 0, 0, 0, 0 },
@@ -800,7 +983,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    static const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 3, 0, 0, 0, 0, 0, 0 },
         { 2, 4, 0, 0, 0, 0, 0 },
         { 2, 3, 4, 0, 0, 0, 0 },
@@ -809,9 +992,9 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    int side;
-    int i;
-    for (side = 0; side < NUM_SIDES; side++) {
+    i32 i;
+    for (i32 sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
+        const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
             Armies[side][i].numTroops = 0;
             Armies[side][i].armyType = eCreatureNone;
@@ -822,16 +1005,16 @@ void combatManager::LoadArmies(bool is_surrounded)
         armyGroup* group = ArmyGroups[side];
         const bool grouped =
             combatHero && (combatHero->formation & hero::GroupedFormation) && IsHuman[side];
-        const int layout = group->GetNumArmies() - 1;
-        int placed = 0;
+        const i32 layout = group->GetNumArmies() - 1;
+        i32 placed = 0;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (ArmyGroups[side]->armies[i] != eCreatureNone) {
                 army& thisArmy = Armies[side][placed];
-                int hex;
+                i32 hex;
                 if (is_surrounded) {
                     hex = surrounded_positions[side][placed];
                 } else {
-                    int ordinal = grouped ? grouped_rows[layout][placed]
+                    i32 ordinal = grouped ? grouped_rows[layout][placed]
                                           : spread_rows[layout][placed];
                     hex = initial_positions[side][ordinal];
                 }
@@ -842,14 +1025,15 @@ void combatManager::LoadArmies(bool is_surrounded)
             }
         }
         if (combatHero && !is_surrounded) {
-            if (fortificationLevel > eFortificationNone && side == 0) {
+            if (fortificationLevel > eFortificationNone && side == COMBAT_ATTACKER) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
                 Armies[side][placed].LoadResources();
                 placed++;
             }
             if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
-                if (fortificationLevel == eFortificationNone || side != 1) {
+                if (fortificationLevel == eFortificationNone
+                    || side != COMBAT_DEFENDER) {
                     Armies[side][placed].Init(eCreatureBallista, 1,
                                               combatHero, side, placed,
                                               side ? RIGHT_BALLISTA_GRIDINDEX
@@ -878,9 +1062,9 @@ void combatManager::LoadArmies(bool is_surrounded)
                 placed++;
             }
         }
-        if (side == 1 && fortificationLevel >= eFortificationCitadel) {
-            int numArchers;
-            int archerLevel;
+        if (side == COMBAT_DEFENDER && fortificationLevel >= eFortificationCitadel) {
+            i32 numArchers;
+            i32 archerLevel;
             combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
             Armies[side][placed].Init(eCreatureArrowTower, numArchers,
                                       combatHero, side, placed,
@@ -909,32 +1093,33 @@ void combatManager::LoadArmies(bool is_surrounded)
 // to be stopped here.
 void combatManager::FreeArmies()
 {
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
-// Never read.
-// The loop saves the hero of each side in sideHero and never uses it.
-void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
+void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, i32 right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, i32 x, i32 y, i32 iSeed, bool is_surrounded)
 {
-    g_combatSeed = iSeed;
+    giSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->GetCell(point);
     auto_retreat_on = true;
     if (leftHero)
-        iPlayer[0] = leftHero->playerOwner;
+        iPlayer[COMBAT_ATTACKER] = leftHero->playerOwner;
     else
-        iPlayer[0] = -1;
-    iPlayer[1] = right_player;
-    Heroes[0] = leftHero;
-    ArmyGroups[0] = leftArmyGroup;
-    Heroes[1] = rightHero;
-    ArmyGroups[1] = rightArmyGroup;
-    for (int i = 0; i < NUM_SIDES; i++) {
-        hero* sideHero = Heroes[i];
+        iPlayer[COMBAT_ATTACKER] = NO_PLAYER;
+    iPlayer[COMBAT_DEFENDER] = right_player;
+    Heroes[COMBAT_ATTACKER] = leftHero;
+    ArmyGroups[COMBAT_ATTACKER] = leftArmyGroup;
+    Heroes[COMBAT_DEFENDER] = rightHero;
+    ArmyGroups[COMBAT_DEFENDER] = rightArmyGroup;
+    for (i32 i = 0; i < NUM_SIDES; i++) {
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
+            // Retail bug: This looks at all heroes of the player, but a
+            // network battle sends only the two that fight. If another hero
+            // has just put on the Angelic Alliance, the two computers
+            // disagree about morale and the battle falls out of step.
             m_hasAngelicAlliance[i] =
                 gpGame->player[iPlayer[i]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
@@ -992,38 +1177,43 @@ void combatManager::InitNonVisualVars()
     any_action_taken = false;
     CastleAttackDone = 0;
 
-    if (Heroes[1]) {
-        OriginalAttackSkill = Heroes[1]->GetPrimarySkill(ePriSkillAttack);
-        OriginalDefenseSkill = Heroes[1]->GetPrimarySkill(ePriSkillDefense);
-        OriginalPowerSkill = Heroes[1]->GetPrimarySkill(ePriSkillPower);
-        original_mana = Heroes[1]->mana;
+    if (Heroes[COMBAT_DEFENDER]) {
+        OriginalAttackSkill = Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillAttack);
+        OriginalDefenseSkill = Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillDefense);
+        OriginalPowerSkill = Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillPower);
+        original_mana = Heroes[COMBAT_DEFENDER]->mana;
 
         if (combatTown) {
             switch (combatTown->townType) {
             case eTownTower:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->mana += 150;
+                    Heroes[COMBAT_DEFENDER]->mana += 150;
                 break;
             case eTownInferno:
-                if (combatTown->HasBuilding(EXTRA_0_ID, true))
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillPower, 2);
+                if (combatTown->HasBuilding(const_brimstone_stormclouds, true))
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case eTownDungeon:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillPower, 12);
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillPower, 12);
                 break;
             case eTownStronghold:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 20);
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case eTownFortress:
-                if (combatTown->HasBuilding(EXTRA_0_ID, true))
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 2);
-                if (combatTown->HasBuilding(EXTRA_1_ID, true))
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillDefense, 2);
+                // Retail bug: the two bonuses are swapped against the town's
+                // own texts. The player reads "Glyphs of Fear, +2 defense"
+                // for the first building, but the garrison hero gets +2
+                // Attack from it. The second one, "Blood Obelisk, +2
+                // attack", gives +2 Defense.
+                if (combatTown->HasBuilding(const_blood_obelisk, true))
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 2);
+                if (combatTown->HasBuilding(const_glyphs_of_fear, true))
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillDefense, 2);
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, true)) {
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 10);
-                    Heroes[1]->AdjustPrimarySkill(ePriSkillDefense, 10);
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 10);
+                    Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillDefense, 10);
                 }
                 break;
             }
@@ -1035,38 +1225,40 @@ void combatManager::InitNonVisualVars()
         original_mana = 0;
     }
 
-    iSideSpellPower[0] =
-        Heroes[0] ? Heroes[0]->GetPrimarySkill(ePriSkillPower) : 0;
-    iSideSpellPower[1] =
-        Heroes[1] ? Heroes[1]->GetPrimarySkill(ePriSkillPower) : 0;
+    iSideSpellPower[COMBAT_ATTACKER] =
+        Heroes[COMBAT_ATTACKER]
+        ? Heroes[COMBAT_ATTACKER]->GetPrimarySkill(ePriSkillPower) : 0;
+    iSideSpellPower[COMBAT_DEFENDER] =
+        Heroes[COMBAT_DEFENDER]
+        ? Heroes[COMBAT_DEFENDER]->GetPrimarySkill(ePriSkillPower) : 0;
 
-    cmbtHeroFlagFrame[0] = 0;
-    cmbtHeroFlagFrame[1] = 3;
-    DohPlayedThisRound[0] = DohPlayedThisRound[1] = 0;
-    YeahPlayedThisRound[0] = YeahPlayedThisRound[1] = 0;
-    PlayDoh[0] = PlayDoh[1] = 0;
-    PlayYeah[0] = PlayYeah[1] = 0;
+    cmbtHeroFlagFrame[COMBAT_ATTACKER] = 0;
+    cmbtHeroFlagFrame[COMBAT_DEFENDER] = 3;
+    DohPlayedThisRound[COMBAT_ATTACKER] = DohPlayedThisRound[COMBAT_DEFENDER] = 0;
+    YeahPlayedThisRound[COMBAT_ATTACKER] = YeahPlayedThisRound[COMBAT_DEFENDER] = 0;
+    PlayDoh[COMBAT_ATTACKER] = PlayDoh[COMBAT_DEFENDER] = 0;
+    PlayYeah[COMBAT_ATTACKER] = PlayYeah[COMBAT_DEFENDER] = 0;
 
-    EagleEyeSpellLearned[0].clear();
-    EagleEyeSpellLearned[1].clear();
+    EagleEyeSpellLearned[COMBAT_ATTACKER].clear();
+    EagleEyeSpellLearned[COMBAT_DEFENDER].clear();
 
     giNextAction = COMBAT_ACTION_NONE;
-    SummonedElemental[0] = eCreatureNone;
-    SummonedElemental[1] = eCreatureNone;
+    SummonedElemental[COMBAT_ATTACKER] = eCreatureNone;
+    SummonedElemental[COMBAT_DEFENDER] = eCreatureNone;
     lastCellIndex = INVALID_HEX_INDEX;
     // Redundant.
     // The selector is cleared again below.
     m_selectorArmy = NULL;
-    lastCommand = -99;
-    currControl = 1;
-    currArmyGroup = 1;
+    lastCommand = COMBAT_COMMAND_UNSET;
+    currControl = COMBAT_DEFENDER;
+    currArmyGroup = COMBAT_DEFENDER;
     currArmyIndex = 0;
     gbRetreatWin = false;
     gbSurrenderWin = false;
-    SideSurrendered[0] = 0;
-    SideSurrendered[1] = 0;
-    SideRetreated[0] = 0;
-    SideRetreated[1] = 0;
+    SideSurrendered[COMBAT_ATTACKER] = 0;
+    SideSurrendered[COMBAT_DEFENDER] = 0;
+    SideRetreated[COMBAT_ATTACKER] = 0;
+    SideRetreated[COMBAT_DEFENDER] = 0;
     winner = 3;
     m_selectorArmy = NULL;
     TurnOffHighlighter(false);
@@ -1081,9 +1273,9 @@ void combatManager::InitNonVisualVars()
 // One stack gives its side the terrain flag.
 void combatManager::CheckNativeTerrain()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         OnNativeTerrain[side] = 0;
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             if (Armies[side][slot].OnNativeTerrain) {
                 OnNativeTerrain[side] = 1;
                 break;
@@ -1101,67 +1293,34 @@ void combatManager::CheckNativeTerrain()
 //        +17    +18             +16    +17
 void combatManager::SetupAdjacencyArray()
 {
-    for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        int row = GridY(hex);
-        int iCol = GridX(hex);
-
-        for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
-                direction++) {
-            int adjacent;
-            if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
-                if (iCol == 0) {
-                    if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                        continue;
-                } else if (direction <= COMBAT_DIRECTION_SOUTHEAST) {
-                    continue;
-                }
-            }
-
-            switch (direction) {
-            case COMBAT_DIRECTION_NORTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_EAST:
-                adjacent = hex + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHEAST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE + 1;
-                break;
-            case COMBAT_DIRECTION_SOUTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
-                break;
-            case COMBAT_DIRECTION_WEST:
-                adjacent = hex - 1;
-                break;
-            case COMBAT_DIRECTION_NORTHWEST:
-                if (RowIsOdd(row))
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE - 1;
-                else
-                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
-                break;
-            }
-
-            if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
-                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
+    for (i32 hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
+        const i32 right = RowIsOdd(GridY(hex)) ? 0 : 1;
+        const i32 northEast = hex - COMBAT_GRID_ROW_STRIDE + right;
+        const i32 southEast = hex + COMBAT_GRID_ROW_STRIDE + right;
+        // Clockwise from NE. The two vertical attack positions of a
+        // wide creature are resolved by GetAdjacentCellIndex instead.
+        const i32 neighbors[COMBAT_DIRECTION_COUNT] = {
+            northEast, hex + 1, southEast, southEast - 1, hex - 1, northEast - 1
+        };
+        const bool leftEdge = GridX(hex) == 0;
+        const bool rightEdge = GridX(hex) == COMBAT_GRID_LAST_COLUMN;
+        for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+             direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+            const i32 next = neighbors[direction];
+            // A step off either edge would wrap into the next or previous row.
+            const bool outward = (leftEdge && direction >= COMBAT_DIRECTION_SOUTHWEST)
+                              || (rightEdge && direction <= COMBAT_DIRECTION_SOUTHEAST);
+            if (outward || !ValidHex(next) || InInvisibleColumn(next))
+                gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
             else
-                gAdjacentIndex[hex].adjacent[direction] = adjacent;
+                gAdjacentIndex[hex][direction] = static_cast<i16>(next);
         }
     }
 }
 
-void combatManager::UpdateArmyGroup(int whichSide)
+void combatManager::UpdateArmyGroup(i32 whichSide)
 {
-    int slot;
+    i32 slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         ArmyGroups[whichSide]->armies[slot] = eCreatureNone;
         ArmyGroups[whichSide]->numTroops[slot] = 0;
@@ -1169,19 +1328,16 @@ void combatManager::UpdateArmyGroup(int whichSide)
 
     for (slot = 0; slot < numArmies[whichSide]; slot++) {
         army& current = Armies[whichSide][slot];
-        if (current.numTroops > 0 && !current.Is(creatureDead)
-            && (iPlayer[whichSide] == -1 || !current.Is(creatureSummoned))
-            && !current.Is(creatureClone)
-            && !current.Is(creatureSiegeWeapon)) {
-            if (current.origPos < 0
-                || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
-                continue;
-
-            ArmyGroups[whichSide]->armies[current.origPos] =
-                current.armyType;
-            ArmyGroups[whichSide]->numTroops[current.origPos] =
-                current.numTroops;
-        }
+        if (current.numTroops <= 0 || current.Is(creatureDead))
+            continue;
+        if (iPlayer[whichSide] != NO_PLAYER && current.Is(creatureSummoned))
+            continue;
+        if (current.Is(creatureClone) || current.Is(creatureSiegeWeapon))
+            continue;
+        if (current.origPos < 0 || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
+            continue;
+        ArmyGroups[whichSide]->armies[current.origPos] = current.armyType;
+        ArmyGroups[whichSide]->numTroops[current.origPos] = current.numTroops;
     }
 }
 
@@ -1198,23 +1354,23 @@ void combatManager::UpdateArmyGroup(int whichSide)
 //     +52  fullHexBRY +-------------------+
 void combatManager::GenerateMap()
 {
-    int y;
+    i32 y;
     for (y = 0; y < COMBAT_GRID_ROW_COUNT; y++) {
-        for (int x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
+        for (i32 x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
             hexcell* tcell = &GetCell(x, y);
-            tcell->refX = static_cast<short>(
+            tcell->refX = static_cast<i16>(
                 (x - 1) * COMBAT_HEX_WIDTH
                 + (RowIsOdd(y) ? COMBAT_HEX_WIDTH / 2 : COMBAT_HEX_WIDTH) + COMBAT_GRID_LEFT);
-            tcell->refY = static_cast<short>((y + 1) * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
-            tcell->hexULX = static_cast<short>(
+            tcell->refY = static_cast<i16>((y + 1) * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
+            tcell->hexULX = static_cast<i16>(
                 (x - 1) * COMBAT_HEX_WIDTH
                 + (RowIsOdd(y) ? 0 : COMBAT_HEX_WIDTH / 2) + COMBAT_GRID_LEFT);
-            tcell->hexULY = static_cast<short>(y * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
-            tcell->hexBRX = static_cast<short>(tcell->hexULX + COMBAT_HEX_WIDTH);
-            tcell->hexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
-            tcell->fullHexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_HEIGHT);
-            tcell->armyGroup = -1;
-            tcell->armyIndex = -1;
+            tcell->hexULY = static_cast<i16>(y * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
+            tcell->hexBRX = static_cast<i16>(tcell->hexULX + COMBAT_HEX_WIDTH);
+            tcell->hexBRY = static_cast<i16>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
+            tcell->fullHexBRY = static_cast<i16>(tcell->hexULY + COMBAT_HEX_HEIGHT);
+            tcell->armyGroup = NO_COMBAT_STACK;
+            tcell->armyIndex = NO_COMBAT_STACK;
             tcell->partOfDouble = -1;
             tcell->obstacleIndex = -1;
             tcell->attributes = 0;
@@ -1231,11 +1387,13 @@ void combatManager::DetermineCombatTerrain()
     OnBoats = false;
     OnAntiMagicGarrison = false;
 
-    int terrain;
+    TTerrainType terrain;
     if (combatTown) {
         terrain = combatTown->GetNativeTerrain();
-    } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
-            || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
+    } else if ((Heroes[COMBAT_ATTACKER]
+                && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT))
+            || (Heroes[COMBAT_DEFENDER]
+                && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT))
             || (EventCell->get_map_object() == SHIPWRECK
                 && EventCell->is_trigger)
             || (EventCell->get_map_object() == DERELICT_SHIP
@@ -1256,15 +1414,12 @@ void combatManager::DetermineCombatTerrain()
         m_magicTerrain = MAGIC_TERRAIN_COAST;
         terrain = eTerrainSand;
     } else {
-        terrain = EventCell->GroundSet;
+        terrain = static_cast<TTerrainType>(EventCell->GroundSet);
     }
     combatTerrain = terrain;
 
     TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
     switch (specialTerrain) {
-    case MAGIC_PLAINS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-        break;
     case CURSED_GROUND:
         m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
         break;
@@ -1277,21 +1432,16 @@ void combatManager::DetermineCombatTerrain()
     case CLOVER_FIELD_2:
         m_magicTerrain = MAGIC_TERRAIN_CLOVER_FIELD;
         break;
-    case LUCID_POOLS:
-        m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-        break;
-    case FIERY_FIELDS:
-        m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-        break;
-    case ROCKLANDS:
-        m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-        break;
-    case MAGIC_CLOUDS:
-        m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-        break;
     case GARRISON:
-        OnAntiMagicGarrison = EventCell->objectIndex == 1;
+        OnAntiMagicGarrison = EventCell->objectIndex == GARRISON_ANTI_MAGIC;
         break;
+    default: {
+        // Keep the coastal backdrop when no magic terrain overrides it.
+        const TSpecialTerrainType magic = NewmapCell::spellMasteryTerrain(specialTerrain);
+        if (magic != MAGIC_TERRAIN_INVALID)
+            m_magicTerrain = magic;
+        break;
+    }
     }
 }
 
@@ -1299,8 +1449,12 @@ const char* combatManager::GetBackgroundName()
 {
     // Siege backgrounds take precedence over magic terrain. The coast
     // has its own beach image, so its slot in the magic table is empty.
-    static const char* const SiegeBkgNames[10] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx", NULL };
-    static const char* const magicTerrainBkgNames[10] = {
+    static const char* const SiegeBkgNames[kNumTownTypes + 1] = {
+        "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx",
+        "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx",
+        "SgElBack.pcx", NULL
+    };
+    static const char* const magicTerrainBkgNames[] = {
         NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
         "CmBkRK.pcx", "CmBkMC.pcx"
     };
@@ -1322,25 +1476,30 @@ const char* combatManager::GetBackgroundName()
         background = SiegeBkgNames[combatTown->townType];
     } else if (m_magicTerrain != MAGIC_TERRAIN_INVALID
                && m_magicTerrain != MAGIC_TERRAIN_COAST) {
+        // Retail bug: When two boats meet on magical terrain, the open field
+        // is drawn instead of the ships. The hexes between the hulls are
+        // still blocked, with nothing there to see.
         background = magicTerrainBkgNames[m_magicTerrain];
-    } else if (Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
-               && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
+    } else if (Heroes[COMBAT_ATTACKER]
+               && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT)
+               && Heroes[COMBAT_DEFENDER]
+               && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT)) {
         background = "CmBkBoat.pcx";
     } else if (OnBoats) {
         background = "CmBkDeck.pcx";
     } else if (m_magicTerrain == MAGIC_TERRAIN_COAST) {
         background = "CmBkBch.pcx";
     } else {
-        int sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
+        i32 sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
         background = CombatBkgNames[combatTerrain][sceneryVariant];
     }
 
-    iCombatCycleType = 1;
+    iCombatCycleType = COLOR_CYCLE_COMBAT;
     combatFringe = -1;
     return background;
 }
 
-int combatManager::GetGridIndex(int x, int y) const
+i32 combatManager::GetGridIndex(i32 x, i32 y) const
 {
     if (combatManager::LeftHeroLimits.Contains(x, y))
         return LEFT_GENERAL_GRIDINDEX;
@@ -1351,15 +1510,15 @@ int combatManager::GetGridIndex(int x, int y) const
     if (combatManager::UpperTowerLimits.Contains(x, y))
         return UPPER_TOWER_GRIDINDEX;
 
-    int py = y - COMBAT_GRID_TOP;
-    int px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
-    int row = py / COMBAT_HEX_ROW_STEP;
+    i32 py = y - COMBAT_GRID_TOP;
+    i32 px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
+    i32 row = py / COMBAT_HEX_ROW_STEP;
     if (!RowIsOdd(row))
         px -= COMBAT_HEX_WIDTH / 2;
-    int col = px / COMBAT_HEX_WIDTH;
+    i32 col = px / COMBAT_HEX_WIDTH;
     if (px >= 0 && px < COMBAT_GRID_FULL_WIDTH
         && py >= 0 && py < COMBAT_GRID_HEIGHT) {
-        int depth = py % COMBAT_HEX_ROW_STEP;
+        i32 depth = py % COMBAT_HEX_ROW_STEP;
         if (depth < COMBAT_HEX_OVERLAP) {
             // The top corners belong to the previous row.
             // Across and depth are in pixels.
@@ -1369,8 +1528,8 @@ int combatManager::GetGridIndex(int x, int y) const
             //      | above   / \   above |
             //      |    /           \    |
             //   10 +/     this hex      \+
-            int across = px % COMBAT_HEX_WIDTH;
-            int slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
+            i32 across = px % COMBAT_HEX_WIDTH;
+            i32 slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
             if (depth < slope) {
                 row--;
                 if (across < COMBAT_HEX_WIDTH / 2) {
@@ -1394,17 +1553,17 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     if (!src || !dest)
         return;
 
-    int i;
+    i32 i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (dest->IsMember(src->armies[i])) {
-            dest->Add(src->armies[i], src->numTroops[i], -1);
+            dest->Add(src->armies[i], src->numTroops[i]);
             src->Dismiss(i);
         }
     }
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (src->armies[i] != eCreatureNone) {
-            for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
+            for (i32 j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
                 if (dest->armies[j] == eCreatureNone) {
                     dest->Add(src->armies[i], src->numTroops[i], j);
                     src->Dismiss(i);
@@ -1414,7 +1573,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     }
 }
 
-void combatManager::CheckApplyGoodMorale(int group, int index)
+void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
 {
     if (group < 0 || index < 0)
         return;
@@ -1427,28 +1586,32 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (SRandom(1, 24) > stack->GetMorale(true))
+    // Retail bug: A stack that was blinded or turned to stone by the
+    // retaliation can still get the good morale message, but NextArmy then
+    // skips it.
+    if (SRandom(1, GOOD_MORALE_LUCK_ROLL) > stack->GetMorale(true))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
     stack->sMonInfo.attributes |= creatureMorale;
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             "GoodMrle.wav");
-        SpellEffect(eSpellEffectMirth, stack, 100, false);
+        SpellEffect(eSpellEffectMirth, stack, DEFAULT_FRAME_DELAY, false);
         sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     UpdateGrid(0, 1);
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
-int combatManager::CheckApplyBadMorale(int group, int index)
+i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
 {
     if (group < 0 || index < 0)
         return 0;
     army* stack = &Armies[group][index];
+    // Each negative point is twice as likely to trigger as a positive one.
     if (SRandom(1, 12) > -stack->GetMorale(true))
         return 0;
     // Computer players escape one in four bad morale rolls.
@@ -1461,8 +1624,8 @@ int combatManager::CheckApplyBadMorale(int group, int index)
             (*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
-        SpellEffect(eSpellEffectSorrow, stack, 100, true);
-        WaitEndSample(sample, -1);
+        SpellEffect(eSpellEffectSorrow, stack, DEFAULT_FRAME_DELAY, true);
+        WaitEndSample(sample);
     }
     return 1;
 }
@@ -1474,19 +1637,22 @@ bool combatManager::check_fear(army* selected)
     if (selected->armyType == eCreatureAzureDragon)
         return false;
 
-    int opposingSide = 1 - selected->get_controlling_side();
-    int count;
-    int azureDragons = 0;
+    i32 opposingSide = 1 - selected->get_controlling_side();
+    i32 count;
+    i32 azureDragons = 0;
     army* stack = Armies[opposingSide];
     count = numArmies[opposingSide];
     while (count--) {
+        // Retail bug: A clone whose time ran out keeps its numTroops, and
+        // nobody asks whether the stack is dead. Gone Azure Dragon clones
+        // still frighten the enemy.
         if (stack->armyType == eCreatureAzureDragon)
             azureDragons += stack->numTroops;
         stack++;
     }
     if (!azureDragons)
         return false;
-    if (rand() % 10 > 0)
+    if (platform::msvcRand() % 10 > 0)
         return false;
 
     selected->sMonInfo.attributes |= creatureDone;
@@ -1497,8 +1663,8 @@ bool combatManager::check_fear(army* selected)
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
-        SpellEffect(eSpellEffectFear, selected, 100, true);
-        WaitEndSample(sample, -1);
+        SpellEffect(eSpellEffectFear, selected, DEFAULT_FRAME_DELAY, true);
+        WaitEndSample(sample);
     }
     return true;
 }
@@ -1535,17 +1701,17 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 {
     army* best = NULL;
     army* stack;
-    int group;
-    int i;
+    i32 group;
+    i32 i;
 
-    if (currArmyIndex >= 0 && currArmyGroup == 0) {
+    if (currArmyIndex >= 0 && currArmyGroup == COMBAT_ATTACKER) {
         stack = get_current_army();
         if (stack->armyType == eCreatureCatapult) {
-            currArmyGroup = 1;
+            currArmyGroup = COMBAT_DEFENDER;
             currArmyIndex = 0;
         }
     }
-    for (int phase = (in_second_phase != 0) + 1; phase <= 2; phase++) {
+    for (i32 phase = (in_second_phase != 0) + 1; phase <= 2; phase++) {
         do {
             best = NULL;
             for (group = 0; group < NUM_SIDES; group++) {
@@ -1559,8 +1725,8 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                     if (InPlacementPhase && !stack->sMonInfo.speed)
                         continue;
                     if (InPlacementPhase
-                        && ((BattleTacticsAdvantage > 0 && group != 0)
-                            || (BattleTacticsAdvantage < 0 && group != 1)))
+                        && ((BattleTacticsAdvantage > 0 && group != COMBAT_ATTACKER)
+                            || (BattleTacticsAdvantage < 0 && group != COMBAT_DEFENDER)))
                         continue;
                     if (stack->armyType == eCreatureAmmoCart)
                         continue;
@@ -1601,12 +1767,12 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
 // Combination artifacts cast once per side, after placement.
 // Creature abilities use the active stack and its controlling hero.
-void combatManager::SetNextArmy(int group, int index)
+void combatManager::SetNextArmy(ECombatSide group, i32 index)
 {
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
-    currControl = Armies[group][index].get_controlling_side();
+    currControl = stack->get_controlling_side();
     if (!InPlacementPhase) {
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
@@ -1614,18 +1780,23 @@ void combatManager::SetNextArmy(int group, int index)
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellPrayer, -1, eCasterArtifact, -1, eMasteryExpert, 10);
+                        CastSpell(eSpellPrayer, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 10);
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
                     if (HasValidSpellTarget(eSpellMuckAndMire, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMuckAndMire, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMuckAndMire, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellCurse, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellCurse, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellWeakness, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellWeakness, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMisfortune, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMisfortune, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                 }
             }
             m_artifactCastPending[currControl] = 0;
@@ -1647,18 +1818,19 @@ void combatManager::SetNextArmy(int group, int index)
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         else
                             result = format_string(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         if (mainWindow)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
-                        SpellEffect(eSpellEffectMagicDrain, stack, 100, false);
-                        WaitEndSample(sample, -1);
+                        SpellEffect(eSpellEffectMagicDrain, stack,
+                            DEFAULT_FRAME_DELAY, false);
+                        WaitEndSample(sample);
                     }
                 }
             }
@@ -1670,6 +1842,9 @@ void combatManager::SetNextArmy(int group, int index)
             if (m_turnSinceLastEnchanter[currControl] > 2 && stack->cast_enchanter_spell())
                 m_turnSinceLastEnchanter[currControl] = 0;
             break;
+        default:
+            // Other stacks have no special start-of-turn action here.
+            break;
         }
     }
     m_selectorArmy = NULL;
@@ -1678,11 +1853,11 @@ void combatManager::SetNextArmy(int group, int index)
 
 bool combatManager::CombatIsOver() const
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         if (SideSurrendered[side] || SideRetreated[side])
             return true;
         bool hasArmy = false;
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
             if (currentArmy.armyType != eCreatureNone
                 && !currentArmy.Is(creatureDead)
@@ -1697,10 +1872,10 @@ bool combatManager::CombatIsOver() const
     return false;
 }
 
-bool combatManager::IsWinner(int this_side) const
+bool combatManager::IsWinner(ECombatSide this_side) const
 {
-    const int other_side = 1 - this_side;
-    int slot;
+    const ECombatSide other_side = opposite_combat_side(this_side);
+    i32 slot;
     bool noStacks = true;
     for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
         const army& a = Armies[this_side][slot];
@@ -1723,22 +1898,22 @@ bool combatManager::IsWinner(int this_side) const
     return true;
 }
 
-TWallTargetId combatManager::GetTargetWallIndex(int grid_index)
+TWallTargetId combatManager::GetTargetWallIndex(i32 grid_index)
 {
-    for (int i = 0; i < kNumWallTargets; i++) {
+    for (i32 i = 0; i < kNumWallTargets; i++) {
         if (combatManager::wallTargets[i].target_hex == grid_index)
             return TWallTargetId(i);
     }
     return const_no_wall_target;
 }
 
-void combatManager::DamageWall(TWallTargetId target_wall, int damage)
+void combatManager::DamageWall(TWallTargetId target_wall, i32 damage)
 {
     if (damage <= 0)
         return;
 
-    int strength;
-    int wallId;
+    i32 strength;
+    i32 wallId;
     strength = get_wall_strength(target_wall);
     strength -= damage;
     if (strength < 0)
@@ -1756,23 +1931,31 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         case eTargetGate:
             iDoorStatus = DOOR_BROKEN;
             break;
+        // Retail bug: Earthquake can hit a tower that the town does not
+        // have. No stack belongs to it, so m_armySlot is 0 and the
+        // defender's first stack is marked dead instead. The other two
+        // towers are the same.
         case eTargetUpperTower:
             wallLevel[eWallSectionUpperTowerCover] = 0;
             wall_frame[eWallSectionUpperTowerCover] = 0;
-            Armies[1][Archers[eArcherUpperTower].m_armySlot]
+            Armies[COMBAT_DEFENDER][Archers[eArcherUpperTower].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
         case eTargetLowerTower:
             wallLevel[eWallSectionLowerTowerCover] = 0;
             wall_frame[eWallSectionLowerTowerCover] = 0;
-            Armies[1][Archers[eArcherLowerTower].m_armySlot]
+            Armies[COMBAT_DEFENDER][Archers[eArcherLowerTower].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
         case eTargetMainBuilding:
             wallLevel[eWallSectionMainBuildingCover] = 0;
             wall_frame[eWallSectionMainBuildingCover] = 0;
-            Armies[1][Archers[eArcherMainBuilding].m_armySlot]
+            Armies[COMBAT_DEFENDER][Archers[eArcherMainBuilding].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
+            break;
+        case const_no_wall_target:
+        case kNumWallTargets:
+            // Only real targets have a destruction effect.
             break;
         }
     }
@@ -1787,10 +1970,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
 
 // iTowerPos is the target's slot in the attacker's army. The firing
 // tower is the active stack. Its grid index selects the archer sprite.
-void combatManager::KeepAttack(int iTowerPos)
+void combatManager::KeepAttack(i32 iTowerPos)
 {
     army* tower = get_current_army();
-    int archerIndex;
+    i32 archerIndex;
     switch (tower->gridIndex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
         archerIndex = eArcherLowerTower;
@@ -1804,19 +1987,19 @@ void combatManager::KeepAttack(int iTowerPos)
     }
     TArcher* archer = &Archers[archerIndex];
     const SMonFrameInfo* info = &gMonFrameInfo[archer->type];
-    army* target = &Armies[0][iTowerPos];
+    army* target = &Armies[COMBAT_ATTACKER][iTowerPos];
 
     SAMPLE2 sample2;
-    int sequence;
-    int ATTACK_PERIOD;
+    i32 sequence;
+    i32 ATTACK_PERIOD;
 
     if (!IsQuickCombat()) {
-        int destX = target->MidX();
-        const int destY = target->MidY();
-        archer->Facing = destX >= archer->X;
-        int start_x;
-        int start_y;
-        int missile_dir;
+        i32 destX = target->MidX();
+        const i32 destY = target->MidY();
+        archer->Facing = destX >= archer->X ? FACING_RIGHT : FACING_LEFT;
+        i32 start_x;
+        i32 start_y;
+        i32 missile_dir;
         GetMissileStartingPosition(archer->type, archer->X,
                                    archer->Y, archer->Facing, destX,
                                    destY, archer->Missile,
@@ -1827,7 +2010,7 @@ void combatManager::KeepAttack(int iTowerPos)
                 akCreatureTypeTraits[archer->type].cSamplePrefix);
         sample2 = LoadPlaySample(gText);
 
-        const int numFrames = info->iAttackFrames > 0
+        const i32 numFrames = info->iAttackFrames > 0
             ? info->iAttackFrames
             : archer->Sprite->GetNumFrames(sequence);
         archer->Sequence = sequence;
@@ -1845,21 +2028,17 @@ void combatManager::KeepAttack(int iTowerPos)
                      archer->Missile);
     }
 
-    int damage = 0;
-    // Never read.
-    // The tower's attack skill no longer affects damage.
-    int iSkill;
-    int iNumArchers = tower->numTroops;
-    iSkill = tower->sMonInfo.attackSkill;
-    for (int shot = 0; shot < iNumArchers; shot++)
+    i32 damage = 0;
+    i32 iNumArchers = tower->numTroops;
+    for (i32 shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
     double scaledDamage = damage;
-    damage = static_cast<int>(
+    damage = static_cast<i32>(
         scaledDamage * target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)
         damage = 1;
 
-    int killed = target->Damage(damage);
+    i32 killed = target->Damage(damage);
     damage_message(
         (*GameText)[GENERAL_TEXT_COMBAT_ARROW_TOWER_ATTACKER],
         1, damage, target, killed);
@@ -1873,29 +2052,30 @@ void combatManager::KeepAttack(int iTowerPos)
             DrawFrame(true, true, false, ATTACK_PERIOD, true, true);
         }
     }
-    archer->Facing = 0;
+    archer->Facing = FACING_LEFT;
     archer->Sequence = cs_wait;
     archer->Frame = 0;
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 
     if (!IsQuickCombat())
-        WaitEndSample(sample2, -1);
+        WaitEndSample(sample2);
 }
 
 void combatManager::chooseArrowTowerAction()
 {
-    int archerLevel;
-    int numArchers;
+    i32 archerLevel;
+    i32 numArchers;
     combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
     army* tower = get_current_army();
     if (tower->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
-    int target = ChooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
+    i32 target = ChooseBallistaTarget(
+        COMBAT_ATTACKER, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
     } else {
-        army* targetArmy = &Armies[0][target];
+        army* targetArmy = &Armies[COMBAT_ATTACKER][target];
         giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         giNextActionGridIndex = targetArmy->gridIndex;
     }
@@ -1903,10 +2083,10 @@ void combatManager::chooseArrowTowerAction()
 
 // Count hit points lost by the defeated army. Defeating a hero earns
 // another 500 experience points.
-int combatManager::ExperienceValueOfStack(int whichGroup)
+i32 combatManager::ExperienceValueOfStack(i32 whichGroup)
 {
-    int total = 0;
-    for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
+    i32 total = 0;
+    for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         const army& a = Armies[whichGroup][slot];
         if (a.armyType != eCreatureNone && !a.Is(creatureSummoned)
             && !a.Is(creatureSiegeWeapon))
@@ -1920,8 +2100,8 @@ int combatManager::ExperienceValueOfStack(int whichGroup)
 
 void combatManager::ResetHitByCreature()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
             Armies[side][slot].hitByCreature = false;
     }
 }
@@ -1932,28 +2112,33 @@ void combatManager::ResetHitByCreature()
 //
 //    column   0  1  2  3 ... 13 14 15 16
 //             |  .  .  # ...  #  .  .  |   # allowed, | hidden
-bool combatManager::place_obstacle(int obstacle_id)
+bool combatManager::place_obstacle(i32 obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
-    TPickANumber hex_picker(0x12, 0xa8);
-    int hex;
+    const i32 clearColumns = 2;
+    TPickANumber hex_picker(
+        GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1),
+        GetHexIndex(COMBAT_GRID_LAST_PLAYABLE_COLUMN, COMBAT_GRID_ROW_COUNT - 2));
+    i32 hex;
     while (1) {
         hex = hex_picker.Pick();
-        if (hex < 0x12)
+        if (hex < GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1))
             return false;
         if (shape->height > GridY(hex))
             continue;
-        if (GridX(hex) == 0 || GridX(hex) + shape->width > 15
+        if (GridX(hex) == 0
+                || GridX(hex) + shape->width > COMBAT_GRID_LAST_PLAYABLE_COLUMN
                 || (cell[hex].attributes & hexcell::IS_OBSTACLIZED))
             continue;
         bool bOverlap = false;
         const bool base_row_is_odd = RowIsOdd(GridY(hex));
-        for (int i = 0; i < shape->numSquares; i++) {
-            int cellIndex = hex + shape->sOffsets[i];
+        for (i32 i = 0; i < shape->numSquares; i++) {
+            i32 cellIndex = hex + shape->sOffsets[i];
             if (base_row_is_odd && !RowIsOdd(GridY(cellIndex)))
                 cellIndex--;
-            int cellColumn = GridX(cellIndex);
-            if (cellColumn <= 2 || cellColumn >= 14
+            i32 cellColumn = GridX(cellIndex);
+            if (cellColumn <= clearColumns
+                    || cellColumn >= COMBAT_GRID_LAST_COLUMN - clearColumns
                     || (cell[cellIndex].attributes & hexcell::IS_OBSTACLIZED)) {
                 bOverlap = true;
                 break;
@@ -1965,7 +2150,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (gpGame->iGameType < GAME_TYPE_SOD
                 && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownStronghold) {
-            int wallColumn = wallCell[GridY(hex)];
+            i32 wallColumn = wallCell[GridY(hex)];
             if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn -= 3;
             if (hex + shape->width >= wallColumn - 2)
@@ -1977,7 +2162,7 @@ bool combatManager::place_obstacle(int obstacle_id)
     TObstacle new_obstacle;
     new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
     new_obstacle.info = shape;
-    new_obstacle.grid_index = static_cast<unsigned char>(hex);
+    new_obstacle.grid_index = static_cast<u8>(hex);
     new_obstacle.owner = -1;
     new_obstacle.is_visible = 1;
     new_obstacle.damage = 0;
@@ -1992,20 +2177,20 @@ bool combatManager::place_obstacle(int obstacle_id)
 // a Stronghold with at least a Citadel also gets random obstacles.
 void combatManager::SetupAndLoadObstacles()
 {
-    static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
+    static const i32 blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
     if (IsSurrounded)
         return;
 
     if (fortificationLevel > eFortificationNone) {
-        int i;
+        i32 i;
         for (i = 0; i < kNumWallSections; i++)
             wallLevel[i] = akWallTraits[combatTown->townType][i].hitpoints;
         wallLevel[eWallSectionUpperTowerCover] = 1;
         wallLevel[eWallSectionLowerTowerCover] = 1;
         wallLevel[eWallSectionMainBuildingCover] = 1;
-        for (i = 0; i < static_cast<int>(sizeof(wall_frame) / sizeof(wall_frame[0])); ++i)
+        for (i = 0; i < static_cast<i32>(sizeof(wall_frame) / sizeof(wall_frame[0])); ++i)
             wall_frame[i] = wallLevel[i];
 
         if (fortificationLevel == eFortificationCastle) {
@@ -2023,27 +2208,27 @@ void combatManager::SetupAndLoadObstacles()
         // defending hero. Earlier rules use spell power three in that case.
         if (fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownTower) {
-            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+            for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (row == DRAWBRIDGE_HEX_Y)
                     continue;
-                int hex = moatCell[row];
+                i32 hex = moatCell[row];
 
-                long damage;
+                i32 damage;
                 if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     damage = g_moatDamage[eTownTower];
-                    if (Heroes[1]) {
-                        long cast = ComputeSpellDamage(
-                            eSpellLandMine, iSideSpellPower[1],
-                            Heroes[1]->get_spell_level(eSpellLandMine,
+                    if (Heroes[COMBAT_DEFENDER]) {
+                        i32 cast = ComputeSpellDamage(
+                            eSpellLandMine, iSideSpellPower[COMBAT_DEFENDER],
+                            Heroes[COMBAT_DEFENDER]->get_spell_level(eSpellLandMine,
                                                        m_magicTerrain),
                             NULL, NULL, NULL, false);
                         if (cast > damage)
                             damage = cast;
                     }
-                } else if (Heroes[1]) {
+                } else if (Heroes[COMBAT_DEFENDER]) {
                     damage = ComputeSpellDamage(
-                        eSpellLandMine, iSideSpellPower[1],
-                        Heroes[1]->get_spell_level(eSpellLandMine,
+                        eSpellLandMine, iSideSpellPower[COMBAT_DEFENDER],
+                        Heroes[COMBAT_DEFENDER]->get_spell_level(eSpellLandMine,
                                                    m_magicTerrain),
                         NULL, NULL, NULL, false);
                 } else {
@@ -2056,8 +2241,8 @@ void combatManager::SetupAndLoadObstacles()
                 new_landmine.sprite =
                     ResourceManager::GetSprite(shape->FileName);
                 new_landmine.info = shape;
-                new_landmine.grid_index = static_cast<unsigned char>(hex);
-                new_landmine.owner = 1;
+                new_landmine.grid_index = static_cast<u8>(hex);
+                new_landmine.owner = COMBAT_DEFENDER;
                 new_landmine.is_visible = 0;
                 new_landmine.damage = damage;
                 new_landmine.duration = 0;
@@ -2089,23 +2274,25 @@ void combatManager::SetupAndLoadObstacles()
     //    9   .....#####.....
     //   10    .....#####.....
     if (combatTerrain == eTerrainWater
-            && Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
-            && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
-        for (int i = 0; i < sizeof(blocked_hexes) / sizeof(blocked_hexes[0]);
+            && Heroes[COMBAT_ATTACKER]
+            && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT)
+            && Heroes[COMBAT_DEFENDER]
+            && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT)) {
+        for (i32 i = 0; i < sizeof(blocked_hexes) / sizeof(blocked_hexes[0]);
                 i++)
             cell[blocked_hexes[i]].attributes |= hexcell::IS_BLOCKED;
         return;
     }
 
-    int budget;
+    i32 budget;
     if (fortificationLevel >= eFortificationCitadel
             && combatTown->townType == eTownStronghold)
         budget = SRandom(10, 16);
     else
         budget = SRandom(5, 12);
 
-    unsigned int terrainMask = 0;
-    unsigned int specialTerrainMask = 0;
+    u32 terrainMask = 0;
+    u32 specialTerrainMask = 0;
     if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
@@ -2114,14 +2301,14 @@ void combatManager::SetupAndLoadObstacles()
     if ((fortificationLevel < eFortificationCitadel
                 || combatTown->townType != eTownStronghold)
             && SRandom(1, 100) <= 40) {
-        int blocked = PlaceLargeObstacle(terrainMask, specialTerrainMask);
+        i32 blocked = PlaceLargeObstacle(terrainMask, specialTerrainMask);
         budget -= blocked / 2;
     }
 
-    int placed = 0;
-    TPickANumber obstacle_picker(0, 90);
+    i32 placed = 0;
+    TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (placed < budget) {
-        int obstacleId;
+        i32 obstacleId;
         for (;;) {
             obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
@@ -2138,11 +2325,11 @@ void combatManager::SetupAndLoadObstacles()
     }
 }
 
-int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
-                                      unsigned magicTerrainMask)
+i32 combatManager::PlaceLargeObstacle(u32 terrain_mask,
+                                      u32 magicTerrainMask)
 {
-    TPickANumber picker(0, 0x21);
-    int obstacleId;
+    TPickANumber picker(0, sizeof(sElevationOverlay) / sizeof(sElevationOverlay[0]) - 1);
+    i32 obstacleId;
     for (;;) {
         obstacleId = picker.Pick();
         if (obstacleId < 0)
@@ -2152,9 +2339,11 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
                     & magicTerrainMask))
             break;
     }
-    int count = 0;
-    for (int i = 0; i < 25; i++) {
-        if (sElevationOverlay[obstacleId].blockedSquares[i] == -1)
+    i32 count = 0;
+    const i32 maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
+                         / sizeof(sElevationOverlay[0].blockedSquares[0]);
+    for (i32 i = 0; i < maxSquares; i++) {
+        if (sElevationOverlay[obstacleId].blockedSquares[i] == INVALID_HEX_INDEX)
             break;
         cell[sElevationOverlay[obstacleId].blockedSquares[i]].attributes |=
             hexcell::IS_BLOCKED;
@@ -2164,7 +2353,7 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
     return count;
 }
 
-void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int id, int hex, unsigned attributes)
+void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, i32 id, i32 hex, u32 attributes)
 {
     // Offsets assume an even anchor row. An odd anchor shifts each
     // covered hex on an even row one column left.
@@ -2176,8 +2365,8 @@ void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int 
     // Each number is added to the anchor's grid index.
     const TObstacleInfo* const info = obstacle.info;
     bool oddRow = RowIsOdd(GridY(hex));
-    for (int i = 0; i < info->numSquares; i++) {
-        int cellIndex = hex + info->sOffsets[i];
+    for (i32 i = 0; i < info->numSquares; i++) {
+        i32 cellIndex = hex + info->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2191,16 +2380,16 @@ void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int 
 
 void combatManager::PlaceAllObstacles()
 {
-    unsigned int terrainMask = 0;
-    unsigned int specialTerrainMask = 0;
+    u32 terrainMask = 0;
+    u32 specialTerrainMask = 0;
     if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
         terrainMask = 1 << combatTerrain;
 
-    TPickANumber obstacle_picker(0, 90);
+    TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (1) {
-        int obstacleId;
+        i32 obstacleId;
         for (;;) {
             obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
@@ -2216,17 +2405,17 @@ void combatManager::PlaceAllObstacles()
     }
 }
 
-void combatManager::RemoveObstacle(int index)
+void combatManager::RemoveObstacle(i32 index)
 {
     if (index < 0
-            || static_cast<unsigned>(index)
-               >= static_cast<unsigned>(Obstacles.size()))
+            || static_cast<u32>(index)
+               >= static_cast<u32>(Obstacles.size()))
         return;
     TObstacle* obstacle = &Obstacles[index];
     const TObstacleInfo* shape = obstacle->info;
     bool oddRow = RowIsOdd(GridY(obstacle->grid_index));
-    for (int i = 0; i < shape->numSquares; i++) {
-        int cellIndex = obstacle->grid_index + shape->sOffsets[i];
+    for (i32 i = 0; i < shape->numSquares; i++) {
+        i32 cellIndex = obstacle->grid_index + shape->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2238,6 +2427,10 @@ void combatManager::RemoveObstacle(int index)
     anchor.obstacleIndex = -1;
     ResourceManager::Dispose(obstacle->sprite);
     obstacle->sprite = NULL;
+#if HOMM3_FIX_BUGS
+    // The entry stays in the list. Stop its countdown (ResetRound).
+    obstacle->duration = 0;
+#endif
 }
 
 void combatManager::InitializeArchers()
@@ -2254,7 +2447,7 @@ void combatManager::InitializeArchers()
         mainBuilding.Missile = ResourceManager::GetSprite(info.MissileName);
         mainBuilding.X = info.MainBuildingX;
         mainBuilding.Y = info.MainBuildingY;
-        mainBuilding.Facing = 0;
+        mainBuilding.Facing = FACING_LEFT;
         mainBuilding.Sequence = cs_wait;
         mainBuilding.Frame = 0;
 
@@ -2265,7 +2458,7 @@ void combatManager::InitializeArchers()
             lowerTower.Missile = ResourceManager::GetSprite(info.MissileName);
             lowerTower.X = info.LowerTowerX;
             lowerTower.Y = info.LowerTowerY;
-            lowerTower.Facing = 0;
+            lowerTower.Facing = FACING_LEFT;
             lowerTower.Sequence = cs_wait;
             lowerTower.Frame = 0;
 
@@ -2275,7 +2468,7 @@ void combatManager::InitializeArchers()
             upperTower.Missile = ResourceManager::GetSprite(info.MissileName);
             upperTower.X = info.UpperTowerX;
             upperTower.Y = info.UpperTowerY;
-            upperTower.Facing = 0;
+            upperTower.Facing = FACING_LEFT;
             upperTower.Sequence = cs_wait;
             upperTower.Frame = 0;
         }
@@ -2285,12 +2478,12 @@ void combatManager::InitializeArchers()
 // Quick combat skips the animation but still vacates the hexes.
 void combatManager::MakeCreaturesVanish()
 {
-    int side;
-    int index;
-    int x;
-    int y;
-    int width;
-    int height;
+    i32 side;
+    i32 index;
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
     if (!IsQuickCombat()) {
         ResetLimitCreature();
         for (side = 0; side < NUM_SIDES; side++) {
@@ -2310,11 +2503,11 @@ void combatManager::MakeCreaturesVanish()
         for (index = 0; index < numArmies[side]; index++) {
             if (bCreatureVanish[side][index]) {
                 const army& stack = Armies[side][index];
-                cell[stack.gridIndex].armyGroup = -1;
-                cell[stack.gridIndex].armyIndex = -1;
+                cell[stack.gridIndex].armyGroup = NO_COMBAT_STACK;
+                cell[stack.gridIndex].armyIndex = NO_COMBAT_STACK;
                 if (stack.sMonInfo.attributes & creatureDoubleWide) {
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyGroup = -1;
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyIndex = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyGroup = NO_COMBAT_STACK;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyIndex = NO_COMBAT_STACK;
                 }
             }
         }
@@ -2322,25 +2515,28 @@ void combatManager::MakeCreaturesVanish()
 
     if (!IsQuickCombat()) {
         gpWindowManager->SaveFizzleSourceX(x, y, width, height);
-        DrawFrame(false, false, true, 0, true, false);
+        DrawFrame(false, false, true);
         gpWindowManager->FizzleForwardX(
             x, y, width, height,
-            static_cast<int>(
+            static_cast<i32>(
                 150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
 }
 
-bool combatManager::should_lower_door(army* this_army, long hex) const
+bool combatManager::should_lower_door(army* this_army, i32 hex) const
 {
     if (this_army->get_controlling_side() != 1
         || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
         return false;
+    // Retail bug: The outer hex belongs to the moat only in a Fortress, as
+    // TestRaiseDoor knows. In other towns a defender who merely steps there
+    // lowers the bridge.
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
         return true;
     if (!this_army->Is(creatureDoubleWide))
         return false;
-    long second = hex + this_army->OffsetToFront(-1);
+    i32 second = hex + this_army->OffsetToFront();
     if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
         return true;
@@ -2357,12 +2553,12 @@ void combatManager::LowerDoor()
     SAMPLE2 sample = LoadPlaySample(
         "drawbrg.82m");
     Extent = combatManager::DrawbridgeLimits;
-    for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
+    for (i32 state = DOOR_UP; state >= DOOR_DOWN; state--) {
         iDoorStatus = state;
-        DrawFrame(true, false, true, 100, true, true);
+        DrawFrame(true, false, true, DEFAULT_FRAME_DELAY, true, true);
     }
     gpSearchArray->lower_door();
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 void combatManager::RaiseDoor()
@@ -2374,21 +2570,20 @@ void combatManager::RaiseDoor()
 
     SAMPLE2 sample = LoadPlaySample("drawbrg.82m");
     Extent = combatManager::DrawbridgeLimits;
-    for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
+    for (i32 state = DOOR_DOWN; state <= DOOR_UP; state++) {
         iDoorStatus = state;
-        DrawFrame(true, false, true, 100, true, true);
+        DrawFrame(true, false, true, DEFAULT_FRAME_DELAY, true, true);
     }
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Living stacks and bodies both hold the bridge down. A Fortress
 // also needs the outer moat hex clear.
 void combatManager::TestRaiseDoor()
 {
-    if (!combatTown)
+    if (!combatTown || iDoorStatus != DOOR_DOWN)
         return;
-    if (iDoorStatus != DOOR_DOWN
-            || cell[DOOR_GRIDINDEX].HasArmy()
+    if (cell[DOOR_GRIDINDEX].HasArmy()
             || cell[DOOR_GRIDINDEX].iBodiesInHex
             || cell[COMBAT_HEX_GATE_MOAT].HasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
@@ -2401,33 +2596,34 @@ void combatManager::TestRaiseDoor()
     RaiseDoor();
 }
 
-bool combatManager::InCastle(int index)
+bool combatManager::InCastle(i32 index)
 {
-    int row = GridY(index);
+    i32 row = GridY(index);
     return index >= wallCell[row];
 }
 
-bool combatManager::LeftOfMoat(int index)
+bool combatManager::LeftOfMoat(i32 index)
 {
-    int row = GridY(index);
+    i32 row = GridY(index);
     return index < moatCell[row];
 }
 
-bool combatManager::is_adjacent(int first, int second) const
+bool combatManager::is_adjacent(i32 first, i32 second) const
 {
     if (!ValidHex(first) || !ValidHex(second))
         return false;
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        if (gAdjacentIndex[first].adjacent[i] == second)
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        if (gAdjacentIndex[first][direction] == second)
             return true;
     }
     return false;
 }
 
-bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
-                                      int destIndex) const
+bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
+                                      i32 destIndex) const
 {
-    int side = shooter->get_controlling_side();
+    i32 side = shooter->get_controlling_side();
     TCreatureType shooterType = shooter->armyType;
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
@@ -2446,13 +2642,10 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 
 // A double-wide target is in range if either hex is close enough.
 // A double-wide shooter measures from its second hex.
-//
-// Never read.
-// The range checks use the ten-hex limit directly.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
-    const int maxShotRange = 10;
-    int side = attacker->get_controlling_side();
+    const i32 maxShotRange = 10;
+    i32 side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
                 || Heroes[side]->IsWieldingArtifact(
@@ -2462,8 +2655,8 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
             || attacker->armyType == eCreatureSharpshooter)
         return false;
 
-    int source = attacker->gridIndex;
-    int dest = defender->gridIndex;
+    i32 source = attacker->gridIndex;
+    i32 dest = defender->gridIndex;
     if (attacker->Is(creatureDoubleWide))
         source = attacker->get_second_grid_index();
     if (get_distance(source, dest) <= maxShotRange)
@@ -2474,20 +2667,20 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
     return get_distance(source, dest) > maxShotRange;
 }
 
-bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
+bool combatManager::InLineOfSight(i32 sourceIndex, i32 destIndex) const
 {
     if (fortificationLevel == eFortificationNone)
         return true;
 
-    int sourceX = GridX(sourceIndex);
-    int sourceY = GridY(sourceIndex);
-    int destX = GridX(destIndex);
-    int destY = GridY(destIndex);
-    int deltaX = destX - sourceX;
-    int deltaY = destY - sourceY;
+    i32 sourceX = GridX(sourceIndex);
+    i32 sourceY = GridY(sourceIndex);
+    i32 destX = GridX(destIndex);
+    i32 destY = GridY(destIndex);
+    i32 deltaX = destX - sourceX;
+    i32 deltaY = destY - sourceY;
     if (deltaY == 0 && deltaX == 0)
         return true;
-    int distance;
+    i32 distance;
     float stepX;
     float stepY;
     if (abs(deltaX) > abs(deltaY)) {
@@ -2505,15 +2698,15 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
     float x = static_cast<float>(sourceX);
     float y = static_cast<float>(sourceY);
     // Seventeen samples per grid step, the same divisor as the steps.
-    for (int sample = 0; sample < distance * 17; sample++) {
+    for (i32 sample = 0; sample < distance * 17; sample++) {
         x += stepX;
         y += stepY;
-        int hex = GetHexIndex(static_cast<int>(x), static_cast<int>(y));
+        i32 hex = GetHexIndex(static_cast<i32>(x), static_cast<i32>(y));
         if (hex == DOOR_GRIDINDEX) {
             if (iDoorStatus == DOOR_UP)
                 return false;
         } else {
-            for (int wall = 0; wall < COMBAT_GRID_ROW_COUNT; wall++) {
+            for (i32 wall = 0; wall < COMBAT_GRID_ROW_COUNT; wall++) {
                 if (hex == wallCell[wall]) {
                     if (cell[wallCell[wall]].attributes & hexcell::IS_BLOCKED)
                         return false;
@@ -2526,42 +2719,42 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 
 // The ballistic shot follows a parabola. Each update covers both the
 // last position and the new one. Restore the background between frames.
-void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
-                                          int destY, const CSprite* missile)
+void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
+                                          i32 destY, const CSprite* missile)
 {
     if (IsQuickCombat())
         return;
 
-    const int ARROW_TRAVEL_DIST = 20;
-    const int deltaX = destX - startX;
-    const int deltaY = destY - startY;
-    const int distance = static_cast<int>(sqrt(static_cast<double>(
+    const i32 ARROW_TRAVEL_DIST = 20;
+    const i32 deltaX = destX - startX;
+    const i32 deltaY = destY - startY;
+    const i32 distance = static_cast<i32>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
-    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
+    const i32 nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     // At halfway the sprite is half the horizontal span above the
     // straight line from the launch point to the target.
     const double flatness = 2.0 * abs(deltaX) / nframes;
 
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
     startX -= width / 2;
     startY -= height / 2;
-    int x = startX;
-    int y = startY;
+    i32 x = startX;
+    i32 y = startY;
 
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
-    const int MISSILE_PERIOD = static_cast<int>(
+    const i32 MISSILE_PERIOD = static_cast<i32>(
         100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    int frame = 0;
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + MISSILE_PERIOD;
+    i32 frame = 0;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + MISSILE_PERIOD;
         if (step != 0) {
             update_area = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x = startX + step * deltaX / nframes;
-            y = static_cast<int>(
+            y = static_cast<i32>(
                 startY + step * (deltaY - (nframes - step) * flatness)
                 / nframes);
         }
@@ -2571,33 +2764,34 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        redraw_check::buffer("missile", true);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
-        if (frame >= missile->GetNumFrames(0))
+        if (frame >= missile->GetNumFrames())
             frame = 0;
         GameTime::DelayTil(next_frame_time);
     }
 }
 
 // Select one sprite by angle and cycle its frames during the flight.
-void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
-                                         int destY, int nsprites,
+void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
+                                         i32 destY, i32 nsprites,
                                          const float* angles,
                                          const char* const* file_names)
 {
     if (IsQuickCombat())
         return;
 
-    const int deltaX = destX - startX;
-    int deltaY = destY - startY;
+    const i32 deltaX = destX - startX;
+    i32 deltaY = destY - startY;
     bool flipped = deltaX < 0;
-    const int distance = static_cast<int>(sqrt(static_cast<double>(
+    const i32 distance = static_cast<i32>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
-    const int ARROW_TRAVEL_DIST = 31;
-    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
-    int addX;
-    int addY;
+    const i32 ARROW_TRAVEL_DIST = 31;
+    const i32 nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
+    i32 addX;
+    i32 addY;
     if (nframes > 0) {
         addX = deltaX / nframes;
         addY = deltaY / nframes;
@@ -2606,7 +2800,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         addY = deltaY;
     }
 
-    int spriteIndex;
+    i32 spriteIndex;
     if (deltaX == 0) {
         spriteIndex = deltaY > 0 ? nsprites - 1 : 0;
     } else {
@@ -2614,7 +2808,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         float angle = flipped
             ? atan(static_cast<double>(deltaY) / deltaX) * RADIANS_TO_DEGREES
             : atan(static_cast<double>(deltaY) / -deltaX) * RADIANS_TO_DEGREES;
-        int index;
+        i32 index;
         for (index = 1; index < nsprites; ++index) {
             if ((angles[index] + angles[index - 1]) / 2.0f < angle)
                 break;
@@ -2626,20 +2820,20 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     }
 
     CSprite* const missile = ResourceManager::GetSprite(file_names[spriteIndex]);
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
-    int x = startX - width / 2;
-    int y = startY - height / 2;
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
+    i32 x = startX - width / 2;
+    i32 y = startY - height / 2;
 
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
-    DrawFrame(false, false, false, 0, true, false);
-    const int ARROW_DELAY = static_cast<int>(
+    DrawFrame(false);
+    const i32 ARROW_DELAY = static_cast<i32>(
         33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    int frame = 0;
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
+    i32 frame = 0;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -2655,34 +2849,38 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        redraw_check::buffer("missile", true);
         ++frame;
-        if (frame >= missile->GetNumFrames(0))
+        if (frame >= missile->GetNumFrames())
             frame = 0;
         GameTime::DelayTil(next_frame_time);
     }
 
-    saved.Draw(0, 0, width, height,
-               gpWindowManager->screenBitmap, x, y, false);
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+        saved.Draw(0, 0, width, height,
+                   gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    redraw_check::combatScreen("missile");
     ResourceManager::Dispose(missile);
 }
 
 // The angle selects a single frame of this sprite for the whole flight.
-void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
+void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                                  const float* angles, const CSprite* missile)
 {
     if (IsQuickCombat())
         return;
 
-    const int deltaX = destX - startX;
-    int deltaY = destY - startY;
+    const i32 deltaX = destX - startX;
+    i32 deltaY = destY - startY;
     bool flipped = deltaX < 0;
-    int distance = static_cast<int>(sqrt(static_cast<double>(
+    i32 distance = static_cast<i32>(sqrt(static_cast<double>(
                        deltaX * deltaX + deltaY * deltaY)));
-    const int ARROW_TRAVEL_DIST = 40;
-    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
-    int addX;
-    int addY;
+    const i32 nframes = (distance + ARROW_STEP / 2) / ARROW_STEP;
+    i32 addX;
+    i32 addY;
     if (nframes > 0) {
         addX = deltaX / nframes;
         addY = deltaY / nframes;
@@ -2691,38 +2889,38 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         addY = deltaY;
     }
 
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
-    int x = startX - width / 2;
-    int y = startY - height / 2;
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
+    i32 x = startX - width / 2;
+    i32 y = startY - height / 2;
 
-    int frame;
+    i32 frame;
     if (deltaX == 0) {
-        frame = deltaY > 0 ? missile->GetNumFrames(0) - 1 : 0;
+        frame = deltaY > 0 ? missile->GetNumFrames() - 1 : 0;
     } else {
         const float RADIANS_TO_DEGREES = 57.2957763671875f;
         float angle = flipped
             ? atan(static_cast<double>(deltaY) / deltaX) * RADIANS_TO_DEGREES
             : atan(static_cast<double>(deltaY) / -deltaX) * RADIANS_TO_DEGREES;
-        int index;
-        for (index = 1; index < missile->GetNumFrames(0); ++index) {
+        i32 index;
+        for (index = 1; index < missile->GetNumFrames(); ++index) {
             if ((angles[index] + angles[index - 1]) / 2.0f < angle)
                 break;
         }
-        if (index < missile->GetNumFrames(0))
+        if (index < missile->GetNumFrames())
             frame = index - 1;
         else
-            frame = missile->GetNumFrames(0) - 1;
+            frame = missile->GetNumFrames() - 1;
     }
 
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
-    DrawFrame(false, false, false, 0, true, false);
-    const int ARROW_DELAY = static_cast<int>(
+    DrawFrame(false);
+    const i32 ARROW_DELAY = static_cast<i32>(
         33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -2736,12 +2934,17 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        redraw_check::buffer("missile", true);
         GameTime::DelayTil(next_frame_time);
     }
 
-    saved.Draw(0, 0, width, height,
-               gpWindowManager->screenBitmap, x, y, false);
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+        saved.Draw(0, 0, width, height,
+                   gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    redraw_check::combatScreen("missile");
 }
 
 void combatManager::CombatSystemOptions()
@@ -2750,46 +2953,46 @@ void combatManager::CombatSystemOptions()
     CSPanel.DoModal();
     bBackgroundDrawn = 0;
     UpdateGrid(0, 1);
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
 void combatManager::RemoveArmyFromGrid(const army& a)
 {
-    cell[a.gridIndex].armyIndex = -1;
-    cell[a.gridIndex].armyGroup = -1;
+    cell[a.gridIndex].armyIndex = NO_COMBAT_STACK;
+    cell[a.gridIndex].armyGroup = NO_COMBAT_STACK;
     cell[a.gridIndex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        int hex = a.gridIndex + a.OffsetToFront(-1);
-        cell[hex].armyIndex = -1;
-        cell[hex].armyGroup = -1;
+        i32 hex = a.gridIndex + a.OffsetToFront();
+        cell[hex].armyIndex = NO_COMBAT_STACK;
+        cell[hex].armyGroup = NO_COMBAT_STACK;
         cell[hex].partOfDouble = -1;
     }
 }
 
-void combatManager::PlaceArmyInGrid(const army& a, int hex)
+void combatManager::PlaceArmyInGrid(const army& a, i32 hex)
 {
-    cell[hex].armyGroup = static_cast<signed char>(a.group);
-    cell[hex].armyIndex = static_cast<signed char>(a.index);
+    cell[hex].armyGroup = static_cast<i8>(a.group);
+    cell[hex].armyIndex = static_cast<i8>(a.index);
     cell[hex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        cell[hex].partOfDouble = a.facing == 0 ? 1 : 0;
-        int front_cell = hex + a.OffsetToFront(-1);
-        cell[front_cell].armyGroup = static_cast<signed char>(a.group);
-        cell[front_cell].armyIndex = static_cast<signed char>(a.index);
-        cell[front_cell].partOfDouble = a.facing != 0 ? 1 : 0;
+        cell[hex].partOfDouble = a.facing == FACING_LEFT ? 1 : 0;
+        i32 front_cell = hex + a.OffsetToFront();
+        cell[front_cell].armyGroup = static_cast<i8>(a.group);
+        cell[front_cell].armyIndex = static_cast<i8>(a.index);
+        cell[front_cell].partOfDouble = a.facing != FACING_LEFT ? 1 : 0;
     }
 }
 
 // The combat popup still uses a height of 281 pixels for positioning.
 // Its 311-pixel window can cover the top 30 pixels of the controls.
-void combatManager::ViewArmy(army* thisArmy, int isQuickView)
+void combatManager::ViewArmy(army* thisArmy, i32 isQuickView)
 {
     if (!thisArmy)
         return;
-    const int width = 298;
-    const int height = 281;
-    int x = cell[thisArmy->gridIndex].refX;
-    int y = cell[thisArmy->gridIndex].refY;
+    const i32 width = 298;
+    const i32 height = 281;
+    i32 x = cell[thisArmy->gridIndex].refX;
+    i32 y = cell[thisArmy->gridIndex].refY;
     x -= width / 2;
     y -= height / 2;
     if (x < 0)
@@ -2819,12 +3022,12 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 
 // Plan the attack and reaction frames together. Quick combat still
 // resolves queued spells, deaths and disappearing stacks.
-void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature)
+void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreature)
 {
-    int slot;
-    int side;
+    i32 slot;
+    i32 side;
     army* stack;
-    const int wince_start_offset = 1;
+    const i32 wince_start_offset = 1;
 
     if (!IsQuickCombat()) {
         for (side = 0; side < NUM_SIDES; side++) {
@@ -2846,7 +3049,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                         current.iNextFrameType = cs_defend;
                     else
                         current.iNextFrameType = cs_wince;
-                    current.iRemainingFramesToPlay = static_cast<signed char>(
+                    current.iRemainingFramesToPlay = static_cast<i8>(
                         current.stdIcon->GetNumFrames(current.iNextFrameType));
                     if (current.iNextFrameType == current.currFrameType)
                         current.iRemainingFramesToPlay--;
@@ -2859,7 +3062,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         bool bShowSomePowEffect = false;
         if (spellEffect != eSpellEffectNone) {
-            for (int i = 0; i < NUM_SIDES; i++) {
+            for (i32 i = 0; i < NUM_SIDES; i++) {
                 for (slot = 0; slot < numArmies[i]; slot++) {
                     if (Armies[i][slot].bShowPowEffect) {
                         bShowSomePowEffect = true;
@@ -2873,12 +3076,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 bShowSomePowEffect = false;
         }
 
-        int numFrames = 0;
+        i32 numFrames = 0;
         if (bShowSomePowEffect)
-            numFrames = gCurLoadedSpellIcon->GetNumFrames(0);
+            numFrames = gCurLoadedSpellIcon->GetNumFrames();
 
-        int attack_frames = 0;
-        int wince_frames = 0;
+        i32 attack_frames = 0;
+        i32 wince_frames = 0;
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 stack = &Armies[side][slot];
@@ -2913,10 +3116,14 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         }
 
         ComputeMaxExtent();
-        if (spellEffect != eSpellEffectNone)
-            force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
-        for (int frameCount = 0; frameCount < numFrames; frameCount++) {
+        // A four-frame attack and a three-frame wince share the impact.
+        //
+        //     frame    0  1  2  3  4  5
+        //     attack   x  x  x  X
+        //     wince             X  x  x
+        const i32 impactFrame = attack_frames - wince_start_offset;
+        for (i32 frameCount = 0; frameCount < numFrames; frameCount++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     stack = &Armies[side][slot];
@@ -2932,13 +3139,14 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                             stack->currFrameIndex = 0;
                         }
                     }
+
+                    // Start a long reaction early enough to finish in time.
+                    const i32 framesLeft = numFrames - frameCount - 1;
                     if (stack->iNextFrameType != -1
                             && !stack->bPowSequenceComplete
                             && (stack->bShowAttackFrames
-                                || numFrames - frameCount - 1
-                                    <= stack->iRemainingFramesToPlay
-                                || (attack_frames && frameCount >=
-                                    attack_frames - wince_start_offset)
+                                || framesLeft <= stack->iRemainingFramesToPlay
+                                || (attack_frames && frameCount >= impactFrame)
                                 || (!attack_frames
                                     && (stack->currFrameType != cs_wince
                                         || stack->currFrameIndex
@@ -2972,11 +3180,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             }
 
             if (bShowSomePowEffect
-                    && frameCount < gCurLoadedSpellIcon->GetNumFrames(0))
+                    && frameCount < gCurLoadedSpellIcon->GetNumFrames())
                 gCurSpellEffectFrame = frameCount;
 
-            DrawFrame(false, true, false, 100, true, true);
+            DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
             gpWindowManager->UpdateScreen(Extent);
+            redraw_check::combatScreen("PowEffect");
         }
     }
 
@@ -2986,14 +3195,15 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             if (stack->iPostPowSpellToCast != eSpellNone) {
                 if (stack->numTroops > 0)
                     CastSpell(stack->iPostPowSpellToCast, stack->gridIndex,
-                              eCasterCreature, -1, eMasteryNone, 3);
+                              eCasterCreature, INVALID_HEX_INDEX,
+                              eMasteryNone, 3);
                 stack->iPostPowSpellToCast = eSpellNone;
             }
         }
     }
 
     if (!IsQuickCombat()) {
-        int bFramesChanged = 1;
+        i32 bFramesChanged = 1;
         while (bFramesChanged) {
             bFramesChanged = 0;
             for (side = 0; side < NUM_SIDES; side++) {
@@ -3014,7 +3224,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 }
             }
             if (bFramesChanged)
-                DrawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, DEFAULT_FRAME_DELAY, true, true);
         }
         if (bResetLimitCreature)
             this->ResetLimitCreature();
@@ -3043,13 +3253,13 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             stack->bSomeUnitsDamaged = false;
             stack->iDrawPriority = DP_NORMAL;
             stack->bShowAttackFrames = false;
-            stack->numTroopsToShowOverride = -1;
+            stack->numTroopsToShowOverride = army::NO_TROOP_COUNT_OVERRIDE;
         }
     }
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
-void combatManager::kill_side(int side)
+void combatManager::kill_side(ECombatSide side)
 {
     gpGame->bIsCheater = 1;
     if (gbInCampaign)
@@ -3057,7 +3267,7 @@ void combatManager::kill_side(int side)
     TurnOffHighlighter(true);
 
     army* stack = &Armies[side][0];
-    for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
+    for (i32 slot = 0; slot < numArmies[side]; slot++, stack++) {
         if (stack->armyType != eCreatureNone
                 && stack->armyType != eCreatureArrowTower) {
             stack->numTroops = 0;
@@ -3069,10 +3279,10 @@ void combatManager::kill_side(int side)
 void combatManager::checkRebirth()
 {
     army* stack;
-    int side;
-    int slot;
-    int rolls;
-    int resurrected = 0;
+    i32 side;
+    i32 slot;
+    i32 rolls;
+    i32 resurrected = 0;
     for (side = 0; side < NUM_SIDES; side++) {
         stack = &Armies[side][0];
         for (slot = 0; slot < numArmies[side]; slot++, stack++) {
@@ -3094,7 +3304,7 @@ void combatManager::checkRebirth()
             resurrected = rolls / 5;
             rolls %= 5;
             while (rolls--) {
-                if (rand() % 5 == 0)
+                if (platform::msvcRand() % 5 == 0)
                     resurrected++;
             }
             if (!resurrected)
@@ -3102,18 +3312,21 @@ void combatManager::checkRebirth()
 
             stack->sMonInfo.attributes |= creatureDone;
             if (!IsQuickCombat())
-                launch_sample(akSpellTraits[eSpellResurrection].m_sample,
-                              -1, 3);
+                launch_sample(akSpellTraits[eSpellResurrection].m_sample);
+            // Retail bug: nothing checks that there is a body. Phoenixes
+            // given up in a Sacrifice come back too, and the count of
+            // bodies on their hex goes wrong.
             Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }
 }
 
-bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
+bool combatManager::enemy_is_adjacent(const army* current_army, i32 grid_index,
                                     const army* excluded) const
 {
-    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int hex = gAdjacentIndex[grid_index].adjacent[i];
+    for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
+         direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
+        i32 hex = gAdjacentIndex[grid_index][direction];
         if (hex >= 0) {
             army* a = cell[hex].get_army();
             if (current_army->is_enemy(a) && a != excluded)
@@ -3123,20 +3336,20 @@ bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
     return false;
 }
 
-long combatManager::get_distance(long start, long stop)
+i32 combatManager::get_distance(i32 start, i32 stop)
 {
-    int sx = GridX(start);
-    int sy = GridY(start);
-    int tx = GridX(stop);
-    int ty = GridY(stop);
+    i32 sx = GridX(start);
+    i32 sy = GridY(start);
+    i32 tx = GridX(stop);
+    i32 ty = GridY(stop);
     // The staggered rows become two diagonal axes. An east or west
     // step changes both coordinates at once. Each pair is a step.
     //
     //            ( 0,-1)   (+1, 0)
     //        (-1,-1)   (0,0)   (+1,+1)
     //            (-1, 0)   ( 0,+1)
-    long a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
-    long b = (tx + ty / 2) - (sx + sy / 2);
+    i32 a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
+    i32 b = (tx + ty / 2) - (sx + sy / 2);
     if ((a < 0) == (b < 0))
         return max(abs(a), abs(b));
     return abs(a) + abs(b);
@@ -3144,10 +3357,10 @@ long combatManager::get_distance(long start, long stop)
 
 void combatManager::UpdateArmyLuckAndMorale()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
-            int controllingSide = stack.get_controlling_side();
+            i32 controllingSide = stack.get_controlling_side();
             town* this_town = !controllingSide ? NULL : combatTown;
             stack.SetLuck(Heroes[controllingSide], ArmyGroups[controllingSide],
                           this_town, Heroes[1 - controllingSide],
@@ -3162,18 +3375,18 @@ void combatManager::UpdateArmyLuckAndMorale()
 
 // Aim from the horizontal launch point, then adjust the origin for the
 // selected firing animation.
-void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int facing,
-                                int dest_x, int dest_y,
-                                const CSprite* missile, int* start_x,
-                                int* start_y, int* army_dir,
-                                int* missile_frame)
+void combatManager::GetMissileStartingPosition(TCreatureType army_type, i32 x, i32 y, EFacing facing,
+                                i32 dest_x, i32 dest_y,
+                                const CSprite* missile, i32* start_x,
+                                i32* start_y, i32* army_dir,
+                                i32* missile_frame)
 {
     const SMonFrameInfo& sMonFrameInfo = gMonFrameInfo[army_type];
-    if (!facing)
-        *start_x = x - sMonFrameInfo.iMissileOffset[1][0];
+    if (facing == FACING_LEFT)
+        *start_x = x - sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][0];
     else
-        *start_x = x + sMonFrameInfo.iMissileOffset[1][0];
-    *start_y = y + sMonFrameInfo.iMissileOffset[1][1];
+        *start_x = x + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][0];
+    *start_y = y + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][1];
 
     // The angle selects a launch offset. Screen y increases downward.
     // Facing left mirrors the x coordinates.
@@ -3181,8 +3394,8 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
     //                         /  up       angle > 25
     //            origin  o---+   level    -25 < angle <= 25
     //                         \  down     angle <= -25
-    int deltaX = dest_x - *start_x;
-    int deltaY = dest_y - *start_y;
+    i32 deltaX = dest_x - *start_x;
+    i32 deltaY = dest_y - *start_y;
     float angle;
     double radiansToDegrees =
         57.29577951471995;
@@ -3191,13 +3404,13 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         // selects the upward animation and a target above selects downward.
         angle = deltaY > 0 ? 90.0 : -90.0;
     } else {
-        angle = atan(-static_cast<double>(deltaY) / fabs(deltaX))
+        angle = atan(-static_cast<double>(deltaY) / fabs(static_cast<double>(deltaX)))
                 * radiansToDegrees;
     }
 
     if (missile) {
-        int frames = missile->GetNumFrames(0);
-        int frame;
+        i32 frames = missile->GetNumFrames();
+        i32 frame;
         for (frame = 1; frame < frames; frame++) {
             if ((sMonFrameInfo.fArrowAngle[frame] + sMonFrameInfo.fArrowAngle[frame - 1]) / 2.0f
                     < angle)
@@ -3208,19 +3421,19 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         *missile_frame = 0;
     }
 
-    int offset;
+    EMissilePose offset;
     if (angle > 25.0) {
         *army_dir = cs_range_ur;
-        offset = 0;
+        offset = MISSILE_POSE_UP;
     } else if (angle > -25.0) {
         *army_dir = cs_range_r;
-        offset = 1;
+        offset = MISSILE_POSE_LEVEL;
     } else {
         *army_dir = cs_range_dr;
-        offset = 2;
+        offset = MISSILE_POSE_DOWN;
     }
 
-    if (!facing)
+    if (facing == FACING_LEFT)
         *start_x = x - sMonFrameInfo.iMissileOffset[offset][0];
     else
         *start_x = x + sMonFrameInfo.iMissileOffset[offset][0];
@@ -3230,7 +3443,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
 // Only the defender can lower the bridge. Both moat hexes must be clear.
 bool combatManager::DoorCanBeLowered() const
 {
-    if (currControl != 1)
+    if (currControl != COMBAT_DEFENDER)
         return false;
     if (cell[COMBAT_HEX_GATE_MOAT].HasArmy()
         || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
@@ -3241,10 +3454,13 @@ bool combatManager::DoorCanBeLowered() const
     return true;
 }
 
-bool combatManager::HexIsBlocked(int index) const
+bool combatManager::HexIsBlocked(i32 index) const
 {
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
+        // Retail bug: only the state of the gate counts here. A Force Field
+        // in front of the gate does not stop the defenders, and stops nobody
+        // once the gate is down or destroyed.
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)
@@ -3252,7 +3468,7 @@ bool combatManager::HexIsBlocked(int index) const
     return false;
 }
 
-void combatManager::damage_message(const char* attacker, long attacker_qty, long damage, const army* defender, long deaths)
+void combatManager::damage_message(const char* attacker, i32 attacker_qty, i32 damage, const army* defender, i32 deaths)
 {
     if (IsQuickCombat())
         return;
@@ -3293,10 +3509,10 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     mainWindow->combat_message(result.c_str(), true, false);
 }
 
-bool combatManager::IsInMoat(int hex, int* index)
+bool combatManager::IsInMoat(i32 hex, i32* index)
 {
     if (bMoatOn) {
-        for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+        for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
             if (moatCell[row] == hex) {
                 if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_GATE_MOAT)
                     continue;
@@ -3306,7 +3522,7 @@ bool combatManager::IsInMoat(int hex, int* index)
             }
         }
         if (combatTown->townType == eTownFortress) {
-            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+            for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (moat2Cell[row] == hex) {
                     if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_OUTER_MOAT)
                         continue;
@@ -3323,7 +3539,7 @@ bool combatManager::IsInMoat(int hex, int* index)
 }
 
 bool combatManager::check_moat_damage(
-    long hex, army* stack, bool isWalking)
+    i32 hex, army* stack, bool isWalking)
 {
     if (gpGame->iGameType < GAME_TYPE_SOD)
         return false;
@@ -3332,10 +3548,10 @@ bool combatManager::check_moat_damage(
     if (isWalking)
         stack->stop_sample(army::WALK_SAMPLE);
 
-    int damage = g_moatDamage[combatTown->townType];
+    i32 damage = g_moatDamage[combatTown->townType];
     if (!damage)
         return false;
-    int killed = stack->Damage(damage);
+    i32 killed = stack->Damage(damage);
     damage_message(g_moatAttackMessages[combatTown->townType], 1,
                    damage, stack, killed);
     PowEffect(eSpellEffectNone, 1);
@@ -3345,91 +3561,88 @@ bool combatManager::check_moat_damage(
     return true;
 }
 
-void combatManager::RaiseUndead(int side)
+void combatManager::RaiseUndead(i32 side)
 {
     if (SkeletonsCreated <= 0) {
         SkeletonsCreated = 0;
         return;
     }
-    bool added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
+    bool added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated);
     if (!added) {
         skeleton_type = gpGame->get_upgraded_creature_type(skeleton_type);
         SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
-        added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
+        added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated);
     }
     if (!added)
         SkeletonsCreated = 0;
 }
 
-void combatManager::LearnSpellFromEagleEye(int side)
+void combatManager::LearnSpellFromEagleEye(i32 side)
 {
     for (std::set<SpellID>::iterator x = EagleEyeSpellLearned[side].begin();
          x != EagleEyeSpellLearned[side].end(); x++) {
         SpellID spell = *x;
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
-                <= Heroes[side]->SSLevel[eSecSkillWisdom] + 2)
+                <= Heroes[side]->SSLevel[eSecSkillWisdom]
+                    + MAX_SPELL_LEVEL_WITHOUT_WISDOM)
             Heroes[side]->AddSpell(spell);
     }
 }
 
 // Transfer equipped artifacts first. Walk the backpack backwards because
 // removing an item shifts the remaining entries down.
-void combatManager::LootDeadHero(int side,
+void combatManager::LootDeadHero(i32 side,
                                  std::vector<type_artifact>& looted_artifacts)
 {
     if (gbRetreatWin || gbSurrenderWin || !Heroes[1 - side])
         return;
     hero* winningHero = Heroes[side];
     hero* dead = Heroes[1 - side];
-    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
+    for (i32 slot = 0; slot < kNumArtifactSlots; slot++) {
         type_artifact artifact = dead->get_artifact(TArtifactSlot(slot));
-        if (artifact.type != eArtifactNone
-            && artifact.type != eArtifactHolyGrail
-            && artifact.type != eArtifactSpellbook
-            && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
-                return;
-            dead->remove_artifact(TArtifactSlot(slot));
-            looted_artifacts.push_back(artifact);
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!winningHero->GiveArtifact(artifact, true, false))
+            return;
+        dead->remove_artifact(TArtifactSlot(slot));
+        looted_artifacts.push_back(artifact);
     }
-    for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
+    for (i32 index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->get_backpack(index);
-        if (artifact.type != eArtifactNone
-            && artifact.type != eArtifactHolyGrail
-            && artifact.type != eArtifactSpellbook
-            && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
-                return;
-            dead->remove_backpack_artifact(index);
-            looted_artifacts.push_back(artifact);
-        }
+        if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook)
+            continue;
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
+            continue;
+        if (!winningHero->GiveArtifact(artifact, true, false))
+            return;
+        dead->remove_backpack_artifact(index);
+        looted_artifacts.push_back(artifact);
     }
 }
 
-void combatManager::CalculateGainedExperience(int side, int* experience_gained)
+void combatManager::CalculateGainedExperience(i32 side, i32* experience_gained)
 {
-    int total = ExperienceValueOfStack(1 - side);
+    i32 total = ExperienceValueOfStack(1 - side);
     if (gbRetreatWin || gbSurrenderWin)
         total -= 500;
-    if (combatTown && side == 0)
+    if (combatTown && side == COMBAT_ATTACKER)
         total += 500;
     if (Heroes[side])
-        total = static_cast<int>(
-            total * Heroes[side]->GetExperienceBonusFactor());
+        total = static_cast<i32>(
+            static_cast<float>(total) * Heroes[side]->GetExperienceBonusFactor());
     *experience_gained = total;
 }
 
 void combatManager::markTowerForEffect(const army* tower)
 {
-    int hex = tower->gridIndex;
+    i32 hex = tower->gridIndex;
     switch (hex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
         bArcherEffect[eArcherLowerTower] = 1;
@@ -3449,11 +3662,11 @@ bool combatManager::IsQuickCombat() const
 {
     if (gpGame->is_tutorial)
         return false;
-    if (!gbRemoteOn || !IsHuman[0] || !IsHuman[1])
+    if (!gbRemoteOn || !IsHuman[COMBAT_ATTACKER] || !IsHuman[COMBAT_DEFENDER])
         return gConfig.QuickCombat != 0;
 
-    const playerData& firstPlayer = gpGame->player[iPlayer[0]];
-    const playerData& secondPlayer = gpGame->player[iPlayer[1]];
+    const playerData& firstPlayer = gpGame->player[iPlayer[COMBAT_ATTACKER]];
+    const playerData& secondPlayer = gpGame->player[iPlayer[COMBAT_DEFENDER]];
     if (firstPlayer.quickCombat && secondPlayer.quickCombat)
         return true;
     return false;
@@ -3464,7 +3677,7 @@ bool combatManager::IsQuickCombat() const
 void combatManager::init_move(army* stack)
 {
     memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-    int hex = stack->gridIndex;
+    i32 hex = stack->gridIndex;
     m_obstacleAttackVisited[hex] = 1;
     if (!stack->Is(creatureDoubleWide))
         return;
@@ -3478,7 +3691,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
 {
     bool attacked = false;
     bool moatAttacked = false;
-    int hex = thisArmy->gridIndex;
+    i32 hex = thisArmy->gridIndex;
 
     if (!m_obstacleAttackVisited[hex]) {
         m_obstacleAttackVisited[hex] = 1;
@@ -3493,7 +3706,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
     }
 
     if (thisArmy->Is(creatureDoubleWide)) {
-        int secondHex = thisArmy->get_second_grid_index();
+        i32 secondHex = thisArmy->get_second_grid_index();
         if (!m_obstacleAttackVisited[secondHex]) {
             m_obstacleAttackVisited[secondHex] = 1;
             if (check_fire_wall(secondHex, thisArmy, isWalking))

@@ -1,0 +1,254 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "丛林勇士"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "格鲁要为得到丛林勇士的资格而接受考验，他必须找到四件宝物，然后把它们融合，得到神器“神圣血瓶”。绝对不能让亡灵族把这四件宝物夺走。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "这片土地是你接受考验的场所，许多人都失败了，现在就要看你的了。祝你好运。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr "“丛林勇士”是埃拉西亚的精英部队，我们只接受那些被别人认为是不可能完成的任务。我们的风格是“静如处子，动如脱兔”，将敌人一击必杀。格鲁，你在各方面的表现都十分优秀，接下来我们会让你接受最后的考验，相信你不会让我们失望的，出发吧，祝你好运。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "附近有许多盗贼，他们提供的信息一定会对你有所帮助的。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr "“守护之戒”是构成神圣血瓶的四件宝物之一，据说它就在埃里的南部。不过有个死亡骑士及其手下的喽罗们正对这件宝物虎视眈眈，所以你要抓紧时间了。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "龙领主们不好对付，所以你应该尽量避免流血冲突。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr "“生命之戒”也是四件宝物之一，据说藏在德拉格山谷。那儿住着一些精灵族的勇士，他们和金龙以及绿龙一起守护着宝物。但是据可靠消息，他们之中出了叛徒，这叛徒要把宝物带给死亡骑士。你一定要阻止他们的阴谋。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "“活力圣瓶”是吸血鬼德加尔赖以生存的宝物，只要你得到这件宝物，他就没有好日子过了。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr "构成神器的最后一件宝物“活力圣瓶”在吸血鬼德加尔的手上，据说他用这件宝物就可以维持生命，不用再每天吸血。虽说这也算是件好事，但取得神器则更为重要。快去寻找宝物吧，记住武力并不是唯一的解决方法，多用用脑子吧。"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "我得到了神圣血瓶，挫败了迪雅亡灵族的阴谋，成为“丛林勇士”的一员。我将一生守护这片美丽的土地。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "毕业考试"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "格鲁要打败所有的敌人，同时确保自己的安全。你的英雄在这个场景中最多能升至第10级，但是格鲁和其他两个最强的英雄可以进入下一个场景。"
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "“阁下，愿意为你效劳！”"
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "“我们听你的。”"
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "太可怕了，你还没有反应过来，就看到一大群美杜莎向你冲来。"
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "这是一个神秘的宝盒，上面雕刻着美丽的花纹。"
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "这个城市是个不错的基地，好好建设吧。不过要当心敌人的偷袭，如果你不在城里，别忘了留下些士兵守住这儿。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "只要你完成了这个任务，就可以成为“丛林勇士”的一员。这片地区到处都是怪物，非常危险。不过附近的地势比较平坦，适合长途行军。你的任务是将这里的敌人完全消灭。孩子，祝你好运，愿光明永远伴随你。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "从你执行任务到现在已经有30天了。要成为“丛林勇士”的一员，你一定要以迅雷不及掩耳的速度攻击敌人，这是胜利的关键。你的速度还不够快，加把劲吧。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "孩子，你是不是太慢了？这么个小任务你60天还没有解决？“丛林勇士”的招牌就是“速度和效率”，你要抓紧时间！"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "要成为“丛林勇士”的一员，你必须学会处理任何意外状况。现在你的后勤部队被盗贼袭击了，你看看应该怎么解决吧。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "扫除邪恶"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "格鲁要挫败一些埃里的叛徒将活力之戒卖给死亡骑士的阴谋。在行动中一定要保证格鲁的安全。格鲁在这个场景中最多能升至第15级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr "德尔科"
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "我在等一个叫格鲁的小伙子。你就是格鲁吗？"
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "我在等一个叫格鲁的小伙子，如果你遇到他，快让他来见我。"
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "如果你想知道活力之戒的下落，就先为我找到勇气勋章来证明你的实力吧。"
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr "你没有找到勇气勋章？快去找，不然休想让我帮你。"
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr ""
+"真不赖啊，你找到勇气勋章了。我告诉你活力之戒在哪里吧。\n"
+"\n"
+"我的一个朋友住在这儿的西南面，活力之戒就在他手上，我会告诉他把活力之戒给你，带上这炽天之翼快去见他吧。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr ""
+"我们最近得到一个消息：迪雅的巫师阴谋得到神器“神圣血瓶”，以实现他们征服世界的野心。\n"
+"\n"
+"格鲁，我们选中你来挫败他们的阴谋。据说他们拥有活力之戒，或者至少知道这件宝物的下落。你一定要把他们打败，得到活力之戒。祝你好运。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "据说在东北方有个智者知道活力之戒的下落。快去找他吧，别让亡灵巫师捷足先登。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "这个地区的领主大多是强盗土匪出身，他们为了钱什么都愿意去做。据说迪雅的巫师出重金向他们购买活力之戒，而这些没头脑的家伙竟然准备为了这点钱出卖国家利益。你一定要干净利落的解决他们。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "根据情报，当地的一个领主快要和亡灵巫师会面了，时间非常紧急。你一定要不惜一切代价夺取这件宝物，千万不能让亡灵巫师把宝物带走。记住，你要进攻进攻再进攻。不过，别随便进入迪雅的领土。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "据说东北方有个叫富里德的智者，他知道活力之戒的下落。不过，他不会直接告诉你，而是先要考验一下你的能力。随便他要你干什么，你都必须要立刻去做，一定要得到宝物！"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "昨天晚上你做了个恶梦。你梦见一个可怕的巫师，他挥了挥手，你的家园就变成了一片废墟。你从恶梦中惊醒，更加坚定了夺取活力之戒的信念。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "这儿以前是古战场，你可别亵渎了这神圣的土地。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "盗贼袭击了你的运输队，抢走许多资源。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr "龙领主之谷"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "这儿就是龙领主之谷，你一定要在这里找到生命之戒。在行动中一定要保证格鲁的安全。格鲁在这个场景中最多能升至第20级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr ""
+"据说构成神圣血瓶的第二件宝物“生命之戒”就在龙领主之谷。龙领主是一切金龙和绿龙的统帅，他们是守护埃里的中坚力量。但是现在他们之中出现了叛徒，这叛徒要把生命之戒出卖给迪雅的巫师。\n"
+"\n"
+"你一定要消灭这些叛徒，并且将宝物找到，不让敌人的阴谋得逞。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "我们已经确切的知道有个领主背叛了他的人民，投靠了邪恶势力。他表面上忠于埃里王国，暗地里却让亡灵巫师杀害无辜的百姓来制造骷髅兵。格鲁，你一定要为民除害，人民不会忘记你的。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "据说生命之戒在火焰之湖附近。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "你一直在英勇奋战，与邪恶势力作斗争。你决心要让祖国的人民过上和平幸福的生活。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "你闻到了东西烧焦的味道，看来火焰之湖就在南面。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "智取宝物"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "格鲁必须从吸血鬼德加尔那里偷走活力圣瓶，最终得到神圣血瓶。在行动中一定要保证格鲁的安全。格鲁在这个场景中最多能升至第25级，但他所有的经验值、技能和魔法都可以随他进入下一个战役。"
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "\"嘿，快过来。我们盗贼公会听说你要找活力圣瓶，对不对？我们现在需要泰坦之剑和守护者之盾。如果你能把它们送来，我们就到吸血鬼那儿帮你把活力圣瓶偷来。怎么样，成交吗？\""
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "\"还没找到？继续努力吧。\""
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "\"好，看来你成功得到泰坦之剑和守护者之盾了。快给我们吧，我们会为你去偷活力圣瓶。怎么样？\""
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "来这儿偷东西？你好大的胆子！吃你没商量！"
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "孩儿们，午餐送上门来了！"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "现在是夺取神圣血瓶的最后一个组成部分活力圣瓶的最佳时机了。活力圣瓶目前在吸血鬼德加尔的手上，他用这件宝物就可以生存下去，不用再去吸人的血。只要我们能从他手上偷走这件宝物，就可以达到两个目的：完成神圣血瓶，并且让他颜面扫地。如果运气好，还可以顺便为民除此大害。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "格鲁，你的表现极其优秀。我是费拉里领主，我对你非常满意，我要把你的英雄事迹告诉“丛林勇士”组织的负责人。“丛林勇士”一直是维护埃拉西亚和埃里和平的重要力量，而你已经用实际行动保卫了人民的利益。请收下这些金币，这是我对你的赏赐。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "德加尔是个法力强大的吸血鬼，他已经知道你要去偷活力圣瓶了，所以他那儿一定防卫森严。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "据说泰坦之剑在西南方的山谷里，由一群黑龙守护着。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "一个过路人说他在东南面看到过一面闪闪发光的盾牌，不过那儿由赤龙守卫着。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "在和盗贼公会打交道时一定要小心。你得把他们想要的东西乖乖送上才有机会说服他们帮助你。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr ""
+"你得到活力圣瓶后要立即把它和生命之戒以及活力之戒融合，创造出神圣血瓶。\n"
+"\n"
+"融合过程很简单，你只要把三件宝物带在身上，然后咏唱咒文就行了。得到神圣血瓶后要立即把它带给我。"

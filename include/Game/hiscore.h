@@ -1,14 +1,27 @@
 #ifndef HOMM3_HISCORE_H
 #define HOMM3_HISCORE_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "basemgr.h"
 #include "window.h"
 
+enum EHighScoreTable {
+    SCORE_CAMPAIGN = 0,
+    SCORE_STANDARD = 1,
+    SCORE_TABLE_COUNT
+};
+
+// A score outside the top ten can still appear in the final row.
+enum EHighScoreRows {
+    SCORE_RANKS = 10,
+    SCORE_ROWS = SCORE_RANKS + 1
+};
+
 struct message;
 class iconWidget;
 class Bitmap816;
-class highScoreManager : public baseManager {
+class highScoreManager final : public baseManager {
 public:
     // HiScore.dat contains two lists of eleven 100-byte records.
     // The eleventh row holds the most recent result outside the top ten
@@ -24,38 +37,32 @@ public:
     struct HighScoreRec {
         char m_playerName[41];
         char m_land[41];
-        int m_score;
-        int m_days;
-        int m_difficultyRating;
+        i32 m_score;
+        i32 m_days;
+        i32 m_difficultyRating;
         bool m_cheated;
     };
 
-    HighScoreRec m_highScores[2][11];  // 0 campaign, 1 standard
-    int m_highScoreType;
+    HighScoreRec m_highScores[SCORE_TABLE_COUNT][SCORE_ROWS];
+    i32 m_highScoreType;
 
     highScoreManager();
     ~highScoreManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
 
     void ResetHighScores();
     void ViewHiScore();
-    int AddScoreToHighScore(int iScore, int iDays, int iDiffRating,
-                            int iHighScoreType, const char* cLand);
-    static TCreatureType GetMonType(int iScore, int iScoreType);
+    i32 AddScoreToHighScore(i32 iScore, i32 iDays, i32 iDiffRating,
+                            i32 iHighScoreType, const char* cLand);
+    static TCreatureType GetMonType(i32 iScore, i32 iScoreType);
 };
 
 extern highScoreManager* gpHighScoreManager;
-extern int gbShowHighScore;
+extern i32 gbShowHighScore;
 
-static void UpdateCreatures();
-static int HighScoreWindowHandler(message& msg);
 class THighScoreWindow : public heroWindow {
-    // Both callbacks access this window's private state directly.
-    friend void UpdateCreatures();
-    friend int HighScoreWindowHandler(message& msg);
-
 public:
     enum EWidgetIDs {
         TEXT_ID = 1000,
@@ -92,19 +99,23 @@ public:
 
     THighScoreWindow();
     virtual ~THighScoreWindow();
+    using heroWindow::DoModal;
     void DoModal();
 
     // Each list has a separate icon and animation frame per score.
-    iconWidget* Creatures[2][11];
-    int CreatureFrames[2][11];
+    iconWidget* Creatures[SCORE_TABLE_COUNT][SCORE_ROWS];
+    i32 CreatureFrames[SCORE_TABLE_COUNT][SCORE_ROWS];
     void Update();
 
 private:
-    unsigned char bIsStandard;
+    static i32 HighScoreWindowHandler(message& msg);
+    void UpdateCreatures();
 
-    int iCreatureFrame;
-    unsigned long lLastServe;
-    Bitmap816* hiScoreBack[2];
+    u8 bIsStandard;
+
+    i32 iCreatureFrame;
+    u32 lLastServe;
+    Bitmap816* hiScoreBack[SCORE_TABLE_COUNT];
 };
 
 #endif

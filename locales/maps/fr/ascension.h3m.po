@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "Les Frères Ennemis"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "Ce sont trois Seigneurs, qui règnent sur leurs domaines en maîtres absolus. Chacun convoite les terres de son voisin tout en gardant les siennes avec un soin jaloux. Les défenses sont solides, tout plan d'invasion hasardeux ; seul un fin stratège peut réussir l'exploit. Serez-vous à la hauteur?"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "Pêche interdite"

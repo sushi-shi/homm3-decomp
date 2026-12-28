@@ -1,0 +1,457 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crag.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6cd5b26462e69134"
+msgstr "Sekni a rozsekej"
+
+msgctxt "campaign.description"
+msgid "fnv:52bacfa0c1273ff0"
+msgstr "Crag Hack zrovna dorazil do Erathie a hledá dobrodružství. Setkal se s mladým čarodějem Sandrem, který si ho najal na nalezení čtyř částí Zbroje zatracence, aby mohl tuto prokletou zbroj zničit. Za tuto službu je slíbena bohatá odměna."
+
+msgctxt "scenario.1.region"
+msgid "fnv:8e213c631cbb6b38"
+msgstr "Tato poměrně skalnatá část Avauntnellu byla přes století domovem mnoha barbarských kmenů (pravděpodobně kvůli blízkosti Krewlodu). Četné pokusy Erathijců o osídlení této oblasti většinou selhaly kvůli drsnému prostředí a barbarským nájezdům, ale jedno nebo dvě města se tam ještě vyskytují."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3324b3892bc9aead"
+msgstr "Když skupina goblinů uviděla mé oblečení, okamžitě mě napadli. Když bylo po všem, zavolal si mě ke svému stolu kouzelník Sandro. Dal mi návrh, že mi dobře zaplatí, pokud mu najdu Helmici z lebky. Abych ji získal, pravděpodobně budu muset někomu lebku rozbít. A ten zvuk se mi docela líbí!"
+
+msgctxt "scenario.2.region"
+msgid "fnv:24f1369562e3fc03"
+msgstr "Tato část Avauntnellu byla kdysi domovem kočovných kmenů barbarů, ale později bujné pastviny a lesy (pouze s pouze několika močály) začaly přitahovat osadníky. Tito osadníci museli odrážet časté barbarské nájezdy a přepady banditů. Tak vznikl zdejší výhonek erathijské domobrany. Každý, kdo není z Erathie a chystá se vstoupit do této oblasti, by si na ni měl dát pozor."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:469bdfff70166cb6"
+msgstr "Vrátil jsem se do putyky a předal Sandrovi tu ošklivou helmu, kterou po mně chtěl. Teď po mně chce, abych získal Černý meč mrtvého rytíře. Ta plechem oděná mrtvola se skrývá někde v bažinách. Takže teď musím urazit spoustu mil smrdutými močály, abych mohl vyrvat meč z jeho studených mrtvých rukou!"
+
+msgctxt "scenario.3.region"
+msgid "fnv:67286044fe52dc40"
+msgstr "V této části Avauntnellu žije malá skupina nekromantů, co si říkají \"Ebenová ruka\". Erathie s nimi skutečně nejednala, protože tato oblast leží v bažinaté krajině a doopravdy nestojí za námahu a náklady, aby proti nim byla vedena dobyvačná kampaň. Říká se, že tato skupina uctívá jeden druh nemrtvých jako své bohy a drží je pod zámkem, aby je mohli ve dne v noci uctívat."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:bdf247d19715c9b4"
+msgstr "Donesl jsem Sandrovi jeho prokletý meč a on teď po mně chce, abych porazil větší množství prohnilých nekromantů a získal jakési brnění vyrobené z kostí. Cha! Takže po lebkách přijde na řadu lámání kostí!"
+
+msgctxt "scenario.4.region"
+msgid "fnv:37de42b121091ba7"
+msgstr "Další skupina nekromantů žije v této oblasti Avauntnellu spolu s malou skupinou dřívější erathijské domobrany, kterou nekromanti podplatili, aby je nechala na pokoji. Nekromanti, jimž se říká \"Ruka smrti\", na sebe nijak neupozorňují a Erathie nemá ani tušení, že její domobrana je zkorumpovaná. Takto to jde v této oblasti již několik desetiletí."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:7a50a8553affb8d5"
+msgstr "Takže Sandro už má i hrudní koš. Ale chce po mně, abych porazil ještě větší množství nekromantů kvůli nějakému ztracenému štítu. Porazit ještě více nemrtvých! Není to až taková zábava, jak jsem si původně myslel. Grrrr! Alespoň že je to už poslední věc, kterou musím najít pro toho nedorostlého čaroděje. Pak dostanu slíbenou odměnu."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:58c56b11521ea617"
+msgstr "Byl jsem podveden! Zlodějský čaroděj zmizel s artefakty a nedal mi moje zlato! Až naleznu Sandra, urvu mu obě ruce a narvu mu je do chřtánu! Argggggggggggggh!"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d2be6c5b13fc4acd"
+msgstr "Rozbíjení lebek"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:c7f190b2f6edfd06"
+msgstr "Abys vyhrál tento scénář, musí Crag Hack získat od barbara Barshona Helmici z lebky, kterou po něm požaduje Sandro. Pokud Crag Hack zemře v boji, tvá mise končí. Crag Hack může postoupit maximálně na 10. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do příštího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.start.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.hero.97.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.start.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.hero.101.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.53.12.0.guard.proposal"
+msgid "fnv:6901741358f69c09"
+msgstr "Barbarská hlídka tě nechá projít pouze tehdy, pokud zničíš trolly, kteří sužují tuto krajinu. Někteří z hlídky ti radí, že trollové se možná ukryli v podzemí."
+
+msgctxt "scenario.1.object.53.12.0.guard.progress"
+msgid "fnv:8881da81bf78d7f6"
+msgstr "Barbarská hlídka tě ještě nechce pustit dál. Musíš nejdřív porazit trolly v podzemí uprostřed krajiny."
+
+msgctxt "scenario.1.object.53.12.0.guard.completion"
+msgid "fnv:8c358b026fa71e60"
+msgstr "Zpráva o tvé porážce trollů v podzemí se krajinou šíří rychle. Přeješ si projít, udatný barbare?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.55.28.0.name"
+msgid "fnv:73c115978436d097"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.69.4.0.hero.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.27.33.0.monster.message"
+msgid "fnv:d82558abe66c27b9"
+msgstr "\"Odejdi! Naši šéfové dole si nepřejí nikoho vidět.\""
+
+msgctxt "scenario.1.object.54.12.0.event.message"
+msgid "fnv:d1abef93c2f6e490"
+msgstr ""
+"Dostal jsi zprávu od Barshona: \"Vím, že máš v úmyslu získat Helmici z lebky, kterou vlastním. Bez boje ji však nedostaneš. Je to rodinné dědictví, které si předáváme v naší rodině již po generace. Pokud ji chceš získat, budeš si ji muset vzít z mých studených, mrtvých rukou.\" \n"
+"\n"
+"Když jsi trhal svitek na drobné kousky, vzpomněl sis, jak ti Sandro říkal, že Barshon helmici UKRADL. Pokrčil jsi rameny. Barshon je slizký had. Je čas vytrhnout mu jeho rozeklaný jazyk!"
+
+msgctxt "scenario.1.object.34.49.0.guard.proposal"
+msgid "fnv:f9feb61beab1539d"
+msgstr "Starý mág tvrdí, že ti jeho bouda může ukázat místo, kde se nachází Barshon. Za ukázku však požaduje 2000 zlatých."
+
+msgctxt "scenario.1.object.34.49.0.guard.progress"
+msgid "fnv:e8f10da8f7de974e"
+msgstr "Dokud nezaplatíš 2000 zlatých, chamtivý mág tě do své boudy nepustí."
+
+msgctxt "scenario.1.object.34.49.0.guard.completion"
+msgid "fnv:697658ea83975cd3"
+msgstr "Oči starého mága spočinuly na tvém měšci se zlatem, který ti visí u opasku. Souhlasí, že pokud mu zaplatíš 2000 zlatých, pustí tě do své boudy. Zaplatíš mu?"
+
+msgctxt "scenario.1.object.54.29.0.sign.text"
+msgid "fnv:e10cb94579356508"
+msgstr "Město Timintal. Vstup povolen pouze občanům Erathie."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.66.0.hero.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+msgctxt "scenario.1.object.50.66.0.event.message"
+msgid "fnv:c1e57a1cdc44ac1f"
+msgstr "Mladý barbar na koni na tebe zařval, \"Jsem barbar Gurnis. Nařizuji ti, aby ses zastavil. Tvá přítomnost v této zemi je nežádoucí. Otoč se a jdi pryč. Jinak zemřeš!\""
+
+msgctxt "scenario.1.object.35.28.1.monster.message"
+msgid "fnv:dfde9b8d26a303fc"
+msgstr "Trollové na tebe ječí: \"Vypadni z našeho domova!\""
+
+msgctxt "scenario.1.object.27.33.1.event.message"
+msgid "fnv:1f33f1f9052d0619"
+msgstr "Kosti kolem naznačují, že ses dostal do podzemního doupěte trollů."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:52a48830985a2abe"
+msgstr ""
+"\"Zdá se, že jsi tím pravým mužem pro řadu úkolů, které potřebuji provést, Hacku,\" říká Sandro. Je to muž s ulízanými vlasy a prasečíma očkama, který sedí před tebou v zadní místnosti Wingtailské putyky. Souhlasně přikyvuje nad tvou svalnatou postavou, která není obvyklá dokonce ani u barbarů.\n"
+"\n"
+"\"Já jsem Crag Hack.\" Zavrčel jsi nevolí. Čarodějové! Myslí si o sobě, že jsou bůhvíjak chytří. Dokonce nemá ani pořádné křestní jméno!\n"
+"\n"
+"\"Hledám čtyři artefakty, které ukradli nějací velmi špatní lidé. Tyto artefakty jsou samozřejmě pouze bezcenné tretky, ale dohromady tvoří ohromnou zbraň. Zbraň, po které zoufale toužím.\"\n"
+"\n"
+"Vyplivl jsi na malého uživatele magie kuřecí stehno. \"A proč bych ti měl pomáhat?\"\n"
+"\n"
+"Sandrovy oči se zúžily. \"Nejenom že ti dám pět set tisíc zlatých a malou zemi, pokud mi ty čtyři artefakty přineseš, ale pokud se ty artefakty složí, budu schopen zničit Zbroj zatracence. Magický artefakt nepředstavitelné síly a zla. TEĎ už máš zájem?\"\n"
+"\n"
+"Poškrábal ses na hlavě ve vzácném okamžiku přemýšlení. Zničení všeho - zvláště nějakého zlého magického artefaktu - přímo apeluje na tvůj barbarský kodex cti. \"Víš, kde ty artefakty jsou?\" \n"
+"\n"
+"\"Ano, vím. Tady.\" Sandro ti podal malou mapu. \"V této zemi žije barbar Barshon. Je to velmi zlý člověk, který má první artefakt, co hledám. Ten artefakt se nazývá Helmice z lebky. Varuji tě! Neposlouchej jeho podlé lži. I když je to barbar jako ty, nemá žádnou čest a lže jako had. V oblasti se nachází víc loupeživých barbarů, kteří se tě budou snažit zastavit. Ujišťuju tě však, že je to velmi nebezpečné. Tak co, přijmeš moji nabídku?\"\n"
+"\n"
+"Náhle jsi vyskočil, popadl svou válečnou sekeru a zaťal ji do stolu, pár palců od Sandrových sepnutých rukou. \"Udělám to! Ale pokud mě podvedeš, čaroději, stáhnu ti kůži zaživa.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:a8c4626354e3f113"
+msgstr "Když jsi dorazil do krajiny Avautnell, rozhodl ses, že si tu nejdřív zřídíš vlastní tvrz. Nejrychlejší způsob, jak to udělat, bude zabrat jedno z místních měst loupeživých barbarů. Potom stačí najít Barshona a vzít od něho helmici."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:55eaf3ee8ea92a1e"
+msgstr "Zvědové ti oznámili, že Barshon uzavřel spojenectví s loupeživými barbary. Dál ses ještě dozvěděl, že na severovýchodě se nachází i erathijská vesnice."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fad0fb7fdee0ccd3"
+msgstr " Černá ovce"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:42d1a149af510683"
+msgstr "Abys vyhrál scénář, musíš získat Černý meč mrtvého rytíře od temného rytíře Marzetha. Pokud Crag Hack padne v boji, scénář končí. Crag Hack může postoupit na 15. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.hero.65.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.town.39.44.0.name"
+msgid "fnv:45f4825f4cb898dc"
+msgstr "Druhý meč "
+
+msgctxt "scenario.2.town.57.58.0.name"
+msgid "fnv:b6ac386a80f53d97"
+msgstr "Třetí Meč "
+
+msgctxt "scenario.2.object.15.68.0.event.message"
+msgid "fnv:784a569051bbf4a3"
+msgstr "Z močálu náhle zaútočili ještěrčí vojáci!"
+
+msgctxt "scenario.2.object.5.69.0.sign.text"
+msgid "fnv:385df0541adb5f50"
+msgstr "Vstup do podzemí je zakázán pod trestem smrti. Podepsán: Marzeth"
+
+msgctxt "scenario.2.object.64.9.0.event.message"
+msgid "fnv:1f430b27b7f33956"
+msgstr "Vůdce tvrze a jeho klan tě přišli přivítat. Když jsi sevřel barbarského druha ve své medvědí náruči, všiml sis, že se jeho oči dívají do prázdna. I když ti o tom Sandro nic neřekl, divíš se, jakým způsobem ten mrňavý čaroděj dokázal přesvědčit tohoto tlustého barbara, aby ti pomáhal. "
+
+msgctxt "scenario.2.object.19.19.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Tyto země náleží rytířům meče. Pokud nemáš povolení ke vstupu, TÁHNI!"
+
+msgctxt "scenario.2.object.49.36.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Tyto země náleží rytířům meče. Pokud nemáš povolení ke vstupu, TÁHNI!"
+
+msgctxt "scenario.2.object.15.19.0.event.message"
+msgid "fnv:00b69027d8c956a2"
+msgstr ""
+"Z křoví vystoupili bojovníci a ostražitě tě pozorují. Máš povolení vstoupit do těchto míst?\" ptá se jejich vůdce.\n"
+"\n"
+"Ukázal jsi jim svou válečnou sekeru a říkáš: \"TOHLE je moje povolení!\" Po těchto tvých slovech vydal vůdce bojovníků povel k útoku."
+
+msgctxt "scenario.2.object.46.39.0.event.message"
+msgid "fnv:f3312eff2ba8d973"
+msgstr ""
+"Z křoví vystoupili bojovníci a ostražitě tě pozorují. Máš povolení vstoupit do těchto míst?\" ptá se jejich vůdce.\n"
+"\n"
+"\"Povolení?\" směješ se. \"Nepotřebuji žádné smradlavé povolení!\" Po těchto tvých slovech vydal vůdce bojovníků povel k útoku."
+
+msgctxt "scenario.2.town.13.32.0.name"
+msgid "fnv:afc766dce3328b70"
+msgstr "První meč "
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.61.1.hero.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.object.11.61.1.hero.biography"
+msgid "fnv:a6b5612786e6509a"
+msgstr "Marzeth byl kdysi rytířem meče, který přijal prokletý meč jako dědictví, a tak se stal temným rytířem. Jeho utrpení vyléčí pouze smrt."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:3e61b0cd0fbf11ef"
+msgstr ""
+"\"Takže jsi mi přinesl Helmici z lebky, mistře Hacku,\" zvolal Sandro opět ve Wingtailské putyce.\n"
+"\n"
+"\"Jsem Crag Hack, jak jsem ti už řekl. Víš, co mi říkal Barthon? Řekl, že helmice byla jeho. Že patří jemu a jeho rodině.\" \n"
+"\n"
+" \"Pochop to, nevaroval jsem tě snad, že bude lhát, aby zachránil svůj majetek? A to si troufal sám sebe nazývat barbarem! Zbabělec! Neměl v sobě kousek cti. Doufám, že jeho smrt byla co nejbolestivější.\"\n"
+"\n"
+"Ještě nikdy jsi neslyšel mluvit čaroděje tak surově. Zachmuřil ses a Sandro pokračoval. \"Druhý artefakt, který potřebuji, je Černý meč mrtvého rytíře. Byl ukraden z hrobky velikého hrdiny temným rytířem, který se jmenuje Marzeth. Modlím se, aby jeho nalezení nebylo obtížné. Marzeth žije v bažinaté krajině, která se velmi liší od skalnatých hor, které vy barbaři máte tak rádi. A co je horší, Marzeth má kolem sebe spojence, kteří ho ochraňují.\"\n"
+"\n"
+"Postavil ses a pevně jsi uchopil svou válečnou sekeru. \"Nemám strach! Klidně porazím armádu zahnojených ještěrčích vojáků, abych pomstil válečníka, jehož hrobka byla znesvěcena.\" Ještě jedna věc, než odejdeš. V této krajině mám taky spojence. Je to vůdce jednoho z barbarských měst této oblasti. Souhlasí, že si můžeš pronajmout jeho tvrz.\"\n"
+"Poprvé ses na Sandra podíval s jistou mírou respektu. Tento čaroděj si získal důvěru barbara, vůdce tvrze. To už je co říct! \"Nebudu zbytečně plýtvat časem, Sandro. Odcházím nalézt meč, abych ho přidal k helmici,\" říkáš, když už jsi jednou nohou ve dveřích."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:cab2f0f569beda41"
+msgstr "Zvědové ti oznámili, že v krajině byly vybudovány tři hrady. Zaslechli také zajímavou zprávu, že Marzeth je pod ochranou nějakého zákona, který vydal řád rytířů meče. To je podivné. Proč lidští rytíři chrání temného rytíře? Zatřepal jsi hlavou. Myšlení příliš bolí."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:067f3bc6f24a34e7"
+msgstr "Tví zvědové zaslechli další pověst. Marzeth byl pravděpodobně také členem řádu rytířů meče, dokud nezdědil Černý meč. Ten prokletý meč ovládl jeho duši a on se stal temným rytířem. To by vysvětlovalo, proč ho ostatní rytíři chrání. Ale také to zní úplně jinak než Sandrův příběh, že Marzeth ukradl meč z hrobky válečníka. No co, pověsti nebývají vždy pravdivé."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e577b2bff2d077c1"
+msgstr "Koš v ruce"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:8af5f9cdfe385db5"
+msgstr "Pro výhru tohoto scénáře musí Crag Hack získat Hrudní koš od jednoho z lichů, kteří se nacházejí ve Ferriských bažinách. Pokud Crag Hack zemře v boji, tvá mise končí. Crag Hack může postoupit maximálně na 20. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do příštího scénáře."
+
+msgctxt "scenario.3.town.55.56.0.event.1.message"
+msgid "fnv:becbc8b1fe31d481"
+msgstr "Zlato od fanatických stoupenců."
+
+msgctxt "scenario.3.town.11.13.0.event.1.message"
+msgid "fnv:d45f1dc6d1c3a47d"
+msgstr "Nedaleký kmen goblinů ti poslal své válečníky, jako poplatek svému barbarskému bratru. Chtějí však po tobě, abys je ochránil před útoky loupeživých klanů zlobrů."
+
+msgctxt "scenario.3.object.5.29.0.sign.text"
+msgid "fnv:b6978423f858ce45"
+msgstr ""
+"Zlatý důl - Na sever\n"
+"\n"
+"Stan - Na jih"
+
+msgctxt "scenario.3.object.9.22.0.sign.text"
+msgid "fnv:26f57f03d394ffad"
+msgstr ""
+"Světlemodrý - K zapadajícímu slunci \n"
+"\n"
+"Tmavěmodrý - K vycházejícímu slunci"
+
+msgctxt "scenario.3.object.5.5.0.resource.message"
+msgid "fnv:994d09c792ace348"
+msgstr "Na úpatí hory jsi objevil bohatou zlatou žílu."
+
+msgctxt "scenario.3.object.27.59.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Mumie zasyčely: \"Nikdo nesmí znesvětit naše hrobky.\""
+
+msgctxt "scenario.3.object.15.61.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Mumie zasyčely: \"Nikdo nesmí znesvětit naše hrobky.\""
+
+msgctxt "scenario.3.object.53.61.0.event.message"
+msgid "fnv:5d66edc8b79bf0c3"
+msgstr "Vypadá to, jako kdyby se nekromanti z Ebenové ruky zabarikádovali ve svém hlavním hradě! Snad se s těmi zbabělci vypořádáš později. Mezitím můžeš pokračovat ve svém pátrání po Hrudním koši."
+
+msgctxt "scenario.3.object.69.68.0.monster.message"
+msgid "fnv:f7b39c056be6b6da"
+msgstr "Když lichové zaútočili, tak sis všiml, že jeden z nich má na sobě brnění, které vypadá, jako by bylo zhotovené z lidských žeber."
+
+msgctxt "scenario.3.object.59.35.0.sign.text"
+msgid "fnv:a943cf9b134eb491"
+msgstr "Na jih do Ferriských bažin. Pozor! Jsou ve vlastnictví Ebenové ruky. Nezvaní hosté nejsou vítáni."
+
+msgctxt "scenario.3.object.18.64.0.sign.text"
+msgid "fnv:bef6584523e78393"
+msgstr "Na východ do Ferriských bažin. Pozor! Jsou ve vlastnictví Ebenové ruky. Nezvaní hosté nejsou vítáni."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:23f7e563604ae445"
+msgstr ""
+"\"Skvělé! Vidím, že jsi měl opět úspěch, mistře Hacku!\" Říká opět Sandro ve Wingtailské putyce. \n"
+"\n"
+"\"CRAG Hack,\" zabručel jsi. \"Ten smradlavý temný rytíř je teď mrtvý rytíř.\"\n"
+"\n"
+"\"Nyní je na řadě třetí artefakt. Je to Hrudní koš, který je v držení skupiny nekromantů někde ve Ferriských bažinách.\" Podal ti malou mapu. \"Byl bezpečně uložen v mé svatyni, ale nekromanti, kteří znají důležitost mého výzkumu, spálili svatyni a Hrudní koš mi ukradli. Udělají všechno, co bude v jejich silách, aby tě zastavili a nedovolili ti ten hrudní koš získat.\"\n"
+"\n"
+"\"Boj proti nemrtvým? Nemám rád jejich zápach.\" Zachmuřeně studuješ mapu.\n"
+"\n"
+"Sandro vytáhl nějaký měšec a pootevřel ho, abys viděl zlato a drahokamy. \"Mysli na odměnu, kterou jsem ti slíbil, a na zlo, které odstraníš z Enrothu. Až mi odevzdáš všechny čtyři artefakty, získáš velké bohatství.\"\n"
+"\n"
+"Na chvíli ses zamyslel a pak jsi pomalu souhlasně přikývl. Konec konců, tito nekromanti zamořují krajinu a žádný hrdina před nimi není v bezpečí. Zaplatí za všechno zlo, které napáchali. I když bojovat pro toho záhadného čaroděje není až taková zábava, jak sis dosud myslel. Pomalu se ti začíná zdát, že si Sandro příliš vymýšlí."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:eace8fbf9c1e662a"
+msgstr "Když jsi vstoupil do krajiny, kterou ti na své mapě označil Sandro, tvou první myšlenkou bylo zabrat nějakou tvrz. Čaroděj zjevně nemá v těchto končinách žádného přítele, který by byl ochoten pronajmout svůj domov. Naštěstí ti tví zvědové ohlásili, že nedaleko se nachází jedna vhodná tvrz..."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e881ecce69a35e9d"
+msgstr "Vyslal jsi k nekromantům zvěda s poselstvím: \"Vzdejte se Hrudního koše, nebo Crag Hack rozdrtí vaše kosti a spálí je na prach stejně, jako jste vy spálili svatyni, ze které jste koš ukradli.\" Posel vyrazil a během chvilky zmizel v buši."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:26afe1f27eb56423"
+msgstr "Tvůj posel se vrátil. Je samá modřina, zakrvácený a zmrzačený, ale naživu... sotva. Dobelhal se k tobě a podává ti zprávu: \"Nevíme nic o žádné svatyni, mistře Hacku, ale víme tohle: už teď jsi mrtvý muž. I když ty o tom ještě nevíš.\" Roztrhal jsi zprávu na drobné kousíčky a vrčíš, že tvé křestní jméno je Crag. Když podáváš kousky zprávy svému poslovi, najednou mu upadne ruka na zem. Byl proměněn v zombii! Stačil jeden švih sekerou a jeho hlava se kutálí v prachu. Proklatí nekromanti! Všechny je nenávidíš!"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:f274a3b3134f7eb2"
+msgstr "Vykrádač hrobů "
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:f74dde079162304a"
+msgstr "Abys vyhrál celou kampaň, musíš získat artefakt Štít šklebící se mrtvoly, který střeží nekromantský kult \"Ruka smrti\". Pokud Crag Hack zemře v boji, tvé tažení končí. Crag Hack může postoupit maximálně na 25. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do své příští kampaně."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.67.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+msgctxt "scenario.4.object.55.62.0.guard.proposal"
+msgid "fnv:0516a57b1686a869"
+msgstr "Kostlivec v černém hávu říká: \"Před tebou se pokusila znesvětit náš hřbitov Charnath. Teď se někde ukrývá. Pouze její smrt ti poslouží jako vstupenka do těchto míst.\" "
+
+msgctxt "scenario.4.object.55.62.0.guard.progress"
+msgid "fnv:e5f8455600aebff4"
+msgstr "Dokud je Charnath naživu, dál se nedostaneš."
+
+msgctxt "scenario.4.object.55.62.0.guard.completion"
+msgid "fnv:7fdff70c1d1c9c96"
+msgstr "Teď, když je Charnath poražena, její hříchy i tvé vlastní jsou odpuštěny. Přeješ si nyní projít?"
+
+msgctxt "scenario.4.town.12.10.0.event.1.message"
+msgid "fnv:6b7aa332f541326c"
+msgstr "Agresivní náborová kampaň kapitána žoldáků přinesla nějaké výsledky."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.69.70.0.hero.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.35.15.0.prison.name"
+msgid "fnv:2f280ccd5811f80a"
+msgstr ""
+
+msgctxt "scenario.4.object.35.15.0.prison.biography"
+msgid "fnv:09b3df47cd3c4399"
+msgstr "Slash byl starým přítelem Craga Hacka. Přišel do Erathie, aby se tu ukryl před spravedlností (kvůli hospodské rvačce se sedláky). Pak byl v Erathii zatčen za podvody při hře v karty."
+
+msgctxt "scenario.4.object.23.25.0.event.message"
+msgid "fnv:d3814b04b9a849bf"
+msgstr "Již na první pohled je vidět, že toto město je zaplaveno nemrtvými. Zvědové ti radí postupovat opatrně - než se rozhodneš zaútočit, měl bys vyčlenit nějaké oddíly, které ti budou krýt záda."
+
+msgctxt "scenario.4.object.56.62.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Duše prokletých, kteří jsou tu pohřbeni, se najednou vynořují ze země a útočí!"
+
+msgctxt "scenario.4.object.50.62.0.event.message"
+msgid "fnv:01243dcf804a630e"
+msgstr "\"Dej si pozor!\" říká ti jeden z lodních stavitelů, který je viditelně otřesený. \"Viděl jsem nemrtvé, kteří se na ostrově objevují z prázdnoty!\" Hodil jsi mu několik mincí a poděkoval jsi mu za jeho výstrahu."
+
+msgctxt "scenario.4.object.33.15.0.sign.text"
+msgid "fnv:798345168a12af9b"
+msgstr "Enrothské vězení č. 520. Nynější vězeň: Slash."
+
+msgctxt "scenario.4.object.54.58.0.sign.text"
+msgid "fnv:41d33268c82269ae"
+msgstr "Smrt může ležet a vyčkávat, smrt může létat, ale během tisíciletí může smrt dokonce zemřít. Vítej na hřbitově Mrtvé hlavy."
+
+msgctxt "scenario.4.object.34.16.0.monster.message"
+msgid "fnv:d3e89b1bc9b39c36"
+msgstr "Vypadá to, že tito upíři zabili pravou hlídku a teď se chystají zaútočit na vězně."
+
+msgctxt "scenario.4.object.19.25.0.event.message"
+msgid "fnv:1ffe23e52448306d"
+msgstr "Silnice, která vede na východ, se ztrácí v hromadě smetí a kostí."
+
+msgctxt "scenario.4.object.51.55.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Duše prokletých, kteří jsou tu pohřbeni, se najednou vynořují ze země a útočí!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:0ff322edb5ab0d54"
+msgstr ""
+"\"Máš Hrudní koš! Perfektní práce, mistře Hacku,\" říká opět Sandro ve Wingtailské putyce.\n"
+"\n"
+"\"CRAG Hack,\" opravuješ znuděně čaroděje.\n"
+"\n"
+" \"Nyní poslední artefakt, který potřebuji.\" Sandro vytáhl mapu a ukazuje na jednu oblast. \"Pro tento poslední úkol se mi povedlo získat bývalou erathijskou domobranu, z které se stali žoldáci. Budou ti pomáhat při tvém úkolu. Jejich hrad se stane tvou základnou. K získání posledního artefaktu budeš potřebovat jejich pomoc. Štít šklebící se mrtvoly je v rukou nekromatského kultu zvaného Ruka smrti. Vzali tento štít od zabijáka upírů, který padl v boji s lichy.\"\n"
+"\n"
+"\"Proboha! Zase nemrtví!\" zasténal jsi.\n"
+"\n"
+"\"Mysli na bohatou odměnu, kterou získáš, až splníš tento úkol a doneseš mi štít. Nejenže se staneš boháčem, ale zároveň prokážeš velkou službu Erathii,\" připomněl ti Sandro. \"A ještě poslední věc. Stejně jako ostatní, s kterými jsi bojoval, ti budou nekromanti lhát. Neposlouchej je.\" \n"
+"\n"
+"Když jsi opustil putyku, přemýšlel jsi o všech lžích, s kterými ses potkal při plnění Sandrových úkolů. Možná by sis měl vybrat svou odměnu PŘEDTÍM, než mu předáš poslední artefakt."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:664e966c6ee55c78"
+msgstr ""
+"Když ses přiblížil k hradu, který ti Sandro vyznačil na mapě, vyšel tě přivítat velitel. \"Vítej! Sandro nám řekl o tvém příjezdu. Jsme ti plně k dispozici.\"\n"
+"\n"
+"\"Dobrá. Řekni mi, co víš o našem poslání. Vyrazíme brzy a já chci vědět, co nás čeká.\"\n"
+"\n"
+"Kapitán žoldáků přikývl a říká ti o nekromantech na jihu. Ruka smrti, jak se kult nazývá, se donedávna moc neprojevovala. Brzy poté, co nás Sandro najal, však nekromanti začali být nepokojní a začali posílat své nemrtvé na sever."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:c1cbf85540ad203c"
+msgstr "Od kultu Ruka smrti dnes došla zpráva: \"Víme, kdo tě sem poslal a taky to, co zde pohledáváš. Upozorňujeme tě však, že Štít šklebící se mrtvoly je naší relikvií. Je součástí našeho hřbitova už mnoho let. Jsme připraveni na tvůj příjezd a uděláme všechno, abychom tě zastavili.\" \"Další lži,\" myslíš si, když trháš svitek. Nějaké pochybnosti však přece jen máš. Dá se Sandrovi důvěřovat?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:7b03d91799e732ab"
+msgstr "Sandro ti poslal zlato, aby ti pomohl při tvém úkolu."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:6822d1b9e8382adb"
+msgstr "Zvědové ti oznámili, že kult Ruka smrti se zabarikádoval ve svých hradech. Tato zbabělost ti začíná lézt na nervy. Proto ses rozhodl, že získání štítu je důležitější než zabrání hradů nekromantů."

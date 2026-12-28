@@ -1,0 +1,12 @@
+# The language test starts the game again on the player folder a run left:
+# the intro plays, a click skips each movie, then the scenario list shows
+# in the language that run selected.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 shot 01-menu
++200 click 640 76
++2000 click 640 76
++3000 shot 02-scenarios
++10 exit 0

@@ -1,9 +1,7 @@
-#include "va.h"
-
 #include "game.h"
 #include "terrain.h"
 
-bool VictoryConditionStruct::applies_to_player(long player_id) const
+bool VictoryConditionStruct::applies_to_player(i32 player_id) const
 {
     return AppliesToComputer || gpGame->IsHumanTeam(gpGame->GetTeam(player_id));
 }
@@ -44,7 +42,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             pieces.push_back(eArtifactLionsShieldOfCourage);
         }
 
-        for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
+        for (i32 i = 0; i < gpCurPlayer->numHeroes; ++i) {
             hero* h = gpGame->GetHero(gpCurPlayer->heroes[i]);
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
@@ -71,7 +69,8 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        for (int j = 0; j < gpCurPlayer->numHeroes; ++j) {
+        i32 j;
+        for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
             hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
             if (h->HasArtifact(ArtifactNum)) {
                 playerWinner = static_cast<char>(giCurPlayer);
@@ -79,14 +78,14 @@ bool VictoryConditionStruct::CheckForArtifactWin()
                 return true;
             }
         }
-        int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-        if (comboIdx != -1) {
+        i32 comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
+        if (comboIdx != NO_ARTIFACT_COMBINATION) {
             const std::bitset<kNumArtifacts>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
-                int remaining = components.count();
+                i32 remaining = components.count();
                 hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
-                for (int i = 0; true; ++i) {
+                for (i32 i = 0; true; ++i) {
                     if (components[i] == false) {
                         continue;
                     }
@@ -112,8 +111,8 @@ bool VictoryConditionStruct::CheckForTotalCreatures()
     if (Type != eVCAccumulateCreature)
         return false;
 
-    int i;
-    long total = 0;
+    i32 i;
+    i32 total = 0;
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
@@ -165,7 +164,7 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
     bool castleOk = false;
     town* checkedTown =
         gpGame->GetTown(gpGame->GetTownId(TownX, TownY, TownZ));
-    if (checkedTown->playerOwner == -1)
+    if (checkedTown->playerOwner == NO_PLAYER)
         return false;
 
     switch (HallLevel) {
@@ -208,9 +207,9 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    int j;
-    int player;
-    type_point any_town_loc(-1, -1, -1);
+    i32 j;
+    i32 player;
+    type_point any_town_loc = NO_MAP_LOCATION;
     type_point grail_town_loc(TownX, TownY, TownZ);
     for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->OnSameTeam(player, giCurPlayer)) {
@@ -234,7 +233,7 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
 }
 
 bool VictoryConditionStruct::CheckForHeroDefeatWin(
-    const int winning_player, const hero* loser)
+    const i32 winning_player, const hero* loser)
 {
     if (Type != eVCDefeatHero)
         return false;
@@ -253,7 +252,7 @@ bool VictoryConditionStruct::CheckForHeroDefeatWin(
 
 bool VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
-    type_point any_town_loc(-1, -1, -1);
+    type_point any_town_loc = NO_MAP_LOCATION;
     type_point grail_town_loc(TownX, TownY, TownZ);
     type_point this_town_loc(thisTown->mapX, thisTown->mapY, thisTown->mapZ);
     if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
@@ -266,7 +265,7 @@ bool VictoryConditionStruct::IsTownCaptureTarget(town* thisTown)
     if (Type != eVCCaptureTown)
         return false;
 
-    int townId = gpGame->GetTownId(TownX, TownY, TownZ);
+    i32 townId = gpGame->GetTownId(TownX, TownY, TownZ);
     if (thisTown->id == townId)
         return true;
     return false;
@@ -280,7 +279,7 @@ bool VictoryConditionStruct::CheckForTownCaptureWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        int townId = gpGame->GetTownId(TownX, TownY, TownZ);
+        i32 townId = gpGame->GetTownId(TownX, TownY, TownZ);
         if (townId < 0)
             return false;
 
@@ -336,7 +335,7 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        for (unsigned int i = 0; i < gpGame->generatorPool.size(); i++) {
+        for (u32 i = 0; i < gpGame->generatorPool.size(); i++) {
             if (!gpGame->OnSameTeam(gpGame->generatorPool[i].get_owner(),
                                     giCurPlayer))
                 return false;
@@ -356,7 +355,7 @@ bool VictoryConditionStruct::CheckForFlaggedMineWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        for (unsigned int i = 0; i < gpGame->minePool.size(); i++) {
+        for (u32 i = 0; i < gpGame->minePool.size(); i++) {
             if (!gpGame->OnSameTeam(gpGame->minePool[i].playerOwner,
                                     giCurPlayer))
                 return false;
@@ -374,7 +373,7 @@ bool VictoryConditionStruct::check_time_limit()
     if (Type != eVCSurviveTime)
         return false;
 
-    int days = gpGame->get_current_turn();
+    i32 days = gpGame->get_current_turn();
     if (days > m_numDays) {
         GameWon = true;
         return true;
@@ -400,12 +399,12 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
                 GameWon = true;
                 return true;
             }
-            int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-            if (comboIdx != -1) {
+            i32 comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
+            if (comboIdx != NO_ARTIFACT_COMBINATION) {
                 const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[comboIdx].m_components;
-                int remaining = components.count();
-                for (int i = 0; true; i++) {
+                i32 remaining = components.count();
+                for (i32 i = 0; true; i++) {
                     if (!components[i])
                         continue;
                     if (thisHero->HasArtifact(TArtifact(i))) {
@@ -442,19 +441,21 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             break;
         case CAMPAIGN_AB:
-            if ((campaign.get_scenario_id() == GAME_SCENARIO_6
-                 || campaign.get_scenario_id() == GAME_SCENARIO_7)
-                && (loser->id == eHeroGelu || loser->id == eHeroRoland
-                    || loser->id == eHeroCatherine))
+            if (campaign.get_scenario_id() != GAME_SCENARIO_6
+                && campaign.get_scenario_id() != GAME_SCENARIO_7)
+                break;
+            if (loser->id == eHeroGelu || loser->id == eHeroRoland
+                || loser->id == eHeroCatherine)
                 return true;
             break;
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if ((campaign.get_scenario_id() == GAME_SCENARIO_1
-                 || campaign.get_scenario_id() == GAME_SCENARIO_2)
-                && (loser->id == eHeroGird || loser->id == eHeroGurnisson
-                    || loser->id == eHeroWystan))
+            if (campaign.get_scenario_id() != GAME_SCENARIO_1
+                && campaign.get_scenario_id() != GAME_SCENARIO_2)
+                break;
+            if (loser->id == eHeroGird || loser->id == eHeroGurnisson
+                || loser->id == eHeroWystan)
                 return true;
             break;
         case CAMPAIGN_FIRE:
@@ -468,7 +469,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_YOG: {
             if (loser->id == eHeroSolmyr)
                 return true;
-            int map = campaign.get_scenario_id();
+            i32 map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_2) {
                 if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
                     || loser->HasArtifact(eArtifactOrbOfDrivingRain)
@@ -483,7 +484,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                     return true;
                 const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[0].m_components;
-                for (int i = 0; i < kNumArtifacts; ++i) {
+                for (i32 i = 0; i < kNumArtifacts; ++i) {
                     if (components[i]
                         && loser->HasArtifact(TArtifact(i)))
                         return true;
@@ -492,7 +493,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             break;
         }
         case CAMPAIGN_GEM: {
-            int map = campaign.get_scenario_id();
+            i32 map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_1 && loser->id == eHeroClancy)
                 return true;
             if (map == GAME_SCENARIO_2
@@ -512,7 +513,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             break;
         case CAMPAIGN_FINAL: {
-            int map = campaign.get_scenario_id();
+            i32 map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_4) {
                 if (loser->id == eHeroYog)
                     return true;
@@ -561,7 +562,7 @@ bool LossConditionStruct::heroKilled(const hero* loser)
 
 // The town already changed hands. Record its previous owner as the loser.
 bool LossConditionStruct::CheckForDefeatedTownLoss(
-    const int old_owner, const town* lost_town)
+    const i32 old_owner, const town* lost_town)
 {
     if (Type != eLCLoseTown)
         return false;
@@ -586,7 +587,8 @@ bool LossConditionStruct::CheckForTimeLimitExpired()
     if (Type != eLCTimeExpires)
         return false;
 
-    int days = gpGame->day + (gpGame->week - 1) * 7 + (gpGame->month - 1) * 28;
+    i32 days = gpGame->day + (gpGame->week - 1) * DAYS_PER_WEEK
+        + (gpGame->month - 1) * DAYS_PER_MONTH;
     if (days > NumDays) {
         playerLoser = giCurPlayer;
         GameLost = true;

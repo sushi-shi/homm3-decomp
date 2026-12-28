@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "Il morto e il sepolto"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "Contro chi volete combattere per primo: il morto o il sepolto?"

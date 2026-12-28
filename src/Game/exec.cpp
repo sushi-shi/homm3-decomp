@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "exec.h"
 
 #include "advmgr.h"
@@ -22,13 +20,13 @@ executive::executive()
     dialogReturn = 0;
 }
 
-int executive::InitSystem()
+i32 executive::InitSystem()
 {
     if (gpInputManager->Open(-1))
         ShutDown((*GameText)[GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR]);
-    if (AddManager(gpMouseManager, -1))
+    if (AddManager(gpMouseManager, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR]);
-    if (AddManager(gpWindowManager, -1))
+    if (AddManager(gpWindowManager, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_WINDOWS_INITIALIZATION_ERROR]);
     return 0;
 }
@@ -55,15 +53,16 @@ void executive::ShutDownSystem()
 
 // The nested loop borrows the mouse and window managers. Save their
 // links and those of the other managers before assembling its list.
-int executive::DoDialog(baseManager* newDialog)
+i32 executive::DoDialog(baseManager* newDialog)
 {
     executive localExec;
-    baseManager* inst[20];
-    baseManager* prev[20];
-    baseManager* next[20];
+    const i32 managerCapacity = 20;
+    baseManager* inst[managerCapacity];
+    baseManager* prev[managerCapacity];
+    baseManager* next[managerCapacity];
     baseManager* m;
-    int count = 0;
-    int i;
+    i32 count = 0;
+    i32 i;
 
     m = headManager;
     while (m) {
@@ -73,13 +72,13 @@ int executive::DoDialog(baseManager* newDialog)
         m = m->nextManager;
         count++;
     }
-    if (AddManager(newDialog, -1))
+    if (AddManager(newDialog, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
-    if (localExec.AddManager(gpMouseManager, -1))
+    if (localExec.AddManager(gpMouseManager, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
-    if (localExec.AddManager(gpWindowManager, -1))
+    if (localExec.AddManager(gpWindowManager, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
-    if (localExec.AddManager(newDialog, -1))
+    if (localExec.AddManager(newDialog, APPEND_PRIORITY))
         ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
     localExec.MainLoop();
     RemoveManager(newDialog);
@@ -92,11 +91,11 @@ int executive::DoDialog(baseManager* newDialog)
 
 // A priority of -1 appends the manager. For equal priorities, existing
 // managers receive messages first.
-int executive::AddManager(baseManager* newManager, int newPriority)
+i32 executive::AddManager(baseManager* newManager, i32 newPriority)
 {
     if (!newManager)
         return 3;
-    if (newPriority == -1) {
+    if (newPriority == APPEND_PRIORITY) {
         if (!tailManager)
             newPriority = 0;
         else
@@ -173,7 +172,7 @@ void executive::CallManager(baseManager* newManager)
             RemoveManager(currentManager);
         }
         try {
-            if (AddManager(newManager, -1))
+            if (AddManager(newManager, APPEND_PRIORITY))
                 ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
             try {
                 MainLoop();
@@ -187,7 +186,7 @@ void executive::CallManager(baseManager* newManager)
                 gpAdvManager->status = baseManager::STATUS_ACTIVE;
                 gpAdvManager->advWindow->Sleep(false);
             } else {
-                if (AddManager(saved, -1))
+                if (AddManager(saved, APPEND_PRIORITY))
                     ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
             }
             throw;
@@ -195,15 +194,15 @@ void executive::CallManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->Sleep(false);
-            gpAdvManager->RedrawAdvScreen(true, false);
+            gpAdvManager->RedrawAdvScreen();
             KBChangeMenu(gDefaultMenu);
             gpAdvManager->ForceNewHover();
             gpAdvManager->OverrideBottomView(
-                advManager::BVTYPE_NONE, -1);
+                advManager::BVTYPE_NONE, advManager::BOTTOM_VIEW_DEFAULT_TIME);
             if (gpWindowManager->isWaitingForFadeIn)
-                gpWindowManager->FadeScreen(0, 4, false);
+                gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
         } else {
-            if (AddManager(saved, -1))
+            if (AddManager(saved, APPEND_PRIORITY))
                 ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
         }
     } catch (...) {
@@ -216,8 +215,8 @@ void executive::CallManager(baseManager* newManager)
 void executive::MainLoop()
 {
     message execMessage;
-    int done = 0;
-    int dispatch = 1;
+    i32 done = 0;
+    i32 dispatch = 1;
 
     if (!headManager)
         return;

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "越过南海"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "传说南海的一连串岛屿是在远古时期由你的祖先创造的。你想将之收为己有吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "在南海有一连串未知名的岛屿，多数人推测它们是由古人设计的，具有某种含义。"
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "占星家们对于这些岛屿的真正起源争论不休，他们鼓动你去和邻国交战。只有最强大的国家才能揭开历史之迷，创造新纪元。"

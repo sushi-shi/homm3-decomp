@@ -1,0 +1,459 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crag.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6cd5b26462e69134"
+msgstr "Hieb und Stich"
+
+msgctxt "campaign.description"
+msgid "fnv:52bacfa0c1273ff0"
+msgstr "Crag Hack, der gerade in Erathia angekommen und auf der Suche nach Abenteuern ist, trifft einen jungen Zauberer namens Sandro. Dieser heuert ihn an, vier Stücke der Verdammten-Rüstung zu finden, um diesen fluchbeladenen Gegenstand zu zerstören. Reiche Belohnung wird für diesen Dienst versprochen."
+
+msgctxt "scenario.1.region"
+msgid "fnv:8e213c631cbb6b38"
+msgstr "Dieser relativ felsige Teil von Avauntnell ist über die Jahrhunderte Heimat für eine Anzahl von Barbaren-Gruppen gewesen (möglicherweise wegen der Nähe zu Krewlod). Zahlreiche Versuche einer erathianischen Besiedlung dieser Gegend scheiterten zwar meist an der rauhen Umgebung und den Überfällen der Barbaren, aber ein oder zwei Städte sind dennoch zu finden."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3324b3892bc9aead"
+msgstr "Als er gesehen hatte, wie ich in einer Taverne einen Haufen Goblins niederschlug, rief mich ein Zauberer namens Sandro zu sich an den Tisch. Er will mich dafür bezahlen, etwas namens \"Totenschädelhelm\" zu finden. Kann sein, dass ich jemandem den Kopf dafür einschlagen muss. Das wird ein Spaß!"
+
+msgctxt "scenario.2.region"
+msgid "fnv:24f1369562e3fc03"
+msgstr "Dieser Teil von Avauntnell war einst die Heimat von umherziehenden Barbarenstämmen. In letzter Zeit haben das saftige Weideland und die Wälder (mit nur einigen wenigen Sümpfen) auch Siedler angezogen. Um die gelegentlichen Barbaren-Überfälle und Banditen-Angriffe abzuwehren, gründeten diese ihren eigenen Ableger der erathianischen Miliz. Jeder Nicht-Erathianer, der diese Gegend betritt, sollte sich vorsehen."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:469bdfff70166cb6"
+msgstr "Ich ging zurück zur Taverne, um Sandro diesen hässlichen Helm zu geben. Nun will er, dass ich ihm so ein Schwert von einem Todesritter besorge. Da sich diese Blechleiche in einem Sumpf versteckt, muss ich meilenweit durch den Dreck stapfen, bevor ich ihm das Schwert aus den kalten, toten Händen reißen kann!"
+
+msgctxt "scenario.3.region"
+msgid "fnv:67286044fe52dc40"
+msgstr "Eine kleine Gruppe Totenbeschwörer, genannt \"die Ebenholzhand\", leben in diesem Teil von Avauntnell. Erathia hat sich mit ihnen noch nicht befasst, da es sich um ein abgelegenes Sumpfgebiet handelt, und es sich nicht lohnt, dafür die Zeit und den Aufwand für einen Feldzug gegen sie aufzubringen. Man sagt, dass sie eine der untoten Rassen als Götter verehren und diese hinter Schloss und Riegel halten, um sie Tag und Nacht anzubeten."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:bdf247d19715c9b4"
+msgstr "Sandro hat nun sein verfluchtes Schwert, und nun soll ich noch mehr verfaulte Totenbeschwörer bekämpfen, um an eine Rüstung aus Knochen zu kommen. Ha! Ich höre schon ihre Knochen brechen!"
+
+msgctxt "scenario.4.region"
+msgid "fnv:37de42b121091ba7"
+msgstr "Eine andere Gruppe Totenbeschwörer lebt in dieser Region von Avauntnell neben einer kleinen Gruppe ehemaliger erathianischer Milizsoldaten, die von den Totenbeschwören bestochen wurden, sie in Frieden zu lassen. Die Totenbeschwörer, genannt \"die Hand des Todes\", verhielten sich relativ ruhig, und da Erathia bisher nicht erfahren hat, dass einige Teile ihrer Miliz bestochen wurden, blieben sie über die letzten Jahrzehnte unbehelligt."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:7a50a8553affb8d5"
+msgstr "Nun, da er das Schwert des Todesritters hat, soll ich noch ein paar Totenbeschwörer erledigen, um einen Schild zu bekommen. Noch mehr stinkende Untote! Ist doch nicht so lustig wie ich dachte. Grrr! Wenigstens ist es das letzte, was ich diesem schwächlichen Zauberer für meine Belohnung verschaffen muss."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:58c56b11521ea617"
+msgstr "Er hat mich reingelegt! Dieser diebische Zauberer ist mit den Artefakten verschwunden, ohne mir das Gold zu geben! Wenn ich Sandro finde, reiße ich ihm die Arme aus und stopf ihm damit sein verlogenes Maul! Arggggggggggh!"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d2be6c5b13fc4acd"
+msgstr "Schädel klopfen"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:c7f190b2f6edfd06"
+msgstr "Crag Hack muss Barshon dem Barbaren das erste von Sandro benötigte Artefakt, den Totenschädelhelm, entreißen. Wenn Crag Hack den Kampf verliert, ist das Szenario verloren.  Crag Hack kann maximal Stufe 10 erreichen, seine Erfahrung, Fähigkeiten und Zauber aber ins nächste Szenario mitnehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.start.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.hero.97.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.start.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.hero.101.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.53.12.0.guard.proposal"
+msgid "fnv:6901741358f69c09"
+msgstr "Eine kleine Gruppe barbarischer Wachen lässt Euch nur weiterreisen, wenn Ihr die Trolle tötet, welche die Gegend unsicher gemacht haben.  Einige der Barbaren denken, dass sie sich eventuell unter der Erde verstecken."
+
+msgctxt "scenario.1.object.53.12.0.guard.progress"
+msgid "fnv:8881da81bf78d7f6"
+msgstr "Die Gruppe barbarischer Wachen lässt Euch immer noch nicht weiterreisen, da Ihr die Trolle der zentralen Untergrundregion noch nicht getötet habt."
+
+msgctxt "scenario.1.object.53.12.0.guard.completion"
+msgid "fnv:8c358b026fa71e60"
+msgstr "Die Neuigkeiten, dass Ihr die Trolle bezwungen habt, die in der zentralen Untergrundregion wohnen, sprechen sich schnell herum.  Möchtet Ihr passieren, ehrenwerter Barbar?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.55.28.0.name"
+msgid "fnv:73c115978436d097"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.69.4.0.hero.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.27.33.0.monster.message"
+msgid "fnv:d82558abe66c27b9"
+msgstr "\"Verschwindet.  Die Troll-Bosse keinen sehen wollen unten.\""
+
+msgctxt "scenario.1.object.54.12.0.event.message"
+msgid "fnv:d1abef93c2f6e490"
+msgstr ""
+"Ihr erhaltet eine Nachricht von Barshon: \"Ich weiß, dass Ihr vorhabt, mir den Totenkopfhelm wegzunehmen. Ich werde ihn Euch aber nicht kampflos überlassen.  Es handelt sich um ein Familienerbstück, das seit Generationen weitervererbt wird.  Wenn Ihr es haben wollt, müsst Ihr es schon meinen toten, kalten Händen entreißen.\" \n"
+"\n"
+"Während Ihr die Schriftrolle zerreißt, erinnert Ihr Euch, dass Sandro sagte, dass Barshon den Helm GEFUNDEN hatte.  Ihr zuckt mit den Schultern.  Barshon ist eine falsche Schlange.  Es ist an der Zeit, ihm seine gespaltene Zunge abzutrennen!"
+
+msgctxt "scenario.1.object.34.49.0.guard.proposal"
+msgid "fnv:f9feb61beab1539d"
+msgstr "Ein alter Zauberer behauptet, dass seine Hütte Euch Barshons Aufenthaltsraum offenbaren könnte.  Für 2000 Goldstücke könnt Ihr passieren."
+
+msgctxt "scenario.1.object.34.49.0.guard.progress"
+msgid "fnv:e8f10da8f7de974e"
+msgstr "Da Ihr allerdings keine 2000 Goldstücke mit Euch führt, wird Euch der habgierige Zauberer nicht in die Hütte lassen."
+
+msgctxt "scenario.1.object.34.49.0.guard.completion"
+msgid "fnv:697658ea83975cd3"
+msgstr "Der alte Zauberer beäugt das schwere Goldsäckchen, das von Eurem Gürtel baumelt.  Er erklärt sich damit einverstanden, dass Ihr seine Hütte für 2000 Goldstücke verwenden könnt.  Seid Ihr bereit, diesen Preis zu zahlen?"
+
+msgctxt "scenario.1.object.54.29.0.sign.text"
+msgid "fnv:e10cb94579356508"
+msgstr "Timintal City.  Nur Bürger Erathias ist es gestattet, die Stadt zu betreten."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.66.0.hero.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+msgctxt "scenario.1.object.50.66.0.event.message"
+msgid "fnv:c1e57a1cdc44ac1f"
+msgstr "Ein junger, berittener Barbar schreit: \"Ich, Gurnis der Barbar, verlange, dass Ihr diese Ländereien nicht betretet.  Kehrt jetzt um, oder sterbt!\""
+
+msgctxt "scenario.1.object.35.28.1.monster.message"
+msgid "fnv:dfde9b8d26a303fc"
+msgstr "Die Trolle schreien: \"Verschwindet aus unserem Haus!\""
+
+msgctxt "scenario.1.object.27.33.1.event.message"
+msgid "fnv:1f33f1f9052d0619"
+msgstr "Hier - anscheinend eine unterirdische Behausung der Trolle - liegen überall Knochen herum."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:52a48830985a2abe"
+msgstr ""
+"\"Ihr scheint der richtige Mann für einige Aufgaben zu sein, die erledigt werden müssen, Meister Hack\", sagt Sandro, ein Mann mit glatten Haaren und glänzenden Augen, der Euch im Hinterzimmer der Wingtail-Taverne gegenüber sitzt.  Er nickt beifällig als er Euren muskulösen Körper betrachtet, der sogar in den Augen eines Barbaren wuchtig ist.\n"
+"\n"
+"\"Ich heiße CRAG Hack\", stoßt Ihr zwischen zusammengebissenen Zähnen wütend hervor.  Zauberer!  Die denken, sie seien so schlau!  Können sich noch nicht einmal einen Vornamen merken!\n"
+"\n"
+"\"Ich suche nach vier Gegenständen, die von sehr bösen Männern gestohlen wurden.  Einzeln gesehen sind diese Artikel wertlos, eher Andenken.  Aber alle zusammen können sie zu einer großartigen Waffe zusammengesetzt werden - eine Waffe, die ich unbedingt haben möchte.\"\n"
+"\n"
+"Ihr bespuckt den kümmerlichen Zauberer mit einem Hühnerbein.  \"Warum sollte ich Euch helfen?\"\n"
+"\n"
+"Sandro runzelt die Augenbrauen.  \"Nicht nur, dass ich Euch fünfhunderttausend Goldstücke geben werde und Euch ein kleines Stückchen Land übertragen werde, wenn Ihr mir die Gegenstände bringt, nein - wenn ich diese vier Teile zusammengesetzt habe, kann ich die Verdammten-Rüstung zerstören, ein magisches Artefakt von unbeschreiblicher Macht und erfüllt vom Bösen.  Seid Ihr JETZT interessiert?\"\n"
+"\n"
+"In einer der seltenen nachdenklichen Momente kratzt Ihr Euch am Kopf.  Alles im Zusammenhang mit Zerstören - insbesondere das Zerstören eines bösen magischen Gegenstandes - spricht Euren barbarischen Ehrencode an.  \"Wisst Ihr, wo sich die vier Gegenstände zur Zeit befinden?\" \n"
+"\n"
+"\"Ja, das weiß ich. Hier.\"  Sandro überreicht Euch eine kleine Karte.  \"Dies ist das Land, in dem Barshon der Barbar lebt.  Er ist ein sehr böser Mann, der den ersten Gegenstand, den ich suche, in seinem Besitz hat.  Er wird Totenschädelhelm genannt.  Nun, ich warne Euch - hört auf nichts, was er Euch sagt.  Obwohl auch er - wie Ihr - ein Barbar ist, so besitzt er kein Ehrgefühl und lügt wie eine Schlange.  Außerdem befinden sich in dieser Gegend noch andere schurkische Barbaren, die versuchen werden, Euch aufzuhalten.  Die ganze Sache ist sehr gefährlich, das steht außer Frage - nehmt Ihr mein Angebot trotzdem an?\"\n"
+"\n"
+"Ihr springt plötzlich auf, greift Eure Kampfaxt und rammt sie - nur Zentimeter von Sandros gefalteten Händen entfernt - in den Tisch.  \"Ich werde es tun!  Aber wenn Ihr mich betrügt, Zauberer, werde ich Euch bei lebendigem Leibe die Haut abziehen.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:a8c4626354e3f113"
+msgstr "Als Ihr in diesen Bereich Avautnells kommt, entschließt Ihr Euch, erst einmal Eure eigene Festung zu errichten.  Die schnellste Art und Weise, dies zu tun, ist, sich eine der Siedlungen der Barbaren zu Nutze zu machen.  Danach muss nur noch dieser Barshon gefunden und der Helm von ihm geklaut werden."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:55eaf3ee8ea92a1e"
+msgstr "Späher berichten, dass sich Barshon mit den schurkischen Barbaren dieser Gegend verbündet hat.  Außerdem wurde im Nordosten eine erathianische Siedlung entdeckt."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fad0fb7fdee0ccd3"
+msgstr "Schwarzes Schaf"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:42d1a149af510683"
+msgstr "Nehmt Marzeth die Schwarzklinge des toten Ritters ab, um dieses Szenario zu gewinnen.  Wenn Crag Hack den Kampf allerdings verliert, ist das Szenario verloren.  Crag Hack kann maximal Stufe 15 erreichen, wird aber seine Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.hero.65.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.39.44.0.name"
+msgid "fnv:45f4825f4cb898dc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.57.58.0.name"
+msgid "fnv:b6ac386a80f53d97"
+msgstr ""
+
+msgctxt "scenario.2.object.15.68.0.event.message"
+msgid "fnv:784a569051bbf4a3"
+msgstr "Echsenmänner kommen aus dem Sumpf hervor und greifen an!"
+
+msgctxt "scenario.2.object.5.69.0.sign.text"
+msgid "fnv:385df0541adb5f50"
+msgstr "Betreten unter Androhung von Tod verboten.  Gezeichnet Marzeth"
+
+msgctxt "scenario.2.object.64.9.0.event.message"
+msgid "fnv:1f430b27b7f33956"
+msgstr "Der Anführer der Festung und sein Clan reiten Euch entgegen, um Euch zu begrüßen.  Während Ihr Euren Landsmann mit einer heftigen Umarmung begrüßt, bemerkt Ihr, dass seine Augen ausdruckslos sind.  Obwohl er nur gutes über Sandro sagt, wundert Ihr Euch, wie dieser kümmerliche Zauberer es geschafft hat, diesen kräftigen Barbaren dazu zu bringen, Euch zu helfen. "
+
+msgctxt "scenario.2.object.19.19.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Diese Ländereien gehören den Rittern der Klinge.  Wenn Ihr keine Erlaubnis habt, Euch hier aufzuhalten, VERSCHWINDET!"
+
+msgctxt "scenario.2.object.49.36.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Diese Ländereien gehören den Rittern der Klinge.  Wenn Ihr keine Erlaubnis habt, Euch hier aufzuhalten, VERSCHWINDET!"
+
+msgctxt "scenario.2.object.15.19.0.event.message"
+msgid "fnv:00b69027d8c956a2"
+msgstr ""
+"Aus dem Unterholz treten Kämpfer hervor, die Euch misstrauisch beäugen.  \"Habt Ihr die Erlaubnis, Euch hier aufzuhalten?\" fragt Euch der Anführer.\n"
+"\n"
+"Ihr zeigt ihm Eure Axt und sagt: \"DIES ist meine Erlaubnis!\"  Daraufhin gibt der Anführer den Befehl, Euch anzugreifen."
+
+msgctxt "scenario.2.object.46.39.0.event.message"
+msgid "fnv:f3312eff2ba8d973"
+msgstr ""
+"Aus dem Unterholz treten Kämpfer hervor, die Euch misstrauisch beäugen.  \"Habt Ihr die Erlaubnis, Euch hier aufzuhalten?\" fragt Euch ihr Anführer.\n"
+"\n"
+"\"Erlaubnis?\"  Ihr lacht.  \"Ich brauche Eure blöde Erlaubnis nicht!\"  Daraufhin gibt der Anführer seinen Kriegern den Befehl, Euch anzugreifen."
+
+msgctxt "scenario.2.town.13.32.0.name"
+msgid "fnv:afc766dce3328b70"
+msgstr "First sword"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.61.1.hero.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.object.11.61.1.hero.biography"
+msgid "fnv:a6b5612786e6509a"
+msgstr "Einst war Marzeth ein Ritter der Klinge, der ein verfluchtes Schwert geerbt hatte und dadurch zum Todesritter wurde.  Es gibt fast nichts, außer dem Tod, das sein Elend beenden könnte."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:3e61b0cd0fbf11ef"
+msgstr ""
+"\"Ah\", ruft Sandro im Hinterzimmer der Wingtail-Taverne aus, \"Ihr habt mir den Totenschädelhelm gebracht, Meister Hack.\"\n"
+"\n"
+"\" Ich habe Euch schon einmal gesagt, ich heiße CRAG Hack.  Und wisst Ihr, was Barshon mir erzählt hat? Sagte, dass es sein Helm sei, dass er ihm und seiner Familie gehöre.\" \n"
+"\n"
+" \"Seht Ihr, hatte ich Euch nicht gewarnt, dass er wohl lügen würde, um ein bloßes Besitztum zu verteidigen?  Und er wagte es, sich einen Barbaren zu nennen!  Dieser Feigling besitzt kein Ehrgefühl.  Ich hoffe, er ist einen qualvollen Tod gestorben.!\"\n"
+"\n"
+"Niemals zuvor habt Ihr einen Zauberer so brutal reden hören.  Ihr runzelt die Stirn, während Sandro weiterspricht.  \"Der zweite Gegenstand, den ich benötige, ist die Schwarzklinge des toten Ritters.  Es wurde von einem Todesritter namens Marzeth aus der Gruft eines großen Helden gestohlen.  Ich bete darum, dass es nicht zu schwer werden wird, an ihn heranzukommen.  Marzeth lebt in einer sumpfigen Gegend - ganz anders als das felsige Gebirge, das Ihr Barbaren bevorzugt.  Es kommt aber noch schlimmer - Marzeth hat Verbündete, die versuchen werden, ihn zu beschützen.\"\n"
+"\n"
+"Ihr steht auf und greift Eure Streitaxt.  \"Keine Angst!  Ich würde eine ganze Horde Echsenmänner erschlagen und durch Meilen voller Schlamm waten, um einen Krieger zu rächen, dessen Grab auf solch eine Art geschändet wurde!\"  \"Noch was, bevor Ihr geht.  Auch ich habe Verbündete in diesem Gebiet.  Ich kenne den Anführer einer der Siedlungen der Barbaren.  Er war damit einverstanden, dass Ihr die Siedlung als Festung benutzen könnt.\"\n"
+"Zum ersten Mal seht Ihr Sandro mit etwas Respekt in den Augen an.  Dieser Zauberer hat sich das Vertrauen eines Barbaren verdient, der auch noch Anführer einer Festung ist!  \"Dann werde ich keine Zeit mehr verschwenden, Sandro.  Ich ziehe los\", sagt Ihr, während Ihr Euch zur Tür begebt, \"um das Schwert zu Eurem Helm zu finden.\""
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:cab2f0f569beda41"
+msgstr "Späher berichten, dass in diesem Gebiet drei Burgen stehen und Gerüchten zu Folge steht Marzeth unter dem Schutz einer dieser Burgen, die von einem Orden geleitet wird, der sich \"Ritter der Klinge\" nennt. Seltsam.  Warum sollten menschliche Ritter einen Todesritter beschüzen?  Ihr schüttelt Euren Kopf.  Denken strengt zu sehr an."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:067f3bc6f24a34e7"
+msgstr "Die Späher berichten von einem weiteren Gerücht.  Angeblich war Marzeth einer der Ritter der Klinge, der die Schwarzklinge geerbt hat. Dieses verfluchte Schwert hat ihn so verändert, dass er ein Todesritter geworden ist.  Dies würde erklären, warum die Menschen ihn beschützen - steht aber dem entgegen, was Sandro erzählt hat: dass Marzeth das Schwert aus einer Gruft eines Kriegers gestohlen hätte.  Dann entsprechen die Gerüchte wohl bestenfalls nur zur Hälfte der Wahrheit."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e577b2bff2d077c1"
+msgstr "Ein Käfig in der Hand"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:8af5f9cdfe385db5"
+msgstr "Crag Hack muss einem der Liche, der den Ferris-Sumpf unsicher macht, den Brustkorb der Macht abnehmen, um dieses Szenario zu gewinnen.  Wenn Crag Hack den Kampf allerdings verliert, ist das Szenario verloren.Crag Hack kann maximal Stufe 15 erreichen."
+
+msgctxt "scenario.3.town.55.56.0.event.1.message"
+msgid "fnv:becbc8b1fe31d481"
+msgstr "Dies ist Gold, das von fanatischen Anhängern gespendet wurde."
+
+msgctxt "scenario.3.town.11.13.0.event.1.message"
+msgid "fnv:d45f1dc6d1c3a47d"
+msgstr "Ein großer, in der Nähe befindlicher Goblin-Stamm sendet seine Krieger als Tribut an ihre Barbaren-Brüder, als Dank dafür, dass diese ihnen im Kampf gegen verbrecherische Oger-Stämme geholfen haben."
+
+msgctxt "scenario.3.object.5.29.0.sign.text"
+msgid "fnv:b6978423f858ce45"
+msgstr ""
+"Goldmine - Norden\n"
+"\n"
+"Zelt - Süden"
+
+msgctxt "scenario.3.object.9.22.0.sign.text"
+msgid "fnv:26f57f03d394ffad"
+msgstr ""
+"Hellblau - Untergehende Sonne \n"
+"\n"
+"Dunkelblau - Aufgehende Sonne"
+
+msgctxt "scenario.3.object.5.5.0.resource.message"
+msgid "fnv:994d09c792ace348"
+msgstr "Ihr stoßt am Hang eines Berges auf eine ergiebige Goldmine."
+
+msgctxt "scenario.3.object.27.59.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Die Mumien zischeln: \"Niemand soll unsere Grabstätten schänden.\""
+
+msgctxt "scenario.3.object.15.61.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Die Mumien zischeln: \"Niemand soll unsere Grabstätten schänden.\""
+
+msgctxt "scenario.3.object.53.61.0.event.message"
+msgid "fnv:5d66edc8b79bf0c3"
+msgstr "Es macht den Anschein, als ob sich die Totenbeschwörer der Ebenholzhand in Ihrer Hauptburg verbarrikadiert hätten!  Vielleicht könnt Ihr Euch ja später um diese Feiglinge kümmern.  In der Zwischenzeit könnt Ihr Eure Suche nach dem Brustkorb fortsetzen."
+
+msgctxt "scenario.3.object.69.68.0.monster.message"
+msgid "fnv:f7b39c056be6b6da"
+msgstr "Als Euch die Liche angreifen, bemerkt Ihr, dass einer von Ihnen eine Rüstung trägt, die anscheinend aus menschlichen Rippen gefertigt ist."
+
+msgctxt "scenario.3.object.59.35.0.sign.text"
+msgid "fnv:a943cf9b134eb491"
+msgstr "Südlich des Ferris-Sumpfes - Habt acht, das Gebiet gehört der Ebenholzhand!  Sie mögen keine Eindringlinge."
+
+msgctxt "scenario.3.object.18.64.0.sign.text"
+msgid "fnv:bef6584523e78393"
+msgstr "Östlich des Ferris-Sumpfes - Habt acht, das Gebiet gehört den Ebenholzhand!  Sie mögen keine Eindringlinge."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:23f7e563604ae445"
+msgstr ""
+"\"Ausgezeichnet!  Ich sehe, dass Ihr erneut erfolgreich wart, Meister Hack!\", sagt Sandro, als Ihr ihn in der Wingtail-Taverne trefft.  \n"
+"\n"
+"\"CRAG Hack\", brummt Ihr.  \"Dieser elende Todesritter Marzeth ist nun ein toter Ritter.\"\n"
+"\n"
+"\"Nun denn. Der dritte Gegenstand, den ich benötige, ist der Brustkorb der Macht, der sich bei einer Gruppe Totenbeschwörer irgendwo in dem kleinen Sumpfgebiet Ferris befindet.\"  Er überreicht Euch eine kleine Karte.  \"Ich habe ihn in einer heiligen Stätte in sicherer Verwahrung gehabt. Aber die Totenbeschwörer, die seine Wichtigkeit in Bezug auf meine Forschungsarbeiten kannten, brannten das Heiligtum bis auf die Grundmauern nieder und stahlen den Brustkorb.  Sie werden alles in ihrer Macht liegende unternehmen, um Euch daran zu hindern, dass er in Euren Besitz übergeht.\"\n"
+"\n"
+"\"Gegen Untote kämpfen?  Ich mag ihren Geruch nicht.  Die stinken.\"   Ihr runzelt die Stirn, während Ihr auf die Karte blickt.\n"
+"\n"
+"Sandro nimmt ein Säckchen hervor und öffnet es teilweise - Gold und Edelsteine sind zu sehen.  \"Denkt an die Belohnung, die ich Euch versprochen habe und das Böse, das durch Eure Hilfe ein für alle Mal auf Enroth eliminiert werden wird, sobald ich alle vier Gegenstände besitze.\"\n"
+"\n"
+"Ihr denkt ein wenig drüber nach und nickt dann langsam zustimmend mit dem Kopf.  Immerhin haben diese Totenbeschwörer den einen Ort niedergebrannt, an dem ein Held eigentlich sicher sein sollte.  Sie sollten für das Böse, das sie angerichtet haben, auch zahlen.  Allerdings sind die ständigen Kämpfe für diesen Zauberer nicht so lustig, wie Ihr anfangs angenommen habt.  Wegen ihm denkt Ihr viel zu viel nach."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:eace8fbf9c1e662a"
+msgstr "Als Ihr in das Gebiet kommt, das auf Sandros Karte eingezeichnet war, gilt Euer erster Gedanke, eine Festung zu errichten.  Scheinbar hat der Zauberer hier keine Barbaren-Freunde, die Euch ihr Heim zur Verfügung stellen. Glücklicherweise berichten Eure Späher von einer in der Nähe befindlichen, bewohnten Festung..."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e881ecce69a35e9d"
+msgstr "Ihr beauftragt einen Späher, den Totenbeschwörern eine Nachricht zu übergeben: \"Übergebt mir den Brustkorb - oder Crag Hack wird Eure Knochen so sicher zermalmen, wie Ihr das Heiligtum niedergebrannt habt.\"  Der Bote entfernt sich und verschwindet schnell im Gehölz."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:26afe1f27eb56423"
+msgstr "Ihr Bote kehrt geschlagen, blutend und verstümmelt zurück. Er lebt aber noch - wenn auch scheinbar nicht mehr lange.  Er geht humpelnd auf Euch zu und übergibt Euch eine Nachricht:  \"Wir wissen nichts über ein Heiligtum, Meister Hack, aber wir wissen eines: Ihr seid bereits tot. Ihr wisst es nur noch nicht.\"  Ihr zerknüllt das Papier und murmelt etwas von wegen \"Vorname ist Crag\".  Während Ihr die Nachricht wieder in die Hand des Boten schiebt, fällt die Hand auf den Boden.  Er wurde zu einem Zombie!  Mit einem schnellen Schlag Eurer Axt macht Ihr ihn einen Kopf kürzer.  Verdammte Totenbeschwörer!  Ihr hasst sie alle!"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:f274a3b3134f7eb2"
+msgstr "Grabräuber"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:f74dde079162304a"
+msgstr "Entreißt das Schild der gähnenden Toten aus den Händen des Totenbeschwörer-Kultes \"Hand des Todes\". Wenn Crag Hack den Kampf allerdings verliert, ist das Szenario verloren. Crag Hack kann maximal Stufe 25 erreichen, wird aber seine Erfahrung, Fähigkeiten und Zauber in die nächste Kampagne mitnehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.67.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+msgctxt "scenario.4.object.55.62.0.guard.proposal"
+msgid "fnv:0516a57b1686a869"
+msgstr "Ein in einen schwarzen Umhang gekleidetes Skelett spricht:  \"Charnath hat vor Euch versucht, den Friedhof zu entweihen.  Er versteckt sich nun und nur, wenn Ihr ihn besiegt, lasse ich Euch passieren.\""
+
+msgctxt "scenario.4.object.55.62.0.guard.progress"
+msgid "fnv:e5f8455600aebff4"
+msgstr "Das Skelett weiß, dass Charnath nicht tot ist und lässt Euch nicht passieren."
+
+msgctxt "scenario.4.object.55.62.0.guard.completion"
+msgid "fnv:7fdff70c1d1c9c96"
+msgstr "Nun, da Ihr Charnath getötet habt, ist er von seinen und Ihr von Euren Sünden losgesprochen.  Möchtet Ihr passieren?"
+
+msgctxt "scenario.4.town.12.10.0.event.1.message"
+msgid "fnv:6b7aa332f541326c"
+msgstr "Die aggressive Rekrutierungskampagne des Hauptmanns und seiner Söldner zeigt erste Resultate."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.69.70.0.hero.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.35.15.0.prison.name"
+msgid "fnv:2f280ccd5811f80a"
+msgstr ""
+
+msgctxt "scenario.4.object.35.15.0.prison.biography"
+msgid "fnv:09b3df47cd3c4399"
+msgstr "Slash war in Enroth ein alter Saufkumpan von Crag Hack.  Er kam nach Erathia, um sich vor ein paar Vertretern des Gesetzes zu verstecken, die ihn zu einer Meinungsverschiedenheit befragen wollten, die er mit ein paar Bauern gehabt hatte.  Als er in Erathia ankam, wurde er sofort wegen Falschspielerei verhaftet."
+
+msgctxt "scenario.4.object.23.25.0.event.message"
+msgid "fnv:d3814b04b9a849bf"
+msgstr "So wie es aussieht, ist diese Stadt von Untoten förmlich überrannt worden.  Die Späher mahnen zur Vorsicht, wenn Ihr in die Stadt kommt - und dazu, ein paar Truppen zu Eurer Unterstützung mitzubringen."
+
+msgctxt "scenario.4.object.56.62.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Die Seelen der Verdammten, die hier begraben sind, erheben sich und greifen an!"
+
+msgctxt "scenario.4.object.50.62.0.event.message"
+msgid "fnv:01243dcf804a630e"
+msgstr "\"Vorsicht!\", ruft Euch einer der Schiffsbauer sichtlich erschüttert zu.  \"Ich sah, wie Untote plötzlich aus dem Nichts auf der Insel aufgetaucht sind.\"  Ihr werft ihm ein paar Münzen zu und dankt ihm für die Warnung."
+
+msgctxt "scenario.4.object.33.15.0.sign.text"
+msgid "fnv:798345168a12af9b"
+msgstr "Enroth Gefängnis Nr. 520.  Derzeitiger Insasse: Slash."
+
+msgctxt "scenario.4.object.54.58.0.sign.text"
+msgid "fnv:41d33268c82269ae"
+msgstr "Der Tod mag lauern und warten und der Tod kann auch unvorbereitet zuschlagen, aber im Laufe der Zeit kann vielleicht auch der Tod sterben.  Willkommen"
+
+msgctxt "scenario.4.object.34.16.0.monster.message"
+msgid "fnv:d3e89b1bc9b39c36"
+msgstr "Es sieht aus, als hätten die Vampire die Wachen getötet und würden nun ein Auge auf den Gefangenen werfen."
+
+msgctxt "scenario.4.object.19.25.0.event.message"
+msgid "fnv:1ffe23e52448306d"
+msgstr "Die Strasse nach Westen verschwindet unter Abfall und Knochen."
+
+msgctxt "scenario.4.object.51.55.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Die Seelen der Verdammten, die hier begraben sind, erheben sich und greifen an!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:0ff322edb5ab0d54"
+msgstr ""
+"\"Ich habt den Brustkorb!  Ausgezeichnete Arbeit, Meister Hack\" sagt Sandro, als Ihr ihn wieder in der Wingtail-Taverne trefft.\n"
+"\n"
+"\"CRAG Hack\", korrigiert Ihr den Zauberer ermüdet.\n"
+"\n"
+" \"Nun zu dem letzten Gegenstand, den ich benötige.\"  Sandro zieht eine Karte hervor und zeigt auf ein Gebiet.  \"Für diese letzte Aufgabe habe ich einige frühere Mitglieder der erathianischen Miliz dazu verpflichtet, Euch zu helfen.  Sie haben eine Burg, von der aus Ihr operieren könnt.  Ihr werdet ihre Hilfe benötigen, da sich der letzte Gegenstand, das Schild der gähnenden Toten in den Händen eines Totenbeschwörer-Kultes befindet, der sich \"Die Hand des Todes\" nennt.  Sie nahmen den Schild einem Vampirtöter ab, der sein Ende gefunden hatte, als er auf diese Liche stieß.\"\n"
+"\n"
+"\"Keine Untoten mehr!\", stoßt Ihr murrend hervor.\n"
+"\n"
+"\"Denkt doch nur an die Belohnung, die Euch nach dieser Aufgabe zusteht und bringt mir meinen Schild.  Ihr werdet nicht nur ein reicher Mann sein, sondern werdet Erathia erneut einen großen Dienst erweisen\", ruft Euch Sandro in Erinnerung.  \"Und noch etwas.  Genauso wie die anderen, gegen die Ihr gekämpft habt, werden Euch die Totenbeschwörer belügen.  Hört nicht auf sie.\" \n"
+"\n"
+"Während Ihr die Taverne verlasst, denkt Ihr an all die Lügen, auf die Ihr gestoßen seid, während Ihr die Gegenstände für Sandro wiedererlangt habt.  Vielleicht solltet Ihr Euch Eure Belohnung sichern, BEVOR Ihr ihm das letzte Artefakt gebt."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:664e966c6ee55c78"
+msgstr ""
+"Als Ihr auf die Burg zureitet, die Sandro auf Eurer Karte eingezeichnet habt, reitet Euch der Hauptmann entgegen und begrüßt Euch.  \"Hallo! Sandro unterrichtete uns darüber, dass Ihr kommen würdet und ich möchte Euch unsere vollste Unterstützung zusagen.\"\n"
+"\n"
+"\"Gut. Erzählt mir, was Ihr über unsere Mission wisst.  Wir werden bald aufbrechen und ich möchte wissen, was uns erwartet.\"\n"
+"\n"
+"Der Hauptmann der Söldner nickt und erzählt Euch über die Totenbeschwörer im Süden.  \"Die Hand des Todes\", so der Name des Kultes, blieb bis vor kurzem für sich. Allerdings wurden die Totenbeschwörer, kurz nachdem Sandro den Hauptmann angeheuert hatte, unruhiger und begannen Untote in den Norden zu schicken."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:c1cbf85540ad203c"
+msgstr "Euch erreicht eine Nachricht von der Hand des Todes: \"Wir wissen, dass Ihr von einem Bekannten von uns hergeschickt wurdet und auch, wonach Ihr sucht.  Seid gewarnt, dass der Schild der gähnenden Toten unser Relikt ist.  Es ist seit vielen Jahren ein Teil unseres Friedhofs.  Wir haben mobil gemacht, um Euch zu aufzuhalten und wir werden es tun - koste es, was es wolle.\"  Noch mehr Lügen, denkt Ihr, während Ihr die Schriftrolle zerreißt. Aber dennoch bleiben Zweifel zurück.  Ist es vielleicht Sandro, dem nicht geglaubt werden darf?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:7b03d91799e732ab"
+msgstr "Sandro schickt Gold, das Euch bei Eurer Suche helfen soll."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:6822d1b9e8382adb"
+msgstr "Späher berichten, dass die Hand des Todes ihre Burgen sehr effektiv befestigt hat.  Diese Feigheit ärgert Euch sehr, aber Ihr kommt zu dem Entschluss, dass die Mission, den Schild in Besitz zu nehmen, wichtiger ist, als die Burgen der Totenbeschwörer einzunehmen."

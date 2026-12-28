@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: golems aplenty.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:450cd239cec816fb"
+msgstr "Golems in Massen"
+
+msgctxt "map.description"
+msgid "fnv:3bc658c631c78608"
+msgstr "Die südlich von hier lebenden Zauberer haben endlich nach eintausend Jahren Experimenten an Golems ihr Tal verlassen. Dies gibt den örtlichen, sich bekriegenden Lords, die Möglichkeit, dort einzufallen und sich die Generatoren zu holen. Mit genügend Golems solltet Ihr sie schlagen können."
+
+msgctxt "object.2.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+msgctxt "object.40.71.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+msgctxt "object.65.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+msgctxt "object.19.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+#. same: the release has the same text
+msgctxt "town.38.60.0.name"
+msgid "fnv:7acd3c789f716568"
+msgstr ""
+
+msgctxt "object.65.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+msgctxt "object.1.48.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "In einer kleinen Lichtung findet Ihr eine Gruppe bewegungsunfähiger Golems. Als Ihr Euch ihnen nähert, werden sie lebendig und treten Eurer Armee bei."
+
+msgctxt "object.34.45.0.monster.message"
+msgid "fnv:054d08f4579e0b0a"
+msgstr "Sieht so aus, als hätten nicht alle Zauberer die Gegend verlassen. Einige wurden zurückgelassen, scheinbar, um diese Universität zu bewachen."
+
+msgctxt "object.35.46.0.sign.text"
+msgid "fnv:c4a0fa5eddda61d7"
+msgstr "Edmins Universität - Lernt, wie man seinen eigenen Golem baut!"
+
+msgctxt "event.1.message"
+msgid "fnv:ba586667721df2c4"
+msgstr "Die Zauberer südlich von hier sind weg (wahrscheinlich sind sie die Kämpfe leid, die nördlich von ihnen stattfinden). Es ist an der Zeit das einzusammeln, was sie zurückgelassen haben, um die anderen, mit Euch im Krieg befindlichen Lords, zu schlagen."
+
+msgctxt "event.2.message"
+msgid "fnv:73f122c479a94757"
+msgstr "Gerüchten zufolge hatten die südlichen Zauberer geheime Lager inaktiver Golems, die sie später verwenden wollten, was sie aber niemals taten. Es mag nützlich sein, sie zu finden, wenn sie tatsächlich existieren."
+
+msgctxt "event.3.message"
+msgid "fnv:582011cd15ff8914"
+msgstr "Ihr findet ein altes verstaubtes Buch im Keller mit dem Titel: \"1000 verschiedene Verwendungen für einen verrosteten Golem\". Nachdem Ihr das Inhaltsverzeichnis gelesen habt, beschließt Ihr, dass es wertlos sei und verkauft es für ein paar Hundert Goldstücke an einen gerade vorbeikommenden Antiquitätenhändler."
+
+msgctxt "event.4.message"
+msgid "fnv:f24d36de2f70a534"
+msgstr "Ein reisender Händler bietet Euch eintausend verrostete Golems an, aber Ihr lehnt ab. Was soll man schon mit Tausend verrosteten Golems anfangen?"

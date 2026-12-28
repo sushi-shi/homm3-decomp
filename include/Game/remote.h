@@ -1,32 +1,31 @@
 #ifndef HOMM3_REMOTE_H
 #define HOMM3_REMOTE_H
 
-#include "va.h"
-
 #include <deque>
 
+#include "fixed_ints.h"
 #include "bitmap16.h"
 #include "dialogbox.h"
-#include "dxplay.h"
 #include "inputmgr.h"
 #include "playercount.h"
 #include "struct.h"
 #include "textntry.h"
 #include "netmsg.h"
+#include "Platform/Network.h"
 
 class CNetMsgHandler;
 class textWidget;
 class sample;
-struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
+struct _SAMPLE;
 
 // The setup window collects up to eight names in hot-seat turn order.
 // Each name has room for twenty characters and a terminator.
 class CHotSeatMan {
 public:
     enum {
-        PLAYER_NAME_SIZE = 21
+        PLAYER_NAME_SIZE = kMaxPlayerNameLength + 1
     };
-    int playerCount;
+    i32 playerCount;
     char names[kNumPlayers][PLAYER_NAME_SIZE];
 
     CHotSeatMan() { Clear(); }
@@ -41,7 +40,7 @@ public:
         ++playerCount;
     }
 
-    char* GetName(int player)
+    char* GetName(i32 player)
     {
         if (player >= playerCount)
             return NULL;
@@ -55,16 +54,16 @@ extern CHotSeatMan* pHotSeatMan;
 // hooks empty.
 class CLogFile {
 public:
-    CLogFile(char* sLogFileName)
+    CLogFile(const char* sLogFileName)
     {
         strcpy(m_logFileName, sLogFileName);
     }
 
-    void SetLogFileName(char* sLogFileName);
+    void SetLogFileName(const char* sLogFileName);
 
     void InitLogFile() {}
 
-    void Log(char* format, ...) {}
+    void Log(const char* format, ...) {}
 
 protected:
     char m_logFileName[351];
@@ -72,47 +71,32 @@ protected:
 
 extern CLogFile logFile;
 
-// DirectPlay delivers system events and player messages through the
+// What happens in the session and what the players send comes through the
 // same receive loop. Messages that need game logic wait in msgQueue.
-class CDPlayHeroes : public CDPlayLobby {
+class CDPlayHeroes {
 public:
-    CDPlayMsg dpMsg;
     std::deque<CNetMsg*> msgQueue;
-    char sLocalIPAddress[80];
-    unsigned long confirmId;
-    unsigned long currMessageId;
 
     CDPlayHeroes();
-    virtual ~CDPlayHeroes();
+    ~CDPlayHeroes();
     void DestroyMsgQueue();
-    virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
-    virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
-    virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
-    virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
-    bool PollRemote();
+    void PollRemote();
     // A peek leaves the queued packet in place. If it is compressed,
     // the returned message is a separate allocation.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
-    bool TransmitRemoteData(CNetMsg* pMsg, int toWho,
+    bool TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
                             bool compressMsg, bool guaranteed);
-    bool TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
+    bool TransmitRemoteDataDPID(CNetMsg* pMsg, u32 dpidTo,
                                 bool compressMsg, bool guaranteed);
-    bool SendIt(CNetMsg* pMsg, unsigned long dpidTo, bool guaranteed);
+    bool SendIt(CNetMsg* pMsg, u32 dpidTo, bool guaranteed);
     void SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
     CNetMsgHandler* GetNetMsgHandler();
-    void HandlePlayerDrop(unsigned long dpid);
+    void HandlePlayerDrop(u32 dpid);
 
 protected:
     CNetMsgHandler* m_pNetMsgHandler;
 
-    void HandleHostXFer();
-    void HandleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
-
     void QueueMsg(CNetMsg* pNetMsg);
-    bool IsValidMsg(CNetMsg* pNetMsg);
-    bool IsMessageQueued(CNetMsg* pNetMsg);
     CNetMsg* CompressMsg(CNetMsg* pNetMsg);
     CNetMsg* UncompressMsg(CNetMsg* pNetMsg);
     bool HandleLowLevelMsg(CNetMsg* pNetMsg);
@@ -120,12 +104,6 @@ protected:
 
 extern CDPlayHeroes* pDPlay;
 extern CNetPlayerInfo gsThisNetPlayerInfo;
-extern bool g_lobbyLaunched;
-extern bool gbMPlayer;
-extern bool gbMPlayerHost;
-extern char gcTCPAddress[21];
-
-extern "C" const GUID GUID_Heroes3;
 
 // Chat history uses a circular array. position counts from the oldest
 // message while currMsg is that message's physical slot.
@@ -133,8 +111,8 @@ class CChatManager {
 public:
     class CChatStr {
     public:
-        char sText[128];
-        unsigned long killTime;
+        char sText[CHAT_LINE_LIMIT + 1];
+        u32 killTime;
         bool isSystem;
         CChatStr()
         {
@@ -144,43 +122,44 @@ public:
         }
     };
 
-    CChatManager(int maxChatLines);
+    CChatManager(i32 maxChatLines);
     ~CChatManager();
     void Init();
     void ShutDown();
-    void __cdecl AddChat(const char* cChatMsg, ...);
-    void __cdecl SystemMsg(const char* cChatMsg, ...);
-    void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
-    void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
-    void __cdecl PlayerEnterMsg(const char* cChatMsg, ...);
+    void AddChat(const char* cChatMsg, ...);
+    void SystemMsg(const char* cChatMsg, ...);
+    void TurnDurationMsg(const char* cChatMsg, ...);
+    void PlayerDropMsg(const char* cChatMsg, ...);
+    void PlayerEnterMsg(const char* cChatMsg, ...);
     void PlayChatSound(sample* preferred);
 
-    void UpdateWidget(textWidget* widget, bool killOld, int numLines);
+    void UpdateWidget(textWidget* widget, bool killOld, i32 numLines);
     void PauseTimeOuts();
     void ResumeTimeOuts();
+    bool IsPaused() const { return pauseTime != 0; }
     bool HasChat();
     void ClearChat();
 
-    int GetCount() { return msgCount; }
+    i32 GetCount() { return msgCount; }
 
-    int GetPosition() { return position; }
-    void SetPosition(int newPos);
-    void SetMaxLines(int maxChatLines);
+    i32 GetPosition() { return position; }
+    void SetPosition(i32 newPos);
+    void SetMaxLines(i32 maxChatLines);
 
     bool ChatChanged() { return changed || chatKilled; }
     bool HasOldChat();
 
 protected:
     CChatStr* msgArray;
-    int currMsg;
-    int msgCount;
+    i32 currMsg;
+    i32 msgCount;
     char* widgetText;
-    unsigned long pauseTime;
+    u32 pauseTime;
     bool changed;
 
     textWidget* lastWidget;
-    int maxLines;
-    int position;
+    i32 maxLines;
+    i32 position;
     bool chatKilled;
     // The sample handle prevents two chat sounds playing at once.
     _SAMPLE* m_chatMemSample;
@@ -191,10 +170,10 @@ protected:
     sample* g_sysMsgSample;
     sample* g_turnDurSample;
     sample* g_playerEnterSample;
-    int GetNextFreeMsgNbr();
-    int GetNextMsgNbr(int msgNbr);
+    i32 GetNextFreeMsgNbr();
+    i32 GetNextMsgNbr(i32 msgNbr);
     void KillOldChat();
-    void UpdateWidgetText(int numLines, textWidget* widget);
+    void UpdateWidgetText(i32 numLines, textWidget* widget);
     void UpdateNewChat();
 };
 
@@ -204,24 +183,24 @@ enum ENetMessageRecipient {
     NET_MESSAGE_RECIPIENT_ALL = 0x7f
 };
 
-static const unsigned long NET_BROADCAST_DPID = DPID_ALLPLAYERS;
+static const u32 NET_BROADCAST_DPID = platform::allPlayers;
 
 // Enter broadcasts. F1 through F8 send to individual player slots.
 // Subclasses supply the sender and can reject keys before editing.
 class CChatEdit : public textEntryWidget {
 public:
-    CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
-              char* textFontName, int colorIndex,
+    CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, const char* textString,
+              const char* textFontName, i32 colorIndex,
               font::EJustify justification,
-              char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
-              int iReadType, int textInsetX, int textInsetY);
+              const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+              i32 iReadType, i32 textInsetX, i32 textInsetY);
     virtual void UpdateScreen();
-    virtual int OnKeyPress(message& msg);
-    virtual int OnEnter(message msg);
-    virtual int OnEscape(message msg);
-    virtual int OnFunctionKey(message msg, int toWho);
+    virtual i32 OnKeyPress(message& msg);
+    virtual i32 OnEnter(message msg);
+    virtual i32 OnEscape(message msg);
+    virtual i32 OnFunctionKey(message msg, i32 toWho);
     virtual bool IsOpen();
-    virtual void SendChat(const char* text, int toWho) = 0;
+    virtual void SendChat(const char* text, i32 toWho) = 0;
     virtual bool IgnoreKey(message& msg);
 };
 
@@ -229,11 +208,11 @@ public:
 class CGameChatEdit : public CChatEdit {
 public:
     CGameChatEdit(
-        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, char* textString, char* textFontName,
-        int colorIndex, font::EJustify justification, char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
-        int textInsetY)
+        i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight,
+        i32 textStringSize, const char* textString, const char* textFontName,
+        i32 colorIndex, font::EJustify justification, const char* backgroundIconName,
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle, i32 iReadType, i32 textInsetX,
+        i32 textInsetY)
         : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
                     textStringSize, textString, textFontName, colorIndex, justification,
                     backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
@@ -242,7 +221,7 @@ public:
         activated = false;
     }
 
-    virtual int OnKeyPress(message& msg)
+    virtual i32 OnKeyPress(message& msg)
     {
         if (activated)
             return CChatEdit::OnKeyPress(msg);
@@ -254,17 +233,17 @@ public:
         return 0;
     }
 
-    virtual int OnEscape(message msg)
+    virtual i32 OnEscape(message msg)
     {
         activated = false;
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
         return CChatEdit::OnEscape(msg);
     }
 
     virtual void SendChatCleanup()
     {
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
         activated = false;
         Draw();
@@ -287,26 +266,28 @@ protected:
 // clock resumes by moving both the turn start and the last warning.
 class CTurnDuration {
 public:
+    enum { MS_PER_SECOND = 1000, MS_PER_MINUTE = 60 * MS_PER_SECOND };
+
     CTurnDuration();
 
     bool IsOn();
     bool IsExpired();
-    bool IsClose(unsigned long howClose);
+    bool IsClose(u32 howClose);
     void Start();
     void Clear();
-    void SetDuration(unsigned long ms);
+    void SetDuration(u32 ms);
     void CheckForWarning();
     void Pause();
     void Resume();
 
 protected:
-    unsigned long m_lastWarned;
-    unsigned long m_turnStartTime;
-    unsigned long m_currDuration;
-    unsigned long m_nextWarning;
-    unsigned long m_pauseTime;
+    u32 m_lastWarned;
+    u32 m_turnStartTime;
+    u32 m_currDuration;
+    u32 m_nextWarning;
+    u32 m_pauseTime;
 
-    void AddTime(unsigned long howMuch);
+    void AddTime(u32 howMuch);
 };
 
 extern CTurnDuration g_turnDuration;
@@ -412,49 +393,50 @@ class CAnimatedDlg : public CTextDialog {
 public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
+    using CTextDialog::Setup;
     virtual bool Setup(const char* cText, font* pFont,
-                       const char* sSprite, int seq);
+                       const char* sSprite, i32 seq);
     virtual void CalcDimensions(const char* cText, font* pFont,
-                                int& winX, int& winY,
-                                int& winWidth, int& winHeight);
-    virtual int handle_message(message& msg);
-    virtual void DrawWindow(bool update, int iLowID,
-                            int iHighIDtrue);
+                                i32& winX, i32& winY,
+                                i32& winWidth, i32& winHeight);
+    virtual i32 handle_message(message& msg);
+    virtual void DrawWindow(bool update, i32 iLowID = MIN_WIDGET_ID,
+                            i32 iHighIDtrue = MAX_WIDGET_ID);
     void TickAnimation();
     void DrawSprite();
 
 protected:
-    unsigned long m_lastTick;
-    int m_spriteX;
-    int m_spriteY;
-    int m_spriteFrame;
-    int m_seq;
+    u32 m_lastTick;
+    i32 m_spriteX;
+    i32 m_spriteY;
+    i32 m_spriteFrame;
+    i32 m_seq;
     const char* m_sSprite;
     bool m_palUpdated;
     CSprite* m_pSprite;
 
-    void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
-                              int& maxHeight, int& minY);
+    void CalcSpriteDimensions(CSprite* pSprite, i32& maxWidth,
+                              i32& maxHeight, i32& minY);
 };
 
 class CLevelPickWaitDlg : public CAnimatedDlg {
 public:
-    int m_fromWho;
+    i32 m_fromWho;
     CNetMsgHandlerPause m_netMsgHandler;
     // On a drop, DoCombat resumes the level check locally.
     bool m_playerDropped;
     CLevelPickWaitDlg();
-    void WaitForLevels(int fromWho);
-    virtual int handle_message(message& msg);
+    void WaitForLevels(i32 fromWho);
+    virtual i32 handle_message(message& msg);
 
 protected:
-    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    i32 OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
     void OnHeroLevelUpdate(CNetMsg* pNetMsg);
 };
 
 class CWaitForRemoteBattleDlg : public CAnimatedDlg {
 public:
-    int m_playerPos;
+    i32 m_playerPos;
     // The desktop game receives the combat data into the dialog itself.
     CCombatInitMsg* m_pCombatInitMsg;
     CCombatInitMsg m_combatInitMsg;
@@ -462,33 +444,40 @@ public:
     bool m_combatInitMsgReceived;
 
     CWaitForRemoteBattleDlg();
-    void Wait(int playerPos);
-    virtual int handle_message(message& msg);
+    void Wait(i32 playerPos);
+    virtual i32 handle_message(message& msg);
 
 protected:
-    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    i32 OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
 };
 
 // The saved rectangle can be restored repeatedly between draws.
 class CSaveScreen : public Bitmap16Bit {
 public:
-    CSaveScreen(int w, int h);
-    void Save(int x, int y);
+    CSaveScreen(i32 w, i32 h);
+    void Save(i32 x, i32 y);
     void Restore(bool updateScreen);
     bool IsSaved();
 
 protected:
     bool screenSaved;
-    int m_x;
-    int m_y;
+    i32 m_x;
+    i32 m_y;
 };
 
 // The transfer animation can run over the map or inside the dialog.
 class CGameTransferSmack {
 public:
+    // The map uses a fixed origin. The dialog positions the movie itself.
+    enum {
+        MAP_X = 622,
+        MAP_Y = 403,
+        MOVIE_SIZE = 160
+    };
+
     CGameTransferSmack();
     ~CGameTransferSmack();
-    void Setup(int x, int y, bool sending, bool drawText);
+    void Setup(i32 x, i32 y, bool sending, bool drawText);
     void Start();
     void SetPercentage(float pct);
     void Stop();
@@ -496,9 +485,9 @@ public:
     void RestoreScreen();
 
 protected:
-    int m_x;
-    int m_y;
-    int m_lastFrame;
+    i32 m_x;
+    i32 m_y;
+    i32 m_lastFrame;
     bool m_started;
     bool m_sending;
     bool m_drawText;
@@ -511,38 +500,34 @@ public:
     CGameTransferSmack smack;
     CGameTransferDlg(bool sending);
     virtual void CalcDimensions(const char* cText, font* pFont,
-                                int& winX, int& winY,
-                                int& winWidth, int& winHeight);
+                                i32& winX, i32& winY,
+                                i32& winWidth, i32& winHeight);
 
 protected:
     bool m_sending;
 };
 
-void HandlePlayerDrop(unsigned long dpid);
-void OnPlayerDropUpdateMsg(unsigned long dpid);
-void HandlePlayerDead(int deadGuy, bool showMsg);
+void HandlePlayerDrop(u32 dpid);
+void OnPlayerDropUpdateMsg(u32 dpid);
+void HandlePlayerDead(i32 deadGuy, bool showMsg);
 void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-bool GetQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
-void ReceiveChat(char* cChat, int fromWho);
+void ReceiveChat(char* cChat, i32 fromWho);
 
-int TransmitRemoteData(CNetMsg* pMsg, int toWho,
+i32 TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
                        bool compressMsg, bool guaranteed);
-int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
+i32 TransmitRemoteDataDPID(CNetMsg* pMsg, u32 dpidTo,
                            bool compressMsg, bool guaranteed);
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
-int calc_crc_long(unsigned char* buffer, int len);
+i32 calc_crc_long(u8* buffer, i32 len);
 // The outcome selects the end sequence after a remote win or loss.
-extern int giEndSequence;
+extern i32 giEndSequence;
 void RemoteCleanup();
 void PollRemote();
-void SendChat(const char* cChat, int toWho);
-bool LobbyLaunchConnect();
-extern int giTCPHostStatus;
-bool TestIfLobbyLaunched();
+void SendChat(const char* cChat, i32 toWho);
 
-extern int iMPBaseType;
+extern i32 iMPBaseType;
 
 #endif

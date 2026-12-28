@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good3.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:a82716e5aed2f536"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "campaign.description"
+msgid "fnv:b15b31eaceaf6a92"
+msgstr ""
+
+msgctxt "scenario.1.region"
+msgid "fnv:631e8a924966fc6e"
+msgstr "Ein Totenbeschwörer versucht mit Beweisen zur Überführung des Mörders von König Greifenherz einen Erathianischen Außenposten zu erreichen. Er ist momentan in Sicherheit, aber sein Weg ist durch Untote versperrt, die ihrem neuen König treu ergeben sind. Ihr müßt ihn auf der letzten Etappe begleiten."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3b6f8ec2e145e8e4"
+msgstr "Bei der Befreiung Steadwicks haben sich meine Befürchtungen bestätigt. Mein Vater starb nicht auf natürliche Weise. Er wurde vergiftet. General Morgan Kendals Untersuchungen vor dem Krieg ergaben keinen Verdächtigen. Jetzt muß ich erfahren, daß die Totenbeschwörer meinen Vater König Greifenherz auferstehen ließen, um einen mir ebenbürtigen Kriegsstrategen zu haben. Dann töteten sie König Vilmar, und mein Vater bekam die Befehlsgewalt und den Thron. Nun kommen sie zu uns. Sie können das Monster, daß sie schufen, nicht stoppen. Als Zeichen des Vertrauens schicken sie einen Boten zu mir. Er wird mir sagen, wer meinen Vater tötete. Findet diesen Helden und bringt ihn sicher zu mir."
+
+msgctxt "scenario.2.region"
+msgid "fnv:a4b0c678ef850f15"
+msgstr "Ihr befehligt die vereinten Armeen von Erathia, AvLee und Bracada, außerdem die der Totenbeschwörer, die sich auf Eure Seite geschlagen haben, um gegen König Greifenherz zu kämpfen. Die Untoten sind zahlenmäßig weit überlegen, aber Ihr müßt siegen."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:46103c715b8bffe3"
+msgstr "Ich habe diesen Krieg satt. Die Totenbeschwörer ebenfalls. Wir haben vereinbart, bei der Vernichtung König Greifenherz’ zu kooperieren. Ich hätte niemals gedacht, an der Seite der Totenbeschwörer zu kämpfen, aber heute schmieden wir gemeinsam die Waffen für unsere Armeen. Zusammen mit den Truppen aus Bracada und Avlee sollten wir alle Untoten aus Erathia vertreiben können."
+
+msgctxt "scenario.3.region"
+msgid "fnv:5e9626d278c26eda"
+msgstr "Dies ist die letzte Schlacht. Unsere Anwesenheit hat bereits dafür gesorgt, daß sich das Leben im Land wieder ausbreiten kann, aber wir müssen diese letzte Festung des Todes, in die sich König Greifenherz zurückgezogen hat, zerstören. Es ist an der Zeit, die Toten in ihre Gräber zurückzubringen."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:b9171381c1249f09"
+msgstr "Was von der Untoten-Armee meines Vaters übrigbleibt, ist die Necropolis, in der er residiert. Seine letzte Legion Untoter ist beachtlich. Ich werde an dieser wichtigen Schlacht teilnehmen, Ihr aber werdet das Kommando haben.  Doch einen Befehl müßt Ihr unbedingt befolgen. Lord Haart darf nicht sterben. Er ist der Verräter. Die Informationen der Totenbeschwörer konnten bestätigt werden. Lord Haart gehörte zu König Vilmars Totenkult. Da Lord Haart Zugang zu Steadwick hatte, war es leicht für ihn, König Greifenherz Gift ins Essen zu mischen. Auf Anordnung König Vilmars sollte er die Verbannung der Totenbeschwörer aus Erathia rächen. Mit Lord Haart habe ich etwas besonderes vor."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:8c082f2c611709e0"
+msgstr "Sicherer Weg"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:99d8b49c98ee5d8f"
+msgstr "Um zu gewinnen, muß der Totenbeschwörer Nimbus die Stadt Highcastle mit dem Staatsmanns-Orden erreichen. Am Ende dieses Szenarios wird Nimbus und Eure 7 stärksten Helden Euch ins nächste Szenario dieser Kampagne begleiten."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.7.31.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f8bfe66155dfd284"
+msgstr "Der Totenbeschwörer Nimbus hat Beweise, wer König Greifenherz umgebracht hat. Er muß unseren Außenposten sicher erreichen, sonst erfahren wir nie die Wahrheit. Macht die Straße für ihn frei und bringt ihn zu unserem Schloß!"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:0c39dbb1b7d4c4b5"
+msgstr "Vereinigte Front"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ca9ffb88e6b8fd75"
+msgstr "Um zu gewinnen, müßt Ihr alle feindlichen Städte einnehmen und alle gegnerischen Helden besiegen. Am Ende dieses Szenarios werden Eure 6 stärksten Helden Euch in das Schluß-Szenario begleiten, wo sie auf Lord Haart und Königin Catherine treffen werden."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:1de186eea88829fb"
+msgstr "Noch nie zuvor hat Erathia vier Nationen unter dem gleichen Banner kämpfen sehen. Heute marschieren wir gegen die Armeen der Untoten mit Untoten auf unserer Seite. Es mag merkwürdig sein, aber nur so werden wir einen Sieg gegen Deyja erringen."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a50599a20701dac9"
+msgstr "Für einen Sieg müßt Ihr die Umgebung vollständig kontrollieren. Viel Glück, wir zählen auf Euch."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:46634ef926226c90"
+msgstr "Für König und Vaterland"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:03bd430abe58491d"
+msgstr "Um zu gewinnen, müßt Ihr alle feindlichen Städte und Schlösser einnehmen und alle gegnerischen Helden besiegen, ohne Königin Catherine oder Lord Haart zu verlieren. Dies ist die entscheidende Schlacht...Viel Glück!"
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.54.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:021d45dd7f82a432"
+msgstr "Die Stadt, in der das Grab König Greifenherz' liegt, und die Stadt, in der der König momentan seinen Thronsitz hat, sind die Hauptziele dieses Angriffs. Beide Städte müssen fallen, sonst werden wir den König niemals von seinem Thron stürzen können."

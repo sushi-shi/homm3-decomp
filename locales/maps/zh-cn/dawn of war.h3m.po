@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dawn of war.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:1e3564d98c45cf92"
+msgstr "战争黎明"
+
+msgctxt "map.description"
+msgid "fnv:19af86446706d0f0"
+msgstr "大群野蛮人向你的领土发起了进攻，现在就靠你来力挽狂澜了。 "
+
+msgctxt "object.0.1.0.event.message"
+msgid "fnv:df4347f2adcac92c"
+msgstr "你在树林里发现了一具尸体，尸体的旁边插着一把寒光闪闪的宝剑。"
+
+msgctxt "event.1.message"
+msgid "fnv:b4312416d6b05e61"
+msgstr "看来野蛮人这次是有备而来，他们气势汹汹，长驱直入。但你对他们毫不畏惧，准备召集士兵对他们来个迎头痛击。"

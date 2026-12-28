@@ -1,0 +1,16 @@
+# Traditional Chinese (Shadow of Death 3.2, 2001): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Text files.
+genrltxt\.txt:(12|77|453)	same	names of saved games and maps on disk, left in English
+genrltxt\.txt:(74|508|509|510)	same	the lobby of a network game, left in English; the port has no network play
+genrltxt\.txt:438	same	the answer to a cheat code, left in English
+genrltxt\.txt:730	same	a message about the original discs, left in English
+sptraits\.txt:(8[1-9]|90|91):[01]	same	the creatures' abilities, left in English
+
+# The program is encrypted by its copy protection, and no other release in
+# Traditional Chinese has these messages: the 1999 one left them in English.
+[a-z_]+(\.[a-z0-9_]+)+(?<!\.txt)	missing	the release's program is encrypted by its copy protection and cannot be read
+
+# Slips of the release.
+help\.txt:324:1	braces	the release forgot the closing brace: the whole text shows in the title's colour, as it did there

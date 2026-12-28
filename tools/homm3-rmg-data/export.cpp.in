@@ -7,8 +7,20 @@
 #include <cstdlib>
 #include "declarations.h"
 
+// The game translates these codes at run time. The standalone generator
+// writes the original English map description.
+static const char* english(const char* key)
+{
+#define HOMM3_MESSAGE(code, value) if (std::strcmp(key, code) == 0) return value;
+#include "locales/messages.def"
+#undef HOMM3_MESSAGE
+    std::fprintf(stderr, "Unknown map description code %s\n", key);
+    std::abort();
+}
+
+#define HOMM3_CODE(key) english(key)
 static const char* waterNames[@count] =
-// @rmg initializer src/Editor/rmg.cpp g_rmgWaterNames
+// @rmg initializer src/Editor/rmg.cpp TRmgWaterContent::description::names
 ;
 static const char* playerNames[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgPlayerNames
@@ -16,6 +28,8 @@ static const char* playerNames[@count] =
 static const char* townNames[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgTownNames
 ;
+#undef HOMM3_CODE
+
 template <unsigned N>
 static void emitNames(const char* name, const char* const (&values)[N]) {
     std::printf("pub const %s: [&[u8]; %u] = [", name, N);
@@ -69,16 +83,16 @@ static const type_2d_vector shipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT
 ;
 
 static const int guardThresholdLow[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/Editor/rmg.cpp g_rmgGuardThresholdLow
+// @rmg initializer src/Editor/rmg.cpp TRmgMonsterStrength::guardValue::low
 ;
 static const int guardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/Editor/rmg.cpp g_rmgGuardThresholdHigh
+// @rmg initializer src/Editor/rmg.cpp TRmgMonsterStrength::guardValue::high
 ;
 static const int guardScaleLow[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/Editor/rmg.cpp g_rmgGuardScaleLow
+// @rmg initializer src/Editor/rmg.cpp TRmgMonsterStrength::guardValue::lowScale
 ;
 static const int guardScaleHigh[RMG_GUARD_STRENGTH_COUNT] =
-// @rmg initializer src/Editor/rmg.cpp g_rmgGuardScaleHigh
+// @rmg initializer src/Editor/rmg.cpp TRmgMonsterStrength::guardValue::highScale
 ;
 
 static const THeroTraits heroTraits[@count] =

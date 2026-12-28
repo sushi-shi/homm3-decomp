@@ -1,0 +1,257 @@
+# map 0
+at campaign 0xfa
+scenario
+    colour blue
+    difficulty normal
+    region "The first step in our fight to free Erathia is to liberate the capital of Steadwick from Nighon occupation. This will not be an easy task, as the Dungeon Overlords have blocked the mountain passes leading into the Steadwick Valley."
+    prologue video 9 music 8 "Early intelligence reports forces from Nighon and Eeofol have barricaded themselves inside Steadwick. All land access to the capitol has been blocked. Their reinforcements arrive via underground tunnels. Armies from the west will meet us on the field of battle. There is little else to say. We do not stop until Steadwick is liberated."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        resource 10000 gold
+        creatures 2 archangel for strongest_hero
+        creatures 2 titan for strongest_hero
+    }
+
+# map 1
+at campaign 0x38e
+scenario
+    after 0
+    colour blue
+    difficulty normal
+    region "A letter from Lucifer Kreegan III, Lord High Commander of Eeofol, arrives at the palace for Queen Catherine. In it he claims that he holds a captive, Catherine's husband, Roland Ironfist of Enroth, and that only a one million gold ransom can save him."
+    prologue video 10 music 2 "My name is Dorrell, ambassador from AvLee. I bring a message from Queen Catherine. After the liberation of Steadwick, a Kreegan envoy appeared before the royal court. He claims they have captive, King Roland Ironfist of Enroth. They are asking for one million gold ransom. We cannot validate this claim. True or not, Queen Catherine is unwilling to pay.  After interrogating the envoy, we learned Roland is held deep inside Eeofol by Clan Kreelah. Locate Clan Kreelah's base of operations and rescue Roland.  In addition to your Erathian army, we will support you from AvLee. This mission is of utmost seriousness. You may rescue Roland, or find yourself the victim of a trap."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts badge_of_courage, pendant_of_life
+    start red bonus {
+        scroll protection_from_fire for strongest_hero
+        scroll ice_bolt for strongest_hero
+        scroll precision for strongest_hero
+    }
+
+# map 2
+at campaign 0x783
+scenario
+    after 0
+    colour blue
+    difficulty normal
+    region "An ambassador from Bracada brings a message from his leader, Gavin Magnus, offering aid in reclaiming Western Erathia from the marauding Tatalian and Krewlish forces. It is time to remind your neighbors of where their borders belong."
+    prologue video 11 music 5 "My name is Winstan Langer, ambassador from Bracada, ruled by Grand Vizier Gavin Magnus. Forces from Tatalia and Krewlod are fighting in west Erathia. After months of conflict, the battle still rages.  Though weary of yet another war, my king sends reinforcements to aid your efforts.  Brilliant tactics will not win this battle. Body count will determine the victor. Good luck."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts badge_of_courage, charm_of_mana
+    start red bonus {
+        skill expert logistics for strongest_hero
+        artifact shield_of_the_dwarven_lords for strongest_hero
+        artifact centaurs_axe for strongest_hero
+    }
+
+# map 3
+at campaign 0xa3e
+scenario
+    after 1, 2
+    colour blue
+    difficulty hard
+    region "We now know how Erathia fell to Nighon and Eeofol. They literally tunneled their way under the Nighon Straits, breaking into the Dwarven Tunnels along Erathia's coast. We must now force them to use the tunnels again - this time as an escape route as we drive them from Erathia's lands forever!"
+    prologue video 12 music 6 "We now know how Erathia fell to Nighon and Eeofol. Through an extensive network of underground tunnels dug by the Overlord\x92s armies, they struck simultaneously in many areas with overwhelming numbers. Credit the military for holding the invasion to half the country.  We have discovered the main artery for transporting forces from Nighon to Erathia; it is under the ocean, connecting the Nighon underworld to the Erathian mainland. Bracada and Avlee have sent armies to join the fight.  First we must eliminate the remaining Kreegans and Nighon forces from the mainland, then pursue them underground, and drive them back to the shores of Nighon."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts speculum, spyglass
+    start red bonus {
+        skill expert navigation for christian
+        building mage_guild_1
+        building mage_guild_3
+    }
+
+at 0 0x13c
+victory capture_town at 34, 42, 0
+
+at 0 0x142
+loss standard
+
+at 0 0x18c
+rumours {
+    rumour "Game Hint 1" "Supposedly the Dungeon Overlords are supplying Steadwick through underground tunnels."
+    rumour "Game Hint 2" "The Dungeon Overlords have two subterranean gates outside of the Steadwick Valley."
+    rumour "Game Hint 3" "General Morgan Kendal is being held captive in a prison to the northwest."
+}
+
+# seer's hut at 20, 81, 0
+at 0 0x35f12
+seer
+    wants artifacts ladybird_of_luck
+    reward artifact badge_of_courage
+
+at 0 0x37af0
+timed_events {
+    event "Intro 1" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "Early intelligence reports indicate that forces from Nighon and Eeofol have barricaded themselves inside the Steadwick Valley. With all land access blocked, they must be receiving supplies through underground tunnels."
+    event "Intro 2" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "You will either need to find the passage they are using to enter the valley or find a way over the mountains. The good news is that we have the assistance of Bracada, and if we can reach them, AvLee as well. There is little else to say. We do not stop until Steadwick is liberated."
+    event "News of General Kendal part 1" day 8 for red, blue, green, orange, purple, teal, pink humans
+        message "Word from the survivors of the Steadwick seige is that after King Gryphonheart's death, command of Erathia fell to Morgan Kendal, General of the Royal Erathian Military Command."
+    event "News of General Kendal part 2" day 8 for red, blue, green, orange, purple, teal, pink humans
+        message "According to witnesses, Gen. Kendal was captured during the fighting, and many believe that he is being held in a prison to the northwest. We would be wise to attempt to free him, as he is a brilliant military leader."
+}
+
+at 1 0x1a0
+victory capture_town at 66, 40, 0
+
+at 1 0x1a6
+loss standard
+
+at 1 0x1f0
+rumours {}
+
+# seer's hut at 38, 28, 0
+at 1 0xd7ca
+seer
+    wants artifacts sword_of_hellfire
+    reward artifact shield_of_the_damned
+
+# event at 14, 24, 0
+at 1 0xe506
+event for red, blue, green, orange, purple, teal, pink once
+    message "One of your soldiers cries \"Ambush!\" You have just enough time to draw your weapons."
+    guards 20 orc, 20 ogre, 20 wolf_rider
+    gives 1500 gold
+
+# event at 17, 29, 0
+at 1 0xe5c9
+event for red, blue, green, orange, purple, teal, pink once
+    message "One of your soldiers cries \"Ambush!\" You have just enough time to draw your weapons."
+    guards 25 ogre_mage
+    gives 1500 gold
+
+# seer's hut at 66, 67, 0
+at 1 0xf292
+seer
+    wants artifacts shield_of_the_damned
+    reward artifact tome_of_fire_magic
+
+# seer's hut at 69, 1, 0
+at 1 0xf2b7
+seer
+    wants artifacts tome_of_fire_magic
+    reward artifact lions_shield_of_courage
+
+# sign at 3, 32, 0
+at 1 0x10dd4
+sign "Torg's Tavern"
+
+# sign at 8, 21, 0
+at 1 0x11fc3
+sign "Amnesty Village"
+
+# quest guard at 3, 38, 0
+at 1 0x120ce
+quest_guard
+    wants artifacts badge_of_courage
+
+# quest guard at 2, 25, 0
+at 1 0x120ee
+quest_guard
+    wants artifacts pendant_of_life
+
+at 1 0x12102
+timed_events {
+    event "Intro part 1" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "A letter from a leader in Eeofol states clearly that King Roland Ironfist is a captive of the Devils, and that only a one million gold ransom can keep him alive."
+    event "Intro part 2" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "This claim can not be validated, but a thorough interrogation of the messenger has revealed that Clan Kreelah is holding Roland just inside Eeofol's border. True or not, the Queen simply will not surrender."
+    event "Intro part 3" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "Clan Kreelah's main fortress, Kleesive, is located just on the other side of the Erathian border. You must capture Kleesive and free King Roland if he is indeed there. It seems unlikely that they would keep a hostage so close to the front lines, so be wary as this may all be an elaborate trap."
+    event "Intro part 4" day 1 for red, blue, green, orange, purple, teal, pink humans
+        message "Forces from AvLee have come to assist us in this task. Good luck, and may the Light of the Heavens protect you."
+}
+
+at 2 0x1aa
+victory standard
+
+at 2 0x1ab
+loss standard
+
+at 2 0x1f5
+rumours {}
+
+# monster at 11, 55, 0
+at 2 0xdec7
+monster 0 savage never_flees
+    identifier 3843480286
+    message "The water elementals don't seem to want to let you use their boat."
+
+# monster at 27, 69, 0
+at 2 0x12605
+monster 0 savage never_flees
+    identifier 3843480320
+    message "The water elementals don't seem to want to let you use their boat."
+
+# quest guard at 5, 6, 0
+at 2 0x127ef
+quest_guard
+    wants artifacts badge_of_courage
+
+# quest guard at 65, 67, 0
+at 2 0x1280f
+quest_guard
+    wants artifacts speculum
+
+at 2 0x12823
+timed_events {
+    event "Refugees" day 3 for red, tan, orange, teal, pink humans
+        message "A scout reports that there are many refugee camps along the border, populated with creatures who where forced from their homes by the continuous fighting in this area."
+    event "Intro part 1" day 1 for red, tan, green, orange, teal, pink humans
+        message "For months, Tatalia and Krewlod have fought with Erathia and with each other in a series of border disputes. Normally, the Wizards of Bracada would be content to remain out of any fighting, but with all that Erathia has been through recently, they have chosen to assist us."
+    event "Intro part 2" day 1 for red, tan, green, orange, teal, pink humans
+        message "The Wizards have set up a modest outpost on the shared Erathian/Tatalian/Krewlod border. Forces from our own military have been sent to the area to join them. Between us, we should be able to not only stop the fighting between Tatalia and Krewlod, but to re-establish the Erathian border as well."
+    event "Intro part 3" day 1 for red, tan, green, orange, teal, pink humans
+        message "Strike quickly, and eliminate all opposition in the area. We must teach our neighbors that it was unwise for them to think they could take advantage of a weakened Erathia."
+}
+
+at 3 0x1a6
+victory standard
+
+at 3 0x1a7
+loss standard
+
+at 3 0x1f1
+rumours {}
+
+# sign at 53, 39, 0
+at 3 0x30a3e
+sign "Cyclops Isle"
+
+# artifact at 0, 25, 0
+at 3 0x3628c
+artifact
+    message "Before you lies the fabled Sentinel's Shield, which the Seer so long ago had foreseen you to possess. Do you wish to claim it as yours?"
+    guards none
+
+# artifact at 1, 14, 0
+at 3 0x36345
+artifact
+    message "Before you lies the fabled Thunder Helmet, which the Seer so long ago had foreseen you to possess. Do you wish to claim it as yours?"
+    guards none
+
+# quest guard at 2, 15, 0
+at 3 0x3665b
+quest_guard
+    wants artifacts speculum
+
+# quest guard at 1, 25, 0
+at 3 0x3667b
+quest_guard
+    wants artifacts spyglass
+
+# sign at 20, 96, 1
+at 3 0x39005
+sign "Library of the Damned"
+
+at 3 0x3c3e8
+timed_events {
+    event "Intro part 1" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "The Dungeon Overlords are clever. While the Devils of Eeofol attacked Erathia's borders, the forces of Nighon tunneled nearly the entire distance to Steadwick, launching surprise attacks almost simultaneously across the nation."
+    event "Intro part 2" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "We should credit the Royal Erathian Military Command for holding the invasion to just the eastern half Erathia. Regardless, we now have the Dungeon Overlords on the run. Your job is to pursue them back under the Nighon Straits and establish a foothold in THEIR home."
+    event "Intro part 3" day 1 for all humans
+        message "Forces from AvLee and Bracada will assist us in this final push. No Nighon or Eeofol outposts can be permitted to survive in the tunnels. We must teach the Dungeon Overlords a lesson they will never forget. Good luck."
+    event "Sailing away" day 2 for all humans
+        message "You might be able to take a large force to Nighon by sea, attacking them from above, but you must use caution as the reef-filled Straits are both wide and treacherous."
+}

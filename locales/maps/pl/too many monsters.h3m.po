@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: too many monsters.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:a7186f2f6259399b"
+msgstr "Zbyt wiele potworów"
+
+msgctxt "map.description"
+msgid "fnv:fe705b35262018a6"
+msgstr "Potwory zaczęły atakować wszystkie miasta w królestwie, więc król wyznaczył nagrodę dla lorda, który zdoła oflagować wszystkie siedziby stworów, co zmusi je do życia zgodnie z prawem."
+
+msgctxt "event.1.message"
+msgid "fnv:0f1f07de182b05c4"
+msgstr "Potwory coraz bardziej panoszą się w okolicy. Ich rosnąca liczebność sprawia, że brakuje im miejsca w dotychczasowych siedzibach i atakują nasze miasta, aby się w nich osiedlić. Twój król wyznacza nagrodę miliona sztuk złota dla pierwszego lorda, który zdoła oflagować wszystkie siedziby stworów, co zmusi potwory do życia zgodnie z prawem. Masz trzech rywali do tej nagrody, lecz jesteś pewny, że to właśnie tobie uda się ocalić królestwo."

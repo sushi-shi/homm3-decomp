@@ -1,0 +1,7 @@
+# Slips of the releases that spoil a label, and where the same release says it
+# right. The words are never ours: a line names another place in the release's
+# own text files, and the reason was reviewed.
+#
+# language<TAB>code<TAB>the place that is right<TAB>what is wrong
+de	genrltxt.txt:441	editor.txt:393	"Schwierig keit", with a space inside the word
+it	genrltxt.txt:191	priskill.txt:0:0	"Attacco, Difesa, Forza, Conosc.", four labels in the place of the first one

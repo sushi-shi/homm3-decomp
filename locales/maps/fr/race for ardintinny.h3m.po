@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "La Course à la Mer"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Vous et quatre autres Seigneurs convoitez avidement la Baie de Médaillon, traversée par une riche route commerciale. Avant vos adversaires, ou avant que 6 mois ne se soient écoulés, vous devez vous emparez d'Ardintinny, la ville qui contrôle la Baie de Médaillon.  "
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "2 Portes mènent aux Enfers."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "Une île atteinte grâce à un Monolithe est la voie vers Ardintinny."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Fin de la route"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Vous apportez un peu de réconfort à une vieille femme et elle vous assure que la chance vous accompagnera pour la prochaine bataille."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Intéressez-vous à ce qui se passe aux alentours."
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "Si loin de la maison, vos hommes pensent à leurs femmes et leurs enfants."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Un groupe de bandits a surgi de nulle part et vous a volé de l'or et des gemmes!"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Vous avez perdu votre gri-gri africain!"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Paissant au milieu d'anciennes sépultures, les chevaux font relâche. Quant à vos troupes, elles ont perdu le moral en voyant les chevaux profaner ces endroits sacrés. "
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "Attention aux rochers!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Vous découvrez un globe merveilleux à la sortie d'un tournant. Sa puissance fabuleuse irradie jusqu'à vous. Cinq Archanges le gardent, ils l'utilisent comme ballon pour jouer au football. Voulez-vous les défier pour conquérir ce globe?"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Votre maître n'avait de cesse de le répéter: \"Avant de s'enfoncer dans l'inconnu, il faut être préparé au pire comme au meilleur\". Un adage dont vous avez eu l'occasion de vérifier la justesse. Il faut vérifier deux fois son bagage avant de partir en voyage."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Votre maître le disait souvent: \"Pour voyager, il faut être prêt à le faire\". Il avait cette manie particulièrement agaçante d'avoir toujours raison. Il paraît sage de contrôler plutôt deux fois qu'une le degré de préparation de vos troupes."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Votre éminent maître vous le rabâchait sans cesse: \"Un voyage ne s'improvise pas, une soigneuse préparation est absolument nécessaire\". Rien ne sert de gagner une bataille si on doit perdre la guerre par imprévoyance. Un double contrôle de vos troupes ne paraît pas superflu."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Toute sa longue existence, votre maître s'est complu à répéter: \"On n'affronte pas l'inconnu sans avoir tout prévu. Pour bien revenir, il faut bien partir\". Et le fait est qu'il est toujours revenu, l'increvable. Il doit donc être de bon conseil."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Votre maître n'avait de cesse de le répéter: \"Avant de s'enfoncer dans l'inconnu, il faut être préparé au pire comme au meilleur\". Un adage dont vous avez eu l'occasion de vérifier la justesse. Il faut vérifier deux fois son bagage avant de partir en voyage. "
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Vos hommes auraient bien besoin de revoir la lumière du jour et de respirer un peu d'air frais. Ils ont perdu espoir de jamais revenir à la surface."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Vos hommes sont démoralisés. Ils ne rêvent que de revoir le soleil."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "La peuple s'est révolté à Ardintinny, et Lord Thormis se balance au bout d'une corde. Ils contrôlent les richesses infinies qui traversent la Baie de Médaillon, et ont proclamé leur indépendance. Le roi Magdor a décrété que le Seigneur qui reprendrait la ville en serait le nouveau maître. "
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "Vous et quatre autres Seigneurs combattez sans répit pour atteindre Ardintinny en premier. Les autres ne vous feront pas de cadeau. Prudence. Vos espions vous signalent que la ville est entourée d'une chaîne de montagnes recouvertes d'impénétrables forêts. "
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Un conseiller vous suggère d'explorer rapidement vos territoires. Des soulèvements et d'étranges incidents ont ralenti la production minière. Envoyez quelqu'un reprendre les choses en main, et profitez-en pour recruter des troupes. "
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Des rapports nous parviennent signalant que d'immondes créatures pullulent désormais dans la région. Profitant de votre absence, elles sont devenues audacieuses et se sont installées sans même demander la permission."
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Vous envoyez sans plus attendre des éclaireurs pour ramener des informations sur ces Monolithes. Qui sait si vous n'aurez pas besoin d'une vierge, d'un paon, ou d'autre chose pour accéder à leurs pouvoirs. Il faut investir un peu de vos ressources pour financer l'opération."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Vous comprenez que la probabilité de découvrir un trésor dans les Mers Hautes est forte et vous envoyez votre flotte en explorer les côtes. Vous rêvez de galions débordant d'or et de pierres précieuses, et décidez la construction de six navires supplémentaires. "
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Un navire gravement endommagé parvient au port. Les rares survivants racontent la tempête effroyable qui a anéanti la flotte en la projetant sur les récifs. Ils évoquent aussi un étrange maelström qui les a emmené à la Baie du Médaillon. Malheureusement, aucun accostage n'y est possible. "
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "Vos Reconnaissances manquent à l'appel. Elles devraient déjà être de retour, apportant des informations sur les Monolithes et leur fonctionnement. Qu'a-t-il bien pu leur arriver? "
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Les éclaireurs ne devraient plus tarder à revenir..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Un autre de vos navires a pu regagner le port, rempli à ras bord de cristaux ramassés sur une île au nord-ouest. Ils n'ont pas pris le temps de bavarder avec les gens du coin."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "La disparition et le silence de vos éclaireurs vous inquiètent, vous souffrez d'insomnie."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Une patrouille d'éclaireurs est de retour! Mais les nouvelles ne sont pas très bonnes. Beaucoup d'hommes ne reviendront pas, et tout l'argent confié a été perdu. \"Nous avons voyagé longtemps mais n'avons pas trouvé Ardintinny, et Dieu seul sait comment nous sommes rentrés.\" "
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Une nouvelle patrouille de reconnaissance est de retour, et vous comprenez qu'il n'y en aura pas d'autre. Les nouvelles sont bonnes! Il revient d'Ardintinny! Une île du centre y mène. Il faut un peu de chance pour atteindre cette île, la route est périlleux, mais un homme seul peut y parvenir. "

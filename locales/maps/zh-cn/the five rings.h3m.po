@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "五环之战"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "五种元素都选择我们的世界作为王国。你必须阻止它们得逞。"
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "在世界之门的东南方有一片水之地，其中珍藏了一本神奇的魔法书。"
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "在火之地的中部，恶魔之门的北边，有一本关于神火秘诀的书。"
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "在土之地的北方有一部风车，它的南面埋藏着一本咒语书。"
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "在气之地的一座高峰上有着鹰身女妖的阁搂，它的西面藏着一本集世界智慧大成的书。"
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "岩石中间安稳地放置着一些大雕的鸟窝。你知道它们可以卖大价钱，就试图把它们搞到手。可是......它们的妈妈在后面,还带了朋友。"
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "一些水元素隐藏在海岸边。看来它们在守卫着什么东西。"
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "有一些土元素潜伏在小丘里边。看来它们在守卫着什么东西。"
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "一些气元素藏在岩石周围。看来它们在守卫着什么东西。"
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "一些火元素躲在着火的树林里。看来它们在守卫着什么东西。"
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "元素之主的地盘。请出去！"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "有一座小雕像半埋在土里。你摸了一下，有一种奇怪的感觉。突然你的头脑变清醒了。"
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "突然有一股神秘的充满能量的旋风给你注入活力，但同时也使你感到疼痛异常。然后这股风就消失了。"
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "你摸了摸一具武士的骷髅，尸体立刻灰飞烟灭，露出一件斗蓬。"
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "一个老人蜷缩在树丛中，很显然他病倒了。你扶他起来，给他喝水。他感谢你的仁慈后就咽了气。他死去时碰了你一下，你感到一阵轻微的刺痛。"
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "一些受伤的僧侣躲在树丛里。你帮助了他们，他们提出要加入你的队伍。"
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "某些闪亮的东西映入你的眼帘。那闪闪发光的不是金子而是食人魔的武器，可是你明白得太迟了！"
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "一个声音猛然传出。“你亵渎了元素之主的圣地！瘟疫会降临到你身上！”"
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "当你接近狼人的小屋时，遇到一队伏兵。"
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "有一把短剑被小心的藏在这里。它看起充满了能量。"
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "你现在面临巨大的考验。五大元素已经选定我们的世界作为它们的新家。你唯有穿过五个元素之地，才能打败那些阴险的元素之主。"
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "一个从元素之主那里逃出来的魔法师把具有巨大魔力的元素书藏在这片土地上的某个角落。既然是藏起来了，你就应该多找找偏僻的地方。如果能找到的话，它们会给你带来巨大的帮助。"

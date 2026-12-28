@@ -1,12 +1,10 @@
 // The map editor's random-creature names: fourteen {name, creatureType}
 // rows from crgenerc.txt, for the random creature ids -2 through -15 in
 // that order.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>
 
-#include "va.h"
 #include "autoarrayptr.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -40,8 +38,8 @@ void InitializeRandomCreatureTraitsTable()
     TResourcePtr<TTextResource> textResource(ResourceManager::GetText("crgenerc.txt"));
     if (!textResource.get())
         throw TRuntimeError();
-    int size = 0;
-    unsigned int i;
+    i32 size = 0;
+    u32 i;
     for (i = 0; i < kNumRandomCreatureTypes; ++i)
         size += strlen(textResource->GetText(i)) + 1;
     static TAutoArrayPtr<char> names(new char[size]);
@@ -50,7 +48,7 @@ void InitializeRandomCreatureTraitsTable()
     char* p = names.get();
     for (i = 0; i < kNumRandomCreatureTypes; ++i) {
         const char* text = textResource->GetText(i);
-        int length = strlen(text) + 1;
+        i32 length = strlen(text) + 1;
         memcpy(p, text, length);
         g_randomCreatureTraits[i].m_name = p;
         p += length;

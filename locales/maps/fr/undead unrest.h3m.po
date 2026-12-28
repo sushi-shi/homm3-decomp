@@ -1,0 +1,126 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: undead unrest.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bfab974d95a0995"
+msgstr "Le Réveil des Morts"
+
+msgctxt "map.description"
+msgid "fnv:c07cebcfc05c1c0c"
+msgstr "De nombreux morts-vivants du Château Cauchemar se sont ralliés autour de la \"Capuche du Vampire\". Retrouvez-la et enterrez les morts."
+
+msgctxt "object.66.13.0.sign.text"
+msgid "fnv:ac062a2878f6fb60"
+msgstr "Retraite des Moines... Silence... Ne faites pas de bruit."
+
+msgctxt "object.6.5.0.sign.text"
+msgid "fnv:db0e36b0379bc034"
+msgstr "Territoire Griffon. "
+
+msgctxt "object.27.17.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Vous rencontrez un groupe de squelettes repoussés par les mercenaires du camp."
+
+msgctxt "object.6.6.0.monster.message"
+msgid "fnv:6c940da052cd981f"
+msgstr "Les zombies regardent les griffons avec un certain appétit. "
+
+msgctxt "object.66.14.0.monster.message"
+msgid "fnv:db3c65fd848ebd7b"
+msgstr "Les zombies attendent que les moines terminent leurs prières."
+
+msgctxt "object.40.22.0.monster.message"
+msgid "fnv:18fd3902cb84c583"
+msgstr "Un petit groupe de liches sont en contemplation devant le drapeau."
+
+msgctxt "object.39.30.0.monster.message"
+msgid "fnv:2639c98b8e595321"
+msgstr "Un de ces vampires porte un superbe bouclier."
+
+msgctxt "object.44.14.0.monster.message"
+msgid "fnv:a34a24b69a095b06"
+msgstr "Les gardes de l'Arène semblent garder les zombies à distance."
+
+msgctxt "object.63.4.0.monster.message"
+msgid "fnv:0a4139477c2bdf0f"
+msgstr "Des zombies tapent sans résultat à la porte de l'université."
+
+msgctxt "object.44.28.0.monster.message"
+msgid "fnv:6628724d68175f48"
+msgstr "Une horde de squelettes poursuivent les fées tout autour du cercle."
+
+msgctxt "object.40.56.0.monster.message"
+msgid "fnv:ad6d1cb4bee70040"
+msgstr "Les zombies jettent des regards affamés sur les chevaux."
+
+msgctxt "object.9.4.0.monster.message"
+msgid "fnv:1c08ae769455cb1c"
+msgstr "Dix gigantesques hallebardiers gardent les zombies à distance."
+
+msgctxt "object.32.34.0.monster.message"
+msgid "fnv:f57d0adbbd81def4"
+msgstr "Les zombies frappent sans résultat à la porte."
+
+msgctxt "object.28.24.0.monster.message"
+msgid "fnv:e74cf8be08290b9b"
+msgstr "Un petit groupe de liches tournent autour de la bibliothèque. Sur la porte, vous pouvez lire : \"partis manger, de retour dans une heure\". "
+
+msgctxt "town.36.6.0.name"
+msgid "fnv:6c3f420fea3a56b6"
+msgstr "Cauchemar"
+
+msgctxt "town.36.6.0.event.1.message"
+msgid "fnv:041065cbfb17b00f"
+msgstr "Des chevaliers noirs décident de vous aider à régler le problème des morts-vivants. "
+
+msgctxt "town.36.6.0.event.2.message"
+msgid "fnv:6745de987027e004"
+msgstr "Des ressources supplémentaires ont été produites à coup d'os cassés."
+
+msgctxt "object.46.19.0.event.message"
+msgid "fnv:caec02355ac1d866"
+msgstr "Un dragon fantôme sort du sol et attaque."
+
+msgctxt "object.39.40.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Vous rencontrez un imposant groupe de squelettes tenus à distance par les mercenaires du camp."
+
+msgctxt "object.31.58.1.monster.message"
+msgid "fnv:3e899ba8fa3dffda"
+msgstr "Vous remarquez que l'un des vampires du premier rang porte la Capuche du Vampire."
+
+msgctxt "object.44.14.1.artifact.message"
+msgid "fnv:73f8a73a6aaef9fd"
+msgstr "Des zombies se frayent un chemin pour venir protéger cet objet. Voulez-vous combattre?"
+
+msgctxt "object.21.20.1.artifact.message"
+msgid "fnv:9491533b89303471"
+msgstr "Des squelettes se frayent un chemin pour venir protéger cet objet. Voulez-vous combattre?"
+
+msgctxt "object.34.17.1.artifact.message"
+msgid "fnv:917df010cb40bbbe"
+msgstr "Des zombies se frayent un chemin pour venir protéger cet objet. Voulez-vous combattre?"
+
+msgctxt "object.22.14.1.monster.message"
+msgid "fnv:f07cba1dab3ad208"
+msgstr "Les vampires semblent avoir peur d'entrer dans la caverne de droite."
+
+msgctxt "object.52.8.1.monster.message"
+msgid "fnv:8becb9e2122a2951"
+msgstr "Les vampires semblent avoir peur d'entrer dans la caverne de gauche."
+
+msgctxt "object.45.1.1.artifact.message"
+msgid "fnv:7cab714035d29d01"
+msgstr "Des squelettes se frayent un chemin pour venir protéger cet objet. Voulez-vous combattre?"
+
+msgctxt "event.1.message"
+msgid "fnv:717425c3ba00723b"
+msgstr "Le seigneur de Château Cauchemar est assez mécontent de la disparition de la capuche. S'il retrouve la Capuche en premier, tout est perdu."
+
+msgctxt "event.2.message"
+msgid "fnv:956b532e64a18c6b"
+msgstr "Une source digne de foi vous apprend qu'un certain Nosferatu aurait été vu avec la capuche, et qu'il s'est réfugié sous la terre."

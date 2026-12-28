@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "Krzyż Południa"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Niektórzy twierdzą, że łańcuch wysp na południowych morzach został stworzony przez Starożytnych jako gigantyczny kalendarz. Czy zdołasz przejąć go na własność?"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "Rozmieszczenie tego dziwnego łańcucha wysp na morzach południowych prowadziło do wielu spekulacji, czy był on stworzony przez Starożytnych jako gigantyczny kalendarz czy też jakieś inne fantastyczne urządzenie."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Ostatnimi tygodniami kłótnie astrologów na temat prawdziwej genezy tego regionu stały się tak gorące, że przekonano cię, abyś wyruszył na wojnę przeciwko sąsiadom. Oczywiście, ci którzy zostali w swoich domach zabrali się do pisania książek historycznych."

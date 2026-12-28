@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsGeneralPage.h"
@@ -18,34 +19,31 @@ class THeroPrototypePropsSecSkillsPage;
 class THeroPrototypePropsArtifactsPage;
 class THeroPrototypePropsSpellsPage;
 
-class THeroPrototypePropsSheet : public CPropertySheet, private THeroPrototypePropsGeneralPage::TParentSheet {
+class THeroPrototypePropsSheet : public dialogs::Sheet, private THeroPrototypePropsGeneralPage::TParentSheet {
 public:
-    THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& gameMap, THeroID heroID);
+    THeroPrototypePropsSheet(TGameMap& gameMap, THeroID heroID);
     virtual ~THeroPrototypePropsSheet();
 
     // Stores the edited prototype in the map when OK is pressed on a
     // changed one.
-    virtual int DoModal();
+    i32 run() override;
     bool wasModified() const;
 
-    virtual void onEnableOK();
-    virtual void onDisableOK();
-
-protected:
-    DECLARE_MESSAGE_MAP()
+    void onEnableOK() override;
+    void onDisableOK() override;
 
 private:
     TGameMap& _m_map;
     THeroID _m_heroID;
     THeroPrototype _m_prototype;
     // The number of reasons holding OK off, as in THeroPropsSheet.
-    int _m_disableOKCtr;
-    std::auto_ptr<THeroPrototypePropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<THeroPrototypePropsBiographyPage> _m_pBiographyPage;
-    std::auto_ptr<THeroPrototypePropsPriSkillsPage> _m_pPriSkillsPage;
-    std::auto_ptr<THeroPrototypePropsSecSkillsPage> _m_pSecSkillsPage;
-    std::auto_ptr<THeroPrototypePropsArtifactsPage> _m_pArtifactsPage;
-    std::auto_ptr<THeroPrototypePropsSpellsPage> _m_pSpellsPage;
+    i32 _m_disableOKCtr;
+    std::unique_ptr<THeroPrototypePropsGeneralPage> _m_pGeneralPage;
+    std::unique_ptr<THeroPrototypePropsBiographyPage> _m_pBiographyPage;
+    std::unique_ptr<THeroPrototypePropsPriSkillsPage> _m_pPriSkillsPage;
+    std::unique_ptr<THeroPrototypePropsSecSkillsPage> _m_pSecSkillsPage;
+    std::unique_ptr<THeroPrototypePropsArtifactsPage> _m_pArtifactsPage;
+    std::unique_ptr<THeroPrototypePropsSpellsPage> _m_pSpellsPage;
 };
 
 #endif

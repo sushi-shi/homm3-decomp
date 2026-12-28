@@ -5,42 +5,36 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSSHEET_H
 #define HOMM3_EDITOR_TOWNPROPSSHEET_H
 
-#include <memory>
-
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
-#include "Editor/MapObjectRef.h"
+#include "Editor/TownPropsBuildingsPage.h"
+#include "Editor/TownPropsGarrisonPage.h"
 #include "Editor/TownPropsGeneralPage.h"
-
-class TTownPropsGarrisonPage;
-class TTownPropsBuildingsPage;
-class TTownPropsSpellsPage;
-class TTownPropsTimedEventsPage;
+#include "Editor/TownPropsSpellsPage.h"
+#include "Editor/TownPropsTimedEventsPage.h"
 
 // The sheet answers the general page through a private interface base.
-class TTownPropsSheet : public CPropertySheet, private TTownPropsGeneralPageParentSheet {
+class TTownPropsSheet : public dialogs::Sheet, private TTownPropsGeneralPageParentSheet {
 public:
-    TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual ~TTownPropsSheet();
+    TTownPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID);
 
     // Stores the edited copy in the map when OK is pressed on a changed
     // one.
-    virtual int DoModal();
+    i32 run() override;
     bool wasModified() const;
 
-    virtual void onEnableOK();
-    virtual void onDisableOK();
-
-protected:
-    DECLARE_MESSAGE_MAP()
+    void onEnableOK() override;
+    void onDisableOK() override;
 
 private:
     TGameMap* _m_pMap;
-    std::auto_ptr<TGameMap> _m_pNewMap;
-    std::auto_ptr<TTownPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<TTownPropsGarrisonPage> _m_pGarrisonPage;
-    std::auto_ptr<TTownPropsBuildingsPage> _m_pBuildingsPage;
-    std::auto_ptr<TTownPropsSpellsPage> _m_pSpellsPage;
-    std::auto_ptr<TTownPropsTimedEventsPage> _m_pTimedEventsPage;
+    TGameMap _m_newMap;
+    TTownPropsGeneralPage _m_generalPage;
+    TTownPropsGarrisonPage _m_garrisonPage;
+    TTownPropsBuildingsPage _m_buildingsPage;
+    TTownPropsSpellsPage _m_spellsPage;
+    TTownPropsTimedEventsPage _m_timedEventsPage;
 };
 
 #endif

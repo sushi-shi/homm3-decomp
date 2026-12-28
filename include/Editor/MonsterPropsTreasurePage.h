@@ -3,41 +3,38 @@
 #ifndef HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 #define HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameResource.h"
 #include "Editor/resource.h"
 
 class TMonster;
 
-class TMonsterPropsTreasurePage : public CPropertyPage {
+class TMonsterPropsTreasurePage : public dialogs::Page {
 public:
     TMonsterPropsTreasurePage(TMonster* pMonster, EGameVersion mapVersion);
-    virtual ~TMonsterPropsTreasurePage();
 
     bool wasModified() const { return _m_bModified; }
-    unsigned int getResourceQuantity(TGameResourceType type) const
+    u32 getResourceQuantity(TGameResourceType type) const
     {
         return _m_aResourceControls[type].m_quantity;
     }
     TArtifact getArtifact() const { return _m_artifact; }
 
     enum { IDD = IDD_MONSTER_PROPS_TREASURE };
-    CComboBox _m_artifactCombo;
+    dialogs::Combo& _m_artifactCombo = get<dialogs::Combo>(IDC_ARTIFACT_COMBO);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     // One resource: its quantity, edit and spin.
     struct _TResourceControls {
-        unsigned int m_quantity;
-        CEdit m_quantityEdit;
-        CSpinButtonCtrl m_quantitySpin;
+        u32 m_quantity;
+        dialogs::Edit* m_pQuantityEdit;
+        dialogs::Spin* m_pQuantitySpin;
     };
 
     bool _areResourceQuantitiesModified() const;

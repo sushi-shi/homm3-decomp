@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakouta.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:402481c1caa2f547"
+msgstr "Invasión bárbara (Aliados)"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "Refuerza tus ejércitos antes de que los bárbaros salgan de su aislamiento y te invadan. Cuidado, son más fieros de lo que parece, así que no vendría mal un poco de colaboración."
+
+msgctxt "rumour.1"
+msgid "fnv:d259250b8f2f5994"
+msgstr "Puedes enviar oro y recursos a un aliado... o a un enemigo."
+
+#. same: the release has the same text
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "Refuerza tus ejércitos sin tardanza. Los bárbaros están aislados, pero no tardarán en reclamar tus tierras. ¡Y no están dispuestos a esperar!"

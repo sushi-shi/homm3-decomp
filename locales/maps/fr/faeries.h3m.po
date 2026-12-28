@@ -1,0 +1,196 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: faeries.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:6811b94de658c219"
+msgstr "Peuple fée!"
+
+msgctxt "map.description"
+msgid "fnv:557a84650bbc787e"
+msgstr "Les elfes sont faibles et \"réclament\" une démonstration de votre vision, très personnelle, du commandement . . . rude et cruel. Rassemblez vos forces et tuez-les tous."
+
+msgctxt "rumour.1"
+msgid "fnv:4237db60d35d0c40"
+msgstr "Un bon elfe est un elfe frit avec des petits oignons, parfois un peu de poivre de cayenne."
+
+msgctxt "rumour.2"
+msgid "fnv:e1a7c2b734d2de81"
+msgstr "Que donne le croisement d'un elfe et d'un petit chien? Un chihoui-oui!"
+
+msgctxt "rumour.3"
+msgid "fnv:208f0321d34bcde9"
+msgstr "Certains murmures qu'il y aurait une grande concentration d'objets magiques dans les terres gelées du nord."
+
+msgctxt "object.2.35.0.monster.message"
+msgid "fnv:e6bd054e10ee99b8"
+msgstr "\"Bonjour maître. Où est-ce qu'on signe? Nous aussi, on veut botter du postérieur elfe sous vos ordres.\""
+
+msgctxt "object.3.30.0.sign.text"
+msgid "fnv:99e6c67109ce7698"
+msgstr "Le désert brûlant de Sharrahana"
+
+msgctxt "object.62.26.0.event.message"
+msgid "fnv:1d789c75afb27ccd"
+msgstr "Comme vous approchez des terres maudites, vous entendez des petits rires dans un bosquet. Soudain, une boule de poils vous frôle les moustaches, bientôt suivie par des centaines d'autres : des petits lapins roses et blancs par centaines. Après avoir déclenché une panique toute relative dans vos rangs, les sales bestioles disparaissent comme elles sont apparues."
+
+msgctxt "object.5.61.0.event.message"
+msgid "fnv:36fd702fb24bb5c5"
+msgstr "Des elfes sont postés au sommet des fortifications, ils préparent des pots de ce qui semble être de l'huile bouillante. En réalité, à votre désespoir, il s'agit de plusieurs litres de sirop d'érable. Après avoir recouvert vos hommes de la substance gluante, ils renversent sur vous des caisses de plumes et commencent à glousser sur un ton moqueur."
+
+msgctxt "object.37.43.0.event.message"
+msgid "fnv:eb1c57a3426e469a"
+msgstr "En approchant du château, vous entendez des bruits de catapulte. Vous voyez alors, empli de désespoir, votre armée bombardée de tomates, de salade, de maïs, de bouillie, de guano, de fonds de pots chambre et autres munitions fantaisistes. Après avoir retiré un poisson mort de votre casque, vous entendez les elfes éclater de rire."
+
+msgctxt "object.18.43.0.event.message"
+msgid "fnv:159b1e732ff97299"
+msgstr "Dans les arbres qui bordent la route, vous remarquez des ennemis en embuscade. Vous donnez l'ordre à vos archers d'ouvrir le feu et de noyer ces elfes infâmes sous une pluie de flèches. Après l'attaque, vous allez constater votre oeuvre, mais ce n'est que pour vous rendre compte que vous avez transformé une armée d'épouvantails en une multitude de pelotes d'épingles ; Chacun porte une inscription sur le torse : \"HA HA!\""
+
+msgctxt "object.48.33.0.event.message"
+msgid "fnv:78768b2ad53ae6b7"
+msgstr "Alors que vous approchez du château, votre armée est assaillie par une multitudes de petits lapins roses et blancs. Ils sautillent un peu partout avant de disparaître dans les bois aussi vite qu'ils sont apparus."
+
+msgctxt "object.24.32.0.event.message"
+msgid "fnv:9b714cd42b0e85c8"
+msgstr ""
+"Vous venez de marcher sur une . . .?!?!?\n"
+"Laissez tomber, vous ne voulez plus en entendre parler."
+
+msgctxt "object.28.21.0.event.message"
+msgid "fnv:f7e6bbbf4cb2a045"
+msgstr "Vous trouvez plusieurs petits objets brillants enterrés dans la neige."
+
+msgctxt "object.64.71.0.event.message"
+msgid "fnv:94a2eee34bf004d1"
+msgstr "Nichée au pied de la montagne, une petite hutte abrite un vieil ermite. Il accepte de vous transmettre une part de son savoir contre votre promesse de le laisser en paix."
+
+msgctxt "object.0.40.0.event.message"
+msgid "fnv:2b555385b11fd976"
+msgstr "Sous un buisson se cache un elfe timide. Vous l'assommez avant de lui faire reprendre connaissance pour l'interroger. Il finit par vous dire quelques petites choses, certainement peu fiables."
+
+msgctxt "object.27.56.0.event.message"
+msgid "fnv:23d657f06002289e"
+msgstr "Sniff . . . Sniff . . . BOUHOUHOUU!!!!!     Elfes de @$&%?!#%^@~!"
+
+msgctxt "object.16.20.0.bottle.text"
+msgid "fnv:0866b9ede7eb55b5"
+msgstr "Vous trouvez une fée enfermée dans un bouteille. Vous ne pouvez réprimer un gloussement joyeux pendant que vous la noyez."
+
+msgctxt "object.42.63.0.event.message"
+msgid "fnv:6e84c2430014eade"
+msgstr "Des troupes elfiques vous tendent une embuscade. Monumentale erreur."
+
+msgctxt "object.56.66.0.event.message"
+msgid "fnv:b27575b6fdd0f398"
+msgstr "Plusieurs soldats du peuple fée pêchent au bord de l'étang. A votre approche, ils se jettent sur vous. Ils semblent garder un chariot."
+
+msgctxt "object.55.5.0.event.message"
+msgid "fnv:463b113a2e896735"
+msgstr "L'entrée de ces lieux pue la mort. Quelle odeur délicieuse."
+
+msgctxt "object.24.39.0.event.message"
+msgid "fnv:3a99be9f5112356f"
+msgstr "Vous rencontrez un berger et son troupeau. Il vous supplie de ne pas toucher à ses moutons, mais vous refusez d'accéder à sa requête . . . et les bêtes finissent dans les estomacs de vos troupes. Une fois vos hommes nourris, vous faites empaler le berger pour divertir vos hommes."
+
+msgctxt "object.34.56.0.event.message"
+msgid "fnv:62fa4b065b1122e2"
+msgstr "Sur la route, vous apercevez un bouquet de fleurs, apparemment tombé d'un chariot. Vous écrasez le bouquet d'ignobles fleurs ravissantes, ce qui dégage un petit brouillard scintillant qui rend votre armure du plus horrible des roses clairs. Au loin, vous entendez un groupe d'elfes pouffer de rire."
+
+msgctxt "object.49.47.0.event.message"
+msgid "fnv:20d259adc24dc088"
+msgstr "Un petit chien sans poil s'approche de vous et marmonne quelque chose d'incompréhensible dans une langue qui vous est inconnue. Un coup de pied rageur vous débarrasse a tout jamais de l'insupportable chien elfique."
+
+msgctxt "object.14.30.0.event.message"
+msgid "fnv:6077c918ee09ff97"
+msgstr "Vous trouvez un vieil elfe qui se fait bronzer sur la plage. Vous le battez jusqu'à ce que sa vie ne tienne plus qu'à un fil, pour la seule raison qu'il est sur votre chemin. Quel plaisir d'être méchant!"
+
+msgctxt "object.38.14.0.event.message"
+msgid "fnv:5d432e9ffdb87fca"
+msgstr "En traversant les étendues gelées, vous rencontrez un groupe de familiers congelés. Une fois réchauffés par vos soins, ils vous proposent de rejoindre votre armée."
+
+msgctxt "object.7.21.0.monster.message"
+msgid "fnv:5d0e3ad32610a914"
+msgstr "Un groupe de capitaines centaures s'admire dans le cristal scintillant. Ils sont si absorbés qu'ils ne remarquent pas votre approche. Une fois vos troupes en place, vous vous fendez d'un sourire torve et faites signe au chef de horde. \"Viens voir ici, beau blond. J'ai un cadeau pour toi.\""
+
+msgctxt "object.2.10.0.monster.message"
+msgid "fnv:8530c27803983dfe"
+msgstr "\"Notre reine nous a ordonnés de monter la garde ici, quel qu'en soit le prix. Dégagez!\""
+
+msgctxt "object.4.17.0.monster.message"
+msgid "fnv:c54eda14576243ac"
+msgstr "\"Ne trouvez-vous pas ce lac charmant?\" Dit une femelle centaure en battant des cils. \"Il est regrettable que vous le polluiez avec vos ignobles remugles de lave puante. Vous êtes infâme! Tuez-le, les gars.\""
+
+msgctxt "object.13.9.0.monster.message"
+msgid "fnv:64c3e668f92742ed"
+msgstr "\"Personne ne passe.\" Le centaure qui viens de vous héler est habillé de tissus à fleurs bigarré et porte un collier de pétales de roses autour du cou."
+
+msgctxt "object.10.4.0.monster.message"
+msgid "fnv:64cda1085dbda355"
+msgstr "\"Nous avons été envoyés ici pour vous arrêter, vilain, va!\" Le centaure vous tire ensuite la langue et produit un bruit du plus grand ridicule."
+
+msgctxt "object.52.34.1.event.message"
+msgid "fnv:cf7d1d5816eaf15a"
+msgstr "Un vieil homme s'approche de vous, implorant votre assistance. Sa famille a été kidnappée par des troglodytes. Vous lui explosez de rire au nez et vous vous éloignez alors qu'il s'effondre en larme. Votre hilarité ne se calme que quelques longues minutes plus tard."
+
+msgctxt "object.11.10.1.event.message"
+msgid "fnv:e2372b7f657804fd"
+msgstr "Le donjon humide et sombre est une \"bénédiction\" après l'horrible soleil de la surface. Vous reprenez, s'il en était besoin, le goût à l'écharpage d'elfes sans défense. Haaa, l'inhumanité. . ."
+
+msgctxt "object.17.49.1.event.message"
+msgid "fnv:cfd50857f240dbec"
+msgstr "Abrités dans les stalagmites, vous apercevez plusieurs diablotins. Ils vous rejoignent et se mettent a vous gambader dans les jambes. Après deux interminables secondes de bêtise, vous laissez exploser votre colère et étalez ce méprisable groupe de farfadets. Cet affront ne restera pas impuni."
+
+msgctxt "object.26.34.1.event.message"
+msgid "fnv:045a68b581ef4b6a"
+msgstr "Une troupe elfique vous attaque. \"Nous sommes ici pour vous arrêter. Le mal pue. . . et vous aussi. Mourrez, immonde pourriture.\""
+
+msgctxt "event.1.message"
+msgid "fnv:f6f170bd89b4e465"
+msgstr "Le monde perdu des elfes est faible et \"réclame\" une démonstration de votre vision, très personnelle, du commandement . . . rude et cruel. Ils attendent, bien au chaud derrière les montagnes et les forêts en se moquant de vous. Prenez la route et rassemblez vos hordes infernales. Ecrasez ces misérables vermisseaux sous vos pas! Qu'aucun elfe ne revoit la lumière du jour... jamais!"
+
+msgctxt "event.2.message"
+msgid "fnv:a16bd7775d533a2b"
+msgstr "La Reine des Elfes vous envoie un message. Le texte, \"Gna gna gna\", est placé en légende d'un dessin au fusain représentant un elfe vous montrant ses fesses."
+
+msgctxt "event.3.message"
+msgid "fnv:d8fbd9aedd219fe9"
+msgstr "Plusieurs gamins elfes se sont introduits dans votre citadelle et ont volé de la nourriture et quelques pièces."
+
+msgctxt "event.4.message"
+msgid "fnv:109f83c85664ea6f"
+msgstr "Un paquet est livré chez vous et vous explose à la figure, recouvrant votre trône et vous de confettis multicolores."
+
+msgctxt "event.5.message"
+msgid "fnv:6c68b6f89d5a8b30"
+msgstr "Un nain a été capturé alors qu'il tentait de s'introduire dans votre château. Il vous apprend, avant de passer l'arme à gauche, que des surprises ont été préparées à votre intention lorsque vous attaquerez leurs châteaux."
+
+msgctxt "event.6.message"
+msgid "fnv:bcb6f15cb1f3948f"
+msgstr "Un marchand s'est installé en ville. Son échoppe est pleine de grandes caisses. Un peu plus tard, dans la nuit, les caisses s'ouvrent et libèrent des centaines et des centaines de ravissants petits lapins blancs et roses. Les dommages causés sont invraisemblables."
+
+msgctxt "event.7.message"
+msgid "fnv:8e0371ae3e42fc78"
+msgstr "La Reine des Elfes vous fait livrer une bannière annonçant : \"Le mal pue!\""
+
+msgctxt "event.8.message"
+msgid "fnv:b80cff18179eec7d"
+msgstr "Il commence à pleuvoir . . . sur vous uniquement!"
+
+msgctxt "event.9.message"
+msgid "fnv:efe390a2acde6fb0"
+msgstr "La pluie cesse . . . pour laisser la place a des pétales de rose qui apparaissent spontanément sous vos pieds lorsque vous marchez. C'est dégoûtant!"
+
+msgctxt "event.10.message"
+msgid "fnv:1717fdbf54ff85d3"
+msgstr "Un pixie voletant vous lance une tomate pourrie a la tête et s'éloigne en rigolant. En quelques bonds rapides, vous le rattrapez et le saisissez fermement avant de le serrer dans votre poing. Une fois ses petits yeux expulsés de ses orbites, vous poussez un grognement et vous reprenez votre route."
+
+msgctxt "event.11.message"
+msgid "fnv:d8ddb30aefb62a43"
+msgstr "Ce matin, les pétales de rose ont soudainement cessé d'apparaître sous vos pas, ce qui n'est pas pour vous déplaire. Enfin, vous allez pouvoir retourner à votre petite vie, toute faite de délicieuses atrocités."
+
+msgctxt "event.12.message"
+msgid "fnv:c585bcd9241c7a32"
+msgstr "Assis sur votre trône, vous dégustez une tasse de lave bouillante lorsque vous êtes dérangé par l'apparition d'un sorcier sous forme astrale. Il commence à discuter en vue de vous faire changer vos plans. Marmonnant un unique sort, vous l'arrachez au plan astral et extrayez son coeur de sa poitrine avant de le déguster lentement."

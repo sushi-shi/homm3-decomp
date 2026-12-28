@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Pięć pierścieni"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "Pięciu Władców Żywiołów wybrało twój świat na swój nowy dom. Żeby ich powstrzymać musisz się z każdym po kolei zmierzyć."
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "Na południowy wschód od Bramy Między Światami w Pierścieniu Wody leży księga o niewyobrażalnej magicznej mocy."
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "W środku Pierścienia Ognia, na północ od Bramy Demonów, możesz znaleźć księgę, która pozwoli co poznać płomienia."
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "Na południe od wiatraka, na północnych stepach Pierścienia Ziemi zakopano księgę zaklęć pobłogosławioną pocałunkiem Gai."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "Na zachód od Harpich Gniazd, w Pierścieniu Powietrza, w gnieździe na wierzchołku wzniesienia, leży księga która zawiera wiedzę o magii powietrza."
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Pomiędzy skałami znajdujesz gniazda wypełnione jajami Roków. Wiesz, że osiągają one niezłą cenę i próbujesz je zabrać. Uwaga! Nadlatuje mamuśka i w dodatku nie jest sama!"
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "Na brzegu czai się kilka Żywiołaków Wody. Chyba czegoś strzegą."
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "Na wzgórzach czai się kilka Żywiołaków Ziemi. Chyba czegoś strzegą."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Na klifach czai się kilka Żywiołaków Powietrza. Chyba czegoś strzegą."
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Pomiędzy spalonymi drzewami czai się kilka Żywiołaków Ognia. Chyba czegoś strzegą."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Magazyny Władców Żywiołów. Łapska precz!"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Niewielka statuetka jest do połowy zakopana w ziemi. Dotykasz ją i doznajesz dziwnego uczucia. Nagle twój umysł zaczyna pracować sprawniej."
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "Stojąc dokładnie w miejscu, gdzie wytwarza się wir magicznej energii czujesz nagle jak jakaś moc rozdziera cię na kawałki. Uczucie to znika jednak tak samo szybko, jak się pojawiło."
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Kości dawno zmarłego wojownika kruszą się w twoich rękach i odsłaniają płaszcz. Kiedy go dotykasz twoje ręce przenika energia."
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Starszy mężczyzna leży skulony między drzewami, cały obity i podrapany. Pomagasz mu wstać i proponujesz wodę. Mężczyzna dziękuje za uprzejmość i umiera. Kiedy gasną jego oczy, dotyka cię i czujesz, jak przechodzą cię lekkie ciarki."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Kilku rannaych Mnichów ukrywa się pośród drzew. Pomagasz im, a oni w zamian proponują swoje usługi."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Coś błyszczącego na moment cię oślepia. Zbyt późno zdajesz sobie sprawę z tego, iż nie był to błysk złota, lecz ostrza broni Ogrów."
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Nagle rozbrzmiewa głos. \"Sprofanowałeś największą świętość Władców Żywiołów! Zostaniesz ukarany!\""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Kiedy zbliżasz się do chaty Gnoli, znienacka napada na ciebie wróg. "
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Znajdujesz nieduży miecz. Chyba jest naładowany jakąś energią."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "Stoisz przed trudnym sprawdzianem. Pięciu Władców Żywiołów wybrało nasz świat jako nowy dom. Tylko kiedy przejdziesz przez Pięć Pierścieni Egzystencji: Wody, Ognia, Ziemi, Powietrza i Nicości, dane ci będzie ich pokonać."
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Pewien Mag uciekając przed Panami Żywiołów ukrył gdzieś w Pierścieniach potężne Tomy Magii Żywiołów. Mógłbyś spróbować poszukać ich w odludnych miejscach. Choć są dobrze ukryte, bez nich nie zdołasz wypełnić misji."

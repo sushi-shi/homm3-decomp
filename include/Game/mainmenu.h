@@ -1,15 +1,19 @@
 #ifndef HOMM3_MAINMENU_H
 #define HOMM3_MAINMENU_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
 
+// The front end clears the pending command after taking it from gGameCommand.
+#define NO_GAME_COMMAND (-1)
+
 struct TMainMenuButtonRect {
-    short m_x;
-    short m_y;
-    short m_width;
-    short m_height;
+    i16 m_x;
+    i16 m_y;
+    i16 m_width;
+    i16 m_height;
 };
 
 class TMainMenu : public heroWindow {
@@ -36,18 +40,14 @@ public:
 
     TMainMenu();
     virtual ~TMainMenu();
+    using heroWindow::DoModal;
     void DoModal();
 
-    friend int MainMenuHandler(message& msg);
-
-    bool bShowCDMessage;
+    friend i32 MainMenuHandler(message& msg);
 
 private:
-    widget* RolloverWidget;
+    // The menu keeps this slot in its layout and highlights buttons directly.
+    [[maybe_unused]] widget* RolloverWidget;
 };
-
-// EarlySetup records the CD check result for oldmain and the menu. The
-// name follows HoMM2's iCDRomErr.
-extern int g_cdRomErr;
 
 #endif

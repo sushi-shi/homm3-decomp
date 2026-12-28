@@ -1,13 +1,18 @@
 #ifndef HOMM3_INPUTMGR_H
 #define HOMM3_INPUTMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "platform.h"
 #include "message.h"
 
-// KeyboardMessageHandler copies the low byte of the Windows scan code
-// into codeX. AsciiConvert replaces it with a character or an extended
-// code when the input manager switches to text entry.
+namespace platform {
+struct InputEvent;
+}
+
+// KeyboardMessageHandler copies the key's scan code (platform::Key) into
+// codeX. AsciiConvert replaces it with a character or an extended code when
+// the input manager switches to text entry.
 enum EKeyCodes {
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     KEYCODE_ESCAPE = 0x01,
@@ -46,7 +51,7 @@ enum EKeyCodes {
     KEYCODE_F7 = 0x41,
     KEYCODE_F8 = 0x42,
     KEYCODE_F10 = 0x44,
-    // Keyboard navigation. Windows uses the scan codes shared with the
+    // Keyboard navigation. The keys share their scan codes with the
     // number pad.
     KEYCODE_HOME = 0x47,
     KEYCODE_UP = 0x48,
@@ -95,45 +100,47 @@ enum EKeyCodes {
     KEYCODE_F12 = 0x58
 };
 
-// The Windows queue holds 64 messages of 32 bytes each.
-class inputManager : public baseManager {
+// The queue holds 64 messages.
+class inputManager final : public baseManager {
 public:
-    enum { MAX_NUM_MESSAGES = 64 };
+    enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 
     message iBuffer[MAX_NUM_MESSAGES];
-    int iHead;
-    int iTail;
-    int bufferBusy;
-    int mouseInstalled;
+    i32 iHead;
+    i32 iTail;
+    i32 bufferBusy;
+    i32 mouseInstalled;
     // Function keys need the high byte. Ordinary keys use the low byte.
-    short scanCodeTable[128];
-    int keyboardInstalled;
-    int keyboardFilter;
-    int keyCodeType;
-    int extendFlag;
+    i16 scanCodeTable[SCAN_CODE_COUNT];
+    i32 keyboardInstalled;
+    i32 keyboardFilter;
+    i32 keyCodeType;
+    i32 extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
-    int currWidgetID;
+    bool GetWideCharacter(const message& msg, char* bytes) const;
+    i32 currWidgetID;
     heroWindow* prevDialog;
 
     inputManager();
 
-    virtual int Open(int kFilter);
+    virtual i32 Open(i32 kFilter);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void Flush();
     message GetEvent();
     message PeekEvent();
-    void SetMouseCoords(int x, int y);
-    int GetCurrQuals();
-    void SetKeyCodeType(int newType);
+    void SetMouseCoords(i32 x, i32 y);
+    i32 GetCurrQuals();
+    void SetKeyCodeType(i32 newType);
     void ForceMouseMove();
 };
 
 extern inputManager* gpInputManager;
 
-// AppWndProc forwards keyboard and mouse events to these handlers.
-int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
-int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
+// AppEvent forwards keyboard and mouse events to these handlers, which put
+// the message id into the queue.
+void KeyboardMessageHandler(i32 id, const platform::InputEvent& event);
+void MouseMessageHandler(i32 id, const platform::InputEvent& event);
 
 #endif

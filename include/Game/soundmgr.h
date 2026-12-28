@@ -1,44 +1,47 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
-#include "va.h"
-
-#include "platform.h"
-#include <bink.h>
-#include <dsound.h>
-#include <Mss.h>
-
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
+#include "sample.h"
+#include "terrain_type.h"
+#include "Platform/Thread.h"
+#include "Platform/Sound.h"
 
 void PollSound();
 
-class sample;
-
-// The resource supplies the sample bytes. Miles supplies a playback handle.
+// The resource supplies the sample bytes, the platform a playback handle.
 struct SAMPLE2 {
     sample* resSample;
-    HSAMPLE playSample;
+    platform::Sample playSample;
 };
 
 // Returned when loading or playing a sample fails.
 extern SAMPLE2 NULL_SAMPLE2;
-
-SAMPLE2 LoadPlaySample(const char* cSampleName);
-void ClearMemSample(SAMPLE2 sample2);
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
-void launch_sample(const char* sample_name, int max_time, int channel);
 
 // Each channel has its own range of sample handles.
 enum ESoundChannel {
     SOUND_CHANNEL_COUNT = 4
 };
 
-// Open can retry with a different sample width if the driver fails.
-enum ESoundBitsPerSample {
-    SOUND_BITS_PER_SAMPLE_8 = 8,
-    SOUND_BITS_PER_SAMPLE_16 = 16
-};
+#define SOUND_CHANNEL_LOAD_PLAY 2
+#define SOUND_CHANNEL_EFFECTS 3
+#define SAMPLE_HANDLE_CAPACITY 14
+#define VOLUME_STEPS 10
+#define BUTTON_CLICK_VOLUME 64
+// The pickup sounds run from pickup01.82M through pickup07.82M.
+#define PICKUP_SAMPLE_COUNT 7
+#define CALENDAR_SAMPLE_TIMEOUT_MS 30000
+
+SAMPLE2 LoadPlaySample(const char* cSampleName);
+void ClearMemSample(SAMPLE2 sample2);
+
+// With a negative timeout, WaitEndSample and WaitSample wait up to
+// four seconds. The launch_sample worker waits up to ten.
+void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
+void launch_sample(const char* sample_name, i32 max_time = -1,
+                   i32 channel = SOUND_CHANNEL_EFFECTS);
 
 // ConvertVolume scales music and effects with separate settings.
 enum EVolumeType {
@@ -53,49 +56,54 @@ enum ESampleModifyFunction {
     SAMPLE_MODIFY_RESTORE_VOLUME = 100
 };
 
-class soundManager : public baseManager {
+// StopAllSamples can leave the background music playing.
+#define KEEP_MUSIC 0
+#define STOP_MUSIC_TOO 1
+
+class soundManager final : public baseManager {
 public:
     enum ESampleInfoOperation {
         SAMPLE_INFO_VOLUME = 1,
         SAMPLE_INFO_PLAYING = 4
     };
 
-    int m_mssHandle;
-    HDIGDRIVER ds;
-    int m_samplesEnabled;
-    HSAMPLE m_sampleHandles[14];
-    int m_sampleNum;
-    signed char m_currentTerrainMusic;
-    int m_playSounds;
-    int bChangeSounds;
-    unsigned char MP3Playing;
-    CRITICAL_SECTION section_sound_call;
-    CRITICAL_SECTION section_MP3_change;
-    CRITICAL_SECTION section_MP3_name_change;
+    i32 m_mssHandle;
+    platform::SoundDevice ds;
+    i32 m_samplesEnabled;
+    platform::Sample m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
+    i32 m_sampleNum;
+    i8 m_currentTerrainMusic;
+    i32 m_playSounds;
+    i32 bChangeSounds;
+    u8 MP3Playing;
+    platform::CriticalSection section_sound_call;
+    platform::CriticalSection section_MP3_change;
+    platform::CriticalSection section_MP3_name_change;
 
     soundManager();
 
     ~soundManager()
     {
-        DeleteCriticalSection(&section_sound_call);
-        DeleteCriticalSection(&section_MP3_change);
-        DeleteCriticalSection(&section_MP3_name_change);
+        platform::deleteCriticalSection(&section_sound_call);
+        platform::deleteCriticalSection(&section_MP3_change);
+        platform::deleteCriticalSection(&section_MP3_name_change);
     }
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void AllocateSampleHandles();
-    HSAMPLE MemorySample(sample* sPtr);
-    long DigitalReport(HSAMPLE inSample, short operation);
-    void SwitchAmbientMusic(int newMusicFileId);
-    void StopAllSamples(int bStopMusicToo);
-    void StopSample(HSAMPLE inSample);
-    void WaitSample(HSAMPLE sample, int time);
-    void ModifySample(HSAMPLE inSample, short sFunction, long value);
+    platform::Sample MemorySample(sample* sPtr);
+    i32 DigitalReport(platform::Sample inSample, i16 operation);
+    void SwitchAmbientMusic(i32 newMusicFileId);
+    void StopAllSamples(i32 bStopMusicToo);
+    void StopSample(platform::Sample inSample);
+    void WaitSample(platform::Sample sample, i32 time = -1);
+    void ModifySample(platform::Sample inSample, i16 sFunction, i32 value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
-    int MusicPlaying();
-    void StartMP3(const char* filename, int loopCount, bool bStopSamples);
+    i32 MusicPlaying();
+    void StartMP3(const char* filename, i32 loopCount = MILES_LOOP_FOREVER,
+                  bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();
     void ResumeSamples();
@@ -103,22 +111,33 @@ public:
     void service_sounds();
 
     void SetMusicVolume();
-    int ConvertVolume(int iVolumeValue, int iVolumeType);
+    i32 ConvertVolume(i32 iVolumeValue, i32 iVolumeType);
     void ThreadStopMP3();
 };
 
 // A nonzero value disables sound.
-extern int gbNoSound;
+extern i32 gbNoSound;
 
-// Open skips digital driver initialization when set.
-extern int gbDontTryDigital;
+extern platform::Music MP3stream;
 
-extern HSTREAM MP3stream;
+// Only Water through Underground index ambientFile. Rock has ID 0
+// and leaves the current track playing.
+enum EAmbientMusic {
+    AMBIENT_MUSIC_NONE = -1,
+    AMBIENT_MUSIC_UNCHANGED = 0,
+    AMBIENT_MUSIC_WATER = 2,
+    AMBIENT_MUSIC_GRASS = 3,
+    AMBIENT_MUSIC_SNOW = 4,
+    AMBIENT_MUSIC_SWAMP = 5,
+    AMBIENT_MUSIC_LAVA = 6,
+    AMBIENT_MUSIC_SAND = 7,
+    AMBIENT_MUSIC_DIRT = 8,
+    AMBIENT_MUSIC_ROUGH = 9,
+    AMBIENT_MUSIC_UNDERGROUND = 10
+};
 
-// One music ID per terrain. Rock has ID 0, so SwitchAmbientMusic
-// leaves the current track alone. For music IDs starting at 2,
-// subtract 2 to index the file name table.
-extern unsigned char giTerrainToMusicTrack[10];
+// One music ID per terrain.
+extern u8 giTerrainToMusicTrack[kNumTerrainTypes];
 
 extern soundManager* gpSoundManager;
 

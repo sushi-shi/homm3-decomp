@@ -1,0 +1,84 @@
+# A fight on the road of Arrogance, with creatures and spells of the cheat codes.
+# saves: START
+# allow: 09-auto 1206 the drawing fix redraws the whole field, so a message whose time is up goes sooner
+2000 click 640 180
++1500 click 640 75
++2000 click 480 550
++5000 shot 00
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key R
++40 key I
++40 key N
++40 key I
++40 key T
++40 key Y
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key H
++40 key E
++40 key R
++40 key E
++40 key I
++40 key S
++40 key N
++40 key O
++40 key S
++40 key P
++40 key O
++40 key O
++40 key N
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key W
++40 key H
++40 key A
++40 key T
++40 key I
++40 key S
++40 key T
++40 key H
++40 key E
++40 key M
++40 key A
++40 key T
++40 key R
++40 key I
++40 key X
++200 key Return
++800 move 300 440
++500 shot 01-map
++0 click 232 372
++1000 shot 02-way
++0 click 232 372
++4000 shot 03
++0 key Return
++3000 shot 04
++2000 shot 05
++0 key C
++1500 shot 06-spells
++0 key Escape
++1000 key D
++2500 shot 07-defend
++0 key W
++1500 shot 08-wait
++0 key A
++3000 shot 09-auto
++3000 shot 10-auto
++8000 shot 11-auto
++15000 shot 12-results
++0 key Return
++2000 shot 13-map
++10 exit 0

@@ -1,8 +1,7 @@
 #ifndef HOMM3_ARMYGRP_SPLIT_H
 #define HOMM3_ARMYGRP_SPLIT_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "slider.h"
@@ -12,30 +11,37 @@
 struct message;
 
 enum TSplitWidgetId {
+    SPLIT_WIDGET_BACKGROUND = 0,
+    SPLIT_WIDGET_TITLE = 1,
+    SPLIT_WIDGET_SOURCE_CREATURE = 2,
+    SPLIT_WIDGET_DESTINATION_CREATURE = 3,
     SPLIT_WIDGET_SOURCE_ENTRY = 4,
-    SPLIT_WIDGET_DESTINATION_ENTRY = 5
+    SPLIT_WIDGET_DESTINATION_ENTRY = 5,
+    SPLIT_WIDGET_SLIDER = 6,
+    SPLIT_WIDGET_ROLLOVER_BACK = 7,
+    SPLIT_WIDGET_ROLLOVER_TEXT = 8
 };
 
 class TSplitWindow : public CAdvPopup {
 public:
-    slider* m_splitSlider;                // widget id 6
-    textEntryWidget* m_sourceEntry;       // widget id 4
-    textEntryWidget* m_destinationEntry;  // widget id 5
-    int m_totalTroops;
-    int m_sourceTroops;
-    int m_destinationTroops;
-    signed char m_minimumTransfer;
-    signed char m_sourceMustKeep;
+    slider* m_splitSlider;
+    textEntryWidget* m_sourceEntry;
+    textEntryWidget* m_destinationEntry;
+    i32 m_totalTroops;
+    i32 m_sourceTroops;
+    i32 m_destinationTroops;
+    i8 m_minimumTransfer;
+    i8 m_sourceMustKeep;
 
 public:
     TCreatureType m_creature;
 
-    TSplitWindow(int x2, int y2, TCreatureType thisArmy);
+    TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy);
     virtual ~TSplitWindow();
     void UpdateSplitArmy(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
-    virtual int WindowHandler(message& msg);
+    void SetRolloverText(i32 codeY);
+    virtual i32 WindowHandler(message& msg);
 };
 
 #endif

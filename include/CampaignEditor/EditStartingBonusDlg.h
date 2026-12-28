@@ -1,39 +1,45 @@
 // The dialog that edits one bonus of a scenario's bonus starting option. A
-// radio per bonus type selects which of the eight type dialogs, one per
-// TScenarioBonusType, shows in the frame; OK takes that dialog's bonus. The
+// radio per bonus type selects which of the eight panels, one per
+// TScenarioBonusType, shows in the frame; OK takes that panel's bonus. The
 // dialog visits the bonus it starts with to select its type.
+//
+//     +-----------------------------------+
+//     | (o) Spell        ( ) Spell scroll |
+//     | ( ) Creature     ...              |
+//     | --------------------------------- |
+//     | +-------------------------------+ |
+//     | | one of the eight panels       | |
+//     | +-------------------------------+ |
+//     |          [  OK  ] [Cancel]        |
+//     +-----------------------------------+
 #ifndef HOMM3_CAMPAIGN_EDITOR_EDITSTARTINGBONUSDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_EDITSTARTINGBONUSDLG_H
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
-// One bonus type's controls: a modeless child dialog of the bonus dialog
-// that builds a bonus of its type and tells its client whether its choice
-// makes one.
-class TStartingBonusTypeDlg : public CDialog {
+// One bonus type's controls: a panel of the bonus dialog that builds a bonus
+// of its type and tells its client whether its choice makes one.
+class TStartingBonusTypeDlg : public dialogs::Dialog {
 public:
     class TClient {
     public:
         virtual void onBValidChange(TStartingBonusTypeDlg* pDlg, bool bValid) = 0;
     };
 
-    TStartingBonusTypeDlg(TClient* pClient, bool bValid);
+    TStartingBonusTypeDlg(i32 id, TClient* pClient, bool bValid);
 
-    virtual BOOL create(CWnd* pParent) = 0;
     // Whether the scenario's player can take a bonus of the type.
     virtual bool isAvailable() const { return true; }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const = 0;
 
     bool getBValid() const { return _m_bValid; }
 
-    virtual void OnOK() { CDialog::OnOK(); }
-
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX) {}
-
     void setBValid(bool bValid);
 
 private:
@@ -41,53 +47,48 @@ private:
     bool _m_bValid;
 };
 
-class TEditStartingBonusDlg : public CDialog,
+class TEditStartingBonusDlg : public dialogs::Dialog,
                               private TScenarioStartingBonus::TVisitor,
                               private TStartingBonusTypeDlg::TClient {
 public:
     // The bonus to edit (a new one when NULL) for the player of the
     // scenario's map, in the campaign's version.
-    TEditStartingBonusDlg(CWnd* pParent, const TCampaignScenarioMap* pMap, int player, int campaignVersion,
+    TEditStartingBonusDlg(const TCampaignScenarioMap* pMap, i32 player, i32 campaignVersion,
                           const TScenarioStartingBonus* pBonus);
-    virtual ~TEditStartingBonusDlg();
+    ~TEditStartingBonusDlg() override;
 
-    // Hands the bonus over and starts a new one.
+    // Hands the bonus over.
     std::auto_ptr<TScenarioStartingBonus> releaseBonus();
 
     enum { IDD = IDD_EDIT_STARTING_BONUS };
-    CButton _m_okButton;
-    int _m_type;
+    dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
+    i32 _m_type;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    afx_msg void OnTypeRadio();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnTypeRadio();
 
 private:
     struct _TTypeDlgs;
 
-    virtual void visit(const TScenarioBonusSpell& bonus);
-    virtual void visit(const TScenarioBonusCreature& bonus);
-    virtual void visit(const TScenarioBonusBuilding& bonus);
-    virtual void visit(const TScenarioBonusArtifact& bonus);
-    virtual void visit(const TScenarioBonusSpellScroll& bonus);
-    virtual void visit(const TScenarioBonusPrimarySkill& bonus);
-    virtual void visit(const TScenarioBonusSecondarySkill& bonus);
-    virtual void visit(const TScenarioBonusResource& bonus);
+    void visit(const TScenarioBonusSpell& bonus) override;
+    void visit(const TScenarioBonusCreature& bonus) override;
+    void visit(const TScenarioBonusBuilding& bonus) override;
+    void visit(const TScenarioBonusArtifact& bonus) override;
+    void visit(const TScenarioBonusSpellScroll& bonus) override;
+    void visit(const TScenarioBonusPrimarySkill& bonus) override;
+    void visit(const TScenarioBonusSecondarySkill& bonus) override;
+    void visit(const TScenarioBonusResource& bonus) override;
 
-    virtual void onBValidChange(TStartingBonusTypeDlg* pDlg, bool bValid);
+    void onBValidChange(TStartingBonusTypeDlg* pDlg, bool bValid) override;
 
-    void _setType(int type);
+    void _setType(i32 type);
 
     std::auto_ptr<TScenarioStartingBonus> _m_pBonus;
-    std::auto_ptr<_TTypeDlgs> _m_pTypeDlgs;
-    CButton _m_aTypeRadios[kNumBonusTypes];
-    // Set until OnInitDialog has shown the bonus and again once the dialog
-    // is destroyed: the type dialogs' validity then leaves OK alone.
+    std::unique_ptr<_TTypeDlgs> _m_pTypeDlgs;
+    // Until onInit has shown the bonus: the panels' validity then leaves OK
+    // alone.
     bool _m_bInactive;
 };
 

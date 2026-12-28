@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: kingdom for sale(allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:db91387452060681"
+msgstr "购买领土(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:877d0f238201bff8"
+msgstr "圣光岛正在进行领土拍卖，这是你对外扩张的好机会，不过先去把那些讨厌的竞争对手解决吧。"
+
+msgctxt "rumour.1"
+msgid "fnv:b641e7b572c431f8"
+msgstr "城堡越好，防御设施就越齐全。"
+
+msgctxt "town.58.90.0.name"
+msgid "fnv:945ebb9703b3aafc"
+msgstr "斯丹顿"
+
+msgctxt "town.74.40.0.name"
+msgid "fnv:f5ee922bbfb73169"
+msgstr "卡内汉克"
+
+msgctxt "town.72.68.0.name"
+msgid "fnv:822668c314fa2a4b"
+msgstr "林德弗尔"
+
+msgctxt "town.49.37.0.name"
+msgid "fnv:4dbd64a642d8c7eb"
+msgstr "卡姆顿"
+
+msgctxt "town.37.69.0.name"
+msgid "fnv:3cd8a15f14f24d01"
+msgstr "塔里莫"
+
+msgctxt "town.41.81.0.name"
+msgid "fnv:7e319aa995c5e343"
+msgstr "维斯特海普"
+
+msgctxt "town.54.77.0.name"
+msgid "fnv:b4f5dd94c08f090d"
+msgstr "依斯特海普"
+
+msgctxt "town.11.96.0.name"
+msgid "fnv:7175539dc63179da"
+msgstr "弗根"
+
+msgctxt "town.34.94.0.name"
+msgid "fnv:81bc21d7dc1cc9be"
+msgstr "索斯班达"
+
+msgctxt "town.101.97.0.name"
+msgid "fnv:5c18de3661ea3b03"
+msgstr "拉夫斯通"
+
+msgctxt "town.76.101.0.name"
+msgid "fnv:e517105c95623f3f"
+msgstr "索加普斯"
+
+msgctxt "object.47.38.0.guard.proposal"
+msgid "fnv:0cec3f389ae9e860"
+msgstr "卡姆顿城开价4000。"
+
+msgctxt "object.35.70.0.guard.proposal"
+msgid "fnv:c5c5f5f784515401"
+msgstr "塔里莫城开价6000。"
+
+msgctxt "object.39.82.0.guard.proposal"
+msgid "fnv:579a166c88d8970e"
+msgstr "维斯特海普城开价6000。"
+
+msgctxt "object.72.41.0.guard.proposal"
+msgid "fnv:3e4f357c00018069"
+msgstr "卡内汉克城开价5000。"
+
+msgctxt "object.52.78.0.guard.proposal"
+msgid "fnv:db46252032a1cf0c"
+msgstr "依斯特海普城开价6000。"
+
+msgctxt "object.56.91.0.guard.proposal"
+msgid "fnv:a3faab7d1030314c"
+msgstr "斯丹顿城开价6000。"
+
+msgctxt "object.54.23.0.guard.proposal"
+msgid "fnv:3b98c8a20cfffc6a"
+msgstr "瓦尔科内城开价5000。"
+
+msgctxt "town.53.51.0.name"
+msgid "fnv:93bbaed1f0dd473f"
+msgstr "诺尔罗德"
+
+msgctxt "object.51.52.0.guard.proposal"
+msgid "fnv:4e13f248d1e414a9"
+msgstr "诺尔罗德城开价10000。"
+
+msgctxt "object.9.97.0.guard.proposal"
+msgid "fnv:40282c415995d80a"
+msgstr "弗根城开价10000。"
+
+msgctxt "object.32.95.0.guard.proposal"
+msgid "fnv:7f4d676b7e3e6325"
+msgstr "索斯班达城开价10000。"
+
+msgctxt "town.98.5.0.name"
+msgid "fnv:1d4fd016e2c8e244"
+msgstr "洛德沃斯"
+
+msgctxt "object.96.6.0.guard.proposal"
+msgid "fnv:674b82d027d4daf5"
+msgstr "洛德沃斯城开价8000。"
+
+msgctxt "object.48.39.0.sign.text"
+msgid "fnv:293287ddcbd39f1b"
+msgstr "欢迎你来到卡姆顿。"
+
+msgctxt "object.55.24.0.sign.text"
+msgid "fnv:1415c883b02011f2"
+msgstr "欢迎你来到瓦尔科内。"
+
+msgctxt "town.56.22.0.name"
+msgid "fnv:e66651cf2a039264"
+msgstr "瓦尔科内"
+
+msgctxt "object.95.7.0.sign.text"
+msgid "fnv:157a6eda4836fc96"
+msgstr "欢迎你来到洛德沃斯。"
+
+msgctxt "object.57.92.0.sign.text"
+msgid "fnv:0bee9372e1fff225"
+msgstr "欢迎你来到斯丹顿。"
+
+msgctxt "object.53.79.0.sign.text"
+msgid "fnv:f993d1218a56e3bb"
+msgstr "欢迎你来到依斯特海普。"
+
+msgctxt "object.40.83.0.sign.text"
+msgid "fnv:30c82301f48fec7f"
+msgstr "欢迎你来到维斯特海普。"
+
+msgctxt "object.36.71.0.sign.text"
+msgid "fnv:3bf0b7dc5e59864e"
+msgstr "欢迎你来到塔里莫。"
+
+msgctxt "object.33.96.0.sign.text"
+msgid "fnv:c10a8988ac836376"
+msgstr "欢迎你来到索斯班达。"
+
+msgctxt "object.10.98.0.sign.text"
+msgid "fnv:7f0d66e8a0f4d910"
+msgstr "欢迎你来到弗根。"
+
+msgctxt "object.73.42.0.sign.text"
+msgid "fnv:62537d89835b6843"
+msgstr "欢迎你来到卡内汉克。"
+
+msgctxt "object.71.70.0.sign.text"
+msgid "fnv:f566cbc9b47b9b63"
+msgstr "欢迎你来到林德弗尔。"
+
+msgctxt "object.52.53.0.sign.text"
+msgid "fnv:abcd0269e18ebb67"
+msgstr "欢迎你来到诺尔罗德。"
+
+msgctxt "object.99.98.0.guard.proposal"
+msgid "fnv:898743099fc28c02"
+msgstr "拉夫斯通城开价10000。"
+
+msgctxt "object.74.102.0.guard.proposal"
+msgid "fnv:039530aef9429c3e"
+msgstr "索加普斯城开价10000。"
+
+msgctxt "object.101.98.0.sign.text"
+msgid "fnv:7d2b1295ef5db4a1"
+msgstr "欢迎你来到拉夫斯通。"
+
+msgctxt "object.76.102.0.sign.text"
+msgid "fnv:8435d27938940571"
+msgstr "欢迎你来到索加普斯。"
+
+msgctxt "event.1.message"
+msgid "fnv:36610b486cb13ccd"
+msgstr "一个商人给你带来个消息，圣光岛上的国王正在拍卖那儿的地产。你觉得这是个拓展领土的好机会，但听说另外还有几个领主也跃跃欲试。"
+
+msgctxt "event.2.message"
+msgid "fnv:04a597145b98e3f6"
+msgstr "当地的银行家对这个领土购买计划非常感兴趣，他提供你1000黄金的贷款。"
+
+msgctxt "event.3.message"
+msgid "fnv:1abdd83565763a13"
+msgstr "银行家向你收取500黄金作为利息。"

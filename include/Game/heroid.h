@@ -1,6 +1,8 @@
 #ifndef HOMM3_HEROID_H
 #define HOMM3_HEROID_H
 
+#include "fixed_ints.h"
+
 // The file byte 0xff represents eHeroNone. A hero's id and portrait
 // both index akHeroTraits. Names in the dialog come from hotraits.txt.
 enum THeroID {
@@ -166,5 +168,16 @@ enum THeroID {
     kNumHeroes = 156,
     kNumRoEHeroes = eHeroPasis
 };
+
+// The second becomes 156, one past the hero pool. Its original hero
+// identity is unknown.
+const i32 ROE_CATHERINE_ID = 128;
+const i32 ROE_SECOND_SPECIAL_ID = 129;
+const i32 HERO_ID_NONE_BYTE = 0xff;
+
+const i32 kMaxHeroNameLength = 12;
+
+// General Kendal's portrait and biography follow the playable heroes.
+const i32 GENERAL_KENDAL_PORTRAIT = kNumHeroes;
 
 #endif

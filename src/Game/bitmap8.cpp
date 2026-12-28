@@ -1,12 +1,13 @@
 // Never called.
 // The game does not use this indexed bitmap class.
+#include <stdlib.h>
 #include <string>
 
 #include <string.h>
 
 #include "bitmap8.h"
 
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 Bitmap8Bit::Bitmap8Bit()
     : resource(NULL, RType_null),
@@ -14,13 +15,13 @@ Bitmap8Bit::Bitmap8Bit()
 {
 }
 
-Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
-                       const TPalette24& p24, int csize)
+Bitmap8Bit::Bitmap8Bit(const char* name, i32 w, i32 h, u8* data,
+                       const TPalette24& p24, i32 csize)
     : resource(name, RType_bitmap8),
       ImageSize(w * h), Width(w), Height(h), palette(p24)
 {
     DataSize = csize ? csize : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
 }
@@ -29,10 +30,7 @@ Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
     : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[261];
-    strcpy(fileName, path);
-    strcat(fileName, name);
-    importPCXFile(fileName);
+    importPCXFile((std::string(path) + name).c_str());
 }
 
 Bitmap8Bit::~Bitmap8Bit()
@@ -41,15 +39,15 @@ Bitmap8Bit::~Bitmap8Bit()
         delete[] map;
 }
 
-void Bitmap8Bit::import(int w, int h, unsigned char* data, const TPalette24& p24,
-                        int csize)
+void Bitmap8Bit::import(i32 w, i32 h, u8* data, const TPalette24& p24,
+                        i32 csize)
 {
     clear();
     Width = w;
     Height = h;
     ImageSize = w * h;
     DataSize = csize ? csize : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
     palette = p24;
@@ -67,40 +65,12 @@ void Bitmap8Bit::clear()
     }
 }
 
-// Retail bug: Export swaps green and blue relative to import.
-int Bitmap8Bit::exportPCXFile(const char* filename)
+i32 Bitmap8Bit::importPCXFile(const char* filename)
 {
     imgdes pcxfile;
-    int result;
-    int i;
-
-    if (!map)
-        return 2;
-
-    result = allocimage(&pcxfile, Width, Height, 8);
-    for (i = 0; i < Height; ++i) {
-        unsigned char* src;
-        unsigned char* dst;
-        dst = pcxfile.ibuff + i * pcxfile.buffwidth;
-        src = map + i * Width;
-        memcpy(dst, src, Width);
-    }
-    for (i = 0; i < bitmap8PaletteColors; ++i) {
-        pcxfile.palette[i].rgbRed = palette.Palette[i * 3];
-        pcxfile.palette[i].rgbBlue = palette.Palette[i * 3 + 1];
-        pcxfile.palette[i].rgbGreen = palette.Palette[i * 3 + 2];
-    }
-    savepcx(filename, &pcxfile);
-    freeimage(&pcxfile);
-    return 0;
-}
-
-int Bitmap8Bit::importPCXFile(const char* filename)
-{
-    imgdes pcxfile;
-    int result;
+    i32 result;
     PcxData pdat;
-    int i;
+    i32 i;
 
     result = pcxinfo(filename, &pdat);
     if (result)
@@ -110,7 +80,7 @@ int Bitmap8Bit::importPCXFile(const char* filename)
     Height = pdat.length;
     ImageSize = Width * Height;
     DataSize = ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (!map)
         return 2;
 
@@ -120,11 +90,11 @@ int Bitmap8Bit::importPCXFile(const char* filename)
     result = flipimage(&pcxfile, &pcxfile);
 
     for (i = 0; i < Height; ++i) {
-        unsigned char* src = pcxfile.ibuff + i * pcxfile.buffwidth;
-        unsigned char* dst = map + i * Width;
+        u8* src = pcxfile.ibuff + i * pcxfile.buffwidth;
+        u8* dst = map + i * Width;
         memcpy(dst, src, Width);
     }
-    for (i = 0; i < bitmap8PaletteColors; ++i) {
+    for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
         palette.Palette[i * 3] = pcxfile.palette[i].rgbRed;
         palette.Palette[i * 3 + 1] = pcxfile.palette[i].rgbGreen;
         palette.Palette[i * 3 + 2] = pcxfile.palette[i].rgbBlue;

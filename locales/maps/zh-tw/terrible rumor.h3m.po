@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: terrible rumor.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:867817e0d649b7d2"
+msgstr "可怕的傳言"
+
+msgctxt "map.description"
+msgid "fnv:5ef053e81323ccd9"
+msgstr "俗稱「守衛者」的兩個薛爾登領主據說已經和地底世界的怪物結盟，企圖推翻國王。如果此事屬實，你必須殺死守衛者並且深入地底，消滅掉該處的潛在威脅。"
+
+msgctxt "event.1.message"
+msgid "fnv:caa6a9c3f8e7e57c"
+msgstr "在冊封你為皇家調查官之後，國王米爾納三世命你前往薛爾登調查。以你目前所知，薛爾登是王國中最危險的區域。這裡是與地底生物作戰的最前線，也是王國內唯一出現地底通道的區域，地底通道是連接兩個不同世界的橋樑。有傳言說這裡即將出現一個邪惡同盟，成員包含了地底的邪惡生物，企圖染指王位。俗稱「守衛者」的兩個薛爾登領主據說已經和地底世界的怪物結盟，企圖推翻國王。你必須前往調查這個傳言，如果此事屬實，你必須殺死守衛者並且深入地底，消滅掉該處的潛在威脅。"

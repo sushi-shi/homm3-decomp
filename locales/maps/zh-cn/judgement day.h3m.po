@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "审判之日"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "自古以来，传说先知剑埋藏在这些洞穴之中。三个地下领主发誓要找到它，因为谁得到了它，谁就掌握了一切。"
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "在石块做成的祭坛上供放着一把精钢铸成的宝剑。你想握住它那闪闪发亮的剑柄吗？"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "这些守护者的任务就是保护这把神圣的先知剑。几百年来这些卫士始终寸步不离。击败那些卫士宝剑就是你的了。"
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "先知剑就藏在这些山洞里。三个最强大地下领主已经聚集在一起企图夺取这把宝剑。不论是谁，只要控制了宝剑就等于控制了一切。"
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "你手下的征税官告诉你一周的税金已经收到。"

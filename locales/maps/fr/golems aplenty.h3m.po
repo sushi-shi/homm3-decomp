@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: golems aplenty.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:450cd239cec816fb"
+msgstr "Abondance de Golems"
+
+msgctxt "map.description"
+msgid "fnv:3bc658c631c78608"
+msgstr "Les magiciens du sud ont finalement quitté leur vallée après un millénaire d'expérimentation sur les golems. Les seigneurs locaux, en guerre, ont aujourd'hui l'opportunité de s'emparer des usines. Si vous pouviez être le premier à réunir suffisamment de golems, vous auriez un avantage décisif."
+
+msgctxt "object.2.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+msgctxt "object.40.71.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+msgctxt "object.65.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+msgctxt "object.19.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+#. same: the release has the same text
+msgctxt "town.38.60.0.name"
+msgid "fnv:7acd3c789f716568"
+msgstr ""
+
+msgctxt "object.65.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+msgctxt "object.1.48.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Dans une petite clairière, vous trouvez un groupe de golems immobiles. A votre approche, ils s'animent et se joignent à votre armée. "
+
+msgctxt "object.34.45.0.monster.message"
+msgid "fnv:054d08f4579e0b0a"
+msgstr "Il semble que tous les magiciens ne soient pas partis. Certains sont restés pour garder cette université."
+
+msgctxt "object.35.46.0.sign.text"
+msgid "fnv:c4a0fa5eddda61d7"
+msgstr "Université d'Edmin - Entre, toi qui veux apprendre à construire ton propre golem!"
+
+msgctxt "event.1.message"
+msgid "fnv:ba586667721df2c4"
+msgstr "Les magiciens du sud sont partis (fatigués, peut-être, des combats au nord de leur vallée). Il est temps de vous emparer de ce qu'ils ont laissé derrière eux et d'en faire usage dans votre guerre contre les seigneurs rivaux."
+
+msgctxt "event.2.message"
+msgid "fnv:73f122c479a94757"
+msgstr "Des rumeurs disent que les magiciens du sud auraient caché des golems inactifs dans le but de les utiliser plus tard, mais que tout s'y trouverait encore. Trouver ces réserves pourrait se révéler utiles, si elles existent réellement."
+
+msgctxt "event.3.message"
+msgid "fnv:582011cd15ff8914"
+msgstr "Vous trouvez un livre poussiéreux intitulé \"1001 façons d'accommoder un golem rouillé\". Après avoir parcouru la table des matières, vous jugez qu'il s'agit de camelote inutile et le vendez à un antiquaire de passage pour deux cent pièces d'or."
+
+msgctxt "event.4.message"
+msgid "fnv:f24d36de2f70a534"
+msgstr "Un marchand itinérant offre de vous vendre une centaine de golems rouillés, mais vous refusez. Que feriez-vous d'une centaine de golems rouillés, de toute manière ?"

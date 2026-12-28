@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "L'Epée de Justice"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "Des textes sacrés affirment que la légendaire Epée de Justice est dissimulée quelque part dans ces cavernes. Trois Seigneurs du Donjon ont fait serment de s'en emparer. Et il est écrit que celui qui contrôle l'Epée contrôle tout."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "Reposant sur un autel d'obsidienne se trouve une épée forgée dans le plus pur des aciers. Sa poignée est ornée des plus belles pierres précieuses. La saisissez-vous?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "Ces gardiens ont pour mission de protéger l'Epée de Justice de toutes les convoitises. Depuis des siècles, nombreux sont ceux qui s'y sont brisés les dents. Terrassez-les et l'Epée est à vous."
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "Quelque part dans ces cavernes est cachée l'Epée de Justice. Trois des plus puissants Seigneurs du Donjon se sont alliés pour la quête de cette arme fabuleuse, car celui qui s'en emparera aura le monde à ses pieds..."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "Votre percepteur a le plaisir de vous informer que les impôts de la semaine ont été encaissés."

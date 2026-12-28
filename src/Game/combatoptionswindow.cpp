@@ -1,5 +1,3 @@
-#include "va.h"
-
 #include "combatoptionswindow.h"
 
 #include "border.h"
@@ -30,138 +28,138 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", 0x800);
+        0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
         gpCombatManager->iPlayer[gpCombatManager->currControl]);
     Widgets.push_back(backgroundBorder);
 
+    // As in System Options, the pressed frame comes first in both images.
     Widgets.push_back(new button(
-        246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0, false, 0, 2));
+        246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
 
     button* accept = new button(
         357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
-        1, 0, false, KEYCODE_ENTER, 2);
+        1, 0, false, KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    int i;
-    for (i = 0; i < 10; ++i)
+    i32 i;
+    for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 303, 18, 36,
-            i + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN));
+            29 + i * (VOLUME_STEP_WIDTH + 1), 303,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
+            i + MUSIC_VOLUME_0_ID, "syslb.def"));
 
-    for (i = 0; i < 10; ++i)
+    for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 369, 18, 36,
-            i + EFFECTS_VOLUME_0_ID, "syslb.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            29 + i * (VOLUME_STEP_WIDTH + 1), 369,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
+            i + EFFECTS_VOLUME_0_ID, "syslb.def"));
 
     Widgets.push_back(new button(
-        28, 225, 62, 32, ANIMATION_SPEED_0_ID, "sysopb9.def", 0, 1, false, 0, 2));
+        28, 225, 62, 32, ANIMATION_SPEED_0_ID, "sysopb9.def"));
     Widgets.push_back(new button(
-        92, 225, 62, 32, ANIMATION_SPEED_1_ID, "sysob10.def",
-        0, 1, false, 0, 2));
+        92, 225, 62, 32, ANIMATION_SPEED_1_ID, "sysob10.def"));
     Widgets.push_back(new button(
-        156, 225, 62, 32, ANIMATION_SPEED_2_ID, "sysob11.def", 0, 1, false, 0, 2));
+        156, 225, 62, 32, ANIMATION_SPEED_2_ID, "sysob11.def"));
 
     Widgets.push_back(new iconWidget(
-        246, 84, 32, 24, AUTO_CREATURES_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 84, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_CREATURES_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 114, 32, 24, AUTO_SPELLS_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 114, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_SPELLS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 144, 32, 24, AUTO_CATAPULT_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 144, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_CATAPULT_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 174, 32, 24, AUTO_BALLISTA_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 174, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_BALLISTA_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 204, 32, 24, AUTO_FIRST_AID_TENT_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 204, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_FIRST_AID_TENT_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 283, 32, 24, CREATURE_INFO_STATS_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 283, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        CREATURE_INFO_STATS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 313, 32, 24, CREATURE_INFO_SPELLS_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        246, 313, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        CREATURE_INFO_SPELLS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 55, 32, 24, VIEW_HEX_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        24, 55, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        VIEW_HEX_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 88, 32, 24, MOVEMENT_SHADOW_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        24, 88, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        MOVEMENT_SHADOW_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 122, 32, 24, SHADOW_CURSOR_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        24, 122, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        SHADOW_CURSOR_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 154, 32, 24, ANIMATE_SPELLBOOK_ID, "sysopchk.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        24, 154, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
 
     Widgets.push_back(new textWidget(
         26, 19, 432, 28, (*GameText)[GENERAL_TEXT_COMBAT_OPTIONS], "bigfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 204, 193, 20, (*GameText)[GENERAL_TEXT_ANIMATION_SPEED], "medfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 283, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 349, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         248, 56, 211, 20, (*GameText)[GENERAL_TEXT_AUTO_COMBAT_OPTIONS], "medfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         248, 255, 211, 20, (*GameText)[GENERAL_TEXT_CREATURE_INFO], "medfont.fnt",
-        font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, NO_WIDGET_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(
         283, 84, 182, 24, (*GameText)[GENERAL_TEXT_CREATURES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 114, 182, 24, (*GameText)[GENERAL_TEXT_SPELLS], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 144, 182, 24, (*GameText)[GENERAL_TEXT_CATAPULT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 174, 182, 24, (*GameText)[GENERAL_TEXT_COMBAT_BALLISTA_OPTION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 204, 182, 24, (*GameText)[GENERAL_TEXT_FIRST_AID_TENT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 283, 182, 24, (*GameText)[GENERAL_TEXT_ALL_STATISTICS], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         283, 313, 182, 24, (*GameText)[GENERAL_TEXT_SPELLS_ONLY], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(
         61, 55, 168, 24, (*GameText)[GENERAL_TEXT_VIEW_HEX_GRID], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 88, 168, 24, (*GameText)[GENERAL_TEXT_MOVEMENT_SHADOW], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 122, 168, 24, (*GameText)[GENERAL_TEXT_CURSOR_SHADOW], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         61, 154, 168, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -206,17 +204,18 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
 }
 
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
     g_combatOptionsScreen = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-int TCombatOptionsWindow::convertID2HelpID(int id) const
+i32 TCombatOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
@@ -227,20 +226,20 @@ int TCombatOptionsWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate);
+static void UpdateCombatOptions(i32 bFirstUpdate);
 
 void TCombatOptionsWindow::DoModal()
 {
     bPrefsChanged = false;
     UpdateCombatOptions(1);
-    gpWindowManager->DoDialog(this, CombatOptionsWindowHandler, 0);
+    gpWindowManager->DoDialog(this, CombatOptionsWindowHandler);
     if (bPrefsChanged)
         WritePrefs();
 }
 
 void TCombatOptionsWindow::HighlightCombatSpeed()
 {
-    for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
+    for (i32 speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         GetWidget(speed)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.iCombatSpeed + ANIMATION_SPEED_0_ID)->send_message(
@@ -267,33 +266,30 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 
 // Each change updates the controls immediately. DoModal writes preferences
 // once, on closing the dialog.
-static int CombatOptionsWindowHandler(message& msg)
+i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
 {
-    // Never read. The last hover ID remains at -1.
-    static int lastIMHoverID = -1;
-    int i;
+    i32 i;
     bool exitFlag = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            i32 helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gCombatOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
-            int id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
+            i32 id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                     && button::click_sample) {
-                button::click_sample->memSample.memVolume = 0x40;
-                button::click_sample->memSample.memLooping = 1;
-                button::click_sample->memSample.memCindex = 3;
+                button::click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
+                button::click_sample->memSample.memLooping = MILES_PLAY_ONCE;
+                button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
                 gpSoundManager->MemorySample(button::click_sample);
             }
             break;
@@ -363,7 +359,7 @@ static int CombatOptionsWindowHandler(message& msg)
                         NormalDialog(
                             (*GameText)[
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.musicOn = msg.codeY - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
@@ -397,7 +393,7 @@ static int CombatOptionsWindowHandler(message& msg)
                         NormalDialog(
                             (*GameText)[
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.soundOn = msg.codeY - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
@@ -572,10 +568,9 @@ static int CombatOptionsWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate)
+static void UpdateCombatOptions(i32 bFirstUpdate)
 {
     if (!bFirstUpdate) {
-        g_combatOptionsScreen->DrawWindow(true,
-            heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        g_combatOptionsScreen->DrawWindow(true);
     }
 }

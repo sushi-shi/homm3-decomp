@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: meeting in muzgob(allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:b8074871a9c35400"
+msgstr ""
+
+#. variant: from meeting in muzgob.h3m
+msgctxt "map.description"
+msgid "fnv:054ea6dd521ff5cd"
+msgstr "Jednou za rok se všichni vůdci ze všech království shromažďují ve městě Muzgob. Nikdo neví, o čem tam během svého sezení jednají. Když se však vrátil z jednání tvůj vůdce, vzal tě stranou a šeptem ti sděluje: \"Připrav se na válku!\""
+
+#. missing: the release does not have it
+msgctxt "town.57.47.0.name"
+msgid "fnv:e2e87e6a99c6ba7d"
+msgstr ""

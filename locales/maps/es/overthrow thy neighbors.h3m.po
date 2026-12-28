@@ -1,0 +1,178 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: overthrow thy neighbors.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:9276e88b7feed865"
+msgstr "Invadir a los vecinos"
+
+msgctxt "map.description"
+msgid "fnv:9749cec6f2bb6c8b"
+msgstr "El bueno, el malo y el superpoblado."
+
+msgctxt "rumour.1"
+msgid "fnv:a96c11396c78947c"
+msgstr "En la parte norte del bosque hay muchos artefactos."
+
+msgctxt "rumour.2"
+msgid "fnv:9cfff58761453b49"
+msgstr "Los exploradores informan de que una ciudad en el desierto ha quedado despoblada. Dicen que está protegida por dragones. "
+
+msgctxt "object.8.35.0.sign.text"
+msgid "fnv:18175e3b87eb7b6c"
+msgstr "Melenudos bienvenidos."
+
+msgctxt "object.71.71.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "Sospechas que los recursos tienen un dueño ¿Quieres cogerlos?"
+
+msgctxt "object.65.61.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "Sospechas que los recursos tienen un dueño ¿Quieres cogerlos?"
+
+msgctxt "object.69.1.0.bottle.text"
+msgid "fnv:a3782eb0b5d10b99"
+msgstr "Antaño, cuando los caballeros eran valientes y no existían los retretes, la gente depositaba su carga a un lado del camino y se marchaban satisfechos."
+
+msgctxt "town.6.21.0.event.1.message"
+msgid "fnv:524442ed00cfe3f9"
+msgstr "Otro caluroso día en el desierto. ¿A quién se le pudo ocurrir la idea de construir un castillo en mitad de ninguna parte? El mar está a dos días de viaje, los recursos, a uno. Tus espías te informan de la batalla entre los Clérigos y los Demónicos por el control de las minas."
+
+msgctxt "town.6.21.0.event.2.message"
+msgid "fnv:a096c708ceaaa50c"
+msgstr "Debes pasar a la acción. Si pierdes el control de las minas, los resultados serían terribles. Prepárate para el viaje y las batallas que te aguardan. "
+
+msgctxt "town.6.21.0.event.3.message"
+msgid "fnv:0077ca5bb93813c6"
+msgstr "Se ha completado el censo. La ciudad ha crecido considerablemente en los  dos últimos años, tanto que empieza a haber problemas de espacio. Hablas con tus consejeros y llegáis a la conclusión de que necesitáis otra ciudad. Puedes obtenerla de varias formas.  "
+
+msgctxt "town.6.21.0.event.4.message"
+msgid "fnv:0b765ea2f48a5466"
+msgstr "Uno: aliarse con los fanáticos que hay en el castillo del Clérigo, al oeste. Dos: Aliarse con los demonios del Inferno. Tres: acabar con todos e invadir sus ciudades. Tus consejeros te miran con cara rara."
+
+msgctxt "town.6.21.0.event.5.message"
+msgid "fnv:dc7b13ae8cad3ef9"
+msgstr "\"Sí,\" te dices, \"no estaría mal invadir a los vecinos.\""
+
+msgctxt "town.6.21.0.event.6.message"
+msgid "fnv:e1d535d13e5e7829"
+msgstr "Los exploradores informan de que una ciudad en el desierto ha quedado despoblada. Dicen que está protegida por dragones. Si les derrotas, acabarías con tus problemas de superpoblación. "
+
+msgctxt "town.56.25.0.event.1.message"
+msgid "fnv:49cfd5ea8abc4904"
+msgstr "Las cosas van bien en el castillo. Tu influencia se extiende por todo el territorio... o casi. Enseñas a tus súbditos cómo vivir en paz consigo mismos, con su entorno, hasta alcanzar un todo con la naturaleza que les rodea."
+
+msgctxt "town.56.25.0.event.2.message"
+msgid "fnv:8185eebac1be66a6"
+msgstr "En tu Reino, todo es maravilloso. Todo es bello. Pero... el malvado líder del Inferno rechaza tu existencia y tus ideales, algo en contra de la utopía que tratas de conseguir."
+
+msgctxt "town.56.25.0.event.3.message"
+msgid "fnv:073b975f4d84da46"
+msgstr "Por ello, decides enviar un mensaje al líder del Inferno, pidiéndole que considere la jerarquía existente o, en caso contrario, que se atenga a las consecuencias. Esperas alcanzar algún tipo de acuerdo. "
+
+msgctxt "town.56.25.0.event.4.message"
+msgid "fnv:7f2df1ae85786744"
+msgstr "Tus consejeros te informan de que el enemigo está reclamando las minas. Si se hace con todas, el reino se hundirá. Debes reclamar tantas minas como te sea posible."
+
+msgctxt "town.56.25.0.event.5.message"
+msgid "fnv:6151a6eeb94633f6"
+msgstr "El enemigo ha contestado a tu mensaje: te ha enviado la cabeza del mensajero, con un trozo de cuero ensangrentado atado a sus cabellos. En el trozo de cuero hay grabada una única palabra: GUERRA."
+
+msgctxt "town.56.25.0.event.6.message"
+msgid "fnv:ae1b463b17fd846b"
+msgstr "Aún peor: la cabeza del mensajero ha sido acompañada por un artista, que hizo un retrato del horror y la desesperación de la familia del mensajero para disfrute del Demonio. La ciudad guarda luto por tres días."
+
+msgctxt "town.56.25.0.event.7.message"
+msgid "fnv:10ddf8cf7988edad"
+msgstr "Los ciudadanos unen sus manos para orar por los habitantes del Inferno y se dan cuenta de que están condenados. Ordenas a tus consejeros que envíen un Clérigo con una docena de tallos de rosas para aliviar la tensión. "
+
+msgctxt "town.56.25.0.event.8.message"
+msgid "fnv:53a9c7ee4ef51101"
+msgstr "Tus consejeros te informan de que el Clérigo ha huido del Inferno, arañándose los ojos tras ver la forma más pura del mal. \"Me sorprende que haya aguantado tanto\", dices."
+
+msgctxt "object.40.11.0.sign.text"
+msgid "fnv:b3b17e8ee73dda1e"
+msgstr "La hierba siempre es más verde al otro lado."
+
+msgctxt "town.64.50.0.event.1.message"
+msgid "fnv:3c19c6e74f819578"
+msgstr "Otro aburrido día en Inferno. Y, por si fuera poco, acabas de recibir otro mensaje amenazador del santurrón de tu vecino occidental. Ya estás harto de tanta amenaza. Miras con hastío la pila de mensajes recibidos."
+
+msgctxt "town.64.50.0.event.2.message"
+msgid "fnv:7e53dde8f86056c1"
+msgstr "Harto, decides prender fuego a los mensajes. Tu esclavo te sugiere que sería mejor hacerlo en la chimenea. Al arrojar los mensajes, la carta que recibiste hoy te llama la atención y decides releerla. "
+
+msgctxt "town.64.50.0.event.3.message"
+msgid "fnv:706cd3e1247bb44d"
+msgstr "Al leerlo, te das cuenta de que no bromean. En el mensaje amenazan con quemar tu ciudad. La carta no indica la fecha, pero afirma que lo harán \"cuando menos te lo esperes.\" Indignado, arrojas la carta al fuego. "
+
+msgctxt "town.64.50.0.event.4.message"
+msgid "fnv:d629c3a2938a1422"
+msgstr "No quieres que olviden fácilmente la respuesta, así que empiezas a preparar la guerra. Un consejero te sugiere que tomes todas sus minas. Sin recursos, se vendrán abajo en seguida. La idea es bastante buena.  "
+
+msgctxt "town.64.50.0.event.5.message"
+msgid "fnv:61345e4ed1312afc"
+msgstr "Respondes enviándoles la cabeza del mensajero, algo que no les alegrará mucho. Por suerte, el regalo aguantó el viaje. Por desgracia (para ellos) ahora tienen un mensajero menos. "
+
+msgctxt "town.64.50.0.event.6.message"
+msgid "fnv:6628026730e0b35b"
+msgstr "Lo que buscas es sangre, no recursos \"¡Acabemos con nuestros vecinos!\", gritas. \"Acabemos con ellos, con sus castillos, y destruyamos sus minas\". "
+
+msgctxt "town.64.50.0.event.7.message"
+msgid "fnv:9c0b93448ee7cc3c"
+msgstr "Junto con la cabeza del mensajero enviaste un pintor para que captara el dolor de la familia. Te ha traído un precioso cuadro que ahora cuelga en la pared de tu estudio."
+
+msgctxt "town.64.50.0.event.8.message"
+msgid "fnv:196f4c6715e829ce"
+msgstr "Enfadados por tus acciones, las tropas enemigas se reúnen a rezar y llegan a la conclusión de que no pueden hacer nada por ti. Te mandan un ramo formado por tallos de rosa y un Clérigo para hacerte ver el error de tus acciones."
+
+msgctxt "town.64.50.0.event.9.message"
+msgid "fnv:7c05ca91858f55e4"
+msgstr "El Clérigo huye, arañándose los ojos, ya que ha visto el mal en estado puro. Llegas a la conclusión de que es el momento de actuar."
+
+msgctxt "object.63.51.0.sign.text"
+msgid "fnv:10ae22488aca35cb"
+msgstr "¡Qué tengas un buen día!"
+
+msgctxt "object.12.40.0.sign.text"
+msgid "fnv:5e679186c737adca"
+msgstr "No leas esto"
+
+msgctxt "object.28.23.0.bottle.text"
+msgid "fnv:26b2978e19b114d8"
+msgstr "La ballena azul está triste y sola..."
+
+msgctxt "object.21.54.0.event.message"
+msgid "fnv:fe750e35de91e1df"
+msgstr "No podías creer a los exploradores cuando te lo dijeron, pero estaban en lo cierto. Los cuatro dragones protegen un castillo desierto. En este momento te gustaría disponer del hechizo Matagigantes... vaya... ¿Qué es ese pergamino que hay ahí delante?"
+
+msgctxt "object.22.53.0.scroll.message"
+msgid "fnv:a56bb9a9a6d286ff"
+msgstr "¡Menuda suerte! ¡Es el hechizo Matagigantes! Supongo que a quién lo perdió no le importará que lo coja."
+
+msgctxt "object.12.54.1.event.message"
+msgid "fnv:b2cff0894c7a16ab"
+msgstr "Te encuentras en una zona yerma. Miras a tu alrededor. Todo está en silencio. Un olor a moho impregna el ambiente. No puedes evitar mirar al gran número de esqueletos que hay a tu alrededor."
+
+msgctxt "object.13.56.1.sign.text"
+msgid "fnv:f71fb438d7a9eb12"
+msgstr "No pienses escapar... vivo."
+
+msgctxt "object.12.57.1.monster.message"
+msgid "fnv:6c75ac187aafdbc4"
+msgstr "\"Llevo aquí varias semanas. Pensé que moriría. Hay tres caminos. Al final de uno de ellos se encuentra la pista que te llevará hasta el Grial. Elige bien y la pista será tuya. Elige mal y... no hay palabras para describir por lo que he pasado.\""
+
+msgctxt "object.24.46.1.sign.text"
+msgid "fnv:baee4e50b3db4daa"
+msgstr "Si sigues avanzando, morirás."
+
+msgctxt "object.15.44.1.sign.text"
+msgid "fnv:6196a131c75c1efd"
+msgstr "Que el Todopoderoso se apiade la las almas que sigan adelante."
+
+msgctxt "object.27.53.1.sign.text"
+msgid "fnv:cf0d39e98675ead0"
+msgstr "¡Vuelve mientras puedas!"

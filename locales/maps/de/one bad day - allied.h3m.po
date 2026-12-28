@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: one bad day - allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ab1e3070b919d887"
+msgstr "Ein schlechter Tag (Team)"
+
+msgctxt "map.description"
+msgid "fnv:b75920cc36c51747"
+msgstr "Krieg plagt dieses Land schon seit langer Zeit. Endlich könnte dieser nun durch zwei arrangierte Hochzeiten ein Ende finden. Alles lief relativ gut, bis die Bräute und Bräutigame, die dieses Arrangement nicht befürworteten, wegliefen. Nun kämpfen ihre Eltern wieder, diesmal ohne Friedenswunsch."
+
+msgctxt "object.11.13.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Kein Zutritt"
+
+msgctxt "object.15.62.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Kein Zutritt"
+
+msgctxt "object.48.47.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Kein Zutritt"
+
+msgctxt "object.70.8.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Kein Zutritt"
+
+msgctxt "town.28.19.0.event.1.message"
+msgid "fnv:136ac07d1a93460c"
+msgstr "Es hat Euch schon immer beglückt, die Steuern einzutreiben."
+
+msgctxt "object.53.6.0.seer.proposal"
+msgid "fnv:4f41f35046c5ace4"
+msgstr "Seid gegrüßt, Wanderer. Mein Name ist Autena und ich wusste, dass Ihr nach mir sucht. Ich werde Euch bei Eurer Aufgabe, die Macht des Drachenvaters herzustellen, behilflich sein. Aber Ihr müsst Euch erst meiner Hilfe würdig erweisen. Eine Arena, die meinem Bruder gehört, wird von Rocs belagert. Er hatte nur junge Gutsherrn bei sich, als er angegriffen wurde und keiner versuchte, sie zu vertreiben. Vernichtet sie und ich werde Euch die Drachenzahnkrone geben."
+
+msgctxt "object.53.6.0.seer.progress"
+msgid "fnv:aaff93a52788bd17"
+msgstr "Es tut mir leid, aber mein Bruder ist noch immer in der Arena gefangen. Nur wenn Ihr die Rocs vernichtet habt, werde ich Euch die Drachenzahnkrone geben."
+
+msgctxt "object.53.6.0.seer.completion"
+msgid "fnv:97d8cdc35a50c862"
+msgstr "Ich wusste, dass Ihr es wert seid, die Macht des Drachenvaters zu tragen. Nehmt die Drachenzahnkrone und führt Eure Reise fort. Ich habe Gerüchte gehört, dass ein Teil südlich von hier liegt, im Land der Lava. Es ist an einem Ort versteckt, den nur Wenige betreten würden, südlich der Kriegergruft."
+
+msgctxt "object.32.56.0.event.message"
+msgid "fnv:6c0e9da1274201cc"
+msgstr "Ich warte hier schon ewig darauf, dass jemand mit mir kämpfen möge. Nun bin ich zu müde. Ich werde Euch den Drachenschild geben. Gerüchten nach ist es nur ein kleines Stück eines größeren Ganzen, der \"Macht des Drachenvaters\". Ich hoffe, Ihr werdet es finden."
+
+msgctxt "object.72.42.0.seer.proposal"
+msgid "fnv:d1618cae7c00938d"
+msgstr "Hallo, mein Freund. Meine Tage der Abenteuer sind schon lange vorbei. Es gibt in der Nähe eine Mine, in der sich Edelsteine befinden, ein wunderschöner Rohstoff, von dem ich leben könnte. In meinem Alter ist es schwer, sie aufzusammeln. Wenn Ihr mir also, sagen wir, 50 Edelsteine gebt, werde ich Euch im Gegenzug die Drachenweste geben. "
+
+msgctxt "object.72.42.0.seer.progress"
+msgid "fnv:c7cc93d43c94860c"
+msgstr "Oh je, das ist aber nicht genug. Ich brauche fünfzig Edelsteine. Von weniger kann ich nicht leben."
+
+msgctxt "object.72.42.0.seer.completion"
+msgid "fnv:01bfaf072c2c1d1c"
+msgstr "Ausgezeichnet! Nun habe ich genug Edelsteine, um meinen Lebensabend damit zu bestreiten. Gebt mir die fünfzig Edelsteine und ich gebe ich Euch die Drachenweste. Nur für den Fall, dass Ihr Euch wundert, sie ist ein Teil der Rüstung, die man \"Macht des Drachenvaters\" nennt. Ohne sie werdet Ihr nicht in der Lage sein, diesen mächtigen Gegenstand herzustellen. Seid Ihr zum Tausch bereit?"
+
+msgctxt "object.19.45.0.seer.proposal"
+msgid "fnv:75fd9c0207de23f2"
+msgstr "Seid gegrüßt, Reisender. Ich bin Liladone und meine Gruppe hat sich erheblich verkleinert. Ohne Leute, die für mich arbeiten, bin ich nur ein einfacher Verbrecher. Tut mir einen Gefallen und rekrutiert vierzig Schurken für mich. Sie wohnen nicht allzu weit von hier entfernt, aber ich verfüge nicht über die notwendigen Finanzmittel, um sie anzuheuern. Wenn Ihr dies für mich tut, werden wir uns sehr ausführlich über diese Drachenzahnkette, die Ihr scheinbar so heiß begehrt, unterhalten."
+
+msgctxt "object.19.45.0.seer.progress"
+msgid "fnv:d4322917ef29116b"
+msgstr "Tut mir leid, Kumpel, aber wenn Ihr nicht die vierzig Schurken am Start habt, brauchen wir gar nicht erst mit den Verhandlungen zu beginnen."
+
+msgctxt "object.19.45.0.seer.completion"
+msgid "fnv:ebc8a42e1aebc759"
+msgstr "Nun, da Ihr sie hier heil hergebracht und auch bezahlt habt, werde ich nicht versuchen Euch weiter auszubeuten. Ihr gebt die Schurken frei und ich gebe Euch diese Kette aus Drachenzähnen. Was sagt Ihr dazu?"
+
+msgctxt "object.14.25.0.seer.proposal"
+msgid "fnv:8af03b6fdde8d3d2"
+msgstr "Ich wollte mich schon immer mal mit jemandem zusammensetzen, der erfahrener ist als ich. Wenn Ihr Stufe 10 erreicht, können wir uns zusammensetzen, ich erzähle Euch, was ich weiß, und Ihr erzählt mir, was Ihr wisst. Nicht genug? Dann werde ich Euch den Ring geben, den ich habe.  Hier, es ist das Ruhige Auges des Drachen."
+
+msgctxt "object.14.25.0.seer.progress"
+msgid "fnv:85c559f82bdda5ff"
+msgstr "Aah! Ihr schon wieder! Kommt zurück, wenn Ihr Stufe 10 erreicht habt, so wie ich es Euch sagte."
+
+msgctxt "object.14.25.0.seer.completion"
+msgid "fnv:f958a4517d184425"
+msgstr "Großartig! Lasst uns ein wenig zusammensetzen und plaudern, so dass wir einander besser kennen lernen. Möchtet Ihr Euch mit mir zusammensetzen? Wenn ja, gebe ich Euch das Ruhige Auge des Drachens."
+
+msgctxt "object.21.19.0.artifact.message"
+msgid "fnv:cb1d1af5a6c60a22"
+msgstr "Wir sind die roten Drachen, die dieses altertümliche Relikt unserer Vorfahren bewachen? Wenn Ihr darauf besteht, ein Dieb zu sein, werden wir Euch mit unserem tödlichen Atem verbrennen. Rennt, kümmerlicher Sterblicher, oder Ihr werdet einen schnellen aber schmerzhaften Tod sterben."
+
+msgctxt "object.50.31.0.event.message"
+msgid "fnv:9ddcef099e1c1dff"
+msgstr "Nach langen Stunden der Suche habt Ihr schließlich die Knochenschienen gefunden. Ihr schaut Euch vorsichtig um, um zu sehen, ob Ihr plötzlich angegriffen werdet. Ihr seufzt erleichtert, als dies nicht der Fall ist. Ihr zieht die Schienen an und verschwindet schnell."
+
+msgctxt "object.65.35.0.event.message"
+msgid "fnv:aca79e2e38dfef2e"
+msgstr "Ihr seht am Straßenrand eine Schuppensrüstung liegen. Als Ihr sie gerade aufheben wollt, werdet Ihr von einigen zornigen Grünen Drachen angegriffen, die nicht möchten, dass Ihr ihr Eigentum stehlt. Allerdings merkt einer Eurer Magier, was wirklich vor sich geht, bevor Ihr schreiend davonrennen könnt, und Ihr bekämpft die Feiglinge."
+
+msgctxt "event.1.message"
+msgid "fnv:4c2a0ce844bdb307"
+msgstr "Krieg plagt dieses Land schon seit einer langen Zeit. Nun, nach vielen Jahren des Krieges, würde dieser nun durch zwei Hochzeiten ein Ende finden. Alles lief wie geplant, zumindest nach dem Plan der Eltern, bis die Kinder, noch vor dem Hochzeitstag, verschwanden. Nun schieben sich die Eltern gegenseitig die Schuld zu und haben sich wieder den Krieg erklärt."
+
+msgctxt "event.2.message"
+msgid "fnv:986a050206e81c9f"
+msgstr "Eure Tochter Asrae ist weggelaufen und es ist ganz offensichtlich Torilanes Schuld, da sein Sohn ein Hanswurst ist, den Eure Tochter einfach nicht heiraten konnte. Dieses Schwein muss etwas getan haben, dass sie verletzt hat, nachdem sie sich letzte Nacht getroffen hatten. Ihr habt Beiden Rache geschworen."
+
+msgctxt "event.3.message"
+msgid "fnv:3fb7d37472375e62"
+msgstr "Eure Tochter Altadil ist weggelaufen und es ist ganz offensichtlich Aguks Schuld, da sein Sohn ein Hanswurst ist, den Eure Tochter einfach nicht heiraten konnte. Dieses Schwein muss etwas getan haben, dass sie verletzt hat, nachdem sie sich letzte Nacht getroffen hatten. Ihr habt Beiden Rache geschworen."
+
+msgctxt "event.4.message"
+msgid "fnv:93bbacb44c11159a"
+msgstr "Euer Sohn Cothim ist weggelaufen und es ist ganz offensichtlich Manirapius Schuld, da seine Tochter die hässlichste Kreatur ist, die man seit langer Zeit gesehen hat. Sie muss aus dem obersten Ast des Hässlichbaumes gefallen sein und auf dem Weg nach unten jeden Ast einzeln gestreift haben. Kein Wunder, dass Euer Junge weggerannt ist - Ihr hättet es auch fast getan, als Ihr sie zum ersten Mal gesehen habt! Nun müsst Ihr ihn beschützen, indem Ihr Manirapius Schädel einschlagt."
+
+msgctxt "event.5.message"
+msgid "fnv:b285feaeb89cb977"
+msgstr "Euer Sohn Boruk ist weggelaufen und es ist ganz offensichtlich Bralaks Schuld, da seine Tochter die hässlichste Kreatur ist, die man seit langer Zeit gesehen hat. Sie muss aus dem obersten Ast des Hässlichbaumes gefallen sein und auf dem Weg nach unten jeden Ast einzeln gestreift haben. Kein Wunder, dass Euer Junge weggerannt ist - Ihr hättet es auch fast getan, als Ihr sie zum ersten Mal gesehen habt! Nun müsst Ihr ihn beschützen, indem Ihr Bralaks Schädel einschlagt."
+
+msgctxt "event.6.message"
+msgid "fnv:200353a06acd1ffd"
+msgstr "Gerüchte über etwas, das man \"Die Macht des Drachenvaters\" nennt, sind im Umlauf. Ihr habt noch nie davon gehört, aber Ihr denkt, es könnte Euch bei Eurer Rache helfen. Einige Eurer Gelehrten suchen Informationen darüber, da Ihr noch nicht einmal wisst, was es ist."
+
+msgctxt "event.7.message"
+msgid "fnv:ae0521a5d6d10be0"
+msgstr "Die Gelehrten haben gute Neuigkeiten. Die Macht des Drachenvaters ist ein Kombinationsartefakt, das für seine Macht berühmt ist. Es kann die Fähigkeiten des Trägers steigern, alle Kreaturen werden friedlich und der Träger dieses Artefakts wird immun gegenüber Zaubersprüchen bis zur vierten Stufe. Ein solcher Gegenstand muss in Eurer Sammlung aufgenommen werden! Ihr sendet Eure Späher aus, um herauszufinden, wo man die benötigten Einzelteile finden kann."
+
+msgctxt "event.8.message"
+msgid "fnv:6e055032587cdf22"
+msgstr "Die Späher sind zurückgekehrt und nun wisst Ihr, wo sich vier Teile des Artefakts befinden. Die Drachenzahnkrone befindet sich in der Hütte einer weisen Frau namens Autena. Die Drachenzahnkette ist in Liladones Haus versteckt. Gwyad ist im Besitz des Ruhigen Auges des Drachen. Die Drachenweste gehört Igata. Die anderen Teile sind an verschiedenen Orten zerstreut, der exakte Ort ist noch unbekannt."
+
+msgctxt "event.9.message"
+msgid "fnv:2f2f2f3f4e5695ae"
+msgstr "Es wurde herausgefunden, wo sich die Knochenschienen befinden. Wenn Ihr zum Land der brennenden Lava geht und Euch hinter die Götze des Glücks stellt, werdet Ihr sie finden. Oder zumindest sagt man das so."
+
+msgctxt "event.10.message"
+msgid "fnv:66f1062524af0e1d"
+msgstr "Im Osten, zwischen den Ländern des Grases und des Schnees ist die Drachenrüstung versteckt. Gerüchten zufolge wird die Rüstung von grünen Drachen bewacht, aber andere behaupten, sie seien nur eine Illusion. Ihr wisst, dass es dumm wäre darauf zu vertrauen, dass die Drachen nur eine Illusion seien. Sendet also schwer bewaffnete Truppen aus, um die Rüstung zu holen."
+
+msgctxt "event.11.message"
+msgid "fnv:db3b12a86689e532"
+msgstr "In einem Land des Glücks und der vierblättrigen Kleeblätter liegt die Feuerzunge des roten Drachen. Ihr werdet die Monolithen verwenden müssen, um dorthin zu gelangen und Ihr müsst auf einen harten Kampf vorbereitet sein, sobald Ihr dort seid. Rote Drachen sind nicht dafür bekannt, ihre geerbten Artefakte einfach so abzugeben."
+
+msgctxt "event.12.message"
+msgid "fnv:f05fa330893d8a68"
+msgstr "Der Legende nach markiert die Gruft des Kriegers, die sich am südlichen Ende des Geländes befindet, das aus gehärteter Lava besteht, den Ort, an dem man die Richtung wechseln muss, um das Drachenschild zu finden. Wenn Ihr nach Süden reist, entlang der Küste, werdet Ihr das Artefakt finden. Bis jetzt hat es noch niemand gefunden, da es sonst keinen anderen Grund gibt, dorthin zu gehen."
+
+msgctxt "event.13.message"
+msgid "fnv:af39401f6c964e1d"
+msgstr "Die anderen Lords geben Euch die Schuld für den Ärger, den sie mit ihren Kindern haben. Diese verwöhnten Bälger gehen Euch nichts an und Ihr habt genug Probleme mit Eurem eigenen Kind. Genau dies ist der Grund, warum Ihr über dieses Land regieren solltet! Die anderen sind nicht kompetent genug, selber Verantwortung zu tragen."
+
+msgctxt "event.14.message"
+msgid "fnv:7f8cd4a405de0998"
+msgstr "Eure Tochter kam heute mit einem jungen Mann im Arm zu Euch. Sie hat diesen Rüpel geheiratet und ist auch schon schwanger. Scheinbar interessiert er sich kein bisschen für sie, sonst hätte er Euch nicht gesagt, dass sie lieber in Armut als getrennt leben würden. Da Ihr nicht wisst, was Ihr tun sollt, versteckt Ihr die Zwei in der Burg und hofft, dass die anderen Lords nichts von dieser Peinlichkeit erfahren werden."
+
+msgctxt "event.15.message"
+msgid "fnv:c65ca5a6789a0e05"
+msgstr "Euer Sohn kam heute mit einer jungen Frau im Arm zu Euch. Er hat diese Magd geheiratet und sie ist auch schon schwanger. Scheinbar interessiert sie sich kein bisschen für ihn, sonst hätte sie Euch nicht gesagt, dass sie lieber in Armut als getrennt leben würden. Da Ihr nicht wisst, was Ihr tun sollt, versteckt Ihr die Zwei in der Burg und hofft, dass die anderen Lords nichts von dieser Peinlichkeit erfahren werden."

@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "Wyspa Ognia"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Memphos i jego hordy umocniły się na jednej z wysp. Zniszcz go zanim zbierze siły i zacznie podbijać okolicę."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "W pobliskim kanionie mieszka kilku Aniołów, może nam pomogą? "
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Ojej... odciski kopyt w trawie. Wygląda na to że część tych bestii już tu jest."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Podchodzi do ciebie starzec i mówi że jest głodny. Dajesz mu trochę jedzenia, a on informuje cię, że w tym kanionie żyją Anioły które być może ci pomogą. "
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Atakuje cie Memphos i jego horda. Pokonaj go, a twoje ziemie będą bezpieczne!"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Na cześć zmarłym\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Anioły zdecydowały, że pomogą ci w walce."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Dookoła pełno jest śladów kopyt. Wygląda na to, że zwiadowcy wroga badają wybrzeże."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Elficcy  zwiadowcy informują cię, iż zebranie odpowiednich sił zajmie Memphosowi około czterech miesięcy. Musisz go pokonać zanim tego dokona."
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "Zbliża się Cień Diabła. Nie pozostało ci wiele czasu."

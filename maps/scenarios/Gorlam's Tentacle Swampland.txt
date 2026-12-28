@@ -1,0 +1,89 @@
+at 0 0x18f
+victory all_mines computers
+
+at 0 0x192
+loss last_day 84
+
+at 0 0x1ed
+rumours {
+    rumour "Resource Caches nearby." "Some of the swamp's former inhabitants might have hidden resources in shallow holes around the region."
+    rumour "Artifact buried." "A great artifact used in the Lizardman Wars is buried somewhere on one of the \"arms\" of the tentacles."
+}
+
+# monster at 21, 41, 0
+at 0 0x15c90
+monster 0 hostile
+    identifier 2625305218
+    message "The hounds seem to have a bed of sulfur nearby."
+    gives 10 sulfur
+
+# monster at 45, 25, 0
+at 0 0x15cf9
+monster 0 savage
+    identifier 2625305219
+    message "The Harpies were living on a nest made of gold."
+    gives 6 gold
+
+# event at 20, 8, 0
+at 0 0x16206
+event for all computers once
+    message "It looks like the old inhabitance left a small cache of resources buried in a shallow ditch, which you unearth quickly."
+    gives 7 wood, 5 mercury, 7 ore, 5 sulfur, 5 crystal, 5 gems
+
+# event at 39, 46, 0
+at 0 0x165f2
+event for all once
+    message "Pirates pop out of the sand, steal some of your gold and disappear into the water before anything can be done."
+    gives -5 crystal, -5 gems, -600 gold
+
+# event at 2, 29, 0
+at 0 0x17357
+event for all once
+    message "You notice a pair of half buried boots in the sand."
+    artifacts boots_of_speed
+
+# event at 61, 15, 0
+at 0 0x175f7
+event for all once
+    message "Under a loose pile of dirt you find a cache of resources!"
+    gives 7 wood, 5 mercury, 7 ore, 5 sulfur, 5 crystal, 5 gems
+
+# event at 25, 55, 0
+at 0 0x1788f
+event for all once
+    message "Buried in the sand next to a Gnoll's skeleton, you uncover a flail used by a chieftain in the last Lizardman War."
+    artifacts greater_gnolls_flail
+
+# event at 31, 29, 0
+at 0 0x186d0
+event for all once
+    message "You spot something sticking slightly out of the bottom of the rock."
+    artifacts crown_of_dragontooth
+
+# monster at 30, 29, 0
+at 0 0x18768
+monster 0 savage never_flees
+    identifier 2625305243
+    message "As the vampires attack it looks like they may be guarding something, but nothing is noticeably visible."
+
+# monster at 34, 20, 0
+at 0 0x1885d
+monster 5 savage never_flees never_grows
+    identifier 2625305244
+    message "One of the angels steps forward and warns, \"The forces of good guard this underground gate.  No one shall pass.\""
+
+at 0 0x19eef
+timed_events {
+    event "Scrounged resources." day 5 every 5 for all humans computers
+        gives 6 wood, 6 ore
+        message "Scrounging around the area, you find some wood and ore you can use."
+    event "Message from creditors." day 1 for all humans computers
+        message "If you cannot secure the resources in the area in three months, your creditors are going to force you out of your castle!"
+    event "Buy a piece of Gorlam's Swampland!" day 14 for all humans computers
+        message "You find a piece of parchment half buried in the swamp about a half-mile from your castle.  It reads, \"Why not buy a piece of property that you know will go up in value!  Gorlam will give you his own personal guarantee that the exciting flora and fauna will make the property values go up, and it's mostly safe for the kids too!\"\n\nBefore reading any further you crumple up and throw away the paper, which is promptly eaten by a giant tree toad."
+    event "Creditors want some collateral." day 21 every 6 for all humans
+        gives -3 wood, 1 mercury, -3 ore, 1 sulfur, 1 crystal, 1 gems, 1500 gold
+        message "Your creditors want some reassurances that they will get their resources.  You can do nothing but comply."
+    event "In-laws stop over for a visit." day 28 for all humans
+        message "The in-laws stop over for a holiday visit but quickly leave when the smell of putrid garbage and rotting carcasses wafts over the castle."
+}

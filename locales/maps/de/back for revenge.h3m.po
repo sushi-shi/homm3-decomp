@@ -1,0 +1,164 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bc4d72ea9713033"
+msgstr "Rache"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "Der Sage nach zogen vor Tausenden von Jahren die letzten Behemoths in die Berge, um sich dort vor Jägern und Fallenstellern zu verstecken.  Jetzt sind die Behemoths zurückgekehrt, um Rache zu nehmen. Die Dörfer, die sich um die Berge herum befinden, brauchen bei der Abwehr dieser Monster Eure Hilfe."
+
+#. same: the release has the same text
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "In einer Lichtung unweit der Söldnergilde stoßt ihr auf ein Skelett. In der Hand des Skeletts seht Ihr ein Zauberspruchbuch. Wissend, dass das Skelett das Buch nicht mehr braucht, nehmt Ihr es an Euch, obwohl Ihr Euch dabei irgendwie schuldig fühlt. "
+
+#. same: the release has the same text
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Wir haben von Eurem Vorhaben, die Monster zu verjagen, gehört und uns entschlossen uns Euch anzuschließen."
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Wir haben von Eurem Vorhaben, die Monster zu verjagen, gehört und uns entschlossen uns Euch anzuschließen."
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Wir haben von Eurem Vorhaben, die Monster zu verjagen, gehört und uns entschlossen uns Euch anzuschließen."
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Wir haben von Eurem Vorhaben, die Monster zu verjagen, gehört und uns entschlossen uns Euch anzuschließen."
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "Die Bewohner der Stadt sind von Eurer Herrschaft vollkommen begeistert. Sie haben beschlossen, Euch bei Eurer Aufgabe zu helfen."
+
+#. same: the release has the same text
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "Die Bewohner dieser Stadt sind froh, Euch als Herrscher zu haben und haben daher beschlossen, Euch bei Eurem Kampf gegen die Monster zu helfen."
+
+#. same: the release has the same text
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "Die Bewohner dieser Stadt sind sehr froh, Euch als Herrscher zu haben und haben daher beschlossen, Euch bei Eurem Kampf gegen die Monster zu helfen."
+
+#. same: the release has the same text
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr ""
+"Als Ihr Euch für den Angriff auf die vielen Monster vorbereitet, tritt ein Behemoth vor. Mit klarer, lauter Stimme sagt er: \"Wir werden schon viel zu lange gejagt. Seit Jahrhunderten zieht Ihr uns unsere Häute ab, um sie zu verkaufen. Das ist jetzt vorbei, denn heute werdet Ihr STERBEN. \"\n"
+"Mit diesen Worten stürmen die Behemoths vor."
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "Ihr lasst Eure Truppen unweit des Tors vor Euch rasten, damit sie vor dem bevorstehenden Kampf noch einmal Kräfte sammeln können. Als Ihr den Weinschlauch zum Mund führt, beginnt vor Euch die Luft zu flimmern. Mit unglaublicher Geschwindigkeit zieht Ihr das Schwert und führt einen Hieb gegen die Figur, aber Euer Schwert geht einfach durch das Bild hindurch. Es wird Euch klar, das es sich nur um eine Illusion handelt und Ihr wartet geduldig, dass sie wieder verschwindet. Aber ehe sie verschwindet, spricht sie folgende Worte: \"Seid gewarnt. Die ist kein Ort für die Lebenden. \" Genau so plötzlich wie es gekommen, verschwindet das Bild auch wieder."
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr ""
+"Ihr beeilt Euch, Eure Truppen vorwärts und durch das Tor zu führen. Die Schlacht verlief sehr zu unserem Vorteil. Glücklichweise gab es keine großen Verluste. Gerade als Ihr Euren Truppen sagt, dass es Zeit wird, abzurücken, flimmert die Luft vor Euch erneut. Es der Schädel, der Euch bereits einmal erschienen ist und erneut spricht er zu Euch. Wissend, dass Euch Illusionen nichts anhaben können, wartet Ihr darauf, dass er verschwindet.\n"
+"  \"Ich habe euch gewarnt, aber Ihr wolltet nicht hören. Jetzt werdet Ihr dafür bezahlen!\" \n"
+"Bevor Ihr Euch verseht, seid Ihr von Geisterdrachen umringt."
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "Während Ihr auf einer Straße steht, die vor wenigen Minuten noch vollkommen verlassen war, sehr Ihr Hunderte von Gremlins aus den Bäumen kommen, die gemeinsam \"Bleibt von unserer Burg fern\" rufen."
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "Gremlin-Übergang"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "Willkommen auf Crystal Isle. Genießt Euren Aufenthalt."
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "Während Ihr durch die Berge zieht, nehmt Ihr Euch einen Moment Zeit, Euch umzusehen. Überall liegen Knochen und halbgefressene... Dinge herum. Ihr kommt den Behemoths näher, das könnt Ihr fühlen."
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr "Als Ihr Euch dem letzten der Tore nähert, haltet Ihr an und hört etwas, das wie Donner klingt. Donner? An einem wolkenlosen Tag? Das macht keinen Sinn. Da Ihr wisst, dass Ihr nicht mehr umkehren könnt, zieht Ihr Eure Truppen zusammen und stoßt weiter zu Eurem Ziel vor."
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "Als Ihr den Kamm eines kleinen Hügels erreicht, wird der Donner lauter und lauter. Plötzlich erkennt Ihr die Wahrheit. Ihr hört keinen Donner, sondern das Brüllen von Hunderten und Aberhunderten Behemoths. Es scheint schwieriger zu werden, als Ihr erwartet habt."
+
+#. same: the release has the same text
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "Vor Tausenden von Jahren wurden die Behemoths ihrer Haut wegen gejagt. Ihre Haut war, und ist bis heute, sehr begehrt.  Die Menschen liebten die Behemoth-Häute so sehr, dass sie die Monster fast ausrotteten. Die verbleibenden Behemoths zogen in die Berge und wurden nie wieder gesehen. Die meisten Menschen glaubten in der Tat, dass die Behemoths ausgerottet wären - bis sie vor wenigen Tagen begannen, das Land um ihre Berge herum zu terrorisieren. Die Dorfbewohner benötigen Eure Hilfe beim Kampf gegen die Behemoths. Diese Hilfe muss binnen fünf Monaten eintreffen, ansonsten werden die Behemoths alle Dörfer in dieser Gegend zerstören."
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "Eure Steuereintreiber waren unterwegs und haben das Geld Eurem Schatz hinzugefügt."
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr ""
+"Kurz nach der Dämmerung brecht Ihr das Lager ab. Nicht lange nach Eurem Aufbruch hört Ihr einen Reiter kommen. Er prescht durch die Bäume, kommt direkt vor Euch zum stehen und überreicht Euch eine Nachricht. Ihr öffnet die Nachricht und lest: \"Es wurden zwei weitere Städte zerstört. Ihr müsst Euch beeilen und diese Behemoths finden, da sie dieses Land vernichten. Es kümmert mich nicht, wie Ihr es macht oder was Ihr dafür tun müsst, um sie zu erwischen. Sie sind klüger als sie aussehen: Nach jedem Angriff schicken wir einen Späher hinterher, der ihnen folgen soll, aber diese Späher landen immer in einer Sackgasse. Wir kämpfen gegen einen Gegner, den wir einfach nicht zu fassen kriegen. Bitte beeilt Euch!\" \n"
+"  Ihr schreibt hastig eine Antwort nieder und übergebt sie dem Boten. Ihr gebt einem Soldaten den Befehl, dem Boten ausgeruhte Pferde mitzugeben. Der Bote nimmt die Pferde und ist verschwunden."
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "Bis jetzt haben sich die Behemoths ruhig verhalten. Aber jetzt erreicht Euch die Kunde, dass die Angriffe der Behemoths häufiger werden und sie in schier unglaublichen Mengen aus den Bergen hervor kommen. Ungewiss, was der König in dieser Angelegenheit zu unternehmen wünscht, schickt ihr einige Boten aus, in der Hoffnung, von ihm eine Antwort zu bekommen."
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "Jetzt ist Euch alles klar. Der einzige Grund, warum die Behemoths den Spähern entkommen können, ist die Tatsache, dass sie durch Grenztore flüchten, die Eure Männer nicht passieren können. Endlich habt Ihr Anhaltspunkte. Um den König über die Neuigkeiten zu informieren, schreibt Ihr einen Brief mit dem als Inhalt, was Ihr bisher herausgefunden habt und schickt einen Boten los."

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "Verso la vittoria"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Sta per scoppiare una guerra fra due fazioni separate solamente da un passaggio fra le montagne, fortemente difeso."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Per 400 anni, le guardie di confine che separano il vostro regno dai territori a nord hanno impedito l'invasione da parte dei nemici. I vostri consiglieri ritengono però che la regione settentrionale si sia indebolita al punto da poter essere conquistata. Con un possente esercito, sia ben chiaro."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Organizzate il vostro esercito e, quando siete pronti, portate le guardie di confine alla vittoria. È giunta l'ora di eliminare, non di impedire, il pericolo di invasione."

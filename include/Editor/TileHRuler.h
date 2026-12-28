@@ -1,44 +1,32 @@
 // The map's horizontal tile ruler: the numbered tile columns above the map
-// edit window with the cursor's column highlighted. It is a child window
-// that paints through a back buffer bitmap in the system colours with the
-// default GUI font. It holds its height, the first visible tile, the tile
-// count, the highlighted tile (the tile count for none) and its text, the
-// zoom, the back buffer and the font.
+// edit window with the pointer's column highlighted. It holds the first
+// visible tile, the tile count, the highlighted tile (the tile count for
+// none) and the zoom.
 #ifndef HOMM3_EDITOR_TILEHRULER_H
 #define HOMM3_EDITOR_TILEHRULER_H
 
+#include "fixed_ints.h"
+#include "Dialogs/Canvas.h"
 #include "Editor/Tile.h"
 
-class TTileHRuler : public CWnd {
+class TTileHRuler : public dialogs::Canvas {
 public:
-    TTileHRuler(CWnd* pParent, unsigned int range, TZoom zoom);
-    ~TTileHRuler();
+    TTileHRuler(u32 range, TZoom zoom);
 
-    void move(const CPoint& pos, unsigned int width);
-    void setStartTile(int startTile);
-    void setZoom(TZoom zoom);
-    void setRange(unsigned int range);
-    void setHighlight(unsigned int tile);
-    unsigned int getHeight() const { return _m_height; }
+    void setStartTile(i32 startTile) { _m_startTileX = startTile; }
+    void setZoom(TZoom zoom) { _m_zoom = zoom; }
+    void setRange(u32 range);
+    void setHighlight(u32 tile);
+    // The height of a line of text.
+    static i32 getHeight() { return dialogs::kCellHeight; }
 
-protected:
-    afx_msg void OnWindowPosChanging(WINDOWPOS* lpwndpos);
-    afx_msg void OnPaint();
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-    DECLARE_MESSAGE_MAP()
+    void onPaint(dialogs::Drawing& drawing) override;
 
 private:
-    unsigned int _computeHighlightWidth(CDC* pDC);
-    int _computeHighlightPos(unsigned int width) const;
-
-    unsigned int _m_height;
-    unsigned int _m_startTileX;
-    unsigned int _m_range;
-    unsigned int _m_highlight;
-    CString _m_highlightText;
+    i32 _m_startTileX;
+    i32 _m_range;
+    i32 _m_highlight;
     TZoom _m_zoom;
-    CBitmap _m_backBuffer;
-    CFont _m_font;
 };
 
 #endif

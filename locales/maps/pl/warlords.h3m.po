@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Wojna!"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "Region, w którym spotykają się rzeki Stin i Devos zamieszkany jest przez ośmiu wiecznie szukających zwady Lordów. Nadszedł czas wojny."

@@ -3,12 +3,27 @@
 #ifndef HOMM3_EDITOR_PLAYER_H
 #define HOMM3_EDITOR_PLAYER_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 #include <bitset>
 
 enum TPlayer {
-    ePlayerNone = -1
+    ePlayerNone = NO_PLAYER,
+    ePlayerFirst = 0,
+    ePlayerLast = kNumPlayers - 1
 };
+
+// Map objects may be unowned. Only colours can index a player mask.
+// Check the signed owner byte before converting it to TPlayer.
+inline bool isPlayerColor(i32 player)
+{
+    return player >= ePlayerFirst && player <= ePlayerLast;
+}
+
+inline bool isPlayerOrNone(i32 player)
+{
+    return player == ePlayerNone || isPlayerColor(player);
+}
 
 // One bit per player.
 typedef std::bitset<kNumPlayers> TPlayerMask;

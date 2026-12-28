@@ -1,0 +1,86 @@
+at 0 0x135
+victory capture_town at 54, 51, 0 or_standard
+
+at 0 0x13b
+loss standard
+
+at 0 0x16c
+rumours {}
+
+# town at 80, 37, 0
+at 0 0x2f82a
+town_events {
+    event "Comp Bonus" day 5 every 5 for tan, green, orange, purple, teal, pink humans computers
+        gives 5 wood, 5 mercury, 5 ore, 5 sulfur, 5 crystal, 5 gems, 20 gold
+        message "Comp Bonus"
+}
+
+# sign at 55, 53, 0
+at 0 0x31206
+sign "Welcome to Middletown, Carpatha!  (Watch your head, town still under construction)."
+
+# event at 61, 98, 0
+at 0 0x32641
+event for all once
+    message "Guards at the door demand an entrance fee."
+    gives -10 gold
+
+# event at 26, 80, 0
+at 0 0x32ccc
+event for all once
+    message "A mass of pirates jump out from behind the trees, the nearest one shouts \"They're tryin' to take our lighthouse mates...arrrrr\".  As they attack, you notice some buried pirate treasure nearby."
+    guards 30 swordsman, 30 pikeman, 30 halberdier
+    gives 5 crystal, 7 gems, 12 gold
+    artifacts endless_bag_of_gold
+
+# Pandora's box at 80, 17, 0
+at 0 0x340b5
+box
+    message "A horde of gargoyles seems to be feasting on the remains of a pirate band."
+    guards 55 stone_gargoyle, 50 obsidian_gargoyle
+    morale 1
+    gives 6 mercury, 8 sulfur, 6 crystal, 7 gems, 15 gold
+    artifacts lions_shield_of_courage
+
+# event at 86, 16, 0
+at 0 0x3505b
+event for all once
+    message "Imps boil out of the ground and attack!"
+    guards 40 imp, 40 familiar
+    gives 10 gold
+
+# sign at 66, 27, 0
+at 0 0x35137
+sign "Carpathan Schools of War... students bring your ID's for a discount."
+
+# sign at 25, 50, 0
+at 0 0x351ab
+sign "Carpathan Universities, scholarships granted on a case by case basis."
+
+# sign at 3, 80, 0
+at 0 0x355ae
+sign "Tomb of Carpatha the First.  Do not disturb!"
+
+# sign at 58, 95, 0
+at 0 0x3710a
+sign "Welcome to Carpatha Stadium, home of the Carpathan Caterpillars."
+
+# sign at 76, 53, 1
+at 0 0x3792c
+sign "Carpathan Mines - East.  Hard hat required."
+
+# sign at 21, 54, 1
+at 0 0x3796b
+sign "Carpathan Mines - West.  Hard hat required."
+
+# artifact at 47, 57, 1
+at 0 0x379aa
+artifact
+    message "A group of wyverns seems to be nesting nearby, do you want to chance disturbing them by taking the artifact?"
+    guards 30 wyvern, 25 wyvern_monarch
+
+at 0 0x38b16
+timed_events {
+    event "Day 1 Event." day 1 for red, blue, orange, purple, teal, pink humans computers
+        message "Carpatha needs a strong hand to rule it.  Victory goes to the first leader to capture the town of Middletown."
+}

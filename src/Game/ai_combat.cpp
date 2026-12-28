@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -12,7 +11,7 @@
 #include "ai_player.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
-#include "events.h"
+#include "difficulty.h"
 #include "game.h"
 #include "hero.h"
 #include "misc.h"
@@ -20,52 +19,54 @@
 #include "terrain.h"
 #include "town.h"
 
-long type_monster_data::get_enchantment_value(type_spell_choice& choice, const hero* casting_hero, const hero* target_hero) const
+i32 type_monster_data::get_enchantment_value(type_spell_choice& choice, const hero* casting_hero, const hero* target_hero) const
 {
     if (total_value == 0)
         return 0;
-    long turns = choice.duration;
-    if (turns > 5)
-        turns = 5;
-    long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
+    const i32 roundsPerStack = 5;
+    i32 turns = choice.duration;
+    if (turns > roundsPerStack)
+        turns = roundsPerStack;
+    i32 spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
     float chance = get_spell_work_chance(choice.spell, type, casting_hero, target_hero);
-    return static_cast<long>(total_value * spellValue * turns * chance / 500.0);
+    return static_cast<i32>(total_value * spellValue * turns * chance
+        / (roundsPerStack * 100.0));
 }
 
 // Retail bug: old_hits multiplies by combat_value_per_hit. The
 // resulting per-hit value distorts the later estimates of damage and
 // resurrection.
-void type_monster_data::cast_enchantment(long spell_value, bool increase)
+void type_monster_data::cast_enchantment(i32 spell_value, bool increase)
 {
-    __int64 change;
+    i64 change;
     double old_hits = total_value * combat_value_per_hit;
     change = spell_value;
     change *= value;
     change /= total_value;
     if (increase) {
         total_value += spell_value;
-        value += static_cast<long>(change);
+        value += static_cast<i32>(change);
     } else {
         total_value -= spell_value;
-        value -= static_cast<long>(change);
+        value -= static_cast<i32>(change);
     }
     combat_value_per_hit = total_value / old_hits;
 }
 
-long type_monster_data::get_resurrection_value(type_spell_choice& choice, const hero* casting_hero) const
+i32 type_monster_data::get_resurrection_value(type_spell_choice& choice, const hero* casting_hero) const
 {
     if (original_number <= number)
         return 0;
     if (get_spell_work_chance(choice.spell, type, casting_hero, casting_hero) == 0.0)
         return 0;
-    long hitPoints = akSpellTraits[choice.spell].m_power_factor * choice.power
+    i32 hitPoints = akSpellTraits[choice.spell].m_power_factor * choice.power
                      + choice.get_mastery_value();
-    long hits;
-    long resurrected;
+    i32 hits;
+    i32 resurrected;
     if (casting_hero)
         hitPoints += casting_hero->GetHeroSpellBonus(
             choice.spell, akCreatureTypeTraits[type].level, hitPoints);
-    hits = static_cast<long>(hitPoints * combat_value_per_hit);
+    hits = static_cast<i32>(hitPoints * combat_value_per_hit);
     resurrected = hits / value;
     resurrected = min(resurrected, original_number - number);
     return resurrected * value;
@@ -75,17 +76,17 @@ void type_monster_data::cast_resurrection(
     type_spell_choice& choice,
     const hero* casting_hero)
 {
-    long resurrected = get_resurrection_value(choice, casting_hero)
+    i32 resurrected = get_resurrection_value(choice, casting_hero)
                        / value;
     number += resurrected;
     total_value += resurrected * value;
 }
 
-long type_monster_data::get_spell_damage(SpellID spell, const hero* casting_hero, const hero* target_hero, long damage) const
+i32 type_monster_data::get_spell_damage(SpellID spell, const hero* casting_hero, const hero* target_hero, i32 damage) const
 {
     if (total_value == 0)
         return 0;
-    damage = static_cast<long>(damage * get_spell_work_chance(spell, type, casting_hero, target_hero));
+    damage = static_cast<i32>(damage * get_spell_work_chance(spell, type, casting_hero, target_hero));
     if (damage == 0)
         return 0;
     damage = modify_spell_damage(damage, spell, type);
@@ -98,7 +99,7 @@ long type_monster_data::get_spell_damage(SpellID spell, const hero* casting_hero
     return min(damage, total_value);
 }
 
-long type_monster_data::take_damage(long damage)
+i32 type_monster_data::take_damage(i32 damage)
 {
     if (total_value < damage) {
         damage = total_value;
@@ -111,8 +112,6 @@ long type_monster_data::take_damage(long damage)
     return damage;
 }
 
-// Never read.
-// specialTerrain is initialized even though only the map cell's value is used.
 type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* new_army, double base_modifier, const hero* _enemy_hero, const town* enemy_town, NewmapCell* map_cell)
 {
     current_hero = const_cast<hero*>(new_hero);
@@ -133,35 +132,18 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
         && current_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = false;
 
-    TAdventureObjectType specialTerrain = NOTHING;
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (map_cell != NULL) {
-        specialTerrain = map_cell->get_special_terrain();
-        switch (specialTerrain) {
-        case MAGIC_PLAINS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
-            break;
-        case LUCID_POOLS:
-            m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
-            break;
-        case FIERY_FIELDS:
-            m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
-            break;
-        case ROCKLANDS:
-            m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
-            break;
-        case MAGIC_CLOUDS:
-            m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
-            break;
-        case CURSED_GROUND:
+        const TAdventureObjectType specialTerrain = map_cell->get_special_terrain();
+        if (specialTerrain == CURSED_GROUND) {
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
             // Earlier maps prohibit all spells on cursed ground.
             if (gpGame->iGameType < GAME_TYPE_SOD)
                 can_cast_spells = false;
-            break;
-        case GARRISON:
+        } else if (specialTerrain == GARRISON) {
             can_cast_spells = false;
-            break;
+        } else {
+            m_magicTerrain = NewmapCell::spellMasteryTerrain(specialTerrain);
         }
     }
 
@@ -177,17 +159,17 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
 void type_AI_combat_data::initialize_creatures(double base_modifier, const hero* enemy_hero)
 {
     double force_modifier = base_modifier;
-    long attack;
-    long defense;
+    i32 attack;
+    i32 defense;
     double archery_modifier;
-    long speed_bonus;
+    i32 speed_bonus;
     type_monster_data unit;
     double hit_points;
-    long speed;
-    long i;
+    i32 speed;
+    i32 i;
     TCreatureType creature;
     const TCreatureTypeTraits* traits;
-    unsigned int attributes;
+    u32 attributes;
 
     tactics_advantage = 0;
     if (current_hero)
@@ -235,7 +217,7 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
             unit.number = current_army->numTroops[i];
             unit.original_number = unit.number;
             unit.speed = speed;
-            unit.value = static_cast<long>(
+            unit.value = static_cast<i32>(
                 traits->baseFightValue * force_modifier
                 * sqrt(hit_points / traits->hitPoints));
             unit.total_value = unit.value * unit.number;
@@ -266,7 +248,9 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
 }
 
 // Knowing Earthquake removes both wall penalties. Ballistics reduces
-// only the delay for ground troops.
+// only the delay for ground troops. A Citadel absorbs the first level
+// of Ballistics and a Castle absorbs the first two before the speed
+// band drops below const_slow.
 void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
 {
     wall_archery_penalty = false;
@@ -274,15 +258,15 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
     if (enemy_town != NULL) {
         if (enemy_town->HasBuilding(CASTLE_FORT_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 4;
+            wall_speed_limit = const_slow;
         }
         if (enemy_town->HasBuilding(CASTLE_CITADEL_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 5;
+            wall_speed_limit = const_slow + 1;
         }
         if (enemy_town->HasBuilding(CASTLE_CASTLE_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 6;
+            wall_speed_limit = const_slow + 2;
         }
         if (current_hero) {
             if (current_hero->SpellIsAvailable(eSpellEarthquake)) {
@@ -307,13 +291,15 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
 // it joins in round 2.
 type_speed_catagory type_AI_combat_data::get_catagory(
     TCreatureType creature,
-    long speed) const
+    i32 speed) const
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[creature];
     if (traits->attributes & creatureShootingArmy)
         return const_ranged;
 
-    long tacticsDelay = 14 - 2 * tactics_advantage;
+    i32 tacticsDelay = COMBAT_GRID_LAST_PLAYABLE_COLUMN
+        - COMBAT_GRID_FIRST_PLAYABLE_COLUMN
+        - TACTICS_COLUMNS_PER_LEVEL * tactics_advantage;
     speed = (tacticsDelay + speed) / speed;
     if (speed > const_slow)
         speed = const_slow;
@@ -324,15 +310,15 @@ type_speed_catagory type_AI_combat_data::get_catagory(
 
 void type_AI_combat_data::adjust_army(bool dismiss_hero)
 {
-    short i;
+    i16 i;
     if (total_combat_value == 0) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->HeroLoses(current_hero, FIZZLE_SOUND_KILL_FADE);
+            gpAdvManager->HeroLoses(current_hero, advManager::FIZZLE_SOUND_KILL_FADE);
         return;
     }
-    for (i = static_cast<short>(creatures.size()); i-- > 0; ) {
+    for (i = static_cast<i16>(creatures.size()); i-- > 0; ) {
         type_monster_data unit = creatures[i];
         if (unit.index < 0)
             continue;
@@ -343,19 +329,19 @@ void type_AI_combat_data::adjust_army(bool dismiss_hero)
     }
 }
 
-long type_AI_combat_data::get_fastest_speed() const
+i32 type_AI_combat_data::get_fastest_speed() const
 {
-    long i;
-    long fastest = 0;
+    i32 i;
+    i32 fastest = 0;
     for (i = creatures.size(); i-- > 0; )
         if (creatures[i].number > 0)
             fastest = max(fastest, creatures[i].speed);
     return fastest;
 }
 
-long type_AI_combat_data::get_next_chain_lightning_target(long excluded, const type_AI_combat_data& defender, long start, long damage) const
+i32 type_AI_combat_data::get_next_chain_lightning_target(i32 excluded, const type_AI_combat_data& defender, i32 start, i32 damage) const
 {
-    long i = start;
+    i32 i = start;
     if (damage == 0)
         return -1;
     while (i-- > 0) {
@@ -367,24 +353,25 @@ long type_AI_combat_data::get_next_chain_lightning_target(long excluded, const t
     }
     if (i >= 0)
         return i;
-    for (i = start; (unsigned)++i < defender.creatures.size(); ) {
+    for (i = start; (u32)++i < defender.creatures.size(); ) {
         if (excluded & (1 << i))
             continue;
         if (defender.creatures[i].get_spell_damage(eSpellChainLightning, current_hero,
                                                   defender.current_hero, damage) > 0)
             break;
     }
-    if ((unsigned)i >= defender.creatures.size())
+    if ((u32)i >= defender.creatures.size())
         return -1;
     return i;
 }
 
-// Price up to three further strikes, halving damage on every jump.
-void type_AI_combat_data::get_chain_lightning_value(type_spell_choice& choice, const type_AI_combat_data& defender, long damage) const
+// Quick combat allows three jumps at every mastery, halving damage on
+// each jump. On the battlefield, Advanced and Expert add a fourth jump.
+void type_AI_combat_data::get_chain_lightning_value(type_spell_choice& choice, const type_AI_combat_data& defender, i32 damage) const
 {
-    long excluded = 1 << choice.target_hex;
-    long target = choice.target_hex;
-    for (long i = 0; i < 3; i++) {
+    i32 excluded = 1 << choice.target_hex;
+    i32 target = choice.target_hex;
+    for (i32 i = 0; i < 3; i++) {
         damage /= 2;
         target = get_next_chain_lightning_target(excluded, defender, target, damage);
         if (target < 0)
@@ -395,9 +382,9 @@ void type_AI_combat_data::get_chain_lightning_value(type_spell_choice& choice, c
     }
 }
 
-void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extra_targets) const
+void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_AI_combat_data& defender, i32 damage, i32 extra_targets) const
 {
-    unsigned i;
+    u32 i;
     // Area spells test adjacent army slots in order of increasing
     // creature value. For example, take four stacks A through D.
     //
@@ -407,10 +394,10 @@ void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_A
     //                        D  B  C  A
     //
     // Target 2 is C in slot 3. Its neighbors are D and B, in that order.
-    long target_index = defender.creatures[choice.target_hex].index;
+    i32 target_index = defender.creatures[choice.target_hex].index;
     for (i = 0; i < defender.creatures.size(); i++) {
         if (abs(target_index - defender.creatures[i].index) == 1) {
-            long value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
+            i32 value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
                                                                defender.current_hero, damage);
             if (value > 0) {
                 choice.value += value;
@@ -424,10 +411,10 @@ void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_A
 // The selected hex is an index in the sorted list of stacks.
 void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, const type_AI_combat_data& defender) const
 {
-    long damage = akSpellTraits[choice.spell].m_power_factor * choice.power
+    i32 damage = akSpellTraits[choice.spell].m_power_factor * choice.power
                   + choice.get_mastery_value();
-    for (long i = defender.creatures.size(); i-- > 0; ) {
-        long value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
+    for (i32 i = defender.creatures.size(); i-- > 0; ) {
+        i32 value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
                                                            defender.current_hero, damage);
         if (value > choice.value) {
             choice.target_hex = i;
@@ -447,16 +434,19 @@ void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, cons
         case eSpellFireblast:
             get_area_value(choice, defender, damage, 2);
             break;
+        default:
+            // Only the primary target contributes to the estimate.
+            break;
         }
     }
 }
 
-void type_AI_combat_data::cast_chain_lightning(type_spell_choice& choice, type_AI_combat_data& defender, long damage) const
+void type_AI_combat_data::cast_chain_lightning(type_spell_choice& choice, type_AI_combat_data& defender, i32 damage) const
 {
-    long excluded = 1 << choice.target_hex;
-    long target = choice.target_hex;
-    long value;
-    for (long i = 0; i < 3; i++) {
+    i32 excluded = 1 << choice.target_hex;
+    i32 target = choice.target_hex;
+    i32 value;
+    for (i32 i = 0; i < 3; i++) {
         damage /= 2;
         target = get_next_chain_lightning_target(
             excluded, defender, target, damage);
@@ -470,13 +460,13 @@ void type_AI_combat_data::cast_chain_lightning(type_spell_choice& choice, type_A
     }
 }
 
-void type_AI_combat_data::cast_area_effect(type_spell_choice& choice, type_AI_combat_data& defender, long damage, long extra_targets) const
+void type_AI_combat_data::cast_area_effect(type_spell_choice& choice, type_AI_combat_data& defender, i32 damage, i32 extra_targets) const
 {
-    unsigned i;
-    long target_index = defender.creatures[choice.target_hex].index;
+    u32 i;
+    i32 target_index = defender.creatures[choice.target_hex].index;
     for (i = 0; i < defender.creatures.size(); i++) {
         if (abs(target_index - defender.creatures[i].index) == 1) {
-            long value = defender.creatures[i].get_spell_damage(
+            i32 value = defender.creatures[i].get_spell_damage(
                 choice.spell, current_hero, defender.current_hero, damage);
             if (value > 0) {
                 value = defender.creatures[i].take_damage(value);
@@ -490,9 +480,9 @@ void type_AI_combat_data::cast_area_effect(type_spell_choice& choice, type_AI_co
 
 void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
-    long damage = akSpellTraits[choice.spell].m_power_factor * choice.power
+    i32 damage = akSpellTraits[choice.spell].m_power_factor * choice.power
                   + choice.get_mastery_value();
-    long value = defender.creatures[choice.target_hex].get_spell_damage(
+    i32 value = defender.creatures[choice.target_hex].get_spell_damage(
         choice.spell, current_hero, defender.current_hero, damage);
     value = defender.creatures[choice.target_hex].take_damage(value);
     defender.total_combat_value -= value;
@@ -508,23 +498,26 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
     case eSpellFireblast:
         cast_area_effect(choice, defender, damage, 2);
         break;
+    default:
+        // The primary target already took the full hit.
+        break;
     }
 }
 
 bool type_AI_combat_data::has_creature(TCreatureType creature) const
 {
-    for (long i = creatures.size(); i-- > 0; ) {
+    for (i32 i = creatures.size(); i-- > 0; ) {
         if (creatures[i].type == creature && creatures[i].number > 0)
             return true;
     }
     return false;
 }
 
-long type_AI_combat_data::get_mass_damage_value(type_spell_choice& choice, const hero* casting_hero) const
+i32 type_AI_combat_data::get_mass_damage_value(type_spell_choice& choice, const hero* casting_hero) const
 {
-    long i;
-    long damage;
-    long value = 0;
+    i32 i;
+    i32 damage;
+    i32 value = 0;
     damage = akSpellTraits[choice.spell].m_power_factor * choice.power
              + choice.get_mastery_value();
     for (i = creatures.size(); i-- > 0; )
@@ -538,8 +531,8 @@ void type_AI_combat_data::get_mass_damage_value(
     type_spell_choice& choice,
     type_AI_combat_data& defender) const
 {
-    long ownDamage = get_mass_damage_value(choice, current_hero);
-    long defenderDamage = defender.get_mass_damage_value(choice, current_hero);
+    i32 ownDamage = get_mass_damage_value(choice, current_hero);
+    i32 defenderDamage = defender.get_mass_damage_value(choice, current_hero);
     if (ownDamage >= total_combat_value || ownDamage >= defenderDamage)
         return;
     choice.value = defenderDamage - ownDamage;
@@ -551,9 +544,9 @@ void type_AI_combat_data::cast_mass_damage_spell(
     type_spell_choice& choice,
     const hero* casting_hero)
 {
-    long i;
-    long damage;
-    long value = 0;
+    i32 i;
+    i32 damage;
+    i32 value = 0;
     damage = akSpellTraits[choice.spell].m_power_factor * choice.power
              + choice.get_mastery_value();
     for (i = creatures.size(); i-- > 0; ) {
@@ -566,8 +559,8 @@ void type_AI_combat_data::cast_mass_damage_spell(
 
 void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const hero* casting_hero) const
 {
-    long value;
-    long i;
+    i32 value;
+    i32 i;
     bool mass = !SpellTargetsASingleArmy(choice.spell, choice.mastery);
     for (i = creatures.size(); i-- > 0; ) {
         value = creatures[i].get_enchantment_value(choice, casting_hero, current_hero);
@@ -580,8 +573,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither pass uses.
 void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
     if (!defender.can_cast_spells) {
@@ -596,7 +587,6 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             return;
     }
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         get_enchantment_value(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
@@ -616,25 +606,26 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
 
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero* casting_hero, bool increase)
 {
-    long value;
+    // Retail bug: this changes the values of the stacks but not their
+    // total. After a curse all stacks can die while some of the total is
+    // left. An attacker then wins the calculated battle although its whole
+    // army is lost. A beaten defending hero stays on the map without one.
+    i32 value;
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         value = creatures[choice.target_hex].get_enchantment_value(choice, casting_hero, current_hero);
         creatures[choice.target_hex].cast_enchantment(value, increase);
         return;
     }
-    for (long i = creatures.size(); i-- > 0; ) {
+    for (i32 i = creatures.size(); i-- > 0; ) {
         value = creatures[i].get_enchantment_value(choice, casting_hero, current_hero);
         if (value > 0)
             creatures[i].cast_enchantment(value, increase);
     }
 }
 
-// Never read.
-// Dispel initializes a local value that neither side uses.
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
     if (choice.spell == eSpellDispel) {
-        long dispelValue = 0;
         if (choice.mastery < eMasteryExpert) {
             if (choice.target_hex < 0) {
                 if (choice.second_target_hex < 0)
@@ -659,40 +650,22 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
 // no value to Hypnotize or the elemental summoning spells.
 void type_AI_combat_data::get_summoning_value(type_spell_choice& choice) const
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
-        for (long i = creatures.size(); i-- > 0; ) {
-            long value = creatures[i].get_resurrection_value(choice, current_hero);
-            if (value > choice.value) {
-                choice.value = value;
-                choice.target_hex = i;
-            }
+    if (choice.spell != eSpellResurrection && choice.spell != eSpellAnimateDead)
+        return;
+
+    for (i32 i = creatures.size(); i-- > 0; ) {
+        i32 value = creatures[i].get_resurrection_value(choice, current_hero);
+        if (value > choice.value) {
+            choice.value = value;
+            choice.target_hex = i;
         }
-        break;
     }
 }
 
 void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
 {
-    switch (choice.spell) {
-    case eSpellHypnotize:
-    case eSpellSummonFireElemental:
-    case eSpellSummonEarthElemental:
-    case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        break;
-    case eSpellResurrection:
-    case eSpellAnimateDead:
+    if (choice.spell == eSpellResurrection || choice.spell == eSpellAnimateDead)
         creatures[choice.target_hex].cast_resurrection(choice, current_hero);
-        break;
-    }
 }
 
 // The Recanter's Cloak on either side bars spells above level two.
@@ -706,10 +679,10 @@ void type_AI_combat_data::cast_spell(
         return;
 
     type_spell_choice best_choice;
-    long spell_power;
-    long spell_duration;
-    long manaCost;
-    long bestManaCost;
+    i32 spell_power;
+    i32 spell_duration;
+    i32 manaCost;
+    i32 bestManaCost;
     bool recantersCloak = false;
     TSkillMastery mastery;
 
@@ -727,10 +700,11 @@ void type_AI_combat_data::cast_spell(
         if (!current_hero->SpellIsAvailable(spell))
             continue;
 
-        if (akSpellTraits[spell].m_level > 1
+        if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_ON_CURSED_GROUND
             && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
             continue;
-        if (akSpellTraits[spell].m_level > 2 && recantersCloak)
+        if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK
+            && recantersCloak)
             continue;
 
         mastery = current_hero->get_spell_level(spell, m_magicTerrain);
@@ -770,7 +744,7 @@ void type_AI_combat_data::cast_spell(
 
     mana -= bestManaCost;
     if (defender.current_hero && defender.has_creature(eCreatureFamiliar))
-        defender.mana += bestManaCost / 5;
+        defender.mana += bestManaCost / FAMILIAR_MANA_DIVISOR;
 
     switch (akSpellTraits[best_choice.spell].m_flags
             & SPELL_FLAG_AI_CLASS_MASK) {
@@ -809,10 +783,10 @@ void type_AI_combat_data::cast_spells(
 
 // Never called. This helper spends damage on one speed band. The simulation
 // distributes damage across a range with inflict_melee_damage.
-long type_AI_combat_data::inflict_catagory_damage(long damage,
+i32 type_AI_combat_data::inflict_catagory_damage(i32 damage,
                                                type_speed_catagory catagory)
 {
-    for (unsigned i = 0; i < creatures.size(); i++) {
+    for (u32 i = 0; i < creatures.size(); i++) {
         if (creatures[i].catagory == catagory) {
             damage -= creatures[i].take_damage(damage);
             if (damage == 0)
@@ -825,19 +799,19 @@ long type_AI_combat_data::inflict_catagory_damage(long damage,
 // Each stack takes its share of the remaining damage. Three stacks
 // of equal value split 10 points as 10 / 3 = 3, then 7 / 2 = 3,
 // leaving 4 for the last stack.
-long type_AI_combat_data::inflict_melee_damage(long damage, long start, long speed_limit)
+i32 type_AI_combat_data::inflict_melee_damage(i32 damage, i32 start, i32 speed_limit)
 {
-    unsigned i;
-    long sum = 0;
-    long share;
+    u32 i;
+    i32 sum = 0;
+    i32 share;
     for (i = 0; i < creatures.size(); i++)
         if (creatures[i].catagory >= start && creatures[i].catagory <= speed_limit)
             sum += creatures[i].total_value;
     for (i = 0; i < creatures.size(); i++) {
         if (creatures[i].catagory >= start && creatures[i].catagory <= speed_limit
             && creatures[i].total_value > 0) {
-            share = static_cast<long>(static_cast<double>(damage)
-                                      * creatures[i].total_value / sum);
+            share = static_cast<i32>(static_cast<double>(damage)
+                                     * creatures[i].total_value / sum);
             sum -= creatures[i].total_value;
             damage -= creatures[i].take_damage(share);
             if (damage <= 0 || sum <= 0)
@@ -850,13 +824,13 @@ long type_AI_combat_data::inflict_melee_damage(long damage, long start, long spe
 void type_AI_combat_data::kill()
 {
     total_combat_value = 0;
-    for (long i = creatures.size(); i-- > 0; ) {
+    for (i32 i = creatures.size(); i-- > 0; ) {
         creatures[i].number = 0;
         creatures[i].total_value = 0;
     }
 }
 
-void type_AI_combat_data::inflict_damage(long damage, long blocker_speed)
+void type_AI_combat_data::inflict_damage(i32 damage, i32 blocker_speed)
 {
     total_combat_value -= damage;
     if (total_combat_value <= 0) {
@@ -869,28 +843,28 @@ void type_AI_combat_data::inflict_damage(long damage, long blocker_speed)
     inflict_melee_damage(damage, const_ranged, const_slow);
 }
 
-long type_AI_combat_data::get_attack(type_speed_catagory speed_limit, bool shooters_blocked) const
+i32 type_AI_combat_data::get_attack(type_speed_catagory speed_limit, bool shooters_blocked) const
 {
-    long value = 0;
-    for (long i = creatures.size(); i-- > 0; ) {
+    i32 value = 0;
+    for (i32 i = creatures.size(); i-- > 0; ) {
         const type_monster_data& monster = creatures[i];
         if (monster.catagory <= speed_limit) {
             if (!shooters_blocked && monster.catagory == const_ranged)
-                value = static_cast<long>(value + monster.number * monster.value
-                                          * monster.ranged_modifier);
+                value = static_cast<i32>(value + monster.number * monster.value
+                                         * monster.ranged_modifier);
             else
-                value = static_cast<long>(value + monster.number * monster.value
-                                          * monster.melee_modifier);
+                value = static_cast<i32>(value + monster.number * monster.value
+                                         * monster.melee_modifier);
         }
     }
     return value;
 }
 
-long type_AI_combat_data::get_final_melee_value() const
+i32 type_AI_combat_data::get_final_melee_value() const
 {
-    long value = 0;
-    for (long i = creatures.size(); i-- > 0; )
-        value = static_cast<long>(value + creatures[i].total_value * creatures[i].final_melee_modifier);
+    i32 value = 0;
+    for (i32 i = creatures.size(); i-- > 0; )
+        value = static_cast<i32>(value + creatures[i].total_value * creatures[i].final_melee_modifier);
     return value;
 }
 
@@ -898,8 +872,8 @@ long type_AI_combat_data::get_final_melee_value() const
 void type_AI_combat_data::do_ranged_combat(
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(const_ranged, false);
-    long theirAttack = defender.get_attack(const_ranged, false);
+    i32 ourAttack = get_attack(const_ranged, false);
+    i32 theirAttack = defender.get_attack(const_ranged, false);
     inflict_damage(theirAttack, 0);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -908,8 +882,8 @@ void type_AI_combat_data::do_melee_combat(
     type_speed_catagory attacker_speed,
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(attacker_speed, false);
-    long theirAttack = defender.get_attack(const_slow, true);
+    i32 ourAttack = get_attack(attacker_speed, false);
+    i32 theirAttack = defender.get_attack(const_slow, true);
     inflict_damage(theirAttack, attacker_speed);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -917,8 +891,8 @@ void type_AI_combat_data::do_melee_combat(
 void type_AI_combat_data::do_melee_combat(
     type_AI_combat_data& defender)
 {
-    long ourAttack = get_attack(const_slow, true);
-    long theirAttack = defender.get_attack(const_slow, true);
+    i32 ourAttack = get_attack(const_slow, true);
+    i32 theirAttack = defender.get_attack(const_slow, true);
     inflict_damage(theirAttack, 0);
     defender.inflict_damage(ourAttack, 0);
 }
@@ -949,11 +923,11 @@ void type_AI_combat_data::do_general_melee(type_AI_combat_data& defender)
     if (attacker > target) {
         defender.kill();
         ratio = target / attacker + 0.05;
-        inflict_damage(static_cast<long>(target * ratio), 0);
+        inflict_damage(static_cast<i32>(target * ratio), 0);
     } else {
         kill();
         ratio = attacker / target + 0.05;
-        defender.inflict_damage(static_cast<long>(attacker * ratio), 0);
+        defender.inflict_damage(static_cast<i32>(attacker * ratio), 0);
     }
 }
 
@@ -961,12 +935,12 @@ bool type_AI_combat_data::choose_melee(
     const type_AI_combat_data& enemy,
     type_speed_catagory current_round) const
 {
-    short bestRound;
-    long value;
-    long best_value;
-    long meleeRound;
-    long round;
-    long index;
+    i16 bestRound;
+    i32 value;
+    i32 best_value;
+    i32 meleeRound;
+    i32 round;
+    i32 index;
     for (index = creatures.size(); index-- > 0; ) {
         if (creatures[index].catagory <= current_round
             && creatures[index].catagory != const_ranged
@@ -1017,7 +991,7 @@ bool type_AI_combat_data::choose_melee(
             value = -local_enemy.get_total();
         if (meleeRound == const_slow || best_value < value) {
             best_value = value;
-            bestRound = static_cast<short>(meleeRound);
+            bestRound = static_cast<i16>(meleeRound);
         }
     }
     return bestRound == current_round;
@@ -1025,7 +999,7 @@ bool type_AI_combat_data::choose_melee(
 
 void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
 {
-    for (long round = const_very_fast;
+    for (i32 round = const_very_fast;
          round < const_slow && total_combat_value > 0 && defender.get_total() > 0;
          round++) {
         bool weMelee = choose_melee(
@@ -1053,17 +1027,21 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
 // Eagle Eye learns the first eligible combat spell available to the loser.
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] > 0
-        && winner->IsWieldingArtifact(eArtifactSpellbook)) {
-        for (short spell = 0; spell < kNumSpells; ++spell) {
-            if (loser->SpellIsAvailable(spell)
-                && !winner->SpellIsAvailable(spell)
-                && winner->SSLevel[eSecSkillEagleEye] + 1 >= akSpellTraits[spell].m_level
-                && (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT)
-                && akSpellTraits[spell].m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
-                winner->AddSpell(spell);
-                return;
-            }
+    if (winner->SSLevel[eSecSkillEagleEye] <= eMasteryNone
+        || !winner->IsWieldingArtifact(eArtifactSpellbook))
+        return;
+
+    for (i16 spell = 0; spell < kNumSpells; ++spell) {
+        if (!loser->SpellIsAvailable(spell) || winner->SpellIsAvailable(spell))
+            continue;
+
+        const TSpellTraits& traits = akSpellTraits[spell];
+        if (winner->SSLevel[eSecSkillEagleEye] + 1 >= traits.m_level
+            && (traits.m_flags & SPELL_FLAG_COMBAT)
+            && traits.m_level <= winner->SSLevel[eSecSkillWisdom]
+                + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
+            winner->AddSpell(spell);
+            return;
         }
     }
 }
@@ -1074,24 +1052,31 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
     if (factor > 0.0f) {
         factor += 0.02f;
         TCreatureType skeleton = const_cast<hero*>(current_hero)->getNecromancyCreature();
-        long skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
-        long total = 0;
-        for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            long count = deadArmy->numTroops[i];
+        i32 skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
+        i32 total = 0;
+        for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+#if HOMM3_FIX_BUGS
+            if (deadArmy->armies[i] == eCreatureNone)
+                continue;
+#endif
+            i32 count = deadArmy->numTroops[i];
             // Retail bug: Even an empty slot reads the hit points at index -1
             // before the zero troop count cancels its contribution.
-            long hitPoints = akCreatureTypeTraits[deadArmy->armies[i]].hitPoints;
+            i32 hitPoints = akCreatureTypeTraits[deadArmy->armies[i]].hitPoints;
             if (hitPoints > skeletonHitPoints)
                 hitPoints = skeletonHitPoints;
-            long deadHitPoints = hitPoints * count;
-            long raised = static_cast<long>(deadHitPoints * factor / skeletonHitPoints);
+            i32 deadHitPoints = hitPoints * count;
+            i32 raised = static_cast<i32>(deadHitPoints * factor / skeletonHitPoints);
             if (raised > count)
                 raised = count;
             total += raised;
         }
         if (total < 1)
             total = 1;
-        destination.Add(skeleton, total, -1);
+        // Retail bug: a played battle raises fewer of the upgraded creature
+        // if the basic one finds no slot. Here all of the raised undead are
+        // lost.
+        destination.Add(skeleton, total);
     }
 }
 
@@ -1104,13 +1089,13 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     defeatedHero = defender.get_hero();
 
     if (current_hero)
-        current_hero->mana = static_cast<short>(mana);
+        current_hero->mana = static_cast<i16>(mana);
     if (defeatedHero)
-        defeatedHero->mana = static_cast<short>(defender.mana);
+        defeatedHero->mana = static_cast<i16>(defender.mana);
 
     if (total_combat_value > 0) {
         if (current_hero) {
-            int experience;
+            i32 experience;
             if (defeatedHero && Random(0, 100) < 60)
                 retreated = true;
             if (retreated)
@@ -1119,9 +1104,9 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
             else
                 experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, defeatedHero);
-            experience = static_cast<int>(
-                experience * current_hero->GetExperienceBonusFactor());
-            current_hero->GiveExperience(experience, 1, true);
+            experience = static_cast<i32>(
+                static_cast<float>(experience) * current_hero->GetExperienceBonusFactor());
+            current_hero->GiveExperience(experience);
 
             if (defeatedHero)
                 defeatedHero->remove_artifact(eArtifactHolyGrail);
@@ -1186,18 +1171,18 @@ void AI_auto_combat(hero* attacking_hero, hero* defending_hero, armyGroup& attac
     attacker.simulate_combat(defender);
     attacker.adjust_army(false);
     defender.adjust_army(false);
-    attacking_hero->mana = static_cast<short>(attacker.get_mana());
+    attacking_hero->mana = static_cast<i16>(attacker.get_mana());
     if (defending_hero)
-        defending_hero->mana = static_cast<short>(defender.get_mana());
+        defending_hero->mana = static_cast<i16>(defender.get_mana());
 }
 
-long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
-                        const armyGroup& defending_army,
-                        const town* defending_town, NewmapCell* cell)
+i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
+                       const armyGroup& defending_army,
+                       const town* defending_town, NewmapCell* cell)
 {
     // When a human is involved, difficulty sets the strength the AI
     // assumes for the defending side. Otherwise it assumes 125%.
-    static double defense_estimates[5] = {
+    static double defense_estimates[GAME_DIFFICULTY_COUNT] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
     armyGroup local_army = attacking_hero->heroArmy;
@@ -1226,20 +1211,20 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
                                  defending_hero, defending_town, cell);
     type_AI_combat_data defender(defending_hero, &local_defender,
                                  defender_luck, attacking_hero, NULL, cell);
-    long value;
-    long experience;
-    long originalValue;
-    long armyLoss;
+    i32 value;
+    i32 experience;
+    i32 originalValue;
+    i32 armyLoss;
     attacker.simulate_combat(defender);
     if (attacker.get_total() == 0)
-        return -1000000000;
+        return AI_DEFEAT_VALUE;
 
     attacker.adjust_army(true);
-    experience = static_cast<long>(
-        gpGame->ExperienceValueOfStack(&defending_army, NULL)
+    experience = static_cast<i32>(
+        static_cast<float>(gpGame->ExperienceValueOfStack(&defending_army, NULL))
         * attacking_hero->GetExperienceBonusFactor());
-    value = static_cast<long>(
-        experience * value_of_experience(attacking_hero, local_army));
+    value = static_cast<i32>(
+        static_cast<float>(experience) * value_of_experience(attacking_hero, local_army));
 
     create_skeletons(attacking_hero, &defending_army, local_army);
     originalValue = attacking_hero->heroArmy.get_AI_value();
@@ -1249,12 +1234,12 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         value = 0;
 
     if (defending_hero || defending_town) {
-        short defenderPlayer = -1;
+        i16 defenderPlayer = NO_PLAYER;
         if (defending_hero)
             defenderPlayer = defending_hero->playerOwner;
         if (defending_town)
             defenderPlayer = defending_town->playerOwner;
-        value = static_cast<long>(
+        value = static_cast<i32>(
             value + defending_army.get_AI_value()
                     * type_AI_player::get_attack_bonus(defenderPlayer));
     }
@@ -1265,10 +1250,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
             && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
             && gpGame->sMapHeader.m_victoryCondition
                 .applies_to_player(giCurPlayer))
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
         if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
             && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
-            value += 5000000;
+            value += AI_OBJECTIVE_VALUE;
     }
     return value;
 }
@@ -1276,22 +1261,22 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 // Never called.
 // Estimate a fight with one stack. The active callers build the defending
 // army themselves and pass it to the full evaluator.
-long AI_value_of_combat(const hero* attacking_hero, TCreatureType type, long size,
+i32 AI_value_of_combat(const hero* attacking_hero, TCreatureType type, i32 size,
                      NewmapCell* cell)
 {
     armyGroup monsters(type, size);
     return AI_value_of_combat(attacking_hero, NULL, monsters, NULL, cell);
 }
 
-long AI_approximate_strength(const hero* current_hero)
+i32 AI_approximate_strength(const hero* current_hero)
 {
     return AI_approximate_strength(current_hero, current_hero->heroArmy);
 }
 
-long AI_approximate_strength(const hero* current_hero, const armyGroup& current_army)
+i32 AI_approximate_strength(const hero* current_hero, const armyGroup& current_army)
 {
-    long value = current_army.get_AI_value();
+    i32 value = current_army.get_AI_value();
     if (current_hero != NULL)
-        value = static_cast<long>(value * current_hero->get_combat_value_modifier());
+        value = static_cast<i32>(value * current_hero->get_combat_value_modifier());
     return value;
 }

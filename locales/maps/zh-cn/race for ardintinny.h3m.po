@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "争夺阿第尼城"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "你和其他四个国王都垂涎米德隆海湾，那是一个富饶的贸易港口。在六个月之内你要赶在你的对手之前取得对阿第尼城的控制权，那个城镇控制着米德隆海湾。"
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "有二个入口通往地下城。"
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "那座仅由一块巨石连接的岛屿是通往阿第尼之路。"
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "路的尽头"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "你为一位快要冻僵老妇人提供了温暖，她祝愿你在下一场战斗中有好运。"
+
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr "马斯隆"
+
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr "文森"
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "小心四周的情况。"
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "离家太远了，你的士兵都很思念他们的家人。"
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "一队强盗从你那里偷盗到金子和宝石后慌不择路地冲了出去！"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "你太不幸了！"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "你的部队通过一个古老的坟场，马儿一阵慌乱，而骑兵的士气下降了。"
+
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr "塞拉尼"
+
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr "峻塔"
+
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr "阿伯沃斯"
+
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr "阿第尼城"
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "小心前面的岩石！"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "你看到前面有一个令人惊奇的圆形宝石。它强烈的光芒足以使你感到震惊。不幸的是有五个大天使守护着它，他们正用它做游戏。你想和他们战斗以得到宝石吗？"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "你的主人经常说：“去不知名的地方旅行前，最明智的做法是作好长期作战的准备。”通过亲身经历你已经体会到他说的是对的。为了以防万一，你最好再次检阅你的军队。"
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "你的主人经常说：“去不知名的地方旅行要做好充分的准备。”他的那个习惯是很正确的。请再次检查一下你的军队是否准备充分。"
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "你的老主人习惯说：“出去旅行最好的做法是带一支充分准备的部队。如果由于缺乏远见而打了败仗是不能原谅的。”明智的做法是听她的话，再重新检查一下你的军队。"
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "在日常生活中你的父亲说过“去不知名的地方要做好准备。”他之所以健康长寿，是因为他有应付意外事变的准备。现在再也听不到这些经验之谈了。"
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "你的主人经常说：“到不知名的地方去，最明智的做法是作好长期作战的准备。”通过亲身经历你已经体会到他说的是对的。为了以防万一，你最好再次检查你的军队。"
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "你的军队怀念阳光。他们怕自己再也不能回到地面上。"
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "你的军队怀念有阳光的日子。他们正在失去斗志。"
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "起义的平民控制了阿第尼，绞死了苏密思国王。他们控制了米德隆海湾进出的财富，宣布成为独立的国家。马多国王颁布命令谁能收复那里谁就为那里的领主。"
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "为了抢先赶到阿第尼，你和其他四个国王正进行着激烈的战斗。情报显示，阿第尼被许多长满森林的大山脉围绕着。"
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "你的参谋建议你迅速勘探你的国土。近来的起义已经严重破坏了生产。你应当派一些人去监督农民努力工作。你还要安排新兵补充远征阿第尼的军队。"
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "有消息说盗贼四处横行。当你离开宫殿时这些人变得胆大妄为，竟敢进犯你的领地。简直太无理了！"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "你赶快派遣侦探去打听更多关于这些独块巨石的消息。你或许需要一个处女、一头小牛或其他意想不到的事物，所以应该多准备一些资源。"
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "你派遣舰队去探测周围的海岸，因为有可能在那里发现财宝。你不禁想象装满金子的船出现在眼前，于是立刻命令建造六条新船。"
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "一条船摇摇晃晃地开进港湾，损坏严重，表面饱受风吹雨打。船员报告有一个奇异的漩涡把他们逼进了米德隆港。不巧的是没有一个地方可以让他们登陆。"
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "你的侦探还没有返回，从巨石回来本不该花这么长的时间。他们要做的事只不过是去打探一下通过巨石运送军队需要准备一些什么东西。他们现在会在哪儿呢？"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "那些侦探早就应该来了..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "你的船又一次遭到恶运而返回了码头。这只船装满了珍贵的水晶。它总算通过暗礁返回了。它找到了西北方的一个小岛，那里有丰富的水晶。但他们并没有和当地居民多接触。"
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "这些天你简直夜不能寐，因为侦探还是没有消息。"
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "一个侦探终于回来了。不幸的是他损失了大部份人手，以及所有的钱财。“我们到了许多其他地方，但是从来没有到过阿第尼。我们能回家完全是运气。”看来这不是你所希望得到的好消息。"
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "终于又有一个侦探返回，看来也是最后一个了。他终于找到了阿第尼！因为运气好，他单独一个人到达了通往阿第尼的中心岛屿。看来，这条道路充满艰险。"

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "Povstání "
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "Rolníci se bouří zrovna ve chvíli, kdy je potřebuješ do svého vojska. Tvá jediná naděje spočívá v nalezení Grálu."
+
+#. same: the release has the same text
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr ""
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "Obyvatelstvo města je nespokojené tvým zřejmým nedostatkem vůdcovství. Musíš proto věnovat hodně času a prostředků na uklidnění bouřících se obyvatel."
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "Tato bezútěšná pustina je domovem barbarských hord. Kolem vidíš jako varování zbytky těch, kteří se pokoušeli podrobit si toto království."
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "Ty i tvoji dva sousedi se připravujete na nastávající válku. Ale lid všech tří národů se začíná bouřit. Přeje si pouze pokojný život v míru, harmonii a lásce. Chtějí v povstání pokračovat, dokud se všechny země nespojí pod jednou vlajkou."
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "Město Pleasanton leží na spojnici těchto tří národů. Ty jsi však přesvědčen, že existuje pouze jediná cesta, jak spojit všechny národy - vybudovat v tomto městě svatostánek Grálu."
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "Přirozeně je tu problém - musíš najít Grál dřív než tvoji protivníci. Najdi Grál jako první a doprav ho do města Pleasanton. Potom lidé všech tří národů budou po generace uctívat tvoje jméno."

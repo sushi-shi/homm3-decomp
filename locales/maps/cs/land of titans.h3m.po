@@ -1,0 +1,102 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: land of titans.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:38181ca5b95a7ba0"
+msgstr "Země Titánů "
+
+msgctxt "map.description"
+msgid "fnv:b3e0f2d77cf0a2d9"
+msgstr "Král Titánů vydal prohlášení: Kdo ho porazí do 4 měsíců, stane se vládcem celé země. Přijmeš jeho výzvu a dokážeš ho porazit ve stanoveném limitu?"
+
+msgctxt "rumour.1"
+msgid "fnv:7f896cb84a154d4b"
+msgstr "Někde v zemi Titánů se nachází všechny artefakty tvořící Sochu legionáře."
+
+msgctxt "rumour.2"
+msgid "fnv:2c40db1a8f63ea30"
+msgstr "Král Titánů se už dlouho nevzdálil ze svého domova."
+
+msgctxt "object.2.76.0.seer.proposal"
+msgid "fnv:281d733313b446cc"
+msgstr "V chatě tě přivítal vůdce skupiny titánů. Pak usedl na židli a začal si stěžovat: \"Byla nám ukradena naše rodinná památka, Meč titánů. Pokud nám ji přineseš zpět, přidáme se k tobě a pomůžeme ti porazit krále, který nám odmítl pomoci. Už bychom to udělali sami, ale král nám zabránil dostat se odtud. Pomoz nám!\""
+
+msgctxt "object.2.76.0.seer.completion"
+msgid "fnv:841df2ad5912806d"
+msgstr "Děkujeme ti, žes nám donesl zpět rodinnou památku. Jak jsme slíbili, pomůžeme ti v boji proti našemu nespravedlivému králi."
+
+msgctxt "object.65.44.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Zde je Země Titánů. Vstup pouze pro vyvolené. Ostatní ať se připraví na smrt!"
+
+msgctxt "object.37.86.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Zaútočili na tebe věrní stoupenci krále Titánů!"
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Zaútočili na tebe věrní stoupenci krále Titánů!"
+
+msgctxt "object.53.101.0.seer.proposal"
+msgid "fnv:463dcb6f4dd5d9ce"
+msgstr "Uvnitř chatrče sedí starý titán a vítá tě: \"Už dlouho hledám všechny artefakty tvořící Sochu legionáře. Jsem však už starý a nikam se nedostanu. Pokud mi je všechny přineseš, věnuji ti Helmu nebeského osvícení."
+
+#. same: the release has the same text
+msgctxt "town.17.93.0.name"
+msgid "fnv:bb9a2155b015e96c"
+msgstr ""
+
+msgctxt "object.63.45.0.event.message"
+msgid "fnv:72b4ab24f2d69b08"
+msgstr "Na zemi vidíš stopy obra, ve kterých jsou krvavé skvrny..."
+
+msgctxt "object.15.95.0.sign.text"
+msgid "fnv:f11ed6806721497b"
+msgstr ""
+"Zimní hrad krále Tyfa.\n"
+"Vraťte se sem příští rok. Král teď není doma.\n"
+"Děkujeme za vaší trpělivost."
+
+msgctxt "object.18.40.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Zde je Země Titánů. Vstup pouze pro vyvolené. Ostatní ať se připraví na smrt!"
+
+msgctxt "object.65.75.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Zde je Země Titánů. Vstup pouze pro vyvolené. Ostatní ať se připraví na smrt!"
+
+msgctxt "object.21.82.1.monster.message"
+msgid "fnv:221de5cdde4e6662"
+msgstr "Král se svými stoupenci zaútočil!"
+
+msgctxt "object.19.92.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Tento artefakt hlídají Titáni se svými mazlíčky. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "object.22.85.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Tento artefakt hlídají Titáni se svými mazlíčky. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "object.12.101.1.sign.text"
+msgid "fnv:4e5fef2d07f1e793"
+msgstr "Vítej v domově krále Titánů, Tyfa... vítej ve své záhubě."
+
+msgctxt "event.1.message"
+msgid "fnv:0bb9b28ace8b8fb4"
+msgstr "Král Titánů nabízí vládu ve svém království tomu, kdo ho dokáže porazit do čtyř měsíců. Tví rádcové ti však radí, aby ses nejdříve zbavil svých sousedů."
+
+msgctxt "event.2.message"
+msgid "fnv:621f8b830d94a9cb"
+msgstr "Přišlo poselství od krále Titánů. Ptá se, zda chceš zůstat navždy pasákem koz. Odpověděl jsi mu stejným způsobem (nazval jsi ho potomkem ošklivého behemota)."
+
+msgctxt "event.3.message"
+msgid "fnv:4efc5931d0ec9514"
+msgstr "Zvědové ti oznamují, že na severovýchodě objevili bránu do podzemí, která vede do Země Titánů. Vstup do země je však blokován strážcem. Budeš muset nejdříve navštívit klíčníkův stan."
+
+msgctxt "event.4.message"
+msgid "fnv:25dd198e688b2044"
+msgstr "Zvědové potvrdili svoji předešlou zprávu. Podzemní brána vede do tunelu, kterým se dostaneš do Země Titánů. Nejdřív ale musíš najít ten klíč. Tví rádcové ti říkají, že bys tam měl vyrazit co nejdříve. Čtyři měsíce není dlouhá doba. Pokud chceš krále Titánů porazit, nesmíš otálet příliš dlouho."

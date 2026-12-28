@@ -1,17 +1,13 @@
 #ifndef HOMM3_MOUSEMGR_H
 #define HOMM3_MOUSEMGR_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "basemgr.h"
+#include "Platform/Thread.h"
+#include "Platform/Surface.h"
 #include "csprite.h"
-
-struct IDirectDrawSurface;
-
-// Declare the file-local friend before the class.
-static bool DDSetFullScreenStatus(int iNewStatus);
 
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
@@ -29,27 +25,37 @@ public:
         MAX_POINTER_SETS = 0x5
     };
 
+    // crdeflt.DEF uses the same arrow for an idle pointer and a widget
+    // rollover. The wait frame is 2 here and 1 in the adventure set.
+    enum EDefaultPointer {
+        DEFAULT_ARROW_POINTER = 0,
+        DEFAULT_HOVER_POINTER = 1,
+        DEFAULT_WAIT_POINTER = 2
+    };
+
     mouseManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     virtual ~mouseManager();
     void HidePointer();
     void ShowPointer(bool force);
-    void SetPointer(int new_frame, EPointerSet new_set);
-    void MouseCoords(int& x, int& y);
+    void SetPointer(i32 new_frame, EPointerSet new_set);
+    void MouseCoords(i32& x, i32& y);
     void Update(bool bForceIt);
     void CheckUpdate();
 
     // Both calls report the current count without changing it.
-    int Enable() { return DisableCount; }
+    i32 Enable() { return DisableCount; }
 
-    int Disable() { return DisableCount; }
+    i32 Disable() { return DisableCount; }
 
     bool IsVis() const;
-    int GetFrame() const;
+    // The part of the screen under the pointer.
+    const RECT& GetDrawnRect() const { return LastDraw; }
+    i32 GetFrame() const;
     EPointerSet GetSet() const;
-    int bNoChangePointer;
+    i32 bNoChangePointer;
 
 private:
     enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
@@ -59,48 +65,46 @@ private:
 
     bool isBusy() const { return Busy != 0; }
 
-    void SaveAndDraw(IDirectDrawSurface* dst_surface,
-                     IDirectDrawSurface* save_surface,
-                     const RECT& dst_rect, int x, int y);
-    void RestoreUnderlying(IDirectDrawSurface* surface,
+    void SaveAndDraw(platform::Surface dst_surface,
+                     platform::Surface save_surface,
+                     const RECT& dst_rect, i32 x, i32 y);
+    void RestoreUnderlying(platform::Surface surface,
                            const RECT& dst_rect);
 
     RECT LastDraw;
     EPointerSet Set;
-    int Frame;
+    i32 Frame;
     CSprite* Sprite;
-    int ImageX;
-    int ImageY;
-    int DisableCount;
+    i32 ImageX;
+    i32 ImageY;
+    i32 DisableCount;
 
     bool SystemPointerIsOn;
 
-    int iHideCount;
+    i32 iHideCount;
 
 public:
-    // Client coordinates of the click point.
-    int CurrentX;
-    int CurrentY;
+    // The click point on the screen.
+    i32 CurrentX;
+    i32 CurrentY;
 
 private:
     void GetPointerPosition();
 
-    int Busy;
-    CRITICAL_SECTION CriticalSection;
+    i32 Busy;
+    platform::CriticalSection CriticalSection;
 
 public:
-    // A display mode change reloads the cursor's current frame.
-    friend bool DDSetFullScreenStatus(int iNewStatus);
     // Wait for the cursor before copying the screen.
     friend void RobAppBlit(tagRECT* comb_rect);
     void ShowSystemCursor(bool show_it);
     void Reset();
 
 private:
-    void LoadFrame(int new_frame);
+    void LoadFrame(i32 new_frame);
 };
 
-inline int mouseManager::GetFrame() const
+inline i32 mouseManager::GetFrame() const
 {
     return Frame;
 }
@@ -118,8 +122,8 @@ inline bool mouseManager::IsVis() const
 extern mouseManager* gpMouseManager;
 
 // Graphics shutdown releases these three cursor surfaces.
-extern IDirectDrawSurface* MouseSurface;
-extern IDirectDrawSurface* SaveMouseSurface;
-extern IDirectDrawSurface* MouseWorkSurface;
+extern platform::Surface MouseSurface;
+extern platform::Surface SaveMouseSurface;
+extern platform::Surface MouseWorkSurface;
 
 #endif

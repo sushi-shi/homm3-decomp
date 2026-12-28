@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:0f8423fafe8f38b9"
+msgstr "凤凰涅磐"
+
+msgctxt "map.description"
+msgid "fnv:87e63d19384211b9"
+msgstr "这块土地上诞生了凤凰之神。它的出现使正在自相残杀的四个领主大为震惊。自古以来，能和凤凰之神一较高下是所有英雄的梦想。如果能击败这只无敌的凤凰，其它领主将臣服在你的脚下，你将实现一统天下的霸业。"
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "火元素从岩浆中纵身而起，向你发动猛烈进攻！"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "凤凰之神的繁殖速度实在惊人。成群的火凤凰潮水般向你涌来。"
+
+msgctxt "event.1.message"
+msgid "fnv:7951e52b5193484c"
+msgstr "终于能够和凤凰之神交手了！如果能击败它，整个大陆就会臣服在你的脚下。(当然，如果你能消灭其它三个领主，也同样可以完成霸业。两条路你可以自己选择。)"
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "这场“凤凰大决战”已成为各地百姓万众瞩目的焦点。他们纷纷出资捐款，鼎立帮助你赢得这场决斗的最终胜利。"
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "血腥的决战竟然变成了一次可笑的商业促销活动。随处可见有关凤凰的宣传画册和玩具。"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "火元素与凤凰都是火系生物。如今凤凰大受青睐，它们却遭人冷遇。一怒之下，火元素洗劫了你的国库，抢走了不少资源。"
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "你对火元素这种趁火打劫的行为非常气愤。于是雇佣了一批水元素去教训一下这些不知天高地厚的家伙。在与凤凰之神的大决战前，你不想再有人节外生枝。"
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "远处的战场上烈焰冲天，洪水滔滔。水元素和火元素正打得不可开交。最好它们拼个两败俱伤，你可不想再有人来惹麻烦。"

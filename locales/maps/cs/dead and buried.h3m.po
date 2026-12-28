@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "Mrtví a pohřbení "
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "S kým chceš bojovat jako s prvním? S mrtvými, nebo s pohřbenými?"

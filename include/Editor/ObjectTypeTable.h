@@ -7,7 +7,6 @@
 
 #include <functional>
 
-#include "va.h"
 #include "objecttype.h"
 
 extern const TObjectTypeTable& kObjectTypeTable;

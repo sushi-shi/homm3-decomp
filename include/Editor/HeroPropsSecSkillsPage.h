@@ -1,16 +1,17 @@
 // The secondary skills page of the hero property sheets: a customize check
-// over a TSecondarySkillsDlg child that shows the custom skills, or the
+// over a TSecondarySkillsDlg panel that shows the custom skills, or the
 // hero's default ones while uncustomized.
 #ifndef HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H
 
 #include <memory>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
 #include "Editor/SecondarySkillsDlg.h"
 
-class THeroPropsSecSkillsPage : public CPropertyPage {
+class THeroPropsSecSkillsPage : public dialogs::Page {
 public:
     THeroPropsSecSkillsPage(const THero* pOldHero, THero* pNewHero);
     virtual ~THeroPropsSecSkillsPage();
@@ -20,15 +21,13 @@ public:
     void setDefaultSecondarySkills(const THeroPrototype::TSecondarySkills& skills);
 
     enum { IDD = IDD_HERO_PROPS_SEC_SKILLS };
-    CButton _m_customizeCheck;
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOMIZE_CHECK);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCustomizeCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnCustomizeCheck();
 
 private:
     const THero* _m_pOldHero;
@@ -37,7 +36,7 @@ private:
     THeroPrototype::TSecondarySkills _m_defaultSkills;
     bool _m_bCustomSkills;
     THeroPrototype::TSecondarySkills _m_customSkills;
-    std::auto_ptr<TSecondarySkillsDlg> _m_pSkillsDlg;
+    std::unique_ptr<TSecondarySkillsDlg> _m_pSkillsDlg;
 };
 
 #endif

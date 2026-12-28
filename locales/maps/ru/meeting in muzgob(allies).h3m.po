@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: meeting in muzgob(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:b8074871a9c35400"
+msgstr "Встреча в Музгобе (С)"
+
+msgctxt "map.description"
+msgid "fnv:054ea6dd521ff5cd"
+msgstr "Раз в год лидеры всех королевств собираются вместе в городе Музгоб. Что они там обсуждают никому неизвестно. Но после возвращения ваш лидер отвёл вас в сторону и спокойным голосом сказал: \"Готовьтесь к войне!\""
+
+msgctxt "town.57.47.0.name"
+msgid "fnv:e2e87e6a99c6ba7d"
+msgstr "Музгоб"

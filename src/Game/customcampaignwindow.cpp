@@ -1,9 +1,6 @@
 // The custom campaign chooser reads the headers of *.h3c files in Maps.
-#include "va.h"
 
 #include <algorithm>
-#include <direct.h>
-#include <io.h>
 
 #include "window.h"
 #include "button.h"
@@ -16,11 +13,14 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "original_sort.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textscroller.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "language.h"
+#include "Platform/Folder.h"
 
 // Clicking either column selects the same visible row. The slider
 // moves the first header shown and keeps the selected row in place.
@@ -36,37 +36,33 @@
 t_custom_campaign_window::t_custom_campaign_window()
     : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    int widgetId = 200;
+    i32 widgetId = 200;
 
     bitmapBorder* border = new bitmapBorder(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, widgetId++,
         "CamCust.pcx",
-        0x800);
+        widget::BITMAP_BORDER);
     Widgets.push_back(border);
     border->borderBitmap->Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                                gpWindowManager->screenBitmap, 0, 0, false);
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
-        "Select a Campaign",
-        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
-        font::CENTER_JUSTIFIED, 0, 8));
+        language::Tr("campaign.select.title"),
+        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(
         414, 535, 166, 40, widgetId++,
-        "scnrbeg.def",
-        start_campaign, 0, 1));
+        "scnrbeg.def", start_campaign));
 
     type_func_button* backButton = new type_func_button(
         584, 535, 166, 40, widgetId++,
-        "scnrback.def",
-        close_window, 0, 1);
+        "scnrback.def", close_window);
     backButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(backButton);
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",
-                                  font::HEADING_HIGHLIGHT, widgetId++,
-                                  font::LEFT_JUSTIFIED, 0, 8);
+                                  font::HEADING_HIGHLIGHT, widgetId++, font::LEFT_JUSTIFIED);
     Widgets.push_back(m_selectedName);
 
     m_description = new type_text_scroller("", 423, 107, 323, 393,
@@ -74,22 +70,22 @@ t_custom_campaign_window::t_custom_campaign_window()
                                          slider::BLUE);
     Widgets.push_back(m_description);
 
-    for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
+    for (i32 i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
-                                        "smalfont.fnt", font::WHITE, 100 + i,
-                                        font::CENTER_JUSTIFIED, 0, 8);
+                                        "smalfont.fnt", font::WHITE,
+                                        FIRST_NAME_ID + i, font::CENTER_JUSTIFIED);
         m_nameWidgets[i]->hide();
         Widgets.push_back(m_nameWidgets[i]);
         m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
-                                         "smalfont.fnt", font::WHITE, 118 + i,
-                                         font::RIGHT_JUSTIFIED, 0, 8);
+                                         "smalfont.fnt", font::WHITE,
+                                         FIRST_COUNT_ID + i, font::RIGHT_JUSTIFIED);
         m_countWidgets[i]->hide();
         Widgets.push_back(m_countWidgets[i]);
     }
 
-    m_campaignSlider = new slider(376, 92, 16, 480, widgetId++, 2,
+    m_campaignSlider = new slider(376, 92, SLIDER_FRAME_SIZE, 480, widgetId++, 2,
                                 slider_change, slider::BLUE,
-                                CAMPAIGN_LIST_ROWS, false);
+                                CAMPAIGN_LIST_ROWS);
     m_campaignSlider->hide();
     Widgets.push_back(m_campaignSlider);
 
@@ -102,7 +98,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
 t_custom_campaign_window::~t_custom_campaign_window()
 {
-    for (unsigned i = 0; i < m_campaignHeaders.size(); i++)
+    for (u32 i = 0; i < m_campaignHeaders.size(); i++)
         delete m_campaignHeaders[i];
     delete_widgets();
 }
@@ -119,26 +115,28 @@ public:
 // Keep only readable files with at least one playable scenario.
 void t_custom_campaign_window::read_headers()
 {
-    _finddata_t fileInfo;
+    platform::FoundFile fileInfo;
     char currentDirectory[100];
-    long findHandle;
+    intptr_t findHandle;
     t_campaign_header* header;
 
+    language::MapsMayHaveChanged();
+
     // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the subsequent chdir("..") still climbs one level.
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("Maps");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    findHandle = _findfirst(
+    // directory and the change to ".." after it still climbs one level.
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("Maps");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    findHandle = platform::findFirst(
         "*.h3c", &fileInfo);
-    chdir("..");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("..");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
     if (findHandle == -1)
         return;
 
     do {
         header = new t_campaign_header(fileInfo.name);
-        _getcwd(currentDirectory, sizeof(currentDirectory));
+        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -148,13 +146,13 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        _getcwd(currentDirectory, sizeof(currentDirectory));
-    } while (_findnext(findHandle, &fileInfo) == 0);
-    _findclose(findHandle);
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    } while (platform::findNext(findHandle, &fileInfo));
+    platform::closeFind(findHandle);
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
 
-    std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
-              CampaignHeaderPointerLess());
+    originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
+                 CampaignHeaderPointerLess());
     if (m_campaignHeaders.size() > CAMPAIGN_LIST_ROWS) {
         m_campaignSlider->show();
         m_campaignSlider->SetResolution(
@@ -167,7 +165,7 @@ void t_custom_campaign_window::read_headers()
 // one page needs the loop that hides unused rows.
 void t_custom_campaign_window::update_list()
 {
-    int i;
+    i32 i;
     t_campaign_header* header;
 
     for (i = 0; i < CAMPAIGN_LIST_ROWS
@@ -194,7 +192,7 @@ void t_custom_campaign_window::update_list()
         i++;
     }
 
-    int index = m_selectedRow + m_firstVisible;
+    i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
         m_description->set_text("");
     } else {
@@ -206,17 +204,17 @@ void t_custom_campaign_window::update_list()
 
 // Retail bug: Only the time interval counts. Two different rows can
 // trigger a double click, as can a single click within 400 ms of opening.
-int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
+i32 t_custom_campaign_window::OnWidgetDeselect(i32 id, bool& exitFlag)
 {
-    if (id >= 100 && id <= 135) {
-        int row;
-        if (id >= 118)
-            row = id - 118;
+    if (id >= FIRST_NAME_ID && id <= LAST_COUNT_ID) {
+        i32 row;
+        if (id >= FIRST_COUNT_ID)
+            row = id - FIRST_COUNT_ID;
         else
-            row = id - 100;
+            row = id - FIRST_NAME_ID;
         m_selectedRow = row;
 
-        if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
+        if (GameTime::ElapsedSince(m_lastClickTime) < LIST_DOUBLE_CLICK_MS) {
             if (start_campaign()) {
                 exitFlag = true;
                 gpWindowManager->dialogReturn = 1;
@@ -225,7 +223,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
         }
         m_lastClickTime = GameTime::Get();
         update_list();
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
         return 1;
     }
     return 0;
@@ -234,7 +232,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 // Both the list and the Begin button try to start the selected campaign.
 bool t_custom_campaign_window::start_campaign()
 {
-    int index = m_selectedRow + m_firstVisible;
+    i32 index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
@@ -248,7 +246,7 @@ std::string t_campaign_header::get_file_name() const
 }
 
 // Begin ends the dialog with code 1. Back uses code 0.
-int t_custom_campaign_window::start_campaign(message& msg)
+i32 t_custom_campaign_window::start_campaign(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -264,7 +262,7 @@ int t_custom_campaign_window::start_campaign(message& msg)
     return 0;
 }
 
-int t_custom_campaign_window::close_window(message& msg)
+i32 t_custom_campaign_window::close_window(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -276,12 +274,11 @@ int t_custom_campaign_window::close_window(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void t_custom_campaign_window::slider_change(int state, heroWindow* window)
+void t_custom_campaign_window::slider_change(i32 state, heroWindow* window)
 {
     t_custom_campaign_window* campaignWindow =
         static_cast<t_custom_campaign_window*>(window);
     campaignWindow->m_firstVisible = state;
     campaignWindow->update_list();
-    campaignWindow->DrawWindow(true,
-        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    campaignWindow->DrawWindow(true);
 }

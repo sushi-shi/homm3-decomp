@@ -1,40 +1,35 @@
 // The general page of the event property sheet. Players not on the map keep
 // their checks disabled; a Restoration of Erathia map keeps 300 characters
 // of the message, whose label is the black box page's.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
-#include "va.h"
 #include "Editor/Event.h"
 #include "Editor/EventPropsGeneralPage.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/StringUtil.h"
 
 // Each player's check.
-static const int g_playerCheckIds[kNumPlayers] = {
+static const i32 g_playerCheckIds[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
     IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
 };
 
 TEventPropsGeneralPage::TEventPropsGeneralPage(TEvent* pEvent, const TPlayerMask& playersPresent,
                                                EGameVersion mapVersion)
-    : CPropertyPage(TEventPropsGeneralPage::IDD),
+    : Page(TEventPropsGeneralPage::IDD),
       _m_pEvent(pEvent),
       _m_playersPresent(playersPresent),
       _m_mapVersion(mapVersion),
       _m_bModified(false),
       _m_bAllowPlayer(0)
 {
-    _m_bAllowComputer = FALSE;
-    _m_bCancelAfterVisit = FALSE;
-    _m_message = _T("");
-    m_psp.pszTitle = m_strCaption = kGeneralPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-}
-
-TEventPropsGeneralPage::~TEventPropsGeneralPage()
-{
+    _m_bAllowComputer = 0;
+    _m_bCancelAfterVisit = 0;
+    setText(kGeneralPageCaptionStr);
+    bindCheck(IDC_EVENT_COMPUTER_CHECK, _m_bAllowComputer);
+    bindCheck(IDC_EVENT_CANCEL_CHECK, _m_bCancelAfterVisit);
+    bindText(IDC_MESSAGE_EDIT, _m_message);
 }
 
 bool TEventPropsGeneralPage::getBAllowPlayer(TPlayer player) const
@@ -42,65 +37,56 @@ bool TEventPropsGeneralPage::getBAllowPlayer(TPlayer player) const
     return _m_bAllowPlayer.test(player);
 }
 
-void TEventPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
+dialogs::Button& TEventPropsGeneralPage::_playerCheck(u32 player)
 {
-    DDX_Control(pDX, IDC_MESSAGE_EDIT, _m_messageEdit);
-    DDX_Check(pDX, IDC_EVENT_COMPUTER_CHECK, _m_bAllowComputer);
-    DDX_Check(pDX, IDC_EVENT_CANCEL_CHECK, _m_bCancelAfterVisit);
-    DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
-    for (unsigned int player = 0; player < kNumPlayers; player++)
-        DDX_Control(pDX, g_playerCheckIds[player], _m_aPlayerChecks[player]);
+    return get<dialogs::Button>(g_playerCheckIds[player]);
 }
 
-BEGIN_MESSAGE_MAP(TEventPropsGeneralPage, CPropertyPage)
-END_MESSAGE_MAP()
-
-BOOL TEventPropsGeneralPage::OnInitDialog()
+void TEventPropsGeneralPage::onInit()
 {
-    GetDlgItem(IDC_MESSAGE_STATIC)->SetWindowText(SBlackBoxPropsGeneralPageText::kMessageStaticStr);
-    GetDlgItem(IDC_EVENT_ALLOWED_PLAYERS_STATIC)->SetWindowText(SEventPropsGeneralPageText::kAllowedPlayersStaticStr);
-    GetDlgItem(IDC_EVENT_PLAYER1_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 1));
-    GetDlgItem(IDC_EVENT_PLAYER2_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 2));
-    GetDlgItem(IDC_EVENT_PLAYER3_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 3));
-    GetDlgItem(IDC_EVENT_PLAYER4_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 4));
-    GetDlgItem(IDC_EVENT_PLAYER5_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 5));
-    GetDlgItem(IDC_EVENT_PLAYER6_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 6));
-    GetDlgItem(IDC_EVENT_PLAYER7_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 7));
-    GetDlgItem(IDC_EVENT_PLAYER8_CHECK)->SetWindowText(TFormattedString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 8));
-    GetDlgItem(IDC_EVENT_COMPUTER_CHECK)->SetWindowText(SEventPropsGeneralPageText::kAllowComputerCheckStr);
-    GetDlgItem(IDC_EVENT_CANCEL_CHECK)->SetWindowText(SEventPropsGeneralPageText::kCancelCheckStr);
+    control(IDC_MESSAGE_STATIC).setText(SBlackBoxPropsGeneralPageText::kMessageStaticStr);
+    control(IDC_EVENT_ALLOWED_PLAYERS_STATIC).setText(SEventPropsGeneralPageText::kAllowedPlayersStaticStr);
+    control(IDC_EVENT_PLAYER1_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 1));
+    control(IDC_EVENT_PLAYER2_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 2));
+    control(IDC_EVENT_PLAYER3_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 3));
+    control(IDC_EVENT_PLAYER4_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 4));
+    control(IDC_EVENT_PLAYER5_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 5));
+    control(IDC_EVENT_PLAYER6_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 6));
+    control(IDC_EVENT_PLAYER7_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 7));
+    control(IDC_EVENT_PLAYER8_CHECK).setText(TFormattedStdString(SEventPropsGeneralPageText::kPlayerCheckFmtStr, 8));
+    control(IDC_EVENT_COMPUTER_CHECK).setText(SEventPropsGeneralPageText::kAllowComputerCheckStr);
+    control(IDC_EVENT_CANCEL_CHECK).setText(SEventPropsGeneralPageText::kCancelCheckStr);
     _m_bModified = false;
-    _m_message = _m_pEvent->getMessage().c_str();
-    _m_message.Replace("\n", "\r\n");
+    _m_message = _m_pEvent->getMessage();
+    replaceAll(_m_message, "\n", "\r\n");
     _m_bAllowComputer = _m_pEvent->getBAllowComputer();
     _m_bCancelAfterVisit = _m_pEvent->getBCancelAfterVisit();
-    unsigned int player;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++)
         _m_bAllowPlayer[player] = _m_pEvent->getBAllowPlayer(TPlayer(player));
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     if (_m_mapVersion == GAME_VERSION_ROE)
-        _m_messageEdit.LimitText(TTreasure::s_kMaxMessageLen);
+        _m_messageEdit.setLimit(TTreasure::s_kMaxMessageLen);
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
-            _m_aPlayerChecks[player].SetCheck(_m_bAllowPlayer[player]);
+            _playerCheck(player).setCheck(_m_bAllowPlayer[player]);
         else
-            _m_aPlayerChecks[player].EnableWindow(FALSE);
+            _playerCheck(player).enable(false);
     }
-    return TRUE;
 }
 
-void TEventPropsGeneralPage::OnOK()
+void TEventPropsGeneralPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_message.Replace("\r\n", "\n");
-    unsigned int player;
+    Page::onOK();
+    replaceAll(_m_message, "\r\n", "\n");
+    u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
-            _m_bAllowPlayer.set(player, _m_aPlayerChecks[player].GetCheck() != 0);
+            _m_bAllowPlayer.set(player, _playerCheck(player).check() != 0);
     }
-    _m_bModified = _m_bModified || std::string(_m_message) != _m_pEvent->getMessage()
-                   || (_m_bAllowComputer != FALSE) != _m_pEvent->getBAllowComputer()
-                   || (_m_bCancelAfterVisit != FALSE) != _m_pEvent->getBCancelAfterVisit();
+    _m_bModified = _m_bModified || _m_message != _m_pEvent->getMessage()
+                   || getBAllowComputer() != _m_pEvent->getBAllowComputer()
+                   || getBCancelAfterVisit() != _m_pEvent->getBCancelAfterVisit();
     for (player = 0; !_m_bModified && player < kNumPlayers; player++)
         _m_bModified = _m_bAllowPlayer[player] != _m_pEvent->getBAllowPlayer(TPlayer(player));
 }

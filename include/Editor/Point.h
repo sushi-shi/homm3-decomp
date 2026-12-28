@@ -3,7 +3,7 @@
 #ifndef HOMM3_POINT_H
 #define HOMM3_POINT_H
 
-#include "va.h"
+#include "fixed_ints.h"
 
 template<class T>
 class TPoint {
@@ -49,6 +49,18 @@ inline const TPoint<T1> operator-(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
 {
     TPoint<T1> result = lhs;
     return result -= rhs;
+}
+
+template<class T1, class T2>
+bool operator==(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
+{
+    return lhs.x() == rhs.x() && lhs.y() == rhs.y();
+}
+
+template<class T1, class T2>
+bool operator!=(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
+{
+    return !(lhs == rhs);
 }
 
 // Row-major order (y, then x): the order of TerrainPlacement.cpp's tile sets.
@@ -132,7 +144,7 @@ inline bool intersect(const TExtent<TCoord1, TDim1>& lhs, const TExtent<TCoord2,
 }
 
 // Both the origin and the size of a tile extent are tile points.
-typedef TPoint<unsigned int> TTilePoint;
+typedef TPoint<u32> TTilePoint;
 typedef TExtent<TTilePoint::value_type, TTilePoint::value_type> TTileExtent;
 
 #endif

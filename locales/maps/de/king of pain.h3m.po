@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: king of pain.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:cb0f6802c617c521"
+msgstr "König im Wahn"
+
+msgctxt "map.description"
+msgid "fnv:a00f7b791736868c"
+msgstr "Der König von Arule ist wahnsinnig geworden und tötet nacheinander alle seine Fürsten. Er plant sie alle auszulöschen, da er glaubt, dass sie vom Bösen besessen sind. Der derzeitige König muss aufgehalten werden und ein neuer den Thron besteigen. Aber wer soll das sein?"
+
+msgctxt "event.1.message"
+msgid "fnv:eb49cc56ce00773e"
+msgstr "Der König ist vollkommen dem Wahnsinn verfallen und zweifelt an der Treue seiner Vasallen. Er behauptet, dass Ihr ihn alle töten wollt und sagt, dass er Euch auslöschen wird. Ihr habt Euch entschlossen eine Armee zur Verteidigung aufzustellen, den verrückten König zu beseitigen und selbst den Thron zu besteigen. Das Problem ist nur, dass der andere Fürst die gleiche Idee haben könnte. Daher müsst Ihr alle besiegen, die Euch im Weg stehen. Das Gesetz der Götter sagt, dass nur der Starke herrschen soll. Und stark seid Ihr."
+
+msgctxt "event.2.message"
+msgid "fnv:0a8bb9370e0b707b"
+msgstr "Ihr seid der König, Herrscher über das gesamte Land, aber Eure uneinsichtigen, eitlen, inkompetenten Vasallen schmieden heimlich einen Komplott gegen Euch. Ein solcher Verrat ist eine Schande für das Königreich und darf nicht ungesühnt bleiben. Sie müssen zum Wohle des Königreichs bestraft werden.  Das Recht der Götter besagt, dass ihr Leben in Euren und nur in Euren Händen liegt, um damit zu tun, was Euch gefällt."
+
+msgctxt "event.3.message"
+msgid "fnv:36c410ea3eb39e5d"
+msgstr "Euer Kanzler betritt Euer Gemach, um schlechte Nachrichten zu überbringen. Einiger der Fürsten, deren Reiche Eurem Schloss am nächsten liegen, haben es vollkommen offen abgelehnt, Euch ihre Aufwartung zu machen. Genau wie Ihr befürchtet habt, müssen sie von dem Finsteren Wahnsinn befallen worden sein. Aber als Ihr Eure Sorgen mit Eurem Kanzler teilt, sieht er Euch nur ungläubig und mitleidig an. Er muss unter der gleichen Seuche leiden, also lasst Ihr ihn in der Sonne pfählen, damit die Sonne den Finsteren Wahnsinn ausbrennen kann, der das ganze Königreich bedroht."
+
+msgctxt "event.4.message"
+msgid "fnv:6f29aff27ba96d7c"
+msgstr "Es hat sich herumgesprochen, dass der König die Boten foltern lässt, die Nachrichten von Euren Aufständen überbringen. Der Wahnsinn hat ihn fester im Griff, als Ihr gedacht habt.  Es wird Zeit, die Anstrengungen zu verdoppeln und endlich den Thron zu übernehmen. Sollte der verrückte König noch lange regieren, wird er mit Sicherheit Arules Untergang sein."
+
+msgctxt "event.5.message"
+msgid "fnv:ed92b7364c994d95"
+msgstr "Euer Nachbar, Träger der orangefarbenen Flagge, hat Euch betrogen. Er hat sich genau wie Ihr dem König entgegen gestellt. Aber er hat sich mit dem einfachen Volk verbündet. Dieser Verrat am Feudalsystem, das Arule so viele Generationen zum allgemeinen Wohl regiert hat, darf nicht ungestraft bleiben. Das ist schlicht und einfach Verrat. Orange muss aufgehalten werden!!!"
+
+msgctxt "event.6.message"
+msgid "fnv:a10b1712ce2936a4"
+msgstr ""
+"Der Herzog im Norden, der bisher die blauen Farben vertreten hat, ist zu dem Entschluss gekommen, in diesen kriegerischen Zeiten unserem wahnsinnigen König die Macht zu entreißen. Allerdings vertritt er immer noch die alte Lebensweise und die alten Mächte. Die Zeit ist reif für eine Veränderung.\n"
+"\n"
+"Seit zahllosen Jahren versucht Ihr, den Menschen zu helfen, ihr Leben zu bereichern und angenehmer zu machen. Der Tag ist gekommen, an dem Ihr Euch gegen das unterdrückerische Feudalsystem erheben und eine Art des Lebens schaffen müsst, in der auch die einfachen Leute mitbestimmen können, wie das Königreich regiert wird.\n"
+"\n"
+"Das Recht der Götter besagt, dass der Starke herrschen soll und Ihr seid entschlossen, dies wahr zu machen, da Ihr an die Stärke im Herzen des einfachen Mannes glaubt. Ihr versammelt Eure Berater und die vertrauenswürdigsten Verbündeten aus dem einfachen Volk und zieht auf eine Mission der Wahrheit und der Ehre aus, eine Mission, die das Land vor Ignoranz, Intoleranz und Arroganz retten soll. Nur die Götter wissen, ob Ihr Erfolg haben werdet."
+
+msgctxt "event.7.message"
+msgid "fnv:a9665ce0f49e8b95"
+msgstr "Der König schickt einen Steuereintreiber, um sich das zu holen, was man ihm schuldet. Zusätzlich schickt er eine Nachricht an alle, die das \"Zeichen des Finsteren Wahnsinns\" tragen, in der er beschreibt, wie er ihre Seelen reinigen will. Leider sehen alle Methoden die Verletzung Eures Körpers vor. Ihr seid der Meinung, dass das dann doch etwas unangemessen ist und schickt seinen Boten mit leeren Händen zurück."
+
+msgctxt "event.8.message"
+msgid "fnv:7af6eec427665f45"
+msgstr "Die Wahnsinnigen haben Eure Steuereintreiber mit leeren Händen zurückgeschickt. Eine solche Unverschämtheit schreit nach einer Antwort. Ihr weist Eure Truppen an, auszuziehen und Vergeltung an etwas zu üben, was den Wahnsinnigen sehr am Herzen liegt."
+
+msgctxt "event.9.message"
+msgid "fnv:73030ad03da7acb1"
+msgstr ""
+"Sie glauben, Ihr seid wahnsinnig, dabei sind sie es, die vom Finsteren Wahnsinn befallen sind. Sie haben sich gegen den rechtmäßigen König aufgelehnt und sie sind es auch, die dafür mit ihrem Leben bezahlen werden. Der einzige Weg, sie jetzt noch zu retten, ist ihre Seelen zu entlassen, nachdem ihre Seelen von Unreinheit befreit wurden. Euer Folterknecht ist bereit, diese ehrenwerte Aufgabe auszuführen.\n"
+"\n"
+"Damit jeder weiß, wer den Schandflecken der Unreinheit trägt, erlasst Ihr ein Dekret, in dem der Herzog von Steadfast und der Graf von Aronward ihrer Ländereien enteignet werden. Sie haben keine andere Wahl, als ihren Besitz aufzugeben und sich der Reinigung zu unterziehen."
+
+msgctxt "event.10.message"
+msgid "fnv:7fedf19c7ebfb14b"
+msgstr "Euch hat die Kunde erreicht, dass Euch der König enteignet hat und Ihr Euch sofort in die Hauptstadt begeben sollt, um Euch dort der \"Reinigung\" zu unterziehen. Dieser Wahnsinn dauert schon viel zu lange an! Ihr zerreißt das Dekret, schneidet dem Boten die Nase ab und schickt ihn, als Zeichen der Unzufriedenheit mit dessen Herrschaft, zum König zurück."
+
+msgctxt "event.11.message"
+msgid "fnv:c7260f6ae0055d31"
+msgstr "Der König hat Euch zum Gesetzlosen erklärt und Euch Eurer Ländereien beraubt. Dieses Land befindet sich seit zahllosen Generationen im Besitz Eurer Familie und Ihr werdet Euch bestimmt nicht durch das Dekret eines Wahnsinnigen von Eurem Ziel abbringen lassen. Es ist Zeit für das Volk, sich zu erheben und sich selbst zu regieren. Kämpft für das Volk! Lasst die Revolution in Euerem Herzen Einzug halten und zu Eurer Bestimmung werden! Es ist eine Bestimmung, welche die Erlösung des gesamten Volkes von Arule bedeutet."

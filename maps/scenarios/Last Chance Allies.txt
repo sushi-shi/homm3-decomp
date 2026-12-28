@@ -1,0 +1,112 @@
+at 0 0x185
+victory standard
+
+at 0 0x186
+loss last_day 56
+
+at 0 0x489
+rumours {}
+
+# monster at 2, 13, 0
+at 0 0x8b66
+monster 0 savage
+    identifier 1081464175
+    message "Creatures in the pay of one of your enemies guard these resources.  They laugh and make rude gestures at you.  How uncultured!"
+
+# monster at 3, 16, 0
+at 0 0x8c36
+monster 0 savage
+    identifier 1081464177
+    message "Creatures bribed by Lord Godehard guard this mine.  They try to kill anyone who comes near."
+
+# monster at 6, 23, 0
+at 0 0x8cfb
+monster 0 savage
+    identifier 1081464179
+    message "Creatures loyal to Lord Tarleton guard this mine.  They refuse to let anyone pass."
+
+# monster at 10, 12, 0
+at 0 0x8d9f
+monster 0 savage
+    identifier 1081464181
+    message "Traitors loyal to one of your enemies guard these resources.  They challenge you to single combat.  You laugh at them!"
+
+# monster at 34, 4, 0
+at 0 0x8e97
+monster 0 savage
+    identifier 1081464185
+    message "Creatures bribed by Lord Godehard guard this pond.  They sneer at you and make disparaging comments about your sister."
+
+# monster at 25, 25, 0
+at 0 0x8f77
+monster 0 savage
+    identifier 1081464188
+    message "Creatures in the pay of one of your enemies guard these resources.  They laugh and make rude gestures at you.  How uncultured!"
+
+# monster at 12, 24, 0
+at 0 0x9047
+monster 0 savage
+    identifier 1081464190
+    message "Some of Lord Bardene's bullies try to lure you into an ambush."
+
+# monster at 19, 32, 0
+at 0 0x90d7
+monster 0 savage
+    identifier 1081464192
+    message "Creatures loyal to Lord Riston guard this mine.  They refuse to let anyone pass."
+
+# monster at 31, 35, 0
+at 0 0x9191
+monster 0 savage
+    identifier 1081464195
+    message "Traitors loyal to one of your enemies guard these resources.  They challenge you to single combat.  You laugh at them!"
+
+# monster at 30, 10, 0
+at 0 0x9241
+monster 0 savage
+    identifier 1081464201
+    message "Creatures loyal to Lord Riston guard this lab.  They bar passage to everyone."
+
+# monster at 22, 18, 1
+at 0 0x9596
+monster 0 savage
+    identifier 1081464197
+    message "Creatures loyal to Lord Tarleton guard this pond.  They block access to the gems."
+
+# monster at 12, 7, 1
+at 0 0x9639
+monster 0 savage
+    identifier 1081464199
+    message "Creatures bribed by Lord Bardene guard this lab.  They sneer at you and make disparaging comments about your mother."
+
+at 0 0x96f3
+timed_events {
+    event "Intro" day 1 for all humans
+        message "The Royal Executioner arrived today with a message from your King.  The King is angry at the constant raiding between your alliance and your enemies.  He feels that with the constant fighting, you and the other three border lords can't protect your area of the kingdom's border.  The King has decreed his solution.  If there is more than one alliance of Lords in control of this area after two months, he will execute all the remaining Lords and appoint a successor from his court.  His Majesty wishes you and your ally the best of luck in your upcoming campaign."
+    event "Red & Tan Intro (Cont)" day 1 for red, tan, orange, purple, teal, pink humans
+        message "After hearing your King's message, you invited the Executioner to dine with you.  You assure the King's messenger you fully intend to greet the King as part of the sole alliance of Border Lords in this area in two months.  During dinner, you order your General to call up your forces, and send a message to your ally to raise his troops.  After dessert, you ride out with your troops."
+    event "Blue & Green Intro (Cont)" day 1 for blue, green, orange, purple, teal, pink humans
+        message "Only your advisor warning you of the dire consequences of brash decisions keeps you from slaying the King's Executioner.  That, and the fact you now have the excuse you have been waiting for to destroy the fools of the other alliance.  In the past you and your ally have kept your attacks to simple raids.  Now there are no restraints."
+    event "Red 2" day 2 for red, orange, purple, teal, pink humans
+        message "Lords Bardene and Godehard border your lands, are your enemies, and are allied.  Lord Tarleton is your ally.  Bardene flies a blue banner, while Godehard's is green and Tarleton's is tan."
+    event "Blue 2" day 2 for blue, orange, purple, teal, pink humans
+        message "Lords Riston and Tarleton border your lands are your enemies, and are allied.  Lord Godehard is your ally.  Riston flies a red banner, while Tarleton's is tan and Godehard's is green."
+    event "Tan 2" day 2 for tan, orange, purple, teal, pink humans
+        message "Lords Bardene and Godehard border your lands, are your enemies, and are allied.  Lord Riston is your ally.  Bardene flies a blue banner, while Godehard's is green and Riston's is red."
+    event "Green 2" day 2 for green, orange, purple, teal, pink humans
+        message "Lords Riston and Tarleton border your lands, are your enemies, and are allied.  Lord Bardene is your ally.  Riston flies a red banner, while Tarleton's is tan and Bardene's is blue."
+    event "Red & Tan Disguise" day 7 for red, tan, orange, purple, teal, pink humans
+        message "Unexpected news from your outlying guards arrived today.  One of your enemies, disguised as your ally, nearly captured one of your mines a few days ago.  You grimly order all your guards to let no one approach until after then King's deadline.  No one, you emphasize, not even you."
+    event "Blue & Green Disguise" day 7 for blue, green, orange, purple, teal, pink humans
+        message "Your lackeys failed you three days ago.  They bungled capturing one of Tarleton's mines.  You had ordered one to disguise himself as Riston and relieve Tarleton's men with your troops.  However, the fool gave himself away.  Fortunately, he was killed.  No doubt your enemies will try to use your trick against you.  You order all your mine guards to kill anyone who approaches until two months have passed."
+    event "Blue & Green Month Warning" day 29 for blue, green, orange, purple, teal, pink humans
+        message "One of your more annoying advisers continually reminds you the King's deadline is only one month away.  You have him executed before you while you eat supper.  It makes a pleasant diversion from the stress of command."
+    event "Red & Tan Month Warning" day 29 for red, tan, orange, purple, teal, pink humans
+        message "This morning, during your daily council of war, you reminded your officers the King's deadline was one month away.  You told them you were confident of the war's outcome and promised to reward them for their efforts on your behalf.  They cheered."
+    event "Red & Tan Treasury" day 13 for red, tan, orange, purple, teal, pink humans
+        gives -2500 gold
+        message "After some hesitation, you hired some nefarious types to raid your enemies' treasury.  It is an underhanded tactic, but there is little time left for niceties."
+    event "Blue & Green Treasury" day 13 for blue, green, orange, purple, teal, pink humans
+        gives -2500 gold
+        message "Today someone broke into your treasury.  You are actually surprised your enemies would do that.  They are not as dumb as you thought.  They better hope they are not alive when you get your hands on them!"
+}

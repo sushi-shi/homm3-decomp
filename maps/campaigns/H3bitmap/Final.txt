@@ -1,0 +1,1461 @@
+# map 0
+at campaign 0x116
+scenario_of_many
+    colour red
+    difficulty hard
+    region "Like fields of wheat, the peasants of this area are harvested to swell the ranks of the undead.  There's no need to ask yourself why the undead would do such a thing.  Why pretend to know the ways of evil?  However, you can't shake the suspicion that something far more sinister is at work."
+    prologue video 88 music 7 "A Necromancer is at work here.  Peasants all throughout this land are turning up as walking corpses.  But no noble or lord has come forward to put a stop to this.  I will take it upon myself to destroy this menace!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 40 goblin for yog
+        creatures 2 cyclops for yog
+        creatures 4 roc for yog
+    }
+
+# map 1
+at campaign 0x36f
+scenario_of_many
+    colour red
+    difficulty hard
+    region "The town of Hartferd has remained independent because the two lords of this region have been too busy fighting each other to turn their greedy eyes on new territories.  Recent rumors place the Legion artifact in the vicinity, so life in Hartferd is likely to get a bit more complicated."
+    prologue video 89 music 3 "On my way to visit some relatives in Erathia, I came across a village that had its sacred artifact, The Head of Legion, stolen.  The mayor wants the head back as well as the other pieces of Legion, if I can find them.  This is just what I need to lift my spirits, some fun!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        resource 3000 gold
+        building mage_guild_2
+        artifact equestrians_gloves for strongest_hero
+    }
+
+# map 2
+at campaign 0x5f7
+scenario_of_many
+    colour red
+    difficulty hard
+    region "Gelu has been summoned to investigate the death of Lord Falorel.  Many believe poison is the cause.  But Gelu quickly discovers that Falorel was never among the living.  He was a vampire masquerading as an AvLee lord!"
+    prologue video 90 music 6 "This morning I learned Lord Falorel was dead, apparently from poison.  What was learned soon afterwards has sent shockwaves throughout all of AvLee.  He was actually a Vampire disguised as an Elvish warlord.  I must find out who poisoned him and how he came to such a high position within AvLee."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        artifact pendant_of_life for strongest_hero
+        resource 2000 gold
+        creatures 1 green_dragon for strongest_hero
+    }
+
+# map 3
+at campaign 0x855
+scenario_of_many
+    colour red
+    difficulty hard
+    region "Gem's employer, the AvLee border lord Fayette, has been killed by the Necromancers while on a secret mission.  Never able to leave an enemy defeated, the Necromancers have further humiliated Fayette by raising him as a Death Knight.  Gem can't accept this insult.  Lord Fayette's undead body must be destroyed to grant him final peace."
+    prologue video 91 music 24 "When I went to tell Lord Fayette about Sandro tricking me, I learned he left on a mission into Deyja while I was searching for the boots and had not yet returned.  So I scryed for Lord Fayette and discovered his mission had gone horribly wrong.  He had been killed by the Necromancers and... and... resurrected as a Death Knight!  Curse all Necromancers!  There is one last service I can do for my lord.  I will grant his soul final peace by destroying the undead body chaining it to this world.  I owe him that much."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 30 grand_elf for gem
+        building dwelling_3
+        scroll destroy_undead for gem
+    }
+
+# map 4
+at campaign 0xc02
+scenario_of_many
+    after 0, 1, 2, 3
+    colour red
+    difficulty expert
+    region "The presence of the Necromancers in Erathia is much stronger than you first anticipated.  It's apparent you can't win this battle alone, so you seek help.  Your choice of an ally was obvious, but Crag Hack wasn't easy to find.  It took even longer to convince him that these \"spell casters\" had to be stopped.  In the end, it was Crag Hack's unquenchable desire to smash undead that convinced him."
+    prologue video 92 music 41 "We two Barbarians were glad to have found each other in this land of strangers.  Both of us are following the trail of the Necromancers, but I am shocked that their actions seem to have gone unnoticed by Erathian leaders.  Crag was not interested in investigating my concern further until I mentioned his glorious battle.  That always works with Barbarians like him."
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        resource 6000 gold
+        resource 15 crystal
+        artifact boots_of_polarity for strongest_hero
+    }
+
+# map 5
+at campaign 0xf5a
+scenario_of_many
+    after 0, 1, 2, 3
+    colour red
+    difficulty expert
+    region "Gelu and Gem have been ordered by the Council of Elders to avenge the murders of Lord Fayette and the numerous other victims of the Necromancers.  Their goal lies through Deyja toward the Erathian border and the Necromancer's Castle, where information about Lord Fayette's death is sure to be found."
+    prologue video 93 music 1 "Several days ago the AvLee Council of Elders commanded Gem and myself to avenge the deaths of Lords Falorel, Lord Fayette, the Dragon Lords and all the other victims of the Necromancer's raids.  At the border we encountered this... this horrific scene.  The Deyjan lords must be destroyed before all of AvLee is harvested for their undead armies."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 15 wood_elf for strongest_hero
+        creatures 20 silver_pegasus for gem
+    }
+
+# map 6
+at campaign 0x1239
+scenario_of_many
+    after 4, 5
+    colour red
+    difficulty expert
+    region "With Finneas on the throne it's time for the next step of your plan.  AvLee, Erathia and Krewlod troops have all invaded Deyja territory, thinking they have you where they want you.  But it's just the opposite, isn't it?  It was you who drew them here, right where you want them, and now your goal of world domination is a little closer."
+    prologue video 94 music 48 "Four very brave but foolish heroes have entered my realm.  They seek to dissuade me from invading Erathia and AvLee with their combined forces.  However, I welcome their intrusion, for my undead armies could use more recruits.  I shall harvest these heroes, and they will pay for their impudence with their eternal souls."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        primary 3 power for sandro
+        primary 3 knowledge for sandro
+    }
+
+# map 7
+at campaign 0x1525
+scenario_of_many
+    after 6
+    colour red
+    difficulty expert
+    region "The battle is half over.  Now you and Finneas must simultaneously invade AvLee and Erathia.  Concentrating your troops on one of the countries will give the other a great tactical advantage.  Therefore, your troops must be divided.  Some call AvLee's armies \"the Wall of Destruction,\" and everyone knows Erathia's defenders are just shy of invincible.  This will be no easy task."
+    prologue video 95 music 48 "It was easy to remove the AvLee, Erathian and Krewlod troops from Deyja, but the invasion itself will be much more difficult.  To launch an offensive that will not leave one border open, we must assault both borders simultaneously.  Once again, Finneas wishes me to handle the matter personally.  His faith in my abilities is touching, but even a puppet King must someday learn how to command if he is to be an effective tool."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts cloak_of_the_undead_king, armor_of_the_damned
+    start red bonus {
+        primary 3 attack for strongest_hero
+        primary 3 defense for strongest_hero
+    }
+
+# map 8
+at campaign 0x18a4
+scenario_of_many
+    after 7
+    colour red
+    difficulty expert
+    region "Gem and Gelu are seeking parts of the \"Angelic Alliance\" in a region of Erathia bordering AvLee.  Two warlords rule this land, and their allegiance is loosely tied to Erathia, so they'll have to be \"persuaded\" to relinquish these artifacts of power."
+    prologue video 96 music 8 "I know this region well.  The lords who control this area are loyal to Erathia but only when it suits them.  We must be careful, for they are formidable foes and deeply entrenched.  But if we are to locate the pieces of the Angelic Alliance, we may need to \"persuade\" these lords to assist us."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        creatures 6 rogue for strongest_hero
+        artifact spyglass for strongest_hero
+        artifact boots_of_speed for strongest_hero
+    }
+
+# map 9
+at campaign 0x1b20
+scenario_of_many
+    after 7
+    colour red
+    difficulty expert
+    region "\"Traveler's Be Warned\" is on so many signs leading to this region that some even call it the \"Land of the Be-warned.\"  Three Barbarian brothers rule this contested border between Erathia and Krewlod.  They hardly trust each other, let alone outsiders.  You've been warned."
+    prologue video 97 music 44 "Crag and I have been scouring the contested border between Erathia and Krewlod for three Barbarian brothers, each holding one of the artifacts we seek.  However, we have been warned that the brothers hardly trust each other, let alone outsiders.  They will not give up the artifacts without a fight.  For that is what we Barbarians do best."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        resource 4000 gold
+        creatures 10 ogre for yog
+        creatures 40 orc for crag_hack
+    }
+
+# map 10
+at campaign 0x1de4
+scenario_of_many
+    after 8, 9
+    colour red
+    difficulty impossible
+    region "Sandro used his force to drive a wedge between the four heroes to stop them from building the Angelic Alliance.  If this powerful artifact is ever completed, Sandro's defeat seems likely and his plans of conquest will be ruined."
+    prologue video 98 music 6 "We have collected the pieces of the Angelic Alliance, but Sandro learned of our efforts and blocked our path.  The bulk of his army now separates us from each other.  We must break through the Necromancer's army and converge upon one point.  Once we join the pieces of the Angelic Alliance, we can defeat Sandro.  If we fail, he will dominate all of Antagarich."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts armor_of_wonder, sandals_of_the_saint, celestial_necklace_of_bliss, lions_shield_of_courage, sword_of_judgement, helm_of_heavenly_enlightenment, cloak_of_the_undead_king, armor_of_the_damned
+    start blue bonus {
+        resource 10 wood_and_ore
+        creatures 30 marksman for strongest_hero
+        creatures 10 crusader for strongest_hero
+    }
+
+# map 11
+at campaign 0x2091
+scenario_of_many
+    after 10
+    colour red
+    difficulty impossible
+    region "Sandro must be conquered to ensure that he will never rise to power and threaten Antagarich again.  The only certain way is to destroy the artifact that gave him his power and disperse the pieces throughout the world."
+    prologue video 99 music 7 "We face the Necromancer in his lair.  The time of reckoning has come, but our vengeance must be carried out swiftly.  Sandro has sent for reinforcements from others within Deyja.  Slow moving as undead are, they will still be here in four months.  If we have not defeated Sandro by then, he will surely rule all of Antagarich.  I shudder at the thought.  Failure is simply not an option."
+    epilogue video 100 music 30 "After realizing how corrupting these artifacts are, we decided to split them up into less powerful components and disperse them throughout Antagarich.  As for us, we decided to separate as well, to distance our thoughts from a disaster history may never record."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts armor_of_wonder, sandals_of_the_saint, celestial_necklace_of_bliss, lions_shield_of_courage, sword_of_judgement, helm_of_heavenly_enlightenment, angelic_alliance
+    start blue bonus {
+        creatures 10 halberdier for strongest_hero
+        resource 3000 gold
+        resource 2 rare_resources
+    }
+
+at 0 0x1a9
+victory standard
+
+at 0 0x1aa
+loss hero at 4, 26, 0
+
+at 0 0x206
+rumours {}
+
+# seer's hut at 57, 22, 0
+at 0 0xe655
+seer
+    wants creatures 100 skeleton
+    reward creatures 20 vampire_lord
+
+# seer's hut at 45, 71, 0
+at 0 0xf651
+seer
+    wants creatures 15 cyclops_king
+    reward artifact angel_wings
+
+# seer's hut at 4, 20, 0
+at 0 0x10848
+seer
+    wants artifacts buckler_of_the_gnoll_king
+    reward artifact targ_of_the_rampaging_ogre
+
+# event at 11, 66, 0
+at 0 0x11269
+event for all once
+    message "As you approach the town you notice that the people are in rather good spirits.  Wondering why this is so, you question a peasant in the area.  He explains, \"Why, sir, it is because you are here to rescue us.  Not only that, in my sister's town there is another Barbarian helping them out against the Necromancers.  This means Erathia and Krewlod may be making peace, right?\"  You just nod and wander away, not wanting to dash his hopes.  But you do make a mental note to check out the other barbarian who is having trouble with Necromancers as well."
+
+# event at 22, 17, 0
+at 0 0x11a5a
+event for red, blue, green, orange, purple, teal, pink once
+    message "Standing on a small cliff and looking out, you see that the road splits further up.  Beyond the split in the road there is decaying trees, evidence of Necromancer influence.  This is not a good thing, and you set out to investigate the decay from a better vantage point."
+    morale -1
+
+# event at 37, 8, 0
+at 0 0x11bbb
+event for red, blue, green, orange, purple, teal, pink once
+    message "Feeling the horses need a rest, you pull over to the edge of the road and call a halt for a few minutes.  As you take a drink of water you make a mental note of your surroundings and what the evil necromancers have done to what once was a beautiful land.  Whoever did this will pay, and they will pay dearly."
+
+# event at 34, 28, 0
+at 0 0x11d42
+event for red, blue, green, orange, purple, teal, pink once
+    message "Traveling down the road, you stop suddenly as you come across a Necromancer's castle.  It stands on the ruins of an old Erathian town.  Some of the walls are still evident, crumbling underneath the Necropolis' shadow.  The stench of death causes you to gag and hardens your resolve to help these people."
+
+# event at 32, 58, 0
+at 0 0x11eec
+event for red, blue, green, orange, purple, teal, pink once
+    message "You quickly call your army to a stop.  As you stand on the edge of the Necromancer's newly claimed domain you close your eyes and clench your fists, rage and hatred flowing through you.  Despite your best efforts to raise an army to defeat these vile creatures, it seems you cannot work fast enough to stop their growing areas of influence."
+
+at 0 0x1215e
+timed_events {
+    event "Intro" day 1 for all humans
+        message "A few days ago you heard a rumor about the Necromancers invading Erathia.  Since you aren't doing anything more interesting, you are going to check out the rumors.  Apparently the Necromancers of Deyja have moved a great deal of their forces into Erathia.  Having a strong dislike of undead and the Necromancer's black magic, you are going to lend your leadership abilities and drive them out of Erathia."
+    event "Enemy stuff" day 1 every 7 for tan, green, orange, purple, teal, pink humans computers
+        gives 15 wood, 10 mercury, 15 ore, 10000 gold
+}
+
+at 1 0x21f
+victory transport statue_of_legion at 57, 11, 0 or_standard
+
+at 1 0x226
+loss hero at 57, 12, 0
+
+at 1 0x282
+rumours {}
+
+# town at 59, 11, 0
+at 1 0x178dc
+town_events {
+    event "Hartferd builders" day 7 for all humans
+        message "The inhabitants of Hartferd are building up their town to help you."
+        builds dwelling_1, dwelling_2
+    event "Build 2." day 14 for all humans
+        message "The inhabitants of Hartferd are building up their town to help you."
+        builds dwelling_3, upgraded_dwelling_3
+    event "Building 3." day 21 for all humans
+        message "The inhabitants of Hartferd are building up their town to help you."
+        builds dwelling_1, dwelling_4
+    event "Building 4." day 28 for all humans
+        message "The inhabitants of Hartferd are building up their town to help you."
+        builds dwelling_5
+    event "Building 5." day 35 for all humans
+        message "The inhabitants of Hartferd are building up their town to help you."
+        builds dwelling_6
+}
+
+# monster at 61, 25, 0
+at 1 0x194f5
+monster 8 savage never_flees never_grows
+    identifier 726063894
+    message "The fighting shall stop!  No one shall pass!"
+
+# monster at 48, 50, 0
+at 1 0x1ad28
+monster 10 savage never_flees never_grows
+    identifier 1346034989
+    message ""
+    gives 5 mercury, 5 sulfur, 5 crystal, 5 gems, 2000 gold
+
+# monster at 44, 18, 0
+at 1 0x1b1cd
+monster 300 compliant never_grows
+    identifier 1346034999
+    message "Please don't hurt us!  We'll do as you want, we promise!"
+
+# event at 8, 60, 0
+at 1 0x1bc13
+event for all once
+    message "You find an old retainer of Tyranell's, discharged from the knight's service and sitting dejected in the sand.  You question him, and he tells you that Sandro was going to pay Tyranell well to find the Head and other pieces of Legion.  Tyranell is just waiting for authorities to give up the search for him to continue his quest.  For his information, you give the retainer some gold and send him on his way."
+    gives -30 gold
+
+# quest guard at 68, 2, 0
+at 1 0x1bf24
+quest_guard
+    wants resources 8000 gold
+    proposal "To pass to the tent beyond (giving you Island access) the guards want 8000 gold."
+    completed "The guards see you have the money to pass to the Island access tent.  Do you wish to pay the toll?"
+
+# monster at 31, 35, 1
+at 1 0x1da0c
+monster 200 savage never_flees never_grows
+    identifier 1346035025
+    message ""
+    gives 2000 gold
+
+# monster at 36, 37, 1
+at 1 0x1da46
+monster 200 aggressive never_grows
+    identifier 1346035026
+    message ""
+    gives 1000 gold
+
+# quest guard at 30, 42, 1
+at 1 0x1dba8
+quest_guard
+    wants hero crag_hack
+    proposal "The guards here say they have orders to only let Crag Hack pass."
+
+at 1 0x1dc12
+timed_events {
+    event "Hartferd day 1." day 1 for all humans
+        message "The days and weeks searching for Sandro after his betrayal have proven fruitless.  No one seems to have seen the wizard you describe.  Some recognize the name from somewhere but just shrug when asked who and where he might be.  Giving up for now, you decide to visit relatives who have moved from Krewlod into Erathia.\n\nWhile you pass through a town called Hartferd, its mayor, a portly balding man called Timis, accosts you at the inn you're staying in.\n\n\"Please help us, sir... Crag Hack, if I may call you that.  A matter of grave import has befallen us.  A knight named Tyranell has stolen our town artifact, the Head of Legion, from us.  The only reason Hartferd is on the map is because of this artifact, so it's important we get it back.  Also, it's rumored that the other pieces of the Legion artifact are around; perhaps you could find those for us too?  Once the full artifact is assembled, Hartferd would truly become a fabulous city.  We can't offer you much reward, but you would be celebrated as a true hero and always welcome here.\"\n\nAs Timis is speaking you can't help but think of once again having to find artifacts for someone.  Perhaps Sandro has his hand in this somehow.  You probably would have helped him anyway, but now they couldn't hold you back with two dozen horses."
+    event "Warring Knights" day 2 for all humans
+        message "As you start out on your quest to find the Stolen Head and other pieces of Legion, a scout rides up and tells you there are two other knight factions in the region.  Both are looking, and neither is hospitable to outsiders."
+    event "Scout report." day 7 for all humans
+        message "Scouts report rumors that Tyranell (the knight who stole the Head of Legion) is hiding out somewhere on an Island in the southwest.  As for the other pieces, there is not much to go on other than they might be underground somewhere in the area."
+}
+
+at 2 0x19a
+victory standard
+
+at 2 0x19b
+loss hero at 3, 5, 0
+
+at 2 0x1f7
+rumours {}
+
+at 2 0x1c0a3
+timed_events {
+    event "Opening" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Upon arriving at Willowglen this morning, you discover that Lord Falorel has been murdered by poison.  However, an inspection of the body revealed that Lord Falorel was not an Elf after all!  It seems he was merely posing as an Elf when, in reality, he was a Vampire!  Something very odd is going on, and you must find out what!  Regardless of the deception being played out here, you must locate and deal with the murderer for the sake of AvLee."
+    event "Scout Report" day 3 for blue, tan, green, orange, purple, teal, pink humans
+        message "A runner arrives bringing news that necromancer forces overran the town of Soledare.  Skeletons walk the streets, and the town has been completely compromised.  Hurry to the east and liberate Soledare.  Though it has been mostly destroyed, you will find a way to return Soledare to its former self."
+    event "News of the Druidess" day 11 for all humans
+        message "Rumor has it a Druid from a far off land is having troubles with the Necromancers herself.  You have to wonder if Lord Falorel's death has anything to do with her troubles."
+    event "The Region" day 4 for blue, tan, green, orange, purple, teal, pink humans
+        message "The waters of the Shandar River separate this area of the border between AvLee and Deyja.  One of the largest rivers in all of Antagarich, the Shandar was once a vital shipping route from the Halflings in Eeofol to the western cities of AvLee.  Now it is a border to be defended, a place of great vigilance and oftentimes conflict.  The Shandar has many swift currents, but it can be safely navigated, which makes it a strategic point."
+    event "Dark Tides" day 8 for blue, tan, green, orange, purple, teal, pink humans
+        message "By herding villagers into pens, the Necromancers can easily slaughter and raise them in mass into the undead armies.  The details are gruesome and turn your stomach, threatening to make you wretch.  Fortunately, your training proves more than adequate to stave off such a display.  You are outraged and vow to avenge these poor souls."
+    event "News from the Underground" day 14 for blue, tan, green, orange, purple, teal, pink humans
+        message "There is an extensive underground network of tunnels in this region that goes far below the river and allows access to a wide variety of places.  If used properly, this tunnel system would allow for some dynamic assaults and surprise attacks.  This is one idea definitely worth investigating because the enemy will surely be watching their shores closely."
+    event "A Destiny Forged in Blood" day 25 for blue, tan, green, orange, purple, teal, pink humans
+        message "Your scouts report they have seen these skeleton transformation rituals, and they are grisly to the extreme.  The need for troops must be getting to the Necromancers.  They also report there are two barbarians who are operating in Erathia, sparking trouble.  The other possibility is that they are gearing up for something big.  That thought is not welcome in your mind at all... yet it remains."
+    event "The Name of the Enemy" day 36 for blue, tan, green, orange, purple, teal, pink humans
+        message "Your interrogation of some prisoners brought before you leads to a name: Sandro.  Apparently, this Sandro was a rival to Vayarad and may be the one who ordered his poisoning."
+    event "Chaos Reigns Supreme" day 18 for blue, tan, green, orange, purple, teal, pink humans
+        message "A report from your Erathian commanders arrives:\n\n\"Now that the news of Lord Falorel's demise has reached the populace, word has spread quickly and the Elven nobility are fearful and suspicious.  Find the identity of the killer.  The Elves are checking their own to see if AvLee has been further compromised.  We have received word of more Necromancer activity.  Seek out a Druid named Gem who is also investigating similar events.\n\n\"On the matter of the actions you have taken under the command of this imposter, fear not!  King Gryphonheart understands the situation and supports your current position.\""
+    event "The Real Lord Falorel" day 6 for blue, tan, green, orange, purple, teal, pink humans
+        message "Your soothsayers discovered that Lord Falorel's real name was Vayarad, and he was a vampire lord from northwestern Deyja.  He had been seeding AvLee with his own brood, preparing for some sort of coup in Deyja.  His armies were growing fairly slowly, but growing nonetheless.  They also believe the real Lord Falorel was killed sometime ago and replaced by this Vayarad.  It is highly likely that Falorel was transformed into the undead and is currently serving in the Deyja armies."
+    event "A Decision" day 30 for blue, tan, green, orange, purple, teal, pink humans
+        message "These killing fields must be shut down.  The lords in AvLee and your superiors in Erathia are greatly distressed at your reports of the events unfolding out here.  Conquering the towns in this region will greatly slow the production of skeletons for the necromancers.  These atrocities must cease immediately.  Only then will the night terrors leave your sleep unmolested."
+    event "Dark Realizations" day 2 for all humans
+        message "The death of Lord Falorel and discovery that he really was a Vampire calls into question all of your past deeds.  Were those lords really bandits attacking the region?  And that Dragon Lord, was he really in league with Necromancers?  You'll probably never know what this imposter was really up to, but you do know he had enemies and they caught up to him.\n\nIn light of these events, the screams of those you unjustly killed shall haunt you.  Atonement must be performed to cleanse your soul, and it is imperative that the Erathia leaders know of these events.  You fear they will not be pleased with your role in all this."
+    event "Letter from Gem" day 22 for all humans
+        message "A letter arrived today from a Druid named Gem.  She wants to meet with you when you are finished with your business in Lord Falorel's land and look further into the recent events with the Necromancers.  She believes they are preparing for a strike deep into AvLee territory, and you couldn't agree more.  Your response is positive: once you are finished here you will meet with her."
+}
+
+at 3 0x188
+victory defeat_hero at 8, 29, 1
+
+at 3 0x18e
+loss hero at 56, 12, 0
+
+at 3 0x42d
+rumours {}
+
+# town at 17, 38, 0
+at 3 0x16d1e
+town_events {
+    event "Extra income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1500 gold
+}
+
+# town at 28, 55, 0
+at 3 0x16dad
+town_events {
+    event "Gold" day 27 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Additional Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 3000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# town at 53, 59, 0
+at 3 0x16ef9
+town_events {
+    event "Gold" day 27 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Additional Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 3000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# hero at 9, 29, 1
+at 3 0x1b4f4
+biography "An unknown Necromancer raised Lord Fayette as a Death Knight.  Lord Fayette has been given orders to invade AvLee."
+
+# town at 5, 33, 1
+at 3 0x1b619
+town_events {
+    event "Gold" day 27 for red, blue, tan, orange, purple, teal, pink humans computers
+    event "Additional Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+at 3 0x1b789
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Lord Fayette has been turned into a Death Knight while on a secret mission into Deyja.  Apparently he was to meet secretly with one of the Deyjan Border Lords, but something went wrong.  I am determined to grant his soul final peace by destroying his undead body.  Clancy volunteered to help me.  We have slipped over the border into a no man's land between AvLee and Deyja.  From here we will build our forces and push into Deyja itself."
+    event "Plans" day 3 for blue, tan, green, orange, purple, teal, pink humans
+        message "We located two rampart castles.  Clancy and I will each base out of one, build our forces and castles, and then combine our forces to push into Deyja.  From my scrying I know the Death Knight we are looking for is in this area of Deyja.  Curse them!  We will grant you final peace, Lord Fayette.  I promise."
+    event "Lady Fayette Message" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        message "I received a message from Lord Fayette's wife today.  She told me she had discovered the purpose of her husband's secret mission.  Apparently he was trying to discover information about what happened to his neighbor, Lord Falorel.  Lord Falorel was found dead by a Ranger named Gelu, but the corpse was that of a vampire.  It's unclear what happened.  Had Falorel been replaced by the vampire?  Was the real Falorel captured and turned into a vampire?  Or was something else going on?  And who killed the vampire?  Hmm, one other question:  why was a Deyjan Border Lord willing to talk to Lord Fayette about this?"
+    event "Dead Border Lord" day 19 for blue, tan, green, orange, purple, teal, pink humans
+        message "Even in Deyja there are a few residents who are not undead.  My scouts made contact with some yesterday.  They had some interesting news.  The local Deyjan Border Lord was assassinated recently.  He was apparently killed on the same day as Lord Fayette.  The interesting part is that the people questioned by the scouts believe another Deyjan Lord assassinated the Border Lord."
+    event "Plot" day 27 for blue, tan, green, orange, purple, teal, pink humans
+        message "It is becoming increasingly obvious to me that Lord Fayette's death was a result of some larger plot.  I'm not sure whether he was killed because he was a Border Lord or because he found out too much about what was going on.  If the Deyjan Border Lord had not been killed, I would say it was a plan to invade AvLee in the confusion resulting from the death of two neighboring AvLee Border Lords."
+    event "Plot (cont)" day 27 for blue, tan, green, orange, purple, teal, pink humans
+        message "That would make sense except that the Deyjan Border Lord across from them was also killed.  It would seem as if there is some plot larger than an invasion or there is more than one thing happening here.  I have decided to send what I know to the Druid High Council and ask them to forward the knowledge on to the AvLee Council of Elders."
+    event "Message from Clancy" day 35 for blue, tan, green, orange, purple, teal, pink humans
+        message "I sent a message to Clancy last week asking him what he knew about Gelu.  I received his response today.  Interestingly, Gelu is Erathian who recently became a member of some elite unit.  He was then assigned to help Lord Falorel in some joint Erathian-AvLee operation that never happened because of Falorel's death."
+    event "Letter to Gelu" day 39 for blue, tan, green, orange, purple, teal, pink humans
+        message "I'm sending a letter to Gelu telling him I think Falorel's and Fayette's deaths are related and asking him to meet with me after I lay Lord Fayette to rest.  I would like to learn what he knows about what is going on."
+    event "Gem's Eyes" day 6 for all humans
+        message "I over heard some of my troops talking about my eyes.  It was amusing.  Apparently they think the blue around my eyes is some sort of war paint.  I suppose they would be disappointed if I were to tell them it's merely part of being a Druid.  I magicked my face that way in a ceremony honoring something some small creature had done for me, which in my case was when raccoons washed my food in the water.  The raccoons' gesture may not have been a monumental gift, but I treasure the memory."
+}
+
+at 4 0x1cb
+victory standard
+
+at 4 0x1cc
+loss hero at 54, 6, 0
+
+at 4 0x232
+rumours {}
+
+# town at 15, 5, 0
+at 4 0xc09d
+town_events {
+    event "More Creatures" day 17 for all humans
+        message "Some loyal troops have finally arrived to help you whip those Necromancers!"
+        grows 80 dwelling_1, 40 dwelling_2, 20 dwelling_3, 10 dwelling_4, 5 dwelling_5, 3 dwelling_6, 1 dwelling_7
+}
+
+# town at 56, 5, 0
+at 4 0xc1a0
+town_events {
+    event "Creatures" day 17 for all humans
+        message "Recruits have come in and are willing to fight for you."
+        grows 80 dwelling_1, 40 dwelling_2, 20 dwelling_3, 10 dwelling_4, 5 dwelling_5, 3 dwelling_6, 1 dwelling_7
+}
+
+# seer's hut at 37, 1, 0
+at 4 0xedea
+seer
+    wants defeated_hero 1069052162
+    reward creatures 20 thunderbird
+
+# artifact at 27, 14, 0
+at 4 0xef16
+artifact
+    message ""
+    guards none
+
+# seer's hut at 6, 50, 0
+at 4 0xf69d
+seer
+    wants resources 5 wood, 15 mercury, 5 ore, 2500 gold
+    reward creatures 4 dread_knight
+
+# event at 47, 48, 0
+at 4 0x10776
+event for red, blue, tan, green, teal, pink once
+    message "You had sent out two scouts to check out the town's fortifications.  Only one returned, but he had more than just information on the fortifications.  He had an interesting conversation memorized.\n\n\"This is getting ridiculous.  Finneas Vilmar will be absolutely raging when he hears of our losses.  Our orders were simple: come here and build an army.  We can't even do that!  I am going to take that Barbarian's head and use it as a paper weight... once I catch him, that is.\" said the Necromancer.\n\n \" They haven't won yet, do not fear,\" the soldier replied.\n\n\"I AM NOT AFRAID!  Do you hear me?  Nothing in this world scares me!\"\n\n\"Yes, sir.\"\n\n\"Now go get me the heads of those filthy barbarians!  NOW!\" \n\n\"That's when their conversation ended, sir.\" \nNoting this, you decide that once these necromancers are gone, you would pay this Finneas Vilmar a visit."
+    morale 1
+
+# seer's hut at 33, 45, 0
+at 4 0x1122a
+seer
+    wants defeated_monster 1517295935
+    proposal "Ancient Behemoths are menacing the villages just north of here.  If you could be so bold as to defeat them, I would reward you richly."
+    reward creatures 25 cyclops_king
+
+# monster at 55, 0, 0
+at 4 0x11308
+monster 250 savage never_flees never_grows
+    identifier 1770862493
+    message "We have been collecting this gold for years!  You will not take it from us!"
+    artifact endless_sack_of_gold
+
+# resource at 56, 0, 0
+at 4 0x1138d
+resource 500
+    message "As you wipe the blood from your blade, you contemplate what a good fight that was.  Well, since the Orcs won't be needing this gold anymore, you decide take it."
+
+# event at 47, 2, 0
+at 4 0x115e6
+event for all once
+    message "As you cross the rugged terrain you come across a man lying on the side of the pass with a big gash in his side.  When he sees you standing there he waves you over.  Before you can get too close, though, he points to the east and says in a hoarse whisper, \"My gold... taken... lots of Orcs... hurry.\""
+
+# event at 27, 21, 0
+at 4 0x11765
+event for all once
+    message "Just as the sun hits its peak, you notice a glint in the side of the road.  Not knowing what it is, you halt your army and send someone to check it out.  The Goblin returns a few minutes later with a sword and a piece of parchment.  One look at the sword tells you it's worthless, so you tell the goblin to keep it.  But the parchment was different.  Opening the parchment, you find that it's a note telling about buried treasures that were hidden somewhere around here.  In the bottom corner of the note you see a small map.  Getting your bearings, you notice that the treasures are in the valley not too far south of here."
+
+# event at 27, 27, 0
+at 4 0x11a28
+event for all once
+    message "After several hours of searching you finally found the spot where the map indicated buried treasure.  Not wanting to do the labor yourself, you order some of your men to do it for you.  Several minutes later you are graciously rewarded."
+    gives 50000 gold
+
+# event at 27, 29, 0
+at 4 0x11b67
+event for all once
+    message "Pointing to the spot where your men are to start digging, you begin to wonder why anyone would want to bury this much gold.  Not being able to come up with a good excuse why you shouldn't take the gold, you place it in your saddlebags and order your army to begin marching again."
+    gives 50000 gold
+
+# event at 28, 31, 0
+at 4 0x11cd1
+event for all once
+    message "You look at the ground, then at your map.  This was definitely the hardest one to find.  Making up your mind that this is the spot where the treasure should be, you order your men to dig up the last of the buried treasure."
+    gives 50000 gold
+
+at 4 0x11e66
+timed_events {
+    event "Computer Stuff for first day" day 1 every 14 for tan, green, orange, purple, teal, pink humans computers
+        gives 10 wood, 5 mercury, 10 ore, 5 sulfur, 10 crystal, 5 gems, 10000 gold
+        message "Here"
+    event "Intro" day 1 for all humans
+        message "It took me a little while to find Crag Hack and convince him to join up with me.  Now he is very enthusiastic about kicking some serious necromancer butt.  While we camped, he told me the story about how a Wizard named Sandro tricked him into giving up four artifacts without getting paid.  I have never heard of this Wizard but will keep an eye for anyone fitting his description."
+    event "Two Rangers" day 39 for red, blue, tan, green, teal, pink humans
+        message "Something promising reached your ears last night while you prepared for sleep.  It seems you and Crag Hack are not the only ones fighting these Necromancers.  A Ranger and a Druid, Gelu and Gem, are also fending off the forces of undead, but they are working within the borders of AvLee.  You had not realized the Necromancer's influence reached so far.  Quickly, you pen a letter explaining your situation and send it off to them, hoping they will meet with you at a later date."
+    event "Shortly after" day 7 for all humans
+        message "Shortly after you and Crag Hack joined up, you came across a section of Erathia completely taken over by the undead.  Being the bloodthirsty barbarian that Crag is, he wanted to go rush in and take on all the Necromancers by himself.  Convincing him to stay and build up an army was a lot easier than you thought.  All you had to do was mention that if he built an army he could roll over all the undead in this area in a matter of weeks.  Finally he nodded in agreement.  At least his skull isn't completely empty, you say to yourself as he leaves the room."
+    event "Strong Forces" day 20 for all humans
+        message "Looking down at the scout's report, you realize the Necromancer forces are a lot stronger than you originally thought.  Not only will they come at me from all sides, we are outnumbered three to one!   I must let Crag Hack know about this immediately!"
+    event "Scouts" day 12 for all humans
+        message "The cities are coming along nicely.  It's going slower than you would like, but for some reason you have a nagging suspicion you are in for a lot of trouble.  Not liking this feeling, you send out some scouts to take a look at the area around you.  Hopefully they will bring back some intelligence on the enemy."
+    event "Crag's Reply" day 25 for all humans
+        message "Laughing to yourself, you come to the realization you were crazy to even think about joining forces with that... that... that Barbarian.  Crag's reply had come just a short while ago.  Here is what it said: \"We build, we crush.  Fear not the smelly ones.\"  Well the message was blunt, if anything.  Realizing this Barbarian will probably rush off into battle half prepared, you bark orders to speed up the preparations."
+    event "Meeting" day 29 for all humans
+        message "Well, I am almost ready.  I think it's about time to set up a meeting with Crag Hack to discuss an attack plan.  Sending for a messenger, you quickly write a letter asking for a meeting within the next few weeks."
+    event "History" day 33 for all humans
+        message "Crag Hack showed up today, and he was eager to discuss exactly how we were going to crush the Necromancers.  He had practice in this before, explaining how he killed lots of Necromancers for some artifacts.  Those artifacts were supposed to be his ticket to gold, land and women.  But it never happened because Sandro cheated him out of the whole deal.  Now he just wants to kill stuff to relieve stress.  I laid out my plans, explaining that the longer he waited in some instances, the more necromancers he got to crush.  He seemed to agree with the idea, but I wasn't too convinced when he left."
+    event "Gem and Gelu" day 46 for all humans
+        message "A messenger arrived shortly ago informing me that Gem and Gelu want to meet in Bragden, which is in the Northwestern area of Deyja.  \"Well,\" you think to yourself, \"as soon as we get done here we will be on our way.\""
+}
+
+at 5 0x1a6
+victory capture_town at 36, 67, 0
+
+at 5 0x1ac
+loss hero at 36, 10, 0
+
+at 5 0x34d
+rumours {}
+
+# town at 38, 67, 0
+at 5 0x175e1
+town_events {
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra Critters" day 24 every 7 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Bonus Income" day 28 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Build Citadel" day 4 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds fort, citadel
+}
+
+# town at 63, 35, 0
+at 5 0x18a49
+town_events {
+    event "Extra Income" day 17 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 1500 gold
+    event "Extra Critters" day 17 every 7 for red, blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Bonus Income" day 18 for red, blue, tan, orange, purple, teal, pink computers
+        gives 5000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink computers
+}
+
+# sign at 35, 71, 0
+at 5 0x1bfff
+sign "To Blagden"
+
+# town at 15, 37, 0
+at 5 0x1c116
+town_events {
+    event "Extra Income" day 17 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 2000 gold
+    event "Extra Critters" day 17 every 7 for red, blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Bonus Income" day 18 for red, blue, tan, orange, purple, teal, pink computers
+        gives 5000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# town at 38, 51, 0
+at 5 0x1c2c6
+town_events {
+    event "Extra Income" day 24 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra Critters" day 24 every 7 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Bonus Income" day 28 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+}
+
+at 5 0x1c8b4
+timed_events {
+    event "Intro Gelu" day 1 for all humans
+        message "Gelu:  After learning that Sandro was behind the plot to kill Lord Falorel, I did some more investigating and discovered the Dragon Lords I destroyed were not bandits.  They were real AvLee Border Lords.  I felt I had to explain personally to the AvLee Council of Elders and accept their judgment for my mistake.  The Council was skeptical, but after consulting with their Oracle, they said I could best make amends by participating in a punitive campaign against Deyja.  I feel honor bound to accept their judgment, and I have taken a leave of absence from the Forest Guard."
+    event "Intro Gem" day 1 for all humans
+        message "Gem:  The doll got to me.  It looked just like the one my sister had right before she died.  I remember thinking she was the luckiest girl in the world to have a doll like that.  Then the horde of skeletons killed everyone in my village.  I was the only survivor.  I'm GLAD the Council of Elders choose me as one of the pair to punish Deyja."
+    event "Letter Ethric to Gem" day 9 for all humans
+        message "Gem:  I received a message from Ethric today.  Ethric said it had been decades Sandro was his apprentice.  He said Sandro ran away and become a Necromancer!  There were more ill tidings.  Ethric said Sandro might be trying to construct a powerful artifact from all the artifacts I gathered for him.  I was so furious, I screamed.  None of my troops came near me for an hour.  I must pass these tidings on to Gelu and the Council of Elders."
+    event "Message Gem to Gelu" day 12 for all humans
+        message "Gelu:  I received a message from Gem today.  She had found out Sandro is a Necromancer.  She sounded angry.  She said Sandro might have built some powerful artifact from all the artifacts she gathered for him.  I wonder if the dead AvLee Lords stumbled across this plan?"
+    event "Scout Report Barbarians" day 21 for all humans
+        message "Gelu:  My scouts encountered some Erathian irregulars today.  They were part of a militia unit from the town of Clovergreen.  They knew Gem.  They also passed on interesting news.  Two Barbarians named Crag Hack and Yog are invading Deyja from Erathia.  I should Gem about this and send word to the Erathian High Command."
+    event "Gem to Yog" day 25 for all humans
+        message "Gem:  Today I received word from Gelu about a pair of Barbarians attacking Deyja from the Contested Lands.  To my surprise, an hour later some of my Elven scouts escorted in some Orc spies with a message for me.  It was from a blue Barbarian hero named Yog.  Hmm, I met him once in Enroth.  He's with another Barbarian named Crag Hack.  I've heard of Crag too.  Yog and Crag Hack are upset with the Necromancers and Sandro especially.  What?!  Crag collected artifacts for Sandro, which DID combine into a powerful artifact!  Ethric was right!"
+    event "Gem to Yog (cont)" day 25 for all humans
+        message "To express their displeasure with Sandro, the Barbarians decided to invade Deyja, but Yog wants to know what is really going on.  This is good timing for our own campaign.  We are hitting Deyja from the North while they are attacking from the West.  The Erathians are going to have kittens when they hear about Yog and Crag.  I want to talk to Yog.  Where's that map?  Hmm, Gelu and I need to first take Castle Crypthome to secure this part of Deyja, but afterwards I'll ask Yog and Crag to meet Gelu and myself at a place called Blagden."
+}
+
+at 6 0x199
+victory standard
+
+at 6 0x19a
+loss hero at 25, 31, 0
+
+at 6 0x2d0
+rumours {}
+
+# town at 4, 13, 0
+at 6 0xa6e1
+town_events {
+    event "resources" day 1 every 2 for blue, tan, orange, purple, teal, pink computers
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 2000 gold
+    event "monsters" day 10 every 7 for blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 10 dwelling_2, 8 dwelling_3, 6 dwelling_4, 4 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 32, 7, 0
+at 6 0xac4f
+town_events {
+    event "resources" day 1 every 1 for tan, green, orange, purple, teal, pink computers
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 3000 gold
+    event "Creatures" day 11 every 7 for tan, green, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 10 dwelling_2, 8 dwelling_3, 6 dwelling_4, 4 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# seer's hut at 8, 25, 0
+at 6 0xaedf
+seer
+    wants artifacts stoic_watchman
+    reward skill advanced eagle_eye
+
+# seer's hut at 30, 34, 0
+at 6 0xafdc
+seer
+    wants creatures 37 infernal_troglodyte
+    reward resource 6984 gold
+
+# seer's hut at 22, 28, 0
+at 6 0xb46c
+seer
+    wants creatures 79 lich
+    reward primary 6 defense
+
+# quest guard at 24, 6, 0
+at 6 0xbfee
+quest_guard
+    wants player blue
+
+# event at 25, 6, 0
+at 6 0xc00c
+event for red, tan, orange, purple, teal, pink once
+    message "Something told you this was too good to be true."
+    guards 189 power_lich
+
+# quest guard at 10, 33, 0
+at 6 0xc0f0
+quest_guard
+    wants player green
+
+# town at 17, 16, 1
+at 6 0xcf5c
+town_events {
+    event "resources" day 1 every 1 for blue, green, orange, purple, teal, pink humans computers
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 2000 gold
+}
+
+# quest guard at 19, 14, 1
+at 6 0xd175
+quest_guard
+    wants player green
+
+at 6 0xd1b7
+timed_events {
+    event "Day One" day 1 for all humans
+        message "Heroic deeds from some AvLee Rangers and a few Barbarians working out of Erathia wiped out the opposition to Finneas Vilmar's ascension to the throne.  With this lucky turn of events he was quickly crowned, and you are now set upon the task of taking out the enemies who have invaded.  Spies are already placed in the opposing armies to find out what you can."
+    event "Day 4" day 4 for all humans
+        message "Your spies have sent messages back, and the news is not good.  The two groups are allied, but they possibly suffer from morale problems.  AvLee, Erathian and Krewlod troops are all stationed in those castles.  It will be easy for you to exploit this vital weakness.  With the Armor of the Damned and the Cloak of the Undead King in your possession, you will easily overtake them and force these invaders out of your lands."
+    event "Day 9" day 9 for all humans
+        message "More information has been smuggled out, and you almost laugh when you hear the news.  Crag Hack, the brainless barbarian, is rampaging towards you, hoping to tear you limb from limb.  He still wants his gold, the title and the land.  It is almost laughable, almost.  Crag Hack is never a force to underestimate.  His recent activities stopped the harvesting in the Erathian lands, and he put together the Statue of Legion, allowing the Erathians to gain too much population for you to deal with.  Mr. Hack will get his due rewards, courtesy of you."
+    event "Day 12" day 12 for all humans
+        message "Another old 'friend' of yours is now opposing you.  Gem, the lady Druid, has taken up arms and was responsible for the slaughtering of lord Fayette and his undead army.  Such a waste that turned out to be!  She was able to defeat the entire army you had given him and slay a perfectly good Death Knight.  It was such a pity, he seemed like a nice fellow.  It doesn't matter.  She assembled the pieces for the Cloak of the Undead King.  Of course, she did send a letter to Ethric, tipping him off of your whereabouts.  She'll make a lovely lich."
+    event "Day 16" day 16 for all humans
+        message "A new individual is directing the brute force of Crag Hack.  His name is Yog.  Either your spy has discovered a truly interesting individual or he's been eating too many mushrooms.  Yog is completely blue and has the features of a very large Genie.  According to your source, he once was a wizard and has mentioned the Angelic Alliance a couple of times.  You could care less what he once did, but you do care about this new artifact mentioned.  A few nights in the library would be an excellent way to spend your time."
+    event "Day 19" day 19 for all humans
+        message "Your source in the Ranger's camp has reported back with information about the fourth of your opponents.  This one is another interesting individual, a white elf named Gelu.  At first you thought he might be an albino, but the flaming red hair says he's a half-breed Vori Elf.  This Ranger is part of an Erathian special forces unit operating in AvLee.   He investigated the death of Lord Falorel, the vampire who had successfully impersonated an AvLee lord... until you poisoned Falorel for becoming too powerful.  Now you'll have to take care of this pesky Ranger, who once did you a little favor by keeping the AvLee troops busy."
+    event "Day 23" day 23 for all humans
+        message "The nights in the library paid off.  You discovered what the Angelic Alliance is.  It is a powerful sword created of six other pieces and allowing the three opposing towns to not suffer morale penalties no matter which hero actually carries the blade.  It is of utmost importance these heroes do not go searching for this artifact.  With it, they actually stand a chance against you."
+    event "Day 26" day 26 for all humans
+        message "It has become clear you will drive these enemies out of Deyja but will be unable to catch the ringleaders.  They will fall back into heavier armed and better-trained camps and towns outside of the Deyja border.\n\nIt will not matter.  You will conquer them and continue on to the rest of Antagarich.  Soon, very soon, you shall be master of this world."
+}
+
+at 7 0x1b5
+victory standard
+
+at 7 0x1b6
+loss hero at 64, 45, 0
+
+at 7 0x4c5
+rumours {}
+
+# seer's hut at 36, 19, 0
+at 7 0x14d7d
+seer
+    wants artifacts dragon_scale_shield
+    reward primary 6 defense
+
+# seer's hut at 10, 11, 0
+at 7 0x15059
+seer
+    wants creatures 22 hobgoblin
+    reward creatures 11 wraith
+
+# seer's hut at 59, 62, 0
+at 7 0x15082
+seer
+    wants level 32
+    reward artifact sword_of_hellfire
+
+# seer's hut at 52, 17, 0
+at 7 0x15d27
+seer
+    wants artifacts charm_of_mana
+    reward artifact talisman_of_mana
+
+# town at 14, 5, 0
+at 7 0x15ecb
+town_events {
+    event "Troops" day 39 for tan, green, orange, purple, teal, pink computers
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 50000 gold
+        message "Here are some troops for the computer."
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+}
+
+# town at 38, 4, 0
+at 7 0x15f95
+town_events {
+    event "Troops" day 39 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 50000 gold
+        message "Here are some troops for the computer"
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+    event "resources" day 1 every 1 for tan, green, orange, purple, teal, pink computers
+        gives 2 wood, 1 mercury, 2 ore, 1 sulfur, 1 crystal, 1 gems, 2000 gold
+        message "have some resources"
+}
+
+# town at 67, 3, 0
+at 7 0x160c0
+town_events {
+    event "Troops" day 39 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 50000 gold
+        message "Here are some creatures for the computer."
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+}
+
+# town at 20, 66, 0
+at 7 0x161b7
+town_events {
+    event "resources" day 1 every 2 for blue, tan, orange, purple, teal, pink computers
+        gives 2 wood, 1 mercury, 2 ore, 1 sulfur, 1 crystal, 1 gems, 1 gold
+}
+
+# town at 28, 21, 0
+at 7 0x16304
+town_events {
+    event "Troops" day 53 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 50000 gold
+        message "Here are some creatures for the computer."
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+}
+
+# town at 50, 60, 0
+at 7 0x16411
+town_events {
+    event "Troops" day 53 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 50000 gold
+        message "Here are some creatures for the computer."
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+}
+
+# town at 34, 55, 0
+at 7 0x164ea
+town_events {
+    event "Troops" day 53 for blue, tan, green, orange, purple, teal, pink humans computers
+        gives 50000 gold
+        message "Here are some creatures for the computer."
+        grows 100 dwelling_1, 80 dwelling_2, 60 dwelling_3, 40 dwelling_4, 20 dwelling_5, 10 dwelling_6, 5 dwelling_7
+}
+
+# event at 5, 3, 0
+at 7 0x16580
+event for red, tan, orange, purple, teal, pink once
+    message "Wanting to take over production of the Ore Mine, you fail to see the Forest Guard quietly closing in and preparing for an ambush.  With no options available, you defend yourself."
+    guards 10 wood_elf, 10 wood_elf, 10 wood_elf, 20 grand_elf, 10 wood_elf, 10 wood_elf, 10 wood_elf
+
+# event at 67, 21, 0
+at 7 0x166a1
+event for red, tan, orange, purple, teal, pink once
+    message "The town of Silver Falls lies ahead, and as you pass through the rocky pass, it becomes quite evident the town was better defended than you hoped.  The Forest Guard is patrolling here, and they ambush you from all sides."
+    guards 10 wood_elf, 10 wood_elf, 10 wood_elf, 20 grand_elf, 10 wood_elf, 10 wood_elf, 10 wood_elf
+
+# event at 13, 18, 0
+at 7 0x167ec
+event for red, tan, orange, purple, teal, pink once
+    message "While moving your troops through the area, the slightest noise catches your attention.  It is too late!  The Forest Guard attacks!"
+    guards 5 wood_elf, 5 wood_elf, 5 wood_elf, 10 grand_elf, 5 wood_elf, 5 wood_elf, 5 wood_elf
+
+# event at 27, 2, 0
+at 7 0x168dd
+event for red, tan, orange, purple, teal, pink once
+    message "Rushing for the gold this mill has to offer, you fail to notice the quiet sneaking of Elves closing behind your ranks.  Unable to escape, you turn and face your attackers."
+    guards 10 wood_elf, 10 wood_elf, 10 wood_elf, 20 grand_elf, 10 wood_elf, 10 wood_elf, 10 wood_elf
+
+# event at 12, 56, 0
+at 7 0x169f7
+event for red, tan, orange, purple, teal, pink once
+    message "With hopes of gaining more sulfur, you push aside the foliage, but find only Forest Guard in your face.  With nowhere to run, you are attacked by the elite fighting force."
+    guards 5 wood_elf, 5 wood_elf, 5 wood_elf, 10 grand_elf, 5 wood_elf, 5 wood_elf, 5 wood_elf
+
+# event at 32, 57, 0
+at 7 0x16b11
+event for red, tan, orange, purple, teal, pink once
+    message "Protecting Thestlemore are a few elves, and you suspect a trap.  Unable to see anyone else in the vicinity, you are completely surprised when they spring up from the very ground itself and surround your troops.  Once again you are facing the Forest Guard!"
+    guards 5 wood_elf, 5 wood_elf, 5 wood_elf, 10 grand_elf, 5 wood_elf, 5 wood_elf, 5 wood_elf
+
+# event at 3, 8, 0
+at 7 0x16c94
+event for red, tan, orange, purple, teal, pink
+    message "The few Forest Guard located here are no match for your forces.  Before engaging you in battle, one of them runs off and sends in for reinforcements.  It may not be a good idea to return to this spot once you have dealt with this group."
+    guards 5 wood_elf, 5 wood_elf, 5 wood_elf, 10 grand_elf, 5 wood_elf, 5 wood_elf, 5 wood_elf
+
+# event at 62, 5, 0
+at 7 0x16dfb
+event for red, tan, orange, purple, teal, pink once
+    message "After successfully getting through the garrison, you find yourself surrounded by even more forces.  It seems the Forest Guard must call this little place home.  One of the Elves steps forward and shouts, \"I am Caleb.  You will not defeat me!\"  With a grin, you push forward to rid this world of him."
+    guards 15 grand_elf, 15 grand_elf, 15 grand_elf, 25 sharpshooter, 15 grand_elf, 15 grand_elf, 15 grand_elf
+    artifacts bow_of_the_sharpshooter
+
+# event at 56, 65, 0
+at 7 0x16f97
+event for red, tan, orange, purple, teal, pink once
+    message "Seeking the mercury made in the Alchemist's Lab, you ignore the possibility of enemy activity.  Unfortunately, you should have listened to your scout because the Forest Guard is attacking you!"
+    guards 5 wood_elf, 5 wood_elf, 5 wood_elf, 10 grand_elf, 5 wood_elf, 5 wood_elf, 5 wood_elf
+
+# town at 12, 44, 0
+at 7 0x17ce7
+town_events {
+    event "Resources" day 1 every 1 for blue, tan, orange, purple, teal, pink computers
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 2000 gold
+}
+
+# seer's hut at 3, 49, 0
+at 7 0x18292
+seer
+    wants resources 100 wood
+    reward artifact helm_of_heavenly_enlightenment
+
+# quest guard at 8, 54, 0
+at 7 0x18399
+quest_guard
+    wants player blue
+
+# quest guard at 14, 70, 0
+at 7 0x183d8
+quest_guard
+    wants player green
+
+at 7 0x185a0
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "Removing the AvLee, Erathia, and Krewlod troops from Deyja was easier than you thought.  Your new task will be more difficult.  To launch an attack that will not leave one border open, both borders must be assaulted.  Finneas wishes you to pursue this matter personally.  His faith in your abilities is touching, but there will come a time when you will not wish to lead these battles personally."
+    event "Day 10" day 10 for all humans
+        message "Finneas sent you a message; his tone was pushy and bossy as if he was in control of the situation.  You leave for a few months, and he suddenly believes he is running the show!  The nonsense those court lords whisper into his ear must have somehow gotten into his hollow head.  This sort of behavior is not welcome, nor will it be allowed.  Fortunately, your presence is required in court, so you must take a quick transport there in order to fulfill certain obligations.  Finneas will be reminded who is really in power."
+    event "Day 17" day 17 for all humans
+        message "It was a pleasure to appear in the midst of court and rattle Finneas' bones.  He was quite disturbed to see you and had to dismiss court early to collect himself.  The rumors floating about the castle were not good ones.  You reminded Finneas in his private chambers it was you who put him on the throne and it was you who could remove him from it.  The impression of your bony fingertips is now permanently emblazoned on his chest, a small spell you picked up years ago.  Finneas will not soon cross you again."
+    event "Day 25" day 25 for all humans
+        message "Spies have confirmed your fears.  Yog the Barbarian has encouraged his comrades to search for the Angelic Alliance.  As soon as the reinforcements arrive they will be off looking for the pieces necessary.  AvLee is suspected to be able to provide more troops as early as two weeks from now.  Gryphonheart is concerned and has dispatched men to find out how many they need and why Barbarians are defending the Erathian border.  With so many forces on the move, you will need to conquer this realm quickly.  If those four heroes succeed in gaining all the pieces for the Angelic Alliance, you could lose."
+    event "Day 39" day 39 for all humans
+        message "The troops for AvLee have arrived and are going to create a problem.  It would be wise to secure this area soon so you can push their lines back and keep them at bay using less forces.  Prolonging this battle is not a wise idea."
+    event "Day 53" day 53 for all humans
+        message "You may not win if this keeps up.  Troops from Erathia have arrived, and they are already in the castles.  Too many more reinforcements and the Angelic Alliance will not be necessary."
+    event "Day 4" day 4 for red, tan, orange, purple, teal, pink humans
+        message "Bad news has arrived in a package of dust and bones.  While checking out the AvLee territory, your scouts ran into the elite group known as the Forest Guard.  You know that Gelu, the half Vori elf, is a member of this group, but you are certain another leads these.  Who is the question, but you do not know whom to ask."
+    event "Day 20" day 20 for all humans
+        message "The Captain of the Forest Guard is Caleb, an elf of surpassing skill.  If you were to kill him, these raiding parties might disappear.  They keep getting bolder and bolder with each passing week, as if desperation is a driving force.  Remove the leader and the rest will fall apart."
+    event "Day 30" day 30 for all humans
+        message "You suspect Caleb is located near Forestdale, an AvLee town located to the north and east of your main castles.  With any luck you should catch him there, possibly napping.  It is rumored he carries the Bow of the Sharpshooter, and that powerful bow that could be very useful if you got your hands on it."
+}
+
+at 8 0x1e3
+victory artifact helm_of_heavenly_enlightenment or_standard
+
+at 8 0x1e8
+loss standard
+
+at 8 0x24b
+rumours {}
+
+# event at 27, 30, 0
+at 8 0x110d9
+event for red, tan, green, orange, purple, pink once
+    message "A band of refugees approaches, looking forlorn and undernourished.  As you reach out to offer your hand in friendship, you realize that this is a trap."
+    guards none, none, none, 125 rogue
+
+# event at 65, 38, 0
+at 8 0x111df
+event for all once
+    message "A small boy lies in the road, battered and broken.  He holds in his hands a small box.  He offers it out to you as you pass by, and you take it as he dies.  Opening it, you see a wondrous gift inside.  How this ever fell into the hands of these warlords you'll never know.  Perhaps it is a gift from above?"
+    artifacts orb_of_silt
+
+# event at 3, 44, 0
+at 8 0x11372
+event for all once
+    message "Sitting beside the well is an odd little woman muttering to herself.  She is dressed in a crude shift and has flowers in her hair.  Carefully, you approach.  Even the gentlest of touches sends her in to screaming fits.  She clutches her hands to her chest and backs away.  As you attempt to apologize, she points a finger at you and shouts an incoherent warning or curse.  You feel a tingle and a shudder wracks your body.  A sickening feeling of dread washes over you."
+    morale -1
+
+# quest guard at 7, 68, 0
+at 8 0x1159a
+quest_guard
+    wants hero gelu
+
+# quest guard at 45, 68, 0
+at 8 0x115f4
+quest_guard
+    wants hero gem
+
+# quest guard at 26, 65, 0
+at 8 0x11612
+quest_guard
+    wants hero gelu
+
+at 8 0x1163c
+timed_events {
+    event "Opening" day 1 for red, tan, green, orange, purple, pink humans
+        message "After their recent defeat, Gem and Gelu knew what must be done.  They needed a weapon, something to defeat Sandro's combination artifacts.  Thanks to the information given them by the Barbarian Yog, they knew the approximate whereabouts of three of the Angelic Alliance pieces.  These pieces were crucial to stopping the madman Sandro and his puppet, King Vilmar."
+    event "Sandals Spotted" day 5 for red, tan, green, orange, purple, pink humans
+        message "Local farmers passing by your army have spotted the Sandals of the Saint.  They tell you it is located in the south near the town of Berrinton."
+    event "Celestial Necklace Spotted" day 13 for all humans
+        message "A scout returns to Gem and reports he has located the Celestial Necklace of Bliss near the town of Jared's Hill in the south.  It is heavily guarded, so perhaps a stealthy approach is best.  Mayhap a piece of gold in the right hands can slip us past their guard posts."
+    event "The Area" day 2 for all humans
+        message "Across a small tributary of the Shandar River lies a region of Erathia that was a major hot spot during the Timber Wars.  This region was fought over and controlled by both sides many times during that time and left the place battered and beaten.  These days two warlords who claim loyalty to Erathia now control it, but Gelu tells me it is in name only.  They are under Erathia's banner because it suits them for the moment, but in reality, they are loyal to themselves alone.\n\nThe Sandals of the Saint are known to be located here, but the Helm of Heavenly Enlightenment and Celestial Necklace of Bliss are only rumored.  These people will not be interested in helping us, nor will they surrender the artifacts without a fight.  'Tis a shame we shall have to shed mostly innocent blood to save the lives of us all and stop that madman Sandro.  But such is the fate of these fools."
+    event "The tides have turned" day 18 for all humans
+        message "Though the Necromancer forces have us on the run, we will be able to force them from our lands once the Alliance is forged.  We will need to be clear thinking over the next few months as our search continues.  With the news of the sighting of the Sandals of the Saint and the Celestial Necklace of Bliss, our spirits are on the rise.  If the powers above are with us, we shall prevail."
+    event "Worries" day 22 for all humans
+        message "No word from Crag or Yog has Gelu worried.  He paces back and forth, fretting over the lack of information.  Have they succeeded?  Have they failed?  If they don't locate the pieces they were looking for, what will happen to the people of AvLee or Erathia?\n\nA dark air of foreboding washes over his pale countenance.  He stands surveying his troops with a feeling of dread and uncertainty.  Perhaps this is a ruse, like the ones pulled on Gem and Crag Hack.  This seems all too easy."
+    event "A runner arrives" day 30 for all humans
+        message "A runner arrives before Gem and presents a message.  The message, from the Council of Elders, reads:\n\n\"Gem, you must hurry, for the people of AvLee are being slaughtered in droves, like herds of cattle being culled.  The one called Sandro is now raising our fallen as his own minions.  Those that seem suited are even becoming his more potent forces.  From all accounts we feel that his legions will swell to an insurmountable size in mere months.  You must put an end to this immediately.  Hurry in your search, for we are dead without that artifact.\""
+    event "Shades of Betrayal" day 25 for all humans
+        message "Scrying in her bowl, Gem often learned for certain the nature of things around her.  She once told Gelu the way she learned of Sandro's ploy, that he was using Vilmar as a puppet to control Deyja from the shadows.  This would allow him to remain in control and not be a target, a clever plan indeed.  However, he underestimated the intellect of those who he duped.  He did not count on the cunning of the one called Crag Hack or the clever mind of Gem.  Perhaps he simply didn't care, preferring to believe that he would have the artifacts in his possession well before his ruse could be detected.  Who knows?"
+    event "The Day of Smoke and Shadows" day 33 for all humans
+        message "A cold gray cloud descended across the land today.  The fires of war burned bright as the shadows of gloom crossed the fields and meadows.  News of the defeat of AvLee's western regions had reached the pair.  Gelu, steely eyed as ever, renewed her steadfast approach to victory.  Gem, meanwhile, took a more spiritual course, choosing to perform several small rites of passing for the departed, an offering to the powers above to aid the fallen in their travels beyond.  Now more than ever, the need for expedience was apparent."
+    event "Days of Redemption" day 40 for all humans
+        message "Gelu sat in his tent that morning and contemplated his life.  He's learned the ways of battle, the ways of stealth and spying, but none of that training prepared him for the consequences of mistakes.  The day of redemption shall come one day for him, but that day is not today.  First, he must do his part in the destruction of this Sandro and his armies of the undead.  Stopping this madman will, at least in part, balance his soul against the mistakes he made and the suffering he caused when he destroyed those AvLee lords.  Perhaps then the demons of sleep will allow him peace at last."
+}
+
+at 9 0x23b
+victory artifact armor_of_wonder or_standard
+
+at 9 0x240
+loss standard
+
+at 9 0x2a3
+rumours {}
+
+# sign at 69, 64, 0
+at 9 0x1b20f
+sign "Krewlod-Erathia border zone.  Current controller - King Boragus of Krewlod."
+
+# artifact at 22, 5, 1
+at 9 0x1e5ca
+artifact
+    message "A few Crystal Dragons challenge you for the Sword.  Do you wish to fight them?"
+    guards 4 crystal_dragon
+
+# artifact at 5, 50, 1
+at 9 0x1e64a
+artifact
+    message "A small group of Red Dragons flies down from the ceiling and challenge you for the shield.  Do you wish to fight them?"
+    guards 8 red_dragon
+
+# monster at 10, 44, 1
+at 9 0x1eac7
+monster 20 aggressive never_grows
+    identifier 2565795098
+    message "These Red Dragons look rather cramped living down here and decide to take their frustration out on you."
+
+# artifact at 50, 25, 1
+at 9 0x1ed84
+artifact
+    message "A horde of angry Minotaur Kings challenges you for the Armor of Wonder.  Do you wish to fight them?"
+    guards 75 minotaur_king
+
+# town at 54, 54, 1
+at 9 0x1f0ce
+town_events {
+    event "Barbarian brother reinforcements." day 21 every 21 for blue, orange, purple, teal, pink humans
+        message "Reinforcements arrive for the BB's."
+        grows 20 dwelling_1, 20 dwelling_2, 10 dwelling_3, 10 dwelling_4, 5 dwelling_5
+}
+
+at 9 0x1f309
+timed_events {
+    event "Barbarian brothers." day 1 for all humans
+        message "Yog and Crag Hack discovered that three of the six artifacts that Yog thought he was rid of forever have resurfaced, bought by three Barbarian brothers living in a small contested area of Krewlod.  The brothers might think they have a legal right to the artifacts, but it is just too dangerous for them to be in possession of these pieces, especially if Sandro finds out."
+    event "Flood!" day 1 for all humans
+        message "As Yog and Hack enter the region where the Barbarian Brothers live, a flash flood strikes and separates the heroes.  Yelling across the rapids, they agree to meet further up the river, if possible, believing it must thin or end somewhere."
+    event "Reinforcements." day 21 for all humans
+        message "Scouts report that the brothers are bringing in reinforcements from other parts of Krewlod to help defend their artifacts.  Conquering their castles here might not mean they're utterly defeated."
+}
+
+at 10 0x1f8
+victory standard
+
+at 10 0x1f9
+loss standard
+
+at 10 0x4fd
+rumours {}
+
+# monster at 2, 105, 0
+at 10 0x2487e
+monster 30 savage never_flees
+    identifier 3754510350
+    message "This is OUR ore pit, and you are not welcome to mine it!  We have been here for a long time, waiting for the supplies necessary to make it operational again.   Don't think you'll be allowed to just waltz in here and starting working this ore pit!  Time to die, you fleshy fool!"
+    gives 7 ore
+
+# monster at 38, 13, 0
+at 10 0x24a45
+monster 30 savage never_flees
+    identifier 3754510358
+    message "You are more than welcome to feed upon this crystal vein... as long as we are allowed to feed upon your own veins!"
+    gives 5 crystal
+
+# monster at 33, 102, 0
+at 10 0x24d19
+monster 30 savage never_flees
+    identifier 3754510532
+    message "We would be more than happy to let you work this gold mine, just so long as you let us drink your blood.  No?  Then I guess we fight!"
+
+# monster at 13, 15, 0
+at 10 0x24eb0
+monster 20 savage never_flees
+    identifier 3754510348
+    message "We have been woodcutters for generations, and this is OUR wood mine!  No one else shall take it from us!"
+    gives 6 wood
+
+# monster at 29, 13, 0
+at 10 0x24f82
+monster 0 savage never_flees
+    identifier 3754510563
+    message "We are the widows of men slaughtered by these infernal contraptions, and we are going to keep you from making more widows and orphans!  Prepare to die!"
+
+# monster at 16, 1, 0
+at 10 0x26016
+monster 40 savage never_flees
+    identifier 3754510621
+    message "We have gathered these treasures, and you are not allowed to enter here!  Since you are forcing the issue, we have no choice but to destroy you!"
+
+# monster at 7, 66, 0
+at 10 0x261df
+monster 40 savage never_flees
+    identifier 3754510622
+    message "These are our treasures, and none shall have access to those irritating birds if we have something to say about it!  Matter of fact, we DO have something to say about it: fight or die!"
+
+# artifact at 32, 21, 0
+at 10 0x26f3a
+artifact
+    message "This axe once hung in the Great Hall but was stolen a few years ago.  You are glad to get it back."
+
+# artifact at 4, 72, 0
+at 10 0x26fb2
+artifact
+    message "Whoever that Ogre is, he keeps leaving all of his stuff just lying around.  You'd fine him for littering, but the stuff he leaves isn't exactly trash."
+
+# artifact at 49, 15, 0
+at 10 0x2705e
+artifact
+    message "It seems the Dwarves must have been defeated whoever was holding this.  With a rustle of the bushes, you discover who defeated them.  Do you wish to run away or avenge the death of the Dwarves?"
+    guards 20 skeleton, 30 skeleton_warrior, 10 walking_dead, 15 zombie
+
+# artifact at 37, 101, 0
+at 10 0x27151
+artifact
+    message "Seems an Ogre left this just lying around.  It would be a shame for such a useful item to go to waste."
+    guards none
+
+# artifact at 45, 88, 0
+at 10 0x272c3
+artifact
+    message "Here is a little purse and it's filled with gold!  What a good day, you found one of the artifacts those Forest Guard people were talking about.  Maybe you'll find the rest of them too."
+
+# artifact at 14, 93, 0
+at 10 0x273d3
+artifact
+    message "A perfectly good pair of boots has been left here.  Maybe the owner ended up running so fast, they ran themselves right out of the boots.  Well, you won't leave these to just anybody.  After all, Sandro could get his hands on them."
+
+# artifact at 54, 29, 0
+at 10 0x274d0
+artifact
+    message "This artifact is from the Elemental Plane of Fire, and it is well known the fiery inhabitants do not like just anyone stealing their property."
+    guards 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental
+
+# artifact at 106, 56, 0
+at 10 0x27590
+artifact
+    message "Generally the Orb of Silt is buried deep within the planet, where it is easily accessible to the Elemental Plane of Earth.  But, for some reason, it has surfaced.  You know it will be guarded."
+    guards 20 earth_elemental, 20 earth_elemental, 20 earth_elemental, 20 earth_elemental, 20 earth_elemental, 20 earth_elemental, 20 earth_elemental
+
+# artifact at 51, 44, 0
+at 10 0x27682
+artifact
+    message "It seems the Gods of Air have smiled upon you and laid a most precious artifact in your path.  The only question will be, are you worthy enough?"
+    guards 20 air_elemental, 20 air_elemental, 20 air_elemental, 20 air_elemental, 20 air_elemental, 20 air_elemental, 20 air_elemental
+
+# artifact at 14, 72, 0
+at 10 0x27744
+artifact
+    message "A young mage with a brown beard waves to you, bows and promptly disappears.  He must have gotten the spell wrong because he left behind this beautiful collar.  Well, it's his fault for getting the spell wrong, so you pick up the collar and put it on."
+
+# artifact at 72, 107, 0
+at 10 0x29e44
+artifact
+    message "This artifact is from the alternate realm of the elementals; specifically, from the Elemental Plane of Water.  It is well known this artifact will not be unguarded."
+    guards 20 water_elemental, 20 water_elemental, 20 water_elemental, 20 water_elemental, 20 water_elemental, 20 water_elemental, 20 water_elemental
+
+# event at 89, 8, 0
+at 10 0x2b498
+event for all once
+    message "While traveling through these beautiful pools, you are ambushed by Water Elementals who violently protect these waters.  With no other recourse, you defend yourself."
+    guards 10 water_elemental, 10 water_elemental, 10 water_elemental, 10 water_elemental, 10 water_elemental
+
+# event at 89, 46, 0
+at 10 0x2b5b8
+event for all once
+    message "While traveling through the barren lands, you realize this would be a place Earth Elementals would prefer.  No other element is truly present here, and they could live in relative peace except, of course, for the pyramid up there.  While you think about all this, your men are surrounded and the Earth Elementals, who do live here, attack you!"
+    guards 10 earth_elemental, 10 earth_elemental, 10 earth_elemental, 10 earth_elemental, 10 earth_elemental
+
+# event at 105, 87, 0
+at 10 0x2b84a
+event for all once
+    message "This entire land seems to be on fire, as if the elementals of fire have taken a particular liking to this area.  Nervously looking around for a possible attack, you are barely able to avoid the Fire Elementals leaping out at you!"
+    guards 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental
+
+# event at 85, 80, 0
+at 10 0x2b99e
+event for all once
+    message "This entire land seems to be on fire, as if the elementals of fire have taken a particular liking to this area.  Nervously looking around for a possible attack, you are barely able to avoid the Fire Elementals leaping out at you!"
+    guards 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental
+
+# event at 88, 77, 0
+at 10 0x2baf2
+event for all once
+    message "This entire land seems to be on fire, as if the elementals of fire have taken a particular liking to this area.  Nervously looking around for a possible attack, you are barely able to avoid the Fire Elementals leaping out at you!"
+    guards 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental, 10 fire_elemental
+
+# event at 99, 83, 0
+at 10 0x2bc5e
+event for all once
+    message "With all of the Fire Elementals in the area, maybe you should be more careful and avoid getting yourself entangled in another ambush.  Fortunately, there don't seem to be any around at the moment."
+
+# event at 91, 78, 0
+at 10 0x2bd75
+event for all once
+    message "With all of the Fire Elementals in the area, maybe you should be more careful and avoid getting yourself entangled in another ambush.  Fortunately, there don't seem to be any around at the moment."
+
+# event at 103, 76, 0
+at 10 0x2be8c
+event for all once
+    message "You weren't on guard enough and are being attacked by Fire Elementals!"
+    guards 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental, 20 fire_elemental
+
+# event at 62, 99, 0
+at 10 0x2bf41
+event for all once
+    message "This area is definitely at a higher elevation than the others.  It may be wise to keep an eye out for Air Elementals patrolling the area."
+
+# event at 43, 91, 0
+at 10 0x2c179
+event for all once
+    message "Out of the clouds streaking towards you are the Air Elementals, and they seem to have brought their bigger brothers, the Storm Elementals!  With nowhere to run, you are trapped and forced to fight them!"
+    guards 10 air_elemental, 10 air_elemental, 10 air_elemental, 20 storm_elemental, 10 air_elemental, 10 air_elemental, 10 air_elemental
+
+# event at 44, 5, 0
+at 10 0x2c2b2
+event for all once
+    message "Passing through this idle valley you are admiring the scenery.  It is beautiful here, with the pretty pond and stream running merrily from it.  Beautiful flowers grow underneath the green foliage, and a warm wind blows.  Unfortunately, you are not the only ones in this pretty little valley: some rotworms have inhabited the area and are now inhabiting you.  Since there is no cure except time, you and your troops will be functioning more poorly than normal."
+    morale -1
+
+at 10 0x2c6d9
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "We are separated from the others by the inlet.  Both groups must stabilize their foothold and drive back the Necromancers from the Contested Lands and AvLee.  The Necromancers have a stranglehold on the area, but we should be able to drive them out.  There are Erathian troops scattered throughout the area, and with the Angelic Alliance, our troops should not have trouble working together."
+    event "Day 5" day 5 for all humans
+        message "Research on combination artifacts had continued after the four of you left to search for the Angelic Alliance.  The wizards discovered a horn made of precious metals called the Cornucopia.  If you put the Everpouring Vial of Mercury, the Eversmoking Ring of Sulfur, Everflowing Cloak of Crystal and the Ring of Infinite Gems together, they will make this Cornucopia.  Rumors have surfaced that these items, along with a few bags of gold, are circulating throughout the area.  No doubt Sandro's forces are seeking them."
+    event "Day 10" day 10 for all humans
+        gives -10000 gold
+        message "Disaster has struck.  Thieves entered the castle late at night, killed the guards and stole as much gold as they could run off with.  This will set back your building schedule quite a bit."
+    event "Day 17" day 17 for all humans
+        message "Stumbling into camp one night, a poor man collapses onto the ground in front of Gem.  She quickly applies her healing magic, and he is able to tell her his tale.  He describes a place where the imps have set up a cache of stolen treasures, but that is only the landmark to a wondrous orb set upon a golden base.  The orb swirls as if filled with clouds and actually seems to overflow onto the ground.  He saw magical creatures made of nothing more than the clouds floating in and around the orb.  Chased out by Necromancers, he does not know if the orb is still there or if they have taken it."
+    event "Day 24" day 24 for all humans
+        message "The Forest Guard scouts return, each of them reporting something of interest.  Sandro's movements have been towards your location, and he leads a large army.  Some of the generals have the pieces to the Cornucopia, but they should be taken out easily.  One of the scouts, the last one in, has an interesting tidbit of information.  Within the barren lands of the necromancer's lies an even more rocky and foreboding land.  Traversable, this land holds an orb with a golden base.  The orb looks to be made of silt or mud, but the scout could tell it was powerful.  It may have already fallen into Sandro's hands, as he was close by."
+    event "Day 31" day 31 for all humans
+        gives -15000 gold
+        message "Crag came out of his tent swearing up a storm.  The entire camp was infested with fleas and lice.  Normally he wouldn't care about such things, but many of the troops will suffer some serious side effects if they don't get these taken care of.  The cost is enormous to flea dip every last Behemoth, Orc, Wolf, Riders and the rest of the hairy bunch."
+    event "Day 38" day 38 for all humans
+        gives -30 ore, -10000 gold
+        message "A raiding party swarmed over the camps and surprised everyone there.  Barely able to escape with their lives, the troops were unscathed, but all of the equipment has to be replaced.  The smiths require more ore to make the metals and the gold with which to pay them."
+    event "Day 45" day 45 for all humans
+        gives -5000 gold
+        message "Knowing the bad luck you have been faced with recently, a seer has been brought on board to search for disasters.  She will look into the future and see if anything will cause any more disasters.  With some luck and a little work, future problems can be avoided."
+    event "Day 13" day 13 for all humans
+        message "Strange things have been sighted.  Near the small town of Gourney the ground seems to be on fire, but nothing burns near it.  Some have seen a spectacular orb sitting in the middle, its fiery surface swirling the beautiful oranges and reds of fire.  Others say there are Fire Elementals dancing among the flames, but no one can tell for sure."
+    event "Day 41" day 41 for all humans
+        message "A Behemoth, one of Yog's scouts, returns looking ragged and filthy yet also very happy and excited.  He exclaims, \"I killed a hundred of those bony critters before they ran me outta there.  And I saw this pretty ball sitting in a puddle as far south as I could go.  It's east of here, deep in Necro territory.\"  He puffs out his chest with pride, knowing he has delivered important information because Yog looks very excited.  The Behemoth was shown a meal and a bath."
+    event "Day 48" day 48 for all humans
+        message "A message arrived for Gelu.  He quickly read it and then flew into a rage, screaming unintelligible words and pounding his fists against trees and rocks.  His second-in-command picked up and read the note.  This is what it said: \"We regret to inform you that Caleb, Captain of the Forest Guard, was killed in the last skirmish with the Necromancers.  We have confirmed he was slain by Sandro's forces.  You are therefore requested to return to Erathia as soon as possible.  Once there, you will be trained in the formal duties of Captain and gain control of the Forest Guard.  Congratulations.\"  Knowing how close Gelu must have been to Caleb, this will not be a happy promotion."
+    event "Day 20" day 20 for all humans
+        gives -50 wood, -10 gems, -20000 gold
+        message "This is just not your week.  A messenger who was traveling between all of the castles, trying to coordinate the assault, accidentally was carrying termites.  He didn't notice them because he didn't have any wood on him.  But the castles are now noticing, and it's going to take a lot of wood to rebuild everything and a lot of gold to pay for the exterminator.  Also, it's the exterminator's wife, so you have to appease her with some pretty gems, or he won't come and you'll lose all of your defenses."
+    event "Computer Stuff" day 1 every 7 for all computers
+        gives 50 wood, 25 mercury, 50 ore, 25 sulfur, 25 crystal, 25 gems, 50000 gold
+}
+
+at 11 0x18d
+victory standard
+
+at 11 0x18e
+loss last_day 112
+
+at 11 0x1ed
+rumours {}
+
+# seer's hut at 49, 29, 0
+at 11 0x1c4d9
+seer
+    wants creatures 50 hobgoblin
+    proposal "For us to hold out here and keep the spy lines longer, we need more cannon fodder to attract attention.  Bring us 50 Hobgoblins, and we'll give you the Boots of Levitation.  You'll need them to get at Sandro."
+    progress "You only get the boots if we get 50 Hobgoblins."
+    completed "Great!  Now we can do more reconnaissance into Deyja.  Give us the 50 Hobgoblins, and we'll give you the Boots of Levitation.  From here you can go to the Guards outside of his tower.  They want to escape but cannot.  With the Boots of Levitation they'll be able to run away, and you can pass through the gates to kill Sandro... or at least wallop him one good."
+    reward artifact boots_of_levitation
+
+# artifact at 6, 2, 0
+at 11 0x1c768
+artifact
+    message "This ancient tome has been guarded for centuries, but now lies here, unprotected and unguarded.  Or is it?"
+    guards 50 fire_elemental, 50 fire_elemental, 50 fire_elemental, 50 fire_elemental, 50 fire_elemental, 50 fire_elemental, 50 fire_elemental
+
+# artifact at 65, 21, 0
+at 11 0x1c804
+artifact
+    message "The guardians set here by the Lords of Water centuries ago protect this tome.  With such opponents, it is no wonder the Necromancers have yet to defeat them."
+    guards 50 water_elemental, 50 water_elemental, 50 water_elemental, 50 water_elemental, 50 water_elemental, 50 water_elemental, 50 water_elemental
+
+# monster at 47, 42, 0
+at 11 0x1c8e0
+monster 200 savage never_flees never_grows
+    identifier 2836678646
+    message "These golems were set centuries ago to protect the two Tomes of Magic stolen from the Elemental Lords.  Now you must defeat all 200 of the guardians to gain access to the precious books."
+
+# seer's hut at 59, 50, 0
+at 11 0x1d4ef
+seer
+    wants defeated_monster 1450863563
+    proposal "Our brethren were once beautiful dragons who lived in these lands.  Now they are the hideous ghosts of what they once where, under the control of a mere mortal Necromancer.  If you put their souls to rest, we will give you the key to great treasures."
+    progress "Until their souls are at rest, we will not part with the Elixir of Life."
+    completed "Thank you so much for your heroic deed.  I know it was difficult to face them, even in their weakened condition.  Here is the Elixir of Life.  You may keep it or trade it in.  There are those below who would trade this item for something you may find more useful.  Seek out the teleporters, and maybe you will find something of more value."
+    reward artifact elixir_of_life
+
+# quest guard at 65, 7, 0
+at 11 0x1d957
+quest_guard
+    wants artifacts boots_of_levitation
+    proposal "We cannot leave this place.  Only if we were able to fly could we possibly leave.  The Boots of Levitation are our only hope.  There is a huge lake we must cross, and without permission to take the boat we are stuck here.  With the Boots we would be able to cross on our own and disappear into other Deyja territory."
+    progress "Without the Boots of Levitation we cannot leave, and you cannot pass."
+    completed "Give us the Boots of Levitation, and we will leave so you may pass.  Otherwise, we are at a stalemate."
+
+# seer's hut at 13, 50, 1
+at 11 0x1dc72
+seer
+    wants artifacts elixir_of_life
+    proposal "I am in desperate need of the Elixir of Life.  My mother's health is failing and water drunk from the Elixir will heal her.  I have sworn to give up my most prized possession, the Bow of the Sharpshooter, if I can find the Elixir of Life."
+    progress "Unless you have the Elixir of Life I will not give up my bow."
+    completed "That is the Elixir!  Where did you find it?  No matter.  Will you trade it for my Bow of the Sharpshooter?"
+    reward artifact bow_of_the_sharpshooter
+
+# monster at 14, 51, 1
+at 11 0x1de2c
+monster 0 savage never_flees
+    identifier 1450863564
+    message "We shall let no one pass.  Jamison the Seer is attempting to help his mother, who supports Air and Water magic but does not appreciate our powers.  For her impudence we will not let anyone through."
+
+# seer's hut at 21, 23, 1
+at 11 0x1e3ff
+seer
+    wants artifacts elixir_of_life
+    proposal "I have heard of an ancient artifact called the Elixir of Life.  In exchange for this rare artifact I am willing to give you this old piece of junk, the Wizard's Well.  Return with the artifact and I will make a trade with you."
+    completed "Perfect specimen!  Will trade it for the Wizard's Well?"
+    reward artifact wizards_well
+
+# monster at 20, 25, 1
+at 11 0x1e53d
+monster 0 savage never_flees
+    identifier 1450863565
+    message "\"This is our territory!\" the Phoenixes screech.  \"Die!\""
+
+# seer's hut at 51, 58, 1
+at 11 0x1e63e
+seer
+    wants artifacts elixir_of_life
+    proposal "I seek the Elixir of Life.  This ring once belonged to my grandfather, a powerful mage.  It has been imbued will great powers, and I will give it to you in exchange for the Elixir."
+    completed "I will give you my grandfather's Ring of the Magi if you give me the Elixir of Life."
+    reward artifact ring_of_the_magi
+
+# monster at 52, 58, 1
+at 11 0x1e7a7
+monster 40 savage never_flees
+    identifier 1450863566
+    message "We will not allow anyone to disturb our sanctuary.  Now you will be liquefied and added to our pools!"
+
+# seer's hut at 46, 22, 1
+at 11 0x1e9ae
+seer
+    wants artifacts elixir_of_life
+    reward artifact power_of_the_dragon_father
+
+# monster at 49, 25, 1
+at 11 0x1e9df
+monster 30 savage never_flees
+    identifier 1450863568
+    message "This is our realm!  Mortals are not allowed!  Prepare to become part of the ether!"
+
+# monster at 53, 22, 1
+at 11 0x1ea6b
+monster 30 savage never_flees
+    identifier 1450863724
+    message "This is our realm!  Mortals are not allowed!  Prepare to become part of the ether!"
+
+# monster at 46, 31, 1
+at 11 0x1eb03
+monster 30 savage never_flees
+    identifier 1450863617
+    message "This is our realm!  Mortals are not allowed!  Prepare to become part of the ether!"
+
+# monster at 42, 30, 1
+at 11 0x1eb8f
+monster 30 savage never_flees
+    identifier 1450863666
+    message "This is our realm!  Mortals are not allowed!  Prepare to become part of the ether!"
+
+# monster at 44, 23, 1
+at 11 0x1ec1b
+monster 40 savage never_flees
+    identifier 1450863725
+    message "We are the guardians and you will not be allowed to enter here.  Do not think you can easily get by us!"
+
+# monster at 56, 61, 1
+at 11 0x1efef
+monster 40 savage never_flees
+    identifier 2737592338
+    message "We will not allow anyone to disturb our sanctuary.  Now you will be liquefied and added to our pools!"
+
+# monster at 52, 62, 1
+at 11 0x1f08e
+monster 40 savage never_flees
+    identifier 2737592484
+    message "We will not allow anyone to disturb our sanctuary.  Now you will be liquefied and added to our pools!"
+
+# monster at 54, 57, 1
+at 11 0x1f169
+monster 40 savage never_flees
+    identifier 2737592630
+    message "We will not allow anyone to disturb our sanctuary.  Now you will be liquefied and added to our pools!"
+
+at 11 0x1f2b3
+timed_events {
+    event "Day 1" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "We are deep within the Necromancer's territory.  Most everything is dying here; only a few trees can cling to the earth after a Necromancer has worked his death magic for so long.  Each of us leads a town and has begun preparations for the final assault.  Sandro is past the desert.  Rumors of deadly traps and roving bands of marauders have made us all wary, even the fearless Crag Hack."
+    event "Mines" day 12 for all humans
+        message "We have quickly returned sawmills and ore mines to production.  With four castles, our resources will be stretched thinly.  It will be imperative to quickly look for other resources and money needed to get a town up and running.  Each of us is scouring the land, sending out scouts.  The Necromancers have mostly built towns and are ahead of us.  I have sent word home, hoping we will receive reinforcements, but I do not know if any will come."
+    event "Teleporters" day 6 for all humans
+        message "Reports of a teleporter to the underground have surfaced.  It is rumored there are underground caverns filled with treasures beyond your wildest dreams.  All you have to do is get by one of Sandro's Generals and use the teleporter."
+    event "Elixir of Life" day 20 for all humans
+        message "One of the artifacts researched was the Elixir of Life.  Gelu had gathered its components for Lord Falorel, who had obviously not used it but instead hid it so no one could use it against him.  This artifact could be very useful, if it is found.  The mages have traced it to this region but do not know its exact location."
+    event "Ghost Dragons" day 26 for all humans
+        message "A mystic wanders into camp, begging for food.  Crag Hack demands that the mystic earn his food and lodging, so the old man eyes the large barbarian very carefully.  He then says, \"The Ghost Dragons are key to getting the Elixir of Life.\"  After saying this, he proceeds to eat and ignores Crag for the rest of the night, to Crag's great irritation."
+    event "Trade" day 77 for all humans
+        message "One of the scouts reports that some people in the underground caverns may be looking for the Elixir of Life, and it may be better to shop around and see what you can get."
+    event "Raid" day 70 for all humans
+        gives -10 ore, -10 gems, -5000 gold
+        message "Early in the morning, before the sun hit the flagstones, the warning bell sounded.  Hoping for a fight, Yog jumped out of his bedroll, axe in hand, and ran towards the commotion.  It became evident all were too slow.  The bandits had already made off with some supplies, chickens, gold, jewels, weapons and armor.  The poor accountant was roused out of his sleep to figure out how much this cost."
+    event "Necromancers have bribed the elementals" day 49 for all humans
+        message "A large plume of smoke had been seen rising out of the desert like a hideous black snake.  Those who returned from the investigation have some interesting news to report.  The elementals have been bribed by the Necromancers and were allowing their fire to burn on the ground and increase Fire Magic without burning anything.  It would be wise to send a spell caster to deal with this necromancer, and all eyes turn to Gem."
+    event "Tome of Fire" day 56 for all humans
+        gives -500 gold
+        message "A prophetic woman enters camp and declares she has important information for Gelu.  He agrees to see her and she says, \"In the far northern corner of the desert lies the Tome of Fire.  Within its pages you will find all of the spells you seek to defeat your enemies.  It would be most wise to find this artifact before they do.  That will be 500 gold.\"  Gelu pays the woman and Gem wonders exactly how young she is."
+    event "Tome of Water" day 63 for all humans
+        message "An old man comes stumbling into town with his entire family in tow.  The group of fifty or so approach Crag Hack, and the old man comes forward.  \"Please, sir, I have important information and for enough gold to feed my family, I will give this information to you.\"  Crag agrees to pay the man 500 gold and he relays his information.  \"The great Tome of Water magic is located just south of Sandro's castle.  Between its pages are powerful spells, and they can be used by anyone who has enough wisdom.\""
+    event "Nomads" day 38 for all humans
+        message "Reports of nomads moving quickly across the deserts reach your ears.  It is possible to hire these men and help your troops move faster across the desert and into Sandro's area.  All you must do is look for the striped tent."
+    event "Defeat Sandro" day 35 for all humans
+        message "The Forest Guard has reported back with information you need.  Sandro is walled in behind a guarded tower, and they will not budge.  Apparently there are some people who wish to get out of Deyja, but they need the Boots of Levitation to do so.  If you bring them the boots, they will allow you to pass through their guarded tower and you can defeat Sandro at his castle."
+    event "Boots of Levitation" day 42 for all humans
+        message "One of your agents holds the Boots of Levitation, but you must bring 50 hobgoblins to know you are not a trick from the Necromancers.  He also wants the extra troops to continue his work within the Deyja borders.  You will need to visit this hut to defeat Sandro."
+    event "Plague" day 32 for all humans
+        gives -10000 gold
+        message "Walled safely within your castle, the forces of undead are unable to break through.  For quite some time they stay outside, trying desperately to get in.  Then one day your men start coming down with the plague.  The necromancers had poisoned your water supply with rotten meat, and now you must pay quite dearly for the healing you need."
+    event "One week" day 105 for all humans
+        message "In just a week you will have run out of time.  The troops Sandro needs are on their way.  If you do not hurry, you will be caught in between the two large forces.  It is imperative you succeed."
+    event "Two weeks" day 98 for all humans
+        message "In just two short weeks Sandro will have all the reinforcements he needs, and you will be nothing more than a bad memory.  You had better defeat all of his forces or perish for nothing."
+    event "Three weeks" day 91 for all humans
+        message "Little time is left, and you should not waste it.  Sandro's troops were spotted closer and will definitely be here in another three weeks.  Make haste, for Sandro will win if you do not complete your task very soon."
+    event "Four weeks" day 84 for all humans
+        message "There is but a month left before Sandro's troops get here.  The scouts have spotted them far on the horizon.  Maybe you will be granted an extra day or so, if they are not traveling quickly.  If Sandro and all of his minions are not defeated soon, your cause will be lost and your time will have been wasted."
+}

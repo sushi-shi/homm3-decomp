@@ -6,43 +6,41 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
-#include "va.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameResource;
 
-class TResourcePropsGeneralPage : public CPropertyPage {
+class TResourcePropsGeneralPage : public dialogs::Page {
 public:
     TResourcePropsGeneralPage(TGameResource* pResource, EGameVersion mapVersion);
-    virtual ~TResourcePropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    unsigned int getQuantity() const { return _m_quantity; }
-    std::string getMessage() const { return std::string(_m_message); }
+    u32 getQuantity() const { return _m_quantity; }
+    std::string getMessage() const { return _m_message; }
 
     enum { IDD = IDD_RESOURCE_PROPS_GENERAL };
-    CSpinButtonCtrl _m_quantitySpin;
-    CEdit _m_quantityEdit;
-    CEdit _m_messageEdit;
-    CString _m_message;
-    int _m_quantityChoice;
-    CString _m_typeName;
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_message;
+    i32 _m_quantityChoice;
+    std::string _m_typeName;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnKillFocusQuantityEdit();
-    afx_msg void OnRandomQtyRadio();
-    afx_msg void OnCustomQtyRadio();
-    DECLARE_MESSAGE_MAP()
+    void OnKillFocusQuantityEdit();
+    void OnRandomQtyRadio();
+    void OnCustomQtyRadio();
 
 private:
     TGameResource* _m_pResource;
     EGameVersion _m_mapVersion;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
     bool _m_bModified;
 };
 

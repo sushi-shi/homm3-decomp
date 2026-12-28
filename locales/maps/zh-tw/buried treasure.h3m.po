@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: buried treasure.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:8d16154bbfbfac25"
+msgstr "埋藏的寶物"
+
+msgctxt "map.description"
+msgid "fnv:af22ab096dad40bc"
+msgstr "泰坦短劍在從該地區消失數百年之後，終於已經被找到了，不幸的是你並不是唯一知道這個消息的人，其他三位領導者都已發誓要第一個到達該處！"
+
+msgctxt "object.9.58.1.artifact.message"
+msgid "fnv:eba1f98c0fec44b9"
+msgstr "你找到了短劍，但是就如故事裡所描述的一樣，在薄霧之中出現了十位可怕的泰坦！假如你想要拿走短劍，顯然你必須與他們戰鬥，你要留下來作戰嗎？"
+
+msgctxt "event.1.message"
+msgid "fnv:b03ffdc5542d3b4f"
+msgstr "根據你的智者所研讀的許多卷軸和書籍，出人意料之外地，最大的線索居然是來自於一篇童話故事「提姆與可怕的泰坦」。"
+
+msgctxt "event.2.message"
+msgid "fnv:ea5883b037091eeb"
+msgstr "這個故事提到偉大的雲之泰坦會將他們的寶物儲藏在地底，以免不小心掉在地面上。但是這個故事也提到泰坦用可怕的怪獸和陷阱來守衛他們寶物，短劍一定是在地底下！"

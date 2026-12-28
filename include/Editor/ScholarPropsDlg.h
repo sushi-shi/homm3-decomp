@@ -4,34 +4,33 @@
 #ifndef HOMM3_EDITOR_SCHOLARPROPSDLG_H
 #define HOMM3_EDITOR_SCHOLARPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TScholar;
 
-class TScholarPropsDlg : public CDialog {
+class TScholarPropsDlg : public dialogs::Dialog {
 public:
-    TScholarPropsDlg(CWnd* pParent, TScholar* pScholar);
+    explicit TScholarPropsDlg(TScholar* pScholar);
 
-    virtual int DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SCHOLAR_PROPS };
-    CComboBox _m_spellCombo;
-    CComboBox _m_secondarySkillCombo;
-    CComboBox _m_primarySkillCombo;
-    int _m_rewardChoice;
+    dialogs::Combo& _m_spellCombo = get<dialogs::Combo>(IDC_SPELL_REWARD_COMBO);
+    dialogs::Combo& _m_secondarySkillCombo = get<dialogs::Combo>(IDC_SEC_SKILL_REWARD_COMBO);
+    dialogs::Combo& _m_primarySkillCombo = get<dialogs::Combo>(IDC_PRI_SKILL_REWARD_COMBO);
+    i32 _m_rewardChoice;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg void OnRewardRadio();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnRewardRadio();
 
 private:
     TScholar* _m_pScholar;

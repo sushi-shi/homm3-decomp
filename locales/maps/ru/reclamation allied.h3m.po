@@ -1,0 +1,113 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d67f4b3f57988fb"
+msgstr "Аппеляция (С)"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "Многие века назад, три нации были изгнаны захватчиками из своих земель и распылены по разным островам.  Победители со временем распались на небольшие королевства. И теперь старая раса возвращается в свои родные земли.  Однако вам надо помешать им вернуться."
+
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr "Поселенец"
+
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr "Красное Дерево"
+
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr "Денвер"
+
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr "Скальный замок"
+
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr "Форт Пирс"
+
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr "Чикаго"
+
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr "Калгари"
+
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr "Квебек"
+
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr "Четумаль"
+
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr "Ванкувер"
+
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr "Чеффервиль"
+
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr "Флагстаф"
+
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr "Пиерр"
+
+msgctxt "town.91.79.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "Колумбус"
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "Добро пожаловать в Канаду!"
+
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "Ричмонд"
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "Теперь покидаем калифорнию, пожалуйста, снова начинайте вести себя прилично."
+
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr "Коди"
+
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr "Томсон"
+
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr "Пуэбла"
+
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr "Ногалес"
+
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr "Аустин"
+
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr "Агоура"
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr ""
+"Бесконечность назад, три нации были разгромлены захватчиками и вытеснены на острова Юга и замороженные пустыни Севера.  Победившая нация распалась на несколько королевств, Потеряв единого лидера, они, тем не менее, организовали  высший совет королей.\n"
+"\n"
+"Но вот, извержение вулкана уничтожило поселения на юге.  И поселенцам ничего не оставалось, как попытаться вернуться на свои родные земли, для того, чтобы вернуть себе земли отнятые у них вечность назад.  Но новые жильцы не поняли их устремлений. Никто из них лично не захватывал землю, они уже забыли  том, что было тысячи лет назад!  Земли слишком мало для такого количества людей, так что теперь впереди война!"

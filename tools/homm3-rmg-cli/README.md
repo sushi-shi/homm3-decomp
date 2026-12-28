@@ -10,9 +10,9 @@ Build from the repository's Rust/Nix development environment:
 cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
 ```
 
-Source-data extraction uses the configured VC6 headers and repository
-Python/Clang environment; it does not run VC6 or Wine. `HOMM3_PYTHON` can select
-the Python executable with Clang bindings. Bindgen reads a build-only header
+The extractor reads the game's C++17 sources with the include paths from
+`cmake/game.cmake`. The Nix shell sets `HOMM3_PYTHON` to a Python executable
+with Clang bindings. Bindgen reads a build-only header
 extracted from the original C++ declarations, and a host C++ compiler evaluates
 the selected initializers during the build. The generated binary runs independently.
 

@@ -1,24 +1,23 @@
 #ifndef HOMM3_WINGRAPH_H
 #define HOMM3_WINGRAPH_H
 
-#include "va.h"
-
+#include "fixed_ints.h"
 #include "platform.h"
-#include <ddraw.h>
+#include "Platform/Surface.h"
 
 // The surface format determines where each color component goes in a pixel.
-extern DDPIXELFORMAT PixelFormat;
+extern platform::ColorMasks PixelFormat;
 
-// A bitmap view of the locked DirectDraw back buffer.
+// A bitmap view of the back buffer.
 class Bitmap16Bit;
 extern Bitmap16Bit InitWin;
 
-inline unsigned RGBto16(int r, int g, int b)
+inline u32 RGBto16(i32 r, i32 g, i32 b)
 {
-    unsigned color;
-    color = (r * PixelFormat.dwRBitMask / 255) & PixelFormat.dwRBitMask;
-    color |= (g * PixelFormat.dwGBitMask / 255) & PixelFormat.dwGBitMask;
-    color |= (b * PixelFormat.dwBBitMask / 255) & PixelFormat.dwBBitMask;
+    u32 color;
+    color = (r * PixelFormat.red / 255) & PixelFormat.red;
+    color |= (g * PixelFormat.green / 255) & PixelFormat.green;
+    color |= (b * PixelFormat.blue / 255) & PixelFormat.blue;
 
     return color;
 }
@@ -31,40 +30,18 @@ extern TPalette24* gPlayerPalette24;
 
 // wingraph.cpp copies one player's 32 colors to either palette format.
 // Buttons, icons and bitmap borders set both representations together.
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
-void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
+void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer);
+void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer);
 
-bool SetFullScreenStatus(int bFullScreenOn);
+void SetFullScreenStatus(i32 bFullScreenOn);
 void CleanUpWinGraphics();
-int AppPaint(HWND hwnd, HDC hdc);
 void InitGraphics();
-int GetDesktopWidth();
-int GetDesktopHeight();
-// Windowed mode needs a 16-bit desktop to match the game's surfaces.
-enum { DESKTOP_REQUIRED_BITS_PER_PIXEL = 16 };
-bool GetDesktopInfo();
-long DDRestoreSurfaces();
 
-// Restored when the game leaves full-screen mode.
-enum {
-    WINDOWED_WINDOW_STYLE = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
-};
-
-// AppPaint supplies the rectangle that needs repainting.
-struct tagRECT;
+// Show a part of the back buffer.
 void RobAppBlit(tagRECT* comb_rect);
 
-// SetFullScreenStatus ignores requests while this flag is set.
-extern int gbInSmackMgr;
-
-struct IDirectDrawSurface;
-struct tagRECT;
-void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
-            IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
-            unsigned long flags);
-
 // Draw into the back buffer and copy the updated area to the front.
-extern IDirectDrawSurface* lpFrontBuffer;
-extern IDirectDrawSurface* lpBackBuffer;
+extern platform::Surface lpFrontBuffer;
+extern platform::Surface lpBackBuffer;
 
 #endif

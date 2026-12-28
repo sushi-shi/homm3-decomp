@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pestilence lake.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:39aa1b1a9a1b764a"
+msgstr "Озеро Чумы "
+
+msgctxt "map.description"
+msgid "fnv:0891a212b4630d20"
+msgstr "Озеро Чумы находится в долине, в глубинах мрачных гор.  Недавно, ещё несколько лордов переехали в вашу долину.  Теперь они пытаются выпихнуть вас из  вашего дома.  Вам нужно спланировать, как их прогнать!"
+
+msgctxt "object.53.69.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Озеро Чумы,\n"
+"Не пейте воду."
+
+msgctxt "object.67.54.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Озеро Чумы,\n"
+"Не пейте воду."
+
+msgctxt "object.41.55.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Озеро Чумы,\n"
+"Не пейте воду."
+
+msgctxt "object.48.44.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Озеро Чумы,\n"
+"Не пейте воду."
+
+msgctxt "object.76.13.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Магические равнины обладают особыми свойствами!"
+
+msgctxt "object.92.27.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Магические равнины обладают особыми свойствами!"
+
+msgctxt "object.41.10.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Магические равнины обладают особыми свойствами!"
+
+msgctxt "event.1.message"
+msgid "fnv:97223a32614e1dfa"
+msgstr "Вы переехали в эту долину, чтобы отдохнуть от остального мира.  У вас был сосед, которого вы не замечали, надеясь, что он не замечал вас тоже. На прошлой неделе, ваши скауты доложили вам, что ещё один лорд здесь.  Они говорят, что оба Лорда готовят свои армии, чтобы вытеснить вас.  Вам нужно спланировать, как их прогнать!"

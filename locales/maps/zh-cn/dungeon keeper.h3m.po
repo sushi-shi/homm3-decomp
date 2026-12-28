@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dungeon keeper.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:0e7828f5aa70f311"
+msgstr "恶魔城主"
+
+msgctxt "map.description"
+msgid "fnv:9b8e72067910e4e6"
+msgstr "你是个无恶不作的地下领主，兄弟们都把你叫作“恶魔城主”，现在你正野心勃勃的策划进攻地面上的城堡。"
+
+msgctxt "town.19.18.0.name"
+msgid "fnv:cc07f175170b46e7"
+msgstr "塔兰尼亚"
+
+msgctxt "town.17.15.1.name"
+msgid "fnv:2d3a610203acd6aa"
+msgstr "达克莫尔"
+
+msgctxt "event.1.message"
+msgid "fnv:b1a668ce7c409166"
+msgstr "听说地面上的那些傻瓜最近过得比较太平，你可不喜欢这样，你决定去让他们体会一下“邪恶”是什么意思。"
+
+msgctxt "event.2.message"
+msgid "fnv:aabc987bf88b3b94"
+msgstr "听说地面上的那些傻瓜整天都在寻欢作乐，这种人你最看不惯了，看他们还能高兴几天。"
+
+msgctxt "event.3.message"
+msgid "fnv:6af23d7e5158962e"
+msgstr "今天是你的生日，部下给你带来了许多战俘，你用各种刑具把他们一个个都折磨至死。啊，真是太爽了！"
+
+msgctxt "event.4.message"
+msgid "fnv:c3615fabb4763ecb"
+msgstr "今天有点不爽，因为你找到了一根白头发。“不可能！我不可能会老！”你一路冲到野外，赤手空拳杀死了三头巨龙。嗯，现在感觉不错，看来自己仍然年轻力壮。"
+
+msgctxt "event.5.message"
+msgid "fnv:b15ff3dbdd7417f3"
+msgstr "今天你发现自己的部下发生了争吵，你二话没说，把他们都打了个半死。嗯，不错，这才是解决争端的最好方法。"
+
+msgctxt "event.6.message"
+msgid "fnv:753e72f9fb69277b"
+msgstr "你觉得精灵让你非常不爽，就让部下去把他们杀个干净。"

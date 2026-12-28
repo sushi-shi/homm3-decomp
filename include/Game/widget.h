@@ -1,10 +1,16 @@
 #ifndef HOMM3_WIDGET_H
 #define HOMM3_WIDGET_H
 
-#include "va.h"
+#include <stddef.h>
+
+#include "fixed_ints.h"
 
 class heroWindow;
 struct message;
+
+// Labels and artwork can share this ID. findWidget returns it for a miss
+// too, so use findWidgetPtr when the distinction matters.
+#define NO_WIDGET_ID (-1)
 
 // Widgets belong to one window and form a priority-ordered list.
 class widget {
@@ -20,10 +26,6 @@ public:
         WIDGET_DIMMED_NODRAW = 4096,
         WIDGET_ASLEEP = 8192,
         WIDGET_UPDATE = 16384
-    };
-    // A held button repeats while this style bit is set.
-    enum EStyles {
-        WIDGET_STYLE_AUTO_REPEAT = 0x1000
     };
     // WIDGET_REDRAW_DIALOG invokes the draw callback again without exiting.
     enum EReturnCodes {
@@ -76,7 +78,9 @@ public:
         DRAGBAR = 4,
         TEXT_WIDGET = 8,
         ICON_WIDGET = 16,
+        // Center horizontally and leave two pixels below the image if it fits.
         ICON_WIDGET_XC_YBM2 = 17,
+        // Creature portraits use the crop rectangle of the waiting pose.
         ICON_WIDGET_CREATURE = 18,
         UPDATE_WIDGET = 32,
         DIMMER_WIDGET = 64,
@@ -88,20 +92,24 @@ public:
         REL_VERIFY_BUTTON = 8192,
         USER = 16384
     };
+    // Buttons and sliders repeat while held in this style.
+    enum EStyles {
+        WIDGET_STYLE_AUTO_REPEAT = HIT_SELECT_BUTTON
+    };
     widget();
-    widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle);
+    widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 widgetId, i16 widgetStyle);
     virtual ~widget();
-    void initialize(int _x, int _y, int _w, int _h, int _id, int _style);
-    virtual int Open(int newPriority, heroWindow* parent);
+    void initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style);
+    virtual i32 Open(i32 newPriority, heroWindow* parent);
     void Close();
     // Overrides may call the shared body explicitly.
-    virtual int Main(message& msg) = 0;
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const = 0;
+    virtual i32 Main(message& msg) = 0;
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const = 0;
     virtual void Draw() const = 0;
 
-    virtual int GetRealHeight() const { return height; }
+    virtual i32 GetRealHeight() const { return height; }
 
-    virtual int GetRealWidth() const { return width; }
+    virtual i32 GetRealWidth() const { return width; }
     virtual void process_hover();
     virtual void Dim() const;
     virtual void enable(bool arg);
@@ -115,7 +123,7 @@ public:
     void set_visible(bool arg);
     void sleep(bool go_to_sleep);
     bool is_asleep() const;
-    int send_message(widget::ECommands command, int extra);
+    i32 send_message(widget::ECommands command, intptr_t extra);
     static void clear_hover_widget();
 
     virtual void OnSetFocus() {}
@@ -125,14 +133,14 @@ public:
     heroWindow* parentWindow;
     widget* prevWidget;
     widget* nextWidget;
-    short id;
-    short priority;
-    short style;
-    short status;
-    short x;
-    short y;
-    short width;
-    short height;
+    i16 id;
+    i16 priority;
+    i16 style;
+    i16 status;
+    i16 x;
+    i16 y;
+    i16 width;
+    i16 height;
 
 protected:
     char* RollOver;
@@ -140,7 +148,7 @@ protected:
     bool freeText;
 
 public:
-    int m_sleepCount;
+    i32 m_sleepCount;
 
 protected:
     static widget* last_hover_widget;

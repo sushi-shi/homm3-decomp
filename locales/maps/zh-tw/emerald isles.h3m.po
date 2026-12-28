@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald isles.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:e3582a72fd4bc423"
+msgstr "翡翠群島"
+
+msgctxt "map.description"
+msgid "fnv:6ac627688990a9cb"
+msgstr "翡翠群島座落於一條主要的航道上，許多男爵都想要控制它，你負責「說服」其他人放棄他們的權力。"
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "你遇到一位遭到強盜攻擊的小販，你的部下擊退了強盜，他給你獎賞以答謝你的拔刀相助。"
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "在樹叢裡藏有一座強盜的寶物儲藏所。"
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "一個接一個在眾星追隨的月兒旁邊，來不及呻吟或嘆息...."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "在潮水不斷沖刷後，出現了海盜埋藏的寶藏。"
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "每一個人都帶著極度痛苦的表情轉過來，用他的眼神詛咒我...."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "經過重擊後，一具具沒有生命的軀體倒下去....一個接著一個。"
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "200個活人與我既沒有聽到嘆息聲，也沒有聽到呻吟聲...."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "日復一日、日以繼夜地，我們停留在那裡，沒有呼吸也沒有移動，猶如畫作中的一艘船在海上閒蕩著...."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "水，到處都是水，所有的船板都縮水了。水，到處都是水，但沒有任何一滴水是可以喝的。"
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "不見人影，只聽到有個聲音在詛咒你。"
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "在岩石下藏有一個小金礦，但是它在運出第一批黃金之後就崩塌了。"
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "翡翠群島位居全世界貿易航道的樞紐，能夠掌管這些航道的男爵所獲得的財富之多，將是全亞伐利斯的人做夢也無法想像的。"
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "啊，今天是做生意的好日子─一艘船已經滿載著所需的補給品抵達港口。"
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "你的男爵挑選你這位最優秀的軍事將領，試圖從其他男爵手中獲取這些航線的控制權。適時運用你的外交策略，若是外交策略無法成功，你可以付諸武力。想想看，只要你成功，就有一個富裕安樂的退休生活在等著你，事實上你一定要成功。"

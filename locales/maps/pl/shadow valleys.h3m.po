@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: shadow valleys.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:52583e773442b0ad"
+msgstr "Cieniste doliny"
+
+msgctxt "map.description"
+msgid "fnv:53a8f07b2e7355d9"
+msgstr "Twoja dolina jest zbyt mała dla kogoś o twojej pozycji i ambicji. Na szczęście zajęcie ziem twoich sąsiadów pozwoli powiększyć twój stan posiadania w całkiem zadowalającym stopniu. Gdy zniszczysz wszystkich rywali w dolinie, możesz zająć się bałwanem czającym się w górach."
+
+msgctxt "object.22.31.0.sign.text"
+msgid "fnv:260d2301eb1a4570"
+msgstr "Święta Ziemia"
+
+msgctxt "object.23.31.0.event.message"
+msgid "fnv:c46505b577b552ff"
+msgstr "Duchy ziemi wspomogą cię w walce... za określoną cenę."
+
+msgctxt "object.48.41.0.sign.text"
+msgid "fnv:cf2a5ba47f5d3c7e"
+msgstr "Przeklęta Ziemia"
+
+msgctxt "object.47.41.0.event.message"
+msgid "fnv:cf8894fb714ea546"
+msgstr "Duchy przeklętych wspomogą cię w walce... za określoną cenę."
+
+msgctxt "object.57.7.0.sign.text"
+msgid "fnv:d17518af01560518"
+msgstr "Wrząca Ziemia"
+
+msgctxt "object.58.7.0.event.message"
+msgid "fnv:6b53719714cce454"
+msgstr "Duchy gorąca zabawią się, wspierając twe wysiłki... za drobną opłatą."
+
+msgctxt "object.19.71.0.sign.text"
+msgid "fnv:130e612bc05b1310"
+msgstr "Zatopiona Ziemia"
+
+msgctxt "object.18.71.0.event.message"
+msgid "fnv:15135cb16a067968"
+msgstr "Duchy utopionych zabawią się, wspierając twe wysiłki... za drobną opłatą. "
+
+msgctxt "event.1.message"
+msgid "fnv:0257c36f7e7fdfa7"
+msgstr "Szpiedzy donoszą, że sąsiedzi knują coś przeciwko tobie. Na twoje szczęście nie wyszli jeszcze poza etap planowania. I prawdopodobnie nie zdążą wyjść, gdyż twoja armia dzisiaj wyrusza w drogę."

@@ -1,4 +1,3 @@
-#include "va.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -17,6 +16,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -25,6 +25,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "objnames.h"
+#include "original_sort.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -32,6 +33,7 @@
 #include "terrain.h"
 #include "text.h"
 #include "town.h"
+#include "townmgr_globals.h"
 #include "tradpost.h"
 
 float type_AI_player::attack_computer_bonus = 0.5f;
@@ -39,13 +41,6 @@ float type_AI_player::attack_human_bonus = 0.5f;
 
 static const float kTargetDestinationScale = 1.5f;
 type_AI_player AI_player[kNumPlayers];
-
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
 
 const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask();
 
@@ -57,8 +52,8 @@ public:
 static type_AI_initializer AI_initializer;
 
 // Destination search leaves a flagged object to the nearer hero.
-unsigned char g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
-long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
+u8 g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
+i32 AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
 
 static bool can_take_town(const hero* attacking_hero, const town* defending_town)
 {
@@ -77,11 +72,11 @@ static bool can_take_town(const hero* attacking_hero, const town* defending_town
 // attackers.
 class type_town_threat_checker {
 public:
-    type_town_threat_checker(long new_player);
+    type_town_threat_checker(i32 new_player);
     void check_towns();
 
 protected:
-    long current_player_id;
+    i32 current_player_id;
 
     void mark_towns(hero* enemy_hero, searchArray* search_array);
     virtual void clear_marks() const;
@@ -89,18 +84,18 @@ protected:
     virtual void mark_town(town* our_town) const;
 };
 
-type_town_threat_checker::type_town_threat_checker(long new_player)
+type_town_threat_checker::type_town_threat_checker(i32 new_player)
 {
     current_player_id = new_player;
 }
 
 void type_town_threat_checker::check_towns()
 {
-    int playerId;
-    int heroIndex;
+    i32 playerId;
+    i32 heroIndex;
     const playerData* player;
     hero* enemyHero;
-    long mobility;
+    i32 mobility;
 
     clear_marks();
     for (playerId = 0; playerId < kNumPlayers; ++playerId) {
@@ -114,7 +109,7 @@ void type_town_threat_checker::check_towns()
             mobility = enemyHero->GetMobility() + 800;
             enemyHero->bounty = 0;
             gpSearchArray->SeedPosition(
-                enemyHero, enemyHero->get_location(), type_point(-1, -1, -1),
+                enemyHero, enemyHero->get_location(), NO_MAP_LOCATION,
                 mobility, enemyHero->flags & hero::HERO_FLAG_IN_BOAT,
                 const_AI_enemy_search, mobility, false);
             mark_towns(enemyHero, gpSearchArray);
@@ -124,7 +119,7 @@ void type_town_threat_checker::check_towns()
 
 void type_town_threat_checker::clear_marks() const
 {
-    for (unsigned int i = 0; i < gpGame->townPool.size(); ++i)
+    for (u32 i = 0; i < gpGame->townPool.size(); ++i)
         gpGame->townPool[i].threatening_heroes = 0;
 }
 
@@ -133,7 +128,7 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 {
     playerData& player = gpGame->player[current_player_id];
 
-    int townIndex;
+    i32 townIndex;
     pathCell* cell;
     town* ourTown;
     for (townIndex = 0; townIndex < player.numTowns; ++townIndex) {
@@ -145,7 +140,7 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
             continue;
         if (!can_take_town(enemy_hero, ourTown))
             continue;
-        enemy_hero->bounty = 5000000 / player.numTowns;
+        enemy_hero->bounty = AI_OBJECTIVE_VALUE / player.numTowns;
         mark_town(ourTown);
     }
 }
@@ -162,7 +157,7 @@ void type_town_threat_checker::mark_town(town* our_town) const
 
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
-    type_garrison_purchaser(long new_player);
+    type_garrison_purchaser(i32 new_player);
 
 protected:
     virtual void clear_marks() const;
@@ -170,7 +165,7 @@ protected:
     virtual void mark_town(town* our_town) const;
 };
 
-type_garrison_purchaser::type_garrison_purchaser(long new_player)
+type_garrison_purchaser::type_garrison_purchaser(i32 new_player)
     : type_town_threat_checker(new_player)
 {
 }
@@ -190,20 +185,20 @@ void type_garrison_purchaser::mark_town(town* our_town) const
     playerData* player = &gpGame->player[current_player_id];
     bool hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.set_subtract_mode(false);
-    purchaser.do_purchase(&our_town->get_army(), 3, NULL, player->resources,
-                          true, hasAngelicAlliance);
+    purchaser.do_purchase(&our_town->get_army(), MORALE_LUCK_LIMIT, NULL,
+                          player->resources, true, hasAngelicAlliance);
 }
 
-// Truncate the running total to a long after each resource.
-long type_AI_player::get_resource_value(int* resources) const
+// Truncate the running total to an i32 after each resource.
+i32 type_AI_player::get_resource_value(i32* resources) const
 {
-    long value = 0;
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource)
+    i32 value = 0;
+    for (i32 resource = 0; resource < NUM_RESOURCES; ++resource)
         value += resource_value[resource] * resources[resource];
     return value;
 }
 
-float type_AI_player::get_attack_bonus(short player)
+float type_AI_player::get_attack_bonus(i16 player)
 {
     if (player < 0)
         return 0.0f;
@@ -218,13 +213,13 @@ float type_AI_player::get_attack_bonus(short player)
 void type_AI_player::calculate_demand()
 {
     playerData* player = &gpGame->player[team];
-    int i;
+    i32 i;
     town* currentTown;
-    int townIndex;
-    int building;
-    __int64 build_mask;
-    int* build_cost;
-    int dwelling;
+    i32 townIndex;
+    i32 building;
+    i64 build_mask;
+    i32* build_cost;
+    i32 dwelling;
     type_creature_value creature;
 
     memset(resource_supply, 0, sizeof(resource_supply));
@@ -239,6 +234,8 @@ void type_AI_player::calculate_demand()
         build_mask = currentTown->get_buildable_mask();
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (build_mask & bitNumber[building]) {
+                // Retail bug: The Grail can be in this mask. Its price
+                // index is one past the faction's nine special buildings.
                 build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
                 for (i = 0; i < NUM_RESOURCES; i++)
@@ -259,7 +256,7 @@ void type_AI_player::calculate_demand()
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
-            if (gpGame->day >= 5) {
+            if (gpGame->day >= DAY_OF_WEEK_FRIDAY) {
                 creature.amount += currentTown->get_growth_rate(dwelling);
             }
             if (creature.amount > 0) {
@@ -274,9 +271,9 @@ void type_AI_player::calculate_demand()
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    std::sort(creatures.begin(), creatures.end(),
-              std::greater<type_creature_value>());
-    for (int valuableCreature = 0;
+    originalSort(creatures.begin(), creatures.end(),
+                 std::greater<type_creature_value>());
+    for (i32 valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {
         creature = creatures[valuableCreature];
@@ -285,13 +282,13 @@ void type_AI_player::calculate_demand()
                 * akCreatureTypeTraits[creature.type].cost[i];
     }
 
-    int markets = 0;
+    i32 markets = 0;
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->is_legal_building(MARKETPLACE_ID))
             markets++;
     }
-    markets = limit(1, markets, 10);
+    markets = limit(1, markets, MARKETPLACE_COUNT_LIMIT);
     double efficiency = fTradingPostEfficency[markets];
     double average_value;
     double total_value;
@@ -320,7 +317,7 @@ void type_AI_player::calculate_demand()
 
     // Six resources contribute to the sum. Each addition truncates to
     // an integer and the final divisor is five.
-    int resourceTotal = 0;
+    i32 resourceTotal = 0;
     for (i = 0; i < GOLD; i++)
         resourceTotal = resourceTotal + resource_value[i];
     player->ai.average_resource_value = resourceTotal / 5;
@@ -328,7 +325,7 @@ void type_AI_player::calculate_demand()
 
 void type_AI_player::end_turn()
 {
-    short i;
+    i16 i;
     playerData* player = &gpGame->player[team];
     gpGame->calculate_production();
 
@@ -385,17 +382,16 @@ void type_AI_player::end_turn()
         }
     }
     if (msg.length() > 0)
-        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                     -1, 0, -1, 0, -1, 0);
+        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 // Offer allies any surplus above reserves. An AI recipient accepts
 // only what it needs. A shortfall can prompt a human ally for supplies.
 // The request dialog has a 15-second timeout.
-void type_AI_player::make_gift(long player_id)
+void type_AI_player::make_gift(i32 player_id)
 {
-    long surplus[NUM_RESOURCES];
-    int i;
+    i32 surplus[NUM_RESOURCES];
+    i32 i;
     playerData& player = gpGame->player[team];
 
     for (i = 0; i < NUM_RESOURCES; i++) {
@@ -420,6 +416,7 @@ void type_AI_player::make_gift(long player_id)
             } else if (surplus[i] < 5) {
                 surplus[i] = 0;
             }
+            // The gift must also be at least five times the ally's stock.
             if (surplus[i] < 5 * gpGame->player[player_id].resources[i])
                 surplus[i] = 0;
             surplus[i] = max(surplus[i], 0);
@@ -478,7 +475,7 @@ void type_AI_player::make_gift(long player_id)
             msg = format_string(
                 (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
                 gColors[team]);
-            extended_dialog(msg.c_str(), list, -1, -1, 0);
+            extended_dialog(msg.c_str(), list);
         }
 
         list.clear();
@@ -509,18 +506,18 @@ void type_AI_player::make_gift(long player_id)
                         GENERAL_TEXT_MULTIPLE_RESOURCE_REQUEST_FORMAT],
                     gColors[team]);
             }
-            int timeout = 0;
+            i32 timeout = 0;
             if (g_turnDuration.IsOn())
-                timeout = 15000;
-            extended_dialog(msg.c_str(), list, -1, -1, timeout);
+                timeout = DIALOG_TIMEOUT_MS;
+            extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, timeout);
         }
     }
 }
 
-static long find_magus_hut_value(long player_id, bool explore_mode)
+static i32 find_magus_hut_value(i32 player_id, bool explore_mode)
 {
     type_point point;
-    long value = 0;
+    i32 value = 0;
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
@@ -540,7 +537,7 @@ void type_AI_player::start_turn()
     playerData* player = &gpGame->player[team];
     hero* currentHero;
     town* currentTown;
-    int i;
+    i32 i;
 
     for (i = 0; i < player->numHeroes; i++) {
         currentHero = gpGame->GetHero(player->heroes[i]);
@@ -559,7 +556,7 @@ void type_AI_player::start_turn()
 
     gpGame->calculate_production();
     magus_hut_value = find_magus_hut_value(
-        team, gpGame->sSetup.difficulty > 0 && player->numTowns > 0);
+        team, gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY && player->numTowns > 0);
 
     type_garrison_purchaser purchaser(team);
     purchaser.check_towns();
@@ -578,16 +575,16 @@ void type_AI_player::reset_magus_hut_value()
 
 void type_AI_player::calculate_reserve()
 {
-    short townIndex;
-    short creature;
+    i16 townIndex;
+    i16 creature;
     playerData* player = &gpGame->player[team];
-    short townId;
+    i16 townId;
     town* currentTown;
-    int cost[NUM_RESOURCES];
-    long total_cost[NUM_RESOURCES];
-    short dwelling;
-    short value;
-    short resource;
+    i32 cost[NUM_RESOURCES];
+    i32 total_cost[NUM_RESOURCES];
+    i16 dwelling;
+    i16 value;
+    i16 resource;
     type_creature_value creature_info;
     std::vector<type_creature_value> creatures;
 
@@ -603,8 +600,15 @@ void type_AI_player::calculate_reserve()
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 value = currentTown->population[dwelling];
                 creature_info.amount = value;
+#if HOMM3_FIX_BUGS
+                creature_info.value = creature_info.amount
+                    * akCreatureTypeTraits[creature_info.type].AI_value;
+#else
+                // Retail bug: The signed short product can rank four
+                // Archangels below one Pikeman before the sort key widens.
                 value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
+#endif
                 creatures.push_back(creature_info);
             }
         }
@@ -612,11 +616,18 @@ void type_AI_player::calculate_reserve()
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
         // Reserve the cost of the two most valuable stacks.
+#if HOMM3_FIX_BUGS
+        const i32 stackCount = static_cast<i32>(creatures.size());
+        for (creature = static_cast<i16>(stackCount - 1);
+             creature >= 0 && creature >= stackCount - 2;
+             creature--) {
+#else
         // Retail bug: With only one stack, the unsigned size() - 2
         // wraps and the town reserves nothing.
         for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
+#endif
             GetMonsterCost(creatures[creature].type, cost);
             for (resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
@@ -630,31 +641,31 @@ void type_AI_player::calculate_reserve()
     }
 }
 
-static long value_of_dwelling(town* current_town, short dwelling, bool* prohibited, int* extra_cost)
+static i32 value_of_dwelling(town* current_town, i16 dwelling, bool* prohibited, i32* extra_cost)
 {
     TCreatureType creature = gDwellingType[current_town->townType][dwelling];
     if (prohibited[creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
-    long growth = traits.growthRate;
-    if (gpGame->day >= 5) {
+    i32 growth = traits.growthRate;
+    if (gpGame->day >= DAY_OF_WEEK_FRIDAY) {
         growth *= 2;
         growth += current_town->get_castle_growth_bonus(creature);
     }
-    for (int i = 0; i < NUM_RESOURCES; i++)
+    for (i32 i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += growth * traits.cost[i];
     return traits.AI_value * growth;
 }
 
-static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* extra_cost)
+static i32 value_of_dwelling_upgrade(town* current_town, i16 dwelling, i32* extra_cost)
 {
-    short baseDwelling = dwelling - kNumCreatureTypesPerTown;
+    i16 baseDwelling = dwelling - kNumCreatureTypesPerTown;
     TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
     TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
-    long value;
-    int i;
-    long amount = current_town->population[baseDwelling];
-    if (gpGame->day >= 5)
+    i32 value;
+    i32 i;
+    i32 amount = current_town->population[baseDwelling];
+    if (gpGame->day >= DAY_OF_WEEK_FRIDAY)
         amount += current_town->get_growth_rate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
     const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
@@ -665,15 +676,15 @@ static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* e
     return value * amount;
 }
 
-static long sum_player_dwellings(long player_id)
+static i32 sum_player_dwellings(i32 player_id)
 {
-    int townIndex;
-    long value = 0;
+    i32 townIndex;
+    i32 value = 0;
     playerData* player = &gpGame->player[player_id];
     town* currentTown;
     TCreatureType creature;
-    long growth;
-    int dwelling;
+    i32 growth;
+    i32 dwelling;
     for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
@@ -690,17 +701,17 @@ static long sum_player_dwellings(long player_id)
 static void fill_prohibited_array(playerData* player, bool* prohibited)
 {
     town* currentTown;
-    short i;
-    short townId;
-    short dwelling;
-    int creature;
-    short resource;
-    int resources[NUM_RESOURCES];
-    int income[NUM_RESOURCES];
-    short growth;
+    i16 i;
+    i16 townId;
+    i16 dwelling;
+    TCreatureType creature;
+    i16 resource;
+    i32 resources[NUM_RESOURCES];
+    i32 income[NUM_RESOURCES];
+    i16 growth;
 
     for (i = 0; i < NUM_RESOURCES; ++i)
-        income[i] = player->ai.turnProductionResource[i] * 7;
+        income[i] = player->ai.turnProductionResource[i] * DAYS_PER_WEEK;
 
     for (i = 0; i < player->numTowns; ++i) {
         townId = player->towns[i];
@@ -717,9 +728,9 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    long ownStrength = 0;
-    long human_strength = 0;
-    if (gpGame->sSetup.difficulty == 0) {
+    i32 ownStrength = 0;
+    i32 human_strength = 0;
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
                 if (!gpGame->playerDead[i]
@@ -732,7 +743,8 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
+    for (creature = eCreaturePikeman; creature < kNumCreatureTypes;
+         creature = TCreatureType(creature + 1)) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {
@@ -740,10 +752,9 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (gpGame->sSetup.difficulty == 0) {
+        if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
             if (!gpGame->is_human_ally(giCurPlayer)) {
-                if (akCreatureTypeTraits[creature].level
-                        == kNumCreatureTypesPerTown - 1)
+                if (akCreatureTypeTraits[creature].level == kNumCreatureLevels - 1)
                     prohibited[creature] = true;
                 if (akCreatureTypeTraits[creature].growthRate
                             * akCreatureTypeTraits[creature].AI_value
@@ -756,24 +767,25 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     }
 }
 
-static int value_of_castle_upgrade(town* current_town, int* extra_cost)
+static i32 value_of_castle_upgrade(town* current_town, i32* extra_cost)
 {
-    short dwelling;
-    long value = 0;
-    int i;
+    i16 dwelling;
+    i32 value = 0;
+    i32 i;
     const VictoryConditionStruct& victory =
         gpGame->sMapHeader.m_victoryCondition;
-    int creature;
+    TCreatureType creature;
     const TCreatureTypeTraits* traits;
 
-    if (victory.Type == eVCUpgradeTown
+    const bool upgradeTarget = victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel,
-                                      true))
-        value += 5000000;
-    if (gpGame->day < 5)
+        && victory.TownZ == current_town->mapZ;
+    if (upgradeTarget
+        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel, true))
+        value += AI_OBJECTIVE_VALUE;
+    // Only the last three days of the week count the extra growth.
+    if (gpGame->day < DAY_OF_WEEK_FRIDAY)
         return value;
     for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
         if (current_town->get_growth_rate(dwelling) > 0) {
@@ -787,27 +799,28 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
     return value;
 }
 
-static long value_of_silo(town* current_town, playerData* player)
+static i32 value_of_silo(town* current_town, playerData* player)
 {
-    int* income = current_town->get_silo_income();
-    return 7 * AI_resource_cost(player, income);
+    i32* income = current_town->get_silo_income();
+    return DAYS_PER_WEEK * AI_resource_cost(player, income);
 }
 
-static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
+static i32 value_of_horde(town* current_town, type_building_id building, bool* prohibited, i32* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    // Retail bug: A null horde passes this test and is dereferenced.
-    if (horde < 0)
+    // This test never rejects anything. The callers only pass the two horde
+    // buildings, and both always have an effect.
+    if (horde < static_cast<type_horde_effect*>(0))
         return -1;
     if (prohibited[horde->creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
-    for (int i = 0; i < NUM_RESOURCES; i++)
+    for (i32 i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += horde->bonus * traits.cost[i];
     return horde->bonus * traits.AI_value;
 }
 
-static long value_of_horde_upgrade(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
+static i32 value_of_horde_upgrade(town* current_town, type_building_id building, bool* prohibited, i32* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
     if (!horde)
@@ -817,37 +830,37 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
     if (prohibited[horde->creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
-    for (int i = 0; i < NUM_RESOURCES; i++)
+    for (i32 i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += traits.cost[i] * horde->bonus;
     return horde->bonus * traits.AI_value;
 }
 
-static long value_of_hall(town* current_town, type_building_id building)
+static i32 value_of_hall(town* current_town, type_building_id building)
 {
-    long value = 0;
+    i32 value = 0;
     if (current_town->threatening_heroes > 0)
         return -1;
     const VictoryConditionStruct& victory =
         gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == eVCUpgradeTown
+    const bool upgradeTarget = victory.Type == eVCUpgradeTown
         && victory.TownX == current_town->mapX
         && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && building >= victory.HallLevel + HALL_TOWN_ID)
-        value += 5000000;
+        && victory.TownZ == current_town->mapZ;
+    if (upgradeTarget && building >= victory.HallLevel + HALL_TOWN_ID)
+        value += AI_OBJECTIVE_VALUE;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
     case HALL_VILLAGE_ID:
-        return static_cast<long>(
+        return static_cast<i32>(
             value + 3500.0 * player->ai.resource_value[GOLD]);
     case HALL_TOWN_ID:
-        return static_cast<long>(
+        return static_cast<i32>(
             value + 3500.0 * player->ai.resource_value[GOLD]);
     case HALL_CITY_ID:
-        return static_cast<long>(
+        return static_cast<i32>(
             value + 7000.0 * player->ai.resource_value[GOLD]);
     case HALL_CAPITOL_ID:
-        return static_cast<long>(
+        return static_cast<i32>(
             value + 14000.0 * player->ai.resource_value[GOLD]);
     default:
         return value;
@@ -857,11 +870,11 @@ static long value_of_hall(town* current_town, type_building_id building)
 // Score a building and add the recruiting costs of any extra growth.
 // The caller has already checked legality and ownership. A score of -1
 // rules the building out for this turn.
-static long value_of_building(town* current_town, type_building_id building,
+static i32 value_of_building(town* current_town, type_building_id building,
                             bool* prohibited_creatures,
-                            int* extra_cost)
+                            i32* extra_cost)
 {
-    long value = 0;
+    i32 value = 0;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
     case CASTLE_CITADEL_ID:
@@ -926,41 +939,44 @@ static long value_of_building(town* current_town, type_building_id building,
     default:
         switch (current_town->townType) {
         case eTownRampart:
-            if (building == EXTRA_1_ID) {
+            if (building == const_treasury) {
                 if (gpGame->day != DAY_OF_WEEK_SUNDAY)
                     return 0;
-                return static_cast<long>(
+                return static_cast<i32>(
                     player->resources[GOLD]
                     * player->ai.resource_value[GOLD] / 10.0);
-            } else if (building == SPECIAL_BUILDING_ID) {
+            } else if (building == const_mystic_garden) {
                 return 2 * player->ai.average_resource_value;
             }
             break;
         case eTownTower:
-            if (building == EXTRA_0_ID)
+            if (building == const_watchtower)
                 return 100;
             break;
         case eTownStronghold:
-            if (building == SPECIAL_BUILDING_ID
+            if (building == const_escape_tunnel
                 && current_town->threatening_heroes
                 && current_town->garrisonHero >= 0)
                 return 5000;
             break;
         case eTownNecropolis:
-            if (building == EXTRA_0_ID) {
+            if (building == const_necromancy_amplifier) {
                 value = 0;
-                for (int i = 0; i < player->numHeroes; ++i) {
+                for (i32 i = 0; i < player->numHeroes; ++i) {
+                    // Retail bug: this counts the heroes of the Necromancer
+                    // class, not those with the Necromancy skill. Death
+                    // Knights are left out.
                     if (gpGame->GetHero(player->heroes[i])->hero_class
                         == eClassNecromancer)
                         value += 1000;
                 }
                 return value;
-            } else if (building == SPECIAL_BUILDING_ID) {
+            } else if (building == const_shroud_generator) {
                 return 10;
             }
             break;
         case eTownFortress:
-            if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
+            if ((building == const_blood_obelisk || building == const_glyphs_of_fear)
                 && current_town->threatening_heroes)
                 return current_town->get_army().get_AI_value() / 20;
             break;
@@ -973,7 +989,7 @@ static long value_of_building(town* current_town, type_building_id building,
 // Include the building and every unmet prerequisite. Retry the scan
 // from zero whenever a new building adds requirements. An illegal
 // prerequisite rules out the entire chain.
-static __int64 get_requirements(const town* current_town,
+static i64 get_requirements(const town* current_town,
                                type_building_id building)
 {
     // Each arrow points to a prerequisite.
@@ -981,8 +997,8 @@ static __int64 get_requirements(const town* current_town,
     //       +-> B -+
     //     A |      +-> D    D appears in both branches. Its bit
     //       +-> C -+        enters the cost and score only once.
-    __int64 prerequisites = bitNumber[building];
-    __int64 requirements = 0;
+    i64 prerequisites = bitNumber[building];
+    i64 requirements = 0;
     while (building < MAX_BUILDING_TYPE) {
         if (prerequisites & bitNumber[building]) {
             if (!current_town->is_legal_building(building))
@@ -999,23 +1015,23 @@ static __int64 get_requirements(const town* current_town,
     return requirements;
 }
 
-static void get_full_cost(const town* current_town, int* result,
-                        __int64 requirements)
+static void get_full_cost(const town* current_town, i32* result,
+                        i64 requirements)
 {
     for (type_building_id building = MAGE_GUILD_ID;
          building < MAX_BUILDING_TYPE;
          building = static_cast<type_building_id>(building + 1)) {
         if (requirements & bitNumber[building]) {
-            int* costs = current_town->get_build_cost_array(building);
-            for (int i = 0; i < NUM_RESOURCES; ++i)
+            i32* costs = current_town->get_build_cost_array(building);
+            for (i32 i = 0; i < NUM_RESOURCES; ++i)
                 result[i] += costs[i];
         }
     }
 }
 
-long type_AI_player::get_total_value(long basic_value, int* cost)
+i32 type_AI_player::get_total_value(i32 basic_value, i32* cost)
 {
-    int i;
+    i32 i;
     bool tradeNeeded = false;
     playerData* player = &gpGame->player[team];
     for (i = 0; i < NUM_RESOURCES; i++) {
@@ -1025,8 +1041,8 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
     }
 
     if (tradeNeeded) {
-        int supply[NUM_RESOURCES];
-        std::vector<long> trade_qty;
+        i32 supply[NUM_RESOURCES];
+        std::vector<i32> trade_qty;
         if (!check_trade_supply(cost, 1, supply, trade_qty))
             return -1;
         if (!can_trade_resources(cost, supply, trade_qty))
@@ -1036,8 +1052,8 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
     return basic_value * 1000 / get_resource_value(cost);
 }
 
-static void mark_values(long* full_value, long total_value,
-                       __int64 requirements)
+static void mark_values(i32* full_value, i32 total_value,
+                       i64 requirements)
 {
     for (type_building_id building = MAGE_GUILD_ID;
          building < MAX_BUILDING_TYPE;
@@ -1049,15 +1065,15 @@ static void mark_values(long* full_value, long total_value,
 
 // Record the first quantity that would exceed the stock of each resource, then
 // cap the tradeable surplus by expected demand and the reserve.
-bool type_AI_player::check_trade_supply(const int* cost, long number,
-                                      int* supply,
-                                      std::vector<long>& trade_qty)
+bool type_AI_player::check_trade_supply(const i32* cost, i32 number,
+                                      i32* supply,
+                                      std::vector<i32>& trade_qty)
 {
-    int resource;
+    i32 resource;
     bool trade_needed = false;
     bool supplyAvailable = false;
-    long reserve;
-    long limit;
+    i32 reserve;
+    i32 limit;
     playerData* player = &gpGame->player[team];
 
     trade_qty.push_back(number);
@@ -1090,17 +1106,17 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
         return false;
 
     std::sort(trade_qty.begin(), trade_qty.end());
-    for (int i = trade_qty.size() - 1; i >= 1; --i) {
+    for (i32 i = trade_qty.size() - 1; i >= 1; --i) {
         if (trade_qty[i] == trade_qty[i - 1])
             trade_qty.erase(trade_qty.begin() + i);
     }
     return true;
 }
 
-void type_AI_player::trade_resources(const int cost[], long number)
+void type_AI_player::trade_resources(const i32 cost[], i32 number)
 {
-    int supply[NUM_RESOURCES];
-    std::vector<long> trade_qty;
+    i32 supply[NUM_RESOURCES];
+    std::vector<i32> trade_qty;
     if (!check_trade_supply(cost, number, supply, trade_qty))
         return;
     if (!can_trade_resources(cost, supply, trade_qty))
@@ -1115,13 +1131,13 @@ void type_AI_player::trade_resources(const int cost[], long number)
     do_resource_trade(supply);
 }
 
-bool type_AI_player::can_trade_resources(const int* cost, int* supply,
-                                       std::vector<long>& trade_qty)
+bool type_AI_player::can_trade_resources(const i32* cost, i32* supply,
+                                       std::vector<i32>& trade_qty)
 {
-    long markets = 0;
+    i32 markets = 0;
     town* currentTown;
     bool canBuildMarket = false;
-    int j;
+    i32 j;
     playerData* player = &gpGame->player[team];
     if (supply[WOOD] >= 0
         && player->ai.turnProductionResource[WOOD] > 0)
@@ -1137,15 +1153,15 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
         }
     }
 
-    markets = min(markets, 10);
+    markets = min(markets, MARKETPLACE_COUNT_LIMIT);
     if (markets == 0)
         return false;
-    long market_value = 0;
+    i32 market_value = 0;
     double efficiency = fTradingPostEfficency[markets];
-    int i;
-    long on_hand;
-    long required;
-    long value;
+    i32 i;
+    i32 on_hand;
+    i32 required;
+    i32 value;
 
     // Eight recruits at 2 wood and 3 ore each, with 6 wood and 15 ore.
     // Price each shortage at market value. Between columns, each extra
@@ -1154,8 +1170,8 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     //     trade_qty          4       6       8
     //     wood short         2       6      10
     //     ore short          0       3       9
-    std::vector<long> base_cost;
-    std::vector<long> unit_cost;
+    std::vector<i32> base_cost;
+    std::vector<i32> unit_cost;
     base_cost.insert(base_cost.begin(), trade_qty.size(), 0);
     unit_cost.insert(unit_cost.begin(), trade_qty.size(), 0);
 
@@ -1188,7 +1204,7 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     if (j == trade_qty.size() - 1)
         return true;
 
-    long qty = trade_qty[j];
+    i32 qty = trade_qty[j];
     if (j + 1 < trade_qty.size()
         && trade_qty[j] + 1 < trade_qty[j + 1]) {
         qty += (market_value - base_cost[j]) / unit_cost[j];
@@ -1196,7 +1212,7 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
             qty = trade_qty[j + 1] - 1;
     }
 
-    long remaining = trade_qty.back() - qty;
+    i32 remaining = trade_qty.back() - qty;
     for (i = 0; i < NUM_RESOURCES; ++i) {
         if (supply[i] < 0) {
             supply[i] += remaining * cost[i];
@@ -1207,9 +1223,9 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     return true;
 }
 
-bool type_AI_player::build_markets(int supply[])
+bool type_AI_player::build_markets(i32 supply[])
 {
-    int townIndex;
+    i32 townIndex;
     playerData* player = &gpGame->player[team];
     town* currentTown;
     bool built = false;
@@ -1229,25 +1245,25 @@ bool type_AI_player::build_markets(int supply[])
     return built;
 }
 
-void type_AI_player::do_resource_trade(int* supply)
+void type_AI_player::do_resource_trade(i32* supply)
 {
-    int source;
-    int dest;
-    int townIndex;
-    long markets = 0;
+    i32 source;
+    i32 dest;
+    i32 townIndex;
+    i32 markets = 0;
     playerData* player = &gpGame->player[team];
     town* currentTown;
     double efficiency;
     double trade_ratio;
-    long traded;
-    long limit;
+    i32 traded;
+    i32 limit;
     for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
     }
 
-    markets = min(markets, 10);
+    markets = min(markets, MARKETPLACE_COUNT_LIMIT);
     if (markets == 0)
         return;
 
@@ -1261,14 +1277,14 @@ void type_AI_player::do_resource_trade(int* supply)
             trade_ratio = get_trade_ratio(static_cast<EGameResource>(source),
                                           static_cast<EGameResource>(dest),
                                           efficiency);
-            traded = static_cast<long>(-supply[dest] * trade_ratio + 0.99999);
-            limit = static_cast<long>(
-                static_cast<long>(supply[source] / trade_ratio) * trade_ratio);
+            traded = static_cast<i32>(-supply[dest] * trade_ratio + 0.99999);
+            limit = static_cast<i32>(
+                static_cast<i32>(supply[source] / trade_ratio) * trade_ratio);
             if (traded > limit)
                 traded = limit;
             supply[source] -= traded;
             player->resources[source] -= traded;
-            traded = static_cast<long>(traded / trade_ratio);
+            traded = static_cast<i32>(traded / trade_ratio);
             supply[dest] += traded;
             player->resources[dest] += traded;
             if (supply[dest] > 0)
@@ -1285,21 +1301,21 @@ void type_AI_player::do_resource_trade(int* supply)
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
 {
-    short i;
-    short townId;
+    i16 i;
+    i16 townId;
     town* currentTown;
-    long best_value = 0;
+    i32 best_value = 0;
     town* bestTown = NULL;
-    int building;
-    int bestBuilding = MAX_BUILDING_TYPE;
+    i32 building;
+    i32 bestBuilding = MAX_BUILDING_TYPE;
     playerData* player = &gpGame->player[team];
-    __int64 build_mask;
-    int extra_costs[MAX_BUILDING_TYPE][NUM_RESOURCES];
-    long basic_value[MAX_BUILDING_TYPE];
-    long full_value[MAX_BUILDING_TYPE];
-    __int64 requirements;
-    long totalValue;
-    int cost[NUM_RESOURCES];
+    i64 build_mask;
+    i32 extra_costs[MAX_BUILDING_TYPE][NUM_RESOURCES];
+    i32 basic_value[MAX_BUILDING_TYPE];
+    i32 full_value[MAX_BUILDING_TYPE];
+    i64 requirements;
+    i32 totalValue;
+    i32 cost[NUM_RESOURCES];
 
     for (i = 0; i < player->numTowns; ++i) {
         townId = player->towns[i];
@@ -1371,13 +1387,13 @@ bool type_AI_player::purchase_building(
 }
 
 // The scarcest required resource limits the number of recruits.
-static int MaxBuyableCreatures(
-    const long* funds, TCreatureType type, int limit)
+static i32 MaxBuyableCreatures(
+    const i32* funds, TCreatureType type, i32 limit)
 {
-    int affordable;
-    int resources[NUM_RESOURCES];
+    i32 affordable;
+    i32 resources[NUM_RESOURCES];
     GetMonsterCost(type, resources);
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+    for (i32 resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (resources[resource] > 0) {
             if (funds[resource] > 0)
                 affordable = funds[resource] / resources[resource];
@@ -1406,7 +1422,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1)
+    if (current_town->garrisonHero > eHeroNone)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     bool alliance = gpGame->player[current_hero->playerOwner]
@@ -1422,21 +1438,21 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
-    if (gpGame->sSetup.difficulty == 0
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpGame->is_human_ally(giCurPlayer))
         return;
-    __int64 build_mask;
-    long value;
-    long bestValue = 0;
-    int building;
+    i64 build_mask;
+    i32 value;
+    i32 bestValue = 0;
+    i32 building;
     type_building_id best_building;
     TCreatureType creature;
-    int* cost;
+    i32* cost;
     bool affordable;
-    short resource;
-    short amount;
-    long funds[NUM_RESOURCES];
-    short morale;
+    i16 resource;
+    i16 amount;
+    i32 funds[NUM_RESOURCES];
+    i16 morale;
     const TCreatureTypeTraits* traits;
     build_mask = current_town->get_buildable_mask();
     morale = current_hero->GetMorale(NULL, false, true);
@@ -1482,15 +1498,16 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 
 void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
 {
-    int level = current_town->mageLevel;
-    int building = level;
-    int townIndex;
+    i32 level = current_town->mageLevel;
+    i32 building = level;
+    i32 townIndex;
     town* otherTown;
     playerData* player;
 
-    if (level >= 5)
+    if (level >= MAGE_GUILD_LEVELS)
         return;
-    if (level >= current_hero->SSLevel[eSecSkillWisdom] + 2)
+    if (level >= current_hero->SSLevel[eSecSkillWisdom]
+                   + MAX_SPELL_LEVEL_WITHOUT_WISDOM)
         return;
     if (!current_town->can_build(building))
         return;
@@ -1511,14 +1528,14 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
         for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             otherTown = gpGame->GetTown(player->towns[townIndex]);
             if (otherTown->mageLevel > level
-                && otherTown->mageLevel
-                       < current_hero->SSLevel[eSecSkillWisdom] + 2
+                && otherTown->mageLevel < current_hero->SSLevel[eSecSkillWisdom]
+                                              + MAX_SPELL_LEVEL_WITHOUT_WISDOM
                 && otherTown->can_build(otherTown->mageLevel))
                 return;
         }
     }
 
-    int cost[NUM_RESOURCES];
+    i32 cost[NUM_RESOURCES];
     current_town->get_build_cost(type_building_id(building), cost);
     trade_resources(cost, 1);
     if (!CanBuy(current_town, building))
@@ -1528,18 +1545,18 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
     current_town->buy_building(type_building_id(building));
 }
 
-static void move_creatures(armyGroup* army, TCreatureType type, short amount)
+static void move_creatures(armyGroup* army, TCreatureType type, i16 amount)
 {
-    long value;
-    long weakestValue;
-    short weakestSlot;
-    short candidate;
+    i32 value;
+    i32 weakestValue;
+    i16 weakestSlot;
+    i16 candidate;
     const TCreatureTypeTraits* traits;
     TCreatureType creature;
 
     if (!army)
         return;
-    if (army->Add(type, amount, -1))
+    if (army->Add(type, amount))
         return;
     weakestSlot = -1;
     weakestValue = -amount * akCreatureTypeTraits[type].AI_value;
@@ -1568,19 +1585,24 @@ type_AI_creature_swapper::type_AI_creature_swapper()
     army_value_increase = 0;
 }
 
-int type_AI_creature_swapper::normalizeAlignment(int alignment) const
+TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) const
 {
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: Neutral creatures have alignment -1. If checked
-        // here, they index past the end of the bitset.
+        // Retail bug: neutral creatures have alignment -1, which the bitset
+        // refuses with an exception. When a computer hero with the Angelic
+        // Alliance weighs up a neutral stack, the game crashes.
+#if HOMM3_FIX_BUGS
+        if (alignment != eTownNeutral && alliedAlignments[alignment]) {
+#else
         if (alliedAlignments[alignment]) {
-            int firstAlignment;
+#endif
+            i32 firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
                 ;
-            alignment = firstAlignment;
+            alignment = TTownType(firstAlignment);
         }
     }
     return alignment;
@@ -1591,10 +1613,11 @@ void type_AI_creature_swapper::compute_alignments()
 {
     alignment_count = army->GetAlignments(&alignments);
     if (m_hasAngelicAlliance) {
-        for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
+        for (TTownType alignment = eTownCastle; alignment < kNumTownTypes;
+             alignment = TTownType(alignment + 1)) {
             if (alignments[alignment + 1] == 0)
                 continue;
-            int other = normalizeAlignment(alignment);
+            const TTownType other = normalizeAlignment(alignment);
             if (other != alignment) {
                 if (alignments[other + 1] > 0) {
                     --alignment_count;
@@ -1607,11 +1630,11 @@ void type_AI_creature_swapper::compute_alignments()
 }
 
 void type_AI_creature_swapper::add_creatures(
-    TCreatureType type, short amount, short slot)
+    TCreatureType type, i16 amount, i16 slot)
 {
     TCreatureType oldType = army->armies[slot];
-    short oldAmount;
-    long value;
+    i16 oldAmount;
+    i32 value;
 
     value = akCreatureTypeTraits[type].AI_value;
     army_value_increase += amount * value;
@@ -1625,19 +1648,19 @@ void type_AI_creature_swapper::add_creatures(
     army->Add(type, amount, slot);
 }
 
-long type_AI_creature_swapper::do_best_swap(bool can_take_all)
+i32 type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
-    short source;
-    short slot;
-    short alternate_slot;
-    long best_value = 0;
-    short best_slot = -1;
-    short best_source_slot = -1;
-    short bestAmount = 0;
-    long value;
-    long reducedValue;
+    i16 source;
+    i16 slot;
+    i16 alternate_slot;
+    i32 best_value = 0;
+    i16 best_slot = -1;
+    i16 best_source_slot = -1;
+    i16 bestAmount = 0;
+    i32 value;
+    i32 reducedValue;
     TCreatureType type;
-    short count;
+    i16 count;
     compute_alignments();
 
     for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
@@ -1658,7 +1681,10 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
                     }
                 }
             }
-            value = value * improvement / 40;
+            // Retail bug: for a very large army this product no longer
+            // fits. A worse swap can then look better, and the computer can
+            // go on swapping the same stacks forever.
+            value = value * improvement / AI_PRIMARY_SKILL_SCALE;
             if (value > best_value) {
                 best_value = value;
                 best_slot = slot;
@@ -1680,10 +1706,10 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     return best_value;
 }
 
-static short calculate_improvement(
+static i16 calculate_improvement(
     const hero* current_hero, const hero* second_hero)
 {
-    short improvement =
+    i16 improvement =
         current_hero->get_primary_skill_total();
     if (second_hero)
         improvement -=
@@ -1706,19 +1732,19 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     AI_consolidate_army(*army);
     dump_extra_creature();
 // Keep swapping until no trade improves the army.
-    long swap;
+    i32 swap;
     do {
         swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
     } while (swap > 0);
     AI_arrange_army(*army);
 }
 
-long type_AI_creature_swapper::get_swap_value(
+i32 type_AI_creature_swapper::get_swap_value(
     const hero* current_hero, const armyGroup* source_army,
     const hero* second_hero, bool newHasAngelicAlliance)
 {
-    long value = 0;
-    long swapValue;
+    i32 value = 0;
+    i32 swapValue;
     armyGroup local_army(current_hero->heroArmy);
     armyGroup local_source(*source_army);
 
@@ -1740,10 +1766,10 @@ long type_AI_creature_swapper::get_swap_value(
 
 void type_AI_creature_swapper::dump_extra_creature()
 {
-    int slot;
-    short addSlot;
+    i32 slot;
+    i16 addSlot;
     TCreatureType type;
-    int count;
+    i32 count;
 
     if (!adjacent_army)
         return;
@@ -1766,7 +1792,7 @@ void type_AI_creature_swapper::dump_extra_creature()
         compute_alignments();
 
         if (value_of_adding_army(type, count, addSlot, false) <= 0) {
-            adjacent_army->Add(type, count, -1);
+            adjacent_army->Add(type, count);
             if (adjacent_army->GetNumArmies()
                 == armyGroup::ARMY_GROUP_SLOT_COUNT)
                 return;
@@ -1782,11 +1808,11 @@ void type_AI_creature_swapper::dump_extra_creature()
 // Preserve a lone shooter and prefer to replace a shooter when the army
 // has more than three. The alignment check restricts the choice to
 // stacks that are the only representatives of their alignment.
-long type_AI_creature_swapper::choose_weakest_army(
+i32 type_AI_creature_swapper::choose_weakest_army(
     bool is_shooter, bool check_alignments)
 {
-    long shooter_count = 0;
-    int slot;
+    i32 shooter_count = 0;
+    i32 slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army->armies[slot] != eCreatureNone
             && (akCreatureTypeTraits[army->armies[slot]].attributes
@@ -1797,9 +1823,9 @@ long type_AI_creature_swapper::choose_weakest_army(
 
     bool replaceShooter = is_shooter && shooter_count > 3;
     bool preserveShooter = !is_shooter && shooter_count == 1;
-    long weakestSlot = -1;
-    long value;
-    long weakestValue = 0;
+    i32 weakestSlot = -1;
+    i32 value;
+    i32 weakestValue = 0;
 
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army->armies[slot] == eCreatureNone)
@@ -1827,21 +1853,21 @@ long type_AI_creature_swapper::choose_weakest_army(
 
 // Charge the incoming stack for lost movement and morale. Try to merge
 // it first, then use an empty slot, then consider replacing a stack.
-long type_AI_creature_swapper::value_of_adding_army(
-    TCreatureType type, short count, short& slot,
+i32 type_AI_creature_swapper::value_of_adding_army(
+    TCreatureType type, i16 count, i16& slot,
     bool must_replace_creature)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[type];
-    long value = count * traits->AI_value;
+    i32 value = count * traits->AI_value;
     bool badMorale = false;
-    long moraleArmyValue = 0;
-    int index;
-    int newMorale;
-    int minimumMorale;
-    int slowestSpeed;
-    long old_move;
-    long newMove;
-    long armyValue;
+    i32 moraleArmyValue = 0;
+    i32 index;
+    i32 newMorale;
+    i32 minimumMorale;
+    i32 slowestSpeed;
+    i32 old_move;
+    i32 newMove;
+    i32 armyValue;
 
     if (alignments[normalizeAlignment(gpGame->get_creature_alignment(type)) + 1] == 0
         && army->GetNumArmies() > 0) {
@@ -1877,7 +1903,7 @@ long type_AI_creature_swapper::value_of_adding_army(
         }
     }
 
-    slowestSpeed = 20;
+    slowestSpeed = type_movement_constants::MAX_LAND_SPEED;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
         if (army->armies[index] != eCreatureNone) {
             slowestSpeed = min(
@@ -1888,7 +1914,7 @@ long type_AI_creature_swapper::value_of_adding_army(
         old_move = move_constants.m_land[slowestSpeed];
         newMove = move_constants.m_land[traits->speed];
         armyValue = army->get_AI_value() + 500;
-        armyValue = static_cast<long>(
+        armyValue = static_cast<i32>(
             static_cast<double>(armyValue) * newMove / old_move - armyValue);
         value += armyValue;
     }
@@ -1904,7 +1930,8 @@ long type_AI_creature_swapper::value_of_adding_army(
     }
 
     if (!badMorale && !must_replace_creature
-        && (army->GetNumArmies() < 6 || !adjacent_army)) {
+        && (army->GetNumArmies() < armyGroup::ARMY_GROUP_SLOT_COUNT - 1
+            || !adjacent_army)) {
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
             if (army->armies[index] == eCreatureNone) {
                 slot = index;
@@ -1922,12 +1949,12 @@ long type_AI_creature_swapper::value_of_adding_army(
 }
 
 type_AI_creature_purchaser::type_AI_creature_purchaser(
-    long player, generator* current_generator)
+    i32 player, generator* current_generator)
 {
     player_id = player;
     funds = NULL;
     subtract_cost_mode = true;
-    for (short i = 0; i < 4; ++i) {
+    for (i16 i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         TCreatureType type = current_generator->type[i];
         if (type != eCreatureNone) {
             creatures.push_back(type_creature_source(
@@ -1938,7 +1965,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 }
 
 type_AI_creature_purchaser::type_AI_creature_purchaser(
-    long player, town* current_town)
+    i32 player, town* current_town)
 {
     funds = NULL;
     player_id = player;
@@ -1947,7 +1974,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 }
 
 type_AI_creature_purchaser::type_AI_creature_purchaser(
-    long player, TCreatureType type, short* amount, bool is_free)
+    i32 player, TCreatureType type, i16* amount, bool is_free)
 {
     player_id = player;
     funds = NULL;
@@ -1958,7 +1985,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
 void type_AI_creature_purchaser::set(town* current_town)
 {
     creatures.clear();
-    for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
+    for (i16 dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         TCreatureType type = gDwellingType[current_town->townType][dwelling];
         if (current_town->population[dwelling] > 0)
             creatures.push_back(type_creature_source(
@@ -1967,7 +1994,7 @@ void type_AI_creature_purchaser::set(town* current_town)
 }
 
 void type_AI_creature_purchaser::set(TCreatureType type,
-                                     short* amount)
+                                     i16* amount)
 {
     creatures.clear();
     creatures.push_back(
@@ -1977,20 +2004,20 @@ void type_AI_creature_purchaser::set(TCreatureType type,
 // Paid recruits can cost at most three quarters of their value in this
 // comparison. Both paid and free recruits reduce the chosen source's
 // stock.
-long type_AI_creature_purchaser::do_best_purchase(
+i32 type_AI_creature_purchaser::do_best_purchase(
     bool trade_allowed)
 {
-    short sourceIndex;
-    long number;
-    int best_value = 0;
-    short bestNumber = 0;
-    short bestSource = -1;
-    short best_slot = -1;
-    short slot;
-    long value;
+    i16 sourceIndex;
+    i32 number;
+    i32 best_value = 0;
+    i16 bestNumber = 0;
+    i16 bestSource = -1;
+    i16 best_slot = -1;
+    i16 slot;
+    i32 value;
     TCreatureType type;
-    int resource_cost[NUM_RESOURCES];
-    long costValue;
+    i32 resource_cost[NUM_RESOURCES];
+    i32 costValue;
 
     // Redundant.
     // Both variables already hold -1.
@@ -2050,8 +2077,8 @@ long type_AI_creature_purchaser::do_best_purchase(
 }
 
 void type_AI_creature_purchaser::do_purchase(
-    armyGroup* new_army, short new_morale, armyGroup* new_adjacent_army,
-    long* const new_funds, bool allow_trade,
+    armyGroup* new_army, i16 new_morale, armyGroup* new_adjacent_army,
+    i32* const new_funds, bool allow_trade,
     bool newHasAngelicAlliance)
 {
     army = new_army;
@@ -2062,26 +2089,26 @@ void type_AI_creature_purchaser::do_purchase(
 
     AI_consolidate_army(*army);
     dump_extra_creature();
-    long purchase;
+    i32 purchase;
     do {
         purchase = do_best_purchase(allow_trade);
     } while (purchase > 0);
 
-    for (short source = 0; source < creatures.size(); ++source)
+    for (i16 source = 0; source < creatures.size(); ++source)
         *creatures[source].ptr = creatures[source].number;
 }
 
 // Simulate the full purchase on copies of the armies and resources.
 // The adjacent army may be absent.
-long type_AI_creature_purchaser::get_purchase_value(
-    const armyGroup* new_army, short new_morale,
-    const armyGroup* new_adjacent_army, const long* const new_funds,
+i32 type_AI_creature_purchaser::get_purchase_value(
+    const armyGroup* new_army, i16 new_morale,
+    const armyGroup* new_adjacent_army, const i32* const new_funds,
     bool newHasAngelicAlliance)
 {
     armyGroup local_army(*new_army);
     armyGroup local_adjacent_army;
-    long local_funds[NUM_RESOURCES];
-    long value = 0;
+    i32 local_funds[NUM_RESOURCES];
+    i32 value = 0;
     memcpy(local_funds, new_funds, sizeof local_funds);
 
     army = &local_army;
@@ -2098,7 +2125,7 @@ long type_AI_creature_purchaser::get_purchase_value(
 
     AI_consolidate_army(*army);
     dump_extra_creature();
-    long purchase;
+    i32 purchase;
     do {
         purchase = do_best_purchase(false);
         value += purchase;
@@ -2108,8 +2135,8 @@ long type_AI_creature_purchaser::get_purchase_value(
 
 void AI_consolidate_army(armyGroup& current_army)
 {
-    int first;
-    int duplicate;
+    i32 first;
+    i32 duplicate;
     TCreatureType type;
     for (first = 0; first < armyGroup::ARMY_GROUP_SLOT_COUNT - 1;
          ++first) {
@@ -2130,14 +2157,14 @@ void AI_consolidate_army(armyGroup& current_army)
 
 void AI_arrange_army(armyGroup& current_army)
 {
-    int i;
+    i32 i;
     type_creature_value creature_info;
     std::vector<type_creature_value> creatures;
-    int slot;
+    i32 slot;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (current_army.armies[i] != eCreatureNone) {
             creature_info.type = current_army.armies[i];
-            creature_info.amount = static_cast<short>(current_army.numTroops[i]);
+            creature_info.amount = static_cast<i16>(current_army.numTroops[i]);
             creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             creatures.push_back(creature_info);
             current_army.Dismiss(i);
@@ -2175,14 +2202,22 @@ void AI_arrange_army(armyGroup& current_army)
     }
 }
 
-static long split_army(armyGroup& current_army, short index, short limit,
-                      short open_slots)
+#if HOMM3_FIX_BUGS
+static i32 split_army(armyGroup& current_army, i16 index, i32 limit,
+#else
+static i32 split_army(armyGroup& current_army, i16 index, i16 limit,
+#endif
+                      i16 open_slots)
 {
-    int slot;
-    long per;
-    long value;
-    int remaining;
-    int pieces;
+#if HOMM3_FIX_BUGS
+    if (limit <= 0)
+        return 0;
+#endif
+    i32 slot;
+    i32 per;
+    i32 value;
+    i32 remaining;
+    i32 pieces;
     TCreatureType army_type;
 
     army_type = current_army.armies[index];
@@ -2216,18 +2251,18 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
                         const armyGroup& enemy)
 {
     armyGroup& current_army = current_hero->heroArmy;
-    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - current_army.GetNumArmies();
-    int slot;
-    long value;
-    int enemyMaxValue;
-    int enemyShooterCount;
-    int enemyShooterValue;
+    i32 openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - current_army.GetNumArmies();
+    i32 slot;
+    i32 value;
+    i32 enemyMaxValue;
+    i32 enemyShooterCount;
+    i32 enemyShooterValue;
     float ratio;
     TCreatureType type;
     const TCreatureTypeTraits* traits;
-    long heroShooterValue;
-    long walker_count;
-    int splitsNeeded;
+    i32 heroShooterValue;
+    i32 walker_count;
+    i32 splitsNeeded;
     if (openSlots <= 0)
         return;
     enemyMaxValue = 0;
@@ -2243,7 +2278,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         type = enemy.armies[slot];
         if (type != eCreatureNone) {
             traits = &akCreatureTypeTraits[type];
-            value = static_cast<long>(
+            value = static_cast<i32>(
                 traits->AI_value * enemy.numTroops[slot] * ratio);
             if (traits->attributes & creatureShootingArmy) {
                 ++enemyShooterCount;
@@ -2255,7 +2290,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 
     // Retail bug: Five times the strongest enemy stack's value is
-    // truncated to 16 bits when passed to split_army.
+    // truncated to 16 bits when passed to split_army. If that leaves
+    // exactly 0, split_army divides by it and the game crashes.
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         type = current_army.armies[slot];
         if (type != eCreatureNone
@@ -2325,35 +2361,35 @@ void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
 // Mark the cells that this enemy hero can reach. The caller visits
 // every enemy hero in turn.
 static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
-                            long* danger_zones)
+                            i32* danger_zones)
 {
-    long visitedIndex;
+    i32 visitedIndex;
     pathCell* cell;
-    long value = AI_value_of_combat(
+    i32 value = AI_value_of_combat(
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
     if (value >= 0)
         return;
-    int mobility = enemy_hero->GetMobility() + 300;
+    i32 mobility = enemy_hero->GetMobility() + 300;
     CheckDoMain(0, 0);
     gpSearchArray->SeedPosition(
-        enemy_hero, enemy_hero->get_location(), type_point(-1, -1, -1),
+        enemy_hero, enemy_hero->get_location(), NO_MAP_LOCATION,
         mobility, enemy_hero->flags & hero::HERO_FLAG_IN_BOAT,
         const_AI_enemy_search, mobility, false);
 
     visitedIndex = gpSearchArray->get_visited_count();
     while (visitedIndex--) {
         cell = gpSearchArray->get_visited_cell(visitedIndex);
-        if (value >= -500000000)
+        if (value >= AI_DEFEAT_CUTOFF)
             get_danger_cell(danger_zones, *cell) += value;
         else
-            get_danger_cell(danger_zones, *cell) = -1000000000;
+            get_danger_cell(danger_zones, *cell) = AI_DEFEAT_VALUE;
     }
 }
 
-void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
+void AI_mark_danger_zones(hero* current_hero, i32* danger_zones)
 {
-    int playerId;
-    int heroIndex;
+    i32 playerId;
+    i32 heroIndex;
     const playerData* player;
     hero* enemyHero;
     for (playerId = 0; playerId < kNumPlayers; ++playerId) {
@@ -2373,34 +2409,31 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
 // at their current tile. Add the cost left to that target to every
 // reachable tile within their patrol radius. Return the danger at the
 // active hero's location.
-static long mark_destinations(hero* current_hero, long max_distance,
+static i32 mark_destinations(hero* current_hero, i32 max_distance,
                              searchArray* search_array,
-                             unsigned short* friendly_distances,
+                             u16* friendly_distances,
                              type_search_type search_type)
 {
     pathCell* cell;
     hero* friendly;
     NewmapCell* map_cell;
-    int i;
-    int j;
-    int heroId;
+    i32 i;
+    i32 j;
+    THeroID heroId;
     type_point point;
-    long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // Never read.
-    // Only the single-level stride is used below.
-    long mapSize = level_size * gpGame->GetNumMapLevels();
-    unsigned short extraCost;
-    unsigned short cost;
-    unsigned short* distance;
-    long current_value;
+    i32 level_size = MAP_WIDTH * MAP_HEIGHT;
+    u16 extraCost;
+    u16 cost;
+    u16* distance;
+    i32 current_value;
     searchArray friendly_search;
-    long movePoints = current_hero->currMobility;
+    i32 movePoints = current_hero->currMobility;
 
     current_value = search_array->get_danger_value(
         current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(false);
     search_array->SeedPosition(current_hero, current_hero->get_location(),
-                               type_point(-1, -1, -1),
+                               NO_MAP_LOCATION,
                                max_distance,
                                current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
                                movePoints, false);
@@ -2439,7 +2472,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
             map_cell = gpAdvManager->GetCell(point);
             gpAdvManager->advWindow->animate_bottom_view(false);
             friendly_search.SeedPosition(
-                friendly, point, type_point(-1, -1, -1),
+                friendly, point, NO_MAP_LOCATION,
                 friendly->maxMobility,
                 map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
                 friendly->maxMobility, false);
@@ -2464,7 +2497,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
 static void check_holy_grail(
     const hero* current_hero, const searchArray* search_array,
     std::vector<HeroDestination>& destinations,
-    const unsigned short* friendly_distances)
+    const u16* friendly_distances)
 {
     playerData* player = &gpGame->player[current_hero->playerOwner];
     if (player->puzzle_guess.x < 0)
@@ -2480,7 +2513,7 @@ static void check_holy_grail(
     NewmapCell* mapCell = gpGame->get_cell(point);
     if (mapCell->type == HERO && mapCell->is_trigger
         && mapCell->extraInfo
-            != static_cast<unsigned long>(current_hero->id))
+            != static_cast<u32>(current_hero->id))
         return;
     if (!current_hero->is_in_patrol_radius(point))
         return;
@@ -2491,7 +2524,7 @@ static void check_holy_grail(
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
         == eVCBuildHolyGrailStruct) {
-        point.value = 5000000;
+        point.value = AI_OBJECTIVE_VALUE;
     } else {
         point.value = AI_get_value_of_artifact(
             eArtifactHolyGrail, current_hero->playerOwner);
@@ -2507,53 +2540,38 @@ static void check_holy_grail(
 // the hero's patrol radius. Leave a one-use object to a friend who can
 // reach it more cheaply. In town, only enemy heroes reachable this turn
 // qualify. Finally consider the Grail.
-static long find_all_destinations(hero* current_hero, searchArray* search_array,
+static i32 find_all_destinations(hero* current_hero, searchArray* search_array,
                                 std::vector<HeroDestination>& destinations,
-                                long max_distance, bool hiring_hero,
+                                i32 max_distance, bool hiring_hero,
                                 bool allow_spells,
                                 bool explore_mode)
 {
     HeroDestination point;
     pathCell* cell;
     NewmapCell* mapCell;
-    unsigned short* friendlyDistances;
-    long current_value;
-    // Redundant.
-    // The map's cell count replaces the initial zero.
-    long levelCells = 0;
-    long level_size = MAP_HEIGHT * MAP_WIDTH;
+    u16* friendlyDistances;
+    const i32 level_size = MAP_HEIGHT * MAP_WIDTH;
+    const i32 levelCells = level_size * gpGame->GetNumMapLevels();
+    friendlyDistances = new u16[levelCells];
+    memset(friendlyDistances, 0xff, levelCells * sizeof(u16));
 
-    levelCells = level_size * gpGame->GetNumMapLevels();
-    friendlyDistances = new unsigned short[levelCells];
-    memset(friendlyDistances, 0xff, levelCells * sizeof(unsigned short));
-
-    type_search_type searchType;
-    if (allow_spells) {
-        searchType = const_AI_search;
-    } else {
-        searchType = const_AI_alternate_search;
-    }
-    current_value = mark_destinations(
+    const type_search_type searchType = allow_spells
+        ? const_AI_search : const_AI_alternate_search;
+    const i32 current_value = mark_destinations(
         current_hero, max_distance, search_array, friendlyDistances,
         searchType);
 
-    bool protecting_town = false;
-    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                    current_hero->mapZ);
-    town* currentTown;
-    if (townId >= 0) {
-        currentTown = gpGame->GetTown(townId);
-        if (currentTown->threatening_heroes > 0) {
-            protecting_town = currentTown->threatening_heroes > 0;
-            if (currentTown->threatening_heroes > 1) {
-                delete[] friendlyDistances;
-                return current_value;
-            }
-        }
+    // Stay in town against several threats. Against one, consider only
+    // enemy heroes we can reach this turn.
+    const i32 townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                         current_hero->mapZ);
+    const i32 threats = townId >= 0 ? gpGame->GetTown(townId)->threatening_heroes : 0;
+    if (threats > 1) {
+        delete[] friendlyDistances;
+        return current_value;
     }
 
-    long j = search_array->get_visited_count();
-    hero* other;
+    i32 j = search_array->get_visited_count();
     while (j--) {
         cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
@@ -2569,10 +2587,10 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         CheckDoMain(0, 0);
 
         point.is_critical = false;
-        if (protecting_town) {
+        if (threats == 1) {
             if (mapCell->type != HERO)
                 continue;
-            other = gpGame->GetHero(mapCell->extraInfo);
+            hero* other = gpGame->GetHero(mapCell->GetHeroId());
             if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
                 continue;
             if (cell->cost > current_hero->currMobility)
@@ -2592,16 +2610,10 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
                 point.x + point.y * MAP_WIDTH
                 + point.z * level_size])
             continue;
-        point.move_cost = cell->adjusted_cost;
-        if (hiring_hero)
-            point.move_cost = 10000;
+        point.move_cost = hiring_hero ? 10000 : cell->adjusted_cost;
         if (!(GetMapExtra(point) & giCurPlayerBit)
             && gpCurPlayer->numTowns > 0) {
-            if (explore_mode) {
-                point.value = 100000;
-            } else {
-                point.value = 100;
-            }
+            point.value = explore_mode ? 100000 : 100;
         } else {
             point.value = AI_value_of_event(current_hero, point,
                                             point.move_cost);
@@ -2610,7 +2622,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
             destinations.push_back(point);
     }
 
-    if (!protecting_town)
+    if (threats == 0)
         check_holy_grail(current_hero, search_array, destinations,
                          friendlyDistances);
     delete[] friendlyDistances;
@@ -2618,26 +2630,26 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
 }
 
 static void mark_strategic_map(
-    hero* current_hero, long* strategic_map,
+    hero* current_hero, i32* strategic_map,
     std::vector<HeroDestination>& destinations)
 {
-    short i;
+    i16 i;
     searchArray search_array;
     HeroDestination point;
     NewmapCell* cell;
     pathCell* path_cell;
-    long j;
-    short top_x;
-    short top_y;
-    short stopX;
-    short stopY;
+    i32 j;
+    i16 top_x;
+    i16 top_y;
+    i16 stopX;
+    i16 stopY;
     type_point pt;
-    long value;
-    int type;
-    short nearbyCost;
-    long level_size = MAP_WIDTH * MAP_HEIGHT;
+    i32 value;
+    TAdventureObjectType type;
+    i16 nearbyCost;
+    i32 level_size = MAP_WIDTH * MAP_HEIGHT;
     tagRECT rect;
-    unsigned char was_trigger = 0;
+    u8 was_trigger = 0;
 
     for (i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
@@ -2672,7 +2684,7 @@ static void mark_strategic_map(
         search_array.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(false);
         search_array.SeedPosition(
-            current_hero, point, type_point(-1, -1, -1), 500,
+            current_hero, point, NO_MAP_LOCATION, 5 * BASE_TERRAIN_COST,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
 
@@ -2703,8 +2715,8 @@ static void mark_strategic_map(
             if (path_cell->cost <= nearbyCost) {
                 value = point.value;
             } else {
-                value = point.value * 3 * 100
-                    / (path_cell->cost + 300 - nearbyCost);
+                value = point.value * 3 * BASE_TERRAIN_COST
+                    / (path_cell->cost + 3 * BASE_TERRAIN_COST - nearbyCost);
             }
             strategic_map[path_cell->x + path_cell->y * MAP_WIDTH
                           + path_cell->z * level_size]
@@ -2720,13 +2732,13 @@ static void mark_strategic_map(
 // Favor the current target by multiplying gains by 1.5 or dividing
 // losses by 1.5, then adding 20. Other targets keep 76 to 100 percent
 // of their gains and take the reciprocal penalty on losses.
-static int net_value_of_location(hero* current_hero, HeroDestination& destination,
-                       long* strategic_map, pathCell* path_cell,
+static i32 net_value_of_location(hero* current_hero, HeroDestination& destination,
+                       i32* strategic_map, pathCell* path_cell,
                        searchArray* search_array)
 {
     NewmapCell* cell;
-    int type;
-    long value;
+    TAdventureObjectType type;
+    i32 value;
     type_point point = destination;
 
     cell = gpAdvManager->GetCell(point);
@@ -2742,9 +2754,11 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
     value = strategic_map[point.x
                           + (point.y + point.z * MAP_HEIGHT) * MAP_WIDTH]
         + path_cell->barrier_value;
-    if (path_cell->danger_value <= -500000000 && value >= 5000000)
-        path_cell->danger_value = -2500000;
-    if (value >= -500000000)
+    // Keep an objective worth pursuing even across a losing fight.
+    // The full bonus still leaves half its value after the penalty.
+    if (path_cell->danger_value <= AI_DEFEAT_CUTOFF && value >= AI_OBJECTIVE_VALUE)
+        path_cell->danger_value = -AI_OBJECTIVE_VALUE / 2;
+    if (value >= AI_DEFEAT_CUTOFF)
         value += path_cell->danger_value;
 
     type_point monster;
@@ -2752,7 +2766,7 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         && gpAdvManager->FindAdjacentMonster(destination, monster,
                                              destination)
         && path_cell->monster != monster
-        && value >= -500000000)
+        && value >= AI_DEFEAT_CUTOFF)
         value += AI_value_of_event(current_hero, monster,
                                    destination.move_cost);
 
@@ -2767,9 +2781,12 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         if (current_hero->target_is_critical)
             destination.is_critical = true;
     } else {
-        int factor = Random(1, 25) + 75;
+        i32 factor = Random(1, 25) + 75;
         if (value <= 0)
-            value = value * (100.0 / factor);
+            // A lost fight counts twice here, and the product can pass the range
+            // of i32. The original keeps its low 32 bits. Without the step
+            // through i64 other compilers give the smallest i32 instead.
+            value = static_cast<i32>(static_cast<i64>(value * (100.0 / factor)));
         else {
             value = value * factor / 100;
             if (value < 1)
@@ -2781,38 +2798,28 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
 
 static void unblock_lith(hero* current_hero,
                         HeroDestination& destination,
-                        long& best_distance)
+                        i32& best_distance)
 {
     bool was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
     NewmapCell* cell =
         gpGame->get_cell(current_hero->get_location());
 
-    if (!cell->is_trigger) {
-        if (was_on_map)
-            current_hero->obscure_cell();
-        return;
-    }
-    if (cell->type == TOWN) {
-        town* currentTown = gpGame->GetTown(cell->extraInfo);
-        if (currentTown->playerOwner == current_hero->playerOwner) {
-            if (was_on_map)
-                current_hero->obscure_cell();
-            return;
-        }
-    }
-    if (cell->type == SANCTUARY) {
+    if (!cell->is_trigger
+        || (cell->type == TOWN
+            && gpGame->GetTown(cell->extraInfo)->playerOwner == current_hero->playerOwner)
+        || cell->type == SANCTUARY) {
         if (was_on_map)
             current_hero->obscure_cell();
         return;
     }
 
-    long direction;
     type_point point;
     pathCell* currentPathCell;
-    long closest = 0;
+    i32 closest = 0;
     point.z = current_hero->mapZ;
-    for (direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
+    for (EMapDirection direction = MAP_DIRECTION_NORTH; direction < MAP_DIRECTION_COUNT;
+         direction = EMapDirection(direction + 1)) {
         point.x = current_hero->mapX + normalDirTable[direction].m_x;
         point.y = current_hero->mapY + normalDirTable[direction].m_y;
         if (!point.is_valid())
@@ -2840,37 +2847,57 @@ static void unblock_lith(hero* current_hero,
         current_hero->obscure_cell();
 }
 
+// Compare the two scores only after accounting for the value of the
+// event itself. A zero-value event must improve the score even when
+// the destination is critical.
+static bool preferDestination(const HeroDestination& candidate, i32 score, i32 distance,
+                              const HeroDestination& best, i32 bestScore, i32 bestDistance)
+{
+    if (candidate.value == 0 && score <= bestScore)
+        return false;
+    if (candidate.is_critical)
+        return true;
+
+    // The search skips zero-value events once it has a positive one.
+    // A positive event can still displace a zero-value destination.
+    const bool samePriority = (best.value == 0 && candidate.value == 0)
+        || (best.value > 0 && candidate.value > 0);
+    if (!samePriority)
+        return true;
+
+    if (best.is_nearby != candidate.is_nearby)
+        return candidate.is_nearby;
+    if (candidate.is_nearby && bestDistance != distance)
+        return distance < bestDistance;
+    return score > bestScore;
+}
+
 // Compare destinations by value per 100 movement points. A critical
 // destination ends the search. Otherwise nearby targets get priority
 // while we own a town. A trigger one step away can count as nearby
 // even beyond the usual 21 percent of a day's movement.
-int AI_choose_destination(hero* current_hero, long max_distance,
+i32 AI_choose_destination(hero* current_hero, i32 max_distance,
                         HeroDestination& best_point,
-                        long& best_raw_value,
+                        i32& best_raw_value,
                         bool allow_spells,
                         bool explore_mode)
 {
     std::vector<HeroDestination> destinations(0);
     HeroDestination point;
-    long mapCells = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
-    long raw_value = find_all_destinations(current_hero, gpSearchArray,
-                                           destinations, max_distance, false,
-                                           allow_spells, explore_mode);
-    long* strategicMap = new long[mapCells];
-    memset(strategicMap, 0, mapCells * sizeof(long));
+    i32 mapCells = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
+    i32 raw_value = find_all_destinations(current_hero, gpSearchArray,
+                                          destinations, max_distance, false,
+                                          allow_spells, explore_mode);
+    i32* strategicMap = new i32[mapCells];
+    memset(strategicMap, 0, mapCells * sizeof(i32));
     mark_strategic_map(current_hero, strategicMap, destinations);
 
-    short i;
+    i16 i;
     type_point start(current_hero->get_location());
-    bool isNearby;
-    long nearby_cost = current_hero->maxMobility * 21 / 100;
-    long best_distance = 0x7fff;
-    long value;
-    long candidateRaw;
-    bool no_towns = false;
+    i32 nearby_cost = current_hero->maxMobility * 21 / 100;
+    i32 best_distance = 0x7fff;
+    const bool no_towns = !gpGame->player[giCurPlayer].numTowns;
     pathCell* cell;
-    if (!gpGame->player[giCurPlayer].numTowns)
-        no_towns = true;
     best_point.is_critical = false;
 
     if (best_point.x < 0) {
@@ -2885,16 +2912,15 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     } else {
         best_distance = best_point.move_cost;
         raw_value = best_raw_value;
-        if (best_point.move_cost > 100)
-            raw_value = best_raw_value * 100 / best_point.move_cost;
+        if (best_point.move_cost > BASE_TERRAIN_COST)
+            raw_value = best_raw_value * BASE_TERRAIN_COST / best_point.move_cost;
+        // Retail bug: the search may have been too short to reach the old
+        // target. Its cell is then empty with a cost of zero, so a far
+        // target counts as nearby and wins over better ones.
         cell = gpSearchArray->get_cell(best_point, false);
-        best_point.is_nearby =
-            cell->last_point == start
-            || cell->cost <= nearby_cost;
-        if (cell->adjusted_cost > cell->cost)
-            best_point.is_nearby = false;
-        if (raw_value < 0 || no_towns)
-            best_point.is_nearby = false;
+        best_point.is_nearby = (cell->last_point == start || cell->cost <= nearby_cost)
+            && cell->adjusted_cost <= cell->cost
+            && raw_value >= 0 && !no_towns;
     }
 
     for (i = 0; i < destinations.size(); ++i) {
@@ -2903,60 +2929,33 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             continue;
 
         cell = gpSearchArray->get_cell(point, false);
-        isNearby = false;
-        if (cell->last_point == start
-            && gpGame->get_cell(*cell)->is_trigger) {
-            isNearby = true;
-        }
-        if (cell->cost <= nearby_cost
-            && point.move_cost <= nearby_cost)
-            isNearby = true;
-        if (cell->adjusted_cost > cell->cost || no_towns)
-            isNearby = false;
+        // Check proximity before the appraisal can refund the last step.
+        const bool adjacentTrigger = cell->last_point == start
+            && gpGame->get_cell(*cell)->is_trigger;
+        const bool shortTrip = cell->cost <= nearby_cost && point.move_cost <= nearby_cost;
+        point.is_nearby = (adjacentTrigger || shortTrip)
+            && cell->adjusted_cost <= cell->cost && !no_towns;
 
-        candidateRaw = net_value_of_location(
+        const i32 candidateRaw = net_value_of_location(
             current_hero, point, strategicMap, cell, gpSearchArray);
-        if (candidateRaw <= 0) {
-            value = candidateRaw;
-        } else {
-            if (point.move_cost > 100) {
-                value = candidateRaw * 100 / point.move_cost;
-            } else {
-                value = candidateRaw;
-            }
+        i32 value = candidateRaw;
+        if (candidateRaw > 0 && point.move_cost > BASE_TERRAIN_COST) {
+            value = candidateRaw * BASE_TERRAIN_COST / point.move_cost;
             if (value < 1)
                 value = 1;
         }
         if (value < 0)
-            isNearby = false;
+            point.is_nearby = false;
         gpAdvManager->advWindow->animate_bottom_view(false);
 
-        if (point.value == 0 && value <= raw_value)
+        if (!preferDestination(point, value, cell->cost,
+                               best_point, raw_value, best_distance))
             continue;
-        // For two nearby targets break distance ties by value. For
-        // two distant targets compare only their values.
-        if (!point.is_critical
-            && ((best_point.value == 0 && point.value == 0)
-                || (best_point.value > 0 && point.value > 0))) {
-            if (best_point.is_nearby || isNearby) {
-                if (!isNearby)
-                    continue;
-                if (best_point.is_nearby) {
-                    if (best_distance < cell->cost)
-                        continue;
-                    if (best_distance == cell->cost && value <= raw_value)
-                        continue;
-                }
-            } else if (value <= raw_value) {
-                continue;
-            }
-        }
 
         best_point = point;
         best_distance = cell->cost;
         raw_value = value;
         best_raw_value = candidateRaw;
-        best_point.is_nearby = isNearby;
         if (best_point.is_critical)
             break;
     }
@@ -2969,19 +2968,19 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     current_hero->targetY = best_point.y;
     current_hero->targetZ = best_point.z;
     current_hero->target_is_critical = best_point.is_critical;
-    current_hero->target_distance = static_cast<unsigned short>(best_distance);
+    current_hero->target_distance = static_cast<u16>(best_distance);
     delete[] strategicMap;
     return raw_value;
 }
 
-void AI_build_ship(const hero* our_hero, long x, long y, long z);
+void AI_build_ship(const hero* our_hero, i32 x, i32 y, i32 z);
 
 // Hide the mouse during a visible move and restore the old drawing flag.
-static void ConsiderHidingMouse(hero* current_hero, int direction)
+static void ConsiderHidingMouse(hero* current_hero, EMapDirection direction)
 {
     if (gpMouseManager->IsVis()
         && gpAdvManager->GetMoveShowIt(current_hero, direction)) {
-        int saveDraw = bShowIt;
+        i32 saveDraw = bShowIt;
         bShowIt = 1;
         gpMouseManager->HidePointer();
         bShowIt = saveDraw;
@@ -2992,10 +2991,10 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
                  bool bStandEnd, bool first_step)
 {
     NewmapCell* cell;
-    int bNoMove;
-    int bFoughtBattle;
+    i32 bNoMove;
+    i32 bFoughtBattle;
     type_point trigger_point;
-    ConsiderHidingMouse(current_hero, path_cell.direction);
+    ConsiderHidingMouse(current_hero, path_cell.get_map_direction());
 
     trigger_point = path_cell;
     cell = gpGame->get_cell(trigger_point);
@@ -3003,7 +3002,16 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
             gpAdvManager->StopCursor(true);
+            // Retail bug: the route does not count on Summon Boat when a
+            // boat already lies beside the hero, and plans to build a ship.
+            // Here the hero casts the spell anyway. If the boat lands off
+            // the route, the computer plans the same route again, until the
+            // mana is gone.
             if (current_hero->can_summon_boat()) {
+                // Retail bug: the spell picks any open water beside the
+                // hero, not the tile of the route. If a map event covers
+                // the only water there, no boat comes, no mana is spent and
+                // the computer tries again forever.
                 if (first_step)
                     gpAdvManager->CastSpell(eSpellSummonBoat);
                 return false;
@@ -3014,9 +3022,9 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         }
     }
 
-    int savedX = current_hero->targetX;
-    int savedY = current_hero->targetY;
-    int savedZ = current_hero->targetZ;
+    i32 savedX = current_hero->targetX;
+    i32 savedY = current_hero->targetY;
+    i32 savedZ = current_hero->targetZ;
 
     bool retargeted =
         path_cell.flying && path_cell.can_stop && cell->is_trigger;
@@ -3027,7 +3035,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     }
 
     cell = gpAdvManager->MoveHero(
-        path_cell.direction, bStandEnd, trigger_point, &bNoMove, true,
+        path_cell.get_map_direction(), bStandEnd, trigger_point, &bNoMove, true,
         &bFoughtBattle, false);
     if (retargeted) {
         current_hero->targetX = savedX;
@@ -3042,7 +3050,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         current_hero->currMobility = 0;
     if (cell != NULL) {
         gpAdvManager->DoAIEvent(cell, current_hero, trigger_point);
-        if (gpCurPlayer->currHero == -1)
+        if (gpCurPlayer->currHero == eHeroNone)
             return false;
         if (cell->get_map_object() == HUT_OF_MAGI
             && cell->cell_is_trigger())
@@ -3062,8 +3070,9 @@ static void build_path(hero* current_hero, searchArray* search_array,
     // The search_array parameter is ignored. Every step comes from
     // gpSearchArray.
     path.clear();
+    // Take the full path. Even the largest 16-bit cell cost passes this limit.
     gpSearchArray->BuildPath(current_hero, 99999);
-    long i = gpSearchArray->get_path_steps();
+    i32 i = gpSearchArray->get_path_steps();
     if (i == 0) {
         current_hero->currMobility = 0;
         return;
@@ -3071,16 +3080,17 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
     while (i-- > 0) {
         currentPathCell = gpSearchArray->get_step_cell(i);
+        const type_point& previous = currentPathCell->last_point;
         if (currentPathCell->flying
-            && (abs(currentPathCell->x - currentPathCell->last_point.x) > 1
-                || abs(currentPathCell->y - currentPathCell->last_point.y) > 1
-                || currentPathCell->z != currentPathCell->last_point.z)) {
-            destination.x = currentPathCell->last_point.x;
-            destination.y = currentPathCell->last_point.y;
-            destination.z = currentPathCell->last_point.z;
-            current_hero->targetX = currentPathCell->last_point.x;
-            current_hero->targetY = currentPathCell->last_point.y;
-            current_hero->targetZ = currentPathCell->last_point.z;
+            && (abs(currentPathCell->x - previous.x) > 1
+                || abs(currentPathCell->y - previous.y) > 1
+                || currentPathCell->z != previous.z)) {
+            destination.x = previous.x;
+            destination.y = previous.y;
+            destination.z = previous.z;
+            current_hero->targetX = previous.x;
+            current_hero->targetY = previous.y;
+            current_hero->targetZ = previous.z;
             return;
         }
         path.push_back(*currentPathCell);
@@ -3089,10 +3099,10 @@ static void build_path(hero* current_hero, searchArray* search_array,
 
 static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
-                                    long step, SpellID spell,
+                                    i32 step, SpellID spell,
                                     bool already_active)
 {
-    long i;
+    i32 i;
     for (i = step; i < path.size(); ++i) {
         if (path[i].can_stop)
             break;
@@ -3104,11 +3114,11 @@ static bool check_move_spell(hero* current_hero,
         return false;
     }
 
-    long moveCost = path[i].cost;
+    i32 moveCost = path[i].cost;
     if (step > 0)
         moveCost -= path[step - 1].cost;
 
-    long mobility = current_hero->currMobility;
+    i32 mobility = current_hero->currMobility;
     if (mobility < moveCost) {
         if (step == 0)
             current_hero->currMobility = 0;
@@ -3126,26 +3136,26 @@ static bool check_move_spell(hero* current_hero,
 // Wait if a later jump saves more movement.
 static bool attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
-                                     long step)
+                                     i32 step)
 {
     // Minimum savings as a percentage of a day's movement. If we can
     // afford two casts with 20 mana in reserve, a shortcut normally
     // has to save 150%, even if we can only cast once more today.
-    static long const_thresholds[6] = {
+    static i32 const_thresholds[] = {
         1000, 150, 100, 75, 50, 25
     };
-    long mana_cost;
-    long mastery;
-    long castsAllowed;
-    long threshold;
-    long castsRemaining;
+    i32 mana_cost;
+    i32 mastery;
+    i32 castsAllowed;
+    i32 threshold;
+    i32 castsRemaining;
     bool targetIsManaSource;
     TAdventureObjectType targetType;
-    long pathIndex;
-    long i;
+    i32 pathIndex;
+    i32 i;
     bool will_teleport;
-    long start_cost;
-    unsigned char in_boat;
+    i32 start_cost;
+    u8 in_boat;
 
     if (!path[step].last_can_stop)
         return false;
@@ -3155,7 +3165,7 @@ static bool attempt_teleport(hero* current_hero,
         return false;
 
     mana_cost = current_hero->GetManaCost(eSpellDimensionWalk);
-    if (mana_cost + 20 > current_hero->mana)
+    if (mana_cost + philAI::TRAVEL_MANA_RESERVE > current_hero->mana)
         return false;
 
     mastery = current_hero->get_spell_level(eSpellDimensionWalk);
@@ -3169,14 +3179,15 @@ static bool attempt_teleport(hero* current_hero,
         return false;
     }
 
-    castsRemaining = (current_hero->mana - 20) / mana_cost;
+    castsRemaining = (current_hero->mana - philAI::TRAVEL_MANA_RESERVE) / mana_cost;
     // Redundant.
     // The target type determines this flag below.
     targetIsManaSource = false;
     targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
-    if (castsRemaining > 6)
-        castsRemaining = 6;
+    const i32 maxCastsPriced = sizeof(const_thresholds) / sizeof(const_thresholds[0]);
+    if (castsRemaining > maxCastsPriced)
+        castsRemaining = maxCastsPriced;
     threshold = const_thresholds[castsRemaining - 1]
                 * current_hero->maxMobility / 100;
     if (targetIsManaSource && castsRemaining > 1)
@@ -3185,17 +3196,18 @@ static bool attempt_teleport(hero* current_hero,
     pathIndex = step - 1;
     in_boat = (current_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
     type_point start_point = current_hero->get_location();
-    long candidateDestination;
-    long destination_index = -1;
-    long savings;
-    long best_savings = 0;
+    i32 candidateDestination;
+    i32 destination_index = -1;
+    i32 savings;
+    i32 best_savings = 0;
 
     do {
         will_teleport = false;
+        // The shortcut estimate uses the Expert price at every mastery.
         if (pathIndex < 0)
-            start_cost = 200;
+            start_cost = EXPERT_TELEPORT_MOVE_COST;
         else
-            start_cost = path[pathIndex].cost + 200;
+            start_cost = path[pathIndex].cost + EXPERT_TELEPORT_MOVE_COST;
 
         savings = 0;
         candidateDestination = -1;
@@ -3212,8 +3224,8 @@ static bool attempt_teleport(hero* current_hero,
                 will_teleport = true;
             if (!path[i].can_stop)
                 continue;
-            if (abs(path[i].x - start_point.x) > 9
-                || abs(path[i].y - start_point.y) > 8
+            if (abs(path[i].x - start_point.x) > advManager::HERO_VIEW_TILE_X
+                || abs(path[i].y - start_point.y) > advManager::HERO_VIEW_TILE_Y
                 || path[i].z != start_point.z)
                 continue;
             if (gpGame->get_cell(path[i])->is_trigger)
@@ -3253,6 +3265,9 @@ static bool attempt_teleport(hero* current_hero,
         }
     } while (pathIndex < destination_index);
 
+    // Retail bug: The AI spends mana and a daily Dimension Door cast
+    // but keeps its movement points. The 200 points above only affect
+    // the shortcut estimate.
     gpAdvManager->TeleportTo(current_hero, path[destination_index], NULL, false, true, false);
     current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
@@ -3261,7 +3276,7 @@ static bool attempt_teleport(hero* current_hero,
 
 static void check_gate_purchase(type_point point)
 {
-    long town_id = gpGame->GetTownId(point.x, point.y, point.z);
+    i32 town_id = gpGame->GetTownId(point.x, point.y, point.z);
     if (town_id < 0)
         return;
     town* currentTown = gpGame->GetTown(town_id);
@@ -3274,11 +3289,11 @@ static void check_gate_purchase(type_point point)
 // Walk before taking an ordinary step. At a stop with at least 100
 // movement points left, reconsider any noncritical destination.
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
-                   long& best_raw_value, bool explore_mode)
+                   i32& best_raw_value, bool explore_mode)
 {
     std::vector<pathCell> path;
-    long max_distance;
-    long step;
+    i32 max_distance;
+    i32 step;
 
     if (gpCurPlayer->puzzle_guess == current_hero->get_location()
         && current_hero->get_location() == current_hero->get_target()) {
@@ -3297,19 +3312,19 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     if (path[0].m_startAtTrigger) {
-        gpAdvManager->MobilizeCurrHero(0, false, true);
+        gpAdvManager->MobilizeCurrHero();
         NewmapCell* cell = gpGame->get_cell(current_hero->get_location());
         gpAdvManager->DoAIEvent(cell, current_hero,
                                 current_hero->get_location());
         return;
     }
 
-    step = min(static_cast<long>(path.size()) - 1, 7);
+    step = min(static_cast<i32>(path.size()) - 1, 7);
     max_distance = min(path[step].cost, current_hero->currMobility);
     max_distance = max(max_distance, 350);
     bool first_step = true;
     bool standEnd = false;
-    long total_cost = 0;
+    i32 total_cost = 0;
 
     for (step = 0; step < path.size(); ++step) {
         if (path[step].castle_gate) {
@@ -3327,10 +3342,8 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
             current_hero->UseSpell(
                 current_hero->GetManaCost(eSpellPortal));
             current_hero->currMobility -=
-                current_hero->get_spell_level(eSpellPortal)
-                        == eMasteryExpert
-                    ? 200
-                    : 300;
+                current_hero->get_spell_level(eSpellPortal) == eMasteryExpert
+                    ? EXPERT_TELEPORT_MOVE_COST : TELEPORT_MOVE_COST;
             if (current_hero->currMobility < 0)
                 current_hero->currMobility = 0;
             return;
@@ -3355,7 +3368,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
         if (step + 1 >= path.size())
             standEnd = true;
-        else if (static_cast<long>(path[step + 1].cost) - total_cost
+        else if (static_cast<i32>(path[step + 1].cost) - total_cost
                  > current_hero->currMobility)
             standEnd = true;
 
@@ -3366,13 +3379,13 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
         first_step = false;
         best_point.move_cost -=
-            static_cast<long>(path[step].cost) - total_cost;
+            static_cast<i32>(path[step].cost) - total_cost;
         if (best_point.move_cost < 0)
             best_point.move_cost = 0;
         total_cost = path[step].cost;
 
         if (path[step].can_stop
-            && current_hero->currMobility >= 100
+            && current_hero->currMobility >= BASE_TERRAIN_COST
             && !best_point.is_critical) {
             type_point destination = best_point;
             AI_choose_destination(current_hero, max_distance, best_point,
@@ -3390,15 +3403,15 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 // Try the recruit on the town square with copies of the army and
 // funds. Count prizes behind a monster only if they outweigh it. Share
 // the result with friendly heroes the search also reached.
-static long value_of_hiring(town* current_town, hero* candidate,
+static i32 value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array)
 {
-    short player_id = current_town->playerOwner;
+    i16 player_id = current_town->playerOwner;
     playerData* player = &gpGame->player[current_town->playerOwner];
     armyGroup hero_army = candidate->heroArmy;
     armyGroup town_army = current_town->get_army();
-    int resources[NUM_RESOURCES];
-    short population[TOWN_DWELLING_SLOTS];
+    i32 resources[NUM_RESOURCES];
+    i16 population[TOWN_DWELLING_SLOTS];
     type_AI_creature_purchaser purchaser(player_id, current_town);
 
     candidate->playerOwner = static_cast<char>(player_id);
@@ -3422,20 +3435,20 @@ static long value_of_hiring(town* current_town, hero* candidate,
                           true, false, false);
 
     std::vector<pathCell*> monsters;
-    int i;
+    i32 i;
     NewmapCell* mapCell;
     pathCell* cell;
     pathCell* monster_cell;
     HeroDestination destination;
-    long value;
-    long totalValue = 0;
+    i32 value;
+    i32 totalValue = 0;
     for (i = 0; i < destinations.size(); ++i) {
         destination = destinations[i];
         cell = search_array.get_cell(destination, false);
         value = destination.value;
         mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
-            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
+            && gpGame->GetHero(mapCell->GetHeroId())->playerOwner == player_id) {
             cell->barrier_value = value;
             continue;
         }
@@ -3457,9 +3470,9 @@ static long value_of_hiring(town* current_town, hero* candidate,
             totalValue += monster_cell->barrier_value;
     }
 
-    long heroes_touched = 1;
+    i32 heroes_touched = 1;
     hero* other = NULL;
-    long best_hero_value = 0;
+    i32 best_hero_value = 0;
     for (i = 0; i < player->numHeroes; ++i) {
         other = gpGame->GetHero(player->heroes[i]);
         if (other->mapZ != candidate->mapZ)
@@ -3481,7 +3494,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     }
     totalValue += best_hero_value;
 
-    candidate->playerOwner = -1;
+    candidate->playerOwner = NO_PLAYER;
     candidate->heroArmy = hero_army;
     memcpy(player->resources, resources, sizeof(resources));
     memcpy(current_town->population, population, sizeof(population));
@@ -3489,11 +3502,11 @@ static long value_of_hiring(town* current_town, hero* candidate,
 }
 
 // Price the recruit's backpack and equipped artifacts for this player.
-static long total_artifact_value(hero* candidate, long player_id)
+static i32 total_artifact_value(hero* candidate, i32 player_id)
 {
-    long i;
-    long j;
-    long total = 0;
+    i32 i;
+    i32 j;
+    i32 total = 0;
     for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
         type_artifact backpackArtifact(
             candidate->get_backpack(i).type);
@@ -3507,20 +3520,20 @@ static long total_artifact_value(hero* candidate, long player_id)
     return total;
 }
 
-static bool consider_hiring(long player_id, hero* candidate)
+static bool consider_hiring(i32 player_id, hero* candidate)
 {
-    long total;
-    long i;
-    long j;
-    long townId;
+    i32 total;
+    i32 i;
+    i32 j;
+    i32 townId;
     town* currentTown;
-    const int* creature_cost;
+    const i32* creature_cost;
     TCreatureType type;
     playerData& player = gpGame->player[player_id];
-    long base_value;
-    long bestValue;
+    i32 base_value;
+    i32 bestValue;
     town* bestTown;
-    int* cost;
+    i32* cost;
 
     total = total_artifact_value(candidate, player_id);
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -3575,11 +3588,11 @@ static bool consider_hiring(long player_id, hero* candidate)
 }
 
 // Try owned town docks before checking claimed map shipyards.
-static town* get_shipyard_town(const playerData* player, long x, long y,
-                             long z)
+static town* get_shipyard_town(const playerData* player, i32 x, i32 y,
+                             i32 z)
 {
     town* currentTown;
-    for (long i = 0; i < player->numTowns; ++i) {
+    for (i32 i = 0; i < player->numTowns; ++i) {
         currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->boatX == x && currentTown->boatY == y
             && currentTown->mapZ == z)
@@ -3588,11 +3601,11 @@ static town* get_shipyard_town(const playerData* player, long x, long y,
     return NULL;
 }
 
-static bool get_map_shipyard(const playerData* player, long x,
-                                    long y, long z)
+static bool get_map_shipyard(const playerData* player, i32 x,
+                                    i32 y, i32 z)
 {
     NewmapCell* cell;
-    for (unsigned long i = 0; i < player->shipyards.size(); ++i) {
+    for (u32 i = 0; i < player->shipyards.size(); ++i) {
         if (player->shipyards[i].z != z)
             continue;
         cell = gpGame->get_cell(player->shipyards[i]);
@@ -3602,7 +3615,7 @@ static bool get_map_shipyard(const playerData* player, long x,
     return false;
 }
 
-void AI_build_ship(const hero* our_hero, long x, long y, long z)
+void AI_build_ship(const hero* our_hero, i32 x, i32 y, i32 z)
 {
     if (our_hero->belongs_to_human() && !gbGoSolo)
         return;
@@ -3617,20 +3630,22 @@ void AI_build_ship(const hero* our_hero, long x, long y, long z)
         return;
     }
 
-    if (player->resources[WOOD] < 10 || player->resources[GOLD] < 1000)
+    if (player->resources[WOOD] < BOAT_WOOD_COST
+        || player->resources[GOLD] < BOAT_GOLD_COST)
         return;
-    if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner, false, 1) == -1)
+    if (gpGame->CreateBoat(x, y, z, our_hero->playerOwner,
+                           false, BOAT_TYPE_SHIPYARD) == -1)
         return;
-    player->resources[GOLD] -= 1000;
-    player->resources[WOOD] -= 10;
+    player->resources[GOLD] -= BOAT_GOLD_COST;
+    player->resources[WOOD] -= BOAT_WOOD_COST;
 }
 
-long AI_get_ship_cost(const hero* our_hero, type_point point)
+i32 AI_get_ship_cost(const hero* our_hero, type_point point)
 {
     playerData* player = &gpGame->player[our_hero->playerOwner];
     town* shipyardTown =
         get_shipyard_town(player, point.x, point.y, point.z);
-    int cost[NUM_RESOURCES];
+    i32 cost[NUM_RESOURCES];
     memset(cost, 0, sizeof cost);
 
     if (!shipyardTown) {
@@ -3640,8 +3655,8 @@ long AI_get_ship_cost(const hero* our_hero, type_point point)
         shipyardTown->get_build_cost(DOCK_ID, cost);
     }
 
-    cost[WOOD] += 10;
-    cost[GOLD] += 1000;
+    cost[WOOD] += BOAT_WOOD_COST;
+    cost[GOLD] += BOAT_GOLD_COST;
     return -AI_resource_cost(player, cost);
 }
 
@@ -3650,8 +3665,8 @@ bool type_AI_player::hire_heroes()
     // By difficulty d, 0 (Easy) to 4: a computer player hires up to
     // d + 2 heroes, and none beyond its first once the live computer
     // players hold 8 + 3 * d heroes together.
-    static long hero_limits[5] = { 2, 3, 4, 5, 6 };
-    static long global_limits[5] = { 8, 11, 14, 17, 20 };
+    static i32 hero_limits[GAME_DIFFICULTY_COUNT] = { 2, 3, 4, 5, 6 };
+    static i32 global_limits[GAME_DIFFICULTY_COUNT] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
@@ -3662,8 +3677,8 @@ bool type_AI_player::hire_heroes()
     if (player->numHeroes >= hero_limits[gpGame->sSetup.difficulty])
         return false;
 
-    long globalHeroes = 0;
-    for (long playerId = 0; playerId < kNumPlayers; ++playerId) {
+    i32 globalHeroes = 0;
+    for (i32 playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (!gpGame->playerDead[playerId]
             && !gpGame->IsHuman(playerId)) {
             globalHeroes += gpGame->player[playerId].numHeroes;
@@ -3674,22 +3689,26 @@ bool type_AI_player::hire_heroes()
         return false;
     }
 
-    long heroId = player->recruits[0];
-    long firstValue;
-    long secondValue;
-    if (heroId != -1) {
+    THeroID heroId = player->recruits[0];
+    i32 firstValue;
+    i32 secondValue;
+    if (heroId != eHeroNone) {
         first = gpGame->GetHero(heroId);
         firstValue = total_artifact_value(first, team);
     }
     heroId = player->recruits[1];
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         second = gpGame->GetHero(heroId);
         secondValue = total_artifact_value(second, team);
     }
 
+#if HOMM3_FIX_BUGS
+    if (!first || (second && secondValue > firstValue)) {
+#else
     // Retail bug: An empty second recruit slot leaves secondValue
     // uninitialized. A stale high value can skip the first hero.
     if (!first || secondValue > firstValue) {
+#endif
         if (!second)
             return false;
         return consider_hiring(team, second);
@@ -3702,12 +3721,12 @@ bool type_AI_player::hire_heroes()
     return consider_hiring(team, first);
 }
 
-long AI_value_of_observatory(type_point origin, long player_id, long range)
+i32 AI_value_of_observatory(type_point origin, i32 player_id, i32 range)
 {
     type_point point;
-    unsigned short bPlayerBit = static_cast<unsigned short>(1 << player_id);
+    u16 bPlayerBit = static_cast<u16>(1 << player_id);
     double distance = static_cast<double>(range) + 0.5;
-    long value = 0;
+    i32 value = 0;
     NewmapCell* cell;
     RECT rect;
     rect.left = max(origin.x - range, 0);
@@ -3716,14 +3735,14 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
     rect.bottom = min(origin.y + range + 1, MAP_HEIGHT);
     point.z = origin.z;
 
-    for (point.y = static_cast<short>(rect.top); point.y < rect.bottom;
+    for (point.y = static_cast<i16>(rect.top); point.y < rect.bottom;
          ++point.y) {
-        for (point.x = static_cast<short>(rect.left); point.x < rect.right;
+        for (point.x = static_cast<i16>(rect.left); point.x < rect.right;
              ++point.x) {
-            if (sqrt(static_cast<double>((point.y - origin.y)
-                                        * (point.y - origin.y)
-                                        + (point.x - origin.x)
-                                          * (point.x - origin.x))) > distance)
+            const i32 distanceSquared =
+                (point.y - origin.y) * (point.y - origin.y)
+                + (point.x - origin.x) * (point.x - origin.x);
+            if (sqrt(static_cast<double>(distanceSquared)) > distance)
                 continue;
             if (GetMapExtra(point.x, point.y, point.z) & bPlayerBit)
                 continue;
@@ -3740,7 +3759,7 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
 
 // Each row gives an artifact, its effects and their arguments. A -1 ends
 // the row and -100 ends the table.
-extern const int g_aiArtifactEffectDefinitions[] = {
+extern const i32 g_aiArtifactEffectDefinitions[] = {
     eArtifactHolyGrail,
         ARTIFACT_EFFECT_INCOME, 5000, GOLD,
         ARTIFACT_EFFECT_CREATURE_GROWTH, 0, 5,
@@ -3844,7 +3863,8 @@ extern const int g_aiArtifactEffectDefinitions[] = {
     eArtifactOrbOfSilt, ARTIFACT_EFFECT_SCHOOL, eSchoolEarth, 100, -1,
     eArtifactOrbOfTempestuousFire, ARTIFACT_EFFECT_SCHOOL, eSchoolFire, 100, -1,
     eArtifactOrbOfDrivingRain, ARTIFACT_EFFECT_SCHOOL, eSchoolWater, 100, -1,
-    eArtifactRecantersCloak, ARTIFACT_EFFECT_ANTIMAGIC, 3, -1,
+    eArtifactRecantersCloak,
+        ARTIFACT_EFFECT_ANTIMAGIC, MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK + 1, -1,
     eArtifactSpiritOfOppression, ARTIFACT_EFFECT_ANTIMORALE, -1,
     eArtifactHourglassOfTheEvilHour, ARTIFACT_EFFECT_ANTILUCK, -1,
     eArtifactTomeOfFireMagic, ARTIFACT_EFFECT_TOME, eSchoolFire, -1,
@@ -3924,7 +3944,7 @@ std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
 // Replace each listed artifact's effects in table order.
 static void initialize_artifact_effects()
 {
-    const int* definition = g_aiArtifactEffectDefinitions;
+    const i32* definition = g_aiArtifactEffectDefinitions;
     while (*definition >= 0) {
         TArtifact artifact = (TArtifact)*definition++;
         const_artifact_effects[artifact].clear();
@@ -3985,13 +4005,13 @@ static void initialize_artifact_effects()
                         (TSpellSchool)*definition++);
                     break;
                 case ARTIFACT_EFFECT_INCOME: {
-                    long amount = *definition++;
+                    i32 amount = *definition++;
                     effect = new type_income_artifact(
                         amount, (EGameResource)*definition++);
                     break;
                 }
                 case ARTIFACT_EFFECT_CREATURE_GROWTH: {
-                    long level = *definition++;
+                    i32 level = *definition++;
                     effect = new type_creature_growth_artifact(
                         level, *definition++);
                     break;
@@ -4030,56 +4050,56 @@ type_artifact_effect::~type_artifact_effect()
 {
 }
 
-type_scouting_artifact::type_scouting_artifact(long new_bonus)
+type_scouting_artifact::type_scouting_artifact(i32 new_bonus)
 {
     m_bonus = new_bonus;
 }
 
-long type_scouting_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_scouting_artifact::get_value(const hero* owner, bool, bool) const
 {
     return owner->maxMobility * m_bonus / 100;
 }
 
-type_combat_artifact::type_combat_artifact(long new_bonus)
+type_combat_artifact::type_combat_artifact(i32 new_bonus)
 {
     m_bonus = new_bonus;
 }
 
-long type_combat_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_combat_artifact::get_value(const hero* owner, bool, bool) const
 {
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
-type_might_artifact::type_might_artifact(long new_bonus)
+type_might_artifact::type_might_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
+i32 type_might_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
-    return owner->heroArmy.get_AI_value() * m_bonus / 40;
+    return owner->heroArmy.get_AI_value() * m_bonus / AI_PRIMARY_SKILL_SCALE;
 }
 
-type_power_artifact::type_power_artifact(long new_bonus)
+type_power_artifact::type_power_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_power_artifact::get_value(const hero* owner, bool, bool exact) const
+i32 type_power_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
     return owner->get_value_of_power() * m_bonus;
 }
 
-type_knowledge_artifact::type_knowledge_artifact(long new_bonus)
+type_knowledge_artifact::type_knowledge_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) const
+i32 type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4087,15 +4107,15 @@ long type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) con
 }
 
 type_base_necromancy_artifact::type_base_necromancy_artifact(
-    long newBonus)
+    i32 newBonus)
     : type_combat_artifact(newBonus)
 {
 }
 
-long type_base_necromancy_artifact::get_base_value(
+i32 type_base_necromancy_artifact::get_base_value(
     const hero* owner, bool equipped, bool) const
 {
-    long effect = static_cast<long>(
+    i32 effect = static_cast<i32>(
         (1.0f - owner->GetNecromancyFactor(false)) * 100.0f);
     if (equipped) {
         if (effect > 0)
@@ -4109,34 +4129,34 @@ long type_base_necromancy_artifact::get_base_value(
     return effect * owner->heroArmy.get_AI_value() / 250;
 }
 
-type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
+type_necromancy_artifact::type_necromancy_artifact(i32 new_bonus)
     : type_base_necromancy_artifact(new_bonus)
 {
 }
 
-long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool exact) const
+i32 type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (owner->SSLevel[eSecSkillNecromancy] == eMasteryNone)
         return 0;
     return get_base_value(owner, equipped, exact);
 }
 
-type_movement_artifact::type_movement_artifact(long new_bonus)
+type_movement_artifact::type_movement_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_movement_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_movement_artifact::get_value(const hero* owner, bool, bool) const
 {
     return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
 }
 
-type_spellcaster_artifact::type_spellcaster_artifact(long new_bonus)
+type_spellcaster_artifact::type_spellcaster_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
 {
     if (owner->get_value_of_power() == 0)
         return 0;
@@ -4145,44 +4165,44 @@ long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
-type_morale_artifact::type_morale_artifact(long new_bonus)
+type_morale_artifact::type_morale_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_morale_artifact::get_value(const hero* owner, bool equipped, bool exact) const
+i32 type_morale_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (exact)
         return 0;
-    int morale = owner->GetMorale(NULL, false, false);
+    i32 morale = owner->GetMorale(NULL, false, false);
     if (equipped)
         morale -= m_bonus;
-    return static_cast<long>(AI_value_of_morale(morale, m_bonus)
-                             * owner->heroArmy.get_AI_value());
+    return static_cast<i32>(AI_value_of_morale(morale, m_bonus)
+                            * owner->heroArmy.get_AI_value());
 }
 
-type_luck_artifact::type_luck_artifact(long new_bonus)
+type_luck_artifact::type_luck_artifact(i32 new_bonus)
     : type_combat_artifact(new_bonus)
 {
 }
 
-long type_luck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
+i32 type_luck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (exact)
         return 0;
-    int luck = owner->GetLuck(NULL, false, false);
+    i32 luck = owner->GetLuck(NULL, false, false);
     if (equipped)
         luck -= m_bonus;
-    return static_cast<long>(AI_value_of_luck(luck, m_bonus)
-                             * owner->heroArmy.get_AI_value());
+    return static_cast<i32>(AI_value_of_luck(luck, m_bonus)
+                            * owner->heroArmy.get_AI_value());
 }
 
-type_duration_artifact::type_duration_artifact(long new_bonus)
+type_duration_artifact::type_duration_artifact(i32 new_bonus)
     : type_power_artifact(new_bonus)
 {
 }
 
-long type_duration_artifact::get_value(const hero* owner, bool, bool exact) const
+i32 type_duration_artifact::get_value(const hero* owner, bool, bool exact) const
 {
     if (exact)
         return 0;
@@ -4190,13 +4210,13 @@ long type_duration_artifact::get_value(const hero* owner, bool, bool exact) cons
 }
 
 type_school_artifact::type_school_artifact(TSpellSchool new_school,
-                                           long new_bonus)
+                                           i32 new_bonus)
     : type_power_artifact(new_bonus)
 {
     m_school = new_school;
 }
 
-long type_school_artifact::get_value(const hero* owner, bool equipped,
+i32 type_school_artifact::get_value(const hero* owner, bool equipped,
                                     bool exact) const
 {
     if (exact)
@@ -4207,11 +4227,11 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
         return 0;
 
     SpellID spell;
-    long value;
-    long change;
-    long power = owner->GetPrimarySkill(ePriSkillPower);
-    long base_value;
-    long best_value = 0;
+    i32 value;
+    i32 change;
+    i32 power = owner->GetPrimarySkill(ePriSkillPower);
+    i32 base_value;
+    i32 best_value = 0;
     if (equipped) {
         base_value = power;
         power = power * 100 / (m_bonus + 100);
@@ -4239,14 +4259,14 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
     return best_value;
 }
 
-type_antimagic_artifact::type_antimagic_artifact(long _max_level)
+type_antimagic_artifact::type_antimagic_artifact(i32 _max_level)
 {
     m_maxLevel = _max_level;
 }
 
-long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool exact) const
+i32 type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
-    long value;
+    i32 value;
     if (m_maxLevel == 0)
         value = owner->heroArmy.get_AI_value() / 5;
     else
@@ -4265,15 +4285,15 @@ type_antimorale_artifact::type_antimorale_artifact()
 {
 }
 
-long type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) const
+i32 type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) const
 {
-    long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(army * AI_value_of_morale(0, 2));
+    i32 army = owner->heroArmy.get_AI_value();
+    i32 result = static_cast<i32>(army * AI_value_of_morale(0, 2));
     if (exact)
         return result;
-    int morale = owner->GetMorale(NULL, false, true);
+    i32 morale = owner->GetMorale(NULL, false, true);
     if (morale > 0)
-        result = static_cast<long>(result + army * AI_value_of_morale(morale, -morale));
+        result = static_cast<i32>(result + army * AI_value_of_morale(morale, -morale));
     return result;
 }
 
@@ -4281,15 +4301,15 @@ type_antiluck_artifact::type_antiluck_artifact()
 {
 }
 
-long type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
+i32 type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
-    long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(army * AI_value_of_luck(0, 2));
+    i32 army = owner->heroArmy.get_AI_value();
+    i32 result = static_cast<i32>(army * AI_value_of_luck(0, 2));
     if (exact)
         return result;
-    int luck = owner->GetLuck(NULL, false, true);
+    i32 luck = owner->GetLuck(NULL, false, true);
     if (luck > 0)
-        result = static_cast<long>(result + army * AI_value_of_luck(luck, -luck));
+        result = static_cast<i32>(result + army * AI_value_of_luck(luck, -luck));
     return result;
 }
 
@@ -4299,7 +4319,7 @@ type_tome_artifact::type_tome_artifact(TSpellSchool new_school)
     m_school = new_school;
 }
 
-long type_tome_artifact::get_value(const hero* owner, bool equipped,
+i32 type_tome_artifact::get_value(const hero* owner, bool equipped,
                                   bool exact) const
 {
     if (exact)
@@ -4310,8 +4330,8 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
         return 0;
 
     SpellID spell;
-    long value;
-    long best_value = 0;
+    i32 value;
+    i32 best_value = 0;
     for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (owner->is_in_spellbook(spell))
             continue;
@@ -4327,35 +4347,35 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
 }
 
 type_income_artifact::type_income_artifact(
-    long new_amount, EGameResource new_resource)
+    i32 new_amount, EGameResource new_resource)
 {
     m_amount = new_amount;
     m_resource = new_resource;
 }
 
-long type_income_artifact::get_value(const hero* owner, bool,
+i32 type_income_artifact::get_value(const hero* owner, bool,
                                     bool) const
 {
-    return static_cast<long>(
+    return static_cast<i32>(
         AI_player[owner->playerOwner].get_resource_value(m_resource)
         * m_amount * 3.0);
 }
 
 type_creature_growth_artifact::type_creature_growth_artifact(
-    long new_level, long new_bonus)
+    i32 new_level, i32 new_bonus)
 {
     m_level = new_level;
     m_bonus = new_bonus;
 }
 
-long type_creature_growth_artifact::get_value(const hero* owner,
+i32 type_creature_growth_artifact::get_value(const hero* owner,
                                              bool equipped,
                                              bool exact) const
 {
-    int playerId = owner->playerOwner;
-    int townIndex;
-    int dwelling;
-    long value = 0;
+    i32 playerId = owner->playerOwner;
+    i32 townIndex;
+    i32 dwelling;
+    i32 value = 0;
     TCreatureType creature;
     town* currentTown;
     const playerData* player = &gpGame->player[playerId];
@@ -4397,7 +4417,7 @@ type_spell_artifact::type_spell_artifact(SpellID newSpell)
 {
 }
 
-long type_spell_artifact::get_value(const hero* owner, bool equipped,
+i32 type_spell_artifact::get_value(const hero* owner, bool equipped,
                                    bool exact) const
 {
     if (exact)
@@ -4413,15 +4433,15 @@ long type_spell_artifact::get_value(const hero* owner, bool equipped,
     return caster.get_raw_spell_value(m_spell);
 }
 
-type_shooter_bonus_artifact::type_shooter_bonus_artifact(long newBonus)
+type_shooter_bonus_artifact::type_shooter_bonus_artifact(i32 newBonus)
     : type_combat_artifact(newBonus)
 {
 }
 
-long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
 {
-    long total = 0;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+    i32 total = 0;
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType type = owner->heroArmy.armies[i];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy))
@@ -4435,18 +4455,18 @@ type_angelic_alliance_artifact::type_angelic_alliance_artifact()
 {
 }
 
-long type_angelic_alliance_artifact::get_value(
+i32 type_angelic_alliance_artifact::get_value(
     const hero* owner, bool equipped, bool exact) const
 {
     std::bitset<kNumTownTypes> alliedAlignments =
         get_angelic_alliance_alignment_mask();
-    int playerId = owner->playerOwner;
+    i32 playerId = owner->playerOwner;
     playerData* player = &gpGame->player[playerId];
-    long total = 0;
+    i32 total = 0;
 
-    for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+    for (i32 heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         hero* currentHero = gpGame->GetHero(player->heroes[heroIndex]);
-        for (int heroSlot = 0;
+        for (i32 heroSlot = 0;
              heroSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++heroSlot) {
             TCreatureType creature = currentHero->heroArmy.armies[heroSlot];
@@ -4460,10 +4480,10 @@ long type_angelic_alliance_artifact::get_value(
         }
     }
 
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+    for (i32 townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         const town* currentTown = gpGame->GetTown(player->towns[townIndex]);
         const armyGroup& townArmy = currentTown->get_army();
-        for (int townSlot = 0;
+        for (i32 townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
             TCreatureType creature = townArmy.armies[townSlot];
@@ -4486,7 +4506,7 @@ type_undead_king_cloak_artifact::type_undead_king_cloak_artifact()
 {
 }
 
-long type_undead_king_cloak_artifact::get_value(const hero* owner,
+i32 type_undead_king_cloak_artifact::get_value(const hero* owner,
                                                bool equipped,
                                                bool exact) const
 {
@@ -4509,13 +4529,13 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
     float skeletonValue = akCreatureTypeTraits[eCreatureSkeleton].AI_value;
     float creatureValue = akCreatureTypeTraits[creature].AI_value;
     float multiplier = (creatureValue - skeletonValue) / skeletonValue;
-    return static_cast<long>(get_base_value(owner, equipped, exact) * multiplier);
+    return static_cast<i32>(get_base_value(owner, equipped, exact) * multiplier);
 }
 
-long type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) const
+i32 type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) const
 {
-    long total = 0;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+    i32 total = 0;
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType type = owner->heroArmy.armies[i];
         if (type != eCreatureNone && (akCreatureTypeTraits[type].attributes & creatureAlive))
             total += akCreatureTypeTraits[type].AI_value * owner->heroArmy.numTroops[i];
@@ -4523,24 +4543,24 @@ long type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) cons
     return total / 8;
 }
 
-long type_statue_of_legion_artifact::get_value(
+i32 type_statue_of_legion_artifact::get_value(
     const hero* owner, bool, bool) const
 {
-    long total = 0;
-    int playerId = owner->playerOwner;
+    i32 total = 0;
+    i32 playerId = owner->playerOwner;
     playerData* player = &gpGame->player[playerId];
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+    for (i32 townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         const town* currentTown =
             gpGame->GetTown(player->towns[townIndex]);
-        for (int dwelling = 0; dwelling < kNumCreatureTypesPerTown; ++dwelling) {
+        for (i32 dwelling = 0; dwelling < kNumCreatureTypesPerTown; ++dwelling) {
             if (!currentTown->HasBuilding(DWELLING_0_ID + dwelling, true))
                 continue;
 
-            int dwellingSlot = dwelling;
+            i32 dwellingSlot = dwelling;
             if (currentTown->HasBuilding(DWELLING_0_UPG_ID + dwelling, true))
                 dwellingSlot += kNumCreatureTypesPerTown;
             TCreatureType creature = gDwellingType[currentTown->townType][dwellingSlot];
-            long growth = akCreatureTypeTraits[creature].growthRate;
+            i32 growth = akCreatureTypeTraits[creature].growthRate;
             growth += currentTown->get_castle_growth_bonus(creature);
             total += akCreatureTypeTraits[creature].AI_value * growth / 2;
         }
@@ -4550,10 +4570,10 @@ long type_statue_of_legion_artifact::get_value(
 
 // Price scrolls and war machines separately. Other artifacts draw
 // their values from the effect list.
-long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equipped, bool exact)
+i32 AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equipped, bool exact)
 {
-    int i;
-    long value;
+    i32 i;
+    i32 value;
     if (artifact.type == eArtifactNone)
         return 0;
 
@@ -4572,14 +4592,14 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         break;
 
     case eArtifactBallista: {
-        value = static_cast<long>(
+        value = static_cast<i32>(
             sqrt(static_cast<double>(owner->GetPrimarySkill(ePriSkillAttack) + 1))
             * 500.0);
         value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
         i = owner->heroArmy.get_AI_value()
-            * (owner->get_primary_skill_total() + 40)
-            / 40;
+            * (owner->get_primary_skill_total() + AI_PRIMARY_SKILL_SCALE)
+            / AI_PRIMARY_SKILL_SCALE;
         return value * i / (i + value);
     }
 
@@ -4599,7 +4619,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
 
     case eArtifactFirstAidTent: {
         TCreatureType creature;
-        int firstAid = static_cast<int>(
+        i32 firstAid = static_cast<i32>(
             owner->GetFirstAidFactor() * 25.0f);
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             creature = owner->heroArmy.armies[i];
@@ -4614,6 +4634,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         }
         return value;
     }
+    default:
+        // Use the artifact's effects to price ordinary items.
+        break;
     }
 
     const std::vector<type_artifact_effect*>& effects =
@@ -4622,7 +4645,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
          || gpGame->sMapHeader.m_victoryCondition.Type == eVCTransportArtifact)
         && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
-        value += 5000000;
+        value += AI_OBJECTIVE_VALUE;
     }
 
     for (i = 0; i < effects.size(); ++i) {
@@ -4630,11 +4653,11 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
             owner, equipped, exact);
     }
 
-    int combination = akArtifactTraits[artifact.type].m_comboType;
-    if (combination != -1) {
+    i32 combination = akArtifactTraits[artifact.type].m_comboType;
+    if (combination != NO_ARTIFACT_COMBINATION) {
         const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combination].m_components;
-        for (int component = 0; component < kNumArtifacts; ++component) {
+        for (i32 component = 0; component < kNumArtifacts; ++component) {
             if (!components[component])
                 continue;
             const std::vector<type_artifact_effect*>& componentEffects =
@@ -4648,12 +4671,12 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
     return value;
 }
 
-long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                        bool exact)
+i32 AI_get_equip_value(type_artifact artifact, const hero* our_hero,
+                       bool exact)
 {
     TArtifactSlot slot;
-    long value;
-    long replacedValue;
+    i32 value;
+    i32 replacedValue;
     bool first;
     for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
          slot = TArtifactSlot(slot + 1)) {
@@ -4674,7 +4697,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
          slot = TArtifactSlot(slot + 1)) {
         if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
                 artifact.type, slot)) {
-            long slotValue = AI_get_value_of_artifact(
+            i32 slotValue = AI_get_value_of_artifact(
                 our_hero->get_artifact(slot), our_hero, true, exact);
             if (first || slotValue < replacedValue)
                 replacedValue = slotValue;
@@ -4684,15 +4707,15 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
     return value;
 }
 
-long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
+i32 AI_get_value_of_artifact(const type_artifact& artifact, i32 player_id)
 {
     if (artifact.type == eArtifactNone)
         return 0;
     playerData* player = &gpGame->player[player_id];
-    int i;
+    i32 i;
     hero* currentHero;
-    long value;
-    long best = 10;
+    i32 value;
+    i32 best = 10;
     for (i = 0; i < player->numHeroes; ++i) {
         currentHero = gpGame->GetHero(player->heroes[i]);
         value = AI_get_equip_value(artifact, currentHero, false);
@@ -4702,16 +4725,16 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
     return best;
 }
 
-static long get_full_value(const hero* our_hero)
+static i32 get_full_value(const hero* our_hero)
 {
     type_spellvalue caster(our_hero);
-    long value = 0;
-    long morale;
-    long luck;
-    int i;
+    i32 value = 0;
+    i32 morale;
+    i32 luck;
+    i32 i;
     TCreatureType creature;
     bool hasAlliance;
-    int slot;
+    i32 slot;
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         creature = our_hero->heroArmy.armies[i];
@@ -4734,7 +4757,7 @@ static long get_full_value(const hero* our_hero)
                  * (AI_value_of_luck(0, luck) + 1.0);
     }
 
-    value = static_cast<long>(
+    value = static_cast<i32>(
         value * our_hero->get_combat_value_modifier());
     value += caster.get_best_spell_value(
         SPELL_FLAG_AI_CLASS_MASK ^ SPELL_FLAG_AI_SPECIAL);
@@ -4751,12 +4774,12 @@ static long get_full_value(const hero* our_hero)
     return value;
 }
 
-static long remove_negative_artifacts(hero* our_hero)
+static i32 remove_negative_artifacts(hero* our_hero)
 {
-    int slot;
+    i32 slot;
     type_artifact artifact(eArtifactNone);
-    long value;
-    long bestValue = get_full_value(our_hero);
+    i32 value;
+    i32 bestValue = get_full_value(our_hero);
     if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
@@ -4771,7 +4794,7 @@ static long remove_negative_artifacts(hero* our_hero)
         if (value <= bestValue) {
             our_hero->equip_artifact(artifact, TArtifactSlot(slot));
         } else {
-            our_hero->add_to_backpack(artifact, -1);
+            our_hero->add_to_backpack(artifact);
             bestValue = value;
             if (our_hero->get_number_in_backpack(true)
                 >= HERO_BACKPACK_CAPACITY)
@@ -4782,9 +4805,9 @@ static long remove_negative_artifacts(hero* our_hero)
 }
 
 static bool add_artifact(hero* our_hero, type_artifact artifact,
-                         long& base_value, hero* source_hero,
-                         TArtifactSlot source_slot, long* source_value,
-                         long best_change)
+                         i32& base_value, hero* source_hero,
+                         TArtifactSlot source_slot, i32* source_value,
+                         i32 best_change)
 {
     if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return false;
@@ -4792,11 +4815,11 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
     type_artifact old_artifact(eArtifactNone);
     TArtifactSlot slot;
     TArtifactSlot bestSlot = kNumArtifactSlots;
-    long best_value;
-    long newValue;
-    long newSourceValue = 0;
-    long value;
-    long best_source_value;
+    i32 best_value;
+    i32 newValue;
+    i32 newSourceValue = 0;
+    i32 value;
+    i32 best_source_value;
     bool is_swap;
     bool best_is_swap;
 
@@ -4854,7 +4877,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             source_hero->equip_artifact(old_artifact, source_slot);
             *source_value = best_source_value;
         } else {
-            our_hero->add_to_backpack(old_artifact, -1);
+            our_hero->add_to_backpack(old_artifact);
         }
     }
     our_hero->equip_artifact(artifact, bestSlot);
@@ -4864,9 +4887,9 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
 
 void AI_equip_artifacts(hero* our_hero)
 {
-    long base_value = remove_negative_artifacts(our_hero);
+    i32 base_value = remove_negative_artifacts(our_hero);
     type_artifact artifact;
-    int backpackSlot = our_hero->get_last_backpack_index() + 1;
+    i32 backpackSlot = our_hero->get_last_backpack_index() + 1;
     while (backpackSlot-- > 0) {
         artifact = our_hero->get_backpack(backpackSlot);
         if (artifact.type == eArtifactNone)
@@ -4879,12 +4902,12 @@ void AI_equip_artifacts(hero* our_hero)
 
 void AI_swap_artifacts(hero* source, hero* dest)
 {
-    long sourceValue;
-    long dest_value;
+    i32 sourceValue;
+    i32 dest_value;
     TArtifactSlot slot;
     type_artifact artifact(eArtifactNone);
-    long new_source_value;
-    int backpackSlot;
+    i32 new_source_value;
+    i32 backpackSlot;
 
     sourceValue = remove_negative_artifacts(source);
     dest_value = remove_negative_artifacts(dest);
@@ -4930,7 +4953,7 @@ type_AI_initializer::type_AI_initializer()
         TREASURE_CHEST, WAGON, WARRIOR_TOMB, WATER_WHEEL, WINDMILL, NOTHING
     };
     // Each object type is followed by the value of discovering it.
-    static long const_visibility_values[] = {
+    static i32 const_visibility_values[] = {
         ALTAR_OF_SACRIFICE, 1, ARENA, 100, ARTIFACT, 200, BLACK_BOX, 400, BOAT, 100,
         BORDER_TENT, 500, BUOY, 1, CAMPFIRE, 10, CARTOGRAPHER, 1000,
         CLOVER_FIELD, 1, COVER_OF_DARKNESS, 1, CREATURE_BANK, 10,
@@ -4951,29 +4974,29 @@ type_AI_initializer::type_AI_initializer()
         WARRIOR_TOMB, 10, WATER_WHEEL, 10, WATERING_HOLE, 1, WHIRLPOOL, 50,
         WINDMILL, 10, WITCH_HUT, 50, NOTHING, 0
     };
-    int i;
+    i32 i;
     memset(g_oneUseFlags, 0, sizeof(g_oneUseFlags));
     for (i = 0; const_one_use_events[i]; ++i) {
         g_oneUseFlags[i] = 1;
     }
     memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
     for (i = 0; const_visibility_values[i]; ++i) {
-        int event = const_visibility_values[i++];
+        i32 event = const_visibility_values[i++];
         AI_event_visibility_values[event] = const_visibility_values[i];
     }
 }
 
 void AI_initialize()
 {
-    for (short i = 0; i < kNumPlayers; ++i)
+    for (i16 i = 0; i < kNumPlayers; ++i)
         AI_player[i].init(i);
     initialize_artifact_effects();
 }
 
 void AI_shut_down()
 {
-    for (int i = 0; i < kNumArtifacts; ++i) {
-        for (unsigned int j = 0; j < const_artifact_effects[i].size(); ++j)
+    for (i32 i = 0; i < kNumArtifacts; ++i) {
+        for (u32 j = 0; j < const_artifact_effects[i].size(); ++j)
             delete const_artifact_effects[i][j];
         const_artifact_effects[i].clear();
     }

@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald islesa.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3467bad6c5525f48"
+msgstr "Islas Esmeralda (Aliados)"
+
+msgctxt "map.description"
+msgid "fnv:e17642bf85ef4981"
+msgstr "Las Islas Esmeralda se encuentran en una importante ruta marina. Varios barones desean controlarla. Con la ayuda de tus aliados, 'persuade' a tus contrincantes para obtener el poder."
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Salvas a un vendedor ambulante del ataque de unos bandidos y, agradecido, te recompensa."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Entre los árboles encuentras un tesoro enterrado."
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Uno por uno, sin tiempo para lamento ni queja. . ."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Encuentras un tesoro pirata enterrado."
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Se volvieron hacia mi, con el odio en su mirada. . ."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "Un golpe seco, bultos sin vida caían, uno por uno."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "Cuatro veces cincuenta, sin oír lamento ni queja. . ."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "Día tras día. Día tras día sin aire ni movimiento. Un barco pintado contra un océano pintado. . ."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "Agua, agua, agua por todas partes, sin una gota que poder beber."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Una voz descarna te maldice."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Entre las rocas hay una mina de oro. Tras retirar la primera carga, la mina se derrumba."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "A causa de su situación, las Islas Esmeralda son el centro de varias rutas navieras de todo el mundo. El barón que las controle se hará con unas riquezas que nunca pudo soñar."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Ah, los vientos nos son favorables. Ha llegado un barco con suministros."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Tu Barón te ha elegido a ti, el mejor de sus líderes militares,  para hacerse con el control de estas rutas. Si quieres, utiliza la diplomacia. Si no quieres, utiliza la violencia. Si tienes éxito, te espera una jugosa jubilación."

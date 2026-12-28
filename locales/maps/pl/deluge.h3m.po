@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "Potop"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "Pada od wielu miesięcy. Nadmiar wody zalał większość twojej ziemi i oddzielił twoje królestwo od innych. Na twoich dawnych włościach powstały dwie nowe frakcje dążące do podbicia całości twoich danych terenów - nie możesz przejść nad tym do porządku dziennego! Musisz odzyskać władzę nad całym teryto"
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "Deszcz pada nieprzerwanie od kilku miesięcy. Cała ta woda zatopiła wiele obszarów, rozdzielając twoje ziemie. Chłopi zareagowali na to błyskawicznie tworząc dwa stronnictwa. Mają jeden prosty cel: aby twoje królestwo stało się ich królestwem. Nie możesz dopuścić, aby się im powiodło."
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "Przez cały ten deszcz teren wokół zamku uległ poważnym zmianom. Jesteś niemal pewny, że ulewy zniszczyły stocznie i większość, jeśli nie całość, budowanej floty. Musisz znaleźć jakiś sposób, by dostać się do buntowników. Bunt należy zlikwidować, nim sytuacja wymknie się spod kontroli."
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "Po tygodniu poszukiwań sposobu przedostania się do buntowników poddajesz się. Twoją ostatnią szansą będą zwiadowcy. Wysławszy swoich ludzi, siadasz i odpoczywasz czekając na ich powrót."
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "Szczęście ci sprzyja. Jeden z twoich ludzi powraca z wiadomością, której ci potrzeba. Najprawdopodobniej powodzie nie zablokowały przejść pod ziemią. Znając metodę dotarcia do buntowników, zbierasz wojska i rozpoczynasz marsz ku bramie podziemi."

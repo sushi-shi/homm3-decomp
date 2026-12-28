@@ -6,9 +6,9 @@
 #include <algorithm>
 #include <new>
 
-#include "va.h"
+#include "fixed_ints.h"
 
-template<class T, unsigned int N>
+template<class T, u32 N>
 class TArray {
 public:
     typedef T value_type;
@@ -16,7 +16,7 @@ public:
     typedef const T* const_iterator;
     typedef T& reference;
     typedef const T& const_reference;
-    typedef unsigned int size_type;
+    typedef u32 size_type;
 
     // The array is its first element, a member, followed by raw storage for
     // the rest, which the class constructs and destroys itself.
@@ -28,7 +28,7 @@ public:
     TArray& operator=(const TArray& other)
     {
         if (this != &other)
-            copy(other.begin(), other.end(), begin());
+            std::copy(other.begin(), other.end(), begin());
         return *this;
     }
 
@@ -44,7 +44,7 @@ public:
     template<class U>
     bool operator==(const TArray<U, N>& other) const
     {
-        return equal(begin(), end(), other.begin());
+        return std::equal(begin(), end(), other.begin());
     }
 
 private:
@@ -53,21 +53,21 @@ private:
     char _m_aRestStorage[(N - 1) * sizeof(T)];
 };
 
-template<class T, unsigned int N>
+template<class T, u32 N>
 TArray<T, N>::TArray()
 {
     for (iterator p = begin() + 1; p != end(); ++p)
         new (p) T;
 }
 
-template<class T, unsigned int N>
+template<class T, u32 N>
 TArray<T, N>::TArray(const T& value) : _m_first(value)
 {
     for (iterator p = begin() + 1; p != end(); ++p)
         new (p) T(value);
 }
 
-template<class T, unsigned int N>
+template<class T, u32 N>
 TArray<T, N>::TArray(const TArray& other) : _m_first(other._m_first)
 {
     const_iterator pSource = other.begin() + 1;
@@ -75,7 +75,7 @@ TArray<T, N>::TArray(const TArray& other) : _m_first(other._m_first)
         new (p) T(*pSource++);
 }
 
-template<class T, unsigned int N>
+template<class T, u32 N>
 TArray<T, N>::~TArray()
 {
     iterator p = end();

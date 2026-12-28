@@ -1,6 +1,7 @@
 #ifndef HOMM3_SCENARIOINFO_H
 #define HOMM3_SCENARIOINFO_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 #include "advmgr_popup.h"
 
@@ -21,9 +22,9 @@ public:
 
     CScenarioInfoDlg();
     virtual ~CScenarioInfoDlg();
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag);
     void UpdateAllyEnemyFlags();
-    virtual bool ProcessRightSelect(int id);
+    virtual bool ProcessRightSelect(i32 id);
     void SetDifficultyHiLite();
 };
 

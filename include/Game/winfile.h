@@ -1,28 +1,12 @@
 #ifndef HOMM3_WINFILE_H
 #define HOMM3_WINFILE_H
 
-#include "va.h"
-
 #include <stdio.h>
 
+#include "fixed_ints.h"
 #include "platform.h"
 
-// Windows file attributes. GetAttribute returns faError on failure.
-enum FileAttribute {
-    faArchive = 32,
-    faNormal = 128,
-    faHidden = 2,
-    faReadOnly = 1,
-    faSystem = 4,
-    faTemporary = 256,
-    faDirectory = 16,
-    faHiddenReadOnly = 3,
-    faSystemReadOnly = 5,
-    faHiddenSystem = 6,
-    faError = -1,
-};
-
-// File modes double as the access masks passed to CreateFile.
+// The modes are Windows' GENERIC_READ and GENERIC_WRITE (openForAccess).
 enum FileMode {
     modeRead = 0x80000000,
     modeWrite = 0x40000000,
@@ -39,36 +23,27 @@ public:
 
     static bool Exists(const char* sFilename);
     static bool Delete(const char* sFilename);
-    bool Rename(char* sOldName, char* sNewName);
-    bool SetAttribute(char* sFilename, FileAttribute fileAttribute);
-    FileAttribute GetAttribute(char* sFilename);
 
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);
     virtual bool IsOpen();
-    virtual unsigned long Read(void* pData, unsigned long dBytes);
-    virtual unsigned long Write(void* pData, unsigned long dBytes);
-    virtual unsigned long Seek(unsigned long dBytesToSeek, unsigned long dStart);
-    virtual unsigned long SeekBegin();
-    virtual unsigned long SeekEnd();
-    virtual unsigned long SeekCur(int seekAmt);
-    virtual unsigned long GetPosition();
-    virtual unsigned long GetLength();
-
-    char* GetLastError();
+    virtual u32 Read(void* pData, u32 dBytes);
+    virtual u32 Write(void* pData, u32 dBytes);
+    virtual u32 Seek(u32 dBytesToSeek, u32 dStart);
+    virtual u32 SeekBegin();
+    virtual u32 SeekEnd();
+    virtual u32 SeekCur(i32 seekAmt);
+    virtual u32 GetPosition();
+    virtual u32 GetLength();
 
 protected:
-    char sLastError[256];
-    unsigned char open;
-
-    void UpdateError(char* sError);
+    u8 open;
 
 private:
-
     void Init()
     {
         m_hFile = NULL;
-        open = FALSE;
+        open = 0;
     }
 };
 
@@ -81,33 +56,11 @@ public:
     virtual bool Open(const char* fileName, FileMode mode);
     virtual bool Close();
     virtual bool IsOpen();
-    virtual bool ReadLine(char* buffer, int bufferSize);
+    virtual bool ReadLine(char* buffer, i32 bufferSize);
     virtual bool WriteLine(char* line);
 
 protected:
     FILE* m_file;
-};
-
-class CFindFile {
-public:
-    CFindFile();
-    ~CFindFile();
-    bool FindFile(const char* sFile);
-    bool FindNext();
-    void Close();
-    unsigned long GetLength();
-    char* GetFilename();
-    bool IsReadOnly();
-    bool IsSystem();
-    bool IsNormal();
-    bool IsDots();
-    bool IsDirectory();
-    bool IsHidden();
-    bool IsArchived();
-
-protected:
-    void* m_searchHandle;
-    WIN32_FIND_DATAA m_findData;
 };
 
 #endif

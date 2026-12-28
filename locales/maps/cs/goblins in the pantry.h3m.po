@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "Goblini u obydlí "
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "Goblinní vesnice je klíčem k ovládnutí této krajiny. Musíš ji obsadit dříve, než to udělají tví protivníci."
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "Budeme následovat pouze toho nejsilnějšího. Poraz nás a my uznáme, že jsi dost silný na to, abys nás vedl. Ale musíš nás porazit všechny."
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "Jsme zde proto, abychom bojovali. Budeš bojovat, nebo strachem utečeš?"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "V této zemi je hodně kmenů goblinů. Všechny kmeny v zemi, kromě jednoho, si už zvolily své strany pro nadcházející Slavnosti života. Musíš tento kmen přesvědčit, aby se přidal k tobě. Věc má ale jeden háček - o to samé se pokoušejí ještě další tři barbaři."

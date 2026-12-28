@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "L'isola del fuoco"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Il diavolo Memphos e la sua orda si sono barricati sull'isola a sud-est; distruggetelo prima che la sua influenza corrompa l'intera regione."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "In un canyon nelle vicinanze vivono alcuni angeli: che vi possano aiutare nella lotta contro i diavoli? "
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Uh oh... Impronte di diavoli nell'erba; sembra che alcune creature siano già passate di qui."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Un vecchio zoppicante si avvicina, dicendo di aver fame. Gli date del cibo ed egli vi dice che in questo canyon vi sono degli angeli a cui potreste chiedere aiuto."
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Memphos e la sua orda hanno trovato il vostro esercito e vi attaccano allegramente. Questo è tutto: distruggetelo e queste terre saranno salve! "
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Un tributo al morto\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Gli angeli hanno deciso di aiutarvi nella lotta contro i diavoli."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Orme di diavoli nella zona. Sembra che stiano perlustrando la costa."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Degli elfi esploratori vi comunicano che occorreranno quattro mesi affinché i diavoli ammassino un numero sufficiente di unità per effettuare l'attraversamento. Dovete uccidere Memphos per evitare tale eventualità."
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "L'ombra dei diavoli si fa sempre più minacciosa. Non avete più molto tempo per uccidere Memphos e salvare queste terre."

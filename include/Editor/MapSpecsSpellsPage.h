@@ -5,39 +5,38 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameMap;
 
-class TMapSpecsSpellsPage : public CPropertyPage {
+class TMapSpecsSpellsPage : public dialogs::Page {
 public:
-    enum { s_kNumSpellLevels = 5 };
+    enum { s_kNumSpellLevels = MAGE_GUILD_LEVELS };
 
     TMapSpecsSpellsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsSpellsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_SPELLS };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCheckChangeSpellsList();
-    DECLARE_MESSAGE_MAP()
+    void OnCheckChangeSpellsList();
 
 private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
     std::bitset<kNumSpells> _m_disabledSpells;
-    unsigned int _m_aNumAllowedSpells[s_kNumSpellLevels];
+    u32 _m_aNumAllowedSpells[s_kNumSpellLevels];
 
 public:
-    CCheckListBox _m_spellsList;
+    dialogs::CheckList& _m_spellsList = get<dialogs::CheckList>(IDC_AVAILABLE_SPELLS_LIST);
 };
 
 #endif

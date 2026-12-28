@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem - allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6386d1aa10d1d4"
+msgstr "Carpe Diem (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:c6f479f7892e71cf"
+msgstr "Bogowie zdecydowali, że nie chcą mieć już nic wspólnego z tym światem. Panuje całkowita anarchia. Wszyscy obwiniają się wzajemnie o przyczynienie się do ich odejścia. Na posiedzeniu w twej sali tronowej stwierdzasz wraz ze swoim sojusznikiem, że jesteście jedynymi ludźmi przeznaczonymi do rządzenia."
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "Gdy schylasz się, aby podnieść stary zwój, słyszysz za sobą jakiś szelest. Odwróciwszy się widzisz w koronach drzew kilku kuszników. Ogarnia cię pochodzące nie wiadomo skąd przeczucie, że jeśli podniesiesz zwój, oni zaatakują. Czy chcesz zabrać zwój?"
+
+msgctxt "event.1.message"
+msgid "fnv:27f14ee6097a1198"
+msgstr "W twoim przekonaniu nie tyle bogowie opuścili ludzi, co ludzie porzucili bogów. Dla sprowadzenia bogów z powrotem musisz wraz ze swym sojusznikiem sprawić, aby ludzie na powrót w nich uwierzyli. Jeśli trzeba - siłą."
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "Trochę za długo trwało nim zdałeś sobie sprawę, że ludzie nie pokłonią się nowemu bogu tak prędko, jakbyś sobie tego życzył. Dobrze - mówisz sobie - jeśli chcą wojny, będą ją mieli!"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "Wiedząc, że prowadzenie wojny jest kosztowne, przesyłasz trochę surowców dla przyspieszenia operacji."

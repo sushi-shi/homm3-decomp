@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: king of pain.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:cb0f6802c617c521"
+msgstr "Král bolesti"
+
+msgctxt "map.description"
+msgid "fnv:a00f7b791736868c"
+msgstr "Král země Arule zešílel a zbavuje se svých lordů jednoho po druhém. Má v plánu zbavit se jich všech, protože si myslí, že jsou posedlí zlým duchem. Král musí být zastaven a na trůn musí být zvolen nový král. Kdo se jím stane?"
+
+msgctxt "event.1.message"
+msgid "fnv:eb49cc56ce00773e"
+msgstr "Král zešílel a svolal všechny své vazaly. Nařídil jim, aby vypadli z jeho krajiny, nebo je jinak zničí. Rozhodl ses bránit a začal jsi shromažďovat armádu. Chceš toho šílence sesadit z trůnu a sám převzít vládu v království. Je tu však malý problém. Všichni ostatní vládci si myslí to samé. Máš pro ně jedinou odpověď - kdo se ti postaví do cesty, toho rozmáčkneš jako červa. Duchovní rádce říká, že pouze silní mohou vládnout. A ty jsi silný. Nejsilnější ze všech."
+
+msgctxt "event.2.message"
+msgid "fnv:0a8bb9370e0b707b"
+msgstr "Jsi král, vládce celého království. Ale tví nehodní, ničemní, neposlušní a drzí vazalové strojí proti tobě podlé úklady. Jejich temná zrada neujde tvé pomstě. Všichni zhynou pro dobro království. Duchovní rádce také říká, že jejich životy jsou ve tvých rukou a tvůj vlastní život je v rukou bohů."
+
+msgctxt "event.3.message"
+msgid "fnv:36c410ea3eb39e5d"
+msgstr "Vstoupil tvůj regent a oznamuje ti závažnou zprávu. Několik lordů poblíž tvého hradu se otevřeně staví proti tvým rozkazům. Určitě jsou posedlí zlým duchem, jak ses obával. Když ses se svými obavami svěřil regentovi, pohlédl na tebe nechápavým a soucitným pohledem. \"Určitě je taky posedlý,\" řekl sis v duchu. Okamžitě jsi vydal rozkaz, aby ho přivázali ke kůlu na sluneční světlo. Jeho tělo, které je posedlé temným šílenstvím, musí být očištěno. Jinak by mohl nakazit ještě další kolem sebe."
+
+msgctxt "event.4.message"
+msgid "fnv:6f29aff27ba96d7c"
+msgstr "Dostal jsi poselství, že král nechá mučit posly, pokud mu nepřinesou nové zprávy o tvém povstání. Jeho šílenství je horší, než sis myslel. Teď víc než kdy jindy musíš zesílit svoji snahu o královo svržení. Pokud to tak bude pokračovat, šílenství krále jistě způsobí, že království země Arule padne."
+
+msgctxt "event.5.message"
+msgid "fnv:ed92b7364c994d95"
+msgstr "Tvůj soused, kterému na hradě vlaje oranžový prapor, zradil tvoji důvěru. Vyhlásil králi otevřenou válku. Navíc se spojil s rolníky. Tato zrada feudálního systému, který v Arule tak dobře fungoval po několik generací, nesmí zůstat nepotrestána. Ať tomu říká jak chce, pořád to bude obyčejná zrada. Oranžový musí být zničený!!!"
+
+msgctxt "event.6.message"
+msgid "fnv:a10b1712ce2936a4"
+msgstr ""
+"Vévoda z východu, který má nad svým hradem vyvěšený modrý prapor, hodlá využít příležitost a chce svrhnout šíleného krále. Je to však zastánce starých časů a staré síly. Teď je čas pro nové věci.\n"
+"\n"
+"Již dlouhé roky se snažíš pomáhat lidem, aby jejich životy byly bohatší a pohodlnější. Dnešek je den, kdy se postavíš proti zastaralému feudálnímu systému a otevřeš novou cestu životu, ve kterém budou mít všichni lidé právo vyslovit svůj názor i před samotným vladařem.\n"
+"\n"
+"V Duchovním rádci také stojí, že pouze silní mohou vládnout,  a ty se chystáš dokázat, že jsi tím pravým. Věříš pouze síle srdce všech lidí. Shromáždil jsi své radní a nařídil jsi jim, aby našli co nejvíc spojenců mezi rolníky, kteří se s tebou vydají na cestu pravdy a slávy. Cestu, která zbaví tuto zemi nevědomosti, netolerance a arogance. Pouze bohové vědí, zda bude tato cesta úspěšná, či nikoliv."
+
+msgctxt "event.7.message"
+msgid "fnv:a9665ce0f49e8b95"
+msgstr "Král poslal svého výběrčího daní, abys zaplatil, co mu dlužíš. Poslal také poselství všem, kteří jsou postiženi \"Temným šílenstvím\". Popisuje v něm do posledních podrobností, jak budou všichni očištěni. Bohužel jeho metoda má jednu chybičku krásy - všichni přijdou o svá hříšná těla. To se asi nikomu nebude líbit. Posel od tebe odešel s prázdnou. Počítáš, že u ostatních lordů dopadl navlas stejně."
+
+msgctxt "event.8.message"
+msgid "fnv:7af6eec427665f45"
+msgstr "Ten otrava k tobě opět poslal výběrčího daní. Taková drzost vyžaduje odpověď! Nařídil jsi svým oddílům, ať pokračují ve výpravě a bez milosti všechny zničí."
+
+msgctxt "event.9.message"
+msgid "fnv:73030ad03da7acb1"
+msgstr ""
+"Takže oni si o tobě myslí, že jsi šílený; dobrá, co jiného taky očekávat od těch, které ovládlo Temné šílenství. Dokonce se opovážili postavit proti svrchovanému králi se zbraní v ruce. Za tuto opovážlivost zaplatí svými bídnými životy. Existuje pouze jedno řešení - osvobodit jejich duše, aby jejich hříšná těla byla očištěna. Tvůj mistr kat je připraven a ochotně splní tento ušlechtilý úkol.\n"
+"\n"
+"Aby všichni věděli, kdo nese skvrnu nečistoty, vydal jsi dekret, aby byly izolované země vévody ze Steadfastu a  hraběte z Aronwardu. Nemají nejmenší šanci. Přijdou o svůj majetek a podstoupí očistný rituál."
+
+msgctxt "event.10.message"
+msgid "fnv:7fedf19c7ebfb14b"
+msgstr "Dorazil k tobě králův dekret. Vyhlašuje v něm, že ztrácíš nárok na své země a ty sám se máš okamžitě dostavit do královského sídla, kde podstoupíš \"očistnou kúru\". Královo šílenství již trvá příliš dlouho! Roztrhal jsi králův dekret přímo před poslem a dal jsi mu ho zpět, aby ho odnesl králi na důkaz, jak nim pohrdáš."
+
+msgctxt "event.11.message"
+msgid "fnv:c7260f6ae0055d31"
+msgstr "Král vydal dekret, ve kterém tě prohlašuje za psance a zbavuje tě tvých zemí. Tyto země byly vlastnictvím tvého rodu po dlouhé generace a žádný cár papíru, který vydal šílenec, tě o ně nepřipraví. Je čas, aby lid povstal a převzal vládu do svých rukou. Okamžitě jsi nařídil vyhlásit mobilizaci! Začíná revoluce, která změní tvůj život. Je asi tvým osudem, abys zachránil celou zemi Arule."

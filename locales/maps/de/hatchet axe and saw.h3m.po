@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "Beil, Axt und Säge"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "Die Kreaturen des Bösen benötigen verzweifelt Holz und wählten die kleinen Siedlungen der Dendroiden, um es sich zu beschaffen. Eine Gruppe von Elfen hat von dem Plan erfahren und versucht, sie nun zu stoppen."
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "Es ist niemandem erlaubt, zu passieren - nur dem mächtigstem Krieger. Ihr müsst der Elite angehören, denjenigen über Stufe 10, um dieses Gebiet zu betreten."
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "Die Winde sind unbeständig, so wie oft auch die Dendroiden. Ihr müsst Vorsicht walten lassen, da sich viele Euch gegenüber feindlich verhalten werden. Ihr müsst Euch ihnen gegenüber als würdig erweisen, damit sie in Euren Truppen dienen."
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr "Es ist Niemandem erlaubt, zu passieren - nur dem mächtigstem Krieger. Ihr müsst der Elite angehören, denjenigen über Stufe 10, um dieses Gebiet zu betreten."
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr ""
+"Das ganze Holz in Eurem Land ist verfault. Einige Scheite liegen zwar herum, aber nicht genug. Nun wird nach einer anderen Quelle für Holz gesucht. Und gefunden: Dendroiden.\n"
+"\n"
+"Das Holz, das von lebenden Dendroiden produziert wird, ist viel biegsamer und kräftiger als Eiche oder Ahorn. Ihr wurdet damit beauftragt, die vielen am Fluss gelegenen Dendroiden-Siedlungen zu finden und zu erobern. Seid aber gewarnt, die Elfen und ihre Verbündeten sind deren verschworene Beschützer. Sollten sie Euch aufhalten, werden unsere Städte verfallen."
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr ""
+"Die Kreaturen des dunklen feurigen Infernos ziehen schon seit einiger Zeit gegen die Welt zu Felde und sie haben dabei alles, was ihnen unter die Augen kam, verschlungen, ohne einen Gedanken an Erhaltung für die Zukunft zu verschwenden. Nun haben sie bald kein Holz mehr.\n"
+"\n"
+"Unsere Spione haben erfahren, dass die schattenhaften Alchemisten des Infernos planen, das biegsame, kräftige Fleisch der Dendroiden zu ernten. Ihr müsst Eure Armeen mobilisieren und gegen die dunklen Lords marschieren, die in dieses Land einmarschieren, um die Siedlungen der Dendroiden entlang des Flusses zu schützen. Viel Glück. Möge das himmlische Licht auf Euch scheinen."
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "Die Fäulnis hat sich in diesem Gebiet ausgebreitet. Die Druiden berichten, dass eine besondere Art der Fäulnis die Bäume befallen hat. Eine Heilung mag gefunden werden, dies wird aber noch einige Zeit in Anspruch nehmen. Aber vielleicht kann ja ein Heilmittel in einer der Inferno-Siedlungen gefunden werden."
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "Die Fäulnis, die unsere Bäume befallen hat, hat sich anscheinend auch in dieser Region ausgebreitet. Es ist jetzt noch wichtiger, diese Dendroiden zu fangen."
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "Die Seuche hat uns schon wieder befallen. Noch mehr Holz verrottet in den Silos."

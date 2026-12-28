@@ -7,35 +7,33 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
-class TEditStartingHeroOptionDlg : public CDialog {
+class TEditStartingHeroOptionDlg : public dialogs::Dialog {
 public:
     typedef std::bitset<TCampaignScenarioMap::kNumHeroes> THeroMask;
 
     // A new choice: the random hero when allowed, else the first allowed
     // hero, for the first player that can start with one.
-    TEditStartingHeroOptionDlg(CWnd* pParent, const TScenario* pScenario, const THeroMask& heroes,
-                               bool bRandomHeroAllowed);
+    TEditStartingHeroOptionDlg(const TScenario* pScenario, const THeroMask& heroes, bool bRandomHeroAllowed);
     // An existing choice, whose hero the list offers besides the allowed ones.
-    TEditStartingHeroOptionDlg(CWnd* pParent, const TScenario* pScenario, const THeroMask& heroes,
-                               bool bRandomHeroAllowed, const TScenarioOptionsStartingHero::TChoice& choice);
+    TEditStartingHeroOptionDlg(const TScenario* pScenario, const THeroMask& heroes, bool bRandomHeroAllowed,
+                               const TScenarioOptionsStartingHero::TChoice& choice);
 
-    int getHero() const { return _m_choice.getHero(); }
-    int getPlayer() const { return _m_choice.getPlayer(); }
+    i32 getHero() const { return _m_choice.getHero(); }
+    i32 getPlayer() const { return _m_choice.getPlayer(); }
 
     enum { IDD = IDD_EDIT_STARTING_HERO_OPTION };
-    CComboBox _m_playerCombo;
-    CComboBox _m_heroCombo;
+    dialogs::Combo& _m_playerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
+    dialogs::Combo& _m_heroCombo = get<dialogs::Combo>(IDC_HERO_COMBO);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     void _initPlayers();

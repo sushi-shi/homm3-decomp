@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "Wszyscy za jednego"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "Gdy po śmierci Króla każdy otrzymuje kawałek królestwa, trzej przyjaciele stają się zaciekłymi wrogami. Pokaż swoim byłym przyjaciołom jak się rządzi... podbijając ich ziemie."
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "Znajdź Graala, to twoja jedyna nadzieja!"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "Podchodzi do ciebie stary człowiek: \"Wiedźma Verdish posiada magiczne buty, ale o ile mi wiadomo siedzi teraz w więzieniu!\""
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "Mój drogi, hehe..."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "Kto znajduje ten zatrzymuje, hehe..."
+
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr "A niech to &#^*(&!!!"
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "Ty i dwoje twoich przyjaciół od dziecka byliście nierozłączni. Kiedy rozpoczęliście służbę u Króla, często przydzielano wam trudne i niebezpieczne zadania. Po ich wykonaniu zawsze razem świętowaliście."
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "Kiedy Król umarł, wasza przyjaźń rozpadła się. Każde z was otrzymało część królestwa. Okazało się jednak, że macie odmienne poglądy na sprawowanie władzy.  "
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "Wczoraj wszyscy troje przestaliście ze sobą rozmawiać.  Uznajesz, że tylko wojna może przemówić do rozsądku twoim \"przyjaciołom\"."

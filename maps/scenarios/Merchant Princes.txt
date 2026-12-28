@@ -1,0 +1,17 @@
+at 0 0x121
+victory standard
+
+at 0 0x122
+loss standard
+
+at 0 0x17b
+rumours {}
+
+at 0 0x11abd
+timed_events {
+    event "Opening" day 1 for all humans
+        message "You cannot take incessant whining of your fellow merchants any more, and you feel the need to silence them.  Removing the competition will not only stabilize prices but also give your tender ears a rest from the constant bickering.  You do not feel guilt over your decision, for your god is the almighty gold coin."
+    event "Day of Reckoning" day 14 every 14 for all humans computers
+        gives -3 wood, -3 mercury, -3 ore, -3 sulfur, -3 crystal, -3 gems, -2000 gold
+        message "Today is the Day of Reckoning.  All merchants must pay their fair share of goods and monies to the Guild, as is tradition.  So sayeth the Tax Collector General."
+}

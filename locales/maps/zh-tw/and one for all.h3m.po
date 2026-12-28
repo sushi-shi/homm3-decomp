@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: and one for all.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:c164316e73ac205a"
+msgstr "我為人人"
+
+msgctxt "map.description"
+msgid "fnv:fdb06f6e59d52650"
+msgstr "4 位國王、4 塊土地、一場聯合的造反，你能將那些原來屬於你的一切收復嗎？"
+
+msgctxt "object.33.34.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "藍色縊道：後面有巨龍！"
+
+msgctxt "object.34.37.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "藍色縊道：後面有巨龍！"
+
+msgctxt "object.36.36.0.monster.message"
+msgid "fnv:4ca1a9441865ed22"
+msgstr "在你看到一對巨龍從雲層中向你俯衝而下時，你明白想要不用作戰偷偷通過藍色縊道的希望已經破碎了。"
+
+msgctxt "object.37.33.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "藍色縊道：後面有巨龍！"
+
+msgctxt "object.38.36.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "藍色縊道：後面有巨龍！"
+
+msgctxt "object.65.52.0.event.message"
+msgid "fnv:c098e5fad7dc50f8"
+msgstr "你發現海上有個瓶子漂向岸邊，打開後取出裡面的紙條，上面寫著：「我無法相信會發生這種事，短短三個小時的海上遊覽航行居然會被吹離航道，後來我們擱淺在一座地圖上沒有標示的島嶼，位於某個海域的中央，當地的野蠻人剛開始時似乎還算友善，但是我們商議彼此協助的交易，在每次我完成協定任務之後，他們就不斷地更改協議。不僅如此，根據某種不明原因，他們似乎認為我是個香料鍊金術士，或是類似的荒唐說法，看在上帝的份上，誰來救救我吧！－克利斯汀爵士」"
+
+msgctxt "event.1.message"
+msgid "fnv:235ae02391e3d465"
+msgstr "在你稱為家鄉的地方，天然的地形讓整個王國輕易地分裂成4塊平均等份的土地，你的家族幾世代以來統治此地，與其他三個統治家族和平共存，雖然你總是在想是否有可能將統一整個王國，由一個君王統治。"
+
+msgctxt "event.2.message"
+msgid "fnv:3930c03934999072"
+msgstr "近來發生的事件提供你一個機會可以找到答案。你以前忠心耿耿的臣民已經加入其它三塊土地的兄弟了，發起整個王國性的獨立宣言，企圖脫離統治家族。你了解到必須要盡速收復那些失地，但是為何就此打住呢？當其他家族都在爭取統治權，你也可佔領他們的土地！"
+
+msgctxt "event.3.message"
+msgid "fnv:37eefa79efb86308"
+msgstr "情況比你原先預期的糟糕，你的間諜告訴你穿過藍色縊道西邊的家族已有自己征服整個王國的計劃，你必須加快腳步，否則會突然發現自己成為他們的子民了！"
+
+msgctxt "event.4.message"
+msgid "fnv:60117b4d16cae82e"
+msgstr "情況比你原先預期的糟糕，你的間諜告訴你穿過藍色縊道東邊的家族已有自己征服整個王國的計劃，你必須加快腳步，否則會突然發現自己成為他們的子民了！"
+
+msgctxt "event.5.message"
+msgid "fnv:9835bd10dd8a1e42"
+msgstr "情況比你原先預期的糟糕，你的間諜告訴你穿過藍色縊道南邊的家族已有自己征服整個王國的計劃，你必須加快腳步，否則會突然發現自己成為他們的子民了！"
+
+msgctxt "event.6.message"
+msgid "fnv:aa43fada84b02644"
+msgstr "情況比你原先預期的糟糕，你的間諜告訴你穿過藍色縊道北邊的家族已有自己征服整個王國的計劃，你必須加快腳步，否則會突然發現自己成為他們的子民了！"

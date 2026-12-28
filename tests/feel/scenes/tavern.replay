@@ -1,0 +1,37 @@
+# allow: 01-hero 297 the hint that the original draws and does not show (docs/optional-fixes.md)
+# allow: 03-exit 246 the hint that the original draws and does not show (docs/optional-fixes.md)
+# The hints under the tavern's window: the hovered hero, the guild, the
+# buttons, and none.
+2000 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++2500 key Return
++1500 click 45 214
++1200 shot 00-open
++100 move 305 380
++700 shot 01-hero
++100 move 300 440
++700 shot 02-below
++100 move 545 500
++700 shot 03-exit
++100 move 470 380
++700 shot 04-second
++100 move 400 100
++700 shot 05-none
++0 key Escape
++900 shot 06-closed
++100 exit 0

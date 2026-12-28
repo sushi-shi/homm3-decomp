@@ -58,7 +58,7 @@ def parameter(expression):
 
 class Native:
     def __init__(self, sources):
-        # Load the ordinary TU with its real Windows compiler profile. Its
+        # Load the ordinary TU with the shared C++17 profile. Its
         # includes contain the treasure constructors and hero domain.
         sources.definition(GENERATOR, 'type_random_map_generator::initializeObjectGenerators')
         self.sources = sources
@@ -71,7 +71,7 @@ class Native:
                     and (kind not in (cx.CursorKind.CONSTRUCTOR,
                                       cx.CursorKind.FUNCTION_DECL,
                                       cx.CursorKind.CXX_METHOD) or n.is_definition())), name)
-        # Invalid unrelated bodies may coexist in the VC6-profile TU; never
+        # Invalid unrelated bodies may coexist in the same TU; never
         # extract a value from one of those bodies.
         if (node.location.file and node.location.file.name == self.tu.spelling
                 and any(node.extent.start.offset <= end and start <= node.extent.end.offset

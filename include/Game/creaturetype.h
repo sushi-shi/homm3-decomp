@@ -1,10 +1,9 @@
 #ifndef HOMM3_CREATURETYPE_H
 #define HOMM3_CREATURETYPE_H
 
-#include "va.h"
-
 #include <assert.h>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "creaturetype_fwd.h"
 #include "town.h"
@@ -21,7 +20,7 @@ enum {
     moralAlignmentEvil = 3
 };
 
-inline int classifyTownAlignment(int townType)
+inline i32 classifyTownAlignment(TTownType townType)
 {
     switch (townType) {
     case eTownCastle:
@@ -42,17 +41,20 @@ inline int classifyTownAlignment(int townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(int type, int count = 2)
+inline const char* GetArmyName(TCreatureType type, i32 count = CREATURE_NAME_PLURAL)
 {
-    assert((type >= 0) && (type < kNumCreatureAndSiegeWeaponTypes));
-
-    // Retail bug: The release check accepts the table size as an index.
-    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes) {
+#if HOMM3_FIX_BUGS
+    if (type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
         return "";
-    } else {
-        return count == 1 ? akCreatureTypeTraits[type].m_name
-                          : akCreatureTypeTraits[type].m_plural_name;
-    }
+#else
+    assert(type >= 0 && type < kNumCreatureAndSiegeWeaponTypes);
+    // Retail bug: The release check accepts the table size as an index.
+    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes)
+        return "";
+#endif
+    return count == CREATURE_NAME_SINGULAR
+        ? akCreatureTypeTraits[type].m_name
+        : akCreatureTypeTraits[type].m_plural_name;
 }
 
 // The four elemental upgrades have their own creature types.
@@ -64,7 +66,7 @@ inline const char* GetArmyName(int type, int count = 2)
 
 // Never called. The first half
 // of a dwelling row lists base creatures. Out-of-range slots return zero.
-inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
+inline TCreatureType GetBaseCreature(TTownType townType, i32 baseCreatureNbr)
 {
     assert(townType != eTownNeutral);
     assert(baseCreatureNbr >= 0 && baseCreatureNbr < kNumCreatureTypesPerTown);
@@ -73,5 +75,7 @@ inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 }
 
 bool InitializeCreatureTypeTraitsTable();
+// Take the names of the selected language; keep the numbers.
+void RefreshCreatureTypeTraitsText();
 
 #endif

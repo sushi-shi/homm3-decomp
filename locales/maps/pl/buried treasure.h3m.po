@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: buried treasure.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8d16154bbfbfac25"
+msgstr "Zakopany skarb"
+
+msgctxt "map.description"
+msgid "fnv:af22ab096dad40bc"
+msgstr "Po wiekach poszukiwań odnaleziony został Gladius Tytanów. Niestety nie tylko ty dysponujesz tą informację. Trzech innych władców już zbiera już swe wojska, by go zdobyć!"
+
+msgctxt "object.9.58.1.artifact.message"
+msgid "fnv:eba1f98c0fec44b9"
+msgstr "Już masz zabrać Gladiusa, kiedy przed tobą nagle materializuje się dziesięciu przerażających Tytanów - dokładnie tak jak w dziecięcej historii. Podejmiesz wyzwanie i będziesz z nimi walczyć?"
+
+msgctxt "event.1.message"
+msgid "fnv:b03ffdc5542d3b4f"
+msgstr "Twoi uczeni po długich poszukiwaniach i przestudiowaniu wielu setek tomów ze zdziwieniem stwierdzili, że najbardziej wiarygodna informacja o miejscu ukrycia Gladiusa pochodzi z dziecięcej opowiastki 'Tim i Okropny Tytan'."
+
+msgctxt "event.2.message"
+msgid "fnv:ea5883b037091eeb"
+msgstr "Zgodnie z nią Tytani zamieszkujące niebiosa ukrywali swoje największe skarby pod ziemią. Tak aby żaden z nich przypadkiem ich nie znalazł. Niestety zgodnie z opowieścią skarbów strzeże wiele pułapek i przerażających potworów. Gladius MUSI być gdzieś pod ziemią!"

@@ -5,75 +5,71 @@
 #ifndef HOMM3_EDITOR_MAPFRAMEWND_H
 #define HOMM3_EDITOR_MAPFRAMEWND_H
 
+#include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
+#include "Editor/MapEditWnd.h"
 #include "Editor/MapEditingWnd.h"
 #include "Editor/Tile.h"
+#include "Editor/TileHRuler.h"
+#include "Editor/TileVRuler.h"
 
 class TGUIGameObject;
-class TMapEditWnd;
 class TGameMapMask;
-class TTileHRuler;
-class TTileVRuler;
 
-class TMapFrameWnd : public TMapEditingWnd, private TMapEditingWnd::TController {
+class TMapFrameWnd : public dialogs::Dialog, public TMapEditingWnd, private TMapEditingWnd::TController {
 public:
-    TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
+    TMapFrameWnd(TMapEditingWnd::TController* pController, i32 fileVersion, const TGameMap* pMap,
                  const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                  bool bShowPassability);
-    virtual ~TMapFrameWnd();
-    virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
 
-    void clearMap();
+    TMapEditWnd& getEditWnd() { return _m_editWnd; }
+
+    void clearMap() { _m_editWnd.clearMap(); }
     void setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstacleMask, bool bSecondLayer);
-    void moveViewRect(const CPoint& pos);
-    void update(const CRect& rect);
+    void moveViewRect(const TCell& pos);
+    void update() { _m_editWnd.update(); }
     void setZoom(TZoom zoom);
-    void showGrid(bool bShow);
-    void showPassability(bool bShow);
-    void selectObject(unsigned int objID);
-    // Float an object under the cursor until the mouse capture ends.
-    void grabObject(const TGUIGameObject& obj);
-    void onUndo();
-    void onObjectRemoved(unsigned int objID);
-    void animate(unsigned int frameNum, bool bForce);
-    void resetAnimation();
-    void makeVisible(unsigned int objID);
-    void selectionMode();
-    void brushMode(const CSize& size);
-    void fillMode();
-    TMapLayerObjectID getSelectedObjectID() const;
+    void showGrid(bool bShow) { _m_editWnd.showGrid(bShow); }
+    void showPassability(bool bShow) { _m_editWnd.showPassability(bShow); }
+    void selectObject(u32 objID) { _m_editWnd.selectObject(objID); }
+    // Float an object under the pointer until it is let go.
+    void grabObject(const TGUIGameObject& obj) { _m_editWnd.grabObject(obj); }
+    void onUndo() { _m_editWnd.onUndo(); }
+    void onObjectRemoved(u32 objID) { _m_editWnd.onObjectRemoved(objID); }
+    void animate(u32 frameNum) { _m_editWnd.animate(frameNum); }
+    void resetAnimation() { _m_editWnd.resetAnimation(); }
+    void makeVisible(u32 objID) { _m_editWnd.makeVisible(objID); }
+    void selectionMode() { _m_editWnd.selectionMode(); }
+    void brushMode(const TCellSize& size) { _m_editWnd.brushMode(size); }
+    void fillMode() { _m_editWnd.fillMode(); }
+    TMapLayerObjectID getSelectedObjectID() const { return _m_editWnd.getSelectedObjectID(); }
 
-protected:
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-    afx_msg void OnSetFocus(CWnd* pOldWnd);
-    DECLARE_MESSAGE_MAP()
+    void onSize() override;
 
 private:
-    virtual void onMoveMapViewRect(TMapViewingWnd* pWnd, const CPoint& pos);
-    virtual void onSizeMapViewRect(TMapViewingWnd* pWnd, const CSize& size);
-    virtual void onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& pos);
-    virtual void onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x,
-                                   unsigned int y);
-    virtual void onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj);
-    virtual void onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const CRect& rect);
-    virtual void onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect);
-    virtual void onEditBrushEndDrag(TMapEditingWnd* pWnd);
-    virtual void onEditBrushDrag(TMapEditingWnd* pWnd, const CRect& rect);
-    virtual void onEditFillRectAnchor(TMapEditingWnd* pWnd, const CRect& rect);
-    virtual void onEditFillRectDrag(TMapEditingWnd* pWnd, const CRect& rect);
-    virtual void onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect);
-
-    void _deleteAll();
+    void onMoveMapViewRect(TMapViewingWnd* pWnd, const TCell& pos) override;
+    void onSizeMapViewRect(TMapViewingWnd* pWnd, const TCellSize& size) override;
+    void onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const TCell& pos) override;
+    void onEditObjectSelected(TMapEditingWnd* pWnd, u32 objID) override;
+    void onEditEditObject(TMapEditingWnd* pWnd, u32 objID) override;
+    void onEditDeleteObject(TMapEditingWnd* pWnd, u32 objID) override;
+    void onEditGrabObject(TMapEditingWnd* pWnd, u32 objID) override;
+    void onEditCopyObject(TMapEditingWnd* pWnd, u32 objID) override;
+    void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, u32 x, u32 y) override;
+    void onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj) override;
+    void onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const TCellExtent& rect) override;
+    void onEditBrushBeginDrag(TMapEditingWnd* pWnd, const TCellExtent& rect) override;
+    void onEditBrushEndDrag(TMapEditingWnd* pWnd) override;
+    void onEditBrushDrag(TMapEditingWnd* pWnd, const TCellExtent& rect) override;
+    void onEditFillRectAnchor(TMapEditingWnd* pWnd, const TCellExtent& rect) override;
+    void onEditFillRectDrag(TMapEditingWnd* pWnd, const TCellExtent& rect) override;
+    void onEditFillRectEndDrag(TMapEditingWnd* pWnd, const TCellExtent& rect) override;
 
     TMapEditingWnd::TController* _m_pController;
-    TMapEditWnd* _m_pEditWnd;
-    TTileHRuler* _m_pHRuler;
-    TTileVRuler* _m_pVRuler;
+    TMapEditWnd& _m_editWnd;
+    TTileHRuler& _m_hRuler;
+    TTileVRuler& _m_vRuler;
 };
 
 #endif

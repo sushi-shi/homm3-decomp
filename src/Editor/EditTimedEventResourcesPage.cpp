@@ -1,30 +1,21 @@
 // The resources page of the timed event sheet: the resources the event
 // gives or takes, edited in a resource quantities dialog that sits at the
 // page's frame.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include "va.h"
 #include "Editor/EditTimedEventResourcesPage.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ResourceQuantitiesDlg.h"
 #include "Editor/TimedEvent.h"
 
 TEditTimedEventResourcesPage::TEditTimedEventResourcesPage(const TTimedEvent& event)
-    : CPropertyPage(TEditTimedEventResourcesPage::IDD),
-      _m_pResourceQuantitiesDlg(NULL)
+    : Page(TEditTimedEventResourcesPage::IDD),
+      _m_pResourceQuantitiesDlg(std::make_unique<TResourceQuantitiesDlg>(event.getResourceQuantities()))
 {
-    _m_pResourceQuantitiesDlg = new TResourceQuantitiesDlg(event.getResourceQuantities());
-    if (!_m_pResourceQuantitiesDlg)
-        throw TAllocationFailure();
-    m_psp.pszTitle = m_strCaption = kResourcesPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(kResourcesPageCaptionStr);
 }
 
-TEditTimedEventResourcesPage::~TEditTimedEventResourcesPage()
-{
-    delete _m_pResourceQuantitiesDlg;
-}
+TEditTimedEventResourcesPage::~TEditTimedEventResourcesPage() = default;
 
 const TResourceQuantities& TEditTimedEventResourcesPage::getResourceQuantities() const
 {
@@ -36,40 +27,20 @@ bool TEditTimedEventResourcesPage::wasModified() const
     return _m_pResourceQuantitiesDlg->wasModified();
 }
 
-BEGIN_MESSAGE_MAP(TEditTimedEventResourcesPage, CPropertyPage)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-int TEditTimedEventResourcesPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1
-        || !_m_pResourceQuantitiesDlg->Create(TResourceQuantitiesDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void TEditTimedEventResourcesPage::OnDestroy()
-{
-    _m_pResourceQuantitiesDlg->DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
 // Move the resource quantities dialog to the frame's top-left corner,
-// after it in the tab order. The frame stays.
-BOOL TEditTimedEventResourcesPage::OnInitDialog()
+// after it in the tab order, before removing the frame. In the original the
+// frame stayed, unseen behind the panel of the same size.
+void TEditTimedEventResourcesPage::onInit()
 {
-    CPropertyPage::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pResourceQuantitiesDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    return TRUE;
+    _m_pResourceQuantitiesDlg->create(*this);
+    Page::onInit();
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_pResourceQuantitiesDlg->placeAt(frame);
+    frame.remove();
 }
 
-void TEditTimedEventResourcesPage::OnOK()
+void TEditTimedEventResourcesPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_pResourceQuantitiesDlg->OnOK();
+    Page::onOK();
+    _m_pResourceQuantitiesDlg->onOK();
 }

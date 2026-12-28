@@ -1,12 +1,10 @@
 // The tileset sprites, their traits tables and palette animation, and the
 // per-zoom drawing functions.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>
 
-#include "va.h"
 #include "csprite.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
@@ -14,92 +12,92 @@
 #include "Editor/Tile.h"
 
 namespace {
-void DrawTile(const CSprite* pSprite, unsigned int frameNum, int x, int y,
-              uword* pBuffer, unsigned int width, unsigned int height,
-              unsigned int pitch, bool bHFlip, bool bVFlip)
+void DrawTile(const CSprite* pSprite, u32 frameNum, i32 x, i32 y,
+              uword* pBuffer, u32 width, u32 height,
+              u32 pitch, bool bHFlip, bool bVFlip)
 {
     assert(pSprite != NULL);
-    unsigned int tileSize = akZoomTraits[eZoom100].m_tileSize;
+    u32 tileSize = akZoomTraits[eZoom100].m_tileSize;
     pSprite->DrawTile(frameNum, 0, 0, tileSize, tileSize, pBuffer, x, y,
                       width, height, pitch, bHFlip, bVFlip);
 }
 
-void DrawAdvObj(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                uword* pBuffer, unsigned int width, unsigned int height,
-                unsigned int pitch, unsigned short flagColor)
+void DrawAdvObj(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                uword* pBuffer, u32 width, u32 height,
+                u32 pitch, u16 flagColor)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjWithFlag(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
                                 x, y, width, height, pitch, flagColor, false);
 }
 
-void DrawAdvObjShadow(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                      unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                      uword* pBuffer, unsigned int width, unsigned int height,
-                      unsigned int pitch)
+void DrawAdvObjShadow(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                      u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                      uword* pBuffer, u32 width, u32 height,
+                      u32 pitch)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjShadow(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
                               x, y, width, height, pitch, false);
 }
 
-void DrawTileScaled50(const CSprite* pSprite, unsigned int frameNum, int x, int y,
-                      uword* pBuffer, unsigned int width, unsigned int height,
-                      unsigned int pitch, bool bHFlip, bool bVFlip)
+void DrawTileScaled50(const CSprite* pSprite, u32 frameNum, i32 x, i32 y,
+                      uword* pBuffer, u32 width, u32 height,
+                      u32 pitch, bool bHFlip, bool bVFlip)
 {
     assert(pSprite != NULL);
-    unsigned int tileSize = akZoomTraits[eZoom50].m_tileSize;
+    u32 tileSize = akZoomTraits[eZoom50].m_tileSize;
     pSprite->DrawTileScaled50(frameNum, 0, 0, tileSize, tileSize, pBuffer, x, y,
                               width, height, pitch, bHFlip, bVFlip);
 }
 
-void DrawAdvObjScaled50(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                        unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                        uword* pBuffer, unsigned int width, unsigned int height,
-                        unsigned int pitch, unsigned short flagColor)
+void DrawAdvObjScaled50(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                        u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                        uword* pBuffer, u32 width, u32 height,
+                        u32 pitch, u16 flagColor)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjWithFlagScaled50(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
                                         x, y, width, height, pitch, flagColor);
 }
 
-void DrawAdvObjShadowScaled50(const CSprite* pSprite, unsigned int frameNum,
-                              int srcX, int srcY,
-                              unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                              uword* pBuffer, unsigned int width,
-                              unsigned int height, unsigned int pitch)
+void DrawAdvObjShadowScaled50(const CSprite* pSprite, u32 frameNum,
+                              i32 srcX, i32 srcY,
+                              u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                              uword* pBuffer, u32 width,
+                              u32 height, u32 pitch)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjShadowScaled50(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
                                       x, y, width, height, pitch);
 }
 
-void DrawTileScaled25(const CSprite* pSprite, unsigned int frameNum, int x, int y,
-                      uword* pBuffer, unsigned int width, unsigned int height,
-                      unsigned int pitch, bool bHFlip, bool bVFlip)
+void DrawTileScaled25(const CSprite* pSprite, u32 frameNum, i32 x, i32 y,
+                      uword* pBuffer, u32 width, u32 height,
+                      u32 pitch, bool bHFlip, bool bVFlip)
 {
     assert(pSprite != NULL);
-    unsigned int tileSize = akZoomTraits[eZoom25].m_tileSize;
+    u32 tileSize = akZoomTraits[eZoom25].m_tileSize;
     pSprite->DrawTileScaled25(frameNum, 0, 0, tileSize, tileSize, pBuffer, x, y,
                               width, height, pitch, bHFlip, bVFlip);
 }
 
-void DrawAdvObjScaled25(const CSprite* pSprite, unsigned int frameNum, int srcX, int srcY,
-                        unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                        uword* pBuffer, unsigned int width, unsigned int height,
-                        unsigned int pitch, unsigned short flagColor)
+void DrawAdvObjScaled25(const CSprite* pSprite, u32 frameNum, i32 srcX, i32 srcY,
+                        u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                        uword* pBuffer, u32 width, u32 height,
+                        u32 pitch, u16 flagColor)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjWithFlagScaled25(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
                                         x, y, width, height, pitch, flagColor);
 }
 
-void DrawAdvObjShadowScaled25(const CSprite* pSprite, unsigned int frameNum,
-                              int srcX, int srcY,
-                              unsigned int srcWidth, unsigned int srcHeight, int x, int y,
-                              uword* pBuffer, unsigned int width,
-                              unsigned int height, unsigned int pitch)
+void DrawAdvObjShadowScaled25(const CSprite* pSprite, u32 frameNum,
+                              i32 srcX, i32 srcY,
+                              u32 srcWidth, u32 srcHeight, i32 x, i32 y,
+                              uword* pBuffer, u32 width,
+                              u32 height, u32 pitch)
 {
     assert(pSprite != NULL);
     pSprite->DrawAdvObjShadowScaled25(frameNum, srcX, srcY, srcWidth, srcHeight, pBuffer,
@@ -119,14 +117,15 @@ const char* const akGroundTilesetName[kNumTerrainTypes] = {
     "rocktl.def",
 };
 
-const char* const akRiverTilesetName[4] = {
+// Type zero means no river or road. Sprite index zero draws type one.
+const char* const akRiverTilesetName[kNumRiverTypes - 1] = {
     "clrrvr.def",
     "icyrvr.def",
     "mudrvr.def",
     "lavrvr.def",
 };
 
-const char* const akRoadTilesetName[3] = {
+const char* const akRoadTilesetName[kNumRoadTypes - 1] = {
     "dirtrd.def",
     "gravrd.def",
     "cobbrd.def",
@@ -178,14 +177,14 @@ TGroundTilesetTraits aGroundTilesetTraitsImp[kNumTerrainTypes] = {
     TGroundTilesetTraits(false, 48, akRockTileTraits),
 };
 
-TRiverTilesetTraits aRiverTilesetTraitsImp[4] = {
+TRiverTilesetTraits aRiverTilesetTraitsImp[kNumRiverTypes - 1] = {
     { NULL, true },
     { NULL, false },
     { NULL, true },
     { NULL, true },
 };
 
-TRoadTilesetTraits aRoadTilesetTraitsImp[3] = {
+TRoadTilesetTraits aRoadTilesetTraitsImp[kNumRoadTypes - 1] = {
     { NULL },
     { NULL },
     { NULL },
@@ -204,7 +203,7 @@ const TRoadTilesetTraits* akRoadTilesetTraits = aRoadTilesetTraitsImp;
 
 void loadTilesets()
 {
-    unsigned int tilesetNum;
+    u32 tilesetNum;
 
     // One guard byte holds the three arrays' bits.
 
@@ -214,13 +213,13 @@ void loadTilesets()
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akGroundTilesetName[tilesetNum]));
         if (!apAutoGroundTilesetSprite[tilesetNum].get())
             throw TRuntimeError();
-        assert(apAutoGroundTilesetSprite[tilesetNum]->GetNumFrames(0)
+        assert(apAutoGroundTilesetSprite[tilesetNum]->GetNumFrames()
                == aGroundTilesetTraitsImp[tilesetNum].m_numTiles);
         aGroundTilesetTraitsImp[tilesetNum].m_pSprite = apAutoGroundTilesetSprite[tilesetNum].get();
     }
 
-    static TResourcePtr<CSprite> apAutoRiverTilesetSprite[4];
-    for (tilesetNum = 0; tilesetNum < 4; tilesetNum++) {
+    static TResourcePtr<CSprite> apAutoRiverTilesetSprite[kNumRiverTypes - 1];
+    for (tilesetNum = 0; tilesetNum < kNumRiverTypes - 1; tilesetNum++) {
         apAutoRiverTilesetSprite[tilesetNum] =
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akRiverTilesetName[tilesetNum]));
         if (!apAutoRiverTilesetSprite[tilesetNum].get())
@@ -228,8 +227,8 @@ void loadTilesets()
         aRiverTilesetTraitsImp[tilesetNum].m_pSprite = apAutoRiverTilesetSprite[tilesetNum].get();
     }
 
-    static TResourcePtr<CSprite> apAutoRoadTilesetSprite[3];
-    for (tilesetNum = 0; tilesetNum < 3; tilesetNum++) {
+    static TResourcePtr<CSprite> apAutoRoadTilesetSprite[kNumRoadTypes - 1];
+    for (tilesetNum = 0; tilesetNum < kNumRoadTypes - 1; tilesetNum++) {
         apAutoRoadTilesetSprite[tilesetNum] =
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akRoadTilesetName[tilesetNum]));
         if (!apAutoRoadTilesetSprite[tilesetNum].get())
@@ -238,51 +237,51 @@ void loadTilesets()
     }
 }
 
-void animateTilesets(unsigned int frameNum)
+void animateTilesets(u32 frameNum)
 {
-    register const int kWaterCycle1Begin = 229;
-    register const int kWaterCycle1End = 241;
-    register const int kWaterCycle2Begin = 242;
-    register const int kWaterCycle2End = 254;
-    int waterCycle1Step = -(frameNum % (kWaterCycle1End - kWaterCycle1Begin));
-    int waterCycle2Step = -(frameNum % (kWaterCycle2End - kWaterCycle2Begin));
+    const i32 kWaterCycle1Begin = 229;
+    const i32 kWaterCycle1End = 241;
+    const i32 kWaterCycle2Begin = 242;
+    const i32 kWaterCycle2End = 254;
+    i32 waterCycle1Step = -(frameNum % (kWaterCycle1End - kWaterCycle1Begin));
+    i32 waterCycle2Step = -(frameNum % (kWaterCycle2End - kWaterCycle2Begin));
     CSprite* pWaterSprite = aGroundTilesetTraitsImp[eTerrainWater].m_pSprite;
     pWaterSprite->ColorCycle(kWaterCycle1Begin, kWaterCycle1End - 1, waterCycle1Step);
     pWaterSprite->ColorCycle(kWaterCycle2Begin, kWaterCycle2End - 1, waterCycle2Step);
 
-    register const int kLavaCycleBegin = 246;
-    register const int kLavaCycleEnd = 255;
-    int lavaCycleStep = -(frameNum % (kLavaCycleEnd - kLavaCycleBegin));
+    const i32 kLavaCycleBegin = 246;
+    const i32 kLavaCycleEnd = 255;
+    i32 lavaCycleStep = -(frameNum % (kLavaCycleEnd - kLavaCycleBegin));
     CSprite* pLavaSprite = aGroundTilesetTraitsImp[eTerrainLava].m_pSprite;
     pLavaSprite->ColorCycle(kLavaCycleBegin, kLavaCycleEnd - 1, lavaCycleStep);
 
-    register const int kClearRiverCycle1Begin = 183;
-    register const int kClearRiverCycle1End = 195;
-    register const int kClearRiverCycle2Begin = 195;
-    register const int kClearRiverCycle2End = 201;
-    int clearRiverCycle1Step = -(frameNum % (kClearRiverCycle1End - kClearRiverCycle1Begin));
-    int clearRiverCycle2Step = -(frameNum % (kClearRiverCycle2End - kClearRiverCycle2Begin));
-    CSprite* pClearRiverSprite = aRiverTilesetTraitsImp[0].m_pSprite;
+    const i32 kClearRiverCycle1Begin = 183;
+    const i32 kClearRiverCycle1End = 195;
+    const i32 kClearRiverCycle2Begin = 195;
+    const i32 kClearRiverCycle2End = 201;
+    i32 clearRiverCycle1Step = -(frameNum % (kClearRiverCycle1End - kClearRiverCycle1Begin));
+    i32 clearRiverCycle2Step = -(frameNum % (kClearRiverCycle2End - kClearRiverCycle2Begin));
+    CSprite* pClearRiverSprite = aRiverTilesetTraitsImp[eRiverClear - 1].m_pSprite;
     pClearRiverSprite->ColorCycle(kClearRiverCycle1Begin, kClearRiverCycle1End - 1, clearRiverCycle1Step);
     pClearRiverSprite->ColorCycle(kClearRiverCycle2Begin, kClearRiverCycle2End - 1, clearRiverCycle2Step);
 
-    register const int kMudRiverCycle1Begin = 228;
-    register const int kMudRiverCycle1End = 240;
-    register const int kMudRiverCycle2Begin = 183;
-    register const int kMudRiverCycle2End = 189;
-    register const int kMudRiverCycle3Begin = 240;
-    register const int kMudRiverCycle3End = 246;
-    int mudRiverCycle1Step = -(frameNum % (kMudRiverCycle1End - kMudRiverCycle1Begin));
-    int mudRiverCycle2Step = -(frameNum % (kMudRiverCycle2End - kMudRiverCycle2Begin));
-    int mudRiverCycle3Step = -(frameNum % (kMudRiverCycle3End - kMudRiverCycle3Begin));
-    CSprite* pMudRiverSprite = aRiverTilesetTraitsImp[2].m_pSprite;
+    const i32 kMudRiverCycle1Begin = 228;
+    const i32 kMudRiverCycle1End = 240;
+    const i32 kMudRiverCycle2Begin = 183;
+    const i32 kMudRiverCycle2End = 189;
+    const i32 kMudRiverCycle3Begin = 240;
+    const i32 kMudRiverCycle3End = 246;
+    i32 mudRiverCycle1Step = -(frameNum % (kMudRiverCycle1End - kMudRiverCycle1Begin));
+    i32 mudRiverCycle2Step = -(frameNum % (kMudRiverCycle2End - kMudRiverCycle2Begin));
+    i32 mudRiverCycle3Step = -(frameNum % (kMudRiverCycle3End - kMudRiverCycle3Begin));
+    CSprite* pMudRiverSprite = aRiverTilesetTraitsImp[eRiverMuddy - 1].m_pSprite;
     pMudRiverSprite->ColorCycle(kMudRiverCycle1Begin, kMudRiverCycle1End - 1, mudRiverCycle1Step);
     pMudRiverSprite->ColorCycle(kMudRiverCycle2Begin, kMudRiverCycle2End - 1, mudRiverCycle2Step);
     pMudRiverSprite->ColorCycle(kMudRiverCycle3Begin, kMudRiverCycle3End - 1, mudRiverCycle3Step);
 
-    register const int kLavaRiverCycleBegin = 240;
-    register const int kLavaRiverCycleEnd = 249;
-    int lavaRiverCycleStep = -(frameNum % (kLavaRiverCycleEnd - kLavaRiverCycleBegin));
-    CSprite* pLavaRiverSprite = aRiverTilesetTraitsImp[3].m_pSprite;
+    const i32 kLavaRiverCycleBegin = 240;
+    const i32 kLavaRiverCycleEnd = 249;
+    i32 lavaRiverCycleStep = -(frameNum % (kLavaRiverCycleEnd - kLavaRiverCycleBegin));
+    CSprite* pLavaRiverSprite = aRiverTilesetTraitsImp[eRiverLava - 1].m_pSprite;
     pLavaRiverSprite->ColorCycle(kLavaRiverCycleBegin, kLavaRiverCycleEnd - 1, lavaRiverCycleStep);
 }

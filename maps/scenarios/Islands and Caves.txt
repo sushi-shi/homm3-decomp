@@ -1,0 +1,16 @@
+at 0 0x179
+victory standard
+
+at 0 0x17a
+loss standard
+
+at 0 0x1ab
+rumours {}
+
+at 0 0x364de
+timed_events {
+    event "Intro" day 1 for red, blue, tan, green, teal, pink humans
+        message "Generations ago, four warring factions were threatening to plunge the entire kingdom into chaos.  The King had the four leaders and their followers banished to a chain of islands and forbade the use of boats in an effort to keep them and their descendants out of trouble."
+    event "Intro Part 2" day 1 for red, blue, tan, green, teal, pink humans
+        message "Little did the King realize, however, that the islands were connected by a series of underground tunnels and caverns, allowing underground access to most of the islands in the area!  At last, you have the opportunity to finish the feud that your ancestors started so long ago!"
+}

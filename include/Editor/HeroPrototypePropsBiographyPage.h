@@ -3,29 +3,25 @@
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSBIOGRAPHYPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSBIOGRAPHYPAGE_H
 
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class THeroPrototype;
 
-class THeroPrototypePropsBiographyPage : public CPropertyPage {
+class THeroPrototypePropsBiographyPage : public dialogs::Page {
 public:
-    THeroPrototypePropsBiographyPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype);
+    explicit THeroPrototypePropsBiographyPage(THeroPrototype* pNewPrototype);
     virtual ~THeroPrototypePropsBiographyPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_HERO_PROTOTYPE_PROPS_BIOGRAPHY };
-    CEdit _m_biographyEdit;
+    dialogs::Edit& _m_biographyEdit = get<dialogs::Edit>(IDC_BIOGRAPHY_EDIT);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
-    const THeroPrototype& _m_oldPrototype;
     THeroPrototype* _m_pNewPrototype;
     bool _m_bModified;
 };

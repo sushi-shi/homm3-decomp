@@ -6,25 +6,23 @@
 
 #include <bitset>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
-class TMapSpecsArtifactsPage : public CPropertyPage {
+class TMapSpecsArtifactsPage : public dialogs::Page {
 public:
     TMapSpecsArtifactsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsArtifactsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_ARTIFACTS };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCheckChangeArtifactsList();
-    DECLARE_MESSAGE_MAP()
+    void OnCheckChangeArtifactsList();
 
 private:
     const TGameMap& _m_oldMap;
@@ -33,7 +31,7 @@ private:
     std::bitset<kNumArtifacts> _m_disabledArtifacts;
 
 public:
-    CCheckListBox _m_artifactsList;
+    dialogs::CheckList& _m_artifactsList = get<dialogs::CheckList>(IDC_ENABLED_ARTIFACTS_LIST);
 };
 
 #endif

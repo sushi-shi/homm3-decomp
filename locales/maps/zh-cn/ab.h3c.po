@@ -1,0 +1,1138 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ab.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:3784d4ce4c61ddd1"
+msgstr "末日之刃"
+
+msgctxt "campaign.description"
+msgid "fnv:6f562c397ae09528"
+msgstr "欧弗的国王路西法-克里根企图寻找末日之刃，毁灭整个世界。凯瑟琳王后、罗兰德国王和勇士格鲁踏上了铲除邪恶的征途。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:2126d90ad70fbf3d"
+msgstr "欧弗的大军向埃拉西亚汹涌而来，凯瑟琳王后决定死守边境，等待增援。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:e6ec2981fb4969d0"
+msgstr "这次我真是低估了敌人，在以前的战争中，克里根族总是扮演着不起眼的角色，现在看来，他们其实是在保存实力。现在我把军队撤回了埃拉西亚境内，沿着缪斯山脉驻扎下来。这儿易守难攻，是进行防御的最佳地点。只要我能守住缪斯山脉，就能保证埃拉西亚不受这些野蛮人的侵犯。只要等到了后方派来的援军，我就能立刻进行反击。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:5ffcea6cd2b28d2c"
+msgstr "塞尔伦是欧弗最著名的英雄，也是国王路西法-克里根最忠心的将领，国王派他寻找三件传说中的宝物以铸造末日之刃。就在塞尔伦即将完成使命的时候，出现了三个元素城的英雄，他们把宝物夺走了。塞尔伦对他们紧追不舍，现在终于要赶上了。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:decd7975a22a9fdd"
+msgstr "我正在执行一个绝密的任务，要在大陆上找到三件宝物。在我快要成功的时候，有几个神秘人物抢先一步将宝物夺走了。这几个月来，我不断打探他们的下落，现在终于知道了他们的藏身之处。竟敢在太岁头上动土，他们这次死定了！！"
+
+msgctxt "scenario.3.region"
+msgid "fnv:6293424c946b28f2"
+msgstr "半人半精灵的勇士格鲁统率着埃拉西亚最精锐的幻影战队，这次他要用拿手的游击战术将敌人全部消灭，附近的各种生物巢穴将成为他的主要兵力来源。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:3fd74405240f3aa2"
+msgstr "根据最新的情报，凯瑟琳王后和罗兰德国王的军队已经撤回了埃拉西亚境内。埃里虽然做出一种置身事外的姿态，但还是在暗中支持埃拉西亚。今天早上我收到了王后的来信，她希望我在埃里的边境地带牵制敌人的行动，用我最擅长的游击战让克里根人疲于奔命。不过，她目前没有余力为我们提供支援，我们只能依靠自己的力量来获得胜利。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:9287a2027eb9d54b"
+msgstr "塞尔伦必须找到伟大的铸剑师卡伦达，只有他知道如何铸造末日之刃。听说元素城已经派兵将卡伦达重重保护起来，所以这个任务还是有点难度的。末日之刃到手之后，塞尔伦就可以回首都向国王报捷了。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:c6a65bbbfaeb3167"
+msgstr "国王陛下希望得到末日之刃，然后用它毁灭这个堕落的世界。我现在已经得到了铸造末日之刃的三件宝物，下一步就是让铸剑师卡伦达将宝剑铸成。以前阻碍过我的神秘人物又出现了，但这次他们不敢来动我，反而把卡伦达团团围住，不让我接近。这帮笨蛋，要是我早就把卡伦达给杀了，他们的这种妇人之仁真让我恶心，根本不配做我的对手。"
+
+msgctxt "scenario.5.region"
+msgid "fnv:a3091d689ad5f636"
+msgstr "罗兰德国王和摩甘-肯达尔将军必须率军穿过湖泊，越过大山，向北方挺进，从而配合凯瑟琳王后对敌人形成合围之势。"
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:640ee342bd7c8483"
+msgstr "元素城的将军们自称是上天派来铲除邪恶的使者，为了打倒路西法-克里根，他们不惜牺牲一切。凯瑟琳对他们是深信不疑，但我可不理会这一套，只不过现在形势严峻，我们没有什么选择的余地，就暂且合作一次吧。说实话我对他们不抱太大的希望，只要别拖我的后腿就行。"
+
+msgctxt "scenario.6.region"
+msgid "fnv:bb49048a9bf2e1d4"
+msgstr "格鲁要潜入敌人的大后方，将他们所有的逃亡路线都切断。只要这次战役能成功，格鲁就能配合主力部队将敌人重重围困，聚而歼之。"
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:2890a5547cebb03b"
+msgstr "虽然目前形势略有好转，但我军兵力太少，现在还不容乐观。不过听说元素城已经和凯瑟琳王后结成了同盟，他们在以后的战斗中会倾尽全力协助我们。这次我的任务是潜入欧弗的大后方，在那里破坏克里根人的补给线。在凯瑟琳王后大举反攻的时候，我还要封锁敌人的逃跑路线，让这些侵略者血债血偿。"
+
+msgctxt "scenario.7.region"
+msgid "fnv:f61335c38d4ebb31"
+msgstr "埃拉西亚的领主们厌倦了战争，他们决定不再向前线派出增援。万般无奈之下，凯瑟琳决定依靠自己的力量将战争进行到底，现在她唯一的盟友就是元素城了。摩甘-肯达尔将军准备回国游说那些领主，并且选出埃拉西亚王位的继承人，而格鲁会继续跟随凯瑟琳王后，为铲除邪恶贡献自己所有的力量。"
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:7d02cb6c0089e964"
+msgstr "克里根族的主力部队已经伤亡殆尽了，战局对我们非常有利。但是埃拉西亚的贵族们认为我军已经取得了完全的胜利，没有必要将战争继续下去了，他们不愿再为前方的军队提供后援物资。看来他们根本没有意识到这场战争的深远意义。万般无奈之下，我和罗兰德以及元素城的英雄们决定依靠自己的力量将战争进行到底。我们的下一个对手就是敌人最勇猛的将领塞尔伦，听说末日之刃就在他手上。"
+
+msgctxt "scenario.8.region"
+msgid "fnv:045607bbb35b0c36"
+msgstr "我军虽然消灭了欧弗的主力部队，但听说路西法-克里根正向尼根的地下领主请求增援。为了确保战争的胜利，我们必须速战速决，在六十天内攻克欧弗的首都格里拉。此外，凯瑟琳要求格鲁好好利用末日之刃，并将之一直带到格里拉。"
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:749c693cc4d0396f"
+msgstr "我们终于把末日之刃夺了过来，现在就只剩下消灭路西法-克里根的最后一战了。欧弗的残余军队现在都聚集在他们的首都格里拉，准备作垂死挣扎。根据最新的情报，路西法-克里根已经派出使者向尼根的地下领主求救，尼根人是否会派出援军现在还是个未知数，但我们要作最坏的打算，务必要用最短的时间将路西法-克里根彻底消灭。"
+
+msgctxt "scenario.8.epilogue"
+msgid "fnv:4c75cd22cef65ebc"
+msgstr "路西法-克里根终于被消灭了，残余的敌人四散奔逃。元素城的英雄们神秘的消失了，但我相信当邪恶再次出现时，他们还会挺身而出。至于我和罗兰德，我们决定离开埃拉西亚，回到恩洛斯和我们的儿子团聚。格鲁会带着末日之刃回到埃拉西亚的森林里去，那里才是他的天下。我把末日之刃留给了他，至于怎样处置这把宝剑，就由他来决定，我相信他不会让我失望的。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:3195fa8ba6ff2af2"
+msgstr "战火重燃"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:2995d0efc21a1a0e"
+msgstr "凯瑟琳必须消灭所有的敌人，不然欧弗的邪恶势力将入侵整个埃拉西亚。凯瑟琳在这个场景中最多能升至第18级，她的经验值、魔法和技能可以随她进入下一个场景。"
+
+msgctxt "scenario.1.town.65.60.0.name"
+msgid "fnv:42098afc79524d9c"
+msgstr "纳克塞尔"
+
+msgctxt "scenario.1.town.62.37.0.name"
+msgid "fnv:8a8d7b8f074012a0"
+msgstr "杰塔德"
+
+msgctxt "scenario.1.town.38.24.0.name"
+msgid "fnv:26a78b2edd20c867"
+msgstr "恩德斯坦"
+
+msgctxt "scenario.1.town.38.50.0.name"
+msgid "fnv:3975a846fc793159"
+msgstr "嘉德顿"
+
+msgctxt "scenario.1.town.14.57.0.name"
+msgid "fnv:f73c515501dd220d"
+msgstr "潘德恩"
+
+msgctxt "scenario.1.town.66.13.0.name"
+msgid "fnv:391512c1823ab225"
+msgstr "达克尼"
+
+msgctxt "scenario.1.town.6.39.0.name"
+msgid "fnv:35b2f0d6be12f598"
+msgstr "德费斯"
+
+msgctxt "scenario.1.town.6.39.0.event.1.message"
+msgid "fnv:92f6e92abb57f758"
+msgstr "增援部队到达了。"
+
+msgctxt "scenario.1.town.11.15.0.name"
+msgid "fnv:93a3d3e0104d06c5"
+msgstr "马斯顿"
+
+msgctxt "scenario.1.object.25.4.0.monster.message"
+msgid "fnv:6c24ac88fcb49610"
+msgstr "“我们精灵族负责守卫元素城，你要证明自己是个真正的勇士才能进入。”"
+
+msgctxt "scenario.1.town.35.67.0.name"
+msgid "fnv:98b104d32a0420a9"
+msgstr "萨斯德尔"
+
+msgctxt "scenario.1.object.41.67.0.monster.message"
+msgid "fnv:af70b57de188e25b"
+msgstr "前方出现了一群土元素，你虽然不想和它们战斗，但总不能不保护自己吧。"
+
+msgctxt "scenario.1.object.24.69.0.monster.message"
+msgid "fnv:f75fbe986582e272"
+msgstr "前方出现了一群火元素，看来它们并不欢迎你，一场大战是不可避免了。"
+
+msgctxt "scenario.1.object.33.68.0.event.message"
+msgid "fnv:41cedfa25dd386c9"
+msgstr "你终于看到了这座奇异的城堡，记得上次经过这里的时候这儿还是块平地呢，这城堡就像是从天上掉下来的。城里的一切都那么陌生，你真是大开眼界，不管怎么说，来这儿一次绝对是值得的。"
+
+msgctxt "scenario.1.object.36.5.0.event.message"
+msgid "fnv:11eadf46a945d948"
+msgstr "你的眼前出现了一座城堡，你知道里面一定有不寻常的东西。不过，在进去看之前，你还得打一仗才行。"
+
+msgctxt "scenario.1.town.38.4.0.name"
+msgid "fnv:797c2fd8089f92d4"
+msgstr "诺德顿"
+
+msgctxt "scenario.1.object.23.40.0.monster.message"
+msgid "fnv:b144686552632718"
+msgstr "“只要有我们在，你就休想通过。”"
+
+msgctxt "scenario.1.object.56.7.0.event.message"
+msgid "fnv:2a4a78930e4c5bd6"
+msgstr "远方的这块土地就是欧弗了，那儿到处是肆虐的魔物，是一片死亡之地。据说那儿以前是矮人的家园，但自从克里根族入侵以后，他们就不得不背井离乡，过起了流浪生活。"
+
+msgctxt "scenario.1.object.51.38.0.event.message"
+msgid "fnv:5c7ced2a2882fd6a"
+msgstr "欧弗以前也曾经是个美丽富饶的国家，但克里根族毁灭了这一切。良田变成了荒地、清泉变成了岩浆，希望变成了绝望。现在是时候把这些邪恶势力一扫而光了。"
+
+msgctxt "scenario.1.object.54.57.0.event.message"
+msgid "fnv:03d1dfba056d91ab"
+msgstr "你的眼前是一片荒芜的土地，到处是毒雾缭绕，暗无天日，几乎所有的植物都枯死了。你只觉得有一股寒意从脚底升起，但恐惧反而激起了你的斗志。"
+
+msgctxt "scenario.1.object.64.14.0.event.message"
+msgid "fnv:2185f84ea8e6aea7"
+msgstr "这就是达克尼城，是以上古时代一个邪恶的天神命名的，他象征痛苦和毁灭。"
+
+msgctxt "scenario.1.object.18.40.0.monster.message"
+msgid "fnv:2533d4b907aacdd0"
+msgstr "“欢迎欢迎，我尊敬的女王陛下，路西法陛下要我们在此问候你，希望你一路上过得还愉快。不过，既然来了，就别想回去啦！”说着，这些恶魔冲过来发起了攻击。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0d225fc5f805998c"
+msgstr "你低估了欧弗的实力，他们的精锐部队使你的疲惫之师措手不及。迫不得已之下，你将部队撤到了边境地带，在此重整军容，准备和敌人背水一战。你已经没有退路了，绝不能让入侵者再前进一步，愿天堂的圣光保佑你。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cdf24b7a81b1d9a9"
+msgstr "一个信使匆匆忙忙跑到你的面前，他带来了摩甘-肯达尔的战报：“我尊敬的王后，非常抱歉给你带来了坏消息，我军的东部战线被敌人突破了。不过我以我的名誉发誓，绝不让敌人再前进一步。”"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:96dc5ce3674da58a"
+msgstr "一个信使骑马赶来，看他的脸上喜气洋洋，你就知道有好消息了。果然，他带来了你的丈夫罗兰德的亲笔信：“亲爱的凯瑟琳，形势已经有转机了，我在首都斯坦德威克附近聚集了最精锐的部队，现在正出发收复东部战线的失地，不久之后就能和摩甘-肯达尔会师。请你再坚持一下，我们的联合部队很快就能来支援你了。爱你的罗兰德。”"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8aa6ccfe3c73da68"
+msgstr "天上突然下起了酸雨，士兵们的武器铠甲都受到了侵蚀，看来这次的损失不小。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:a3c35b47bd4707cf"
+msgstr "你的魔法师带来了好消息，他们从酸雨里提炼出了硫磺，总算弥补了一点损失。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:675e15cde8a1a4c3"
+msgstr "一个浑身浴血的信使冲进了营地，他给你带来了坏消息：“亲爱的凯瑟琳，我真不知道该用什么话来表达我的歉意。我军的进展没有想象中那么顺利，敌人的士兵可谓悍不畏死，在气势上压倒了我们。已经有数百个勇士永远离开了我们，估计接下来的几天还会有更多。我真是万分想念你，但形势逼人，恐怕要过很久才能到你的身边了。爱你的罗兰德。”看完信以后，你不由得泪流满面，心中祈祷着罗兰德能平平安安。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:8b1af46b235b3a34"
+msgstr "那让人厌恶的雨终于停了，阳光重新照耀在大地上，看来是老天开恩了。"
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:b899c185e994693b"
+msgstr "信使这次又带来了坏消息，你的丈夫罗兰德在战斗中受伤了。你只觉得两眼发黑，心急如焚。"
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:50f190f5bf2c942e"
+msgstr "就在你无比担忧罗兰德的时候，又来了一个信使，罗兰德在信中这样写道：“亲爱的凯瑟琳，你不必对我的伤势过分担忧，我受的伤并不是很严重，过些天就会好的。不过那一次可真凶险，敌人以优势兵力包围了我们，但是经过几天的奋战，我们终于成功突围，并且和肯达尔将军的部队会师了。”"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:38b825e307e82daa"
+msgstr "昨天晚上，夜深人静的时候，有个杀手偷偷潜入了你的营地，所幸机警的卫兵发现了他，将他抓了起来。你知道这件事以后，只说了一句话：“立即处死！”你要杀一儆百，给你的敌人一个教训。"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:8f40a66271469325"
+msgstr "你把所有的士兵都召集到面前，鼓舞他们的士气：“自从野蛮人入侵我们国土到现在已经过了一百十二天，这些日子里我们每天都在悲愤中度过。你们是真正的勇士，是埃拉西亚人民的骄傲。你们在战场上奋勇杀敌，取得了骄人的战绩，但这些还远远不够，我们要把这群野兽赶回它们的老窝！你们已经做得很好，但我要求你们还要做得更好。这条战线是埃拉西亚的最后希望，我们已经没有退路，只能向前，永远向前！！”士兵们的欢呼声久久不绝，你露出了许久不见的微笑，看来下一仗是胜利在握了。"
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:a572ee4ffbf757f0"
+msgstr "开战至今已经过了三个多月了，士兵们虽然精神振奋，但身体已经疲惫不堪。罗兰德已经好多天没有消息了，你急切的想知道他的安危，于是派出了一个信使。"
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:8a97cc67fb1c2b12"
+msgstr "你派出的信使回来了，他带来了罗兰德的亲笔信：“亲爱的凯瑟琳，我军正陷于苦战之中，所有的后备队都投入了战斗，所以暂时不可能派出援军，希望你能谅解。”你默默走回了营帐，心中无比担忧。"
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:d2db2fd26c8f8d68"
+msgstr "远处跑来了一个信使，他带来了罗兰德的信件：“亲爱的凯瑟琳，我军打了胜仗，现在我终于可以向你派援军了。你收到这封信的时候，他们应该也到达德费斯城了，你先发一些军饷犒劳他们吧。”"
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:a9ad46dbe391e254"
+msgstr "一个信使匆匆忙忙跑到你的面前，他带来了摩甘-肯达尔的第二份战报：“尊敬的王后，最近这儿出现了一个奇怪的城堡，我觉得有必要向您报告。谁也不知道那座城堡是什么时候建成的，我的探子报告说城堡里到处都是各种各样的元素。现在还不清楚它们是敌是友，但我会尽量争取它们的支持。”"
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bc1dea4265e45e08"
+msgstr "你渐渐意识到敌人的力量实在过于强大，也许该使用些新的战术了。你的手上有一张王牌，那就是埃拉西亚最成功的游击战专家格鲁。有了他的帮助，敌人一定会阵脚大乱。"
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:2805ab21e986cafd"
+msgstr "在埃拉西亚征战了这么长时间，你的心中非常想念远在恩洛斯的儿子尼古拉。这可怜的孩子，父母都常年不在身边，会不会很孤单？还是尽快战胜敌人，结束战争，然后一家团圆吧。"
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:6bdd0d02b38077b6"
+msgstr "不停的征战和杀戮使你的心中充满了悲愤，这一切都是那该诅咒的路西法-克里根一手造成的，为什么总是有人会为了实现自己的野心而使生灵涂炭呢？正在你沉思的时候，卫兵带来了一个猥琐不堪的巫师，他自称是路西法-克里根的信使，给你带来了一个水晶球。你的手下担心其中有诈，叫来军中的魔法师对水晶球作了彻底检查。不过，最后证明里面没什么机关。于是你将水晶球放在自己面前，里面出现了路西法-克里根那邪恶的嘴脸：“噢，我真太荣幸了，竟然可以亲眼看到埃拉西亚最美丽的女人！不过，你真认为你有资格在战场上和我的精锐之师一决高下？哼！螳臂挡车！我代表毁灭，毁灭就是人类的宿命！你想和天意抗衡？不过，话又说回来，我是个宽大的人，只要你现在投降，或许可以饶你不死。哈哈哈！！”路西法-克里根渐渐从水晶球里消失了，你只觉得义愤填膺，发誓要让这个恶魔死无葬身之地。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:4eda116e484b51a5"
+msgstr "寻宝之旅"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:9ca92294f924817c"
+msgstr "塞尔伦必须找到黄金甲、邪盾和火神剑，如果他失败，路西法-克里根毁灭世界的计划也就随之而去了。塞尔伦在这个场景中最多能升至第12级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.2.town.66.21.0.name"
+msgid "fnv:402c56be47de640c"
+msgstr "莫尼德尔"
+
+msgctxt "scenario.2.town.28.63.0.name"
+msgid "fnv:cb376e4e85f86e51"
+msgstr "哈渥克"
+
+msgctxt "scenario.2.town.66.64.0.name"
+msgid "fnv:ef484e2c2c8cf0fa"
+msgstr "布莱克普尔"
+
+msgctxt "scenario.2.town.29.6.0.name"
+msgid "fnv:3636f02946e90ced"
+msgstr "索文那"
+
+msgctxt "scenario.2.town.30.35.0.name"
+msgid "fnv:d98482972c915c09"
+msgstr "忒迪斯"
+
+msgctxt "scenario.2.town.5.44.0.name"
+msgid "fnv:5e88edbdc3958709"
+msgstr "森德那"
+
+msgctxt "scenario.2.object.11.25.0.artifact.message"
+msgid "fnv:c832ca4f8c38504c"
+msgstr "你发现有一件铠甲在太阳的照耀下闪闪发光。不出所料，那就是你梦寐以求的黄金甲。"
+
+msgctxt "scenario.2.object.1.56.0.artifact.message"
+msgid "fnv:bbe0df9580cf864b"
+msgstr "你终于得到了邪盾，这面盾牌散发出一种邪恶的气息，让你爱不释手。"
+
+msgctxt "scenario.2.object.1.7.0.artifact.message"
+msgid "fnv:c5709936d0559ab6"
+msgstr "你在一座小小的神坛上发现了这柄威力无穷的火神剑。"
+
+msgctxt "scenario.2.town.6.4.0.name"
+msgid "fnv:c82745eb8ffcb688"
+msgstr "法达尔"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:0bf9e432e1e2d912"
+msgstr "“我忠心的臣子塞尔伦，你所负担的使命将决定人类的命运，消灭这些人类渣滓就是神圣的克里根族的使命。在过去的日子里，你是欧弗的常胜将军，从来没让我失望过，所以我相信你很快就能为我找到末日之刃。当然，你还是会遇到些阻力，据我所知，那些低等的元素竟然想和埃拉西亚人联手对付我们，而且听说你要寻找的黄金甲、邪盾和火神剑就在元素城的三个英雄身上，用雷霆万钧之势消灭他们吧，该是我们克里根族立威的时候了！”"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4a5e92acd01b4d2e"
+msgstr "你的得力手下索尔克斯带来了一个瘦小的老头儿，他叫作斯雷恩，是当地的消息灵通人士。斯雷恩在你面前鞠了个躬，小心翼翼的问道：“尊敬的阁下，您想知道些什么消息？”“告诉我那三个元素城的英雄在哪儿，我要用他们做我的晚餐，如果你胆敢说不知道，就用你做晚餐！”“尊敬的阁下，据我所知，火神剑在统领水元素的萨丽尔手上，黄金甲在统领土元素的埃德蒙手上，邪盾在统领火元素的费拉手上。非常抱歉，我目前只知道费拉在西南面，另外两个请容我调查后再来禀报。”“嗯，你倒还算有点用，我就让你去调查吧，一星期之内给我回音，不然的话可别怪我心狠手辣。”"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:201145e5a0facc7f"
+msgstr "敌人的不断破坏让你心烦意乱，你决定到附近散个步，放松一下心情。在不经意间，你忽然发现林子里似乎藏着什么人。你不动声色的继续走了几步，然后用瞬间移动魔法突然冲进了树林。不出所料，的确有个精灵族的间谍在窥探你的军情。你把他抓来严刑拷打，但想不到这小子硬得很，从头到尾半句话都没吐出来。你暗暗吃惊，意识到他们的首领一定是个杰出的英雄。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:0f96bfa47465df11"
+msgstr "你的手下带来了个坏消息，从后方运来的物资被一伙来历不明的人劫走了。你开始有点担心了，损失点物资倒没什么，后方不稳可是兵家之大忌。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:d8d14f21240a3ad2"
+msgstr "你的手下把斯雷恩带到你面前。“尊敬的阁下，调查有进展了，统领水元素的萨丽尔就躲在法达尔城边上，她手下的兵力倒还不弱。至于统领土元素的埃德蒙，就在法达尔城的东南面。尊敬的塞尔伦大人，我所知道的都告诉你了，请你放我走吧。”“嗯，照我的习惯，是从来不放过人类的。不过，你倒还算乖巧，我就破例不杀你，但我可不能保证你能安全回去。”然后你让索尔克斯把他带出去。片刻之后，索尔克斯回来了：“我把那老头儿扔进了鳄鱼潭里，能不能活命是他的事，我们可没杀他。”哈哈，这可爱的索尔克斯，他倒还真了解你。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:319f431f57ed7f13"
+msgstr "坏消息像雪片一样飞来，你的领地里到处都是破坏分子，他们分成小股四处流窜，造成了极大的破坏。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:0da2a2bb6e1e3a19"
+msgstr "探子报告说北方的某处有大量的黄金和资源。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:aa6e2415d086709f"
+msgstr "“我忠心的塞尔伦，你的进展怎么样？得到末日之刃了吗？”“尊敬的陛下，我已经知道了那三个元素城英雄的下落，现在正赶去收拾他们呢。我保证过不了几天就把末日之刃给您送去。”“嗯，我相信你的能力，不过口说无凭，你还是快去找到那三件宝物来证明自己的实力吧。”国王的身影渐渐从水晶球里消失了，你感到有必要抓紧时间了。"
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:fc5340c08bc5fc1a"
+msgstr "你的探子从埃拉西亚边境打听到了最新的消息，据说凯瑟琳已经和元素城结成了同盟。“没关系”，你不紧不慢的说道：“只要我找到末日之刃就天下无敌了。”"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a8e5b65f1870b291"
+msgstr "幻影战队"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:981f01ec9f4b78f7"
+msgstr "格鲁要用游击战术将敌人全部消灭。如果格鲁死亡，埃拉西亚将难以抵挡疯狂的入侵者。格鲁在这个场景中最多能升至第12级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:744c2e2e50a81404"
+msgstr "格鲁是个孤儿，他从小被格芬哈特家族领养，对埃拉西亚王室忠心耿耿。"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:e5d849c247611197"
+msgstr "据说格鲁是人类和精灵的混血儿。"
+
+msgctxt "scenario.3.rumour.3"
+msgid "fnv:7658676f73f2c044"
+msgstr "格鲁有着火红的头发，象征他的勇敢和热情。"
+
+msgctxt "scenario.3.rumour.4"
+msgid "fnv:9673f81036a1717c"
+msgstr "摩甘-肯达尔将军以前曾经和格鲁并肩作战过。"
+
+msgctxt "scenario.3.rumour.5"
+msgid "fnv:a1f0a771df97fa99"
+msgstr "凯瑟琳王后以前曾经和格鲁并肩作战过。"
+
+msgctxt "scenario.3.rumour.6"
+msgid "fnv:b9fddecc7da2c485"
+msgstr "幻影战队是由埃拉西亚和埃里最优秀的勇士组成的。"
+
+msgctxt "scenario.3.rumour.7"
+msgid "fnv:621c1369f1c1958f"
+msgstr "格鲁是远近闻名的神箭手。"
+
+msgctxt "scenario.3.rumour.8"
+msgid "fnv:857dd5b57115d712"
+msgstr "幻影战队是埃拉西亚最具攻击力的部队，以神出鬼没而闻名。"
+
+msgctxt "scenario.3.rumour.9"
+msgid "fnv:717b776759e78366"
+msgstr "德萨摩尔是座美丽的城市。"
+
+msgctxt "scenario.3.rumour.10"
+msgid "fnv:0457ffc294798ccd"
+msgstr "在德萨摩尔城里可以打听到各种消息。"
+
+msgctxt "scenario.3.rumour.11"
+msgid "fnv:fb1e887287a98f62"
+msgstr "克里根的恶魔是在流星之夜突然出现在这片土地上的。"
+
+msgctxt "scenario.3.rumour.12"
+msgid "fnv:b1ba8fc642896abd"
+msgstr "格鲁是被格芬哈特家族里的一个将军养大的。"
+
+msgctxt "scenario.3.town.10.17.0.name"
+msgid "fnv:469e64200304e6af"
+msgstr "德瓦赛塔"
+
+msgctxt "scenario.3.town.67.27.0.name"
+msgid "fnv:f715166e80e86c12"
+msgstr "德萨摩尔"
+
+msgctxt "scenario.3.town.67.27.0.event.1.message"
+msgid "fnv:462f3441cdd8b083"
+msgstr "增援部队到达了。"
+
+msgctxt "scenario.3.town.35.52.0.name"
+msgid "fnv:60a9a13a2e163c2e"
+msgstr "加卡达"
+
+msgctxt "scenario.3.town.12.63.0.name"
+msgid "fnv:eb8d0b0a770fef8f"
+msgstr "莫奈德"
+
+msgctxt "scenario.3.town.58.62.0.name"
+msgid "fnv:797fbf3d567d4b68"
+msgstr "雷弗丝"
+
+msgctxt "scenario.3.town.27.37.0.name"
+msgid "fnv:9e8193b9ca420642"
+msgstr "德肯贝恩"
+
+msgctxt "scenario.3.object.26.2.0.scroll.message"
+msgid "fnv:3c9eeb2ce4afb5df"
+msgstr "细心的你在路边发现了一个魔法卷轴，这可是个不小的收获。"
+
+msgctxt "scenario.3.town.35.5.0.name"
+msgid "fnv:b29a6e0d9de0ea0d"
+msgstr "怀德斯比尔"
+
+msgctxt "scenario.3.object.29.3.0.monster.message"
+msgid "fnv:a6993a5669194448"
+msgstr "你的军队在路边遇到了一群嬉戏的小精灵，当她们知道你是英雄格鲁之后，愿意加入你的军队，共同对抗邪恶。"
+
+msgctxt "scenario.3.object.33.6.0.event.message"
+msgid "fnv:b57a9984714bebca"
+msgstr "噢，可真神了！几个月前这儿空空如也，转眼间就出现了一座城池？！所谓艺高人胆大，你决定进去看个究竟。"
+
+msgctxt "scenario.3.object.32.15.0.monster.message"
+msgid "fnv:2c92b4a30df95d98"
+msgstr "“阁下，我们发现了这手套，特来呈上。”"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:40f916fe7fff9339"
+msgstr "你是格鲁，今天早上你收到了凯瑟琳王后的来信，她需要你的帮助。目前她在西部边境抵御欧弗的侵略，她希望你带领一些最精锐的勇士绕到敌人的后方，用你最擅长的游击战让他们疲于奔命。在欧弗和埃里的边境有一座德萨摩尔城，当地的人民都会支持我们，王后希望你能在当地召集足够的兵力，最终将那儿的敌人彻底消灭。最后，她警告你不要掉以轻心，敌人的实力非常强大，打了就跑才是上策。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:df1321b994fa2878"
+msgstr "你派出一队人马袭击了敌人的运输队，看来这次大有收获。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:c6007564fed583e0"
+msgstr "你经过一个小池塘的时候，听见有个声音在呼唤你，是个女人的声音。仔细寻找之后，你惊奇的发现有个女人的脸浮现在水面上：“我是统领水元素的萨丽尔，代表元素城来告诉你一些消息：你的前路充满艰难险阻，请绝对不要掉以轻心。欧弗的侵略者有一件传说中的可怕武器，它的威力足以毁灭世界。”此时一阵大风吹过，水面的影像消失了，你缓缓骑上马，心中充满疑惑。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4769a52187886d28"
+msgstr "你在路上遇到了一群吉普赛人，他们都精于算命，听说你是远近闻名的格鲁以后，他们的长老愿意免费为你算命。当他看到你之后，一下子惊呆了。过了好一会儿，长老才恢复常态，他说你的相貌非凡，是上天注定要改变历史的伟人，但你的未来却仍然扑朔迷离，连他这个阅人无数的占卜师也看不透。他只是隐约感觉到伴随你巨大成功而来的是危险和邪恶。你仔细倾听了他的话，感到受益匪浅，但不管这邪恶有多可怕，你相信自己都不会屈服。你走的时候给了长老一颗宝石和许多黄金，这是他应得的。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:95ea2d0f2c9e6984"
+msgstr "今天早上，两个卫兵扶着一名伤痕累累的剑士来见你，他虽然已在垂死的边缘，但见到你以后，却变得异常激动，他大声叫道：“他就在那儿！我的阁下，他就在那儿！是塞尔伦，我们遇到了塞尔伦！摩甘-肯达尔将军派我们的部队来增援你，但半路上遭到塞尔伦的伏击，太可怕了！整个部队就只有我一个活着逃出来。他快要得到末日之刃了，世界快要毁灭了！”说完这番话后，这可怜的士兵咽下了最后一口气。你为这个噩耗而悲痛万分，心里愤愤不平：“这个塞尔伦究竟是何方神圣？倒想早点会会他。”"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a63e12ba6a4c5550"
+msgstr "你经过一片泥地的时候，忽然听见有种奇怪的声音，你立刻拔出了剑，严加防备。令人难以置信的是，地上的泥土缓缓变成了人形，而且开口说话了：“你就是那个有名的格鲁对吧，我是统领土元素的埃德蒙，代表元素城来告诉你一些消息。我想你已经见过萨丽尔了吧，她一定告诉了你许多有用的消息，我不想重复了，但还想补充几句。在你的敌人之中，最可怕的一个叫作塞尔伦，他是人类和恶魔的结晶，任何胆敢和他作对的人现在都进了坟墓。最后请你记住，元素城的人民渴望和平，我们愿意和你并肩作战。”说完这番话，人形又变回了泥土。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:56d845fcdf734ac7"
+msgstr "昨天晚上，你正和手下的弟兄们在火堆边烤火，忽然火势暴涨，化作了人形，他开口说道：“我是统领火元素的费拉，我们元素城的人民以拯救世界为己任，所以我来找远近闻名的英雄格鲁，希望大家能够合作打败欧弗的侵略者。我现在有非常重要的消息告诉你。据我所知，塞尔伦是欧弗的统治者路西法-克里根最忠心的手下，也是整个欧弗最可怕的将领。我们虽然想尽了一切办法去阻止他，但收效甚微，他马上就能得到三件传说中的宝物了，然后他就会把这三件宝物合为一体，变成末日之刃。你要走的路还很长，但时间已经不多了！”说完这番话，火焰化成了一只美丽的凤凰，冲天而去。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:88fbe3b9e2a5699d"
+msgstr "大功告成"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:4a590f1d88fa8451"
+msgstr "塞尔伦必须找到伟大的铸剑师卡伦达，让他铸造末日之刃。塞尔伦在这个场景中最多能升至第24级。"
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:b217d63d1125687e"
+msgstr "塞尔伦是人类和恶魔的结晶。"
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:9d3c9552ea815f98"
+msgstr "塞尔伦的父亲是个被恶魔引诱的人类骑士。"
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:47618de1eda1b1e7"
+msgstr "铸剑师卡伦达以前住在布拉卡达。"
+
+msgctxt "scenario.4.rumour.4"
+msgid "fnv:167ca3d7bfd62de4"
+msgstr "铸剑师卡伦达因为冒犯了当地的权贵而被迫离开布拉卡达。"
+
+msgctxt "scenario.4.rumour.5"
+msgid "fnv:9315bd9511ad8120"
+msgstr "铸剑师卡伦达以前曾经是个魔法师。"
+
+msgctxt "scenario.4.rumour.6"
+msgid "fnv:be95fee486952a42"
+msgstr "卡伦达是举世公认的最伟大的铸剑师。"
+
+msgctxt "scenario.4.rumour.7"
+msgid "fnv:df7777d1c836ba2f"
+msgstr "听说卡伦达以前住在塔拉齐。"
+
+msgctxt "scenario.4.rumour.8"
+msgid "fnv:280467777267ad51"
+msgstr "塔拉齐是布拉卡达的一个小海港，是不法分子的聚集地。"
+
+msgctxt "scenario.4.rumour.9"
+msgid "fnv:1dadd15ce2b68007"
+msgstr "索尔克斯是塞尔伦的左右手，他们从小就是好朋友。"
+
+msgctxt "scenario.4.rumour.10"
+msgid "fnv:f071ac72f6957bf2"
+msgstr "克里根人崇拜暗黑之神。"
+
+msgctxt "scenario.4.town.99.79.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr "斯科齐"
+
+msgctxt "scenario.4.town.58.67.0.name"
+msgid "fnv:8ab5d424f21ffc0a"
+msgstr "索斯"
+
+msgctxt "scenario.4.town.101.48.0.name"
+msgid "fnv:78a4bda65c8730e6"
+msgstr "德格匹克"
+
+msgctxt "scenario.4.town.75.13.0.name"
+msgid "fnv:5d51686695cbdfba"
+msgstr "亚利弗德"
+
+msgctxt "scenario.4.town.22.94.0.name"
+msgid "fnv:6398474336d28aef"
+msgstr "费拉琳"
+
+msgctxt "scenario.4.town.23.62.0.name"
+msgid "fnv:17d21c1bfcf4ff99"
+msgstr "卡弗纳"
+
+msgctxt "scenario.4.town.15.9.0.name"
+msgid "fnv:e22a2dcaaa343f18"
+msgstr "迪亚卡拉"
+
+msgctxt "scenario.4.town.50.96.0.name"
+msgid "fnv:9ebcfae294b995b5"
+msgstr "西亚拉"
+
+msgctxt "scenario.4.town.67.43.0.name"
+msgid "fnv:d836d68f2135d82c"
+msgstr "谢林迪亚"
+
+msgctxt "scenario.4.town.104.16.0.name"
+msgid "fnv:61fe315d563c72ea"
+msgstr "温达尔"
+
+msgctxt "scenario.4.object.34.62.0.event.message"
+msgid "fnv:29be6572a2291d38"
+msgstr "眼前就是尼根的隧道，你知道离成功只有一步之遥了。"
+
+msgctxt "scenario.4.object.28.50.1.seer.proposal"
+msgid "fnv:f7104c6282c6d298"
+msgstr "你慢慢走近了小屋，听到有人在里面吹着口哨，旋律古老而悲怆。你走到门前，推开了门，看见屋子里坐着个白发苍苍的老人。“你是谁？有何贵干？快点说，我的时间很宝贵的。”“我从遥远的国度长途跋涉而来，请你务必完成我的委托。我知道你就是最伟大的铸剑师卡伦达，我已经得到了传说中的三件宝物，现在请你为我铸造末日之刃。”“我知道你是谁了，虽然我并不希望世界毁灭，但作为一个铸剑师，铸造末日之刃是我一生的宿愿。我可以帮你这个忙，但你得答应我两个条件。首先，你可以用它来毁灭人类，但至少不能杀我。其次，我要一大笔酬金，30000黄金，我知道你付得起的。如果你没意见的话，就把东西都交给我的助手，我忙完了手头的事就为你铸剑，怎么样？"
+
+msgctxt "scenario.4.object.28.50.1.seer.progress"
+msgid "fnv:0a5987c27128dea7"
+msgstr "卡伦达冷冷的看着你，咳嗽一声，往你脚下吐了口痰：“看你穿金戴银的，怎么口袋里就没几个钱？30000都付不起！快走快走！”"
+
+msgctxt "scenario.4.object.28.50.1.seer.completion"
+msgid "fnv:e5ee9b22b59f8865"
+msgstr "“噢，你的确是个慷慨的人，好啦，我很快就会开始为你铸剑。有件事拜托你，去见我助手的时候顺便把这个给他吧。”"
+
+msgctxt "scenario.4.object.45.63.1.event.message"
+msgid "fnv:6b55fbb7d1305eb2"
+msgstr "这儿的空气阴森森的，看来不是个好地方。"
+
+msgctxt "scenario.4.object.58.67.1.event.message"
+msgid "fnv:2a46c6e22b942a51"
+msgstr "太奇怪了，这儿似乎有什么魔法，每个人的头发都一根根竖起来了。"
+
+msgctxt "scenario.4.object.62.68.1.event.message"
+msgid "fnv:53f6f8b89e357f2b"
+msgstr "前方的空气温暖而潮湿，看来应该有个地下温泉，太好啦，可以放松一下了。"
+
+msgctxt "scenario.4.object.44.72.1.event.message"
+msgid "fnv:f750d5252188c1a4"
+msgstr "四周的空气浑浊，让人窒息，你觉得在这儿简直是活受罪。"
+
+msgctxt "scenario.4.object.54.53.1.event.message"
+msgid "fnv:88c3083560a168d2"
+msgstr "四处都是奇怪的声音，似乎是有东西在裂开，又像是有人在痛哭。也许只是风声吧，你尽量往好的方面想。"
+
+msgctxt "scenario.4.object.22.67.1.seer.proposal"
+msgid "fnv:50e37e43681b3b64"
+msgstr "“我的老师已经把你要来的消息告诉我了，他让我在这儿等你，你把三件宝物都带来了吗，把它们给我吧。老师还说他托你把永恒之球带给我，是不是有这么回事？”"
+
+msgctxt "scenario.4.object.22.67.1.seer.progress"
+msgid "fnv:a94b7945bad67930"
+msgstr "“这三件宝物都是非常重要的，随便缺少哪一件都铸不成末日之刃。”"
+
+msgctxt "scenario.4.object.22.67.1.seer.completion"
+msgid "fnv:d92e7e1e430c16e2"
+msgstr "卡伦达和他的助手走进了一间小屋，不久里面就传来敲打的声音，过了一会儿，你又听见施放魔法的声音。沉寂了一段时间后，卡伦达用布包着一把剑走了出来。他来到你的面前，将布慢慢掀开，刹那间一道白光掠过，你终于看到了这把传说中的邪剑。它的剑刃发出森森寒光，剑柄上刻着一只展翅欲飞的鸟儿，杀气重重。“你终于如愿以偿了吧，现在请离开这儿，我想再过几年清静日子。”"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:410a4116f5051f68"
+msgstr "“我想你应该得到确切的消息了吧，普天之下只有卡伦达能够为我们铸造末日之刃。你要尽快将他找到，不管用什么方法都要让他就范。那些自不量力的元素英雄又要给我们添麻烦了，听说他们派重兵把卡伦达重重保护起来，不过，这对你来说只不过是得到末日之刃前的热身运动。快了，我们就将取得最终的胜利了，将那些胆敢反抗我们的渣滓都送进地狱吧！”路西法-克里根的身影从水晶球里消失了，你深受鼓舞，觉得胜利在望了。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:d90888bca649419c"
+msgstr "索尔克斯过来向你报告：“我们的后方现在一片混乱，又有三个运输队被抢劫了。”你只觉得怒火中烧：“快去给我调查谁是这帮无耻小人的首领，我要让他死无葬身之地。”"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4c18e710f8e0557a"
+msgstr "经过多方调查，索尔克斯给你带来了重要的消息：“铸剑师卡伦达目前在一条地下隧道里，那条隧道是不久前尼根入侵埃拉西亚时建造的。据说有大部队在保护他，所以找起来应该不难。”太棒了，你等的就是这个。好啦，离成功已经不远了。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:cb35fec7912f6ca6"
+msgstr "今天早晨，在你召开军事会议的时候，竟然有个手下不知好歹的冲了进来：“塞尔伦阁下，探子急报！凯瑟琳王后已经和元素城的将领达成了军事同盟！”你冷笑道：“噢，谢谢你为我带来这么重要的消息。不过，我从来不原谅没有礼貌的人！”说着，你拔出利剑，刺穿了他的喉咙，然后大声吼道：“都给我出去，我要一个人静一静！”"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:891c11be28c4c7af"
+msgstr "今天早上，你正研究着地图，索尔克斯走进了你的营帐。“我亲爱的索尔克斯，今天有什么消息？”“阁下，我恐怕又带来了坏消息。根据最新的情报，凯瑟琳的军队已经突破了我军的北部防线。还有，我们的对罗兰德的包围战也失败了，他已经反客为主，攻进我们欧弗的领土了。现在各处都是兵败如山倒，我想我们应该暂时撤退了。”“够了！撤退？你还算得上是高贵的克里根人吗？立刻给我派增援部队去，把那些人类渣滓碎尸万段！”你的心中满是愤恨，这群低等生物竟敢侵犯你的祖国，有朝一日你会亲自把他们抓来，凌迟处死。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:eb6a984ebdcb6e85"
+msgstr "今天早上，索尔克斯照常来到了你的营帐，但他看来非常难过，脸色苍白。你意识到肯定有什么严重的事情发生了：“告诉我吧，索尔克斯，不管多坏的消息我都承受得了。”“噢，我的阁下，太不幸了，你的母亲昨天在战场上被那些卑鄙的埃拉西亚游击队员袭击，她虽然英勇抵抗，但最终还是被杀害了。”你一言不发，静静坐了一会儿，然后让索尔克斯先退下。等他出去之后，你跪在地上，大声哀嚎，但过了没多久，这哭声就转变为大声的狂笑，没有人知道你在笑什么，但听到的人无不心惊肉跳。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:acd94dcf74c4ed1f"
+msgstr "你昨天晚上做了恶梦，在梦中遭到了许多“正义人士”的唾骂。醒来之后，你一笑置之，这些可怜的人类，他们没几天可以逍遥了。"
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:ac385e59434c9d32"
+msgstr "国王归来"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:db464ecc30781493"
+msgstr "罗兰德必须消灭对岸的敌人。如果他失败的话，整个埃拉西亚都会被侵略者蹂躏。罗兰德在这个场景中最多能升至第24级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.5.player.2.hero.144.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "肯达尔将军"
+
+msgctxt "scenario.5.rumour.1"
+msgid "fnv:1865d7e70eabad82"
+msgstr "据说在某个小岛上有个盗贼窝，在那儿可以买到各式各样的宝物。"
+
+msgctxt "scenario.5.rumour.2"
+msgid "fnv:d4f1a39ceafe704a"
+msgstr "在弗拉利城东部的小岛上有无数的金银财宝。"
+
+msgctxt "scenario.5.rumour.3"
+msgid "fnv:d48668e52e444794"
+msgstr "据说有许多李格纳的海盗为了逃避埃拉西亚的舰队而躲进了这片水域。"
+
+msgctxt "scenario.5.rumour.4"
+msgid "fnv:708ce92873a02b51"
+msgstr "多年以前，埃拉西亚的海军将聚集在附近的李格纳海盗彻底消灭了，从此再也没有海盗胆敢进入这片水域。"
+
+msgctxt "scenario.5.rumour.5"
+msgid "fnv:b7c3ba23a9677649"
+msgstr "我最近看到了不少投石矮人，他们聚集在一起，似乎有什么计划。"
+
+msgctxt "scenario.5.rumour.6"
+msgid "fnv:97357da3c78d9080"
+msgstr "投石矮人以前住在欧弗，但克里根人把他们赶出了家园。"
+
+msgctxt "scenario.5.rumour.7"
+msgid "fnv:4b87f56d25d5f89f"
+msgstr "一个克里根运输队昨天被袭击了，看来这和矮人族多少有点关系。"
+
+msgctxt "scenario.5.rumour.8"
+msgid "fnv:9b670ac59c8e6430"
+msgstr "据说克里根的将军塞尔伦身边有不少能人。"
+
+msgctxt "scenario.5.town.67.7.0.name"
+msgid "fnv:7d6649932e0f04fd"
+msgstr "德姆斯"
+
+msgctxt "scenario.5.town.60.29.0.name"
+msgid "fnv:9bcfd32776d38022"
+msgstr "死亡之门"
+
+msgctxt "scenario.5.town.68.67.0.name"
+msgid "fnv:4954b80598f6cff7"
+msgstr "索尔格林"
+
+msgctxt "scenario.5.town.10.33.0.name"
+msgid "fnv:d7c9a972c585d2df"
+msgstr "科文特斯"
+
+msgctxt "scenario.5.town.36.44.0.name"
+msgid "fnv:706da5949eb61ab0"
+msgstr "切尔渥特"
+
+msgctxt "scenario.5.town.39.4.0.name"
+msgid "fnv:c6c63cca1da9ee82"
+msgstr "布里齐"
+
+msgctxt "scenario.5.town.56.53.0.name"
+msgid "fnv:65edae4b65df3b3f"
+msgstr "雷文克"
+
+msgctxt "scenario.5.town.24.4.0.name"
+msgid "fnv:5730bb6b75592832"
+msgstr "卡林斯登"
+
+msgctxt "scenario.5.town.5.7.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr "汉格斯"
+
+msgctxt "scenario.5.town.7.68.0.name"
+msgid "fnv:3686c97b669e32e9"
+msgstr "弗拉利"
+
+msgctxt "scenario.5.town.20.44.0.name"
+msgid "fnv:456486d1856daf35"
+msgstr "萨尔达"
+
+msgctxt "scenario.5.object.5.8.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "肯达尔将军"
+
+msgctxt "scenario.5.object.17.56.0.event.message"
+msgid "fnv:5e640bfa4c1106c9"
+msgstr "你冒冒失失的闯入此地，遭到了守卫的阻击。"
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:bcc541d78a6d564f"
+msgstr "你站在湖边，静静思索今后的战略方案。你的军队在湖的西面，而东面就是欧弗的领土。现在形势一片大好，你不但在战场上重挫了敌人，而且得到了元素城的鼎力支持。只要再加把劲，就能把敌人赶回老家，而你也可以和凯瑟琳以及格鲁三军会师了。但现在你面临一个严峻的问题，由于连年的战争，埃拉西亚的资源几乎消耗殆尽了，如果不尽快消灭敌人，说不定自己的军队反而要撑不下去了。你决定加速行军，早日结束这场可怕而无谓的战争。"
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:f4a312834e0161db"
+msgstr "你收到了凯瑟琳寄来的一封信，上面还留着她淡淡的香水味。“亲爱的罗兰德，我有个坏消息要告诉你。我们的对手塞尔伦已经得到了末日之刃，而且他派出了主力部队来迎击你，请务必小心。不过我对你有信心，最终的胜利一定属于你。爱你的凯瑟琳。”"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:b5ee6029399ecd97"
+msgstr "你接到报告，弗拉利城东面的岛上有无数的金银财宝，但从来没有人能够拿到。你心想那应该是海盗的藏宝，肯定有地道或传送碑可以通到那岛上。"
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:0cf9987a7c520c17"
+msgstr "今天早上，竟然有个农夫去找摩甘-肯达尔将军，向他诉说欧弗侵略者的种种罪行，并且谴责那些恶棍抢走了他的牛羊。摩甘-肯达尔对他深表同情，并且保证一定会为他追回被抢的牲口。你对这种做法非常赞赏，摩甘-肯达尔的确是个热心为民的好人。"
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:24b8d51f708b9428"
+msgstr "今天早上，用完早点之后，你收到了格鲁的战报。“我尊敬的陛下，我们的游击战术成效卓著，敌人已经被搞得晕头转向了。我最近从元素城里招募了一批新兵，他们出人意料的勇敢，而且非常忠心，看来元素城的确是值得信赖的同盟军。希望不久之后能与您会师，在您的指挥下胜利指日可待。”"
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:28479397b5e2f9d4"
+msgstr "各种虚幻的影像在你的身边晃动，伴随着可怕的惨叫声，你做了个恶梦，又梦见了那段作为阶下囚的凄凉岁月。梦境的内容每次都一模一样：你被关在牢房里，墙壁上长满了湿漉漉的可怕植物。一张发臭的小床，床边是一碗难以下咽的食物，边上围着一堆苍蝇。你奋力想冲出牢笼，但一次又一次的失败。你想大声哭喊，但张开嘴却发不出任何声音。此时你注意到牢房外面来了什么人，转身一看，却原来是一群恶魔隔着铁栅恣意取笑你，侮辱你，然后心满意足的离去。你想到了去死，只有死亡才是解决一切痛苦的良方，你用力向墙壁撞去！然后你终于醒了，一身冷汗。你意识到只有彻底消灭世间的邪恶才能让你从恶梦中解脱。"
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:b0688062dae39431"
+msgstr "你站在一座小山丘上，心中充满了苦涩。今天是你的儿子尼古拉的16岁生日，但你却在大洋的彼岸。从孩子出生到现在，你几乎没有好好陪过他，真是个不称职的父亲。快了，等这场战争结束后，一定要好好的补偿小尼古拉。"
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:19fd96448cdcdd3d"
+msgstr "深入敌后"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:3d4feed20959c521"
+msgstr "格鲁要将敌人全部消灭，并且将敌人所有的逃亡路线切断。如果格鲁失败，埃拉西亚就会面临危机。格鲁在这个场景中最多能升至第24级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.6.rumour.1"
+msgid "fnv:76c19c3de5cd3787"
+msgstr "据说许多投石矮人聚集到了一起，四处攻击克里根人。"
+
+msgctxt "scenario.6.rumour.2"
+msgid "fnv:6cd3f2846396e837"
+msgstr "据说蒙塔利斯城附近发生了战斗，留下了许多投石矮人的尸体。"
+
+msgctxt "scenario.6.rumour.3"
+msgid "fnv:615aabaa222c7b6a"
+msgstr "据说路西法-克里根要将他最精锐的部队“圣魔”军团投入战斗。"
+
+msgctxt "scenario.6.rumour.4"
+msgid "fnv:ee0efa3319dc4ea0"
+msgstr "据说路西法-克里根最得力的手下塞尔伦已经得到了末日之刃。"
+
+msgctxt "scenario.6.rumour.5"
+msgid "fnv:cc346c2e0715a005"
+msgstr "据说路西法-克里根国王正在酝酿一个恐怖的计划。"
+
+msgctxt "scenario.6.rumour.6"
+msgid "fnv:784e2f8ba5447737"
+msgstr "路西法-克里根国王要毁灭世界。"
+
+msgctxt "scenario.6.town.8.7.0.name"
+msgid "fnv:25795d8ceecbcf2b"
+msgstr "阿斯卡拉"
+
+msgctxt "scenario.6.object.38.2.0.monster.message"
+msgid "fnv:63b90fe1b3d0a96e"
+msgstr "“你们与其被圣魔军团消灭，还不如让我们吃了呢。”"
+
+msgctxt "scenario.6.object.2.13.0.monster.message"
+msgid "fnv:a50088b0fb1fae2d"
+msgstr "竟敢骚扰我们！让你们不得好死！"
+
+msgctxt "scenario.6.town.68.64.0.name"
+msgid "fnv:fb119339f535ad13"
+msgstr "加格斯"
+
+msgctxt "scenario.6.town.60.12.0.name"
+msgid "fnv:01f932196ee9fddb"
+msgstr "蒙塔利斯"
+
+msgctxt "scenario.6.object.39.12.0.monster.message"
+msgid "fnv:c170ff7af6e0040d"
+msgstr "“想通过这里？你们这帮人类，受死吧！”"
+
+msgctxt "scenario.6.object.38.9.0.monster.message"
+msgid "fnv:631ac4d8d74e0ad2"
+msgstr "“我们最讨厌人类，让你们不得好死！”"
+
+msgctxt "scenario.6.town.35.35.0.name"
+msgid "fnv:b7a5bd141fc076ca"
+msgstr "泽里登"
+
+msgctxt "scenario.6.town.10.23.0.name"
+msgid "fnv:2dc97c0b0ff33ba6"
+msgstr "费拉恩"
+
+msgctxt "scenario.6.town.32.5.0.name"
+msgid "fnv:67d9f63d44f97564"
+msgstr "贾德蒙"
+
+msgctxt "scenario.6.object.2.1.0.monster.message"
+msgid "fnv:66cc6742a6269402"
+msgstr "“入侵者，你们死定了！”"
+
+msgctxt "scenario.6.object.10.36.0.monster.message"
+msgid "fnv:b0b1c62ecbe1ed69"
+msgstr "“准备受死吧！”"
+
+msgctxt "scenario.6.town.17.59.0.name"
+msgid "fnv:44a19acee08cf072"
+msgstr "渥尔达那"
+
+msgctxt "scenario.6.object.13.19.0.monster.message"
+msgid "fnv:3fdb9dc33ec1a847"
+msgstr "“准备受死吧！”"
+
+msgctxt "scenario.6.object.25.10.0.monster.message"
+msgid "fnv:41b1f35aa173eb2d"
+msgstr "“我们饿了，要把你们全都吃掉！”"
+
+msgctxt "scenario.6.object.20.18.0.monster.message"
+msgid "fnv:5638d55c9bcc6a3f"
+msgstr "“胆敢反抗欧弗的人都要死！”"
+
+msgctxt "scenario.6.object.9.2.0.monster.message"
+msgid "fnv:d68161bc414bd014"
+msgstr "“这些人类渣滓，让我们来消灭你们。”"
+
+msgctxt "scenario.6.object.14.3.0.monster.message"
+msgid "fnv:ac76dde6ddcb26c3"
+msgstr "“准备受死吧！”"
+
+msgctxt "scenario.6.object.21.1.0.monster.message"
+msgid "fnv:8949b05c01228cb8"
+msgstr "“看来今晚能享受一顿美餐了！”"
+
+msgctxt "scenario.6.object.66.65.0.event.message"
+msgid "fnv:c8a843187582cd65"
+msgstr "你的军队来到了加格斯城附近，看到了惨不忍睹的景象。无数人被钉死在城墙上，其中有一个人特别突出，那是一个头发花白的老人，看来他就是那位铸剑师卡伦达了。这是个很好的教训，为这群恶魔做事，最终只会害人害己。"
+
+msgctxt "scenario.6.object.43.17.0.event.message"
+msgid "fnv:0495a331e20b7f14"
+msgstr "你率领部队经过了一个战场，根据地上的尸体判断，战斗的一方是欧弗的军队，另一方则是投石矮人。看来矮人们是不惜一切代价要夺回原本属于他们的土地了。"
+
+msgctxt "scenario.6.object.9.29.0.event.message"
+msgid "fnv:462bc6d6cf0139dd"
+msgstr "你的前方出现了一群克里根恶魔，它们大声嚎叫着向你冲来，但你觉得它们根本就是来送死。"
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:6584565527a6bc35"
+msgstr "你收到了王后的来信。“格鲁，你取得的进展非常令人满意，现在是大展身手的时候了。我和国王的军队正从南面直逼欧弗的首都格里拉，而你则应该从后方切断敌人所有可能的逃亡路线，让我们打一场漂亮的合围吧！”"
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:b81d984db3014df7"
+msgstr "为了掌握敌情，你派出了许多组侦察队。今天早上，有一组侦察队回来了，他们俘虏了塞尔伦手下的一个重要人物。经过长时间的审讯，你得到了许多珍贵的情报。塞尔伦的确已经得到了末日之刃，而且正准备用它来毁灭世界。你感到现在是决定人类生死存亡的关键时刻了，一定要在最短的时间内将末日之刃毁掉。"
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:6840555240b0cfd6"
+msgstr "在路的前方，你看到有一具尸体被长矛钉在树上。走近之后，你发现那是你手下的一个侦察兵，有人在他的尸体边上用鲜血写了一行字：“格鲁，你这个人类渣滓，竟然卑鄙无耻的杀害了我的母亲，我发誓要杀光你身边所有的人，让你生不如死！！---塞尔伦”你记得自己从来没有杀过女人，只是在几星期之前杀死过一个女妖，难道那就是他母亲？"
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:dbee6014a1a4e273"
+msgstr "你的侦察兵向你报告了一个有趣的消息：他前几天晚上在蒙塔利斯附近侦察的时候，发现一队恶魔正打算偷偷穿过埃里的边境进行偷袭。正当他想抄近路去报信的时候，路边忽然出现了一大队矮人，他们似乎早有准备，对恶魔部队发动了猛烈的攻击。恶魔们被杀了个措手不及，死的死，逃的逃，这场战斗很快就结束了，然后矮人们迅速通过地道走了个一干二净。你估计这些矮人就是以前住在欧弗的投石矮人，他们和克里根族的恶魔有世仇。"
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:5ad2fd4f64faf4ad"
+msgstr "你收到了罗兰德国王的来信：“摩甘-肯达尔将军暂时先回首都坐镇后方，而我率领的军队正向北方挺进，矛头直指敌人的老巢，期望不久之后能与你会师。格鲁，你是个伟大的战士，你领导的游击战取得了辉煌的成就。非常感谢你为埃拉西亚人民所做的一切，继续努力吧！”"
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:102fb6df8043dc39"
+msgstr "凯瑟淋王后又派来了信使，这次看来不是好消息。“格鲁，有个坏消息要告诉你。国内有许多贵族放弃了对我们的支持，他们认为侵略者已经被赶回了老家，这场战争应该结束了，他们不想再为我们提供金钱和资源。哼！这帮目光短浅的平庸之辈，他们根本没有意识到末日之刃的威力，世界毁灭的危机！我目前正想方设法说服他们，但恐怕你短期之内很难得到我们的增援了，我建议你到我们的盟友元素城那里寻求帮助。我对近期的混乱状况深表歉意，但我相信你一定可以度过难关的。祝你好运。”"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:665e20dc5f61b3c5"
+msgstr "最近一段时间里，你老是听到关于“圣魔”军团的传言，据说它是整个欧弗最可怕的军团。你觉得有必要多了解一些内情，于是派了个士兵向附近的智者请教，应该很快就有回音了。"
+
+msgctxt "scenario.6.event.8.message"
+msgid "fnv:9b5d1a7628355a8e"
+msgstr "你派出的侦察兵回来了，他带来了智者的一封信。“尊敬的英雄格鲁，很高兴我能为你提供帮助。据我所知，“圣魔”军团是欧弗战斗力最强的军队，他们是由克里根族里最英勇善战的士兵组成的，至今从无败绩。他们的首领叫作塞尔伦，是整个欧弗最可怕的战士。“圣魔”军团的每一个人都对路西法-克里根誓死效忠，是一支真正的敢死队。我知道你也是个百战百胜的英雄，但这次的敌人非同小可，绝对不容轻视！”"
+
+msgctxt "scenario.6.event.9.message"
+msgid "fnv:def3d5db2ee0b383"
+msgstr "你的侦察兵又向你报告矮人族袭击欧弗运输队的事了，看来这些矮人是报仇心切。但你知道欧弗的“圣魔”军团正往这儿开来，不禁深为矮人们担心，看来你有必要去助他们一臂之力。"
+
+msgctxt "scenario.6.event.10.message"
+msgid "fnv:8f3fb8fd098ff2ea"
+msgstr "昨天黄昏的时候，有个衣衫褴褛，浑身是伤的男孩冲进了你的营地，他跑到你面前，话还没来得及说就昏倒了。你派军医悉心照料他，几个小时之后他终于醒了。他告诉你他是铸剑师卡伦达的助手，几个月之前他的老师接受了一个叫作塞尔伦的恶魔的委托，为他铸造了一把宝剑，塞尔伦把宝剑叫作末日之刃。在宝剑铸成之后，塞尔伦立即露出凶恶的嘴脸，将他和卡伦达都关进了大牢。前几天他乘着守卫的疏忽总算逃了出来，一路赶到这儿向你求助。"
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:4be58b09635c1791"
+msgstr "恶魔授首"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0ca3d7300cb66dbd"
+msgstr "凯瑟琳、格鲁和罗兰德必须击败塞尔伦，一定要确保这三位英雄的安全。他们在这个场景中最多能升至第36级，他们的经验值、魔法和技能可以随他们进入下一个场景。"
+
+msgctxt "scenario.7.rumour.1"
+msgid "fnv:3dc067992e9fd6e5"
+msgstr "矮人族已经派间谍混进了欧弗的军队里。"
+
+msgctxt "scenario.7.rumour.2"
+msgid "fnv:37262b6e78fa8b36"
+msgstr "塞尔伦让抓来的矮人做苦役，其实这些矮人是有意混进去的间谍。"
+
+msgctxt "scenario.7.rumour.3"
+msgid "fnv:5ec9bfe7972968c9"
+msgstr "格鲁杀了塞尔伦的母亲，塞尔伦准备不惜一切进行报复。"
+
+msgctxt "scenario.7.rumour.4"
+msgid "fnv:fc2783d7dc1b0a6b"
+msgstr "塞尔伦的母亲是个恶魔，她勾引了一个人类骑士生下了塞尔伦。"
+
+msgctxt "scenario.7.rumour.5"
+msgid "fnv:aea59516bad1fe00"
+msgstr "塞尔伦即使睡觉时也寸步不离末日之刃。"
+
+msgctxt "scenario.7.rumour.6"
+msgid "fnv:2f1efb72630ab02d"
+msgstr "末日之刃可以让它的主人使用“末日审判”魔法。"
+
+msgctxt "scenario.7.rumour.7"
+msgid "fnv:b2b1addaa8eecdfb"
+msgstr "末日之刃可以让它的主人不受“末日审判”魔法的伤害。"
+
+msgctxt "scenario.7.rumour.8"
+msgid "fnv:82a8f6b4a9ef4f8c"
+msgstr "末日之刃可以让人百战百胜。"
+
+msgctxt "scenario.7.rumour.9"
+msgid "fnv:da98b4d3219aa010"
+msgstr "投石矮人正不断骚扰欧弗的军队。"
+
+msgctxt "scenario.7.rumour.10"
+msgid "fnv:d8ad890c0c6d2ad5"
+msgstr "末日之刃是世界毁灭的根源。"
+
+msgctxt "scenario.7.rumour.11"
+msgid "fnv:b3beee8ae087323f"
+msgstr "末日之刃可以吸收人类的灵魂，不断壮大自己的魔力。"
+
+msgctxt "scenario.7.rumour.12"
+msgid "fnv:8832c3408f9bc044"
+msgstr "末日之刃是恶魔的武器。"
+
+msgctxt "scenario.7.rumour.13"
+msgid "fnv:8f3b14ac1284595f"
+msgstr "塞尔伦正不断让末日之刃吸收人类的灵魂，让它变得更加强大。"
+
+msgctxt "scenario.7.town.35.35.0.name"
+msgid "fnv:58966cf795b96006"
+msgstr "凯文什"
+
+msgctxt "scenario.7.town.35.35.0.event.1.message"
+msgid "fnv:a4a4faac8630e2df"
+msgstr "这儿。"
+
+msgctxt "scenario.7.town.35.57.0.name"
+msgid "fnv:ddd2ff87afc53ae0"
+msgstr "幻影之城"
+
+msgctxt "scenario.7.town.35.57.0.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "这儿。"
+
+msgctxt "scenario.7.town.8.65.0.name"
+msgid "fnv:88539af66f9e7334"
+msgstr "雷恩塔纳"
+
+msgctxt "scenario.7.town.15.46.0.name"
+msgid "fnv:4b6cf361a7d1f5c3"
+msgstr "托蒙德斯"
+
+msgctxt "scenario.7.town.27.12.0.name"
+msgid "fnv:c491f8aa7921cbc8"
+msgstr "桑坦纳"
+
+msgctxt "scenario.7.town.63.43.0.name"
+msgid "fnv:b68f6bf9f584339d"
+msgstr "桑塔德纳"
+
+msgctxt "scenario.7.town.63.43.0.event.1.message"
+msgid "fnv:49533a19cd9c702c"
+msgstr "她"
+
+msgctxt "scenario.7.town.62.9.0.name"
+msgid "fnv:092a8c28f7426260"
+msgstr "西米拉"
+
+msgctxt "scenario.7.town.19.67.0.name"
+msgid "fnv:a7b46b46801bc9ff"
+msgstr "费耶顿"
+
+msgctxt "scenario.7.object.33.38.0.artifact.message"
+msgid "fnv:8cb331c1bc768020"
+msgstr "“我就是末日之刃。”"
+
+msgctxt "scenario.7.object.59.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "“我们愿意为您效劳。”"
+
+msgctxt "scenario.7.object.61.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "“我们愿意为您效劳。”"
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:226fe31628c2b8af"
+msgstr "埃拉西亚的贵族越来越不肯支持你了，他们认为应该结束战争，不必再浪费人力物力了。然而你知道他们不了解末日之刃的威力，如果不一鼓作气彻底消灭路西法-克里根的势力，他总有一天会让埃拉西亚生灵涂炭。你决定到元素城的盟军那里寻求帮助，就算埃拉西亚不再为你提供任何援助，你也要靠自己的力量将这场战争进行到底。然后就返回恩洛斯吧，和罗兰德一起回到儿子的身边，过一段平平安安的日子。至于埃拉西亚的统治者，就交给摩甘-肯达尔去决定吧，他一定能找到个智勇双全的国王，让人民过上好日子。"
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:9e78dea2fb749885"
+msgstr "进入欧弗的领土之后，你几乎日夜行军，还未曾好好休息过。一路上到处遭遇伏兵，但他们都被你英勇的战士消灭了。在你和罗兰德的领导之下，这支军队所向披靡，现在离欧弗的首都格里拉已经不远了。不过，你知道敌人手里有张王牌，那就是至今仍然未曾露面的“圣魔”军团，这支军团由欧弗最杰出的将领塞尔伦所率领，至今未尝败绩。而且塞尔伦手上还有末日之刃，这把剑的威力至今不明。你一定要在塞尔伦使用末日之刃毁灭世界之前将他击败。"
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:3716efa80263b8a4"
+msgstr "格鲁派来了信使，你非常高兴的得知他已经率领部队来增援你了。这可真太好了，有了这支生力军，何愁大事不成！随后，这名信使还告诉了你另一个好消息，摩甘-肯达尔将军已经说服了埃拉西亚的贵族继续支持你。看来今天真是双喜临门啊！你只觉得一身轻松，最近几个月来的担忧彻底烟消云散了。当然，你绝不会因此而轻视你的对手。你所率领的是埃拉西亚有史以来最强大的军队，却也是最后的军队，任何疏忽都可能造成灾难性的损失，你暗暗告诫自己要处处小心，步步为营。"
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:26b6afb3ad1b86ed"
+msgstr "在你召开军事会议的时候，元素城派来了一个使者。“我代表元素城所有的英雄而来，我们得到了确切的消息，塞尔伦很快就会使用末日之刃了。你绝对不能对他掉以轻心，我们元素城以前和塞尔伦的军队战斗过，他的勇猛和谋略简直无人能比。”说完这番话，他就转身离去了。你对身边的将军们说：“这下你们该彻底相信了吧，元素城是我们忠实的盟友，他们可以为我们提供各种帮助。至于塞尔伦，他虽然勇猛善战，但自古邪不胜正，只要我们万众一心，一定能够粉碎他的不败神话。”"
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:18fee46d00d45a0f"
+msgstr "一个运输队从后方运来了补给，你觉得自己又增加了胜算。"
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:2cd92dd5f81cc189"
+msgstr "经过多日的苦战，罗兰德认为有必要对士兵们作一次演说，以鼓舞他们的士气。“在过去的数月间，你们克服了前所未有的危机，战胜了恐惧、伤痛甚至死亡！你们付出了血的代价，保卫了自己的祖国和人民，我为你们感到无比的骄傲！现在胜利就在眼前了，让我们一鼓作气将世间的邪恶扫除干净，用我们的双手使埃拉西亚的人民永远快乐幸福吧！”士兵们发出阵阵的欢呼，罗兰德的演说使他们斗志昂扬。"
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:6362e61ed98b434c"
+msgstr "今天早上，你接见了一名元素城的使者。他看来非常神秘，穿着一件大斗蓬，全身上下遮得严严实实的，从他的体型来看，应该是个极为强壮的人。他用低沉的声音向你说道：“尊敬的王后，我叫特尔玛，统领气元素，元素城派我来和你联络。我是一个能预知未来的元素使，我要告诉你我所看到的未来景象。在不久的将来，你面临一个危机，你将在光明和黑暗之间作出选择，我相信你会选择光明之路，但恐怕有一个和你非常亲密的人会作出不同的选择。但这并不是无法挽回的，你应该有能力使此人迷途知返，只要你坚信光明的力量。”随着一道闪光，他从你眼前消失了。你的心中一阵恐慌，你已经隐隐约约猜到他说的是谁了，是罗兰德！你也觉得他最近变得非常好战，对敌人总是赶尽杀绝，连那些愿意弃恶从善的人也不放过。看来在他被克里根人关押的时候心理受到了打击，现在渴望报复的心态使他变得暴戾嗜杀了。你立刻给罗兰德写了一封信，让信使用最快的速度送去。"
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:e60df05ad2f44572"
+msgstr "罗兰德收到了最新的情报，据说克里根人将所有俘虏的埃拉西亚士兵都杀死了，其中有些成为了暗黑魔法的试验品，有些更被食人魔生吞活剥了。看到这里，罗兰德已经怒不可遏了，他大声喝道：“这帮卑鄙的渣滓，他们竟然做出如此惨绝人寰的屠杀！”他不禁又想到了自己被囚禁的那段艰辛岁月，阴暗的地牢、发臭的食物、妖魔的冷笑，这一切让罗兰德近乎疯狂。“我要把他们碎尸万段！！”他大吼着披上了铠甲，召集军队进行战斗。"
+
+msgctxt "scenario.7.event.9.message"
+msgid "fnv:c2bac0296a609038"
+msgstr "今天早上，罗兰德收到了凯瑟琳的来信，信封上还留着王后淡淡的香味。“我亲爱的罗兰德，我得到了元素城使者的警告，他认为你最近变得残暴嗜杀，更像是为了报复克里根人而战，有违我们为正义而战的初衷了。其实我也有这种感觉，你以前是个事事宽容的君主，现在却满脑子的杀戮。我希望你能尽量避免无意义的杀戮，毕竟克里根族里也有爱好和平的人，你应该帮助他们建立和平的国家，而不是见人就杀，不然你岂不是和路西法-克里根这个杀人魔王没有分别了？罗兰德，我的语气可能重了一点，但这是因为我非常非常爱你，不希望你成为一个两手沾满鲜血的暴君。”罗兰德只觉得自己的眼眶湿润了，凯瑟琳说得非常有道理，他不禁对自己的行为开始反思。"
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:95a9eab72f52bafa"
+msgstr "除魔圣战"
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:6ed155a0425d69fb"
+msgstr "格鲁要赶在尼根的地下领主增援路西法-克里根之前，也就是在60天之内攻克欧弗的首都格里拉，并且将末日之刃带到那里。请务必保证格鲁、凯瑟琳和罗兰德的安全。"
+
+msgctxt "scenario.8.town.37.36.0.name"
+msgid "fnv:0156f172842f240f"
+msgstr "格里拉"
+
+msgctxt "scenario.8.town.37.36.0.event.1.message"
+msgid "fnv:fe28024eccffef85"
+msgstr "“你这个蠢货！”"
+
+msgctxt "scenario.8.town.11.61.0.name"
+msgid "fnv:34149d9f9a18fa1c"
+msgstr "安德斯尔"
+
+msgctxt "scenario.8.town.65.48.0.name"
+msgid "fnv:1ce4d8ac5f5417a7"
+msgstr "德卡塔"
+
+msgctxt "scenario.8.town.39.67.0.name"
+msgid "fnv:de15f7f4b09f6266"
+msgstr "阿格拉德"
+
+msgctxt "scenario.8.town.4.14.0.name"
+msgid "fnv:6f6061dc493cd9d2"
+msgstr "斯尔弗林"
+
+msgctxt "scenario.8.town.61.8.0.name"
+msgid "fnv:c1598ec7624d4505"
+msgstr "索肯"
+
+msgctxt "scenario.8.town.23.6.0.name"
+msgid "fnv:377962d5671b3bd3"
+msgstr "凯伦布里亚"
+
+msgctxt "scenario.8.object.8.7.0.monster.message"
+msgid "fnv:c957210ea4001cfc"
+msgstr "“我们前来加入你的部队，一起推翻克里根人的统治。”"
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:4997f1303d40e1ca"
+msgstr "塞尔伦虽然被打败了，但他抓住最后的机会用瞬间移动的魔法逃之夭夭。不过，我们已经得到了末日之刃，克里根族已经无力回天了，现在他们退到了首都格里拉，准备在那里负隅顽抗。敌人的数量并不算多，但都是属于“圣魔”军团的最精锐的部队。我军虽然在人数上占优势，但听说路西法-克里根已经向尼根的地下领主求援，虽说他们还没有达成协议，但我们必须作最坏的打算。从尼根派遣军队到这里需要60天的时间，我们必须在这之前将路西法-克里根彻底消灭。"
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:5326035077b745bb"
+msgstr "今天早上，卫兵报告说巡逻队抓到了一名尼根的巫师，在他身上搜到了尼根的地下领主给路西法-克里根写的信。你最担忧的事终于发生了，他们已经向欧弗派出了实力强大的增援部队，估计50天以后就能到达。听到了这个坏消息后，你虽然心急如焚，但只是对部下轻松的笑了笑，你知道自己是军队的精神支柱，绝对不能露出一丝惊慌的神色。"
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:af1689a17693491f"
+msgstr "昨天晚上，格鲁做了个奇怪的梦。在梦中，他获得了一次又一次光辉的胜利，摩甘-肯达尔最终选择了他作为埃拉西亚的国王。他梦见自己拯救了世界，为人类带来了永久的和平。一转眼间，他的眼前又出现了一个女人，她美丽而神秘，给人一种安静详和的感觉。在他醒来之前，还看到了一把宝剑，它和末日之刃简直一模一样。"
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:87e74f2a126bb324"
+msgstr "在黎明时分，凯瑟琳被房间中奇异的声音惊醒了。她从床上坐起身，看到旁边站着一个全身上下遮得严严实实的神秘人物，她认出那是特尔玛。“特尔玛，这么早来找我有何指教？”“尊敬的王后，我预见到你手下那个半人类半精灵的将领是一个举足轻重的人物，他将决定整个战场的局势。请你动用手上的一切人力物力去帮助他。如果他失败的话，大地将崩溃，海洋将干涸，世界难逃毁灭的厄运。人类的未来一片迷茫，你的军队将面临前所未有的挑战，请你一定要怀着正义之心继续前进，只有人类的伟大精神才是扫除一切妖魔的利器。”说完这番话，特尔玛从凯瑟琳的眼前神秘消失了。凯瑟琳心里明白，格鲁一个人将担负起拯救世界的重担，他要将末日之刃带到欧弗的首都，把路西法-克里根从世上除去。说来容易做来难啊！"
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:3677e511f73e1593"
+msgstr "从大后方传来了消息，摩甘-肯达尔已经消除了埃拉西亚的一切不稳定因素，形势一片大好。"
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:f30f3d0235878e99"
+msgstr "今天早上，格鲁收到了矮人族的情报，他们昨天和塞尔伦的一支部队展开了激战，最终取得了胜利，还杀死了他的得力手下索尔克斯。格鲁将这个好消息告诉了他的军官，大家都十分兴奋，看来离最终的胜利已经不远了。"
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:9c7f5e85e962590e"
+msgstr "昨天晚上，罗兰德做了许多个梦，或虚无缥缈，或栩栩如生，但每个梦里都有人指责他走了邪恶之路。其中印象最深刻的，是一个头发胡子花白的老人。“罗兰德国王，我曾经是布拉卡达最有名的魔法师，也是个举世无双的铸剑师。但由于我过于贪心，做了不少坏事，所以被驱逐出境，最后来到了这里。但我在这片土地上仍然不知悔改，只要有钱赚，我会为任何人铸造用于杀戮的武器。直到有一天，那个邪恶的塞尔伦来到我面前，他给了我大笔的财富，还允诺要用末日之刃杀死那些将我驱逐出境的仇人。在他的威逼利诱下，我终于范了一生最大的错误，为他铸造了末日之刃，这罪恶的行为将使我永世不得超生。我来到你的面前，是想让你明白你已经慢慢接近黑暗之路，渐渐远离你的妻子和孩子了。现在就回头吧，应该还来得及，不要再重蹈你哥哥阿基巴德的覆辙了。”他的身影渐渐消失了，随之而来的是罗兰德的父亲老埃恩法斯特的形象，他向罗兰德摇摇头，叹了口气，转身走进了黑暗中。罗兰德大声喊着父亲的名字，从梦中惊醒。他口干舌燥，满头大汗，一次又一次回想着那个梦，又想到了凯瑟琳的来信，终于明白了自己所范的错误。他立刻起床，叫来了军中的神父，他要进行忏悔，从此走上光明之路。"

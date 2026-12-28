@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: golems aplenty allied.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:5cf41a00e5c6e120"
+msgstr "豐富的石人（同盟國）"
+
+msgctxt "map.description"
+msgid "fnv:3bc658c631c78608"
+msgstr "南方的巫師在從事了一千年的石人實驗之後，最後決定離開他們的山谷，這讓當地交戰的領主有機會搬進山谷奪取石人製造器，如果你是第一位聚積足夠石人的領主，你將有絕對的優勢。"
+
+msgctxt "object.2.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "object.40.71.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "object.65.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "object.19.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "town.38.60.0.name"
+msgid "fnv:7acd3c789f716568"
+msgstr "麥肯奈茲"
+
+msgctxt "object.65.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "object.1.48.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你在一個小空地上發現了一群靜止不動的石人，當你靠近時，他們甦醒過來並加入你的軍隊。"
+
+msgctxt "object.34.45.0.monster.message"
+msgid "fnv:054d08f4579e0b0a"
+msgstr "看起來並非全部的巫師都離開這個地區，有些巫師留下來，負責看守這間大學。"
+
+msgctxt "object.35.46.0.sign.text"
+msgid "fnv:c4a0fa5eddda61d7"
+msgstr "艾德明大學 - 學習如何製造你自己的石人！"
+
+msgctxt "event.1.message"
+msgid "fnv:ba586667721df2c4"
+msgstr "南方的巫師已經離開了（可能是厭倦了他們北方永不歇息的戰事）。這是個好時機，可以取走他們遺留下來的石人，利用他們來擊敗那些跟你交戰的領主。"
+
+msgctxt "event.2.message"
+msgid "fnv:73f122c479a94757"
+msgstr "謠傳南方的巫師藏匿了很多未啟動的石人，這些石人是他們計劃使用卻一直沒有用到的，如果他們真的存在的話，把他們找出來可能會很有幫助。"
+
+msgctxt "event.3.message"
+msgid "fnv:582011cd15ff8914"
+msgstr "你在地窖裡找到一本塵封已久的舊書，書名是《1001種使用鏽石人的方法》，讀過目錄之後，你決定將這本沒有價值的書賣給路過的古董商，換取幾百塊現金。"
+
+msgctxt "event.4.message"
+msgid "fnv:f24d36de2f70a534"
+msgstr "一位旅行商人想賣給你一千個鏽掉的石人，但是你回絕了，你要一千個鏽掉的石人做什麼？"

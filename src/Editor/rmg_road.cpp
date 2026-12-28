@@ -1,5 +1,4 @@
 // Road tiles and the operations that paint and erase them.
-#include "va.h"
 
 #include "lineplacement.h"
 #include <assert.h>
@@ -29,7 +28,7 @@ TRoadOp::~TRoadOp()
 }
 
 // All road types share one tileset.
-const TLineTilesetTraits& TRoadOp::getTilesetTraits(unsigned int) const
+const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 {
     return g_rmgRoadLineTileTraits;
 }
@@ -41,7 +40,7 @@ void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellI
         static_cast<TRoadType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
 
-void TRoadOp::_setCellType(const TTilePoint& point, unsigned int type)
+void TRoadOp::_setCellType(const TTilePoint& point, u32 type)
 {
     assert(type >= 0 && type < kNumRoadTypes);
     m_adapter->setTileRoadType(point, static_cast<TRoadType>(type));
@@ -64,7 +63,7 @@ void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* p
     pCellInfo->m_flipY = snapshot.m_flipY;
 }
 
-unsigned int TRoadOp::_getCellType(const TTilePoint& point) const
+u32 TRoadOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getTileRoadType(point);
 }
@@ -73,12 +72,8 @@ TRoadPlacementOp::TRoadPlacementOp(
     TRoadOp::TAbstractMap* newAdapter,
     TRoadType newRoadType,
     const TTilePoint& newStart)
-    : TRoadOp(newAdapter),
-      m_walker(this, newRoadType, newStart)
-{
-}
-
-TRoadPlacementOp::~TRoadPlacementOp()
+    : m_filter(newAdapter),
+      m_walker(&m_filter, newRoadType, newStart)
 {
 }
 
@@ -93,7 +88,7 @@ void TRoadEraseOp::onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTileP
 }
 
 TRoadEraseOp::TRoadEraseOp(TRoadOp::TAbstractMap* newAdapter)
-    : TRoadOp(newAdapter),
-      m_eraser(this)
+    : m_filter(newAdapter),
+      m_eraser(&m_filter)
 {
 }

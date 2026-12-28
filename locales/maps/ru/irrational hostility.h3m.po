@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: irrational hostility.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:6623485ced3f6b51"
+msgstr "Неоправданная враждебность"
+
+msgctxt "map.description"
+msgid "fnv:e7ffe99da0570c2e"
+msgstr "Годами здесь царил мир. За это время из-за недостатка войн ваши армии ослабли, и мораль в вашем королевстве упала. Пора это поправить... За дело!"
+
+msgctxt "object.15.11.0.sign.text"
+msgid "fnv:f7206ea127bf5a4c"
+msgstr ""
+"Долина Единорогов на юге. Действуйте на свой страх и риск. \n"
+"\n"
+
+msgctxt "object.35.32.0.sign.text"
+msgid "fnv:f37a07f292380a14"
+msgstr ""
+"Долина Единорогов на севере. Действуйте на свой страх и риск. \n"

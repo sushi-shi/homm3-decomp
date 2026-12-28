@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the mandate of heaven.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:0476fbd277fe4198"
+msgstr "Мандат Рая"
+
+msgctxt "map.description"
+msgid "fnv:5a9bcf2d51a2d815"
+msgstr "Дьяволы вторглись в эти земли, и пришло время отвоевать Райский Мандат обратно для нерешительной династии АйронФист"
+
+msgctxt "player.3.start.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "Королева"
+
+msgctxt "town.74.68.0.name"
+msgid "fnv:92eb4ede5760604b"
+msgstr "Свободный Хаве"
+
+msgctxt "town.116.50.0.name"
+msgid "fnv:bb99f787ffce837b"
+msgstr "Серебряная Пещ"
+
+msgctxt "town.124.105.0.name"
+msgid "fnv:0840d601608e78ea"
+msgstr "Новый Сорпигал"
+
+msgctxt "town.112.94.0.name"
+msgid "fnv:bb8de05824f593fd"
+msgstr "АйронФист"
+
+msgctxt "town.139.72.0.name"
+msgid "fnv:04e601aea907834c"
+msgstr "Мист"
+
+msgctxt "town.37.44.0.name"
+msgid "fnv:eea8971114fd09a6"
+msgstr "Кригспир"
+
+msgctxt "town.66.90.0.name"
+msgid "fnv:056751b67ae26af4"
+msgstr "Даркмур"
+
+msgctxt "object.49.94.0.event.message"
+msgid "fnv:4618c7d10400a708"
+msgstr "Вы входите в маленький храм, который выглядит приветливым и спокойным.  Неожиданно, небеса разверзаются, и на вас падет божий свет.  Добро Пожаловать в Храм Богов."
+
+msgctxt "town.82.43.0.name"
+msgid "fnv:04f23c13e8ffdcba"
+msgstr "Глыба"
+
+msgctxt "object.46.76.0.event.message"
+msgid "fnv:6fa3c35d90903dcf"
+msgstr "Обелиск #6: аомвбпркнщкпрдв_ггг"
+
+msgctxt "object.120.88.0.event.message"
+msgid "fnv:b209503190a45502"
+msgstr "Обелиск #1: лтотелдарпокш"
+
+msgctxt "object.17.77.0.sign.text"
+msgid "fnv:72104c68d7a3e119"
+msgstr "Добро пожаловать в Пески Драконов"
+
+msgctxt "object.141.63.0.event.message"
+msgid "fnv:2c8eb5e6a720b253"
+msgstr "Обелиск #2: валдподаишк_вакна"
+
+msgctxt "object.110.18.0.event.message"
+msgid "fnv:9c93f6245450df6f"
+msgstr "Обелиск #11: аркдпады_алывор_ккк"
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:14552b3b7d779fed"
+msgstr "Обелиск #13: оох-аооантан_"
+
+msgctxt "object.28.24.0.event.message"
+msgid "fnv:7eb63d52673f654d"
+msgstr "Обелиск #10: ыпрывдп_ывждлп_аа"
+
+msgctxt "town.77.28.0.name"
+msgid "fnv:41adb408d64cee1a"
+msgstr "Стромгард"
+
+msgctxt "town.7.16.0.name"
+msgid "fnv:009dfef6643345d2"
+msgstr "Улей"
+
+msgctxt "object.7.33.0.sign.text"
+msgid "fnv:18fb30cca232e038"
+msgstr "Молочные реки на востоке"
+
+msgctxt "object.17.36.0.event.message"
+msgid "fnv:f1e46330e7ab37b0"
+msgstr "Обелиск #7: ай_ас_ананс_св"
+
+msgctxt "object.62.66.0.sign.text"
+msgid "fnv:376724f09c558686"
+msgstr "Рокхам"
+
+msgctxt "object.81.52.0.sign.text"
+msgid "fnv:f65b688acb1ba913"
+msgstr "Гильдия Теней"
+
+msgctxt "object.115.110.0.sign.text"
+msgid "fnv:9dc253c7d7bca41d"
+msgstr "Часовые гоблинов"
+
+msgctxt "object.89.31.0.sign.text"
+msgid "fnv:bbbccd02db37581b"
+msgstr "Крепость Воинствующего Лорда"
+
+msgctxt "object.127.34.0.sign.text"
+msgid "fnv:f393c85d13026eb9"
+msgstr "Темницы Замка Аламос"
+
+msgctxt "object.109.43.0.sign.text"
+msgid "fnv:ce5cc30a8259ccb1"
+msgstr "Бастион Серебряный Шлем"
+
+msgctxt "object.91.116.0.sign.text"
+msgid "fnv:013d7b2933d06c52"
+msgstr "Именья Корлагора"
+
+msgctxt "object.99.107.0.sign.text"
+msgid "fnv:7aaf1b10b972b69d"
+msgstr "Железные Рудники Снергла"
+
+msgctxt "object.105.108.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Храм Баа"
+
+msgctxt "object.115.118.0.sign.text"
+msgid "fnv:383baca050cf5809"
+msgstr "Пещера Драконов "
+
+msgctxt "object.31.87.0.sign.text"
+msgid "fnv:120d55ffb7fc2ff4"
+msgstr "Могила Варна"
+
+msgctxt "object.34.108.0.sign.text"
+msgid "fnv:c7cde754c0e21437"
+msgstr "Убежище Абдулы"
+
+msgctxt "object.5.137.0.sign.text"
+msgid "fnv:e99e86e4f7978165"
+msgstr "Высший Храм Баа"
+
+msgctxt "object.12.126.0.sign.text"
+msgid "fnv:c37eae0851b04be0"
+msgstr "Добро Пожаловать на Остров Хермита"
+
+msgctxt "object.51.68.0.sign.text"
+msgid "fnv:c1d110bc2c5e41be"
+msgstr "Храм Змея"
+
+msgctxt "object.32.55.0.sign.text"
+msgid "fnv:67d15336fb96a837"
+msgstr "Темницы Замка Кригспир"
+
+msgctxt "object.50.48.0.sign.text"
+msgid "fnv:1e1366f055264d08"
+msgstr "Наивысший Храм Баа"
+
+msgctxt "object.8.67.0.sign.text"
+msgid "fnv:9a5ebd5a5ee000c9"
+msgstr "Добро Пожаловать в Эденбрук"
+
+msgctxt "object.22.67.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Храм Баа"
+
+msgctxt "object.45.22.0.sign.text"
+msgid "fnv:2b181d9aef729249"
+msgstr "Лаборатория Агара"
+
+msgctxt "object.57.75.0.sign.text"
+msgid "fnv:b5c7ff2fa504d622"
+msgstr "Могила Безумного Этрика"
+
+msgctxt "object.68.81.0.sign.text"
+msgid "fnv:600439629c091758"
+msgstr "Владения Драконов"
+
+msgctxt "object.57.80.0.event.message"
+msgid "fnv:63d7f05245b5a54a"
+msgstr "Обелиск 4. Лорпылмгннн_ыдвра"
+
+msgctxt "object.107.60.0.sign.text"
+msgid "fnv:3be93430d017d67f"
+msgstr "Храм Цанца"
+
+msgctxt "object.100.78.0.sign.text"
+msgid "fnv:b94b098fc8ec7108"
+msgstr "Храм Солнца"
+
+msgctxt "object.111.73.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Храм Баа"
+
+msgctxt "object.92.84.0.sign.text"
+msgid "fnv:b6063aa08a73e26c"
+msgstr "Храм Кулака"
+
+msgctxt "object.116.104.0.sign.text"
+msgid "fnv:ed1e3a8c2882dbf1"
+msgstr "Покинутый Храм"
+
+msgctxt "object.101.102.0.sign.text"
+msgid "fnv:fd4d687a664ae48e"
+msgstr "Укрытие Гильдии Теней"
+
+msgctxt "object.102.89.0.sign.text"
+msgid "fnv:8815cc6fcfa971ff"
+msgstr "Холл Огненного Лорда"
+
+msgctxt "object.81.111.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Храм Баа"
+
+msgctxt "object.90.95.0.sign.text"
+msgid "fnv:215cb72e3ac81127"
+msgstr "Пещеры Снергла"
+
+msgctxt "object.16.67.0.event.message"
+msgid "fnv:762a8b4fe583d5f4"
+msgstr "Обелиск 8. На нем какая то билиберда, как и на остальных"
+
+msgctxt "object.91.47.0.sign.text"
+msgid "fnv:015fcde9a6e0dcb8"
+msgstr "Монолит"
+
+msgctxt "object.36.33.0.sign.text"
+msgid "fnv:bb1f39307ea25eb1"
+msgstr "Логово Наездников Драконов"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:4adcb5977d6bb6cd"
+msgstr "Добро Пожаловать в Белый Кап"
+
+msgctxt "town.138.32.0.name"
+msgid "fnv:aeb696be1d86cab4"
+msgstr "Аламос"
+
+msgctxt "object.66.94.0.sign.text"
+msgid "fnv:f4d9b65ed2cc7ed5"
+msgstr "Темницы замка Даркмур"
+
+msgctxt "object.96.87.0.sign.text"
+msgid "fnv:1c21cb94c1a5bc6b"
+msgstr "Харекбург"
+
+msgctxt "object.37.70.0.sign.text"
+msgid "fnv:f3ef048c132359df"
+msgstr "Логово волка"
+
+msgctxt "object.95.114.0.event.message"
+msgid "fnv:0bf97e0074c18c79"
+msgstr "Обелиск 3. Длвоыдшуг"
+
+msgctxt "object.95.116.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Храм Баа"
+
+msgctxt "town.34.68.0.name"
+msgid "fnv:19cf2206501667b7"
+msgstr "Блэкшир"
+
+msgctxt "object.5.21.0.hero.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "Королева"
+
+msgctxt "object.122.54.0.event.message"
+msgid "fnv:34d328479e901b86"
+msgstr "Обелиск 12. Длывошуг"
+
+msgctxt "object.104.89.0.event.message"
+msgid "fnv:17b6632ffd804c2a"
+msgstr "Сд_ывопарылврп"
+
+msgctxt "object.79.26.0.event.message"
+msgid "fnv:a8fdf4f6789ce4b3"
+msgstr "Обедлиск 9. "
+
+msgctxt "object.137.79.0.sign.text"
+msgid "fnv:30b26bdc76cd1fc7"
+msgstr "Сторожевая застава Серебряного Шлема"
+
+msgctxt "object.55.94.1.sign.text"
+msgid "fnv:ca88026e581b7968"
+msgstr "Лонгфанг Визерхайд"
+
+msgctxt "event.1.message"
+msgid "fnv:d545a9a042238dad"
+msgstr "Дьяволы вторглись в Энрот, Король Роланд пропал.  Старый Фалагар тренировал вас, чтобы вы победили дьяволов и вернули Райский Мандат династии АйронФист."

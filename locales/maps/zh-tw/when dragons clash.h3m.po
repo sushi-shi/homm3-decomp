@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "巨龍之怒"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "在這場正邪之戰中，最終一定會有一方獲勝，而勝利的契機在於你是否有能力控制大陸上的生物。"
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "有位老人住在森林裡，他決定教你一兩件事。"
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "你的副手通知你援軍已到，另外你也收到讚揚你的訊息。"
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "這位老人很有耐心地等著一位兇猛的戰士出現，當他看到你時，他交給你一個卷軸：「這個東西對你未來的戰爭很有幫助。」"
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "那些住在地面上的娘娘腔社會改革者這次真的太離譜了，竟敢向你宣戰！不過為了戰爭，他們必須要先召募軍隊。先確定所有的生物聚居所都插著你的旗幟，這樣勝利就會歸你所有！"
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "你一直都知道邪惡的生物在地底下猖獗，不過現在他們已經對你宣戰了。率領部隊佔領所有的生物聚居所，讓你的敵人召不到軍隊，你就能夠獲得勝利！"

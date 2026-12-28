@@ -1,7 +1,15 @@
 #ifndef HOMM3_SYSTEMOPTIONSWINDOW_H
 #define HOMM3_SYSTEMOPTIONSWINDOW_H
 
+#include <utility>
+#include <vector>
+
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
+#include "font.h"
+
+class textButton;
+class textWidget;
 
 // Buttons return the same game commands as the keyboard shortcuts.
 // DoModal tells the other players when Quick Combat changes.
@@ -9,15 +17,31 @@ class TSystemOptionsWindow : public CAdvPopup {
 public:
     TSystemOptionsWindow();
     virtual ~TSystemOptionsWindow();
+    using CAdvPopup::DoModal;
     void DoModal();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
     bool bPrefsChanged;
 
     void UpdateSystemOptions(bool bFirstUpdate);
 
+    // The player chose another language in this window.
+    bool LanguageChanged() const { return m_languageChanged; }
+
 private:
-    int quickCombatSave;
+    i32 quickCombatSave;
+
+    textWidget* label(i32 x, i32 y, i32 width, i32 height, i32 text,
+                      const char* fontName, font::TColor color,
+                      u32 justify);
+    void ShowLanguage();
+
+    std::vector<std::pair<textWidget*, i32> > m_labels;
+    textButton* m_languageButton;
+    // The adventure window's help text on its status line when this window
+    // opened, or -1.
+    i32 m_adventureHelp;
+    bool m_languageChanged;
 
 public:
     enum EOtherWidgetIDs {
@@ -63,7 +87,10 @@ public:
         VIDEO_QUALITY_LOW = 239,
         VIDEO_QUALITY_HIGH = 240,
         TOWN_OUTLINES_ID = 241,
-        ANIMATE_SPELLBOOK_ID = 242
+        ANIMATE_SPELLBOOK_ID = 242,
+        LANGUAGE_ID = 243,
+        PREVIOUS_LANGUAGE_ID = 244,
+        NEXT_LANGUAGE_ID = 245
     };
 
     enum { NWIDGETS = 44 };
@@ -73,11 +100,15 @@ public:
     enum EWalkSpeedSettings {
         HERO_SPEED_BASE_ID = HERO_SPEED_WALK_ID - 1,
         AI_SPEED_BASE_ID = AI_SPEED_CANTER_ID - 2,
+        HERO_SPEED_WALK = HERO_SPEED_WALK_ID - HERO_SPEED_BASE_ID,
+        HERO_SPEED_CANTER = HERO_SPEED_CANTER_ID - HERO_SPEED_BASE_ID,
+        HERO_SPEED_GALLOP = HERO_SPEED_GALLOP_ID - HERO_SPEED_BASE_ID,
+        HERO_SPEED_JUMP = HERO_SPEED_JUMP_ID - HERO_SPEED_BASE_ID,
         AI_SPEED_BLACKOUT_VALUE = AI_SPEED_NONE_ID - AI_SPEED_BASE_ID
     };
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gSystemOptionsHelp[48];

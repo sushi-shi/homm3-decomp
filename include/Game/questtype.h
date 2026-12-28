@@ -1,6 +1,8 @@
 #ifndef HOMM3_QUESTTYPE_H
 #define HOMM3_QUESTTYPE_H
 
+#include "fixed_ints.h"
+
 // The map stores one byte per quest tag. The editor uses the same
 // order for the quest dialog pages and the game uses it to create
 // the matching subclass. Zero means no quest.
@@ -16,6 +18,18 @@ enum type_quest_type {
     eQuestBeASpecificHero = 8,
     eQuestBelongToASpecificPlayer = 9,
     kNumQuestTypes = 10
+};
+
+const i32 QUEST_NO_DEADLINE = -1;
+
+// The editor offers the first variant in each set of seerhut.txt columns.
+// The game chooses a variant when it creates a quest.
+enum EQuestTextLayout {
+    kNumQuestTextVariants = 3,
+    kSeersHutTextColumn = 1,
+    kQuestGuardTextColumn = kSeersHutTextColumn + kNumQuestTextVariants,
+    kFirstQuestTextRow = 2,
+    kNumQuestTextRows = 5
 };
 
 #endif

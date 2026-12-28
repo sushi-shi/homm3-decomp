@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: vial of life.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e2fa1cb3c2f687c"
+msgstr "Das Blut des Lebens"
+
+msgctxt "map.description"
+msgid "fnv:c9916c15089d375b"
+msgstr "Der König von Kyran hat eine äußerst seltene Krankheit, die nur mit dem Blut des Lebens geheilt werden kann. Findet es und bringt es dem König, um das Spiel zu gewinnen.  "
+
+msgctxt "rumour.1"
+msgid "fnv:809674233786d070"
+msgstr "Die Vampire haben das Blut des Lebens, und sie haben es gut versteckt."
+
+msgctxt "rumour.2"
+msgid "fnv:62e5e4cf1bfdda49"
+msgstr "Die Inseln sind durch Monolithen verbunden."
+
+msgctxt "rumour.3"
+msgid "fnv:94b55c24f38ab159"
+msgstr "Der Drache \"Wrethen\" bewacht das Blut des Lebens. Verderben wartet auf die, die ihn belästigen. "
+
+#. same: the release has the same text
+msgctxt "town.15.24.0.name"
+msgid "fnv:aab56d214f7e6797"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.90.45.0.name"
+msgid "fnv:aac36e214f8aa6a6"
+msgstr ""
+
+msgctxt "object.89.95.0.sign.text"
+msgid "fnv:2d93a55a0b5abefe"
+msgstr "Zufluchtsort Halbinsel, alle Kreaturen willkommen!"
+
+msgctxt "object.5.93.0.sign.text"
+msgid "fnv:215ea41614862816"
+msgstr "Flüchtlingslager Halbinsel 2.  Alle Kreaturen willkommen."
+
+msgctxt "object.56.26.0.sign.text"
+msgid "fnv:146de77e5b815df3"
+msgstr "Momentaner Insasse - Fiona aus der Flamme - nicht vor 333 Jahren herauslassen!"
+
+#. same: the release has the same text
+msgctxt "town.59.16.0.name"
+msgid "fnv:aab56e214f7e694a"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:d2ce203d6b9ac366"
+msgstr "Der König von Kyran braucht das Blut des Lebens, um zu überleben. Bringt es ihm als Erster und erringt so den Sieg!"

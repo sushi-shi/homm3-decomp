@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:5dc9a965fa4192b8"
+msgstr "Отступление монахов (С)"
+
+msgctxt "map.description"
+msgid "fnv:86b5a3a97d25d9d6"
+msgstr "Монахи, которые долгое время правили этой частью мира, выкинуты обратно на свои острова.  Но теперь у земли нет правителя, и ты чувствуешь, что именно ты тот, кто должен управлять этим местом."
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "Вход в аллею Клевера"
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "Вход в аллею Туманов"
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "Вход в аллею Глины"
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Монахи появились из ниоткуда и готовятся к бою."
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Монахи появились из ниоткуда и готовятся к бою."
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Монахи появились из ниоткуда и готовятся к бою."
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "Жизнь не может длиться больше часа за пределами этих стен."
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Мы не позволим беспокоить сон мертвых!"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Мы не позволим беспокоить сон мертвых!"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Мы не позволим беспокоить сон мертвых!"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "Проходите быстрей, мертвым не нравится, когда их беспокоят."
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "Дайте мертвым отдохнуть. Несанкционированный доступ запрещен."
+
+msgctxt "event.1.message"
+msgid "fnv:6e41c72fb766a8f3"
+msgstr "Начиная свое приключение, не забывай о том, что монахи, правившие этой землей, все еще сильны и строят планы возвращения на свои земли.  Если ты сможешь внедриться на эту территорию и захватить все золотые рудники и артефакты, то это окажет тебе существенную помощь в борьбе с другими претендентами."
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "Разведчики докладывают, что монахи держат охрану около подземных захоронений.  Что ж, возможно это прольет свет на то, почему монахи ушли с этих земель. "
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "Ты узнал от проезжего торговца о том, что в аллее Клевера сокрыто огромное богатство и мощь, но так как монахи хорошо охраняют это место, он не смог взять все это себе."
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "Некоторые искатели приключений рассказали, что существует аллея Туманов и все артефакты, покоящиеся там сокрыты плотной пеленой тумана.  Но как назло монахи тут тоже поставили охрану, и будет стоить больших усилий, захватить то, что там находится."
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "Ты нашел книгу, описывающую как добраться до аллеи Глины.  Книга рассказывает о богатой флоре и фауне этого острова, а также о несметных сокровищах покоящихся на его территории.  Но, как и в других аллеях, монахи имеют в этом регионе сильную охрану."
