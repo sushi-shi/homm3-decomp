@@ -1,6 +1,5 @@
 // The editor's 16-bit palette: only the 5:5:5 conversion the map windows
 // call.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include "Editor/T16bppBitmap.h"

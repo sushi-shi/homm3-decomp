@@ -4,9 +4,6 @@
 #include <string.h>
 
 #include "palette.h"
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include "Platform/Rgb.h"
 
 // SetPixelFormat supplies the masks for packing display colors.

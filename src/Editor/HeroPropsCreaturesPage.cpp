@@ -1,9 +1,7 @@
 // The creatures page of the hero property sheets. The army dialog takes
 // the frame control's place; unchecking customize disables it. The
 // formation radios are spread (0) and grouped (1).
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <assert.h>
 
@@ -13,32 +11,29 @@
 
 THeroPropsCreaturesPage::THeroPropsCreaturesPage(THeroPropsCreaturesPageParentSheet* pParentSheet, const THero* pOldHero,
                                                  THero* pNewHero, EGameVersion mapVersion, bool bRandomCreatures)
-    : CPropertyPage(THeroPropsCreaturesPage::IDD),
+    : Page(THeroPropsCreaturesPage::IDD),
       _m_pParentSheet(pParentSheet),
       _m_pOldHero(pOldHero),
       _m_pNewHero(pNewHero),
-      _m_bModified(false),
-      _m_pArmyDlg(NULL)
+      _m_bModified(false)
 {
     assert(_m_pParentSheet != NULL);
     _m_formation = -1;
-    m_psp.pszTitle = m_strCaption = kCreaturesPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    _m_pArmyDlg = new TArmyDlg(this, _m_pNewHero->getArmy(), mapVersion, bRandomCreatures);
-    if (!_m_pArmyDlg)
-        throw TAllocationFailure();
+    setText(kCreaturesPageCaptionStr);
+    _m_pArmyDlg.reset(new TArmyDlg(this, _m_pNewHero->getArmy(), mapVersion, bRandomCreatures));
+    bindRadio(IDC_SPREAD_RADIO, _m_formation);
+    onClick(IDC_CUSTOMIZE_CHECK, &THeroPropsCreaturesPage::OnCustomizeCheck);
 }
 
 THeroPropsCreaturesPage::~THeroPropsCreaturesPage()
 {
-    delete _m_pArmyDlg;
 }
 
 // While the army is customized, its last stack emptied disables the
 // sheet's OK and its first stack filled enables it again.
 void THeroPropsCreaturesPage::onNumOccupiedStacksChanged(u32 newNum, u32 oldNum)
 {
-    if (_m_customizeCheck.GetCheck()) {
+    if (_m_customizeCheck.check()) {
         if (newNum == 0) {
             if (oldNum > 0)
                 _m_pParentSheet->onDisableOK();
@@ -47,60 +42,35 @@ void THeroPropsCreaturesPage::onNumOccupiedStacksChanged(u32 newNum, u32 oldNum)
     }
 }
 
-void THeroPropsCreaturesPage::DoDataExchange(CDataExchange* pDX)
+void THeroPropsCreaturesPage::onInit()
 {
-    DDX_Control(pDX, IDC_CUSTOMIZE_CHECK, _m_customizeCheck);
-    DDX_Radio(pDX, IDC_SPREAD_RADIO, _m_formation);
-}
-
-BEGIN_MESSAGE_MAP(THeroPropsCreaturesPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_CUSTOMIZE_CHECK, OnCustomizeCheck)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-int THeroPropsCreaturesPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1 || !_m_pArmyDlg->Create(TArmyDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void THeroPropsCreaturesPage::OnDestroy()
-{
-    _m_pArmyDlg->DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
-BOOL THeroPropsCreaturesPage::OnInitDialog()
-{
-    GetDlgItem(IDC_CUSTOMIZE_CHECK)->SetWindowText(kCustomizeCheckStr);
-    GetDlgItem(IDC_FORMATION_STATIC)->SetWindowText(SHeroPropsCreaturesPageText::kFormationStaticStr);
-    GetDlgItem(IDC_SPREAD_RADIO)->SetWindowText(SHeroPropsCreaturesPageText::kSpreadRadioStr);
-    GetDlgItem(IDC_GROUPED_RADIO)->SetWindowText(SHeroPropsCreaturesPageText::kGroupedRadioStr);
+    _m_pArmyDlg->create(*this);
+    control(IDC_CUSTOMIZE_CHECK).setText(kCustomizeCheckStr);
+    control(IDC_FORMATION_STATIC).setText(SHeroPropsCreaturesPageText::kFormationStaticStr);
+    control(IDC_SPREAD_RADIO).setText(SHeroPropsCreaturesPageText::kSpreadRadioStr);
+    control(IDC_GROUPED_RADIO).setText(SHeroPropsCreaturesPageText::kGroupedRadioStr);
     _m_bModified = false;
     _m_formation = _m_pNewHero->getBGroupedFormation();
-    CPropertyPage::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pArmyDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
+    Page::onInit();
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_pArmyDlg->placeAt(frame);
+    frame.remove();
     bool bCustomArmy = _m_pNewHero->getBCustomArmy();
     if (!bCustomArmy)
-        _m_pArmyDlg->EnableWindow(FALSE);
-    _m_customizeCheck.SetCheck(bCustomArmy);
-    return TRUE;
+        _m_pArmyDlg->enable(false);
+    _m_customizeCheck.setCheck(bCustomArmy);
+#if HOMM3_FIX_BUGS
+    if (bCustomArmy && _m_pArmyDlg->getNumOccupiedStacks() == 0)
+        _m_pParentSheet->onDisableOK();
+#endif
 }
 
 // The army dialog's OK comes first, so its stacks are read while it may
 // still be enabled.
-void THeroPropsCreaturesPage::OnOK()
+void THeroPropsCreaturesPage::onOK()
 {
-    _m_pArmyDlg->OnOK();
-    CPropertyPage::OnOK();
-    _m_pNewHero->setBCustomArmy(_m_customizeCheck.GetCheck() != 0);
+    _m_pArmyDlg->onOK();
+    _m_pNewHero->setBCustomArmy(_m_customizeCheck.check() != 0);
     _m_pNewHero->setArmy(_m_pArmyDlg->getArmy());
     _m_pNewHero->setBGroupedFormation(_m_formation != 0);
     _m_bModified = _m_bModified || _m_pOldHero->getBCustomArmy() != _m_pNewHero->getBCustomArmy()
@@ -112,14 +82,14 @@ void THeroPropsCreaturesPage::OnOK()
 // customizing enables it and holds OK off while it is empty.
 void THeroPropsCreaturesPage::OnCustomizeCheck()
 {
-    if (!_m_customizeCheck.GetCheck()) {
-        if (_m_pArmyDlg->IsWindowEnabled()) {
+    if (!_m_customizeCheck.check()) {
+        if (_m_pArmyDlg->isEnabled()) {
             if (_m_pArmyDlg->getNumOccupiedStacks() == 0)
                 _m_pParentSheet->onEnableOK();
-            _m_pArmyDlg->EnableWindow(FALSE);
+            _m_pArmyDlg->enable(false);
         }
-    } else if (!_m_pArmyDlg->IsWindowEnabled()) {
-        _m_pArmyDlg->EnableWindow(TRUE);
+    } else if (!_m_pArmyDlg->isEnabled()) {
+        _m_pArmyDlg->enable();
         if (_m_pArmyDlg->getNumOccupiedStacks() == 0)
             _m_pParentSheet->onDisableOK();
     }

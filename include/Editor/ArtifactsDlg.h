@@ -1,10 +1,9 @@
-// ArtifactsDlg.h - the artifacts list of the hero and hero prototype
-// artifacts pages: a modeless child dialog over the page's frame listing
-// the worn and carried artifacts by name and location, with the spellbook
-// check and the add, edit, remove and remove-all buttons. It keeps the
-// slots no artifact takes and, per slot class, the slots the worn
-// combination artifacts' other components need, which the artifact editor
-// checks.
+// The artifacts list of the hero and hero prototype artifacts pages: a panel
+// in the place of the page's frame listing the worn and carried artifacts by
+// name and location, with the spellbook check and the add, edit, remove and
+// remove-all buttons. It keeps the slots no artifact takes and, per slot
+// class, the slots the worn combination artifacts' other components need,
+// which the artifact editor checks.
 #ifndef HOMM3_EDITOR_ARTIFACTSDLG_H
 #define HOMM3_EDITOR_ARTIFACTSDLG_H
 
@@ -13,11 +12,12 @@
 #include "fixed_ints.h"
 #include "artifact.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Array.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
 
-class TArtifactsDlg : public CDialog {
+class TArtifactsDlg : public dialogs::Dialog {
 public:
     // The location a backpack artifact lists.
     enum {
@@ -29,7 +29,8 @@ public:
     typedef std::bitset<kNumArtifactSlots> TSlots;
     typedef TArray<i32, s_kNumSlotClasses> TSlotClassCounts;
 
-    TArtifactsDlg(CWnd* pParent, EGameVersion mapVersion);
+    // Makes itself a panel of the parent.
+    TArtifactsDlg(dialogs::Dialog& parent, EGameVersion mapVersion);
 
     void setArtifacts(const THeroPrototype::TArtifactContainer& artifacts);
     const THeroPrototype::TArtifactContainer& getArtifacts() const { return _m_artifacts; }
@@ -37,48 +38,41 @@ public:
     enum { IDD = IDD_ARTIFACTS };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRemoveAllButton();
-    afx_msg void OnItemChangedList(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnColumnClickList(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnDblclkList(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnKeydownList(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnHasSpellbookCheck();
-    afx_msg void OnEnable(BOOL bEnable);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onEnable(bool bEnable) override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnRemoveAllButton();
+    void OnItemChangedList();
+    void OnColumnClickList(i32 column);
+    void OnDblclkList();
+    bool OnKeydownList(dialogs::KeyPress press);
+    void OnHasSpellbookCheck();
 
 private:
-    // One list row, as its item data packs it (low word the artifact, high
-    // word its slot). The sort callback decodes its two LPARAMs in place.
+    // One list row, as its item data packs it: the low word the artifact,
+    // the high word its slot.
     struct TItem {
         TArtifact m_artifact;
         TArtifactSlot m_slot;
     };
 
-    TItem _getItem(i32 index) const
-    {
-        DWORD data = _m_list.GetItemData(index);
-        TItem item;
-        item.m_artifact = TArtifact(LOWORD(data));
-        item.m_slot = TArtifactSlot(HIWORD(data));
-        return item;
-    }
+    static TItem _unpackItem(intptr_t data);
+    static bool _compareItems(intptr_t data1, intptr_t data2, i32 column);
+    TItem _getItem(i32 index) const { return _unpackItem(_m_list.rowData(index)); }
     void _enableControls();
     void _disableControls();
-    i32 _insertItem(i32 index, TArtifact artifact, TArtifactSlot slot);
+    void _insertItem(i32 index, TArtifact artifact, TArtifactSlot slot);
     void _removeItem(i32 index);
     void _updateUnusedSlots();
 
-    CButton _m_hasSpellbookCheck;
-    CListCtrl _m_list;
-    CButton _m_removeAllButton;
-    CButton _m_removeButton;
-    CButton _m_editButton;
-    CButton _m_addButton;
+    dialogs::Button& _m_hasSpellbookCheck = get<dialogs::Button>(IDC_HAS_SPELLBOOK_CHECK);
+    dialogs::Table& _m_list = get<dialogs::Table>(IDC_ARTIFACTS_LIST);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_ARTIFACTS_REMOVE_ALL_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_ARTIFACTS_REMOVE_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_ARTIFACTS_EDIT_BUTTON);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_ARTIFACTS_ADD_BUTTON);
     EGameVersion _m_mapVersion;
     THeroPrototype::TArtifactContainer _m_artifacts;
     TSlots _m_unusedSlots;

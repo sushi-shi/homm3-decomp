@@ -1,15 +1,13 @@
 // The abandoned mine's resources dialog. Unchecking the last checked
-// resource checks the next one; DoModal stores the resources when OK
+// resource checks the next one; run() stores the resources when OK
 // changed them.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include "Editor/AbandonedMinePropsDlg.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 
-// The check of each resource type; wood has none.
 static const i32 g_resourceCheckIds[kNumGameResourceTypes] = {
     0,
     IDC_RES2_CHECK,
@@ -20,11 +18,23 @@ static const i32 g_resourceCheckIds[kNumGameResourceTypes] = {
     IDC_RES7_CHECK
 };
 
-TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pMine)
-    : CDialog(TAbandonedMinePropsDlg::IDD, pParent),
+TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(TAbandonedMine* pMine)
+    : Dialog(TAbandonedMinePropsDlg::IDD),
       _m_pMine(pMine),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_numPotentialResources(0)
 {
+    onClick(IDC_RES2_CHECK, &TAbandonedMinePropsDlg::OnRes2Check);
+    onClick(IDC_RES3_CHECK, &TAbandonedMinePropsDlg::OnRes3Check);
+    onClick(IDC_RES4_CHECK, &TAbandonedMinePropsDlg::OnRes4Check);
+    onClick(IDC_RES5_CHECK, &TAbandonedMinePropsDlg::OnRes5Check);
+    onClick(IDC_RES6_CHECK, &TAbandonedMinePropsDlg::OnRes6Check);
+    onClick(IDC_RES7_CHECK, &TAbandonedMinePropsDlg::OnRes7Check);
+}
+
+dialogs::Button& TAbandonedMinePropsDlg::_resourceCheck(u32 type)
+{
+    return get<dialogs::Button>(g_resourceCheckIds[type]);
 }
 
 // Note a resource check's new state. When the last checked resource is
@@ -32,7 +42,7 @@ TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pM
 // checked and noted in its place.
 void TAbandonedMinePropsDlg::_onResourceCheck(u32 type)
 {
-    if (!_m_aResourceCheck[type].GetCheck()) {
+    if (!_resourceCheck(type).check()) {
         if (!_m_abPotentialResource[type])
             return;
         _m_abPotentialResource.set(type, false);
@@ -43,7 +53,7 @@ void TAbandonedMinePropsDlg::_onResourceCheck(u32 type)
             if (++nextType >= kNumGameResourceTypes)
                 nextType = eResourceWood;
         } while (nextType == eResourceWood);
-        _m_aResourceCheck[nextType].SetCheck(BST_CHECKED);
+        _resourceCheck(nextType).setCheck(1);
         _onResourceCheck(nextType);
         return;
     }
@@ -53,37 +63,9 @@ void TAbandonedMinePropsDlg::_onResourceCheck(u32 type)
     }
 }
 
-void TAbandonedMinePropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 TAbandonedMinePropsDlg::run()
 {
-    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
-        if (type != eResourceWood)
-            DDX_Control(pDX, g_resourceCheckIds[type], _m_aResourceCheck[type]);
-    }
-}
-
-BEGIN_MESSAGE_MAP(TAbandonedMinePropsDlg, CDialog)
-    ON_BN_CLICKED(IDC_RES2_CHECK, OnRes2Check)
-    ON_BN_CLICKED(IDC_RES3_CHECK, OnRes3Check)
-    ON_BN_CLICKED(IDC_RES4_CHECK, OnRes4Check)
-    ON_BN_CLICKED(IDC_RES5_CHECK, OnRes5Check)
-    ON_BN_CLICKED(IDC_RES6_CHECK, OnRes6Check)
-    ON_BN_CLICKED(IDC_RES7_CHECK, OnRes7Check)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TAbandonedMinePropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pMine->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-i32 TAbandonedMinePropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (_m_bModified) {
         for (u32 type = 0; type < kNumGameResourceTypes; type++) {
             if (type != eResourceWood)
@@ -93,18 +75,18 @@ i32 TAbandonedMinePropsDlg::DoModal()
     return result;
 }
 
-BOOL TAbandonedMinePropsDlg::OnInitDialog()
+void TAbandonedMinePropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_POTENTIAL_RESOURCES_GROUP)->SetWindowText(SAbandonedMinePropsDlgText::kPotentialResourcesStaticStr);
-    GetDlgItem(IDC_RES2_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes2CheckStr);
-    GetDlgItem(IDC_RES3_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes3CheckStr);
-    GetDlgItem(IDC_RES4_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes4CheckStr);
-    GetDlgItem(IDC_RES5_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes5CheckStr);
-    GetDlgItem(IDC_RES6_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes6CheckStr);
-    GetDlgItem(IDC_RES7_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes7CheckStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pMine->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_POTENTIAL_RESOURCES_GROUP).setText(SAbandonedMinePropsDlgText::kPotentialResourcesStaticStr);
+    control(IDC_RES2_CHECK).setText(SAbandonedMinePropsDlgText::kRes2CheckStr);
+    control(IDC_RES3_CHECK).setText(SAbandonedMinePropsDlgText::kRes3CheckStr);
+    control(IDC_RES4_CHECK).setText(SAbandonedMinePropsDlgText::kRes4CheckStr);
+    control(IDC_RES5_CHECK).setText(SAbandonedMinePropsDlgText::kRes5CheckStr);
+    control(IDC_RES6_CHECK).setText(SAbandonedMinePropsDlgText::kRes6CheckStr);
+    control(IDC_RES7_CHECK).setText(SAbandonedMinePropsDlgText::kRes7CheckStr);
     _m_bModified = false;
     _m_numPotentialResources = _m_pMine->getNumPotentialResources();
     u32 type;
@@ -112,21 +94,20 @@ BOOL TAbandonedMinePropsDlg::OnInitDialog()
         if (type != eResourceWood)
             _m_abPotentialResource[type] = _m_pMine->getBIsPotentialResource(TGameResourceType(type));
     }
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
-            _m_aResourceCheck[type].SetCheck(_m_abPotentialResource[type]);
+            _resourceCheck(type).setCheck(_m_abPotentialResource[type]);
     }
-    return TRUE;
 }
 
-void TAbandonedMinePropsDlg::OnOK()
+void TAbandonedMinePropsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
-            _m_abPotentialResource[type] = _m_aResourceCheck[type].GetCheck() != 0;
+            _m_abPotentialResource[type] = _resourceCheck(type).check() != 0;
     }
     for (type = 0; !_m_bModified && type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)

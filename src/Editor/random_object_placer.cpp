@@ -163,16 +163,18 @@ type_object_type_link* t_random_object_placer::find_link(const TObjectType* objT
     type = akAdvObjectTypeTraits[objType->getType()].m_baseType;
     u32 i;
     i32 terrain = getPreferredTerrain(*objType);
-    // Retail bug: with no prototype of the same base type, terrain and
-    // subtype, the new link's rule is whatever the stack held, and the
-    // obstacle scorer reads that pointer when it scores an obstacle next to
-    // or over the object.
-    type_obstacle_weight* placementRule;
+    // With no prototype of the same base type, terrain and subtype the new
+    // link has no rule, which the obstacle scorer knows. The original left the
+    // pointer unset, so that the same area could fill differently each time or
+    // stop the editor.
+    type_obstacle_weight* placementRule = NULL;
     for (i = 0; i < m_objectPrototypes[type].size(); i++) {
         type_object_type_link* properties = m_objectPrototypes[type][i];
         if (properties->m_preferredTerrain == terrain && properties->m_prototype->getExtra() == extra) {
             placementRule = properties->m_placementRule;
-            if (memcmp(properties->m_prototype, objType, sizeof(TObjectType)) == 0)
+            // The original compares the bytes of the two, and with them those
+            // between the members, which nothing sets.
+            if (!(*properties->m_prototype < *objType) && !(*objType < *properties->m_prototype))
                 return properties;
         }
     }

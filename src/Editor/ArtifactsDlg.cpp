@@ -1,22 +1,18 @@
-// ArtifactsDlg.cpp - the artifacts list of the hero and hero prototype
-// artifacts pages. Each item's data packs the artifact into the low word
-// and its location into the high word: a slot, or the backpack. Placing a
-// combination artifact counts, per slot class, the slots its other
-// components need; the artifact editor keeps them free.
-#include "Editor/stdafx.h"
+// The artifacts list of the hero and hero prototype artifacts pages. Each
+// item's data packs the artifact into the low word and its location into the
+// high word: a slot, or the backpack. Placing a combination artifact counts,
+// per slot class, the slots its other components need; the artifact editor
+// keeps them free.
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <algorithm>
-#include <functional>
 
 #include "artifact.h"
-#include "Editor/BitsetIterator.h"
-#include "exceptions.h"
+#include "Dialogs/Desktop.h"
+#include "Dialogs/Layout.h"
 #include "Editor/ArtifactsDlg.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/MapEditorText.h"
-#include "Editor/StringUtil.h"
 
 namespace {
 // The slots the list shows: the worn ones but the catapult and the
@@ -29,16 +25,15 @@ const TArtifactSlot akListedSlots[] = {
     eArtifactSlotWarMachine3
 };
 
-class TListedSlots : public TArtifactsDlg::TSlots {
-public:
-    TListedSlots();
-    ~TListedSlots() {}
-};
-
-TListedSlots::TListedSlots()
+const TArtifactsDlg::TSlots& getListedSlots()
 {
-    for (const TArtifactSlot* pSlot = akListedSlots; pSlot < akListedSlots + sizeof(akListedSlots) / sizeof(akListedSlots[0]); ++pSlot)
-        set(*pSlot);
+    static const TArtifactsDlg::TSlots listedSlots = [] {
+        TArtifactsDlg::TSlots slots;
+        for (TArtifactSlot slot : akListedSlots)
+            slots.set(slot);
+        return slots;
+    }();
+    return listedSlots;
 }
 
 const char* getLocationName(TArtifactSlot slot)
@@ -46,40 +41,60 @@ const char* getLocationName(TArtifactSlot slot)
     return slot < TArtifactsDlg::s_kBackpackSlot ? akArtifactSlotTraits[slot].m_name : kBackpackStr;
 }
 
-// Sorts by the clicked column, then by the other one.
-int CALLBACK compareItems(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
+// -1 if a text comes before another without regard to case, 1 if it comes
+// after it.
+i32 compareTexts(const char* left, const char* right)
 {
-    TArtifact artifact1 = TArtifact(LOWORD(lParam1));
-    TArtifactSlot slot1 = TArtifactSlot(HIWORD(lParam1));
-    TArtifact artifact2 = TArtifact(LOWORD(lParam2));
-    TArtifactSlot slot2 = TArtifactSlot(HIWORD(lParam2));
-    const char* name1 = akArtifactTraits[artifact1].m_name;
-    const char* name2 = akArtifactTraits[artifact2].m_name;
-    const char* location1 = getLocationName(slot1);
-    const char* location2 = getLocationName(slot2);
+    const i32 codePage = dialogs::Desktop::current().codePage();
+    return dialogs::comesBefore(left, right, codePage) ? -1 : dialogs::comesBefore(right, left, codePage) ? 1 : 0;
+}
+}
+
+TArtifactsDlg::TItem TArtifactsDlg::_unpackItem(intptr_t data)
+{
+    TItem item;
+    item.m_artifact = TArtifact(data & 0xffff);
+    item.m_slot = TArtifactSlot(data >> 16);
+    return item;
+}
+
+// Sorts by the clicked column, then by the other one.
+bool TArtifactsDlg::_compareItems(intptr_t data1, intptr_t data2, i32 column)
+{
+    TItem item1 = _unpackItem(data1);
+    TItem item2 = _unpackItem(data2);
+    const char* name1 = akArtifactTraits[item1.m_artifact].m_name;
+    const char* name2 = akArtifactTraits[item2.m_artifact].m_name;
+    const char* location1 = getLocationName(item1.m_slot);
+    const char* location2 = getLocationName(item2.m_slot);
     i32 result;
-    if (lParamSort == 0) {
-        result = lstrcmpi(name1, name2);
+    if (column == 0) {
+        result = compareTexts(name1, name2);
         if (result == 0)
-            result = lstrcmpi(location1, location2);
+            result = compareTexts(location1, location2);
     } else {
-        result = lstrcmpi(location1, location2);
+        result = compareTexts(location1, location2);
         if (result == 0)
-            result = lstrcmpi(name1, name2);
+            result = compareTexts(name1, name2);
     }
-    return result;
+    return result < 0;
 }
 
-inline const TArtifactsDlg::TSlots& getListedSlots();
-}
-
-TArtifactsDlg::TArtifactsDlg(CWnd* pParent, EGameVersion mapVersion)
-    : CDialog(TArtifactsDlg::IDD, pParent),
+TArtifactsDlg::TArtifactsDlg(dialogs::Dialog& parent, EGameVersion mapVersion)
+    : Dialog(TArtifactsDlg::IDD),
       _m_mapVersion(mapVersion),
       _m_slotClassCounts(0)
 {
-    if (!Create(TArtifactsDlg::IDD, pParent))
-        throw TRuntimeError();
+    onClick(IDC_ARTIFACTS_ADD_BUTTON, &TArtifactsDlg::OnAddButton);
+    onClick(IDC_ARTIFACTS_EDIT_BUTTON, &TArtifactsDlg::OnEditButton);
+    onClick(IDC_ARTIFACTS_REMOVE_BUTTON, &TArtifactsDlg::OnRemoveButton);
+    onClick(IDC_ARTIFACTS_REMOVE_ALL_BUTTON, &TArtifactsDlg::OnRemoveAllButton);
+    onSelect(IDC_ARTIFACTS_LIST, &TArtifactsDlg::OnItemChangedList);
+    onColumnClick(IDC_ARTIFACTS_LIST, &TArtifactsDlg::OnColumnClickList);
+    onDoubleClick(IDC_ARTIFACTS_LIST, &TArtifactsDlg::OnDblclkList);
+    onKey(IDC_ARTIFACTS_LIST, &TArtifactsDlg::OnKeydownList);
+    onClick(IDC_HAS_SPELLBOOK_CHECK, &TArtifactsDlg::OnHasSpellbookCheck);
+    create(parent);
 }
 
 void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artifacts)
@@ -90,129 +105,74 @@ void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artif
         if (getListedSlots()[slot]) {
             TArtifact artifact = artifacts.getSlot(TArtifactSlot(slot));
             if (artifact != eArtifactNone)
-                _insertItem(_m_list.GetItemCount(), artifact, TArtifactSlot(slot));
+                _insertItem(_m_list.count(), artifact, TArtifactSlot(slot));
         }
     }
     for (std::multiset<TArtifact>::const_iterator pArtifact = artifacts.getBackpack().begin();
          pArtifact != artifacts.getBackpack().end(); ++pArtifact) {
         TArtifact artifact = *pArtifact;
-        _insertItem(_m_list.GetItemCount(), artifact, TArtifactSlot(s_kBackpackSlot));
+        _insertItem(_m_list.count(), artifact, TArtifactSlot(s_kBackpackSlot));
     }
-    if (IsWindowEnabled() && _m_unusedSlots.none() && _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize)
-        _m_addButton.EnableWindow(FALSE);
-    if (_m_list.GetItemCount() > 0) {
-        _m_list.SortItems(compareItems, 0);
-        if (IsWindowEnabled())
-            _m_removeAllButton.EnableWindow(TRUE);
+    if (isEnabled() && _m_unusedSlots.none() && _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize)
+        _m_addButton.enable(false);
+    if (_m_list.count() > 0) {
+        OnColumnClickList(0);
+        if (isEnabled())
+            _m_removeAllButton.enable();
     }
     _m_artifacts.setSlot(eArtifactSlotSpellbook, artifacts.getSlot(eArtifactSlotSpellbook));
-    _m_hasSpellbookCheck.SetCheck(_m_artifacts.getSlot(eArtifactSlotSpellbook) == eArtifactSpellbook);
-}
-
-namespace {
-inline const TArtifactsDlg::TSlots& getListedSlots()
-{
-    // The atexit argument is the shared bare-ret body.
-    static const TListedSlots slots;
-    return slots;
-}
+    _m_hasSpellbookCheck.setCheck(_m_artifacts.getSlot(eArtifactSlotSpellbook) == eArtifactSpellbook);
 }
 
 void TArtifactsDlg::_enableControls()
 {
-    _m_hasSpellbookCheck.EnableWindow(TRUE);
+    _m_hasSpellbookCheck.enable();
     if (_m_unusedSlots.any() || _m_artifacts.getBackpack().size() < s_kMaxBackpackSize)
-        _m_addButton.EnableWindow(TRUE);
-    if (_m_list.GetItemCount() > 0)
-        _m_removeAllButton.EnableWindow(TRUE);
-    _m_list.EnableWindow(TRUE);
+        _m_addButton.enable();
+    if (_m_list.count() > 0)
+        _m_removeAllButton.enable();
+    _m_list.enable();
 }
 
 void TArtifactsDlg::_disableControls()
 {
-    _m_list.EnableWindow(FALSE);
-    _m_hasSpellbookCheck.EnableWindow(FALSE);
-    _m_addButton.EnableWindow(FALSE);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(FALSE);
-    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
-    if (index != -1)
-        _m_list.SetItemState(index, 0, LVIS_SELECTED);
+    _m_list.enable(false);
+    _m_hasSpellbookCheck.enable(false);
+    _m_addButton.enable(false);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(false);
+    _m_list.select(-1);
 }
 
-// Keep the requested list position separate from InsertItem's result.
-i32 TArtifactsDlg::_insertItem(i32 index, TArtifact artifact, TArtifactSlot slot)
+// Puts an artifact into the list and into its place.
+void TArtifactsDlg::_insertItem(i32 index, TArtifact artifact, TArtifactSlot slot)
 {
-    CString text;
-    LVITEM item;
-    item.mask = LVIF_TEXT | LVIF_PARAM;
-    item.iItem = index;
-    item.iSubItem = 0;
-    item.lParam = MAKELONG(artifact, slot);
-    text = akArtifactTraits[artifact].m_name;
-    i32 insertedIndex;
-    {
-        TStringBuffer buffer(text, 0);
-        item.pszText = buffer;
-        insertedIndex = _m_list.InsertItem(&item);
-        if (insertedIndex == -1)
-            return -1;
-    }
-    try {
-        item.mask = LVIF_TEXT;
-        item.iItem = insertedIndex;
-        item.iSubItem = 1;
-        text = getLocationName(slot);
-        {
-            TStringBuffer buffer(text, 0);
-            item.pszText = buffer;
-            if (!_m_list.SetItem(&item)) {
-                _m_list.DeleteItem(insertedIndex);
-                return -1;
+    _m_list.insert(index, akArtifactTraits[artifact].m_name, artifact | slot << 16);
+    _m_list.setCell(index, 1, getLocationName(slot));
+    if (slot >= s_kBackpackSlot)
+        _m_artifacts.getPBackpack()->insert(artifact);
+    else {
+        _m_artifacts.setSlot(slot, artifact);
+        i32 combination = artifactCombination(artifact);
+        if (combination != NO_ARTIFACT_COMBINATION) {
+            const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
+            for (u32 component = 0; component < kNumArtifacts; component++) {
+                if (components[component])
+                    ++_m_slotClassCounts[akArtifactTraits[component].m_allowableSlotMask];
             }
+            --_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
         }
-        if (slot >= s_kBackpackSlot)
-            _m_artifacts.getPBackpack()->insert(artifact);
-        else {
-            _m_artifacts.setSlot(slot, artifact);
-            try {
-                i32 combination = artifactCombination(artifact);
-                if (combination != NO_ARTIFACT_COMBINATION) {
-                    const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
-                    TConstBitsetIterator<kNumArtifacts> current(components, 0);
-                    for (;;) {
-                        current = std::find_if(
-                            current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
-                            std::bind2nd(std::not_equal_to<bool>(), false));
-                        if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
-                            break;
-                        ++_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
-                        ++current;
-                    }
-                    --_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
-                }
-                _updateUnusedSlots();
-            } catch (...) {
-                _m_artifacts.setSlot(slot, eArtifactNone);
-                throw;
-            }
-        }
-    } catch (...) {
-        _m_list.DeleteItem(insertedIndex);
-        throw;
+        _updateUnusedSlots();
     }
-    return insertedIndex;
 }
 
-// The row comes back as one item (_getItem); the artifact has its own
-// addressable home for find().
 void TArtifactsDlg::_removeItem(i32 index)
 {
     TItem item = _getItem(index);
     TArtifact artifact = item.m_artifact;
     TArtifactSlot slot = item.m_slot;
-    _m_list.DeleteItem(index);
+    _m_list.removeRow(index);
     if (slot >= s_kBackpackSlot)
         _m_artifacts.getPBackpack()->erase(_m_artifacts.getPBackpack()->find(artifact));
     else {
@@ -220,15 +180,9 @@ void TArtifactsDlg::_removeItem(i32 index)
         if (combination != NO_ARTIFACT_COMBINATION) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
             const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
-            TConstBitsetIterator<kNumArtifacts> current(components, 0);
-            for (;;) {
-                current = std::find_if(
-                    current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
-                    std::bind2nd(std::not_equal_to<bool>(), false));
-                if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
-                    break;
-                --_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
-                ++current;
+            for (u32 component = 0; component < kNumArtifacts; component++) {
+                if (components[component])
+                    --_m_slotClassCounts[akArtifactTraits[component].m_allowableSlotMask];
             }
         }
         _m_artifacts.setSlot(slot, eArtifactNone);
@@ -259,55 +213,28 @@ void TArtifactsDlg::_updateUnusedSlots()
     }
 }
 
-void TArtifactsDlg::DoDataExchange(CDataExchange* pDX)
+void TArtifactsDlg::onInit()
 {
-    DDX_Control(pDX, IDC_HAS_SPELLBOOK_CHECK, _m_hasSpellbookCheck);
-    DDX_Control(pDX, IDC_ARTIFACTS_LIST, _m_list);
-    DDX_Control(pDX, IDC_ARTIFACTS_REMOVE_ALL_BUTTON, _m_removeAllButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_ADD_BUTTON, _m_addButton);
-}
-
-BEGIN_MESSAGE_MAP(TArtifactsDlg, CDialog)
-    ON_BN_CLICKED(IDC_ARTIFACTS_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_REMOVE_BUTTON, OnRemoveButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_REMOVE_ALL_BUTTON, OnRemoveAllButton)
-    ON_NOTIFY(LVN_ITEMCHANGED, IDC_ARTIFACTS_LIST, OnItemChangedList)
-    ON_NOTIFY(LVN_COLUMNCLICK, IDC_ARTIFACTS_LIST, OnColumnClickList)
-    ON_NOTIFY(NM_DBLCLK, IDC_ARTIFACTS_LIST, OnDblclkList)
-    ON_NOTIFY(LVN_KEYDOWN, IDC_ARTIFACTS_LIST, OnKeydownList)
-    ON_BN_CLICKED(IDC_HAS_SPELLBOOK_CHECK, OnHasSpellbookCheck)
-    ON_WM_ENABLE()
-END_MESSAGE_MAP()
-
-BOOL TArtifactsDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_HAS_SPELLBOOK_CHECK)->SetWindowText(SHeroPropsArtifactsPageText::kHasSpellbookCheckStr);
-    GetDlgItem(IDC_ARTIFACTS_STATIC)->SetWindowText(SHeroPropsArtifactsPageText::kArtifactsStaticStr);
-    GetDlgItem(IDC_ARTIFACTS_ADD_BUTTON)->SetWindowText(SHeroPropsArtifactsPageText::kAddButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_EDIT_BUTTON)->SetWindowText(SHeroPropsArtifactsPageText::kEditButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_REMOVE_BUTTON)->SetWindowText(SHeroPropsArtifactsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_REMOVE_ALL_BUTTON)->SetWindowText(SHeroPropsArtifactsPageText::kRemoveAllButtonStr);
+    control(IDC_HAS_SPELLBOOK_CHECK).setText(SHeroPropsArtifactsPageText::kHasSpellbookCheckStr);
+    control(IDC_ARTIFACTS_STATIC).setText(SHeroPropsArtifactsPageText::kArtifactsStaticStr);
+    control(IDC_ARTIFACTS_ADD_BUTTON).setText(SHeroPropsArtifactsPageText::kAddButtonStr);
+    control(IDC_ARTIFACTS_EDIT_BUTTON).setText(SHeroPropsArtifactsPageText::kEditButtonStr);
+    control(IDC_ARTIFACTS_REMOVE_BUTTON).setText(SHeroPropsArtifactsPageText::kRemoveButtonStr);
+    control(IDC_ARTIFACTS_REMOVE_ALL_BUTTON).setText(SHeroPropsArtifactsPageText::kRemoveAllButtonStr);
     _m_artifacts = THeroPrototype::TArtifactContainer();
     _m_unusedSlots = getListedSlots();
     std::fill(_m_slotClassCounts.begin(), _m_slotClassCounts.end(), 0);
-    CDialog::OnInitDialog();
-    _m_list.ModifyStyle(0, LVS_SINGLESEL);
-    CRect rect;
-    _m_list.GetClientRect(&rect);
-    i32 width = rect.Width() - GetSystemMetrics(SM_CXVSCROLL);
+    Dialog::onInit();
+    i32 width = _m_list.innerWidth();
     i32 nameWidth = 2 * width / 3;
-    _m_list.InsertColumn(0, SHeroPropsArtifactsPageText::kNameColumnStr, LVCFMT_LEFT, nameWidth, 0);
-    _m_list.InsertColumn(1, SHeroPropsArtifactsPageText::kLocationColumnStr, LVCFMT_LEFT, width - nameWidth, 1);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(FALSE);
-    return TRUE;
+    _m_list.addColumn(SHeroPropsArtifactsPageText::kNameColumnStr, nameWidth);
+    _m_list.addColumn(SHeroPropsArtifactsPageText::kLocationColumnStr, width - nameWidth);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(false);
 }
 
-void TArtifactsDlg::OnEnable(BOOL bEnable)
+void TArtifactsDlg::onEnable(bool bEnable)
 {
     if (bEnable)
         _enableControls();
@@ -317,119 +244,98 @@ void TArtifactsDlg::OnEnable(BOOL bEnable)
 
 void TArtifactsDlg::OnAddButton()
 {
-    TEditArtifactDlg dlg(this, _m_unusedSlots, _m_slotClassCounts,
-                         _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize, _m_mapVersion);
-    if (dlg.DoModal() == IDOK) {
-        TArtifact artifact = dlg.getArtifact();
-        TArtifactSlot slot = dlg.getSlot();
-        if (_insertItem(_m_list.GetItemCount(), artifact, slot) != -1) {
-            if (_m_unusedSlots.none() && _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize)
-                _m_addButton.EnableWindow(FALSE);
-            _m_removeAllButton.EnableWindow(TRUE);
-        }
+    TEditArtifactDlg dlg(_m_unusedSlots, _m_slotClassCounts, _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize,
+                         _m_mapVersion);
+    if (dlg.run() == IDOK) {
+        _insertItem(_m_list.count(), dlg.getArtifact(), dlg.getSlot());
+        if (_m_unusedSlots.none() && _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize)
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
-// The edited row is the same item: its slot is read from the aggregate
-// beside the unwritten artifact word, below the two replacement values.
+// The artifact is out of the list while its editor is open, so that its own
+// slot is free there.
 void TArtifactsDlg::OnEditButton()
 {
-    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+    i32 index = _m_list.selected();
     TItem item = _getItem(index);
     TArtifact artifact = item.m_artifact;
     TArtifactSlot slot = item.m_slot;
     TArtifact newArtifact = artifact;
     TArtifactSlot newSlot = slot;
     _removeItem(index);
-    TEditArtifactDlg dlg(this, _m_unusedSlots, _m_slotClassCounts,
-                         _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize, _m_mapVersion, artifact, slot);
-    if (dlg.DoModal() == IDOK) {
+    TEditArtifactDlg dlg(_m_unusedSlots, _m_slotClassCounts, _m_artifacts.getBackpack().size() >= s_kMaxBackpackSize,
+                         _m_mapVersion, artifact, slot);
+    if (dlg.run() == IDOK) {
         newArtifact = dlg.getArtifact();
         newSlot = dlg.getSlot();
     }
-    if (_insertItem(index, newArtifact, newSlot) != -1)
-        _m_list.SetItemState(index, LVIS_SELECTED, LVIS_SELECTED);
+    _insertItem(index, newArtifact, newSlot);
+    _m_list.select(index);
 }
 
 void TArtifactsDlg::OnRemoveButton()
 {
-    i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
+    i32 index = _m_list.selected();
     _removeItem(index);
     if (_m_unusedSlots.any() || _m_artifacts.getBackpack().size() < s_kMaxBackpackSize)
-        _m_addButton.EnableWindow(TRUE);
-    i32 count = _m_list.GetItemCount();
+        _m_addButton.enable();
+    i32 count = _m_list.count();
     if (count > 0) {
         if (index >= count - 1)
             index = count - 1;
-        _m_list.SetItemState(index, LVIS_SELECTED, LVIS_SELECTED);
+        _m_list.select(index);
     } else
-        _m_removeAllButton.EnableWindow(FALSE);
+        _m_removeAllButton.enable(false);
 }
 
 void TArtifactsDlg::OnRemoveAllButton()
 {
-    for (i32 count = _m_list.GetItemCount(); count > 0; count--)
+    for (i32 count = _m_list.count(); count > 0; count--)
         _removeItem(0);
-    if (IsWindowEnabled()) {
-        _m_addButton.EnableWindow(TRUE);
-        _m_removeAllButton.EnableWindow(FALSE);
+    if (isEnabled()) {
+        _m_addButton.enable();
+        _m_removeAllButton.enable(false);
     }
 }
 
-void TArtifactsDlg::OnItemChangedList(NMHDR* pNMHDR, LRESULT* pResult)
+// A disabled list lets nothing be selected.
+void TArtifactsDlg::OnItemChangedList()
 {
-    NM_LISTVIEW* pNMListView = (NM_LISTVIEW*)pNMHDR;
-    if (pNMListView->iItem != -1 && pNMListView->iSubItem == 0 && (pNMListView->uChanged & LVIF_STATE)) {
-        bool bWasSelected = (pNMListView->uOldState & LVIS_SELECTED) != 0;
-        bool bSelected = (pNMListView->uNewState & LVIS_SELECTED) != 0;
-        if (bSelected && !bWasSelected) {
-            if (IsWindowEnabled()) {
-                _m_editButton.EnableWindow(TRUE);
-                _m_removeButton.EnableWindow(TRUE);
-            } else
-                _m_list.SetItemState(pNMListView->iItem, 0, LVIS_SELECTED);
-        } else if (!bSelected && bWasSelected) {
-            _m_editButton.EnableWindow(FALSE);
-            _m_removeButton.EnableWindow(FALSE);
-        }
+    if (_m_list.selected() != -1) {
+        if (isEnabled()) {
+            _m_editButton.enable();
+            _m_removeButton.enable();
+        } else
+            _m_list.select(-1);
+    } else {
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     }
-    *pResult = 0;
 }
 
-void TArtifactsDlg::OnColumnClickList(NMHDR* pNMHDR, LRESULT* pResult)
+void TArtifactsDlg::OnColumnClickList(i32 column)
 {
-    NM_LISTVIEW* pNMListView = (NM_LISTVIEW*)pNMHDR;
-    _m_list.SortItems(compareItems, pNMListView->iSubItem);
-    *pResult = 0;
+    _m_list.sort([column](intptr_t left, intptr_t right) { return _compareItems(left, right, column); });
 }
 
-void TArtifactsDlg::OnDblclkList(NMHDR* pNMHDR, LRESULT* pResult)
+void TArtifactsDlg::OnDblclkList()
 {
-    if (IsWindowEnabled()) {
-        i32 index = _m_list.GetNextItem(-1, LVNI_SELECTED);
-        if (index != -1) {
-            CRect rect;
-            if (_m_list.GetItemRect(index, &rect, LVIR_BOUNDS)) {
-                CPoint point;
-                GetCursorPos(&point);
-                _m_list.ScreenToClient(&point);
-                if (rect.PtInRect(point))
-                    OnEditButton();
-            }
-        }
-    }
-    *pResult = 0;
+    if (isEnabled() && _m_list.selected() != -1)
+        OnEditButton();
 }
 
-void TArtifactsDlg::OnKeydownList(NMHDR* pNMHDR, LRESULT* pResult)
+bool TArtifactsDlg::OnKeydownList(dialogs::KeyPress press)
 {
-    LV_KEYDOWN* pLVKeyDow = (LV_KEYDOWN*)pNMHDR;
-    if (IsWindowEnabled() && pLVKeyDow->wVKey == VK_DELETE && _m_list.GetNextItem(-1, LVNI_SELECTED) != -1)
+    if (isEnabled() && press.key == dialogs::Key::Delete && _m_list.selected() != -1) {
         OnRemoveButton();
-    *pResult = 0;
+        return true;
+    }
+    return false;
 }
 
 void TArtifactsDlg::OnHasSpellbookCheck()
 {
-    _m_artifacts.setSlot(eArtifactSlotSpellbook, _m_hasSpellbookCheck.GetCheck() ? eArtifactSpellbook : eArtifactNone);
+    _m_artifacts.setSlot(eArtifactSlotSpellbook, _m_hasSpellbookCheck.check() ? eArtifactSpellbook : eArtifactNone);
 }

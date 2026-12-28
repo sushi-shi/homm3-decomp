@@ -5,7 +5,6 @@
 // The Windows editors read a hero by the map's version and write it by the
 // edition; Armageddon's Blade added the link id, the biography and the
 // sex, Shadow of Death the spells and primary skills.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -25,6 +24,7 @@
 #include "Editor/RawStream.h"
 #include "mapformat.h"
 #include "Editor/RawStreamWriteValue.h"
+#include "Editor/StringUtil.h"
 
 namespace {
 TObjectTypeTable aHeroObjType(kNumHeroClasses + 1);
@@ -558,8 +558,7 @@ void THero::importText(std::istream* pIStream, EGameVersion version)
         if (line.size() > THeroPrototype::s_kMaxNameLen)
             line.erase(THeroPrototype::s_kMaxNameLen);
         replace(line.begin(), line.end(), '\t', ' ');
-        // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
-        if (_m_bCustomName && find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
+        if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();
         setName(line);
     }

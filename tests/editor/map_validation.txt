@@ -1,0 +1,41 @@
+# What the map editor's validation says of the installed maps that have
+# problems: the map's name, then the first line of each note. All other maps
+# have no problems.
+Brave New World(Allies).h3m
+"The quest artifact of the Seer's Hut at (49, 39, 0) is the Lion's Shield of Courage, but the artifact has not been placed on the map."
+Hoard(Allies).h3m
+"The Shipyard at (8, 21, 0) is unreachable."
+Hoard.h3m
+"The Shipyard at (8, 21, 0) is unreachable."
+Manifest Destiny.h3m
+"The Seer's Hut at (14, 15, 1) has no quest."
+Noahs Ark.h3m
+"There are one or more Eyes of the Magi on this map but no Huts of the Magi."
+Overthrow Thy Neighbors.h3m
+"The Seer's Hut at (43, 44, 0) has no quest."
+Pestilence Lake Allies.h3m
+"The Corpse at (53, 54, 0) is unreachable."
+"The Corpse at (56, 57, 0) is unreachable."
+"The Corpse at (54, 52, 0) is unreachable."
+Pestilence Lake.h3m
+"The Corpse at (53, 54, 0) is unreachable."
+"The Corpse at (56, 57, 0) is unreachable."
+"The Corpse at (54, 52, 0) is unreachable."
+Step by Step (Allies).h3m
+"The Random Town at (18, 32, 1) is unreachable."
+The Mandate of Heaven.h3m
+"The Seer's Hut at (96, 98, 0) has no quest."
+Titans Winter.h3m
+"There are one or more Huts of the Magi on this map but no Eyes of the Magi."
+Treasure Hunt.h3m
+"The Shipwreck at (0, 48, 0) is unreachable."
+"There are one or more Eyes of the Magi on this map but no Huts of the Magi."
+Twins.h3m
+"The Campfire at (26, 31, 1) is unreachable."
+Unholy Quest.h3m
+"The Alchemist's Lab at (93, 25, 1) is unreachable."
+"The Ore Pit at (83, 35, 1) is unreachable."
+Vial of Life.h3m
+"There are one or more Eyes of the Magi on this map but no Huts of the Magi."
+Tutorial.tut
+"The Random Town at (2, 2, 1) is unreachable."

@@ -1,8 +1,9 @@
 // The editor's side of a map object: how it draws, hit-tests, colours the
 // mini map and opens its properties. TGUIGameObject has TGameObject as a
 // virtual base, and the map windows find it by dynamic_cast from the
-// layer's TGameObject. The drawing functions take the device context, whose
-// clip box limits the drawing, and the 16-bit back buffer.
+// layer's TGameObject. The drawing functions take the 16-bit back buffer and
+// the rectangle of it that is being painted, which lies inside the buffer
+// and limits the drawing.
 //
 // (x, y) is the last pixel of the object's location cell, its bottom right
 // corner; hitTest's x and y count leftward and upward from that pixel.
@@ -18,16 +19,15 @@
 #define HOMM3_EDITOR_GUIGAMEOBJECT_H
 
 #include "fixed_ints.h"
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include <memory>
 
 #include "Editor/GameMap.h"
 #include "Editor/GameObject.h"
 #include "Editor/MapObjectRef.h"
+#include "Editor/T16bppBitmap.h"
 #include "Editor/Tile.h"
 
-class T16bppDIBSection;
 class TGameMap;
 class THeroPlaceholder;
 class TNonRandomHero;
@@ -90,14 +90,14 @@ public:
     TGUIGameObject(const TGUIGameObject& other);
 
     virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
-    virtual void draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void draw(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                       TZoom zoom) const;
-    virtual void drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
+    virtual void drawShadow(u32 frameNum, const TPixelExtent& clip, T16bppBitmap* pDestBmp, i32 x, i32 y,
                             TZoom zoom) const;
-    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                          T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
-    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
-                                T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                          T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, const TPixelExtent& clip,
+                                T16bppBitmap* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual bool hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isAnimated() const;
@@ -110,6 +110,11 @@ private:
     // animate in step.
     ubyte _m_animOffset;
 };
+
+// The two pictures of the check mark that customized objects carry. The
+// original keeps them in its program, as IDB_CHECK_MARK and, for the
+// smallest zoom, IDB_CHECK_MARK_SMALL. They are set before anything is drawn.
+void setCheckMarks(const T16bppBitmap& checkMark, const T16bppBitmap& smallCheckMark);
 
 // The map's object factory: each create function makes the matching GUI
 // object, new or read from a map file of the given version. The document's

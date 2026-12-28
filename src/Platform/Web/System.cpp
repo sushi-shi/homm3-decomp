@@ -41,6 +41,33 @@ std::string gameName(const std::string& hostName)
     return files::nameFromUtf8(hostName);
 }
 
+// All pages of this address share the player's folder. The browser's lock is
+// held until the page is left: after that the browser can keep the page for the
+// way back, and the lock with it, while the next one asks. A page that came over
+// plain http from another computer has no locks and does not know of the others.
+EM_ASYNC_JS(bool, homm3_hold, (const char* path), {
+    if (!navigator.locks) return true;
+    const name = UTF8ToString(path);
+    const untilLeft = () => new Promise((resolve) => addEventListener('pagehide', resolve, { once: true }));
+    const isHeld = await new Promise((resolve) => {
+        navigator.locks.request(name, { ifAvailable: true }, (lock) => {
+            resolve(!!lock);
+            return lock && untilLeft();
+        });
+    });
+    if (isHeld) {
+        addEventListener('pageshow', (event) => {
+            if (event.persisted) navigator.locks.request(name, untilLeft);
+        });
+    }
+    return isHeld;
+});
+
+bool holdFile(const std::string& hostPath)
+{
+    return homm3_hold(hostPath.c_str());
+}
+
 void setSdlHints()
 {
     // SDL would give the browser a turn at every presented frame and every

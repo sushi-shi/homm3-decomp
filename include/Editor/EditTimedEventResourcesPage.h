@@ -1,34 +1,32 @@
-// The resources page of the timed event sheet: it creates a
-// TResourceQuantitiesDlg as a child over its frame and forwards to it.
+// The resources page of the timed event sheet: it has a
+// TResourceQuantitiesDlg as a panel over its frame and forwards to it.
 #ifndef HOMM3_EDITOR_EDITTIMEDEVENTRESOURCESPAGE_H
 #define HOMM3_EDITOR_EDITTIMEDEVENTRESOURCESPAGE_H
 
+#include <memory>
+
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TResourceQuantities;
 class TResourceQuantitiesDlg;
 class TTimedEvent;
 
-class TEditTimedEventResourcesPage : public CPropertyPage {
+class TEditTimedEventResourcesPage : public dialogs::Page {
 public:
-    TEditTimedEventResourcesPage(const TTimedEvent& event);
-    virtual ~TEditTimedEventResourcesPage();
+    explicit TEditTimedEventResourcesPage(const TTimedEvent& event);
+    ~TEditTimedEventResourcesPage() override;
 
     const TResourceQuantities& getResourceQuantities() const;
     bool wasModified() const;
 
     enum { IDD = IDD_EDIT_TIMED_EVENT_RESOURCES };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
-    TResourceQuantitiesDlg* _m_pResourceQuantitiesDlg;
+    std::unique_ptr<TResourceQuantitiesDlg> _m_pResourceQuantitiesDlg;
 };
 
 #endif

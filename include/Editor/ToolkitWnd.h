@@ -1,65 +1,58 @@
 // The toolkit window: the terrain, river, road, erase and obstacle
 // toolkits and the object palette, of which it shows one at a time over its
-// whole client area. It passes the palette's questions on to its own
-// client. It keeps the client, the minimum size (the largest of its
-// panes'), the pane shown and the panes, each owned by an auto_ptr.
+// whole area. It passes the palette's questions on to its own client.
 #ifndef HOMM3_EDITOR_TOOLKITWND_H
 #define HOMM3_EDITOR_TOOLKITWND_H
 
-#include "Editor/stdafx.h"
-#include "Editor/common.h"
-
-#include <memory>
-
+#include "Dialogs/Dialog.h"
+#include "Editor/EraseToolkit.h"
 #include "Editor/ObjectPaletteWnd.h"
+#include "Editor/ObstacleToolkit.h"
+#include "Editor/RiverToolkit.h"
+#include "Editor/RoadToolkit.h"
+#include "Editor/TerrainToolkit.h"
 
 class TToolkitWndClient;
-class TTerrainToolkit;
-class TRiverToolkit;
-class TRoadToolkit;
-class TEraseToolkit;
-class TObstacleToolkit;
 
-class TToolkitWnd : public CWnd, private TObjectPaletteWndClient {
+class TToolkitWnd : public dialogs::Dialog, private TObjectPaletteWndClient {
 public:
-    TToolkitWnd(CWnd* pParent, TToolkitWndClient* pClient);
-    virtual ~TToolkitWnd();
+    explicit TToolkitWnd(TToolkitWndClient* pClient);
 
-    void showTerrainToolkit();
-    void showRiverToolkit();
-    void showRoadToolkit();
-    void showEraseToolkit();
-    void showObstacleToolkit();
+    void showTerrainToolkit() { _showPane(_m_terrainToolkit); }
+    void showRiverToolkit() { _showPane(_m_riverToolkit); }
+    void showRoadToolkit() { _showPane(_m_roadToolkit); }
+    void showEraseToolkit() { _showPane(_m_eraseToolkit); }
+    void showObstacleToolkit() { _showPane(_m_obstacleToolkit); }
     void showObjectPalette(TObjectSlot slot);
-    void setPlayer(TPlayer player);
+    void setPlayer(TPlayer player) { _m_objectPaletteWnd.setPlayer(player); }
+    // The map may take other objects now.
+    void updatePalette() { _m_objectPaletteWnd.updateTools(); }
+    TObjectPaletteWnd& getPalette() { return _m_objectPaletteWnd; }
 
-    CSize getMinSize() const { return _m_minSize; }
-
-protected:
-    afx_msg void OnSize(UINT nType, int cx, int cy);
-    DECLARE_MESSAGE_MAP()
+    void onSize() override;
 
 private:
-    virtual bool onPaletteCanCreateObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType);
-    virtual void onPaletteGrabObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType);
+    bool onPaletteCanCreateObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType) override;
+    void onPaletteGrabObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType) override;
 
-    void _showPane(CWnd* pPane);
+    void _showPane(dialogs::Control& pane);
 
     TToolkitWndClient* _m_pClient;
-    CSize _m_minSize;
-    CWnd* _m_pShownPane;
-    auto_ptr<TTerrainToolkit> _m_pTerrainToolkit;
-    auto_ptr<TRiverToolkit> _m_pRiverToolkit;
-    auto_ptr<TRoadToolkit> _m_pRoadToolkit;
-    auto_ptr<TEraseToolkit> _m_pEraseToolkit;
-    auto_ptr<TObstacleToolkit> _m_pObstacleToolkit;
-    auto_ptr<TObjectPaletteWnd> _m_pObjectPaletteWnd;
+    TTerrainToolkit _m_terrainToolkit;
+    TRiverToolkit _m_riverToolkit;
+    TRoadToolkit _m_roadToolkit;
+    TEraseToolkit _m_eraseToolkit;
+    TObstacleToolkit _m_obstacleToolkit;
+    TObjectPaletteWnd& _m_objectPaletteWnd;
 };
 
 class TToolkitWndClient {
 public:
     virtual bool onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType) = 0;
     virtual void onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType) = 0;
+
+protected:
+    ~TToolkitWndClient() {}
 };
 
 #endif

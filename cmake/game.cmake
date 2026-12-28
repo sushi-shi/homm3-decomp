@@ -5,9 +5,6 @@
 # Emscripten's, whose wasm32 is a 32-bit little-endian target too.
 include(CTest)
 
-if(HOMM3_CXX17)
-  message(FATAL_ERROR "HOMM3_CXX17 is for the editors (HOMM3_EDITORS=ON). Use a separate build directory.")
-endif()
 if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   message(FATAL_ERROR "These builds need GCC or Clang, not ${CMAKE_CXX_COMPILER_ID}.")
 endif()
@@ -15,7 +12,7 @@ endif()
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build configuration" FORCE)
 endif()
-# HOMM3_ASSERTIONS decides NDEBUG, as it does for the editors.
+# HOMM3_ASSERTIONS decides NDEBUG.
 foreach(language C CXX)
   foreach(configuration RELEASE RELWITHDEBINFO MINSIZEREL)
     string(REPLACE "-DNDEBUG" "" CMAKE_${language}_FLAGS_${configuration}
@@ -26,7 +23,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Shared headers and libraries use the same setting as the editors.
+# Every library uses the same setting.
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
@@ -41,21 +38,20 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 #   HOMM3_PLATFORM_CXX        options for all C++
 #   HOMM3_PLATFORM_GAME_CXX   options for the shared game sources
 #   HOMM3_PLATFORM_GAME_LINK  options for the programs made of them
-#   homm3_platform_program    makes the game a page or an application
+#   homm3_platform_program    makes the game or an editor a program of the
+#                             system, under a name such as "Heroes III"
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
 # Shared game sources. The code generation options keep what the game
 # assumes of VC6 for x86: char is signed, signed overflow wraps and any
 # pointer may alias any object.
 function(homm3_game_cpp target)
-  set(vendor "${PROJECT_SOURCE_DIR}/vendor")
   target_include_directories(${target} PRIVATE
     "${PROJECT_SOURCE_DIR}/include/Game"
     "${PROJECT_SOURCE_DIR}/include/ResourceManager"
     "${PROJECT_SOURCE_DIR}/include/Editor"
     "${PROJECT_SOURCE_DIR}/include"
-    "${vendor}/victor-4.11"
-    "${vendor}/zlib-1.1.3")
+    "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
   target_compile_options(${target} PRIVATE
     -fsigned-char -fwrapv -fno-strict-aliasing
     # Bit-fields are laid out as Visual C++ lays them out: a field that
@@ -106,4 +102,16 @@ endfunction()
 add_subdirectory(src/Platform Platform)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)
+add_subdirectory(src/EditorResources EditorResources)
+include(src/CampaignEditor/Model.cmake)
+add_subdirectory(src/Dialogs Dialogs)
+include(src/Editor/Model.cmake)
+include(src/Editor/DialogsHeroes.cmake)
+include(src/Editor/DialogsTowns.cmake)
+include(src/Editor/DialogsQuests.cmake)
+include(src/Editor/DialogsSpecs.cmake)
+include(src/Editor/DialogsEvents.cmake)
+include(src/Editor/Program.cmake)
+add_subdirectory(src/CampaignEditor CampaignEditor)
 add_subdirectory(tests/posix tests)
+add_subdirectory(tests/editor/pages editor-pages)

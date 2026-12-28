@@ -1,5 +1,4 @@
 // A Quest Guard: a quest location with nothing of its own.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

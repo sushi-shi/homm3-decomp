@@ -5,7 +5,7 @@
 #include "bitmap816.h"
 
 #include "bitmap16.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 #include "screen.h"
 
 // Windows allocates a byte per pixel.

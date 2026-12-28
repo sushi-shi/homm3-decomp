@@ -1,5 +1,5 @@
 {
-  description = "Heroes of Might and Magic III Complete for Win32 with VC6 or C++17";
+  description = "Heroes of Might and Magic III Complete for Windows, Linux, the Mac and the browser";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/64c08a7ca051951c8eae34e3e3cb1e202fe36786";
 
@@ -7,141 +7,6 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
-      release = "https://github.com/sushi-shi/homm3-decomp/releases/download/toolchain-vc6-sp3";
-
-      # A release archive with one top directory, unpacked into the store.
-      unpack = name: url: sha256: pkgs.runCommand name {
-        src = pkgs.fetchurl { inherit url sha256; };
-      } ''
-        mkdir -p "$out"
-        tar xf "$src" -C "$out" --strip-components=1
-      '';
-
-      # Visual C++ 6.0 SP3 with the DirectX 7 SDK (September 1999) laid over
-      # its DirectX 5 files, as published with the decompilation.
-      toolchain = unpack "homm3-toolchain-vc6-sp3" "${release}/homm3-toolchain-vc6-sp3.tar.xz"
-        "9fd1b3b3df143b03a5f9f50184058b9d2edfc02d0520a71164e9d1866ed61bc9";
-
-      # The MFC 4.2 SP3 headers and library the editors use ahead of the
-      # toolchain's own MFC.
-      mfc = unpack "homm3-mfc42-sp3" "${release}/homm3-mfc42-sp3.tar.xz"
-        "9d76a8054fb74d2ba5258c5a3671659ca90656e3de1860ede69432c32088352a";
-
-      tools = [ pkgs.cmake pkgs.ninja pkgs.python3 ];
-      wine = pkgs.wineWow64Packages.staging;
-      llvmTools = with pkgs.llvmPackages_21; [ clang-unwrapped llvm lld ];
-
-      sdk = ''
-        export HOMM3_MSVC_DIR="${toolchain}/msvc"
-        export HOMM3_MSVC_OVERLAYS="${mfc}"
-      '';
-      wineEnv = ''
-        export WINEPREFIX="$PWD/build/wineprefix"
-        export WINEDEBUG="''${WINEDEBUG:--all}"
-        export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:-mscoree,mshtml=}"
-      '';
-
-      # The two editors with VC6 or clang-cl, in separate CMake caches, with
-      # optional original artwork. With withGame the same command also gives
-      # the game for Windows, which then has to be built first.
-      build = cxx17: withGame: pkgs.writeShellApplication {
-        name = "homm3-build";
-        runtimeInputs = tools ++ (if cxx17 then llvmTools else [ wine ]);
-        text = ''
-          if [ ! -f CMakeLists.txt ] || [ ! -f tools/retail_inputs.py ] || [ ! -d src/Game ]; then
-            echo "homm3-build: run this in the root of the engine tree" >&2
-            exit 2
-          fi
-          dir=${if cxx17 then "build/cxx17" else "build"}
-          mkdir -p "$dir"
-          ${sdk}
-          ${pkgs.lib.optionalString (!cxx17) wineEnv}
-          names="game, h3maped, h3ccmped or all"
-          declare -A exe=()
-          check=ON
-          if [ "$#" -eq 0 ]; then
-            set -- ${if withGame then "game" else "all"}
-          fi
-          for argument in "$@"; do
-            case "$argument" in
-              -h | --help)
-                echo "usage: nix run .${pkgs.lib.optionalString cxx17 "#cxx17"} -- [game | h3maped | h3ccmped | all | /path/to/executable]..."
-                exit 0 ;;
-              all) keys=(${pkgs.lib.optionalString withGame "game "}h3maped h3ccmped) ;;
-              game | heroes3 | HEROES3) keys=(game) ;;
-              h3maped | maped | mapeditor) keys=(h3maped) ;;
-              h3ccmped | ccmped | campaigneditor) keys=(h3ccmped) ;;
-              *)
-                if [ ! -f "$argument" ]; then
-                  echo "homm3-build: $argument is neither a program ($names) nor a file" >&2
-                  exit 2
-                fi
-                found=$(python3 tools/retail_inputs.py --identify "$argument")
-                key=''${found% *}
-                if [ -n "''${exe[$key]:-}" ]; then
-                  echo "homm3-build: two executables of $key: ''${exe[$key]} and $argument" >&2
-                  exit 2
-                fi
-                exe[$key]=$(realpath "$argument")
-                if [ "''${found#* }" != pinned ]; then
-                  check=OFF
-                fi
-                continue ;;
-            esac
-            for key in "''${keys[@]}"; do
-              exe[$key]=''${exe[$key]:-}
-            done
-          done
-          options=(-DHOMM3_EDITORS=ON
-                   -DHOMM3_CHECK_EXECUTABLES="$check"
-                   -DHOMM3_CXX17=${if cxx17 then "ON" else "OFF"}
-                   -DHOMM3_WARNINGS_AS_ERRORS=ON
-                   -DHOMM3_MSVC_DIR="$HOMM3_MSVC_DIR"
-                   -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS")
-          targets=()
-          built=()
-          for key in h3maped h3ccmped; do
-            options+=("-DHOMM3_''${key^^}_EXE=''${exe[$key]:-}")
-            if [ -v "exe[$key]" ]; then
-              case $key in
-                h3maped) targets+=(MapEditor); built+=("$dir"/src/Editor/h3maped.exe) ;;
-                h3ccmped) targets+=(CampaignEditor)
-                          built+=("$dir"/src/CampaignEditor/h3ccmped.exe) ;;
-              esac
-              if [ -z "''${exe[$key]}" ]; then
-                built[-1]+=" (placeholder pictures)"
-              fi
-            fi
-          done
-          if [ "''${#targets[@]}" -gt 0 ]; then
-            cmake -S . -B "$dir" -G Ninja "''${options[@]}"
-            cmake --build "$dir" --target "''${targets[@]}"
-          fi
-          # The game is the same program on every system (docs/porting.md).
-          # This is the one for Windows, built in the Nix store from this tree.
-          if [ -v "exe[game]" ]; then
-            if [ -n "''${exe[game]}" ]; then
-              echo "homm3-build: the game takes no pictures from ''${exe[game]}" >&2
-              exit 2
-            fi
-            ${if withGame then ''
-              mkdir -p build/windows
-              install -m755 "${windows}/bin/Heroes III.exe" build/windows/
-              built+=("build/windows/Heroes III.exe")
-            '' else ''
-              echo "homm3-build: this command builds the editors; the game is nix run . -- game" >&2
-              exit 2
-            ''}
-          fi
-          printf 'Built %s\n' "''${built[@]}"
-        '';
-      };
-
-      vc6 = build false false;
-      cxx17 = build true false;
-      # `nix run .`: the game for Windows and the editors by VC6.
-      engine = build false true;
-      app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
 
       # The build of docs/porting.md for Linux, with nixpkgs' Clang: the
       # `linux` preset configured, built
@@ -156,6 +21,13 @@
       # The game's window, input, sound and movies.
       librariesOf = host: [ host.sdl3 host.ffmpeg-headless ];
       linuxLibraries = librariesOf pkgs;
+      # Dear ImGui paints the editors' dialogs (docs/dialogs.md). It is
+      # compiled with them from this source. nixpkgs has 1.91.4 here, which
+      # does not break the long lines of an edit yet.
+      imgui = pkgs.fetchzip {
+        url = "https://github.com/ocornut/imgui/archive/refs/tags/v1.93.1.tar.gz";
+        hash = "sha256-CuEeHIhNvUYhIEgsRDHHt0e1scO8dcBkoWnP6sL4wdg=";
+      };
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
       linuxBuild = preset: host: pkgs.writeShellApplication {
@@ -169,6 +41,7 @@
           export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
           # The game is built without overflow checks, as it was (cmake/game.cmake).
           export NIX_HARDENING_ENABLE="${linuxHardening}"
+          export HOMM3_IMGUI=${imgui}
           export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake --preset ${preset}
           cmake --build --preset ${preset} "$@"
@@ -270,6 +143,7 @@
       wasmEnvironment = ''
         export HOMM3_WEB_SDL3=${sdl3Web}
         export HOMM3_WEB_FFMPEG=${ffmpegWeb}
+        export HOMM3_IMGUI=${imgui}
         export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
         export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
       '';
@@ -308,6 +182,7 @@
         src = linuxSource;
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
+        HOMM3_IMGUI = imgui;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
@@ -317,22 +192,37 @@
         '';
       };
 
-      # The game alone, built in the store. Its symbols stay, so that a
-      # crash report's backtrace names the game's functions.
-      heroes3 = pkgs.clangStdenv.mkDerivation {
-        pname = "heroes3";
+      # One program alone, built in the store. Its symbols stay, so that a
+      # crash report's backtrace names the program's functions.
+      linuxProgram = { pname, target, file }: pkgs.clangStdenv.mkDerivation {
+        inherit pname;
         version = "new-world";
         src = linuxSource;
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
+        HOMM3_IMGUI = imgui;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
-        ninjaFlags = [ "Heroes3" ];
+        ninjaFlags = [ target ];
         dontStrip = true;
         installPhase = ''
-          install -Dm755 Game/heroes3 "$out/bin/heroes3"
+          install -Dm755 -t "$out/bin" ${file}
         '';
+      };
+      heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
+      # The two editors (docs/editors.md), with the licences that ask for their
+      # text with every copy.
+      linuxEditor = arguments: (linuxProgram arguments).overrideAttrs (program: {
+        installPhase = program.installPhase + ''
+          install -Dm644 -t "$out/share/licenses/${arguments.pname}" licences/*
+        '';
+      });
+      mapEditor = linuxEditor {
+        pname = "heroes3-map-editor"; target = "MapEditor"; file = "Editor/heroes3-map-editor";
+      };
+      campaignEditor = linuxEditor {
+        pname = "heroes3-campaign-editor"; target = "CampaignEditor"; file = "CampaignEditor/heroes3-campaign-editor";
       };
 
       # --- Windows (docs/porting.md) -----------------------------------------
@@ -403,6 +293,7 @@
         version = "new-world";
         src = linuxSource;
         nativeBuildInputs = linuxTools ++ [ llvmMingw ];
+        HOMM3_IMGUI = imgui;
         configurePhase = ''
           runHook preConfigure
           cmake -S . -B build -G Ninja \
@@ -417,7 +308,8 @@
           cmake --build build -j"$NIX_BUILD_CORES"
           runHook postBuild
         '';
-        outputs = [ "out" "tests" ];
+        # The game, the editors and the tests come from one build.
+        outputs = [ "out" "mapEditor" "campaignEditor" "tests" ];
         dontStrip = true;
         dontFixup = true;
         # A library that is not Windows' own would be a "missing DLL" on the
@@ -426,9 +318,13 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          install -Dm755 -t "$mapEditor/bin" "build/Editor/Heroes III Map Editor.exe"
+          install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
+          install -Dm644 -t "$mapEditor/bin/licences" build/licences/*
+          install -Dm644 -t "$campaignEditor/bin/licences" build/licences/*
           mkdir -p "$tests/bin"
-          cp build/tests/*.exe "$tests/bin/"
-          for program in "$out"/bin/*.exe "$tests"/bin/*.exe; do
+          cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
+          for program in "$out"/bin/*.exe "$mapEditor"/bin/*.exe "$campaignEditor"/bin/*.exe "$tests"/bin/*.exe; do
             for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
               case $dll in
                 advapi32.dll | bcrypt.dll | cfgmgr32.dll | gdi32.dll | hid.dll | imm32.dll | kernel32.dll \
@@ -563,7 +459,7 @@
         makeFlags = [ "CC=i686-w64-mingw32-gcc" "PREFIX=$(out)" ];
       };
       feelPython = pkgs.python3.withPackages (python: [ python.numpy python.pillow python.xlib ]);
-      feelTools = [ feelPython wine pkgs.xorg-server ];
+      feelTools = [ feelPython pkgs.wineWow64Packages.staging pkgs.xorg-server ];
       feelEnvironment = ''
         export HOMM3_FEEL_PROBE=${feelProbe}/bin
       '';
@@ -579,38 +475,68 @@
           exec python3 -B tests/feel/feel.py "$@"
         '';
       };
+
+      # `nix run .`: the game and its two editors for Linux and for Windows,
+      # built in the store from this tree. Publication runs it with `all`,
+      # which means the same.
+      both = pkgs.writeShellApplication {
+        name = "homm3-build";
+        text = ''
+          if [ "$#" -gt 1 ] || [ "''${1:-all}" != all ]; then
+            echo "usage: nix run . [-- all]    the game and its editors for Linux and for Windows" >&2
+            exit 2
+          fi
+          if [ ! -f CMakePresets.json ] || [ ! -d src/Game ]; then
+            echo "homm3-build: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          mkdir -p build/windows
+          install -m755 "${windows}/bin/Heroes III.exe" \
+            "${windows.mapEditor}/bin/Heroes III Map Editor.exe" \
+            "${windows.campaignEditor}/bin/Heroes III Campaign Editor.exe" build/windows/
+          install -Dm644 -t build/windows/licences ${windows.mapEditor}/bin/licences/*
+          echo "Built ${heroes3}/bin/heroes3 (nix run .#play)"
+          echo "Built ${mapEditor}/bin/heroes3-map-editor (nix run .#map-editor)"
+          echo "Built ${campaignEditor}/bin/heroes3-campaign-editor (nix run .#campaign-editor)"
+          echo "Built build/windows/Heroes III.exe"
+          echo "Built build/windows/Heroes III Map Editor.exe"
+          echo "Built build/windows/Heroes III Campaign Editor.exe"
+          echo "The licences in build/windows/licences belong to every copy of the editors"
+        '';
+      };
     in {
       packages.${system} = {
-        default = engine;
-        inherit vc6 cxx17 linux wasm heroes3 windows play feel;
+        default = both;
+        inherit linux wasm heroes3 windows play feel;
+        map-editor = mapEditor;
+        map-editor-windows = windows.mapEditor;
+        campaign-editor = campaignEditor;
+        campaign-editor-windows = windows.campaignEditor;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
       };
 
       apps.${system} = {
-        default = app engine;
-        vc6 = app vc6;
-        cxx17 = app cxx17;
+        default = { type = "app"; program = "${both}/bin/homm3-build"; };
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
+        map-editor = { type = "app"; program = "${mapEditor}/bin/heroes3-map-editor"; };
+        campaign-editor = { type = "app"; program = "${campaignEditor}/bin/heroes3-campaign-editor"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
       };
 
       checks.${system}.linux = linuxCheck;
 
-      devShells.${system} = {
-        default = pkgs.mkShell {
-          name = "homm3-engine";
-          packages = tools ++ llvmTools ++ [ wine ];
-          shellHook = sdk + wineEnv;
-        };
+      devShells.${system} = rec {
         # `cmake --preset linux` with Clang.
+        default = linux;
         linux = (pkgs.mkShell.override { stdenv = pkgs.clangStdenv; }) {
           name = "homm3-linux";
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;
+          HOMM3_IMGUI = imgui;
           hardeningDisable = [ "fortify" "stackprotector" ];
         };
         # tests/feel by hand.

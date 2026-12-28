@@ -2,11 +2,9 @@
 // text. The record has an apply-to-human flag in maps from version 28,
 // written from Shadow of Death on; a Restoration of Erathia map keeps 300
 // characters of the message.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <algorithm>
 #include <functional>
 #include <iostream>
@@ -15,6 +13,7 @@
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "Editor/StringUtil.h"
 #include "Editor/TimedEvent.h"
 
 TTimedEvent::TTimedEvent()
@@ -77,8 +76,7 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
         throw TImportTextFailure();
     getline(*pIStream, line);
     replace(line.begin(), line.end(), '\t', ' ');
-    // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
-    if (find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
+    if (_isspace(line))
         throw TImportTextFailure();
     setName(line);
     getline(*pIStream, line);
@@ -119,7 +117,7 @@ void TTimedEvent::write(TRawOStream* pOStream, i32 version) const
 void TTimedEvent::exportText(std::ostream* pOStream, EGameVersion version) const
 {
     assert(pOStream != NULL);
-    assert(std::find_if(_m_name.begin(), _m_name.end(), std::not1(std::ptr_fun(::isspace))) != _m_name.end());
+    assert(!_isspace(_m_name));
     *pOStream << kNameStr << ':' << '\n' << _m_name << '\n';
     std::string message = _m_message;
     replace(message.begin(), message.end(), '\n', '\t');

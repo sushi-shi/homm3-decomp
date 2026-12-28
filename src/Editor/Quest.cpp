@@ -1,7 +1,6 @@
 // What a Seer's Hut or a Quest Guard asks of a hero. Quests are cloned and
 // compared through their visitors: the cloner, and an equivalency tester
 // that dispatches on the left quest and then on the right one.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

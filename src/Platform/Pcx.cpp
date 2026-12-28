@@ -1,13 +1,12 @@
-// The five calls of the Victor image library with which the game reads a
-// loose PCX picture of its data folder (vendor/victor-4.11/pcx.h). Victor
-// itself is written on Windows' files and bitmaps. The kinds of picture
-// the game can use are read here: 256 colors, and 24-bit RGB, which
-// becomes blue, green, red as in a Windows bitmap.
+// The calls with which the game reads a loose PCX picture of its data folder
+// (include/Platform/Pcx.h). The kinds of picture the game can use are read:
+// 256 colors, and 24-bit RGB, which becomes blue, green, red as in a Windows
+// bitmap.
 //
 //     file      | header | one long run of packed rows | 12, 256 x R G B |
 //     a row     bytesPerLine of each plane, runs may cross rows
 //     in memory the bottom row first, until flipimage
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 #include "Files.h"
 #include "Host.h"

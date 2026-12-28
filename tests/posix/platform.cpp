@@ -7,6 +7,8 @@
 #include <unistd.h>
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <thread>
 #include <vector>
@@ -17,11 +19,13 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
+#include "Platform/Settings.h"
 #include "Platform/Surface.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 namespace {
 
@@ -132,6 +136,33 @@ void checkPaths()
     char small[8];
     check(!platform::resolvePath((root + "/Data").c_str(), small, sizeof(small)),
           "a result that does not fit");
+
+    // A folder where the new file is to be written first.
+    const std::string whole = root + "/twins/whole";
+    const auto isSaved = [&whole](const std::string& data) {
+        std::ifstream file(whole, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(file), {}) == data;
+    };
+    check(platform::writeWholeFile(whole.c_str(), "first") && isSaved("first"), "a new file");
+    check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)) && isSaved(std::string("2\0nd", 4)),
+          "one that takes the place of another");
+    check(access((whole + ".new").c_str(), F_OK) != 0, "nothing is left beside it");
+    const std::string link = root + "/Data/link";
+    using std::filesystem::perms;
+    std::filesystem::permissions(whole, perms::owner_read | perms::owner_write);
+    const perms kept = std::filesystem::status(whole).permissions();
+    check(platform::writeWholeFile(whole.c_str(), "again") && std::filesystem::status(whole).permissions() == kept,
+          "the permissions stay");
+    // On Windows a user may need a right to make links.
+    std::error_code refused;
+    std::filesystem::create_symlink("../twins/whole", link, refused);
+    if (!refused)
+        check(platform::writeWholeFile(link.c_str(), "linked") && isSaved("linked") && std::filesystem::is_symlink(link),
+              "a link stays, and the file that it names is written");
+    check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)), "the second text again");
+    mkdir((whole + ".new").c_str(), 0700);
+    check(!platform::writeWholeFile(whole.c_str(), "third") && errno == EISDIR && isSaved(std::string("2\0nd", 4)),
+          "the old file stays if the new one cannot be written");
 
     FILE* file = platform::openFile((root + "\\data\\H3BITMAP.LOD").c_str(), "rb");
     char text[4] = { 0 };
@@ -422,6 +453,60 @@ void checkRussianName()
     std::filesystem::remove_all(folder);
 }
 
+// An editor gets paths from the system's dialogs, and agrees with a second one
+// who writes a file.
+void checkEditorStart()
+{
+    char name[] = "/tmp/homm3-editor-XXXXXX";
+    check(mkdtemp(name) != nullptr, "a folder for an editor");
+    const std::string root = name;
+    std::filesystem::create_directories(root + "/game/Maps");
+    writeFile(root + "/game/Maps/Arrogance.h3m", "MAP");
+    setenv("HOMM3_DATA", (root + "/game").c_str(), 1);
+    setenv("HOMM3_USER_DATA", (root + "/player").c_str(), 1);
+    check(platform::host::startup(platform::host::Program::Editor), "an editor starts");
+    // A system that finds a name in any case keeps the one it was asked for.
+    check(std::filesystem::equivalent(platform::systemPathOf("maps\\arrogance.h3m"), root + "/game/Maps/Arrogance.h3m"),
+          "the system's name of an installed map");
+    check(platform::playersFolder("Maps") == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
+          "the player's own folder is made");
+    check(platform::systemPathOf("Maps\\new.h3m") == root + "/player/Maps/new.h3m", "a new map goes there");
+    check(platform::gamePathOf("C:\\Maps\\Gem.h3c") == "/C:/Maps/Gem.h3c" && platform::gamePathOf("/maps/Gem.h3c") == "/maps/Gem.h3c",
+          "the game path of a file that the system names");
+    check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
+    // On Windows this one has a drive.
+    const std::string map = platform::gamePathOf(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string());
+    FILE* file = platform::openFile(map.c_str(), "rb");
+    check(file && fgetc(file) == 'M', "a file is read by its whole path");
+    if (file)
+        fclose(file);
+    check(platform::fileIsInstalled(map.c_str()) && platform::fileIsInstalled("maps\\arrogance.h3m")
+              && !platform::fileIsInstalled("Maps\\new.h3m"),
+          "and is the installed game's");
+    check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");
+    check(!platform::holdFile("held.lock"), "only once");
+
+    // The game has its settings in the same file as the editor.
+    platform::Settings settings;
+    u32 number = 5;
+    u32 size = sizeof(number);
+    platform::createSettings("Editor", &settings);
+    platform::writeNumber(settings, "Zoom", &number);
+    writeFile(root + "/player/registry.reg",
+              "REGEDIT4\r\n\r\n[HKEY_LOCAL_MACHINE\\Game]\r\n\"Music Volume\"=dword:00000003\r\n");
+    platform::writeNumber(settings, "Zoom", &number);
+    platform::closeSettings(settings);
+    const bool isThere = platform::openSettingsToRead("Game", &settings);
+    check(isThere && platform::readSetting(settings, "Music Volume", &number, &size) && number == 3,
+          "a setting that another program wrote meanwhile stays");
+    if (isThere)
+        platform::closeSettings(settings);
+    platform::host::shutdown();
+    // Windows keeps the held file until the program ends.
+    std::error_code error;
+    std::filesystem::remove_all(root, error);
+}
+
 i32 main()
 {
     checkRandom();
@@ -434,6 +519,7 @@ i32 main()
     checkPcx();
     checkInstalledGame();
     checkRussianName();
+    checkEditorStart();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

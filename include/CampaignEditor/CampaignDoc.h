@@ -1,76 +1,91 @@
 // The campaign document: the campaign being edited, the campaign version
-// that decides the file version it is written with, and what File New
-// asked for.
+// that decides the file version it is written with, the file it came from,
+// and what File New asked for. It carries out the commands of the File menu
+// that concern the open campaign.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNDOC_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNDOC_H
 
 #include <memory>
+#include <optional>
+#include <string>
 
 #include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
+#include "Dialogs/FileDialog.h"
+#include "Dialogs/MainWindow.h"
 
-// A file that is not a campaign file.
-class TCampaignDocLoadFailure : public CException {
-    DECLARE_DYNAMIC(TCampaignDocLoadFailure)
+class TCampaignView;
+class TFileFailure;
+class TRecentFiles;
 
+class TCampaignDoc : public dialogs::CommandTarget {
 public:
-    explicit TCampaignDocLoadFailure(BOOL bAutoDelete = TRUE) : CException(bAutoDelete) {}
-};
-
-// A campaign file of a version the editor does not read.
-class TCampaignDocInvalidFileVersion : public TCampaignDocLoadFailure {
-    DECLARE_DYNAMIC(TCampaignDocInvalidFileVersion)
-
-public:
-    TCampaignDocInvalidFileVersion(i32 fileVersion, i32 currentVersion)
-        : _m_fileVersion(fileVersion), _m_currentVersion(currentVersion) {}
-
-    i32 getFileVersion() const { return _m_fileVersion; }
-    i32 getCurrentVersion() const { return _m_currentVersion; }
-
-private:
-    i32 _m_fileVersion;
-    i32 _m_currentVersion;
-};
-
-class TCampaignDoc : public CDocument {
-protected:
-    TCampaignDoc();
-    DECLARE_DYNCREATE(TCampaignDoc)
-
-public:
-    virtual ~TCampaignDoc();
+    explicit TCampaignDoc(TRecentFiles* pRecentFiles);
 
     TCampaign* getCampaign() const { return _m_pCampaign.get(); }
     i32 getVersion() const { return _m_version; }
     void setVersion(i32 newVersion);
     // File New on an open document: SaveModified asks for the new
-    // campaign's map (the document template sets it).
+    // campaign's map.
     void setBNewCampaign(bool bNewCampaign) { _m_bNewCampaign = bNewCampaign; }
 
-    virtual BOOL OnNewDocument();
-    virtual void Serialize(CArchive& ar);
-    virtual void DeleteContents();
-    virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
-    virtual void ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL bSaving, UINT nIDPDefault);
-    virtual BOOL SaveModified();
+    bool IsModified() const { return _m_bModified; }
+    void SetModifiedFlag(bool bModified = true) { _m_bModified = bModified; }
+    // The view that shows the document, none in a test of the dialogs.
+    void setView(TCampaignView* pView) { _m_pView = pView; }
+    void UpdateAllViews();
 
-    std::auto_ptr<TCampaignScenarioMap> loadScenarioMap(const CString& pathName);
-    void exportScenarioMap(const TCampaignScenarioMap* pMap, const CString& pathName);
+    // The game path (Platform/File.h) of the campaign's file, "" for a new
+    // campaign, and its name for the title of the window.
+    const std::string& GetPathName() const { return _m_pathName; }
+    void SetPathName(const std::string& pathName);
+    std::string GetTitle() const;
+
+    void OnNewDocument();
+    // They report a failure themselves and return false.
+    bool OnOpenDocument(const std::string& pathName);
+    bool OnSaveDocument(const std::string& pathName);
+    // Asks whether to save the campaign before it goes. False if it stays.
+    bool SaveModified();
+
+    // The folder that files are asked for in, and that the scenarios' maps are
+    // refreshed from: the game's Maps, or that of the last campaign the player
+    // chose. New files, also the exported maps, go to the player's own Maps.
+    void setFolderOf(const std::string& pathName);
+    std::string getFolderToSave() const;
+    std::optional<std::string> promptFileName(dialogs::FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
+                                              const std::string& name) const;
+    // The same for a campaign.
+    std::optional<std::string> promptCampaignFileName(dialogs::FileQuestion::Purpose purpose, const std::string& name) const;
+
+    std::auto_ptr<TCampaignScenarioMap> loadScenarioMap(const std::string& pathName);
+    void exportScenarioMap(const TCampaignScenarioMap* pMap, const std::string& pathName);
 
 protected:
-    afx_msg void OnRefreshScenarioMaps();
-    afx_msg void OnExportScenarioMaps();
-    afx_msg void OnExportText();
-    afx_msg void OnImportText();
-    DECLARE_MESSAGE_MAP()
+    void OnFileSave();
+    void OnFileSaveAs();
+    void OnRefreshScenarioMaps();
+    void OnExportScenarioMaps();
+    void OnExportText();
+    void OnImportText();
 
 private:
-    std::auto_ptr<TCampaign> _m_pCampaign;
+    bool _save();
+    bool _saveAs();
+    std::optional<std::string> _promptTextFileName(dialogs::FileQuestion::Purpose purpose) const;
+    bool _load(const std::string& pathName);
+
+    TRecentFiles* _m_pRecentFiles;
+    TCampaignView* _m_pView;
+    std::unique_ptr<TCampaign> _m_pCampaign;
     i32 _m_version;
+    bool _m_bModified;
+    std::string _m_pathName;
+    // A game path with a separator at its end.
+    std::string _m_folder;
     bool _m_bNewCampaign;
     // What File New asked for: the campaign version and type the next new
-    // document gets. OnNewDocument resets it by assigning a temporary.
+    // document gets.
     struct TNewCampaignOptions {
         TNewCampaignOptions(i32 version, i32 type) : m_version(version), m_type(type) {}
 
@@ -78,6 +93,8 @@ private:
         i32 m_type;
     };
     TNewCampaignOptions _m_newOptions;
+    // Whether the campaign or one of its maps told the code page of the texts.
+    bool _m_bCodePageKnown;
 };
 
 #endif

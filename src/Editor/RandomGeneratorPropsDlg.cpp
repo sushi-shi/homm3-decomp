@@ -1,11 +1,9 @@
 // The properties dialogs of the random dwellings. The owner, level and
-// alignment child dialogs each edit their part of the copy; a dwelling of
+// alignment panels each edit their part of the copy; a dwelling of
 // random alignment either draws from the checked town types (at least one
 // stays checked) or takes the type of a random town, listed nearest first
 // from the dwelling's entrance, its own level's towns before the other's.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -15,11 +13,10 @@
 #include <memory>
 #include <vector>
 
-#include "exceptions.h"
 #include "original_sort.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/GameMap.h"
 #include "Editor/Generator.h"
 #include "Editor/MapEditorText.h"
@@ -29,7 +26,7 @@
 
 namespace {
 // The dwelling's owner.
-class TRandomGeneratorOwnerDlg : public CDialog {
+class TRandomGeneratorOwnerDlg : public dialogs::Dialog {
 public:
     TRandomGeneratorOwnerDlg(const TFlaggableObject* pOldObject, TFlaggableObject* pNewObject);
 
@@ -37,21 +34,20 @@ public:
 
     enum { IDD = IDD_RANDOM_GENERATOR_OWNER };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TFlaggableObject* _m_pOldObject;
     TFlaggableObject* _m_pNewObject;
     bool _m_bModified;
-    CComboBox _m_ownerCombo;
+    dialogs::Combo& _m_ownerCombo = get<dialogs::Combo>(IDC_OWNER_COMBO);
 };
 
 // The lowest and highest level the dwelling may take, shown from 1.
-class TRandomGeneratorLevelDlg : public CDialog {
+class TRandomGeneratorLevelDlg : public dialogs::Dialog {
 public:
     TRandomGeneratorLevelDlg(const TAbstractRandomlyLeveledGenerator* pOldGenerator,
                              TAbstractRandomlyLeveledGenerator* pNewGenerator);
@@ -60,23 +56,21 @@ public:
 
     enum { IDD = IDD_RANDOM_GENERATOR_LEVEL };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusMinLevelEdit();
-    afx_msg void OnKillFocusMaxLevelEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusMinLevelEdit();
+    void OnKillFocusMaxLevelEdit();
 
 private:
     const TAbstractRandomlyLeveledGenerator* _m_pOldGenerator;
     TAbstractRandomlyLeveledGenerator* _m_pNewGenerator;
     bool _m_bModified;
-    CEdit _m_minLevelEdit;
-    CSpinButtonCtrl _m_minLevelSpin;
-    CEdit _m_maxLevelEdit;
-    CSpinButtonCtrl _m_maxLevelSpin;
+    dialogs::Edit& _m_minLevelEdit = get<dialogs::Edit>(IDC_MIN_LEVEL_EDIT);
+    dialogs::Spin& _m_minLevelSpin = get<dialogs::Spin>(IDC_MIN_LEVEL_SPIN);
+    dialogs::Edit& _m_maxLevelEdit = get<dialogs::Edit>(IDC_MAX_LEVEL_EDIT);
+    dialogs::Spin& _m_maxLevelSpin = get<dialogs::Spin>(IDC_MAX_LEVEL_SPIN);
 };
 
 // Orders town references by their distance from a location, the towns on
@@ -96,7 +90,7 @@ private:
 
 // The town types the dwelling's alignment is drawn from, or the random
 // town whose type it takes.
-class TRandomGeneratorAlignmentDlg : public CDialog {
+class TRandomGeneratorAlignmentDlg : public dialogs::Dialog {
 public:
     TRandomGeneratorAlignmentDlg(const TGameMap* pOldMap, TGameMap* pNewMap, bool bSecondLayer, u32 objID);
 
@@ -104,24 +98,23 @@ public:
 
     enum { IDD = IDD_RANDOM_GENERATOR_ALIGNMENT };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnCastleCheck();
-    afx_msg void OnRampartCheck();
-    afx_msg void OnTowerCheck();
-    afx_msg void OnInfernoCheck();
-    afx_msg void OnNecropolisCheck();
-    afx_msg void OnDungeonCheck();
-    afx_msg void OnStrongholdCheck();
-    afx_msg void OnFortressCheck();
-    afx_msg void OnConfluxCheck();
-    afx_msg void OnAlignmentRadio();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnCastleCheck();
+    void OnRampartCheck();
+    void OnTowerCheck();
+    void OnInfernoCheck();
+    void OnNecropolisCheck();
+    void OnDungeonCheck();
+    void OnStrongholdCheck();
+    void OnFortressCheck();
+    void OnConfluxCheck();
+    void OnAlignmentRadio();
 
 private:
+    dialogs::Button& _alignmentCheck(i32 townType);
     void _onAlignmentCheck(i32 townType);
     const TGameMap& _getNewMap() const { return *_m_pNewMap; }
     const TAbstractRandomlyAlignedGenerator* _getOldGenerator() const;
@@ -137,105 +130,84 @@ private:
     std::vector<TMapObjectRef> _m_aTownRef;
     i32 _m_sameAsTown;
     std::bitset<kNumTownTypes> _m_alignments;
-    CButton _m_aAlignmentCheck[kNumTownTypes];
-    CButton _m_sameAsTownRadio;
-    CListBox _m_townList;
+    dialogs::Button& _m_sameAsTownRadio = get<dialogs::Button>(IDC_SAME_AS_TOWN_RADIO);
+    dialogs::List& _m_townList = get<dialogs::List>(IDC_TOWN_LIST);
 };
 }
 
 TRandomGeneratorOwnerDlg::TRandomGeneratorOwnerDlg(const TFlaggableObject* pOldObject, TFlaggableObject* pNewObject)
-    : _m_pOldObject(pOldObject),
+    : Dialog(TRandomGeneratorOwnerDlg::IDD),
+      _m_pOldObject(pOldObject),
       _m_pNewObject(pNewObject),
       _m_bModified(false)
 {
 }
 
-void TRandomGeneratorOwnerDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_OWNER_COMBO, _m_ownerCombo);
-}
-
 // List "none" and the players, each item's data its player, and select the
 // dwelling's owner.
-BOOL TRandomGeneratorOwnerDlg::OnInitDialog()
+void TRandomGeneratorOwnerDlg::onInit()
 {
-    GetDlgItem(IDC_OWNER_COMBO_STATIC)->SetWindowText(SRandomGeneratorPropsDlgText::kOwnerStaticStr);
+    control(IDC_OWNER_COMBO_STATIC).setText(SRandomGeneratorPropsDlgText::kOwnerStaticStr);
     _m_bModified = false;
-    CDialog::OnInitDialog();
-    _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(kSelNoneStr), ePlayerNone);
+    Dialog::onInit();
+    _m_ownerCombo.setItemData(_m_ownerCombo.add(kSelNoneStr), ePlayerNone);
     for (u32 player = 0; player < kNumPlayers; player++)
-        _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(akPlayerTraits[player].m_pName), player);
+        _m_ownerCombo.setItemData(_m_ownerCombo.add(akPlayerTraits[player].m_pName), player);
     TPlayer owner = _m_pNewObject->getOwner();
     i32 index = 0;
-    while (TPlayer(_m_ownerCombo.GetItemData(index)) != owner)
+    while (TPlayer(_m_ownerCombo.itemData(index)) != owner)
         index++;
-    _m_ownerCombo.SetCurSel(index);
-    return TRUE;
+    _m_ownerCombo.select(index);
 }
 
-void TRandomGeneratorOwnerDlg::OnOK()
+void TRandomGeneratorOwnerDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_pNewObject->setOwner(TPlayer(_m_ownerCombo.GetItemData(_m_ownerCombo.GetCurSel())));
+    Dialog::onOK();
+    _m_pNewObject->setOwner(TPlayer(_m_ownerCombo.itemData(_m_ownerCombo.selected())));
     _m_bModified = _m_bModified || _m_pNewObject->getOwner() != _m_pOldObject->getOwner();
 }
 
-BEGIN_MESSAGE_MAP(TRandomGeneratorLevelDlg, CDialog)
-    ON_EN_KILLFOCUS(IDC_MIN_LEVEL_EDIT, OnKillFocusMinLevelEdit)
-    ON_EN_KILLFOCUS(IDC_MAX_LEVEL_EDIT, OnKillFocusMaxLevelEdit)
-END_MESSAGE_MAP()
-
 TRandomGeneratorLevelDlg::TRandomGeneratorLevelDlg(const TAbstractRandomlyLeveledGenerator* pOldGenerator,
                                                    TAbstractRandomlyLeveledGenerator* pNewGenerator)
-    : _m_pOldGenerator(pOldGenerator),
-      _m_pNewGenerator(pNewGenerator)
+    : Dialog(TRandomGeneratorLevelDlg::IDD),
+      _m_pOldGenerator(pOldGenerator),
+      _m_pNewGenerator(pNewGenerator),
+      _m_bModified(false)
 {
-}
-
-void TRandomGeneratorLevelDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_MIN_LEVEL_EDIT, _m_minLevelEdit);
-    DDX_Control(pDX, IDC_MIN_LEVEL_SPIN, _m_minLevelSpin);
-    DDX_Control(pDX, IDC_MAX_LEVEL_EDIT, _m_maxLevelEdit);
-    DDX_Control(pDX, IDC_MAX_LEVEL_SPIN, _m_maxLevelSpin);
+    onFocusLost(IDC_MIN_LEVEL_EDIT, &TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit);
+    onFocusLost(IDC_MAX_LEVEL_EDIT, &TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit);
 }
 
 // Show the levels from 1. Each spin is bounded by the other level, so the
 // lowest level cannot pass the highest.
-BOOL TRandomGeneratorLevelDlg::OnInitDialog()
+void TRandomGeneratorLevelDlg::onInit()
 {
-    GetDlgItem(IDC_CREATURE_LEVEL_STATIC)->SetWindowText(SRandomGeneratorPropsDlgText::kCreatureLevelStaticStr);
-    GetDlgItem(IDC_MIN_LEVEL_STATIC)->SetWindowText(SRandomGeneratorPropsDlgText::kMinimumStaticStr);
-    GetDlgItem(IDC_MAX_LEVEL_STATIC)->SetWindowText(SRandomGeneratorPropsDlgText::kMaximumStaticStr);
+    control(IDC_CREATURE_LEVEL_STATIC).setText(SRandomGeneratorPropsDlgText::kCreatureLevelStaticStr);
+    control(IDC_MIN_LEVEL_STATIC).setText(SRandomGeneratorPropsDlgText::kMinimumStaticStr);
+    control(IDC_MAX_LEVEL_STATIC).setText(SRandomGeneratorPropsDlgText::kMaximumStaticStr);
     _m_bModified = false;
-    CDialog::OnInitDialog();
-    _m_minLevelEdit.LimitText(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
-    _m_minLevelSpin.SetRange(1, _m_pNewGenerator->getMaxLevel() + 1);
-    _m_minLevelEdit.SetWindowText(TFormattedString("%d", _m_pNewGenerator->getMinLevel() + 1));
-    _m_maxLevelEdit.LimitText(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
-    _m_maxLevelSpin.SetRange(_m_pNewGenerator->getMinLevel() + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
-    _m_maxLevelEdit.SetWindowText(TFormattedString("%d", _m_pNewGenerator->getMaxLevel() + 1));
-    return TRUE;
+    Dialog::onInit();
+    _m_minLevelEdit.setLimit(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
+    _m_minLevelSpin.setRange(1, _m_pNewGenerator->getMaxLevel() + 1);
+    _m_minLevelEdit.setText(to_string(_m_pNewGenerator->getMinLevel() + 1));
+    _m_maxLevelEdit.setLimit(TDigits<TAbstractRandomlyLeveledGenerator::s_kNumLevels>::getDigits());
+    _m_maxLevelSpin.setRange(_m_pNewGenerator->getMinLevel() + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
+    _m_maxLevelEdit.setText(to_string(_m_pNewGenerator->getMaxLevel() + 1));
 }
 
 // Take the levels, the lowest clamped to the level range and the highest to
 // the lowest up to the last level.
-void TRandomGeneratorLevelDlg::OnOK()
+void TRandomGeneratorLevelDlg::onOK()
 {
-    CDialog::OnOK();
-    CString text;
+    Dialog::onOK();
     i32 minLevel = 0;
-    _m_minLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &minLevel);
+    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
     minLevel--;
-    if (minLevel < 0 || minLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels)
-        minLevel = ::clamp(0, minLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+    minLevel = ::clamp<i32>(0, minLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
     i32 maxLevel = 0;
-    _m_maxLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &maxLevel);
+    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
     maxLevel--;
-    if (maxLevel < minLevel || maxLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels)
-        maxLevel = ::clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+    maxLevel = ::clamp<i32>(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
     _m_pNewGenerator->setMinLevel(minLevel);
     _m_pNewGenerator->setMaxLevel(maxLevel);
     _m_bModified = _m_bModified || _m_pNewGenerator->getMinLevel() != _m_pOldGenerator->getMinLevel()
@@ -246,42 +218,34 @@ void TRandomGeneratorLevelDlg::OnOK()
 // spin start there.
 void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
 {
-    CString text;
     i32 maxLevel = 0;
-    _m_maxLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &maxLevel);
+    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
     maxLevel--;
     i32 minLevel = 0;
-    _m_minLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &minLevel);
+    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
     minLevel--;
     if (minLevel < 0 || minLevel > maxLevel) {
         minLevel = ::clamp(0, minLevel, maxLevel);
-        text.Format("%d", minLevel + 1);
-        _m_minLevelEdit.SetWindowText(text);
+        _m_minLevelEdit.setText(to_string(minLevel + 1));
     }
-    _m_maxLevelSpin.SetRange(minLevel + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
+    _m_maxLevelSpin.setRange(minLevel + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
 }
 
 // Clamp the highest level to the lowest..the last level, and let the lowest
 // level's spin end there.
 void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
 {
-    CString text;
     i32 minLevel = 0;
-    _m_minLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &minLevel);
+    sscanf(_m_minLevelEdit.text().c_str(), "%d", &minLevel);
     minLevel--;
     i32 maxLevel = 0;
-    _m_maxLevelEdit.GetWindowText(text);
-    sscanf(text, "%d", &maxLevel);
+    sscanf(_m_maxLevelEdit.text().c_str(), "%d", &maxLevel);
     maxLevel--;
     if (maxLevel < minLevel || maxLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels) {
-        maxLevel = ::clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
-        text.Format("%d", maxLevel + 1);
-        _m_maxLevelEdit.SetWindowText(text);
+        maxLevel = ::clamp<i32>(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+        _m_maxLevelEdit.setText(to_string(maxLevel + 1));
     }
-    _m_minLevelSpin.SetRange(1, maxLevel + 1);
+    _m_minLevelSpin.setRange(1, maxLevel + 1);
 }
 
 // Whether town lhs comes before town rhs: a town on the dwelling's level
@@ -355,31 +319,39 @@ void TRandomGeneratorAlignmentDlg::OnConfluxCheck()
     _onAlignmentCheck(eTownConflux);
 }
 
-BEGIN_MESSAGE_MAP(TRandomGeneratorAlignmentDlg, CDialog)
-    ON_BN_CLICKED(IDC_ANY_ALIGNMENT_RADIO, OnAlignmentRadio)
-    ON_BN_CLICKED(IDC_SAME_AS_TOWN_RADIO, OnAlignmentRadio)
-    ON_BN_CLICKED(IDC_ALIGNMENT_CASTLE_CHECK, OnCastleCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_RAMPART_CHECK, OnRampartCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_TOWER_CHECK, OnTowerCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_INFERNO_CHECK, OnInfernoCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_NECROPOLIS_CHECK, OnNecropolisCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_DUNGEON_CHECK, OnDungeonCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_STRONGHOLD_CHECK, OnStrongholdCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_FORTRESS_CHECK, OnFortressCheck)
-    ON_BN_CLICKED(IDC_ALIGNMENT_CONFLUX_CHECK, OnConfluxCheck)
-END_MESSAGE_MAP()
+static const i32 g_alignmentCheckIds[kNumTownTypes] = {
+    IDC_ALIGNMENT_CASTLE_CHECK,     IDC_ALIGNMENT_RAMPART_CHECK, IDC_ALIGNMENT_TOWER_CHECK,
+    IDC_ALIGNMENT_INFERNO_CHECK,    IDC_ALIGNMENT_NECROPOLIS_CHECK, IDC_ALIGNMENT_DUNGEON_CHECK,
+    IDC_ALIGNMENT_STRONGHOLD_CHECK, IDC_ALIGNMENT_FORTRESS_CHECK, IDC_ALIGNMENT_CONFLUX_CHECK
+};
 
 // Collect the map's random towns, nearest the dwelling's entrance first.
+// The radio data is 0 for "one of" the checked types and 1 for "same as"
+// the chosen town.
 TRandomGeneratorAlignmentDlg::TRandomGeneratorAlignmentDlg(const TGameMap* pOldMap, TGameMap* pNewMap,
                                                            bool bSecondLayer, u32 objID)
-    : _m_pOldMap(pOldMap),
+    : Dialog(TRandomGeneratorAlignmentDlg::IDD),
+      _m_pOldMap(pOldMap),
       _m_pNewMap(pNewMap),
       _m_bSecondLayer(bSecondLayer),
       _m_objectID(objID),
       _m_pOldGenerator(_getOldGenerator()),
       _m_pNewGenerator(_getNewGenerator()),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_sameAsTown(0)
 {
+    bindRadio(IDC_ANY_ALIGNMENT_RADIO, _m_sameAsTown);
+    onClick(IDC_ANY_ALIGNMENT_RADIO, &TRandomGeneratorAlignmentDlg::OnAlignmentRadio);
+    onClick(IDC_SAME_AS_TOWN_RADIO, &TRandomGeneratorAlignmentDlg::OnAlignmentRadio);
+    onClick(IDC_ALIGNMENT_CASTLE_CHECK, &TRandomGeneratorAlignmentDlg::OnCastleCheck);
+    onClick(IDC_ALIGNMENT_RAMPART_CHECK, &TRandomGeneratorAlignmentDlg::OnRampartCheck);
+    onClick(IDC_ALIGNMENT_TOWER_CHECK, &TRandomGeneratorAlignmentDlg::OnTowerCheck);
+    onClick(IDC_ALIGNMENT_INFERNO_CHECK, &TRandomGeneratorAlignmentDlg::OnInfernoCheck);
+    onClick(IDC_ALIGNMENT_NECROPOLIS_CHECK, &TRandomGeneratorAlignmentDlg::OnNecropolisCheck);
+    onClick(IDC_ALIGNMENT_DUNGEON_CHECK, &TRandomGeneratorAlignmentDlg::OnDungeonCheck);
+    onClick(IDC_ALIGNMENT_STRONGHOLD_CHECK, &TRandomGeneratorAlignmentDlg::OnStrongholdCheck);
+    onClick(IDC_ALIGNMENT_FORTRESS_CHECK, &TRandomGeneratorAlignmentDlg::OnFortressCheck);
+    onClick(IDC_ALIGNMENT_CONFLUX_CHECK, &TRandomGeneratorAlignmentDlg::OnConfluxCheck);
     u32 numLayers = _getNewMap().isTwoLayer() ? 2 : 1;
     for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TGameMap::TLayer* pLayer = _getNewMap().getPLayer(layerNum);
@@ -394,14 +366,19 @@ TRandomGeneratorAlignmentDlg::TRandomGeneratorAlignmentDlg(const TGameMap* pOldM
     originalSort(_m_aTownRef.begin(), _m_aTownRef.end(), TTownDistanceLess(_m_pNewMap, loc, _m_bSecondLayer));
 }
 
+dialogs::Button& TRandomGeneratorAlignmentDlg::_alignmentCheck(i32 townType)
+{
+    return get<dialogs::Button>(g_alignmentCheckIds[townType]);
+}
+
 // Follow a town type check; clearing the last checked type checks the next
 // type instead, wrapping round.
 void TRandomGeneratorAlignmentDlg::_onAlignmentCheck(i32 townType)
 {
-    _m_alignments[townType] = _m_aAlignmentCheck[townType].GetCheck() != 0;
+    _m_alignments[townType] = _alignmentCheck(townType).check() != 0;
     if (_m_alignments.count() == 0) {
         townType = (townType + 1) % kNumTownTypes;
-        _m_aAlignmentCheck[townType].SetCheck(BST_CHECKED);
+        _alignmentCheck(townType).setCheck(1);
         _onAlignmentCheck(townType);
     }
 }
@@ -415,22 +392,6 @@ const TAbstractRandomlyAlignedGenerator* TRandomGeneratorAlignmentDlg::_getOldGe
 TAbstractRandomlyAlignedGenerator* TRandomGeneratorAlignmentDlg::_getNewGenerator()
 {
     return dynamic_cast<TAbstractRandomlyAlignedGenerator*>(_m_pNewMap->getPLayer(_m_bSecondLayer)->getPObject(_m_objectID));
-}
-
-// The radio data is 0 for "one of" the checked types and 1 for "same as"
-// the chosen town.
-void TRandomGeneratorAlignmentDlg::DoDataExchange(CDataExchange* pDX)
-{
-    static const i32 akAlignmentCheckID[kNumTownTypes] = {
-        IDC_ALIGNMENT_CASTLE_CHECK,     IDC_ALIGNMENT_RAMPART_CHECK, IDC_ALIGNMENT_TOWER_CHECK,
-        IDC_ALIGNMENT_INFERNO_CHECK,    IDC_ALIGNMENT_NECROPOLIS_CHECK, IDC_ALIGNMENT_DUNGEON_CHECK,
-        IDC_ALIGNMENT_STRONGHOLD_CHECK, IDC_ALIGNMENT_FORTRESS_CHECK, IDC_ALIGNMENT_CONFLUX_CHECK
-    };
-    DDX_Radio(pDX, IDC_ANY_ALIGNMENT_RADIO, _m_sameAsTown);
-    for (u32 townType = 0; townType < kNumTownTypes; townType++)
-        DDX_Control(pDX, akAlignmentCheckID[townType], _m_aAlignmentCheck[townType]);
-    DDX_Control(pDX, IDC_SAME_AS_TOWN_RADIO, _m_sameAsTownRadio);
-    DDX_Control(pDX, IDC_TOWN_LIST, _m_townList);
 }
 
 // Name the controls, check the dwelling's town types and list the random
@@ -451,63 +412,62 @@ void TRandomGeneratorAlignmentDlg::DoDataExchange(CDataExchange* pDX)
 //     |     | random towns, nearest first| |
 //     |     +----------------------------+ |
 //     +------------------------------------+
-BOOL TRandomGeneratorAlignmentDlg::OnInitDialog()
+void TRandomGeneratorAlignmentDlg::onInit()
 {
-    GetDlgItem(IDC_ALIGNMENT_STATIC)->SetWindowText(SRandomGeneratorPropsDlgText::kAlignmentStaticStr);
-    GetDlgItem(IDC_ANY_ALIGNMENT_RADIO)->SetWindowText(SRandomGeneratorPropsDlgText::kSelectOneOfRadioStr);
-    GetDlgItem(IDC_SAME_AS_TOWN_RADIO)->SetWindowText(SRandomGeneratorPropsDlgText::kSameAsRadioStr);
-    GetDlgItem(IDC_ALIGNMENT_CASTLE_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kCastleCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_RAMPART_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kRampartCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_TOWER_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kTowerCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_INFERNO_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kInfernoCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_NECROPOLIS_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kNecropolisCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_DUNGEON_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kDungeonCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_STRONGHOLD_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kStrongholdCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_FORTRESS_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kFortressCheckStr);
-    GetDlgItem(IDC_ALIGNMENT_CONFLUX_CHECK)->SetWindowText(SRandomGeneratorPropsDlgText::kConfluxCheckStr);
+    control(IDC_ALIGNMENT_STATIC).setText(SRandomGeneratorPropsDlgText::kAlignmentStaticStr);
+    control(IDC_ANY_ALIGNMENT_RADIO).setText(SRandomGeneratorPropsDlgText::kSelectOneOfRadioStr);
+    control(IDC_SAME_AS_TOWN_RADIO).setText(SRandomGeneratorPropsDlgText::kSameAsRadioStr);
+    control(IDC_ALIGNMENT_CASTLE_CHECK).setText(SRandomGeneratorPropsDlgText::kCastleCheckStr);
+    control(IDC_ALIGNMENT_RAMPART_CHECK).setText(SRandomGeneratorPropsDlgText::kRampartCheckStr);
+    control(IDC_ALIGNMENT_TOWER_CHECK).setText(SRandomGeneratorPropsDlgText::kTowerCheckStr);
+    control(IDC_ALIGNMENT_INFERNO_CHECK).setText(SRandomGeneratorPropsDlgText::kInfernoCheckStr);
+    control(IDC_ALIGNMENT_NECROPOLIS_CHECK).setText(SRandomGeneratorPropsDlgText::kNecropolisCheckStr);
+    control(IDC_ALIGNMENT_DUNGEON_CHECK).setText(SRandomGeneratorPropsDlgText::kDungeonCheckStr);
+    control(IDC_ALIGNMENT_STRONGHOLD_CHECK).setText(SRandomGeneratorPropsDlgText::kStrongholdCheckStr);
+    control(IDC_ALIGNMENT_FORTRESS_CHECK).setText(SRandomGeneratorPropsDlgText::kFortressCheckStr);
+    control(IDC_ALIGNMENT_CONFLUX_CHECK).setText(SRandomGeneratorPropsDlgText::kConfluxCheckStr);
     _m_bModified = false;
     _m_sameAsTown = _m_pNewGenerator->getTownLinkID() != TLinkableObject::s_kNoLinkID;
     _m_alignments = _m_pNewGenerator->getAlignments();
-    CDialog::OnInitDialog();
-    for (u32 townType = 0; townType < kNumTownTypes; townType++)
-        _m_aAlignmentCheck[townType].SetCheck(_m_alignments[townType]);
+    Dialog::onInit();
+    for (i32 townType = 0; townType < kNumTownTypes; townType++)
+        _alignmentCheck(townType).setCheck(_m_alignments[townType]);
     for (u32 i = 0; i < _m_aTownRef.size(); i++) {
         const TMapObjectRef& ref = _m_aTownRef[i];
         const TGameMap::TLayer& layer = _getNewMap().getLayer(ref.getBSecondLayer());
         const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(ref.getObjectID()));
         TTilePoint loc = layer.getObjectLoc(ref.getObjectID()) - pTown->getTriggerLoc();
-        TFormattedString name(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
-                              ref.getBSecondLayer());
-        _m_townList.SetItemData(_m_townList.AddString(name), i);
+        TFormattedStdString name(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
+                                 ref.getBSecondLayer());
+        _m_townList.setItemData(_m_townList.add(name), i);
     }
     if (_m_sameAsTown) {
         for (i32 townType = 0; townType < kNumTownTypes; townType++)
-            _m_aAlignmentCheck[townType].EnableWindow(FALSE);
+            _alignmentCheck(townType).enable(false);
         i32 index;
         for (index = 0;; index++) {
-            u32 townIndex = _m_townList.GetItemData(index);
+            u32 townIndex = _m_townList.itemData(index);
             const TMapObjectRef& ref = _m_aTownRef[townIndex];
             const TGameMap::TLayer& layer = _getNewMap().getLayer(ref.getBSecondLayer());
             const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(ref.getObjectID()));
             if (pTown->getLinkID() == _m_pNewGenerator->getTownLinkID())
                 break;
         }
-        _m_townList.SetCurSel(index);
+        _m_townList.select(index);
     } else {
-        _m_townList.EnableWindow(FALSE);
+        _m_townList.enable(false);
         if (_m_aTownRef.empty())
-            _m_sameAsTownRadio.EnableWindow(FALSE);
+            _m_sameAsTownRadio.enable(false);
     }
-    return TRUE;
 }
 
 // Link the dwelling to the chosen town, relink it to another or unlink it,
 // and store the town types.
-void TRandomGeneratorAlignmentDlg::OnOK()
+void TRandomGeneratorAlignmentDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     if (_m_sameAsTown) {
-        const TMapObjectRef& townRef = _m_aTownRef[_m_townList.GetItemData(_m_townList.GetCurSel())];
+        const TMapObjectRef& townRef = _m_aTownRef[_m_townList.itemData(_m_townList.selected())];
         if (_m_pNewGenerator->getTownLinkID() == TLinkableObject::s_kNoLinkID) {
             _m_pNewMap->linkGeneratorToTown(TMapObjectRef(_m_bSecondLayer, _m_objectID), townRef);
         } else if (_m_pNewMap->getLinkableObjectRef(_m_pNewGenerator->getTownLinkID()) != townRef) {
@@ -527,105 +487,29 @@ void TRandomGeneratorAlignmentDlg::OnOK()
 void TRandomGeneratorAlignmentDlg::OnAlignmentRadio()
 {
     bool bWasSameAsTown = _m_sameAsTown != 0;
-    UpdateData(TRUE);
+    takeValues();
     if (_m_sameAsTown) {
         if (!bWasSameAsTown) {
-            for (u32 townType = 0; townType < kNumTownTypes; townType++) {
-                if (!_m_aAlignmentCheck[townType].GetCheck()) {
-                    _m_aAlignmentCheck[townType].SetCheck(BST_CHECKED);
+            for (i32 townType = 0; townType < kNumTownTypes; townType++) {
+                if (!_alignmentCheck(townType).check()) {
+                    _alignmentCheck(townType).setCheck(1);
                     _m_alignments.set(townType);
                 }
-                _m_aAlignmentCheck[townType].EnableWindow(FALSE);
+                _alignmentCheck(townType).enable(false);
             }
-            _m_townList.EnableWindow(TRUE);
-            _m_townList.SetCurSel(0);
+            _m_townList.enable();
+            _m_townList.select(0);
         }
     } else if (bWasSameAsTown) {
-        _m_townList.SetCurSel(-1);
-        _m_townList.EnableWindow(FALSE);
+        _m_townList.select(-1);
+        _m_townList.enable(false);
         for (i32 townType = 0; townType < kNumTownTypes; townType++)
-            _m_aAlignmentCheck[townType].EnableWindow(TRUE);
+            _alignmentCheck(townType).enable();
     }
 }
 
-// The random dwelling's child dialogs.
-struct TRandomGeneratorPropsDlg::_TDialogs {
-    std::auto_ptr<TRandomGeneratorOwnerDlg> m_pOwnerDlg;
-    std::auto_ptr<TRandomGeneratorLevelDlg> m_pLevelDlg;
-    std::auto_ptr<TRandomGeneratorAlignmentDlg> m_pAlignmentDlg;
-};
-
-BEGIN_MESSAGE_MAP(TRandomGeneratorPropsDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-TRandomGeneratorPropsDlg::TRandomGeneratorPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID)
-    : CDialog(TRandomGeneratorPropsDlg::IDD, pParent),
-      _m_pMap(pMap),
-      _m_pOldGenerator(NULL),
-      _m_bModified(false)
-{
-    _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
-    if (!_m_pNewMap.get())
-        throw TAllocationFailure();
-    const TGameMap* pOldMap = _m_pMap;
-    _m_pOldGenerator = dynamic_cast<const TRandomGenerator*>(
-        pOldMap->getLayer(bSecondLayer).getPObject(objID));
-    TRandomGenerator* pNewGenerator = dynamic_cast<TRandomGenerator*>(
-        _m_pNewMap->getPLayer(bSecondLayer)->getPObject(objID));
-    _m_pDialogs = std::auto_ptr<_TDialogs>(new _TDialogs);
-    if (!_m_pDialogs.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pOwnerDlg =
-        std::auto_ptr<TRandomGeneratorOwnerDlg>(new TRandomGeneratorOwnerDlg(_m_pOldGenerator, pNewGenerator));
-    if (!_m_pDialogs->m_pOwnerDlg.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pLevelDlg =
-        std::auto_ptr<TRandomGeneratorLevelDlg>(new TRandomGeneratorLevelDlg(_m_pOldGenerator, pNewGenerator));
-    if (!_m_pDialogs->m_pLevelDlg.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pAlignmentDlg = std::auto_ptr<TRandomGeneratorAlignmentDlg>(
-        new TRandomGeneratorAlignmentDlg(_m_pMap, _m_pNewMap.get(), bSecondLayer, objID));
-    if (!_m_pDialogs->m_pAlignmentDlg.get())
-        throw TAllocationFailure();
-}
-
-TRandomGeneratorPropsDlg::~TRandomGeneratorPropsDlg()
-{
-}
-
-int TRandomGeneratorPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1
-        || !_m_pDialogs->m_pOwnerDlg->Create(TRandomGeneratorOwnerDlg::IDD, this)
-        || !_m_pDialogs->m_pLevelDlg->Create(TRandomGeneratorLevelDlg::IDD, this)
-        || !_m_pDialogs->m_pAlignmentDlg->Create(TRandomGeneratorAlignmentDlg::IDD, this))
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-void TRandomGeneratorPropsDlg::OnDestroy()
-{
-    _m_pDialogs->m_pAlignmentDlg->DestroyWindow();
-    _m_pDialogs->m_pLevelDlg->DestroyWindow();
-    _m_pDialogs->m_pOwnerDlg->DestroyWindow();
-    CDialog::OnDestroy();
-}
-
-i32 TRandomGeneratorPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
-    if (_m_bModified)
-        *_m_pMap = *_m_pNewMap;
-    return result;
-}
-
-// Put each child dialog at the top left of its frame, after it in the z
-// order, and remove the frame.
+// Puts a panel at the top left of a frame, after it in the tab order, and
+// removes the frame.
 //
 //     +-------------------------------+
 //     | owner      (IDC_FRAME)        |
@@ -635,233 +519,168 @@ i32 TRandomGeneratorPropsDlg::DoModal()
 //     | [  OK  ] [Cancel] [ Help ]    |
 //     +-------------------------------+
 //
-// The other two dialogs do the same with two frames.
-BOOL TRandomGeneratorPropsDlg::OnInitDialog()
+// The other two dialogs have two frames.
+static void placePanel(dialogs::Dialog& panel, dialogs::Control& frame)
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    _m_bModified = false;
-    CDialog::OnInitDialog();
-    CRect rect;
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pOwnerDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    pFrame = GetDlgItem(IDC_SECOND_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pLevelDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    pFrame = GetDlgItem(IDC_THIRD_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pAlignmentDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    return TRUE;
+    panel.placeAt(frame);
+    frame.remove();
 }
 
-void TRandomGeneratorPropsDlg::OnOK()
-{
-    CDialog::OnOK();
-    _m_pDialogs->m_pOwnerDlg->OnOK();
-    _m_pDialogs->m_pLevelDlg->OnOK();
-    _m_pDialogs->m_pAlignmentDlg->OnOK();
-    _m_bModified = _m_bModified || _m_pDialogs->m_pOwnerDlg->wasModified() || _m_pDialogs->m_pLevelDlg->wasModified()
-                   || _m_pDialogs->m_pAlignmentDlg->wasModified();
-}
-
-// The randomly aligned dwelling's child dialogs.
-struct TRandomlyAlignedGeneratorPropsDlg::_TDialogs {
-    std::auto_ptr<TRandomGeneratorOwnerDlg> m_pOwnerDlg;
-    std::auto_ptr<TRandomGeneratorAlignmentDlg> m_pAlignmentDlg;
+// The random dwelling's panels.
+struct TRandomGeneratorPropsDlg::_TDialogs {
+    TRandomGeneratorOwnerDlg m_ownerDlg;
+    TRandomGeneratorLevelDlg m_levelDlg;
+    TRandomGeneratorAlignmentDlg m_alignmentDlg;
 };
 
-BEGIN_MESSAGE_MAP(TRandomlyAlignedGeneratorPropsDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-TRandomlyAlignedGeneratorPropsDlg::TRandomlyAlignedGeneratorPropsDlg(CWnd* pParent, TGameMap* pMap,
-                                                                     bool bSecondLayer, u32 objID)
-    : CDialog(TRandomlyAlignedGeneratorPropsDlg::IDD, pParent),
+TRandomGeneratorPropsDlg::TRandomGeneratorPropsDlg(TGameMap* pMap, bool bSecondLayer, u32 objID)
+    : Dialog(TRandomGeneratorPropsDlg::IDD),
       _m_pMap(pMap),
+      _m_newMap(*pMap),
       _m_pOldGenerator(NULL),
       _m_bModified(false)
 {
-    _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
-    if (!_m_pNewMap.get())
-        throw TAllocationFailure();
+    const TGameMap* pOldMap = _m_pMap;
+    _m_pOldGenerator = dynamic_cast<const TRandomGenerator*>(
+        pOldMap->getLayer(bSecondLayer).getPObject(objID));
+    TRandomGenerator* pNewGenerator = dynamic_cast<TRandomGenerator*>(
+        _m_newMap.getPLayer(bSecondLayer)->getPObject(objID));
+    _m_pDialogs.reset(new _TDialogs { { _m_pOldGenerator, pNewGenerator },
+                                      { _m_pOldGenerator, pNewGenerator },
+                                      { _m_pMap, &_m_newMap, bSecondLayer, objID } });
+}
+
+TRandomGeneratorPropsDlg::~TRandomGeneratorPropsDlg() = default;
+
+i32 TRandomGeneratorPropsDlg::run()
+{
+    i32 result = Dialog::run();
+    if (_m_bModified)
+        *_m_pMap = _m_newMap;
+    return result;
+}
+
+void TRandomGeneratorPropsDlg::onInit()
+{
+    _m_pDialogs->m_ownerDlg.create(*this);
+    _m_pDialogs->m_levelDlg.create(*this);
+    _m_pDialogs->m_alignmentDlg.create(*this);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    _m_bModified = false;
+    Dialog::onInit();
+    placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));
+    placePanel(_m_pDialogs->m_levelDlg, control(IDC_SECOND_FRAME));
+    placePanel(_m_pDialogs->m_alignmentDlg, control(IDC_THIRD_FRAME));
+}
+
+void TRandomGeneratorPropsDlg::onOK()
+{
+    Dialog::onOK();
+    _m_pDialogs->m_ownerDlg.onOK();
+    _m_pDialogs->m_levelDlg.onOK();
+    _m_pDialogs->m_alignmentDlg.onOK();
+    _m_bModified = _m_bModified || _m_pDialogs->m_ownerDlg.wasModified() || _m_pDialogs->m_levelDlg.wasModified()
+                   || _m_pDialogs->m_alignmentDlg.wasModified();
+}
+
+// The randomly aligned dwelling's panels.
+struct TRandomlyAlignedGeneratorPropsDlg::_TDialogs {
+    TRandomGeneratorOwnerDlg m_ownerDlg;
+    TRandomGeneratorAlignmentDlg m_alignmentDlg;
+};
+
+TRandomlyAlignedGeneratorPropsDlg::TRandomlyAlignedGeneratorPropsDlg(TGameMap* pMap, bool bSecondLayer, u32 objID)
+    : Dialog(TRandomlyAlignedGeneratorPropsDlg::IDD),
+      _m_pMap(pMap),
+      _m_newMap(*pMap),
+      _m_pOldGenerator(NULL),
+      _m_bModified(false)
+{
     const TGameMap* pOldMap = _m_pMap;
     _m_pOldGenerator = dynamic_cast<const TRandomlyAlignedGenerator*>(
         pOldMap->getLayer(bSecondLayer).getPObject(objID));
     TRandomlyAlignedGenerator* pNewGenerator = dynamic_cast<TRandomlyAlignedGenerator*>(
-        _m_pNewMap->getPLayer(bSecondLayer)->getPObject(objID));
-    _m_pDialogs = std::auto_ptr<_TDialogs>(new _TDialogs);
-    if (!_m_pDialogs.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pOwnerDlg =
-        std::auto_ptr<TRandomGeneratorOwnerDlg>(new TRandomGeneratorOwnerDlg(_m_pOldGenerator, pNewGenerator));
-    if (!_m_pDialogs->m_pOwnerDlg.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pAlignmentDlg = std::auto_ptr<TRandomGeneratorAlignmentDlg>(
-        new TRandomGeneratorAlignmentDlg(_m_pMap, _m_pNewMap.get(), bSecondLayer, objID));
-    if (!_m_pDialogs->m_pAlignmentDlg.get())
-        throw TAllocationFailure();
+        _m_newMap.getPLayer(bSecondLayer)->getPObject(objID));
+    _m_pDialogs.reset(new _TDialogs { { _m_pOldGenerator, pNewGenerator },
+                                      { _m_pMap, &_m_newMap, bSecondLayer, objID } });
 }
 
-TRandomlyAlignedGeneratorPropsDlg::~TRandomlyAlignedGeneratorPropsDlg()
-{
-}
+TRandomlyAlignedGeneratorPropsDlg::~TRandomlyAlignedGeneratorPropsDlg() = default;
 
-int TRandomlyAlignedGeneratorPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
+i32 TRandomlyAlignedGeneratorPropsDlg::run()
 {
-    if (CDialog::OnCreate(lpCreateStruct) == -1
-        || !_m_pDialogs->m_pOwnerDlg->Create(TRandomGeneratorOwnerDlg::IDD, this)
-        || !_m_pDialogs->m_pAlignmentDlg->Create(TRandomGeneratorAlignmentDlg::IDD, this))
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-void TRandomlyAlignedGeneratorPropsDlg::OnDestroy()
-{
-    _m_pDialogs->m_pAlignmentDlg->DestroyWindow();
-    _m_pDialogs->m_pOwnerDlg->DestroyWindow();
-    CDialog::OnDestroy();
-}
-
-i32 TRandomlyAlignedGeneratorPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (_m_bModified)
-        *_m_pMap = *_m_pNewMap;
+        *_m_pMap = _m_newMap;
     return result;
 }
 
-BOOL TRandomlyAlignedGeneratorPropsDlg::OnInitDialog()
+void TRandomlyAlignedGeneratorPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
+    _m_pDialogs->m_ownerDlg.create(*this);
+    _m_pDialogs->m_alignmentDlg.create(*this);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
     _m_bModified = false;
-    CDialog::OnInitDialog();
-    CRect rect;
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pOwnerDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    pFrame = GetDlgItem(IDC_SECOND_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pAlignmentDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    return TRUE;
+    Dialog::onInit();
+    placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));
+    placePanel(_m_pDialogs->m_alignmentDlg, control(IDC_SECOND_FRAME));
 }
 
-void TRandomlyAlignedGeneratorPropsDlg::OnOK()
+void TRandomlyAlignedGeneratorPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_pDialogs->m_pOwnerDlg->OnOK();
-    _m_pDialogs->m_pAlignmentDlg->OnOK();
-    _m_bModified = _m_bModified || _m_pDialogs->m_pOwnerDlg->wasModified()
-                   || _m_pDialogs->m_pAlignmentDlg->wasModified();
+    Dialog::onOK();
+    _m_pDialogs->m_ownerDlg.onOK();
+    _m_pDialogs->m_alignmentDlg.onOK();
+    _m_bModified = _m_bModified || _m_pDialogs->m_ownerDlg.wasModified()
+                   || _m_pDialogs->m_alignmentDlg.wasModified();
 }
 
-// The randomly leveled dwelling's child dialogs.
+// The randomly leveled dwelling's panels.
 struct TRandomlyLeveledGeneratorPropsDlg::_TDialogs {
-    std::auto_ptr<TRandomGeneratorOwnerDlg> m_pOwnerDlg;
-    std::auto_ptr<TRandomGeneratorLevelDlg> m_pLevelDlg;
+    TRandomGeneratorOwnerDlg m_ownerDlg;
+    TRandomGeneratorLevelDlg m_levelDlg;
 };
 
-BEGIN_MESSAGE_MAP(TRandomlyLeveledGeneratorPropsDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-TRandomlyLeveledGeneratorPropsDlg::TRandomlyLeveledGeneratorPropsDlg(CWnd* pParent,
-                                                                     TRandomlyLeveledGenerator* pGenerator)
-    : CDialog(TRandomlyLeveledGeneratorPropsDlg::IDD, pParent),
+TRandomlyLeveledGeneratorPropsDlg::TRandomlyLeveledGeneratorPropsDlg(TRandomlyLeveledGenerator* pGenerator)
+    : Dialog(TRandomlyLeveledGeneratorPropsDlg::IDD),
       _m_pGenerator(pGenerator),
-      _m_bModified(false)
-{
-    _m_pNewGenerator = std::auto_ptr<TRandomlyLeveledGenerator>(
-        dynamic_cast<TRandomlyLeveledGenerator*>(_m_pGenerator->clone().release()));
-    if (!_m_pNewGenerator.get())
-        throw TAllocationFailure();
-    _m_pDialogs = std::auto_ptr<_TDialogs>(new _TDialogs);
-    if (!_m_pDialogs.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pOwnerDlg = std::auto_ptr<TRandomGeneratorOwnerDlg>(
-        new TRandomGeneratorOwnerDlg(_m_pGenerator, _m_pNewGenerator.get()));
-    if (!_m_pDialogs->m_pOwnerDlg.get())
-        throw TAllocationFailure();
-    _m_pDialogs->m_pLevelDlg = std::auto_ptr<TRandomGeneratorLevelDlg>(
-        new TRandomGeneratorLevelDlg(_m_pGenerator, _m_pNewGenerator.get()));
-    if (!_m_pDialogs->m_pLevelDlg.get())
-        throw TAllocationFailure();
-}
-
-TRandomlyLeveledGeneratorPropsDlg::~TRandomlyLeveledGeneratorPropsDlg()
+      _m_pNewGenerator(dynamic_cast<TRandomlyLeveledGenerator*>(pGenerator->clone().release())),
+      _m_bModified(false),
+      _m_pDialogs(new _TDialogs { { pGenerator, _m_pNewGenerator.get() }, { pGenerator, _m_pNewGenerator.get() } })
 {
 }
 
-int TRandomlyLeveledGeneratorPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1
-        || !_m_pDialogs->m_pOwnerDlg->Create(TRandomGeneratorOwnerDlg::IDD, this)
-        || !_m_pDialogs->m_pLevelDlg->Create(TRandomGeneratorLevelDlg::IDD, this))
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pGenerator->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
+TRandomlyLeveledGeneratorPropsDlg::~TRandomlyLeveledGeneratorPropsDlg() = default;
 
-void TRandomlyLeveledGeneratorPropsDlg::OnDestroy()
+i32 TRandomlyLeveledGeneratorPropsDlg::run()
 {
-    _m_pDialogs->m_pLevelDlg->DestroyWindow();
-    _m_pDialogs->m_pOwnerDlg->DestroyWindow();
-    CDialog::OnDestroy();
-}
-
-i32 TRandomlyLeveledGeneratorPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (_m_bModified)
         *_m_pGenerator = *_m_pNewGenerator;
     return result;
 }
 
-BOOL TRandomlyLeveledGeneratorPropsDlg::OnInitDialog()
+void TRandomlyLeveledGeneratorPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
+    _m_pDialogs->m_ownerDlg.create(*this);
+    _m_pDialogs->m_levelDlg.create(*this);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pGenerator->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
     _m_bModified = false;
-    CDialog::OnInitDialog();
-    CRect rect;
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pOwnerDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    pFrame = GetDlgItem(IDC_SECOND_FRAME);
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pDialogs->m_pLevelDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    return TRUE;
+    Dialog::onInit();
+    placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));
+    placePanel(_m_pDialogs->m_levelDlg, control(IDC_SECOND_FRAME));
 }
 
-void TRandomlyLeveledGeneratorPropsDlg::OnOK()
+void TRandomlyLeveledGeneratorPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_pDialogs->m_pOwnerDlg->OnOK();
-    _m_pDialogs->m_pLevelDlg->OnOK();
-    _m_bModified = _m_bModified || _m_pDialogs->m_pOwnerDlg->wasModified() || _m_pDialogs->m_pLevelDlg->wasModified();
+    Dialog::onOK();
+    _m_pDialogs->m_ownerDlg.onOK();
+    _m_pDialogs->m_levelDlg.onOK();
+    _m_bModified = _m_bModified || _m_pDialogs->m_ownerDlg.wasModified() || _m_pDialogs->m_levelDlg.wasModified();
 }

@@ -60,7 +60,6 @@ rules from the map that started it.
 | OBJECTS, HEROES, OBJTMPLT, RAND_TRN, RMG | [Object masks, obstacle scores, zones and connections](generator.md) |
 | Editor text exports | [Translation files for maps and campaigns](editor-text.md) |
 | RC, BMP, DIB, ICO, CUR | [Windows resources and image files](windows-images.md) |
-| TGA, JPEG, TIFF | [Other image formats in the Victor library](windows-images.md#other-victor-readers) |
 
 ## Reading a layout
 
@@ -87,22 +86,6 @@ diagrams. The strings in the game can use a local Windows code page.
 Use the layout for the version in the file. Complete still writes
 the Shadow of Death map version, and a save carries several distinct
 version numbers.
-
-## Build inputs
-
-The two tab-separated files in `cmake/` describe the Windows resources
-and import libraries. Each has a heading line. Lines starting with `#`
-are comments.
-
-```text
-   vendor-imports.tsv     image  DLL  symbol  hint  imported
-   resource-formats.tsv   image  path  kind  entry  dimensions  DIB fields
-```
-
-[The input tool](../../tools/retail_inputs.py)
-uses [DLL imports](../../cmake/vendor-imports.tsv) to build import
-libraries and [image layouts](../../cmake/resource-formats.tsv) to
-size placeholder pictures. The tables contain no picture pixels.
 
 ## Scope and evidence
 

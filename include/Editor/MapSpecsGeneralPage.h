@@ -4,42 +4,43 @@
 #define HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameMap;
 
-class TMapSpecsGeneralPage : public CPropertyPage {
+class TMapSpecsGeneralPage : public dialogs::Page {
 public:
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxHeroLevel = 99 };
 
     TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, i32 specialTileFrequency);
-    virtual ~TMapSpecsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
+#if HOMM3_FIX_BUGS
+    bool isTwoLevel() const { return _m_bTwoLevel != 0; }
+#endif
 
     enum { IDD = IDD_MAP_SPECS_GENERAL };
-    CButton _m_roeRadio;
-    CSpinButtonCtrl _m_heroLevelSpin;
-    CEdit _m_heroLevelEdit;
-    CButton _m_limitHeroLevelCheck;
-    CEdit _m_descriptionEdit;
-    CEdit _m_nameEdit;
+    dialogs::Button& _m_roeRadio = get<dialogs::Button>(IDC_VERSION_ROE_RADIO);
+    dialogs::Spin& _m_heroLevelSpin = get<dialogs::Spin>(IDC_HERO_LEVEL_SPIN);
+    dialogs::Edit& _m_heroLevelEdit = get<dialogs::Edit>(IDC_HERO_LEVEL_EDIT);
+    dialogs::Button& _m_limitHeroLevelCheck = get<dialogs::Button>(IDC_LIMIT_HERO_LEVEL_CHECK);
+    dialogs::Edit& _m_descriptionEdit = get<dialogs::Edit>(IDC_MAP_DESCRIPTION_EDIT);
+    dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_MAP_NAME_EDIT);
     i32 _m_difficulty;
-    CString _m_description;
-    CString _m_name;
-    BOOL _m_bTwoLevel;
+    std::string _m_description;
+    std::string _m_name;
+    i32 _m_bTwoLevel;
     i32 _m_version;
-    CButton _m_abRadio;
+    dialogs::Button& _m_abRadio = get<dialogs::Button>(IDC_VERSION_AB_RADIO);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    virtual BOOL OnApply();
+    void onInit() override;
+    void onOK() override;
+    bool onApply() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnKillFocusHeroLevelEdit();
-    afx_msg void OnLimitHeroLevelCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnKillFocusHeroLevelEdit();
+    void OnLimitHeroLevelCheck();
 
 private:
     const TGameMap& _m_oldMap;

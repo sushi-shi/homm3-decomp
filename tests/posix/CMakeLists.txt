@@ -21,14 +21,14 @@ if(HOMM3_PLATFORM STREQUAL "Web")
       --python "${Python3_EXECUTABLE}"
       --replays "${CMAKE_CURRENT_SOURCE_DIR}/replay" --work "${CMAKE_CURRENT_BINARY_DIR}/browser"
       --languages "${HOMM3_LANGUAGES}" --reference "${HOMM3_WEB_REFERENCE}")
-  set_tests_properties(browser PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3600)
+  set_tests_properties(browser PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" RESOURCE_LOCK browser TIMEOUT 3600)
   return()
 endif()
 
 # Checks of the platform layer, with no game data.
 add_executable(homm3_platform_tests platform.cpp)
 target_include_directories(homm3_platform_tests PRIVATE
-  "${PROJECT_SOURCE_DIR}/vendor/victor-4.11" "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
+  "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_platform_tests PRIVATE Platform)
 homm3_port_cpp(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
@@ -167,8 +167,11 @@ add_test(NAME language_maps
           "--work=${CMAKE_CURRENT_BINARY_DIR}/language_maps")
 set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
-# The sizes and offsets of the game's records, as the Win32 C++17 build
-# checks them: saved games and maps depend on Visual C++'s layout.
+# The sizes and offsets of the game's records: saved games and maps depend
+# on Visual C++'s layout.
 add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp"
   "${PROJECT_SOURCE_DIR}/tests/record_layouts.cpp")
 homm3_game_cpp(homm3_engine_types)
+include("${PROJECT_SOURCE_DIR}/tests/editor/resources.cmake")
+
+include("${PROJECT_SOURCE_DIR}/tests/editor/campaign.cmake")

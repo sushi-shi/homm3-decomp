@@ -18,8 +18,8 @@ enum { noticePlain = 0, noticeError = 0x10, noticeTopmost = 0x40000 };
 void PLATFORM_CALL showNotice(WindowHandle owner, const char* text, const char* caption,
                               u32 style);
 
-// The window the player works in, to own an editor's notice. It is null in
-// the game.
+// The window that owns a notice of the resource manager. The game's notices
+// need none, so it is null.
 WindowHandle PLATFORM_CALL activeWindow();
 
 // The system's help program, over a game that may fill the screen.

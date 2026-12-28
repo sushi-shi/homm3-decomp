@@ -7360,12 +7360,21 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// Retail bug: on the save screen no saved game is selected while the typed
+// name belongs to none. Ctrl+Delete then asks about whatever lies in memory
+// before the list, often an empty name, and Yes crashes the game. In the name
+// field Delete alone only edits the name.
 void TSingleSelectionWindow::OnDeleteFile()
 {
     if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
         return;
+#if HOMM3_FIX_BUGS
+    // Typing a name that belongs to no saved game selects nothing.
+    if (currentMap == -1)
+        return;
+#endif
     char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
     sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);

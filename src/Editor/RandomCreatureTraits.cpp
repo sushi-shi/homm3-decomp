@@ -1,7 +1,6 @@
 // The map editor's random-creature names: fourteen {name, creatureType}
 // rows from crgenerc.txt, for the random creature ids -2 through -15 in
 // that order.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>

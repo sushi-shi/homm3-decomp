@@ -204,7 +204,7 @@ private:
 };
 
 // Why an object could not be created.
-class TCreateObjectFailure : public exception {
+class TCreateObjectFailure : public std::exception {
 };
 
 class TCreateObjFailureTooManyInstancesOfTypeOnMap : public TCreateObjectFailure {
@@ -253,7 +253,7 @@ class TCreateObjFailureHolyGrailAlreadyPlaced : public TCreateObjectFailure {
 };
 
 // Why an object could not be placed.
-class TPlaceObjectFailure : public exception {
+class TPlaceObjectFailure : public std::exception {
 };
 
 class TPlaceObjFailureTooManyInstancesOfTypeOnMap : public TPlaceObjectFailure {
@@ -324,7 +324,7 @@ public:
     };
 
     // importText's failure.
-    class TImportTextFailure : public exception {
+    class TImportTextFailure : public std::exception {
     };
 
     // The four map sizes: 36, 72, 108 and 144 tiles a side.

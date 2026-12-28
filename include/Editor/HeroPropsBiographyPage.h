@@ -8,11 +8,12 @@
 #include <string>
 
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class THero;
 
-class THeroPropsBiographyPage : public CPropertyPage {
+class THeroPropsBiographyPage : public dialogs::Page {
 public:
     THeroPropsBiographyPage(const THero* pOldHero, THero* pNewHero, EGameVersion mapVersion);
     virtual ~THeroPropsBiographyPage();
@@ -22,24 +23,22 @@ public:
     void setDefaultBiography(const std::string& biography);
 
     enum { IDD = IDD_HERO_PROPS_BIOGRAPHY };
-    CButton _m_customizeCheck;
-    CEdit _m_biographyEdit;
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOM_BIOGRAPHY_CHECK);
+    dialogs::Edit& _m_biographyEdit = get<dialogs::Edit>(IDC_BIOGRAPHY_EDIT);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCustomizeCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnCustomizeCheck();
 
 private:
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
-    CString _m_defaultBiography;
-    CString _m_customBiography;
+    std::string _m_defaultBiography;
+    std::string _m_customBiography;
     bool _m_bCustomBiography;
 };
 

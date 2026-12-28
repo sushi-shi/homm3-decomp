@@ -1,5 +1,4 @@
 // The resource type traits table, filled from restypes.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>

@@ -8,43 +8,41 @@
 
 #include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TMonster;
 
-class TMonsterPropsGeneralPage : public CPropertyPage {
+class TMonsterPropsGeneralPage : public dialogs::Page {
 public:
     TMonsterPropsGeneralPage(TMonster* pMonster, EGameVersion mapVersion);
-    virtual ~TMonsterPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
     u32 getQuantity() const { return _m_quantity; }
     i32 getDisposition() const { return _m_disposition; }
-    bool getBNeverFlees() const { return _m_bNeverFlees != FALSE; }
-    bool getBNeverGrows() const { return _m_bNeverGrows != FALSE; }
-    std::string getMessage() const { return std::string(_m_message); }
+    bool getBNeverFlees() const { return _m_bNeverFlees != 0; }
+    bool getBNeverGrows() const { return _m_bNeverGrows != 0; }
+    std::string getMessage() const { return _m_message; }
 
     enum { IDD = IDD_MONSTER_PROPS_GENERAL };
-    CSpinButtonCtrl _m_quantitySpin;
-    CEdit _m_quantityEdit;
-    CEdit _m_messageEdit;
-    CString _m_typeName;
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_QUANTITY_SPIN);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_QUANTITY_EDIT);
+    dialogs::Edit& _m_messageEdit = get<dialogs::Edit>(IDC_MESSAGE_EDIT);
+    std::string _m_typeName;
     i32 _m_disposition;
-    CString _m_message;
+    std::string _m_message;
     // 0 for a random quantity, 1 for a custom one.
     i32 _m_quantityChoice;
-    BOOL _m_bNeverFlees;
-    BOOL _m_bNeverGrows;
+    i32 _m_bNeverFlees;
+    i32 _m_bNeverGrows;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnKillFocusQuantityEdit();
-    afx_msg void OnRandomQtyRadio();
-    afx_msg void OnCustomQtyRadio();
-    DECLARE_MESSAGE_MAP()
+    void OnKillFocusQuantityEdit();
+    void OnRandomQtyRadio();
+    void OnCustomQtyRadio();
 
 private:
     TMonster* _m_pMonster;

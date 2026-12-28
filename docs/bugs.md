@@ -13,7 +13,8 @@ grep -rn "Retail bug:" src include
 ```
 
 The [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/blob/engine-complete-4.0/docs/optional-fixes.md)
-branch can fix some of them with a build option. A second page lists
+branch can fix some of them with a build option. This branch has the same
+option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A second page lists
 [bugs of the original that are still unfixed](unfixed-bugs.md).
 
 ## Heroes and the adventure map
@@ -218,14 +219,21 @@ branch can fix some of them with a build option. A second page lists
 - **Player handicaps are never saved.** The colors are written twice
   instead, and after loading nobody has a handicap.
   (`SGameSetupOptions::save`, [game.cpp](../src/Game/game.cpp))
+- **Ctrl+Delete on the save screen can crash the game.** It deletes the
+  selected game, but nothing is selected while the name you typed belongs to
+  no saved game. The game then asks about an empty or garbled name and
+  crashes if you say yes. (`OnDeleteFile`,
+  [singleselectionwindow.cpp](../src/Game/singleselectionwindow.cpp))
 
 ## Random maps
 
 - **The same seed can give different maps.** The color of the first border
   guard is never set, so it depends on what was in memory. If that is not a
-  color, the map has no border guards at all. (the
-  constructor of `type_random_map_generator`,
-  [rmg.cpp](../src/Editor/rmg.cpp))
+  color, the map has no border guards at all. On maps with water, the towns
+  allowed in the zones added for the water are never set either. They decide
+  whether one more random number is drawn, and that changes the rest of the
+  map. (the constructors of `type_random_map_generator` and `type_map_zone`,
+  `create_zones`, [rmg.cpp](../src/Editor/rmg.cpp))
 - **The map description names the wrong towns.** It uses the player's
   number instead of the town that was chosen. (`write_header`,
   [rmg.cpp](../src/Editor/rmg.cpp))
@@ -242,13 +250,98 @@ branch can fix some of them with a build option. A second page lists
 
 - **The campaign editor damages Restoration of Erathia campaigns.** It
   writes fields that it does not expect when it reads the file again.
-  (`saveCampaign`, [CampaignDoc.cpp](../src/CampaignEditor/CampaignDoc.cpp))
+  (`saveCampaign`, [CampaignFile.cpp](../src/CampaignEditor/CampaignFile.cpp))
+- **A scenario loses a starting bonus when its map is read again:** the bonus
+  for the hero that the map generates at the main town. (`setMap`,
+  [Campaign.cpp](../src/CampaignEditor/Campaign.cpp))
+- **The editor can freeze when you open a town's garrison page.** This happens
+  if you changed the visiting hero in the same window before. Everything since
+  the last save is lost. (`TTownPropsGarrisonPage`,
+  [TownPropsGarrisonPage.cpp](../src/Editor/TownPropsGarrisonPage.cpp))
+- **A map cannot be saved after its underground was deleted** if a main town or
+  a victory or loss condition was down there and you had looked at the page with
+  that setting before. The editor reads freed memory and crashes, or nothing
+  happens. A player who had everything underground stays a player of the map.
+  (`onOK`, [MapSpecsGeneralPage.cpp](../src/Editor/MapSpecsGeneralPage.cpp))
+- **The editor can crash after you undo the deletion of the underground.** The
+  map has its underground again, but the view of it stays empty, and painting
+  obstacles there crashes the editor. (`OnUpdate`,
+  [MapView.cpp](../src/Editor/MapView.cpp))
+- **Obstacles can be lost without a question.** The map does not count as
+  changed after you fill an area with obstacles. Close the editor right away,
+  and it does not ask whether to save. (`OnToolsObstaclesPlace`,
+  [MapView.cpp](../src/Editor/MapView.cpp))
+- **A recovered map can be lost without a question.** After a crash the map
+  editor offers to recover the map that it had saved by itself. That map does not
+  count as changed. Closing the editor asks nothing and deletes the only file that
+  has it. (`OnNewDocument`, [MapDoc.cpp](../src/Editor/MapDoc.cpp))
+- **Cancel does not always keep the open map or campaign.** If it has changes and
+  you open another file, both editors ask whether to save it. After Cancel they
+  ask again, and any answer but a second Cancel opens a new map or campaign. The
+  same happens if the file cannot be opened. (`_openDocument`, `OpenDocumentFile`,
+  [MapEditor.cpp](../src/Editor/MapEditor.cpp),
+  [CampaignEditor.cpp](../src/CampaignEditor/CampaignEditor.cpp))
+- **Another owner for a town or a hero undoes other settings of the map.**
+  Random dwellings that take the type of a random town are no longer linked to
+  it, and quests to defeat the hero are cleared. If you choose the old owner
+  again, the links and quests stay lost, and so does the main town.
+  (`setTownOwner`, `setHeroOwner`, [GameMap.cpp](../src/Editor/GameMap.cpp))
+- **Lord Haart comes back to maps of the expansions.** The Knight of the first
+  game becomes available if you look at the heroes in the map's specifications
+  and press OK. A player can then start with him or hire him. (`onOK`,
+  [MapSpecsAvailableHeroesPage.cpp](../src/Editor/MapSpecsAvailableHeroesPage.cpp))
+- **The quantity 0 for a monster or a resource undoes other changes.** It stands
+  for a random quantity. When you leave its field, a message, disposition or
+  check that you have just entered is gone. (`OnKillFocusQuantityEdit`,
+  [MonsterPropsGeneralPage.cpp](../src/Editor/MonsterPropsGeneralPage.cpp),
+  [ResourcePropsGeneralPage.cpp](../src/Editor/ResourcePropsGeneralPage.cpp))
 - **Changes to a hero's custom spells are lost** if you clear the
   "customize" box and tick it again. The artifacts page keeps them. (`OnCustomizeCheck`,
   [HeroPropsSpellsPage.cpp](../src/Editor/HeroPropsSpellsPage.cpp))
+- **OK accepts a hero with an empty custom army or a blank custom name** if
+  the hero was like that when you opened it. The same goes for a hero whom no
+  player may hire. (`onEnableOK`, [HeroPropsSheet.cpp](../src/Editor/HeroPropsSheet.cpp);
+  `onInit`, [HeroPrototypePropsGeneralPage.cpp](../src/Editor/HeroPrototypePropsGeneralPage.cpp))
+- **The editor shows another hero's experience** if you pick another hero and
+  then tick the "customize" box of the experience and clear it. (`OnCustomizeExperienceCheck`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
+- **The quantity 0 for a monster or a resource undoes other changes.** It stands
+  for a random quantity. When you leave its field, the message, the disposition
+  and the check boxes become what they were when the page came to the front.
+  (`OnKillFocusQuantityEdit`,
+  [MonsterPropsGeneralPage.cpp](../src/Editor/MonsterPropsGeneralPage.cpp),
+  [ResourcePropsGeneralPage.cpp](../src/Editor/ResourcePropsGeneralPage.cpp))
+- **Another owner for a town undoes other settings of the map.** Random
+  dwellings that take the type of a random town are no longer linked to it,
+  quests to defeat the town's visiting hero are cleared, and the old owner
+  loses the main town. All of that happens as soon as you choose another
+  player. If you choose the old one again and OK confirms some other change,
+  it is still lost. (`OnSelChangePlayerCombo`,
+  [TownPropsGeneralPage.cpp](../src/Editor/TownPropsGeneralPage.cpp))
+- **Lord Haart comes back to maps of the expansions.** The Knight of the first
+  game becomes available if you look at the heroes in the map's specifications
+  and press OK. A player can then start with him or hire him. If the same OK
+  makes a map of the first game one of an expansion, the heroes of the campaigns
+  become available too. (`onOK`,
+  [MapSpecsAvailableHeroesPage.cpp](../src/Editor/MapSpecsAvailableHeroesPage.cpp))
+- **A player stays without a town or a hero** if both were in the underground,
+  you delete that in the map's specifications, and the players' page was open
+  before. (`onOK`, [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A click on the gray "Computer" box** of a player changes nothing there, but
+  sets the behavior to random. (`OnComputerPlayableCheck`,
+  [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A new rumor cannot be edited or removed at once.** It is selected, but the
+  buttons stay gray until you click on a rumor. (`OnAddRumorButton`,
+  [MapSpecsRumorsPage.cpp](../src/Editor/MapSpecsRumorsPage.cpp))
+- **The map counts as changed after Cancel** in its specifications if you
+  changed a hero's properties there. The hero is as before. (`wasModified`,
+  [MapSpecsSheet.h](../include/Editor/MapSpecsSheet.h))
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))
+- **OK accepts a blank text of a quest** if it was blank when you opened the
+  properties of the seer's hut or quest guard. (`onInit`,
+  [QuestLocationPropsDlg.cpp](../src/Editor/QuestLocationPropsDlg.cpp))
 - **Town events mix up the Elementals of a Conflux.** What you enter for
   Water Elementals goes to the Air Elementals, and so on.
   (`kElementalGenerator1Traits`,
@@ -256,3 +349,22 @@ branch can fix some of them with a build option. A second page lists
 - **The Cage of Warlords and the Blood Obelisk have each other's name.**
   (`InitializeTownTypeTraitsTable`,
   [TownTypeTraits.cpp](../src/Editor/TownTypeTraits.cpp))
+- **A new rumor cannot be edited or removed at once.** It is selected, but the
+  buttons stay gray until you click on a rumor. (`OnAddRumorButton`,
+  [MapSpecsRumorsPage.cpp](../src/Editor/MapSpecsRumorsPage.cpp))
+- **A click on the gray "Computer" box** of a player changes nothing there, but
+  sets the behavior to random. (`OnComputerPlayableCheck`,
+  [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **The map counts as changed after Cancel** in its specifications if you
+  changed a hero's properties there. The hero is as before.
+  (`OnToolsMapSpecifications`, [MapView.cpp](../src/Editor/MapView.cpp))
+- **The editor shows another hero's experience** if you pick another hero and
+  then clear the "customize" box of the experience. It saves the right one.
+  (`OnCustomizeExperienceCheck`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
+- **Maps made with other programs** can have settings that the editor does not
+  offer. It freezes when you open the page with one, such as a patrol radius
+  over 10. OK also accepts a hero with a blank name or an army without
+  creatures, a hero whom nobody may hire and a quest with a blank text, if they
+  were like that before. (`onInit`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))

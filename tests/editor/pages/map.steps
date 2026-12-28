@@ -1,0 +1,26 @@
+# A look at a map of the installed game, some changes by the mouse and the keys,
+# and the map saved under another name.
+point 1100 45           # away from the map
+shot 1-new
+key Ctrl+O
+type Arrogance.h3m
+key Return
+shot 2-opened
+click 1068 408          # rough ground
+drag 610 570 660 640
+shot 3-painted
+click 632 82            # the towns, a tool that selects
+drag 417 742 577 614    # a wheel of fortune
+shot 4-moved
+key Ctrl+Return         # the map's specifications
+shot 5-specifications
+click 535 394           # expert
+click 600 518           # the name
+key Ctrl+A
+type A Page of the Browser
+shot 6-renamed
+click 707 728
+key Ctrl+S              # the installed map stays as it is
+type Page.h3m
+key Return
+shot 7-saved

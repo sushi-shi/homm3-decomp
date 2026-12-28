@@ -1,7 +1,7 @@
 # Optional engine fixes
 
 [`HOMM3_FIX_BUGS`](../CMakeLists.txt) enables the fixes below together
-for the game, both editors and their libraries. Its default is `OFF`.
+in everything this branch builds. Its default is `OFF`.
 
 In `nix develop` or with the [toolchains configured](../README.md#build-without-nix),
 use two build directories to compare the same trigger with fixes off and on.
@@ -13,11 +13,8 @@ cmake --build build/original
 cmake --build build/fixed
 ```
 
-For C++17, add `-DHOMM3_CXX17=ON` to both configure commands in fresh
-directories. To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and
-rebuild. The earlier per-fix flags no longer select any behavior.
-In Visual Studio, set [`Homm3FixBugs=1`](visual-studio.md#settings). For other
-direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
+To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and rebuild. The
+earlier per-fix flags no longer select any behavior.
 
 Use separate copies of the same save for a comparison. All peers should
 use the same setting because fixes can change game state and AI decisions.
@@ -109,20 +106,29 @@ or sent to a peer.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+| Delete with nothing selected | On the [save screen](../src/Game/singleselectionwindow.cpp), with a saved game in the list, type a name that belongs to none and press Ctrl+Delete. | Asks to delete a file with an empty or garbled name. Yes crashes. | Does nothing. A selected game is deleted as before. |
 
-## Map editor
+## Editors
+
+These are in the [map editor and the campaign editor](editors.md).
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
-| Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
-
-## Victor in the editors
-
-Clang always takes the corrected path. VC6 takes it with fixes enabled.
-
-| Fix | Trigger | Off in VC6 | On |
-| --- | --- | --- | --- |
-| TGA palettes | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
+| Obstacles | Save a map, paint an area with the obstacle tool and [fill it](../src/Editor/MapDoc.cpp). | The map does not count as changed, and closing it asks nothing. | The map counts as changed. |
+| Lord Haart | Open the [heroes' page](../src/Editor/MapSpecsAvailableHeroesPage.cpp) in the specifications of an expansion map and press OK. | Heroes who are not listed become available, such as Lord Haart, the Knight of the first game. | They stay as they were. |
+| Deleted underground | In a map where a player has everything underground, look at the players' page in the specifications, then [remove the underground](../src/Editor/MapSpecsSheet.cpp) there and press OK. | The player stays without a town or a hero. | Deletes the underground after the pages have stored their settings, so the player goes with it. |
+| Computer box | Choose a behavior for a player and [click the gray Computer box](../src/Editor/MapSpecsPlayerSpecsPage.cpp). | Sets the behavior to random. | Keeps it. |
+| New rumor | [Add the first rumor](../src/Editor/MapSpecsRumorsPage.cpp). | It is selected, but Edit and Remove stay gray. | Both work at once. |
+| Cancelled specifications | Change a hero's properties in the [specifications](../src/Editor/MapViewProperties.cpp), then press Cancel there. | The unchanged map counts as changed. | Nothing happens to the map. |
+| Town and hero owners | Give a random town with linked dwellings, or a hero whom a quest wants defeated, [another owner](../src/Editor/GameMap.cpp). | The dwellings lose their link and the quest is cleared. | Both stay. |
+| Old owner | Give a main town another owner, [choose the old one again](../src/Editor/TownPropsGeneralPage.cpp), change the name and press OK. | The player has no main town any more. | The player keeps the main town, settings and team. |
+| Quantity 0 | Type a message for a [monster](../src/Editor/MonsterPropsGeneralPage.cpp) or a [resource](../src/Editor/ResourcePropsGeneralPage.cpp), enter the quantity 0 and go to another field. | The message is gone, and so is a new disposition or check. | Only the quantity changes. |
+| Hero's experience | [Pick another hero](../src/Editor/HeroPropsGeneralPage.cpp) and clear Customize for the experience. | Shows the first hero's experience. | Shows that of the hero picked. |
+| Blank entries | Open a hero with a [blank custom name](../src/Editor/HeroPropsGeneralPage.cpp) or an [empty custom army](../src/Editor/HeroPropsCreaturesPage.cpp), a [hero whom no player may hire](../src/Editor/HeroPrototypePropsGeneralPage.cpp) or a [quest with a blank text](../src/Editor/QuestLocationPropsDlg.cpp). Only other programs make such maps. | OK accepts them, and for a hero it stays enabled afterwards whatever is entered. | OK is off until there is an entry, as for the name of a town. |
+| Generated hero's bonus | Give a scenario a starting bonus for the generated hero, then [read its map again](../src/CampaignEditor/Campaign.cpp) with Refresh. | Drops the bonus. | Keeps it as long as the map generates a hero for that player. |
+| Recovered map | Start the map editor after a crash, let it [recover the autosaved map](../src/Editor/MapDoc.cpp) and close it. | The map does not count as changed. The editor asks nothing and deletes the autosave file, the only one that has the map. | The map counts as changed. |
+| Cancel | Open another file while the [map](../src/Editor/MapEditor.cpp) or [campaign](../src/CampaignEditor/CampaignEditor.cpp) has changes, and press Cancel at the question whether to save them. | Asks again. Any answer but a second Cancel opens a new map or campaign, and Cancel takes the chosen file off the list of recent files. | Everything stays as it is. |
+| Files that do not open | Open a file that is gone, or that is no map or campaign. | Opens a new map or campaign. A file that is gone stays in the list of recent files. | The open one stays. A file that is gone leaves the list. |
 
 ## Always fixed here
 
@@ -133,9 +139,14 @@ mistakes in drawing are always corrected too and have
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
+| Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players in the map editor. | Saves unset memory as the town flags of the others. | Saves 0. |
+| Blank texts | Import a text file into the map editor in which [a name](../src/Editor/StringUtil.cpp) has only letters above 127, such as an e with a circumflex. | Looks them up in front of the runtime's character table, may take the name for blank and then refuses the file. | Only white space is blank. |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
 | Random map seeds | [Generate a random map](../src/Editor/rmg.cpp) with water or an underground twice from one seed. | Never sets the first border guard's color, nor the towns allowed in the water it adds. Leftover memory changes the map. | The first border guard has the first color and the added water allows no town. One seed gives one map. |
+| A town's garrison | In the map editor, [edit a town's visiting hero](../src/Editor/TownPropsGarrisonPage.cpp), then open the garrison page for the first time. | Reads the garrison from freed memory. | Reads that of the map as it was. |
+| Deleted underground | In the map editor, give a map a main town or a victory or loss condition underground, then [delete the underground](../src/Editor/MapSpecsSheet.cpp) with the same OK. Save the map. | Reads the freed town and crashes or does not save. | The main town and the conditions go with the underground. |
+| Restored underground | In the map editor, [undo](../src/Editor/MapView.cpp) the deletion of the underground, then look at it or paint obstacles there. | The view stays empty, and painting crashes the editor. | Shows the underground and paints as before. |
 | Biographies | [Trade](../src/Game/events.cpp) with a player whose hero has a biography from the map. | Sends an address in the sender's memory, which can crash the receiver. | Sends an empty biography. The receiver keeps its own copy. The size of the message is unchanged. |
 | Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
 | LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |

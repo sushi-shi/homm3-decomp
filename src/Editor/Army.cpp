@@ -2,7 +2,7 @@
 #include "gameversion.h"
 #include "mapformat.h"
 #include "Editor/Army.h"
-#include "RawStream.h"
+#include "Editor/RawStream.h"
 
 void TCreatureStack::setCreatureType(TCreatureType newCreatureType)
 {

@@ -14,8 +14,7 @@ TRuntimeError::TRuntimeError(const char* text)
 {
 }
 
-// Never called.
-// Callers pass a C string.
+// The game passes a C string and never calls this one.
 TRuntimeError::TRuntimeError(const std::string& text)
     : std::runtime_error(text)
 {

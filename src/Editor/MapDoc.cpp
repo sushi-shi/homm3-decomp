@@ -1,19 +1,17 @@
-// The map document: an MFC document that serializes the map through
-// CArchive's file, keeps a revision number with each map in its undo
-// queue, generates random maps and autosaves.
+// The map document: it opens and saves the map's file, keeps a revision
+// number with each map in its undo queue, generates random maps and
+// autosaves.
 //
 // The terrain, river and road operations are the random map generator's
 // (terrainplacement.h, lineplacement.h); the document adapts its map to
 // their map interfaces and reports what they change. The Tools menu's
 // repaint runs the terrain operation's editor-only repaint.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "Editor/MapDoc.h"
 #include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>
-#include <functional>
 #include <istream>
 #include <ostream>
 #include <set>
@@ -23,77 +21,19 @@
 #include "abstractfile.h"
 #include "gzinflatebuf.h"
 #include "progress_bar.h"
+#include "random_object_placer.h"
 #include "terrainplacement.h"
 #include "lineplacement.h"
-#include "Editor/Clamp.h"
-#include "Editor/FormattedString.h"
-#include "Editor/GUIGameObject.h"
-#include "Editor/MapEditorText.h"
-#include "Editor/MFCFileBuf.h"
-#include "Editor/NewMapDlg.h"
+#include "Platform/Clock.h"
+#include "Platform/Folder.h"
+#include "Editor/GameMapMask.h"
+#include "Editor/GameObject.h"
+#include "Editor/MapFile.h"
 #include "Editor/Options.h"
-#include "Editor/RawStream.h"
 #include "mapformat.h"
-#include "Editor/StringUtil.h"
-#include "Editor/resource.h"
 
 namespace {
 std::set<TMapDoc*> allMapDocs;
-
-// Ask for a file name with the common file dialog, filtering by the file
-// type the filter text names ("description\n.ext") and by all files. The
-// name offered is the given one with the type's extension: an extension of
-// up to three letters is replaced, otherwise the extension is appended.
-//
-//     filter text    "description\n.ext"
-//     dialog filter  "description|*.ext|All Files (*.*)|*.*||"
-//     "Map.h3m"   -> "Map.ext"
-//     "My.Maps"   -> "My.Maps.ext"
-bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
-{
-    CString filter;
-    CString defExt;
-    CString filterText(kTextFileFilterStr);
-    i32 i = filterText.ReverseFind('\n');
-    defExt = filterText.Right(filterText.GetLength() - i - 2);
-    filter = filterText.Left(i);
-    filter += "|*";
-    filter += filterText.Right(filterText.GetLength() - i - 1);
-    filter += "|";
-    TFormattedString allFilter(AFX_IDS_ALLFILTER);
-    filter += allFilter;
-    filter += "|*.*||";
-    CFileDialog dlg(bOpenFileDialog, defExt, NULL, flags, filter, NULL);
-    CString name(pszName);
-    i32 dot = name.ReverseFind('.');
-    if (dot != -1 && name.GetLength() - dot <= 4)
-        name.Delete(dot + 1, name.GetLength() - dot - 1);
-    else
-        name += '.';
-    name += defExt;
-    fileName = name;
-    TStringBuffer buffer(fileName, _MAX_PATH);
-    dlg.m_ofn.lpstrFile = buffer;
-    i32 response = dlg.DoModal();
-    return response == IDOK;
-}
-
-// The maps' object factory: the editor's GUI objects. Its one instance
-// installs itself as the factory every map creates its objects with.
-class TTheObjectFactory : public TGUIGameObjectFactory {
-public:
-    TTheObjectFactory();
-
-private:
-    static TTheObjectFactory s_theObjectFactory;
-};
-
-TTheObjectFactory TTheObjectFactory::s_theObjectFactory;
-
-TTheObjectFactory::TTheObjectFactory()
-{
-    TGameMap::setObjectFactory(this);
-}
 
 // The terrain of a map layer as the terrain operations' map, for the
 // repaint: it is pointed at a layer for each repaint and changes only the
@@ -389,6 +329,105 @@ void TRoadMap::_touch(const TTilePoint& loc)
         _m_bottomRight.y(loc.y() + 1);
 }
 
+// One layer of the map and the obstacle mask as the random object
+// placer's map: the placer reads the layer's objects and terrain and the
+// mask's tile states, and places and erases objects on the layer. New
+// objects have no owner.
+class TObstaclePlacerMap : public t_random_object_map {
+public:
+    TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer);
+
+    virtual bool getFirstObject(u32* pObjID);
+    virtual bool getNextObject(u32* pObjID);
+    virtual const TObjectType& getObjectType(u32 objID);
+    virtual TTilePoint getObjectLoc(u32 objID);
+    virtual i32 getTerrain(TTilePoint loc);
+    virtual bool isClear(TTilePoint loc);
+    virtual bool isObstacleArea(TTilePoint loc);
+    virtual void placeObject(const TObjectType& objType, TTilePoint loc);
+    virtual void eraseObject(u32 objID);
+
+private:
+    TGameMap* _m_pMap;
+    const TGameMapMask* _m_pMask;
+    bool _m_bSecondLayer;
+};
+
+TObstaclePlacerMap::TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer)
+    : t_random_object_map(pMap->getWidth(), pMap->getHeight()),
+      _m_pMap(pMap),
+      _m_pMask(pMask),
+      _m_bSecondLayer(bSecondLayer)
+{
+}
+
+bool TObstaclePlacerMap::getFirstObject(u32* pObjID)
+{
+    TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getFirstObjectID();
+    if (objID == TGameMap::TLayer::s_kInvalidObjID)
+        return false;
+    *pObjID = objID;
+    return true;
+}
+
+bool TObstaclePlacerMap::getNextObject(u32* pObjID)
+{
+    TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getNextObjectID(*pObjID);
+    if (objID == TGameMap::TLayer::s_kInvalidObjID)
+        return false;
+    *pObjID = objID;
+    return true;
+}
+
+const TObjectType& TObstaclePlacerMap::getObjectType(u32 objID)
+{
+    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObject(objID).getObjectType();
+}
+
+TTilePoint TObstaclePlacerMap::getObjectLoc(u32 objID)
+{
+    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObjectLoc(objID);
+}
+
+i32 TObstaclePlacerMap::getTerrain(TTilePoint loc)
+{
+    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getCell(loc).getTerrainType();
+}
+
+bool TObstaclePlacerMap::isClear(TTilePoint loc)
+{
+    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileClear;
+}
+
+bool TObstaclePlacerMap::isObstacleArea(TTilePoint loc)
+{
+    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileObstacle;
+}
+
+void TObstaclePlacerMap::placeObject(const TObjectType& objType, TTilePoint loc)
+{
+    std::auto_ptr<TGameObject> pObj = _m_pMap->createObject(objType, ePlayerNone);
+    _m_pMap->insertObject(_m_bSecondLayer, pObj, loc);
+}
+
+void TObstaclePlacerMap::eraseObject(u32 objID)
+{
+    _m_pMap->eraseObject(_m_bSecondLayer, objID);
+}
+
+// The random map generator's name for a map's version.
+type_release_version getGeneratorVersion(EGameVersion version)
+{
+    switch (version) {
+    case GAME_VERSION_ROE:
+        return RMG_MAP_RESTORATION_OF_ERATHIA;
+    case GAME_VERSION_AB:
+        return RMG_MAP_ARMAGEDDONS_BLADE;
+    default:
+        return RMG_MAP_SHADOW_OF_DEATH;
+    }
+}
+
 // A stream buffer as the random map generator's output file.
 class TStreamBufFile : public TAbstractFile {
 public:
@@ -411,93 +450,6 @@ u32 TStreamBufFile::write(const void* data, u32 size)
     return _m_pStreamBuf->sputn(static_cast<const char*>(data), size);
 }
 
-// The modeless dialog that shows the random map generator's progress.
-class TMapGenerationProgressDlg : public CDialog, public type_progress_bar {
-public:
-    enum { IDD = IDD_MAP_GENERATION_PROGRESS };
-
-    TMapGenerationProgressDlg(CWnd* pParent);
-
-    virtual void set_max_value(i32 totalSteps);
-    virtual void increment(i32 amount);
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnDestroy();
-    DECLARE_MESSAGE_MAP()
-
-private:
-    bool _m_bInitialized;
-    CProgressCtrl _m_progressCtrl;
-};
-
-BEGIN_MESSAGE_MAP(TMapGenerationProgressDlg, CDialog)
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-// Create the dialog, centre it over its parent's client area (or the
-// screen) and show it at once.
-TMapGenerationProgressDlg::TMapGenerationProgressDlg(CWnd* pParent)
-    : type_progress_bar(1),
-      _m_bInitialized(false)
-{
-    if (!Create(IDD, pParent))
-        throw TRuntimeError();
-    SetWindowText(kMapGenerationProgressCaptionStr);
-    CRect rect;
-    if (pParent != NULL) {
-        pParent->GetClientRect(&rect);
-        pParent->ClientToScreen(&rect);
-    } else {
-        CSize screenSize(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
-        rect = CRect(CPoint(0, 0), screenSize);
-    }
-    CSize size = rect.Size();
-    CRect dlgRect;
-    GetWindowRect(&dlgRect);
-    CSize dlgSize = dlgRect.Size();
-    dlgRect = CRect(CPoint(rect.left + (size.cx - dlgSize.cx) / 2, rect.top + (size.cy - dlgSize.cy) / 2), dlgSize);
-    MoveWindow(&dlgRect);
-    ShowWindow(SW_SHOW);
-    UpdateWindow();
-}
-
-void TMapGenerationProgressDlg::set_max_value(i32 totalSteps)
-{
-    type_progress_bar::set_max_value(totalSteps);
-    if (_m_bInitialized)
-        _m_progressCtrl.SetRange32(0, totalSteps);
-}
-
-// Advance the bar, kept between 0 and the step count.
-void TMapGenerationProgressDlg::increment(i32 amount)
-{
-    m_done = ::clamp<i32>(0, m_done + amount, m_steps);
-    if (_m_bInitialized)
-        _m_progressCtrl.SetPos(m_done);
-}
-
-void TMapGenerationProgressDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_GENERATION_PROGRESS, _m_progressCtrl);
-}
-
-BOOL TMapGenerationProgressDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_GENERATING_MAP_STATIC)->SetWindowText(kGeneratingMapStr);
-    CDialog::OnInitDialog();
-    _m_progressCtrl.SetRange32(0, m_steps);
-    _m_progressCtrl.SetPos(m_done);
-    _m_bInitialized = true;
-    return TRUE;
-}
-
-void TMapGenerationProgressDlg::OnDestroy()
-{
-    _m_bInitialized = false;
-    CDialog::OnDestroy();
-}
 }  // namespace
 
 TMapDoc::TNewMapParams::TNewMapParams(const TNewMapParams& other)
@@ -511,28 +463,6 @@ TMapDoc::TNewMapParams::TNewMapParams(const TNewMapParams& other)
             throw TAllocationFailure();
     }
 }
-
-IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
-
-class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
-    DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
-
-public:
-    TMapDocInvalidFileVersion(i32 version, i32 expectedVersion)
-        : _m_version(version),
-          _m_expectedVersion(expectedVersion)
-    {
-    }
-
-    i32 getVersion() const { return _m_version; }
-    i32 getExpectedVersion() const { return _m_expectedVersion; }
-
-private:
-    i32 _m_version;
-    i32 _m_expectedVersion;
-};
-
-IMPLEMENT_DYNAMIC(TMapDocInvalidFileVersion, TMapDocLoadFailure)
 
 // The terrain placement operation on one map layer: the operation paints
 // through the document's map and reports the changed cells in an update.
@@ -586,7 +516,7 @@ void TMapDoc::_TTerrainPlacementOp::_reset()
 }
 
 // Destroying the operation finishes the painting (it repairs the edges of
-// the last terrain), so the views get one last update.
+// the last terrain), so the view gets one last update.
 TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
 {
     delete _m_pOp.release();
@@ -598,7 +528,7 @@ TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
     }
 }
 
-// Paint a rectangle and send the views the cells that changed.
+// Paint a rectangle and send the view the cells that changed.
 void TMapDoc::_TTerrainPlacementOp::operator()(u32 left, u32 top,
                                                u32 width, u32 height)
 {
@@ -825,15 +755,6 @@ void TMapDoc::_TRoadEraseOp::operator()(u32 left, u32 top, u32 width,
 const TMapDoc::TNewMapParams TMapDoc::s_kDefaultNewMapParams(
     GAME_VERSION_SOD, TGameMap::TSize(MAP_SIZE_MEDIUM), true, std::auto_ptr<TMapDoc::TRandomMapParams>());
 
-IMPLEMENT_DYNCREATE(TMapDoc, CDocument)
-
-BEGIN_MESSAGE_MAP(TMapDoc, CDocument)
-    ON_COMMAND(ID_FILE_EXPORT_TEXT, OnFileExportText)
-    ON_COMMAND(ID_FILE_IMPORT_TEXT, OnFileImportText)
-    ON_COMMAND(ID_FILE_BATCH_CONVERT, OnFileBatchConvert)
-    ON_COMMAND(ID_TOOLS_REPAINT_MAP, OnToolsRepaintMap)
-END_MESSAGE_MAP()
-
 // The autosave interval in minutes (0: no autosave), and how often painted
 // terrain uses its special tiles (0 to 8).
 u32 TMapDoc::_s_autosaveInterval = 0;
@@ -842,7 +763,8 @@ u32 TMapDoc::_s_specialTileFrequency = SOptions::kDefaultSpecialTileFrequency;
 // Let every open document autosave if its time has come.
 void TMapDoc::autosaveAll()
 {
-    std::for_each(allMapDocs.begin(), allMapDocs.end(), std::mem_fun(&TMapDoc::_autosave));
+    for (std::set<TMapDoc*>::iterator ppDoc = allMapDocs.begin(); ppDoc != allMapDocs.end(); ++ppDoc)
+        (*ppDoc)->_autosave();
 }
 
 void TMapDoc::setAutosaveInterval(u32 interval)
@@ -856,64 +778,16 @@ void TMapDoc::setSpecialTileFrequency(u32 newFrequency)
     _s_specialTileFrequency = newFrequency;
 }
 
-namespace {
-// The autosave file: "autosave" with the document type's extension, in
-// the temporary directory (the current directory when there is none).
-CString getAutosavePathName(CDocTemplate* pTemplate)
-{
-    CString ext;
-    pTemplate->GetDocString(ext, CDocTemplate::filterExt);
-    CString systemTempDirectory;
-    DWORD length = GetTempPath(_MAX_PATH, systemTempDirectory.GetBuffer(_MAX_PATH));
-    systemTempDirectory.ReleaseBuffer();
-    if (length == 0)
-        return CString("autosave") + ext;
-    return systemTempDirectory + CString("autosave") + ext;
-}
-
-// The name of the mutex an editor holds while it owns the autosave file:
-// the file's path in lower case, with forward slashes, and " mutex".
-CString getAutosaveMutexName(const CString& pathName)
-{
-    CString name = pathName + " mutex";
-    name.Replace('\\', '/');
-    name.MakeLower();
-    return name;
-}
-}  // namespace
-
-// Wait for the autosave mutex or for the document to close; the document
-// owns the autosave file while the thread holds the mutex, which it does
-// until the document closes. Only one document at a time, in any editor,
-// owns the autosave file.
-UINT TMapDoc::_autosaveThreadProc(LPVOID pParam)
-{
-    TMapDoc* pDoc = static_cast<TMapDoc*>(pParam);
-    CSyncObject* apObjects[2] = { &pDoc->_m_autosaveMutex, &pDoc->_m_closeEvent };
-    CMultiLock lock(apObjects, 2, FALSE);
-    DWORD result = lock.Lock(INFINITE, FALSE, 0);
-    if (result != WAIT_OBJECT_0 + 1) {
-        pDoc->_m_bOwnsAutosave = true;
-        pDoc->_m_closeEvent.Lock(INFINITE);
-        pDoc->_m_bOwnsAutosave = false;
-    }
-    return 0;
-}
-
-// Only for MFC's dynamic creation.
-TMapDoc::TMapDoc()
-{
-}
-
-// Start the autosave thread and list the document for autosaveAll. The
-// document starts with no map and nothing saved in the undo queue.
-TMapDoc::TMapDoc(CDocTemplate* pTemplate)
-    : _m_pMap(NULL),
+// List the document for autosaveAll. The document starts with no map and
+// nothing saved in the undo queue.
+TMapDoc::TMapDoc(const std::string& autosavePathName)
+    : _m_pView(NULL),
+      _m_bModified(false),
+      _m_pMap(NULL),
       _m_revision(0),
       _m_lastRevision(0),
       _m_currentIndex(0),
       _m_savedIndex(s_kMaxUndoQueueSize),
-      _m_bPromptForNewMapParams(false),
       _m_newMapParams(s_kDefaultNewMapParams),
       _m_bOfferAutosave(true),
       _m_bCreatingMap(false),
@@ -924,68 +798,48 @@ TMapDoc::TMapDoc(CDocTemplate* pTemplate)
       _m_pRoadEraseOp(NULL),
       _m_bEraseUnderground(false),
       _m_bOwnsAutosave(false),
-      _m_autosavePathName(getAutosavePathName(pTemplate)),
-      _m_autosaveMutex(FALSE, getAutosaveMutexName(_m_autosavePathName)),
-      _m_autosaveThread(_autosaveThreadProc, NULL),
-      _m_closeEvent(FALSE, TRUE),
-      _m_lastSaveTime(GetTickCount())
+      _m_autosavePathName(autosavePathName),
+      _m_lastSaveTime(platform::milliseconds())
 {
-    _m_autosaveThread.m_pThreadParams = this;
-    _m_autosaveThread.m_bAutoDelete = FALSE;
-    if (!_m_autosaveThread.CreateThread())
-        throw TRuntimeError();
     allMapDocs.insert(this);
 }
 
-// Delete the autosave file if this document owns it, then end the
-// autosave thread, which lets the mutex go.
+// The document was closed in good order.
 TMapDoc::~TMapDoc()
 {
-    assert(_m_pMap == NULL);
-    assert(_m_pTerrainPlacementOp == NULL);
-    assert(_m_pRiverPlacementOp == NULL);
-    assert(_m_pRiverEraseOp == NULL);
-    assert(_m_pRoadPlacementOp == NULL);
-    assert(_m_pRoadEraseOp == NULL);
+    DeleteContents();
     allMapDocs.erase(this);
-    if (_m_bOwnsAutosave) {
-        try {
-            CFile::Remove(_m_autosavePathName);
-        } catch (CFileException* e) {
-            e->Delete();
-        }
-    }
-    _m_closeEvent.SetEvent();
-    WaitForSingleObject(_m_autosaveThread.m_hThread, INFINITE);
+    deleteAutosave();
 }
 
-// A document offers once. Otherwise the new map is a random map when one
-// was asked for and could be made, else an empty map of all water, with
-// all rock underground. The painting operations' updates are held back
-// while the map is made.
-BOOL TMapDoc::OnNewDocument()
+void TMapDoc::deleteAutosave()
 {
-    if (_m_bOfferAutosave) {
-        _m_bOfferAutosave = false;
-        if (_m_bOwnsAutosave) {
-            WIN32_FIND_DATA findData;
-            HANDLE hFind = FindFirstFile(_m_autosavePathName, &findData);
-            if (hFind != INVALID_HANDLE_VALUE) {
-                FindClose(hFind);
-                if (AfxMessageBox(kRecoverAutosavedMapStr, MB_YESNO | MB_ICONQUESTION) == IDYES)
-                    return OnOpenDocument(_m_autosavePathName);
-            }
-        }
-    }
-    CWaitCursor waitCursor;
-    if (!CDocument::OnNewDocument())
-        return FALSE;
+    if (_m_bOwnsAutosave && platform::fileExists(_m_autosavePathName.c_str()))
+        platform::deleteFile(_m_autosavePathName.c_str());
+}
+
+// A document offers once.
+bool TMapDoc::offerAutosave()
+{
+    bool bOffer = _m_bOfferAutosave && _m_bOwnsAutosave && platform::fileExists(_m_autosavePathName.c_str());
+    _m_bOfferAutosave = false;
+    return bOffer;
+}
+
+// The new map is a random map when one was asked for and could be made,
+// else an empty map of all water, with all rock underground. The painting
+// operations' updates are held back while the map is made.
+bool TMapDoc::OnNewDocument(type_progress_bar* pProgressBar)
+{
+    DeleteContents();
+    _m_pathName.erase();
+    SetModifiedFlag(false);
     _m_bCreatingMap = true;
-    _m_lastSaveTime = GetTickCount();
-    if (_m_newMapParams.m_pRandomMapParams.get() == NULL || !_generateRandomMap()) {
+    _m_lastSaveTime = platform::milliseconds();
+    bool bRandomMap = isNewMapRandom();
+    bool bGenerated = bRandomMap && _generateRandomMap(pProgressBar);
+    if (!bGenerated) {
         _m_pMap = new TGameMap(this, _m_newMapParams.m_version, _m_newMapParams.m_size, _m_newMapParams.m_bTwoLayer);
-        if (_m_pMap == NULL)
-            throw TAllocationFailure();
         _m_revision = 0;
         _m_lastRevision = 1;
         {
@@ -999,7 +853,7 @@ BOOL TMapDoc::OnNewDocument()
     }
     _m_newMapParams = s_kDefaultNewMapParams;
     _m_bCreatingMap = false;
-    return TRUE;
+    return bGenerated == bRandomMap;
 }
 
 // The random map parameters are copied, so both sides keep their own.
@@ -1013,44 +867,7 @@ TMapDoc::TNewMapParams& TMapDoc::TNewMapParams::operator=(const TNewMapParams& o
     return *this;
 }
 
-// A map file is one gzip stream:
-//
-//     long   format version: 14 Restoration of Erathia, 21 Armageddon's
-//            Blade, 28 Shadow of Death (akMapFileVersion)
-//     ...    the map
-//
-// A file that cannot be read throws TMapDocLoadFailure, one of an unknown
-// version TMapDocInvalidFileVersion.
-void TMapDoc::Serialize(CArchive& ar)
-{
-    assert(_m_pTerrainPlacementOp == NULL);
-    assert(_m_pRiverPlacementOp == NULL);
-    assert(_m_pRiverEraseOp == NULL);
-    assert(_m_pRoadPlacementOp == NULL);
-    assert(_m_pRoadEraseOp == NULL);
-    TMFCFileBuf buf(ar.GetFile());
-    if (ar.IsStoring()) {
-        TGzDeflateBuf deflateBuf(&buf);
-        TRawOStream stream(&deflateBuf);
-        i32 version = akMapFileVersion[_m_pMap->getVersion()];
-        stream << version;
-        _m_pMap->save(&deflateBuf);
-    } else {
-        assert(_m_pMap == NULL);
-        try {
-            TGzInflateBuf inflateBuf(&buf);
-            _m_pMap = _readMap(&inflateBuf).release();
-        } catch (const exception&) {
-            throw new TMapDocLoadFailure;
-        }
-        if (_m_pMap == NULL)
-            throw TAllocationFailure();
-        _m_revision = 0;
-        _m_lastRevision = 1;
-    }
-}
-
-// Tell the views the map is going, delete it and empty the undo queue.
+// Tell the view the map is going, delete it and empty the undo queue.
 void TMapDoc::DeleteContents()
 {
     assert(_m_pTerrainPlacementOp == NULL);
@@ -1061,35 +878,60 @@ void TMapDoc::DeleteContents()
     if (_m_pMap != NULL) {
         TNotification notification;
         notification.m_type = TNotification::eClear;
-        UpdateAllViews(NULL, (LPARAM)&notification);
+        _updateView(&notification);
         delete _m_pMap;
         _m_pMap = NULL;
     }
     _m_undoQueue.clear();
     _m_currentIndex = 0;
     _m_savedIndex = s_kMaxUndoQueueSize;
-    CDocument::DeleteContents();
 }
 
-BOOL TMapDoc::OnOpenDocument(LPCTSTR lpszPathName)
+// Retail bug: The open map goes before the file has turned out to be a map.
+void TMapDoc::OnOpenDocument(const std::string& pathName)
+{
+    std::string data = readFile(pathName);
+#if !HOMM3_FIX_BUGS
+    DeleteContents();
+    _m_pathName.erase();
+    SetModifiedFlag(false);
+#endif
+    std::auto_ptr<TGameMap> pMap = unpackMap(this, data);
+    DeleteContents();
+    _m_pMap = pMap.release();
+    _m_revision = 0;
+    _m_lastRevision = 1;
+    _m_pathName = pathName;
+    SetModifiedFlag(false);
+    _m_lastSaveTime = platform::milliseconds();
+}
+
+// The recovered map has no name yet, like a new one.
+//
+// Retail bug: It does not count as modified, although only the autosave file
+// has it. The editor closes it without the question whether to save it, and
+// deletes that file.
+void TMapDoc::recoverAutosave()
+{
+    OnOpenDocument(_m_autosavePathName);
+    _m_pathName.erase();
+#if HOMM3_FIX_BUGS
+    SetModifiedFlag(true);
+#endif
+}
+
+void TMapDoc::OnSaveDocument(const std::string& pathName)
 {
     assert(_m_pTerrainPlacementOp == NULL);
     assert(_m_pRiverPlacementOp == NULL);
     assert(_m_pRiverEraseOp == NULL);
     assert(_m_pRoadPlacementOp == NULL);
     assert(_m_pRoadEraseOp == NULL);
-    if (!CDocument::OnOpenDocument(lpszPathName))
-        return FALSE;
-    _m_lastSaveTime = GetTickCount();
-    return TRUE;
-}
-
-BOOL TMapDoc::OnSaveDocument(LPCTSTR lpszPathName)
-{
-    if (!CDocument::OnSaveDocument(lpszPathName))
-        return FALSE;
-    _m_lastSaveTime = GetTickCount();
-    return TRUE;
+    saveMap(*_m_pMap, pathName);
+    _m_pathName = pathName;
+    SetModifiedFlag(false);
+    _m_lastSaveTime = platform::milliseconds();
+    deleteAutosave();
 }
 
 // Swap the map with the newest one undo can restore. The document is
@@ -1111,15 +953,15 @@ void TMapDoc::undo()
     std::swap(_m_revision, _m_undoQueue[_m_currentIndex].first);
     if (!IsModified()) {
         _m_savedIndex = _m_currentIndex;
-        SetModifiedFlag(TRUE);
+        SetModifiedFlag(true);
     } else if (_m_savedIndex == _m_currentIndex) {
         _m_savedIndex = s_kMaxUndoQueueSize;
-        SetModifiedFlag(FALSE);
+        SetModifiedFlag(false);
     }
     TNotification notification;
     notification.m_type = TNotification::eUndo;
     notification.m_revision = _m_revision;
-    UpdateAllViews(NULL, (LPARAM)&notification);
+    _updateView(&notification);
 }
 
 // Swap the map with the oldest one redo can restore, as undo does.
@@ -1137,21 +979,21 @@ void TMapDoc::redo()
     std::swap(_m_revision, _m_undoQueue[_m_currentIndex].first);
     if (!IsModified()) {
         _m_savedIndex = _m_currentIndex;
-        SetModifiedFlag(TRUE);
+        SetModifiedFlag(true);
     } else if (_m_savedIndex == _m_currentIndex) {
         _m_savedIndex = s_kMaxUndoQueueSize;
-        SetModifiedFlag(FALSE);
+        SetModifiedFlag(false);
     }
     ++_m_currentIndex;
     TNotification notification;
     notification.m_type = TNotification::eRedo;
     notification.m_revision = _m_revision;
-    UpdateAllViews(NULL, (LPARAM)&notification);
+    _updateView(&notification);
 }
 
 // Keep a copy of the map, with its revision, where undo finds it, and give
 // the map a new revision. The maps redo could have restored are dropped
-// first, then the oldest map when the queue is full; the views hear of
+// first, then the oldest map when the queue is full; the view hears of
 // each map dropped.
 //
 //     the undo queue, oldest first, at most 32 maps
@@ -1180,7 +1022,7 @@ void TMapDoc::backupMap()
         TNotification notification;
         notification.m_type = TNotification::eDiscardBackup;
         notification.m_revision = (_m_undoQueue.end() - 1)->first;
-        UpdateAllViews(NULL, (LPARAM)&notification);
+        _updateView(&notification);
         _m_undoQueue.pop_back();
         if (_m_savedIndex >= _m_undoQueue.size())
             _m_savedIndex = s_kMaxUndoQueueSize;
@@ -1189,7 +1031,7 @@ void TMapDoc::backupMap()
         TNotification notification;
         notification.m_type = TNotification::eDiscardBackup;
         notification.m_revision = _m_undoQueue.begin()->first;
-        UpdateAllViews(NULL, (LPARAM)&notification);
+        _updateView(&notification);
         _m_undoQueue.pop_front();
         --_m_currentIndex;
         if (_m_savedIndex == 0)
@@ -1205,10 +1047,10 @@ void TMapDoc::backupMap()
     TNotification notification;
     notification.m_type = TNotification::eBackup;
     notification.m_revision = _m_revision;
-    UpdateAllViews(NULL, (LPARAM)&notification);
+    _updateView(&notification);
 }
 
-// The object operations change the map and send the views the cells the
+// The object operations change the map and send the view the cells the
 // object covers.
 TMapLayerObjectID TMapDoc::placeObject(bool bSecondLayer, std::auto_ptr<TGameObject> pObj, const TTilePoint& loc)
 {
@@ -1430,7 +1272,31 @@ void TMapDoc::eraseRoad(u32 x, u32 y)
     (*_m_pRoadEraseOp)(x, y, 1, 1);
 }
 
-// The map reports each object it removes; the views hear of it.
+// Fill the painted areas with obstacles: back the map up for undo and run
+// the random map generator's decoration pass, at the map's version, over
+// each layer with painted tiles, replacing the objects that lie wholly in
+// the area. The caller repaints the map.
+//
+// Retail bug: The document does not count as modified. A map that was just
+// saved can be closed without the question whether to save the obstacles.
+void TMapDoc::placeObstacles(const TGameMapMask& mask)
+{
+    assert(_m_pMap != NULL);
+    backupMap();
+    type_release_version mapVersion = getGeneratorVersion(_m_pMap->getVersion());
+    for (u32 layerNum = 0; layerNum < (_m_pMap->isTwoLayer() ? 2 : 1); layerNum++) {
+        bool bSecondLayer = layerNum != 0;
+        if (mask.hasTiles(bSecondLayer)) {
+            TObstaclePlacerMap placerMap(_m_pMap, &mask, bSecondLayer);
+            place_random_objects(placerMap, true, NULL, mapVersion);
+        }
+    }
+#if HOMM3_FIX_BUGS
+    SetModifiedFlag(true);
+#endif
+}
+
+// The map reports each object it removes; the view hears of it.
 void TMapDoc::onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID)
 {
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
@@ -1440,59 +1306,21 @@ void TMapDoc::onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID)
     TNotification notification;
     notification.m_type = TNotification::eObjectRemoved;
     notification.m_pObjectRemovedParams = &params;
-    UpdateAllViews(NULL, (LPARAM)&notification);
-}
-
-// Read the file's format version, find the game version it belongs to and
-// load the map; a version the editor does not know throws
-// TMapDocInvalidFileVersion.
-std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
-{
-    TRawIStream stream(pStreamBuf);
-    i32 fileVersion;
-    stream >> fileVersion;
-    u32 version;
-    bool found = false;
-    for (version = GAME_VERSION_ROE; version < kNumGameVersions; version++) {
-        if (fileVersion == akMapFileVersion[version]) {
-            found = true;
-            break;
-        }
-    }
-    // The error message names the newest supported map format.
-    if (!found)
-        throw new TMapDocInvalidFileVersion(fileVersion, MAP_FORMAT_SHADOW_OF_DEATH);
-    std::auto_ptr<TGameMap> pMap(new TGameMap(this, EGameVersion(version), pStreamBuf, fileVersion));
-    if (pMap.get() == NULL)
-        throw TAllocationFailure();
-    return pMap;
+    _updateView(&notification);
 }
 
 // Generate a random map of the new map's version, size and levels into a
-// gzip stream in memory, with the progress dialog up, then read it back
-// as a map file. The deflater and the dialog close before the data is
-// read. When the generator fails the editor says so and the caller makes
-// an empty map instead.
-bool TMapDoc::_generateRandomMap()
+// gzip stream in memory, which moves the progress bar on, then read it back
+// as a map file. The deflater closes before the data is read. When the
+// generator fails the caller makes an empty map instead.
+bool TMapDoc::_generateRandomMap(type_progress_bar* pProgressBar)
 {
     const TRandomMapParams* pParams = _m_newMapParams.m_pRandomMapParams.get();
     std::string mapData;
     type_map_generator request(TGameMap::getDimension(_m_newMapParams.m_size),
                                TGameMap::getDimension(_m_newMapParams.m_size),
                                _m_newMapParams.m_bTwoLayer ? 2 : 1);
-    switch (_m_newMapParams.m_version) {
-    case GAME_VERSION_ROE:
-        request.m_mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
-        break;
-    case GAME_VERSION_AB:
-        request.m_mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
-        break;
-    case GAME_VERSION_SOD:
-        request.m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
-        break;
-    case kNumGameVersions:
-        break;
-    }
+    request.m_mapVersion = getGeneratorVersion(_m_newMapParams.m_version);
     i32 humanTeamCount = pParams->m_humanTeamCount;
     i32 humanPlayerCount = pParams->m_humanPlayerCount;
     request.m_humanTeamCount = humanTeamCount;
@@ -1511,22 +1339,17 @@ bool TMapDoc::_generateRandomMap()
         {
             TGzDeflateBuf deflateBuf(&buf);
             TStreamBufFile file(&deflateBuf);
-            TMapGenerationProgressDlg dlg(AfxGetMainWnd());
-            result = request.make_map(&file, &dlg);
+            result = request.make_map(&file, pProgressBar);
         }
-        if (result != RANDOM_MAP_OK) {
-            AfxMessageBox(kUnableToGenerateRandomMapStr);
+        if (result != RANDOM_MAP_OK)
             return false;
-        }
         mapData = buf.str();
     }
     {
-        std::stringbuf buf(mapData, std::ios_base::in);
-        TGzInflateBuf inflateBuf(&buf);
-        _m_pMap = _readMap(&inflateBuf).release();
+        _m_pMap = unpackMap(this, mapData).release();
         _m_revision = 0;
         _m_lastRevision = 1;
-        SetModifiedFlag(TRUE);
+        SetModifiedFlag(true);
     }
     return true;
 }
@@ -1553,137 +1376,70 @@ void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y,
         _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
-// Mark the document modified and send the views a rectangle of changed
+// Mark the document modified and send the view a rectangle of changed
 // cells.
 void TMapDoc::_sendUpdate(bool bSecondLayer, u32 left, u32 top, u32 width,
                           u32 height)
 {
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
-    SetModifiedFlag(TRUE);
-    CPoint topLeft(left, top);
-    CSize size(width, height);
-    TUpdateParams params(CRect(topLeft, size), bSecondLayer);
+    SetModifiedFlag(true);
+    TUpdateParams params(TTileExtent(TTilePoint(left, top), TTilePoint(width, height)), bSecondLayer);
     TNotification notification;
     notification.m_type = TNotification::eUpdate;
     notification.m_pUpdateParams = &params;
-    UpdateAllViews(NULL, (LPARAM)&notification);
+    _updateView(&notification);
 }
 
-// Save the document to the autosave file once the autosave interval (in
-// minutes) has passed and no terrain, river or road operation is under
-// way, keeping its modified flag. The save time moves on by whole
-// intervals, also when another document owns the autosave file; a
-// missing directory is created first.
-i32 TMapDoc::_autosave()
+// Save the map to the autosave file once the autosave interval (in minutes)
+// has passed and no terrain, river or road operation is under way. The
+// save time moves on by whole intervals, also when another document owns
+// the autosave file, and the document stays modified.
+void TMapDoc::_autosave()
 {
-    if (_s_autosaveInterval > 0 && _m_pTerrainPlacementOp == NULL && _m_pRiverPlacementOp == NULL
-        && _m_pRiverEraseOp == NULL && _m_pRoadPlacementOp == NULL && _m_pRoadEraseOp == NULL) {
-        DWORD time = GetTickCount();
-        DWORD interval = _s_autosaveInterval * 60000;
-        DWORD elapsed = time - _m_lastSaveTime;
+    if (_s_autosaveInterval > 0 && _m_pMap != NULL && _m_pTerrainPlacementOp == NULL
+        && _m_pRiverPlacementOp == NULL && _m_pRiverEraseOp == NULL && _m_pRoadPlacementOp == NULL
+        && _m_pRoadEraseOp == NULL) {
+        u32 time = platform::milliseconds();
+        u32 interval = _s_autosaveInterval * 60000;
+        u32 elapsed = time - _m_lastSaveTime;
         if (elapsed >= interval) {
             _m_lastSaveTime += elapsed - elapsed % interval;
-            if (_m_bOwnsAutosave) {
-                i32 i = _m_autosavePathName.ReverseFind('\\');
-                if (i != -1) {
-                    bool bDirectory;
-                    {
-                        CString directory = _m_autosavePathName.Left(i);
-                        WIN32_FIND_DATA findData;
-                        HANDLE hFind = FindFirstFile(directory, &findData);
-                        if (hFind != INVALID_HANDLE_VALUE) {
-                            FindClose(hFind);
-                            bDirectory = (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-                        } else {
-                            bDirectory = CreateDirectory(directory, NULL) != FALSE;
-                        }
-                    }
-                    if (!bDirectory)
-                        return 0;
-                }
-                BOOL bModified = IsModified();
-                CDocument::OnSaveDocument(_m_autosavePathName);
-                SetModifiedFlag(bModified);
-            }
+            if (_m_bOwnsAutosave)
+                saveMap(*_m_pMap, _m_autosavePathName);
         }
     }
-    return 0;
 }
 
-// An unknown file version and an unreadable map get the editor's own
-// messages; any other failure MFC's.
-void TMapDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL bSaving, UINT nIDPDefault)
+// Write the map's text form. Its lines end as Windows ends them, for the
+// translators' editors and for the original editor.
+void TMapDoc::exportText(const std::string& pathName) const
 {
-    CString message;
-    if (e->IsKindOf(RUNTIME_CLASS(TMapDocInvalidFileVersion))) {
-        TMapDocInvalidFileVersion* pFailure = static_cast<TMapDocInvalidFileVersion*>(e);
-        message.Format(kInvalidMapVersionFmtStr, pFailure->getVersion(), pFailure->getExpectedVersion());
-    } else if (e->IsKindOf(RUNTIME_CLASS(TMapDocLoadFailure))) {
-        message = kInvalidMapFileStr;
-    } else {
-        CDocument::ReportSaveLoadException(lpszPathName, e, bSaving, nIDPDefault);
-        return;
+    std::ostringstream stream;
+    _m_pMap->exportText(&stream);
+    const std::string text = stream.str();
+    std::string data;
+    for (std::string::const_iterator pChar = text.begin(); pChar != text.end(); ++pChar) {
+        if (*pChar == '\n')
+            data += '\r';
+        data += *pChar;
     }
-    AfxMessageBox(message, MB_ICONEXCLAMATION);
-}
-
-// Write the map's text form to a file the user chooses.
-void TMapDoc::OnFileExportText()
-{
-    CString pathName;
-    if (!promptForFileName(m_strTitle, FALSE, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST,
-                           pathName))
-        return;
-    CFileException fe;
-    CStdioFile file;
-    if (!file.Open(pathName, CFile::modeCreate | CFile::modeWrite | CFile::typeText, &fe)) {
-        CDocument::ReportSaveLoadException(pathName, &fe, TRUE, AFX_IDP_INVALID_FILENAME);
-        return;
-    }
-    TMFCFileBuf buf(&file);
-    std::ostream stream(&buf);
-    try {
-        _m_pMap->exportText(&stream);
-    } catch (CException* e) {
-        CDocument::ReportSaveLoadException(pathName, e, TRUE, AFX_IDP_FAILED_TO_SAVE_DOC);
-        e->Delete();
-    }
+    writeFile(pathName, data);
 }
 
 // Read a text form into a copy of the map, so a failed import leaves the
 // map as it was; a good one is backed up for undo and replaces the map.
-void TMapDoc::OnFileImportText()
+void TMapDoc::importText(const std::string& pathName)
 {
-    CString pathName;
-    if (!promptForFileName(m_strTitle, TRUE, OFN_HIDEREADONLY | OFN_NOCHANGEDIR | OFN_FILEMUSTEXIST, pathName))
-        return;
-    CFileException fe;
-    CStdioFile file;
-    if (!file.Open(pathName, CFile::modeRead | CFile::typeText, &fe)) {
-        CDocument::ReportSaveLoadException(pathName, &fe, FALSE, AFX_IDP_FAILED_TO_OPEN_DOC);
-        return;
-    }
-    TMFCFileBuf buf(&file);
-    std::istream stream(&buf);
+    std::string text = readFile(pathName);
+    std::string::size_type pos = 0;
+    while ((pos = text.find("\r\n", pos)) != std::string::npos)
+        text.erase(pos, 1);
+    std::istringstream stream(text);
     TGameMap map(*_m_pMap);
-    try {
-        map.importText(&stream);
-    } catch (const TGameMap::TImportTextFailure&) {
-        CString message;
-        message.Format(kUnableToImportTextFmtStr, (LPCTSTR)pathName);
-        AfxMessageBox(message, MB_ICONSTOP);
-        return;
-    } catch (CException* e) {
-        CDocument::ReportSaveLoadException(pathName, e, FALSE, AFX_IDP_FAILED_TO_OPEN_DOC);
-        e->Delete();
-        return;
-    }
+    map.importText(&stream);
     backupMap();
     *_m_pMap = map;
-    SetModifiedFlag(TRUE);
-    CString message;
-    message.Format(kTextImportedSuccessfullyFmtStr, (LPCTSTR)pathName);
-    AfxMessageBox(message);
+    SetModifiedFlag(true);
 }
 
 // Reroll the full tiles of both levels, with undo.
@@ -1694,32 +1450,6 @@ void TMapDoc::OnToolsRepaintMap()
     repaintOp(_m_pMap, false, _s_specialTileFrequency);
     if (_m_pMap->isTwoLayer())
         repaintOp(_m_pMap, true, _s_specialTileFrequency);
-    SetModifiedFlag();
-    UpdateAllViews(NULL);
-}
-
-// After the usual prompt to save, a new document asks for the new map's
-// version, size and levels when the application wants it to (File New);
-// cancelling that cancels the new document.
-BOOL TMapDoc::SaveModified()
-{
-    bool bPrompt = _m_bPromptForNewMapParams;
-    _m_bPromptForNewMapParams = false;
-    if (!CDocument::SaveModified())
-        return FALSE;
-    if (bPrompt) {
-        CWnd* pMainWnd = AfxGetMainWnd();
-        TNewMapDlg dlg(pMainWnd, s_kDefaultNewMapParams);
-        if (dlg.DoModal() != IDOK)
-            return FALSE;
-        setNewMapParams(dlg.getParams());
-        if (pMainWnd != NULL)
-            pMainWnd->UpdateWindow();
-    }
-    return TRUE;
-}
-
-// The Batch Convert command does nothing.
-void TMapDoc::OnFileBatchConvert()
-{
+    SetModifiedFlag(true);
+    _updateView(NULL);
 }

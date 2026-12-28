@@ -29,8 +29,8 @@ add_library(Platform STATIC
   Video.cpp
   Window.cpp
   ${HOMM3_PLATFORM_SOURCES})
-target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include" include
-  PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3" "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")
+target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
+  PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(Platform PUBLIC ${HOMM3_PLATFORM_LIBRARIES} zlib)
 homm3_port_cpp(Platform)
 
@@ -38,3 +38,8 @@ homm3_port_cpp(Platform)
 add_library(PosixMain OBJECT Posix/Main.cpp)
 target_link_libraries(PosixMain PRIVATE Platform)
 homm3_port_cpp(PosixMain)
+
+# The same for an editor and its EditorMain.
+add_library(PosixEditorMain OBJECT Posix/EditorMain.cpp)
+target_link_libraries(PosixEditorMain PRIVATE Platform)
+homm3_port_cpp(PosixEditorMain)

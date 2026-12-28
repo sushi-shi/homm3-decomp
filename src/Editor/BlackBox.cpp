@@ -3,7 +3,6 @@
 // its treasure part and contents from map version 6 (before it a box held
 // one artifact), artifacts as shorts from map version 21, and writes them
 // as shorts from Armageddon's Blade on.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

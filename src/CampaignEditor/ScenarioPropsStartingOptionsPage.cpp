@@ -1,9 +1,8 @@
 // The starting options page of the scenario properties sheet. Each option
-// type has a modeless child dialog over the page's frame: a list of up to
-// three bonuses for one player, of up to three crossover choices, or of up
-// to three starting hero choices, each edited in its own modal dialog. The
-// page writes the shown dialog's options into the scenario when it is left.
-#include "CampaignEditor/stdafx.h"
+// type has a panel in the page's frame: a list of up to three bonuses for
+// one player, of up to three crossover choices, or of up to three starting
+// hero choices, each edited in a dialog of its own. The page writes the
+// shown panel's options into the scenario when it is left.
 #include "CampaignEditor/common.h"
 
 #include <vector>
@@ -13,7 +12,7 @@
 #include "artifact.h"
 #include "artifact_type.h"
 #include "sskilltraits.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/GameResource.h"
 #include "CampaignEditor/Hero.h"
 #include "Editor/Player.h"
@@ -31,43 +30,41 @@ class TGetScenarioStartingBonusNameFunc : private TScenarioStartingBonus::TVisit
 public:
     TGetScenarioStartingBonusNameFunc(const TScenario& scenario, i32 player);
 
-    CString operator()(const TScenarioStartingBonus& bonus);
+    string operator()(const TScenarioStartingBonus& bonus);
 
 private:
-    virtual void visit(const TScenarioBonusSpell& bonus);
-    virtual void visit(const TScenarioBonusCreature& bonus);
-    virtual void visit(const TScenarioBonusBuilding& bonus);
-    virtual void visit(const TScenarioBonusArtifact& bonus);
-    virtual void visit(const TScenarioBonusSpellScroll& bonus);
-    virtual void visit(const TScenarioBonusPrimarySkill& bonus);
-    virtual void visit(const TScenarioBonusSecondarySkill& bonus);
-    virtual void visit(const TScenarioBonusResource& bonus);
+    void visit(const TScenarioBonusSpell& bonus) override;
+    void visit(const TScenarioBonusCreature& bonus) override;
+    void visit(const TScenarioBonusBuilding& bonus) override;
+    void visit(const TScenarioBonusArtifact& bonus) override;
+    void visit(const TScenarioBonusSpellScroll& bonus) override;
+    void visit(const TScenarioBonusPrimarySkill& bonus) override;
+    void visit(const TScenarioBonusSecondarySkill& bonus) override;
+    void visit(const TScenarioBonusResource& bonus) override;
 
-    const char* _getHeroName(const TScenarioHeroBonus& bonus) const;
+    string _getHeroName(const TScenarioHeroBonus& bonus) const;
     // The player whose bonuses these are (hero names, main town buildings).
     const TCampaignScenarioMap::TPlayerInfo& _getPlayer() const { return _m_scenario.getMap()->getPlayer(_m_player); }
 
     const TScenario& _m_scenario;
     i32 _m_player;
-    CString _m_name;
+    string _m_name;
 };
 
-// One option type's controls: a modeless child dialog of the page.
-class TScenarioStartingOptionsTypeDlg : public CDialog {
+// One option type's controls: a panel of the page.
+class TScenarioStartingOptionsTypeDlg : public dialogs::Dialog {
 public:
-    virtual BOOL create(CWnd* pParent) = 0;
-    // The page becomes active: offer what the scenario's map allows.
+    using Dialog::Dialog;
+
+    // The page comes to the front: offer what the scenario's map allows.
     virtual void prepare() = 0;
     // The page is left: forget the options and the map.
     virtual void clear() = 0;
-    virtual void hide();
-    virtual void show();
+    // Another type takes the frame: forget the options.
+    virtual void hide() { show(false); }
     virtual std::auto_ptr<TScenarioStartingOptions> getOptions() const = 0;
     // Whether the scenario can have options of the type.
     virtual bool isAvailable() const { return true; }
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX) {}
 };
 
 // Bonuses one player chooses from.
@@ -77,26 +74,23 @@ public:
 
     void setOptions(const TScenarioOptionsBonus& options);
 
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual void prepare();
-    virtual void clear();
-    virtual void hide();
-    virtual std::auto_ptr<TScenarioStartingOptions> getOptions() const;
+    void prepare() override;
+    void clear() override;
+    void hide() override;
+    std::auto_ptr<TScenarioStartingOptions> getOptions() const override;
 
     enum { IDD = IDD_STARTING_OPTIONS_BONUS };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnEnable(BOOL bEnable);
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnSelChangePlayerCombo();
-    afx_msg void OnSelChangeBonusList();
-    afx_msg void OnDblClkBonusList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onEnable(bool bEnable) override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnSelChangePlayerCombo();
+    void OnSelChangeBonusList();
+    void OnDblClkBonusList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     void _addBonus(std::auto_ptr<TScenarioStartingBonus> pBonus);
@@ -107,11 +101,11 @@ private:
     i32 _m_campaignVersion;
     i32 _m_player;
     std::vector<TStartingBonusPtr> _m_bonuses;
-    CComboBox _m_playerCombo;
-    CListBox _m_bonusList;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
+    dialogs::Combo& _m_playerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
+    dialogs::List& _m_bonusList = get<dialogs::List>(IDC_BONUS_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_DELETE_BUTTON);
 };
 
 // Earlier scenarios a player's heroes come from.
@@ -121,26 +115,22 @@ public:
 
     void setOptions(const TScenarioOptionsCrossoverScenario& options);
 
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual void prepare();
-    virtual void clear();
-    virtual void hide();
-    virtual std::auto_ptr<TScenarioStartingOptions> getOptions() const;
-    virtual bool isAvailable() const;
+    void prepare() override;
+    void clear() override;
+    void hide() override;
+    std::auto_ptr<TScenarioStartingOptions> getOptions() const override;
+    bool isAvailable() const override;
 
     enum { IDD = IDD_STARTING_OPTIONS_CROSSOVER_SCENARIO };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnEnable(BOOL bEnable);
-    afx_msg void OnSelChangeChoiceList();
-    afx_msg void OnDblClkChoiceList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnSelChangeChoiceList();
+    void OnDblClkChoiceList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     void _insertChoice(i32 index, const TScenarioOptionsCrossoverScenario::TChoice& choice);
@@ -156,10 +146,10 @@ private:
     std::vector<bool> _m_abScenarioAvailable;
     u32 _m_numScenariosAvailable;
     std::vector<TScenarioOptionsCrossoverScenario::TChoice> _m_choices;
-    CListBox _m_choiceList;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
+    dialogs::List& _m_choiceList = get<dialogs::List>(IDC_CROSSOVER_SCENARIO_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_DELETE_BUTTON);
 };
 
 // Heroes a player starts with.
@@ -169,26 +159,23 @@ public:
 
     void setOptions(const TScenarioOptionsStartingHero& options);
 
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual void prepare();
-    virtual void clear();
-    virtual void hide();
-    virtual std::auto_ptr<TScenarioStartingOptions> getOptions() const;
-    virtual bool isAvailable() const;
+    void prepare() override;
+    void clear() override;
+    void hide() override;
+    std::auto_ptr<TScenarioStartingOptions> getOptions() const override;
+    bool isAvailable() const override;
 
     enum { IDD = IDD_STARTING_OPTIONS_STARTING_HERO };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnEnable(BOOL bEnable);
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnSelChangeChoiceList();
-    afx_msg void OnDblClkChoiceList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onEnable(bool bEnable) override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnSelChangeChoiceList();
+    void OnDblClkChoiceList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     void _insertChoice(i32 index, const TScenarioOptionsStartingHero::TChoice& choice);
@@ -200,14 +187,14 @@ private:
     // still free.
     TEditStartingHeroOptionDlg::THeroMask _m_heroesAvailable;
     bool _m_bRandomHeroAvailable;
-    CListBox _m_choiceList;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
+    dialogs::List& _m_choiceList = get<dialogs::List>(IDC_STARTING_HERO_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_DELETE_BUTTON);
 };
 }
 
-// The type dialogs, in radio order.
+// The panels, in radio order.
 struct TScenarioPropsStartingOptionsPage::_TTypeDlgs {
     _TTypeDlgs(const TCampaign& campaign, i32 scenario, i32 campaignVersion);
 
@@ -217,166 +204,139 @@ struct TScenarioPropsStartingOptionsPage::_TTypeDlgs {
     TScenarioStartingOptionsTypeDlg* m_apDlg[kNumTypes];
 };
 
+static const i32 akTypeRadioIDs[TScenarioPropsStartingOptionsPage::kNumTypes] = {
+    IDC_BONUS_OPTIONS_RADIO, IDC_CROSSOVER_OPTIONS_RADIO, IDC_STARTING_HERO_OPTIONS_RADIO
+};
+
 TGetScenarioStartingBonusNameFunc::TGetScenarioStartingBonusNameFunc(const TScenario& scenario, i32 player)
     : _m_scenario(scenario), _m_player(player)
 {
 }
 
-CString TGetScenarioStartingBonusNameFunc::operator()(const TScenarioStartingBonus& bonus)
+string TGetScenarioStartingBonusNameFunc::operator()(const TScenarioStartingBonus& bonus)
 {
     bonus.accept(*this);
-    CString name(_m_name);
-    _m_name = CString();
-    return name;
+    return _m_name;
 }
 
-const char* TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus& bonus) const
+string TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus& bonus) const
 {
     i32 hero = bonus.getHero();
     if (hero == kMostPowerfulHero)
         return kMostPowerfulHeroStr;
     if (hero == kGeneratedHero)
         return kGeneratedHeroStr;
-    return _getPlayer().getHeroes().find(hero)->second.c_str();
+    // A hero whom the player does not have can only be in a file of another
+    // program.
+    const map<i32, string>::const_iterator it = _getPlayer().getHeroes().find(hero);
+    return it != _getPlayer().getHeroes().end() ? it->second : _m_scenario.getMap()->getHeroName(hero);
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
 {
-    _m_name.Format(kGiveBonusToFormatStr,
-                   static_cast<const char*>(TFormattedString(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name)),
-                   _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
+                                  TFormattedStdString(kBonusSpellFmtStr, akSpellTraits[bonus.getSpell()].m_name).c_str(),
+                                  _getHeroName(bonus).c_str());
 }
 
-// Retail bug: the range test admits creature 150, one past the last of the
-// 150 rows of akCreatureTypeTraits. A campaign file whose creature bonus
-// names creature 150 (the bonus dialog offers only 0..144) makes the list
-// take the name from the data after the table, which holds no string, and
-// formatting the label reads through it.
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonus)
 {
-    i32 creature = bonus.getStack().getCreatureType();
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[bonus.getStack().getCreatureType()];
     u32 quantity = bonus.getStack().getQuantity();
-    _m_name.Format(kGiveBonusToFormatStr,
-                   static_cast<const char*>(TFormattedString(
-                       "%d %s", quantity,
-                       creature >= 0 && creature <= kNumCreatureAndSiegeWeaponTypes
-                           ? (quantity == 1 ? akCreatureTypeTraits[creature].m_name
-                                            : akCreatureTypeTraits[creature].m_plural_name)
-                           : "")),
-                   _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
+                                  TFormattedStdString("%d %s", quantity,
+                                                      quantity == 1 ? traits.m_name : traits.m_plural_name).c_str(),
+                                  _getHeroName(bonus).c_str());
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusBuilding& bonus)
 {
-    i32 townType = _getPlayer().m_mainTownType;
-    _m_name.Format(kBuildingBonusFmtStr, akTownTypeTraits[townType].m_akBuildingTraits[bonus.getBuilding()].m_pName);
+    // Only in a file of another program can the town lack the building.
+    i32 townType = _getPlayer().getMainTownType();
+    const char* pName = townType != eTownNeutral
+        ? akTownTypeTraits[townType].m_akBuildingTraits[bonus.getBuilding()].m_pName : NULL;
+    _m_name = TFormattedStdString(kBuildingBonusFmtStr, pName != NULL ? pName : "");
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusArtifact& bonus)
 {
-    _m_name.Format(kGiveBonusToFormatStr, akArtifactTraits[bonus.getArtifact()].m_name, _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr, akArtifactTraits[bonus.getArtifact()].m_name,
+                                  _getHeroName(bonus).c_str());
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& bonus)
 {
-    _m_name.Format(kGiveBonusToFormatStr,
-                   static_cast<const char*>(TFormattedString("%s %s", akSpellTraits[bonus.getSpell()].m_name,
-                                                             akArtifactTraits[eArtifactSpellScroll].m_name)),
-                   _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
+                                  TFormattedStdString("%s %s", akSpellTraits[bonus.getSpell()].m_name,
+                                                      akArtifactTraits[eArtifactSpellScroll].m_name).c_str(),
+                                  _getHeroName(bonus).c_str());
 }
 
-// The skills the bonus raises, from the first one with a nonzero amount.
+// The skills the bonus raises: "+2 Attack, +1 Knowledge".
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& bonus)
 {
-    CString skills;
-    u32 skill = 0;
-    u32 firstQuantity;
-    while (true) {
-        firstQuantity = bonus.getSkills()[skill];
-        if (firstQuantity > 0)
-            break;
-        ++skill;
-    }
-    skills = TFormattedString("+%d %s", firstQuantity, akHeroPrimarySkillTraits[skill].m_name);
-    for (++skill; skill < kNumPrimarySkills; ++skill) {
+    string skills;
+    for (u32 skill = 0; skill < kNumPrimarySkills; ++skill) {
         const u32 quantity = bonus.getSkills()[skill];
         if (quantity > 0)
-            skills += TFormattedString(", +%d %s", quantity, akHeroPrimarySkillTraits[skill].m_name);
+            skills += TFormattedStdString(skills.empty() ? "+%d %s" : ", +%d %s", quantity,
+                                          akHeroPrimarySkillTraits[skill].m_name);
     }
-    _m_name.Format(kGiveBonusToFormatStr, (const char*)skills, _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr, skills.c_str(), _getHeroName(bonus).c_str());
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSecondarySkill& bonus)
 {
-    _m_name.Format(kGiveBonusToFormatStr,
-                   static_cast<const char*>(TFormattedString(
-                       "%s %s", akHeroSkillMasteryTraits[bonus.getLevel() - eMasteryBasic].m_name,
-                       akSSkillTraits[bonus.getSkill()].m_name)),
-                   _getHeroName(bonus));
+    _m_name = TFormattedStdString(kGiveBonusToFormatStr,
+                                  TFormattedStdString("%s %s",
+                                                      akHeroSkillMasteryTraits[bonus.getLevel() - eMasteryBasic].m_name,
+                                                      akSSkillTraits[bonus.getSkill()].m_name).c_str(),
+                                  _getHeroName(bonus).c_str());
 }
 
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusResource& bonus)
 {
-    CString resource;
+    string resource;
     if (bonus.getResource() == kWoodAndOre)
-        resource.Format("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
-                        akGameResourceTypeTraits[eResourceOre].m_name);
+        resource = TFormattedStdString("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
+                                       akGameResourceTypeTraits[eResourceOre].m_name);
     else if (bonus.getResource() == kRareResources)
-        resource.Format("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
-                        akGameResourceTypeTraits[eResourceSulfur].m_name,
-                        akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
-                        akGameResourceTypeTraits[eResourceGems].m_name);
+        resource = TFormattedStdString("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
+                                       akGameResourceTypeTraits[eResourceSulfur].m_name,
+                                       akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
+                                       akGameResourceTypeTraits[eResourceGems].m_name);
     else
         resource = akGameResourceTypeTraits[bonus.getResource()].m_name;
-    _m_name.Format(kRecipientBonusFmtStr, bonus.getAmount(), static_cast<const char*>(resource));
+    _m_name = TFormattedStdString(kRecipientBonusFmtStr, bonus.getAmount(), resource.c_str());
 }
-
-void TScenarioStartingOptionsTypeDlg::hide()
-{
-    ShowWindow(SW_HIDE);
-}
-
-void TScenarioStartingOptionsTypeDlg::show()
-{
-    ShowWindow(SW_SHOW);
-}
-
-BEGIN_MESSAGE_MAP(TScenarioOptionsBonusDlg, TScenarioStartingOptionsTypeDlg)
-    ON_WM_ENABLE()
-    ON_BN_CLICKED(IDC_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_DELETE_BUTTON, OnRemoveButton)
-    ON_CBN_SELCHANGE(IDC_PLAYER_COMBO, OnSelChangePlayerCombo)
-    ON_LBN_SELCHANGE(IDC_BONUS_LIST, OnSelChangeBonusList)
-    ON_LBN_DBLCLK(IDC_BONUS_LIST, OnDblClkBonusList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
 
 TScenarioOptionsBonusDlg::TScenarioOptionsBonusDlg(const TScenario& scenario, i32 campaignVersion)
-    : _m_scenario(scenario), _m_campaignVersion(campaignVersion)
+    : TScenarioStartingOptionsTypeDlg(IDD), _m_scenario(scenario), _m_campaignVersion(campaignVersion)
 {
+    onClick(IDC_ADD_BUTTON, &TScenarioOptionsBonusDlg::OnAddButton);
+    onClick(IDC_EDIT_BUTTON, &TScenarioOptionsBonusDlg::OnEditButton);
+    onClick(IDC_DELETE_BUTTON, &TScenarioOptionsBonusDlg::OnRemoveButton);
+    onSelect(IDC_PLAYER_COMBO, &TScenarioOptionsBonusDlg::OnSelChangePlayerCombo);
+    onSelect(IDC_BONUS_LIST, &TScenarioOptionsBonusDlg::OnSelChangeBonusList);
+    onDoubleClick(IDC_BONUS_LIST, &TScenarioOptionsBonusDlg::OnDblClkBonusList);
+    onKey(IDC_BONUS_LIST, &TScenarioOptionsBonusDlg::OnListKey);
 }
 
 void TScenarioOptionsBonusDlg::setOptions(const TScenarioOptionsBonus& options)
 {
     _m_player = options.getPlayer();
-    i32 index;
-    for (index = 0; static_cast<i32>(_m_playerCombo.GetItemData(index)) != options.getPlayer(); index++)
-        ;
-    _m_playerCombo.SetCurSel(index);
+    _m_playerCombo.select(_m_playerCombo.itemWith(options.getPlayer()));
     for (u32 i = 0; i < options.getBonuses().size(); i++) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = options.getBonuses()[i]->clone();
-        if (pBonus.get() == NULL)
-            throw TAllocationFailure();
         _addBonus(pBonus);
     }
-    if (_m_bonusList.GetCount() >= kMaxStartingChoices)
-        _m_addButton.EnableWindow(FALSE);
+    if (_m_bonusList.count() >= kMaxStartingChoices)
+        _m_addButton.enable(false);
 }
 
 void TScenarioOptionsBonusDlg::_addBonus(std::auto_ptr<TScenarioStartingBonus> pBonus)
 {
-    _insertBonus(-1, pBonus);
+    _insertBonus(_m_bonusList.count(), pBonus);
 }
 
 void TScenarioOptionsBonusDlg::prepare()
@@ -385,36 +345,36 @@ void TScenarioOptionsBonusDlg::prepare()
     if (pMap != NULL) {
         for (u32 player = 0; player < TCampaignScenarioMap::kNumPlayers; player++) {
             if (pMap->getPlayer(player).isHumanPlayable())
-                _m_playerCombo.SetItemData(_m_playerCombo.AddString(akPlayerTraits[player].m_pName), player);
+                _m_playerCombo.setItemData(_m_playerCombo.add(akPlayerTraits[player].m_pName), player);
         }
-        _m_playerCombo.SetCurSel(0);
-        _m_player = _m_playerCombo.GetItemData(0);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_playerCombo.select(0);
+        _m_player = _m_playerCombo.itemData(0);
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     } else
-        EnableWindow(FALSE);
+        enable(false);
 }
 
 void TScenarioOptionsBonusDlg::clear()
 {
     if (_m_scenario.getMap() != NULL) {
-        _m_playerCombo.ResetContent();
-        _m_bonusList.ResetContent();
+        _m_playerCombo.clear();
+        _m_bonusList.clear();
         _m_bonuses.clear();
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(TRUE);
-        _m_removeButton.EnableWindow(TRUE);
+        _m_addButton.enable();
+        _m_editButton.enable();
+        _m_removeButton.enable();
     } else
-        EnableWindow(TRUE);
+        enable();
 }
 
 void TScenarioOptionsBonusDlg::hide()
 {
     TScenarioStartingOptionsTypeDlg::hide();
-    _m_playerCombo.SetCurSel(0);
-    i32 count = _m_bonusList.GetCount();
+    _m_playerCombo.select(0);
+    i32 count = _m_bonusList.count();
     for (i32 i = 0; i < count; i++) {
-        _m_bonusList.SetCurSel(0);
+        _m_bonusList.select(0);
         OnRemoveButton();
     }
 }
@@ -425,95 +385,79 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsBonusDlg::getOptions() c
     bonuses.reserve(_m_bonuses.size());
     for (u32 i = 0; i < _m_bonuses.size(); i++) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = _m_bonuses[i]->clone();
-        if (pBonus.get() == NULL)
-            throw TAllocationFailure();
         bonuses.push_back(pBonus);
     }
     std::auto_ptr<TScenarioStartingOptions> pOptions(new TScenarioOptionsBonus(_m_player, bonuses));
-    if (pOptions.get() == NULL)
-        throw TAllocationFailure();
     return pOptions;
 }
 
 void TScenarioOptionsBonusDlg::_insertBonus(i32 index, std::auto_ptr<TScenarioStartingBonus> pBonus)
 {
     TGetScenarioStartingBonusNameFunc getName(_m_scenario, _m_player);
-    index = _m_bonusList.InsertString(index, getName(*pBonus));
-    if (index == LB_ERR)
-        throw TRuntimeError();
+    _m_bonusList.insert(index, getName(*pBonus));
     _m_bonuses.insert(_m_bonuses.begin() + index, pBonus);
 }
 
 void TScenarioOptionsBonusDlg::_removeBonus(i32 index)
 {
     _m_bonuses.erase(_m_bonuses.begin() + index);
-    _m_bonusList.DeleteString(index);
+    _m_bonusList.removeItem(index);
 }
 
-void TScenarioOptionsBonusDlg::DoDataExchange(CDataExchange* pDX)
+void TScenarioOptionsBonusDlg::onInit()
 {
-    DDX_Control(pDX, IDC_PLAYER_COMBO, _m_playerCombo);
-    DDX_Control(pDX, IDC_BONUS_LIST, _m_bonusList);
-    DDX_Control(pDX, IDC_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_DELETE_BUTTON, _m_removeButton);
+    control(IDC_PLAYER_STATIC).setText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
+    control(IDC_OPTIONS_STATIC).setText(SScenarioPropsStartingOptionsPageText::kBonusOptionsStaticStr);
+    control(IDC_ADD_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
+    control(IDC_EDIT_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
+    control(IDC_DELETE_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
+    Dialog::onInit();
 }
 
-BOOL TScenarioOptionsBonusDlg::OnInitDialog()
+void TScenarioOptionsBonusDlg::onEnable(bool bEnable)
 {
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
-    GetDlgItem(IDC_OPTIONS_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kBonusOptionsStaticStr);
-    GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
-    GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
-    GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
-    CDialog::OnInitDialog();
-    return TRUE;
-}
-
-void TScenarioOptionsBonusDlg::OnEnable(BOOL bEnable)
-{
-    for (CWnd* pChild = GetWindow(GW_CHILD); pChild != NULL; pChild = pChild->GetWindow(GW_HWNDNEXT))
-        pChild->EnableWindow(bEnable);
-    CDialog::OnEnable(bEnable);
+    for (dialogs::Control* pChild : children())
+        pChild->enable(bEnable);
+    Dialog::onEnable(bEnable);
 }
 
 void TScenarioOptionsBonusDlg::OnAddButton()
 {
-    TEditStartingBonusDlg dlg(GetParent(), _m_scenario.getMap(), _m_player, _m_campaignVersion, NULL);
-    if (dlg.DoModal() == IDOK) {
+    TEditStartingBonusDlg dlg(_m_scenario.getMap(), _m_player, _m_campaignVersion, NULL);
+    if (dlg.run() == IDOK) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = dlg.releaseBonus();
         _addBonus(pBonus);
-        if (_m_bonusList.GetCount() >= kMaxStartingChoices)
-            _m_addButton.EnableWindow(FALSE);
+        if (_m_bonusList.count() >= kMaxStartingChoices)
+            _m_addButton.enable(false);
     }
 }
 
 void TScenarioOptionsBonusDlg::OnEditButton()
 {
-    i32 index = _m_bonusList.GetCurSel();
-    TEditStartingBonusDlg dlg(GetParent(), _m_scenario.getMap(), _m_player, _m_campaignVersion,
+    i32 index = _m_bonusList.selected();
+    TEditStartingBonusDlg dlg(_m_scenario.getMap(), _m_player, _m_campaignVersion,
                               _m_bonuses[index].get());
-    if (dlg.DoModal() == IDOK) {
+    if (dlg.run() == IDOK) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = dlg.releaseBonus();
         _removeBonus(index);
         _insertBonus(index, pBonus);
-        _m_bonusList.SetCurSel(index);
+        _m_bonusList.select(index);
     }
 }
 
 void TScenarioOptionsBonusDlg::OnRemoveButton()
 {
-    i32 index = _m_bonusList.GetCurSel();
+    i32 index = _m_bonusList.selected();
     _removeBonus(index);
-    _m_addButton.EnableWindow(TRUE);
-    i32 count = _m_bonusList.GetCount();
+    _m_addButton.enable();
+    i32 count = _m_bonusList.count();
     if (count > 0) {
         if (index >= count)
             index = count - 1;
-        _m_bonusList.SetCurSel(index);
+        _m_bonusList.select(index);
     } else {
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     }
 }
 
@@ -522,20 +466,20 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
 void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {
     i32 oldPlayer = _m_player;
-    _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
+    _m_player = _m_playerCombo.itemData(_m_playerCombo.selected());
     i32 oldTownType = _m_scenario.getMap()->getPlayer(oldPlayer).getMainTownType();
-    CListBox& bonusList = _m_bonusList;
+    dialogs::List& bonusList = _m_bonusList;
     if (oldTownType != eTownNeutral
             && _m_scenario.getMap()->getPlayer(_m_player).getMainTownType() != oldTownType) {
-        i32 index = bonusList.GetCount();
+        i32 index = bonusList.count();
         while (index > 0) {
             index--;
             if (dynamic_cast<const TScenarioBonusBuilding*>(_m_bonuses[index].get()) != NULL) {
-                if (index == bonusList.GetCurSel())
+                if (index == bonusList.selected())
                     OnRemoveButton();
                 else {
                     _removeBonus(index);
-                    _m_addButton.EnableWindow(TRUE);
+                    _m_addButton.enable();
                 }
             }
         }
@@ -544,48 +488,45 @@ void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 
 void TScenarioOptionsBonusDlg::OnSelChangeBonusList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TScenarioOptionsBonusDlg::OnDblClkBonusList()
 {
-    if (_m_bonusList.GetCurSel() != LB_ERR)
+    if (_m_bonusList.selected() != -1)
         OnEditButton();
 }
 
-int TScenarioOptionsBonusDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TScenarioOptionsBonusDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_bonusList.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return TScenarioStartingOptionsTypeDlg::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_bonusList.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-BEGIN_MESSAGE_MAP(TScenarioOptionsCrossoverScenarioDlg, TScenarioStartingOptionsTypeDlg)
-    ON_BN_CLICKED(IDC_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_DELETE_BUTTON, OnRemoveButton)
-    ON_LBN_SELCHANGE(IDC_CROSSOVER_SCENARIO_LIST, OnSelChangeChoiceList)
-    ON_LBN_DBLCLK(IDC_CROSSOVER_SCENARIO_LIST, OnDblClkChoiceList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 TScenarioOptionsCrossoverScenarioDlg::TScenarioOptionsCrossoverScenarioDlg(const TCampaign& campaign, i32 scenario)
-    : _m_campaign(campaign),
+    : TScenarioStartingOptionsTypeDlg(IDD),
+      _m_campaign(campaign),
       _m_scenario(scenario),
       _m_abScenarioAvailable(getNumRegions(campaign.getMapTraits()), false),
       _m_numScenariosAvailable(0)
 {
+    onClick(IDC_ADD_BUTTON, &TScenarioOptionsCrossoverScenarioDlg::OnAddButton);
+    onClick(IDC_EDIT_BUTTON, &TScenarioOptionsCrossoverScenarioDlg::OnEditButton);
+    onClick(IDC_DELETE_BUTTON, &TScenarioOptionsCrossoverScenarioDlg::OnRemoveButton);
+    onSelect(IDC_CROSSOVER_SCENARIO_LIST, &TScenarioOptionsCrossoverScenarioDlg::OnSelChangeChoiceList);
+    onDoubleClick(IDC_CROSSOVER_SCENARIO_LIST, &TScenarioOptionsCrossoverScenarioDlg::OnDblClkChoiceList);
+    onKey(IDC_CROSSOVER_SCENARIO_LIST, &TScenarioOptionsCrossoverScenarioDlg::OnListKey);
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::setOptions(const TScenarioOptionsCrossoverScenario& options)
 {
     for (u32 i = 0; i < options.getChoices().size(); i++)
-        _insertChoice(-1, options.getChoices()[i]);
-    if (_m_choiceList.GetCount() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
-        _m_addButton.EnableWindow(FALSE);
+        _insertChoice(_m_choiceList.count(), options.getChoices()[i]);
+    if (_m_choiceList.count() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
+        _m_addButton.enable(false);
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::prepare()
@@ -598,11 +539,11 @@ void TScenarioOptionsCrossoverScenarioDlg::prepare()
                 _m_numScenariosAvailable++;
             }
         }
-        _m_addButton.EnableWindow(_m_numScenariosAvailable > 0);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_addButton.enable(_m_numScenariosAvailable > 0);
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     } else
-        EnableWindow(FALSE);
+        enable(false);
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::clear()
@@ -610,21 +551,21 @@ void TScenarioOptionsCrossoverScenarioDlg::clear()
     if (_m_campaign.getScenario(_m_scenario).getMap() != NULL) {
         std::fill(_m_abScenarioAvailable.begin(), _m_abScenarioAvailable.end(), false);
         _m_numScenariosAvailable = 0;
-        _m_choiceList.ResetContent();
+        _m_choiceList.clear();
         _m_choices.clear();
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(TRUE);
-        _m_removeButton.EnableWindow(TRUE);
+        _m_addButton.enable();
+        _m_editButton.enable();
+        _m_removeButton.enable();
     } else
-        EnableWindow(TRUE);
+        enable();
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::hide()
 {
     TScenarioStartingOptionsTypeDlg::hide();
-    i32 count = _m_choiceList.GetCount();
+    i32 count = _m_choiceList.count();
     for (i32 i = 0; i < count; i++) {
-        _m_choiceList.SetCurSel(0);
+        _m_choiceList.select(0);
         OnRemoveButton();
     }
 }
@@ -645,8 +586,6 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::ge
         pOptions = std::auto_ptr<TScenarioStartingOptions>(
             new TScenarioOptionsBonus(player, std::vector<TStartingBonusPtr>()));
     }
-    if (pOptions.get() == NULL)
-        throw TAllocationFailure();
     return pOptions;
 }
 
@@ -660,12 +599,10 @@ void TScenarioOptionsCrossoverScenarioDlg::_insertChoice(i32 index,
 {
     const TCampaignScenarioMap* pMap = _m_campaign.getScenario(choice.getScenario()).getMap();
     const TCampaignMapTraits::TRegionTraits& region = _m_campaign.getMapTraits().m_akRegionTraits[choice.getScenario()];
-    index = _m_choiceList.InsertString(
-        index, TFormattedString("%s - %s\t%s", pMap->m_name.c_str(),
+    _m_choiceList.insert(
+        index, TFormattedStdString("%s - %s\t%s", pMap->m_name.c_str(),
                                 region.m_name,
                                 akPlayerTraits[choice.getPlayer()].m_pName));
-    if (index == LB_ERR)
-        throw TRuntimeError();
     _m_choices.insert(_m_choices.begin() + index, choice);
     _m_abScenarioAvailable[choice.getScenario()] = false;
     _m_numScenariosAvailable--;
@@ -676,7 +613,7 @@ void TScenarioOptionsCrossoverScenarioDlg::_removeChoice(i32 index)
     _m_numScenariosAvailable++;
     _m_abScenarioAvailable[_m_choices[index].getScenario()] = true;
     _m_choices.erase(_m_choices.begin() + index);
-    _m_choiceList.DeleteString(index);
+    _m_choiceList.removeItem(index);
 }
 
 // The players the scenario's map lets a human play.
@@ -691,123 +628,102 @@ TPlayerMask TScenarioOptionsCrossoverScenarioDlg::_getPlayers() const
     return players;
 }
 
-void TScenarioOptionsCrossoverScenarioDlg::DoDataExchange(CDataExchange* pDX)
+void TScenarioOptionsCrossoverScenarioDlg::onInit()
 {
-    DDX_Control(pDX, IDC_CROSSOVER_SCENARIO_LIST, _m_choiceList);
-    DDX_Control(pDX, IDC_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_DELETE_BUTTON, _m_removeButton);
-}
-
-BOOL TScenarioOptionsCrossoverScenarioDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kSourceScenarioStr);
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
-    GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
-    GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
-    GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
-    CDialog::OnInitDialog();
-    i32 tabStop = 146;
-    _m_choiceList.SetTabStops(1, &tabStop);
-    return TRUE;
+    control(IDC_SCENARIO_STATIC).setText(SScenarioPropsStartingOptionsPageText::kSourceScenarioStr);
+    control(IDC_PLAYER_STATIC).setText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
+    control(IDC_ADD_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
+    control(IDC_EDIT_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
+    control(IDC_DELETE_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
+    Dialog::onInit();
+    _m_choiceList.setTabStops({ 146 });
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::OnAddButton()
 {
     TPlayerMask players = _getPlayers();
-    TEditCrossoverScenarioOptionDlg dlg(GetParent(), &_m_campaign, _m_abScenarioAvailable, players);
-    if (dlg.DoModal() == IDOK) {
+    TEditCrossoverScenarioOptionDlg dlg(&_m_campaign, _m_abScenarioAvailable, players);
+    if (dlg.run() == IDOK) {
         TScenarioOptionsCrossoverScenario::TChoice choice;
         choice.m_scenario = dlg.getScenario();
         choice.m_player = dlg.getPlayer();
-        _insertChoice(-1, choice);
-        if (_m_choiceList.GetCount() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
-            _m_addButton.EnableWindow(FALSE);
+        _insertChoice(_m_choiceList.count(), choice);
+        if (_m_choiceList.count() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
+            _m_addButton.enable(false);
     }
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::OnEditButton()
 {
-    i32 index = _m_choiceList.GetCurSel();
+    i32 index = _m_choiceList.selected();
     TPlayerMask players = _getPlayers();
-    TEditCrossoverScenarioOptionDlg dlg(GetParent(), &_m_campaign, _m_abScenarioAvailable, players,
+    TEditCrossoverScenarioOptionDlg dlg(&_m_campaign, _m_abScenarioAvailable, players,
                                         _m_choices[index]);
-    if (dlg.DoModal() == IDOK) {
+    if (dlg.run() == IDOK) {
         TScenarioOptionsCrossoverScenario::TChoice choice;
         choice.m_scenario = dlg.getScenario();
         choice.m_player = dlg.getPlayer();
         if (!(choice == _m_choices[index])) {
             _removeChoice(index);
             _insertChoice(index, choice);
-            _m_choiceList.SetCurSel(index);
+            _m_choiceList.select(index);
         }
     }
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::OnRemoveButton()
 {
-    i32 index = _m_choiceList.GetCurSel();
+    i32 index = _m_choiceList.selected();
     _removeChoice(index);
-    _m_addButton.EnableWindow(TRUE);
-    i32 count = _m_choiceList.GetCount();
+    _m_addButton.enable();
+    i32 count = _m_choiceList.count();
     if (count > 0) {
         if (index >= count)
             index = count - 1;
-        _m_choiceList.SetCurSel(index);
+        _m_choiceList.select(index);
     } else {
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     }
-}
-
-// Not in the message map; the page's enable handler reaches it.
-void TScenarioOptionsCrossoverScenarioDlg::OnEnable(BOOL bEnable)
-{
-    TScenarioStartingOptionsTypeDlg::OnEnable(bEnable);
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::OnSelChangeChoiceList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TScenarioOptionsCrossoverScenarioDlg::OnDblClkChoiceList()
 {
-    if (_m_choiceList.GetCurSel() != LB_ERR)
+    if (_m_choiceList.selected() != -1)
         OnEditButton();
 }
 
-int TScenarioOptionsCrossoverScenarioDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TScenarioOptionsCrossoverScenarioDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_choiceList.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return TScenarioStartingOptionsTypeDlg::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_choiceList.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-BEGIN_MESSAGE_MAP(TScenarioOptionsStartingHeroDlg, TScenarioStartingOptionsTypeDlg)
-    ON_WM_ENABLE()
-    ON_BN_CLICKED(IDC_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_DELETE_BUTTON, OnRemoveButton)
-    ON_LBN_SELCHANGE(IDC_STARTING_HERO_LIST, OnSelChangeChoiceList)
-    ON_LBN_DBLCLK(IDC_STARTING_HERO_LIST, OnDblClkChoiceList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 TScenarioOptionsStartingHeroDlg::TScenarioOptionsStartingHeroDlg(const TScenario& scenario)
-    : _m_scenario(scenario)
+    : TScenarioStartingOptionsTypeDlg(IDD), _m_scenario(scenario)
 {
+    onClick(IDC_ADD_BUTTON, &TScenarioOptionsStartingHeroDlg::OnAddButton);
+    onClick(IDC_EDIT_BUTTON, &TScenarioOptionsStartingHeroDlg::OnEditButton);
+    onClick(IDC_DELETE_BUTTON, &TScenarioOptionsStartingHeroDlg::OnRemoveButton);
+    onSelect(IDC_STARTING_HERO_LIST, &TScenarioOptionsStartingHeroDlg::OnSelChangeChoiceList);
+    onDoubleClick(IDC_STARTING_HERO_LIST, &TScenarioOptionsStartingHeroDlg::OnDblClkChoiceList);
+    onKey(IDC_STARTING_HERO_LIST, &TScenarioOptionsStartingHeroDlg::OnListKey);
 }
 
 void TScenarioOptionsStartingHeroDlg::setOptions(const TScenarioOptionsStartingHero& options)
 {
     for (u32 i = 0; i < options.getChoices().size(); i++)
-        _insertChoice(-1, options.getChoices()[i]);
-    if (_m_choiceList.GetCount() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
-        _m_addButton.EnableWindow(FALSE);
+        _insertChoice(_m_choiceList.count(), options.getChoices()[i]);
+    if (_m_choiceList.count() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
+        _m_addButton.enable(false);
 }
 
 void TScenarioOptionsStartingHeroDlg::prepare()
@@ -815,31 +731,31 @@ void TScenarioOptionsStartingHeroDlg::prepare()
     if (_m_scenario.getMap() != NULL) {
         _m_heroesAvailable = _m_scenario.getMap()->getHeroes();
         _m_bRandomHeroAvailable = true;
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     } else
-        EnableWindow(FALSE);
+        enable(false);
 }
 
 void TScenarioOptionsStartingHeroDlg::clear()
 {
     if (_m_scenario.getMap() != NULL) {
-        _m_choiceList.ResetContent();
+        _m_choiceList.clear();
         _m_choices.clear();
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(TRUE);
-        _m_removeButton.EnableWindow(TRUE);
+        _m_addButton.enable();
+        _m_editButton.enable();
+        _m_removeButton.enable();
     } else
-        EnableWindow(TRUE);
+        enable();
 }
 
 void TScenarioOptionsStartingHeroDlg::hide()
 {
     TScenarioStartingOptionsTypeDlg::hide();
-    i32 count = _m_choiceList.GetCount();
+    i32 count = _m_choiceList.count();
     for (i32 i = 0; i < count; i++) {
-        _m_choiceList.SetCurSel(0);
+        _m_choiceList.select(0);
         OnRemoveButton();
     }
 }
@@ -860,8 +776,6 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOpti
         pOptions = std::auto_ptr<TScenarioStartingOptions>(
             new TScenarioOptionsBonus(player, std::vector<TStartingBonusPtr>()));
     }
-    if (pOptions.get() == NULL)
-        throw TAllocationFailure();
     return pOptions;
 }
 
@@ -881,14 +795,12 @@ bool TScenarioOptionsStartingHeroDlg::isAvailable() const
 // Add a choice to the list as "hero<TAB>player" and mark its hero taken.
 void TScenarioOptionsStartingHeroDlg::_insertChoice(i32 index, const TScenarioOptionsStartingHero::TChoice& choice)
 {
-    index = _m_choiceList.InsertString(
-        index, TFormattedString("%s\t%s",
+    _m_choiceList.insert(
+        index, TFormattedStdString("%s\t%s",
                                 choice.getHero() == TScenarioOptionsStartingHero::kRandomHero
                                     ? kRandomHeroStr
                                     : _m_scenario.getMap()->getHeroName(choice.getHero()).c_str(),
                                 akPlayerTraits[choice.getPlayer()].m_pName));
-    if (index == LB_ERR)
-        throw TRuntimeError();
     _m_choices.insert(_m_choices.begin() + index, choice);
     if (choice.getHero() == TScenarioOptionsStartingHero::kRandomHero)
         _m_bRandomHeroAvailable = false;
@@ -904,102 +816,91 @@ void TScenarioOptionsStartingHeroDlg::_removeChoice(i32 index)
     else
         _m_heroesAvailable.set(choice.getHero());
     _m_choices.erase(_m_choices.begin() + index);
-    _m_choiceList.DeleteString(index);
+    _m_choiceList.removeItem(index);
 }
 
-void TScenarioOptionsStartingHeroDlg::DoDataExchange(CDataExchange* pDX)
+void TScenarioOptionsStartingHeroDlg::onInit()
 {
-    DDX_Control(pDX, IDC_STARTING_HERO_LIST, _m_choiceList);
-    DDX_Control(pDX, IDC_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_DELETE_BUTTON, _m_removeButton);
+    control(IDC_HERO_COLUMN_STATIC).setText(SScenarioPropsStartingOptionsPageText::kHeroColumnStr);
+    control(IDC_PLAYER_STATIC).setText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
+    control(IDC_ADD_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
+    control(IDC_EDIT_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
+    control(IDC_DELETE_BUTTON).setText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
+    Dialog::onInit();
+    _m_choiceList.setTabStops({ 146 });
 }
 
-BOOL TScenarioOptionsStartingHeroDlg::OnInitDialog()
+void TScenarioOptionsStartingHeroDlg::onEnable(bool bEnable)
 {
-    GetDlgItem(IDC_HERO_COLUMN_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHeroColumnStr);
-    GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kHumanPlayerStaticStr);
-    GetDlgItem(IDC_ADD_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kAddButtonStr);
-    GetDlgItem(IDC_EDIT_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kEditButtonStr);
-    GetDlgItem(IDC_DELETE_BUTTON)->SetWindowText(SScenarioPropsStartingOptionsPageText::kRemoveButtonStr);
-    CDialog::OnInitDialog();
-    i32 tabStop = 146;
-    _m_choiceList.SetTabStops(1, &tabStop);
-    return TRUE;
-}
-
-void TScenarioOptionsStartingHeroDlg::OnEnable(BOOL bEnable)
-{
-    for (CWnd* pChild = GetWindow(GW_CHILD); pChild != NULL; pChild = pChild->GetWindow(GW_HWNDNEXT))
-        pChild->EnableWindow(bEnable);
-    CDialog::OnEnable(bEnable);
+    for (dialogs::Control* pChild : children())
+        pChild->enable(bEnable);
+    Dialog::onEnable(bEnable);
 }
 
 void TScenarioOptionsStartingHeroDlg::OnAddButton()
 {
-    TEditStartingHeroOptionDlg dlg(GetParent(), &_m_scenario, _m_heroesAvailable, _m_bRandomHeroAvailable);
-    if (dlg.DoModal() == IDOK) {
+    TEditStartingHeroOptionDlg dlg(&_m_scenario, _m_heroesAvailable, _m_bRandomHeroAvailable);
+    if (dlg.run() == IDOK) {
         TScenarioOptionsStartingHero::TChoice choice;
         choice.m_hero = dlg.getHero();
         choice.m_player = dlg.getPlayer();
-        _insertChoice(-1, choice);
-        if (_m_choiceList.GetCount() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
-            _m_addButton.EnableWindow(FALSE);
+        _insertChoice(_m_choiceList.count(), choice);
+        if (_m_choiceList.count() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
+            _m_addButton.enable(false);
     }
 }
 
 void TScenarioOptionsStartingHeroDlg::OnEditButton()
 {
-    i32 index = _m_choiceList.GetCurSel();
-    TEditStartingHeroOptionDlg dlg(GetParent(), &_m_scenario, _m_heroesAvailable, _m_bRandomHeroAvailable,
+    i32 index = _m_choiceList.selected();
+    TEditStartingHeroOptionDlg dlg(&_m_scenario, _m_heroesAvailable, _m_bRandomHeroAvailable,
                                    _m_choices[index]);
-    if (dlg.DoModal() == IDOK) {
+    if (dlg.run() == IDOK) {
         TScenarioOptionsStartingHero::TChoice choice;
         choice.m_hero = dlg.getHero();
         choice.m_player = dlg.getPlayer();
         if (!(choice == _m_choices[index])) {
             _removeChoice(index);
             _insertChoice(index, choice);
-            _m_choiceList.SetCurSel(index);
+            _m_choiceList.select(index);
         }
     }
 }
 
 void TScenarioOptionsStartingHeroDlg::OnRemoveButton()
 {
-    i32 index = _m_choiceList.GetCurSel();
+    i32 index = _m_choiceList.selected();
     _removeChoice(index);
-    _m_addButton.EnableWindow(TRUE);
-    i32 count = _m_choiceList.GetCount();
+    _m_addButton.enable();
+    i32 count = _m_choiceList.count();
     if (count > 0) {
         if (index >= count)
             index = count - 1;
-        _m_choiceList.SetCurSel(index);
+        _m_choiceList.select(index);
     } else {
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
     }
 }
 
 void TScenarioOptionsStartingHeroDlg::OnSelChangeChoiceList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TScenarioOptionsStartingHeroDlg::OnDblClkChoiceList()
 {
-    if (_m_choiceList.GetCurSel() != LB_ERR)
+    if (_m_choiceList.selected() != -1)
         OnEditButton();
 }
 
-int TScenarioOptionsStartingHeroDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TScenarioOptionsStartingHeroDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_choiceList.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return TScenarioStartingOptionsTypeDlg::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_choiceList.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
 TScenarioPropsStartingOptionsPage::_TTypeDlgs::_TTypeDlgs(const TCampaign& campaign, i32 scenario,
@@ -1016,18 +917,18 @@ TScenarioPropsStartingOptionsPage::_TTypeDlgs::_TTypeDlgs(const TCampaign& campa
 TScenarioPropsStartingOptionsPage::TScenarioPropsStartingOptionsPage(const TCampaign& oldCampaign,
                                                                      TCampaign& newCampaign, i32 scenario,
                                                                      i32 campaignVersion)
-    : CPropertyPage(TScenarioPropsStartingOptionsPage::IDD),
+    : Page(TScenarioPropsStartingOptionsPage::IDD),
+      _m_type(-1),
       _m_oldCampaign(oldCampaign),
       _m_newCampaign(newCampaign),
       _m_scenario(scenario),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_pTypeDlgs(new _TTypeDlgs(_m_newCampaign, _m_scenario, campaignVersion))
 {
-    _m_type = -1;
-    m_psp.pszTitle = m_strCaption = SScenarioPropsStartingOptionsPageText::kCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    _m_pTypeDlgs = std::auto_ptr<_TTypeDlgs>(new _TTypeDlgs(_m_newCampaign, _m_scenario, campaignVersion));
-    if (_m_pTypeDlgs.get() == NULL)
-        throw TAllocationFailure();
+    setText(SScenarioPropsStartingOptionsPageText::kCaptionStr);
+    bindRadio(IDC_BONUS_OPTIONS_RADIO, _m_type);
+    for (i32 id : akTypeRadioIDs)
+        onClick(id, &TScenarioPropsStartingOptionsPage::OnTypeRadio);
 }
 
 TScenarioPropsStartingOptionsPage::~TScenarioPropsStartingOptionsPage()
@@ -1040,10 +941,12 @@ void TScenarioPropsStartingOptionsPage::update()
 
 void TScenarioPropsStartingOptionsPage::_enableControls(bool bEnable)
 {
-    for (CWnd* pChild = GetWindow(GW_CHILD); pChild != _m_pTypeDlgs->m_apDlg[eTypeBonus];
-         pChild = pChild->GetWindow(GW_HWNDNEXT))
-        pChild->EnableWindow(bEnable);
-    EnableWindow(bEnable);
+    for (dialogs::Control* pChild : children()) {
+        if (pChild == _m_pTypeDlgs->m_apDlg[eTypeBonus])
+            break;
+        pChild->enable(bEnable);
+    }
+    enable(bEnable);
 }
 
 void TScenarioPropsStartingOptionsPage::_setType(i32 type)
@@ -1051,7 +954,7 @@ void TScenarioPropsStartingOptionsPage::_setType(i32 type)
     if (type != _m_type) {
         _m_pTypeDlgs->m_apDlg[_m_type]->hide();
         _m_type = type;
-        UpdateData(FALSE);
+        showValues();
         _m_pTypeDlgs->m_apDlg[_m_type]->show();
     }
 }
@@ -1074,70 +977,27 @@ void TScenarioPropsStartingOptionsPage::visit(const TScenarioOptionsStartingHero
     _setType(eTypeStartingHero);
 }
 
-void TScenarioPropsStartingOptionsPage::DoDataExchange(CDataExchange* pDX)
+// The panels take the frame's place.
+void TScenarioPropsStartingOptionsPage::onInit()
 {
-    DDX_Radio(pDX, IDC_BONUS_OPTIONS_RADIO, _m_type);
-    const i32 akTypeRadioIDs[kNumTypes] = {
-        IDC_BONUS_OPTIONS_RADIO, IDC_CROSSOVER_OPTIONS_RADIO, IDC_STARTING_HERO_OPTIONS_RADIO
-    };
-    for (u32 type = 0; type < kNumTypes; type++)
-        DDX_Control(pDX, akTypeRadioIDs[type], _m_aTypeRadios[type]);
-}
-
-BEGIN_MESSAGE_MAP(TScenarioPropsStartingOptionsPage, CPropertyPage)
-    ON_WM_DESTROY()
-    ON_WM_CREATE()
-    ON_BN_CLICKED(IDC_BONUS_OPTIONS_RADIO, OnTypeRadio)
-    ON_BN_CLICKED(IDC_CROSSOVER_OPTIONS_RADIO, OnTypeRadio)
-    ON_BN_CLICKED(IDC_STARTING_HERO_OPTIONS_RADIO, OnTypeRadio)
-    ON_WM_ENABLE()
-END_MESSAGE_MAP()
-
-int TScenarioPropsStartingOptionsPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    for (u32 type = 0; type < kNumTypes; type++) {
-        if (!_m_pTypeDlgs->m_apDlg[type]->create(this))
-            return -1;
-    }
-    return 0;
-}
-
-void TScenarioPropsStartingOptionsPage::OnDestroy()
-{
-    for (u32 type = 0; type < kNumTypes; type++)
-        _m_pTypeDlgs->m_apDlg[type]->DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
-// The type dialogs take the frame's place, after it in the z-order.
-BOOL TScenarioPropsStartingOptionsPage::OnInitDialog()
-{
-    GetDlgItem(IDC_OPTIONS_TYPE_STATIC)->SetWindowText(SScenarioPropsStartingOptionsPageText::kTypeStaticStr);
-    GetDlgItem(IDC_BONUS_OPTIONS_RADIO)->SetWindowText(SScenarioPropsStartingOptionsPageText::kBonusRadioStr);
-    GetDlgItem(IDC_CROSSOVER_OPTIONS_RADIO)->SetWindowText(SScenarioPropsStartingOptionsPageText::kCrossoverRadioStr);
-    GetDlgItem(IDC_STARTING_HERO_OPTIONS_RADIO)
-        ->SetWindowText(SScenarioPropsStartingOptionsPageText::kStartingHeroRadioStr);
+    control(IDC_OPTIONS_TYPE_STATIC).setText(SScenarioPropsStartingOptionsPageText::kTypeStaticStr);
+    control(IDC_BONUS_OPTIONS_RADIO).setText(SScenarioPropsStartingOptionsPageText::kBonusRadioStr);
+    control(IDC_CROSSOVER_OPTIONS_RADIO).setText(SScenarioPropsStartingOptionsPageText::kCrossoverRadioStr);
+    control(IDC_STARTING_HERO_OPTIONS_RADIO).setText(SScenarioPropsStartingOptionsPageText::kStartingHeroRadioStr);
     _m_bModified = false;
-    CPropertyPage::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_BONUS_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    const CWnd* pInsertAfter = pFrame;
-    for (u32 type = 0; type < kNumTypes; type++) {
-        TScenarioStartingOptionsTypeDlg* pDlg = _m_pTypeDlgs->m_apDlg[type];
-        pDlg->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-        pInsertAfter = pDlg;
+    Page::onInit();
+    // Each panel goes right behind the frame, so the first one comes last.
+    for (u32 type = kNumTypes; type > 0;) {
+        TScenarioStartingOptionsTypeDlg* pDlg = _m_pTypeDlgs->m_apDlg[--type];
+        pDlg->create(*this);
+        pDlg->placeAt(control(IDC_BONUS_FRAME));
     }
-    pFrame->DestroyWindow();
-    return TRUE;
+    control(IDC_BONUS_FRAME).remove();
 }
 
-void TScenarioPropsStartingOptionsPage::OnOK()
+void TScenarioPropsStartingOptionsPage::onOK()
 {
-    CPropertyPage::OnOK();
+    Page::onOK();
     const TScenario& oldScenario = _m_oldCampaign.getScenario(_m_scenario);
     const TScenario& newScenario = _m_newCampaign.getScenario(_getScenarioIndex());
     _m_bModified = _m_bModified || (newScenario.getMap() != NULL) != (oldScenario.getMap() != NULL)
@@ -1145,52 +1005,41 @@ void TScenarioPropsStartingOptionsPage::OnOK()
                        && !(*newScenario.getStartingOptions() == *oldScenario.getStartingOptions()));
 }
 
-BOOL TScenarioPropsStartingOptionsPage::OnSetActive()
+void TScenarioPropsStartingOptionsPage::onShow()
 {
-    BOOL bResult = CPropertyPage::OnSetActive();
-    if (bResult) {
-        u32 type;
+    Page::onShow();
+    u32 type;
+    for (type = 0; type < kNumTypes; type++)
+        _m_pTypeDlgs->m_apDlg[type]->prepare();
+    _m_type = eTypeBonus;
+    showValues();
+    _m_pTypeDlgs->m_bonusDlg.show();
+    const TScenario& scenario = _m_newCampaign.getScenario(_getScenarioIndex());
+    if (scenario.getMap() != NULL) {
         for (type = 0; type < kNumTypes; type++)
-            _m_pTypeDlgs->m_apDlg[type]->prepare();
-        _m_type = eTypeBonus;
-        UpdateData(FALSE);
-        _m_pTypeDlgs->m_bonusDlg.show();
-        const TScenario& scenario = _m_newCampaign.getScenario(_getScenarioIndex());
-        if (scenario.getMap() != NULL) {
-            for (type = 0; type < kNumTypes; type++)
-                _m_aTypeRadios[type].EnableWindow(_m_pTypeDlgs->m_apDlg[type]->isAvailable());
-            scenario.getStartingOptions()->accept(*this);
-        } else
-            _enableControls(false);
-    }
-    return bResult;
+            control(akTypeRadioIDs[type]).enable(_m_pTypeDlgs->m_apDlg[type]->isAvailable());
+        scenario.getStartingOptions()->accept(*this);
+    } else
+        _enableControls(false);
 }
 
-BOOL TScenarioPropsStartingOptionsPage::OnKillActive()
+void TScenarioPropsStartingOptionsPage::onHide()
 {
-    BOOL bResult = CPropertyPage::OnKillActive();
-    if (bResult) {
-        if (_m_newCampaign.getScenario(_m_scenario).getMap() != NULL) {
-            std::auto_ptr<TScenarioStartingOptions> pOptions = _m_pTypeDlgs->m_apDlg[_m_type]->getOptions();
-            _m_newCampaign.setScenarioStartingOptions(_m_scenario, pOptions);
-        } else
-            _enableControls(true);
-        _m_pTypeDlgs->m_apDlg[_m_type]->hide();
-        _m_type = -1;
-        for (u32 type = 0; type < kNumTypes; type++)
-            _m_pTypeDlgs->m_apDlg[type]->clear();
-    }
-    return bResult;
+    Page::onHide();
+    if (_m_newCampaign.getScenario(_m_scenario).getMap() != NULL) {
+        std::auto_ptr<TScenarioStartingOptions> pOptions = _m_pTypeDlgs->m_apDlg[_m_type]->getOptions();
+        _m_newCampaign.setScenarioStartingOptions(_m_scenario, pOptions);
+    } else
+        _enableControls(true);
+    _m_pTypeDlgs->m_apDlg[_m_type]->hide();
+    _m_type = -1;
+    for (u32 type = 0; type < kNumTypes; type++)
+        _m_pTypeDlgs->m_apDlg[type]->clear();
 }
 
 void TScenarioPropsStartingOptionsPage::OnTypeRadio()
 {
     _m_pTypeDlgs->m_apDlg[_m_type]->hide();
-    UpdateData(TRUE);
+    takeValues();
     _m_pTypeDlgs->m_apDlg[_m_type]->show();
-}
-
-void TScenarioPropsStartingOptionsPage::OnEnable(BOOL bEnable)
-{
-    CPropertyPage::OnEnable(bEnable);
 }

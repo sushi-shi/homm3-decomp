@@ -17,114 +17,46 @@
 #define HOMM3_EDITOR_MAPSPECSTEAMSPAGE_H
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
-// A static that draws a focus rectangle around itself while shown so.
-class TFocusRectStatic : public CStatic {
-public:
-    TFocusRectStatic() : _m_bShowFocusRect(false) {}
-
-    void showFocusRect(bool bShow)
-    {
-        if (_m_bShowFocusRect != bShow) {
-            _m_bShowFocusRect = bShow;
-            Invalidate();
-        }
-    }
-
-protected:
-    afx_msg void OnPaint();
-    DECLARE_MESSAGE_MAP()
-
-private:
-    bool _m_bShowFocusRect;
-};
-
-class TMapSpecsTeamsPage : public CPropertyPage {
+class TMapSpecsTeamsPage : public dialogs::Page {
 public:
     enum { s_kNumNumTeamsRadios = TTeamInfo::s_kMaxTeams - TTeamInfo::s_kMinTeams + 1 };
 
     TMapSpecsTeamsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsTeamsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_TEAMS };
-    CStatic _m_teamNumberStatic;
-    CButton _m_teamAssignmentsGroup;
-    CButton _m_numTeamsGroup;
-    CButton _m_enableTeamsCheck;
+    dialogs::Text& _m_teamNumberStatic = get<dialogs::Text>(IDC_TEAM_NUMBER_STATIC);
+    dialogs::Control& _m_teamAssignmentsGroup = control(IDC_TEAM_ASSIGNMENTS_STATIC);
+    dialogs::Control& _m_numTeamsGroup = control(IDC_NUM_TEAMS_STATIC);
+    dialogs::Button& _m_enableTeamsCheck = get<dialogs::Button>(IDC_ENABLE_TEAMS_CHECK);
     // The radio data: each player's team, and the number of teams less two
     // (the first number radio is two teams); -1 checks no radio.
-    i32 _m_player1Team;
-    i32 _m_player2Team;
-    i32 _m_player3Team;
-    i32 _m_player4Team;
-    i32 _m_player5Team;
-    i32 _m_player6Team;
-    i32 _m_player7Team;
-    i32 _m_player8Team;
+    i32 _m_aPlayerTeam[kNumPlayers];
     i32 _m_numTeams;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnEnableTeamsCheck();
-    afx_msg void OnPlayer1TeamRadio();
-    afx_msg void OnPlayer2TeamRadio();
-    afx_msg void OnPlayer3TeamRadio();
-    afx_msg void OnPlayer4TeamRadio();
-    afx_msg void OnPlayer5TeamRadio();
-    afx_msg void OnPlayer6TeamRadio();
-    afx_msg void OnPlayer7TeamRadio();
-    afx_msg void OnPlayer8TeamRadio();
-    afx_msg void OnNumTeamsRadio();
-    afx_msg void OnSetFocusPlayer1TeamRadio();
-    afx_msg void OnSetFocusPlayer2TeamRadio();
-    afx_msg void OnSetFocusPlayer3TeamRadio();
-    afx_msg void OnSetFocusPlayer4TeamRadio();
-    afx_msg void OnSetFocusPlayer5TeamRadio();
-    afx_msg void OnSetFocusPlayer6TeamRadio();
-    afx_msg void OnSetFocusPlayer7TeamRadio();
-    afx_msg void OnSetFocusPlayer8TeamRadio();
-    afx_msg void OnKillFocusPlayer1TeamRadio();
-    afx_msg void OnKillFocusPlayer2TeamRadio();
-    afx_msg void OnKillFocusPlayer3TeamRadio();
-    afx_msg void OnKillFocusPlayer4TeamRadio();
-    afx_msg void OnKillFocusPlayer5TeamRadio();
-    afx_msg void OnKillFocusPlayer6TeamRadio();
-    afx_msg void OnKillFocusPlayer7TeamRadio();
-    afx_msg void OnKillFocusPlayer8TeamRadio();
-    afx_msg void OnPlayer1Static();
-    afx_msg void OnPlayer2Static();
-    afx_msg void OnPlayer3Static();
-    afx_msg void OnPlayer4Static();
-    afx_msg void OnPlayer5Static();
-    afx_msg void OnPlayer6Static();
-    afx_msg void OnPlayer7Static();
-    afx_msg void OnPlayer8Static();
-    DECLARE_MESSAGE_MAP()
+    void OnEnableTeamsCheck();
+    void OnNumTeamsRadio();
 
 private:
-    // One player's row: the label and the radio of each team.
-    struct _TPlayerControls {
-        TFocusRectStatic m_playerStatic;
-        CButton m_aTeamRadios[TTeamInfo::s_kMaxTeams];
-    };
-
-    // Each player's DDX team member.
-    static i32 TMapSpecsTeamsPage::* const _s_apPlayerTeam[kNumPlayers];
-
     void _onPlayerTeamRadio(u32 player);
     void _onSetFocusPlayerTeamRadio(u32 player);
     void _onKillFocusPlayerTeamRadio(u32 player);
     void _onPlayerStatic(u32 player);
+    void _disableTeamControls();
 
-    _TPlayerControls _m_aPlayerControls[kNumPlayers];
-    CButton _m_aNumTeamsRadios[s_kNumNumTeamsRadios];
+    // The controls of a player's row: the label and the radio of each team.
+    dialogs::Text& _playerStatic(u32 player);
+    dialogs::Button& _teamRadio(u32 player, u32 team);
+
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;

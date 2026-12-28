@@ -13,9 +13,10 @@ and plays its sound, music and Smacker and Bink movies. It switches
 between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
-The map editor and the campaign editor are MFC programs. They stay
-Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
-[Visual Studio](visual-studio.md)), and share the game's sources.
+The [map editor and the campaign editor](editors.md) are built with the game for
+every system and need neither MFC nor Windows. The
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
+builds the original editors.
 
 ## Layering
 
@@ -33,10 +34,10 @@ src/Platform/                that interface for the game (C++17): the window, cl
   Mac/                       that for the Mac, and what the application says about itself
   Web/                       that for the browser: its turns, fibers, reads of the installed game
   Desktop/                   what Windows, Linux and the Mac have in common
-  Editors/                   the seven files of the interface that the two editors call, over Windows' own calls
 
-web/                         the browser build's page, its JavaScript library, a server and the test
+web/                         the browser build's pages, their JavaScript library, a server and the tests
 tests/posix/                 tests of the game, and the gameplay replays
+tests/editor/                tests of the map editor ([the editors without MFC](editors.md))
 tools/mac/build.sh           the Mac application with its libraries
 tools/windows/build.sh       the Windows program, cross-compiled on a Mac
 cmake/game.cmake             the game's build (HOMM3_PLATFORM=Windows, Linux, Mac or Web)
@@ -65,19 +66,11 @@ spelled, the kind of window, and what a crash leaves behind. Each folder
 defines all of it, and its `Platform.cmake` holds what the build does
 differently: libraries, compiler options, and how the program is packed.
 A new system is a new folder. A `#if` for a system belongs in none of the
-other files. Three have one: the resource scripts of the two editors,
-where Microsoft's compiler wrote it, and the `pcx.h` of the Victor
-library, whose records hold Windows handles in the editors.
+other files.
 
-The two editors compile the shared sources with VC6, so shared code stays
-VC6-era C++. They do not use `src/Platform`: `src/Platform/Editors` has
-the files of the interface that they call (files, notices, the Microsoft
-runtime's random numbers and clock, the debug build's reports) over
-Windows' own calls. The types the interface takes from the system, such
-as `RECT`, are in the `PlatformTypes.h` of `src/Platform/include` for the
-game and of `src/Platform/Editors/include` for the editors; the build
-puts one of the two on the include path. Files that only the game
-compiles use C++17.
+Windows' types that the interface and the game's records use, such as
+`RECT`, are in [PlatformTypes.h](../include/Platform/PlatformTypes.h). The
+sources are C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile`,
   `platform::resolvePath` and `platform::absolutePath` for game paths
@@ -124,10 +117,11 @@ compiles use C++17.
   theirs to compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
   program, other programs and the debugger's lines.
-- [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
-  picture in the `Data` folder takes the place of an archive's; Victor
-  read it in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it
-  here behind the same five calls: 256 colors and 24-bit RGB.
+- [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry.
+- [Pcx.h](../include/Platform/Pcx.h): a loose PCX picture in the `Data`
+  folder takes the place of an archive's. The Victor image library read it
+  in the original, and [Pcx.cpp](../src/Platform/Pcx.cpp) reads it here
+  behind the same calls: 256 colors and 24-bit RGB.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
 - [Program.h](../include/Platform/Program.h) and
@@ -336,8 +330,9 @@ This configures, builds and tests the `linux` preset in `build/linux`
 with nixpkgs' Clang, SDL3 and FFmpeg. Arguments go to the build step.
 Clang is also the compiler of the Windows and browser builds, and GCC has
 no switch for its warning on the game's narrow enum bit-fields. Without
-Nix, use Clang, SDL3 3.4 and FFmpeg development files, and CMake 3.20 or
-newer:
+Nix, use Clang, SDL3 3.4 and FFmpeg development files, CMake 3.20 or newer
+and the source of Dear ImGui 1.93.1 in a folder that `HOMM3_IMGUI` names
+([the editors' dialogs](dialogs.md#the-font-and-dear-imgui)):
 
 ```sh
 nix develop .#linux                 # or a host with them
@@ -392,10 +387,17 @@ The port builds with SSE2 (`-msse2 -mfpmath=sse`), whose double
 arithmetic is IEEE double, the same as the x87 at 53 bits inside the
 range of normal numbers, and evaluates float expressions as double
 (`-ffp-eval-method=double`), rounding them to float where VC6 does: at
-assignments, casts and arguments. VC6 did not round what a function
-returned, so the functions whose last step is a calculation return
-double, and two more places round or wrap by hand
-([Visual Studio](visual-studio.md#what-differs-from-the-visual-c-60-build)).
+assignments, casts and arguments. VC6 differed in three things, which the
+sources now write out:
+
+- It did not round what a function returned, so the functions whose last
+  step is a calculation return double. Otherwise Learning gives 1049
+  instead of 1050 experience for a chest of 1000.
+- A number too large for `i32` kept its low 32 bits. The code converts
+  through `i64` where this happens.
+- A `float` calculation was rounded when a function call interrupted it.
+  The sources round there with a cast or a variable.
+
 Contraction into fused multiply-adds is off. The x87 at 53 bits was the
 other choice; Clang keeps float values in registers across statements
 without `/Op`'s rounding, so it would match less often. The C library's transcendental functions may still
@@ -467,7 +469,7 @@ run on Linux, in 64 bits.
 
 ```sh
 nix build .#windows                 # result/bin/Heroes III.exe
-nix run . -- game                   # the same, copied to build/windows
+nix run .                           # the same in build/windows, and the game for Linux
 ```
 
 Windows gets the same program as Linux and the Mac, for 64-bit processors:
@@ -501,7 +503,9 @@ The browser build is the same program compiled by Emscripten for
 wasm32, which is a 32-bit little-endian target like i686: the same
 sources, the same SDL3 and FFmpeg backends, the same replay and
 screenshot hooks. It plays the gameplay replays to the same screenshots
-as the Linux build, byte for byte (below).
+as the Linux build, byte for byte (below). The map editor and the campaign
+editor are pages of their own beside the game's
+([the editors in the browser](editors.md#in-the-browser)).
 
 ### Build and run in the browser
 
@@ -514,12 +518,21 @@ with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
 a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
 Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
 swresample, nothing else). Emscripten keeps the system libraries it
-builds in `build/emscripten-cache`. The page is `build/wasm/Game/heroes3.html`
-with its `heroes3.js` and `heroes3.wasm` (7.5 MB). By hand:
+builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
+a `.js` file of 0.2 MB and its program:
+
+| Page | Program | Sent with gzip |
+| --- | --- | --- |
+| `heroes3.html` | `heroes3.wasm`, 8.0 MB | 2.4 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.2 MB | 2.0 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.4 MB | 1.4 MB |
+
+The folder `licences` there belongs to the editors. By hand:
 
 ```sh
-nix develop .#wasm                  # Emscripten, Node, Chromium, and the
+nix develop .#wasm                  # Emscripten, Node, Chromium, the
                                     # HOMM3_WEB_SDL3 and HOMM3_WEB_FFMPEG builds
+                                    # and Dear ImGui in HOMM3_IMGUI
 emcmake cmake --preset wasm
 cmake --build --preset wasm
 HOMM3_DATA=/path/to/Heroes3 ctest --preset wasm
@@ -545,9 +558,10 @@ python3 tools/package_web_data.py --game-data /path/to/Heroes3 --output build/wa
 ```
 
 The first copies the game's folders (`Data`, `Maps`, `MP3`, `Games`,
-`Random_Maps` and `languages`, 941 MB for Complete) to `data/` with an index,
+`Random_Maps` and `languages`, 941 MB for Complete) and the two original editors,
+from which the editors' pages take their pictures, to `data/` with an index,
 `data/index.json`; the second links to them instead, for a server on the
-same computer. The page then offers a Start button that needs no folder.
+same computer. The pages then offer a Start button that needs no folder.
 Any static server that answers HTTP range requests can serve the
 bundle; `web/serve.mjs` does, Python's `http.server` does not. Do not
 publish your game's files.
@@ -644,15 +658,26 @@ well ahead of its clock.
 
 It is `/user`, Emscripten's IndexedDB file system. It is
 read back from IndexedDB before the program starts, and written to it
-whenever the game closes a file it changed there (`autoPersist`), when
-the game ends and when the page is hidden or closed. Saved games and
-`registry.reg` therefore survive a reload; the test checks it.
+whenever the program closes a file it changed there (`autoPersist`) and when
+it ends. Saved games and `registry.reg` therefore survive a reload; the test
+checks it. A browser that does not keep the files, because its disk is full or
+the window is a private one, gets a red note in the corner of the page.
+
+The game and the editors have this folder in common, also when they are open in
+several tabs. Emscripten's own copying would make IndexedDB like the folder of
+the page that saves, and so delete what another page saved since. `$H3USER` in
+[web/library.js](../web/library.js) compares both with what they last had in
+common, and a change on either side goes to the other. If both changed the same
+file, the later one stays. A page looks for the others' files when the player
+turns to it. So a map that was just saved in the editor is in the game's list of
+scenarios.
 
 ### The page
 
-[web/shell.html](../web/shell.html) loads the program, offers Start (or
-the folder choice) and starts the game on a click, which is also the
-gesture browsers require before a page plays sound. The canvas is the
+[web/shell.html](../web/shell.html) is the page of all three programs. It
+loads the program, offers Start (or the folder choice) and starts it on a
+click, which is also the gesture browsers require before a page plays sound.
+The game's canvas is the
 largest 4:3 box of the page. SDL makes it that many device pixels and
 scales the game's 800x600 screen into it with its pixel-art filter: the
 game's pixels stay sharp and of one size, and only their edges are
@@ -663,13 +688,20 @@ with a message saying which are missing. When the game ends, the page
 says so and offers to start again. The game's request for full screen is
 ignored, as a page may only go full screen on the player's gesture.
 
-### The browser test
+An editor's canvas is the whole page, in the screen's own pixels. Its page reads
+only `Data`, `Maps` and the two original editors, needs no `Heroes3.snd` and has
+no button for language packs. Under Start are links to the other two pages.
 
-`ctest --preset wasm` runs [browser-test.mjs](../web/test/browser-test.mjs):
+### The browser tests
+
+`ctest --preset wasm` runs three tests, one after the other: `browser` for the
+game, and `browser_map_editor` and `browser_campaign_editor`
+([their tests](editors.md#tests-in-the-browser)). Each opens
 the page in a headless Chromium driven through the DevTools protocol,
 with the installation packaged as links and served by `web/serve.mjs`.
 It reports itself skipped without `HOMM3_DATA` or without a browser
-(`HOMM3_CHROMIUM`, which the flake sets).
+(`HOMM3_CHROMIUM`, which the flake sets). The game's is
+[browser-test.mjs](../web/test/browser-test.mjs):
 
 | Run | Checks |
 | --- | --- |
@@ -894,9 +926,9 @@ what the original does.
 | Order of stacks | Let two stacks that overlap [change their order](../src/Game/army.cpp) in depth without moving. | The old order stays outside the frame's bounds. | The bounds take in both stacks. |
 | Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
 
-The two editors share the resource manager and so its three corrections:
+Three of these are in the resource manager, which the editors use too:
 pictures with one name, quarter-size objects and general RLE. Among the
-installed game's files only the second changes anything there: at the
+installed game's files only the second changes anything in an editor: at the
 smallest zoom of the map editor, shadows and flags lie where they belong.
 
 ### Drawing that depends on the pixels below
@@ -1342,13 +1374,11 @@ the same, and otherwise one of its own, on Windows too:
 | `__min`, `__max` | `min` and `max` of `includes.h`; `strongest` and `weakest` of [hsv.h](../include/ResourceManager/hsv.h) for the parts of a colour |
 | `strstream` | `std::ostringstream`, `std::istringstream`, `std::stringbuf` |
 
-The editors compile the shared files among these with the same functions.
-Their `absolutePath` is still `_fullpath`, in `src/Platform/Editors`.
 
-`min` and `max` are those of `includes.h` in every file. It adds templates
-for compilers other than VC6, which ranks every integer to `int`
-conversion above integer to `double` and so gives any two integers to its
-`int` overloads.
+`min` and `max` are those of `includes.h` in every file. The game was
+compiled with VC6, which ranks every integer to `int` conversion above
+integer to `double` and so gives any two integers to the `int` overloads.
+Templates in `includes.h` make the same choice.
 
 ## Failures and deliberate no-ops
 
@@ -1463,12 +1493,11 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Open questions
 
-- The game no longer compiles with VC6, but the two editors do, and they
-  share its sources. Shared code is therefore still C++98 with VC6's
-  library: `std::auto_ptr`, `throw()` specifications and iterator
-  assumptions. libc++ (Emscripten, the Android NDK) removes
+- Nothing here compiles with VC6 any more, but much code still has the
+  C++98 of VC6's library: `std::auto_ptr`, `throw()` specifications and
+  iterator assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
-  defined, which the browser build does.
+  defined, which the build does. It can be replaced step by step.
 - Case matching covers ASCII letters only. Localized installations with
   non-ASCII file names would need byte-exact names.
 - The enum bit-fields of `mapcell.h` are signed on every compiler where

@@ -19,16 +19,16 @@ it by hand when the change is merged.
 - Build the affected programs using [README.md](README.md) and check
   the changed behavior. A change to the game needs `nix run .#linux` with
   `HOMM3_DATA` set, and `nix build .#windows`. Publication runs
-  `nix run . -- all` for the Windows game and both editors, and
-  `nix flake check` for the Linux game and the tests that need no game data.
-- The two editors are MFC programs for Windows. VC6 builds them
-  (`nix run .#vc6`), and `nix run .#cxx17` builds them with Clang and runs
-  the compile-time [editor](tests/editor_types.cpp) checks; the game's own
-  build compiles the [game's](tests/engine_types.cpp). They share the game's sources,
-  so shared sources stay compilable by VC6.
-  GitHub also builds them with [Visual Studio](docs/visual-studio.md).
+  `nix run . -- all` for the game and its two editors on Linux and Windows,
+  and `nix flake check` for the tests that need no game data.
   When `tools/Cargo.toml` is present, publication also runs the Rust
   workspace tests.
+- The map editor (`src/Editor`) and the campaign editor (`src/CampaignEditor`)
+  need neither MFC nor Windows, and share one
+  [dialog library](docs/dialogs.md). Keep the names
+  of files, classes and functions, so that fixes of the engine branch, which
+  builds the original editors, still fit. Do not bring back MFC or a build
+  with VC6: all sources are C++17 for Clang.
 - Keep [optional fixes](docs/optional-fixes.md) together under
   `HOMM3_FIX_BUGS`, which defaults to off. Check both settings if a refactor
   touches such a path.

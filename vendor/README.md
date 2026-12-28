@@ -1,9 +1,8 @@
 # Vendor dependencies
 
-This directory contains the third-party source the programs are built with:
-zlib for the game and the editors, and Victor for the editors. The game's
-window, sound and movies come from SDL3 and FFmpeg, which are not kept here
-(docs/porting.md).
+This directory contains the third-party source the game is built with: zlib.
+Its window, sound and movies come from SDL3 and FFmpeg, which are not kept
+here (docs/porting.md).
 
 `zlib-1.1.3/` is the RETAIL zlib source: the official zlib 1.1.3 release plus
 NWC's two deviations and one `#ifndef` for current compilers, all in `gzio.c`,

@@ -169,6 +169,10 @@ order:
 4. otherwise the page of the selected language, and the button has a question
    mark: `1252  Äéñ ?`.
 
+The [editors](editors.md#other-languages) take the same page
+([mapcodepage.h](../include/Game/mapcodepage.h)), but for step 4 that of the
+system's language.
+
 The log says which page a map got and why, for 3 and 4: `code page 1251: 537 of
 546 letters stand beside another`. On 1,114 maps of eight releases no page was
 wrong; 31 with one or two such letters were left open.

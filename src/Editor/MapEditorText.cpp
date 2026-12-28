@@ -2,7 +2,7 @@
 // strings, then one group per dialog, page and menu, each after its heading
 // line. Each reference's dynamic initializer stores the address of its
 // group's array element, so the definitions follow every group's index
-// order. No stdafx.h: the map model's sources read no MFC.
+// order.
 #include "Editor/common.h"
 
 #include <assert.h>

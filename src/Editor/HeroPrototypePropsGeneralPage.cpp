@@ -1,23 +1,16 @@
 // The general page of the map specifications' hero customization sheet.
-// It renders the 163 portraits once and stretches the shown one into a
-// bitmap sized to the portrait control; a player may hire the hero only
+// It shows one of the 163 portraits; a player may hire the hero only
 // when on the map.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include <ctype.h>
 #include <stdio.h>
 
 #include <string>
 
-#include "bitmap816.h"
-#include "exceptions.h"
 #include "herotraits.h"
-#include "resourcemanager.h"
-#include "resourceptr.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedString.h"
-#include "Editor/GDIObjectSelector.h"
+#include "Editor/FormattedStdString.h"
+#include "Editor/HeroPortrait.h"
 #include "Editor/HeroPrototypePropsGeneralPage.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/StringUtil.h"
@@ -70,91 +63,44 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
     _onPlayerCheck(TPlayer(7));
 }
 
-#include "terrain.h"
-
-// Whether the text is empty or only white space.
-//
-// Retail bug: isspace receives each char sign-extended, so a character
-// above 127 is looked up before the runtime's character table. A name or
-// rumor made of such characters can then count as blank: with the image's
-// data, for example, an e with a circumflex (0xea) reads as white space.
-bool _isspace(const CString& text)
-{
-    u32 i = text.GetLength();
-    while (i > 0) {
-        if (!isspace(text.GetAt(--i)))
-            return false;
-    }
-    return true;
-}
-
-// Render every hero's large portrait once into a 16-bit DIB section.
 THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID,
                                                                THeroPrototype* pNewPrototype,
                                                                const TPlayerMask& playersPresent)
-    : CPropertyPage(THeroPrototypePropsGeneralPage::IDD),
+    : Page(THeroPrototypePropsGeneralPage::IDD),
       _m_pParentSheet(pParentSheet),
       _m_heroID(heroID),
       _m_pNewPrototype(pNewPrototype),
       _m_playersPresent(playersPresent),
       _m_bModified(false)
 {
-    _m_className = _T("");
     _m_gender = -1;
-    m_psp.pszTitle = m_strCaption = SHeroPrototypePropsGeneralPageText::kCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    _m_apPortrait = TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> >(
-        new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
-    if (!_m_apPortrait.get())
-        throw TAllocationFailure();
-    for (u32 portrait = 0; portrait < kNumHeroPortraits; portrait++) {
-        TResourcePtr<Bitmap816> pBitmap(ResourceManager::GetBitmap816(akHeroTraits[portrait].m_large_portrait_name));
-        if (!pBitmap.get())
-            throw TRuntimeError();
-        std::auto_ptr<T16bppDIBSection> pPortrait(new T16bppDIBSection(pBitmap->GetWidth(), pBitmap->GetHeight()));
-        if (!pPortrait.get())
-            throw TAllocationFailure();
-        pBitmap->Draw(0, 0, pBitmap->GetWidth(), pBitmap->GetHeight(), pPortrait->getPixels(), 0, 0,
-                      pPortrait->getWidth(), pPortrait->getHeight(), pPortrait->getPitch(), false);
-        _m_apPortrait.get()[portrait] = pPortrait;
-    }
+    setText(SHeroPrototypePropsGeneralPageText::kCaptionStr);
+    for (i32 player : akPlayerCheckIDs)
+        _m_aPlayerCheck.push_back(&get<dialogs::Button>(player));
+    bindText(IDC_CLASS_NAME_STATIC, _m_className);
+    bindRadio(IDC_MALE_RADIO, _m_gender);
+    onChange(IDC_NAME_EDIT, &THeroPrototypePropsGeneralPage::OnChangeNameEdit);
+    onStep(IDC_PORTRAIT_SPIN, &THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin);
+    onClick(IDC_EVENT_PLAYER1_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer1Check);
+    onClick(IDC_EVENT_PLAYER2_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer2Check);
+    onClick(IDC_EVENT_PLAYER3_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer3Check);
+    onClick(IDC_EVENT_PLAYER4_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer4Check);
+    onClick(IDC_EVENT_PLAYER5_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer5Check);
+    onClick(IDC_EVENT_PLAYER6_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer6Check);
+    onClick(IDC_EVENT_PLAYER7_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer7Check);
+    onClick(IDC_EVENT_PLAYER8_CHECK, &THeroPrototypePropsGeneralPage::OnPlayer8Check);
 }
 
-THeroPrototypePropsGeneralPage::~THeroPrototypePropsGeneralPage()
-{
-}
-
-// Stretch the current portrait into the portrait bitmap and show it. The
-// bitmap is taken from the control while it is drawn.
 void THeroPrototypePropsGeneralPage::_setPortrait()
 {
-    _m_portraitStatic.SetBitmap(NULL);
-    {
-        CClientDC dc(this);
-        CDC memDC;
-        memDC.CreateCompatibleDC(&dc);
-        BITMAP bitmap;
-        _m_portraitBitmap.GetBitmap(&bitmap);
-        TGDIObjectSelector<CBitmap> bitmapSelector(&memDC, &_m_portraitBitmap);
-        CDC portraitDC;
-        portraitDC.CreateCompatibleDC(&dc);
-        CBitmap* pPortrait = _m_apPortrait.get()[_m_portrait].get();
-        BITMAP portraitBitmap;
-        pPortrait->GetBitmap(&portraitBitmap);
-        TGDIObjectSelector<CBitmap> portraitSelector(&portraitDC, pPortrait);
-        i32 oldMode = memDC.SetStretchBltMode(COLORONCOLOR);
-        memDC.StretchBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &portraitDC, 0, 0, portraitBitmap.bmWidth,
-                         portraitBitmap.bmHeight, SRCCOPY);
-        memDC.SetStretchBltMode(oldMode);
-    }
-    _m_portraitStatic.SetBitmap(_m_portraitBitmap);
+    _m_portraitStatic.setImage(heroPortrait(_m_portrait));
 }
 
 // Keep the count of players who may hire the hero; the sheet's OK is held
 // off while it is 0.
 void THeroPrototypePropsGeneralPage::_onPlayerCheck(TPlayer player)
 {
-    if (_m_aPlayerCheck[player].GetCheck()) {
+    if (_m_aPlayerCheck[player]->check()) {
         if (!_m_availability[player]) {
             if (_m_numAvailable++ == 0)
                 _m_pParentSheet->onEnableOK();
@@ -167,128 +113,96 @@ void THeroPrototypePropsGeneralPage::_onPlayerCheck(TPlayer player)
     }
 }
 
-void THeroPrototypePropsGeneralPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_PORTRAIT_SPIN, _m_portraitSpin);
-    DDX_Control(pDX, IDC_PORTRAIT, _m_portraitStatic);
-    DDX_Control(pDX, IDC_NAME_EDIT, _m_nameEdit);
-    DDX_Control(pDX, IDC_EXPERIENCE_COMBO, _m_experienceCombo);
-    DDX_Text(pDX, IDC_CLASS_NAME_STATIC, _m_className);
-    DDX_Radio(pDX, IDC_MALE_RADIO, _m_gender);
-    for (i32 player = 0; player < kNumPlayers; player++)
-        DDX_Control(pDX, akPlayerCheckIDs[player], _m_aPlayerCheck[player]);
-}
-
-BEGIN_MESSAGE_MAP(THeroPrototypePropsGeneralPage, CPropertyPage)
-    ON_EN_CHANGE(IDC_NAME_EDIT, OnChangeNameEdit)
-    ON_NOTIFY(UDN_DELTAPOS, IDC_PORTRAIT_SPIN, OnDeltaposPortraitSpin)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER1_CHECK, OnPlayer1Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER2_CHECK, OnPlayer2Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER3_CHECK, OnPlayer3Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER4_CHECK, OnPlayer4Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER5_CHECK, OnPlayer5Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER6_CHECK, OnPlayer6Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER7_CHECK, OnPlayer7Check)
-    ON_BN_CLICKED(IDC_EVENT_PLAYER8_CHECK, OnPlayer8Check)
-END_MESSAGE_MAP()
-
 namespace {
 // The experience of each of the first twelve levels, the combo's choices.
 const i32 akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 }
 
 // Show the prototype: its class's name, name, experience (the first twelve
-// levels' experience offered, digits only), portrait and gender. The
-// portrait control widens to the spin's left edge and bottom, as on the
-// hero's general page, and its bitmap is made at the new client size. Only
+// levels' experience offered, digits only), portrait and gender. Only
 // the players present on the map can be checked.
 //
 // Retail bug: the hire count starts without telling the sheet. A prototype
 // that no present player may hire opens with OK enabled, and checking a
 // player then takes the sheet's disable count below zero, so clearing that
 // check again leaves OK enabled with no player who may hire the hero.
-BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
+void THeroPrototypePropsGeneralPage::onInit()
 {
-    GetDlgItem(IDC_CLASS_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kClassStaticStr);
-    GetDlgItem(IDC_NAME_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kNameStaticStr);
-    GetDlgItem(IDC_EXPERIENCE_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kExperienceStaticStr);
-    GetDlgItem(IDC_PORTRAIT_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kPortraitStaticStr);
-    GetDlgItem(IDC_GENDER_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kGenderStaticStr);
-    GetDlgItem(IDC_MALE_RADIO)->SetWindowText(SHeroPropsGeneralPageText::kMaleRadioStr);
-    GetDlgItem(IDC_FEMALE_RADIO)->SetWindowText(SHeroPropsGeneralPageText::kFemaleRadioStr);
-    GetDlgItem(IDC_MAY_BE_HIRED_BY_STATIC)->SetWindowText(SHeroPrototypePropsGeneralPageText::kMayBeHiredByStaticStr);
-    GetDlgItem(IDC_EVENT_PLAYER1_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 1));
-    GetDlgItem(IDC_EVENT_PLAYER2_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 2));
-    GetDlgItem(IDC_EVENT_PLAYER3_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 3));
-    GetDlgItem(IDC_EVENT_PLAYER4_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 4));
-    GetDlgItem(IDC_EVENT_PLAYER5_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 5));
-    GetDlgItem(IDC_EVENT_PLAYER6_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 6));
-    GetDlgItem(IDC_EVENT_PLAYER7_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 7));
-    GetDlgItem(IDC_EVENT_PLAYER8_CHECK)->SetWindowText(TFormattedString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 8));
+    control(IDC_CLASS_STATIC).setText(SHeroPropsGeneralPageText::kClassStaticStr);
+    control(IDC_NAME_STATIC).setText(SHeroPropsGeneralPageText::kNameStaticStr);
+    control(IDC_EXPERIENCE_STATIC).setText(SHeroPropsGeneralPageText::kExperienceStaticStr);
+    control(IDC_PORTRAIT_STATIC).setText(SHeroPropsGeneralPageText::kPortraitStaticStr);
+    control(IDC_GENDER_STATIC).setText(SHeroPropsGeneralPageText::kGenderStaticStr);
+    control(IDC_MALE_RADIO).setText(SHeroPropsGeneralPageText::kMaleRadioStr);
+    control(IDC_FEMALE_RADIO).setText(SHeroPropsGeneralPageText::kFemaleRadioStr);
+    control(IDC_MAY_BE_HIRED_BY_STATIC).setText(SHeroPrototypePropsGeneralPageText::kMayBeHiredByStaticStr);
+    control(IDC_EVENT_PLAYER1_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 1));
+    control(IDC_EVENT_PLAYER2_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 2));
+    control(IDC_EVENT_PLAYER3_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 3));
+    control(IDC_EVENT_PLAYER4_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 4));
+    control(IDC_EVENT_PLAYER5_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 5));
+    control(IDC_EVENT_PLAYER6_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 6));
+    control(IDC_EVENT_PLAYER7_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 7));
+    control(IDC_EVENT_PLAYER8_CHECK).setText(
+        TFormattedStdString(SHeroPrototypePropsGeneralPageText::kPlayerCheckFmtStr, 8));
     _m_bModified = false;
     _m_className = THero::s_akClassTraits[THero::s_akTraits[_m_heroID].m_class].m_name;
     _m_portrait = _m_pNewPrototype->getPortrait();
     _m_gender = _m_pNewPrototype->getSex();
     _m_availability = _m_pNewPrototype->getAvailability();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     _m_bNameBlank = false;
-    _m_nameEdit.LimitText(THeroPrototype::s_kMaxNameLen);
-    _m_nameEdit.SetWindowText(_m_pNewPrototype->getName().c_str());
+    _m_nameEdit.setLimit(THeroPrototype::s_kMaxNameLen);
+    _m_nameEdit.setText(_m_pNewPrototype->getName());
     for (const i32* pExperience = akLevelExperience;
          pExperience < akLevelExperience + sizeof(akLevelExperience) / sizeof(akLevelExperience[0]);
          pExperience++)
-        _m_experienceCombo.AddString(TFormattedString("%d", *pExperience));
-    _m_experienceCombo.GetWindow(GW_CHILD)->ModifyStyle(0, ES_NUMBER);
-    _m_experienceCombo.LimitText(TDigits<s_kMaxExperience>::getDigits());
-    _m_experienceCombo.SetWindowText(TFormattedString("%d", _m_pNewPrototype->getExperience()));
-    {
-        CRect rect;
-        _m_portraitStatic.GetWindowRect(&rect);
-        ScreenToClient(&rect);
-        CRect spinRect;
-        _m_portraitSpin.GetWindowRect(&spinRect);
-        ScreenToClient(&spinRect);
-        rect.right = spinRect.left;
-        rect.bottom = spinRect.bottom;
-        _m_portraitStatic.MoveWindow(&rect, FALSE);
-        _m_portraitStatic.GetClientRect(&rect);
-        CClientDC dc(this);
-        _m_portraitBitmap.CreateCompatibleBitmap(&dc, rect.Width(), rect.Height());
-    }
+        _m_experienceCombo.add(std::to_string(*pExperience));
+    _m_experienceCombo.setDigitsOnly(true);
+    _m_experienceCombo.setLimit(TDigits<s_kMaxExperience>::getDigits());
+    _m_experienceCombo.setText(std::to_string(_m_pNewPrototype->getExperience()));
+    widenPortrait(_m_portraitStatic, _m_portraitSpin);
     _setPortrait();
-    _m_portraitSpin.SetRange(0, kNumHeroPortraits - 1);
-    UDACCEL accel = { 0, 1 };
-    _m_portraitSpin.SetAccel(1, &accel);
-    _m_portraitSpin.SetPos(_m_portrait);
+    _m_portraitSpin.setRange(0, kNumHeroPortraits - 1);
+    _m_portraitSpin.setLongestStep(1);
+    _m_portraitSpin.setPosition(_m_portrait);
     _m_numAvailable = 0;
     for (i32 player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player]) {
             if (_m_availability[player]) {
                 _m_numAvailable++;
-                _m_aPlayerCheck[player].SetCheck(BST_CHECKED);
+                _m_aPlayerCheck[player]->setCheck(1);
             }
         } else
-            _m_aPlayerCheck[player].EnableWindow(FALSE);
+            _m_aPlayerCheck[player]->enable(false);
     }
-    return TRUE;
+#if HOMM3_FIX_BUGS
+    // On a map without players there is nobody to check.
+    if (_m_numAvailable == 0 && _m_playersPresent.any())
+        _m_pParentSheet->onDisableOK();
+#endif
 }
 
-void THeroPrototypePropsGeneralPage::OnOK()
+void THeroPrototypePropsGeneralPage::onOK()
 {
-    CPropertyPage::OnOK();
     {
-        CString name;
-        _m_nameEdit.GetWindowText(name);
-        if (static_cast<LPCTSTR>(name) != _m_pNewPrototype->getName()) {
+        std::string name = _m_nameEdit.text();
+        if (name != _m_pNewPrototype->getName()) {
             _m_bModified = true;
-            _m_pNewPrototype->setName(std::string(name));
+            _m_pNewPrototype->setName(name);
         }
     }
     {
         i32 experience = 0;
-        CString text;
-        _m_experienceCombo.GetWindowText(text);
-        sscanf(text, "%d", &experience);
+        std::string text = _m_experienceCombo.text();
+        sscanf(text.c_str(), "%d", &experience);
         if (experience != _m_pNewPrototype->getExperience()) {
             _m_bModified = true;
             _m_pNewPrototype->setExperience(experience);
@@ -311,9 +225,7 @@ void THeroPrototypePropsGeneralPage::OnOK()
 // Tell the sheet when the name turns blank or stops being blank.
 void THeroPrototypePropsGeneralPage::OnChangeNameEdit()
 {
-    CString name;
-    _m_nameEdit.GetWindowText(name);
-    if (_isspace(name)) {
+    if (_isspace(_m_nameEdit.text())) {
         if (!_m_bNameBlank) {
             _m_pParentSheet->onDisableOK();
             _m_bNameBlank = true;
@@ -325,14 +237,12 @@ void THeroPrototypePropsGeneralPage::OnChangeNameEdit()
 }
 
 // Show the portrait the spin moves to; a step out of range is refused.
-void THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult)
+bool THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin(i32 position, i32 step)
 {
-    NM_UPDOWN* pNMUpDown = (NM_UPDOWN*)pNMHDR;
-    i32 portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
-    if (portrait >= 0 && portrait < kNumHeroPortraits) {
-        _m_portrait = portrait;
-        _setPortrait();
-        *pResult = 0;
-    } else
-        *pResult = 1;
+    i32 portrait = position + step;
+    if (portrait < 0 || portrait >= kNumHeroPortraits)
+        return false;
+    _m_portrait = portrait;
+    _setPortrait();
+    return true;
 }

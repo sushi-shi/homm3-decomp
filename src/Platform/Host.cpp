@@ -505,7 +505,7 @@ Clock clockFor(bool replay, bool recording)
 
 }
 
-bool startup()
+bool startup(Program program)
 {
     t_task = &mainTask();
 
@@ -527,13 +527,15 @@ bool startup()
         return false;
     }
 
-    const std::optional<std::string> record = recordingPath();
+    const std::optional<std::string> record = program == Program::Game ? recordingPath() : std::nullopt;
     g_clock = clockFor(g_unattended, record.has_value());
     // The game's time of day starts at the host's.
     if (record && !g_unattended)
         g_virtualDate = static_cast<i64>(std::time(nullptr)) - kVirtualStart / 1000;
     trace::open();
     g_paceOrigin = std::chrono::steady_clock::now();
+    if (program == Program::Editor)
+        return true;
     if (!window::startup(replay, record.value_or(""), environment("HOMM3_SCREENSHOT")))
         return false;
     session::describeHost();

@@ -83,7 +83,7 @@ public:
     friend std::istream& operator>>(std::istream& is, TObjectType& objectType);
     friend TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType);
     friend TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType);
-    friend struct std::less<TObjectType>;
+    friend bool operator<(const TObjectType& lhs, const TObjectType& rhs);
 
 private:
     static std::vector<_TImageInfo>& _getAImageInfo();
@@ -204,12 +204,7 @@ TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType);
 
 // Object types are ordered member by member so they can key the map
 // editor's object-type map.
-namespace std {
-template <>
-struct less<TObjectType> : public binary_function<TObjectType, TObjectType, bool> {
-    bool operator()(const TObjectType& lhs, const TObjectType& rhs) const;
-};
-}
+bool operator<(const TObjectType& lhs, const TObjectType& rhs);
 
 class TObjectTypeTable {
 public:

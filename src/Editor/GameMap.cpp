@@ -3,12 +3,10 @@
 // their cells, the objects placed on them, the map's books on heroes,
 // towns, players and capped object types, the conditions, the map file and
 // the text export.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <stdlib.h>
 #include <algorithm>
 #include <istream>
@@ -20,6 +18,7 @@
 
 #include "artifact.h"
 #include "herotraits.h"
+#include "Platform/Random.h"
 #include "Editor/Array.h"
 #include "Editor/BitsetIterator.h"
 #include "Editor/BlackBox.h"
@@ -36,6 +35,7 @@
 #include "Editor/QuestGuard.h"
 #include "Editor/QuestLocation.h"
 #include "Editor/RawStream.h"
+#include "Editor/StringUtil.h"
 #include "Editor/RawStreamWriteValue.h"
 #include "Editor/SeersHut.h"
 #include "TilePoint.h"
@@ -618,12 +618,12 @@ public:
     void _onRemovingGeneralObject(const TGameObject& obj);
     void _registerLinkable(const TLinkableObject& linkable, bool bSecondLayer, u32 objID);
     void _onLinkableAdded(const TLinkableObject* pLinkable, bool bSecondLayer, u32 objID);
-    void _unregisterLinkable(const TLinkableObject& linkable);
+    void _unregisterLinkable(const TLinkableObject& linkable, bool bRemoved = true);
     void _onRemovingLinkable(const TLinkableObject* pLinkable);
     void _onPlayableAdded(const TPlayableObject* pPlayable, bool bSecondLayer, u32 objID);
     void _onRemovingPlayable(const TPlayableObject* pPlayable);
     void _onTownAdded(const TTown* pTown, bool bSecondLayer, u32 objID);
-    void _onRemovingTown(const TTown* pTown);
+    void _onRemovingTown(const TTown* pTown, bool bRemoved = true);
     void _onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, u32 objID);
     void _onRemovingBasicHero(const TBasicHero* pHero);
     // The THero level of the family: a hero is linkable and a basic hero.
@@ -635,9 +635,9 @@ public:
     void _onHeroPlaceholderAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, u32 objID);
     void _onRemovingHeroPlaceholder(const THeroPlaceholder* pPlaceholder);
     void _onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, u32 objID);
-    void _onRemovingRandomHero(const TRandomHero* pHero);
+    void _onRemovingRandomHero(const TRandomHero* pHero, bool bRemoved = true);
     void _onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, u32 objID);
-    void _onRemovingIdentifiedHero(const TIdentifiedHero* pHero);
+    void _onRemovingIdentifiedHero(const TIdentifiedHero* pHero, bool bRemoved = true);
     void _onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, u32 objID);
     void _onRemovingHolyGrail(const THolyGrail* pHolyGrail);
     bool _isMapPlayable() const;
@@ -1292,14 +1292,22 @@ void TGameMap::_TImpl::setTimedEvents(const vector<TTimedEvent>& newTimedEvents)
     *_m_pProperties->m_paTimedEvent = newTimedEvents;
 }
 
+// The specifications sheet can give the map a condition whose town, hero or
+// monster was in the underground that the same OK has deleted. The map then
+// has none, as when the object is removed. The original kept the condition and
+// read freed memory when it saved the map.
 void TGameMap::_TImpl::setVictoryCondition(auto_ptr<TVictoryCondition> pNewVictoryCondition)
 {
+    if (!_isValid(pNewVictoryCondition.get()))
+        pNewVictoryCondition.reset();
     TRefCountingAutoPtr<TVictoryCondition> pVictoryCondition(pNewVictoryCondition);
     _m_pProperties->m_pVictoryCondition = pVictoryCondition;
 }
 
 void TGameMap::_TImpl::setLossCondition(auto_ptr<TLossCondition> pNewLossCondition)
 {
+    if (!_isValid(pNewLossCondition.get()))
+        pNewLossCondition.reset();
     TRefCountingAutoPtr<TLossCondition> pLossCondition(pNewLossCondition);
     _m_pProperties->m_pLossCondition = pLossCondition;
 }
@@ -1521,14 +1529,22 @@ void TGameMap::_TImpl::setHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID
     }
 }
 
+// Retail bug: for the new owner the hero is taken off the map and put back,
+// which clears the quests to defeat this hero.
 void TGameMap::_TImpl::setHeroOwner(bool bSecondLayer, u32 objID, TPlayer newOwner)
 {
+#if HOMM3_FIX_BUGS
+    // The object stays on the map with its quests and linked dwellings.
+    const bool bRemoved = false;
+#else
+    const bool bRemoved = true;
+#endif
     THero* pHero = dynamic_cast<THero*>(getPLayer(bSecondLayer)->getPObject(objID));
     TRandomHero* pRandomHero = dynamic_cast<TRandomHero*>(pHero);
     if (pRandomHero != NULL)
-        _onRemovingRandomHero(pRandomHero);
+        _onRemovingRandomHero(pRandomHero, bRemoved);
     else
-        _onRemovingIdentifiedHero(static_cast<TIdentifiedHero*>(pHero));
+        _onRemovingIdentifiedHero(static_cast<TIdentifiedHero*>(pHero), bRemoved);
     pHero->setOwner(newOwner);
     if (pRandomHero != NULL)
         _onRandomHeroAdded(pRandomHero, bSecondLayer, objID);
@@ -1561,18 +1577,27 @@ void TGameMap::_TImpl::removeVisitingHero(bool bSecondLayer, u32 objID)
 }
 
 // The visiting hero changes owner with the town.
+// Retail bug: for the new owner both are taken off the map and put back, which
+// unlinks the random dwellings of a random town's type and clears the quests to
+// defeat the hero.
 void TGameMap::_TImpl::setTownOwner(TPlayer newOwner, bool bSecondLayer, u32 objID)
 {
+#if HOMM3_FIX_BUGS
+    // The object stays on the map with its quests and linked dwellings.
+    const bool bRemoved = false;
+#else
+    const bool bRemoved = true;
+#endif
     TTown* pTown = dynamic_cast<TTown*>(getPLayer(bSecondLayer)->getPObject(objID));
     THero* pVisitingHero = pTown->getPVisitingHero();
     if (pVisitingHero != NULL) {
         TRandomHero* pRandomHero = dynamic_cast<TRandomHero*>(pVisitingHero);
         if (pRandomHero != NULL)
-            _onRemovingRandomHero(pRandomHero);
+            _onRemovingRandomHero(pRandomHero, bRemoved);
         else
-            _onRemovingIdentifiedHero(static_cast<TIdentifiedHero*>(pVisitingHero));
+            _onRemovingIdentifiedHero(static_cast<TIdentifiedHero*>(pVisitingHero), bRemoved);
     }
-    _onRemovingTown(pTown);
+    _onRemovingTown(pTown, bRemoved);
     pTown->setOwner(newOwner);
     if (pVisitingHero != NULL)
         pVisitingHero->setOwner(newOwner);
@@ -1682,13 +1707,12 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     }
 }
 
+// None for a reference into an underground that the map no longer has.
 const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, u32 objID) const
 {
-    assert(!bSecondLayer || _m_bTwoLayer);
-    const TLayer& layer = getLayer(bSecondLayer);
-    if (!layer.isObjectIDValid(objID))
+    if ((bSecondLayer && !_m_bTwoLayer) || !getLayer(bSecondLayer).isObjectIDValid(objID))
         return NULL;
-    return layer.getPObject(objID);
+    return getLayer(bSecondLayer).getPObject(objID);
 }
 
 // Where a linkable object lies.
@@ -2185,14 +2209,6 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
             slot.m_townTypes = townTypes.m_mask;
             slot.m_bRandomTown = townTypes.m_bRandom;
-#if HOMM3_FIX_BUGS
-        } else {
-            // Retail bug: Inactive slots leave both flags uninitialized.
-            // Every map writes the random-town flag and SoD also writes
-            // the custom-town flag. Use the inactive player's defaults.
-            slot.m_bCustomTownTypes = playerInfo.getBCustomTownTypes();
-            slot.m_bRandomTown = playerInfo.getTownTypes().m_bRandom;
-#endif
         }
         slot.m_bHasMainTown = playerInfo.getBHasMainTown();
         if (playerInfo.getBHasMainTown()) {
@@ -2370,13 +2386,6 @@ struct TFirstOccurenceLess {
         return pLhs->getFirstOccurence() < pRhs->getFirstOccurence();
     }
 };
-
-// A character that is not white space.
-//
-// Retail bug: isspace receives the char sign-extended, as in Rumor.cpp.
-struct TIsNotSpace {
-    bool operator()(char c) const { return !isspace(c); }
-};
 }
 
 // Reads back the text exportText writes: every section header, field and
@@ -2474,7 +2483,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                     if (line.size() > THeroPrototype::s_kMaxNameLen)
                         line.erase(THeroPrototype::s_kMaxNameLen);
                     replace(line.begin(), line.end(), '\t', ' ');
-                    if (find_if(line.begin(), line.end(), TIsNotSpace()) == line.end())
+                    if (_isspace(line))
                         throw TImportTextFailure();
                     editedPrototype.setName(line);
                 }
@@ -3049,12 +3058,12 @@ void TGameMap::_TImpl::_onLinkableAdded(const TLinkableObject* pLinkable, bool b
     _registerLinkable(*pLinkable, bSecondLayer, objID);
 }
 
-// A linkable object leaves: the linked quests naming it go, and so does
-// its place in the registry.
-void TGameMap::_TImpl::_unregisterLinkable(const TLinkableObject& linkable)
+// A linkable object leaves: its place in the registry goes, and with an
+// object that is removed the linked quests naming it.
+void TGameMap::_TImpl::_unregisterLinkable(const TLinkableObject& linkable, bool bRemoved)
 {
     u32 numLayers = _m_bTwoLayer ? 2 : 1;
-    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
+    for (u32 layerNum = 0; bRemoved && layerNum < numLayers; layerNum++) {
         const TLayer* pLayer = getPLayer(layerNum);
         for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
             const TQuestLocation* pQuestLocation = dynamic_cast<const TQuestLocation*>(pLayer->getPObject(*iter));
@@ -3216,12 +3225,12 @@ void TGameMap::_TImpl::_onTownAdded(const TTown* pTown, bool bSecondLayer, u32 o
     }
 }
 
-// A random town's dwellings lose their link to it; its player loses it
-// as a main town.
-void TGameMap::_TImpl::_onRemovingTown(const TTown* pTown)
+// The dwellings of a random town that is removed lose their link to it;
+// its player loses it as a main town.
+void TGameMap::_TImpl::_onRemovingTown(const TTown* pTown, bool bRemoved)
 {
     TMapObjectRef townRef = getLinkableObjectRef(pTown->getLinkID());
-    if (pTown->getType() == RANDOM_TOWN) {
+    if (bRemoved && pTown->getType() == RANDOM_TOWN) {
         u32 numLayers = _m_bTwoLayer ? 2 : 1;
         for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
             TLayer* pLayer = getPLayer(layerNum);
@@ -3247,7 +3256,7 @@ void TGameMap::_TImpl::_onRemovingTown(const TTown* pTown)
     }
     _m_pBookkeeping->m_numTowns--;
     _onRemovingPlayable(pTown);
-    _unregisterLinkable(*pTown);
+    _unregisterLinkable(*pTown, bRemoved);
 }
 
 // Heroes and placeholders count toward the map's heroes and their
@@ -3311,11 +3320,11 @@ void TGameMap::_TImpl::_onRandomHeroAdded(const TRandomHero* pHero, bool bSecond
     _m_apPlayerBookkeeping[pHero->getOwner()]->m_numRandomHeroes++;
 }
 
-void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
+void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero, bool bRemoved)
 {
     _m_apPlayerBookkeeping[pHero->getOwner()]->m_numRandomHeroes--;
     _onRemovingBasicHero(pHero);
-    _unregisterLinkable(*pHero);
+    _unregisterLinkable(*pHero, bRemoved);
 }
 
 // A specific hero is on the map once, where the map keeps it by its id.
@@ -3332,7 +3341,7 @@ void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool
     }
 }
 
-void TGameMap::_TImpl::_onRemovingIdentifiedHero(const TIdentifiedHero* pHero)
+void TGameMap::_TImpl::_onRemovingIdentifiedHero(const TIdentifiedHero* pHero, bool bRemoved)
 {
     THeroID heroID = pHero->getHeroID();
     if (pHero->getOwner() != ePlayerNone) {
@@ -3343,7 +3352,7 @@ void TGameMap::_TImpl::_onRemovingIdentifiedHero(const TIdentifiedHero* pHero)
     _m_pBookkeeping->m_heroesOnMap.set(heroID, false);
     _m_pBookkeeping->m_paHeroRef->erase(heroID);
     _onRemovingBasicHero(pHero);
-    _unregisterLinkable(*pHero);
+    _unregisterLinkable(*pHero, bRemoved);
 }
 
 void TGameMap::_TImpl::_onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, u32 objID)
@@ -3542,7 +3551,7 @@ THeroID TGameMap::_TImpl::_pickRandomHero(THeroClass heroClass) const
     if (candidates.size() == 0)
         result = eHeroNone;
     else
-        result = candidates[rand() % candidates.size()];
+        result = candidates[platform::msvcRand() % candidates.size()];
     return result;
 }
 

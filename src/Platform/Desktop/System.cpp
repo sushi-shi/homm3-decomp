@@ -5,8 +5,11 @@
 
 #include <algorithm>
 #include <execinfo.h>
+#include <fcntl.h>
 #include <iterator>
+#include <sys/file.h>
 #include <thread>
+#include <unistd.h>
 
 namespace platform::system {
 
@@ -27,6 +30,19 @@ void setSdlHints()
 audio::SoundPointer movieSound(movie::Movie& movie)
 {
     return movie.sound();
+}
+
+// The lock goes with the descriptor, which programs that this one starts do not
+// get.
+bool holdFile(const std::string& hostPath)
+{
+    const i32 descriptor = open(hostPath.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    if (descriptor == -1)
+        return false;
+    if (flock(descriptor, LOCK_EX | LOCK_NB) == 0)
+        return true;
+    close(descriptor);
+    return false;
 }
 
 void writeBacktrace(std::FILE* file)

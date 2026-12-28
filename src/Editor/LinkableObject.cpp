@@ -1,7 +1,6 @@
 // The map objects that carry a link id: heroes, towns and monsters. Each
 // new object takes the next id of a running counter, skipping the no-link
 // id; maps from version 15 store it.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

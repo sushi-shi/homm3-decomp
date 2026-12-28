@@ -1,7 +1,6 @@
 // The campaign model: the copy-on-write campaign and its scenarios, the
 // starting options and bonuses a scenario offers, what crosses over from
 // the previous scenario, and the export and import of the campaign's texts.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include <string.h>
@@ -959,6 +958,10 @@ TScenario::_TImpl::_TImpl(i32 numScenarios)
 // and the heroes the player no longer has; crossover choices move to a
 // playable player; starting hero choices drop heroes the map does not offer.
 // Options left without a choice become an empty bonus list.
+//
+// Retail bug: a bonus for the hero generated at the main town is always lost.
+// Its number, kGeneratedHero, is looked for among the player's own heroes too,
+// so reading the same map again drops the bonus.
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
     TRefCountingAutoPtr<TCampaignScenarioMap> pOldMap(m_pMap);
@@ -991,6 +994,11 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
                 if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
                     i32 hero = pHeroBonus->getHero();
+#if HOMM3_FIX_BUGS
+                    // The generated hero is not among the player's own heroes.
+                    if (hero == kGeneratedHero && pPlayer->getBGenerateHeroAtMainTown())
+                        continue;
+#endif
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {

@@ -1,9 +1,7 @@
 // The treasure page of the monster property sheet. The artifact combo offers
 // none and the non-special artifacts of the map's version, disabled ones
 // included.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
@@ -25,26 +23,21 @@ static const i32 g_treasureResourceControlIds[kNumGameResourceTypes][2] = {
     { IDC_RESOURCE7_EDIT, IDC_RESOURCE7_SPIN }
 };
 
+// The highest number that the arrows reach; a higher one can be typed.
+static const i32 kMaxSpinQuantity = 0x7fff;
+
 TMonsterPropsTreasurePage::TMonsterPropsTreasurePage(TMonster* pMonster, EGameVersion mapVersion)
-    : CPropertyPage(TMonsterPropsTreasurePage::IDD),
+    : Page(TMonsterPropsTreasurePage::IDD),
       _m_pMonster(pMonster),
       _m_mapVersion(mapVersion),
+      _m_artifact(eArtifactNone),
       _m_bModified(false)
 {
-    m_psp.pszTitle = m_strCaption = kTreasurePageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-}
-
-TMonsterPropsTreasurePage::~TMonsterPropsTreasurePage()
-{
-}
-
-void TMonsterPropsTreasurePage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
+    setText(kTreasurePageCaptionStr);
     for (u32 type = 0; type < kNumGameResourceTypes; type++) {
-        DDX_Control(pDX, g_treasureResourceControlIds[type][0], _m_aResourceControls[type].m_quantityEdit);
-        DDX_Control(pDX, g_treasureResourceControlIds[type][1], _m_aResourceControls[type].m_quantitySpin);
+        _m_aResourceControls[type].m_quantity = 0;
+        _m_aResourceControls[type].m_pQuantityEdit = &get<dialogs::Edit>(g_treasureResourceControlIds[type][0]);
+        _m_aResourceControls[type].m_pQuantitySpin = &get<dialogs::Spin>(g_treasureResourceControlIds[type][1]);
     }
 }
 
@@ -57,62 +50,51 @@ bool TMonsterPropsTreasurePage::_areResourceQuantitiesModified() const
     return false;
 }
 
-BEGIN_MESSAGE_MAP(TMonsterPropsTreasurePage, CPropertyPage)
-END_MESSAGE_MAP()
-
 // Show each quantity (the spin runs from 0), list the artifacts and select
 // the monster's.
-BOOL TMonsterPropsTreasurePage::OnInitDialog()
+void TMonsterPropsTreasurePage::onInit()
 {
-    GetDlgItem(IDC_RESOURCES_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kResourcesStaticStr);
-    GetDlgItem(IDC_RESOURCE1_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes1StaticStr);
-    GetDlgItem(IDC_RESOURCE2_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes2StaticStr);
-    GetDlgItem(IDC_RESOURCE3_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes3StaticStr);
-    GetDlgItem(IDC_RESOURCE4_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes4StaticStr);
-    GetDlgItem(IDC_RESOURCE5_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes5StaticStr);
-    GetDlgItem(IDC_RESOURCE6_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes6StaticStr);
-    GetDlgItem(IDC_RESOURCE7_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes7StaticStr);
-    GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kArtifactStaticStr);
+    control(IDC_RESOURCES_STATIC).setText(SMonsterPropsTreasurePageText::kResourcesStaticStr);
+    control(IDC_RESOURCE1_STATIC).setText(SMonsterPropsTreasurePageText::kRes1StaticStr);
+    control(IDC_RESOURCE2_STATIC).setText(SMonsterPropsTreasurePageText::kRes2StaticStr);
+    control(IDC_RESOURCE3_STATIC).setText(SMonsterPropsTreasurePageText::kRes3StaticStr);
+    control(IDC_RESOURCE4_STATIC).setText(SMonsterPropsTreasurePageText::kRes4StaticStr);
+    control(IDC_RESOURCE5_STATIC).setText(SMonsterPropsTreasurePageText::kRes5StaticStr);
+    control(IDC_RESOURCE6_STATIC).setText(SMonsterPropsTreasurePageText::kRes6StaticStr);
+    control(IDC_RESOURCE7_STATIC).setText(SMonsterPropsTreasurePageText::kRes7StaticStr);
+    control(IDC_ARTIFACT_STATIC).setText(SMonsterPropsTreasurePageText::kArtifactStaticStr);
     _m_bModified = false;
     u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++)
         _m_aResourceControls[type].m_quantity = _m_pMonster->getResourceQuantity(TGameResourceType(type));
     _m_artifact = _m_pMonster->getArtifact();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     for (type = 0; type < kNumGameResourceTypes; type++) {
         _TResourceControls& controls = _m_aResourceControls[type];
-        controls.m_quantityEdit.LimitText(TDigits<TMonster::s_kMaxResourceQuantity>::getDigits());
-        i32 displayQuantity = controls.m_quantity;
-        CString text;
-        text.Format("%d", displayQuantity);
-        controls.m_quantityEdit.SetWindowText(text);
-        controls.m_quantitySpin.SetRange(0, UD_MAXVAL);
+        controls.m_pQuantityEdit->setLimit(TDigits<TMonster::s_kMaxResourceQuantity>::getDigits());
+        controls.m_pQuantityEdit->setText(to_string(controls.m_quantity));
+        controls.m_pQuantitySpin->setRange(0, kMaxSpinQuantity);
     }
-    _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(kSelNoneStr), eArtifactNone);
+    _m_artifactCombo.setItemData(_m_artifactCombo.add(kSelNoneStr), eArtifactNone);
     i32 numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
     for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
-            _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
+            _m_artifactCombo.setItemData(_m_artifactCombo.add(akArtifactTraits[artifact].m_name), artifact);
     }
-    i32 index = 0;
-    while (_m_artifactCombo.GetItemData(index) != _m_artifact)
-        index++;
-    _m_artifactCombo.SetCurSel(index);
-    return TRUE;
+    _m_artifactCombo.select(_m_artifactCombo.itemWith(_m_artifact));
 }
 
-// Take the typed quantities as they are and the chosen artifact.
-void TMonsterPropsTreasurePage::OnOK()
+// Take the typed quantities as they are and the chosen artifact. One that is
+// not on the list, which only another program gives a monster, stays.
+void TMonsterPropsTreasurePage::onOK()
 {
-    CPropertyPage::OnOK();
+    Page::onOK();
     for (u32 type = 0; type < kNumGameResourceTypes; type++) {
         i32 value = 0;
-        CString text;
-        _m_aResourceControls[type].m_quantityEdit.GetWindowText(text);
-        sscanf(text, "%d", &value);
+        sscanf(_m_aResourceControls[type].m_pQuantityEdit->text().c_str(), "%d", &value);
         _m_aResourceControls[type].m_quantity = value;
     }
-    _m_artifact = TArtifact(_m_artifactCombo.GetItemData(_m_artifactCombo.GetCurSel()));
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
     _m_bModified = _m_bModified || _areResourceQuantitiesModified() || _m_artifact != _m_pMonster->getArtifact();
 }

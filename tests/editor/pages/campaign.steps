@@ -1,0 +1,26 @@
+# A campaign of the player's computer, some changes by the mouse and the keys, and
+# the campaign saved.
+point 1100 45           # away from the map
+shot 1-new
+open Good1.h3c
+shot 2-opened
+double-click 540 590    # a region of the map: its scenario's properties
+shot 3-scenario
+click 598 408           # the list of difficulties
+shot 4-list
+click 560 470
+click 600 650           # the text for the region
+key Ctrl+A
+type Catherine reads this in a browser.
+click 495 194           # the epilogue
+shot 5-epilogue
+click 707 733
+key Ctrl+Return         # the campaign's properties
+click 528 422           # the name
+key Ctrl+A
+type A Page for the Queen
+click 364 642           # the player can choose the difficulty
+shot 6-campaign
+click 778 288
+key Ctrl+S
+shot 7-saved

@@ -1,50 +1,30 @@
 // The shrine's spell dialog. The list offers the spells of the shrine's
-// level that belong to a school and are not disabled by default; DoModal
+// level that belong to a school and are not disabled by default; run()
 // stores the spell when OK changed it, and a double click on the list is an
 // OK.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ShrinePropsDlg.h"
 
-TShrinePropsDlg::TShrinePropsDlg(CWnd* pParent, TShrine* pShrine)
-    : CDialog(TShrinePropsDlg::IDD, pParent),
+TShrinePropsDlg::TShrinePropsDlg(TShrine* pShrine)
+    : Dialog(TShrinePropsDlg::IDD),
       _m_pShrine(pShrine),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_spell(eSpellNone)
 {
     _m_spellChoice = -1;
+    bindRadio(IDC_RANDOM_SPELL_RADIO, _m_spellChoice);
+    onClick(IDC_CUSTOM_SPELL_RADIO, &TShrinePropsDlg::OnCustomSpellRadio);
+    onClick(IDC_RANDOM_SPELL_RADIO, &TShrinePropsDlg::OnRandomSpellRadio);
+    onDoubleClick(IDC_SPELL_LIST, &TShrinePropsDlg::OnDblclkSpellList);
 }
 
-void TShrinePropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 TShrinePropsDlg::run()
 {
-    DDX_Control(pDX, IDC_SPELL_LIST, _m_spellList);
-    DDX_Control(pDX, IDC_SPELL_STATIC, _m_spellGroup);
-    DDX_Radio(pDX, IDC_RANDOM_SPELL_RADIO, _m_spellChoice);
-}
-
-BEGIN_MESSAGE_MAP(TShrinePropsDlg, CDialog)
-    ON_WM_CREATE()
-    ON_BN_CLICKED(IDC_CUSTOM_SPELL_RADIO, OnCustomSpellRadio)
-    ON_BN_CLICKED(IDC_RANDOM_SPELL_RADIO, OnRandomSpellRadio)
-    ON_LBN_DBLCLK(IDC_SPELL_LIST, OnDblclkSpellList)
-END_MESSAGE_MAP()
-
-int TShrinePropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pShrine->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
-}
-
-i32 TShrinePropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (_m_bModified)
         _m_pShrine->setSpell(_m_spell);
     return result;
@@ -53,46 +33,37 @@ i32 TShrinePropsDlg::DoModal()
 // Name the controls, put the shrine's level into the group box's format,
 // list the level's spells (each item's data its spell) and select and
 // scroll to the shrine's; a random spell disables the list.
-BOOL TShrinePropsDlg::OnInitDialog()
+void TShrinePropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SShrinePropsDlgText::kSpellStaticFmtStr);
-    GetDlgItem(IDC_RANDOM_SPELL_RADIO)->SetWindowText(SShrinePropsDlgText::kRandomSpellRadioStr);
-    GetDlgItem(IDC_CUSTOM_SPELL_RADIO)->SetWindowText(SShrinePropsDlgText::kCustomSpellRadioStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pShrine->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_RANDOM_SPELL_RADIO).setText(SShrinePropsDlgText::kRandomSpellRadioStr);
+    control(IDC_CUSTOM_SPELL_RADIO).setText(SShrinePropsDlgText::kCustomSpellRadioStr);
     _m_bModified = false;
     _m_spell = _m_pShrine->getSpell();
     _m_spellChoice = _m_spell != eSpellNone;
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     i32 level = _m_pShrine->getSpellLevel();
-    CString format;
-    _m_spellGroup.GetWindowText(format);
-    CString text;
-    text.Format(format, level);
-    _m_spellGroup.SetWindowText(text);
+    _m_spellGroup.setText(TFormattedStdString(SShrinePropsDlgText::kSpellStaticFmtStr, level));
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == level)
-            _m_spellList.SetItemData(_m_spellList.AddString(akSpellTraits[spell].m_name), spell);
+            _m_spellList.setItemData(_m_spellList.add(akSpellTraits[spell].m_name), spell);
     }
     if (_m_spellChoice) {
-        i32 index = 0;
-        while (_m_spellList.GetItemData(index) != _m_spell)
-            index++;
-        _m_spellList.SetCurSel(index);
-        _m_spellList.SetTopIndex(index);
+        _m_spellList.select(_m_spellList.itemWith(_m_spell));
+        _m_spellList.setTop(_m_spellList.selected());
     } else {
-        _m_spellList.EnableWindow(FALSE);
+        _m_spellList.enable(false);
     }
-    return TRUE;
 }
 
-void TShrinePropsDlg::OnOK()
+void TShrinePropsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     if (_m_spellChoice)
-        _m_spell = SpellID(_m_spellList.GetItemData(_m_spellList.GetCurSel()));
+        _m_spell = SpellID(_m_spellList.selectedData(_m_spell));
     else
         _m_spell = eSpellNone;
     _m_bModified = _m_bModified || _m_spell != _m_pShrine->getSpell();
@@ -103,8 +74,8 @@ void TShrinePropsDlg::OnCustomSpellRadio()
 {
     if (!_m_spellChoice) {
         _m_spellChoice = 1;
-        _m_spellList.EnableWindow(TRUE);
-        _m_spellList.SetCurSel(0);
+        _m_spellList.enable();
+        _m_spellList.select(0);
     }
 }
 
@@ -112,13 +83,13 @@ void TShrinePropsDlg::OnRandomSpellRadio()
 {
     if (_m_spellChoice) {
         _m_spellChoice = 0;
-        _m_spellList.SetCurSel(-1);
-        _m_spellList.SetTopIndex(0);
-        _m_spellList.EnableWindow(FALSE);
+        _m_spellList.select(-1);
+        _m_spellList.setTop(0);
+        _m_spellList.enable(false);
     }
 }
 
 void TShrinePropsDlg::OnDblclkSpellList()
 {
-    OnOK();
+    onOK();
 }

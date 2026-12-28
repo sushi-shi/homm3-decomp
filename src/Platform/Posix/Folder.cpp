@@ -1,17 +1,22 @@
 // Folder.h over the game's two roots (../Files.h).
 #include "Platform/Folder.h"
+#include "Platform/File.h"
 
 #include "../Files.h"
 #include "../Host.h"
+#include "../System.h"
 
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
+#include <strings.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
@@ -51,6 +56,18 @@ bool platform::changeFolder(const char* path)
     return changed;
 }
 
+// A file about to be written has its folders made.
+std::string platform::playersFolder(const char* path, bool makes)
+{
+    const std::string file = files::forWriting((std::string(path) + "\\_").c_str(), makes);
+    return file.substr(0, file.rfind('/'));
+}
+
+std::string platform::installedFolder(const char* path)
+{
+    return files::installed(path);
+}
+
 // The search is an address.
 intptr_t platform::findFirst(const char* pattern, FoundFile* found)
 {
@@ -76,6 +93,13 @@ bool platform::fileExists(const char* path)
     return files::forReading(path).has_value();
 }
 
+bool platform::isSameFile(const char* path, const char* other)
+{
+    std::error_code error;
+    return std::strcmp(path, other) == 0
+        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(path), systemPathOf(other), error));
+}
+
 // Only the player's own files; the installed game stays as it is.
 bool platform::deleteFile(const char* path)
 {
@@ -93,6 +117,72 @@ bool platform::deleteFile(const char* path)
         return false;
     }
     return true;
+}
+
+// The path can be one of the system's, which spells the same folder in several
+// ways.
+bool platform::fileIsInstalled(const char* path)
+{
+    namespace fs = std::filesystem;
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error;
+    const fs::path file = found ? fs::canonical(*found, error) : fs::path();
+    const fs::path root = fs::canonical(host::dataRoot(), error);
+    return !file.empty() && !root.empty()
+        && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
+}
+
+bool platform::fileIsWritable(const char* path)
+{
+    namespace fs = std::filesystem;
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error;
+    return found && !fileIsInstalled(path)
+        && (fs::status(*found, error).permissions() & fs::perms::owner_write) != fs::perms::none;
+}
+
+bool platform::holdFile(const char* path)
+{
+    return system::holdFile(files::forWriting(path));
+}
+
+bool platform::writeWholeFile(const char* path, const std::string& data)
+{
+    namespace fs = std::filesystem;
+    std::string file = files::forWriting(path);
+    std::error_code error;
+    if (!fileIsInstalled(path)) {
+        const fs::path linked = fs::canonical(file, error);
+        if (!error)
+            file = linked.string();
+    }
+    const fs::file_status old = fs::status(file, error);
+    const std::string part = file + ".new";
+    error.clear();
+    const auto takeErrno = [&error] { error = std::error_code(errno, std::generic_category()); };
+    if (std::FILE* out = std::fopen(part.c_str(), "wb")) {
+        if (std::fwrite(data.data(), 1, data.size(), out) != data.size())
+            takeErrno();
+        if (std::fclose(out) != 0 && !error)
+            takeErrno();
+        // Not std::rename, which replaces no file on Windows.
+        if (!error)
+            fs::rename(part, file, error);
+        if (error) {
+            std::remove(part.c_str());
+        } else if (fs::exists(old)) {
+            // Not every file system has permissions to set.
+            std::error_code ignored;
+            fs::permissions(file, old.permissions(), ignored);
+        }
+    } else {
+        takeErrno();
+    }
+    if (error) {
+        host::report("file", "cannot write %s: %s", file.c_str(), error.message().c_str());
+        errno = error.default_error_condition().value();
+    }
+    return !error;
 }
 
 // The space for the player's folder, in clusters of 32 KB as FAT had them.

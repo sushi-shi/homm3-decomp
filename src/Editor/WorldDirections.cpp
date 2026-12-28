@@ -1,5 +1,4 @@
 // The compass names and the part of the map a location lies in.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>

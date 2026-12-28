@@ -1,28 +1,25 @@
 // The spell check list. Only school spells that are not disabled by default
 // are listed, in two columns, each item's data its spell.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
-#include "exceptions.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/SpellsDlg.h"
 
-TSpellsDlg::TSpellsDlg(CWnd* pParent, EGameVersion mapVersion)
-    : CDialog(TSpellsDlg::IDD, pParent),
+TSpellsDlg::TSpellsDlg(dialogs::Dialog& parent, EGameVersion mapVersion)
+    : Dialog(TSpellsDlg::IDD),
       _m_mapVersion(mapVersion)
 {
-    if (!Create(TSpellsDlg::IDD, pParent))
-        throw TRuntimeError();
+    onCheck(IDC_SPELLS_LIST, &TSpellsDlg::OnCheckChangeSpellsList);
+    create(parent);
 }
 
 void TSpellsDlg::setSpells(const std::bitset<kNumSpells>& spells)
 {
     _m_spells = spells;
-    i32 count = _m_spellsList.GetCount();
+    i32 count = _m_spellsList.count();
     for (i32 index = 0; index < count; index++)
-        _m_spellsList.SetCheck(index, _m_spells[_m_spellsList.GetItemData(index)]);
+        _m_spellsList.setCheck(index, _m_spells[_m_spellsList.itemData(index)]);
 }
 
 void TSpellsDlg::enableSpells(bool bEnable)
@@ -32,60 +29,49 @@ void TSpellsDlg::enableSpells(bool bEnable)
     if (bEnable) {
         if (!_m_bEnabled) {
             _m_bEnabled = true;
-            count = _m_spellsList.GetCount();
+            count = _m_spellsList.count();
             for (index = 0; index < count; index++)
-                _m_spellsList.Enable(index, TRUE);
+                _m_spellsList.enableItem(index, true);
         }
     } else if (_m_bEnabled) {
         _m_bEnabled = false;
-        count = _m_spellsList.GetCount();
+        count = _m_spellsList.count();
         for (index = 0; index < count; index++)
-            _m_spellsList.Enable(index, FALSE);
+            _m_spellsList.enableItem(index, false);
     }
 }
-
-void TSpellsDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_SPELLS_LIST, _m_spellsList);
-}
-
-BEGIN_MESSAGE_MAP(TSpellsDlg, CDialog)
-    ON_CLBN_CHKCHANGE(IDC_SPELLS_LIST, OnCheckChangeSpellsList)
-END_MESSAGE_MAP()
 
 // Start with no spells checked and list the spells.
-BOOL TSpellsDlg::OnInitDialog()
+void TSpellsDlg::onInit()
 {
-    GetDlgItem(IDC_SPELLS_STATIC)->SetWindowText(SSpellsDlgText::kSpellsStaticStr);
+    control(IDC_SPELLS_STATIC).setText(SSpellsDlgText::kSpellsStaticStr);
     _m_spells = THeroPrototype::TSpells();
-    CDialog::OnInitDialog();
-    CRect rect;
-    _m_spellsList.GetClientRect(&rect);
-    _m_spellsList.SetColumnWidth(rect.Width() / 2);
+    Dialog::onInit();
+    // Without the frame, a pixel on either side.
+    _m_spellsList.setColumnWidth((_m_spellsList.rect().width - 2) / 2);
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
-            _m_spellsList.SetItemData(_m_spellsList.AddString(akSpellTraits[spell].m_name), spell);
+            _m_spellsList.setItemData(_m_spellsList.add(akSpellTraits[spell].m_name), spell);
     }
     _m_bEnabled = true;
-    return TRUE;
 }
 
 // Follow the changed check; before Shadow of Death a newly checked spell
 // clears the one checked before it.
 void TSpellsDlg::OnCheckChangeSpellsList()
 {
-    i32 curSel = _m_spellsList.GetCurSel();
-    u32 spell = _m_spellsList.GetItemData(curSel);
+    i32 curSel = _m_spellsList.selected();
+    u32 spell = _m_spellsList.itemData(curSel);
     if (_m_mapVersion >= GAME_VERSION_SOD)
-        _m_spells[spell] = _m_spellsList.GetCheck(curSel) != 0;
-    else if (_m_spellsList.GetCheck(curSel)) {
+        _m_spells[spell] = _m_spellsList.check(curSel) != 0;
+    else if (_m_spellsList.check(curSel)) {
         if (!_m_spells[spell]) {
             _m_spells[spell] = true;
-            i32 count = _m_spellsList.GetCount();
+            i32 count = _m_spellsList.count();
             for (i32 index = 0; index < count; index++) {
-                if (index != curSel && _m_spellsList.GetCheck(index)) {
-                    u32 otherSpell = _m_spellsList.GetItemData(index);
-                    _m_spellsList.SetCheck(index, BST_UNCHECKED);
+                if (index != curSel && _m_spellsList.check(index)) {
+                    u32 otherSpell = _m_spellsList.itemData(index);
+                    _m_spellsList.setCheck(index, 0);
                     _m_spells[otherSpell] = false;
                     return;
                 }

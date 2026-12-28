@@ -6,28 +6,26 @@
 #include <bitset>
 
 #include "secondaryskill.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TGameMap;
 
-class TMapSpecsSecSkillsPage : public CPropertyPage {
+class TMapSpecsSecSkillsPage : public dialogs::Page {
 public:
     enum { s_kMinNumAllowedSkills = 4 };
 
     TMapSpecsSecSkillsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsSecSkillsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_SEC_SKILLS };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCheckChangeSecSkillsList();
-    DECLARE_MESSAGE_MAP()
+    void OnCheckChangeSecSkillsList();
 
 private:
     const TGameMap& _m_oldMap;
@@ -36,7 +34,7 @@ private:
     std::bitset<kNumSecSkills> _m_disabledSkills;
 
 public:
-    CCheckListBox _m_secSkillsList;
+    dialogs::CheckList& _m_secSkillsList = get<dialogs::CheckList>(IDC_AVAILABLE_SEC_SKILLS_LIST);
 };
 
 #endif

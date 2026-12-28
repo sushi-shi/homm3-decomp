@@ -1,5 +1,4 @@
 // The terrain and player colours of the mini map and the palettes.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

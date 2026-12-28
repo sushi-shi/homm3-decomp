@@ -7,7 +7,7 @@
 
 #include "bitmap8.h"
 
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 Bitmap8Bit::Bitmap8Bit()
     : resource(NULL, RType_null),

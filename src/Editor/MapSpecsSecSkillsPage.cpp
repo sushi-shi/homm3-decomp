@@ -2,9 +2,7 @@
 // of Death every skill is allowed and the list is read-only. Clearing a skill
 // that would leave fewer than four allowed allows the next cleared one in
 // the list.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
@@ -12,62 +10,46 @@
 #include "Editor/MapSpecsSecSkillsPage.h"
 
 TMapSpecsSecSkillsPage::TMapSpecsSecSkillsPage(const TGameMap& oldMap, TGameMap& newMap)
-    : CPropertyPage(TMapSpecsSecSkillsPage::IDD),
+    : Page(TMapSpecsSecSkillsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bModified(false)
 {
-    m_psp.pszTitle = m_strCaption = SMapSpecsSecSkillsPageText::kCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(SMapSpecsSecSkillsPageText::kCaptionStr);
+    onCheck(IDC_AVAILABLE_SEC_SKILLS_LIST, &TMapSpecsSecSkillsPage::OnCheckChangeSecSkillsList);
 }
-
-TMapSpecsSecSkillsPage::~TMapSpecsSecSkillsPage()
-{
-}
-
-void TMapSpecsSecSkillsPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_AVAILABLE_SEC_SKILLS_LIST, _m_secSkillsList);
-}
-
-BEGIN_MESSAGE_MAP(TMapSpecsSecSkillsPage, CPropertyPage)
-    ON_CLBN_CHKCHANGE(IDC_AVAILABLE_SEC_SKILLS_LIST, OnCheckChangeSecSkillsList)
-END_MESSAGE_MAP()
 
 // List every skill in two columns, its item data the skill, and check the
 // allowed ones.
-BOOL TMapSpecsSecSkillsPage::OnInitDialog()
+void TMapSpecsSecSkillsPage::onInit()
 {
-    GetDlgItem(IDC_AVAILABLE_SEC_SKILLS_STATIC)->SetWindowText(SMapSpecsSecSkillsPageText::kAvailableSecSkillsStaticStr);
+    control(IDC_AVAILABLE_SEC_SKILLS_STATIC).setText(SMapSpecsSecSkillsPageText::kAvailableSecSkillsStaticStr);
     _m_bModified = false;
     _m_disabledSkills = _m_newMap.getDisabledSkills();
-    CPropertyPage::OnInitDialog();
-    CRect rect;
-    _m_secSkillsList.GetClientRect(&rect);
-    _m_secSkillsList.SetColumnWidth(rect.Width() / 2);
+    Page::onInit();
+    _m_secSkillsList.setColumnWidth(_m_secSkillsList.innerWidth() / 2);
     for (u32 skill = 0; skill < kNumSecSkills; skill++) {
-        i32 index = _m_secSkillsList.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
-        _m_secSkillsList.SetItemData(index, skill);
+        i32 index = _m_secSkillsList.add(THero::s_akSecondarySkillTraits[skill].m_name);
+        _m_secSkillsList.setItemData(index, skill);
     }
-    i32 count = _m_secSkillsList.GetCount();
+    i32 count = _m_secSkillsList.count();
     i32 index;
     if (_m_newMap.getVersion() >= GAME_VERSION_SOD) {
         for (index = 0; index < count; index++) {
-            if (!_m_disabledSkills[_m_secSkillsList.GetItemData(index)])
-                _m_secSkillsList.SetCheck(index, BST_CHECKED);
+            if (!_m_disabledSkills[_m_secSkillsList.itemData(index)])
+                _m_secSkillsList.setCheck(index, 1);
         }
     } else {
         for (index = 0; index < count; index++) {
-            _m_secSkillsList.SetCheck(index, BST_CHECKED);
-            _m_secSkillsList.Enable(index, FALSE);
+            _m_secSkillsList.setCheck(index, 1);
+            _m_secSkillsList.enableItem(index, false);
         }
     }
-    return TRUE;
 }
 
-void TMapSpecsSecSkillsPage::OnOK()
+void TMapSpecsSecSkillsPage::onOK()
 {
-    CPropertyPage::OnOK();
+    Page::onOK();
     _m_newMap.setDisabledSkills(_m_disabledSkills);
     _m_bModified = _m_bModified || _m_newMap.getDisabledSkills() != _m_oldMap.getDisabledSkills();
 }
@@ -77,20 +59,20 @@ void TMapSpecsSecSkillsPage::OnOK()
 // first cleared item it finds.
 void TMapSpecsSecSkillsPage::OnCheckChangeSecSkillsList()
 {
-    i32 curSel = _m_secSkillsList.GetCurSel();
-    u32 skill = _m_secSkillsList.GetItemData(curSel);
-    if (_m_secSkillsList.GetCheck(curSel)) {
+    i32 curSel = _m_secSkillsList.selected();
+    u32 skill = _m_secSkillsList.itemData(curSel);
+    if (_m_secSkillsList.check(curSel)) {
         _m_disabledSkills.set(skill, false);
     } else if (!_m_disabledSkills[skill]) {
         _m_disabledSkills.set(skill, true);
         if ((~_m_disabledSkills).count() < s_kMinNumAllowedSkills) {
             i32 index = curSel;
             do {
-                if (++index >= _m_secSkillsList.GetCount())
+                if (++index >= _m_secSkillsList.count())
                     index = 0;
-            } while (_m_secSkillsList.GetCheck(index));
-            u32 otherSkill = _m_secSkillsList.GetItemData(index);
-            _m_secSkillsList.SetCheck(index, BST_CHECKED);
+            } while (_m_secSkillsList.check(index));
+            u32 otherSkill = _m_secSkillsList.itemData(index);
+            _m_secSkillsList.setCheck(index, 1);
             _m_disabledSkills.set(otherSkill, false);
         }
     }

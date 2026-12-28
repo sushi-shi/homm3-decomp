@@ -20,6 +20,7 @@ const kTypes = {
   '.json': 'application/json',
   '.wasm': 'application/wasm',
   '.replay': 'text/plain; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 // A request's file under root, or null if the path leaves it.

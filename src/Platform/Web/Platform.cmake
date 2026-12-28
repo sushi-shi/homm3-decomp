@@ -55,6 +55,7 @@ target_link_options(WebLink INTERFACE
   "SHELL:-s EXIT_RUNTIME=1"
   "SHELL:-s INVOKE_RUN=0"
   "SHELL:-s FORCE_FILESYSTEM=1"
+  "SHELL:-s DEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$H3USER"
   "SHELL:-s EXPORTED_RUNTIME_METHODS=callMain,ccall,FS,IDBFS,ENV,addRunDependency,removeRunDependency"
   -lidbfs.js
   # Function names, for stack traces in the console and in reports.
@@ -64,10 +65,20 @@ target_link_options(WebLink INTERFACE
 set_property(TARGET WebLink APPEND PROPERTY INTERFACE_LINK_DEPENDS
   "${PROJECT_SOURCE_DIR}/web/library.js")
 
-# heroes3.html, .js and .wasm: the page of web/shell.html.
-function(homm3_platform_program target)
+# The pages of web/shell.html, side by side in one folder with their .js and
+# .wasm, so that they share the packaged game: heroes3.html for "Heroes III",
+# heroes3-map-editor.html for "Heroes III Map Editor".
+function(homm3_platform_program target name)
+  string(TOLOWER "${name}" page)
+  string(REPLACE " iii" "3" page "${page}")
+  string(REPLACE " " "-" page "${page}")
+  set(HOMM3_PAGE "${page}")
+  string(REPLACE "Heroes III" "Heroes of Might and Magic III" HOMM3_TITLE "${name}")
+  set(shell "${PROJECT_BINARY_DIR}/shell/${page}.html")
+  configure_file("${PROJECT_SOURCE_DIR}/web/shell.html" "${shell}" @ONLY)
   target_link_libraries(${target} PRIVATE WebLink)
-  set_target_properties(${target} PROPERTIES SUFFIX ".html")
-  target_link_options(${target} PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")
-  set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/shell.html")
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME "${page}" SUFFIX ".html"
+    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/Game")
+  target_link_options(${target} PRIVATE "SHELL:--shell-file ${shell}")
+  set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${shell}")
 endfunction()

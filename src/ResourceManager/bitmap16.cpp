@@ -10,7 +10,7 @@
 #include "bitmap816.h"
 #include "drawprobe.h"
 #include "hsv.h"
-#include "pcx.h"
+#include "Platform/Pcx.h"
 
 // SetPixelFormat supplies the display's masks.
 u32 Bitmap16Bit::green_mask;

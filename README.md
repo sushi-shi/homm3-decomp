@@ -111,7 +111,9 @@ nix develop .#wasm -c node web/serve.mjs build/wasm/Game
 ```
 
 Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
-game. The page reads the files on your computer and uploads nothing.
+game. The page reads the files on your computer and uploads nothing. The map
+editor and the campaign editor are pages beside it, with links under the Start
+button. The game lists the maps that you save there.
 [More about the browser version](docs/porting.md#the-browser)
 
 ## Controls
@@ -153,17 +155,15 @@ A map can carry its texts in several languages.
 | --- | --- |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
-| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
-| `nix run .#vc6` | The map editor and the campaign editor, with Visual C++ 6.0: `build/src/Editor/h3maped.exe`, `build/src/CampaignEditor/h3ccmped.exe` |
-| `nix run .#cxx17` | The two editors, with Clang, in `build/cxx17` |
-| `nix run . -- all` | The Windows game and both editors |
+| `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
+| `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
+| `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
 
-The game is the same code on every system. The two editors are MFC programs
-for Windows and are not ported; they build as on the
-[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build),
-and [src/Heroes3.sln](src/Heroes3.sln) opens them in
-[Visual Studio](docs/visual-studio.md) 2022 or newer.
+The game and its [two editors](docs/editors.md) are the same code on every
+system. The original editors for Windows build on the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
 Every build corrects the original's
@@ -173,10 +173,9 @@ Every build corrects the original's
 
 See [Build and run on Linux](docs/porting.md#build-and-run-on-linux),
 [Windows](docs/porting.md#windows) and
-[in the browser](docs/porting.md#build-and-run-in-the-browser). For the two
-editors, follow the
+[in the browser](docs/porting.md#build-and-run-in-the-browser). The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix)
-with `-DHOMM3_EDITORS=ON`.
+says how to build the original editors.
 
 ## Reading the source
 
@@ -184,11 +183,12 @@ with `-DHOMM3_EDITORS=ON`.
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
-| [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
-| [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
+| [src/Editor](src/Editor) | The [map editor](docs/editors.md#the-map-editor) and the [random map generator](src/Editor/rmg.cpp) of the game |
+| [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
+| [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
-| [vendor](vendor) | zlib, and Victor for the editors |
+| [vendor](vendor) | zlib |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [How the port works](docs/porting.md)

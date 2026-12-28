@@ -1,47 +1,49 @@
 // The map window's middle-button panner. A middle click shows the
-// panner's bitmap under the cursor; while the button is held, or after a
-// quick click that leaves it sticky, the distance of the cursor from the
-// bitmap scrolls the client at a rate that grows with the square of that
-// distance. The client says which ways it can scroll and does the
-// scrolling; the map edit window is the client, through its scroll bars.
-// The panner holds its client, its mode, whether the pan is sticky, the
-// window focused before the pan, the bitmap and its size, the click and
-// last tick times, the cursor position and the two axes' rates.
+// panner's picture under the pointer; while the button is held, or after a
+// quick click that leaves it sticky, the distance of the pointer from the
+// picture scrolls the client at a rate that grows with the square of that
+// distance. The client says which ways it can scroll, does the scrolling and
+// lends the panner its pointer; the map edit window is the client.
 #ifndef HOMM3_EDITOR_PANNERCTRL_H
 #define HOMM3_EDITOR_PANNERCTRL_H
 
 #include "fixed_ints.h"
+#include "Dialogs/Canvas.h"
+#include "Editor/ScrollRate.h"
+#include "Editor/T16bppBitmap.h"
 
 class TPannerCtrlClient {
 public:
     virtual bool canPanHorizontally() = 0;
     virtual bool canPanVertically() = 0;
     virtual void pan(i32 dx, i32 dy) = 0;
-};
-
-class TPannerCtrl : public CWnd {
-public:
-    TPannerCtrl(CWnd* pParent, TPannerCtrlClient* pClient);
-    virtual ~TPannerCtrl();
-
-    void relayEvent(const MSG* pMsg);
+    // The panner has a direction, or another one: its cursor.
+    virtual void onPannerCursor(const dialogs::Cursor& cursor) = 0;
+    // The pan is over.
+    virtual void onPanEnd() = 0;
 
 protected:
-    afx_msg void OnPaint();
-    afx_msg void OnMouseMove(UINT nFlags, CPoint point);
-    afx_msg void OnMButtonUp(UINT nFlags, CPoint point);
-    afx_msg void OnTimer(UINT nIDEvent);
-    afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
-    afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
-    afx_msg void OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags);
-    afx_msg BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
-    afx_msg void OnCaptureChanged(CWnd* pWnd);
-    DECLARE_MESSAGE_MAP()
+    ~TPannerCtrlClient() {}
+};
+
+class TPannerCtrl {
+public:
+    explicit TPannerCtrl(TPannerCtrlClient* pClient) : _m_pClient(pClient), _m_mode(eNone) {}
+
+    // A press of the middle button. False when the client can scroll no way.
+    bool start(dialogs::Point point, u32 time);
+    bool isPanning() const { return _m_mode != eNone; }
+    void OnMouseMove(dialogs::Point point, u32 time);
+    void OnMButtonUp(u32 time);
+    // Another button, a key or the wheel: a sticky pan ends.
+    void OnOtherInput();
+    void OnTimer(u32 time);
+    void stop() { _m_mode = eNone; }
+
+    // Draw the panner into the client's picture.
+    void draw(T16bppBitmap* pDestBmp, const TPixelExtent& clip) const;
 
 private:
-    // The map edit window draws the panner into its own frame.
-    friend class TMapEditWnd;
-
     enum EMode {
         eNone,
         eHorizontal,
@@ -49,37 +51,31 @@ private:
         eBoth
     };
 
-    // A step's interval in milliseconds: the scale over the squared
-    // distance, within the bounds.
-    enum {
-        s_kMinInterval = 30,
-        s_kMaxInterval = 1200,
-        s_kIntervalScale = 1440000
+    // How far a direction's cursor lies from the panner's corner.
+    enum EWay {
+        eBack = -1,
+        eStill,
+        eOn
     };
 
-    // One axis's scrolling: the cursor's distance past the bitmap, the
-    // milliseconds per scrolled step and those left until the next step.
-    struct TRate {
-        i32 m_offset;
-        u32 m_interval;
-        u32 m_remaining;
-    };
+    static EWay _way(i32 pos) { return pos < 0 ? eBack : pos >= s_kSize ? eOn : eStill; }
+    static i32 _distance(i32 pos) { return pos < 0 ? pos : pos >= s_kSize ? pos - s_kSize + 1 : 0; }
 
-    void _draw(CDC* pDC);
-    void _track(const CPoint& point);
-    void _setOffset(const CSize& offset);
+    void _track(dialogs::Point point, u32 time);
+
+    // The panner's pictures are 28 pixels high and wide.
+    enum { s_kSize = 28 };
 
     TPannerCtrlClient* _m_pClient;
     EMode _m_mode;
     bool _m_bSticky;
-    HWND _m_hPrevFocus;
-    CBitmap m_panBitmap;
-    CSize _m_size;
-    DWORD _m_clickTime;
-    DWORD _m_lastTime;
-    CPoint _m_point;
-    TRate _m_horz;
-    TRate _m_vert;
+    // The panner's top left pixel in the client's picture, and the pointer.
+    dialogs::Point _m_corner;
+    dialogs::Point _m_point;
+    u32 _m_clickTime;
+    u32 _m_lastTime;
+    TScrollRate _m_horz;
+    TScrollRate _m_vert;
 };
 
 #endif

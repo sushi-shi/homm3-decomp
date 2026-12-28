@@ -1,6 +1,5 @@
 // The tileset sprites, their traits tables and palette animation, and the
 // per-zoom drawing functions.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

@@ -97,14 +97,15 @@ public:
         std::string m_name;
     };
 
-    // One player's slot.
+    // One player's slot. The original saves an inactive player's two town
+    // flags as whatever its memory held; here they are 0.
     struct TPlayerSlot {
         bool m_bHumanPlayable;
         bool m_bComputerPlayable;
         TPlayerInfo::TBehaviorType m_behaviorType;
-        bool m_bCustomTownTypes;
+        bool m_bCustomTownTypes = false;
         std::bitset<kNumTownTypes> m_townTypes;
-        bool m_bRandomTown;
+        bool m_bRandomTown = false;
         bool m_bHasMainTown;
         bool m_bGenerateHero;
         i32 m_mainTownType;

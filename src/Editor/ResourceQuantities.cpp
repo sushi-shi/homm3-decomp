@@ -1,6 +1,5 @@
 // The resource amounts' accessors and binary form: seven longs in resource
 // order.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>

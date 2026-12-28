@@ -1,32 +1,30 @@
 // The rumor editor of the map specifications' rumors page. The dialog
-// edits a copy of one TRumor through two DDX strings, its name and text;
+// edits a copy of one TRumor through two bound strings, its name and text;
 // OK stays disabled while either is blank.
 #ifndef HOMM3_EDITOR_EDITRUMORDLG_H
 #define HOMM3_EDITOR_EDITRUMORDLG_H
 
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
-class TEditRumorDlg : public CDialog {
+class TEditRumorDlg : public dialogs::Dialog {
 public:
-    TEditRumorDlg(CWnd* pParent, const TRumor& rumor);
+    explicit TEditRumorDlg(const TRumor& rumor);
 
     const TRumor& getRumor() const { return _m_rumor; }
 
     enum { IDD = IDD_EDIT_RUMOR };
-    CEdit _m_rumorTextEdit;
-    CButton _m_okButton;
-    CString _m_rumorName;
-    CString _m_rumorText;
+    dialogs::Edit& _m_rumorTextEdit = get<dialogs::Edit>(IDC_RUMOR_TEXT_EDIT);
+    dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
+    std::string _m_rumorName;
+    std::string _m_rumorText;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual void OnOK();
-    virtual BOOL OnInitDialog();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnChangeRumorNameEdit();
-    afx_msg void OnChangeRumorTextEdit();
-    DECLARE_MESSAGE_MAP()
+    void onOK() override;
+    void onInit() override;
+    void OnChangeRumorNameEdit();
+    void OnChangeRumorTextEdit();
 
 private:
     void _checkStrings();

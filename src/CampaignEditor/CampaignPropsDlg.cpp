@@ -1,5 +1,4 @@
 // The campaign properties dialog.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include "campaignmap.h"
@@ -8,39 +7,17 @@
 #include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/CampaignPropsDlg.h"
+#include "CampaignEditor/DialogUtil.h"
 
-TCampaignPropsDlg::TCampaignPropsDlg(CWnd* pParent, TCampaignDoc* pDoc)
-    : CDialog(TCampaignPropsDlg::IDD, pParent), _m_pDoc(pDoc), _m_bChanged(false)
+TCampaignPropsDlg::TCampaignPropsDlg(TCampaignDoc* pDoc)
+    : Dialog(TCampaignPropsDlg::IDD), _m_versionRadio(-1), _m_pDoc(pDoc), _m_bChanged(false)
 {
-    _m_versionRadio = -1;
+    bindRadio(IDC_ARMAGEDDONS_BLADE_RADIO, _m_versionRadio);
 }
 
-void TCampaignPropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 TCampaignPropsDlg::run()
 {
-    DDX_Control(pDX, IDC_MUSIC_COMBO, _m_musicCombo);
-    DDX_Control(pDX, IDC_DIFFICULTY_CHOICE_CHECK, _m_difficultyChoiceCheck);
-    DDX_Control(pDX, IDC_CAMPAIGN_NAME_EDIT, _m_nameEdit);
-    DDX_Control(pDX, IDC_CAMPAIGN_MAP_STATIC, _m_mapStatic);
-    DDX_Control(pDX, IDC_CAMPAIGN_DESCRIPTION_EDIT, _m_descriptionEdit);
-    DDX_Radio(pDX, IDC_ARMAGEDDONS_BLADE_RADIO, _m_versionRadio);
-    DDX_Control(pDX, IDC_ARMAGEDDONS_BLADE_RADIO, _m_armageddonsBladeRadio);
-}
-
-BEGIN_MESSAGE_MAP(TCampaignPropsDlg, CDialog)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TCampaignPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(SCampaignPropsDlgText::kCaptionStr);
-    return 0;
-}
-
-i32 TCampaignPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (result == IDOK && _m_bChanged) {
         if (_m_version > _m_pDoc->getVersion())
             _m_pDoc->setVersion(_m_version);
@@ -49,25 +26,25 @@ i32 TCampaignPropsDlg::DoModal()
         pCampaign->setDescription(_m_description);
         pCampaign->setBDifficultyChoice(_m_bDifficultyChoice);
         pCampaign->setMusic(_m_music);
-        _m_pDoc->SetModifiedFlag(TRUE);
-        _m_pDoc->UpdateAllViews(NULL);
+        _m_pDoc->SetModifiedFlag(true);
+        _m_pDoc->UpdateAllViews();
     }
     return result;
 }
 
-BOOL TCampaignPropsDlg::OnInitDialog()
+void TCampaignPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_CAMPAIGN_MAP_LABEL_STATIC)->SetWindowText(SCampaignPropsDlgText::kRegionMapStaticStr);
-    GetDlgItem(IDC_CAMPAIGN_NAME_STATIC)->SetWindowText(SCampaignPropsDlgText::kNameStaticStr);
-    GetDlgItem(IDC_CAMPAIGN_DESCRIPTION_STATIC)->SetWindowText(SCampaignPropsDlgText::kDescriptionStaticStr);
-    GetDlgItem(IDC_MUSIC_STATIC)->SetWindowText(SCampaignPropsDlgText::kSoundtrackStaticStr);
-    GetDlgItem(IDC_DIFFICULTY_CHOICE_CHECK)->SetWindowText(SCampaignPropsDlgText::kAllowDifficultyChoiceCheckStr);
-    GetDlgItem(IDC_VERSION_GROUP)->SetWindowText(SCampaignPropsDlgText::kVersionGroupStr);
-    GetDlgItem(IDC_ARMAGEDDONS_BLADE_RADIO)->SetWindowText(SCampaignPropsDlgText::kABVersionButtonStr);
-    GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SCampaignPropsDlgText::kSoDVersionButtonStr);
+    setText(SCampaignPropsDlgText::kCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_CAMPAIGN_MAP_LABEL_STATIC).setText(SCampaignPropsDlgText::kRegionMapStaticStr);
+    control(IDC_CAMPAIGN_NAME_STATIC).setText(SCampaignPropsDlgText::kNameStaticStr);
+    control(IDC_CAMPAIGN_DESCRIPTION_STATIC).setText(SCampaignPropsDlgText::kDescriptionStaticStr);
+    control(IDC_MUSIC_STATIC).setText(SCampaignPropsDlgText::kSoundtrackStaticStr);
+    control(IDC_DIFFICULTY_CHOICE_CHECK).setText(SCampaignPropsDlgText::kAllowDifficultyChoiceCheckStr);
+    control(IDC_VERSION_GROUP).setText(SCampaignPropsDlgText::kVersionGroupStr);
+    control(IDC_ARMAGEDDONS_BLADE_RADIO).setText(SCampaignPropsDlgText::kABVersionButtonStr);
+    control(IDC_SHADOW_OF_DEATH_RADIO).setText(SCampaignPropsDlgText::kSoDVersionButtonStr);
     _m_bChanged = false;
     _m_version = _m_pDoc->getVersion();
     _m_versionRadio = _m_version - kFirstRadioCampaignVersion;
@@ -76,37 +53,30 @@ BOOL TCampaignPropsDlg::OnInitDialog()
     _m_description = pCampaign->getDescription();
     _m_bDifficultyChoice = pCampaign->getBDifficultyChoice();
     _m_music = pCampaign->getMusic();
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     if (_m_version > eCampaignVersionArmageddonsBlade)
-        _m_armageddonsBladeRadio.EnableWindow(FALSE);
-    _m_mapStatic.SetWindowText(pCampaign->getMapTraits().m_name);
-    _m_nameEdit.LimitText(TCampaign::s_kMaxNameLen);
-    _m_nameEdit.SetWindowText(_m_name.c_str());
-    _m_descriptionEdit.LimitText(TCampaign::s_kMaxDescriptionLen);
-    _m_descriptionEdit.SetWindowText(_m_description.c_str());
+        _m_armageddonsBladeRadio.enable(false);
+    _m_mapStatic.setText(pCampaign->getMapTraits().m_name);
+    _m_nameEdit.setLimit(TCampaign::s_kMaxNameLen);
+    _m_nameEdit.setText(_m_name);
+    _m_descriptionEdit.setLimit(TCampaign::s_kMaxDescriptionLen);
+    _m_descriptionEdit.setText(_m_description);
     u32 numThemes = _m_pDoc->getVersion() > eCampaignVersionArmageddonsBlade ? CAMPAIGN_MUSIC_CUE_COUNT
-                                                                                       : CAMPAIGN_MUSIC_CUE_COUNT - 1;
+                                                                             : CAMPAIGN_MUSIC_CUE_COUNT - 1;
     for (u32 theme = 0; theme < numThemes; theme++)
-        _m_musicCombo.SetItemData(_m_musicCombo.AddString(g_campaignMusicTraits[theme].m_track), theme);
-    i32 item;
-    for (item = 0; _m_musicCombo.GetItemData(item) != _m_music; item++)
-        ;
-    _m_musicCombo.SetCurSel(item);
-    _m_difficultyChoiceCheck.SetCheck(_m_bDifficultyChoice);
-    return TRUE;
+        _m_musicCombo.setItemData(_m_musicCombo.add(g_campaignMusicTraits[theme].m_track), theme);
+    _m_musicCombo.select(_m_musicCombo.itemWith(_m_music));
+    _m_difficultyChoiceCheck.setCheck(_m_bDifficultyChoice);
 }
 
-void TCampaignPropsDlg::OnOK()
+void TCampaignPropsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_version = _m_versionRadio + kFirstRadioCampaignVersion;
-    CString text;
-    _m_nameEdit.GetWindowText(text);
-    _m_name = text;
-    _m_descriptionEdit.GetWindowText(text);
-    _m_description = text;
-    _m_bDifficultyChoice = _m_difficultyChoiceCheck.GetCheck() != 0;
-    _m_music = _m_musicCombo.GetItemData(_m_musicCombo.GetCurSel());
+    _m_name = _m_nameEdit.text();
+    _m_description = _m_descriptionEdit.text();
+    _m_bDifficultyChoice = _m_difficultyChoiceCheck.check() != 0;
+    _m_music = _m_musicCombo.selectedData(_m_music);
     const TCampaign* pCampaign = _m_pDoc->getCampaign();
     _m_bChanged = _m_bChanged || _m_version > _m_pDoc->getVersion() || _m_name != pCampaign->getName()
                   || _m_description != pCampaign->getDescription()

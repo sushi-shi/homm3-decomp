@@ -5,15 +5,16 @@
 #define HOMM3_EDITOR_FLAGGABLEPROPSDLG_H
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TFlaggableObject;
 
-class TFlaggablePropsDlg : public CDialog {
+class TFlaggablePropsDlg : public dialogs::Dialog {
 public:
-    TFlaggablePropsDlg(CWnd* pParent, TFlaggableObject* pFlaggable);
+    explicit TFlaggablePropsDlg(TFlaggableObject* pFlaggable);
 
-    virtual i32 DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
@@ -21,12 +22,8 @@ public:
     i32 _m_owner;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDoubleClickedOwnerRadio();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TFlaggableObject* _m_pFlaggable;

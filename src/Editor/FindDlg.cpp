@@ -1,7 +1,6 @@
 // Edit > Find builds its list once in display order. General patterns
 // match only the object type. The more specific ones also check the
 // subtype, such as the artifact on the ground or the mine's resource.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -878,67 +877,47 @@ bool TFindDlg::matches(const TGameObject& object, i32 findType)
     return getPatterns()[findType]->matches(object);
 }
 
-TFindDlg::TFindDlg(CWnd* pParent, i32 findType)
-    : CDialog(TFindDlg::IDD, pParent),
+TFindDlg::TFindDlg(i32 findType)
+    : Dialog(TFindDlg::IDD),
       _m_findType(findType),
       _m_bSearchBackwards(false)
 {
-}
-
-void TFindDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_FIND_PREV_BUTTON, _m_findPrevButton);
-    DDX_Control(pDX, IDC_FIND_NEXT_BUTTON, _m_findNextButton);
-    DDX_Control(pDX, IDC_FIND_WHAT_LIST, _m_findWhatList);
-}
-
-BEGIN_MESSAGE_MAP(TFindDlg, CDialog)
-    ON_BN_CLICKED(IDC_FIND_NEXT_BUTTON, OnFindNextButton)
-    ON_BN_CLICKED(IDC_FIND_PREV_BUTTON, OnFindPrevButton)
-    ON_LBN_DBLCLK(IDC_FIND_WHAT_LIST, OnDblClkFindWhatList)
-    ON_LBN_SELCHANGE(IDC_FIND_WHAT_LIST, OnSelChangeFindWhatList)
-    ON_LBN_SELCANCEL(IDC_FIND_WHAT_LIST, OnSelCancelFindWhatList)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int TFindDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kFindCaptionStr);
-    return 0;
+    onClick(IDC_FIND_NEXT_BUTTON, &TFindDlg::OnFindNextButton);
+    onClick(IDC_FIND_PREV_BUTTON, &TFindDlg::OnFindPrevButton);
+    onDoubleClick(IDC_FIND_WHAT_LIST, &TFindDlg::OnDblClkFindWhatList);
+    onSelect(IDC_FIND_WHAT_LIST, &TFindDlg::OnSelChangeFindWhatList);
 }
 
 // List every entry, each row's item data its index, and select the entry
 // the dialog opened with; with none, both find buttons stay disabled until
 // a row is selected.
-BOOL TFindDlg::OnInitDialog()
+void TFindDlg::onInit()
 {
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(IDC_FIND_WHAT_STATIC)->SetWindowText(SFindDlgText::kFindWhatStaticStr);
-    GetDlgItem(IDC_FIND_NEXT_BUTTON)->SetWindowText(SFindDlgText::kFindNextButtonStr);
-    GetDlgItem(IDC_FIND_PREV_BUTTON)->SetWindowText(SFindDlgText::kFindPrevButtonStr);
+    setText(kFindCaptionStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(IDC_FIND_WHAT_STATIC).setText(SFindDlgText::kFindWhatStaticStr);
+    control(IDC_FIND_NEXT_BUTTON).setText(SFindDlgText::kFindNextButtonStr);
+    control(IDC_FIND_PREV_BUTTON).setText(SFindDlgText::kFindPrevButtonStr);
+    Dialog::onInit();
     const TPatterns& patterns = getPatterns();
-    CDialog::OnInitDialog();
     for (u32 i = 0; i < patterns.size(); i++)
-        _m_findWhatList.SetItemData(_m_findWhatList.AddString(patterns[i]->getName()), i);
+        _m_findWhatList.setItemData(_m_findWhatList.add(patterns[i]->getName()), i);
     if (_m_findType != s_kNoFindType) {
         i32 index = 0;
-        while (i32(_m_findWhatList.GetItemData(index)) != _m_findType)
+        while (_m_findWhatList.itemData(index) != _m_findType)
             index++;
-        _m_findWhatList.SetCurSel(index);
-        _m_findWhatList.SetTopIndex(index);
+        _m_findWhatList.select(index);
+        _m_findWhatList.setTop(index);
     } else {
-        _m_findNextButton.EnableWindow(FALSE);
-        _m_findPrevButton.EnableWindow(FALSE);
+        _m_findNextButton.enable(false);
+        _m_findPrevButton.enable(false);
     }
-    return TRUE;
 }
 
-void TFindDlg::OnOK()
+void TFindDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_findType = _m_findWhatList.GetItemData(_m_findWhatList.GetCurSel());
+    Dialog::onOK();
+    _m_findType = _m_findWhatList.itemData(_m_findWhatList.selected());
 }
 
 // Find Next and Find Previous close the dialog with their direction; a
@@ -946,28 +925,22 @@ void TFindDlg::OnOK()
 void TFindDlg::OnFindNextButton()
 {
     _m_bSearchBackwards = false;
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnFindPrevButton()
 {
     _m_bSearchBackwards = true;
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnDblClkFindWhatList()
 {
-    OnOK();
+    onOK();
 }
 
 void TFindDlg::OnSelChangeFindWhatList()
 {
-    _m_findNextButton.EnableWindow(TRUE);
-    _m_findPrevButton.EnableWindow(TRUE);
-}
-
-void TFindDlg::OnSelCancelFindWhatList()
-{
-    _m_findNextButton.EnableWindow(FALSE);
-    _m_findPrevButton.EnableWindow(FALSE);
+    _m_findNextButton.enable();
+    _m_findPrevButton.enable();
 }
