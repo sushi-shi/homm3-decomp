@@ -1736,6 +1736,10 @@ void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
                 _m_pObstacleMask->clear();
         } else
             _m_revision = pNotification->m_revision;
+#if HOMM3_FIX_BUGS
+        if (getPDocument()->getPMap()->isTwoLayer() && !_m_pObstacleMask->isTwoLayer())
+            _m_pObstacleMask->addSecondLayer();
+#endif
         if (_m_bViewUnderground && !getPDocument()->getPMap()->isTwoLayer())
             _setViewUnderground(false);
         _m_pMapFrameWnd->onUndo();
@@ -1955,8 +1959,12 @@ void TMapView::OnToolsMapSpecifications()
     TGameMap* pMap = getPDocument()->getPMap();
     TGameMap map(*pMap);
     TMapSpecsSheet sheet(this, &map, TMapDoc::getSpecialTileFrequency());
+#if HOMM3_FIX_BUGS
+    if (sheet.DoModal() == IDOK && sheet.wasModified()) {
+#else
     sheet.DoModal();
     if (sheet.wasModified()) {
+#endif
         getPDocument()->backupMap();
         *pMap = map;
         getPDocument()->SetModifiedFlag();
@@ -2886,6 +2894,9 @@ void TMapView::OnToolsObstaclesPlace()
             TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), true);
             place_random_objects(placerMap, true, NULL, mapVersion);
         }
+#if HOMM3_FIX_BUGS
+        pDoc->SetModifiedFlag();
+#endif
         _m_pObstacleMask->clear();
         _m_pMapFrameWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));
         _m_pMiniMapWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));

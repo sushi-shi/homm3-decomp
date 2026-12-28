@@ -69,7 +69,12 @@ private:
     void _onKillFocusQtyEdit(u32 stackNum);
 
     TArmyDlgClient* _m_pClient;
+#if HOMM3_FIX_BUGS
+    // A copy: a town page's army goes when the visiting hero is edited.
+    const TArmy _m_originalArmy;
+#else
     const TArmy& _m_originalArmy;
+#endif
     EGameVersion _m_mapVersion;
     bool _m_bRandomCreatures;
     bool _m_bModified;

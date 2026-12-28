@@ -113,12 +113,32 @@ or sent to a peer.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+| Delete with nothing selected | On the [save screen](../src/Game/singleselectionwindow.cpp), with a saved game in the list, type a name that belongs to none and press Ctrl+Delete. | Asks to delete a file with an empty or garbled name. Yes crashes. | Does nothing. A selected game is deleted as before. |
 
 ## Map editor
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
+| Obstacles | Open a map, [fill an area with obstacles](../src/Editor/MapView.cpp) and close the editor. | Closes without a question, and the obstacles are lost. | Asks whether to save the map. |
+| Lord Haart | Open the [heroes' page](../src/Editor/MapSpecsAvailableHeroesPage.cpp) in the specifications of an expansion map and press OK. | Heroes who are not listed become available, such as Lord Haart, the Knight of the first game. | They stay as they were. |
+| Deleted underground | Put a main town or a victory or loss condition underground, look at its page in the specifications, then [remove the underground](../src/Editor/MapSpecsSheet.cpp) there and press OK. Save the map. | Reads the freed town and crashes or does not save. A player who had everything underground stays. | Deletes the underground after the pages have stored their settings, so the map clears all of that itself. |
+| Restored underground | [Undo](../src/Editor/MapView.cpp) the deletion of the underground, then look at it or paint obstacles there. | The view stays empty, and painting crashes the editor. | Shows the underground and paints as before. |
+| Computer box | Choose a behavior for a player and [click the gray Computer box](../src/Editor/MapSpecsPlayerSpecsPage.cpp). | Sets the behavior to random. | Keeps it. |
+| New rumor | [Add the first rumor](../src/Editor/MapSpecsRumorsPage.cpp). | It is selected, but Edit and Remove stay gray. | Both work at once. |
+| Cancelled specifications | Change a hero's properties in the [specifications](../src/Editor/MapView.cpp), then press Cancel there. | The unchanged map counts as changed. | Nothing happens to the map. |
+| Town and hero owners | Give a random town with linked dwellings, or a hero whom a quest wants defeated, [another owner](../src/Editor/GameMap.cpp). | The dwellings lose their link and the quest is cleared. | Both stay. |
+| Old owner | Give a main town another owner, [choose the old one again](../src/Editor/TownPropsGeneralPage.cpp), change the name and press OK. | The player has no main town any more. | The player keeps the main town, settings and team. |
+| Garrison page | Open a town, change its visiting hero, then open the [garrison page](../src/Editor/TownPropsGarrisonPage.cpp). | Reads the freed town and can search a list forever. | Shows the garrison. The page works on a [copy](../include/Editor/ArmyDlg.h). |
+| Quantity 0 | Type a message for a [monster](../src/Editor/MonsterPropsGeneralPage.cpp) or a [resource](../src/Editor/ResourcePropsGeneralPage.cpp), enter the quantity 0 and go to another field. | The message is gone, and so is a new disposition or check. | Only the quantity changes. |
+| Hero's experience | [Pick another hero](../src/Editor/HeroPropsGeneralPage.cpp) and clear Customize for the experience. | Shows the first hero's experience. | Shows that of the hero picked. |
+| Blank entries | Open a hero with a [blank custom name](../src/Editor/HeroPropsGeneralPage.cpp) or an [empty custom army](../src/Editor/HeroPropsCreaturesPage.cpp), a [hero whom no player may hire](../src/Editor/HeroPrototypePropsGeneralPage.cpp) or a [quest with a blank text](../src/Editor/QuestLocationPropsDlg.cpp). Only other programs make such maps. | OK accepts them, and for a hero it stays enabled afterwards whatever is entered. | OK is off until there is an entry, as for the name of a town. |
+
+## Campaign editor
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Generated hero's bonus | Give a scenario a starting bonus for the generated hero, then [read its map again](../src/CampaignEditor/Campaign.cpp) with Refresh. | Drops the bonus. | Keeps it as long as the map generates a hero for that player. |
 
 ## VC6 object lifetimes
 

@@ -85,6 +85,9 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
         i32 index = _m_rumorsList.AddString(_m_rumors.back().getName().c_str());
         _m_rumorsList.SetItemData(index, newRumorNum);
         _m_rumorsList.SetCurSel(index);
+#if HOMM3_FIX_BUGS
+        OnSelChangeRumorListbox();
+#endif
         if (_m_rumorsList.GetCount() >= s_kMaxNumRumors)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);

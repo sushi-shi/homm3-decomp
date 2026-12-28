@@ -202,8 +202,10 @@ void TMapSpecsGeneralPage::OnOK()
         _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
     if (_m_newMap.isTwoLayer()) {
+#if !HOMM3_FIX_BUGS
         if (!_m_bTwoLevel)
             _m_newMap.removeSecondLayer();
+#endif
     } else if (_m_bTwoLevel) {
         _m_newMap.addSecondLayer();
         TTerrainPlacementMapAdapter map(&_m_newMap, true);
@@ -215,7 +217,11 @@ void TMapSpecsGeneralPage::OnOK()
                    || _m_newMap.getDesc() != _m_oldMap.getDesc()
                    || _m_newMap.getDifficulty() != _m_oldMap.getDifficulty()
                    || _m_newMap.getMaxHeroLevel() != _m_oldMap.getMaxHeroLevel()
+#if HOMM3_FIX_BUGS
+                   || isTwoLevel() != _m_oldMap.isTwoLayer();
+#else
                    || _m_newMap.isTwoLayer() != _m_oldMap.isTwoLayer();
+#endif
 }
 
 // Ask before an unchecked underground level is deleted; No keeps the sheet
