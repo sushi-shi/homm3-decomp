@@ -54,6 +54,19 @@ local function distance(from: number, to: number): number
     return math.abs(a) + math.abs(b)
 end
 
+-- The direction closest to the line between two hexes. Straight up or down
+-- lies between two of them, and `right` says which one is taken.
+local function toward(from: number, to: number, right: boolean): Direction
+    local fy, ty = row(from), row(to)
+    local dy = ty - fy
+    -- Half hexes, since every other row is shifted by one.
+    local dx = 2 * (column(to) - column(from)) + fy % 2 - ty % 2
+    local eastward = dx > 0 or (dx == 0 and right)
+    if math.abs(dx) >= 3 * math.abs(dy) then return if eastward then east else west end
+    if dy < 0 then return if eastward then northeast else northwest end
+    return if eastward then southeast else southwest
+end
+
 -- Every hex at most `radius` steps away, itself included, in reading order.
 local function within(hex: number, radius: number): {number}
     local found: {number} = {}
@@ -68,5 +81,5 @@ return table.freeze({
     southwest = southwest, west = west, northwest = northwest,
     columns = columns, rows = rows, cells = cells,
     column = column, row = row, valid = valid,
-    neighbor = neighbor, neighbors = neighbors, distance = distance, within = within,
+    neighbor = neighbor, neighbors = neighbors, distance = distance, toward = toward, within = within,
 })

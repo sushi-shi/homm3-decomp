@@ -595,6 +595,7 @@ query("Battle", "hero", [("side", INT)], Ref("Hero"), "The hero of a side.")
 query("Battle", "player", [("side", INT)], Ref("Player"), "The player of a side, nothing for wild monsters.")
 query("Battle", "human", [("side", INT)], BOOL, "A person plays this side.")
 query("Battle", "stacks", [("side", INT)], List(Ref("Stack")), "The stacks of a side, the fallen included.")
+query("Battle", "stack", [("id", INT)], Ref("Stack"), "The stack with this number, nothing when it is gone.")
 query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex.")
 query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
 command("Battle", "log", [("text", TEXT)], "Add a line to the battle log. False when nobody is watching.")
@@ -663,6 +664,8 @@ command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or tak
 command("Stack", "cast", [("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
         "It casts a spell at a hex, outside its own turn. False if the target is missing, immune or resists.")
 command("Stack", "strike", [("target", Ref("Stack"))], "One more blow at a neighbor, without an answer.")
+command("Stack", "splash", [("target", Ref("Stack")), ("base", INT), ("ranged", BOOL)],
+        "Its blow or shot reaches one more stack. The base damage gains and loses like any other.")
 command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")
 command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
 command("Stack", "become", [("creature", INT), ("count", INT)],

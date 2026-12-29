@@ -5,6 +5,8 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local H = require("../api/hex")
+local State = require("../api/state")
 local c = C.creature
 
 -- The hover text, AI and committed order use the same casualty forecast.
@@ -101,14 +103,44 @@ local function crossbow(e: E.Creature, r: E.CreatureResult)
     end
 end
 
-local function bolt(e: E.Bolt, r: E.BoltResult)
-    if e.unit == c.marksman and not e.shielded then r.pierce = 50 end
-    if e.defense <= 0 then return end
-    if e.unit == c.archer then
-        r.defense = e.defense - e.defense // 10
-    elseif e.unit == c.marksman then
-        r.defense = math.max(0, e.defense - e.defense // 5 - 3)
+local function bolt(e: E.StackNumber, r: E.StackNumberResult)
+    if e.number ~= "defense" or not e.ranged or not e.other or r.value <= 0 then return end
+    local unit = e.other.creature
+    if unit == c.archer then
+        r.value -= r.value // 10
+    elseif unit == c.marksman then
+        r.value = math.max(0, r.value - r.value // 5 - 3)
     end
+end
+
+-- The bolt flies on in the direction closest to its line. Find who stands
+-- there before the shot, while the front stack and its shield still stand.
+--
+--      . .             . .  R
+--     A . T R         A . T T
+--      . .             . .  .
+local behind = State.stack("piercing_shot.behind")
+
+local function sight(e: E.Attacking, _: E.AttackingResult)
+    local archer, target, battle = e.source, e.target, e.battle
+    if not e.ranged or archer.creature ~= c.marksman then return end
+    behind:set(archer, 0)
+    local side = archer.control
+    if target:effect(C.spell.airShield) > 0 or side == target.side or side == target.control then return end
+    local direction = H.toward(archer.hex, e.hex, archer.side == 0)
+    local next = H.neighbor(e.hex, direction)
+    if next and battle:at(next) == target then next = H.neighbor(next, direction) end
+    local rear = if next then battle:at(next) else nil
+    if rear and rear.alive and rear ~= target and rear.side ~= side and rear.control ~= side then
+        behind:set(archer, rear.id)
+    end
+end
+
+local function pierce(e: E.Attacked, _: E.AttackedResult)
+    local archer = e.source
+    if not e.ranged or archer.creature ~= c.marksman or not e.landed then return end
+    local rear = e.battle:stack(behind:get(archer))
+    if rear and rear.alive then archer:splash(rear, math.max(1, e.base // 2), true) end
 end
 
 local function boltHint(e: E.Description, r: E.DescriptionResult)
@@ -131,6 +163,6 @@ return table.freeze({
     devilCasts = devilCasts,
     sacrifice = offering.use, sacrificeHint = offering.describe, sacrificeBattle = offering.simulate,
     crossbow = crossbow,
-    bolt = bolt,
+    bolt = bolt, sight = sight, pierce = pierce,
     boltHint = boltHint,
 })

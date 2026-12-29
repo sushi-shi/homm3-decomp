@@ -187,12 +187,16 @@ void attacking(const army& source, const army& target, bool ranged)
     e.ranged = ranged;
     e.role = blow ? int(blow->role) : int(StrikeOrdinary);
     e.strike = blow ? blow->ordinal : 1;
+    // A wide target covers two hexes and the order names one of them.
+    e.hex = gpCombatManager->giNextActionGridIndex;
+    if (!combatManager::ValidHex(e.hex) || gpCombatManager->cell[e.hex].get_army() != &target)
+        e.hex = target.gridIndex;
     AttackingResult r;
-    if (e.source > 0 && e.target > 0)
+    if (e.source > 0 && e.target > 0 && combatManager::ValidHex(e.hex))
         emit(e, r);
 }
 
-bool attacked(const army& source, const army& target, bool ranged, int killed, bool landed)
+bool attacked(const army& source, const army& target, bool ranged, int killed, int landedBase)
 {
     if (!battleOpen() || !handles(onAttacked))
         return false;
@@ -204,7 +208,8 @@ bool attacked(const army& source, const army& target, bool ranged, int killed, b
     e.role = blow ? int(blow->role) : int(StrikeOrdinary);
     e.strike = blow ? blow->ordinal : 1;
     e.killed = max(0, killed);
-    e.landed = landed;
+    e.landed = landedBase > 0;
+    e.base = max(0, landedBase);
     AttackedResult r = {0};
     return e.source > 0 && e.target > 0 && emit(e, r) && r.silence;
 }
@@ -265,11 +270,11 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     emit(e, r);
 }
 
-int stackNumber(const army& stack, StackNumbers number, int value)
+int stackNumber(const army& stack, StackNumbers number, int value, const army* other, bool ranged)
 {
     if (!battleOpen() || !handles(onStackNumber))
         return value;
-    StackNumber e = {0, stackHandle(&stack), number, value};
+    StackNumber e = {0, original(&stack), number, value, original(other), ranged};
     StackNumberResult r = {value};
     return e.stack > 0 && emit(e, r) ? r.value : value;
 }

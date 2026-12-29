@@ -201,6 +201,11 @@ int battleStacks(combatManager& self, Call& c)
     return Done;
 }
 
+int battleStack(combatManager&, Call& c)
+{
+    return number(c, findStack(c.args[0]) ? c.args[0] : -1);
+}
+
 int battleAt(combatManager& self, Call& c)
 {
     const int hex = c.args[0];
@@ -580,6 +585,20 @@ int stackStrike(army& self, Call& c)
     if (!target || self.get_attack_direction(target) == COMBAT_DIRECTION_NONE)
         return refuse(c, "the stack cannot reach it");
     self.followUp(target);
+    return Done;
+}
+
+int stackSplash(army& self, Call& c)
+{
+    army* target = victim(self, c);
+    if (!target)
+        return refuse(c, "the stack cannot reach it");
+    if (c.args[1] < 1)
+        return fault(c, "a splash needs a positive base damage");
+    i32 damage = 0, killed = 0;
+    self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, NULL, c.args[1]);
+    gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    gpCombatManager->damage_message(self.GetName(), self.numTroops, damage, target, killed);
     return Done;
 }
 

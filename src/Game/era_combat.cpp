@@ -125,63 +125,6 @@ int armor(const army* enemy, const army* target, int defense)
     return defense == 0 ? 0 : machineArmor(enemy, defense);
 }
 
-// Penetration belongs to this damage calculation, including previews.
-// No change to a defender survives into a different hit or a counter.
-int shotDefense(const army& shooter, const army& target, int defense)
-{
-    if (!handles(onBolt) || defense <= 0)
-        return defense;
-    Bolt e = {shooter.armyType, shooter.gridIndex, target.gridIndex, defense,
-              target.get_spell_time(eSpellAirShield) != 0};
-    BoltResult r = {0, defense};
-    return emit(e,r) ? max(0,min(defense,r.defense)) : defense;
-}
-
-// Choose the adjacent direction most closely aligned with the bolt.
-// Horizontal coordinates count half hexes. The diagonal unit vectors
-// have horizontal component 1 and vertical component sqrt(3).
-//
-//      . .             . .  R
-//     A . T R         A . T T
-//      . .             . .  .
-army* piercingTarget(combatManager& b, const army& shooter, const army& target, int& percent)
-{
-    percent = 0;
-    if (!handles(onBolt) || !combatManager::ValidHex(shooter.gridIndex) ||
-        !combatManager::ValidHex(target.gridIndex) || shooter.get_controlling_side() == target.group ||
-        shooter.get_controlling_side() == target.get_controlling_side())
-        return NULL;
-    Bolt e = {shooter.armyType, shooter.gridIndex, target.gridIndex, 0,
-              target.get_spell_time(eSpellAirShield) != 0};
-    BoltResult r = {0};
-    if (!emit(e, r) || r.pierce < 1 || r.pierce > 100)
-        return NULL;
-    percent = r.pierce;
-    int hex = b.giNextActionGridIndex;
-    if (!combatManager::ValidHex(hex) || b.cell[hex].get_army() != &target)
-        hex = target.gridIndex;
-    const int from = shooter.gridIndex;
-    const int dy = b.GridY(hex)-b.GridY(from);
-    const int dx = 2*(b.GridX(hex)-b.GridX(from)) + int(b.RowIsOdd(b.GridY(from))) - int(b.RowIsOdd(b.GridY(hex)));
-    const bool east = dx > 0 || (!dx && shooter.group == COMBAT_ATTACKER);
-    ECombatDirection direction;
-    if (abs(dx) >= 3*abs(dy))
-        direction = east ? COMBAT_DIRECTION_EAST : COMBAT_DIRECTION_WEST;
-    else if (dy < 0)
-        direction = east ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST;
-    else
-        direction = east ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST;
-    hex = b.gAdjacentIndex[hex][direction];
-    if (combatManager::ValidHex(hex) && b.cell[hex].get_army() == &target)
-        hex = b.gAdjacentIndex[hex][direction];
-    if (!combatManager::ValidHex(hex))
-        return NULL;
-    army* rear = b.cell[hex].get_army();
-    return rear && rear != &target && rear->numTroops > 0 && !rear->Is(creatureDead) &&
-           rear->group != shooter.get_controlling_side() &&
-           rear->get_controlling_side() != shooter.get_controlling_side() ? rear : NULL;
-}
-
 static bool vacant(combatManager& battle, int hex)
 {
     return combatManager::ValidHex(hex) && !combatManager::InInvisibleColumn(hex) &&

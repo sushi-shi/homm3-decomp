@@ -41,7 +41,7 @@ void ordered(combatManager& battle, int actor, int order, int hex, int target);
 // One blow or volley.
 void attacking(const army& source, const army& target, bool ranged);
 // True if a rule keeps the target from answering this blow.
-bool attacked(const army& source, const army& target, bool ranged, int killed, bool landed);
+bool attacked(const army& source, const army& target, bool ranged, int killed, int landedBase);
 // The damage of a blow, a shot or a spell against one stack. `base` is the
 // amount before resistances. An estimate only asks and changes nothing.
 int damaging(const army* source, const army& target, const hero* caster, int spell, int base, int amount,
@@ -50,8 +50,8 @@ void troopsLost(const army& stack, int count);
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
-enum StackNumbers { NumberReplies };
-int stackNumber(const army& stack, StackNumbers number, int value);
+enum StackNumbers { NumberReplies, NumberDefense };
+int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);
 }

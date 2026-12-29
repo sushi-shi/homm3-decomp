@@ -783,13 +783,14 @@ event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, s
 event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                       hex=Range(-1,186), target=Ref("Stack")), dict())
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
-# or an "extra" one. "strike" counts them. "landed" means it cost health and
-# "silence" keeps the target from striking back.
+# or an "extra" one. "strike" counts them and "hex" is where it is aimed.
+# "landed" means it cost health and "base" is the damage that was rolled,
+# before all bonuses. "silence" keeps the target from striking back.
 blowRole = Choice("attack preempt reply extra")
-event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
+event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Range(0,186), ranged=bool,
                         role=blowRole, strike=stock), dict())
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
-                       role=blowRole, strike=stock, killed=stock, landed=bool), dict(silence=bool))
+                       role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
 # "beside" is a stack that was not aimed at. "base" is the damage before
 # resistances and "amount" what other rules have made of it. The game also
@@ -805,8 +806,10 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
                         caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
                         rank=mastery, power=stock), dict())
 # The game works out a number of a stack. "replies" is how often it can
-# strike back in a round. Other rules may have changed the value already.
-event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies"), base=integer),
+# strike back in a round. "defense" is what meets a blow or a shot of
+# "other". Other rules may have changed the value already.
+event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense"), base=integer,
+                          other=Ref("Stack"), ranged=bool),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
@@ -1652,9 +1655,6 @@ event("Battlefield", dict(object=integer, subtype=integer, terrain=integer, magi
 event("Backdrop", dict(variants=Range(1,101), tile=Range(0,255)),
       dict(index=Range(0,100)))
 # Defense and any secondary target apply to the current shot only.
-event("Bolt", dict(unit=creatureId, source=Range(0,186), target=Range(0,186),
-                   defense=integer, shielded=bool),
-      dict(pierce=Range(0,100), defense=integer), preview=True)
 event("Piercing", dict(hits=bool, attack=integer, defense=integer, count=stock, hero=bool, archery=mastery,
                        bow=bool, string=bool, arrows=bool, bless=Range(-1,3),
                        curse=Range(-1,3), shield=Range(-1,3), frontShield=Range(-1,3)),

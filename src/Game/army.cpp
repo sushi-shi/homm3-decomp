@@ -1245,23 +1245,13 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
     } else {
         i32 iDamage;
         i32 iKilled;
-        // Capture the shield and occupied hexes before a lethal hit can
-        // tear down the front stack's spell influences and grid entry.
-        int piercing = 0;
-        army* rear = Era::piercingTarget(*gpCombatManager, *this, *armyToAttack, piercing);
         DamageEnemy(armyToAttack, &iDamage, &iKilled, true, false, NULL, &landed);
-        if (landed && rear && rear->numTroops > 0) {
-            i32 damage, killed;
-            const int extra = int((__int64(landed) * piercing) / 100);
-            DamageEnemy(rear, &damage, &killed, true, true, NULL, NULL, max(1, extra));
-            gpCombatManager->damage_message(GetName(), numTroops, damage, rear, killed);
-        }
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
         Era::talentHit(*this, armyToAttack, true);
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
     }
-    Era::attacked(*this, *armyToAttack, true, standing - armyToAttack->numTroops, landed != 0);
+    Era::attacked(*this, *armyToAttack, true, standing - armyToAttack->numTroops, landed);
     if (!blast) {
         // Neither the fire of a Magog nor the cloud of a Lich gets here (0x43FAD9).
         Era::afterHit(this, armyToAttack, true);
@@ -1923,7 +1913,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
         Era::meleeHit(*this, *armyToAttack);
         Era::lycanthropy(*this, *armyToAttack);
         Era::talentCast(*this, *armyToAttack, true);
-        if (Era::attacked(*this, *armyToAttack, false, iKilled, landed != 0))
+        if (Era::attacked(*this, *armyToAttack, false, iKilled, landed))
             special = true;
         Era::afterHit(this, armyToAttack, false, devoured);
         if (fire_damage > 0)
@@ -2545,8 +2535,7 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
 
     i32 attack = get_adjusted_attack(defender, isShooting);
     i32 defense = defender->get_adjusted_defense(this, true);
-    if (isShooting)
-        defense = Era::shotDefense(*this, *defender, defense);
+    defense = Era::stackNumber(*defender, Era::NumberDefense, defense, this, isShooting);
     if (attack >= defense) {
         // Each point of attack over defense adds 5%, up to +300%.
         double factor = (attack - defense) * 0.05;
@@ -2703,8 +2692,7 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     double reduction = iLuckStatus < 0 ? (100 - Era::combatTraits(armyType).badLuckPenalty) / 100.0 : 1.0;
     i32 attack = get_adjusted_attack(defender, is_shooting);
     i32 defense = defender->get_adjusted_defense(this, true);
-    if (is_shooting)
-        defense = Era::shotDefense(*this, *defender, defense);
+    defense = Era::stackNumber(*defender, Era::NumberDefense, defense, this, is_shooting);
     if (defense > attack) {
         // Each point of defense over attack removes 2.5%, up to 70%.
         double attack_vs_defense = 1.0 - (defense - attack) * 0.025;

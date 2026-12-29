@@ -191,7 +191,9 @@
     "events": {
       "BattleSimulation": "field_requirements.pierce",
       "Creature": "creature_orders.crossbow",
-      "Bolt": "creature_orders.bolt",
+      "StackNumber": "creature_orders.bolt",
+      "Attacking": "creature_orders.sight",
+      "Attacked": "creature_orders.pierce",
       "Description": "creature_orders.boltHint"
     },
     "attributes": ["power"],
