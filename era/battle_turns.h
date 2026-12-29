@@ -53,8 +53,6 @@ struct BattleTurns {
     int round, turn, number;
     ActionRecord action;
     BattleScrolls hand;
-    BattleStack healer;
-    BattleTreatment treatment;
     int castDepth, turnGroup, turnIndex, turnGeneration;
     bool answering;
     int savedQuick, savedAutoSpells;

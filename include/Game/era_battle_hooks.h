@@ -51,7 +51,8 @@ bool hasProposals();
 // cursor. The keys that are held count, as they do in clickProposal.
 bool hoverProposal(combatManager& battle, const army* target, std::string& line, int& cursor);
 bool clickProposal(combatManager& battle, int hex);
-bool computerProposal(combatManager& battle);
+// Whether there is one at all. With `give` it becomes the order.
+bool computerProposal(combatManager& battle, bool give = true);
 // Carry the chosen order out. False if no rule does it any more.
 bool performing(combatManager& battle, const army* target);
 
@@ -72,7 +73,7 @@ bool volley(const army& stack, int& count, int& percent);
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
-enum StackNumbers { NumberReplies, NumberDefense };
+enum StackNumbers { NumberReplies, NumberDefense, NumberRange };
 int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);

@@ -795,7 +795,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     resetSecretClasses();
     resetMemory();
     g_state.swap(next);
-    loadMachineStockpiles();
     s_slots.swap(names);
     startMemory();
     loadRuleSettings();

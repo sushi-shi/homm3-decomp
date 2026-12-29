@@ -47,9 +47,16 @@
     "shared": ["machine_upgrades", "field_artillery", "machine_stock"],
     "events": {
       "MachineRules": "machine_profiles.rules",
-      "MachineStack": "machine_combat.stack",
-      "BattleAction": "machine_combat.treatment",
-      "TentNote": "machine_combat.healing"
+      "BattleSetup": "machine_combat.deploy",
+      "RoundStarted": "machine_combat.refresh",
+      "BattleEnded": {"rule": "machine_combat.settle", "priority": 1000},
+      "HeroesMeet": {"rule": "machine_combat.share", "when": {"human": false}},
+      "Ordering": {"rule": "machine_combat.hold", "when": {"order": "melee"}},
+      "Damaging": {"rule": "machine_combat.power", "priority": -100, "when": {"ranged": true}},
+      "StackNumber": "machine_combat.siegecraft",
+      "StackTurn": {"rule": "machine_combat.prepare", "priority": -100},
+      "Proposing": "machine_combat.offer",
+      "Performing": "machine_combat.cure"
     }
   },
   "machine_upgrades": {
@@ -76,7 +83,6 @@
       "slowMany": "{units} slow down!"
     },
     "events": {
-      "MachineNumber": "machine_profiles.recovery",
       "StockOrder": "equipment_orders.improve",
       "MachineNote": "machine_profiles.note",
       "Attacked": {"rule": "machine_combat.ignite", "when": {"ranged": true}},
@@ -119,7 +125,6 @@
     "definitions": {"rules": {"upgradedTent": true}},
     "events": {
       "StockOrder": "equipment_orders.order",
-      "MachineNumber": "machine_profiles.quantities",
       "MachineCount": "machine_profiles.counts"
     },
     "attributes": ["growth", "limit", "power"],

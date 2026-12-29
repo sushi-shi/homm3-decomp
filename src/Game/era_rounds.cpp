@@ -182,7 +182,6 @@ void battleRound(combatManager& battle)
         disarmRound(battle);
     battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
-    machineRound(battle);
     if (first)
         rivalsRound(battle);
     trainingRound(battle,first && turns.turn==1);

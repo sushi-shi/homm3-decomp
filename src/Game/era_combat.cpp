@@ -115,8 +115,7 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
 
 int armor(const army* enemy, const army* target, int defense)
 {
-    defense = creatureArmor(enemy, target, commanderDefense(enemy, defense));
-    return defense == 0 ? 0 : machineArmor(enemy, defense);
+    return creatureArmor(enemy, target, commanderDefense(enemy, defense));
 }
 
 static bool vacant(combatManager& battle, int hex)
@@ -137,8 +136,6 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
     damage = combatClamp(damage);
     const int untouched = damage;
     damage = damaging(attacker, *defender, attacker->get_controller(), -1, untouched, damage, ranged, simulated);
-    if (ranged)
-        damage = machineDamage(attacker,damage,untouched,simulated);
     if (!simulated && openingShot())
         damage = openingShot();
     damage = weighHit(attacker,defender,damage,untouched,ranged,simulated);

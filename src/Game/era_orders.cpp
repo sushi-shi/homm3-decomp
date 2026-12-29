@@ -60,12 +60,6 @@ bool changeable(int stat, int change)
     return !change || (result >= -10000 && result <= 10000);
 }
 
-bool canTreat(const BattleAction& e)
-{
-    return e.actor.unit == eCreatureFirstAidTent && e.actor.count > 0 &&
-           (e.stage == TurnBegins || (e.stage == ConcludingOrder && e.order == COMBAT_ACTION_CAST_SPELL));
-}
-
 bool validScroll(const BattleAction& e, const BattleActionResult& r)
 {
     if (r.target || (r.chance && r.scroll != ChargeScrolls) || (r.index && r.scroll != CastScroll))
@@ -337,7 +331,7 @@ static bool support(combatManager& b, army& a, const BattleAction& e, const Batt
 bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
 {
     if (r.raid.strike) {
-        if (!validRaid(b, e, r.raid) || wantsSupport(r.support) || r.prepare || r.command ||
+        if (!validRaid(b, e, r.raid) || wantsSupport(r.support) || r.command ||
             r.attack || r.defense || r.frenzy || r.notice[0] || r.redirect || r.scroll || r.measure)
             return false;
         for (int i = 0; i < 16; ++i)
@@ -346,25 +340,18 @@ bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
     }
     if (!validSupport(b, e, r.support))
         return false;
-    if (wantsSupport(r.support) && (r.prepare || r.command || r.attack || r.defense || r.frenzy ||
+    if (wantsSupport(r.support) && (r.command || r.attack || r.defense || r.frenzy ||
                                    r.notice[0] || r.redirect || r.scroll || r.measure))
         return false;
     if (!validScroll(e, r) || !validEffects(b, e, r) || !validScene(b, e, r.scene))
         return false;
-    if (e.stage==MeasureOrder && (r.prepare || r.command || r.attack || r.defense ||
+    if (e.stage==MeasureOrder && (r.command || r.attack || r.defense ||
         r.frenzy || r.notice[0] || r.scroll || r.redirect))
         return false;
     if (r.measure && (e.stage!=MeasureOrder || !e.training || e.battle.placement ||
         !e.actor.count || !resolveStack(e.actor) || (e.target.generation && !resolveStack(e.target))))
         return false;
-    const BattleTreatment& care = r.treatment;
-    if (r.prepare) {
-        if (!canTreat(e) || care.reroll > care.power || care.low > care.power ||
-            care.high < care.power)
-            return false;
-    } else if (care.power || care.reroll || care.low || care.high || care.machines)
-        return false;
-    if (r.prepare || r.command || r.attack || r.defense || r.frenzy || r.notice[0]) {
+    if (r.command || r.attack || r.defense || r.frenzy || r.notice[0]) {
         const army* stack = resolveStack(e.actor);
         if (!stack || !e.actor.count || stack->numTroops != e.actor.count ||
             stack->get_controlling_side() != e.actor.controller ||
@@ -538,8 +525,6 @@ void regroup(combatManager& b)
 void battleAction(combatManager& b, ActionStage stage, const army* actor, int requested,
                   int order, int hex, const army* target, bool placement)
 {
-    if (stage == TurnBegins)
-        clearTreatment();
     if (stage == RoundBegins)
         resetScrollChance();
     Listener who;
@@ -581,8 +566,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         if (acting)
             readiness(b, *acting, e);
         snapshotScrolls(b, e);
-        if (canTreat(e))
-            snapshotAid(b, *acting, e.aid, e.treatment);
         if (!readMemory(who, map, e.memory))
             continue;
         BattleMemory cells(who, e.left, e.right);
@@ -629,8 +612,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
             acting->sMonInfo.attackSkill += r.attack;
             acting->sMonInfo.defenseSkill += r.defense;
         }
-        if (r.prepare)
-            prepareTreatment(e.actor, r.treatment);
         cells.commit();
         commitMemory(pending);
         applyEffects(b, who, e, r);

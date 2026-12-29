@@ -33,8 +33,10 @@ end
 export type Offer = {
     read hover: string,
     read value: number,
-    read cursor: ("cast" | "sacrifice")?,
+    read cursor: ("cast" | "sacrifice" | "heal")?,
     read act: (battle: W.Battle) -> (),
+    -- The deed tells about itself.
+    read quiet: boolean?,
 }
 export type Order = {
     read units: {number},
@@ -42,6 +44,8 @@ export type Order = {
     read alternate: boolean?,
     read computer: (() -> boolean)?,
     read hint: (unit: number) -> string?,
+    -- Officers and war machines may be the target too.
+    read anyone: boolean?,
     -- The cursor, the computer and the final order all ask this. It must not
     -- change or draw anything. Nothing means that the order is not possible.
     read weigh: (stack: W.Stack, target: W.Stack, computer: boolean) -> Offer?,
@@ -62,7 +66,8 @@ local function order(def: Order)
         local side, copy = e.battle.control, C.trait.clone
         if (target.side ~= side and target.control ~= side) ~= (def.target == "enemy") then return nil end
         if stack.disabled or stack:effect(C.spell.berserk) > 0 or stack:effect(C.spell.hypnotize) > 0
-            or stack:is(copy) or target:is(copy) or not soldier(target.creature) then return nil end
+            or stack:is(copy) or target:is(copy)
+            or not (def.anyone or soldier(target.creature)) then return nil end
         return def.weigh(stack, target, e.computer)
     end
 
@@ -80,7 +85,7 @@ local function order(def: Order)
         local found = offer(e)
         if not found then return end
         r.done = true
-        W.ui:log(found.hover)
+        if not found.quiet then W.ui:log(found.hover) end
         found.act(e.battle)
     end
 

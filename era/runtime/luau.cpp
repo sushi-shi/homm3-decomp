@@ -36,6 +36,10 @@ struct CheckSyntax : AstVisitor {
             fail("math." + Text(key) + " is unavailable in rules, return a weighted draw");
         if (name && std::strcmp(name->name.value, "table") == 0 && key == "foreach")
             fail("table.foreach is unavailable in rules, use ipairs on an ordered list");
+        static constexpr std::string_view patterns[] = {"format", "match", "gmatch", "gsub", "pack", "unpack", "packsize"};
+        if (name && std::strcmp(name->name.value, "string") == 0 &&
+            std::find(std::begin(patterns), std::end(patterns), key) != std::end(patterns))
+            fail("string." + Text(key) + " is unavailable in rules, use the messages of the feature");
     }
 
     bool visit(AstExprIndexName* expr) override

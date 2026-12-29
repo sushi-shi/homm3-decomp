@@ -178,6 +178,8 @@ query("Game", "recruit", [("faction", INT), ("level", INT), ("upgraded", BOOL)],
 query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
 query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
 query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
+query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
+      "A row of the game's general texts. The values take the places of its %s and %d in turn.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 command("Game", "drawArtifact", [("quality", INT)],
@@ -425,6 +427,8 @@ var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 u
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
 var("Hero", "book", BOOL, "Carries a spell book. The learned spells stay with the hero.")
+query("Hero", "stored", [("stat", INT)], INT, "A primary skill without what artifacts add.")
+get("Hero", "manaLimit", INT, "Spell points after a full rest.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
@@ -438,6 +442,10 @@ get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a cr
     "3 a spell, 5 speed, 7 dragons.")
 get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
 get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
+query("Hero", "machines", [("creature", INT)], INT, "How many of a war machine the hero brings, by its creature.")
+command("Hero", "setMachines", [("creature", INT), ("count", INT)],
+        "Set the number of Ballistas, Ammo Carts or First Aid Tents, 0 to lose them. "
+        "More than one needs a rule that counts machines.")
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
@@ -667,6 +675,8 @@ get("Battle", "terrain", INT, "The ground of the field, see the catalog.")
 get("Battle", "ground", INT, "The magical ground, see the catalog. -1 for ordinary ground.")
 get("Battle", "ships", BOOL, "Fought on the decks of two ships.")
 get("Battle", "fort", INT, "The defender's walls: 0 none to 3 castle.")
+get("Battle", "surrounded", BOOL, "The guards of a creature bank stand around the attacker.")
+get("Battle", "machines", BOOL, "The field has room for war machines.")
 get("Battle", "town", Ref("Town"), "The town under siege.")
 get("Battle", "place", Ref("Object"), "The map square of the battle.")
 get("Battle", "control", INT, "The side that gives the current order.")
@@ -759,6 +769,7 @@ command("Stack", "splash", [("target", Ref("Stack")), ("base", INT), ("ranged", 
         "Its blow or shot reaches one more stack. The base damage gains and loses like any other.")
 command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")
 command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
+command("Stack", "dismiss", [], "Take it off the field, before anybody has acted.")
 command("Stack", "become", [("creature", INT), ("count", INT)],
         "Take another shape. Refused if that does not fit where it stands.")
 command("Stack", "settle", [("creature", INT), ("count", INT), ("initial", INT)],

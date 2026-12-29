@@ -12,7 +12,6 @@
       "ScreenControls": "commander_sheet.button",
       "ScreenCommand": "commander_sheet.open",
       "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
       "BattleResult": "companion_battles.settle",
       "AdventureUse": "commander_visits.stone"
     },

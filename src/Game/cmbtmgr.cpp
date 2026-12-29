@@ -1067,16 +1067,26 @@ void combatManager::LoadArmies(bool is_surrounded)
                 Armies[side][placed].LoadResources();
                 placed++;
             }
-            if (fortificationLevel == eFortificationNone || side != COMBAT_DEFENDER)
-                placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureBallista,
-                          combatHero->IsWieldingArtifact(eArtifactBallista),
-                          side,placed,side ? RIGHT_BALLISTA_GRIDINDEX : LEFT_BALLISTA_GRIDINDEX);
-            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureFirstAidTent,
-                      combatHero->IsWieldingArtifact(eArtifactFirstAidTent),
-                      side,placed,side ? RIGHT_FIRSTAID_GRIDINDEX : LEFT_FIRSTAID_GRIDINDEX);
-            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureAmmoCart,
-                      combatHero->IsWieldingArtifact(eArtifactAmmoCart),
-                      side,placed,side ? RIGHT_AMMOCART_GRIDINDEX : LEFT_AMMOCART_GRIDINDEX);
+            // A Ballista, a First Aid Tent and an Ammo Cart. The walls take
+            // the place of the defender's Ballista.
+            static const struct {
+                TArtifact item;
+                TCreatureType type;
+                i32 hex[NUM_SIDES];
+            } machines[] = {
+                {eArtifactBallista, eCreatureBallista, {LEFT_BALLISTA_GRIDINDEX, RIGHT_BALLISTA_GRIDINDEX}},
+                {eArtifactFirstAidTent, eCreatureFirstAidTent, {LEFT_FIRSTAID_GRIDINDEX, RIGHT_FIRSTAID_GRIDINDEX}},
+                {eArtifactAmmoCart, eCreatureAmmoCart, {LEFT_AMMOCART_GRIDINDEX, RIGHT_AMMOCART_GRIDINDEX}},
+            };
+            for (i = 0; i < 3; ++i) {
+                if ((i == 0 && fortificationLevel != eFortificationNone && side == COMBAT_DEFENDER)
+                    || !combatHero->IsWieldingArtifact(machines[i].item))
+                    continue;
+                Armies[side][placed].Init(machines[i].type, 1, combatHero, side, placed,
+                                          machines[i].hex[side], -1);
+                Armies[side][placed].LoadResources();
+                placed++;
+            }
         }
         if (side == COMBAT_DEFENDER && fortificationLevel >= eFortificationCitadel) {
             i32 numArchers;
@@ -1115,7 +1125,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::castPrayers(*this);
     Era::deploySite(*this);
     Era::gearAuras(*this);
-    Era::settleMachines(*this, is_surrounded);
+    Era::describeMachines(*this);
     Era::fieldTraining(*this);
     Era::pitchTents(*this, is_surrounded || Era::skipMachines());
     Era::beginChallenge(*this,map_point);
@@ -2778,8 +2788,9 @@ bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
 // A double-wide shooter measures from its second hex.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
-    if (Era::longShot(attacker) || Era::commanderLongShot(attacker)) return false;
-    const i32 maxShotRange = 10 + Era::volleyRange(attacker->get_controller());
+    if (Era::commanderLongShot(attacker)) return false;
+    const i32 maxShotRange = Era::stackNumber(*attacker, Era::NumberRange,
+        10 + Era::volleyRange(attacker->get_controller()), defender, true);
     i32 side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)

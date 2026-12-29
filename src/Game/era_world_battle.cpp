@@ -15,6 +15,7 @@
 #include "era_mastery.h"
 #include "era_rematch.h"
 #include "era_rounds.h"
+#include "era_site_battle.h"
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_talents.h"
@@ -60,11 +61,6 @@ static bool combatSpell(int spell)
 static bool standing(const army& stack)
 {
     return stack.numTroops > 0 && !stack.Is(creatureDead);
-}
-
-int heroHandle(const hero* who)
-{
-    return who && findHero(who->id) == who ? int(who->id) : -1;
 }
 
 static bool visible(const combatManager& battle)
@@ -154,6 +150,9 @@ int battleShips(combatManager& self, Call& c) { return number(c, self.OnBoats); 
 int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : -1); }
 int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
+int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
+int battleMachines(combatManager& self, Call& c) { return number(c, !self.IsSurrounded && !skipMachines()); }
+
 int battlePlace(combatManager& self, Call& c)
 {
     const type_point at = self.GetMapPoint();
@@ -229,19 +228,22 @@ int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
     if (!validSide(side) || count < 1 ||
-        (!ordinaryUnit(unit) && (unit < eCreatureBallista || unit > eCreatureAmmoCart)))
+        (!ordinaryUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
         return fault(c, "a summons needs a side, a creature of this map and a positive count");
     const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
     if (count > INT_MAX / max(1, int(t.hitPoints)))
         return fault(c, "too many creatures for one stack");
-    if (!openHex(self, hex))
+    // War machines stand in the outer columns too, where nobody can go.
+    const bool machine = (t.attributes & creatureSiegeWeapon) != 0;
+    if (machine ? !combatManager::ValidHex(hex) || self.cell[hex].HasArmy() : !openHex(self, hex))
         return refuse(c, "the hex is taken");
-    if (t.attributes & creatureDoubleWide) {
+    if (!machine && (t.attributes & creatureDoubleWide)) {
         const int rear = hex + (side == COMBAT_DEFENDER ? -1 : 1);
         if (rear / COMBAT_GRID_ROW_STRIDE != hex / COMBAT_GRID_ROW_STRIDE || !openHex(self, rear))
             return refuse(c, "a wide creature needs two free hexes");
     }
-    army* arrival = self.AddArmy(ECombatSide(side), TCreatureType(unit), count, hex, 0, 1);
+    // During the setup the field is not on the screen yet.
+    army* arrival = self.AddArmy(ECombatSide(side), TCreatureType(unit), count, hex, 0, self.mainWindow != NULL);
     return arrival ? number(c, stackHandle(arrival)) : refuse(c, "this side has no free slot");
 }
 
@@ -731,6 +733,20 @@ int stackMove(army& self, Call& c)
         battle.currControl = control;
     }
     return moved ? Done : refuse(c, "no way leads there");
+}
+
+int stackDismiss(army& self, Call& c)
+{
+    combatManager& battle = *gpCombatManager;
+    if (roundNow() >= 0)
+        return refuse(c, "the battle has begun");
+    self.remove_aura();
+    self.remove_binding();
+    battle.RemoveArmyFromGrid(self);
+    // Nobody misses it, and another stack may take the place in the list.
+    self.numTroops = self.origNumTroops = 0;
+    self.sMonInfo.attributes |= creatureDead | creatureSummoned | creatureDone;
+    return Done;
 }
 
 int stackBecome(army& self, Call& c)

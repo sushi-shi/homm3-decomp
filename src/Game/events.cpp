@@ -1702,7 +1702,6 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
         if (!Era::heroesMeet(*current_hero, *target_hero, human_player))
             return;
-        Era::shareMachines(current_hero,target_hero,human_player);
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);

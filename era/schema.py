@@ -793,7 +793,7 @@ event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, sp
 # describes it, none for no order. The highest "value" is what the computer
 # does. "Performing" carries the order out and says so.
 event("Proposing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
-      dict(hover=Text(256), cursor=Choice("cast sacrifice"), value=stock), preview=True)
+      dict(hover=Text(256), cursor=Choice("cast sacrifice heal"), value=stock), preview=True)
 event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
       dict(done=bool))
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
@@ -823,8 +823,9 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
                         rank=mastery, power=stock), dict())
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
-# "other". Other rules may have changed the value already.
-event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense"), base=integer,
+# "other", and "range" how far it shoots at "other" with full strength.
+# Other rules may have changed the value already.
+event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense range"), base=integer,
                           other=Ref("Stack"), ranged=bool),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
@@ -845,12 +846,6 @@ battleOrder = Choice("none spell move defend retreat surrender melee shoot wait 
 # valid stacks in formation order. A zero generation marks a missing choice.
 redirectStack = record("RedirectStack", generation=stock, unit=integer, count=stock,
                     mirror=bool, chance=Range(0,100))
-battleAid = record("BattleAid", level=integer, skill=mastery, specialist=bool,
-                   defense=integer, owned=integer, wounded=bool)
-# Total healing for the active stack, with the part eligible for a reroll
-# and the actual range to show when hovering over a wounded stack.
-battleTreatment = record("BattleTreatment", power=damage, reroll=damage,
-                         low=damage, high=damage, machines=bool)
 battleScrolls = record("BattleScrolls", seed=integer, x=integer, y=integer, z=integer,
                        object=integer, enemy=integer, hero=integer, ready=bool,
                        scrolls=Range(0,5), spells=Array(Range(0,69),5),
@@ -936,7 +931,7 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
                            battle=battleContext, actor=battleStack, target=battleStack,
                            requested=battleOrder, order=battleOrder, spell=integer,
                            attacker=integer, defender=integer, guards=Array(redirectStack,21),
-                           receivers=Array(stock,21), aid=battleAid, treatment=battleTreatment,
+                           receivers=Array(stock,21),
                            hand=battleScrolls, scene=battleScene, memory=memoryCells, training=bool, options=battleReadiness, raid=raidParty,
                            previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
                            left=battleCells, right=battleCells),
@@ -944,7 +939,7 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
            attack=Range(-10000,10000), defense=Range(-10000,10000), frenzy=bool,
            notice=Text(256), command=Choice("keep cancel defend skip"),
            redirect=bool, through=Range(0,20), reflect=bool, destination=Range(0,20), redirectCue=battleCue,
-           prepare=bool, treatment=battleTreatment, scene=scenePlan, memory=memoryEdits, measure=bool, support=battleSupport,
+           scene=scenePlan, memory=memoryEdits, measure=bool, support=battleSupport,
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
@@ -1955,41 +1950,12 @@ event("StockOrder", dict(phase=orderPhase, step=orderStep, day=stock, town=integ
 # The number of machines in a popup. title: the machine's name.
 event("MachineCount", dict(kind=Choice("hero kingdom"), name=Text(32), count=integer, title=Text(48)),
       dict(text=Text(200)))
-# A tent can explain a player's target or choose among legal wounded stacks
-# for an automatic order. Both use the same prepared treatment.
-patient = record("Patient", unit=creatureId, loss=damage, health=integer, count=stock,
-                 initial=stock, siege=bool)
-event("TentNote", dict(low=damage, high=damage, few=integer, many=integer, choose=bool,
-                       power=damage, patients=Array(patient,21)),
-      dict(text=Text(200), target=Range(-1,20)), query=True)
 # hint: under the mouse in battle. popup and question: a click on the machine of a hero. stack: the
 # description in battle, with the old one and the spell points a cart can restore.
 event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=machine, level=stock, heroLevel=integer,
                           skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
                           mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
       dict(text=Text(1000)))
-# owned: the machine's level. away: the player keeps the hero's own machine out of battles. full: the number
-# that a tent may bring back, if it is not count.
-# Armor and damage are pure calculations, including AI estimates. The
-# draft starts with the accepted deployment profile and the live value.
-machineOrigin = Choice("equipment troop support field")
-machineCalc = Choice("profile armor damage")
-event("MachineStack", dict(machine=machine, level=integer, attack=integer, defense=integer,
-                            skill=mastery, amount=stock, owned=integer, trained=bool, away=bool,
-                            origin=machineOrigin, side=Range(0,1), bank=bool, fortified=bool, wild=bool,
-                            enhanced=bool, phase=machineCalc, value=wrapping, base=wrapping,
-                            estimate=bool, shot=bool),
-      dict(count=stock, full=stock, health=amount, low=stat, high=stat, shots=stat,
-           damagePercent=Range(0,20000), penetration=Range(0,100), noRange=bool,
-           mana=stat, value=wrapping), query=True)
-# Sharing uses a signed transfer from left to right. At the end of battle
-# only an explicit return can change the inventory and only survivors fit.
-machinePhase = Choice("deploy share capture round supply settle")
-event("MachineNumber", dict(machine=machine, amount=stock, owned=stock, bank=bool, crowd=stock,
-                            phase=machinePhase, site=integer, wild=bool, won=bool, surrendered=bool,
-                            retreated=bool, captor=bool, left=Array(stock,7), right=Array(stock,7),
-                            round=integer, mana=integer, initial=integer, maximum=integer, rate=stat),
-      dict(count=stock, transfer=Range(-1000000,1000000), keep=bool, restore=Range(0,65535), cue=battleCue))
 event("Contracts",dict(units=Array(bool,197)),dict(offers=Array(creatureId,6)))
 event("Freelancers",dict(unit=creatureId,tier=integer,day=integer,price=amount,one=Text(40),many=Text(40)),
       dict(count=amount,cost=stock,line=Text(120)))
@@ -2924,8 +2890,6 @@ def generate():
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("OrderPhase", orderPhase), ("OrderStep", orderStep), ("OrderAction", orderAction),
                            ("OrderCounter", orderCounter),
-                           ("MachinePhase", machinePhase), ("MachineOrigin", machineOrigin),
-                           ("MachineCalc", machineCalc),
                            ("SkillContext", skillContext),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
                            ("MonsterChange", monsterChange), ("BankStage", bankStage),

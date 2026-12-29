@@ -191,6 +191,11 @@ bool combatManager::automate_first_aid_tent()
     if (current_army->armyType != eCreatureFirstAidTent)
         return false;
 
+    // A rule can offer more patients. The player chooses among them.
+    const bool automatic = is_computer_action();
+    if (Era::computerProposal(*this, automatic))
+        return automatic;
+
     i32 bestIndex = NO_COMBAT_STACK;
     i32 bestDamage = 0;
     // Retail bug: bestType never changes, so the tent gives no preference
@@ -200,7 +205,7 @@ bool combatManager::automate_first_aid_tent()
         army* target = &Armies[side][i];
         if (target->Is(creatureSiegeWeapon | creatureDead))
             continue;
-        i32 loss = Era::tentLoss(target);
+        i32 loss = target->residualDamage;
         if (loss == 0)
             continue;
 
@@ -218,10 +223,6 @@ bool combatManager::automate_first_aid_tent()
         bestIndex = i;
         bestDamage = loss;
     }
-    const i32 neediest = Era::tentTarget(*this, side);
-    if (neediest >= 0)
-        bestIndex = neediest;
-
     if (bestIndex < 0) {
         giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         return true;
@@ -1332,10 +1333,6 @@ i32 combatManager::GetCommand(i32 newIndex)
         if (InPlacementPhase)
             return SELECT_ARMY_INFO;
         if (target == currentArmy) {
-            // WoG 73 lets a damaged tent repair its own stack.
-            if (currentArmy->armyType == eCreatureFirstAidTent && targetSide == currControl
-                    && Era::tentRepairs() && Era::tentLoss(target) > 0)
-                return SELECT_FIRST_AID;
             // In ERA a click on a wide stack's own anchor hex moves it
             // one hex back, as if the anchor were its second hex.
             const i32 back = newIndex - currentArmy->OffsetToFront();
@@ -1356,8 +1353,8 @@ i32 combatManager::GetCommand(i32 newIndex)
             return SELECT_CREATURE_SPELL;
         if (targetSide == currControl
                 && currentArmy->armyType == eCreatureFirstAidTent
-                && Era::tentLoss(target) > 0
-                && (!target->Is(creatureSiegeWeapon) || Era::tentRepairs()))
+                && target->residualDamage > 0
+                && !target->Is(creatureSiegeWeapon))
             return SELECT_FIRST_AID;
         if (targetSide == currControl)
             return SELECT_ARMY_INFO;
@@ -1662,7 +1659,6 @@ void combatManager::DoVictory(i32 winningGroup)
     Era::keepBattleSettings();
     Era::volleyLosses(*this);
     Era::castOver(*this);
-    Era::collectMachines(*this,winningGroup);
     Era::battleEnds(*this, winningGroup, gbRetreatWin, gbSurrenderWin);
     const bool guest = Era::randomLeader();
     Era::BattleOutcome outcome(winningGroup, Heroes[COMBAT_ATTACKER], guest ? NULL : Heroes[COMBAT_DEFENDER],
@@ -2314,17 +2310,16 @@ void combatManager::process_first_aid(army* current_army)
 
     hexcell* targetCell = &cell[giNextActionGridIndex];
     army* targetArmy = targetCell->get_army();
-    i32 healed = Era::tentHeals(targetArmy);
-    if (healed < 0) {
-        hero* healer = current_army->get_controller();
-        i32 low = 1;
-        i32 high = healer ? static_cast<i32>(healer->GetFirstAidFactor() * 25.0f) : 25;
-        Era::tentHealing(healer, current_army->numTroops, low, high);
-        healed = SRandom(low, high);
-        healed = min(healed, targetArmy->residualDamage);
-        targetArmy->residualDamage -= healed;
-    }
     current_army->sMonInfo.attributes |= creatureDone;
+    // A rule can heal in its own way and tells about it itself.
+    if (Era::performing(*this, targetArmy))
+        return;
+    hero* healer = current_army->get_controller();
+    i32 low = 1;
+    i32 high = healer ? static_cast<i32>(healer->GetFirstAidFactor() * 25.0f) : 25;
+    Era::tentHealing(healer, current_army->numTroops, low, high);
+    const i32 healed = min(SRandom(low, high), targetArmy->residualDamage);
+    targetArmy->residualDamage -= healed;
 
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(

@@ -227,13 +227,16 @@ bool hoverProposal(combatManager& battle, const army* target, std::string& line,
     if (!proposed(battle, target, shiftHeld(), false, r))
         return false;
     line = r.hover;
-    cursor = r.cursor ? SELECT_SACRIFICE : SELECT_CREATURE_SPELL;
+    cursor = r.cursor == 2 ? SELECT_FIRST_AID : r.cursor ? SELECT_SACRIFICE : SELECT_CREATURE_SPELL;
     return true;
 }
 
+// First Aid stays the order of a tent, so that lessons and other rules
+// about it notice the treatment.
 static void order(combatManager& battle, int hex, bool alternate)
 {
-    battle.giNextAction = COMBAT_ACTION_STACK_ABILITY;
+    battle.giNextAction = battle.get_current_army()->armyType == eCreatureFirstAidTent
+        ? COMBAT_ACTION_FIRST_AID_TENT_CURE : COMBAT_ACTION_STACK_ABILITY;
     battle.giNextActionGridIndex = hex;
     battle.giNextActionExtra = alternate;
 }
@@ -248,7 +251,7 @@ bool clickProposal(combatManager& battle, int hex)
     return true;
 }
 
-bool computerProposal(combatManager& battle)
+bool computerProposal(combatManager& battle, bool give)
 {
     if (!hasProposals())
         return false;
@@ -258,14 +261,15 @@ bool computerProposal(combatManager& battle)
         for (int slot = 0; slot < battle.numArmies[side]; ++slot) {
             const army* target = &battle.Armies[side][slot];
             ProposingResult r;
-            if (proposed(battle, target, true, true, r) && (!best || r.value > value)) {
+            if (proposed(battle, target, true, give, r) && (!best || r.value > value)) {
                 best = target;
                 value = r.value;
             }
         }
     if (!best)
         return false;
-    order(battle, best->gridIndex, true);
+    if (give)
+        order(battle, best->gridIndex, true);
     return true;
 }
 

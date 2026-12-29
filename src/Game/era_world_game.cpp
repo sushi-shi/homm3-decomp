@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "textresource.h"
 #include "text.h"
 #include "cmbtmgr.h"
 #include "era_charter.h"
@@ -262,6 +263,32 @@ int setWareOf(TArtifact* wares, Call& c)
 
 int gameWare(Call& c) { return wareOf(gpGame->marketArtifacts, c); }
 int gameSetWare(Call& c) { return setWareOf(gpGame->marketArtifacts, c); }
+
+// "%s uses %s" becomes a text with the values of the rule. A value never
+// reaches a format function.
+int gamePhrase(Call& c)
+{
+    if (unsigned(c.args[0]) >= unsigned(GameText->GetNumberOfStrings()))
+        return fault(c, "unknown row of the general texts");
+    std::vector<std::string> values;
+    splitRows(c.text, values);
+    const char* from = (*GameText)[c.args[0]];
+    std::string line;
+    unsigned used = 0;
+    for (; *from; ++from) {
+        if (*from != '%' || *++from == '%') {
+            line += *from;
+            continue;
+        }
+        from += strspn(from, "+-# 0123456789.lh");
+        if (*from != 's' && *from != 'd' && *from != 'i' && *from != 'u')
+            return fault(c, "this row of the general texts takes no values");
+        if (used == values.size())
+            return fault(c, "this row of the general texts needs more values");
+        line += values[used++];
+    }
+    return words(c, line.c_str());
+}
 
 int gameNote(Call& c)
 {

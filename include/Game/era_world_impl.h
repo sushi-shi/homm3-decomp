@@ -23,6 +23,9 @@
 #include "era_rule_settings.h"
 #include "era_world_api.h"
 
+#include <string>
+#include <vector>
+
 class army;
 class combatManager;
 
@@ -39,6 +42,7 @@ int gone(Call& c, const char* kind);
 // Results.
 int number(Call& c, int value);
 int words(Call& c, const char* text);
+void splitRows(const char* text, std::vector<std::string>& rows);
 // A list that outgrows the call is a fault, never a shorter list.
 void append(Call& c, int value);
 // A handle, or nothing for a negative id.
@@ -81,8 +85,8 @@ int owner(int color);
 bool wantedArtifact(int id);
 int readSetting(Call& c, Setting which);
 int assignSetting(Call& c, Setting which);
-// The number of a hero, -1 for nobody and for one who is not in the game,
-// such as the leader of wild creatures.
+// The number of a hero for a handle, -1 for nobody. It is not the hero's own
+// number for one who only leads in this battle.
 int heroHandle(const hero* who);
 // The running battle is number 0. A stack has the number of its spawn.
 combatManager* findBattle(int id);

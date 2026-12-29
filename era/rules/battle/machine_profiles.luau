@@ -4,11 +4,48 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local State = require("../api/state")
+local W = require("../api/world")
 local commander = require("../heroes/commander_traits")
 
 -- Slots match equipment order, which differs from the creature catalogue.
 export type Machine = "ballista" | "cart" | "tent" | "catapult"
 local slots = table.freeze({ballista = 0, cart = 1, tent = 2, catapult = 3})
+local kinds: {[number]: Machine} = {
+    [C.creature.ballista] = "ballista", [C.creature.ammoCart] = "cart",
+    [C.creature.firstAidTent] = "tent", [C.creature.catapult] = "catapult",
+}
+local creatures: {[Machine]: number} = {
+    ballista = C.creature.ballista, cart = C.creature.ammoCart,
+    tent = C.creature.firstAidTent, catapult = C.creature.catapult,
+}
+local proficiency: {[Machine]: number} = {
+    ballista = C.skill.artillery, cart = C.skill.firstAid,
+    tent = C.skill.firstAid, catapult = C.skill.ballistics,
+}
+
+-- Levels bought beyond the first. They stay with a hero who loses the
+-- machine. The shop and the equipment panel use the same names in C++.
+local bought: {[Machine]: State.Saved<W.Hero>} = {
+    ballista = State.hero("machine_upgrades.ballista"),
+    cart = State.hero("machine_upgrades.cart"),
+    tent = State.hero("machine_upgrades.tent"),
+}
+local away: {[Machine]: State.Saved<W.Hero>} = {
+    ballista = State.hero("machine_upgrades.ballistaAway"),
+    cart = State.hero("machine_upgrades.cartAway"),
+    tent = State.hero("machine_upgrades.tentAway"),
+    catapult = State.hero("machine_upgrades.catapultAway"),
+}
+
+local function level(hero: W.Hero, machine: Machine): number
+    local field = bought[machine]
+    return if field and G.enabled("machine_upgrades") then 1 + field:get(hero) else 1
+end
+
+local function absent(hero: W.Hero, machine: Machine): boolean
+    return G.enabled("machine_upgrades") and away[machine]:on(hero)
+end
 
 local function rules(_e: E.MachineRules, r: E.MachineRulesResult)
     r.skills[slots.ballista] = C.skill.artillery
@@ -117,47 +154,6 @@ local function note(e: E.MachineNote, r: E.MachineNoteResult)
     end
 end
 
-local function recovery(e: E.MachineNumber, r: E.MachineNumberResult)
-    if e.phase ~= "round" or e.round < 1 or e.machine ~= "cart" then return end
-    local missing = math.min(e.initial, e.maximum) - e.mana
-    if missing <= 0 then return end
-    r.restore = math.min(e.rate, missing)
-    r.cue.sound = "MagChFil.wav"
-    r.cue.effect = 76
-    r.cue.delay = 100
-end
-
-local pyramid = 63
-local capacity = 1000000
-
-local function quantities(e: E.MachineNumber, r: E.MachineNumberResult)
-    if e.phase == "share" then
-        -- The computer gives the larger army all the equipment.
-        local difference = 0
-        for i = 0, #e.left - 1 do difference += e.left[i] - e.right[i] end
-        r.transfer = if difference > 0 then -e.amount else e.owned
-    elseif e.phase == "capture" then
-        r.transfer = math.min(e.amount, capacity - e.owned)
-    elseif e.bank or e.site == pyramid then
-        -- Only the equipped copy counts in these encounters.
-        return
-    elseif e.phase == "deploy" then
-        local extra = if e.crowd > 0 then math.max(1, e.crowd // 750) else math.max(0, e.owned - 1)
-        r.count = math.min(N.maximum, e.amount + extra)
-    elseif e.phase == "supply" and e.machine == "cart" and e.round >= 1 then
-        r.restore = math.clamp(e.initial - e.mana, 0, e.amount)
-    elseif e.phase == "settle" then
-        local left = math.min(e.amount, e.owned)
-        if not e.won and not e.surrendered then
-            if e.retreated then left = math.min(1, left)
-            elseif not e.captor then left = 0 end
-        end
-        -- A defeated hero carries the surviving copies until the loot is taken.
-        r.keep = true
-        r.count = left
-    end
-end
-
 local function counts(e: E.MachineCount, r: E.MachineCountResult)
     local text = T.machine_stock
     r.text = if e.kind == "kingdom" then text.title({hero = e.name})
@@ -166,6 +162,11 @@ end
 
 return table.freeze({
     slots = slots,
+    kinds = kinds,
+    creatures = creatures,
+    proficiency = proficiency,
+    level = level,
+    absent = absent,
     rules = rules,
     weapons = weapons,
     fieldHint = fieldHint,
@@ -174,7 +175,5 @@ return table.freeze({
     ammunition = ammunition,
     strength = strength,
     note = note,
-    recovery = recovery,
-    quantities = quantities,
     counts = counts,
 })

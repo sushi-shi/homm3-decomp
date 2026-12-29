@@ -1,3 +1,4 @@
+#include "era_machines.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
 #include "advmgr.h"
@@ -415,6 +416,36 @@ int heroSetSkill(hero& self, Call& c)
         lookAround(&self);
     return Done;
 }
+
+static int machineSlot(int creature)
+{
+    return creature == eCreatureBallista ? 0 : creature == eCreatureAmmoCart ? 1 : creature == eCreatureFirstAidTent ? 2 : -1;
+}
+
+int heroMachines(hero& self, Call& c)
+{
+    const int slot = machineSlot(c.args[0]);
+    return slot < 0 ? fault(c, "not a war machine that heroes own") : number(c, machineAmount(&self, slot));
+}
+
+int heroSetMachines(hero& self, Call& c)
+{
+    const int slot = machineSlot(c.args[0]);
+    if (slot < 0 || c.args[1] < 0)
+        return fault(c, "setting machines needs a Ballista, Ammo Cart or First Aid Tent and a count");
+    if (c.args[1] > 1 && !countsMachines())
+        return refuse(c, "no rule counts machines");
+    return setMachines(&self, slot, c.args[1]) ? Done : refuse(c, "the hero has no place for them");
+}
+
+int heroStored(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    return number(c, self.GetStoredPrimarySkill(c.args[0]));
+}
+
+int heroManaLimit(hero& self, Call& c) { return number(c, self.GetMaxMana()); }
 
 int heroWears(hero& self, Call& c)
 {

@@ -1,4 +1,6 @@
 #include "era_world_impl.h"
+#include "cmbtmgr.h"
+#include "era_battle_hooks.h"
 #include "findpath.h"
 
 #include <stdio.h>
@@ -41,6 +43,21 @@ int words(Call& c, const char* text)
     return Done;
 }
 
+// A list of texts arrives as lines.
+void splitRows(const char* text, std::vector<std::string>& rows)
+{
+    rows.clear();
+    if (!text || !*text)
+        return;
+    for (;;) {
+        const char* end = strchr(text, '\n');
+        rows.push_back(end ? std::string(text, end - text) : std::string(text));
+        if (!end)
+            return;
+        text = end + 1;
+    }
+}
+
 // The gate reports the count beyond the end.
 void append(Call& c, int value)
 {
@@ -59,9 +76,27 @@ playerData* findPlayer(int color)
     return gpGame && unsigned(color) < kNumPlayers ? &gpGame->player[color] : NULL;
 }
 
+// Two more numbers belong to those who only lead a side of this battle and
+// are not in the pool, such as the leader of wild creatures.
 hero* findHero(int id)
 {
-    return gpGame && unsigned(id) < kNumHeroes ? &gpGame->heroPool[id] : NULL;
+    if (gpGame && unsigned(id) < kNumHeroes)
+        return &gpGame->heroPool[id];
+    const int side = id - kNumHeroes;
+    return unsigned(side) < 2 && battleOpen() && heroHandle(gpCombatManager->Heroes[side]) == id
+        ? gpCombatManager->Heroes[side] : NULL;
+}
+
+int heroHandle(const hero* who)
+{
+    if (!who || !gpGame)
+        return -1;
+    if (unsigned(who->id) < kNumHeroes && &gpGame->heroPool[who->id] == who)
+        return who->id;
+    for (int side = 0; battleOpen() && side < 2; ++side)
+        if (gpCombatManager->Heroes[side] == who)
+            return kNumHeroes + side;
+    return -1;
 }
 
 town* findTown(int id)

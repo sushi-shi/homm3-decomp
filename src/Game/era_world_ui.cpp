@@ -44,20 +44,6 @@ void copyText(char* out, unsigned size, const char* text)
     out[size - 1] = 0;
 }
 
-void splitRows(const char* text, std::vector<std::string>& rows)
-{
-    rows.clear();
-    if (!text || !*text)
-        return;
-    for (;;) {
-        const char* end = strchr(text, '\n');
-        rows.push_back(end ? std::string(text, end - text) : std::string(text));
-        if (!end)
-            return;
-        text = end + 1;
-    }
-}
-
 // Pairs of a kind and a number. False for an odd list or an unknown picture.
 bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
 {

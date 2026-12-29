@@ -485,7 +485,7 @@ void combatManager::CombatMessage(i32 command)
             highPriority = true;
     }
     Era::henchHover(*this, lastCellIndex, gText);
-    Era::machineHover(*this, lastCellIndex, command, gText);
+    Era::machineHover(*this, lastCellIndex, gText);
     mainWindow->combat_message(gText, false, highPriority);
 }
 
