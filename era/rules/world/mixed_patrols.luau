@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local U = C.creature
 local Guard = require("./guard_helpers")
-local Draw = require("./world_draws")
 
 -- A neutral's recruiting preference belongs to this encounter. It never
 -- changes the creature's native terrain or alignment in a hero army.
@@ -114,7 +113,6 @@ local function muster(e: E.MixSeed, r: E.MixSeedResult)
     r.count = math.min(2147483647, total)
 end
 
-local reports = {"scouting_reports", "mixed_neutrals", "neutral_growth"}
 local S = T.scouting_reports
 local thresholds = {5, 10, 20, 50, 100, 250, 500, 1000, 4000, 10000, 20000}
 local estimates = {
@@ -130,7 +128,7 @@ local function quantity(count: number, exact: boolean): string
 end
 
 local function scout(e: E.MixView, r: E.MixViewResult)
-    if not Draw.owns(reports) or r.hide or e.count == 0 then return end
+    if r.hide or e.count == 0 then return end
     local reportsEnabled = G.enabled("scouting_reports")
     local scouting = if reportsEnabled then e.scouting else 0
     -- For ordinary bands, the game's own Visions report takes precedence.

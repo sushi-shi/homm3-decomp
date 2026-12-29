@@ -31,9 +31,8 @@ local function experience(e: E.BattleResult, r: E.BattleResultResult)
 end
 
 local function prize(e: E.ChallengePrize, r: E.ChallengePrizeResult)
-    if G.feature() == "guard_champions" and G.enabled("guard_rewards") then return end
     if e.lost or (not e.commander and not G.enabled("guard_rewards")) then return end
-    local chance = if e.commander then 0 else G.measure("chance", 0, {level = challenge()})
+    local chance = if e.commander then 0 else G.measure("chance", 0, {of = "guard_rewards", level = challenge()})
     if not e.commander and not Guard.drawChance(chance, 100) then return end
 
     local kind = G.roll(0, if e.commander then 4 elseif chance >= 7500 then 8 elseif chance >= 6000 then 7 else 6)

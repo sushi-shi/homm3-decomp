@@ -4,7 +4,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local U = C.creature
 local Guard = require("./guard_helpers")
-local Draw = require("./world_draws")
 local monster = Guard.sites.monster
 
 -- Each town has a row for its basic troops and a row for upgrades.
@@ -62,9 +61,7 @@ local function promote(e: E.Turn, r: E.TurnResult)
     end
 end
 
-local bandFeatures = {"neutral_growth", "double_neutrals", "relentless_bands"}
 local function scan(e: E.MapScan, r: E.MapScanResult)
-    if not Draw.owns(bandFeatures) then return end
     if (e.stage == "mood" and G.enabled("relentless_bands"))
         or (e.stage == "strength" and (G.enabled("neutral_growth") or G.enabled("double_neutrals"))) then
         r.count = 1
@@ -75,7 +72,7 @@ end
 
 local function prepare(e: E.MapSite, r: E.MapSiteResult)
     local m = e.monster
-    if not Draw.owns(bandFeatures) or e.object ~= monster or m.locked or m.count == 0
+    if e.object ~= monster or m.locked or m.count == 0
         or m.mood <= 0 or m.mood > 10 or not Guard.soldier(e.subtype) then return end
     if e.stage == "mood" and m.mood < 10 then
         r.action = "mood"

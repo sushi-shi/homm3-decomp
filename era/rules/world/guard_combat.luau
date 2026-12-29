@@ -5,24 +5,14 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local U = C.creature
 local Guard = require("./guard_helpers")
-local Draw = require("./world_draws")
 local Combat = require("../heroes/commander_combat")
 local Traits = require("../heroes/commander_traits")
 
-local rankFeatures = {"neutral_training", "veteran_guards", "guard_talents"}
-local forceFeatures = {
-    "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards",
-}
-local battleFeatures = {
-    "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards",
-    "guard_rewards", "guard_enchantments",
-}
 local function ranks(_e: E.Scenario, r: E.ScenarioResult)
-    if Draw.owns(rankFeatures) then r.temporaryRanks = true end
+    r.temporaryRanks = true
 end
 
 local function training(e: E.GuardTraining, r: E.GuardTrainingResult)
-    if not Draw.owns(forceFeatures) then return end
     r.neutral = not e.townOwned and not e.owned
     if r.neutral and Guard.encounter(e.object, e.subtype) ~= "other"
         and (G.enabled("neutral_training") or G.enabled("veteran_guards") or G.enabled("guard_talents")) then
@@ -33,7 +23,7 @@ end
 -- The strategic estimate has no deployment or rounds. Computer attackers
 -- need a battle to resolve neutral ranks and guard abilities.
 local function tactical(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and Draw.owns(battleFeatures) and not e.leftHuman and not e.rightHuman
+    if e.stage == "route" and not e.leftHuman and not e.rightHuman
         and e.defendingPlayer < 0 and e.defender < 0 and e.attacker >= 0 and e.armies
         and e.leftTroops and e.rightTroops and not e.shortcut then
         r.route = "play"
@@ -80,7 +70,7 @@ local function captain(e: E.GuardForce, r: E.GuardForceResult)
 end
 
 local function command(e: E.CommanderAction, r: E.CommanderActionResult)
-    if not G.provider("commanders") and Draw.owns(forceFeatures) then Combat.react(e, r) end
+    if not G.provider("commanders") then Combat.react(e, r) end
 end
 
 local airShield = {
@@ -111,7 +101,7 @@ end
 local supportSpells = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
 local function forces(e: E.GuardForce, r: E.GuardForceResult)
-    if e.side ~= 1 or not e.neutral or e.summoned or e.stage == "round" or not Draw.owns(forceFeatures) then return end
+    if e.side ~= 1 or not e.neutral or e.summoned or e.stage == "round" then return end
     local kind = Guard.encounter(e.object, e.subtype)
     if kind == "other" then return end
     if e.stage == "setup" and e.unit >= U.paladinD and e.unit <= U.astralSpiritD and kind == "bank" then

@@ -7,8 +7,7 @@ local U = C.creature
 local Guard = require("./guard_helpers")
 
 local function leader(_e: E.NeutralLeader, r: E.NeutralLeaderResult)
-    if G.feature() == "wandering_leaders" and G.enabled("led_neutrals") then return end
-    r.lead = G.enabled("led_neutrals") or Guard.drawChance(G.measure("chance", 0), 4)
+    r.lead = G.enabled("led_neutrals") or Guard.drawChance(G.measure("chance", 0, {of = "wandering_leaders"}), 4)
 end
 
 local function visitor(e: E.Visitor, r: E.VisitorResult)
