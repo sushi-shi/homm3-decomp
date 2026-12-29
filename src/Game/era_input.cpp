@@ -788,7 +788,7 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
 bool followerControl(const Listener& listener, const ScreenCommand& e)
 {
     return e.screen == HeroScreen && e.device == InputLeft && unsigned(e.hero) < kNumHeroes &&
-           (e.role == TargetPortrait || e.role == TargetButton) && !strcmp(listener.module, "night_patrols");
+           (e.role == TargetPortrait || e.role == TargetButton) && provides(listener, "followers");
 }
 
 Followers followers(const Listener& listener, const ScreenCommand& e)
@@ -803,7 +803,7 @@ Followers followers(const Listener& listener, const ScreenCommand& e)
     view.idle = read(AssassinsIdle, e.hero) != 0;
     view.own = h->playerOwner == e.player && (!heroWin || (!heroWin->m_tavernPreview && !heroWin->m_quickView));
     view.held = holding_artifact.type != eArtifactNone;
-    view.button = hasControl(HeroScreen, listener.module, "assassins");
+    view.button = hasControl(HeroScreen, listener.module, NULL);
     return view;
 }
 

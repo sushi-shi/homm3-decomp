@@ -1,6 +1,5 @@
 --!strict
 local E = require("../api/events")
-local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Operations = require("./spy_operations")
@@ -26,19 +25,16 @@ type Job = "post" | "guard" | "withdraw" | "report" | "resource" | "scroll" | "g
 local jobs: {Job} = {"post", "guard", "withdraw", "report", "resource", "scroll", "garrison", "dwelling", "sabotage"}
 local DISPATCH, INFILTRATE, PROTECT, MISSION, THEFT, SCROLL, RAID_DWELLING = 1, 2, 3, 4, 5, 6, 7
 
-local function travel(): number
-    return G.measure("duration", 0, {low = 1})
-end
-
 local function remaining(e: E.HeroAssignment): number
-    local days = if e.guarding then 1 else travel()
+    local days = Operations.travel(e.guarding)
     return math.max(0, days - math.max(0, e.elapsed))
 end
 
 local function allowed(e: E.HeroAssignment, job: string): boolean
-    if not e.trained or e.scouting == 0 or e.city < 0 then return false end
+    local scouting = e.skills[C.skill.scouting]
+    if not e.trained or scouting == 0 or e.city < 0 then return false end
     if e.waiting then
-        if job == "guard" then return e.home and e.scouting >= 3 and not e.occupied end
+        if job == "guard" then return e.home and scouting >= 3 and not e.occupied end
         return job == "post" and not e.home and e.revealed
     end
     if remaining(e) > 0 then return false end
@@ -46,8 +42,8 @@ local function allowed(e: E.HeroAssignment, job: string): boolean
     if e.guarding or e.home then return false end
     if job == "report" then return true end
     if job == "resource" or job == "scroll" then return not e.neutral end
-    if job == "sabotage" then return e.scouting >= 2 end
-    return (job == "garrison" or job == "dwelling") and e.scouting >= 3
+    if job == "sabotage" then return scouting >= 2 end
+    return (job == "garrison" or job == "dwelling") and scouting >= 3
 end
 
 local function input(r: E.HeroAssignmentResult, step: number, prompt: string, title: string)
@@ -89,7 +85,7 @@ local function open(e: E.HeroAssignment, r: E.HeroAssignmentResult)
     elseif e.waiting then
         menu(r, DISPATCH, words.post())
         jobRow(r, "post", words.infiltrate())
-        if e.scouting >= 3 then jobRow(r, "guard", words.protect()) end
+        if e.skills[C.skill.scouting] >= 3 then jobRow(r, "guard", words.protect()) end
     elseif remaining(e) > 0 then
         Operations.notice(r, words.enRoute({days = remaining(e), town = e.name}))
     elseif e.home and not e.guarding then
@@ -119,7 +115,7 @@ local function answer(e: E.HeroAssignment, r: E.HeroAssignmentResult)
             return
         end
         r.task = job
-        local days = if job == "guard" then 1 else travel()
+        local days = Operations.travel(job == "guard")
         Operations.notice(r, if days == 1 then words.arriveTomorrow({town = e.name})
             else words.arriveLater({days = days, town = e.name}))
     elseif e.step == MISSION then

@@ -62,19 +62,20 @@ void resetHeroOrders(const hero& who)
 
 void forgetSpy(int id)
 {
-    if (subscribed(onHeroAssignment,"espionage") && unsigned(id)<kNumHeroes)
+    if (hasProvider("assignments") && unsigned(id)<kNumHeroes)
         for (int i=0; i<SpyFieldCount; ++i)
             record(id,SpyField(i),0);
 }
 
 bool hasSpy(int id)
 {
-    return unsigned(id)<kNumHeroes && spy(id,Duty)!=0;
+    return unsigned(id)<kNumHeroes && hasProvider("assignments") && spy(id,Duty)!=0;
 }
 
 bool trainSpy(int id)
 {
-    if (!subscribed(onHeroAssignment,"espionage") || unsigned(id)>=kNumHeroes || hasSpy(id))
+    Listener listener;
+    if (!provider(onHeroAssignment,"assignments",listener) || unsigned(id)>=kNumHeroes || hasSpy(id))
         return false;
     record(id,Duty,1);
     return true;
@@ -82,22 +83,20 @@ bool trainSpy(int id)
 
 // Older saves can have a town flag left by a dead or withdrawn spy.
 // The assignment itself is authoritative, never that flag.
-enum GuardStatus { Unstaffed, Traveling, InService };
-
-static GuardStatus counterSpy(int city)
+static int counterSpy(int city)
 {
     int owner=gpGame->GetTown(city)->playerOwner;
     if (unsigned(owner)>=8)
-        return Unstaffed;
+        return -1;
     for (int id=0; id<kNumHeroes; ++id)
         if (gpGame->heroPool[id].playerOwner==owner && spy(id,Duty)==-city-2)
-            return gpGame->get_current_turn()>spy(id,Departure) ? InService : Traveling;
-    return Unstaffed;
+            return id;
+    return -1;
 }
 
 void releaseCounterSpies(int city)
 {
-    if (!subscribed(onHeroAssignment,"espionage") || unsigned(city)>=gpGame->townPool.size())
+    if (!hasProvider("assignments") || unsigned(city)>=gpGame->townPool.size())
         return;
     for (int id=0; id<kNumHeroes; ++id)
         if (spy(id,Duty)==-city-2)
@@ -107,14 +106,6 @@ void releaseCounterSpies(int city)
 namespace {
 enum AssignmentStage { StageOpen, StageAnswer, StageAuthorize, StageResolve, StageSurvey };
 enum SurveyKind { SurveyNone, SurveyTreasury, SurveyBuilding, SurveyGuild, SurveyStationed, SurveyVisiting };
-
-bool assignmentListener(Listener& listener)
-{
-    for (bool more=firstListener(onHeroAssignment,listener); more; more=nextListener(listener))
-        if (!strcmp(listener.module,"espionage"))
-            return true;
-    return false;
-}
 
 int assignedCity(int duty)
 {
@@ -133,7 +124,8 @@ bool identify(HeroAssignment& e,const hero& h,int city)
     const int duty=spy(h.id,Duty);
     e.hero=h.id;
     e.owner=h.playerOwner;
-    e.scouting=h.SSLevel[eSecSkillScouting];
+    for (int skill=0; skill<kNumSecSkills; ++skill)
+        e.skills[skill]=h.SSLevel[skill];
     e.trained=duty!=0;
     e.waiting=duty==1;
     e.guarding=duty<0;
@@ -154,7 +146,7 @@ bool identify(HeroAssignment& e,const hero& h,int city)
     e.home=site.playerOwner==h.playerOwner || (!e.waiting && allied);
     strncpy(e.name,site.cName.c_str(),sizeof(e.name)-1);
     if (e.waiting && e.home)
-        e.occupied=counterSpy(city)!=Unstaffed;
+        e.occupied=counterSpy(city)>=0;
     if (e.waiting && !e.home && !allied)
         e.revealed=revealed(site,h.playerOwner);
     return true;
@@ -272,7 +264,7 @@ bool surveyTown(const Listener& listener,const hero& h,int city,bool economy,Rep
     e.stage=StageSurvey;
     TownSurvey& p=e.survey;
     p.kind=SurveyTreasury;
-    p.revealed=economy || site.playerOwner<0;
+    p.revealed=economy;
     Wallet treasury;
     if (p.revealed && snapshotWallet(treasury,site.playerOwner))
         for (int i=0; i<8; ++i)
@@ -327,11 +319,6 @@ static void demolish(town& site,int target)
     site.set_spells_available();
 }
 
-static int attempts(int id)
-{
-    return spy(id,PriorDay)==gpGame->get_current_turn() ? spy(id,Attempts) : 0;
-}
-
 static void countAttempts(int id, int count)
 {
     record(id,Attempts,count);
@@ -342,7 +329,7 @@ static void countAttempts(int id, int count)
 // supplies the payer, recipient and precise item only when it accepts.
 bool authorized(const Listener& listener,HeroAssignment& e,TownTask job,const hero& h,int city)
 {
-    if (!identify(e,h,city) || !e.scouting || !e.trained)
+    if (!identify(e,h,city) || !e.trained)
         return false;
     e.task=job;
     e.stage=StageAuthorize;
@@ -375,7 +362,7 @@ bool resolve(const Listener& listener,HeroAssignment& e,HeroAssignmentResult& an
 bool issueAssignment(hero& who,TownTask job,int index,HeroAssignmentResult& answer)
 {
     Listener listener;
-    if (!assignmentListener(listener) || !gpGame || unsigned(who.id)>=kNumHeroes ||
+    if (!provider(onHeroAssignment,"assignments",listener) || !gpGame || unsigned(who.id)>=kNumHeroes ||
         gpGame->GetHero(THeroID(who.id))!=&who || unsigned(who.playerOwner)>=kNumPlayers ||
         !MemoryActor::forHero(who.id,who.playerOwner).current())
         return false;
@@ -409,9 +396,13 @@ bool issueAssignment(hero& who,TownTask job,int index,HeroAssignmentResult& answ
     e.town=site.townType;
     e.fort=site.HasBuilding(CASTLE_CASTLE_ID,false) ? 3 :
            site.HasBuilding(CASTLE_CITADEL_ID,false) ? 2 : site.HasBuilding(CASTLE_FORT_ID,false) ? 1 : 0;
-    e.guard=counterSpy(city)==InService;
+    const int guard=counterSpy(city);
+    e.guard=guard>=0;
+    if (e.guard)
+        e.guardElapsed=gpGame->get_current_turn()-spy(guard,Departure);
     e.success=spy(h->id,Successes);
-    e.attempts=attempts(h->id);
+    e.attempts=spy(h->id,Attempts);
+    e.sameDay=spy(h->id,PriorDay)==gpGame->get_current_turn();
     e.spell=-1;
     if (job==StealScroll)
         e.spell=findSpell(site,index);
@@ -441,7 +432,9 @@ bool issueAssignment(hero& who,TownTask job,int index,HeroAssignmentResult& answ
     const TownOutcome& r=answer.outcome;
     if (!r.exposure || (r.amount && job!=StealResource && job!=GarrisonRaid && job!=DwellingRaid) ||
         (r.demolish>=0 && (job!=Sabotage || !e.built[r.demolish])) ||
-        (r.lost && (r.amount || r.attempts || r.demolish>=0)))
+        (r.copied && (job!=StealScroll || e.spell<0 || e.spell!=index)) ||
+        (r.resources && job!=Report) ||
+        (r.lost && (r.amount || r.attempts || r.demolish>=0 || r.copied || r.resources)))
         return false;
     if (r.lost) {
         forgetSpy(h->id);
@@ -456,7 +449,7 @@ bool issueAssignment(hero& who,TownTask job,int index,HeroAssignmentResult& answ
             return false;
         applyChange(source,debit);
         applyChange(destination,credit);
-    } else if (job==StealScroll && e.spell>=0 && r.success>e.success) {
+    } else if (r.copied) {
         if (!h->GiveArtifact(type_artifact(SpellID(index)),false,false))
             return false;
     } else if (job==GarrisonRaid && r.amount) {
@@ -470,7 +463,7 @@ bool issueAssignment(hero& who,TownTask job,int index,HeroAssignmentResult& answ
             site.population[i]=max(0,site.population[i]-r.amount);
     } else if (job==Sabotage && r.demolish>=0 && e.built[r.demolish])
         demolish(site,r.demolish);
-    if (job!=Report)
+    if (r.recordAttempts)
         countAttempts(h->id,r.attempts);
     record(h->id,Successes,r.success);
     return true;
@@ -504,7 +497,7 @@ class AssignmentSource {
 public:
     AssignmentSource(const HeroAuthority& authority,const HeroCommand& command,const hero& h)
         : m_authority(authority), m_command(command), m_duty(spy(h.id,Duty)), m_sent(spy(h.id,Departure)),
-          m_city(assignedCity(m_duty)), m_rank(h.SSLevel[eSecSkillScouting]),
+          m_city(assignedCity(m_duty)), m_rank(h.SSLevel[command.skill]),
           m_site(unsigned(m_city)<gpGame->townPool.size() ?
               MemoryActor::forTown(m_city,gpGame->GetTown(m_city)->playerOwner,true) : MemoryActor::forMap())
     {
@@ -518,7 +511,7 @@ public:
     {
         hero* h=selectedHero(m_authority,m_command);
         if (!h || spy(h->id,Duty)!=m_duty || spy(h->id,Departure)!=m_sent ||
-            h->SSLevel[eSecSkillScouting]!=m_rank || !m_site.current())
+            h->SSLevel[m_command.skill]!=m_rank || !m_site.current())
             return NULL;
         if (m_city>=0 && (unsigned(m_city)>=gpGame->townPool.size() ||
             m_name!=gpGame->GetTown(m_city)->cName.c_str()))
@@ -581,9 +574,10 @@ bool presentReport(const Listener& listener,const AssignmentSource& source,bool 
 bool heroAssignment(const HeroAuthority& authority,const HeroCommand& command,const Listener& claimant)
 {
     Listener listener;
-    if (strcmp(claimant.module,"espionage") || !activeListener(claimant) ||
-        !assignmentListener(listener) || command.view!=SheetHero || command.control!=ControlSkill ||
-        command.skill!=eSecSkillScouting || command.part!=SkillPartPicture || !command.down || command.right)
+    if (!provides(claimant,"assignments") || !provider(onHeroAssignment,"assignments",listener) ||
+        claimant.generation!=listener.generation || command.view!=SheetHero || command.control!=ControlSkill ||
+        unsigned(command.skill)>=kNumSecSkills || !command.mastery || command.part!=SkillPartPicture ||
+        !command.down || command.right)
         return false;
     hero* h=selectedHero(authority,command);
     if (!h)

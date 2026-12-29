@@ -39,6 +39,15 @@ local function ambush(e: E.BattleAction, r: E.BattleActionResult)
     order.low = 5
     order.high = 7
     order.speed = 100
+    order.freeAttack = true
+    order.noMorale = true
+    order.noLuck = true
+    order.fireImmune = true
+    order.antiMagic = 10
+    order.mastery = 3
+    order.sound = "CLONE"
+    order.leaveEffect = 50
+    order.leaveDelay = 40
     order.single = words.assassin()
     order.plural = words.assassins()
     order.appear = words.strike()
@@ -62,6 +71,7 @@ local function capture(e: E.BattleReward, r: E.BattleRewardResult)
         return
     end
     r.followers = "offer"
+    r.followerUnit = C.creature.rogue
     r.prompt = words.ransom()
     r.hints[0] = company(e.followers)
     local ransom = G.measure("reward", 0)

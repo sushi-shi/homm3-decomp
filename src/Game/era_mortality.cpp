@@ -37,7 +37,6 @@
 #include "csprite.h"
 #include "state.h"
 
-#include <stdio.h>
 #include <limits.h>
 #include <string.h>
 
@@ -110,7 +109,7 @@ void loadHero(int id)
         name = GetArmyName(TCreatureType(subject));
     else if (kind == eHeroAbilityResource)
         name = gResourceNames[subject];
-    else if (kind == eHeroAbilitySpell && subject >= 4)
+    else if (kind == eHeroAbilitySpell)
         name = akSpellTraits[subject].m_name;
     if (name)
         strncpy(e.names[0], name, sizeof(e.names[0]) - 1);
@@ -195,35 +194,36 @@ static void clearHistory(int id)
 
 // Replay saved rolls first. Rejected proposals never change the hero and
 // their rolls must not replace the four that define the accepted specialty.
-static bool choose(const hero* who, int draws, RebirthResult& r)
+static bool choose(const hero* who, RebirthCauseNames cause, int draws, int birth, RebirthResult& r)
 {
     const int profession = akHeroTraits[who->id].m_class;
     if (unsigned(profession) >= kNumHeroClasses)
         return false;
     int i;
     Rebirth e = { profession, landMap(), unitAvailable(eCreatureDracolich), draws != 0 };
+    e.cause = cause;
+    e.hero = who->id;
+    e.birth = birth;
+    e.previousAbility = akHeroSpecificAbilities[who->id].m_type;
+    e.previousSubject = akHeroSpecificAbilities[who->id].m_subject;
     for (i = 0; i < 4; ++i)
         e.draws[i] = (draws >> (4*i)) & 15;
     for (i = 0; i < 7; ++i)
         e.units[i] = gDwellingType[profession/2][i];
-    for (i = 0; i < 28; ++i)
+    for (i = 0; i < kNumSecSkills; ++i)
         e.banned[i] = gpGame->m_ssDisabled[i];
-    for (i = 0; i < 27; ++i)
+    for (i = 0; i < kNumSpells; ++i)
         e.unavailable[i] = gpGame->m_spellDisabledInfo[i];
-    const THeroSpecificAbility& previous = akHeroSpecificAbilities[who->id];
     for (int attempt = 0; ; ++attempt) {
         e.fallback = attempt == 64;
         memset(&r, 0, sizeof(r));
-        r.second = r.upgrade = r.spell = -1;
-        if (!emit(e, r))
+        r.second = r.upgrade = r.spell = r.machine = -1;
+        if (!emit(e, r) || r.decision == RebirthDecisionKeep)
             return false;
-        if (!draws && r.ability == previous.m_type && r.subject == previous.m_subject) {
-            if (e.fallback)
-                r.subject = r.draws[3] = WOOD;
-            else
-                r.retry = true;
-        }
-        if (!r.retry && valid(r.ability, r.subject, r.second, r.upgrade))
+        if (r.decision == RebirthDecisionApply && valid(r.ability, r.subject, r.second, r.upgrade) &&
+            (r.ability != eHeroAbilitySecondarySkill || !e.banned[r.subject]) &&
+            (r.spell < 0 || !e.unavailable[r.spell]) &&
+            (r.machine < 0 || (r.machine >= eArtifactBallista && r.machine <= eArtifactFirstAidTent)))
             return true;
         if (e.fallback)
             return false;
@@ -241,33 +241,18 @@ static void specialize(hero* who, const RebirthResult& r)
     loadHero(who->id);
     if (r.spell >= 0)
         who->AddSpell(r.spell);
-    if (r.ability == eHeroAbilitySecondarySkill && r.subject == eSecSkillFirstAid)
-        who->GiveArtifact(type_artifact(eArtifactFirstAidTent), false, false);
-    if (r.ability == eHeroAbilityCreature && r.subject == eCreatureBallista)
-        who->GiveArtifact(type_artifact(eArtifactBallista), false, false);
+    if (r.machine >= 0)
+        who->GiveArtifact(type_artifact(TArtifact(r.machine)), false, false);
 }
 
-// Keep the scenario's hero slot and portrait. Distinguish the successor
-// from the original hero and earlier holders even on repeated defeats.
-static void nameSuccessor(hero& who)
-{
-    static const char* first[] = {"Al","Bel","Cor","Da","El","Fen","Gal","Hal",
-                                   "Is","Jen","Kal","Lor","Mor","Nor","Or","Ren"};
-    static const char* last[] = {"rin","dan","ia","tha","ron","wen","iel","os",
-                                  "ra","is","na","or","tar","eth","ian","yn"};
-    int births = read(BirthCount, 0);
-    births = births == INT_MAX ? 1 : births + 1;
-    store(BirthCount, 0, births);
-    const unsigned n = unsigned(births) + 37u * unsigned(who.id);
-    sprintf(who.name, "%s%s %d", first[n % 16], last[(n / 16) % 16], births % 10000);
-}
-
-static bool replaceHero(hero* who)
+static bool replaceHero(hero* who, RebirthCauseNames cause)
 {
     const int id = who->id;
     const int profession = akHeroTraits[id].m_class;
+    const int births = read(BirthCount, 0);
+    const int birth = births == INT_MAX ? 1 : births + 1;
     RebirthResult r;
-    if (!choose(who, 0, r))
+    if (!choose(who, cause, 0, birth, r))
         return false;
     int i;
     RebornSkills lesson = { profession, r.path, r.ability, r.subject };
@@ -278,13 +263,21 @@ static bool replaceHero(hero* who)
     for (i = 0; i < kNumSecSkills; ++i)
         lesson.banned[i] = gpGame->m_ssDisabled[i];
     RebornSkillsResult skills = {{-1, -1}};
-    if (!emit(lesson, skills))
+    if (handles(onRebornSkills) && !emit(lesson, skills))
         return false;
+    for (i = 0; i < 2; ++i)
+        if (skills.skill[i] >= 0 && (!skills.mastery || lesson.banned[skills.skill[i]] ||
+            (i && skills.skill[0] == skills.skill[i])))
+            return false;
 
     for (i = 0; i < 7; ++i)
         clearRank(who->heroArmy, i, true);
     who->initialize(THeroID(id));
-    nameSuccessor(*who);
+    store(BirthCount, 0, birth);
+    if (r.name[0]) {
+        strncpy(who->name, r.name, sizeof(who->name)-1);
+        who->name[sizeof(who->name)-1] = 0;
+    }
     who->m_mapIdentifier = 0;
     who->lastWisdom = 0;
     who->last_magic_school_level = 0;
@@ -299,7 +292,7 @@ static bool replaceHero(hero* who)
     for (i = 0; i < 4; ++i)
         who->SetPrimarySkill(i, r.primary[i]);
     specialize(who, r);
-    if (r.path == 1 && !who->IsWieldingArtifact(eArtifactSpellbook))
+    if (r.book && !who->IsWieldingArtifact(eArtifactSpellbook))
         who->GiveArtifact(type_artifact(eArtifactSpellbook), false, false);
 
     store(WarfareShown, id, 0);
@@ -312,13 +305,13 @@ static bool replaceHero(hero* who)
     return true;
 }
 
-bool revive(hero* who)
+static bool reviveAs(hero* who, RebirthCauseNames cause)
 {
     if (!handles(onRebirth) || !who || who->id < 0 || who->id >= kNumHeroes ||
         who != gpGame->GetHero(who->id) || who->is_on_map() ||
         who->playerOwner >= 0 || !akHeroTraits[who->id].m_name)
         return false;
-    if (!replaceHero(who))
+    if (!replaceHero(who, cause))
         return false;
     clearHistory(who->id);
     // The replacement hero's visible Warfare skill is a new choice.
@@ -329,19 +322,21 @@ bool revive(hero* who)
     return true;
 }
 
-// A recruited outlaw may also carry a specialty between campaign maps.
-static bool mortal() { return handles(onRebirth) && handles(onAuraNotice); }
+bool revive(hero* who)
+{
+    return reviveAs(who, RebirthCauseRecruit);
+}
 
 // On a new campaign map, replace a newly forbidden specialty once.
 // The carried hero retains level, owner, army and all other progress.
 void returnHero(int id)
 {
-    if (unsigned(id) >= kNumHeroes || !mortal())
+    if (unsigned(id) >= kNumHeroes || !handles(onRebirth))
         return;
     const int draws = read(CarriedReborn, id);
     hero* who = gpGame->GetHero(THeroID(id));
     RebirthResult r;
-    if (!draws || who->id != id || !choose(who, draws, r))
+    if (!draws || who->id != id || !choose(who, RebirthCauseCampaign, draws, 0, r))
         return;
     specialize(who, r);
     // Line 571: a restarted map begins with the same draws.
@@ -352,8 +347,8 @@ void returnHero(int id)
 // hero must still be ownerless. Ignore LastEscape in older saved games.
 void fallen(hero* who)
 {
-    if (who && who->playerOwner == NO_PLAYER && subscribed(onRebirth, "mortal_heroes"))
-        revive(who);
+    if (who && who->playerOwner == NO_PLAYER)
+        reviveAs(who, RebirthCauseDefeat);
 }
 
 static int subjectOf(const hero* who)
@@ -370,12 +365,9 @@ void battleAuras(combatManager& battle)
 {
     if (!handles(onBattleTraits))
         return;
-    static const struct { const char* sound; int effect; } s_shows[4] = {
-        {"WEAKNESS.82M", 56}, {"DISRUPTR.82M", 14}, {"CURSE.82M", 40}, {"MUCKMIRE.82M", 19}
-    };
     for (int source = 0; source < 2; ++source) {
         int aura = subjectOf(battle.Heroes[source]);
-        if (aura < 0 || aura >= 4)
+        if (unsigned(aura) >= kNumSpells)
             continue;
         bool affected[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
         memset(affected, 0, sizeof(affected));
@@ -390,7 +382,7 @@ void battleAuras(combatManager& battle)
                 BattleTraitsResult r = {t.attackSkill, t.defenseSkill, t.speed, t.damageLowBound, t.damageHighBound};
                 if (emit(e, r) && r.speed >= 0 && r.low <= r.high) {
                     if (r.attack != t.attackSkill || r.defense != t.defenseSkill ||
-                        r.speed != t.speed || r.high != t.damageHighBound)
+                        r.speed != t.speed || r.low != t.damageLowBound || r.high != t.damageHighBound)
                         any = affected[side][i] = true;
                     t.attackSkill = r.attack;
                     t.defenseSkill = r.defense;
@@ -406,10 +398,14 @@ void battleAuras(combatManager& battle)
         strncpy(notice.hero, battle.Heroes[source]->name, sizeof(notice.hero) - 1);
         AuraNoticeResult line;
         memset(&line, 0, sizeof(line));
-        if (emit(notice, line) && line.text[0] && battle.mainWindow)
+        line.effect = -1;
+        if (!emit(notice, line))
+            continue;
+        if (line.text[0] && battle.mainWindow)
             battle.mainWindow->combat_message(line.text, true, false);
-        launch_sample(s_shows[aura].sound);
-        battle.ShowMassSpell(affected, s_shows[aura].effect, false);
+        launchCombatSample(line.sound);
+        if (line.effect >= 0)
+            battle.ShowMassSpell(affected, line.effect, false);
     }
 }
 

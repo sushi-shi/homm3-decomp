@@ -46,9 +46,13 @@ local function vulnerable(t: E.TownTarget, id: number): boolean
     return true
 end
 
+local function travel(guarding: boolean): number
+    return if guarding then 1 else G.measure("duration", 0, {low = 1})
+end
+
 local function exposure(t: E.TownTarget, attempts: number): number
     local score = 5 * t.fort + 16 * math.max(0, attempts - 1) - 2 * t.success
-    if t.guard then score += 30 end
+    if t.guard and t.guardElapsed >= travel(true) then score += 30 end
     if t.affiliation == t.town then score -= 10 end
     for _ = 1, 5 do score += G.roll(1, 21) end
     return math.clamp(score, 1, 100)
@@ -61,7 +65,9 @@ local function resolve(e: E.HeroAssignment, r: E.HeroAssignmentResult)
     o.success = t.success
     o.slot = -1
     o.demolish = -1
-    o.attempts = math.min(1000000, t.attempts + (if e.task == "report" then 0 else 1))
+    local today = if t.sameDay then t.attempts else 0
+    o.recordAttempts = e.task ~= "report"
+    o.attempts = if o.recordAttempts then math.min(1000000, today + 1) else today
     o.exposure = exposure(t, o.attempts)
     local level = if t.spell < 0 then 0 else spellLevels[t.spell + 1]
     local threshold = if e.task == "report" then 95 elseif e.task == "scroll" then 90 - 10 * level else 90
@@ -73,7 +79,7 @@ local function resolve(e: E.HeroAssignment, r: E.HeroAssignmentResult)
     end
 
     if e.task == "report" then
-        o.resources = o.exposure <= 80
+        o.resources = e.neutral or o.exposure <= 80
         return
     elseif e.task == "resource" then
         local bonus = t.success * (if t.index == C.resource.gold then 100 else 1)
@@ -89,6 +95,7 @@ local function resolve(e: E.HeroAssignment, r: E.HeroAssignmentResult)
             notice(r, words.scrollFailed())
             return
         end
+        o.copied = true
         notice(r, words.copied({spell = G.name("spell", t.spell)}))
         picture(r, 0, 8, C.item.spellScroll)
         picture(r, 1, 9, t.spell)
@@ -181,4 +188,4 @@ local function report(e: E.HeroAssignment, r: E.HeroAssignmentResult)
     end
 end
 
-return table.freeze({notice = notice, resource = resource, resolve = resolve, report = report})
+return table.freeze({notice = notice, resource = resource, travel = travel, resolve = resolve, report = report})

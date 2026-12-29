@@ -597,7 +597,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             const bool ask = r.next >= CreatureList;
             if ((r.setCounter && (stage != FieldDefeat || unsigned(e.attacker) >= kNumHeroes)) ||
                 (r.counter && !r.setCounter) || (stage == FieldDefeat && (r.next || r.field.kind)) ||
-                edits(r) || r.followers || r.ranks || r.more || r.merits[0].gain || r.merits[1].gain ||
+                edits(r) || r.followers || r.followerUnit || r.ranks || r.more || r.merits[0].gain || r.merits[1].gain ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
                 (r.next == ArtifactDraw && r.field.quality != 2 && r.field.quality != 4) ||
                 (!ask && r.next && step == 5) || !allowed(actor.h, e, r.field)) {
@@ -686,7 +686,7 @@ bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             }
             // The defeated flag describes the battle. A prior bounty can
             // already have returned the defeated hero to a roster.
-            if (e.defeated && !strcmp(who.module, "night_patrols")) {
+            if (e.defeated && provides(who, "followers")) {
                 const hero* fallen = participant(e.loser);
                 if (fallen && fallen->playerOwner < 0)
                     e.followers = read(AssassinsHired, e.loser);
@@ -700,10 +700,11 @@ bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             const bool award = r.merits[0].gain || r.merits[1].gain;
             const bool offer = r.followers == 2;
             const bool edit = edits(r, offer);
-            if (r.followers && (edit || r.more || award || r.ranks || !e.finishHeroes ||
-                e.retreated || e.surrendered || e.winner < 0 || e.winner == e.loser ||
-                !e.followers || (offer && (!e.interactive || !*r.prompt || !*r.hints[0] ||
-                r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment))))) {
+            const bool invalidOffer = offer ? !e.interactive || !unitAvailable(r.followerUnit) ||
+                !*r.prompt || !*r.hints[0] || r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment)
+                : r.followerUnit != 0;
+            if (invalidOffer || (r.followers && (edit || r.more || award || r.ranks || !e.finishHeroes ||
+                e.retreated || e.surrendered || e.winner < 0 || e.winner == e.loser || !e.followers))) {
                 rejectRequest(who, "invalid follower transfer or payment");
                 break;
             }

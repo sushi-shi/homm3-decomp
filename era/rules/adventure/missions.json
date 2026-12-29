@@ -108,7 +108,7 @@
       "RogueDay": "outlaw_bands.provision",
       "BountyNews": "outlaw_bands.news",
       "BattleReward": "outlaw_bands.claim",
-      "Rebirth": "reborn_specialties.choose",
+      "Rebirth": "reborn_specialties.recruit",
       "RebornSkills": "reborn_specialties.lessons",
       "RebornText": "reborn_specialties.describe",
       "AuraNotice": "reborn_specialties.announce",
@@ -168,6 +168,7 @@
     ]
   },
   "night_patrols": {
+    "exclusive": "followers",
     "description": "Discover hidden bargains and rescue missions overnight. Scouting and looking glasses extend patrols. Hire Assassins for ambushes, or take an enemy company's ransom after victory.",
     "messages": {
       "searchRange": "{description} Night patrols search {squares:int} extra squares.",
@@ -232,6 +233,7 @@
     ]
   },
   "espionage": {
+    "exclusive": "assignments",
     "description": "Scouts recruit a spy on leveling. Click Scouting to infiltrate a known town, gather reports or steal. Advanced spies sabotage buildings. Experts raid troops and defend their own towns.",
     "messages": {
       "recruit": "Gain a level with Scouting to train a new spy.",

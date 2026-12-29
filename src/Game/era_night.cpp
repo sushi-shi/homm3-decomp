@@ -696,10 +696,8 @@ bool searchEncounters(const Listener& owner, hero& who, const TurnSearch& path, 
     if (unsigned(who.playerOwner) >= kNumPlayers || !inside(type_point(who.mapX,who.mapY,who.mapZ)))
         return false;
     Listener listener;
-    bool more = firstListener(onAdventureUse,listener);
-    while (more && strcmp(listener.module,owner.module))
-        more = nextListener(listener);
-    if (!more || owner.generation != listener.generation || !activeListener(owner))
+    if (!provides(owner,"followers") || !provider(onAdventureUse,"followers",listener) ||
+        owner.generation != listener.generation)
         return false;
     for (int i = 0; i < path.count; ++i) {
         const type_point p(who.mapX+path.dx[i], who.mapY+path.dy[i], who.mapZ);
@@ -771,7 +769,8 @@ bool validRaid(combatManager& battle, const BattleAction& e, const RaidOrder& ra
     if (e.stage != ReadyStack || e.battle.placement || battle.InPlacementPhase ||
         unsigned(side) >= 2 || !e.raid.count || e.raid.idle || !e.actor.count ||
         !unitAvailable(raid.unit) || (akCreatureTypeTraits[raid.unit].attributes & creatureDoubleWide) ||
-        raid.low > raid.high || !raid.hp || !raid.single[0] || !raid.plural[0])
+        raid.low > raid.high || !raid.hp || !raid.single[0] || !raid.plural[0] ||
+        (!raid.antiMagic && raid.mastery) || (!raid.leaveEffect && raid.leaveDelay))
         return false;
     const army* stack = resolveStack(e.actor);
     const hero* owner = battle.Heroes[side];
@@ -797,6 +796,16 @@ static void battleLine(combatManager& battle, const char* text)
         battle.mainWindow->combat_message(text, true, false);
 }
 
+void launchCombatSample(const char* stem)
+{
+    const unsigned length = strspn(stem, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
+    if (!length || length > 8 || stem[length])
+        return;
+    char sample[13];
+    sprintf(sample, "%s.82M", stem);
+    launch_sample(sample);
+}
+
 // A failed summon costs no turn. Commit the script's side mark before
 // attacking so a nested action cannot consume the same opportunity.
 void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& r, BattleMemory& cells)
@@ -813,10 +822,13 @@ void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& r
     const bool visible = !battle.IsQuickCombat();
     if (visible) {
         battleLine(battle, r.appear);
-        launch_sample("CLONE.82M");
+        launchCombatSample(r.sound);
     }
     TCreatureTypeTraits& t = team->sMonInfo;
-    t.attributes = creatureFreeAttack | creatureNoMorale | creatureImmuneToFireSpells | creatureSummoned;
+    t.attributes = creatureSummoned;
+    if (r.freeAttack) t.attributes |= creatureFreeAttack;
+    if (r.noMorale) t.attributes |= creatureNoMorale;
+    if (r.fireImmune) t.attributes |= creatureImmuneToFireSpells;
     t.attackSkill = r.attack;
     t.defenseSkill = r.defense;
     t.hitPoints = team->origHitPoints = r.hp;
@@ -824,8 +836,10 @@ void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& r
     t.damageHighBound = r.high;
     t.speed += r.speed;
     team->residualDamage = 0;
-    team->takeLuck();
-    team->SetSpellInfluence(eSpellAntiMagic, 10, eMasteryExpert, NULL);
+    if (r.noLuck)
+        team->takeLuck();
+    if (r.antiMagic)
+        team->SetSpellInfluence(eSpellAntiMagic, r.antiMagic, TSkillMastery(r.mastery), NULL);
     const char* single = t.m_name;
     const char* plural = t.m_plural_name;
     t.m_name = r.single;
@@ -842,7 +856,8 @@ void launchRaid(combatManager& battle, const BattleAction& e, const RaidOrder& r
     t.attributes |= creatureSacrificed | creatureGreyColoring;
     team->bAllUnitsKilled = true;
     if (visible) {
-        battle.SpellEffect(eSpellEffectResurrection, team->gridIndex, 40, false);
+        if (r.leaveEffect)
+            battle.SpellEffect(TSpellEffectID(r.leaveEffect), team->gridIndex, r.leaveDelay, false);
         battleLine(battle, r.leave);
     }
     team->origNumTroops = 0; // BM:B0 excludes the departing assassins from losses.
@@ -869,7 +884,7 @@ bool awardFollowers(const Listener& who, const BattleMemory& cells,
         sprintf(captions[1], "%.23s", r.hints[0]);
         std::vector<type_dialog_resource> pictures;
         addPicture(pictures, GOLD, price);
-        addPicture(pictures, RES_MONSTER, eCreatureRogue);
+        addPicture(pictures, RES_MONSTER, r.followerUnit);
         ransom = askPictures(r.prompt, pictures, NORMAL_DIALOG_CHOOSE, captions) == DIALOG_RETURN_CHOICE_1;
         if (!activeListener(who) || !cells.current() || !victor.get() || !fallen.get() ||
             assassins(e.loser) != e.followers || (ransom && !canAdjust(e.wallet, r.payment)))

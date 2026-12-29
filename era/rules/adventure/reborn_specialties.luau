@@ -31,8 +31,8 @@ local specialties = {
 }
 local spells = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
 
-local function choose(e: E.Rebirth, r: E.RebirthResult)
-    if not active() then return end
+local function specialty(e: E.Rebirth, r: E.RebirthResult)
+    r.decision = "apply"
     r.spell = -1
     r.second = -1
     r.upgrade = -1
@@ -55,7 +55,7 @@ local function choose(e: E.Rebirth, r: E.RebirthResult)
     local function pick(slot: number, maximum: number): number
         local value = if e.again then e.draws[slot] else G.roll(0, maximum)
         if value > maximum then
-            r.retry = true
+            r.decision = "retry"
             return 0
         end
         r.draws[slot] = value
@@ -76,13 +76,13 @@ local function choose(e: E.Rebirth, r: E.RebirthResult)
         if id == skill.firstAid and necropolis then id = skill.necromancy end
         if id == skill.navigation and e.land then id = skill.logistics end
         r.subject = id
-        if e.banned[id] then r.retry = true end
+        if e.banned[id] then r.decision = "retry" end
     elseif r.path < 0 then
         r.ability = CREATURE
         local slot = pick(3, 7)
         local id = if slot == 7 then unit.ballista else e.units[slot]
         if id < 0 then
-            r.retry = true
+            r.decision = "retry"
             return
         end
         r.subject = id
@@ -103,9 +103,48 @@ local function choose(e: E.Rebirth, r: E.RebirthResult)
         else
             r.spell = if index == 10 and necropolis then 24 else spells[index + 1]
             r.subject = r.spell
-            if e.unavailable[r.spell] then r.retry = true end
+            if e.unavailable[r.spell] then r.decision = "retry" end
         end
     end
+end
+
+local prefixes = {"Al", "Bel", "Cor", "Da", "El", "Fen", "Gal", "Hal", "Is", "Jen", "Kal", "Lor", "Mor", "Nor", "Or", "Ren"}
+local endings = {"rin", "dan", "ia", "tha", "ron", "wen", "iel", "os", "ra", "is", "na", "or", "tar", "eth", "ian", "yn"}
+
+local function successor(hero: number, birth: number): string
+    local index = birth + 37 * hero
+    local name = prefixes[index % #prefixes + 1] .. endings[index // #prefixes % #endings + 1]
+    return name .. " " .. tostring(birth % 10000)
+end
+
+local function choose(e: E.Rebirth, r: E.RebirthResult)
+    if not active() then return end
+    specialty(e, r)
+    if r.decision == "retry" then return end
+    if e.cause ~= "campaign" then
+        -- New heroes must differ from the previous holder of this slot.
+        if r.ability == e.previousAbility and r.subject == e.previousSubject then
+            if not e.fallback then
+                r.decision = "retry"
+                return
+            end
+            r.subject = C.resource.wood
+            r.draws[3] = r.subject
+        end
+        r.name = successor(e.hero, e.birth)
+        r.book = r.path == 1
+    end
+    if r.ability == SKILL and r.subject == skill.firstAid then
+        r.machine = C.item.firstAidTent
+    elseif r.ability == CREATURE and r.subject == unit.ballista then
+        r.machine = C.item.ballista
+    end
+end
+
+-- A recruit can carry the specialty into another campaign map. Ordinary
+-- defeats leave the hiring pool alone when only bounties are enabled.
+local function recruit(e: E.Rebirth, r: E.RebirthResult)
+    if e.cause ~= "defeat" then choose(e, r) end
 end
 
 local extras = {
@@ -158,7 +197,12 @@ local function spellDamage(base: number, level: number): number
 end
 
 local curses = {words.attackCurse, words.defenseCurse, words.damageCurse, words.speedCurse}
-local notices = {words.attackNotice, words.defenseNotice, words.damageNotice, words.speedNotice}
+local notices = {
+    {text = words.attackNotice, sound = "WEAKNESS", effect = 56},
+    {text = words.defenseNotice, sound = "DISRUPTR", effect = 14},
+    {text = words.damageNotice, sound = "CURSE", effect = 40},
+    {text = words.speedNotice, sound = "MUCKMIRE", effect = 19},
+}
 
 local function describe(e: E.RebornText, r: E.RebornTextResult)
     if not active() then return end
@@ -186,7 +230,11 @@ local function describe(e: E.RebornText, r: E.RebornTextResult)
 end
 
 local function announce(e: E.AuraNotice, r: E.AuraNoticeResult)
-    if active() then r.text = notices[e.aura + 1]({hero = e.hero}) end
+    if not active() or e.aura >= #notices then return end
+    local notice = notices[e.aura + 1]
+    r.text = notice.text({hero = e.hero})
+    r.sound = notice.sound
+    r.effect = notice.effect
 end
 
 local function aura(e: E.BattleTraits, r: E.BattleTraitsResult)
@@ -220,6 +268,6 @@ local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
 end
 
 return table.freeze({
-    choose = choose, lessons = lessons, describe = describe, announce = announce,
+    choose = choose, recruit = recruit, lessons = lessons, describe = describe, announce = announce,
     aura = aura, damage = damage, estimate = estimate,
 })

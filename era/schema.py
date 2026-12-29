@@ -776,6 +776,9 @@ raidTarget = record("RaidTarget", generation=stock, unit=integer, hex=integer,
 raidParty = record("RaidParty", count=amount, idle=bool, targets=Array(raidTarget,21))
 raidOrder = record("RaidOrder", strike=bool, slot=Range(0,20), hex=Range(0,186), unit=creatureId,
                    attack=stat, defense=stat, hp=stat, low=stat, high=stat, speed=stat,
+                   freeAttack=bool, noMorale=bool, noLuck=bool, fireImmune=bool,
+                   antiMagic=Range(0,255), mastery=mastery,
+                   sound=Text(9), leaveEffect=Range(0,86), leaveDelay=Range(0,1000),
                    single=Text(24), plural=Text(24), appear=Text(80), leave=Text(80))
 event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment measure ready modifiers acted selected aimed spent redirect"),
                            battle=battleContext, actor=battleStack, target=battleStack,
@@ -928,22 +931,30 @@ event("ClassIdentity", dict(hero=Range(0, 155), profession=Range(0, 17), ability
       dict(name=Text(36), path=Range(0, 2), removeBook=bool))
 
 
-# With `again` the hero gets the specialty of these draws and draws nothing.
+# Leaving the decision at "keep" preserves the current hero. A campaign
+# transfer starts with the four saved draws. Only new heroes use the name,
+# primary skills and spellbook, and advance the birth counter.
+rebirthCause = Choice("recruit defeat campaign")
+rebirthDecision = Choice("keep apply retry")
 event("Rebirth", dict(profession=Range(0, 17), land=bool, expanded=bool, again=bool,
                       draws=Array(Range(0, 15), 4),
-                      units=Array(creatureId, 7), banned=Array(bool, 28), unavailable=Array(bool, 27),
-                      fallback=bool),
-      dict(retry=bool, path=Range(-1, 1), draws=Array(Range(0, 15), 4),
+                      units=Array(creatureId, 7), banned=Array(bool, 28), unavailable=Array(bool, 70),
+                      fallback=bool, cause=rebirthCause, hero=Range(0,155), birth=stock,
+                      previousAbility=integer, previousSubject=wrapping),
+      dict(decision=rebirthDecision, path=Range(-1, 1), draws=Array(Range(0, 15), 4),
            primary=Array(Range(0, 99), 4), ability=Range(0, 7),
-           subject=Range(0, 196), second=creatureId, upgrade=creatureId, spell=Range(-1, 69)))
+           subject=Range(0, 196), second=creatureId, upgrade=creatureId, spell=Range(-1, 69),
+           name=Text(13), machine=Range(-1,6), book=bool))
 # The hero learns the two skills in this order, both at the same level.
 event("RebornSkills", dict(profession=Range(0, 17), path=Range(-1, 1), ability=Range(0, 7),
                            subject=Range(0, 196), flags=Range(0, 7), school=Range(0, 15), banned=Array(bool, 28)),
       dict(skill=Array(Range(-1, 27), 2), mastery=mastery))
 event("RebornText", dict(ability=Range(0, 7), subject=Range(0, 196), names=Array(Text(40), 3)),
       dict(text=Text(420), title=Text(80)))
-event("AuraNotice", dict(aura=Range(0, 3), hero=Text(24)), dict(text=Text(140)))
-event("BattleTraits", dict(unit=creatureId, aura=Range(-1, 3)),
+# The spell specialty is the candidate aura. A changed stack earns the
+# presentation once per side. Sound names are stems from the .82M archive.
+event("AuraNotice", dict(aura=Range(0, 69), hero=Text(24)), dict(text=Text(140), sound=Text(9), effect=Range(-1,86)))
+event("BattleTraits", dict(unit=creatureId, aura=Range(-1, 69)),
       dict(attack=integer, defense=integer, speed=integer, low=integer, high=integer))
 
 
@@ -1785,23 +1796,26 @@ event("TownNote", dict(kind=Choice("dwellings hall growth castle income marketpl
                        number=amount, owner=Range(-1,7)), dict(message=Text(300)), query=True)
 
 
-# HeroCommand can enter a private town assignment. Only the claiming
-# listener can see the target, and only after the town and access checks.
-# Radio rows return stable positive keys. Zero is the Cancel row.
+# The assignments provider owns a hero's saved posting. It sees the target
+# only after the town and access checks. A posted guard may still be traveling.
+# Attempts are the last saved count. The rule decides when to reset or record
+# it. Radio rows return stable positive keys. Zero is the Cancel row.
 townTask = Choice("none post guard withdraw report resource scroll garrison dwelling sabotage")
 townTarget = record("TownTarget", action=Choice("report resource scroll garrison dwelling sabotage"),
                     affiliation=Range(-1,8), town=Range(0,8), fort=Range(0,3), guard=bool,
-                    success=amount, attempts=amount, index=Range(0,7), available=damage, units=Array(creatureId,7),
+                    guardElapsed=integer, success=amount, attempts=amount, sameDay=bool,
+                    index=Range(0,7), available=damage, units=Array(creatureId,7),
                     tiers=Array(Range(0,10),7), counts=Array(damage,7), spell=Range(-1,69), built=Array(bool,44))
 townOutcome = record("TownOutcome", exposure=Range(0,100), lost=bool, attempts=amount, success=amount,
-                     amount=damage, left=damage, slot=Range(-1,6), resources=bool, demolish=Range(-1,43),
+                     recordAttempts=bool, copied=bool, amount=damage, left=damage, slot=Range(-1,6),
+                     resources=bool, demolish=Range(-1,43),
                      retry=bool, note=Range(0,158087))
 townSurvey = record("TownSurvey", kind=Choice("none treasury building guild garrison visitor"),
                     revealed=bool, building=Range(0,43), name=Text(100), values=Array(wrapping,8),
                     guild=Range(0,5), library=bool, spells=Array(Text(40),30),
                     skills=Array(Text(64),28), items=Array(Text(64),19))
 event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"), hero=Range(0,155),
-                             owner=Range(0,7), scouting=mastery, trained=bool, waiting=bool, guarding=bool,
+                             owner=Range(0,7), skills=Array(mastery,28), trained=bool, waiting=bool, guarding=bool,
                              elapsed=integer, success=amount, city=Range(-1,71), name=Text(100), town=Range(0,8),
                              home=bool, neutral=bool, occupied=bool, revealed=bool, spell=Range(-1,69),
                              scrollSpace=bool, step=turnStep, reply=integer, line=Text(64),
@@ -2160,6 +2174,7 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
            setCounter=bool, counter=stock,
            payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits,
            claim=bool, hire=bool, offer=Choice("none question captive gold"), followers=Choice("none enlist offer"),
+           followerUnit=Range(0,196),
            title=Text(64), prompt=Text(360), hints=Array(Text(80), 4),
            equip=bool, slot=Range(0, 3), time=amount, more=bool,
            ranks=Choice("none survivors both"), merits=Array(rewardMerit, 2)), actions=True)
@@ -2644,6 +2659,7 @@ def generate():
                            ("TownResponse", townResponse), ("TownRecruit", townRecruit), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
                            ("Hidden", nightKind),
+                           ("RebirthCause", rebirthCause), ("RebirthDecision", rebirthDecision),
                            ("Subject", lessonKind), ("Lookup", caveSearch),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),

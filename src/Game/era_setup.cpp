@@ -198,7 +198,7 @@ static bool validPlacement(const MapSite& e, const MapSiteResult& r)
 
 static bool scatterSquares(const Listener& rule, int attempts)
 {
-    if (strcmp(rule.module,"night_patrols") || !activeListener(rule)) {
+    if (!provides(rule,"followers")) {
         rejectRequest(rule,"the stored encounters belong to a different module");
         return false;
     }
@@ -260,9 +260,9 @@ void SiteScan::scatter() const
 bool scatterSite(const Listener& owner)
 {
     Listener rule;
-    for (bool more = firstListener(onMapSite,rule); more; more = nextListener(rule))
-        if (owner.generation == rule.generation && !strcmp(owner.module,rule.module))
-            return scatterSquares(rule,1);
+    if (provides(owner,"followers") && provider(onMapSite,"followers",rule) &&
+        owner.generation == rule.generation)
+        return scatterSquares(rule,1);
     rejectRequest(owner,"missing matching onMapSite listener");
     return false;
 }
