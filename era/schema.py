@@ -799,6 +799,17 @@ event("TurnEnded", dict(player=Ref("Player")), dict())
 # still stands on the old square and has not paid for the step. It is not
 # taken if the hero is lost or taken elsewhere here.
 event("Stepping", dict(hero=Ref("Hero"), here=Ref("Square"), ahead=Ref("Square")), dict())
+# A new week, once the towns, dwellings and sites of the map have grown and
+# before its first day dawns. The month is new too if "game.week" is 1.
+event("WeekStarted", dict(), dict())
+# A player is out of the game. What was theirs still flies their flag.
+event("PlayerLost", dict(player=Ref("Player")), dict())
+# The game works out a number of a town. "value" starts as the game's own
+# result and passes through every rule. "income" is the gold of a day.
+# "growth" is what the dwelling "id", 0 to 13, breeds in a week.
+townNumber = Choice("income growth")
+event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
+      dict(value=integer), preview=True)
 # The player points at a map object or right-clicks it. The result starts
 # as the game's own text. "hero" is the selected hero of that player.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
@@ -3138,7 +3149,7 @@ def generate():
                            ("SkillContext", skillContext),
                            ("CalendarKind", weekKind), ("CalendarDraw", calendarDraw),
                            ("CalendarDecision", calendarDecision), ("CalendarPhase", calendarPhase),
-                           ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
+                           ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
                            ("MonsterChange", monsterChange), ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),

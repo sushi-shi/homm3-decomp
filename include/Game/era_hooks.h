@@ -2,6 +2,7 @@
 #define HOMM3_ERA_HOOKS_H
 
 class hero;
+class town;
 class NewmapCell;
 struct type_point;
 
@@ -14,6 +15,14 @@ void mapRead();
 // Before a step to the next square is taken. False if the hero was lost
 // or taken elsewhere, so that the step does not happen.
 bool stepping(const hero& who, const type_point& ahead);
+// A new week, and with it a month if it is the first.
+void weekStarted();
+// A player is out of the game.
+void playerLost(int player);
+// The gold of a day, and what a dwelling 0 to 13 breeds in a week, once the
+// rules have had their say.
+int incomeOf(const town& site, int base);
+int growthOf(const town& site, int dwelling, int base);
 // Before the game's own visit. True if a rule took the visit over.
 bool visiting(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.

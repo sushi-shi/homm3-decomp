@@ -37,6 +37,7 @@
 #include "era_calendar.h"
 #include "era_freelancers.h"
 #include "era_input.h"
+#include "era_hooks.h"
 #include "era_night.h"
 #include "era_sites.h"
 #include "era_factions.h"
@@ -6682,6 +6683,8 @@ void game::PerDay()
             week = 1;
             PerMonth();
         }
+        if (day == DAY_OF_WEEK_MONDAY)
+            Era::weekStarted();
     }
 
     i32 i;

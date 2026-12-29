@@ -380,7 +380,26 @@ A listener's `priority` is its place among them. See `beginMap` and
 `newDay` in [era_world.cpp](../src/Game/era_world.cpp) and `startTurn` in
 [era_rules.cpp](../src/Game/era_rules.cpp). Listeners of `TurnStarted`
 above 10000 run early in the morning, the others once the income is
-settled.
+settled. `WeekStarted` comes before the first `DayStarted` of a week, when
+towns and sites have grown, and `PlayerLost` when a player is out.
+
+`TownNumber` lets a rule change a number of a town as the game works it
+out. Here every town of five upgraded dwellings earns 250 gold more:
+
+```luau
+local function trade(e: E.TownNumber, r: E.TownNumberResult)
+    local town = e.town
+    if not town or e.what ~= "income" then return end
+    local halls = 0
+    for dwelling = 7, 13 do
+        if town:growth(dwelling) > 0 then halls += 1 end
+    end
+    if halls >= 5 then r.value += 250 end
+end
+```
+
+The game asks for such numbers often, also for a hint or for a computer
+player's plans, so a handler reads and changes nothing.
 
 ## The older site interface
 

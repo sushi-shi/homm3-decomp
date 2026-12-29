@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_hooks.h"
 #include "era_demolition.h"
 #include "era_market.h"
 #include "era_repairs.h"
@@ -1163,7 +1164,7 @@ i32 town::baseGoldIncome() const
 
 i32 town::get_gold_income(bool include_silo) const
 {
-    i64 total = Era::townIncome(*this, baseGoldIncome());
+    i64 total = Era::incomeOf(*this, Era::townIncome(*this, baseGoldIncome()));
     if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
         total += get_silo_income()[GOLD];
     return total > INT_MAX ? INT_MAX : i32(total);
@@ -1267,6 +1268,12 @@ i32 town::get_legion_bonus(i32 dwelling) const
 // Compute growth for the highest dwelling built at this tier. The
 // Grail's bonus includes all other growth bonuses.
 i16 town::get_growth_rate(i16 dwelling) const
+{
+    const i16 growth = baseGrowth(dwelling);
+    return growth > 0 ? i16(min(Era::growthOf(*this, dwelling, growth), SHRT_MAX)) : growth;
+}
+
+i16 town::baseGrowth(i16 dwelling) const
 {
     i16 slot;
     i16 growth = 0;

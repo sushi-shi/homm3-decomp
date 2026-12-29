@@ -361,6 +361,8 @@ public:
     i32 baseGoldIncome() const;
     i32 get_gold_income(bool include_silo) const;
     i16 get_growth_rate(i16 dwelling) const;
+    // The same without what the rules add.
+    i16 baseGrowth(i16 dwelling) const;
     type_building_id get_horde(i32 dwelling) const;
     i32 get_horde_bonus(i32 dwelling) const;
     type_horde_effect* get_horde_effect(type_building_id building) const;

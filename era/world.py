@@ -108,6 +108,7 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
+get("Game", "players", List(Ref("Player")), "The players still in the game, by color.")
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 query("Game", "player", [("color", INT)], Ref("Player"), "The player of a color, 0 red to 7 pink.")
@@ -183,9 +184,23 @@ get("Town", "z", INT, "0 on the surface, 1 underground.")
 get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
 query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
+query("Town", "has", [("building", INT)], BOOL,
+      "Whether the town has the use of a building, also as a part of a larger one. A castle has a citadel, and "
+      "a horde building the dwelling it stands on.")
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
 command("Town", "forbid", [("building", INT)],
         "Take a building from the town's plans. Refused if it stands or was forbidden before.")
+command("Town", "build", [("building", INT)],
+        "Put up a building at once, for free and without what it requires. Refused if it stands or the faction "
+        "has none, and for a second capitol or a shipyard without water.")
+command("Town", "demolish", [("building", INT)],
+        "Take a building away. The one it was built over stands again, and recruits leave a dwelling.")
+get("Town", "income", INT, "The gold it brings in a day.")
+# A town has 14 dwellings: 0 to 6 by tier, 7 to 13 the upgraded ones.
+query("Town", "unit", [("dwelling", INT)], INT, "The creature of a dwelling 0 to 13, -1 if this game lacks it.")
+query("Town", "recruits", [("dwelling", INT)], INT, "How many wait for hire in a dwelling 0 to 13.")
+command("Town", "setRecruits", [("dwelling", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
+query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
 
 entity("Hero", "hero", "A hero.")
 get("Hero", "id", INT, "The hero's number.")

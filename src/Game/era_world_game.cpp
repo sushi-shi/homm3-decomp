@@ -44,6 +44,14 @@ int gameObject(Call& c)
     return number(c, cell && cell->type != NOTHING ? id : -1);
 }
 
+int gamePlayers(Call& c)
+{
+    for (int i = 0; i < kNumPlayers; ++i)
+        if (!gpGame->playerDead[i])
+            append(c, i);
+    return Done;
+}
+
 int gameTowns(Call& c)
 {
     for (int i = 0; i < int(gpGame->townPool.size()); ++i)

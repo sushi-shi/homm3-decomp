@@ -10,6 +10,7 @@
 #include "era_translation.h"
 #include "era_generation.h"
 #include "era_calendar.h"
+#include "era_hooks.h"
 #include "era_career.h"
 #include "era_demolition.h"
 #include "era_maps.h"
@@ -1940,6 +1941,7 @@ void PlayerDead(i32 iWhichPlayer)
     gpGame->playerDead[iWhichPlayer] = 1;
     // ES_Hook_OnPlayerDefeated (0x4F186D) runs before the shipyards change hands.
     Era::playerDefeated(iWhichPlayer);
+    Era::playerLost(iWhichPlayer);
 
     for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++) {
         for (i32 y = 0; y < MAP_HEIGHT; y++) {

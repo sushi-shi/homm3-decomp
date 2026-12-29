@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_creatures.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -73,6 +74,85 @@ int townForbid(town& self, Call& c)
             disabled |= bitNumber[i];
     self.set_legal_buildings(disabled);
     return Done;
+}
+
+int townHas(town& self, Call& c)
+{
+    return unsigned(c.args[0]) < MAX_BUILDING_TYPE ? number(c, self.HasBuilding(c.args[0], true))
+        : fault(c, "unknown building");
+}
+
+int townBuild(town& self, Call& c)
+{
+    const type_building_id building = type_building_id(c.args[0]);
+    if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE)
+        return fault(c, "unknown building");
+    const bool owned = unsigned(self.playerOwner) < kNumPlayers;
+    if (!(gTownEligibleBuildMask[self.townType] & bitNumber[building]) || self.HasBuilding(building, true) ||
+        (building == DOCK_ID && !self.CanBuildDock()) ||
+        (building == HALL_CAPITOL_ID && owned && gpGame->player[self.playerOwner].HasCapitol()))
+        return refuse(c, "the town cannot have this building or has it");
+    if (owned)
+        self.BuildBuilding(building, false, true);
+    else
+        self.raise(building);
+    return Done;
+}
+
+int townDemolish(town& self, Call& c)
+{
+    const int building = c.args[0];
+    if (unsigned(building) >= MAX_BUILDING_TYPE)
+        return fault(c, "unknown building");
+    if (!self.HasBuilding(building, false))
+        return refuse(c, "the building does not stand");
+    const __int64 below = town::included_buildings[self.townType][building];
+    self.demolish(type_building_id(building));
+    // A castle leaves the citadel, an upgraded dwelling the plain one.
+    for (int id = MAX_BUILDING_TYPE; id--;)
+        if (below & bitNumber[id]) {
+            self.mark(type_building_id(id));
+            break;
+        }
+    self.update_full_building_mask();
+    if (building >= DWELLING_0_ID && building <= DWELLING_6_UPG_ID)
+        self.population[building - DWELLING_0_ID] = 0;
+    return Done;
+}
+
+int townIncome(town& self, Call& c) { return number(c, self.get_gold_income(true)); }
+
+static bool dwelling(const Call& c)
+{
+    return unsigned(c.args[0]) < TOWN_DWELLING_SLOTS;
+}
+
+int townUnit(town& self, Call& c)
+{
+    if (!dwelling(c))
+        return fault(c, "a town has dwellings 0 to 13");
+    const int unit = gDwellingType[self.townType][c.args[0]];
+    return number(c, unitAvailable(unit) ? unit : -1);
+}
+
+int townRecruits(town& self, Call& c)
+{
+    return dwelling(c) ? number(c, self.population[c.args[0]]) : fault(c, "a town has dwellings 0 to 13");
+}
+
+int townSetRecruits(town& self, Call& c)
+{
+    if (!dwelling(c) || c.args[1] < 0)
+        return fault(c, "a town has dwellings 0 to 13 and no negative stock");
+    if (c.args[1] > SHRT_MAX)
+        return refuse(c, "a dwelling holds up to 32767");
+    self.population[c.args[0]] = short(c.args[1]);
+    return Done;
+}
+
+int townGrowth(town& self, Call& c)
+{
+    return dwelling(c) ? number(c, self.get_growth_rate(c.args[0])) : fault(c, "a town has dwellings 0 to 13");
 }
 
 int townBuilt(town& self, Call& c)

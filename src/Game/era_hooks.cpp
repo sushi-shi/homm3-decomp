@@ -4,6 +4,7 @@
 #include "game.h"
 #include "global.h"
 #include "hero.h"
+#include "town.h"
 #include "mapcell.h"
 #include "adventureobjecttype.h"
 #include "era.h"
@@ -115,6 +116,40 @@ bool stepping(const hero& who, const type_point& ahead)
     World::settle();
     return who.playerOwner == player && square(who.get_location()) == square(here);
 }
+
+void weekStarted()
+{
+    WeekStarted e;
+    WeekStartedResult r;
+    Listener who;
+    for (bool more = firstListener(onWeekStarted, who); more; more = nextListener(who)) {
+        emitOne(who, e, r);
+        World::settle();
+    }
+}
+
+void playerLost(int player)
+{
+    PlayerLost e = { player };
+    PlayerLostResult r;
+    Listener who;
+    for (bool more = firstListener(onPlayerLost, who); more; more = nextListener(who)) {
+        emitOne(who, e, r);
+        World::settle();
+    }
+}
+
+static int numberOf(const town& site, int what, int id, int base)
+{
+    if (!handles(onTownNumber))
+        return base;
+    TownNumber e = { what, site.id, id, base };
+    TownNumberResult r = { base };
+    return emit(e, r) ? max(0, r.value) : base;
+}
+
+int incomeOf(const town& site, int base) { return numberOf(site, TownNumberIncome, 0, base); }
+int growthOf(const town& site, int dwelling, int base) { return numberOf(site, TownNumberGrowth, dwelling, base); }
 
 bool visiting(const hero& who, const type_point& at, bool human)
 {
