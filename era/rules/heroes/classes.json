@@ -454,7 +454,7 @@
       "HeroLevel": {"rule": "class_controls.levelUp", "priority": 550},
       "HeroSheet": "class_controls.personSheet",
       "HeroCommand": "class_controls.personControl",
-      "Greeting": "class_controls.introduction",
+      "TurnStarted": {"rule": "class_controls.introduction", "priority": 19000},
       "ScreenCommand": {"rule": "class_controls.shortcuts", "priority": 100},
       "BonusTable": "class_bonuses.bonusTable",
       "Preferences": "class_windows.preferences",

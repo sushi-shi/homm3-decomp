@@ -7,7 +7,6 @@ namespace Era {
 int askGarrisons();
 bool enterRates(const char* prompt, const char* title, int* values, int count, int maximum);
 void chooseTrainingRates();
-void greetings();
 void chooseRuleSettings();
 void loadRuleSettings();
 }

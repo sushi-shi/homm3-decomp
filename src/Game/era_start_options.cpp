@@ -28,45 +28,6 @@
 
 namespace Era {
 
-// Only a feature-local name crosses the profile boundary. A notice without
-// a key is useful for map-specific rules that should be explained each game.
-void greetings()
-{
-    const char* folder = profileDirectory();
-    const std::string path = std::string(folder ? folder : ".") + "\\EraProgress.ini";
-    Greeting e = {currentCampaignId(), generatedMap()};
-    Listener who;
-    for (bool more=firstListener(onGreeting,who); more; more=nextListener(who)) {
-        GreetingResult r;
-        memset(&r, 0, sizeof r);
-        const int count = sizeof(r.notices)/sizeof(r.notices[0]);
-        for (int i=0; i<count; ++i)
-            r.notices[i].unit = -1;
-        if (!emitOne(who,e,r))
-            continue;
-        for (int j=0; j<count; ++j) {
-            const Notice& note = r.notices[j];
-            if (!note.text[0])
-                continue;
-            if (note.key[strspn(note.key,"abcdefghijklmnopqrstuvwxyz0123456789_")]) {
-                rejectRequest(who,"an introduction needs a lowercase name, digits or underscores");
-                continue;
-            }
-            const std::string key = std::string("notice.") + note.key;
-            if (note.key[0] && GetPrivateProfileIntA(who.module,key.c_str(),0,path.c_str()))
-                continue;
-            if (note.unit >= 0 && unitAvailable(note.unit))
-                NormalDialog(note.text,NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,note.unit);
-            else
-                NormalDialog(note.text,NORMAL_DIALOG_DEFAULT);
-            if (!activeListener(who))
-                return;
-            if (note.key[0] && !WritePrivateProfileStringA(who.module,key.c_str(),"1",path.c_str()))
-                report("Could not save an introduction in EraProgress.ini");
-        }
-    }
-}
-
 // Keep a custom set atomic. Cancelling or entering only part of a line
 // leaves all of the current values in force.
 bool enterRates(const char* prompt, const char* title, int* values, int count, int maximum)

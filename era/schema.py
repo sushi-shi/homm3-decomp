@@ -2625,10 +2625,6 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
            text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6),
            labels=Array(Text(40),5)), query=True)
-# Named notices are shown once per feature and profile. Empty keys repeat.
-notice = record("Notice", key=Text(64), text=Text(1600), unit=creatureId)
-event("Greeting",dict(campaignId=Range(-1,20), generated=bool),
-      dict(notices=Array(notice,8)), actions=True, preview=True)
 # The table of all bonuses of a hero, by the numbers of its fields from 1, the
 # window about the class of the commander, and that about the ability it has by
 # its town. "hint" 0 is that of the button. "limit" is the last chance to find

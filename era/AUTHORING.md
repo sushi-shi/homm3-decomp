@@ -587,9 +587,8 @@ Each example directory is a complete content root. Use
 `--source era/examples/lantern_guild --enable lantern_guild` with the
 pack and profile output paths, or use `--add` to combine roots. Enable
 one implementation per exclusive role. For an introductory message,
-subscribe to `Greeting` and fill a notice with a lowercase `key`, `text`
-and an optional creature `unit`. The game remembers each key per feature
-and profile. An empty key repeats the notice on every new map.
+use `TurnStarted` on the first day and remember it in
+`State.profile("my_mod.notice.start", 0)`, which outlives saved games.
 
 ## Write text beside the action
 

@@ -944,7 +944,6 @@ void readInstructions()
     chooseTrainingRates();             // 78 wog, line 539
     postGuards();                      // 36 wog, line 860
     assignSiteSpells();                // 35 wog, line 55
-    greetings();
     prepareHeroes(true);
     mapRead();
 }

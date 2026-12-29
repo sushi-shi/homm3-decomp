@@ -10,6 +10,7 @@ local W = require("./class_workshop")
 local Magic = require("./class_magic")
 local Calendar = require("./class_calendar")
 local Skills = require("./career_skills")
+local State = require("../api/state")
 local World = require("../api/world")
 
 local function skillSpecialty(e: E.HeroDetail, r: E.DetailNote)
@@ -177,14 +178,15 @@ local function levelUp(e: E.HeroLevel, r: E.HeroLevelResult)
     end
 end
 
-local function introduction(_e: E.Greeting, r: E.GreetingResult)
-    local overview, training = r.notices[0], r.notices[1]
-    overview.key = "careers"
-    overview.unit = C.creature.faerieDragon
-    overview.text = T.advanced_classes.career.introduction()
-    training.key = "training"
-    training.unit = C.creature.faerieDragon
-    training.text = T.advanced_classes.training.introduction()
+-- Each introduction is shown once in a profile.
+local overview = State.profile("advanced_classes.notice.careers", 0)
+local schooling = State.profile("advanced_classes.notice.training", 0)
+
+local function introduction(e: E.TurnStarted, _: E.TurnStartedResult)
+    if World.game.day ~= 1 or not assert(e.player).present then return end
+    local dragon = {C.picture.creature, C.creature.faerieDragon}
+    if overview:get() == 0 and World.ui:message(T.advanced_classes.career.introduction(), dragon) then overview:set(1) end
+    if schooling:get() == 0 and World.ui:message(T.advanced_classes.training.introduction(), dragon) then schooling:set(1) end
 end
 
 local resourceNames = {"Wood", "Mercury", "Ore", "Sulfur", "Crystal", "Gems", "Gold"}
