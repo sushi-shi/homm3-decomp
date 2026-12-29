@@ -1,4 +1,6 @@
 #include "objnames.h"
+#include "era.h"
+#include "era_rule_travel.h"
 #include "includes.h"
 
 #include <stdlib.h>
@@ -355,7 +357,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (cell.cost > 0
             && check_adjacent_monster(current_hero, cell, search_type))
             return false;
-        enter_gate(cell, mapCell, limit);
+        if (Era::Rules::canCross(*current_hero, *mapCell, cell))
+            enter_gate(cell, mapCell, limit);
         return false;
     case LITH_ONEWAY_ENTRANCE:
         if (search_type < const_AI_enemy_search)
@@ -365,6 +368,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)
+            return false;
+        if (!Era::Rules::canCross(*current_hero, *mapCell, cell))
             return false;
         enter_lith(current_hero, gpGame->get_liths(mapCell->objectIndex),
                    LITH_TWOWAY, mapCell->extraInfo, cell, limit,
@@ -421,6 +426,9 @@ void searchArray::check_town_portal(const hero* current_hero,
                                   + philAI::TRAVEL_MANA_RESERVE)
         return;
     if (start_cell.in_boat)
+        return;
+    // Cursed ground allows no Town Portal; ERA's computer knows (0x56B344).
+    if (Era::plugins() && current_hero->get_special_terrain() == CURSED_GROUND)
         return;
     std::vector<type_point> destinations;
     i32 i;

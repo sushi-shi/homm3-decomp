@@ -1,9 +1,9 @@
 #[cfg(not(windows))]
 use crate::profiles::WineDisplay;
 use crate::{
-    catalog::{Asset, Catalog, Selection},
+    catalog::{Asset, Catalog},
     launch::{self, Discovery, Report},
-    profiles::{Settings, Storage},
+    profiles::{BattleView, Profile, Settings, Storage},
     theme::*,
 };
 use eframe::egui::{Align, Layout, RichText, ScrollArea, Ui};
@@ -21,6 +21,7 @@ pub struct Setup {
     found: Discovery,
     game: String,
     assets: String,
+    battle_view: BattleView,
     #[cfg(not(windows))]
     wine: String,
     #[cfg(not(windows))]
@@ -37,6 +38,7 @@ impl Setup {
             found,
             game: String::new(),
             assets: String::new(),
+            battle_view: settings.battle_view,
             #[cfg(not(windows))]
             wine: String::new(),
             #[cfg(not(windows))]
@@ -49,6 +51,7 @@ impl Setup {
     fn undo(&mut self, settings: &Settings) {
         self.game = settings.game.display().to_string();
         self.assets = settings.assets.display().to_string();
+        self.battle_view = settings.battle_view;
         #[cfg(not(windows))]
         {
             self.wine = settings.wine.display().to_string();
@@ -78,11 +81,13 @@ impl Setup {
         }
         self.game != settings.game.to_string_lossy()
             || self.assets != settings.assets.to_string_lossy()
+            || self.battle_view != settings.battle_view
     }
 
     pub fn apply(&self, settings: &mut Settings) {
         settings.game = self.game.trim().into();
         settings.assets = self.assets.trim().into();
+        settings.battle_view = self.battle_view;
         #[cfg(not(windows))]
         {
             settings.wine = self.wine.trim().into();
@@ -90,15 +95,15 @@ impl Setup {
         }
     }
 
-    pub fn issues(&self, entries: &Selection) -> Vec<String> {
+    pub fn issues(&self, profile: &Profile) -> Vec<String> {
         let mut issues = self.report.problems.clone();
-        if !entries.is_empty()
+        if profile.is_era()
             && let Some(error) = &self.report.resource_error
         {
             issues.push(error.clone());
         }
         if !self.catalog.scripts.is_empty() {
-            issues.extend(self.catalog.check(entries, &self.report.installed));
+            issues.extend(self.catalog.check(&profile.entries, &self.report.installed));
         }
         issues
     }
@@ -135,7 +140,11 @@ impl Setup {
             ui.radio_value(
                 &mut self.wine_display,
                 WineDisplay::Desktop,
-                "800 × 600 window",
+                if self.battle_view == BattleView::Wide {
+                    "Wine desktop"
+                } else {
+                    "800 × 600 window"
+                },
             )
             .on_hover_text("Use a Wine desktop for the game's 16-bit DirectDraw mode.");
             ui.radio_value(
@@ -181,6 +190,18 @@ impl Setup {
                         );
                         #[cfg(not(windows))]
                         self.wine_options(ui);
+                        caption(ui, "ERA BATTLES");
+                        ui.horizontal_wrapped(|ui| {
+                            ui.radio_value(&mut self.battle_view, BattleView::Classic, "Classic");
+                            ui.radio_value(
+                                &mut self.battle_view,
+                                BattleView::Wide,
+                                "Wide panels (1280 × 720)",
+                            )
+                            .on_hover_text(
+                                "Make room for turn order and marked spells. Vanilla stays at 800 × 600.",
+                            );
+                        });
                     });
                 ui.add_space(ui.spacing().item_spacing.y);
                 let edited = self.dirty(settings);
@@ -206,7 +227,7 @@ impl Setup {
                             if self.dirty(settings) {
                                 ui.colored_label(GOLD, "Apply changes to check the installation.");
                             } else {
-                                self.summary(ui, &settings.current().entries);
+                                self.summary(ui, settings.current());
                             }
                             ui.add_space(8.0);
                             caption(ui, "SAVES AND LOG");
@@ -232,15 +253,35 @@ impl Setup {
         action
     }
 
-    pub fn summary(&self, ui: &mut Ui, entries: &Selection) {
-        let issues = self.issues(entries);
+    pub fn advice(&self, profile: &Profile) -> Vec<String> {
+        let mut tips = self
+            .catalog
+            .advice(&profile.entries, &self.report.installed);
+        if self.battle_view == BattleView::Wide && profile.is_era() {
+            if !self.report.installed.contains(&Asset::BattleQueue) {
+                tips.push("Add BattleQueue.pac in Mods/BattleQueue/Data to show turn order in wide battles.".into());
+            }
+            if !self
+                .catalog
+                .load_order(&profile.entries)
+                .iter()
+                .any(|script| matches!(script.id.as_str(), "gem_fixes" | "gem_settings"))
+            {
+                tips.push("For marked spells in wide battles, enable Enhancement settings or Gameplay fixes from Game Enhancement Mod.".into());
+            }
+        }
+        tips
+    }
+
+    pub fn summary(&self, ui: &mut Ui, profile: &Profile) {
+        let issues = self.issues(profile);
         if issues.is_empty() {
             ui.colored_label(GOOD, "Files ready");
         }
         for issue in issues {
             ui.colored_label(ALERT, issue);
         }
-        for advice in self.catalog.advice(entries, &self.report.installed) {
+        for advice in self.advice(profile) {
             ui.colored_label(GOLD, advice);
         }
         for warning in &self.report.warnings {

@@ -73,7 +73,8 @@ public:
                         const town* enemy_town, NewmapCell* map_cell);
     type_AI_combat_data(const type_AI_combat_data& __that);
     void adjust_army(bool dismiss_hero);
-    void do_aftermath(type_AI_combat_data& defender, town* enemy_town);
+    bool shootsOverWalls(TCreatureType creature) const;
+    void do_aftermath(type_AI_combat_data& defender, town* city, i32 winningGroup);
 
     // The total combat value remaining on this side.
     i32 get_total() const;

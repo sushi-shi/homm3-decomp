@@ -1,0 +1,21 @@
+# Option 756: the Ballistics of the defending hero strengthens the towers and the moat.
+# The castle holds: without town and hero the computer player would have lost the game.
+map field
+module es_siege_mastery
+setup erm CA52/12/0:B6/7 B6/8 B6/9
+setup erm HE48:P52/12/0 C0/0/0/90 C0/1/0/90
+
+case a castle without Ballistics
+setup erm HE48:S10/0
+setup erm HE0:C0/0/0/60 C0/1/2/30
+visit 52 12 0
+
+case a castle with expert Ballistics
+setup erm HE48:S10/3
+setup erm HE0:C0/0/0/60 C0/1/2/30
+visit 52 12 0
+
+case flyers against a castle with expert Ballistics
+setup erm HE48:S10/3
+setup erm HE0:C0/0/4/30 C0/1/4/20
+visit 52 12 0

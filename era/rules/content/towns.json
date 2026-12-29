@@ -1,0 +1,76 @@
+{
+  "artifact_market": {
+    "description": "On Mondays, refill empty slots at artifact merchants and black markets. Each slot has a four-in-five chance of a treasure and a one-in-five chance of a minor artifact.",
+    "builtin": true,
+    "bindings": [
+      {"name": "minor", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "finite_mines": {
+    "description": "Mines have limited reserves. Only days in production consume them. Right-click a claimed mine to see how much remains at today's rate. Larger maps have deeper seams.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "towns_rates.life", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]}
+    ]
+  },
+  "harvest_sites": {
+    "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",
+    "builtin": true
+  },
+  "treasury_spoils": {
+    "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "towns_rates.capture", "at": [{"on": "attribute", "stat": "reward", "allow": {"scale": true}}]}
+    ]
+  },
+  "tyrant": {
+    "description": "When a player seat is vacant, a rival takes over neutral towns and unguarded mines and dwellings. Its starting treasury and number of leaders scale with difficulty.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "towns_rates.roster", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "towns_rates.assets", "at": [{"on": "attribute", "stat": "reward", "allow": {"scale": true}}]}
+    ]
+  },
+  "market_gifts": {
+    "description": "Click town income at a marketplace to send another player one resource or your entire available treasury. You can send Mithril too.",
+    "builtin": true
+  },
+  "town_investment": {
+    "description": "Click a City Hall to invest in daily gold or the town portrait for upgraded dwellings. One purchase per town per day. Improvements survive conquest. Computer towns can receive free improvements.",
+    "builtin": true,
+    "bindings": [
+      {"name": "income", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "reward"}]},
+      {"rule": "towns_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "towns_rates.hall", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "subsidy", "term": {"op": "add", "n": 1500}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "custom_alliances": {
+    "description": "Before play, keep the map's alliances, start a free-for-all or group participating players into teams. Review the proposed alliances before applying them.",
+    "builtin": true
+  },
+  "pass_garrisons": {
+    "description": "Choose how often garrisons block mountain passes. Troops grow every week. Face terrain-specific traps and defenders, then collect spoils for clearing each post.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"name": "reinforcements", "term": {"op": "scale", "n": 500}, "at": [{"on": "attribute", "stat": "growth"}]},
+      {"name": "minimumGold", "term": {"op": "add", "n": 625}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "mithril": {
+    "description": "Find Mithril in resource piles, campfires, windmills and gardens. Right-click an entrance or Ctrl-click a site to improve it. Right-click Kingdom Overview for your balance and prices.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"rule": "towns_rates.upgrade", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "towns_rates.pile", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"name": "garden", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "growth"}]}
+    ]
+  },
+  "transfer_owner": {
+    "description": "Shift-click a holding to give it to another player or release it. Heroes in a town go with it. Releasing an occupied town requires confirmation that you dismiss those heroes and their troops.",
+    "builtin": true
+  }
+}

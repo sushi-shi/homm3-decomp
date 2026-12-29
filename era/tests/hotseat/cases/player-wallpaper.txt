@@ -1,0 +1,4 @@
+# The fifth wallpaper group supplies the multiplayer map panel.
+module random_wallpaper
+wallpaper last
+like player-menu.txt

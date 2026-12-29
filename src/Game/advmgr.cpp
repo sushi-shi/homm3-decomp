@@ -1,10 +1,21 @@
+#include "era_merit_windows.h"
+#include "era_dwelling_types.h"
 #include "era.h"
+#include "era_sounds.h"
+#include "era_system_options.h"
+#include "era_map_drag.h"
+#include "era_before_battle.h"
+#include "era_creature_bank.h"
+#include "era_object_sounds.h"
+#include "era_beasts.h"
+#include "era_career.h"
 #include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_mixed.h"
 #include "era_options.h"
 #include "era_sorcery.h"
+#include "era_machines.h"
 #include "era_mithril.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -12,10 +23,18 @@
 #include "era_calendar.h"
 #include "era_magic.h"
 #include "era_landmarks.h"
+#include "era_map_names.h"
+#include "era_maps.h"
 #include "era_input.h"
 #include "era_trainer.h"
 #include "era_ranks.h"
+#include "era_quest_log.h"
 #include "era_sites.h"
+#include "era_fate.h"
+#include "era_visits.h"
+#include "era_demolition.h"
+#include "era_charter.h"
+#include "era_town_marks.h"
 #include "terrain.h"
 #include "text.h"
 #include "objnames.h"
@@ -203,8 +222,11 @@ bool InitializeCreatureGeneratorNames()
         "Snow Covered Position", "Vast Cavern", "Dream Horse-shoe", "Natural Calamity", "Lost Friary",
         "Snowman", "Sylvan Homestead", "Enchanted Tower", "Howling Hollow", "Hellfire Rift", "Dragon Graveyard"
     };
+    // WoG's own file has a row for each of them.
     for (x=0; x<21; ++x)
-        gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT+x]=expansion[x];
+        gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT+x]=
+            CreatureGenerator_1_Names->GetNumberOfStrings()>CREATURE_GENERATOR_1_TYPE_COUNT+x ?
+                CreatureGenerator_1_Names->GetText(CREATURE_GENERATOR_1_TYPE_COUNT+x) : expansion[x];
 
     CreatureGenerator_4_Names = ResourceManager::GetText(
         "crgen4.txt");
@@ -485,12 +507,14 @@ void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
 
 // Slot zero means no river or road. Only the other slots hold sprites.
 advManager::advManager()
+    : loopedSample(max_environment_sounds, static_cast<sample*>(NULL))
 {
     i32 i;
     i32 j;
 
     radarIcons = NULL;
     map_origin = type_point(0, 0, 0);
+    last_map_hover = NO_MAP_LOCATION;
     scrollX = 0;
     scrollY = 0;
     animFrame = 0;
@@ -530,8 +554,6 @@ advManager::advManager()
         for (j = 0; j < kNumPlayers; j++)
             boatFlagIcons[i][j] = NULL;
     }
-    for (i = 0; i < max_environment_sounds; i++)
-        loopedSample[i] = NULL;
     // Redundant.
     // radarIcons was already cleared above.
     radarIcons = NULL;
@@ -653,8 +675,7 @@ i32 advManager::Open(i32 newPriority)
     radarIcons =
         ResourceManager::GetSprite("radar.def");
 
-    for (i = 0; i < max_environment_sounds; i++)
-        loopedSample[i] = NULL;
+    loopedSample.assign(Era::loopSoundCount(), static_cast<sample*>(NULL));
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
         soundArray[i].soundId = invalid_sound;
         soundArray[i].priority = SOUND_PRIORITY_UNSET;
@@ -774,6 +795,7 @@ void advManager::Close()
             ResourceManager::Dispose(cursorIcons[i]);
             cursorIcons[i] = NULL;
         }
+        Era::releaseMapHeroes();
         for (i = 0; i < CachedGraphics.size(); i++)
             ResourceManager::Dispose(CachedGraphics[i]);
         CachedGraphics.clear();
@@ -795,7 +817,7 @@ void advManager::Close()
         }
     }
 
-    for (i = 0; i < max_environment_sounds; i++) {
+    for (i = 0; i < i32(loopedSample.size()); i++) {
         if (loopedSample[i]) {
             ResourceManager::Dispose(loopedSample[i]);
             loopedSample[i] = NULL;
@@ -936,6 +958,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             i32 bNoMove;
             i32 bFoughtBattle;
             bool bBreak = false;
+            Era::Walk walk;
             for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
                 eventCell = MoveHero(gpSearchArray->get_map_step(i),
                                      i == 0, trigger_point, &bNoMove, false,
@@ -1026,6 +1049,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
             TrimLoopingSounds(0);
             HeroView(localPlayer->currHero, 0, 0, false);
+            Era::refreshRoute();
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
             if (gbRemoteOn && pDPlay) {
@@ -1113,8 +1137,30 @@ i32 advManager::Main(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (gbForegroundApp)
+    if (gpCurPlayer->IsLocalHuman())
+        Era::tellFailures();
+
+    if (Era::archRepairs() && advWindow && advWindow->chatEdit &&
+        map && Era::changePathHint(msg, advWindow->chatEdit->focus, last_map_hover))
+        SetRolloverText(GetCell(last_map_hover), lastHoverX, lastHoverY);
+
+    // ERA's MainWndProc (Triggers.pas) drops keys claimed by a script
+    // before they reach the map. At a screen edge, TrainerX's F6 must
+    // therefore scroll only on release (trainer.erm 4421).
+    bool quickLoad = false;
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) &&
+        !advWindow->chatEdit->focus && gpCurPlayer &&
+        Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover, &quickLoad) &&
+        !quickLoad)
+        return MESSAGE_DISPATCH_CONSUME;
+
+    Era::dragMap(msg);
+    if (gbForegroundApp && !Era::draggingMap()) {
+        // Quest dialog.era hooks the call at 0x40883A. An edge scroll
+        // applies to the new view on the same turn through Main.
+        Era::showChosenQuest();
         CheckScreenScroll();
+    }
 
     if (!gbNoSound && gConfig.musicOn && giForceSwitchMusic
         && GameTime::ElapsedSince(giForceSwitchMusic) > 6000) {
@@ -1130,9 +1176,8 @@ i32 advManager::Main(message& msg)
     type_point trigger_point;
 
     if (msg.id != MESSAGE_NONE) {
-        bool quickLoad=false;
-        if (!advWindow->chatEdit->focus && gpCurPlayer &&
-            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover,&quickLoad)) {
+        if (quickLoad || (msg.id == MESSAGE_WIDGET && !advWindow->chatEdit->focus && gpCurPlayer &&
+            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover, &quickLoad))) {
             if (!quickLoad)
                 return MESSAGE_DISPATCH_CONSUME;
             exitFlag=true;
@@ -1147,13 +1192,13 @@ i32 advManager::Main(message& msg)
                 break;
 
             case widget::WIDGET_SELECT:
+                if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrHeroId() >= 0)
+                    Era::noteStride(gpGame->GetCurrHero());
                 iReturn = ProcessSelect(msg, trigger_point, eventCell);
                 break;
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-                    if (msg.codeY == TAdventureMapWindow::SYSTEM_OPTIONS_ID && Era::messageSettings(giCurPlayer))
-                        return MESSAGE_DISPATCH_CONSUME;
                     if (msg.codeY >= TAdventureMapWindow::HERO_MOVEMENT_0_ID &&
                         msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID) {
                         bool movement = msg.codeY < TAdventureMapWindow::HERO_MANA_0_ID;
@@ -1161,10 +1206,12 @@ i32 advManager::Main(message& msg)
                             (movement ? TAdventureMapWindow::HERO_MOVEMENT_0_ID : TAdventureMapWindow::HERO_MANA_0_ID);
                         playerData* local = gpGame->GetLocalPlayer();
                         if (index >= 0 && index < local->numHeroes &&
-                            Era::heroBar(gpGame->GetHero(local->heroes[index]),movement))
+                            Era::heroBar(gpGame->GetHero(Era::listedHero(local,index)),movement))
                             return MESSAGE_DISPATCH_CONSUME;
                     }
                     if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
+                        return MESSAGE_DISPATCH_CONSUME;
+                    if (msg.codeY == TAdventureMapWindow::QUEST_LOG_ID && Era::machineList(gpGame->GetCurrHero()))
                         return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
                         iReturn = ProcessSelect(msg, trigger_point,
@@ -1419,6 +1466,7 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             i32 bNoMove;
             i32 bFoughtBattle;
             type_point trigger_point;
+            Era::Walk walk;
 
             HideRoute(1, 1, 1);
 
@@ -1435,6 +1483,10 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             gpMouseManager->ShowPointer(true);
             gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
+            // "game bug fixes extended.dll" (0x408FF2): the hero stands still after
+            // each step that a key asks for.
+            if (Era::plugins())
+                StopCursor(true);
             if (peventCell) {
                 StopCursor(true);
                 DoEvent(peventCell, trigger_point);
@@ -1476,10 +1528,10 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             break;
         if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
             Era::reorder(thisPlayer, false, advWindow->topHero, index, gpInputManager->GetCurrQuals())) {
-            advWindow->UpdateHeroLocators(-1, true, true);
+            advWindow->UpdateHeroLocators(0, true, true);
             break;
         }
-        THeroID hero_id = thisPlayer->heroes[index];
+        THeroID hero_id = Era::listedHero(thisPlayer, index);
         if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
@@ -1500,7 +1552,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             break;
         if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
             (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
-            Era::purchase(*gpGame->GetTown(thisPlayer->towns[index]),true)) {
+            Era::purchase(*gpGame->GetTown(Era::listedTown(thisPlayer, index)),true)) {
             advWindow->UpdateTownLocators(-1, true, true);
             advWindow->UpdateResourceDisplay(true, true);
             UpdBottomView(true, true, true);
@@ -1508,10 +1560,10 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         }
         if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
             Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
-            advWindow->UpdateTownLocators(-1, true, true);
+            advWindow->UpdateTownLocators(0, true, true);
             break;
         }
-        i32 town_id = thisPlayer->towns[index];
+        i32 town_id = Era::listedTown(thisPlayer, index);
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
         if (town_id == thisPlayer->currTown) {
@@ -1544,10 +1596,12 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         return 1;
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
-        if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0 &&
-            Era::manaHint(gpGame->GetHero(thisPlayer->currHero), true)) {
-            NormalDialog(gText, NORMAL_DIALOG_POPUP);
-            return 1;
+        if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0) {
+            i32 points = Era::manaHint(gpGame->GetHero(thisPlayer->currHero), true);
+            if (points) {
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER, RES_MANA, points);
+                return 1;
+            }
         }
         NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP], NORMAL_DIALOG_POPUP);
     }
@@ -1617,17 +1671,18 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         exitFlag = DoSystemOptions();
         break;
 
-    case TAdventureMapWindow::END_TURN_ID:
+    case TAdventureMapWindow::END_TURN_ID: {
+        const bool clicked = Era::takeEndTurnClick();
         if (!gpGame->is_tutorial && gpCurPlayer->HasMobileHero()
             && gConfig.MoveReminder) {
             NormalDialog((*GameText)[GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT],
                          NORMAL_DIALOG_YESNO);
-            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                gpGame->NextPlayer();
-        } else {
-            gpGame->NextPlayer();
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                break;
         }
+        gpGame->NextPlayer(clicked);
         break;
+    }
 
     case TAdventureMapWindow::NEXT_HERO_ID:
         if (!waitingPlayer)
@@ -1649,8 +1704,10 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             gpGame->GetTown(giOverviewReturnActionExtra)->View(1);
             bFadeIn = 0;
-        } else if (gbLowMemory) {
-            SetEnvironmentOrigin(get_map_center(), 1);
+        } else {
+            Era::refreshRoute();
+            if (gbLowMemory)
+                SetEnvironmentOrigin(get_map_center(), 1);
         }
         RedrawAdvScreen();
         if (bFadeIn)
@@ -1715,6 +1772,8 @@ void advManager::ProcessRadarSelect(const message& msg)
         fRadarDivisor = 1.0f;
         break;
     }
+    if (Era::hugeMap())
+        fRadarDivisor = Era::radarDivisor(advWindow->RadarWidget->width, MAP_HEIGHT);
 
     i32 rx = static_cast<i32>(
         (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
@@ -1791,7 +1850,6 @@ void advManager::ProcessRadarSelect(const message& msg)
 // hovered tile.
 void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point, NewmapCell*& peventCell)
 {
-    bool bVisible;
     i32 playerBit = 1 << gpGame->GetLocalPlayerGamePos();
     playerData* player = gpGame->GetLocalPlayer();
 
@@ -1802,75 +1860,91 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
 
-    if (GetMapExtra(point) & playerBit)
-        bVisible = true;
-    else
-        bVisible = false;
+    // Object popups, including Mysticism and stock information, share the
+    // local viewer's explored area. No object callback runs under the shroud.
+    if (!(GetMapExtra(point) & playerBit)) {
+        if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+            QuickInfo(lastHoverX, lastHoverY, point.z);
+        return;
+    }
 
     NewmapCell* currCell = GetCell(point);
+    if (Era::hiddenVisitor(currCell,gpGame->GetLocalPlayerGamePos()))
+        return;
 
-    if (bVisible && (msg.qualifier & MESSAGE_MODIFIER_RIGHT) && gpCurPlayer == player &&
+    if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && gpCurPlayer == player &&
         !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
-        gpGame->GetCurrHeroId() >= 0 && Era::scry(gpGame->GetCurrHero(),point,true)) {
+        gpGame->GetCurrHeroId() >= 0 && Era::inspectAdventure(gpGame->GetCurrHero(),point,true)) {
         ForceNewHover();
         Reseed(0,0);
         return;
     }
-    bool purchase = msg.qualifier & MESSAGE_MODIFIER_RIGHT
-        ? currCell->type != HERO && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))
-        : (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
-    if (bVisible && purchase && gpCurPlayer == player && Era::enhance(currCell,point,giCurPlayer,true)) {
+    // Shift transfers an owned site first. Script 42:157 still accepts
+    // Ctrl with Shift or Alt on a place that didn't take that click.
+    const bool shift = !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+                       (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS);
+    if (shift && Era::offerTransfer(currCell)) {
+        advWindow->UpdateHeroLocators(-1, true, true);
+        ForceNewHover();
+        Reseed(0, 0);
+        return;
+    }
+    const bool divested = shift && Era::divest(currCell);
+    if (divested || (gpCurPlayer == player &&
+        Era::offerImprovement(currCell,point,giCurPlayer,(msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0,
+                              (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0))) {
+        if (divested)
+            advWindow->UpdateHeroLocators(-1, true, true);
+        // The press completes this interaction. Resume tracking wherever
+        // the pointer left the dialog without another action on release.
         ForceNewHover();
         Reseed(0,0);
         return;
     }
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (!bVisible) {
-            QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
-        } else {
-            if (!(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
-                                   MESSAGE_MODIFIER_ALT)) && gpCurPlayer == player &&
-                Era::dwellingHint(currCell, gpGame->GetCurrHero(), giCurPlayer))
-                return;
-            const bool showCurrentHero = gpCurPlayer == player
-                && lastHoverX == HERO_VIEW_TILE_X
-                && lastHoverY == HERO_VIEW_TILE_Y
-                && gpGame->GetCurrHeroId() != eHeroNone && bCurHeroMobile;
-            switch (showCurrentHero ? HERO : currCell->type) {
-            case HERO:
-            {
-                const THeroID target = showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId();
-                if (Era::divineHero(gpGame->GetCurrHero(), target))
-                    break;
-                HeroQuickView(target, lastHoverX * ADV_TILE_SIZE,
-                              lastHoverY * ADV_TILE_SIZE, true);
-                break;
-            }
-            case GARRISON:
-                garrison_quick_view(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
-                                    lastHoverY * ADV_TILE_SIZE);
-                break;
-            case TOWN:
-                TownQuickView(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
-                              lastHoverY * ADV_TILE_SIZE, true);
-                break;
-            case MONSTER:
-                if (!purchase || !Era::showMix(currCell,point,true))
-                    MonsterQuickView(currCell, lastHoverX, lastHoverY);
-                break;
-            default:
-                QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
-                break;
-            }
-        }
-    } else if (bVisible) {
-        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) &&
-            (Era::offerTransfer(currCell) || Era::divest(currCell))) {
-            advWindow->UpdateHeroLocators(-1, true, true);
-            ForceNewHover();
-            Reseed(0, 0);
+        // The adventure map's border keeps only the right button in the
+        // message. Both 54 wog:22 and mix - main:163 check the held keys.
+        const i32 keys = msg.qualifier | (gpInputManager ? gpInputManager->GetCurrQuals() : 0);
+        const bool modified = (keys & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
+                                       MESSAGE_MODIFIER_ALT)) != 0;
+        if (gpCurPlayer == player && Era::factoryStock(currCell))
             return;
+        const bool entrance = currCell->type == HERO && (keys & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                              !(keys & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT));
+        if ((!modified || entrance) && gpCurPlayer == player &&
+            Era::dwellingHint(currCell, point, gpGame->GetCurrHero(), giCurPlayer, msg.mouseX, msg.mouseY, entrance))
+            return;
+        const bool showCurrentHero = gpCurPlayer == player
+            && lastHoverX == HERO_VIEW_TILE_X
+            && lastHoverY == HERO_VIEW_TILE_Y
+            && gpGame->GetCurrHeroId() != eHeroNone && bCurHeroMobile;
+        switch (showCurrentHero ? HERO : currCell->type) {
+        case HERO:
+        {
+            const THeroID target = showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId();
+            if (Era::inspectEnemy(gpGame->GetCurrHero(), target))
+                break;
+            HeroQuickView(target, lastHoverX * ADV_TILE_SIZE,
+                          lastHoverY * ADV_TILE_SIZE, true);
+            break;
         }
+        case GARRISON:
+            garrison_quick_view(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
+                                lastHoverY * ADV_TILE_SIZE);
+            break;
+        case TOWN:
+            TownQuickView(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
+                          lastHoverY * ADV_TILE_SIZE, true);
+            break;
+        case MONSTER:
+            if (modified || !Era::showMix(currCell,point,true))
+                MonsterQuickView(currCell, lastHoverX, lastHoverY);
+            break;
+        default:
+            QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
+            break;
+        }
+    } else {
         hero* curr = NULL;
         i32 bIsMobile = 0;
         playerData* thisPlayer = gpGame->GetLocalPlayer();
@@ -1945,6 +2019,10 @@ void set_town_help(char* buffer, const NewmapCell* cell)
 
 void set_hero_help(char* buffer, const NewmapCell* cell)
 {
+    if (Era::hiddenVisitor(cell,gpGame->GetLocalPlayerGamePos())) {
+        *buffer = 0;
+        return;
+    }
     hero* current_hero = gpGame->GetHero(cell->GetHeroId());
     sprintf(buffer,
             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
@@ -1955,9 +2033,11 @@ void set_pyramid_help(
     char* buffer, const NewmapCell* cell, const hero* current_hero,
     const char* separator)
 {
-    if (Era::landmarkHint(buffer, cell, separator))
+    if (Era::landmarkHint(buffer, cell, current_hero, separator))
         return;
-    strcpy(buffer, gQuickViewText[PYRAMID]);
+    const char* name = Era::plugins() && cell->type == PYRAMID && !cell->objectIndex
+        ? Era::wogText(194) : "";
+    strcpy(buffer, *name ? name : gQuickViewText[PYRAMID]);
     if (!cell->is_trigger)
         return;
     if (!current_hero)
@@ -2013,27 +2093,45 @@ std::string getArmyHelpText(const armyGroup* source,
     return result;
 }
 
-static void get_creature_bank_help_text(char* buffer, NewmapCell* cell, type_creature_bank_type type, i32 player_id, const char* separator, bool show_full_list)
+// A name in a mod language file need not fit the map's shared hover buffer.
+static void copyMapHint(char (&buffer)[sizeof(gText)], const std::string& value)
 {
-    strcpy(buffer, const_creature_bank_traits[type].m_name.c_str());
-    strcat(buffer, separator);
+    size_t count = value.size();
+    if (count >= sizeof(buffer))
+        count = sizeof(buffer) - 1;
+    memcpy(buffer, value.c_str(), count);
+    buffer[count] = 0;
+}
 
-    if (!cell->PlayerKnowsCell(player_id)) {
-        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
-    } else {
-        if (cell->creature_bank_info.empty
-            || !cell->get_creature_bank().guards.HasCreatures()) {
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        } else if (show_full_list) {
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, true).c_str());
-        } else {
-            strcat(buffer, "(");
-            strcat(buffer,
-                getArmyHelpText(&cell->get_creature_bank().guards, false).c_str());
-            strcat(buffer, ")");
-        }
+static void dwellingHint(const NewmapCell* cell, const char* separator)
+{
+    generator& home = gpGame->generatorPool[cell->extraInfo];
+    std::string text = Era::dwellingName(cell->type, home.genType);
+    const i32 owner = home.get_owner();
+    if (owner != NO_PLAYER) {
+        text += separator;
+        text += gOwnedByColor[owner];
     }
+    copyMapHint(gText, text);
+}
+
+static void get_creature_bank_help_text(char (&buffer)[sizeof(gText)], NewmapCell* cell,
+    i32 type, i32 player_id, const char* separator, bool show_full_list)
+{
+    std::string text = Era::bankTraits(type).m_name;
+    text += separator;
+    if (!cell->PlayerKnowsCell(player_id))
+        text += (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT];
+    else if (cell->creature_bank_info.empty || !cell->get_creature_bank().guards.HasCreatures())
+        text += (*GameText)[GENERAL_TEXT_VISITED_OBJECT];
+    else if (show_full_list)
+        text += getArmyHelpText(&cell->get_creature_bank().guards, true);
+    else {
+        text += "(";
+        text += getArmyHelpText(&cell->get_creature_bank().guards, false);
+        text += ")";
+    }
+    copyMapHint(buffer, text);
 }
 
 static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
@@ -2043,12 +2141,14 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
     i32 owner = currentMine->playerOwner;
     i32 mineType = currentMine->type;
     u8 abandoned = currentMine->is_abandoned;
-    if (abandoned)
+    if (abandoned && (owner == NO_PLAYER || !Era::changingMines()))
         strcpy(buffer, gMineDescriptions[ABANDONED]);
     else
         strcpy(buffer, gMineDescriptions[mineType]);
 
-    if (owner != NO_PLAYER) {
+    // A name on the map (0x0040D635 and 0x0040D77F) tells neither the owner nor the guards.
+    const bool brief = Era::namingMap();
+    if (owner != NO_PLAYER && !brief) {
         strcat(buffer, separator);
         strcat(buffer, gOwnedByColor[owner]);
     }
@@ -2060,7 +2160,7 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
         strcat(buffer, ")");
     }
 
-    if (currentMine->m_guards.HasCreatures()) {
+    if (currentMine->m_guards.HasCreatures() && !brief) {
         strcat(buffer, separator);
         strcat(buffer,
                getArmyHelpText(&currentMine->m_guards, showFullList).c_str());
@@ -2073,34 +2173,38 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
     bool knows_shrine_type;
     SpellID spell;
 
-    strcpy(buffer, gQuickViewText[cell->type]);
+    const i32 player = Era::mapInfoPlayer();
+    strcpy(buffer, Era::kindName(cell));
     if (cell->is_trigger) {
-        knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        knows_shrine_type = gpGame->GetInfoFlag(type, player);
+        if (cell->PlayerKnowsCell(player)) {
             spell = cell->GetShrineSpell();
             strcat(buffer, separator_1);
             sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
                     akSpellTraits[spell].m_name);
             strcat(buffer, tempText);
-            if (current_hero && current_hero->SpellIsAvailable(spell)) {
+            // "game bug fixes extended.dll" (0x40D97C) goes by the book, not by tomes.
+            if (current_hero && (Era::plugins() ? current_hero->is_in_spellbook(spell)
+                                                : current_hero->SpellIsAvailable(spell))) {
                 strcat(buffer, separator_2);
                 strcat(buffer,
                        (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
             }
         } else if (knows_shrine_type) {
             strcat(buffer, separator_1);
-            strcat(buffer, gExtraInfoText[type]);
+            strcat(buffer, Era::shrineHint(cell, gExtraInfoText[type]));
         }
     }
 }
 
 static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
 {
+    const i32 player = Era::mapInfoPlayer();
     strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
     if (cell->is_trigger) {
         i32 infolevel =
-            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, player);
+        if (cell->PlayerKnowsCell(player)) {
             strcat(buffer, separator_1);
             strcat(buffer, const_wise_tree_price_text[cell->GetTreePrice()]);
         } else if (infolevel) {
@@ -2179,22 +2283,22 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
     char tempText[50];
     TSecondarySkill skill;
 
+    const i32 player = Era::mapInfoPlayer();
     strcpy(buffer, gQuickViewText[WITCH_HUT]);
     if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        if (cell->PlayerKnowsCell(player)) {
             skill = cell->get_witch_skill();
             strcat(buffer, separator_1);
             sprintf(tempText,
                     (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
                     akSSkillTraits[skill].m_name);
             strcat(buffer, tempText);
-            Era::commanderHint(buffer, separator_1, skill);
             if (current_hero && current_hero->SSLevel[skill]) {
                 strcat(buffer, separator_2);
                 strcat(buffer, (*GameText)[
                     GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
             }
-        } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+        } else if (gpGame->GetInfoFlag(WitchHutInfo, player)) {
             strcat(buffer, separator_1);
             strcat(buffer, gExtraInfoText[WitchHutInfo]);
         }
@@ -2213,19 +2317,25 @@ type_cell_adjuster::~type_cell_adjuster()
     restore_cell();
 }
 
+bool type_cell_adjuster::place_mobile_hero()
+{
+    if (gpGame->GetCurrHeroId() == eHeroNone)
+        return false;
+    hero* current = gpGame->GetCurrHero();
+    if (!current || current->is_on_map())
+        return false;
+    mobile_hero = current;
+    mobile_hero->obscure_cell();
+    return true;
+}
+
 NewmapCell* type_cell_adjuster::get_trigger_cell(NewmapCell* map_cell, i32 x, i32 y)
 {
     restore_cell();
 
     if (x == advManager::HERO_VIEW_TILE_X && y == advManager::HERO_VIEW_TILE_Y
-            && gpGame->GetCurrHeroId() != eHeroNone) {
-        mobile_hero = gpGame->GetCurrHero();
-        if (mobile_hero && !mobile_hero->is_on_map()) {
-            mobile_hero->obscure_cell();
-            return map_cell;
-        }
-        mobile_hero = NULL;
-    }
+            && place_mobile_hero())
+        return map_cell;
 
     NewmapCell* trigger_cell = map_cell->get_trigger_cell();
     if (!trigger_cell || trigger_cell == map_cell)
@@ -2281,7 +2391,13 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
 {
     if (advWindow->chatEdit->focus)
         return;
+    if (!Era::pathHint(*this))
+        WriteRollover(testCell, rx, ry, type_point(map_origin.x+rx, map_origin.y+ry, map_origin.z));
+    DrawRolloverText(gText);
+}
 
+void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_point& where)
+{
     char tempText[500];
     hero* currHero = NULL;
     i32 infolevel;
@@ -2405,34 +2521,12 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
     }
     case CREATURE_BANK:
         get_creature_bank_help_text(gText, testCell,
-            type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer, " ", false);
+            testCell->objectIndex, giCurWatchPlayer, " ", false);
         break;
-    case CREATURE_GENERATOR_1: {
-        generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
-        i32 owner = this_generator.get_owner();
-        i32 type = this_generator.genType;
-        if (owner != NO_PLAYER) {
-            sprintf(gText, "%s - %s",
-                gCreatureGenerator1Names[type],
-                gOwnedByColor[owner]);
-        } else {
-            strcpy(gText, gCreatureGenerator1Names[type]);
-        }
+    case CREATURE_GENERATOR_1:
+    case CREATURE_GENERATOR_4:
+        dwellingHint(testCell, " - ");
         break;
-    }
-    case CREATURE_GENERATOR_4: {
-        generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
-        i32 owner = this_generator.get_owner();
-        i32 type = this_generator.genType;
-        if (owner != NO_PLAYER) {
-            sprintf(gText, "%s - %s",
-                gCreatureGenerator4Names[type],
-                gOwnedByColor[owner]);
-        } else {
-            strcpy(gText, gCreatureGenerator4Names[type]);
-        }
-        break;
-    }
     case DEAD_GUY: {
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
@@ -2609,6 +2703,9 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
     }
     case HERO:
         set_hero_help(gText, testCell);
+        if (!gText[0])
+            return;
+        Era::addSteps(gText, sizeof(gText), testCell->GetHeroId());
         break;
     case IDOL_OF_FORTUNE: {
         strcpy(gText, gQuickViewText[testCell->type]);
@@ -2735,6 +2832,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case MAGIC_WELL: {
+        if (Era::landmarkHint(gText, testCell, currHero, " "))
+            break;
         strcpy(gText, gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(MagicWellInfo, iThisPlayer);
@@ -2808,12 +2907,22 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case MONSTER: {
-        if (testCell->is_trigger && !Era::showMix(testCell,
-            type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),false)) {
-            sprintf(gText, "%s %s",
-                armyGroup::GetArmySizeName(Era::crowd(testCell,type_point(
-                    map_origin.x+rx,map_origin.y+ry,map_origin.z)), ARMY_SIZE_MONSTER),
-                GetArmyName(testCell->GetCreatureType()));
+        if (testCell->is_trigger && !Era::showMix(testCell, where, false)) {
+            // In ERA a hero with Visions reads the exact number.
+            if (Era::plugins() && currHero && currHero->get_identify_level() > eMasteryInvalid
+                && currHero->IsInIdentifyRange(where))
+                sprintf(gText, "%s: %d", GetArmyName(testCell->GetCreatureType()),
+                    testCell->monster_info.qty);
+            else {
+                const char* size = Era::legionName(where);
+                if (!size)
+                    size = armyGroup::GetArmySizeName(testCell->monster_info.qty, ARMY_SIZE_MONSTER);
+                const char* name = GetArmyName(testCell->GetCreatureType());
+                if (Era::namingMap())
+                    copyMapHint(gText, Era::mapHint(Era::MonsterHint, size, name));
+                else
+                    sprintf(gText, "%s %s", size, name);
+            }
         }
         break;
     }
@@ -2868,8 +2977,6 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
-            if (visited)
-                Era::runeHint(gText, testCell->extraInfo);
         }
         break;
     }
@@ -2925,7 +3032,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case RESOURCE: {
-        strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
+        strcpy(gText, Era::isMithrilPile(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
         break;
     }
     case SEER: {
@@ -3034,7 +3141,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         SetTreeHelpText(gText, currHero, testCell, " ", " ");
         break;
     case UNIVERSITY: {
-        strcpy(gText, gQuickViewText[testCell->type]);
+        strcpy(gText, Era::kindName(testCell));
         if (testCell->is_trigger) {
             infolevel = gpGame->GetInfoFlag(UniversityInfo, iThisPlayer);
             if (infolevel) {
@@ -3109,7 +3216,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     default: {
         if (testCell->type >= NOTHING && testCell->type < ADVENTURE_OBJECT_TRAIT_COUNT) {
-            strcpy(gText, gQuickViewText[testCell->type]);
+            strcpy(gText, Era::hintName(testCell));
         } else {
             strcpy(gText, "");
         }
@@ -3118,13 +3225,12 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
     }
 
     if (testCell && testCell->type==BLACK_MARKET)
-        Era::preview(testCell,type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),iThisPlayer,false);
+        Era::preview(testCell,where,iThisPlayer,false);
     Era::siteHint(testCell, iThisPlayer, false);
-    Era::enhancedHint(testCell);
+    Era::adventureHint(currHero, testCell, where, false, iThisPlayer);
+    Era::enhancedHint(testCell, false);
     adjuster.restore_cell();
-    Era::tileHint(map_origin.x+rx,map_origin.y+ry,map_origin.z);
-
-    DrawRolloverText(gText);
+    Era::tileHint(where.x,where.y,where.z);
 }
 
 i32 advManager::ProcessWaitingHover(i32 mouseX, i32 mouseY)
@@ -3132,8 +3238,8 @@ i32 advManager::ProcessWaitingHover(i32 mouseX, i32 mouseY)
     NewmapCell* currCell;
 
     if (InMapArea(mouseX, mouseY)) {
-        i32 rx = mouseX / ADV_TILE_SIZE;
-        i32 ry = mouseY / ADV_TILE_SIZE;
+        i32 rx = Era::hoverColumn(mouseX);
+        i32 ry = Era::hoverRow(mouseY);
         advCommand = ADV_COMMAND_NONE;
         lastHoverX = rx;
         lastHoverY = ry;
@@ -3232,6 +3338,9 @@ type_adventure_cursor advManager::get_garrison_cursor(NewmapCell* currCell)
 
 type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 {
+    type_point guard;
+    if (Era::treasureGuard(*currCell, last_map_hover, guard))
+        return ADV_SWORD_POINTER;
     if ((GetMapExtra(last_map_hover) & MAP_EXTRA_MONSTER)
         && (!currCell->is_trigger
             || !akAdvObjectTypeTraits[currCell->type].m_stopOnTrigger))
@@ -3257,6 +3366,8 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // the cursor six frames, except for the boat event cursor.
 i32 advManager::ProcessHover(i32 mouseX, i32 mouseY)
 {
+    if (Era::dragOver(mouseX, mouseY))
+        return 1;
     if (!gpCurPlayer->IsLocalHuman())
         return ProcessWaitingHover(mouseX, mouseY);
 
@@ -3269,8 +3380,8 @@ i32 advManager::ProcessHover(i32 mouseX, i32 mouseY)
         return 1;
     }
 
-    const i32 rx = mouseX / ADV_TILE_SIZE;
-    const i32 ry = mouseY / ADV_TILE_SIZE;
+    const i32 rx = Era::hoverColumn(mouseX);
+    const i32 ry = Era::hoverRow(mouseY);
     if (lastHoverX == rx && lastHoverY == ry)
         return 1;
 
@@ -3289,7 +3400,7 @@ i32 advManager::ProcessHover(i32 mouseX, i32 mouseY)
     SetRolloverText(currCell, rx, ry);
 
     hero* currHero = gpGame->GetCurrHero();
-    if (currHero && currHero->mapZ != last_map_hover.z) {
+    if (Era::hiddenVisitor(currCell,giCurPlayer) || (currHero && currHero->mapZ != last_map_hover.z)) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         return 1;
     }
@@ -3525,23 +3636,36 @@ i32 advManager::ProcessSearch(i32 x, i32 y, i32 z)
 // constructed at startup.
 message USMsg;
 
+static void advanceAnimation(advManager& map)
+{
+    u32 curTime = GameTime::Get();
+    if (static_cast<i32>(
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0
+        && !map.animCtrPaused) {
+        ++map.animCtr;
+        u32 elapsedTime =
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
+            max(advManager::ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
+    }
+}
+
 void advManager::UpdateScreen(i32 bAllowIntermediateMouse, i32 bForceDraw)
 {
     gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                                   ADVENTURE_SCREEN_WIDTH,
                                   ADVENTURE_SCREEN_HEIGHT);
-
-    u32 curTime = GameTime::Get();
-    if (static_cast<i32>(
-            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0
-        && !animCtrPaused) {
-        ++animCtr;
-        u32 elapsedTime =
-            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
-            max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
-    }
+    advanceAnimation(*this);
     Process1WindowsMessage();
+}
+
+// ScrollMap (0x100120D0) refreshes just the interior of the frame. It advances
+// the same animation timer without dispatching another message mid-gesture.
+void Era::updateDragScreen()
+{
+    gpWindowManager->UpdateScreen(ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+                                  ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+    advanceAnimation(*gpAdvManager);
 }
 
 void advManager::DrawAdventureMapGems()
@@ -3590,6 +3714,16 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
     }
 
     if (!gbDrawingPuzzle) {
+        // GEM's "draw soils.bin" (0x40F45A) lays rivers and roads over the
+        // patches of other ground.
+        const bool soils = Era::archRepairs();
+        if (soils) {
+            for (y = -1; y <= drawheight; ++y) {
+                for (x = -1; x <= drawwidth; ++x)
+                    DrawUnderlay(start_x + x, start_y + y, z, x, y);
+            }
+        }
+
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 DrawRiver(start_x + x, start_y + y, z, x, y);
@@ -3600,7 +3734,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
                 DrawRoad(start_x + x, start_y + y, z, x, y);
         }
 
-        for (y = -1; y <= drawheight; ++y) {
+        for (y = -1; y <= drawheight && !soils; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 DrawUnderlay(start_x + x, start_y + y, z, x, y);
         }
@@ -3636,14 +3770,21 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
         DrawCursorAlpha();
 
     if (!gbDrawingPuzzle) {
+        Era::beginNames();
+        const Era::TrainerOverlay trainer(z);
         for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
+            for (x = -1; x <= drawwidth; ++x) {
                 DrawShroud(start_x + x, start_y + y, z, x, y);
+                // TrainerX Native.era 0x1000241D inserts its hook at 0x40F5D7
+                // before AdventureMapHints so the names lie above the tint.
+                const i32 left = x * ADV_TILE_SIZE + scrollX;
+                const i32 top = y * ADV_TILE_SIZE + scrollY;
+                trainer.showMapFlags(start_x + x, start_y + y, left, top + ADVENTURE_VIEW_TOP);
+                Era::drawNames(start_x + x, start_y + y, z, left, top);
+            }
         }
     }
 
-    if (!gbDrawingPuzzle && !gbAllBlack)
-        Era::showMapFlags(start_x,start_y,z,drawwidth,drawheight,scrollX,scrollY);
     DrawAdventureMapGems();
 
     if (DebugShowFPS) {
@@ -3768,7 +3909,8 @@ bool advManager::ScanForHeroOrBoat(i32 srcX, i32 srcY, i32 z,
                 && srcX + cx < MAP_WIDTH && srcY + cy < MAP_HEIGHT) {
                 tempCell = GetCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->type == type && tempCell->is_trigger
-                    && tempCell->extraInfo != ~0U) {
+                    && tempCell->extraInfo != ~0U
+                    && !Era::hiddenVisitor(tempCell,giCurWatchPlayer)) {
                     parts[partNum].IsValid = true;
                     parts[partNum].X = cx;
                     parts[partNum].Y = cy;
@@ -3904,7 +4046,7 @@ void advManager::DrawHeroPart(i32 part, TDrawParts& heroParts, i32 baseX,
             gpWindowManager->screenBitmap, baseX, baseY + ADVENTURE_SCREEN_Y,
             currHero->GetHflip());
 
-        cursorIcons[currHero->hero_class]->DrawHero(
+        Era::mapHero(*currHero, cursorIcons[currHero->hero_class])->DrawHero(
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
@@ -3973,7 +4115,7 @@ void advManager::DrawHeroPartShadow(i32 part, TDrawParts& heroParts,
             gpWindowManager->screenBitmap, baseX, baseY + ADVENTURE_SCREEN_Y,
             currHero->GetHflip());
 
-        cursorIcons[currHero->hero_class]->DrawHeroShadow(
+        Era::mapHero(*currHero, cursorIcons[currHero->hero_class])->DrawHeroShadow(
             currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
@@ -4092,6 +4234,12 @@ static bool isPuzzleScenery(TAdventureObjectType type)
     }
 }
 
+static CObjectType* drawingType(NewfullMap* map, const NewmapCell::TObjectCell& part)
+{
+    CObjectType* shape = &map->ObjectTypes[map->Objects[part.ObjectIndex].TypeID];
+    return shape->Type == MINE && Era::changingMines() ? Era::mineImage(shape) : shape;
+}
+
 // Paint objects in height order. Draw heroes and boats between the
 // layers they intersect. The puzzle map shows only terrain features.
 //
@@ -4150,8 +4298,7 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
                  ++numObj) {
                 NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
                 if (ObjCell->Height == row) {
-                    CObjectType* ObjType = &map->ObjectTypes[
-                        map->Objects[ObjCell->ObjectIndex].TypeID];
+                    CObjectType* ObjType = drawingType(map, *ObjCell);
                     CSprite* SprPtr = map->Sprites[
                         map->Objects[ObjCell->ObjectIndex].TypeID];
                     if (ObjType->PlacementMask[CObjectType::_getBitPos(
@@ -4169,6 +4316,18 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
                                     tilew, tileh, gpWindowManager->screenBitmap,
                                     baseX, baseY + ADVENTURE_SCREEN_Y, false);
                             }
+                        } else if (Era::flaggedSite(ObjType->Type)) {
+                            SprPtr->DrawAdvObjWithFlag(
+                                (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
+                                    % SprPtr->GetNumFrames(),
+                                tilex + (ObjType->Width - ObjCell->CellX - 1)
+                                    * ADV_TILE_SIZE,
+                                tiley + (ObjType->Height - ObjCell->CellY - 1)
+                                    * ADV_TILE_SIZE,
+                                tilew, tileh, gpWindowManager->screenBitmap,
+                                baseX, baseY + ADVENTURE_SCREEN_Y,
+                                gGamePalette->Palette[ADV_PLAYER_COLOR_BASE
+                                    + Era::siteHolder(ObjCell->ObjectIndex)], false);
                         } else if (hasFlag(ObjType->Type)) {
                             CObject* Obj = &map->Objects[ObjCell->ObjectIndex];
                             i32 triggerX;
@@ -4349,13 +4508,14 @@ void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 dest
 
     for (i32 numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
         NewmapCell::TObjectCell* ObjCell = &thisCell->ObjectCellList[numObj];
-        CObjectType* ObjType = &map->ObjectTypes[
-            map->Objects[ObjCell->ObjectIndex].TypeID];
+        CObjectType* ObjType = drawingType(map, *ObjCell);
         CSprite* SprPtr = map->Sprites[
             map->Objects[ObjCell->ObjectIndex].TypeID];
 
         if (ObjType->ShadowMask[CObjectType::_getBitPos(
-                ObjCell->CellX, ObjCell->CellY)] && !ObjType->IsUnderlay) {
+                ObjCell->CellX, ObjCell->CellY)]
+                // "game bug fixes extended.dll" (0x41175B): flat objects throw them too.
+                && (!ObjType->IsUnderlay || Era::plugins())) {
             if (gbDrawingPuzzle) {
                 if (isPuzzleScenery(ObjType->Type)) {
                     SprPtr->DrawAdvObjShadow(
@@ -4743,8 +4903,7 @@ void advManager::DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
             CObjectType* ObjType;
             CSprite* SprPtr;
             ObjCell = &thisCell->ObjectCellList[numObj];
-            ObjType = &map->ObjectTypes[
-                map->Objects[ObjCell->ObjectIndex].TypeID];
+            ObjType = drawingType(map, *ObjCell);
             SprPtr = map->Sprites[
                 map->Objects[ObjCell->ObjectIndex].TypeID];
             if (ObjType->IsUnderlay) {
@@ -4897,6 +5056,8 @@ NewmapCell* advManager::GetCell(type_point point)
 //     d d e f
 //     g g h i
 //     g g h i
+//
+//   On ERA's maps above 144, several tiles share a pixel (era_maps.h).
 void advManager::UpdateRadar(type_point origin, bool updateFlag,
                              bool bPartialUpdate, bool view_mines,
                              bool view_heros, bool view_towns)
@@ -4905,6 +5066,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     i32 xTwoThirds, yTwoThirds;
     i32 ulX, ulY, brX, brY;
     u16 color = 0;
+    i32 siteHolder = NO_PLAYER;
     u16* radarRowStart;
     u16* curRadar;
     NewmapCell* currCell;
@@ -4950,6 +5112,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     }
 
     xTwoThirds = yTwoThirds = 0;
+    const bool largeMap = Era::hugeMap();
     switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         radarRowStart = gpWindowManager->screenBitmap->GetMap(
@@ -5020,7 +5183,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
             if (view_mines && currCell->type == MINE)
                 visible = true;
-            if (view_heros && currCell->type == HERO)
+            const bool showHero = currCell->type == HERO && !Era::hiddenVisitor(currCell,giCurWatchPlayer);
+            if (view_heros && showHero)
                 visible = true;
             if (view_towns && currCell->type == TOWN)
                 visible = true;
@@ -5033,10 +5197,11 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 if (x == current_hero_x && y == current_hero_y) {
                     color = gGamePalette->Palette[
                         ADV_PLAYER_COLOR_BASE + current_hero->playerOwner];
-                } else if (currCell->type == HERO
-                           && currCell->is_trigger) {
+                } else if (showHero && currCell->is_trigger) {
                     i32 owner = gpGame->heroAllocInfo[currCell->extraInfo];
                     color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+                } else if (Era::siteCovers(currCell, siteHolder)) {
+                    color = gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + siteHolder];
                 } else {
                     switch (currCell->get_map_object()) {
                     case TERRAIN_CACTUS:
@@ -5130,6 +5295,14 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         break;
                     }
                 }
+            }
+
+            // The last tile of a pixel stays.
+            if (largeMap) {
+                *gpWindowManager->screenBitmap->GetMap(
+                    radar_x + Era::radarPixel(x, radar_w, MAP_WIDTH),
+                    radar_y + Era::radarPixel(y, radar_h, MAP_HEIGHT)) = color;
+                continue;
             }
 
             // The row advance uses the bitmap pitch. Within a block,
@@ -5257,6 +5430,23 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
             break;
         }
     }
+    // ERA brings a sprite with seven sizes of maps for each scale ("XXL.era" 0x10001FB0):
+    //
+    //     0 | 1 ... 7 | 8 ... 14 | 15 ... 21 | 22 ... 28
+    //         map       view of the world: full, middle, far
+    //
+    // A frame without pixels stands for a map that is in view as a whole.
+    if (radarIcons->GetNumFrames(0) == 29 && MAP_HEIGHT % MAP_DIMENSION_SMALL == 0
+        && MAP_HEIGHT <= MAP_DIMENSION_GIANT) {
+        frame = MAP_HEIGHT / MAP_DIMENSION_SMALL;
+        if (gbInViewWorld)
+            frame += giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL ? 7
+                     : giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID ? 14 : 21;
+        bSkipMarkerDraw = !radarIcons->GetCroppedWidth(0, frame) || !radarIcons->GetCroppedHeight(0, frame);
+    }
+
+    if (largeMap)
+        fMultiplier = Era::radarScale(radar_w, MAP_HEIGHT);
 
     // Clip the view marker when the origin is outside the map.
     i32 spr_x = origin.x < 0 ? origin.x * (-fMultiplier) : 0;
@@ -5319,7 +5509,10 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
-            if (Era::preview(testCell,map_point,iPlayer,true))
+            if (testCell->type == MINE && Era::mineHint(testCell->extraInfo))
+                return;
+            if (Era::adventurePopup(testCell,type_point(cellX,cellY,map_point.z),iPlayer) ||
+                Era::preview(testCell,map_point,iPlayer,true))
                 return;
             if (testCell->type == SIGN && Era::readSign(testCell,type_point(cellX,cellY,map_point.z),iPlayer))
                 return;
@@ -5456,35 +5649,13 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             }
             case CREATURE_BANK:
                 get_creature_bank_help_text(
-                    gText, testCell, type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer,
-                    "\n", true);
+                    gText, testCell, testCell->objectIndex, giCurWatchPlayer,
+                    Era::bankSeparator(), true);
                 break;
-            case CREATURE_GENERATOR_1: {
-                i32 owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
-                i32 type = gpGame->generatorPool[testCell->extraInfo].genType;
-                if (owner != NO_PLAYER) {
-                    sprintf(gText, "%s\n\n%s",
-                        gCreatureGenerator1Names[type],
-                        gOwnedByColor[owner]);
-                } else {
-                    strcpy(gText,
-                        gCreatureGenerator1Names[type]);
-                }
+            case CREATURE_GENERATOR_1:
+            case CREATURE_GENERATOR_4:
+                dwellingHint(testCell, "\n\n");
                 break;
-            }
-            case CREATURE_GENERATOR_4: {
-                i32 owner = gpGame->generatorPool[testCell->extraInfo].get_owner();
-                i32 type = gpGame->generatorPool[testCell->extraInfo].genType;
-                if (owner != NO_PLAYER) {
-                    sprintf(gText, "%s\n\n%s",
-                        gCreatureGenerator4Names[type],
-                        gOwnedByColor[owner]);
-                } else {
-                    strcpy(gText,
-                        gCreatureGenerator4Names[type]);
-                }
-                break;
-            }
             case DEAD_GUY: {
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
@@ -5834,6 +6005,8 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 break;
             }
             case MAGIC_WELL: {
+                if (Era::landmarkHint(gText, testCell, currHero, "\n\n"))
+                    break;
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(MagicWellInfo, iPlayer);
@@ -5914,7 +6087,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             }
             case MINE: {
                 getMineHelpText(gText, testCell, iPlayer, "\n", true);
-                Era::mineHint(testCell->extraInfo);
                 break;
             }
             case MYSTICAL_GARDEN: {
@@ -5976,8 +6148,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
-                    if (visited)
-                        Era::runeHint(gText, testCell->extraInfo);
                 }
                 break;
             }
@@ -6039,7 +6209,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 break;
             }
             case RESOURCE: {
-                strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
+                strcpy(gText, Era::isMithrilPile(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
                 break;
             }
             case SEER: {
@@ -6159,7 +6329,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                                 "\n", "\n\n");
                 break;
             case UNIVERSITY: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                strcpy(gText, Era::kindName(testCell));
                 if (testCell->is_trigger) {
                     infolevel = gpGame->GetInfoFlag(UniversityInfo, iPlayer);
                     if (infolevel) {
@@ -6237,16 +6407,21 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 set_windmill_help_text(gText, testCell, "\n\n");
                 break;
             case WITCH_HUT:
+                if (Era::hutPopup(currHero, testCell, map_point, iPlayer))
+                    return;
                 set_witch_hut_help_text(gText, currHero, testCell,
                                         "\n", "\n\n");
                 break;
             default: {
-                strcpy(gText, gQuickViewText[testCell->type]);
+                strcpy(gText, Era::hintName(testCell));
                 break;
             }
             }
             Era::siteHint(testCell, iPlayer, true);
-            Era::enhancedHint(testCell);
+            Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
+            Era::enhancedHint(testCell, true);
+            if (Era::leaveBehind(gpGame->GetHero(gpCurPlayer->currHero), map_point, gText))
+                return;
         }
     }
 
@@ -6254,7 +6429,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         char debugText[100];
         sprintf(debugText, "\n\nX: %3d - Y: %3d - Z: %3d",
             map_point.x, map_point.y, map_point.z);
-        strcat(gText, debugText);
+        strncat(gText, debugText, sizeof(gText) - 1 - strlen(gText));
     }
 
     i32 width;
@@ -6326,6 +6501,10 @@ void advManager::UpdBottomView(bool force_update, bool bDrawWindow, bool bUpdate
 {
     i32 bChanged = 0;
 
+    // A town or battle can give resources while the map is asleep. The
+    // suspended window must not consume the pending message (0x415D4D).
+    if (Era::plugins() && gpExec && gpExec->currentManager && gpExec->currentManager != gpAdvManager)
+        return;
     if (BottomViewOverride == BVTYPE_HOLD)
         return;
 
@@ -6430,6 +6609,14 @@ void advManager::BVMessage(const char* cMsg)
     gpAdvManager->UpdBottomView(true, true, true);
 }
 
+// A message of the mods for that many milliseconds.
+void advManager::showNotice(const char* text, i32 time)
+{
+    BottomViewText = text;
+    OverrideBottomView(BVTYPE_MESSAGE, time);
+    UpdBottomView(true, true, true);
+}
+
 bool advManager::UpdBottomViewMessage(bool force_update)
 {
     if (!force_update && CurrentBottomView == BVTYPE_MESSAGE)
@@ -6437,7 +6624,8 @@ bool advManager::UpdBottomViewMessage(bool force_update)
 
     ClearBottomView();
     CurrentBottomView = BVTYPE_MESSAGE;
-    advWindow->set_bottom_view(
+    type_bottom_view_window* notice = Era::noticePanel(advWindow, BottomViewText);
+    advWindow->set_bottom_view(notice ? notice :
         new TBottomViewMessage(advWindow, BottomViewText));
     return true;
 }
@@ -6497,6 +6685,8 @@ void advManager::HeroQuickView(THeroID heroId, i32 x, i32 y,
                                bool display_drop_shadow)
 {
     hero* thisHero = gpGame->GetHero(heroId);
+    if (Era::hiddenByCover(thisHero,gpGame->GetLocalPlayerGamePos()))
+        return;
     TSkillMastery identify_level =
         get_identify_level(thisHero->get_location());
     TQuickHeroWindow::TViewLevel view_level;
@@ -6604,7 +6794,8 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
         view_level = TQuickTownWindow::ViewAll;
     else if (gpGame->GetNumThievesGuilds(iPlayer) >= 2)
         view_level = TQuickTownWindow::ViewArmySizes;
-    else if (gpGame->GetNumThievesGuilds(iPlayer) >= 1)
+    // WoG (0x416E01) always shows the kinds of the troops.
+    else if (gpGame->GetNumThievesGuilds(iPlayer) >= 1 || Era::plugins())
         view_level = TQuickTownWindow::ViewArmyTypes;
     else
         view_level = TQuickTownWindow::ViewNone;
@@ -6653,51 +6844,53 @@ void advManager::garrison_quick_view(i32 id, i32 x, i32 y)
 void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
 {
     TCreatureType id = cell->GetCreatureType();
-    const i32 count = Era::crowd(cell,type_point(cellx+map_origin.x,celly+map_origin.y,map_origin.z));
+    i32 count = cell->monster_info.qty;
 
     playerData* player = gpGame->GetLocalPlayer();
     hero* const currHero = gpGame->GetHero(player->currHero);
-    bool is_in_identify_range = false;
-    if (currHero)
-        is_in_identify_range = currHero->IsInIdentifyRange(
-            type_point(map_origin.x + cellx, map_origin.y + celly,
-                       map_origin.z));
+    const type_point point(map_origin.x + cellx, map_origin.y + celly, map_origin.z);
+    const bool is_in_identify_range = currHero && currHero->IsInIdentifyRange(point);
     TQuickCreatureWindow* infowin;
     if (currHero
         && ((is_in_identify_range
              && currHero->get_identify_level() != eMasteryInvalid)
             || DebugViewAll)) {
         const i32 like_modifier = get_like_modifier(currHero, id);
-        i32 strength = AI_approximate_strength(currHero);
-        const i32 diplomacy = Era::negotiate(currHero,strength);
-        const float fStrengthRatio =
-            static_cast<float>(strength)
-            / static_cast<float>(count
-                                 * akCreatureTypeTraits[id].AI_value);
+        const i32 strength = AI_approximate_strength(currHero);
+        const Era::JoinPreview offer = Era::previewJoin(currHero, *cell, point);
+        const i32 diplomacy = offer.diplomacy;
+        armyGroup band;
+        const bool saved = Era::bandRoster(*cell, point, band);
+        if (saved)
+            count = band.get_creature_total();
+        const i32 opposing = saved ? max(1, Era::bandValue(band, false)) :
+                                     count * akCreatureTypeTraits[id].AI_value;
+        const float fStrengthRatio = static_cast<float>(strength) / opposing;
         const i32 force_modifier = get_force_modifier(fStrengthRatio);
-        const i32 creature_join_value = Era::disposition(currHero, cell->monster_info.disposition);
+        const i32 creature_join_value = offer.disposition;
 
+        const bool mayJoin = Era::acceptsFollowers(currHero, false);
         TQuickCreatureWindow::TDisposition disposition;
         if (creature_join_value > force_modifier + diplomacy + like_modifier)
             disposition = TQuickCreatureWindow::Attack;
-        else if (creature_join_value <= diplomacy + like_modifier + 1 &&
-                 Era::freeJoin(currHero, cell->monster_info.disposition,
-                               type_point(cellx + map_origin.x, celly + map_origin.y, map_origin.z)))
+        else if (mayJoin && creature_join_value <= diplomacy + like_modifier + 1 &&
+                 offer.free)
             disposition = TQuickCreatureWindow::Join;
-        else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
+        else if (mayJoin && creature_join_value <= like_modifier + 2 * diplomacy + 1)
             disposition = TQuickCreatureWindow::JoinPrice;
-        else if (cell->monster_info.never_flee
+        else if (offer.neverFlee
                  || creature_join_value == force_modifier + diplomacy + like_modifier)
             disposition = TQuickCreatureWindow::Attack;
         else
             disposition = TQuickCreatureWindow::Flee;
 
-        i32 cost = akCreatureTypeTraits[id].cost[GOLD] * count;
+        i32 cost = saved ? Era::bandValue(band, true) : akCreatureTypeTraits[id].cost[GOLD] * count;
         infowin = new TQuickCreatureWindow(
             TQuickCreatureWindow::ViewAll, id, count, disposition, cost);
     } else {
         infowin = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, id,
-                                          count, TQuickCreatureWindow::Flee, 0);
+                                          count, TQuickCreatureWindow::Flee, 0,
+                                          Era::legionName(point));
     }
     infowin->x = limit(infowin->width / 2, cellx * ADV_TILE_SIZE,
                       SCREEN_WIDTH - infowin->width / 2 - 1)
@@ -6730,6 +6923,7 @@ void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
     advWindow->UpdateResourceDisplay(true, false);
     advWindow->DrawWindow(false);
     advWindow->HighlightLocators(false);
+    Era::markMapTowns(*advWindow, true, false);
     CompleteDraw(false);
     UpdateRadar(false, true, false, false, false);
 
@@ -6806,6 +7000,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
 // Center the map on the selected town and switch the ambient music.
 void advManager::SetTownContext(i32 townId, bool waitingPlayer, bool update)
 {
+    Era::straightenMap();
     DeactivateCurrHero(waitingPlayer);
 
     playerData* player = gpCurPlayer;
@@ -6820,12 +7015,9 @@ void advManager::SetTownContext(i32 townId, bool waitingPlayer, bool update)
 
     advWindow->SetElevationToggleImage(map_origin.z);
 
-    i32 found = 0;
-    i32 i;
-    for (i = 0; i < player->numTowns; i++) {
-        if (player->towns[i] == townId)
-            found = i;
-    }
+    i32 found = Era::locatorRow(player, true, townId);
+    if (found < 0)
+        found = 0;
 
     if (waitingPlayer || gpCurPlayer->IsLocalHuman()) {
         advWindow->UpdateTownLocators(found, true, false);
@@ -6857,6 +7049,7 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
     if (heroId == eHeroNone)
         return;
 
+    Era::straightenMap();
     DeactivateCurrTown(waitingPlayer);
     if (!waitingPlayer && draw_changes)
         HideRoute(0, 0, 1);
@@ -6909,7 +7102,7 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
             gpAdvManager->RedrawAdvScreen(false);
     }
 
-    i32 found = player->FindHero(heroId);
+    i32 found = Era::locatorRow(player, false, heroId);
     if (found == -1)
         found = 0;
 
@@ -7080,7 +7273,7 @@ void advManager::SetEnvironmentOrigin(type_point point, i32 reset)
                 soundArray[i].soundId = invalid_sound;
             }
             if (soundArray[i].soundId != invalid_sound
-                && (touchedSounds & (1 << soundArray[i].soundId))) {
+                && (touchedSounds & (1u << (soundArray[i].soundId & 31)))) {
                 gpSoundManager->ModifySample(
                     loopedSample[soundArray[i].soundId]->memSample.memHSample,
                     SAMPLE_MODIFY_RESTORE_VOLUME,
@@ -7090,21 +7283,28 @@ void advManager::SetEnvironmentOrigin(type_point point, i32 reset)
     }
 }
 
-const char* LoopingSampleNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
+const char* const LoopingSampleNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav",
+    "LOOPBEHD.wav", "LOOPMANS.wav", "LOOPBASI.wav", "REDTWRLO.wav", "BLCKTWRL.wav", "IVORTWLO.wav",
+    "LOOPCMTR.wav", "LOOPEXSH.wav", "LOOPPICK.wav",
+    "WRHSWOOD.wav", "WRHSMERC.wav", "WRHSOREM.wav", "WRHSSULF.wav", "WRHSCRST.wav", "WRHSGEMS.wav", "WRHSGOLD.wav" };
 
-void advManager::CheckLoadSample(e_looping_sound_id id_num)
+bool advManager::CheckLoadSample(i32 id_num)
 {
-    if (id_num <= invalid_sound || id_num >= max_environment_sounds)
-        return;
+    if (id_num <= invalid_sound || id_num >= i32(loopedSample.size()))
+        return false;
     if (!loopedSample[id_num]) {
+        const char* name = Era::loopSoundName(id_num);
+        if (!name)
+            return false;
         TrimLoopingSounds(DEFAULT_SOUND_CACHE_LIMIT);
-        loopedSample[id_num] = ResourceManager::GetSample(LoopingSampleNames[id_num]);
+        loopedSample[id_num] = ResourceManager::GetSample(name);
     }
+    return loopedSample[id_num] != NULL;
 }
 
 // Shore tiles take precedence over object sounds. Most sounds come
 // from the object's trigger. Special terrain and volcanoes are exceptions.
-e_looping_sound_id advManager::GetSoundId(i32 x, i32 y, i32 z)
+i32 advManager::GetSoundId(i32 x, i32 y, i32 z)
 {
     NewmapCell* thisCell = map->cell(x, y, z);
 
@@ -7113,6 +7313,9 @@ e_looping_sound_id advManager::GetSoundId(i32 x, i32 y, i32 z)
         return shore_sound;
 
     if (thisCell->is_trigger) {
+        i32 own;
+        if (Era::loopSound(thisCell, own))
+            return own;
         switch (thisCell->type) {
         case CREATURE_BANK:
             switch (thisCell->objectIndex) {
@@ -7227,8 +7430,11 @@ e_looping_sound_id advManager::GetSoundId(i32 x, i32 y, i32 z)
             return defense_tower_sound;
         case HILL_FORT:
             return hill_fort_sound;
-        case CREATURE_GENERATOR_1:
-            switch (gCreatureGenerator1Types[thisCell->objectIndex]) {
+        case CREATURE_GENERATOR_1: {
+            const TCreatureType* creatures = Era::dwellingCreatures(CREATURE_GENERATOR_1, thisCell->objectIndex);
+            if (!creatures)
+                return invalid_sound;
+            switch (creatures[0]) {
             case eCreatureBasilisk: return basilisk_generator_sound;
             case eCreatureYoungBehemoth: return behemoth_generator_sound;
             case eCreatureBeholder: return beholder_generator_sound;
@@ -7290,6 +7496,7 @@ e_looping_sound_id advManager::GetSoundId(i32 x, i32 y, i32 z)
             case eCreatureSwordsman: return swordsman_generator_sound;
             default: return swordsman_generator_sound;
             }
+        }
         case CREATURE_GENERATOR_4:
             if (thisCell->objectIndex == CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX)
                 return elemental_conflux_sound;
@@ -7319,8 +7526,10 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
 {
     if (x < 0 || y < 0 || z < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT)
         return;
+    if (InBattleMusic() || Era::mapSoundsOff())
+        return;
 
-    e_looping_sound_id soundId = GetSoundId(x, y, z);
+    const i32 soundId = GetSoundId(x, y, z);
     if (soundId == invalid_sound)
         return;
 
@@ -7331,7 +7540,7 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
         if (soundArray[i].soundId == soundId) {
             if (soundArray[i].priority > soundPriority) {
                 soundArray[i].priority = soundPriority;
-                touchedSounds |= 1 << soundArray[i].soundId;
+                touchedSounds |= 1u << (soundArray[i].soundId & 31);
             }
             return;
         }
@@ -7356,14 +7565,18 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
         soundArray[iWorstPriorityPos].soundId = soundId;
         soundArray[iWorstPriorityPos].priority = soundPriority;
 
-        CheckLoadSample(soundId);
+        if (!CheckLoadSample(soundId)) {
+            soundArray[iWorstPriorityPos].soundId = invalid_sound;
+            soundArray[iWorstPriorityPos].priority = SOUND_PRIORITY_UNSET;
+            return;
+        }
 
         loopedSample[soundId]->memSample.memVolume =
             g_soundVolumes[soundPriority];
         loopedSample[soundId]->memSample.memLooping = MILES_LOOP_FOREVER;
         loopedSample[soundId]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(loopedSample[soundId]);
-        touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
+        touchedSounds ^= 1u << (soundArray[iWorstPriorityPos].soundId & 31);
     }
 }
 
@@ -7375,13 +7588,16 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
 
     if (!gpCurPlayer->IsLocalHuman())
         return;
+    // 0x418D8D, 0x418E1D and 0x419153. ERA honors the button flag
+    // when clearing the route too, including a failed path search.
+    const i32 dimButton = !Era::plugins() || bChangeButton;
     if (gpCurPlayer->currHero == eHeroNone) {
-        HideRoute(bUpdateScreen, 0, 1);
+        HideRoute(bUpdateScreen, 0, dimButton);
         return;
     }
     hero* curr = gpGame->GetCurrHero();
     if (curr->targetX == NO_HERO_TARGET) {
-        HideRoute(bUpdateScreen, 1, 1);
+        HideRoute(bUpdateScreen, 1, dimButton);
         return;
     }
 
@@ -7413,6 +7629,10 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
                 RouteArrayPtr = GetRouteArrayPtr(point.x, point.y, point.z);
                 // Skip a destination and the left, straight and right arrows.
                 *RouteArrayPtr += 1 + 3 * MAP_DIRECTION_COUNT;
+                // The Game Enhancement Mod has other arrows from the third day on (0x4190D9).
+                if (Era::plugins() && testMobility + curr->maxMobility < 0
+                    && arrowTileset->GetNumFrames(0) >= 3 * (1 + 3 * MAP_DIRECTION_COUNT))
+                    *RouteArrayPtr += 1 + 3 * MAP_DIRECTION_COUNT;
             } else {
                 bMoveAvail = 1;
             }
@@ -7425,7 +7645,7 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         }
     } else
-        HideRoute(bUpdateScreen, 1, 1);
+        HideRoute(bUpdateScreen, 1, dimButton);
     if (bUpdateScreen) {
         CompleteDraw(false);
         UpdateScreen();
@@ -7819,27 +8039,27 @@ void advManager::TrimLoopingSounds(i32 iMaxSoundsAllowed)
     if (MAP_WIDTH != MAP_DIMENSION_EXTRA_LARGE)
         ++iMaxSoundsAllowed;
 
-    if (iMaxSoundsAllowed >= max_environment_sounds)
+    const i32 count = i32(loopedSample.size());
+    if (iMaxSoundsAllowed >= count)
         return;
 
-    i8 bSaveSounds[max_environment_sounds];
+    std::vector<i8> bSaveSounds(count, 0);
     i32 i;
     i32 iSoundsFound = 0;
-    memset(bSaveSounds, 0, sizeof(bSaveSounds));
 
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; ++i) {
         if (soundArray[i].soundId >= 0
-            && soundArray[i].soundId < max_environment_sounds)
+            && soundArray[i].soundId < count)
             ++bSaveSounds[soundArray[i].soundId];
     }
 
-    for (i = 0; i < max_environment_sounds; ++i) {
+    for (i = 0; i < count; ++i) {
         if (bSaveSounds[i])
             ++iSoundsFound;
     }
 
     if (iSoundsFound < iMaxSoundsAllowed) {
-        for (i = 0; i < max_environment_sounds; ++i) {
+        for (i = 0; i < count; ++i) {
             if (!bSaveSounds[i] && loopedSample[i]) {
                 ++bSaveSounds[i];
                 ++iSoundsFound;
@@ -7849,7 +8069,7 @@ void advManager::TrimLoopingSounds(i32 iMaxSoundsAllowed)
         }
     }
 
-    for (i = 0; i < max_environment_sounds; ++i) {
+    for (i = 0; i < count; ++i) {
         if (loopedSample[i] && !bSaveSounds[i]) {
             ResourceManager::Dispose(loopedSample[i]);
             loopedSample[i] = NULL;
@@ -8020,7 +8240,11 @@ void ComputeAdvNetControl()
 
 i32 MapExtraPosAndAdjacentsSet(i32 x, i32 y, i32 z, u8 bit)
 {
-    if (GetMapExtra(x, y, z) & bit)
+    // HE:P can teleport a hero from off the map. A step at the edge can
+    // also have a visible neighbor even when the center lies outside.
+    if (z < 0 || z >= gpGame->GetNumMapLevels())
+        return 0;
+    if (x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT && (GetMapExtra(x, y, z) & bit))
         return 1;
 
     for (i32 x2 = x - 1; x2 <= x + 1; ++x2) {
@@ -8140,7 +8364,9 @@ bool advManager::DoSystemOptions()
     bool bSaveMobile = bCurHeroMobile;
     DemobilizeCurrHero();
 
-    {
+    if (Era::plugins()) {
+        gpWindowManager->dialogReturn = Era::systemOptions(Era::FromMap);
+    } else {
         TSystemOptionsWindow system_options_window;
         system_options_window.DoModal();
     }

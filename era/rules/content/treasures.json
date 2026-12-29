@@ -1,0 +1,59 @@
+{
+  "backpack": {
+    "description": "Income artifacts pay from the backpack. Boots and gloves help on land, the Captain's Hat and Necklace at sea. The Admiral's Hat covers both sea bonuses.",
+    "builtin": true,
+    "bindings": [
+      {"name": "boots_and_necklace", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "beelzebub": {
+    "description": "Combine the four infernal pieces into the Buckler of Beelzebub. It improves every primary skill and grants Dimension Door and attacks without retaliation.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "primary_skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "enhanced_artifacts": {
+    "description": "Pendants and orbs protect armies. Diplomacy regalia improve negotiations. Undead relics and forest armor train troops weekly. The complete forest set attracts reinforcements.",
+    "builtin": true,
+    "bindings": [
+      {
+        "rule": "treasures.forest",
+        "at": [{
+          "on": "service", "worn": "centaurAxe",
+          "allow": {"recruit": ["centaurCaptain", "battleDwarf", "dendroidSoldier", "warUnicorn"]}
+        }]
+      },
+      {"rule": "treasures_rates.life", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"name": "pendant_of_death", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"name": "opening_spells", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "artifact_boost": {
+    "description": "Equipment grants weekly recruits, training, spells, experience and gold. Trade worn artifacts for lasting benefits or buildings. Right-click a recruiting item to pause its gift.",
+    "builtin": true,
+    "bindings": [
+      {
+        "rule": "treasures.recall",
+        "at": [{"on": "service", "worn": "pendantOfTotalRecall", "allow": {"advance": ["experience"]}}]
+      },
+      {
+        "rule": "treasures.dispassion",
+        "at": [{"on": "service", "worn": "pendantOfDispassion", "allow": {"advance": ["knowledge"]}}]
+      },
+      {"rule": "treasures_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "treasures_rates.limit", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]},
+      {"name": "gold_per_soldier", "term": {"op": "add", "n": 15}, "at": [{"on": "attribute", "stat": "reward"}]},
+      {"name": "boots_of_polarity", "term": {"op": "add", "n": 1700}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "hourglass": {
+    "description": "Summon Asmodeus to lead your attack. Each battle costs one permanent Spell Power. If you cannot pay, lose the Hourglass and face three Devils. Defeat forfeits your army.",
+    "builtin": true,
+    "bindings": [
+      {"name": "market_value", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "replacement_imps", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  }
+}

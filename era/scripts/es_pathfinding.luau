@@ -1,9 +1,9 @@
 --!strict
+--@option 739
 -- ERA Scripts 739. Ground first, then water, rock and three road materials.
 local api = require("./api")
 local skill = require("./ids").skill
-local text = require("./english").es739
-local descriptions = { text.desc1, text.desc2, text.desc3 }
+local say = require("./text_es739").say
 local step = { 10, 20, 5, 20, 25, 15, 5, 10 }
 local fixed = { 100, 0, 80, 65, 50 }
 
@@ -16,7 +16,11 @@ end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.kind == "skill" and e.id == skill.pathfinding and e.rank > 0 then
-        r.text = descriptions[e.rank]
+        r.text = say("es.739.desc" .. e.rank)
+        -- WoG 209 keeps its line, a break apart (lines 28 to 33).
+        if api.profile.wog_pathfinding ~= nil then
+            r.text ..= "\n" .. say(tostring(175111 + e.rank))
+        end
     end
 end
 

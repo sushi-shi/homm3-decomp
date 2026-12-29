@@ -117,7 +117,13 @@ enum Image {
     Media,
 }
 
-fn image(path: &Path, kind: Image) -> io::Result<Option<u32>> {
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
+struct Interface {
+    version: u8,
+    schema: u32,
+}
+
+fn image(path: &Path, kind: Image) -> io::Result<Option<Interface>> {
     let mut file = File::open(path)?;
     let mut header = [0; 64];
     file.read_exact(&mut header)?;
@@ -161,7 +167,16 @@ fn image(path: &Path, kind: Image) -> io::Result<Option<u32>> {
         .and_then(|n| std::str::from_utf8(&value[..n]).ok())
         .and_then(|s| s.parse().ok())
         .ok_or_else(|| io::Error::other("invalid script API identifier"))?;
-    Ok(Some(id))
+    const OPEN_RULES: &[u8] = b"EraOpenRulesV2\0";
+    let version = if bytes.windows(OPEN_RULES.len()).any(|w| w == OPEN_RULES) {
+        2
+    } else {
+        1
+    };
+    Ok(Some(Interface {
+        version,
+        schema: id,
+    }))
 }
 
 fn inspect_build(dir: &Directory, report: &mut Report) {
@@ -179,8 +194,8 @@ fn inspect_build(dir: &Directory, report: &mut Report) {
         }
     }
     if let [game, runtime] = ids.as_slice() {
-        let header_matches = |id| {
-            let header = format!("ERA-LUAU-1 {id}\n");
+        let header_matches = |Interface { version, schema }| {
+            let header = format!("ERA-LUAU-{version} {schema}\n");
             let mut bytes = vec![0; header.len()];
             File::open(&report.pack)
                 .and_then(|mut file| file.read_exact(&mut bytes))
@@ -206,13 +221,42 @@ const DATA: [&str; 8] = [
 ];
 const MEDIA: [&str; 4] = ["binkw32.dll", "smackw32.dll", "mss32.dll", "IFC20.dll"];
 
+// OpenModPictures looks for the ZIP directory in the last 64 KiB plus
+// the end record. A partial download can still have a valid local header.
+fn picture_index(mut file: File) -> io::Result<()> {
+    let len = file.metadata()?.len();
+    let tail = len.min(22 + u64::from(u16::MAX));
+    let mut bytes = vec![0; tail as usize];
+    file.seek(SeekFrom::Start(len - tail))?;
+    file.read_exact(&mut bytes)?;
+    let end = bytes
+        .windows(22)
+        .rposition(|row| row.starts_with(b"PK\x05\x06"))
+        .ok_or_else(|| io::Error::other("missing ZIP directory"))?;
+    let size = u32::from_le_bytes(bytes[end + 12..end + 16].try_into().unwrap());
+    let start = u32::from_le_bytes(bytes[end + 16..end + 20].try_into().unwrap());
+    if size < 46 || u64::from(start) + u64::from(size) > len - tail + end as u64 {
+        return Err(io::Error::other("empty or incomplete ZIP directory"));
+    }
+    file.seek(SeekFrom::Start(u64::from(start)))?;
+    let mut row = [0; 4];
+    file.read_exact(&mut row)?;
+    if &row != b"PK\x01\x02" {
+        return Err(io::Error::other("invalid ZIP directory"));
+    }
+    Ok(())
+}
+
 // The reader in the game immediately uses count to allocate and read the
 // directory. Check only the index header and length, never the artwork.
 fn archive(path: &Path) -> io::Result<()> {
     let mut file = File::open(path)?;
+    let ext = path.extension().unwrap_or_default().to_ascii_lowercase();
+    if ext == "zip" {
+        return picture_index(file);
+    }
     let mut header = [0; 12];
     file.read_exact(&mut header)?;
-    let ext = path.extension().unwrap_or_default().to_ascii_lowercase();
     let (start, width, n) = match ext.to_str() {
         Some("snd") => (4, 48, 0),
         Some("vid") => (4, 44, 0),
@@ -266,39 +310,44 @@ fn inspect_assets(
 ) {
     let data = complete.and_then(|dir| inspect_complete(dir, report));
     let mods = [complete, resources].map(|root| root.and_then(|dir| dir.child("Mods")));
-    for (asset, package) in [
-        (Asset::Wog, "WoG"),
-        (Asset::EraScripts, "ERA Scripts"),
-        (Asset::GemHota, "Game Enhancement Mod"),
-    ] {
-        let name = asset.title();
-        let local = data.as_ref().map(|dir| dir.file(name));
-        let packages = mods
-            .iter()
-            .flatten()
-            .filter_map(|dir| Some(dir.child(package)?.child("Data")?.file(name)));
-        for file in local
-            .into_iter()
-            .chain(packages)
-            .filter(|file| file.is_file())
-        {
-            match archive(&file) {
-                Ok(()) => {
-                    report.installed.push(asset);
-                    break;
+    for asset in Asset::ALL {
+        let (package, names) = asset.archives();
+        'archives: for &name in names {
+            // OpenMods only looks in Mods/<name>/Data for ZIP pictures.
+            // PAC archives can also be installed in Complete's Data folder.
+            let local = data
+                .as_ref()
+                .filter(|_| !name.ends_with(".zip"))
+                .map(|dir| dir.file(name));
+            let packages = mods
+                .iter()
+                .flatten()
+                .filter_map(|dir| Some(dir.child(package)?.child("Data")?.file(name)));
+            for file in local
+                .into_iter()
+                .chain(packages)
+                .filter(|file| file.is_file())
+            {
+                match archive(&file) {
+                    Ok(()) => {
+                        report.installed.push(asset);
+                        break 'archives;
+                    }
+                    Err(e) => report
+                        .warnings
+                        .push(format!("Cannot read {} ({e}).", file.display())),
                 }
-                Err(e) => report
-                    .warnings
-                    .push(format!("Cannot read {} ({e}).", file.display())),
             }
         }
     }
     let Some(data) = data else { return };
-    if "WUECBF".chars().any(|id| {
-        ["S", "L"]
-            .iter()
-            .all(|size| data.file(&format!("Tarnum{id}{size}.pcx")).is_file())
-    }) {
+    if !report.installed.contains(&Asset::Chronicles)
+        && "WUECBF".chars().any(|id| {
+            ["S", "L"]
+                .iter()
+                .all(|size| data.file(&format!("Tarnum{id}{size}.pcx")).is_file())
+        })
+    {
         report.installed.push(Asset::Chronicles);
     }
 }
@@ -365,8 +414,12 @@ fn plan(storage: &Storage, settings: &Settings) -> Result<(Report, Command), Rep
             // for a vanilla game. Only the child gets the mapped drive.
             launch
                 .current_dir(assets.path)
-                .env_remove("H3ERA_RESOURCES");
-            if !settings.current().entries.is_empty()
+                .env_remove("H3ERA_RESOURCES")
+                .env_remove("H3ERA_WIDE_BATTLES");
+            if settings.wide_battles() {
+                launch.env("H3ERA_WIDE_BATTLES", "1");
+            }
+            if settings.current().is_era()
                 && let Some((_, windows)) = resources
             {
                 launch.env("H3ERA_RESOURCES", windows);
@@ -395,7 +448,7 @@ fn prepare_command(
 ) -> Result<Command, String> {
     let (report, mut launch) = plan(storage, settings).map_err(|r| r.problems.join("\n"))?;
     let profile = settings.current();
-    if !profile.entries.is_empty()
+    if profile.is_era()
         && let Some(error) = report.resource_error
     {
         return Err(error);

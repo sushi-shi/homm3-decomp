@@ -1,0 +1,11 @@
+# The same optional notes accompany the released WoG files on both
+# sides. A full relative path wins over the first matching bare name.
+# Two additional hotkeys have context NONE and 0. Check their placement
+# on the mod's page and in the Everywhere and Other lists.
+map towns
+released
+pictures windows
+
+case map start
+inown key:4
+inwindow key:F+ctrl 300,450 57,137 650,49 57,137 57,373 key:F1

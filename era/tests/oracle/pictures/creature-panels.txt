@@ -1,0 +1,44 @@
+# The larger window of a creature and the panel beside the battlefield
+# (Interface_EnhancedCreatureInformation.era), and the health bars: stacks with experience, with a
+# banner, with spells on them and with losses. Hero 0 stands at the left, on hexes 18 to 154.
+map field
+launcher WoG
+pictures windows
+
+case experience and a banner
+setup erm HE0:C0/0/13/7 C0/1/131/12 C0/2/150/3 C0/3/2/100
+setup erm EX0/0:E90000
+setup erm EX0/1:E20000
+setup erm EX0/1:R1/156/3/1
+setup erm EX0/2:E50000
+setup erm EX0/2:R1/156/8/1
+setup erm EX0/3:E500
+setup erm HE1:O0
+meet 0 1 13+right 14+right 15+right 16+right 13 13
+
+# Angelic Alliance casts Prayer, the Armor of the Damned Slow, Curse, Weakness and Misfortune.
+case spells on both sides, right button
+setup erm HE0:C0/0/13/20 C0/1/2/60
+setup erm HE0:A1/129/3
+setup erm HE0:A1/132/5
+inbattle 35+right 86+right 49+right 151+right
+battle 0 400 2 200
+
+case stacks after losses
+setup erm HE0:C0/0/132/3 C0/1/0/300
+inbattle 35+right 35 35+right 49+right 151+right
+battle 0 400 2 200
+
+case creatures on two hexes and the Commander
+setup erm HE0:C0/0/10/20 C0/1/4/9
+setup erm CO0:X0/60000
+inbattle 35+right 86+right 88+right 120+right
+battle 10 20 26 5
+
+# The army selection frames on the hero screen only draw while selected.
+# Click the actual portraits through the mouse queue, at the center of each
+# 58 x 64 slot (window at 64,7 and first portrait at 15,485).
+case ability labels on the hero screen
+setup erm HE0:C0/0/0/20 C0/1/12/5 C0/2/139/30
+inown 108,524+right 174,524+right 240,524+right
+heroscreen 0

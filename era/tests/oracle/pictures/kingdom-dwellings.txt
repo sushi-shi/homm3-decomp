@@ -1,0 +1,12 @@
+# The first owned dwelling is icon 40 in the Kingdom Overview.
+# The same frame has a dwelling name and a different creature name.
+map field
+pictures windows
+place 17/95
+setup erm UN:S36/36/0/0/100
+
+case an owned Santa Gremlin dwelling in the overview
+answer no
+visit 17/95
+inown 40+hover
+button 3

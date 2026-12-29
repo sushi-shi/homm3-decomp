@@ -1,5 +1,6 @@
 --!strict
 --@library
+local api = require("./api")
 -- The shipped 2.306 defaults and stack-count presets. Additional rules can
 -- use the typed slot API in mix_api and adjust the result of onMixSeed.
 export type Spread = "none" | "first" | "near" | "far" | "even" | "random"
@@ -16,7 +17,6 @@ local presets = {
     {30,25,20,15,5,3,2},
     {10,15,20,20,15,10,10},
     {2,3,5,15,20,25,30},
-    {10,15,20,20,15,10,10},
 }
 local faction: {[number]:number} = {
     [116]=2,[117]=2,[132]=2,[133]=8,[134]=1,[135]=7,[136]=2,[137]=1,[138]=0,
@@ -29,6 +29,9 @@ local allies = {[0]={1}, [1]={0}, [2]={8}, [3]={4,5}, [4]={3,5}, [5]={3,4},
     [6]={7}, [7]={6}, [8]={2}}
 local rules: {[number]:Rule} = {}
 local spread: {[Spread]:number} = {none=0,first=1,near=2,far=3,even=4,random=5}
-return table.freeze({positions=positions, presets=presets, faction=faction, allies=allies,
-    rules=rules, spread=spread, minimum=2, maximum=4, formation=4, allied=true, byFaction=true,
-    moveNeutrals=true, low=-1, high=1, scale=100, mapScale=100, aggression=0, relentless=false})
+-- Window 47 of the Difficulty Mod can take the place of these.
+local defaults: api.MixRules = table.freeze({chosen=false, enabled=true, preset=4, minimum=2, maximum=4, spread=4,
+    mapScale=100, scale=100, aggression=0, relentless=false, byFaction=true, allied=true, low=-1, high=1,
+    exact=false, regular=false, move=true})
+return table.freeze({defaults=defaults, positions=positions, presets=presets, faction=faction, allies=allies,
+    rules=rules, spread=spread})

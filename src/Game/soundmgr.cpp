@@ -6,6 +6,7 @@
 #include "platform.h"
 
 #include "soundmgr.h"
+#include "era.h"
 
 #include "advmgr.h"
 #include "cmbtmgr.h"
@@ -14,6 +15,7 @@
 #include "misc.h"
 #include "resourcemanager.h"
 #include "sample.h"
+#include "expansion.h"
 #include "smackmgr.h"
 #include "terrain.h"
 
@@ -67,18 +69,41 @@ MP3ResumePosition g_savedMp3ResumePositions[50];
 PCMWAVEFORMAT g_driverFormat;
 
 const i32 g_musicFadeSteps = 10;
+bool g_menuMusic;
 
 // Close gives the sample workers up to one second to finish.
 i32 g_sampleWorkerCount = 0;
 i32 g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
 char currentStream[260] = {0};
 char waitingStream[260] = {0};
+static i32 s_musicRequest;      // counts the tracks asked for, so that a late stop spares a new one
+static bool s_battle;           // from combatManager::Open to the end of Close
+static char s_battleMusic[100];
+static char s_resultMusic[100];
+static char s_mapMusic[260];
+static i32 s_mapLoop;
 i32 g_mp3ResumePositionCount = 0;
+static SAMPLE2 s_opening;
+static char s_openingMusic[100];
+static u32 s_openingEnd;
+
+// 0x59A4B0 and 0x59AF00 leave a track alone that waits for the sound of an opening battle.
+static void stopOpening()
+{
+    if (!s_openingMusic[0])
+        return;
+    s_openingMusic[0] = 0;
+    ClearMemSample(s_opening);
+}
 
 void soundManager::SetMusicVolume()
 {
     if (gbNoSound)
         return;
+    if (s_openingMusic[0] && gConfig.musicOn) {
+        PollMusicAfter();
+        return;
+    }
 
     i32 vol = ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
 
@@ -90,11 +115,14 @@ void soundManager::SetMusicVolume()
                 AIL_set_stream_volume(MP3stream, vol);
             else
                 ResumeStream();
+        } else if (g_menuMusic) {
+            // "game bug fixes extended.dll" (0x5998E2).
+            StartMP3("MainMenu", 0, false);
         } else if (gpCombatManager->status) {
             char tempName[100];
 
             sprintf(tempName, "combat%02d",
-                    SRandom(1, 4));
+                    CombatTrackRandom(1, 4));
             gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
@@ -520,6 +548,8 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     }
 
     handle = m_sampleHandles[slot];
+    if (handle == s_opening.playSample)
+        s_opening.playSample = NULL;
     iLastVolume[slot] = static_cast<i16>(memSample->memVolume);
     AIL_init_sample(handle);
     AIL_set_sample_file(handle, memSample->m_data, 0);
@@ -581,6 +611,112 @@ void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait)
         }
     }
     ClearMemSample(sample2);
+}
+
+void StartMusicAfter(SAMPLE2 sample2, const char* music, i32 iMilliWait)
+{
+    strcpy(s_battleMusic, music);
+    s_opening = sample2;
+    s_openingEnd = GameTime::Get() + iMilliWait;
+    strcpy(s_openingMusic, music);
+    PollMusicAfter();
+}
+
+void PollMusicAfter()
+{
+    if (!s_openingMusic[0] || (s_opening.playSample
+            && gpSoundManager->DigitalReport(s_opening.playSample, soundManager::SAMPLE_INFO_PLAYING)
+            && !GameTime::IsPast(s_openingEnd)))
+        return;
+    ClearMemSample(s_opening);
+    s_opening = NULL_SAMPLE2;
+    // Without music the track waits until somebody turns the volume up.
+    if (!gConfig.musicOn)
+        return;
+    char music[100];
+    strcpy(music, s_openingMusic);
+    s_openingMusic[0] = 0;
+    gpSoundManager->StartMP3(music, MILES_LOOP_FOREVER, false);
+}
+
+bool InBattleMusic()
+{
+    return s_battle;
+}
+
+static void silenceMap()
+{
+    if (gbNoSound || !gpAdvManager)
+        return;
+    const i32 sounds = gpSoundManager->m_playSounds;
+    gpSoundManager->m_playSounds = 1;
+    gpAdvManager->SetEnvironmentOrigin(type_point(-1, 0, 0), 1);
+    gpSoundManager->m_playSounds = sounds;
+}
+
+// 0x462600 in front of combatManager::Open.
+void BeginBattleMusic()
+{
+    const bool again = s_battle;
+    s_battle = true;
+    stopOpening();
+    if (!again) {
+        EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+        strcpy(s_mapMusic, currentMusic());
+        s_mapLoop = waitingStream[0] ? waitingLoop : currentLoop;
+        LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+        s_battleMusic[0] = 0;
+    }
+    silenceMap();
+    EndResultMusic();
+}
+
+// 0x477235 and 0x4772E4 in combatManager::DoVictory.
+void StartResultMusic(const char* music)
+{
+    gpSoundManager->StartMP3(music, MILES_PLAY_ONCE);
+    strcpy(s_resultMusic, music);
+}
+
+static void cutMusic()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    gpSoundManager->ThreadStopMP3();
+    currentStream[0] = 0;
+    waitingStream[0] = 0;
+    ++s_musicRequest;
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+}
+
+// 0x47724F and 0x4772FE, when the window with the result has been answered.
+void EndResultMusic()
+{
+    if (!gbNoSound && s_resultMusic[0] && !strcmp(currentMusic(), s_resultMusic))
+        cutMusic();
+    s_resultMusic[0] = 0;
+}
+
+// The battle's place in the table of managers (0x63D3EC): in front of its Close and behind it.
+void CloseBattleMusic()
+{
+    stopOpening();
+    EndResultMusic();
+}
+
+void EndBattleMusic()
+{
+    s_battle = false;
+    if (gbNoSound)
+        return;
+    const bool own = s_battleMusic[0] && !strcmp(currentMusic(), s_battleMusic);
+    if (s_mapMusic[0] && (own || !currentMusic()[0]))
+        gpSoundManager->StartMP3(s_mapMusic, s_mapLoop, false);
+    else if (own)
+        cutMusic();
+    s_mapMusic[0] = 0;
+    s_battleMusic[0] = 0;
 }
 
 // Worker entry point for launch_sample.
@@ -651,9 +787,16 @@ void soundManager::service_sounds()
     LeaveCriticalSection(&section_sound_call);
 }
 
-void __cdecl ProcessMP3Stop(void* nothing)
+void __cdecl ProcessMP3Stop(void* request)
 {
-    gpSoundManager->ThreadStopMP3();
+    if (!Era::plugins()) {
+        gpSoundManager->ThreadStopMP3();
+    } else {
+        EnterCriticalSection(&gpSoundManager->section_MP3_change);
+        if (reinterpret_cast<i32>(request) == s_musicRequest)
+            gpSoundManager->ThreadStopMP3();
+        LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+    }
     _endthread();
 }
 
@@ -711,6 +854,23 @@ void __cdecl ThreadResumeStream(void* nothing)
     _endthread();
 }
 
+const char* currentMusic()
+{
+    return waitingStream[0] ? waitingStream : currentStream;
+}
+
+bool findModMusic(const char* file, std::string& path)
+{
+    const std::string relative = std::string("Mods\\ERA Scripts\\") + file;
+    path = relative;
+    if (GetFileAttributesA(path.c_str()) != 0xffffffff)
+        return true;
+    if (!ResourceManager::ExpansionDirectory())
+        return false;
+    path = std::string(ResourceManager::ExpansionDirectory()) + "\\" + relative;
+    return GetFileAttributesA(path.c_str()) != 0xffffffff;
+}
+
 // A request can change while the previous track fades. Recheck the
 // pending name before taking it. A loop count of zero means play forever.
 //
@@ -756,6 +916,9 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
         gpSoundManager->MP3Playing = 1;
         EnterCriticalSection(&gpSoundManager->section_sound_call);
         MP3stream = AIL_open_stream(gpSoundManager->ds, temp, 0);
+        std::string path;
+        if (!MP3stream && findModMusic(temp, path))
+            MP3stream = AIL_open_stream(gpSoundManager->ds, const_cast<char*>(path.c_str()), 0);
         if (MP3stream && !bInShutDown && gbForegroundApp) {
             AIL_set_stream_volume(
                 MP3stream, currentLoop ? volume : 0);
@@ -772,7 +935,7 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
             if (!currentLoop) {
                 float currentVolume = 0.0f;
                 for (i32 step = 1; step < g_musicFadeSteps; ++step) {
-                    if (bInShutDown)
+                    if (bInShutDown || s_battle)
                         break;
                     currentVolume += static_cast<float>(volume)
                                    / static_cast<float>(g_musicFadeSteps);
@@ -795,10 +958,13 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
 // Queue the same track with its original loop count.
 void soundManager::ResumeStream()
 {
+    if (s_openingMusic[0])
+        return;
     EnterCriticalSection(&section_MP3_name_change);
     if (currentStream[0] != 0 && !bInShutDown) {
         strcpy(waitingStream, currentStream);
         waitingLoop = currentLoop;
+        ++s_musicRequest;
         LeaveCriticalSection(&section_MP3_name_change);
         EnterCriticalSection(&section_sound_call);
         AIL_serve();
@@ -837,6 +1003,7 @@ void SaveMP3Position()
 
 void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSamples)
 {
+    stopOpening();
     if (gbNoSound)
         return;
     if (!ds)
@@ -865,6 +1032,7 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
         } else {
             strcpy(waitingStream, filename);
             waitingLoop = loopCount;
+            ++s_musicRequest;
             LeaveCriticalSection(&section_MP3_name_change);
             if (bStopSamples)
                 StopAllSamples(KEEP_MUSIC);
@@ -891,8 +1059,10 @@ void soundManager::StopMP3()
     if (MP3stream && AIL_stream_status(MP3stream) == SMP_PLAYING) {
         AIL_serve();
         Sleep(5);
-        if (!bInShutDown)
-            _beginthread(ProcessMP3Stop, 0, NULL);
+        if (s_battle)
+            ThreadStopMP3();
+        else if (!bInShutDown)
+            _beginthread(ProcessMP3Stop, 0, reinterpret_cast<void*>(s_musicRequest));
     }
     LeaveCriticalSection(&section_sound_call);
     LeaveCriticalSection(&section_MP3_change);
@@ -910,7 +1080,7 @@ void soundManager::ThreadStopMP3()
         if (originalVolume != 0.0f) {
             float currentVolume = originalVolume;
             for (i32 step = 1; step < g_musicFadeSteps; ++step) {
-                if (bInShutDown)
+                if (bInShutDown || s_battle)
                     break;
                 currentVolume -= originalVolume / static_cast<float>(g_musicFadeSteps);
                 AIL_set_stream_volume(

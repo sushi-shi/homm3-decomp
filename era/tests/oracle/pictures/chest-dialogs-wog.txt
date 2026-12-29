@@ -1,0 +1,12 @@
+# WoG preset, same stones as more-objects-wog. Show the real dialogs so
+# the native dialog plugin releases the previous skill picture.
+map field
+preset wog
+pictures windows
+place 101/7 101/8 101/9 101/10
+
+case the four permanent commander bonuses
+visit 101/7
+visit 101/8
+visit 101/9
+visit 101/10

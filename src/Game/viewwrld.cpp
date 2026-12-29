@@ -1,3 +1,7 @@
+#include "era.h"
+#include "era_landmarks.h"
+#include "era_maps.h"
+#include "era_sites.h"
 #include "objnames.h"
 #include "includes.h"
 
@@ -430,7 +434,7 @@ void advManager::VWDrawSymbols(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
             break;
         case HERO:
         case RANDOM_HERO:
-            if (iVWHeroes || explored)
+            if ((iVWHeroes || explored) && !Era::hiddenVisitor(thisCell,giCurWatchPlayer))
                 VWDrawSprite(csVWIcons, thisCell, VW_SYMBOL_HERO,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
             break;
@@ -446,14 +450,26 @@ void advManager::VWDrawSymbols(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         case RANDOM_RESOURCE:
         case RESOURCE:
             if (iVWResources || explored)
+                // Mithril has no symbol of its own and shows the one of gold.
                 VWDrawSprite(csVWIcons, thisCell,
-                             thisCell->objectIndex + VW_SYMBOL_RESOURCE,
+                             (Era::isMithrilPile(thisCell) ? GOLD : thisCell->objectIndex)
+                                 + VW_SYMBOL_RESOURCE,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
             break;
         case RANDOM_TOWN:
         case TOWN:
             if (iVWTowns || explored)
                 VWDrawSprite(csVWIcons, thisCell, VW_SYMBOL_TOWN,
+                             baseX, baseY + ADVENTURE_SCREEN_Y, z);
+            break;
+        case LITH_ONEWAY_ENTRANCE:
+        case LITH_ONEWAY_EXIT:
+        case LITH_TWOWAY:
+        case UNDERGROUND_GATE:
+            // The icons are in the game's files, but only ERA shows them.
+            if (Era::plugins() && explored)
+                VWDrawSprite(csVWIcons, thisCell,
+                             thisCell->type == UNDERGROUND_GATE ? VW_SYMBOL_GATE : VW_SYMBOL_TELEPORTER,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
             break;
         default:
@@ -516,15 +532,17 @@ void advManager::VWDrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
                                CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
                         && !objType->IsUnderlay) {
                         drewSomething = 1;
-                        if (hasFlag(objType->Type)) {
-                            CObject& object =
-                                map->Objects[objCell->ObjectIndex];
-                            i32 triggerX;
-                            i32 triggerY;
-                            object.FindTrigger(triggerX, triggerY);
-                            NewmapCell* triggerCell =
-                                GetCell(type_point(triggerX, triggerY, z));
-                            i32 owner = GetFlaggedObjectOwner(triggerCell);
+                        i32 owner = NO_PLAYER;
+                        const bool site = Era::worldSiteFlag(objType->Type, objCell->ObjectIndex, explored != 0, owner);
+                        if (site || hasFlag(objType->Type)) {
+                            if (!site) {
+                                CObject& object = map->Objects[objCell->ObjectIndex];
+                                i32 triggerX;
+                                i32 triggerY;
+                                object.FindTrigger(triggerX, triggerY);
+                                NewmapCell* triggerCell = GetCell(type_point(triggerX, triggerY, z));
+                                owner = GetFlaggedObjectOwner(triggerCell);
+                            }
 
                             SprPtr->DrawAdvObjWithFlag(
                                 (map->Objects[objCell->ObjectIndex]
@@ -1251,9 +1269,12 @@ TViewWorldWindow::TViewWorldWindow()
     // Surface button can stay visible on a map without an underground. A
     // click on it brings up the Underground button, and that one draws a
     // level that does not exist.
-    if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
+    // WoG starts with the surface controls. On a two-level map, init
+    // selects the actual layer once the adventure map center is known.
+    const i32 level = Era::plugins() ? 0 : origin.z;
+    if (level == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
-    if (origin.z == 0)
+    if (level == 0)
         m_surfaceButton->hide();
 }
 
@@ -1335,6 +1356,22 @@ void advManager::ViewWorld(i32 iWhatToDraw, TSkillMastery level)
             break;
         }
         break;
+    }
+
+    if (Era::plugins()) {
+        if (iWhatToDraw == eSpellViewEarth || iWhatToDraw == eSpellViewAir)
+            Era::rememberSight(giCurPlayer, iWhatToDraw == eSpellViewAir, level);
+        else if (iWhatToDraw <= 0) {
+            // The spells of today work in the ordinary view too.
+            const i32 earth = Era::worldSight(giCurPlayer, false);
+            const i32 air = Era::worldSight(giCurPlayer, true);
+            iVWResources = earth > 0;
+            iVWMines = earth > eMasteryAdvanced;
+            iVWTerrains = earth > eMasteryExpert;
+            iVWArtifacts = air > 0;
+            iVWHeroes = air > eMasteryAdvanced;
+            iVWTowns = air > eMasteryExpert;
+        }
     }
 
     giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
@@ -1503,27 +1540,32 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     i32 rw = gpAdvManager->advWindow->RadarWidget->width;
     i32 rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Retail bug: the upper limits assume two radar pixels per tile, as on
-    // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
-    // map at the closest zoom, dragging past the bottom of the radar shows
-    // the top of the map instead of the bottom.
-    if (mrx < rx)
-        mrx = rx;
-    if (mrx >= rx + rw)
-        mrx = rx + MAP_WIDTH * 2 - 1;
-    if (mry < ry)
-        mry = ry;
-    if (mry >= ry + rh)
-        mry = ry + MAP_HEIGHT * 2 - 1;
+    if (Era::plugins()) {
+        origin.x = Era::radarOrigin(mrx, rx, rw, fRadarDivisor, MAP_WIDTH, viewable_width);
+        origin.y = Era::radarOrigin(mry, ry, rh, fRadarDivisor, MAP_HEIGHT, viewable_height);
+    } else {
+        // Retail bug: the upper limits assume two radar pixels per tile, as on
+        // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
+        // map at the closest zoom, dragging past the bottom of the radar shows
+        // the top of the map instead of the bottom.
+        if (mrx < rx)
+            mrx = rx;
+        if (mrx >= rx + rw)
+            mrx = rx + MAP_WIDTH * 2 - 1;
+        if (mry < ry)
+            mry = ry;
+        if (mry >= ry + rh)
+            mry = ry + MAP_HEIGHT * 2 - 1;
 
-    i32 mapX = (mrx - rx) / fRadarDivisor;
-    i32 mapY = (mry - ry) / fRadarDivisor;
-    origin.x = mapX - iVWCenterOffsetW;
-    origin.y = mapY - iVWCenterOffsetH;
-    origin.x = max(origin.x, 0);
-    origin.y = max(origin.y, 0);
-    origin.x = min(origin.x, MAP_WIDTH - viewable_width);
-    origin.y = min(origin.y, MAP_HEIGHT - viewable_height);
+        i32 mapX = (mrx - rx) / fRadarDivisor;
+        i32 mapY = (mry - ry) / fRadarDivisor;
+        origin.x = mapX - iVWCenterOffsetW;
+        origin.y = mapY - iVWCenterOffsetH;
+        origin.x = max(origin.x, 0);
+        origin.y = max(origin.y, 0);
+        origin.x = min(origin.x, MAP_WIDTH - viewable_width);
+        origin.y = min(origin.y, MAP_HEIGHT - viewable_height);
+    }
 
     gpAdvManager->UpdateRadar(origin, true, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1574,6 +1616,8 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
                     radarDivisor = 1.0f;
                     break;
                 }
+                if (Era::hugeMap())
+                    radarDivisor = Era::radarDivisor(gpAdvManager->advWindow->RadarWidget->width, MAP_HEIGHT);
                 i32 mouseX = msg.mouseX;
                 i32 mouseY = msg.mouseY;
                 update_radar(mouseX, mouseY, radarDivisor);

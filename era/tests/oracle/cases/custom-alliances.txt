@@ -1,0 +1,19 @@
+# Option 69. The map pairs Red with Blue. Choose Custom and accept the
+# first entry, Free for all. Six players start and two colors are unused.
+map A Viking We Shall Go Allied.h3m
+module wog_custom_alliances
+
+case map start
+answer right
+expect player.0.team 0
+expect player.1.team 1
+expect player.5.team 5
+expect player.7.team 0
+
+# OnGameEnter repeats the initial choices even for an unused color.
+case a later change to two alliances
+setup erm OW:T0/7 T7/-1
+reload
+expect player.0.team 0
+expect player.1.team 1
+expect player.7.team 0

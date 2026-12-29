@@ -1,0 +1,25 @@
+# WoG clears the icon index on exit from DoNormalDialog (0x4F7B5E).
+# Fast answers skip this hook. The Opal would leave a stale icon when the
+# next visit asks about a Henchman (Wog native dialogs +0x5A74).
+# Use the actual dialogs for both consecutive cases on the same board.
+map field
+preset wog
+pictures windows
+
+place 20/0 20/1 25/0 35/0 213/0 15/0 101/1 101/5 101/7 63/15 17/7 17/63
+setup erm UN:S36/36/0/0/100
+
+case the first Commander stone from a fresh start
+visit 101/7
+
+case a dwelling of four
+setup erm HE*:C0/0/13/300
+answer yes no
+visit 20/0
+
+# Also retain both visits within one game when the other cases are cached.
+case the Opal and the Henchman prompt without a reload
+setup erm HE*:C0/0/13/300
+answer yes no
+visit 101/7
+visit 20/0

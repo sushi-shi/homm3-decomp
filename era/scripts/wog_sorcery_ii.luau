@@ -1,9 +1,16 @@
 --!strict
--- WoG 213
+--@script 30
+--@option 213
+-- WoG 213. ERA Scripts' option 789 switches it off (library, line 134).
 local api = require("./api")
 
-local function factors(e: api.SkillFactors,r: api.SkillFactorsResult)
-    r.sorcery=10*e.rank
+local ids = require("./ids")
+local rates = require("./wog_skill_rates")
+
+local function factors(e: api.SkillRules, r: api.SkillRulesResult)
+    if e.rank > 0 and api.profile.es_critical_sorcery == nil then
+        r.factor[ids.skill.sorcery] = rates.magic[math.min(3,e.rank)]
+    end
 end
 
-return {onSkillFactors=factors}
+return {onSkillRules=factors}

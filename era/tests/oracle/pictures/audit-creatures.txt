@@ -1,0 +1,18 @@
+# WoG 39:56-98 writes the bonus into the Commander record before any battle.
+map field
+module wog_commanders
+module wog_specialization
+pictures windows
+
+case map start
+expect hero.6.commander.abilities 16
+expect hero.122.commander.abilities 16384
+expect hero.126.commander.abilities 4096
+expect hero.5.commander.abilities 0
+
+# Christian's Commander shows the shooting icon and 24 shots without a bow.
+case a Ballista specialist opens the Commander panel
+setup erm HE6:P16/14/0 O0 C0/0/0/20
+inwindow 30725
+heroscreen 6 @Commander
+expect hero.6.commander.abilities 16

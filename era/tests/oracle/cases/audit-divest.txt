@@ -1,0 +1,31 @@
+# ERA Scripts 748. Shift-click a visible Basilisk Pit owned by Red.
+# Original bug (line 22). Release repeats the prompt if we still own it.
+map field
+module es_divest_dwellings
+place 17/0
+setup erm UN:S8/8/0/0/2
+setup erm DW8/8/0:O0/1
+
+case divest on first answer
+answer yes
+click 17/0 +shift
+expect-say dialog 2 1
+expect dwelling.0.owner -1
+expect dwelling.0.stock.0 0
+expect dwelling.0.army.0 106 x 4
+
+case first refusal then acceptance
+answer no yes
+click 17/0 +shift
+expect-say dialog 2 2
+expect dwelling.0.owner -1
+expect dwelling.0.stock.0 0
+expect dwelling.0.army.0 106 x 4
+
+case keep the dwelling
+answer no no
+click 17/0 +shift
+expect-say dialog 2 2
+expect dwelling.0.owner 0
+expect dwelling.0.stock.0 4
+expect dwelling.0.army.0 -1 x 0

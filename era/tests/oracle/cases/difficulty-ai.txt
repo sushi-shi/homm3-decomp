@@ -1,0 +1,16 @@
+like difficulty-hard.part
+
+case map start
+answer 2
+
+case a new day
+endturn
+
+case a new week
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn

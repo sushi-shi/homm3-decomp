@@ -17,6 +17,8 @@ enum EMessageId {
     MESSAGE_RIGHT_BUTTON_DOWN = 0x20,
     MESSAGE_RIGHT_BUTTON_UP = 0x40,
     MESSAGE_WIDGET = 0x200,
+    // The number of the HD mod, for ERA only. codeX is WM_MBUTTONDOWN or WM_MBUTTONUP.
+    MESSAGE_MIDDLE_BUTTON = 0x309,
     // MainLoop tests this bit in forwarded messages before reading codeX.
     MESSAGE_EXECUTIVE = 0x4000
 };

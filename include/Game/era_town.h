@@ -3,8 +3,10 @@
 class town;
 namespace Era {
 int investment(const town& site, int tier);
-bool expand(town& site, int tier, bool ask, int aiRoll = 0);
 bool expansionMenu(town& site, bool hall);
-void computerInvestments();
+// A failed query leaves the caller's existing label intact.
+enum TownRemark { DwellingsRemark, HallRemark, GrowthRemark, CastleRemark, IncomeRemark, MarketplaceRemark };
+bool townRemark(char* buffer, int capacity, TownRemark kind, int owner, int number=0);
+void dailyTownProjects();
 }
 #endif

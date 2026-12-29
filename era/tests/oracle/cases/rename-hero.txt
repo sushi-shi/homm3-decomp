@@ -1,0 +1,23 @@
+# 187 wog - heroes may be renamed.erm, line 16. Orrin belongs to Red
+# on the field. Widget 1 is his name. An unanswered IF:E cancels.
+map field
+module wog_rename_hero
+
+# Fill all twelve characters. Reopen to check the new title and cancel.
+case rename Orrin and cancel a second edit
+reply North Archer
+heroscreen 0 1
+heroscreen 0 1
+expect-say window 4
+expect hero.0.name North Archer
+
+case submit an empty name
+reply
+heroscreen 0 1
+expect-say window 2
+expect hero.0.name Orrin
+
+case modified clicks leave the name prompt closed
+heroscreen 0 1+ctrl 1+shift 1+alt
+expect-say window 1
+expect hero.0.name Orrin

@@ -1,0 +1,14 @@
+# The Game Enhancement shortcut calls HeroView with bQuickView.
+# Advanced Classes still receives OnCloseHeroScreen, so the hut uses
+# the plain name after the preview, as after a normal visit.
+map field
+module advanced_classes
+module gem_scripts
+place 113/0
+setup erm HE0:S8/3
+setup erm UN:U113/0/1/998
+setup erm WH998:S8
+
+case the hut after a quick view
+click 14 14 0 +right+alt
+visit 113/0

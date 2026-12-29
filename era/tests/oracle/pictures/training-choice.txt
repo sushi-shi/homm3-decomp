@@ -1,0 +1,10 @@
+# 78 wog, line 539. Apply the default rates in the custom experience
+# dialog and then keep the no-garrisons choice from 36 wog, line 860.
+map towns
+module es_battle_experience 0
+module wog_ai_experience 7
+module wog_garrisons 0
+pictures windows
+
+case map start
+answer 4 0

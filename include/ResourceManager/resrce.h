@@ -35,11 +35,12 @@ enum EResourceType {
     RType_palette = 96
 };
 
-// Resource names fit an 8.3 filename and its terminator. Dispose drops
-// a reference and handles removal from the cache.
+// Resource names fit the 15 letters of an archive entry and the terminator;
+// the mods use names longer than 8.3. Dispose drops a reference and handles
+// removal from the cache.
 class resource {
 public:
-    typedef char TResourceName[13];
+    typedef char TResourceName[16];
 
     resource(const char* newName, EResourceType newType);
     virtual ~resource();

@@ -1,0 +1,10 @@
+# Living scrolls in the hands of a hero who attacks wandering monsters.
+map field
+place 54/4
+module wog_living_scrolls
+
+setup erm HE0:F3/3/8/8 I200 C0/0/0/40
+setup erm HE0:A1015 A1017 A1027
+
+case three scrolls
+visit 54/4

@@ -1,4 +1,6 @@
 --!strict
+--@script 14
+--@option 188
 -- WoG 188. Rampart receives Faerie and Diamond Dragons.
 local api = require("./api")
 local ids = require("./ids")
@@ -24,7 +26,7 @@ local function creature(e: api.Creature, r: api.CreatureResult)
 end
 
 local function fort(e: api.HillFort, r: api.HillFortResult)
-    if not e.policy.rampart then return end
+    if e.mapSetup or not e.policy.rampart then return end
     -- Green Dragons lose their ordinary upgrade when replaced in the town.
     if e.creature == unit.greenDragon then r.upgrade = unit.goldDragon
     elseif e.creature == unit.diamondDragon and not e.policy.enhanced then r.upgrade = unit.faerieDragon end

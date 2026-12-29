@@ -1,0 +1,26 @@
+{
+  "mana_shrines": {
+    "description": "After its normal lesson, a shrine can restore up to 5, 10 or 15 spell points by tier. The first hero who actually accepts a refill uses its charge for that day.",
+    "bindings": [{
+      "rule": "shrines",
+      "at": [
+        {"on": "visit", "object": "firstShrine", "title": "Shrine of Magic Incantation", "interval": 1,
+         "choices": {"first": "Restore up to 5 spell points"}, "allow": {"pool": ["mana"]}},
+        {"on": "visit", "object": "secondShrine", "title": "Shrine of Magic Gesture", "interval": 1,
+         "choices": {"second": "Restore up to 10 spell points"}, "allow": {"pool": ["mana"]}},
+        {"on": "visit", "object": "thirdShrine", "title": "Shrine of Magic Thought", "interval": 1,
+         "choices": {"third": "Restore up to 15 spell points"}, "allow": {"pool": ["mana"]}}
+      ]
+    }]
+  },
+  "gate_tolls": {
+    "description": "A subterranean gate or two-way monolith costs 100 gold per week of elapsed play, including the first week.",
+    "bindings": [{
+      "rule": "services.toll",
+      "at": [
+        {"on": "journey", "object": "subterraneanGate", "bill": {"gold": 100}, "allow": {"resource": ["gold"]}},
+        {"on": "journey", "object": "monolithTwoWay", "bill": {"gold": 100}, "allow": {"resource": ["gold"]}}
+      ]
+    }]
+  }
+}

@@ -1,0 +1,30 @@
+# WoG neutral stacks: ranks and numbers on the first day, battles, growth, guards of other objects.
+map A Viking We Shall Go Allied.h3m
+module wog_neutral_units
+module gem_fixes        # without it the port explains the tactics phase
+
+case map start
+
+case goblin stack
+setup erm HE108:C0/0/12/60
+visit 54/45
+
+case griffin stack
+setup erm HE108:C0/0/12/60
+visit 54/16
+
+case elemental stack
+setup erm HE108:C0/0/12/60
+visit 54/112
+
+case a new day
+endturn
+
+case a new week
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn

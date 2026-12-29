@@ -1,5 +1,6 @@
 --!strict
 --@setting 2
+--@option always
 -- Darkness Dragons conceal the terrain around their hero at turn end.
 local api=require("./api")
 local creatures=require("./ids").creature

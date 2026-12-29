@@ -1,0 +1,15 @@
+# Script 9. Choose Custom and Set 2 alliances. An empty selection asks
+# again, then Red, Tan and Orange form team one. Saying No at the final
+# prompt still applies the choices (lines 94-95).
+map A Viking We Shall Go Allied.h3m
+module wog_custom_alliances
+
+case map start
+answer right 1 0 21 no
+expect player.0.team 0
+expect player.1.team 1
+expect player.2.team 0
+expect player.3.team 1
+expect player.4.team 0
+expect player.5.team 1
+expect player.7.team 0

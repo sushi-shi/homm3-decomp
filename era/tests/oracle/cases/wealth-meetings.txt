@@ -1,0 +1,122 @@
+# Observe the hero selected by the machine or level scripts through
+# the wealth bonus of the next scroll chest (47 WoG:174).
+map field
+module wog_chest_ii
+module wog_adventure_cave
+module wog_war_machines_3
+module es_experience_exchange
+module es_custom_primary
+place 101/5 106/0 5/4
+setup erm UN:U101/5/1/998
+setup erm PO998:N4 H1 V0/15 O6
+
+case the second hero at a meeting knows the lesson
+setup erm HE1:O0
+setup erm IF:W1
+setup erm VRw64:S3
+port state HermitStudent 0 2
+port state HermitWealth 1 3
+endturn
+select 0
+meet 0 1 4+right
+visit 101/5
+
+# The two labels come from swap_hero_0 and swap_hero_1, neither populated
+# without the HD plugin. They read Orrin even at the next meeting.
+case the machine labels outlast two different meetings
+setup erm HE1:O0
+setup erm HE2:O0
+# The original keeps the whole count in w81. The port counts the
+# equipped Ballista plus the extras. HE0:A4 alone puts it in the backpack.
+setup erm HE0:A1/4/13
+setup erm IF:W0
+setup erm VRw81:S37
+port state MachineLevel 0 36
+expect hero.0.worn.13 4/-1
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+meet 0 1 4+right
+meet 1 2 4+right
+visit 101/5
+
+# Shift sends one real machine to Valeska. At the next meeting the two
+# labels still read Orrin, but the popup reads Valeska's own Ballista.
+case Shift sends one Ballista to the next meeting
+setup erm HE1:O0
+setup erm HE2:O0
+setup erm HE0:A1/4/13
+setup erm IF:W0
+setup erm VRw81:S37
+port state MachineLevel 0 36
+expect hero.0.worn.13 4/-1
+expect hero.1.worn.13 4/-1
+endturn
+select 0
+meet 0 1 40+shift
+meet 1 2 40+right
+
+# The popup reads mouse_hero_1 instead of swap_hero_1.
+case a right click reads the second hero's machine count
+setup erm HE1:O0
+setup erm IF:W1
+setup erm VRw64:S3
+port state HermitStudent 0 2
+port state HermitWealth 1 3
+endturn
+select 0
+meet 0 1 59+right
+visit 101/5
+
+case the visitor gains a primary skill credit
+setup erm IF:W0
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+experience 0 1000
+visit 101/5
+
+case the quest log counts machines
+setup erm IF:W0
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+button 5 +right
+visit 101/5
+
+case a war machine factory
+setup erm IF:W0
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+visit 106/0
+visit 101/5
+
+case a ballista on the map
+setup erm IF:W0
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+visit 5/4
+visit 101/5
+
+case a Scholar gains experience to share
+setup erm HE0:S18/1
+setup erm IF:W0
+setup erm VRw64:S3
+port state HermitStudent 0 1
+port state HermitWealth 0 3
+endturn
+select 0
+experience 0 1000
+visit 101/5

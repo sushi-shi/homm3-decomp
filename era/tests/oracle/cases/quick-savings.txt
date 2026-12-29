@@ -1,0 +1,21 @@
+# Quick Savings:83 skips the game's ordinary deselection. Try each key
+# while moving a hero, then switch away and back to the second hero.
+map field
+module quick_savings
+
+case save the day without leaving the hero
+select 0
+activehero 0
+key S
+activehero 0
+
+case quicksave with the second hero
+setup erm HE48:O0
+select 48
+activehero 48
+key F5
+activehero 48
+select 0
+activehero 0
+select 48
+activehero 48

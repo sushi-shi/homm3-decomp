@@ -1,162 +1,122 @@
-# Play ERA on Heroes III Complete
+# Play ERA Rules on Heroes III Complete
 
-Use your own English Heroes III Complete 4.0 installation. Extract the
-entire ZIP to a new folder and leave the launcher, game, runtime and
-scripts together. Keep the original installation in place. The launcher
-uses the installed archives for digital copies. Starting
-**H3ERA.EXE** directly still requests the original disc.
+Use your own English Heroes III Complete 4.0 installation.
+Start a **fresh profile and a new game**.
+Keep earlier installations, packs and saves together if you want to finish
+those games. Phase 1 options, scripts and saves have no migration path.
 
-1. On Windows, open **era-launcher.exe**. On Linux, run **./Play.sh**
-   from the extracted folder. Linux needs a graphical desktop with Vulkan
-   or OpenGL, a compatible glibc and Wine with 32-bit support. If your ZIP
-   tool drops permissions, run `chmod +x Play.sh era-launcher` once.
-   If glibc is too old for the launcher, build the launcher on your Linux
-   distribution.
-2. Open **Installation**. The ERA build folder contains **H3ERA.EXE**,
-   **EraLuau.dll** and **era.pack**. Select your Complete folder if the
-   launcher did not find it. Choose the folder containing **Data** and
-   **Maps**, together with **binkw32.dll**, **smackw32.dll**, **mss32.dll**
-   and **IFC20.dll**. Click **Apply changes** if you edited a setting.
-3. Pick **ERA** for a first modded game or **Vanilla** for the base rules.
-   **Scripts** lets you review settings and conflicts. The available
-   presets depend on the included scripts and your installed files.
-4. Click **Play** and start a single-player game. Multiplayer and hot seat
-   disable scripts.
+## First launch
+
+1. Extract the complete ZIP into its own folder. Keep the launcher,
+   `H3ERA.EXE`, `EraLuau.dll` and `era.pack` together.
+2. On Linux, run `./Play.sh` from that folder. You need a graphical desktop
+   with Vulkan or OpenGL and Wine with 32-bit support. If extraction removed
+   execute permissions, run `chmod +x Play.sh era-launcher`. For a Windows
+   build, start `era-launcher.exe`.
+3. Open **Installation**. **ERA build** is the extracted folder. For
+   **Heroes III Complete**, choose the installed game directory containing
+   **Data**, **Maps**, `binkw32.dll`, `smackw32.dll`, `mss32.dll` and
+   `IFC20.dll`. Apply your changes. The launcher can use the installed
+   digital media. Leave your original executable intact.
+4. Choose **ERA** for a first game with standard creatures or **WoG** for
+   the larger set with expansion resources. Click **Play**. Choose a
+   single-player scenario or local hot seat. Network play uses Complete rules.
+
+If you already use an earlier ERA launcher, set `H3ERA_HOME` to a new
+absolute folder before starting this one. Set `H3ERA_RESOURCES` to the
+existing folder containing the expansion's `Mods` directory. For example
+on Linux, from the extracted directory,
+
+```sh
+H3ERA_HOME="$HOME/.local/share/h3era-rules" \
+H3ERA_RESOURCES="$HOME/.local/share/h3era/resources" ./Play.sh
+```
+
+Omit the resources variable if that folder does not exist.
+
+## Choose a profile
+
+| Preset | Rules | What to try |
+| --- | ---: | --- |
+| Vanilla | 0 | Complete without the rule runtime |
+| ERA | 80 | Project loans, training, trading, exploration, enemy heroes and creature abilities |
+| WoG | 206 | Commanders, henchmen, stack experience, caves, spell research and map generation |
+| Advanced Classes | 140 | Career choices, higher skill ranks, officers, equipment and war machines |
+
+The pack offers 335 features in total. Presets overlap. **Scripts** lets
+you change individual features. Use **Duplicate** to try a different set
+with separate saves. **Rules** on the play screen shows the enabled set.
+Order has no effect. Project Credit and Market Loans are alternative
+lenders. Switch off one to use the other.
+
+**WoG** and **Advanced Classes** need `hmm35wog.pac`. The launcher looks
+in the installation's `Data` and `Mods/WoG/Data`, then in the selected
+resources directory. From a source checkout, `nix run .#install-era-resources`
+installs optional resources separately. **File check** reports missing
+files. The ZIP leaves the original game archives and expansion media with you.
+
+## In the game
+
+- Open **Active rules** to read the descriptions for this profile. Edit
+  the selection in the launcher before starting another game.
+- In a town with a Marketplace, click the **gold income** display. A loan
+  can cover just the resources missing for an eligible building. Review the
+  price, balance and future charges before signing. Building still consumes
+  the town's daily construction opportunity.
+- On the hero screen, click the **experience icon**. Depending on the hero
+  and selected rules you can choose a career, recruit Rogues automatically,
+  promote a companion or retire a whole creature kind for daily income.
+  Retirement removes those troops and must leave the hero an army.
+- On the map, visit a **Learning Stone** for a level-based award. Each
+  underground gate or two-way monolith crossing costs 100 gold times the
+  current week before discounts. Decline to stay at the entrance.
+- Turn on **Mana Shrines** in **Scripts** to restore 5, 10 or 15 spell
+  points after a normal shrine lesson, up to your hero's maximum. The
+  first visitor to accept a refill uses the day's charge. Visitors with a
+  full pool and those who decline leave it for the next hero.
+- With **Fishing Well**, a magic well still offers its ordinary spell-point
+  refill. Casting a line spends up to 5,000 movement. The well holds an
+  unclaimed catch for another visit that month. Each month brings three
+  different catches. Generated maps add a fourth possible catch, a tunnel.
+  Fighting is a separate choice.
+- With **WoG**, a generated map may replace matching scenery with an
+  **Adventure Cave**, **Artificer** or **Emerald Tower**. Placement depends
+  on available sites. An existing map needs the corresponding objects.
+  At the cave, win the entrance fight and choose either passage. The two
+  paths share one reward. At a Tower, review the troops and resources you
+  will give up. The trained species improves for **every** owner.
+- A companion earns up to four credits per battle from permanent enemies.
+  At 30 credits, choose a **Seer** for an opening bolt or a **Warden** who
+  takes half physical damage. A rematch discards the first attempt's progress.
+
+A preview or a cancelled offer costs nothing. A paid cast is complete
+before the catch is offered. Leaving the catch does not refund the cast.
 
 ## Linux display
 
-Heroes III uses 16-bit DirectDraw at 800 × 600. If the screen goes black,
-a DirectDraw error appears, or your display lacks that mode, open
-**Installation**, choose **800 × 600 window** and click **Apply changes**.
-This runs the game on a temporary Wine desktop. It leaves Wine's display
-settings alone.
-
-New Linux installations use the window with system Wine. Older launcher
-settings keep **System / fullscreen**. This option starts the game directly,
-which also lets the launcher report the game's exit code. Wine Explorer
-can hide that code if the game fails in the window. Check the profile log
-if the desktop closes early.
-
-Choosing a custom Wine executable selects direct launch, so a wrapper
-receives only the game path. If your runner also supports Wine Explorer,
-you can choose the window again before applying.
-
-## Resources and presets
-
-The ZIP leaves media archives, maps and original media DLLs in your
-Complete installation. For the ERA artwork, fonts and expansion archives,
-run `nix run .#install-era-resources` from the source checkout. The installer
-places them together in the launcher's shared `resources` folder. You can
-also copy that folder to another machine and set `H3ERA_RESOURCES` to its
-absolute path. Restart the launcher after installing a theme.
-
-With manually installed mods, put **hmm35wog.pac** in `Data` or
-`Mods/WoG/Data` under Complete. **ERA Scripts.pac** can go in `Data`
-or `Mods/ERA Scripts/Data`. The alternate battle portraits use
-`Mods/Game Enhancement Mod/Data/gem_hota.pac`.
-
-Choose **Advanced Classes** for the extended skill ranks, classes,
-commander specialties and war machines. The **ERA** preset includes
-Game Enhancement controls. Press the tilde key on the adventure map
-for the settings used by this save, or in town for the available town
-commands. Search for a module, feature or original ERM filename in
-**Scripts** to customize a preset. Several rules conflict with each
-other, so each preset enables a compatible subset. Existing profiles
-keep their saved selections.
-
-## Map rules
-
-On **Scripts**, press Ctrl+F and search for **Map rules** or a setting
-such as **town gates**. Enable **Map rules** and scroll the right pane
-to see all 21 rules.
-
-- **Random pair** draws two eligible rules when a new map starts. Leave
-  all 21 rules unchecked to draw from the full list, or check rules to
-  limit the draw. Selecting a single rule limits the draw to that one.
-- **Fixed** uses the checked rules on each new map.
-- **Prompt** lets you review and change the selections in the game.
-
-Check **Announce rules at map start** to see the result. The save keeps
-the chosen rules. Open the hero’s quest log to review them later.
-
-For **Spell bans**, choose spells in the first list and the sources to
-restrict in the second. **Clear list** clears only the spells. For
-**Neutral town factions**, select another faction before clearing the
-last one. The launcher flags combinations such as **Quick Combat prompt**
-with Quick Combat notices muted under **Message settings**.
-
-## WoG options
-
-The **WoG** preset enables **World changes**, **WoG neutral units** and
-**Army training**. Existing profiles keep their selections. Use **Duplicate**
-to try other settings.
-
-- Open **World changes** to choose which objects to replace on new maps.
-  The shared **WoGify** slider scales the chance of replacing dwellings
-  and banks, along with selected landmarks and chests. A rate of 100%
-  uses the usual chances. Turning off WoGify leaves World changes at
-  the usual rate and stops WoGify from placing landmarks and chests.
-- To adjust neutral difficulty, disable **WoG neutral units** and enable
-  **Difficulty Mod neutrals**. Choose a level and an optional starting
-  bonus. Each point gives neutral guards +1 Attack, +1 Defense and 5%
-  more health. The separate AI option extends level scaling to AI armies.
-- Under **Army training**, select **Custom** and check only the values
-  you want to change. The defaults match Easy. Each AI army receives
-  its hero’s experience gain plus 50 at turn end. The army rate applies
-  to that sum. Each AI town without a garrison hero receives 10% of the
-  combined awards. Human armies receive 100% of their hero’s experience
-  gain. Switching levels keeps your custom values for later.
-
-## Single-player editors
-
-Enable **TrainerX editor** under **Scripts**. It adds **Map tile hints**.
-Choose **Start off** if you prefer to switch the hints on during play.
-The base editor works with Complete alone. For companion editing, enable
-**Henchmen** or **Enhanced henchmen**. To edit commanders, add
-**Commanders** with the WoG archive.
-
-| Key | On the adventure map | In battle on your turn |
-| --- | --- | --- |
-| F2 | Select a hero by name or number | Choose terrain with **Battlefield selector** |
-| Alt+F2 | Edit the current hero | |
-| F3 | Toggle the object scanner | Open battle controls |
-| F6 | Open map cheats, including **Coordinates**, events and passability | |
-
-With the scanner active, right-click a tile to choose a tool. Alt-click
-a tile to use the current tool. Both **Map tile hints** and
-**Battlefield selector** can run independently of the editor.
-
-Enable **WoG cheat menu** separately. Choose **Active** to start with it on,
-or **Dormant** to activate it later. Alt-click the minimap three times
-and confirm to switch it on or off. With the menu active, Shift-click
-the minimap to reveal the map or Ctrl+Alt-click it to hide the map.
-Alt-click a hero or town on the map or in the sidebar to edit it. If the
-TrainerX scanner is on, use the sidebar or switch off the scanner first.
+For a black screen or a DirectDraw mode error, open **Installation**,
+choose **800 × 600 window** and apply changes. This launches a temporary
+Wine desktop. **System / fullscreen** starts the game directly. A custom
+Wine executable selects direct launch, so a wrapper receives the game
+path. If your runner also supports Wine Explorer you can select the window
+again. If the Wine desktop closes early, check the profile log.
 
 ## Profiles and saves
 
-Start a fresh game with this build. Older saves can have an incomplete
-gzip checksum or a different script format. Keep your earlier installation
-and saves together if you want to continue those games.
-
-Use **Duplicate** to try new rules with fresh saves. Each profile has
-separate saves, generated maps and an **era.log**. Open
-**Installation** and select **Copy profile path** to locate them.
-Leave the profile settings and expansion archives in place to continue
-a saved game. A vanilla profile skips the script runtime.
+Use **Installation → Copy profile path** to locate the active profile.
+Each has its own `era.cfg`, `era.log`, `Games` and `random_maps` as needed.
+A Vanilla profile omits the rule selection. Keep the **same pack and rule
+selection** to resume a modded save. A changed pack, even a change to an
+inactive rule, can invalidate a save. To test a new pack, keep the old
+build folder and start a fresh profile.
 
 The launcher keeps profiles in `%LOCALAPPDATA%\H3ERA` on Windows and
-`$XDG_DATA_HOME/h3era` or `~/.local/share/h3era` on Linux. For a shorter
-path, set `H3ERA_HOME` to an absolute, writable folder before opening the
-launcher. Choose paths the game's Windows language settings can represent.
+`$XDG_DATA_HOME/h3era` or `~/.local/share/h3era` on Linux. Use a short
+absolute path that the game's Windows language settings can represent.
 
-## Release notes
+## Scope of this build
 
-This is a work in progress. Some scripts and expansion effects differ
-from ERA. The launcher checks compatibility before starting a profile.
-If the script API versions differ, extract the whole release together.
-
-The project includes Luau 0.751, Lua, a modified zlib 1.1.3, the Rust
-launcher and its embedded fonts. The script reference is
-[ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
-See the **licenses** folder for the component notices.
+The focus is ordinary map play, AI turns, local hot seat and battle retry.
+Campaign transfer of custom progress, the full original WoG option set,
+unrestricted map scripts, and support for old mods are outside this build.
+For new mods see `era/AUTHORING.md` in the matching source tree.

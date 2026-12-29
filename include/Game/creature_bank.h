@@ -21,7 +21,10 @@ enum type_creature_bank_type {
     const_sepulcher_bank,
     const_dragon_bank,
     const_creature_bank_types,
-    const_expanded_creature_bank_types = 21,
+    // WoG's zcrbank.txt ends here. The mod "WoG" of ERA adds banks of Horn of the
+    // Abyss; 22 and 23 have no data.
+    const_wog_creature_bank_types = 21,
+    const_expanded_creature_bank_types = 32,
     const_first_creature_bank = const_cyclops_bank
 };
 
@@ -63,7 +66,8 @@ struct type_creature_bank_traits {
 
 extern const type_creature_bank_traits (&const_creature_bank_traits)[const_expanded_creature_bank_types];
 
+bool initialize_creature_bank_traits();
 void initialize_creature_bank(type_creature_bank& bank,
-                              type_creature_bank_type type);
+                              i32 type, i32 bankIndex = -1);
 
 #endif

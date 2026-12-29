@@ -1,4 +1,5 @@
 --!strict
+--@option 731
 -- ERA Scripts 731. A row is the six equally likely draws for a hero class.
 local api = require("./api")
 local attack, defense, power, knowledge = 0, 1, 2, 3
@@ -23,10 +24,11 @@ local draws = {
     { power, power, power, knowledge, knowledge, knowledge },
 }
 
-local function level(e: api.LevelUp, r: api.LevelUpResult)
-    if not e.human and e.gate < e.difficulty then
-        r.extra = draws[e.profession + 1][e.draw + 1]
-    end
+local function level(e: api.HeroLevel, r: api.HeroLevelResult)
+    if e.phase ~= "award" then return end
+    if e.human or api.draw(0, 3) >= e.difficulty or not e.owned then return end
+    local stat = draws[e.profession + 1][api.draw(0, 5) + 1]
+    if e.room[stat] > 0 then r.action, r.gains[stat] = "grant", 1 end
 end
 
-return { onLevelUp = level }
+return { onHeroLevel = api.at(450, level) }

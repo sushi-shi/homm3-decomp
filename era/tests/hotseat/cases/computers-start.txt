@@ -1,0 +1,6 @@
+# Start without the supplied stacks in computers.txt. Those are placed
+# only by the original, before its save becomes the basis for combat.
+map A Viking We Shall Go Allied.h3m
+preset core
+
+case map start

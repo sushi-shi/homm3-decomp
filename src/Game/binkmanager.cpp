@@ -4,6 +4,8 @@
 #include "binkmanager.h"
 
 #include "bitmap16.h"
+#include "era_menu_list.h"
+#include "expansion.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -176,6 +178,7 @@ void BinkManager::NextBinkFrame()
         video = playingBINK.bink2;
     needsUpdate = video && PlayingBink && !BinkWait(video);
     if (needsUpdate && !playingBINK.paused) {
+        Era::liftMenuList();
         BinkDoFrame(video);
         BinkCopyToBuffer(video, playingBINK.screen, playingBINK.pitch, playingBINK.height, 0, 0,
                           SurfaceType);
@@ -219,16 +222,30 @@ void BinkManager::NextBinkFrame()
     }
 }
 
+// Original bug (BINKW32.DLL+0x54DF): the library itself is at fault, not the game.
+// BinkOpen starts a thread that reads ahead (+0x54D0), and BinkClose (+0x5E40)
+// waits for its end only if it has begun. A thread that begins later writes into
+// the freed clip, which stops the game. So ERA gives it the time to begin.
+//
+//   threadcontrol   1 started --> 2 runs --> 0 shall end --> 3 has ended
+static void closeClip(HBINK clip)
+{
+    enum { STARTED = 1 };
+    BinkPause(clip, 1);
+    if (HOMM3_FIX_BUGS || ResourceManager::ModsOpen()) {
+        const volatile u32& state = clip->threadcontrol;
+        for (i32 i = 0; i < 1000 && state == STARTED; ++i)
+            Sleep(1);
+    }
+    BinkClose(clip);
+}
+
 void BinkManager::CloseBink()
 {
-    if (playingBINK.bink) {
-        BinkPause(playingBINK.bink, 1);
-        BinkClose(playingBINK.bink);
-    }
-    if (playingBINK.bink2) {
-        BinkPause(playingBINK.bink2, 1);
-        BinkClose(playingBINK.bink2);
-    }
+    if (playingBINK.bink)
+        closeClip(playingBINK.bink);
+    if (playingBINK.bink2)
+        closeClip(playingBINK.bink2);
     playingBINK.bink = playingBINK.bink2 = NULL;
     playingBINK.paused = 0;
     PlayingBink = 0;

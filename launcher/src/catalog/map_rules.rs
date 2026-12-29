@@ -30,7 +30,8 @@ pub const ELITE_UPGRADE: i32 = 1 << 14;
 pub const TOWN_BANNERS: i32 = 1 << 20;
 pub const ANNOUNCE: i32 = 1 << 23;
 pub const ANNOUNCE_LABEL: &str = "Announce rules at map start";
-const MODE_MASK: i32 = Mode::Prompt as i32 | Mode::RandomPair as i32;
+const UNMARKED: i32 = 1 << 24;
+const MODE_MASK: i32 = Mode::Prompt as i32 | Mode::RandomPair as i32 | UNMARKED;
 pub const VALID: i32 = ALL | MODE_MASK | ANNOUNCE;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -38,23 +39,30 @@ pub enum Mode {
     Fixed = 0,
     Prompt = 1 << 21,
     RandomPair = 1 << 22,
+    /// The picker opens without the checked rules.
+    EmptyPrompt = (1 << 21) | (1 << 24),
+    /// The checked rules do not limit the draw.
+    AnyPair = (1 << 22) | (1 << 24),
 }
 
 impl Mode {
-    pub const OPTIONS: [(Self, &'static str); 3] = [
+    pub const OPTIONS: [(Self, &'static str); 5] = [
         (Self::Fixed, "Fixed"),
         (Self::Prompt, "Prompt"),
+        (Self::EmptyPrompt, "Empty prompt"),
         (Self::RandomPair, "Random pair"),
+        (Self::AnyPair, "Any random pair"),
     ];
 
     pub fn from_setting(value: i32) -> Self {
         // Imported profiles may set both bits. The game draws before asking.
-        if value & Self::RandomPair as i32 != 0 {
-            Self::RandomPair
-        } else if value & Self::Prompt as i32 != 0 {
-            Self::Prompt
-        } else {
-            Self::Fixed
+        let set = |bits: i32| value & bits != 0;
+        match (set(1 << 22), set(1 << 21), set(UNMARKED)) {
+            (true, _, false) => Self::RandomPair,
+            (true, _, true) => Self::AnyPair,
+            (false, true, false) => Self::Prompt,
+            (false, true, true) => Self::EmptyPrompt,
+            (false, false, _) => Self::Fixed,
         }
     }
 

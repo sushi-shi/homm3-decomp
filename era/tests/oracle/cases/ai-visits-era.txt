@@ -1,0 +1,156 @@
+# The hero of a computer player visits, with the options of the ERA preset.
+map field
+preset core
+setup erm HE48:C0/0/13/60
+
+place 12/0 6/0 16/0 16/2 16/3 17/56 22/0 53/0 53/6 55/0 63/0 79/6 79/6 79/6 79/0 81/0 84/0 88/0 100/0 101/0 101/1 102/0 106/0 108/0 109/0 112/0 113/0 25/0 96/0 61/0 107/0 4/0 63/2 63/3 63/9 63/14 63/18 63/20 63/21 63/22 63/23 63/24 63/29 63/32 63/33 63/48 63/50 63/51 63/52 63/57 63/62 63/65 63/66
+
+case a campfire
+aivisit 48 12/0
+
+case a Cyclops stockpile
+aivisit 48 16/0
+
+case a Griffin conservatory
+aivisit 48 16/2
+
+case an Imp cache
+aivisit 48 16/3
+
+case a dwelling
+aivisit 48 17/56
+
+case a corpse
+aivisit 48 22/0
+
+case a sawmill
+aivisit 48 53/0
+
+case a gold mine
+aivisit 48 53/6
+
+case a mystical garden
+aivisit 48 55/0
+
+case a pyramid
+aivisit 48 63/0
+
+case gold
+aivisit 48 79/6
+
+case wood
+aivisit 48 79/0
+
+case a scholar
+aivisit 48 81/0
+
+case a crypt
+aivisit 48 84/0
+
+case a shrine
+aivisit 48 88/0
+
+case a learning stone
+aivisit 48 100/0
+
+case a treasure chest
+aivisit 48 101/0
+
+case a treasure chest of the first kind
+aivisit 48 101/1
+
+case a tree of knowledge
+aivisit 48 102/0
+
+case a war machine factory
+aivisit 48 106/0
+
+case a warrior's tomb
+aivisit 48 108/0
+
+case a water wheel
+aivisit 48 109/0
+
+case a windmill
+aivisit 48 112/0
+
+case a witch hut
+aivisit 48 113/0
+
+case a Dragon Utopia
+aivisit 48 25/0
+
+case a temple
+aivisit 48 96/0
+
+case a star axis
+aivisit 48 61/0
+
+case a school of war
+aivisit 48 107/0
+
+case an arena
+aivisit 48 4/0
+
+case a Fountain of Venus
+aivisit 48 63/2
+
+case a Mysterious Creature Dwelling
+aivisit 48 63/3
+
+case an Arcane Tower
+aivisit 48 63/9
+
+case Magic Air Mushroom
+aivisit 48 63/14
+
+case Magic Water Mushroom
+aivisit 48 63/18
+
+case an Altar of Transformation
+aivisit 48 63/20
+
+case Summoning Stones
+aivisit 48 63/21
+
+case a Forgotten Shrine
+aivisit 48 63/22
+
+case Magic Earth Mushroom
+aivisit 48 63/23
+
+case an Alms House
+aivisit 48 63/24
+
+case Magic Fire Mushroom
+aivisit 48 63/29
+
+case a Battle Academy
+aivisit 48 63/32
+
+case a Palace of Dreams
+aivisit 48 63/33
+
+case a Fountain of Life
+aivisit 48 63/48
+
+case a Living Skull
+aivisit 48 63/50
+
+case a Market of Time
+aivisit 48 63/51
+
+case an Artificer
+aivisit 48 63/52
+
+case an Adventure Cave
+aivisit 48 63/57
+
+case a School of Wizardry
+aivisit 48 63/62
+
+case an Emerald Tower
+aivisit 48 63/65
+
+case the Mirror of the Home-Way
+aivisit 48 63/66

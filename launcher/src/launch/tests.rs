@@ -39,7 +39,7 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
     fs::write(s.game.join("EraLuau.dll"), pe(true)).unwrap();
     fs::write(
         s.game.join("era.pack"),
-        "ERA-LUAU-1 1\nmod quick_savings 1 9\n--!strict",
+        "ERA-LUAU-1 1\nmod quick_savings 1 10\n--!strict\n",
     )
     .unwrap();
     fs::write(s.game.join("era.cfg"), "manual install").unwrap();
@@ -76,6 +76,45 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
         r#"printf '%s\n' "$#" "$1" "$PWD" "$H3ERA_PROFILE" > calls"#,
     );
     test(&storage, &mut s);
+}
+
+#[test]
+fn wide_panels_follow_the_era_profile_and_leave_vanilla_unchanged() {
+    fixture(|storage, s| {
+        use crate::profiles::{BattleView, WineDisplay};
+        s.wine_display = WineDisplay::Desktop;
+        s.add("ERA", vec![("quick_savings".into(), 1)]).unwrap();
+        for (profile, choice, wide) in [
+            (1, BattleView::Classic, false),
+            (1, BattleView::Wide, true),
+            (0, BattleView::Wide, false),
+            (1, BattleView::Wide, true),
+        ] {
+            s.select(profile).unwrap();
+            s.battle_view = choice;
+            let config = if profile == 0 {
+                ""
+            } else {
+                "quick_savings 1\n"
+            };
+            let command = prepare_command(storage, s, config).unwrap();
+            let (_, flag) = command
+                .get_envs()
+                .find(|(name, _)| *name == "H3ERA_WIDE_BATTLES")
+                .unwrap();
+            assert_eq!(flag.and_then(|s| s.to_str()), wide.then_some("1"));
+            #[cfg(not(windows))]
+            assert_eq!(
+                command.get_args().nth(1).unwrap(),
+                if wide {
+                    "/desktop=H3ERA,1280x720"
+                } else {
+                    "/desktop=H3ERA,800x600"
+                }
+            );
+            assert_eq!(storage.load().unwrap().battle_view, choice);
+        }
+    });
 }
 
 #[test]
@@ -184,6 +223,120 @@ fn enhancement_sprites_use_the_same_local_and_shared_roots_as_the_game() {
         let report = inspect(store, s);
         assert_eq!(report.installed, [Asset::GemHota]);
         assert!(report.warnings.is_empty());
+    });
+}
+
+#[test]
+fn native_window_archives_follow_the_installer_layout() {
+    fixture(|store, s| {
+        let shared = store.resources().unwrap();
+        for path in [
+            "Mods/Advanced Classes Mod/Data/advanced classes mod.pac",
+            "Mods/Advanced Classes Mod/Data/warmachines.pac",
+            "Mods/Game Enhancement Mod/data/gem_interface.pac",
+            "Mods/Difficulty Mod/Data/difficulty mod.pac",
+            "Mods/Mixed Neutrals/Data/mixed neutrals.pac",
+        ] {
+            resource_pac(s, &shared, path);
+        }
+        let report = inspect(store, s);
+        assert_eq!(
+            report.installed,
+            [
+                Asset::Classes,
+                Asset::Workshops,
+                Asset::GemInterface,
+                Asset::Difficulty,
+                Asset::MixedNeutrals,
+            ]
+        );
+        assert!(report.warnings.is_empty());
+    });
+}
+
+#[test]
+fn trainer_panels_recognize_shared_and_local_archives_independently() {
+    fixture(|store, s| {
+        let shared = store.resources().unwrap();
+        resource_pac(s, &shared, "Mods/TrainerX/Data/Trainer.pac");
+        assert_eq!(inspect(store, s).installed, [Asset::Trainer]);
+        resource_pac(s, &s.assets, "dAta/custom_bf.PAC");
+        assert_eq!(
+            inspect(store, s).installed,
+            [Asset::Trainer, Asset::Battlefields]
+        );
+        fs::write(shared.join("Mods/TrainerX/Data/Trainer.pac"), b"broken").unwrap();
+        let report = inspect(store, s);
+        assert_eq!(report.installed, [Asset::Battlefields]);
+        assert!(report.warnings.iter().any(|w| w.contains("Trainer.pac")));
+    });
+}
+
+#[test]
+fn turn_order_artwork_uses_the_battle_queue_mod() {
+    fixture(|store, s| {
+        let shared = store.resources().unwrap();
+        resource_pac(s, &shared, "Mods/BattleQueue/Data/BattleQueue.pac");
+        assert_eq!(inspect(store, s).installed, [Asset::BattleQueue]);
+    });
+}
+
+#[test]
+fn chronicles_accepts_the_wog_campaign_archive_or_a_loose_portrait_pair() {
+    fixture(|store, s| {
+        let shared = store.resources().unwrap();
+        let package = "Mods/WoG/Data/campaigns_data.pac";
+        resource_pac(s, &shared, package);
+        assert_eq!(inspect(store, s).installed, [Asset::Chronicles]);
+        fs::write(shared.join(package), b"broken").unwrap();
+        let partial = inspect(store, s);
+        assert!(!partial.installed.contains(&Asset::Chronicles));
+        assert!(partial.warnings[0].contains("campaigns_data.pac"));
+        let data = s.assets.join("dAta");
+        fs::write(data.join("TarnumES.pcx"), []).unwrap();
+        fs::write(data.join("TarnumEL.pcx"), []).unwrap();
+        assert_eq!(inspect(store, s).installed, [Asset::Chronicles]);
+        resource_pac(s, &s.assets, package);
+        let all = inspect(store, s);
+        assert_eq!(all.installed, [Asset::Chronicles]);
+        assert!(all.warnings.is_empty());
+    });
+}
+
+#[test]
+fn picture_archives_need_a_directory_and_their_mod_folder() {
+    fixture(|store, s| {
+        // One entry, one central directory row and a ZIP end record.
+        let mut zip = [0_u8; 30 + 46 + 22];
+        zip[..4].copy_from_slice(b"PK\x03\x04");
+        zip[30..34].copy_from_slice(b"PK\x01\x02");
+        zip[76..80].copy_from_slice(b"PK\x05\x06");
+        zip[84] = 1;
+        zip[86] = 1;
+        zip[88] = 46;
+        zip[92] = 30;
+        fs::write(s.assets.join("dAta/RWM_PNG.ZIP"), zip).unwrap();
+        fs::write(s.assets.join("dAta/10SSkills.zip"), zip).unwrap();
+        assert!(inspect(store, s).installed.is_empty());
+
+        let wallpaper = s.assets.join("Mods/Random wallpaper/Data/rwm_png.zip");
+        let ten = store
+            .resources()
+            .unwrap()
+            .join("Mods/10SSkills/Data/10SSkills.zip");
+        fs::create_dir_all(wallpaper.parent().unwrap()).unwrap();
+        fs::create_dir_all(ten.parent().unwrap()).unwrap();
+        fs::write(&wallpaper, &zip[..76]).unwrap();
+        fs::write(&ten, zip).unwrap();
+        let partial = inspect(store, s);
+        assert_eq!(partial.installed, [Asset::TenSkills]);
+        assert!(partial.warnings[0].contains("rwm_png.zip"));
+
+        fs::write(wallpaper, zip).unwrap();
+        resource_pac(s, &s.assets, "dAta/10SSkills.pac");
+        let ready = inspect(store, s);
+        assert_eq!(ready.installed, [Asset::TenSkills, Asset::Wallpapers]);
+        assert!(ready.warnings.is_empty());
     });
 }
 
@@ -483,7 +636,7 @@ fn wine_game_preflight() {
         resource_pac(s, &resources, "Mods/ERA Scripts/Data/ERA Scripts.pac");
         let pack = s.game.join("era.pack");
         let catalog = Catalog::read(&pack).unwrap();
-        assert_eq!(game_id, Some(catalog.schema));
+        assert_eq!(game_id.map(|i| i.schema), Some(catalog.schema));
         let installed = inspect(storage, s).installed;
         // Closing the child handle is sufficient. Wine's background
         // services can retain inherited pipes long after the child exits.
@@ -498,8 +651,11 @@ fn wine_game_preflight() {
             let output = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
             (status, output)
         };
-        for preset in Preset::ALL {
-            if preset == Preset::AdvancedClasses && catalog.get("advanced_classes").is_none() {
+        for &preset in catalog.presets() {
+            if !catalog.is_rules()
+                && preset == Preset::AdvancedClasses
+                && catalog.get("advanced_classes").is_none()
+            {
                 continue;
             }
             let entries = catalog.preset(preset).unwrap();
@@ -528,8 +684,10 @@ fn wine_game_preflight() {
             if mode == "modded" {
                 let log = fs::read_to_string(dir.join("era.log")).unwrap();
                 assert!(
-                    log.lines()
-                        .eq(s.current().entries.iter().map(|(id, _)| id.as_str())),
+                    log.lines().eq(catalog
+                        .load_order(&s.current().entries)
+                        .iter()
+                        .map(|script| script.id.as_str())),
                     "{preset:?}: {log}"
                 );
             } else {
@@ -566,7 +724,11 @@ fn wine_game_preflight() {
         assert!(
             fs::read_to_string(log)
                 .unwrap()
-                .contains("package and runtime schema differ")
+                .contains(if catalog.is_rules() {
+                    "expected an ERA-LUAU-2 pack"
+                } else {
+                    "package and runtime schema differ"
+                })
         );
         assert_eq!(
             fs::read_to_string(s.game.join("era.cfg")).unwrap(),

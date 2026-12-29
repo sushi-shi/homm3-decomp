@@ -2,11 +2,19 @@
 #define HOMM3_ERA_INVENTORY_H
 
 class hero;
+struct type_artifact;
 namespace Era {
-bool sacrifice(hero* who, int index, bool pack, bool ask);
-bool controlItem(hero* who, int index, bool pack);
-void useSupplies(hero* who, const hero* enemy);
-void dailyItems(hero* who);
+bool canReceiveArtifact(const hero* who, int id, bool backpackOnly);
+bool takeFromBag(hero* who, const type_artifact& item);
+bool takeArtifact(hero* who, const type_artifact& item, bool wornFirst);
+struct ItemUse;
+struct HeroCommand;
+bool artifactControl(const hero& h, HeroCommand& e);
+bool currentArtifact(const hero& h, const HeroCommand& e);
+bool useRequested(const ItemUse& use);
+bool removeSelectedItem(hero& h, const ItemUse& use, int item, int spell);
+bool canUseItem(const hero& h, const ItemUse& use, int item, int spell);
+bool useItem(hero& h, const ItemUse& use, int item, int spell);
 }
 
 #endif

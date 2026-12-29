@@ -1,4 +1,6 @@
 --!strict
+--@script 75
+--@option 218
 -- WoG 218. Replace the placement phase with a speed bonus.
 local api = require("./api")
 

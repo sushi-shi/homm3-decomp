@@ -14,14 +14,18 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_sorcery.h"
+#include "events.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_classes.h"
 #include "era_achievements.h"
+#include "era_fate.h"
+#include "era_merit_windows.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "spelldefs.h"
+#include "combatwindow.h"
+#include "soundmgr.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -42,7 +46,8 @@ static int key(const hero* who, Merit kind)
     return who->id * 16 + kind;
 }
 
-static bool evaluate(const hero* who, Merit kind, AchievementResult& r, int gain, int roll, bool detail)
+static bool evaluate(const hero* who, Merit kind, AchievementResult& r, int gain, int roll, bool detail,
+                     int amount = 0)
 {
     if (!eligible(who) || kind < 0 || kind >= MeritCount)
         return false;
@@ -54,6 +59,7 @@ static bool evaluate(const hero* who, Merit kind, AchievementResult& r, int gain
     e.difficulty = gpGame->sSetup.difficulty;
     e.roll = roll;
     e.detail = detail;
+    e.amount = amount;
     return emit(e, r);
 }
 
@@ -65,91 +71,47 @@ int merit(const hero* who, Merit kind)
     return evaluate(who, kind, r, 0, 0, false) ? r.effect : 0;
 }
 
-void achieve(hero* who, Merit kind, bool announce, int gain)
+// Lines 192 to 213: the first two ranks do not stop the player. The panel of the
+// map tells of them for three seconds.
+static void noteRank(const hero* who, Merit kind, int resource, const AchievementResult& r)
+{
+    if (kind == TreasureHunter)
+        showNotice(r.message,
+                   NoticePicture(akHeroTraits[who->portrait].m_large_portrait_name, 0, r.captions[0]),
+                   NoticePicture("opt7600.def", 1, r.captions[1]), 3000);
+    else
+        showNotice(r.message, NoticePicture("opt7601.def", 1, r.captions[0]),
+                   NoticePicture("RESOURCE.def", resource, r.captions[1]), 3000);
+}
+
+void achieve(hero* who, Merit kind, bool announce, int gain, int resource, int amount)
 {
     AchievementResult r = {0};
-    if (!evaluate(who, kind, r, gain, 0, false))
+    if (!evaluate(who, kind, r, gain, 0, false, amount))
         return;
+    const bool human = announce && gpGame->IsHuman(who->playerOwner);
     store(Achievements, key(who, kind), r.progress);
     if (r.increase && kind == WisdomSeeker)
         who->AdjustPrimarySkill(ePriSkillKnowledge, 1);
-    if (announce && r.message[0] && gpGame->IsHuman(who->playerOwner))
-        NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, RES_HERO, who->portrait,
-                     -1, 0, -1, 0, -1, 0);
-    if (kind == MapScholar && r.effect && Random(0, 99) < r.effect) {
-        int stat = Random(0, 3);
-        who->AdjustPrimarySkill(stat, 1);
-        if (announce && gpGame->IsHuman(who->playerOwner))
-            NormalDialog("{Scholar}\n\nAn additional skill point!", NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_PRIMARY_SKILL_ATTACK + stat, 1, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-bool achievements(hero* who)
-{
-    if (!eligible(who))
-        return false;
-    int page = 0;
-    for (;;) {
-        AchievementResult cards[6] = {{0}};
-        const char* labels[8];
-        const char* details[8];
-        int n = 0;
-        for (int i = page * 6; i < MeritCount && n < 6; ++i) {
-            if (!evaluate(who, Merit(i), cards[n], 0, 0, true))
-                return false;
-            labels[n] = cards[n].title;
-            details[n] = cards[n].message;
-            ++n;
-        }
-        labels[n] = page == 2 ? "First page" : "Next page";
-        details[n] = "Show the next group of achievements.";
-        labels[n+1] = "Biography";
-        details[n+1] = who->get_biography();
-        sprintf(gText, "{%s}\n\nAchievements (%d/3)", who->name, page+1);
-        int picked = chooseDetails(gText, labels, n+2, details);
-        if (picked < 0)
-            return true;
-        if (picked == n)
-            page = (page+1) % 3;
-        else
-            NormalDialog(details[picked], NORMAL_DIALOG_DEFAULT, -1, -1, RES_HERO,
-                         who->portrait, -1, 0, -1, 0, -1, 0);
-    }
-}
-
-int treasure(const hero* who, int gold)
-{
-    gold=enrich(who,-1,gold);
-    if (who && handles(onCavePowers) && read(HermitWealth,who->id)>=3)
-        gold = gold>3750 ? 7500 : gold*2;
-    int extra = merit(who, TreasureHunter);
-    if (!extra)
-        return gold;
-    int amount = gold + extra;
-    return amount > 7500 ? 7500 : amount;
-}
-
-int extraResources(const hero* who, int type)
-{
-    if (!eligible(who) || !read(Achievements, key(who, Collector)))
-        return 0;
-    AchievementResult r = {0};
-    return evaluate(who, Collector, r, 0, Random(0, 99), false) ? r.extra * (type == GOLD ? 100 : 1) : 0;
-}
-
-void inspectMine(hero* who, int type, bool announce)
-{
-    if (!eligible(who) || type < 0 || type >= NUM_RESOURCES)
+    if (r.increase && kind == Courier)
+        addFate(who, Hastened, r.effect, 999);
+    if (!human)
         return;
-    int gain = merit(who, Inspector) * (type == WOOD || type == ORE ? 2 : type == GOLD ? 1000 : 1);
-    if (gain) {
-        who->GiveResource(EGameResource(type), gain);
-        if (announce && gpGame->IsHuman(who->playerOwner))
-            NormalDialog("{Inspector}\n\nIdle mine production", NORMAL_DIALOG_DEFAULT, -1, -1,
-                         type, gain, -1, 0, -1, 0, -1, 0);
-    }
-    achieve(who, Inspector, announce);
+    if (r.increase && r.panel)
+        noteRank(who, kind, resource, r);
+    else if (r.increase)
+        showAward(who, kind, r);
+    else if (r.message[0])
+        NormalDialog(r.message, NORMAL_DIALOG_DEFAULT);
+}
+
+void achievements(hero* who)
+{
+    AchievementResult cards[MeritCount] = {{0}};
+    for (int i = 0; i < MeritCount; ++i)
+        if (!evaluate(who, Merit(i), cards[i], 0, 0, true))
+            return;
+    showMerits(who, cards);
 }
 
 static Merit faction(int unit)
@@ -167,69 +129,147 @@ void defeatedMonsters(hero* who, int unit, int count, bool announce)
         achieve(who, faction(unit), announce, count > INT_MAX/value ? INT_MAX : count*value);
 }
 
-int primaryBeforeVisit(hero* who, int object)
-{
-    if (!eligible(who))
-        return -1;
-    switch (object) {
-    case ARENA: case DEFENSE_TOWER: case GARDEN_OF_REVELATION: case LIBRARY:
-    case MAGIC_SCHOOL: case MERC_CAMP: case POWER_SCHOOL: case WAR_SCHOOL:
-        return who->GetPrimarySkill(0) + who->GetPrimarySkill(1) +
-               who->GetPrimarySkill(2) + who->GetPrimarySkill(3);
-    }
-    return -1;
-}
+// The places of one kind that a hero has used, one bit for each.
+static bool g_catapultUsed, g_catapultAgain;
 
-void siegeWon(hero* who, bool offense, bool announce)
-{
-    achieve(who, offense ? Invader : Defender, announce);
-}
-
-static bool g_catapultUsed;
+// What a battle leaves for its later moments: the raider's speed, the enemy of
+// the wild creatures, and the lines for the first round.
+struct Opening {
+    int raid;
+    int rage;
+    Merit fury;
+    bool dragon;
+};
+static Opening g_opening;
 
 void battleMerits(combatManager& battle, const type_point& pos)
 {
-    g_catapultUsed = false;
+    g_catapultUsed = g_catapultAgain = false;
+    memset(&g_opening, 0, sizeof(g_opening));
+    g_opening.fury = MeritCount;
     if (!handles(onAchievement))
         return;
     NewmapCell* tile = pos.x >= 0 && pos.x < MAP_WIDTH && pos.y >= 0 && pos.y < MAP_HEIGHT &&
         pos.z >= 0 && pos.z < gpGame->GetNumMapLevels() ? gpGame->get_cell(pos) : NULL;
-    int raid = tile && tile->type == CREATURE_BANK && (tile->objectIndex < 13 || tile->objectIndex > 16)
+    g_opening.raid = tile && tile->type == CREATURE_BANK && (tile->objectIndex < 13 || tile->objectIndex > 16)
         ? merit(battle.Heroes[0], Raider) : 0;
-    int fury = tile && tile->type == MONSTER && faction(tile->objectIndex) != MeritCount ?
+    g_opening.rage = tile && tile->type == MONSTER && faction(tile->objectIndex) != MeritCount ?
         merit(battle.Heroes[0], faction(tile->objectIndex)) : 0;
+    if (g_opening.rage)
+        g_opening.fury = faction(tile->objectIndex);
+}
+
+static void battleLog(const char* text)
+{
+    if (text[0] && !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow)
+        gpCombatManager->mainWindow->combat_message(text, true, false);
+}
+
+static void announce(Merit kind)
+{
+    Achievement e = {kind};
+    AchievementResult r = {0};
+    if (emit(e, r))
+        battleLog(r.note);
+}
+
+// Lines 357 to 426 and 652 to 691, as the field opens. The first stack has been
+// chosen by then.
+void drawMerits(combatManager& battle)
+{
+    if (!handles(onAchievement))
+        return;
+    // ES_PlayAnimationOnMultipleStacks (lines 908 to 920), also used by battleAuras:
+    // ERM skips fixed slots 20 and 41 to pack each side's 21 records into 20 flags.
+    // The last deployed stack still gets its flag.
+    typedef bool Marks[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    Marks dragons, furious;
+    memset(dragons, 0, sizeof(dragons));
+    memset(furious, 0, sizeof(furious));
+    int i;
     for (int side = 0; side < 2; ++side) {
-        int penalty = merit(battle.Heroes[1-side], Dragonbane);
-        for (int i = 0; i < battle.numArmies[side]; ++i) {
+        const int fear = merit(battle.Heroes[1-side], Dragonbane);
+        for (i = 0; fear && i < battle.numArmies[side] && i < combatManager::MAX_COMBAT_ARMIES; ++i) {
             army& a = battle.Armies[side][i];
-            if (a.numTroops < 1 || a.armyType < 0)
+            if (a.numTroops < 1 || !a.Is(creatureDragon) || !a.Is(creatureAlive))
                 continue;
             TCreatureTypeTraits& t = a.sMonInfo;
-            int dragon = a.Is(creatureDragon) && a.Is(creatureAlive) ? penalty : 0;
-            int speed = t.speed - dragon + (side ? 0 : raid);
-            if (dragon && speed < 1) speed = 1;
+            const int speed = max(1, t.speed - fear);
             a.origSpeed += speed - t.speed;
             t.speed = speed;
-            t.attackSkill += side ? fury : 0;
-            int loss = dragon + (side ? fury : 0);
-            t.defenseSkill = t.defenseSkill > loss ? t.defenseSkill-loss : 0;
+            t.defenseSkill = max(0, t.defenseSkill - fear);
+            dragons[side][i] = g_opening.dragon = true;
+        }
+    }
+    const bool visible = !battle.IsQuickCombat();
+    if (visible && g_opening.dragon) {
+        launch_sample("WEAKNESS.82M");
+        battle.ShowMassSpell(dragons, 19, false);
+    }
+    // Lines 672-689. Only a human attacker changes neutral stacks. The
+    // visible sound and mass effect still run for an empty target list.
+    const bool enrage = g_opening.rage && battle.IsHuman[COMBAT_ATTACKER];
+    for (i = 0; enrage && i < battle.numArmies[1] && i < combatManager::MAX_COMBAT_ARMIES; ++i) {
+        army& a = battle.Armies[1][i];
+        if (a.numTroops < 1 || a.armyType < 0)
+            continue;
+        a.sMonInfo.attackSkill += g_opening.rage;
+        a.sMonInfo.defenseSkill = max(0, a.sMonInfo.defenseSkill - g_opening.rage);
+        furious[1][i] = true;
+    }
+    if (visible && g_opening.rage) {
+        launch_sample("FRENZY.82M");
+        battle.ShowMassSpell(furious, 28, false);
+    }
+}
+
+// Lines 465 to 480. A raider's troops are not faster while they are placed.
+void raidersHurry(combatManager& battle)
+{
+    if (!handles(onAchievement))
+        return;
+    for (int i = 0; g_opening.raid && i < battle.numArmies[0]; ++i) {
+        army& a = battle.Armies[0][i];
+        if (a.numTroops > 0 && a.armyType >= 0) {
+            a.sMonInfo.speed += g_opening.raid;
+            a.origSpeed += g_opening.raid;
         }
     }
 }
 
+// Lines 428 and 693, in the first round.
+void meritNotes()
+{
+    if (!handles(onAchievement))
+        return;
+    if (g_opening.dragon)
+        announce(Dragonbane);
+    if (g_opening.fury != MeritCount)
+        announce(g_opening.fury);
+}
+
 static bool trigger(const hero* who, Merit kind)
 {
-    if (!eligible(who) || !read(Achievements, key(who, kind)))
+    if (!merit(who, kind))
         return false;
     AchievementResult r = {0};
-    return evaluate(who, kind, r, 0, SRandom(0, 99), false) && r.trigger;
+    if (!evaluate(who, kind, r, 0, SRandom(0, 99), false) || !r.trigger)
+        return false;
+    battleLog(r.note);
+    return true;
 }
 
 void nextRound(combatManager& battle)
 {
-    g_catapultUsed = false;
-    for (int side = 0; side < 2; ++side) {
-        if (!trigger(battle.Heroes[1-side], Witcher))
+    g_catapultUsed = g_catapultAgain = false;
+    if (!handles(onAchievement) || !battle.Heroes[0])
+        return;
+    // Each side rolls against the other hero's own effective Witcher rank.
+    const int chances[2] = {merit(battle.Heroes[1], Witcher), merit(battle.Heroes[0], Witcher)};
+    army* targets[2] = {NULL, NULL};
+    int side;
+    for (side = 0; side < 2; ++side) {
+        if (!chances[side] || chances[side] <= SRandom(0, 99))
             continue;
         int n = 0;
         army* available[combatManager::MAX_COMBAT_ARMIES+1];
@@ -238,33 +278,59 @@ void nextRound(combatManager& battle)
             if (a.armyType >= 0 && a.numTroops > 0)
                 available[n++] = &a;
         }
-        if (n)
-            available[SRandom(0, n-1)]->SetSpellInfluence(eSpellDisease, 3, eMasteryExpert, NULL);
+        targets[side] = n ? available[SRandom(0, n-1)] : NULL;
     }
+    for (side = 0; side < 2; ++side) {
+        army* target = targets[side];
+        if (!target)
+            continue;
+        target->SetSpellInfluence(eSpellDisease, 3, eMasteryExpert, NULL);
+        if (!battle.IsQuickCombat() && battle.mainWindow) {
+            announce(Witcher);
+            launch_sample("Disease.wav");
+            battle.SpellEffect(eSpellEffectDisease, target, combatManager::DEFAULT_FRAME_DELAY, false);
+        }
+    }
+}
+
+// Before each shot of the catapult (line 944), though only one in a round counts.
+void catapultChance()
+{
+    g_catapultAgain = !g_catapultUsed && trigger(gpCombatManager->Heroes[0], Invader);
 }
 
 bool catapultBonus()
 {
-    if (g_catapultUsed || !trigger(gpCombatManager->Heroes[0], Invader))
-        return false;
-    g_catapultUsed = true;
-    return true;
+    const bool again = g_catapultAgain;
+    g_catapultAgain = false;
+    if (again)
+        g_catapultUsed = true;
+    return again;
 }
 
+// Before the shot of a tower counts.
 void towerHit(army* target)
 {
-    if (target && target->numTroops > 0 && unitAvailable(target->armyType) &&
-        trigger(gpCombatManager->Heroes[1], Defender))
-        target->SetSpellInfluence(eSpellPoison, target->get_spell_time(eSpellPoison)+1, eMasteryNone, NULL);
+    // Towers do not poison war machines.
+    if (!unitAvailable(target->armyType) ||
+        (target->armyType >= eCreatureCatapult && target->armyType <= eCreatureAmmoCart) ||
+        !trigger(gpCombatManager->Heroes[1], Defender))
+        return;
+    target->SetSpellInfluence(eSpellPoison, target->get_spell_time(eSpellPoison)+1, eMasteryNone, NULL);
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    launch_sample("POISON.wav");
+    gpCombatManager->SpellEffect(eSpellEffectPoison, target, combatManager::DEFAULT_FRAME_DELAY, false);
 }
 
 bool fear(army* stack)
 {
-    if (commanderFear(stack))
-        return true;
-    return stack && gpCombatManager->Heroes[stack->group] && stack->Is(creatureAlive) &&
-        !stack->Is(creatureDone) && stack->sMonInfo.baseFightValue < 12000 &&
-        trigger(gpCombatManager->Heroes[1 - stack->group], Slayer);
+    const int side = stack ? stack->get_controlling_side() : 0;
+    return stack && gpCombatManager->Heroes[0] && gpCombatManager->Heroes[1] && stack->Is(creatureAlive) &&
+        !stack->Is(creatureDone) && stack->sMonInfo.baseFightValue <
+            (unitAvailable(eCreatureBloodDragon) ?
+                akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : 12000) &&
+        trigger(gpCombatManager->Heroes[1 - side], Slayer);
 }
 
 } // namespace Era

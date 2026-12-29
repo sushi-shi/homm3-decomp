@@ -1,0 +1,32 @@
+# On the map, inspect the route switch and decline Load, Main Menu and
+# Quit. In battle, try the unavailable Queue, Save and Quick Combat
+# controls. Decline Restart, then return to the battle with O.
+map towns
+released
+pictures windows
+
+case map start
+
+case options on the adventure map
+answer no no no
+inwindow 365,340+right key:L key:M key:Q key:Esc
+button 10
+
+# Show Move Path follows the unrounded x of each message, even when
+# the second press moves the pointer by just one pixel.
+case adjacent right clicks on Show Move Path
+inwindow 366,340+right 365,340+right key:Esc
+button 10
+
+# Restart on the map closes the window before the game asks. In the
+# battle case below, declining Restart leaves the Combat tab open.
+case restart from the map declined
+answer no
+inwindow key:R
+button 10
+
+case options during battle
+answer no
+inwindow 596,250 key:S key:2 596,190 key:3 key:R key:O
+inbattle 2003
+battle 13 20 2 12

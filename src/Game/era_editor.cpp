@@ -4,490 +4,524 @@
 #include "game.h"
 #include "global.h"
 #include "hero.h"
-#include "herospec.h"
 #include "town.h"
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
-#include "text.h"
 #include "kb.h"
-#include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_creatures.h"
-#include "era_input.h"
 #include "era_editor.h"
+#include "era_actor.h"
+#include "era_options.h"
 #include "era_trainer.h"
-#include "era_bank.h"
+#include "era_creatures.h"
+#include "era_mithril.h"
+#include "advmgr_objects.h"
+#include "cmbtmgr.h"
+#include "puzzlewindow.h"
+#include "customcampaign.h"
+#include "development.h"
+#include "era_dialog.h"
+#include "era_input.h"
+#include "era_landmarks.h"
 #include "era_ranks.h"
+#include "era_skills.h"
+#include "era_inventory.h"
+#include "era_window.h"
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "castle.h"
-#include "customcampaign.h"
 #include "spelldefs.h"
 #include "bridge.h"
 #include "state.h"
 
-#include <stdlib.h>
-#include <ctype.h>
-#include <stdio.h>
 #include <limits.h>
+#include <stdio.h>
 #include <string.h>
 
 namespace Era {
-
-enum EditMode { AddValue, SetValue, RemoveValue };
-
-static const char* const colors[8]={"Red","Blue","Tan","Green","Orange","Purple","Teal","Pink"};
-
-static const char* label(int op,town* city,int id,bool plural)
+bool localDevelopment()
 {
-    switch (op) {
-    case EditTroops:
-        if (!unitAvailable(id))
-            return NULL;
-        return plural ? akCreatureTypeTraits[id].m_plural_name : akCreatureTypeTraits[id].m_name;
-    case EditScroll: case EditSpells:
-        return id<70 ? akSpellTraits[id].m_name : NULL;
-    case EditGear:
-        return id<kNumArtifactTypes && id!=144 && id!=145 ? akArtifactTraits[id].m_name : NULL;
-    case EditSkills:
-        return id<kNumSecSkills ? akSSkillTraits[id].m_name : NULL;
-    case EditSelectPlayer:
-    case EditOwner:
-        return id<8 ? colors[id] : NULL;
-    case EditSelectTown:
-        return id<gpGame->townPool.size() ? gpGame->GetTown(id)->cName.c_str() : NULL;
-    case EditSelectHero:
-        return id<kNumHeroes && gpGame->GetHero(THeroID(id))->id==id ? gpGame->GetHero(THeroID(id))->name : NULL;
-    case EditBuilding:
-        if (city && id<MAX_BUILDING_TYPE && (gTownEligibleBuildMask[city->townType]&bitNumber[id]))
-            return GetBuildingName(TTownType(city->townType),id);
-    }
-    return NULL;
-}
-
-static bool contains(const char* label,const char* fragment)
-{
-    int n=strlen(fragment);
-    for (;*label;++label)
-        if (!strnicmp(label,fragment,n))
-            return true;
-    return false;
-}
-
-static int resolve(const EditDialogResult& change,town* site)
-{
-    const char* text=change.target;
-    if (!text[0])
-        return -1;
-    char* end;
-    long id=strtol(text,&end,10);
-    if (!*end && id>=0 && id<kNumCreatureAndSiegeWeaponTypes) {
-        const char* entry=label(change.command,site,id,false);
-        return entry && *entry ? id : -1;
-    }
-    int match=-1;
-    for (id=0;id<kNumCreatureAndSiegeWeaponTypes;++id) {
-        for (int p=0;p<(change.command==EditTroops ? 2 : 1);++p) {
-            const char* entry=label(change.command,site,id,p!=0);
-            if (!entry || !entry[0])
-                continue;
-            if (!stricmp(entry,text))
-                return id;
-            if (match<0 && contains(entry,text))
-                match=id;
-        }
-    }
-    return match;
-}
-
-int selectedColor(const char* target)
-{
-    if (!stricmp(target,"none") || !stricmp(target,"neutral") || !strcmp(target,"8"))
-        return -1;
-    EditDialogResult color={0};
-    color.command=EditOwner;
-    strncpy(color.target,target,sizeof(color.target)-1);
-    int id=resolve(color,NULL);
-    return id<0 ? -2 : id;
-}
-
-static int amount(const EditDialogResult& change,int current,int maximum,int minimum=0)
-{
-    __int64 value=change.value;
-    if (change.mode!=SetValue)
-        value=current+(change.mode==RemoveValue ? -value : value);
-    return value<minimum ? minimum : value>maximum ? maximum : int(value);
-}
-
-static bool townBuilding(town* site,const EditDialogResult& r)
-{
-    if (!site)
+    if (!gpGame || !running() || network() || gpGame->IsMultiplayer() || giNumHumanPlayers!=1 ||
+        gbInReplay || gbGoSolo || cheatsDisabled())
         return false;
-    bool all=!stricmp(r.target,"all");
-    int id=all ? -1 : resolve(r,site);
-    if (!all && id<0)
+    const int player=gpGame->GetLocalPlayerGamePos();
+    return unsigned(player)<kNumPlayers && gpGame->IsLocalHuman(player) && !gpGame->playerDead[player];
+}
+
+void markDevelopmentEdit()
+{
+    gpGame->bIsCheater=1;
+    if (gbInCampaign)
+        gpGame->sCampaign.set_cheated(true);
+}
+
+static int s_uses;
+
+void forgetCheats()
+{
+    s_uses=0;
+}
+
+int cheatUses()
+{
+    return s_uses;
+}
+
+// Removing a single upgrade leaves the buildings it replaced. The inclusion
+// table also contains their ancestors, so keep only the immediate predecessors.
+static void removeBuilding(town& city,int id)
+{
+    if (id==HALL_VILLAGE_ID || !city.HasBuilding(id,false))
+        return;
+    city.demolish(type_building_id(id));
+    const __int64* included=town::included_buildings[city.townType];
+    __int64 previous=included[id];
+    // An upgraded horde contains both the horde and the improved dwelling.
+    // Removing the extra growth keeps the improved dwelling.
+    if (id==HORDE_UPG_ID || id==HORDE_2_UPG_ID)
+        previous&=~bitNumber[id-1];
+    for (int i=0;i<MAX_BUILDING_TYPE;++i)
+        if (previous & bitNumber[i])
+            previous&=~included[i];
+    for (int j=0;j<MAX_BUILDING_TYPE;++j)
+        if (previous & bitNumber[j])
+            city.mark(type_building_id(j));
+    if (id>=DWELLING_0_ID) {
+        const int slot=id-DWELLING_0_ID;
+        if (id>=DWELLING_0_UPG_ID)
+            city.population[slot-kNumCreatureTypesPerTown]=city.population[slot];
+        city.population[slot]=0;
+    }
+    city.update_full_building_mask();
+    if (id<=MAGE_GUILD5_ID || (city.townType==eTownTower && id==LIBRARY_ID)) {
+        int level=MAGE_GUILD_LEVELS;
+        while (level && !city.HasBuilding(level-1,false))
+            --level;
+        city.mageLevel=static_cast<signed char>(level);
+        city.set_spells_available();
+    }
+}
+
+void editBuilding(town& city,int id,bool build,bool applySpecialEffects)
+{
+    const int kind=city.townType;
+    if (unsigned(kind)>=kNumTownTypes || unsigned(id)>=MAX_BUILDING_TYPE)
+        return;
+    if (!build) {
+        removeBuilding(city,id);
+        return;
+    }
+    if (city.HasBuilding(id,true) ||
+        (!(gTownEligibleBuildMask[kind] & bitNumber[id]) && id!=HALL_VILLAGE_ID) ||
+        (id==DOCK_ID && !city.CanBuildDock()) ||
+        (kind==eTownCastle && id==LIGHTHOUSE_ID && !city.HasBuilding(DOCK_ID,true)))
+        return;
+    city.BuildBuilding(id,false,applySpecialEffects);
+}
+
+// Both editors use the game's faction masks. Slot 23 holds a special
+// building or an automatic hall decoration. Only Rampart and Inferno have
+// a second horde (24/25). Upgrading a dwelling upgrades its horde as well.
+void editBuildings(town& city,bool build,bool applySpecialEffects)
+{
+    if (unsigned(city.townType)>=kNumTownTypes)
+        return;
+    if (build) {
+        // Set up the population before a horde absorbs its dwelling.
+        int id;
+        for (id=DWELLING_0_ID;id<MAX_BUILDING_TYPE;++id)
+            editBuilding(city,id,true,applySpecialEffects);
+        for (id=0;id<DWELLING_0_ID;++id)
+            if (id!=HORDE_UPG_ID && id!=HORDE_2_UPG_ID)
+                editBuilding(city,id,true,applySpecialEffects);
+    } else {
+        city.clearBuildings();
+        memset(city.population,0,sizeof(city.population));
+        city.mageLevel=0;
+        city.set_spells_available();
+        city.BuildBuilding(HALL_VILLAGE_ID,false,false);
+    }
+    // Both scripts end with CA:I0, even when the last building already
+    // updated the town's appearance.
+    gpGame->ConvertObject(gpGame->worldMap.cell(city.mapX,city.mapY,city.mapZ));
+}
+
+namespace {
+// Editing a mobile hero needs the same temporary map placement as a
+// quick save. Leave the user's ordinary save filename alone.
+bool checkpoint()
+{
+    char name[sizeof(gpGame->cGameFilename)];
+    memcpy(name,gpGame->cGameFilename,sizeof(name));
+    type_cell_adjuster heroOnMap;
+    if (gpAdvManager->bCurHeroMobile)
+        heroOnMap.place_mobile_hero();
+    const bool saved=gpGame->SaveGame("Development undo",true,true,true,false);
+    memcpy(gpGame->cGameFilename,name,sizeof(name));
+    return saved;
+}
+
+bool visible(const type_point& p,int player)
+{
+    return mapExtra && p.is_valid() && unsigned(p.z)<gpGame->GetNumMapLevels() &&
+           (GetMapExtra(p) & (1<<player));
+}
+
+bool combatSeat(int local)
+{
+    return gpCombatManager && !gpCombatManager->bBattleOver &&
+        unsigned(gpCombatManager->currControl)<2 &&
+        gpCombatManager->IsLocalHuman[gpCombatManager->currControl] &&
+        gpCombatManager->iPlayer[gpCombatManager->currControl]==local &&
+        !gpCombatManager->IsHuman[1-gpCombatManager->currControl];
+}
+
+bool roster(int entry,int slot,hero*& who,town*& city)
+{
+    if (!gpAdvManager->advWindow || unsigned(slot)>=5)
         return false;
-    __int64 mask=0;
-    for (int i=0;i<MAX_BUILDING_TYPE;++i) {
-        if (site->HasBuilding(i,false))
-            mask|=bitNumber[i];
-        if ((i!=id && !all) || i==DOCK_WITH_BOAT_ID ||
-            !(gTownEligibleBuildMask[site->townType]&bitNumber[i]))
-            continue;
-        if (r.mode==RemoveValue)
-            mask&=~bitNumber[i];
-        else if (!site->HasBuilding(i,false))
-            site->BuildBuilding(i,false,true);
+    TAdventureMapWindow& view=*gpAdvManager->advWindow;
+    if (entry==EditHero) {
+        const int row=view.topHero+slot;
+        if (unsigned(row)>=gpCurPlayer->numHeroes || unsigned(listedHero(gpCurPlayer,row))>=kNumHeroes)
+            return false;
+        who=gpGame->GetHero(listedHero(gpCurPlayer,row));
+    } else {
+        const int row=view.topTown+slot;
+        if (unsigned(row)>=gpCurPlayer->numTowns || unsigned(listedTown(gpCurPlayer,row))>=gpGame->townPool.size())
+            return false;
+        city=gpGame->GetTown(listedTown(gpCurPlayer,row));
     }
-    if (r.mode==RemoveValue) {
-        site->set_mask(mask|bitNumber[HALL_VILLAGE_ID]);
-        while (site->mageLevel>0 && !site->HasBuilding(site->mageLevel-1,false))
-            --site->mageLevel;
-        site->set_spells_available();
-    }
-    site->destroy_extra_capitol();
     return true;
 }
 
-static bool troops(hero* who,int slot,const EditDialogResult& r,bool ask)
+bool ownedTile(const type_point& point,hero*& who,town*& city)
 {
-    armyGroup& group=who->heroArmy;
-    int id=slot>=0 && slot<7 && !r.target[0] ? int(group.armies[slot]) : resolve(r,NULL);
-    if (!unitAvailable(id))
-        return false;
-    EditDialogResult change=r;
-    if (change.value<0 && ask)
-        change.value=boundedInput(akCreatureTypeTraits[id].m_plural_name,"Number of creatures",0,1000000);
-    if (change.value<0 || change.value>1000000)
-        return false;
-    if (slot<0 && change.mode==AddValue) {
-        for (int i=0;i<7;++i)
-            if (group.armies[i]==id && group.numTroops[i]>INT_MAX-change.value)
-                return false;
-        return change.value>0 && group.Add(TCreatureType(id),change.value,-1)!=0;
+    NewmapCell* tile=gpGame->get_cell(point);
+    who=NULL;
+    city=NULL;
+    if (tile->type==HERO)
+        who=gpGame->GetHero(tile->GetHeroId());
+    else if (gpGame->GetCurrHero() && gpGame->GetCurrHero()->get_location()==point)
+        who=gpGame->GetCurrHero();
+    if (tile->get_map_object()==TOWN) {
+        NewmapCell* gate=tile->cell_is_trigger() ? tile : tile->get_trigger_cell();
+        if (gate && gate->get_map_object()==TOWN && gate->get_map_extraInfo()<gpGame->townPool.size())
+            city=gpGame->GetTown(gate->get_map_extraInfo());
     }
-    if (slot<0)
-        for (int j=0;j<7;++j)
-            if (group.armies[j]==id) {
-                slot=j;
-                break;
-            }
-    if (unsigned(slot)>=7)
-        return false;
-    bool same=group.armies[slot]==id;
-    if (!same && change.mode==RemoveValue)
-        return false;
-    int count=amount(change,same ? group.numTroops[slot] : 0,1000000);
-    if (!count) {
-        if (group.GetNumArmies()<=1 || group.armies[slot]==eCreatureNone)
-            return false;
-        group.Dismiss(slot);
-        return true;
-    }
-    if (!same && group.numTroops[slot]>0) {
-        if (!releaseBanners(who,slot))
-            return false;
-        clearRank(group,slot);
-    }
-    group.armies[slot]=TCreatureType(id);
-    group.numTroops[slot]=count;
-    syncRanks(group);
-    return true;
+    return who || city;
 }
 
-static bool scroll(hero* who,int spell,bool remove)
+bool creatureAllowed(int creature)
 {
-    if (!remove)
-        return who->GiveArtifact(type_artifact(SpellID(spell)),false,false);
+    return ordinaryUnit(creature) && akCreatureTypeTraits[creature].hitPoints>0 &&
+           akCreatureTypeTraits[creature].m_name && *akCreatureTypeTraits[creature].m_name;
+}
+
+type_artifact itemOf(const EditDialogResult& r)
+{
+    return r.command==EditScroll ? type_artifact(SpellID(r.index)) : type_artifact(TArtifact(r.index));
+}
+
+bool hasItem(const hero& h,const type_artifact& item)
+{
     int i;
-    for (i=0;i<HERO_BACKPACK_CAPACITY;++i) {
-        const type_artifact& item=who->get_backpack(i);
-        if (item.type==eArtifactSpellScroll && item.spell==spell) {
-            who->remove_backpack_artifact(short(i));
-            return true;
-        }
-    }
     for (i=0;i<kNumArtifactSlots;++i) {
-        const type_artifact& item=who->get_artifact(TArtifactSlot(i));
-        if (item.type==eArtifactSpellScroll && item.spell==spell) {
-            who->remove_artifact(TArtifactSlot(i));
+        const type_artifact& one=h.get_artifact(TArtifactSlot(i));
+        if (one.type==item.type && one.spell==item.spell)
             return true;
-        }
+    }
+    for (i=0;i<HERO_BACKPACK_CAPACITY;++i) {
+        const type_artifact& one=h.get_backpack(i);
+        if (one.type==item.type && one.spell==item.spell)
+            return true;
     }
     return false;
 }
 
-bool applyEdit(hero* who,town* site,int slot,const EditDialogResult& r,bool ask,int player)
+// Validate against the live stack, inventory, terrain and building tables.
+// The parser has already resolved names, quantities and slot numbers.
+bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* pointer,bool battle)
 {
-    if (!gpGame || gpGame->IsMultiplayer())
-        return false;
-    int owner=site ? site->playerOwner : who ? who->playerOwner : unsigned(player)<8 ? player : giCurPlayer;
-    int id=r.index;
-    bool remove=r.mode==RemoveValue;
+    if (battle)
+        return r.command==EditMulticast || r.command==EditDamage ||
+               (r.command==EditSpellsAll && r.value==1 && who);
     switch (r.command) {
-    case EditToggle:
-        store(CheatMode,0,id==1 ? -1 : 1);
-        return true;
-    case EditReveal: case EditHide: {
-        if (unsigned(giCurPlayer)>=8)
-            return false;
-        for (int z=0;z<gpGame->GetNumMapLevels();++z) {
-            if (r.command==EditReveal)
-                gpGame->SetVisibility(MAP_WIDTH/2,MAP_HEIGHT/2,z,giCurPlayer,MAP_WIDTH,false);
-            else
-                gpGame->ResetVisibility(MAP_WIDTH/2,MAP_HEIGHT/2,z,giCurPlayer,MAP_WIDTH);
-        }
-        return true;
-    }
-    case EditReport:
-        return exportState();
-    case EditOwner:
-        return editOwner(who,site,selectedColor(r.target));
     case EditBuilding:
-        return townBuilding(site,r);
-    case EditResources:
-        if (unsigned(owner)>=8 || unsigned(id)>=8)
+        if (!city || unsigned(city->townType)>=kNumTownTypes)
             return false;
-        if (id==7)
-            store(Mithril,owner,amount(r,read(Mithril,owner),INT_MAX));
-        else {
-            int value=gpGame->player[owner].resources[id];
-            gpGame->player[owner].resources[id]=amount(r,value,INT_MAX);
-        }
+        if (r.index==-1)
+            return true;
+        if (unsigned(r.index)>=MAX_BUILDING_TYPE || r.index==HALL_VILLAGE_ID)
+            return false;
+        if (!r.value)
+            return city->HasBuilding(r.index,false);
+        return !city->HasBuilding(r.index,true) && (gTownEligibleBuildMask[city->townType] & bitNumber[r.index]) &&
+               (r.index!=DOCK_ID || city->CanBuildDock()) &&
+               (r.index!=LIGHTHOUSE_ID || city->townType!=eTownCastle || city->HasBuilding(DOCK_ID,true));
+    case EditReveal: case EditHide: return mapExtra!=NULL;
+    case EditMap:
+        return pointer && canEditTile(*pointer,r) && (r.index!=1 || (who && who==gpGame->GetCurrHero()));
+    case EditResources: case EditDay: case EditFastBuild: case EditEvent: case EditPassability:
+    case Development::Supplies: case Development::Puzzle:
+    case Development::Victory: case Development::Defeat: case Development::Autoplay:
         return true;
     }
     if (!who)
         return false;
+    int i;
+    const armyGroup& group=who->heroArmy;
     switch (r.command) {
-    case EditTroops:
-        return troops(who,slot,r,ask);
-    case EditTraining: case EditRanks:
-        return unsigned(r.value)<=161700 &&
-            editTraining(who,slot,remove ? -r.value : r.value,r.command==EditRanks,r.mode==SetValue);
-    case EditGear:
-        id=resolve(r,NULL);
-        if (id<0 || id==eArtifactSpellScroll)
-            return false;
-        if (remove)
-            return who->remove_artifact(TArtifact(id));
-        return who->GiveArtifact(type_artifact(TArtifact(id)),false,false);
-    case EditScroll:
-        id=resolve(r,NULL);
-        return id>=0 && scroll(who,id,remove);
-    case EditExperience: case EditLevels: {
-        int goal=r.command==EditLevels ? hero::GetExperience(amount(r,who->Level,74,1)) :
-            amount(r,who->experience,hero::GetExperience(74));
-        if (goal<who->experience) {
-            who->experience=goal;
-            who->Level=short(hero::GetLevel(goal));
-        } else
-            who->GiveExperience(goal-who->experience,ask,false);
-        return true;
-    }
-    case EditLuck:
-        who->luckBonus=char(amount(r,who->luckBonus,127,-127));
-        return true;
-    case EditMorale:
-        who->moraleBonus=char(amount(r,who->moraleBonus,127,-127));
-        return true;
-    case EditMovement:
-        who->currMobility=amount(r,who->currMobility,1000000);
-        return true;
-    case EditMana:
-        who->mana=short(amount(r,who->mana,32767));
-        return true;
-    case EditSpells:
-        id=resolve(r,NULL);
-        if (id<0 || (!remove && !who->IsWieldingArtifact(eArtifactSpellbook) &&
-                !who->GiveArtifact(type_artifact(eArtifactSpellbook),false,false)))
-            return false;
-        if (remove)
-            who->ForgetSpell(SpellID(id));
-        else
-            who->AddSpell(id);
-        return true;
     case EditPrimary:
-        if (unsigned(id)>=4)
+        return r.value<=primaryCap();
+    case EditTroops:
+        if (!creatureAllowed(r.index))
             return false;
-        who->SetPrimarySkill(id,amount(r,who->GetStoredPrimarySkill(id),127));
-        return true;
-    case EditSkills: {
-        id=resolve(r,NULL);
-        if (id<0)
+        for (i=0;i<7;++i)
+            if (group.armies[i]==r.index)
+                return group.numTroops[i]<=INT_MAX-r.value;
+        // A full army never opens a second, unquoted exchange.
+        for (i=0;i<7;++i)
+            if (group.armies[i]==eCreatureNone)
+                return true;
+        return false;
+    case EditStack:
+        if (!creatureAllowed(r.object))
             return false;
-        int mastery=r.value;
-        if (mastery<0 && ask) {
-            const char* choices[]={"Remove","Basic","Advanced","Expert"};
-            mastery=choose(akSSkillTraits[id].m_name,choices,4);
-        }
-        if (unsigned(mastery)>3 || (!who->SSLevel[id] && mastery && who->numSSs>=maxSkills()))
-            return false;
-        who->SetSS(id,mastery);
-        return true;
+        if (r.value)
+            return true;
+        for (i=0;i<7;++i)
+            if (i!=r.index && group.armies[i]!=eCreatureNone && group.numTroops[i]>0)
+                return true;
+        return false;
+    case EditHenchUnit:
+        return creatureAllowed(r.value);
+    case EditTraining: case EditRanks: {
+        int count=0;
+        for (i=0;i<7;++i)
+            if ((r.index<0 || r.index==i) && group.armies[i]!=eCreatureNone) {
+                int maximum=0;
+                training(group,i,maximum);
+                if (maximum<=0 || (r.command==EditTraining && r.value>maximum))
+                    return false;
+                ++count;
+            }
+        return count>0;
     }
+    case EditGear: case EditScroll: {
+        const type_artifact item=itemOf(r);
+        if (item.type==eArtifactCatapult)
+            return false;
+        if (r.mode==2)
+            return hasItem(*who,item);
+        return canReceiveArtifact(who,item.type,false) &&
+               (item.type!=eArtifactSpellbook || !hasItem(*who,item));
+    }
+    case Development::FillSlots:
+        for (i=0;i<7;++i)
+            if (group.armies[i]==eCreatureNone)
+                return true;
+        return false;
+    case EditLuck: case EditMorale: case EditExperience: case EditLevels: case EditClearSkills:
+    case EditSkills: case EditMovement: case EditMana: case EditCommander: case EditCommandClass:
+    case EditCommandLevel: case EditCommandPower: case EditCommandGear: case EditHenchman:
+    case EditMaxMachines: case EditSpells: case EditSpellsAll:
+        return true;
     }
     return false;
 }
 
-static void notifyEditor(const char* text)
+bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,const type_point* point)
 {
-    NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    int i;
+    switch (r.command) {
+    case EditExperience:
+        who->experience=r.value;
+        who->CheckLevel();
+        return true;
+    case EditLevels: {
+        const int target=hero::GetExperience(min(r.level,75));
+        who->experience=target;
+        who->CheckLevel();
+        if (who->experience==target)
+            who->Level=short(r.level);
+        return true;
+    }
+    case EditLuck: who->luckBonus=char(r.value); return true;
+    case EditMorale: who->moraleBonus=char(r.value); return true;
+    case EditStack: {
+        armyGroup& group=who->heroArmy;
+        if ((!r.value || group.armies[r.index]!=r.object) && !releaseBanners(group,r.index))
+            return false;
+        setStack(group,r.index,r.object,r.value);
+        return group.numTroops[r.index]==r.value;
+    }
+    case EditRanks: case EditTraining: {
+        bool changed;
+        return editTraining(who,r.index,r.value,r.command==EditRanks,true,changed);
+    }
+    case Development::FillSlots:
+        for (i=0;i<7;++i)
+            if (who->heroArmy.armies[i]==eCreatureNone)
+                addStack(who->heroArmy,r.index,r.value,i);
+        return true;
+    case EditGear: case EditScroll: {
+        const type_artifact item=itemOf(r);
+        if (r.mode==2)
+            return takeArtifact(who,item,false);
+        who->GiveArtifact(item,false,false);
+        return true;
+    }
+    case EditSpellsAll:
+        if (!trainerAction(who,NULL,NULL,r,false,e.owner))
+            return false;
+        if (r.value)
+            who->mana=1000;
+        return true;
+    case EditBuilding:
+        if (r.index<0)
+            editBuildings(*city,r.value!=0,false);
+        else {
+            editBuilding(*city,r.index,r.value!=0,false);
+            gpGame->ConvertObject(gpGame->worldMap.cell(city->mapX,city->mapY,city->mapZ));
+        }
+        city->destroy_extra_capitol();
+        return true;
+    case EditResources:
+        for (i=0;i<NUM_RESOURCES;++i)
+            if (r.index==8 || r.index==i)
+                gpGame->player[e.owner].resources[i]=r.value;
+        if (e.mithril && (r.index==7 || r.index==8))
+            store(Mithril,e.owner,r.value);
+        return true;
+    case Development::Supplies: cheatResources(e.owner); return true;
+    case Development::Puzzle:
+        gpCurPlayer->extraPuzzlePieces=TPuzzleWindow::PUZZLE_PIECE_COUNT;
+        gpAdvManager->ViewPuzzle();
+        return true;
+    case Development::Victory: CheckEndGame(END_GAME_FORCE_VICTORY); return true;
+    case Development::Defeat: CheckEndGame(END_GAME_FORCE_DEFEAT); return true;
+    case Development::Autoplay: enterSolo(); return true;
+    default:
+        return trainerAction(who,city,point,r,true,e.owner);
+    }
+}
 }
 
-bool edit(bool trainer,hero* selected,const type_point* pointer,int entry,int selection)
+// The entire editor interaction is local to this gesture. The selection,
+// cursor and proposed command are never retained by the next invocation.
+bool edit(hero* selected,const type_point* pointer,int entry,int selection)
 {
-    if (!handles(onEditDialog) || gpGame->IsMultiplayer())
+    if (!subscribed(onEditDialog,"development_editor") || !localDevelopment() || !gpAdvManager || !gpCurPlayer)
         return false;
-    hero* who=selected;
-    town* city=NULL;
-    int slot=-1,index=selection;
-    if (entry==EditSlot)
-        slot=selection;
+    const int player=gpGame->GetLocalPlayerGamePos();
+    const bool battle=entry==EditBattle;
+    if (battle ? !combatSeat(player) : giCurPlayer!=player || !gpCurPlayer->IsLocalHuman())
+        return false;
+    const MemoryActor seat=MemoryActor::forPlayer(player);
+    type_point position=pointer ? *pointer : type_point(-1,-1,-1);
+    pointer=!battle && visible(position,player) ? &position : NULL;
+    hero* who=battle ? gpCombatManager->Heroes[gpCombatManager->currControl] : selected;
+    town* city=!battle && unsigned(gpCurPlayer->currTown)<gpGame->townPool.size() ?
+        gpGame->GetTown(gpCurPlayer->currTown) : NULL;
     if (entry==EditHero || entry==EditTown) {
-        int h=-1,t=-1;
-        if (selection>=0 && selection<5 && gpAdvManager && gpAdvManager->advWindow) {
-            TAdventureMapWindow& view=*gpAdvManager->advWindow;
-            if (entry==EditHero && selection+view.topHero<gpCurPlayer->numHeroes)
-                h=gpCurPlayer->heroes[view.topHero+selection];
-            if (entry==EditTown && selection+view.topTown<gpCurPlayer->numTowns)
-                t=gpCurPlayer->towns[view.topTown+selection];
-        } else if (pointer && pointer->is_valid()) {
-            NewmapCell* tile=gpGame->get_cell(*pointer);
-            NewmapCell* gate=tile->get_trigger_cell();
-            if (gate)
-                tile=gate;
-            if (tile->type==HERO)
-                h=tile->extraInfo;
-            else if (tile->type==TOWN)
-                t=tile->get_map_extraInfo();
-        }
-        who=unsigned(h)<kNumHeroes ? gpGame->GetHero(THeroID(h)) : NULL;
-        if (unsigned(t)<gpGame->townPool.size()) {
-            city=gpGame->GetTown(t);
-            entry=EditTown;
-        }
-        if (!city && (!who || unsigned(who->playerOwner)>=8))
+        if (selection>=0) {
+            if (!roster(entry,selection,who,city))
+                return false;
+        } else if (!pointer || !ownedTile(position,who,city))
             return false;
-        index=-1;
     }
-
+    if ((who && who->playerOwner!=player) || (city && city->playerOwner!=player))
+        return false;
+    const int townId=city ? city->id : -1;
+    const int heroId=who ? who->id : -1;
     EditDialog e={0};
-    e.trainer=trainer;
+    e.trainer=true;
     e.command=entry;
-    e.slot=slot;
-    e.index=index;
-    e.hero=who ? who->id : -1;
-    e.owner=city ? city->playerOwner : who ? who->playerOwner : giCurPlayer;
-    e.town=city ? city->id : -1;
-    e.active=read(CheatMode,0)>0;
-    e.uses=read(EditorUses,0);
-    e.level=who ? who->Level : 0;
-    strncpy(e.subject,city ? city->cName.c_str() : who ? who->name : "",sizeof(e.subject)-1);
-    e.choice=-1;
-    if (trainer) {
-        if (!who && gpCurPlayer->numHeroes>0 && unsigned(gpCurPlayer->heroes[0])<kNumHeroes)
-            who=gpGame->GetHero(gpCurPlayer->heroes[0]);
-        e.owner=who ? who->playerOwner : giCurPlayer;
+    e.choice=entry==EditRoster ? Development::Console : Development::Menu;
+    describeEditor(e,who,city,pointer);
+    if (entry==EditScanner) {
+        strcpy(e.answer,"tile");
+        e.asked=true;
     }
-    while (e.command!=EditClose) {
-        if (trainer) {
-            e.hero=who ? who->id : -1;
-            e.level=who ? who->Level : 0;
-            e.town=city ? city->id : -1;
-            e.uses=read(EditorUses,0);
-            e.subject[0]=0;
-            const char* name=city ? city->cName.c_str() : who ? who->name : unsigned(e.owner)<8 ? colors[e.owner] : "";
-            strncpy(e.subject,name,sizeof(e.subject)-1);
-            for (int i=0;i<7;++i) {
-                e.units[i]=who ? who->heroArmy.armies[i] : eCreatureNone;
-                e.counts[i]=who ? max(0,who->heroArmy.numTroops[i]) : 0;
-            }
-            trainerSnapshot(e,pointer);
-        }
-        EditDialogResult r={0};
+    EditDialogResult r;
+    for (;;) {
+        if (!seat.current() || !localDevelopment())
+            return true;
+        memset(&r,0,sizeof(r));
         if (!emit(e,r))
-            break;
-        if (r.action==1) {
-            const char* choices[8];
+            return true;
+        if (r.action==Development::Categories) {
+            const char* rows[10];
             int count=0;
-            while (count<8 && r.labels[count][0]) {
-                choices[count]=r.labels[count];
+            while (count<10 && r.labels[count][0]) {
+                rows[count]=r.labels[count];
                 ++count;
             }
-            if (!count)
-                break;
-            int item=choose(r.title,choices,count);
-            if (item<0)
-                break;
-            e.choice=item;
-            e.command=r.options[item];
-            e.index=r.ids[item];
-            if (trainer && e.command==EditSlot && unsigned(e.index)<7)
-                e.slot=e.index;
-            if (trainer && (e.command==EditRoster || e.command==EditItems))
-                e.slot=-1;
-            e.answer[0]=0;
-        } else if (r.action==2) {
-            if (!textInput(r.title,r.prompt,e.answer,sizeof(e.answer)))
-                break;
-        } else if (r.action==3) {
-            if (trainer && (r.command==EditSelectHero || r.command==EditSelectPlayer ||
-                            r.command==EditSelectTown)) {
-                int selectedId=resolve(r,NULL);
-                if (r.command==EditSelectHero && !strcmp(r.target,"."))
-                    selectedId=who ? who->id : -1;
-                if (selectedId<0) {
-                    notifyEditor("No matching hero, player or town.");
-                    break;
+            int page=count ? askRadio(r.title,rows,count,0) : -1;
+            if (page<0 || page>=count)
+                return true;
+            e.choice=page ? page : Development::Console;
+            e.asked=false;
+        } else if (r.action==Development::Input) {
+            if (!askLine("Development editor",r.title,e.answer,sizeof(e.answer)) || !*e.answer)
+                return true;
+            e.asked=true;
+        } else break;
+    }
+    if (!seat.current() || !localDevelopment())
+        return true;
+    if (r.action!=Development::Proposal) {
+        std::string text=r.title;
+        if (r.command==EditTown && city) {
+            text+="\nBuildings";
+            for (int n=0;n<MAX_BUILDING_TYPE;++n)
+                if (city->HasBuilding(n,false)) {
+                    char number[16];
+                    sprintf(number," %d",n);
+                    text+=number;
                 }
-                who=NULL;
-                city=NULL;
-                if (r.command==EditSelectHero) {
-                    who=gpGame->GetHero(THeroID(selectedId));
-                    e.owner=who->playerOwner;
-                } else if (r.command==EditSelectTown) {
-                    city=gpGame->GetTown(selectedId);
-                    e.owner=city->playerOwner;
-                } else {
-                    e.owner=selectedId;
-                    playerData& p=gpGame->player[selectedId];
-                    if (p.currHero>=0 || p.numHeroes)
-                        who=gpGame->GetHero(p.currHero>=0 ? p.currHero : p.heroes[0]);
-                }
-                e.slot=e.index=e.choice=-1;
-                e.command=city ? EditTown : EditRoster;
-                e.answer[0]=0;
-                continue;
-            }
-            bool special=trainer && (r.command>=EditRoster ||
-                (r.command==EditLevels && r.level>0));
-            bool ok=special ? trainerAction(who,city,pointer,r,true) :
-                applyEdit(who,city,e.slot,r,true,e.owner);
-            if (!ok)
-                notifyEditor("Could not apply that change. Check the name, amount and available slots.");
-            else if (r.command==EditReport)
-                notifyEditor("Script state saved to era-state.tsv.");
-            else if (r.command!=EditToggle && r.command!=EditChooseTool && r.command!=EditScanner &&
-                     r.command!=EditCoordinates && !(r.command==EditMap && r.index==0)) {
-                gpGame->bIsCheater=true;
-                if (gbInCampaign)
-                    gpGame->sCampaign.set_cheated(true);
-                store(EditorUses,0,e.uses==INT_MAX ? INT_MAX : e.uses+1);
-            }
-            if (trainer && r.repeatMenu) {
-                e.command=city ? EditTown : EditRoster;
-                e.slot=e.index=e.choice=-1;
-                e.answer[0]=0;
-                continue;
-            }
-            break;
-        } else {
-            if (r.title[0])
-                notifyEditor(r.title);
-            break;
         }
+        if (!text.empty())
+            NormalDialog(text.c_str(),NORMAL_DIALOG_DEFAULT);
+        return true;
+    }
+    if (!feasible(r,who,city,pointer,battle)) {
+        NormalDialog("This change is unavailable for the current target or exceeds its limits.",NORMAL_DIALOG_DEFAULT);
+        return true;
+    }
+    std::string question=r.title;
+    if (!battle)
+        question+="\n\nReplace the Development undo save and apply this change?";
+    else
+        question+="\n\nApply this battle change?";
+    Box confirm;
+    beginBox(confirm,BoxQuestion,question.c_str());
+    if (showBox(confirm)<=0 || !seat.current() || !localDevelopment() ||
+        (battle ? !combatSeat(player) : giCurPlayer!=player) ||
+        (who && (who!=gpGame->GetHero(THeroID(heroId)) || who->playerOwner!=player)) ||
+        (city && (unsigned(townId)>=gpGame->townPool.size() || city!=gpGame->GetTown(townId) ||
+                  city->playerOwner!=player)) || !feasible(r,who,city,pointer,battle))
+        return true;
+    EditDialog now=e;
+    describeEditor(now,who,city,pointer);
+    if (memcmp(&now,&e,sizeof(e)) || (!battle && !checkpoint()))
+        return true;
+    markDevelopmentEdit();
+    if (!commit(e,r,who,city,pointer)) {
+        NormalDialog("The game could not make this change.",NORMAL_DIALOG_DEFAULT);
+        return true;
+    }
+    if (s_uses<INT_MAX)
+        ++s_uses;
+    if (!battle && seat.current() && gpAdvManager && !gbGameOver) {
+        if (who && who->playerOwner==player)
+            who->maxMobility=who->GetMobility();
+        refreshMapResources();
+        refreshMapLocators();
+        gpAdvManager->Reseed(0,0);
     }
     return true;
 }

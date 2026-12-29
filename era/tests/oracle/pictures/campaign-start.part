@@ -1,0 +1,5 @@
+# Open New Game, Campaign and Custom Campaign.
+case map start
+inown
+inown key:C
+inown key:C

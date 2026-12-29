@@ -1,0 +1,23 @@
+# WoG 27:346-480 changes all four visits to subtype 6 before the reward.
+# Dead commanders still see the ordinary question and keep the old subtype.
+map field
+pictures windows
+module wog_commanders
+module wog_enhanced_commanders
+place 101/7 101/8 101/9 101/10
+
+case an enhanced commander visits each stone
+visit 101/7
+visit 101/8
+visit 101/9
+visit 101/10
+
+case knowing every ability and mastering both of the Ruby skills
+setup erm CO0:B0/32767 S0/5 S3/5
+visit 101/7
+visit 101/8
+
+case breaking an Emerald for a fallen enhanced commander
+setup erm CO0:D1
+answer yes
+visit 101/10

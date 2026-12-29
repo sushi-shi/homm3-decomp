@@ -92,8 +92,6 @@ protected:
 
 public:
     std::string get_completion_text() const { return m_completionText; }
-
-protected:
     // Suffix giving the number of days left to finish the quest.
     std::string get_deadline_text() const;
 };

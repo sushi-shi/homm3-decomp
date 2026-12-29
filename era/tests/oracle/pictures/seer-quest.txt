@@ -1,0 +1,14 @@
+# The first seer on All for One asks for the Boots of Polarity.
+# Look up the artifact, center on the hut, then open the quest button's
+# help so the next map event shows the new view and the radar marker.
+map All for One.h3m
+preset core
+pictures windows
+setup erm UN:S72/72/0/0/200
+setup erm UN:S72/72/1/0/200
+
+case a seer and the requested artifact
+visit 83/0
+inwindow 50+right 50
+button 5
+button 5 +right

@@ -1,0 +1,111 @@
+{
+  "hill_training": {
+    "description": "Offer special upgrades at a Hill Fort, including Marksmen to Sharpshooters and Crystal Dragons to Azure Dragons.",
+    "definitions": {
+      "fort": {
+        "halberdier": "crusader",
+        "marksman": "sharpshooter",
+        "crusader": "cavalier",
+        "centaurCaptain": "sylvanCentaur",
+        "grandElf": "sharpshooter",
+        "warUnicorn": "hellSteed",
+        "archMage": "enchanter",
+        "wraith": "ghost",
+        "bloodDragon": "dracolich",
+        "hobgoblin": "boar",
+        "gnollMarauder": "werewolf",
+        "stormElemental": "airMessenger",
+        "magmaElemental": "earthMessenger",
+        "energyElemental": "fireMessenger",
+        "iceElemental": "waterMessenger",
+        "crystalDragon": "azureDragon",
+        "faerieDragon": "azureDragon",
+        "rustDragon": "azureDragon",
+        "rogue": "nomad"
+      }
+    },
+    "media": "wog"
+  },
+  "extended_training": {
+    "description": "Open new promotion paths for upgraded creatures and elemental messengers. Fort-specific offers take precedence at a Hill Fort.",
+    "definitions": {
+      "upgrades": {
+        "zealot": "warZealot",
+        "archangel": "supremeArchangel",
+        "grandElf": "sylvanCentaur",
+        "goldDragon": "diamondDragon",
+        "masterGremlin": "santaGremlin",
+        "ironGolem": "goldGolem",
+        "goldGolem": "diamondGolem",
+        "titan": "lordOfThunder",
+        "archDevil": "hellBaron",
+        "zombie": "mummy",
+        "ghostDragon": "bloodDragon",
+        "blackDragon": "darknessDragon",
+        "ancientBehemoth": "ghostBehemoth",
+        "chaosHydra": "hellHydra",
+        "phoenix": "sacredPhoenix",
+        "sharpshooter": "arcticSharpshooter",
+        "arcticSharpshooter": "lavaSharpshooter",
+        "sorceress": "enchanter",
+        "hellSteed": "nightmare"
+      },
+      "fort": {
+        "stormElemental": "airMessenger",
+        "magmaElemental": "earthMessenger",
+        "energyElemental": "fireMessenger",
+        "iceElemental": "waterMessenger"
+      }
+    },
+    "media": "wog"
+  },
+  "affiliations": {
+    "description": "Assign neutral creatures to aligned factions for morale, settlement and army rules.",
+    "definitions": {
+      "creatures": {
+        "warZealot": {"faction": "castle"},
+        "sharpshooter": {"faction": "rampart"},
+        "arcticSharpshooter": {"faction": "rampart"},
+        "lavaSharpshooter": {"faction": "rampart"},
+        "sylvanCentaur": {"faction": "rampart"},
+        "goldGolem": {"faction": "tower"},
+        "diamondGolem": {"faction": "tower"},
+        "enchanter": {"faction": "tower"},
+        "santaGremlin": {"faction": "tower"},
+        "sorceress": {"faction": "tower"},
+        "mummy": {"faction": "necropolis"},
+        "ghost": {"faction": "necropolis"},
+        "dracolich": {"faction": "necropolis"},
+        "boar": {"faction": "stronghold"},
+        "gorynych": {"faction": "fortress"},
+        "werewolf": {"faction": "fortress"},
+        "supremeArchangel": {"faction": "castle"},
+        "diamondDragon": {"faction": "rampart"},
+        "lordOfThunder": {"faction": "tower"},
+        "hellBaron": {"faction": "inferno"},
+        "bloodDragon": {"faction": "necropolis"},
+        "darknessDragon": {"faction": "dungeon"},
+        "ghostBehemoth": {"faction": "stronghold"},
+        "hellHydra": {"faction": "fortress"},
+        "sacredPhoenix": {"faction": "conflux"},
+        "airMessenger": {"faction": "conflux"},
+        "earthMessenger": {"faction": "conflux"},
+        "fireMessenger": {"faction": "conflux"},
+        "waterMessenger": {"faction": "conflux"}
+      }
+    },
+    "media": "wog"
+  },
+  "first_strike": {
+    "description": "A Gnoll Marauder that would retaliate can strike first in melee. Two such defenders use normal order.",
+    "definitions": {"creatures": {"gnollMarauder": {"firstStrike": true, "fightRate": 500}}}
+  },
+  "return_fire": {
+    "description": "Lizard Warriors can retaliate against shots while a response is available.",
+    "definitions": {"creatures": {"lizardWarrior": {"returnShot": true, "fightRate": 500}}}
+  },
+  "elusive_halflings": {
+    "description": "Halflings evade secondary physical blows and indirect spell hits. Direct attacks remain effective.",
+    "definitions": {"creatures": {"halfling": {"avoidArea": true, "fightRate": 500}}}
+  }
+}

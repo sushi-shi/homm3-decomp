@@ -14,6 +14,12 @@ static char g_generated[MAX_PATH];
 static char g_config[MAX_PATH];
 static HANDLE g_configFile = INVALID_HANDLE_VALUE;
 static HANDLE g_profileLock = INVALID_HANDLE_VALUE;
+static bool g_adjacentConfig;
+
+bool moddedProfile()
+{
+    return g_adjacentConfig || profileConfig() != NULL;
+}
 
 const char* profileDirectory()
 {
@@ -23,6 +29,21 @@ const char* profileDirectory()
 const char* profileConfig()
 {
     return g_configFile != INVALID_HANDLE_VALUE ? g_config : NULL;
+}
+
+// h3era permits several instances. A selected modded profile already
+// holds its own playing.lock. Keep Complete's named event for vanilla
+// and direct starts that still share a save directory.
+HANDLE createGameEvent()
+{
+    if (profileConfig())
+        return CreateEventA(NULL, 0, 0, NULL);
+    HANDLE instance = CreateEventA(NULL, 0, 0, "Heroes III");
+    if (instance && GetLastError() == ERROR_ALREADY_EXISTS) {
+        CloseHandle(instance);
+        return NULL;
+    }
+    return instance;
 }
 
 static bool ensureDirectory(const char* path)
@@ -59,14 +80,16 @@ static bool directoryVariable(const WCHAR* variable, char (&path)[MAX_PATH])
     return attributes != (DWORD)-1 && (attributes & FILE_ATTRIBUTE_DIRECTORY);
 }
 
-static void closeProfile()
+void closeProfile()
 {
+    closeMenu();
     if (g_configFile != INVALID_HANDLE_VALUE)
         CloseHandle(g_configFile);
     if (g_profileLock != INVALID_HANDLE_VALUE)
         CloseHandle(g_profileLock);
     g_configFile = g_profileLock = INVALID_HANDLE_VALUE;
     g_profile[0] = 0;
+    g_adjacentConfig = false;
     ResourceManager::SetExpansionDirectory(NULL);
 }
 
@@ -79,6 +102,52 @@ static bool setupResourceDirectory()
     return true;
 }
 
+static void holdConfig()
+{
+    g_configFile = CreateFileA(g_config, GENERIC_READ, FILE_SHARE_READ, NULL,
+                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+}
+
+bool readFile(const char* path, std::string& data)
+{
+    data = "";
+    FILE* file = fopen(path, "rb");
+    if (!file)
+        return false;
+    char part[4096];
+    size_t size;
+    while ((size = fread(part, 1, sizeof(part), file)) != 0)
+        data.append(part, size);
+    const bool whole = !ferror(file);
+    fclose(file);
+    return whole;
+}
+
+bool replaceFile(const char* path, const std::string& data)
+{
+    char temp[MAX_PATH];
+    if (strlen(path) + 5 > sizeof(temp))
+        return false;
+    sprintf(temp, "%s.new", path);
+    FILE* file = fopen(temp, "wb");
+    if (!file)
+        return false;
+    bool whole = fwrite(data.data(), 1, data.size(), file) == data.size();
+    whole = fclose(file) == 0 && whole;
+    const bool held = whole && g_configFile != INVALID_HANDLE_VALUE && !stricmp(path, g_config);
+    if (held)
+        CloseHandle(g_configFile);
+    if (whole)
+        whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+    if (!whole)
+        DeleteFileA(temp);
+    if (held) {
+        holdConfig();
+        whole = whole && g_configFile != INVALID_HANDLE_VALUE;
+    }
+    return whole;
+}
+
 bool setupProfile()
 {
     char root[MAX_PATH];
@@ -86,8 +155,15 @@ bool setupProfile()
         return false;
 
     closeProfile();
-    if (!root[0])
-        return setupResourceDirectory();
+    if (!root[0]) {
+        if (!setupResourceDirectory())
+            return false;
+        // A direct start can run ERA without a launcher lock. Remember
+        // this once, before the window seeds the scenario picker.
+        char folder[MAX_PATH], config[MAX_PATH];
+        g_adjacentConfig = findProfile(folder, config);
+        return true;
+    }
 
     // A native Linux launcher can rename a file even if Wine denies
     // write sharing. Keep a visible marker until this game exits. Use
@@ -110,8 +186,7 @@ bool setupProfile()
     // Keep a shared read handle so the launcher cannot replace a live
     // profile between campaign maps or when a game is reloaded.
     sprintf(g_config, "%s\\era.cfg", root);
-    g_configFile = CreateFileA(g_config, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    holdConfig();
     if (g_configFile == INVALID_HANDLE_VALUE && GetLastError() != ERROR_FILE_NOT_FOUND) {
         closeProfile();
         return false;

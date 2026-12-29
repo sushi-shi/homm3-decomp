@@ -1,0 +1,10 @@
+# Generate first with random_maps.py --seeds 2 252-2-dry-2.
+map generated/252-2-dry-2.h3m
+random 1
+released
+case map start
+case a day of the computers
+computers
+case a day of the computers after loading
+reload
+computers

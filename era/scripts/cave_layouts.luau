@@ -32,8 +32,8 @@ local reinforcements: {[number]: {{number}}} = {
     [7]={{116,10,27}, {116,10,163}, {35,90,99}},
     [9]={{43,25,58}, {43,25,60}, {43,25,73}, {43,25,78}, {43,25,107}, {43,25,112}, {43,25,126}, {43,25,127}, {43,25,128}, {45,30,38}, {45,30,45}, {45,30,164}},
 }
-local flames = {40,42,82,83,116,117,141,143,145,57,58,59,60,124,125,126,127,128,129}
+local mines = {40,42,82,83,116,117,141,143,145,57,58,59,60,124,125,126,127,128,129}
 local sand = {76,77,93,94,95,110,111}
 
 return table.freeze({obstacles=obstacles,formation=formation,reinforcements=reinforcements,
-    flames=flames,sand=sand})
+    mines=mines,sand=sand})

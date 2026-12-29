@@ -1,0 +1,98 @@
+# The windows of the Difficulty Mod. They begin with the options of
+# difficulty-ai.txt and difficulty-neutrals.txt.
+map A Viking We Shall Go Allied.h3m
+preset wog
+module wog_henchmen
+module enhanced_henchmen
+module difficulty_henchmen
+module difficulty_ai 3835
+module difficulty_guards 21279479
+module difficulty_neutrals 259
+setup erm SN:W^H3_Game_Difficulty^/3
+setup erm SN:W^AIPayday^/1
+setup erm SN:W^AI_Recover_Losses^/1
+setup erm SN:W^AI_Compensation^/1
+setup erm SN:W^Dif_Mod_AI_Start_Army^/1
+setup erm SN:W^AI_Useful_Spells^/1
+setup erm SN:W^AI_has_no_DD^/1
+setup erm SN:W^AI_Artifacts_Eq^/1
+setup erm SN:W^Dif_Mod_Neutral_Commander^/1
+setup erm SN:W^Dif_Mod_AI_Start_Bonus^/1
+setup erm FU(Set_Options_Presets):P3
+setup erm SN:W^Double_Growth_Rate^/1
+setup erm SN:W^Low_Level_Growth^/1
+setup erm SN:W^Neutral_Growth_10000^/1
+setup erm SN:W^Tougher_Karmic_Battles_on^/1
+setup erm SN:W^Random_Neutral_Hero^/1
+setup erm SN:W^Neutral_Stack_Weekly_Upgrade^/1
+setup erm SN:W^Battle_Commander^/1
+setup erm SN:W^Dif_Mod_Bank_Stack_Size^/1
+setup erm SN:W^Battle_Reward_Active^/1
+setup erm SN:W^Anzahl_Buffs^/1
+setup erm SN:W^Anzahl_Abilities^/1
+setup erm SN:W^Dif_Mod_Neutral_boost^/2
+setup erm FU(difm_SaveOptionsToIni):P
+
+case the first window
+setup date 1 2 3
+inwindow 1+right 2+right 30 31 30722
+button 10 +right
+answer yes
+
+case options of neutral stacks
+setup date 1 2 3
+inwindow 1 30722
+inwindow 1+right 2 10 11 48 80 85 30722
+button 10 +right
+answer yes
+
+# Both work once, when the window closes.
+case doubled stacks of a higher tier
+setup date 1 2 3
+inwindow 1 30722
+inwindow 14 15 30722
+button 10 +right
+answer yes
+
+case more options of neutral stacks
+setup date 1 2 3
+inwindow 1 30722
+inwindow 3 12 13 21 47 50 84 94 101 103 30722
+button 10 +right
+answer yes
+
+case what the options of neutral stacks say
+setup date 1 2 3
+inwindow 1 30722
+inwindow 10+right 47+right 80+right 94+right 101+right 107+right 30721
+button 10 +right
+answer yes
+
+case options of enhanced henchmen
+setup date 1 2 3
+inwindow 1 30722
+inwindow 82 30722
+inwindow 80+right 30722
+button 10 +right
+answer yes
+
+case options of computer players
+setup date 1 2 3
+inwindow 2 30722
+inwindow 1+right 3 50 51 56 60+right 30722
+button 10 +right
+answer yes
+
+case more options of computer players
+setup date 1 2 3
+inwindow 2 30722
+inwindow 5 52 53 54 55 66+right 30722
+button 10 +right
+answer yes
+
+case options of computer players refused
+setup date 1 2 3
+inwindow 2 30722
+inwindow 2 50 30721
+button 10 +right
+answer yes

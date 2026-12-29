@@ -1,0 +1,23 @@
+# WoG henchmen: the question before a battle, the henchman in it, experience after it.
+map field
+module wog_henchmen
+
+case no henchman
+answer no
+battle 0 20
+
+case choose a henchman
+answer yes 0
+battle 0 20
+
+case the henchman's second battle
+setup erm HE0:C0/0/0/100
+answer yes 0
+battle 0 20
+battle 0 60
+
+case the henchman of a strong hero
+setup erm HE0:E20000
+setup erm HE0:C0/0/0/100
+answer yes 1
+battle 0 200 2 40

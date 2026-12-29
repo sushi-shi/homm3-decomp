@@ -1,0 +1,40 @@
+# Two people at one computer with Advanced Classes.
+map field
+module advanced_classes
+module ac_switching_actions
+
+case map start
+
+case the turn goes to the other person
+endturn
+active 1
+
+case three days
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+
+case the first week ends
+setup date 1 1 7
+endturn
+endturn
+endturn
+
+case the first person attacks the other
+setup erm HE0:C0/0/0/60 C0/1/2/30
+setup erm HE48:C0/0/42/40 C0/1/44/20
+visit 50 14 0
+
+case the second person attacks the first and loses
+setup erm HE0:C0/0/0/200 C0/1/2/90
+setup erm HE48:C0/0/42/20 C0/1/44/10
+endturn
+visit 14 14 0
+
+case the second person takes the town of the first
+setup erm HE48:C0/0/42/200 C0/1/54/9
+endturn
+visit 12 12 0

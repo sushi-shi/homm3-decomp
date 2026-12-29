@@ -1,0 +1,16 @@
+# The first two results in Heroes are Orrin (0) and Valeska (1).
+# The menu reads Advanced Classes' HeroSpec table. Its map instructions
+# then clear Valeska's full specialty name and keep Orrin's intact.
+# Preview each entry, then left-click Valeska for her biography.
+# Return to the same catalogue with F1 and search for the heroes.
+map towns
+module advanced_classes
+pictures windows
+
+case map start
+inown key:4
+inwindow 650,25 300,160+right 400,160+right 400,160 key:Esc
+
+case hero specialties on the map
+inwindow key:F+ctrl 57,217 300,125+right 300,161+right key:Esc
+key F1

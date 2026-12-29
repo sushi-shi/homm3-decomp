@@ -1,0 +1,191 @@
+{
+  "wogify_light": {
+    "group": "WoGification",
+    "description": "Replace selected kinds of sites at half the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source.",
+    "builtin": true,
+    "exclusive": "wogification_density",
+    "bindings": [
+      {"name": "density", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "wogify": {
+    "group": "WoGification",
+    "description": "Replace sites at the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source and preserve entrances.",
+    "builtin": true,
+    "exclusive": "wogification_density"
+  },
+  "wogify_dense": {
+    "group": "WoGification",
+    "description": "Replace selected kinds of sites at one and a half times the usual rate. Keep one of each source and preserve entrances.",
+    "builtin": true,
+    "exclusive": "wogification_density",
+    "bindings": [
+      {"name": "density", "term": {"op": "scale", "n": 15000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "wild_banks": {"group": "WoGification", "description": "Allow new creature banks on land and Lost Bottles at sea during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "wild_dwellings": {"group": "WoGification", "description": "Allow dwellings for new neutral creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "elite_dwellings": {"group": "WoGification", "description": "Allow high-tier dwellings for dragons and the nine tier-eight creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "sphinxes": {"group": "WoGification", "description": "Allow Sphinxes to appear on sand, grass and snow during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "power_stones": {"group": "WoGification", "description": "During WoGification, replace some rare resources and scrolls with Commander power stones when Commanders are active.", "builtin": true, "media": "wog"},
+  "thin_hives": {
+    "group": "WoGification",
+    "description": "Replace some Dragon Fly Hives with windmills, Witch Huts and campfires. This can run without other WoGification changes.",
+    "builtin": true
+  },
+  "wild_monsters": {
+    "group": "WoGification",
+    "description": "Mix new creatures and stronger dragons into wandering armies. The strongest stacks trade numbers for power.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"rule": "world_rates.wilderness", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.promoted", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "wild_ghosts": {
+    "group": "WoGification",
+    "description": "Some tier-three wandering armies become smaller groups of Ghosts.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"name": "haunting", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"name": "ghosts", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "wild_relics": {
+    "group": "WoGification",
+    "description": "Scatter rare WoG artifacts, Commander gear and Warlord's Banners among ordinary treasures. Trained armies may also find banners at creature banks.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"name": "banner", "term": {"op": "add", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"rule": "world_rates.relicLimit", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "builtin": true},
+  "scroll_treasure": {
+    "group": "WoGification",
+    "description": "Turn unguarded first- and second-level scrolls into gold piles or treasure chests. A few chests contain artifacts.",
+    "builtin": true,
+    "bindings": [
+      {"name": "tier", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "world_rates.scrollChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.scrollGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "choose_laws": {
+    "group": "Map setup",
+    "description": "Choose special rules at the start of the map and review them in the Quest Log. With random laws, choose the pool to draw from.",
+    "builtin": true,
+    "bindings": [
+      {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "world_rates.ambush", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.raiders", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.stolen", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "world_rates.gift", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "random_laws": {
+    "group": "Map setup",
+    "description": "Draw two distinct laws for the map. With the law picker enabled, draw from the laws you marked.",
+    "builtin": true,
+    "bindings": [
+      {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "world_rates.ambush", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.raiders", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.stolen", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "world_rates.gift", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "builtin": true},
+  "random_starts": {
+    "group": "Map setup",
+    "description": "Vary starting skills, hero hindrances, town building restrictions and paired creature growth. Higher difficulties give human players more hindrances.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.setback", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.variation", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "penalty", "term": {"op": "add", "n": 999}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "mixed_skills": {"group": "Map setup", "description": "Keep a specialty-based starting skill and draw the second from any skill group. Works alone or with random starts.", "builtin": true},
+  "guarded_mines": {
+    "group": "Map setup",
+    "description": "Some unguarded neutral mines of gold or rare resources gain defenders suited to the resource and map size.",
+    "builtin": true,
+    "bindings": [
+      {"name": "defended", "term": {"op": "add", "n": 3000}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"rule": "world_rates.mine", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "no_cartographers": {"group": "Map setup", "description": "Close cartographers' shops. Where the entrance and walls fit, replace them with Covers of Darkness.", "builtin": true},
+  "rich_chests": {
+    "group": "Map setup",
+    "description": "Ordinary treasure chests have an 8% chance to hold 2,500 gold and a 2% chance to hold 3,000.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.richChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.richGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "dragonmaster": {
+    "group": "Map setup",
+    "description": "Give Dragon Utopias four distinct courts worth 25,000 to 100,000 gold. The middle courts require WoG creatures.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.courtGuards", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.courtGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "neighboring_recruits": {
+    "group": "Map setup",
+    "description": "Neutral dwellings may offer related creatures alongside their usual recruits. Stronger guests bring extra guards.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.guests", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "defenders", "term": {"op": "scale", "n": 30000}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "upgraded_dwellings": {
+    "group": "Map setup",
+    "description": "One in four eligible unowned dwellings recruits an upgraded creature. Higher-tier defenders upgrade with it.",
+    "builtin": true,
+    "bindings": [
+      {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"name": "strength", "term": {"op": "add", "n": 12000}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "builtin": true, "media": "wog"},
+  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers after defending a siege. A change of owner resets their training.", "builtin": true},
+  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army.", "builtin": true},
+  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side.", "builtin": true},
+  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack.", "builtin": true},
+  "demolition": {"group": "Adventure rules", "description": "Allow players to demolish buildings and raze towns they control.", "builtin": true},
+  "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week.", "builtin": true},
+  "accumulating_guards": {"group": "Adventure rules", "description": "Surviving dwelling guards join the next week's defenders of the same kind.", "builtin": true},
+  "sylvan_centaurs": {"group": "Adventure rules", "description": "Use Ctrl in the hero window to unite paired Grand Elves and Centaur Captains into Sylvan Centaurs. Computer heroes convert Grand Elves each morning.", "builtin": true, "media": "wog"},
+  "no_cheats": {"group": "Adventure rules", "description": "Disable cheat codes for this game.", "builtin": true},
+  "grounded_relics": {"group": "Artifact restrictions", "description": "Exclude Angel Wings, Boots of Levitation, the Sea Captain's Hat and the Necklace of Ocean Guidance from random treasures.", "builtin": true},
+  "sealed_tomes": {"group": "Artifact restrictions", "description": "Exclude all four elemental tomes and the Spellbinder's Hat from random treasures.", "builtin": true},
+  "no_magic_suppression": {"group": "Artifact restrictions", "description": "Exclude the Recanter's Cloak, Orb of Inhibition and Orb of Vulnerability from random treasures.", "builtin": true},
+  "no_shackles": {"group": "Artifact restrictions", "description": "Exclude the Shackles of War from random treasures.", "builtin": true},
+  "no_campaign_relics": {"group": "Artifact restrictions", "description": "Exclude Armageddon's Blade and the Vial of Dragon Blood from random treasures.", "builtin": true},
+  "no_rare_relics": {"group": "Artifact restrictions", "description": "Exclude the Magic Wand, Gold Tower Arrow, Monster's Power, Crimson Shield, Dragonheart and Gate Key from new treasure.", "builtin": true, "media": "wog"},
+  "no_commander_relics": {"group": "Artifact restrictions", "description": "Exclude Commander equipment and Slava's Ring of Power from new treasure.", "builtin": true, "media": "wog"},
+  "no_banners": {"group": "Artifact restrictions", "description": "Exclude Warlord's Banners from new treasure and the town banner law.", "builtin": true, "media": "wog"},
+  "no_ferocity": {"group": "Artifact restrictions", "description": "Remove the Barbarian Lord's Axe of Ferocity from WoGification and prevent its assembly.", "builtin": true, "media": "wog"},
+  "no_assembly": {"group": "Artifact restrictions", "description": "Prevent heroes from assembling combination artifacts. Already assembled items remain usable.", "builtin": true},
+  "ban_boats": {"group": "Spell restrictions", "description": "Ban Summon Boat, Scuttle Boat and Water Walk. By default bans affect all spell sources. Select filters to limit them.", "builtin": true},
+  "ban_flight": {"group": "Spell restrictions", "description": "Ban Fly and Dimension Door. By default bans affect all spell sources. Select filters to limit them.", "builtin": true},
+  "ban_town_portal": {"group": "Spell restrictions", "description": "Ban Town Portal. By default bans affect all spell sources. Select filters to limit them.", "builtin": true},
+  "ban_scrying": {"group": "Spell restrictions", "description": "Ban Visions, Disguise, View Air and View Earth. By default bans affect all spell sources. Select filters to limit them.", "builtin": true},
+  "ban_armageddon": {"group": "Spell restrictions", "description": "Ban Armageddon. By default bans affect all spell sources. Select filters to limit them.", "builtin": true},
+  "filter_guilds": {"group": "Spell restrictions", "description": "Apply spell bans in Mage Guilds and any other selected sources.", "builtin": true},
+  "filter_shrines": {"group": "Spell restrictions", "description": "Apply spell bans at shrines and any other selected sources. Replace banned lessons with spells of similar level.", "builtin": true},
+  "filter_scholars": {"group": "Spell restrictions", "description": "Apply spell bans to Scholars and any other selected sources. A Scholar without a legal spell teaches a primary skill.", "builtin": true},
+  "filter_scrolls": {"group": "Spell restrictions", "description": "Apply spell bans to scrolls, Pandora's Boxes, adventure rewards and any other selected sources.", "builtin": true},
+  "filter_heroes": {"group": "Spell restrictions", "description": "Replace banned starting spells on standard heroes. Combine with other source filters as desired.", "builtin": true}
+}

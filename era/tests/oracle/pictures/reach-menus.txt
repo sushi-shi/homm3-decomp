@@ -1,0 +1,14 @@
+# The first Dwarves and Magogs are both on the surface of this map.
+# Without sight of each tile, mix - main.erm returns at line 171.
+map A Viking We Shall Go Allied.h3m
+module mixed_neutrals
+module gem_fixes
+pictures windows
+setup erm UN:S98/25/0/0/2
+setup erm UN:S132/16/0/0/2
+
+case the troops beside the dwarves
+click 54/16 +right
+
+case the troops beside the magogs
+click 54/45 +right

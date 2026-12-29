@@ -4,36 +4,46 @@ class army;
 class hero;
 class combatManager;
 namespace Era {
-void resetArcana();
+struct Adventurer;
+struct CastOrder;
+// Use side -1 for a hero on the adventure map.
+void snapshotCastingHero(const hero& who,int side,Adventurer& leader,CastOrder& order);
+// The table of the spells, once the scripts have written theirs.
+void keepSpells();
+void clearCasts();
+void castField(combatManager& battle);
+void castVisible(combatManager& battle);
+void castRound(combatManager& battle);
+void castTurn(combatManager& battle);
+void castOver(combatManager& battle);
+void battlemageCast(combatManager& battle,int side);
+void recallMagic(combatManager& battle,bool afterTactics=false);
+void rememberMagic(hero* const* sides);
+// The spell book shows the costs and the damage of its hero.
+void bookOpened(const hero& who,bool battle,int terrain);
+// Outside combat the adventure map and the hero screen restore spell costs.
+void bookClosed();
+// Ordinary elemental cost after closing the adventure book, before WoG 74.
+int summonPrice(const hero& who,int spell,int terrain);
+// The descriptions without the numbers of a hero.
+void plainSpells(bool town);
+// On stack orders the Ballista morale roll comes between these two draws.
+void stackWeek(const combatManager& battle);
+void stackLesson(const combatManager& battle);
+void castBegin(combatManager& battle,int spell,int hex);
+void castEnd(combatManager& battle);
+// The picture of a spell effect during this cast.
+const char* castSprite(const char* name);
+bool castBoosted();
+// The right button on the spell book, and the line below a target.
+bool castSummary(combatManager& battle);
+void castHint(combatManager& battle,int spell,const army* target,bool first,char* text);
+void noteSpellChance(const combatManager& battle,int side,const army* target,int spell,int success);
+bool openingSpell(int side,int spell);
+void castStruck(const army* target,int spell);
+void castArrow(const army* target);
 bool spellPermitted(const hero* caster,int spell);
-bool spellTurn(combatManager& battle,const hero* caster,int spell);
 bool recast(const hero* caster,int spell);
-void cloneCost(hero* caster,const army* target);
-int spellPotency(const hero* caster,int spell);
-int weekPower(const hero* caster);
-void studyMagic(combatManager& battle,int side,int strength);
-void inheritMagic(combatManager& battle,int side);
-void retainMagic(combatManager& battle,int winner);
 bool spellStudy(hero* who);
-int spellValue(const hero* who,int spell,int value);
-int arcaneDamage(const hero* who,int spell,int damage);
-int duration(const hero* who,int rounds);
-int summonCount(const hero* who,int spell,int& type);
-
-// The caster pays for one cast, even when a spell affects several stacks.
-// Commit the lesson after every target has received damage.
-class Practice {
-    combatManager& m_battle;
-    const hero* m_who;
-    int m_spell, m_mastery;
-    unsigned m_targets;
-    Practice* m_previous;
-    Practice(const Practice& other);
-    Practice& operator=(const Practice& other);
-public:
-    Practice(combatManager& battle,const hero* who,int spell,int mastery);
-    ~Practice();
-    static void strike(const army* target,int spell,int damage);
-};
 }
 #endif

@@ -79,6 +79,9 @@ private:
     void SleepAllWindows(bool sleep);
 
 public:
+    heroWindow* TopWindow() const { return tailWindow; }
+
+public:
     // With no rectangle, update the entire client area.
     void UpdateScreen(i32 x = 0, i32 y = 0, i32 width = SCREEN_WIDTH,
                       i32 height = SCREEN_HEIGHT);

@@ -1,0 +1,11 @@
+# Scenario selection displays every size in both headers.
+map towns
+released
+pictures windows
+
+case map start
+inown
+inown
+# Open Random Map, try both levels on the largest size, then return to Small.
+# Closing the panel restores the wallpaper logo behind its transparent edge.
+inown 130 281 282 283 284 3003 3004 3005 285 285 281 130

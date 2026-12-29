@@ -95,7 +95,18 @@ enum Dialog {
         validation: String,
     },
     Review(editor::Review),
+    Notice(String),
     Error(String),
+}
+
+/// What the player reads after the launcher has taken scripts over from the game.
+fn changed_in_game(names: &[String]) -> Option<String> {
+    (!names.is_empty()).then(|| {
+        format!(
+            "Scripts were changed in the game. The launcher now uses them in {}.",
+            names.join(", ")
+        )
+    })
 }
 
 enum Name {
@@ -128,6 +139,10 @@ impl Launcher {
         let mut settings = store.load()?;
         let setup = setup::Setup::new(&store, &mut settings, discovery);
         store.save(&settings)?;
+        let dialog = match store.adopt_changes(&mut settings) {
+            Ok(names) => changed_in_game(&names).map(Dialog::Notice),
+            Err(reason) => Some(Dialog::Error(reason)),
+        };
         Ok(Self {
             store,
             settings,
@@ -135,7 +150,7 @@ impl Launcher {
             editor: editor::Editor::default(),
             page: Page::Game,
             topic: play::Topic::default(),
-            dialog: None,
+            dialog,
             game: None,
         })
     }
@@ -148,13 +163,33 @@ impl Launcher {
         Ok(())
     }
 
+    fn take_changes(&mut self) -> Result<Option<String>, String> {
+        let names = self.store.adopt_changes(&mut self.settings)?;
+        Ok(changed_in_game(&names))
+    }
+
+    // A game can outlive the launcher. Recheck a profile when opening its
+    // scripts even when a missing file prevents the player from pressing Play.
+    fn review_current(&mut self) -> Result<bool, String> {
+        let names = self.store.adopt_current(&mut self.settings)?;
+        if let Some(message) = changed_in_game(&names) {
+            self.dialog = Some(Dialog::Notice(message));
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
     fn replace_entries(&mut self, entries: Selection) -> Result<(), String> {
+        self.store.require_editable(self.settings.current())?;
         let mut next = self.settings.clone();
         next.current_mut().entries = entries;
         self.commit(next)
     }
 
     fn command(&mut self, action: Action) -> Result<(), String> {
+        if matches!(action, Action::Copy) && self.review_current()? {
+            return Ok(());
+        }
         let mut next = self.settings.clone();
         match action {
             Action::Select(index) => next.select(index)?,
@@ -181,7 +216,14 @@ impl Launcher {
             }
             Action::Play => return self.play(),
         }
-        self.commit(next)
+        self.commit(next)?;
+        if matches!(
+            action,
+            Action::Open(Page::Scripts) | Action::Select(_) | Action::Preset(_)
+        ) {
+            self.review_current()?;
+        }
+        Ok(())
     }
 
     fn show(&mut self, ctx: &Context) -> Result<(), String> {
@@ -189,7 +231,7 @@ impl Launcher {
         if let Some(action) = chrome::title_bar(ctx, Some((self.page, &self.settings))) {
             self.command(action)?;
         }
-        let preset = home::active_preset(&self.setup.catalog, &self.settings.current().entries);
+        let preset = home::active_preset(&self.setup.catalog, self.settings.current());
         if let Some(action) = chrome::navigation(ctx, self.page, preset, &self.setup) {
             self.command(action)?;
         }
@@ -223,7 +265,7 @@ impl Launcher {
         let assets = &self.setup.report.installed;
         match self.page {
             Page::Game => {
-                let preset = home::active_preset(catalog, active);
+                let preset = home::active_preset(catalog, self.settings.current());
                 if let Some(action) =
                     self.topic
                         .show(ui, preset, launch, &self.settings, &self.setup, &self.store)
@@ -270,6 +312,9 @@ impl Launcher {
     }
 
     fn play(&mut self) -> Result<(), String> {
+        if self.review_current()? {
+            return Ok(());
+        }
         let config = self
             .setup
             .catalog
@@ -294,6 +339,10 @@ impl Launcher {
     }
 
     fn poll_game(&mut self, ctx: &Context) -> Result<(), String> {
+        // Keep a pending rename or script review intact when the game closes.
+        if self.dialog.is_some() {
+            return Ok(());
+        }
         let Some(game) = &mut self.game else {
             return Ok(());
         };
@@ -303,12 +352,22 @@ impl Launcher {
             return Ok(());
         }
         self.game = None;
-        match status {
-            Ok(Some(code)) if !code.success() => Err(format!(
+        let failure = match status {
+            Ok(Some(code)) if !code.success() => Some(format!(
                 "H3ERA.EXE ended with {code}. Check the profile log and media files."
             )),
-            Err(e) => Err(format!("Cannot check the game process ({e}).")),
-            _ => Ok(()),
+            Err(e) => Some(format!("Cannot check the game process ({e}).")),
+            _ => None,
+        };
+        match (failure, self.take_changes()) {
+            (None, Ok(change)) => {
+                if let Some(text) = change {
+                    self.dialog = Some(Dialog::Notice(text));
+                }
+                Ok(())
+            }
+            (None, Err(text)) | (Some(text), Ok(None)) => Err(text),
+            (Some(failure), Ok(Some(text)) | Err(text)) => Err(format!("{failure}\n\n{text}")),
         }
     }
 
@@ -329,6 +388,19 @@ impl Launcher {
 
     fn dialog_contents(&mut self, ui: &mut Ui, dialog: &mut Dialog, opening: bool) {
         match dialog {
+            Dialog::Notice(message) => {
+                theme::heading(ui, "Launcher message");
+                egui::ScrollArea::vertical()
+                    .max_height(240.0)
+                    .show(ui, |ui| {
+                        ui.label(message.as_str());
+                    });
+                ui.vertical_centered(|ui| {
+                    if theme::tool(ui, "Close").clicked() {
+                        ui.close();
+                    }
+                });
+            }
             Dialog::Error(message) => {
                 theme::heading(ui, "Launcher message");
                 egui::ScrollArea::vertical()
@@ -374,7 +446,7 @@ impl Launcher {
                     let mut next = self.settings.clone();
                     let change = match operation {
                         Name::Rename => next.rename(text),
-                        Name::Copy => next.add(text, self.settings.current().entries.clone()),
+                        Name::Copy => next.duplicate(text),
                     };
                     match change.and_then(|()| self.commit(next)) {
                         Ok(()) => ui.close(),
@@ -386,9 +458,12 @@ impl Launcher {
                 }
             }
             Dialog::Review(preview) => {
-                if let Some(entries) =
-                    preview.show(ui, &self.setup.catalog, &self.settings.current().entries)
-                    && let Err(error) = self.replace_entries(entries)
+                if let Some(entries) = preview.show(
+                    ui,
+                    &self.setup.catalog,
+                    &self.settings.current().entries,
+                    &self.setup.report.installed,
+                ) && let Err(error) = self.replace_entries(entries)
                 {
                     self.dialog = Some(Dialog::Error(error));
                 }

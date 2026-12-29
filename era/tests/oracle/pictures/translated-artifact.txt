@@ -1,0 +1,13 @@
+# GEM's primary skill hint uses a separate lower label. Equip the Ogre's
+# Club of Havoc (attack 5) in the right hand, then put the Sword of
+# Hellfire (6) and Greater Gnoll's Flail (4) in the backpack. A bare
+# HE:A always adds to the backpack. Widget 5 is the right hand.
+map field
+released
+pictures windows
+
+case a separate lower label on three weapons
+setup erm HE0:A1/10/3
+setup erm HE0:A11
+setup erm HE0:A9
+heroscreen 0 5+right 40+right 41+right

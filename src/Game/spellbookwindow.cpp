@@ -1,5 +1,7 @@
+#include "era.h"
 #include "era_magic.h"
 #include "era_arcana.h"
+#include "era_spell_hints.h"
 
 #include <algorithm>
 #include <string.h>
@@ -79,14 +81,14 @@ static const char* get_level_string(SpellID spell)
 // A rollover shows the first line and the spell level. The full description
 // includes the hero's damage bonus for a damage spell.
 std::string TSpellbookWindow::get_spell_description(
-    SpellID spell, const hero* current_hero, bool rollover)
+    SpellID spell, const hero* current_hero, bool rollover, TSpecialTerrainType magicTerrain)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
     TSkillMastery mastery = eMasteryNone;
     if (current_hero)
         mastery = current_hero->get_spell_level(
-            spell, m_magicTerrain);
+            spell, magicTerrain);
     result = traits->m_description[mastery];
 
     if (rollover) {
@@ -99,11 +101,17 @@ std::string TSpellbookWindow::get_spell_description(
         result += " (";
         result += get_level_string(spell);
         result += ")";
+    } else if (current_hero && Era::bookNote(*current_hero, spell, mastery, result)) {
+        // The plugin has added its own line.
     } else if (current_hero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         i32 power = current_hero->GetPrimarySkill(ePriSkillPower);
         i32 damage = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
         damage = current_hero->modify_spell_damage(
             spell, damage, NULL);
+        // game bug fixes extended.dll (0x59BFFD) applies the specialty
+        // for a first-tier target after Sorcery and any elemental orb.
+        if (Era::plugins())
+            damage += current_hero->GetHeroSpellBonus(spell, 0, damage);
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
     }
@@ -126,6 +134,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         LastHero = Hero.id;
     }
     g_spellbook = this;
+    Era::bookOpened(Hero, context == eContextCombat, magicTerrain);
 
     Widgets.reserve(NWIDGETS);
 
@@ -366,6 +375,8 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 TSpellbookWindow::~TSpellbookWindow()
 {
     g_spellbook = NULL;
+    if (AllowedContext != eContextCombat)
+        Era::bookClosed();
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
@@ -402,11 +413,9 @@ void TSpellbookWindow::GotoPage(i32 page)
     available_spells.reserve(kNumSpells);
 
     for (i32 spell = 0; spell < kNumSpells; ++spell) {
-        if (Hero.SpellIsAvailable(spell)
-            && (ContextMask==SPELL_FLAG_ADVENTURE || Era::spellPermitted(&Hero,spell))
+        if (Era::spellVisible(Hero,spell,ContextMask==SPELL_FLAG_ADVENTURE)
             && (akSpellTraits[spell].m_school & School)
-            && ((akSpellTraits[spell].m_flags & ContextMask) ||
-                (ContextMask == SPELL_FLAG_ADVENTURE && Era::adventureSummon(spell)))) {
+            && (akSpellTraits[spell].m_flags & ContextMask)) {
             TSpellSchool highestSchool =
                 Hero.GetHighestSchool(akSpellTraits[spell].m_school);
             TSpellSchool school = School == eSchoolAll ? highestSchool : School;
@@ -464,8 +473,9 @@ void TSpellbookWindow::GotoPage(i32 page)
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
-        i32 cost = Era::bookCost(Hero, displaySpell, Hero.GetManaCost(displaySpell, EnemyGroup, m_magicTerrain),
-                                 GetContextMask() == SPELL_FLAG_ADVENTURE, m_magicTerrain);
+        const Era::SpellQuote quote = Era::spellQuote(Hero,displaySpell,EnemyGroup,m_magicTerrain,
+                                                     GetContextMask() == SPELL_FLAG_ADVENTURE);
+        const i32 cost = quote.cost;
         if (entry.Mastery > eMasteryNone) {
             sprintf(gText,
                     "{%s}\n%s/%s\n%s: %d",
@@ -483,7 +493,7 @@ void TSpellbookWindow::GotoPage(i32 page)
         }
         SpellNameWidgets[widgetIndex]->SetText(gText);
 
-        if (cost <= Hero.mana)
+        if (quote.affordable)
             SpellNameWidgets[widgetIndex]->status &= ~widget::WIDGET_DIMMED;
         else
             SpellNameWidgets[widgetIndex]->status |= widget::WIDGET_DIMMED;
@@ -595,7 +605,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
-                NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                NormalDialog(get_spell_description(spell, &Hero, false, m_magicTerrain).c_str(),
                              NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                              RES_SPELL, spell);
             } else {
@@ -687,18 +697,20 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                      && GetContextMask() == SPELL_FLAG_COMBAT)
                     || (AllowedContext == eContextAdventure
                         && GetContextMask() == SPELL_FLAG_ADVENTURE)) {
-                    i32 manaCost = Era::bookCost(Hero, spell, Hero.GetManaCost(spell, EnemyGroup, m_magicTerrain),
-                        GetContextMask() == SPELL_FLAG_ADVENTURE, m_magicTerrain);
-                    if (manaCost <= Hero.mana) {
+                    const Era::SpellQuote quote = Era::spellQuote(Hero,spell,EnemyGroup,m_magicTerrain,
+                                                                 GetContextMask() == SPELL_FLAG_ADVENTURE);
+                    if (Era::plugins() && !quote.available) {
+                        NormalDialog((*GameText)[GENERAL_TEXT_NO_ACTIVE_SPELLS],NORMAL_DIALOG_DEFAULT);
+                    } else if (quote.affordable) {
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
                         exitFlag = true;
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
-                                manaCost, Hero.mana);
+                                quote.cost, Hero.mana);
                         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                 } else {
-                    NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                    NormalDialog(get_spell_description(spell, &Hero, false, m_magicTerrain).c_str(),
                                  NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                                  RES_SPELL, spell);
                 }
@@ -763,7 +775,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     SpellID spell = SpellMap[id - SPELL_0_ID];
-                    rollover = get_spell_description(spell, &Hero, true);
+                    rollover = get_spell_description(spell, &Hero, true, m_magicTerrain);
                 } else {
                     i32 helpId = convertID2HelpID(id);
                     if (helpId >= 0) {

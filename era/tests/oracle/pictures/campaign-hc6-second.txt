@@ -1,0 +1,13 @@
+# Start MoonA.h3m with one point of Defense.
+map HC6
+human 2
+released
+pictures windows
+campaigns second
+
+like campaign-start.part
+inown 200,259 492,554
+inown 607,484 544,555
+
+case Tarnum at the start of the campaign
+heroscreen 102

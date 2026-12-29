@@ -21,6 +21,7 @@ class type_cell_adjuster {
 public:
     type_cell_adjuster();
     ~type_cell_adjuster();
+    bool place_mobile_hero();
     NewmapCell* get_trigger_cell(NewmapCell* map_cell, i32 x, i32 y);
     void restore_cell();
 
@@ -42,7 +43,7 @@ enum EGarrisonType {
 // Single-creature dwellings use just the first slot. The Golem Factory
 // and Elemental Conflux have a separate population in every slot.
 #define GENERATOR_CREATURE_SLOTS 4
-extern const TCreatureType gCreatureGenerator1Types[];
+extern TCreatureType gCreatureGenerator1Types[];
 extern TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS];
 
 class CObjectType;

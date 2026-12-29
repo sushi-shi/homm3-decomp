@@ -5,6 +5,7 @@
 #include "global.h"
 #include "hero.h"
 #include "herospec.h"
+#include "sskilltraits.h"
 #include "town.h"
 #include "artifact.h"
 #include "creaturetype.h"
@@ -12,56 +13,127 @@
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
+#include "ResourceManager/expansion.h"
+#include "ResourceManager/textresource.h"
 #include "misc.h"
 #include "era.h"
+#include "era_actions.h"
+#include "era_rule_host.h"
+#include "era_actor.h"
+#include "era_changes.h"
+#include "era_dialog.h"
+#include "era_town_menu.h"
+#include "module_memory.h"
+#include "era_rematch.h"
 #include "era_officers.h"
+#include "era_career.h"
+#include "era_hits.h"
 #include "era_neutral.h"
 #include "era_charter.h"
 #include "era_specialist.h"
 #include "era_creatures.h"
 #include "era_commanders.h"
+#include "era_deploy.h"
+#include "era_commander_window.h"
+#include "era_machines.h"
+#include "era_repairs.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "spelldefs.h"
+#include "era_frame.h"
+#include "era_window.h"
 #include "bridge.h"
 #include "state.h"
 
 #include <stdio.h>
 #include <limits.h>
+#include <memory>
 #include <string.h>
+#include <string>
 
 namespace Era {
+
+// Read a message from one of WoG's tables. The first row has number zero.
+static std::string wogText(const char* file, int row, int column)
+{
+    std::string text;
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet(file);
+    if (sheet && row < sheet->GetNumberOfRows() && column < sheet->GetNumberOfColumns(row))
+        text = sheet->GetRow(row)[column];
+    delete sheet;
+    if (text.empty()) {
+        char message[80];
+        sprintf(message,"%s has no text in row %d",file,row);
+        report(message);
+    }
+    return text;
+}
+
+std::string commanderText(int row)
+{
+    return wogText("znpc00.txt",row,1);
+}
+
+// Every Commander has a name of its own, which goes with the hero.
+std::string commanderName(int heroId)
+{
+    return wogText("znpc01.txt",heroId,0);
+}
 
 static int faction(const hero* who)
 {
     return unsigned(who->hero_class) < kNumHeroClasses ? who->hero_class/2 : 0;
 }
 
-static bool rules(const hero* who, CommanderRulesResult& r)
+// A class selector or a modifier may subscribe even when the map has
+// no Commanders. Only the provider of the actual rules enables them.
+static bool commanderRules(const CommanderRules& e, CommanderRulesResult& r)
 {
-    if (!handles(onCommanderLevel) || !who || unsigned(who->id) >= kNumHeroes ||
-        !unitAvailable(eCreatureCommanderAttacker))
+    if (!handles(onCommanderRules) || !unitAvailable(eCreatureCommanderAttacker))
         return false;
-    CommanderRules e = {who->id,faction(who)};
     memset(&r,0,sizeof(r));
     r.limit = 4;
-    return emit(e,r);
+    return emit(e,r) && r.enabled;
 }
 
-bool commanderStones()
+static bool rules(const hero* who, CommanderRulesResult& r)
+{
+    if (!who || unsigned(who->id) >= kNumHeroes)
+        return false;
+    CommanderRules e = {who->id,faction(who)};
+    return commanderRules(e,r);
+}
+
+bool commandersEnabled()
 {
     CommanderRules e = {0};
-    CommanderRulesResult r = {0};
-    r.limit = 4;
-    return handles(onCommanderLevel) && unitAvailable(eCreatureCommanderAttacker) &&
-        emit(e,r) && r.enhanced;
+    CommanderRulesResult r;
+    return commanderRules(e,r);
+}
+
+bool enhancedCommanders()
+{
+    CommanderRules e = {0};
+    CommanderRulesResult r;
+    return commanderRules(e,r) && r.enhanced;
+}
+
+// A new individual starts a fresh training path. Death and revival
+// keep the same record, including the optional companion rules.
+static void forgetTraining(int heroId)
+{
+    forgetOfficer(heroId);
+    store(RuleCredits,heroId,0);
+    const Rules::Api* api=Rules::active();
+    if (api)
+        api->expire(api->session,Rules::Companion,heroId);
 }
 
 void resetCommander(int heroId)
 {
-    forgetOfficer(heroId);
-    for (int i = 0; i < 24; ++i)
+    forgetTraining(heroId);
+    for (int i = 0; i < CommanderFields; ++i)
         store(CommanderState,heroId*32+i,0);
 }
 
@@ -70,6 +142,13 @@ void saveCommander(int heroId, const Commander& c)
     if (!c.status)
         forgetOfficer(heroId);
     int key = heroId*32;
+    // A legacy save may explicitly store the old faction's free spell.
+    // Only a purchased selection carries over to another faction.
+    if (advancedClasses() && read(CommanderState,key+1)!=c.faction) {
+        const int chosen=careerValue(heroId,OfficerSpellId);
+        if (chosen && (chosen<1 || chosen>kNumSpells || !careerValue(heroId,SpellPurchase+chosen-1)))
+            setCareerValue(heroId,OfficerSpellId,0);
+    }
     store(CommanderState,key,c.status+1);
     store(CommanderState,key+1,c.faction);
     store(CommanderState,key+2,c.level);
@@ -81,6 +160,14 @@ void saveCommander(int heroId, const Commander& c)
         store(CommanderState,key+12+i,c.equipment[i]+1);
         store(CommanderState,key+18+i,c.battles[i]);
     }
+    for (int j = 0; j < 4; ++j)
+        store(CommanderState,key+CommanderStoneRow+j,c.stones[j]);
+    store(CommanderState,key+CommanderSpoils,c.spoils);
+    // Older saves used Magic's rank for both. Their missing row reads
+    // as a zero difference, just like a normally promoted Commander.
+    store(CommanderState,key+CommanderResistance,c.resistanceRank-c.skills[4]);
+    store(CommanderState,key+CommanderHealth,c.healthOffset);
+    store(CommanderState,key+CommanderDamage,c.damageOffset);
 }
 
 static void empty(Commander& c, int type)
@@ -91,27 +178,26 @@ static void empty(Commander& c, int type)
         c.equipment[i] = -1;
 }
 
-static bool readCommander(hero* who, const CommanderRulesResult& config, Commander& c)
+// NPC::AddExp at 0x769928 and RealClickNPC at 0x76E98B clear only
+// Used. The trainer can bring this Commander back with all its gear.
+static void dismiss(hero* who, Commander& c)
+{
+    c.status = 0;
+    saveCommander(who->id,c);
+}
+
+static bool readCommander(const hero* who, const CommanderRulesResult& config, Commander& c)
 {
     int key = who->id*32;
     int status = read(CommanderState,key);
     if (!status) {
+        // A newly created hero can be inspected before the first change to
+        // its roster. Preview the starting Commander without altering a save.
         empty(c,faction(who));
         if (config.starts) {
-            CommanderVisit e = {0};
-            e.npc = c;
-            e.faction = c.faction;
-            e.hero = who->id;
-            e.enhanced = config.enhanced;
-            e.limit = config.limit;
-            e.choice = e.town = e.skill = -1;
-            CommanderVisitResult r = {{0}};
-            r.npc = c;
-            if (!emit(e,r))
-                return false;
-            c = r.npc;
+            c.status = 1;
+            c.abilities = config.initialAbilities;
         }
-        saveCommander(who->id,c);
         return true;
     }
     c.status = status-1;
@@ -126,269 +212,659 @@ static bool readCommander(hero* who, const CommanderRulesResult& config, Command
         c.battles[i] = read(CommanderState,key+18+i);
         if (unsigned(c.skills[i]) > 5 || c.equipment[i] < -1 ||
             (c.equipment[i] >= 0 && (c.equipment[i] < 146 || c.equipment[i] > 155)) ||
-            unsigned(c.battles[i]) > 10000)
+            unsigned(c.battles[i]) > 32767)
             return false;
     }
+    for (int j = 0; j < 4; ++j) {
+        c.stones[j] = read(CommanderState,key+CommanderStoneRow+j);
+        if (unsigned(c.stones[j]) > 100000)
+            return false;
+    }
+    c.spoils = read(CommanderState,key+CommanderSpoils) != 0;
+    const int difference = read(CommanderState,key+CommanderResistance);
+    if (difference < -c.skills[4] || difference > 5-c.skills[4])
+        return false;
+    c.resistanceRank = c.skills[4]+difference;
+    c.healthOffset = read(CommanderState,key+CommanderHealth);
+    c.damageOffset = read(CommanderState,key+CommanderDamage);
+    // Old TrainerX saves subtracted exactly the level gain in both stats
+    // until the next level check. Keep unrelated custom adjustments.
+    if (unsigned(c.level) <= 74 && c.healthOffset % 20 == 0 &&
+        c.healthOffset / 5 == c.damageOffset && unsigned(c.level + c.healthOffset / 20) <= 74)
+        c.healthOffset = c.damageOffset = 0;
     return unsigned(c.status) <= 2 && unsigned(c.faction) < kNumTownTypes &&
-        unsigned(c.level) <= 74 && c.experience >= 0 && unsigned(c.abilities) <= 32767;
+        unsigned(c.level) <= 74 && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
+        c.healthOffset > -(40+c.level*20) && c.healthOffset <= 1000000 &&
+        c.damageOffset > -(12+c.level*4) && c.damageOffset <= 1000000;
+}
+
+bool commanderState(hero* who, Commander& c, CommanderRulesResult& config)
+{
+    return rules(who,config) && readCommander(who,config,c);
 }
 
 bool commanderState(hero* who, Commander& c)
 {
     CommanderRulesResult config;
-    return rules(who,config) && readCommander(who,config,c);
+    return commanderState(who,c,config);
 }
 
-static void notice(const char* text, int type)
+bool describeCompanion(CompanionLesson& pupil, const hero* h, Commander& c)
 {
-    NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,eCreatureCommanderAttacker+type,-1,0,-1,0,-1,0);
-}
-
-static int chooseClass(const char* prompt)
-{
-    const char* options[8];
-    int first = 0;
-    for (;;) {
-        int n = 0;
-        for (int i = first; i < first+7 && i < kNumTownTypes; ++i)
-            options[n++] = akCreatureTypeTraits[eCreatureCommanderAttacker+i].m_name;
-        if (first)
-            options[n++] = "Standard";
-        options[n++] = first ? "Back" : "More";
-        int choice = choose(prompt,options,n);
-        if (choice < 0)
-            return -1;
-        if (choice < n-1)
-            return first+choice;
-        first = first ? 0 : 7;
-    }
-}
-
-bool commanderVisit(hero* who, CommanderSite place, town* city, int value, bool human)
-{
-    CommanderRulesResult config;
-    CommanderVisit e = {0};
-    if (!rules(who,config) || unsigned(who->playerOwner) >= kNumPlayers ||
-        (city && city->playerOwner != who->playerOwner) || !readCommander(who,config,e.npc))
+    CommanderRules general = {0};
+    CommanderRulesResult config = {0};
+    const bool enabled = h ? rules(h,config) : commanderRules(general,config);
+    // Option 66 describes a known Witch Hut even without an active hero
+    // or when the Commander provider is disabled.
+    pupil.enhanced = config.enhanced;
+    if (!enabled || !h || !readCommander(h,config,c))
         return false;
-    if (place == RecruitInTown && e.npc.status == 1)
-        return false;
-    e.kind = place;
-    e.faction = faction(who);
-    e.hero = who->id;
-    e.town = city ? city->townType : -1;
-    e.mage = city ? city->mageLevel : 0;
-    e.limit = config.limit;
-    e.enhanced = config.enhanced;
-    e.select = config.choose;
-    e.human = human;
-    e.skill = place == WitchLesson ? value : -1;
-    e.alive = place == BattleReturn && value > 0;
-    e.stone = place == PowerStone ? value : 0;
-    e.choice = -1;
-    if (place == PowerStone || place == Sanctuary)
-        e.roll = roll16();
-    playerData& p = gpGame->player[who->playerOwner];
-    for (int i = 0; i < NUM_RESOURCES; ++i)
-        e.funds[i] = p.resources[i];
-    CommanderVisitResult r = {{0}};
-    r.npc = e.npc;
-    if (!emit(e,r))
-        return false;
-    if (r.action == 2) {
-        if (!human || (e.choice = chooseClass(r.prompt)) < 0)
-            return false;
-        memset(&r,0,sizeof(r));
-        r.npc = e.npc;
-        if (!emit(e,r))
-            return false;
-    }
-    if (r.action == 0) {
-        if (human && r.notice[0])
-            notice(r.notice,e.npc.faction);
-        return false;
-    }
-    if (r.action == 1) {
-        if (human) {
-            NormalDialog(r.prompt,NORMAL_DIALOG_YESNO,-1,-1,RES_MONSTER,eCreatureCommanderAttacker+r.npc.faction,
-                         r.amount ? r.payment : -1,r.amount,-1,0,-1,0);
-            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-                return false;
-        }
-        if (p.resources[r.payment] < r.amount) {
-            if (human)
-                notice("You do not have enough resources.",e.npc.faction);
-            return false;
-        }
-        p.resources[r.payment] -= r.amount;
-    } else if (r.action != 3)
-        return false;
-    saveCommander(who->id,r.npc);
-    if (place==RecruitInTown && e.npc.status==0 && veteranStart())
-        commanderXP(who,5000,human);
-    if (human && r.notice[0])
-        notice(r.notice,r.npc.faction);
+    pupil.status = !c.status ? PupilAbsent : c.status == 1 ? PupilAlive : PupilDead;
+    for (int j = 0; j < 4; ++j)
+        pupil.stones[j] = c.stones[j];
+    pupil.faction = c.faction;
+    if (pupil.enhanced && c.status == 1)
+        strncpy(pupil.name,commanderName(h->id).c_str(),sizeof(pupil.name)-1);
+    pupil.limit = config.limit;
+    pupil.abilities = c.abilities;
+    pupil.lessons = c.lessons;
+    for (int i = 0; i < 6; ++i)
+        pupil.skills[i] = c.skills[i];
     return true;
 }
 
-void commanderHint(char* buffer, const char* separator, int skill)
+void commanderRecord(hero* who, Commander& c)
 {
-    if (!handles(onCommanderHint) || !unitAvailable(eCreatureCommanderAttacker) || unsigned(skill)>=kNumSecSkills)
-        return;
-    CommanderHint e = {skill};
-    CommanderHintResult r = {0};
-    if (emit(e,r) && r.text[0] && strlen(buffer)+strlen(separator)+strlen(r.text)<250) {
-        strcat(buffer,separator);
-        strcat(buffer,r.text);
-    }
+    if (!commanderState(who,c))
+        empty(c,faction(who));
 }
 
-void commanderXP(hero* who, int amount, bool interactive)
+// NPCOnlyInCastle (0x762B24, 0x762B76): a hero in the garrison without troops
+// still defends the town as long as the Commander lives.
+bool commanderGuards(int heroId)
 {
-    CommanderRulesResult config;
-    CommanderLevel e = {{0}};
-    if (amount <= 0 || !rules(who,config) || who->playerOwner < 0 ||
-        gpGame->GetHero(who->id) != who || !readCommander(who,config,e.npc) || e.npc.status != 1)
-        return;
-    e.earned = amount;
-    e.limit = config.limit;
-    e.archetype = who->hero_class;
-    e.human = interactive && gpGame->IsLocalHuman(who->playerOwner);
-    for (int i = 0; i < 75; ++i) {
-        e.choice = -1;
-        e.roll = roll16();
-        CommanderLevelResult r = {{0}};
-        r.npc = e.npc;
-        if (!emit(e,r))
-            return;
-        if (e.human && r.prompt[0]) {
-            const char* options[8];
-            int n = 0;
-            while (n < 8 && r.options[n][0]) {
-                options[n] = r.options[n];
-                ++n;
-            }
-            if (!n)
-                return;
-            e.choice = choose(r.prompt,options,n);
-            if (e.choice < 0)
-                e.choice = 0;
-            memset(&r,0,sizeof(r));
-            r.npc = e.npc;
-            if (!emit(e,r))
-                return;
-        }
-        saveCommander(who->id,r.npc);
-        if (!r.remaining)
-            return;
-        e.earned = 0;
-        e.npc = r.npc;
-    }
+    Commander c;
+    return unsigned(heroId) < kNumHeroes && commanderState(gpGame->GetHero(THeroID(heroId)),c) &&
+        c.status == 1;
 }
 
-bool commanderStats(hero* who, CommanderStatsResult& r, bool deploy)
+static void say(const std::string& text)
 {
-    CommanderRulesResult config;
-    CommanderStats e = {{0}};
-    if (!rules(who,config) || !readCommander(who,config,e.npc) || !e.npc.status)
+    NormalDialog(text.c_str(),NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+}
+
+// WoG 186: the nine classes, the hero's own class, or no commander.
+static int chooseClass(const char* prompt, const char* automatic, const char* cancel)
+{
+    const char* options[kNumTownTypes+2];
+    for (int i = 0; i < kNumTownTypes; ++i)
+        options[i] = akCreatureTypeTraits[eCreatureCommanderAttacker+i].m_name;
+    options[kNumTownTypes] = automatic;
+    options[kNumTownTypes+1] = cancel;
+    int choice = askRadio(prompt,options,kNumTownTypes+2,0);
+    return choice > kNumTownTypes ? -1 : choice;
+}
+
+static bool validRecruitment(const TownCommand& e, const TownCommandResult& r)
+{
+    const CommanderOffer& offer = r.offer;
+    if (r.action != TownResponseOffer || constructionRequested(r) || !validPrompt(offer.prompt) ||
+        r.resumeDemolition || r.upgrade.rank || r.view.count || r.view.box.kind)
         return false;
-    e.enhanced = config.enhanced;
-    e.npc.abilities |= commandAbility(*who);
-    e.heroAttack = who->GetPrimarySkill(ePriSkillAttack);
-    e.heroDefense = who->GetPrimarySkill(ePriSkillDefense);
-    e.roll = e.npc.faction==8 ? roll16() : 0;
+    for (int i = 0; i <= NUM_RESOURCES; ++i)
+        if (r.payment.change[i] && (i != GOLD || r.payment.change[i] > 0))
+            return false;
+    if (offer.operation == TownRecruitNone)
+        return offer.prompt.kind == PromptNotice && !r.payment.change[GOLD] &&
+            !offer.experience && !offer.abilities && !offer.faction;
+    if (offer.prompt.kind != PromptQuestion || !canAdjust(e.wallet,r.payment))
+        return false;
+    if (offer.operation == TownRecruitRevive)
+        return e.npc.status == 2 && !offer.experience && !offer.faction;
+    return !e.npc.status && (unsigned(e.npc.choice) >= kNumTownTypes || offer.faction == e.npc.choice);
+}
+
+static bool sameRecruitment(const MemoryActor& subject, const MemoryActor& owner, int day,
+                            const TownCommand& e, const Commander& prior)
+{
+    if (!subject.current() || !owner.current() || gpGame->get_current_turn() != day)
+        return false;
+    const town& city = gpGame->townPool[e.city.town];
+    hero* who = gpGame->GetHero(THeroID(e.leader.hero));
+    Commander live = {0};
+    return city.townType == e.city.faction && city.occupyingHero == e.city.visiting &&
+           city.garrisonHero == e.city.garrison && city.mageLevel == e.npc.mage &&
+           who->hero_class == e.leader.profession && activeMapRules() == e.npc.mapRules &&
+           commanderState(who,live) && !memcmp(&prior,&live,sizeof(live)) && commandAbility(*who) == e.npc.bonus;
+}
+
+bool commanderTown(hero* who, town* city, bool human)
+{
+    CommanderRulesResult config;
+    Commander prior = {0};
+    if (!city || !commanderState(who,prior,config) || prior.status == 1 ||
+        unsigned(who->playerOwner) >= kNumPlayers || city->playerOwner != who->playerOwner ||
+        unsigned(city->id) >= gpGame->townPool.size() || &gpGame->townPool[city->id] != city ||
+        unsigned(city->townType) >= kNumTownTypes || gpGame->GetHero(THeroID(who->id)) != who)
+        return false;
+    const MemoryActor subject = MemoryActor::forHero(who->id,who->playerOwner);
+    const MemoryActor owner = MemoryActor::forTown(city->id,city->playerOwner);
+    const int day = gpGame->get_current_turn();
+    TownCommand e = {{0}};
+    if (!subject.current() || !owner.current() || !snapshotTownCommand(e,*city,who->playerOwner,who))
+        return false;
+    e.origin = TownSourceCommander;
+    e.leader.human = human;
+    e.npc.status = prior.status;
+    e.npc.faction = prior.status ? prior.faction : faction(who);
+    e.npc.level = prior.status ? prior.level : 0;
+    e.npc.mage = city->mageLevel;
+    e.npc.bonus = commandAbility(*who);
+    e.npc.enhanced = config.enhanced;
+    e.npc.select = config.choose;
+    e.npc.choice = -1;
+    e.npc.mapRules = activeMapRules();
+    if (prior.status == 2)
+        for (int i = 0; i < 3; ++i)
+            strncpy(e.npc.guild[i],commanderText(183+i).c_str(),sizeof(e.npc.guild[i])-1);
+
+    // TownCommand can describe an entire screen. Keep that result off the game's stack.
+    std::auto_ptr<TownCommandResult> storage(new TownCommandResult);
+    TownCommandResult& r = *storage;
+    Listener listener;
+    for (bool more = firstListener(onTownCommand,listener); more; more = nextListener(listener)) {
+        memset(&r,0,sizeof(r));
+        if (!readMemory(listener,subject,e.npc.memory) || !emitOne(listener,e,r) || !r.action)
+            continue;
+        if (!validRecruitment(e,r)) {
+            rejectRequest(listener,"invalid Commander offer");
+            continue;
+        }
+        if ((human && showPrompt(r.offer.prompt) != 1) || !r.offer.operation)
+            return false;
+        if (r.offer.operation == TownRecruitHire && human && e.npc.select) {
+            // Hold the original quote through WoG 186. Cancellation leaves
+            // the wallet, the Officer and all deferred awards untouched.
+            const int price = r.payment.change[GOLD];
+            const Prompt prompt = r.offer.prompt;
+            e.npc.choice = chooseClass(config.title,config.automatic,config.cancel);
+            if (e.npc.choice < 0 || !activeListener(listener))
+                return false;
+            e.step = TownStepInput;
+            memset(&r,0,sizeof(r));
+            if (!emitOne(listener,e,r) || !validRecruitment(e,r) || r.offer.operation != TownRecruitHire ||
+                price != r.payment.change[GOLD] || memcmp(&prompt,&r.offer.prompt,sizeof(prompt))) {
+                rejectRequest(listener,"Commander offer changed after choosing a class");
+                return false;
+            }
+        }
+        if (!activeListener(listener) || !sameRecruitment(subject,owner,day,e,prior) ||
+            !canAdjust(e.wallet,r.payment)) {
+            rejectRequest(listener,"Commander offer no longer current");
+            return false;
+        }
+        Commander next = prior;
+        if (r.offer.operation == TownRecruitHire) {
+            empty(next,r.offer.faction);
+            next.experience = r.offer.experience;
+        }
+        next.status = 1;
+        next.abilities |= r.offer.abilities;
+        PendingMemory pending;
+        if (!prepareMemory(listener,subject,e.npc.memory,r.offer.memory,pending,CommanderFields))
+            return false;
+        applyChange(e.wallet,r.payment);
+        // ResetNPCExp (npc.cpp:2319,2345) discards deferred awards earned before the visit.
+        store(CommanderDue,e.leader.hero,0);
+        if (r.offer.operation == TownRecruitHire)
+            forgetTraining(e.leader.hero);
+        saveCommander(e.leader.hero,next);
+        commitMemory(pending);
+        return true;
+    }
+    return false;
+}
+
+bool isPowerStone(const NewmapCell* cell)
+{
+    return cell->type == TREASURE_CHEST && cell->objectIndex >= 7 && cell->objectIndex <= 10;
+}
+
+// Return the amount actually added to this player's treasury, including
+// when the award reaches the limit. The current battle owns the message.
+static int payBrute(hero* who, int gold)
+{
+    if (gold <= 0 || unsigned(who->playerOwner) >= kNumPlayers)
+        return 0;
+    i32& purse = gpGame->player[who->playerOwner].resources[GOLD];
+    if (purse > INT_MAX-gold)
+        gold = INT_MAX-purse;
+    purse += gold;
+    return gold;
+}
+
+static int primary(const hero* who, int skill)
+{
+    return who->GetStoredPrimarySkill(skill) & 255;
+}
+
+bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderStatsResult& r,
+                      CommanderUse use, Officer* officer)
+{
+    if (!who || unsigned(who->id)>=kNumHeroes || !npc.status)
+        return false;
+    CommanderStats e = {{0}};
+    e.npc = npc;
+    e.enhanced = enhanced;
+    e.context = use;
+    e.hero = who->id;
+    e.heroAttack = use == commanderEstimate ? primary(who,0) : who->GetPrimarySkill(ePriSkillAttack);
+    e.heroDefense = use == commanderEstimate ? primary(who,1) : who->GetPrimarySkill(ePriSkillDefense);
+    if (use == commanderWindow || use == commanderBattle)
+        officerStats(who,e);
     memset(&r,0,sizeof(r));
     r.spell = r.additional = -1;
-    if (!emit(e,r))
+    if (!emit(e,r) || r.hp <= 0 || r.speed <= 0 || r.low > r.high)
         return false;
-    officerTraits(who,e.npc,r,deploy);
-    return r.hp > 0 && r.speed > 0 && r.low <= r.high;
+    if (!r.displayPower)
+        r.displayPower = r.power;
+    if (officer)
+        *officer = e.officer;
+    return true;
 }
 
-static bool equipCommander(hero* who, Commander& c)
+// Only RealClickNPC runs CO0 (npc.cpp 2541). AddExp and ShowBFNPCInfo
+// open the same window without the script's temporary stat changes.
+static bool viewCommander(hero* who, const CommanderRulesResult& config, const Commander& c,
+                          CommanderStatsResult& stats, CommanderView& view, CommanderUse use)
+{
+    memset(&view,0,sizeof(view));
+    if (!commanderNumbers(who,c,config.enhanced!=0,stats,use))
+        return false;
+    view.who = who;
+    view.npc = &c;
+    view.stats = &stats;
+    view.enhanced = config.enhanced != 0;
+    view.commands = who->playerOwner >= 0 && who->playerOwner == giCurPlayer && gpGame->IsLocalHuman(giCurPlayer);
+    return true;
+}
+
+enum ProgressPhase { AwardPoints, TrainCommander, ConfirmPromotion };
+enum ProgressAction { NoTraining, CreditPoints, OfferSkills, PromoteCommander };
+
+// The script owns prerequisites and weighting. No proposal can overwrite an
+// existing ability, exceed a rank cap or open an extra basic skill slot.
+static bool canLearn(const CommanderProgress& e, int skill)
+{
+    if (skill >= 6)
+        return !(e.npc.abilities & (1 << (skill-6)));
+    if (e.npc.skills[skill])
+        return e.npc.skills[skill] < 5;
+    int count = 0;
+    for (int i = 0; i < 6; ++i)
+        if (e.npc.skills[i])
+            ++count;
+    return count < e.limit;
+}
+
+static bool validProgress(const CommanderProgress& e, const CommanderProgressResult& r)
+{
+    if (e.phase == AwardPoints)
+        return r.action == CreditPoints && !r.offers && !r.automatic && !r.resistance && r.learn == -1 &&
+               (!r.remaining || e.npc.level < 74) && (!r.consume || e.npc.spoils) &&
+               (!r.gold || (r.consume && r.gold <= e.earned));
+    if (e.npc.level >= 74 || r.experience || r.consume || r.refresh || r.gold)
+        return false;
+    if (r.action == OfferSkills) {
+        if (e.phase != TrainCommander || !e.human || r.remaining || r.learn != -1 || r.resistance)
+            return false;
+        int seen = 0;
+        for (int i = 0; i < r.offers; ++i) {
+            const int skill = r.options[i];
+            if ((seen & (1 << skill)) || !canLearn(e,skill))
+                return false;
+            seen |= 1 << skill;
+        }
+        return true;
+    }
+    return r.action == PromoteCommander && !r.offers && !r.automatic &&
+           (!e.human || (e.phase == ConfirmPromotion && r.learn == e.choice)) &&
+           (r.learn < 0 || canLearn(e,r.learn)) && (!r.remaining || e.npc.level < 73) &&
+           (!r.resistance || (r.learn == 4 && e.npc.resistanceRank < 5));
+}
+
+// The first valid listener owns this award or level. An answer must return
+// to the same module, even when it hands the next choices to the computer.
+static bool proposal(const CommanderProgress& e, CommanderProgressResult& r, Listener& listener)
+{
+    const bool answer = e.phase == ConfirmPromotion;
+    for (bool more = answer || firstListener(onCommanderProgress,listener);
+         more; more = !answer && nextListener(listener)) {
+        memset(&r,0,sizeof(r));
+        r.learn = -1;
+        if (!emitOne(listener,e,r) || (!answer && r.action == NoTraining))
+            continue;
+        if (validProgress(e,r))
+            return true;
+        rejectRequest(listener,"invalid Commander progress");
+    }
+    return false;
+}
+
+// NPC::AddExp shows the next level before applying the selected skill. A
+// dismissal keeps that level. A replaced roster must keep its own record.
+static bool offerPromotion(const Listener& listener, hero*& who, const CommanderRulesResult& config,
+                           CommanderProgress& e, const CommanderProgressResult& r, bool many)
+{
+    Commander preview = e.npc;
+    ++preview.level;
+    CommanderView view;
+    CommanderStatsResult stats;
+    if (!viewCommander(who,config,preview,stats,view,commanderPromotion))
+        return false;
+    view.leveled = true;
+    view.many = many;
+    view.count = r.offers;
+    for (int i = 0; i < r.offers; ++i)
+        view.choices[i] = r.options[i];
+    int pick = -1;
+    const MemoryActor actor = MemoryActor::forHero(e.hero,e.owner);
+    const CommanderReply reply = showCommander(view,pick);
+    if (!activeListener(listener) || !actor.current())
+        return false;
+    who = gpGame->GetHero(THeroID(e.hero));
+    Commander live = {0};
+    if (who->hero_class != e.archetype || !gpGame->IsLocalHuman(e.owner) ||
+        !readCommander(who,config,live) || memcmp(&live,&e.npc,sizeof(live))) {
+        rejectRequest(listener,"Commander changed during promotion");
+        return false;
+    }
+    if (reply == CommanderDismissed) {
+        dismiss(who,preview);
+        return false;
+    }
+    if (reply == CommanderSkips)
+        e.human = false;
+    else if (unsigned(pick) < unsigned(r.offers))
+        e.choice = r.options[pick];
+    e.phase = ConfirmPromotion;
+    return true;
+}
+
+// Credit the award exactly once. Each accepted training action advances one
+// level, so even a custom listener that keeps requesting more must terminate.
+int commanderXP(hero* who, int amount, bool interactive, bool initial)
+{
+    CommanderRulesResult config;
+    CommanderProgress e = {{0}};
+    if ((!amount && initial) || !rules(who,config) || gpGame->GetHero(who->id) != who ||
+        !readCommander(who,config,e.npc) || e.npc.status != 1)
+        return 0;
+    e.hero = who->id;
+    e.owner = unsigned(who->playerOwner) < kNumPlayers ? who->playerOwner : -1;
+    e.earned = amount == INT_MIN ? -INT_MAX : amount;
+    e.initial = initial;
+    e.limit = config.limit;
+    e.archetype = who->hero_class;
+    e.human = interactive && e.owner >= 0 && gpGame->IsLocalHuman(e.owner);
+    e.phase = AwardPoints;
+    e.choice = -1;
+    CommanderProgressResult r;
+    Listener listener;
+    if (!proposal(e,r,listener))
+        return 0;
+    e.npc.experience = r.experience;
+    if (r.refresh)
+        e.npc.healthOffset = e.npc.damageOffset = 0;
+    if (r.consume)
+        e.npc.spoils = false;
+    saveCommander(e.hero,e.npc);
+    const int gold = payBrute(who,r.gold);
+    e.earned = 0;
+    e.initial = false;
+    const int first = e.npc.level;
+    bool many = false;
+    while (r.remaining && e.npc.level < 74) {
+        e.phase = TrainCommander;
+        e.choice = -1;
+        if (!proposal(e,r,listener))
+            break;
+        if (r.action == OfferSkills) {
+            if (e.npc.level == first)
+                many = r.automatic != 0;
+            if (!offerPromotion(listener,who,config,e,r,many) || !proposal(e,r,listener))
+                break;
+        }
+        ++e.npc.level;
+        if (r.learn >= 6)
+            e.npc.abilities |= 1 << (r.learn-6);
+        else if (r.learn >= 0)
+            ++e.npc.skills[r.learn];
+        if (r.resistance)
+            ++e.npc.resistanceRank;
+        saveCommander(e.hero,e.npc);
+    }
+    return gold;
+}
+
+void commanderEarns(hero* who, int amount)
+{
+    if (!amount || gpGame->GetHero(who->id) != who)
+        return;
+    // NPC::AddExp (npc.cpp:677) takes NewExp - OldHeroExp. A hero
+    // customized by the map can begin below the random starting value.
+    const __int64 due = __int64(read(CommanderDue,who->id)) + amount;
+    store(CommanderDue,who->id,due > INT_MAX ? INT_MAX : due < -INT_MAX ? -INT_MAX : int(due));
+}
+
+// NPC_AddExpo (npc.cpp 1215) is called where the levels of the hero are checked
+// (0x4DA9B6). After a battle that is on the map, behind the finds and once a fallen
+// Commander is noted, which then learns nothing. The experience is gone in any case.
+int commanderLevels(hero* who)
+{
+    if (gpGame->GetHero(who->id) != who)
+        return 0;
+    const int due = read(CommanderDue,who->id);
+    // NPC_AddExpo (npc.cpp:1202-1209) still checks an existing Commander
+    // at zero gain. CO:X1 can leave promotions pending, just as CO:X2
+    // can leave the primary values to refresh.
+    if (!due && !read(CommanderState,who->id*32))
+        return 0;
+    store(CommanderDue,who->id,0);
+    return commanderXP(who,due,!gbInNewGameSetup);
+}
+
+// The specialty and the table of skill bonuses can change between maps.
+struct CommanderValue {
+    int fields[CommanderFields+2];
+    int worth;
+};
+static CommanderValue s_values[kNumHeroes];
+
+// Map startup grants initial experience before the scripts customize a hero.
+// Loading only fills missing starting records in older saves. Current hero XP
+// and pending awards have no effect on a restored Commander's training.
+void foundCommanders(bool loading)
+{
+    memset(s_values,0,sizeof(s_values));
+    if (!handles(onCommanderRules))
+        return;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        if (!loading)
+            store(CommanderDue,id,0);
+        if (read(CommanderState,id*32))
+            continue;
+        hero* who = gpGame->GetHero(THeroID(id));
+        CommanderRulesResult config;
+        Commander c;
+        if (!who || who->id != id || !rules(who,config) || !config.starts || !readCommander(who,config,c))
+            continue;
+        saveCommander(who->id,c);
+        if (!loading)
+            commanderXP(who,who->experience,false,true);
+    }
+}
+
+// OnAfterErmInited (39 WoG:56-98) follows map creation and initial levels.
+// CO:B1 writes the learned power itself, so it appears in the window and
+// cannot be offered a second time (npc.cpp:553, 3081).
+void grantCommanderSpecialties()
+{
+    if (!handles(onSpecialist) || !commandersEnabled())
+        return;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        hero* who = gpGame->GetHero(THeroID(id));
+        if (who->id != id)
+            continue;
+        const int ability = commandAbility(*who);
+        Commander npc;
+        if (ability && commanderState(who,npc)) {
+            npc.abilities |= ability;
+            saveCommander(id,npc);
+        }
+    }
+}
+
+bool commanderStats(hero* who, CommanderStatsResult& r, CommanderUse use)
+{
+    CommanderRulesResult config;
+    Commander c;
+    return rules(who,config) && readCommander(who,config,c) && c.status && commanderNumbers(who,c,config.enhanced!=0,r,use);
+}
+
+static bool carries(const Commander& c, int item)
+{
+    for (int i = 0; i < 6; ++i)
+        if (c.equipment[i] == item)
+            return true;
+    return false;
+}
+
+static int freeSlot(const Commander& c)
 {
     int slot;
     for (slot = 0; slot < 6 && c.equipment[slot] >= 0; ++slot) {}
-    if (slot == 6)
-        return false;
-    int items[HERO_BACKPACK_CAPACITY], n = 0;
-    int i;
-    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-        int id = who->get_backpack(i).type;
-        if (id >= 146 && id <= 155)
-            items[n++] = i;
-    }
-    if (!n)
-        return false;
-    int offset = 0;
-    for (;;) {
-        const char* options[8];
-        int page = n-offset > 8 ? 7 : n-offset;
-        for (i = 0; i < page; ++i)
-            options[i] = akArtifactTraits[who->get_backpack(items[offset+i]).type].m_name;
-        if (n-offset > 8)
-            options[page] = "More";
-        int choice = choose("Equip which artifact?",options,n-offset > 8 ? 8 : page);
-        if (choice < 0)
-            return false;
-        if (choice < page) {
-            int index = items[offset+choice];
-            c.equipment[slot] = who->get_backpack(index).type;
-            c.battles[slot] = 0;
-            who->remove_backpack_artifact(short(index));
-            return true;
-        }
-        offset += page;
-    }
+    return slot < 6 ? slot : -1;
 }
 
-bool commanderPanel(hero* who)
+// Only a living computer-controlled Commander equips gear automatically.
+void equipCommanders(hero* who)
 {
     Commander c;
-    if (!commanderState(who,c))
-        return false;
-    if (!c.status) {
-        notice("Hire a Commander by visiting a town you own.",c.faction);
-        return true;
+    if (!who || unsigned(who->playerOwner) >= kNumPlayers || gpGame->IsHuman(who->playerOwner) ||
+        !who->get_number_in_backpack(true) || !commanderState(who,c) || c.status != 1)
+        return;
+    bool changed = false;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
+        const int id = who->get_backpack(i).type, slot = freeSlot(c);
+        if (id < 146 || id > 155 || slot < 0 || carries(c,id))
+            continue;
+        c.equipment[slot] = id;
+        c.battles[slot] = 0;
+        who->clearBackpackSlot(i);
+        changed = true;
     }
-    CommanderStatsResult stats;
-    if (!commanderStats(who,stats))
+    if (changed)
+        saveCommander(who->id,c);
+}
+
+// Only a living Commander contributes to a hero's army estimate.
+int commanderWorth(const hero* who)
+{
+    if (!who || unsigned(who->id) >= kNumHeroes || !handles(onCommanderStats))
+        return 0;
+    CommanderValue now = {{0}};
+    for (int i = 0; i < CommanderFields; ++i)
+        now.fields[i] = read(CommanderState,who->id*32+i);
+    now.fields[CommanderFields] = primary(who,0) | primary(who,1) << 8;
+    now.fields[CommanderFields+1] = careerValue(who->id,CommanderPath) << 16 ^ careerValue(who->id,CommanderKills);
+    CommanderValue& known = s_values[who->id];
+    if (known.worth && !memcmp(known.fields,now.fields,sizeof(now.fields)))
+        return known.worth;
+    hero* owner = gpGame->GetHero(who->id);
+    CommanderRulesResult config;
+    Commander c;
+    CommanderStatsResult s;
+    if (rules(owner,config) && readCommander(owner,config,c) && c.status == 1 &&
+        commanderNumbers(owner,c,config.enhanced!=0,s,commanderEstimate))
+        now.worth = s.worth;
+    known = now;
+    return now.worth;
+}
+
+i32 commandedValue(const armyGroup& group, i32 creatures)
+{
+    if (!plugins() || !gpGame)
+        return creatures;
+    // A town, a detached estimate and a hero's own army can all be
+    // queried in any order. Only the exact hero army has an officer.
+    const size_t first = reinterpret_cast<size_t>(gpGame->GetHero(THeroID(0)));
+    const size_t offset = reinterpret_cast<size_t>(&group)-first;
+    if (offset >= kNumHeroes*sizeof(hero))
+        return creatures;
+    const hero* owner = gpGame->GetHero(THeroID(offset/sizeof(hero)));
+    if (&owner->heroArmy != &group)
+        return creatures;
+    const __int64 value = __int64(creatures)+commanderWorth(owner);
+    // GEM caps creatures alone before this separate overflow fallback.
+    return value < 0 || value >= INT_MAX-500 ? INT_MAX-Random(550,600) : i32(value);
+}
+
+// ProcessArt: the hero gives an artifact. True when the commander has taken it.
+bool giveCommander(hero* who, int item)
+{
+    Commander c;
+    // RealClickNPC (0x76E8BB) checks availability before the held item.
+    const bool allowed = commanderState(who,c);
+    if (!allowed || !c.status) {
+        say(commanderText(allowed ? 181 : 182));
         return false;
-    const char* commands[8];
-    int index[6], n = 0;
-    for (int i = 0; i < 6; ++i)
-        if (c.equipment[i] >= 0) {
-            commands[n] = akArtifactTraits[c.equipment[i]].m_name;
-            index[n++] = i;
-        }
-    commands[n] = "Equip from backpack";
-    commands[n+1] = "Dismiss";
-    char info[760];
-    sprintf(info,"%s%s\nSelect equipped gear to remove it.",stats.description,
-            c.status==2 ? "\nFallen. Visit a town or sanctuary." : "");
-    int action = choose(info,commands,n+2);
-    if (action < 0)
-        return true;
-    if (action < n) {
-        if (who->add_to_backpack(type_artifact(TArtifact(c.equipment[index[action]])),-1)) {
-            c.equipment[index[action]] = -1;
-            c.battles[index[action]] = 0;
-        }
-    } else if (action == n) {
-        if (!equipCommander(who,c))
-            notice("Free a Commander slot and put a Commander artifact in the backpack first.",c.faction);
-    } else {
-        if (n) {
-            notice("Remove all equipment before dismissal.",c.faction);
-            return true;
-        }
-        NormalDialog("Dismiss this Commander and lose all training?",NORMAL_DIALOG_YESNO,
-                     -1,-1,-1,0,-1,0,-1,0,-1,0);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-            empty(c,faction(who));
     }
+    const int slot = freeSlot(c);
+    const int refusal = item < 146 || item > 155 ? 210 : carries(c,item) ? 243 : slot < 0 ? 212 : 0;
+    if (refusal) {
+        say(commanderText(refusal));
+        return false;
+    }
+    c.equipment[slot] = item;
+    c.battles[slot] = 0;
     saveCommander(who->id,c);
     return true;
+}
+
+// RealClickNPC (npc.cpp 2521).
+bool commanderPanel(hero* who, bool popup)
+{
+    CommanderRulesResult config;
+    Commander c;
+    const bool allowed = rules(who,config) && readCommander(who,config,c);
+    if (!allowed || !c.status || popup) {
+        const std::string text = commanderText(!allowed ? 182 : !c.status ? 181 : 180);
+        if (popup)
+            showPopup(text.c_str());
+        else
+            say(text);
+        return allowed;
+    }
+    for (;;) {
+        CommanderView view;
+        CommanderStatsResult stats;
+        if (!viewCommander(who,config,c,stats,view,commanderWindow))
+            return false;
+        int slot;
+        const CommanderReply reply = showCommander(view,slot);
+        if (reply == CommanderDismissed)
+            dismiss(who,c);
+        if (reply != CommanderGives)
+            return true;
+        // The window opens again after an artifact.
+        if (who->add_to_backpack(type_artifact(TArtifact(c.equipment[slot])),-1)) {
+            c.equipment[slot] = -1;
+            c.battles[slot] = 0;
+            saveCommander(who->id,c);
+        } else
+            say(commanderText(214));
+    }
 }
 }
 
@@ -399,104 +875,185 @@ namespace Era {
 struct BattleCommander {
     hero* owner;
     army* unit;
+    int generation;
     int type;
     int level;
+    int mana;
+    int abilities;
     bool enhanced;
+    char hint[512];
     CommanderStatsResult stats;
 };
 
 static BattleCommander s_officers[2];
 
+// npc.cpp IsNPCNotCreature. CO-3 and CO-4 give the whole lineup of
+// the respective side an officer record. A hero's own Commander keeps
+// its record to itself. Summoning the creature with BU:S creates neither.
+static const BattleCommander* battleRecord(const army& actor)
+{
+    if (!commanderUnit(actor.armyType))
+        return NULL;
+    const BattleCommander& o = s_officers[actor.armyType >= eCreatureCommanderDefender ? 1 : 0];
+    if (!o.owner)
+        return o.unit ? &o : NULL;
+    return o.unit==&actor && o.generation==stackGeneration(actor) ? &o : NULL;
+}
+
 static const BattleCommander* officer(const army* actor)
 {
     if (!actor || unsigned(actor->group) >= 2)
         return NULL;
-    const BattleCommander& o = s_officers[actor->group];
-    return o.unit == actor && actor->armyType == o.type ? &o : NULL;
+    const BattleCommander* o = battleRecord(*actor);
+    return o == &s_officers[actor->group] && (!o->owner || actor->armyType == o->type) ? o : NULL;
 }
 
-army* placeCompanion(combatManager& battle, int side, int type)
+bool commanderHasRecord(const army& actor)
 {
-    if (!unitAvailable(type) || battle.numArmies[side] >= combatManager::MAX_COMBAT_ARMIES)
-        return NULL;
-    // Search from the middle row toward the top and bottom corners.
-    bool wide = (akCreatureTypeTraits[type].attributes & creatureDoubleWide) != 0;
-    for (int col = wide ? 2 : 1; col <= 4; ++col)
-        for (int i = 0; i < 11; ++i) {
-            int row = i%2 ? 5-(i+1)/2 : 5+i/2;
-            int hex = row*17 + (side ? 16-col : col);
-            if (battle.cell[hex].HasArmy() || battle.HexIsBlocked(hex))
-                continue;
-            int second = hex + (side ? -1 : 1);
-            if (wide && (battle.cell[second].HasArmy() || battle.HexIsBlocked(second)))
-                continue;
-            return battle.AddArmy(ECombatSide(side),TCreatureType(type),1,hex,creatureSummoned,0);
-        }
-    return NULL;
+    return battleRecord(actor) != NULL;
 }
 
-void putCommanders(combatManager& battle)
+// Enhanced Creature Information, AddCommanderSkills (0x10009D74).
+// The smaller portrait shows the skills of the side's hero, or of
+// the additional Commander on a side without a hero (CO-3, CO-4).
+int commanderAbilities(const army* actor, hero* owner)
+{
+    if (actor) {
+        if (unsigned(actor->group) >= 2)
+            return 0;
+        owner = gpCombatManager->Heroes[actor->group];
+        if (!owner)
+            return s_officers[actor->group].abilities;
+    }
+    Commander c;
+    return owner && commanderState(owner,c) ? c.abilities : 0;
+}
+
+void beginCommanders()
 {
     beginOfficers();
+    beginHits();
     memset(s_officers,0,sizeof(s_officers));
-    if (!handles(onCommanderLevel))
-        return;
-    for (int side = 0; side < 2; ++side) {
-        hero* who = battle.Heroes[side];
-        CommanderRulesResult config;
-        Commander c;
-        BattleCommander& o = s_officers[side];
-        if (!rules(who,config) || gpGame->GetHero(who->id) != who ||
-            unsigned(who->playerOwner) >= kNumPlayers || !readCommander(who,config,c) ||
-            c.status != 1 || !commanderStats(who,o.stats,true))
-            continue;
-        o.type = eCreatureCommanderAttacker + side*kNumTownTypes + c.faction;
-        army* a = placeCompanion(battle,side,o.type);
-        if (!a)
-            continue;
-        o.owner = who;
-        o.unit = a;
-        o.level = c.level;
-        o.enhanced = config.enhanced != 0;
-        const CommanderStatsResult& s = o.stats;
-        TCreatureTypeTraits& t = a->sMonInfo;
-        const TCreatureTypeTraits& base = akCreatureTypeTraits[o.type];
-        t.attackSkill += s.attack-base.attackSkill;
-        t.defenseSkill += s.defense-base.defenseSkill;
-        t.hitPoints = a->origHitPoints = s.hp;
-        t.speed = a->origSpeed = s.speed;
-        t.damageLowBound = s.low;
-        t.damageHighBound = s.high;
-        t.m_numSpells = s.casts;
-        t.attributes &= ~(creatureAlive|creatureUndead|creatureShootingArmy|creatureFlyingArmy);
-        t.attributes |= s.undead ? creatureUndead : creatureAlive;
-        if (s.ranged) {
-            t.attributes |= creatureShootingArmy | creatureNoMeleePenalty;
-            t.numShots = 24;
-        }
-        if (s.flight) t.attributes |= creatureFlyingArmy;
-        if (s.freeAttack) t.attributes |= creatureFreeAttack;
-        if (s.adjacent) t.attributes |= creatureMultiHeaded;
-        if (s.breath) t.attributes |= creatureHasExtendedAttack;
-        if (s.twice) t.attributes |= creatureTwoAttacks;
-        joinOfficer(a,who);
-        commanderRound(*a);
-    }
+}
+
+// What a commander may learn (npc.cpp:1526, SetMonInitPars).
+enum { SpecialPowers = creatureShootingArmy | creatureNoMeleePenalty | creatureFlyingArmy | creatureFreeAttack |
+    creatureMultiHeaded | creatureHasExtendedAttack | creatureDragon | creatureTwoAttacks };
+
+// NPC::ToHint (npc.cpp:1147). The abbreviations in the language table
+// have their own order, different from the bits of the paired skills.
+static void battleHint(BattleCommander& o)
+{
+    const CommanderTexts texts(o.enhanced);
+    const std::string learned = texts.abbreviations(o.abilities);
+    const int faction = (o.type-eCreatureCommanderAttacker)%kNumTownTypes;
+    const std::string level = format_string(texts.raw(196),o.level+1,o.stats.displayPower);
+    const std::string stats = format_string(texts.raw(197),level.c_str(),o.stats.resistance,learned.c_str());
+    TCreatureTypeTraits& t = o.unit->sMonInfo;
+    const std::string hint = format_string(texts.raw(198),stats.c_str(),texts.raw(1+faction),int(t.m_numSpells));
+    strncpy(o.hint,hint.c_str(),sizeof(o.hint)-1);
+    o.hint[sizeof(o.hint)-1] = 0;
+    t.special_ability = o.hint;
+}
+
+// Create this Commander's starting traits before applying the hero's
+// bonuses. Other stacks of the same creature keep the map's base traits.
+int putCommander(combatManager& battle, int side, int index, bool bank)
+{
+    if (unsigned(side) >= 2 || unsigned(index) >= combatManager::MAX_COMBAT_ARMIES)
+        return 0;
+    hero* who = battle.Heroes[side];
+    CommanderRulesResult config;
+    Commander c;
+    BattleCommander& o = s_officers[side];
+    Officer officer = {0};
+    if (!rules(who,config) || gpGame->GetHero(who->id) != who ||
+        unsigned(who->playerOwner) >= kNumPlayers ||
+        !readCommander(who,config,c) || c.status != 1 ||
+        !commanderNumbers(who,c,config.enhanced!=0,o.stats,commanderBattle,&officer))
+        return 0;
+    BattleDeploy plan = {0};
+    plan.level = c.level;
+    plan.faction = c.faction;
+    plan.limit = extraMachineLimit();
+    commanderDeployment(plan, battle, side, bank);
+    if (!plan.commanderHex)
+        return 0;
+    const CommanderStatsResult& s = o.stats;
+    o.type = eCreatureCommanderAttacker + side*kNumTownTypes + c.faction;
+    o.owner = who;
+    o.level = c.level;
+    o.mana = who->mana;
+    o.enhanced = config.enhanced != 0;
+    o.abilities = c.abilities;
+    TCreatureTypeTraits t = creatureTable[o.type];
+    t.attackSkill = s.attack;
+    t.defenseSkill = s.defense;
+    t.hitPoints = s.hp;
+    t.speed = s.speed;
+    t.damageLowBound = s.low;
+    t.damageHighBound = s.high;
+    t.m_numSpells = s.casts;
+    t.numShots = 24;
+    t.attributes &= ~SpecialPowers;
+    if (s.ranged) t.attributes |= creatureShootingArmy | creatureNoMeleePenalty;
+    if (s.flight) t.attributes |= creatureFlyingArmy;
+    if (s.freeAttack) t.attributes |= creatureFreeAttack;
+    if (s.adjacent) t.attributes |= creatureMultiHeaded;
+    if (s.breath) t.attributes |= creatureHasExtendedAttack | creatureDragon;
+    if (s.twice) t.attributes |= creatureTwoAttacks;
+    if (s.undead) t.attributes |= creatureUndead;
+    army& a = battle.Armies[side][index];
+    a.Init(TCreatureType(o.type),1,who,ECombatSide(side),index,plan.commanderHex,-1,&t);
+    a.LoadResources();
+    o.unit = &a;
+    o.generation = stackGeneration(a);
+    battleHint(o);
+    // npc.cpp:1629 and game bug fixes extended.dll at 0x492A63.
+    // The spell cursor reads the same stack field as for a Faerie Dragon.
+    a.m_faerieDragonSpell = s.spell;
+    // A Shaman takes the hero's part of the attack and defense once more.
+    a.sMonInfo.attackSkill += (a.sMonInfo.attackSkill-s.attack)*s.share/100;
+    a.sMonInfo.defenseSkill += (a.sMonInfo.defenseSkill-s.defense)*s.share/100;
+    joinOfficer(&a,who,officer,s);
+    commanderRound(a);
+    if (!plan.support)
+        return 1;
+    const int machine = plan.support == 1 ? eCreatureFirstAidTent : eCreatureBallista;
+    return 1 + addMachines(battle, who, side, index+1, machine, plan.number, bank);
 }
 
 // Bank officers have no hero or permanent training record.
-void guardOfficer(army& actor,int week,int flags)
+// Its level stays zero, so its death stare kills one creature of the first tier
+// or nothing.
+void guardOfficer(army& actor,int flags,int spell,int power,int resistance,int casts)
 {
     BattleCommander& o=s_officers[actor.group];
     if (o.unit)
         return;
     o.unit=&actor;
     o.type=actor.armyType;
-    o.level=week<1 ? 1 : week;
+    o.level=0;
+    o.abilities=flags;
     CommanderStatsResult& s=o.stats;
-    s.spell=-1;
+    // 21 wog - neutral units.erm:787 writes CO-4:P before spells or
+    // other effects change the stack. Its level still begins at one.
+    const TCreatureTypeTraits& initial=actor.sMonInfo;
+    s.attack=initial.attackSkill;
+    s.defense=initial.defenseSkill;
+    s.hp=initial.hitPoints;
+    s.high=initial.damageHighBound;
+    s.low=flags&4 ? s.high : s.high/2;
+    s.speed=initial.speed;
+    s.displayPower=power;
+    s.next=1000;
+    s.spell=spell;
+    s.casts=casts;
+    s.additional=-1;
+    s.power=power;
     s.halveDefense=flags&1;
     s.fear=flags&2;
+    s.ranged=(flags&16)!=0;
     s.unlimited=flags&32;
     s.shield=flags&128;
     s.block=flags&256 ? 30 : 0;
@@ -504,13 +1061,32 @@ void guardOfficer(army& actor,int week,int flags)
     s.regeneration=flags&2048;
     s.deathStare=flags&4096;
     s.charge=flags&8192;
-    s.resistance=5+week*2;
+    s.resistance=resistance;
+    applyGuardOfficer(actor);
+}
+
+// npc.cpp:1591-1641 applies the CO-4 record to every defending Commander
+// creature, including those of another class in an earlier slot.
+void applyGuardOfficer(army& actor)
+{
+    const BattleCommander* o=officer(&actor);
+    if (!o || o->owner)
+        return;
+    const int flags=o->abilities;
+    const CommanderStatsResult& s=o->stats;
     TCreatureTypeTraits& t=actor.sMonInfo;
-    if (flags&4)
-        t.damageLowBound=t.damageHighBound;
+    t.attackSkill=s.attack;
+    t.defenseSkill=s.defense;
+    t.damageLowBound=s.low;
+    t.damageHighBound=s.high;
+    t.speed=actor.origSpeed=s.speed;
+    t.hitPoints=actor.origHitPoints=s.hp;
+    t.m_numSpells=s.casts;
+    actor.m_faerieDragonSpell=s.spell;
+    t.attributes&=~SpecialPowers;
     if (flags&8)
         t.attributes|=creatureFreeAttack;
-    if (flags&16) {
+    if (s.ranged) {
         t.attributes|=creatureShootingArmy|creatureNoMeleePenalty;
         t.numShots=24;
     }
@@ -523,39 +1099,102 @@ void guardOfficer(army& actor,int week,int flags)
     commanderRound(actor);
 }
 
-void finishCommanders(combatManager& battle)
+// The losses are noted once the battle is over ("game bug fixes extended" takes out
+// the call at 0x76B3A0, the one at 0x75D2F4 is left). A computer's hero has its levels
+// checked before that, so its Commander still learns from the battle it fell in.
+void BattleOutcome::finishCommanders(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
-        BattleCommander& o = s_officers[side];
+        const BattleCommander& o = s_officers[side];
+        const bool survived = o.unit && officer(o.unit) && o.unit->numTroops > 0;
         if (o.unit && o.owner && battle.Heroes[side] == o.owner) {
-            int alive = officer(o.unit) && o.unit->numTroops > 0;
-            commanderVisit(o.owner,BattleReturn,NULL,alive,false);
+            Participant& p = m_commanders[side];
+            p.id = o.owner->id;
+            p.owner = o.owner->playerOwner;
+            p.faction = o.type - eCreatureCommanderAttacker - side*kNumTownTypes;
+            p.survived = survived;
         }
-        finishOfficer(o.owner,side);
+        finishHits(o.owner,side,survived);
+        finishOfficer(side);
     }
     memset(s_officers,0,sizeof(s_officers));
 }
 
+// AddMagic2NPC: a Temple Guardian gives back a part of the spell points that
+// its hero has lost since the last round.
+static void returnMana(BattleCommander& o)
+{
+    combatManager& battle = *gpCombatManager;
+    if (!o.owner || advancedClasses() || o.unit->numTroops != 1 || battle.InPlacementPhase ||
+        o.type != eCreatureCommanderAttacker + o.unit->group*kNumTownTypes + eTownTower)
+        return;
+    const int now = o.owner->mana, lost = o.mana-now;
+    if (lost <= 0) {
+        o.mana = now;
+        return;
+    }
+    int most = (archRepairs() ? o.owner->GetPrimarySkill(ePriSkillKnowledge) :
+                o.owner->GetStoredPrimarySkill(ePriSkillKnowledge))*10;
+    switch (o.owner->SSLevel[eSecSkillIntelligence]) {
+    case 3: most *= 2; break;
+    case 2: most = most*150/100; break;
+    case 1: most = most*125/100; break;
+    }
+    if (now >= most)
+        return;
+    int back = lost*(20+(o.level+1)*5)/100;
+    back = max(1,min(back,lost*90/100));
+    o.owner->mana = short(min(most,now+back));
+    o.mana = o.owner->mana;
+    if (!battle.IsQuickCombat())
+        battle.SpellEffect(0x4B,o.unit->group ? 16 : 0,0x128,false);
+}
+
+// 27 wog, lines 101-107. BM:U4 belongs to this stack, even when several
+// creatures share CO-4. The spell changes even after the last charge.
+void commanderTurn(army& actor)
+{
+    if (!commanderUnit(actor.armyType))
+        return;
+    const int town = (actor.armyType-eCreatureCommanderAttacker)%kNumTownTypes;
+    if ((town != eTownTower && town != eTownConflux) || advancedClasses() || !enhancedCommanders())
+        return;
+    actor.m_faerieDragonSpell = town == eTownTower ? eSpellPrayer :
+        SRandom(eSpellSummonFireElemental,eSpellSummonAirElemental);
+}
+
+// AddMagic2NPC, at the start of each round.
 void commanderRound(army& actor)
 {
     const BattleCommander* o = officer(&actor);
     if (!o)
         return;
-    if (o->enhanced && o->stats.spell >= eSpellSummonFireElemental && actor.sMonInfo.m_numSpells)
-        s_officers[actor.group].stats.spell = SRandom(eSpellSummonFireElemental,eSpellSummonAirElemental);
     if (o->stats.unlimited)
         actor.retaliationCount = 1000;
     if (o->stats.shield) {
         SpellID spell = o->enhanced ? eSpellBacklash : eSpellFireShield;
-        if (!actor.get_spell_time(spell))
-            actor.SetSpellInfluence(spell,1000,eMasteryExpert,NULL);
+        actor.SetSpellInfluence(spell,1000,eMasteryExpert,NULL);
     }
+    returnMana(s_officers[actor.group]);
+}
+
+// Before the choice of an action: the Ogre Leader aims the ballistas.
+bool ballistaMaster(const hero* who)
+{
+    Commander c;
+    return plugins() && who && commanderState(const_cast<hero*>(who),c) && c.status == 1 && c.faction == eTownStronghold;
+}
+
+void commanderSpellChange(army& actor,int spell)
+{
+    if (officer(&actor) && spell>=0)
+        actor.m_faerieDragonSpell=spell;
 }
 
 int commanderSpell(const army& actor)
 {
     const BattleCommander* o = officer(&actor);
-    return o && actor.sMonInfo.m_numSpells > 0 ? o->stats.spell : -1;
+    return o && actor.sMonInfo.m_numSpells > 0 ? actor.get_dragon_spell() : -1;
 }
 
 bool commanderCanCast(const army& actor, int hex)
@@ -565,126 +1204,178 @@ bool commanderCanCast(const army& actor, int hex)
     combatManager& battle = *gpCombatManager;
     if (id < 0 || !battle.can_cast_spells(ECombatSide(side),false))
         return false;
-    if (id >= eSpellSummonFireElemental)
-        return battle.AbleToSummonElemental(SpellID(id),side);
-    return combatManager::ValidHex(hex) && battle.ValidSpellTarget(SpellID(id),eMasteryAdvanced,
-        hex,side,true,combatManager::eCasterCreature);
+    if (!combatManager::ValidHex(hex))
+        return false;
+    // As for a Faerie Dragon (0x44756E): the spell has to work on the troops that stand there.
+    // Soul Eaters raise no troops that are all dead, and elementals need somebody to point at.
+    const army* target = battle.cell[hex].get_army();
+    return target && battle.ValidSpellTargetArmy(SpellID(id),side,target,true,combatManager::eCasterCreature);
 }
 
-bool commanderCast(army& actor, int hex)
+void commanderCast(army& actor, int hex)
 {
     const BattleCommander* o = officer(&actor);
     if (!o)
-        return false;
-    if (!commanderCanCast(actor,hex))
-        return true;
+        return;
+    // army::cast_spell has already debited the charge.
+    if (o->owner)
+        battleHint(s_officers[actor.group]);
+    const SpellID spell = actor.get_dragon_spell();
+    if (unsigned(spell) >= kNumSpells)
+        return;
     const CommanderStatsResult& s = o->stats;
     combatManager& battle = *gpCombatManager;
     int side = actor.get_controlling_side();
     TCreatureType previous = battle.SummonedElemental[side];
-    --actor.sMonInfo.m_numSpells;
-    if (!officerCast(actor,hex,s.spell,s.power))
-        battle.CastSpell(SpellID(s.spell),s.spell >= eSpellSummonFireElemental ? 0 : hex,
+    if (!officerCast(actor,hex,spell,s.power))
+        battle.CastSpell(spell,spell >= eSpellSummonFireElemental ? 0 : hex,
                          combatManager::eCasterCreature,-1,eMasteryAdvanced,s.power);
-    if (o->enhanced && s.spell >= eSpellSummonFireElemental)
+    if (spell >= eSpellSummonFireElemental && (o->enhanced || (!o->owner && enhancedCommanders())))
         battle.SummonedElemental[side] = previous;
-    if (s.additional >= 0 && combatManager::ValidHex(hex) &&
-        battle.ValidSpellTarget(SpellID(s.additional),eMasteryAdvanced,hex,side,true,combatManager::eCasterCreature))
-        battle.CastSpell(SpellID(s.additional),hex,combatManager::eCasterCreature,-1,eMasteryAdvanced,s.power);
-    return true;
 }
 
-bool commanderAI(army* actor)
+// "27 wog - enhanced commanders.erm" line 175: once the action is over, after its morale.
+void commanderSecondSpell(combatManager& battle)
 {
-    if (!actor)
-        return false;
-    int id = commanderSpell(*actor);
-    if (id < 0)
-        return false;
-    if (id >= eSpellSummonFireElemental)
-        return commanderCanCast(*actor,0) && commanderCast(*actor,0);
-    combatManager& b = *gpCombatManager;
-    int side = actor->get_controlling_side();
-    if (officerHostile(actor))
-        side=1-side;
-    int best = 0, hex = -1;
-    for (int i = 0; i < b.numArmies[side]; ++i) {
-        army& a = b.Armies[side][i];
-        if (a.numTroops < 1 || a.get_spell_time(SpellID(id)) ||
-            (id == eSpellCure && !a.residualDamage) || !commanderCanCast(*actor,a.gridIndex))
-            continue;
-        int value = a.sMonInfo.baseFightValue;
-        if (value > best) {
-            best = value;
-            hex = a.gridIndex;
-        }
-    }
-    return hex >= 0 && commanderCast(*actor,hex);
+    const army* actor = battle.get_current_army();
+    const BattleCommander* o = battle.giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL ? officer(actor) : NULL;
+    const int hex = battle.giNextActionGridIndex;
+    if (!o || o->stats.additional < 0 || !combatManager::ValidHex(hex))
+        return;
+    const SpellID spell = SpellID(o->stats.additional);
+    if (battle.ValidSpellTarget(spell,eMasteryAdvanced,hex,actor->get_controlling_side(),true,
+                                combatManager::eCasterCreature))
+        battle.CastSpell(spell,hex,combatManager::eCasterCreature,-1,eMasteryAdvanced,o->stats.power);
 }
 
 int commanderDefense(const army* attacker, int defense)
 {
     const BattleCommander* o = officer(attacker);
-    return o && o->stats.halveDefense ? defense/2 : defense;
+    return o && o->stats.halveDefense ? defense*(advancedClasses() ? 75 : 50)/100 : defense;
 }
 
 bool commanderCharge(const army* attacker)
 {
     const BattleCommander* o = officer(attacker);
-    return o && o->stats.charge;
+    return o && o->stats.charge && !attacker->Is(creatureShootingArmy);
 }
 
-bool commanderBlock(const army* recipient)
+bool commanderBlock(army* recipient)
 {
     const BattleCommander* o = officer(recipient);
-    return o && o->stats.block && SRandom(1,100) <= o->stats.block;
-}
-
-bool commanderResist(const army* recipient)
-{
-    const BattleCommander* o = officer(recipient);
-    return o && o->stats.resistance && SRandom(1,100) <= o->stats.resistance;
-}
-
-bool commanderFear(const army* enemy)
-{
-    if (!enemy || unsigned(enemy->group) >= 2 || !enemy->Is(creatureAlive) ||
-        enemy->Is(creatureDone) || enemy->Is(creatureImmuneToMindSpells))
+    if (!o || !o->stats.block || (advancedClasses() && o->owner) || Random(1,100) > o->stats.block)
         return false;
-    if (officerFear(enemy))
-        return true;
-    const BattleCommander& o = s_officers[1-enemy->group];
-    return o.unit && o.stats.fear && officer(o.unit) && o.unit->numTroops > 0 && SRandom(1,100) <= 10;
+    // "game bug fixes extended.dll" (0x76E7D7) shows the pose of a defender in place
+    // of the order itself, and nothing of the blow is left (0x76E80B).
+    // Bank Commanders can share the skill. The struck stack shows the block.
+    recipient->bShowAttackFrames = true;
+    recipient->iShowAttackFrameType = cs_defend;
+    if (gpCombatManager && !gpCombatManager->IsQuickCombat()) {
+        gpCombatManager->SpellEffect(eSpellEffectOfficerBlock,recipient,combatManager::DEFAULT_FRAME_DELAY,false);
+        if (gpCombatManager->mainWindow)
+            gpCombatManager->mainWindow->combat_message(commanderText(250).c_str(),true,false);
+    }
+    return true;
 }
 
-void commanderHit(army* attacker, army* target)
+int commanderPower(const army& actor)
+{
+    // GetNPCMagicPower (0x76BEEA) uses the hero's record only for that
+    // commander's own stack. NPCAttack0 initializes CO-3 and CO-4 to 1.
+    const BattleCommander* o=battleRecord(actor);
+    return o ? o->stats.power : 1;
+}
+
+int commanderResist(const army* recipient, int damage)
+{
+    const BattleCommander* o = officer(recipient);
+    return o && (!advancedClasses() || !o->owner) ? damage*(100-o->stats.resistance)/100 : damage;
+}
+
+// npc.cpp HasNPCFear checks the hero's own Commander or the side's
+// additional Commander record for the combined Attack and Hit Points skill.
+bool dreadful(const army* stack)
+{
+    const BattleCommander* o = stack ? battleRecord(*stack) : NULL;
+    return o && o->stats.fear;
+}
+
+// WoG 27 lets Resurrection reach a Commander, who is not alive (0x5A4029 and
+// 0x5A40C1).
+bool revivable(const army* fallen)
+{
+    return fallen->Is(creatureAlive) ||
+        (fallen->armyType >= eCreatureCommanderAttacker && fallen->armyType <= 191 && enhancedCommanders());
+}
+
+bool commanderOverWalls(const army* shooter)
+{
+    const BattleCommander* o = officer(shooter);
+    return o && o->stats.overWalls;
+}
+
+bool commanderLongShot(const army* shooter)
+{
+    const BattleCommander* o = officer(shooter);
+    return o && o->stats.longShot;
+}
+
+bool commanderParalyzes(const army* attacker)
 {
     const BattleCommander* o = officer(attacker);
-    if (!o || !target || target->numTroops < 1 || target->Is(creatureSiegeWeapon))
-        return;
-    if (o->stats.paralyze && SRandom(1,100) <= o->stats.paralyze) {
-        target->SetSpellInfluence(eSpellParalyze,3,eMasteryNone,NULL);
-        return;
-    }
-    if (!o->stats.deathStare || !target->Is(creatureAlive))
-        return;
-    if (o->enhanced) {
-        if (SRandom(1,100) <= 50)
-            target->SetSpellInfluence(eSpellPoison,target->get_spell_time(eSpellPoison)+1,eMasteryNone,NULL);
-    } else {
-        int tier = target->sMonInfo.level < 0 ? 1 : target->sMonInfo.level+1;
-        int kills = (o->level+1)/tier;
-        if (kills > target->numTroops)
-            kills = target->numTroops;
-        if (kills && target->sMonInfo.hitPoints <= INT_MAX/kills)
-            target->Damage(kills*target->sMonInfo.hitPoints-target->residualDamage);
-    }
+    return o && o->stats.paralyze && Random(1,100) > 100-o->stats.paralyze;
 }
 
-int commanderRegen(const army* actor)
+bool commanderPoison(const army* a)
+{
+    const BattleCommander* o = officer(a);
+    return o && o->enhanced && o->stats.deathStare;
+}
+
+// Return how many creatures the stare kills. The caller checks that the victim
+// is alive.
+int commanderStare(const army* attacker, const army* target, bool paralyzed)
+{
+    const BattleCommander* o = officer(attacker);
+    if (!o || !o->stats.deathStare)
+        return 0;
+    int tier = akCreatureTypeTraits[target->armyType].level < 0 ? 1 : akCreatureTypeTraits[target->armyType].level+1;
+    int kills = (o->level+1)/tier;
+    if (!o->enhanced)
+        return paralyzed ? 0 : min(kills,target->numTroops);
+    // Advanced Classes poisons after the action.
+    if (advancedClasses())
+        return 0;
+    // WoG 27 (WOG_NPC_DeathStare) gives the poison of a Wyvern Monarch in place
+    // of any stare.
+    army* victim = const_cast<army*>(target);
+    if ((paralyzed || kills) && Random(1,100) <= 50 && victim->numTroops > 0 &&
+        gpCombatManager->SpellCastWorks(eSpellPoison,attacker->get_controlling_side(),
+                                        target,true,combatManager::eCasterCreature))
+        victim->iPostPowSpellToCast = eSpellPoison;
+    gpCombatManager->PowEffect(eSpellEffectNone,0);
+    return 0;
+}
+
+// Advanced classes have their own rules for these two abilities of an
+// officer with a hero.
+bool commanderHeals(const army* actor)
 {
     const BattleCommander* o = officer(actor);
-    return max(officerRegen(actor),o && o->stats.regeneration ? 50 : 0);
+    return o && o->owner && o->stats.regeneration;
+}
+
+bool commanderBlocks(const army* actor)
+{
+    const BattleCommander* o = officer(actor);
+    return o && o->owner && o->stats.block;
+}
+
+bool commanderRegen(const army* actor, bool elixir)
+{
+    const BattleCommander* o = officer(actor);
+    return o && ((o->stats.regeneration && (!advancedClasses() || !o->owner)) ||
+                 (elixir && !actor->Is(creatureUndead)));
 }
 
 int commanderRetals(const army* actor)
@@ -693,4 +1384,42 @@ int commanderRetals(const army* actor)
     return o && o->stats.unlimited ? 999 : 0;
 }
 
+// NPC::ToText(0,1,0) (trainer.erm 3194 and npc.cpp 2606). Even the
+// owner can only look at the Commander and his equipment.
+bool commanderSheet(hero* who)
+{
+    Commander c;
+    CommanderRulesResult config;
+    CommanderStatsResult stats;
+    CommanderView view;
+    if (!who || !rules(who,config) || !readCommander(who,config,c) || !c.status ||
+        !viewCommander(who,config,c,stats,view,commanderPlain))
+        return false;
+    view.commands = false;
+    int slot;
+    showCommander(view,slot);
+    return true;
+}
+
+// ShowBFNPCInfo (npc.cpp:2591, 0x76EB79) looks up the stack itself
+// before falling back to the additional Commander of its side.
+bool commanderSheet(const army& actor)
+{
+    const BattleCommander* o = battleRecord(actor);
+    if (!o)
+        return false;
+    if (o->owner)
+        return commanderSheet(o->owner);
+    Commander c;
+    empty(c,(o->type-eCreatureCommanderAttacker)%kNumTownTypes);
+    c.status = 1;
+    c.abilities = o->abilities;
+    CommanderView view = {0};
+    view.npc = &c;
+    view.stats = &o->stats;
+    view.enhanced = enhancedCommanders();
+    int slot;
+    showCommander(view,slot);
+    return true;
+}
 } // namespace Era

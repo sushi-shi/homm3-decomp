@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bundle
 
 APP = b"H3ERA_HOME\0H3ERA_PROFILE\0"
-PACK = b"ERA-LUAU-1 123\nmod example 1 9\n--!strict"
+PACK = b"ERA-LUAU-2 123\nmod example 1 10\n--!strict\n"
 
 
 def pe(*, dll=False):
@@ -22,7 +22,7 @@ def pe(*, dll=False):
     data[:2] = b"MZ"
     data[60] = 64
     struct.pack_into("<4sH16xHH", data, 64, b"PE\0\0", 0x14C, 0x2000 if dll else 0, 0x10B)
-    return bytes(data)
+    return bytes(data) + b"EraOpenRulesV2\0"
 
 
 def elf():
@@ -131,7 +131,7 @@ class Bundle(unittest.TestCase):
         template.write_text("example 1\n", encoding="utf-8")
         with self.assertRaises(ValueError):
             self.contents()
-        template.write_text("# Enable a module by removing its leading #. Order matters.\n# example\n",
+        template.write_text("# Enable one feature per line. Order is immaterial.\n# example\n",
                             encoding="utf-8")
         self.assertIn("era.example", self.contents())
 

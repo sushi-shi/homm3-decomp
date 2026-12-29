@@ -1,0 +1,73 @@
+# Human AI on a random map, where it also replaces heroes, hires more of them and
+# passes troops and artifacts on. "random" makes the game take the map for one.
+map field
+random 1
+module human_ai
+module ai_artifacts
+module ai_behavior
+module ai_handicaps
+module ai_hiring 3
+module ai_troops
+setup erm SN:W^huAI_hireMoreHeroes^/3
+
+case map start
+
+case the first days
+setup erm OW:R1/6/50000
+endturn
+endturn
+endturn
+
+case a week
+setup erm OW:R1/6/50000
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+
+case artifacts
+setup erm OW:R1/6/50000
+setup erm HE48:A7
+setup erm HE48:A8
+setup erm HE48:A13
+setup erm HE48:A14
+setup erm HE48:A37
+setup erm HE48:A38
+setup erm HE48:A93
+setup erm HE48:A95
+endturn
+endturn
+
+case the pieces of a set
+setup erm HE48:A86
+setup erm HE48:A87
+setup erm HE48:A88
+endturn
+
+case poor skills
+setup erm HE48:S11/1
+setup erm HE48:S12/2
+setup erm HE48:S18/1
+experience 48 5000
+
+case levels
+experience 48 100000
+
+case the hero attacks a computer hero
+setup erm HE0:C0/0/12/20
+visit 50 14 0
+
+case the computer hero wins with artifacts at stake
+setup erm HE48:C0/0/12/20
+setup erm HE0:A7
+setup erm HE0:A13
+visit 50 14 0
+
+case the computer hero raises demons
+setup erm HE48:C0/0/12/20
+setup erm HE48:C0/1/49/10
+setup erm HE48:C0/2/42/80
+visit 50 14 0

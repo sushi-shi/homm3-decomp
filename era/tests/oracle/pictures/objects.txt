@@ -1,0 +1,58 @@
+# The objects of WoG on the map, and the commanders and creatures of the preset WoG in their windows.
+map field
+launcher WoG
+pictures windows
+place 63/2 63/3 63/8 63/9 63/14 63/18 63/20 63/21 63/22 63/23 63/24 63/29 63/32 63/33 63/48 63/50 63/51 63/52 63/57 63/62 63/65 63/66 80/0 101/1 101/5
+
+case the objects of WoG
+setup erm UN:S36/36/0/0/100
+view 63/2
+picture 63/2
+view 63/3
+picture 63/3
+view 63/8
+picture 63/8
+view 63/9
+picture 63/9
+view 63/14
+picture 63/14
+view 63/18
+picture 63/18
+view 63/20
+picture 63/20
+view 63/21
+picture 63/21
+view 63/22
+picture 63/22
+view 63/23
+picture 63/23
+view 63/24
+picture 63/24
+view 63/29
+picture 63/29
+view 63/32
+picture 63/32
+view 63/33
+picture 63/33
+view 63/48
+picture 63/48
+view 63/50
+picture 63/50
+view 63/51
+picture 63/51
+view 63/52
+picture 63/52
+view 63/57
+picture 63/57
+view 63/62
+picture 63/62
+view 63/65
+picture 63/65
+view 63/66
+picture 63/66
+view 80/0
+picture 80/0
+view 101/1
+picture 101/1
+view 101/5
+picture 101/5

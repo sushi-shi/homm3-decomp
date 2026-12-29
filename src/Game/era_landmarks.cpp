@@ -14,21 +14,33 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_dialog.h"
 #include "era_conversion.h"
 #include "era_sorcery.h"
 #include "era_cave.h"
+#include "era_cells.h"
 #include "era_site_battle.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
+#include "era_rule_sites.h"
+#include "era_visits.h"
+#include "era_before_battle.h"
+#include "module_memory.h"
+#include "era_changes.h"
+#include "era_generation.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "era_sites.h"
+#include "era_sphinx.h"
+#include "era_demolition.h"
 #include "era_skills.h"
+#include "era_career.h"
 #include "era_options.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "era_bank.h"
+#include "era_repairs.h"
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "towngatewindow.h"
@@ -37,6 +49,15 @@
 #include "textresource.h"
 #include "resourcemanager.h"
 #include "expansion.h"
+#include "philai.h"
+#include "soundmgr.h"
+#include "era_dialog.h"
+#include "era_window.h"
+#include "era_human_ai.h"
+#include "era_inventory.h"
+#include "era_relics.h"
+#include "era_rule_orders.h"
+#include "events.h"
 #include "bridge.h"
 #include <strstream>
 #include <map>
@@ -46,121 +67,223 @@
 #include <limits.h>
 #include <string.h>
 
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
+
 namespace Era {
-// Potion effects belong to a battle. Morale and luck use the hero's
-// normal adventure bonuses, which expire after combat. Reverse only
-// the temporary stat deltas so a level gained during combat survives.
-struct Drinks {
-    hero* owner;
-    int attack;
-    int defense;
-    int mana;
-    bool losePower;
-};
-
-static Drinks s_drinks[2];
-
 static int personal(int heroId, int site)
 {
     return (heroId * 100 + site) * 8;
 }
 
-void prepareBlessings(hero* left, hero* right)
+// Most visits belong to a hero across all copies of the building. A
+// Skull's paid searches belong to a player at a particular entrance.
+// The first 100 LandmarkRoll keys are reserved for shared stock. The
+// first LandmarkDay rows track the AI's free Town Portal destinations
+// and the offers its heroes could not take today.
+enum { ArrivalRows = kNumHeroes*MAX_TOWNS_ON_MAP, RouteRows = ArrivalRows+kNumHeroes*100 };
+
+static int declinedOffer(int id, int site)
 {
-    memset(s_drinks, 0, sizeof(s_drinks));
-    if (!handles(onPotion) && !handles(onPrayer) && !handles(onChestCurse))
-        return;
-    hero* leaders[2] = {left, right};
-    static const int sites[3] = {30, 48, 2};
+    return ArrivalRows+id*100+site;
+}
+struct VisitRecord {
+    Field field;
+    int index;
+};
+
+static VisitRecord visitRecord(const Visit& e, int i)
+{
+    VisitRecord record = {PersonalState, personal(e.hero,e.site)+i};
+    if (e.site==50 && i<2) {
+        record.field = i ? LandmarkRoll : LandmarkDay;
+        record.index = tile(type_point(e.x,e.y,e.z))*8+e.player+(i ? 100 : RouteRows);
+    } else if (e.site == 57 && i == 5) {
+        // A cave has one rogue hideout. Use its 16-bit object index
+        // so each visitor can hire in another cave the same day.
+        const int instance = gpGame->get_cell(type_point(e.x,e.y,e.z))->object_type_index;
+        if (instance >= 0)
+            record.index = personal(kNumHeroes,0) + instance * kNumHeroes + e.hero;
+    }
+    return record;
+}
+
+// The day of a bad mixture belongs to the flask. Equipment changes
+// and level gains keep their full permanent values during recovery.
+void recordMixture(const hero& who)
+{
+    store(PersonalState, personal(who.id, 48) + 1, gpGame->get_current_turn());
+}
+
+int dailyPower(const hero* who, int base)
+{
+    if (base > 1 && gpGame && plugins() && unsigned(who->id) < kNumHeroes &&
+        who == gpGame->GetHero(who->id)) {
+        const int day = read(PersonalState, personal(who->id, 48) + 1);
+        if (day > 0 && day == gpGame->get_current_turn())
+            return base - 1;
+    }
+    return base;
+}
+
+static int prayerOf(const hero* who)
+{
+    int spell = who ? read(PersonalState, personal(who->id,22)) : 0;
+    return spell >= eSpellShield && spell <= eSpellCounterstroke ? spell : 0;
+}
+
+// The hero screen asks for this reminder before opening the curse cup.
+void recallPrayer(const hero* who)
+{
+    PrayerRecall e = {prayerOf(who)};
+    PrayerRecallResult r = {{0}};
+    if (handles(onPrayerRecall) && e.spell && emit(e, r) && r.message[0])
+        NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+}
+
+// These are keys in the map's existing personal state. The rules choose
+// which fountain to offer, to whom, and in what order.
+static int charges(int id, int site, bool spent)
+{
+    const int value = spent ? 0 : read(PersonalState, personal(id, site));
+    return value > 0 && value <= 3 ? value : 0;
+}
+
+void BattlePreparation::describeBlessings(BattlePrepare& e) const
+{
     for (int side = 0; side < 2; ++side) {
-        hero* who = leaders[side];
-        hero* other = leaders[1-side];
-        if (!who || unsigned(who->id) >= kNumHeroes || unsigned(who->playerOwner) >= kNumPlayers)
+        const Blessing& d = m_blessing[side];
+        BattleLeader& leader = e.leaders[side];
+        leader.id = -1;
+        if (d.id < 0 || d.restored)
             continue;
-        Drinks& d = s_drinks[side];
-        d.owner = who;
-        d.mana = -1;
-        if (!handles(onPotion))
+        hero* h = gpGame->GetHero(THeroID(d.id));
+        if (!h || h->id != d.id || h->playerOwner != d.owner)
             continue;
-        for (int i = 0; i < 3; ++i) {
-            int key = personal(who->id, sites[i]);
-            int charges = read(PersonalState, key);
-            if (charges < 1 || charges > 3)
-                continue;
-            Potion e = {sites[i], charges, gpGame->IsHuman(who->playerOwner), side,
-                        other && unsigned(other->playerOwner) < kNumPlayers && gpGame->IsHuman(other->playerOwner),
-                        d.attack != 0, innateSkill(who, ePriSkillPower), Random(0,100)};
-            PotionResult r = {0};
-            if (!emit(e,r) || !r.drink)
-                continue;
-            if (e.human && r.prompt[0]) {
-                NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-                    continue;
-            }
-            store(PersonalState, key, charges-1);
-            d.attack += r.attack;
-            d.defense += r.defense;
-            if (r.morale)
-                who->moraleBonus += r.morale;
-            if (r.luck)
-                who->luckBonus += r.luck;
-            if (r.sealMana && d.mana < 0) {
-                d.mana = who->mana;
-                who->mana = 0;
-            }
-            if (r.losePower)
-                d.losePower = true;
-        }
-        who->AdjustPrimarySkill(ePriSkillAttack, d.attack);
-        who->AdjustPrimarySkill(ePriSkillDefense, d.defense);
+        leader.id = d.id;
+        leader.human = gpGame->IsHuman(d.owner);
+        leader.female = h->get_sex() != eSexMale;
+        strncpy(leader.hero, h->name, sizeof leader.hero - 1);
+        leader.prayer = prayerOf(h);
+        if (leader.prayer)
+            strncpy(leader.spellName, akSpellTraits[leader.prayer].m_name, sizeof leader.spellName - 1);
+        leader.venus = charges(d.id, 2, d.spent[Venus]);
+        leader.hydromel = charges(d.id, 30, d.spent[Hydromel]);
+        leader.berserker = charges(d.id, 48, d.spent[Berserker]);
     }
 }
 
-void finishBlessings()
+static bool blessingIcon(const Picture& icon)
 {
-    for (int side = 0; side < 2; ++side) {
-        Drinks& d = s_drinks[side];
-        hero* who = d.owner;
-        if (!who)
-            continue;
-        d.owner = NULL;
-        who->AdjustPrimarySkill(ePriSkillAttack, -d.attack);
-        who->AdjustPrimarySkill(ePriSkillDefense, -d.defense);
-        if (d.mana >= 0)
-            who->mana = short(who->mana + d.mana > SHRT_MAX ? SHRT_MAX : who->mana + d.mana);
-        if (d.losePower && innateSkill(who, ePriSkillPower) > 1)
-            who->AdjustPrimarySkill(ePriSkillPower, -1);
-        if (handles(onChestCurse))
-            store(ChestHex,who->id,0);
-        if (handles(onPrayer))
-            store(PersonalState, personal(who->id,22), 0);
+    return (icon.kind <= 0 && icon.id == 0) ||
+           ((icon.kind == RES_GOOD_LUCK || icon.kind == RES_GOOD_MORALE ||
+            (icon.kind >= RES_PRIMARY_SKILL_ATTACK && icon.kind <= RES_MANA)) &&
+            icon.id >= 0 && icon.id <= 32767);
+}
+
+bool BattlePreparation::offer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r)
+{
+    if (r.notice[0]) {
+        const int left = e.leaders[0].prayer, right = e.leaders[1].prayer;
+        if (!(e.leftHuman || e.rightHuman) || (!left && !right))
+            return false;
+        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, left ? left : right,
+                     left && right ? RES_SPELL : -1, right, -1, 0, -1, 0);
+        return true;
     }
+    if (!r.fountain)
+        return true;
+    const BattleLeader& leader = e.leaders[r.recipient];
+    const int index = r.fountain == 2 ? Venus : r.fountain == 30 ? Hydromel :
+                      r.fountain == 48 ? Berserker : -1;
+    if (index < 0 || leader.id < 0)
+        return false;
+    Blessing& d = m_blessing[r.recipient];
+    const int count = index == Venus ? leader.venus : index == Hydromel ? leader.hydromel : leader.berserker;
+    if (!count || d.id != leader.id || d.spent[index] || d.restored)
+        return false;
+    const Picture* p = r.pictures;
+    if (!blessingIcon(p[0]) || !blessingIcon(p[1]) || !blessingIcon(p[2]))
+        return false;
+    const MemoryActor before = MemoryActor::forHero(d.id, d.owner);
+    if (r.prompt[0]) {
+        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, p[0].kind ? p[0].kind : -1, p[0].id,
+                     p[1].kind ? p[1].kind : -1, p[1].id, -1, 0, p[2].kind ? p[2].kind : -1, p[2].id);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return true;
+    }
+    if (!activeListener(listener) || !before.current() || s_current != this ||
+        charges(d.id, r.fountain, d.spent[index]) != count)
+        return false;
+    hero* h = gpGame->GetHero(THeroID(d.id));
+    if (!h || h->id != d.id || h->playerOwner != d.owner)
+        return false;
+    store(PersonalState, personal(d.id, r.fountain), count - 1);
+    d.spent[index] = true;
+    for (int i = 0; i < 4; ++i) {
+        const int gain = min(r.change[i], max(0, primaryLimit() - h->GetStoredPrimarySkill(i)));
+        d.stats[i] += gain;
+        h->AdjustPrimarySkill(i, gain);
+    }
+    if (r.morale)
+        h->moraleBonus = r.morale;
+    if (r.luck)
+        h->luckBonus = r.luck;
+    if (r.sealMana && d.sealed < 0) {
+        d.sealed = h->mana;
+        h->mana = 0;
+    }
+    return true;
+}
+
+// Keep new levels and earned mana. Morale and luck use the game's ordinary
+// adventure bonuses, which expire when the battle ends.
+void BattlePreparation::restoreBlessing(int side)
+{
+    Blessing& d = m_blessing[side];
+    if (d.id < 0 || d.restored)
+        return;
+    d.restored = true;
+    hero* h = gpGame->GetHero(THeroID(d.id));
+    if (!h || h->id != d.id || (h->playerOwner >= 0 && h->playerOwner != d.owner))
+        return;
+    for (int i = 0; i < 4; ++i)
+        if (d.stats[i])
+            h->AdjustPrimarySkill(i, -d.stats[i]);
+    if (d.sealed >= 0)
+        h->mana = short(min(SHRT_MAX, h->mana + d.sealed));
+    if (handles(onChestCurse))
+        store(ChestHex, d.id, 0);
+    if (handles(onPrayer))
+        store(PersonalState, personal(d.id, 22), 0);
 }
 
 void castPrayers(combatManager& battle)
 {
-    applyChestCurses(battle);
     if (!handles(onPrayer))
         return;
     for (int side = 0; side < 2; ++side) {
-        hero* who = battle.Heroes[side];
-        if (!who)
+        const hero* who = battle.Heroes[side];
+        const int spell = prayerOf(who);
+        if (!who || !spell)
             continue;
-        int spell = read(PersonalState, personal(who->id,22));
-        if (spell < eSpellShield || spell > eSpellCounterstroke)
-            continue;
-        Prayer e = {0, spell, battle.m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND,
-                    who->IsWieldingArtifact(TArtifact(83)), who->IsWieldingArtifact(TArtifact(126)),
-                    who->IsWieldingArtifact(TArtifact(134)), who->IsWieldingArtifact(TArtifact(93))};
-        for (int slot = 0; slot < battle.numArmies[side]; ++slot) {
-            army& team = battle.Armies[side][slot];
-            if (team.numTroops < 1 || !unitAvailable(team.armyType))
+        // The old PrayerGroup save field stays reserved. A second attempt
+        // can have different heroes, equipment and stack positions.
+        Prayer e = {side, 0, spell, battle.m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND};
+        e.recanter = who->IsWieldingArtifact(eArtifactRecantersCloak);
+        e.inhibition = who->IsWieldingArtifact(eArtifactOrbOfInhibition) ||
+            (battle.Heroes[1-side] && battle.Heroes[1-side]->IsWieldingArtifact(eArtifactOrbOfInhibition));
+        e.dragons = who->IsWieldingArtifact(eArtifactPowerOfTheDragonFather);
+        e.vulnerability = who->IsWieldingArtifact(eArtifactOrbOfVulnerability);
+        for (e.stack = 0; e.stack < battle.numArmies[side]; ++e.stack) {
+            army& team = battle.Armies[side][e.stack];
+            if (team.numTroops <= 0 || unsigned(team.armyType) >= kNumCreatureAndSiegeWeaponTypes)
                 continue;
             e.unit = team.armyType;
             PrayerResult r = {0};
-            if (emit(e,r) && r.duration)
-                team.SetSpellInfluence(spell, r.duration, TSkillMastery(r.mastery), NULL);
+            if (emit(e,r) && r.duration &&
+                battle.ValidSpellTargetArmy(SpellID(spell), side, &team, true, combatManager::eCasterHero))
+                team.SetSpellInfluence(e.spell, r.duration, TSkillMastery(r.mastery), NULL);
         }
     }
 }
@@ -185,18 +308,26 @@ void readLandmarks(NewfullMap& map)
     TSpreadsheetResource* rows = ResourceManager::ExpansionSheet("zobjcts.txt");
     if (!rows)
         return;
+    const std::string mirror = mirrorTemplate();
     for (int i = 1; i < rows->GetNumberOfRows(); ++i) {
         if (!rows->GetNumberOfColumns(i))
             continue;
         const char* line = rows->GetRow(i)[0];
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
-            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 3 || id == 4)) ||
+            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 2 || id == 3)) ||
               (kind == CREATURE_GENERATOR_1 && id>=80 && id<=100) ||
               (kind == CREATURE_BANK && id>=11 && id<=20) ||
-              (kind == ARTIFACT && id>=141 && id<kNumArtifactTypes) ||
+              (kind == TREASURE_CHEST && id>=1 && id<=10) || (kind == RESOURCE && id == ABANDONED) ||
+              // Complete starts with the Centaur's Axe. WoG also places the
+              // spellbook (script 78), the Grail and war machines on the map.
+              (kind == ARTIFACT && (id == eArtifactSpellbook ||
+                  (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
+                  (id >= 141 && id < kNumArtifactTypes))) ||
               (kind == MONSTER && id>=150 && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
+        if (kind == PYRAMID && id == 66 && !mirror.empty())
+            line = mirror.c_str();
         TObjectType object;
         std::istrstream input(line);
         input >> object;
@@ -204,108 +335,6 @@ void readLandmarks(NewfullMap& map)
             map.m_objectTypeTemplates[kind].push_back(CObjectType(object));
     }
     delete rows;
-}
-
-// The anchor A is the lower right cell in a 6 x 8 object mask. Shift
-// that anchor so the visit square V stays over the old entrance.
-//
-//     . # # .        # = blocked, . = passable
-//     # # # #
-//     . V # A
-bool conversionFits(NewmapCell* old, const type_point& point, int kind, int site)
-{
-    const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), site);
-    if (!shape || shape->Width < 1 || shape->Width > 8 || shape->Height < 1 || shape->Height > 6)
-        return false;
-    int x0 = -1, y0 = -1;
-    int y;
-    for (y = 0; y < shape->Height && y0 < 0; ++y)
-        for (int x = 0; x < shape->Width; ++x)
-            if (shape->TriggerMask[CObjectType::_getBitPos(x,y)]) {
-                x0 = point.x + x;
-                y0 = point.y + y;
-                break;
-            }
-    if (x0 >= MAP_WIDTH || y0 >= MAP_HEIGHT || x0 < shape->Width-1 || y0 < shape->Height-1)
-        return false;
-    for (y = 0; y < shape->Height; ++y) {
-        for (int x = 0; x < shape->Width; ++x) {
-            if (shape->PassableMask[CObjectType::_getBitPos(x,y)])
-                continue;
-            const NewmapCell* part = gpGame->worldMap.cell(x0-x, y0-y, point.z);
-            if ((kind==CREATURE_BANK && site==19 ? part->GroundSet!=eTerrainWater : part->GroundSet>=eTerrainWater) ||
-                part->type == HERO ||
-                (part->object_type_index != old->object_type_index && (!part->Passable || part->is_trigger)))
-                return false;
-        }
-    }
-    return true;
-}
-
-void placeLandmarks()
-{
-    if (!handles(onPlacement) || (!handles(onLandmark) && !handles(onCoffers) && !handles(onCommanderRules)))
-        return;
-    Placement e = {0};
-    Coffers chests = {0};
-    CoffersResult types = {0};
-    if (handles(onCoffers) && emit(chests,types)) {
-        e.traps = types.traps;
-        e.scrolls = types.scrolls;
-    }
-    e.stones = commanderStones();
-    bool any = e.traps || e.scrolls || e.stones;
-    NewfullMap& map = gpGame->worldMap;
-    int i;
-    for (i = 1; i < 100; ++i) {
-        if (s_places[i].name[0] && hasTemplate(PYRAMID, i)) {
-            const CObjectType* shape = map.get_type(PYRAMID, i);
-            if (shape->TriggerMask.any() && (shape->m_mapTypeId >= 0 ||
-                ResourceManager::PointToSpriteResource(shape->ImageName.c_str()))) {
-                e.available[i] = true;
-                any = true;
-            }
-        }
-    }
-    if (!any)
-        return;
-    std::map<int,int> remaining;
-    std::vector<type_point> candidates;
-    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                NewmapCell* cell = map.cell(x, y, z);
-                if (!cell->is_trigger || cell->type == PYRAMID || cell->IsCustomized())
-                    continue;
-                int key = cell->type * 256 + (cell->type == CREATURE_BANK || cell->type == RESOURCE ? cell->objectIndex : 0);
-                ++remaining[key];
-                candidates.push_back(type_point(x, y, z));
-            }
-    for (i = 0; i < candidates.size(); ++i) {
-        type_point pos = candidates[i];
-        NewmapCell* cell = gpGame->get_cell(pos);
-        int key = cell->type * 256 + (cell->type == CREATURE_BANK || cell->type == RESOURCE ? cell->objectIndex : 0);
-        if (!cell->is_trigger || --remaining[key] < 1)
-            continue;
-        e.object = cell->type;
-        e.subtype = cell->objectIndex;
-        e.terrain = cell->GroundSet;
-        e.roll = Random(0, 99);
-        e.pick = roll16();
-        PlacementResult r = {0};
-        if (!emit(e, r))
-            continue;
-        if (cell->type == TREASURE_CHEST && !cell->objectIndex &&
-            ((r.chest == 1 && e.traps) || (r.chest == 5 && e.scrolls))) {
-            store(Coffer,tile(pos),r.chest);
-        } else if (e.stones && r.chest >= 7 && r.chest <= 10 &&
-                   (cell->type == RESOURCE || cell->type == SPELL_SCROLL) &&
-                   replaceSite(cell,pos,TREASURE_CHEST,0,0)) {
-            cell->treasure_info.gold_amount = 2;
-            store(Coffer,tile(pos),r.chest);
-        } else if (r.landmark && e.available[r.landmark] && conversionFits(cell, pos, PYRAMID, r.landmark))
-            replaceSite(cell, pos, PYRAMID, r.landmark, 0);
-    }
 }
 
 static int subtype(const NewmapCell* cell)
@@ -320,11 +349,78 @@ static int subtype(const NewmapCell* cell)
     return cell->type == PYRAMID && id > 0 && id < 100 && s_places[id].name[0] ? id : 0;
 }
 
-bool landmarkHint(char* buffer, const NewmapCell* cell, const char* separator)
+// A Death Chamber is empty when the guard of its Pyramid is gone (PM:V).
+enum { DeathChamber = 15, ChamberEmpty = 1 };
+
+void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point)
 {
-    int site = subtype(cell);
-    if (!site || !handles(onLandmark))
+    e.site = subtype(&cell);
+    if (!e.site)
+        return;
+    e.randomMap = generatedMap();
+    e.day = gpGame->get_current_turn();
+    e.week = (e.day-1)/7+1;
+    e.seen = cell.type == PYRAMID && cell.PlayerKnowsCell(gpGame->GetLocalPlayerGamePos());
+    for (int i = 0; i < 8; ++i) {
+        e.state[i] = point.x < 0 ? 0 : read(LandmarkState, tile(point)*8 + i);
+        e.personal[i] = who ? read(PersonalState, personal(who->id,e.site) + i) : 0;
+    }
+    if (e.site == DeathChamber)
+        e.state[ChamberEmpty] = !cell.pyramid_is_guarded();
+}
+
+// Ordinary Pyramids keep their native valuation. An inactive extension
+// refuses entry, so never plan a fight with imaginary Pyramid guards there.
+bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point)
+{
+    if (!plugins() || cell.type != PYRAMID || !cell.objectIndex || isSphinx(&cell))
         return false;
+    const int site = subtype(&cell);
+    TownChoice destination;
+    if (!site || read(LandmarkDay,declinedOffer(visitor.id,site))==gpGame->get_current_turn() ||
+        (site==66 && !mirrorDestination(visitor,destination))) {
+        value = 0;
+        return true;
+    }
+    AdventureQuery e = {{{0}}};
+    AdventureQueryResult r = {0};
+    if (site==8)
+        e.artifacts=visitor.get_number_in_backpack(true);
+    if (!queryAdventure(e,r,&visitor,cell,point))
+        return false;
+    value = r.value;
+    return true;
+}
+
+bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const char* separator)
+{
+    if (cell && Rules::siteName(buffer, *cell))
+        return true;
+    const int site = subtype(cell);
+    // The Fountain of Fortune keeps the game's own hint.
+    if (!site || site == 30 || !handles(onLandmark))
+        return false;
+    NewfullMap& map = gpGame->worldMap;
+    type_point point(-1, -1, 0);
+    if (unsigned(cell->object_type_index) < map.Objects.size())
+        point = map.Objects[cell->object_type_index].get_trigger();
+    AdventureQuery e = {{{0}}};
+    AdventureQueryResult r = {0};
+    e.purpose = separator[0] == '\n' ? 2 : 1;
+    strcpy(e.hint,s_places[site].name);
+    if (queryAdventure(e,r,who,*cell,point) && r.hint[0] && strlen(r.hint) < 300) {
+        // The narrow status line uses a space between the title and the hint.
+        const char* text = r.hint;
+        const char* gap = strstr(text, "\n\n");
+        buffer[0] = 0;
+        if (gap) {
+            strncat(buffer, text, gap - text);
+            strcat(buffer, separator);
+            text = gap + 2;
+        }
+        strcat(buffer, text);
+        return true;
+    }
     strcpy(buffer, s_places[site].name);
     if (s_places[site].hint[0]) {
         strcat(buffer, separator);
@@ -335,337 +431,779 @@ bool landmarkHint(char* buffer, const NewmapCell* cell, const char* separator)
 
 int innateSkill(const hero* who, int skill)
 {
-    int value = who->GetPrimarySkill(skill);
-    for (int i = 0; i < kNumArtifactSlots; ++i) {
-        int item = who->get_artifact(TArtifactSlot(i)).type;
-        if (unsigned(item) < kNumArtifactTypes)
-            value -= g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item, skill)
-                + (item == eArtifactArmorOfTheDamned ? armorBonus(who->Level) : 0);
-    }
-    return value;
+    return who->GetStoredPrimarySkill(skill) - equippedBonus(*who,skill);
+}
+
+// Mushrooms change the mastery used when casting. Teaching, forgetting
+// and equipment continue to operate on the hero's own skill slots.
+int schoolMastery(const hero* who, int skill)
+{
+    const int rank = who->SSLevel[skill];
+    if (rank>=eMasteryExpert || !s_places[14].name[0] || !gpGame || !plugins() || unsigned(who->id)>=kNumHeroes)
+        return rank;
+    const int until = read(BorrowedSkill,who->id*kNumSecSkills+skill);
+    return until && until>gpGame->get_current_turn() ? eMasteryExpert : rank;
 }
 
 void expireSkills()
 {
-    if (!handles(onVisit))
+    if (!s_places[14].name[0])
         return;
     for (int h = 0; h < kNumHeroes; ++h)
-        for (int skill = 0; skill < kNumSecSkills; ++skill) {
-            int key = h * kNumSecSkills + skill;
-            int value = read(BorrowedSkill, key);
-            if (value) {
-                gpGame->GetHero(THeroID(h))->SetSS(skill, value - 1);
-                store(BorrowedSkill, key, 0);
-            }
+        for (int i = 0; i < 4; ++i)
+            store(BorrowedSkill,h*kNumSecSkills+eSecSkillSchoolOfFireMagic+i,0);
+}
+
+// HE:C with 14 numbers: the window of a garrison with these stacks on the other
+// side. What the player leaves there is gone.
+static void hireArmy(hero* who, const VisitResult& r)
+{
+    armyGroup troops;
+    troops.Initialize();
+    for (int i = 0; i < 7; ++i)
+        if (r.hired[i] > 0) {
+            troops.armies[i] = TCreatureType(r.hire[i]);
+            troops.numTroops[i] = r.hired[i];
         }
+    if (troops.HasCreatures())
+        do_monster_join_dialog(who, troops, true);
 }
 
-static void portal(hero* who, bool human)
+// HE:C2 of the original. A stack that finds no room asks a human what to give
+// up; a computer player gives up what it values least.
+void joinArmy(hero* who, int type, int count, bool human)
 {
-    std::vector<int> choices;
-    int i;
-    for (i = 0; i < gpGame->townPool.size(); ++i) {
-        const town& t = gpGame->townPool[i];
-        if (t.occupyingHero < 0 && (t.playerOwner == who->playerOwner ||
-            (human && gpGame->OnSameTeam(t.playerOwner, who->playerOwner))))
-            choices.push_back(i);
-    }
-    if (!choices.size()) {
-        if (human)
-            NormalDialog("There are no unoccupied towns.", NORMAL_DIALOG_DEFAULT,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    if (addStack(who->heroArmy, type, count, -1))
         return;
-    }
-    int id;
-    if (human) {
-        TTownGateWindow window(true);
-        for (i = 0; i < choices.size(); ++i)
-            window.AddTown(choices[i]);
-        window.DoModal();
-        id = gpWindowManager->dialogReturn;
-    } else
-        id = choices[Random(0, choices.size()-1)];
-    if (unsigned(id) >= gpGame->townPool.size())
-        return;
-    town* destination = gpGame->GetTown(id);
-    if (destination->occupyingHero >= 0 || !gpGame->OnSameTeam(who->playerOwner, destination->playerOwner))
-        return;
-    gpAdvManager->TeleportTo(who, destination->get_location(), akSpellTraits[eSpellPortal].m_sample,
-                              false, human, false);
-    destination->GiveSpells(NULL);
     if (human)
-        gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
-    if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(who, destination->get_location()))
-        CheckEndGame(0);
+        do_monster_join_dialog(who, TCreatureType(type), count);
+    else
+        AI_join_decision(who, TCreatureType(type), short(count > SHRT_MAX ? SHRT_MAX : count));
 }
 
-static int armySpace(const armyGroup& troops, int type, int count)
+static int troopsOf(const armyGroup& troops, int type)
 {
-    int empty = -1;
-    for (int i = 0; i < 7; ++i) {
-        if (troops.armies[i] == type && troops.numTroops[i] <= INT_MAX-count)
+    for (int i = 0; i < 7; ++i)
+        if (troops.armies[i] == type)
             return i;
-        if (troops.armies[i] == eCreatureNone && empty < 0)
-            empty = i;
-    }
-    return empty;
+    return -1;
 }
 
-bool orderFromTown(hero* who, town* city, bool human, bool garrison)
+bool describeOrders(TownOrders& e, hero* who, town* city, bool human, bool garrison)
 {
-    if (!handles(onTownOrders) || !who || !city || unsigned(who->playerOwner) >= kNumPlayers ||
+    if (!who || !city || unsigned(who->playerOwner) >= kNumPlayers ||
         city->playerOwner != who->playerOwner || unsigned(city->townType) >= kNumTownTypes)
         return false;
-    armyGroup& source = city->get_army();
+    armyGroup& source = city->defenders();
     armyGroup& target = who->heroArmy;
-    TownOrders e = {0};
+    if (garrison && (&source == &target || (city->garrisonHero >= 0 && source.GetNumArmies() <= 1)))
+        return false;
+    memset(&e, 0, sizeof(e));
+    if (!snapshotWallet(e.wallet, who->playerOwner))
+        return false;
+    e.guard = garrison ? city->garrisonHero : -1;
     e.choice = -1;
     e.human = human;
     e.garrison = garrison;
-    int space[7];
-    int i;
+    strncpy(e.town, city->cName.c_str(), sizeof(e.town) - 1);
+    int i, k;
     for (i = 0; i < 7; ++i) {
-        e.funds[i] = gpGame->player[who->playerOwner].resources[i];
         TownOrder& offer = e.offers[i];
         offer.unit = -1;
+        int type, count;
         if (garrison) {
-            if (&source == &target || !unitAvailable(source.armies[i]) || source.numTroops[i] < 1 ||
-                (city->garrisonHero >= 0 && source.GetNumArmies() <= 1))
-                continue;
-            offer.unit = source.armies[i];
-            offer.count = source.numTroops[i];
-            int maximum;
-            offer.experience = training(source, i, false, maximum);
+            type = source.armies[i];
+            count = source.numTroops[i];
         } else {
             int slot = city->population[i+7] > 0 ? i+7 : i;
-            int type = gDwellingType[city->townType][slot];
-            if (city->population[slot] < 1 || !unitAvailable(type))
-                continue;
-            offer.unit = type;
-            offer.count = city->population[slot];
-            for (int k = 0; k < 7; ++k) {
-                int cost = akCreatureTypeTraits[type].cost[k];
-                if (cost < 0 || cost > INT_MAX/offer.count)
-                    return false;
-                offer.price[k] = cost * offer.count;
-            }
+            type = gDwellingType[city->townType][slot];
+            count = city->population[slot];
         }
-        space[i] = armySpace(target, offer.unit, offer.count);
-        e.capacity[i] = space[i] >= 0;
-    }
-    TownOrdersResult r = {{{0}}};
-    r.selected = -1;
-    if (!emit(e,r))
-        return false;
-    if (human) {
-        const char* labels[7];
-        int indices[7], count = 0;
-        for (i = 0; i < 7; ++i)
-            if (e.offers[i].count && r.labels[i][0]) {
-                labels[count] = r.labels[i];
-                indices[count++] = i;
-            }
-        if (!count) {
-            NormalDialog("No troops available.", NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
-            return false;
+        if (count < 1 || !unitAvailable(type) || !target.CanJoin(TCreatureType(type)))
+            continue;
+        const int slot = troopsOf(target, type);
+        if (slot >= 0 && target.numTroops[slot] > INT_MAX - count)
+            continue;
+        offer.unit = type;
+        offer.count = count;
+        strncpy(offer.name, GetArmyName(TCreatureType(type), count), sizeof(offer.name) - 1);
+        if (garrison) {
+            int maximum;
+            offer.experience = training(source, i, maximum);
+            continue;
         }
-        int selected = choose("Which stack should be summoned?", labels, count);
-        if (selected < 0)
-            return false;
-        e.choice = indices[selected];
-        r.selected = -1;
-        if (!emit(e,r))
-            return false;
-        if (r.message[0])
-            NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
-    }
-    i = r.selected;
-    if (i < 0 || !e.capacity[i] || (human && i != e.choice))
-        return false;
-    const TownOrder& order = e.offers[i];
-    int to = space[i];
-    if (garrison) {
-        // The game's Swap narrows troop counts to short. Move the entire
-        // formation through the rank transfer path even for an empty slot.
-        int count = order.count;
-        if (target.armies[to] == order.unit)
-            count += target.numTroops[to];
-        splitRanks(source, i, target, to, count);
-        target.armies[to] = TCreatureType(order.unit);
-        target.numTroops[to] = count;
-        source.Dismiss(i);
-    } else {
-        int k;
-        for (k = 0; k < 7; ++k)
-            if (gpGame->player[who->playerOwner].resources[k] < order.price[k])
+        for (k = 0; k < 7; ++k) {
+            int cost = akCreatureTypeTraits[type].cost[k];
+            if (cost < 0 || cost > INT_MAX/count)
                 return false;
-        if (!target.Add(TCreatureType(order.unit), order.count, to))
-            return false;
-        for (k = 0; k < 7; ++k)
-            gpGame->player[who->playerOwner].resources[k] -= order.price[k];
-        city->population[i] = city->population[i+7] = 0;
+            offer.unitCost[k] = cost;
+        }
     }
     return true;
 }
 
-static bool orderTown(hero* who, bool human, bool garrison)
+static bool sameOrder(const TownOrders& offered, const TownOrders& current, int i)
 {
-    std::vector<int> choices;
-    int i;
-    for (i = 0; i < gpGame->townPool.size(); ++i)
-        if (gpGame->townPool[i].playerOwner == who->playerOwner)
-            choices.push_back(i);
-    if (!choices.size())
+    const TownOrder& a = offered.offers[i];
+    const TownOrder& b = current.offers[i];
+    if (a.unit < 0 || a.unit != b.unit || a.count != b.count || a.experience != b.experience ||
+        offered.guard != current.guard || offered.wallet.player != current.wallet.player)
         return false;
-    int id;
-    if (human) {
-        TTownGateWindow window(true);
-        for (i = 0; i < choices.size(); ++i)
-            window.AddTown(choices[i]);
-        window.DoModal();
-        id = gpWindowManager->dialogReturn;
-    } else
-        id = choices[Random(0, choices.size()-1)];
-    return unsigned(id) < gpGame->townPool.size() && orderFromTown(who, gpGame->GetTown(id), human, garrison);
+    for (int k = 0; k < NUM_RESOURCES; ++k)
+        if (a.unitCost[k] != b.unitCost[k])
+            return false;
+    return true;
+}
+
+bool fulfillOrder(hero* who, town* city, const TownOrders& e, const TownOrdersResult& r)
+{
+    const int i = r.selected;
+    TownOrders current;
+    if (unsigned(i) >= 7 || (e.human && i != e.choice) ||
+        !describeOrders(current, who, city, e.human, e.garrison) || !sameOrder(e, current, i) ||
+        r.payment.change[NUM_RESOURCES] || !canAdjust(e.wallet, r.payment))
+        return false;
+    const TownOrder& order = e.offers[i];
+    for (int k = 0; k < NUM_RESOURCES; ++k)
+        if (r.payment.change[k] != -__int64(order.unitCost[k]) * order.count)
+            return false;
+    armyGroup& target = who->heroArmy;
+    if (e.garrison)
+        return city->defenders().Combine(i, target, -1);
+    if (!addStack(target, order.unit, order.count, -1))
+        return false;
+    applyChange(e.wallet, r.payment);
+    for (int line=i; line<14; line+=7)
+        city->population[line] = short(max(0, int(city->population[line])-order.count));
+    return true;
+}
+
+town* TownChoice::resolve() const
+{
+    if (unsigned(id) >= gpGame->townPool.size())
+        return 0;
+    town* city = gpGame->GetTown(id);
+    return city && city->id == id && city->mapX == x && city->mapY == y && city->mapZ == z &&
+           city->townType == type && city->playerOwner == owner ? city : 0;
+}
+
+bool TownChoice::before(const TownChoice& other) const
+{
+    if (z != other.z)
+        return z < other.z;
+    return y != other.y ? y < other.y : x < other.x;
+}
+
+// A free portal cannot improve a route to a town this hero already
+// reached for free today. Prefer home towns with recruits available.
+bool mirrorDestination(const hero& who, TownChoice& chosen)
+{
+    if (who.flags & hero::HERO_FLAG_IN_BOAT)
+        return false;
+    int best=-1;
+    for (int i=0; i<gpGame->townPool.size(); ++i) {
+        const town& t=gpGame->townPool[i];
+        if (t.occupyingHero!=eHeroNone || !gpGame->OnSameTeam(who.playerOwner,t.playerOwner) ||
+            read(LandmarkDay,who.id*MAX_TOWNS_ON_MAP+i)==gpGame->get_current_turn())
+            continue;
+        int score=0;
+        if (who.playerOwner==t.playerOwner) {
+            ++score;
+            for (int tier=0; tier<7; ++tier)
+                if (t.population[tier]>0 || t.population[tier+7]>0)
+                    score+=tier+1;
+        }
+        if (score>best) {
+            TownChoice offer={i,t.mapX,t.mapY,t.mapZ,t.townType,t.playerOwner};
+            chosen=offer;
+            best=score;
+        }
+    }
+    return best>=0;
+}
+
+void mirrorArrival(const hero& who, int townId)
+{
+    store(LandmarkDay,who.id*MAX_TOWNS_ON_MAP+townId,gpGame->get_current_turn());
+}
+
+static void ownTowns(int player, std::vector<TownChoice>& towns)
+{
+    for (int i = 0; i < gpGame->townPool.size(); ++i) {
+        town* city = gpGame->GetTown(i);
+        if (city->playerOwner != player || city->id != i || unsigned(city->townType) >= kNumTownTypes)
+            continue;
+        TownChoice choice = {i, city->mapX, city->mapY, city->mapZ, city->townType, player};
+        int at = towns.size();
+        towns.push_back(choice);
+        for (; at > 0 && choice.before(towns[at-1]); --at)
+            towns[at] = towns[at-1];
+        towns[at] = choice;
+    }
+}
+
+static bool townListener(const Listener& owner, Event event, Listener& service)
+{
+    for (bool more = firstListener(event,service); more; more = nextListener(service))
+        if (owner.generation == service.generation && !strcmp(owner.module,service.module))
+            return true;
+    rejectRequest(owner,"missing town service for this visit");
+    return false;
+}
+
+static bool quoteOrder(const Listener& service, const TownOrders& e, TownOrdersResult& r)
+{
+    memset(&r, 0, sizeof(r));
+    r.selected = -1;
+    r.pictures[0].kind = r.pictures[1].kind = -1;
+    return emitOne(service,e,r);
+}
+
+// A page retains each town's identity across the question. A computer
+// uses the very same stock quotes, trying a transfer if it cannot recruit.
+static int pickTown(const Listener& listener, hero* who, Visit& visit, TownChoice& selected)
+{
+    Listener service, orders;
+    if (!townListener(listener,onTownList,service) || !townListener(listener,onTownOrders,orders))
+        return VisitReplyRefuse;
+    std::vector<TownChoice> owned, towns;
+    ownTowns(visit.player, owned);
+    for (int mode=visit.memo[1]; mode<=1; ++mode) {
+        for (int i=0; i<owned.size(); ++i) {
+            TownOrders stock;
+            TownOrdersResult price;
+            if (!describeOrders(stock,who,owned[i].resolve(),visit.human,mode!=0) ||
+                !quoteOrder(orders,stock,price))
+                continue;
+            if (visit.human ? !price.message[0] : price.selected>=0)
+                towns.push_back(owned[i]);
+        }
+        if (towns.size() || visit.human) {
+            visit.memo[1]=mode;
+            break;
+        }
+    }
+    if (towns.empty()) {
+        if (visit.human)
+            NormalDialog("No town can send troops to this army.",NORMAL_DIALOG_DEFAULT);
+        return VisitReplyRefuse;
+    }
+    int start=0;
+    for (;;) {
+        TownList e = {0};
+        const int page=9;
+        e.human=visit.human;
+        e.count=e.human ? min(page,int(towns.size())-start) : int(towns.size());
+        int i;
+        for (i=0; e.human && i<e.count; ++i) {
+            town* city=towns[start+i].resolve();
+            if (!city)
+                return VisitReplyRefuse;
+            e.towns[i]=city->townType;
+            strncpy(e.names[i],city->cName.c_str(),sizeof(e.names[i])-1);
+        }
+        TownListResult r={{0}};
+        r.selected=-1;
+        if (!activeListener(service) || !emitOne(service,e,r))
+            return VisitReplyRefuse;
+        int row=r.selected;
+        if (e.human) {
+            const char* labels[12];
+            for (i=0; i<e.count; ++i)
+                labels[i]=r.labels[i];
+            const int previous=start ? i : -1;
+            if (start)
+                labels[i++]="Previous page";
+            const int more=start+e.count<towns.size() ? i : -1;
+            if (more>=0)
+                labels[i++]="Next page";
+            labels[i]=r.labels[e.count];
+            row=askRadio(r.title,labels,i+1,i);
+            if (row<0 || row==i)
+                return VisitReplyCancel;
+            if (row==previous || row==more) {
+                start+=row==more ? page : -page;
+                continue;
+            }
+        }
+        if (!activeListener(service) || unsigned(row)>=unsigned(e.count) || !towns[start+row].resolve())
+            return VisitReplyRefuse;
+        selected=towns[start+row];
+        return VisitReplyClaim;
+    }
+}
+
+static int orderFromTown(const Listener& listener, AdventureVisit& activation, const TownChoice& selected,
+                         const Visit& visit)
+{
+    const bool human = visit.human!=0, garrison = visit.memo[1]!=0;
+    Listener service;
+    hero* who;
+    NewmapCell* cell;
+    TownOrders e;
+    if (!townListener(listener,onTownOrders,service) || !activation.refresh(who,cell) ||
+        !describeOrders(e, who, selected.resolve(), human, garrison))
+        return VisitReplyRefuse;
+    TownOrdersResult r;
+    if (!quoteOrder(service,e,r))
+        return VisitReplyRefuse;
+    if (human && !r.message[0]) {
+        const char* labels[8];
+        int indices[8], count = 0;
+        for (int i = 0; i < 8; ++i)
+            if (r.labels[i][0]) {
+                labels[count] = r.labels[i];
+                indices[count++] = i;
+            }
+        if (!count || indices[count-1] != 7) {
+            rejectRequest(service,"missing stock cancellation row");
+            return VisitReplyRefuse;
+        }
+        const int row = askRadio(r.title, labels, count, count - 1);
+        if (row < 0 || row >= count || indices[row] == 7)
+            return VisitReplyCancel;
+        const int slot = indices[row];
+        TownOrders current;
+        if (!activation.refresh(who,cell) || !activeListener(service))
+            return VisitReplyRefuse;
+        if (!describeOrders(current, who, selected.resolve(), human, garrison) || !sameOrder(e,current,slot)) {
+            rejectRequest(service,"town stock changed during selection");
+            return VisitReplyRefuse;
+        }
+        current.choice = slot;
+        if (!quoteOrder(service,current,r))
+            return VisitReplyRefuse;
+        e.choice = slot;
+    }
+    if (r.selected < 0) {
+        if (human && r.message[0])
+            NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, r.pictures[0].kind, r.pictures[0].id,
+                         r.pictures[1].kind, r.pictures[1].id, -1, 0, -1, 0);
+        return VisitReplyRefuse;
+    }
+    if (!activation.refresh(who,cell) || !activeListener(service))
+        return VisitReplyRefuse;
+    const int location = tile(type_point(visit.x,visit.y,visit.z))*8;
+    if (gpGame->get_current_turn()!=visit.day || visit.state[0]==visit.day ||
+        read(LandmarkState,location)!=visit.state[0])
+        return VisitReplyRefuse;
+    if (!fulfillOrder(who, selected.resolve(), e, r)) {
+        rejectRequest(service,"invalid order or changed recipient, stock or price");
+        return VisitReplyRefuse;
+    }
+    store(LandmarkState,location,visit.day);
+    if (human)
+        refreshMapLocators();
+    return VisitReplyClaim;
 }
 
 int cachedMithril(const NewmapCell* cell)
 {
-    if (!cell || (cell->type != CAMPFIRE && (cell->type != RESOURCE || cell->objectIndex != CRYSTAL)) || cell->object_type_index < 0)
+    if (!cell || cell->object_type_index < 0)
+        return 0;
+    if (cell->type != CAMPFIRE &&
+        (cell->type != RESOURCE || (cell->objectIndex != CRYSTAL && cell->objectIndex != 7)))
         return 0;
     return read(MithrilCache, cell->object_type_index);
 }
 
-bool takeMithril(hero* who, NewmapCell* cell, bool human)
+// A hand-placed 79/7 keeps its original quantity and custom guardians
+// if option 170 did not replace it. The disabled branch at 0x705F7F
+// draws mercury through gems, exchanging an ore result for sulfur.
+bool prepareResourcePile(NewmapCell* cell)
+{
+    if (cell->objectIndex != 7 || !plugins())
+        return unsigned(cell->objectIndex) < NUM_RESOURCES;
+    if (!handles(onMithrilFind)) {
+        // The Living Skull can leave bars even when this option is off.
+        // On a crystal roll the old cache must not turn them back into bars.
+        if (cachedMithril(cell))
+            store(MithrilCache, cell->object_type_index, 0);
+        const int resource = Random(MERCURY, GEMS);
+        cell->objectIndex = resource == ORE ? SULFUR : resource;
+        return true;
+    }
+    if (cell->object_type_index < 0)
+        return false;
+    if (!cachedMithril(cell))
+        store(MithrilCache, cell->object_type_index, cell->custom_resource_info.qty);
+    return cachedMithril(cell) > 0;
+}
+
+// A converted pile has a cache entry. The pickup and its replay expose the
+// native subtype after the cache has been paid out. Neither should use
+// subtype 7 as an index into Complete's seven resource names or icons.
+bool isMithrilPile(const NewmapCell* cell)
+{
+    return cell && cell->type == RESOURCE && ((cell->objectIndex == 7 && plugins()) || cachedMithril(cell));
+}
+
+// The reference observer still supplies a historical map base with "cells".
+i32 g_mapInMemory = 0;
+
+// Use the scenario's price and leave room for the route search's percentage multipliers.
+i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight)
+{
+    int bars = cachedMithril(cell);
+    double price = mithrilValue() * weights[GOLD];
+    if (cell->type == RESOURCE && cell->objectIndex == 7) {
+        if (!bars)
+            bars = cell->custom_resource_info.qty;
+        if (!handles(onMithrilFind)) {
+            // The visit draws one of five resources and turns ore into sulfur.
+            price = (weights[MERCURY] + 2 * weights[SULFUR] + weights[CRYSTAL] + weights[GEMS]) / 5;
+        }
+    }
+    const int gold = cell->type == CAMPFIRE ? cell->GetCampfireSize() * CAMPFIRE_GOLD_PER_RESOURCE : 0;
+    const double value = fight + bars * price + gold * weights[GOLD];
+    return value > INT_MAX / 100 ? INT_MAX / 100 : i32(value);
+}
+
+// Returns the bars the hero found, zero for a pile or a fire without Mithril.
+int takeMithril(hero* who, NewmapCell* cell)
 {
     int amount = cachedMithril(cell);
-    if (amount>0)
-        amount = enrich(who,7,amount);
     if (amount <= 0 || !who || unsigned(who->playerOwner) >= kNumPlayers)
-        return false;
+        return 0;
     int balance = read(Mithril,who->playerOwner);
     store(Mithril,who->playerOwner,balance > INT_MAX-amount ? INT_MAX : balance+amount);
     store(MithrilCache,cell->object_type_index,0);
-    if (human) {
-        char text[96];
-        sprintf(text, "You collect %d Mithril and now have %d.", amount, read(Mithril,who->playerOwner));
-        NormalDialog(text, NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
-    }
-    return true;
+    // EraseObj records the original kind for the replay before clearing
+    // the square. A fire packs the kind below its quantity. A second
+    // object uncovered by the pickup will supply its own subtype.
+    if (cell->type == RESOURCE)
+        cell->objectIndex = 7;
+    else if (cell->type == CAMPFIRE)
+        cell->extraInfo = (cell->extraInfo & ~15) | 7;
+    return amount;
 }
 
-static int matchObject(const NewmapCell* cell, int search)
+static int lookupType(int search)
 {
-    if (!cell->is_trigger)
-        return -1;
     switch (search) {
-    case 0:
-        if (cell->type == ARTIFACT && unsigned(cell->objectIndex) < kNumArtifactTypes &&
-            akArtifactTraits[cell->objectIndex].m_name)
-            return cell->objectIndex;
-        break;
-    case 1:
-        if (cell->type == SPELL_SCROLL) {
-            int spell = cell->IsCustomized() ? cell->custom_spell_scroll_info.spell : cell->extraInfo;
-            if (unsigned(spell) < kNumSpells)
-                return spell;
-        }
-        break;
-    case 2:
-        if (cell->type == BLACK_BOX)
-            return 0;
-        break;
-    case 4:
-        if (cell->type == OBELISK)
-            return 0;
-        break;
-    case 3:
-        if (cell->type == MAGIC_WELL)
-            return 0;
-        break;
+    case LookupArtifact: return ARTIFACT;
+    case LookupScroll: return SPELL_SCROLL;
+    case LookupBox: return BLACK_BOX;
+    case LookupWell: return MAGIC_WELL;
+    case LookupObelisk: return OBELISK;
     }
     return -1;
 }
 
-// A query returns just one match in map order, or a uniformly chosen
-// candidate when no subtype was requested. Keep the map in the host.
+static int matchValue(const MapTarget& target)
+{
+    if (target.kind == SPELL_SCROLL)
+        return target.spell;
+    if (target.kind == ARTIFACT)
+        return target.subtype;
+    return target.kind == MAGIC_WELL ? target.visible : 0;
+}
+
+// Keep one result while counting the candidates. The rule decides when to draw,
+// whether the entrance is a candidate, and whether to wrap an index.
 void locate(Visit& e, const VisitResult& r)
 {
     e.found = false;
-    e.match = -1;
+    e.hits = 0;
+    e.match = e.targetInstance = e.targetSubtype = -1;
     e.targetX = e.targetY = e.targetZ = -1;
     e.search = r.search;
-    std::vector<type_point> hits;
-    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                if (e.x == x && e.y == y && e.z == z)
-                    continue;
-                NewmapCell* check = gpGame->worldMap.cell(x,y,z);
-                int type = matchObject(check, e.search);
-                if (type >= 0 && (r.target < 0 || type == r.target))
-                    hits.push_back(type_point(x,y,z));
-            }
-    if (hits.empty())
+    const int kind = lookupType(r.search);
+    if (kind < 0)
         return;
-    type_point p = hits[r.pick % hits.size()];
+    const int key = kind == ARTIFACT || kind == SPELL_SCROLL ? r.target : -1;
+    const type_point here(e.x,e.y,e.z);
+    const type_point* omit = r.includeSelf ? NULL : &here;
+    MapTarget target;
+    e.hits = findTarget(kind,key,omit,r.underVisitors,r.pick,target);
+    if (r.wrapPick && e.hits && r.pick >= e.hits)
+        findTarget(kind,key,omit,r.underVisitors,r.pick % e.hits,target);
+    if (target.kind < 0)
+        return;
+    e.targetX = target.x;
+    e.targetY = target.y;
+    e.targetZ = target.z;
+    e.targetInstance = target.instance;
+    e.targetSubtype = target.subtype;
+    e.match = matchValue(target);
     e.found = true;
-    e.targetX = p.x;
-    e.targetY = p.y;
-    e.targetZ = p.z;
-    e.match = matchObject(gpGame->get_cell(p),e.search);
+}
+
+bool matchesTarget(const Visit& e)
+{
+    MapTarget target;
+    return e.found && targetAt(type_point(e.targetX,e.targetY,e.targetZ),target) &&
+        target.x == e.targetX && target.y == e.targetY && target.z == e.targetZ &&
+        target.kind == lookupType(e.search) && target.occupant < 0 &&
+        target.instance == e.targetInstance && target.subtype == e.targetSubtype &&
+        matchValue(target) == e.match;
+}
+
+static bool noRoom(const hero* who, bool human, int item)
+{
+    if (human)
+        NormalDialog(who->get_backpack_error(TArtifact(item)).c_str(), NORMAL_DIALOG_DEFAULT,
+                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    return false;
+}
+
+// Only occupancy changes on this copy. Equipping or removing a real
+// combination can change other slots and must wait until the trade fits.
+static bool fitsExchange(const hero* who, const Visit& e, const VisitResult& r)
+{
+    if (r.doff < 0 && r.artifact < 0 && r.scroll < 0)
+        return true;
+    hero after = *who;
+    int i;
+    for (i = 0; i < kNumArtifactSlots; ++i)
+        if (r.consume[i])
+            after.setPlace(TArtifactSlot(i), type_artifact());
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        if (r.discard[i] || (r.remove == i && r.stow))
+            after.clearBackpackSlot(i);
+    if (r.doff >= 0) {
+        const TArtifactSlot slot = TArtifactSlot(r.doff);
+        if (!after.add_to_backpack(after.get_artifact(slot)))
+            return noRoom(who, e.human, e.worn[r.doff]);
+        after.setPlace(slot, type_artifact());
+    }
+    const int prize = r.scroll >= 0 ? eArtifactSpellScroll : r.artifact;
+    return prize < 0 || canReceiveArtifact(&after, prize, r.stow != 0) || noRoom(who, e.human, prize);
 }
 
 static bool deliver(hero* who, const Visit& e, const VisitResult& r)
 {
-    if (!e.found || !e.mithril || e.search > 1 || r.funds[7] != -r.bring ||
-        r.artifact >= 0 || r.scroll >= 0 || !hasTemplate(RESOURCE,CRYSTAL))
+    if (e.search > LookupScroll || !matchesTarget(e) || r.payment.change[7] != -r.bring ||
+        r.artifact >= 0 || r.scroll >= 0 || !hasTemplate(RESOURCE,7))
         return false;
     type_point p(e.targetX,e.targetY,e.targetZ);
     NewmapCell* source = gpGame->get_cell(p);
-    if (matchObject(source,e.search) != e.match || source->object_type_index < 0 ||
+    if (source->object_type_index < 0 ||
         source->object_type_index >= gpGame->worldMap.Objects.size())
         return false;
     type_artifact prize = e.search == 1 ? type_artifact(SpellID(e.match)) : type_artifact(TArtifact(e.match));
-    if (!who->GiveArtifact(prize,true,false))
+    if (!canReceiveArtifact(who, prize.type, false))
+        return noRoom(who, e.human, prize.type);
+    // A delivery also needs a legal home for the promised Mithril.
+    // A full setup list or missing entrance leaves the original item alone.
+    if (!placeMithril(source,p,r.bring))
         return false;
-    // Resource indexes in the game and save file run from wood to gold.
-    // Use a standard pile with the same footprint and remember its contents.
-    if (replaceSite(source,p,RESOURCE,CRYSTAL,r.bring))
-        store(MithrilCache,gpGame->get_cell(p)->object_type_index,r.bring);
-    else if (gpAdvManager)
-        gpAdvManager->EraseObj(source,p,true);
+    store(MithrilCache,gpGame->get_cell(p)->object_type_index,r.bring);
+    // UN:O and UN:I refresh the side panels before HE:A equips the prize.
+    refreshMapLocators();
+    return who->GiveArtifact(prize,true,false);
+}
+
+// The base price of an artifact, or -1 for one that is out of the game.
+static int shopPrice(int id)
+{
+    const TArtifactTraits& t = akArtifactTraits[id];
+    return !t.m_name || t.m_disabled || (id < kNumArtifacts && gpGame->reservedArtifactInfo[id]) ? -1 : t.m_cost;
+}
+
+// The map has 144 bans. Above that the reference accidentally reads
+// player knowledge flags. Only explicit extra bans survive save and load.
+bool visitArtifactBan(int id)
+{
+    if (unsigned(id) >= kNumArtifactTypes)
+        return false;
+    if (id < kNumArtifacts)
+        return gpGame->reservedArtifactInfo[id];
+    const unsigned kind = unsigned(id) - FirstExtraBan;
+    return kind < ExtraBanCount && (unsigned(read(ArtifactBans, 0)) & (1u << kind)) != 0;
+}
+
+static bool samePackItem(const hero& who, const Visit& e, int slot)
+{
+    const type_artifact item = who.get_backpack(slot);
+    return item.type != eArtifactNone && item.type == e.items[slot].id &&
+        (item.type != eArtifactSpellScroll || item.spell == e.items[slot].scroll);
+}
+
+// Two different rings can both be improved into the same artifact.
+// Refreshing a catalog after selection must not substitute a different
+// ingredient in the same slot or from elsewhere in the inventory.
+static bool sameWorkshopStock(const hero& who, const Visit& e)
+{
+    int i;
+    for (i = 0; i < kNumArtifactSlots; ++i)
+        if (who.get_artifact(TArtifactSlot(i)).type != e.worn[i])
+            return false;
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        if (e.items[i].id < 0 ? who.get_backpack(i).type != eArtifactNone : !samePackItem(who,e,i))
+            return false;
     return true;
 }
 
-bool applyVisit(hero* who, const Visit& e, const VisitResult& r)
+// A book and its first lesson can be one purchase. Check the original
+// scroll before handing out either, even when a second copy still exists.
+static bool canCopyScroll(const hero& who, const Visit& e, const VisitResult& r)
 {
-    if (r.mana < 0 || r.mana > SHRT_MAX || r.movement < 0 ||
-        who->experience > INT_MAX-r.experience)
+    if (r.spell < 0 || who.is_in_spellbook(SpellID(r.spell)) ||
+        (r.artifact >= 0 && r.artifact != eArtifactSpellbook) ||
+        (!who.IsWieldingArtifact(eArtifactSpellbook) && r.artifact != eArtifactSpellbook))
         return false;
+    const int slot = r.tear.slot;
+    if (r.tear.worn) {
+        if (unsigned(slot) >= kNumArtifactSlots || r.doff == slot || r.consume[slot] ||
+            e.wornSpells[slot] != r.spell)
+            return false;
+        const type_artifact& item = who.get_artifact(TArtifactSlot(slot));
+        return item.type == eArtifactSpellScroll && item.spell == r.spell;
+    }
+    return unsigned(slot) < HERO_BACKPACK_CAPACITY && r.remove != slot && !r.discard[slot] &&
+        e.items[slot].id == eArtifactSpellScroll && e.items[slot].scroll == r.spell &&
+        samePackItem(who,e,slot);
+}
+
+// GiveArtifact can equip an award, pack a duplicate or assemble a
+// combination. Only an identifiable new copy can be given back.
+static void rememberPrize(VisitPrize& prize, int id, const Visit& before, const hero& who)
+{
+    prize.id = -1;
+    for (int gear = 0; gear < kNumArtifactSlots; ++gear)
+        if (before.worn[gear] != id && who.get_artifact(TArtifactSlot(gear)).type == id) {
+            prize.id = id;
+            prize.slot = gear;
+            prize.worn = true;
+            return;
+        }
+    for (int slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot)
+        if (before.items[slot].id != id && who.get_backpack(slot).type == id) {
+            prize.id = id;
+            prize.slot = slot;
+            prize.worn = false;
+            return;
+        }
+}
+
+static bool canReturnPrize(const VisitPrize* prize, const hero& who, const VisitResult& r)
+{
+    if (!prize || prize->id < 7 || r.artifact >= 0 || r.tear.slot >= 0 || r.bring || r.scroll >= 0)
+        return false;
+    const int slot = prize->slot;
+    if (prize->worn)
+        return unsigned(slot) < kNumArtifactSlots && !r.consume[slot] && r.doff != slot &&
+            who.get_artifact(TArtifactSlot(slot)).type == prize->id;
+    return unsigned(slot) < HERO_BACKPACK_CAPACITY && !r.discard[slot] && r.remove != slot &&
+        who.get_backpack(slot).type == prize->id;
+}
+
+// Once the visitor has picked the exact ingredients, quote that selection
+// through the same day, price and state rules as ordinary map purchases.
+struct LandmarkInvoice {
+    Rules::Decision decision;
+    ResourceDelta base;
+
+    static bool required(const Visit& e, const VisitResult& r)
+    {
+        return (e.site == 52 && r.artifact >= 7) || r.improve.slot >= 0;
+    }
+
+    bool quote(const hero& h, const Visit& e, const SpeciesImprovement& gain,
+               std::vector<Rules::Call>& calls) const
+    {
+        const Rules::Api* api = Rules::active();
+        const char* choice = gain.attack ? "attack" : gain.defense ? "defense" : gain.damage ? "damage" :
+            gain.hp ? "health" : gain.speed ? "speed" : gain.growth ? "growth" : gain.shots ? "shots" :
+            gain.charges ? "charges" : "ability";
+        Rules::Facts facts = {0};
+        Wallet live;
+        if (!api || !Rules::snapshotHero(h, facts) || !Rules::snapshotDay(e.player, live, facts.day))
+            return false;
+        for (unsigned i = 0; i < api->triggerCount; ++i) {
+            const Rules::Trigger& t = api->triggers[i];
+            if (t.source != Rules::Visit || !t.staged || t.object != PYRAMID || t.subtype != e.site ||
+                !Rules::eligible(t,facts))
+                continue;
+            Rules::Call call = Rules::invoice(i, h, tile(type_point(e.x,e.y,e.z)), facts);
+            Rules::DayView& view = call.view.day;
+            view.quantity = 1;
+            if (t.choiceCount) {
+                while (view.choice < t.choiceCount && strcmp(t.choices[view.choice], choice))
+                    ++view.choice;
+                if (view.choice == t.choiceCount)
+                    return false;
+            }
+            for (int j = 0; j < Rules::Resources; ++j) {
+                if (base.change[j] > 0 || base.change[j] < view.price[j] - INT_MAX)
+                    return false;
+                if (base.change[j] < 0)
+                    view.price[j] += Rules::heroValue(h, Rules::Price, -base.change[j],
+                                                     0, INT_MAX - view.price[j], PYRAMID, e.site, j);
+            }
+            calls.push_back(call);
+            return true;
+        }
+        return false;
+    }
+
+    bool prepare(const hero& h, const Visit& e, VisitResult& r)
+    {
+        base = r.payment;
+        std::vector<Rules::Call> calls;
+        if (!quote(h,e,r.improve,calls) || !decision.prepare(calls) || decision.count() != 1)
+            return false;
+        const Rules::Branch& bill = decision.branch(0);
+        for (unsigned i = 0; i < bill.count; ++i)
+            if (bill.effects[i].op != Rules::Resource)
+                return false;
+        return Rules::payment(e.wallet, bill, calls[0].view.day.price, r.payment);
+    }
+
+    bool accept(const hero& h, const Visit& e, const VisitResult& r)
+    {
+        // Recreate the inputs after confirmation. The decision checks
+        // them against the quote that the player actually accepted.
+        std::vector<Rules::Call> live;
+        return decision.current() && quote(h,e,r.improve,live) && decision.accept(live) != NULL;
+    }
+};
+
+static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize,
+                        LandmarkInvoice* invoice)
+{
+    if ((r.requireTarget || r.expose || r.look) && !matchesTarget(e))
+        return false;
+    if (!who || who->id != e.hero || who->playerOwner != e.player || e.wallet.player != e.player ||
+        (r.mana != e.mana && r.mana < 0) || r.mana > SHRT_MAX || r.movement < 0 || who->experience > INT_MAX-r.experience ||
+        (r.mana != e.mana && who->mana != e.mana) ||
+        (r.movement != e.movement && who->currMobility != e.movement) ||
+        !canAdjust(e.wallet, r.payment))
+        return false;
+    const int location = tile(type_point(e.x,e.y,e.z)) * 8;
     int i;
     for (i = 0; i < 8; ++i) {
-        int change = r.funds[i];
-        if (change > 0 ? e.funds[i] > INT_MAX-change : e.funds[i] < -change)
+        const VisitRecord record = visitRecord(e,i);
+        if ((r.state[i] != e.state[i] && read(LandmarkState,location+i) != e.state[i]) ||
+            (r.personal[i] != e.personal[i] && read(record.field,record.index) != e.personal[i]))
             return false;
     }
+    if (r.daily != e.daily && read(LandmarkRoll,e.site) != e.daily)
+        return false;
     for (i = 0; i < 4; ++i)
-        if (r.power[i] && (e.power[i]+r.power[i] > 99 || e.power[i]+r.power[i] < (i >= 2 ? 1 : 0)))
+        // The game shows 0 or 1 to 99 and keeps what lies outside.
+        if ((r.power[i] && innateSkill(who,i) != e.base[i]) ||
+            who->GetStoredPrimarySkill(i)+r.power[i] > primaryLimit() ||
+            who->GetStoredPrimarySkill(i)+r.power[i] < (archRepairs() ? 0 : SCHAR_MIN))
             return false;
-    int total = 0;
-    bool changed = false;
-    for (i = 0; i < 7; ++i) {
-        if (r.units[i] < 0 ? r.counts[i] != 0 : !unitAvailable(r.units[i]) || !r.counts[i])
-            return false;
-        if (r.units[i] != e.troops[i].unit || r.counts[i] != e.troops[i].count)
-            changed = true;
-        if (r.counts[i] > 0)
-            ++total;
-    }
-    if ((changed && !total) || (r.remove >= 0 && e.items[r.remove].id < 0) ||
-        (r.artifact >= 0 && e.prices[r.artifact] < 0) ||
-        (r.spell >= 0 && ((!e.spellbook && r.artifact != eArtifactSpellbook) || !e.allowed[r.spell])) ||
-        (r.skill >= 0 && !e.mastery[r.skill] && r.rank && !e.freeSlots))
+    if (r.improve.slot >= 0)
+        for (i=0; i<7; ++i)
+            if (r.stacks[i].kind != VisitUnitUnchanged)
+                return false;
+    // Fishing Well darts can inflict an involuntary loss on a banner stack.
+    const bool darts = e.site == 49 && e.phase == 31 && e.memo[0] == 6;
+    PendingArmy stacks;
+    if (!stacks.prepare(e.hero,e.player,e.troops,r.stacks,darts) ||
+        (r.improve.slot >= 0 && !canImproveSpecies(*who,e,r.improve)) ||
+        (r.remove >= 0 && !samePackItem(*who,e,r.remove)) ||
+        (r.artifact > 0 && !akArtifactTraits[r.artifact].m_name) ||
+        (r.spell >= 0 && int(who->is_in_spellbook(SpellID(r.spell))) != e.learned[r.spell]) ||
+        (r.skill >= 0 && who->SSLevel[r.skill] != e.mastery[r.skill]) ||
+        (r.tear.slot >= 0 && !canCopyScroll(*who,e,r)) ||
+        (r.returnPrize && !canReturnPrize(prize,*who,r)) ||
+        (r.temporary && (unsigned(r.skill-eSecSkillSchoolOfFireMagic)>=4 || r.rank!=eMasteryExpert)) ||
+        (r.skill >= 0 && !r.temporary && r.rank && !who->SSLevel[r.skill] && learnedSkills(who) >= maxSkills()))
         return false;
     int taken=0;
     for (i=0; i<kNumArtifactSlots; ++i) {
@@ -677,10 +1215,19 @@ bool applyVisit(hero* who, const Visit& e, const VisitResult& r)
             return false;
         ++taken;
     }
+    for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+        if (r.discard[i] && !samePackItem(*who,e,i))
+            return false;
+    if (r.doff >= 0 && (e.worn[r.doff] < 7 || r.consume[r.doff] ||
+                        who->get_artifact(TArtifactSlot(r.doff)).type != e.worn[r.doff]))
+        return false;
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
-        (r.bring && !deliver(who,e,r)))
+        (invoice && e.site == 52 && !sameWorkshopStock(*who,e)) ||
+        !fitsExchange(who,e,r) || (r.bring && !deliver(who,e,r)))
         return false;
     if (e.site==57 && !caveJob(who,e,r))
+        return false;
+    if (invoice && !invoice->accept(*who,e,r))
         return false;
     if (r.scroll >= 0 && !who->GiveArtifact(type_artifact(SpellID(r.scroll)),true,false))
         return false;
@@ -688,71 +1235,195 @@ bool applyVisit(hero* who, const Visit& e, const VisitResult& r)
         for (i=0; i<kNumArtifactSlots; ++i)
             if (r.consume[i])
                 who->remove_artifact(TArtifactSlot(i));
-    if (r.artifact >= 0 && !who->GiveArtifact(TArtifact(r.artifact), !taken && r.remove < 0, false)) {
+    for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+        if (r.discard[i])
+            who->clearBackpackSlot(i);
+    if (r.doff >= 0) {
+        const TArtifactSlot slot = TArtifactSlot(r.doff);
+        if (!who->add_to_backpack(who->get_artifact(slot)))
+            return false;
+        who->remove_artifact(slot);
+    }
+    // What the hero gives away leaves its place before the new artifact comes (70 wog 65).
+    if (r.remove >= 0 && r.stow)
+        who->clearBackpackSlot(r.remove);
+    if (r.artifact >= 0 && r.stow) {
+        if (!who->add_to_backpack(type_artifact(TArtifact(r.artifact))))
+            return false;
+    } else if (r.artifact >= 0 &&
+        !who->GiveArtifact(TArtifact(r.artifact), e.site == 52 || (!taken && r.remove < 0), false)) {
         for (i=0; i<kNumArtifactSlots; ++i)
             if (r.consume[i])
                 who->equip_artifact(TArtifact(e.worn[i]),TArtifactSlot(i));
         return false;
     }
-    if (r.remove >= 0)
-        who->remove_backpack_artifact(short(r.remove));
+    if (r.remove >= 0 && !r.stow)
+        who->clearBackpackSlot(r.remove);
+    if (prize && r.artifact >= 0)
+        rememberPrize(*prize,r.artifact,e,*who);
+    if (r.returnPrize) {
+        if (prize->worn)
+            who->remove_artifact(TArtifactSlot(prize->slot));
+        else
+            who->clearBackpackSlot(prize->slot);
+        prize->id = -1;
+    }
+    if (r.tear.slot >= 0) {
+        if (r.tear.worn)
+            who->remove_artifact(TArtifactSlot(r.tear.slot));
+        else
+            who->clearBackpackSlot(r.tear.slot);
+    }
     if (r.spell >= 0)
         who->AddSpell(r.spell);
     if (r.expose)
         gpGame->SetVisibility(e.targetX, e.targetY, e.targetZ, e.player, r.expose, false);
     if (r.reveal)
         gpGame->SetVisibility(e.x, e.y, e.z, e.player, r.reveal, false);
-    if (changed) {
-        syncRanks(who->heroArmy);
-        for (i = 0; i < 7; ++i) {
-            who->heroArmy.armies[i] = TCreatureType(r.units[i]);
-            who->heroArmy.numTroops[i] = r.counts[i];
-        }
-        syncRanks(who->heroArmy);
-    }
+    stacks.apply();
+    if (r.improve.slot >= 0)
+        improveSpecies(*who,e,r.improve);
     if (r.skill >= 0) {
-        int key = e.hero * kNumSecSkills + r.skill;
-        if (r.temporary && !read(BorrowedSkill, key))
-            store(BorrowedSkill, key, e.mastery[r.skill]+1);
-        who->SetSS(r.skill, r.rank);
-    }
-    int location = tile(type_point(e.x, e.y, e.z)) * 8;
-    for (i = 0; i < 8; ++i) {
-        int amount = e.funds[i] + r.funds[i];
-        if (i < 7)
-            gpGame->player[e.player].resources[i] = amount;
+        if (r.temporary)
+            store(BorrowedSkill, e.hero*kNumSecSkills+r.skill, e.week*7+1);
+        else if (!r.rank)
+            setRank(who, r.skill, 0);
         else
-            store(Mithril, e.player, amount);
-        store(LandmarkState, location+i, r.state[i]);
-        store(PersonalState, personal(e.hero,e.site)+i, r.personal[i]);
+            who->SetSS(r.skill, r.rank);
     }
+    applyChange(e.wallet,r.payment);
+    for (i = 0; i < 8; ++i) {
+        if (r.state[i] != e.state[i])
+            store(LandmarkState,location+i,r.state[i]);
+        if (r.personal[i] != e.personal[i]) {
+            const VisitRecord record = visitRecord(e,i);
+            store(record.field,record.index,r.personal[i]);
+        }
+    }
+    if (r.daily != e.daily)
+        store(LandmarkRoll, e.site, r.daily);
     for (i = 0; i < 4; ++i)
         if (r.power[i])
             who->AdjustPrimarySkill(i, r.power[i]);
     who->moraleBonus += r.morale;
+    if (e.site == 57 && r.morale)
+        who->moraleBonus = max(-3, min(3, int(who->moraleBonus)));
     who->luckBonus += r.luck;
-    who->mana = short(r.mana);
-    who->currMobility = r.movement;
+    if (r.mana != e.mana)
+        who->mana = short(r.mana);
+    if (r.movement != e.movement)
+        who->currMobility = r.movement;
     if (r.experience)
         who->GiveExperience(r.experience, true, e.human != 0);
+    if (e.human) {
+        if (r.refreshFunds)
+            refreshMapResources();
+        // HE:Wd-300 at 67:107 updates the movement bar before the next
+        // choice. The later resource redraw leaves that bar untouched.
+        if (e.site == 33 && r.movement != e.movement)
+            refreshMapLocators();
+        // 52 wog:214 shows the proceeds before the Artificer's menu returns.
+        if (e.site == 52 && (r.payment.change[GOLD] > 0 || r.payment.change[7] > 0))
+            refreshMapResources();
+        if ((e.site == 20 || e.site == 9) && r.closed)
+            refreshDialog();
+    }
     return true;
 }
 
+// Artifacts and skills lend their pictures, and for the time of the message
+// their names and descriptions. A creature only has another name.
+static void showMessage(int site, const VisitResult& r, int buttons)
+{
+    extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+    TArtifactTraits items[3];
+    TSSkillTraits skills[3];
+    const Picture* p = r.pictures;
+    PictureWords words;
+    int i;
+    for (i = 0; i < 3; ++i) {
+        if (!r.choices[i][0]) {
+            // Palace wheels and farewell icons have a deliberately empty
+            // caption (67:178,304). A space reserves an extra line of text.
+            if (site == 33 && p[i].kind == RES_ARTIFACT)
+                words.add(RES_ARTIFACT, p[i].id, r.choices[i], r.choices[i+3]);
+            continue;
+        }
+        if (p[i].kind == RES_ARTIFACT) {
+            TArtifactTraits& t = artifactTable[p[i].id];
+            items[i] = t;
+            t.m_name = r.choices[i];
+            if (r.choices[i+3][0])
+                t.m_description = r.choices[i+3];
+        } else if (p[i].kind == RES_SECONDARY_SKILL) {
+            TSSkillTraits& t = const_cast<TSSkillTraits&>(akSSkillTraits[p[i].id/kNumMasteries - 1]);
+            skills[i] = t;
+            t.m_name = r.choices[i];
+            if (r.choices[i+3][0])
+                t.m_levelDescriptions[p[i].id%kNumMasteries] = r.choices[i+3];
+        } else if (p[i].kind == RES_MONSTER)
+            words.add(RES_MONSTER, p[i].id, r.choices[i]);
+    }
+    NormalDialog(r.prompt, buttons, -1, -1, p[0].kind, p[0].id, p[1].kind, p[1].id, -1, 0,
+                 p[2].kind, p[2].id);
+    while (--i >= 0) {
+        if (!r.choices[i][0])
+            continue;
+        if (p[i].kind == RES_ARTIFACT)
+            artifactTable[p[i].id] = items[i];
+        else if (p[i].kind == RES_SECONDARY_SKILL)
+            const_cast<TSSkillTraits&>(akSSkillTraits[p[i].id/kNumMasteries - 1]) = skills[i];
+    }
+}
+
+bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize)
+{
+    if (LandmarkInvoice::required(e,r)) {
+        LandmarkInvoice invoice;
+        VisitResult offer = r;
+        return who && invoice.prepare(*who,e,offer) && commitVisit(who,e,offer,prize,&invoice);
+    }
+    return commitVisit(who,e,r,prize,NULL);
+}
+
+static int choosePicture(int site, const VisitResult& r)
+{
+    showMessage(site, r, r.action == VisitPick ? NORMAL_DIALOG_CHOOSE_OPTIONAL : NORMAL_DIALOG_CHOOSE);
+    int answer = gpWindowManager->dialogReturn;
+    return answer == DIALOG_RETURN_CHOICE_2 ? 1 : r.action == VisitChoose || answer == DIALOG_RETURN_CHOICE_1 ? 0 : -1;
+}
+
 // Re-read mutable hero and site state after each choice in the visit.
-bool visitStep(hero* who, Visit& e, VisitResult& r)
+static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
 {
     const type_point point(e.x,e.y,e.z);
     caveJournal(e,r);
-    r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
+    r.tear.slot = r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = r.doff = -1;
+    r.joiner = r.improve.slot = -1;
+    beginBox(r.box, BoxNone, "");
+    e.daily = r.daily = read(LandmarkRoll, e.site);
+    memcpy(r.memo, e.memo, sizeof(r.memo));
+    for (int icon = 0; icon < 3; ++icon)
+        r.pictures[icon].kind = -1;
+    strncpy(e.heroName, who->name, sizeof(e.heroName) - 1);
+    e.female = who->get_sex() != eSexMale;
     e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
-    for (int gear=0; gear<kNumArtifactSlots; ++gear)
-        e.worn[gear] = who->get_artifact(TArtifactSlot(gear)).type;
+    for (int gear = 0; gear < kNumArtifactSlots; ++gear) {
+        const type_artifact& item = who->get_artifact(TArtifactSlot(gear));
+        e.worn[gear] = item.type;
+        e.wornSpells[gear] = item.type == eArtifactSpellScroll && unsigned(item.spell) < kNumSpells ?
+            item.spell : -1;
+    }
     int slot;
-    for (slot = 0; slot < 7; ++slot) {
-        memset(&e.troops[slot], 0, sizeof(Company));
-        readCompany(e.troops[slot], who, slot);
-        r.units[slot] = e.troops[slot].unit;
-        r.counts[slot] = e.troops[slot].count;
+    if (!snapshotWallet(e.wallet,e.player) || !snapshotArmy(e.troops,*who))
+        return false;
+    if (e.site == 65)
+        describeSpecies(e,*who);
+    // A trade can return to the same shop. Recheck prices and bans before
+    // accepting the previous quote or showing the next offer.
+    for (int id = 0; id < kNumArtifactTypes; ++id) {
+        e.prices[id] = shopPrice(id);
+        e.banned[id] = visitArtifactBan(id);
     }
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
         type_artifact item = who->get_backpack(slot);
@@ -761,14 +1432,17 @@ bool visitStep(hero* who, Visit& e, VisitResult& r)
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         e.learned[spell] = who->is_in_spellbook(SpellID(spell));
-        e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell];
+        e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell] &&
+            ((e.site != 8 && e.site != 62) || !optionBan(spell));
     }
     r.mana = e.mana = who->mana;
+    e.luck = who->luckBonus;
     r.movement = e.movement = who->currMobility;
     e.maxMana = who->GetMaxMana();
     e.level = who->Level;
     e.experience = who->experience;
-    e.freeSlots = maxSkills() > who->numSSs ? maxSkills() - who->numSSs : 0;
+    e.freeSlots = max(0, maxSkills() - learnedSkills(who));
+    e.warfare = warfareIcon(who);
     int i;
     for (i = 0; i < 4; ++i) {
         e.power[i] = who->GetPrimarySkill(i);
@@ -777,29 +1451,193 @@ bool visitStep(hero* who, Visit& e, VisitResult& r)
     for (i = 0; i < kNumSecSkills; ++i)
         e.mastery[i] = who->SSLevel[i];
     for (i = 0; i < 8; ++i) {
-        e.funds[i] = i < 7 ? gpGame->player[e.player].resources[i] : read(Mithril, e.player);
+        const VisitRecord record = visitRecord(e,i);
         r.state[i] = e.state[i] = read(LandmarkState, tile(point)*8+i);
-        r.personal[i] = e.personal[i] = read(PersonalState, personal(e.hero,e.site)+i);
+        r.personal[i] = e.personal[i] = read(record.field,record.index);
     }
-    return emit(e,r);
+    return true;
+}
+
+// A passing listener cannot change the defaults handed to the next one.
+// Once an offer is visible only its author can interpret the answer.
+static bool proposeStep(Listener& listener, hero* who, Visit& e, VisitResult& r)
+{
+    if (!snapshotStep(who,e,r))
+        return false;
+    if (listener.generation) {
+        if (!activeListener(listener) || !emitOne(listener,e,r))
+            return false;
+        if (r.reply == VisitReplyPass) {
+            rejectRequest(listener,"a claimed visit cannot pass its next step");
+            return false;
+        }
+        return true;
+    }
+    for (bool more = firstListener(onVisit,listener); more; more = nextListener(listener)) {
+        VisitResult next = r;
+        if (emitOne(listener,e,next) && next.reply != VisitReplyPass) {
+            r = next;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool visitStep(hero* who, Visit& e, VisitResult& r)
+{
+    Listener listener = {onVisit};
+    return proposeStep(listener,who,e,r);
+}
+
+// Each school has its own catalog for the day. An occupied entrance
+// receives a new lesson too. The purchase limit follows the hero.
+void prepareLessons(int site)
+{
+    if (!handles(onLessons) || !s_places[site].name[0])
+        return;
+    Lessons e = {gpGame->get_current_turn(), site};
+    int i;
+    for (i = 0; i < kNumSpells; ++i)
+        if (!gpGame->m_spellDisabledInfo[i] && !optionBan(i))
+            e.level[i] = akSpellTraits[i].m_level;
+    for (i = 0; i < kNumArtifactTypes; ++i)
+        e.prices[i] = visitArtifactBan(i) ? -1 : shopPrice(i);
+    type_point p(-1,0,0);
+    while (nextObject(PYRAMID,site,p)) {
+        const int base=tile(p)*8;
+        if (read(LandmarkState,base)==e.day)
+            continue;
+        LessonsResult r={0};
+        if (emit(e,r)) {
+            store(LandmarkState,base,e.day);
+            store(LandmarkState,base+1,r.today);
+        }
+    }
+}
+
+static void startSite(int site, NewmapCell* cell, const type_point& p)
+{
+    SiteStart e = {site};
+    SiteStartResult r = {{0}};
+    int i;
+    for (i = 0; i < kNumSpells; ++i)
+        if (!gpGame->m_spellDisabledInfo[i] && !optionBan(i))
+            e.level[i] = akSpellTraits[i].m_level;
+    for (i = 0; i < kNumArtifactTypes; ++i)
+        e.prices[i] = shopPrice(i);
+    if (!emit(e, r))
+        return;
+    if (site == DeathChamber && r.state[0] > 0)
+        cell->set_pyramid(true, cell->get_pyramid_spell());
+    for (i = 0; i < 8; ++i)
+        if (r.state[i])
+            store(LandmarkState, tile(p) * 8 + i, r.state[i]);
+}
+
+// Wells are filled right after the chests, the last one of the map first.
+void seedWells()
+{
+    if (!handles(onSiteStart) || !s_places[49].name[0])
+        return;
+    for (int z = gpGame->GetNumMapLevels(); z-- > 0;)
+        for (int y = MAP_HEIGHT; y-- > 0;)
+            for (int x = MAP_WIDTH; x-- > 0;) {
+                NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                if (cell->is_trigger && subtype(cell) == 49)
+                    startSite(49, cell, type_point(x, y, z));
+            }
 }
 
 // The host retains all engine objects. Each choice gets a fresh snapshot.
 // Only a finished decision commits changes to the hero and the world.
-bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool human)
+// The first day fills the landmarks.
+void startSites()
 {
-    if (!who || unsigned(who->playerOwner) >= kNumPlayers || !subtype(cell))
-        return false;
-    if (subtype(cell) == 65 && handles(onEmeraldTower)) {
-        improveSpecies(who, point, human);
-        return true;
-    }
-    if (!handles(onVisit))
-        return false;
+    if (!handles(onSiteStart))
+        return;
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; y < MAP_HEIGHT; ++y)
+            for (int x = 0; x < MAP_WIDTH; ++x) {
+                NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                int site = cell->is_trigger ? subtype(cell) : 0;
+                // 48 wog, line 217. Clear the Adventure Cave's guard before
+                // rolling the chambers so the AI sees an empty Pyramid.
+                if (site == 57)
+                    cell->set_pyramid(false, cell->get_pyramid_spell());
+                if (site && site != 49)
+                    startSite(site, cell, type_point(x, y, z));
+            }
+}
+
+// Every Monday after the first, or only the first one of a month.
+void reopenLandmarks()
+{
+    if (subscribed(onBattleResult, "potion_fountains"))
+        for (int id = 0; id < kNumHeroes; ++id) {
+            const int key = personal(id, 48) + 1;
+            if (read(PersonalState, key) && read(PersonalState, key) != gpGame->get_current_turn())
+                store(PersonalState, key, 0);
+        }
+    if (!handles(onLandmark) || gpGame->day != 1 || gpGame->get_current_turn() < 2)
+        return;
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; y < MAP_HEIGHT; ++y)
+            for (int x = 0; x < MAP_WIDTH; ++x) {
+                NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                if (!cell->is_trigger || cell->type != PYRAMID)
+                    continue;
+                const LandmarkResult& place = s_places[subtype(cell)];
+                if (place.weekly || (place.monthly && gpGame->week == 1))
+                    cell->set_pyramid(true, cell->get_pyramid_spell());
+            }
+}
+
+bool isMarketOfTime(const NewmapCell* cell)
+{
+    return subtype(cell)==51;
+}
+
+static void markSite(NewmapCell* cell, int owner, const VisitResult& r)
+{
+    if (cell->type != PYRAMID)
+        return;
+    if (r.seen)
+        cell->item_id.visited_bits |= 1 << owner;
+    if (r.closed)
+        cell->set_pyramid(false, cell->get_pyramid_spell());
+}
+
+static int refuseStep(const Listener& listener, const char* reason)
+{
+    if (activeListener(listener))
+        rejectRequest(listener, reason);
+    return VisitReplyRefuse;
+}
+
+static void presentBox(Visit& e, const VisitResult& r)
+{
+    BoxResult answer;
+    e.choice = showBox(r.box, answer);
+    if (r.box.kind == BoxRadio || r.box.kind == BoxChoose || r.box.kind == BoxChooseOrCancel)
+        --e.choice;
+    strcpy(e.query, answer.line);
+}
+
+static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
+                        const type_point& point, bool human, int site, int& chosen, int& settled)
+{
+    // Read the current guard so a replenished chamber opens immediately.
+    if (site == DeathChamber)
+        store(LandmarkState, tile(point) * 8 + ChamberEmpty, !cell->pyramid_is_guarded());
     Visit e = {0};
+    bool answered = false;
+    if (isSphinx(cell)) {
+        e.riddles = riddleCount();
+        if (!e.riddles)
+            return VisitReplyRefuse;
+    }
     e.enhanced = handles(onGearPower);
-    e.boosted = handles(onMedal);
-    e.site = subtype(cell);
+    e.site = site;
     e.x = point.x;
     e.y = point.y;
     e.z = point.z;
@@ -809,24 +1647,20 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     e.human = human;
     e.difficulty = gpGame->sSetup.difficulty;
     e.randomMap = generatedMap();
-    if (!read(ScriptSeed,0))
-        store(ScriptSeed,0,Random(11,55));
-    e.seed = read(ScriptSeed,0);
     e.day = gpGame->get_current_turn();
     e.week = (e.day-1)/7+1;
     e.expanded = unitAvailable(eCreatureDracolich);
-    e.mithril = hasMithril();
+    e.mithril = mithrilEnhancements();
     e.choice = -1;
     e.town = who->hero_class / 2;
-    e.warfare = warfareIcon(who);
-    if (read(LandmarkDay, e.site) != e.day) {
-        store(LandmarkDay, e.site, e.day);
-        store(LandmarkRoll, e.site, roll16());
-    }
-    e.daily = read(LandmarkRoll, e.site);
+    TownChoice selected = {-1};
+    VisitPrize prize = {-1};
+    for (int index = 0; index < gpGame->townPool.size(); ++index)
+        if (gpGame->GetTown(index)->playerOwner == e.player)
+            ++e.towns;
     int j;
-    for (j = 0; j < 16; ++j)
-        e.roll[j] = roll16();
+    e.seed = scriptSeed();
+    e.daily = read(LandmarkRoll, e.site);
     for (j = 0; j < 14; ++j)
         e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;
     for (j = 0; j < kNumCreatureAndSiegeWeaponTypes; ++j) {
@@ -837,75 +1671,262 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     }
     for (j = 0; j < kNumTownTypes * 7; ++j)
         e.basic[j] = gDwellingType[j / 7][j % 7];
-    for (j = 0; j < kNumSpells; ++j)
-        e.spellLevel[j] = akSpellTraits[j].m_level;
     for (j = 0; j < kNumArtifactTypes; ++j) {
-        const TArtifactTraits& t = akArtifactTraits[j];
-        e.rarity[j] = t.m_class;
-        e.prices[j] = !t.m_name || t.m_disabled ||
-            (j < kNumArtifacts && gpGame->reservedArtifactInfo[j]) ? -1 : t.m_cost;
+        e.rarity[j] = akArtifactTraits[j].m_class;
+        e.worth[j] = akArtifactTraits[j].m_cost;
+        e.places[j] = akArtifactTraits[j].m_allowableSlotMask;
     }
     caveOffers(e);
-    for (int step = 0; step < 256; ++step) {
+    Listener listener = {onVisit};
+    int automatic = 0;
+    for (;;) {
+        if (!activation.refresh(who,cell) || gpGame->get_current_turn() != e.day)
+            return listener.generation ?
+                refuseStep(listener,"landmark visitor, turn or entrance changed") : VisitReplyRefuse;
         VisitResult r = {0};
-        if (!visitStep(who,e,r))
-            return true;
-        if (r.renew)
-            for (j = 0; j < 16; ++j)
-                e.roll[j] = roll16();
-        e.phase = r.phase;
-        if (r.action == 1) {
-            if (!human)
-                return true;
-            const char* choices[8];
+        const bool bound = listener.generation != 0;
+        if (!proposeStep(listener,who,e,r))
+            return bound ? VisitReplyRefuse : VisitReplyPass;
+        if (r.reply == VisitReplyEnterTavern) {
+            if (site != eTavernSite)
+                return refuseStep(listener,"only a tavern may open the tavern window");
+            return r.reply;
+        }
+        if (r.reply == VisitReplyCancel)
+            return r.reply;
+        if (r.reply == VisitReplyRefuse) {
+            // A refused visitor may remember the entrance. The guard,
+            // payment and any proposed reward still belong to a live offer.
+            if (r.seen && cell->type == PYRAMID)
+                cell->item_id.visited_bits |= 1 << e.player;
+            if (human && e.riddles && r.action == VisitRiddle)
+                NormalDialog(wogText(18), NORMAL_DIALOG_DEFAULT);
+            else if (human && r.prompt[0])
+                showMessage(e.site, r, NORMAL_DIALOG_DEFAULT);
+            return r.reply;
+        }
+        // Only a decision resets the limit. A script that emits "again"
+        // indefinitely cannot spin forever or freeze the adventure map.
+        const bool question = r.action == VisitMenu || r.action == VisitOffer || r.action == VisitBox ||
+            r.action == VisitAsk || r.action == VisitAmount || r.action == VisitInput ||
+            r.action == VisitChoose || r.action == VisitPick || r.box.kind == BoxQuestion ||
+            r.box.kind == BoxRadio || r.box.kind == BoxChoose || r.box.kind == BoxChooseOrCancel;
+        if (question && !human)
+            return refuseStep(listener,"a computer cannot answer a dialog");
+        if ((r.action == VisitMenu || r.action == VisitOffer) && !r.choices[0][0])
+            return refuseStep(listener,"empty landmark menu");
+        if (r.action == VisitBox && r.box.kind == BoxNone)
+            return refuseStep(listener,"empty landmark dialog");
+        if (r.action == VisitBattle && (!gpAdvManager || !unitAvailable(r.enemy) || !r.quantity))
+            return refuseStep(listener,"invalid landmark encounter");
+        if (question)
+            automatic = 0;
+        else if (++automatic > 256)
+            return refuseStep(listener,"too many automatic steps without a choice");
+        // Keep the accepted phase through validation (including the
+        // fishing chest's trap). A victory belongs to one continuation.
+        e.victory = false;
+        e.helped = false;
+        memcpy(e.memo, r.memo, sizeof(e.memo));
+        if (r.action != VisitFinish && r.action != VisitAgain && r.action != VisitChoose && r.action != VisitPick)
+            markSite(cell,e.player,r);
+        if (r.action == VisitMenu || r.action == VisitOffer) {
+            const char* choices[11];
             int count = 0;
-            while (count < 8 && r.choices[count][0]) {
+            while (count < 11 && r.choices[count][0]) {
                 choices[count] = r.choices[count];
                 ++count;
             }
-            if (!count || (e.choice = choose(r.prompt, choices, count)) < 0)
-                return true;
-        } else if (r.action == 2) {
-            if (!human || !(e.value = numberInput(s_places[e.site].name, r.prompt, r.maximum)))
-                return true;
-        } else if (r.action == 3) {
-            portal(who, human);
-            return true;
-        } else if (r.action == 5) {
-            if (!siteFight(who, point, e, r))
-                return true;
+            e.choice = choose(r.prompt, choices, count);
+            if (e.choice < 0 && r.action == VisitMenu)
+                return VisitReplyCancel;
+        } else if (r.action == VisitBox) {
+            presentBox(e,r);
+        } else if (r.action == VisitAsk) {
+            showMessage(e.site, r, NORMAL_DIALOG_YESNO);
+            e.choice = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
+        } else if (r.action == VisitAmount) {
+            e.value = numberInput(s_places[e.site].name, r.prompt, r.maximum);
+            if (!e.value)
+                return VisitReplyCancel;
+        } else if (r.action == VisitRiddle) {
+            if (answered || r.riddle >= e.riddles || r.movement < 0 || r.movement > e.movement ||
+                who->currMobility != e.movement)
+                return refuseStep(listener,"invalid Sphinx riddle or movement cost");
+            who->currMobility = r.movement;
+            e.choice = !human || askRiddle(r.riddle);
+            answered = true;
+        } else if (r.action == VisitFate) {
+            if (!answered || !awardFate(who,r.fate))
+                return refuseStep(listener,"invalid Sphinx fate or missing answer");
+            if (human && activeListener(listener) && activation.refresh(who,cell))
+                NormalDialog(wogText(e.choice ? 190 : 191), NORMAL_DIALOG_DEFAULT);
+            if (gpAdvManager && activeListener(listener) && activation.refresh(who,cell))
+                gpAdvManager->CompleteDraw(true);
+            return VisitReplyClaim;
+        } else if (r.action == VisitPortal) {
+            if (!gpAdvManager)
+                return VisitReplyRefuse;
+            if (human)
+                setMapWait(false);
+            const advManager::GateResult gate = gpAdvManager->TownGate(eMasteryExpert, &activation);
+            if (gate == advManager::GateCancelled)
+                return VisitReplyCancel;
+            return gate == advManager::GateArrived ? VisitReplyClaim : VisitReplyRefuse;
+        } else if (r.action == VisitBattle) {
+            if (!siteFight(who, point, e, r)) {
+                if (human && r.prompt[0] && activeListener(listener))
+                    showMessage(e.site, r, NORMAL_DIALOG_DEFAULT);
+                return VisitReplyRefuse;
+            }
+            if (!activation.resume(who,cell))
+                return VisitReplyRefuse;
             e.victory = true;
-        } else if (r.action == 6) {
-            if (orderTown(who, human, r.phase == 1))
-                store(LandmarkState, tile(point)*8, e.day);
-            return true;
+            if (site == 57)
+                settled = chosen;
+        } else if (r.action == VisitTown) {
+            const int reply = pickTown(listener,who,e,selected);
+            if (reply != VisitReplyClaim)
+                return reply;
+            e.choice = selected.id;
+        } else if (r.action == VisitOrder) {
+            if (selected.id < 0 || selected.id != r.memo[0] || unsigned(r.memo[1]) > 1)
+                return refuseStep(listener,"order requires a selected town");
+            if (r.state[0]!=e.day)
+                return refuseStep(listener,"missing daily order reservation");
+            return orderFromTown(listener,activation,selected,e);
+        } else if (r.action == VisitInput) {
+            if (!textInput(s_places[e.site].name, r.prompt, e.query, sizeof(e.query)))
+                return VisitReplyCancel;
+        } else if (r.action == VisitFind) {
+            locate(e, r);
+        } else if (r.action == VisitTravel) {
+            if (e.search != LookupWell || !gpAdvManager || !matchesTarget(e))
+                return VisitReplyRefuse;
+            type_point pointTo(e.targetX,e.targetY,e.targetZ);
+            gpAdvManager->TeleportTo(who,pointTo,akSpellTraits[eSpellPortal].m_sample,
+                                     false,human,false);
+            if (human && r.prompt[0] && activeListener(listener))
+                showMessage(e.site, r, NORMAL_DIALOG_DEFAULT);
+            return VisitReplyClaim;
         } else {
-            if (r.action == 7) {
-                if (!human || !textInput(s_places[e.site].name, r.prompt, e.query, sizeof(e.query)))
-                    return true;
-                continue;
-            }
-            if (r.action == 8) {
-                locate(e, r);
-                continue;
-            }
-            if (r.action == 9) {
-                if (e.found && e.search == 3 && gpAdvManager) {
-                    type_point pointTo(e.targetX,e.targetY,e.targetZ);
-                    if (matchObject(gpGame->get_cell(pointTo),3) >= 0)
-                        gpAdvManager->TeleportTo(who,pointTo,akSpellTraits[eSpellPortal].m_sample,
-                                                 false,human,false);
+            if (e.site == 49 && r.action == VisitAgain && r.phase == 2) {
+                e.phase = Rules::fish(*who,point,e.randomMap != 0);
+                if (!e.phase) {
+                    if (human)
+                        NormalDialog("The well is fished out until next month.", NORMAL_DIALOG_DEFAULT);
+                    return VisitReplyClaim;
                 }
-                return true;
+                settled = chosen;
+                continue;
+            } else if (human && LandmarkInvoice::required(e,r)) {
+                LandmarkInvoice invoice;
+                if (!invoice.prepare(*who,e,r)) {
+                    NormalDialog("The order is unavailable. Check your resources and previous orders.",
+                                 NORMAL_DIALOG_DEFAULT);
+                    return VisitReplyRefuse;
+                }
+                if (!Rules::confirm(std::string(r.prompt) + "\n" +
+                        Rules::amountList(r.payment.change, true) + "\n\nContinue?"))
+                    return VisitReplyCancel;
+                r.prompt[0] = 0;
+                if (!activeListener(listener) || !activation.refresh(who,cell) ||
+                    gpGame->get_current_turn() != e.day || !commitVisit(who,e,r,&prize,&invoice))
+                    return VisitReplyRefuse;
+            } else if (!applyVisit(who, e, r, &prize))
+                return VisitReplyRefuse;
+            if (site == 52 && (r.artifact >= 7 || r.payment.change[GOLD] > 0 ||
+                               r.payment.change[NUM_RESOURCES] > 0))
+                settled = chosen;
+            if (!activation.refresh(who,cell) || !activeListener(listener))
+                return VisitReplyRefuse;
+            markSite(cell,e.player,r);
+            if (r.look && e.found && gpAdvManager) {
+                const bool skull = e.site == 50;
+                if (skull)
+                    setMapWait(true);
+                gpAdvManager->showPlace(type_point(e.targetX, e.targetY, e.targetZ), r.look);
+                if (skull)
+                    setMapWait(false);
+                else if (e.site == 57)
+                    gpAdvManager->showPlace(point, 0);
             }
-            if (!applyVisit(who, e, r))
-                return true;
-            if (human && r.prompt[0])
-                NormalDialog(r.prompt, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (!r.action)
-                return true;
+            if (human && r.sound[0])
+                launch_sample(r.sound);
+            if (r.action == VisitChoose || r.action == VisitPick)
+                e.choice = choosePicture(e.site, r);
+            else if (human && r.box.kind != BoxNone)
+                presentBox(e,r);
+            else if (human && r.prompt[0])
+                showMessage(e.site, r, NORMAL_DIALOG_DEFAULT);
+            if (!activation.refresh(who,cell) || !activeListener(listener))
+                return VisitReplyRefuse;
+            if (human && ((e.site == 57 && r.job == 1) || (e.site == 8 && r.reveal)))
+                refreshMapLocators();
+            if (r.bring && gpAdvManager)
+                gpAdvManager->showPlace(who->get_location(), 0);
+            if (human)
+                hireArmy(who, r);
+            if (r.joiner >= 0 && r.joining && activation.refresh(who,cell))
+                joinArmy(who, r.joiner, r.joining, human);
+            if (r.action == VisitFinish)
+                return VisitReplyClaim;
+        }
+        e.phase = r.phase;
+        if (question && (site==20 || site==3 || site==49 || site==57 || site==65) &&
+            (!activation.refresh(who,cell) || !matchesArmy(e.troops,who->heroArmy)))
+            return VisitReplyRefuse;
+        if (question && site==52 && (!activation.refresh(who,cell) || !sameWorkshopStock(*who,e)))
+            return VisitReplyRefuse;
+        if (question && e.choice >= 0 && e.choice < 255) {
+            // An unkeyed confirmation still refers to the displayed offer.
+            if (e.choice < 12 && r.keys[e.choice].id)
+                e.selection = r.keys[e.choice];
+            chosen = e.selection.id ? e.selection.id : e.choice + 1;
         }
     }
-    return true;
+}
+
+bool AdventureVisit::landmark()
+{
+    if (!m_active)
+        return true;
+    if (m_phase == Finished || m_outcome != OutcomeNormal)
+        return false;
+    hero* visitor;
+    NewmapCell* cell;
+    if (!refresh(visitor,cell))
+        return false;
+    const type_point point(m_x,m_y,m_z);
+    // A well has already offered the ordinary refill. Optional services
+    // are a second decision and cannot prevent that native visit.
+    if (m_kind == MAGIC_WELL && Rules::visit(*visitor, *cell, point, m_human))
+        return false;
+    const int site = m_kind == TAVERN ? eTavernSite : isSphinx(cell) ? m_subtype : subtype(cell);
+    if (!site) {
+        if (m_kind != PYRAMID || !m_subtype)
+            return true;
+        // An inactive extension never becomes an ordinary Pyramid.
+        refuse();
+        return false;
+    }
+    int settled = -1;
+    int result = conductVisit(*this,visitor,cell,point,m_human,site,m_choice,settled);
+    // Backing out of a second order or leaving an open fork affects
+    // that offer alone. Report the earlier settled choice at visit end.
+    if (settled >= 0 && (result == VisitReplyCancel || (site == 52 && result == VisitReplyRefuse))) {
+        m_choice = settled;
+        result = VisitReplyClaim;
+    }
+    // A failed purchase or transfer must not immediately attract the
+    // same computer hero back to the same unavailable offer.
+    if (!m_human && m_kind==PYRAMID && result==VisitReplyRefuse &&
+        m_actor.current() && gpGame->get_current_turn()==m_day)
+        store(LandmarkDay,declinedOffer(m_id,site),m_day);
+    if (result == VisitReplyPass && m_kind == TAVERN)
+        return true;
+    m_outcome = result == VisitReplyCancel ? OutcomeCancelled :
+        result == VisitReplyPass || result == VisitReplyRefuse ? OutcomeRefused : OutcomeAccepted;
+    return m_kind == FOUNTAIN_OF_FORTUNE || result == VisitReplyEnterTavern;
 }
 }

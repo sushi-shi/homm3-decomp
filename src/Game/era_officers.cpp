@@ -15,10 +15,25 @@
 #include "misc.h"
 #include "era.h"
 #include "era_commanders.h"
+#include "era_actor.h"
+#include "era_changes.h"
+#include "era_hero_view.h"
+#include "era_inventory.h"
 #include "era_classes.h"
 #include "era_career.h"
+#include "era_engineering.h"
 #include "era_field_training.h"
+#include "era_hits.h"
+#include "era_damage.h"
+#include "era_rounds.h"
+#include "era_mastery.h"
+#include "era_arcana.h"
+#include "era_window.h"
 #include "era_officers.h"
+#include "era_profile.h"
+#include "era_relics.h"
+#include "era_specialist.h"
+#include "soundmgr.h"
 #include "era_site_battle.h"
 #include "era_creatures.h"
 #include "army.h"
@@ -30,232 +45,570 @@
 
 #include <stdio.h>
 #include <limits.h>
+#include <memory>
 #include <string.h>
+
+extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 
 namespace Era {
 
-static bool localOfficer(hero* h)
+static bool localOfficer(const hero* h)
 {
     return h && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);
 }
 
+static void message(const char* text)
+{
+    if (text[0])
+        NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+}
+
+// A new Commander starts without a class or the former one's passives.
+// Revival keeps the same career.
 void forgetOfficer(int id)
 {
     if (!advancedClasses())
         return;
-    for (int j=0; j<70; ++j)
-        setCareerValue(id,SpellPurchase+j,0);
+    int i;
+    for (i=0; i<kNumSpells; ++i)
+        setCareerValue(id,SpellPurchase+i,0);
+    for (i=0; i<8; ++i)
+        setCareerValue(id,AncientTraining+i,0);
+    setCareerValue(id,AncientTotal,0);
+    setCareerValue(id,OpalVisits,0);
+    setCareerValue(id,OfficerSpellId,0);
     setCareerValue(id,CommanderKills,0);
     setCareerValue(id,CommanderPath,0);
-    for (int i=AncientTraining; i<=SecondPassive; ++i)
-        setCareerValue(id,i,0);
+    setCareerValue(id,InheritedPath,0);
+    setCareerValue(id,SecondPassive,0);
 }
 
-static bool officerEvent(hero* h,const Commander& npc,OfficerCareer& e)
+// The secret classes: 1 Fire Mage, 2 Ancient. A player who has found one keeps
+// it for all games in WoG.ini (34799 and 34822).
+static const char* s_secrets[2]={"Fire Mage","Ancient"};
+
+static void unlockFile(char* path)
+{
+    const char* dir=profileDirectory();
+    sprintf(path,"%s\\WoG.ini",dir && strlen(dir)+10<MAX_PATH ? dir : ".");
+}
+
+// 101 and 113 the greetings of two versions of the mod, in the same file. The
+// script shows them while it loads for a new game, before all other questions.
+void greetings()
+{
+    static const char* const versions[2]={"ACM Update 1.07","ACM Update 1.09"};
+    static const char* const marks[2]={"message shown","message shown2"};
+    if (!advancedClasses() || !handles(onGreeting))
+        return;
+    char path[MAX_PATH],value[32];
+    unlockFile(path);
+    Greeting e={{0}};
+    static GreetingResult r;
+    memset(&r,0,sizeof(r));
+    int i;
+    for (i=0; i<2; ++i)
+        e.shown[i]=GetPrivateProfileStringA(versions[i],"1","",value,sizeof(value),path)!=0;
+    if (!emit(e,r))
+        return;
+    for (i=0; i<2; ++i) {
+        if (!r.text[i][0])
+            continue;
+        NormalDialog(r.text[i],NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,134,-1,0,-1,0,-1,0);
+        if (!WritePrivateProfileStringA(versions[i],"1",marks[i],path))
+            report("The greeting of Advanced Classes cannot be marked as shown in WoG.ini");
+    }
+}
+
+// OnGameEnter (34794) checks the profile again, including on loading a
+// game saved before the player unlocked a class in another game.
+static int s_knownClasses=-1;
+
+void resetSecretClasses()
+{
+    s_knownClasses=-1;
+}
+
+int secretClasses()
+{
+    if (s_knownClasses<0) {
+        char path[MAX_PATH],value[16];
+        unlockFile(path);
+        s_knownClasses=0;
+        for (int i=0; i<2; ++i)
+            if (GetPrivateProfileStringA(s_secrets[i],"1","",value,sizeof(value),path))
+                s_knownClasses|=1<<i;
+    }
+    int bits=(read(OfficerUnlock,0)|s_knownClasses)&3;
+    if (bits!=read(OfficerUnlock,0))
+        store(OfficerUnlock,0,bits);
+    return bits;
+}
+
+static void secret(int kind,int number)
+{
+    OfficerSecret e={kind};
+    OfficerSecretResult r={0};
+    if (!handles(onOfficerSecret))
+        return;
+    e.unlock=secretClasses();
+    e.number=number;
+    e.clicks=read(OfficerUnlock,1);
+    e.sum=read(OfficerUnlock,2);
+    if (!emit(e,r))
+        return;
+    store(OfficerUnlock,1,r.clicks);
+    store(OfficerUnlock,2,r.sum);
+    if (r.music[0])
+        launch_sample(r.music);
+    if (r.unlock!=e.unlock) {
+        store(OfficerUnlock,0,r.unlock);
+        char path[MAX_PATH];
+        unlockFile(path);
+        for (int i=0; i<2; ++i)
+            if ((r.unlock&~e.unlock&1<<i) && !WritePrivateProfileStringA(s_secrets[i],"1","Unlocked",path))
+                report("The unlocked commander class cannot be written to WoG.ini");
+    }
+    if (r.sound[0])
+        launch_sample(r.sound);
+    if (r.picture)
+        NormalDialog(r.message,NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,1<<16|134,-1,0,-1,0,-1,0);
+    else
+        message(r.message);
+}
+
+// 34886 a riddle of the Ancient stands on every obelisk.
+void officerClue(int number)
+{
+    if (advancedClasses())
+        secret(2,number);
+}
+
+// 34785 after a battle.
+void officerSecrets(hero* const* sides)
+{
+    if (!advancedClasses())
+        return;
+    for (int i=0; i<2; ++i)
+        if (localOfficer(sides[i]))
+            secret(0,careerValue(sides[i]->id,CommanderKills));
+}
+
+// 18547 a crystal of opal.
+void officerOpal(const hero* who)
+{
+    if (advancedClasses())
+        setCareerValue(who->id,OpalVisits,careerValue(who->id,OpalVisits)+1);
+}
+
+static bool career(const hero* h,Commander npc,OfficerCareerResult& r)
 {
     if (!advancedClasses() || !handles(onOfficerCareer) || !h ||
-        unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses || !npc.status)
+        unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses)
         return false;
+    OfficerCareer e={{0}};
+    npc.abilities|=commandAbility(*h);
     adventurer(h,e.leader);
     e.npc=npc;
-    e.answer=-1;
-    e.unlock=read(OfficerUnlock,0)&3;
-    e.riddle=read(OfficerUnlock,1);
-    if (unsigned(e.riddle)>8)
-        e.riddle=0;
     for (int i=0; i<8; ++i)
         e.ancient[i]=min(50000,max(0,careerValue(h->id,AncientTraining+i)));
+    e.inherited=careerValue(h->id,InheritedPath);
+    e.opal=careerValue(h->id,OpalVisits);
+    e.pendant=careerValue(h->id,GearWins+4);
+    const int chosen=careerValue(h->id,OfficerSpellId);
+    e.selected=chosen>0 && chosen<=kNumSpells && careerValue(h->id,SpellPurchase+chosen-1) ? chosen-1 : -1;
+    return emit(e,r);
+}
+
+static void profile(const hero* who,const Commander& npc,const OfficerCareerResult& r,Officer& o)
+{
+    o.path=careerValue(who->id,CommanderPath);
+    o.kills=careerValue(who->id,CommanderKills);
+    o.maximum=r.maximum;
+    o.master=r.master;
+    o.level=npc.level+1;
+    o.hero=who->id;
+    o.experienceLevel=who->Level;
+    o.magic=npc.skills[4];
+    o.faction=npc.faction;
+    o.spell=r.spell;
+    o.second=careerValue(who->id,SecondPassive)&511;
+    o.inherited=careerValue(who->id,InheritedPath);
+    o.total=careerValue(who->id,AncientTotal);
+    o.constant=r.constant;
+    o.dwarf=r.dwarf;
+    o.golem=r.golem;
+    memcpy(o.traits,r.traits,sizeof(o.traits));
+}
+
+static bool describe(hero* who,Officer& o)
+{
+    Commander c;
+    OfficerCareerResult r={0};
+    if (!who || !commanderState(who,c) || !c.status || !career(who,c,r))
+        return false;
+    profile(who,c,r,o);
     return true;
 }
 
-static void message(const char* text)
+bool officerOf(const hero* who,Officer& o)
 {
-    if (text && *text)
-        NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    return describe(const_cast<hero*>(who),o);
 }
 
-// Offer up to nine base roles. A second page only appears if both
-// Necromancy and the Fire Mage unlock make all nine available.
-static int selection(const OfficerCareerResult& r,bool puzzle)
+bool officerRecord(hero& who,Commander& c,Officer& o)
 {
-    int ids[30],count=0;
-    int i;
-    for (i=1; i<30; ++i)
-        if ((puzzle ? i<=9 : r.candidates[i]!=0) && r.name[i][0])
-            ids[count++]=i;
-    for (int first=0; first<count; first+=7) {
-        const char* names[8];
-        const char* help[8];
-        bool more=count-first>8;
-        int n=more ? 7 : count-first;
-        for (i=0; i<n; ++i) {
-            names[i]=r.name[ids[first+i]];
-            help[i]=r.details[ids[first+i]];
-        }
-        if (more) {
-            names[n]="More";
-            help[n]="View the remaining classes.";
-        }
-        int choice=chooseDetails(puzzle ? "Which class comes next in the obelisk riddle?" : r.prompt,
-                                 names,n+(more ? 1 : 0),help);
-        if (choice<0)
-            break;
-        if (choice<n)
-            return ids[first+choice];
-    }
-    return -1;
-}
-
-static void recordOfficer(hero* h,const OfficerCareer& e,const OfficerCareerResult& r,bool show)
-{
-    int id=h->id;
-    if (r.path==29 && e.leader.commander!=29)
-        setCareerValue(id,InheritedPath,e.leader.commander);
-    setCareerValue(id,CommanderPath,r.path);
-    setCareerValue(id,CommanderKills,r.kills);
-    for (int i=0; i<8; ++i)
-        if (e.ancient[i]!=r.ancient[i])
-            setCareerValue(id,AncientTraining+i,r.ancient[i]);
-    if (show) {
-        store(OfficerUnlock,0,r.unlock);
-        store(OfficerUnlock,1,r.riddle);
-        message(r.message);
-    }
-    if (e.leader.commander!=r.path || r.kills/25!=e.leader.kills/25)
-        reviewCareer(h,false);
-}
-
-static void advanceOfficer(hero* who,bool ask)
-{
-    Commander c;
-    OfficerCareer e={{0}};
     OfficerCareerResult r={0};
-    if (!commanderState(who,c) || !officerEvent(who,c,e))
-        return;
-    e.advance=1;
-    e.roll=roll16();
-    if (!emit(e,r) || r.kills==e.leader.kills)
-        return;
-    if (ask && r.prompt[0]) {
-        e.answer=selection(r,false);
-        if (e.answer>0) {
-            memset(&r,0,sizeof(r));
-            if (!emit(e,r))
-                return;
-        }
-    }
-    recordOfficer(who,e,r,ask);
-}
-
-void officerClue(hero* who,int number)
-{
-    Commander c;
-    OfficerCareer e={{0}};
-    OfficerCareerResult r={0};
-    if (!advancedClasses() || !localOfficer(who) || unsigned(number)>=9 ||
-        !commanderState(who,c) || !officerEvent(who,c,e) || (e.unlock&2))
-        return;
-    e.clue=number+1;
-    e.roll=roll16();
-    if (emit(e,r))
-        message(r.message);
-}
-
-static bool studySpell(hero* who, const OfficerCareerResult& state);
-
-bool officerPanel(hero* who)
-{
-    Commander c;
-    OfficerCareer e={{0}};
-    OfficerCareerResult r={0};
-    if (!commanderState(who,c) || !officerEvent(who,c,e) || !emit(e,r))
+    commanderRecord(&who,c);
+    if (!career(&who,c,r))
         return false;
-    const char* actions[6];
-    int n=0, upgrade=-1, puzzle=-1, school=-1, support=-1;
-    actions[n++]="Mastery";
-    actions[n++]="Equipment";
-    int i;
-    for (i=1; i<30; ++i)
-        if (r.candidates[i]) {
-            upgrade=n;
-            actions[n++]="Choose class";
-            break;
-        }
-    if ((r.unlock&2)==0) {
-        puzzle=n;
-        actions[n++]="Obelisk riddle";
-    }
-    if (r.path==14 || r.path==24) {
-        school=n;
-        actions[n++]="Choose spell";
-    }
-    if (r.path==25) {
-        support=n;
-        actions[n++]="Second passive";
-    }
-    CommanderStatsResult s;
-    if (!commanderStats(who,s))
-        return false;
-    int a=choose(s.description,actions,n);
-    if (a<0)
-        return true;
-    if (!a)
-        message(r.path ? r.details[r.path] : "Defeat an enemy stack to earn a Commander class.");
-    else if (a==1)
-        commanderPanel(who);
-    else if (a==upgrade) {
-        e.answer=selection(r,false);
-        if (e.answer>0) {
-            memset(&r,0,sizeof(r));
-            if (emit(e,r))
-                recordOfficer(who,e,r,true);
-        }
-    } else if (a==puzzle) {
-        while (!(e.unlock&2)) {
-            e.guess=selection(r,true);
-            if (e.guess<=0)
-                break;
-            memset(&r,0,sizeof(r));
-            if (!emit(e,r))
-                break;
-            recordOfficer(who,e,r,true);
-            if (!r.riddle)
-                break;
-            e.riddle=r.riddle;
-        }
-    } else if (a==school)
-        studySpell(who,r);
-    else if (a==support) {
-        const char* names[]={"Experience","First Aid Tent","Mana","Charm","Skeletons","Gold","Ballista","Cripple","Pacifist"};
-        const char* options[8];
-        int map[8],count=0;
-        for (i=0; i<9; ++i)
-            if (i!=c.faction) {
-                map[count]=i;
-                options[count++]=names[i];
-            }
-        int choice=choose("Choose a second passive for the Arcanist.",options,count);
-        if (choice>=0)
-            setCareerValue(who->id,SecondPassive,1+map[choice]);
-    }
+    profile(&who,c,r,o);
     return true;
 }
 
-struct StackEffect {
-    int type, block, bloodlust, attack, defense, speed;
+enum { growthKill, growthPick };
+enum { stepNothing, stepFirst, stepPromotion, stepPassive };
+
+// 12367 Com_Opt.txt and 36030 Com_Opt2.txt. Each class has a name above its
+// picture and a box below it.
+//
+//   +--------------------+     +--------------------------------+
+//   |        title       |     |   title, text, former class    |
+//   |  [1]   [2]   [3]   |     |  1: [11][21] 2: [12][22]  3:.. |
+//   |   o     o     o    |     |       o   o       o   o        |
+//   |  [4]   [5]   [6]   |     |  4: ...      5: ...       6:.. |
+//   |  [7]   [8]   [9]   |     |  7: ...      8: [18][28][19]   |
+//   |        [OK]        |     |                          [29]  |
+//   +--------------------+     +--------------------------------+
+class PathWindow : public WindowDriver {
+    enum { Name=20, Box=40, Title=60, Info=62, Former=63, Base=120, Okay=30722 };
+    Officer& m_officer;
+    OfficerMenu& m_question;
+    const OfficerMenuResult& m_words;
+    int m_chosen;
+
+    bool first() const { return m_question.step==stepFirst; }
+    int count() const { return first() ? 9 : 18; }
+    int classOf(int place) const { return first() ? 1+place : 11+place/2+place%2*10; }
+
+    // 34846 every click counts for the riddle of the Ancient, one beside the
+    // boxes starts it again.
+    void riddle(int item) const
+    {
+        if (unsigned(item-Box)<9) {
+            secret(1,item);
+        } else {
+            store(OfficerUnlock,1,0);
+            store(OfficerUnlock,2,0);
+        }
+    }
+
+    void about(int id, bool former) const
+    {
+        static OfficerMenuResult words;
+        memset(&words,0,sizeof(words));
+        OfficerMenu e=m_question;
+        e.about=id;
+        strncpy(e.spell,akSpellTraits[m_officer.spell].m_name,sizeof(e.spell)-1);
+        if (former)
+            e.step=stepFirst;
+        if (!emit(e,words))
+            return;
+        // The text, two columns of numbers, their heading, what the class can do.
+        const char* texts[5];
+        for (int i=0; i<5; ++i)
+            texts[i]=words.page[i];
+        showTexts(WindowKindCommanderClass,texts,1,5,true);
+    }
+
+    void open(WindowResult& r) const
+    {
+        for (int i=0; i<count(); ++i) {
+            const int id=classOf(i);
+            char picture[16];
+            sprintf(picture,"C_Opt%d.pcx",first() ? 1+i : 11+i);
+            change(r,WindowChangePicture,1+i,0,picture);
+            setHint(r,1+i,m_words.hints[id]);
+            setText(r,Name+i,m_words.names[id]);
+            if (!first())
+                setVisible(r,Box+i,m_words.offered[id]);
+        }
+        setText(r,Title,m_words.title);
+        setHint(r,Okay,m_words.confirm);
+        if (!first()) {
+            setText(r,Info,m_words.info);
+            setText(r,Former,m_words.former);
+        }
+    }
+
+    void mark(int place, WindowResult& r)
+    {
+        launch_sample("Button.wav");
+        const int id=classOf(place);
+        m_chosen=m_words.offered[id] && m_chosen!=id ? id : -1;
+        for (int i=0; i<count(); ++i)
+            setFrame(r,Box+i,classOf(i)==m_chosen);
+    }
+
+public:
+    PathWindow(Officer& officer,OfficerMenu& question,const OfficerMenuResult& words)
+        : m_officer(officer), m_question(question), m_words(words), m_chosen(-1) {}
+    int chosen() const { return m_chosen; }
+
+    virtual void answer(const Window& e, WindowResult& r)
+    {
+        if (e.action==WindowActionOpen) {
+            open(r);
+        } else if (e.action==WindowActionRight) {
+            if (e.item>0 && e.item<=count())
+                about(classOf(e.item-1),false);
+            else if (!first() && e.item>Base && e.item<Base+9)
+                about(e.item-Base,false);
+            else if (!first() && e.item==Former)
+                about(m_question.path,true);
+        } else if (e.action==WindowActionRelease) {
+            if (unsigned(e.item-Box)<unsigned(count()))
+                mark(e.item-Box,r);
+            else if (e.item==Okay && (!first() || m_chosen>0))
+                r.close=WindowCloseAccept;
+            if (first())
+                riddle(e.item);
+        }
+    }
 };
+
+// Collect a choice without spending credits or changing the officer. In
+// particular, becoming an Arcanist includes choosing a distinct passive.
+static int choosePath(hero* who,int step)
+{
+    Officer o={0};
+    if (!describe(who,o) || !handles(onOfficerMenu))
+        return -1;
+    const MemoryActor actor=MemoryActor::forHero(who->id,who->playerOwner);
+    static OfficerMenuResult r;
+    memset(&r,0,sizeof(r));
+    OfficerMenu e={step,o.path,o.faction};
+    e.unlock=secretClasses();
+    e.aura=o.traits[7];
+    // A class preview starts a new career without stacks or distance from a previous battle.
+    e.chance=100;
+    if (!emit(e,r))
+        return -1;
+    if (step==stepPassive) {
+        const char* names[8];
+        int factions[8],count=0;
+        for (int i=0; i<9; ++i)
+            if (i!=o.faction) {
+                names[count]=r.names[1+i];
+                factions[count++]=i;
+            }
+        const int second=askRadio(r.title,names,count,0);
+        Officer current={0};
+        if (!actor.current() || second<0 || second>=count || !describe(who,current) ||
+            current.path!=o.path || current.faction!=o.faction || current.kills!=o.kills)
+            return -1;
+        return factions[second];
+    }
+    PathWindow driver(o,e,r);
+    WindowState state;
+    state.player=who->playerOwner;
+    state.subject=who->id;
+    state.name=who->name;
+    const int kind=step==stepFirst ? WindowKindCommanderChoice : WindowKindCommanderPromotion;
+    int chosen=-1;
+    if (haveWindow(kind)) {
+        if (showWindow(kind,state,&driver))
+            chosen=driver.chosen();
+    } else {
+        // Preview before accepting. A sequence of first-class selections
+        // can solve the Ancient's riddle even without the illustrated hall.
+        const char* names[10];
+        int paths[9],count=0;
+        for (int i=1; i<=29 && count<9; ++i)
+            if (r.offered[i] || (step==stepFirst && i<=9)) {
+                names[count]=r.names[i];
+                paths[count++]=i;
+            }
+        names[count]="Decide later";
+        while (count && actor.current()) {
+            int selected=askRadio(r.title,names,count+1,count);
+            if (!actor.current() || selected<0 || selected>=count)
+                break;
+            const int path=paths[selected];
+            if (step==stepFirst)
+                secret(1,39+path);
+            if (!r.offered[path]) {
+                message(r.hints[path]);
+                continue;
+            }
+            std::string text=std::string(r.names[path])+"\n\n"+r.hints[path]+"\n\nAccept this class?";
+            NormalDialog(text.c_str(),NORMAL_DIALOG_YESNO);
+            if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT) {
+                chosen=path;
+                break;
+            }
+        }
+    }
+    Officer current={0};
+    if (!actor.current() || unsigned(chosen)>=30 || !r.offered[chosen] || !describe(who,current) ||
+        current.path!=o.path || current.faction!=o.faction || current.kills!=o.kills)
+        return -1;
+    return chosen;
+}
+
+// A declined invitation waits until the next fight. Earning a credit is
+// independent of accepting a promotion, even at the current credit cap.
+static bool grow(hero* who,OfficerGrowth& e,bool ask)
+{
+    Officer o={0};
+    if (!describe(who,o) || !handles(onOfficerGrowth))
+        return false;
+    e.path=o.path;
+    e.kills=o.kills;
+    e.maximum=o.maximum;
+    e.unlock=secretClasses();
+    OfficerGrowthResult r={0};
+    if (!emit(e,r))
+        return false;
+    if (r.step==stepPassive) {
+        const int second=ask ? choosePath(who,stepPassive) : -1;
+        if (second<0)
+            return true;
+        setCareerValue(who->id,SecondPassive,1<<second);
+    }
+    if (r.path!=o.path)
+        setCareerValue(who->id,InheritedPath,r.path==29 ? o.path : 0);
+    setCareerValue(who->id,CommanderPath,r.path);
+    setCareerValue(who->id,CommanderKills,r.kills);
+    if (r.gain>=0) {
+        setCareerValue(who->id,AncientTraining+r.gain,careerValue(who->id,AncientTraining+r.gain)+r.amount);
+        setCareerValue(who->id,AncientTotal,careerValue(who->id,AncientTotal)+r.amount);
+    }
+    if (r.counted) {
+        ++e.credits;
+        if (gpCombatManager && !gpCombatManager->IsQuickCombat())
+            launch_sample("MAGCHDRN.wav");
+    }
+    if (ask && (r.step==stepFirst || r.step==stepPromotion)) {
+        const int chosen=choosePath(who,r.step);
+        if (chosen<0)
+            return true;
+        OfficerGrowth pick={growthPick,r.step};
+        pick.answer=chosen;
+        return grow(who,pick,true);
+    }
+    return false;
+}
+
+// The hero's path and credits are already in the shared level snapshot.
+void describeOfficer(hero* who, HeroLevel& level)
+{
+    if (!advancedClasses() || !who || unsigned(who->playerOwner)>=kNumPlayers || level.human || !level.owned)
+        return;
+    Commander npc;
+    if (commanderState(who,npc))
+        level.officer=npc;
+}
+
+bool checkOfficer(const HeroLevel& level, const HeroLevelResult& result)
+{
+    const OfficerLessonResult& proposal=result.officer;
+    if (!proposal.train)
+        return !proposal.path && !proposal.kills;
+    if (level.phase!=HeroLevelPhaseLessons || result.action!=HeroLevelActionTrain ||
+        !level.career || !level.owned || level.human || !level.officer.status || level.leader.hero!=level.hero)
+        return false;
+    // The rank has no class at 10 or 20. A recruit takes a first class.
+    // Later lessons keep the current path or promote it to a higher class.
+    const int path=level.leader.commander;
+    const int next=proposal.path;
+    if (path<0 || path==10 || path==20 || path>29 || !next || next==10 || next==20 ||
+        (path==0 && next>=10) ||
+        (path!=0 && next!=path && (path>=10 || next<10)))
+        return false;
+    // A reduced cap can trim old credits when a hero loses his Helm.
+    return proposal.kills-level.leader.kills<=(path ? 6 : 0);
+}
+
+void applyOfficer(hero* who, const HeroLevel& level, const HeroLevelResult& result)
+{
+    if (result.officer.train) {
+        if (result.officer.path!=level.leader.commander) {
+            if (result.officer.path==29)
+                setCareerValue(who->id,InheritedPath,level.leader.commander);
+            if (result.officer.path==25)
+                setCareerValue(who->id,SecondPassive,1<<((level.officer.faction+1)%kNumTownTypes));
+        }
+        setCareerValue(who->id,CommanderPath,result.officer.path);
+        setCareerValue(who->id,CommanderKills,result.officer.kills);
+    }
+}
+
+// A field stack and a commander's preview share the same ability text.
+// Only the live field has a particular occupying stack and side reserve.
+static bool describeStack(hero* who,int side,const army* stack,int speed,char* text,size_t size)
+{
+    if (!handles(onStackDescription))
+        return false;
+    StackDescription e={{0}};
+    StackDescriptionResult r={0};
+    snapshotStack(e.stack,stack);
+    e.stack.speed=speed;
+    snapshotGear(who,e.gear);
+    e.commander=!stack || (stack->armyType>=eCreatureCommanderAttacker &&
+                            stack->armyType<eCreatureCommanderAttacker+2*kNumTownTypes);
+    e.chance=100;
+    if (e.commander) {
+        if (!describe(who,e.officer))
+            return false;
+        // An AI hero can already have an Ancient before the player
+        // unlocks that class. Only its bonus is still hidden (18768).
+        e.ancientUnlocked=e.officer.path==29 && (secretClasses()&2)!=0;
+        if (side>=0)
+            officerScore(side,e);
+        strncpy(e.spell,akSpellTraits[e.officer.spell].m_name,sizeof(e.spell)-1);
+    } else if (e.gear.present) {
+        e.commanded=tentOfficer(side,e.officer);
+        e.capacity=max(0,tentBudget(who));
+    }
+    if (!battleWords(side,e,r) || !r.text[0] || strlen(r.text)>=size)
+        return false;
+    strcpy(text,r.text);
+    return true;
+}
+
+bool officerNote(hero* who,int side,int speed,char* text)
+{
+    return describeStack(who,side,NULL,speed,text,700);
+}
+
+const char* stackDescription(const army* a)
+{
+    static char text[1400];
+    if (!a || !gpCombatManager || unsigned(a->group)>1)
+        return NULL;
+    hero* who=gpCombatManager->Heroes[a->group];
+    return describeStack(who,a->group,a,a->sMonInfo.speed,text,sizeof(text)) ? text : NULL;
+}
 
 struct OfficerBattle {
     hero* owner;
     army* stack;
     int type;
     Officer officer;
-    OfficerTrainingResult training;
-    int credited, gold, experience, distance, lastHex;
-    bool survived;
-    StackEffect effects[combatManager::MAX_COMBAT_ARMIES+1];
+    bool closeShot, deferred;
+    // Aura of Command: whether it can work, which slots it strengthens and by
+    // how much.
+    OfficerAuraResult aura;
+    bool led[combatManager::MAX_COMBAT_ARMIES];
 };
 static OfficerBattle s_force[2];
+// Each commander earns up to four credits on this attempt.
+static int s_credits[2];
+// 12575 set once a stack acts in a quick or automatic battle.
+static bool s_silenced;
+// The side whose commander has learned from its cast, plus one.
+static int s_taught;
 
 static bool active(const OfficerBattle& f)
 {
@@ -270,563 +623,664 @@ static OfficerBattle* identify(const army* a)
     return active(f) && f.stack==a ? &f : NULL;
 }
 
-int officerRegen(const army* a)
-{
-    OfficerBattle* f=identify(a);
-    return f ? int(__int64(f->training.regenerate)*a->sMonInfo.hitPoints/100) : 0;
-}
-
 void beginOfficers()
 {
     memset(s_force,0,sizeof(s_force));
+    s_credits[0]=s_credits[1]=0;
+    s_silenced=false;
+    s_taught=0;
 }
 
-void officerTraits(hero* who,const Commander& npc, CommanderStatsResult& stats,bool deploy)
+// The rules read the current number of defeated stacks.
+static void refresh(OfficerBattle& f)
 {
-    OfficerCareer e={{0}};
+    Officer o={0};
+    if (f.owner && describe(f.owner,o))
+        f.officer=o;
+}
+
+// A promotion can change the aura and mastery powers before the fight
+// ends. Reapply just those powers, leaving the stack's wounds and charges.
+static void trainOfficer(int side,bool fire)
+{
+    OfficerBattle& f=s_force[side];
+    if (!f.owner || unsigned(f.owner->playerOwner)>=kNumPlayers)
+        return;
+    if (fire ? (f.officer.path!=9 && f.officer.inherited!=9) : !gpGame->IsHuman(f.owner->playerOwner))
+        return;
+    const MemoryActor actor=MemoryActor::forHero(f.owner->id,f.owner->playerOwner);
+    const int path=f.officer.path,master=f.officer.master;
+    OfficerGrowth e={growthKill};
+    e.credits=fire ? 0 : s_credits[side];
+    e.answer=-1;
+    const bool deferred=grow(f.owner,e,!f.deferred && localOfficer(f.owner));
+    if (!actor.current())
+        return;
+    f.deferred=f.deferred || deferred;
+    if (!fire)
+        s_credits[side]=e.credits;
+    refresh(f);
+    if (gpCombatManager && active(f) && (path!=f.officer.path || master!=f.officer.master)) {
+        CommanderStatsResult stats;
+        if (commanderStats(f.owner,stats,commanderBattle)) {
+            if (path==f.officer.path)
+                stats.slayer=0;
+            joinOfficer(f.stack,f.owner,f.officer,stats);
+        }
+        officerAuras(*gpCombatManager,true);
+    }
+}
+
+// Fire bursts train independently of the four ordinary battle credits.
+// They can qualify a Fire Mage for Ancient and train its inherited gift.
+void officerLesson(int side)
+{
+    trainOfficer(side,true);
+}
+
+void officerStats(const hero* who,CommanderStats& e)
+{
     OfficerCareerResult r={0};
-    if (!officerEvent(who,npc,e) || !emit(e,r))
+    if (!e.npc.status || !career(who,e.npc,r))
         return;
-    OfficerTraining input={{0}};
-    OfficerTrainingResult result={{0}};
-    input.leader=e.leader;
-    input.npc=npc;
-    input.speed=r.speed;
-    input.resistance=r.resistance;
-    input.cap=r.maximum;
-    strcpy(input.title,r.title);
-    Officer& o=input.officer;
-    o.path=r.path;
-    o.kills=r.kills;
-    o.master=r.master;
-    o.level=npc.level+1;
-    o.hero=who->id;
-    o.experienceLevel=who->Level;
-    o.magic=npc.skills[4];
-    o.faction=npc.faction;
-    o.spell=careerValue(who->id,OfficerSpellId)-1;
-    o.second=careerValue(who->id,SecondPassive)-1;
-    o.inherited=careerValue(who->id,InheritedPath);
-    memcpy(o.traits,r.traits,sizeof(o.traits));
-    result.stats=stats;
-    if (!emit(input,result))
-        return;
-    stats=result.stats;
-    if (deploy && gpCombatManager)
-        for (int side=0; side<2; ++side)
-            if (gpCombatManager->Heroes[side]==who) {
-                OfficerBattle& f=s_force[side];
-                f.owner=who;
-                f.officer=o;
-                f.training=result;
-            }
+    profile(who,e.npc,r,e.officer);
+    e.heroResistance=skillRank(who,eSecSkillMagicResistance);
+    e.axe=careerValue(who->id,GearWins);
+    e.boots=careerValue(who->id,GearWins+5);
+    e.shield=careerValue(who->id,GearWins+8);
 }
 
-void joinOfficer(army* stack,hero* who)
+// Asking for stats does not bind or refresh a combat stack. A failed
+// placement leaves that side without an officer.
+void joinOfficer(army* stack,hero* who,const Officer& officer,const CommanderStatsResult& stats)
 {
-    OfficerBattle& f=s_force[stack->group];
-    if (f.owner!=who)
+    if (!officer.level || !who || officer.hero!=who->id || !stack || unsigned(stack->group)>=2 ||
+        !gpCombatManager || gpCombatManager->Heroes[stack->group]!=who)
         return;
+    OfficerBattle& f=s_force[stack->group];
+    f.owner=who;
+    f.officer=officer;
+    f.closeShot=stats.closeShot!=0;
     f.stack=stack;
     f.type=stack->armyType;
-    f.lastHex=stack->gridIndex;
-    if (f.training.shots)
-        stack->sMonInfo.numShots=f.training.shots;
-    if (f.training.bless)
+    if (stats.bless)
         stack->SetSpellInfluence(eSpellBless,1000,eMasteryExpert,NULL);
-    if (f.training.prayer)
+    if (stats.prayer)
         stack->SetSpellInfluence(eSpellPrayer,1000,eMasteryExpert,NULL);
-    if (f.training.slayer)
+    if (stats.slayer)
         stack->SetSpellInfluence(eSpellSlayer,1000,eMasteryExpert,NULL);
 }
 
-void finishOfficer(hero* who,int side)
-{
-    OfficerBattle& f=s_force[side];
-    if (who && f.owner==who && f.stack && unsigned(who->playerOwner)<kNumPlayers) {
-        if (f.gold)
-            who->GiveResource(GOLD,f.gold);
-        if (f.experience)
-            who->GiveExperience(f.experience,false,false);
-    }
-    memset(&f,0,sizeof(f));
-}
-
-static bool studySpell(hero* who,const OfficerCareerResult& state)
+// 16599 and 16609 the hero who attacked and did not change hands counts the
+// battles of each item; the item itself improves at half that pace.
+void officerWear(hero* who)
 {
     Commander c;
-    if (!commanderState(who,c) || unsigned(who->playerOwner)>=kNumPlayers)
-        return false;
-    OfficerStudy e={0};
-    OfficerStudyResult r={{0}};
-    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
-    e.gold=gold;
-    e.path=state.path;
-    e.kills=state.kills;
-    e.faction=c.faction;
-    e.choice=-1;
-    r.selected=-1;
+    if (!advancedClasses() || !commanderState(who,c))
+        return;
     int i;
-    for (i=0; i<70; ++i) {
-        e.owned[i]=careerValue(who->id,SpellPurchase+i)!=0;
-        e.levels[i]=min(5,max(0,int(akSpellTraits[i].m_level)));
-    }
-    for (i=0; i<16; ++i)
-        r.spells[i]=-1;
-    if (!emit(e,r))
-        return false;
-    int count=0;
-    while (count<16 && r.spells[count]>=0)
-        ++count;
-    for (int start=0; start<count; start+=7) {
-        const char* labels[8];
-        char captions[8][80];
-        bool more=count-start>8;
-        int n=more ? 7 : count-start;
-        for (i=0; i<n; ++i) {
-            int slot=start+i;
-            const char* name=akSpellTraits[r.spells[slot]].m_name;
-            if (r.price[slot])
-                sprintf(captions[i],"%.28s (%d gold, %d kills)",name,r.price[slot],r.required[slot]);
-            else
-                sprintf(captions[i],"%.54s",name);
-            labels[i]=captions[i];
+    for (i=0; i<6; ++i)
+        if (c.equipment[i]>=146 && c.equipment[i]<=155) {
+            const int field=GearWins+c.equipment[i]-146;
+            setCareerValue(who->id,field,careerValue(who->id,field)+1);
         }
-        if (more)
-            labels[n]="More";
-        int choice=choose("Select or buy a Commander spell.",labels,n+(more ? 1 : 0));
-        if (choice<0)
+    for (i=0; i<6; ++i)
+        if (c.equipment[i]>=146 && c.equipment[i]<=155)
+            c.battles[i]=min(10000,careerValue(who->id,GearWins+c.equipment[i]-146)/2);
+    saveCommander(who->id,c);
+}
+
+void finishOfficer(int side)
+{
+    memset(&s_force[side],0,sizeof(s_force[side]));
+}
+
+// 37113 Com_Spell.txt, the spells of the Arch Mage and the Warden. A click on a
+// picture buys the spell, one on its box chooses it as well.
+//
+//   +-----------------------------+
+//   |            title            |
+//   |  [1]   [2]   [3]  [4]  [5]  |
+//   |   o     o     o    o    o   |
+//   |  [6]   [7]   [8]  [9]  [10] |
+//   |     [11]  [12]  [13]  [14]  |
+//   |            [OK]             |
+//   +-----------------------------+
+// The menu is a read-only projection of the current Commander. A command
+// can buy only a spell on that page and cannot select a different item.
+class SpellWindow : public WindowDriver {
+    enum { Spells=14, Box=40, Title=60, Okay=30722 };
+    MemoryActor m_actor;
+    int m_id, m_turn, m_side;
+    CommanderStudy m_page;
+    CommanderBook m_book;
+
+    hero* current() const
+    {
+        if (!m_actor.current() || gpGame->get_current_turn() != m_turn)
+            return NULL;
+        hero* h = gpGame->GetHero(THeroID(m_id));
+        if (!localOfficer(h) || (m_side < 0 && h->playerOwner != gpGame->GetLocalPlayerGamePos()))
+            return NULL;
+        if (m_side >= 0 && (!gpCombatManager || gpCombatManager->Heroes[m_side] != h ||
+                            gpCombatManager->currControl != m_side))
+            return NULL;
+        return h;
+    }
+
+    bool readPage(hero* h, CommanderStudy& s) const
+    {
+        Officer o = {0};
+        if (!describe(h,o))
             return false;
-        if (choice==n)
-            continue;
-        e.choice=start+choice;
-        int previous=r.spells[e.choice];
-        if (!emit(e,r))
-            return false;
-        message(r.message);
-        if (r.selected<0 || r.selected!=previous || r.cost>gold)
-            return false;
-        gold-=r.cost;
-        if (r.cost)
-            setCareerValue(who->id,SpellPurchase+r.selected,1);
-        setCareerValue(who->id,OfficerSpellId,1+r.selected);
+        memset(&s,0,sizeof(s));
+        s.path = o.path;
+        s.faction = o.faction;
+        s.current = o.spell;
+        s.kills = o.kills;
+        s.battle = m_side >= 0;
         return true;
     }
-    return false;
-}
 
-static int health(const army* a)
-{
-    if (!a || a->numTroops<=0 || a->sMonInfo.hitPoints<=0)
-        return 0;
-    __int64 hp=__int64(a->numTroops)*a->sMonInfo.hitPoints-a->residualDamage;
-    return hp>INT_MAX ? INT_MAX : max(0,int(hp));
-}
-
-static int addLife(int value,int bonus)
-{
-    return bonus>INT_MAX-value ? INT_MAX : value+bonus;
-}
-
-static int reduced(int value,int percent)
-{
-    return max(1,int(__int64(value)*(100-percent)/100));
-}
-
-void officerForces(combatManager& battle,int side,BattleTrainingResult& field)
-{
-    OfficerBattle& f=s_force[side];
-    if (!active(f) || f.owner!=battle.Heroes[side])
-        return;
-    const OfficerTrainingResult& r=f.training;
-    field.spellCrit=min(100,field.spellCrit+r.critical);
-    field.strength+=r.magic;
-    field.heal+=r.tentHeal;
-    field.machineLife+=r.machine;
-    int i;
-    for (i=0; i<battle.numArmies[side]; ++i) {
-        army& a=battle.Armies[side][i];
-        TCreatureTypeTraits& t=a.sMonInfo;
-        if (a.armyType==eCreatureBallista) {
-            t.hitPoints=addLife(t.hitPoints,r.ballistaHP);
-            t.damageLowBound+=r.ballistaDamage;
-            t.damageHighBound+=r.ballistaDamage;
-        } else if (a.armyType==eCreatureFirstAidTent)
-            t.hitPoints=addLife(t.hitPoints,r.tentHP);
+    void marks(WindowResult& r) const
+    {
+        for (int i=0; i<Spells; ++i)
+            setFrame(r,Box+i,m_book.spells[i]==m_page.current);
     }
-    if (r.pacifist)
-        for (i=0; i<battle.numArmies[1-side]; ++i) {
-            army& a=battle.Armies[1-side][i];
-            if (a.numTroops<1 || a.Is(creatureSiegeWeapon))
+
+    bool snapshot(int spell, bool mark, HeroCommand& e, Wallet& funds) const
+    {
+        hero* h = current();
+        if (!h || !snapshotWallet(funds,h->playerOwner))
+            return false;
+        memset(&e,0,sizeof(e));
+        if (!readPage(h,e.study) || memcmp(&m_page,&e.study,sizeof(m_page)))
+            return false;
+        e.view = SheetOfficer;
+        e.control = ControlOfficer;
+        e.interactive = true;
+        e.hero = m_id;
+        e.viewer = e.owner = h->playerOwner;
+        e.side = m_side == 1;
+        e.study.spell = spell;
+        e.study.level = min(5,max(0,int(akSpellTraits[spell].m_level)));
+        e.study.known = careerValue(m_id,SpellPurchase+spell) != 0;
+        e.study.gold = funds.resources[GOLD];
+        e.study.mark = mark;
+        return true;
+    }
+
+    static bool valid(const HeroCommandResult& answer)
+    {
+        return !answer.page && !answer.disable && !answer.delay && !answer.count &&
+               !answer.mask && !useRequested(answer.use);
+    }
+
+    bool apply(const CommanderStudy& s, const HeroCommandResult& answer, const Wallet& funds, WindowResult& r)
+    {
+        const int chosen = answer.study.selected;
+        const bool buying = !s.known && s.spell != m_book.initial;
+        if (answer.action != CommandStudy || (answer.price && answer.price > s.gold) ||
+            (answer.price > 0) != buying || answer.amount > s.kills ||
+            (s.mark ? chosen != s.spell && chosen != m_book.initial : chosen != s.current))
+            return false;
+        ResourceDelta cost = {0};
+        cost.change[GOLD] = -answer.price;
+        if (!canAdjust(funds,cost))
+            return false;
+        if (buying) {
+            applyChange(funds,cost);
+            // Do not reactivate a stale default from an older save by
+            // buying its picture while another spell is selected.
+            if (careerValue(m_id,OfficerSpellId)==1+s.spell)
+                setCareerValue(m_id,OfficerSpellId,0);
+            setCareerValue(m_id,SpellPurchase+s.spell,1);
+            if (answer.study.sound)
+                launch_sample("Gold01");
+        }
+        if (s.mark) {
+            setCareerValue(m_id,OfficerSpellId,chosen == m_book.initial ? 0 : 1+chosen);
+            m_page.current = chosen;
+            launch_sample("Button.wav");
+            marks(r);
+        }
+        return true;
+    }
+
+    void pick(int spell, bool mark, WindowResult& r)
+    {
+        Listener listener;
+        for (bool more=firstListener(onHeroCommand,listener); more; more=nextListener(listener)) {
+            Wallet funds;
+            HeroCommand e;
+            if (!snapshot(spell,mark,e,funds))
+                return;
+            HeroCommandResult answer = {0};
+            answer.study.selected = -1;
+            if (!emitOne(listener,e,answer) || answer.action == CommandPass)
                 continue;
-            TCreatureTypeTraits& t=a.sMonInfo;
-            if (t.hitPoints>3)
-                a.origHitPoints=t.hitPoints=reduced(t.hitPoints,r.pacifist);
-            if (t.damageLowBound>2)
-                t.damageLowBound=reduced(t.damageLowBound,r.pacifist);
-            if (t.damageHighBound>3)
-                t.damageHighBound=max(t.damageLowBound,reduced(t.damageHighBound,r.pacifist));
-        }
-}
-
-int officerTent(int side)
-{
-    return active(s_force[side]) ? s_force[side].training.tentPool : 0;
-}
-
-static StackEffect* slotEffect(const army* a)
-{
-    if (!a || unsigned(a->group)>1 || unsigned(a->index)>combatManager::MAX_COMBAT_ARMIES)
-        return NULL;
-    OfficerBattle& f=s_force[a->group];
-    if (!f.owner)
-        return NULL;
-    StackEffect& s=f.effects[a->index];
-    if (s.type!=a->armyType) {
-        memset(&s,0,sizeof(s));
-        s.type=a->armyType;
-    }
-    return &s;
-}
-
-static int distance(const army* a,const army* b)
-{
-    if (!a || !b || !combatManager::ValidHex(a->gridIndex) || !combatManager::ValidHex(b->gridIndex))
-        return 100;
-    return combatManager::get_distance(a->gridIndex,b->gridIndex);
-}
-
-void officerAuras(combatManager& battle,bool newRound)
-{
-    for (int side=0; side<2; ++side) {
-        OfficerBattle& f=s_force[side];
-        if (!f.stack || f.owner!=battle.Heroes[side])
-            continue;
-        bool live=active(f);
-        const OfficerTrainingResult& r=f.training;
-        if (live && f.stack->gridIndex!=f.lastHex) {
-            if (combatManager::ValidHex(f.lastHex) && combatManager::ValidHex(f.stack->gridIndex))
-                f.distance=addLife(f.distance,combatManager::get_distance(f.lastHex,f.stack->gridIndex));
-            f.lastHex=f.stack->gridIndex;
-        }
-        if (newRound && live && battle.turn_number>1 && r.shots==1 && f.stack->sMonInfo.numShots<99)
-            ++f.stack->sMonInfo.numShots;
-        if (!r.radius)
-            continue;
-        for (int i=0; i<battle.numArmies[side]; ++i) {
-            army& a=battle.Armies[side][i];
-            StackEffect* prev=slotEffect(&a);
-            if (!prev || a.numTroops<1 || a.Is(creatureSiegeWeapon) || &a==f.stack)
+            const bool question = answer.action == CommandConfirm;
+            if (question) {
+                if (!valid(answer) || !answer.prompt[0] || !answer.price || e.study.known || spell == m_book.initial) {
+                    rejectRequest(listener,"invalid Commander spell offer");
+                    continue;
+                }
+                NormalDialog(answer.prompt,NORMAL_DIALOG_YESNO);
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT || !activeListener(listener))
+                    return;
+                HeroCommand fresh;
+                if (!snapshot(spell,mark,fresh,funds) || memcmp(&fresh,&e,sizeof(e)))
+                    return;
+                const int price = answer.price, kills = answer.amount;
+                fresh.phase = CommandAccept;
+                memset(&answer,0,sizeof(answer));
+                answer.study.selected = -1;
+                if (!emitOne(listener,fresh,answer))
+                    return;
+                if (answer.action != CommandNotice &&
+                    (answer.action != CommandStudy || price != answer.price || kills != answer.amount)) {
+                    rejectRequest(listener,"Commander spell terms changed");
+                    return;
+                }
+            }
+            if (!valid(answer)) {
+                rejectRequest(listener,"unexpected Commander spell effects");
+                if (question)
+                    return;
                 continue;
-            bool within=live && distance(&a,f.stack)<=r.radius;
-            int attack=within ? r.auraAttack : 0;
-            int defense=within ? r.auraDefense : 0;
-            int speed=within ? r.auraSpeed : 0;
-            a.sMonInfo.attackSkill+=attack-prev->attack;
-            a.sMonInfo.defenseSkill+=defense-prev->defense;
-            a.sMonInfo.speed+=speed-prev->speed;
-            prev->attack=attack;
-            prev->defense=defense;
-            prev->speed=speed;
+            }
+            if (answer.action == CommandNotice) {
+                message(answer.prompt);
+                return;
+            }
+            if ((question || !answer.price) && apply(e.study,answer,funds,r))
+                return;
+            rejectRequest(listener,"invalid Commander spell choice");
+            if (question)
+                return;
         }
     }
+
+    std::string help(hero& h, int spell) const
+    {
+        if (m_side < 0)
+            return "";
+        // A Ctrl-click identifies the caster and opposing hero, but it
+        // does not designate a victim with stack-specific protection.
+        BattleEstimate e = {{{0}}};
+        snapshotBattle(e.hit.battle,*gpCombatManager);
+        snapshotDamageTeam(e.hit.teams[0],0);
+        snapshotDamageTeam(e.hit.teams[1],1);
+        e.hit.impact.target.stack.unit = -1;
+        e.hit.step = SpellHelp;
+        e.hit.spell = spell;
+        spellPower(&h,m_side,e.hit.school.power);
+        e.hit.school.upgrade = min(1000,max(0,careerValue(m_id,SpellUpgrade+spell)));
+        BattleEstimateResult result = {0};
+        return estimateBattle(e,result) ? result.help : "";
+    }
+
+public:
+    SpellWindow(hero& h, bool battle)
+        : m_actor(MemoryActor::forHero(h.id,h.playerOwner)), m_id(h.id), m_turn(gpGame->get_current_turn()),
+          m_side(battle ? int(gpCombatManager->Heroes[1]==&h) : -1) {}
+
+    bool ready()
+    {
+        hero* h = current();
+        if (!h || !readPage(h,m_page))
+            return false;
+        HeroSheet e = {0};
+        snapshotHeroSheet(e,*h,SheetOfficer,0);
+        e.study = m_page;
+        HeroSheetResult r;
+        if (!projectHeroSheet(e,r,0) || !r.book.available)
+            return false;
+        m_book = r.book;
+        return true;
+    }
+
+    void choosePlain()
+    {
+        std::auto_ptr<WindowResult> view(new WindowResult);
+        int page=0;
+        while (current()) {
+            const char* rows[9];
+            std::string names[7];
+            for (int i=0; i<7; ++i) {
+                const int spell=m_book.spells[7*page+i];
+                names[i]=akSpellTraits[spell].m_name;
+                if (spell==m_page.current)
+                    names[i]+=" (selected)";
+                else if (spell==m_book.initial || careerValue(m_id,SpellPurchase+spell))
+                    names[i]+=" (known)";
+                rows[i]=names[i].c_str();
+            }
+            rows[7]=page ? "Previous spells" : "More spells";
+            rows[8]="Done";
+            const int choice=askRadio(m_book.title,rows,9,8);
+            if (!current() || choice<0 || choice>=8)
+                return;
+            if (choice==7) {
+                page=1-page;
+                continue;
+            }
+            memset(view.get(),0,sizeof(*view));
+            pick(m_book.spells[page*7+choice],true,*view);
+        }
+    }
+
+    virtual void answer(const Window& e, WindowResult& r)
+    {
+        const bool box=unsigned(e.item-Box)<unsigned(Spells);
+        const int place=box ? e.item-Box : e.item-1;
+        hero* h = current();
+        if (!h) {
+            r.close=WindowCloseCancel;
+        } else if (e.action==WindowActionOpen) {
+            for (int i=0; i<Spells; ++i) {
+                setFrame(r,1+i,m_book.spells[i]);
+                setHint(r,1+i,akSpellTraits[m_book.spells[i]].m_name);
+            }
+            setText(r,Title,m_book.title);
+            setHint(r,Okay,m_book.confirm);
+            marks(r);
+        } else if (e.action==WindowActionRelease && e.item==Okay) {
+            r.close=WindowCloseAccept;
+        } else if (unsigned(place)>=unsigned(Spells)) {
+            return;
+        } else if (e.action==WindowActionRight) {
+            const int id=m_book.spells[place];
+            plainSpells(false);
+            std::string text=akSpellTraits[id].m_description[0];
+            const std::string suffix=help(*h,id);
+            if (!suffix.empty())
+                text+=" "+suffix;
+            showPopup(text.c_str());
+        } else if (e.action==WindowActionRelease) {
+            pick(m_book.spells[place],box,r);
+        }
+    }
+};
+
+bool studySpell(hero* who,bool battle)
+{
+    if (!who || !advancedClasses() || !handles(onHeroSheet) || !handles(onHeroCommand) ||
+        (battle && !gpCombatManager))
+        return false;
+    SpellWindow driver(*who,battle);
+    if (!driver.ready())
+        return false;
+    WindowState state;
+    state.player=who->playerOwner;
+    state.subject=who->id;
+    state.name=who->name;
+    if (haveWindow(WindowKindCommanderSpells))
+        showWindow(WindowKindCommanderSpells,state,&driver);
+    else
+        driver.choosePlain();
+    return true;
 }
 
-bool officerHostile(const army* a)
+// 37078 Ctrl and a click on the own commander in its turn.
+bool officerSpells(combatManager& b,int hex)
 {
+    if (!advancedClasses() || b.InPlacementPhase || hex<1 || hex>185 || !b.cell[hex].HasArmy())
+        return false;
+    army* a=b.cell[hex].get_army();
     OfficerBattle* f=identify(a);
-    return f && f->training.hostile;
+    if (!f || !f->owner || a->group!=b.currArmyGroup || a->index!=b.currArmyIndex ||
+        a->get_controlling_side()!=a->group)
+        return false;
+    const int id=f->owner->id, side=a->group, slot=a->index;
+    const MemoryActor actor=MemoryActor::forHero(id,f->owner->playerOwner);
+    if (!studySpell(f->owner,true))
+        return false;
+    if (!actor.current() || gpCombatManager!=&b || side!=b.currArmyGroup || slot!=b.currArmyIndex)
+        return true;
+    a=&b.Armies[side][slot];
+    f=identify(a);
+    if (f && f->owner==gpGame->GetHero(THeroID(id))) {
+        refresh(*f);
+        commanderSpellChange(*a,f->officer.spell);
+    }
+    return true;
+}
+
+bool officerIn(int side,Officer& officer)
+{
+    return active(s_force[side]) && officerState(side,officer);
+}
+
+bool officerState(int side,Officer& officer)
+{
+    if (!s_force[side].owner)
+        return false;
+    officer=s_force[side].officer;
+    return true;
+}
+
+// The commander who helps the First Aid Tent. The second ability of an Arcanist
+// does so even when the commander is dead (lines 6746 and 6974).
+bool tentOfficer(int side,Officer& officer)
+{
+    return officerState(side,officer) ||
+        (gpCombatManager && officerOf(gpCombatManager->Heroes[side],officer) && (officer.second&2));
+}
+
+// The commander on the field, dead or alive.
+army* officerStack(int side)
+{
+    const OfficerBattle& f=s_force[side];
+    return f.owner && f.stack && f.type==f.stack->armyType ? f.stack : NULL;
+}
+
+static void lead(OfficerBattle& f,army& a,bool on,const OfficerAuraResult& r)
+{
+    const int sign=on ? 1 : -1;
+    a.sMonInfo.attackSkill+=sign*r.strength;
+    a.sMonInfo.defenseSkill+=sign*r.strength;
+    a.sMonInfo.speed+=sign*r.speed;
+    f.led[a.index]=on;
+}
+
+void clearOfficerSlot(const army& a)
+{
+    if (unsigned(a.group)>=2 || unsigned(a.index)>=combatManager::MAX_COMBAT_ARMIES ||
+        !gpCombatManager || &a!=&gpCombatManager->Armies[a.group][a.index])
+        return;
+    OfficerBattle& f=s_force[a.group];
+    f.led[a.index]=false;
+    if (&a==f.stack)
+        f.stack=NULL;
+}
+
+// A move, a death or a forced displacement can affect either formation.
+// Reconcile both sides even if the engine has already selected the next stack.
+//
+//            . . x x x . .
+//             . x x x x . .        C the commander
+//            . x x C x x .         x the stacks within two hexes
+//             . x x x x . .
+//            . . x x x . .
+void officerAuras(combatManager& b,bool opening)
+{
+    if (!advancedClasses() || !handles(onOfficerAura) || b.IsQuickCombat() || b.InPlacementPhase)
+        return;
+    for (int i=0; i<2; ++i) {
+        OfficerBattle& f=s_force[i];
+        if (!f.owner || (!opening && !f.aura.active))
+            continue;
+        OfficerAura e={{0}};
+        OfficerAuraResult r={0};
+        refresh(f);
+        e.officer=f.officer;
+        e.helm=wornOnce(f.owner,TArtifact(149));
+        e.leading=!i;
+        e.first=opening;
+        if (!emit(e,r))
+            continue;
+        // The previous amount stays attached to every affected stack,
+        // including summons and machine slots beyond the Commander.
+        int j;
+        for (j=0; j<b.numArmies[i]; ++j)
+            if (f.led[j])
+                lead(f,b.Armies[i][j],false,f.aura);
+        if (f.aura.radius || r.radius)
+            b.UpdateGrid(0,1);
+        f.aura=r;
+        if (active(f) && r.active && r.radius) {
+            for (j=0; j<b.numArmies[i]; ++j) {
+                army& a=b.Armies[i][j];
+                if (a.numTroops<1 || a.sMonInfo.speed<1 || &a==f.stack || between(&a,f.stack)>r.radius)
+                    continue;
+                lead(f,a,true,r);
+                if (opening)
+                    b.SpellEffect(20,&a,100,false);
+            }
+            b.UpdateGrid(0,1);
+        }
+    }
 }
 
 bool officerCloseShot(const army* a)
 {
     OfficerBattle* f=identify(a);
-    return f && f->training.closeShot;
+    return f && f->closeShot;
 }
 
-bool officerFear(const army* enemy)
+// 11946 one more stack counts for the class.
+void officerCredit(int side)
 {
-    if (!enemy || unsigned(enemy->group)>1)
-        return false;
-    OfficerBattle& f=s_force[1-enemy->group];
-    return active(f) && f.training.fear && distance(enemy,f.stack)<=f.training.radius &&
-        SRandom(1,100)<=f.training.fear;
+    trainOfficer(side,false);
 }
 
-static bool strike(const OfficerBattle& f,const army* victim,bool shot,int previous,int amount,
-                   bool preview,OfficerStrikeResult& r)
+// 12575 no commander casts any more once the computer decides the battle.
+void officerTurn(combatManager& b)
 {
-    OfficerStrike e={{0}};
-    const army* source=f.stack;
-    e.officer=f.officer;
-    e.shooting=shot;
-    e.counter=gpCombatManager && (gpCombatManager->currArmyGroup!=source->group ||
-                                  gpCombatManager->currArmyIndex!=source->index);
-    e.speed=max(0,min(1000,int(source->sMonInfo.speed)));
-    e.hp=health(source);
-    e.capacity=source->sMonInfo.hitPoints;
-    e.damage=amount;
-    e.health=victim->sMonInfo.hitPoints;
-    e.targetHP=health(victim);
-    e.before=previous;
-    e.tier=victim->sMonInfo.level;
-    e.dragon=victim->Is(creatureDragon);
-    e.living=victim->Is(creatureAlive);
-    e.undead=victim->Is(creatureUndead);
-    e.adjacent=source->Is(creatureMultiHeaded);
-    e.kill=!e.targetHP && e.before>0;
-    e.other=victim->armyType>=174 && victim->armyType<=191;
-    e.distance=f.distance;
-    if (combatManager::ValidHex(f.lastHex) && combatManager::ValidHex(source->gridIndex))
-        e.distance=addLife(f.distance,combatManager::get_distance(f.lastHex,source->gridIndex));
-    for (int i=0; i<8; ++i)
-        e.rolls[i]=preview ? 99 : SRandom(0,99);
-    r.raised=-1;
-    return emit(e,r);
-}
-
-static int defend(OfficerBattle& f,const army* attacker,int damage,bool ranged,bool shared,bool simulated)
-{
-    OfficerDefense e={{0}};
-    OfficerDefenseResult r={damage};
-    e.officer=f.officer;
-    e.hp=health(f.stack);
-    e.capacity=f.stack->sMonInfo.hitPoints;
-    e.speed=max(0,min(1000,int(f.stack->sMonInfo.speed)));
-    e.tier=attacker->sMonInfo.level;
-    e.ranged=ranged;
-    e.surround=shared;
-    e.spent=f.survived;
-    e.damage=damage;
-    e.roll=simulated ? 99 : SRandom(0,99);
-    if (!emit(e,r))
-        return damage;
-    if (r.spent && !simulated) {
-        f.survived=true;
-        if (f.officer.path==8 && e.hp<e.capacity/4)
-            f.stack->residualDamage=e.capacity-e.capacity/4;
-    }
-    return r.damage;
-}
-
-int officerDamage(const army* attacker,const army* defender,int damage,bool ranged,bool simulated)
-{
-    if (!advancedClasses() || damage<=0 || !attacker || !defender || unsigned(defender->group)>1)
-        return damage;
-    OfficerBattle* source=identify(attacker);
-    if (source && attacker->group!=defender->group) {
-        OfficerStrikeResult r={0};
-        if (strike(*source,defender,ranged,health(defender),damage,simulated,r))
-            damage=addLife(damage,r.extra);
-        for (int i=0; i<source->training.attacks; ++i)
-            damage=addLife(damage,damage/(i+1));
-    }
-    StackEffect* a=slotEffect(attacker);
-    StackEffect* d=slotEffect(defender);
-    if (a && a->bloodlust) {
-        damage=addLife(damage,a->bloodlust);
-        if (!simulated)
-            a->bloodlust=0;
-    }
-    if (d && d->block) {
-        damage=max(0,damage-d->block);
-        if (!simulated)
-            d->block=0;
-    }
-    OfficerBattle& f=s_force[defender->group];
-    if (!active(f) || !damage)
-        return damage;
-    if (f.stack==defender)
-        return defend(f,attacker,damage,ranged,false,simulated);
-    if (f.officer.path==23 && distance(defender,f.stack)<=2 && !defender->Is(creatureSiegeWeapon)) {
-        int absorbed=min(damage,health(f.stack));
-        int loss=defend(f,attacker,absorbed,ranged,true,simulated);
-        if (!simulated && loss)
-            f.stack->Damage(loss);
-        damage-=absorbed;
-    }
-    return damage;
-}
-
-static void credit(OfficerBattle& f)
-{
-    if (f.credited>=4)
+    if (!advancedClasses() || s_silenced || !(b.IsQuickCombat() || b.autoCombatOn))
         return;
-    ++f.credited;
-    advanceOfficer(f.owner,localOfficer(f.owner) && gpCombatManager && !gpCombatManager->IsQuickCombat());
-}
-
-static void summonOfficerTroops(OfficerBattle& f,int unit,int count,int origin)
-{
-    combatManager& b=*gpCombatManager;
-    int side=f.stack->group;
-    if (count<=0 || !unitAvailable(unit) || b.numArmies[side]>=combatManager::MAX_COMBAT_ARMIES)
-        return;
-    int hex=summonPosition(b,origin,side,unit,4);
-    if (combatManager::ValidHex(hex))
-        b.AddArmy(ECombatSide(side),TCreatureType(unit),count,hex,creatureSummoned,0);
-}
-
-static void reward(hero* h,int resource,int amount)
-{
-    if (amount>0 && unsigned(h->playerOwner)<kNumPlayers) {
-        i32& stock=gpGame->player[h->playerOwner].resources[resource];
-        stock=stock>INT_MAX-amount ? INT_MAX : stock+amount;
-    }
-}
-
-void officerHit(army* source,army* target,bool ranged,int previousHp)
-{
-    OfficerBattle* officer=identify(source);
-    if (!officer || !target || target->group==source->group || previousHp<=0 ||
-        target->Is(creatureSiegeWeapon) || !gpCombatManager || unsigned(target->group)>1)
-        return;
-    OfficerBattle& f=*officer;
-    int damage=previousHp-health(target);
-    OfficerStrikeResult r={0};
-    if (damage<1 || !strike(f,target,ranged,previousHp,damage,false,r))
-        return;
-    if (r.kill)
-        credit(f);
-    f.gold=min(1000000,f.gold+r.gold);
-    f.experience=min(10000000,f.experience+r.experience);
-    f.owner->mana=short(min(32767,f.owner->mana+r.mana));
-    source->residualDamage=max(0,source->residualDamage-r.drain);
-    int i;
-    for (i=0; i<7; ++i)
-        reward(f.owner,i,r.goods[i]);
-    if (target->numTroops>0) {
-        TCreatureTypeTraits& t=target->sMonInfo;
-        if (r.charm && !target->Is(creatureImmuneToMindSpells))
-            target->SetSpellInfluence(eSpellHypnotize,2,eMasteryAdvanced,f.owner);
-        if (r.weaken) {
-            t.attackSkill=max(0,t.attackSkill-r.weaken);
-            t.defenseSkill=max(0,t.defenseSkill-r.weaken);
-        }
-        if (r.slow)
-            t.speed=max(1,t.speed-r.slow);
-    }
-    combatManager& b=*gpCombatManager;
-    int side=source->group,other=target->group;
-    if (r.attackerBonus)
-        for (i=0; i<b.numArmies[side]; ++i) {
+    s_silenced=true;
+    for (int side=0; side<2; ++side)
+        for (int i=0; i<b.numArmies[side]; ++i) {
             army& a=b.Armies[side][i];
-            if (a.numTroops<1 || a.Is(creatureSiegeWeapon))
-                continue;
-            a.sMonInfo.attackSkill+=4;
-            a.sMonInfo.defenseSkill+=4;
-            ++a.sMonInfo.speed;
+            if (a.armyType>=eCreatureCommanderAttacker && a.armyType<eCreatureCommanderAttacker+2*kNumTownTypes)
+                a.sMonInfo.m_numSpells=0;
         }
-    if (r.arrows || r.blast || r.surround) {
-        int candidates[combatManager::MAX_COMBAT_ARMIES+1];
-        int n=0;
-        for (i=0; i<b.numArmies[other]; ++i) {
-            army& a=b.Armies[other][i];
-            if (&a==target || a.numTroops<1 || a.Is(creatureSiegeWeapon))
-                continue;
-            if (r.surround && distance(&a,source)<=1) {
-                a.Damage(min(r.surround,health(&a)));
-                if (a.numTroops<1) {
-                    credit(f);
-                    continue;
-                }
-            }
-            if (r.blast && distance(&a,target)<=1 && (f.officer.path!=18 || a.Is(creatureAlive))) {
-                a.Damage(min(r.blast,health(&a)));
-                if (a.numTroops<1)
-                    credit(f);
-            }
-            if (a.numTroops>0)
-                candidates[n++]=i;
-        }
-        for (i=0; i<r.arrows && n; ++i) {
-            int pick=SRandom(0,n-1);
-            army& a=b.Armies[other][candidates[pick]];
-            candidates[pick]=candidates[--n];
-            a.Damage(min(damage,health(&a)));
-            if (a.numTroops<1)
-                credit(f);
-        }
-    }
-    if (r.skeletons)
-        summonOfficerTroops(f,eCreatureSkeleton,r.skeletons,source->gridIndex);
-    if (r.count)
-        summonOfficerTroops(f,r.raised,r.count,target->gridIndex);
 }
 
 // The spell calculations in spells.cpp also apply to other creature casts.
 // Scope the override to this cast so the next hero keeps the normal formula.
-static int s_spell=-1, s_quantity;
+static int s_spell=-1, s_quantity, s_castDepth;
 int officerQuantity(int spell,int raw)
 {
-    return spell==s_spell && s_quantity>0 ? s_quantity : raw;
+    return spell==s_spell && s_quantity>0 && CasterSide::depth()==s_castDepth ? s_quantity : raw;
+}
+
+void castOfficer(int spell,int hex,int quantity,int mastery)
+{
+    int oldSpell=s_spell,oldQuantity=s_quantity,oldDepth=s_castDepth;
+    s_castDepth=CasterSide::depth()+1;
+    s_spell=spell;
+    s_quantity=quantity;
+    gpCombatManager->CastSpell(SpellID(spell),hex,combatManager::eCasterCreature,-1,TSkillMastery(mastery),1);
+    s_spell=oldSpell;
+    s_quantity=oldQuantity;
+    s_castDepth=oldDepth;
+}
+
+// Advanced Classes 10434, also used by Cure. Work from the pre-cast
+// stack because the spell can already have changed its count or wounds.
+void nourish(army& a,int count,int lost,int amount)
+{
+    const int hp=a.sMonInfo.hitPoints;
+    if (hp<1 || amount<=0 || count<0 || count>a.origNumTroops || a.origNumTroops<1)
+        return;
+    const __int64 capacity=__int64(a.origNumTroops)*hp;
+    __int64 life=__int64(count)*hp-lost+amount;
+    if (life<=0)
+        return;
+    if (life>capacity)
+        life=capacity;
+    // Rounding up once leaves zero wounds for an exact multiple of HP.
+    a.numTroops=1+int((life-1)/hp);
+    a.residualDamage=int(__int64(a.numTroops)*hp-life);
 }
 
 bool officerCast(army& a,int hex,int id,int power)
 {
     OfficerBattle* source=identify(&a);
-    if (!source || !gpCombatManager || unsigned(id)>69)
+    if (!source || !gpCombatManager || unsigned(id)>69 || !handles(onOfficerSpell))
         return false;
     OfficerBattle& f=*source;
     combatManager& b=*gpCombatManager;
-    hero* h=f.owner;
-    int side=a.group,other=1-side;
-    army* target=combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL;
-    const BattleTrainingResult* field=fieldBonuses(h);
+    const int side=a.group;
+    army* target=combatManager::ValidHex(hex) && id<eSpellSummonFireElemental ? b.cell[hex].get_army() : NULL;
     OfficerSpell e={{0}};
+    OfficerSpellResult r={0};
+    refresh(f);
     e.officer=f.officer;
     e.casting=id;
-    e.hero=h->id;
-    e.level=h->Level;
-    e.sorcery=skillRank(h,eSecSkillSorcery);
-    e.points=field ? field->strength : 0;
-    e.critical=field ? field->spellCrit : 0;
-    e.criticalDamage=field ? field->spellCritDamage : 100;
-    e.tier=target ? target->sMonInfo.level : -1;
-    e.mana=h->mana;
-    e.power=power;
-    e.roll=SRandom(0,99);
-    OfficerSpellResult r={0};
+    e.scroll=f.owner->IsWieldingArtifact(TArtifact(143));
+    e.target=target!=NULL;
     if (!emit(e,r))
         return false;
-    int prior[combatManager::MAX_COMBAT_ARMIES+1]={0};
-    int i;
-    for (i=0; i<b.numArmies[other]; ++i)
-        prior[i]=b.Armies[other][i].numTroops;
-    h->mana=short(max(0,h->mana-r.mana));
-    int oldSpell=s_spell,oldQuantity=s_quantity;
-    s_spell=id;
-    s_quantity=r.quantity;
-    b.CastSpell(SpellID(id),id>=eSpellSummonFireElemental ? 0 : hex,
-        combatManager::eCasterCreature,-1,eMasteryAdvanced,r.power);
-    s_spell=oldSpell;
-    s_quantity=oldQuantity;
-    for (i=0; i<b.numArmies[other]; ++i)
-        if (prior[i]>0 && b.Armies[other][i].numTroops<=0 && !b.Armies[other][i].Is(creatureSiegeWeapon))
-            credit(f);
-    if (target && target->numTroops>0 && target->group==side) {
-        StackEffect* slot=slotEffect(target);
-        if (slot && r.block)
-            slot->block=r.block;
-        if (slot && r.bloodlust)
-            slot->bloodlust=r.bloodlust;
-        if (r.resurrect && target->numTroops<target->origNumTroops)
-            b.Resurrect(target,min(1000000,target->sMonInfo.hitPoints)*r.resurrect,false);
-        if (r.haste) {
-            target->CancelIndividualSpell(eSpellTailWind);
-            target->sMonInfo.speed+=r.haste;
+    if (target && r.haste)
+        target->sMonInfo.speed+=r.haste;
+    const int count=target ? target->numTroops : 0,lost=target ? target->residualDamage : 0;
+    const bool hurt=target && target->group==side && (count!=target->origNumTroops || lost);
+    // 11842 the spell table changes for as long as a commander casts.
+    TSpellTraits& table=g_spellTraitsImp[id];
+    const TSpellTraits saved=table;
+    if (r.scaled) {
+        for (int rank=1; rank<4; ++rank)
+            table.m_mastery_bonus[rank]=r.effect;
+        if (r.flat)
+            table.m_power_factor=0;
+    }
+    if (!officerCall(a,id)) {
+        OfficerInfluence cast(r.charge && target && target->group==side ? target : NULL,id);
+        b.CastSpell(SpellID(id),id>=eSpellSummonFireElemental ? 0 : hex,
+            combatManager::eCasterCreature,-1,eMasteryAdvanced,power);
+    }
+    table=saved;
+    // The script counts from the losses before the cast.
+    if (r.heal && hurt)
+        nourish(*target,count,lost,r.heal);
+    if (r.summonedHP) {
+        // 12076 the first new Air Elemental from the top left. The mark keeps
+        // it apart from the next one.
+        army* summoned=NULL;
+        for (int cell=0; cell<187 && !summoned; ++cell) {
+            army* x=b.cell[cell].HasArmy() ? b.cell[cell].get_army() : NULL;
+            if (x && x->armyType==eCreatureAirElemental && x->group==side && x->Is(creatureSummoned) &&
+                !x->get_spell_time(eSpellSummonAirElemental))
+                summoned=x;
+        }
+        if (summoned) {
+            TCreatureTypeTraits& t=summoned->sMonInfo;
+            summoned->numTroops=1;
+            t.hitPoints=summoned->origHitPoints=r.summonedHP;
+            t.damageLowBound=r.low;
+            t.damageHighBound=r.high;
+            t.speed=7;
+            summoned->SetSpellInfluence(eSpellSummonAirElemental,99,eMasteryExpert,NULL);
         }
     }
-    if (r.summonedHP)
-        for (i=0; i<b.numArmies[side]; ++i) {
-            army& summoned=b.Armies[side][i];
-            if (summoned.armyType!=eCreatureAirElemental || !summoned.Is(creatureSummoned))
-                continue;
-            TCreatureTypeTraits& t=summoned.sMonInfo;
-            t.hitPoints=summoned.origHitPoints=r.summonedHP;
-            t.damageLowBound=r.summonedDamage;
-            t.damageHighBound=r.summonedDamage*3/2;
-        }
     return true;
+}
+
+// 11810 the cast counts after the action.
+void officerLearns(int side)
+{
+    s_taught=side+1;
+}
+
+void officerTaught()
+{
+    const int side=s_taught-1;
+    s_taught=0;
+    if (side>=0)
+        officerCredit(side);
 }
 }

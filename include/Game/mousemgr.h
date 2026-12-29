@@ -42,6 +42,7 @@ public:
     void ShowPointer(bool force);
     void SetPointer(i32 new_frame, EPointerSet new_set);
     void MouseCoords(i32& x, i32& y);
+    void GetPointerState(i32& x, i32& y, i32& frame, EPointerSet& set);
     void Update(bool bForceIt);
     void CheckUpdate();
 

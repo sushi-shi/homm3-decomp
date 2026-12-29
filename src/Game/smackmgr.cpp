@@ -14,6 +14,8 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "era_menu_list.h"
+#include "era_display.h"
 #include "era_profile.h"
 #include "mousemgr.h"
 #include "prefs.h"
@@ -278,11 +280,18 @@ void VideoNextFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::NextBinkFrame();
     }
+    Era::lowerMenuList();
     insideNextFrame = 0;
 }
 
 void VideoDrawCurrentFrame()
 {
+    // Open draws a modal dialog before the window manager links it above
+    // the menu. A paused or absent video has no frame to repaint. Lifting
+    // the menu here would paint its notifications over the new dialog.
+    if (!VideoPlaying())
+        return;
+    Era::liftMenuList();
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         if (!SmackManager::g_playingSmackState.m_paused)
             SmackManager::DrawCurrentSmackFrame();
@@ -291,6 +300,7 @@ void VideoDrawCurrentFrame()
         if (!BinkManager::playingBINK.paused)
             BinkManager::DrawCurrentBinkFrame();
     }
+    Era::lowerMenuList();
 }
 
 void VideoPause()
@@ -425,8 +435,8 @@ void VideoDrawRects()
             HRESULT hr;
             DDSURFACEDESC ddsd;
 
-            pt.x = 0;
-            pt.y = 0;
+            pt.x = Era::fieldLeft();
+            pt.y = Era::fieldTop();
             ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
@@ -437,6 +447,12 @@ void VideoDrawRects()
             src.top = 0;
             src.right = bnk->Width;
             src.bottom = bnk->Height;
+            Bitmap16Bit* display = Era::battleDisplay();
+            if (display) {
+                gpWindowManager->screenBitmap->Draw(0, 0, src.right, src.bottom, display,
+                                                    Era::fieldLeft(), Era::fieldTop(), false);
+                OffsetRect(&src, Era::fieldLeft(), Era::fieldTop());
+            }
             hr = lpBackBuffer->Unlock(NULL);
             if (hr != 0)
                 return;
@@ -444,6 +460,11 @@ void VideoDrawRects()
             memset(&ddsd, 0, sizeof(ddsd));
             ddsd.dwSize = sizeof(ddsd);
             hr = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
+            // This path bypasses RobAppBlit. DirectDraw can supply another
+            // address or pitch after the movie frame is presented.
+            if (display && hr == DD_OK)
+                display->reference(ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+                                   static_cast<u16*>(ddsd.lpSurface));
         }
     }
     SmackManager::needsUpdate = BinkManager::needsUpdate = false;
@@ -915,6 +936,7 @@ void NextSmackerFrame()
         smk = SmackManager::g_playingSmackState.m_smack2;
     SmackManager::needsUpdate = smk && SmackManager::PlayingSmacker && !SmackWait(smk) && SmackManager::g_playingSmackState.m_advance;
     if (SmackManager::needsUpdate && !SmackManager::g_playingSmackState.m_paused) {
+        Era::liftMenuList();
         SmackDoFrame(smk);
         if (smk->FrameNum < smk->Frames - 1) {
             SmackNextFrame(smk);

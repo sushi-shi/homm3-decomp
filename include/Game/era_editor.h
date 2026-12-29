@@ -5,13 +5,24 @@ class hero;
 class town;
 struct type_point;
 namespace Era {
-struct EditDialogResult;
-bool edit(bool trainer,hero* selected,const type_point* pointer,int entry,int selection);
-bool applyEdit(hero* who,town* city,int slot,const EditDialogResult& change,bool ask,int player=-1);
-int selectedColor(const char* target);
-bool editTraining(hero* who,int slot,int value,bool ranks,bool assign);
+// A local development session has one human seat and no remote or hotseat peers.
+bool localDevelopment();
+void markDevelopmentEdit();
+void enterSolo();
+// A negative selection chooses the tile. Otherwise this is a roster entry.
+bool edit(hero* selected,const type_point* pointer,int entry,int selection);
+void forgetCheats();
+int cheatUses();
+// The cheat menu applies building bonuses. TrainerX suppresses them.
+void editBuilding(town& city,int id,bool build,bool applySpecialEffects);
+void editBuildings(town& city,bool build,bool applySpecialEffects);
+bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& changedRank);
 bool editOwner(hero* who,town* city,int player);
+// HE:O and HE:K, CA:O. The hero and the town on the same tile go their own ways.
+bool passHero(hero* who,int owner);
+bool passTown(town* city,int owner);
 bool exportState();
+void reportPath(char* path,int size);
 }
 
 #endif

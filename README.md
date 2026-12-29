@@ -1,20 +1,27 @@
-# ERA for Heroes of Might and Magic III Complete
+# ERA Rules for Heroes III Complete
 
-This downstream branch extends the English Complete 4.0
-[engine](https://github.com/sushi-shi/homm3-decomp/tree/e48a7435f15d09958cc254ea52c9ec4978f588ac)
-with a typed, single-player mod interface and a [Rust launcher](launcher).
+ERA and WoG gameplay with strict Luau on the English Complete 4.0
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/e48a7435f15d09958cc254ea52c9ec4978f588ac).
+Try [a fresh profile](launcher/PLAYING.md), [build from source](era/README.md)
+or [write a rule](era/AUTHORING.md). The [launcher](launcher/README.md)
+uses your installed game data. Each profile has its own save directory.
+Single player and local hot seat use the selected rules. Network games
+use Complete's rules.
 
-**Experimental.** The inventory records which code implements each script.
-The [offline replay](era/tests/reference/README.md) checks selected rules
-against the original ERM runtime's recorded results. The engine suite and
-[short gameplay runs](era/README.md#play-through-the-linux-launcher) cover more
-interactions. Full campaigns and combinations of mods remain unverified.
+The pack has **335 selectable features**, including towns, neutral armies,
+map generation, equipment, companions, hero careers and adventure sites.
+The [migration table](era/migration.tsv) maps each of the 255 earlier modules
+to its intent, required information, design review and implementation.
+The native engine owns legal actions, choices, AI, random draws, state and
+application. Content defines when rules apply. Pure Luau describes their
+outcomes. Start a new game with the matching executable, DLL and pack.
 
-All 286 ERM sources in ERA Project English 2.306 have entries in the
-[port inventory](era/ports.tsv). The [mod guide](era/README.md) explains
-the 252 selectable Luau modules, shared libraries and engine changes,
-including known differences. Use your own Complete installation and
-keep the modded saves separate.
+The [reference port](era/REFERENCE_PORT.md) records the earlier 255-module
+experiment with ERA Project English 2.306. Its
+[source mapping](era/ports.tsv), [plugin inventory](era/parity/plugins.tsv)
+and [comparisons](era/tests/oracle/README.md) describe that experiment.
+The new runtime deliberately breaks compatibility with those scripts,
+settings and saves. It does not execute ERM or load the release's plugins.
 
 ## Branches
 
@@ -27,7 +34,7 @@ source-complete-4.0
     |
     | merge
     v
-engine-complete-4.0 ----merge----> review/era-complete-4.0 (you are here)
+engine-complete-4.0 ----merge----> review/era-luau-rules (you are here)
     |
     | merge
     v
@@ -43,7 +50,7 @@ branch began; nothing is carried along it any more.
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
-| `review/era-complete-4.0` | Single-player ERA rules, game integration, launcher and tests with separate saves. |
+| `review/era-luau-rules` | Single-player and hot seat ERA rules, game integration, launcher and tests with separate saves. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
 | [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
@@ -80,7 +87,7 @@ The game build below produces the ERA executable. For a playable modded profile,
 A plain clone of the repository has the source branch, so name this one:
 
 ```sh
-git clone --branch review/era-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/era-luau-rules https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 ```
 

@@ -1,4 +1,5 @@
 --!strict
+--@option 764
 -- ERA Scripts 764. The source starts with 4000 fight value, before machine costs.
 local api = require("./api")
 local c = require("./ids").creature
@@ -28,16 +29,16 @@ local function roster(e: api.StartingArmy, r: api.StartingArmyResult)
     if r.machines[2] then r.budget -= 750 end
 end
 
-local function roll(limit: number, draw: number): number
+local function roll(limit: number): number
     local low = math.max(1, limit // 2)
-    return low + (math.max(0, limit - low) + 1) * draw // 32768
+    return low + api.draw(0, math.max(0, limit - low))
 end
 
 local function count(e: api.ArmyBudget, r: api.ArmyBudgetResult)
     if e.fight[0] <= 0 or e.fight[1] <= 0 or e.fight[2] <= 0 then return end
-    r.counts[2] = roll(e.budget * 3 // 5 // e.fight[2], e.third)
+    r.counts[2] = roll(e.budget * 3 // 5 // e.fight[2])
     local budget = math.max(0, e.budget - r.counts[2] * e.fight[2])
-    r.counts[1] = roll(budget * 4 // 5 // e.fight[1] - 1, e.second)
+    r.counts[1] = roll(budget * 4 // 5 // e.fight[1] - 1)
     r.counts[0] = math.max(1, (budget - r.counts[1] * e.fight[1]) // e.fight[0])
 end
 

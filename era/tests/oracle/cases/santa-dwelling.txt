@@ -1,0 +1,20 @@
+# The released ERA patches both of WoG's Santa Gremlin growth rules.
+map field
+place 17/95
+setup erm UN:S36/36/0/0/100
+
+case an owned Santa Gremlin dwelling on Tuesday
+answer no
+visit 17/95
+endturn
+click 17/95 +right
+
+# The first object on this field stands at (8,8). Give it excess stock,
+# so a skipped Monday reset would leave nine recruits instead of one.
+case an owned Santa Gremlin dwelling next Monday
+setup date 1 1 7
+setup erm DW8/8/0:M0/173/9
+answer no
+visit 17/95
+endturn
+click 17/95 +right

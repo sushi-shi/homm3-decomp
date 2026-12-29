@@ -1,0 +1,80 @@
+# The WoG options that change secondary skills, each skill at expert level.
+map field
+module wog_estates_i
+module wog_estates_ii
+module wog_learning_i
+module wog_learning_ii
+module wog_mysticism
+module wog_mysticism_ii
+module wog_navigation
+module wog_pathfinding
+module wog_scouting_i
+module wog_scouting_ii
+module wog_scholar
+module wog_eagle_eye_ii
+module wog_sorcery_ii
+module wog_luck
+module wog_resistance_i
+module wog_resistance_ii
+module wog_armorer
+module wog_artillery
+module wog_first_aid
+
+case estates
+setup erm HE0:S13/3
+endturn
+
+case estates and a new week
+setup erm HE0:S13/3
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+
+case mysticism
+setup erm HE0:S8/3
+setup erm HE0:F2/2/2/20
+setup erm HE0:I2
+endturn
+
+case learning
+setup erm HE0:S21/3
+experience 0 2000
+endturn
+
+case pathfinding
+setup erm HE0:S0/3
+endturn
+
+case scouting
+setup erm HE0:S3/3
+# The original entered the map before HE:S. Start both turns with the new radius visible.
+setup sight
+endturn
+
+case luck
+setup erm HE0:S9/3
+battle 0 60 2 20
+
+case armorer
+setup erm HE0:S23/3
+battle 0 60 2 20
+
+case resistance
+setup erm HE0:S26/3
+setup erm HE0:C0/0/0/400
+battle 0 60 134 6
+
+case artillery
+setup erm HE0:S20/3
+setup erm HE0:A1/4/13
+battle 0 60 2 20
+
+case first aid
+setup erm HE0:S27/3
+setup erm HE0:A1/6/15
+setup erm HE0:C0/0/0/150
+battle 0 60 2 20

@@ -1,0 +1,62 @@
+# The Difficulty Mod: neutral stacks, creature banks and the prizes for fighting them.
+# See difficulty-ai.txt about the options.
+map A Viking We Shall Go Allied.h3m
+preset wog
+# Growth without limits, Battle Commanders, a hero, abilities, spells and prizes.
+module difficulty_guards 21279479
+# The four presets at hard, and a little more attack and defense.
+module difficulty_neutrals 259
+setup erm FU(Set_Options_Presets):P3
+setup erm SN:W^Double_Growth_Rate^/1
+setup erm SN:W^Low_Level_Growth^/1
+setup erm SN:W^Neutral_Growth_10000^/1
+setup erm SN:W^Tougher_Karmic_Battles_on^/1
+setup erm SN:W^Random_Neutral_Hero^/1
+setup erm SN:W^Neutral_Stack_Weekly_Upgrade^/1
+setup erm SN:W^Battle_Commander^/1
+setup erm SN:W^Dif_Mod_Bank_Stack_Size^/1
+setup erm SN:W^Battle_Reward_Active^/1
+setup erm SN:W^Anzahl_Buffs^/1
+setup erm SN:W^Anzahl_Abilities^/1
+setup erm SN:W^Dif_Mod_Neutral_boost^/2
+# The window of the mod switches these on with its own (lines 2199 to 2230).
+setup erm UN:P57/1
+setup erm UN:P38/1
+setup erm UN:P72/1
+setup erm UN:P231/1
+setup erm UN:P232/1
+setup erm FU(Calc_Battle_Reward):P          # the chance of a reward, as its window counts it
+setup erm FU(difm_SaveOptionsToIni):P       # the mod reads them back when a game is loaded
+
+case map start
+answer 2
+
+case goblin stack
+setup erm HE108:C0/0/12/60
+visit 54/45
+
+# The buffs of the first round come after the tactics phase.
+case goblin stack after a tactics phase
+setup erm HE108:S19/3 C0/0/12/60
+visit 54/45
+
+case dwarf stack
+setup erm HE108:C0/0/12/60
+visit 54/16
+
+case a new week
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+
+case the options again, refused
+setup date 1 2 3
+button 10 +right
+answer no
+
+case the options again on the first day
+button 10 +right

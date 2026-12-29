@@ -1,0 +1,10 @@
+# Open the Help library with menu button 4. Search across titles and
+# numeric IDs, inspect the first result and clear the query. In Creatures,
+# combine levels 1 and 2, reset the catalogue and leave with F1.
+map towns
+released
+pictures windows
+
+case map start
+inown key:4
+inwindow key:F+ctrl key:7 300,125+hover 230,45 295,25 330,118 361,118 410,90 0,0+hover key:F1

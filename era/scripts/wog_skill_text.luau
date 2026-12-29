@@ -1,12 +1,21 @@
 --!strict
 --@setting 0
+--@number 3
+--@script 3
+--@option always 75=setting
+-- The options of ERA Scripts change these texts, so they come later.
 -- WoG 75. Zero uses the ordinary descriptions for changed skills.
 -- One selects the compact descriptions, including the unmodified skills.
 local api = require("./api")
 local data = require("./wog_text")
+local say = require("./text_wog_3").say
 local profile: {[string]:number?} = api.profile
-local labels = data.entries
 local estateRate=math.clamp(profile["wog_estates_ii"] or 100,0,100000)
+local estates = {Y25=estateRate, Y26=estateRate//2, Y27=estateRate//4}
+
+local function label(number: number): string
+    return say(175000+number,estates)
+end
 
 -- Each full entry has an optional title followed by the Basic, Advanced
 -- and Expert rows for one option, its companion and the combined version.
@@ -33,9 +42,14 @@ local function modify(skill: number, title: number, first: number?, full: number
     end
 end
 
+-- ERA Scripts' options 777 and 789 switch the second rules off before the
+-- texts are made (library, lines 108 and 134).
+local resistanceII = if profile.es_enhanced_resistance~=nil then nil else profile.wog_resistance_ii
+local sorceryII = if profile.es_critical_sorcery~=nil then nil else profile.wog_sorcery_ii
+
 modify(11,0,profile.wog_eagle_eye_i,1,167,profile.wog_eagle_eye_ii,4,170,7)
 modify(3,10,profile.wog_scouting_i,11,124,profile.wog_scouting_ii,14,127,17)
-modify(26,20,profile.wog_resistance_i,21,251,profile.wog_resistance_ii,24,-248,27)
+modify(26,20,profile.wog_resistance_i,21,251,resistanceII,24,-248,27)
 modify(21,30,profile.wog_learning_i,31,218,profile.wog_learning_ii,34,221,37)
 modify(19,40,profile.wog_tactics,41,-206)
 modify(20,44,profile.wog_artillery,45,212)
@@ -46,54 +60,47 @@ modify(8,60,profile.wog_mysticism,84,149,profile.wog_mysticism_ii,61,152,87)
 modify(5,64,profile.wog_navigation,65,137)
 modify(0,68,profile.wog_pathfinding,69,112)
 modify(18,72,profile.wog_scholar,73,200)
-modify(25,76,profile.wog_sorcery,90,242,profile.wog_sorcery_ii,77,-239,93)
+modify(25,76,profile.wog_sorcery,90,242,sorceryII,77,-239,93)
 modify(23,80,profile.wog_armorer,81,-230)
 
 local function skill(e: api.Description, r: api.DescriptionResult, short: boolean)
     local spec=skills[e.id]
     if not spec or e.rank<0 or e.rank>3 then return end
     if e.rank==0 then
-        if not short and spec.name>=0 then r.text=labels[spec.name] end
+        -- Warfare names its three skills last.
+        local named=profile.wog_warfare~=nil and (e.id==10 or e.id==20 or e.id==27)
+        if not short and spec.name>=0 and not named then r.text=label(spec.name) end
         return
     end
     local offset=e.rank-1
     if short then
-        r.text=labels[spec.short+offset]
-        for _,id in spec.more do r.text ..= labels[id+offset] end
+        r.text=label(spec.short+offset)
+        for _,id in spec.more do r.text ..= label(id+offset) end
     elseif spec.full>=0 then
-        r.text=labels[spec.full+offset]
-    else
-        return
+        r.text=label(spec.full+offset)
     end
     if e.id==3 and profile.wog_espionage~=nil then
-        r.text ..= labels[if short then 130 else 108]
-    elseif e.id==13 and profile.wog_estates_ii~=nil then
-        r.text=string.gsub(r.text,"%%Y2[567]",tostring(estateRate//2^(3-e.rank)))
+        r.text ..= label(if short then 130 else 108)
     end
 end
 
 local group = (if profile.wog_artifact_boost~=nil then 1 else 0)
             + (if profile.wog_enhanced_artifacts~=nil then 2 else 0)
-local limits={1000,500,250,100}
 
 local function description(e: api.Description,r: api.DescriptionResult,setting: number)
     if e.kind=="skill" and profile.advanced_classes==nil then
         skill(e,r,setting==1)
     elseif group>0 and e.kind=="artifactName" then
         local row=data.names[group][e.id]
-        if row then r.text=labels[row] end
+        -- Script 3, lines 854-910. Seers have already filled in their requests.
+        if row then
+            r.text=label(row)
+            r.afterQuests=true
+        end
     elseif group>0 and e.kind=="artifact" then
         local row=data.artifacts[group][e.id]
-        if row then r.text=labels[row] end
-        if group~=2 then
-            local extra=data.bonus[e.id]
-            if extra then r.text ..= extra end
-            if e.difficulty>0 and (e.id==65 or e.id==67) then
-                local limit=limits[e.difficulty]*(if e.id==65 then 100 else 1)
-                r.text ..= string.gsub(data.bonus[e.id*10],"@%a+@",tostring(limit))
-            end
-        end
-        if group~=1 and e.id>=66 and e.id<=68 then r.text ..= data.diplomacy end
+        if row then r.text=label(row) end
+        r.text ..= data.added(e.id,e.difficulty)
     end
 end
 

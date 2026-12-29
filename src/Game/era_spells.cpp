@@ -2,6 +2,7 @@
 #include "terrain.h"
 #include "includes.h"
 #include "game.h"
+#include "netgame.h"
 #include "global.h"
 #include "hero.h"
 #include "herospec.h"
@@ -13,191 +14,272 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_calendar.h"
+#include "era_gear.h"
 #include "era_arcana.h"
 #include "era_field_training.h"
-#include "era_mortality.h"
 #include "era_creatures.h"
+#include "era_career.h"
+#include "era_skills.h"
 #include "era_magic.h"
+#include "era_ranks.h"
+#include "era_damage.h"
+#include "era_strikes.h"
+#include "era_rounds.h"
+#include "era_landmarks.h"
+#include "soundmgr.h"
+#include "era_cells.h"
+#include "mapcell.h"
+#include "text.h"
+#include "army.h"
+#include "cmbtmgr.h"
 #include "expansion.h"
 #include "textresource.h"
 #include "bridge.h"
+#include "era_setup.h"
 #include "advmgr.h"
 #include "state.h"
+#include "era_options.h"
 #include <limits.h>
 
 #include <string.h>
 
 extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
+extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 namespace Era {
-void foundSpellbook(hero* who, const type_point& point, bool human)
+// 35 wog stores a rune at PO (the trigger square). The first 48 have
+// their own visit slots, also used as keys in older scenario saves.
+// Extended Object Limits reuses those slots for visits, never for PO.
+static int extraRuneKey(const NewmapCell* cell)
 {
-    if (!handles(onSpellLoot))
-        return;
-    if (!read(ScriptSeed,0))
-        store(ScriptSeed,0,Random(11,55));
-    SpellLoot e = {read(ScriptSeed,0), point.x, point.y, point.z, human,
-                   who->SSLevel[eSecSkillLuck], who->SSLevel[eSecSkillWisdom]};
-    int i;
-    for (i = 0; i < kNumSpells; ++i) {
-        e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
-        e.levels[i] = akSpellTraits[i].m_level;
-    }
-    for (i = 0; i < 11; ++i)
-        e.random[i] = roll16();
-    SpellLootResult r = {{0}};
-    if (!emit(e,r))
-        return;
-    for (i = 0; i < kNumSpells; ++i)
-        if (r.learn[i] && i != eSpellTitansLightningBolt)
-            who->AddSpell(i);
-    if (human && r.notice[0])
-        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    return MAX_OBELISKS_ON_MAP + int(cell - gpGame->worldMap.cell(0, 0, 0));
 }
 
-static bool rune(int id, bool human, RuneResult& r)
+int siteSpell(const NewmapCell* cell)
 {
-    if (!handles(onRune) || unsigned(id) >= sizeof(gpGame->obeliskPool))
-        return false;
-    int previous = read(RuneSpell,id);
-    Rune e = {previous ? 0 : roll16(), previous, human};
+    if (cell->type != OBELISK || unsigned(cell->extraInfo) >= sizeof(gpGame->obeliskPool))
+        return 0;
+    const int extra = read(RuneSpell, extraRuneKey(cell));
+    const int spell = extra ? extra : read(RuneSpell, cell->extraInfo);
+    return spell > 0 && spell < kNumAdventureSpells && !gpGame->m_spellDisabledInfo[spell] &&
+           !optionBan(spell) ? spell : 0;
+}
+
+void assignSiteSpells()
+{
+    const SiteScan scan(SiteStageSeed);
+    if (!scan.selected(OBELISK))
+        return;
+    MapSite e = {0};
+    e.stage = SiteStageSeed;
+    e.width = MAP_WIDTH;
+    e.levels = gpGame->GetNumMapLevels();
+    // 35 wog:29 uses WOG_CHECK_SPELL_BAN even with guild bans off.
     for (int i = 0; i < kNumAdventureSpells; ++i)
-        e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
-    if (!emit(e,r) || !r.spell || !e.allowed[r.spell])
-        return false;
-    store(RuneSpell,id,r.spell);
-    return true;
-}
-
-void prepareRunes()
-{
-    if (handles(onSpellLoot))
-        store(ScriptSeed,0,Random(11,55));
-    if (handles(onRune))
-        for (int i = 0; i < sizeof(gpGame->obeliskPool); ++i) {
-            RuneResult r = {0};
-            rune(i,false,r);
-        }
-}
-
-void runeHint(char* text, int id)
-{
-    if (!handles(onRune))
-        return;
-    int spell = read(RuneSpell,id);
-    if (spell > 0 && spell < kNumAdventureSpells && strlen(text)+strlen(akSpellTraits[spell].m_name) < 510) {
-        strcat(text," - ");
-        strcat(text,akSpellTraits[spell].m_name);
+        e.allowed[i] = !gpGame->m_spellDisabledInfo[i] && !optionBan(i);
+    // The !# instruction runs before RandomizeEvents numbers the obelisks
+    // in the same row order as UN:U. At this point extraInfo is unset.
+    int ordinal = 0;
+    type_point at(-1,0,0);
+    while (NewmapCell* cell = nextObject(OBELISK,-1,at)) {
+        e.object = cell->type;
+        e.subtype = cell->objectIndex;
+        e.x = at.x;
+        e.y = at.y;
+        e.z = at.z;
+        e.terrain = cell->GroundSet;
+        MapSiteResult r = {0};
+        int key = ordinal < MAX_OBELISKS_ON_MAP ? ordinal : extraRuneKey(cell);
+        if (scan.choose(e,r))
+            store(RuneSpell,key,r.spell);
+        ++ordinal;
     }
 }
 
-void obelisk(hero* who, int id, bool human)
-{
-    RuneResult r = {0};
-    if (!rune(id,human,r))
-        return;
-    if (r.mana && who->mana <= SHRT_MAX-r.mana)
-        who->mana += r.mana;
-    if (!r.cast)
-        return;
-    int mana = who->mana;
-    if (human) {
-        if (!gpAdvManager || gpGame->GetCurrHero() != who)
-            return;
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, r.spell, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return;
-        gpAdvManager->CastSpell(SpellID(r.spell));
-    } else if (!(who->flags & hero::HERO_FLAG_IN_BOAT)) {
-        if (r.spell == eSpellFlight)
-            who->Fly(who->get_spell_level(eSpellFlight));
-        if (r.spell == eSpellWaterWalk)
-            who->WalkOnWater(who->get_spell_level(eSpellWaterWalk));
-    }
-    who->mana = short(mana);
-}
+enum MagicPurpose { MagicCast, MagicBook, MagicMovement, MagicAutomatic };
+enum MagicAction { MagicNormal, MagicStop, MagicRecruit };
 
-bool adventureSummon(int spell)
-{
-    return handles(onAdventureSummon) && spell >= eSpellSummonFireElemental && spell <= eSpellSummonAirElemental;
-}
-
-static void prepareSummon(const hero& who, int spell, bool human, int terrain, AdventureSummon& e)
+static void creatureChoices(const hero& who, int spell, int terrain, AdventureMagic& e)
 {
     static const int schools[] = {eSecSkillSchoolOfFireMagic,eSecSkillSchoolOfEarthMagic,
         eSecSkillSchoolOfWaterMagic,eSecSkillSchoolOfAirMagic};
     static const int units[] = {eCreatureFireElemental,eCreatureEarthElemental,eCreatureWaterElemental,eCreatureAirElemental};
     e.spell = spell;
-    e.human = human;
     e.power = who.GetPrimarySkill(ePriSkillPower);
-    e.terrain = terrain;
+    const TSpecialTerrainType magic = TSpecialTerrainType(terrain);
+    e.cursed = magic == MAGIC_TERRAIN_CURSED_GROUND;
     e.mana = who.mana;
     e.used = read(SummonedWeek,who.id) == (gpGame->get_current_turn()-1)/7+1;
     for (int i = 0; i < 4; ++i) {
-        int id = eSpellSummonFireElemental + i;
+        const int id = eSpellSummonFireElemental + i;
+        e.units[i] = -1;
+        if (spell != -1 && spell != id)
+            continue;
         e.learned[i] = who.SpellIsAvailable(id);
         e.skills[i] = who.SSLevel[schools[i]];
-        int j;
-        for (j = 0; j < 4; ++j)
-            e.costs[4*i+j] = akSpellTraits[id].m_manaCost[j];
-        for (j = 0; j < 7; ++j)
-            if (who.heroArmy.armies[j] < 0 || who.heroArmy.armies[j] == units[i])
+        e.levels[i] = who.get_spell_level(SpellID(id), magic);
+        e.prices[i] = summonPrice(who, id, terrain);
+        int unit = units[i];
+        e.counts[i] = elemental(&who, id, e.power, e.levels[i], unit);
+        e.units[i] = unit;
+        for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j)
+            if (who.heroArmy.armies[j] < 0 || who.heroArmy.armies[j] == unit)
                 e.fits[i] = true;
     }
 }
 
-int bookCost(const hero& who, int spell, int cost, bool adventure, int terrain)
+bool spellVisible(const hero& who, int spell, bool adventure)
 {
-    if (!adventure || !adventureSummon(spell))
-        return cost;
-    AdventureSummon e = {0};
-    prepareSummon(who,spell,true,terrain,e);
-    AdventureSummonResult r = {-1};
-    return emit(e,r) ? r.cost : cost;
+    return unsigned(spell)<kNumSpells && who.SpellIsAvailable(spell) &&
+           (adventure || spellPermitted(&who,spell));
 }
 
-bool summon(hero* who, int spell, bool human)
+// Spellbook, quick casts and the pending order use the same live cost. The
+// underlying price includes both the caster's army and the opposing Pegasi.
+SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int terrain, bool adventure)
 {
-    if (spell != -1 ? !adventureSummon(spell) : !handles(onAdventureSummon))
-        return false;
-    AdventureSummon e = {0};
-    prepareSummon(*who,spell,human,who->get_location_special_terrain(),e);
-    AdventureSummonResult r = {-1};
-    if (!emit(e,r))
-        return false;
-    if (r.unit >= 0 && unitAvailable(r.unit) && !e.used && r.count && r.cost <= e.mana) {
-        for (int i = 0; i < 7; ++i)
-            if (who->heroArmy.armies[i] == r.unit && who->heroArmy.numTroops[i] > INT_MAX-r.count)
-                return true;
-        if (!who->heroArmy.Add(TCreatureType(r.unit),r.count,-1))
-            return true;
-        if (human)
-            who->UseSpell(r.cost);
-        else
-            who->mana -= r.cost;
-        store(SummonedWeek,who->id,(gpGame->get_current_turn()-1)/7+1);
+    SpellQuote quote={0};
+    if (unsigned(spell)>=kNumSpells)
+        return quote;
+    quote.available=spellVisible(who,spell,adventure);
+    const int cost=who.GetManaCost(SpellID(spell),enemy,TSpecialTerrainType(terrain));
+    quote.cost=cost;
+    quote.affordable=who.mana>=cost;
+    if (!adventure || !handles(onAdventureMagic))
+        return quote;
+    AdventureMagic e = {0};
+    e.purpose = MagicBook;
+    e.spell = spell;
+    e.human = unsigned(who.playerOwner) < kNumPlayers && gpGame->IsHuman(who.playerOwner);
+    e.mana = who.mana;
+    e.cursed = terrain == MAGIC_TERRAIN_CURSED_GROUND;
+    // The open book already has the hero's price adjustments.
+    if (spell >= eSpellSummonFireElemental && spell <= eSpellSummonAirElemental)
+        e.prices[spell - eSpellSummonFireElemental] = cost;
+    AdventureMagicResult r = {-1};
+    r.cost = cost;
+    if (emit(e,r)) {
+        quote.cost=r.cost;
+        quote.affordable=who.mana>=r.cost;
     }
+    return quote;
+}
+
+int travelCost(int spell, int maxMobility, int level, int ordinary, bool human)
+{
+    if (!handles(onAdventureMagic) || unsigned(spell) >= kNumSpells || unsigned(level) > 3)
+        return ordinary;
+    AdventureMagic e = {0};
+    e.purpose = MagicMovement;
+    e.spell = spell;
+    e.human = human;
+    e.maxMobility = maxMobility;
+    e.mastery = level;
+    e.effect = akSpellTraits[spell].m_mastery_bonus[level];
+    AdventureMagicResult r = {-1};
+    r.movement = ordinary;
+    return emit(e,r) ? r.movement : ordinary;
+}
+
+bool castAdventureSpell(hero* who, int spell, bool human)
+{
+    if (!who || !handles(onAdventureMagic) || unsigned(who->id) >= kNumHeroes ||
+        spell < -1 || spell >= kNumSpells)
+        return false;
+    AdventureMagic e = {0};
+    e.purpose = spell == -1 ? MagicAutomatic : MagicCast;
+    e.human = human;
+    // The mastery lookup omits Cursed Ground. WoG reads TR:G and
+    // rejects it for both the player and the end-of-turn AI cast.
+    const TAdventureObjectType ground = who->get_special_terrain();
+    const TSpecialTerrainType magic = ground == CURSED_GROUND ? MAGIC_TERRAIN_CURSED_GROUND :
+                                      NewmapCell::spellMasteryTerrain(ground);
+    creatureChoices(*who,spell,magic,e);
+    AdventureMagicResult r = {-1};
+    if (!emit(e,r) || r.action == MagicNormal)
+        return false;
     if (human && r.notice[0])
         NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    if (r.action != MagicRecruit || !unitAvailable(r.unit) || r.count <= 0 ||
+        r.cost < 0 || r.cost > who->mana || e.cursed || (r.weekly && e.used))
+        return true;
+    bool offered = false;
+    for (int i = 0; i < 4; ++i)
+        if (e.units[i] == r.unit && e.learned[i] && e.fits[i] && e.counts[i] == r.count)
+            offered = true;
+    if (!offered)
+        return true;
+    const TCreatureType unit = TCreatureType(r.unit);
+    const int before = who->heroArmy.get_creature_total(unit);
+    if (before < 0 || before > INT_MAX-r.count)
+        return true;
+    // Never open a replacement dialog for a failed summon. Add commits
+    // the whole stack, including its rank bookkeeping, or changes nothing.
+    if (!addStack(who->heroArmy, r.unit, r.count, -1))
+        return true;
+    who->mana = short(who->mana - r.cost);
+    if (r.weekly)
+        store(SummonedWeek,who->id,(gpGame->get_current_turn()-1)/7+1);
+    if (human)
+        launch_sample("SUMNELM.wav");
     return true;
 }
 
-void autoSummon(int owner)
+void automaticSpells(int owner)
 {
-    if (!handles(onAdventureSummon) || gpGame->IsHuman(owner))
+    if (!handles(onAdventureMagic) || gpGame->IsHuman(owner))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
         if (who->id == i && who->playerOwner == owner && who->get_location().is_valid())
-            summon(who,-1,false);
+            castAdventureSpell(who,-1,false);
     }
+}
+
+// Resolve the target and description types once per active spell sheet.
+// Hovering a stack still uses its live health and the current caster.
+static ScrollSpec s_scrolls[kNumSpells];
+static SpellCaption s_captions[kNumSpells];
+
+const SpellCaption& spellCaption(int spell)
+{
+    static const SpellCaption stock = {0};
+    return unsigned(spell) < kNumSpells ? s_captions[spell] : stock;
+}
+
+const ScrollSpec& scrollSpec(int spell)
+{
+    static const ScrollSpec empty = {0};
+    return unsigned(spell) < kNumSpells ? s_scrolls[spell] : empty;
 }
 
 static TSpellTraits* g_spells;
 static TSpreadsheetResource* g_spellText;
+static const char* g_rumours[RANDOM_TAVERN_RUMOUR_COUNT];
+static TSpreadsheetResource* g_rumourText;
+
+// Advanced Classes brings its own "randtvrn.txt".
+static void classRumours()
+{
+    g_rumourText = ResourceManager::ClassTable("randtvrn.txt");
+    if (!g_rumourText)
+        return;
+    memcpy(g_rumours, cRandomTavernText, sizeof(g_rumours));
+    for (int i = 0; i < RANDOM_TAVERN_RUMOUR_COUNT && i < g_rumourText->GetNumberOfRows(); ++i)
+        if (g_rumourText->GetNumberOfColumns(i))
+            cRandomTavernText[i] = g_rumourText->GetSpreadsheet(i, 0);
+}
 
 void restoreSpells()
 {
+    memset(s_scrolls,0,sizeof(s_scrolls));
+    memset(s_captions,0,sizeof(s_captions));
+    if (g_rumourText) {
+        memcpy(cRandomTavernText, g_rumours, sizeof(g_rumours));
+        delete g_rumourText;
+        g_rumourText = NULL;
+    }
     if (g_spells) {
         memcpy(g_spellTraitsImp, g_spells, sizeof(g_spellTraitsImp));
         delete[] g_spells;
@@ -209,18 +291,36 @@ void restoreSpells()
 
 void configureSpells()
 {
-    if (!handles(onSpell))
+    if (!plugins())
         return;
     g_spells = new TSpellTraits[kNumSpellsAndCreatureEffects];
     memcpy(g_spells, g_spellTraitsImp, sizeof(g_spellTraitsImp));
+    // The only number that WoG changes in "sptraits.txt".
+    g_spellTraitsImp[eSpellResurrection].m_townGetsItChance[eTownNecropolis] = 0;
+    if (!handles(onSpellDefinition))
+        return;
     if (reMagic())
         g_spellText = ResourceManager::EraScriptsSheet("opt726.txt");
+    else if (advancedClasses())
+        g_spellText = ResourceManager::ClassTable("sptraits.txt");
+    if (advancedClasses())
+        classRumours();
     for (int id = 0; id < kNumSpellsAndCreatureEffects; ++id) {
         TSpellTraits& t = g_spellTraitsImp[id];
-        Spell e = {id};
-        SpellResult r = {t.m_level, t.m_school};
+        const int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
+        const bool hasRow = g_spellText && row < g_spellText->GetNumberOfRows() &&
+                            g_spellText->GetNumberOfColumns(row) >= 33;
+        SpellDefinition e = {id};
+        e.flags = t.m_flags;
+        e.karma = t.m_karma;
+        if (t.m_name)
+            strncpy(e.name,t.m_name,sizeof(e.name)-1);
+        if (hasRow)
+            strncpy(e.sheetName,g_spellText->GetSpreadsheet(row,0),sizeof(e.sheetName)-1);
+        SpellDefinitionResult r = {t.m_level, t.m_school};
         r.power = t.m_power_factor;
         r.damage = (t.m_flags & SPELL_FLAG_DAMAGE) != 0;
+        r.adventure = (t.m_flags & SPELL_FLAG_ADVENTURE) != 0;
         int i;
         for (i = 0; i < 4; ++i) {
             r.cost[i] = t.m_manaCost[i];
@@ -236,6 +336,8 @@ void configureSpells()
         t.m_power_factor = r.power;
         if (r.damage) t.m_flags |= SPELL_FLAG_DAMAGE;
         else t.m_flags &= ~SPELL_FLAG_DAMAGE;
+        if (r.adventure) t.m_flags |= SPELL_FLAG_ADVENTURE;
+        else t.m_flags &= ~SPELL_FLAG_ADVENTURE;
         for (i = 0; i < 4; ++i) {
             t.m_manaCost[i] = r.cost[i];
             t.m_mastery_bonus[i] = r.effect[i];
@@ -243,9 +345,11 @@ void configureSpells()
         }
         for (i = 0; i < kNumTownTypes; ++i)
             t.m_townGetsItChance[i] = r.probability[i];
-        int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
-        if (r.text && g_spellText && row < g_spellText->GetNumberOfRows() &&
-            g_spellText->GetNumberOfColumns(row) >= 33) {
+        if (id < kNumSpells) {
+            s_scrolls[id] = r.scroll;
+            s_captions[id] = r.caption;
+        }
+        if (r.text && hasRow) {
             t.m_name = g_spellText->GetSpreadsheet(row, 0);
             t.m_abbreviated_name = g_spellText->GetSpreadsheet(row, 1);
             for (i = 0; i < 4; ++i)
@@ -254,68 +358,65 @@ void configureSpells()
     }
 }
 
-void setupHeroes()
+static bool mirrorTarget(const army& stack)
 {
-    if (!handles(onHeroSetup))
+    return stack.IsActive() && stack.armyType != eCreatureArrowTower &&
+           combatManager::ValidHex(stack.gridIndex);
+}
+
+bool reflectsSpell(const army* target, int spell, int side)
+{
+    return target && target->IsActive() && !target->Is(creatureDead) &&
+        target->get_owning_side() != side && spell != eSpellDispel;
+}
+
+// ES 726 rolls before Zealots can change the first hex. Human targeting
+// has already checked Magic Mirror. Only the AI needs this roll.
+void reflectMagic(combatManager& battle)
+{
+    const int side = battle.currControl;
+    const int spell = battle.giNextActionExtra;
+    if (!reMagic() || battle.giNextAction != COMBAT_ACTION_CAST_SPELL ||
+        unsigned(side) >= 2 || !combatManager::ValidHex(battle.giNextActionGridIndex) ||
+        battle.giNextActionGridIndex2 != combatManager::INVALID_HEX_INDEX ||
+        spell < eSpellFirstCombatSpell || spell >= kNumSpells ||
+        spell == eSpellSacrifice || spell == eSpellTeleport)
         return;
-    for (int id = 0; id < kNumHeroes; ++id) {
-        hero& h = gpGame->heroPool[id];
-        HeroSetup e = {id, h.hero_class};
-        HeroSetupResult r = {{0}};
-        r.mana = h.mana;
-        int i;
-        for (i = 0; i < 4; ++i)
-            r.primary[i] = h.GetPrimarySkill(i);
-        if (emit(e, r)) {
-            for (i = 0; i < 4; ++i)
-                if (r.primary[i] != h.GetPrimarySkill(i))
-                    h.SetPrimarySkill(i, r.primary[i]);
-            h.mana = short(r.mana);
-        }
-    }
+    const hero* caster = battle.Heroes[side];
+    if (!caster || gpGame->IsHuman(caster->playerOwner) ||
+        !SpellTargetsASingleArmy(spell, caster->get_spell_level(SpellID(spell), battle.m_magicTerrain)))
+        return;
+    const army* target = battle.cell[battle.giNextActionGridIndex].get_army();
+    if (!reflectsSpell(target, spell, side) || target->get_spell_time(eSpellBacklash) <= 0)
+        return;
+    const int mastery = target->get_spell_level(eSpellBacklash);
+    if (unsigned(mastery) > eMasteryExpert)
+        return;
+
+    // The script draws a slot from 0 to 20 and tries again for a dead
+    // stack or a tower. Stop when no stack on this side can be picked.
+    const int count = battle.numArmies[side];
+    int i;
+    for (i = 0; i < count; ++i)
+        if (mirrorTarget(battle.Armies[side][i]))
+            break;
+    if (i == count || Random(1, 100) > akSpellTraits[eSpellBacklash].m_mastery_bonus[mastery])
+        return;
+    do {
+        i = Random(0, combatManager::MAX_COMBAT_ARMIES);
+    } while (i >= count || !mirrorTarget(battle.Armies[side][i]));
+    battle.giNextActionGridIndex2 = battle.Armies[side][i].gridIndex;
 }
 
-int castQuantity(int spell, int power, int level, int ordinary)
-{
-    if (!handles(onCastEffect) || level < 0 || level > 3 || spell < 0 || spell >= kNumSpells)
-        return ordinary;
-    const TSpellTraits& t = akSpellTraits[spell];
-    CastEffect e = {spell, power, level, t.m_power_factor, t.m_mastery_bonus[level], 0, -1, 0};
-    CastEffectResult r = {ordinary, -1};
-    return emit(e, r) ? r.quantity : ordinary;
-}
+static Cast* g_cast;
 
-int elemental(const hero* who, int spell, int power, int level, int& creature)
+Cast::Cast(const hero* who, int spell, const CastCharge* charge)
+    : m_who(who), m_spell(spell), m_previous(g_cast)
 {
-    if (level < 0 || level > 3 || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
-        return 0;
-    const TSpellTraits& t = akSpellTraits[spell];
-    int count=summonCount(who,spell,creature);
-    if (count)
-        return count;
-    int base = t.m_mastery_bonus[level];
-    int ordinary = base * power;
-    if (!handles(onCastEffect))
-        return ordinary;
-    static const TCreatureType messengers[] = {eCreatureFireMessenger, eCreatureEarthMessenger,
-        eCreatureWaterMessenger, eCreatureAirMessenger};
-    static const TArtifact orbs[] = {eArtifactOrbOfTempestuousFire, eArtifactOrbOfSilt,
-        eArtifactOrbOfDrivingRain, eArtifactOrbOfTheFirmament};
-    int school = spell - eSpellSummonFireElemental;
-    int type = unitAvailable(messengers[school]) ? messengers[school] : creature;
-    CastEffect e = {spell, power, level, t.m_power_factor, base, who && who->IsWieldingArtifact(orbs[school]),
-                    type, akCreatureTypeTraits[type].hitPoints};
-    CastEffectResult r = {ordinary, creature};
-    if (!emit(e, r) || !unitAvailable(r.creature) || r.quantity <= 0)
-        return ordinary;
-    creature = r.creature;
-    return r.quantity;
-}
-
-static const Cast* g_cast;
-
-Cast::Cast(const hero* who, int spell) : m_who(who), m_spell(spell), m_previous(g_cast)
-{
+    if (charge)
+        m_charge = *charge;
+    else
+        m_charge.damage = 0;
     g_cast = this;
 }
 
@@ -334,101 +435,317 @@ const hero* Cast::source()
     return g_cast ? g_cast->m_who : NULL;
 }
 
-static bool specializes(const hero* who, int skill)
+void snapshotCast(CastContext& cast, const hero* caster, int spell, int power, int mastery)
 {
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
-    return a.m_type == eHeroAbilitySecondarySkill && a.m_subject == skill;
+    cast.spell = spell;
+    cast.hero = cast.spellSpecialty = cast.messenger = cast.elemental = cast.greater = -1;
+    cast.power = power;
+    cast.mastery = mastery;
+    const TSpellTraits& traits = akSpellTraits[spell];
+    cast.factor = traits.m_power_factor;
+    cast.tier = traits.m_level;
+    for (int i = 0; i < 4; ++i)
+        cast.effect[i] = traits.m_mastery_bonus[i];
+    if (!caster || unsigned(caster->id) >= kNumHeroes)
+        return;
+    cast.hero = caster->id;
+    cast.level = caster->Level;
+    cast.mana = caster->mana;
+    const THeroSpecificAbility& ability = akHeroSpecificAbilities[caster->id];
+    if (ability.m_type == eHeroAbilitySpell && unsigned(ability.m_subject) < kNumSpells)
+        cast.spellSpecialty = ability.m_subject;
+    for (int k = 0; k < 4; ++k)
+        cast.schools[k] = caster->SSLevel[eSecSkillSchoolOfFireMagic + k];
 }
 
-static const hero* g_suppressed;
-static int g_reduction;
+struct CastPacket {
+    BattleCast input;
+    BattleCastResult result, next;
+};
 
-static int suppression(const hero* who)
+CastDelivery::CastDelivery(CastStep step, const combatManager& battle)
+    : m_packet(new CastPacket), input(m_packet->input), result(m_packet->result)
 {
-    Suppression e = { who->SSLevel[eSecSkillEagleEye], specializes(who, eSecSkillEagleEye),
-        who->IsWieldingArtifact(eArtifactBirdOfPerception),
-        who->IsWieldingArtifact(eArtifactStoicWatchman),
-        who->IsWieldingArtifact(eArtifactEmblemOfCognizance) };
-    SuppressionResult r = {0};
-    return emit(e, r) ? r.power : 0;
+    memset(m_packet, 0, sizeof *m_packet);
+    input.step = step;
+    snapshotBattle(input.battle, battle);
+    input.hex = input.battle.hex;
+    snapshotStack(input.subject, NULL);
+    result.creature = -1;
 }
 
-// Only the effective mastery changes. Skill slots, levels, terrain overrides
-// and the hero's saved record stay intact across a quick combat or retreat.
-void suppressMagic(const hero* left, const hero* right)
+CastDelivery::~CastDelivery()
 {
-    g_suppressed = NULL;
-    if (left && right && handles(onSuppression)) {
-        int delta = suppression(left) - suppression(right);
-        g_suppressed = delta > 0 ? right : left;
-        g_reduction = delta > 0 ? delta : -delta;
+    delete m_packet;
+}
+
+static bool validCastReply(const BattleCast& e, const BattleCastResult& r)
+{
+    const int step = e.step;
+    if (step != CastPrepare && (r.effect || r.flashes))
+        return false;
+    if (step != CastPrepare && step != CastOffer && (r.charge || r.prompt[0]))
+        return false;
+    if (step != CastQuantity && step != CastSummon && (r.quantity || r.creature != -1))
+        return false;
+    if (step != CastObservation && (r.learn || r.lessonPower))
+        return false;
+    if (step != CastObservation && step != CastSummon && step != CastOffer && step != CastStart && r.notice[0])
+        return false;
+    if (step != CastSummon && r.locations)
+        return false;
+    const CastBonus& b = r.bonus;
+    if (step != CastBoost && (b.attack || b.defense || b.speed || b.morale || b.health || b.damage))
+        return false;
+    static const CastForce noForce = {0};
+    static const SpellGift noGift = {0};
+    if (step != CastVisible && memcmp(&r.gift, &noGift, sizeof noGift))
+        return false;
+    if (step != CastSetup && (r.opening || memcmp(&r.force, &noForce, sizeof noForce)))
+        return false;
+    if (step == CastSetup) {
+        const int school = r.force.weekSchool;
+        if (school & (school - 1))
+            return false;
+        if (r.opening && (e.cast.hero < 0 || r.opening < 10 ||
+            !(akSpellTraits[r.opening].m_flags & SPELL_FLAG_DURATION)))
+            return false;
     }
+    static const SpellPractice noPractice = {{{{0}}}};
+    static const CastChange noChange = {0};
+    static const CastFinish noFinish = {0};
+    if (step != CastStart && step != CastResolve && memcmp(&r.practice, &noPractice, sizeof noPractice))
+        return false;
+    if (step != CastStart && memcmp(&r.change, &noChange, sizeof noChange))
+        return false;
+    if (step != CastResolve && memcmp(&r.finish, &noFinish, sizeof noFinish))
+        return false;
+    if (step == CastOffer)
+        return (!r.prompt[0] ? !r.charge : !r.notice[0] && r.charge <= e.cast.mana);
+    if (step == CastStart)
+        return !r.change.mirror || e.cast.spell == eSpellBacklash;
+    if (step == CastResolve) {
+        if ((r.finish.arrow && !e.order.arrow) || (r.finish.recast && !e.order.spent))
+            return false;
+        for (int i = 0; i < 4; ++i) {
+            BattleCue cue = {{0}};
+            strcpy(cue.sound, r.finish.messages[i].sound);
+            if (!validCue(cue))
+                return false;
+        }
+    }
+    return true;
 }
 
-int schoolLevel(const hero* who, int level)
+bool CastDelivery::send(const Listener& who)
 {
-    if (g_suppressed == who)
-        return level > g_reduction ? level - g_reduction : 0;
-    return level;
+    BattleCastResult& next = m_packet->next;
+    next = result;
+    if (!emitOne(who, input, next))
+        return false;
+    if (!validCastReply(input, next)) {
+        rejectRequest(who, "invalid response for this casting stage");
+        return false;
+    }
+    result = next;
+    return true;
 }
 
-int manaArrow(const hero* caster, bool computer, bool visible)
+bool CastDelivery::collect()
 {
-    if (!caster || !handles(onManaArrow) || (!visible && !computer))
+    Listener who;
+    bool heard = false;
+    for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who))
+        if (send(who))
+            heard = true;
+    return heard;
+}
+
+bool validQuantity(int spell, int amount, int creature, bool summon)
+{
+    if (summon)
+        return amount > 0 && unitAvailable(creature);
+    if (creature != -1)
+        return false;
+    if (spell == eSpellQuicksand)
+        return amount <= COMBAT_GRID_CELLS;
+    if (spell == eSpellStoneWall)
+        return amount > 0 && amount <= 127;
+    return true;
+}
+
+static int spellQuantity(const combatManager* battle, const CastContext& cast, int ordinary, int* creature,
+                         const hero* summoner = 0)
+{
+    int amount = ordinary;
+    int type = creature ? *creature : -1;
+    if (!battle) {
+        BattleEstimate e = {{{0}}};
+        e.hit.step = SpellQuantity;
+        e.cast = cast;
+        if (summoner)
+            snapshotCastingHero(*summoner, -1, e.leader, e.order);
+        BattleEstimateResult r = {0};
+        r.quantity = amount;
+        r.creature = type;
+        if (!estimateBattle(e, r))
+            return ordinary;
+        amount = r.quantity;
+        type = r.creature;
+    } else {
+        CastDelivery call(CastQuantity, *battle);
+        call.input.cast = cast;
+        if (summoner) {
+            snapshotCastingHero(*summoner, summoner == battle->Heroes[1], call.input.leader, call.input.order);
+            call.input.order.boosted = castBoosted();
+        }
+        Listener who;
+        for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who)) {
+            BattleCastResult& r = call.result;
+            r.quantity = amount;
+            r.creature = type;
+            if (!call.send(who))
+                continue;
+            const bool changed = r.quantity != amount || r.creature != type;
+            if (changed && !validQuantity(cast.spell, r.quantity, r.creature, creature != NULL)) {
+                rejectRequest(who, "invalid spell quantity");
+                continue;
+            }
+            amount = r.quantity;
+            type = r.creature;
+        }
+    }
+    if (creature)
+        *creature = type;
+    return amount;
+}
+
+int Cast::quantity(const combatManager& battle, int power, int level, int ordinary, const int* counts) const
+{
+    if (!handles(onBattleCast) || unsigned(level) > eMasteryExpert || unsigned(m_spell) >= kNumSpells)
+        return ordinary;
+    CastContext cast = {0};
+    snapshotCast(cast, m_who, m_spell, power, level);
+    cast.terrain = boostedSpellSchools(battle.m_magicTerrain);
+    if (counts)
+        for (int i = 0; i < 4; ++i)
+            cast.effect[i] = counts[i];
+    return spellQuantity(&battle, cast, ordinary, NULL);
+}
+
+int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
+{
+    if (dragonCount())
+        return dragonCount();
+    if (unsigned(level) > eMasteryExpert || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
         return 0;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[caster->id];
-    const TSpellTraits& t = akSpellTraits[eSpellMagicBolt];
-    int rank = 0;
-    for (int i = eSecSkillSchoolOfFireMagic; i <= eSecSkillSchoolOfEarthMagic; ++i) {
-        int skill = schoolLevel(caster, caster->SSLevel[i]);
-        if (skill > rank)
-            rank = skill;
+    const int ordinary = akSpellTraits[spell].m_mastery_bonus[level] * power;
+    if (!handles(battle ? onBattleCast : onBattleEstimate))
+        return ordinary;
+    static const TCreatureType messengers[] = {eCreatureFireMessenger, eCreatureEarthMessenger,
+        eCreatureWaterMessenger, eCreatureAirMessenger};
+    static const TArtifact orbs[] = {eArtifactOrbOfTempestuousFire, eArtifactOrbOfSilt,
+        eArtifactOrbOfDrivingRain, eArtifactOrbOfTheFirmament};
+    const int school = spell - eSpellSummonFireElemental;
+    const int type = unitAvailable(messengers[school]) ? messengers[school] : creature;
+    if (!unitAvailable(type))
+        return ordinary;
+    CastContext cast = {0};
+    snapshotCast(cast, who, spell, power, level);
+    cast.orb = who && who->IsWieldingArtifact(orbs[school]);
+    cast.messenger = type;
+    cast.messengerHp = akCreatureTypeTraits[type].hitPoints;
+    if (battle)
+        cast.terrain = boostedSpellSchools(battle->m_magicTerrain);
+
+    // AC 27254 and 27670. An ordinary creature spell, including a failed
+    // commander summon, keeps its own count. On the map the hero always
+    // summons the basic kind unless ReMagic has chosen a messenger.
+    const hero* summoner = NULL;
+    if (advancedClasses() && who && unsigned(who->id) < kNumHeroes && unsigned(who->hero_class) < kNumHeroClasses &&
+        unitAvailable(creature) && (!battle || (battle->giNextAction == COMBAT_ACTION_CAST_SPELL &&
+        creature == get_elemental_type(SpellID(spell)) && (who == battle->Heroes[0] || who == battle->Heroes[1])))) {
+        static const TCreatureType greater[] = {eCreatureEnergyElemental, eCreatureMagmaElemental,
+            eCreatureIceElemental, eCreatureStormElemental};
+        summoner = who;
+        cast.elemental = creature;
+        cast.elementalHp = max(1, akCreatureTypeTraits[creature].hitPoints);
+        if (battle && unitAvailable(greater[school])) {
+            cast.greater = greater[school];
+            cast.greaterHp = max(1, akCreatureTypeTraits[cast.greater].hitPoints);
+        }
     }
-    int power = caster->GetPrimarySkill(ePriSkillPower);
-    ManaArrow e = { caster->mana, power, rank, power * t.m_power_factor + t.m_mastery_bonus[rank],
-        caster->Level, a.m_type == eHeroAbilitySpell && a.m_subject == eSpellMagicBolt };
-    ManaArrowResult r = {0};
-    if (!emit(e, r) || !r.damage)
-        return 0;
-    if (!computer) {
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, eSpellMagicBolt,
-                     -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return 0;
-    }
-    return r.damage;
+    return spellQuantity(battle, cast, ordinary, &creature, summoner);
 }
 
-int magicDamage(const hero* caster, const hero* target, int spell, int base,
-                int damage, bool* critical)
+// A single choice belongs to the player casting, even when the map turn
+// belongs to the other hero. A declined offer leaves the ordinary spell.
+CastCharge Cast::prepare(const combatManager& battle, int spell, int hex, int mastery)
 {
-    *critical = false;
-    damage = trainedMagic(caster,target,spell,damage,critical);
-    if (!handles(onMagicDamage) || damage <= 0)
-        return damage;
-    MagicDamage e = { spell, base, caster != NULL, target != NULL };
-    if (caster) {
-        e.sorcery = caster->SSLevel[eSecSkillSorcery];
-        e.sorcerer = specializes(caster, eSecSkillSorcery);
-        e.collar = caster->IsWieldingArtifact(eArtifactCollarOfConjuring);
-        e.ring = caster->IsWieldingArtifact(eArtifactRingOfConjuring);
-        e.cape = caster->IsWieldingArtifact(eArtifactCapeOfConjuring);
-        e.magi = caster->IsWieldingArtifact(eArtifactRingOfTheMagi);
-        if (criticalMagic())
-            e.roll = SRandom(0, 99);
+    CastCharge none = {0};
+    const int side = battle.currControl;
+    if (!handles(onBattleCast) || network() || unsigned(side) > 1 ||
+        unsigned(spell) >= kNumSpells || unsigned(mastery) > eMasteryExpert)
+        return none;
+    const hero* caster = battle.Heroes[side];
+    if (!caster || unsigned(caster->id) >= kNumHeroes)
+        return none;
+    const bool human = gpGame->IsHuman(battle.iPlayer[side]);
+    if (human && (battle.IsQuickCombat() || unsigned(caster->playerOwner) >= kNumPlayers ||
+        !(iMPNetProtocol == MP_HOTSEAT ? gpGame->IsHuman(caster->playerOwner)
+                                     : gpGame->IsLocalHuman(caster->playerOwner))))
+        return none;
+    Listener who;
+    for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who)) {
+        CastDelivery call(CastPrepare, battle);
+        BattleCast& e = call.input;
+        snapshotCast(e.cast, caster, spell, battle.iSideSpellPower[side], mastery);
+        e.cast.terrain = boostedSpellSchools(battle.m_magicTerrain);
+        e.hex = hex;
+        if (!call.send(who))
+            continue;
+        const BattleCastResult& r = call.result;
+        if ((r.effect != 0) != (r.flashes != 0) ||
+            (r.charge != 0) != (r.prompt[0] != 0) ||
+            (!r.charge && r.effect)) {
+            rejectRequest(who, "incomplete spell charge");
+            continue;
+        }
+        if (!r.charge)
+            continue;
+        if (human) {
+            NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, spell,
+                         -1, 0, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                return none;
+        }
+        if (!activeListener(who) || gpCombatManager != &battle || battle.currControl != side || battle.Heroes[side] != caster ||
+            caster->id != e.cast.hero || caster->mana != e.cast.mana)
+            return none;
+        CastCharge chosen = {r.charge, r.effect, r.flashes};
+        return chosen;
     }
-    if (target) {
-        e.resistance = target->SSLevel[eSecSkillMagicResistance];
-        e.resistant = specializes(target, eSecSkillMagicResistance);
-        e.garniture = target->IsWieldingArtifact(eArtifactGarnitureOfInterference);
-        e.surcoat = target->IsWieldingArtifact(eArtifactSurcoatOfCounterpoise);
-        e.boots = target->IsWieldingArtifact(eArtifactBootsOfPolarity);
-    }
-    e.rebornLevel = rebornLevel(caster, spell);
-    MagicDamageResult r = { damage };
-    if (!emit(e, r))
-        return damage;
-    *critical = r.critical != 0;
-    return r.damage;
+    return none;
 }
+
+// The accepted quote replaces the base before Sorcery, orbs, protection
+// and resistance. A reflected shot flashes over its actual recipient.
+bool Cast::chargeHit(const combatManager& battle, const hero* caster, int spell, const army& target, i32& damage)
+{
+    if (!active(spell) || !g_cast->m_charge.damage || !caster || caster != source() ||
+        unsigned(battle.currControl) >= 2 || battle.Heroes[battle.currControl] != caster)
+        return false;
+    const CastCharge chosen = g_cast->m_charge;
+    g_cast->m_charge.damage = 0;
+    if (damage >= chosen.damage)
+        return false;
+    damage = chosen.damage;
+    if (chosen.effect && !battle.IsQuickCombat() && combatManager::ValidHex(target.gridIndex)) {
+        combatManager& scene = const_cast<combatManager&>(battle);
+        for (int i = 0; i < chosen.flashes; ++i)
+            scene.SpellEffect(chosen.effect, const_cast<army*>(&target), 100, false);
+    }
+    return true;
+}
+
 }

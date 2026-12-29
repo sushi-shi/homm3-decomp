@@ -1,0 +1,11 @@
+# ChooseAttack installs its button in the shared bar. It has no action
+# during Tactics. The same Titan then gets the ranged and melee choices.
+map field
+module gem_fixes
+pictures windows
+setup erm HE0:S19/3 C0/0/41/6 C0/1/-1/0 C0/2/-1/0
+
+case the alternative attack button during and after Tactics
+intactics 30722
+inbattle 2020+right 2020 2020+right
+battle 0 42

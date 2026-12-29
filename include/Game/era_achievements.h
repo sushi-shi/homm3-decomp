@@ -2,6 +2,7 @@
 #define HOMM3_ERA_ACHIEVEMENTS_H
 
 struct type_point;
+class NewmapCell;
 class hero;
 class army;
 class combatManager;
@@ -12,18 +13,19 @@ enum Merit {
     Punisher, Inquisitor, Ruffian, Courier, Witcher, Defender, Invader, Slayer,
     MapScholar, MeritCount
 };
-bool achievements(hero* who);
+// The window of the button in the hero screen.
+void achievements(hero* who);
 int merit(const hero* who, Merit kind);
-void achieve(hero* who, Merit kind, bool announce, int gain = 1);
-int treasure(const hero* who, int gold);
-int extraResources(const hero* who, int type);
-void inspectMine(hero* who, int type, bool announce);
+void achieve(hero* who, Merit kind, bool announce, int gain = 1, int resource = 0, int amount = 0);
 void defeatedMonsters(hero* who, int unit, int count, bool announce);
-int primaryBeforeVisit(hero* who, int object);
-void siegeWon(hero* who, bool offense, bool announce);
+
 void battleMerits(combatManager& battle, const type_point& pos);
+void drawMerits(combatManager& battle);
+void raidersHurry(combatManager& battle);
+void meritNotes();
 void nextRound(combatManager& battle);
 void towerHit(army* target);
+void catapultChance();
 bool catapultBonus();
 bool fear(army* stack);
 }

@@ -14,6 +14,9 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_balance.h"
+#include "era_cells.h"
+#include "era_fate.h"
 #include "era_randomizer.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
@@ -30,7 +33,9 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
 void startingSkills(hero* who)
 {
-    if (!handles(onStartSkills) || who->id < 0 || who->id >= kNumHeroes)
+    if (who->id < 0 || who->id >= kNumHeroes || gbInCampaign ||
+        gpGame->heroExtraPool[who->id].bCustomSecondarySkills ||
+        gpGame->heroAllocInfo[who->id]==hero::HERO_AVAILABILITY_PRISON)
         return;
     const THeroSpecificAbility& specialty = akHeroSpecificAbilities[who->id];
     int type = specialty.m_type;
@@ -45,50 +50,72 @@ void startingSkills(hero* who)
         e.defense = t.defenseSkill;
         e.ranged = (t.attributes & creatureShootingArmy) != 0;
     }
-    e.first = Random(0, 8);
-    e.second = Random(0, 8);
-    e.branch = Random(0, 2);
-    e.auxiliary = Random(0, 1);
     StartSkillsResult r = { -1, -1 };
-    if (!emit(e, r) || r.first < 0 || r.second < 0)
+    if (!emit(e, r) || unsigned(r.first)>=kNumSecSkills || unsigned(r.second)>=kNumSecSkills)
         return;
+    if (gpGame->m_ssDisabled[r.first])
+        r.first=r.second;
+    if (gpGame->m_ssDisabled[r.first])
+        return;
+    if (gpGame->m_ssDisabled[r.second])
+        r.second=r.first;
     who->numSSs = 0;
     memset(who->SSOrder, 0, sizeof(who->SSOrder));
     memset(who->SSLevel, 0, sizeof(who->SSLevel));
-    who->GiveSS(r.first, 1);
-    who->GiveSS(r.second, 1);
-    if (r.book && !who->IsWieldingArtifact(eArtifactSpellbook))
+    // Only the same skill twice becomes Advanced. Two machine skills, which option 193 joins,
+    // stay at Basic.
+    const int level = r.first == r.second ? 2 : 1;
+    who->SetSS(r.first, level);
+    who->SetSS(r.second, level);
+    if (r.book && (r.first==eSecSkillMagicScholar || r.second==eSecSkillMagicScholar) &&
+            !who->IsWieldingArtifact(eArtifactSpellbook))
         who->GiveArtifact(eArtifactSpellbook, false, false);
 }
 
-void varyTown(town& site)
+// ES_771_Initialization runs while the scripts load: before the heroes of the map
+// rise to their levels and before the taverns show anybody.
+void randomSkills()
 {
-    if (!handles(onTownBan) || site.townType < 0 || site.townType >= kNumTownTypes)
+    if (!handles(onStartSkills))
+        return;
+    for (int i = 0; i < kNumHeroes; ++i) {
+        hero* who = gpGame->GetHero(THeroID(i));
+        if (who->id == i)
+            startingSkills(who);
+    }
+}
+
+static void varyTown(town& site)
+{
+    if (site.townType < 0 || site.townType >= kNumTownTypes || gbInCampaign)
+        return;
+    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
+    if (win.Type==eVCAccumulateCreature ||
+        ((win.Type==eVCUpgradeTown || win.Type==eVCBuildHolyGrailStruct ||
+          win.Type==eVCCaptureTown || win.Type==eVCTransportArtifact) &&
+         (win.TownX<0 || (win.TownX==site.mapX && win.TownY==site.mapY && win.TownZ==site.mapZ))))
         return;
     __int64 disabled = 0;
     int i;
     for (i = 0; i < MAX_BUILDING_TYPE; ++i)
         if (!site.is_legal_building(type_building_id(i)))
             disabled |= bitNumber[i];
-    for (i = 0; i < 3; ++i) {
-        TownBan e = { site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner),
-                      gpGame->sSetup.difficulty, site.townType, Random(0, 999), Random(0, 8) };
-        TownBanResult r = { -1 };
-        if (emit(e, r) && r.building >= 0 && r.building < MAX_BUILDING_TYPE)
-            disabled |= bitNumber[r.building];
-    }
-    site.set_legal_buildings(disabled);
+    TownBan e = { site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner),
+                  gpGame->sSetup.difficulty, site.townType };
+    TownBanResult r = { -1 };
+    if (emit(e, r) && unsigned(r.building)<MAX_BUILDING_TYPE &&
+            !(disabled & bitNumber[r.building]) && !site.HasBuilding(r.building,true))
+        site.set_legal_buildings(disabled | bitNumber[r.building]);
 }
 
 static void defend(mine& site)
 {
-    if (site.type < 0 || site.type >= NUM_RESOURCES || site.is_abandoned)
+    if (site.type < 0 || site.type >= NUM_RESOURCES || site.is_abandoned ||
+            site.playerOwner>=0 || site.m_guards.HasCreatures())
         return;
-    MineGuard e = { site.type, Random(0, 999), MAP_WIDTH, gpGame->GetNumMapLevels(), Random(0, 1) };
+    MineGuard e = { site.type, MAP_WIDTH, gpGame->GetNumMapLevels() };
     MineGuardResult r = { { -1, -1, -1 } };
     int i;
-    for (i = 0; i < 3; ++i)
-        e.draws[i] = Random(0, 32767);
     if (!emit(e, r))
         return;
     for (i = 0; i < 3; ++i)
@@ -101,115 +128,15 @@ static void defend(mine& site)
         }
 }
 
-// An equipment curse reserves one position in its class just as a
-// combination does. These reservations expire separately from the gear.
-int reservedSlots(const hero* who, int group)
-{
-    int locked = singleSlot() ? 0 : who->getLockedSlotCount(group);
-    if (handles(onHindrance)) {
-        for (int i = 0; i < 3; ++i) {
-            int id = who->id * 3 + i;
-            if (read(SealedSlot, id) == group + 1 &&
-                read(BannedUntil, id) >= gpGame->get_current_turn())
-                ++locked;
-        }
-    }
-    return locked;
-}
-
-static void seal(hero* who, int key)
-{
-    int choices[9], count = 0;
-    int i;
-    for (i = 0; i < 9; ++i)
-        if (reservedSlots(who, i) < aArtifactSlotMasks[i].count())
-            choices[count++] = i;
-    if (!count)
-        return;
-    int group = choices[Random(0, count - 1)];
-    int free = 0, occupied = -1;
-    for (i = 0; i < kNumArtifactSlots; ++i)
-        if (aArtifactSlotMasks[group][i]) {
-            if (who->get_artifact(TArtifactSlot(i)).type == eArtifactNone)
-                ++free;
-            else if (occupied < 0)
-                occupied = i;
-        }
-    if (free <= reservedSlots(who, group)) {
-        if (occupied < 0 || !who->add_to_backpack(who->get_artifact(TArtifactSlot(occupied)), -1))
-            return;
-        who->remove_artifact(TArtifactSlot(occupied));
-    }
-    store(SealedSlot, key, group + 1);
-}
-
+// Repeated restrictions follow the same renewal rules as all other curses.
 static void restrictHero(hero* who)
 {
-    for (int n = 0; n < 3; ++n) {
-        Hindrance e = { who->playerOwner >= 0 && who->belongs_to_human(),
-                        gpGame->sSetup.difficulty, Random(0, 999), Random(22, 60) };
-        HindranceResult r = {0};
-        int i;
-        for (i = 0; i < 5; ++i)
-            r.unavailable[i] = -1;
-        r.subtype = -1;
-        if (!emit(e, r) || !r.duration)
-            continue;
-        int key = 3 * who->id + n;
-        store(BannedUntil, key, gpGame->get_current_turn() + r.duration);
-        for (i = 0; i < 5; ++i)
-            store(BannedVisit, key * 5 + i, r.unavailable[i] + 1);
-        store(BannedSubtype, key, r.subtype + 1);
-        store(DrainMana, key, r.mana);
-        store(DrainGold, key, r.gold);
-        store(DrainMovement, key, r.movement);
-        if (r.lock)
-            seal(who, key);
-    }
-}
-
-bool barred(const hero* who, const NewmapCell* cell, bool visible)
-{
-    if (!handles(onHindrance) || !who)
-        return false;
-    for (int i = 0; i < 3; ++i) {
-        int key = 3 * who->id + i;
-        if (read(BannedUntil, key) < gpGame->get_current_turn())
-            continue;
-        int subtype = read(BannedSubtype, key) - 1;
-        if (subtype >= 0 && subtype != cell->objectIndex)
-            continue;
-        for (int j = 0; j < 5; ++j) {
-            int site = read(BannedVisit, key * 5 + j);
-            if (!site)
-                break;
-            if (site - 1 == cell->type) {
-                if (visible)
-                    NormalDialog("A curse prevents this hero from visiting this site.",
-                                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-void morning(hero* who)
-{
-    if (!handles(onHindrance) || who->playerOwner < 0 || gpGame->get_current_turn() <= 1)
+    if (gbInCampaign || (who->playerOwner<0 && gpGame->heroAllocInfo[who->id]!=hero::HERO_AVAILABILITY_FREE))
         return;
-    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
-    for (int i = 0; i < 3; ++i) {
-        int key = 3 * who->id + i;
-        if (read(BannedUntil, key) < gpGame->get_current_turn())
-            continue;
-        int mana = read(DrainMana, key);
-        int cost = read(DrainGold, key);
-        int move = read(DrainMovement, key);
-        if (mana > 0) who->mana = short(who->mana > mana ? who->mana - mana : 0);
-        if (cost > 0) gold = gold > cost ? gold - cost : 0;
-        if (move > 0) who->currMobility = who->currMobility > move ? who->currMobility - move : 0;
-    }
+    Hindrance e = { who->playerOwner >= 0 && who->belongs_to_human(), gpGame->sSetup.difficulty };
+    HindranceResult r = {0};
+    if (emit(e, r) && r.kind)
+        setFate(who, r.kind, r.value, r.days);
 }
 
 void restoreGrowth()
@@ -229,7 +156,7 @@ static void varyGrowth()
     for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
         if (!unitAvailable(i))
             continue;
-        VaryGrowth e = { i, creatureTable[i].growthRate, Random(0, 32767) };
+        VaryGrowth e = { i, creatureTable[i].growthRate };
         VaryGrowthResult r = { e.growth };
         if (emit(e, r)) {
             store(Variation, i, r.growth + 1);
@@ -248,24 +175,37 @@ static void varyGrowth()
     restoreGrowth();
 }
 
+// Three rounds of hindrances, then paired growth and optional mine guards.
 void varyMap()
 {
+    int i, pass;
+    unsigned id;
+    NewmapCell* cell;
+    if (handles(onHindrance))
+        for (pass = 0; pass < 3; ++pass)
+            for (i = 0; i < kNumHeroes; ++i) {
+                hero* who = gpGame->GetHero(THeroID(i));
+                if (who->id == i)
+                    restrictHero(who);
+            }
+    if (handles(onTownBan))
+        for (pass = 0; pass < 3; ++pass) {
+            type_point at(-1, 0, 0);
+            while ((cell = nextObject(TOWN, -1, at)) != NULL) {
+                id = cell->get_map_extraInfo();
+                if (id < gpGame->townPool.size())
+                    varyTown(gpGame->townPool[id]);
+            }
+        }
     if (handles(onVaryGrowth))
         varyGrowth();
-    if (handles(onStartSkills) || handles(onHindrance))
-        for (int i = 0; i < kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(THeroID(i));
-            if (who->id != i)
-                continue;
-            startingSkills(who);
-            if (handles(onHindrance))
-                restrictHero(who);
+    if (handles(onMineGuard)) {
+        type_point at(-1, 0, 0);
+        while ((cell = nextObject(MINE, -1, at)) != NULL) {
+            id = cell->get_map_extraInfo();
+            if (id < gpGame->minePool.size())
+                defend(gpGame->minePool[id]);
         }
-    if (handles(onTownBan))
-        for (int t = 0; t < gpGame->townPool.size(); ++t)
-            varyTown(gpGame->townPool[t]);
-    if (handles(onMineGuard))
-        for (int m = 0; m < gpGame->minePool.size(); ++m)
-            defend(gpGame->minePool[m]);
+    }
 }
 }

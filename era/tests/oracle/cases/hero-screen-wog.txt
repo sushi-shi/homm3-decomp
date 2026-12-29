@@ -1,0 +1,217 @@
+# Clicks on the parts of the hero screen with the options of the WoG preset.
+# A part is a number of THeroScreenWindow in include/Game.
+map field
+preset wog
+
+case the portrait and the values, right button
+heroscreen 0 45+right 50+right 51+right 52+right 53+right 116+right 117+right 118+right 119+right 120+right 141+right 126+right
+
+case the values, left button
+heroscreen 0 50 51 52 53 116 117 118 119 120
+
+case the portrait, left button
+heroscreen 0 45
+
+case the quest log, left button
+heroscreen 0 128
+
+case the crest, left button
+heroscreen 0 141
+
+case the crest with Shift
+heroscreen 0 141+shift
+
+case the primary skills with Shift
+heroscreen 0 50+shift 51+shift 52+shift 53+shift
+
+case the first secondary skills, right button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S0/1
+setup erm HE0:S1/2
+setup erm HE0:S2/3
+setup erm HE0:S3/1
+setup erm HE0:S4/2
+setup erm HE0:S5/3
+setup erm HE0:S6/1
+setup erm HE0:S7/2
+heroscreen 0 79+right 80+right 81+right 82+right 83+right 84+right 85+right 86+right
+
+case the first secondary skills, left button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S0/1
+setup erm HE0:S1/2
+setup erm HE0:S2/3
+setup erm HE0:S3/1
+setup erm HE0:S4/2
+setup erm HE0:S5/3
+setup erm HE0:S6/1
+setup erm HE0:S7/2
+heroscreen 0 79 80 81 82 83 84 85 86
+
+case the first secondary skills with Ctrl
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S0/1
+setup erm HE0:S1/2
+setup erm HE0:S2/3
+setup erm HE0:S3/1
+setup erm HE0:S4/2
+setup erm HE0:S5/3
+setup erm HE0:S6/1
+setup erm HE0:S7/2
+heroscreen 0 79+ctrl 80+ctrl 81+ctrl 82+ctrl 83+ctrl 84+ctrl 85+ctrl 86+ctrl
+
+case the names of the first secondary skills, left button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S0/1
+setup erm HE0:S1/2
+setup erm HE0:S2/3
+setup erm HE0:S3/1
+setup erm HE0:S4/2
+setup erm HE0:S5/3
+setup erm HE0:S6/1
+setup erm HE0:S7/2
+heroscreen 0 87 88 89 90 91 92 93 94
+
+case the second secondary skills, right button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S8/3
+setup erm HE0:S9/1
+setup erm HE0:S10/2
+setup erm HE0:S11/3
+setup erm HE0:S12/1
+setup erm HE0:S13/2
+setup erm HE0:S14/3
+setup erm HE0:S15/1
+heroscreen 0 79+right 80+right 81+right 82+right 83+right 84+right 85+right 86+right
+
+case the second secondary skills, left button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S8/3
+setup erm HE0:S9/1
+setup erm HE0:S10/2
+setup erm HE0:S11/3
+setup erm HE0:S12/1
+setup erm HE0:S13/2
+setup erm HE0:S14/3
+setup erm HE0:S15/1
+heroscreen 0 79 80 81 82 83 84 85 86
+
+case the third secondary skills, right button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S16/2
+setup erm HE0:S17/3
+setup erm HE0:S18/1
+setup erm HE0:S19/2
+setup erm HE0:S20/3
+setup erm HE0:S21/1
+setup erm HE0:S22/2
+setup erm HE0:S23/3
+heroscreen 0 79+right 80+right 81+right 82+right 83+right 84+right 85+right 86+right
+
+case the third secondary skills, left button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S16/2
+setup erm HE0:S17/3
+setup erm HE0:S18/1
+setup erm HE0:S19/2
+setup erm HE0:S20/3
+setup erm HE0:S21/1
+setup erm HE0:S22/2
+setup erm HE0:S23/3
+heroscreen 0 79 80 81 82 83 84 85 86
+
+case the last secondary skills, right button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S24/1
+setup erm HE0:S25/2
+setup erm HE0:S26/3
+setup erm HE0:S27/1
+heroscreen 0 79+right 80+right 81+right 82+right
+
+case the last secondary skills, left button
+setup erm HE0:S0/0S1/0S2/0S3/0S4/0S5/0S6/0S7/0S8/0S9/0S10/0S11/0S12/0S13/0S14/0S15/0S16/0S17/0S18/0S19/0S20/0S21/0S22/0S23/0S24/0S25/0S26/0S27/0
+setup erm HE0:S24/1
+setup erm HE0:S25/2
+setup erm HE0:S26/3
+setup erm HE0:S27/1
+heroscreen 0 79 80 81 82
+
+case the armies, right button
+setup erm HE0:C0/0/0/20
+setup erm HE0:C0/1/12/5
+setup erm HE0:C0/2/139/30
+heroscreen 0 68+right 69+right 70+right
+
+case the armies with Ctrl
+setup erm HE0:C0/0/0/20
+setup erm HE0:C0/1/12/5
+setup erm HE0:C0/2/139/30
+heroscreen 0 68+ctrl 69+ctrl 70+ctrl
+
+# With all three extra machines in the backpack, only the permanent
+# Catapult opens a dialog here. Equip them in the following case.
+case the war machines, right button
+expect-say dialog 4 1
+setup erm HE0:A4
+setup erm HE0:A5
+setup erm HE0:A6
+heroscreen 0 15+right 16+right 17+right 18+right
+
+case four equipped war machines, right button
+expect-say dialog 4 4
+setup erm HE0:A1/4/13
+setup erm HE0:A1/5/14
+setup erm HE0:A1/6/15
+heroscreen 0 15+right 16+right 17+right 18+right
+
+case the war machines with Ctrl
+setup erm HE0:A1/4/13
+setup erm HE0:A1/5/14
+setup erm HE0:A1/6/15
+heroscreen 0 15+ctrl 16+ctrl 17+ctrl 18+ctrl
+
+# Slots 0 through 7 lie under widgets 2 through 9. HE:A without a
+# position fills the backpack, exercised separately below.
+case the artifacts, right button
+expect-say dialog 4 8
+setup erm HE0:A1/19/0
+setup erm HE0:A1/58/1
+setup erm HE0:A1/33/2
+setup erm HE0:A1/7/3
+setup erm HE0:A1/13/4
+setup erm HE0:A1/25/5
+setup erm HE0:A1/37/6
+setup erm HE0:A1/69/7
+heroscreen 0 2+right 3+right 4+right 5+right 6+right 7+right 8+right 9+right
+
+case the artifacts with Ctrl
+setup erm HE0:A1/19/0
+setup erm HE0:A1/58/1
+setup erm HE0:A1/33/2
+setup erm HE0:A1/7/3
+setup erm HE0:A1/13/4
+setup erm HE0:A1/25/5
+setup erm HE0:A1/37/6
+setup erm HE0:A1/69/7
+heroscreen 0 2+ctrl 3+ctrl 4+ctrl 5+ctrl
+
+case the backpack, right button
+expect-say dialog 4 2
+setup erm HE0:A7
+setup erm HE0:A13
+setup erm HE0:A8
+setup erm HE0:A14
+heroscreen 0 40+right 41+right
+
+case the backpack with Ctrl
+setup erm HE0:A7
+setup erm HE0:A13
+setup erm HE0:A8
+setup erm HE0:A14
+heroscreen 0 40+ctrl 41+ctrl
+
+case the spell book, right button
+expect-say dialog 4 1
+setup erm HE0:A1/0/17
+setup erm HE0:M15/1
+heroscreen 0 19+right

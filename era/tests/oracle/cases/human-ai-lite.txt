@@ -1,0 +1,27 @@
+# On a custom map the ordinary equipment passes are disabled. HeroHiring
+# still passes on the retiring hero's items at line 67. The tavern offers
+# keep theirs at line 75.
+map field
+module human_ai
+module ai_artifacts
+module ai_behavior
+module ai_handicaps
+module ai_hiring 1
+module ai_troops
+setup erm SN:W^huAI_hireMoreHeroes^/1
+
+case keep the retiring hero's axe and leave the tavern shield alone
+setup date 1 1 5
+setup erm HE49:P48/14/0/2
+setup erm HE49:O1
+setup erm HE49:P48/14/0/1
+setup erm HE48:F30/30/30/30
+setup erm HE49:F20/20/20/20 A7
+setup erm HE62:A13
+endturn
+expect player.1.heroes 1
+expect hero.49.owner -1
+expect hero.48.worn.3 7/-1
+expect hero.48.worn.4 -1/-1
+expect player.1.tavern.0 62
+expect hero.62.pack.0 13/-1

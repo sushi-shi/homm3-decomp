@@ -1,0 +1,69 @@
+{
+  "careers": {
+    "description": "Choose a career once your learned skills qualify. A Badge of Courage can satisfy a missing point. Losing it can suspend the bonus.",
+    "bindings": [{
+      "rule": "career",
+      "owner": "hero",
+      "state": ["unchosen", "warrior", "mage", "adventurer", "battlemage", "hunter", "druid"],
+      "at": [
+        {
+          "on": "training",
+          "choices": {"warrior": "Warrior", "mage": "Mage", "adventurer": "Adventurer",
+                      "battlemage": "Battle Mage", "hunter": "Hunter", "druid": "Druid"},
+          "allow": {"save": true}
+        },
+        {"on": "mastery", "allow": {"floor": true}}
+      ]
+    }]
+  },
+  "damned_armor": {
+    "description": "Earn a point in each primary skill for every fifth level gained wearing Armor of the Damned.",
+    "bindings": [{
+      "rule": "progression.suit",
+      "at": [{"on": "gain", "track": "level", "worn": "armorOfTheDamned",
+              "allow": {"advance": ["attack", "defense", "power", "knowledge"]}}]
+    }]
+  },
+  "self_education": {
+    "description": "At dusk, spend hundreds of spare movement for experience. Learning and town schools both contribute. Ends at the map level limit or when the last opponent leaves.",
+    "bindings": [{
+      "rule": "payday.learning",
+      "at": [{"on": "closeHero", "allow": {"pool": ["movement"], "advance": ["experience"]}}]
+    }]
+  },
+  "stewards": {
+    "description": "Each Estates rank adds 5% of the kingdom's recurring gold income at dawn. A specialist receives one extra rank.",
+    "bindings": [{
+      "rule": "payday.steward",
+      "at": [{"on": "service", "skill": "estates", "allow": {"resource": ["gold"]}}]
+    }]
+  },
+  "scouts": {
+    "description": "Scouts recruit Rogues each morning after day one. A Speculum or Spyglass increases the number. Ctrl-click Scouting or click the experience icon to toggle recruitment for this hero.",
+    "bindings": [{
+      "rule": "payday.scouts", "owner": "hero", "state": "boolean",
+      "at": [
+        {"on": "training", "skill": "scouting", "controller": "human", "label": "Toggle Rogue recruitment", "allow": {"save": true}},
+        {"on": "service", "skill": "scouting", "allow": {"recruit": ["rogue"]}}
+      ]
+    }]
+  },
+  "leadership": {
+    "description": "At the start of each new week, Leadership attracts reinforcements for each living kind in the army. Each rank adds 2%, rounded down.",
+    "bindings": [{
+      "rule": "payday.leadership",
+      "at": [{"on": "service", "skill": "leadership", "living": true, "allow": {"recruit": "party"}}]
+    }]
+  },
+  "weekly_dividend": {
+    "description": "An Emblem of Cognizance pays 15 gold per permanent soldier each week, capped at 10,000 gold.",
+    "bindings": [{
+      "rule": "payday.emblem",
+      "at": [{"on": "service", "worn": "emblemOfCognizance", "allow": {"resource": ["gold"]}}]
+    }]
+  },
+  "veteran_students": {
+    "description": "A Learning Stone gives 100 more experience per hero level above one before the Learning skill multiplier.",
+    "bindings": [{"rule": "values.lesson", "at": [{"on": "experience", "object": "learningStone", "allow": {"add": true}}]}]
+  }
+}

@@ -1,5 +1,7 @@
 #ifndef HOMM3_ERA_CAVE_H
 #define HOMM3_ERA_CAVE_H
+#include <string>
+#include <vector>
 class hero;
 class army;
 class combatManager;
@@ -11,15 +13,13 @@ struct VisitResult;
 void caveOffers(Visit& e);
 void caveJournal(Visit& e, VisitResult& r);
 bool caveJob(hero* who, const Visit& e, const VisitResult& r);
-struct CaveSale;
-struct CaveSaleResult;
-bool caveOffer(hero* who, const NewmapCell* cell, const type_point& point,
-               CaveSale& offer, CaveSaleResult& result);
-void caveSale(hero* who, const NewmapCell* cell, const type_point& point, bool human);
-void caveMorning(int owner);
-void caveRound(combatManager& battle);
-void caveStrike(army* attacker, army* defender);
-void caveSpell(combatManager& battle, int spell, int hex);
-void cavePoison(combatManager& battle, int hex);
+int heroNotes(int id, std::vector<std::string>& lines);
+void caveTrail(hero* who, const type_point& point);
+struct Turn;
+struct TurnResult;
+void snapshotContracts(Turn& e);
+bool settleContract(const Turn& e, const TurnResult& r);
+struct BattleStudy;
+void describeStudies(const hero& who, BattleStudy& facts);
 }
 #endif

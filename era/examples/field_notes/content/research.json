@@ -1,0 +1,16 @@
+{
+  "field_notes": {
+    "description": "With Wisdom, earn practice for casting in battle or spend 10 mana and 100 movement to study. Five points earn one permanent Knowledge.",
+    "bindings": [{
+      "rule": "notebook",
+      "owner": "hero",
+      "state": "boolean",
+      "at": [
+        {"on": "castOrder", "skill": "wisdom", "allow": {"advance": ["practice"]}},
+        {"on": "training", "skill": "wisdom", "label": "Study the field notes",
+         "allow": {"pool": ["mana", "movement"], "advance": ["practice"]}},
+        {"on": "gain", "track": "practice", "allow": {"save": true, "advance": ["knowledge"]}}
+      ]
+    }]
+  }
+}

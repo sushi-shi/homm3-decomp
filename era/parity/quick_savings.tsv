@@ -1,0 +1,10 @@
+script	line	trigger	status	port	note
+era - quick savings.erm	0	(script)	none		comments only
+era - quick savings.erm	12	FU(eqs_SoundControl)&999	fixed	src/Game/remote.cpp QuietMsg	the message now appears in the chat lines without a sound, it was a line of the status bar
+era - quick savings.erm	29	FU(eqs_QuietMessage)&999	fixed	quick_savings.luau, src/Game/remote.cpp QuietMsg	Lines 73 and 79 send the translated S and F5 notices to chat in white ({~w}%Z3{~}) without a sound. The end-turn save is silent.
+era - quick savings.erm	39	FU(OnChat)&999	same	src/Game/advmgr.cpp	the port asks whether the chat line has the focus
+era - quick savings.erm	43	FU(OnAfterLoadGame)&999	same	src/Game/advmgr.cpp	the port asks whether the chat line has the focus
+era - quick savings.erm	46	FU(OnAdventureMapRightMouseClick)&999	fixed	src/Game/era_input.cpp noteEndTurn	a turn ended with the key E keeps the game's own autosave name
+era - quick savings.erm	49	FU(OnAdventureMapLeftMouseClick)&999	fixed	src/Game/era_input.cpp noteEndTurn	a turn ended with the key E keeps the game's own autosave name
+era - quick savings.erm	53	FU(OnBeforeSaveGame)&999/i^eqs.IsAutosave^	differs	era.cpp saveGame and beginNamedSave, game.cpp SaveGame	Canceling End Turn leaves the weekday name for the next S or F5. A manual or special local save consumes that click but keeps its requested filename to prevent an unintended overwrite. Network transfers bypass the rule.
+era - quick savings.erm	63	FU(OnKeyPressed)&999/i^eqs.InChat^<>(TRUE)/i^key_ctrl^<>(TRUE)/i^key_shift^<>(TRUE)/i^key_alt^<>(TRUE)	differs	quick_savings, src/Game/era.cpp	Lines 72-83 take the slot and notice from the selected language and keep the movement cursor active through S and F5 (quick-savings). The port places the hero temporarily on the saved map and announces only a successful write.

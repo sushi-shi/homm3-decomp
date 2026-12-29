@@ -1,8 +1,9 @@
 --!strict
+--@option 753
 -- ERA Scripts 753
 local api = require("./api")
 local unit = require("./ids").creature.boar
-local text = require("./english").es753
+local say = require("./text_es753").say
 
 local function stats(e: api.Creature, r: api.CreatureResult)
     if e.id == unit then
@@ -12,15 +13,20 @@ end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.id ~= unit then return end
-    if e.kind == "creature" then r.text ..= text.desc end
+    if e.kind == "creature" then r.text ..= say("es.753.desc") end
 end
 
-local function stun(e: api.AfterHit, r: api.AfterHitResult)
-    if e.attacker ~= unit or e.ranged or not e.active or not e.living then return end
-    if e.defenderHp == 0 or (e.acted and e.retaliations == 0) then return end
-    -- The original succeeds for a roll less than or equal to the ratio.
-    r.stunChance = math.min(100, 1 + e.attackerHp * 100 // e.defenderHp)
-    r.stunLog = text.battleLog
+local function stun(e: api.BattleStrike, r: api.BattleStrikeResult)
+    if e.stage ~= "after" or e.impact.ranged then return end
+    local source, target = e.impact.source, e.impact.target
+    if source.stack.unit ~= unit or not source.active or not target.living then return end
+    if target.hp == 0 or (target.acted and target.retaliations <= 0) then return end
+    local chance = math.min(100, source.hp * 100 // target.hp)
+    if chance == 0 or api.draw(0, 99) >= chance then return end
+    r.target.endTurn, r.target.clearAnswers = true, true
+    local cue = r.target.cue
+    cue.message = say("es.753.battleLog", {mon = source.name})
+    cue.sound, cue.effect, cue.delay = "Disruptr.wav", 49, 100
 end
 
-return { onCreature = stats, onDescription = describe, onAfterHit = stun }
+return { onCreature = stats, onDescription = describe, onBattleStrike = api.at(400, stun) }

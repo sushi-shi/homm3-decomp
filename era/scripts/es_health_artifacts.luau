@@ -1,12 +1,13 @@
 --!strict
+--@option 743
 -- ERA Scripts 743 by Algor. Count each ring type once.
 local api = require("./api")
 local a = require("./ids").artifact
-local text = require("./english").es743
+local say = require("./text_es743").say
 local labels: { [number]: string } = {
-    [a.ringOfVitality] = text.desc1,
-    [a.ringOfLife] = text.desc2,
-    [a.vialOfLifeblood] = text.desc3,
+    [a.ringOfVitality] = "es.743.desc1",
+    [a.ringOfLife] = "es.743.desc2",
+    [a.vialOfLifeblood] = "es.743.desc3",
 }
 
 local function health(e: api.Health, r: api.HealthResult)
@@ -22,7 +23,7 @@ local function health(e: api.Health, r: api.HealthResult)
 end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
-    if e.kind == "artifact" and labels[e.id] then r.text = labels[e.id] end
+    if e.kind == "artifact" and labels[e.id] then r.text = say(labels[e.id]) end
 end
 
 return { onHealth = health, onDescription = describe }

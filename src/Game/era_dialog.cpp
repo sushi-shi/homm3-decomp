@@ -2,6 +2,12 @@
 #include "terrain.h"
 #include "includes.h"
 #include "game.h"
+#include "advmgr.h"
+#include "adventuremapwindow.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "townmgr.h"
+#include "swapmgr.h"
 #include "global.h"
 #include "hero.h"
 #include "border.h"
@@ -15,15 +21,21 @@
 #include "text.h"
 #include "textntry.h"
 #include "winmgr.h"
+#include "mousemgr.h"
 #include "era.h"
 #include "era_skills.h"
 #include "era_classes.h"
 #include "era_bank.h"
+#include "era_dialog.h"
+#include "era_window.h"
 #include "bridge.h"
 #include "state.h"
 #include "inputmgr.h"
 #include "town.h"
 #include "artifact.h"
+#include "creaturetype.h"
+#include "era_creatures.h"
+#include "spelldefs.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -91,6 +103,9 @@ class ChoiceDialog : public MenuDialog {
     int m_count;
 
 public:
+    // Eleven rows of one line each fill the tallest frame.
+    enum { MaxRows = 11 };
+
     ChoiceDialog(const char* question, const char* const* options, int count,
                  const char* const* details)
         : m_details(details), m_count(count)
@@ -146,7 +161,7 @@ public:
             }
         }
         if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_DESELECT ||
-            (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < 500 || msg.codeY >= 508)))
+            (msg.codeY != DIALOG_RETURN_CANCEL && (msg.codeY < 500 || msg.codeY >= 500 + m_count)))
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->dialogReturn = msg.codeY;
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
@@ -161,7 +176,7 @@ int choose(const char* question, const char* const* choices, int count)
 
 int chooseDetails(const char* question, const char* const* choices, int count, const char* const* details)
 {
-    if (count < 1 || count > 8)
+    if (count < 1 || count > ChoiceDialog::MaxRows)
         return -1;
     ChoiceDialog dialog(question, choices, count, details);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
@@ -170,163 +185,312 @@ int chooseDetails(const char* question, const char* const* choices, int count, c
     return id >= 0 && id < count ? id : -1;
 }
 
-bool necromancyDisabled(int id)
+// UN:R1 at 0x7313C4 calls 0x7126EA to redraw the two lists and the
+// bottom panel. The camera and radar stay where they were.
+void refreshMapLocators()
 {
-    return handles(onSkillClick) && id >= 0 && read(DisableNecromancy, id) == 1;
+    if (!gpAdvManager || !gpAdvManager->advWindow)
+        return;
+    gpAdvManager->advWindow->UpdateHeroLocators();
+    gpAdvManager->advWindow->UpdateTownLocators();
+    gpAdvManager->UpdBottomView(true, true, true);
 }
 
-bool skillClick(hero* who, int skill)
+// UN:R2 at 0x7313CE calls 0x71274B. Even while the bank is open
+// in town, the game draws the adventure map's resource bar.
+void refreshMapResources()
 {
-    if (!handles(onSkillClick) || who->playerOwner < 0 ||
-        who->playerOwner != gpGame->GetLocalPlayerGamePos() ||
-        !(gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS))
+    if (gpAdvManager && gpAdvManager->advWindow)
+        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+}
+
+// UN:R4 updates the row of town icons before painting the panorama.
+void refreshTown()
+{
+    if (!gpTownManager || !gpTownManager->currTown || !gpTownManager->townWindow)
+        return;
+    gpTownManager->townWindow->UpdateTownLocators();
+    gpTownManager->RedrawTownScreen();
+}
+
+// SN:D dispatches by the front window. For example, an adventure
+// encounter can still own the map while an unrelated dialog covers it.
+// The explicit UN:R commands above also run behind another window.
+void refreshDialog()
+{
+    heroWindow* top = gpWindowManager ? gpWindowManager->TopWindow() : NULL;
+    if (!top)
+        return;
+    if (gpAdvManager && top == gpAdvManager->advWindow)
+        refreshMapLocators();
+    else if (gpTownManager && top == gpTownManager->townWindow)
+        refreshTown();
+    else if (top == heroWin)
+        refreshHero();
+    else if (gpCombatManager && top == gpCombatManager->mainWindow) {
+        if (!gpCombatManager->IsQuickCombat())
+            gpCombatManager->PowEffect(eSpellEffectNone, 0);
+    } else
+        swapManager::RefreshMeeting(top);
+}
+
+// UN:R5/1/1 R7/0/1 holds the adventure hourglass even when a window opens.
+// R7/0/0 R5/0/0 releases it and selects the default arrow.
+void setMapWait(bool waiting)
+{
+    if (!gpMouseManager || gpMouseManager->status != baseManager::STATUS_ACTIVE)
+        return;
+    if (waiting)
+        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(false);
+    gpMouseManager->bNoChangePointer = waiting;
+    if (!waiting)
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
+}
+
+void addPicture(std::vector<type_dialog_resource>& pictures, int kind, int number)
+{
+    type_dialog_resource one;
+    one.resource = EGameResource(kind);
+    one.qualifier = number;
+    pictures.push_back(one);
+}
+
+// Bars of mithril. Without WoG's pictures the game has only small ones.
+static void useBars(type_dialog_icon& icon, int number)
+{
+    icon.set(ABANDONED, number);
+    CSprite* sprite = ResourceManager::GetSprite(icon.m_spriteName.c_str());
+    const bool large = ABANDONED < sprite->GetNumFrames();
+    ResourceManager::Dispose(sprite);
+    if (large)
+        return;
+    icon.m_spriteName = "BoRes.def";
+    icon.m_spriteFrameIndex = 8;
+    sprite = ResourceManager::GetSprite(icon.m_spriteName.c_str());
+    icon.m_spriteWidth = sprite->GetWidth() + 2;
+    icon.m_spriteHeight = sprite->GetHeight() + 2;
+    ResourceManager::Dispose(sprite);
+}
+
+// IF:Q uses Request3Pic (0x4F6C00), IF:N uses Display8Dialog (0x4F7D20).
+int askPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int type,
+                const char (*captions)[24], PictureLayout layout)
+{
+    TNormalDialogInfo info;
+    info.dialog_text = text;
+    info.timeout = 0;
+    info.x = info.y = DIALOG_CENTER;
+    info.width = 256;
+    info.height = 128;
+    info.text_widget_x = layout == EightPictures ? 25 : 20;
+    info.text_widget_y = 30;
+    info.iMBType = type;
+    info.iSpecial = NORMAL_DIALOG_NO_SPECIAL;
+    for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i) {
+        type_dialog_icon& icon = info.icons[i];
+        if (i >= pictures.size()) {
+            icon.set(const_no_resource, -1);
+            continue;
+        }
+        const int number = pictures[i].qualifier;
+        if (pictures[i].resource == ABANDONED)
+            useBars(icon, number);
+        else
+            icon.set(pictures[i].resource, number);
+        if (captions) {
+            icon.m_text = captions[i];
+            icon.m_textWidth = max(icon.m_spriteWidth, 50);
+            icon.m_textHeight = captions[i][0] ? smallFont->fs.height : 0;
+        }
+    }
+    CalculateNormalDialogSize(info);
+    DoNormalDialog(info);
+    return gpWindowManager->dialogReturn;
+}
+
+bool showPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int kind,
+                  PictureLayout layout)
+{
+    return askPictures(text, pictures, kind, NULL, layout) == DIALOG_RETURN_ACCEPT && kind == NORMAL_DIALOG_YESNO;
+}
+
+bool showPictures(const char* text, const std::vector<type_dialog_resource>& pictures, bool ask,
+                  PictureLayout layout)
+{
+    return showPictures(text, pictures, int(ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT), layout);
+}
+
+bool validDialogPicture(int kind, int number)
+{
+    if (kind == RES_SPELL)
+        return unsigned(number) < kNumSpells;
+    if (kind == RES_ARTIFACT)
+        return unsigned(number) < kNumArtifactTypes;
+    if (kind == RES_MONSTER)
+        return unitAvailable(number & 0xffff);
+    if (kind == RES_SECONDARY_SKILL)
+        return number >= 3 && number < 3 + 3 * kNumSecSkills;
+    if (kind == RES_MANA)
+        return number >= 0;
+    if (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE)
+        return unsigned(number) <= 3;
+    return unsigned(kind) <= NUM_RESOURCES || kind == RES_EXPERIENCE ||
+        (kind >= RES_PRIMARY_SKILL_ATTACK && kind <= RES_PRIMARY_SKILL_KNOWLEDGE);
+}
+
+// Inactive fields stay zero, including pictures after the stated count.
+// Gold and other resource pictures may carry a negative price.
+bool validPrompt(const Prompt& prompt)
+{
+    if (unsigned(prompt.count)>8 || (prompt.caption[0] && (prompt.count!=1 || prompt.wide)))
         return false;
-    SkillClick e = { skill, who->SSLevel[skill], necromancyDisabled(who->id) };
-    SkillClickResult r = {{0}};
-    if (!emit(e, r) || !r.prompt[0])
+    for (int i=0; i<8; ++i) {
+        const BoxItem& icon=prompt.pictures[i];
+        if (i<prompt.count ? !validDialogPicture(icon.kind,icon.number) : (icon.kind || icon.number))
+            return false;
+    }
+    if (prompt.kind==PromptAmount)
+        return prompt.text[0] && !prompt.count && !prompt.wide && prompt.minimum>=0 && prompt.minimum<=prompt.maximum;
+    if (prompt.title[0] || prompt.minimum || prompt.maximum)
         return false;
-    NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_HERO, who->portrait,
-                 -1, 0, -1, 0, -1, 0);
-    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT && skill == eSecSkillNecromancy)
-        store(DisableNecromancy, who->id, r.disable);
-    return true;
+    if (prompt.kind==PromptNone)
+        return !prompt.text[0] && !prompt.count && !prompt.wide;
+    return (prompt.kind==PromptNotice || prompt.kind==PromptQuestion) && prompt.text[0];
+}
+
+// One submitted line is one reply. The listener can request another
+// attempt, subject to the same limit as every other continuation.
+int showPrompt(const Prompt& prompt)
+{
+    if (prompt.kind==PromptAmount) {
+        char line[64];
+        if (!askText(prompt.text,prompt.title,line,sizeof(line)) || !*line ||
+            line[strspn(line,"0123456789")])
+            return -1;
+        const unsigned long amount=strtoul(line,NULL,10);
+        return amount>=unsigned(prompt.minimum) && amount<=unsigned(prompt.maximum) ? int(amount) : -1;
+    }
+    std::vector<type_dialog_resource> pictures;
+    for (int i=0; i<prompt.count; ++i)
+        addPicture(pictures,prompt.pictures[i].kind,prompt.pictures[i].number);
+    if (prompt.caption[0]) {
+        const int type=prompt.kind==PromptQuestion ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT;
+        const int answer=askPictures(prompt.text,pictures,type,&prompt.caption);
+        return prompt.kind==PromptNotice || answer==DIALOG_RETURN_ACCEPT ? 1 : 0;
+    }
+    bool yes=showPictures(prompt.text,pictures,prompt.kind==PromptQuestion,
+                          prompt.wide || prompt.count>3 ? EightPictures : ThreePictures);
+    return prompt.kind==PromptNotice || yes ? 1 : 0;
+}
+
+namespace {
+// A locator records the entity ID plus one. The underlying player arrays
+// retain their order for turn processing and automatic hero selection.
+struct LocatorList {
+    int rows[playerData::TOWN_SLOT_COUNT];
+    int count, base;
+
+    LocatorList(const playerData& p, bool towns)
+        : count(0), base((2 * p.color + int(towns)) * playerData::TOWN_SLOT_COUNT)
+    {
+        const int n = towns ? p.numTowns : p.numHeroes;
+        const int limit = towns ? playerData::TOWN_SLOT_COUNT : playerData::HERO_SLOT_COUNT;
+        if (n <= 0 || n > limit)
+            return;
+        bool owned[256] = {false};
+        int i;
+        for (i = 0; i < n; ++i) {
+            const int id = towns ? int(p.towns[i]) : int(p.heroes[i]);
+            if (unsigned(id) < 256)
+                owned[id] = true;
+        }
+        // Skip heroes who left and captured towns. New arrivals follow
+        // the surviving list in ordinary acquisition order.
+        for (i = 0; i < limit; ++i) {
+            const int saved = read(LocatorOrder, base + i);
+            if (!saved)
+                break;
+            if (saved > 0 && saved <= 256 && owned[saved - 1]) {
+                rows[count++] = saved - 1;
+                owned[saved - 1] = false;
+            }
+        }
+        for (i = 0; i < n; ++i) {
+            const int id = towns ? int(p.towns[i]) : int(p.heroes[i]);
+            if (unsigned(id) < 256 && owned[id]) {
+                rows[count++] = id;
+                owned[id] = false;
+            }
+        }
+    }
+
+    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : -1; }
+};
+}
+
+THeroID listedHero(const playerData* player, int row)
+{
+    if (!player || unsigned(row) >= playerData::HERO_SLOT_COUNT)
+        return eHeroNone;
+    if (!handles(onReorder))
+        return player->heroes[row];
+    return THeroID(LocatorList(*player, false).at(row));
+}
+
+int listedTown(const playerData* player, int row)
+{
+    if (!player || unsigned(row) >= playerData::TOWN_SLOT_COUNT)
+        return -1;
+    if (!handles(onReorder))
+        return player->towns[row];
+    return LocatorList(*player, true).at(row);
+}
+
+int locatorRow(const playerData* player, bool towns, int id)
+{
+    if (!handles(onReorder))
+        return towns ? player->FindTown(id) : player->FindHero(THeroID(id));
+    const LocatorList list(*player, towns);
+    for (int i = 0; i < list.count; ++i)
+        if (list.rows[i] == id)
+            return i;
+    return -1;
 }
 
 bool reorder(playerData* player, bool towns, int first, int selected, int modifiers)
 {
-    int count = towns ? player->numTowns : player->numHeroes;
-    if (selected < 0 || selected >= count || first < 0 || first >= count)
+    if (!handles(onReorder) || !player || !player->IsLocalHuman() || player->color != giCurPlayer)
+        return false;
+    LocatorList list(*player, towns);
+    if (selected < 0 || selected >= list.count || first < 0 || first >= list.count)
         return false;
     Reorder e = { towns, selected, first, (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0,
                   (modifiers & MESSAGE_MODIFIER_ALT) != 0 };
-    ReorderResult r = {-1};
-    if ((!e.shift && !e.alt) || !emit(e, r) || r.swapWith < 0 || r.swapWith >= count)
+    ReorderResult r = {0};
+    if ((!e.shift && !e.alt) || !emit(e, r) || !r.action)
         return false;
-    if (towns) {
-        signed char slot = player->towns[selected];
-        player->towns[selected] = player->towns[r.swapWith];
-        player->towns[r.swapWith] = slot;
-    } else {
-        THeroID slot = player->heroes[selected];
-        player->heroes[selected] = player->heroes[r.swapWith];
-        player->heroes[r.swapWith] = slot;
-    }
-    return true;
-}
-
-static int scrollSlot(const hero* who, int spell)
-{
-    for (int i = 0; i < kNumArtifactSlots + HERO_BACKPACK_CAPACITY; ++i) {
-        const type_artifact& item = i < kNumArtifactSlots
-            ? who->get_artifact(TArtifactSlot(i)) : who->get_backpack(i - kNumArtifactSlots);
-        if (item.type == eArtifactSpellScroll && item.spell == spell)
-            return i;
-    }
-    return -1;
-}
-
-bool studySpell(hero* who, int spell, i32& gold, int price)
-{
-    if (spell < 0 || spell >= kNumSpells || price < 0 || gold < price ||
-        !who->IsWieldingArtifact(eArtifactSpellbook) || who->is_in_spellbook(SpellID(spell)))
-        return false;
-    int slot = scrollSlot(who, spell);
-    if (slot < 0)
-        return false;
-    if (slot < kNumArtifactSlots)
-        who->remove_artifact(TArtifactSlot(slot));
-    else
-        who->remove_backpack_artifact(short(slot - kNumArtifactSlots));
-    who->AddSpell(spell);
-    gold -= price;
-    return true;
-}
-
-bool study(town& current)
-{
-    if (!handles(onStudy) || current.playerOwner < 0 ||
-        current.playerOwner != gpGame->GetLocalPlayerGamePos())
-        return false;
-    hero* who = gpGame->GetHero(current.occupyingHero);
-    Study e = { 0, who != NULL, who && who->IsWieldingArtifact(eArtifactSpellbook),
-                current.mageLevel, -1 };
-    StudyResult r = {{0}};
-    if (!emit(e, r))
-        return false;
-    if (r.notice[0] || !who || !e.book) {
-        if (r.notice[0])
-            NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return true;
-    }
-    i32& gold = gpGame->player[current.playerOwner].resources[GOLD];
-    bool found = false;
-    for (int spell = 0; spell < kNumSpells; ++spell) {
-        if (scrollSlot(who, spell) < 0)
-            continue;
-        e.phase = 1;
-        e.spell = spell;
-        e.known = who->is_in_spellbook(SpellID(spell));
-        e.level = akSpellTraits[spell].m_level;
-        e.mana = akSpellTraits[spell].m_manaCost[0];
-        memset(&r, 0, sizeof(r));
-        if (!emit(e, r) || !r.ask[0])
-            continue;
-        found = true;
-        NormalDialog(r.ask, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            continue;
-        if (gold < r.price)
-            NormalDialog(r.insufficient, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        else
-            studySpell(who, spell, gold, r.price);
-    }
-    if (!found) {
-        memset(&r, 0, sizeof(r));
-        e.phase = 2;
-        if (emit(e, r) && r.notice[0])
-            NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    }
-    return true;
-}
-
-bool pagedSkills()
-{
-    return handles(onHeroSkills);
-}
-
-int heroSkills(hero* current, int requested, int* visible, int& totalPages)
-{
-    totalPages = 1;
+    const int entry = list.rows[selected];
     int i;
-    for (i = 0; i < kNumSecSkillsPerHero; ++i)
-        visible[i] = i < current->numSSs ? current->GetNthSS(i) : -1;
-    if (!pagedSkills())
-        return 0;
-
-    HeroSkills e;
-    e.requested = requested;
-    e.warfare = warfareIcon(current);
-    for (int id = 0; id < kNumSecSkills; ++id)
-        e.mastery[id] = current->SSLevel[id];
-    HeroSkillsResult r = {0, 1};
-    for (i = 0; i < kNumSecSkillsPerHero; ++i)
-        r.skills[i] = visible[i];
-    if (!emit(e, r) || r.page >= r.pages)
-        return 0;
-    for (i = 0; i < kNumSecSkillsPerHero; ++i)
-        if (r.skills[i] >= 0 && !e.mastery[r.skills[i]])
-            return 0;
-    for (i = 0; i < kNumSecSkillsPerHero; ++i)
-        visible[i] = r.skills[i];
-    totalPages = r.pages;
-    return r.page;
+    if (r.action == 1)
+        list.rows[selected] = list.rows[0];
+    else
+        for (i = selected; i > 0; --i)
+            list.rows[i] = list.rows[i-1];
+    list.rows[0] = entry;
+    for (i = 0; i < list.count; ++i)
+        store(LocatorOrder, list.base + i, list.rows[i] + 1);
+    for (; i < playerData::TOWN_SLOT_COUNT && read(LocatorOrder, list.base + i); ++i)
+        store(LocatorOrder, list.base + i, 0);
+    return true;
 }
 
 bool requestName(NameKind kind, int owner, const char* name, RenameResult& result)
 {
     Rename e = {0};
     e.player = gpGame->GetLocalPlayerGamePos();
-    if (owner < 0 || owner != e.player || !handles(onRename) || strlen(name) >= sizeof(e.name))
+    if (!handles(onRename) || owner != e.player || owner != giCurPlayer ||
+        unsigned(owner) >= kNumPlayers || !gpGame->IsLocalHuman(owner) || strlen(name) >= sizeof(e.name))
         return false;
     e.kind = kind;
     e.owner = owner;
@@ -392,16 +556,22 @@ public:
     const char* value() { return field->GetText(); }
 };
 
-bool textInput(const char* title, const char* prompt, char* output, int capacity)
+// Takes an empty line as an answer. Only Cancel returns false.
+bool askLine(const char* title, const char* prompt, char* output, int capacity)
 {
     InputDialog dialog(title, prompt, capacity-1);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     dialog.DoModal(false);
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK || !*dialog.value())
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
         return false;
     strncpy(output, dialog.value(), capacity-1);
     output[capacity-1] = 0;
     return true;
+}
+
+bool textInput(const char* title, const char* prompt, char* output, int capacity)
+{
+    return askLine(title, prompt, output, capacity) && *output;
 }
 
 int numberInput(const char* title, const char* prompt, int maximum)
@@ -429,43 +599,24 @@ int boundedInput(const char* title, const char* prompt, int minimum, int maximum
     }
 }
 
-bool primaryClick(hero* who, int primary)
-{
-    if (!handles(onSpendPrimary) || who->playerOwner != giCurPlayer)
-        return false;
-    SpendPrimary e = { read(PrimaryCredit, who->id), primary };
-    SpendPrimaryResult r = {{0}};
-    if (!emit(e, r) || !r.prompt[0])
-        return false;
-    NormalDialog(r.prompt, r.amount ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
-                 -1, -1, RES_PRIMARY_SKILL_ATTACK + primary, r.amount, -1, 0, -1, 0, -1, 0);
-    if (!r.amount || gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-        return true;
-    InputDialog dialog(r.title, r.prompt, 2);
-    dialog.DoModal(false);
-    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
-        const char* input = dialog.value();
-        if (*input && !input[strspn(input, "0123456789")]) {
-            int amount = atoi(input);
-            spendPrimary(who, primary, amount < r.amount ? amount : r.amount);
-        }
-    }
-    return true;
-}
-
 bool rename(NameKind kind, int owner, const char* name, std::string& result)
 {
     RenameResult text = {{0}};
     if (!requestName(kind, owner, name, text) || !text.prompt[0])
         return false;
-    const unsigned limit = kind == HeroName ? 12 : 31;
-    InputDialog dialog(text.title, text.prompt, limit);
-    dialog.DoModal(false);
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
+    // The name of a hero has room for twelve signs and loses the rest.
+    char value[64];
+    if (!askText(text.title, text.prompt, value, kind == HeroName ? 13 : sizeof(value)) ||
+        !value[strspn(value," \t\r\n")])
         return false;
-    const char* value = dialog.value();
-    // Some original call sites pass names as format strings.
-    if (!*value || strlen(value) > limit || strpbrk(value, "%{}\r\n"))
+    // Both names can later become format strings. Keep the old name if
+    // either editor supplies a percent sign.
+    if (strchr(value, '%')) {
+        report("The new name holds the sign %. The old name stays.");
+        return false;
+    }
+    if (!gpGame || owner != giCurPlayer || owner != gpGame->GetLocalPlayerGamePos() ||
+        !gpGame->IsLocalHuman(owner))
         return false;
     result = value;
     return true;

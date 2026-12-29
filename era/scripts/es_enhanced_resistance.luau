@@ -1,21 +1,28 @@
 --!strict
+--@option 777
 -- ERA Scripts 777. The reduction depends on base damage before creature resistance.
 local api = require("./api")
 local ids = require("./ids")
-local text = require("./english").es777
+local say = require("./text_es777").say
 
 local function rules(_e: api.Scenario, r: api.ScenarioResult)
     r.expertResistance = 15
 end
 
-local function damage(e: api.MagicDamage, r: api.MagicDamageResult)
-    if not e.target then return end
-    local rank = e.resistance
-    if e.resistant then rank += 1 end
-    if e.garniture then rank += 1 end
-    if e.surcoat then rank += 2 end
-    if e.boots then rank += 3 end
-    r.damage = math.max(0, r.damage - rank * 5 * e.base // 100)
+local equipment = require("./battle_damage").equipment
+local bonuses: {[number]: number} = {
+    [ids.artifact.garnitureOfInterference] = 5,
+    [ids.artifact.surcoatOfCounterpoise] = 10,
+    [ids.artifact.bootsOfPolarity] = 15,
+}
+
+local function damage(e: api.BattleDamage | api.BattleEstimate, r: {damage: number})
+    if e.hit.step ~= "magic" then return end
+    local h = e.hit.guard
+    if h.hero < 0 then return end
+    local percent = 5 * h.skills[ids.skill.resistance] + equipment(h, bonuses)
+    if h.specialty == ids.skill.resistance then percent += 5 end
+    r.damage = math.max(0, r.damage - percent * e.hit.base // 100)
 end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
@@ -24,15 +31,13 @@ local function describe(e: api.Description, r: api.DescriptionResult)
         percent = e.rank * 5
         if e.rank == 3 then r.text = string.gsub(r.text, "20", "15", 1) end
     elseif e.kind == "specialty" and e.ability == 0 and e.subject == ids.skill.resistance then
-        r.text = text.spec
+        r.text = say("es.777.spec")
     elseif e.kind == "artifact" then
-        if e.id == ids.artifact.garnitureOfInterference then percent = 5 end
-        if e.id == ids.artifact.surcoatOfCounterpoise then percent = 10 end
-        if e.id == ids.artifact.bootsOfPolarity then percent = 15 end
+        percent = bonuses[e.id] or 0
     end
     if percent > 0 then
-        r.text ..= (string.gsub(text.desc, "@percent@", tostring(percent)))
+        r.text ..= say("es.777.desc", {percent=percent})
     end
 end
 
-return { onScenario = rules, onMagicDamage = damage, onDescription = describe }
+return { onScenario = rules, onBattleDamage = damage, onBattleEstimate = damage, onDescription = describe }

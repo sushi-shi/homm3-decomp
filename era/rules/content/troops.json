@@ -1,0 +1,19 @@
+{
+  "workforce": {
+    "description": "In town, Shift+P retires selected groups into local work. Wages follow ownership. In the field, retire a troop kind on the hero screen for a smaller permanent kingdom income. A hero must keep an army.",
+    "builtin": true,
+    "bindings": [
+      {
+        "rule": "workers", "owner": "player",
+        "state": {"record": {"wages": {"int": [0, 1000000]}}},
+        "receipt": {"wages": "Daily wages"},
+        "at": [
+          {"on": "training", "label": "Retire", "troops": "all", "allow": {"save": true}},
+          {"on": "income", "allow": {"resource": ["gold"]}}
+        ]
+      },
+      {"rule": "calendar_rates.wage", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.surplus", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  }
+}

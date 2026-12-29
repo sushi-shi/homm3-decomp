@@ -1,0 +1,77 @@
+{
+  "achievements": {
+    "description": "Earn ranks on fifteen hero achievements through successful expeditions, battles and lessons. Shift-click the Quest Log on a hero's sheet to see benefits and progress.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"rule": "missions_rates.combatMilestone", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"name": "trigger", "rule": "missions_rates.perRank", "at": [{"on": "attribute", "stat": "chance", "allow": {"scale": true}}]},
+      {"name": "treasure", "rule": "missions_rates.perRank", "at": [{"on": "attribute", "stat": "reward", "allow": {"scale": true}}]}
+    ]
+  },
+  "bounty_hunting": {
+    "description": "From week two, wanted leaders raise growing bands of outlaws. Defeat one for gold or recruit a captive if there is space. Driving one into flight pays only gold.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"rule": "missions_rates.bounty", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "missions_rates.outlawRecruits", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "cooldown", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "duration"}]},
+      {"rule": "missions_rates.specialty", "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]}
+    ]
+  },
+  "hidden_enemies": {
+    "description": "From month two, raiding parties may appear outside towns on Mondays. Unfortified settlements run twice the risk. The invaders bring larger armies as time passes.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "missions_rates.raidChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"scale": true}}]},
+      {"rule": "missions_rates.muster", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "missions_rates.raiderExperience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "mortal_heroes": {
+    "description": "Defeated heroes leave the hiring pool to fresh successors with new specialties and starting skills. Retreat and surrender keep a hero's career intact.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "missions_rates.specialty", "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]}
+    ]
+  },
+  "night_patrols": {
+    "description": "Discover hidden bargains and rescue missions overnight. Scouting and looking glasses extend patrols. Hire Assassins for ambushes, or take an enemy company's ransom after victory.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"rule": "missions_rates.patrol", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "missions_rates.lesson", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
+      {"name": "ransom", "term": {"op": "add", "n": 200}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "espionage": {
+    "description": "Scouts recruit a spy on leveling. Click Scouting to infiltrate a known town, gather reports or steal. Advanced spies sabotage buildings. Experts raid troops and defend their own towns.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "missions_rates.garrison", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "missions_rates.dwelling", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "infiltrate", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "freelancers": {
+    "description": "All Freelancers' Guilds share six companies each week. Hire one to hunt a visible enemy hero or enemy kingdom. A company that loses its target may turn on its employer.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "missions_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  },
+  "karmic_battles": {
+    "description": "Wandering monsters may call in reinforcements. Their strength grows with each hero's victories and resets on defeat.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "missions_rates.karma", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "tougher_karma": {
+    "description": "Play Karmic Battles with double reinforcements and double the computer's compensating experience. This includes the normal rule and replaces its strength.",
+    "builtin": true,
+    "bindings": [
+      {"name": "reinforcements", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "growth"}]},
+      {"rule": "missions_rates.tougherKarma", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  }
+}

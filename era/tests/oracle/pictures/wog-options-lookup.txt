@@ -1,0 +1,9 @@
+# Open the description of a checkbox, then the description of the first
+# numbered result, and follow the result back to its option with Enter.
+map towns
+released
+pictures windows
+
+case map start
+inown key:6 key:5
+inwindow 108,135 236,82+right key:F+ctrl key:4 key:2 300,90+right key:Enter

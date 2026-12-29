@@ -1,0 +1,18 @@
+# TrainerX F6, trainer.erm 4499. The event is at (8,8), near a mine
+# and the player's Castle. Flagging it uses the game's editor picture.
+map field
+module trainer
+place 26/0 53/0
+setup erm UN:S36/36/0/0/100
+setup erm OW:R0/6/9500
+pictures named
+
+case show an event and the blocked squares around it
+view 8 8 0
+picture before
+answer right cancel third cancel
+key F6
+picture event
+key F6
+picture passability
+expect map.8.8.0.type 26

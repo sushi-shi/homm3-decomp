@@ -1,12 +1,18 @@
 #include "era.h"
+#include "era_mortality.h"
 #include "era_repairs.h"
+#include "era_emissary.h"
 #include "era_machines.h"
+#include "era_cave.h"
 #include "era_gear.h"
+#include "era_specialist.h"
 #include "era_input.h"
+#include "era_picker.h"
+#include "era_career.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_inventory.h"
-#include "era_randomizer.h"
+#include "era_fate.h"
 #include "includes.h"
 
 #include "swapmgr.h"
@@ -598,6 +604,11 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 226, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverRightArtifact15, "artifact.def"));
+    for (i32 side = 0; Era::countsMachines() && side < 2; ++side) {
+        Widgets.push_back(Era::machineLabel(229 + 432 * side, 180, side, 0));
+        Widgets.push_back(Era::machineLabel(275 + 432 * side, 180, side, 1));
+        Widgets.push_back(Era::machineLabel(275 + 432 * side, 226, side, 2));
+    }
     Widgets.push_back(new iconWidget(
         707, 272, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverRightArtifact16, "artifact.def"));
@@ -640,54 +651,55 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         684, 515, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         kSwapRolloverRightBackpack4, "artifact.def"));
 
+    const char* skillArt = Era::skillSheet("secsk32.def");
     Widgets.push_back(new iconWidget(
         30, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill0, "secsk32.def"));
+        kSwapRolloverLeftSkill0, skillArt));
     Widgets.push_back(new iconWidget(
         66, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill1, "secsk32.def"));
+        kSwapRolloverLeftSkill1, skillArt));
     Widgets.push_back(new iconWidget(
         102, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill2, "secsk32.def"));
+        kSwapRolloverLeftSkill2, skillArt));
     Widgets.push_back(new iconWidget(
         138, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill3, "secsk32.def"));
+        kSwapRolloverLeftSkill3, skillArt));
     Widgets.push_back(new iconWidget(
         174, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill4, "secsk32.def"));
+        kSwapRolloverLeftSkill4, skillArt));
     Widgets.push_back(new iconWidget(
         210, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill5, "secsk32.def"));
+        kSwapRolloverLeftSkill5, skillArt));
     Widgets.push_back(new iconWidget(
         246, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill6, "secsk32.def"));
+        kSwapRolloverLeftSkill6, skillArt));
     Widgets.push_back(new iconWidget(
         282, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverLeftSkill7, "secsk32.def"));
+        kSwapRolloverLeftSkill7, skillArt));
     Widgets.push_back(new iconWidget(
         484, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill0, "secsk32.def"));
+        kSwapRolloverRightSkill0, skillArt));
     Widgets.push_back(new iconWidget(
         520, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill1, "secsk32.def"));
+        kSwapRolloverRightSkill1, skillArt));
     Widgets.push_back(new iconWidget(
         556, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill2, "secsk32.def"));
+        kSwapRolloverRightSkill2, skillArt));
     Widgets.push_back(new iconWidget(
         592, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill3, "secsk32.def"));
+        kSwapRolloverRightSkill3, skillArt));
     Widgets.push_back(new iconWidget(
         628, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill4, "secsk32.def"));
+        kSwapRolloverRightSkill4, skillArt));
     Widgets.push_back(new iconWidget(
         664, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill5, "secsk32.def"));
+        kSwapRolloverRightSkill5, skillArt));
     Widgets.push_back(new iconWidget(
         700, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill6, "secsk32.def"));
+        kSwapRolloverRightSkill6, skillArt));
     Widgets.push_back(new iconWidget(
         736, 87, SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
-        kSwapRolloverRightSkill7, "secsk32.def"));
+        kSwapRolloverRightSkill7, skillArt));
 
     Widgets.push_back(new bitmapBorder(
         4, 578, 724, 18, kSwapStatusBar, "TStatBar.pcx", widget::BITMAP_BORDER));
@@ -890,6 +902,21 @@ void swapManager::Reset()
     m_parent->BroadcastMessage(msg);
 }
 
+// Heroes.RedrawHeroMeetingScreen refreshes both backpacks before
+// updating the skills, armies and worn items.
+void swapManager::RefreshMeeting(const heroWindow* top)
+{
+    swapManager* meeting = g_swapManager;
+    if (!meeting || meeting->m_parent != top)
+        return;
+    meeting->UpdateBackpack(0);
+    meeting->UpdateBackpack(1);
+    meeting->updateSkillCards(0);
+    meeting->updateSkillCards(1);
+    meeting->Update();
+    meeting->DrawSwapWin();
+}
+
 i32 swapManager::DrawSwapWin()
 {
     m_parent->DrawWindow(false);
@@ -897,9 +924,23 @@ i32 swapManager::DrawSwapWin()
     return 0;
 }
 
+void swapManager::updateSkillCards(i32 side)
+{
+    Era::sideSkills(m_heroes[side], side, m_skills[side]);
+    for (i32 i = 0; i < kNumSecSkillsPerHero; ++i) {
+        const Era::SkillCard& card = m_skills[side][i];
+        const i32 widgetId = kSwapRolloverLeftSkill0 + side * kNumSecSkillsPerHero + i;
+        if (card.skill >= 0)
+            m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+                                       widgetId, Era::offeredFrame(card.picture()));
+        m_parent->BroadcastMessage(MESSAGE_WIDGET, card.skill >= 0 ? widget::WIDGET_SET_STATUS
+                                                                  : widget::WIDGET_CLEAR_STATUS,
+                                   widgetId, widget::WIDGET_DRAWN);
+    }
+}
+
 i32 swapManager::Open(i32 newPriority)
 {
-    i32 skillIndex;
     i32 hero;
     holding_artifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
@@ -950,26 +991,10 @@ i32 swapManager::Open(i32 newPriority)
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = kSwapRolloverSpecialtyLeft + hero;
-        msg.extra = m_heroes[hero]->id;
+        msg.extra = Era::specialtyPicture(m_heroes[hero]->id);
         m_parent->BroadcastMessage(msg);
 
-        for (skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
-            if (skillIndex < m_heroes[hero]->numSSs) {
-                i32 skill = m_heroes[hero]->GetNthSS(skillIndex);
-                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = kSwapRolloverLeftSkill0
-                          + hero * kNumSecSkillsPerHero + skillIndex;
-                msg.extra = (skill + 1) * kNumMasteries
-                    + m_heroes[hero]->SSLevel[skill] - 1;
-                m_parent->BroadcastMessage(msg);
-            } else {
-                msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.codeY = kSwapRolloverLeftSkill0
-                          + hero * kNumSecSkillsPerHero + skillIndex;
-                msg.extra = widget::WIDGET_DRAWN;
-                m_parent->BroadcastMessage(msg);
-            }
-        }
+        updateSkillCards(hero);
     }
 
     UpdateBackpack(0);
@@ -978,6 +1003,12 @@ i32 swapManager::Open(i32 newPriority)
     Update();
 
     gpWindowManager->AddWindow(m_parent, APPEND_PRIORITY, true);
+    if (Era::plugins()) {
+        // "wog native dialogs.era" (0x5AED58): Escape closes the window too.
+        button* leave = static_cast<button*>(m_parent->GetWidget(DIALOG_RETURN_CLOSE));
+        if (leave)
+            leave->set_hotkey(KEYCODE_ESCAPE);
+    }
     KBChangeMenu(gDefaultMenu);
     m_border = ResourceManager::GetBitmap816(
         "TradeSel.pcx");
@@ -1011,6 +1042,9 @@ void swapManager::Close()
     ResourceManager::Dispose(m_border);
     gpWindowManager->RemoveWindow(m_parent);
     delete m_parent;
+    m_parent = NULL;
+    if (g_swapManager == this)
+        g_swapManager = NULL;
     status = STATUS_INACTIVE;
     if (pDPlay)
         pDPlay->SetNetMsgHandler(m_previousNetMsgHandler);
@@ -1174,6 +1208,8 @@ void swapManager::update_all_slots()
              slot < kNumArtifactSlots;
              slot++)
             UpdateSlot(hero, static_cast<TArtifactSlot>(slot));
+    for (hero = 0; hero < 2; ++hero)
+        Era::labelMachines(m_parent, hero, m_heroes[hero]);
 }
 
 const i32 g_swapBackpackSlots =
@@ -1283,10 +1319,15 @@ void swapManager::HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool b
                        == m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot]))
         {
             g_divideMode = 0;
-            if (CanModHero(m_destinationHeroIndex))
-                m_heroes[m_sourceHeroIndex]->heroArmy.SplitArmy(
-                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy,
-                    m_destinationArmySlot, true, true);
+            if (CanModHero(m_destinationHeroIndex)) {
+                armyGroup& from = m_heroes[m_sourceHeroIndex]->heroArmy;
+                armyGroup& to = m_heroes[m_destinationHeroIndex]->heroArmy;
+                Era::EmissaryMove move(from, m_sourceArmySlot, to, m_destinationArmySlot);
+                if (move.allowed()) {
+                    from.SplitArmy(m_sourceArmySlot, &to, m_destinationArmySlot, true, true);
+                    move.done();
+                }
+            }
         }
         else
             SwapMons();
@@ -1300,15 +1341,14 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
-    if (holding_artifact.type == eArtifactNone && Era::machineSlot(ourHero,id,right_click!=0,m_heroes[1-side])) {
+    if (Era::machineSlot(ourHero,id,right_click!=0,m_heroes[1-side])) {
         Reset();
         return;
     }
-    if (right_click && holding_artifact.type == eArtifactNone &&
-        Era::gearToggle(ourHero,old_artifact.type))
-        return;
-    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, false)) {
-        Reset();
+    bool exchange = false;
+    if (Era::artifactClick(ourHero, id, false, right_click, gpInputManager->GetCurrQuals(), side, &exchange)) {
+        if (exchange)
+            Reset();
         return;
     }
 
@@ -1327,7 +1367,9 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                     i32 targetCombo =
                         akArtifactTraits[old_artifact.type].m_targetCombo;
                     if (comboType != NO_ARTIFACT_COMBINATION) {
-                        if (ourHero->showDisassembleArtifactDialog(
+                        if (Era::singleSlot())
+                            ourHero->ViewArtifact(old_artifact, right_click);
+                        else if (ourHero->showDisassembleArtifactDialog(
                                 old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->disassembleCombinationArtifact(slot);
@@ -1344,10 +1386,10 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                             DrawSwapWin();
                         }
                     } else {
-                        ourHero->ViewArtifact(old_artifact, right_click);
+                        ourHero->inspectArtifact(old_artifact, right_click);
                     }
                 } else {
-                    ourHero->ViewArtifact(old_artifact, right_click);
+                    ourHero->inspectArtifact(old_artifact, right_click);
                 }
             } else if (slot == eArtifactSlotSpellbook
                        || slot == eArtifactSlotWarMachine4) {
@@ -1403,8 +1445,11 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
 {
     hero* our_hero = m_heroes[side];
     type_artifact old_artifact = our_hero->get_backpack(id);
-    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, true)) {
+    if (Era::artifactClick(our_hero, id, true, right_click, gpInputManager->GetCurrQuals(), side)) {
         Reset();
+        // Main updates worn items and paints the window after a left click.
+        if (!right_click)
+            UpdateBackpack(side);
         return;
     }
 
@@ -1416,7 +1461,7 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
                 Update();
                 DrawSwapWin();
             } else {
-                our_hero->ViewArtifact(old_artifact, right_click);
+                our_hero->inspectArtifact(old_artifact, right_click);
             }
             return;
         }
@@ -1472,8 +1517,34 @@ i32 swapManager::Main(message& msg)
         msg.codeX==widget::WIDGET_RIGHT_SELECT) && Era::rejectOutside(msg.mouseX,msg.mouseY,
         m_parent->x,m_parent->y,m_parent->width,m_parent->height))
         return MESSAGE_DISPATCH_CONSUME;
-    if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[0]))
+    // The spell points of the second hero: picture 84 and label 114.
+    const bool second = msg.id==MESSAGE_WIDGET && (msg.codeY==84 || msg.codeY==kSwapRolloverSpellPointsRight);
+    if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[second]))
         return MESSAGE_DISPATCH_CONSUME;
+    if (m_parent && Era::pickerClick(msg)) {
+        const widget* receive = m_parent->GetWidget(kSwapReceiveFromAlly);
+        const i32 item = m_parent->findWidget(msg.mouseX, msg.mouseY);
+        const i32 side = item >= kSwapRolloverRightArtifact0;
+        const i32 slot = item - (side ? kSwapRolloverRightArtifact0 : kSwapRolloverLeftArtifact0);
+        if (m_humanPlayerTrade ? receive && !(receive->status & widget::WIDGET_DISABLED) : m_givingToAlly) {
+            const Era::PickerAnswer answer = Era::pickArtifact(*m_parent, item, m_heroes[side], slot);
+            if (answer == Era::PickerChanged) {
+                update_all_slots();
+                UpdateBackpack(0);
+                UpdateBackpack(1);
+                Update();
+                if (m_humanPlayerTrade) {
+                    const bool giving = m_givingToAlly;
+                    m_givingToAlly = true;
+                    SendHeroUpdate();
+                    m_givingToAlly = giving;
+                }
+                m_parent->DrawWindow(true);
+            }
+            if (answer != Era::PickerNotAsked)
+                return MESSAGE_DISPATCH_CONSUME;
+        }
+    }
     i32 exitFlag = 0;
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -1572,33 +1643,29 @@ i32 swapManager::Main(message& msg)
                         skillIndex = msg.codeY - kSwapRolloverRightSkill0;
 
                     show_secondary_skill:
-                        if (skillIndex >= m_heroes[skillHero]->numSSs)
+                        if (!m_skills[skillHero][skillIndex].current(m_heroes[skillHero]))
                             break;
-                        i32 skill = m_heroes[skillHero]->GetNthSS(skillIndex);
-                        if (!rightMouse && skill >= 0 && Era::skillClick(m_heroes[skillHero], skill))
+                        i32 skill = m_skills[skillHero][skillIndex].skill;
+                        if (Era::skillClick(m_heroes[skillHero], m_skills[skillHero][skillIndex], skillIndex,
+                                            0, msg.qualifier, rightMouse, skillHero))
                             break;
-                        strcpy(gText,
-                               akSSkillTraits[skill].m_levelDescriptions[
-                                   m_heroes[skillHero]->SSLevel[skill] - 1]);
-                        Era::economyHint(m_heroes[skillHero], skill);
+                        strcpy(gText, Era::skillText(m_heroes[skillHero], skill));
                         NormalDialog(
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                             DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
-                            (skill + 1) * kNumMasteries
-                                + m_heroes[skillHero]->SSLevel[skill] - 1);
+                            m_skills[skillHero][skillIndex].picture());
                     }
                     break;
 
                 case kSwapRolloverHeroLeft:
-                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[0]))
-                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsLeftHero() && m_givingToAlly)
                     {
                         HeroView(m_heroes[0]->id, 1, 0, false);
+                        updateSkillCards(0);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();
@@ -1606,12 +1673,11 @@ i32 swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverHeroRight:
-                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[1]))
-                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsRightHero() && m_givingToAlly)
                     {
                         HeroView(m_heroes[1]->id, 1, 0, false);
+                        updateSkillCards(1);
                         DrawSwapWin();
                         Reset();
                         SendHeroUpdate();
@@ -1805,10 +1871,8 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpecialtyLeft:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        strcpy(gText,
-                               akHeroSpecificAbilities[m_heroes[0]->id].m_longText);
                         NormalDialog(
-                            gText,
+                            Era::specialtyNote(m_heroes[0]),
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -1866,10 +1930,8 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverSpecialtyRight:
                     if (holding_artifact.type == eArtifactNone)
                     {
-                        strcpy(gText,
-                               akHeroSpecificAbilities[m_heroes[1]->id].m_longText);
                         NormalDialog(
-                            gText,
+                            Era::specialtyNote(m_heroes[1]),
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
@@ -2054,12 +2116,10 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverLeftSkill4: case kSwapRolloverLeftSkill5:
     case kSwapRolloverLeftSkill6: case kSwapRolloverLeftSkill7:
         index = codeY - kSwapRolloverLeftSkill0;
-        if (index < m_heroes[0]->numSSs) {
-            i32 skill = m_heroes[0]->GetNthSS(index);
+        if (m_skills[0][index].current(m_heroes[0])) {
+            const Era::SkillCard& card = m_skills[0][index];
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
-                    gSecondarySkillLevels[
-                        m_heroes[0]->SSLevel[skill] - 1],
-                    akSSkillTraits[skill].m_name);
+                    card.rankText(), card.name());
         }
         break;
 
@@ -2068,12 +2128,10 @@ void swapManager::SetRolloverText(i32 codeY)
     case kSwapRolloverRightSkill4: case kSwapRolloverRightSkill5:
     case kSwapRolloverRightSkill6: case kSwapRolloverRightSkill7:
         index = codeY - kSwapRolloverRightSkill0;
-        if (index < m_heroes[1]->numSSs) {
-            i32 skill = m_heroes[1]->GetNthSS(index);
+        if (m_skills[1][index].current(m_heroes[1])) {
+            const Era::SkillCard& card = m_skills[1][index];
             sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
-                    gSecondarySkillLevels[
-                        m_heroes[1]->SSLevel[skill] - 1],
-                    akSSkillTraits[skill].m_name);
+                    card.rankText(), card.name());
         }
         break;
 
@@ -2146,14 +2204,16 @@ void swapManager::SwapMons()
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
+    // M2MSwap of the WoG engine
+    Era::EmissaryMove move(*source, m_sourceArmySlot, *destination, m_destinationArmySlot);
+    if (!move.allowed())
+        return;
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
         if (!Era::unarmedSpeed() && source->GetNumArmies() == 1)
             return;
-        Era::splitRanks(*source, m_sourceArmySlot, *destination, m_destinationArmySlot,
-                        destination->numTroops[m_destinationArmySlot] + source->numTroops[m_sourceArmySlot]);
-        destination->numTroops[m_destinationArmySlot] += source->numTroops[m_sourceArmySlot];
-        source->armies[m_sourceArmySlot] = eCreatureNone;
-        source->numTroops[m_sourceArmySlot] = 0;
+        if (!source->Combine(m_sourceArmySlot, *destination, m_destinationArmySlot))
+            return;
+        move.done();
         return;
     }
 
@@ -2166,6 +2226,7 @@ void swapManager::SwapMons()
             return;
     }
     source->Swap(m_sourceArmySlot, destination, m_destinationArmySlot);
+    move.done();
 }
 
 void swapManager::Update()
@@ -2225,9 +2286,7 @@ void swapManager::Update()
                 msg.extra = widget::WIDGET_DRAWN;
                 m_parent->BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
-                sprintf(gText,
-                        "%d",
-                        m_heroes[side]->heroArmy.numTroops[i]);
+                Era::countText(gText, m_heroes[side]->heroArmy.numTroops[i]);
                 msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             m_parent->BroadcastMessage(msg);

@@ -1,0 +1,64 @@
+# Script 192. Shift-click Red's town. The first flag is neutral and the
+# second is Blue. CA:M2 reads the town guards even with a garrison hero.
+map field
+module wog_transfer_owner
+
+case town guards go to Blue
+setup erm CA12/12/0:M2/0/0/40 M2/3/2/30
+answer right
+click 12 12 0 +shift
+expect town.0.owner 1
+expect town.0.army.0 0 x 40
+expect town.0.army.3 2 x 30
+
+case a garrison hero loses his army on transfer
+setup erm HE155:O0/1
+setup erm HE155:C0/0/0/11
+setup erm CA12/12/0:H0/155 M2/3/2/30
+answer right
+click 12 12 0 +shift
+expect town.0.owner 1
+expect town.0.garrison 155
+expect hero.155.owner 1
+expect hero.155.army.0 -1 x 0
+expect town.0.army.3 2 x 30
+
+case an unowned town keeps its own guards
+setup erm HE155:O0/1
+setup erm HE155:C0/0/0/11
+setup erm CA12/12/0:H0/155 M2/3/2/30
+answer left
+click 12 12 0 +shift
+expect town.0.owner -1
+expect town.0.garrison -1
+expect hero.155.owner -1
+expect town.0.army.3 2 x 30
+
+# Select Orrin after moving Valeska to town so the visitor is on the map.
+# Click the roof because the hero now covers the entrance.
+case a visitor joins Blue without a new tavern roll
+setup erm HE1:P16/14/0/2
+setup erm HE1:O0
+setup erm HE1:P12/12/0/1
+select 0
+answer right
+click 12 11 0 +shift
+expect town.0.owner 1
+expect town.0.visitor 1
+expect hero.1.owner 1
+expect player.0.heroes 1
+expect player.1.heroes 2
+expect player.1.hero.1 1
+
+case the visitor leaves a town given to neutral
+setup erm HE1:P16/14/0/2
+setup erm HE1:O0
+setup erm HE1:P12/12/0/1
+select 0
+answer left
+click 12 11 0 +shift
+expect town.0.owner -1
+expect town.0.visitor -1
+expect hero.1.owner -1
+expect player.0.heroes 1
+expect player.0.currentHero 0

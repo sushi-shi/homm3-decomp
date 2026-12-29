@@ -1,163 +1,133 @@
 --!strict
+--@option 795
 -- ERA Scripts 795
 local api = require("./api")
+local c = require("./ids").creature
 local night = require("./night")
+local say = require("./text_es795").say
 
-local function match(t: api.Company, filter: number): boolean
-    if filter == 1 then return not t.shooter and not t.flyer end
-    if filter == 2 then return t.shooter end
-    if filter == 3 then return t.flyer end
-    if filter == 4 then return t.living end
-    return true
-end
+local offers = require("./night_offers")
+local monster = 21
 
-local function score(t: api.Company, by: number): number
-    if by == 0 then return t.level end
-    if by == 1 then return t.fight end
-    if by == 2 then return t.count end
-    if by == 3 then return t.count * t.fight end
-    return t.experience
-end
-
-local function selectTroops(e: api.NightEncounter, filter: number, by: number, least: boolean): number
-    local best, slot = 0, -1
-    for i = 0, 6 do
-        local group = e.troops[i]
-        if group.unit >= 0 and group.count > 0 and match(group, filter) then
-            local value = score(group, by)
-            if slot < 0 or (if least then value < best else value > best) then best, slot = value, i end
+-- Lines 974–1184. A side can strike once per round. Try opponents
+-- without replacement and keep the first one with an open landing.
+local function action(e: api.BattleAction, r: api.BattleActionResult)
+    if e.stage == "round" then
+        if e.left[0] ~= 0 then r.left[0].write = true end
+        if e.right[0] ~= 0 then r.right[0].write = true end
+        return
+    end
+    if e.stage ~= "ready" or e.battle.placement or e.actor.side < 0 or e.actor.count == 0 then return end
+    local right = e.actor.side == 1
+    local used = if right then e.right[0] else e.left[0]
+    local party = e.raid
+    if used ~= 0 or party.idle or party.count == 0 or api.draw(0, 3) ~= 0 then return end
+    local choices: {number} = {}
+    for i = 0, 20 do
+        local enemy = party.targets[i]
+        if enemy.generation ~= 0 and enemy.unit ~= c.firstAidTent then table.insert(choices, i) end
+    end
+    while #choices > 0 do
+        local i = 1 + api.draw(0, #choices - 1)
+        local slot = choices[i]
+        local enemy = party.targets[slot]
+        if enemy.count > 0 then
+            local raid = r.raid
+            raid.strike, raid.slot, raid.unit = true, slot, c.rogue
+            raid.hex = enemy.landings[api.draw(0, enemy.count - 1)]
+            raid.attack, raid.defense, raid.hp, raid.low, raid.high, raid.speed = 10,10,20,5,7,100
+            raid.single, raid.plural = say("es.795.assassins.singName"), say("es.795.assassins.plurName")
+            raid.appear, raid.leave = say("es.795.assassins.appear"), say("es.795.assassins.disappear")
+            local mark = if right then r.right[0] else r.left[0]
+            mark.write, mark.value = true, 1
+            return
         end
+        choices[i] = choices[#choices]
+        table.remove(choices)
     end
-    return slot
 end
 
-local undead = {{58,59,141}, {60,61,159}, {62,63,63}, {64,65,65}, {66,67,172}, {68,69,69}, {154,154,196}}
-local function convert(e: api.NightEncounter, r: api.NightEncounterResult)
-    local s = e.site
-    local criteria = {0, 2, 3, 4}
-    local slot = selectTroops(e, 4, criteria[s.subtype+1], s.subtype ~= 1)
-    if slot < 0 then return end
-    local t = e.troops[slot]
-    local row = math.clamp(t.level + s.quantity, 1, 7)
-    local result = undead[row][s.variant+1]
-    if result == 196 and t.hp * t.count < e.hp[196] then result = 154 end
-    if e.fight[result] <= 0 then result = undead[row][1] end
-    if e.fight[result] <= 0 then return end
-    r.consume, r.accept = true, row >= 3
-    r.exchange, r.slot = result, slot
-    r.amount = math.min(32767, t.count, t.count * t.fight // e.fight[result] + 1)
-    r.question = "Agree to the transformation?"
-end
-
-local function sale(e: api.NightEncounter, r: api.NightEncounterResult)
-    if e.offer < 0 then return end
-    local res, wealth = 0, e.funds[0] // 2
-    for i = 1, 6 do
-        local balance = e.funds[i] // (if i == 6 then 1000 elseif i == 2 then 2 else 1)
-        if balance < wealth then res, wealth = i, balance end
-    end
-    local cash = e.price * e.site.quantity // 100
-    cash = cash * (if e.rarity == 4 then 5 elseif e.rarity == 8 then 6 elseif e.rarity == 16 then 7 else 4) // 4
-    local reward = if res == 6 then cash // 500 * 500 elseif res == 0 or res == 2 then cash // 400 else cash // 800
-    r.consume, r.accept, r.sell = true, e.site.quantity >= 100, true
-    r.give[res] = math.min(1000000, reward)
-    r.question = "Exchange an artifact from the backpack for some resources?"
-end
-
-local function conflict(e: api.NightEncounter, r: api.NightEncounterResult)
-    local s = e.site
-    if s.unit < 0 or s.other < 0 or e.fight[s.other] <= 0 or e.fight[s.unit] <= 0 then return end
-    local level = math.max(1, e.tier+1)
-    local aid = math.min(32767, e.day * 3 // (level * level) + 1)
-    local enemies = math.min(32767, aid * e.fight[s.unit] * s.quantity // 3 // e.fight[s.other] + 1)
-    local value = math.max(0, e.value // 2)
-    r.ally, r.aided = s.unit, aid
-    r.consume = true
-    r.gold = math.min(2147483647, value * aid)
-    if e.human then
-        r.guards, r.count = s.other, enemies
-        r.question = "Join the battle and protect the outnumbered troops?"
+-- Lines 1242–1289. Bounty settlement may have recruited the loser.
+-- Only a still-unowned hero supplies a company to the victor.
+local function settlement(e: api.BattleReward, r: api.BattleRewardResult)
+    if e.stage ~= "final" or not e.finishHeroes or e.retreated or e.surrendered or not e.defeated
+        or e.winner < 0 or e.loser < 0 or e.winner == e.loser or e.followers < 1 then return end
+    if not e.interactive or e.simulated then
+        r.followers = "enlist"
         return
     end
-    local power, vacant = 0, -1
-    for i = 0, 6 do
-        local t = e.troops[i]
-        power += t.fight*t.count
-        if t.count <= 0 and vacant < 0 then vacant = i end
-    end
-    if power // 2 < enemies * e.fight[s.other] then return end
-    r.accept = true
-    if power // 5 < enemies * e.fight[s.other] then
-        r.give[6] = math.min(1000000, aid // 2 * value)
-        return
-    end
-    local weakest = selectTroops(e, 0, 3, true)
-    if vacant >= 0 then
-        r.slot = vacant
-    elseif weakest >= 0 and score(e.troops[weakest], 3)*3 < aid*e.fight[s.unit] then
-        r.slot = weakest
-    else
-        r.give[6] = math.min(1000000, r.gold)
-        return
-    end
-    r.exchange, r.amount = s.unit, aid
+    r.followers = "offer"
+    r.prompt = say("es.795.assassins.capture")
+    local name = say(if e.followers == 1 then "es.795.assassins.singName" else "es.795.assassins.plurName")
+    r.hints[0] = tostring(e.followers) .. " " .. string.sub(name, 1, 12)
+    local room = 2147483647 - math.max(0, e.wallet.resources[6])
+    r.payment.change[6] = math.min(room, 200 * e.followers)
 end
 
-local function encounter(e: api.NightEncounter, r: api.NightEncounterResult)
-    local s = e.site
-    local res, q = s.resource, s.quantity
-    r.buy, r.guards, r.primary, r.exchange, r.slot, r.ally = -1,-1,-1,-1,-1,-1
-    if s.kind == "stash" then
-        r.consume, r.accept = true, true
-        r.give[res] = q
-        if e.human then r.guards, r.count = s.unit, s.subtype end
-        r.question = "Attack the guards for the cache?"
-    elseif s.kind == "merchant" and e.funds[res] >= q then
-        r.consume, r.accept = true, not e.equipped
-        r.take[res], r.buy = q, s.subtype
-        r.question = "Purchase the artifact for this price?"
-    elseif s.kind == "instructor" then
-        local slot = selectTroops(e, s.subtype, s.variant, q == 1)
-        if slot < 0 then return end
-        local t = e.troops[slot]
-        if t.experience >= t.maximum then return end
-        local missing = 100 - t.experience * 100 // t.maximum
-        local price = math.max(100, t.fight * t.count * missing // 500)
-        if price > e.funds[6] or price > 1000000 then return end
-        r.consume = true
-        r.accept = price <= e.funds[6] // 2 and t.count >= (7-t.level)^2 * 4
-        r.slot, r.train, r.take[6], r.spendMovement = slot, true, price, math.max(0, e.movement)
-        r.question = "Spend a day and gold on training the troops?"
-    elseif s.kind == "mentor" and e.funds[res] >= q then
-        r.consume, r.accept = true, q <= e.funds[res] // 2
-        r.primary, r.points = s.subtype, s.variant
-        r.take[res], r.spendMovement = q, s.variant*300
-        r.question = "Will you pay for a lesson with a mentor?"
-    elseif s.kind == "ghost" and e.mana >= q * 20 then
-        r.consume, r.accept = true, true
-        r.spendMana = q*20
-        for i = 0, (if e.mithril then 7 else 6) do
-            r.give[i] = (1 + e.roll[i] % (q+1)) * (if i == 6 then 100 else 1)
+-- Lines 1192 to 1235. A loose install can lack the button sprite.
+-- Only that window's portrait then accepts the Shift-click shortcut.
+local function controls(e: api.ScreenControls, r: api.ScreenControlsResult)
+    if e.screen ~= "hero" or e.room == 0 then return end
+    local button = r.items[0]
+    button.name, button.sprite = "assassins", "assasins.def"
+    button.x, button.y, button.width, button.height = 522, 430, 52, 36
+    button.hint = say("es.795.assassins.plurName")
+    button.help = button.hint
+    button.replaces, button.optional = "dismissLabel", true
+    r.count = 1
+end
+
+local function orders(e: api.ScreenCommand, r: api.ScreenCommandResult)
+    if e.screen ~= "hero" or e.device ~= "left" or e.hero < 0 then return end
+    local party = e.followers
+    if e.role == "button" then
+        if e.button ~= "assassins" or e.down or e.shift or e.ctrl or e.alt then return end
+    elseif e.role ~= "portrait" or not e.down or not e.shift or party.button or party.held then
+        return
+    end
+    local count = party.count
+    local ask = party.own and count > 0
+    if e.step > 0 then
+        if ask and e.reply == 1 then
+            r.action, r.pause = "preference", not party.idle
+        else
+            r.action = "consume"
         end
-        r.question = "Give some spell points to the disappearing ghost?"
-    elseif s.kind == "necromancer" then
-        convert(e, r)
-    elseif s.kind == "hoarder" then
-        sale(e, r)
-    elseif s.kind == "conflict" then
-        conflict(e, r)
-    elseif s.kind == "assassins" and e.funds[6] >= q then
-        r.consume, r.accept = true, true
-        r.hire, r.take[6] = s.subtype, if e.human then q else q // 2
-        r.question = "Redeem the lives of some {Assassins}?"
+        return
+    end
+    r.action = "prompt"
+    local prompt = r.prompt
+    prompt.kind = if ask then "question" else "notice"
+    prompt.count = 1
+    -- The normal dialog stores a 16-bit count. The caption carries the
+    -- full number even for a detachment larger than 65535.
+    local icon = c.rogue + (count % 65536) * 65536
+    prompt.pictures[0].kind = monster
+    prompt.pictures[0].number = if icon >= 2147483648 then icon - 4294967296 else icon
+    local plural = say("es.795.assassins.plurName")
+    if count < 1 then
+        prompt.text, prompt.caption = say("es.795.assassins.noUnits"), plural
+        return
+    end
+    prompt.caption = tostring(count) .. " " .. (if count == 1 then say("es.795.assassins.singName") else plural)
+    prompt.text = say("es.795.assassins.header")
+    if ask then
+        prompt.text ..= say("es.endl") .. say("es.endl") ..
+            say(if party.idle then "es.795.assassins.restrict" else "es.795.assassins.allow")
     end
 end
 
-local function assassins(e: api.Assassins, r: api.AssassinsResult)
-    r.strike = e.count > 0 and e.roll < 25
-    r.attack, r.defense, r.hp, r.low, r.high = 10,10,20,5,7
-    r.ransom = 200 * e.count
+-- Lines 851–861 divide the opposition into equal stacks. The rescued
+-- company arrives in the middle after both sides have deployed.
+local function rescue(e: api.BattleDeploy, r: api.BattleDeployResult)
+    if e.stage ~= "rescue" or e.enemies <= 0 then return end
+    r.groups = if e.enemies % 3 == 0 then 3 elseif e.enemies % 2 == 0 then 2 else 1
+    r.rescueHex = 94
 end
 
-return {onNightPatrol=night.patrol, onNightSeed=night.seed, onNightEncounter=encounter,
-        onAssassins=assassins, onDescription=night.description}
+return {onMapScan=night.placement, onMapSite=night.seed,
+        onTurn=api.at(2200,night.patrol), onAdventureUse=offers.visit,
+        onBattleDeploy=api.at(310, rescue),
+        onBattleAction=api.at(2200,action), onBattleReward=api.at(360,settlement),
+        onScreenControls=controls, onScreenCommand=orders,
+        onDescription=night.description}

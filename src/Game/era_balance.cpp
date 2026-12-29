@@ -15,17 +15,24 @@
 #include "misc.h"
 #include "era.h"
 #include "era_creatures.h"
+#include "era_dwelling_types.h"
 #include "era_balance.h"
+#include "era_fate.h"
 #include "era_career.h"
+#include "era_commanders.h"
 #include "era_sites.h"
+#include "era_cells.h"
 #include "era_options.h"
 #include "era_ranks.h"
+#include "era_skills.h"
 #include "herotraits.h"
 #include "bridge.h"
+#include "era_setup.h"
 #include "state.h"
+#include "expansion.h"
+#include "textresource.h"
 
 #include <stdio.h>
-#include <limits.h>
 #include <string.h>
 
 extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
@@ -37,7 +44,9 @@ static FactionPolicy s_policy;
 static THeroSpecificAbility s_original[kNumHeroes];
 static ChampionResult s_heroes[kNumHeroes];
 static HeroNoteResult s_notes[kNumHeroes];
+static int s_pictures[kNumHeroes];
 static bool s_playing;
+static bool s_changed;
 
 const FactionPolicy& factionPolicy()
 {
@@ -47,7 +56,7 @@ const FactionPolicy& factionPolicy()
 static bool allowed(const ChampionResult& r)
 {
     switch (r.kind) {
-    case -1: return r.title[0] != 0;
+    case -1: return r.detail[0] != 0;
     case eHeroAbilitySecondarySkill: return unsigned(r.target) < kNumSecSkills;
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal:
@@ -60,6 +69,102 @@ static bool allowed(const ChampionResult& r)
                r.target != r.upgrade && r.alternate != r.upgrade;
     case eHeroAbilityDragons: return true;
     default: return false;
+    }
+}
+
+// ES 788:107 clears the old picture. WoG's FindHeroSpecIcon then looks up
+// the new specialty in the same order in un32.def and un44.def. An upgrade
+// specialist shows the creature that the two starting kinds become.
+static int rebornPicture(const THeroSpecificAbility& a, int fallback)
+{
+    // h3era.exe 0x799448, 0x7994B8, 0x7997CC and 0x7997F8. The game bug
+    // fixes plugin exchanges Fireball and Inferno (0x79984C, 0x799850).
+    static const short skills[] = {
+        300, 0, 23, 302, 295, 3, 297, 304, 41, 299, 294, 13, 69, 4,
+        145, 292, 305, 296, 301, 303, 293, 298, 102, 16, 26, 62, 20, 8
+    };
+    static const short creatures[] = {
+        158, 159, 1, 160, 2, 161, 5, 162, 12, 163, 7, 164, 165, 166,
+        167, 168, 17, 169, 21, 170, 31, 171, 19, 172, 22, 173, 174, 175,
+        176, 177, 32, 178, 34, 179, 44, 180, 33, 181, 37, 182, 183, 184,
+        51, 185, 53, 186, 48, 187, 50, 188, 55, 189, 49, 190, 155, 191,
+        71, 192, 64, 193, 67, 194, 65, 195, 66, 196, 68, 197, 198, 199,
+        87, 200, 80, 201, 83, 202, 203, 204, 82, 205, 86, 206, 207, 208,
+        100, 209, 103, 210, 98, 211, 101, 212, 99, 213, 96, 214, 215, 149,
+        113, 216, 114, 217, 116, 220, 117, 218, 112, 219, 119, 221, 222, 223,
+        226, 129, 130, 131, 234, 235, 224, 225, 128, 231, 353, 228, 353, 230,
+        353, 227, 353, 229, 232, 233, 236, 237, 238, 239, 147, 148, 240, 241,
+        242, 243, 244, 245, 246, 247, 6, 248, 249, 356, 250, 251, 252, 253,
+        254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267,
+        268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281,
+        282, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 355
+    };
+    static const short resources[] = {287, 38, 288, 60, 94, 111, 15};
+    // The rebirth draws spell 15 through 26, or a curse with an explicit
+    // picture (ES 788:395) in place of adventure spell 0 through 3.
+    static const short spells[] = {138, 30, 315, 324, 45, 11, 63, 57, 73, 72, 313, 330};
+    const unsigned subject = a.m_subject;
+    switch (a.m_type) {
+    case eHeroAbilitySecondarySkill:
+        return subject < sizeof(skills)/sizeof(*skills) ? skills[subject] : fallback;
+    case eHeroAbilityCreature:
+    case eHeroAbilityCreatureUpgrade: {
+        const unsigned unit = a.m_type == eHeroAbilityCreature ? subject : unsigned(a.m_upgradeResult);
+        return unit < sizeof(creatures)/sizeof(*creatures) ? creatures[unit] : fallback;
+    }
+    case eHeroAbilityResource:
+        return subject < sizeof(resources)/sizeof(*resources) ? resources[subject] : fallback;
+    case eHeroAbilitySpell:
+        if (subject <= 3)
+            return 353;
+        return subject >= 15 && subject <= 26 ? spells[subject - 15] : fallback;
+    }
+    return fallback;
+}
+
+// Use a specialist's original row for the replacement when a dry map
+// forbids Logistics too. The scenario snapshot owns all three labels.
+void adoptSkillSpecialty(int id, int skill)
+{
+    if (!s_changed || unsigned(id) >= kNumHeroes || unsigned(skill) >= kNumSecSkills)
+        return;
+    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
+    for (int i = 0; i < kNumHeroes; ++i)
+        if (s_original[i].m_type == eHeroAbilitySecondarySkill && s_original[i].m_subject == skill) {
+            a = s_original[i];
+            return;
+        }
+    a.m_type = eHeroAbilitySecondarySkill;
+    a.m_subject = skill;
+}
+
+int championPicture(int id)
+{
+    const THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
+    if (handles(onRebirth) && read(Reborn, id))
+        return rebornPicture(a, id);
+    if (handles(onChampion) && s_pictures[id]>=0)
+        return s_pictures[id];
+    return a.m_type==eHeroAbilityWoG ? 155+a.m_subject : id;
+}
+
+// Advanced Classes brings its own names and descriptions of the specialties.
+static void classTalents()
+{
+    static TSpreadsheetResource* s_sheet;
+    if (!s_sheet)
+        s_sheet = ResourceManager::ClassTable("HeroSpec.txt");
+    if (!s_sheet || s_sheet->GetNumberOfRows() < kNumHeroes+2) {
+        report("Advanced Classes: HeroSpec.txt is missing from the mod's archive");
+        return;
+    }
+    for (int i=0; i<kNumHeroes; ++i) {
+        const TSpreadsheetResource::TStringVector& row = s_sheet->GetRow(i+2);
+        if (row.size() < 3)
+            continue;
+        g_heroSpecificAbilitiesImp[i].m_shortText = row[0];
+        g_heroSpecificAbilitiesImp[i].m_mediumText = row[1];
+        g_heroSpecificAbilitiesImp[i].m_longText = row[2];
     }
 }
 
@@ -79,8 +184,24 @@ bool balancedHint(int id, bool control)
     return true;
 }
 
-void configureBalance()
+static void applyChampion(THeroSpecificAbility& a, const ChampionResult& changed)
 {
+    a.m_type = changed.kind;
+    a.m_subject = changed.target;
+    a.m_upgradeAlternateSubject = TCreatureType(changed.alternate);
+    a.m_upgradeResult = TCreatureType(changed.upgrade);
+    a.m_creatureAttackBonus = changed.attack;
+    a.m_creatureDefenseBonus = changed.defense;
+    a.m_creatureDamageBonus = changed.damage;
+    if (changed.title[0])
+        a.m_shortText = a.m_mediumText = changed.title;
+    if (changed.detail[0])
+        a.m_longText = changed.detail;
+}
+
+void configureBalance(bool loading)
+{
+    s_playing = loading;
     FactionSetup e = { unitAvailable(eCreatureWerewolf) };
     FactionSetupResult r = {0};
     emit(e,r);
@@ -92,9 +213,14 @@ void configureBalance()
             memset(&s_notes[id],0,sizeof(HeroNoteResult));
             emit(note,s_notes[id]);
         }
+    s_changed=plugins() || handles(onChampion) || handles(onSailingSkill);
+    if (s_changed)
+        memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
+    if (handles(onChampion) && advancedClasses())
+        classTalents();
+    // ERA clears WoG's replacements for Nagash and Jeddite on startup.
     if (!handles(onChampion))
         return;
-    memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
     for (int i=0; i<kNumHeroes; ++i) {
         THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
         Champion event = {i};
@@ -103,27 +229,23 @@ void configureBalance()
         event.subject = a.m_subject;
         ChampionResult& changed = s_heroes[i];
         memset(&changed,0,sizeof(changed));
-        changed.kind = changed.alternate = changed.upgrade = -1;
-        if (!emit(event,changed) || !allowed(changed))
+        changed.kind = changed.alternate = changed.upgrade = changed.picture = -1;
+        const bool handled = emit(event,changed);
+        s_pictures[i] = handled ? changed.picture : -1;
+        if (!handled || !allowed(changed)) {
+            changed.afterMap = false;
             continue;
-        a.m_type = changed.kind;
-        a.m_subject = changed.target;
-        a.m_upgradeAlternateSubject = TCreatureType(changed.alternate);
-        a.m_upgradeResult = TCreatureType(changed.upgrade);
-        a.m_creatureAttackBonus = changed.attack;
-        a.m_creatureDefenseBonus = changed.defense;
-        a.m_creatureDamageBonus = changed.damage;
-        if (changed.title[0])
-            a.m_shortText = a.m_mediumText = changed.title;
-        if (changed.detail[0])
-            a.m_longText = changed.detail;
+        }
+        if (loading || !changed.afterMap)
+            applyChampion(a,changed);
     }
 }
 
 void restoreBalance()
 {
-    if (handles(onChampion))
+    if (s_changed)
         memcpy(g_heroSpecificAbilitiesImp,s_original,sizeof(s_original));
+    s_changed=false;
     s_playing = false;
     memset(&s_policy,0,sizeof(s_policy));
 }
@@ -137,6 +259,7 @@ void recruitTable(int id, THeroTraits& t)
     Recruits e = {id};
     e.policy = s_policy;
     e.day = gpGame->get_current_turn();
+    e.random = generatedMap();
     RecruitsResult r = {{t.m_1stStack,t.m_2ndStack,t.m_3rdStack},
         {t.m_1stStackLow,t.m_2ndStackLow,t.m_3rdStackLow},
         {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh}};
@@ -154,15 +277,81 @@ void recruitTable(int id, THeroTraits& t)
     t.m_3rdStackLow = r.low[2]; t.m_3rdStackHigh = r.high[2];
 }
 
-static void prepareHero(hero* who, int id)
+static void addMachine(hero* who, int machine)
+{
+    const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+machine);
+    if (who->get_artifact(slot).type == eArtifactNone)
+        who->equip_artifact(TArtifact(eArtifactBallista+machine),slot);
+}
+
+// The settings of the map follow, so its own skills, troops and spells for a hero win.
+void presetHeroes()
+{
+    if (!handles(onHeroPreset))
+        return;
+    for (int id=0; id<kNumHeroes; ++id) {
+        hero* who = gpGame->GetHero(THeroID(id));
+        HeroPreset e = {id};
+        e.absent = who->id != id;
+        HeroPresetResult r = {{-1,-1,-1,-1,-1},{0},{-1,-1}};
+        int i;
+        for (i=0; i<4; ++i)
+            r.primary[i] = who->GetStoredPrimarySkill(i);
+        for (i=0; i<7; ++i) {
+            r.unit[i] = e.absent ? -1 : who->heroArmy.armies[i];
+            r.count[i] = e.absent ? 0 : who->heroArmy.numTroops[i];
+        }
+        r.mana = who->mana;
+        r.grandmaster = -1;
+        if (!emit(e,r))
+            continue;
+        if (!e.absent) {
+            for (i=0; i<5; ++i)
+                if (r.skill[i] >= 0)
+                    setSkill(who,r.skill[i],r.level[i]);
+            if (r.grandmaster >= 0)
+                setCareerValue(id,r.grandmaster,2);
+            if (r.commanderAbilities) {
+                Commander npc;
+                if (commanderState(who,npc)) {
+                    npc.abilities |= r.commanderAbilities;
+                    saveCommander(id,npc);
+                }
+            }
+            for (i=0; i<2; ++i)
+                if (r.spell[i] >= 0 && r.known[i])
+                    who->SetSpellAccess(SpellID(r.spell[i]),true,true);
+                else if (r.spell[i] >= 0)
+                    who->ForgetSpell(SpellID(r.spell[i]));
+        }
+        // ReMagic initializes base stats even on unused hero records.
+        for (i=0; i<4; ++i)
+            if (who->GetStoredPrimarySkill(i) != r.primary[i])
+                who->SetPrimarySkill(TPrimarySkill(i),r.primary[i]);
+        who->mana = short(r.mana);
+        if (e.absent)
+            continue;
+        if (r.book && who->get_artifact(eArtifactSlotSpellbook).type == eArtifactNone)
+            who->equip_artifact(TArtifact(eArtifactSpellbook),eArtifactSlotSpellbook);
+        for (i=0; i<3; ++i)
+            if (r.machines[i])
+                addMachine(who,i);
+        for (i=0; i<7; ++i)
+            if ((who->heroArmy.armies[i] != r.unit[i] || who->heroArmy.numTroops[i] != r.count[i]) &&
+                (r.unit[i] < 0 || unitAvailable(r.unit[i]))) {
+                who->heroArmy.armies[i] = r.count[i] ? TCreatureType(r.unit[i]) : eCreatureNone;
+                who->heroArmy.numTroops[i] = r.unit[i] >= 0 ? r.count[i] : 0;
+            }
+    }
+}
+
+static void prepareHero(hero* who, int id, bool loading)
 {
     HeroStart e = {id};
+    e.loading = loading;
     e.policy = s_policy;
     e.random = generatedMap();
     e.owner = who->playerOwner;
-    if (advancedClasses())
-        for (int j=0; j<4; ++j)
-            e.roll[j]=roll16();
     HeroStartResult r = {{0}};
     int i;
     for (i=0; i<4; ++i)
@@ -195,10 +384,10 @@ static void prepareHero(hero* who, int id)
     // Free removed slots before adding any new ones.
     for (i=0; i<kNumSecSkills; ++i)
         if (who->SSLevel[i] && !r.skill[i])
-            who->SetSS(i,0);
+            setSkill(who,i,0);
     for (i=0; i<kNumSecSkills; ++i)
         if (r.skill[i] && who->SSLevel[i] != r.skill[i])
-            who->SetSS(i,r.skill[i]);
+            setSkill(who,i,r.skill[i]);
     for (i=0; i<kNumSpells; ++i)
         if ((r.spell[i] != 0) != who->is_in_spellbook(SpellID(i))) {
             if (r.spell[i])
@@ -206,123 +395,112 @@ static void prepareHero(hero* who, int id)
             else
                 who->ForgetSpell(SpellID(i));
         }
-    for (i=0; i<3; ++i) {
-        TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+i);
-        if (r.machines[i] && who->get_artifact(slot).type == eArtifactNone)
-            who->equip_artifact(TArtifact(eArtifactBallista+i),slot);
+    for (i=0; i<3; ++i)
+        if (r.machines[i])
+            addMachine(who,i);
+}
+
+// "41 wog - rebalanced factions.erm", lines 442 to 482, and "11 wog - neutral town.erm", line 475.
+static void bless(hero* who)
+{
+    enum { Days = 999 };
+    LegacyBonus e = {who->id};
+    e.policy = s_policy;
+    LegacyBonusResult r = {0};
+    if (!emit(e,r))
+        return;
+    if (r.mana)
+        addFate(who,GainsMana,r.mana,Days);
+    if (r.experience)
+        addFate(who,GainsExperience,r.experience,Days);
+    if (r.gold)
+        addFate(who,GainsGold,r.gold,Days);
+    if (r.movement)
+        addFate(who,Hastened,r.movement,Days);
+}
+
+void prepareHeroes(bool loading)
+{
+    if (!handles(onHeroStart))
+        return;
+    for (int i=0; i<kNumHeroes; ++i) {
+        hero* who = gpGame->GetHero(THeroID(i));
+        if (who->id == i)
+            prepareHero(who,i,loading);
     }
 }
 
 void startHeroes()
 {
     s_playing = true;
-    if (handles(onHeroStart))
+    // OnAfterErmInited runs after the first day's movement has been calculated.
+    if (handles(onChampion))
         for (int i=0; i<kNumHeroes; ++i)
-            if (gpGame->GetHero(THeroID(i))->id == i)
-                prepareHero(gpGame->GetHero(THeroID(i)),i);
+            if (s_heroes[i].afterMap)
+                applyChampion(g_heroSpecificAbilitiesImp[i],s_heroes[i]);
+    prepareHeroes(false);
+    grantCommanderSpecialties();
+    if (handles(onLegacyBonus))
+        for (int i=0; i<kNumHeroes; ++i) {
+            hero* who = gpGame->GetHero(THeroID(i));
+            if (who->id == i)
+                bless(who);
+        }
 }
 
-void blessings(hero* who)
+// "41 wog - rebalanced factions.erm", line 705: no hero upgrades a creature to
+// itself, or to one that would be upgraded back to it.
+int heroUpgrade(int unit, int upgrade)
 {
-    if (!handles(onLegacyBonus) || !who || unsigned(who->playerOwner) >= kNumPlayers)
-        return;
-    LegacyBonus e = {who->id};
-    e.policy = s_policy;
-    e.day = gpGame->get_current_turn();
-    LegacyBonusResult r = {0};
-    if (!emit(e,r))
-        return;
-    i32& gold = gpGame->player[who->playerOwner].resources[GOLD];
-    if (gold <= INT_MAX-r.gold)
-        gold += r.gold;
-    if (r.mana && who->mana < who->GetMaxMana()) {
-        int amount = who->mana + r.mana;
-        who->mana = short(amount < who->GetMaxMana() ? amount : who->GetMaxMana());
-    }
-    if (who->currMobility <= INT_MAX-r.movement)
-        who->currMobility += r.movement;
-    if (r.experience && who->experience <= INT_MAX-r.experience)
-        who->GiveExperience(r.experience,true,gpGame->IsHuman(who->playerOwner));
+    if (s_policy.heroes && upgrade != eCreatureNone &&
+        (upgrade == unit || gpGame->get_upgraded_creature_type(TCreatureType(upgrade)) == unit))
+        return eCreatureNone;
+    return upgrade;
 }
 
-static int s_stage;
-void mature(int day)
+// Keep the entrance, pool index and owner. Different templates have
+// different anchors. Only change the stock once the new footprint fits.
+static bool convertSettlement(generator& home, int id)
 {
-    if (day < 0) {
-        s_stage = 0;
-        return;
-    }
-    s_playing = true;
-    if (!handles(onMature))
-        return;
-    Mature e = {day,s_stage};
-    e.policy = s_policy;
-    MatureResult r = {-1};
-    if (!emit(e,r) || !unitAvailable(r.unit) || !r.stage || r.stage <= s_stage)
-        return;
-    TCreatureTypeTraits& t = creatureTable[r.unit];
-    int count = r.stage-s_stage;
-    if (t.cost[GOLD] > INT_MAX-r.gold*count || t.hitPoints > INT_MAX-r.hp*count)
-        return;
-    t.cost[GOLD] += count*r.gold;
-    t.hitPoints += count*r.hp;
-    s_stage = r.stage;
-}
-
-// Preserve walkability around the yellow entrance even when a wider DEF
-// replaces a small one. In particular it must not open a route around a
-// guard. D is the entrance and # an occupied square of either object.
-//
-//    .##.       ....
-//    .#D#  ->   ..D.
-static bool swapDwelling(NewmapCell* gate, const type_point& p, int site, int id)
-{
-    const int width = OBJECT_MASK_WIDTH*2-1;
-    const int height = OBJECT_MASK_HEIGHT*2-1;
-    struct Access { bool pass, block; } prior[height][width];
-    for (int step=0; step<2; ++step) {
-        for (int y=0; y<height; ++y)
-            for (int x=0; x<width; ++x) {
-                int col = p.x+x-width/2, row = p.y+y-height/2;
-                if (col < 0 || row < 0 || col >= MAP_WIDTH || row >= MAP_HEIGHT)
-                    continue;
-                NewmapCell* spot = gpGame->worldMap.cell(col,row,p.z);
-                Access& access = prior[y][x];
-                if (!step) {
-                    access.pass = spot->Passable != 0;
-                    access.block = spot->IsBlocked != 0;
-                } else {
-                    spot->Passable = access.pass;
-                    spot->IsBlocked = access.block;
-                }
-            }
-        if (!step && !replaceSite(gate,p,CREATURE_GENERATOR_1,site,id))
-            return false;
-    }
-    return true;
-}
-
-bool convertSettlement(generator& home, int id)
-{
-    if (!handles(onSettlement) || home.genClass != CREATURE_GENERATOR_1 ||
+    if (home.genClass != CREATURE_GENERATOR_1 || !unitAvailable(home.type[0]) ||
         home.mapX >= MAP_WIDTH || home.mapY >= MAP_HEIGHT || home.mapZ >= gpGame->GetNumMapLevels())
         return false;
-    type_point p(home.mapX,home.mapY,home.mapZ);
+    const type_point p(home.mapX,home.mapY,home.mapZ);
     NewmapCell* cell = gpGame->get_cell(p);
-    if (!cell->is_trigger || cell->type != CREATURE_GENERATOR_1 || cell->extraInfo != id)
+    Uncovered bare(cell);
+    if (!cell->is_trigger || cell->type != CREATURE_GENERATOR_1 || cell->extraInfo != id ||
+        cell->objectIndex != home.genType)
         return false;
     Settlement e = {home.genType};
     e.policy = s_policy;
-    e.roll = Random(0,3);
     SettlementResult r = {-1,-1};
-    if (!emit(e,r) || r.site < 0 || !unitAvailable(r.unit))
+    if (!emit(e,r) || !unitAvailable(r.unit) || !dwellingCreatures(CREATURE_GENERATOR_1,r.site) ||
+        !fitsSettlement(*cell,p,CREATURE_GENERATOR_1,r.site) ||
+        !replaceSite(cell,p,CREATURE_GENERATOR_1,r.site,id))
         return false;
-    if (swapDwelling(cell,p,r.site,id))
-        home.genType = (signed char)r.site;
     home.remove_bonus();
+    home.genType = short(r.site);
     home.type[0] = TCreatureType(r.unit);
-    home.population[0] = short(akCreatureTypeTraits[r.unit].growthRate);
+    // Grow derives both stock and guards from the final creature, even
+    // when an altar sells a messenger instead of its usual elemental.
+    home.Grow(true);
     home.update_bonus();
     return true;
+}
+
+void setupSettlements()
+{
+    const SiteScan scan(SiteStageSettle);
+    const bool remap = s_policy.neutral && handles(onSettlement);
+    const bool adjust = scan.selected(CREATURE_GENERATOR_1);
+    // A replacement may itself be a source in the reverse direction.
+    // Visit each original pool entry exactly once.
+    for (unsigned i = 0; i < gpGame->generatorPool.size(); ++i) {
+        generator& home = gpGame->generatorPool[i];
+        if (remap && convertSettlement(home,i))
+            continue;
+        if (adjust)
+            scan.residents(home);
+    }
 }
 }

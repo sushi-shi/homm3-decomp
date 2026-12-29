@@ -1,10 +1,13 @@
 --!strict
 --@setting 7
+--@script 41
+--@option 37&1 198&2 199&4
 -- WoG 37, 198, 199. Add 1 to balance creatures, 2 for hero specialties
 -- and starting skills, 4 for starting armies and future recruits.
 local api = require("./api")
 local hero = require("./rebalanced_heroes")
 local m = require("./ids").creature
+local say = require("./text_wog_41").say
 
 local function creature(e: api.Creature, r: api.CreatureResult, setting: number)
     if not bit32.btest(setting, 1) then return end
@@ -55,24 +58,55 @@ local function creature(e: api.Creature, r: api.CreatureResult, setting: number)
     end
 end
 
-local function mature(e: api.Mature, r: api.MatureResult, setting: number)
-    if not bit32.btest(setting, 1) or e.policy.enhanced then return end
-    r.unit,r.hp,r.gold = m.wyvernMonarch,20,25
-    r.stage = if e.day >= 22 then 2 elseif e.day >= 15 then 1 else 0
+-- Add the same total at daybreak and when the scenario table is rebuilt.
+local function mature(e: api.Turn, r: api.TurnResult, setting: number)
+    if (e.phase ~= "day" and e.phase ~= "restore") or e.subject ~= "summary" then return end
+    if e.day < 15 or not bit32.btest(setting, 1) or e.policy.enhanced then return end
+    local stages = if e.day >= 22 then 2 else 1
+    r.creature.unit = m.wyvernMonarch
+    r.creature.hp, r.creature.gold = 20 * stages, 25 * stages
 end
 
 local function fort(e: api.HillFort, r: api.HillFortResult, setting: number)
-    if not bit32.btest(setting, 1) or e.policy.neutral then return end
+    if e.mapSetup or not bit32.btest(setting, 1) or e.policy.neutral then return end
     if e.creature == m.masterGremlin then r.upgrade = m.halfling
     elseif e.creature == m.halfling then r.upgrade = m.masterGremlin
-    elseif not e.policy.rampart then
-        if e.creature == 133 then r.upgrade,r.free = 134,true
-        elseif e.creature == 134 then r.upgrade,r.free = 135,true
-        elseif e.creature == 135 then r.upgrade,r.free = 133,true end
+    elseif not e.policy.rampart and e.creature >= 133 and e.creature <= 135 then
+        -- Option 820 runs after line 230. It replaces the cycle but not
+        -- the temporary reduction to level zero at the Hill Fort (240).
+        r.free = true
+        if api.profile.es_additional_upgrades == nil then
+            r.upgrade = if e.creature == 135 then 133 else e.creature + 1
+        end
     end
 end
 
+-- Lines 182 and 206. The texts of script 28 are set before.
+local function describe(e: api.Description, r: api.DescriptionResult, setting: number)
+    if e.kind == "creature" and bit32.btest(setting, 1) and
+        (e.id == 101 or e.id == 45 and api.profile.wog_enhanced_monsters == nil) then
+        r.text ..= say("wog.37.monDesc")
+    end
+end
+
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult, setting: number)
+    if bit32.btest(setting, 2) and api.profile.advanced_classes == nil then r.options.heroes = true end
+end
+
+-- ERA Scripts' library, line 57: on a random map the balanced starting armies
+-- of option 764 switch option 199 off.
+local function armies(setting: number, random: boolean): number
+    return if random and api.profile.es_balanced_army ~= nil then bit32.band(setting, 3) else setting
+end
+
+local function recruits(e: api.Recruits, r: api.RecruitsResult, setting: number)
+    hero.recruits(e, r, armies(setting, e.random))
+end
+
+-- Line 701 runs while the scripts load. A map's own skills, spells and troops for a hero win.
 local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number)
+    if not e.loading then return end
+    setting = armies(setting, e.random)
     hero.prepare(e,r,setting)
     if not e.random or not bit32.btest(setting, 4) then return end
     local h = e.hero
@@ -102,5 +136,5 @@ local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number
     end
 end
 
-return {onCreature=creature, onHillFort=fort, onMature=mature, onHeroStart=prepare,
-    onLegacyBonus=hero.bonus, onChampion=hero.champion, onRecruits=hero.recruits, onHeroNote=hero.hint}
+return {onFactionSetup=setup, onDescription=describe, onCreature=creature, onHillFort=fort, onTurn=api.at(4000, mature), onHeroStart=prepare,
+    onLegacyBonus=hero.bonus, onChampion=hero.champion, onRecruits=recruits, onHeroNote=hero.hint}

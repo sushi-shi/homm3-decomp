@@ -1,0 +1,43 @@
+# How the cases of each file came out with main 6c1d24f73 with 0ec997c0b on 2026-12-24. The numbers in the last columns
+# are those of the list of findings of that round.
+file	cases that agree	seconds in the original and the port	verdict	what differs
+advanced-classes	1 of 11	61 + 27	not comparable	rules that roll ahead; where the damage differs, probably 63
+ai-visits-era	43 of 50	56 + 113	differs: 54	the others are rules that roll ahead
+ai-visits-wog	50 of 50	40 + 77	agrees	
+base-game	46 of 46	33 + 63	agrees	
+battle-clicks-era	5 of 10	30 + 31	differs: 30, 59, 60, 61	"all troops wait" was a mistake of the case
+battle-clicks-wog	4 of 6	12 + 12	differs: 30	texts of the army window
+battles	8 of 8	14 + 17	agrees	
+calendar-era	1 of 8	108 + 40	differs: 57, 58	hidden enemies; weeks and squares with a night event; the rest are rules that roll ahead
+calendar-wog	8 of 8	30 + 25	agrees	
+caves	87 of 91	96 + 165	differs: 50, 53	
+classes-skills	8 of 56	340 + 253	differs: 63	most cases: rules that roll ahead; two cases were set up differently
+computers	4 of 7	77 + 63	differs: 54	map start: rules that roll ahead
+computers-wog	3 of 4	51 + 36	open	a day of the computers: the port draws 1..100 for a fight with wild creatures that the original does not have; not explained yet
+difficulty-ai	2 of 3	10 + 7	not comparable	only the map start: the order of the first questions and rules that roll ahead
+difficulty-calendar	11 of 11	87 + 68	agrees	
+difficulty-neutrals	2 of 7	79 + 23	not comparable	options that switch themselves off on day 1; case corrected, play again
+difficulty-options	0 of 9	15 + 25	not comparable	the same, and options kept from case to case; case corrected, play again
+difficulty-sites	7 of 16	44 + 61	differs: 55, 56, 62	two cases: the harness recorded the action too early
+era-battles	10 of 10	80 + 39	agrees	
+era-creatures	25 of 30	117 + 117	differs: 59, 61	mighty gorgons: draws that the harness did not record
+era-visits	5 of 6	71 + 78	differs: 61	
+era-windows	6 of 24	94 + 165	differs: 31, 59, 64, 65	three cases: the window of the Commander was closed differently
+espionage	32 of 34	118 + 94	differs: small	the original shows an empty town name (20 wog, counter-spy) and leaves a count of 1 in an empty place of a garrison (20 wog:472); both are its own mistakes, the port has neither
+garrisons	2 of 6	62 + 67	differs: 66	map start: rules that roll ahead
+henchmen	4 of 4	9 + 9	agrees	
+hero-screen-classes	20 of 29	28 + 32	differs: 71	the table of bonuses: to be compared again with main
+hero-screen-wog	23 of 26	18 + 62	differs: 30, 31	
+heroes-meet-era	13 of 16	80 + 43	differs: 31, 67	and small: a spell scroll's text
+heroes-meet-wog	14 of 16	14 + 30	differs: 30	and small: a spell scroll's text
+human-ai	4 of 5	14 + 8	agrees, map start not comparable	a rule that rolls ahead at the map start
+human-ai-heroes	5 of 7	10 + 9	differs: 67	what an empty place of the backpack keeps
+human-ai-random	9 of 10	11 + 13	agrees, map start not comparable	a rule that rolls ahead at the map start
+interface	11 of 25	33 + 34	open	spell research, help with the keys, a hero chosen with Shift: see the list of open points; three cases with orders for all troops corrected
+keys	28 of 33	21 + 48	differs: 68, 69	
+landmarks	16 of 22	17 + 41	differs: 42	the Adventure Cave was set up differently, see caves; Living Skull: the harness does not record the input window of the original
+map-clicks-era	74 of 84	113 + 249	differs: 70	names of objects 40 and 63: 33; mines: rules that roll ahead; the neutral town was a mistake of the case
+map-clicks-wog	83 of 87	78 + 187	open	names of objects: 33; the right click on the system options; the neutral town was a mistake of the case
+released	1 of 4	60 + 33	differs: 48, 54	map start and the second week: the Sphinxes and rules that roll ahead; a day of the computers: 54
+released-battles	3 of 3	20 + 36	agrees	
+wog-battles	8 of 9	22 + 24	differs: 62	sorceresses and hell steeds: the spells after a strike

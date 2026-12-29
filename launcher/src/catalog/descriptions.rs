@@ -20,7 +20,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "advanced_classes" => (
             "Advanced Classes",
-            "Use all core class rules with every option off. On a hero’s screen press W for class points, A for skill groups, E for training and R for spells. Set the skill limit in Extra secondary skills.",
+            "The core class rules apply with every option off. On the hero screen, press W for class points, A for skill groups or E for the bonus table. With Spell Trainer enabled, R opens the spell list.",
         ),
         "ai_artifacts" => (
             "AI artifact management",
@@ -44,7 +44,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "chronicles" => (
             "Chronicles portraits",
-            "Display campaign portraits of Tarnum. Add the matching Tarnum PCX files to Data to see them.",
+            "Display Tarnum’s portraits in Heroes Chronicles. The pictures come from WoG’s campaigns_data.pac or matching PCX files in Data.",
         ),
         "difficulty_ai" => (
             "Difficulty Mod AI",
@@ -112,7 +112,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "es_battle_experience" => (
             "Stack experience",
-            "Let troops earn ranks in battle. Ctrl-click an army slot to inspect its rank or equip a Warlord’s Banner. The WoG archive adds creature bonuses.",
+            "Let troops earn ranks, in battle or after it with their hero. Right-click the picture in a creature’s window for its ranks. Drop a Warlord’s Banner on an army slot to equip it.",
         ),
         "es_bounty_hunting" => (
             "Bounty hunting",
@@ -324,7 +324,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "es_nightly_scouting" => (
             "Nightly scouting",
-            "Find encounters overnight. Scouting extends the search. Shift-click the portrait for Assassin orders, or Ctrl-Shift-click with Commanders enabled.",
+            "Find encounters overnight. Scouting extends the search. The hero screen has a button for the orders of hired Assassins.",
         ),
         "es_non_neutrals" => (
             "Neutral allegiances",
@@ -360,7 +360,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "es_secondary_skills" => (
             "Extra secondary skills",
-            "Allow heroes to learn up to 28 secondary skills. Use Skill pages to browse beyond the first eight.",
+            "Allow heroes to learn up to 28 secondary skills. Use Skill pages to browse those that the hero screen has no room for.",
         ),
         "es_self_education" => (
             "Self-education",
@@ -388,7 +388,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "es_tavern_preview" => (
             "Tavern previews",
-            "Inspect a hero’s skills, equipment and army at the tavern before deciding whether to hire them.",
+            "Keep a read-only hero window open after releasing the right mouse button over a tavern recruit. The original release closes it on release.",
         ),
         "es_team_ai" => (
             "AI team treasury",
@@ -440,11 +440,11 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "gem_scripts" => (
             "Map, town and battle shortcuts",
-            "Hold A and click troops in town to upgrade them. Alt+right-click a map tile for travel cost. Right-click a hero in battle to inspect them. Ctrl+L loads a game. The April 1 town shuffle is optional.",
+            "Hold A and click troops in town to upgrade them. Hold Alt for the names of objects on the map. Alt+right-click a tile for travel cost. Right-click a hero in battle to inspect them. Ctrl+L loads a game. The April 1 town shuffle is optional.",
         ),
         "gem_settings" => (
             "Enhancement settings",
-            "Set defaults for the enhancement scripts you enable. Press the tilde key (~) on the adventure map to change them for this save. Right-click a switch there for details.",
+            "Set defaults for the enhancement scripts you enable. During a game, open System Options and choose GEM-Settings. Right-click a switch for details.",
         ),
         "gem_spell_research" => (
             "Spell research",
@@ -452,7 +452,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "gem_town" => (
             "Town commands",
-            "Press the tilde key (~) in town or right-click the town name. Enabled scripts add commands for troop upgrades, spell research and settings. Advanced Classes adds workshop and Time Market commands for visiting heroes.",
+            "With Advanced Classes and a visiting hero, press the tilde key (~) in town or click the button beside the town name to open the two war machine workshops and the Market of Time.",
         ),
         "human_ai" => (
             "Human AI",
@@ -468,11 +468,19 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "quick_savings" => (
             "Quick saves",
-            "On the adventure map, S saves to the weekday slot and F5 saves to Quick. Weekday slots repeat each week.",
+            "On the adventure map, S saves to the weekday slot and F5 saves to Quick. Clicking End Turn saves to the weekday’s _End slot. The E key uses the usual autosave.",
         ),
         "secondary_skills_scrolling" => (
             "Skill pages",
             "Browse learned skills across pages without changing the order in which the hero acquired them.",
+        ),
+        "ten_skills" => (
+            "Ten secondary skills",
+            "Heroes can learn ten secondary skills. The hero screen shows them all and has numbers for morale and luck. Needs the pictures of the mod 10SSkills.",
+        ),
+        "random_wallpaper" => (
+            "Random wallpaper",
+            "The menus, the scenario window and the loading screen show other pictures each time the game starts and with each new map, and the menus have the logo of ERA. Needs the pictures of the mod Random wallpaper.",
         ),
         "trainer" => (
             "TrainerX editor",
@@ -708,7 +716,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "wog_garrisons" => (
             "Garrisons",
-            "Place neutral garrisons in narrow passes. Their armies grow weekly and fight behind mines and magical defenses. Defeat them for treasure.",
+            "Choose how many neutral garrisons guard narrow passes at map start. The game remembers your last choice until you change it here. Their armies grow weekly. Defeat them for treasure.",
         ),
         "wog_henchmen" => (
             "Henchmen",
@@ -784,7 +792,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "wog_message_settings" => (
             "Message settings",
-            "Choose which notices start muted. Right-click System Options on the adventure map to change them for the current player.",
+            "Choose which notices start muted. A button in the System Options changes them for the current player.",
         ),
         "wog_metamorphs" => (
             "Metamorphs",
@@ -845,6 +853,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_obelisk_runes" => (
             "Obelisk runes",
             "Use an obelisk’s rune to cast an adventure spell without spending mana. Each obelisk remembers its spell.",
+        ),
+        "wog_options" => (
+            "WoG options",
+            "Change the built-in WoG rules for dwellings, demolition, arrow towers, abandoned troops and artifacts, and cheats. Without this script, the usual WoG defaults apply.",
         ),
         "wog_palace_of_dreams" => (
             "Palace of Dreams",
@@ -1004,7 +1016,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "wog_world" => (
             "World changes",
-            "Change dwellings, banks, creatures and treasures on new maps. WoGify scales building replacements. Other changes use their own chances.",
+            "Change dwellings, banks, creatures and treasures on new maps and add Sphinxes with riddles. WoGify scales building replacements. Other changes use their own chances.",
         ),
         "wogify" => (
             "WoGify",

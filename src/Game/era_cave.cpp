@@ -14,9 +14,14 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_rounds.h"
 #include "era_creatures.h"
 #include "era_cave.h"
+#include "era_changes.h"
+#include "era_site_battle.h"
+#include "era_dialog.h"
 #include "era_landmarks.h"
+#include "era_inventory.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "path.h"
@@ -24,6 +29,9 @@
 #include "spelldefs.h"
 #include "bridge.h"
 #include "state.h"
+
+#include "combatwindow.h"
+#include "soundmgr.h"
 
 #include <stdio.h>
 #include <limits.h>
@@ -36,14 +44,12 @@ static int notes(int id)
     return (id * 100 + 57) * 8;
 }
 
-static bool foreignHero(int id, int owner)
+static hero* foreignHero(int id, int owner)
 {
-    if (unsigned(id)>=kNumHeroes)
-        return false;
+    if (unsigned(id) >= kNumHeroes)
+        return NULL;
     hero* other = gpGame->GetHero(THeroID(id));
-    return unsigned(other->playerOwner)<kNumPlayers && other->playerOwner!=owner &&
-        other->mapX>=0 && other->mapX<MAP_WIDTH && other->mapY>=0 && other->mapY<MAP_HEIGHT &&
-        other->mapZ>=0 && other->mapZ<gpGame->GetNumMapLevels() && other->heroArmy.HasCreatures();
+    return unsigned(other->playerOwner) < kNumPlayers && other->playerOwner != owner ? other : NULL;
 }
 
 static int wanted(hero* who, int& score)
@@ -58,63 +64,76 @@ static int wanted(hero* who, int& score)
     return r.slot;
 }
 
+// A tenth of the hit points of every stack, rounded down one by one.
+static int strength(const hero* who)
+{
+    int sum = 0;
+    for (int slot = 0; slot < 7; ++slot) {
+        int unit = who->heroArmy.armies[slot];
+        if (unitAvailable(unit))
+            sum += akCreatureTypeTraits[unit].hitPoints * who->heroArmy.numTroops[slot] / 10;
+    }
+    return sum;
+}
+
 void caveOffers(Visit& e)
 {
     e.mine = e.victim = e.thief = e.loot = -1;
-    if (e.site!=57 || !handles(onRogueTarget))
+    if (e.site != 57 || !handles(onRogueTarget))
         return;
-    int i;
-    for (i=0; i<gpGame->minePool.size(); ++i) {
+    int i, last = -1;
+    for (i = 0; i < gpGame->minePool.size(); ++i) {
         const mine& pit = gpGame->minePool[i];
-        if (pit.type==GOLD && pit.playerOwner>0 && pit.playerOwner!=e.player)
-            e.mine=i;
-    }
-    int priority=0;
-    double lowest=32767;
-    for (i=0; i<kNumHeroes; ++i) {
-        if (!foreignHero(i,e.player))
+        if (pit.type != GOLD || unsigned(pit.playerOwner) >= kNumPlayers || pit.playerOwner == e.player ||
+            read(RobbedMine, pit.playerOwner))
             continue;
-        hero* target=gpGame->GetHero(THeroID(i));
-        if (!read(RoguePlans,2*i)) {
-            double strength=0;
-            for (int j=0; j<7; ++j) {
-                int id=target->heroArmy.armies[j];
-                if (unitAvailable(id))
-                    strength+=double(akCreatureTypeTraits[id].hitPoints)*target->heroArmy.numTroops[j]/10;
-            }
-            if (strength<lowest) {
-                lowest=strength;
-                e.victim=i;
-                sprintf(e.victimName,"%.12s",target->name);
-            }
+        int at = (pit.mapZ * MAP_HEIGHT + pit.mapY) * MAP_WIDTH + pit.mapX;
+        if (at > last) {
+            last = at;
+            e.mine = i;
+            e.mineOwner = pit.playerOwner;
         }
-        if (!read(RoguePlans,2*i+1)) {
-            int slot=wanted(target,priority);
-            if (slot>=0) {
-                e.thief=i;
-                e.loot=target->get_artifact(TArtifactSlot(slot)).type;
-                sprintf(e.thiefName,"%.12s",target->name);
+    }
+    int priority = 0;
+    e.victimStrength = 32767;
+    for (i = 0; i < kNumHeroes; ++i) {
+        const hero* other = foreignHero(i, e.player);
+        if (!other)
+            continue;
+        int power = strength(other);
+        if (!read(RoguePlans, 2 * i) && power < e.victimStrength) {
+            e.victimStrength = power;
+            e.victim = i;
+            e.victimOwner = other->playerOwner;
+            e.victimSex = other->get_sex() != eSexMale;
+            sprintf(e.victimName, "%.31s", other->name);
+        }
+        if (!read(RoguePlans, 2 * i + 1)) {
+            int slot = wanted(gpGame->GetHero(THeroID(i)), priority);
+            if (slot >= 0) {
+                e.thief = i;
+                e.loot = other->get_artifact(TArtifactSlot(slot)).type;
+                sprintf(e.thiefName, "%.31s", other->name);
+                sprintf(e.lootName, "%.63s", akArtifactTraits[e.loot].m_name);
             }
         }
     }
 }
 
-static CaveJournal journal(int id,int week)
+static CaveJournal journal(int id)
 {
     CaveJournal j={{0}};
     for (int i=0; i<8; ++i)
         j.cargo[i]=read(CaveGoods,id*8+i);
-    if (read(CaveWeek,id*3)==week) {
-        j.pools=read(CaveWeek,id*3+1)&15;
-        j.altars=read(CaveWeek,id*3+2)&15;
-    }
+    j.pools=read(CaveWeek,id*3+1)&15;
+    j.altars=read(CaveWeek,id*3+2)&15;
     return j;
 }
 
 void caveJournal(Visit& e, VisitResult& r)
 {
     if (e.site==57)
-        r.journal=e.journal=journal(e.hero,e.week);
+        r.journal=e.journal=journal(e.hero);
 }
 
 static void orb(int owner,int job)
@@ -138,13 +157,18 @@ static void orb(int owner,int job)
 
 bool caveJob(hero* who,const Visit& e,const VisitResult& r)
 {
+    if (!who || who->id!=e.hero || unsigned(who->playerOwner)>=kNumPlayers || who->playerOwner!=e.player)
+        return false;
     switch (r.job) {
     case 1: {
         if (e.mine<0 || e.mine>=gpGame->minePool.size())
             return false;
         mine& m=gpGame->minePool[e.mine];
-        if (m.type!=GOLD || m.playerOwner==e.player || m.playerOwner<=0)
+        if (m.type!=GOLD || unsigned(m.playerOwner)>=kNumPlayers || m.playerOwner!=e.mineOwner ||
+            m.playerOwner==e.player || read(RobbedMine,m.playerOwner))
             return false;
+        // The owner hears of it at the start of the next own turn.
+        store(RobbedMine,m.playerOwner,e.mine+1);
         m.m_guards.Initialize();
         gpGame->ClaimMine(e.mine,e.player,const_normal_action);
         gpGame->SetVisibility(m.mapX,m.mapY,m.mapZ,e.player,3,false);
@@ -160,16 +184,21 @@ bool caveJob(hero* who,const Visit& e,const VisitResult& r)
             return false;
         hero* target=gpGame->GetHero(THeroID(e.thief));
         int score=0, slot=wanted(target,score);
-        if (slot<0 || target->get_artifact(TArtifactSlot(slot)).type!=e.loot ||
-            !who->GiveArtifact(TArtifact(e.loot),false,false))
+        if (slot<0 || target->get_artifact(TArtifactSlot(slot)).type!=e.loot)
             return false;
+        if (!canReceiveArtifact(who, e.loot, true) ||
+            !who->add_to_backpack(type_artifact(TArtifact(e.loot)))) {
+            if (e.human)
+                NormalDialog(who->get_backpack_error(TArtifact(e.loot)).c_str(), NORMAL_DIALOG_DEFAULT);
+            return false;
+        }
         target->remove_artifact(TArtifactSlot(slot));
         store(RoguePlans,e.thief*2+1,e.loot);
         break;
     }
     case 4:
         if (e.found && e.search==4)
-            store(RogueLead,tile(type_point(e.targetX,e.targetY,e.targetZ))*8+e.player,1);
+            store(RogueLead,e.player,read(RogueLead,e.player)|1<<(r.memo[0]&3));
         break;
     case 5: case 6: case 7: case 8:
         orb(e.player,r.job);
@@ -177,176 +206,188 @@ bool caveJob(hero* who,const Visit& e,const VisitResult& r)
     }
     for (int i=0; i<8; ++i)
         store(CaveGoods,e.hero*8+i,r.journal.cargo[i]);
-    store(CaveWeek,e.hero*3,e.week);
+    const int first = ((gpGame->get_current_turn() - 1) / 7) * 7 + 1;
+    store(CaveWeek,e.hero*3,r.journal.pools || r.journal.altars ? first : 0);
     store(CaveWeek,e.hero*3+1,r.journal.pools);
     store(CaveWeek,e.hero*3+2,r.journal.altars);
     store(HermitWealth,e.hero,r.personal[0]);
     return true;
 }
 
-bool caveOffer(hero* who,const NewmapCell* cell,const type_point& point,
-               CaveSale& e,CaveSaleResult& r)
+// The two artifacts can be collected separately. An empty byte means paid.
+static void trailPrizes(hero* who, int key, int pending, bool returning)
 {
-    if (!handles(onCaveSale) || !who || unsigned(who->playerOwner)>=kNumPlayers)
-        return false;
-    int key=tile(point)*8+who->playerOwner;
-    e.object=cell->type;
-    e.trail=cell->type==OBELISK && read(RogueLead,key);
-    bool any=e.trail!=0;
-    int i;
-    for (i=0; i<8; ++i) {
-        e.cargo[i]=read(CaveGoods,who->id*8+i);
-        if (e.cargo[i]>0) any=true;
-    }
-    if (!any)
-        return false;
-    if (cell->type==TOWN && unsigned(cell->extraInfo)<gpGame->townPool.size())
-        e.market=gpGame->GetTown(cell->extraInfo)->HasBuilding(MARKETPLACE_ID,true);
-    if (e.trail)
-        for (i=0; i<4; ++i)
-            e.roll[i]=roll16();
-    r.item=r.prizes[0]=r.prizes[1]=-1;
-    return emit(e,r);
-}
-
-void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool human)
-{
-    CaveSale e={0};
-    CaveSaleResult r={0};
-    if (!human || !caveOffer(who,cell,point,e,r))
-        return;
-    i32& gold=gpGame->player[who->playerOwner].resources[GOLD];
-    if (e.trail) {
-        store(RogueLead,tile(point)*8+who->playerOwner,0);
-        for (int i=0; i<2; ++i) {
-            int id=r.prizes[i];
-            if (id>=7 && akArtifactTraits[id].m_name && !akArtifactTraits[id].m_disabled &&
-                (id>=kNumArtifacts || !gpGame->reservedArtifactInfo[id]))
-                who->GiveArtifact(TArtifact(id),true,false);
-        }
-        if (r.prompt[0])
-            NormalDialog(r.prompt,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    } else {
-        if (r.item<0 || !e.cargo[r.item] || !r.gold || gold>INT_MAX-r.gold)
-            return;
-        NormalDialog(r.prompt,NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
-        if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
-            return;
-        store(CaveGoods,who->id*8+r.item,0);
-    }
-    if (gold<=INT_MAX-r.gold)
-        gold+=r.gold;
-}
-
-void caveMorning(int owner)
-{
-    if (!handles(onRogueTarget) || !gpAdvManager)
-        return;
-    for (int i=0; i<kNumHeroes; ++i) {
-        hero* victim=gpGame->GetHero(THeroID(i));
-        if (victim->playerOwner!=owner)
+    int blocked = -1;
+    for (int i = 0; i < 2; ++i) {
+        const int shift = 8 * i;
+        const int id = ((pending >> shift) & 255) - 1;
+        if (id < 0)
             continue;
-        int lost=read(RoguePlans,2*i+1);
-        if (lost>0 && lost<kNumArtifactTypes && gpGame->IsHuman(owner)) {
-            char text[164];
-            sprintf(text,"Rogues stole %.90s from %.12s.",akArtifactTraits[lost].m_name,victim->name);
-            NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        if (!canReceiveArtifact(who, id, true) || !who->add_to_backpack(type_artifact(TArtifact(id)))) {
+            blocked = id;
+            continue;
         }
-        store(RoguePlans,2*i+1,0);
-        if (read(RoguePlans,2*i)) {
-            store(RoguePlans,2*i,0);
-            if (foreignHero(i,-1)) {
-                armyGroup attackers;
-                attackers.Initialize();
-                attackers.Add(eCreatureRogue,210,0);
-                gpAdvManager->DoCombat(victim->get_location(),victim,&victim->heroArmy,-1,
-                                       NULL,NULL,&attackers,-1,true,false);
+        pending &= ~(255 << shift);
+        if (returning)
+            NormalDialog(akArtifactTraits[id].m_name, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, id);
+    }
+    store(CaveTreasure, key, pending);
+    if (blocked >= 0)
+        NormalDialog(who->get_backpack_error(TArtifact(blocked)).c_str(), NORMAL_DIALOG_DEFAULT,
+                     -1, -1, RES_ARTIFACT, blocked);
+}
+
+// A rogue who begged for his life told of a treasure at an obelisk.
+void caveTrail(hero* who, const type_point& point)
+{
+    if (!handles(onCaveTrail) || !who || unsigned(who->playerOwner) >= kNumPlayers)
+        return;
+    const int key = tile(point) * kNumPlayers + who->playerOwner;
+    const int pending = read(CaveTreasure, key);
+    if (pending) {
+        trailPrizes(who, key, pending, true);
+        return;
+    }
+    CaveTrail e = {0};
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; y < MAP_HEIGHT; ++y)
+            for (int x = 0; x < MAP_WIDTH; ++x) {
+                const NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                if (!cell->is_trigger || cell->type != OBELISK)
+                    continue;
+                ++e.obelisks;
+                if (point.x == x && point.y == y && point.z == z)
+                    e.here = e.obelisks;
             }
+    e.leads = read(RogueLead, who->playerOwner) & 15;
+    CaveTrailResult r = {0};
+    r.leads = e.leads;
+    r.prizes[0] = r.prizes[1] = -1;
+    if (!emit(e, r))
+        return;
+    store(RogueLead, who->playerOwner, r.leads);
+    if (!r.prompt[0])
+        return;
+    for (int i = 0; i < 2; ++i) {
+        const int id = r.prizes[i];
+        if (id >= 0 && (visitArtifactBan(id) || !akArtifactTraits[id].m_name || akArtifactTraits[id].m_disabled)) {
+            r.prizes[i] = -1;
+            r.gold += 1000;
         }
+    }
+    NormalDialog(r.prompt, NORMAL_DIALOG_DEFAULT, -1, -1, r.gold ? GOLD : -1, r.gold,
+                 r.prizes[0] >= 0 ? RES_ARTIFACT : -1, r.prizes[0], -1, 0,
+                 r.prizes[1] >= 0 ? RES_ARTIFACT : -1, r.prizes[1]);
+    trailPrizes(who, key, (r.prizes[0] + 1) | ((r.prizes[1] + 1) << 8), false);
+    who->GiveResource(GOLD, r.gold);
+}
+
+static bool onMap(const hero& h)
+{
+    return h.mapX >= 0 && h.mapY >= 0 && h.mapZ >= 0 &&
+           h.mapX < MAP_WIDTH && h.mapY < MAP_HEIGHT && h.mapZ < gpGame->GetNumMapLevels();
+}
+
+void snapshotContracts(Turn& e)
+{
+    memset(&e.contracts,0,sizeof e.contracts);
+    e.contracts.active = true;
+    if (e.subject == TurnSubjectAfterHeroes) {
+        e.contracts.mine = read(RobbedMine, e.player);
+    } else if (e.subject == TurnSubjectHero) {
+        const int id = e.hero.id;
+        e.hero.placed = onMap(*gpGame->GetHero(THeroID(id)));
+        e.contracts.stolen = read(RoguePlans, 2 * id + 1);
+        const int buyer = e.contracts.buyer = read(RoguePlans, 2 * id);
+        if (buyer > 0 && buyer <= kNumHeroes)
+            sprintf(e.contracts.customer, "%.31s", gpGame->GetHero(THeroID(buyer-1))->name);
     }
 }
 
-static CavePowersResult s_powers[2];
-
-void caveRound(combatManager& battle)
+// Commit a pending order before its own battle can cause another turn
+// or a rematch. The caller takes a fresh snapshot after every notice.
+bool settleContract(const Turn& e, const TurnResult& r)
 {
-    memset(s_powers,0,sizeof(s_powers));
-    if (!handles(onCavePowers) || battle.InPlacementPhase || battle.turn_number<1)
-        return;
-    for (int side=0; side<2; ++side) {
-        hero* who=battle.Heroes[side];
-        if (!who || unsigned(who->id)>=kNumHeroes)
-            continue;
-        CaveJournal j=journal(who->id,(gpGame->get_current_turn()-1)/7+1);
-        CavePowers e={{0}};
-        int i;
-        for (i=0; i<4; ++i)
-            e.lessons[i]=read(PersonalState,notes(who->id)+i);
-        e.pools=j.pools;
-        e.altars=j.altars;
-        e.round=battle.turn_number-1;
-        CavePowersResult& r=s_powers[side];
-        if (!emit(e,r))
-            continue;
-        for (i=0; i<battle.numArmies[side]; ++i) {
-            army& a=battle.Armies[side][i];
-            if (a.numTroops<1 || !unitAvailable(a.armyType))
+    if (!gpAdvManager || e.phase != TurnPhaseBegin || e.player != giCurPlayer)
+        return false;
+    if (r.resolve == ContractExpire) {
+        if (e.subject != TurnSubjectSummary || e.step || e.weekday != 1)
+            return false;
+        for (int i = 0; i < kNumHeroes; ++i) {
+            if (read(CaveWeek, i*3) == e.day)
                 continue;
-            TCreatureTypeTraits& t=a.sMonInfo;
-            for (int k=0; k<4; ++k)
-                if (r.enchant[k])
-                    a.SetSpellInfluence(r.enchant[k],255,eMasteryExpert,NULL);
-            if (r.vitality && t.level==0 && t.hitPoints<=INT_MAX/2)
-                a.origHitPoints=t.hitPoints*=2;
-            if (r.gain) {
-                t.attackSkill+=r.gain;
-                t.defenseSkill+=r.gain;
-                t.speed+=r.gain;
-                a.origSpeed+=r.gain;
-            }
+            store(CaveWeek, i*3, 0);
+            store(CaveWeek, i*3+1, 0);
+            store(CaveWeek, i*3+2, 0);
         }
+        return true;
     }
+    const TurnContracts& orders = e.contracts;
+    if (r.resolve == ContractMine) {
+        if (e.subject != TurnSubjectAfterHeroes || !orders.mine || orders.mine != read(RobbedMine, e.player))
+            return false;
+        store(RobbedMine, e.player, 0);
+        if (e.interactive && orders.mine <= gpGame->minePool.size()) {
+            const mine& pit = gpGame->minePool[orders.mine - 1];
+            gpAdvManager->showPlace(type_point(pit.mapX + 1, pit.mapY, pit.mapZ), 0);
+        }
+        return true;
+    }
+    const int id = e.hero.id;
+    if (e.subject != TurnSubjectHero || unsigned(id) >= kNumHeroes)
+        return false;
+    hero& victim = *gpGame->GetHero(THeroID(id));
+    if (victim.id != id || victim.playerOwner != e.player)
+        return false;
+    if (r.resolve == ContractTheft) {
+        if (!orders.stolen || orders.stolen != read(RoguePlans, 2*id+1))
+            return false;
+        store(RoguePlans, 2*id+1, 0);
+        return true;
+    }
+    if (r.resolve != ContractAmbush || !orders.buyer || orders.buyer != read(RoguePlans, 2*id))
+        return false;
+    const TurnPrize& p = r.hero.prize;
+    if (p.kind && (p.kind != PrizeEncounter || !ordinaryUnit(p.id) || !p.amount ||
+                   !onMap(victim) || !victim.heroArmy.HasCreatures() || !matchesArmy(e.army, victim.heroArmy)))
+        return false;
+    store(RoguePlans, 2*id, 0);
+    if (p.kind) {
+        int survivors;
+        rescueFight(victim, victim.get_location(), p.id, p.amount, -1, 0, survivors);
+    }
+    return true;
 }
 
-void caveStrike(army* attacker, army* defender)
+// The papyrus messages survive in the hero's lessons and cargo. The bundled
+// quest dialog neither displays these notes nor enables its button for them.
+int heroNotes(int id, std::vector<std::string>& lines)
 {
-    if (!handles(onCavePowers) || !attacker || !defender || defender->numTroops<=0 ||
-        unsigned(attacker->group)>1 || unsigned(defender->group)>1)
-        return;
-    if (s_powers[attacker->group].steal)
-        defender->sMonInfo.attributes &= ~(creatureFlyingArmy | creatureShootingArmy);
-    if (s_powers[defender->group].retaliate && !defender->Is(creatureSiegeWeapon) &&
-        defender->retaliationCount<5000)
-        defender->retaliationCount++;
+    if (!handles(onHeroNotes) || unsigned(id) >= kNumHeroes)
+        return 0;
+    HeroNotes e = {{0}};
+    int i;
+    for (i = 0; i < 4; ++i)
+        e.lessons[i] = read(PersonalState, notes(id) + i);
+    for (i = 0; i < 8; ++i)
+        e.cargo[i] = read(CaveGoods, id * 8 + i);
+    HeroNotesResult r = {{{0}}};
+    if (!emit(e, r))
+        return 0;
+    for (i = 0; i < 12; ++i)
+        if (r.lines[i][0])
+            lines.push_back(r.lines[i]);
+    return lines.size();
 }
 
-void caveSpell(combatManager& b, int spell, int hex)
+void describeStudies(const hero& who, BattleStudy& facts)
 {
-    int side=b.currControl;
-    if (!handles(onCavePowers) || unsigned(side)>1 || !b.bSpellsCast[side])
+    if (unsigned(who.id) >= kNumHeroes)
         return;
-    CavePowersResult& effect=s_powers[side];
-    if (effect.extraSpell) {
-        b.bSpellsCast[side]=false;
-        effect.extraSpell=false;
-    }
-    if (!effect.fork || spell!=eSpellMagicBolt || !b.ValidHex(hex))
-        return;
-    army* hit=b.cell[hex].get_army();
-    for (int i=0; i<b.numArmies[1-side]; ++i) {
-        army& a=b.Armies[1-side][i];
-        if (&a!=hit && a.gridIndex!=hex && a.numTroops>0 &&
-            b.ValidSpellTarget(eSpellMagicBolt,eMasteryAdvanced,a.gridIndex,side,true,combatManager::eCasterScroll))
-            b.CastSpell(eSpellMagicBolt,a.gridIndex,combatManager::eCasterScroll,-1,eMasteryAdvanced,1);
-    }
-}
-
-void cavePoison(combatManager& b,int hex)
-{
-    if (handles(onCavePowers) && unsigned(b.currControl)<2 && s_powers[b.currControl].venom && b.ValidHex(hex)) {
-        army* victim=b.cell[hex].get_army();
-        if (victim && victim->numTroops>0 && victim->Is(creatureAlive))
-            victim->SetSpellInfluence(eSpellPoison,3,eMasteryBasic,NULL);
-    }
+    for (int i = 0; i < 4; ++i)
+        facts.lessons[i] = read(PersonalState, notes(who.id) + i);
+    const CaveJournal j = journal(who.id);
+    facts.pools = j.pools;
+    facts.altars = j.altars;
 }
 } // namespace Era

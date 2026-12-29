@@ -1,5 +1,6 @@
 """Report unique module/event pairs, with separate columns for each source."""
 import csv
+import hashlib
 import re
 
 
@@ -28,18 +29,36 @@ def activity(lines):
     return results
 
 
-def report(vm, path, observations, engine_log, play_dir):
-    # Query the DLL with one module at a time. Loading a combined profile
-    # can suppress modules or conceal which ones handle a shared event.
-    registered = set()
-    for module in modules(vm.package.read_bytes()):
+def oracle_activity(folder, package):
+    def identity(file):
+        return hashlib.sha256(file.read_bytes()).hexdigest()
+
+    logs = folder / identity(package) / identity(package.with_name("EraLuau.dll"))
+    observed = activity(line for log in logs.glob("*.events") for line in log.read_text().splitlines())
+    if not observed:
+        raise ValueError(f"No replay traces for this package and DLL in {folder}")
+    return observed
+
+
+def report(vm, path, observations, engine_log, play_dir, oracle_dir=None):
+    # A combined profile can suppress some rules and activate others.
+    # Ask the runtime for the owners of the actual subscriptions in both.
+    names = list(modules(vm.package.read_bytes()))
+    # A builtin can be active only when its optional override is absent.
+    with vm.profile():
+        registered = set(vm.listeners())
+    with vm.profile(*names):
+        registered.update(vm.listeners())
+    for module in names:
         with vm.profile(module):
-            registered.update((module, name) for name in vm.handlers())
+            registered.update(vm.listeners())
     results = {"generated": activity(line.decode("ascii") for line in observations)}
     if engine_log:
         results["engine"] = activity(engine_log.read_text(errors="replace").splitlines())
         if not results["engine"]:
             raise ValueError(f"No event trace in {engine_log}")
+    if oracle_dir:
+        results["replay"] = oracle_activity(oracle_dir, vm.package)
     if play_dir:
         # Keep the second load by the independent save inspector separate.
         for source in ("game", "reader"):
@@ -47,8 +66,8 @@ def report(vm, path, observations, engine_log, play_dir):
                                        for line in log.read_text(errors="replace").splitlines())
             if not results[source]:
                 raise ValueError(f"No {source} trace in {play_dir}")
-    for name in ("engine", "game", "reader"):
-        unexpected = results.get(name, {}).keys() - registered
+    for name, observed in results.items():
+        unexpected = observed.keys() - registered
         if unexpected:
             raise ValueError(f"{name} trace includes unknown handlers: {sorted(unexpected)}")
     path.parent.mkdir(parents=True, exist_ok=True)

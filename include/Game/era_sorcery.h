@@ -4,7 +4,9 @@ class hero;
 class NewmapCell;
 struct type_point;
 namespace Era {
-int enrich(const hero* h,int type,int amount);
-bool scry(hero* h,type_point point,bool ask);
+// The amount in a pile or fire, in map units (hundreds for gold).
+int pileSize(const NewmapCell* c);
+void setPile(NewmapCell* c, int amount);
+bool inspectAdventure(hero* h,type_point point,bool human);
 }
 #endif

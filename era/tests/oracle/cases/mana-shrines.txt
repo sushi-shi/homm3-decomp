@@ -1,0 +1,29 @@
+# Option 749. Each square can be used once a day regardless of spell knowledge.
+map field
+module es_mana_shrines
+place 88/0 89/0 90/0
+
+case a first circle shrine twice
+setup erm HE0:F2/2/1/3 I0
+visit 88/0
+visit 88/0
+
+case two different shrines on the same day
+setup erm HE0:F2/2/1/3 I0
+visit 88/0
+visit 89/0
+
+case a third circle shrine close to the limit
+setup erm HE0:F2/2/1/3 I28
+visit 90/0
+
+case mana above the limit stays put
+setup erm HE0:F2/2/1/3 I40
+visit 90/0
+
+case a new day at the same shrine
+setup erm HE0:F2/2/1/3 I0
+visit 88/0
+endturn
+select 0
+visit 88/0

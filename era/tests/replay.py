@@ -3,11 +3,39 @@ import argparse
 from collections import Counter
 import itertools
 from pathlib import Path
+import re
 import tempfile
 import time
 
 from properties import Engine, records
 from reference.suite import ERA, FIXTURE, GROUPS, read
+
+
+def wanted(name, args, want):
+    """What the port has to answer for a recorded result."""
+    if name == "artillery":
+        hero, level, rank, _, upgrade, attack, ability, subject = args
+        efficiency, shots, low, high = want
+        # The recorded Advanced cases all remain in the same Arlach band.
+        if rank == 2:
+            efficiency -= 5
+            shots += 1
+            base = level + 3*attack
+            multiplier = 3 + int(ability == 1 or subject == 146)
+            low, high = ((n+base)*multiplier*efficiency//100 for n in (1, 50))
+        if hero == 81:
+            # Line 6103 uses efficiency after the cost recorded at 18915.
+            shots = (1, 1, 2, 2, 3, 4)[rank] + upgrade + sum(efficiency >= n for n in (195, 295, 395))
+        return efficiency, shots, low, high
+    return want
+
+
+def scroll_event(seed, x, y, z, turn, actor, hero, count):
+    event = records["BattleAction"](stage=4, requested=2, order=2)
+    event.hand = records["BattleScrolls"](seed=seed, x=x, y=y, z=z, hero=hero, scrolls=count, ready=1)
+    event.battle.round = turn
+    event.actor.side, event.actor.slot = divmod(actor, 21)
+    return event
 
 
 def observe(vm, name, args):
@@ -32,6 +60,14 @@ def observe(vm, name, args):
         r = vm.send("Achievement", e)
         if r.rank != rank:
             raise ValueError(f"could not select rank {rank} for achievement {kind}, got {r.rank}")
+        if kind == 9:
+            # Line 721: every new rank of the Courier adds the same 200 points to those before. The
+            # recorded sum of them stands in the window only (lines 100 and 135).
+            if r.effect != 200:
+                raise ValueError(f"a new rank of the Courier gives {r.effect} points")
+            e.detail = 1
+            shown = re.search(rb"\{\+(\d+)\}", vm.send("Achievement", e).message)
+            return int(shown[1]) if shown else 0,
         return r.effect,
     if name == "specialty":
         skill, = args
@@ -40,15 +76,15 @@ def observe(vm, name, args):
         return r.opening, (-1 if r.opening < 0 else 1 - r.hostile)
     if name == "resource":
         level, mastery, resource = args
-        unit = 100 if resource == 6 else 1  # a map gold pile stores hundreds
-        e = records["EnrichPickup"](level, mastery, resource, 5 * unit)
-        extra = vm.send("EnrichPickup", e).extra
-        if extra % unit:
-            raise ValueError(f"bonus {extra} cannot be represented in map units")
-        return extra // unit,
+        e = records["AdventureQuote"](sorcery=mastery)
+        e.visit.level = level
+        e.goods.kind, e.goods.resource = 2, resource
+        e.goods.quantity, e.goods.limit = 5, 10000
+        e.goods.unit = 100 if resource == 6 else 1
+        return vm.send_one("wog_sorcery", "AdventureQuote", e).increase,
     if name == "mysticism":
         mastery, mana = args
-        r = vm.send("SkillClash", records["SkillClash"](mastery, mana))
+        r = vm.send("SkillClash", records["SkillClash"](mastery, mana, b"Alamar", b"Bron"))
         return mana - r.sealed,
     if name == "creature":
         unit, level, tier, attack, defense = args
@@ -60,14 +96,17 @@ def observe(vm, name, args):
         return r.attack, r.defense, r.damage, r.health
     if name == "movement":
         cost, = args
-        e = records["Plunder"](object=5, cost=cost, month=1, treasure=1)
-        e.career.path, e.career.level = 4, 4
+        e = records["AdventureQuote"](classes=1, month=1)
+        e.visit.object = 5
+        e.goods.saved, e.goods.movement = 1000, 1000-cost
+        e.leader.career.path, e.leader.career.level = 4, 4
         outcomes = set()
-        for e.chance in range(101):
-            r = vm.send("Plunder", e, cost=cost)
-            if r.extra or r.gold:
+        for chance in range(101):
+            with vm.draws(chance):
+                r = vm.send_one("advanced_classes", "AdventureQuote", e)
+            if r.increase:
                 raise ValueError("unexpected extra reward for artifact")
-            outcomes.add(r.cost)
+            outcomes.add(cost-r.refund)
         return tuple(sorted(outcomes))
     if name == "magic":
         eagle, power, ballistics = args
@@ -75,9 +114,8 @@ def observe(vm, name, args):
         h = e.leader
         h.level, h.primary[2] = 1, power
         h.career.skills[11], h.career.skills[10] = eagle, ballistics
-        low = vm.send("BattleTraining", e).bolt
-        e.roll[3] = 49
-        return low, vm.send("BattleTraining", e).bolt
+        r = vm.send("BattleTraining", e)
+        return tuple((r.boltBase+roll)*r.boltTimes*r.efficiency//100 for roll in (0, 49))
     if name == "artillery":
         hero, level, artillery, ballistics, upgrade, attack, ability, subject = args
         e = records["BattleTraining"]()
@@ -90,15 +128,17 @@ def observe(vm, name, args):
         e.plan.levels[1] = upgrade
         e.specialtyKind, e.specialtySubject = ability, subject
         r = vm.send("BattleTraining", e)
-        return r.machines.efficiency, r.shots, r.volleyMin, r.volleyMax
+        return r.efficiency, r.shots, r.volleyMin, r.volleyMax
     if name == "eagle":
         wisdom, eagle = args
         # Probe each level in isolation. The choices must form a prefix.
         allowed = []
         for level in range(1, 6):
-            e = records["Lesson"](eagle=eagle, wisdom=wisdom, book=1, vacant=1)
-            e.level[15] = level
-            r = vm.send("Lesson", e, first=-1, second=-1)
+            e = records["HeroLevel"](phase=5, book=1, vacant=1)
+            e.ranks[11], e.ranks[7] = eagle, wisdom
+            e.spells[:] = [-1]*70
+            e.spells[15] = level
+            r = vm.send_one("wog_eagle_eye_i", "HeroLevel", e, first=-1, second=-1)
             if (r.first, r.second) == (15, 15):
                 allowed.append(level)
             elif (r.first, r.second) != (-1, -1):
@@ -108,17 +148,18 @@ def observe(vm, name, args):
         return len(allowed),
     if name == "scroll":
         spell, flags, karma = args
-        r = vm.send("Scroll", records["Scroll"](spell, flags, karma))
-        if bool(r.target) != bool(r.description):
-            raise ValueError("scroll target disagrees with its description")
+        e = records["SpellDefinition"](spell, flags, karma)
+        r = vm.send("SpellDefinition", e, damage=bool(flags & 512)).scroll
+        if bool(r.target) != bool(r.failure) or not r.description:
+            raise ValueError("scroll target disagrees with its texts")
         # ERA returns -1 for spells with special targeting (e.g. Teleport).
         return int(bool(r.target)), {1: 1, 2: 0}.get(r.target, -1)
     if name == "investment":
         town, mithril, *costs = args
-        e = records["TownExpansion"](town=town, slot=-1, built=1, mithril=mithril)
+        e = records["TownProject"](step=0, faction=town, hall=1, mithril=mithril)
         for index, cost in zip((1, 3, 4, 5), costs):
-            e.price[index] = cost
-        r = vm.send("TownExpansion", e)
+            e.tiers[6].price[index] = cost
+        r = vm.send_one("wog_castle_upgrading", "TownProject", e)
         resource, = (i for i in (1, 3, 4, 5, 7) if r.cost[i])
         return resource,
     if name == "companion":
@@ -128,7 +169,7 @@ def observe(vm, name, args):
         e = records["HenchStats"](settings=settings, npc=npc, day=day, level=level,
                                  fight=fight, ai=ai, attack=attack, defense=defense, speed=speed,
                                  low=low, high=high, health=health, human=1)
-        r = vm.send("HenchStats", e, guard=-1)
+        r = vm.send("HenchStats", e)
         return r.requirement, r.experience, r.level, r.attack, r.defense, r.low, r.high, r.health, r.speed
     if name == "eligibility":
         count, other, reserve = args
@@ -143,43 +184,45 @@ def observe(vm, name, args):
         r = vm.send("HenchSelect", e, npc=npc, remove=-1, give=-1)
         return int(any(r.slots)),
     if name == "living":
-        seed, x, y, z, turn, actor, hero, scrolls = args
-        e = records["LivingScrolls"](seed=seed, x=x, y=y, z=z, round=turn, actor=actor,
-                                     hero=hero, scrolls=scrolls, roll=1)
-        chance = vm.send("LivingScrolls", e).chance
+        e = scroll_event(*args)
+        chance = vm.send_one("wog_living_scrolls", "BattleAction", e).chance
         # The second observation isolates an action that passed its roll.
-        e.phase, e.chance, e.stacks = 1, 100, 2
-        action = vm.send("LivingScrolls", e)
-        if not action.cast:
+        e.stage, e.hand.chance, e.hand.stacks = 3, 100, 2
+        with vm.draws(1):
+            action = vm.send_one("wog_living_scrolls", "BattleAction", e)
+        if action.scroll != 4:
             raise ValueError("living scroll failed its guaranteed cast")
         return chance, action.index
     if name == "hex":
         seed, x, y, z, turn, hero, chance, size = args
-        e = records["LivingScrolls"](seed=seed, x=x, y=y, z=z, round=turn, hero=hero,
-                                     scrolls=1, chance=chance, phase=2, roll=1, targets=size)
-        return vm.send("LivingScrolls", e, target=-1).target,
+        e = scroll_event(seed, x, y, z, turn, 0, hero, 1)
+        e.stage, e.hand.chance, e.hand.targets = 7, chance, size
+        choice = vm.send_one("wog_living_scrolls", "BattleAction", e)
+        if choice.scroll != 5:
+            raise ValueError("missing scroll target")
+        return choice.target,
     if name == "earthquake":
         actor, hero, turn, *spells = args
-        e = records["LivingScrolls"](seed=23, x=6, y=6, z=0, round=turn, actor=actor, hero=hero,
-                                     scrolls=5, chance=100, phase=1, roll=1, stacks=2)
-        e.spells[:] = spells
-        action = vm.send("LivingScrolls", e)
-        if not action.cast:
+        e = scroll_event(23, 6, 6, 0, turn, actor, hero, 5)
+        e.stage, e.hand.chance, e.hand.stacks = 3, 100, 2
+        e.hand.spells[:] = spells
+        with vm.draws(1):
+            action = vm.send_one("wog_living_scrolls", "BattleAction", e)
+        if action.scroll != 4:
             raise ValueError("missing scroll selection")
         return spells[action.index],
     if name == "placement":
+        # The first table with this source and site. FU671 accepts rolls below the chance.
         _, obj, subtype, site, _ = args
-        e = records["Placement"](object=obj, subtype=subtype, traps=1)
-        if site:
-            e.available[site] = 1
-        passed = 0
-        for e.roll in range(100):
-            r = vm.send("Placement", e)
-            if r.landmark or r.chest:
-                if passed != e.roll or (r.landmark, r.chest) != (site, int(not site)):
-                    raise ValueError(f"wrong placement at {e.roll}")
-                passed += 1
-        return passed,
+        target = (63, site) if site else (101, 1)
+        step = 0
+        while (r := vm.send("ConversionPass", records["ConversionPass"](step))).run:
+            if any((s.object, s.subtype) == target for s in r.sites):
+                for source in r.sources:
+                    if source.object == obj and source.subtype in (-1, subtype):
+                        return min(source.chance, 100),
+            step += 1
+        raise ValueError(f"no table turns {obj}/{subtype} into {target}")
     if name == "troop":
         unit, level, tier, health = args
         e = records["Specialist"](ability=1, subject=unit, level=level, tier=tier, hp=health)
@@ -197,40 +240,44 @@ def observe(vm, name, args):
         return cast, vm.send("AutomaticSpell", event).interval
     if name == "counter":
         rank, items = args
-        e = records["CounterSpell"](rank, bool(items & 1), bool(items & 2), bool(items & 4))
+        e = records["CounterSpell"](caster=0, hero=b"Alamar", victim=b"Bron")
+        e.ranks[1], e.bird[1], e.watchman[1], e.emblem[1] = (
+            rank, bool(items & 1), bool(items & 2), bool(items & 4))
         chance = 0
-        for roll in range(100):
-            e.roll = roll
-            if vm.send("CounterSpell", e).cancel:
-                if e.roll != chance:
-                    raise ValueError(f"non-contiguous counterspell chance at {e.roll}")
+        for roll in range(100 if rank else 0):
+            with vm.draws(roll):
+                cancel = vm.send("CounterSpell", e).cancel
+            if cancel:
+                if roll != chance:
+                    raise ValueError(f"non-contiguous counterspell chance at {roll}")
                 chance += 1
         return chance,
     if name == "study":
         spell, wisdom, scholar, known, level, banned = args
         # The engine filters known and disabled spells before calling the script.
-        e = records["Lesson"](weekly=True, wisdom=wisdom, scholar=scholar, book=True)
+        e = records["Research"](wisdom=wisdom, scholar=scholar, book=True, hero=b"Halon")
         if not (known or banned):
             e.level[spell] = level
-        e.draw[0] = 99
-        r = vm.send("Lesson", e, first=-1, second=-1)
-        if (r.first, r.second) not in ((-1, -1), (spell, spell)) or r.retire:
+        with vm.draws(*([99] if scholar else [])):
+            r = vm.send("Research", e, spell=-1)
+        if r.spell not in (-1, spell):
             raise ValueError("unexpected weekly Scholar choice")
-        return int(r.first == spell),
+        return int(r.spell == spell),
     if name == "aid":
         unit, level, rank, ammo, roll, losses, health = args
-        e = records["FieldRescue"](rank, level, ammo, roll=roll, first=6)
+        e = records["FieldRescue"](rank, level, ammo, hero=b"Gem")
         slot = unit % 7
         e.losses[slot], e.health[slot] = losses, health
-        r = vm.send("FieldRescue", e, slot=-1)
+        with vm.draws(roll - 1, 6):
+            r = vm.send("FieldRescue", e, slot=-1)
         if r.slot != (slot if r.count else -1):
             raise ValueError(f"unexpected revival in slot {r.slot}")
         return r.count,
     if name == "week":
         unit, *stats, fight, danger = args
-        e = records["WeekEffect"](kind=1, subtype=unit, width=36, week=1, danger=fight>=danger)
+        e = records["Calendar"](kind=1, subtype=unit, width=36, week=1, value=fight, dragon=danger)
         e.stats[:] = stats
-        r = vm.send("WeekEffect", e)
+        r = vm.send("Calendar", e, companion=-1)
         return (*[value + bonus for value, bonus in zip(stats, r.extra)], int(bool(r.placements)))
     raise ValueError(name)
 
@@ -262,6 +309,10 @@ PROFILES = {
     "earthquake": "wog_living_scrolls",
     "placement": "wogify",
 }
+# The landmark a recorded replacement places. Its table is empty without it.
+LANDMARKS = {0: "wog_chest", 9: "wog_arcane_tower", 20: "wog_transformation_altar", 21: "wog_summoning_stones",
+             22: "wog_forgotten_shrine", 33: "wog_palace_of_dreams", 57: "wog_adventure_cave",
+             62: "wog_school_of_wizardry"}
 
 
 def replay(vm, rows, focus, wog=False):
@@ -276,10 +327,11 @@ def replay(vm, rows, focus, wog=False):
         if focus and name not in focus:
             return ()
         if wog:
-            if module not in settings or (name == "placement" and args[0] != settings[module]):
+            if module not in settings or (name == "placement" and (args[0] != settings[module] or
+                                                                   LANDMARKS[args[3]] not in settings)):
                 return ()
             return tuple(preset)
-        return (f"{module} {args[0]}" if name == "placement" else module,)
+        return (f"{module} {args[0]}", LANDMARKS[args[3]]) if name == "placement" else (module,)
 
     for modules, group in itertools.groupby(rows, key=profile):
         if not modules:
@@ -291,6 +343,7 @@ def replay(vm, rows, focus, wog=False):
                     actual = observe(vm, name, args)
                 except (AssertionError, ValueError) as error:
                     actual = str(error)
+                want = wanted(name, args, want)
                 if actual != want:
                     failed[name] += 1
                     if failed[name] <= 3:

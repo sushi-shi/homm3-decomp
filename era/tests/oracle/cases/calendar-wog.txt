@@ -1,0 +1,41 @@
+# New days, weeks and months, with the options of the WoG preset.
+map A Viking We Shall Go Allied.h3m
+preset wog
+
+case the second day
+endturn
+
+case the second week
+setup date 1 1 7
+endturn
+endturn
+
+case the third week
+setup date 1 2 7
+endturn
+endturn
+
+case the second month
+setup date 1 4 7
+endturn
+endturn
+
+case the third month
+setup date 2 4 7
+endturn
+endturn
+
+case the second week of the third month
+setup date 3 1 7
+endturn
+endturn
+
+case the fifth month
+setup date 4 4 7
+endturn
+endturn
+
+case the second year
+setup date 12 4 7
+endturn
+endturn

@@ -1,0 +1,32 @@
+# Advanced Classes changes the quantity at FR:B and AR:V before pickup.
+# The port stores a second copy of the quantity for Mithril.
+map field
+module advanced_classes
+module wog_mithril 1
+place 12/0 79/7
+setup erm FR8/8/0:B7/5
+setup erm AR12/8/0:V5
+setup erm OW:R0/7/10
+
+case Plunder adds a bar to a campfire
+roll advanced classes skills.erm:8377 50
+roll advanced classes skills.erm:8396 1
+visit 8 8 0
+expect state.Mithril.value.0 16
+
+case the fire below the threshold
+roll advanced classes skills.erm:8377 49
+visit 8 8 0
+expect state.Mithril.value.0 15
+
+case Plunder adds a bar to a pile
+roll advanced classes skills.erm:8377 100
+roll advanced classes skills.erm:8396 1
+visit 12 8 0
+expect state.Mithril.value.0 16
+
+case the pile with an empty bonus
+roll advanced classes skills.erm:8377 50
+roll advanced classes skills.erm:8396 0
+visit 12 8 0
+expect state.Mithril.value.0 15

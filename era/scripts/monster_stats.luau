@@ -2,6 +2,7 @@
 --@library
 -- WoG 50. Only replace fields mentioned by the option.
 local api = require("./api")
+local say = require("./text_wog_28").say
 
 local function change(e: api.Creature, r: api.CreatureResult)
     local id = e.id
@@ -373,7 +374,10 @@ local function change(e: api.Creature, r: api.CreatureResult)
         r.king = true
         r.twice = true
         r.dragon = true
-        r.breath = false
+        -- Its flags are set as a whole, line 317: it loses its breath, the attack
+        -- all around, the free attack and the immunity to mind spells.
+        r.breath, r.around, r.freeAttack, r.mindImmune = false, false, false, false
+        r.morale = true
     elseif id == 169 then
         r.cost[6] = 700
         r.town = 0
@@ -414,119 +418,13 @@ local function change(e: api.Creature, r: api.CreatureResult)
     end
 end
 
-local labels: {[number]: string} = {
-    [2] = "{at+ de+}",
-    [3] = "Shoots twice.\n{at+ de+}",
-    [4] = "Retaliates twice.\n{dh+}",
-    [5] = "Unlimited retaliations.\n{hp+ dh+}",
-    [11] = "Jousting bonus.\n{Shield.}",
-    [12] = "Hates Devils.\n{Prot Water.}",
-    [13] = "+1 morale. Resurrects allies. Hates Devils. {Prot Water.}",
-    [16] = "20% magic resistance.\n{dl+}",
-    [17] = "40% magic resistance.\n{Slayer. de+ dl+}",
-    [19] = "Shoots twice.\n{de+}",
-    [21] = "Magic damper.\n{Air Shield. at+}",
-    [24] = "Resistance aura. Blinding attack.\n{Magic Mirror.}",
-    [25] = "Resistance aura. Blinding attack.\n{Magic Mirror. at+ de+}",
-    [26] = "Immune to spell levels 1-3.\n{Poison attack. sp+}",
-    [27] = "Immune to spell levels 1-4.\n{Petrify attack.}",
-    [30] = "{No morale.}\n{hp+ de+}",
-    [31] = "{No morale.}\n{hp+ de+}",
-    [33] = "Damage from spells reduced 75%.\n{de+}",
-    [36] = "Hates Efreet.\n{hp+}",
-    [37] = "Spellcaster: Random benefit. Hates Efreet. {hp+ at+ de+}",
-    [40] = "Mind immune. {Lightning attack.}\n{Prot Air. hp+ sp+}",
-    [41] = "No melee penalty. Mind immune. Hates Black Dragons. {Prot Air}",
-    [42] = "{Flying}",
-    [43] = "Magic channel.\n{Flying}",
-    [44] = "{hp+ sp+}",
-    [45] = "Fireball attack.\n{hp+ sp+}",
-    [47] = "3-headed attack. Enemies cannot retaliate.\n{dl+}",
-    [49] = "{at+ de+}",
-    [50] = "{Strikes twice.}\n{dl- dh-}",
-    [51] = "Summons demons. {Strikes twice.}\n{at+ de+ dl- dh-}",
-    [54] = "-1 luck. No retal. Hates Angels. {True Teleport. Prot Fire. hp+}",
-    [55] = "-1 luck. No retal. Hates Angels. {True Teleport. Prot Fire. hp+}",
-    [58] = "Undead. {Disease.}",
-    [59] = "Undead. Disease.\n{at+ de+}",
-    [60] = "Undead. Regenerating. \n{Paralyzing attack. hp+}",
-    [61] = "Undead. Regenerating. Drains enemy mana.\n{Paralyzing attack. hp+}",
-    [68] = "Undead.  -1 to enemy morale. {Sorrow attack (burns retal). de+}",
-    [69] = "Undead.  -1 to enemy morale.  Can Age. {Ethereal at+ de+}",
-    [72] = "Strike and return.\n{hp+}",
-    [73] = "Strike and return. No enemy retaliation. {hp+}",
-    [74] = "No melee penalty.\n{Weakness shot.}",
-    [75] = "No melee penalty.\n{Weakness shot.}",
-    [76] = "No melee penalty. Stone gaze. {hp+ sh+}",
-    [77] = "No melee penalty. Stone gaze. {hp+ sh+}",
-    [80] = "{Paralyzing venom.}{dh+ sp+}",
-    [81] = "Paralyzing venom.\n{hp+ de+ dh+}",
-    [82] = "Immune to spell levels 1-3.\n{Fireball attack. hp+}",
-    [83] = "Immune to spell levels 1-5. Hates Titans. {Acid attack.}",
-    [86] = "{hp+}",
-    [87] = "Strikes twice.\n{hp+}",
-    [88] = "{No melee penalty.}",
-    [89] = "{No melee penalty.}\n{at+ de+}",
-    [93] = "Lightning strike. {Prot Air.}\n{hp+}",
-    [95] = "Attacks siege walls.\n{hp+}",
-    [96] = "Ignores 40% Defense. {2 Retals.}\n{Protection from Earth. at- de+}",
-    [97] = "Ignores {40%} Defense. {2 Retals.}\n{Protection from Earth. at+ de+}",
-    [99] = "{hp+}",
-    [100] = "{Diseased arrows. hp+}",
-    [101] = "{Diseased arrows}",
-    [106] = "Petrifying attack.\n{hp+}",
-    [107] = "Petrifying attack.\n{hp+}",
-    [108] = "{Caustic Venom.}\n{hp+}",
-    [109] = "Poisonous.\n{hp+}",
-    [110] = "Attacks all adjacent enemies. No retaliation. {Heals.}",
-    [111] = "Attacks all adjacent enemies. No retaliation. {Heals. at+ de+}",
-    [112] = "Meteor immune. Lightning:x2. {Flying.}  {Autocaster.}",
-    [113] = "Lightning immune. Meteor shower:x2. {Autocaster.} {dh+}",
-    [114] = "Fire immune. Ice:x2.\n{Autocaster. dl+ dh+}",
-    [115] = "Ice immune. Fire:x2.\n{Autocaster.} {dl+ dh-}",
-    [120] = "Radius attack. No retaliation. Mind spell immunity. {Flying.}",
-    [121] = "Radius attack. No retaliation. Spell immunity. {Flying. hp+}",
-    [123] = "Ice immune. Fire:x2.\n{Autocaster.} {de+ dl+ dh-}",
-    [125] = "Lightning immune. Meteor:x2. {Autocaster. at+ de+}",
-    [127] = "Meteor immune. Lightning:x2. {Flying. Autocaster. at+ de+}",
-    [129] = "Fire immune. Ice:x2.\n{Autocaster. dl+ dh+}",
-    [130] = "Breath attack.  Fire spell immunity.  {Fire Shield.}",
-    [131] = "Breath attack.  Fire spell immunity.  Rebirth. {Fire Shield. sp-}",
-    [132] = "Immune to spell levels 1-3. Fear.\n{Ice Bolt attack.}",
-    [133] = "Crystal generation.\n{Magic Arrow attack}",
-    [134] = "Offensive spell caster.\n{at+ de+ dl+ dh+}",
-    [135] = "Spits Acid. {Retaliates twice.} {dh+}",
-    [136] = "No melee penalty. Group spell caster.\n{dh+}",
-    [139] = "{hp+}",
-    [140] = "{Can Frenzy.}\n{hp+ at+ de+ dl+ dh+ L3}",
-    [141] = "Undead. {Curses attackers.  L4} {Fire:x2 hp+ at+ de+ dl+ dh+}",
-    [142] = "Desert guide.\n{Immune to Slow.} {at+ dl+ sp+}",
-    [143] = "Spying. {Retaliates twice.}\n{hp+}",
-    [144] = "{Regenerates lost units.}",
-    [150] = "+2 morale. Resurrect x2. No Fear {Mind Immune. Prot Water. sp+}",
-    [151] = "Spell immunity. Fearless. Can blind. +1 Gem/day. {at+ de+ sp+}",
-    [152] = "Shoot twice. Fearless. Air shield. Thunderclap. {Prot Air. at+ de+}",
-    [153] = "-2 luck. Petrify. No retal. {Prot} {Fire. Teleport. at+ de+ hp+ sp+}",
-    [154] = "Undead. -2 enemy morale. Drains life. Age. {at+ de+ dl+ sp+}",
-    [155] = "Spell immunity. Fear. Gets back. Fearless. Darkness. {at+ de+ sp+}",
-    [156] = "Ignores {40%} Defense. {3 Retals.} +2 luck. {Prot Earth. at+ de+ sp+}",
-    [157] = "Radius att. Acid. Regeneration. Fearless. {at+ de+ dl+ dh+ sp+}",
-    [158] = "Fire immunity. Slayer. Rebirth always. Fire Shield. {at+ de+}",
-    [159] = "Creates Ghosts. {Daily losses.} {Magic:x2 hp+ at- de- dl+ dh+ sp-}",
-    [164] = "Elemental. Prot Fire.\n{hp+ at+ de- dl+ dh+ sp+}",
-    [165] = "Elemental. Prot Earth.\n{hp+ AT- de+ dh+}",
-    [166] = "Elemental. Prot Air.\n{at+ de+ dl- dh+ sp+}",
-    [167] = "Elemental. Prot Water.\n{hp+ at+ de+ dl+ dh+ sp+}",
-    [168] = "{Strikes twice. Retaliates twice.} {Alive. sp+}",
-    [169] = "Magic Mirror. Fearless. No melee penalty. {Shoots twice.}",
-    [170] = "Air shield. {Mind Immune. Dispel} {arrows. hp+ de+ dl+ dh+ sh- L5}",
-    [171] = "Fire shield. {Explosive arrows.} {hp+ at+ de+ dh+ sh- L5}",
-    [172] = "Death stare breath. No fear. Mind immune. {at+ de+ dl+ dh+}",
-    [192] = "Shoots twice. Merry. No Melee Penalty.\n{hp+ de+}",
-}
-
+-- WOG_50_SetMonDescription: the texts of the creatures 0 to 172 that are not
+-- empty, and the one of the Sylvan Centaur.
 local function description(e: api.Description, r: api.DescriptionResult)
-    if e.kind == "creature" and labels[e.id] then r.text = labels[e.id] end
+    if e.kind == "creature" and (e.id <= 172 or e.id == 192) then
+        local text = say(if e.id == 192 then 150184 else 150010+e.id)
+        if text ~= "" then r.text = text end
+    end
 end
 
 return {change=change, description=description}

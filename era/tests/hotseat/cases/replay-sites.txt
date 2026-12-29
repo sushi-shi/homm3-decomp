@@ -1,0 +1,15 @@
+# WoG erases two cartographers, then ERA erases nineteen obelisks. The
+# save must keep them for the second player's Replay command as well as
+# the replacements at their entrances.
+map All for One.h3m
+module wog_no_cartographers
+module es_scholars
+pictures windows
+
+case map start
+
+case watch the cartographers and obelisks change
+endturn
+inown 5
+button 9
+active 1

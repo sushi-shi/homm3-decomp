@@ -1,0 +1,112 @@
+# Option 795. The portrait (9) opens Orrin's ordinary hero screen.
+# Click the centers of the 58 x 64 slots. IDs 69 and 70 are the outlines,
+# which are hidden until a stack is selected. Exit (30720) returns to the offer.
+#   x = 174         240          306    at y = 524
+#       Archers     Griffins     empty
+# Vary the stacks so each portrait proves which army opened. The instructor
+# quotes only the Archers. The Griffins have the lowest total fight value.
+map field
+preset core
+module es_leprechaun_bank
+pictures windows
+setup erm OW:R0/0/50 R0/1/50 R0/2/50 R0/3/50 R0/4/50 R0/5/50 R0/6/50000
+setup erm CA12/12/0:B6/14
+
+# Decline after moving the troops. The swap itself should survive.
+case decline training after swapping troops
+setup erm HE0:C0/1/2/6 C0/2/4/2
+roll option 795 - night scouting.erm:300 15
+roll option 795 - night scouting.erm:301 14
+roll option 795 - night scouting.erm:302 0
+roll option 795 - night scouting.erm:315 2
+roll option 795 - night scouting.erm:333 2
+roll option 795 - night scouting.erm:334 0
+roll option 795 - night scouting.erm:335 0
+inwindow 9 2
+inown 174,524 240,524 30720
+endturn
+expect hero.0.army.1 4 x 2
+expect hero.0.army.2 2 x 6
+expect hero.0.movement 1560
+expect player.0.gold 50500
+
+# The instructor quotes the Archers' rank-ten XP and price at lines 465-473.
+# Line 504 applies those points to the occupants of slot 1 after the swap.
+case train the replacement troops
+setup erm HE0:C0/1/2/6 C0/2/4/3
+roll option 795 - night scouting.erm:300 15
+roll option 795 - night scouting.erm:301 14
+roll option 795 - night scouting.erm:302 0
+roll option 795 - night scouting.erm:315 2
+roll option 795 - night scouting.erm:333 2
+roll option 795 - night scouting.erm:334 0
+roll option 795 - night scouting.erm:335 0
+inwindow 9 1
+inown 174,524 240,524 30720
+endturn
+expect hero.0.army.1 4 x 3
+expect hero.0.army.2 2 x 6
+expect hero.0.army.xp.1 35000
+expect hero.0.movement 0
+expect player.0.gold 50362
+
+# The necromancer picks the two Griffins, then writes the quoted result
+# to slot 2 at line 656 even if the Archers occupy it now.
+case convert the replacement troops
+setup erm HE0:C0/1/2/7 C0/2/4/2
+roll option 795 - night scouting.erm:300 15
+roll option 795 - night scouting.erm:301 14
+roll option 795 - night scouting.erm:302 0
+roll option 795 - night scouting.erm:315 5
+roll option 795 - night scouting.erm:346 2
+roll option 795 - night scouting.erm:347 2
+roll option 795 - night scouting.erm:348 2
+inwindow 9 1
+inown 174,524 240,524 30720
+endturn
+expect hero.0.army.1 4 x 2
+expect hero.0.army.2 172 x 1
+expect hero.0.movement 1560
+expect player.0.gold 50500
+
+# Move the Griffins out of the selected slot. The conversion can fill the
+# vacated slot without taking the Griffins that were shown on the card.
+case convert a vacated slot
+setup erm HE0:C0/1/2/8 C0/2/4/2
+roll option 795 - night scouting.erm:300 15
+roll option 795 - night scouting.erm:301 14
+roll option 795 - night scouting.erm:302 0
+roll option 795 - night scouting.erm:315 5
+roll option 795 - night scouting.erm:346 2
+roll option 795 - night scouting.erm:347 2
+roll option 795 - night scouting.erm:348 2
+inwindow 9 1
+inown 240,524 306,524 30720
+endturn
+expect hero.0.army.1 2 x 8
+expect hero.0.army.2 172 x 1
+expect hero.0.army.3 4 x 2
+expect hero.0.movement 1560
+expect player.0.gold 50500
+
+# Split (127) puts two of the six Archers in slot 3. The four left in slot 1
+# receive the quoted XP and the player still pays for all six.
+case train after splitting the offered troops
+setup erm HE0:C0/1/2/6 C0/2/4/4
+roll option 795 - night scouting.erm:300 15
+roll option 795 - night scouting.erm:301 14
+roll option 795 - night scouting.erm:302 0
+roll option 795 - night scouting.erm:315 2
+roll option 795 - night scouting.erm:333 2
+roll option 795 - night scouting.erm:334 0
+roll option 795 - night scouting.erm:335 0
+inwindow 9 1
+inown 174,524 127 306,524 30720
+inown key:2 30722
+endturn
+expect hero.0.army.1 2 x 4
+expect hero.0.army.2 4 x 4
+expect hero.0.army.3 2 x 2
+expect hero.0.army.xp.1 35000
+expect hero.0.movement 0
+expect player.0.gold 50362

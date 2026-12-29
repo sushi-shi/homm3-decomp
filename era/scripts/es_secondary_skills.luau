@@ -1,5 +1,6 @@
 --!strict
 --@setting 12
+--@option 824
 -- ERA Scripts 824 by igrik. Respect a larger limit requested by another mod.
 local api = require("./api")
 

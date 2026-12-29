@@ -6,123 +6,188 @@
 #include "hero.h"
 #include "artifact.h"
 #include "era.h"
+#include "era_classes.h"
+#include "era_fate.h"
 #include "era_relics.h"
 #include "era_gear.h"
 #include "era_inventory.h"
-#include "state.h"
+#include "era_machines.h"
+#include "era_engineering.h"
+#include "era_dialog.h"
 #include "spelldefs.h"
-#include "inputmgr.h"
-#include "message.h"
-#include "kb.h"
-#include "winmgr.h"
 #include "text.h"
 #include "bridge.h"
+#include "state.h"
 
 #include <limits.h>
 #include <string.h>
 
 namespace Era {
-enum UseCase { Manual, Morning, BeforeCombat };
 
-static bool consume(hero* who, int index, bool pack, bool ask, UseCase phase, int pass, int enemy)
+// Match GiveArtifact and add_to_backpack without equipping the prize,
+// changing bonuses or opening a combination dialog.
+bool canReceiveArtifact(const hero* who, int id, bool backpackOnly)
 {
-    if (!handles(onSacrifice) || !who || who->id < 0 || who->id >= kNumHeroes ||
-        who->playerOwner < 0 || index < 0 || index >= (pack ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots) ||
-        (!pack && index >= eArtifactSlotWarMachine1 && index <= eArtifactSlotSpellbook))
+    if (!who || unsigned(id) >= kNumArtifactTypes || !akArtifactTraits[id].m_name)
         return false;
-    type_artifact item = pack ? who->get_backpack(index) : who->get_artifact(TArtifactSlot(index));
-    if (item.type < 0 || item.type >= kNumArtifactTypes)
+    int i;
+    if (!backpackOnly)
+        for (i = 0; i < kNumArtifactSlots; ++i)
+            if (who->can_equip_artifact(TArtifact(id), TArtifactSlot(i)))
+                return true;
+    if (who->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY ||
+        id == eArtifactCatapult || id == eArtifactBallista ||
+        id == eArtifactAmmoCart || id == eArtifactFirstAidTent)
         return false;
-    const TArtifactTraits& t = akArtifactTraits[item.type];
-    int today = gpGame->get_current_turn();
-    int bonus = today <= read(BannerExpiry, who->id) ? read(BannerSpeed, who->id) : 0;
-    Sacrifice e = { phase, gpGame->sSetup.difficulty, who->Level, enemy, who->mana, who->GetMaxMana(),
-        who->SSLevel[eSecSkillLearning], bonus, item.type, t.m_class,
-        t.m_targetCombo >= 0 || t.m_comboType >= 0, -1 };
-    if (item.type == eArtifactSpellScroll) {
-        if (item.spell < 0 || item.spell >= kNumSpells)
-            return false;
-        e.spell = item.spell;
-        const TSpellTraits& spell = akSpellTraits[item.spell];
-        e.level = spell.m_level;
-        if (spell.m_name)
-            strncpy(e.name, spell.m_name, sizeof(e.name) - 1);
-    }
-    e.passId = pass;
-    SacrificeResult r = {0};
-    if (!emit(e, r) || !r.consume || (!r.experience && !r.mana && !(r.move && r.days)))
-        return false;
-    if (ask) {
-        if (!r.prompt[0])
-            return false;
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1,
-                     e.spell >= 0 ? RES_SPELL : RES_ARTIFACT,
-                     e.spell >= 0 ? e.spell : e.item, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        if (who->get_backpack(i).type == eArtifactNone)
             return true;
+    return false;
+}
+
+// HE:A3, wog-erm.cpp:7044 and Erm.pas:6463. The first matching copy
+// leaves an empty place. For a scroll, both the item and spell must match.
+bool takeFromBag(hero* who, const type_artifact& item)
+{
+    if (item.type == eArtifactNone)
+        return false;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
+        const type_artifact& entry = who->get_backpack(i);
+        if (entry.type == item.type && entry.spell == item.spell) {
+            who->clearBackpackSlot(i);
+            return true;
+        }
     }
-    // Remove this exact slot before a level-up can reopen the hero window.
-    if (pack)
-        who->remove_backpack_artifact(short(index));
-    else
-        who->remove_artifact(TArtifactSlot(index));
-    if (r.mana) {
-        int value = who->mana + r.mana;
-        who->mana = short(value < SHRT_MAX ? value : SHRT_MAX);
+    return false;
+}
+
+// Remove a worn match through the regular path so a combination also
+// releases its component slots, skills and spells.
+bool takeArtifact(hero* who, const type_artifact& item, bool wornFirst)
+{
+    if (item.type == eArtifactNone)
+        return false;
+    if (!wornFirst && takeFromBag(who, item))
+        return true;
+    for (int i = 0; i < kNumArtifactSlots; ++i) {
+        const type_artifact& entry = who->get_artifact(TArtifactSlot(i));
+        if (entry.type == item.type && entry.spell == item.spell) {
+            who->remove_artifact(TArtifactSlot(i));
+            return true;
+        }
     }
-    if (r.days && r.move) {
-        store(BannerSpeed, who->id, r.move);
-        store(BannerExpiry, who->id, today + r.days);
+    return wornFirst && takeFromBag(who, item);
+}
+
+static const type_artifact* atSlot(const hero& h, int slot, bool packed)
+{
+    if (unsigned(slot) >= unsigned(packed ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots))
+        return NULL;
+    const type_artifact& item = packed ? h.get_backpack(slot) : h.get_artifact(TArtifactSlot(slot));
+    if (unsigned(item.type) >= kNumArtifactTypes ||
+        (item.type == eArtifactSpellScroll && unsigned(item.spell) >= kNumSpells))
+        return NULL;
+    return &item;
+}
+
+static int equippedMachines(const hero& h, const HeroCommand& e)
+{
+    return e.artifact.packed ? 0 : machineAmount(&h, e.slot - eArtifactSlotWarMachine1);
+}
+
+bool artifactControl(const hero& h, HeroCommand& e)
+{
+    ArtifactControl& view = e.artifact;
+    const type_artifact* item = atSlot(h, e.slot, view.packed != 0);
+    if (!item)
+        return false;
+    const TArtifactTraits& t = akArtifactTraits[item->type];
+    view.item = item->type;
+    view.machines = equippedMachines(h, e);
+    if (e.right && !view.packed)
+        snapshotGear(&h, view.gear);
+    view.quality = t.m_class;
+    view.switches = read(GearDisabled, h.id);
+    view.learning = h.SSLevel[eSecSkillLearning];
+    view.spell = -1;
+    if (item->type == eArtifactSpellScroll) {
+        view.spell = item->spell;
+        const TSpellTraits& spell = akSpellTraits[item->spell];
+        view.level = spell.m_level;
+        if (spell.m_name)
+            strncpy(view.name, spell.m_name, sizeof(view.name) - 1);
     }
-    if (r.experience)
-        who->GiveExperience(r.experience, true, false);
+    if (t.m_description)
+        strncpy(e.description, t.m_description, sizeof(e.description) - 1);
     return true;
 }
 
-bool sacrifice(hero* who, int index, bool pack, bool ask)
+static bool sameItem(const hero& h, int slot, bool packed, int item, int spell)
 {
-    return consume(who, index, pack, ask, Manual, 0, 0);
+    const type_artifact* current = atSlot(h, slot, packed);
+    return current && item == current->type &&
+        spell == (current->type == eArtifactSpellScroll ? current->spell : -1);
 }
 
-bool controlItem(hero* who, int index, bool pack)
+bool currentArtifact(const hero& h, const HeroCommand& e)
 {
-    return who->playerOwner >= 0 && who->playerOwner == gpGame->GetLocalPlayerGamePos() &&
-        (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) &&
-        (sacrifice(who, index, pack, true) || showEnsemble(who,index,pack));
+    const ArtifactControl& view = e.artifact;
+    return sameItem(h, e.slot, view.packed != 0, view.item, view.spell) &&
+           view.machines == equippedMachines(h, e) &&
+           read(GearDisabled, h.id) == view.switches && view.learning == h.SSLevel[eSecSkillLearning] &&
+           view.quality == akArtifactTraits[view.item].m_class &&
+           (view.spell < 0 || view.level == akSpellTraits[view.spell].m_level);
 }
 
-void useSupplies(hero* who, const hero* enemy)
+bool useRequested(const ItemUse& use)
 {
-    if (!handles(onSacrifice) || !who || who->playerOwner < 0 || who->belongs_to_human() ||
-        (enemy && (enemy->playerOwner < 0 || !enemy->belongs_to_human())))
-        return;
-    for (int pass = 0; pass < 3; ++pass) {
-        for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-            if (who->get_backpack(i).type == eArtifactNone)
-                continue;
-            if (consume(who, i, true, false, enemy ? BeforeCombat : Morning,
-                        pass, enemy ? enemy->Level : 0))
-                break;
-        }
-    }
+    return use.gain || use.slot || use.packed || use.amount || use.days;
 }
 
-void dailyItems(hero* who)
+bool canUseItem(const hero& h, const ItemUse& use, int item, int spell)
 {
-    dailyRelics(who);
-    if (!handles(onSacrifice))
-        return;
-    int day = gpGame->get_current_turn();
-    if (day <= 1)
-        return;
-    int bonus = read(BannerSpeed, who->id);
-    if (day <= read(BannerExpiry, who->id) && bonus > 0 && bonus <= 10000)
-        who->currMobility += bonus;
-    else if (bonus) {
-        store(BannerSpeed, who->id, 0);
-        store(BannerExpiry, who->id, 0);
-    }
-    useSupplies(who, NULL);
+    if (unsigned(h.id) >= kNumHeroes || unsigned(h.playerOwner) >= kNumPlayers || !use.amount ||
+        (!use.packed && use.slot >= eArtifactSlotWarMachine1 && use.slot <= eArtifactSlotSpellbook) ||
+        !sameItem(h, use.slot, use.packed != 0, item, spell))
+        return false;
+    if (use.gain == ItemGainMovement)
+        return use.days > 0 && use.amount <= 10000;
+    if (use.days)
+        return false;
+    return use.gain == ItemGainMana ||
+           (use.gain == ItemGainExperience && h.experience <= INT_MAX - use.amount);
+}
+
+bool removeSelectedItem(hero& h, const ItemUse& use, int item, int spell)
+{
+    if ((!use.packed && use.slot >= eArtifactSlotWarMachine1 && use.slot <= eArtifactSlotSpellbook) ||
+        !sameItem(h, use.slot, use.packed != 0, item, spell))
+        return false;
+    if (use.packed)
+        h.clearBackpackSlot(use.slot);
+    else
+        h.remove_artifact(TArtifactSlot(use.slot));
+    return true;
+}
+
+bool useItem(hero& h, const ItemUse& use, int item, int spell)
+{
+    if (!canUseItem(h, use, item, spell))
+        return false;
+    const int amount = use.gain == ItemGainExperience ? min(use.amount, experienceRoom(h)) : use.amount;
+    if (amount <= 0)
+        return false;
+    // Reserve the temporary effect before taking the item. A full table
+    // must not cost a banner. Level rewards can rearrange the backpack.
+    if (use.gain == ItemGainMovement && !startBanner(&h, use.amount, use.days))
+        return false;
+    if (!removeSelectedItem(h, use, item, spell))
+        return false;
+    if (use.gain == ItemGainMana)
+        h.mana = short(min(int(SHRT_MAX), h.mana + use.amount));
+    else if (use.gain == ItemGainExperience)
+        h.GiveExperience(amount, true, false);
+    return true;
 }
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
@@ -159,7 +224,6 @@ static void install(int slot, const CombinationResult& r)
         return;
 
     std::bitset<kNumArtifactTypes> parts;
-    int total = 0;
     bool slotCovered = false;
     int capacities[15] = {0};
     int i;
@@ -168,7 +232,7 @@ static void install(int slot, const CombinationResult& r)
         const TArtifactTraits& part = artifactTable[id];
         int mask = part.m_allowableSlotMask;
         if (!mask || part.m_targetCombo >= 0 || part.m_comboType >= 0 ||
-            id == r.product || parts[id] || part.m_cost < 0 || part.m_cost > INT_MAX - total)
+            id == r.product || parts[id])
             return;
         // Recipes must fit a hero, must leave a slot for their result and
         // cannot form cycles or consume the same equipped piece twice.
@@ -177,13 +241,11 @@ static void install(int slot, const CombinationResult& r)
         if (mask == product.m_allowableSlotMask)
             slotCovered = true;
         parts[id] = true;
-        total += part.m_cost;
     }
     if (!slotCovered)
         return;
     recipeTable[slot] = TArtifactComboTraits(TArtifact(r.product), parts);
     product.m_comboType = slot;
-    product.m_cost = total;
     for (i = 0; i < r.count; ++i)
         artifactTable[r.parts[i]].m_targetCombo = slot;
 }
@@ -191,14 +253,32 @@ static void install(int slot, const CombinationResult& r)
 void configureRecipes()
 {
     g_backpack = handles(onBackpack);
-    if (!handles(onCombination))
-        return;
+    // BuildUpNewComboArts: the Barbarian Lord's Axe of Ferocity has four parts.
+    if (plugins()) {
+        CombinationResult axe = {eArtifactBarbarianLordsAxeOfFerocity, 4,
+            {eArtifactOgresClubOfHavoc, eArtifactTargOfTheRampagingOgre,
+             eArtifactCrownOfTheSupremeMagi, eArtifactTunicOfTheCyclopsKing}};
+        install(kNumStockCombinations, axe);
+    }
     for (int i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i) {
         Combination e = { i - kNumStockCombinations };
         CombinationResult r = { -1 };
-        if (emit(e, r))
+        if (handles(onCombination) && emit(e, r) && r.product >= 0)
             install(i, r);
     }
+}
+
+int duplicateSlot(const hero* who,int item)
+{
+    if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].stowDuplicate || !running())
+        return -1;
+    const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
+    if (g_effects[item].stowDuplicate==1 && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
+        return -1;
+    for (int i=0; i<kNumArtifactSlots; ++i)
+        if (who->get_artifact(TArtifactSlot(i)).type==item)
+            return i;
+    return -1;
 }
 
 int artifactSpell(int id)
@@ -208,6 +288,9 @@ int artifactSpell(int id)
 
 int artifactBonus(int id, int skill)
 {
+    // BuildUpNewComboArts: the Crimson Shield of Retribution defends as well.
+    if (id == eArtifactCrimsonShieldOfRetribution && skill == ePriSkillDefense && plugins())
+        return g_effects[id].stats[skill]+2;
     return g_effects[id].stats[skill];
 }
 
@@ -248,7 +331,13 @@ int packMobility(const hero* who, bool sea)
         default: break;
         }
     }
-    if (!e.gloves && !e.boots && !e.admiral && !e.captain && !e.necklace)
+    // A packed Admiral's Hat fills only missing sea bonuses. An equipped
+    // part has already contributed through the normal mobility formula.
+    if (e.admiral) {
+        e.captain = !who->IsWieldingArtifact(eArtifactSeaCaptainsHat);
+        e.necklace = !who->IsWieldingArtifact(eArtifactNecklaceOfOceanGuidance);
+    }
+    if (!e.gloves && !e.boots && !e.captain && !e.necklace)
         return 0;
     BackpackResult r = {0};
     return emit(e, r) ? r.movement : 0;

@@ -335,10 +335,10 @@ bool check_adjacent_monster(const hero* current_hero,
 i32 CalcTerrainCost(const NewmapCell* cell, EMapDirection dir, i32 points_left,
                     TSkillMastery iPathfinding, TRoadType end_road,
                     TSkillMastery flying, TSkillMastery water_walking,
-                    TTerrainType native_terrain, bool hasNomad);
+                    TTerrainType native_terrain, bool hasNomad, const hero* traveler = 0);
 i32 MinimumTerrainCost(const NewmapCell* cell, i32 points_left,
                        TSkillMastery iPathfinding, TSkillMastery flying,
-                       TSkillMastery water_walking, bool hasNomad);
+                       TSkillMastery water_walking, bool hasNomad, const hero* traveler);
 i32 GetTerrainCost(hero* current_hero, type_point start, EMapDirection direction,
                    i32 move_left);
 

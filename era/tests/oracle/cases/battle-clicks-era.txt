@@ -1,0 +1,75 @@
+# Clicks of the player in a battle, with the options of the ERA preset.
+# Two stacks stand on hexes 35 and 86, two enemies on 49 and 151.
+map field
+preset core
+
+case the stacks, right button
+setup erm HE0:C0/0/13/20
+setup erm HE0:C0/1/2/60
+inbattle 35+right 86+right 49+right 151+right
+battle 0 40 2 20
+
+case the heroes, right button
+setup erm HE0:C0/0/13/20
+setup erm HE48:C0/0/13/10
+# The heroes last: after them the original still has their place for the pointer's.
+inbattle 2001+right 2002+right 2003+right 2008+right 252+right 253+right
+visit 50 14 0
+
+case devils sacrifice a stack
+setup erm HE0:C0/0/55/10
+setup erm HE0:C0/1/43/60
+inbattle 49 49 86+right 86 86
+battle 2 900 13 20
+
+case elves move before they shoot
+setup erm HE0:C0/0/18/60
+setup erm HE0:C0/1/19/40
+inbattle 49+shift 36 87 49 151
+battle 0 400 2 60
+
+case liches
+setup erm HE0:C0/0/65/20
+setup erm HE0:C0/1/64/20
+inbattle 49+ctrl 151
+battle 0 400 2 60
+
+case medusas
+setup erm HE0:C0/0/76/30
+setup erm HE0:C0/1/77/30
+inbattle 49 151 49
+battle 13 40 2 60
+
+case the buttons
+setup erm HE0:C0/0/13/20
+setup erm HE0:C0/1/2/60
+inbattle 2010 2009
+battle 0 40 2 20
+
+case zealots
+setup erm HE0:C0/0/9/30
+setup erm HE0:C0/1/0/60
+inbattle 49+right 49
+battle 2 100 0 60
+
+case gorgons stare after the Escape key
+setup erm HE0:C0/0/103/30
+inbattle key:Esc 49 49
+battle 0 400 2 60
+
+case all troops wait
+setup erm HE0:C0/0/13/20
+setup erm HE0:C0/1/2/60
+# The second click keeps the automatic battle off while the other troops follow the order.
+inbattle key:W+alt 252+right
+battle 0 40 2 20
+
+case a banner back from a stack
+setup erm HE0:C0/0/13/20
+setup erm EX0/0:R1/124/120/1
+heroscreen 0 68+right+ctrl
+
+case a banner back with right Ctrl
+setup erm HE0:C0/0/13/20
+setup erm EX0/0:R1/124/120/1
+heroscreen 0 68+right+rctrl

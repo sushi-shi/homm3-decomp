@@ -16,6 +16,7 @@
 #include "town.h"
 #include "window.h"
 #include "winmgr.h"
+#include "era_maps.h"
 
 i32 get_alignment_count(i32 legal_alignments)
 {
@@ -71,7 +72,8 @@ void game::initialize_new_game(i32 difficulty, i32 campaignMap,
 
     if (this->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
             && this->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
+            && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE
+            && !Era::wogMap(this->sMapHeader.iVersion))
         return;
 
     SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);

@@ -1,0 +1,24 @@
+{
+  "advanced_classes": {
+    "description": "Choose a career through your skills and equipment. Unlock Master and Grandmaster lessons, train spells and officers, improve war machines and collect sets. Enable Commanders for officer careers.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule":"classes_rates.progression","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]},
+      {"rule":"classes_rates.allowance","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"classes_rates.lessons","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]},
+      {"rule":"classes_rates.recruits","at":[{"on":"attribute","stat":"growth","allow":{"scale":true}}]},
+      {"rule":"classes_rates.strength","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"rule":"classes_rates.summoning","at":[{"on":"attribute","stat":"health","allow":{"add":true}}]},
+      {"rule":"classes_rates.training","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
+      {"name":"short_spells","term":{"op":"scale","n":1250},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "third_class": {
+    "description": "A hero's specialty and faction determine a warrior, wanderer or mage profession. Choose among up to three distinct skills each level, with a 20% chance to offer the profession's signature skill first.",
+    "builtin": true,
+    "bindings": [
+      {"name":"signature","term":{"op":"add","n":2000},"at":[{"on":"attribute","stat":"chance"}]}
+    ]
+  }
+}

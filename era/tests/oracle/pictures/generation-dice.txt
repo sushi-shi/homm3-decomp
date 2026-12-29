@@ -1,0 +1,10 @@
+# The dice use the RMG plugin's own random sequence. Roll twice, then
+# roll a different page and cancel all edits.
+map towns
+released
+pictures windows
+
+case map start
+inown
+inown key:6
+inwindow wait:50 key:R key:R key:5 key:R 747,566

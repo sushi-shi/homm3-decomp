@@ -1,0 +1,72 @@
+{
+  "mana_arrow": {
+    "description": "When a deep reserve would strengthen Magic Arrow, spend all spell points for a stronger hit. Only learned schools improve the reserve bonus.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "magic_rates.arrow", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
+    ]
+  },
+  "remagic": {
+    "description": "Rebalance spell schools, costs, power, guild odds and starting magic. Summon Messengers, lay extra Quicksand, sustain Force Field and finish wounded foes with Slayer.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"rule": "magic_rates.spellCost", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "magic_rates.spellPower", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
+      {"name": "messengerOrb", "term": {"op": "scale", "n": 15000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"name": "slayerSpecialty", "term": {"op": "add", "n": 10}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "cards_of_prophecy": {
+    "description": "Draw one card when entering battle with the Cards of Prophecy. It can change, balance or rearrange primary skills for that battle. Knowledge changes the available mana.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "magic_rates.suit", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "magic_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "counterspell": {
+    "description": "Each rank of Eagle Eye grants a 10% chance to counter an opponent's helpful spell. Its three relics add 5%, 10% and 15%, plus 20% for the set. The caster still pays.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "living_scrolls": {
+    "description": "Equipped Living Scrolls may cast for free against wandering monsters. Each adds a 20% chance to charge each round. Failed attempts raise the odds of a cast after the next order.",
+    "builtin": true,
+    "bindings": [
+      {"name": "perScroll", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "mysticism": {
+    "description": "Mysticism restores at least 5% mana per rank each morning. Mystics predict special weeks. With Advanced, right-click your Mage Guild to see future spells. With Expert, inspect nearby enemies for 5 mana.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "values.meditate", "at": [{"on": "recovery", "skill": "mysticism", "allow": {"floor": true}}]},
+      {"rule": "magic_rates.specialist", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
+      {"name": "inspectHero", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "mana_seal": {
+    "description": "Mysticism seals 20%, 30% or 40% of the opposing hero's spell points until combat ends. Spell points actually spent remain spent.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "disarm": {
+    "description": "Each rank of Resistance strips one upgrade from wandering monsters for the battle. Stacks with the lowest total upgrade cost lose theirs first.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "magic_rates.disarm", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "summon_elementals": {
+    "description": "Use a known elemental summoning spell to recruit permanent allies on the adventure map. Pay ten times the spell's combat price. Each hero can summon once a week across all four schools.",
+    "builtin": true,
+    "bindings": [
+      {"name": "travelingArmy", "term": {"op": "scale", "n": 100000}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  }
+}

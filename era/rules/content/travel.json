@@ -1,0 +1,20 @@
+{
+  "battlefields": {
+    "description": "Choose among installed battlefield images by terrain, magical ground and site. A location keeps its image across reloads.",
+    "builtin": true,
+    "media": "wog"
+  },
+  "trail_finds": {
+    "description": "When leaving open ground, scouts may find reinforcements, nearby patrols, supplies, experience, shortcuts, magic, morale, luck or a lookout. Better scouts find more.",
+    "builtin": true,
+    "bindings": [{"rule": "training_rates.finds", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
+  },
+  "treasure_sense": {
+    "description": "Sorcery reveals nearby prizes and enriches piles and chests. Expert Sorcery can visit select visible sites from afar.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "training_rates.reach", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "training_rates.cargo", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  }
+}

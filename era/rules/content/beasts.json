@@ -1,0 +1,104 @@
+{
+  "death_stare": {
+    "builtin": true,
+    "bindings": [
+      {"rule": "beasts_rates.stare", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "reach", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ],
+    "description": "Hold Shift and point at a living foe to aim a Mighty Gorgon's Death Stare. Range is speed plus one hex. High tiers resist it and the strongest dragons and their peers are immune."
+  },
+  "devils_sacrifice": {
+    "builtin": true,
+    "bindings": [
+      {"rule": "beasts_rates.sacrifice", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"name": "donorBudget", "term": {"op": "scale", "n": 11000}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "charges", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ],
+    "description": "Wounded Arch Devils can consume a living allied stack to recover its remaining health, up to their original strength. Arch Devils have one use per battle and Hell Barons have two."
+  },
+  "elemental_suppression": {
+    "builtin": true,
+    "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat."
+  },
+  "interceptors": {
+    "builtin": true,
+    "media": "wog",
+    "definitions": {"creatures": {"warZealot": {"fightRate": 500}}},
+    "bindings": [
+      {"rule": "beasts_rates.intercept", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ],
+    "description": "War Zealots under Magic Mirror can intercept hostile spells aimed at a single ally. Each Zealot adds a 1% chance. A successful guard can reflect the spell back at an eligible enemy."
+  },
+  "creature_relationships": {
+    "builtin": true,
+    "bindings": [
+      {"rule": "beasts_rates.quarrel", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ],
+    "description": "Hostile species in a hero's army can quarrel each morning and lower morale for the next battle. Diplomacy and Luck calm rivals. Friendly species can train one another into upgraded troops."
+  },
+  "enhanced_monsters": {
+    "builtin": true,
+    "media": "wog",
+    "description": "Revise troop statistics and costs. Species gain distinctive attacks, counters, speed, wards, vulnerabilities and recovery. Large Ghost armies dwindle each morning.",
+    "definitions": {
+      "creatures": {
+        "stoneGargoyle": {"morale": false}, "obsidianGargoyle": {"morale": false},
+        "pitFiend": {"twice": true}, "pitLord": {"twice": true},
+        "orc": {"noMeleePenalty": true}, "orcChieftain": {"noMeleePenalty": true},
+        "crystalDragon": {"morale": false}, "supremeArchangel": {"freeAttack": false},
+        "ghost": {"fireImmune": false, "undead": true, "alive": false},
+        "fireMessenger": {"fireImmune": false}, "earthMessenger": {"fireImmune": false},
+        "airMessenger": {"fireImmune": false}, "waterMessenger": {"fireImmune": false},
+        "gorynych": {"alive": true, "twice": true, "dragon": true, "freeAttack": false, "morale": true},
+        "warZealot": {"twice": true}, "nightmare": {"alive": true},
+        "sylvanCentaur": {"noMeleePenalty": true}
+      }
+    },
+    "bindings": [
+      {"rule": "beasts_rates.ghosts", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "beasts_rates.regeneration", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "beasts_rates.influence", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
+      {"name": "regrow", "term": {"op": "add", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"name": "vulnerability", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"rule": "beasts.chill", "at": [
+        {"on": "strike", "creature": "wight", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}}
+      ]},
+      {"rule": "beasts.paralyze", "at": [
+        {"on": "strike", "creature": "wraith", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}},
+        {"on": "strike", "creature": "manticore", "living": true, "allow": {"draw": true, "apply": {"target": ["paralyzed"]}}}
+      ]},
+      {"rule": "beasts.poison", "at": [
+        {"on": "strike", "creature": "greenDragon", "living": true, "allow": {"draw": true, "apply": {"target": ["poison"]}}}
+      ]},
+      {"rule": "beasts.petrify", "at": [
+        {"on": "strike", "creature": "goldDragon", "allow": {"draw": true, "apply": {"target": ["petrified"]}}}
+      ]},
+      {"name": "ethereal", "term": {"op": "scale", "n": 5000},
+        "at": [{"on": "physical", "side": "defender", "creature": "ghostDragon"}]}
+    ]
+  },
+  "masters_of_life": {
+    "builtin": true,
+    "description": "Starting on day two, heroes train their peasants and native first-tier recruits into upgraded first-tier troops each morning. Necropolis and the neutral town are excluded."
+  },
+  "metamorphs": {
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"rule": "beasts_rates.metamorph", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "opening", "term": {"op": "cap", "n": 6}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ],
+    "description": "Earth Messengers become Metamorphs. They enter combat in a random fitting shape, can take the form of a defeated enemy and return home in their original bodies with losses carried over."
+  },
+  "piercing_shot": {
+    "builtin": true,
+    "description": "Crossbowmen ignore 10% of Defense. Marksmen trade their second shot for a heavier bolt that ignores 20% plus three Defense and can pierce through to the next enemy. Air Shield stops penetration.",
+    "definitions": {"creatures": {"marksman": {"twice": false}}},
+    "bindings": [
+      {"name": "impact", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"name": "draw", "term": {"op": "add", "n": 2}, "at": [{"on": "roster", "creature": "marksman", "stat": "attack"}]},
+      {"name": "guard", "term": {"op": "add", "n": 1}, "at": [{"on": "roster", "creature": "marksman", "stat": "defense"}]},
+      {"name": "bolts", "term": {"op": "scale", "n": 5000}, "at": [{"on": "roster", "creature": "marksman", "stat": "shots"}]}
+    ]
+  }
+}

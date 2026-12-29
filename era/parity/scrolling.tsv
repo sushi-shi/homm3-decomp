@@ -1,0 +1,15 @@
+script	line	trigger	status	port	note
+era - secondary skills scrolling.erm	0	(script)	none		switches off a drawing option of WoG
+era - secondary skills scrolling.erm	13	FU(OnHeroScreenMouseClick)&i^mouse_action^=(MOUSE_LMB_RELEASED)/i^mouse_flags^=(NO_MOUSE_FLAGS)	same	hero.cpp, era_dialog.cpp heroSkills	
+era - secondary skills scrolling.erm	31	FU(OnOpenHeroScreen)	same	hero.cpp	always starts on the first page
+era - secondary skills scrolling.erm	37	FU(OnPreHeroScreen)&i^sss_do_not_update_screen^=(FALSE)	fixed	secondary_skills_scrolling.luau show; src/Game/era_dialog.cpp heroSkills	Lines 31-41 and 68-103: the page is written into the slots of the hero whenever the window is filled, so other windows show it. The page stays when another hero is chosen in the window.
+era - secondary skills scrolling.erm	40	FU(OnPostHeroScreen)&i^sss_do_not_update_screen^=(FALSE)	fixed	secondary_skills_scrolling.luau show; src/Game/era_dialog.cpp heroSkills	Lines 31-41 and 68-103: the page is written into the slots of the hero whenever the window is filled, so other windows show it. The page stays when another hero is chosen in the window.
+era - secondary skills scrolling.erm	43	FU(OnCloseHeroScreen)	fixed	src/Game/era_dialog.cpp countSkills	Lines 43-60 recount learned skills, machine skills once. Displaced skills keep slot zero. Selling one leaves the list full until the next recount (market-pages, skill-pages).
+era - secondary skills scrolling.erm	48	FU(sss_FixPlayerHeroesData)	fixed	src/Game/era_dialog.cpp countSkills	Lines 43-60 recount learned skills, machine skills once. Displaced skills keep slot zero. Selling one leaves the list full until the next recount (market-pages, skill-pages).
+era - secondary skills scrolling.erm	61	FU(OnKeyPressed_HeroScreen)&i^key^=(KEY_PRIOR)|i^key^=(KEY_NEXT)	same	hero.cpp, era_dialog.cpp heroSkills	
+era - secondary skills scrolling.erm	68	FU(sss_SwitchPage)	fixed	secondary_skills_scrolling.luau show; src/Game/era_dialog.cpp heroSkills	Lines 68-103: eight skills a page by their numbers; after the last page comes the first.
+era - secondary skills scrolling.erm	103	FU(sss_SetUpSSArray)	same	hero_skills.luau learned	skills in the order of their numbers, machine skills share one place
+era - secondary skills scrolling.erm	132	FU(sss_DoNotRefreshHeroScreenTwice)	none	era_dialog.cpp heroSkills	Lines 132-135: only keeps the page from being written twice for one redraw.
+era - secondary skills scrolling.erm	141	FU(OnGameEnter)	fixed	hero.cpp SetupHeroView	lines 141-149 and 0x004E205F: with WoG's option 218 the switch follows the visible page
+era - secondary skills scrolling.erm	151	FU(sss_OnDisableTacticsButton)	fixed	hero.cpp SetupHeroView	lines 151-161: the switch follows the skill, not the page
+era - secondary skills scrolling.erm	163	FU(sss_CheckIfTacticsDeploymentIsEnabled)	fixed	hero.cpp SetupHeroView	lines 163-170: with WoG's option 218 the switch is always off (75 wog, line 620)

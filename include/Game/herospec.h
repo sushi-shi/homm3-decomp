@@ -16,8 +16,11 @@ enum THeroAbilityKind {
     eHeroAbilitySpeed = 5,
     eHeroAbilityCreatureUniversal = 4,
     eHeroAbilityCreatureUpgrade = 6,
-    eHeroAbilityDragons = 7
+    eHeroAbilityDragons = 7,
+    // WoG gives Nagash and Jeddite powers of their own.
+    eHeroAbilityWoG = 8
 };
+enum { eWoGDarkness = 1, eWoGTowns = 2 };
 
 struct THeroSpecificAbility {
     i32 m_type;                   // a THeroAbilityKind or -1

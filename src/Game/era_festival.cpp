@@ -12,13 +12,14 @@
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
+#include "soundmgr.h"
+#include "struct.h"
 #include "misc.h"
 #include "era.h"
 #include "era_festival.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"
-#include "combatwindow.h"
 #include "spelldefs.h"
 #include "bridge.h"
 #include "state.h"
@@ -29,16 +30,14 @@
 
 namespace Era {
 
-// Keep the shuffled roster even when the real-world holiday ends. A
-// negative saved seed means only the temporary combat jokes have expired.
+// The optional shuffle and combat effects are fixed by the map's rules.
 struct FestivalTrait {
     int town,speed;
     unsigned attributes;
 };
 static FestivalTrait s_original[kNumCreatureAndSiegeWeaponTypes];
 static TCreatureType s_dwellings[kNumTownTypes][TOWN_DWELLING_SLOTS];
-static bool s_shuffled,s_today,s_reverse;
-static char s_notice[128];
+static bool s_shuffled,s_reverse,s_nani;
 
 void endFestival()
 {
@@ -51,29 +50,45 @@ void endFestival()
         c.speed=s_original[i].speed;
         c.attributes=s_original[i].attributes;
     }
-    s_shuffled=s_today=s_reverse=false;
-    s_notice[0]=0;
+    s_shuffled=s_reverse=s_nani=false;
 }
 
-bool mixFestival(int seed)
+// Two base-nine rows per town, with all seven tiers in each row.
+static bool restoreMix(FestivalMix& e)
 {
-    if (!seed || seed==INT_MIN || s_shuffled || !handles(onFestivalMix))
+    for (int row=0; row<2*kNumTownTypes; ++row) {
+        int code=read(FestivalSeed,row);
+        if (code<=0)
+            return false;
+        --code;
+        for (int i=0; i<kNumCreatureTypesPerTown; ++i,code/=kNumTownTypes)
+            e.sources[row*kNumCreatureTypesPerTown+i]=code%kNumTownTypes;
+        if (code)
+            return false;
+    }
+    e.mode=1;
+    return true;
+}
+
+bool mixFestival(bool known)
+{
+    if (s_shuffled || !handles(onFestivalMix))
         return false;
-    FestivalMix e={seed<0 ? -seed : seed};
+    FestivalMix e={0};
     FestivalMixResult r={{0}};
+    int i,t;
+    if (known && !restoreMix(e))
+        return false;
     r.slow=r.disarm=-1;
     if (!emit(e,r))
         return false;
-    // Each column must be a permutation. Never duplicate a creature by
-    // accepting the same source town twice for a tier.
-    int i,t;
-    for (i=0;i<2*kNumCreatureTypesPerTown;++i) {
-        unsigned used=0;
+    for (i=0;i<TOWN_DWELLING_SLOTS;++i) {
+        bool seen[kNumTownTypes]={false};
         for (t=0;t<kNumTownTypes;++t) {
-            unsigned bit=1u<<r.sources[i*kNumTownTypes+t];
-            if (used&bit)
+            int source=r.sources[t*TOWN_DWELLING_SLOTS+i];
+            if (unsigned(source)>=kNumTownTypes || seen[source])
                 return false;
-            used|=bit;
+            seen[source]=true;
         }
     }
     memcpy(s_dwellings,gDwellingType,sizeof(s_dwellings));
@@ -85,125 +100,92 @@ bool mixFestival(int seed)
         if (unitAvailable(i) && r.undeadDragons && (c.attributes&creatureDragon))
             c.attributes|=creatureUndead;
     }
-    for (i=0;i<2*kNumCreatureTypesPerTown;++i)
+    for (i=0;i<TOWN_DWELLING_SLOTS;++i)
         for (t=0;t<kNumTownTypes;++t) {
-            TCreatureType type=s_dwellings[r.sources[i*kNumTownTypes+t]][i];
+            TCreatureType type=s_dwellings[r.sources[t*TOWN_DWELLING_SLOTS+i]][i];
             gDwellingType[t][i]=type;
             if (unitAvailable(type))
                 creatureTable[type].townType=TTownType(t);
         }
     if (unitAvailable(r.disarm))
         creatureTable[r.disarm].attributes&=~creatureShootingArmy;
+    s_shuffled=true;
     TCreatureType slow=TCreatureType(r.slow);
     for (int step=0;step<6 && unitAvailable(slow) && r.speed>0;++step) {
         creatureTable[slow].speed=r.speed;
         slow=UpgradedCreatureType(slow);
     }
-    s_shuffled=true;
-    s_today=seed>0;
+    for (i=0;i<2*kNumTownTypes;++i) {
+        int code=0;
+        for (t=kNumCreatureTypesPerTown-1;t>=0;--t)
+            code=code*kNumTownTypes+r.sources[i*kNumCreatureTypesPerTown+t];
+        store(FestivalSeed,i,code+1);
+    }
     s_reverse=r.reverseDiscount!=0;
-    store(FestivalSeed,0,seed);
     return true;
 }
 
 void festivalDay(bool loading,bool first)
 {
-    if (!handles(onFestival))
-        return;
-    SYSTEMTIME time;
-    GetLocalTime(&time);
-    Festival e={time.wMonth,time.wDay};
-    FestivalResult r={0};
-    if (!emit(e,r))
-        return;
-    int seed=read(FestivalSeed,0);
-    if (!r.offer[0] && seed>0) {
-        s_today=false;
-        seed=-seed;
-        store(FestivalSeed,0,seed);
-    }
-    if (loading) {
-        mixFestival(seed);
-    } else if (first && !seed && r.offer[0] && gpWindowManager) {
-        NormalDialog(r.offer,NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT)
-            mixFestival(SRandom(1,32767));
-    }
+    if (first && handles(onFestivalMix))
+        mixFestival(loading);
 }
 
 int spellDiscount(int amount)
 {
-    return s_today && s_reverse ? -amount : amount;
+    return s_shuffled && s_reverse && amount>0 ? -amount : amount;
 }
 
-static void announce(const char* line)
+static FestivalActionResult joke(int kind,int targets)
 {
-    if (*line && gpCombatManager && !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow)
-        gpCombatManager->mainWindow->combat_message(line,true,false);
-}
-
-static FestivalActionResult joke(int kind,int unit,int targets,int odds,int choices)
-{
-    FestivalAction e={kind,unit,SRandom(0,odds-1),choices>1 ? SRandom(0,choices-1) : 0,targets};
-    FestivalActionResult r={-1,-1};
+    FestivalAction e={kind,targets};
+    FestivalActionResult r={-1};
     emit(e,r);
     return r;
 }
 
-void festivalShot(combatManager& b,army* shooter,int& hex)
+void festivalSpell(const army& target,int damage)
 {
-    if (!s_today || !shooter || !b.ValidHex(hex) || unsigned(b.currControl)>=2 ||
-        !b.IsLocalHuman[b.currControl])
+    if (!s_shuffled || !s_nani || damage<target.get_total_hit_points(false))
         return;
-    army* target=b.cell[hex].get_army();
-    if (!target || unsigned(target->group)>=2)
-        return;
-    int side=shooter->armyType==eCreatureBallista ? 1-target->group : target->group;
-    int candidates[combatManager::MAX_COMBAT_ARMIES+1],n=0;
-    for (int i=0;i<b.numArmies[side];++i) {
-        army& a=b.Armies[side][i];
-        if (a.numTroops>0 && &a!=shooter && a.armyType!=eCreatureArrowTower && b.ValidHex(a.gridIndex))
-            candidates[n++]=a.gridIndex;
-    }
-    if (!n)
-        return;
-    FestivalActionResult r=joke(0,shooter->armyType,n,4,n);
-    if (unsigned(r.index)<unsigned(n) && candidates[r.index]!=hex) {
-        hex=candidates[r.index];
-        announce(r.notice);
-    }
+    launch_sample("gemNani.wav",-1,SOUND_CHANNEL_LOAD_PLAY);
 }
 
-void festivalCast(bool casting)
-{
-    s_notice[0]=0;
-    if (casting && s_today) {
-        FestivalActionResult r=joke(1,-1,0,15,0);
-        if (r.prank)
-            strcpy(s_notice,r.notice);
-    }
-}
+void endFestivalAction() { s_nani=false; }
 
-void festivalDamage(const army& target,int damage)
+// Runs before each action. A person's shot can hit any other stack on the
+// side of the target.
+void festivalAction(combatManager& b,army* shooter,bool shot,bool cast,int& hex)
 {
-    if (s_notice[0] && damage>0 && damage>=target.get_total_hit_points(false)) {
-        announce(s_notice);
-        s_notice[0]=0;
+    if (!s_shuffled)
+        return;
+    army* target=shot && shooter && b.ValidHex(hex) && unsigned(b.currControl)<2 &&
+        b.IsLocalHuman[b.currControl] ? b.cell[hex].get_army() : NULL;
+    if (target && unsigned(target->group)<2) {
+        int side=shooter->armyType==eCreatureBallista ? 1-target->group : target->group;
+        army* candidates[combatManager::MAX_COMBAT_ARMIES+1];
+        int n=0;
+        for (int i=0;i<b.numArmies[side];++i) {
+            army& a=b.Armies[side][i];
+            if (a.numTroops>0 && &a!=shooter && a.armyType!=eCreatureArrowTower && b.ValidHex(a.gridIndex))
+                candidates[n++]=&a;
+        }
+        FestivalActionResult r=joke(0,n);
+        // BG:E identifies the stack on either half of a wide target.
+        if (unsigned(r.index)<unsigned(n) && candidates[r.index]!=target) {
+            hex=candidates[r.index]->gridIndex;
+            // gem_scripts.erm 637-642 plays a sound in visible combat.
+            // Neither of the registrations at 586-587 creates a picture.
+            if (!b.IsQuickCombat())
+                launch_sample("gemToast.wav");
+        }
     }
+    if (cast && joke(1,0).prank)
+        s_nani=true;
 }
 
 int sacrificePower(int hitPoints)
 {
-    return s_today && joke(2,-1,0,10,0).prank ? 1 : hitPoints;
-}
-
-int festivalPortrait(int unit)
-{
-    if (s_today) {
-        int decoy=joke(3,unit,0,10,7).unit;
-        if (decoy==eCreatureBallista || unitAvailable(decoy))
-            return decoy;
-    }
-    return unit;
+    return s_shuffled && joke(2,0).prank ? 1 : hitPoints;
 }
 }

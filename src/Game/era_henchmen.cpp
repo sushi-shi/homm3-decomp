@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "herospec.h"
 #include "town.h"
+#include "townmgr.h"
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
@@ -14,8 +15,14 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_actions.h"
+#include "era_rematch.h"
+#include "era_dialog.h"
+#include "era_window.h"
+#include "era_training.h"
 #include "era_creatures.h"
 #include "era_henchmen.h"
+#include "era_site_battle.h"
 #include "era_trainer.h"
 #include "era_commanders.h"
 #include "era_skills.h"
@@ -32,17 +39,23 @@
 
 #include <stdio.h>
 #include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace Era {
 
 enum { NoHenchman, Declined, Active, Fallen };
+static const int s_maximum[] = {1000,1000,100,1000,1000,1000,1,1,1};
 
-static void recordOptions(const HenchSettings& s)
+// "Free banner" counts for heroes without a record when a map begins. The options
+// of the first day stand for those of the original, set before the map.
+static void freeBanners(const HenchSettings& s)
 {
-    int values[] = {s.base,s.random,s.battlePercent,s.level,s.daily,s.ai,s.ranks,s.free,s.revive};
-    for (int i = 0; i < 9; ++i)
-        store(HenchOverride,i,values[i]+1);
+    if (!s.enhanced || !s.free || gpGame->get_current_turn()>1)
+        return;
+    for (int id = 0; id < kNumHeroes; ++id)
+        if (!read(HenchState,id*8+1) && !read(HenchState,id*8+4))
+            store(HenchState,id*8+4,1);
 }
 
 bool henchSettings(int id,HenchSettings& s)
@@ -52,60 +65,84 @@ bool henchSettings(int id,HenchSettings& s)
     if (!handles(onHenchRules) || !emit(e,r) || r.settings.minimum > r.settings.maximum)
         return false;
     s = r.settings;
-    if (s.enhanced && handles(onHenchOptions)) {
+    if (s.enhanced) {
         int* options[] = {&s.base,&s.random,&s.battlePercent,&s.level,&s.daily,&s.ai,&s.ranks,&s.free,&s.revive};
-        int maximum[] = {s.maximum,s.maximum,100,1000,1000,1000,1,1,1};
         for (int i = 0; i < 9; ++i) {
             int value = read(HenchOverride,i);
-            if (value>0 && value<=maximum[i]+1)
+            if (value>0 && value<=s_maximum[i]+1)
                 *options[i] = value-1;
         }
-        s.banners = s.ranks;
-        if (!s.ranks)
-            s.free = 0;
+        s.ranks = s.ranks && r.settings.ranks;
+        s.banners = s.banners && s.ranks;
+        s.free = s.free && s.banners;
     }
     return true;
 }
 
-static void preferences(HenchSettings settings)
+void recordHench(const int* values)
 {
-    int page = 0;
+    for (int i = 0; i < 9; ++i)
+        store(HenchOverride,i,1+(i==7 && !values[6] ? 0 : max(0,min(s_maximum[i],values[i]))));
+    HenchSettings s;
+    if (henchSettings(0,s))
+        freeBanners(s);
+}
+
+// All fields stay local until the whole offer is accepted. Ranks and
+// starting banners share one choice, including when reopening the editor.
+void configureHenchmen()
+{
+    HenchSettings s;
+    if (moduleSetting("henchman_settings")<=0 || network() || !henchSettings(0,s))
+        return;
+    int player;
+    for (player=0; player<kNumPlayers && !gpGame->IsLocalHuman(player); ++player) {}
+    if (player==kNumPlayers)
+        return;
+    const char* const names[]={"Base XP per victory","Random XP up to","Share of square root of hero XP",
+        "XP per hero level","XP per day","Computer XP"};
+    int v[]={s.base,s.random,s.battlePercent,s.level,s.daily,s.ai,s.ranks,s.free,s.revive};
+    int selected=8;
     for (;;) {
-        HenchOptions e = {{0}};
-        e.settings = settings;
-        e.option = e.value = -1;
-        HenchOptionsResult r = {{0}};
-        r.settings = settings;
-        if (!emit(e,r) || !r.labels[0][0])
+        const char* rows[10];
+        char text[6][100];
+        for (int i=0;i<6;++i) {
+            sprintf(text[i],"%s    %d%s",names[i],v[i],i==2 || i==5 ? "%" : "");
+            rows[i]=text[i];
+        }
+        rows[6]=!v[6] ? "Stack ranks off" : v[7] ? "Stack ranks with free banners" : "Stack ranks with earned banners";
+        rows[7]=v[8] ? "Revive anywhere" : "Revive in an owned town";
+        rows[8]="Apply settings";
+        rows[9]="Cancel";
+        selected=askRadio("Enhanced Henchmen",rows,10,selected);
+        if (selected<0 || selected>=9)
             return;
-        const char* labels[8];
-        int n = page ? 3 : 6;
-        for (int i = 0; i < n; ++i)
-            labels[i] = r.labels[i+page];
-        labels[n] = page ? "Experience" : "Ranks and revival";
-        labels[n+1] = "Save settings";
-        int choice = choose("Enhanced Henchmen. Escape cancels changes.",labels,n+2);
-        if (choice < 0)
-            return;
-        if (choice == n+1) {
-            recordOptions(settings);
+        if (selected==8) {
+            recordHench(v);
             return;
         }
-        if (choice == n) {
-            page = page ? 0 : 6;
-            continue;
-        }
-        e.option = choice+page;
-        if (!emit(e,r))
-            return;
-        if (!page) {
-            e.value = boundedInput("Henchmen",r.labels[choice],0,r.maximum);
-            if (e.value < 0)
+        if (selected==7) {
+            v[8]=!v[8];
+        } else if (selected==6) {
+            HenchRules e={0};
+            HenchRulesResult r={{0}};
+            if (!emit(e,r) || !r.settings.ranks) {
+                NormalDialog("Enable troop experience to use stack ranks and banners.",NORMAL_DIALOG_DEFAULT);
                 continue;
-            if (!emit(e,r))
-                return;
+            }
+            const int policy=!v[6] ? 1 : v[7] ? 0 : 2;
+            v[6]=policy!=0;
+            v[7]=policy==2;
+        } else {
+            char prompt[100],line[64];
+            sprintf(prompt,"Enter a value from 0 to %d.",s_maximum[selected]);
+            if (askText(prompt,names[selected],line,sizeof(line))) {
+                char* end;
+                const long value=strtol(line,&end,10);
+                if (line!=end && !*end)
+                    v[selected]=max(0,min(s_maximum[selected],int(value)));
+            }
         }
-        settings = r.settings;
     }
 }
 
@@ -124,15 +161,22 @@ void resetHench(int id)
         store(HenchState,id*8+i,0);
 }
 
-void carryHench(int id,bool load)
+void carryHench(const CampaignHero& event, bool banner)
 {
-    HenchSettings s;
-    if (!henchSettings(id,s) || !s.campaign)
-        return;
-    for (int i = 0; i < 5; ++i) {
-        int key = id*8+i;
-        store(load ? HenchState : CarriedHench,key,read(load ? CarriedHench : HenchState,key));
-    }
+    // A companion's unit, status and experience form one record. Stack
+    // experience belongs to the old map. An absent banner clears a stale
+    // choice on capture, but leaves a grant from the new map alone.
+    const int first = event.actor.hero*8;
+    const Field target = event.actor.arriving ? HenchState : CarriedHench;
+    const Field source = event.actor.arriving ? CarriedHench : HenchState;
+    for (int i = first; i < first+3; ++i)
+        store(target,i,read(source,i));
+    if (banner && event.banner >= 1 && event.banner <= 9)
+        store(target,first+4,event.banner);
+    else if (!event.actor.arriving)
+        store(target,first+4,0);
+    if (event.actor.arriving)
+        freeBanners(event.hench);
 }
 
 bool henchState(int id,Henchman& n)
@@ -156,7 +200,15 @@ static int banner(hero* who)
     return -1;
 }
 
-static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSelectResult& r)
+static bool words(hero* who,HenchTextsResult& r)
+{
+    HenchTexts e = {{0}};
+    return henchSettings(who->id,e.settings) && emit(e,r) && r.help[0];
+}
+
+// The army comes first. "field" adds the stacks of the hero's side of a battle.
+static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSelectResult& r,
+                       const army* field = NULL)
 {
     if (!who || unsigned(who->playerOwner)>=kNumPlayers || !henchState(who->id,e.npc) ||
         !henchSettings(who->id,e.settings))
@@ -164,29 +216,66 @@ static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSel
     e.human = human;
     e.slot = selected;
     e.hasBanner = banner(who)>=0;
-    e.roll = human ? 0 : roll16();
-    for (int i = 0; i < 7; ++i) {
+    e.empty = unarmedSpeed() != 0;
+    int i;
+    for (i = 0; i < 7; ++i) {
         readCompany(e.troops[i],who,i);
         if (e.troops[i].unit>=0)
             e.shots[i] = akCreatureTypeTraits[e.troops[i].unit].numShots;
+    }
+    for (i = 0; i < combatManager::MAX_COMBAT_ARMIES+1; ++i) {
+        e.field[i].unit = -1;
+        if (field && i<combatManager::MAX_COMBAT_ARMIES && field[i].numTroops>0 &&
+            unitAvailable(field[i].armyType)) {
+            const TCreatureTypeTraits& t = akCreatureTypeTraits[field[i].armyType];
+            e.field[i].unit = field[i].armyType;
+            e.field[i].shots = t.numShots;
+            e.field[i].fight = t.baseFightValue;
+        }
     }
     r.npc = e.npc;
     r.remove = r.give = -1;
     return emit(e,r);
 }
 
-bool selectHench(hero* who,int slot,bool human)
+// The old henchman joins the army. A full army opens the window for troops
+// that want to join.
+static void comeBack(hero* who,int unit,int experience)
+{
+    armyGroup& group = who->heroArmy;
+    int i,before[7];
+    __int64 trained[7];
+    for (i = 0; i < 7; ++i) {
+        Company c;
+        readCompany(c,who,i);
+        before[i] = c.unit==unit ? c.count : 0;
+        trained[i] = before[i] ? __int64(c.experience)*before[i] : 0;
+    }
+    if (!addStack(group,unit,1,-1))
+        do_monster_join_dialog(who,TCreatureType(unit),1);
+    for (i = 0; i < 7; ++i)
+        if (group.armies[i]==unit && group.numTroops[i]==before[i]+1) {
+            setTraining(group,i,int((trained[i]+experience)/group.numTroops[i]));
+            break;
+        }
+}
+
+bool selectHench(hero* who,int slot,bool human,const army* field)
 {
     HenchSelect e = {{0}};
     HenchSelectResult r = {{0}};
-    if (!candidates(who,slot,human,e,r))
+    if (!candidates(who,slot,human,e,r,field))
         return false;
     if (slot==-2) {
-        if (e.npc.banner>=0 && !e.settings.free &&
+        if (human && e.npc.unit>=0 && e.npc.banner>=0 &&
             !who->add_to_backpack(type_artifact(eArtifactWarlordsBanner),-1))
             return false;
         saveHenchman(who->id,r.npc);
         return true;
+    }
+    if (!human && r.npc.unit<0) {
+        saveHenchman(who->id,r.npc);
+        return false;
     }
     if (!unitAvailable(r.npc.unit) || r.npc.status!=Active)
         return false;
@@ -194,44 +283,27 @@ bool selectHench(hero* who,int slot,bool human)
     if (human) {
         if (slot<0 || r.remove!=slot || !r.slots[slot] || e.troops[slot].unit!=r.npc.unit)
             return false;
-        int target = -1;
-        if (r.give>=0) {
-            if (e.npc.status!=Active || r.give!=e.npc.unit)
-                return false;
-            int i;
-            for (i = 0; i < 7; ++i)
-                if (group.armies[i]==r.give && group.numTroops[i]<INT_MAX)
-                    target = i;
-            if (target<0)
-                for (i = 0; i < 7; ++i)
-                    if (group.armies[i]==eCreatureNone || (i==slot && group.numTroops[i]==1)) {
-                        target = i;
-                        break;
-                    }
-            if (target<0)
-                return false;
-        }
+        if (r.give>=0 && (e.npc.status!=Active || r.give!=e.npc.unit))
+            return false;
         if (group.numTroops[slot]==1) {
-            if (!releaseBanners(who,slot))
+            if (!releaseBanners(who, slot))
                 return false;
-            group.Dismiss(slot);
+            removeStack(group,slot);
         } else if (group.numTroops[slot]>1) {
-            --group.numTroops[slot];
-            syncRanks(group);
+            if (!group.Add(group.armies[slot], -1, slot))
+                return false;
         } else
             return false;
-        if (target>=0) {
-            group.Add(TCreatureType(r.give),1,target);
-            returnTraining(group,target,e.npc.stackXP);
-        }
+        if (r.give>=0)
+            comeBack(who,r.give,e.npc.stackXP);
     }
     if (r.banner && e.hasBanner)
-        who->remove_backpack_artifact(short(banner(who)));
+        who->clearBackpackSlot(banner(who));
     saveHenchman(who->id,r.npc);
     return true;
 }
 
-bool henchStats(hero* who,HenchStatsResult& r,bool human)
+bool henchStats(hero* who,HenchStatsResult& r,bool human,int tactics,bool offer)
 {
     HenchStats e = {{0}};
     if (!who || !henchState(who->id,e.npc) || e.npc.status<Active || !henchSettings(who->id,e.settings))
@@ -256,8 +328,10 @@ bool henchStats(hero* who,HenchStatsResult& r,bool human)
     e.human = human;
     e.faction = unsigned(who->hero_class)<kNumHeroClasses ? who->hero_class/2 : 0;
     e.tier = t.level;
+    e.tactics = tactics;
+    e.offer = offer;
+    e.rank = rankOf(e.npc.unit,e.npc.stackXP);
     memset(&r,0,sizeof(r));
-    r.guard = -1;
     return emit(e,r) && r.requirement>0;
 }
 
@@ -266,22 +340,28 @@ static void report(const char* message,int id)
     NormalDialog(message,NORMAL_DIALOG_DEFAULT,-1,-1,id>=0 ? RES_MONSTER : -1,id,-1,0,-1,0,-1,0);
 }
 
+static bool askPicture(const char* message,int kind,int number)
+{
+    std::vector<type_dialog_resource> pictures;
+    addPicture(pictures,kind,number);
+    return showPictures(message,pictures,true);
+}
+
 bool raiseHench(hero* who,bool human)
 {
     Henchman n;
     HenchStatsResult r;
-    if (!who || unsigned(who->playerOwner)>=kNumPlayers || !henchState(who->id,n) ||
-        n.status!=Fallen || !henchStats(who,r,human))
+    HenchTextsResult t = {{0}};
+    if (!who || unsigned(who->playerOwner)>=kNumPlayers || !henchState(who->id,n))
+        return false;
+    if (n.status!=Fallen || !henchStats(who,r,human) || !words(who,t))
         return false;
     playerData& p = gpGame->player[who->playerOwner];
-    if (human) {
-        NormalDialog("Revive your henchman?",NORMAL_DIALOG_YESNO,-1,-1,RES_MONSTER,n.unit,GOLD,r.price,-1,0,-1,0);
-        if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
-            return false;
-    }
+    if (human && !askPicture(r.revive,RES_MONSTER,n.unit))
+        return false;
     if (p.resources[GOLD]<r.price) {
         if (human)
-            report("There is not enough gold.",n.unit);
+            report(t.poor,-1);
         return false;
     }
     p.resources[GOLD] -= r.price;
@@ -290,136 +370,195 @@ bool raiseHench(hero* who,bool human)
     return true;
 }
 
-static void enlist(hero* who)
+// The army slots that can serve, or none when the hero has to keep the last creature.
+static int eligible(hero* who,int slots[7],HenchSelect& e)
+{
+    HenchSelectResult r = {{0}};
+    int n = 0;
+    if (candidates(who,-1,true,e,r))
+        for (int i = 0; i < 7; ++i)
+            if (r.slots[i])
+                slots[n++] = i;
+    return n;
+}
+
+static bool enlist(hero* who)
 {
     HenchSelect e = {{0}};
-    HenchSelectResult r = {{0}};
-    if (!candidates(who,-1,true,e,r))
-        return;
-    const char* names[8];
-    int slots[7],n = 0;
-    for (int i = 0; i < 7; ++i) {
-        if (r.slots[i]) {
-            names[n] = akCreatureTypeTraits[e.troops[i].unit].m_name;
-            slots[n++] = i;
-        }
-    }
-    if (!n) {
-        report("Keep at least one other creature in your army. Emissaries cannot become henchmen.",-1);
-        return;
-    }
-    names[n] = "Dismiss and stop asking";
-    int selected = choose("Choose one creature as your henchman.",names,n+1);
-    if (selected>=0 && !selectHench(who,selected==n ? -2 : slots[selected],true))
-        report("Make room in your army or backpack first.",-1);
+    HenchTextsResult t = {{0}};
+    int slots[7];
+    int n = eligible(who,slots,e);
+    if (!n || !words(who,t))
+        return false;
+    // A row for each army slot, and for a dismissal if there is a henchman.
+    const char* names[9] = {"","","","","","","",e.npc.unit>=0 ? t.dismiss : "",t.decline};
+    for (int i = 0; i < n; ++i)
+        names[slots[i]] = akCreatureTypeTraits[e.troops[slots[i]].unit].m_name;
+    int selected = askRadio(t.choose,names,9,8);
+    if (selected==7 && e.npc.unit>=0)
+        selectHench(who,-2,true);
+    return selected>=0 && selected<7 && selectHench(who,selected,true);
 }
 
 void askHench(hero* who,bool human)
 {
     HenchSelect e = {{0}};
-    HenchSelectResult r = {{0}};
-    if (!human || !candidates(who,-1,true,e,r) || e.npc.status!=NoHenchman)
+    HenchTextsResult t = {{0}};
+    int slots[7];
+    if (!human || !who || !handles(onHenchRules) || !eligible(who,slots,e) ||
+        e.npc.status!=NoHenchman || !words(who,t))
         return;
-    for (int i=0; i<7; ++i)
-        if (r.slots[i]) {
-            NormalDialog("Choose a henchman before battle?",NORMAL_DIALOG_YESNO,-1,-1,
-                         -1,0,-1,0,-1,0,-1,0);
-            if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT)
-                enlist(who);
-            else
-                selectHench(who,-2,true);
-            return;
-        }
+    if (askPicture(t.ask,RES_COLOR,who->playerOwner)) {
+        if (enlist(who))
+            refreshDialog();
+    } else
+        selectHench(who,-2,true);
 }
 
-static void setBanner(hero* who,Henchman& n,const HenchSettings& s)
+// hench_OpenBannerDlg: nine effects, back to the hero, cancel.
+static void bannerEffect(hero* who,const HenchTextsResult& t)
 {
-    int pack = banner(who);
-    if (n.banner<0 && !s.free && pack<0) {
-        report("Put a Warlord's Banner in the backpack first.",n.unit);
+    Henchman n;
+    if (!henchState(who->id,n) || n.unit<0)
         return;
-    }
-    const char* first[] = {"Health","Attack","Defense","Damage","Speed","Experience","More"};
-    const char* more[] = {"Reduce damage","Block damage","Retaliation","Remove"};
-    int choice = choose("Choose the henchman's banner effect.",first,7);
-    if (choice==6) {
-        choice = choose("Choose the henchman's banner effect.",more,s.free || n.banner<0 ? 3 : 4);
-        if (choice>=0) choice+=6;
-    }
-    if (choice<0)
+    const char* effects[11];
+    for (int i = 0; i < 11; ++i)
+        effects[i] = t.effects[i];
+    int choice = askRadio(t.title,effects,11,n.banner);
+    if (choice<0 || choice>9)
         return;
     if (choice==9) {
         if (!who->add_to_backpack(type_artifact(eArtifactWarlordsBanner),-1))
             return;
-        n.banner = -1;
-    } else {
-        if (n.banner<0 && !s.free)
-            who->remove_backpack_artifact(short(pack));
-        n.banner = choice;
+        choice = -1;
     }
+    n.banner = choice;
     saveHenchman(who->id,n);
+}
+
+// hench_ManageHenchBanner. A dead henchman takes a banner unless it can be
+// revived here.
+static void offerBanner(hero* who,const HenchSettings& s,const HenchTextsResult& t)
+{
+    Henchman n;
+    if (!henchState(who->id,n) || n.unit<0 || n.banner>=0 || (n.status!=Active && s.revive))
+        return;
+    int pack = banner(who);
+    if (pack<0) {
+        NormalDialog(t.none,NORMAL_DIALOG_DEFAULT,-1,-1,RES_ARTIFACT,eArtifactWarlordsBanner,-1,0,-1,0,-1,0);
+        return;
+    }
+    if (!askPicture(t.give,RES_ARTIFACT,eArtifactWarlordsBanner))
+        return;
+    who->clearBackpackSlot(pack);
+    n.banner = 0;
+    saveHenchman(who->id,n);
+}
+
+// hench_SmartHenchDlg, a right click: all that applies, one after another.
+static void smartPanel(hero* who,const HenchSettings& s,const HenchTextsResult& t)
+{
+    Henchman n;
+    HenchSelect e = {{0}};
+    int slots[7];
+    // The crest handler redraws on exit. Show the new stack count under any
+    // intervening banner or help prompt too (hench_ChooseHench).
+    if (henchState(who->id,n) && n.unit<0 && eligible(who,slots,e)) {
+        if (enlist(who) && (s.banners || !s.revive))
+            refreshDialog();
+    }
+    if (s.revive && henchState(who->id,n) && n.status==Fallen)
+        raiseHench(who,true);
+    if (s.banners) {
+        offerBanner(who,s,t);
+        if (henchState(who->id,n) && n.banner>=0 && n.unit>=0)
+            bannerEffect(who,t);
+    } else if (!s.revive)
+        report(t.help,-1);
+}
+
+// A click with the banner on the pointer hands it over.
+bool handBanner(hero* who)
+{
+    Henchman n;
+    HenchSettings s;
+    HenchTextsResult t = {{0}};
+    if (!who || who->playerOwner!=giCurPlayer || unsigned(giCurPlayer)>=kNumPlayers ||
+        !gpGame->IsLocalHuman(giCurPlayer) || !henchState(who->id,n) || n.unit<0 || n.banner>=0 ||
+        !henchSettings(who->id,s) || !s.banners || !words(who,t))
+        return false;
+    n.banner = 0;
+    saveHenchman(who->id,n);
+    bannerEffect(who,t);
+    return true;
 }
 
 static bool describe(hero* who,bool canChange)
 {
     Henchman n;
     HenchStatsResult r;
-    if (!henchState(who->id,n) || !henchStats(who,r,true))
+    HenchSelect e = {{0}};
+    int slots[7];
+    if (!henchState(who->id,n))
         return false;
-    const TCreatureTypeTraits& t = akCreatureTypeTraits[n.unit];
-    char info[520];
-    sprintf(info,"{%s   Level %d}%s\nExperience %d   Next level in %d\n"
-                 "Attack %d   Defense %d   Health %d\nDamage %d-%d   Speed %d\nStack experience %d",
-        t.m_name,r.level,n.status==Fallen ? "  Fallen" : "",r.experience,
-        r.requirement-r.experience%r.requirement,t.attackSkill+r.attack,t.defenseSkill+r.defense,
-        t.hitPoints+r.health,t.damageLowBound+r.low,t.damageHighBound+r.high,t.speed+r.speed,n.stackXP);
-    if (canChange) {
-        const char* labels[] = {"Replace","Dismiss"};
-        int choice = choose(info,labels,2);
-        if (choice==0)
-            enlist(who);
-        else if (choice==1)
-            selectHench(who,-2,true);
-    } else
-        report(info,n.unit);
+    bool offer = canChange && eligible(who,slots,e)>0;
+    if (!henchStats(who,r,true,0,offer))
+        return false;
+    if (!offer)
+        report(r.info,n.unit);
+    else if (askPicture(r.info,RES_MONSTER,n.unit))
+        enlist(who);
     return true;
 }
 
-bool henchPanel(hero* who,bool right,bool shift)
+bool henchPanel(hero* who,bool right,bool ctrl)
 {
     Henchman n;
     HenchSettings s;
-    if (!who || !henchState(who->id,n) || !henchSettings(who->id,s))
+    HenchTextsResult t = {{0}};
+    if (!who || !henchState(who->id,n) || !henchSettings(who->id,s) || !words(who,t))
         return false;
-    if (who->playerOwner!=gpGame->GetLocalPlayerGamePos())
-        return describe(who,false);
-    if (shift && s.enhanced && handles(onHenchOptions))
-        preferences(s);
-    else if (n.unit<0)
-        enlist(who);
-    else if (right && s.revive && n.status==Fallen)
-        raiseHench(who,true);
-    else if (right && s.banners && n.status==Active)
-        setBanner(who,n,s);
-    else
-        describe(who,!right);
+    bool own = who->playerOwner==giCurPlayer && unsigned(giCurPlayer)<kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
+    if (right && ctrl && own && !network() && moduleSetting("henchman_settings")>0)
+        configureHenchmen();
+    else if (right && s.enhanced && own && !ctrl)
+        smartPanel(who,s,t);
+    else if (right)
+        report(t.help,-1);
+    else if (n.unit>=0)
+        describe(who,own);
+    else {
+        HenchSelect e = {{0}};
+        int slots[7];
+        if (own && eligible(who,slots,e))
+            enlist(who);
+        else
+            report(t.cannot,-1);
+    }
     return true;
 }
 
 struct Retainer {
     hero* who;
     army* stack;
-    int type,initial,damage;
+    int type,generation,initial,damage,guards;
     bool human;
 };
 static Retainer s_hired[2];
+// Both profiles settle one award for each participant in the accepted attempt.
+struct Pupil {
+    hero* who;
+    int type,initial;
+    bool human,alive;
+};
+static Pupil s_pupils[2];
 
 bool isHench(const army* stack)
 {
     if (!stack || unsigned(stack->group)>=2)
         return false;
     const Retainer& v = s_hired[stack->group];
-    return v.stack == stack && v.type == stack->armyType;
+    return v.stack==stack && v.generation && v.generation==stackGeneration(*stack);
 }
 
 bool henchHint(const army* stack)
@@ -427,45 +566,41 @@ bool henchHint(const army* stack)
     return isHench(stack) && describe(s_hired[stack->group].who,false);
 }
 
-static void guards(combatManager& battle,army& a,const HenchStatsResult& r)
+// hench_ManageSantaGuards (line 1026), at the start of the first round: each
+// guard of a Santa Gremlin in service counts as many times as its level.
+int henchGuards(const army* santa)
 {
-    if (!r.count || !unitAvailable(r.guard))
-        return;
-    int guard = r.guard;
-    int rank = currentRank(a);
-    if (rank>=5 && unitAvailable(UpgradedCreatureType(TCreatureType(guard))))
-        guard = UpgradedCreatureType(TCreatureType(guard));
-    int count = r.count+r.count*(rank<=4 ? 10*rank : 10*(rank-5))/100;
-    for (int i = 0; i < 6 && battle.numArmies[a.group]<combatManager::MAX_COMBAT_ARMIES; ++i) {
-        int p = GetAdjacentCellIndexNoArmy(a.gridIndex,ECombatDirection(i));
-        if (!combatManager::ValidHex(p) || combatManager::InInvisibleColumn(p) ||
-            battle.cell[p].HasArmy() || battle.HexIsBlocked(p))
-            continue;
-        if (akCreatureTypeTraits[guard].attributes & creatureDoubleWide) {
-            int rear = p+(a.group ? 1 : -1);
-            if (!combatManager::ValidHex(rear) || combatManager::InInvisibleColumn(rear) ||
-                battle.cell[rear].HasArmy() || battle.HexIsBlocked(rear))
-                continue;
-        }
-        battle.AddArmy(a.group,TCreatureType(guard),count,p,creatureSummoned,0);
-    }
+    return isHench(santa) ? s_hired[santa->group].guards : 1;
 }
 
+// Row 1, in front of the first stack. In a creature bank the attacker stands
+// in the middle, and defender stack 3 holds hex 2.
 static army* position(combatManager& b,int side,int type)
 {
     bool wide = (akCreatureTypeTraits[type].attributes & creatureDoubleWide)!=0;
-    int pos = side ? (b.combatTown && wide ? 31 : 30) : (b.cell[2].armyGroup<=0 ? 20 : 25);
-    int tail = pos+(side ? 1 : -1);
-    if (b.numArmies[side]<combatManager::MAX_COMBAT_ARMIES &&
-        !b.cell[pos].HasArmy() && !b.HexIsBlocked(pos) &&
-        (!wide || (!b.cell[tail].HasArmy() && !b.HexIsBlocked(tail))))
-        return b.AddArmy(ECombatSide(side),TCreatureType(type),1,pos,creatureSummoned,0);
-    return placeCompanion(b,side,type);
+    int pos = side ? (b.fortificationLevel>eFortificationNone && wide ? 31 : 30)
+                   : (b.cell[2].armyGroup<=0 ? 20 : 25);
+    // AddArmy itself only checks the rear hex. A wide recruit needs both.
+    if (summonPosition(b,pos,side,type,0)<0)
+        return NULL;
+    return b.AddArmy(ECombatSide(side),TCreatureType(type),1,pos,0,0);
+}
+
+// How much faster the better tactician's henchman is.
+static int advantage(const combatManager& battle,int side)
+{
+    if (!replaceTactics())
+        return 0;
+    int skill[2];
+    for (int i = 0; i < 2; ++i)
+        skill[i] = battle.Heroes[i] ? battle.Heroes[i]->SSLevel[eSecSkillBattleTactics] : 0;
+    return max(0,skill[side]-skill[1-side]);
 }
 
 void putHenchmen(combatManager& battle)
 {
     memset(s_hired,0,sizeof(s_hired));
+    memset(s_pupils,0,sizeof(s_pupils));
     if (!handles(onHenchRules))
         return;
     for (int side = 0; side < 2; ++side) {
@@ -476,21 +611,23 @@ void putHenchmen(combatManager& battle)
         Retainer& v = s_hired[side];
         v.human = gpGame->IsHuman(who->playerOwner);
         if (!v.human)
-            selectHench(who,-1,false);
+            selectHench(who,-1,false,battle.Armies[side]);
         Henchman n;
         HenchSettings s;
         HenchStatsResult r;
         if (!henchState(who->id,n) || n.status!=Active || !henchSettings(who->id,s) ||
-            !henchStats(who,r,v.human))
+            !henchStats(who,r,v.human,advantage(battle,side)))
             continue;
         army* a = position(battle,side,n.unit);
         if (!a)
             continue;
         v.who = who;
+        v.initial = who->experience;
         v.stack = a;
         v.type = n.unit;
-        v.initial = who->experience;
+        v.generation = stackGeneration(*a);
         v.damage = r.bonusDamage;
+        v.guards = r.guards;
         TCreatureTypeTraits& t = a->sMonInfo;
         t.attackSkill += r.attack;
         t.defenseSkill += r.defense;
@@ -499,13 +636,11 @@ void putHenchmen(combatManager& battle)
         t.speed += r.speed;
         t.hitPoints += r.health;
         a->origHitPoints = t.hitPoints;
-        a->origSpeed = t.speed;
+        // Disguise has no effect in a battle. It colors the number of the stack.
+        a->SetSpellInfluence(eSpellDisguise,1000,eMasteryNone,NULL);
         t.m_numSpells += r.bonusCasts;
         if (s.ranks)
             henchRank(*a,r.stackXP,s.banners ? n.banner : -1);
-        if (!t.numShots)
-            t.attributes &= ~creatureShootingArmy;
-        guards(battle,*a,r);
     }
 }
 
@@ -521,25 +656,82 @@ int henchDamage(const combatManager& battle,int damage)
     return damage>INT_MAX-bonus ? INT_MAX : damage+bonus;
 }
 
-void finishHenchmen(combatManager& battle)
+// A recruit that attracts dead souls cannot grow beyond two. Resolve
+// survival only after the final action, including any resurrection.
+void henchAction(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
         Retainer& v = s_hired[side];
-        HenchReward e = {{0}};
-        if (!v.stack || v.who!=battle.Heroes[side] || !henchState(v.who->id,e.npc) ||
-            !henchSettings(v.who->id,e.settings))
+        if (!isHench(v.stack) || v.who!=battle.Heroes[side])
             continue;
-        e.human = v.human;
-        e.level = v.who->Level;
-        e.tier = akCreatureTypeTraits[v.type].level;
-        e.alive = isHench(v.stack) && v.stack->numTroops>0;
-        e.gain = v.who->experience > v.initial ? v.who->experience-v.initial : 0;
-        e.roll = roll16();
-        HenchRewardResult r = {0};
-        r.npc = e.npc;
-        if (emit(e,r))
-            saveHenchman(v.who->id,r.npc);
+        if (v.stack->numTroops>2) {
+            v.stack->numTroops = 2;
+            v.stack->residualDamage = 0;
+        }
+    }
+}
+
+bool keepsSpell(int spell)
+{
+    return spell==eSpellDisguise && handles(onHenchRules);
+}
+
+void henchHover(const combatManager& battle,int hex,char* text)
+{
+    if (!combatManager::ValidHex(hex) || !battle.cell[hex].HasArmy())
+        return;
+    for (int side = 0; side < 2; ++side) {
+        const Retainer& v = s_hired[side];
+        if (!isHench(v.stack) || v.who!=battle.Heroes[side])
+            continue;
+        int from = v.stack->gridIndex;
+        int front = v.stack->Is(creatureDoubleWide) ? from+(side ? -1 : 1) : from;
+        HenchStatsResult r;
+        if ((hex==from || hex==front) && henchStats(v.who,r,v.human)) {
+            strcat(text," ");
+            strcat(text,r.hint);
+            return;
+        }
+    }
+}
+
+void finishHenchmen(combatManager& battle)
+{
+    memset(s_pupils,0,sizeof(s_pupils));
+    for (int side = 0; side < 2; ++side) {
+        const Retainer& v = s_hired[side];
+        if (!v.stack || v.who!=battle.Heroes[side] || rematchAsked())
+            continue;
+        const bool alive = isHench(v.stack) && v.stack->numTroops>0;
+        const Pupil pupil = {v.who,v.type,v.initial,v.human,alive};
+        s_pupils[side] = pupil;
     }
     memset(s_hired,0,sizeof(s_hired));
+}
+
+// Match the deployed identity again before crediting the battle.
+void trainHenchmen(hero* attacker,hero* defender)
+{
+    hero* heroes[2] = {attacker,defender};
+    for (int side = 0; side < 2; ++side) {
+        const Pupil p = s_pupils[side];
+        s_pupils[side].who = NULL;
+        hero* who = heroes[side];
+        HenchReward e = {{0}};
+        if (!who || p.who!=who || unsigned(who->id)>=kNumHeroes || gpGame->GetHero(who->id)!=who ||
+            !henchState(who->id,e.npc) || e.npc.status!=Active || e.npc.unit!=p.type ||
+            !henchSettings(who->id,e.settings))
+            continue;
+        e.human=p.human;
+        e.level=who->Level;
+        e.tier=akCreatureTypeTraits[p.type].level;
+        e.alive=p.alive;
+        const __int64 gain=__int64(who->experience)-p.initial;
+        e.gain=gain<0 ? 0 : gain>INT_MAX ? INT_MAX : int(gain);
+        HenchRewardResult r = {0};
+        r.npc=e.npc;
+        if (emit(e,r))
+            saveHenchman(who->id,r.npc);
+    }
 }
 } // namespace Era

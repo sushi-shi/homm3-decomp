@@ -1,4 +1,5 @@
 --!strict
+--@option 820
 -- ERA Scripts 820 by Gamecreator. Additional Hill Fort conversions.
 local api = require("./api")
 local creature = require("./ids").creature
@@ -27,7 +28,7 @@ local upgrades: { [number]: number } = {
 }
 
 local function promote(e: api.HillFort, r: api.HillFortResult)
-    if upgrades[e.creature] then r.upgrade = upgrades[e.creature] end
+    if not e.mapSetup and upgrades[e.creature] then r.upgrade = upgrades[e.creature] end
 end
 
 return { onHillFort = promote }

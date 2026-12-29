@@ -1,0 +1,20 @@
+# WoG 66. Both visits pause at the axe. Only delivery calls UN:L a second
+# time to center the hero. Capture the view left by the script in each case.
+map field
+module wog_living_skull
+place 63/50 5/7
+pictures windows
+
+case leave the axe where the Living Skull found it
+view 63/50
+answer no
+visit 63/50
+picture axe
+
+case pay the Living Skull to bring the axe back
+setup erm OW:R0/7/6
+view 63/50
+answer yes
+visit 63/50
+picture hero
+expect state.Mithril.value.0 0

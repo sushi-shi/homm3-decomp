@@ -1,0 +1,81 @@
+#ifndef HOMM3_ERA_GENERATION_SETTINGS_H
+#define HOMM3_ERA_GENERATION_SETTINGS_H
+#include "rmg.h"
+
+#include <string>
+#include <vector>
+
+class button;
+namespace Era {
+
+// The pages of the window "Generation Settings".
+enum GenerationPage {
+    NoPage = -1,
+    PlacePage, LearningPage, IncomePage, BankPage, DwellingPage, PrisonPage, WogPage, TreasurePage,
+    BoxPage,
+    GenerationPages
+};
+void updateBoxCategory(button& category, bool expanded);
+// Resolve a raw generation rule after its variants have inherited the type defaults.
+bool generationRule(const TRmgKind& kind, TRmgKindRule& rule);
+
+// What a Pandora's Box holds, in the order of its page.
+enum BoxContent { GoldBox, ExperienceBox, SpellBox, CreatureBox, BoxContents };
+BoxContent boxContent(int variant);
+
+// One kind of treasure: what the game and the mods say about it, and what the player chose.
+struct GenerationEntry {
+    TRmgKind kind;
+    int subtype;
+    int number;             // its place among the kinds of its type
+    int page;
+    int typeLimit;          // the most objects of its type on a map
+    std::vector<TObjectType> pictures;
+    TRmgKindRule standard;
+    TRmgKindRule chosen;
+
+    explicit GenerationEntry(const TRmgTreasure& treasure);
+    // The popup names the object. Its row can also list the contents.
+    std::string objectName() const;
+    std::string name() const;
+    // Of the file with the settings.
+    std::string section() const;
+    // The nearest rule that the generator can follow.
+    TRmgKindRule limited(const TRmgKindRule& rule) const;
+    TRmgKindRule random() const;
+};
+
+class GenerationSettings {
+public:
+    std::vector<GenerationEntry> entries;
+    int page;               // the one that was open last
+    // Each map gets settings of its own. Only the dice of the HD mod switch it on.
+    bool alwaysRandom;
+
+    // The settings of this profile, read when somebody asks for the first time.
+    static GenerationSettings& get();
+    static void release();
+    bool editable(int index) const
+    {
+        return unsigned(index) < GenerationPages && m_editable[index];
+    }
+    void read();
+    // An older preset may point to a page that no longer accepts changes.
+    int openingPage() const;
+    // False: the file cannot be written.
+    bool save() const;
+    bool savePage() const;
+    void apply(TRmgExtension& extension) const;
+
+private:
+    static GenerationSettings& cached();
+    std::bitset<GenerationPages> m_editable;
+    GenerationSettings();
+    void populate();
+};
+
+// WoG's table of objects and the treasures of the mods. "everything": also those whose option is
+// off. False without WoG.
+bool readGeneration(TRmgExtension& extension, bool everything);
+}
+#endif

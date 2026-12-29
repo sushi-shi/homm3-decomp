@@ -1,0 +1,20 @@
+map field
+module wog_commanders
+module wog_specialization
+
+# Place an extra visitor as in ERA Scripts 725:347. Start each visit
+# without the relevant ability so only the purchase or revival grants it.
+case Christian hires a replacement Commander
+setup erm HE6:P48/14/0 O1 C0/0/0/20
+setup erm OW:R1/6/1000
+setup erm CO6:B0/0 E0
+aivisit 6 98/3
+expect hero.6.commander.dead 0
+expect hero.6.commander.abilities 16
+
+case Andra revives a Commander who has maximum damage
+setup erm HE126:P48/14/0 O1 C0/0/0/20
+setup erm CO126:B0/4 D1
+aivisit 126 98/3
+expect hero.126.commander.dead 0
+expect hero.126.commander.abilities 4100

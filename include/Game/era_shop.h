@@ -7,7 +7,8 @@ namespace Era {
 struct UpgradeVisit {
     const char* title;
     int creatures[4];
-    int target(const hero* who, int creature, bool human, int& percent) const;
+    // The price as a percentage, or -1 if this army has no eligible stacks.
+    int quote(const hero* who, bool human, int (&targets)[7]) const;
     bool offer(hero* who, bool human) const;
 };
 float hillRate(const hero* who, int level);

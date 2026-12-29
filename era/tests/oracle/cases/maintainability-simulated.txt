@@ -1,0 +1,12 @@
+# AC 32234. AI_quick_combat skips the battlefield and its inventory reset.
+map field
+module advanced_classes
+place 54/0
+
+case simulated combat gives the AI the previous attacker's Ballista
+setup erm MO8/8/0:G60 O0 U0 R8/1
+like maintainability.part
+aivisit 48 54/0
+expect hero.48.owner 1
+expect map.8.8.0.type 0
+expect hero.48.worn.13 4/-1

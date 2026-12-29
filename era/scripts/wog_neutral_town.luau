@@ -1,7 +1,10 @@
 --!strict
+--@script 11
+--@option 67
 -- WoG 67. Neutral Conflux. Needs the expansion creature table.
 local api = require("./api")
 local ids = require("./ids")
+local say = require("./text_wog_11").say
 local unit, hero = ids.creature, ids.hero
 local base = {138,140,164,194,193,195,168}
 local elite = {143,142,166,144,136,172,135}
@@ -29,6 +32,8 @@ local function creature(e: api.Creature, r: api.CreatureResult)
         r.minDamage, r.maxDamage = if air then 4 else 3, if air then 6 else 5
         r.hitPoints, r.twice, r.flying, r.morale, r.alive = 30, true, air, true, true
         r.freeAttack, r.mindImmune, r.wide, r.fireImmune = false, false, false, false
+        r.breath, r.around, r.shooter, r.noMeleePenalty = false, false, false, false
+        r.undead, r.dragon, r.king = false, false, false
     elseif id == 143 then r.growth, r.cost[6] = 14, 90
     elseif id == 138 then r.growth = 14
     elseif id == 140 then r.growth = 7
@@ -42,40 +47,42 @@ local function creature(e: api.Creature, r: api.CreatureResult)
     end
 end
 
-local function champion(e: api.Champion, r: api.ChampionResult)
-    if not e.policy.neutral then return end
-    if e.hero == hero.pasis then
-        r.kind, r.target, r.attack, r.defense, r.damage = 4,194,2,1,2
-        r.title, r.detail = "Werewolves", "Werewolves and Trolls gain +2 Attack, +1 Defense and +2 Damage."
-    elseif e.hero == hero.thunar then
-        r.kind, r.target, r.title, r.detail = 0,13,"Estates","Estates increases by 5% per level."
-    elseif e.hero == hero.ignissa then
-        r.kind, r.target, r.title, r.detail = 0,20,"Artillery","Improves Ballista Attack and Defense with level."
-    elseif e.hero == hero.lacus then
-        r.kind, r.target, r.title, r.detail = 5,2,"Speed","All troops receive +2 Speed."
-    elseif e.hero == hero.monere then
-        r.kind, r.target, r.attack, r.defense, r.damage = 4,193,3,3,3
-        r.title, r.detail = "Sorceresses", "Sorceresses and Enchanters gain +3 Attack, Defense and Damage."
-    elseif e.hero == hero.erdamon then
-        r.kind, r.target, r.title, r.detail = 0,23,"Armorer","Armorer improves by 5% per level."
-    elseif e.hero == hero.fiur then
-        r.kind, r.target, r.title, r.detail = 1,166,"Messengers","Fire and Air Messengers improve with level."
-    elseif e.hero == hero.kalt then
-        r.kind, r.target, r.title, r.detail = 0,21,"Learning","Improves Learning and gains 100 experience per day."
+local function describe(e: api.Description, r: api.DescriptionResult)
+    if e.kind == "creature" then
+        if e.id == unit.fireMessenger then r.text = say("167000")
+        elseif e.id == unit.airMessenger then r.text = say("167001") end
     end
 end
 
+-- Lines 466 to 481. The names of the specialties stay those of the elementals.
+local function champion(e: api.Champion, r: api.ChampionResult)
+    if not e.policy.neutral or e.hero < hero.pasis or e.hero > hero.kalt then return end
+    r.detail = say(tostring(166874 + e.hero))
+    if e.hero == hero.pasis then r.kind, r.target, r.attack, r.defense, r.damage = 4, unit.werewolf, 2, 1, 2
+    elseif e.hero == hero.thunar then r.kind, r.target = 0, ids.skill.estates
+    elseif e.hero == hero.ignissa then r.kind, r.target = 0, ids.skill.artillery
+    elseif e.hero == hero.lacus then r.kind, r.target = 5, 2
+    elseif e.hero == hero.monere then r.kind, r.target, r.attack, r.defense, r.damage = 4, unit.sorceress, 3, 3, 3
+    elseif e.hero == hero.erdamon then r.kind, r.target = 0, ids.skill.armorer
+    elseif e.hero == hero.fiur then r.kind, r.target = 1, unit.airMessenger
+    elseif e.hero == hero.kalt then r.kind, r.target = 0, ids.skill.learning end
+end
+
+-- Line 475.
 local function bonus(e: api.LegacyBonus, r: api.LegacyBonusResult)
     if e.policy.neutral and e.hero == hero.kalt then r.experience += 100 end
 end
 
 local function prepare(e: api.HeroStart, r: api.HeroStartResult)
-    if not e.policy.neutral then return end
-    if e.hero == hero.erdamon then r.skill[19], r.skill[23] = 0, 2 end
+    if e.loading or not e.policy.neutral then return end
+    if e.hero == hero.erdamon then
+        r.skill[ids.skill.tactics], r.skill[ids.skill.estates] = 0, 0
+        r.skill[ids.skill.armorer] = 2
+    end
     for i = 0, 6 do
-        if r.unit[i] == 118 then r.unit[i] = 138
-        elseif r.unit[i] == 112 then r.unit[i] = 140
-        elseif r.unit[i] == 115 then r.unit[i] = 164 end
+        if r.unit[i] == unit.pixie then r.unit[i] = unit.halfling
+        elseif r.unit[i] == unit.airElemental then r.unit[i] = unit.boar
+        elseif r.unit[i] == unit.waterElemental then r.unit[i] = unit.fireMessenger end
     end
 end
 
@@ -86,33 +93,93 @@ local function recruits(e: api.Recruits, r: api.RecruitsResult)
     r.unit[2],r.low[2],r.high[2] = -1,0,0
 end
 
--- Map generator templates. Exchange the visible object while keeping its
--- entrance and original walkable squares. Ignore the Natural Calamity.
-local elemental = {59,69,72,71,70,60,61}
-local neutral = {73,75,16,98,97,99,91}
-local upgraded = {78,77,7,79,66,92,65}
-local alternate: {[number]: number} = {[7]=2, [47]=3, [16]=4, [13]=5}
-local natives = {118,112,115,114,113,120,130}
-local upgrades = {119,127,123,129,125,121,131}
+-- Lines 65 to 213. A dwelling: its site, the site and creature that take its place, the same for the
+-- upgraded creature, and where the new object goes: "move" shifts its right end from the old entrance.
+-- The six signs stand for squares around that entrance. "+" becomes free, "#" gets a stump.
+--
+--     345
+--     0D2     D is square 1
+type Exchange = {
+    site: number, unit: number, move: number, squares: string,
+    upSite: number, upUnit: number, upMove: number, upSquares: string,
+}
+local function exchange(site: number, creature: number, move: number, squares: string,
+        upSite: number, upUnit: number, upMove: number, upSquares: string): Exchange
+    return {site = site, unit = creature, move = move, squares = squares,
+        upSite = upSite, upUnit = upUnit, upMove = upMove, upSquares = upSquares}
+end
+local exchanges: {[number]: Exchange} = {
+    -- Conflux dwellings
+    [59] = exchange(73, 138, 0, "......", 78, 143, 0, "......"),
+    [69] = exchange(75, 140, 0, "...++.", 77, 142, 0, "......"),
+    [7] = exchange(75, 140, 0, "...++.", 77, 142, 0, "......"),
+    [72] = exchange(16, 164, 1, "..+...", 7, 166, 1, "..+..."),
+    [47] = exchange(16, 164, 1, "..+...", 7, 166, 1, "..+..."),
+    [71] = exchange(98, 194, 0, "......", 79, 144, 0, "...+.."),
+    [16] = exchange(98, 194, 0, "......", 79, 144, 0, "...+.."),
+    [70] = exchange(97, 193, 0, "..+...", 66, 136, 0, "......"),
+    [13] = exchange(97, 193, 0, "..+...", 66, 136, 0, "......"),
+    [60] = exchange(99, 195, 1, "..++++", 92, 172, 0, "......"),
+    [61] = exchange(91, 168, 1, "..+...", 65, 135, 0, "......"),
+    -- Neutral dwellings. Natural Calamity stays, for its messengers change every week.
+    [73] = exchange(59, 118, 0, "......", 59, 119, 0, "......"),
+    [78] = exchange(59, 118, 0, "......", 59, 119, 0, "......"),
+    [75] = exchange(69, 112, 0, "...##.", 69, 127, 0, "...##."),
+    [77] = exchange(69, 112, 0, "......", 69, 127, 0, "......"),
+    [98] = exchange(71, 114, 0, "......", 71, 129, 0, "......"),
+    [79] = exchange(71, 114, 0, "...#..", 71, 129, 0, "...#.."),
+    [97] = exchange(70, 113, 1, "+.....", 70, 125, 1, "+....."),
+    [66] = exchange(70, 113, 0, "......", 70, 125, 0, "......"),
+    [99] = exchange(60, 120, 0, "..####", 60, 121, 0, "..####"),
+    [92] = exchange(60, 120, 1, "+.....", 60, 121, 1, "+....."),
+    [91] = exchange(61, 130, 0, "..#...", 61, 131, 0, "..#..."),
+    [65] = exchange(61, 130, 0, "......", 61, 131, 0, "......"),
+}
+
+-- Lines 60 to 209. Each search can find dwellings created in an earlier
+-- pass. The original draws their upgrade rolls before checking the marker.
+local sources = {59,69,7,72,47,71,16,70,13,60,61,73,78,75,77,98,79,97,66,99,92,91,65}
+
+local function order(e: api.SettlementOrder, r: api.SettlementOrderResult)
+    if not e.policy.neutral then return end
+    -- T19 chooses how many times FU6100 consumes a number of the game.
+    for _ = 1, api.drawApart(1,20) do api.draw(0,99) end
+    for i = 1, #sources do r.sites[i-1] = sources[i] end
+end
+
+-- Both forms of a dwelling use the same tier. Reverse conversions
+-- restore the original Conflux troops rather than the neutral roster.
+local confluxLevels: {[number]: number} = {[118]=0, [112]=1, [115]=2, [114]=3, [113]=4, [120]=5, [130]=6}
+
+-- Lines 248 to 342
 local function convert(e: api.Settlement, r: api.SettlementResult)
-    if not e.policy.neutral then return end
-    local advanced = e.policy.dwellings and e.roll == 3
-    local i = alternate[e.site] or table.find(elemental,e.site)
-    if i then
-        r.site, r.unit = if advanced then upgraded[i] else neutral[i], if advanced then elite[i] else base[i]
-    else
-        local j = table.find(neutral,e.site) or table.find(upgraded,e.site)
-        if j then
-            r.site, r.unit = elemental[j], if advanced then upgrades[j] else natives[j]
-        end
+    local change = exchanges[e.site]
+    if not e.policy.neutral or not change then return end
+    local roll = api.draw(0, 3)
+    if not e.policy.dwellings then roll = 0 end
+    local upgraded = roll == 3
+    r.site = if upgraded then change.upSite else change.site
+    r.unit = if upgraded then change.upUnit else change.unit
+    local squares = if upgraded then change.upSquares else change.squares
+    r.move = if upgraded then change.upMove else change.move
+    for i = 0, 5 do
+        local sign = string.sub(squares, i+1, i+1)
+        r.squares[i] = if sign == "+" then "free" elseif sign == "#" then "stump" else "keep"
     end
+    local level = levels[change.unit] or confluxLevels[change.unit]
+    r.guards = level > 3
 end
 
+local chain: {[number]: number} = {
+    [118]=119, [112]=127, [115]=123, [114]=129, [113]=125, [120]=121,
+    [130]=131,
+}
+-- The new town pairs are explicit MA:U entries too (lines 367-373).
+for i = 1, 7 do chain[base[i]] = elite[i] end
 local function fort(e: api.HillFort, r: api.HillFortResult)
-    if not e.policy.neutral then return end
-    local t = table.find(natives,e.creature)
-    if t then r.upgrade = upgrades[t] end
+    if not e.mapSetup and e.policy.neutral and chain[e.creature] then r.upgrade = chain[e.creature] end
 end
 
-return {onFactionSetup=setup, onTownRoster=roster, onCreature=creature, onChampion=champion,
-    onLegacyBonus=bonus, onHeroStart=prepare, onRecruits=recruits, onSettlement=convert, onHillFort=fort}
+return {onFactionSetup=setup, onDescription=describe, onTownRoster=roster, onCreature=creature, onChampion=champion,
+    onLegacyBonus=bonus, onHeroStart=prepare, onRecruits=recruits, onSettlementOrder=order,
+    onSettlement=convert, onHillFort=fort}

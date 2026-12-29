@@ -109,7 +109,12 @@ pub(super) fn command(settings: &Settings, exe: &Path) -> Result<Command, String
             // Explorer is a Windows process. Pass the mapped path as one
             // argument, even if it contains spaces or shell punctuation.
             let (windows, _) = windows_path(exe)?;
-            command.args(["explorer", "/desktop=H3ERA,800x600", &windows]);
+            let desktop = if settings.wide_battles() {
+                "/desktop=H3ERA,1280x720"
+            } else {
+                "/desktop=H3ERA,800x600"
+            };
+            command.args(["explorer", desktop, &windows]);
         }
     }
     Ok(command)

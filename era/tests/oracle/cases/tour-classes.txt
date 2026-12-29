@@ -1,0 +1,119 @@
+# The kinds of object that Advanced Classes changes.
+map All for One.h3m
+module advanced_classes
+
+case map start
+
+case an arena
+visit 4/0
+
+case an artifact
+visit 5/11
+
+case another artifact
+visit 5/45
+
+case a campfire
+visit 12/0
+
+case a Cyclops stockpile
+setup erm HE*:C0/0/13/300
+answer yes
+visit 16/0
+
+case a Dwarven treasury
+setup erm HE*:C0/0/13/300
+answer yes
+visit 16/1
+
+case a Griffin conservatory
+setup erm HE*:C0/0/13/300
+answer yes
+visit 16/2
+
+case an Imp cache
+setup erm HE*:C0/0/13/300
+answer yes
+visit 16/3
+
+case a Medusa store
+setup erm HE*:C0/0/13/300
+answer yes
+visit 16/4
+
+case a defence tower
+visit 23/0
+
+case a garden of revelation
+visit 32/0
+
+case a library
+visit 41/0
+
+case a magic school
+answer left
+visit 47/0
+
+case a magic school, knowledge
+answer right
+visit 47/0
+
+case a mercenary camp
+visit 51/0
+
+case a sawmill
+visit 53/0
+
+case an alchemist's lab
+visit 53/1
+
+case a gold mine
+visit 53/6
+
+case an unguarded sulfur dune
+visit 53/3
+
+case a star axis
+visit 61/0
+
+case resources: wood
+visit 79/0
+
+case resources: gold
+visit 79/6
+
+case resources: gems
+visit 79/5
+
+case a town of an enemy
+setup erm HE*:C0/0/13/300
+visit 98/1
+
+case a neutral town
+setup erm HE*:C0/0/13/300
+visit 98/5
+
+case a learning stone
+visit 100/0
+
+case a treasure chest, gold
+answer left
+visit 101/0
+
+case a treasure chest, experience
+answer right
+visit 101/0
+
+case a tree of knowledge
+visit 102/0
+
+case a university
+visit 104/0
+
+case a school of war
+answer left
+visit 107/0
+
+case a school of war, defence
+answer right
+visit 107/0

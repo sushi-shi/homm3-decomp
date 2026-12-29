@@ -1,0 +1,12 @@
+# WoG option 218 replaces placement with a speed bonus. Leave it off here.
+map field
+setup erm HE0:S19/3 C0/0/0/60 C0/1/2/30 C0/2/4/2
+
+case pass during placement, then open the hero on the first regular turn
+intactics 2009 30722
+inbattle 252+right
+battle 0 60 2 20
+
+case move the griffins and inspect their new position during placement
+intactics 143 143+right 30722
+battle 0 60 2 20

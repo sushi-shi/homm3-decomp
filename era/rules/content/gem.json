@@ -1,0 +1,94 @@
+{
+  "mobile_darkness": {
+    "description": "At turn end, a hero carrying Darkness Dragons hides nearby ground from rival teams in a two-tile radius. Their current sight still applies.",
+    "builtin": true, "media": "wog",
+    "bindings": [{"name": "radius", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}]
+  },
+  "gem_fixes": {
+    "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
+    "builtin": true,
+    "bindings": [
+      {"name": "generatedLevel", "term": {"op": "add", "n": 74}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"name": "machineValue", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "creature_auras": {
+    "description": "Supreme Archangels and Ghost Behemoths grant morale and luck. Hell Barons, Blood Dragons and Dracoliches penalize the enemy. Use the same effects on the map and in combat.",
+    "builtin": true, "media": "wog",
+    "bindings": [{"rule": "gem_rates.aura", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
+  },
+  "computer_battles": {
+    "description": "Resolve computer battles through actual combat, including spells and unit abilities.",
+    "builtin": true
+  },
+  "tactical_berserk": {
+    "description": "An AI caster with Advanced Fire Magic or better may replace a Fireball, Inferno or Meteor Shower with Berserk if the spell is known, legal and affordable.",
+    "builtin": true,
+    "bindings": [{"rule": "gem_rates.berserk", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
+  },
+  "spell_bar": {
+    "description": "Pin ten combat spells in the battle margin. Assign with a click, clear with Ctrl-click, inspect with right-click and cast with keys 1 through 0.",
+    "builtin": true
+  },
+  "known_sites": {
+    "description": "Right-click visited sites for market prices, this week's camp stock, university skills and known guards. Inspect artifact bonuses and combination recipes.",
+    "builtin": true, "media": "wog"
+  },
+  "manual_vortex": {
+    "description": "Choose which hero receives a Dungeon Mana Vortex charge. A hero already at double mana leaves the charge intact. Computer heroes use their own vortex on arrival.",
+    "builtin": true,
+    "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]
+  },
+  "hero_appearances": {
+    "description": "Use battle sprites matched to the hero's class and sex when the extra artwork is installed.",
+    "builtin": true, "media": "wog"
+  },
+  "portal_routes": {
+    "description": "Ctrl-right-click a monolith to focus an explored link. Entrances list exits, exits show where incoming routes start, and two-way monoliths show their other destinations.",
+    "builtin": true
+  },
+  "group_orders": {
+    "description": "Alt+W waits with all eligible troops. Alt+D or Alt+Space defends. Orders end as soon as control changes.",
+    "builtin": true
+  },
+  "town_training": {
+    "description": "Hold A over troops to see prices. A-click a stack or portrait to upgrade. The town button offers affordable upgrades for both armies, garrison first. Train Skeletons individually.",
+    "builtin": true, "media": "wog"
+  },
+  "quick_commands": {
+    "description": "Alt-right-click for travel costs. Shift-click selects a hero and Alt-Shift-click asks to dismiss one. Ctrl+L loads. Right-click a general or Surrender for details. Ctrl-right-click troops to recover a Banner.",
+    "builtin": true
+  },
+  "veteran_curses": {
+    "description": "Veteran Magogs and Hell Steeds gain Curse and Liches and Nightmares gain Sorrow in place of area spells. Veteran Cyclopes lose their melee penalty.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"name": "cyclopsRank", "term": {"op": "add", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "gem_rates.curse", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "april_chaos": {
+    "description": "Shuffle every tier of every town for the whole map. Dragons become undead, Grand Elves lose their bows, Skeletons slow down, spell discounts reverse and attacks sometimes go astray.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"name": "skeletonSpeed", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"rule": "gem_rates.prank", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "gem_settings": {
+    "description": "Open Game enhancements in System Options to change hints, group orders and shortcuts for this profile. A research change starts with your next map.",
+    "builtin": true, "media": "wog"
+  },
+  "spell_research": {
+    "description": "Replace a Mage Guild spell once per town per day for 1,000 gold and two of each rare resource per spell level. Finish for free or keep researching. Required spells are protected.",
+    "builtin": true, "media": "wog",
+    "bindings": [
+      {"rule": "gem_rates.research", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "gem_rates.draw", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]}
+    ]
+  },
+  "town_services": {
+    "description": "Press ~ or use the town button to browse the services available in this town.",
+    "builtin": true, "media": "wog"
+  }
+}

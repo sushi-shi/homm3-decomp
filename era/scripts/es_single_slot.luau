@@ -1,4 +1,5 @@
 --!strict
+--@option 730
 -- ERA Scripts 730. Combinations take only the slot of the assembled artifact.
 local api = require("./api")
 

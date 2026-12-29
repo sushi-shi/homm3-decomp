@@ -14,13 +14,19 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_rounds.h"
 #include "era_challenge.h"
-#include "era_commanders.h"
-#include "era_henchmen.h"
+#include "era_creature_bank.h"
+#include "era_rematch.h"
+#include "era_career.h"
 #include "era_difficulty.h"
 #include "era_sites.h"
+#include "era_ranks.h"
+#include "era_talents.h"
+#include "era_neutral.h"
 #include "era_site_battle.h"
 #include "era_creatures.h"
+#include "era_repairs.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -34,14 +40,35 @@
 
 namespace Era {
 
+// Anzahl_Abilities_List: a line of crexpbon.txt each, by kind, detail and value.
+struct Ability {
+    unsigned char kind,detail,value;
+};
+static const Ability s_abilities[30]={
+    {'f','D',1},{'L',29,30},{'L',29,30},{'j',16,50},{'c',78,100},{'f','F',1},{'f','c',1},{'f','R',1},
+    {'e','=',100},{'l',114,25},{'f','b',1},{'K',15,75},{'f','s',1},{'f','B',1},{'f','A',1},{'f','E',1},
+    {'f','r',1},{'j',15,50},{'k',15,50},{'k',21,25},{'K',50,50},{'j',52,50},{'j',45,50},{'w','m',1},
+    {'a',74,20},{'K',17,25},{'w','E',1},{'s',30,0},{'g','%',50},{'W','+',30}
+};
+
 // The same army slot can be reused by a summon during the fight. Clear its
 // temporary abilities in army::Init, even if the new stack is the same type.
+// BFBody of crexpo.cpp: the lines that the stack has by nature come first.
 struct Guard {
     const army* stack;
-    GuardTalents traits;
+    Talent lines[TALENTS];
 };
 static Guard s_guards[2][combatManager::MAX_COMBAT_ARMIES+1];
-static bool s_roaming;
+// A retry rebuilds the troops. Preserve the selected abilities separately
+// from the live stack records, which army::Init clears on reuse.
+struct GuardChoice {
+    int unit;
+    int origin;
+    GuardTalentResult talent;
+};
+static GuardChoice s_choices[combatManager::MAX_COMBAT_ARMIES+1];
+static int s_visitor=-1;
+static VisitorStatsResult s_visitorStats;
 
 void clearGuard(const army& stack)
 {
@@ -52,17 +79,18 @@ void clearGuard(const army& stack)
     }
 }
 
-static const GuardTalents* talents(const army* a)
+const Talent* guardTalents(const army& a)
 {
-    if (!a || unsigned(a->group)>=2 || unsigned(a->index)>combatManager::MAX_COMBAT_ARMIES)
+    if (unsigned(a.group)>=2 || unsigned(a.index)>combatManager::MAX_COMBAT_ARMIES)
         return NULL;
-    const Guard& g=s_guards[a->group][a->index];
-    return g.stack==a ? &g.traits : NULL;
+    const Guard& g=s_guards[a.group][a.index];
+    return g.stack==&a ? g.lines : NULL;
 }
 
-static bool officer(const army& a)
+static bool officer(const army& a,int side)
 {
-    return a.armyType>=eCreatureCommanderAttacker && a.armyType<eCreatureCommanderDefender+9;
+    const int first=side==COMBAT_ATTACKER ? eCreatureCommanderAttacker : eCreatureCommanderDefender;
+    return a.armyType>=first && a.armyType<first+kNumTownTypes;
 }
 
 static void observe(const army& a,GuardStats& s)
@@ -83,256 +111,275 @@ static void apply(army& a,const GuardStats& s)
     t.defenseSkill=s.defense;
     t.damageLowBound=s.low;
     t.damageHighBound=max(s.low,s.high);
-    if (s.hp!=t.hitPoints)
-        t.hitPoints=a.origHitPoints=max(1,s.hp);
-    if (s.speed!=t.speed)
-        t.speed=a.origSpeed=s.speed;
+    t.hitPoints=a.origHitPoints=max(1,s.hp);
+    t.speed=a.origSpeed=s.speed;
 }
 
-static void empower(army& a,const GuardTalents& p)
+// A temporary leader has no player.
+static bool wild(const combatManager& b)
 {
-    Guard& g=s_guards[a.group][a.index];
-    g.stack=&a;
-    g.traits=p;
-    TCreatureTypeTraits& t=a.sMonInfo;
-    if (p.doubleStrike) t.attributes|=creatureTwoAttacks;
-    if (p.flight) t.attributes|=creatureFlyingArmy;
-    if (p.free) t.attributes|=creatureFreeAttack;
-    if (p.breath) t.attributes|=creatureHasExtendedAttack;
-    if (p.sweep) t.attributes|=creatureMultiHeaded;
-    if (p.melee) t.attributes|=creatureNoMeleePenalty;
-    if (p.rebirth && !t.m_numSpells)
-        t.m_numSpells=1;
-    if (p.aura)
-        a.SetSpellInfluence(p.aura,1000,TSkillMastery(2),NULL);
+    return b.iPlayer[1]<0;
 }
 
-static bool buffCaster(int unit)
+void awaitVisitor(hero* attacker,const hero* leader,int owner,bool human)
 {
-    switch (unit) {
-    case eCreatureStormElemental:
-    case eCreatureIceElemental:
-    case eCreatureMagmaElemental:
-    case eCreatureEnergyElemental:
-    case eCreatureOgreMage:
-        return true;
+    s_visitor=-1;
+    if (!handles(onVisitor) || !human || BankFight::active())
+        return;
+    if (!attacker || owner>=0)
+        return;
+    Visitor e={{0}};
+    challenge(e.options);
+    e.level=attacker->Level;
+    const int faction=leader ? akHeroClassTraits[leader->hero_class].m_townType : -1;
+    e.officer=unsigned(faction)<kNumTownTypes ? eCreatureCommanderDefender+faction : -1;
+    VisitorResult r={-1};
+    if (!emit(e,r) || r.commander<0 || !unitAvailable(r.commander))
+        return;
+    s_visitor=r.commander;
+    NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,r.commander);
+}
+
+static void grantAbilities(combatManager& b,int object,int subtype)
+{
+    for (int i=0;i<b.numArmies[1];++i) {
+        army& a=b.Armies[1][i];
+        if (a.numTroops<=0 || a.Is(creatureSummoned | creatureClone | creatureSiegeWeapon))
+            continue;
+        GuardTalent e={{0}};
+        challenge(e.options);
+        e.unit=a.armyType;
+        e.object=object;
+        e.subtype=subtype;
+        e.shots=min(1000,max(0,a.sMonInfo.numShots));
+        e.casts=min(1000,max(0,a.sMonInfo.m_numSpells));
+        // A henchman has no adventure slot. Its creature still owns the
+        // permanent lines and determines the room for temporary ones.
+        e.room=freeLines(a.armyType);
+        int k;
+        for (k=0;k<30;++k)
+            if (hasLine(a.armyType,s_abilities[k].kind,s_abilities[k].detail))
+                e.owned|=1<<k;
+        GuardChoice& choice=s_choices[i];
+        if (!rematchRuns()) {
+            choice.unit=a.armyType;
+            choice.origin=a.origPos;
+            if (!emit(e,choice.talent))
+                return;
+        } else if (choice.unit!=a.armyType || choice.origin!=a.origPos)
+            continue;
+        const GuardTalentResult& r=choice.talent;
+        if (!r.picks[0])
+            continue;
+        Guard& g=s_guards[1][i];
+        g.stack=&a;
+        memcpy(g.lines,talents(a.armyType),sizeof(g.lines));
+        int next=0;
+        TCreatureTypeTraits& t=a.sMonInfo;
+        for (k=0;k<4 && r.picks[k];++k) {
+            while (next<TALENTS && g.lines[next].kind)
+                ++next;
+            if (next==TALENTS)
+                break;
+            const Ability& pick=s_abilities[r.picks[k]-1];
+            g.lines[next].kind=char(pick.kind);
+            g.lines[next].detail=pick.detail;
+            memset(g.lines[next].level,pick.value,sizeof(g.lines[next].level));
+            if (pick.kind!='f')
+                continue;
+            switch (pick.detail) {
+            case 'D': t.attributes|=creatureTwoAttacks; break;
+            case 'F': t.attributes|=creatureFlyingArmy; break;
+            case 'R': t.attributes|=creatureFreeAttack; break;
+            case 'B': t.attributes|=creatureHasExtendedAttack; break;
+            case 'A': t.attributes|=creatureMultiHeaded; break;
+            case 'E': t.attributes|=creatureNoMeleePenalty; break;
+            case 'r': if (t.m_numSpells<=0) t.m_numSpells=1; break;
+            }
+        }
     }
-    return false;
 }
 
-static army* counterpart(combatManager& b,bool commander)
+// After the armies are in place and before the bonuses of the guards.
+void beginChallenge(combatManager& b,const type_point& p)
 {
-    for (int i=0;i<b.numArmies[0];++i) {
-        army& a=b.Armies[0][i];
-        if (commander ? officer(a) : isHench(&a))
+    memset(s_guards,0,sizeof(s_guards));
+    if (!rematchRuns())
+        memset(s_choices,0,sizeof(s_choices));
+    hero* lead=b.Heroes[0];
+    bool human=lead && b.IsHuman[0];
+    // Lines 2803-2829 check option 900 even when GEM fights out a computer
+    // battle. Its plugin lets BM inspect both armies there (0x75EF87).
+    if (wild(b) && handles(onGuardTalent) && battleRanks()) {
+        const NewmapCell* c=p.is_valid() ? gpGame->get_cell(p) : NULL;
+        grantAbilities(b,b.combatTown ? TOWN : c ? c->type : -1,c ? c->objectIndex : -1);
+    }
+    if (s_visitor<0 || !human)
+        return;
+    army* guest=unitAvailable(s_visitor) ?
+        b.AddArmy(COMBAT_DEFENDER,TCreatureType(s_visitor),1,98,0,0) : NULL;
+    if (!guest) {
+        s_visitor=-1;
+        return;
+    }
+    // A rematch rebuilds the same visitor, including damage and wards.
+    if (!rematchRuns()) {
+        VisitorStats e={{0}};
+        challenge(e.options);
+        e.level=lead->Level;
+        e.attack=lead->GetPrimarySkill(0);
+        e.defense=lead->GetPrimarySkill(1);
+        for (int i=0;i<b.numArmies[0];++i) {
+            const army& a=b.Armies[0][i];
+            __int64 hp=__int64(max(0,a.numTroops))*max(0,a.sMonInfo.hitPoints);
+            e.health=hp>=INT_MAX-e.health ? INT_MAX : e.health+int(hp);
+        }
+        memset(&s_visitorStats,0,sizeof(s_visitorStats));
+        if (!emit(e,s_visitorStats))
+            return;
+    }
+    const VisitorStatsResult& r=s_visitorStats;
+    apply(*guest,r.stats);
+    guest->sMonInfo.numShots=guest->sMonInfo.m_numSpells=0;
+    static const int turns[]={5,3,7,10,10};
+    for (int k=0;k<5;++k)
+        if (r.protections[k])
+            guest->SetSpellInfluence(r.protections[k],turns[k],TSkillMastery(k==2 ? 3 : 2),NULL);
+}
+
+// The first round searches the whole side. BM:G4 identifies a henchman
+// by the remaining duration of Disguise on the specified hex.
+static army* companion(combatManager& b,int side,bool commander,int hex)
+{
+    for (int i=0;i<b.numArmies[side];++i) {
+        army& a=b.Armies[side][i];
+        if (a.gridIndex==hex && (commander ? officer(a,side) : a.get_spell_time(eSpellDisguise)>0))
             return &a;
     }
     return NULL;
 }
 
-static void trainGuard(combatManager& b,army& a,const EncounterPlan& plan,
-                       const EncounterPlanResult& bonuses,const army* visitor)
+static void train(army* a,const army* other,bool computer,bool commander)
 {
-    GuardTraining e={{0}};
-    e.options=plan.options;
-    e.unit=a.armyType;
-    e.neutral=a.group==1 && plan.neutral && plan.human;
-    e.commander=officer(a);
-    e.companion=isHench(&a);
-    e.ai=e.commander && !e.neutral && b.Heroes[a.group] && !b.IsHuman[a.group];
-    if ((!e.neutral && !e.ai) || a.numTroops<=0 || a.Is(creatureSiegeWeapon))
+    if (!a || (!computer && !other))
         return;
-    if (e.neutral && (e.commander || e.companion) && &a!=visitor) {
-        const army* other=counterpart(b,e.commander!=0);
-        if (other)
-            observe(*other,e.mirror);
-    }
-    e.shots=min(1000,max(0,a.sMonInfo.numShots));
-    e.casts=min(1000,max(0,a.sMonInfo.m_numSpells));
-    e.ranked=handles(onBattleExperience);
-    e.undead=a.Is(creatureUndead);
-    observe(a,e.stats);
-    memcpy(e.buffs,bonuses.buffs,sizeof(e.buffs));
-    for (int i=0;i<10;++i)
-        e.roll[i]=roll16();
-    GuardTrainingResult r={{0}};
+    OfficerStats e={{0}};
+    challenge(e.options);
+    e.ai=computer;
+    e.commander=commander;
+    e.visited=s_visitor>=0;
+    observe(*a,e.stats);
+    if (other)
+        observe(*other,e.mirror);
+    OfficerStatsResult r={{0}};
     r.stats=e.stats;
     if (!emit(e,r))
         return;
-    apply(a,r.stats);
-    if (r.clear && (e.ai || buffCaster(a.armyType)))
-        a.sMonInfo.m_numSpells=0;
-    for (int k=0;k<4;++k)
-        if (r.buffs[k])
-            a.SetSpellInfluence(r.buffs[k],50,TSkillMastery(1),NULL);
-    empower(a,r.talents);
+    apply(*a,r.stats);
+    if (r.clear)
+        a->sMonInfo.m_numSpells=0;
 }
 
-void beginChallenge(combatManager& b,const type_point& p)
+// Line 3134: the Commanders of computer players, as the field is set up. The
+// defender's comes first.
+void trainOfficers(combatManager& b)
 {
-    memset(s_guards,0,sizeof(s_guards));
-    s_roaming=false;
-    if (!handles(onGuardTraining))
+    if (!b.Heroes[1] || !handles(onOfficerStats))
         return;
-    EncounterPlan e={{0}};
-    challenge(e.options);
-    hero* lead=b.Heroes[0];
-    bool onMap=unsigned(p.x)<MAP_WIDTH && unsigned(p.y)<MAP_HEIGHT &&
-               unsigned(p.z)<gpGame->GetNumMapLevels();
-    e.object=b.combatTown ? TOWN : onMap ? gpGame->worldMap.cell(p.x,p.y,p.z)->type : -1;
-    e.human=lead && b.IsHuman[0];
-    int owner=b.iPlayer[1];
-    e.neutral=(unsigned(owner)>=kNumPlayers || gpGame->playerDead[owner]) &&
-              (!b.combatTown || b.combatTown->playerOwner<0);
-    e.free=b.numArmies[1]<combatManager::MAX_COMBAT_ARMIES && unitAvailable(eCreatureCommanderDefender);
-    for (int j=0;j<b.numArmies[1];++j)
-        if (officer(b.Armies[1][j]))
-            e.free=false;
-    EncounterPlanResult r={-1};
-    army* visitor=NULL;
-    if (e.human && e.neutral && handles(onEncounterPlan)) {
-        e.level=lead->Level;
-        e.attack=lead->GetPrimarySkill(0);
-        e.defense=lead->GetPrimarySkill(1);
-        for (int k=0;k<b.numArmies[0];++k) {
-            const army& a=b.Armies[0][k];
-            __int64 hp=__int64(max(0,a.numTroops))*max(0,a.sMonInfo.hitPoints);
-            e.health=hp>=INT_MAX-e.health ? INT_MAX : e.health+int(hp);
+    for (int side=1;side>=0;--side) {
+        // OW:I resolves an unowned side to the player taking the turn. A
+        // neutral defender can have a hero and still have no player.
+        const int owner=b.iPlayer[side]==NO_PLAYER ? giCurPlayer : b.iPlayer[side];
+        if (unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner))
+            continue;
+        // A full siege lineup can put the Commander after seven stacks
+        // and four machines. Look through every deployed slot.
+        for (int i=0;i<b.numArmies[side];++i) {
+            army& a=b.Armies[side][i];
+            if (a.numTroops>0 && officer(a,side)) {
+                train(&a,NULL,true,true);
+                break;
+            }
         }
-        for (int n=0;n<14;++n)
-            e.roll[n]=roll16();
-        if (emit(e,r) && e.free && r.commander>=eCreatureCommanderDefender &&
-            r.commander<eCreatureCommanderDefender+9)
-            visitor=placeCompanion(b,1,r.commander);
     }
-    if (visitor) {
-        s_roaming=true;
-        apply(*visitor,r.stats);
-        visitor->sMonInfo.numShots=visitor->sMonInfo.m_numSpells=0;
-        visitor->sMonInfo.attributes&=~creatureShootingArmy;
-        static const int turns[]={5,3,7,10,10};
-        for (int i=0;i<5;++i)
-            if (r.protections[i])
-                visitor->SetSpellInfluence(r.protections[i],turns[i],TSkillMastery(i==2?3:2),NULL);
-    }
-    for (int side=0;side<2;++side)
-        for (int slot=0;slot<b.numArmies[side];++slot)
-            trainGuard(b,b.Armies[side][slot],e,r,visitor);
 }
 
-bool guardCharge(const army* a) { const GuardTalents* t=talents(a); return t && t->charge; }
-bool guardClose(const army* a) { const GuardTalents* t=talents(a); return t && t->close; }
-bool guardReturn(const army* a) { const GuardTalents* t=talents(a); return t && t->returns; }
-bool guardRebirth(const army* a) { const GuardTalents* t=talents(a); return t && t->rebirth; }
-
-static bool roll(int chance)
+// Lines 2750, 4989 and 5030 in the first round.
+void challengeRound(combatManager& b)
 {
-    return chance>0 && (chance>=100 || SRandom(1,100)<=chance);
-}
-
-bool guardWard(const army* a,int spell)
-{
-    const GuardTalents* t=talents(a);
-    if (!t || unsigned(spell)>=kNumSpells)
-        return false;
-    if (t->earth && (akSpellTraits[spell].m_school&eSchoolEarth))
-        return true;
-    if (t->mental && (spell==eSpellBlind || spell==eSpellSorrow ||
-        spell==eSpellBerserk || spell==eSpellHypnotize || spell==eSpellForgetfulness))
-        return true;
-    return roll(t->resist);
-}
-
-int guardMagic(const army* a,int amount)
-{
-    const GuardTalents* t=talents(a);
-    return t && t->absorb && amount>0 ? int(__int64(amount)*(100-t->absorb)/100) : amount;
-}
-
-int guardDamage(const army* attacker,const army* defender,int amount,bool simulated)
-{
-    if (amount<=0)
-        return amount;
-    const GuardTalents* t=talents(attacker);
-    const GuardTalents* d=talents(defender);
-    if (t && (!simulated || t->deathBlow==100) && roll(t->deathBlow))
-        amount=min(amount,(INT_MAX-defender->residualDamage)/2)*2;
-    if (!simulated && d && roll(d->block))
-        amount=int(__int64(amount)*70/100);
-    return amount;
-}
-
-// Roll offensive magic only for a committed blow. Opening damage is added
-// to the same casualty report, so the damage path can kill the stack once.
-static int guardCast(const army& a,army& target,SpellID spell,int factor)
-{
-    combatManager& b=*gpCombatManager;
-    if (!b.ValidSpellTargetArmy(spell,a.group,&target,true,combatManager::eCasterCreature) ||
-        !b.SpellCastWorks(spell,a.group,&target,false,combatManager::eCasterCreature))
-        return 0;
-    if (factor==0) {
-        target.SetSpellInfluence(spell,3,TSkillMastery(1),NULL);
-        return 0;
-    }
-    const TSpellTraits& t=akSpellTraits[spell];
-    int power=max(1,min(1000,a.numTroops)*factor);
-    int base=t.m_mastery_bonus[1]+power*t.m_power_factor;
-    return max(0,b.ModifySpellDamage(base,spell,NULL,target.get_controller(),&target,false));
-}
-
-int guardOpening(const army& a,army& target)
-{
-    const GuardTalents* t=talents(&a);
-    if (!t || a.numTroops<=0 || target.numTroops<=0 || a.group==target.group)
-        return 0;
-    const SpellID spells[]={eSpellIceRay,eSpellMagicBolt,eSpellMisfortune,eSpellWeakness};
-    int extra=0;
-    for (int i=0;i<4;++i)
-        if (roll(t->opening[i]))
-            extra+=guardCast(a,target,spells[i],i<2 ? 1 : 0);
-    return extra;
-}
-
-void guardHit(army* a,army* target)
-{
-    const GuardTalents* t=talents(a);
-    if (!t || !target || a->numTroops<=0 || target->numTroops<=0 || a->group==target->group)
+    if (!b.Heroes[0] || !wild(b))
         return;
-    if (roll(t->follow[0]))
+    if (handles(onGuardBuffs)) {
+        GuardBuffs e={{0}};
+        challenge(e.options);
+        army* stacks[combatManager::MAX_COMBAT_ARMIES+1];
+        for (int i=0;i<b.numArmies[1];++i) {
+            army& a=b.Armies[1][i];
+            if (a.numTroops<=0 || a.Is(creatureSummoned | creatureClone | creatureSiegeWeapon))
+                continue;
+            stacks[e.stacks]=&a;
+            e.shooter[e.stacks]=a.Is(creatureShootingArmy) != 0;
+            e.undead[e.stacks++]=a.Is(creatureUndead) != 0;
+        }
+        GuardBuffsResult r={0};
+        if (emit(e,r))
+            for (int k=0;k<r.count;++k)
+                for (int j=0;j<e.stacks;++j)
+                    stacks[j]->SetSpellInfluence(r.buffs[j*4+k],50,TSkillMastery(1),NULL);
+    }
+    if (!b.IsHuman[0] || !handles(onOfficerStats))
+        return;
+    // The script looks for both on the hexes where they were placed. A bank has
+    // others, and a companion that was moved before the battle is not found.
+    train(companion(b,1,true,98),companion(b,0,true,88),false,true);
+    train(companion(b,1,false,30),companion(b,0,false,20),false,false);
+}
+
+static void gain(hero* h,const ChallengePrizeResult& r)
+{
+    int icon=-1,value=0;
+    if (r.resource>=0) {
+        const int held=gpGame->player[h->playerOwner].resources[r.resource];
+        value=min(r.count,INT_MAX-max(0,held));
+        if (!value)
+            return;
+        h->GiveResource(r.resource,value);
+        icon=r.resource;
+    } else if (r.primary>=0) {
+        if (h->GetStoredPrimarySkill(r.primary)>=primaryLimit())
+            return;
+        icon=RES_PRIMARY_SKILL_ATTACK+r.primary;
+        value=1;
+    } else if (r.experience) {
+        icon=RES_EXPERIENCE;
+        value=r.experience;
+    } else if (r.spell) {
+        int choices[kNumSpells],n=0;
         for (int id=0;id<kNumSpells;++id)
-            if (target->spellInfluence[id] && akSpellTraits[id].m_karma>0)
-                target->CancelIndividualSpell(id);
-    const SpellID spells[]={eSpellMagicBolt,eSpellMagicBolt,eSpellSpontaneousCombustion,
-                            eSpellSorrow,eSpellParalyze,eSpellLightningBolt};
-    const int power[]={2,1,1,0,0,1};
-    for (int i=0;i<6 && target->numTroops>0;++i)
-        if (roll(t->follow[i+1])) {
-            int amount=guardCast(*a,*target,spells[i],power[i]);
-            if (amount>0)
-                target->Damage(min(amount,INT_MAX-target->residualDamage));
-        }
-}
-
-void guardRound(combatManager& b)
-{
-    int initial=b.numArmies[1];
-    for (int i=0;i<initial && b.numArmies[1]<combatManager::MAX_COMBAT_ARMIES;++i) {
-        army& a=b.Armies[1][i];
-        const GuardTalents* t=talents(&a);
-        if (!t || !t->copy || a.numTroops<=0 || a.iMirrorDestIndex>=0 || a.Is(creatureClone))
-            continue;
-        int hex=summonPosition(b,a.gridIndex,1,a.armyType,19);
-        if (hex<0)
-            continue;
-        int count=max(1,int(__int64(a.numTroops)*t->copy/100));
-        army* mirror=b.AddArmy(COMBAT_DEFENDER,a.armyType,count,hex,creatureClone,0);
-        if (mirror) {
-            mirror->sMonInfo.attributes|=creatureSummoned;
-            mirror->iRoundsLeftBeforeVanish=1;
-            mirror->iMirrorSourceIndex=i;
-            a.iMirrorDestIndex=mirror->index;
-        }
-    }
+            if (!gpGame->m_spellDisabledInfo[id] && akSpellTraits[id].m_level>=1 &&
+                akSpellTraits[id].m_level<=min(4,h->SSLevel[eSecSkillWisdom]+2) &&
+                !h->is_in_spellbook(SpellID(id)))
+                choices[n++]=id;
+        if (!n)
+            return;
+        value=choices[Random(1,n)-1];
+        icon=RES_SPELL;
+    } else if (r.artifact) {
+        value=randomArtifact(r.artifact);
+        if (value<0)
+            return;
+        icon=RES_ARTIFACT;
+    } else
+        return;
+    NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,icon,value);
+    if (r.primary>=0 && h->GetStoredPrimarySkill(r.primary)<primaryLimit())
+        h->AdjustPrimarySkill(r.primary,1);
+    if (r.experience && h->experience<=INT_MAX-r.experience)
+        h->GiveExperience(r.experience,true,false);
+    if (icon==RES_SPELL)
+        h->SetSpellAccess(SpellID(value),true,true);
+    if (icon==RES_ARTIFACT)
+        h->GiveArtifact(type_artifact(TArtifact(value)),false,false);
 }
 
 static void reward(hero* h,bool visitor)
@@ -340,60 +387,29 @@ static void reward(hero* h,bool visitor)
     ChallengePrize e={{0}};
     challenge(e.options);
     e.commander=visitor;
+    // A hero that was lost has no owner left.
+    e.lost=h->playerOwner<0;
     e.level=h->Level;
     e.experience=max(0,int(h->experience));
     e.book=h->IsWieldingArtifact(eArtifactSpellbook);
-    e.wisdom=h->SSLevel[eSecSkillWisdom];
-    for (int i=0;i<6;++i)
-        e.roll[i]=roll16();
+    strncpy(e.name,h->name,sizeof(e.name)-1);
     ChallengePrizeResult r={-1,0,-1};
-    if (!emit(e,r))
-        return;
-    int icon=-1,value=0;
-    if (r.resource>=0 && r.count>0) {
-        h->GiveResource(r.resource,r.count);
-        icon=r.resource;
-        value=r.count;
-    } else if (r.primary>=0 && h->GetStoredPrimarySkill(r.primary)<100) {
-        h->AdjustPrimarySkill(r.primary,1);
-        icon=RES_PRIMARY_SKILL_ATTACK+r.primary;
-        value=1;
-    } else if (r.experience>0) {
-        int limit=gpGame->sMapHeader.m_maxHeroLevel;
-        if (limit<=0 || limit>74)
-            limit=74;
-        if (h->Level<limit && h->experience>=0 && h->experience<hero::GetExperience(limit)) {
-            icon=RES_EXPERIENCE;
-            value=min(r.experience,hero::GetExperience(limit)-int(h->experience));
-            h->GiveExperience(value,true,false);
-        }
-    } else if (r.spell && e.book) {
-        int choices[kNumSpells],n=0;
-        for (int id=0;id<kNumSpells;++id)
-            if (!gpGame->m_spellDisabledInfo[id] && akSpellTraits[id].m_level>=1 &&
-                akSpellTraits[id].m_level<=r.spell && !h->is_in_spellbook(SpellID(id)))
-                choices[n++]=id;
-        if (n) {
-            icon=RES_SPELL;
-            value=choices[SRandom(0,n-1)];
-            h->SetSpellAccess(SpellID(value),true,true);
-        }
-    } else if (r.artifact) {
-        value=randomArtifact(r.artifact,false);
-        if (value>=0 && h->GiveArtifact(type_artifact(TArtifact(value)),false,false))
-            icon=RES_ARTIFACT;
-    }
-    if (icon>=0)
-        NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,icon,value);
+    if (emit(e,r))
+        gain(h,r);
 }
 
-void challengePrize(combatManager& b,int winner)
+// After the battle: first for the Commander, then the general reward.
+void challengePrize(hero* attacker,bool human,bool humanOnly)
 {
-    if (winner!=0 || !b.IsHuman[0] || !b.Heroes[0] || !handles(onChallengePrize))
+    bool visited=s_visitor>=0;
+    memset(s_choices,0,sizeof(s_choices));
+    s_visitor=-1;
+    if (!attacker || !human || !handles(onChallengePrize))
         return;
-    if (s_roaming)
-        reward(b.Heroes[0],true);
-    reward(b.Heroes[0],false);
+    if (visited)
+        reward(attacker,true);
+    if (!humanOnly)
+        reward(attacker,false);
 }
 
 }

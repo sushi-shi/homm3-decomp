@@ -1,7 +1,10 @@
 --!strict
+--@option 778
 -- ERA Scripts 778. Each row gives the additional recruits and guard sizes.
 local api = require("./api")
-local c = require("./ids").creature
+local scan = require("./site_scan")
+local ids = require("./ids")
+local c = ids.creature
 type Group = { number }
 local neighbors: {[number]: {Group}} = {
     [c.halfling] = {{c.peasant, 25}},
@@ -22,17 +25,21 @@ local neighbors: {[number]: {Group}} = {
     [c.gorynych] = {{c.troll, 3, 9}},
 }
 
-local function setup(_e: api.Dwelling, r: api.DwellingResult)
-    local groups = neighbors[r.creatures[0]]
+local dwelling = ids.object.creatureGenerator1
+
+local function setup(e: api.MapSite, r: api.MapSiteResult)
+    local groups = neighbors[r.recruits[0].unit]
     if not groups then return end
     for i, group in groups do
-        r.creatures[i] = group[1]
-        r.stock[i] = group[2]
+        if not e.expanded and group[1] >= c.supremeArchangel then continue end
+        r.action = "dwelling"
+        r.recruits[i].unit = group[1]
+        r.recruits[i].count = group[2]
         if group[3] then
-            r.guards[i] = group[1]
-            r.counts[i] = group[3]
+            r.guards[i].unit = group[1]
+            r.guards[i].count = group[3]
         end
     end
 end
 
-return { onDwelling = setup }
+return { onMapScan = scan.only("settle", {dwelling}), onMapSite = setup }

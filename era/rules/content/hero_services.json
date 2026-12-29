@@ -1,0 +1,79 @@
+{
+  "balanced_army": {
+    "description": "On random maps, new heroes spend 4,000 fight value on starting troops and war machines. Specialty troops get first pick. Fleeing or surrendering will not reroll the army.",
+    "builtin": true,
+    "bindings": [
+      {"name":"budget","term":{"op":"add","n":4000},"at":[{"on":"attribute","stat":"limit"}]}
+    ]
+  },
+  "creature_specialists": {
+    "description": "Specialist troops gain Attack on odd hero levels and Defense on even ones. Mobile troops gain 1 Speed. This replaces the troop bonuses from Specialization.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.attack","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "experience_exchange": {
+    "description": "Scholars earn teaching credit at every level. When two of your heroes meet they can each spend movement to turn that credit into experience for the pupil.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.credit","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"heroes_rates.lesson","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "land_navigation": {
+    "description": "On land maps, replace Navigation lessons and nautical rewards. On maps with sailing routes, Navigation improves sea movement and reduces the cost of boarding and landing.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.boarding","at":[{"on":"attribute","stat":"duration","allow":{"add":true}}]},
+      {"name":"seaBonus","term":{"op":"scale","n":2000},"at":[{"on":"attribute","stat":"power"}]}
+    ]
+  },
+  "sacrifice": {
+    "description": "Use the hero's experience icon to trade a spell scroll for mana, a banner for three mornings of extra movement, or a spare artifact for experience. Computer heroes can use spare equipment too.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.sacrifice","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"heroes_rates.scrollMana","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"name":"bannerDays","term":{"op":"add","n":3},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "study_scrolls": {
+    "description": "Visiting heroes with a spellbook may study scrolls at a Mage Guild. Learning consumes one scroll and costs five times the square of the spell's base mana cost.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
+    ]
+  },
+  "eagle_eye_lessons": {
+    "description": "When a hero with Eagle Eye levels up, choose one of up to two unfamiliar spells within reach of Eagle Eye and Wisdom. Requires a spellbook.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
+    ]
+  },
+  "learning": {
+    "description": "Each level gained with Learning has a 20%, 35% or 50% chance of adding one point to a primary skill that can still improve.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
+    ]
+  },
+  "scholar": {
+    "description": "Each week a Scholar with a spellbook has a 40%, 50% or 60% chance of discovering a new spell that Scholar and Wisdom allow.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
+      {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
+    ]
+  },
+  "specialization": {
+    "description": "Hero specialties can strengthen troops, grant Commander abilities, change mana, open battle with a spell or cast signature spells for free. Inspect the specialty for current bonuses and odds.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"heroes_rates.damage","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"rule":"heroes_rates.health","at":[{"on":"attribute","stat":"health","allow":{"scale":true}}]},
+      {"rule":"heroes_rates.combatMana","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]}
+    ]
+  }
+}

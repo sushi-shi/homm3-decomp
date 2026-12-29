@@ -1,0 +1,269 @@
+# Which options of the original switch on what a module of the port does.
+# N sets option N to 1, N=2 to 2 and N=setting to the module's setting.
+# N&4 sets it if the setting has bit 4 (N&5: 4 and 1), N[100] if the setting is 100.
+# "absent" is what a scenario without the module needs. "-" needs no option.
+# "?" cannot be played, and a scenario that uses the module is refused: ac_* and
+# mix_view come from scripts that the mods ship switched off ("disabled" and "api
+# examples"). The spaced ZV SE2 header disables es_tavern_preview, and no script
+# of the release sets the option for wog_quick_combat (233).
+# "always" is a script that runs as soon as its mod is there (options may follow), "always:M" one that
+# shares the script with the module M. "everywhere" is one
+# whose option "9000 wog - stdlib.erm" of WoG Scripts turns on at every start,
+# so every scenario has the module, but for one with a module after a "-".
+# All other options are off, unlike in WoG's window, which has 87 on by default.
+module	options	absent
+ac_ballista_blind	?
+ac_necromancy_limit	?
+ac_santa_guards	?
+ac_switching_actions	always
+advanced_classes	always
+ai_artifacts	always
+ai_behavior	always
+ai_handicaps	always
+ai_hiring	always
+ai_troops	always
+chronicles	-
+difficulty_ai	always
+difficulty_guards	always:difficulty_ai
+difficulty_henchmen	always
+difficulty_neutrals	always
+easy_cheats	always
+enhanced_henchmen	49
+es_achievements	760
+es_additional_upgrades	820
+es_advanced_stones	779
+es_armor_of_the_damned	282
+es_artifact_helper	always
+es_artifact_market	735
+es_backpack	727
+es_balanced_army	764
+es_bargaining	786
+es_battle_dwarves	761
+es_battle_experience	736=setting 900	900=0
+es_bounty_hunting	725
+es_buckler	281
+es_city_limits	780
+es_conflux_balance	781
+es_cover_of_darkness	351
+es_creature_specialists	740
+es_critical_sorcery	789
+es_custom_primary	881
+es_cutthroats	758
+es_death_stare	995
+es_demonic_rage	750
+es_devils_sacrifice	759
+es_disable_necromancy	always
+es_divest_dwellings	748
+es_dragon_towns	757
+es_economy	793
+es_elemental_suppression	776
+es_enhanced_resistance	777
+es_exhaustion	755
+es_experience_exchange	774
+es_external_upgrades	772
+es_field_repairs	744
+es_flesheaters	762
+es_ghost_block	822
+es_gnoll_marauders	996
+es_grand_maneuver	997
+es_halflings	752
+es_health_artifacts	743
+es_hero_limit	732
+es_hidden_enemies	763
+es_high_level_monsters	745
+es_hostile_ai	792
+es_interceptors	741
+es_land_navigation	773
+es_leadership	766
+es_leprechaun_bank	724
+es_letting_go	878
+es_lizard_warriors	350
+es_machine_capture	737
+es_mana_arrow	790
+es_mana_recovery	787
+es_mana_shrines	749
+es_medicine	782
+es_military_duty	994
+es_mills_and_gardens	879
+es_misfortune	767
+es_monster_artifacts	769
+es_monster_resources	768
+es_mortal_heroes	788
+es_necromancy	751
+es_neutral_exchange	775
+es_neutral_neighborhood	778
+es_nightly_scouting	795
+es_non_neutrals	821
+es_open_map	794
+es_pathfinding	739
+es_peons	785
+es_randomizer	771
+es_remagic	726
+es_sacrifice	796
+es_scholars	783
+es_secondary_skills	824
+es_self_education	747
+es_siege_mastery	756
+es_single_slot	730
+es_skeleton_artifacts	882
+es_study_scrolls	880
+es_stunning_boars	753
+es_tavern_preview	?
+es_team_ai	734
+es_third_class	733
+es_trained_ai	731
+es_treasuries	765
+es_tyrant	770
+es_unarmed	728
+gem_darkness	always
+gem_fixes	always
+gem_hints	always
+gem_hota	always
+gem_monoliths	always
+gem_orders	always
+gem_scripts	always
+gem_settings	always
+gem_spell_research	always
+gem_town	always
+human_ai	always
+mix_view	?
+mixed_neutrals	always
+quick_savings	-
+random_wallpaper	always
+secondary_skills_scrolling	always
+ten_skills	always
+trainer	always
+trainer_battlefield	always
+trainer_tile_hint	always
+wog_adventure_cave	30
+wog_ai_base	-
+wog_ai_experience	229=setting
+wog_ai_garrison	-
+wog_ai_multiplier	-
+wog_alms_house	18
+wog_arcane_tower	104
+wog_armorer	214
+wog_artifact_bans	always:wog_spell_bans 157&1 158&2 159&4 160&8 161&16 162&32 163&64 164&128 166&256 167&512 168&1024 172&2048 175&4096 176&8192 226&16384 227&32768 238&65536 177&131072 197&262144 224&524288 234&1048576 236&2097152 237&4194304 241&8388608 243&16777216 178&33554432
+wog_artifact_boost	102
+wog_artificer	26
+wog_artillery	201
+wog_bank	always 105=setting
+wog_banner_orders	everywhere 240
+wog_basic_ranks	742
+wog_battle_academy	16
+wog_battle_extender	41
+wog_battlefields	68
+wog_berserker_flies	46
+wog_build_twice	228
+wog_buy_all	everywhere 180
+wog_cards_of_prophecy	34
+wog_castle_upgrading	45
+wog_cheat_menu	77
+wog_chest	29
+wog_chest_ii	31
+wog_commander_class	186
+wog_commander_gear	219
+wog_commander_sanctuary	76
+wog_commander_witch_huts	66
+wog_commanders	3=0 196 6[0]=1 6[7]=1 253[6]=1 253[7]=1	3=1
+wog_conflux_growth	189
+wog_creature_relationships	47
+wog_custom_alliances	69
+wog_death_chamber	70
+wog_dragonmaster	53
+wog_dwelling_hint	everywhere 24
+wog_eagle_eye_i	103
+wog_eagle_eye_ii	202
+wog_elemental_protection	61
+wog_emerald_tower	44
+wog_enhanced_artifacts	71
+wog_enhanced_commanders	51 253[6]=1
+wog_enhanced_monsters	50
+wog_espionage	58
+wog_estates_i	203
+wog_estates_ii	191
+wog_extended_upgrades	173
+wog_extension_heroes	100
+wog_field_hospital	190
+wog_first_aid	204
+wog_first_money	40
+wog_fishing_well	107
+wog_forgotten_shrine	60
+wog_freelancers	21
+wog_garrisons	42
+wog_henchmen	49
+wog_hero_bars	everywhere 25 179
+wog_hidden_skills	everywhere 182 -advanced_classes -secondary_skills_scrolling
+wog_hourglass	106
+wog_human_multiplier	-
+wog_junk_merchant	108
+wog_karmic_battles	38=setting
+wog_learning_i	217
+wog_learning_ii	205
+wog_life_without_towns	250
+wog_list_reordering	everywhere 244
+wog_living_scrolls	33
+wog_living_skull	12
+wog_luck	206
+wog_magic_mushrooms	110
+wog_map_rules	111&1 112&2 113&4 114&8 115&16 116&32 117&64 118&128 119&256 120&512 121&1024 122&2048 123&4096 124&8192 125&16384 126&32768 127&65536 128&131072 129&262144 130&524288 239&1048576 101=2 101&2097152=0 101&4194304=4 101&18874368=1 101&20971520=3 230&8388608	101=5
+wog_market_of_time	109
+wog_masters_of_life	19
+wog_message_settings	everywhere 185
+wog_metamorphs	56
+wog_mirror	52
+wog_mithril	149 36&1 170&2 171&4
+wog_monolith_toll	65
+wog_mysterious_dwelling	15
+wog_mysticism	35
+wog_mysticism_ii	207
+wog_navigation	208
+wog_neutral_town	67
+wog_neutral_towns	220
+wog_neutral_units	57&1 231&2 232&4 235&8
+wog_no_cartographers	145
+wog_no_forts	131 144&1
+wog_no_free_joining	251
+wog_obelisk_runes	43
+wog_options	0&1 1=1 1&2=0 2=1 2&4=0 4=1 4&16=0 5&32=2 7&128 8&256 9&512 10&1024 902&2048 903&4096	5=2 9 10 902
+wog_palace_of_dreams	11
+wog_pathfinding	209
+wog_piercing_shot	59
+wog_potion_fountains	17
+wog_quick_combat	?
+wog_rampart_dragons	188
+wog_random_hero	72
+wog_rebalanced_factions	37&1 198&2 199&4
+wog_rename_hero	everywhere 187
+wog_rename_town	everywhere 169
+wog_resistance_i	216
+wog_resistance_ii	210
+wog_scholar	211
+wog_school_of_wizardry	28
+wog_scouting_i	215
+wog_scouting_ii	212
+wog_seventh_experience	245
+wog_signs	183
+wog_skill_text	always 75=setting
+wog_sorcery	23
+wog_sorcery_ii	213
+wog_specialization	39
+wog_spell_bans	152&1 153&2 154&4 155&8 156&16 221&32 222&64 223&128 246&256 247&512 249&1024 146&2048 147&4096 148&8192 150&16384 151&32768
+wog_spellbook	27
+wog_summon_elementals	74
+wog_summoning_stones	32
+wog_tactics	218
+wog_tavern_gambling	13
+wog_transfer_owner	192
+wog_transformation_altar	14
+wog_treasure_chests	132
+wog_universal_upgrades	174
+wog_upgraded_dwellings	133
+wog_war_machines_1	54
+wog_war_machines_2	55
+wog_war_machines_3	73
+wog_warfare	193
+wog_week_of_monsters	20 134&1 136&2 200&4 135&8 234&16
+wog_witch_huts	194
+wog_world	140&1 137&2 138&4 165&8 139&16 242&32 143&64 142&128 252&256 248&512 141&1024 196=1 196&2048=0	196
+wogify	195[100]

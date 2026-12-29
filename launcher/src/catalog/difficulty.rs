@@ -91,7 +91,7 @@ pub(super) const AI: Setting = Setting::Difficulty {
 };
 
 pub(super) const GUARD_COMMANDERS: i32 = 1 << 7;
-pub(super) const GUARD_ABILITIES: i32 = 7 << 18;
+const GUARD_ABILITIES: i32 = 7 << 18;
 
 pub(super) const GUARDS: Setting = Setting::Difficulty {
     fields: &[
@@ -130,7 +130,7 @@ pub(super) const GUARDS: Setting = Setting::Difficulty {
             label: "At map start",
             values: &[
                 (1 << 3, "Double starting stack sizes"),
-                (1 << 8, "Promote a random selection of neutral stacks"),
+                (1 << 8, "Promote neutral stacks by one tier"),
                 (1 << 9, "Add troops to creature banks"),
             ],
         },

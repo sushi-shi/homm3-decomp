@@ -1,5 +1,10 @@
 #include "era.h"
+#include "era_dwelling_types.h"
+#include "era_mortality.h"
 #include "era_input.h"
+#include "era_language.h"
+#include "era_career.h"
+#include "era_specialist.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -10,7 +15,9 @@
 
 #include "advmgr.h"
 #include "army.h"
+#include "bitmap816.h"
 #include "border.h"
+#include "csprite.h"
 #include "button.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
@@ -35,6 +42,9 @@
 #include "textwdgt.h"
 #include "window.h"
 #include "winmgr.h"
+#include "era_frame.h"
+#include "era_repairs.h"
+#include "era_town_marks.h"
 
 enum EOverviewView {
     OVERVIEW_HEROES,
@@ -49,7 +59,7 @@ enum EOverviewView {
 //   first widget ID      200   400   600   800
 //   text/icon/bitmap slot  0    70   140   210
 //   y offset (pixels)      0   116   232   348
-const i32 g_visibleRows = 4;
+const i32 g_visibleRows = TOverviewWindow::VisibleRows;
 const i32 g_rowHeight = 116;
 const i32 g_rowSlots = 70;
 const i32 g_arrowsPerRow = 2;
@@ -116,8 +126,11 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
     i32 iCurBitmap;
 
     if (!bForceUpdate && giOverviewType == iLastDynamicType
-            && giOverviewTop[iLastDynamicType] == iLastDynamicTop)
+            && giOverviewTop[iLastDynamicType] == iLastDynamicTop) {
+        Era::markOverviewTowns(*overWin,
+            giOverviewType == OVERVIEW_TOWNS ? giOverviewTop[OVERVIEW_TOWNS] : -1);
         return;
+    }
 
     for (row = 0; row < g_visibleRows; row++) {
         for (item = 0; item < g_rowSlots; item++) {
@@ -240,6 +253,8 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
+            // ERA keeps all 32 bits of town income (0x51C858). The count
+            // formatter starts with the garrison below, at 0x51CAED.
             sprintf(gText, "%d", currTown->get_gold_income(true));
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 180, row * g_rowHeight + 77, 62, 20, gText, "smalfont.fnt",
@@ -285,8 +300,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d",
-                            currTown->get_army().numTroops[item]);
+                    Era::countText(gText, currTown->get_army().numTroops[item]);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                         monsterX[item] + 347,
                         monsterY[item] + 48 + row * g_rowHeight,
@@ -337,8 +351,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                             APPEND_PRIORITY);
                         curIcon++;
 
-                        sprintf(gText, "%d",
-                                occupyingHero->heroArmy.numTroops[item]);
+                        Era::countText(gText, occupyingHero->heroArmy.numTroops[item]);
                         (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                             monsterX[item] + 571,
                             monsterY[item] + 48 + row * g_rowHeight,
@@ -419,7 +432,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                     APPEND_PRIORITY);
                 curIcon++;
 
-                sprintf(gText, "%d", currTown->population[dwellingIndex]);
+                Era::countText(gText, currTown->population[dwellingIndex]);
                 (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                     iOffsetToMon * 37 + 434, row * g_rowHeight + 123,
                     28, 11, gText, "tiny.fnt", font::PRIMARY,
@@ -473,7 +486,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d", currTown->summoningPopulation);
+                    Era::countText(gText, currTown->summoningPopulation);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                         iOffsetToMon * 37 + 434, row * g_rowHeight + 123,
                         28, 11, gText, "tiny.fnt", font::PRIMARY,
@@ -592,10 +605,10 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                         APPEND_PRIORITY);
                     curIcon++;
 
-                    sprintf(gText, "%d", currHero->heroArmy.numTroops[item]);
+                    Era::countText(gText, currHero->heroArmy.numTroops[item]);
                     (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
-                        iOffsetToMon * 36 + 39, row * g_rowHeight + 122,
-                        20, 11, gText, "tiny.fnt", font::PRIMARY,
+                        iOffsetToMon * 36 + (Era::plugins() ? 31 : 39), row * g_rowHeight + 122,
+                        Era::plugins() ? 28 : 20, 11, gText, "tiny.fnt", font::PRIMARY,
                         rowWidgetId + item + OVERVIEW_HERO_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED);
                     overWin->AddWidget(
@@ -610,7 +623,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 398, row * g_rowHeight + 30,
                 SMALL_SPECIALTY_ICON_SIZE, SMALL_SPECIALTY_ICON_SIZE,
                 rowWidgetId + OVERVIEW_HERO_SPECIALTY_ID,
-                "un32.def", currHero->id);
+                "un32.def", Era::specialtyPicture(currHero->id));
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
                 MemError();
             overWin->AddWidget(
@@ -627,11 +640,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            if (currHero->experience
-                    < hero::HERO_EXPERIENCE_ABBREVIATION_THRESHOLD)
-                sprintf(gText, "%d", currHero->experience);
-            else
-                sprintf(gText, "%dk", currHero->experience / 1000);
+            Era::overviewExperience(gText, currHero->experience);
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 346, row * g_rowHeight + 49, 48, 20, gText, "tiny.fnt",
                 font::PRIMARY, rowWidgetId + 190, font::CENTER_JUSTIFIED);
@@ -658,16 +667,16 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (textWidgetDynamic + row * g_rowSlots)[iCurText], APPEND_PRIORITY);
             iCurText++;
 
+            Era::sideSkills(currHero, -1, overWin->m_skills[row]);
+            const char* skillArt = Era::skillSheet("secsk32.def");
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
-                i32 skill = currHero->GetNthSS(item);
-                if (skill != -1) {
+                const Era::SkillCard& card = overWin->m_skills[row][item];
+                if (card.skill != -1) {
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 36 + 433, row * g_rowHeight + 29,
                         SMALL_SECONDARY_ICON_SIZE, SMALL_SECONDARY_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
-                        "secsk32.def",
-                        (skill + 1) * kNumMasteries
-                            + currHero->SSLevel[skill] - 1);
+                        skillArt, Era::offeredFrame(card.picture()));
                     if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -829,6 +838,8 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
         overWin->DrawWindow(false, 110, g_lastRowWidgetId);
         gpWindowManager->UpdateScreen();
     }
+    Era::markOverviewTowns(*overWin,
+        giOverviewType == OVERVIEW_TOWNS ? giOverviewTop[OVERVIEW_TOWNS] : -1);
 }
 
 // A list of N items has N - 3 positions for its four visible rows,
@@ -909,6 +920,78 @@ void game::SetupNewOverviewType(i32 iWhichType, bool bUpdate)
         overWin->DrawWindow(bUpdate, 100, g_lastRowWidgetId);
 }
 
+// ERA_DwellingsExtender builds one large DEF of stock and mod portraits.
+// Keep the original icon as the fallback and use the selected source frame
+// directly. A reused slot drops its previous picture when the list scrolls.
+class FlaggableIcon : public iconWidget {
+    const ModPicture* m_picture;
+    CSprite* m_def;
+    Bitmap816* m_bitmap;
+    i32 m_frame;
+
+    void clearPicture()
+    {
+        if (m_def)
+            ResourceManager::Dispose(m_def);
+        if (m_bitmap)
+            ResourceManager::Dispose(m_bitmap);
+        m_def = NULL;
+        m_bitmap = NULL;
+        m_picture = NULL;
+    }
+
+public:
+    FlaggableIcon(i32 row, const char* portraits)
+        : iconWidget(739, row * 57 + 47, 50, 50, row + OVERVIEW_FLAGGABLE_FIRST_ID, portraits),
+          m_picture(NULL), m_def(NULL), m_bitmap(NULL), m_frame(0) {}
+    virtual ~FlaggableIcon() { clearPicture(); }
+
+    void select(const t_generator_info& entry)
+    {
+        clearPicture();
+        if (!entry.m_dwellingClass)
+            return;
+        const Era::DwellingPortrait source = Era::dwellingPortrait(entry.m_dwellingClass, entry.m_subtype);
+        // The plugin rejects a reference to the sheet it is filling
+        // (DwellingPortraits::Image, 0x10008500). Keep the source frame.
+        if (!source.image || !*source.image || !stricmp(source.image, "flagport.def") ||
+            !stricmp(source.image, "zlagport.def"))
+            return;
+        m_frame = source.imageFrame;
+        m_picture = ResourceManager::GetModPicture(source.image, 0, m_frame);
+        if (!m_picture && !m_frame)
+            m_picture = ResourceManager::GetModPicture(source.image);
+        if (m_picture)
+            return;
+        // A PAC can contain both pictures and sprites. A successful
+        // lookup alone cannot tell the sprite decoder which bytes it got.
+        const char* extension = strrchr(source.image, '.');
+        if (!extension || strlen(source.image) > 15)
+            return;
+        if (!stricmp(extension, ".def") && ResourceManager::PointToSpriteResource(source.image))
+            m_def = ResourceManager::GetSprite(source.image);
+        else if (!m_frame && (!stricmp(extension, ".pcx") || !stricmp(extension, ".bmp")) &&
+                 ResourceManager::PointToBitmapResource(source.image))
+            m_bitmap = ResourceManager::GetBitmap816(source.image);
+    }
+
+    virtual void Draw() const
+    {
+        const i32 left = parentWindow->x + x, top = parentWindow->y + y;
+        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+        if (m_picture)
+            m_picture->Draw(screen, left, top, width, height);
+        else if (m_def && m_def->HasFrame(0, m_frame))
+            m_def->Draw(0, m_frame, 0, 0, min(i32(width), m_def->GetWidth()), min(i32(height), m_def->GetHeight()),
+                        screen, left, top, false, true);
+        else if (m_bitmap)
+            m_bitmap->Draw(0, 0, min(i32(width), m_bitmap->GetWidth()), min(i32(height), m_bitmap->GetHeight()),
+                           screen, left, top, false);
+        else
+            iconWidget::Draw();
+    }
+};
+
 // The column reuses each icon and count label as the list scrolls.
 void TOverviewWindow::UpdateFlaggableIcon(i32 i)
 {
@@ -926,8 +1009,11 @@ void TOverviewWindow::UpdateFlaggableIcon(i32 i)
         msg.extra = widget::WIDGET_DRAWN;
         BroadcastMessage(msg);
 
+        const t_generator_info& entry = m_flaggableItems[g_overviewItemTopIndex + i];
+        if (FlaggableIcon* icon = static_cast<FlaggableIcon*>(GetWidget(msg.codeY)))
+            icon->select(entry);
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = m_flaggableItems[g_overviewItemTopIndex + i].m_itemType;
+        msg.extra = entry.m_itemType;
         BroadcastMessage(msg);
 
         m_flaggableCountWidgets[i]->SetText(
@@ -1047,6 +1133,8 @@ void game::Overview()
     SetWinText(overWin, WIN_TEXT_OVERVIEW);
 
     overviewBank = new TResourceDisplay(overWin, true);
+    if (Era::archRepairs() && Era::havePicture("of the kingdom", "SMALmith.def", true))
+        overviewBank->AddMithril();
     overviewBank->Update(true, false);
 
     // Retail bug: a player with more than 127 mines of one kind sees a
@@ -1215,7 +1303,7 @@ static void show_artifact(hero* currHero,
         spell_book_window.DoModal(false);
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
-            artifact.get_description().c_str(),
+            artifact.get_description(currHero).c_str(),
             right_mouse ? NORMAL_DIALOG_POPUP
                         : NORMAL_DIALOG_DEFAULT,
             DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
@@ -1286,7 +1374,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 index = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
                 gpGame->ViewArmy(currHero->heroArmy, index, currHero, NULL,
                                  VIEW_ARMY_X, VIEW_ARMY_Y,
-                                 Era::unarmedSpeed() || currHero->heroArmy.GetNumArmies() > 1,
+                                 currHero->heroArmy.GetNumArmies() > 1,
                                  bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
@@ -1299,18 +1387,18 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 4:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 5:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
-            case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7:
-                index = currHero->GetNthSS(
-                    codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID);
+            case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
+                const Era::SkillCard& card = overWin->m_skills[iSlot][codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID];
+                if (!card.current(currHero))
+                    break;
                 NormalDialog(
-                    akSSkillTraits[index].m_levelDescriptions[
-                        currHero->SSLevel[index] - 1],
+                    Era::skillText(currHero, card.skill),
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                     DIALOG_CENTER, DIALOG_CENTER, RES_SECONDARY_SKILL,
-                    (index + 1) * kNumMasteries
-                        + currHero->SSLevel[index] - 1);
+                    card.picture());
                 break;
+            }
 
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 1:
@@ -1392,7 +1480,6 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
             case OVERVIEW_HERO_MANA_ID:
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
                         currHero->mana, currHero->GetMaxMana());
-                Era::manaHint(currHero);
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP
@@ -1400,10 +1487,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
-                strcpy(gText,
-                       akHeroSpecificAbilities[currHero->id].m_longText);
                 NormalDialog(
-                    gText,
+                    Era::specialtyNote(currHero),
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT);
                 break;
@@ -1471,7 +1556,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 gpGame->ViewArmy(
                     currTown->get_army(),
                     index, NULL, currTown, VIEW_ARMY_X, VIEW_ARMY_Y,
-                    !garrison || Era::unarmedSpeed() || garrison->heroArmy.GetNumArmies() > 1,
+                    !garrison || garrison->heroArmy.GetNumArmies() > 1,
                     bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
@@ -1585,6 +1670,18 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 NormalDialog(cOverviewText[7], NORMAL_DIALOG_POPUP);
             break;
 
+        case TResourceDisplay::MITHRIL_ICON_ID:
+            if (bRightMouse) {
+                const char* hint = Era::findModText("gem_plugin.mithril_display.popup_hint");
+                if (!hint)
+                    hint = "Your total available mithril";
+                i32 width, height;
+                get_quickview_size(hint, &width, &height);
+                NormalDialog(hint, NORMAL_DIALOG_POPUP, SCREEN_WIDTH - width - 208,
+                             (SCREEN_HEIGHT - height) / 2 - 10);
+            }
+            break;
+
         case TResourceDisplay::WOOD_ICON_ID:
         case TResourceDisplay::MERCURY_ICON_ID:
         case TResourceDisplay::ORE_ICON_ID:
@@ -1631,6 +1728,16 @@ void OverviewSliderCallback(i32 state, heroWindow* parent_window)
     gpGame->SetupDynamicStuff(1, 0);
 }
 
+// WoG's zlagport.def has 21 more dwellings in front of the special frames.
+//
+//   FlagPort.def   0 .. 79  dwellings             80 .. 87    special
+//   zlagport.def   0 .. 79  dwellings, 80 .. 100  WoG's, 101 .. 108  special
+static i32 addedDwellings()
+{
+    return Era::plugins() && Era::havePicture("of the kingdom overview", "zlagport.def", true)
+        ? ERA_CREATURE_GENERATOR_1_TYPE_COUNT - CREATURE_GENERATOR_1_TYPE_COUNT : 0;
+}
+
 // The four row backgrounds stay in place as their contents change.
 // The object column scrolls independently. Coordinates are in pixels.
 //
@@ -1667,10 +1774,9 @@ TOverviewWindow::TOverviewWindow()
 
     i32 i;
     textWidget* countWidget;
+    const i32 added = addedDwellings();
     for (i = 0; i < g_flaggableSlots; ++i) {
-        Widgets.push_back(new iconWidget(
-            739, i * 57 + 47, 50, 50, i + OVERVIEW_FLAGGABLE_FIRST_ID,
-            "FlagPort.def"));
+        Widgets.push_back(new FlaggableIcon(i, added ? "zlagport.def" : "FlagPort.def"));
         countWidget = new textWidget(
             739, i * 57 + 81, 50, 16, "",
             "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::RIGHT_JUSTIFIED);
@@ -1773,9 +1879,9 @@ TOverviewWindow::TOverviewWindow()
     for (i = 0; i < gpGame->minePool.size(); ++i) {
         if (gpGame->minePool[i].playerOwner == localPlayer) {
             if (gpGame->minePool[i].is_abandoned) {
-                add_generator(OVERVIEW_ABANDONED_MINE_FRAME);
+                add_generator(OVERVIEW_ABANDONED_MINE_FRAME + added);
             } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
-                add_generator(OVERVIEW_LIGHTHOUSE_FRAME);
+                add_generator(OVERVIEW_LIGHTHOUSE_FRAME + added);
             }
         }
     }
@@ -1788,17 +1894,28 @@ TOverviewWindow::TOverviewWindow()
 #if !HOMM3_FIX_BUGS
         // Retail bug: opening the overview changes every owned dwelling
         // to a single-creature generator, bypassing the special icons.
-        dwelling.genClass = CREATURE_GENERATOR_1;
+        // WoG leaves the change out (0x00520DA0).
+        if (!Era::plugins())
+            dwelling.genClass = CREATURE_GENERATOR_1;
 #endif
+        if (Era::plugins() && (dwelling.genClass == CREATURE_GENERATOR_1 || dwelling.genClass == CREATURE_GENERATOR_4)) {
+            // PreparePortraits 0x10005F2A also records the original
+            // portraits. Their hints use the dwelling name at 0x10006818.
+            const Era::DwellingPortrait source = Era::dwellingPortrait(dwelling.genClass, dwelling.genType);
+            const i32 start = dwelling.genClass == CREATURE_GENERATOR_1 ? 0 : OVERVIEW_ELEMENTAL_CONFLUX_FRAME + added;
+            const i32 frame = source.frame < 0 ? 0 : start + source.frame;
+            add_generator(frame, dwelling.genClass, dwelling.genType);
+            continue;
+        }
         if (dwelling.genClass == CREATURE_GENERATOR_1) {
             add_generator(dwelling.genType);
         } else {
             switch (dwelling.genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
-                add_generator(OVERVIEW_ELEMENTAL_CONFLUX_FRAME);
+                add_generator(OVERVIEW_ELEMENTAL_CONFLUX_FRAME + added);
                 break;
             case CREATURE_GENERATOR_4_GOLEM_FACTORY:
-                add_generator(OVERVIEW_GOLEM_FACTORY_FRAME);
+                add_generator(OVERVIEW_GOLEM_FACTORY_FRAME + added);
                 break;
             }
         }
@@ -1809,16 +1926,16 @@ TOverviewWindow::TOverviewWindow()
             if (gpGame->worldMap.cell(gpGame->garrisonPool[i].mapX,
                                       gpGame->garrisonPool[i].mapY,
                                       gpGame->garrisonPool[i].mapZ)->objectIndex == GARRISON_NORMAL) {
-                add_generator(OVERVIEW_GARRISON_FRAME);
+                add_generator(OVERVIEW_GARRISON_FRAME + added);
             } else {
-                add_generator(OVERVIEW_ANTI_MAGIC_GARRISON_FRAME);
+                add_generator(OVERVIEW_ANTI_MAGIC_GARRISON_FRAME + added);
             }
         }
     }
 
     playerData& player = gpGame->player[localPlayer];
     for (i = 0; i < player.shipyards.size(); ++i) {
-        add_generator(OVERVIEW_SHIPYARD_FRAME);
+        add_generator(OVERVIEW_SHIPYARD_FRAME + added);
     }
 }
 
@@ -1830,15 +1947,17 @@ TOverviewWindow::~TOverviewWindow()
 }
 
 // Count this object under its category, preserving first-seen order.
-void TOverviewWindow::add_generator(i32 itemType)
+void TOverviewWindow::add_generator(i32 itemType, i32 dwellingClass, i32 subtype)
 {
     i32 item = m_flaggableItems.size();
     while (item--)
-        if (m_flaggableItems[item].m_itemType == itemType)
+        if (m_flaggableItems[item].m_itemType == itemType &&
+            m_flaggableItems[item].m_dwellingClass == dwellingClass &&
+            m_flaggableItems[item].m_subtype == subtype)
             break;
     if (item < 0) {
         item = m_flaggableItems.size();
-        t_generator_info record = { itemType, 0 };
+        t_generator_info record = { itemType, 0, dwellingClass, subtype };
         m_flaggableItems.push_back(record);
     }
     ++m_flaggableItems[item].m_count;
@@ -1979,12 +2098,10 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
                 i32 nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
-                if (nth < currHero->numSSs) {
-                    i32 skill = currHero->GetNthSS(nth);
+                const Era::SkillCard& card = m_skills[iSlot][nth];
+                if (card.current(currHero))
                     sprintf(gText, cHeroScreen[HERO_TEXT_SECONDARY_SKILL_FORMAT],
-                            gSecondarySkillLevels[currHero->SSLevel[skill] - 1],
-                            akSSkillTraits[skill].m_name);
-                }
+                            card.rankText(), card.name());
                 break;
             }
 
@@ -2216,6 +2333,9 @@ void TOverviewWindow::DoRollover(i32 codeY)
         }
     } else {
         switch (codeY) {
+        case TResourceDisplay::MITHRIL_ICON_ID:
+            strcpy(gText, "Mithril");
+            break;
         case OVERVIEW_SELECT_HEROES_ID:
             strcpy(gText, cOverviewText[11]);
             break;
@@ -2245,13 +2365,21 @@ void TOverviewWindow::DoRollover(i32 codeY)
             u32 item = codeY + g_overviewItemTopIndex
                             - OVERVIEW_FLAGGABLE_FIRST_ID;
             if (item < m_flaggableItems.size()) {
-                itemType = m_flaggableItems[item].m_itemType;
-                if (itemType < ERA_CREATURE_GENERATOR_1_TYPE_COUNT) {
+                const t_generator_info& record = m_flaggableItems[item];
+                if (record.m_dwellingClass) {
+                    const char* name = Era::dwellingName(record.m_dwellingClass, record.m_subtype);
+                    strncpy(gText, name ? name : "", sizeof(gText) - 1);
+                    gText[sizeof(gText) - 1] = 0;
+                    break;
+                }
+                itemType = record.m_itemType;
+                const i32 added = addedDwellings();
+                if (itemType < CREATURE_GENERATOR_1_TYPE_COUNT + added) {
                     TCreatureType creature = gCreatureGenerator1Types[itemType];
                     strcpy(gText,
                            akCreatureTypeTraits[creature].m_plural_name);
                 } else {
-                    switch (itemType) {
+                    switch (itemType - added) {
                     case OVERVIEW_LIGHTHOUSE_FRAME:
                         strcpy(gText, gSpecialBuildingNames[eTownCastle]
                             [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);

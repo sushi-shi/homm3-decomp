@@ -4,6 +4,7 @@
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
+#include "era_ranks.h"
 #include "slider.h"
 #include "textntry.h"
 #include "widget.h"
@@ -36,10 +37,15 @@ public:
 public:
     TCreatureType m_creature;
 
-    TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy);
+    TSplitWindow(i32 x2, i32 y2, const armyGroup& source, i32 from, const armyGroup& target, i32 to);
     virtual ~TSplitWindow();
     void UpdateSplitArmy(bool bUpdate);
+    bool Confirm(armyGroup& source, i32 from, armyGroup& target, i32 to) const
+    {
+        return m_hint.confirm(source, from, target, to, m_destinationTroops);
+    }
 private:
+    Era::SplitHint m_hint;
     void SetRolloverText(i32 codeY);
     virtual i32 WindowHandler(message& msg);
 };

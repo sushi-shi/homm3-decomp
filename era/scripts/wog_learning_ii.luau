@@ -1,10 +1,15 @@
 --!strict
--- WoG 205. Stop the daily award when only one player remains.
+--@script 30
+--@option 205
+-- WoG 205. A daily award while at least two players are left.
 local api = require("./api")
-local learning = require("./ids").skill.learning
 
-local function morning(e: api.SkillMorning,r: api.SkillMorningResult)
-    if e.day>1 and e.rivals then r.experience = 100*e.skills[learning] end
+local function morning(e: api.LearningDay, r: api.LearningDayResult)
+    if e.players >= 2 then r.experience = 100*e.rank end
 end
 
-return {onSkillMorning=morning}
+local function setup(_: api.FactionSetup, r: api.FactionSetupResult)
+    r.options.learning = true
+end
+
+return {onFactionSetup=setup, onLearningDay=morning}

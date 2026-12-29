@@ -1,0 +1,41 @@
+# The first offer on field is Sir Mullich, an unowned hero. In the
+# released ERA Scripts the preview module has a spaced signature.
+map field
+mods WoG|Era Erm Framework|WoG Scripts|ERA Scripts
+
+# The release's tavern call at 0x5D8175 passes 1 for the held-right-button
+# view. The optional preview script tries to change this byte to zero.
+# Read it in the original on load. The port loads the resulting treasury.
+case the released tavern uses the held button
+setup erm UN:C6127990/1/?v9524
+setup erm OW:R0/6/v9524
+heroscreen 144
+expect player.0.gold 1
+
+case inspect the offered weapons
+setup erm HE144:A1/7/3
+setup erm HE144:A8
+heroscreen 144 5+right 40+right
+expect-say dialog 4 2
+expect player.0.tavern.0 144
+expect hero.144.owner -1
+expect hero.144.worn.3 7/-1
+expect hero.144.pack.0 8/-1
+
+# Directly opening the interactive window, unlike the tavern's quick
+# view, also proves the second handler does not intercept artifact clicks.
+case the inactive click handler leaves an unowned hero editable
+setup erm HE144:A1/7/3
+setup erm HE144:A8
+heroscreen 144 40 5 40
+expect hero.144.owner -1
+expect hero.144.worn.3 8/-1
+expect hero.144.pack.0 7/-1
+expect hero.144.attack 5
+
+case the player's own hero can exchange both weapons
+setup erm HE0:A1/7/3
+setup erm HE0:A8
+heroscreen 0 40 5 40
+expect hero.0.worn.3 8/-1
+expect hero.0.pack.0 7/-1

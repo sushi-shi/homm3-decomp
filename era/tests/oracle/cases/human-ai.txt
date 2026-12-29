@@ -1,0 +1,30 @@
+# Human AI: what computer heroes get after battles and every day.
+map field
+module human_ai
+module ai_artifacts
+module ai_behavior
+module ai_handicaps
+module ai_hiring
+module ai_troops
+
+case map start
+
+case the hero attacks a computer hero
+setup erm HE0:C0/0/12/20
+visit 50 14 0
+
+case the computer hero wins
+setup erm HE48:C0/0/12/20
+visit 50 14 0
+
+case day
+endturn
+
+case week
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn

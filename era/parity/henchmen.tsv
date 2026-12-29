@@ -1,0 +1,52 @@
+script	line	trigger	status	port	note
+1000 wog - henchmen consts.erm	0	(script)	same	hench_options.luau spellMax	The limit of 100 for both spell settings.
+29 wog - henchmen.erm	0	(script)	fixed	hench_options.luau configure	The values of "henchman mod.json", which replace the ones in the script.
+29 wog - henchmen.erm	27	FU(hench_LoadGlobalConfig)	same	hench_options.luau configure	Same limits. Turning stack experience off later leaves "bannerEnabled" alone.
+29 wog - henchmen.erm	61	FU(OnWinGame)&i^hench_enabled^/i^hench_campaignTransfer^/i^hench_bannerFree^	same	era_henchmen.cpp carryHench	Original bug: the free banner is written to henchmen.ini, which no script reads. Nothing to carry.
+29 wog - henchmen.erm	75	FU(OnTransferHero)&i^hench_enabled^/i^hench_campaignTransfer^	fixed	era_world.cpp carryHero, era_henchmen.cpp carryHench	Creature, life and battle experience go along; stack experience and the banner stay behind.
+29 wog - henchmen.erm	87	FU(OnAfterErmInstructions)	none		Deletes the file nothing reads.
+29 wog - henchmen.erm	97	FU(WOG_CreateERMHook)&i^hench_enabled^	none		Registers the hook of the next row.
+29 wog - henchmen.erm	103	FU(WOG_OnResetSpellFromStack)	same	era_henchmen.cpp keepsSpell	The Disguise that colors the number can not be removed.
+29 wog - henchmen.erm	114	FU(OnAfterErmInited)&i^hench_enabled^	fixed	era_henchmen.cpp freeBanners	with "free banner" all heroes start with the health banner; the option is read from the options file before the map
+29 wog - henchmen.erm	131	FU(OnGameLeave)&i^hench_enabled^/i^hench_campaignTransfer^	same	era_world.cpp transferHero	Restarting a scenario of a campaign transfers the heroes again.
+29 wog - henchmen.erm	150	FU(OnHeroScreenMouseClick)&i^mouse_item^=141/i^hench_enabled^	fixed	hero.cpp OWNER_CREST_ID, era_henchmen.cpp henchPanel, handBanner	Ctrl-right shows help. Ctrl-left skips henchman actions. A held Warlord's Banner can be dropped on the crest. The Difficulty Mod opens its settings from dialog 44 item 82.
+29 wog - henchmen.erm	206	OB(OBJ_TOWN)&i^hench_enabled^	same	events.cpp town visit, era_henchmen.cpp raiseHench	Own towns only; free for a computer hero.
+29 wog - henchmen.erm	226	FU(OnBeforeBattle)&i^hench_enabled^	same	era_henchmen.cpp askHench	Only a person who attacks is asked.
+29 wog - henchmen.erm	229	FU(OnBeforeBattleBeforeDataSend)&i^hench_enabled^	differs		Sends the henchman to the other computer before a battle of two people. The port turns ERA scripts off in network games.
+29 wog - henchmen.erm	235	FU(hench_PassVariablesToRemotePC)	differs		Second half of the row before: network games.
+29 wog - henchmen.erm	242	FU(OnSetupBattlefield)&i^hench_enabled^	same	era_henchmen.cpp putHenchmen	Attacker first, then defender.
+29 wog - henchmen.erm	245	FU(hench_SetUpHenchStack)	fixed	era_henchmen.cpp putHenchmen	A computer hero chooses, then the henchman is placed. Order of statistics, stack experience, casts.
+29 wog - henchmen.erm	281	FU(hench_GetHenchPosition)	same	era_henchmen.cpp position	20, in a creature bank 25; 30, for a wide creature in a siege 31.
+29 wog - henchmen.erm	309	FU(OnBattleRound)&i^battle_round^=0/i^hench_enabled^/i^hench_moreSantaGuards^	fixed	era_talents.cpp santaGuards, era_henchmen.cpp henchGuards	No guards during the tactics phase. In round 0 WoG places one guard per hex as for every Santa Gremlin, and then each number is multiplied by the henchman's level.
+29 wog - henchmen.erm	314	FU(OnAfterBattleAction)&i^hench_enabled^	same	command.cpp, era_henchmen.cpp henchAction	After every action.
+29 wog - henchmen.erm	317	FU(hench_ManageDeadOrAlive)	same	era_henchmen.cpp henchAction	Death is final in the battle; more than two become two.
+29 wog - henchmen.erm	334	FU(OnMagicCorrectedResistance)&i^hench_enabled^/i^hench_bonusSpellDmgPerPwr^>0	same	spells.cpp, era_henchmen.cpp henchDamage	(power-1)*10, only when the henchman itself casts.
+29 wog - henchmen.erm	344	FU(hench_ManageHenchStats)	fixed	era_henchmen.cpp putHenchmen, henchmen.luau stats	The call that would take the shooter mark away is commented out in the original (*!FU) and no longer made.
+29 wog - henchmen.erm	380	FU(hench_GetHenchAdditionalStats)	same	henchmen.luau stats	Same integer steps.
+29 wog - henchmen.erm	404	FU(hench_ChooseHench)	fixed	era_henchmen.cpp enlist, selectHench, henchmen.luau selectUnit	Original bug: "NO THANKS" dismisses as well. A dismissed henchman takes its banner along, banners of a last creature go to the backpack, the old henchman shares its stack experience with its stack, a full army opens the window for joining troops. Radio window with "NO THANKS" marked.
+29 wog - henchmen.erm	470	FU(hench_GetCandidateNames)	same	era_henchmen.cpp enlist	Names of all but the emissaries. IF:G1 list with one button for each, see dialogs.md under henchmen.
+29 wog - henchmen.erm	487	FU(hench_GetHenchLevelDetails)	same	henchmen.luau stats	Battle experience + 10 for each level of the hero after the first + 1 for each day after the first.
+29 wog - henchmen.erm	504	FU(hench_GetHenchLevelRate)	same	henchmen.luau stats	fight^(3/5)*3/10*10 in single precision, at least 3; 650 for creatures without a value.
+29 wog - henchmen.erm	527	FU(hench_ShowHenchDlg)	fixed	henchmen.luau stats, era_henchmen.cpp describe	Rank and banner line in the original words, then the mark of the dead.
+29 wog - henchmen.erm	577	FU(hench_ManageHenchLiving)	same	era_henchmen.cpp fell, saveHenchman	Sets life or death.
+29 wog - henchmen.erm	585	FU(hench_ResurrectHench)	same	era_henchmen.cpp raiseHench	Gold*level/5; without enough gold only the message.
+29 wog - henchmen.erm	610	FU(hench_AskToChooseAHench)	same	era_henchmen.cpp askHench	Asked once; a no stops the question. The change of the legacy First Aid counter belongs to the WoG script and is handled there.
+29 wog - henchmen.erm	637	FU(hench_ChooseAiHench)	fixed	henchmen.luau best, selectUnit	Most shots, then fight value. The banner effect is drawn from 0 to 8 only when a banner is taken from the backpack.
+29 wog - henchmen.erm	702	FU(OnBeforeBattleUniversal)&i^hench_enabled^	same	era_rematch.cpp Rematch, keepState	The state of the henchmen before the battle is kept for a battle that is fought again.
+29 wog - henchmen.erm	716	FU(OnBattleReplay)&i^hench_enabled^	same	era_rematch.cpp Rematch, keepState	A henchman who fell lives again when the battle is fought again.
+29 wog - henchmen.erm	729	FU(OnAfterBattleUniversal)&i^hench_enabled^	same	era_henchmen.cpp finishHenchmen	A dead henchman loses its stack experience. Replaces the file of WoG, whose rules rest then.
+29 wog - henchmen.erm	746	FU(hench_GiveExpAfterBattle)	fixed	henchmen.luau reward	One draw 0..4 and only when the hero gained experience. Original bug: computer heroes draw and gain nothing, because the script reads "battleExpAIPct" without "hench_".
+29 wog - henchmen.erm	782	FU(hench_ManageHenchShooterFlag)	dead	era_henchmen.cpp disarm	A henchman without arrows is no shooter; the call in line 359 is commented out
+29 wog - henchmen.erm	796	FU(hench_CheckIfHenchIsEligible)	same	henchmen.luau selectUnit	One creature is enough with an emissary, with the options for armies without troops, or when the old henchman comes back.
+29 wog - henchmen.erm	843	FU(OnBattleMouseHint)&i^mouse_battleHex^>=1/i^mouse_battleHex^<=185/i^hench_enabled^	same	drawing.cpp, era_henchmen.cpp henchHover	Shown when the pointer is on either henchman, for wide ones on both hexes.
+29 wog - henchmen.erm	886	FU(hench_ShowHenchHint)	same	era_henchmen.cpp henchHover	Text wog.49.hint after the usual line.
+29 wog - henchmen.erm	897	FU(OnAfterCommanderResurrect)&-(ERM_FLAG_IS_HUMAN)	same	era_henchmen.cpp putHenchmen	A computer hero gets a living henchman before each battle, so the revival changes nothing.
+29 wog - henchmen.erm	902	FU(OnBattleScreenMouseClick)&i^mouse_battleHex^>=1/i^mouse_battleHex^<=185/i^mouse_action^=(MOUSE_RMB_PRESSED)/i^key_ctrl^/i^hench_enabled^	same	command.cpp, era_henchmen.cpp henchHint	Ctrl with the right button.
+29 wog - henchmen.erm	918	FU(hench_StackExpBF)	same	henchmen.luau stats, era_ranks.cpp henchRank	Times difficulty+1 for computer heroes, up to the points after rank 10; the banner.
+29 wog - henchmen.erm	941	FU(hench_StackExpGain)	same	henchmen.luau reward	Same share of a full rank for each battle and half for skeletons; the experience banner adds half to both.
+29 wog - henchmen.erm	959	FU(hench_SmartHenchDlg)	fixed	era_henchmen.cpp smartPanel	Choice, revival, banner and effect one after another; help only without banners and free revival.
+29 wog - henchmen.erm	973	FU(hench_ManageHenchBanner)	fixed	era_henchmen.cpp offerBanner	Asks before the banner leaves the backpack; a dead henchman takes one too unless it can be revived anywhere.
+29 wog - henchmen.erm	1005	FU(hench_OpenBannerDlg)	fixed	era_henchmen.cpp bannerEffect	Nine effects, back to the hero and Cancel, with the original texts. Radio window with the present effect marked.
+29 wog - henchmen.erm	1026	FU(hench_ManageSantaGuards)	fixed	era_henchmen.cpp henchGuards	See line 309. The colon missing in line 1048 does no harm, the parser takes the command all the same.
+29 wog - henchmen.erm	1052	FU(hench_CheckMonHasSantaGuards)	same	henchmen.luau stats	Santa Gremlins only, without the plugin for new creatures.
+29 wog - henchmen.erm	1073	FU(hench_ManageExtraSpells)	same	henchmen.luau stats	(knowledge-1)/30 more casts for creatures that have any.

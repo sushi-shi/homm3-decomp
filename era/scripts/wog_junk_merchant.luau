@@ -1,104 +1,142 @@
 --!strict
--- WoG 108. Offer one backpack item of each kind, starting with scrolls.
+--@script 70
+--@option 108
+-- WoG 108 (script 70). The merchant looks at every scroll and then at 32 artifacts
+-- in the backpack, one of each kind, and trades them for something better.
+-- memo: the next thing to look at, the trades and the scrolls so far, a missing book.
 local api = require("./api")
-local util = require("./visits")
-local resource = {"wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold"}
+local actions = require("./visit_actions")
+local school = require("./academies")
+local say = require("./text_wog_70").say
+local MERCHANT, SCROLLS = 8, 70
+local UNIT, ART, SPELL, LESSON, NOTHING = 21, 8, 9, 17, -1
 
-type Deal = {kind: string, value: number, count: number}
-local deals: {[number]: Deal} = {}
-local function deal(id: number, kind: string, value: number, count: number?)
-    deals[id] = {kind=kind, value=value, count=count or 1}
+-- What he pays: a picture with its number, and how many creatures.
+type Deal = {id: number, kind: number, value: number, count: number}
+local deals: {Deal} = {}
+local function deal(id: number, kind: number, value: number, count: number?)
+    table.insert(deals, {id=id, kind=kind, value=value, count=count or 0})
 end
-deal(7,"troops",15,50)
-deal(13,"troops",17,15)
-deal(15,"item",16)
-deal(19,"resource",5,5)
-deal(25,"Power",1)
-for id = 46, 51 do deal(id,"resource",6,1500) end
-deal(52,"sight",30)
-deal(53,"resource",6,1830)
-deal(54,"resource",6,600)
-deal(55,"resource",6,2500)
-deal(56,"resource",6,2000)
-deal(58,"resource",6,4000)
-deal(63,"troops",5,15)
-deal(66,"resource",4,10)
-deal(67,"resource",5,10)
-deal(68,"resource",1,10)
-deal(71,"resource",0,15)
-deal(72,"troops",150,2)
-deal(73,"mana",60)
-deal(76,"spell",54)
-deal(83,"resource",6,2500)
-deal(84,"resource",6,2000)
-deal(85,"resource",6,500)
-deal(92,"experience",2000)
-deal(93,"item",79)
-deal(106,"spell",17)
-deal(118,"resource",2,15)
-for spell = 0, 69 do deal(spell-70,"resource",6,500) end
+deal(7, UNIT, 15, 50)
+deal(13, UNIT, 17, 15)
+deal(15, ART, 16)
+deal(19, 5, 5)
+deal(25, 33, 1)
+for id = 46, 51 do deal(id, 6, 1500) end
+deal(52, NOTHING, 0)
+deal(53, 6, 1830)
+deal(54, 6, 600)
+deal(55, 6, 2500)
+deal(56, 6, 2000)
+deal(58, 6, 4000)
+deal(63, UNIT, 5, 15)
+deal(66, 4, 10)
+deal(67, 5, 10)
+deal(68, 1, 10)
+deal(71, 0, 15)
+deal(72, UNIT, 150, 2)
+deal(73, NOTHING, 0)
+deal(76, SPELL, 54)
+deal(83, 6, 2500)
+deal(84, 6, 2000)
+deal(85, 6, 500)
+deal(92, LESSON, 2000)
+deal(93, ART, 79)
+deal(106, SPELL, 17)
+deal(118, 2, 15)
 
 local function register(e: api.Landmark, r: api.LandmarkResult)
-    if e.id == 8 then
-        r.name = "Junk Merchant"
-        r.hint = "Trade unwanted artifacts and scrolls from the backpack."
+    if e.id == MERCHANT then r.name = say(108000) end
+end
+
+local function go(r: api.VisitResult, phase: number) r.action, r.phase = "again", phase end
+
+local function find(e: api.Visit, index: number): number
+    for slot = 0, 63 do
+        local item = e.items[slot]
+        if index < SCROLLS then
+            if item.id == 1 and item.scroll == index then return slot end
+        elseif item.id == deals[index-SCROLLS+1].id then
+            return slot
+        end
     end
+    return -1
 end
 
-local function reward(d: Deal): string
-    if d.kind == "item" then return util.item[d.value]
-    elseif d.kind == "spell" then return util.spell[d.value]
-    elseif d.kind == "sight" then return "a map of the area"
-    elseif d.kind == "troops" then return tostring(d.count) .. " " .. util.unit[d.value]
-    elseif d.kind == "resource" then return tostring(d.count) .. " " .. resource[d.value+1] end
-    return tostring(d.value) .. " " .. d.kind
-end
-
-local function trade(e: api.Visit, r: api.VisitResult, d: Deal): boolean
-    if d.kind == "item" then
-        if e.prices[d.value] < 0 then return false end
-        r.artifact = d.value
-    elseif d.kind == "spell" then
-        if e.spellbook and e.allowed[d.value] then r.spell = d.value
-        else r.prompt = "You cannot record this spell." end
-    elseif d.kind == "troops" then return util.add(e,r,d.value,d.count)
-    elseif d.kind == "Power" then
-        if e.power[2] >= 99 then return false end
+local function agree(e: api.Visit, r: api.VisitResult, index: number)
+    r.remove, r.memo[1] = find(e, index), e.memo[1]+1
+    go(r, 1)
+    if index < SCROLLS then
+        r.payment.change[6] = 500
+        if e.human then
+            local text = if e.memo[2] == 1 then 108082 elseif e.memo[1] == 0 then 108083 else 108084
+            school.show(r, say(text), {6,500})
+        end
+        return
+    end
+    local d = deals[index-SCROLLS+1]
+    if d.kind == UNIT then
+        r.hire[0], r.hired[0] = d.value, d.count
+    elseif d.kind == ART then
+        r.artifact, r.stow = d.value, true
+    elseif d.kind == LESSON then
+        r.experience = d.value
+    elseif d.kind == SPELL then
+        if e.spellbook then r.spell = d.value elseif e.human then r.phase = 3 end
+    elseif d.kind == 33 then
         r.power[2] = d.value
-    elseif d.kind == "resource" then r.funds[d.value] = d.count
-    elseif d.kind == "experience" then r.experience = d.value
-    elseif d.kind == "sight" then r.reveal = d.value
-    elseif d.kind == "mana" then r.mana = math.min(32767, e.mana+d.value) end
-    return true
+    elseif d.id == 52 then
+        r.reveal = 30
+    elseif d.id == 73 then
+        r.mana = math.min(32767, e.mana+60)
+    else
+        r.payment.change[d.kind] = d.value
+    end
+    if not e.human then return end
+    r.prompt = say(108004 + 2*(index-SCROLLS))
+    if d.kind ~= NOTHING then r.pictures[0].kind, r.pictures[0].id = d.kind, d.value end
 end
 
 local function visit(e: api.Visit, r: api.VisitResult)
-    if e.site ~= 8 then return end
-    -- Phases 0..188 advance the search. Phases 200..388 confirm a specific offer.
-    local start = e.phase%200-70
-    local nextId, slot = 119, -1
-    for i = 0, 63 do
-        local item = e.items[i]
-        if item.id < 0 then continue end
-        local id = if item.id == 1 and item.scroll >= 0 then item.scroll-70 else item.id
-        if id >= start and id < nextId and deals[id] then nextId, slot = id, i end
+    if e.phase == 0 then
+        if e.human then r.prompt = say(108002) end
+        go(r, 1)
+    elseif e.phase == 1 then
+        for index = e.memo[0], SCROLLS+#deals-1 do
+            if find(e, index) < 0 then continue end
+            r.memo[0] = index+1
+            if index < SCROLLS then r.memo[2] = e.memo[2]+1 end
+            if not e.human then
+                -- The computer refuses creatures.
+                if index < SCROLLS or deals[index-SCROLLS+1].kind ~= UNIT then
+                    agree(e, r, index)
+                    return
+                end
+                continue
+            end
+            local deal = say(108070)
+            if index < SCROLLS then
+                local text = if r.memo[2] == 1 then 108080 else 108081
+                school.ask(r, 2, say(text,{Z330=api.name("spell", index)}) .. deal, {SPELL,index})
+            else
+                local d = deals[index-SCROLLS+1]
+                school.ask(r, 2, say(108003 + 2*(index-SCROLLS),{Z329=say(108001)}) .. deal, {ART,d.id})
+            end
+            return
+        end
+        if e.human then
+            r.prompt = say(if e.memo[1] == 0 then 108067 elseif e.memo[1] < 4 then 108068 else 108069)
+        end
+    elseif e.phase == 2 then
+        if e.choice == 1 then
+            agree(e, r, e.memo[0]-1)
+        else
+            r.prompt = say(108071 + api.draw(0,7))
+            go(r, 1)
+        end
+    else
+        r.prompt = say(108079)
+        go(r, 1)
     end
-    if slot < 0 then
-        if e.phase == 0 then r.prompt = "I have no use for what's in your backpack." end
-        return
-    end
-    local d = deals[nextId]
-    if e.human and e.phase < 200 then
-        local label = if nextId < 0 then "Scroll of " .. util.spell[nextId+70] else util.item[nextId]
-        r.prompt = "Trade " .. label .. " for " .. reward(d) .. "?"
-        r.choices[0], r.choices[1] = "Trade", "Keep"
-        r.action, r.phase = "menu", 270+nextId
-        return
-    end
-    if (e.human and e.choice == 0) or (not e.human and d.kind ~= "troops") then
-        if trade(e,r,d) then r.remove = slot
-        else r.prompt = "You cannot carry the reward." end
-    end
-    r.action, r.phase = "again", nextId+71
 end
-return {onLandmark=register, onVisit=visit}
+return {onLandmark=register, onVisit=actions.site(MERCHANT, visit)}

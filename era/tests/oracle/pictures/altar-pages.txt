@@ -1,0 +1,34 @@
+# At an Altar of Sacrifice, WoG removes the alignment restriction.
+# The hero's faction determines only which page opens first.
+# The two mode buttons overlap at (615,424). Switch twice, then leave
+# through OK without putting anything on the altar.
+map field
+module wog_life_without_towns
+pictures windows
+place 2/0
+
+case a Knight starts with artifacts and can switch to creatures
+select 0
+activehero 0
+inown 637,439 637,439 640,535
+visit 2/0
+
+case a Demoniac starts with creatures and can switch to artifacts
+setup erm HE48:O0
+# The original entered the adventure screen before we transferred
+# the rival. Recompute the same sight the port gets on loading.
+setup sight
+select 48
+activehero 48
+inown 637,439 637,439 640,535
+visit 2/0
+
+case a Barbarian can use both altar pages
+setup erm HE96:P16/14/0/2
+setup erm HE96:O0
+setup erm HE96:C0/0/84/10
+select 96
+activehero 96
+inown 637,439 637,439 640,535
+visit 2/0
+expect hero.96.army.0 84 x 10

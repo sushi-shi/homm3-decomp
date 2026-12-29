@@ -1,0 +1,26 @@
+{
+  "monster_resources": {
+    "description": "Spend 100 movement to search a defeated army’s camp for gold and materials based on its troops. Fleeing armies leave half value. Joining armies and hand-placed gifts stay untouched.",
+    "bindings": [
+      {
+        "rule": "services.camp",
+        "owner": "site",
+        "state": {"record": {"material": "Resource", "value": {"int": [0, 2147483647]}}},
+        "at": [
+          {"on": "result", "object": "monster", "allow": {"save": true}},
+          {
+            "on": "visit",
+            "object": "monster",
+            "title": "Deserted Camp",
+            "label": "Search the camp",
+            "allow": {
+              "save": true,
+              "resource": ["wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold", "mithril"],
+              "pool": ["movement"]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

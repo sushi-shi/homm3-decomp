@@ -1,12 +1,13 @@
 --!strict
+--@option 281
 -- ERA Scripts 281
 local api = require("./api")
 local ids = require("./ids")
 local item = ids.artifact
-local text = require("./english").es281
+local say = require("./text_es281").say
 
 local function recipe(e: api.Combination, r: api.CombinationResult)
-    if e.slot ~= 0 then return end
+    if e.slot ~= 3 then return end    -- the 15th of the game
     r.product = item.blankShield
     r.count = 4
     r.parts[0] = item.swordOfHellfire
@@ -25,8 +26,8 @@ end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.id ~= item.blankShield then return end
-    if e.kind == "artifactName" then r.text = text.name end
-    if e.kind == "artifact" then r.text = text.desc end
+    if e.kind == "artifactName" then r.text = say("es.281.name") end
+    if e.kind == "artifact" then r.text = say("es.281.desc") end
 end
 
 return { onCombination = recipe, onArtifact = equip, onDescription = describe }

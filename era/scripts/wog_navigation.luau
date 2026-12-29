@@ -1,9 +1,14 @@
 --!strict
--- WoG 208. Combat bonuses for a hero aboard a ship.
+--@script 30
+--@option 208
+-- WoG 208. Every stack of a hero in a boat gets the skill level as attack and defense,
+-- those that come during the battle too.
 local api = require("./api")
 
-local function deploy(e: api.LuckyRanks,r: api.LuckyRanksResult)
-    if e.aboard then r.bonus=e.navigation end
+local function factors(e: api.SkillRules, r: api.SkillRulesResult)
+    local bonus = math.min(3,e.rank)
+    r.seaAttack += bonus
+    r.seaDefense += bonus
 end
 
-return {onLuckyRanks=deploy}
+return {onSkillRules=factors}

@@ -1,0 +1,192 @@
+script	line	trigger	status	port	note
+lib/9999 era - consts.erm	0	(script)	none		constants only; the port has its own names in ids.luau and the game's enums
+lib/9999 era - key codes.erm	0	(script)	none		constants only; Windows virtual keys are in keys.luau
+lib/9999 era - stdlib.erm	0	(script)	none		a library of functions; each caller is judged by its own rows
+lib/9999 era - stdlib.erm	12	FU(ClearEventChainData)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	16	FU(SaveEventData)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	47	FU(RestoreEventData)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	88	FU(SavePrevKeyModsState)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	91	FU(RestorePrevKeyModsState)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	94	FU(GetKeyModsState)	none		keeps x, v and key state apart between nested events; typed events have their own fields
+lib/9999 era - stdlib.erm	129	FU(CollectMouseEventData)	none		copies the mouse event into named variables; the port's mouse events carry fields
+lib/9999 era - stdlib.erm	139	FU(SavePrevMouseEventData)	none		copies the mouse event into named variables; the port's mouse events carry fields
+lib/9999 era - stdlib.erm	142	FU(RestorePrevMouseEventData)	none		copies the mouse event into named variables; the port's mouse events carry fields
+lib/9999 era - stdlib.erm	145	FU(OnSavegameRead)	none		sets the default of the per-game variables; each module resets its own state
+lib/9999 era - stdlib.erm	148	FU(OnKeyPressed)	none		copies the key event into named variables; key events carry fields
+lib/9999 era - stdlib.erm	157	FU(OnKeyReleased)	none		copies the key event into named variables; key events carry fields
+lib/9999 era - stdlib.erm	165	FU(EnterMouseEvent)	none		saves the previous mouse and key fields before collecting this event. Each ScreenCommand has its own fields
+lib/9999 era - stdlib.erm	171	FU(LeaveMouseEvent)	none		restores the saved mouse and key fields when an event ends
+lib/9999 era - stdlib.erm	175	FU(OnAdventureMapRightMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	178	FU(OnTownMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	181	FU(OnHeroScreenMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	184	FU(OnHeroesMeetScreenMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	187	FU(OnBattleScreenMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	190	FU(OnAdventureMapLeftMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	193	FU(OnRecruitDlgMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	196	FU(OnTownHallMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	199	FU(OnKingdomOverviewMouseClick)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	202	FU(OnBattleMouseHint)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	205	FU(OnTownMouseHint)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	208	FU(OnCustomDialogEvent)	none		copies the mouse or dialog event into named variables; events carry fields
+lib/9999 era - stdlib.erm	214	FU(OnAfterErmInstructions)	none		runs the list of queued one-time instructions; modules are set up by the loader
+lib/9999 era - stdlib.erm	228	FU(OnEveryDay)	none		one event per player turn with a first-of-day flag; its only user is Advanced Classes
+lib/9999 era - stdlib.erm	251	FU(OnBeforeBattle)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	255	FU(OnBeforeBattleUniversal)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	263	FU(OnSetupBattlefield)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	266	FU(OnBattleRound)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	269	FU(OnBeforeBattleStackTurn)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	275	FU(OnBattleStackObtainsTurn)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	285	FU(OnBeforeBattleAction)	none		collects battle_* variables; battle events carry the same facts as fields
+lib/9999 era - stdlib.erm	292	FU(OnStartOrLoad)	none		joins "new map" and "loaded game" into one event for other scripts
+lib/9999 era - stdlib.erm	301	FU(NewIntArray)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	337	FU(NewStrArray)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	376	FU(Array_Push)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	401	FU(Array_Pop)	none		array plumbing; order of shuffle and pop is described in libraries.md
+lib/9999 era - stdlib.erm	446	FU(Array_Move)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	518	FU(Array_Splice)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	587	FU(Array_Copy)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	619	FU(Array_Clone)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	631	FU(Array_Merge)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	689	FU(Array_Slice)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	744	FU(Array_Join)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	781	FU(Array_Sort)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	813	FU(CompareStrings_Bridge_INTERNAL)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	835	FU(Array_CustomSort)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	890	FU(Array_SortedUnique)	none		array plumbing; Luau tables, table.sort and framework.unique
+lib/9999 era - stdlib.erm	934	FU(Array_Shuffle)	fixed	era/scripts/framework.luau	Lines 934-952: walks forward and draws from the place itself to the end with the game's own random numbers.
+lib/9999 era - stdlib.erm	956	FU(Array_Revert)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	982	FU(Array_Fill)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1011	FU(Array_Resize)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1041	FU(Array_EnsureMinSize)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1054	FU(Array_CountValue)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1085	FU(Array_IndexOf)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1124	FU(Array_Find)	none		array plumbing; Luau tables
+lib/9999 era - stdlib.erm	1166	FU(Pow)	none		called only by Henchmen (29 wog); Luau has both operations
+lib/9999 era - stdlib.erm	1173	FU(Sqrt)	none		called only by Henchmen (29 wog); Luau has both operations
+lib/9999 era - stdlib.erm	1180	FU(IntLog2)	same	framework.luau ceilLog2	rounds up; 0 for values below 1
+lib/9999 era - stdlib.erm	1194	FU(ConstructBitMask)	none		sets the requested bits from positions 0 through 31, as in framework.luau mask
+lib/9999 era - stdlib.erm	1224	FU(DeconstructBitMask)	none		lists the positions of set bits in ascending order, as in framework.luau indices
+lib/9999 era - stdlib.erm	1241	FU(PackUnion)	none		packs small numbers into one hero variable; the port has typed fields
+lib/9999 era - stdlib.erm	1295	FU(UnpackUnion)	none		packs small numbers into one hero variable; the port has typed fields
+lib/9999 era - stdlib.erm	1334	FU(Tm32Encode)	same	framework.luau encode, decode	used by the mix API only
+lib/9999 era - stdlib.erm	1342	FU(Tm32Decode)	same	framework.luau encode, decode	used by the mix API only
+lib/9999 era - stdlib.erm	1350	FU(Hash32)	same	framework.luau hash, seedFor, draw	
+lib/9999 era - stdlib.erm	1361	FU(MakeRngSeed)	same	framework.luau hash, seedFor, draw	
+lib/9999 era - stdlib.erm	1376	FU(SplitMix32)	same	framework.luau hash, seedFor, draw	
+lib/9999 era - stdlib.erm	1411	FU(Trim)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1421	FU(GetStrAtAddr)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1431	FU(CompareStrings)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1443	FU(StrToUpper)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1458	FU(StrToLower)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1473	FU(Substr)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1486	FU(StrPos)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1498	FU(StrReplace)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1511	FU(Interpolate)	none		string plumbing; Luau strings
+lib/9999 era - stdlib.erm	1521	FU(DecorateInt)	fixed	framework.luau decorate	groups with a space as WoG/lang/era.json says, was a comma
+lib/9999 era - stdlib.erm	1533	FU(FormatQuantity)	same	framework.luau formatQuantity	cuts, keeps trailing zeros
+lib/9999 era - stdlib.erm	1554	FU(FileExists)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1566	FU(DirExists)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1578	FU(DeleteFile)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1589	FU(ClearIniCache)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1597	FU(EmptyIniCache)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1605	FU(CreateDir)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1613	FU(SaveIni)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1621	FU(MergeIniWithDefault)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1630	FU(WriteIniInts)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1663	FU(WriteIniStrings)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1697	FU(ReadIniStrings)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1736	FU(ReadIniInts)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1778	FU(ReadJsonIntArray)	none		reads consecutive JSON keys from index 0 as integers. The port uses numbered keys and modNumber in era_language.cpp
+lib/9999 era - stdlib.erm	1807	FU(ReadJsonStrArray)	none		reads consecutive JSON keys from index 0 as strings. The port uses numbered keys and modText in era_language.cpp
+lib/9999 era - stdlib.erm	1835	FU(LoadIntGlobalsFromJson)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1870	FU(ScanDir)	none		files, folders and ini access; the port's settings and api.profile
+lib/9999 era - stdlib.erm	1932	FU(GetModList)	none		list of enabled mods; api.profile
+lib/9999 era - stdlib.erm	1987	FU(EndTurn)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	1992	FU(SaveGame)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2015	FU(DisableErrors)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2019	FU(EnableErrors)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2027	FU(H3Dlg_StopAnimation)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2031	FU(H3Dlg_ResumeAnimation)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2035	FU(H3Dlg_ShowPopup)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2043	FU(H3Dlg_Coords)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2093	FU(H3Dlg_CenterAtMouse)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2108	FU(H3Dlg_GetRootDlg)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2114	FU(H3Dlg_GetCurrentDlg)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2120	FU(H3Dlg_GetCurrentDlgId)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2131	FU(H3Dlg_SendCmdToItem)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2157	FU(H3Dlg_DrawItemOnScreen)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2172	FU(H3Dlg_UpdateItemRange)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2189	FU(DL_FindById)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2197	FU(DL_Destroy)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2203	FU(DL_ShowPopup)	none		dialog plumbing; the popup texts belong to the calling scripts
+lib/9999 era - stdlib.erm	2220	FU(DL_CenterAtMouse)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2228	FU(DL_Coords)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2261	FU(DL_GetSize)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2278	FU(DL_SetSize)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2295	FU(DL_AlignDlg)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2337	FU(DL_SetPlayerColor)	none		dialog plumbing; the port draws its own dialogs
+lib/9999 era - stdlib.erm	2362	FU(ClearScreenLog)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2368	FU(AdvMap_SetHint)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2382	FU(AdvMap_SetInfoPanelText)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2409	FU(AdvMap_SetInfoPanelDef)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2461	FU(RadioDlg_Reset)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2473	FU(RadioDlg_SetTitle)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2479	FU(RadioDlg_AddCancelButton)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2495	FU(RadioDlg_SelectItem)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2502	FU(RadioDlg_SelectItemByValue)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2519	FU(RadioDlg_SelectItemByTag)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2537	FU(RadioDlg_AddItem)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2566	FU(RadioDlg_AddItems)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2583	FU(RadioDlg_GetNumItems)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2589	FU(RadioDlg_GetItemValue)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2602	FU(RadioDlg_GetItemTag)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2617	FU(RadioDlg_Show)	none		list dialog plumbing; default and cancel choices are in libraries.md
+lib/9999 era - stdlib.erm	2684	FU(PrepareMultiPicDialog)	none		drops empty pictures from a message; the calling scripts own the message
+lib/9999 era - stdlib.erm	2761	FU(ShowAnimatedDefDlg)	none		no script outside the framework calls it
+lib/9999 era - stdlib.erm	2772	FU(PrepareMessageBoxText)	none		passes picture names and hints to the next native message box. Line 2790 skips a hint when it is the final argument
+lib/9999 era - stdlib.erm	2804	FU(Battle_RemoveObstacle)	none		engine access for battle scripts; the port calls the game's own functions
+lib/9999 era - stdlib.erm	2813	FU(Battle_RedrawGridShadow)	none		engine access for battle scripts; the port calls the game's own functions
+lib/9999 era - stdlib.erm	2818	FU(BattleStack_Shoot)	none		engine access for battle scripts; the port calls the game's own functions
+lib/9999 era - stdlib.erm	2831	FU(BattleStack_MakeActive)	none		engine access for battle scripts; the port calls the game's own functions
+lib/9999 era - stdlib.erm	2851	FU(ActivateNextStack)	none		engine access for battle scripts; the port calls the game's own functions
+lib/9999 era - stdlib.erm	2862	FU(UpdateBattleVars)	none		collects battle_* variables; battle events carry the same facts as fields . Original bug (line 2904): a quick battle between two people at one computer counts as visible until the first action, so scripts prepare descriptions, sounds and lines of the battle log for a battle without a window. No effect on the rules, so the port leaves it out.
+lib/9999 era - stdlib.erm	2919	FU(OnBattleReplay)	none		clears the state kept for a battle that is played again
+lib/9999 era - stdlib.erm	2928	FU(GetTimeMsec)	none		reads milliseconds since the computer started. The counter wraps after about 49.7 days
+lib/9999 era - stdlib.erm	2940	FU(GetProcessGuid)	none		returns a 32-character ID for the current run of the game
+lib/9999 era - stdlib.erm	2950	FU(IsDllLoaded)	none		checks whether a named library is already loaded
+lib/9999 era - stdlib.erm	2964	FU(MonCountToFuzzyText)	fixed	framework.luau fuzzy	the words come from WoG's ARRAYTXT.TXT with the numbers in them
+lib/9999 era - stdlib.erm	3034	FU(GetMaxMonsterId)	none		196; the port checks unitAvailable
+lib/9999 era - stdlib.erm	3042	FU(GetUpgradedMonster)	same	bridge.h get_upgraded_creature_type	
+lib/9999 era - stdlib.erm	3052	FU(GetDegradedMonCandidates)	none		search helper; the callers' rows hold the rule
+lib/9999 era - stdlib.erm	3069	FU(GetMaxHeroId)	none		last hero number and the name of a portrait file
+lib/9999 era - stdlib.erm	3076	FU(GetHeroPortraitName)	none		last hero number and the name of a portrait file
+lib/9999 era - stdlib.erm	3095	FU(GetHeroPrimarySkillsWithoutArts)	same	hero.h GetStoredPrimarySkill	stored value without artifacts, not limited to 99
+lib/9999 era - stdlib.erm	3125	FU(GetArtAtSlot)	none		reads one artifact slot; hero.h get_artifact and get_backpack
+lib/9999 era - stdlib.erm	3148	FU(ChangeArtModAtSlot)	none		writes the artifact modifier in an equipped slot (0-18) or backpack slot (19-82), leaving the artifact ID unchanged
+lib/9999 era - stdlib.erm	3169	FU(AddArtToHero)	none		doll first, then backpack; hero.h GiveArtifact, judged at its caller
+lib/9999 era - stdlib.erm	3184	FU(EquipArtToSlot)	none		moves one artifact; hero.h equip_artifact and remove_artifact
+lib/9999 era - stdlib.erm	3205	FU(UnequipArtFromSlot)	none		moves one artifact; hero.h equip_artifact and remove_artifact
+lib/9999 era - stdlib.erm	3213	FU(GetMaxArtifactId)	none		limits and text tables; the port has its own
+lib/9999 era - stdlib.erm	3223	FU(GetMaxSpellId)	none		limits and text tables; the port has its own
+lib/9999 era - stdlib.erm	3231	FU(GetTextFileString)	none		limits and text tables; the port has its own
+lib/9999 era - stdlib.erm	3299	FU(GetTextTableString)	none		limits and text tables; the port has its own
+lib/9999 era - stdlib.erm	3335	FU(H3Quests_RefreshData)	fixed	src/Game/era_sites.cpp	Lines 3335-3380: a quest to defeat a monster follows the stack that took the old one's place (refreshQuests).
+lib_end/-9999 era - stdlib.erm	0	(script)	none		closes what lib/9999 opened around each event; typed events have their own fields
+lib_end/-9999 era - stdlib.erm	3	FU(OnAfterErmInstructions_Quit)	none		runs queued one-time instructions; modules are set up by the loader
+lib_end/-9999 era - stdlib.erm	8	FU(OnAfterLoadGame_Quit)	none		sends the "game started or loaded" event for other scripts
+lib_end/-9999 era - stdlib.erm	13	FU(OnKeyPressed_Quit)	none		hands an unhandled key on to the game; key results carry "handled"
+lib_end/-9999 era - stdlib.erm	26	FU(OnKeyReleased_Quit)	none		hands an unhandled key on to the game; key results carry "handled"
+lib_end/-9999 era - stdlib.erm	37	FU(OnAdventureMapRightMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	40	FU(OnTownMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	43	FU(OnHeroScreenMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	46	FU(OnHeroesMeetScreenMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	49	FU(OnBattleScreenMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	52	FU(OnAdventureMapLeftMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	55	FU(OnRecruitDlgMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	58	FU(OnTownHallMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	61	FU(OnKingdomOverviewMouseClick_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	64	FU(OnBattleMouseHint_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	67	FU(OnTownMouseHint_Quit)	none		LeaveMouseEvent restores the saved mouse and key fields
+lib_end/-9999 era - stdlib.erm	70	FU(OnCustomDialogEvent_Quit)	none		restores the saved dialog ID, then LeaveMouseEvent restores the mouse and key fields
+lib_end/-9999 era - stdlib.erm	74	FU(OnBeforeBattle_Quit)	none		reads battle_* variables again after other scripts changed the battle
+lib_end/-9999 era - stdlib.erm	77	FU(OnBeforeBattleUniversal_Quit)	none		reads battle_* variables again after other scripts changed the battle

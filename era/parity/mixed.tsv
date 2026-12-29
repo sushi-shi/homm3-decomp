@@ -1,0 +1,46 @@
+script	line	trigger	status	port	note
+1000 mix - consts.erm	0	(script)	same	mix_constants.luau	Names of numbers. Slot orders, spreads and presets have the same values.
+api examples/implement new options.erm	0	(script)	same	mix_view.luau	Both options are one setting: 0 usual window, 1 with the number, 2 the mixed army with numbers.
+api examples/implement new options.erm	7	FU(mix_OnViewNeutrals)	fixed	mix_view.luau view	Line 18 reads an unset multiplier, mix_netralStackScaleForHuman. The regular popup shows the smallest estimate or zero. The mixed roster keeps the actual stack counts.
+mix - api.erm	0	(script)	none		Documentation of the functions for other mods. The port offers MixSeed, MixMood, MixArmy, MixView and MixResult instead.
+mix - main.erm	0	(script)	same	mix_constants.luau, mixed_neutrals.luau	Shipped settings of mixed neutrals.json, compared one by one.
+mix - main.erm	60	FU(mix_InitStructs)	none		Allocates the tables of the script.
+mix - main.erm	74	FU(mix_LoadGlobalConfig)	same	mix_constants.luau	The values of the shipped json file; other values are edited there.
+mix - main.erm	91	FU(OnAfterErmInited)&i^mix_moveNeutralsToFactions^<>(FALSE)	same	mix_constants.luau faction, mixed_neutrals.luau attach	All 36 creatures get the same town, checked against the lines in properties.py.
+mix - main.erm	131	FU(OnAfterErmInited)&i^mix_registerFactionAllies^<>(FALSE)	same	mix_constants.luau allies	Base 100, each ally 50.
+mix - main.erm	142	FU(OnAfterErmInited)	same	mix_api.luau regular	Runs the registration of creatures.
+mix - main.erm	152	FU(mix_OnRegisterRegularMonsters)&i^mix_registerRegularMonsters^<>(FALSE)	fixed	mix_api.luau regular	166 creatures; the port had left out or added some between 122 and 191.
+mix - main.erm	163	FU(OnAdventureMapRightMouseClick)&i^key_ctrl^<>(TRUE)/i^key_shift^<>(TRUE)/i^key_alt^<>(TRUE)	fixed	era_mixed.cpp showMix, mix_window.luau mixture	the popup with seven creature pictures and their numbers, from mixneutr.txt
+mix - main.erm	229	FU(OnAdventureMapTileHint)	fixed	era_mixed.cpp showMix, mixed_neutrals.luau view	Sum of all seven shares in single precision, also of slots without a creature, then the full size of the Difficulty Mod. The two-line form belongs to the Gameplay Enhancements Plugin, which is not in the sources.
+mix - main.erm	266	TM97&i^timerDay^=1/i^timerOnce^=1/i^mix_enabled^<>(FALSE)	fixed	era_world.cpp newDay, era_mixed.cpp seedMixes	First day, after the daily events of all scripts. One number for the whole game is drawn first.
+mix - main.erm	269	FU(mix_SelectBattleStackCount)	fixed	mix_api.luau battleStacks	Preset 4 reads the Lang JSON for the creature over the global fields. A disabled or empty distribution and preset 0 skip the draw. Otherwise draw once from 1 through the sum of the seven bounded weights.
+mix - main.erm	319	FU(mix_SplitConfigToStackCount)	fixed	mix_api.luau split	New parts take free slots from the left; shares divide in single precision.
+mix - main.erm	362	FU(mix_InitializeNeutrals)	fixed	mix_api.luau layout, custom	Same draws in the same order for each stack in z, y, x order. Tested against a second reading in properties.py.
+mix - main.erm	743	OB(OBJ_MONSTER)/(ANY_MON)	fixed	era_mixed.cpp mixDisposition, mixed_neutrals.luau mood	Every visit of any hero; the value is stored, and 0 is written back as "always joins".
+mix - main.erm	752	FU(OnBeforeBattleUniversal)	none		Clears the mark of a mixed battle; the port ties it to the battle itself.
+mix - main.erm	755	FU(OnBeforeBattleUniversal)&i^battle_human_0^=(TRUE)/i^battle_owner_1^=(NO_OWNER)	fixed	events.cpp CombatMonsterEvent, era_mixed.cpp MixedBattle::begin	Only for a person who attacks. Troops move together to the left slots.
+mix - main.erm	807	FU(OnSetupBattlefield)&i^mix_isMixedNeutralsBattle^=(TRUE)	fixed	era_ranks.cpp shareRank, cmbtmgr.cpp LoadArmies	EA:E mode 2 copies the first stack's exact points, even below rank one or above the recipient's limit. Original bug: EA:B and EA:E both cast rank spells on each of 20 passes, including on the first stack.
+mix - main.erm	825	FU(OnAfterBattleSetup)&i^mix_isMixedNeutralsBattle^=(TRUE)	same	era_mixed.cpp mixMorale	Worked out from the right army when it is used; the army does not change in between.
+mix - main.erm	828	FU(mix_GetNeutralsMixedFactionsMoraleModifier)	fixed	era_mixed.cpp mixMorale	Towns are counted with neutral as a town of its own, limited to -3..3 before the undead point.
+mix - main.erm	858	FU(mix_CompensateNeutralsMorale)	fixed	era_mixed.cpp mixMorale, compensateMorale	Only living base stacks without the no-morale, undead and machine flags, limited to -3..3. The port had left out one of the terms for all.
+mix - main.erm	874	FU(OnBattleRound)&i^battle_round^=(FIRST_NON_TACTICS_ROUND)/i^mix_isMixedNeutralsBattle^=(TRUE)	fixed	era_rounds.cpp battleRound, era_mixed.cpp compensateMorale	The change is added to the number of the moment. The game works that out anew only at the end of an action, before line 880, so 880 and the next 877 both count. Original bug (line 878): two towns fight with a morale of 2 and not 1. The port had added it once.
+mix - main.erm	877	FU(OnBeforeBattleAction)&i^mix_isMixedNeutralsBattle^=(TRUE)	fixed	era_rounds.cpp actionScripts, era_mixed.cpp compensateMorale	The change is added to the number of the moment. The game works that out anew only at the end of an action, before line 880, so 880 and the next 877 both count. Original bug (line 878): two towns fight with a morale of 2 and not 1. The port had added it once.
+mix - main.erm	880	FU(OnAfterBattleAction)&i^mix_isMixedNeutralsBattle^=(TRUE)	fixed	era_rounds.cpp afterAction, era_mixed.cpp compensateMorale	The change is added to the number of the moment. The game works that out anew only at the end of an action, before line 880, so 880 and the next 877 both count. Original bug (line 878): two towns fight with a morale of 2 and not 1. The port had added it once.
+mix - main.erm	883	FU(OnAfterBattleUniversal)&i^mix_isMixedNeutralsBattle^=(FALSE)	none		Passes the event on to scripts of other mods when the battle was not mixed.
+mix - main.erm	886	FU(OnAfterBattleUniversal)&i^mix_isMixedNeutralsBattle^=(TRUE)	fixed	mixed_neutrals.luau loss, era_mixed.cpp MixedBattle::finish	Single precision, 0.99 added, at least 1 and at most 4095. Nothing left clears the square.
+mix - main.erm	943	FU(umt_CompareMonsByLevels)	same	mix_api.luau pick	Order by level, then number.
+mix - main.erm	952	FU(mix_OptimizeMonsterStructs)	same	mix_api.luau pick	Lists of creatures by level and by town.
+mix - main.erm	1021	FU(mix_RegisterRegularMonsterRange)	same	mix_api.luau regular	Registration of a range of creatures.
+mix - main.erm	1082	FU(mix_SetFactionAllies)	same	mix_constants.luau allies	Weights of allied towns.
+mix - main.erm	1160	FU(mix_GetRandomBaseOrAlliedFaction)	fixed	mix_api.luau ally	One draw. Original bug: the caller leaves out the levels, so a town without a creature can win and the stack is missing.
+mix - main.erm	1232	FU(mix_GenerateRandomMonster)	fixed	mix_api.luau pick	One draw from the sorted list.
+mix - main.erm	1263	FU(mix_GenerateFactionMonster)	fixed	mix_api.luau pick	One draw from the sorted list of the town; -1 without a draw when it is empty.
+mix - main.erm	1311	FU(mix_GetAdvMapMonInfo)	same	era_mixed.cpp compose	Creature and number of the square.
+mix - main.erm	1330	FU(mix_ClearTileNeutralsConfig)	same	era_mixed.cpp clear	Forgets the shares of a square.
+mix - main.erm	1337	FU(mix_GetTileNeutralsConfig)	same	era_mixed.cpp formation, known	The square keeps its shares, whatever creature stands there.
+mix - main.erm	1352	FU(mix_ReadTileNeutrals)	fixed	mixed_neutrals.luau form, spread	Single precision, spread over free slots, fractions to the left, reserve. Original bug: its last pass is lost. Tested against a second reading in properties.py.
+mix - main.erm	1740	FU(OnAdventureMapRightMouseClick)&y1<>y1	none		Test code of the author that can never run (y1<>y1).
+mix - main.erm	1763	FU(OnGameEnter)	fixed	era_beasts.cpp leaveBehind, leftBehind, era_mixed.cpp mixDisposition	sets up the hook of line 1775
+mix - main.erm	1770	FU(mix_CreateERMHook)	fixed	era_beasts.cpp leaveBehind, leftBehind, era_mixed.cpp mixDisposition	sets up the hook of line 1775
+mix - main.erm	1775	FU(mix_HOOK_LeaveTroopsMainFunc)	fixed	era_beasts.cpp leaveBehind, leftBehind, era_mixed.cpp mixDisposition	troops left with Ctrl and right-click are marked, so neverEscape (off as shipped) does not hold them
+mix - main.erm	1786	$OB(OBJ_MONSTER)	fixed	events.cpp afterVisit, era_beasts.cpp forgetTroops, era_trainer.cpp erase	a visit that removes the troops clears the mark. A band that stops a hero beside it counts as a visit (0x4813CA). Trainer deletes a stack without a visit (trainer.erm 3920), so even a replacement can flee from that square with neverEscape enabled.

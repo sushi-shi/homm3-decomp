@@ -1,0 +1,63 @@
+{
+  "battle_extender": {
+    "description": "Longer battles. Ordinary troops gain defense and tier-based health scaling, move more slowly and carry fewer shots. Nine upgraded creatures need extra resources to recruit.",
+    "bindings": [
+      {"rule": "roster.endurance", "at": [{"on": "roster", "stat": "health", "allow": {"scale": true}}]},
+      {"name": "armor", "term": {"op": "baseRate", "n": 3000}, "at": [{"on": "roster", "stat": "defense"}]},
+      {"name": "pace", "term": {"op": "baseRate", "n": -3000}, "at": [{"on": "roster", "stat": "speed"}]},
+      {"name": "offset", "term": {"op": "add", "n": 1},
+       "at": [{"on": "roster", "stat": "defense"}, {"on": "roster", "stat": "speed"}]},
+      {"name": "quivers", "term": {"op": "scale", "n": 7500}, "at": [{"on": "roster", "stat": "shots"}]},
+      {"name": "barding", "term": {"op": "floor", "n": 2},
+       "at": [{"on": "roster", "creature": "champion", "stat": {"cost": "ore"}}]},
+      {"name": "equipment", "term": {"op": "floor", "n": 1}, "at": [
+        {"on": "roster", "creature": "warUnicorn", "stat": {"cost": "gems"}},
+        {"on": "roster", "creature": "nagaQueen", "stat": {"cost": "mercury"}},
+        {"on": "roster", "creature": "efreetSultan", "stat": {"cost": "sulfur"}},
+        {"on": "roster", "creature": "dreadKnight", "stat": {"cost": "crystal"}},
+        {"on": "roster", "creature": "scorpicore", "stat": {"cost": "crystal"}},
+        {"on": "roster", "creature": "cyclopsKing", "stat": {"cost": "gems"}},
+        {"on": "roster", "creature": "wyvernMonarch", "stat": {"cost": "mercury"}},
+        {"on": "roster", "creature": "magicElemental", "stat": {"cost": "sulfur"}}
+      ]}
+    ]
+  },
+  "conflux_growth": {
+    "definitions": {"creatures": {"firebird": {"alive": false, "morale": false}, "phoenix": {"alive": false, "morale": false}, "sacredPhoenix": {"alive": false, "morale": false}}},
+    "description": "Conflux weekly growth changes for both forms. Five fewer Pixies, one fewer Air and Water Elemental, one more Earth Elemental. Growth cannot fall below one.",
+    "bindings": [
+      {"name": "fairies", "term": {"op": "add", "n": -5}, "at": [
+        {"on": "roster", "creature": "pixie", "stat": "growth"},
+        {"on": "roster", "creature": "sprite", "stat": "growth"}
+      ]},
+      {"name": "weather", "term": {"op": "add", "n": -1}, "at": [
+        {"on": "roster", "creature": "airElemental", "stat": "growth"},
+        {"on": "roster", "creature": "stormElemental", "stat": "growth"},
+        {"on": "roster", "creature": "waterElemental", "stat": "growth"},
+        {"on": "roster", "creature": "iceElemental", "stat": "growth"}
+      ]},
+      {"name": "earth", "term": {"op": "add", "n": 1}, "at": [
+        {"on": "roster", "creature": "earthElemental", "stat": "growth"},
+        {"on": "roster", "creature": "magmaElemental", "stat": "growth"}
+      ]}
+    ]
+  },
+  "inferno_muster": {
+    "description": "Inferno gets more Imps and hounds. Efreet Sultans have 10 more health and 1 more defense for 50 extra gold. Pit Lords and Arch Devils cost 25 and 600 less gold.",
+    "bindings": [
+      {"name": "imps", "term": {"op": "add", "n": 5}, "at": [
+        {"on": "roster", "creature": "imp", "stat": "growth"},
+        {"on": "roster", "creature": "familiar", "stat": "growth"}
+      ]},
+      {"name": "hounds", "term": {"op": "add", "n": 1}, "at": [
+        {"on": "roster", "creature": "hellHound", "stat": "growth"},
+        {"on": "roster", "creature": "cerberus", "stat": "growth"}
+      ]},
+      {"name": "armor", "term": {"op": "add", "n": 1}, "at": [{"on": "roster", "creature": "efreetSultan", "stat": "defense"}]},
+      {"name": "health", "term": {"op": "add", "n": 10}, "at": [{"on": "roster", "creature": "efreetSultan", "stat": "health"}]},
+      {"name": "sultans", "term": {"op": "add", "n": 50}, "at": [{"on": "roster", "creature": "efreetSultan", "stat": {"cost": "gold"}}]},
+      {"name": "lords", "term": {"op": "add", "n": -25}, "at": [{"on": "roster", "creature": "pitLord", "stat": {"cost": "gold"}}]},
+      {"name": "devils", "term": {"op": "add", "n": -600}, "at": [{"on": "roster", "creature": "archDevil", "stat": {"cost": "gold"}}]}
+    ]
+  }
+}

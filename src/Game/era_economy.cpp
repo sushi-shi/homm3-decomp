@@ -8,14 +8,29 @@
 #include "town.h"
 #include "creaturetype.h"
 #include "mapcell.h"
+#include "advmgr.h"
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_town.h"
-#include "era_creatures.h"
+#include "era_changes.h"
 #include "era_skills.h"
+#include "module_memory.h"
+#include "era_ranks.h"
+#include "era_factions.h"
+#include "era_town.h"
+#include "era_bank.h"
+#include "era_cells.h"
+#include "era_dialog.h"
+#include "era_calendar.h"
+#include "era_mithril.h"
+#include "era_charter.h"
+#include "soundmgr.h"
+#include "era_sites.h"
+#include "era_creatures.h"
+#include "era_language.h"
+#include "era_window.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -26,136 +41,214 @@
 namespace Era {
 int investment(const town& site, int tier)
 {
-    if (!handles(onTownExpansion) || unsigned(tier+1)>7 || unsigned(site.id)>=48)
+    if (!handles(onTownProject) || unsigned(tier + 1) > 7 || unsigned(site.id) >= playerData::TOWN_SLOT_COUNT)
         return 0;
-    return read(TownInvestment,site.id*8+tier+1);
+    return read(TownInvestment, site.id * 8 + tier + 1);
 }
 
-static void investmentNote(const char* line)
+static bool readProject(const town& site, int step, int slot, TownProject& e)
 {
-    NormalDialog(line,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-}
-
-bool expand(town& site, int tier, bool ask, int aiRoll)
-{
-    int owner=site.playerOwner;
-    if (!handles(onTownExpansion) || unsigned(tier+1)>7 || unsigned(owner)>=8 ||
-        unsigned(site.townType)>=kNumTownTypes || unsigned(site.id)>=48)
+    if (unsigned(site.id) >= playerData::TOWN_SLOT_COUNT || unsigned(site.townType) >= kNumTownTypes ||
+        !snapshotWallet(e.wallet, site.playerOwner))
         return false;
-    int day=gpGame->get_current_turn();
-    int unit=gDwellingType[site.townType][tier<0 ? 13 : tier+7];
-    if (!unitAvailable(unit))
-        return false;
-    const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
-    TownExpansion e={site.townType,tier};
-    e.built=tier<0 ? site.HasBuilding(HALL_CITY_ID,false) || site.HasBuilding(HALL_CAPITOL_ID,false)
-                   : site.HasBuilding(DWELLING_0_UPG_ID+tier,true);
-    e.locked=read(ExpansionDate,site.id)==day;
-    e.issued=investment(site,tier);
-    e.growth=t.growthRate;
-    int i;
-    for (i=0; i<7; ++i)
-        e.price[i]=t.cost[i];
-    e.mithril=hasMithril();
-    e.ai=aiRoll>0;
-    e.roll=aiRoll;
-    TownExpansionResult r={0};
-    if (!emit(e,r) || e.locked || !e.built || !r.increase ||
-        r.increase>(tier<0 ? 1000000 : 16000)-e.issued) {
-        if (e.ai && r.lock)
-            store(ExpansionDate,site.id,day);
-        if (ask && r.message[0])
-            investmentNote(r.message);
-        return false;
-    }
-    i32* resources=gpGame->player[owner].resources;
-    int mithril=read(Mithril,owner);
-    bool paid=true;
-    char line[256];
-    sprintf(line,"{%.100s}\n\nIncrease %s from +%d to +%d?\n",
-            tier<0 ? "Town reserve" : t.m_plural_name,tier<0 ? "daily gold" : "weekly growth",
-            e.issued,e.issued+r.increase);
-    std::string price=line;
-    for (i=0; i<8; ++i) {
-        if (!r.cost[i])
+    e.step = step;
+    e.slot = slot;
+    e.day = gpGame->get_current_turn();
+    e.town = site.id;
+    e.faction = site.townType;
+    e.locked = read(ExpansionDate, site.id) == e.day;
+    e.hall = site.HasBuilding(HALL_CITY_ID, false) || site.HasBuilding(HALL_CAPITOL_ID, false);
+    e.reserve = investment(site, -1);
+    e.computer = !gpGame->IsHuman(site.playerOwner);
+    e.sale = charterSale() && gpGame->day == 7;
+    e.mithril = mithrilEnhancements();
+    for (int i = 0; i < 7; ++i) {
+        ProjectTier& tier = e.tiers[i];
+        tier.unit = gDwellingType[site.townType][i + 7];
+        if (!unitAvailable(tier.unit)) {
+            tier.unit = -1;
             continue;
-        if ((i==7 ? mithril : resources[i])<r.cost[i])
-            paid=false;
-        if (ask) {
-            sprintf(line,"\n%d %.60s",r.cost[i],i==7 ? "Mithril" : gResourceNames[i]);
-            price+=line;
+        }
+        tier.built = site.HasBuilding(DWELLING_0_UPG_ID + i, true);
+        tier.issued = investment(site, i);
+        const TCreatureTypeTraits& type = akCreatureTypeTraits[tier.unit];
+        tier.growth = type.growthRate;
+        tier.weekBonus = weekGrowth(tier.unit);
+        for (int j = 0; j < NUM_RESOURCES; ++j)
+            tier.price[j] = type.cost[j];
+    }
+    return true;
+}
+
+static bool sameProject(const MemoryActor& actor, const Listener& listener, const TownProject& e)
+{
+    if (!actor.current() || !activeListener(listener) ||
+        (e.step != ProjectStepDaily && e.wallet.player != gpGame->GetLocalPlayerGamePos()))
+        return false;
+    TownProject now = {0};
+    if (!readProject(gpGame->townPool[e.town], e.step, e.slot, now))
+        return false;
+    memcpy(now.memory, e.memory, sizeof(e.memory));
+    return !memcmp(&now, &e, sizeof(e));
+}
+
+static void picture(std::vector<type_dialog_resource>& pictures, int kind, int number)
+{
+    type_dialog_resource one;
+    one.resource=EGameResource(kind);
+    one.qualifier=number;
+    pictures.push_back(one);
+}
+
+static bool confirmProject(const TownProject& e, const TownProjectResult& r)
+{
+    std::vector<type_dialog_resource> pictures;
+    if (r.increase) {
+        const bool hall = e.step == ProjectStepHall;
+        if (!hall)
+            picture(pictures, RES_MONSTER, e.tiers[e.slot].unit);
+        // Lines 321–332 and 442–453 also use Resource.def for Mithril.
+        static const int dwelling[] = {WOOD, ORE, GOLD, MERCURY, SULFUR, CRYSTAL, GEMS, 7};
+        static const int reserve[] = {GOLD, MERCURY, SULFUR, CRYSTAL, GEMS, 7, WOOD, ORE};
+        for (int i = 0; i <= NUM_RESOURCES; ++i) {
+            const int kind = hall ? reserve[i] : dwelling[i];
+            if (r.cost[kind])
+                picture(pictures, RES_SMALL_RESOURCE + kind, r.cost[kind]);
         }
     }
-    if (!paid) {
-        if (ask)
-            investmentNote((price+"\n\nNot enough resources.").c_str());
+    return r.message[0] && showPictures(r.message, pictures, r.action == ProjectActionBuy, EightPictures);
+}
+
+static int chooseProject(const TownProject& e, const TownProjectResult& r)
+{
+    Box box;
+    beginBox(box, BoxChooseOrCancel, r.message);
+    box.zeros = true;
+    int slots[7], count = 0;
+    for (int i = 0; i < 7; ++i) {
+        const ProjectTier& tier = e.tiers[i];
+        if (tier.built) {
+            boxPicture(box, RES_MONSTER, tier.unit | (tier.issued << 16));
+            slots[count++] = i;
+        }
+    }
+    const int selected = count ? showBox(box) - 1 : -1;
+    return selected >= 0 && selected < count ? slots[selected] : -1;
+}
+
+// Daily grants have no payer. A human purchase is tied to the tier,
+// price, owner, saved improvement and day shown at confirmation.
+static bool commitProject(const Listener& listener, const MemoryActor& actor, const TownProject& e,
+                          const TownProjectResult& r)
+{
+    const bool daily = e.step == ProjectStepDaily;
+    const bool lockOnly = r.action == ProjectActionLock;
+    const int issued = r.slot < 0 ? e.reserve : e.tiers[r.slot].issued;
+    const int limit = r.slot < 0 ? 1000000 : 16000;
+    const bool built = r.slot < 0 ? e.hall : e.tiers[r.slot].built != 0;
+    bool valid = !e.locked;
+    if (daily)
+        valid = valid && e.day > 1 && e.computer && (lockOnly || r.action == ProjectActionGrant);
+    else
+        valid = valid && r.action == ProjectActionBuy && e.step != ProjectStepMenu &&
+                r.slot == (e.step == ProjectStepHall ? -1 : e.slot);
+    if (lockOnly)
+        valid = valid && !r.increase;
+    else
+        valid = valid && built && r.increase > 0 && r.increase <= limit - issued;
+    ResourceDelta payment = {0};
+    for (int i = 0; i <= NUM_RESOURCES; ++i) {
+        if (daily && r.cost[i])
+            valid = false;
+        payment.change[i] = -r.cost[i];
+    }
+    if (!valid || !canAdjust(e.wallet, payment)) {
+        rejectRequest(listener, "town expansion requires an available project and sufficient stock");
         return false;
     }
-    if (ask) {
-        NormalDialog(price.c_str(),NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
-        if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
-            return false;
-    }
-    for (i=0; i<7; ++i)
-        resources[i]-=r.cost[i];
-    store(Mithril,owner,mithril-r.cost[7]);
-    store(TownInvestment,site.id*8+tier+1,e.issued+r.increase);
-    if (r.lock)
-        store(ExpansionDate,site.id,day);
+    PendingMemory pending;
+    const int rows = walletRows(e.wallet, payment) + int(!read(ExpansionDate, e.town)) +
+                     int(!lockOnly && !issued);
+    if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
+        return false;
+    applyChange(e.wallet, payment);
+    if (!lockOnly)
+        store(TownInvestment, e.town * 8 + r.slot + 1, issued + r.increase);
+    store(ExpansionDate, e.town, e.day);
+    commitMemory(pending);
+    if (!daily && gpSoundManager)
+        launch_sample("buildtwn.82M");
     return true;
+}
+
+static bool offerProject(town& site, int step)
+{
+    Listener listener;
+    if (!firstListener(onTownProject, listener))
+        return false;
+    const MemoryActor actor = MemoryActor::forTown(site.id, site.playerOwner);
+    TownProject e = {0};
+    if (!actor.current() || &site != &gpGame->townPool[site.id] || !readProject(site, step, 0, e))
+        return false;
+    do {
+        TownProjectResult r = {0};
+        if (!readMemory(listener, actor, e.memory) || !emitOne(listener, e, r) || r.action == ProjectActionPass)
+            continue;
+        if (step == ProjectStepDaily)
+            return commitProject(listener, actor, e, r);
+        if (step == ProjectStepMenu && r.action == ProjectActionChoose) {
+            const int selected = chooseProject(e, r);
+            if (selected < 0 || !sameProject(actor, listener, e))
+                return false;
+            e.step = ProjectStepDwelling;
+            e.slot = selected;
+            memset(&r, 0, sizeof(r));
+            if (!emitOne(listener, e, r))
+                return false;
+        }
+        if (r.action != ProjectActionNotice && r.action != ProjectActionBuy) {
+            rejectRequest(listener, "town project requires a quote or a notice");
+            return false;
+        }
+        if (!confirmProject(e, r) || !sameProject(actor, listener, e))
+            return false;
+        return commitProject(listener, actor, e, r);
+    } while (nextListener(listener));
+    return false;
 }
 
 bool expansionMenu(town& site, bool hall)
 {
-    if (!handles(onTownExpansion) || site.playerOwner!=giCurPlayer)
+    if (site.playerOwner < 0 || site.playerOwner != gpGame->GetLocalPlayerGamePos())
         return false;
-    if (hall)
-        return expand(site,-1,true);
-    const char* names[7];
-    char labels[7][130];
-    int levels[7], count=0;
-    for (int i=0; i<7; ++i) {
-        int type=gDwellingType[site.townType][i+7];
-        if (!unitAvailable(type) || !site.HasBuilding(DWELLING_0_UPG_ID+i,true))
-            continue;
-        sprintf(labels[count],"%.95s (+%d)",akCreatureTypeTraits[type].m_plural_name,investment(site,i));
-        names[count]=labels[count];
-        levels[count++]=i;
-    }
-    if (!count) {
-        investmentNote("Upgrade a dwelling before expanding it.");
-        return false;
-    }
-    int selected=choose("Increase weekly production",names,count);
-    return selected>=0 && expand(site,levels[selected],true);
+    return offerProject(site, hall ? ProjectStepHall : ProjectStepMenu);
 }
 
-void computerInvestments()
+bool townRemark(char* buffer, int capacity, TownRemark kind, int owner, int number)
 {
-    if (!handles(onTownExpansion))
+    if (!handles(onTownNote))
+        return false;
+    TownNote e = {kind, number, owner, bank() ? LenderBank : smallLoans() ? LenderLoans : LenderNone};
+    TownNoteResult r = {{0}};
+    if (!emit(e, r) || !r.message[0] || int(strlen(r.message)) >= capacity)
+        return false;
+    strcpy(buffer, r.message);
+    return true;
+}
+
+// PerDay precedes calculate_production and can run without an active
+// player. Visit the map's towns in object order, including covered ones.
+void dailyTownProjects()
+{
+    if (!handles(onTownProject))
         return;
-    for (int i=0; i<gpGame->townPool.size(); ++i) {
-        town& site=gpGame->townPool[i];
-        if (site.playerOwner<0 || gpGame->IsHuman(site.playerOwner))
-            continue;
-        int roll=Random(1,1000);
-        if (roll<=150)
-            expand(site,roll<=50 ? -1 : Random(0,6),false,roll);
+    type_point at(-1, 0, 0);
+    NewmapCell* cell;
+    while ((cell = nextObject(TOWN, -1, at)) != NULL) {
+        const unsigned id = cell->get_map_extraInfo();
+        if (id < gpGame->townPool.size())
+            offerProject(gpGame->townPool[id], ProjectStepDaily);
     }
-}
-
-static void replace(std::string& line, const char* key, const char* value)
-{
-    size_t index = line.find(key);
-    if (index != std::string::npos)
-        line.replace(index, strlen(key), value);
-}
-
-static void number(std::string& line, const char* key, int amount)
-{
-    char value[20];
-    sprintf(value, "%d", amount);
-    replace(line, key, value);
 }
 
 static int hall(const town& site)
@@ -167,7 +260,7 @@ static int hall(const town& site)
 
 static int workersIncome(const town& site)
 {
-    return *workerButton() ? read(Peons, site.id) : 0;
+    return haveWorkers() ? read(Peons, site.id) : 0;
 }
 
 static bool specializes(const hero* who)
@@ -176,179 +269,292 @@ static bool specializes(const hero* who)
     return a.m_type == eHeroAbilitySecondarySkill && a.m_skill == eSecSkillEstates;
 }
 
-static int rank(int id)
+static void addEstates(TownIncome& e, int heroId, int focus)
 {
-    if (id < 0)
-        return 0;
-    const hero* who = gpGame->GetHero(THeroID(id));
-    return who->SSLevel[eSecSkillEstates] + specializes(who);
+    if (unsigned(heroId) >= kNumHeroes)
+        return;
+    const hero* who = gpGame->GetHero(THeroID(heroId));
+    const int rank = who->SSLevel[eSecSkillEstates] + specializes(who);
+    e.estates += rank;
+    if (heroId == focus)
+        e.focused += rank;
 }
 
-static int estates(int player)
+// Each town rounds separately. The income query reports the selected
+// hero's contribution to that same payment, including employed troops.
+static TownIncomeResult calculateIncome(const town& site, int base, int focus)
 {
-    if (player < 0 || !townEstates())
-        return 0;
-    const playerData& p = gpGame->player[player];
-    int total = 0;
-    int i;
-    for (i = 0; i < p.numHeroes; ++i)
-        total += rank(p.heroes[i]);
-    for (i = 0; i < p.numTowns; ++i)
-        total += rank(gpGame->GetTown(p.towns[i])->garrisonHero);
-    return total;
+    TownIncomeResult r = {base};
+    if (!handles(onTownIncome))
+        return r;
+    TownIncome e = {hall(site), site.HasBuilding(HOLY_GRAIL_ID, true),
+                    workersIncome(site), 0, base, investment(site, -1)};
+    if (unsigned(site.playerOwner) < kNumPlayers && townEstates()) {
+        const playerData& p = gpGame->player[site.playerOwner];
+        int i;
+        for (i = 0; i < p.numHeroes; ++i)
+            addEstates(e, p.heroes[i], focus);
+        for (i = 0; i < p.numTowns; ++i)
+            addEstates(e, gpGame->GetTown(p.towns[i])->garrisonHero, focus);
+    }
+    if (!emit(e, r)) {
+        r.total = base;
+        r.contribution = 0;
+    }
+    return r;
 }
 
 int townIncome(const town& site, int base)
 {
-    if (!handles(onTownIncome))
-        return base;
-    TownIncome e = { hall(site), site.HasBuilding(HOLY_GRAIL_ID, true),
-        workersIncome(site), estates(site.playerOwner), base };
-    TownIncomeResult r = { 0, 100 };
-    if (!emit(e, r))
-        return base;
-    return int((__int64(base) + r.extra) * r.percent / 100);
+    return calculateIncome(site, base, -1).total;
 }
 
-void economyHint(const hero* who, int skill)
+int estatesBonus(const hero& who)
 {
-    if (skill != eSecSkillEstates || who->playerOwner < 0 || !handles(onEconomyHint))
-        return;
-    const playerData& p = gpGame->player[who->playerOwner];
-    EconomyHint e = { who->SSLevel[skill], specializes(who) };
+    if (!townEstates() || unsigned(who.playerOwner) >= kNumPlayers)
+        return 0;
+    const playerData& p = gpGame->player[who.playerOwner];
+    __int64 total = 0;
     for (int i = 0; i < p.numTowns; ++i) {
         const town& site = *gpGame->GetTown(p.towns[i]);
-        e.income += (500 << (hall(site) - 1)) + workersIncome(site);
-        if (site.HasBuilding(HOLY_GRAIL_ID, true))
-            e.income += 5000;
+        total += calculateIncome(site, site.baseGoldIncome(), who.id).contribution;
     }
-    EconomyHintResult r = {0};
-    if (emit(e, r) && strlen(gText) + strlen(r.details) < sizeof(gText))
-        strcat(gText, r.details);
+    return total > INT_MAX ? INT_MAX : int(total);
 }
 
-static armyGroup& workforce(town& site)
+static bool readWorkers(WorkerArmy& army, int id, const armyGroup& group, int owner)
 {
-    if (!site.get_army().HasCreatures() && site.occupyingHero >= 0)
-        return gpGame->GetHero(site.occupyingHero)->heroArmy;
-    return site.get_army();
-}
-
-bool hireWorkers(town& site, int slot, bool confirm)
-{
-    if (slot < 0 || slot >= armyGroup::ARMY_GROUP_SLOT_COUNT || !handles(onWorkers))
+    if (id >= 0 && (id >= kNumHeroes || gpGame->GetHero(THeroID(id))->playerOwner != owner))
         return false;
-    armyGroup& group = workforce(site);
-    TCreatureType type = group.armies[slot];
-    if (!unitAvailable(type) || group.numTroops[slot] <= 0)
+    army.hero = id;
+    if (!snapshotArmy(army.slots, group))
         return false;
-    const TCreatureTypeTraits& t = akCreatureTypeTraits[type];
-    Workers e = { type, t.baseFightValue, group.numTroops[slot], workersIncome(site) };
-    WorkersResult r = {0};
-    if (!emit(e, r) || !r.gold || r.gold > 1000000 - e.current)
-        return false;
-    if (confirm) {
-        std::string prompt = r.prompt;
-        number(prompt, "@current@", e.current);
-        number(prompt, "@num@", e.count);
-        number(prompt, "@gold@", r.gold);
-        replace(prompt, "@mon@", e.count == 1 ? t.m_name : t.m_plural_name);
-        NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
-                     type, GOLD, r.gold, -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return false;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const int unit = army.slots[i].unit;
+        if (unit < 0)
+            continue;
+        const TCreatureTypeTraits& type = akCreatureTypeTraits[unit];
+        army.fight[i] = type.baseFightValue;
+        strncpy(army.names[i], type.m_plural_name, sizeof(army.names[i]) - 1);
     }
-    group.Dismiss(slot);
-    store(Peons, site.id, e.current + r.gold);
     return true;
 }
 
-bool workers(town& site, bool popup)
+static bool workforce(town& site, Workforce& e)
 {
-    if (!handles(onWorkers) || site.playerOwner != giCurPlayer)
+    e.town = site.id;
+    e.owner = site.playerOwner;
+    e.current = workersIncome(site);
+    if (!readWorkers(e.defenders, site.garrisonHero, site.defenders(), e.owner))
         return false;
-    armyGroup& group = workforce(site);
-    if (popup || !group.HasCreatures()) {
-        std::string text = workerEmpty();
-        number(text, "@gold@", workersIncome(site));
-        NormalDialog(text.c_str(), popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
-                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    e.visitor.hero = -1;
+    const int guest = site.occupyingHero;
+    if (unsigned(guest) < kNumHeroes) {
+        const hero& who = *gpGame->GetHero(THeroID(guest));
+        if (who.playerOwner == e.owner && !readWorkers(e.visitor, guest, who.heroArmy, e.owner))
+            return false;
+    }
+    return true;
+}
+
+// The original checkbox numbers identify slots, including gaps. Snapshot
+// both armies again to bind the order to the same hero, stack generations,
+// ranks, and banners. Nothing is dismissed if any part has changed.
+static bool employ(const Listener& listener, const MemoryActor& actor, const Workforce& e,
+                   const WorkforceResult& r, const BoxResult& marked)
+{
+    if (!actor.current() || !activeListener(listener) || giCurPlayer != e.owner)
+        return false;
+    town& live = gpGame->townPool[e.town];
+    Workforce now = {0};
+    if (!workforce(live, now) || now.current != e.current ||
+        memcmp(&now.defenders, &e.defenders, sizeof(now.defenders)) ||
+        memcmp(&now.visitor, &e.visitor, sizeof(now.visitor)))
+        return false;
+    const bool visitor = r.source == WorkerSourceVisitor;
+    const WorkerArmy& army = visitor ? e.visitor : e.defenders;
+    bool selected = false, stays = false;
+    int total = e.current;
+    int slot;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (!marked.marks[slot]) {
+            if (army.slots[slot].count > 0)
+                stays = true;
+            continue;
+        }
+        const WorkOffer& offer = r.offers[slot];
+        if (!offer.label[0] || army.slots[slot].count <= 0 || offer.wage > INT_MAX - total)
+            return false;
+        selected = true;
+        total += offer.wage;
+    }
+    if (!selected)
+        return false;
+    if (!stays && army.hero >= 0) {
+        const char* text = findModText("es.785.keepTroops");
+        NormalDialog(text ? text : "A hero must keep at least one stack.", NORMAL_DIALOG_DEFAULT);
         return false;
     }
-    // Process the original group only. Emptying the garrison must not start
-    // disbanding the visiting hero's army in the same click.
-    bool changed = false;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT && group.HasCreatures(); ++slot)
-        if (hireWorkers(site, slot, true))
-            changed = true;
-    return changed;
+    PendingMemory pending;
+    if (!prepareMemory(listener, actor, e.memory, r.memory, pending, int(!e.current && total)))
+        return false;
+    armyGroup& group = visitor ? gpGame->GetHero(THeroID(army.hero))->heroArmy : live.defenders();
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
+        if (marked.marks[slot])
+            removeStack(group, slot);
+    store(Peons, e.town, total);
+    commitMemory(pending);
+    return true;
+}
+
+bool workers(town& site)
+{
+    Listener listener;
+    if (site.playerOwner != giCurPlayer || !firstListener(onWorkforce, listener))
+        return false;
+    const MemoryActor actor = MemoryActor::forTown(site.id, site.playerOwner);
+    Workforce e = {0};
+    if (!actor.current() || &site != &gpGame->townPool[site.id] || !workforce(site, e))
+        return false;
+    do {
+        WorkforceResult r = {0};
+        if (!readMemory(listener, actor, e.memory) || !emitOne(listener, e, r) || r.source == WorkerSourcePass)
+            continue;
+        if (r.source == WorkerSourceEmpty) {
+            if (r.title[0])
+                NormalDialog(r.title, NORMAL_DIALOG_DEFAULT);
+            return false;
+        }
+        const bool visitor = r.source == WorkerSourceVisitor;
+        if (visitor && (e.visitor.hero < 0 || site.defenders().HasCreatures())) {
+            rejectRequest(listener, "a visitor may supply workers only in a town without defenders");
+            continue;
+        }
+        Box box;
+        beginBox(box, BoxCheck, r.title);
+        box.count = armyGroup::ARMY_GROUP_SLOT_COUNT;
+        for (int i = 0; i < box.count; ++i)
+            strcpy(box.rows[i], r.offers[i].label);
+        BoxResult marked;
+        if (showBox(box, marked) <= 0)
+            return false;
+        return employ(listener, actor, e, r, marked);
+    } while (nextListener(listener));
+    return false;
 }
 
 void treasury(town& site, int newOwner, bool visible)
 {
-    int former = site.playerOwner;
-    if (!handles(onTreasury) || former < 0 || newOwner < 0 ||
-        gpGame->OnSameTeam(former, newOwner))
+    const int former = site.playerOwner;
+    if (newOwner == former)
         return;
-    playerData& source = gpGame->player[former];
-    playerData& target = gpGame->player[newOwner];
-    Treasury e = { hall(site), 0, gpGame->IsHuman(newOwner), gpGame->sSetup.difficulty };
-    int i;
-    for (i = 0; i < source.numTowns; ++i)
-        e.total += hall(*gpGame->GetTown(source.towns[i]));
-    if (e.total < e.shares)
+    const bool gift = handover();
+    const int givers = read(GivenTown, site.id);
+    // Keep every giver through a series of handovers. Their protection
+    // expires on the next real capture, even without the treasury rule.
+    if (!gift && givers)
+        store(GivenTown, site.id, 0);
+    Listener listener;
+    if (!firstListener(onTownClaim, listener))
         return;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        e.assets[i] = source.resources[i];
-    e.assets[7] = read(Mithril, former);
-    TreasuryResult r = {{0}};
-    if (!emit(e, r))
+    const MemoryActor actor = MemoryActor::forTown(site.id, former, true);
+    if (!actor.current() || &site != &gpGame->townPool[site.id])
         return;
-    for (i = 0; i < 8; ++i) {
-        int held = i < NUM_RESOURCES ? target.resources[i] : read(Mithril, newOwner);
-        if (r.take[i] > e.assets[i] || held > INT_MAX - r.take[i])
+    TownClaim e = {0};
+    e.town = site.id;
+    strncpy(e.name, site.cName.c_str(), sizeof(e.name) - 1);
+    e.hall = hall(site);
+    e.former.player = e.incoming.player = -1;
+    e.difficulty = gpGame->sSetup.difficulty;
+    e.visible = visible;
+    e.gift = gift;
+    if (former >= 0) {
+        if (!snapshotWallet(e.former, former))
             return;
+        e.tyrant = read(TyrantPlayer, 0) == former + 1;
+        const playerData& source = gpGame->player[former];
+        for (int i = 0; i < source.numTowns; ++i) {
+            const int id = source.towns[i];
+            if (unsigned(id) >= gpGame->townPool.size() || gpGame->townPool[id].playerOwner != former)
+                return;
+            ++e.halls[hall(gpGame->townPool[id]) - 1];
+        }
     }
-    std::string line = r.message;
-    replace(line, "@town@", site.cName.c_str());
-    bool any = false;
-    for (i = 0; i < 8; ++i) {
-        if (!r.take[i])
+    if (newOwner >= 0) {
+        if (!snapshotWallet(e.incoming, newOwner))
+            return;
+        e.recapture = (givers & (1 << newOwner)) != 0;
+        e.human = gpGame->IsHuman(newOwner);
+        e.allied = former >= 0 && gpGame->OnSameTeam(former, newOwner);
+    }
+    do {
+        TownClaimResult r = {{0}};
+        if (!readMemory(listener, actor, e.memory) || !emitOne(listener, e, r) || !r.transfer.enabled)
             continue;
-        any = true;
-        if (i < NUM_RESOURCES) {
-            source.resources[i] -= r.take[i];
-            target.resources[i] += r.take[i];
-        } else {
-            store(Mithril, former, e.assets[i] - r.take[i]);
-            store(Mithril, newOwner, read(Mithril, newOwner) + r.take[i]);
+        ResourceDelta debit = {0}, credit = {0};
+        if (e.gift || e.tyrant || e.allied || e.recapture || r.transfer.to != newOwner ||
+            !canTransfer(e.former, e.incoming, r.transfer.amount, debit, credit)) {
+            rejectRequest(listener, "spoils must move available stock from the defeated owner to the conqueror");
+            continue;
         }
-        if (visible && e.human) {
-            char text[128];
-            sprintf(text, "\n%.80s +%d", i < NUM_RESOURCES ? gResourceNames[i] : "Mithril", r.take[i]);
-            line += text;
+        PendingMemory pending;
+        const int rows = walletRows(e.former, debit) + walletRows(e.incoming, credit);
+        if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
+            continue;
+        applyChange(e.former, debit);
+        applyChange(e.incoming, credit);
+        commitMemory(pending);
+        if (visible && e.human && r.message[0]) {
+            std::vector<type_dialog_resource> pictures;
+            for (int j = 0; j <= NUM_RESOURCES; ++j)
+                if (r.transfer.amount[j])
+                    addPicture(pictures, j, r.transfer.amount[j]);
+            if (!pictures.empty())
+                showPictures(r.message, pictures, false, EightPictures);
         }
-    }
-    if (visible && any && e.human)
-        NormalDialog(line.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return;
+    } while (nextListener(listener));
 }
 
 int mineLife(int width, bool underground)
 {
     MineReserve e = { width, underground };
     MineReserveResult r = {0};
-    if (!emit(e, r) || !r.minimum || r.maximum < r.minimum)
+    if (!emit(e, r) || r.minimum <= 0 || r.maximum < r.minimum)
         return 0;
-    return Random(r.minimum, r.maximum);
+    // VRy1:Ry1 adds an inclusive draw starting from zero (755, line 21).
+    return r.minimum + Random(0, r.maximum - r.minimum);
 }
 
 void initMines()
 {
-    if (!handles(onMineReserve))
+    if (!handles(onMineReserve) || gpGame->minePool.empty())
         return;
-    for (int i = 0; i < gpGame->minePool.size(); ++i)
-        if (gpGame->minePool[i].type != mine::MINE_TYPE_LIGHTHOUSE)
-            store(MineDays, i, mineLife(MAP_WIDTH, gpGame->GetNumMapLevels() > 1));
+    type_point at(-1, 0, 0);
+    for (int i = nextMine(at); i >= 0; i = nextMine(at))
+        store(MineDays, i, mineLife(MAP_WIDTH, gpGame->GetNumMapLevels() > 1));
+}
+
+// A sign takes the entrance of a mine that has run dry.
+//
+//     . M M .        . M M .
+//     . M M .   ->   . M M .
+//     . . M @        . . S @       @ hero, S sign, can no longer be entered
+static void closeMine(mine& source, const type_point& at)
+{
+    gpAdvManager->showPlace(at, 500);
+    source.playerOwner = -1;
+    NewmapCell* cell = gpGame->get_cell(at);
+    Uncovered bare(cell);
+    if (hasTemplate(SIGN, 0))
+        gpGame->InsertObject(at.x, at.y, at.z, SIGN, 0, 0);
+    // UN:I uses a sign for the drawing and OBJ_BLANK_1 for the object.
+    // TR:E1 P0 clears the entrance and sets the blocked bit.
+    cell->type = TAdventureObjectType(1);
+    cell->objectIndex = 0;
+    cell->is_trigger = false;
+    cell->IsBlocked = true;
+    cell->Passable = false;
 }
 
 bool depleted(int index)
@@ -358,37 +564,39 @@ bool depleted(int index)
 
 void drainMines()
 {
-    if (!handles(onMineReserve))
+    if (!handles(onMineReserve) || gpGame->minePool.empty())
         return;
-    for (int i = 0; i < gpGame->minePool.size(); ++i) {
+    type_point at(-1, 0, 0);
+    for (int i = nextMine(at); i >= 0; i = nextMine(at)) {
         mine& source = gpGame->minePool[i];
-        if (source.playerOwner < 0 || source.type == mine::MINE_TYPE_LIGHTHOUSE)
+        if (source.playerOwner < 0)
             continue;
         int left = read(MineDays, i);
         if (left > 1) {
             store(MineDays, i, left - 1);
         } else if (left == 1) {
             store(MineDays, i, -1);
-            source.playerOwner = -1;
-            source.m_guards.Initialize();
-            NewmapCell* cell = gpGame->worldMap.cell(source.mapX, source.mapY, source.mapZ);
-            if (cell && cell->type == MINE)
-                cell->Passable = false;
+            closeMine(source, at);
         }
     }
 }
 
-void mineHint(int index)
+// Anybody may read the reserve of a mine that has an owner. It takes the
+// place of the usual description.
+bool mineHint(int index)
 {
     if (!handles(onMineInfo) || index < 0 || index >= gpGame->minePool.size())
-        return;
+        return false;
     const mine& source = gpGame->minePool[index];
     MineInfo e = { source.type, read(MineDays, index) };
-    if (!e.remaining || (source.playerOwner < 0 && e.remaining > 0) ||
-        source.type < 0 || source.type >= NUM_RESOURCES)
-        return;
+    if (unsigned(source.playerOwner) >= kNumPlayers || source.type < 0 || source.type >= NUM_RESOURCES)
+        return false;
     MineInfoResult r = {0};
-    if (emit(e, r) && strlen(gText) + strlen(r.details) < sizeof(gText))
-        strcat(gText, r.details);
+    if (!emit(e, r))
+        return false;
+    r.amount = mineYield(index,e.resource,r.amount);
+    std::string text = std::string(gMineDescriptions[source.type]) + "\n    " + gOwnedByColor[source.playerOwner];
+    NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1, source.type, r.amount, -1, 0, -1, 0, -1, 0);
+    return true;
 }
 }

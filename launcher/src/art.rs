@@ -84,7 +84,7 @@ pub fn emblem(p: &Painter, rect: Rect, preset: Preset) {
     let (x, y) = match preset {
         Preset::Vanilla => (0.0, 0.0),
         Preset::WoG => (0.5, 0.0),
-        Preset::Era => (0.0, 0.5),
+        Preset::Era | Preset::Released => (0.0, 0.5),
         Preset::AdvancedClasses => (0.5, 0.5),
     };
     let uv = Rect::from_min_size(egui::pos2(x, y), vec2(0.5, 0.5)).shrink(0.001);
@@ -143,7 +143,7 @@ fn palette(preset: Preset) -> Palette {
     let [sky, horizon, light, ridge, rock, shadow] = match preset {
         Preset::Vanilla => [0x385b79, 0xffc674, 0xffedb5, 0x997873, 0x38535a, 0x152d34],
         Preset::WoG => [0x2d233b, 0xe34925, 0xffb345, 0x792938, 0x4f2635, 0x261d2b],
-        Preset::Era => [0x102e52, 0x54d8c8, 0xb5fff1, 0x348b98, 0x21536a, 0x10283e],
+        Preset::Era | Preset::Released => [0x102e52, 0x54d8c8, 0xb5fff1, 0x348b98, 0x21536a, 0x10283e],
         Preset::AdvancedClasses => [0x29214d, 0xb982ba, 0xffd0d2, 0x6a5895, 0x373a62, 0x1b1b38],
     }
     .map(rgb);
@@ -428,7 +428,7 @@ pub fn vista(painter: &Painter, frame: Rect, preset: Preset) {
     let (x, y, radius) = match preset {
         Preset::Vanilla => (72.0, 58.0, 24.0),
         Preset::WoG => (61.0, 46.0, 15.0),
-        Preset::Era => (120.0, 47.0, 20.0),
+        Preset::Era | Preset::Released => (120.0, 47.0, 20.0),
         Preset::AdvancedClasses => (176.0, 42.0, 20.0),
     };
     s.sky(x, y, radius);
@@ -437,7 +437,7 @@ pub fn vista(painter: &Painter, frame: Rect, preset: Preset) {
     match preset {
         Preset::Vanilla => s.citadel(),
         Preset::WoG => s.volcano(),
-        Preset::Era => s.spire(),
+        Preset::Era | Preset::Released => s.spire(),
         Preset::AdvancedClasses => s.standards(),
     }
     s.forest();

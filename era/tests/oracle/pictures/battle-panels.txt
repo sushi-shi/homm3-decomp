@@ -1,0 +1,59 @@
+# The windows about creatures, the panel beside the battlefield, the health bars and the keys of a battle,
+# of Interface_EnhancedCreatureInformation.era and ERA_SystemOptionsExtension.era.
+map towns
+released
+pictures windows
+
+# The stacks defend, so that the other side wounds them.
+case the bars of wounded stacks
+setup erm HE0:C0/0/13/30 C0/1/44/12 C0/2/11/60 C0/3/25/3
+inbattle key:D key:D key:D key:D key:D key:D key:D key:D key:D key:D
+battle 44 20 28 30 3 40
+
+# Ogre Magi, Master Genies and Faerie Dragons cast on each other.
+case the spells on the stacks of a battle
+setup erm HE0:C0/0/91/20 C0/1/37/15 C0/2/134/4 C0/3/13/10
+inbattle key:D key:D key:D key:D key:D key:D key:D key:D 1+right 69+right 103+right 171+right 15+right 83+right 117+right 185+right
+battle 91 30 37 20 134 5 100 50
+
+# The box for its spell stays where the bug fixes of ERA have moved it.
+case a Faerie Dragon in battle
+setup erm HE0:C0/0/134/5 C0/1/-1/0 C0/2/-1/0
+inbattle 86+right 86
+battle 13 3
+
+case the experience of stacks in battle
+setup erm HE0:C0/0/13/10 C0/1/12/30 C0/2/150/5
+setup erm EX0/0:E1000000
+setup erm EX0/1:E8000
+inbattle 35+right 86+right 137+right 49+right 151+right
+battle 13 5 118 1
+
+case a Commander in battle
+setup erm CO0:X0/60000
+inbattle 88+right 88
+battle 13 5
+
+# Click the centers of Orrin's first two portraits. The selection outlines
+# (68, 69) stay hidden until a stack is selected. Inspect both quick views,
+# then select the first stack and click again for its full window.
+case inspect two experienced stacks on the hero screen
+setup erm HE0:C0/0/13/10 C0/1/150/5
+setup erm EX0/0:E1000000
+setup erm EX0/1:E8000
+inown 108,524+right 174,524+right 108,524 108,524
+heroscreen 0
+
+case Q ends a battle
+inbattle key:D key:Q
+battle 13 8
+
+case Q and no
+inbattle key:Q
+answer no
+battle 0 20 2 12
+
+case A fights without spells
+setup erm HE0:M0/1 M1/1 M2/1 M3/1 M4/1 M5/1 M6/1 M7/1 M8/1 M9/1 F1/1/40/20
+inbattle key:A
+battle 13 4 100 20

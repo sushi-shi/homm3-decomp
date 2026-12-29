@@ -1,0 +1,10 @@
+# A rotating object's second picture, a multi-unit dwelling and a
+# single-unit dwelling. Open details through both the image and the name.
+map towns
+released
+pictures windows
+
+case map start
+inown
+inown key:6
+inwindow wait:2600 85,510+right key:5 170,125+right 85,235+right key:6 170,125+right key:9 170,180+right 747,566

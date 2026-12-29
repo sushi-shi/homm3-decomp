@@ -1,0 +1,22 @@
+{
+    "RMG.objectGeneration.16.0": {
+        "text": {
+            "visit": "Challenge the sentries?",
+            "victory": "Defeated %s. The sentries left %s.",
+            "plundered": "The sentries have already fled."
+        },
+        "states.0": {
+            "chance": 100,
+            "customDef": "AVXbnk20.def",
+            "resources.7": 13,
+            "experience": 95,
+            "spellPoints": 17,
+            "luck": 2,
+            "morale": -1,
+            "revealRadius": 6,
+            "artifactIds": [6, 8],
+            "skills.primary": [2, 1, 0, 3],
+            "spells": [{"id": 15}, {"id": 15}, {"id": 17}, {"id": 16}]
+        }
+    }
+}

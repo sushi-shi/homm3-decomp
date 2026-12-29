@@ -1,22 +1,21 @@
 --!strict
 --@setting 0
--- Optional 2.306 view example. 0 original troop estimate, 1 exact original
--- count, 2 exact mixed roster. Map hints stay fuzzy.
+--@option ?
+-- "implement new options.erm". 0 the usual window with an estimate,
+-- 1 with the number, 2 the mixed army with numbers.
 local api = require("./api")
 local f = require("./framework")
+local mix = require("./mix_api")
 
 local function view(e:api.MixView,r:api.MixViewResult,setting:number)
-    if e.hint or r.hide then return end
+    -- The copy in the Difficulty Mod has options of its own.
+    if e.hint or r.hide or e.rules.chosen then return end
     r.exact,r.single=setting~=0,setting~=2
     if r.single then
-        local count=math.clamp(e.count*e.scale//100,1,2147483647)
+        local count=e.count*mix.settings(e.rules).scale//100
         r.text=(if r.exact then tostring(count) else f.fuzzy(count,"words")).." "..e.name
     else
-        local lines={"{"..e.name.."}",""}
-        for i=0,6 do
-            if e.counts[i]>0 then table.insert(lines,tostring(e.counts[i]).." "..e.names[i]) end
-        end
-        r.text=table.concat(lines,"\n")
+        r.text=mix.roster(e,true)
     end
 end
 

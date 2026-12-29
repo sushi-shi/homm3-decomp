@@ -12,5 +12,8 @@ void startSpecialties(combatManager& battle);
 void endSpecialties();
 void automaticSpell(combatManager& battle, int side);
 int castInterval(const hero* h);
+bool freeSpell(int spell);
+const char* specialtyNote(const hero* h);
+bool showSpecialty(const combatManager& battle, int side);
 }
 #endif

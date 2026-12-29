@@ -13,11 +13,15 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "misc.h"
+#include "font.h"
 #include "era.h"
 #include "era_research.h"
 #include "era_creatures.h"
 #include "era_sites.h"
 #include "era_calendar.h"
+#include "era_input.h"
+#include "era_actor.h"
+#include "era_dialog.h"
 #include "sskilltraits.h"
 #include "spelldefs.h"
 #include "army.h"
@@ -25,29 +29,38 @@
 #include "combatwindow.h"
 #include "path.h"
 #include "advmgr.h"
+#include "mousemgr.h"
 #include "era_bank.h"
+#include "era_creature_bank.h"
+#include "era_bank_rewards.h"
+#include "creature_bank.h"
+#include <bitset>
 #include "bridge.h"
 #include "state.h"
 
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
+#include <memory>
 
 namespace Era {
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
-enum Schedule { Current, Subject, Next, Predicted, PlayerLastWeek };
-static WeekEffectResult s_effect;
+// "Seer" is the hero whose prediction the End Turn button repeats, with the
+// week that hero has seen: hero + 1, kind << 8, subject << 12.
+enum Schedule { Current, Subject, Next, Predicted, PlayerLastWeek, Seer = PlayerLastWeek + 8 };
+static CalendarResult s_effect;
 static int s_kind, s_subject;
 
 bool weekBonus(int unit)
 {
-    return (s_kind!=0 && s_kind!=2 && s_subject==unit) || (s_kind==4 && unit==eCreatureFamiliar);
+    return s_kind!=CalendarKindOrdinary && s_kind!=CalendarKindResource && unit>=0 &&
+           (s_subject==unit || s_effect.companion==unit);
 }
 
 bool weekly()
 {
-    return handles(onForecast) && handles(onWeekEffect);
+    return handles(onCalendarPlan) && handles(onCalendar);
 }
 
 static bool grail()
@@ -60,68 +73,82 @@ static bool grail()
     return false;
 }
 
-// Choose uniformly within each level of the original selection: living
-// player, qualifying hero, then distinct eligible units in that hero's army.
-static int playerUnit(int ceiling)
+static bool validWeek(int kind, int subject)
 {
-    int result = -1, players = 0;
-    for (int p = 0; p < kNumPlayers; ++p) {
-        if (gpGame->playerDead[p])
+    if (kind==CalendarKindResource)
+        return unsigned(subject)<NUM_RESOURCES;
+    return kind>CalendarKindOrdinary && kind<=CalendarKindInferno && unitAvailable(subject);
+}
+
+// The roster preserves hero and stack indices. A draw never grants
+// access to the live hero or army.
+static void candidates(CalendarPlan& e)
+{
+    for (int id=0; id<kNumCreatureAndSiegeWeaponTypes; ++id) {
+        if (!unitAvailable(id)) {
+            e.values[id]=-1;
             continue;
-        int choice = -1, count = 0;
-        for (int h = 0; h < kNumHeroes; ++h) {
-            hero* who = gpGame->GetHero(THeroID(h));
-            if (who->id != h || who->playerOwner != p)
-                continue;
-            const armyGroup& group = who->heroArmy;
-            int units[7], n = 0;
-            for (int i = 0; i < 7; ++i) {
-                int unit = group.armies[i];
-                if (!unitAvailable(unit) || group.numTroops[i] <= 0 ||
-                    akCreatureTypeTraits[unit].baseFightValue > ceiling)
-                    continue;
-                int j = 0;
-                while (j < n && units[j] != unit)
-                    ++j;
-                if (j == n)
-                    units[n++] = unit;
-            }
-            if (n && Random(1,++count) == 1)
-                choice = units[Random(0,n-1)];
         }
-        if (count && Random(1,++players) == 1)
-            result = choice;
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[id];
+        e.values[id]=t.baseFightValue;
+        e.levels[id]=t.level;
+        e.wandering[id]=t.wanderingHigh;
+        e.ordinary[id]=ordinaryUnit(id);
     }
-    return result;
-}
-
-// WoG 20 uses the Blood Dragon's fight value for both the random
-// fallback and placement. Keep its ERA 2.306 threshold when running the
-// scripts with only the original creature tables.
-static int bloodDragonValue()
-{
-    return unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : 12000;
-}
-
-static void forecast()
-{
-    int ceiling = akCreatureTypeTraits[eCreatureAzureDragon].baseFightValue;
-    int limit = bloodDragonValue();
-    Forecast e = {s_kind,s_subject,grail(),roll16(),-1};
-    if (s_kind == 2 && !e.grail)
-        e.playerUnit = playerUnit(ceiling);
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-        const TCreatureTypeTraits& t = akCreatureTypeTraits[i];
-        if (!unitAvailable(i) || t.level < 0 || t.level > 6 || (i >= 174 && i <= 191))
+    memset(e.owners,-1,sizeof(e.owners));
+    memset(e.troops,-1,sizeof(e.troops));
+    e.grail=grail();
+    for (int p=0; p<kNumPlayers; ++p)
+        e.alive[p]=!gpGame->playerDead[p];
+    for (int h=0; h<kNumHeroes; ++h) {
+        const hero& who=*gpGame->GetHero(THeroID(h));
+        if (who.id!=h || unsigned(who.playerOwner)>=kNumPlayers)
             continue;
-        e.eligible[i] = t.baseFightValue <= ceiling;
-        e.fallback[i] = t.baseFightValue < limit;
+        e.owners[h]=who.playerOwner;
+        const armyGroup& group=who.heroArmy;
+        for (int slot=0; slot<armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
+            if (unitAvailable(group.armies[slot]) && group.numTroops[slot]>0)
+                e.troops[h*armyGroup::ARMY_GROUP_SLOT_COUNT+slot]=group.armies[slot];
     }
-    ForecastResult r = {0,-1};
-    if (emit(e,r)) {
+}
+
+// One accepted decision per draw. Refresh can keep the existing subject
+// without advancing the random stream.
+static int forecast(CalendarDrawNames phase,int current=CalendarKindOrdinary,int subject=-1,
+                    int previous=CalendarKindOrdinary,int preceding=-1)
+{
+    Listener listener;
+    if (!firstListener(onCalendarPlan,listener))
+        return -1;
+    std::auto_ptr<CalendarPlan> snapshot(new CalendarPlan);
+    CalendarPlan& e=*snapshot;
+    memset(&e,0,sizeof(e));
+    e.phase=phase;
+    e.current=current;
+    e.subject=subject;
+    e.previous=previous;
+    e.preceding=preceding;
+    e.pending=phase==CalendarDrawRefresh ? read(WeekSchedule,Next) : CalendarKindOrdinary;
+    candidates(e);
+    do {
+        CalendarPlanResult r={0};
+        if (!emitOne(listener,e,r) || !activeListener(listener) || r.decision==CalendarDecisionPass)
+            continue;
+        if (r.decision==CalendarDecisionKeep) {
+            if (phase==CalendarDrawRefresh && validWeek(e.pending,read(WeekSchedule,Predicted)))
+                return read(WeekSchedule,Predicted);
+            rejectRequest(listener,"only a refresh can keep a valid saved forecast");
+            continue;
+        }
+        if (!validWeek(r.kind,r.subtype)) {
+            rejectRequest(listener,"the selected subject is unavailable for this draw");
+            continue;
+        }
         store(WeekSchedule,Next,r.kind);
         store(WeekSchedule,Predicted,r.subtype);
-    }
+        return r.subtype;
+    } while (nextListener(listener));
+    return -1;
 }
 
 static void bonus(int id, int sign)
@@ -138,23 +165,49 @@ static void bonus(int id, int sign)
     t.growthRate += sign*s_effect.extra[6];
 }
 
-void clearWeek()
+void liftWeek(bool lift)
 {
-    if (s_kind && s_kind != 2)
-        bonus(s_subject,-1);
-    if (s_kind == 4)
-        bonus(eCreatureFamiliar,-1);
-    memset(&s_effect,0,sizeof(s_effect));
-    s_kind = 0;
-    s_subject = -1;
+    const int sign = lift ? -1 : 1;
+    if (s_kind!=CalendarKindOrdinary && s_kind!=CalendarKindResource) {
+        bonus(s_subject,sign);
+        if (s_effect.companion>=0)
+            bonus(s_effect.companion,sign);
+    }
 }
 
-static bool describe(int kind, int subject, int week, WeekEffectResult& result)
+int weekGrowth(int unit)
 {
-    if (kind < 1 || kind > 4 || (kind == 2 ? unsigned(subject) >= NUM_RESOURCES : !unitAvailable(subject)))
+    return weekBonus(unit) ? s_effect.extra[6] : 0;
+}
+
+void clearWeek()
+{
+    liftWeek(true);
+    memset(&s_effect,0,sizeof(s_effect));
+    s_effect.companion=-1;
+    s_kind=CalendarKindOrdinary;
+    s_subject=-1;
+}
+
+static bool canBoost(int unit,const CalendarResult& r)
+{
+    if (!unitAvailable(unit))
         return false;
-    WeekEffect e = {kind,subject,MAP_WIDTH,week};
-    if (kind != 2) {
+    const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
+    const int stats[]={t.attackSkill,t.defenseSkill,t.damageLowBound,t.damageHighBound,t.hitPoints,t.speed,t.growthRate};
+    for (int i=0; i<7; ++i)
+        if (stats[i]>INT_MAX-r.extra[i])
+            return false;
+    return true;
+}
+
+static bool describe(int kind, int subject, int elapsed, CalendarResult& result)
+{
+    if (!validWeek(kind,subject))
+        return false;
+    Calendar e = {kind,subject,MAP_WIDTH,elapsed};
+    e.phase=CalendarPhaseDescribe;
+    if (kind != CalendarKindResource) {
         const TCreatureTypeTraits& t = akCreatureTypeTraits[subject];
         e.stats[0] = t.attackSkill;
         e.stats[1] = t.defenseSkill;
@@ -163,56 +216,80 @@ static bool describe(int kind, int subject, int week, WeekEffectResult& result)
         e.stats[4] = t.hitPoints;
         e.stats[5] = t.speed;
         e.stats[6] = t.growthRate;
-        e.danger = t.baseFightValue >= bloodDragonValue();
+        e.value = t.baseFightValue;
+        e.dragon = unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : -1;
         const TArtifactTraits& banner = akArtifactTraits[eArtifactWarlordsBanner];
         e.banner = banner.m_name && !banner.m_disabled;
+        strncpy(e.single,GetArmyName(TCreatureType(subject),1),sizeof(e.single)-1);
+        strncpy(e.plural,GetArmyName(TCreatureType(subject),2),sizeof(e.plural)-1);
+        strncpy(e.familiars,GetArmyName(eCreatureFamiliar,2),sizeof(e.familiars)-1);
     }
-    return emit(e,result);
+    CalendarResult r={{0}};
+    r.companion=-1;
+    if (!emit(e,r))
+        return false;
+    if ((r.placements && (!r.minimum || r.maximum<r.minimum || r.ceiling<r.hostility)) ||
+        (kind==CalendarKindResource && (r.companion>=0 || r.wandering || r.refugees || r.bannerOdds)) ||
+        (kind!=CalendarKindResource && (r.production || !canBoost(subject,r) || (r.bannerOdds && !e.banner) ||
+         (r.companion>=0 && (r.companion==subject || !canBoost(r.companion,r)))))) {
+        report("Invalid weekly benefits or placement bounds.");
+        return false;
+    }
+    result=r;
+    return true;
 }
 
-static void applyWeek(int week)
+static void applyWeek(int elapsed)
 {
     int kind = read(WeekSchedule,Current), subject = read(WeekSchedule,Subject);
-    if (!describe(kind,subject,week,s_effect))
+    if (!describe(kind,subject,elapsed,s_effect))
         return;
     s_kind = kind;
     s_subject = subject;
-    if (s_kind != 2)
-        bonus(subject,1);
-    if (s_kind == 4)
-        bonus(eCreatureFamiliar,1);
+    liftWeek(false);
 }
 
 void startCalendar()
 {
     clearWeek();
-    if (weekly())
-        forecast();
+    if (weekly() && !read(WeekSchedule,Next))
+        forecast(CalendarDrawSchedule);
+}
+
+static bool refreshForecast()
+{
+    return forecast(CalendarDrawRefresh,read(WeekSchedule,Current),read(WeekSchedule,Subject))>=0;
 }
 
 void loadWeek()
 {
     clearWeek();
-    if (weekly()) {
-        applyWeek((gpGame->get_current_turn()-1)/7+1);
-        if (!read(WeekSchedule,Next))
-            forecast();
-    }
+    if (weekly())
+        applyWeek((gpGame->get_current_turn()-1)/7);
 }
 
+static void populateWeek();
+
+// Runs before the engine counts the new week, lets towns grow and visits every
+// object of the map, so the placed monsters grow once on their first day.
 int advanceWeek()
 {
     if (!weekly())
         return -1;
-    if (!read(WeekSchedule,Next) || grail() != (read(WeekSchedule,Next) == 4))
-        forecast();
     clearWeek();
-    store(WeekSchedule,Current,read(WeekSchedule,Next));
-    store(WeekSchedule,Subject,read(WeekSchedule,Predicted));
-    // PerWeek resets the day before it increments the week.
-    applyWeek((gpGame->get_current_turn()-1)/7+2);
-    forecast();
-    return s_kind && s_kind != 2 ? s_subject : -1;
+    if (!refreshForecast())
+        return -1;
+    const int kind = read(WeekSchedule,Next), subject = read(WeekSchedule,Predicted);
+    const int previous = read(WeekSchedule,Current), preceding = read(WeekSchedule,Subject);
+    store(WeekSchedule,Current,kind);
+    store(WeekSchedule,Subject,subject);
+    if (forecast(CalendarDrawSchedule,kind,subject,previous,preceding)<0)
+        store(WeekSchedule,Next,CalendarKindOrdinary);
+    for (int p = 0; p < kNumPlayers; ++p)
+        store(WeekSchedule,Seer+p,0);
+    applyWeek((gpGame->get_current_turn()-1)/7+1);
+    populateWeek();
+    return s_kind == CalendarKindResource ? eCreatureNone : s_subject;
 }
 
 int refugee(int fallback)
@@ -222,7 +299,10 @@ int refugee(int fallback)
 
 int production(int resource, int amount)
 {
-    return weekly() && s_effect.mines && resource == s_subject ? amount*2 : amount;
+    if (!weekly() || !s_effect.production || resource!=s_subject)
+        return amount;
+    const __int64 value=__int64(amount)*s_effect.production;
+    return value>INT_MAX ? INT_MAX : value<INT_MIN ? INT_MIN : int(value);
 }
 
 bool weekMessage(char* text)
@@ -233,29 +313,67 @@ bool weekMessage(char* text)
     return true;
 }
 
-// Advanced Classes rolls once on the human's Monday. The global new
-// day still has the last computer's view and the previous date on screen.
-// Keep the turn alongside the effect because zero is also a valid week.
-void appendMagicWeek(int player, char* text, unsigned capacity)
+static void weekPicture(int& kind, int& number)
 {
-    if (!handles(onMagicWeek) || !gpGame->IsLocalHuman(player) || gpGame->day != 1)
-        return;
-    int turn = gpGame->get_current_turn();
-    if (turn <= 1 || read(CurrentMagicWeek, 1) == turn)
-        return;
-    MagicWeek e = {SRandom(0, 46), SRandom(0, 1), read(CurrentMagicWeek, 0)};
-    MagicWeekResult r = {0};
-    if (!emit(e, r))
-        return;
-    store(CurrentMagicWeek, 0, r.week);
-    store(CurrentMagicWeek, 1, turn);
-    if (!r.text[0])
-        return;
-    unsigned length = strlen(text);
-    if (length + 3 + strlen(r.text) <= capacity)
-        sprintf(text + length, "\n\n%s", r.text);
-    else if (gpWindowManager)
-        NormalDialog(r.text, NORMAL_DIALOG_DEFAULT);
+    kind = s_kind == CalendarKindInferno ? RES_BUILDING_TT_0+eTownInferno : s_kind == CalendarKindResource ? s_subject : RES_MONSTER;
+    number = s_kind == CalendarKindInferno ? HOLY_GRAIL_ID :
+        s_kind == CalendarKindResource ? -production(s_subject,gMineCharacteristics[s_subject]) : s_subject;
+}
+
+static int s_messageHeight = 200;
+
+int messageHeight() { return s_messageHeight; }
+TallMessage::TallMessage(int height) : m_before(s_messageHeight) { s_messageHeight = height; }
+TallMessage::~TallMessage() { s_messageHeight = m_before; }
+
+// The picture stands above the text, as large as on the map or in the town.
+bool showWeek(const char* text)
+{
+    static const char* const s_piles[NUM_RESOURCES] = {
+        "AVMsawr0.def", "AVMalch0.def", "AVMORDR0.def", "AVMsulf0.def", "AVMCRGR0.def", "AVMGESW0.def", "avmgogr0.def"
+    };
+    if (!weekly() || !s_effect.report[0])
+        return false;
+    const std::string picture = s_kind == CalendarKindResource ? font::PictureText(s_piles[s_subject],0,0,"block")
+        : s_kind == CalendarKindInferno ? font::PictureText("HALLINFR.def",0,HOLY_GRAIL_ID,"block")
+        : font::PictureText("twcrport.def",0,s_subject+2,"block");
+    if (picture.empty())
+        report("The picture of the week is missing");
+    const TallMessage tall(300);
+    NormalDialog((picture+"\n\n"+text).c_str(),NORMAL_DIALOG_DEFAULT);
+    return true;
+}
+
+// A right click on End Turn repeats the week and what Mysticism predicted.
+bool weekPopup()
+{
+    if (!weekly() || !gpCurPlayer)
+        return false;
+    Calendar e = {0};
+    e.phase=CalendarPhaseNotice;
+    e.first=gpGame->get_current_turn()<=7;
+    int kind = RES_NEUTRAL_LUCK, number = -1;
+    if (!e.first) {
+        if (!s_effect.report[0])
+            return false;
+        e.kind=s_kind;
+        e.subtype=s_subject;
+        strcpy(e.report,s_effect.report);
+        weekPicture(kind,number);
+    }
+    int local = gpGame->GetLocalPlayerGamePos();
+    int seen = unsigned(local) < kNumPlayers ? read(WeekSchedule,Seer+local) : 0;
+    if (seen && unsigned((seen&255)-1)<kNumHeroes) {
+        CalendarResult next = {{0}};
+        strncpy(e.seer,gpGame->GetHero(THeroID((seen&255)-1))->name,sizeof(e.seer)-1);
+        if (describe(seen>>8&15,seen>>12,0,next))
+            strcpy(e.next,next.forecast);
+    }
+    CalendarResult r = {{0}};
+    if (!emit(e,r) || !r.text[0])
+        return false;
+    NormalDialog(r.text,NORMAL_DIALOG_POPUP,-1,-1,kind,number,-1,0,-1,0,-1,0);
+    return true;
 }
 
 static bool openGround(const NewmapCell& c)
@@ -264,10 +382,9 @@ static bool openGround(const NewmapCell& c)
 }
 
 // Wandering groups retain their original adventure object and rewards.
-// Track at most 48 object IDs, the limit of the original option.
-static int wanderSlot()
+int wanderSlot(int places)
 {
-    for (int i = 0; i < 48; ++i)
+    for (int i = 0; i < places; ++i)
         if (!read(WanderingTroops,i))
             return i;
     return -1;
@@ -278,7 +395,7 @@ static int wanderSlot()
 //    ...   ...       ...   ...
 //    .M. > ...   ->  ...   .M.
 //    ...   ...       ...   ...
-static void updateGuarded(const type_point& point)
+void updateGuarded(const type_point& point)
 {
     if (!gpAdvManager)
         return;
@@ -296,436 +413,394 @@ static void updateGuarded(const type_point& point)
         }
 }
 
-static void releaseBand(int i)
+int bandKey(int band)
+{
+    // Older saves keep other numbers below this.
+    return 1000+band*8;
+}
+
+void releaseBand(int i)
 {
     store(WanderingTroops,i,0);
-    for (int j=0; j<5; ++j)
-        store(HiredBand,i*5+j,0);
+    for (int j=0; j<8; ++j)
+        store(HiredBand,bandKey(i)+j,0);
 }
 
-static bool roster()
+static int freeSlots()
 {
-    int week = (gpGame->get_current_turn()-1)/7+1;
-    if (read(ContractsWeek,0)==week)
-        return true;
-    Contracts e = {{0}};
-    for (int u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
-        e.units[u] = unitAvailable(u) && hasTemplate(MONSTER,u);
-    ContractsResult r;
-    int i;
-    for (i=0; i<6; ++i) {
-        e.roll[i] = roll16();
-        r.offers[i] = -1;
-    }
-    if (!emit(e,r))
-        return false;
-    store(ContractsWeek,0,week);
-    for (i=0; i<6; ++i)
-        store(OfferedBand,i,r.offers[i]+1);
-    return true;
+    int count = 0;
+    for (int i = 0; i < KnownWanderers; ++i)
+        count += !read(WanderingTroops,i);
+    return count;
 }
 
-static int quote(int index, FreelancersResult& result)
+static void populateWeek()
 {
-    int u = read(OfferedBand,index)-1;
-    if (!unitAvailable(u) || !hasTemplate(MONSTER,u))
-        return -1;
-    Freelancers e = {u,creatureTable[u].level,gpGame->get_current_turn(),creatureTable[u].cost[GOLD]};
-    memset(&result,0,sizeof(result));
-    return emit(e,result) && result.count>0 ? u : -1;
-}
-
-// Hired companies assemble southwest of the guild entrance G.
-//   . G .
-//   H . .
-bool hireBand(hero* h, const type_point& point, int offer, int owner, int target)
-{
-    int slot = wanderSlot();
-    if (!h || slot<0 || unsigned(h->playerOwner)>=8 || unsigned(owner)>=8 ||
-        gpGame->playerDead[owner] || gpGame->OnSameTeam(owner,h->playerOwner) ||
-        (target!=-1 && (unsigned(target)>=kNumHeroes || gpGame->GetHero(THeroID(target))->playerOwner!=owner)) ||
-        unsigned(offer)>=6 || point.x<1 || point.y+1>=MAP_HEIGHT)
-        return false;
-    type_point p(point.x-1,point.y+1,point.z);
-    NewmapCell* c = gpGame->get_cell(p);
-    if (!openGround(*c) || read(NightEvents,tile(p)*8))
-        return false;
-    i32& gold = gpGame->player[h->playerOwner].resources[GOLD];
-    FreelancersResult r;
-    int u = quote(offer,r);
-    if (u<0 || r.cost>gold)
-        return false;
-    ExtraInfoUnion data;
-    data.extraInfo = 0;
-    data.monster_info.qty = r.count;
-    data.monster_info.never_flee = 1;
-    data.monster_info.dont_grow = 1;
-    data.monster_info.disposition = 10;
-    gpGame->InsertObject(p.x,p.y,p.z,MONSTER,u,data.extraInfo);
-    if (c->type!=MONSTER || c->object_type_index<0)
-        return false;
-    store(WanderingTroops,slot,c->object_type_index+1);
-    store(HiredBand,slot*5,h->playerOwner+1);
-    store(HiredBand,slot*5+1,owner+1);
-    store(HiredBand,slot*5+2,target+1);
-    store(HiredBand,slot*5+3,gpGame->get_current_turn()+r.delay);
-    store(HiredBand,slot*5+4,0);
-    store(OfferedBand,offer,0);
-    gold -= r.cost;
-    updateGuarded(p);
-    return true;
-}
-
-static void guildNotice(const char* body)
-{
-    NormalDialog(body,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-}
-
-static bool opponent(hero* h, int owner)
-{
-    return unsigned(owner)<8 && !gpGame->playerDead[owner] && !gpGame->OnSameTeam(h->playerOwner,owner);
-}
-
-bool freelancers(hero* h, const type_point& point)
-{
-    if (!handles(onContracts) || !h)
-        return false;
-    const char* choices[8] = {"Sell creatures","Hire a company"};
-    int answer = choose("Freelancers' Guild",choices,2);
-    if (answer!=1)
-        return answer!=0;
-    char labels[6][128];
-    int ids[8], n=0;
-    if (roster())
-        for (int i=0; i<6; ++i) {
-            FreelancersResult r;
-            int u = quote(i,r);
-            if (u<0)
-                continue;
-            sprintf(labels[n],"%d %.60s  (%d gold)",r.count,
-                    r.count==1 ? creatureTable[u].m_name : creatureTable[u].m_plural_name,r.cost);
-            ids[n] = i;
-            choices[n] = labels[n];
-            ++n;
-        }
-    if (!n || wanderSlot()<0) {
-        guildNotice("No companies are available this week.");
-        return true;
-    }
-    int selected = choose("Which company will you hire?",choices,n);
-    if (selected<0)
-        return true;
-    int offer = ids[selected];
-    const char* modes[] = {"Specific hero","Enemy faction"};
-    int kind = choose("Who should they hunt?",modes,2);
-    int target=-1, owner=-1;
-    if (kind==0) {
-        char name[64];
-        if (!textInput("Freelancers","Enemy hero name or number",name,sizeof(name)) || !*name)
-            return true;
-        char* end;
-        long number = strtol(name,&end,10);
-        for (int i=0; i<kNumHeroes; ++i) {
-            hero* enemy = gpGame->GetHero(THeroID(i));
-            if (enemy->id==i && opponent(h,enemy->playerOwner) &&
-                ((!*end && number==i) || !_stricmp(name,enemy->name))) {
-                target = i;
-                owner = enemy->playerOwner;
-                break;
-            }
-        }
-        if (target<0) {
-            guildNotice("That hero is not an active opponent.");
-            return true;
-        }
-    } else if (kind==1) {
-        static const char* colors[] = {"Red","Blue","Tan","Green","Orange","Purple","Teal","Pink"};
-        n = 0;
-        for (int i=0; i<8; ++i)
-            if (opponent(h,i)) {
-                ids[n] = i;
-                choices[n++] = colors[i];
-            }
-        if (!n)
-            return true;
-        int choice = choose("Select the opposing player.",choices,n);
-        if (choice<0)
-            return true;
-        owner = ids[choice];
-    } else
-        return true;
-    if (!hireBand(h,point,offer,owner,target))
-        guildNotice("Check your gold and leave the tile southwest of the guild open.");
-    return true;
-}
-
-bool dismissBand(hero* h, NewmapCell* cell, const type_point& point, bool human)
-{
-    if (!handles(onPursuit) || !h)
-        return false;
-    for (int slot=0; slot<48; ++slot) {
-        if (read(WanderingTroops,slot)!=cell->object_type_index+1)
-            continue;
-        int employer = read(HiredBand,slot*5)-1;
-        int owner = read(HiredBand,slot*5+1)-1;
-        if (unsigned(employer)>=8 || unsigned(owner)>=8)
-            continue;
-        Pursuit e = {0,gpGame->OnSameTeam(h->playerOwner,employer),!gpGame->playerDead[owner],false};
-        PursuitResult r = {0};
-        if (!emit(e,r) || r.action!=4)
-            return false;
-        if (human)
-            guildNotice("The company recognizes its employers and disbands.");
-        releaseBand(slot);
-        gpAdvManager->EraseObj(cell,point,true);
-        return true;
-    }
-    return false;
-}
-
-static int distanceTo(const type_point& p, const type_point& q)
-{
-    int dx = abs(p.x-q.x), dy = abs(p.y-q.y);
-    return p.z!=q.z ? INT_MAX : dx>dy ? dx : dy;
-}
-
-// Breadth first search over the land component. The eight neighbors of
-// the target are acceptable destinations. If water cuts it off, approach
-// the nearest reachable point without taking a gate or portal.
-static type_point nextStep(const type_point& from, const type_point& to)
-{
-    int start = from.y*MAP_WIDTH+from.x;
-    std::vector<int> queue;
-    std::vector<int> first(MAP_WIDTH*MAP_HEIGHT,-1);
-    queue.push_back(start);
-    first[start] = start;
-    int best=start, distance=distanceTo(from,to);
-    for (int i=0; i<queue.size() && distance>1; ++i) {
-        int at = queue[i];
-        for (int dy=-1; dy<=1; ++dy)
-            for (int dx=-1; dx<=1; ++dx) {
-                int x = at%MAP_WIDTH+dx, y = at/MAP_WIDTH+dy;
-                if (x<0 || x>=MAP_WIDTH || y<0 || y>=MAP_HEIGHT)
-                    continue;
-                int next = y*MAP_WIDTH+x;
-                type_point p(x,y,from.z);
-                if (first[next]>=0 || !openGround(*gpGame->get_cell(p)) || read(NightEvents,tile(p)*8))
-                    continue;
-                first[next] = at==start ? next : first[at];
-                queue.push_back(next);
-                int d = distanceTo(p,to);
-                if (d<distance) {
-                    best = next;
-                    distance = d;
-                }
-            }
-    }
-    return type_point(first[best]%MAP_WIDTH,first[best]/MAP_WIDTH,from.z);
-}
-
-void pursueBands(int player)
-{
-    if (!handles(onPursuit) || unsigned(player)>=8)
+    if (!s_effect.placements)
         return;
-    int day = gpGame->get_current_turn();
-    NewfullMap& map = gpGame->worldMap;
-    for (int slot=0; slot<48; ++slot) {
-        int key = slot*5;
-        int owner = read(HiredBand,key+1)-1;
-        int id = read(WanderingTroops,slot)-1;
-        if (!read(HiredBand,key) || id<0)
-            continue;
-        if (unsigned(owner)>=8 || gpGame->playerDead[owner] || id>=map.Objects.size()) {
-            releaseBand(slot);
-            continue;
-        }
-        if (owner!=player || read(HiredBand,key+4)==day)
-            continue;
-        const CObject& object = map.Objects[id];
-        type_point p(object.x,object.y,object.z);
-        NewmapCell* c = gpGame->get_cell(p);
-        if (c->type!=MONSTER || c->object_type_index!=id || !c->monster_info.qty) {
-            releaseBand(slot);
-            continue;
-        }
-        int marked = read(HiredBand,key+2)-1;
-        if (unsigned(marked)<kNumHeroes && gpGame->GetHero(THeroID(marked))->playerOwner!=owner) {
-            marked = -1;
-            store(HiredBand,key+2,0);
-        }
-        hero* target = NULL;
-        type_point to = p;
-        int distance = INT_MAX;
-        int i;
-        for (i=0; i<kNumHeroes; ++i) {
-            hero* h = gpGame->GetHero(THeroID(i));
-            if (h->playerOwner!=player || h->id!=i || (marked>=0 && marked!=i) || !h->get_location().is_valid())
-                continue;
-            int d = distanceTo(p,h->get_location());
-            if (d<distance) {
-                target = h;
-                to = h->get_location();
-                distance = d;
-            }
-        }
-        if (!target && marked<0)
-            for (i=0; i<gpGame->townPool.size(); ++i) {
-                town& t = gpGame->townPool[i];
-                int d = distanceTo(p,t.get_location());
-                if (t.playerOwner==player && d<distance) {
-                    to = t.get_location();
-                    distance = d;
-                }
-            }
-        if (distance==INT_MAX)
-            continue;
-        Pursuit e = {read(HiredBand,key+3)-day,false,true,target && distance<=1};
-        PursuitResult r = {0};
-        if (!emit(e,r))
-            continue;
-        store(HiredBand,key+4,day);
-        if (r.action==1 && distance>1) {
-            type_point next = nextStep(p,to);
-            if (!(p==next)) {
-                moveMonster(id,c->extraInfo,next);
-                updateGuarded(p);
-                updateGuarded(next);
-            }
-        } else if (r.action==2 && target && gpAdvManager) {
-            armyGroup band;
-            band.Initialize();
-            band.Add(TCreatureType(c->objectIndex),c->monster_info.qty,0);
-            store(HiredBand,key+2,0);
-            int winner = gpAdvManager->DoCombat(p,target,&target->heroArmy,-1,NULL,NULL,&band,-1,true,false);
-            int left = 0;
-            for (i=0; i<7; ++i)
-                if (band.armies[i]==c->objectIndex)
-                    left += band.numTroops[i];
-            if (winner!=COMBAT_WINNER_RIGHT || left<1) {
-                releaseBand(slot);
-                gpAdvManager->EraseObj(c,p,true);
-            } else {
-                c->monster_info.qty = left>4095 ? 4095 : left;
-                map.Objects[id].extraInfo=c->extraInfo;
-            }
-        }
+    TAdventureObjectType kind = s_kind == CalendarKindResource ? RESOURCE : MONSTER;
+    if (!hasTemplate(kind,s_subject)) {
+        report("Week of Monsters has no map object for the week's subject.");
+        return;
     }
-}
-
-void populateWeek()
-{
-    if (!weekly() || !s_effect.placements || s_effect.minimum > s_effect.maximum || !s_effect.minimum)
-        return;
-    TAdventureObjectType kind = s_kind == 2 ? RESOURCE : MONSTER;
-    if (!hasTemplate(kind,s_subject))
-        return;
     int levels = gpGame->GetNumMapLevels();
-    int chance = MAP_WIDTH*MAP_HEIGHT*levels/2/s_effect.placements;
+    int number = s_effect.placements;
+    if (s_effect.wandering)
+        number = min(number,freeSlots());
+    if (!number)
+        return;
+    int chance = MAP_WIDTH*MAP_WIDTH/2*levels/number;
     for (int z = 0; z < levels; ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
+        for (int y = 0; y < MAP_WIDTH; ++y)
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 type_point p(x,y,z);
                 NewmapCell* cell = gpGame->get_cell(p);
-                if (!openGround(*cell) || read(NightEvents,tile(p)*8) || (chance > 1 && Random(1,chance) != chance))
+                if (!openGround(*cell) || Random(1,chance) < chance)
                     continue;
-                int slot = s_effect.wandering ? wanderSlot() : -1;
-                if (s_effect.wandering && slot < 0)
-                    return;
-                int qty = Random(s_effect.minimum,s_effect.maximum);
                 ExtraInfoUnion info;
-                info.extraInfo = qty;
-                if (kind == MONSTER)
-                    info.monster_info.disposition = Random(4,10);
+                info.extraInfo = 0;
+                // Script 58:607-626. UN:I places the default pile or band
+                // first. Its animation frame (0x4C958F) uses the same stream
+                // as the subsequent VR:R draws for AR:V and MO:R/A.
+                if (kind == RESOURCE)
+                    info.custom_resource_info.qty = 5;
+                else {
+                    info.monster_info.qty = 5;
+                    info.monster_info.disposition = 10;
+                    info.monster_info.never_flee = 1;
+                }
+                if (!setUpPlaced(kind,info)) {
+                    gpGame->SetupAdjacentMons();
+                    return;
+                }
                 gpGame->InsertObject(x,y,z,kind,s_subject,info.extraInfo);
-                if (cell->type != kind || cell->object_type_index < 0)
-                    continue;
                 int id = cell->object_type_index;
+                if (cell->type != kind || id < 0) {
+                    report("Week of Monsters could not place an object.");
+                    continue;
+                }
+                if (kind == RESOURCE) {
+                    cell->custom_resource_info.qty = Random(s_effect.minimum,s_effect.maximum);
+                    continue;
+                }
+                MonsterInfo& band = cell->monster_info;
+                band.disposition = Random(s_effect.hostility,s_effect.ceiling);
+                band.never_flee = 0;
+                band.qty = s_effect.minimum;
+                if (s_effect.bannerOdds && !Random(0,s_effect.bannerOdds-1))
+                    gpGame->worldMap.CustomMonsterList[band.index].Artifact = eArtifactWarlordsBanner;
+                // More bands may appear than there were known places.
+                int slot = s_effect.wandering ? wanderSlot(Wanderers) : -1;
                 if (slot >= 0) {
                     releaseBand(slot);
                     store(WanderingTroops,slot,id+1);
                 }
-                if (s_effect.banner && kind == MONSTER && !Random(0,9))
-                    store(WanderingTroops,id+48,1);
             }
+    gpGame->SetupAdjacentMons();
 }
 
-void moveWanderers()
+// UN:I stores a setup index in the map tile. When the list fills up,
+// only a slot no longer referenced by the live map can be reused.
+enum SetupKind { BandSetup, PickupSetup, BankSetup };
+typedef std::bitset<SiteSetupCount> SetupSlots;
+
+static void rememberSetup(SetupKind pool, int type, const ExtraInfoUnion& info, SetupSlots& used)
 {
-    if (!weekly() && !handles(onPursuit))
-        return;
+    switch (type) {
+    case MONSTER: case RANDOM_MONSTER:
+    case RANDOM_MONSTER_1: case RANDOM_MONSTER_2: case RANDOM_MONSTER_3:
+    case RANDOM_MONSTER_4: case RANDOM_MONSTER_5: case RANDOM_MONSTER_6: case RANDOM_MONSTER_7:
+        if (pool == BandSetup && info.monster_info.custom)
+            used.set(info.monster_info.index);
+        break;
+    case ARTIFACT: case SPELL_SCROLL: case RESOURCE: case RANDOM_RESOURCE:
+    case RANDOM_ARTIFACT: case RANDOM_ARTIFACT_1: case RANDOM_ARTIFACT_2:
+    case RANDOM_ARTIFACT_3: case RANDOM_ARTIFACT_4:
+        if (pool == PickupSetup && info.IsCustomized())
+            used.set(info.get_custom_index());
+        break;
+    case CREATURE_BANK: case DERELICT_SHIP: case DRAGON_CITY: case SEPULCHER: case SHIPWRECK:
+        if (pool == BankSetup)
+            used.set(info.creature_bank_info.index);
+        break;
+    }
+}
+
+static void coveredSetup(SetupKind pool, const type_obscuring_object& occupant, SetupSlots& used)
+{
+    if (occupant.is_on_map() && occupant.obscured_is_trigger()) {
+        ExtraInfoUnion data;
+        data.extraInfo = occupant.get_obscured_extra_info();
+        rememberSetup(pool, occupant.get_obscured_object(), data, used);
+    }
+}
+
+static int nextSetup(SetupKind pool)
+{
     NewfullMap& map = gpGame->worldMap;
-    for (int i = 0; i < 48; ++i) {
-        int id = read(WanderingTroops,i)-1;
-        if (id < 0)
-            continue;
-        if (id >= map.Objects.size()) {
-            releaseBand(i);
-            continue;
-        }
-        CObject& object = map.Objects[id];
-        type_point p(object.x,object.y,object.z);
-        NewmapCell* cell = gpGame->get_cell(p);
-        if (cell->object_type_index != id || cell->type != MONSTER || !cell->monster_info.qty) {
-            releaseBand(i);
-            continue;
-        }
-        if (!weekly() || read(HiredBand,i*5))
-            continue;
-        type_point valid[8];
-        int n = 0;
-        for (int dy = -1; dy <= 1; ++dy)
-            for (int dx = -1; dx <= 1; ++dx) {
-                type_point pos(p.x+dx,p.y+dy,p.z);
-                if (pos.x < 0 || pos.x >= MAP_WIDTH || pos.y < 0 || pos.y >= MAP_HEIGHT)
-                    continue;
-                if (openGround(*gpGame->get_cell(pos)) && !read(NightEvents,tile(pos)*8))
-                    valid[n++] = pos;
+    const unsigned size = pool == BandSetup ? map.CustomMonsterList.size() :
+        pool == PickupSetup ? map.CustomTreasureList.size() : gpGame->creature_banks.size();
+    const int limit = pool == BandSetup ? MonsterSetupCount : SiteSetupCount;
+    if (size < limit)
+        return size;
+
+    SetupSlots used;
+    const int side = map.GetMapSize();
+    if (!NewfullMap::canPlaySize(side))
+        return -1;
+    for (int z = 0; z < map.GetNumLevels(); ++z)
+        for (int y = 0; y < side; ++y)
+            for (int x = 0; x < side; ++x) {
+                const NewmapCell& cell = *map.cell(x,y,z);
+                if (cell.is_trigger)
+                    rememberSetup(pool, cell.type, cell, used);
+                // Removing a covering object can expose the one below it.
+                // Erased objects kept for replay have no remaining footprint.
+                for (unsigned j = 0; j < cell.ObjectCellList.size(); ++j) {
+                    const unsigned id = cell.ObjectCellList[j].ObjectIndex;
+                    if (id >= map.Objects.size())
+                        continue;
+                    const CObject& object = map.Objects[id];
+                    if (object.TypeID < map.ObjectTypes.size())
+                        rememberSetup(pool, map.ObjectTypes[object.TypeID].Type, object, used);
+                }
             }
-        if (n) {
-            type_point next = valid[Random(0,n-1)];
-            moveMonster(id,cell->extraInfo,next);
-            updateGuarded(p);
-            updateGuarded(next);
-        }
-    }
+    for (int heroId = 0; heroId < kNumHeroes; ++heroId)
+        coveredSetup(pool, *gpGame->GetHero(THeroID(heroId)), used);
+    for (unsigned boatId = 0; boatId < gpGame->boatPool.size(); ++boatId)
+        coveredSetup(pool, gpGame->boatPool[boatId], used);
+    for (int slot = 0; slot < limit; ++slot)
+        if (!used[slot])
+            return slot;
+    return -1;
 }
 
-void claimBanner(hero* who, NewmapCell* cell, bool victory)
+bool canPlaceBand()
 {
-    int id = cell->object_type_index;
-    if (!weekly() || id < 0 || !read(WanderingTroops,id+48))
-        return;
-    store(WanderingTroops,id+48,0);
-    if (victory)
-        who->GiveArtifact(eArtifactWarlordsBanner,false,true);
+    return nextSetup(BandSetup) >= 0;
 }
 
-bool prediction(hero* who, int kind, const char* name, int guild, int faction,
-                int distance, DivinationResult& result)
+bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)
 {
-    if (!who || !who->SSLevel[eSecSkillMysticism] || !handles(onDivination))
+    const int index = nextSetup(BandSetup);
+    if (index < 0)
         return false;
-    Divination e = {kind,who->SSLevel[eSecSkillMysticism],guild,faction,who->mana};
-    strncpy(e.name,name,sizeof(e.name)-1);
-    e.dist2 = distance;
-    e.radius = who->GetVisibility();
-    e.level = who->Level;
-    return emit(e,result) && result.allow && result.mana <= who->mana;
+    std::vector<MonsterData>& list = gpGame->worldMap.CustomMonsterList;
+    MonsterData words;
+    memset(words.ResQty,0,sizeof(words.ResQty));
+    words.Message = message;
+    words.Artifact = TArtifact(artifact);
+    if (index == list.size())
+        list.push_back(words);
+    else
+        list[index] = words;
+    info.monster_info.index = index;
+    info.monster_info.custom = 1;
+    return true;
 }
 
-static bool predict(hero* who, int kind, const char* name, int guild = 0, int faction = -1, int distance = 0)
+static bool setUpPile(ExtraInfoUnion& info)
 {
-    DivinationResult r = {0};
-    if (!prediction(who,kind,name,guild,faction,distance,r))
+    const int index = nextSetup(PickupSetup);
+    if (index < 0)
         return false;
-    if (r.prompt[0]) {
-        NormalDialog(r.prompt,NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+    std::vector<TreasureData>& list = gpGame->worldMap.CustomTreasureList;
+    if (index == list.size())
+        list.push_back(TreasureData());
+    else
+        list[index] = TreasureData();
+    info.custom_resource_info.index = index;
+    info.custom_resource_info.custom = 1;
+    return true;
+}
+
+bool setUpPlaced(int kind, ExtraInfoUnion& info)
+{
+    if (kind == CREATURE_BANK) {
+        const int index = nextSetup(BankSetup);
+        if (index < 0)
             return false;
+        // Only the entrance receives the new index. The remaining bits
+        // match the empty square used by AddStrObject.
+        info.extraInfo = 0xffffffffUL;
+        info.creature_bank_info.visited_bits = 0;
+        info.creature_bank_info.index = index;
+        info.creature_bank_info.empty = 0;
+    } else if (!info.IsCustomized()) {
+        if (kind == MONSTER)
+            return setUpBand(info,"",eArtifactNone);
+        if (kind == ARTIFACT || kind == RESOURCE || kind == SPELL_SCROLL)
+            return setUpPile(info);
     }
-    who->mana -= r.mana;
-    if (r.movement)
+    return true;
+}
+
+// Roll after placing the picture and use this very index for saved prizes.
+void fillPlacedBank(NewmapCell& entrance, int row)
+{
+    const int index = entrance.creature_bank_info.index;
+    if (index > gpGame->creature_banks.size()) {
+        report("The placed bank entrance has no matching reward slot.");
+        return;
+    }
+    type_creature_bank next;
+    initialize_creature_bank(next, row, index);
+    if (index == gpGame->creature_banks.size())
+        gpGame->creature_banks.push_back(next);
+    else
+        gpGame->creature_banks[index] = next;
+    updateBankPicture(entrance);
+}
+
+bool plainPickup(const ExtraInfoUnion& info)
+{
+    const std::vector<TreasureData>& list = gpGame->worldMap.CustomTreasureList;
+    const unsigned index = info.get_custom_index();
+    return !info.IsCustomized() || index >= list.size() ||
+           (list[index].Message.empty() && !list[index].HasCustomGuardians);
+}
+
+// Answer a guild question or report the already committed forecast
+// without sampling a new creature or exposing other players' rosters.
+static bool prediction(const hero& who, const char* next, CalendarPlanResult& answer)
+{
+    std::auto_ptr<CalendarPlan> snapshot(new CalendarPlan);
+    CalendarPlan& plan = *snapshot;
+    memset(&plan, 0, sizeof(plan));
+    plan.phase = CalendarDrawSample;
+    CalendarStory& story = plan.story;
+    story.requested = true;
+    story.female = who.get_sex() == eSexFemale;
+    strncpy(story.hero,who.name,sizeof(story.hero)-1);
+    if (next)
+        strncpy(story.forecast,next,sizeof(story.forecast)-1);
+    Listener listener;
+    for (bool more = firstListener(onCalendarPlan,listener); more; more = nextListener(listener)) {
+        memset(&answer,0,sizeof(answer));
+        if (emitOne(listener,plan,answer) && activeListener(listener) && answer.message[0])
+            return true;
+    }
+    return false;
+}
+
+static bool inspect(hero& who, const char* subject, ScreenCommand& e, ScreenCommandResult& r, Listener& listener)
+{
+    e.device = InputRight;
+    e.down = true;
+    e.slot = e.digit = -1;
+    e.actor = -1;
+    e.player = who.playerOwner;
+    e.hero = who.id;
+    e.sight.rank = who.SSLevel[eSecSkillMysticism];
+    e.sight.mana = who.mana;
+    e.sight.radius = who.GetVisibility();
+    e.sight.female = who.get_sex() == eSexFemale;
+    strncpy(e.sight.hero,who.name,sizeof(e.sight.hero)-1);
+    strncpy(e.sight.subject,subject,sizeof(e.sight.subject)-1);
+    screenModifiers(e,0);
+    return screenCommand(e,r,listener);
+}
+
+static int skillPicture(const hero* who)
+{
+    return 3*eSecSkillMysticism+2+who->SSLevel[eSecSkillMysticism];
+}
+
+// Declining the question still consumes the guild click.
+bool inspectGuild(town& city)
+{
+    if (!handles(onScreenCommand) || city.playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    hero* who = gpGame->GetHero(city.occupyingHero >= 0 ? city.occupyingHero : city.garrisonHero);
+    if (!who || unsigned(who->id) >= kNumHeroes || who->playerOwner != city.playerOwner)
+        return false;
+    ScreenCommand e = {0};
+    e.screen = TownScreen;
+    e.role = TargetGuild;
+    e.sight.guild = city.mageLevel;
+    e.sight.town = city.townType;
+    ScreenCommandResult r = {0};
+    Listener listener;
+    if (!inspect(*who,city.cName.c_str(),e,r,listener))
+        return false;
+    if (r.action != RequestInspect)
+        return r.action == RequestConsume;
+    const MemoryActor actor = MemoryActor::forHero(who->id,who->playerOwner);
+    std::vector<type_dialog_resource> pictures;
+    addPicture(pictures,RES_SECONDARY_SKILL,skillPicture(who));
+    addPicture(pictures,RES_BUILDING_TT_0+city.townType,r.inspect.levels-1);
+    addPicture(pictures,RES_MANA,-r.inspect.mana);
+    if (!showPictures(r.notice,pictures,true))
+        return true;
+    if (!actor.current() || !activeListener(listener) || who->mana != e.sight.mana ||
+        who->SSLevel[eSecSkillMysticism] != e.sight.rank || gpGame->GetLocalPlayerGamePos() != e.player ||
+        city.townType != e.sight.town ||
+        city.playerOwner != e.player || city.mageLevel != e.sight.guild ||
+        (city.occupyingHero >= 0 ? city.occupyingHero : city.garrisonHero) != e.hero)
+        return true;
+    CalendarPlanResult answer = {0};
+    if (!prediction(*who,NULL,answer))
+        return true;
+    const int levels = r.inspect.levels;
+    who->mana -= r.inspect.mana;
+    if (r.inspect.movement)
         who->currMobility = 0;
+    pictures.clear();
+    for (int level = 0; level < levels; ++level)
+        for (int j = 0; j < 5-level+(city.townType == eTownTower); ++j) {
+            int spell = city.townSpells[level][j];
+            if (pendingResearch(city,level,j) || unsigned(spell) >= kNumSpells)
+                continue;
+            if (pictures.size() == 8) {
+                showPictures(answer.message,pictures,false,EightPictures);
+                if (!actor.current() || !activeListener(listener))
+                    return true;
+                pictures.clear();
+            }
+            addPicture(pictures,RES_SPELL,spell);
+        }
+    showPictures(answer.message,pictures,false,EightPictures);
+    return true;
+}
+
+bool inspectEnemy(hero* who, int target)
+{
+    if (!handles(onScreenCommand) || !who || unsigned(who->id) >= kNumHeroes || unsigned(target) >= kNumHeroes ||
+        who->playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    hero* enemy = gpGame->GetHero(THeroID(target));
+    if (!enemy || unsigned(enemy->playerOwner) >= kNumPlayers || gpGame->OnSameTeam(enemy->playerOwner,who->playerOwner))
+        return false;
+    if (who->mapZ != enemy->mapZ)
+        return false;
+    const int x = who->mapX-enemy->mapX, y = who->mapY-enemy->mapY;
+    ScreenCommand e = {0};
+    e.screen = AdventureScreen;
+    e.role = TargetEnemyHero;
+    e.sight.dist2 = x*x+y*y;
+    e.sight.subjectFemale = enemy->get_sex() == eSexFemale;
+    ScreenCommandResult r = {0};
+    Listener listener;
+    if (!inspect(*who,enemy->name,e,r,listener))
+        return false;
+    if (r.action != RequestInspect)
+        return r.action == RequestConsume;
+    const MemoryActor actor = MemoryActor::forHero(who->id,who->playerOwner);
+    const MemoryActor viewer = MemoryActor::forHero(target,enemy->playerOwner);
+    std::vector<type_dialog_resource> pictures;
+    addPicture(pictures,RES_SECONDARY_SKILL,skillPicture(who));
+    addPicture(pictures,RES_MANA,-r.inspect.mana);
+    if (!showPictures(r.notice,pictures,true))
+        return false;
+    if (!actor.current() || !viewer.current() || !activeListener(listener) || who->mana != e.sight.mana ||
+        who->SSLevel[eSecSkillMysticism] != e.sight.rank || who->GetVisibility() != e.sight.radius ||
+        gpGame->GetLocalPlayerGamePos() != e.player || gpGame->OnSameTeam(enemy->playerOwner,e.player) ||
+        who->mapZ != enemy->mapZ || who->mapX-enemy->mapX != x || who->mapY-enemy->mapY != y)
+        return true;
+    who->mana -= r.inspect.mana;
+    if (gpMouseManager)
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    viewHero(enemy);
     return true;
 }
 
@@ -744,51 +819,6 @@ static void line(std::string& list, const char* name)
         page(list);
     list += name;
     list += "\n";
-}
-
-bool divineGuild(town& city)
-{
-    if (!handles(onDivination) || city.playerOwner != gpGame->GetLocalPlayerGamePos())
-        return false;
-    hero* who = gpGame->GetHero(city.occupyingHero >= 0 ? city.occupyingHero : city.garrisonHero);
-    if (!predict(who,0,city.cName.c_str(),city.mageLevel,city.townType))
-        return false;
-    std::string list;
-    for (int level = 0; level < 5; ++level) {
-        char label[32];
-        sprintf(label,"{Level %d}",level+1);
-        bool heading = true;
-        for (int j = 0; j < 5-level+(city.townType == eTownTower); ++j) {
-            if (pendingResearch(city,level,j))
-                continue;
-            int spell = city.townSpells[level][j];
-            if (unsigned(spell) >= kNumSpells || !akSpellTraits[spell].m_name)
-                continue;
-            if (heading) {
-                line(list,label);
-                heading = false;
-            }
-            line(list,akSpellTraits[spell].m_name);
-        }
-    }
-    page(list);
-    return true;
-}
-
-bool divineHero(hero* who, int target)
-{
-    if (!handles(onDivination) || !who || unsigned(target) >= kNumHeroes ||
-        who->playerOwner != gpGame->GetLocalPlayerGamePos())
-        return false;
-    hero* enemy = gpGame->GetHero(THeroID(target));
-    if (!enemy || unsigned(enemy->playerOwner) >= kNumPlayers || enemy->mapZ != who->mapZ ||
-            gpGame->OnSameTeam(enemy->playerOwner,who->playerOwner))
-        return false;
-    int x = who->mapX-enemy->mapX, y = who->mapY-enemy->mapY;
-    if (!predict(who,1,enemy->name,0,-1,x*x+y*y))
-        return false;
-    inspectHero(enemy);
-    return true;
 }
 
 void inspectHero(hero* enemy)
@@ -830,43 +860,58 @@ void inspectHero(hero* enemy)
     page(list);
 }
 
+// On the second day of a week the first hero with Mysticism tells what the next
+// one brings.
 void revealWeek(int player)
 {
-    if (!weekly() || !handles(onDivination) || !gpGame->IsLocalHuman(player))
+    if (!weekly() || !gpGame->IsLocalHuman(player))
         return;
-    int week = (gpGame->get_current_turn()-1)/7+1;
+    const int week = (gpGame->get_current_turn()-1)/7+1;
     if (read(WeekSchedule,PlayerLastWeek+player) == week)
         return;
-    store(WeekSchedule,PlayerLastWeek+player,week);
-    WeekEffectResult r = {{0}};
-    if (!describe(read(WeekSchedule,Next),read(WeekSchedule,Predicted),week+1,r))
+    const playerData& p = gpGame->player[player];
+    if (unsigned(p.numHeroes) > playerData::HERO_SLOT_COUNT)
         return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id == i && who->playerOwner == player && predict(who,2,"")) {
-            char text[256];
-            sprintf(text,"%s predicts the next week.\n%s",who->name,r.forecast);
-            NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-            return;
-        }
+    std::auto_ptr<CalendarPlan> snapshot(new CalendarPlan);
+    CalendarPlan& e = *snapshot;
+    memset(&e,0,sizeof(e));
+    e.phase = CalendarDrawSeer;
+    e.weekday = gpGame->day;
+    for (int i = 0; i < p.numHeroes; ++i)
+        if (unsigned(p.heroes[i]) < kNumHeroes)
+            e.ranks[i] = gpGame->GetHero(p.heroes[i])->SSLevel[eSecSkillMysticism];
+    CalendarPlanResult choice = {0};
+    Listener listener;
+    for (bool more = firstListener(onCalendarPlan,listener); more; more = nextListener(listener)) {
+        memset(&choice,0,sizeof(choice));
+        if (emitOne(listener,e,choice) && choice.reader && activeListener(listener))
+            break;
+    }
+    // Zero defers the reading to another day. A negative answer records
+    // an empty search so recruiting a hero later cannot repeat the draw.
+    if (!choice.reader)
+        return;
+    store(WeekSchedule,PlayerLastWeek+player,week);
+    if (choice.reader < 0 || choice.reader > p.numHeroes || !e.ranks[choice.reader-1])
+        return;
+    hero* who = gpGame->GetHero(p.heroes[choice.reader-1]);
+    if (!refreshForecast())
+        return;
+    int kind = read(WeekSchedule,Next), subject = read(WeekSchedule,Predicted);
+    CalendarResult next = {{0}};
+    if (!describe(kind,subject,week,next))
+        return;
+    store(WeekSchedule,Seer+player,who->id+1 | kind<<8 | subject<<12);
+    CalendarPlanResult answer = {0};
+    if (prediction(*who,next.forecast,answer)) {
+        std::vector<type_dialog_resource> pictures;
+        addPicture(pictures,RES_SECONDARY_SKILL,skillPicture(who));
+        if (kind == CalendarKindResource)
+            addPicture(pictures,subject,0);
+        else
+            addPicture(pictures,RES_MONSTER,subject);
+        showPictures(answer.message,pictures,false);
     }
 }
 
-void recoverMystics()
-{
-    if (!handles(onMysticism))
-        return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (unsigned(who->playerOwner) >= kNumPlayers || who->id != i || !who->SSLevel[eSecSkillMysticism])
-            continue;
-        const THeroSpecificAbility& ability = akHeroSpecificAbilities[i];
-        Mysticism e = {who->SSLevel[eSecSkillMysticism],who->Level,who->mana,who->GetMaxMana(),
-            ability.m_type == eHeroAbilitySecondarySkill && ability.m_subject == eSecSkillMysticism,
-            gpGame->IsHuman(who->playerOwner)};
-        MysticismResult r = {who->mana};
-        if (emit(e,r) && r.mana >= 0 && r.mana <= SHRT_MAX)
-            who->mana = short(r.mana);
-    }
-}
 } // namespace Era

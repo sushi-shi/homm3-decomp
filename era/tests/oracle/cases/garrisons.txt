@@ -1,0 +1,31 @@
+# WoG garrisons: their armies on the first day, their battles, their growth.
+map A Viking We Shall Go Allied.h3m
+module wog_garrisons 2
+
+case map start
+answer 2
+
+case a garrison on grass
+setup erm HE108:C0/0/12/60
+visit 33/0 0
+
+case another garrison
+setup erm HE108:C0/0/12/60
+visit 33/0 12
+
+case an anti-magic garrison
+setup erm HE108:C0/0/12/60
+visit 33/1 0
+
+case a small army loses
+setup erm HE108:C0/0/0/30
+visit 33/0 0
+
+case a new week
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn
+endturn

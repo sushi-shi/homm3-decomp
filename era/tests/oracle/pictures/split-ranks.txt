@@ -1,0 +1,77 @@
+# WoG SH_PrepIt (0x765A31) and ShowHint1 (0x765BC0).
+# Select the second stack on the hero screen, choose Split (127), then
+# click the third stack. The slider at (198,214) spans 257 x 16 pixels.
+#    left arrow           knob & track          right arrow
+#     206,222   <----------------------------->   447,222
+map field
+launcher WoG
+pictures windows
+
+# Moving one veteran raises the right stack from rank two to rank five.
+# Its banner and the source's banner appear on opposite ends of the hint.
+case give one veteran to two recruits
+setup erm HE0:C0/1/2/6 C0/2/2/2
+setup erm EX0/1:E30000
+setup erm EX0/1:R1/156/3/1
+setup erm EX0/2:E6000
+setup erm EX0/2:R1/156/8/1
+inown 174,524 127 240,524 30720
+inown 447,222 30722
+heroscreen 0
+expect hero.0.army.1 2 x 5
+expect hero.0.army.2 2 x 3
+expect hero.0.army.xp.1 30000
+expect hero.0.army.xp.2 14000
+expect hero.0.army.banner.1 4 x 2
+expect hero.0.army.banner.2 9 x 2
+
+# In the reverse direction, one veteran joins five recruits.
+case take one veteran into the first stack
+setup erm HE0:C0/1/2/5 C0/2/2/3
+setup erm EX0/1:E6000
+setup erm EX0/2:E30000
+inown 174,524 127 240,524 30720
+inown 206,222 30722
+heroscreen 0
+expect hero.0.army.1 2 x 6
+expect hero.0.army.2 2 x 2
+expect hero.0.army.xp.1 10000
+expect hero.0.army.xp.2 30000
+
+# A rank-ten stack at its threshold. The hint keeps the left rank even
+# when its count reaches zero. Cancel restores the original distribution.
+case preview moving a whole trained stack and cancel
+setup erm HE0:C0/1/2/4 C0/2/-1/0
+setup erm EX0/1:E35000
+inown 174,524 127 240,524 30720
+inown key:4 30721
+heroscreen 0
+expect hero.0.army.1 2 x 4
+expect hero.0.army.2 -1 x 0
+expect hero.0.army.xp.1 35000
+
+# At the experience cap the new stack keeps the full experience.
+case move a whole stack at the experience cap
+setup erm HE0:C0/1/2/2 C0/2/-1/0
+setup erm EX0/1:E56000
+inown 174,524 127 240,524 30720
+inown key:2 30722
+heroscreen 0
+expect hero.0.army.1 -1 x 0
+expect hero.0.army.2 2 x 2
+expect hero.0.army.xp.2 56000
+
+# 21474 * 100000 still fits a signed int. Adding the next Angel wraps
+# the unpatched SH_PrepIt hint to rank zero. Confirmation still preserves
+# all the experience through game bug fixes extended.dll at 0x76631A.
+case one more angel takes the hint past two billion points
+setup erm HE0:C0/1/12/2 C0/2/12/21474
+setup erm EX0/1:E100000
+setup erm EX0/2:E100000
+inown 174,524 127 240,524 30720
+inown 447,222 30722
+heroscreen 0
+expect hero.0.army.1 12 x 1
+expect hero.0.army.2 12 x 21475
+expect hero.0.army.xp.1 100000
+expect hero.0.army.xp.2 100000

@@ -1,0 +1,33 @@
+# One stack on either side. The battle records include the occupied hex
+# after each action and any spell the stack is under.
+map field
+setup erm HE0:C0/1/-1/0 C0/2/-1/0
+
+# These wide dragons normally fly home after striking. The Dendroid
+# Soldiers survive the first blow and bind them on the counterattack.
+case Dendroids arrest a return flight
+setup erm HE0:C0/0/155/2
+inbattle 100
+battle 23 14
+
+# Fly to 90-91, then click the occupied rear hex. The second move must
+# leave the stack on 89-90. Pikemen cannot reach it on their first turn.
+case a wide flyer steps back onto its own anchor
+setup erm HE0:C0/0/155/2
+inbattle 91 90
+battle 0 80
+
+# Give the Peasants three turns to cross the field. Fly behind them to
+# 99-100, so the next strike needs a left turn before the return flight.
+case Darkness Dragons strike from the right
+setup erm HE0:C0/0/155/2
+inbattle 2010 2010 2010 100
+battle 139 600
+
+# The Arch Devils reach the lower right corner before the defending
+# dragons act. Both approaches to 185 (from 168 or 184) force a right
+# turn. The dragons must return to 99-100 and face left again.
+case defending Darkness Dragons turn right to strike
+setup erm HE0:C0/0/55/10
+inbattle 185 2010
+battle 155 2

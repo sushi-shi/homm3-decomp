@@ -1,0 +1,12 @@
+# The private language file replaces all twelve labels on WoG's native
+# experience sheet. Open the medal in the creature library and right-click
+# the portrait on the sheet. Item 5 opens the details at 0x1000A720.
+map towns
+released
+pictures windows
+
+case a translated experience table
+inown 4444
+inwindow 295,25 303,168 key:Esc
+inwindow 5+right 30725
+key F1

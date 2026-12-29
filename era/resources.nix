@@ -24,6 +24,21 @@ let
     ];
   };
 
+  # Keep the large existing data download intact when adding the eight
+  # Chronicles campaigns, native WoG labels and WoGification pictures.
+  era-extra-data = pkgs.fetchgit {
+    url = "https://github.com/ERA-Projects/era-project-eng.git";
+    rev = era-revision;
+    hash = "sha256-ssQ82Bx0bUi+tC6kQO4bl7hOWurU007AQZ/19oNbAz4=";
+    nonConeMode = true;
+    sparseCheckout = [
+      "/Mods/WoG/Maps/*.h3c"
+      "/Mods/WoG/Data/zvs/Lib1.res/txtres.txt"
+      "/Mods/WoG/Data/zvs/Lib1.res/wogoption.bmp"
+      "/Mods/WoG/Data/zvs/Lib1.res/wogoption2.bmp"
+    ];
+  };
+
   # Heroes Launcher stores its artwork in the release, not its git tree.
   # The 1.0.5 artwork includes the lettering used by the 2024 Play screen.
   launcher-release = pkgs.fetchurl {
@@ -59,7 +74,9 @@ let
     dontConfigure = true;
     dontBuild = true;
     installPhase = ''
-      python3 ${./resources/payload.py} "$src" ${era-launcher-theme} "$out" ${era-revision}
+      cp -r ${era-extra-data}/Mods/WoG/Maps Mods/WoG/Maps
+      cp -r ${era-extra-data}/Mods/WoG/Data/zvs Mods/WoG/Data/zvs
+      python3 ${./resources/payload.py} . ${era-launcher-theme} "$out" ${era-revision}
     '';
   };
 

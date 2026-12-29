@@ -24,12 +24,12 @@ local function price(cost:number,resource:number):number
     if resource<0 or resource>6 or cost<=0 then return 0 end
     return math.floor(cost/(values[resource+1]*0.4)+0.5)
 end
--- Keys and parameters are copied into a fresh TownCommand event on selection.
-local function button(r:api.TownMenuResult,key:string,title:string,details:string,a:number?,b:number?,c:number?)
-    if r.count>=32 then return end
+-- gem_AddTownButton adds a row. Its name returns as the TownCommand key.
+local function button(r:api.ScreenControlsResult,key:string,sprite:string,width:number,height:number,title:string,
+    hint:string,details:string)
     local option=r.items[r.count]
-    option.title,option.key,option.details=title,key,details
-    option.parameters[0],option.parameters[1],option.parameters[2]=a or 0,b or 0,c or 0
+    option.name,option.sprite,option.width,option.height=key,sprite,width,height
+    option.caption,option.hint,option.help=title,hint,details
     r.count+=1
 end
 -- Return an ordinary Luau list of decimal arguments. String matching
@@ -46,9 +46,4 @@ local function replaceInt(text:string,word:string):string
     if i and j then return string.sub(text,1,i-1)..word..string.sub(text,j+1) end
     return text
 end
-local function clock(hour:number,minute:number,second:number,battery:number):string
-    local time=string.format("Local time  %02d:%02d:%02d",hour,minute,second)
-    if battery>=0 then time..="\n\nBattery  "..tostring(battery).."%" end
-    return time
-end
-return table.freeze({numbers=numbers,replaceInt=replaceInt,clock=clock,button=button,add=safeAdd,position=position,bank=bank,price=price})
+return table.freeze({numbers=numbers,replaceInt=replaceInt,button=button,add=safeAdd,position=position,bank=bank,price=price})

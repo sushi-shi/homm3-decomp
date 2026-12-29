@@ -1,0 +1,13 @@
+# Rules broken on purpose for "oracle.py --breaks": each case must pass, and must fail once its script says something else.
+# This shows that a case really runs the rule it is about.
+cases	case	script	text	broken
+skills	estates	wog_estates_i	r.extra += e.rank * 5 * e.level	r.extra += e.rank * 6 * e.level
+skills	mysticism	wog_mysticism	e.limit*e.rank//20	e.limit*e.rank//10
+skills	pathfinding	wog_pathfinding	r.minimumSpeed=5+e.rank	r.minimumSpeed=4+e.rank
+skills	scouting	wog_scouting_i	r.rogues = 2*rank-1	r.rogues = 2*rank
+landmarks	Arcane Tower	wog_arcane_tower	r.power[gain], r.power[loss] = 1, -1	r.power[gain], r.power[loss] = 1, -2
+era-creatures	wights	es_ghost_block	r.hitPoints // 3 * 2	r.hitPoints // 3 * 3
+difficulty-calendar	payday in the third week	difficulty_ai	({2000,3000,4000,5000,7000})[n]	({2001,3001,4001,5001,7001})[n]
+hero-screen-classes	the keys W, A and E	ac_bonus_table	api.draw(1,50)	api.draw(1,49)
+mana-shrines	a first circle shrine twice	es_mana_shrines	e.level * 5	e.level * 4
+tour-era	a corpse	es_skeleton_artifacts	r.count = e.hp // 5	r.count = e.hp // 6

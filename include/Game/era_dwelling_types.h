@@ -1,0 +1,25 @@
+#ifndef HOMM3_ERA_DWELLING_TYPES_H
+#define HOMM3_ERA_DWELLING_TYPES_H
+
+#include "armygrp.h"
+
+namespace Era {
+// The generator subtype comes from a signed 16-bit field of the map cell.
+// Mod rows can be sparse. Ask for the actual creatures before using a row.
+int dwellingLimit(int type);
+const TCreatureType* dwellingCreatures(int type, int subtype);
+const char* dwellingName(int type, int subtype);
+
+// A frame of the dwelling's own group in the overview, or a separate
+// picture. A negative source frame uses the first built-in portrait.
+struct DwellingPortrait {
+    int frame;
+    const char* image;
+    int imageFrame;
+
+    DwellingPortrait() : frame(-1), image(NULL), imageFrame(0) {}
+};
+DwellingPortrait dwellingPortrait(int type, int subtype);
+}
+
+#endif

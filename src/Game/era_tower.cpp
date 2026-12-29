@@ -14,17 +14,25 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_dialog.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
 #include "era_calendar.h"
 #include "era_ranks.h"
+#include "era_changes.h"
 #include "era_skills.h"
+#include "army.h"
+#include "era_neutral.h"
+#include "era_window.h"
+#include "era_mithril.h"
 #include "bridge.h"
 #include "state.h"
 
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 namespace Era {
 
@@ -37,24 +45,33 @@ static const unsigned powers[] = {
 
 struct Enhancement {
     int unit;
+    int healthGain;
     TCreatureTypeTraits base;
-    char singular[40], plural[40], description[512];
+    std::string singular, plural, description;
 };
-static Enhancement s_changes[12];
+static Enhancement s_changes[kNumCreatureAndSiegeWeaponTypes];
 static int s_count;
 
-// Only persistent increases go into the save. Rebuild the table after
+// Only persistent increases go into the save. They are added after
 // adventure growth is restored and before temporary weekly bonuses.
 enum SpeciesField {
     Visits, Step, Attack=Step+5, Defense, Damage, Health, Speed, Growth,
     Shots, Charges, Value, Powers, Title, Stride
 };
+enum { Gains = Powers-Attack, Lessons = 11 };
 
 void resetSpecies()
 {
     while (s_count > 0) {
         const Enhancement& change = s_changes[--s_count];
-        creatureTable[change.unit] = change.base;
+        // A Wyvern Monarch can mature after the first lesson. Leave all
+        // dated health and gold changes for resetCharter to remove once.
+        TCreatureTypeTraits& live = creatureTable[change.unit];
+        const int health = live.hitPoints - change.healthGain;
+        const int gold = live.cost[GOLD];
+        live = change.base;
+        live.hitPoints = health;
+        live.cost[GOLD] = gold;
     }
 }
 
@@ -63,80 +80,120 @@ static Enhancement* original(int id)
     for (int i = 0; i < s_count; ++i)
         if (s_changes[i].unit == id)
             return s_changes+i;
-    if (s_count >= 12)
+    if (s_count >= kNumCreatureAndSiegeWeaponTypes)
         return NULL;
     Enhancement& base = s_changes[s_count++];
     base.unit = id;
+    base.healthGain = 0;
+    liftWeek(true);
     base.base = creatureTable[id];
+    liftWeek(false);
     return &base;
 }
 
-static int increased(int start, int key, int maximum)
+static void increase(int& value, int gain)
 {
-    int delta = read(SpeciesProgress,key);
-    return delta > 0 && start <= maximum - delta ? start+delta : start;
+    if (gain > 0)
+        value = value <= INT_MAX - gain ? value + gain : INT_MAX;
 }
 
-static void refresh(Enhancement& change)
+static void add(Enhancement& change, const int* gains)
 {
-    const int key = change.unit * Stride;
+    TCreatureTypeTraits& t = creatureTable[change.unit];
+    increase(t.attackSkill, gains[0]);
+    increase(t.defenseSkill, gains[1]);
+    increase(t.damageLowBound, gains[2]);
+    increase(t.damageHighBound, gains[2]);
+    const int health = t.hitPoints;
+    increase(t.hitPoints, gains[3]);
+    change.healthGain += t.hitPoints - health;
+    increase(t.speed, gains[4]);
+    increase(t.growthRate, gains[5]);
+    increase(t.numShots, gains[6]);
+    increase(t.m_numSpells, gains[7]);
+    increase(t.AI_value, gains[8]);
+}
+
+static void teach(TCreatureTypeTraits& t, int lesson)
+{
+    t.attributes |= powers[lesson-1];
+    if (lesson == 3) {
+        t.attributes |= creatureNoMorale;
+        t.attributes &= ~creatureAlive;
+    } else if (lesson == 4)
+        t.attributes &= ~(creatureUndead | creatureNoMorale);
+}
+
+// The abilities in the order in which they were bought.
+static int lessons(int id, int* list)
+{
+    int count = 0;
+    int left = read(SpeciesProgress,id*Stride+Powers);
+    for (int i = 0; i < Lessons; ++i) {
+        int one = read(SpeciesLessons,id*Lessons+i);
+        if (one > 0 && one <= Lessons && (left & (1<<(one-1)))) {
+            list[count++] = one;
+            left &= ~(1<<(one-1));
+        }
+    }
+    // Games saved before the order was kept.
+    for (int j = 1; j <= Lessons; ++j)
+        if (left & (1<<(j-1)))
+            list[count++] = j;
+    return count;
+}
+
+static void rename(Enhancement& change)
+{
     TCreatureTypeTraits& t = creatureTable[change.unit];
     const TCreatureTypeTraits& b = change.base;
-    t.attackSkill = increased(b.attackSkill,key+Attack,1000);
-    t.defenseSkill = increased(b.defenseSkill,key+Defense,1000);
-    t.damageLowBound = increased(b.damageLowBound,key+Damage,1000000);
-    t.damageHighBound = increased(b.damageHighBound,key+Damage,1000000);
-    t.hitPoints = increased(b.hitPoints,key+Health,1000000);
-    t.speed = increased(b.speed,key+Speed,1000);
-    t.growthRate = increased(b.growthRate,key+Growth,1000);
-    t.numShots = increased(b.numShots,key+Shots,1000);
-    t.m_numSpells = increased(b.m_numSpells,key+Charges,1000);
-    t.AI_value = increased(b.AI_value,key+Value,INT_MAX);
-    int flags = read(SpeciesProgress,key+Powers);
-    SpeciesTitle text = {read(SpeciesProgress,key+Title)};
-    for (int i = 0; i < 11; ++i) {
-        text.acquired[i] = (flags & (1<<i)) != 0;
-        if (text.acquired[i])
-            t.attributes |= powers[i];
-    }
-    if (text.acquired[2]) {
-        t.attributes &= ~creatureAlive;
-        t.attributes |= creatureNoMorale;
-    } else if (text.acquired[3]) {
-        t.attributes &= ~creatureUndead;
-        if (!text.acquired[4])
-            t.attributes &= ~creatureNoMorale;
-    }
+    SpeciesTitle e = {read(SpeciesProgress,change.unit*Stride+Title)};
+    e.described = b.special_ability && *b.special_ability;
+    e.shooter = (t.attributes & creatureShootingArmy) != 0;
+    lessons(change.unit,e.gained);
     SpeciesTitleResult label = {{0}};
-    if (text.id<1 || text.id>76 || !handles(onSpeciesTitle) || !emit(text,label))
+    if (e.id<1 || e.id>76 || !handles(onSpeciesTitle) || !emit(e,label))
         return;
-    if (label.prefix[0] && b.m_name && b.m_plural_name &&
-        strlen(label.prefix)+strlen(b.m_name)+2<=sizeof(change.singular) &&
-        strlen(label.prefix)+strlen(b.m_plural_name)+2<=sizeof(change.plural)) {
-        sprintf(change.singular,"%s %s",label.prefix,b.m_name);
-        sprintf(change.plural,"%s %s",label.prefix,b.m_plural_name);
-        t.m_name = change.singular;
-        t.m_plural_name = change.plural;
+    if (label.prefix[0] && b.m_name && b.m_plural_name) {
+        change.singular = std::string(label.prefix)+" "+b.m_name;
+        change.plural = std::string(label.prefix)+" "+b.m_plural_name;
+        t.m_name = change.singular.c_str();
+        t.m_plural_name = change.plural.c_str();
     }
-    const char* old = b.special_ability ? b.special_ability : "";
-    if (label.details[0] && strlen(old)+strlen(label.details)+2<=sizeof(change.description)) {
-        sprintf(change.description,"%s %s",old,label.details);
-        t.special_ability = change.description;
+    if (label.details[0]) {
+        change.description = std::string(b.special_ability ? b.special_ability : "")+label.details;
+        t.special_ability = change.description.c_str();
     }
 }
 
 void loadSpecies()
 {
-    if (!handles(onEmeraldTower))
+    if (!handles(onSpeciesTitle))
         return;
     for (int id=0; id<kNumCreatureAndSiegeWeaponTypes; ++id) {
-        int count = read(SpeciesProgress,id*Stride+Visits);
-        if (!unitAvailable(id) || count<=0 || count>10000)
+        const int key = id*Stride;
+        if (!unitAvailable(id) || read(SpeciesProgress,key+Visits)<=0)
             continue;
         Enhancement* base = original(id);
-        if (base)
-            refresh(*base);
+        if (!base)
+            continue;
+        int gains[Gains], list[Lessons], i;
+        for (i=0; i<Gains; ++i)
+            gains[i] = read(SpeciesProgress,key+Attack+i);
+        add(*base,gains);
+        const int count = lessons(id,list);
+        for (i=0; i<count; ++i)
+            teach(creatureTable[id],list[i]);
+        rename(*base);
     }
+}
+
+// Devils move by teleport and never fly, whatever else gives them wings.
+void groundDevil(army& stack)
+{
+    if (handles(onSpeciesTitle) && (stack.armyType==eCreatureDevil || stack.armyType==eCreatureArchDevil ||
+                                    stack.armyType==eCreatureHellBaron))
+        stack.sMonInfo.attributes &= ~creatureFlyingArmy;
 }
 
 static void examine(Species& s, const armyGroup& group, int slot)
@@ -152,19 +209,20 @@ static void examine(Species& s, const armyGroup& group, int slot)
     s.level = t.level;
     s.value = t.AI_value;
     s.growth = t.growthRate;
-    s.damage = t.damageLowBound;
+    s.damage = t.damageHighBound;
     s.hp = t.hitPoints;
     s.speed = t.speed;
     s.charges = t.m_numSpells;
     s.shots = t.numShots;
-    s.attack = t.attackSkill;
-    s.defense = t.defenseSkill;
     s.shooter = (t.attributes & creatureShootingArmy)!=0;
+    s.archer = handles(onBattleExperience) && hasLine(id,'f','S');
     s.weekly = weekBonus(id);
+    strncpy(s.one,t.m_name,sizeof(s.one)-1);
+    strncpy(s.many,t.m_plural_name,sizeof(s.many)-1);
     s.times = read(SpeciesProgress,key+Visits);
     int flags = read(SpeciesProgress,key+Powers);
     int i;
-    for (i=0; i<11; ++i) {
+    for (i=0; i<Lessons; ++i) {
         s.hits[i] = (t.attributes & powers[i])!=0;
         s.acquired[i] = (flags & (1<<i))!=0;
     }
@@ -172,115 +230,93 @@ static void examine(Species& s, const armyGroup& group, int slot)
         s.steps[i] = read(SpeciesProgress,key+Step+i);
 }
 
-static bool enhance(hero* who, const EmeraldTower& e, const EmeraldTowerResult& r)
+static bool canSacrifice(const armyGroup& army, const Visit& e, int unit, int count)
 {
-    if (r.slot<0 || r.title==0)
+    if (!unitAvailable(unit))
         return false;
-    const Species& s = e.species[r.slot];
-    if (s.unit<0 || s.weekly || s.times>=10000 || (s.times==0 && e.total>=12))
-        return false;
-    int i;
-    for (i=0; i<8; ++i)
-        if (r.price[i]>e.funds[i] || (r.price[i]<0 && (i!=GEMS || e.funds[i]>INT_MAX+r.price[i])))
-            return false;
-    armyGroup& army = who->heroArmy;
-    int remaining = r.sacrifice;
-    bool alive = false;
-    for (i=0; i<7; ++i) {
-        int count = army.numTroops[i];
-        if (army.armies[i]==s.unit && count>0) {
-            int take = remaining<count ? remaining : count;
-            remaining -= take;
-            count -= take;
-        }
-        if (army.armies[i]>=0 && count>0)
-            alive = true;
+    __int64 matching = 0;
+    bool other = false;
+    for (int i=0; i<7; ++i) {
+        if (army.numTroops[i]<=0 || !unitAvailable(army.armies[i]))
+            continue;
+        if (army.armies[i]==unit && !e.troops[i].banners)
+            matching += army.numTroops[i];
+        else
+            other = true;
     }
-    if (remaining || !alive)
-        return false;
-    int key = s.unit*Stride;
-    int gains[] = {r.attack,r.defense,r.damage,r.hp,r.speed,r.growth,r.shots,r.charges,r.value};
-    for (i=0; i<9; ++i) {
-        int have = read(SpeciesProgress,key+Attack+i);
-        if (have < 0 || have > INT_MAX-gains[i])
-            return false;
-    }
-    Enhancement* base = original(s.unit);
-    if (!base)
-        return false;
-    for (i=0; i<7; ++i)
-        gpGame->player[who->playerOwner].resources[i] -= r.price[i];
-    store(Mithril,who->playerOwner,e.funds[7]-r.price[7]);
-    remaining = r.sacrifice;
-    for (i=0; i<7 && remaining; ++i)
-        if (army.armies[i]==s.unit && army.numTroops[i]>0) {
-            int take = remaining<army.numTroops[i] ? remaining : army.numTroops[i];
-            remaining -= take;
-            army.numTroops[i] -= take;
-            if (!army.numTroops[i])
-                army.Dismiss(i);
-        }
-    syncRanks(army);
-    store(SpeciesProgress,key+Visits,s.times+1);
-    store(SpeciesProgress,key+Title,r.title);
-    if (r.ability)
-        store(SpeciesProgress,key+Powers,read(SpeciesProgress,key+Powers)|(1<<(r.ability-1)));
-    for (i=0; i<5; ++i)
-        store(SpeciesProgress,key+Step+i,r.steps[i]);
-    for (i=0; i<9; ++i)
-        store(SpeciesProgress,key+Attack+i,read(SpeciesProgress,key+Attack+i)+gains[i]);
-    refresh(*base);
-    return true;
+    return matching>=count && (other || matching>count);
 }
 
-bool improveSpecies(hero* who, const type_point& point, bool human)
+static void sacrifice(armyGroup& army, const Visit& e, int unit, int count)
 {
-    if (!handles(onEmeraldTower) || !who || unsigned(who->playerOwner)>=kNumPlayers)
-        return false;
-    EmeraldTower e = {0};
-    e.human = human;
-    e.mithril = hasMithril();
-    e.day = gpGame->get_current_turn();
-    e.used = read(LandmarkState,tile(point)*8);
-    e.choice = -1;
-    e.total = s_count;
-    int i;
-    for (i=0; i<4; ++i)
-        e.roll[i] = roll16();
-    for (i=0; i<7; ++i) {
-        examine(e.species[i],who->heroArmy,i);
-        e.funds[i] = gpGame->player[who->playerOwner].resources[i];
-    }
-    e.funds[7] = read(Mithril,who->playerOwner);
-    for (int step=0; step<64; ++step) {
-        EmeraldTowerResult r = {0};
-        r.slot = -1;
-        if (!emit(e,r))
-            break;
-        if (r.action==1 && human) {
-            const char* labels[8];
-            int count=0;
-            while (count<8 && r.choices[count][0]) {
-                labels[count]=r.choices[count];
-                ++count;
-            }
-            if (!count)
-                break;
-            e.choice=choose(r.prompt,labels,count);
-            e.phase=r.phase;
-        } else {
-            if (r.action==2 && human && r.price[GEMS]>0 && r.price[GEMS]<=e.funds[GEMS])
-                gpGame->player[who->playerOwner].resources[GEMS]-=r.price[GEMS];
-            if (r.action==3) {
-                if (!enhance(who,e,r))
-                    return false;
-                store(LandmarkState,tile(point)*8,e.day);
-            }
-            if (human && r.prompt[0])
-                NormalDialog(r.prompt,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-            return r.action==3;
+    for (int i=0; i<7 && count>0; ++i)
+        if (army.armies[i]==unit && army.numTroops[i]>0 && !e.troops[i].banners) {
+            int take = count<army.numTroops[i] ? count : army.numTroops[i];
+            count -= take;
+            army.numTroops[i] -= take;
+            if (!army.numTroops[i])
+                removeStack(army,i);
         }
-    }
-    return false;
+    syncRanks(army);
 }
+
+static void enhance(int id, const SpeciesImprovement& r)
+{
+    Enhancement* base = original(id);
+    if (!base) {
+        report("The Emerald Tower cannot keep another kind of creature");
+        return;
+    }
+    const int key = id*Stride;
+    const int gains[Gains] = {r.attack,r.defense,r.damage,r.hp,r.speed,r.growth,r.shots,r.charges,r.value};
+    int i;
+    store(SpeciesProgress,key+Visits,read(SpeciesProgress,key+Visits)+1);
+    store(SpeciesProgress,key+Title,r.title);
+    for (i=0; i<5; ++i)
+        store(SpeciesProgress,key+Step+i,r.steps[i]);
+    for (i=0; i<Gains; ++i) {
+        int value = read(SpeciesProgress,key+Attack+i);
+        increase(value,gains[i]);
+        store(SpeciesProgress,key+Attack+i,value);
+    }
+    add(*base,gains);
+    if (r.ability) {
+        int list[Lessons];
+        store(SpeciesLessons,id*Lessons+lessons(id,list),r.ability);
+        store(SpeciesProgress,key+Powers,read(SpeciesProgress,key+Powers)|(1<<(r.ability-1)));
+        teach(creatureTable[id],r.ability);
+    }
+    rename(*base);
+}
+
+void describeSpecies(Visit& e, const hero& who)
+{
+    e.speciesCount = s_count;
+    memset(e.species, 0, sizeof(e.species));
+    for (int i = 0; i < 7; ++i)
+        examine(e.species[i],who.heroArmy,i);
+}
+
+bool canImproveSpecies(const hero& who, const Visit& e, const SpeciesImprovement& gain)
+{
+    if (e.site != 65 || !handles(onSpeciesTitle) || unsigned(gain.slot) >= 7 ||
+        s_count != e.speciesCount || !gain.title)
+        return false;
+    const Species& subject = e.species[gain.slot];
+    const int unit = subject.unit;
+    if (!unitAvailable(unit) || (s_count >= kNumCreatureAndSiegeWeaponTypes && !subject.times) ||
+        subject.times != read(SpeciesProgress,unit*Stride+Visits) || subject.times == INT_MAX ||
+        (gain.ability && subject.acquired[gain.ability-1]))
+        return false;
+    return gain.sacrifice > 0 && matchesArmy(e.troops,who.heroArmy) &&
+        canSacrifice(who.heroArmy,e,unit,gain.sacrifice);
+}
+
+void improveSpecies(hero& who, const Visit& e, const SpeciesImprovement& gain)
+{
+    const int unit = e.species[gain.slot].unit;
+    sacrifice(who.heroArmy,e,unit,gain.sacrifice);
+    enhance(unit,gain);
+}
+
 } // namespace Era

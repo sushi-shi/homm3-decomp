@@ -1,9 +1,15 @@
 --!strict
+--@option 787
 -- ERA Scripts 787
 local api = require("./api")
 local ids = require("./ids")
-local text = require("./english").es787
+local say = require("./text_es787").say
+local label = require("./text_wog_3").say
 local rank = { "Basic", "Advanced", "Expert" }
+-- era_progress.cpp inserts the hero and current spell points at display time.
+local fields: {[string]: string | number} = {
+    hero="@hero@", currSp="@currSp@", maxSp="@maxSp@", regenSp="@regenSp@",
+}
 
 -- The original variables round after each single-precision operation.
 local function single(value: number): number
@@ -13,6 +19,9 @@ local function single(value: number): number
 end
 
 local function recover(e: api.ManaRecovery, r: api.ManaRecoveryResult)
+    if e.phase ~= "rate" and e.phase ~= "rules" then return end
+    r.mode = "replace"
+    if e.phase == "rules" then return end
     local coeff = 1 + e.mysticism + e.difficulty
     if e.specialist and e.mysticism > 0 then coeff += 1 end
     if e.charm then coeff += 1 end
@@ -24,8 +33,9 @@ local function recover(e: api.ManaRecovery, r: api.ManaRecoveryResult)
     local percent = (if indoor then 20 else 3) * coeff
     local restore = math.max(minimum, math.floor(single(single(e.maximum / 100) * percent)))
     r.rate = if e.well then e.maximum else math.min(restore, e.maximum)
-    r.details = text.heroScr
-    r.mapHint = text.advMap
+    -- manaHint supplies the hero and the current and maximum spell points.
+    r.details = say("es.787.heroScr", fields)
+    r.mapHint = say("es.787.advMap", fields)
 end
 
 local function item(e: api.Artifact, r: api.ArtifactResult)
@@ -36,17 +46,23 @@ local function item(e: api.Artifact, r: api.ArtifactResult)
 end
 
 local function detail(n: number): string
-    local s = string.gsub(text.desc, "@percent1@", tostring(n * 3))
-    s = string.gsub(s, "@min1@", tostring(n))
-    s = string.gsub(s, "@percent2@", tostring(n * 20))
-    return (string.gsub(s, "@min2@", tostring(n * 20)))
+    return say("es.787.desc", {percent1=n*3, min1=n, percent2=n*20, min2=n*20})
 end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.kind == "skill" and e.id == ids.skill.mysticism and e.rank > 0 then
-        r.text = "{" .. rank[e.rank] .. " Mysticism}" .. detail(e.rank)
+        -- Lines 30-40 use the current skill name, including any braces WoG added to it.
+        local title = if e.rankName ~= "" then e.rankName else rank[e.rank]
+        r.text = "{" .. title .. " " .. api.name("skill", e.id) .. "}" .. detail(e.rank)
+        if api.profile.wog_mysticism ~= nil then
+            r.text ..= "\n"
+            for level = 1, e.rank do r.text ..= say("wog.35.desc" .. level) end
+        end
+        if api.profile.wog_mysticism_ii ~= nil then
+            r.text ..= "\n" .. label(tostring(175151 + e.rank))
+        end
     elseif e.kind == "specialty" and e.ability == 0 and e.subject == ids.skill.mysticism then
-        r.text = text.spec
+        r.text = say("es.787.spec")
     elseif e.kind == "artifact" and e.id >= ids.artifact.charmOfMana and e.id <= ids.artifact.mysticOrbOfMana then
         r.text = (string.match(r.text, "^%b{}") or "") .. detail(e.id - ids.artifact.charmOfMana + 1)
     end

@@ -2,6 +2,7 @@
 #define HOMM3_REMOTE_H
 
 #include <deque>
+#include <string>
 
 #include "fixed_ints.h"
 #include "bitmap16.h"
@@ -29,6 +30,8 @@ public:
     char names[kNumPlayers][PLAYER_NAME_SIZE];
 
     CHotSeatMan() { Clear(); }
+
+    static std::string DefaultName(const char* name, i32 player);
 
     void Clear() { playerCount = 0; }
 
@@ -152,6 +155,7 @@ public:
     void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
     void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
     void __cdecl PlayerEnterMsg(const char* cChatMsg, ...);
+    void QuietMsg(const char* text);
     void PlayChatSound(sample* preferred);
 
     void UpdateWidget(textWidget* widget, bool killOld, i32 numLines);

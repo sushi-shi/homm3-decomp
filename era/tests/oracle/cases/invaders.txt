@@ -1,0 +1,55 @@
+# Option 763 checks the remaining colors and alliances before a raid.
+map A Viking We Shall Go Allied.h3m
+module es_hidden_enemies
+seed 2306
+
+case the first invasion
+expect player.7.heroes 2
+expect player.7.team 7
+expect state.InvaderTeam.value.0 8
+expect player.7.currentHero 95
+expect hero.74.movement 1500
+setup date 1 4 7
+endturn
+
+# Give each living color a team of its own. Leave just Pink available.
+# Teal needs a town to survive the end-of-day loss check.
+case seven alliances and one empty seat
+expect player.6.dead 0
+expect player.7.dead 0
+expect player.7.team 8
+expect state.InvaderTeam.value.0 0
+setup date 1 4 7
+setup erm OW:I6/1/0
+setup erm CA0/0:O6
+setup erm OW:T0/0 T1/1 T2/2 T3/3 T4/4 T5/5 T6/6
+endturn
+
+case an earlier raid assigned the hidden alliance
+expect player.7.team 5
+expect state.InvaderTeam.value.0 6
+setup date 1 4 7
+setup erm SN:W^es_763_hiddenAlliancePlusOne^/6
+endturn
+
+case no vacant seat
+expect player.6.dead 0
+expect player.7.dead 0
+expect player.7.heroes 0
+setup date 1 4 7
+setup erm OW:I6/1/0 I7/1/0
+setup erm CA0/0:O6
+setup erm CA0/2:O7
+endturn
+
+case villages on the boundary of the invasion chance
+setup date 1 4 7
+setup erm CA0/0:B2/7
+roll option 763 - hidden enemies.erm:61 13
+endturn
+
+case every town passes the roll until the hero roster is full
+expect player.7.heroes 8
+setup date 1 4 7
+roll option 763 - hidden enemies.erm:61 0
+endturn

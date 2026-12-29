@@ -8,11 +8,26 @@ endif()
 # Keep the typed mod interface and rule implementations on the ERA branch.
 set(era_root "${PROJECT_SOURCE_DIR}/era")
 set(era_gen "${PROJECT_BINARY_DIR}/era")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${era_root}/schema.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${era_root}/schema.py" "${era_root}/rule_api.h"
+  "${era_root}/rules/catalog.json" "${era_root}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
                 COMMAND_ERROR_IS_FATAL ANY)
 
 set(era_sources
+  era_rule_host.cpp
+  era_rule_orders.cpp
+  era_rule_world.cpp
+  era_rule_roster.cpp
+  era_rule_progress.cpp
+  era_rule_market.cpp
+  era_rule_travel.cpp
+  era_rule_sites.cpp
+  era_rule_battle.cpp
+  era_rule_hits.cpp
+  era_rule_field.cpp
+  era_rule_actions.cpp
+  era_abyss.cpp
   era.cpp
   era_repairs.cpp
   era_festival.cpp
@@ -24,19 +39,62 @@ set(era_sources
   era_mastery.cpp
   era_arcana.cpp
   era_relics.cpp
+  era_picker.cpp
+  era_start_options.cpp
+  era_creature_bank.cpp
+  era_object_sounds.cpp
+  era_bank_rewards.cpp
+  era_rewards.cpp
+  era_visits.cpp
   era_engineering.cpp
   era_officers.cpp
   era_field_training.cpp
+  era_hits.cpp
   era_adventure.cpp
   era_career.cpp
+  era_changes.cpp
+  era_turn_order.cpp
+  era_turn_actor.cpp
+  era_choice.cpp
+  era_commander_window.cpp
+  era_file_window.cpp
+  era_help.cpp
+  era_help_objects.cpp
+  era_language.cpp
+  era_config_export.cpp
+  era_language_window.cpp
+  era_levels.cpp
+  era_menu_list.cpp
+  era_restart.cpp
+  era_translation.cpp
+  era_options_window.cpp
+  era_panels.cpp
+  era_rounds.cpp
   era_modes.cpp
   era_human_ai.cpp
   era_mixed.cpp
   era_trainer.cpp
+  era_trainer_window.cpp
   era_editor.cpp
   era_conversion.cpp
   era_neutral.cpp
+  era_cells.cpp
   era_options.cpp
+  era_settings.cpp
+  era_system_options.cpp
+  era_sounds.cpp
+  era_before_battle.cpp
+  era_map_drag.cpp
+  era_health_bars.cpp
+  era_health_bar_options.cpp
+  era_battle_panel.cpp
+  era_turns.cpp
+  era_battle_bars.cpp
+  era_marked_spells.cpp
+  era_margin.cpp
+  era_creature_view.cpp
+  era_creature_options.cpp
+  era_pixels.cpp
   era_charter.cpp
   era_field.cpp
   era_training.cpp
@@ -44,21 +102,45 @@ set(era_sources
   era_spies.cpp
   era_garrison.cpp
   era_machines.cpp
+  era_stock.cpp
   era_specialist.cpp
   era_instinct.cpp
   era_balance.cpp
   era_profile.cpp
+  era_generation.cpp
+  era_generation_settings.cpp
+  era_generation_window.cpp
+  era_map_selection.cpp
+  era_map_names.cpp
+  era_lang.cpp
+  era_maps.cpp
   era_mithril.cpp
+  era_merit_windows.cpp
+  era_bounty_windows.cpp
+  era_battle_log.cpp
+  era_battle_keys.cpp
+  era_quest_log.cpp
+  era_active_spells.cpp
+  era_spell_hints.cpp
+  era_spell_market.cpp
+  era_forest.cpp
+  era_town_marks.cpp
+  era_bonus_table.cpp
   era_cave.cpp
   era_tower.cpp
   era_site_battle.cpp
   era_henchmen.cpp
+  era_beasts.cpp
+  era_demolition.cpp
+  era_dwellings.cpp
   era_gear.cpp
+  era_charm.cpp
   era_commanders.cpp
   era_actions.cpp
   era_party.cpp
   era_chests.cpp
   era_calendar.cpp
+  era_freelancers.cpp
   era_landmarks.cpp
   era_skills.cpp
   era_input.cpp
@@ -66,9 +148,20 @@ set(era_sources
   era_achievements.cpp
   era_mortality.cpp
   era_ranks.cpp
+  era_rank_window.cpp
+  era_talents.cpp
+  era_rematch.cpp
+  era_attack_choice.cpp
   era_bank.cpp
+  era_curses.cpp
+  era_emissary.cpp
+  era_ten_skills.cpp
+  era_wallpaper.cpp
+  era_fate.cpp
+  era_sphinx.cpp
   era_randomizer.cpp
   era_factions.cpp
+  era_setup.cpp
   era_sites.cpp
   era_monsters.cpp
   era_economy.cpp
@@ -77,11 +170,19 @@ set(era_sources
   era_progress.cpp
   era_spells.cpp
   era_combat.cpp
+  era_damage.cpp
+  era_orders.cpp
+  era_strikes.cpp
+  era_hero_view.cpp
+  era_deploy.cpp
   era_world.cpp
   era_rules.cpp
+  era_level_window.cpp
+  era_window.cpp
+  era_buttons.cpp
   era_dialog.cpp)
 target_sources(Heroes3 PRIVATE ${era_sources})
-set_property(SOURCE ${era_sources} APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
+set_property(SOURCE ${era_sources} levelupwindow.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp
@@ -160,6 +261,8 @@ target_sources(Heroes3 PRIVATE
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/filepicture.cpp
+  ../ResourceManager/modpicture.cpp
   mainmenu.cpp
   mapcell.cpp
   misc.cpp
@@ -238,6 +341,7 @@ target_link_libraries(Heroes3 PRIVATE
   wsock32.lib
   kernel32.lib
   user32.lib
+  imm32.lib
   gdi32.lib
   winspool.lib
   comdlg32.lib
@@ -257,3 +361,6 @@ target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
 homm3_resources(Heroes3 game heroes3.rc)
 
 include("${era_root}/tests/integration.cmake")
+include("${era_root}/tests/oracle/port/oracle.cmake")
+include("${era_root}/tests/oracle/port/generator.cmake")
+include("${era_root}/tests/hotseat/port.cmake")

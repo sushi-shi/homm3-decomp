@@ -779,7 +779,8 @@ void type_sacrifice_window::set_artifact_mode()
     all_artifacts_button->enable(
         current_hero->get_number_in_backpack(true) > 0
         || current_hero->get_equipped_artifacts(true) > 0);
-    creatures_button->enable(can_sacrifice_creatures);
+    // WoG lets every hero give both, whatever the alignment.
+    creatures_button->enable(can_sacrifice_creatures || Era::plugins());
     update_experience();
 }
 
@@ -883,8 +884,8 @@ void type_sacrifice_window::set_creature_mode()
         NULL, true);
     creature_name_widget->set_visible(false);
     all_creatures_button->enable(
-        current_hero->heroArmy.get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
-    artifacts_button->enable(can_sacrifice_artifacts);
+        current_hero->heroArmy.get_creature_total() > 1);
+    artifacts_button->enable(can_sacrifice_artifacts || Era::plugins());
     update_experience();
 }
 
@@ -1225,7 +1226,7 @@ i32 type_sacrifice_window::sacrifice(message& msg)
             window->update_creature_offering(window->current_creature);
             window->creature_name_widget->set_visible(false);
             window->all_creatures_button->enable(
-                army->get_creature_total() > (Era::unarmedSpeed() ? 0 : 1));
+                army->get_creature_total() > 1);
             window->creature_slider->SetResolution(1);
             window->creature_slider->SetState(0);
             window->creature_slider->enable(false);
@@ -1358,7 +1359,7 @@ i32 type_sacrifice_window::get_max_amount(i32 slot) const
                 < current_hero->heroArmy.numTroops[other])
             break;
     }
-    if (!Era::unarmedSpeed() && other == armyGroup::ARMY_GROUP_SLOT_COUNT)
+    if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
         --amount;
     return amount;
 }
@@ -1628,9 +1629,24 @@ static const TCreatureType
 
 static TCreatureType transformation(TCreatureType type)
 {
-    if (type >= kNumCreatureTypes)
-        return akCreatureTypeTraits[type].attributes & creatureDragon ? eCreatureBoneDragon : eCreatureSkeleton;
-    return g_skeletonTransformerTargets[type];
+    if (type < kNumCreatureTypes)
+        return g_skeletonTransformerTargets[type];
+    // WoG's own table (0x7C3D00), as "skeleton transformer fix.bin" leaves it.
+    switch (type) {
+    case eCreatureDiamondDragon:
+    case eCreatureDarknessDragon:
+    case eCreatureHellHydra:
+    case eCreatureGorynych:
+        return eCreatureBoneDragon;
+    case eCreatureGhost:
+    case eCreatureEmissaryOfWar:
+    case eCreatureEmissaryOfPeace:
+    case eCreatureEmissaryOfMana:
+    case eCreatureEmissaryOfLore:
+        return type;
+    default:
+        return type < eCreatureSupremeArchangel ? type : eCreatureSkeleton;
+    }
 }
 
 // Each army has two rows of three slots and one centered slot.
@@ -1699,7 +1715,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     type_func_button* exitButton = new type_func_button(
         392, 416, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT,
-        widget_id++, "iCancel.def", exit_click);
+        widget_id++, Era::plugins() ? "iCN6432.def" : "iCancel.def", exit_click);
     exitButton->set_help_text(
         gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);

@@ -48,13 +48,19 @@ pub enum Review {
 }
 
 impl Review {
-    pub fn show(&self, ui: &mut Ui, catalog: &Catalog, current: &Selection) -> Option<Selection> {
+    pub fn show(
+        &self,
+        ui: &mut Ui,
+        catalog: &Catalog,
+        current: &Selection,
+        assets: &[Asset],
+    ) -> Option<Selection> {
         let (next, old, new, confirm) = match self {
             Self::Enable { group, next, .. } => {
                 heading(ui, &format!("Enable {group}?"));
                 muted(
                     ui,
-                    "The list includes required scripts. Existing settings take priority, then the first compatible script in pack order.",
+                    "The list includes required scripts. Existing settings stay in place. Some selections can turn other scripts off.",
                 );
                 (next, current, next, "Enable listed scripts")
             }
@@ -76,6 +82,9 @@ impl Review {
                 for message in skipped {
                     ui.colored_label(ALERT, message);
                 }
+            }
+            for message in catalog.advice(next, assets) {
+                ui.colored_label(GOLD, message);
             }
             caption(ui, &format!("CHANGES    /    {}", changes.len()));
             for (id, _) in &changes {
@@ -124,8 +133,10 @@ impl Edit {
                     };
                     // A missing prerequisite can be inserted before an
                     // existing entry anywhere in an imported profile.
+                    let excluded = catalog.excluded(&proposed);
                     let added = proposed
                         .iter()
+                        .filter(|(id, _)| !excluded.contains(id.as_str()))
                         .filter(|(id, _)| !next.iter().any(|(existing, _)| existing == id));
                     if let Some(asset) = added
                         .filter_map(|(id, _)| catalog.get(id))
@@ -293,7 +304,7 @@ impl Editor {
                     });
                 if ui
                     .selectable_label(self.filter == Filter::Enabled, enabled)
-                    .on_hover_text("Show enabled scripts in load order")
+                    .on_hover_text("Show selected scripts")
                     .clicked()
                 {
                     self.filter = if self.filter == Filter::Enabled {
@@ -307,6 +318,7 @@ impl Editor {
         });
         ui.add_space(6.0);
         let rows = self.visible(catalog, active);
+        let excluded = catalog.excluded(active);
         if !rows.contains(&self.focus.as_str()) {
             self.focus = rows.first().copied().unwrap_or_default().into();
         }
@@ -346,8 +358,10 @@ impl Editor {
                         }
                     });
                 } else {
-                    let label = if self.filter == Filter::Enabled {
-                        "LOAD ORDER"
+                    let label = if self.filter == Filter::Enabled && catalog.is_rules() {
+                        "ENABLED RULES"
+                    } else if self.filter == Filter::Enabled {
+                        "PROFILE ORDER"
                     } else {
                         "SCRIPT LIBRARY"
                     };
@@ -372,6 +386,8 @@ impl Editor {
                         };
                         let color = if catalog.get(id).is_none() {
                             ALERT
+                        } else if on && excluded.contains(id) {
+                            MUTED
                         } else if on {
                             GOLD
                         } else {
@@ -479,6 +495,7 @@ fn setting_mentions(setting: Setting, term: &str) -> bool {
         Setting::NeutralDifficulty => {
             neutral::LEVELS.iter().copied().any(matches)
                 || neutral::OPTIONS.iter().any(|(_, text)| matches(text))
+                || neutral::PRESETS.iter().any(|preset| matches(preset.label))
         }
         Setting::MapRules => {
             matches(map_rules::ANNOUNCE_LABEL)
@@ -510,7 +527,11 @@ fn details(
     heading(ui, &s.title);
     ui.label(RichText::new(id).monospace().small().color(MUTED))
         .on_hover_ui(|ui| {
-            ui.monospace(format!("{id}.luau"));
+            if catalog.is_rules() {
+                ui.label("Use this feature name in era.cfg.");
+            } else {
+                ui.monospace(format!("{id}.luau"));
+            }
             for source in s.sources.iter().take(4) {
                 ui.small(*source);
             }
@@ -520,6 +541,20 @@ fn details(
         });
     ui.add_space(2.0);
     ui.label(&s.description);
+    let excluded = catalog.excluded(active);
+    if excluded.contains(id) {
+        for script in active.iter().filter_map(|(key, _)| catalog.get(key)) {
+            if script.disables.contains(&s.id) {
+                ui.colored_label(GOLD, format!("{} turns this script off.", script.title));
+            }
+        }
+    }
+    if s.number != 0 {
+        muted(
+            ui,
+            format!("Script number {}. Higher numbers load first.", s.number),
+        );
+    }
     ui.add_space(6.0);
     ui.separator();
     ui.horizontal_wrapped(|ui| {
@@ -531,8 +566,10 @@ fn details(
         if tool(ui, toggle).clicked() {
             edit = Some(Edit::Toggle(id.into()));
         }
-        if let Some(index) = position {
-            muted(ui, format!("Order   {} / {}", index + 1, active.len()));
+        if let Some(index) = position
+            && !catalog.is_rules()
+        {
+            muted(ui, format!("Profile   {} / {}", index + 1, active.len()));
             if enabled_tool(ui, index > 0, "Earlier").clicked() {
                 edit = Some(Edit::Swap(index - 1));
             }
@@ -553,11 +590,16 @@ fn details(
         });
     }
     if position.is_some()
+        && !excluded.contains(id)
         && let Some(change) = related_settings(ui, id, current, catalog, active)
     {
         edit = Some(change);
     }
-    for (heading, keys) in [("REQUIRES", &s.requires), ("CONFLICTS WITH", &s.conflicts)] {
+    for (heading, keys) in [
+        ("REQUIRES", &s.requires),
+        ("NEEDS", &s.needs),
+        ("TURNS OFF", &s.disables),
+    ] {
         if keys.is_empty() {
             continue;
         }
@@ -566,17 +608,22 @@ fn details(
         for key in keys {
             let title = title_for(catalog, key);
             let enabled = active.iter().any(|(k, _)| k == key);
-            if enabled && s.conflicts.contains(key) {
-                ui.colored_label(ALERT, format!("{title} is enabled"));
+            if enabled && excluded.contains(key.as_str()) {
+                ui.colored_label(GOLD, format!("{title} will not run"));
+            } else if enabled && s.disables.contains(key) {
+                ui.colored_label(GOLD, format!("Enabling this will turn off {title}"));
             } else if enabled {
                 ui.colored_label(GOOD, format!("{title} is enabled"));
             } else {
                 muted(ui, title);
             }
         }
-        if heading == "REQUIRES" {
+        if matches!(heading, "REQUIRES" | "NEEDS") {
             muted(ui, "Dependencies are enabled automatically.");
         }
+    }
+    if excluded.contains(id) {
+        return edit;
     }
     for asset in &s.assets {
         if assets.contains(asset) {
@@ -639,8 +686,10 @@ fn map_rules_setting(ui: &mut Ui, value: &mut i32) {
         match mode {
             Mode::Fixed => "Use the checked rules on each new map.",
             Mode::Prompt => "Review the checked rules in the game before starting a map.",
+            Mode::EmptyPrompt => "Choose rules in the game before starting a map.",
+            Mode::AnyPair => "Draw two from all eligible rules on each new map.",
             Mode::RandomPair if count == 0 => {
-                "Draw two from all eligible rules. Check rules below to limit the draw."
+                "No rules selected. Check rules below or choose Any random pair."
             }
             Mode::RandomPair if count == 1 => {
                 "Only one rule is in the draw. Check more rules for a random pair."
@@ -774,6 +823,23 @@ fn neutral_difficulty(ui: &mut Ui, value: &mut i32) {
         *value = neutral::with_bonus(*value, bonus);
     }
     muted(ui, "Each point also adds 5% health to neutral guards.");
+    for preset in neutral::PRESETS {
+        let mut choice = preset.read(*value);
+        ui.label(preset.label);
+        if ui
+            .add(
+                egui::Slider::new(&mut choice, 0..=preset.levels.len() as i32)
+                    .custom_formatter(|n, _| match n as usize {
+                        0 => "As the strength above".to_owned(),
+                        n => preset.levels.get(n - 1).copied().unwrap_or("").to_owned(),
+                    })
+                    .clamping(egui::SliderClamping::Edits),
+            )
+            .changed()
+        {
+            *value = preset.write(*value, choice);
+        }
+    }
     for (mask, label) in neutral::OPTIONS {
         flag(ui, value, mask, label, 0);
     }

@@ -1,0 +1,8 @@
+# The third wallpaper group supplies the screen behind loadprog.def.
+map towns
+released
+pictures windows
+wallpaper last
+
+case map start
+picture loading

@@ -1,0 +1,13 @@
+# Let ERA fill in both names, accept them, then begin the selected map.
+map field
+module wog_first_money
+playermenu
+pictures windows
+
+case map start
+inown key:N
+inown key:M
+inown 102
+inown 519
+inown 186
+active 0

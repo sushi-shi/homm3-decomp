@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
+#include "rmg_random.h"
 #include <string>
 
 #include "exceptions.h"
@@ -80,7 +81,7 @@ u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
     assert(lineShape >= 0 && lineShape < kNumLineShapes);
     assert(_m_aLineShapeProps[lineShape].m_numTiles > 0);
     return _m_aLineShapeProps[lineShape].m_firstFrame
-        + rand() % _m_aLineShapeProps[lineShape].m_numTiles;
+        + g_rmgDraw() % _m_aLineShapeProps[lineShape].m_numTiles;
 }
 
 inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& tilePoint)

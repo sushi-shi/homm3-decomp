@@ -1,4 +1,6 @@
 --!strict
+--@script 174
+--@option 174
 -- WoG Scripts 174. A built upgraded dwelling works for other factions too.
 local api = require("./api")
 

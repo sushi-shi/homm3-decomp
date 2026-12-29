@@ -3,6 +3,17 @@ import itertools
 import re
 
 import schema
+import texts
+
+
+def grand_elf_upgrades():
+    # 53 wog 895,933 sets Sylvan Centaurs immediately. Option 820 line 17
+    # selects Sharpshooters before option 997 lines 24–39 read the upgrade.
+    for mods, upgrade in (((), None), (("wog_extended_upgrades",), 192),
+                          (("es_additional_upgrades",), 137),
+                          (("wog_extended_upgrades", "es_additional_upgrades"), 137)):
+        for mask in (0, 512):
+            yield (f"wog_options {mask}", *mods), upgrade, mask == 512 or upgrade == 192
 
 
 def descriptions(vm, records, rng):
@@ -60,13 +71,47 @@ def descriptions(vm, records, rng):
                     assert 0 < len(text) <= (39 if short else 511), (module, label, ident, rank)
                     assert not re.search(rb"@[a-zA-Z0-9_]+@", text), (module, ident, rank)
                 assert affected and (expected is None or affected == set(expected)), (module, label, affected)
-    for module, kind, target in (("es_remagic", 3, 55), ("es_creature_specialists", 1, 2),
-                                  ("wog_specialization", 1, 146)):
+    # option 787, lines 40-58: the texts of WoG's two options follow the new one,
+    # and line 27 turns WoG's own recovery off.
+    with vm.profile("es_mana_recovery", "wog_mysticism", "wog_mysticism_ii", "wog_skill_text"):
+        for rank in range(1, 4):
+            e = records["Description"](kinds.index("skill"), 8, rank, -1, -1, 0, 0)
+            text = vm.send("Description", e, text=original).text
+            assert b"%d%% (minimum of %d)" % (3 * rank, rank) in text
+            assert (text.count(b"Learn"), b"-%d0%% to enemy spell points" % (rank + 1) in text) == (rank, True)
+        recovery = records["ManaRecovery"](phase=1, mana=1, maximum=200, mysticism=3)
+        assert vm.send("ManaRecovery", recovery).mode == 2
+        recovery.phase = 2
+        assert vm.send("ManaRecovery", recovery, mana=1).mana == 1
+    for others, _, centaurs in grand_elf_upgrades():
+        with vm.profile("es_grand_maneuver", *others):
+            for ident, able in (19, 1), (192, centaurs):
+                e = records["Description"](kinds.index("creature"), ident, 0, -1, -1, 0, 0)
+                assert (vm.send("Description", e, text=original).text != original) == able, (others, ident)
+    # WoG option 39 projects the current specialty on HeroSheet.
+    for module, kind, target in ("es_remagic", 3, 55), ("es_creature_specialists", 1, 2):
         with vm.profile(module):
             for ability in (kind, 2):
                 e = records["Description"](kinds.index("specialty"), 6, 0, ability, target)
                 text = vm.send("Description", e, text=original).text
                 assert (text != original) == (ability == kind) and 0 < len(text) <= 511
+    with vm.profile("es_creature_specialists"):
+        # Conversion changes the description only when the new specialty takes effect.
+        for hero, ability in ((128, 4), (6, 1)):
+            chosen = vm.send("Champion", records["Champion"](hero=hero, ability=ability, subject=115), kind=-1)
+            if ability == 4:
+                assert chosen.kind == 1 and chosen.afterMap
+            e = records["Description"](kinds.index("specialty"), hero, 0, 1, 115)
+            text = vm.send("Description", e, text=original).text
+            assert b"attack skill for every odd level" in text
+            assert b"defense skill for every even level" in text
+            if ability == 4:
+                assert text == chosen.detail
+                e.ability = 4
+                assert vm.send("Description", e, text=original).text == original
+        for level, attack, defense in ((1, 1, 0), (2, 1, 1), (3, 2, 1)):
+            r = vm.send("CreatureSpecialty", records["CreatureSpecialty"](level, 115, False))
+            assert (r.attack, r.defense) == (attack, defense)
 
 
 def landmarks_and_factions(vm, records, rng):
@@ -83,7 +128,7 @@ def landmarks_and_factions(vm, records, rng):
         with vm.profile("wog_" + module):
             for i in range(1, 100):
                 r = vm.send("Landmark", records["Landmark"](i))
-                assert bool(r.name) == bool(r.hint) == (i in ids), (module, i)
+                assert bool(r.name) == (i in ids) and (r.name or not r.hint), (module, i)
                 if i in ids:
                     assert i not in labels
                     labels[i] = (r.name, r.hint)
@@ -92,9 +137,10 @@ def landmarks_and_factions(vm, records, rng):
         for i in range(1, 100):
             r = vm.send("Landmark", records["Landmark"](i))
             assert (r.name, r.hint) == labels.get(i, (b"", b""))
+    # What the script of option 198 asks for, lines 16 to 27 of "41 wog - rebalanced factions.erm".
     flags = dict(conflux_growth="conflux", eagle_eye_i="eagle", eagle_eye_ii="eagle",
-                 estates_i="estates", estates_ii="estatesII", learning_i="learning",
-                 resistance_i="resistance", resistance_ii="resistanceII", scouting_i="rogues",
+                 estates_i="estates", estates_ii="estatesII", learning_ii="learning",
+                 resistance_i="resistance", resistance_ii="resistanceII",
                  specialization="specialty")
     for module, field in flags.items():
         with vm.profile("wog_" + module):
@@ -113,6 +159,9 @@ def landmarks_and_factions(vm, records, rng):
             dragons = town == 1 and tier == 6 and expanded
             assert (r.basic, r.upgrade) == ((134, 151) if dragons else (-1, -1))
             assert r.castleReduction == bool(dragons or (town == 8 and tier == 6))
+    # Line 16 switches option 189 off when option 67 is on.
+    with vm.profile("wog_conflux_growth", "wog_neutral_town"):
+        assert not vm.send("TownRoster", records["TownRoster"](8, 6, 1), basic=-1, upgrade=-1).castleReduction
     for module in ("wog_chest", "wog_chest_ii"):
         with vm.profile(module):
             for kind in range(8):
@@ -148,7 +197,7 @@ def creature_tables(vm, records, rng, cases):
             assert stats == ((9, 10, 7, shots // 2, 0) if unit == 3 else (7, 9, 5, shots, 1))
     for module, damage, life in (("advanced_classes", (3, 5), (150, 150)),
                                  ("wog_war_machines_2", (4, 6), (150, 150)),
-                                 ("wog_warfare", (2, 3), (750, 75))):
+                                 ("wog_warfare", (2, 3), (75, 75))):
         with vm.profile(module):
             for unit in range(145, 150):
                 r = vm.send("Creature", records["Creature"](id=unit),
@@ -157,8 +206,9 @@ def creature_tables(vm, records, rng, cases):
                 assert r.hitPoints == (life[unit-147] if unit in (147, 148) else 75)
     with vm.profile("mixed_neutrals"):
         for i in range(9):
-            r = vm.send("Creature", records["Creature"](id=150+i, expanded=True), town=-1)
-            assert r.town == i
+            # Difficulty applies this proposal only after the player confirms the map options.
+            r = vm.send("Creature", records["Creature"](id=150+i, expanded=True), town=-1, mixTown=-1)
+            assert (r.mixTown, r.town) == (i, -1)
     for setting in (0, 1, 7):
         with vm.profile(f"wog_rebalanced_factions {setting}"):
             for neutral, shots in itertools.product(range(2), (0, 9, 10, 11, 24)):
@@ -194,47 +244,81 @@ def creature_tables(vm, records, rng, cases):
                 assert not any(bytes(r))
 
 
-def initial_options(vm, records, rng):
+def initial_options(vm, ref, records, rng):
     for setting in range(16):
         for source in ("wog_neutral_units", "difficulty_neutrals"):
             with vm.profile(f"{source} {setting}", "wog_war_machines_3"):
                 for loading in range(2):
                     e = records["Scenario"](loading=loading)
                     r = vm.send("Scenario", e, portrait=-1, maxHeroes=8, maxSkills=8)
+                    # The Difficulty Mod turns 235 on from its third bank level.
+                    level = min(setting & 7, 6)
                     expected = ((bool(setting & 4), bool(setting & 8)) if source == "wog_neutral_units"
-                                else (setting != 0, True))
-                    assert r.upgradedTent and (r.wildStacks, r.guardGrowth) == expected
+                                else (level > 0, level >= 2))
+                    strength = records["MapScan"](stage=schema.siteStage.names.split().index("strength"))
+                    strength.options.neutrals = -1
+                    scan = vm.send_one(source, "MapScan", strength)
+                    assert r.upgradedTent and (bool(scan.count), r.guardGrowth) == expected
+                    if scan.count:
+                        assert (scan.kinds[0], scan.compare) == (54, 154)
         with vm.profile(f"wog_hero_bars {setting & 3}", f"wog_message_settings {setting}",
                         "wog_signs", "wog_quick_combat"):
             r = vm.send("MapOptions")
-            assert r.movement == bool(setting & 1) and r.mana == bool(setting & 2)
-            assert r.signs and r.quickChoice and r.messages and r.muted == setting
+            assert r.messages and r.muted == setting
+            prep=records["BattlePrepare"](stage=2, leftHuman=1, show=1)
+            assert vm.send_one("wog_quick_combat","BattlePrepare",prep).mode == 5
+            prep.show=0
+            assert not vm.send_one("wog_quick_combat","BattlePrepare",prep).mode
+            for spells in range(2):
+                bar = vm.send("HeroBar", records["HeroBar"](spells=spells, points=700, visited=spells, name=b"Gem"))
+                shown = bool(setting & (2 if spells else 1))
+                assert bar.text.startswith(b"Gem's remaining") == shown
+                assert bar.label == (b"700 Movement Points" if shown and not spells else b"")
+            assert vm.send("SignPost").title == b"Enter new message for Sign Post"
+            menu = vm.send("MessageMenu")
+            assert not menu.none and menu.title == b"Message Disabling"
+            assert b"Quick Combat" in menu.rows[2].value
+    for bitset in range(16):
+        scripts = ("wog_sorcery", "wog_cards_of_prophecy", "wog_quick_combat", "wog_bank")
+        selected = [s for i,s in enumerate(scripts) if bitset & 1 << i]
+        with vm.profile("wog_message_settings", *selected):
+            menu = vm.send("MessageMenu")
+            assert bool(menu.title) == bool(selected)
+            assert menu.none.startswith(b"{Message Disabling}") == (not selected)
+            assert [bool(line.value) for line in menu.rows] == [s in selected for s in scripts]
     with vm.profile("advanced_classes"):
         for loading in range(2):
             r = vm.send("Scenario", records["Scenario"](loading=loading), disableEagleEye=True,
                         portrait=-1, maxHeroes=8, maxSkills=8)
-            assert r.advanced and not r.disableEagleEye and (r.moraleMin, r.moraleMax) == (-10, 6)
+            assert r.advanced and not r.disableEagleEye and (r.moraleTop, r.moraleRoll, r.badMoraleRoll) == (6, 33, 10)
 
     # Individual world switches, the default, and all options together.
-    switches = ("dwellings", "elite", "banks", "hives", "creatures", "ghosts", "artifacts",
-                "terrain", "scrolls", "announce")
-    for setting in (0, 127, 1023, *(1 << i for i in range(len(switches)))):
+    # Dwellings, elite dwellings, banks and hives have their own event.
+    switches = {4: "monsters", 5: "monsters", 6: "artifacts", 7: "terrain", 8: "scrolls"}
+    for setting in (0, 127, 1023, *(1 << i for i in range(10))):
         with vm.profile(f"wog_world {setting}"):
-            for expanded, trained, commanders in itertools.product(range(2), repeat=3):
-                r = vm.send("WorldPlan", records["WorldPlan"](expanded, trained, commanders))
-                for i, key in enumerate(switches):
-                    available = expanded or key in ("hives", "terrain", "scrolls", "announce")
-                    assert getattr(r, key) == bool(available and setting & (1 << i))
+            for trained, commanders in itertools.product(range(2), repeat=2):
+                r = vm.send("WorldPlan", records["WorldPlan"](trained))
+                on = {name for bit, name in switches.items() if setting & 1 << bit}
+                assert {name for name in switches.values() if getattr(r, name)} == on
+                assert r.banners == (trained and "artifacts" in on)
+                # Option 248, lines 556 to 574 of "78 wog - wogify.erm".
+                for box, key, image in (r.before, "before", b"wogoption2.bmp"), (r.after, "after", b"wogoption.bmp"):
+                    parts = [box.text, box.caption, box.hints[0].value, box.images[0].value]
+                    assert parts == ([ref.say(f"wog.248.{key}.{part}") for part in ("top", "below", "hint")] + [image]
+                                     if setting & 512 else [b""] * 4)
                 e = records["MapOptions"](True, trained, commanders)
                 out = records["MapOptionsResult"]()
                 expected = [rng.randrange(-1, 2) for _ in out.artifacts]
                 out.artifacts[:] = expected
                 if setting & 64:
-                    for i in range(141, 161):
-                        if i <= 143 or (commanders and 146 <= i <= 155) or i >= 156:
-                            expected[i] = max(0, expected[i])
+                    # The program bans 141 to 143 from the start (0x44CCCB), and no script lifts that.
+                    for i in range(146 if commanders else 156, 161):
+                        expected[i] = max(0, expected[i])
                     if not trained:
                         expected[156] = 1
+                    # "53 wog - map options.erm" line 434 bans the axe always. WoGification alone places it.
+                    expected[158] = 1
                 assert list(vm.send("MapOptions", e, out).artifacts) == expected
 
     with vm.profile("es_mana_recovery", "wog_enhanced_artifacts", "wog_hourglass", "wog_world 64"):
@@ -243,18 +327,27 @@ def initial_options(vm, records, rng):
             r = vm.send("Artifact", records["Artifact"](i), cost=price, rarity=0, spell=-1)
             assert r.cost == {73: 1000, 74: 2000, 75: 3000, 85: 2 * price,
                               103: 5000, 104: 4000}.get(i, price)
-            if i in (75, 85) or 146 <= i <= 154:
+            if i in (75, 85):
                 assert r.rarity == 2
             if i in (103, 104, 155, 157):
                 assert r.rarity == 3
+    # Lines 81 to 98 and 20126 to 20231: the places, the classes and 1000 more for each. What a piece
+    # gives comes when the hero puts it on (ensembles).
+    source = next(p for p in ref.sources("advanced_classes") if p.name == "advanced classes skills.erm").read_text("latin1")
+    table = {kind: {int(i): int(value) for i, value in re.findall(rf"^!#UN:A(\d+)(?:/0 A\1)?/{kind}/(\d+);", source, re.M)}
+             for kind in (2, 3)}
+    assert len(table[2]) == 10 and len(table[3]) == 27
+    # 20170 names 49 in place of the Bag and 116 in place of the Purse.
+    assert table[3][49] == table[3][116] == 4 and 117 not in table[3]
+    # The Badge keeps its own earlier change at 20148.
+    table[3][117] = table[3][116]
     with vm.profile("advanced_classes"):
-        for i, delta in ((135, (3, 3, 2, 2)), (161, (1, 1, 1, 1)), (162, (6, -3, -3, -3)),
-                         (167, (-1, -1, -1, -1)), (168, (0, 0, 0, 0)), (170, (0, 0, 3, 3))):
-            start = [rng.randint(-5, 5) for _ in range(4)]
-            out = records["ArtifactResult"](spell=-1)
-            out.stats[:] = start
-            r = vm.send("Artifact", records["Artifact"](i), out)
-            assert list(r.stats) == [a+b for a, b in zip(start, delta)]
+        for i in range(171):
+            price, rarity = rng.randint(0, 9999), rng.randrange(6)
+            r = vm.send("Artifact", records["Artifact"](i), cost=price, rarity=rarity, spell=-1)
+            assert (r.cost, r.slot) == (price + 1000, table[2].get(i, 0)) and not any(r.stats)
+            assert r.rarity == (table[3][i].bit_length() - 1 if i in table[3] else rarity), i
+            assert r.stowDuplicate == (2 if 86 <= i <= 89 else int(i in (*range(45, 52), 63, 64, 65, 164, 165))), i
 
 
 def mixed_rosters(vm, records, rng, cases):
@@ -265,19 +358,22 @@ def mixed_rosters(vm, records, rng, cases):
             n = 7 if i == 0 else rng.randrange(1, 8)
             size = 83 if i == 0 else rng.randrange(1, 84)
             name = b"H" * size
-            e = records["MixView"](0, 4095, 100, False, name)
+            e = records["MixView"](unit=0, count=4095, name=name)
             lines = [b"{" + name + b"}", b""]
             for j in sorted(rng.sample(range(7), n)):
                 e.units[j] = j
                 e.names[j].value = bytes([65+j]) * size
                 e.counts[j] = 2147483647 if i == 0 else rng.randint(1, 4095)
-                lines.append(b"%d %s" % (e.counts[j], e.names[j].value))
+                # "mix - main.erm" 204: FormatQuantity with 5 characters and 4 digits.
+                count = b"2.14G" if i == 0 else b"%d" % e.counts[j]
+                lines.append(count + b" " + e.names[j].value)
             r = vm.send("MixView", e)
             assert r.exact and not r.single and r.text == b"\n".join(lines)
             assert not vm.send("MixView", e, hide=True).text
             e.hint = True
             hint = vm.send("MixView", e)
-            assert not hint.exact and hint.text.endswith(b" " + name) and b"\n" not in hint.text
+            # Line 244: the shares of all seven slots; without any the count is 0.
+            assert not hint.exact and hint.text == b"A few (1-4) " + name
     with vm.profile("mixed_neutrals"):
         for i in range(max(8, cases)):
             # Full survival, a complete loss and partial retreats. Multiples
@@ -299,192 +395,260 @@ def stack_abilities(vm, records, rng):
         for unit, hero, blind in itertools.product((145, 146, 147), (-1, 0, 155), (0, 1, 99)):
             e = records["FiringEffect"](unit, 0, hero, blind)
             assert vm.send("FiringEffect", e).preserveBlind == (unit == 146 and hero >= 0 and blind > 0)
-        for santa, neutral, hp, shots in itertools.product((172, 173), range(2), (1, 74, 75), (0, 1, 24)):
-            e = records["Retinue"](santa, 1, neutral, hp, shots)
+        for santa, slot, hp, shots in itertools.product((172, 173), (-1, 0, 6), (1, 74, 75), (0, 1, 24)):
+            e = records["Retinue"](santa, 1, slot, hp, shots)
             r = vm.send("Retinue", e)
-            assert (r.hp, r.shots) == ((2, int(shots > 0)) if santa == 173 and neutral and hp < 75 else (0, 0))
+            assert (r.hp, r.shots) == ((2, int(shots > 0)) if santa == 173 and slot == -1 and hp < 75 else (0, 0))
         for unit, count, magic in itertools.product((172, 173), (0, 1, 100, 429496729, 429496730), (15, 16)):
-            e = records["StackSpell"](unit, count, magic, 25)
-            r = vm.send("StackSpell", e, spell=-1, damage=25)
-            ice = unit == 173 and count > 0
-            assert r.spell == (16 if ice else -1)
-            assert r.damage == (min(2147483647, count * 5) if ice and magic == 16 else 25)
-        for initial in (799, 800, 14999, 15000, 15001, 50000):
-            for unit, active, attack, skill in itertools.product((55, 56, 57), range(2), range(2), (0, 3)):
-                surviving = rng.randint(0, initial)
-                e = records["RaiseArmy"](0, skill, unit, initial, surviving, active, attack)
-                gain = 2 * initial
-                r = vm.send("RaiseArmy", e, gain=gain)
-                if active and attack and skill and unit in (56, 57) and initial >= 800 and initial != 15000:
-                    assert surviving + r.gain == initial + initial // (20 if initial > 15000 else 10)
-                    assert vm.send("RaiseArmy", e, gain=1).gain == 1
-                else:
-                    assert r.gain == gain
+            hit = records["DamageContext"](spell=magic, base=25, selection=-1)
+            hit.impact.source.stack.unit, hit.impact.source.stack.count = unit, count
+            ice = unit == 173 and count > 0 and magic == 16
+            expected = min(2147483647, count * 5) if ice else 25
+            e = records["BattleDamage"](hit=hit)
+            assert vm.send_one("ac_santa_guards", "BattleDamage", e, damage=25).damage == expected
+            assert vm.send("BattleEstimate", records["BattleEstimate"](hit=hit), damage=25).damage == expected
+            e.hit.selection = magic
+            assert vm.send_one("ac_santa_guards", "BattleDamage", e, damage=25).damage == 25
+        for start, cap in ((799, None), (800, 80), (14999, 1499), (15000, 750), (15001, 750), (50000, 2500)):
+            for gain in ((0, 80, 5000) if cap is None else (0, cap-1, cap, cap+1, 5000)):
+                e = records["SkeletonGain"]()
+                e.start[0], e.finish[0] = start, start + gain
+                r = vm.send("SkeletonGain", e)
+                assert list(r.remove) == [0 if cap is None else max(0, gain-cap)] + [0]*6
+        e = records["SkeletonGain"]()
+        # A lost stack offsets some gain. Neither the survivor nor the lost slot pays.
+        e.start[:] = (500, 300, 100, 0, 0, 0, 0)
+        e.finish[:] = (500, 300, 0, 50, 60, 170, 0)
+        assert list(vm.send("SkeletonGain", e).remove) == [0, 0, 0, 50, 40, 0, 0]
+        # The total can exceed signed 32 bits even though each stack fits.
+        e.start[:] = (2000000000, 1000000000, 0, 0, 0, 0, 0)
+        e.finish[:] = (2000000000, 1200000000, 0, 0, 0, 0, 0)
+        assert list(vm.send("SkeletonGain", e).remove) == [0, 50000000, 0, 0, 0, 0, 0]
 
     with vm.profile("es_cutthroats", "es_death_stare", "es_halflings", "wog_tactics"):
         for unit, alive, target, morale in itertools.product((142, 143), range(2), range(2), range(2)):
-            e = records["AfterMelee"](unit, 0, alive, target, morale)
-            r = vm.send("AfterMelee", e)
-            assert r.anotherTurn == bool(r.notice) == (unit == 143 and alive and not target and not morale)
+            e = records["BattleStrike"](stage=3)
+            actor = e.impact.source
+            actor.stack.unit, actor.active, actor.morale, actor.hp = unit, 1, morale, alive
+            actor.name, e.impact.target.hp = b"The 10% Club", target
+            r = vm.send_one("es_cutthroats", "BattleStrike", e)
+            assert r.extraTurn == bool(r.source.cue.message) == (unit == 143 and alive and not target and not morale)
+            if r.extraTurn:
+                assert actor.name in r.source.cue.message
+                assert (r.source.cue.effect, r.source.cue.delay, r.source.cue.sound) == (20, 100, b"MIRTH.wav")
+            e.ambush = 1
+            r = vm.send_one("es_cutthroats", "BattleStrike", e)
+            assert not r.extraTurn and not r.source.cue.message
+            e.ambush, e.stage = 0, 1
+            assert not vm.send_one("es_cutthroats", "BattleStrike", e).extraTurn
         for unit in range(197):
-            assert vm.send("BattleMode", records["BattleMode"](unit)).toggle == (unit == 103)
+            assert vm.send("BattleMode", records["BattleMode"](unit)).toggle  # option 995, lines 275-299
             for indirect in range(2):
-                e = records["Damage"](defender=unit, indirect=indirect, original=10, unitHp=4)
-                r = vm.send("Damage", e, damage=10)
-                assert r.evade == bool(r.blockLog) == (unit == 138 and indirect)
+                e = records["BattleDamage"]()
+                e.hit.step, e.hit.base = 2, 10
+                e.hit.impact.target.stack.unit = unit
+                e.hit.impact.direct = not indirect
+                r = vm.send_one("es_halflings", "BattleDamage", e, damage=10)
+                evade = unit == 138 and indirect
+                assert r.damage == (0 if evade else 10) and not r.stop
+                assert bool(r.cue.message) == bool(r.cue.effect) == evade
         for rank in range(4):
             r = vm.send("FieldTactics", records["FieldTactics"](rank))
             assert r.replace and r.speed == rank
 
-    with vm.profile("wog_piercing_shot"):
-        for value in range(101):
-            for unit, divisor, flat in ((2, 10, 0), (3, 5, 3)):
-                for aimed in range(2):
-                    e = records["Defense"](0, unit, value, aimed)
-                    defense = max(0, value - flat - value // divisor) if aimed else value
-                    expected = defense - flat - int((defense - flat) / divisor)
-                    assert vm.send("Defense", e, value=value).value == expected
-    with vm.profile("wog_enhanced_monsters"):
-        for roll, count in itertools.product(range(100), (1, 2)):
-            e = records["MonsterRecovery"](144, count, 2, roll)
-            r = vm.send("MonsterRecovery", e, spell=-1)
-            assert r.revive == (count == 1) and r.wound == (1 + roll % 31 if count == 1 else 0)
-            for unit in (110, 111):
-                e.unit = unit
-                assert vm.send("MonsterRecovery", e, spell=-1).healing == (20 if unit == 110 else 30)
 
-
-def weekly_and_map_rules(vm, records, rng, cases):
-    with vm.profile("difficulty_guards", "difficulty_neutrals 2"):
-        for day, guard in itertools.product((1, 8, 15), (0, 1, 2, 4, 8, 64, 256, 512, 839)):
-            e = records["ChallengeWeek"](records["Challenge"](day, 0, guard))
-            r = vm.send("ChallengeWeek", e)
-            army_flags = 4 | (8 | 256 if day == 1 else 1 | 2 | 64)
-            assert r.armies == bool(guard & army_flags)
-            assert r.banks == (day == 1 and bool(guard & 512))
-            assert r.upgrade == (day > 1 and bool(guard & 64))
+def weekly_and_map_rules(vm, ref, records, rng, cases):
     with vm.profile("es_bounty_hunting"):
         for _ in range(cases):
             e = records["RogueDay"]()
             e.tier[:] = [rng.randrange(-1, 8) for _ in range(7)]
-            e.rolls[:] = [rng.randrange(60) for _ in range(7)]
-            r = vm.send("RogueDay", e)
+            bounds = [max(0, 4-tier) for tier in e.tier if tier >= 0]
+            gains = [rng.randint(0, high) for high in bounds]
+            with vm.draws() as early:
+                r = vm.send("RogueDay", e)
+            assert not early and not any(r.increase)
             assert r.experience == 300 and r.grant.gold == 1000
             assert r.grant.wood == r.grant.ore == 2
             assert r.grant.mercury == r.grant.crystal == r.grant.gems == r.grant.sulfur == 1
-            for tier, roll, gain in zip(e.tier, e.rolls, r.increase):
-                assert gain == (roll % (5 - tier) if 0 <= tier < 4 else 0)
+            e.phase = 1
+            with vm.draws(*gains) as ranges:
+                r = vm.send("RogueDay", e)
+            assert ranges == [(0, high) for high in bounds]
+            assert not r.experience and not r.grant.gold
+            assert [gain for tier, gain in zip(e.tier, r.increase) if tier >= 0] == gains
     with vm.profile("es_randomizer"):
         for human, difficulty, effect in itertools.product(range(2), range(5), range(22, 61)):
+            # Lines 75 to 101: the chance, one of 39 effects, and five of them replaced.
             threshold = [240, 300, 390, 480, 600][difficulty] if human else 300
+            kind = {36: 2, 38: 61, 27: 6, 49: 10, 35: 4}.get(effect, effect)
             for roll in (threshold-1, threshold):
-                e = records["Hindrance"](human, difficulty, roll, effect)
-                r = vm.send("Hindrance", e)
+                e = records["Hindrance"](human, difficulty)
+                with vm.draws(roll, *[effect] * (roll < threshold)) as ranges:
+                    r = vm.send("Hindrance", e)
+                assert ranges == [(0, 999), (22, 60)][:len(ranges)]
                 if roll == threshold:
                     assert not any(bytes(r))
                 else:
-                    assert r.duration == 999 and r.lock == (effect == 36)
-                    assert r.mana == (3 if effect == 27 else 0)
-                    assert r.movement == (50 if effect == 49 else 0)
-                    assert r.gold == (50 if effect == 35 else 0)
-                    assert any(r.unavailable) == (effect not in (27, 35, 36, 49))
-                    if effect == 38:
-                        assert r.unavailable[0] == 49
+                    # "HEx16:Yy1/y2/999/1": the locked slot is any (-1), the losses have an amount.
+                    assert (r.kind, r.value, r.days) == (kind, {2: -1, 6: 3, 10: 50, 4: 50}.get(kind, 0), 999)
     with vm.profile("wog_emerald_tower"):
         for i in range(1, 77):
             e = records["SpeciesTitle"](id=i)
-            e.acquired[:] = [rng.randrange(2) for _ in e.acquired]
+            gained = rng.sample(range(1, 12), rng.randrange(12))
+            e.gained[:len(gained)] = gained
             r = vm.send("SpeciesTitle", e)
-            assert r.prefix and len(r.details.split(b", ") if r.details else []) == sum(e.acquired)
+            # Every ability of the script has a line, and more than one sentence in some.
+            assert r.prefix == ref.say(str(144053 + i))
+            lines = [ref.say("wog.44.ability.%d" % id) + ref.say("wog.period") for id in gained]
+            assert r.details == (b"{" + ref.say("wog.44.objName") + b"}" + ref.say("wog.colon") + b"".join(lines)
+                                 if gained else b"")
     with vm.profile("wog_hourglass"):
-        for win, stat, power, empty in itertools.product(range(2), (94, 95), (0, 1, 2, 249, 250), range(2)):
-            e = records["Offering"](win, stat, power, empty)
+        for win, stat, power, empty, escaped in itertools.product(
+                range(2), (94, 95), (0, 1, 2, 249, 250), range(2), range(2)):
+            # "72 wog - hourglass of asmodeus.erm" 206 to 265.
+            e = records["Offering"](win, escaped and not win, stat, power, power, empty, 0, b"Orrin")
             r = vm.send("Offering", e)
-            assert r.increase == (win and stat < 95) and r.imps == 3 * empty
+            assert r.increase == (win and stat < 95)
+            assert r.forfeit == (not win and not escaped) and r.imps == 3 * bool(empty or r.forfeit)
             assert r.cost + r.surrenderItem == 1 and r.cost == (2 <= power <= 249)
             assert r.devils == 3 * r.surrenderItem and r.notice
 
 
 def ai_economy(vm, records, rng, cases):
     maximum = 2147483647
-    with vm.profile("ai_behavior"):
+    with vm.profile("human_ai 0", "ai_behavior"):
+        # A Dendroid Guard specialist protects Guards and Soldiers.
+        e = records["AISacrifice"](specialty=22, specialtyUpgrade=23, demonHP=35)
+        for t in e.army:
+            t.unit = -1
+        e.army[0] = records["AITroop"](51, 2, 45, 4, 3, 1, -1)
+        e.army[1] = records["AITroop"](22, 1, 55, 4, 1, 1, 23)
+        assert vm.send("AISacrifice", e, slot=-1).slot == -1
+        e.army[1] = records["AITroop"](23, 1, 65, 4, 1, 1, -1)
+        assert vm.send("AISacrifice", e, slot=-1).slot == -1
+        e.specialty = e.specialtyUpgrade = -1
+        for pits, expected in ((1, (-1, 0, 0)), (2, (1, 1, 1))):
+            e.army[0].count = pits
+            r = vm.send("AISacrifice", e, slot=-1)
+            assert (r.slot, r.demons, r.count) == expected
+        # One Pit Lord can take five Pikemen instead of a fraction of a Soldier.
+        e.army[0].count = 1
+        e.army[2] = records["AITroop"](0, 10, 10, 0, 0, 1, 1)
+        r = vm.send("AISacrifice", e, slot=-1)
+        assert (r.slot, r.demons, r.count) == (2, 1, 5)
+        for i in range(3, 7):
+            e.army[i] = records["AITroop"](13, 1, 250, 6, 0, 1, -1)
+        assert vm.send("AISacrifice", e, slot=-1).slot == -1
+        e.army[2].count = 5
+        assert vm.send("AISacrifice", e, slot=-1).slot == 2
         for prev, spent, visits in itertools.product((2, 1000), (0, 1, 2), range(4)):
             e = records["AIPassage"](prev, prev-spent, visits)
             r = vm.send("AIPassage", e)
-            assert r.visits == (min(visits+1, 3) if spent == 1 else 0)
+            assert r.visits == (visits+1 if spent == 1 else 0)
             assert r.stop == (spent == 1 and visits >= 2)
         for i in range(max(2, cases)):
-            e = records["AITreasury"](phase=i%2)
+            e = records["Turn"](phase=4 if i%2 else 1, player=5)
+            e.wallet.player, e.players[5].alive = 5, True
+            e.players[5].tyrant = i%2
             cap = (120, 80, 120, 80, 80, 80)
-            e.funds[:6] = [rng.randrange(limit - 2, 2 * limit) for limit in cap]
-            e.funds[6] = maximum-1 if i == 1 else rng.randrange(10000)
-            r = records["AITreasuryResult"]()
-            r.funds[:] = e.funds[:]
-            vm.send("AITreasury", e, r)
+            funds = e.wallet.resources
+            funds[:6] = [rng.randrange(limit - 2, 2 * limit) for limit in cap]
+            funds[6] = maximum-1 if i == 1 else rng.randrange(10000)
+            delta = vm.send_one("ai_behavior", "Turn", e).payment.change
             proceeds = 0
             for j, limit in enumerate(cap):
-                assert r.funds[j] == (min(limit, e.funds[j]) if e.phase else e.funds[j])
-                proceeds += (e.funds[j] - r.funds[j]) * (75 if j in (0, 2) else 150)
-            assert r.funds[6] == min(maximum, e.funds[6]+proceeds)
+                assert funds[j] + delta[j] == (min(limit, funds[j]) if e.phase == 4 else funds[j])
+                proceeds -= delta[j] * (75 if j in (0, 2) else 150)
+            assert funds[6] + delta[6] == min(maximum, funds[6]+proceeds) and not delta[7]
+            e.players[5].human = True
+            assert not any(vm.send_one("ai_behavior", "Turn", e).payment.change)
 
-            e = records["AIRecovery"](recover=rng.choice((0, 1, 50, 99, 100)))
-            out = records["AIRecoveryResult"]()
+            e = records["ArmyRecovery"]()
             for j in range(7):
                 old, now = e.original[j], e.survivors[j]
-                old.unit = now.unit = out.units[j] = j*2
+                old.unit = now.unit = j*2
                 old.tier = now.tier = j
                 old.count = rng.randint(1, 5000)
-                now.count = out.counts[j] = rng.randrange(old.count + 1)
-            r = vm.send("AIRecovery", e, out)
+                now.count = rng.randrange(old.count + 1)
+            # A slot whose creature changed gets nothing back, a werewolf does.
+            e.survivors[5].unit, e.survivors[6].unit = 100, 194
+            r = vm.send_one("ai_behavior","ArmyRecovery",e)
             for j, (old, now) in enumerate(zip(e.original, e.survivors)):
                 lost = old.count - now.count
                 recoverable = lost * (2+j) // (3+j) if j < 3 else lost
-                assert r.units[j] == old.unit
-                assert r.counts[j] == now.count + recoverable * e.recover // 100
-    with vm.profile("ai_troops"):
-        for level, hero, last, stack in itertools.product((1, 2, 3, 6), range(2), range(2), (0, 1, 11)):
-            e = records["AILink"](unit=1, count=stack, level=level, upgrade=-1, base=0,
-                                  upgrades=2, hero=hero, last=last)
-            e.targets[:] = [-1] * 7
-            # Existing compatible stacks take priority over an empty earlier slot.
-            e.targets[5], e.size[5] = 0, maximum-4
-            r = vm.send("AILink", e, slot=-1, unit=-1)
-            available = max(0, stack - int(level < 3 or (hero and last)))
-            assert r.count == min(4, available)
-            assert (r.slot, r.unit, r.pay) == ((5, 1, True) if available else (-1, -1, False))
-            e.targets[5], e.size[5] = -1, 0
-            r = vm.send("AILink", e, slot=-1, unit=-1)
-            assert r.count == available and r.slot == (0 if available else -1) and not r.pay
+                assert r.restore[j] == (0 if j == 5 else recoverable)
+    for setting in (0, 1, 50, 99, 100):
+        with vm.profile("human_ai", f"ai_behavior {setting}"):
+            e = records["ArmyRecovery"]()
+            for j in range(7):
+                e.original[j].unit = e.survivors[j].unit = -1
+            e.original[3].unit, e.original[3].tier, e.original[3].count = 6, 3, 77
+            assert list(vm.send_one("ai_behavior","ArmyRecovery",e).restore) == [0, 0, 0, 77 * setting // 100, 0, 0, 0]
+    with vm.profile("human_ai", "ai_behavior 84"):
+        # Behavior.erm 123-127. The tier adjustment leaves 75 eligible.
+        # At 84%, the single-precision products are 62.999996 and 21.
+        e = records["ArmyRecovery"]()
+        e.original[0].unit, e.original[0].tier, e.original[0].count = 2, 1, 100
+        e.original[1].unit, e.original[1].tier, e.original[1].count = 6, 3, 25
+        e.survivors[0].unit = e.survivors[1].unit = -1
+        assert list(vm.send_one("ai_behavior","ArmyRecovery",e).restore) == [62, 21, 0, 0, 0, 0, 0]
+    for mode in range(3):
+        with vm.profile(f"ai_troops {mode}"):
+            # The upgrade mode applies in either direction.
+            e = records["AILink"](0, 1, -1, 1, mode)
+            r = vm.send("AILink", e)
+            assert (r.join, r.improve, r.pay) == (mode > 0, False, mode == 2)
+            # Equal stacks join without a price. A promotion can apply to
+            # the entire receiver or only the incoming creatures.
+            for unit, upgrade, base, target in itertools.product((1,), (-1, 9), (-1, 0), (-1, 0, 1, 9)):
+                e = records["AILink"](unit, upgrade, base, target, mode)
+                r = vm.send("AILink", e)
+                improve = target == 0 == base and mode > 0
+                promotes = improve or (target == upgrade == 9 and mode > 0)
+                assert r.join == (target == 1 or promotes)
+                assert (r.improve, r.pay) == (improve, promotes and mode == 2)
     with vm.profile("ai_artifacts"):
-        for item, phase in itertools.product((70, 72, 98), range(3)):
-            e = records["AIItem"](id=item, cost=15000, day=1, phase=phase, combination=-1, piece=-1)
+        for item, night, battle in itertools.product((70, 72, 98), range(2), range(2)):
+            e = records["AIItem"](id=item, cost=15000, day=1, night=night, battle=battle, combination=-1, piece=-1)
             e.worn[:] = [-1] * 19
             r = vm.send("AIItem", e)
-            assert r.trade and r.keep and r.sale == 6000
-            assert r.worth == ((15000 if phase == 0 else 0) if item == 72 else (90000 if phase == 1 else 0))
+            morning = item == 72
+            assert r.swap and not r.collect
+            assert r.worth == (0 if battle or night == morning else 15000 if morning else 90000)
     with vm.profile("human_ai"):
         for _ in range(cases):
-            e = records["AIHero"](hero=rng.randrange(156), level=rng.randint(1, 74))
-            e.primary[:] = [rng.randrange(1, 40) for _ in range(4)]
+            e = records["AIHero"]()
+            e.candidate.id, e.candidate.level = rng.randrange(156), rng.randint(1, 74)
+            p = e.candidate.primary
+            p[:] = [rng.randrange(1, 40) for _ in range(4)]
             base = vm.send("AIHero", e)
             # Raising Attack and Defense by two adds three each. Spell Power
             # always adds one. Knowledge has diminishing returns beyond 18.
             for j, step in enumerate((2, 2, 1, 2)):
-                e.primary[j] += step
+                p[j] += step
                 r = vm.send("AIHero", e)
-                e.primary[j] -= step
-                gain = (3, 3, 1, 1 if e.primary[3] >= 18 else 2)[j]
-                assert base.specialty == r.specialty and base.worth + gain == r.worth
+                p[j] -= step
+                gain = (3, 3, 1, 1 if p[3] >= 18 else 2)[j]
+                assert base.worth + gain == r.worth
 
 
-def class_progression(vm, records, rng, cases):
+def class_progression(vm, ref, records, rng, cases):
+    from advanced import drawn
+    names = texts.strings(ref.root / "Mods/Advanced Classes Mod/Data/s/advanced classes skills.ert")
+    # ES Bargaining and Pathfinding have only three ordinary rank texts.
+    with vm.profile("advanced_classes", "es_bargaining", "es_pathfinding"):
+        for skill in (0, 4):
+            for rank in (4, 5):
+                e = records["Description"](9, skill, rank, -1, -1)
+                assert vm.send("Description", e).text == drawn(names[189697+3*skill+rank])
     with vm.profile("advanced_classes"):
         for hero in range(156):
             e = records["HeroTemplate"](hero)
-            out = records["HeroTemplateResult"](spell=-1)
+            out = records["HeroTemplateResult"](spell=-1, expansion=False, special=True)
             out.skills[:] = [-1, -1]
             out.unit[:] = [-1]*3
             r = vm.send("HeroTemplate", e, out)
+            assert r.expansion and not r.special
             assert all(lo <= hi for lo, hi in zip(r.low, r.high))
             assert r.book or r.spell == -1
             if hero in (3, 4):
@@ -493,82 +657,120 @@ def class_progression(vm, records, rng, cases):
             elif hero == 5:
                 assert (r.unit[2], r.low[2], r.high[2]) == (6, 2, 3)
 
-        for skill, rank in itertools.product(range(28), range(1, 6)):
-            text = vm.send("SkillStudy", records["SkillStudy"](skill, rank)).text
-            assert text and len(text) <= 511
-            if rank <= 3:
-                e = records["Description"](2, skill, rank, -1, -1)
-                assert text == vm.send("Description", e).text
+        # AC 1861 and 1935 give the same base label at every rank. Keep
+        # only the descriptions distinct, including the two First Aid gaps.
+        for skill in range(28):
+            label = vm.send("Description", records["Description"](2, skill, 0, -1, -1)).text
+            assert label == drawn(names[199100+skill])
+            for rank in range(1, 6):
+                e = records["Description"](2 if rank <= 3 else 9, skill, rank, -1, -1)
+                text = vm.send("Description", e).text
+                key = (189499 if rank <= 3 else 189699 if skill == 27 else 189697) + 3*skill + rank
+                assert text == drawn(names[key]) and 0 < len(text) <= 511, (skill, rank, key)
         for surface in range(13):
-            result = records["TerrainCostResult"]()
-            result.cost[:] = [175, 150, 125, 100]
-            prices = vm.send("TerrainCost", records["TerrainCost"](surface), result)
-            assert tuple(prices.cost) == (175, 150, 115 if surface == 4 else 125, 100)
+            for level in (-1, 0, 1, 7, 30):
+                result = records["TerrainCostResult"]()
+                result.cost[:] = [175, 150, 125, 100]
+                prices = vm.send("TerrainCost", records["TerrainCost"](surface, level), result)
+                expert = 95 - level//2 if level >= 0 and surface in (3, 4, 5, 7) else 100
+                assert tuple(prices.cost) == (175, 150, 125, expert)
 
         for limit in (8, 9, 10, 28):
             for hero in (0, 3, 25, 155):
-                e = records["CareerReview"](hero=hero, level=30, human=True, limit=limit,
-                                            commander=16, answer=-1, wait=True)
+                e = records["HeroSheet"](view=5, id=hero, level=30, limit=limit)
+                e.career.human, e.career.commander, e.career.wait = True, 16, True
                 for i in rng.sample(range(28), 8):
-                    e.skills[i] = rng.randrange(1, 6)
-                r = vm.send("CareerReview", e)
+                    e.ranks[i] = rng.randrange(1, 6)
+                r = vm.send("HeroSheet", e, pages=1).career
                 assert list(r.thresholds) == ([10, 20, 35, 58] if limit < 10 else [20, 30, 45, 72])
                 for kills in (24, 25, 49, 50):
-                    e.kills = kills
-                    again = vm.send("CareerReview", e)
+                    e.career.kills = kills
+                    again = vm.send("HeroSheet", e, pages=1).career
                     assert [b-a for a, b in zip(r.points, again.points)] == [kills//25]*3
-        for hero, level in itertools.product((24, 25, 26), range(48, 52)):
-            e = records["CareerLevel"](hero, 3, level, True, limit=8)
-            e.roll[:] = [rng.randrange(32768) for _ in range(6)]
-            r = vm.send("CareerLevel", e)
-            assert r.power == (2 if hero == 25 and level == 50 else 0)
+        # A level offers the ranks of the class held before it.
+        e = records["HeroSheet"](view=5, id=0, level=30, limit=8)
+        e.career.human = e.career.wait = True
+        e.ranks[22], e.ranks[25], e.ranks[23] = 3, 3, 4
+        assert not any(vm.send("HeroSheet", e, pages=1).career.permitted)
+        e.career.path, e.career.standing = 1, 4
+        assert [i for i, ok in enumerate(vm.send("HeroSheet", e, pages=1).career.permitted) if ok] == [22]
+        e.career.standing = 5
+        assert [i for i, ok in enumerate(vm.send("HeroSheet", e, pages=1).career.permitted) if ok] == [22, 23]
 
-        for rank, enemy, again in itertools.product(range(6), range(2), range(2)):
-            e = records["Nobility"](week=2, last=1+again, enemy=enemy)
+        # Badge points and class sets both accept one or more worn copies.
+        e = records["HeroSheet"](view=5, id=0, level=30, limit=8)
+        e.career.wait = True
+        base = vm.send("HeroSheet", e, pages=1).career
+        e.career.equipped[163] = e.career.equipped[168] = 1
+        for copies in (0, 1, 2):
+            e.career.equipped[49] = e.career.equipped[165] = copies
+            r = vm.send("HeroSheet", e, pages=1).career
+            badge = int(copies > 0)
+            assert [b-a for a, b in zip(base.points, r.points)] == [badge, badge + (5 if copies else 0), badge]
+            assert r.shares[8] == badge
+
+        # "advanced classes skills.erm" 7555 (a guest), 7716 (computer), 8489.
+        guest = {1: (6, 4, 3, 2, 1, 0, 0), 2: (9, 5, 4, 3, 2, 1, 0), 3: (14, 6, 5, 4, 3, 2, 1),
+                 4: (20, 10, 6, 5, 4, 3, 1), 5: (25, 15, 10, 8, 6, 4, 2)}
+        for rank, occasion, items, special in itertools.product(range(6), range(3), range(8), range(2)):
+            e = records["Nobility"](occasion=occasion, name=b"Loynis")
             e.units[:] = [0, 2, 4, -1, 8, 10, 12]
-            e.leader.career.skills[5] = rank
-            e.leader.career.path, e.leader.career.level = 4, rank
+            h = e.leader
+            h.level, h.specialty = 11, 5 if special else -1
+            h.career.skills[5] = rank
+            h.career.path, h.career.level = 4, rank
+            for i in range(3):
+                h.worn[66 + i] = items >> i & 1
             r = vm.send("Nobility", e)
-            assert not r.bonus[3]
-            if enemy:
-                assert r.plunder == (rank >= 4) and r.gold == {4: 8000, 5: 15000}.get(rank, 0)
-                assert r.bonus[6] == {4: 2, 5: 4}.get(rank, 0)
+            if occasion == 2:
+                want = {4: (40, 30, 25, 20, 15, 10, 2), 5: (80, 40, 35, 30, 25, 15, 4)}.get(rank, (0,) * 7)
+                assert r.gold == {4: 8000, 5: 15000}.get(rank, 0) and bool(r.text) == (rank >= 4)
             else:
-                assert not r.plunder and not r.gold
-                assert r.bonus[0] == (0 if again else [0, 6, 9, 14, 20, 25][rank])
+                want = guest.get(rank, (0,) * 7)
+                assert not r.gold and bool(r.text) == (rank > 0 and occasion == 0)
+                if rank and not occasion:
+                    want = [n * 133 // 100 if special else n for n in want]
+                    if items & 4:
+                        want = [n + 6 - i for i, n in enumerate(want)]
+                        if items == 7:
+                            want = [n + (6, 5, 4, 3, 2, 1, 1)[i] for i, n in enumerate(want)]
+            assert list(r.bonus) == [0 if i == 3 else n for i, n in enumerate(want)], (rank, occasion, items, special)
+        def quote(contents):
+            event = records["AdventureQuote"](classes=1, month=1)
+            event.visit.object = 101
+            event.goods.kind, event.goods.resource, event.goods.unit = 1, 6, 500
+            event.goods.quantity, event.goods.limit = contents, 15
+            return event
 
-        for won, lost, grade in itertools.product(range(2), range(8), range(4)):
-            e = records["EquipmentCare"](won=won, lost=lost, day=1)
-            e.plan.levels[10] = grade
-            r = vm.send("EquipmentCare", e, unit=-1, artifact=-1)
-            restored = lost if won and grade else 0
-            assert r.restore == restored
-            assert r.cost == (300 * bin(restored).count("1") if grade == 1 else 0)
-            assert r.improved == (2 * bin(restored).count("1") if grade == 3 else 0)
+        for rank, items, contents, twice in itertools.product(range(6), range(8), range(16), range(2)):
+            # An earlier listener may already have doubled the chest.
+            before = min(15, contents << twice)
+            e = quote(before)
+            e.leader.career.skills[5] = rank
+            for i in range(3):
+                e.leader.worn[66 + i] = items >> i & 1
+            r = vm.send_one("advanced_classes", "AdventureQuote", e)
+            if not rank:
+                assert not r.increase and not r.prompt
+                continue
+            n = min(15, before + (0, 1, 1, 2, 2, 3)[rank] + (items >> 1 & 1) + (items == 7))
+            assert r.increase == n - before
+            assert str((n - before) * 500).encode() in r.prompt
 
-        for i in range(cases):
-            level = rng.randint(1, 75)
-            e = records["OfficerStrike"](health=10, before=1000, damage=rng.randint(0, 2000),
-                                         shooting=i%2, living=True)
-            e.targetHP = max(0, e.before - e.damage)
-            e.officer.level, e.officer.faction = level, 0
-            e.officer.traits[6] = 100
-            e.officer.path = 9
-            e.rolls[0] = rng.randrange(100)
-            r = vm.send("OfficerStrike", e, raised=-1)
-            effective = min(e.before, e.damage) // (2 if e.shooting else 1)
-            assert r.experience == effective*(200 + 5*level)//100
-            assert r.kill == (e.rolls[0] < 33)
+        # The three distinct pieces grant the ring and set bonuses together.
+        town = records["Nobility"](occasion=0, name=b"Loynis")
+        chest = quote(2)
+        town.units[:] = [0] + [-1] * 6
+        for e in (town, chest):
+            e.leader.career.skills[5] = 1
+            e.leader.worn[66:69] = [1, 1, 1]
+        assert vm.send("Nobility", town).bonus[0] == 18
+        assert vm.send_one("advanced_classes", "AdventureQuote", chest).increase == 3
 
-            t = records["OfficerTraining"](speed=rng.randrange(10), resistance=rng.randrange(101))
-            t.officer.level, t.officer.spell = level, -1
-            t.officer.traits[:] = [100] * len(t.officer.traits)
-            t.leader.hero, t.leader.level = 4, level
-            result = records["OfficerTrainingResult"]()
-            s = result.stats
-            s.hp, s.speed, s.resistance, s.casts = 75, 12, 35, 3
-            s.low, s.high, s.power = 2, 5, 4
-            r = vm.send("OfficerTraining", t, result)
-            assert (r.stats.hp, r.stats.speed, r.stats.casts) == (75, 12+t.speed, 2)
-            assert r.stats.resistance == min(100, 35+t.resistance)
-            assert r.regenerate == 5+level//2
+        # 36643, 36692 and 36777: what three classes begin a battle with.
+        for path, master in itertools.product(range(30), range(2)):
+            t = records["CommanderStats"](context=2)
+            t.npc.status = t.officer.level = 1
+            t.officer.path, t.officer.master = path, master
+            r = vm.send("CommanderStats", t)
+            assert (r.slayer, r.bless, r.prayer, r.closeShot) == (path == 11, *[path == 21 and master]*2, path == 12 and master)

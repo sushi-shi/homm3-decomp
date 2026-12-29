@@ -3,7 +3,8 @@
 -- Partial sets are evaluated on distinct equipped pieces. A combined artifact
 -- replaces its components, so the two arrangements can give different powers.
 local api = require("./api")
-local spell = require("./ids").spell
+local inventory = require("./inventory")
+local tags = require("./text").tags
 local sets: {[string]:{number}} = {
     dragon={41,42,43,44,39,40}, orbs={79,80,81,82}, tomes={86,87,88,89},
     honor={49,50,51,108}, fortune={45,46,47,48},
@@ -13,15 +14,6 @@ local sets: {[string]:{number}} = {
     eagle={63,64,65}, battle={7,16,100,28,21}, glass={52,53},
     mage={163,168,165}, warrior={161,162,169}, traveler={164,166,167},
     diplomacy={66,67,68}, magi={76,77,78},
-}
-local titles: {[string]: string}={
-    dragon="Dragon's Fire", orbs="Elemental Unity", tomes="The Wizard's Knowledge",
-    honor="The Champion's Honor", fortune="The Adventurer's Fidelity",
-    light="Priest of the Light", dark="Darzog's Armor", basilisk="Basilisk Venom Teeth",
-    veil="Veil of Light", pegasus="Pegasus Harness", titan="Titan's Thunder",
-    devil="Archdevil's Suite", angels="Angelic Alliance", eagle="Vision of the Eagle",
-    battle="Battle Mage's War Dress", glass="Ancient Spyglass", mage="Mage",
-    warrior="Warrior", traveler="Adventurer", diplomacy="Vestments of Authority", magi="Ring of the Magi",
 }
 local bonuses: {[string]: {[number]: {number}}}={
     dragon={[3]={0,0,3,3},[4]={4,1,1,1},[5]={1,4,1,1},[6]={2,2,2,2}},
@@ -33,24 +25,41 @@ local bonuses: {[string]: {[number]: {number}}}={
     angels={[6]={2,2,2,2}},
     battle={[3]={2,2,0,0},[4]={1,1,1,1},[5]={2,2,2,2}},
     glass={[2]={1,1,1,1}},
+    mage={[3]={3,3,3,3}}, warrior={[3]={3,3,3,3}}, traveler={[3]={3,3,3,3}},
 }
+-- 20131-20229. Both the Endless Bag and Purse belong to the minor pool.
 local rarity: {[number]:number}={}
-for group,items in {{112,114},{49,78,97,103,68,116,117,109,111,113,110,66,57,71},
-                     {22,38,98,70,59,115,123},{108}} do
+-- 95-98 as well: the Gold Tower Arrow is a minor artifact, the Magic Wand, the
+-- Monster's Power and the Gate Key are major ones.
+for group,items in {{112,114},{49,78,97,103,68,116,117,109,111,113,110,66,57,71,142},
+                     {22,38,98,70,59,115,123,141,143,160},{108}} do
     for _,id in items do rarity[id]=group end
 end
+-- A piece also grants its own bonus, independently of any set.
 local change: {[number]:{number}}={
+    [58]={0,2,0,0},
     [135]={3,3,2,2},[138]={0,0,5,0},[161]={1,1,1,1},[162]={6,-3,-3,-3},
     [163]={0,2,0,0},[164]={1,0,1,0},[165]={-1,-1,6,0},[166]={1,1,1,1},
     [167]={-1,-1,-1,-1},[169]={1,1,0,0},[170]={0,0,3,3},
+    -- 17919-17957 what a commander's items give to a hero.
+    [146]={4,0,0,0},[147]={0,4,0,0},[148]={4,0,0,0},[149]={1,1,1,1},
+    [151]={0,0,3,0},[152]={3,0,0,0},[154]={0,3,0,0},[155]={0,0,3,0},
 }
+-- 60-69 heroes can wear them: head 1, shoulders 2, neck 3, right hand 4,
+-- left hand 5, torso 6, ring 7, feet 8.
+local slots: {[number]:number}={[146]=4,[147]=6,[148]=4,[149]=1,[150]=3,[151]=8,[152]=2,[153]=7,[154]=5,[155]=7}
+-- 15440, 15553 and 16542. The books also limit computer heroes to one worn copy.
+local books={[86]=true,[87]=true,[88]=true,[89]=true}
+local twins={[45]=true,[46]=true,[47]=true,[48]=true,[49]=true,[50]=true,[51]=true,
+    [63]=true,[64]=true,[65]=true,[164]=true,[165]=true}
+
 local function artifact(e: api.Artifact, r: api.ArtifactResult)
+    -- 20126: every artifact costs 1000 more.
+    r.cost+=1000
     r.rarity=rarity[e.id] or r.rarity
-    local delta=change[e.id]
-    if delta then
-        for i,n in delta do
-        r.stats[i-1]+=n end
-    end
+    r.slot=slots[e.id] or 0
+    if books[e.id] then r.stowDuplicate="always"
+    elseif twins[e.id] then r.stowDuplicate="human" end
 end
 
 local function count(worn:{read boolean},items:{number}):number
@@ -59,52 +68,94 @@ local function count(worn:{read boolean},items:{number}):number
     return n
 end
 
-local function ensemble(e:api.Ensemble,r:api.EnsembleResult)
-    if e.worn[e.item] and not e.inspect then return end
-    for key,items in sets do
-        if not table.find(items,e.item) then continue end
-        local n=count(e.worn,items)
-        local bonus=bonuses[key]
-        if e.inspect then
-            local lines={string.format("{%s}  %d / %d",titles[key],n,#items)}
-            for i,item in items do r.pieces[i-1]=item end
-            if bonus then
-                table.insert(lines,"\nAttack / Defense / Power / Knowledge")
-                for i=1,#items do
-                    local row=bonus[i]
-                    if row then table.insert(lines,string.format("%d pieces   %+d / %+d / %+d / %+d",i,row[1],row[2],row[3],row[4])) end
-                end
-            end
-            r.text=table.concat(lines,"\n")
-        elseif bonus and bonus[n+1] then
-            for i,v in bonus[n+1] do r.stats[i-1]=if e.equip then v else -v end
+local function eligible(key: string,human: boolean): boolean
+    return human or not (key=="mage" or key=="warrior" or key=="traveler")
+end
+
+-- Week 35 grants the net equipment bonus again. Each copy contributes
+-- its own stats, but each set threshold counts once, just as on equip.
+local function combatPower(e: api.Equipment,worn: {boolean}): number
+    if e.week~=35 then return 0 end
+    local power=e.nativePower
+    for slot=0,18 do
+        local own=change[e.inventory.body[slot]]
+        if own then power+=own[3] end
+    end
+    for key,thresholds in bonuses do
+        if not eligible(key,e.human) then continue end
+        local pieces=count(worn,sets[key])
+        for need,bonus in thresholds do
+            if pieces>=need then power+=bonus[3] end
         end
+    end
+    return math.clamp(power,0,249)
+end
+
+-- The other slots are identical on either side of the change. A threshold
+-- is crossed only when the first copy goes on or the last comes off.
+local function equipment(e:api.Equipment,r:api.EquipmentResult)
+    local worn=inventory.worn(e.inventory,e.slot)
+    if e.phase=="combat" then
+        r.extraPower=combatPower(e,worn)
+        return
+    end
+    if e.phase=="restore" then
+        if worn[168] then r.morale,r.luck=1,1 end
+        if count(worn,sets.angels)>=5 then r.morale+=1 end
+        return
+    end
+    local id=e.changed.item
+    local sign=if e.phase=="equip" then 1 else -1
+    local own=change[id]
+    if own then
+        for i,v in own do r.stats[i-1]=sign*v end
+    end
+    if worn[id] then return end
+    if id==168 then r.morale,r.luck=sign,sign end
+    for key,items in sets do
+        if not table.find(items,id) then continue end
+        if not eligible(key,e.human) then return end
+        local n=count(worn,items)+1
+        local bonus=bonuses[key]
+        if bonus and bonus[n] then
+            for i,v in bonus[n] do r.stats[i-1]+=sign*v end
+        end
+        if key=="angels" and n==5 then r.morale=sign end
         return
     end
 end
 
-local function reward(e: api.RelicReward,r:api.RelicRewardResult)
-    local h=e.leader
-    local luck=count(h.worn,sets.fortune)==4
-    r.relic=-1
-    for i,items in {sets.warrior,sets.mage,sets.traveler} do
-        local path=2^(i-1)
-        local n=h.victories[i-1]
-        r.victories[i-1]=n+(if n<h.level and count(h.worn,items)==3 then 1 else 0)
-        if r.relic>=0 or h.level<20 or not h.human then continue end
-        if not luck and (h.career.path~=path or h.career.level<4) then continue end
-        local roll=e.roll[i-1]
-        if h.career.level==5 and bit32.btest(h.career.path,path) then roll+=1 end
-        if api.profile.wog_commanders~=nil then roll+=1 end
-        if h.worn[47] then roll+=1 end
-        if roll<98 then continue end
-        for _,id in items do
-            if bit32.btest(e.claimed,2^(id-161)) then continue end
-            r.relic=id
-            r.text="You found a piece of the "..({"Warrior","Mage","Adventurer"})[i].." set."
+-- 38478. The Titan's Thunder, the Angelic Alliance and the Bow of the
+-- Sharpshooter have the names of their parts in the description already.
+local listed={"dark","light","dragon","devil","battle","honor","orbs","fortune","basilisk","tomes","traveler","mage",
+    "warrior","pegasus","veil","diplomacy","eagle","glass"}
+local function list(e: api.ArtifactRecipe, r: api.DetailNote)
+    local id = e.item
+    local pieces: {number} = {}
+    local heading = ""
+    for _,key in listed do
+        if table.find(sets[key],id) then
+            pieces = table.clone(sets[key])
             break
         end
     end
+    if #pieces == 0 then
+        if e.product < 0 or e.count == 0 or table.find(sets.titan,id)
+            or table.find(sets.angels,id) or (id>=60 and id<=62) then return end
+        if not e.named then heading = "\n\n{~red}" .. api.name("artifact",e.product) .. "{~}" end
+        for i=0,e.count-1 do table.insert(pieces,e.parts[i]) end
+    end
+    table.sort(pieces)
+    local bag = e.inventory
+    local worn = inventory.worn(bag)
+    local packed: {boolean} = {}
+    for slot=0,63 do packed[bag.pack[slot]]=true end
+    local lines = {heading, ""}
+    for _,item in pieces do
+        local color = if worn[item] then "LightGreen" elseif packed[item] then "Orange" else "Grey"
+        table.insert(lines,"{~" .. color .. "}" .. api.name("artifact",item) .. "{~}")
+    end
+    r.text = tags(table.concat(lines,"\n"))
 end
 
 local function efficiency(h: api.Adventurer):number
@@ -112,141 +163,27 @@ local function efficiency(h: api.Adventurer):number
     return if n>=4 then 40 elseif n==3 then 10 else 0
 end
 
-local function battle(e:api.BattleTraining,r:api.BattleTrainingResult)
-    local h,b=e.leader,r.sets
-    local w=h.worn
-    local function crit(chance:number,damage:number)
-        r.critical+=chance
-        r.spellCrit+=chance
-        r.criticalDamage+=damage
-        r.spellCritDamage+=damage
+-- 19485. How much luck this hero takes from every enemy stack.
+local function omen(h: api.Adventurer): number
+    local n=if count(h.worn,sets.fortune)>=3 then 1 else 0
+    for _,id in {47,14,63} do
+        if h.worn[id] then n+=1 end
     end
-    local n=count(w,sets.warrior)
-    if n==3 then
-        local bonus=h.victories[0]//3
-        r.critical+=bonus
-        r.criticalDamage+=bonus
-    end
-    if count(w,sets.mage)==3 then r.spellCrit+=h.victories[1]//2 end
-    if w[168] then
-        r.luck+=1
-        r.morale+=1
-    end
-    if w[162] then
-        r.minDamage+=1
-        r.maxDamage+=1
-    end
-    if w[163] then b.shield=50 end
-    if w[167] then r.health+=10 end
-    for _,id in {164,169,168} do if w[id] then b.slow+=1 end end
-    if w[103] then b.living=2 end
-    if w[104] then b.undead=1 end
-    if w[13] then b.novice=true end
-    if w[15] then b.reflect=1 end
-    if w[100] then b.turns=1 end
-    if w[139] then b.power+=50 end
-    n=count(w,sets.dragon)
-    if n>=4 then
-        crit(5,0)
-        b.flame=50
-    end
-    if n>=5 then
-        crit(0,20)
-        b.flame+=100
-    end
-    if n==6 then b.power+=20 end
-    n=count(w,sets.orbs)
-    if n>=2 then r.spellCritDamage+=10 end
-    if n>=3 then
-        b.power+=10
-        r.strength+=3
-    end
-    if n==4 then
-        b.power+=15
-        r.strength+=7
-        r.pierce+=5
-    end
-    n=count(w,sets.tomes)
-    if n>=3 then b.doubleCast=if n==4 then 100 else 50 end
-    n=count(w,sets.honor)
-    if n>=2 then b.enemyLuck+=1 end
-    if n>=3 then b.enemyMorale+=1 end
-    if n==4 then
-        b.fearless=true
-        b.champion=true
-    end
-    n=count(w,sets.fortune)
-    if n>=2 then b.enemyMorale+=1 end
-    if n>=3 then
-        b.enemyLuck+=1
-        r.critical+=5
-        r.spellCrit+=10
-    end
-    if n==4 then b.uncapped=true end
-    n=count(w,sets.light)
-    if n>=4 then crit(5,10) end
-    if n>=5 then b.spell[spell.resurrection]=50 end
-    if n==6 then
-        b.power+=20
-        b.spell[spell.destroyUndead]=50
-        b.bless=true
-    end
-    n=count(w,sets.dark)
-    if n>=4 then crit(0,10) end
-    if n>=5 then b.spell[spell.animateDead]=50 end
-    if n==6 then
-        b.power+=20
-        b.spell[spell.deathRipple]=50
-        b.curse=true
-    end
-    n=count(w,sets.angels)
-    if n>=4 then crit(5,5) end
-    if n>=5 then
-        r.speed+=1
-        r.morale+=1
-        r.health+=5
-    end
-    if n==6 then
-        b.power+=10
-        r.health+=15
-        r.speed+=1
-    end
-    n=count(w,sets.veil)
-    if n>=1 then
-        b.diminish=5
-        b.ward=5
-    end
-    if n>=2 then b.ward=10 end
-    if n==3 then
-        b.diminish,b.ward=15,20
-        b.mirror=true
-        b.element=1+e.roll[4]%4
-    end
-    n=count(w,sets.pegasus)
-    if n==3 then
-        b.speed=2
-        b.dodge=15
-    end
-    n=count(w,sets.devil)
-    if n>=3 then b.flat=50 end
-    if n>=4 then
-        b.fire=20
-        b.flat+=100
-    end
-    if n==5 then b.extras=25 end
-    n=count(w,sets.basilisk)
-    if n>=3 then r.strength+=5 end
-    if n==4 then b.poison=true end
-    n=count(w,sets.battle)
-    if n>=4 then
-        b.earth=20
-        b.spell[spell.bloodlust]=50
-    end
-    if n==5 then b.vitality=5 end
-    r.critical=math.min(r.critical,100)
-    r.spellCrit=math.min(r.spellCrit,100)
-    r.spellCritDamage=math.min(r.spellCritDamage,1000)
+    return math.min(n,3)
 end
 
-return {artifact=artifact,ensemble=ensemble,efficiency=efficiency,reward=reward,battle=battle,
+-- Dead in the original (never called, 14735 and 14741 leave first): parts of two
+-- sets should have taken morale and luck from the enemy as well, one point each.
+local function dread(h: api.Adventurer): (number,number)
+    local honor,fortune=count(h.worn,sets.honor),count(h.worn,sets.fortune)
+    local morale=(if honor>=3 then 1 else 0)+(if fortune>=2 then 1 else 0)
+    local bad=(if honor>=2 then 1 else 0)+(if fortune>=3 then 1 else 0)
+    return morale,bad
+end
+
+local function battle(e:api.BattleTraining,r:api.BattleTrainingResult)
+    r.omen=omen(e.leader)
+end
+
+return {artifact=artifact,equipment=equipment,list=list,efficiency=efficiency,battle=battle,dread=dread,
     count=count,sets=sets}

@@ -1,0 +1,65 @@
+# Battles of two people at one computer: the keys and buttons of the mods.
+# In a battle the clicks go to the next troops that a person leads, so to both sides in turn.
+map field
+module gem_scripts
+module gem_orders
+module gem_hota
+module trainer
+module trainer_battlefield
+module es_mana_arrow
+setup erm HE0:C0/0/13/20
+setup erm HE48:C0/0/13/20
+
+case the button for surrender, the first person attacks
+inbattle 2001+right 2001+right 2001+right 2001+right
+visit 50 14 0
+
+case the button for surrender, the second person attacks
+endturn
+inbattle 2001+right 2001+right 2001+right 2001+right
+visit 14 14 0
+
+case the heroes
+inbattle 252+right 253+right 252+right 253+right
+visit 50 14 0
+
+case the heroes, the second person attacks
+endturn
+inbattle 252+right 253+right 252+right 253+right
+visit 14 14 0
+
+case another battlefield
+inbattle key:F2 key:F2
+visit 50 14 0
+
+case the battle won by a key
+answer right
+inbattle key:F3
+visit 50 14 0
+
+case the battle won by a key of the other person
+endturn
+answer right
+inbattle key:F3
+visit 14 14 0
+
+# After the last click the computer plays, so another one keeps the order alive.
+case all troops wait, first those of one person and then those of the other
+inbattle key:W+alt key:W+alt 252+right
+visit 50 14 0
+
+case all troops defend, first those of one person and then those of the other
+inbattle key:D+alt key:D+alt 252+right
+visit 50 14 0
+
+case the magic arrow
+setup erm HE0:F2/2/10/10
+setup erm HE48:F2/2/10/10
+setup erm HE0:M15/1
+setup erm HE48:M15/1
+setup erm HE0:I100
+setup erm HE48:I100
+setup erm HE0:A0
+setup erm HE48:A0
+inbattle 2008 2008
+visit 50 14 0

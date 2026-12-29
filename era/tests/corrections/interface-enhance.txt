@@ -1,0 +1,46 @@
+# The hero stands beside a visited Pathfinding hut. Four bars buy two lessons.
+map field
+module wog_mithril 1
+module wog_commander_witch_huts
+place 113/0
+setup erm OB7/8/0:C33
+setup erm OW:R0/7/4
+setup erm UN:S36/36/0/0/100
+
+case one lesson per press
+setup erm HE0:P7/9/0/1
+select 0
+answer yes
+click 113/0 +ctrl
+activehero 0
+hover 113/0
+expect-say dialog 2 1
+expect state.Mithril.value.0 2
+
+case refusal does not repeat on release
+setup erm HE0:P7/9/0/1
+select 0
+answer no
+click 113/0 +ctrl +shift
+activehero 0
+hover 113/0
+expect-say dialog 2 1
+expect state.Mithril.value.0 4
+
+case a second press buys the second lesson
+setup erm HE0:P7/9/0/1
+select 0
+answer yes yes
+click 113/0 +ctrl +alt
+hover 113/0
+click 113/0 +ctrl
+activehero 0
+expect-say dialog 2 2
+expect state.Mithril.value.0 0
+
+case right click still asks once
+setup erm HE0:P7/9/0/1
+answer yes
+click 113/0 +right
+expect-say dialog 2 1
+expect state.Mithril.value.0 2

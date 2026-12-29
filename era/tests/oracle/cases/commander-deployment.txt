@@ -1,0 +1,46 @@
+# Field battles with automatic Commander recruitment and Tobyn's Field Hospital.
+map field
+module wog_commanders
+module wog_field_hospital
+
+# Shoot the defending Commander before the only Pikeman. Victory is
+# worth 500 for the hero, 10 for the Pikeman and the Commander's HP
+# from SetMonInitPars, which replaces the 50 on the creature table.
+# Start Orrin at zero and use a lethal final click. A second entry into
+# the battle loop would display the victory again and pay a second time.
+case killing a Commander with 40 hit points
+setup erm HE0:E0
+setup erm CO0:E0
+setup erm HE0:C0/0/41/20 C0/1/41/20 C0/2/-1/0
+setup erm HE48:C0/0/0/1 C0/1/-1/0 C0/2/-1/0
+setup erm CO48:T0 S2/0
+inbattle 98 100
+visit 50 14 0
+expect-say window 1
+expect hero.0.experience 550
+
+# Only the health skill changes. The same victory now earns 590 XP.
+case killing a Commander with 80 hit points
+setup erm HE0:E0
+setup erm CO0:E0
+setup erm HE0:C0/0/41/20 C0/1/41/20 C0/2/-1/0
+setup erm HE48:C0/0/0/1 C0/1/-1/0 C0/2/-1/0
+setup erm CO48:T0 S2/5
+inbattle 98 100
+visit 50 14 0
+expect-say window 1
+expect hero.0.experience 590
+
+# Script 14 lines 738-756 add the tent when the armies are complete.
+# Without an equipped tent the Commander occupies 0.1 and the new
+# tent occupies 0.2. They stand at hexes 88 and 153 respectively.
+case the Field Hospital adds a tent after the Commander
+setup erm HE0:S27/1 C0/0/41/20 C0/1/-1/0 C0/2/-1/0
+battle 0 15
+
+# An equipped tent already stands in 0.1. The hospital augments it
+# to two tents there and leaves the Commander in 0.2.
+case the Field Hospital reinforces the tent before the Commander
+setup erm HE0:S27/1 C0/0/41/20 C0/1/-1/0 C0/2/-1/0
+setup erm HE0:A1/6/15
+battle 0 15

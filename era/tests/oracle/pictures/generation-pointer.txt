@@ -1,0 +1,13 @@
+# Exercise a plain hover, then clicks without prior mouse movement.
+# Use the menu's live clock while inspecting help around the dialog edges.
+map towns
+released
+pictures windows
+
+case map start
+inown
+inown key:6
+# Places, Random and Help have right-click descriptions. The hint bar,
+# a checkbox and a Pandora category have none. Roll the Learning page,
+# restore defaults, switch to Pandora and cancel after inspecting Help.
+inwindow wait:50 185,72+hover 235,18 95,19+right 395,565+right 42,125+right 53,565+right 53,565 115,565 key:9 110,109+right 747,27+right 747,566

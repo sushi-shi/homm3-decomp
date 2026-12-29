@@ -2,6 +2,7 @@
 --@library
 -- WoG 198 and 199. Hero-specific changes and the corresponding English notices.
 local api = require("./api")
+local say = require("./text_wog_41").say
 
 local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number)
     if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
@@ -9,7 +10,7 @@ local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number
     if e.hero == 3 then
         r.skill[5] = 3
     elseif e.hero == 4 then
-        if not p.resistanceII and not p.estates then r.skill[13] = 2 end
+        if not p.estates and not p.estatesII then r.skill[13] = 2 end
     elseif e.hero == 6 then
         r.primary[0],r.primary[1],r.primary[2],r.primary[3] = 3,1,1,1
         r.machines[0] = true
@@ -27,7 +28,7 @@ local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number
         if not p.specialty then r.spell[2] = true end
         if not p.specialty then r.spell[37] = true end
     elseif e.hero == 13 then
-        if not p.specialty and not p.estates and not p.estatesII then r.skill[11] = 3 end
+        if not p.specialty and not p.eagle then r.skill[11] = 3 end
     elseif e.hero == 14 then
         r.primary[0],r.primary[1],r.primary[2],r.primary[3] = 0,0,2,2
     elseif e.hero == 17 then
@@ -50,7 +51,7 @@ local function prepare(e: api.HeroStart, r: api.HeroStartResult, setting: number
         r.spell[0] = false
         r.spell[41] = true
     elseif e.hero == 28 then
-        if not p.eagle then r.spell[11] = true end
+        if not p.eagle then r.skill[11] = 3 end
     elseif e.hero == 29 then
         r.skill[9] = 0
         r.skill[15] = 1
@@ -226,7 +227,7 @@ local function bonus(e: api.LegacyBonus, r: api.LegacyBonusResult, setting: numb
         r.experience += 200
     elseif e.hero == 29 then
         if not p.specialty then r.mana += 3 end
-        if not p.specialty then r.movement += 200 end
+        if not p.specialty then r.gold += 200 end
     elseif e.hero == 31 then
         if not p.specialty then r.gold += 200 end
     elseif e.hero == 33 then
@@ -256,316 +257,163 @@ local function bonus(e: api.LegacyBonus, r: api.LegacyBonusResult, setting: numb
     end
 end
 
+-- The names of the specialties stay, also where a specialty is another one now.
+-- Only the texts of lines 507 to 535 change.
 local function champion(e: api.Champion, r: api.ChampionResult, setting: number)
     if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
     local p = e.policy
     if e.hero == 17 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,16,16,17
-            r.title,r.detail = "Dwarves","Ufretin starts with an extra level of Resistance because this secondary skill is quite weak normally.  He also starts with the ability to upgrade Dwarves to Battle Dwarves instead of his standard Dwarf specialty."
+            if not p.resistance and not p.resistanceII then r.detail = say(137019) end
         end
     elseif e.hero == 22 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,24,3,2,1
-            r.title,r.detail = "Unicorns","Unicorns gain +3 Attack, +2 Defense and +1 Damage."
         end
     elseif e.hero == 34 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,31,32,33
-            r.title,r.detail = "Golems","Josephine starts with the ability to upgrade Obsidian Gargoyles and Stone Golems to Iron Golems."
+            r.detail = say(137034)
         end
     elseif e.hero == 37 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,38,3,1,1
-            r.title,r.detail = "Nagas","Nagas gain +3 Attack, +1 Defense and +1 Damage."
         end
     elseif e.hero == 49 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,52,3,3,0
-            r.title,r.detail = "Efreet","Efreet gain +3 Attack, +3 Defense and +0 Damage."
         end
     elseif e.hero == 55 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,50,2,3,1
-            r.title,r.detail = "Pit Fiends","Pit Fiends gain +2 Attack, +3 Defense and +1 Damage."
         end
     elseif e.hero == 64 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,58,58,59
-            r.title,r.detail = "Walking Dead","Straker can now upgrade Walking Dead into Zombies."
+            r.detail = say(137117)
         end
     elseif e.hero == 65 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,62,2,2,0
-            r.title,r.detail = "Vampires","Vampires gain +2 Attack, +2 Defense and +0 Damage."
         end
     elseif e.hero == 67 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,60,3,3,3
-            r.title,r.detail = "Wights","Charna gives +3AS, +3DS and +3 Dmg. to Wights/Wraiths."
+            r.detail = say(137110)
         end
     elseif e.hero == 68 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,66,3,3,0
-            r.title,r.detail = "Black Knights","Black Knights gain +3 Attack, +3 Defense and +0 Damage."
         end
     elseif e.hero == 76 then
         r.kind,r.target,r.alternate,r.upgrade = 6,56,56,57
-        r.title,r.detail = "Skeletons","Thant's New Specialty: Can Upgrade Skeletons into Skeleton Warriors."
+        r.detail = say(137104)
     elseif e.hero == 77 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,64,64,65
-            r.title,r.detail = "Liches","Xsi's New Specialty: Can Upgrade Liches into Power Liches."
+            r.detail = say(137109)
         end
     elseif e.hero == 86 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,80,1,3,1
-            r.title,r.detail = "Manticores","Manticores gain +1 Attack, +3 Defense and +1 Damage."
         end
     elseif e.hero == 96 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,91,94,95
-            r.title,r.detail = "Cyclopes","Yog's New Specialty: Can Upgrade Ogre-Magi & Cyclopes into Cyclops Kings."
+            r.detail = say(137111)
         end
     elseif e.hero == 99 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,92,1,3,1
-            r.title,r.detail = "Rocs","Shiva gives +1 AS, +3 DS and +1 Dmg. to Rocs/Thunderbirds."
+            r.detail = say(137113)
         end
     elseif e.hero == 108 then
         if not p.specialty then
             r.kind,r.target,r.alternate,r.upgrade = 6,88,88,89
-            r.title,r.detail = "Orcs","Zubin's New Specialty: Can Upgrade Orcs into Orc Chieftains."
+            r.detail = say(137077)
         end
     elseif e.hero == 119 then
         if not p.specialty then
             r.kind,r.target,r.attack,r.defense,r.damage = 4,108,0,3,1
-            r.title,r.detail = "Hydras","Hydras gain +0 Attack, +3 Defense and +1 Damage."
         end
     elseif e.hero == 132 then
         if not p.specialty and not p.neutral then
             r.kind,r.target = 0,24
-            r.title,r.detail = "Intelligence","Monere receives a 5% per level bonus to his Intelligence percentage."
+            r.detail = say(137107)
         end
     elseif e.hero == 133 then
         if not p.specialty and not p.neutral then
             r.kind,r.target,r.alternate,r.upgrade = 6,113,113,125
-            r.title,r.detail = "Elementals","Erdamon's New Specialty: Can Upgrade Earth into Magma Elementals."
+            r.detail = say(137106)
         end
     elseif e.hero == 134 then
         if not p.specialty and not p.neutral then
             r.kind,r.target = 0,22
-            r.title,r.detail = "Offense","Fiur receives a 5% per level bonus to his Offense percentage."
+            r.detail = say(137105)
         end
     elseif e.hero == 135 then
         if not p.specialty and not p.neutral then
+            -- Kalt's experience comes from his daily blessing. Keep his
+            -- picture and description without assigning a resource index.
             r.kind,r.target = -1,-1
-            r.title,r.detail = "Experience","Kalt receives bonus experience each day as his specialty."
+            r.detail = say(137115)
         end
     end
 end
 
+-- Lines 43 to 155, the notes of the right click on the portrait.
+local always: {[number]: number} = {
+    [3]=137001, [6]=137005, [8]=137009, [9]=137010, [10]=137011, [11]=137013, [14]=137018, [19]=137021,
+    [23]=137024, [24]=137025, [25]=137026, [27]=137027, [29]=137029, [30]=137030, [32]=137032, [36]=137036,
+    [40]=137041, [45]=137042, [46]=137043, [49]=137044, [54]=137045, [57]=137046, [59]=137047, [73]=137058,
+    [76]=137059, [81]=137060, [85]=137063, [88]=137066, [91]=137067, [93]=137068, [97]=137071, [106]=137076,
+    [118]=137078, [122]=137084, [123]=137085, [128]=137088, [130]=137090, [144]=137103,
+}
+-- Without and with the Hero Specialization Boost.
+local plain: {[number]: number} = {
+    [5]=137003, [7]=137007, [12]=137015, [31]=137031, [33]=137033, [34]=137034, [37]=137037, [39]=137039,
+    [63]=137048, [64]=137049, [65]=137051, [67]=137052, [68]=137054, [72]=137056, [77]=137061, [86]=137064,
+    [95]=137069, [96]=137070, [99]=137072, [101]=137074, [105]=137075, [108]=137077, [119]=137079,
+    [120]=137081, [121]=137083, [124]=137086, [132]=137091,
+}
+local boosted: {[number]: number} = {
+    [5]=137004, [7]=137008, [12]=137016, [34]=137035, [37]=137038, [39]=137040, [64]=137116, [65]=137050,
+    [67]=137053, [68]=137055, [72]=137057, [77]=137062, [86]=137065, [99]=137073, [119]=137080,
+    [121]=137082, [124]=137087, [132]=137092,
+}
+-- What follows the text of the hero.
+local added: {[number]: number} = {[136]=137099, [139]=137100, [143]=137102}
+local addedPlain: {[number]: number} = {[6]=137006, [10]=137012, [11]=137014, [140]=137101}
+
+local function noteOf(h: number, p: api.FactionPolicy): number
+    local noEstates = not p.estates and not p.estatesII
+    local noResistance = not p.resistance and not p.resistanceII
+    local own = not p.specialty and not p.neutral
+    if h >= 136 and h <= 143 then return 137098 end
+    if h == 4 and noEstates then return 137002 end
+    if h == 13 and not p.eagle and not p.specialty then return 137017 end
+    if h == 17 and noResistance then return if p.specialty then 137020 else 137019 end
+    if h == 20 and noResistance then return 137022 end
+    if h == 22 and noResistance then return 137023 end
+    if h == 28 and not p.eagle then return 137028 end
+    if h == 129 and noEstates and not p.neutral then return 137089 end
+    if h == 131 and p.neutral then return 137118 end
+    if h == 133 and own then return 137094 end
+    if h == 133 and noEstates and not p.neutral then return 137093 end
+    if h == 134 and own then return 137095 end
+    if h == 135 and own then return if p.learning then 137097 else 137096 end
+    return always[h] or (if p.specialty then boosted[h] else plain[h]) or 137000
+end
+
 local function hint(e: api.HeroNote, r: api.HeroNoteResult, setting: number)
     if api.profile.advanced_classes~=nil or not bit32.btest(setting, 2) then return end
-    local p = e.policy
-    r.notice = "No abilities have been changed by Rebalanced Hero Abilities."
-    if e.hero == 140 and not p.specialty then r.biography = "At an early age, Inteus' mastery of fire earned him a spot with a troupe of entertainers.  Some believed he was the son of a Fire Elemental.  One night, he felt a calling and left his profession.  Now he serves the Conflux." end
-    if e.hero == 129 and not p.neutral and not p.estates and not p.estatesII then r.biography = "Living around the Erathian Capitol for many years Thunar learned extensive skills.  Her curiosity and respect of mortals gained her a place in the Conflux." end
-    if e.hero == 3 then
-        r.notice = "Sylvia starts with Expert Navigation (boosted from Basic) and two blessings, 300 gold/day and 200 movement/day (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)."
-    elseif e.hero == 4 then
-        if not p.estates and not p.estatesII then r.notice = "Lord Haart the Knight starts with Adv. Estates as long as no Estates scripts are active." end
-    elseif e.hero == 5 then
-        if not p.specialty then r.notice = "As well as her standard Swordsman/Crusader specialty, Sorsha gets a 200 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Sorsha starts with the Hero Specialization Boost's Swordsman/Crusader specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 6 then
-        r.notice = "As well as his standard Ballista specialty, Christian starts with +1 Attack and -1 Defense (so the Ballista does more damage)."
-        if not p.specialty then r.notice ..= " " .. "Christian also starts with a 150 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 7 then
-        if not p.specialty then r.notice = "As well as her standard Cavalier/Champion specialty, Tyris gets a 250 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Tyris starts with the Hero Specialization Boost's Cavalier/Champion specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 8 then
-        r.notice = "Rion always starts with a First Aid Tent."
-    elseif e.hero == 9 then
-        r.notice = "Adela starts with Leadership instead of Diplomacy."
-    elseif e.hero == 10 then
-        r.notice = "Cuthbert starts with Water Magic instead of Estates."
-        if not p.specialty then r.notice ..= " " .. "He also starts with two blessings, 3 extra mana/day and 150 gold/day, as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 11 then
-        r.notice = "Due to her bio, and also because her specialty is quite weak, Adelaide starts with Advanced Water Magic instead of Advanced Wisdom."
-        if not p.specialty then r.notice ..= " " .. "She also starts with Visions and Cure and a 3 extra mana/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 12 then
-        if not p.specialty then r.notice = "As well as his standard Monk/Zealot specialty, Ingham starts with a 250 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Ingham starts with the Hero Specialization Boost's Monk/Zealot specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 13 then
-        if not p.eagle and not p.specialty then r.notice = "Sanya starts with Expert Eagle Eye and a 3 extra mana/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 14 then
-        r.notice = "Loynis starts with 1 less primary skill point because he starts with Prayer."
-    elseif e.hero == 17 then
-        if not p.resistance and not p.resistanceII and not p.specialty then r.notice = "Ufretin starts with an extra level of Resistance because this secondary skill is quite weak normally.  He also starts with the ability to upgrade Dwarves to Battle Dwarves instead of his standard Dwarf specialty." end
-        if not p.resistance and not p.resistanceII and p.specialty then r.notice = "Ufretin starts with an extra level of Resistance because this secondary skill is quite weak normally." end
-    elseif e.hero == 19 then
-        r.notice = "Ryland starts with an extra level of Leadership instead of one level of Diplomacy and one of Leadership."
-    elseif e.hero == 20 then
-        if not p.resistance and not p.resistanceII then r.notice = "Thorgrim starts with an extra level of Resistance because this secondary skill is quite weak normally." end
-    elseif e.hero == 22 then
-        if not p.resistance and not p.resistanceII then r.notice = "Clancy starts with an extra level of Resistance because by itself it is normally quite weak." end
-    elseif e.hero == 23 then
-        r.notice = "Kyrre starts with 2 less primary skill points because the Logistics specialty is one of the most powerful."
-    elseif e.hero == 24 then
-        r.notice = "Coronius starts with a 200 experience/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)."
-    elseif e.hero == 25 then
-        r.notice = "Uland starts with Adv. Water Magic and Bas. Wisdom instead of Adv. Wisdom and Bas. Ballistics)."
-    elseif e.hero == 27 then
-        r.notice = "Gem starts with Bless instead of Summon Boat, so it doesn't break some maps. =)  Also making sure that Gem starts with a First Aid Tent."
-    elseif e.hero == 28 then
-        if not p.eagle then r.notice = "Malcom starts with Expert Eagle Eye." end
-    elseif e.hero == 29 then
-        r.notice = "Melodia starts with Basic Wisdom and Air Magic instead of Basic Wisdom and Basic Luck."
-    elseif e.hero == 30 then
-        r.notice = "Alagar starts with Basic Water Magic, and Visions and Cure (see his bio - matches learning with Vori elves =)."
-    elseif e.hero == 31 then
-        if not p.specialty then r.notice = "Aeris starts with a 200 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 32 then
-        r.notice = "No change by Rebalanced Hero Abilities (Piquedram starts with the Hero Specialization Boost's Stone/Obsidian Gargoyle specialty as shown by right-clicking on the specialty icon)."
-    elseif e.hero == 33 then
-        if not p.specialty then r.notice = "Thane starts with 4 extra mana/day (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 34 then
-        if not p.specialty then r.notice = "Josephine starts with the ability to upgrade Obsidian Gargoyles and Stone Golems to Iron Golems." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Josephine starts with the Hero Specialization Boost's Stone/Iron Golems specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 36 then
-        r.notice = "Torosar starts with Artillery instead of Mysticism.  Torosar always starts with a Ballista."
-    elseif e.hero == 37 then
-        if not p.specialty then r.notice = "Fafner gives +3 AS, +1 DS and +1 Dmg. to Nagas/Naga Queens." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Fafner starts with the Hero Specialization Boost's Naga/N.Queens specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 39 then
-        if not p.specialty then r.notice = "In addition to her standard Genie/Master Genie specialty, Iona gets a 100 gold/day blessing." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Iona starts with the Hero Specialization Boost's Genie/Master Genie specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 40 then
-        r.notice = "Astral has Basic Wisdom and Air Magic instead of Advanced Wisdom.  Astral also starts with Lightning Bolt."
-    elseif e.hero == 45 then
-        r.notice = "Solmyr starts with Advanced Wisdom instead of Basic Wisdom and Basic Sorcery."
-    elseif e.hero == 46 then
-        r.notice = "Cyra starts with Leadership instead of Diplomacy."
-    elseif e.hero == 49 then
-        r.notice = "Rashka starts with Offense instead of Scholar, more in keeping with his bio."
-    elseif e.hero == 54 then
-        r.notice = "Pyre now starts with Advanced Artillery instead of Basic Logistics and Basic Artillery (No starting Logistics except for Logistics specialists)."
-    elseif e.hero == 57 then
-        r.notice = "Xyron starts with Fire Magic since he delights with everything to do with fire and lava.  He also starts with Magic Arrow."
-    elseif e.hero == 59 then
-        r.notice = "Olema now starts with Water Magic and Leadership (instead of Ballistics and Wisdom) and a 3 extra mana/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)."
-    elseif e.hero == 63 then
-        if not p.specialty then r.notice = "Xarfax starts with Adv. Wisdom and Leadership.  Xarfax also starts with Magic Arrow and Visions and a 150 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 64 then
-        if not p.specialty then r.notice = "Instead of his standard Walking Dead specialty, Straker starts with the ability to upgrade Walking Dead into Zombies." end
-        if p.specialty then r.notice = "No changes from Rebalancing Hero Abilities (Straker starts with the Hero Specialization Boost's Walking Dead/Zombie specialty as shown by left- or right-clicking on the specialty icon)." end
-    elseif e.hero == 65 then
-        if p.specialty then r.notice = "Vokial starts with +1 Attack and -1 Defense for the Ballista effect.  (Vokial also starts with the Hero Specialization Boost's Vampire/Vampire Lord specialty as shown by right-clicking on the specialty icon)." end
-        if not p.specialty then r.notice = "Vokial starts with +1 Attack and -1 Defense for the Ballista effect." end
-    elseif e.hero == 67 then
-        if not p.specialty then r.notice = "Charna gives +3AS, +3DS and +3 Dmg. to Wights/Wraiths." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Charna starts with the Hero Specialization Boost's Wight/Wraith specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 68 then
-        if not p.specialty then r.notice = "Tamika gives +3AS and +3DS to Black Knights/Dread Knights." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Tamika starts with the Hero Specialization Boost's Black Knight/Dread Knight specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 72 then
-        if not p.specialty then r.notice = "Septienna starts with Necromancy & Earth Magic instead of Basic Necromancy and Basic Scholar.  She also starts with Visions and Force Field." end
-        if p.specialty then r.notice = "Septienna starts with Force Field, Visions and Disrupting Ray spell." end
-    elseif e.hero == 73 then
-        r.notice = "Aislinn starts with 2 less primary skill points because she starts with a powerful L4 spell."
-    elseif e.hero == 76 then
-        r.notice = "Instead of Thant's Animate Dead specialty, Thant has the unique ability to Upgrade Skeletons to Skeleton Warriors.  This is a replacement for his Animate Dead spell and specialty - which proved to be *extremely* powerful when Commanders are turned on and the hero had a Soul Eater Commander with maxed Magic Power."
-    elseif e.hero == 77 then
-        if not p.specialty then r.notice = "Instead of her Stone Skin specialty, Xsi can now Upgrade Liches into Power Liches, and she also starts with +1DS & -1AS, reflecting her \"ability to resist physical damage\" as a Necromancer." end
-        if p.specialty then r.notice = "No change from Rebalanced Hero Abilities (Xsi starts with her upgraded version of Stone Skin which also gets cast automatically by Hero Specialization Boost)." end
-    elseif e.hero == 81 then
-        r.notice = "Arlach always starts with a Ballista."
-    elseif e.hero == 85 then
-        r.notice = "Gunnar starts with two less primary skill points because Logistics is such a powerful specialty."
-    elseif e.hero == 86 then
-        if not p.specialty then r.notice = "Synca gives +1AS, +3DS, and +1 Dmg. to Manticores." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Synca starts with the Hero Specialization Boost's Manticore/Scorpicore specialty as shown by right-clicking on the specialty icon.)" end
-    elseif e.hero == 88 then
-        r.notice = "Alamar starts with 2 less primary skill points because Resurrection is a very powerful spell, only slightly less powerful than Animate Dead.  Alamar also starts with one more level of Wisdom instead of Basic Scholar and Basic Wisdom."
-    elseif e.hero == 91 then
-        r.notice = "Jeddite starts with 1 less primary skill point, and Blind instead of Resurrection."
-    elseif e.hero == 93 then
-        r.notice = "Deemer starts with Basic Scouting and Basic Wisdom instead of Advanced Scouting."
-    elseif e.hero == 95 then
-        if not p.specialty then r.notice = "Darkstorn starts with an extra secondary skill (Earth Magic) because his regular specialty is quite weak." end
-    elseif e.hero == 96 then
-        if not p.specialty then r.notice = "Yog starts with the ability to upgrade Ogre Magi and Cyclops into Cyclops Kings." end
-    elseif e.hero == 97 then
-        r.notice = "Gurnisson starts with the Ballista specialty, which adds attack and defense to all Ballistas in a hero's army.  However, because having both a Stronghold Commander (extra Ballistas) and a Ballista specialty is really powerful, he starts with Basic Archery instead of Artillery.  (This still relates to his ability to improve ranged creatures/machines. =)"
-    elseif e.hero == 99 then
-        if not p.specialty then r.notice = "Shiva gives +1AS, +3DS, 1Dmg. to Rocs/Thunderbirds." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Shiva starts with the Hero Specialization Boost's Roc/Thunderbird specialty as shown by right-clicking on the specialty icon.)" end
-    elseif e.hero == 101 then
-        if not p.specialty then r.notice = "Krellion starts with a 200 gold/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 105 then
-        if not p.specialty then r.notice = "Vey now starts with Advanced Wisdom and Advanced Leadership because her regular specialty is quite weak." end
-    elseif e.hero == 106 then
-        r.notice = "Dessa starts with 1 less primary skill point because Logistics is one of the most powerful specialties."
-    elseif e.hero == 108 then
-        if not p.specialty then r.notice = "Zubin's New Specialty: Can Upgrade Orcs into Orc Chieftains." end
-    elseif e.hero == 118 then
-        r.notice = "Gerwulf always starts with a Ballista.  He also starts with more Attack for the benefit of Ballista damage."
-    elseif e.hero == 119 then
-        if not p.specialty then r.notice = "Broghild gives +3DS and +1Dmg. to Wyverns/Wyvern Monarchs." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Broghild starts with the Hero Specialization Boost's Wyvern/Wyvern Monarch specialty as shown by right-clicking on the specialty icon." end
-    elseif e.hero == 120 then
-        if not p.specialty then r.notice = "Mirlanda starts with Basic Water Magic and Basic Fire Magic.  \"She has learned to walk a fine line between good and evil.\"  She also starts with Blind." end
-    elseif e.hero == 121 then
-        if p.specialty then r.notice = "Rosic starts with Bless and the Hero Specialization Boost's Mysticism bonus (as shown by right-clicking on the specialty icon)." end
-        if not p.specialty then r.notice = "Rosic starts with Bless and a 4 extra mana/day blessing (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 122 then
-        r.notice = "Voy starts with Expert Navigation (boosted from Basic), and two blessings, 300 gold/day and 200 movement/day."
-    elseif e.hero == 123 then
-        r.notice = "Verdish always starts with a First Aid Tent."
-    elseif e.hero == 124 then
-        if not p.specialty then r.notice = "Merist starts with an extra skill (Earth Magic) because she normally has quite a weak specialty." end
-        if p.specialty then r.notice = "No change by Rebalanced Hero Abilities (Merist has the Hero Specialization Boost's Stone Skin specialty as shown by right-clicking on the specialty icon)." end
-    elseif e.hero == 128 then
-        r.notice = "Pasis always starts with a Ballista."
-    elseif e.hero == 129 then
-        if not p.estates and not p.estatesII and not p.neutral then r.notice = "Thunar has Basic Estates replaced by an extra level of Tactics." end
-    elseif e.hero == 130 then
-        r.notice = "Ignissa always starts with a Ballista."
-    elseif e.hero == 131 then
-        if p.neutral then r.notice = "Lacus starts with only three primary skill points when Neutral Town is active because Advanced Tactics and the +2 speed specialty is a very powerful starting combination, even more powerful than Sir Mullich's +2 speed and Leadership." end
-    elseif e.hero == 132 then
-        if not p.specialty then r.notice = "Monere starts with Offense and Intelligence instead of Offense and Logistics because Logistics is one of the most powerful secondary skills, and Monere will probably not get as high Knowledge (or bonus Spell Points) as a magic class." end
-        if p.specialty then r.notice = "Monere starts with Advanced Offense (instead of Basic Offense and Basic Logistics), because Logistics is one of the most powerful secondary skills." end
-    elseif e.hero == 133 then
-        if not p.estates and not p.estatesII and not p.neutral then r.notice = "Erdamon has Basic Estates replaced by Basic Armorer." end
-        if not p.specialty and not p.neutral then r.notice = "Erdamon can upgrade Earth Elementals into Magma." end
-    elseif e.hero == 134 then
-        if not p.specialty and not p.neutral then r.notice = "Fiur now starts with a +5% per level bonus to his Offense percentage (instead of the Fire Elemental bonus) so his biography rings true." end
-    elseif e.hero == 135 then
-        if not p.specialty and not p.neutral and not p.learning then r.notice = "Kalt's New Specialty: Receives 225 bonus experience per day (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-        if not p.specialty and not p.neutral and p.learning then r.notice = "Kalt's New Specialty: Receives 150 bonus experience per day (as shown by left- or right-clicking on the icon two spaces right from the specialty icon)." end
-    elseif e.hero == 136 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-        r.notice ..= " " .. "Luna also starts with Visions."
-    elseif e.hero == 137 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-    elseif e.hero == 138 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-    elseif e.hero == 139 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-        r.notice ..= " " .. "And since Labetha starts with one of the most valuable secondary skills and a powerful version of Stone Skin, she starts with just Earth Magic."
-    elseif e.hero == 140 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-        if not p.specialty then r.notice ..= " " .. "Inteus also starts with Advanced Fire Magic and Visions because Fire Magic is generally weaker than other schools of magic." end
-    elseif e.hero == 141 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-    elseif e.hero == 142 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-    elseif e.hero == 143 then
-        r.notice = "Elementalists start with the same number of primary skill points as all the rest of the magic heroes."
-        r.notice ..= " " .. "And since Grindan starts with one of the most powerful secondary skills plus receives 350 gold/day, he starts with just Earth Magic."
-    end
+    local h, p = e.hero, e.policy
+    if h == 140 and not p.specialty then r.biography = say(137114) end
+    if h == 129 and not p.neutral and not p.estates and not p.estatesII then r.biography = say(137108) end
+    r.notice = say(noteOf(h, p))
+    local more = added[h] or (if p.specialty then nil else addedPlain[h])
+    if more then r.notice ..= say(more) end
 end
 
 local function recruits(e: api.Recruits, r: api.RecruitsResult, setting: number)

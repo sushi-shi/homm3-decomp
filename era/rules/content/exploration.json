@@ -1,0 +1,96 @@
+{
+  "cover_of_darkness": {
+    "description": "Conceal a hero from enemies through tomorrow. Each site recharges weekly. Battle ends concealment. A Necropolis with Cover of Darkness reduces a besieger's morale by one.",
+    "builtin": true
+  },
+  "divest_dwellings": {
+    "description": "Shift-click an owned dwelling to release it. All waiting recruits become defenders if there is room. Special level-eight dwellings retain their town contracts.",
+    "builtin": true
+  },
+  "external_upgrades": {
+    "description": "Train visiting troops at dwellings that recruit their upgraded form. Gold prices depend on difficulty and bargaining. Computer heroes train for free.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"adventure_rates.training","at":[{"on":"attribute","stat":"cost","allow":{"baseRate":true}}]}
+    ]
+  },
+  "letting_go": {
+    "description": "Spare a fleeing band to gain experience based on its health and your Learning bonus. The award starts at 100% on Easy and falls by 20 percentage points per difficulty step.",
+    "bindings": [{
+      "rule": "mercy",
+      "at": [{"on": "result", "object": "monster", "allow": {"advance": ["experience"]}}]
+    }]
+  },
+  "monster_artifacts": {
+    "description": "One in four eligible wandering bands worth at least 1000 gold carries an artifact. Stronger bands carry rarer items. If your pack is full, your troops hold the prize until a hero can receive it.",
+    "builtin": true,
+    "bindings": [
+      {"name":"loot","term":{"op":"add","n":2500},"at":[{"on":"attribute","stat":"chance"}]}
+    ]
+  },
+  "neutral_exchange": {
+    "description": "At six neutral dwellings, trade unbannered Peasants, Halflings, Rogues, Boars or Nomads for local troops. Mixed stacks contribute toward the same exchange.",
+    "builtin": true
+  },
+  "scholars": {
+    "description": "Scholars charge for training and reveal their subject when visited. Some obelisks become scholars, leaving enough puzzle visits to find the Grail.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"adventure_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]},
+      {"name":"convert","term":{"op":"add","n":2500},"at":[{"on":"attribute","stat":"chance"}]}
+    ]
+  },
+  "skeleton_artifacts": {
+    "description": "Search corpses for artifacts guarded by a Skeleton Warrior. Guards grow stronger over time, summon skeletons and gain abilities with the value of the prize.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"adventure_rates.guardian","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "trapped_chests": {
+    "media": "wog",
+    "description": "Find chests with resources, training or two artifacts. Expert Luck or Intelligence disarms a trap. Otherwise it curses your troops for the next battle.",
+    "builtin": true,
+    "bindings": [
+      {"name":"trap","term":{"op":"add","n":625},"at":[{"on":"attribute","stat":"chance"}]},
+      {"rule":"adventure_rates.purse","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"name":"training","term":{"op":"scale","n":15000},"at":[{"on":"attribute","stat":"limit"}]}
+    ]
+  },
+  "deed_chests": {
+    "media": "wog",
+    "description": "Find deeds to unclaimed mines, pairs of skill tomes, or gold with a scroll or spell points. A deed that can no longer be claimed gives a different prize.",
+    "builtin": true,
+    "bindings": [
+      {"name":"deed","term":{"op":"add","n":2000},"at":[{"on":"attribute","stat":"chance"}]},
+      {"name":"gold","term":{"op":"add","n":300},"at":[{"on":"attribute","stat":"reward"}]},
+      {"rule":"adventure_rates.mana","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
+    ]
+  },
+  "dwelling_hint": {
+    "description": "Right-click an allied dwelling to see its current recruits. Shift-right-click a visiting hero to inspect the dwelling underneath.",
+    "builtin": true
+  },
+  "no_free_joining": {
+    "description": "Wandering troops may offer paid service. Only troops left behind by your own player can join you for free.",
+    "builtin": true
+  },
+  "obelisk_runes": {
+    "description": "Obelisks carry a random allowed adventure spell. After viewing the puzzle, cast it for free. Right-click a visited obelisk to see its rune.",
+    "builtin": true
+  },
+  "spellbook": {
+    "description": "Spellbooks found on the map teach up to eleven new spells. Luck and Wisdom raise the chance to receive higher-level spells. Banned spells never appear.",
+    "builtin": true,
+    "bindings": [
+      {"rule":"adventure_rates.pages","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
+    ]
+  },
+  "witch_huts": {
+    "description": "Accept or decline a free Basic lesson, then pay 3000 gold for Advanced. At Advanced or higher, you can ask the witch to erase the skill. Declining a lesson costs nothing.",
+    "builtin": true,
+    "bindings": [
+      {"name":"advanced","term":{"op":"add","n":3000},"at":[{"on":"attribute","stat":"cost"}]}
+    ]
+  }
+}

@@ -1,11 +1,12 @@
 #ifndef HOMM3_ERA_H
 #define HOMM3_ERA_H
 
-#include "fixed_ints.h"
-
 #include <string>
+#include "fixed_ints.h"
+#include "heroid.h"
 
 class army;
+class combatManager;
 class hero;
 class mine;
 class playerData;
@@ -14,70 +15,107 @@ class town;
 class TAbstractFile;
 struct type_point;
 class NewmapCell;
+class iconWidget;
 struct TCreatureTypeTraits;
 
 // Game-facing entry points. The Win32 DLL sees only the records in
 // era/schema.py. All decisions about live game state remain on this side.
 namespace Era {
 unsigned short roll16();
+// VR:T: a number from a generator that the game does not use.
+int __cdecl randomApart(int low, int high);
+int scriptSeed();
+// Append one line to era.log.
+void __cdecl report(const char* message);
+// Keeps the failure of a handler until tellFailures(), which needs a moment when a window can open.
+void scriptFailed(const char* failure);
+void tellFailures();
 void prepareResources();
 void clearState();
 void clearMapState();
-void carryHero(int id);
-void transferHero(int id);
+// The destination seat comes from the new campaign placeholder. Its owner
+// and enabled scripts may both differ from those at the previous victory.
+struct CampaignActor;
+bool campaignActor(CampaignActor& actor, const hero& source, const hero* recipient, int owner);
+void carryHero(const hero& source);
+void transferHero(const hero& source, const hero& recipient, int owner);
 bool saveState(TAbstractFile* out);
-bool loadState(TAbstractFile* in);
-void beginMap();
+bool loadState(TAbstractFile* in, bool allowModules = true);
+void startMemory();
+void readInstructions();
+void mapComplete();
+// The scripts of the first day. Alone or at one computer they run when the map is
+// on the screen, in a network before the host sends the game to the others.
+void firstDay();
 bool landMap();
 int choose(const char* question, const char* const* choices, int count);
-void seedMonster(NewmapCell* cell, const type_point& point);
+int monsterMood(const NewmapCell& cell);
 void announceMonster(NewmapCell* cell, const type_point& point);
-enum MonsterOutcome { Won, Released, Joined };
-void encounter(hero* who, NewmapCell* cell, const type_point& point,
-               int count, MonsterOutcome outcome, bool human);
+int monsterGiftAt(const type_point& point);
 bool lootReminder(int owner);
-bool exchange(hero* who, int subtype, bool human);
 int discount(const hero* who);
-int disposition(const hero* who, int original);
-void mapRules();
+void bargainMonster(const hero* who, NewmapCell* cell);
+void mapRules(bool loading);
 void waterRules(int surface, int water);
 void configureMovement();
+void replaceSailingLessons();
 void replaceNavigators();
 void restoreNavigators();
 void changeNavigation(int id, const char* text);
 void landSkills(hero* who);
-int terrainCost(int surface, int mastery, int ordinary);
+int terrainCost(int surface, int mastery, int ordinary, const hero* traveler = NULL);
 int seaMovement(int rank, int ordinary, int base);
 int board(const hero* who);
 void newDay();
+void tavernArmies(int player);
+void updateExchange();
+// The creature of the next window that a held right button shows moves.
+void animateView(iconWidget* sprite, int creature);
+// View Earth and View Air of today, one more than the skill, 0 without the spell.
+int worldSight(int player, bool air);
+void rememberSight(int player, bool air, int level);
 void setupTown(town& site);
-void setupDwelling(generator& site);
-void treasure(NewmapCell* cell);
-void shrine(hero* who, const type_point& point, int level);
-bool useMonolith(int owner, bool human);
+int upgradedMonster(int type, int ordinary, bool mapSetup);
 void endScenario();
-void beginScenario(bool loading);
+// A new map reads the profile. A saved map can supply its original choice of scripts instead.
+int currentCampaignId();
+bool beginScenario(bool loading, const std::string& savedChoice = std::string());
 void newGame();
-void configureTraits();
+void configureTraits(bool persistentRanks);
+void lateClasses();
+void describeArtifact(int id);
+const char* plainSkillName(int id);
+// The setting of a module, -1 if it does not run. A change lasts until the next
+// map or saved game.
+int moduleSetting(const char* module);
+// The same, and between the scenarios the setting for the next one.
+int chosenModule(const char* module);
+void changeModuleSetting(const char* module, int value);
 void restoreTraits();
 void endTurn();
-bool levelUp(hero* who, int primary);
-bool primaryClick(hero* who, int primary);
-bool spendPrimary(hero* who, int primary, int amount);
+void handOver(int from);
+void startTurn(int player);
+// Permanent gains stop at the displayed maximum. Temporary effects that
+// the game has to reverse may impose a lower ceiling.
+int primaryCap();
+int primaryRoom(const hero* who, int primary, int limit = 249);
+int studyBuildings(const town* site, int& guild);
 void studyMovement(int player);
-bool studyMovement(hero* who, bool inTown, int survivors);
+bool studyMovement(hero* who, bool inTown, int survivors, int schools = 0);
+void prepareRecovery();
 bool restoreMana();
+void finishRecovery();
+int recoveryBonus(const hero* who, bool display);
 int manaWell(const hero* who);
 int manaRate(const hero* who, int guild, bool well);
-bool manaHint(const hero* who, bool map = false);
+// Adds the hint to gText and returns the points of the next night.
+int manaHint(const hero* who, bool map = false);
 int hillFort(int type);
 int hitPointBonus(const hero* owner, int type, int original);
 void tentHealing(const hero* owner, int count, int& low, int& high);
-bool specialty(int level, int type, TCreatureTypeTraits& t);
+bool specialty(int level, int subject, int type, TCreatureTypeTraits& t);
 float necromancy(int rank, float base);
-bool raiseOwnDead();
 int siegeDamage(const hero* defender, int damage, bool moat);
-bool meleeAction(army* stack, std::string& message);
 int unarmedSpeed();
 int searchDistance();
 void startAI();
@@ -87,18 +125,17 @@ void returnToTavern(hero* who);
 void focusAI();
 int aiTownValue(int player, int townId);
 void capTown(town& site);
+void capTowns(int player);
 bool townEstates();
-const char* workerButton();
-const char* workerEmpty();
+bool haveWorkers();
 int townIncome(const town& site, int base);
-void economyHint(const hero* who, int skill);
-bool workers(town& site, bool popup);
-bool hireWorkers(town& site, int slot, bool confirm);
+int estatesBonus(const hero& who);
+bool workers(town& site);
 void treasury(town& site, int newOwner, bool visible);
 void initMines();
 void drainMines();
 bool depleted(int index);
-void mineHint(int index);
+bool mineHint(int index);
 int mineLife(int width, bool underground);
 int armorBonus(int level);
 int artifactSpell(int id);
@@ -109,63 +146,119 @@ int packIncome(const hero* who, int id);
 bool allowTownless();
 int maxHeroes();
 int maxSkills();
+// How many secondary skills the window of a hero shows, eight or ten.
+int shownSkills();
 bool tavernPreview();
 bool artifactInfo();
+bool speciesTraining();
 bool singleSlot();
 bool pagedSkills();
 bool captureMachines();
-bool discardMachine(hero* who, int slot);
 bool canLearnInBattle();
-bool criticalMagic();
 int expertResistance();
-void suppressMagic(const hero* left, const hero* right);
-int schoolLevel(const hero* who, int level);
-int manaArrow(const hero* caster, bool computer, bool visible);
-int magicDamage(const hero* caster, const hero* target, int spell, int base,
-                int damage, bool* critical);
+// A confirmed proposal to spend the remaining mana on a stronger hit.
+// A cast holds its own copy, including when another spell resolves inside it.
+struct CastCharge {
+    int damage;
+    int effect;
+    int flashes;
+};
 class Cast {
 public:
-    Cast(const hero* who, int spell);
+    static CastCharge prepare(const combatManager& battle, int spell, int hex, int mastery);
+    Cast(const hero* who, int spell, const CastCharge* charge = 0);
     ~Cast();
+    int quantity(const combatManager& battle, int power, int level, int ordinary, const int* counts = 0) const;
     static bool active(int spell);
     static const hero* source();
+    static bool chargeHit(const combatManager& battle, const hero* caster, int spell, const army& target, i32& damage);
 private:
     const hero* m_who;
     int m_spell;
-    const Cast* m_previous;
+    CastCharge m_charge;
+    Cast* m_previous;
 };
-int fortune(int score);
-int physicalDamage(const army* attacker, const army* defender, int damage,
-                   bool ranged, bool simulated, bool* devour, bool indirect = false);
+bool goodMorale(int score);
+bool badMorale(int score);
+// The WoG mod's plugins patch the engine in every ERA game, whatever
+// options are chosen. True while an ERA profile is loaded.
+bool plugins();
+// ERA uses unsigned milliseconds since the last poll even across tick wrap.
+bool pollDue(u32 now, u32& last);
+// Whether games will have them: before a scenario is open.
+bool installed();
+// The setting that a module has in the next game, "standard" if era.cfg names none, or -1 if
+// the module does not run. For the menus, where moduleSetting knows nothing yet.
+int nextSetting(const char* module, int standard = 1);
+bool specialCreature(int subject, int unit);
+void lookAround(const hero* who);
+void townLesson(hero* first, hero* second);
+int luckLimit(int luck);
+int moraleLimit(int morale);
+int stackDamage(const army* attacker, const army* defender, int damage, bool ranged, bool simulated);
+// A devour request is provisional until the defender takes lethal damage.
+int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
+                   bool& lands, int* preyHp = NULL, bool* blind = NULL);
 bool avoidSpell(const army* target, bool indirect);
-army* intercept(army* target, int side, int& secondary);
 bool maneuver(army* who, int destination, bool human);
-bool toggleMode(army* who);
-bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint);
+// A stack order is checked at the cursor and again when it is committed.
+bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint,
+                 int* cursor = NULL);
 bool autoAction(army* who);
-int machines(const hero* who);
-void repair(hero* who, int before, bool human);
-void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured);
-bool counter(army* attacker, army* defender, bool ranged);
+void afterHit(army* attacker, army* defender, bool ranged, int devoured = 0);
+bool strikeResponse(army* attacker, army* defender, bool ranged);
 void afterMelee(army* attacker, army* defender);
-void growArmy(hero* who, int week);
-void transferRecruits(generator& source);
+void meleeHit(army& attacker, army& defender);
+bool firstSpellTargetLives(const combatManager& battle, int hex);
+void castAs(const army& who, int spell, int hex, int mastery, int power, bool look);
+const army& spellCasterSlot(const combatManager& battle);
+// While a creature casts, the side is that of the creature.
+class CasterSide {
+    combatManager* m_battle;
+    unsigned m_attempt;
+    int m_control, m_group, m_index;
+    CasterSide(const CasterSide&);
+    CasterSide& operator=(const CasterSide&);
+public:
+    CasterSide(combatManager& battle, int kind);
+    ~CasterSide();
+    static int depth();
+};
+// While a stack strikes back, it is the acting one. turnStack() is still the stack
+// whose turn it is.
+class Answer {
+    combatManager* m_battle;
+    unsigned m_attempt;
+    Answer(const Answer&);
+    Answer& operator=(const Answer&);
+public:
+    explicit Answer(const army& striker);
+    ~Answer();
+};
+bool answering();
+const army* turnStack();
+THeroID listedHero(const playerData* player, int row);
+int listedTown(const playerData* player, int row);
+int locatorRow(const playerData* player, bool towns, int id);
 bool reorder(playerData* player, bool towns, int first, int selected, int modifiers);
 bool divest(NewmapCell* cell);
-bool study(town& current);
-bool studySpell(hero* who, int spell, i32& gold, int price);
 int townUpgrade(const town* site, int unit, int ordinary);
-bool skillClick(hero* who, int skill);
 bool necromancyDisabled(int id);
-int heroSkills(hero* current, int requested, int* visible, int& totalPages);
+void countSkills(int player);
+void recountSkills(hero& who);
 enum NameKind { HeroName, TownName };
 struct RenameResult;
 bool requestName(NameKind kind, int owner, const char* name, RenameResult& result);
 bool nameHint(NameKind kind, int owner, const char* name, char* hint);
 bool rename(NameKind kind, int owner, const char* name, std::string& result);
-int learningStone(int level);
 enum SaveKey { Autosave, ShortcutS, ShortcutF5 };
+bool allowedSaveSlot(const char* name);
 bool saveGame(SaveKey key);
+// People at several computers. Scripts do not run there. They do in a hot seat game.
+bool network();
+bool takeEndTurnClick();
+// Plugin: shows the route again when the hero may move farther or less far.
+void refreshRoute();
 }
 
 #endif

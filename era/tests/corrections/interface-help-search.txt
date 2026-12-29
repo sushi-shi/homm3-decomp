@@ -1,0 +1,15 @@
+# Search belongs to the Help window. Following a result must leave the
+# window open for the next Ctrl+F. An empty set must not activate OK.
+map towns
+released
+pictures windows
+
+case map start
+
+case enter follows the selected help result
+inwindow key:F+ctrl key:7 key:Down key:Enter key:F+ctrl 300,161+hover key:Esc key:Esc
+key F1
+
+case escape leaves an empty search before closing help
+inwindow 295,25 key:F+ctrl key:Z key:Z key:Z key:Z key:Z key:Enter key:Esc 300,160+hover key:Esc
+key F1

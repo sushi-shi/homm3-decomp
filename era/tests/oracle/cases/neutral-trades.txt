@@ -1,0 +1,69 @@
+# ERA Scripts 775, dwellings 73, 78, 77, 79, 76 and 98.
+# Offer the trade before the regular recruiting or combat question.
+map field
+module es_neutral_exchange
+place 17/73 17/78 17/77 17/79 17/76 17/98
+setup erm HE0:C0/0/13/300 C0/1/-1/0 C0/2/-1/0
+
+case one peasant does not buy a halfling
+setup erm HE0:C0/1/139/1
+answer no
+visit 17/73
+expect-say dialog 2 1
+expect hero.0.army.1 139 x 1
+
+case two peasants buy a single halfling
+setup erm HE0:C0/1/139/2
+answer yes no
+visit 17/73
+expect-say dialog 2 2
+expect hero.0.army.1 138 x 1
+
+case keep the peasants
+setup erm HE0:C0/1/139/25
+answer no no
+visit 17/73
+expect hero.0.army.1 139 x 25
+
+case sum the stacks before rounding
+setup erm HE0:C0/1/139/1 C0/3/139/1
+answer yes no
+visit 17/73
+expect hero.0.army.1 -1 x 0
+expect hero.0.army.3 138 x 1
+
+case exchange peasants and halflings for rogues
+setup erm HE0:C0/1/139/25 C0/2/138/15
+answer yes no
+visit 17/78
+expect hero.0.army.1 143 x 10
+expect hero.0.army.2 -1 x 0
+
+case exchange only boars for nomads
+setup erm HE0:C0/2/140/8
+answer yes no
+visit 17/77
+expect hero.0.army.2 142 x 6
+
+case exchange boars and nomads at the bridge
+setup erm HE0:C0/1/140/8 C0/2/142/7
+answer yes no
+visit 17/79
+expect hero.0.army.1 144 x 6
+expect hero.0.army.2 -1 x 0
+
+case three kinds of troops for mummies
+setup erm HE0:C0/3/139/25 C0/1/138/15 C0/2/143/8
+answer yes no
+visit 17/76
+expect hero.0.army.3 141 x 10
+expect hero.0.army.1 -1 x 0
+expect hero.0.army.2 -1 x 0
+
+case all three at a werewolf dwelling
+setup erm HE0:C0/1/139/25 C0/2/138/15 C0/3/143/8
+answer yes no
+visit 17/98
+expect hero.0.army.1 194 x 10
+expect hero.0.army.2 -1 x 0
+expect hero.0.army.3 -1 x 0

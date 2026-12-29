@@ -1,0 +1,17 @@
+# Start ElementsA.h3m with one point of Spell Power.
+map HC3
+human 1
+released
+pictures windows
+campaigns second
+
+like campaign-start.part
+inown 200,184 492,554
+inown 607,484 544,555
+# Script 78:1262,1547 replaces five gems with a Sapphire of Defense.
+# The opening story still shows the gems until the map redraws.
+expect map.35.22.0.type 101
+expect map.35.22.0.subtype 9
+
+case Tarnum at the start of the campaign
+heroscreen 147

@@ -5,19 +5,6 @@ use super::{
     descriptions::details, difficulty,
 };
 
-// Members of a group replace the same rule. A profile can select at most
-// one, regardless of which script is enabled first.
-const EXCLUSIVE: &[&[&str]] = &[
-    &["wog_henchmen", "enhanced_henchmen"],
-    &["wog_neutral_units", "difficulty_neutrals"],
-    &["es_custom_primary", "es_third_class"],
-    &[
-        "wog_war_machines_1",
-        "wog_war_machines_2",
-        "wog_war_machines_3",
-    ],
-];
-
 // The inventory tracks upstream sources. Several source files can share one
 // implementation, and a module supplied by another pack can have no entry.
 fn source_files(id: &str) -> &'static [&'static str] {
@@ -66,6 +53,12 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         "ai_artifacts" | "ai_behavior" | "ai_handicaps" | "ai_hiring" | "ai_troops" => {
             vec!["human_ai".into()]
         }
+        "mix_view" => vec!["mixed_neutrals".into()],
+        "trainer" => vec!["trainer_tile_hint".into()],
+        _ => vec![],
+    };
+    // They run alone as well, as the options of the original do.
+    let needs = match id {
         id if TRAINING_RATES.contains(&id) => vec![ARMY_TRAINING.into()],
         ARMY_TRAINING | "wog_basic_ranks" | "wog_seventh_experience" | "wog_banner_orders" => {
             vec!["es_battle_experience".into()]
@@ -75,25 +68,27 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         | "wog_commander_witch_huts"
         | "wog_enhanced_commanders" => vec!["wog_commanders".into()],
         "difficulty_henchmen" => vec!["enhanced_henchmen".into()],
-        "mix_view" => vec!["mixed_neutrals".into()],
-        "trainer" => vec!["trainer_tile_hint".into()],
         _ => vec![],
     };
-    let mut conflicts: Vec<_> = EXCLUSIVE
-        .iter()
-        .filter(|group| group.contains(&id))
-        .flat_map(|group| group.iter().copied())
-        .filter(|&other| other != id)
-        .map(str::to_owned)
-        .collect();
+    let mut disables: Vec<String> = Vec::new();
+    let mut number = None;
     for line in comments.split_inclusive('\n') {
         // Never mistake an ID cut short by the header limit for another ID.
         if source.len() > header.len() && !line.ends_with('\n') {
             break;
         }
-        let mut words = line.split_ascii_whitespace();
-        if words.next() == Some("--@disables") {
-            conflicts.extend(words.map(str::to_owned));
+        if let Some(ids) = line.strip_prefix("--@disables ") {
+            disables.extend(ids.split_ascii_whitespace().map(str::to_owned));
+        } else if number.is_none()
+            && let Some(field) = line.strip_prefix("--@number ")
+        {
+            // The VM reads one signed decimal number at the start of the field.
+            let field = field.trim_start();
+            let end = field
+                .char_indices()
+                .find(|&(i, ch)| !ch.is_ascii_digit() && !(i == 0 && matches!(ch, '+' | '-')))
+                .map_or(field.len(), |(i, _)| i);
+            number = Some(field[..end].parse().unwrap_or_default());
         }
     }
     let assets = match id {
@@ -131,9 +126,11 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         description,
         group: group.into(),
         default,
+        number: number.unwrap_or_default(),
         setting,
         requires,
-        conflicts,
+        needs,
+        disables,
         assets,
     }
 }
@@ -187,16 +184,21 @@ fn family(id: &str) -> (&'static str, &str) {
         "wogify" => ("WoG Scripts", id),
         "enhanced_henchmen" => ("Enhanced Henchmen", id),
         "chronicles" => ("Chronicles", id),
-        "quick_savings" | "secondary_skills_scrolling" | "easy_cheats" => ("Utilities", id),
+        "quick_savings"
+        | "secondary_skills_scrolling"
+        | "ten_skills"
+        | "random_wallpaper"
+        | "easy_cheats" => ("Utilities", id),
         _ => ("Other", id),
     }
 }
 
 pub(super) const BAN_BANNERS: i32 = 1 << 20;
 pub(super) const GEM_RESEARCH: i32 = 2;
-pub(super) const GEM_HINTS: i32 = 64 | 128 | 256;
+pub(super) const GEM_ARTIFACT_HINTS: i32 = 64 | 128;
 pub(super) const MUTE_COMBAT: i32 = 1 << 2;
-pub(super) const WORLD_BUILDINGS: i32 = 1 | 2 | 4;
+pub(super) const NO_CHEATS: i32 = 1 << 12;
+pub(super) const WORLD_BUILDINGS: i32 = 1 | 2 | 4 | 1024;
 pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
 
 pub(super) fn controls(id: &str) -> Option<Setting> {
@@ -228,6 +230,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                     (64, "Restore normal Tactics deployment before combat"),
                     (128, "Weaker Commanders · inherit 25% of hero stats"),
                     (256, "Classic Diplomacy · let neutral troops offer to join"),
+                    (512, "Classic pictures of the class skills"),
                 ],
             }],
         },
@@ -267,6 +270,13 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
         "difficulty_ai" => difficulty::AI,
         "difficulty_guards" => difficulty::GUARDS,
         "difficulty_neutrals" => Setting::NeutralDifficulty,
+        "es_battle_experience" => Choice {
+            label: "Troops learn",
+            values: &[
+                (0, "After a battle, with their hero"),
+                (1, "During a battle, by what they defeat"),
+            ],
+        },
         "es_divest_dwellings" => Choice {
             label: "Level eight dwellings",
             values: &[(0, "Keep"), (1, "Allow release")],
@@ -334,7 +344,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                     values: &[
                         (64, "Show primary skill bonuses on artifacts"),
                         (128, "List the parts of combination artifacts"),
-                        (256, "Show extra hints for adventure map objects"),
+                        (256, "Map object hints · stored but ignored by GEM"),
                     ],
                 },
             ],
@@ -451,6 +461,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 (0, "Hire for 1,000 gold"),
                 (1, "Start with a commander"),
                 (6, "Start with six skill slots"),
+                (7, "Hire for 1,000 gold, six skill slots"),
             ],
         },
         "wog_enhanced_commanders" => Choice {
@@ -470,12 +481,12 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             max: 100000,
         },
         "wog_garrisons" => Choice {
-            label: "Garrison density",
+            label: "Garrison density at the first prompt",
             values: &[
-                (0, "No new garrisons"),
-                (1, "Sparse"),
-                (2, "Standard"),
-                (3, "Dense"),
+                (0, "No garrisons"),
+                (1, "A few garrisons"),
+                (2, "Some garrisons"),
+                (3, "Tons of garrisons"),
             ],
         },
         "wog_hero_bars" => Flags {
@@ -545,6 +556,44 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
         "wog_no_forts" => Choice {
             label: "Affected towns",
             values: &[(0, "All towns"), (1, "Except AI towns")],
+        },
+        // Commanders (options 3 and 6) have a separate script. ERA keeps the
+        // original specialties of Nagash and Jeddite, but option 5 still
+        // controls the cups in the hero window (era_curses.cpp).
+        "wog_options" => Flags {
+            minimum: 0,
+            groups: &[
+                FlagGroup {
+                    label: "Towns and dwellings",
+                    values: &[
+                        (1, "Level 8 dwellings work like all others"),
+                        (1 << 7, "Dwellings keep unsold creatures each week"),
+                        (1 << 8, "Dwellings keep their guards each week"),
+                        (1 << 4, "Heroes can demolish buildings of their towns"),
+                        (1 << 1, "Arrow towers gain experience"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Heroes",
+                    values: &[
+                        (1 << 5, "Show blessing and curse cups in the hero window"),
+                        (1 << 2, "Leave troops on the map with Ctrl + right-click"),
+                        (1 << 10, "Troops left on the map rejoin their owner"),
+                        (
+                            1 << 11,
+                            "Leave artifacts on the map with Ctrl + right-click",
+                        ),
+                        (1 << 9, "Unite Grand Elves and Centaur Captains"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Cheats",
+                    values: &[(
+                        NO_CHEATS,
+                        "Disable cheat codes, cheat menus and the trainer",
+                    )],
+                },
+            ],
         },
         "wog_random_hero" => Range {
             label: "Leader chance (%)",
@@ -616,21 +665,28 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
         },
         "wog_world" => Flags {
             minimum: 0,
-            groups: &[FlagGroup {
-                label: "Map changes",
-                values: &[
-                    (1, "WoG creature dwellings"),
-                    (2, "Level eight dwellings"),
-                    (4, "WoG creature banks"),
-                    (8, "Replace Dragon Fly Hives"),
-                    (16, "WoG wandering creatures"),
-                    (32, "Wandering Ghosts"),
-                    (64, "WoG artifacts and banner rewards"),
-                    (128, "Special terrain on the surface"),
-                    (256, "Trade low-level scrolls for chests or gold"),
-                    (512, "Announce map changes"),
-                ],
-            }],
+            groups: &[
+                FlagGroup {
+                    label: "Map changes",
+                    values: &[
+                        (1, "WoG creature dwellings"),
+                        (2, "Level eight dwellings"),
+                        (4, "WoG creature banks"),
+                        (8, "Replace Dragon Fly Hives"),
+                        (16, "WoG wandering creatures"),
+                        (32, "Wandering Ghosts"),
+                        (64, "WoG artifacts and banner rewards"),
+                        (128, "Special terrain on the surface"),
+                        (256, "Trade spell scrolls for chests or gold"),
+                        (512, "Announce map changes"),
+                        (1 << 10, "Sphinxes"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Left out",
+                    values: &[(1 << 11, "Power Stones for commanders")],
+                },
+            ],
         },
         "wogify" => Range {
             label: "Replacement rate (%)",

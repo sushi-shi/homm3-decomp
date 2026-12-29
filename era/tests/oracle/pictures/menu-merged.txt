@@ -1,0 +1,12 @@
+# The language list opens the export dialog in text mode. Enable data for
+# banks, dwellings, artifacts, objects, heroes and spells, omit defaults
+# and combine text with data. Decline opening the output folder.
+map towns
+released
+pictures windows
+
+case map start
+answer no
+inown 475,198 key:6 key:6 key:2
+inwindow 250,202 key:Esc
+inwindow 628,135 628,165 628,225 628,255 628,315 628,345 628,411 194,521

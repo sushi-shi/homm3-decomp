@@ -1,0 +1,109 @@
+{
+  "alms_house": {
+    "description": "Once per hero, spend the rest of the day at an Alms House for missing resources, help with weak primary skills and experience for a novice.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "novice", "term": {"op": "add", "n": 200}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]},
+      {"name": "experience", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "arcane_tower": {
+    "description": "Each tower permits one visit per week. Trade permanent primary points one for one, with a separate limit for each pair. Spell Power and Knowledge keep at least one point.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "allowance", "term": {"op": "add", "n": 30}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "battle_academy": {
+    "description": "Buy one benefit each day per hero. Train Attack or Defense, improve the martial skill of the day, or buy today's artifact.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "landmarks_rates.academy", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true, "scale": true}}]},
+      {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "junk_merchant": {
+    "description": "Trade spare scrolls and neglected artifacts from the backpack for gold, troops, magic and other rewards. The merchant takes one copy of each kind per visit.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "buyout", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "reward"}]},
+      {"name": "mana", "term": {"op": "add", "n": 60}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "living_skull": {
+    "description": "Each Skull offers a free vision every week and a daily search allowance per player. Pay for directions, a map view and delivery of eligible finds for mithril.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "search", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "searches", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"name": "radius", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "magic_mushrooms": {
+    "description": "Visit a magic mushroom for Expert casting in its school until next Monday. This takes no skill slot and leaves your learned skills intact.",
+    "media": "wog",
+    "builtin": true
+  },
+  "market_of_time": {
+    "description": "Spend gold and movement to forget a learned secondary skill. With Warfare, forgetting the combined skill removes all three proficiencies.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "fee", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "travel", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "mirror": {
+    "description": "A Mirror of the Home-Way opens a free Expert Town Portal to an unoccupied friendly town.",
+    "media": "wog",
+    "builtin": true
+  },
+  "mysterious_dwelling": {
+    "description": "Each hero may buy one surprise army of seven groups from their homeland. The hero's level and the age of the map set the strength of the first offer.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "landmarks_rates.tier", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "landmarks_rates.group", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  },
+  "palace_of_dreams": {
+    "description": "Spend movement to enter and pay gold per spin. Play for resources or artifacts. Three matching symbols win.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "entry", "term": {"op": "add", "n": 300}, "at": [{"on": "attribute", "stat": "duration"}]},
+      {"name": "stake", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"name": "spins", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "landmarks_rates.jackpot", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "school_of_wizardry": {
+    "description": "Choose a lesson in magic or copy several scrolls with Expert Wisdom. A hero can choose one activity per day. The school also sells spellbooks.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "landmarks_rates.wizardry", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true, "scale": true}}]},
+      {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "summoning_stones": {
+    "description": "Once per day at each set of stones, recruit a stack from any town you own or transfer troops from its garrison.",
+    "media": "wog",
+    "builtin": true
+  },
+  "transformation_altar": {
+    "description": "Once per week at each altar, transform eligible stacks into other troops of their tier. Spend spell points to choose the odds of a particular faction.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "mana", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  }
+}

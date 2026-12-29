@@ -1,0 +1,22 @@
+# The Black Market and Artifact Merchants share the Buy tab. Tower
+# has a Sell tab as well. The portrait belongs only on the first one.
+map towns
+pictures windows
+place 7/0
+setup erm OW:R0/6/9500
+
+case the visitor on both artifact merchant tabs
+setup erm CA22/26/0:B6/14
+setup erm CA22/26/0:B6/17
+setup erm HE0:P22/26/0/1
+inown 400+hover 400 19
+townscreen 4 17
+expect player.0.gold 9500
+
+case the visitor at the black market
+# Preview with a different inventory so the preview and full hero window
+# can be distinguished even when both use the same background.
+setup erm HE0:A7
+inown 400+right 30722
+visit 7/0
+expect player.0.gold 9500

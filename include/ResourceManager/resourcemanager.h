@@ -35,6 +35,7 @@ void SetPixelFormat(u32 red_mask, u32 green_mask,
                     u32 blue_mask);
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
+bool HasFont(const char* name);
 font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);

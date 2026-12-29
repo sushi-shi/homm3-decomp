@@ -1,0 +1,37 @@
+# Fix the 27 place flags that UN:A reads as bans above artifact 143. Ban 146 to 155
+# and reopen 158 and 161 to 170 after scripts 53 and 78. The last wheel draws 158
+# from 149 eligible prizes and must make the second relic check.
+map field
+preset core
+place 63/33
+
+case a Palace of Dreams with a fixed wheel
+setup erm HE48:C0/0/13/60
+setup erm UN:A144/0
+setup erm UN:A145/0
+setup erm UN:A146/1
+setup erm UN:A147/1
+setup erm UN:A148/1
+setup erm UN:A149/1
+setup erm UN:A150/1
+setup erm UN:A151/1
+setup erm UN:A152/1
+setup erm UN:A153/1
+setup erm UN:A154/1
+setup erm UN:A155/1
+setup erm UN:A156/0
+setup erm UN:A157/0
+setup erm UN:A158/0
+setup erm UN:A159/0
+setup erm UN:A160/0
+setup erm UN:A161/0
+setup erm UN:A162/0
+setup erm UN:A163/0
+setup erm UN:A164/0
+setup erm UN:A165/0
+setup erm UN:A166/0
+setup erm UN:A167/0
+setup erm UN:A168/0
+setup erm UN:A169/0
+setup erm UN:A170/0
+aivisit 48 63/33

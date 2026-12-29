@@ -1,0 +1,17 @@
+# Level up the second player after restoring a game. Learning I must run
+# both from a saved profile and when a stock save uses the current profile.
+map field
+module wog_learning_i 1
+setup erm HE48:S21/3
+
+case the second player resumes a saved map
+endturn
+reload
+experience 48 2000
+active 1
+
+case the second player resumes a Complete save
+endturn
+reload classic
+experience 48 2000
+active 1

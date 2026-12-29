@@ -6,6 +6,8 @@
 #include <string.h>
 
 #include "mousemgr.h"
+#include "era_map_drag.h"
+#include "era_display.h"
 
 #include "bitmap16.h"
 #include "kbwin.h"
@@ -249,14 +251,15 @@ void mouseManager::Update(bool bForceIt)
     new_rect.top = ImageY;
     new_rect.right = ImageX + Sprite->GetWidth();
     new_rect.bottom = ImageY + Sprite->GetHeight();
-    if (new_rect.left < 0)
-        new_rect.left = 0;
-    if (new_rect.top < 0)
-        new_rect.top = 0;
-    if (new_rect.right > SCREEN_WIDTH)
-        new_rect.right = SCREEN_WIDTH;
-    if (new_rect.bottom > SCREEN_HEIGHT)
-        new_rect.bottom = SCREEN_HEIGHT;
+    const i32 left = Era::fieldLeft(), top = Era::fieldTop();
+    if (new_rect.left < -left)
+        new_rect.left = -left;
+    if (new_rect.top < -top)
+        new_rect.top = -top;
+    if (new_rect.right > SCREEN_WIDTH + left)
+        new_rect.right = SCREEN_WIDTH + left;
+    if (new_rect.bottom > SCREEN_HEIGHT + top)
+        new_rect.bottom = SCREEN_HEIGHT + top;
 
     if (new_rect.left >= LastDraw.right
             || new_rect.right <= LastDraw.left
@@ -265,8 +268,8 @@ void mouseManager::Update(bool bForceIt)
         RECT front_rect;
         front_rect = new_rect;
         POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
+        window_origin.x = left;
+        window_origin.y = top;
         ClientToScreen(hwndApp, &window_origin);
         OffsetRect(&front_rect, window_origin.x, window_origin.y);
 
@@ -314,8 +317,8 @@ void mouseManager::Update(bool bForceIt)
         UnionRect(&front_work_rect, &new_rect, &LastDraw);
 
         POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
+        window_origin.x = left;
+        window_origin.y = top;
         ClientToScreen(hwndApp, &window_origin);
         OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
@@ -387,8 +390,8 @@ void mouseManager::MouseCoords(i32& x, i32& y)
     GetCursorPos(&Point);
     Point.x &= ~1;
     ScreenToClient(hwndApp, &Point);
-    x = Point.x;
-    y = Point.y;
+    x = Point.x - Era::fieldLeft();
+    y = Point.y - Era::fieldTop();
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
@@ -445,11 +448,23 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
+// Read a single frame of the cursor before a map drag. CheckUpdate can be running
+// on another thread while the map handles the right button.
+void mouseManager::GetPointerState(i32& x, i32& y, i32& frame, EPointerSet& set)
+{
+    TCSLock lock(&CriticalSection);
+    x = CurrentX;
+    y = CurrentY;
+    frame = Frame;
+    set = Set;
+}
+
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     i32 x, y;
     MouseCoords(x, y);
+    Era::holdPointer(x, y);
     CurrentX = x;
     CurrentY = y;
 }
@@ -468,8 +483,8 @@ void mouseManager::CheckUpdate()
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
-            if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
-                || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
+            if (CurrentX < -Era::fieldLeft() || CurrentX >= SCREEN_WIDTH + Era::fieldLeft()
+                || CurrentY < -Era::fieldTop() || CurrentY >= SCREEN_HEIGHT + Era::fieldTop()) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);
                     SystemPointerIsOn = true;

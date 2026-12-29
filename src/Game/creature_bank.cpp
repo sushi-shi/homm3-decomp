@@ -9,6 +9,10 @@
 #include "misc.h"
 #include "resourcemanager.h"
 #include "expansion.h"
+#include "era_creature_bank.h"
+#include "era_profile.h"
+#include "era.h"
+#include "era_bank_rewards.h"
 #include "textresource.h"
 
 // The loader fills the table directly. The rest of the game reads
@@ -54,20 +58,32 @@ static void initialize_creature_bank_level(
     traits.m_relicArtifacts = atoi(resource[column++]);
 }
 
-// WoG's zcrbank.txt supplies the four difficulties, prizes and counts.
-// Its Cr1..Cr4 placeholders need the subtype-specific creature IDs.
+// WoG's zcrbank.txt supplies the four difficulties, prizes and counts, also for the
+// banks of the game: its Naga Banks hold gems, not sulfur. The creatures of WoG's own
+// banks are in its program (0x7013CD..0x7015BD).
 namespace Era {
-void expansionBanks()
+type_creature_bank_traits& bankTraits(i32 kind)
+{
+    if (kind >= const_expanded_creature_bank_types || kind == 22 || kind == 23) {
+        if (type_creature_bank_traits* extra = addedBank(kind))
+            return *extra;
+    }
+    assert(u32(kind) < const_expanded_creature_bank_types);
+    return g_creatureBankTypesImp[kind];
+}
+
+static void expansionBanks()
 {
     TSpreadsheetResource* sheet=ResourceManager::ExpansionSheet("zcrbank.txt");
     if (!sheet)
         return;
-    static const i32 types[10][5]={
-        {22,18,22,18,-1}, {33,29,33,29,-1},
-        {0,2,4,6,160}, {14,16,18,20,161}, {28,30,32,34,162}, {42,44,46,48,163},
-        {62,-1,-1,-1,63}, {62,-1,-1,-1,63}, {36,-1,-1,-1,36}, {73,75,73,75,-1}
-    };
-    for (i32 kind=11; kind<const_expanded_creature_bank_types; ++kind) {
+    // Merely enabling a rule pack must not replace Complete's normal rewards.
+    const i32 normal = ruleProfile() ? 0 : const_creature_bank_types * CREATURE_BANK_LEVEL_COUNT;
+    for (i32 old=0; old<normal && 2+old<sheet->GetNumberOfRows(); ++old)
+        initialize_creature_bank_level(
+            g_creatureBankTypesImp[old/CREATURE_BANK_LEVEL_COUNT].m_levels[old%CREATURE_BANK_LEVEL_COUNT],
+            sheet->GetRow(2+old));
+    for (i32 kind=11; kind<const_wog_creature_bank_types; ++kind) {
         i32 row=2+kind*4;
         if (row+4>sheet->GetNumberOfRows())
             break;
@@ -79,13 +95,7 @@ void expansionBanks()
                 break;
             type_creature_bank_level& dst=t.m_levels[level];
             dst.m_guards.Initialize();
-            for (i32 i=0; i<4; ++i) {
-                i32 unit=types[kind-11][i];
-                if (kind==11 && level==3)
-                    ++unit;
-                dst.m_guards.armies[i]=TCreatureType(unit);
-            }
-            dst.m_rewardCreature=TCreatureType(types[kind-11][4]);
+            dst.m_rewardCreature=eCreatureNone;
             initialize_creature_bank_level(dst,sheet->GetRow(row+level));
             if (dst.m_chance<=0 || dst.m_chance>100)
                 break;
@@ -95,6 +105,17 @@ void expansionBanks()
             t.m_name=sheet->GetRow(row)[0];
     }
     delete sheet;
+}
+
+static bool loadBanks(type_creature_bank_traits* banks)
+{
+    if (!installed())
+        return true;
+    expansionBanks();
+    for (i32 kind = const_creature_bank_types; kind < const_expanded_creature_bank_types; ++kind)
+        if (!generationBank(kind, banks[kind], false))
+            return false;
+    return true;
 }
 }
 
@@ -157,8 +178,7 @@ bool initialize_creature_bank_traits()
     }
 
     ResourceManager::Dispose(sheet);
-    Era::expansionBanks();
-    return true;
+    return Era::loadBanks(g_creatureBankTypesImp);
 }
 
 // Divide the remaining troops between the original stack and each
@@ -182,23 +202,27 @@ static void split_slot(armyGroup& army_group, i32 slot, i32 groups)
 // A roll above the first three weights selects the fourth level.
 // Draw artifact rewards from the highest class down.
 void initialize_creature_bank(type_creature_bank& bank,
-                              type_creature_bank_type type)
+                              i32 type, i32 bankIndex)
 {
+    const type_creature_bank_traits& traits = Era::bankTraits(type);
     i32 which;
     i32 roll = Random(1, 100);
     for (which = 0; which < CREATURE_BANK_LEVEL_COUNT - 1; ++which) {
-        roll -= const_creature_bank_traits[type].m_levels[which].m_chance;
+        roll -= traits.m_levels[which].m_chance;
         if (roll <= 0)
             break;
     }
 
     const type_creature_bank_level* level =
-        &const_creature_bank_traits[type].m_levels[which];
+        &traits.m_levels[which];
     bank.guards = level->m_guards;
     memcpy(bank.resources, level->m_resources, sizeof(bank.resources));
     bank.reward_creature = level->m_rewardCreature;
     bank.reward_creatures = level->m_rewardCreatures;
 
+    if (bankIndex == -1 && gpGame)
+        bankIndex = gpGame->creature_banks.size();
+    Era::rollBankPrizes(bank, type, which, bankIndex);
     i32 drawn;
     for (drawn = 0; drawn < level->m_relicArtifacts; ++drawn)
         bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassRelic));
@@ -235,7 +259,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     }
 
     if (Random(1, 100) <= level->m_upgradeChance) {
-        if (gpGame->is_base_creature_type(bank.guards.armies[slot]))
+        if (bank.guards.armies[slot] != eCreatureNone && gpGame->is_base_creature_type(bank.guards.armies[slot]))
             bank.guards.armies[slot] = gpGame->get_upgraded_creature_type(bank.guards.armies[slot]);
     }
 }

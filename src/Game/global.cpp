@@ -187,7 +187,7 @@ i32 gbDontTryMIDI = 0;
 i32 gbDontTryDigital = 0;
 i32 gbNoCDRom = 0;
 i32 gbLeaveNetBoxAlone = 0;
-// The /NWCGRAIL command-line switch.
+// The /NWCGRAIL (Complete) or /ZVSSVETA (WoG) command-line switch.
 i32 gbCheatMenus = 0;
 i32 gbUseWaveout = 0;
 i32 gbShowAllMaps = 0;

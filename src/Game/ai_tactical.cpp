@@ -1,3 +1,4 @@
+#include "era.h"
 #include "includes.h"
 
 #include <math.h>
@@ -5,6 +6,9 @@
 
 #include "ai_tactical.h"
 #include "era_arcana.h"
+#include "era_talents.h"
+#include "era_commanders.h"
+#include "era_field_training.h"
 
 #include "csprite.h"
 #include "findpath.h"
@@ -68,8 +72,9 @@ double AI_value_of_morale(i32 morale, i32 change)
 
 double AI_value_of_luck(i32 luck, i32 change)
 {
+    // Bad luck strikes twice as often in ERA as the AI's weight assumes.
     return value_of_luck_and_morale(luck, change, g_aiGoodLuckValue,
-                                g_aiBadLuckValue);
+        Era::plugins() ? 2 * g_aiBadLuckValue : g_aiBadLuckValue);
 }
 
 // Count each extra target once, including a wide stack that touches
@@ -142,7 +147,7 @@ void type_AI_combat_parameters::simulate_single_attack(const army& current_army,
                                    distance);
     if (!ranged) {
         i32 fire = gpCombatManager->compute_fire_shield_damage(
-            damage, &current_army, &enemy, enemy_hits);
+            damage, &current_army, &enemy, enemy_hits, combatManager::EstimateDamage);
         if (fire > 0) {
             our_hits -= fire;
             if (our_hits < 0)
@@ -416,6 +421,14 @@ i32 type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 // once.
 // On Easy, computer sides omit extra hits and retaliation in this
 // comparison. They also prefer a shorter path even for a jouster.
+// ERA knows every stack that charges, not the two cavalry kinds alone
+// (0x436200). Flying stacks get no bonus from the distance there.
+static bool charges(const army* attacker)
+{
+    return Era::plugins() && !attacker->Is(creatureFlyingArmy)
+        && (Era::chargeTalent(attacker) || Era::commanderCharge(attacker));
+}
+
 void type_AI_attack_hex_chooser::check_adjacent_hexes(i32 enemy_hex,
                                                       ECombatDirection start_direction,
                                                       i32 stop_direction)
@@ -466,7 +479,8 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(i32 enemy_hex,
         if (sameTurn && value == best_value) {
             const i32 difference = cell->cost - search_array->get_hex(best_hex)->cost;
             const bool preferLongCharge =
-                (attacker->armyType == eCreatureCavalier || attacker->armyType == eCreatureChampion)
+                (attacker->armyType == eCreatureCavalier || attacker->armyType == eCreatureChampion
+                 || charges(attacker))
                 && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY
                     || gpCombatManager->IsHuman[estimate.get_group()]);
             if (preferLongCharge ? difference <= 0 : difference >= 0)
@@ -649,7 +663,7 @@ i32 type_AI_spellcaster::get_damage_value(SpellID spell, i32 base_damage, const 
     if (target->Is(creatureDead) || target->armyType == eCreatureArrowTower)
         return 0;
     i32 damage = gpCombatManager->ModifySpellDamage(base_damage, spell, current_hero,
-                                                    target_hero, target, false);
+                                                    target_hero, target, combatManager::EstimateDamage);
     combatManager::TSpellCasterType creatureCast =
         combatManager::TSpellCasterType(is_creature_spell != 0);
     damage = static_cast<i32>(static_cast<float>(damage)
@@ -983,7 +997,7 @@ i32 type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_da
             strikes = bonus;
         value = get_attack_boost_value(our_army, enemy,
             average_damage / 2, caster.duration, 2.0)
-            * strikes / GOOD_MORALE_LUCK_ROLL;
+            * strikes / (Era::plugins() ? 12 : GOOD_MORALE_LUCK_ROLL);
     }
     if (luck + bonus > 0) {
         if (luck < 0)
@@ -992,7 +1006,7 @@ i32 type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_da
             strikes = bonus;
         value += get_attack_boost_value(our_army, enemy,
             average_damage, caster.duration, 2.0)
-            * strikes / GOOD_MORALE_LUCK_ROLL;
+            * strikes / (Era::plugins() ? 6 : GOOD_MORALE_LUCK_ROLL);
     }
     return value;
 }
@@ -1412,7 +1426,7 @@ i32 type_AI_spellcaster::get_protection_value(const army* our_army,
         // Retail bug: The enemy supplies the spell and power, but the
         // protected side's hero supplies the damage modifiers.
         damage = gpCombatManager->ModifySpellDamage(
-            damage, i, current_hero, enemy_hero, our_army, false);
+            damage, i, current_hero, enemy_hero, our_army, combatManager::EstimateDamage);
         if (damage == 0)
             continue;
         damageAfterProtection = damage * amount / 100;
@@ -1859,6 +1873,9 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, ourArmy, true,
                                              creatureCast))
             continue;
+        // Commander spells must point at an occupied hex, even when raising troops.
+        if (is_creature_spell && ourArmy->Is(creatureDead))
+            continue;
         hex = ourArmy->gridIndex;
         if (gpCombatManager->find_resurrection_target(
                 choice.spell, our_group, hex, combatManager::eCasterHero)
@@ -1990,6 +2007,10 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
 i32 type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data caster) const
 {
     if (win_likely || our_army->Is(creatureDone))
+        return 0;
+    // ERA keeps the AI from cloning on a side with no place for a stack.
+    if (Era::plugins()
+        && gpCombatManager->numArmies[gpCombatManager->currControl] >= 20)
         return 0;
     const army* target = our_army->get_AI_target();
     if (target == NULL
@@ -2481,6 +2502,44 @@ i32 type_AI_spellcaster::get_dragon_value(
     default:
         return 0;
     }
+}
+
+// Use the spell's actual effect and power in the same units as the alternative attack.
+// The creature action needs an occupied target even for a mass spell or an elemental.
+i32 type_AI_spellcaster::chooseCommanderTarget(const army& actor, i32& bestValue)
+{
+    const i32 id = Era::commanderSpell(actor);
+    if (u32(id) >= kNumSpells)
+        return combatManager::INVALID_HEX_INDEX;
+    const SpellID spell = SpellID(id);
+    const i32 power = Era::commanderPower(actor);
+    const TSkillMastery mastery = special_terrain_boosts_school(spell, gpCombatManager->m_magicTerrain)
+        ? eMasteryExpert : eMasteryAdvanced;
+    type_spell_choice choice(spell, mastery, power, power);
+    const bool area = spell == eSpellSpontaneousCombustion || spell == eSpellFrostRing ||
+                      spell == eSpellFireblast || spell == eSpellMeteorShower;
+    if (!area)
+        consider_spell(choice);
+    if (choice.target_hex < 0 && (area || choice.value > 0)) {
+        for (i32 i = 0; i < COMBAT_GRID_CELLS; ++i) {
+            if (!Era::commanderCanCast(actor, i))
+                continue;
+            if (!area) {
+                choice.target_hex = i;
+                break;
+            }
+            const i32 score = get_dragon_value(i, power, spell);
+            if (score > choice.value) {
+                choice.value = score;
+                choice.target_hex = i;
+            }
+        }
+    }
+    if (choice.value <= 0 || choice.value <= bestValue ||
+        !Era::commanderCanCast(actor, choice.target_hex))
+        return combatManager::INVALID_HEX_INDEX;
+    bestValue = choice.value;
+    return choice.target_hex;
 }
 
 // Predict a win if the simulation leaves no enemy troops other than

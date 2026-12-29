@@ -16,203 +16,757 @@
 #include "era.h"
 #include "era_difficulty.h"
 #include "era_human_ai.h"
+#include "era_classes.h"
+#include "era_inventory.h"
+#include "era_changes.h"
 #include "era_options.h"
 #include "era_factions.h"
+#include "era_fate.h"
 #include "era_ranks.h"
+#include "era_repairs.h"
 #include "era_skills.h"
 #include "advmgr.h"
+#include "philai.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
 #include "bridge.h"
+#include "era_undressed.h"
+#include "module_memory.h"
+#include "era_turn_order.h"
 #include "state.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <limits.h>
 #include <string.h>
+#include <algorithm>
 
 namespace Era {
+
+// Native orders act on current game objects. The shared planner supplies
+// the same decisions to the dawn, battle and meeting paths.
+enum { BAG=kNumArtifactSlots, ALL_SLOTS=kNumArtifactSlots+HERO_BACKPACK_CAPACITY, ROSTER=20 };
 
 static bool plan(int owner,AIPlanResult& r)
 {
     if (!handles(onAIPlan) || unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner) ||
         gpGame->playerDead[owner])
         return false;
-    AIPlan e={owner,generatedMap(),gpGame->get_current_turn(),read(TyrantPlayer,0)==owner+1,maxHeroes()};
-    return emit(e,r) && r.enabled;
+    AIPlan e={owner,generatedMap()};
+    return emit(e,r);
 }
 
-static AIHeroResult evaluate(const hero* h)
+// Use the same values for active heroes and prospective recruits.
+void heroCandidate(TurnCandidate& out,int id)
 {
-    AIHeroResult r={-1,100};
-    if (!h || unsigned(h->id)>=kNumHeroes) return r;
-    const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
-    AIHero e={h->id,h->Level,a.m_type,a.m_subject};
+    hero* h=gpGame->GetHero(THeroID(id));
+    const THeroSpecificAbility& a=akHeroSpecificAbilities[id];
+    out.id=id;
+    out.level=h->Level;
+    out.ability=a.m_type;
+    out.subject=a.m_subject;
+    Undressed bare(h);
     for (int i=0;i<4;++i)
-        e.primary[i]=h->GetStoredPrimarySkill(i);
-    emit(e,r);
-    return r;
+        out.primary[i]=h->GetStoredPrimarySkill(i);
 }
 
-// The original insertion sort puts the later hero first on equal scores.
-// Rebuild the short list after recruitment, dismissal or a battle.
+// i^huAI_currentHero_N^ and its worth, best first, counted from 1. The list
+// is built once in the morning. Recheck ownership when reading it after a
+// battle, an exchange of heroes or a load.
 struct Roster {
-    int count, scores[8];
-    hero* leaders[8];
+    int color, count, id[ROSTER+1], value[ROSTER+1];
 
-    void rank(int owner)
+    explicit Roster(int owner=-1) : color(-1), count(0)
     {
-        const playerData& p=gpGame->player[owner];
-        count=0;
-        for (int i=0;i<p.numHeroes && i<8;++i) {
-            if (unsigned(p.heroes[i])>=kNumHeroes) continue;
-            hero* h=gpGame->GetHero(p.heroes[i]);
-            if (h->playerOwner!=owner) continue;
-            int value=evaluate(h).worth;
-            int at=count++;
-            while (at && scores[at-1]<=value) {
-                leaders[at]=leaders[at-1];
-                scores[at]=scores[at-1];
-                --at;
-            }
-            leaders[at]=h;
-            scores[at]=value;
+        const int stored=read(AIRoster,1);
+        if (stored>=1 && stored<=kNumPlayers) color=stored-1;
+        const int size=min(int(ROSTER),read(AIRoster,0));
+        for (int i=1;i<=size;++i) {
+            const int who=read(AIRoster,i*2+1);
+            if (unsigned(who)>=kNumHeroes) continue;
+            const int current=gpGame->GetHero(THeroID(who))->playerOwner;
+            // Older saves have no recorded color. The first hero still
+            // in play identifies the roster on those maps.
+            if (color<0 && current>=0) color=current;
+            if (owner>=0 && (owner!=color || current!=owner)) continue;
+            id[++count]=who;
+            value[count]=read(AIRoster,i*2+2);
         }
     }
 
-    int position(const hero* h) const
+    // Keep the original one-based layout, including the gap at index 2.
+    int saved(int index) const
     {
-        for (int i=0;i<count;++i)
-            if (leaders[i]==h) return i+1;
-        return 0;
+        if (index==0) return count;
+        if (index==1) return count ? 1+color : 0;
+        const int position=(index-1)/2;
+        if (position>count) return 0;
+        return index%2 ? id[position] : value[position];
+    }
+
+    int rowChange() const
+    {
+        int delta=0;
+        for (int i=0;i<=ROSTER*2+2;++i)
+            if (i!=2) delta+=int(saved(i)!=0)-int(read(AIRoster,i)!=0);
+        return delta;
+    }
+
+    void save() const
+    {
+        for (int i=0;i<=ROSTER*2+2;++i)
+            if (i!=2) store(AIRoster,i,saved(i));
+    }
+
+    hero* at(int i) const { return i>=1 && i<=count ? gpGame->GetHero(THeroID(id[i])) : NULL; }
+
+    // huAI_InsertCurrentHero
+    void insert(int who,int points,int index)
+    {
+        if (count>=ROSTER) return;
+        for (int i=count;i>=index;--i) {
+            id[i+1]=id[i];
+            value[i+1]=value[i];
+        }
+        id[index]=who;
+        value[index]=points;
+        ++count;
+    }
+
+    // huAI_RemoveCurrentHero
+    void remove(int index)
+    {
+        for (int i=index+1;i<=count;++i) {
+            id[i-1]=id[i];
+            value[i-1]=value[i];
+        }
+        --count;
+    }
+
+    int position(int who) const
+    {
+        return count>=1 && id[1]==who ? 1 : count>=2 && id[2]==who ? 2 : 0;
     }
 };
 
-static void replaceStarting(int owner)
+// Only a complete permutation of the current view, or an explicit
+// empty list, can replace the active computer player's ranking.
+void saveHeroRanking(const Listener& listener,const MemoryActor& actor,
+                     const Turn& e,const TurnResult& r)
 {
-    if (!gpAdvManager || !gpAdvManager->advWindow) return;
+    const TurnRanking& next=r.ranking;
+    if (!next.write || (next.count && next.count!=e.candidates.count)) {
+        rejectRequest(listener,"a ranking must order the entire hero list or clear it");
+        return;
+    }
+    bool seen[ROSTER]={false};
     Roster list;
-    list.rank(owner);
-    for (int i=0;i<list.count;++i) {
-        hero* h=list.leaders[i];
-        if (evaluate(h).specialty>=100 || h->mapX<0 || (h->flags&hero::HERO_FLAG_IN_BOAT))
+    list.color=e.player;
+    list.count=next.count;
+    for (int i=0;i<ROSTER;++i) {
+        const TurnRank& rank=next.heroes[i];
+        if (i>=next.count) {
+            if (rank.slot || rank.value) {
+                rejectRequest(listener,"unused ranking entries must stay empty");
+                return;
+            }
             continue;
-        int first=h->hero_class/2*16;
-        for (int id=first;id<first+16 && id<=eHeroGrindan;++id) {
-            if (gpGame->heroAllocInfo[id]!=-1 || availableHero(id,id)<0)
-                continue;
-            hero* other=gpGame->GetHero(THeroID(id));
-            if (evaluate(other).specialty<100)
-                continue;
-            type_point spot=h->get_location();
-            int townId=gpGame->GetTownId(spot.x,spot.y,spot.z);
-            h->Deallocate(true,false);
-            if (!other->heroArmy.HasCreatures())
-                gpGame->SetRandomHeroArmies(THeroID(id),false,false);
-            placeHero(other,owner,spot);
-            if (townId>=0) gpGame->GetTown(townId)->occupyingHero=other->id;
-            break;
         }
-    }
-}
-
-static void distributeGear(Roster& list,int donor,bool release,const AIPlanResult& cfg);
-static void outfit(hero* h,int phase,int refill);
-
-static void draft(int owner,const AIPlanResult& cfg,Roster& list)
-{
-    if (!cfg.hires || !handles(onAIRecruit) || !gpAdvManager || !gpAdvManager->advWindow ||
-        gpGame->get_current_turn()<=1)
-        return;
-    playerData& p=gpGame->player[owner];
-    town* home=NULL;
-    int i;
-    for (i=0;i<p.numTowns;++i) {
-        town* t=gpGame->GetTown(p.towns[i]);
-        if (t->playerOwner==owner && t->occupyingHero<0 && t->HasBuilding(TAVERN_ID,false) &&
-            gpGame->get_cell(t->get_location())->type==TOWN) {
-            home=t;
-            break;
-        }
-    }
-    if (!home) return;
-    AIRecruit e={gpGame->get_current_turn(),cfg.hires,list.count,list.count ? list.scores[list.count-1] : -1};
-    for (i=0;i<2;++i)
-        e.tavern[i]=unsigned(p.recruits[i])<kNumHeroes ? evaluate(gpGame->GetHero(p.recruits[i])).worth : -1;
-    AIRecruitResult r={-1};
-    if (!emit(e,r) || r.slot<0 || unsigned(p.recruits[r.slot])>=kNumHeroes)
-        return;
-    hero* h=gpGame->GetHero(p.recruits[r.slot]);
-    if (h->playerOwner>=0 || h->mapX>=0 || !h->heroArmy.HasCreatures()) return;
-    if (r.release && list.count) {
-        hero* last=list.leaders[list.count-1];
-        if (last->mapX<0 || last->flags&hero::HERO_FLAG_IN_BOAT)
+        if (unsigned(rank.slot)>=unsigned(e.candidates.count) || seen[rank.slot]) {
+            rejectRequest(listener,"each ranked hero must occur exactly once");
             return;
-        if (cfg.equipment)
-            distributeGear(list,list.count-1,true,cfg);
-        last->Deallocate(true,false);
+        }
+        seen[rank.slot]=true;
+        const int id=e.candidates.heroes[rank.slot].id;
+        if (!MemoryActor::forHero(id,e.player).current()) {
+            rejectRequest(listener,"the ranked hero no longer belongs to this player");
+            return;
+        }
+        list.id[i+1]=id;
+        list.value[i+1]=rank.value;
     }
-    if (p.numHeroes>=maxHeroes() || p.numHeroes>=8) return;
-    placeHero(h,owner,home->get_location());
-    home->occupyingHero=h->id;
-    home->GiveSpells(NULL);
-    gpGame->replace_recruit(owner,r.slot);
-    list.rank(owner);
+    PendingMemory pending;
+    if (prepareMemory(listener,actor,e.memory,r.memory,pending,list.rowChange()))
+        list.save();
 }
 
-void aiPromotion(hero* h)
+// ---------------------------------------------------------------- artifacts
+
+static type_artifact itemAt(const hero* h,int slot)
 {
-    rivalLevel(h);
-    AIPlanResult cfg={0};
-    if (!handles(onAIPromotion) || unsigned(h->id)>=kNumHeroes || !plan(h->playerOwner,cfg))
-        return;
-    Roster list;
-    list.rank(h->playerOwner);
-    const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
-    AIPromotion e={h->playerOwner,h->id,list.position(h),h->hero_class/2,h->Level,a.m_type,a.m_subject};
-    if (a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells)
-        e.schools=akSpellTraits[a.m_subject].m_school;
-    AIPromotionResult r={{0}};
-    int i;
-    for (i=0;i<kNumSecSkills;++i) {
-        r.skills[i]=e.skills[i]=h->SSLevel[i];
-        e.banned[i]=gpGame->m_ssDisabled[i];
-    }
-    if (!emit(e,r)) return;
-    if (cfg.skills) {
-        for (i=0;i<kNumSecSkills;++i)
-            if (e.skills[i] && !r.skills[i]) h->SetSS(i,0);
-        for (i=0;i<kNumSecSkills;++i)
-            if (r.skills[i] && e.skills[i]!=r.skills[i] && !e.banned[i] &&
-                (h->SSLevel[i] || h->numSSs<maxSkills())) h->SetSS(i,r.skills[i]);
-    }
-    if (r.portal) h->SetSpellAccess(eSpellPortal,true,true);
-    if (r.fly) h->SetSpellAccess(eSpellFlight,true,true);
+    return slot<BAG ? h->get_artifact(TArtifactSlot(slot)) : h->get_backpack(slot-BAG);
 }
 
-void aiPassage(hero* h)
+// huAI_GetArtCount. An item counts only with the same modifier.
+static int copies(const hero* h,const type_artifact& item,bool wornOnly)
 {
-    AIPlanResult cfg={0};
-    if (!handles(onAIPassage) || !h || !plan(h->playerOwner,cfg)) return;
-    int index=h->playerOwner*2;
-    AIPassage e={read(AILith,index)-1,h->currMobility,read(AILith,index+1)};
-    AIPassageResult r={0};
-    if (!emit(e,r)) return;
-    store(AILith,index,h->currMobility+1);
-    store(AILith,index+1,r.visits);
-    if (r.stop) h->currMobility=0;
+    int n=0;
+    for (int i=0;i<(wornOnly ? BAG : ALL_SLOTS);++i) {
+        type_artifact entry=itemAt(h,i);
+        if (entry.type==item.type && entry.spell==item.spell) ++n;
+    }
+    return n;
 }
 
-static bool visible(const hero* h)
+// huAI_AddArtToBackpack. Only remove the source after the destination
+// accepts the same artifact, including its spell.
+static bool stow(hero* h,const type_artifact& item)
 {
-    if (!mapExtra || h->mapX<0 || h->mapY<0 || h->mapZ<0 ||
-        h->mapX>=MAP_WIDTH || h->mapY>=MAP_HEIGHT || h->mapZ>=gpGame->GetNumMapLevels())
-        return true;
-    unsigned bits=*GetMapExtraPtr(h->mapX,h->mapY,h->mapZ);
-    for (int i=0;i<kNumPlayers;++i)
-        if ((bits&(1<<i)) && !gpGame->playerDead[i] && gpGame->IsHuman(i))
+    return h->add_to_backpack(item,-1);
+}
+
+// War machines and spellbooks remain with their bearer.
+static int nextSlot(int slot)
+{
+    return slot+1==eArtifactSlotWarMachine1 ? eArtifactSlotMisc5 : slot+1;
+}
+
+// huAI_RemoveArtiFromhero for one item: the backpack first.
+static bool takeOne(hero* h,const type_artifact& item)
+{
+    if (takeFromBag(h,item)) return true;
+    for (int i=0;i<BAG;i=nextSlot(i)) {
+        type_artifact entry=itemAt(h,i);
+        if (entry.type==item.type && entry.spell==item.spell) {
+            h->remove_artifact(TArtifactSlot(i));
             return true;
+        }
+    }
     return false;
 }
+
+// huAI_UnequipArt
+static bool unequip(hero* h,int slot,const type_artifact& item)
+{
+    if (item.type==eArtifactNone) return true;
+    if (!stow(h,item)) return false;
+    h->remove_artifact(TArtifactSlot(slot));
+    return true;
+}
+
+// huAI_SendArti
+static bool sendItem(hero* from,hero* to,const type_artifact& item)
+{
+    if (from==to || from->playerOwner!=to->playerOwner || !copies(from,item,false)) return false;
+    if (!to->GiveArtifact(item,true,true)) return false;
+    return takeOne(from,item);
+}
+
+// Use the game's Intelligence calculation for both equipment and refill.
+static int fullMana(const hero* h)
+{
+    return max(0,min(int(SHRT_MAX),h->GetMaxMana()));
+}
+
+struct Outfit {
+    int refill;
+    bool night, battle;
+
+    explicit Outfit(int mana): refill(mana), night(read(AIOutfit,0)!=0), battle(read(AIOutfit,1)!=0) {}
+
+    AIItemResult value(const hero* h,const type_artifact& item) const
+    {
+        AIItemResult r={-1};
+        if (unsigned(item.type)>=kNumArtifactTypes) return r;
+        const TArtifactTraits& t=akArtifactTraits[item.type];
+        AIItem e={h->id,h->hero_class/2,gpGame->get_current_turn(),night,battle,
+                  item.type,item.spell,t.m_cost,t.m_comboType,t.m_targetCombo,copies(h,item,true)};
+        int i;
+        for (i=0;i<kNumSecSkills;++i) e.skills[i]=min(3,int(h->SSLevel[i]));
+        for (i=0;i<kNumArtifactSlots;++i) e.worn[i]=h->get_artifact(TArtifactSlot(i)).type;
+        e.mana=h->mana;
+        e.maximum=fullMana(h);
+        e.knows=item.type==eArtifactSpellScroll && unsigned(item.spell)<kNumSpells && h->is_in_spellbook(item.spell);
+        e.armageddon=h->SpellIsAvailable(eSpellFirestorm);
+        e.refill=refill;
+        for (i=0;i<7;++i) {
+            int id=h->heroArmy.armies[i];
+            if (unitAvailable(id) && akCreatureTypeTraits[id].attributes&creatureDragon)
+                e.dragons=1;
+        }
+        emit(e,r);
+        return r;
+    }
+};
+
+// huAI_isSlotLocked. Rings and miscellaneous slots share one count, which
+// covers the free slots from the last one down.
+static bool lockedSlot(const hero* h,int slot)
+{
+    int group=slot;
+    if (slot>=eArtifactSlotMisc1) {
+        if (slot!=eArtifactSlotMisc5 && slot>=eArtifactSlotWarMachine1) return false;
+        group=8;
+    } else if (slot==eArtifactSlotRightRing || slot==eArtifactSlotLeftRing)
+        group=6;
+    else if (slot==eArtifactSlotFeet)
+        group=7;
+    int locks=reservedSlots(h,group);
+    if (!locks) return false;
+    if (group!=8 && group!=6) return true;
+    if (itemAt(h,slot).type!=eArtifactNone) return false;
+    int last=group==8 ? eArtifactSlotMisc5 : eArtifactSlotLeftRing;
+    int first=group==8 ? eArtifactSlotMisc1 : eArtifactSlotRightRing;
+    for (int i=last;i>=first;--i) {
+        if (i==eArtifactSlotSpellbook) i=eArtifactSlotMisc4;
+        if (locks<=0) return false;
+        if (itemAt(h,i).type==eArtifactNone) {
+            if (i==slot) break;
+            --locks;
+        }
+    }
+    return true;
+}
+
+// huAI_IsArtiBetter_DetermineSlot: the only slot, or the ring or
+// miscellaneous slot with the least valuable item. A free one is worth -1.
+static int candidateSlot(const hero* h,const type_artifact& item,const Outfit& outfit)
+{
+    int best=-1, lowest=0;
+    for (int i=0;i<BAG;i=nextSlot(i)) {
+        if (!artifactAllowedInSlot(item.type,TArtifactSlot(i)) || lockedSlot(h,i)) continue;
+        if (i!=eArtifactSlotRightRing && i!=eArtifactSlotLeftRing && i<eArtifactSlotMisc1) return i;
+        int points=outfit.value(h,itemAt(h,i)).worth;
+        if (best<0 || points<lowest) {
+            best=i;
+            lowest=points;
+        }
+    }
+    return best;
+}
+
+struct Offer {
+    bool better, swap;
+    int slot;
+    type_artifact worn;
+};
+
+// huAI_IsArtiBetterThanEquipped
+static Offer compare(const hero* h,const type_artifact& item,const Outfit& outfit)
+{
+    Offer r;
+    r.better=r.swap=false;
+    r.slot=candidateSlot(h,item,outfit);
+    if (r.slot<0) {
+        // Kept in the backpack: banners, and resource items in Backpack Artifacts.
+        r.swap=true;
+        return r;
+    }
+    r.worn=itemAt(h,r.slot);
+    const AIItemResult own=outfit.value(h,item);
+    r.swap=own.swap;
+    if (own.worth>0 && copies(h,item,true)==0 &&
+        (r.worn.type==eArtifactNone || own.worth>outfit.value(h,r.worn).worth))
+        r.better=true;
+    return r;
+}
+
+// huAI_SellArti pays the player whose turn it is.
+static void sellItem(hero* h,const type_artifact& item,int banners)
+{
+    const TArtifactTraits& t=akArtifactTraits[item.type];
+    if (t.m_comboType>=0 || item.type==eArtifactArmageddonsBlade ||
+        (item.type==eArtifactWarlordsBanner && banners>=0 && banners<8))
+        return;
+    const int price=int(__int64(t.m_cost)*2/5);
+    if (price>0 && gpCurPlayer->resources[GOLD]<=INT_MAX-price && takeOne(h,item))
+        gpCurPlayer->resources[GOLD]+=price;
+}
+
+// Offer surplus gear and set pieces to the strongest heroes first.
+static void distribute(const Roster& list,hero* donor,const Outfit& outfit)
+{
+    for (int i=1;i<=list.count;++i) {
+        hero* to=list.at(i);
+        if (to==donor) break;
+        if (to->get_number_in_backpack(true)>=HERO_BACKPACK_CAPACITY) continue;
+        int bag=donor->get_number_in_backpack(true), seen=0;
+        for (int j=0;j<ALL_SLOTS;j=nextSlot(j)) {
+            if (j>=BAG && seen>=bag) break;
+            type_artifact item=itemAt(donor,j);
+            if (j>=BAG && item.type!=eArtifactNone) ++seen;
+            if (item.type<7 && item.type!=eArtifactSpellScroll) continue;
+            const AIItemResult use=outfit.value(to,item);
+            if (j<BAG && !use.collect && outfit.value(donor,item).worth>use.worth) continue;
+            Offer offer=compare(to,item,outfit);
+            if (offer.better) {
+                if (!unequip(to,offer.slot,offer.worn)) continue;
+            } else {
+                if (copies(to,item,false)) continue;
+                if (!use.collect && !offer.swap) continue;
+            }
+            sendItem(donor,to,item);
+            if (to->get_number_in_backpack(true)>=HERO_BACKPACK_CAPACITY) break;
+        }
+    }
+}
+
+// huAI_AssembleCombos
+static void assemble(hero* h,const Outfit& outfit)
+{
+    if (!g_combinationArtifacts) return;
+    std::bitset<kNumArtifactTypes> found;
+    int bag=h->get_number_in_backpack(true), seen=0;
+    for (int i=0;i<ALL_SLOTS;++i) {
+        if (i>=BAG && seen>=bag) break;
+        type_artifact item=itemAt(h,i);
+        if (unsigned(item.type)>=kNumArtifactTypes) continue;
+        if (i>=BAG) ++seen;
+        int recipe=akArtifactTraits[item.type].m_targetCombo;
+        if (recipe<0 || !outfit.value(h,item).collect || found[item.type]) continue;
+        found[item.type]=true;
+        bool complete=true;
+        int j;
+        for (j=7;j<kNumArtifactTypes;++j)
+            if (akArtifactTraits[j].m_targetCombo==recipe && !found[j]) complete=false;
+        if (!complete) continue;
+        for (j=7;j<kNumArtifactTypes;++j)
+            if (akArtifactTraits[j].m_targetCombo==recipe) takeOne(h,type_artifact(TArtifact(j)));
+        for (j=7;j<kNumArtifactTypes;++j)
+            if (akArtifactTraits[j].m_comboType==recipe) h->GiveArtifact(type_artifact(TArtifact(j)),true,true);
+    }
+}
+
+// huAI_TryEquipFinishedCombo
+static bool wearSet(hero* h,TArtifact which,bool undress,const Outfit& outfit)
+{
+    type_artifact item(which);
+    if (!copies(h,item,false)) return false;
+    if (copies(h,item,true)) return true;
+    int i;
+    if (undress) {
+        int worn=0;
+        for (i=0;i<BAG;i=nextSlot(i))
+            if (itemAt(h,i).type!=eArtifactNone) ++worn;
+        if (HERO_BACKPACK_CAPACITY-h->get_number_in_backpack(true)<worn) return false;
+        for (i=0;i<BAG;i=nextSlot(i))
+            if (!unequip(h,i,itemAt(h,i))) return false;
+    }
+    int slot=candidateSlot(h,item,outfit);
+    if (slot<0 || !takeFromBag(h,item)) return false;
+    if (h->equip_artifact(item,TArtifactSlot(slot))) return true;
+    stow(h,item);
+    return false;
+}
+
+// huAI_SwapArt
+static void swapItem(hero* h,const Offer& offer,const type_artifact& item)
+{
+    TArtifactSlot slot=TArtifactSlot(offer.slot);
+    bool worn=offer.worn.type!=eArtifactNone;
+    // The incoming item frees room for the old one even in a full bag.
+    if (!takeFromBag(h,item)) return;
+    if (worn) h->remove_artifact(slot);
+    if (h->equip_artifact(item,slot)) {
+        if (worn) stow(h,offer.worn);
+    } else {
+        if (worn) h->equip_artifact(offer.worn,slot);
+        stow(h,item);
+    }
+}
+
+// huAI_RecalcEquipment
+static void dress(const Roster& list,hero* h,const Outfit& outfit)
+{
+    bool undress=true;
+    if (outfit.night && gpGame->day==7 && wearSet(h,eArtifactStatueOfLegion,undress,outfit))
+        undress=false;
+    bool elixir=wearSet(h,eArtifactElixirOfLife,undress,outfit);
+    if (elixir) undress=false;
+    int mana=fullMana(h);
+    if (outfit.night && outfit.refill!=1 && mana>0 && h->mana*100<mana*85 &&
+        wearSet(h,eArtifactWizardsWell,undress,outfit))
+        undress=false;
+    if (h->hero_class/2==4 && !outfit.battle && wearSet(h,eArtifactCloakOfTheUndeadKing,undress,outfit))
+        undress=false;
+    if (wearSet(h,eArtifactAngelicAlliance,undress,outfit)) undress=false;
+    if (wearSet(h,eArtifactArmageddonsBlade,undress,outfit)) undress=false;
+    if (!elixir && wearSet(h,eArtifactPowerOfTheDragonFather,undress,outfit)) undress=false;
+    if (wearSet(h,eArtifactBarbarianLordsAxeOfFerocity,undress,outfit)) undress=false;
+    if (wearSet(h,eArtifactArmorOfTheDamned,undress,outfit)) undress=false;
+    if (wearSet(h,eArtifactBowOfTheSharpshooter,undress,outfit)) undress=false;
+    if (elixir) wearSet(h,eArtifactPowerOfTheDragonFather,undress,outfit);
+
+    int banners=0, seen=0, bag=h->get_number_in_backpack(true);
+    for (int i=BAG;i<ALL_SLOTS && seen<bag;++i) {
+        type_artifact item=itemAt(h,i);
+        if (item.type!=eArtifactNone) ++seen;
+        if (item.type<7 && item.type!=eArtifactSpellScroll) continue;
+        if (item.type==eArtifactWarlordsBanner) ++banners;
+        if (akArtifactTraits[item.type].m_comboType>=0) continue;
+        Offer offer=compare(h,item,outfit);
+        if (offer.better) {
+            swapItem(h,offer,item);
+            continue;
+        }
+        if (h->playerOwner!=giCurPlayer) continue;
+        if ((outfit.value(h,item).collect || offer.swap) &&
+            copies(h,item,false)==1)
+            continue;
+        if (list.position(h->id)!=1) {
+            sellItem(h,item,banners);
+            continue;
+        }
+        hero* second=list.at(2);
+        if (!second || second->playerOwner!=h->playerOwner) continue;
+        offer=compare(second,item,outfit);
+        if (offer.better && !unequip(second,offer.slot,offer.worn)) continue;
+        if (offer.better || offer.swap)
+            sendItem(h,second,item);
+        else
+            sellItem(h,item,banners);
+    }
+}
+
+// --------------------------------------------------------------- tavern walk
+
+// A retreat can leave old coordinates on an unowned offer. The actual
+// placement flag and allocation record decide whether it is still free.
+static hero* standby(int player,int slot)
+{
+    const playerData& p=gpGame->player[player];
+    const int id=p.recruits[slot];
+    if (unsigned(id)>=kNumHeroes || p.recruits[1-slot]==id ||
+        gpGame->heroAllocInfo[id]==hero::HERO_AVAILABILITY_PRISON)
+        return NULL;
+    hero* h=gpGame->GetHero(THeroID(id));
+    return h->id==id && h->playerOwner==NO_PLAYER && !h->is_on_map() &&
+           p.FindHero(h->id)<0 ? h : NULL;
+}
+
+static bool validDraft(const TavernOrder& e,const TavernOrderResult& r)
+{
+    const bool gate=e.stage==TavernStageGate;
+    const bool offers=e.stage==TavernStageOffers;
+    if ((r.visit && (!gate || e.owner!=e.player || e.visitor>=0 || !e.tavern)) ||
+        (r.stop && (!offers || r.hire || r.release)) ||
+        ((r.hire || r.release) && (!offers || e.town<0)) ||
+        ((r.slot || r.insert || r.value) && !r.hire) ||
+        ((r.drop || r.distribute) && !r.release) ||
+        (r.hire && (r.insert>e.count || e.offers[r.slot].id<0)) ||
+        (r.release && r.drop>=e.count))
+        return false;
+    for (int i=0;i<2;++i)
+        if (r.strip[i] && (e.stage!=TavernStageSpares || e.offers[i].id<0))
+            return false;
+    return true;
+}
+
+static bool tavernRequest(const Listener& listener,const TavernOrder& e,TavernOrderResult& r)
+{
+    if (!emitOne(listener,e,r) || !activeListener(listener))
+        return false;
+    if (validDraft(e,r))
+        return true;
+    rejectRequest(listener,"invalid tavern choice or roster position");
+    return false;
+}
+
+// The two offers are common to the player's towns. Prefer a safe,
+// developed home and break ties by town ID, independently of map layout.
+static bool chooseGate(const Listener& listener,TavernOrder& e)
+{
+    e.stage=TavernStageGate;
+    int best=-1, choice=-1;
+    for (int id=0;id<gpGame->townPool.size();++id) {
+        town& city=gpGame->townPool[id];
+        if (city.playerOwner!=e.player || city.occupyingHero>=0) continue;
+        const type_point p=city.get_location();
+        const NewmapCell* cell=gpGame->get_cell(p);
+        if (cell->type!=TOWN || !cell->is_trigger || gpGame->GetTownId(p.x,p.y,p.z)!=id)
+            continue;
+        e.town=id;
+        e.owner=city.playerOwner;
+        e.visitor=city.occupyingHero;
+        e.tavern=city.HasBuilding(TAVERN_ID,false);
+        TavernOrderResult r={0};
+        if (!tavernRequest(listener,e,r)) return false;
+        if (!r.visit) continue;
+        int value=city.threatening_heroes ? 0 : 16;
+        for (int tier=0;tier<7;++tier) {
+            if (city.HasBuilding(DWELLING_0_ID+tier,true)) ++value;
+            if (city.HasBuilding(DWELLING_0_UPG_ID+tier,true)) ++value;
+        }
+        if (value>best) {
+            best=value;
+            choice=id;
+        }
+    }
+    e.town=choice;
+    return choice>=0;
+}
+
+static bool describeOffers(TavernOrder& e,const Roster& list)
+{
+    const playerData& p=gpGame->player[e.player];
+    if (unsigned(p.numHeroes)>playerData::HERO_SLOT_COUNT) return false;
+    e.stage=TavernStageOffers;
+    e.mobile=p.numHeroes;
+    e.capacity=playerData::HERO_SLOT_COUNT;
+    e.limit=min(maxHeroes(),2+int(gpGame->sSetup.difficulty));
+    e.count=list.count;
+    int i;
+    for (i=0;i<e.count;++i) {
+        RankedHero& rank=e.ranked[i];
+        rank.id=list.id[i+1];
+        rank.value=list.value[i+1];
+        const hero* h=gpGame->GetHero(THeroID(rank.id));
+        rank.mobile=p.FindHero(h->id)>=0 && h->is_on_map() && h->m_mapIdentifier<=0 &&
+                    !(h->flags&hero::HERO_FLAG_IN_BOAT);
+    }
+    for (i=0;i<2;++i) {
+        const hero* h=standby(e.player,i);
+        e.offers[i].id=h ? h->id : -1;
+        if (h) heroCandidate(e.offers[i],h->id);
+    }
+    return true;
+}
+
+// Retain the equipment of retired heroes, including scroll spells. Test
+// the entire transfer on a copy before touching the offered hero. A war
+// machine cannot enter a pack, and a standard must stay with its troop.
+static bool retainEquipment(hero& from,hero& to)
+{
+    TroopSlot stacks[7];
+    if (!snapshotArmy(stacks,from)) return false;
+    int slot;
+    for (slot=0;slot<7;++slot)
+        if (stacks[slot].banners) return false;
+    hero preview=to;
+    for (slot=0;slot<ALL_SLOTS;++slot) {
+        const type_artifact item=itemAt(&from,slot);
+        if (item.type==eArtifactNone || item.type==eArtifactSpellbook || item.type==eArtifactCatapult)
+            continue;
+        if (!stow(&preview,item)) return false;
+    }
+    for (slot=ALL_SLOTS-1;slot>=0;--slot) {
+        const type_artifact item=itemAt(&from,slot);
+        if (item.type==eArtifactNone || item.type==eArtifactSpellbook || item.type==eArtifactCatapult)
+            continue;
+        stow(&to,item);
+        if (slot>=BAG) from.clearBackpackSlot(slot-BAG);
+        else from.remove_artifact(TArtifactSlot(slot));
+    }
+    return true;
+}
+
+// Check every condition of HE:P and HE:O, including the slot in which
+// the game will put the hero. An invalid offer never consumes equipment.
+static bool canDraft(const TavernOrder& e,const TavernOrderResult& r)
+{
+    const playerData& p=gpGame->player[e.player];
+    if (!r.hire || unsigned(e.town)>=gpGame->townPool.size() || p.numHeroes!=e.mobile ||
+        (e.count==ROSTER && !r.release) || (r.release && (gbRetreatWin || gbSurrenderWin)))
+        return false;
+    town* home=gpGame->GetTown(e.town);
+    const type_point spot=home->get_location();
+    const NewmapCell* cell=gpGame->get_cell(spot);
+    if (home->playerOwner!=e.player || home->occupyingHero>=0 || !home->HasBuilding(TAVERN_ID,false) ||
+        cell->type!=TOWN || !cell->is_trigger || gpGame->GetTownId(spot.x,spot.y,spot.z)!=e.town)
+        return false;
+    for (int i=0;i<2;++i) {
+        const hero* h=standby(e.player,i);
+        if ((h ? h->id : -1)!=e.offers[i].id || (!h && p.recruits[i]!=eHeroNone))
+            return false;
+    }
+    if (r.release) {
+        const RankedHero& rank=e.ranked[r.drop];
+        const hero* old=gpGame->GetHero(THeroID(rank.id));
+        if (old->id!=rank.id || old->playerOwner!=e.player || !rank.mobile ||
+            p.FindHero(old->id)<0 || old->m_mapIdentifier>0 || old->flags&hero::HERO_FLAG_IN_BOAT)
+            return false;
+    }
+    return !r.hire || p.numHeroes<playerData::HERO_SLOT_COUNT ||
+           (r.release && e.ranked[r.drop].mobile);
+}
+
+void TurnOrder::tavern(const Turn& turn,const TurnResult&)
+{
+    Listener handler;
+    if (m_phase!=TurnPhaseBegin || !turn.players[m_player].alive || turn.players[m_player].human ||
+        !handlerFor(onTavernOrder,handler)) {
+        rejectRequest(m_listener,"a tavern walk requires a computer's opening turn and its own handler");
+        return;
+    }
+    TavernOrder e={0};
+    e.player=m_player;
+    e.generated=turn.generated;
+    e.offers[0].id=e.offers[1].id=-1;
+    if (!chooseGate(handler,e) || !current())
+        return;
+    Roster list(m_player);
+    list.color=m_player;
+    TavernOrderResult r={0};
+    if (!describeOffers(e,list) || !tavernRequest(handler,e,r) || !current() || !r.hire || !canDraft(e,r))
+        return;
+    const bool sponsored=moduleSetting("sponsored_draft")>0;
+    if (!sponsored && (gHeroGoldCost<0 || gpGame->player[m_player].resources[GOLD]<gHeroGoldCost))
+        return;
+    hero* last=r.release ? list.at(r.drop+1) : NULL;
+    hero* recruit=standby(m_player,r.slot);
+    if (!recruit || (r.release && !last)) return;
+    if (last) list.remove(r.drop+1);
+    list.insert(recruit->id,r.value,r.insert+1-int(last && r.drop<r.insert));
+    PendingMemory pending;
+    MemoryEdit stamped[16]={{0}};
+    stamped[0].write=true;
+    stamped[0].value=turn.day;
+    if (!prepareMemory(m_listener,m_actor,turn.memory,stamped,pending,list.rowChange()) ||
+        (last && !retainEquipment(*last,*recruit))) return;
+    commitMemory(pending);
+    if (last) last->Deallocate(true,false);
+    town* home=gpGame->GetTown(e.town);
+    if (sponsored) {
+        home->PlaceInMap(recruit->id,m_player,true);
+        home->GiveSpells(NULL);
+        gpGame->replace_recruit(m_player,r.slot);
+    } else {
+        home->hire(recruit,m_player);
+    }
+    list.save();
+}
+
+// ------------------------------------------------------------------- skills
+
+// The same roster as the current computer turn. HERO 0 can be
+// either of the first two, so the position is one-based.
+void describeRival(const hero& h,HeroLevel& e)
+{
+    if (!e.started || e.human || !e.owned || gpGame->playerDead[e.owner])
+        return;
+    LevelRival& rival=e.rival;
+    rival.active=true;
+    rival.tyrant=read(TyrantPlayer,0)==e.owner+1;
+    challenge(rival.options);
+    if (e.phase!=HeroLevelPhaseLearned)
+        return;
+    rival.rank=Roster(e.owner).position(e.hero);
+    const THeroSpecificAbility& a=akHeroSpecificAbilities[h.id];
+    rival.ability=a.m_type;
+    rival.subject=a.m_subject;
+    if (a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells)
+        rival.schools=akSpellTraits[a.m_subject].m_school;
+}
+
+
+// Count consecutive crossings of one pair of endpoints by this hero
+// today. A cheap step through an unrelated monolith is never a loop.
+void aiPassage(hero* h,const type_point& entrance)
+{
+    const int first=4*h->id;
+    const int day=gpGame->get_current_turn();
+    const int from=tile(entrance), to=tile(h->get_location());
+    const int a=min(from,to), b=max(from,to);
+    const bool repeat=read(AILith,first)==day && read(AILith,first+1)==a && read(AILith,first+2)==b;
+    const int visits=repeat ? min(3,read(AILith,first+3))+1 : 1;
+    store(AILith,first,day);
+    store(AILith,first+1,a);
+    store(AILith,first+2,b);
+    store(AILith,first+3,visits);
+    if (visits>=4) h->currMobility=0;
+}
+
+// ------------------------------------------------------------------- troops
 
 static int upgrade(int unit)
 {
@@ -221,97 +775,119 @@ static int upgrade(int unit)
     return target!=unit && unitAvailable(target) ? target : -1;
 }
 
-static bool pay(playerData& p,int original,int target,int quantity)
+// huAI_SendTroops_CanPayForUpgrade. Check the complete price before
+// paying the difference in each resource, including an exact balance.
+static bool priceTroops(const playerData& p,int original,int target,int quantity,i32* cost)
 {
-    if (quantity<=0 || original==target) return true;
-    if (!unitAvailable(original) || !unitAvailable(target)) return false;
-    int cost[7];
-    int i;
-    for (i=0;i<7;++i) {
-        int delta=akCreatureTypeTraits[target].cost[i]-akCreatureTypeTraits[original].cost[i];
-        if (delta>0 && p.resources[i]/delta<quantity) return false;
-        cost[i]=delta>0 ? delta*quantity : 0;
+    for (int i=0;i<NUM_RESOURCES;++i) {
+        const __int64 difference=__int64(akCreatureTypeTraits[target].cost[i])-akCreatureTypeTraits[original].cost[i];
+        const __int64 price=difference>0 ? difference*quantity : 0;
+        if (price>0 && price>p.resources[i]) return false;
+        cost[i]=i32(price);
     }
-    for (i=0;i<7;++i) p.resources[i]-=cost[i];
     return true;
 }
 
-static void sendTroops(armyGroup& src,hero* dest,bool donorHero,int grades)
+static bool moveTroops(armyGroup& src,int slot,int count,armyGroup& target,int to,int type)
+{
+    const int size=target.numTroops[to]+count;
+    if (!splitRanks(src,slot,target,to,size,type))
+        return false;
+    src.numTroops[slot]-=count;
+    if (!src.numTroops[slot]) src.armies[slot]=eCreatureNone;
+    target.armies[to]=TCreatureType(type);
+    target.numTroops[to]=size;
+    return true;
+}
+
+// huAI_SendTroops_Internal. Look up both upgrade paths rather than
+// assuming the basic creature is adjacent in the creature table.
+static bool joinTroops(armyGroup& src,int slot,int count,hero* dest,int upgrades)
 {
     armyGroup& target=dest->heroArmy;
-    if (&src==&target) return;
+    const int unit=src.armies[slot], next=upgrade(unit);
+    // An exact stack costs nothing, even when an upgraded stack is earlier.
+    for (int pass=0;pass<2;++pass)
     for (int i=0;i<7;++i) {
-        int id=src.armies[i];
-        if (!unitAvailable(id) || src.numTroops[i]<=0) continue;
-        AILink e={id,src.numTroops[i],akCreatureTypeTraits[id].level,upgrade(id),
-                  id>0 && upgrade(id-1)==id ? id-1 : -1,grades,donorHero,src.GetNumArmies()==1};
-        for (int j=0;j<7;++j) {
-            e.targets[j]=target.armies[j];
-            e.size[j]=target.numTroops[j];
+        const int other=target.armies[i], size=target.numTroops[i];
+        if ((other!=unit)!=bool(pass)) continue;
+        if (!unitAvailable(other) || size<=0 || size>INT_MAX-count) continue;
+        AILink e={unit,next,upgrade(other)==unit ? other : -1,other,upgrades};
+        AILinkResult r={0};
+        if (!emit(e,r) || !r.join) continue;
+        playerData& player=gpGame->player[dest->playerOwner];
+        i32 cost[NUM_RESOURCES]={0};
+        if (other!=unit) {
+            if (r.improve ? other!=e.base : other!=next) continue;
+            if (r.pay && !priceTroops(player,r.improve ? other : unit,r.improve ? unit : other,
+                                      r.improve ? size : count,cost))
+                continue;
         }
-        AILinkResult order={-1,0,-1};
-        if (!emit(e,order) || order.slot<0 || !unitAvailable(order.unit) ||
-            order.count<=0 || order.count>e.count || (e.hero && e.last && order.count==e.count))
+        if (!moveTroops(src,slot,count,target,i,r.improve ? unit : other))
             continue;
-        int to=order.slot;
-        int other=target.armies[to];
-        if (e.size[to]>INT_MAX-order.count ||
-            (order.unit!=id && order.unit!=e.upgrade) ||
-            (other>=0 && order.unit!=other && order.unit!=upgrade(other))) continue;
-        if (order.pay) {
-            playerData& p=gpGame->player[dest->playerOwner];
-            if (id!=order.unit && !pay(p,id,order.unit,order.count)) continue;
-            if (other>=0 && other!=order.unit && !pay(p,other,order.unit,e.size[to])) continue;
+        for (int j=0;j<NUM_RESOURCES;++j)
+            player.resources[j]-=cost[j];
+        return true;
+    }
+    return false;
+}
+
+static bool hasTroops(const armyGroup& army)
+{
+    for (int i=0;i<7;++i)
+        if (army.armies[i]!=eCreatureNone && army.numTroops[i]>0) return true;
+    return false;
+}
+
+// A donor retains a low-tier reserve and never loses its last soldier.
+// Only a matching troop or its promotion can leave during an exchange.
+static void sendTroops(armyGroup& src,hero* dest,const AIPlanResult& cfg)
+{
+    if (&src==&dest->heroArmy) return;
+    int groups=0, i;
+    for (i=0;i<7;++i)
+        if (unitAvailable(src.armies[i]) && src.numTroops[i]>0) ++groups;
+    for (i=0;i<7;++i) {
+        const TCreatureType unit=src.armies[i];
+        if (!unitAvailable(unit) || src.numTroops[i]<=0) continue;
+        const int leave=groups==1 || akCreatureTypeTraits[unit].level<=cfg.reserve ? 1 : 0;
+        const int count=src.numTroops[i]-leave;
+        if (count>0 && joinTroops(src,i,count,dest,cfg.upgrades) && !leave) --groups;
+    }
+}
+
+void aiMeeting(hero* first,hero* second)
+{
+    AIPlanResult cfg={0};
+    if (!first || !second || first==second || first->playerOwner!=second->playerOwner ||
+        !plan(first->playerOwner,cfg) || !cfg.troops) return;
+    Roster list(first->playerOwner);
+    for (int i=1;i<=list.count;++i) {
+        hero* best=list.at(i);
+        if (best==first || best==second) {
+            sendTroops((best==first ? second : first)->heroArmy,best,cfg);
+            return;
         }
-        int count=e.size[to]+order.count;
-        splitRanks(src,i,target,to,count);
-        src.numTroops[i]-=order.count;
-        if (!src.numTroops[i]) src.armies[i]=eCreatureNone;
-        target.armies[to]=TCreatureType(order.unit);
-        target.numTroops[to]=count;
     }
 }
 
 void aiVisit(hero* h,town* t)
 {
     AIPlanResult cfg={0};
-    if (!h || !t || h->playerOwner!=t->playerOwner || !plan(h->playerOwner,cfg) || !cfg.troops)
+    if (!h || !t || h->playerOwner!=t->playerOwner || !plan(h->playerOwner,cfg) ||
+        !cfg.troops || !Roster(h->playerOwner).position(h->id)) return;
+    const int day=gpGame->get_current_turn();
+    if (t->threatening_heroes) {
+        store(AIUnsafe,t->id,day);
         return;
-    Roster list;
-    list.rank(h->playerOwner);
-    int index=list.position(h);
-    if (index>0 && index<=2) store(AITownVisit,t->id,h->id+1);
+    }
+    const int danger=read(AIUnsafe,t->id);
+    if (danger && day-danger<=7) return;
+    store(AIUnsafe,t->id,0);
+    sendTroops(t->ownTroops(),h,cfg);
 }
 
-static void funnel(int owner,const Roster& list,const AIPlanResult& cfg,bool end)
-{
-    if (!cfg.troops || !handles(onAILink)) return;
-    int day=gpGame->get_current_turn();
-    if (!end) {
-        if (day<5 || list.count<2) return;
-        for (int i=1;i<list.count;++i) {
-            hero* donor=list.leaders[i];
-            if (!cfg.open && visible(donor)) continue;
-            for (int j=0;j<2 && j<i;++j)
-                if (cfg.open || !visible(list.leaders[j]))
-                    sendTroops(donor->heroArmy,list.leaders[j],true,cfg.upgrades);
-        }
-        return;
-    }
-    for (int i=0;i<gpGame->townPool.size();++i) {
-        town& city=gpGame->townPool[i];
-        int id=read(AITownVisit,city.id)-1;
-        if (unsigned(id)>=kNumHeroes || city.playerOwner!=owner) continue;
-        store(AITownVisit,city.id,0);
-        if (city.threatening_heroes>0)
-            store(AIUnsafe,city.id,day);
-        int last=read(AIUnsafe,city.id);
-        hero* dest=gpGame->GetHero(THeroID(id));
-        if ((last && day-last<=7) || dest->playerOwner!=owner || dest->id==city.garrisonHero)
-            continue;
-        sendTroops(city.get_army(),dest,city.garrisonHero>=0,cfg.upgrades);
-    }
-}
+// ------------------------------------------------------------------ battles
 
 static void describe(AITroop& t,const armyGroup& group,int i)
 {
@@ -328,327 +904,333 @@ static void describe(AITroop& t,const armyGroup& group,int i)
     t.upgrade=upgrade(id);
 }
 
-void aiRecovery(hero* h,const armyGroup& before,const armyGroup& enemy,int mana)
+static int slotOf(const armyGroup& army,int unit,int other)
 {
-    AIPlanResult cfg={0};
-    if (!h || !plan(h->playerOwner,cfg)) return;
-    if (mana>=0 && cfg.mana) h->mana=short(mana);
-    if (!handles(onAIRecovery)) return;
-    const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
-    int protectedUnit=(a.m_type==eHeroAbilityCreature ||
-        a.m_type==eHeroAbilityCreatureUniversal) ? a.m_subject : -1;
-    AIRecovery e={cfg.recover,cfg.demons,protectedUnit,
-        akCreatureTypeTraits[eCreatureSingleHornedDemon].hitPoints,cfg.necromancy};
-    e.raised=-1;
-    int level=h->SSLevel[eSecSkillNecromancy];
-    if (level && cfg.necromancy) {
-        e.percent=int(h->GetNecromancyFactor(true)*1000000+0.5);
-        const int cloak[]={-1,eCreatureZombie,eCreatureWight,eCreatureLich};
-        e.raised=h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing) ? cloak[min(level,3)] : eCreatureSkeleton;
-        e.raisedHP=akCreatureTypeTraits[e.raised].hitPoints;
-    }
-    AIRecoveryResult r={{0}};
-    armyGroup& army=h->heroArmy;
-    int i;
-    for (i=0;i<7;++i) {
-        describe(e.original[i],before,i);
-        describe(e.survivors[i],army,i);
-        describe(e.enemies[i],enemy,i);
-        r.units[i]=e.survivors[i].unit;
-        r.counts[i]=e.survivors[i].count;
-    }
-    if (!emit(e,r)) return;
-    for (i=0;i<7;++i)
-        if ((r.counts[i]>0)!=unitAvailable(r.units[i])) return;
-    for (i=0;i<7;++i) {
-        if (army.armies[i]!=r.units[i]) clearRank(army,i);
-        army.armies[i]=TCreatureType(r.units[i]);
-        army.numTroops[i]=r.counts[i];
-    }
-    syncRanks(army);
+    for (int i=0;i<7;++i)
+        if (army.armies[i]==unit || army.armies[i]==other) return i;
+    return -1;
 }
 
-static void growNeutrals(int owner,int percent)
+// Commit both halves of a Demon conversion together. A partial payment
+// cannot evict an unrelated stack to make room.
+static void farmDemons(hero* h,const AISacrifice& e,const AISacrificeResult& r)
 {
-    int day=gpGame->get_current_turn();
-    if (!percent || day<=7 || gpGame->day!=1) return;
-    for (int player=0;player<owner;++player) {
-        AIPlanResult cfg={0};
-        if (plan(player,cfg) && cfg.growth) return;
+    armyGroup& army=h->heroArmy;
+    const int source=r.slot;
+    if (unsigned(source)>=7 || r.demons<=0 || r.count<=0 || e.demonHP<=0) return;
+    const AITroop& victim=e.army[source];
+    if (victim.unit!=army.armies[source] || victim.count!=army.numTroops[source] ||
+        victim.count<r.count || __int64(victim.hp)*r.count<__int64(e.demonHP)*r.demons)
+        return;
+    int slot=slotOf(army,eCreatureSingleHornedDemon,eCreatureDualHornedDemon);
+    if (slot==source || (slot>=0 && army.numTroops[slot]>INT_MAX-r.demons)) return;
+    if (slot<0) slot=slotOf(army,eCreatureNone,eCreatureNone);
+    if (r.count==victim.count) {
+        if (!releaseBanners(h,source)) return;
+        removeStack(army,source);
+        if (slot<0) slot=source;
+    } else {
+        if (slot<0) return;
+        army.numTroops[source]-=r.count;
     }
-    int week=(day+6)/7;
-    for (int z=0;z<gpGame->GetNumMapLevels();++z)
-        for (int y=0;y<MAP_HEIGHT;++y)
-            for (int x=0;x<MAP_WIDTH;++x) {
-                NewmapCell* cell=gpGame->worldMap.cell(x,y,z);
-                if (cell->type!=MONSTER || !cell->is_trigger || !unitAvailable(cell->objectIndex)) continue;
-                const TCreatureTypeTraits& t=akCreatureTypeTraits[cell->objectIndex];
-                if (week<(t.level+1)/2) continue;
-                int add=int(min(4000.0,double(t.growthRate)*percent/100));
-                if (!add && week>4) add=1;
-                cell->monster_info.qty=min(4000,int(cell->monster_info.qty)+add);
-            }
+    if (army.armies[slot]==eCreatureNone)
+        setStack(army,slot,eCreatureSingleHornedDemon,r.demons);
+    else
+        army.numTroops[slot]+=r.demons;
+}
+
+static void recoveryStack(RecoveryStack& dst,const armyGroup& group,int slot)
+{
+    const int unit=group.armies[slot];
+    dst.unit=dst.tier=-1;
+    // A surviving transformation still occupies its slot when its
+    // extra creature table has no entry in the active profile.
+    if (unsigned(unit)<kNumCreatureAndSiegeWeaponTypes && group.numTroops[slot]>0) {
+        dst.unit=unit;
+        dst.count=group.numTroops[slot];
+        if (unitAvailable(unit))
+            dst.tier=akCreatureTypeTraits[unit].level;
+    }
+}
+
+static bool validRecovery(const ArmyRecovery& e,const ArmyRecoveryResult& r,const armyGroup& army)
+{
+    const bool early=e.phase==RecoveryPhaseRecover;
+    if (r.returnMana && (!early || !e.attacker || e.beforeMana<0))
+        return false;
+    for (int i=0;i<7;++i) {
+        if (!r.restore[i])
+            continue;
+        const RecoveryStack& old=e.original[i];
+        const RecoveryStack& now=e.survivors[i];
+        if (!unitAvailable(old.unit) || r.restore[i]>old.count-now.count)
+            return false;
+        // Behavior.erm 110-118 permits empty slots and the temporary
+        // Werewolf form. A summon or other replacement keeps its slot.
+        if (now.unit!=old.unit && (!early || (now.unit>=0 && now.unit!=eCreatureWerewolf)))
+            return false;
+        if (now.unit>=0) {
+            if (army.armies[i]!=now.unit || army.numTroops[i]!=now.count)
+                return false;
+        } else if (army.armies[i]!=eCreatureNone && army.numTroops[i]>0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void recoverArmy(hero* who,const armyGroup& before,bool attacker,int mana,RecoveryPhaseNames phase)
+{
+    Listener listener;
+    if (!firstListener(onArmyRecovery,listener))
+        return;
+    do {
+        ArmyRecovery e={0};
+        e.phase=phase;
+        e.player=who->playerOwner;
+        e.hero=who->id;
+        e.attacker=attacker;
+        e.beforeMana=max(-1,mana);
+        challenge(e.options);
+        armyGroup& army=who->heroArmy;
+        int i;
+        for (i=0;i<7;++i) {
+            recoveryStack(e.original[i],before,i);
+            recoveryStack(e.survivors[i],army,i);
+        }
+        ArmyRecoveryResult r={{0}};
+        if (!emitOne(listener,e,r))
+            continue;
+        if (!activeListener(listener) || who->id!=e.hero || who->playerOwner!=e.player)
+            return;
+        if (!validRecovery(e,r,army)) {
+            rejectRequest(listener,"army recovery exceeds the losses in this battle");
+            continue;
+        }
+        if (r.returnMana)
+            who->mana=short(mana);
+        for (i=0;i<7;++i)
+            if (r.restore[i])
+                setStack(army,i,e.original[i].unit,e.survivors[i].count+r.restore[i]);
+    } while (nextListener(listener));
+}
+
+// The normal combat aftermath already raises the dead from the losing
+// army. Settle the winner's own losses once, then consider sacrifices.
+void ComputerBattle::begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense)
+{
+    noted=left && attack && defense;
+    if (!noted) return;
+    army[0]=*attack;
+    army[1]=*defense;
+    id[0]=left->id;
+    owner[0]=left->playerOwner;
+    id[1]=right ? right->id : -1;
+    owner[1]=right ? right->playerOwner : -1;
+    mana=right ? -1 : left->mana;
+}
+
+void ComputerBattle::recover(hero* h,int side) const
+{
+    if (!noted || !h || unsigned(side)>=2 || h->id!=id[side] || h->playerOwner!=owner[side] ||
+        unsigned(owner[side])>=kNumPlayers || gpGame->playerDead[owner[side]] || gpGame->IsHuman(owner[side]))
+        return;
+    recoverArmy(h,army[side],side==0,side ? -1 : mana,RecoveryPhaseRecover);
+    if (handles(onAISacrifice)) {
+        const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
+        AISacrifice e={a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal ? a.m_subject : -1,
+                       akCreatureTypeTraits[eCreatureSingleHornedDemon].hitPoints};
+        e.specialtyUpgrade=upgrade(e.specialty);
+        for (int i=0;i<7;++i) describe(e.army[i],h->heroArmy,i);
+        AISacrificeResult r={0,-1};
+        if (emit(e,r)) farmDemons(h,e,r);
+    }
+    syncRanks(h->heroArmy);
+}
+
+// An attacker who lost leaves the morning's list.
+void aiBattleOver(const hero* attacker,bool lost)
+{
+    if (!handles(onAIPlan)) return;
+    store(AIOutfit,1,0);
+    if (!lost || !attacker) return;
+    Roster list;
+    for (int i=1;i<=list.count;++i)
+        if (list.id[i]==attacker->id) {
+            list.remove(i);
+            list.save();
+            return;
+        }
+}
+
+// OnBeforeBattle with a human on the other side
+void aiGear(hero* h)
+{
+    AIPlanResult cfg={0};
+    if (!h || !plan(h->playerOwner,cfg) || !cfg.equipment) return;
+    store(AIOutfit,1,1);
+    dress(Roster(h->playerOwner),h,Outfit(cfg.mana));
+}
+
+// -------------------------------------------------------------------- turns
+
+// huAI_HeroInTavern
+static bool inTavern(int id)
+{
+    for (int i=0;i<kNumPlayers;++i) {
+        const playerData& p=gpGame->player[i];
+        if (!gpGame->playerDead[i] && (p.recruits[0]==id || p.recruits[1]==id)) return true;
+    }
+    return false;
+}
+
+// A boat or garrison has its own occupant. Only a hero standing on
+// the adventure map can be replaced at the same entrance.
+static bool startingPlace(const hero& h, int owner)
+{
+    const playerData& p=gpGame->player[owner];
+    if (h.playerOwner!=owner || !h.is_on_map() || (h.flags & hero::HERO_FLAG_IN_BOAT) ||
+        unsigned(h.hero_class)>=2*kNumTownTypes || unsigned(p.numHeroes)>playerData::HERO_SLOT_COUNT ||
+        p.FindHero(h.id)<0)
+        return false;
+    const NewmapCell* cell=gpGame->get_cell(h.get_location());
+    return cell->type==HERO && cell->GetHeroId()==h.id;
+}
+
+// Heroes.erm 44 and 50-52 explicitly retired the global hiring ban.
+// Preserve the player's allocation mask, prison and current tavern offers.
+static bool freeStarter(int id, int owner)
+{
+    if (unsigned(id)>=kNumHeroes || gpGame->heroAllocInfo[id]!=hero::HERO_AVAILABILITY_FREE ||
+        !gpGame->m_heroPoolMap[id][owner] || inTavern(id))
+        return false;
+    const hero* h=gpGame->GetHero(THeroID(id));
+    return h->id==id && h->mapX<0 && !h->is_on_map() && h->playerOwner==NO_PLAYER && hasTroops(h->heroArmy);
+}
+
+static void specialty(TurnSpecialty& out,int id)
+{
+    const THeroSpecificAbility& a=akHeroSpecificAbilities[id];
+    out.id=id;
+    out.ability=a.m_type;
+    out.subject=a.m_subject;
+}
+
+bool describeFounders(const hero& h, TurnActor& e)
+{
+    if (!generatedMap() || h.m_mapIdentifier>0 || !startingPlace(h,e.player))
+        return false;
+    TurnFounders& f=e.founders;
+    f.active=true;
+    f.tyrant=read(TyrantPlayer,0)==e.player+1;
+    specialty(f.current,h.id);
+    // The candidates of the two classes share a single faction pool.
+    const int first=h.hero_class/2*16;
+    for (int id=first;id<first+16 && id<kNumHeroes;++id)
+        if (freeStarter(id,e.player))
+            specialty(f.choices[f.count++],id);
+    return true;
+}
+
+bool replaceFounder(hero& h, const TurnActor& e, int choice)
+{
+    const TurnFounders& f=e.founders;
+    if (!f.active || choice>=f.count || h.id!=f.current.id || !startingPlace(h,e.player))
+        return false;
+    const int id=f.choices[choice].id;
+    if (id/16!=h.hero_class/2 || !freeStarter(id,e.player))
+        return false;
+    const type_point spot=h.get_location();
+    playerData& p=gpGame->player[e.player];
+    const bool selected=p.currHero==h.id;
+    hero* next=gpGame->GetHero(THeroID(id));
+    if (!retainEquipment(h,*next)) return true;
+    if (gpGame->sSetup.startingHero[e.player]==h.id)
+        gpGame->sSetup.startingHero[e.player]=next->id;
+    h.Deallocate(true,false);
+    // GetHeroId also looks up coordinates outside the map cell.
+    h.mapX=h.mapY=h.mapZ=-1;
+    placeUnownedHero(*next,e.player,spot);
+    if (selected) p.currHero=next->id;
+    return true;
+}
+
+// The strongest hero is last to dress, after the offers from the others.
+static void morning(int owner,const AIPlanResult& cfg)
+{
+    int i;
+    Roster list(owner);
+    list.color=owner;
+    store(AIOutfit,0,0);
+    Outfit outfit(cfg.mana);
+    if (cfg.equipment)
+        for (i=list.count;i>=1;--i) {
+            hero* h=list.at(i);
+            distribute(list,h,outfit);
+            assemble(h,outfit);
+            dress(list,h,outfit);
+        }
+}
+
+// At the end of a turn the owner has already traded and refilled mana.
+static void evening(int owner,const AIPlanResult& cfg)
+{
+    int i;
+    if (cfg.equipment) {
+        store(AIOutfit,0,1);
+        Outfit outfit(cfg.mana);
+        Roster list(owner);
+        for (i=1;i<=list.count;++i) {
+            assemble(list.at(i),outfit);
+            dress(list,list.at(i),outfit);
+        }
+    }
 }
 
 void aiTurn(int owner,bool end)
 {
     AIPlanResult cfg={0};
     if (!plan(owner,cfg)) return;
-    playerData& p=gpGame->player[owner];
-    if (handles(onAITreasury) && (!end || cfg.trade)) {
-        AITreasury e={{0}};
-        e.phase=end;
-        AITreasuryResult r={0};
-        int i;
-        for (i=0;i<7;++i) e.funds[i]=r.funds[i]=p.resources[i];
-        if (emit(e,r))
-            for (i=0;i<7;++i)
-                if (r.funds[i]>=0) p.resources[i]=r.funds[i];
-    }
-    if (!end) {
-        if (cfg.replace) replaceStarting(owner);
-        growNeutrals(owner,cfg.growth);
-    }
-    Roster list;
-    list.rank(owner);
-    if (!end)
-        draft(owner,cfg,list);
-    funnel(owner,list,cfg,end);
-    for (int i=list.count-1;i>=0;--i) {
-        hero* h=list.leaders[i];
-        if (!end && cfg.experience && h->Level<70 && h->experience>0) {
-            double gain=double(h->experience)*cfg.experience/100;
-            h->GiveExperience(int(min(gain,double(INT_MAX-h->experience))),true,false);
-        }
-        if (end && cfg.mana==1 && h->mana<h->GetMaxMana())
-            h->mana=short(min(SHRT_MAX,h->GetMaxMana()));
-        if (cfg.equipment) {
-            if (!end) distributeGear(list,i,false,cfg);
-            outfit(h,end ? 1 : 0,cfg.mana);
-        }
-    }
-    if (end) {
-        store(AILith,owner*2,0);
-        store(AILith,owner*2+1,0);
+    if (end) evening(owner,cfg);
+    else morning(owner,cfg);
+}
+
+// -------------------------------------------- artifacts for the Difficulty Mod
+
+int artifactCopies(const hero* h,int id,bool worn)
+{
+    return copies(h,type_artifact(TArtifact(id)),worn);
+}
+
+void stowWornArtifacts(hero* h,int id,int keep)
+{
+    for (int i=0;i<BAG;i=nextSlot(i)) {
+        const type_artifact item=itemAt(h,i);
+        if (item.type!=id) continue;
+        if (keep>0) --keep;
+        else if (!unequip(h,i,item)) break;
     }
 }
 
-void aiGear(hero* h)
+void preferArtifact(hero* h,int id,int previous)
 {
-    AIPlanResult cfg={0};
-    if (h && plan(h->playerOwner,cfg) && cfg.equipment)
-        outfit(h,2,cfg.mana);
-}
-
-static type_artifact gear(const hero* h,int slot)
-{
-    return slot<kNumArtifactSlots ? h->get_artifact(TArtifactSlot(slot)) :
-                                    h->get_backpack(slot-kNumArtifactSlots);
-}
-
-static void take(hero* h,int slot)
-{
-    if (slot<kNumArtifactSlots) h->remove_artifact(TArtifactSlot(slot));
-    else h->remove_backpack_artifact(short(slot-kNumArtifactSlots));
-}
-
-static int copies(const hero* h,const type_artifact& item,int first,int end)
-{
-    int n=0;
-    for (int i=first;i<end;++i) {
-        type_artifact entry=gear(h,i);
-        if (entry.type==item.type && (entry.type!=eArtifactSpellScroll || entry.spell==item.spell)) ++n;
-    }
-    return n;
-}
-
-static AIItemResult value(const hero* h,const type_artifact& item,int phase,int refill)
-{
-    AIItemResult r={-1};
-    if (unsigned(item.type)>=kNumArtifactTypes || (item.type<7 && item.type!=eArtifactSpellScroll))
-        return r;
-    const TArtifactTraits& t=akArtifactTraits[item.type];
-    AIItem e={h->id,h->hero_class/2,gpGame->get_current_turn(),phase,
-              item.type,item.spell,t.m_cost,t.m_comboType,t.m_targetCombo};
-    e.copies=copies(h,item,0,kNumArtifactSlots+h->get_last_backpack_index()+1);
-    int i;
-    for (i=0;i<kNumSecSkills;++i) e.skills[i]=h->SSLevel[i];
-    for (i=0;i<kNumArtifactSlots;++i) e.worn[i]=h->get_artifact(TArtifactSlot(i)).type;
-    e.mana=h->mana;
-    e.maximum=h->GetMaxMana();
-    e.knows=item.type==eArtifactSpellScroll && unsigned(item.spell)<kNumSpells && h->is_in_spellbook(item.spell);
-    e.armageddon=h->SpellIsAvailable(eSpellFirestorm);
-    e.refill=refill;
-    for (i=0;i<7;++i) {
-        int id=h->heroArmy.armies[i];
-        if (unitAvailable(id) && akCreatureTypeTraits[id].attributes&creatureDragon)
-            e.dragons=1;
-    }
-    emit(e,r);
-    return r;
-}
-
-static int slotFor(hero* h,const type_artifact& item,const AIItemResult& candidate,int phase,int refill)
-{
-    if (!candidate.trade || (candidate.worth<=0 && !candidate.priority) ||
-        copies(h,item,0,kNumArtifactSlots))
-        return -1;
-    int slot=-1;
-    AIItemResult worst=candidate;
-    for (int i=0;i<kNumArtifactSlots;++i) {
-        if (i>=eArtifactSlotWarMachine1 && i<=eArtifactSlotSpellbook) continue;
-        if (!artifactAllowedInSlot(item.type,TArtifactSlot(i))) continue;
-        type_artifact old=gear(h,i);
-        if (old.type==eArtifactNone) {
-            if (h->can_equip_artifact(item.type,TArtifactSlot(i))) return i;
-            continue;
-        }
-        AIItemResult other=value(h,old,phase,refill);
-        if (other.priority>worst.priority || (other.priority==worst.priority && other.worth>=worst.worth))
-            continue;
-        if (!h->canReplaceArtifactInSlot(item.type,i)) continue;
-        worst=other;
-        slot=i;
-    }
-    return slot;
-}
-
-static bool equip(hero* h,int from,int to)
-{
-    const type_artifact old=gear(h,to), item=h->get_backpack(from);
-    h->remove_backpack_artifact(short(from));
-    if (old.type!=eArtifactNone) take(h,to);
-    if (!h->equip_artifact(item,TArtifactSlot(to))) {
-        if (old.type!=eArtifactNone) h->equip_artifact(old,TArtifactSlot(to));
-        h->add_to_backpack(item,-1);
-        return false;
-    }
-    if (old.type!=eArtifactNone) h->add_to_backpack(old,-1);
-    return true;
-}
-
-void rivalEquipment(hero* h,const int* priority)
-{
-    for (int i=h->get_last_backpack_index();i>=0;--i) {
-        type_artifact item=h->get_backpack(i);
-        if (unsigned(item.type)>=kNumArtifactTypes || !priority[item.type] ||
-            copies(h,item,0,kNumArtifactSlots))
-            continue;
-        int lowest=priority[item.type], dest=-1;
-        for (int j=0;j<kNumArtifactSlots;++j) {
-            if (j>=eArtifactSlotWarMachine1 && j<=eArtifactSlotSpellbook)
-                continue;
-            if (!artifactAllowedInSlot(item.type,TArtifactSlot(j)))
-                continue;
-            int id=gear(h,j).type;
-            if (id==eArtifactNone && h->can_equip_artifact(item.type,TArtifactSlot(j))) {
-                dest=j;
-                break;
-            }
-            if (unsigned(id)<kNumArtifactTypes && priority[id] && priority[id]<lowest &&
-                h->canReplaceArtifactInSlot(item.type,j)) {
-                lowest=priority[id];
-                dest=j;
-            }
-        }
-        if (dest>=0)
-            equip(h,i,dest);
+    const type_artifact item=type_artifact(TArtifact(id));
+    for (int i=0;i<BAG;i=nextSlot(i)) {
+        const type_artifact worn=itemAt(h,i);
+        if (worn.type!=previous || !artifactAllowedInSlot(item.type,TArtifactSlot(i))) continue;
+        Offer offer;
+        offer.better = true;
+        offer.swap = false;
+        offer.slot = i;
+        offer.worn = worn;
+        swapItem(h,offer,item);
+        return;
     }
 }
 
-static void sell(hero* h,int slot,int amount)
+void stowArtifact(hero* h,int id)
 {
-    if (!amount || h->playerOwner<0) return;
-    i32& gold=gpGame->player[h->playerOwner].resources[GOLD];
-    if (gold>INT_MAX-amount) return;
-    take(h,slot);
-    gold+=amount;
-}
-
-static void distributeGear(Roster& list,int donor,bool release,const AIPlanResult& cfg)
-{
-    hero* src=list.leaders[donor];
-    for (int i=0;i<donor;++i) {
-        hero* dst=list.leaders[i];
-        for (int slot=kNumArtifactSlots+src->get_last_backpack_index();slot>=0;--slot) {
-            if (dst->get_number_in_backpack(true)>=HERO_BACKPACK_CAPACITY) break;
-            type_artifact item=gear(src,slot);
-            AIItemResult v=value(dst,item,0,cfg.mana);
-            if (!v.trade) continue;
-            int to=slotFor(dst,item,v,0,cfg.mana);
-            bool retain=v.keep && !copies(dst,item,0,kNumArtifactSlots+dst->get_last_backpack_index()+1);
-            if (to>=0 || retain) {
-                if (!dst->add_to_backpack(item,-1)) continue;
-                take(src,slot);
-                if (to>=0) {
-                    int last=dst->get_last_backpack_index();
-                    for (int j=last;j>=0;--j) {
-                        type_artifact here=dst->get_backpack(j);
-                        if (here.type==item.type && here.spell==item.spell) {
-                            equip(dst,j,to);
-                            break;
-                        }
-                    }
-                }
-            } else if (release && i==donor-1)
-                sell(src,slot,v.sale);
-        }
-    }
-}
-
-static void assemble(hero* h)
-{
-    if (!g_combinationArtifacts) return;
-    for (int i=0;i<kNumCombinationArtifacts;++i) {
-        if (i==6 || i==7 || i==10) continue;
-        const TArtifactComboTraits& recipe=g_combinationArtifacts[i];
-        if (unsigned(recipe.m_artifactId)>=kNumArtifactTypes || !recipe.m_components.any() ||
-            akArtifactTraits[recipe.m_artifactId].m_comboType!=i) continue;
-        std::bitset<kNumArtifactTypes> missing=recipe.m_components;
-        bool inBag=false;
-        int j;
-        for (j=0;j<=kNumArtifactSlots+h->get_last_backpack_index();++j) {
-            int id=gear(h,j).type;
-            if (unsigned(id)<kNumArtifactTypes && recipe.m_components[id]) {
-                missing[id]=false;
-                if (j>=kNumArtifactSlots) inBag=true;
-            }
-        }
-        if (missing.any() || (!inBag && h->get_number_in_backpack(true)>=HERO_BACKPACK_CAPACITY))
-            continue;
-        for (j=7;j<kNumArtifactTypes;++j)
-            if (recipe.m_components[j]) h->remove_artifact(TArtifact(j));
-        h->add_to_backpack(type_artifact(recipe.m_artifactId),-1);
-    }
-}
-
-static void outfit(hero* h,int phase,int refill)
-{
-    if (phase!=2) assemble(h);
-    // Free space before bidding for a multi-slot combination. A full
-    // backpack is handled in place by swapping one legal slot at a time.
-    for (int slot=0;slot<kNumArtifactSlots;++slot) {
-        if (slot>=eArtifactSlotWarMachine1 && slot<=eArtifactSlotSpellbook) continue;
-        type_artifact item=gear(h,slot);
-        AIItemResult offer=value(h,item,phase,refill);
-        if (offer.trade && h->add_to_backpack(item,-1)) take(h,slot);
-    }
-    for (int pass=0;pass<2;++pass) {
-        for (int i=h->get_last_backpack_index();i>=0;--i) {
-            type_artifact item=h->get_backpack(i);
-            AIItemResult v=value(h,item,phase,refill);
-            if (!v.trade || (v.priority!=0)!=(pass==0)) continue;
-            int dest=slotFor(h,item,v,phase,refill);
-            if (dest>=0) equip(h,i,dest);
-        }
-    }
-    if (phase==2 || h->playerOwner!=giCurPlayer) return;
-    for (int i=h->get_last_backpack_index();i>=0;--i) {
-        type_artifact item=h->get_backpack(i);
-        AIItemResult v=value(h,item,phase,refill);
-        if (v.trade && v.sale && (!v.keep || copies(h,item,0,kNumArtifactSlots+i)))
-            sell(h,kNumArtifactSlots+i,v.sale);
-    }
+    stow(h,type_artifact(TArtifact(id)));
 }
 
 } // namespace Era

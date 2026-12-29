@@ -1,0 +1,18 @@
+# Both scripted counters spend their retaliation after striking.
+# The recordings include each stack's remaining retaliations.
+map field
+module es_gnoll_marauders
+module es_stunning_boars
+module es_lizard_warriors
+setup erm HE0:C0/1/-1/0 C0/2/-1/0
+
+# The Marauders survive the Boars' hit but have less total HP.
+# Stun zeros the counter before the Marauders spend their retaliation.
+case boars stun the gnolls that struck first
+setup erm HE0:C0/0/140/20
+battle 99 30
+
+# A Marksman's two arrows provoke one answering shot.
+case lizard warriors answer a volley
+setup erm HE0:C0/0/3/40
+battle 101 40

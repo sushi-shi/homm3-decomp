@@ -8,4 +8,9 @@ local function format(template: string, values: {[string]: string | number}): st
     end)
     return result
 end
-return table.freeze({format=format})
+
+-- era_combat.cpp fills the name when it shows the effect.
+local combat: {[string]: string | number} = {
+    mon="@mon@", halfling="@halfling@",
+}
+return table.freeze({format=format, combat=combat})

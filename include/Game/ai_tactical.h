@@ -147,6 +147,7 @@ public:
     i32 get_caliph_value(const army* target) const;
     // choose_creature_spell scores Master Genies and Ogre Magi separately.
     i32 get_ogre_mage_value(const army* target) const;
+    i32 chooseCommanderTarget(const army& actor, i32& bestValue);
 
 protected:
     // Check whether the simulation leaves any living enemy troops.

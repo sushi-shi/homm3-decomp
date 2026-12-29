@@ -2,20 +2,21 @@
 #define HOMM3_ERA_PARTY_H
 
 class hero;
-struct type_point;
 namespace Era {
-bool cardsAtTavern(hero* h);
-void relations(hero* who, bool announce);
-class Cards {
-    hero* m_who;
-    int m_stats[4];
-    int m_mana;
+void relationsMorning(int owner);
+
+// The battlefield borrows a leader. The adventure hero remains in the
+// roster, on the same tile or boat, and owns the army throughout combat.
+class HourglassBattle {
+    hero* m_lord;
+    int m_power, m_growth, m_stat, m_slot;
+    HourglassBattle(const HourglassBattle&);
+    HourglassBattle& operator=(const HourglassBattle&);
 public:
-    Cards();
-    void draw(hero* who, bool announce);
-    void restore();
+    HourglassBattle() : m_lord(0) {}
+    ~HourglassBattle();
+    hero* summon(hero* who, int rival);
+    void settle(hero* who, bool victory, bool escaped);
 };
-hero* asmodeus(hero* who, bool confirm);
-int collect(hero* who, hero* proxy, bool victory, bool announce);
 }
 #endif

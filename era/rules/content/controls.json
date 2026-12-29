@@ -1,0 +1,73 @@
+{
+  "attack_modes": {
+    "description": "On your stack's turn, press 1 for melee, 2 to shoot or 3 for a creature spell. Hold Shift to override a pinned spell. Switching spends no ammunition or spell charges.",
+    "builtin": true
+  },
+  "custom_primary": {
+    "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
+    "builtin": true,
+    "bindings": [{"rule": "training_rates.study", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}]
+  },
+  "disable_necromancy": {
+    "description": "Ctrl-click the Necromancy icon on a hero or meeting screen to suspend or resume raising the dead for that hero.",
+    "builtin": true
+  },
+  "secondary_skills": {
+    "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",
+    "definitions": {"limits": {"skills": 12}}
+  },
+  "ten_skills": {
+    "description": "Allow ten secondary skills and show ten on the hero sheet. Larger skill limits still apply.",
+    "definitions": {"limits": {"skills": 10}}
+  },
+  "secondary_skills_scrolling": {
+    "description": "Use Page Up and Page Down to browse every learned skill on a hero sheet or preview. Only one icon represents joined Warfare skills.",
+    "builtin": true
+  },
+  "hidden_skills": {
+    "description": "Alt-click experience to list extra skills, Shift-click to rotate skill order or Ctrl-click to bring extra skills to the front. Page Up and Page Down browse the full list.",
+    "builtin": true
+  },
+  "quick_savings": {
+    "description": "Save immediately with F5. Press S for a rotating weekday slot. With autosave enabled, ending your turn keeps a separate weekday history. Players and campaigns have separate slots.",
+    "builtin": true
+  },
+  "random_wallpaper": {
+    "description": "Vary the menu, scenario and loading artwork and display the ERA logo where available. This uses a separate cosmetic random sequence.",
+    "media": "wog",
+    "builtin": true
+  },
+  "movement_bar": {
+    "description": "Right-click a hero's movement bar to check remaining movement and whether the hero has visited the Stables this week.",
+    "builtin": true
+  },
+  "mana_bar": {
+    "description": "Right-click a hero's mana bar to check remaining spell points and whether the hero has used a Magic Well today.",
+    "builtin": true
+  },
+  "list_reordering": {
+    "description": "Shift-click a hero or town in the adventure map list to put it first. Alt-click to exchange it with the first entry. The display order belongs to each player.",
+    "builtin": true
+  },
+  "message_settings": {
+    "description": "In System Options choose which optional reports and Quick Combat prompts to mute for your player. Required decisions remain available.",
+    "builtin": true
+  },
+  "rename_hero": {
+    "description": "Click the name on your hero's sheet to rename that hero. Progress and quests stay with the hero.",
+    "builtin": true
+  },
+  "rename_town": {"description": "Click your town's name in the town screen to rename it.", "builtin": true},
+  "signs": {
+    "description": "Write a new message when visiting a sign. Right-click a sign your player has read to see its current text again.",
+    "builtin": true
+  },
+  "skill_text": {
+    "description": "Include the active skill rates, extra abilities and artifact effects in their descriptions.",
+    "builtin": true
+  },
+  "compact_skill_text": {
+    "description": "Use short summaries of all secondary skills with active rates and bonuses. Advanced Classes and Warfare keep their own descriptions.",
+    "builtin": true
+  }
+}

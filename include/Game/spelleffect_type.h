@@ -88,7 +88,13 @@ enum TSpellEffectID {
     // The effect name comes from row 81, paired with c0acid.def.
     eSpellEffectAcidBreath = 81,
     eSpellEffectPoof = 82,
-    kNumSpellEffects = 83,
+    // The four WoG pictures: the ghost, a commander's block and the blocks of
+    // veteran stacks. Only the ERA rules show them.
+    eSpellEffectGhost = 83,
+    eSpellEffectOfficerBlock = 84,
+    eSpellEffectBlock = 85,
+    eSpellEffectPartialBlock = 86,
+    kNumSpellEffects = 87,
 };
 
 #endif

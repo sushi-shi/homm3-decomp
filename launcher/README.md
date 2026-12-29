@@ -5,33 +5,6 @@ For an extracted release, see [Playing the game](PLAYING.md). The launcher
 needs the [game build](../README.md#build) and the [Luau runtime and script
 pack](../era/README.md#build-from-the-repository-root) from this branch.
 
-## Screenshots
-
-![ERA home screen with the Play button, profile information and 27 active scripts](screenshots/launcher.png)
-
-| Choose a preset | Adjust scripts and load order |
-| --- | --- |
-| ![Vanilla, ERA, WoG and Advanced Classes presets with separate saved profiles](screenshots/presets.png) | ![Advanced Classes load order and individual options for the seven enabled scripts](screenshots/scripts.png) |
-
-| Class points on the hero screen (W) | Commander training (E) |
-| --- | --- |
-| ![Dessa’s Warrior, Mage and Adventurer points and the four mastery thresholds](screenshots/class-points.png) | ![Ogre Leader commander statistics and choices for mastery, equipment and the obelisk riddle](screenshots/commander.png) |
-
-| Market of Time in town | Creature information on right-click |
-| --- | --- |
-| ![The Market of Time offers a one-in-three chance to remove Basic Leadership for 1,000 gold](screenshots/time-market.png) | ![Right-clicking a neutral stack on the adventure map shows a horde of Dracoliches](screenshots/creature.png) |
-
-| TrainerX roster (Alt+F2) | Rename a town in WoG |
-| --- | --- |
-| ![Eight TrainerX choices for Vey including equipment, commander and town selection](screenshots/trainer.png) | ![The WoG rename field shows Bergen as the new name for Oslo](screenshots/rename-town.png) |
-
-The WoG test places Dracoliches near the starting town to make the right-click check repeatable.
-
-The launcher uses the optional [Heroes Launcher theme](https://github.com/HeroesLauncher/heroeslauncher/releases/tag/1.0.5)
-([© 2024 HeroesLauncher](https://github.com/HeroesLauncher/heroeslauncher/blob/63f4134d90a0b751a2fd16bf1ede383f501ac0fc/LICENSE))
-and [ERA resources](../era/README.md#install-the-era-resources-with-nix).
-The preset cards and script editor are specific to this launcher.
-
 ## Build and run
 
 Use Rust 1.89 or newer and run these commands from the repository root.
@@ -69,6 +42,9 @@ paths, enter a location manually, or choose another Wine executable.
   launch](PLAYING.md#linux-display). The desktop uses
   `wine explorer /desktop=H3ERA,800x600` and the mapped Windows executable
   path. Direct launch passes one absolute Unix path to Wine or your wrapper.
+- **Wide panels (1280 × 720)** passes `H3ERA_WIDE_BATTLES=1` to an ERA game
+  and enlarges the Wine desktop if selected. Classic and Vanilla clear
+  that variable for the game and use the original desktop size.
 - **Apply changes** saves the settings. With just the pack you can already
   inspect and edit profiles. The game requires the complete installation.
 
@@ -87,9 +63,9 @@ Use these locations in order of precedence.
 2. The `theme` folder under profile storage.
 3. The `theme` folder inside the resources directory described above.
 
-Use the prefix `era`, `vanilla`, `wog` or `advanced` for the corresponding
-preset. WoG and Advanced Classes use the ERA background when their own
-background is missing, while retaining their own labels and emblems.
+Use the prefix `era`, `vanilla`, `wog`, `advanced` or `released` for the
+corresponding preset. The presets of the mods use the ERA background when
+their own background is missing, while retaining their own labels and emblems.
 The built-in art and fonts fill any other gaps. For example, an ERA theme
 can provide the following files.
 
@@ -108,79 +84,17 @@ on each side and 24 MiB on disk. Font files may be up to 4 MiB each.
 
 ## Choose rules
 
-**Home** shows the current profile. Use **Menu** to switch profiles or
-open the preset gallery with the grid button or **Profiles**. **Saves**
-opens the current save folder details. Use the arrow or Alt+I to show or
-hide the information panel. It lists the script load order and game file checks and lets you
-copy the save path. The gear next to **Play** opens **Installation**.
+Start with [the preset descriptions and controls](PLAYING.md#choose-a-profile).
+The launcher reads byte-counted records and feature descriptions from
+`era.pack`. There is no separate list of enabled features to maintain in
+Rust. Rules may require expansion media or exclude one another. The
+launcher reports those constraints before starting the game. The compiled
+runtime validates the selected combination on load.
 
-Select a preset to start a new profile or return to an existing one
-with those rules. Vanilla runs without scripts. WoG and ERA select groups
-of compatible scripts. Advanced Classes appears as available when the
-installed pack includes `advanced_classes`. **Duplicate** copies script
-settings into a separate profile with fresh saves. Edits save immediately.
-
-Open **Mod Manager** or **Scripts** and use Ctrl+F to search names, IDs,
-descriptions and settings. Search for a Luau filename or an original ERM
-filename associated with that module in the [port inventory](../era/ports.tsv).
-Hover over the script ID to see the filenames.
-Select a row to see its settings. Scroll the right pane for longer lists
-such as [Map rules](PLAYING.md#map-rules). Enabling a script adds its
-dependencies first. Removing a dependency asks you to review all affected
-scripts. Choose a group and clear the search to enable or disable the
-whole group. The preview lists skipped conflicts and missing archives.
-Current selections take priority, followed by scripts in pack order.
-**Enabled** shows the actual load order. Move a script with **Earlier**
-or **Later**. Dependencies stay ahead of the scripts that need them.
-
-**Play** writes the ordered configuration in the profile directory,
-sets `H3ERA_PROFILE` for the child process and starts the game in the
-installation directory. The active profile's saves, log and generated maps
-stay together. Renaming a profile preserves this directory. Keep the same
-script settings and archives when continuing an existing game.
-[Profile storage](PLAYING.md#profiles-and-saves) lists the platform paths.
-
-### Game Enhancement Mod
-
-Select **Game Enhancement Mod** in **Scripts**. Open **Enhancement settings**
-to choose defaults and enable the scripts that use them. Press the tilde
-key (~) on the adventure map to change these settings for the current
-save. If you disable **Enhancement settings**, the individual scripts
-run with all nine switches on.
-
-**Town commands** opens with the tilde key in town or a right-click on the
-town name. Its commands depend on enabled scripts. **Spell research** adds
-a list of eligible spells. **Map, town and battle shortcuts** adds a command
-to upgrade all troops. With **Advanced Classes**, visiting heroes can also
-reach the Blacksmith, Enchantment and Time Market commands.
-
-**Mana Vortex and hero sprites** lets you decide when to use a Dungeon's
-Mana Vortex. For the alternate battle sprites, add `gem_hota.pac` in
-`Data` or `Mods/Game Enhancement Mod/Data` or use the shared resources
-folder described above. The Mana Vortex works without the archive.
-
-### Difficulty Mod
-
-Search for **Difficulty Mod** in **Scripts** to set these rules independently.
-
-- **AI** defaults to Normal. Computer heroes recover some losses and
-  equip artifacts. Pick a day from 1 to 511 for their first payday and
-  another to raise the AI one level. A payday of 0 starts payments on day
-  one. Set the day for the level increase to 0 to skip it.
-- **Guards** controls neutral growth, starting stacks, combat effects and
-  battle rewards. The growth cap starts at stage 2. Battle experience
-  starts at 100% and can range from 10% to 200% in steps of 10%. Select
-  **Apply the battle experience percentage to AI heroes** to give
-  computer heroes the same rate. Random abilities need **Stack experience**.
-  Neutral Commanders use the WoG archive, `hmm35wog.pac`.
-- **Neutrals** sets the strength used for extra starting armies, town
-  recruits and extra guards in creature banks. Its starting stat bonus
-  can also apply to AI forces. This module replaces WoG neutral rules.
-
-To override the profile for a single map, right-click **System Options**
-on the adventure map. You can apply changes once per game day. Starting
-armies only change at map creation. See the [Difficulty Mod notes](../era/README.md#difficulty-mod)
-for the rules supported by the game.
+Use a separate `H3ERA_HOME` for this build. Vanilla omits `era.cfg`.
+Each other profile stores its selection in that file. Keep the matching
+build and pack for saved games. The launcher can also inspect archived
+V1 packs for comparisons. The runtime shipped here reads V2 packs.
 
 ## Verify and package
 
@@ -194,10 +108,12 @@ The tests drive egui with mouse and keyboard events in temporary installations.
 They check settings, dependencies and menu layout, including checkbox spacing
 at 830×560, 1024×640 and 1280×800.
 After the [integration build](../era/README.md#verification-without-the-game-ui),
-run `cargo test --locked -- --include-ignored` on Linux. It checks generated
-profiles with the native `EraSpec` host and exercises the game profile loader
-through `EraIntegration.exe --check-profile --check-media` under Wine
-with synthetic Complete archives and expanded WoG creature portraits.
+run `cargo test --locked -- --include-ignored` on Linux. For the extra
+archive author test also build `EraSpec` in `build/runtime` and put
+`luau-analyze` on PATH. The tests read the installed pack, validate
+individual selections and presets with `EraLink`, and exercise
+`EraIntegration.exe --check-profile --check-media` under Wine with
+synthetic Complete archives and expanded creature portraits.
 
 To assemble a local ZIP, build the release launcher for the selected
 platform and run the matching command from the repository root. Packaging

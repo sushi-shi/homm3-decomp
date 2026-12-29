@@ -1,0 +1,41 @@
+# WoG 174 asks for the building at the tier of the *foreign* stack.
+# A Castle with a Guardhouse upgrade can turn ten Centaurs into Captains.
+# Hover a different slot before returning to the selection, otherwise
+# townManager keeps the SELECT command for the unchanged mouse position.
+map field
+module wog_universal_upgrades
+pictures windows
+setup erm OW:R0/6/200
+setup erm CA12/12/0:B6/0 B6/5 B6/7 B6/30
+setup erm CA12/12/0:M2/0/14/10 M2/1/2/5
+
+case no upgrade before the Halberdiers
+inown 30722
+townscreen 0 115+hover 115 116+hover 115+hover 115
+expect town.0.army.0 14 x 10
+expect player.0.gold 200
+
+# The portrait opens, but 199 gold should leave the upgrade button dim.
+case one gold short
+setup erm CA12/12/0:B6/37
+setup erm OW:R0/6/199
+inown 30722
+townscreen 0 115+hover 115 116+hover 115+hover 115
+expect town.0.army.0 14 x 10
+expect player.0.gold 199
+
+case declining keeps the Centaurs
+setup erm CA12/12/0:B6/37
+answer no
+inown 300 30722
+townscreen 0 115+hover 115 116+hover 115+hover 115
+expect town.0.army.0 14 x 10
+expect player.0.gold 200
+
+case a foreign Guardhouse upgrade for the exact price
+setup erm CA12/12/0:B6/37
+answer yes
+inown 300
+townscreen 0 115+hover 115 116+hover 115+hover 115
+expect town.0.army.0 15 x 10
+expect player.0.gold 0

@@ -17,13 +17,19 @@
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
+#include "era_visits.h"
 #include "era_skills.h"
 #include "era_ranks.h"
 #include "era_sites.h"
+#include "era_cells.h"
 #include "era_night.h"
+#include "era_options.h"
+#include "advmgr.h"
+#include "sskilltraits.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "spelldefs.h"
+#include "era_changes.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -33,194 +39,219 @@
 
 namespace Era {
 
-void seedChest(NewmapCell* cell, const type_point& point)
+// Both kinds use nine saved values per square. A trapped chest keeps
+// its exact artifact IDs. A deed stores a mine ID, never a search offset.
+enum { ChestNumbers = 10, ChestRolls = 9, ChestItem = 6 };
+
+static void seedChest(ChestFill& e, const type_point& point, const std::vector<int>& mines)
 {
-    int key = tile(point);
-    Coffers e = {cell->objectIndex ? cell->objectIndex : read(Coffer,key)};
-    CoffersResult r = {0};
-    if (!emit(e,r) || !((e.subtype == 1 && r.traps) || (e.subtype == 5 && r.scrolls)))
+    ChestFillResult r = {{0}};
+    if (!emit(e,r))
         return;
-    store(Coffer,key,e.subtype);
-    for (int i = 0; i < 5; ++i) {
-        unsigned a = roll16();
-        unsigned b = roll16();
-        store(CofferSeed,key*8+i,(int)(a | (b << 16)));
+    if (r.artifacts) {
+        r.rolls[ChestItem] = siteArtifact(ArtifactClassTreasure);
+        r.rolls[ChestItem+1] = siteArtifact(ArtifactClassMinor);
     }
-    if (e.subtype == 1 && !(point.x%4) && !(point.y%4)) {
-        store(CofferSeed,key*8+5,1+randomArtifact(ArtifactClassMinor,false));
-        store(CofferSeed,key*8+6,1+randomArtifact(ArtifactClassMajor,false));
-    }
+    if (e.subtype == 5 && r.rolls[7] > 0)
+        r.rolls[7] = unsigned(r.rolls[7]) <= mines.size() ? mines[r.rolls[7]-1]+1 : 0;
+    for (int i = 0; i < ChestRolls; ++i)
+        store(CofferSeed,tile(point)*ChestNumbers+i,r.rolls[i]);
 }
 
-// Scan in the map's object order, wrapping once. A lighthouse is in the
-// mine pool, but a deed always grants a producing mine.
-static int findMine(int owner, int roll)
+static void listMines(std::vector<int>& mines)
 {
-    int total = 0, unowned = 0;
+    type_point at(-1, 0, 0);
+    for (int id = nextMine(at); id >= 0; id = nextMine(at))
+        mines.push_back(id);
+}
+
+static bool enabled(int subtype)
+{
+    Coffers e = {subtype};
+    CoffersResult r = {0};
+    return handles(onCoffers) && emit(e,r) && (subtype == 1 ? r.traps : subtype == 5 && r.scrolls);
+}
+
+// Give every New Chest on the map its contents, the last one first.
+void seedChests()
+{
+    if (!handles(onChestFill))
+        return;
     std::vector<int> mines;
-    int i;
-    for (i = 0; i < gpGame->minePool.size(); ++i) {
-        mine& m = gpGame->minePool[i];
-        if (m.type < 0 || m.type >= NUM_RESOURCES)
+    std::vector<int> candidates;
+    listMines(candidates);
+    for (unsigned i=0; i<candidates.size(); ++i) {
+        const mine& site = gpGame->minePool[candidates[i]];
+        if (site.playerOwner == -1 && unsigned(site.type) < NUM_RESOURCES && !site.m_guards.HasCreatures())
+            mines.push_back(candidates[i]);
+    }
+    ChestFill e = {0, int(mines.size())};
+    for (int id = 0; id < kNumSpells; ++id)
+        if (!gpGame->m_spellDisabledInfo[id] && !optionBan(id))
+            e.level[id] = akSpellTraits[id].m_level;
+    for (e.subtype = 1; e.subtype <= 5; e.subtype += 4) {
+        if (!enabled(e.subtype))
             continue;
-        mines.push_back(i);
-        ++total;
-        if (m.playerOwner != owner)
-            ++unowned;
+        for (int z = gpGame->GetNumMapLevels(); z-- > 0;)
+            for (int y = MAP_HEIGHT; y-- > 0;)
+                for (int x = MAP_WIDTH; x-- > 0;) {
+                    const NewmapCell* c = gpGame->worldMap.cell(x, y, z);
+                    if (c->objectIndex == e.subtype && canUncover(c) &&
+                        c->get_map_object() == TREASURE_CHEST && c->cell_is_trigger())
+                        seedChest(e, type_point(x, y, z), mines);
+                }
     }
-    if (unowned < 2)
+}
+
+// A deed can claim only its original mine. If that mine has changed
+// hands or would complete the flag-all-mines objective, use the fallback.
+static int findMine(int owner, int token)
+{
+    if (token <= 0 || unsigned(token-1) >= gpGame->minePool.size())
         return -1;
-    for (i = 0; i < total; ++i) {
-        int id = mines[(i + roll)%total];
-        mine& m = gpGame->minePool[id];
-        if (m.playerOwner == -1 && !m.m_guards.HasCreatures())
-            return id;
+    const int id = token-1;
+    const mine& subject = gpGame->minePool[id];
+    if (subject.playerOwner != -1 || unsigned(subject.type) >= NUM_RESOURCES ||
+        subject.m_guards.HasCreatures())
+        return -1;
+    std::vector<int> mines;
+    listMines(mines);
+    int others = 0;
+    bool found = false;
+    for (unsigned i=0; i<mines.size(); ++i) {
+        if (mines[i] == id)
+            found = true;
+        if (gpGame->minePool[mines[i]].playerOwner != owner)
+            ++others;
     }
-    return -1;
+    return found && others >= 2 ? id : -1;
 }
 
-static int scrollAt(int level, int roll)
+static bool scrollAvailable(int spell)
 {
-    int pool[kNumSpells], count = 0;
-    for (int i = 0; i < kNumSpells; ++i)
-        if (!gpGame->m_spellDisabledInfo[i] && akSpellTraits[i].m_level == level)
-            pool[count++] = i;
-    return count ? pool[roll%count] : eSpellMagicBolt;
+    return unsigned(spell) < kNumSpells && spell != eSpellTitansLightningBolt &&
+           !gpGame->m_spellDisabledInfo[spell] && !optionBan(spell);
 }
 
-static bool grant(hero* who, const Chest& e, const ChestResult& r, int selection)
+void describeCache(AdventureCache& e, const hero& who, const NewmapCell& cell, const type_point& point)
 {
-    const ChestReward& item = r.rewards[selection];
-    int id = item.id, amount = item.amount;
-    i32* resources = gpGame->player[who->playerOwner].resources;
-    int gold = r.gold;
-    switch (item.kind) {
-    case 1:
-        gold += amount;
-        break;
-    case 2:
-        if (unsigned(id) >= 7 || e.upgrades[id] != amount || !unitAvailable(amount))
-            return false;
-        syncRanks(who->heroArmy);
-        who->heroArmy.armies[id] = TCreatureType(amount);
-        syncRanks(who->heroArmy);
-        break;
-    case 3:
-        if (unsigned(id) >= GOLD)
-            return false;
-        if (resources[id] <= INT_MAX-amount)
-            resources[id] += amount;
-        break;
-    case 4:
-        if (unsigned(id) >= 4 || amount > 2)
-            return false;
-        if (who->GetPrimarySkill(id) <= 99-amount)
-            who->AdjustPrimarySkill(id,amount);
-        break;
-    case 5: {
-        if (e.items[0] < 0 || e.items[1] < 0 || who->get_number_in_backpack(true) > HERO_BACKPACK_CAPACITY-2)
-            return false;
-        for (int i = 0; i < 2; ++i)
-            who->GiveArtifact(TArtifact(e.items[i]),false,false);
-        break;
-    }
-    case 6:
-        if (unsigned(id) >= kNumSecSkills || amount > 3 || amount != e.mastery[id]+1 || !e.mastery[id])
-            return false;
-        who->SetSS(id,amount);
-        break;
-    case 7:
-        if (e.mine < 0 || id != e.mine)
-            return false;
-        gpGame->ClaimMine(id,who->playerOwner,const_normal_action);
-        break;
-    case 8:
-        if (unsigned(id) >= kNumSpells ||
-            !who->GiveArtifact(type_artifact(SpellID(id)),false,false))
-            return false;
-        break;
-    case 9:
-        who->mana = short(who->mana > SHRT_MAX-amount ? SHRT_MAX : who->mana+amount);
-        break;
-    case 10:
-        who->GiveExperience(amount,true,e.human != 0);
-        break;
-    default:
-        return false;
-    }
-    if (resources[GOLD] <= INT_MAX-gold)
-        resources[GOLD] += gold;
-    if (r.curses)
-        store(ChestHex,who->id,read(ChestHex,who->id) | r.curses);
-    return true;
-}
-
-bool openChest(hero* who, NewmapCell* cell, const type_point& point, bool human)
-{
-    if (!who || unsigned(who->playerOwner) >= kNumPlayers)
-        return false;
-    int key = tile(point);
-    int kind = read(Coffer,key);
-    int stone = kind ? kind : cell->objectIndex;
-    if (stone >= 7 && stone <= 10) {
-        store(Coffer,key,0);
-        return commanderVisit(who,PowerStone,NULL,stone,human);
-    }
-    if (!handles(onChest))
-        return false;
-    if (!kind && (cell->objectIndex == 1 || cell->objectIndex == 5)) {
-        seedChest(cell,point);
-        kind = read(Coffer,key);
-    }
-    if (kind != 1 && kind != 5)
-        return false;
-    Chest e = {kind, point.x, point.y, human, who->Level, read(HermitWealth,who->id) >= 3};
-    e.warfare = warfareIcon(who);
+    e.wealthy = read(HermitWealth,who.id) >= 3;
+    e.available = HERO_BACKPACK_CAPACITY - who.get_number_in_backpack(true);
+    e.warfare = warfareIcon(&who);
+    const int key = tile(point)*ChestNumbers;
     int i;
-    for (i = 0; i < kNumSecSkills; ++i)
-        e.mastery[i] = who->SSLevel[i];
-    for (i = 0; i < 5; ++i) {
-        unsigned bits = read(CofferSeed,key*8+i);
-        e.roll[i*2] = bits & 65535;
-        e.roll[i*2+1] = bits >> 16;
+    for (i = 0; i < ChestRolls; ++i)
+        e.rolls[i] = read(CofferSeed,key+i);
+    for (i = 0; i < kNumSecSkills; ++i) {
+        e.mastery[i] = who.SSLevel[i];
+        strncpy(e.skillNames[i],akSSkillTraits[i].m_name,sizeof(e.skillNames[i])-1);
     }
     for (i = 0; i < 7; ++i) {
-        readCompany(e.troops[i],who,i);
-        int next = e.upgrades[i] = hillFort(e.troops[i].unit);
-        if (unitAvailable(next))
-            e.prices[i] = akCreatureTypeTraits[next].cost[GOLD];
-    }
-    for (i = 0; i < 2; ++i) {
-        int artifact = read(CofferSeed,key*8+5+i)-1;
-        e.items[i] = unsigned(artifact) < kNumArtifacts ? artifact : -1;
+        e.upgrades[i] = -1;
+        const TCreatureType unit = who.heroArmy.armies[i];
+        if (!unitAvailable(unit) || who.heroArmy.numTroops[i] <= 0)
+            continue;
+        const int next = gpGame->get_upgraded_creature_type(unit);
+        if (unitAvailable(next)) {
+            e.upgrades[i] = next;
+            e.prices[i] = akCreatureTypeTraits[next].cost[GOLD] - akCreatureTypeTraits[unit].cost[GOLD];
+        }
     }
     e.mine = -1;
-    if (kind == 5) {
-        for (i = 0; i < 5; ++i)
-            e.spells[i] = scrollAt(i+1,e.roll[i+3]);
-        e.mine = findMine(who->playerOwner,e.roll[8]);
+    if (cell.objectIndex != 5)
+        return;
+    for (i = 0; i < 5; ++i)
+        if (scrollAvailable(e.rolls[2+i]))
+            strncpy(e.spellNames[i],akSpellTraits[e.rolls[2+i]].m_name,sizeof(e.spellNames[i])-1);
+    if (e.rolls[0] == 1)
+        e.mine = findMine(who.playerOwner,e.rolls[7]);
+    if (e.mine >= 0) {
+        const mine& site = gpGame->minePool[e.mine];
+        e.mineKind = site.type;
+        e.mineIncome = unsigned(site.type) < NUM_RESOURCES ? gMineCharacteristics[site.type] : 0;
+        strncpy(e.mineName,gMineDescriptions[site.type],sizeof(e.mineName)-1);
     }
-    ChestResult r = {{{0}}};
-    if (!emit(e,r) || !r.rewards[0].kind)
-        return false;
-    int selection = r.defaultChoice;
-    if (human && r.rewards[1].kind) {
-        const char* labels[] = {r.rewards[0].label,r.rewards[1].label};
-        selection = choose(r.prompt,labels,2);
-        if (selection < 0)
-            selection = 0;
-    }
-    bool given = grant(who,e,r,selection);
-    if (!given && r.rewards[1].kind)
-        given = grant(who,e,r,1-selection);
-    if (given && human && !r.rewards[1].kind)
-        NormalDialog(r.prompt,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    store(Coffer,key,0);
-    for (i = 0; i < 7; ++i)
-        store(CofferSeed,key*8+i,0);
-    return given;
 }
 
+bool checkCache(const AdventureCache& e, const Adventure& site, const AdventureChange& change,
+                const hero& who, int& rows)
+{
+    if (site.object != TREASURE_CHEST || (site.subtype != 1 && site.subtype != 5) || e.rolls[0] <= 0 ||
+        e.wealthy != (read(HermitWealth,who.id) >= 3))
+        return false;
+    const int key = tile(type_point(site.x,site.y,site.z))*ChestNumbers;
+    for (int i = 0; i < ChestRolls; ++i) {
+        if (e.rolls[i] != read(CofferSeed,key+i))
+            return false;
+        if (e.rolls[i])
+            --rows;
+    }
+    if (change.curses && !read(ChestHex,who.id))
+        ++rows;
+    const int id = change.prizeId;
+    const int freeSlots = HERO_BACKPACK_CAPACITY - who.get_number_in_backpack(true);
+    switch (change.prize) {
+    case CacheNone:
+        return true;
+    case CacheUpgrade:
+        return unsigned(id) < 7 && change.army[id].kind == VisitUnitUnchanged && site.army[id].count > 0 &&
+            who.heroArmy.armies[id] == site.army[id].unit && who.heroArmy.numTroops[id] == site.army[id].count &&
+            unitAvailable(e.upgrades[id]) && gpGame->get_upgraded_creature_type(who.heroArmy.armies[id]) == e.upgrades[id];
+    case CacheArtifacts:
+        return site.subtype == 1 && freeSlots >= 2 && e.available >= 2 &&
+            unsigned(e.rolls[ChestItem]) < kNumArtifactTypes && unsigned(e.rolls[ChestItem+1]) < kNumArtifactTypes;
+    case CacheSkill:
+        return unsigned(id) < kNumSecSkills && e.mastery[id] > 0 && e.mastery[id] < eMasteryExpert &&
+               who.SSLevel[id] == e.mastery[id];
+    case CacheMine:
+        return id >= 0 && id == e.mine && id == findMine(who.playerOwner,e.rolls[7]);
+    case CacheScroll:
+        if (site.subtype == 5 && scrollAvailable(id) && freeSlots > 0 && e.available > 0)
+            for (int spell = 2; spell <= 6; ++spell)
+                if (e.rolls[spell] == id)
+                    return true;
+        break;
+    }
+    return false;
+}
+
+void consumeCache(const type_point& p, int id, int curses)
+{
+    const int key = tile(p)*ChestNumbers;
+    for (int i = 0; i < ChestRolls; ++i)
+        store(CofferSeed,key+i,0);
+    if (curses)
+        store(ChestHex,id,read(ChestHex,id) | curses);
+}
+
+void givePrize(hero& who, const AdventureCache& e, const AdventureChange& change)
+{
+    const int id = change.prizeId;
+    switch (change.prize) {
+    case CacheUpgrade:
+        syncRanks(who.heroArmy);
+        who.heroArmy.armies[id] = TCreatureType(e.upgrades[id]);
+        syncRanks(who.heroArmy);
+        break;
+    case CacheArtifacts: {
+        for (int i = 0; i < 2; ++i)
+            who.GiveArtifact(TArtifact(e.rolls[ChestItem+i]),false,false);
+        break;
+    }
+    case CacheSkill:
+        who.SetSS(id,e.mastery[id] + 1);
+        break;
+    case CacheMine:
+        gpGame->ClaimMine(id,who.playerOwner,const_normal_action);
+        break;
+    case CacheScroll:
+        who.GiveArtifact(type_artifact(SpellID(id)),false,false);
+        break;
+    }
+}
+
+// Setup runs once per attempt. BattlePreparation releases both heroes' masks
+// only after the players accept a battle result.
 void applyChestCurses(combatManager& battle)
 {
     if (!handles(onChestCurse))
@@ -239,7 +270,9 @@ void applyChestCurses(combatManager& battle)
                 continue;
             for (int slot = 0; slot < battle.numArmies[side]; ++slot) {
                 army& team = battle.Armies[side][slot];
-                if (team.numTroops > 0 && unitAvailable(team.armyType))
+                // Machines and towers do not breathe.
+                if (team.numTroops > 0 && unitAvailable(team.armyType) &&
+                    (team.armyType < 145 || team.armyType > 149))
                     team.SetSpellInfluence(spell,r.duration,TSkillMastery(1),NULL);
             }
         }

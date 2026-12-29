@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_ranks.h"
 #include "era_balance.h"
 #include "era_shop.h"
 #include "text.h"
@@ -26,6 +27,7 @@
 #include "viewarmywindow.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "era_repairs.h"
 
 static THillFortWindow* g_hillFortView;
 
@@ -214,6 +216,8 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     i32 i;
     hero* currHero = gpGame->GetCurrHero();
 
+    i32 targets[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    const i32 percent = m_visit ? m_visit->quote(currHero, true, targets) : 100;
     bool upgrade_all_valid = false;
     bool all_upgraded = true;
     ZeroMemory(totalCost, sizeof totalCost);
@@ -226,11 +230,12 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-        i32 percent = 100;
-        s.m_upgrade = TCreatureType(m_visit ? m_visit->target(currHero, s.m_type, true, percent)
-                                           : Era::hillFort(s.m_type));
-        s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
-        sprintf(s.m_countText, "%d", s.m_count);
+        s.m_upgrade = TCreatureType(m_visit ? targets[i] : Era::hillFort(s.m_type));
+        // ERA charges by the level of the upgraded creature.
+        const TCreatureType priced = Era::plugins() && !m_visit && s.m_upgrade != eCreatureNone
+            ? s.m_upgrade : s.m_type;
+        s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[priced].level;
+        Era::countText(s.m_countText, s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
         if (s.m_upgrade != eCreatureNone) {
@@ -422,6 +427,7 @@ void THillFortWindow::UpgradeSlot(i32 which, bool show_message)
             && slot[which].m_upgrade != eCreatureNone) {
             TCreatureType upgraded =
                 slot[which].m_upgrade;
+            Era::upgradeRank(gpGame->GetCurrHero()->heroArmy, which, upgraded);
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
             for (i32 i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];

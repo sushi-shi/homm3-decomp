@@ -1,0 +1,23 @@
+# AC 11979 and 12322. An Ancient Commander with over a hundred kills
+# gets four health percentage points for defeating the enemy stack.
+# He starts with 40 HP and gets 41 on replay. Auto Combat also clears
+# his three casts when good morale gives him the very next turn.
+map field
+launcher AdvancedClasses
+pictures windows
+setup erm HE0:F5/5/1/1
+setup erm CO0:T0
+setup erm CO0:X0/100000
+setup erm CO0:S4/3
+setup erm HE0:C0/0/139/1 C0/1/-1/0 C0/2/-1/0
+setup erm FU(ACM_SetCommanderClass):P0/29
+setup erm SN:W^Commander_Kill_Counter_0^/101
+
+case Ancient Commander health on a replay
+port state CareerState 33 29
+port state CareerState 34 101
+# S1R7 adds this roll to one. Four selects Health.
+roll advanced classes skills.erm:11979 3
+inown key:Esc
+inown 30722
+battle 0 5

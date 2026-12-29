@@ -17,8 +17,18 @@
 #include "era_creatures.h"
 #include "advmgr.h"
 #include "era_training.h"
+#include "era_classes.h"
+#include "era_career.h"
+#include "era_skills.h"
 #include "era_balance.h"
 #include "era_ranks.h"
+#include "era_dialog.h"
+#include "era_landmarks.h"
+#include "era_repairs.h"
+#include "cmbtmgr.h"
+#include "army.h"
+#include "combatwindow.h"
+#include "soundmgr.h"
 #include "spelldefs.h"
 #include "bridge.h"
 #include "state.h"
@@ -29,140 +39,148 @@
 
 namespace Era {
 
-void teachSpell(hero* who, bool weekly, bool notify)
+// The menu uses the spells the hero can still learn on this particular map.
+static int available(const hero* who,int spell)
 {
-    if (!handles(onLesson) || !who || who->playerOwner<0 ||
-        !who->SSLevel[weekly ? eSecSkillMagicScholar : eSecSkillEagleEye] ||
-        !who->IsWieldingArtifact(eArtifactSpellbook))
-        return;
-    Lesson e={weekly,who->SSLevel[eSecSkillEagleEye],who->SSLevel[eSecSkillWisdom],
-              who->SSLevel[eSecSkillMagicScholar],true,who->numSSs<maxSkills()};
-    for (int spell=0; spell<kNumSpells; ++spell)
-        if (!gpGame->m_spellDisabledInfo[spell] && !who->is_in_spellbook(SpellID(spell)))
-            e.level[spell]=akSpellTraits[spell].m_level;
-    for (int i=0; i<3; ++i)
-        e.draw[i]=roll16();
-    LessonResult r={-1,-1};
-    if (!emit(e,r))
-        return;
-    if (r.retire && !weekly && !handles(onCounterSpell)) {
-        who->SetSS(eSecSkillEagleEye,0);
-        if (notify)
-            NormalDialog("All eligible spells are known. Eagle Eye frees a skill slot.",
-                         NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-        return;
-    }
-    if (r.first<0 || r.second<0 || !e.level[r.first] || !e.level[r.second])
-        return;
-    int id=r.second;
-    if (notify && r.first!=r.second) {
-        const char* names[]={akSpellTraits[r.first].m_name,akSpellTraits[r.second].m_name};
-        id=choose("Eagle Eye: learn a spell",names,2)==0 ? r.first : r.second;
-    } else if (notify) {
-        NormalDialog(weekly ? "Your Scholar researched a spell." : "Eagle Eye revealed a spell.",
-                     NORMAL_DIALOG_DEFAULT,-1,-1,RES_SPELL,id,-1,0,-1,0,-1,0);
-    }
-    who->AddSpell(id);
+    return gpGame->m_spellDisabledInfo[spell] || who->is_in_spellbook(SpellID(spell))
+        ? -1 : akSpellTraits[spell].m_level;
 }
 
-void trainHero(hero* who,bool notify)
+void describeStudy(const hero* who, HeroLevel& e)
 {
-    if (who->playerOwner<0 || unsigned(who->id)>=kNumHeroes)
-        return;
-    bool show=notify && gpGame->IsLocalHuman(who->playerOwner);
-    teachSpell(who,false,show);
-    if (!handles(onExtraTraining) || !who->SSLevel[eSecSkillLearning])
-        return;
-    ExtraTraining e={who->SSLevel[eSecSkillLearning],Random(1,100),Random(0,3)};
-    ExtraTrainingResult r={-1};
-    if (emit(e,r) && r.increase>=0 && who->GetStoredPrimarySkill(r.increase)<99) {
-        who->AdjustPrimarySkill(r.increase,1);
-        if (show) {
-            static const char* notes[]={"Learning grants +1 Attack.","Learning grants +1 Defense.",
-                "Learning grants +1 Spell Power.","Learning grants +1 Knowledge."};
-            NormalDialog(notes[r.increase],NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    e.book=who->IsWieldingArtifact(eArtifactSpellbook);
+    e.vacant=learnedSkills(who)<e.limit;
+    e.female=who->get_sex()!=eSexMale;
+    for (int spell=0; spell<kNumSpells; ++spell)
+        e.spells[spell]=available(who,spell);
+    for (int i=0; i<kNumPrimarySkills; ++i)
+        if (gStatNames[i])
+            strncpy(e.stats[i],gStatNames[i],sizeof(e.stats[i])-1);
+}
+
+bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
+{
+    const int rank=e.ranks[eSecSkillEagleEye];
+    const bool spells=r.first>=0;
+    if (!rank || e.setup || spells!=(r.second>=0) || (r.retire && spells) ||
+        ((r.retire || spells) && !e.book) ||
+        (spells && (e.spells[r.first]<0 || e.spells[r.second]<0)))
+        return false;
+    int id=r.second;
+    if (e.interactive && r.prompt[0]) {
+        const bool pair=spells && r.first!=r.second;
+        int kind=r.retire ? RES_SECONDARY_SKILL : spells ? RES_SPELL : -1;
+        NormalDialog(r.prompt,pair ? NORMAL_DIALOG_CHOOSE : NORMAL_DIALOG_DEFAULT,-1,-1,
+                     kind,r.retire ? skillOffer(eSecSkillEagleEye,rank) : r.first,
+                     pair ? RES_SPELL : -1,r.second,-1,0,-1,0);
+        if (!plan.unchanged(who) || !gpGame->IsLocalHuman(e.owner) ||
+            e.book != int(who->IsWieldingArtifact(eArtifactSpellbook)))
+            return true;
+        for (int spell=0; spell<kNumSpells; ++spell)
+            if (e.spells[spell]!=available(who,spell))
+                return true;
+        if (pair) {
+            if (gpWindowManager->dialogReturn==DIALOG_RETURN_CHOICE_1)
+                id=r.first;
+            else if (gpWindowManager->dialogReturn!=DIALOG_RETURN_CHOICE_2)
+                return true;
         }
     }
-}
-
-bool toggleRogues(hero* who,bool right)
-{
-    if (!factionPolicy().rogues || right!=handles(onSpyOrders) ||
-        who->playerOwner!=gpGame->GetLocalPlayerGamePos())
-        return false;
-    bool paused=read(RejectRogues,who->id)!=0;
-    NormalDialog(paused ? "Resume daily Rogue recruitment?" : "Stop daily Rogue recruitment?",
-                 NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT)
-        store(RejectRogues,who->id,!paused);
+    if (r.retire) {
+        setSkill(who,eSecSkillEagleEye,0);
+        plan.readRanks(who);
+    } else if (id>=0)
+        who->AddSpell(id);
     return true;
 }
 
-void skillMorning(hero* who,bool rivals)
+// WoG 205: experience every morning.
+static void learn(hero* who,int players)
 {
-    int day=gpGame->get_current_turn();
-    if (who->playerOwner<0 || day<=1 || unsigned(who->id)>=kNumHeroes)
-        return;
-    bool human=gpGame->IsLocalHuman(who->playerOwner);
-    if (gpGame->day==1)
-        teachSpell(who,true,human);
-    if (!handles(onSkillMorning))
-        return;
-    SkillMorning e={day,gpGame->day};
-    SkillMorningResult r={0};
-    for (int s=0; s<kNumSecSkills; ++s)
-        e.skills[s]=who->SSLevel[s];
-    e.ai=!gpGame->IsHuman(who->playerOwner) || gbGoSolo;
-    e.rivals=rivals;
-    e.spyglass=who->IsWieldingArtifact(eArtifactSpyglass);
-    e.speculum=who->IsWieldingArtifact(eArtifactSpeculum);
-    e.disabled=read(RejectRogues,who->id)!=0;
-    int i;
-    for (i=0; i<3; ++i)
-        r.estate[i]=e.estate[i]=read(EstateGoods,who->id*3+i)-1;
-    if (e.weekday==1 && e.skills[eSecSkillEstates])
-        for (i=0; i<6; ++i)
-            e.roll[i]=roll16();
-    if (!emit(e,r))
-        return;
-    for (i=0; i<3; ++i)
-        if (r.estate[i]!=e.estate[i])
-            store(EstateGoods,who->id*3+i,r.estate[i]+1);
-    for (i=0; i<6; ++i)
-        if (r.payout[i] && gpGame->player[who->playerOwner].resources[i]<=INT_MAX-r.payout[i])
-            who->GiveResource(EGameResource(i),r.payout[i]);
-    if (r.rogues && !who->heroArmy.Add(eCreatureRogue,r.rogues,-1) && human && !e.ai) {
-        const char* labels[7];
-        char names[7][110];
-        for (i=0; i<7; ++i) {
-            sprintf(names[i],"%d %.75s",who->heroArmy.numTroops[i],
-                    GetArmyName(who->heroArmy.armies[i],who->heroArmy.numTroops[i]));
-            labels[i]=names[i];
-        }
-        int slot=choose("Dismiss a stack to accept the Rogues, or cancel to decline.",labels,7);
-        if (slot>=0) {
-            who->heroArmy.Dismiss(slot);
-            who->heroArmy.Add(eCreatureRogue,r.rogues,slot);
-        }
-    }
-    if (r.experience>0 && who->experience<=INT_MAX-r.experience &&
+    LearningDay e={who->SSLevel[eSecSkillLearning],players};
+    LearningDayResult r={0};
+    if (emit(e,r) && r.experience>0 && who->experience<=INT_MAX-r.experience &&
         (!gpGame->sMapHeader.m_maxHeroLevel || who->Level<gpGame->sMapHeader.m_maxHeroLevel))
         who->GiveExperience(r.experience,1,false);
 }
 
+// WoG 203: resources every week. The hero keeps the kinds from the first time on.
+static void collectEstates(hero* who,bool human)
+{
+    EstateWeek e={who->SSLevel[eSecSkillEstates]};
+    EstateWeekResult r={{0}};
+    int i;
+    for (i=0; i<3; ++i)
+        r.goods[i]=e.goods[i]=read(EstateGoods,who->id*3+i)-1;
+    strncpy(e.hero,who->name,sizeof(e.hero)-1);
+    if (!emit(e,r))
+        return;
+    std::vector<type_dialog_resource> pictures;
+    for (i=0; i<3; ++i) {
+        if (r.goods[i]!=e.goods[i])
+            store(EstateGoods,who->id*3+i,r.goods[i]+1);
+        if (r.amount[i])
+            addPicture(pictures,r.goods[i],r.amount[i]);
+    }
+    if (human)
+        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
+    for (i=0; i<3; ++i)
+        if (r.amount[i])
+            who->GiveResource(EGameResource(r.goods[i]),r.amount[i]);
+}
+
+// WoG 211: a spell every week.
+static void research(hero* who,bool human)
+{
+    Research e={who->SSLevel[eSecSkillMagicScholar],who->SSLevel[eSecSkillWisdom],
+                who->IsWieldingArtifact(eArtifactSpellbook)};
+    for (int spell=0; spell<kNumSpells; ++spell)
+        if (!gpGame->m_spellDisabledInfo[spell] && !who->is_in_spellbook(SpellID(spell)))
+            e.level[spell]=akSpellTraits[spell].m_level;
+    strncpy(e.hero,who->name,sizeof(e.hero)-1);
+    ResearchResult r={-1};
+    if (!emit(e,r) || r.spell<0 || !e.level[r.spell])
+        return;
+    who->AddSpell(r.spell);
+    if (human) {
+        std::vector<type_dialog_resource> pictures;
+        addPicture(pictures,RES_SPELL,r.spell);
+        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
+    }
+}
+
+void skillWeek(hero* who,bool human)
+{
+    if (handles(onEstateWeek) && who->SSLevel[eSecSkillEstates])
+        collectEstates(who,human);
+    if (handles(onResearch) && who->SSLevel[eSecSkillMagicScholar])
+        research(who,human);
+}
+
+// Script 30: every hero of the player learns before the weekly part starts.
 void skillMorning(int owner)
 {
-    if (!handles(onSkillMorning) && !handles(onLesson))
+    if (gpGame->get_current_turn()<=1 || owner<0)
         return;
-    int living=0;
-    for (int p=0; p<kNumPlayers; ++p)
-        if (!gpGame->playerDead[p])
-            ++living;
-    for (int h=0; h<kNumHeroes; ++h) {
-        hero* who=gpGame->GetHero(THeroID(h));
-        if (who->id==h && who->playerOwner==owner)
-            skillMorning(who,living>1);
+    const bool human=gpGame->IsLocalHuman(owner);
+    int players=0, i;
+    for (i=0; i<kNumPlayers; ++i)
+        if (!gpGame->playerDead[i])
+            ++players;
+    hero* own[kNumHeroes];
+    int count=0;
+    for (i=0; i<kNumHeroes; ++i) {
+        hero* who=gpGame->GetHero(THeroID(i));
+        if (who->id==i && who->playerOwner==owner)
+            own[count++]=who;
     }
+    if (handles(onLearningDay))
+        for (i=0; i<count; ++i)
+            if (own[i]->SSLevel[eSecSkillLearning])
+                learn(own[i],players);
+    if (gpGame->day==1)
+        for (i=0; i<count; ++i)
+            skillWeek(own[i],human);
 }
 
 int tacticsSpeed(const hero* who)
@@ -183,13 +201,49 @@ bool replaceTactics()
     return emit(e,r) && r.replace;
 }
 
-// Use the first creature in roster order with the matching upgrade.
-// The original defender owns the army. Only restore surviving slots
-// still holding the downgraded type, keeping their actual losses.
-Disarmed::Disarmed() : group(NULL) {}
+// The encounter owns a temporary formation for the wandering army.
+// Restore surviving slots that still hold the downgraded type before
+// the map counts the survivors.
+Disarmed::Disarmed() : leader(NULL), group(NULL) {}
+
+static const hero* s_resistant;
+static bool s_reduced[7];
+
+// The reduced stacks light up as soon as the battlefield is visible.
+void disarmVisible(combatManager& battle)
+{
+    if (!s_resistant || battle.IsQuickCombat())
+        return;
+    bool stacks[2][combatManager::MAX_COMBAT_ARMIES]={{false}};
+    for (int i=0; i<battle.numArmies[COMBAT_DEFENDER]; ++i) {
+        const army& stack=battle.Armies[COMBAT_DEFENDER][i];
+        if (unsigned(stack.origPos)<7 && stack.numTroops>0)
+            stacks[COMBAT_DEFENDER][i]=s_reduced[stack.origPos];
+    }
+    launch_sample("Resurect.wav");
+    battle.ShowMassSpell(stacks,57,false);
+}
+
+void disarmRound(combatManager& battle)
+{
+    if (!s_resistant || battle.IsQuickCombat() || !battle.mainWindow)
+        return;
+    DisarmNotice e={{0}};
+    strncpy(e.hero,s_resistant->name,sizeof(e.hero)-1);
+    e.female=s_resistant->get_sex()!=eSexMale;
+    // WoG 72 can give a wandering army a hero before the first round.
+    const hero* defender=battle.Heroes[COMBAT_DEFENDER];
+    if (defender)
+        strncpy(e.defender,defender->name,sizeof(e.defender)-1);
+    DisarmNoticeResult r={{0}};
+    if (emit(e,r) && r.message[0])
+        battle.mainWindow->combat_message(r.message,true,false);
+    s_resistant=NULL;
+}
 
 void Disarmed::apply(const hero* who,armyGroup* target)
 {
+    s_resistant=NULL;
     if (group || !handles(onDisarm) || !who || !target || !who->SSLevel[eSecSkillMagicResistance])
         return;
     int lower[kNumCreatureAndSiegeWeaponTypes];
@@ -199,11 +253,14 @@ void Disarmed::apply(const hero* who,armyGroup* target)
     for (u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u) {
         if (!unitAvailable(u))
             continue;
-        int up=hillFort(u);
-        if (unitAvailable(up) && lower[up]<0)
+        int up=gpGame->get_upgraded_creature_type(TCreatureType(u));
+        if (up!=u && unitAvailable(up) && lower[up]<0 &&
+            akCreatureTypeTraits[up].cost[GOLD]>akCreatureTypeTraits[u].cost[GOLD])
             lower[up]=u;
     }
     Disarm e={who->SSLevel[eSecSkillMagicResistance]};
+    __int64 premium[7]={0};
+    bool overflow=false;
     int i;
     for (i=0; i<7; ++i) {
         int type=target->armies[i];
@@ -211,9 +268,23 @@ void Disarmed::apply(const hero* who,armyGroup* target)
         after[i]=unitAvailable(type) ? lower[type] : -1;
         if (after[i]<0 || target->numTroops[i]<=0)
             continue;
-        int price=akCreatureTypeTraits[type].cost[GOLD]-akCreatureTypeTraits[after[i]].cost[GOLD];
-        if (price>0)
-            e.loss[i]=target->numTroops[i]>(INT_MAX-1)/price ? INT_MAX-1 : target->numTroops[i]*price;
+        const __int64 price=__int64(akCreatureTypeTraits[type].cost[GOLD])-akCreatureTypeTraits[after[i]].cost[GOLD];
+        if (price>0) {
+            premium[i]=target->numTroops[i]*price;
+            if (premium[i]>INT_MAX)
+                overflow=true;
+        }
+    }
+    // The rule only compares positive losses. If one exceeds the event's
+    // integer range, send the relative order and preserve ties.
+    for (i=0; i<7; ++i) {
+        if (!premium[i])
+            continue;
+        e.loss[i]=overflow ? 1 : int(premium[i]);
+        if (overflow)
+            for (int j=0; j<7; ++j)
+                if (premium[j]>0 && premium[j]<premium[i])
+                    ++e.loss[i];
     }
     DisarmResult r={0};
     if (!emit(e,r))
@@ -224,6 +295,9 @@ void Disarmed::apply(const hero* who,armyGroup* target)
             group->armies[i]=TCreatureType(after[i]);
         else
             after[i]=-1;
+        s_reduced[i]=after[i]>=0;
+        if (s_reduced[i])
+            s_resistant=leader=who;
     }
 }
 
@@ -235,5 +309,11 @@ void Disarmed::restore()
         if (after[i]>=0 && group->armies[i]==after[i] && group->numTroops[i]>0)
             group->armies[i]=TCreatureType(before[i]);
     group=NULL;
+    leader=s_resistant=NULL;
+}
+
+void Disarmed::again()
+{
+    s_resistant=leader;
 }
 }

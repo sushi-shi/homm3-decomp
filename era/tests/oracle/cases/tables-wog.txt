@@ -1,0 +1,7 @@
+# The tables of creatures, artifacts, spells, skills and heroes and all texts of the game,
+# as the scripts and mods leave them on the first day.
+map field
+preset wog
+
+case the tables
+tables

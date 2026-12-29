@@ -13,15 +13,36 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "misc.h"
+#include "remote.h"
+#include "levelupwindow.h"
+#include "soundmgr.h"
+#include "exec.h"
+#include "expansion.h"
 #include "era.h"
 #include "era_arcana.h"
+#include "era_rule_events.h"
+#include "era_bonus_table.h"
+#include "era_engineering.h"
 #include "era_officers.h"
+#include "era_commanders.h"
+#include "era_relics.h"
 #include "era_classes.h"
 #include "era_career.h"
+#include "era_actor.h"
+#include "era_hero_view.h"
+#include "era_inventory.h"
+#include "era_skills.h"
+#include "era_levels.h"
+#include "era_level_window.h"
+#include "era_window.h"
+#include "era_dialog.h"
 #include "herotraits.h"
 #include "sskilltraits.h"
 #include "philai.h"
 #include "era_creatures.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "era_repairs.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -31,30 +52,40 @@
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 namespace Era {
-static CareerRatesResult s_rates[6];
+static SkillRulesResult s_rates[6];
+// PI, line 2946: see mapComplete.
+static bool s_rated;
 
-const CareerRatesResult& rates(int rank)
+const SkillRulesResult& rates(int rank)
 {
     return s_rates[unsigned(rank)<6 ? rank : 0];
 }
 
+// ProcessOnMapHeroes reveals each hero's initial sight before the
+// scripts install their rates. A later visibility pass records only gains.
 int skillValue(const hero* who, int skill, int original)
 {
-    if (!advancedClasses() || !who || unsigned(skill)>=kNumSecSkills)
+    if (!advancedClasses() || !s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
     return rates(skillRank(who,skill)).skill[skill];
 }
 
 float skillPercent(const hero* who, int skill, float original)
 {
-    if (!advancedClasses())
+    if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
-    return skillValue(who,skill,0)/100.0f;
+    const SkillRulesResult& rules=rates(skillRank(who,skill));
+    if (rules.factor[skill]) {
+        float value;
+        memcpy(&value,&rules.factor[skill],sizeof(value));
+        return value;
+    }
+    return advancedClasses() ? rules.skill[skill]/100.0f : original;
 }
 
 float skillSpecialty()
 {
-    return advancedClasses() ? rates(0).specialist/100.0f : 0.05f;
+    return advancedClasses() && s_rated ? rates(0).specialist/100.0f : 0.05f;
 }
 
 int volleyRange(const hero* who)
@@ -62,17 +93,23 @@ int volleyRange(const hero* who)
     return advancedClasses() && who ? rates(skillRank(who,eSecSkillSiegeBallistics)).aim : 0;
 }
 
-int unityBonus(const hero* who)
+// "Combat_LeadershipDecreasesFactionsNum.dll" (0x44AB70, 0x44B852).
+// Count the Angelic Alliance towns as one before applying Leadership.
+int unite(const hero* who, int alignments)
 {
-    return advancedClasses() && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
+    const int less=advancedClasses() && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
+    return alignments && less ? max(1,alignments-less) : alignments;
 }
 
 bool deployTactics() { return !advancedClasses() || rates(0).deploy!=0; }
-bool classicDiplomacy() { return !advancedClasses() || rates(0).recruit!=0; }
 
-int minimumMovement(const hero* h, int base)
+int movementBySpeed(int rank, const type_movement_constants& table, int slowest)
 {
-    return advancedClasses() ? max(base,rates(skillRank(h,eSecSkillPathfinding)).minLand) : base;
+    const SkillRulesResult& rules=rates(rank);
+    int speed=min(int(type_movement_constants::MAX_LAND_SPEED),max(0,slowest));
+    if (rules.speed[speed])
+        speed=rules.speed[speed];
+    return max(table.m_land[speed],rules.minLand);
 }
 
 int teachLevel(const hero* who)
@@ -93,23 +130,71 @@ static bool specializes(const hero* who, int skill)
     return a.m_type==eHeroAbilitySecondarySkill && a.m_subject==skill;
 }
 
-int recoverPoints(const hero* who)
+// Each equipped kind grants its effect once, even with two equal rings.
+bool wornOnce(const hero* who, int artifact)
 {
-    int rank=skillRank(who,eSecSkillMysticism);
-    int maximum=who->GetMaxMana();
-    int points=2+rates(rank).skill[eSecSkillMysticism]+maximum*rates(rank).manaPercent/100;
-    if (specializes(who,eSecSkillMysticism))
-        points+=who->Level/2;
-    if (who->IsWieldingArtifact(eArtifactCharmOfMana)) points+=4;
-    if (who->IsWieldingArtifact(eArtifactTalismanOfMana)) points+=6;
-    if (who->IsWieldingArtifact(eArtifactMysticOrbOfMana)) points+=8;
-    if (who->IsWieldingArtifact(eArtifactWizardsWell)) points+=194+maximum/5;
-    return points;
+    for (int i=0; i<kNumArtifactSlots; ++i)
+        if (who->get_artifact(TArtifactSlot(i)).type==artifact)
+            return true;
+    return false;
 }
 
+// Intelligence_Set_Spell_Points works in whole percent.
+int spellLimit(const hero* who)
+{
+    int base=who->GetPrimarySkill(ePriSkillKnowledge)*10;
+    int percent=rates(skillRank(who,eSecSkillIntelligence)).skill[eSecSkillIntelligence];
+    if (specializes(who,eSecSkillIntelligence))
+        percent+=who->Level*rates(0).specialist*percent/100;
+    return base*(100+percent)/100;
+}
+
+// Hero and meeting screens inspect the same current stats and equipment.
+bool showHeroNote(const hero* who, int topic, bool popup)
+{
+    if (!who || unsigned(who->id)>=kNumHeroes)
+        return false;
+    HeroDetail e={topic};
+    DetailNote r;
+    adventurer(who,e.leader);
+    strncpy(e.name,who->name,sizeof(e.name)-1);
+    if (topic==TopicSpecialty) {
+        const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
+        e.female=who->get_sex()==eSexFemale;
+        e.ability=a.m_type;
+        e.subject=a.m_subject;
+        if (a.m_type==eHeroAbilityCreature && unsigned(e.subject)<kNumCreatureAndSiegeWeaponTypes) {
+            const TCreatureTypeTraits& t=akCreatureTypeTraits[e.subject];
+            e.attack=t.attackSkill;
+            e.defense=t.defenseSkill;
+            e.tier=t.level;
+        }
+    } else if (topic==TopicLuck) {
+        e.amount=who->luckBonus;
+        for (unsigned int t=0; t<gpGame->townPool.size(); ++t) {
+            const town& city=gpGame->townPool[t];
+            if (city.townType==eTownRampart && city.playerOwner==who->playerOwner &&
+                city.HasBuilding(HOLY_GRAIL_ID,true)) {
+                e.grail=true;
+                break;
+            }
+        }
+    } else if (topic==TopicMana)
+        e.amount=recoveryBonus(who,true);
+    else if (topic==TopicGathered)
+        for (int i=0; i<7; ++i)
+            e.counts[i]=read(GatheredTroops,who->id*7+i);
+    if (!heroDetail(*who,e,r))
+        return false;
+    NormalDialog(r.text,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,r.picture,r.item,-1,0,-1,0,-1,0);
+    return true;
+}
+
+// 7119, in the turn of a human player.
 void meetScholar(hero* h, hero* other)
 {
-    if (!advancedClasses() || h==other || h->playerOwner<0 || h->playerOwner!=other->playerOwner)
+    if (!advancedClasses() || h==other || h->playerOwner<0 || h->playerOwner!=other->playerOwner ||
+        !gpGame->IsHuman(giCurPlayer))
         return;
     int amount=max(skillValue(h,eSecSkillMagicScholar,0),skillValue(other,eSecSkillMagicScholar,0));
     int pair=min(h->id,other->id)*kNumHeroes+max(h->id,other->id);
@@ -121,61 +206,50 @@ void meetScholar(hero* h, hero* other)
     if (specializes(other,eSecSkillMagicScholar)) amount+=1+other->Level/5;
     for (int i=0; i<2; ++i) {
         hero* who=i ? other : h;
-        int cap=min(int(SHRT_MAX),int(who->GetMaxMana()));
+        int cap=min(int(SHRT_MAX),spellLimit(who));
         if (who->mana<cap)
             who->mana=short(min(int(who->mana)+amount,cap));
     }
 }
 
-static int selectedUndead(const hero* who)
+// 5225 and 5311 recheck the choice on opening the list and before raising
+// troops. A choice lost with the rank stays lost when the rank returns.
+static int selectedUndead(const hero* who, bool clearInvalid)
 {
     if (!advancedClasses() || !rates(0).raiseOther)
         return 0;
     int index=careerValue(who->id,NecroTarget);
-    return unsigned(index)<6 && rates(skillRank(who,eSecSkillNecromancy)).undead[index] ? index : 0;
+    if (unsigned(index)<6 && rates(skillRank(who,eSecSkillNecromancy)).undead[index])
+        return index;
+    if (index && clearInvalid)
+        setCareerValue(who->id,NecroTarget,0);
+    return 0;
 }
 
 int raisedCreature(const hero* h, int original)
 {
-    int index=selectedUndead(h);
+    int index=selectedUndead(h,true);
     return index ? rates(skillRank(h,eSecSkillNecromancy)).undead[index] : original;
+}
+
+// The creature the skill raises without a choice.
+static int usualUndead(const hero* h, int rank)
+{
+    if (!h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing))
+        return eCreatureSkeleton;
+    return rank==1 ? eCreatureZombie : rank==2 ? eCreatureWight : eCreatureLich;
 }
 
 float raisingFactor(const hero* h, float power)
 {
     if (!advancedClasses())
         return power;
-    int index=selectedUndead(h);
+    int index=selectedUndead(h,false);
     int rank=skillRank(h,eSecSkillNecromancy);
-    int normal=eCreatureSkeleton;
-    if (h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing))
-        normal=rank>=3 ? eCreatureLich : rank>=2 ? eCreatureWight : rank>=1 ? eCreatureZombie : normal;
-    if (index && rates(rank).undead[index]!=normal)
+    if (index && rates(rank).undead[index]!=usualUndead(h,rank))
         power*=rates(rank).raiseRate[index]/100.0f;
     return power/2;
 }
-
-bool chooseUndead(hero* h)
-{
-    if (!advancedClasses() || !rates(0).raiseOther || !h || !h->SSLevel[eSecSkillNecromancy])
-        return false;
-    const CareerRatesResult& row=rates(skillRank(h,eSecSkillNecromancy));
-    char text[6][100];
-    const char* choices[6]={"Normal Necromancy"};
-    int ids[6]={0}, n=1;
-    for (int i=1; i<6; ++i) {
-        if (!row.undead[i] || !unitAvailable(row.undead[i]))
-            continue;
-        sprintf(text[n],"%.68s (%d%%)",akCreatureTypeTraits[row.undead[i]].m_plural_name,row.raiseRate[i]);
-        choices[n]=text[n];
-        ids[n++]=i;
-    }
-    int answer=choose("{Necromancy}\nChoose the creatures to raise. Expert unlocks Walking Dead, Master unlocks Wights and Grandmaster unlocks the rest.",choices,n);
-    if (answer>=0)
-        setCareerValue(h->id,NecroTarget,ids[answer]);
-    return true;
-}
-
 
 // Expert remains the highest rank in the original tables, icon sheets,
 // campaign records and save format. Save the two higher ranks separately.
@@ -191,6 +265,12 @@ void setCareerValue(int id, int field, int n)
         store(CareerState,id*512+field,n);
 }
 
+void countCareer(int id, int field, int n)
+{
+    const int total=careerValue(id,field);
+    setCareerValue(id,field,n>0 && total>INT_MAX-n ? INT_MAX : total+n);
+}
+
 void resetCareer(int id)
 {
     if (advancedClasses() && unsigned(id)<kNumHeroes)
@@ -199,12 +279,24 @@ void resetCareer(int id)
                 setCareerValue(id,i,0);
 }
 
+// 38880 to 38938: only the Master and Grandmaster ranks go on to the next map of a
+// campaign. Class, lessons, upgrades of the machines and all counters begin anew.
 void moveCareer(int id, bool restore)
 {
     if (unsigned(id)>=kNumHeroes)
         return;
-    for (int i=id*512; i<id*512+CareerSize; ++i)
+    for (int i=id*512; i<id*512+kNumSecSkills; ++i)
         store(restore ? CareerState : CarriedCareer,i,read(restore ? CarriedCareer : CareerState,i));
+}
+
+// Only an uninterrupted Expert rank may carry Master or Grandmaster.
+void changeSkillLevel(const hero* who, int skill, int level)
+{
+    if (!advancedClasses() || !who || unsigned(skill)>=kNumSecSkills ||
+        (level>=eMasteryExpert && who->SSLevel[skill]==eMasteryExpert))
+        return;
+    if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && careerValue(who->id,skill))
+        setCareerValue(who->id,skill,0);
 }
 
 int skillRank(const hero* who, int skill)
@@ -212,8 +304,14 @@ int skillRank(const hero* who, int skill)
     if (!who || unsigned(skill)>=kNumSecSkills)
         return 0;
     int ordinary=who->SSLevel[skill];
-    if (!advancedClasses() || ordinary!=eMasteryExpert)
+    if (ordinary != eMasteryExpert)
         return ordinary;
+    if (!advancedClasses())
+        return Rules::mastery(*who, ordinary);
+    // Master and Grandmaster have one saved rank regardless of which
+    // proficiency the player chose to display.
+    if (warfareMember(skill) && handles(onWarfare))
+        skill=eSecSkillBattlefieldBallistics;
     int extra=careerValue(who->id,skill);
     return extra==1 || extra==2 ? ordinary+extra : ordinary;
 }
@@ -222,17 +320,11 @@ void setRank(hero* who, int skill, int level)
 {
     if (!who || unsigned(skill)>=kNumSecSkills || unsigned(level)>5)
         return;
-    who->SetSS(skill,min(level,3));
+    setSkill(who,skill,min(level,3));
+    if (warfareMember(skill) && handles(onWarfare))
+        skill=eSecSkillBattlefieldBallistics;
     if (advancedClasses())
         setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
-}
-
-void resetRank(hero* who, int skill)
-{
-    if (advancedClasses() && skill==eSecSkillNecromancy)
-        setCareerValue(who->id,NecroTarget,0);
-    if (advancedClasses() && unsigned(skill)<kNumSecSkills)
-        setCareerValue(who->id,skill,0);
 }
 
 const char* rankName(int rank)
@@ -245,15 +337,6 @@ const char* rankName(int rank)
 }
 
 static THeroTraits s_templates[kNumHeroes];
-static char s_details[kNumSecSkills][2][512];
-
-const char* skillText(const hero* who, int skill)
-{
-    int rank=skillRank(who,skill);
-    if (rank>3 && s_details[skill][rank-4][0])
-        return s_details[skill][rank-4];
-    return rank>0 ? akSSkillTraits[skill].m_levelDescriptions[min(3,rank)-1] : "";
-}
 
 static void applyTemplate(int id, THeroTraits& t)
 {
@@ -262,7 +345,7 @@ static void applyTemplate(int id, THeroTraits& t)
         {t.m_1stSkillLevel,t.m_2ndSkillLevel},t.m_startsWithSpellbook,t.m_startingSpell,
         {t.m_1stStack,t.m_2ndStack,t.m_3rdStack},
         {t.m_1stStackLow,t.m_2ndStackLow,t.m_3rdStackLow},
-        {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh}};
+        {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh},t.m_availableInExpansion,t.m_special};
     if (!emit(e,r))
         return;
     int i;
@@ -277,6 +360,8 @@ static void applyTemplate(int id, THeroTraits& t)
                 type==eCreatureFirstAidTent))) || r.low[i]>r.high[i])
             return;
     }
+    t.m_availableInExpansion=r.expansion!=0;
+    t.m_special=r.special!=0;
     t.m_1stSkill=TSecondarySkill(r.skills[0]);
     t.m_2ndSkill=TSecondarySkill(r.skills[1]);
     t.m_1stSkillLevel=TSkillMastery(r.ranks[0]);
@@ -291,14 +376,45 @@ static void applyTemplate(int id, THeroTraits& t)
     t.m_3rdStackLow=r.low[2]; t.m_3rdStackHigh=r.high[2];
 }
 
+// The heroes were made before the scenario opened its scripts, so they still have what
+// the table says without them and without pluginTables().
+void tableHeroes()
+{
+    if (!plugins())
+        return;
+    for (int id=0; id<kNumHeroes; ++id) {
+        hero* who=gpGame->GetHero(THeroID(id));
+        const THeroTraits& t=g_heroTraitsStorage[id];
+        memset(who->SSLevel,0,sizeof(who->SSLevel));
+        memset(who->SSOrder,0,sizeof(who->SSOrder));
+        who->numSSs=0;
+        if (t.m_1stSkill!=eSecSkillNone)
+            who->GiveSS(t.m_1stSkill,t.m_1stSkillLevel);
+        if (t.m_2ndSkill!=eSecSkillNone)
+            who->GiveSS(t.m_2ndSkill,t.m_2ndSkillLevel);
+        who->clearArtifactSlot(eArtifactSlotSpellbook);
+        if (t.m_startsWithSpellbook)
+            who->equip_artifact(TArtifact(eArtifactSpellbook),eArtifactSlotSpellbook);
+        for (int spell=0; spell<kNumSpells; ++spell)
+            who->SetSpellAccess(SpellID(spell),spell==t.m_startingSpell,false);
+    }
+}
+
+void careerRates()
+{
+    memset(s_rates,0,sizeof(s_rates));
+    s_rated=handles(onSkillRules);
+    if (s_rated)
+        for (int rank=0; rank<=5; ++rank) {
+            SkillRules e={rank};
+            emit(e,s_rates[rank]);
+        }
+}
+
 void classTemplates(bool restore)
 {
     memset(s_rates,0,sizeof(s_rates));
-    if (!restore && handles(onCareerRates))
-        for (int rank=0; rank<=5; ++rank) {
-            CareerRates e={rank};
-            emit(e,s_rates[rank]);
-        }
+    s_rated=false;
     if (handles(onHeroTemplate)) {
         if (restore)
             memcpy(g_heroTraitsStorage,s_templates,sizeof(s_templates));
@@ -308,14 +424,6 @@ void classTemplates(bool restore)
                 applyTemplate(i,g_heroTraitsStorage[i]);
         }
     }
-    if (!restore && handles(onSkillStudy))
-        for (int skill=0; skill<kNumSecSkills; ++skill)
-            for (int j=0; j<2; ++j) {
-                SkillStudy e={skill,4+j};
-                SkillStudyResult r={0};
-                emit(e,r);
-                strcpy(s_details[skill][j],r.text);
-            }
 }
 
 static bool eligible(const hero* h)
@@ -324,51 +432,74 @@ static bool eligible(const hero* h)
            unsigned(h->hero_class)<kNumHeroClasses;
 }
 
-void getCareer(const hero* h, Career& state)
+static void standing(int id, int& path, int& level)
+{
+    path=careerValue(id,ActivePath);
+    level=careerValue(id,ActiveLevel);
+    if (unsigned(path)>6 || unsigned(level)>5)
+        path=level=0;
+}
+
+void snapshotClassFacts(const hero& h, ClassFacts& facts)
+{
+    const int id=h.id;
+    facts.profession=h.hero_class;
+    facts.human=unsigned(h.playerOwner)<kNumPlayers && gpGame->IsHuman(h.playerOwner);
+    facts.chosen=careerValue(id,ChosenPath);
+    if (unsigned(facts.chosen)>6)
+        facts.chosen=0;
+    facts.wait=careerValue(id,DelayedChoice)>h.Level;
+    for (int slot=0; slot<kNumArtifactSlots; ++slot) {
+        int item=h.get_artifact(TArtifactSlot(slot)).type;
+        if (unsigned(item)<kNumArtifactTypes)
+            ++facts.equipped[item];
+    }
+    facts.commander=careerValue(id,CommanderPath);
+    facts.kills=max(0,careerValue(id,CommanderKills));
+    standing(id,facts.path,facts.standing);
+}
+
+static bool evaluate(const hero* h, ClassInfo& r, Career* current=NULL)
+{
+    if (!eligible(h))
+        return false;
+    HeroSheet e={0};
+    snapshotHeroSheet(e,*h,SheetCareer,0);
+    strncpy(e.hero,h->name,sizeof(e.hero)-1);
+    snapshotClassFacts(*h,e.career);
+    HeroSheetResult sheet;
+    if (!projectHeroSheet(e,sheet,0))
+        return false;
+    r=sheet.career;
+    if (current) {
+        current->path=r.path;
+        current->level=r.level;
+        memcpy(current->skills,e.ranks,sizeof(current->skills));
+    }
+    return true;
+}
+
+// Stored standing is the last promotion the hero saw. Combat and travel
+// use the chosen tracks that still qualify with this equipment and officer.
+static void currentCareer(const hero* h, Career& state, int* points)
 {
     memset(&state,0,sizeof(state));
     if (!h)
         return;
-    if (eligible(h)) {
-        int path=careerValue(h->id,ActivePath);
-        int level=careerValue(h->id,ActiveLevel);
-        if (unsigned(path)<=6 && unsigned(level)<=5) {
-            state.path=path;
-            state.level=level;
-        }
+    ClassInfo r;
+    if (advancedClasses() && (points || careerValue(h->id,ChosenPath)) && evaluate(h,r,&state)) {
+        if (points)
+            memcpy(points,r.points,sizeof(r.points));
+        return;
     }
     for (int i=0; i<kNumSecSkills; ++i)
         state.skills[i]=skillRank(h,i);
 }
 
-static bool evaluate(const hero* h, CareerReviewResult& r, int answer=-1)
+void getCareer(const hero* h, Career& state)
 {
-    if (!eligible(h))
-        return false;
-    int id=h->id;
-    CareerReview e={id,h->hero_class,h->Level,
-        unsigned(h->playerOwner)<kNumPlayers && gpGame->IsHuman(h->playerOwner),maxSkills()};
-    for (int i=0; i<kNumSecSkills; ++i)
-        e.skills[i]=skillRank(h,i);
-    e.chosen=careerValue(id,ChosenPath);
-    if (unsigned(e.chosen)>6)
-        e.chosen=0;
-    e.wait=careerValue(id,DelayedChoice)>h->Level;
-    e.answer=answer;
-    for (int slot=0; slot<kNumArtifactSlots; ++slot) {
-        int item=h->get_artifact(TArtifactSlot(slot)).type;
-        if (unsigned(item)<kNumArtifactTypes)
-            e.worn[item]=1;
-    }
-    e.medals=careerValue(id,ClassMedals)&7;
-    e.battles=max(0,careerValue(id,BattlesWon));
-    e.defeated=max(0,careerValue(id,HeroesDefeated));
-    e.commander=careerValue(id,CommanderPath);
-    e.kills=max(0,careerValue(id,CommanderKills));
-    memset(&r,0,sizeof(r));
-    return emit(e,r);
+    currentCareer(h,state,NULL);
 }
-
 
 void adventurer(const hero* who, Adventurer& info)
 {
@@ -384,7 +515,7 @@ void adventurer(const hero* who, Adventurer& info)
     const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
     info.specialty=a.m_type==eHeroAbilitySecondarySkill && unsigned(a.m_subject)<kNumSecSkills ? a.m_subject : -1;
     info.spellSpecialty=a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells ? a.m_subject : -1;
-    getCareer(who,info.career);
+    currentCareer(who,info.career,info.points);
     int i;
     for (i=0; i<kNumArtifactSlots; ++i) {
         int type=who->get_artifact(TArtifactSlot(i)).type;
@@ -393,9 +524,6 @@ void adventurer(const hero* who, Adventurer& info)
     }
     for (i=0; i<4; ++i)
         info.primary[i]=who->GetPrimarySkill(i);
-    CareerReviewResult r;
-    if (evaluate(who,r))
-        memcpy(info.points,r.points,sizeof(r.points));
     info.commander=careerValue(who->id,CommanderPath);
     info.kills=max(0,careerValue(who->id,CommanderKills));
 }
@@ -405,194 +533,418 @@ static bool localHero(const hero* h)
     return !gbInNewGameSetup && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);
 }
 
-static bool review(hero* h, bool interactive, CareerReviewResult& r)
+// Lines 2409 to 2412: ten pictures of a master, six of the others.
+void chooseClassPictures()
 {
-    if (!evaluate(h,r))
-        return false;
-    int id=h->id;
-    bool ask=interactive && localHero(h);
-    if (r.ask && ask) {
-        static const char* names[]={"", "Warrior","Mage","Battlemage","Adventurer","Hunter","Druid"};
-        const char* labels[8];
-        int codes[8], n=0;
-        static const int order[]={1,2,4,3,5,6};
-        for (int i=0; i<6; ++i) {
-            int path=order[i];
-            if (r.candidates[path]) {
-                labels[n]=names[path];
-                codes[n++]=path;
-            }
-        }
-        labels[n]="Decide in two levels"; codes[n++]=-2;
-        if (n<7) {
-            labels[n]="Decide in five levels"; codes[n++]=-5;
-        }
-        labels[n]="Keep the current class"; codes[n++]=-1000;
-        char question[180];
-        sprintf(question,"{%s}  Choose a class\nWarrior %d    Mage %d    Adventurer %d",
-                h->name,r.points[0],r.points[1],r.points[2]);
-        int selected=choose(question,labels,n);
-        int answer=selected>=0 ? codes[selected] : -2;
-        if (answer<0)
-            setCareerValue(id,DelayedChoice,h->Level-answer);
-        else if (!evaluate(h,r,answer))
-            return false;
+    if (!advancedClasses())
+        return;
+    store(ClassPicture,0,1+Random(0,9));
+    store(ClassPicture,1,1+Random(0,5));
+}
+
+// The places are those of ac_class_windows.luau.
+static void showClass(const hero* h, int window, const ClassInfo& r)
+{
+    if (!haveWindow(window)) {
+        NormalDialog(r.heading, NORMAL_DIALOG_DEFAULT);
+        return;
     }
-    bool changed=careerValue(id,ActivePath)!=r.path || careerValue(id,ActiveLevel)!=r.level;
-    setCareerValue(id,ChosenPath,r.chosen);
-    setCareerValue(id,ActivePath,r.path);
-    setCareerValue(id,ActiveLevel,r.level);
-    if (ask && changed && r.path)
-        NormalDialog(r.sheet,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    enum { Points=0, Chosen=3, Limits=4, Woman=8, Pictures=9, OldIcons=11, Ranks=16, Shares=44 };
+    WindowState state;
+    state.player=h->playerOwner;
+    state.subject=h->id;
+    state.name=h->name;
+    int i;
+    for (i=0; i<3; ++i)
+        state.values[Points+i]=r.points[i];
+    state.values[Chosen]=r.chosen;
+    for (i=0; i<4; ++i)
+        state.values[Limits+i]=r.thresholds[i];
+    state.values[Woman]=h->get_sex()!=eSexMale;
+    for (i=0; i<2; ++i)
+        state.values[Pictures+i]=max(1,read(ClassPicture,i));
+    state.values[OldIcons]=r.oldIcons;
+    for (i=0; i<kNumSecSkills; ++i)
+        state.values[Ranks+i]=skillRank(h,i);
+    for (i=0; i<9; ++i)
+        state.values[Shares+i]=r.shares[i];
+    showWindow(window,state);
+}
+
+static void choiceCommand(const hero& h, int view, bool interactive, HeroCommand& e)
+{
+    memset(&e,0,sizeof(e));
+    e.view=view;
+    e.control=view==SheetCareer ? ControlCareer : ControlSkill;
+    e.hero=h.id;
+    e.owner=unsigned(h.playerOwner)<kNumPlayers ? h.playerOwner : -1;
+    const int viewer=gpGame ? gpGame->GetLocalPlayerGamePos() : -1;
+    e.viewer=unsigned(viewer)<kNumPlayers ? viewer : -1;
+    e.interactive=interactive && localHero(&h);
+    e.held=eArtifactNone;
+    e.skill=-1;
+    e.level=h.Level;
+    e.limit=maxSkills();
+    strncpy(e.name,h.name,sizeof(e.name)-1);
+    for (int i=0; i<kNumSecSkills; ++i)
+        e.ranks[i]=skillRank(&h,i);
+    if (view==SheetCareer)
+        snapshotClassFacts(h,e.career);
+    else {
+        e.skill=eSecSkillNecromancy;
+        e.mastery=e.ranks[e.skill];
+        e.slot=selectedUndead(&h,false);
+        e.value=usualUndead(&h,e.mastery);
+    }
+}
+
+static bool extraChoiceAction(const HeroCommandResult& r)
+{
+    return r.mask || useRequested(r.use) || r.study.selected || r.study.sound ||
+        r.price || r.page || r.disable || r.title[0];
+}
+
+static bool changedClass(const HeroCommandResult& r)
+{
+    static const ClassInfo empty={{0}};
+    return memcmp(&r.career,&empty,sizeof(empty))!=0;
+}
+
+static bool validChoices(const HeroCommand& e, const HeroCommandResult& r)
+{
+    if (!e.interactive || e.career.wait || extraChoiceAction(r) || !r.prompt[0] ||
+        r.cancel>=r.count || r.delay || r.amount)
+        return false;
+    if (e.view==SheetDetails) {
+        if (r.count!=7 || r.cancel!=6 || changedClass(r))
+            return false;
+        for (int j=0; j<r.count; ++j) {
+            const HeroChoice& row=r.choices[j];
+            if (!row.label[0] || row.path || row.delay)
+                return false;
+        }
+        return true;
+    }
+    if (!r.choices[r.cancel].delay)
+        return false;
+    bool seen[7]={false};
+    for (int i=0; i<r.count; ++i) {
+        const HeroChoice& row=r.choices[i];
+        if (!row.label[0] || (!row.path)==(!row.delay))
+            return false;
+        if (row.path) {
+            if (seen[row.path] || row.path==e.career.chosen ||
+                (row.path & e.career.chosen)!=e.career.chosen)
+                return false;
+            seen[row.path]=true;
+        }
+    }
     return true;
+}
+
+static bool validAdvance(const HeroCommand& e, const HeroCommandResult& r, const HeroChoice* picked)
+{
+    const ClassInfo& info=r.career;
+    const int chosen=e.career.chosen;
+    if (r.action!=CommandAdvance || extraChoiceAction(r) || r.amount || r.prompt[0] ||
+        (info.chosen & chosen)!=chosen || (info.path & info.chosen)!=info.path ||
+        (info.path ? info.level<4 : info.level!=0))
+        return false;
+    if (!picked)
+        return !r.count && !r.delay && (!e.career.wait || info.chosen==chosen);
+    return r.delay==picked->delay && info.chosen==(picked->path ? picked->path : chosen);
+}
+
+// The dialog may replace the active game. Rebuild the question from the
+// same hero and listener before accepting a preference or promotion.
+static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
+                         const HeroCommand& e, const HeroCommandResult& offer,
+                         HeroCommandResult& answer)
+{
+    if (!actor.current() || gpGame->GetHero(THeroID(e.hero))!=h)
+        return false;
+    const int turn=gpGame->get_current_turn();
+    const char* labels[10];
+    for (int i=0; i<offer.count; ++i)
+        labels[i]=offer.choices[i].label;
+    const bool preference=e.view==SheetDetails;
+    int index=askRadio(offer.prompt,labels,offer.count,preference ? e.slot : offer.cancel);
+    if (!actor.current() || !activeListener(listener) || gpGame->get_current_turn()!=turn)
+        return false;
+    h=gpGame->GetHero(THeroID(e.hero));
+    if (!eligible(h))
+        return false;
+    HeroCommand current;
+    choiceCommand(*h,e.view,true,current);
+    if (memcmp(&e,&current,sizeof(e)))
+        return false;
+    if (index<0)
+        index=offer.cancel;
+    if (index>=offer.count)
+        return false;
+    if (preference && index==offer.cancel)
+        return true;
+    current.phase=CommandInput;
+    current.amount=index+1;
+    if (!emitOne(listener,current,answer) || !actor.current())
+        return false;
+    if (answer.count!=offer.count || answer.cancel!=offer.cancel ||
+        memcmp(answer.choices,offer.choices,sizeof(offer.choices))) {
+        rejectRequest(listener,"hero choices changed during selection");
+        return false;
+    }
+    if (preference) {
+        if (answer.action==CommandPreference && !extraChoiceAction(answer) && !changedClass(answer) &&
+            !answer.delay && !answer.prompt[0] && (!answer.amount ||
+             (answer.amount==index && rates(e.mastery).undead[index])))
+            return true;
+    } else if (validAdvance(current,answer,&offer.choices[index]))
+        return true;
+    rejectRequest(listener,"choice does not match the offered action");
+    return false;
+}
+
+bool chooseUndead(hero* h)
+{
+    Listener listener;
+    if (!eligible(h) || !localHero(h) || !rates(0).raiseOther ||
+        !h->SSLevel[eSecSkillNecromancy] || !firstListener(onHeroCommand,listener))
+        return false;
+    // Losing the skill clears the old preference even when Cancel follows.
+    selectedUndead(h,true);
+    HeroCommand e;
+    choiceCommand(*h,SheetDetails,true,e);
+    const MemoryActor actor=MemoryActor::forHero(e.hero,e.owner);
+    do {
+        HeroCommandResult offer={0};
+        if (!emitOne(listener,e,offer) || offer.action==CommandPass)
+            continue;
+        if (offer.action!=CommandChoose || !validChoices(e,offer)) {
+            rejectRequest(listener,"invalid creature choices");
+            continue;
+        }
+        HeroCommandResult answer={0};
+        if (!answerChoice(h,actor,listener,e,offer,answer))
+            return false;
+        if (answer.action==CommandPreference)
+            setCareerValue(e.hero,NecroTarget,answer.amount);
+        return true;
+    } while (nextListener(listener));
+    return false;
+}
+
+// A level or map event may review a class silently. Only the local hero
+// who received a question can answer it, and only for the same choices.
+static bool review(hero* h, bool interactive, ClassInfo& r)
+{
+    Listener listener;
+    if (!eligible(h) || !firstListener(onHeroCommand,listener))
+        return false;
+    HeroCommand e;
+    choiceCommand(*h,SheetCareer,interactive,e);
+    do {
+        HeroCommandResult result={0};
+        if (!emitOne(listener,e,result) || result.action==CommandPass)
+            continue;
+        const MemoryActor actor=MemoryActor::forHero(e.hero,e.owner);
+        if (result.action==CommandChoose) {
+            if (!validChoices(e,result)) {
+                rejectRequest(listener,"invalid class choices");
+                continue;
+            }
+            HeroCommandResult answer={0};
+            if (!answerChoice(h,actor,listener,e,result,answer))
+                return false;
+            result=answer;
+        } else if (!validAdvance(e,result,NULL)) {
+            rejectRequest(listener,"invalid class change");
+            continue;
+        }
+        r=result.career;
+        if (result.delay)
+            setCareerValue(e.hero,DelayedChoice,e.level+result.delay);
+        setCareerValue(e.hero,ChosenPath,r.chosen);
+        setCareerValue(e.hero,ActivePath,r.path);
+        setCareerValue(e.hero,ActiveLevel,r.level);
+        if (e.interactive && r.promoted) {
+            showClass(h,WindowKindPromotion,r);
+            return actor.current();
+        }
+        return true;
+    } while (nextListener(listener));
+    return false;
 }
 
 void reviewCareer(hero* who, bool interactive)
 {
-    CareerReviewResult r;
+    ClassInfo r;
     review(who,interactive,r);
 }
 
 const char* occupation(const hero* who)
 {
     static char titles[kNumHeroes][36];
-    CareerReviewResult r;
+    ClassInfo r;
     if (!evaluate(who,r) || !r.title[0])
         return NULL;
     strcpy(titles[who->id],r.title);
     return titles[who->id];
 }
 
-bool careerInfo(hero* who, int view)
+bool careerInfo(hero* who, int view, bool popup)
 {
-    CareerReviewResult r;
-    if (!review(who,true,r))
-        return false;
+    if (view==5 || view==6)
+        return showHeroNote(who,view==5 ? TopicLuck : TopicMana,popup);
+    if (view==7)
+        return showHeroNote(who,TopicSpecialty,popup);
+    if (view==9)
+        return artifactSets();
+    if (view==8)
+        return bonusTable(who);
     if (view==3)
         return spellStudy(who);
-    if (view==2 && officerPanel(who))
-        return true;
-    if (view==2) {
-        std::string list;
-        for (int skill=0; skill<kNumSecSkills; ++skill) {
-            int rank=skillRank(who,skill);
-            if (rank<4)
-                continue;
-            list+=rankName(rank);
-            list+=" ";
-            list+=akSSkillTraits[skill].m_name;
-            list+="\n";
-        }
-        if (list.empty())
-            list="No Master or Grandmaster skills yet.";
-        NormalDialog(list.c_str(),NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    ClassInfo r;
+    if (view==1 && !review(who,true,r))
+        return false;
+    if (!evaluate(who,r))
+        return false;
+    if (view==0)
+        showClass(who,WindowKindClassTable,r);
+    else if (view==1 && r.path) {
+        // 2773, 2776. Rebuild the hero screen even with a stack selected.
+        // Split dims behind window 667 and its saved background restores
+        // that state on close.
+        refreshHero();
+        showClass(who,shownSkills()<10 ? WindowKindHeroClass : WindowKindHeroClassTen,r);
     } else
-        NormalDialog(view==0 ? r.sheet : r.details,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        NormalDialog(view==1 ? r.notice : r.heading, view==1 ? NORMAL_DIALOG_DEFAULT : NORMAL_DIALOG_POPUP);
     return true;
 }
 
-static void levelEvent(hero* who, int phase, CareerLevel& e)
+// A promotable Expert counts as Advanced for the draw. A class first
+// awarded by this level affects eligibility starting at the next level.
+void prepareLevel(hero* who, LevelPlan& plan)
 {
-    e.hero=who->id;
-    e.profession=who->hero_class;
-    e.level=who->Level;
-    e.human=gpGame->IsHuman(who->playerOwner);
-    getCareer(who,e.career);
-    e.limit=maxSkills();
-    e.phase=phase;
-    int i;
-    for (i=0; i<kNumSecSkills; ++i)
-        e.banned[i]=gpGame->m_ssDisabled[i];
-    for (i=phase*3; i<phase*3+3; ++i)
-        e.roll[i]=SRandom(0,32767);
-}
-
-// Use the game's weighted draws and due Wisdom/school offers. Feed only the
-// draw a view of promotable Expert skills, leaving real skills unchanged.
-void prepareLevel(hero* who, int& primary, signed char* levels)
-{
-    memcpy(levels,who->SSLevel,sizeof(who->SSLevel));
-    if (who->playerOwner<0 || gbInNewGameSetup)
-        return;
-    CareerReviewResult r;
-    if (!review(who,true,r))
-        return;
-    for (int i=0; i<kNumSecSkills; ++i)
-        if (r.permitted[i] && levels[i]==3 && skillRank(who,i)<5)
-            levels[i]=2;
-    CareerLevel e={0};
-    levelEvent(who,0,e);
-    CareerLevelResult result={primary,{-1,-1,-1}};
-    if (emit(e,result)) {
-        primary=result.stat;
-        if (result.power && who->GetStoredPrimarySkill(ePriSkillPower)<=127-result.power)
-            who->AdjustPrimarySkill(ePriSkillPower,result.power);
+    if (eligible(who) && who->playerOwner >= 0 && !gbInNewGameSetup) {
+        ClassInfo r;
+        if (!evaluate(who, r))
+            return;
+        for (int i=0; i<kNumSecSkills; ++i)
+            if (r.permitted[i])
+                plan.levels[i]=2;
+        review(who, true, r);
+        if (!plan.unchanged(who))
+            return;
     }
+    runLevel(who, plan, HeroLevelPhasePrepare);
 }
 
-bool careerPromotion(hero* who, int primary, int first, int second, const signed char* levels)
+// Each offer names a frame of the original's secskill.def. After the 28
+// skills with three ranks come two frames of each skill for the higher ranks.
+//
+//     0..2    3 .. 86               87 .. 142
+//     empty   Basic Advanced Expert  Master Grandmaster
+int skillOffer(int skill, int rank)
+{
+    return rank>3 ? 87+2*skill+rank-4 : 3*skill+2+rank;
+}
+
+int offeredSkill(int offer)
+{
+    return offer<87 ? offer/3-1 : (offer-87)/2;
+}
+
+int offeredRank(int offer)
+{
+    return offer<87 ? offer%3+1 : (offer-87)%2+4;
+}
+
+// The skill as the message box takes it, and the frame that shows it. Without
+// the original's archive the higher ranks look like Expert.
+int skillPicture(const hero* who, int skill)
+{
+    return skillOffer(skill,skillRank(who,skill));
+}
+
+int offeredFrame(int offer)
+{
+    return offer<87 || (advancedClasses() && ResourceManager::OpenClassSheets()) ? offer : 3*offeredSkill(offer)+5;
+}
+
+const char* skillSheet(const char* name)
+{
+    if (!advancedClasses() || !ResourceManager::OpenClassSheets())
+        return name;
+    return !strcmp(name,"secsk82.def") ? "acskil82.def" : !strcmp(name,"secsk32.def") ? "acskil32.def" : "acskil44.def";
+}
+
+static int askSkill(hero* who, const LevelPlan& plan, const int* skills, int n)
+{
+    int offers[3]={-1,-1,-1};
+    for (int i=0; i<n; ++i)
+        offers[i]=skillOffer(skills[i],skillRank(who,skills[i])+1);
+    if (plan.third)
+        return max(0,askThreeSkills(who,plan.primary,offers));
+    if (!LevelBatch::beginLevel(who))
+        return n>1 ? -1 : 0;
+    TLevelUpWindow window(who,plan.banked ? NO_SKILL_CHOICE : plan.primary,plan.note,
+                          n>0 ? offers[0] : NO_SKILL_CHOICE,n>1 ? offers[1] : NO_SKILL_CHOICE);
+    if (gpGame->IsMultiplayer() && g_turnDuration.IsExpired())
+        giDialogTimeout=DIALOG_TIMEOUT_MS;
+    window.DoModal(false);
+    return gpWindowManager->dialogReturn==TLevelUpWindow::SKILLICON_2_ID ? 1 :
+           gpWindowManager->dialogReturn==DIALOG_RETURN_TIMEOUT && n>1 ? -1 : 0;
+}
+
+bool careerPromotion(hero* who, LevelPlan& plan, int first, int second)
 {
     if (!eligible(who) || gbInNewGameSetup || who->playerOwner<0)
         return false;
-    CareerLevel e={0};
-    levelEvent(who,1,e);
+    int options[3]={first,second,eSecSkillNone};
     int i;
-    for (i=0; i<kNumSecSkills; ++i)
-        if (who->SSLevel[i])
-            e.banned[i]=levels[i]>=3;
-    CareerLevelResult r={max(primary,0),{first,second,-1}};
+    if (plan.third)
+        for (i=0; i<3; ++i)
+            options[i]=plan.options[i];
     // Never pass a promotable Expert back to the original three-rank dialog,
-    // even when a rule rejects the event. The native offers remain valid.
-    emit(e,r);
+    // even when a rule rejects the offers.
     int n=0;
     for (i=0; i<3; ++i) {
-        int sk=r.options[i];
-        if (sk<0 || e.banned[sk] || levels[sk]>=3 || skillRank(who,sk)>=5 ||
-            (!levels[sk] && who->numSSs>=e.limit))
+        const int sk=options[i];
+        if (sk<0 || plan.levels[sk]>=3 || skillRank(who,sk)>=5 ||
+            (!plan.levels[sk] && (plan.forbidden[sk] || learnedSkills(who)>=maxSkills())))
             continue;
         int j;
-        for (j=0; j<n && sk!=r.options[j]; ++j) {}
+        for (j=0; j<n; ++j)
+            if (sk==options[j] || (plan.warfare && warfareMember(sk) && warfareMember(options[j])))
+                break;
         if (j==n)
-            r.options[n++]=sk;
+            options[n++]=sk;
     }
-    int choice=0;
-    if (localHero(who)) {
-        char title[250], labels[3][110];
-        const char* names[3];
-        const char* details[3];
-        sprintf(title,"{%s}   Level %d\n%s%s\n%s",who->name,who->Level,
-                primary>=0 ? gStatNames[primary] : "Primary point saved",primary>=0 ? " +1" : "",
-                n ? "Choose a skill. Right-click for details." : "No skills to learn.");
-        for (i=0; i<n; ++i) {
-            int sk=r.options[i], next=skillRank(who,sk)+1;
-            sprintf(labels[i],"%.40s %.60s",rankName(next),akSSkillTraits[sk].m_name);
-            names[i]=labels[i];
-            details[i]=next>3 ? s_details[sk][next-4] : akSSkillTraits[sk].m_levelDescriptions[next-1];
-        }
-        if (n) {
-            int pick=chooseDetails(title,names,n,details);
-            if (pick>=0)
-                choice=pick;
-        } else
-            NormalDialog(title,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    } else {
-        for (i=1; i<n; ++i) {
-            int candidate=r.options[i], selected=r.options[choice];
-            // The original AI evaluator only accepts Basic to Expert offers.
-            if (who->SSLevel[candidate]==3 || (who->SSLevel[selected]<3 &&
-                AI_choose_secondary_skill(who,TSecondarySkill(selected),TSecondarySkill(candidate),true)==candidate))
+    const bool local=localHero(who);
+    int choice=local ? askSkill(who,plan,options,n) : plan.third ? plan.selected : -1;
+    if (!plan.unchanged(who) || local!=localHero(who))
+        return true;
+    if (choice<0) {
+        // Score virtual ranks without exposing them to a nested hero view.
+        hero judge=*who;
+        memcpy(judge.SSLevel,plan.levels,sizeof(plan.levels));
+        choice=0;
+        for (i=1; i<n; ++i)
+            if (AI_choose_secondary_skill(&judge,TSecondarySkill(options[choice]),
+                                          TSecondarySkill(options[i]),true)==options[i])
                 choice=i;
-        }
     }
-    if (n) {
-        int skill=r.options[choice];
-        setRank(who,skill,skillRank(who,skill)+1);
-        if (skill==eSecSkillWisdom)
-            who->lastWisdom=who->Level;
-        if (skill>=eSecSkillSchoolOfFireMagic && skill<=eSecSkillSchoolOfEarthMagic)
-            who->last_magic_school_level=who->Level;
+    if (choice<n) {
+        const int skill=options[choice];
+        if (!who->SSLevel[skill] && (plan.forbidden[skill] || learnedSkills(who)>=maxSkills()))
+            return true;
+        const int before=skillRank(who,skill);
+        setRank(who,skill,before+1);
+        plan.selected=choice;
+        if (skillRank(who,skill)>before)
+            plan.learned=skill;
     }
-    reviewCareer(who,true);
+    runLevel(who,plan,HeroLevelPhaseLearned);
     return true;
 }
 }

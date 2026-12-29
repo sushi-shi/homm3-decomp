@@ -158,6 +158,7 @@ enum TArtifact {
     eArtifactBarbarianLordsAxeOfFerocity = 158,
     eArtifactDragonheart = 159,
     eArtifactGateKey = 160,
+    eArtifactBlankHelmet = 161,  // the first of ten blank ones
     eArtifactBlankShield = 163,
     kNumArtifactTypes = 171
 };

@@ -241,7 +241,7 @@ static void expansionItems()
         if (sheet->GetNumberOfColumns(row) < 23)
             continue;
         i32 item = id++;
-        if (item < 141 || (item >= kNumArtifacts && item < eArtifactAxeOfSmashing))
+        if (item < 141)
             continue;
         const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
         i32 index = item - 141;
@@ -265,7 +265,9 @@ static void expansionItems()
                 t.m_allowableSlotMask = mask;
                 if (item<kNumArtifacts)
                     Era::s_relics|=1<<(item-141);
-                t.m_disabled = false;
+                // "-1" and "-2" are no artifacts to be found, nor are the ten blank ones
+                // that WoG keeps for other mods (78 wog - wogify.erm:132).
+                t.m_disabled = item>=kNumArtifacts && (item<eArtifactAxeOfSmashing || item>=eArtifactBlankHelmet);
                 break;
             }
     }

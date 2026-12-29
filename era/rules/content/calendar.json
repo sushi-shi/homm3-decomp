@@ -1,0 +1,32 @@
+{
+  "military_duty": {
+    "description": "Each Sunday, send recruits from outlying dwellings to the first suitable town. A filled town leaves the recruits at their dwelling.",
+    "builtin": true,
+    "bindings": [
+      {"name": "weekday", "term": {"op": "add", "n": 7}, "at": [{"on": "attribute", "stat": "duration"}]},
+      {"rule": "calendar_rates.duty", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "monster_weeks": {
+    "description": "Rotate weeks of creatures, increased resource production and troops from players’ armies. Right-click End Turn to inspect the week and any forecast.",
+    "builtin": true,
+    "exclusive": "calendar",
+    "bindings": [
+      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  },
+  "wandering_weeks": {
+    "description": "Use the same weekly rotation, with wandering armies instead of stationary recruits.",
+    "builtin": true,
+    "exclusive": "calendar",
+    "bindings": [
+      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  }
+}

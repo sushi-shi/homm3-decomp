@@ -1,0 +1,18 @@
+{
+    "RMG.objectGeneration.16.303": {
+        "name": "The Lookout",
+        "value": 1350,
+        "density": 14,
+        "troopPlacement.defenders.0": 16,
+        "states.0": {
+            "chance": 100,
+            "guardians.type": [2],
+            "guardians.count": [30],
+            "resources.6": 1450,
+            "luck": 2
+        },
+        "properties": [
+            "avblktwr.def 101111111111111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000000011 16 303 0 0"
+        ]
+    }
+}

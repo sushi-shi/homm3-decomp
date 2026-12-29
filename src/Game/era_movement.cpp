@@ -6,7 +6,12 @@
 #include "hero.h"
 #include "herospec.h"
 #include "mapcell.h"
+#include "seerhut.h"
+#include "spelldefs.h"
 #include "era.h"
+#include "era_balance.h"
+#include "era_career.h"
+#include "era_skills.h"
 #include "bridge.h"
 
 #include <string.h>
@@ -17,17 +22,23 @@ namespace Era {
 static TerrainCostResult g_costs[13];
 static bool g_costSet[13];
 static NavigationResult g_sea[4][2];
-static bool g_land;
+static MapRulesResult g_water;
 
-bool landMap() { return g_land; }
+bool landMap() { return g_water.land != 0; }
+
+// Search can ask about the same surface thousands of times. Cache the
+// last specialist level for each surface separately from ordinary costs.
+static int s_guideLevel[13];
+static TerrainCostResult s_guideCosts[13];
 
 void configureMovement()
 {
-    g_land = false;
+    memset(&g_water, 0, sizeof(g_water));
     for (int i = 0; i < 13; ++i) {
-        TerrainCost e = { i };
+        TerrainCost e = { i, -1 };
         memset(&g_costs[i], 0, sizeof(g_costs[i]));
         g_costSet[i] = handles(onTerrainCost) && emit(e, g_costs[i]);
+        s_guideLevel[i] = -1;
     }
     for (int rank = 0; rank <= 3; ++rank) {
         for (int spec = 0; spec < 2; ++spec) {
@@ -40,11 +51,28 @@ void configureMovement()
     }
 }
 
-int terrainCost(int surface, int mastery, int ordinary)
+int terrainCost(int surface, int mastery, int ordinary, const hero* traveler)
 {
     if (!g_costSet[surface])
         return ordinary;
-    int cost = g_costs[surface].cost[mastery];
+    const TerrainCostResult* table = &g_costs[surface];
+    if (traveler && mastery == eMasteryExpert && traveler->SSLevel[eSecSkillPathfinding] >= eMasteryExpert &&
+        unsigned(traveler->id) < kNumHeroes && advancedClasses()) {
+        const THeroSpecificAbility& a = akHeroSpecificAbilities[traveler->id];
+        if (a.m_type == eHeroAbilitySecondarySkill && a.m_subject == eSecSkillPathfinding) {
+            if (s_guideLevel[surface] != traveler->Level) {
+                TerrainCost e = { surface, traveler->Level };
+                TerrainCostResult r = {0};
+                if (emit(e, r)) {
+                    s_guideCosts[surface] = r;
+                    s_guideLevel[surface] = traveler->Level;
+                }
+            }
+            if (s_guideLevel[surface] == traveler->Level)
+                table = &s_guideCosts[surface];
+        }
+    }
+    int cost = table->cost[mastery];
     return cost || !ordinary ? cost : ordinary;
 }
 
@@ -64,51 +92,134 @@ int board(const hero* who)
     return cost >= 0 && who->currMobility > cost ? who->currMobility - cost : 0;
 }
 
+static bool storyArtifact(int item)
+{
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    if ((win.Type == eVCAquireArtifact || win.Type == eVCTransportArtifact) && win.ArtifactNum == item)
+        return true;
+    const std::vector<type_quest*>& quests = gpGame->worldMap.m_quests;
+    for (unsigned i = 0; i < quests.size(); ++i) {
+        if (!quests[i] || quests[i]->get_type() != eQuestBringArtifacts)
+            continue;
+        const type_artifact_quest* quest = static_cast<const type_artifact_quest*>(quests[i]);
+        for (unsigned j = 0; j < quest->m_artifacts.size(); ++j)
+            if (quest->m_artifacts[j] == item)
+                return true;
+    }
+    return false;
+}
+
 void waterRules(int surface, int water)
 {
     MapRules e = { surface, water };
     MapRulesResult r = {0};
     if (!emit(e, r))
         return;
+    // Restrict the pools used by the generator. Explicit pickups and
+    // spells already given to heroes stay in place. A narrow scenario
+    // pool needs at least one legal prize and four University subjects.
     int i;
+    bool otherPrize = false;
     for (i = 0; i < kNumArtifacts; ++i) {
-        if (r.disableArtifacts[i])
-            gpGame->artifactAllocInfo[i] = gpGame->reservedArtifactInfo[i] = true;
+        if (!r.disableArtifacts[i] && !gpGame->reservedArtifactInfo[i] &&
+            !akArtifactTraits[i].m_disabled && akArtifactTraits[i].m_class > ArtifactClassSpecial)
+            otherPrize = true;
     }
+    if (otherPrize)
+        for (i = 0; i < kNumArtifacts; ++i)
+            if (r.disableArtifacts[i] && !storyArtifact(i))
+                gpGame->reservedArtifactInfo[i] = true;
     for (i = 0; i < kNumSpells; ++i) {
-        if (r.disableSpells[i])
-            gpGame->spellAllocInfo[i] = gpGame->m_spellDisabledInfo[i] = true;
+        if (!r.disableSpells[i])
+            continue;
+        for (int j = 0; j < kNumSpells; ++j)
+            if (!r.disableSpells[j] && !gpGame->m_spellDisabledInfo[j] &&
+                akSpellTraits[j].m_level == akSpellTraits[i].m_level &&
+                akSpellTraits[j].m_school != const_invalid_school) {
+                gpGame->m_spellDisabledInfo[i] = gpGame->spellAllocInfo[i] = true;
+                break;
+            }
     }
+    int eligible = 0;
     for (i = 0; i < kNumSecSkills; ++i)
-        if (r.disableSkills[i])
-            gpGame->m_ssDisabled[i] = true;
-    g_land = r.land != 0;
-    if (g_land)
-        for (i = 0; i < kNumHeroes; ++i)
-            changeNavigation(i, r.logisticsText);
+        if (!r.disableSkills[i] && !gpGame->m_ssDisabled[i])
+            ++eligible;
+    if (eligible >= 4)
+        for (i = 0; i < kNumSecSkills; ++i)
+            if (r.disableSkills[i])
+                gpGame->m_ssDisabled[i] = true;
+    g_water = r;
 }
 
-void mapRules()
+static int replacement(SailingSkill e)
+{
+    for (int i = 0; i < kNumSecSkills; ++i)
+        if (gpGame->m_ssDisabled[i] || g_water.disableSkills[i])
+            e.known[i] = eMasteryExpert;
+    SailingSkillResult r = { -1 };
+    return emit(e, r) && unsigned(r.replace) < kNumSecSkills && !e.known[r.replace] ? r.replace : -1;
+}
+
+static void landBonuses(bool loading)
+{
+    if (!landMap())
+        return;
+    // A save already owns the learned ranks. Specialties belong to the
+    // shared hero table and are re-established whenever the map opens.
+    SailingSkill empty = {{0}};
+    const int talent = replacement(empty);
+    int i;
+    for (i = 0; i < kNumHeroes; ++i) {
+        if (!loading)
+            landSkills(gpGame->GetHero(THeroID(i)));
+        const THeroSpecificAbility& a = akHeroSpecificAbilities[i];
+        if (a.m_type != eHeroAbilitySecondarySkill || a.m_skill != eSecSkillNavigation)
+            continue;
+        if (talent == eSecSkillLogistics)
+            changeNavigation(i, g_water.logisticsText);
+        else if (talent >= 0)
+            adoptSkillSpecialty(i, talent);
+    }
+}
+
+// A shore with a second reachable water tile is enough for sailing.
+// Check every map level and ignore isolated decorative ponds. Using
+// terrain here keeps the profile stable as boats and heroes move.
+static bool sailingRoute(int x, int y, int z)
+{
+    if (gpGame->worldMap.cell(x, y, z)->GroundSet != eTerrainWater)
+        return false;
+    bool shore = false, channel = false;
+    for (int row = max(0, y-1); row <= min(MAP_HEIGHT-1, y+1); ++row)
+        for (int col = max(0, x-1); col <= min(MAP_WIDTH-1, x+1); ++col) {
+            if (row == y && col == x)
+                continue;
+            const TTerrainType terrain = gpGame->worldMap.cell(col, row, z)->GroundSet;
+            if (terrain == eTerrainWater)
+                channel = true;
+            else if (terrain != eTerrainRock)
+                shore = true;
+        }
+    return shore && channel;
+}
+
+void mapRules(bool loading)
 {
     if (!handles(onMapRules))
         return;
-    int water = 0;
-    for (int y = 0; y < MAP_HEIGHT; ++y)
-        for (int x = 0; x < MAP_WIDTH; ++x)
-            if (gpGame->worldMap.cell(x, y, 0)->GroundSet == eTerrainWater)
-                ++water;
-    waterRules(MAP_HEIGHT * MAP_WIDTH, water);
-}
-
-static int replacement(const SailingSkill& e)
-{
-    SailingSkillResult r = { -1 };
-    return emit(e, r) ? r.replace : -1;
+    bool water = false;
+    for (int z = 0; !water && z < gpGame->GetNumMapLevels(); ++z)
+        for (int y = 0; !water && y < MAP_HEIGHT; ++y)
+            for (int x = 0; !water && x < MAP_WIDTH; ++x)
+                water = sailingRoute(x, y, z);
+    waterRules(MAP_HEIGHT * MAP_WIDTH * gpGame->GetNumMapLevels(), water);
+    if (loading)
+        landBonuses(true);
 }
 
 void landSkills(hero* who)
 {
-    if (!g_land || !who->SSLevel[eSecSkillNavigation])
+    if (!landMap() || !who->SSLevel[eSecSkillNavigation])
         return;
     SailingSkill e = {{0}};
     for (int i = 0; i < kNumSecSkills; ++i)
@@ -117,18 +228,23 @@ void landSkills(hero* who)
     if (skill < 0 || skill == eSecSkillNavigation)
         return;
     int rank = e.known[skill] + e.known[eSecSkillNavigation];
-    who->SetSS(eSecSkillNavigation, 0);
-    who->SetSS(skill, rank > eMasteryExpert ? eMasteryExpert : rank);
+    setSkill(who, eSecSkillNavigation, 0);
+    setSkill(who, skill, rank > eMasteryExpert ? eMasteryExpert : rank);
 }
 
+// OnAfterErmInstructions, after option 771. Starting movement has already
+// been calculated with the Navigation skill and specialty.
 void replaceNavigators()
 {
-    if (!g_land)
+    landBonuses(false);
+}
+
+// ES_OnIterateAllMapObjects visits the lessons before option 771 runs.
+void replaceSailingLessons()
+{
+    if (!landMap())
         return;
-    int i;
-    for (i = 0; i < kNumHeroes; ++i)
-        landSkills(gpGame->GetHero(THeroID(i)));
-    for (i = 0; i < gpGame->university_pool.size(); ++i) {
+    for (int i = 0; i < gpGame->university_pool.size(); ++i) {
         type_university& school = gpGame->university_pool[i];
         SailingSkill offered = {{0}};
         int slot;

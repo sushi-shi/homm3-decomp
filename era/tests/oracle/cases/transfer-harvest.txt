@@ -1,0 +1,25 @@
+# Option 879 registers captures in RuntimeServices. Option 192 checks
+# the old PO owner before offering a transfer on Shift-click.
+map field
+module es_mills_and_gardens
+module wog_transfer_owner
+place 55/0 109/0 112/0
+setup erm UN:S36/36/0/0/100
+
+case a captured garden
+visit 55/0
+hover 55/0
+click 55/0 +shift
+click 55/0 +right
+
+case a captured water wheel
+visit 109/0
+hover 109/0
+click 109/0 +shift
+click 109/0 +right
+
+case a captured windmill
+visit 112/0
+hover 112/0
+click 112/0 +shift
+click 112/0 +right

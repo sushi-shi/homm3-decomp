@@ -1,0 +1,15 @@
+# Centaur Stables and Homestead, entries 6 and 15 of CRGEN1.TXT.
+# Return to the same dwelling with both the local troop and an unrelated stack.
+map field
+preset core
+place 17/6 17/15
+setup erm HE0:C0/0/14/20
+setup erm HE0:C0/1/18/20
+
+case the centaur dwelling
+visit 17/6
+visit 17/6
+
+case the elf dwelling
+visit 17/15
+visit 17/15

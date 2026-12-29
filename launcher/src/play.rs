@@ -99,7 +99,7 @@ fn wordmark(p: &Painter, scene: Rect, preset: Option<Preset>) {
         Some(Preset::Vanilla) => "COMPLETE EDITION",
         Some(Preset::WoG) => "IN THE WAKE OF GODS",
         Some(Preset::AdvancedClasses) => "ADVANCED CLASSES",
-        Some(Preset::Era) | None => "ERA PROJECT",
+        Some(Preset::Era | Preset::Released) | None => "ERA PROJECT",
     };
     let bottom = Rect::from_min_size(
         top.left_bottom() + vec2(0.0, width * 0.03),
@@ -350,7 +350,14 @@ impl Topic {
         topics.spacing_mut().item_spacing.y = 0.0;
         let items = [
             (Self::Overview, "Overview"),
-            (Self::Order, "Load order"),
+            (
+                Self::Order,
+                if setup.catalog.is_rules() {
+                    "Rules"
+                } else {
+                    "Load order"
+                },
+            ),
             (Self::Saves, "Save games"),
             (Self::Files, "File check"),
         ];
@@ -382,7 +389,8 @@ impl Topic {
         let body = rect.with_min_x(x - 1.0).shrink2(vec2(8.5, 1.0));
         let heading = match self {
             Self::Overview => "Profile information",
-            Self::Order => "Enabled scripts",
+            Self::Order if setup.catalog.is_rules() => "Enabled rules",
+            Self::Order => "Script order at launch",
             Self::Saves => "Profile saves",
             Self::Files => "Installation check",
             Self::Hidden => return,
@@ -399,12 +407,19 @@ impl Topic {
         let bottom = body.bottom() - 19.0;
         p.hline(body.x_range(), bottom, (1.0, line));
         let current = settings.current();
+        let order = setup.catalog.load_order(&current.entries);
         let caption = if setup.catalog.scripts.is_empty() {
             "Script pack unavailable".to_owned()
+        } else if order.len() != current.entries.len() {
+            format!(
+                "{} of {} selected scripts active",
+                order.len(),
+                current.entries.len()
+            )
         } else {
             format!(
                 "{} of {} scripts enabled",
-                current.entries.len(),
+                order.len(),
                 setup.catalog.scripts.len()
             )
         };
@@ -429,18 +444,29 @@ impl Topic {
                 Self::Overview => {
                     let description = preset.map_or(
                         "This profile uses your own selection of scripts and settings.",
-                        Preset::description);
+                        |p| setup.catalog.describe(p));
                     note(ui, &current.name, description);
                     ui.add_space(6.0);
                     if setup.dirty(settings) {
                         ui.colored_label(ALERT, "Apply your changes on the Installation page.");
-                    } else if let Some(problem) = setup.issues(&current.entries).first() {
+                    } else if let Some(problem) = setup.issues(current).first() {
                         ui.colored_label(ALERT, problem);
                     } else {
-                        let advice = if current.entries.is_empty() {
+                        let tips = setup.advice(current);
+                        if let Some(first) = tips.first() {
+                            ui.colored_label(GOLD, first);
+                            if tips.len() > 1 {
+                                ui.colored_label(GOLD, format!("See File check for all {} notes.", tips.len()));
+                            }
+                        }
+                        let advice = if setup.catalog.is_rules() {
+                            "Choose rules in Mod Manager. The order of selection has no effect. Use the same rule pack to resume a save."
+                        } else if current.is_era() && current.entries.is_empty() {
+                            "ERA is active with no scripts. Use WoG Options in the game or choose scripts in Mod Manager."
+                        } else if current.entries.is_empty() {
                             "Choose a preset above or open Mod Manager to enable scripts."
                         } else {
-                            "Choose single player for scripts. Multiplayer and hot seat use the base rules."
+                            "Scripts run in single player and hot seat games. Network games use the base rules."
                         };
                         note(ui, "Before you play", &format!("{advice}\nDuplicate this profile before changing rules for a new campaign."));
                     }
@@ -449,9 +475,11 @@ impl Topic {
                     if current.entries.is_empty() {
                         ui.label("No scripts enabled. Make a selection in Mod Manager.");
                     }
-                    for (n, (key, _)) in current.entries.iter().enumerate() {
-                        let name = setup.catalog.get(key).map(|s| &s.title).unwrap_or(key);
-                        ui.label(format!("{:02}   {name}", n + 1));
+                    if order.len() < current.entries.len() {
+                        ui.colored_label(GOLD, "Some selections are inactive. See File check for details.");
+                    }
+                    for (n, script) in order.iter().enumerate() {
+                        ui.label(format!("{:02}   {}", n + 1, script.title));
                     }
                 }
                 Self::Saves => {
@@ -463,7 +491,7 @@ impl Topic {
                     }
                     ui.label("Keep the same script settings and archives when continuing a saved game.");
                 }
-                Self::Files => setup.summary(ui, &current.entries),
+                Self::Files => setup.summary(ui, current),
                 Self::Hidden => {}
             }
         });

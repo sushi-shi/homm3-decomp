@@ -1,0 +1,13 @@
+# Battles with ERA as it is released, all its mods and its default options.
+map field
+released
+
+case a mixed army
+battle 0 30 2 12 28 5
+
+case a hero with a Commander against strong guards
+setup erm HE0:C0/0/0/200 C0/1/2/60 F5/5/5/5
+battle 132 4 26 3
+
+case a quick combat
+quickbattle 0 30 2 12 28 5

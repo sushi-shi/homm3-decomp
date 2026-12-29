@@ -1,0 +1,10 @@
+# The first spell filter is level zero. Check it, reset, then read the
+# 'Everywhere' hotkeys. Ctrl+F selects a numbered search result with
+# the arrow keys. Enter closes the window.
+map towns
+released
+pictures windows
+
+case map start
+inown key:4
+inwindow 295,49 326,118 273,118 650,49 57,137 key:F+ctrl key:7 key:Down key:Enter

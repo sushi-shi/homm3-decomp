@@ -1,0 +1,155 @@
+# Functions of h3era.exe that draw random numbers, by the names this repository gives them.
+# Found through identical code in Complete, or by their calls (see README.md). The last column names helpers of the port that are part of
+# their caller there. A function marked
+# "looks" draws for pictures and sound only: which frame an animation starts with, or which tune.
+# Then the places in plugins that draw instead of the game. Include rolls spent only to advance the generator.
+# "=" lists the calls (their return addresses) that belong to a helper which is part of its callers here.
+address	function	kind	also in the port
+era.dll+72474	combatManager::SetupAndLoadObstacles	rule	Era::ObstacleRolls::ObstacleRolls
+era.dll+72b8e	army::cast_dragon_spell	rule
+=49de56,49e600,49e90e,49ebca,49f396,4a0a9c,4a0e67,4a2030,4a3db8,4a45f7,4a47af,4a498d,4a4be4,4a4e5b,4a503b,4a5a69,4a5c6e,4a62d8,4a9855	advManager::FizzleCenter	looks
+=4c6c15,4c6c55,4c71e2	StartAITheme	looks
+=715402	game::PerWeek	rule
+=75dded,75ddfb,75de11,75de1f	army::check_special_attack	rule
+=756d69	army::do_post_attack	rule
+=71eb58	CrExpBon::Regenerate	rule	Era::healing
+=76983c	the next skill of a commander	rule	Era::commanderXP Era::resetCommandersOnLoad
+=5a02b4,5a061b,5a1017,5a1214,5a2105,5a4d85,5a4f5f,5a65a3,5a6a61,760465	combatManager::SpellCastWorks	rule
+=5998fd	combat music	looks
+game bug fixes extended.dll+a72e	army::CheckLuck	rule
+game bug fixes extended.dll+a7d9	army::CheckLuck	rule
+41ca20	advManager::SummonBoat	rule
+41cf70	advManager::SkuttleBoat	rule
+41e6f0	combatManager::AICheckRetreat	rule
+41f020	combatManager::choose_cyclops_action	rule
+420ea0	combatManager::choose_creature_spell	rule
+421800	combatManager::choose_melee_target	rule
+426ee0	type_AI_combat_data::do_aftermath	rule
+4270c0	AI_quick_combat	rule
+427210	AI_auto_combat	rule
+42f980	net_value_of_location	rule
+43c450	type_AI_spellcaster::cast_spell	rule
+43f620	army::range_attack	rule
+440220	army::check_special_attack	rule
+4408e0	army::do_post_attack	rule
+441330	army::do_attack	rule
+442e80	army::ComputeBaseDamage	rule
+443560	army::ComputeAttackerDamageBonuses	rule
+443e40	army::ProcessDeath	rule
+4453f0	army::GoBerserk	rule
+445a50	army::AttackWall	rule
+445be0	army::attack_wall	rule
+447230	army::set_dragon_spell	rule
+447c00	army::cast_caliph_spell	rule
+447d00	army::cast_enchanter_spell	rule
+462600	combatManager::Open	rule
+464500	combatManager::CheckApplyGoodMorale	rule
+464720	combatManager::CheckApplyBadMorale	rule
+464920	combatManager::check_fear	rule
+4656b0	combatManager::KeepAttack	rule
+465bf0	combatManager::place_obstacle	rule
+465e70	combatManager::SetupAndLoadObstacles	rule
+466480	combatManager::PlaceLargeObstacle	rule
+466650	combatManager::PlaceAllObstacles	rule
+469020	combatManager::checkRebirth	rule
+473530	combatManager::automate_catapult	rule
+476910	combatManager::show_eagle_eye	rule
+476be0	combatManager::show_looted_artifacts	rule
+478230	combatManager::process_move_then_attack	rule
+478462	combatManager::ResetCycleTimers	looks
+47849d	combatManager::process_move_then_attack	rule
+4784c0	combatManager::process_first_aid	rule
+4786b0	combatManager::ResetCycleTimers	looks
+479860	combatManager::ResetCycleTimers	looks
+479e30	combatManager::HandleCombatPlayerDrop	rule
+47a6c0	initialize_creature_bank	rule
+495c50	combatManager::CycleCombatScreen	looks
+49dde0	advManager::EraseAndFizzle	looks
+49e560	advManager::GiveArtifact	rule
+49e6b0	advManager::FightForArtifact	rule
+49e9c0	advManager::PayForArtifact	rule
+49ece0	advManager::DoCustomArtifact	rule
+4a08c0	advManager::DoEventBlackBox	rule
+4a0d90	advManager::DoEventCampfire	rule
+4a1ea0	advManager::DoEventFlotsam	rule
+4a3b20	advManager::DoEventPrison	rule
+4a43f0	advManager::DoCustomResource	rule
+4a4850	advManager::DoEventResource	rule
+4a4a30	advManager::DoEventScholar	rule
+4a4ca0	advManager::DoEventSeaChest	rule
+4a4f10	advManager::DoEventSurvivor	rule
+4a56f0	advManager::DoCustomSpellScroll	rule
+4a5b10	advManager::DoEventSpellScroll	rule
+4a6190	advManager::DoEventTreasure	rule
+4a8160	advManager::DispatchEvent	rule
+4ac270	advManager::CombatMonsterEvent	rule
+4ac620	advManager::HeroLoses	rule
+4ac8a0	advManager::FizzleCenter	looks
+4ad160	advManager::DoCombat	rule	advManager::fight
+4babc0	game::SetupPuzzlePieces	rule
+4bb0c0	game::GetStartingHeroId	rule
+4bb2a0	game::GetNewHeroId	rule
+4bf230	game::GiveTroopsToNeutralTown	rule
+4bfb30	game::RandomizeHeroPool	rule
+4bfba9	game::start_map	rule
+4c03b0	game::randomize_university	rule
+4c0530	game::RandomizeHolyGrail	rule
+4c0980	game::RandomizeEvents	rule	RandomizeScholar RandomizeArtifact randomizeRefugeeCamp RandomizeSeaChest RandomizeShrine randomize_wagon RandomizeWiseTree RandomizeTreasure randomize_tomb randomize_pyramid randomize_witch_hut
+4c6c00	StartAITheme	looks
+4c6c40	game::TurnOnAIMusic	looks
+4c6ca0	game::NextPlayer	rule
+4c7ca0	game::PerDay	rule
+4c8440	game::PerWeek	rule
+4c8c00	game::PerMonth	rule
+4c8f80	game::GetRandomMonster	rule
+4c9190	game::GetRandomArtifactId	rule
+4c9260	game::GetRandomSpell	rule
+4c93f0	game::SetRandomHeroArmies	rule
+4c9550	game::InsertObject	rule	Era::placeSite Era::buildGate
+4c9a90	game::ProcessRandomObjects	rule
+4ca730	game::ProcessOnMapTowns	rule
+4ccbe0	game::SetCannedRumour	rule
+4ccc70	game::SetMapRumour	rule
+4cce30	game::SetSpecialRumour	rule
+4cd840	game::get_random_lith	rule
+4ce730	game::get_puzzle_origin	rule
+4d8990	hero::initialize	rule
+4da130	hero::Deallocate	rule
+4da990	hero::CheckLevel	rule
+4daf70	get_skill_award	rule
+4eb140	iconWidget::NextRandomFrame	looks
+4eb330	iconWidget::NextRandomSiegeEngineFrame	looks
+501180	NewfullMap::readScholarData	rule
+501780	NewfullMap::readAbandonedMineData	rule
+501a00	NewfullMap::readMonsterData	rule
+5031b0	NewfullMap::update_random_generators	rule
+504ac0	NewfullMap::readMapObjects	looks
+5051c0	NewfullMap::loadMapObjects	looks
+50c930	TPickANumber::Pick	rule
+5134e0	pick_alignment	rule
+=51383a	pick_alignment	rule
+555300	WaitForReadyToPlayMsg	rule
+556f90	CLevelPickWaitDlg::WaitForLevels	rule
+557480	CWaitForRemoteBattleDlg::Wait	rule
+56ce50	type_quest::type_quest	rule	?0type_quest
+573a40	TSeerHut::do_event	rule
+5749e0	TSeerHut::read_definition	rule
+579ce0	TSingleSelectionWindow::TSingleSelectionWindow	rule	?0TSingleSelectionWindow
+588a70	TSingleSelectionWindow::Main	rule
+5997b0	soundManager::SetMusicVolume	looks
+59ef60	combatManager::InitiateSpell	rule
+5a0140	combatManager::CastSpell	rule
+5a4c80	combatManager::AreaEffect	rule
+5a4ed0	combatManager::Armageddon	rule
+5a5570	combatManager::ResetBoltAngle	looks
+5a5750	combatManager::DrawBolt	looks
+5a5f30	combatManager::DoBolt	looks
+5a6500	combatManager::GetNextChainLightningTarget	rule
+5a69e0	combatManager::SetMassSpellInfluence	rule
+5a7390	combatManager::SummonElemental	rule
+5a7f90	combatManager::Earthquake	rule
+5a8950	combatManager::SpellCastWorks	rule
+5bdb50	town::SetSummoningGenerator	rule
+5bea00	town::initialize_spells	rule
+5c0a70	town::initialize	rule	initialize_army
+5c0cc0	initialize_buildings	rule

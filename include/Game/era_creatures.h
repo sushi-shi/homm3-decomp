@@ -4,6 +4,9 @@
 #include "armygrp.h"
 
 namespace Era {
+struct CreatureDefaultsResult;
+bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ranks);
+
 inline bool isDevil(int id)
 {
     return id == eCreatureDevil || id == eCreatureArchDevil || id == eCreatureHellBaron;
@@ -26,6 +29,17 @@ inline bool unitAvailable(int id)
     return id >= 0 && (id < kNumCreatureTypes ||
         (id >= eCreatureSupremeArchangel && id < kNumCreatureAndSiegeWeaponTypes &&
          akCreatureTypeTraits[id].m_name != NULL && akCreatureTypeTraits[id].hitPoints > 0));
+}
+
+inline bool commanderUnit(int id)
+{
+    return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + kNumTownTypes;
+}
+
+// WOG_CheckIfMonsterIsValid: not a war machine, commander or emissary.
+inline bool ordinaryUnit(int id)
+{
+    return unitAvailable(id) && !(id >= 160 && id <= 163) && !(id >= 174 && id <= 191);
 }
 }
 #endif

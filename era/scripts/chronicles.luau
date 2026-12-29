@@ -1,6 +1,8 @@
 --!strict
--- All 58 WoG scenario scripts use the campaign's Tarnum portraits.
--- A Chronicle never opts a map into random WoG object replacement.
+--@option -
+-- WoG, HC1.erm to HC8.erm in the folder of each of the 58 scenarios: Tarnum's
+-- small and large portrait. The scripts also set option 5 to 2, which lets the
+-- WoG scripts run in the campaign without a question. Here they always do.
 local api = require("./api")
 
 type Campaign = { hero: number, prefix: string, maps: number }

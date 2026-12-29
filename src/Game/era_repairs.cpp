@@ -6,18 +6,28 @@
 #include "hero.h"
 #include "herospec.h"
 #include "town.h"
+#include "townmgr.h"
+#include "tradpost.h"
+#include "exec.h"
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
 #include "text.h"
 #include "kb.h"
+#include "kbwin.h"
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
 #include "era_repairs.h"
+#include "era_language.h"
+#include "resourcemanager.h"
+#include "era_translation.h"
 #include "era_options.h"
 #include "era_enhancement.h"
 #include "era_gear.h"
+#include "era_inventory.h"
+#include "era_window.h"
+#include "font.h"
 #include "advmgr.h"
 #include "prefs.h"
 #include "era_creatures.h"
@@ -32,68 +42,129 @@
 #include <limits.h>
 #include <string.h>
 
+extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
+extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
+
 namespace Era {
 
-static ClassicRulesResult s_rules;
-static DwellingGoalResult s_goal={-1,-1};
+static const ClassicRules s_noRules = {0};
+static const ClassicRules* s_rules = &s_noRules;
+static unsigned char s_influence[LuckPenalty+1][kNumCreatureAndSiegeWeaponTypes];
 
-void classicRules(bool clear,const char* campaign,int scenario)
+// ModuleEnabled, GEM 0x10006250. Skill options default to off and
+// accept a signed decimal int. JSON booleans already read as 1 or 0.
+static bool gemOption(const std::string& key)
 {
-    memset(&s_rules,0,sizeof(s_rules));
-    s_goal.kind=s_goal.subtype=-1;
-    s_goal.personal=0;
-    if (!clear && campaign && *campaign && handles(onDwellingGoal)) {
-        DwellingGoal e={{0}};
-        strncpy(e.campaign,campaign,sizeof(e.campaign)-1);
-        e.scenario=scenario;
-        emit(e,s_goal);
-    }
-    // Expansion troops can appear without the optional GEM fixes.
-    if (!clear && unitAvailable(eCreatureSupremeArchangel)) {
-        s_rules.morale[eCreatureSupremeArchangel]=2;
-        s_rules.enemyMorale[eCreatureBloodDragon]=2;
-        s_rules.enemyMorale[eCreatureDracolich]=1;
-        s_rules.enemyLuck[eCreatureHellBaron]=2;
-        s_rules.luck[eCreatureGhostBehemoth]=2;
-    }
-    if (!clear && handles(onClassicRules)) {
-        ClassicRules e={generatedMap()};
-        emit(e,s_rules);
+    const char* text=findModText(key);
+    int number;
+    return text && !strpbrk(text,"xX") && parseModNumber(text,number) && number!=0;
+}
+
+// The active record lives with the other scenario rules. Expand the
+// handful of auras once so a morale or luck check is one lookup per stack.
+void configureClassic(const ClassicRules* active)
+{
+    s_rules = active ? active : &s_noRules;
+    memset(s_influence, 0, sizeof(s_influence));
+    for (unsigned i = 0; i < sizeof(s_rules->auras)/sizeof(s_rules->auras[0]); ++i) {
+        const CreatureAura& aura = s_rules->auras[i];
+        if (aura.amount)
+            s_influence[aura.kind][aura.unit] = static_cast<unsigned char>(aura.amount);
     }
 }
 
-bool expandedEquipment() { return s_rules.equipment!=0; }
-bool checkOwner() { return s_rules.ownerCheck!=0; }
+// gem_fixes.erm 764 switches WoG's bonuses at the start of a battle off, and
+// counts the same creatures wherever morale and luck are counted.
+bool omensReplaced() { return s_rules->replaceOmens != 0; }
+bool expandedEquipment() { return s_rules->equipment!=0; }
+bool checkOwner() { return s_rules->ownerCheck!=0; }
 
 int levelCap()
 {
     int map=gpGame->sMapHeader.m_maxHeroLevel;
-    if (!s_rules.oneNotice)
+    if (!s_rules->oneNotice)
         return map;
-    if (s_rules.limit && (!map || map>s_rules.limit))
-        return s_rules.limit;
-    return map>74 ? 74 : map;
+    return s_rules->limit ? s_rules->limit : map;
 }
 
 void limitExperience(hero& h)
 {
-    if (!s_rules.oneNotice)
+    if (!s_rules->oneNotice)
         return;
     if (h.experience<0)
         h.experience=0;
+    // A higher limit of the map stays unchecked (gem_fixes.erm 406).
     int limit=levelCap();
-    if (limit>0 && h.experience>hero::GetExperience(limit))
+    if (limit>0 && limit<=74 && h.experience>hero::GetExperience(limit))
         h.experience=hero::GetExperience(limit);
 }
 
 bool levelNotice(int id)
 {
-    if (!s_rules.oneNotice || unsigned(id)>=kNumHeroes)
+    if (!s_rules->oneNotice || unsigned(id)>=kNumHeroes)
         return true;
     if (read(LevelNotice,id))
         return false;
     store(LevelNotice,id,1);
     return true;
+}
+
+// FormatQuantity of era.dll with so many digits, a point and a letter. The digits
+// that do not fit are cut off.
+std::string shortCount(int value,int digits)
+{
+    if (value<1000)
+        return format_string("%d",value);
+    static const char suffix[]="KMG";
+    int unit=1000,index=0;
+    while (index<2 && value/unit>=1000) {
+        unit*=1000;
+        ++index;
+    }
+    int whole=value/unit,rest=value%unit;
+    int places=digits-(whole<10 ? 1 : whole<100 ? 2 : 3),scale=1;
+    for (int i=0;i<places;++i)
+        scale*=10;
+    rest/=unit/scale;
+    if (!places || !rest)
+        return format_string("%d%c",whole,suffix[index]);
+    return format_string("%d.%0*d%c",whole,places,rest,suffix[index]);
+}
+
+// The overview normally uses thousands. When the abbreviated number would
+// itself need a suffix, format the original experience in a single pass.
+void overviewExperience(char* text,int value)
+{
+    if (value<hero::HERO_EXPERIENCE_ABBREVIATION_THRESHOLD)
+        sprintf(text,"%d",value);
+    else if (value>=100000000 && plugins())
+        strcpy(text,shortCount(value).c_str());
+    else
+        sprintf(text,"%dk",value/1000);
+}
+
+void countText(char* text,int value)
+{
+    if (value>=100000 && plugins())
+        strcpy(text,shortCount(value).c_str());
+    else
+        sprintf(text,"%d",value);
+}
+
+// "Gameplay_GameplayEnhancementPlugin.era" 0x1000CB60.
+void bankText(char* text,int value)
+{
+    if (!archRepairs() || (value>=0 && value<10000))
+        sprintf(text,"%d",value);
+    else if (value>0 && value<1000000)
+        sprintf(text,"%d %03d",value/1000,value%1000);
+    else
+        strcpy(text,shortCount(value,4).c_str());
+}
+
+void mithrilText(char* text,int player)
+{
+    bankText(text,read(Mithril,player));
 }
 
 static bool place(hero& h,TArtifact artifact,bool backpack)
@@ -118,7 +189,7 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
 {
     if (!handles(onArtifactWork) || unsigned(slot)>=(backpack ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots)
         || h.playerOwner!=giCurPlayer || unsigned(giCurPlayer)>=kNumPlayers ||
-        !gpGame->IsLocalHuman(giCurPlayer) || gpGame->IsMultiplayer())
+        !gpGame->IsLocalHuman(giCurPlayer) || gbRemoteOn)
         return false;
     TArtifact id=backpack ? h.get_backpack(slot).type : h.get_artifact(TArtifactSlot(slot)).type;
     if (id<=eArtifactSpellScroll || id>=kNumArtifactTypes)
@@ -163,7 +234,8 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
     if (need.any())
         return false;
     hero updated=h;
-    // The backpack compacts after a removal. Consume from the end.
+    // Removing a backpack slot shifts every later slot. Work backwards
+    // so duplicates retain their positions until their own turn.
     for (i=HERO_BACKPACK_CAPACITY-1;i>=0;--i)
         if (r.selected[kNumArtifactSlots+i])
             updated.remove_backpack_artifact(short(i));
@@ -182,11 +254,8 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
     } else {
         ok=place(updated,recipe.m_artifactId,r.packFirst!=0);
     }
-    if (!ok) {
-        if (ask)
-            NormalDialog("There is not enough room for every artifact.",NORMAL_DIALOG_DEFAULT);
-        return ask;
-    }
+    if (!ok)
+        return false;
     if (ask && (split ? h.showDisassembleArtifactDialog(id) :
                          h.showAssembleArtifactDialog(id))!=DIALOG_RETURN_ACCEPT)
         return true;
@@ -195,37 +264,71 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
 }
 
 
-bool longDescription() { return s_rules.largeText!=0; }
-bool classicNotice() { return s_rules.skipTactics!=0; }
+bool classicNotice() { return s_rules->skipTactics!=0; }
 bool rejectOutside(int x,int y,int left,int top,int width,int height)
 {
-    return s_rules.swapBounds && (x<left || y<top || x>=left+width || y>=top+height);
+    return s_rules->swapBounds && (x<left || y<top || x>=left+width || y>=top+height);
 }
 int combatPrice(int unit)
 {
-    if (s_rules.warMachinePrice && unit>=eCreatureCatapult && unit<=eCreatureAmmoCart)
-        return s_rules.warMachinePrice;
+    if (s_rules->warMachinePrice && unit>=eCreatureCatapult && unit<=eCreatureAmmoCart)
+        return s_rules->warMachinePrice;
     return akCreatureTypeTraits[unit].cost[GOLD];
 }
 int combatClamp(int damage)
 {
-    return s_rules.overflow && damage<0 ? INT_MAX : damage;
+    return s_rules->overflow && damage<0 ? INT_MAX : damage;
 }
-int soloSpeed(int normal)
+int replaySpeed(int normal)
 {
-    // HERO_SPEED_JUMP is the highest defined adventure movement mode.
-    return s_rules.solo ? s_rules.solo : normal;
+    return s_rules->replay ? s_rules->replay : normal;
 }
+
+// Cheat codes for the players at this computer.
+bool cheatCodes()
+{
+    return !cheatsDisabled() && (!gpGame->IsMultiplayer() || (s_rules->cheats && !gbRemoteOn));
+}
+
 void checkSpeed()
 {
-    if (s_rules.speed && unsigned(gConfig.iCombatSpeed)>unsigned(s_rules.speed))
-        gConfig.iCombatSpeed=s_rules.speed;
+    if (s_rules->speed && unsigned(gConfig.iCombatSpeed)>unsigned(s_rules->speed))
+        gConfig.iCombatSpeed=s_rules->speed;
 }
-bool waterBattle() { return s_rules.shipCombat!=0; }
+// Also with a hero that WoG lends the guards; its owner has left the game.
+bool waterBattle(const hero* defender)
+{
+    return s_rules->shipCombat && (!defender || unsigned(defender->playerOwner)>=kNumPlayers ||
+        gpGame->playerDead[defender->playerOwner]);
+}
+bool chargeDimensionDoor(bool blocked)
+{
+    return !blocked || !s_rules->freeBlockedDoor;
+}
+bool archRepairs() { return s_rules->archRepairs!=0; }
+bool buildingHints() { return s_rules->archRepairs && s_rules->buildingHints; }
+int primaryLimit() { return archRepairs() ? UCHAR_MAX : SCHAR_MAX; }
+
+bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard)
+{
+    static const signed char around[8][2]={{-1,0},{1,0},{-1,1},{0,1},{1,1},{-1,-1},{0,-1},{1,-1}};
+    if (!archRepairs() || (cell.type!=ARTIFACT && cell.type!=BLACK_BOX && cell.type!=SCHOLAR && cell.type!=SPELL_SCROLL) ||
+        !(::GetMapExtra(point.x,point.y,point.z) & MAP_EXTRA_MONSTER))
+        return false;
+    for (int i=0; i<8; ++i) {
+        const int x=point.x+around[i][0],y=point.y+around[i][1];
+        if (x<0 || y<0 || x>=MAP_WIDTH || y>=MAP_HEIGHT || gpAdvManager->GetCell(x,y,point.z)->type!=MONSTER)
+            continue;
+        // The return value reports presence. The origin is a valid square.
+        guard=type_point(x,y,point.z);
+        return true;
+    }
+    return false;
+}
 
 bool blockVisit(const hero& h)
 {
-    if (!s_rules.foreignTown)
+    if (!s_rules->foreignTown)
         return false;
     type_point p=h.get_location();
     int id=gpGame->GetTownId(p.x,p.y,p.z);
@@ -244,9 +347,17 @@ int restoredGuildLimit(const town& city)
     return emit(e,r) ? r.level : 0;
 }
 
+// The town has its own resource bar. On tall screens the plugin skips
+// the adventure bar update while that manager has control.
+bool redrawAdventureResources(int displayHeight)
+{
+    return displayHeight < 660 || !plugins() || !gpTownManager || !gpExec
+        || gpExec->currentManager != gpTownManager;
+}
+
 void repairMonsters()
 {
-    if (!s_rules.minimumQuantity || !gpGame || !gpAdvManager)
+    if (!s_rules->minimumQuantity || !gpGame || !gpAdvManager)
         return;
     for (int z=0;z<gpGame->GetNumMapLevels();++z)
         for (int y=0;y<MAP_HEIGHT;++y)
@@ -254,11 +365,11 @@ void repairMonsters()
                 NewmapCell* cell=gpGame->worldMap.cell(x,y,z);
                 if (!cell->is_trigger || cell->type!=MONSTER)
                     continue;
-                if (cell->monster_info.qty==s_rules.corruptQuantity) {
+                if (cell->monster_info.qty==s_rules->corruptQuantity) {
                     type_point p(x,y,z);
                     gpAdvManager->EraseObj(cell,p,true);
-                } else if (cell->monster_info.qty<s_rules.minimumQuantity)
-                    cell->monster_info.qty=s_rules.minimumQuantity;
+                } else if (cell->monster_info.qty<s_rules->minimumQuantity)
+                    cell->monster_info.qty=s_rules->minimumQuantity;
             }
 }
 
@@ -274,61 +385,205 @@ void keymasterHint(char* text,int size,int color,int bit,bool popup)
     }
 }
 
-bool limitGenerators(const generator& site,bool& personal)
+// The plugin of the Game Enhancement Mod keeps the last description it made and
+// the skills for it. Only a box with exactly that description receives the label.
+static std::string s_described, s_skillLine;
+static int s_extraHeight;
+static const char* s_skillFont;
+static bool s_below;
+static const ArtifactPopup* s_popup;
+static const char s_skillPath[]="gem_plugin.artifact_hints.primary_skills.";
+
+// HintsText::load, 0x10007B00. The release overrides even the stock colours.
+static const char* skillFormat(const char* field,const char* fallback)
 {
-    personal=s_goal.personal!=0;
-    return (s_goal.kind<0 || s_goal.kind==site.genClass) &&
-           (s_goal.subtype<0 || s_goal.subtype==site.genType);
+    const char* value=findModText(std::string(s_skillPath)+field);
+    return value ? value : fallback;
 }
 
-std::string artifactDetails(int id,const char* text)
+static bool artifactSkills(int id,int* skills)
+{
+    const TArtifactTraits& t=akArtifactTraits[id];
+    int i,j;
+    for (j=0;j<4;++j)
+        skills[j]=g_artifactPrimarySkillBonuses[id][j]+artifactBonus(id,j)+gearBonus(id,j);
+    if (unsigned(t.m_comboType)<kNumCombinationArtifacts)
+        for (i=0;i<kNumArtifactTypes;++i)
+            if (g_combinationArtifacts[t.m_comboType].m_components[i])
+                for (j=0;j<4;++j)
+                    skills[j]+=g_artifactPrimarySkillBonuses[i][j];
+    return skills[0] || skills[1] || skills[2] || skills[3];
+}
+
+// 0x10006890: beside each skill stands the difference to the artifact worn in
+// the only place where this one fits. Several places give no comparison.
+static std::string skillLine(int id,const hero* viewer)
+{
+    int now[4], worn[4]={0,0,0,0};
+    int other=eArtifactNone;
+    if (viewer) {
+        int slot, place=-1;
+        for (slot=0; slot<kNumArtifactSlots && viewer->get_artifact(TArtifactSlot(slot)).type!=id; ++slot) {}
+        if (slot<kNumArtifactSlots)
+            place=slot;
+        else
+            for (slot=0; slot<kNumArtifactSlots; ++slot)
+                if (viewer->fitsArtifactSlot(TArtifact(id),TArtifactSlot(slot))) {
+                    if (place>=0) {
+                        place=-1;
+                        break;
+                    }
+                    place=slot;
+                }
+        if (place>=0)
+            other=viewer->get_artifact(TArtifactSlot(place)).type;
+    }
+    const bool some=artifactSkills(id,now);
+    const bool before=unsigned(other)<kNumArtifactTypes && artifactSkills(other,worn);
+    if (!some && !before)
+        return "";
+    std::string values[4];
+    for (int i=0; i<4; ++i) {
+        const int change=now[i]-worn[i];
+        values[i]=numberText(now[i]);
+        if (other!=eArtifactNone && other!=id && change) {
+            const char* delta=change>0 ? skillFormat("increase_format","{~LightGreen}(+%d)}") :
+                                         skillFormat("decrease_format","{~r}(%d)}");
+            values[i]+=" "+fillText(delta,numberText(change));
+        }
+    }
+    const char* form=skillFormat("text_format",
+        "{~>PSKIL21.def:0:0}%s {~>PSKIL21.def:0:1}%s {~>PSKIL21.def:0:2}%s {~>PSKIL21.def:0:3}%s}");
+    return richText(fillText(form,values[0],values[1],values[2],values[3],""));
+}
+
+// 0x10006460. The colour of a part: worn, in the backpack or missing.
+static std::string partList(int combo,const hero& viewer)
+{
+    std::string list;
+    int worn=0, parts=0;
+    for (int id=0; id<kNumArtifactTypes; ++id) {
+        if (akArtifactTraits[id].m_targetCombo!=combo || !akArtifactTraits[id].m_name)
+            continue;
+        ++parts;
+        int i, packed=0;
+        for (i=0; i<kNumArtifactSlots && viewer.get_artifact(TArtifactSlot(i)).type!=id; ++i) {}
+        const bool here=i<kNumArtifactSlots;
+        worn+=here;
+        for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+            packed+=viewer.get_backpack(i).type==id;
+        list+='\n';
+        list+=colorTags(here ? "{~LightGreen}" : packed ? "{~Orange}" : "{~Grey}");
+        list+=akArtifactTraits[id].m_name;
+        if (packed>1)
+            list+=format_string(" (%d)",packed);
+        list+=colorTags("{~}");
+    }
+    return colorTags(format_string("\n%s%s (%d/%d):{~}\n",worn ? "{~LightGreen}" : "{~Grey}",
+        akArtifactTraits[g_combinationArtifacts[combo].m_artifactId].m_name,worn,parts).c_str())+list;
+}
+
+std::string artifactDetails(int id,const char* text,const hero* viewer,bool plain)
 {
     std::string info=text ? text : "";
     if (!handles(onArtifactDetails) || unsigned(id)>=kNumArtifactTypes)
         return info;
-    const TArtifactTraits& t=akArtifactTraits[id];
     ArtifactDetails e={enhancements()};
-    e.component=t.m_targetCombo>=0;
-    e.assembled=t.m_comboType>=0;
-    int index=e.assembled ? t.m_comboType : t.m_targetCombo;
-    const TArtifactComboTraits* recipe=unsigned(index)<kNumCombinationArtifacts ?
-            &g_combinationArtifacts[index] : NULL;
-    int i,j;
-    for (j=0;j<4;++j)
-        e.bonuses[j]=g_artifactPrimarySkillBonuses[id][j]+artifactBonus(id,j)+gearBonus(id,j);
-    if (e.assembled && recipe)
-        for (i=0;i<kNumArtifactTypes;++i)
-            if (recipe->m_components[i])
-                for (j=0;j<4;++j)
-                    e.bonuses[j]+=g_artifactPrimarySkillBonuses[i][j];
-    ArtifactDetailsResult r={{0}};
+    ArtifactDetailsResult r={0};
     if (!emit(e,r))
         return info;
-    if (r.skills[0]) {
+    s_extraHeight=0;
+    s_skillLine.erase();
+    const int combo=akArtifactTraits[id].m_targetCombo;
+    if (r.list && viewer && !plain && unsigned(combo)<kNumCombinationArtifacts) {
         info+="\n\n";
-        info+=r.skills;
+        info+=partList(combo,*viewer);
+        s_extraHeight=300;
     }
-    if (r.list && recipe && unsigned(recipe->m_artifactId)<kNumArtifactTypes &&
-        akArtifactTraits[recipe->m_artifactId].m_name) {
-        info+="\n\n{";
-        info+=akArtifactTraits[recipe->m_artifactId].m_name;
-        info+="}\n";
-        bool first=true;
-        for (i=0;i<kNumArtifactTypes;++i) {
-            if (!recipe->m_components[i] || !akArtifactTraits[i].m_name) continue;
-            if (!first) info+=", ";
-            info+=akArtifactTraits[i].m_name;
-            first=false;
+    // BuildUpArtifactDescription, 0x10006F34. The separate widget has room
+    // for one line above the description, or two blank lines below it.
+    if (r.skills) {
+        const std::string line=skillLine(id,viewer);
+        if (!line.empty()) {
+            s_below=gemOption(std::string(s_skillPath)+"place_below_text");
+            if (gemOption(std::string(s_skillPath)+"external_widget")) {
+                const char* face=skillFormat("external_widget_font","medfont.fnt");
+                s_skillFont=ResourceManager::HasFont(face) ? face : "medfont.fnt";
+                s_skillLine=line;
+                info=s_below ? info+"\n\n" : "\n"+info;
+            } else
+                info=s_below ? info+"\n\n"+line : line+"\n\n"+info;
+            if (!s_extraHeight)
+                s_extraHeight=100;
         }
     }
+    s_described=info;
     return info;
+}
+
+// The original increases both 200-pixel limits in CalculateNormalDialogSize
+// for this message only (0x4F65D6 and 0x4F6630).
+ArtifactPopup::ArtifactPopup(const char* text)
+    : m_previous(s_popup),m_font(NULL),m_below(false),m_extraHeight(0)
+{
+    s_popup=NULL;
+    if (!text || !s_extraHeight || s_described!=text || !handles(onArtifactDetails))
+        return;
+    m_extraHeight=s_extraHeight;
+    s_extraHeight=0;
+    if (!s_skillLine.empty()) {
+        m_line.swap(s_skillLine);
+        m_font=s_skillFont;
+        m_below=s_below;
+        s_popup=this;
+    }
+}
+
+ArtifactPopup::~ArtifactPopup()
+{
+    s_popup=m_previous;
+}
+
+const ArtifactPopup* ArtifactPopup::takeLabel()
+{
+    const ArtifactPopup* result=s_popup;
+    s_popup=NULL;
+    return result;
+}
+
+// Game Bug Fixes Extended uses the same occupancy test for a backward
+// step and for the space on either side of a possible attack position.
+bool freeAttackHex(int hex)
+{
+    if (hex <= 0 || !combatManager::ValidHex(hex))
+        return false;
+    const army* occupant = gpCombatManager->cell[hex].get_army();
+    return (!occupant || occupant->numTroops <= 0) && !gpCombatManager->HexIsBlocked(hex);
+}
+
+// Before searching a path to an enemy, try all six approaches. A wide
+// attacker needs a pair of hexes in one row. Either end can touch the
+// target, and the second hex the stack already occupies is available.
+bool hasAttackSpace(const army& stack, int target)
+{
+    const int second = stack.get_second_grid_index();
+    for (int i = 0; i < COMBAT_DIRECTION_COUNT; ++i) {
+        int hex = gpCombatManager->gAdjacentIndex[target][ECombatDirection(i)];
+        if (hex == stack.gridIndex || hex == second)
+            return true;
+        if (target > 0 && freeAttackHex(hex)
+            && (!stack.Is(creatureDoubleWide) || hex + 1 == second || hex - 1 == second
+                || freeAttackHex(hex + 1) || freeAttackHex(hex - 1)))
+            return true;
+    }
+    return false;
 }
 
 // A stack revived in the round in which it defended can get a turn
 // without the usual round reset. Remove only the defense it actually got.
 void regainTurn(army& stack)
 {
-    if (s_rules.clearDefense && stack.Is(creatureDefending)) {
+    if (s_rules->clearDefense && stack.Is(creatureDefending)) {
         stack.sMonInfo.defenseSkill=max(0,stack.sMonInfo.defenseSkill-stack.DefendBonus);
         stack.DefendBonus=0;
         stack.sMonInfo.attributes&=~creatureDefending;
@@ -337,7 +592,7 @@ void regainTurn(army& stack)
 
 bool meleeCommander(army& stack)
 {
-    if (!s_rules.commanderMelee || stack.armyType<eCreatureCommanderAttacker ||
+    if (!s_rules->commanderMelee || stack.armyType<eCreatureCommanderAttacker ||
         stack.armyType>=eCreatureSylvanCentaur || !stack.Is(creatureShootingArmy))
         return false;
     stack.sMonInfo.attributes&=~creatureShootingArmy;
@@ -351,33 +606,27 @@ int tacticalChoice(combatManager& b,int spell,int hex)
         return spell;
     hero* caster=b.Heroes[b.currControl];
     army* target=b.cell[hex].get_army();
-    if (!caster || !target || !caster->SpellIsAvailable(eSpellBerserk))
+    if (!caster || !target || !caster->is_in_spellbook(eSpellBerserk))
         return spell;
     TacticalSpell e={0};
     e.spell=spell;
     e.fire=caster->get_spell_level(eSpellBerserk,b.m_magicTerrain);
     e.known=true;
     e.mana=caster->mana;
-    e.cost=caster->GetManaCost(eSpellBerserk,b.ArmyGroups[1-b.currControl],b.m_magicTerrain);
+    e.price=caster->GetManaCost(eSpellBerserk,b.ArmyGroups[1-b.currControl],b.m_magicTerrain);
     e.valid=b.ValidSpellTargetArmy(eSpellBerserk,b.currControl,target,true,combatManager::eCasterHero);
-    // Defer the random draw until the module has confirmed eligibility.
     TacticalSpellResult r={0};
-    if (!emit(e,r) || !r.berserk)
-        return spell;
-    e.roll=SRandom(0,1);
-    r.berserk=0;
-    return emit(e,r) && r.berserk ? eSpellBerserk : spell;
+    // combatManager::CastSpell will charge the chosen spell once.
+    return emit(e,r) && r.berserk && e.price<=caster->mana ? eSpellBerserk : spell;
 }
 
 // The strongest penalty in a category replaces the stock -1. Own-army
 // bonuses are additive. Both the hover text and the battle use this rule.
 int influence(const armyGroup* group,Influence kind,int* creature)
 {
-    if (!group)
+    if (!group || unsigned(kind) > LuckPenalty)
         return 0;
-    const int* values=kind==MoraleAura ? s_rules.morale :
-            kind==MoralePenalty ? s_rules.enemyMorale :
-            kind==LuckAura ? s_rules.luck : s_rules.enemyLuck;
+    const unsigned char* values = s_influence[kind];
     int amount=0;
     for (int i=0;i<7;++i) {
         int unit=group->armies[i];
@@ -403,6 +652,43 @@ bool describeInfluence(const armyGroup* group,Influence kind,std::string& line)
     line+=GetArmyName(TCreatureType(creature));
     line+=value;
     return true;
+}
+
+// 0x10006B35. Uland (Clova in the hero table) and Deemer start
+// with the Basic rank in both of their skills.
+int pluginSkillRank(int hero, int slot, int current, bool restore)
+{
+    if ((hero == eHeroClova && slot == 0) || (hero == eHeroDeemer && slot == 1))
+        return restore ? eMasteryAdvanced : eMasteryBasic;
+    return current;
+}
+
+// 0x1000BAD5. The computer and the spell book treat Land Mine and
+// Fire Wall as damage spells.
+u32 pluginSpellFlags(int spell, u32 current, bool restore)
+{
+    if (spell == eSpellLandMine || spell == eSpellFireWall)
+        return restore ? current & ~SPELL_FLAG_DAMAGE : current | SPELL_FLAG_DAMAGE;
+    return current;
+}
+
+void pluginTables(bool restore)
+{
+    // A map can start with an Artifact Merchant or a Freelancers Guild
+    // and no Marketplace. The plugin sets the first entry of all three
+    // tables to the same rate (0x678344, 0x678370, 0x67839C).
+    const float rate = restore ? 0.0f : 0.1f;
+    fTradingPostEfficency[0] = fArtifactEfficency[0] = fCreatureEfficency[0] = rate;
+
+    for (int i = 0; i < kNumHeroes; ++i) {
+        THeroTraits& traits = g_heroTraitsStorage[i];
+        traits.m_1stSkillLevel = TSkillMastery(pluginSkillRank(i, 0, traits.m_1stSkillLevel, restore));
+        traits.m_2ndSkillLevel = TSkillMastery(pluginSkillRank(i, 1, traits.m_2ndSkillLevel, restore));
+    }
+    for (int spell = 0; spell < kNumSpells; ++spell) {
+        TSpellTraits& traits = g_spellTraitsImp[spell];
+        traits.m_flags = pluginSpellFlags(spell, traits.m_flags, restore);
+    }
 }
 
 }

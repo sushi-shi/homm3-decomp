@@ -1,0 +1,142 @@
+{
+  "adventure_cave": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Defeat the entrance guards and explore a cave one passage at a time. Meet rogues and hermits, fight prepared ambushes, uncover treasure and carry new powers into battle.",
+    "encounters": {
+      "fork": {"infernalTroglodyte": 70},
+      "basilisks": {"greaterBasilisk": 84},
+      "graves": {"ghost": 210}
+    },
+    "bindings": [
+      {
+        "name": "rooms", "rule": "cave.rooms",
+        "at": [{
+          "on": "visit", "object": "pyramid", "subtype": 57, "title": "Adventure Cave",
+          "choices": {"fork": "Defeat the entrance guards", "basilisks": "Enter the basilisk den", "graves": "Descend into the graves"},
+          "allow": {"fight": ["fork", "basilisks", "graves"]}
+        }]
+      },
+      {
+        "rule": "field.crypt",
+        "at": [{"on": "round", "encounter": "graves", "side": "defender", "allow": {"summon": ["ghost"]}}]
+      },
+      {
+        "rule": "field.basilisks",
+        "at": [
+          {"on": "deploy", "encounter": "basilisks", "side": "defender", "allow": {"apply": {"target": ["petrified"]}}},
+          {"on": "round", "encounter": "basilisks", "allow": {"summon": ["crusader"]}}
+        ]
+      },
+      {
+        "rule": "cave.den", "owner": "site", "state": ["hidden", "taken"],
+        "at": [{"on": "result", "encounter": "basilisks", "allow": {"save": true, "resource": ["gold", "mercury"]}}]
+      },
+      {
+        "rule": "cave.crypt", "owner": "site", "state": ["hidden", "taken"],
+        "at": [{"on": "result", "encounter": "graves", "allow": {"save": true, "resource": ["gold", "crystal"]}}]
+      },
+      {"rule":"quests_rates.contract","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]}
+    ]
+  },
+  "artificer": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Upgrade, exchange or combine artifacts, commission a new one or sell backpack items for gold or Mithril. The Artificer takes two jobs a day. The second costs double.",
+    "bindings": [{
+      "name": "invoice", "rule": "services.workshop",
+      "owner": "site",
+      "state": {"record": {"day": {"int": [0, 2147483647]}, "jobs": {"int": [0, 2]}}},
+      "at": [{
+        "on": "visit", "object": "pyramid", "subtype": 52, "title": "Artificer",
+        "label": "Commission an artifact", "allow": {"resource": ["gold", "mithril"], "save": true}
+      }]
+    },
+      {"name":"resale","term":{"op":"scale","n":2500},"at":[{"on":"attribute","stat":"reward"}]},
+      {"name":"gold_per_bar","term":{"op":"add","n":1000},"at":[{"on":"attribute","stat":"cost"}]},
+      {"name":"work_time","term":{"op":"add","n":100},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "death_chamber": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Challenge the Undead King and his growing court of liches and ghosts. Claim treasure on victory. The chamber refills after the court recovers.",
+    "bindings": [
+      {"rule":"quests_rates.treasury","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
+      {"rule":"quests_rates.vitality","at":[{"on":"attribute","stat":"health","allow":{"add":true}}]},
+      {"rule":"quests_rates.might","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
+      {"rule":"quests_rates.spirits","at":[{"on":"attribute","stat":"growth","allow":{"add":true}}]},
+      {"name":"recovery_days","term":{"op":"add","n":28},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "emerald_tower": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Sacrifice troops and resources to improve their species everywhere, including enemy armies. Each tower acts once per month. Repeat lessons cost extra. Mithril unlocks special abilities.",
+    "bindings": [{
+      "name": "invoice", "rule": "tower",
+      "at": [{
+        "on": "visit", "object": "pyramid", "subtype": 65, "title": "Emerald Tower",
+        "choices": {"attack":"Attack", "defense":"Defense", "damage":"Damage", "health":"Hit points",
+                    "speed":"Speed", "growth":"Growth", "shots":"Ammunition", "charges":"Spells", "ability":"Ability"},
+        "bill": {"gems": 7},
+        "allow": {"resource": ["wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold"]}
+      }]
+    },
+      {"rule":"quests_rates.sacrifice","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
+    ]
+  },
+  "fishing_well": {
+    "builtin": true,
+    "description": "Fish after refilling spell points. Each cast spends up to 5000 movement. Draw an odd catch, a chest or a battle once per well per month. Generated maps also have tunnels.",
+    "encounters": {"undertow": {"waterElemental": 8}},
+    "bindings": [{
+      "name": "catch", "rule": "fishing",
+      "owner": "site",
+      "state": {"record": {
+        "month": {"int": [0, 2147483647]},
+        "deck": {"array": ["oddity", "beast", "chest", "tunnel"], "limit": 4},
+        "pending": ["none", "oddity", "beast", "chest", "tunnel"]
+      }},
+      "at": [
+        {
+          "on": "visit", "object": "magicWell", "title": "Fishing Well",
+          "choices": {"cast":"Cast a line", "explore":"Cast a line in unknown waters",
+                      "oddity":"Examine the catch", "beast":"Defend the party", "chest":"Haul up the chest", "tunnel":"Explore the tunnel"},
+          "allow": {"draw":true, "save":true, "pool":["movement"], "fight":["undertow"]}
+        },
+        {"on": "result", "allow": {"save":true, "resource":["gold"]}}
+      ]
+    },
+      {"name":"troop_bid","term":{"op":"scale","n":30000},"at":[{"on":"attribute","stat":"reward"}]},
+      {"rule":"quests_rates.comrades","at":[{"on":"attribute","stat":"growth","allow":{"add":true}}]}
+    ]
+  },
+  "forgotten_shrine": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Offer the rest of the hero's movement to receive a blessing for the next battle.",
+    "bindings": [
+      {"name":"minimum_offering","term":{"op":"add","n":201},"at":[{"on":"attribute","stat":"cost"}]},
+      {"name":"blessing_rounds","term":{"op":"add","n":50},"at":[{"on":"attribute","stat":"duration"}]}
+    ]
+  },
+  "potion_fountains": {
+    "media": "wog",
+    "builtin": true,
+    "description": "Bottle three doses at a fountain. Drink Hydromel, Berserker or Venus before combat. Mixing Hydromel and Berserker may cost one point of Power until dawn.",
+    "bindings": [
+      {"name":"mixing_risk","term":{"op":"add","n":5000},"at":[{"on":"attribute","stat":"chance"}]}
+    ]
+  },
+  "tavern_gambling": {
+    "builtin": true,
+    "description": "Spend movement and wager gold at a tavern. Luck and Fortune can win a prize, attract suspicion or spark a brawl. Suspicion fades after four days away from the table.",
+    "bindings": [
+      {"rule":"quests_rates.wager","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]},
+      {"name":"movement","term":{"op":"add","n":300},"at":[{"on":"attribute","stat":"duration"}]},
+      {"name":"luck_per_point","term":{"op":"add","n":7},"at":[{"on":"attribute","stat":"power"}]},
+      {"name":"jackpot","term":{"op":"scale","n":20000},"at":[{"on":"attribute","stat":"reward"}]}
+    ]
+  }
+}

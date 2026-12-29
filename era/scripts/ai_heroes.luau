@@ -23,4 +23,12 @@ local function specialty(kind:number,subject:number):number
     elseif kind==8 and subject==1 then return 35 end
     return 100
 end
-return table.freeze({specialty=specialty})
+-- Morning ties favor the later hero ID. A tavern challenger needs a
+-- strict improvement to displace an existing hero of the same rank.
+local function score(c: api.TurnCandidate): number
+    local p = c.primary
+    local level = 6 * specialty(c.ability,c.subject) // 100
+    return c.level * level + p[0] * 3 // 2 + p[1] * 3 // 2 + p[2] + p[3] - math.max(0, p[3] - 18) // 2
+end
+
+return table.freeze({specialty=specialty, score=score})

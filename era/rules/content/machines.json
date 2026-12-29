@@ -1,0 +1,47 @@
+{
+  "field_repairs": {
+    "description": "After victory, spend gold and movement to repair each lost war machine. Artillery, Ballistics, First Aid and a machine specialty reduce the cost.",
+    "builtin": true,
+    "bindings": [
+      {"name": "gold", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "cost", "allow": {"scale": true}}]},
+      {"name": "travel", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "duration", "allow": {"scale": true}}]}
+    ]
+  },
+  "machine_capture": {
+    "description": "Take surviving Ballistas, Ammo Carts and First Aid Tents from a defeated hero when your equipment has room. Ctrl-click an installed machine on your hero sheet to discard it after confirmation.",
+    "builtin": true
+  },
+  "buy_all": {
+    "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",
+    "builtin": true
+  },
+  "machine_upgrades": {
+    "description": "Town workshops sell three upgrades per day, up to hero level. Stronger machines slow targets, restore mana, revive troops or throw fire. Click a machine on the hero sheet to change deployment.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "machines_rates.efficiency", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "machines_rates.catapult", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]}
+    ]
+  },
+  "field_artillery": {
+    "description": "Ballistics brings Catapults into open battles with a chance to crush a soldier. First Aid Tents revive casualties, Ammo Carts improve land movement and Ballistas deal 4 to 6 base damage.",
+    "builtin": true,
+    "bindings": [
+      {"name": "price", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "cost"}]},
+      {"rule": "machines_rates.critical", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
+    ]
+  },
+  "machine_stock": {
+    "description": "Buy and transfer stacks of machines. Factories and town workshops receive stock on Mondays. Additional tents improve treatment and carts replenish spell points in battle.",
+    "builtin": true,
+    "bindings": [
+      {"name": "monday", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "growth"}]},
+      {"name": "capacity", "term": {"op": "cap", "n": 150}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "machines_rates.specialist", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
+    ]
+  },
+  "warfare": {
+    "description": "Learn Artillery, Ballistics and First Aid together as Warfare. The three proficiencies share one skill slot and rank. Click its icon to choose the one displayed.",
+    "builtin": true
+  }
+}

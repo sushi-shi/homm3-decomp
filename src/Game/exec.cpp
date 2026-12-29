@@ -11,6 +11,14 @@
 #include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
+#include "cmbtmgr.h"
+#include "game.h"
+#include "era.h"
+#include "era_demolition.h"
+#include "townmgr.h"
+#include "era_repairs.h"
+#include "era_rematch.h"
+#include "era_before_battle.h"
 
 executive::executive()
 {
@@ -180,6 +188,8 @@ void executive::CallManager(baseManager* newManager)
                 RemoveManager(newManager);
                 throw;
             }
+            if (newManager == gpTownManager)
+                Era::leaveTowns();
             RemoveManager(newManager);
         } catch (...) {
             if (saved == gpAdvManager) {
@@ -194,7 +204,8 @@ void executive::CallManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->Sleep(false);
-            gpAdvManager->RedrawAdvScreen();
+            if (newManager != gpCombatManager || (!Era::rematchAsked() && !Era::unseenBattle()))
+                gpAdvManager->RedrawAdvScreen();
             KBChangeMenu(gDefaultMenu);
             gpAdvManager->ForceNewHover();
             gpAdvManager->OverrideBottomView(
@@ -202,6 +213,14 @@ void executive::CallManager(baseManager* newManager)
             if (gpWindowManager->isWaitingForFadeIn)
                 gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
         } else {
+            // Demolition can start a battle from inside the town. Opening
+            // the town again uses the site of that battle (0x4B09D0).
+            if (saved && saved == gpTownManager && newManager == gpCombatManager && Era::plugins()) {
+                const type_point point = gpCombatManager->GetMapPoint();
+                const i32 id = gpGame->GetTownId(point.x, point.y, point.z);
+                if (id >= 0)
+                    gpTownManager->SetTown(gpGame->GetTown(id));
+            }
             if (AddManager(saved, APPEND_PRIORITY))
                 ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
         }

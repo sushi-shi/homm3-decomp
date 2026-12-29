@@ -1,13 +1,13 @@
 --!strict
+--@option 751
 -- ERA Scripts 751 by D'yacon. Apply the usual hero and item bonuses afterwards.
 local api = require("./api")
 local skill = require("./ids").skill
-local text = require("./english").es751
-local levels = { text.desc1, text.desc2, text.desc3 }
+local say = require("./text_es751").say
 local percent = { 15, 30, 50 }
 
-local function casualties(_e: api.Scenario, r: api.ScenarioResult)
-    r.raiseOwnDead = true
+local function casualties(e: api.BattleResult, r: api.BattleResultResult)
+    if e.stage == "casualties" then r.raiseFrom = "own" end
 end
 
 local function factor(e: api.Necromancy, r: api.NecromancyResult)
@@ -16,8 +16,8 @@ end
 
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.kind == "skill" and e.id == skill.necromancy and e.rank > 0 then
-        r.text = levels[e.rank]
+        r.text = say("es.751.desc" .. e.rank)
     end
 end
 
-return { onScenario = casualties, onNecromancy = factor, onDescription = describe }
+return { onBattleResult = api.at(490, casualties), onNecromancy = factor, onDescription = describe }

@@ -1,0 +1,34 @@
+#ifndef HOMM3_ERA_REWARDS_H
+#define HOMM3_ERA_REWARDS_H
+#include "struct.h"
+
+class hero;
+class town;
+
+namespace Era {
+class FieldTraining;
+struct BattleEncounter;
+
+// Checkpoints on either side of the prize and bank callbacks.
+// Only recovery has an original army for casualty comparisons.
+enum RewardStage { FieldRecovery = 1, FieldTrophies, FieldSupplies, FieldEarnings,
+                   FieldDefeat, FieldAdventure };
+bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
+                  const int units[2][7] = 0, const int counts[2][7] = 0,
+                  const BattleEncounter* encounter = 0, bool simulated = false);
+
+// One snapshot per encounter, outside the rematch loop. The fate of one
+// battle never supplies the defender, walls or equipment for another.
+class BattleRewards {
+    int m_id[2], m_owner[2], m_equipped[2];
+    type_point m_origin[2];
+    bool m_town, m_fortified;
+
+public:
+    BattleRewards(const hero* left, const hero* right, const town* city);
+    void borrowedAttacker() { m_id[0] = -1; }
+    bool complete(int side, bool simulated, bool finishHeroes, bool retreated,
+                  bool surrendered, FieldTraining* training);
+};
+}
+#endif

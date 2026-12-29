@@ -1,0 +1,35 @@
+# The stockpile is on the map when it loads. Both games roll its state
+# before the runner saves the opening turn and reloads for each visit.
+map All for One.h3m
+preset core
+
+case map start
+
+case decline the challenge
+answer no
+visit 16/0
+
+case reclaim the stockpile
+setup erm HE*:C0/0/13/300
+setup erm HE*:A0
+setup erm HE*:I2
+answer yes no
+visit 16/0
+visit 16/0
+
+# HE*:A0 above puts the book in the backpack. Equip it in slot 17 this
+# time, as in option 725. ReMagic makes Lightning Bolt a level 3 spell.
+case learn the spells
+setup erm HE*:C0/0/13/300
+setup erm HE*:A1/0/17
+setup erm HE*:I2
+answer yes no
+visit 16/0
+
+case learn the spells with Wisdom
+setup erm HE*:C0/0/13/300
+setup erm HE*:A1/0/17
+setup erm HE*:S7/1
+setup erm HE*:I2
+answer yes no
+visit 16/0

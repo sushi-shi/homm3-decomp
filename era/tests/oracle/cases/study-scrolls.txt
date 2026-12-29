@@ -1,0 +1,65 @@
+# Shift-click the first Mage Guild. HE:A identifiers 1001.. encode a
+# scroll. Bloodlust (43) costs 5 mana and 5 * 5 * 5 = 125 gold to copy.
+# The guild itself teaches Magic Arrow on entry. Choose an absent spell.
+map field
+module es_study_scrolls
+setup erm CA12/12/0:B6/0
+
+case the town has no visiting hero
+townscreen 0 0+shift
+expect-say dialog 1 1
+
+case the visiting hero lacks a spell book
+setup erm HE0:P12/12/0/1
+townscreen 0 0+shift
+expect-say dialog 1 1
+expect hero.0.worn.17 -1/-1
+
+case an empty spell book without a scroll
+setup erm HE0:P12/12/0/1
+setup erm HE0:A1/0/17
+townscreen 0 0+shift
+expect-say dialog 1 1
+
+case accept a lesson with exactly enough gold
+setup erm HE0:P12/12/0/1
+setup erm HE0:A1/0/17 M43/0
+setup erm HE0:A1044
+setup erm OW:R0/6/125
+answer yes
+townscreen 0 0+shift
+expect player.0.gold 0
+expect hero.0.spell.43 1
+expect hero.0.pack.0 -1/-1
+
+case keep the scroll when short one gold
+setup erm HE0:P12/12/0/1
+setup erm HE0:A1/0/17 M43/0
+setup erm HE0:A1044
+setup erm OW:R0/6/124
+answer yes
+townscreen 0 0+shift
+expect-say dialog 1 1
+expect player.0.gold 124
+expect hero.0.spell.43 0
+expect hero.0.pack.0 1/43
+
+case decline a lesson
+setup erm HE0:P12/12/0/1
+setup erm HE0:A1/0/17 M43/0
+setup erm HE0:A1044
+setup erm OW:R0/6/125
+answer no
+townscreen 0 0+shift
+expect player.0.gold 125
+expect hero.0.spell.43 0
+expect hero.0.pack.0 1/43
+
+case the spell is beyond the first guild level
+setup erm HE0:P12/12/0/1
+setup erm HE0:A1/0/17 M16/0
+setup erm HE0:A1017
+townscreen 0 0+shift
+expect-say dialog 1 1
+expect hero.0.spell.16 0
+expect hero.0.pack.0 1/16

@@ -10,6 +10,7 @@ public:
     TCreatureType type;
     i32 value;
     i16 amount;
+    i32 troops;   // the whole number, for AI_arrange_army
 
     bool operator<(const type_creature_value& arg) const
     {

@@ -13,6 +13,8 @@
 #include "customcampaign.h"
 #include "game.h"
 #include "campaignbrief.h"
+#include "era_maps.h"
+#include "era.h"
 
 #include "advmgr.h"
 #include "border.h"
@@ -80,9 +82,11 @@ void TCampaignBrief::Select(i32 which)
         case MAP_DIMENSION_EXTRA_LARGE:
             msg.extra = MAP_SIZE_EXTRA_LARGE;
             break;
-        default:
-            msg.extra = MAP_SIZE_FRAME_ALL;
+        default: {
+            const iconWidget* icon = static_cast<iconWidget*>(GetWidget(WHICHMAP_ID));
+            msg.extra = Era::sizeFrame(m_scenarios[which].Size, Era::sizeFrames(icon ? icon->Sprite : NULL));
             break;
+        }
         }
         BroadcastMessage(msg);
 
@@ -90,10 +94,16 @@ void TCampaignBrief::Select(i32 which)
         // Begin stays enabled. If this region has fewer bonuses, none of
         // them is given. In a list of starting heroes or earlier maps, the
         // game reads past the end.
-        if (!m_campaign->get_scenario(which)->get_bonus_count()) {
+        const i32 choices = m_campaign->get_scenario(which)->get_bonus_count();
+        if (!choices) {
             widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(true);
+        } else if (!g_campaignBriefViewFromGame &&
+                   u32(gpGame->sCampaign.get_bonus_choice()) >= u32(choices) && Era::installed()) {
+            // Another region can have fewer choices, or none at all.
+            gpGame->sCampaign.set_bonus_choice(t_campaign_state::BRIEFING_CHOICE_NONE);
+            GetWidget(DIALOG_RETURN_OK)->enable(false);
         }
         UpdateBonusIcons();
         update_difficulty();
@@ -138,7 +148,7 @@ void TCampaignBrief::ResetMapAndDescription(i32 which)
     msg.codeY = MAP_NAME_ID;
     msg.extra = reinterpret_cast<intptr_t>(m_scenarios[which].Name.c_str());
     BroadcastMessage(msg);
-    m_scroller->set_text(m_scenarios[which].Description.c_str());
+    m_scroller->setArticle(m_scenarios[which].Description.c_str());
 }
 
 void TCampaignBrief::ClearSelected()
@@ -404,26 +414,17 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
     && !HOMM3_FIX_BUGS
     // Retail bug: the filename pointer outlives the temporary string.
-    const char* campaignFilename =
-        gpGame->sCampaign.get_file_name().c_str();
+    const char* campaignFilename = Era::installed()
+        ? gpGame->sCampaign.CampaignFilename.c_str() : gpGame->sCampaign.get_file_name().c_str();
 #else
     const std::string filename = gpGame->sCampaign.get_file_name();
     const char* campaignFilename = filename.c_str();
 #endif
     m_campaign = new t_campaign_header(campaignFilename);
-    if (!m_campaign->open()) {
-        switch (m_campaign->get_error()) {
-        case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
-            NormalDialog(
-                format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
-                NORMAL_DIALOG_DEFAULT);
-            break;
-        case t_campaign_header::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
-            NormalDialog(
-                format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT], campaignFilename).c_str(),
-                NORMAL_DIALOG_DEFAULT);
-            break;
-        }
+    if (!(newCampaign ? m_campaign->open() : m_campaign->openForProgress(gpGame->sCampaign, bViewFromGame))) {
+        if (bViewFromGame && Era::installed())
+            oldVolume = gConfig.musicOn;
+        m_campaign->showError();
         delete m_campaign;
         m_campaign = NULL;
         return;
@@ -553,11 +554,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     481, 253, 270, 108, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL],
                     "smalfont.fnt",
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
-    m_scroller = new type_text_scroller(
-        m_scenarios[m_selectedScenario].Description.c_str(),
+    m_scroller = new type_text_scroller("",
         481, 278, 277, 108,
         "smalfont.fnt",
         font::WHITE, slider::BLUE);
+    m_scroller->setArticle(m_scenarios[m_selectedScenario].Description.c_str());
     Widgets.push_back(m_scroller);
 
     Widgets.push_back(new iconWidget(
@@ -803,7 +804,14 @@ i32 TCampaignBrief::message_handler(message& msg)
                     brief->m_campaign->get_starting_position(selected, choice);
                 strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
                 giThisGamePos = gamePos;
-                brief->m_campaign->start_scenario(selected, choice);
+                if (!brief->m_campaign->start_scenario(selected, choice)) {
+                    UnloadProgressBar();
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    Era::showMapStartError();
+                    msg.codeY = DIALOG_RETURN_CANCEL;
+                    exitFlag = true;
+                    break;
+                }
                 IncProgressBar(true);
                 gpSoundManager->StopMP3();
                 IncProgressBar(true);
@@ -946,7 +954,8 @@ std::string get_campaign_name()
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
     && !HOMM3_FIX_BUGS
     // Retail bug: the filename pointer outlives the temporary string.
-    const char* fileName = gpGame->sCampaign.get_file_name().c_str();
+    const char* fileName = Era::installed()
+        ? gpGame->sCampaign.CampaignFilename.c_str() : gpGame->sCampaign.get_file_name().c_str();
     t_campaign_header* header =
         new t_campaign_header(fileName);
 #else

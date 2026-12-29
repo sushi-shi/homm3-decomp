@@ -15,7 +15,7 @@ It needs no Windows executable, display, game data or ERM checkout. Override
 the inputs and both results, then the process exits with a nonzero status.
 All groups are checked for missing or reordered cases even when replaying
 one group. By default each rule runs in its own minimal profile. `--wog`
-loads the [WoG preset](../wog.cfg) in launcher order and selects the 4,874
+loads the [WoG preset](../wog.cfg) in launcher order and selects the 4,861
 cases whose modules and settings apply, including placement at 100%.
 
 [The capture](era-2.306.tsv) stores a rule name, space-separated numeric
@@ -80,6 +80,14 @@ research roll. For First Aid the recorder supplies the roll, runs the
 original healing calculation and checks one damaged stack. It stops
 before changing the battlefield or displaying a message. The native tests
 exercise the slot search, equipment check and actual stack update.
+
+The capture ran with a creature table in which the Santa Gremlin (173) had
+the fight value 300, the value 300 and the growth 16. The `crtraits.txt` of
+the released WoG mod, and the released game when it runs, have 500, 200 and 1.
+Its eight rows in `companion` and `week` were computed again from the table of
+the release with the original functions (`29 wog - henchmen.erm`,
+`58 wog - week of monsters.erm` line 385); the same calculation gives all
+1,162 recorded `companion` rows.
 
 ## Check the engine handoff
 

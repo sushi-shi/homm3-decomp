@@ -4,18 +4,20 @@
 class army;
 class combatManager;
 namespace Era {
+struct MonsterPerkResult;
 void resetPerks();
 void configurePerks();
 void monsterMorning(int player);
-int monsterCounters(int unit);
-int monsterArmor(int unit, int defense);
-bool ignoresSlow(int unit);
-int exposure(int unit, int spell, int damage);
-void wards(combatManager& battle);
-void activeMonster(army* who);
-int battleRange(const army* who, int speed);
-void monsterAttack(army* who);
-bool monsterHit(army* who, army* target, bool ranged);
-void recoverMonster(army* who);
+const MonsterPerkResult& perks(int unit);
+int exposure(int unit, int spell, int original, int damage);
+void beginInstinct(combatManager& battle);
+void instinctRound(combatManager& battle);
+void instinctTurn(army& who);
+int instinctSpeed(const army& who);
+int extraReplies(int unit);
+void instinctActivation(army& who);
+void instinctAim(army& who);
+bool instinctHit(army& source, army& target, bool ranged, bool answer);
+void instinctEnd();
 }
 #endif

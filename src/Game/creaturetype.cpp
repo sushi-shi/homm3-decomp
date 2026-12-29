@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "advmgr_objects.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 
@@ -283,9 +284,15 @@ TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes] = g_creatu
 
 const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
 
+// Four-creature dwellings use one row each for elementals and golems.
+TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
+    { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
+    { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
+};
+
 // Each single-creature dwelling subtype has its own entry. Several
 // subtypes offer the same creature.
-const TCreatureType gCreatureGenerator1Types[ERA_CREATURE_GENERATOR_1_TYPE_COUNT] = {
+TCreatureType gCreatureGenerator1Types[ERA_CREATURE_GENERATOR_1_TYPE_COUNT] = {
     eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder,
     eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur,
     eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil,
@@ -307,13 +314,7 @@ const TCreatureType gCreatureGenerator1Types[ERA_CREATURE_GENERATOR_1_TYPE_COUNT
     eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental,
     eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar,
     eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll,
-    eCreatureSupremeArchangel, eCreatureDiamondDragon, eCreatureLordOfThunder,
-    eCreatureHellBaron, eCreatureBloodDragon, eCreatureDarknessDragon,
-    eCreatureGhostBehemoth, eCreatureHellHydra, eCreatureSacredPhoenix,
-    eCreatureLavaSharpshooter, eCreatureArcticSharpshooter, eCreatureGorynych,
-    eCreatureNightmare, eCreatureAirMessenger, eCreatureWarZealot, eCreatureSantaGremlin,
-    eCreatureSylvanCentaur, eCreatureSorceress, eCreatureWerewolf, eCreatureHellSteed,
-    eCreatureDracolich,
+    // The game fills WoG slots 80..100 from the active expansion roster.
 };
 
 // Each town lists its seven base creatures followed by their upgrades
@@ -450,61 +451,14 @@ TCreatureType get_base_creature(TCreatureType type)
     return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
 }
 
-// WoG adds 47 contiguous rows after the Arrow Tower. Combat sprite
-// identifiers, zero-based tiers and most abilities come from the WoG
-// roster. Use CRTRAITS ammunition for ranged attacks. Both commander
-// sides use the same nine animations. Sound effects come from a
-// corresponding unit in the installed game.
-struct ExpansionUnit {
-    const char* sprite;
-    i32 sample;
-    i32 tier;
-    u32 flags;
-};
-
-static const ExpansionUnit expansionUnits[] = {
-    { "zm150z.def", 13, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing2 | creatureFreeAttack },
-    { "zm151z.def", 27, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack },
-    { "zm152z.def", 41, 7, creatureAlive | creatureTwoAttacks | creatureNoMeleePenalty | creatureImmuneToMindSpells | creatureKing3 },
-    { "zm153z.def", 55, 7, creatureAlive | creatureKing2 | creatureFreeAttack },
-    { "zm154z.def", 69, 7, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureDoubleWide | creatureFlyingArmy | creatureDragon | creatureKing1 },
-    { "zm155z.def", 83, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack | creatureFreeAttack },
-    { "zm156z.def", 97, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureFlyingArmy },
-    { "zm157z.def", 111, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureFreeAttack },
-    { "zm158z.def", 131, 7, creatureAlive | creatureImmuneToFireSpells | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureHasExtendedAttack },
-    { "zm159g.def", 61, 2, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureFlyingArmy },
-    { "zm160g.def", 136, 6, creatureAlive },
-    { "zm161g.def", 136, 6, creatureAlive },
-    { "zm162g.def", 136, 6, creatureAlive },
-    { "zm163g.def", 136, 6, creatureAlive },
-    { "zm164gd.def", 114, 4, creatureImmuneToMindSpells | creatureNoMorale | creatureImmuneToFireSpells },
-    { "zm165gd.def", 113, 4, creatureImmuneToMindSpells | creatureNoMorale },
-    { "zm166gd.def", 112, 4, creatureImmuneToMindSpells | creatureNoMorale },
-    { "zm167gd.def", 115, 4, creatureImmuneToMindSpells | creatureNoMorale },
-    { "zm168dg.def", 111, 6, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureDragon | creatureFlyingArmy | creatureFreeAttack },
-    { "zm169zl.def", 9, 4, creatureAlive | creatureNoMeleePenalty | creatureTwoAttacks },
-    { "zm170sw.def", 137, 3, creatureAlive },
-    { "zm171sr.def", 137, 3, creatureAlive },
-    { "zm172n.def", 53, 5, creatureAlive | creatureDoubleWide | creatureHasExtendedAttack | creatureImmuneToMindSpells },
-    { "zm173m.def", 29, 0, creatureAlive },
-    { "zm174npc.def", 7, 0, creatureAlive },
-    { "zm175npc.def", 19, 0, creatureAlive },
-    { "zm176npc.def", 35, 0, creatureAlive },
-    { "zm177npc.def", 47, 0, creatureAlive },
-    { "zm178npc.def", 65, 0, creatureUndead | creatureNoMorale },
-    { "zm179npc.def", 77, 0, creatureAlive },
-    { "zm180npc.def", 91, 0, creatureAlive },
-    { "zm181npc.def", 105, 0, creatureAlive },
-    { "zm182npc.def", 129, 0, creatureAlive },
-    { "zm192z.def", 15, 2, creatureAlive | creatureTwoAttacks },
-    { "zm193z.def", 136, 4, creatureAlive },
-    { "zm194z.def", 99, 3, creatureAlive },
-    { "zm195z.def", 53, 5, creatureAlive | creatureDoubleWide | creatureHasExtendedAttack | creatureImmuneToFireSpells },
-    { "zm196z.def", 65, 7, creatureDragon | creatureDoubleWide | creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureFlyingArmy | creatureFireballAttack }
-};
+// Additional CRTRAITS rows carry the same numeric fields as the original
+// sheet. The game installs their visual and combat traits after this read.
+static void wogAbilities();
+static const char* wogAbility(i32 id, const char* text);
 
 static void initializeExpansionUnits()
 {
+    wogAbilities();
     TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("crtraits.txt");
     if (!sheet)
         return;
@@ -513,25 +467,9 @@ static void initializeExpansionUnits()
             i32 row = id + 35;
             if (sheet->GetNumberOfColumns(row) < 24)
                 continue;
-            const ExpansionUnit& unit = expansionUnits[id - eCreatureSupremeArchangel
-                - (id >= eCreatureCommanderDefender ? kNumTownTypes : 0)];
             TCreatureTypeTraits& t = g_creatureTypeTraitsStorage[id];
-            t.townType = eTownNeutral;
-            t.level = unit.tier;
-            t.cSamplePrefix = g_creatureTypeTraitsStorage[unit.sample].cSamplePrefix;
-            t.m_sprite_name = unit.sprite;
-            t.attributes = unit.flags;
             InitializeCreatureTypeTraits(id, sheet->GetRow(row));
-            // WoG initializes the Santa Gremlin after reading CRTRAITS.
-            // These are the values returned by MA:F/I/G before the first
-            // turn in ERA 2.306, including games without henchmen.
-            if (id == eCreatureSantaGremlin) {
-                t.baseFightValue = 300;
-                t.AI_value = 300;
-                t.growthRate = 16;
-            }
-            if (t.numShots > 0)
-                t.attributes |= creatureShootingArmy;
+            t.special_ability = wogAbility(id, t.special_ability);
         }
     }
     delete sheet;
@@ -645,6 +583,42 @@ public:
 private:
     char* m_string;
 };
+}
+
+// ERA's texts (WoG_Creatures_Original.json) go before the tables and differ from them for two creatures.
+static const char* wogAbility(i32 id, const char* text)
+{
+    if (id == eCreatureArchDevil)
+        return "Teleportation. -1 enemy luck. No enemy retaliation. Hates angels.";
+    if (id == eCreatureGhost)
+        return "Flies. Attract dead souls.";
+    return text;
+}
+
+// WoG describes the abilities of the game's creatures in its own table (h3era.exe 0x7117EF).
+// The other columns are the game's, but for the shots of the Centaurs (era_rules.cpp).
+//
+//   row   2 header rows | 8 towns of 14, a gap of 3 after each | 6 | gap | 14 | gap | 13 | gap | machines
+static void wogAbilities()
+{
+    static TAutoStrPtr texts[kNumCreatureAndSiegeWeaponTypes];
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("zcrtrait.txt");
+    if (!sheet)
+        return;
+    for (i32 id = 0; id <= eCreatureArrowTower; ++id) {
+        const i32 neutral = 8 * TOWN_CREATURE_ROWS;
+        const i32 conflux = neutral + ORIGINAL_NEUTRAL_CREATURE_ROWS;
+        const i32 newer = conflux + TOWN_CREATURE_ROWS;
+        const i32 gaps = id < neutral ? id / TOWN_CREATURE_ROWS : id < conflux ? 8 : id < newer ? 9
+            : id < newer + EXPANSION_NEUTRAL_CREATURE_ROWS ? 10 : 11;
+        const i32 row = id + CREATURE_SHEET_HEADER_ROWS + gaps * CREATURE_SHEET_GROUP_GAP;
+        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < 24)
+            continue;
+        const char* text = wogAbility(id, sheet->GetRow(row)[23]);
+        texts[id].set(strcpy(new char[strlen(text) + 1], text));
+        g_creatureTypeTraitsStorage[id].special_ability = texts[id].get();
+    }
+    delete sheet;
 }
 
 // Copy the two creature names and the special ability text. The columns

@@ -2,17 +2,19 @@
 --@library
 -- ERA framework algorithms independent of the engine. A game ID is a number.
 -- Native Luau tables, strings and scoped locals replace the ERM storage APIs.
+local api = require("./api")
 local function trim(text: string): string
     return (string.gsub(text, "^%s*(.-)%s*$", "%1"))
 end
 
+-- era.locale.thousand_separator in WoG/lang/era.json is a space.
 local function decorate(value: number): string
     if value >= -1000 and value < 1000 then return tostring(value) end
     local digits = tostring(math.abs(value))
     local first = (#digits - 1) % 3 + 1
     local groups = {string.sub(digits, 1, first)}
     for i = first + 1, #digits, 3 do table.insert(groups, string.sub(digits, i, i+2)) end
-    return (if value < 0 then "-" else "") .. table.concat(groups, ",")
+    return (if value < 0 then "-" else "") .. table.concat(groups, " ")
 end
 
 local suffix = {"K", "M", "G"}
@@ -37,13 +39,22 @@ local function formatQuantity(value: number, width: number, digits: number): str
     return sign .. units .. suffix[scale]
 end
 
+-- Alg.IntLog2 in era.dll rounds up: 5 gives 3. A mask with one bit gives its index.
+local function ceilLog2(value: number): number
+    if value < 2 then return 0 end
+    return 32 - bit32.countlz(value - 1)
+end
+
 local function log2(value: number): number
     if value < 1 then return 0 end
     return 31 - bit32.countlz(value)
 end
 
 local limits = {4,9,19,49,99,249,499,999}
-local names = {"Few","Several","Pack","Lots","Horde","Throng","Swarm","Zounds","Legion"}
+-- The monster column of ARRAYTXT.TXT in hmm35wog.pac.
+local names = {"A few (1-4)", "Several (5-9)", "A pack (10-19) of", "Lots (20-49) of",
+    "A Horde (50-99) of", "A Throng (100-249) of", "A Swarm (250-499) of",
+    "Zounds... (500-999)", "A Legion (1000+) of"}
 local function fuzzy(count: number, mode: "short" | "range" | "words"): string
     assert(count >= 0, "negative creature count")
     for i, limit in limits do
@@ -54,6 +65,7 @@ local function fuzzy(count: number, mode: "short" | "range" | "words"): string
             return tostring(lower) .. "-" .. tostring(limit)
         end
     end
+    -- (monNum)<2000/(maxTextLength)=(HUMAN_FRIENDLY) joins with AND, so words stop at 2000.
     if count < 2000 and mode == "words" then return names[9] end
     local scale = if count >= 1e6 then 1e6 else 1000
     return tostring(2 ^ log2(count // scale)) .. (if scale == 1000 then "K+" else "M+")
@@ -127,6 +139,14 @@ local function seedFor(parts: {number}): number
     return hash(table.concat(data))
 end
 
+local function split(seed: number): (number, number)
+    seed = (seed + 0x9e3779b9) % 4294967296
+    local word = multiply(bit32.bxor(seed, bit32.rshift(seed, 15)), 0x85ebca6b)
+    word = multiply(bit32.bxor(word, bit32.rshift(word, 13)), 0xc2b2ae35)
+    word = bit32.bxor(word, bit32.rshift(word, 16))
+    return seed, word
+end
+
 -- SplitMix32 in ERA's Extern.pas. Returns the new state followed by a draw
 -- from the inclusive range. Nothing depends on the system clock.
 local function draw(seed: number, low: number, high: number): (number, number)
@@ -135,23 +155,19 @@ local function draw(seed: number, low: number, high: number): (number, number)
     local limit = (0xffffffff // size) * size
     local word = 0
     for _ = 0, 100 do
-        seed = (seed + 0x9e3779b9) % 4294967296
-        word = multiply(bit32.bxor(seed, bit32.rshift(seed, 15)), 0x85ebca6b)
-        word = multiply(bit32.bxor(word, bit32.rshift(word, 13)), 0xc2b2ae35)
-        word = bit32.bxor(word, bit32.rshift(word, 16))
+        seed, word = split(seed)
         if size == 4294967296 then return seed, if word >= 2147483648 then word - size else word end
         if word < limit then break end
     end
     return seed, low + word % size
 end
 
-local function shuffle<T>(values: {T}, seed: number): number
-    for i = #values, 2, -1 do
-        local j
-        seed, j = draw(seed, 1, i)
+-- Array_Shuffle (stdlib.erm 934) swaps each item with itself or a later one.
+local function shuffle<T>(values: {T})
+    for i = 1, #values - 1 do
+        local j = api.draw(i - 1, #values - 1) + 1
         values[i], values[j] = values[j], values[i]
     end
-    return seed
 end
 
 local function unique<T>(values: {T}, less: (T, T) -> boolean): {T}
@@ -240,6 +256,6 @@ local function matches<T>(values: {T}, test: (T) -> boolean): (number, number)
 end
 
 return table.freeze({trim=trim, decorate=decorate, formatQuantity=formatQuantity, fuzzy=fuzzy,
-    log2=log2, mask=mask, indices=indices, pack=pack, unpack=unpackFields, encode=encode,
-    decode=decode, hash=hash, seedFor=seedFor, draw=draw, shuffle=shuffle, unique=unique, slice=slice,
+    log2=log2, ceilLog2=ceilLog2, mask=mask, indices=indices, pack=pack, unpack=unpackFields, encode=encode,
+    decode=decode, hash=hash, seedFor=seedFor, split=split, draw=draw, shuffle=shuffle, unique=unique, slice=slice,
     section=section, move=move, splice=splice, resize=resize, fill=fill, reverse=reverse, matches=matches})

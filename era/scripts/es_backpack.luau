@@ -1,8 +1,9 @@
 --!strict
+--@option 727
 -- ERA Scripts 727
 local api = require("./api")
 local item = require("./ids").artifact
-local text = require("./english").es727
+local say = require("./text_es727").say
 
 local function resource(id: number): boolean
     if api.profile.advanced_classes~=nil then return false end
@@ -16,7 +17,7 @@ end
 local function describe(e: api.Description, r: api.DescriptionResult)
     if e.kind == "artifact" and (resource(e.id) or e.id == item.equestriansGloves or
         e.id == item.necklaceOfOceanGuidance or e.id == item.bootsOfSpeed) then
-        r.text ..= text.desc
+        r.text ..= say("es.727.desc")
     end
 end
 

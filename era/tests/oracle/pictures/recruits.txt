@@ -1,0 +1,53 @@
+# The windows that offer recruits: of a town, of dwellings and other places on the map.
+# The first creature is 538, 532 selects the maximum, 30722 buys and 30721 leaves.
+map field
+launcher WoG
+pictures windows
+place 17/7 17/19 20/0 20/1 78/0 106/0
+setup erm HE0:C0/0/13/60
+setup erm OW:R0/6/200000
+
+# field.py places the human Castle at 12,12 in slot 0. Only the towns
+# map has an additional Castle at 8,26 in slot 2.
+case a dwelling of a town
+setup erm CA12/12/0:B6/0 B6/5 B6/7 B6/30 B6/37
+inrecruit 538+right 539+right 539 538 538 532 30722
+townscreen 0 37
+
+case a town that has the dwelling, but not its better one
+setup erm CA12/12/0:B6/0 B6/5 B6/7 B6/30
+inrecruit 538+right 532 30721
+townscreen 0 30
+
+case a dwelling
+answer yes
+inrecruit 538+right 538 532 30722
+visit 17/19
+
+case a dwelling with guards
+answer yes
+inrecruit 538+right 532 30722
+visit 17/7
+
+case a dwelling of four
+answer yes yes
+inrecruit 538+right 539+right 540+right 541+right 541 532 30722 30721
+visit 20/0
+
+case another dwelling of four
+answer yes yes
+inrecruit 541 540 539 538 30721
+visit 20/1
+
+# The fifth placement is at 24,8. A refugee camp's subtype changes
+# from zero to the rolled creature ID when the map starts.
+case a refugee camp
+answer yes
+inrecruit 538+right 532 30722
+visit 24 8 0
+
+# The factory offers exactly three machines in slots 538 to 540.
+case a war machine factory
+answer yes
+inrecruit 538+right 539+right 540+right 540 532 30722 30721
+visit 106/0

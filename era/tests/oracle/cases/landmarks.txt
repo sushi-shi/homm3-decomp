@@ -1,0 +1,121 @@
+# One visit to each kind of landmark the WoG scripts place.
+map field
+preset wog
+module wog_alms_house
+module wog_potion_fountains
+module wog_battle_academy
+module wog_mysterious_dwelling
+module wog_transformation_altar
+module wog_tavern_gambling
+module wog_living_skull
+module wog_palace_of_dreams
+module wog_junk_merchant
+module wog_magic_mushrooms
+module wog_fishing_well
+module wog_school_of_wizardry
+module wog_artificer
+module wog_freelancers
+module wog_summoning_stones
+module wog_emerald_tower
+module wog_mirror
+module wog_spellbook
+module wog_chest_ii
+module wog_commander_sanctuary
+
+place 63/2 63/3 63/8 63/9 63/14 63/18 63/20 63/21 63/22 63/23 63/24 63/29 63/32 63/33 63/48 63/50 63/51 63/52 63/57 63/62 63/65 63/66 80/0 101/1 101/5
+
+case Fountain of Venus
+visit 63/2
+
+case Mysterious Creature Dwelling
+visit 63/3
+
+case Junk Merchant
+visit 63/8
+
+case Arcane Tower
+visit 63/9
+
+case Magic Air Mushroom
+visit 63/14
+
+case Magic Water Mushroom
+visit 63/18
+
+case Altar of Transformation
+visit 63/20
+
+case Summoning Stones
+visit 63/21
+
+case Forgotten Shrine
+visit 63/22
+
+case Magic Earth Mushroom
+visit 63/23
+
+case Alms House
+visit 63/24
+
+case Magic Fire Mushroom
+visit 63/29
+
+case Battle Academy
+visit 63/32
+
+case Palace of Dreams
+visit 63/33
+
+case Fountain of Life
+visit 63/48
+
+case Living Skull
+visit 63/50
+
+# On a map with no loose artifacts the first visit ends the free search.
+# The hero can still ask the skull a question on the next visit.
+case Living Skull cancel
+visit 63/50
+visit 63/50
+
+case Living Skull empty line
+visit 63/50
+reply
+visit 63/50
+
+case Living Skull by number
+setup erm OW:R0/6/1000
+visit 63/50
+reply 91
+answer yes
+visit 63/50
+
+case Living Skull by name
+setup erm OW:R0/6/1000
+visit 63/50
+reply Angel Wings
+answer no
+visit 63/50
+
+case Living Skull spell scroll
+setup erm OW:R0/6/1000
+visit 63/50
+reply Scroll
+reply Magic Arrow
+answer yes
+visit 63/50
+
+case Market of Time
+visit 63/51
+
+case Artificer
+visit 63/52
+
+case School of Wizardry
+visit 63/62
+
+case Emerald Tower
+visit 63/65
+
+case Mirror of the Home-Way
+visit 63/66

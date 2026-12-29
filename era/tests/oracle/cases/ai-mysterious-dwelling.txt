@@ -1,0 +1,56 @@
+# WoG 63 builds an offer from the sixth stack. FU144 tests for room
+# before moving to the seventh. Compare the troops and the fee together.
+map field
+module wog_mysterious_dwelling
+place 63/3
+setup erm OW:R1/6/25000
+setup erm HE48:C0/0/13/60
+setup erm HE48:C0/1/11/40
+setup erm HE48:C0/2/9/30
+setup erm HE48:C0/3/7/20
+setup erm HE48:C0/5/0/17
+
+case room in the fifth slot
+expect player.1.gold 23200
+expect hero.48.army.4 0 x 30
+expect hero.48.army.5 0 x 17
+expect hero.48.army.6 -1 x 0
+aivisit 48 63/3
+
+case room only in the seventh slot
+setup erm HE48:C0/4/5/10
+expect player.1.gold 23200
+expect hero.48.army.4 5 x 10
+expect hero.48.army.5 0 x 17
+expect hero.48.army.6 -1 x 0
+aivisit 48 63/3
+
+case all seven slots full
+setup erm HE48:C0/4/5/10
+setup erm HE48:C0/6/3/10
+expect player.1.gold 23200
+expect hero.48.army.4 5 x 10
+expect hero.48.army.5 0 x 17
+expect hero.48.army.6 3 x 10
+aivisit 48 63/3
+
+# An Angel costs more than the Pikemen above. FU145 still takes at most
+# what the player has, whether FU144 found room to deliver one or not.
+case short of gold with room in the fifth slot
+setup erm HE48:C0/5/12/17
+setup erm OW:R1/6/123
+expect player.1.gold 0
+expect hero.48.army.4 12 x 1
+expect hero.48.army.5 12 x 17
+expect hero.48.army.6 -1 x 0
+aivisit 48 63/3
+
+case short of gold with room only in the seventh slot
+setup erm HE48:C0/4/5/10
+setup erm HE48:C0/5/12/17
+setup erm OW:R1/6/123
+expect player.1.gold 0
+expect hero.48.army.4 5 x 10
+expect hero.48.army.5 12 x 17
+expect hero.48.army.6 -1 x 0
+aivisit 48 63/3

@@ -304,6 +304,7 @@ void iconWidget::SetPlayerPaletteColors(i32 whichPlayer)
 {
     ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(Sprite->get_Name(), whichPlayer);
 }
 
 void iconWidget::SetSprite(const char* new_sprite)
@@ -346,7 +347,7 @@ void iconWidget::NextRandomFrame()
                 {cs_range_r, 1},
                 {cs_range_dr, 1},
             };
-            i32 roll = Random(1, 100);
+            i32 roll = VisualRandom(1, 100);
             i32 cumulative = 0;
             u32 pick = 0;
             for (; pick < 11; ++pick) {
@@ -385,7 +386,7 @@ void iconWidget::NextRandomSiegeEngineFrame()
             {cs_range_r, 2},
             {cs_range_dr, 2},
         };
-        i32 roll = Random(1, 100);
+        i32 roll = VisualRandom(1, 100);
         i32 cumulative = 0;
         u32 pick = 0;
         for (; pick < 4; ++pick) {

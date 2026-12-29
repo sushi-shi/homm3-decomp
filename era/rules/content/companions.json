@@ -1,0 +1,128 @@
+{
+  "commanders": {
+    "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "hire_commanders": {
+    "description": "Start without a Commander. Recruit one for 1,000 gold at a town you own. A fallen Commander keeps their class, skills, equipment and battle credits.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "commander_class": {
+    "description": "Hire Commanders in town for 1,000 gold and choose any of the nine classes. Cancel the offer to keep your gold. Revival always restores the same veteran.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "six_commander_skills": {
+    "description": "Allow your Commanders to learn all six basic skills. Combine with any Commander profile.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "enhanced_commanders": {
+    "description": "Each Commander begins with a class talent and stronger skills. Some spells have a second effect. Power Stones teach a new talent or improve one of two skills.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "officers": {
+    "media": "wog",
+    "builtin": true,
+    "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]},
+      {
+        "rule": "progression.officer",
+        "owner": "companion",
+        "state": ["junior", "eligible", "seer", "warden"],
+        "at": [
+          {"on": "round", "companion": true, "allow": {"act": ["bolt"]}},
+          {"on": "physical", "side": "defender", "companion": true, "allow": {"scale": true}},
+          {"on": "meleeOrder", "companion": true, "allow": {"advance": ["credit"]}},
+          {"on": "shootOrder", "companion": true, "allow": {"advance": ["credit"]}},
+          {"on": "gain", "track": "credit", "allow": {"save": true}},
+          {"on": "training", "choices": {"seer": "Become a Seer", "warden": "Become a Warden"}, "allow": {"save": true}}
+        ]
+      }
+    ]
+  },
+  "commander_gear": {
+    "description": "Heroes may wear Commander gear. Each type grants a random primary bonus and, when available, a distinct secondary skill rank. The rank lasts while worn. Expert mastery stays.",
+    "media": "wog",
+    "builtin": true
+  },
+  "commander_sanctuary": {
+    "description": "A sanctuary can revive a fallen Commander for two crystals or two gems. Heroes who lack both offerings receive help for free.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"name": "offering", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "cost"}]}
+    ]
+  },
+  "commander_witch_huts": {
+    "description": "Each Witch Hut subject offers a living Commander a matching skill or talent alongside the hero's lesson. Inspect a known hut to see the next lesson.",
+    "media": "wog",
+    "builtin": true
+  },
+  "henchmen": {
+    "description": "Click the crest on a hero's sheet to choose one creature from the army. Your Henchman fights alongside you, grows with time and experience and can be revived in town.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"name": "threshold", "term": {"op": "scale", "n": 800}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  },
+  "enhanced_henchmen": {
+    "description": "Henchmen grow with victories, keep experience on replacement and gain spell bonuses. With troop ranks enabled, right-click the hero crest to equip or adjust a Warlord's Banner.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "henchman_settings": {
+    "description": "Configure enhanced Henchmen for this map. Set growth, AI rewards, ranks, banners and revival. Ctrl-right-click your hero's crest to review the settings.",
+    "media": "wog",
+    "builtin": true,
+    "bindings": [
+      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  }
+}

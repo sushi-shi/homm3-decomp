@@ -1,5 +1,7 @@
 --!strict
 --@setting 0
+--@script 131
+--@option 131 144&1
 -- WoG Scripts 131. Setting 1 also enables 144 (exempt AI towns).
 local api = require("./api")
 

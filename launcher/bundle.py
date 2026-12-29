@@ -36,7 +36,7 @@ def checked_scripts():
     finally:
         sys.path.pop(0)
     with tempfile.TemporaryDirectory() as staging:
-        return pack.stage(ROOT / "era/scripts", Path(staging))
+        return pack.stage(Path(staging))
 
 
 def pe_machine(name, data, *, dll=False):
@@ -144,6 +144,8 @@ def payload(platform, launcher, game):
         data = files[name]
         if pe_machine(name, data, dll=name.endswith(".dll")) != 0x14C:
             raise ValueError(f"{name} must be a 32-bit Windows build")
+        if b"EraOpenRulesV2\0" not in data:
+            raise ValueError(f"{name} needs the rule interface")
         if set(re.findall(rb"H3ERA-SCHEMA:(\d+)\0", data)) != {schema}:
             raise ValueError(f"{name} and era.pack have different APIs. Rebuild {name}")
     if "H3ERA_PROFILE\0".encode("utf-16le") not in files["H3ERA.EXE"]:
@@ -151,7 +153,7 @@ def payload(platform, launcher, game):
 
     example = game / "era.example"
     if example.is_file():
-        template = "# Enable a module by removing its leading #. Order matters.\n"
+        template = "# Enable one feature per line. Order is immaterial.\n"
         template += "".join(f"# {name}\n" for name in names)
         if example.read_text(encoding="utf-8") != template:
             raise ValueError("regenerate era.example with era/pack.py --profile")

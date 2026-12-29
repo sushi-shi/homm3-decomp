@@ -1,0 +1,10 @@
+# Apart from the other skills: the option changes every hero before a battle.
+map field
+module wog_tactics
+
+case tactics
+setup erm HE0:S19/3
+battle 0 60 2 20
+
+case no tactics
+battle 0 60 2 20

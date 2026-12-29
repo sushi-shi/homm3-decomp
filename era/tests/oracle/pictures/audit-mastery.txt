@@ -1,0 +1,23 @@
+# AC 25208–15 and 4 WoG 46–53. Both adventure books preview ten
+# times the price. Closing the book treats unskilled casters differently.
+# Orrin knows only Summon Fire Elemental. Select the first spell.
+map field
+module wog_summon_elementals
+module advanced_classes
+pictures windows
+setup erm HE0:A1/0/17 M66/1 F2/2/5/50 I500
+
+case summon on the map without Fire Magic
+inown 213
+button 8
+expect hero.0.spell.66 1
+expect hero.0.mana 500
+expect hero.0.army.3 114 x 9
+
+case summon on the map with Basic Fire Magic
+setup erm HE0:S14/1
+inown 213
+button 8
+expect hero.0.spell.66 1
+expect hero.0.mana 340
+expect hero.0.army.3 114 x 15

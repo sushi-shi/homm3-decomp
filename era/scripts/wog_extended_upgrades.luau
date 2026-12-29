@@ -1,5 +1,9 @@
 --!strict
--- WoG 173. The four messenger offers only apply at a Hill Fort.
+--@script 53
+--@number 53
+--@option 173
+-- The instructions at line 933 precede the map scan and later changes
+-- by other mods. The four messenger offers only apply at a Hill Fort.
 local api = require("./api")
 local unit = require("./ids").creature
 local upgrades: {[number]: number} = {
@@ -24,13 +28,7 @@ local fortOnly: {[number]: number} = {
 }
 
 local function promote(e: api.HillFort, r: api.HillFortResult)
-    r.upgrade = upgrades[e.creature] or fortOnly[e.creature] or r.upgrade
+    r.upgrade = upgrades[e.creature] or (if e.elsewhere then nil else fortOnly[e.creature]) or r.upgrade
 end
 
-local function town(e: api.TownUpgrade, r: api.TownUpgradeResult)
-    if e.upgradedDwelling and api.profile.wog_universal_upgrades ~= nil then
-        r.target = upgrades[e.creature] or r.target
-    end
-end
-
-return { onHillFort = promote, onTownUpgrade = town }
+return { onHillFort = promote }

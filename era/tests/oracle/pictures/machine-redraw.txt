@@ -1,0 +1,18 @@
+# WoG 24:655. Orrin wears a Ballista at the Castle's own blacksmith.
+# The second offer opens over the gold left after buying level two.
+map field
+module wog_war_machines_1
+pictures windows
+setup erm CA12/12/0:B6/10 B6/16
+setup erm HE0:E2500/3
+setup erm HE0:A1/4/13
+setup erm OW:R0/6/10000
+
+case buy the second level and decline the third
+# Entering the town through a remote visit leaves it without a visitor.
+setup erm HE0:P12/12/0/1
+answer yes no
+townscreen 0 16
+expect hero.0.worn.13 4/-1
+expect player.0.gold 9000
+expect-say dialog 2 2

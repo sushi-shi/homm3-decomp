@@ -1,5 +1,6 @@
 --!strict
 --@setting 5
+--@option 732
 -- ERA Scripts 732. Number of active adventure map heroes per player.
 local api = require("./api")
 

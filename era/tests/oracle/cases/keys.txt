@@ -1,0 +1,218 @@
+# Keys on the adventure map and in battle: the object scanner of TrainerX, orders to all troops.
+map field
+module trainer
+module trainer_battlefield
+module trainer_tile_hint
+
+place 53/0 53/6 17/4 33/0 87/0 57/0 54/45 79/0 42/0 109/0 55/0
+setup erm UN:S36/36/0/0/100
+
+case the object scanner on and off
+key F3
+key F3
+
+case the tools of the object scanner
+key F3
+key 1+alt
+key 2+alt
+key 3+alt
+key 4+alt
+key 5+alt
+key 6+alt
+key 7+alt
+key 8+alt
+key 9+alt
+key 0+alt
+key Tilde+alt
+
+case a hero moves through the air
+key F3
+key 2+alt
+click 30 30 0 +alt
+
+case a hero moves onto a mine
+key F3
+key 2+alt
+click 53/0 +alt
+
+case a hero moves onto a hero
+key F3
+key 2+alt
+click 50 14 0 +alt
+
+case the owner of a mine
+key F3
+key 3+alt
+click 53/0 +alt
+
+# Right-click opens the scanner. Row 2 asks for the new owner.
+# Alt+left uses the remembered owner without asking (trainer.erm 4153).
+case assign a mine to blue
+answer 2 1
+key F3
+click 53/0 +right
+
+# A normal left click needs the cursor's path and command. The first
+# click previews the route, the second orders the hero to walk it.
+case walk to a mine with the scanner enabled
+key F3
+key 3+alt
+hover 53/0
+click 53/0
+click 53/0
+
+case the owner of a dwelling
+key F3
+key 3+alt
+click 17/4 +alt
+
+case the owner of a garrison
+key F3
+key 3+alt
+click 33/0 +alt
+
+case the owner of a shipyard
+key F3
+key 3+alt
+click 87/0 +alt
+
+case the owner of a lighthouse
+key F3
+key 3+alt
+click 42/0 +alt
+
+case the owner of a town
+key F3
+key 3+alt
+click 52 12 0 +alt
+
+case the owner of a hero
+key F3
+key 3+alt
+click 50 14 0 +alt
+
+case assign a hero to nobody
+answer 2 8
+key F3
+click 50 14 0 +right
+
+case preview the route to a distant hero with the scanner enabled
+key F3
+key 3+alt
+hover 50 14 0
+click 50 14 0
+
+case an object vanishes
+key F3
+key 4+alt
+click 79/0 +alt
+
+case monsters vanish
+key F3
+key 4+alt
+click 54/45 +alt
+
+case an unvisited obelisk cannot be deleted
+key F3
+key 4+alt
+click 57/0 +alt
+expect map.28.8.0.type 57
+
+case a visited obelisk vanishes
+visit 57/0
+key F3
+key 4+alt
+click 57/0 +alt
+expect map.28.8.0.type 0
+
+case a hero vanishes
+key F3
+key 4+alt
+click 50 14 0 +alt
+
+case a town vanishes
+key F3
+key 4+alt
+click 52 12 0 +alt
+
+case a new object
+key F3
+key 5+alt
+click 30 30 0 +alt
+
+case all buildings
+key F3
+key 8+alt
+click 12 12 0 +alt
+
+case no buildings
+key F3
+key 9+alt
+click 12 12 0 +alt
+
+case all buildings of another town
+key F3
+key 8+alt
+click 52 12 0 +alt
+
+case remove after all buildings
+key F3
+key 8+alt
+click 12 12 0 +alt
+key 9+alt
+click 12 12 0 +alt
+
+case a right click with the scanner
+answer 3
+key F3
+click 53/0 +right
+
+case the menu of cheats
+answer cancel
+key F6
+
+case the coordinates below the pointer
+answer left cancel
+key F6
+hover 79/0
+
+case tiles that block the way
+answer right cancel
+key F6
+
+case the events of the map
+answer third cancel
+key F6
+
+case a town builder
+answer fourth cancel
+key F6
+townscreen 0 30
+
+case a battle won by a key
+answer right
+inbattle key:F3
+battle 13 50
+
+case more spells in a round
+answer left cancel
+inbattle key:F3
+battle 13 50
+
+case all troops wait
+inbattle key:W+alt
+battle 13 50
+
+case all troops defend
+inbattle key:D+alt
+battle 13 50
+
+case another battlefield
+inwindow 3 5 30722
+inbattle key:F2
+battle 13 50
+
+case a battlefield by chance
+inwindow 38
+inbattle key:F2
+battle 13 50

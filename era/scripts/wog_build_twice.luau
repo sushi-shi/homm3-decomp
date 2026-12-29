@@ -1,5 +1,7 @@
 --!strict
 --@setting 1
+--@script 53
+--@option 228
 -- WoG 228. The second building can grant an AI rebate by difficulty.
 local api = require("./api")
 

@@ -1,0 +1,47 @@
+# A Conflux can charge four bars even when the owner has only two.
+# Exercise purchases that need no bars alongside ones that require them.
+map field
+module wog_mithril 1
+module wog_castle_upgrading
+module wog_artificer
+place 63/52
+setup erm OW:R0/0/10 R0/2/10 R0/6/10000 R0/7/-2
+
+case dwelling growth uses only ordinary resources
+setup erm CA12/12/0:B6/30
+setup erm CA12/12/0:B6/37
+answer left yes
+townscreen 0 150
+expect player.0.wood 5
+expect player.0.ore 5
+expect state.Mithril.value.0 -2
+
+case a gold reserve needs five bars
+setup erm CA12/12/0:B6/12
+townscreen 0 158
+expect player.0.gold 10000
+expect state.Mithril.value.0 -2
+
+case a funded gold reserve
+setup erm CA12/12/0:B6/12
+setup erm OW:R0/7/5
+answer yes
+townscreen 0 158
+expect player.0.gold 5000
+expect state.Mithril.value.0 0
+
+case the Artificer can upgrade a Centaur's Axe for gold
+setup erm HE0:A1/7/3
+answer 0 0 yes no
+visit 63/52
+expect hero.0.worn.3 8/-1
+expect player.0.gold 9000
+expect state.Mithril.value.0 -2
+
+case the Artificer needs one bar to upgrade the Sword of Hellfire
+setup erm HE0:A1/11/3
+answer 0 0 yes
+visit 63/52
+expect hero.0.worn.3 11/-1
+expect player.0.gold 10000
+expect state.Mithril.value.0 -2

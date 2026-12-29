@@ -1,4 +1,5 @@
 --!strict
+--@option ?
 -- A hero's Ballista shot leaves Blind on a surviving target.
 local api = require("./api")
 local unit = require("./ids").creature

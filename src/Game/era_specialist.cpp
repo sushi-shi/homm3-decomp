@@ -20,6 +20,8 @@
 #include "combatwindow.h"
 #include "spelldefs.h"
 #include "era_specialist.h"
+#include "era_hero_view.h"
+#include "era_arcana.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -69,8 +71,75 @@ struct BattleSpecialty {
     int interval;
     int remaining;
     int spell;
+    int target;
 };
 static BattleSpecialty s_side[2];
+
+// The scripts ask with the question for hero spells, so cursed ground does not count, and leave out the book.
+static bool magicWorks(const combatManager& b)
+{
+    if (b.OnAntiMagicGarrison)
+        return false;
+    for (int side=0; side<2; ++side)
+        if (b.Heroes[side] && b.Heroes[side]->IsWieldingArtifact(eArtifactOrbOfInhibition))
+            return false;
+    return true;
+}
+
+static int freeCast(const hero& h, int spell, int& target)
+{
+    const TSpellTraits& t = akSpellTraits[spell];
+    AutomaticSpell e = {akHeroSpecificAbilities[h.id].m_subject,spell,t.m_level,(t.m_flags&SPELL_FLAG_DAMAGE)!=0,
+        t.m_karma==-1,(t.m_flags&SPELL_FLAG_CALIPH_SPELL)!=0,(t.m_flags&SPELL_FLAG_AI_CAST_AT_ONCE)!=0};
+    AutomaticSpellResult rate = {0};
+    if (!emit(e,rate))
+        return 0;
+    target = rate.side;
+    return rate.interval;
+}
+
+const char* specialtyNote(const hero* h)
+{
+    static char s_text[sizeof(((DetailNote*)0)->text)];
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[h->id];
+    SpecialistResult r;
+    if (!subscribed(onHeroSheet,"specialization") || !specialist(*h,r))
+        return a.m_longText;
+    HeroDetail e = {TopicSpecialty};
+    strncpy(e.name,h->name,sizeof(e.name)-1);
+    e.female = !h->IsMale();
+    e.ability = a.m_type;
+    e.subject = a.m_subject;
+    e.upgrade = -1;
+    if ((a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal) && unitAvailable(a.m_subject)) {
+        e.tier = akCreatureTypeTraits[a.m_subject].level;
+        e.upgrade = hillFort(a.m_subject);
+    }
+    e.spell = r.spell;
+    int target;
+    if (r.spell>=eSpellFirstCombatSpell)
+        e.frequency = freeCast(*h,r.spell,target);
+    e.chance = castInterval(h);
+    if (strlen(a.m_longText)>=sizeof(e.base)) {
+        report("The description of a hero's specialty is too long and stays unchanged");
+        return a.m_longText;
+    }
+    strcpy(e.base,a.m_longText);
+    DetailNote note;
+    if (!heroDetail(*h,e,note))
+        return a.m_longText;
+    strcpy(s_text,note.text);
+    return s_text;
+}
+
+// A right click on a hero in battle.
+bool showSpecialty(const combatManager& b, int side)
+{
+    if (!subscribed(onHeroSheet,"specialization") || !b.Heroes[side])
+        return false;
+    NormalDialog(specialtyNote(b.Heroes[side]),NORMAL_DIALOG_POPUP);
+    return true;
+}
 
 void startSpecialties(combatManager& b)
 {
@@ -95,25 +164,21 @@ void startSpecialties(combatManager& b)
                 if (a.numTroops>0 && a.GetSpeed()>0 && unsigned(a.sMonInfo.level)<=1)
                     a.sMonInfo.attributes |= creatureFlyingArmy;
             }
-        if (!b.can_cast_spells(ECombatSide(side),false))
+        if (!magicWorks(b))
             continue;
-        if (r.opening>=eSpellFirstCombatSpell) {
+        if (r.opening>=eSpellFirstCombatSpell && r.opening<kNumSpells &&
+            !gpGame->m_spellDisabledInfo[r.opening] && spellPermitted(h,r.opening)) {
             int target = r.hostile ? 1-side : side;
             for (int i=0; i<b.numArmies[target]; ++i) {
                 army& a = b.Armies[target][i];
-                if (a.numTroops>0 && b.ValidSpellTargetArmy(SpellID(r.opening),side,&a,true,combatManager::eCasterScroll))
-                    a.SetSpellInfluence(r.opening,5,eMasteryExpert,h);
+                if (a.numTroops>0 && b.ValidSpellTargetArmy(SpellID(r.opening),side,&a,true,combatManager::eCasterCreature))
+                    a.SetSpellInfluence(r.opening,5,eMasteryExpert,NULL);
             }
+            b.UpdateArmyLuckAndMorale();
         }
-        if (r.spell>=eSpellFirstCombatSpell) {
-            const TSpellTraits& t = akSpellTraits[r.spell];
-            AutomaticSpell e = {akHeroSpecificAbilities[h->id].m_subject,r.spell,t.m_level,
-                                (t.m_flags&SPELL_FLAG_DAMAGE)!=0};
-            AutomaticSpellResult rate = {0};
-            if (emit(e,rate)) {
-                state.interval = state.remaining = rate.interval;
-                state.spell = r.spell;
-            }
+        if (r.spell>=eSpellFirstCombatSpell && r.spell<kNumSpells && !gpGame->m_spellDisabledInfo[r.spell]) {
+            state.interval = state.remaining = freeCast(*h,r.spell,state.target);
+            state.spell = r.spell;
         }
     }
     for (side=0; side<2; ++side) {
@@ -151,35 +216,48 @@ int castInterval(const hero* h)
     return 0;
 }
 
+static int s_free = eSpellNone;
+
+bool freeSpell(int spell) { return spell==s_free; }
+
+// Only a live stack turn with a legal target advances the chance. Cast
+// at the hero's mastery without spending mana or the round's spell.
 void automaticSpell(combatManager& b, int side)
 {
     BattleSpecialty& state = s_side[side];
-    if (state.remaining<=0 || !state.caster || state.caster!=b.Heroes[side] ||
-        b.InPlacementPhase || !b.can_cast_spells(ECombatSide(side),false))
+    if (state.remaining<=0 || !state.target || !state.caster || state.caster!=b.Heroes[side] ||
+        b.InPlacementPhase || b.currControl!=side || b.currArmyGroup!=side ||
+        unsigned(b.currArmyIndex)>=unsigned(b.numArmies[side]) ||
+        b.Armies[side][b.currArmyIndex].numTroops<=0 || !b.can_cast_spells(ECombatSide(side),true) ||
+        !spellPermitted(state.caster,state.spell))
         return;
-    if (SRandom(1,state.remaining)!=state.remaining) {
+    SpellID spell = SpellID(state.spell);
+    const bool hostile = state.target==2;
+    const int targetSide = hostile ? 1-side : side;
+    int targets[combatManager::MAX_COMBAT_ARMIES], count=0;
+    for (int i=0; i<b.numArmies[targetSide]; ++i) {
+        army& a = b.Armies[targetSide][i];
+        if (a.numTroops>0 && b.ValidHex(a.gridIndex) && !(hostile && a.IsIncapacitated()) &&
+            b.ValidSpellTargetArmy(spell,side,&a,true,combatManager::eCasterHero))
+            targets[count++] = a.gridIndex;
+    }
+    if (!count)
+        return;
+    if (state.remaining > 1 && SRandom(1,state.remaining)!=1) {
         --state.remaining;
         return;
     }
     state.remaining = state.interval;
-    SpellID spell = SpellID(state.spell);
-    const TSpellTraits& t = akSpellTraits[spell];
-    TSkillMastery school = state.caster->get_spell_level(spell,b.m_magicTerrain);
-    int targetSide = t.m_karma>0 ? side : 1-side;
-    int targets[combatManager::MAX_COMBAT_ARMIES], count=0;
-    for (int i=0; i<b.numArmies[targetSide]; ++i) {
-        army& a = b.Armies[targetSide][i];
-        if (a.numTroops>0 && b.ValidHex(a.gridIndex) &&
-            b.ValidSpellTarget(spell,school,a.gridIndex,side,true,combatManager::eCasterScroll))
-            targets[count++] = a.gridIndex;
-    }
-    if (count) {
-        const ECombatSide control = b.currControl;
-        b.currControl = ECombatSide(side);
-        int cast = b.bSpellsCast[side];
-        b.CastSpell(spell,targets[SRandom(0,count-1)],combatManager::eCasterScroll,-1,school,b.iSideSpellPower[side]);
-        b.bSpellsCast[side] = cast;
-        b.currControl = control;
-    }
+    const ECombatSide control = b.currControl;
+    const bool unlimited = b.DebugNoSpellLimit;
+    const int cast = b.bSpellsCast[side];
+    const int target = targets[count == 1 ? 0 : SRandom(0,count-1)];
+    b.DebugNoSpellLimit = true;
+    s_free = spell;
+    b.CastSpell(spell,target,combatManager::eCasterHero,-1,eMasteryInvalid,3);
+    s_free = eSpellNone;
+    b.DebugNoSpellLimit = unlimited;
+    b.bSpellsCast[side] = cast;
+    b.currControl = control;
 }
 }

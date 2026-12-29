@@ -1,4 +1,5 @@
 --!strict
+--@option 821
 -- ERA Scripts 821. Assign factions before resolving upgrades.
 local api = require("./api")
 local ids = require("./ids")

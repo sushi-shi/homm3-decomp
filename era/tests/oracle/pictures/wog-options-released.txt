@@ -1,0 +1,12 @@
+# A pristine release starts with 131 and 144 both zero. Opening WoG
+# Options makes 144 unavailable (state 2). Select the parent, the nested
+# option and the parent again. Then visit the two kinds of monster week
+# and switch Mithril display off before switching its upgrades back on.
+# All active choices finish as they started.
+map towns
+released
+pictures windows
+
+case map start
+inown key:6 key:5
+inwindow 108,135 236,101+hover 236,82 236,101 236,82 236,351 236,370 236,427 236,408

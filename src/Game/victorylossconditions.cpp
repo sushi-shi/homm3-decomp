@@ -336,11 +336,12 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        bool personal=false;
+        i32 kind, subtype;
+        const bool personal = Era::personalDwellingGoal(kind, subtype);
         i32 required=0;
         for (u32 i = 0; i < gpGame->generatorPool.size(); i++) {
             const generator& site=gpGame->generatorPool[i];
-            if (!Era::limitGenerators(site,personal))
+            if (personal && (site.genClass != kind || site.genType != subtype))
                 continue;
             ++required;
             if (personal ? site.get_owner()!=giCurPlayer : !gpGame->OnSameTeam(site.get_owner(),giCurPlayer))
@@ -557,11 +558,12 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
     return false;
 }
 
-bool LossConditionStruct::heroKilled(const hero* loser)
+bool LossConditionStruct::heroKilled(const hero* loser, i32 old_owner)
 {
     if (CheckForDefeatedHeroLoss(loser)) {
         Type = eLCLoseHero;
         HeroID = loser->id;
+        playerLoser = old_owner;
         GameLost = true;
         return true;
     }

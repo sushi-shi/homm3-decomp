@@ -14,8 +14,17 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_career.h"
+#include "era_rounds.h"
+#include "era_magic.h"
 #include "era_creatures.h"
 #include "era_instinct.h"
+#include "era_actions.h"
+#include "era_health_bars.h"
+#include "era_hits.h"
+#include "era_talents.h"
+#include "era_strikes.h"
+#include "battle_turns.h"
 #include "era_ranks.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -31,9 +40,8 @@
 namespace Era {
 
 static MonsterPerkResult s_perks[kNumCreatureAndSiegeWeaponTypes];
-static army* s_active;
 
-static const MonsterPerkResult& perks(int unit)
+const MonsterPerkResult& perks(int unit)
 {
     static const MonsterPerkResult none = {-1};
     return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_perks[unit] : none;
@@ -41,25 +49,17 @@ static const MonsterPerkResult& perks(int unit)
 
 void resetPerks()
 {
-    s_active = NULL;
     memset(s_perks,0,sizeof(s_perks));
 }
 
 void configurePerks()
 {
     resetPerks();
-    // The base Ghost Behemoth gets a second counter and ignores defense.
-    // Enhanced Monsters can add counters and replace the penetration.
-    if (unitAvailable(eCreatureGhostBehemoth)) {
-        s_perks[eCreatureGhostBehemoth].counters = 1;
-        s_perks[eCreatureGhostBehemoth].penetration = 100;
-    }
     if (!handles(onMonsterPerk))
         return;
     for (int i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
         MonsterPerk e = {i,handles(onBattleExperience)};
-        MonsterPerkResult r = s_perks[i];
-        r.spell = -1;
+        MonsterPerkResult r = {-1};
         if (unitAvailable(i) && emit(e,r))
             s_perks[i] = r;
     }
@@ -92,158 +92,208 @@ void monsterMorning(int player)
     for (i=0; i<gpGame->townPool.size(); ++i) {
         town& city = gpGame->townPool[i];
         if (city.playerOwner==player && city.garrisonHero<0)
-            decay(city.get_army());
+            decay(city.defenders());
     }
 }
 
-int monsterCounters(int unit)
+// A vulnerability multiplies the damage that survived the normal
+// immunity and resistance checks.
+int exposure(int unit, int spell, int, int damage)
 {
-    return perks(unit).counters;
-}
-
-int monsterArmor(int unit, int defense)
-{
-    return defense - int(double(defense)*perks(unit).penetration/100);
-}
-
-bool ignoresSlow(int unit)
-{
-    return perks(unit).slowImmune!=0;
-}
-
-int exposure(int unit, int spell, int damage)
-{
-    if (!handles(onMagicExposure) || damage<=0)
+    if (!handles(onMagicExposure) || damage <= 0)
         return damage;
     MagicExposure e = {unit,spell};
     MagicExposureResult r = {100};
-    if (!emit(e,r))
+    if (!emit(e,r) || r.percent==100)
         return damage;
-    double d = double(damage)*r.percent/100;
-    return d >= INT_MAX ? INT_MAX : int(d);
+    const __int64 value = (__int64)damage*r.percent/100;
+    return value >= INT_MAX ? INT_MAX : int(value);
 }
 
-void wards(combatManager& battle)
+// Renew a short ward only at a round boundary. Dispelling it creates
+// an opening until then. A hero's stronger or longer spell takes priority.
+static void wards(combatManager& battle)
 {
-    s_active = NULL;
     if (!handles(onMonsterPerk))
         return;
     for (int side=0; side<2; ++side)
         for (int i=0; i<battle.numArmies[side]; ++i) {
             army& a = battle.Armies[side][i];
             const MonsterPerkResult& p = perks(a.armyType);
-            if (a.numTroops>0 && p.spell>=eSpellFirstCombatSpell && p.rank>0 &&
-                a.get_spell_time(SpellID(p.spell))==0)
-                a.SetSpellInfluence(p.spell,100,TSkillMastery(p.rank),NULL);
+            if (a.numTroops <= 0 || p.spell < eSpellFirstCombatSpell || !p.rank)
+                continue;
+            if (a.get_spell_time(SpellID(p.spell)) < 2)
+                a.SetSpellInfluence(p.spell,2,TSkillMastery(p.rank),NULL);
         }
 }
 
-void activeMonster(army* who)
+int extraReplies(int unit)
 {
-    s_active = who && perks(who->armyType).reach ? who : NULL;
+    return perks(unit).counters;
 }
 
-int battleRange(const army* who, int speed)
+void beginInstinct(combatManager& battle)
 {
-    if (s_active!=who || !who)
-        return speed;
-    int reach = perks(who->armyType).reach;
-    return speed<reach ? speed+reach : speed;
+    BattleStorage::turns().leaper = 0;
+    wards(battle);
 }
 
-void monsterAttack(army* who)
+void instinctRound(combatManager& battle)
 {
-    int p = perks(who->armyType).furious;
-    if (p && gpCombatManager && who->group==gpCombatManager->currArmyGroup &&
-        who->index==gpCombatManager->currArmyIndex && SRandom(0,99)<p)
-        who->SetSpellInfluence(eSpellFrenzy,1,eMasteryBasic,NULL);
+    wards(battle);
 }
 
-static int immunity(const army& a)
+// Reach belongs to a particular activation, never to the initiative
+// calculation for the next stack or to a later occupant of this slot.
+void instinctTurn(army& who)
 {
-    return a.get_spell_time(eSpellAntiMagic)>0 ? a.antiMagicSpellLevel-1 : 0;
+    BattleStorage::turns().leaper = gpCombatManager && !gpCombatManager->InPlacementPhase &&
+        perks(who.armyType).reach ? stackGeneration(who) : 0;
 }
 
-static void wound(army* target, int amount, int spell)
+int instinctSpeed(const army& who)
 {
-    if (!target || target->numTroops<=0 || amount<=0)
-        return;
-    if (spell==eSpellSpontaneousCombustion && target->Is(creatureImmuneToFireSpells))
-        return;
-    if (spell>=0 && spell<kNumSpells) {
-        amount = gpCombatManager->ModifySpellDamageForSpells(amount,spell,target);
-        amount = exposure(target->armyType,spell,amount);
-    }
-    i32 hp = target->get_total_hit_points(false);
-    if (hp>0 && amount>0)
-        target->Damage(amount>hp ? hp : amount);
+    const int speed = who.sMonInfo.speed;
+    const int reach = perks(who.armyType).reach;
+    if (reach && who.numTroops > 0 && speed < 30 && BattleStorage::turns().leaper &&
+        BattleStorage::turns().leaper == stackGeneration(who))
+        return speed+reach;
+    return speed;
 }
 
-bool monsterHit(army* who, army* target, bool ranged)
+void instinctEnd()
 {
-    if (!handles(onMonsterHit) || !who || !target || !gpCombatManager || who->numTroops<1)
+    BattleTurns& turns = BattleStorage::turns();
+    if (turns.action.order != COMBAT_ACTION_CAST_SPELL)
+        turns.leaper = 0;
+}
+
+static void show(const char* text)
+{
+    if (text[0] && !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow)
+        gpCombatManager->mainWindow->combat_message(text,true,false);
+}
+
+// Every decision names the live participants of this exact strike. A
+// responder, a second attack and a new activation never borrow a cached
+// order's target, roll or population.
+static bool reaction(int step, const army& source, const army& target, InstinctResult& r)
+{
+    if (!handles(onInstinct) || !gpCombatManager || gpCombatManager->InPlacementPhase ||
+        source.numTroops <= 0 || source.Is(creatureDead) || source.IsIncapacitated() ||
+        !combatManager::ValidHex(source.gridIndex) ||
+        gpCombatManager->cell[source.gridIndex].get_army() != &source || target.numTroops <= 0 ||
+        target.Is(creatureDead | creatureSiegeWeapon | creatureClone) ||
+        !combatManager::ValidHex(target.gridIndex) ||
+        gpCombatManager->cell[target.gridIndex].get_army() != &target)
         return false;
-    combatManager& battle = *gpCombatManager;
-    bool active = who->group==battle.currArmyGroup && who->index==battle.currArmyIndex;
-    MonsterHit e = {who->armyType,target->armyType,who->numTroops,ranged,active,
-        target->Is(creatureAlive),target->Is(creatureImmuneToFireSpells),
-        target->Is(creatureImmuneToMindSpells),immunity(*target),who->Is(creatureImmuneToFireSpells),
-        immunity(*who),SRandom(0,99)};
-    MonsterHitResult r = {-1};
-    if (!emit(e,r))
-        return false;
-    if (r.curse)
-        who->SetSpellInfluence(eSpellCurse,3,eMasteryBasic,NULL);
-    if (target->numTroops<1)
-        return false;
-    if (r.spell==eSpellAcidBreathDefense)
-        target->sMonInfo.defenseSkill = target->sMonInfo.defenseSkill>3 ? target->sMonInfo.defenseSkill-3 : 0;
-    else if (r.spell==eSpellDispelHelpful) {
-        for (int i=eSpellQuicksand; i<kNumSpells; ++i)
-            if (target->get_spell_time(SpellID(i)) && akSpellTraits[i].m_karma>0)
-                target->CancelIndividualSpell(SpellID(i));
-    } else if (r.spell>=eSpellFirstCombatSpell && !r.damage && r.turns)
-        target->SetSpellInfluence(r.spell,r.turns,eMasteryBasic,NULL);
-    if (r.damage) {
-        // A two-hex stack can cover two of the six neighboring cells.
-        army* hit[7] = {target};
-        int n = 1;
-        if (r.area)
-            for (int d=0; d<6; ++d) {
-                int hex = target->GetAdjacentCellIndex(target->gridIndex,ECombatDirection(d));
-                if (!battle.ValidHex(hex))
-                    continue;
-                army* other = battle.cell[hex].get_army();
-                if (other) {
-                    int j;
-                    for (j=0; j<n && hit[j]!=other; ++j) {}
-                    if (j==n)
-                        hit[n++] = other;
-                }
-            }
-        for (int i=0; i<n; ++i)
-            wound(hit[i],r.damage,r.spell);
-        battle.PowEffect(eSpellEffectNone,1);
-    }
-    return r.suppress!=0;
+    Instinct e = {0};
+    e.step = step;
+    e.unit = source.armyType;
+    e.kind = e.other = target.armyType;
+    e.count = source.numTroops;
+    e.initial = source.origNumTroops;
+    e.wounds = source.residualDamage;
+    e.living = target.Is(creatureAlive) && !target.Is(creatureUndead);
+    memset(&r,0,sizeof(r));
+    r.spell = r.effect = -1;
+    return emit(e,r);
 }
 
-void recoverMonster(army* who)
+static bool apply(const InstinctResult& r, army& source, army& target)
 {
-    s_active = NULL;
-    if (!handles(onMonsterRecovery) || !who || who->numTroops<1)
-        return;
-    MonsterRecovery e = {who->armyType,who->numTroops,who->origNumTroops,SRandom(0,99)};
-    MonsterRecoveryResult r = {-1};
-    if (!emit(e,r))
-        return;
-    if (r.revive && who->numTroops<who->origNumTroops && who->sMonInfo.hitPoints>0) {
-        ++who->numTroops;
-        who->residualDamage = r.wound<who->sMonInfo.hitPoints ? r.wound : who->sMonInfo.hitPoints-1;
+    if (r.spell < eSpellFirstCombatSpell || r.spell >= kNumSpellsAndCreatureEffects || r.power <= 0)
+        return false;
+    combatManager& b = *gpCombatManager;
+    const unsigned attempt = BattleStorage::serial();
+    const int spawn = stackGeneration(target);
+    const int side = source.get_controlling_side();
+    const SpellID id = SpellID(r.spell);
+    const bool direct = r.by == InstinctByTouch;
+    const int health = stackHealth(target.numTroops,target.sMonInfo.hitPoints,target.residualDamage);
+    const int defense = target.sMonInfo.defenseSkill;
+    // At zero defense there is no reduction to cast or observe. Resolve
+    // resistance here before allowing the acid's damage.
+    const bool cast = !direct && (id != eSpellAcidBreathDefense || defense > 0);
+    // Area spells check each recipient. Advanced Classes checks every
+    // creature cast. A short influence needs its own resistance roll.
+    if (cast && (advancedClasses() || !SpellTargetsASingleArmy(id,r.rank))) {
+        if (!b.ValidSpellTargetArmy(id,side,&target,true,combatManager::eCasterCreature))
+            return false;
+    } else if (!b.SpellCastWorks(id,side,&target,false,combatManager::eCasterCreature))
+        return false;
+    if (direct)
+        target.SetSpellInfluence(id,r.power,TSkillMastery(r.rank),NULL);
+    else if (cast)
+        castAs(source,id,target.gridIndex,r.rank,min(r.power,INT_MAX/100),true);
+    if (&b != gpCombatManager || BattleStorage::serial() != attempt ||
+        stackGeneration(target) != spawn || target.numTroops <= 0)
+        return false;
+    // A resisted cast cannot grant a free attack or secondary damage.
+    if (cast && r.hold && (id == eSpellAcidBreathDefense
+            ? target.sMonInfo.defenseSkill >= defense
+            : stackHealth(target.numTroops,target.sMonInfo.hitPoints,target.residualDamage) >= health))
+        return false;
+    if (r.damage > 0) {
+        if (r.effect >= 0 && !b.IsQuickCombat())
+            b.SpellEffect(r.effect,&target,100,false);
+        const int life = stackHealth(target.numTroops,target.sMonInfo.hitPoints,target.residualDamage);
+        int damage = min(r.damage,min(life,INT_MAX-target.residualDamage));
+        countDamage(target,damage);
+        const int killed = strike(target,damage);
+        b.damage_message(akSpellTraits[id].m_name,1,damage,&target,killed);
+        if (damage > 0)
+            b.PowEffect(eSpellEffectNone,1);
+        else if (!cast && !direct)
+            return false;
     }
-    if (r.healing)
-        who->residualDamage = who->residualDamage>r.healing ? who->residualDamage-r.healing : 0;
-    if (r.spell>=eSpellFirstCombatSpell && r.rank && r.turns)
-        who->SetSpellInfluence(r.spell,r.turns,TSkillMastery(r.rank),NULL);
+    show(r.note);
+    return r.hold != 0;
+}
+
+void instinctAim(army& source)
+{
+    InstinctResult r;
+    if (source.armyType == eCreatureBoar && reaction(InstinctAim,source,source,r))
+        apply(r,source,source);
+}
+
+// A hold only prevents the reply to this blow. It never writes to the
+// normal retaliation budget or forces a later turn to become a Wait.
+bool instinctHit(army& source, army& target, bool ranged, bool answer)
+{
+    if (!handles(onInstinct) || source.get_controlling_side() == target.get_controlling_side())
+        return false;
+    const StrikeFrame* blow = StrikeFrame::current();
+    if (!blow || blow->source != &source || blow->target != &target ||
+        blow->sourceGeneration != stackGeneration(source) || blow->targetGeneration != stackGeneration(target))
+        return false;
+    InstinctResult r;
+    bool held = false;
+    if (reaction(ranged ? InstinctShot : answer ? InstinctAnswer : InstinctBlow,source,target,r))
+        held = apply(r,source,target);
+    if (blow->sourceGeneration != stackGeneration(source) || blow->targetGeneration != stackGeneration(target))
+        return held;
+    if (target.armyType == eCreatureMummy && reaction(InstinctCurse,target,source,r))
+        apply(r,target,source);
+    return held || target.IsIncapacitated();
+}
+
+void instinctActivation(army& who)
+{
+    InstinctResult r;
+    if (!reaction(InstinctRest,who,who,r))
+        return;
+    if (r.heal > 0) {
+        who.residualDamage = max(0,int(who.residualDamage)-r.heal);
+        woundSeen(who);
+        show(r.note);
+    }
+    if (r.revive && who.numTroops < who.origNumTroops) {
+        ++who.numTroops;
+        who.residualDamage = min(r.wound,max(0,int(who.sMonInfo.hitPoints)-1));
+        woundSeen(who);
+    }
+    apply(r,who,who);
 }
 }

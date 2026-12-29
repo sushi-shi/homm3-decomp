@@ -1,0 +1,13 @@
+# Two local seats in Advanced Options. Red and Blue both choose Castle.
+map towns
+released
+pictures windows
+
+case map start
+inown
+inown
+# Random Map, two colors, Advanced Options, both towns, toggle Remember twice.
+inown 130 288 129 370 371 7900 7900
+# Choose the first hero in each picker. Blue's list must omit Red's choice.
+inwindow 90,247 284,247
+inwindow 90,247 284,247

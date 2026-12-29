@@ -1,0 +1,16 @@
+# The panel beside the battlefield without numbers, and the option that lets the button for automatic
+# combat end the battle at once.
+map towns
+released
+pictures windows
+ini Combat Army Info Level=2
+ini Combat.QuickAutoResolve=1
+
+case the spells on the stacks of a battle
+setup erm HE0:C0/0/91/20 C0/1/37/15 C0/2/134/4 C0/3/13/10
+inbattle key:D key:D key:D key:D key:D key:D 1+right 69+right 103+right 15+right 185+right
+battle 91 30 37 20 134 5 100 50
+
+case the button for automatic combat
+inbattle key:D 2004
+battle 13 8

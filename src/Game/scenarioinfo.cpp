@@ -18,6 +18,7 @@
 #include "resourcemanager.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
+#include "era_maps.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -264,6 +265,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         TSingleSelectionWindow::WHICHMAP_ID,
         "scnrmpsz.def");
     Widgets.push_back(mapSizeIcon);
+    const i32 sizeFrames = Era::sizeFrames(mapSizeIcon->Sprite);
+    if (Era::moreSizes(sizeFrames))       // 0x10017540
+        Widgets.push_back(new textWidget(
+            709, 49, 35, 16, Era::sizeText(gpGame->sMapHeader.Size).c_str(), "tiny.fnt", font::WHITE, 100,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(
@@ -466,7 +472,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = MAP_SIZE_MEDIUM; break;
     case MAP_DIMENSION_LARGE:       mapSizeFrame = MAP_SIZE_LARGE; break;
     case MAP_DIMENSION_EXTRA_LARGE: mapSizeFrame = MAP_SIZE_EXTRA_LARGE; break;
-    default:                        mapSizeFrame = MAP_SIZE_FRAME_ALL; break;
+    default:                        mapSizeFrame = Era::sizeFrame(gpGame->sMapHeader.Size, sizeFrames); break;
     }
     mapSizeIcon->SetIconFrame(mapSizeFrame);
 

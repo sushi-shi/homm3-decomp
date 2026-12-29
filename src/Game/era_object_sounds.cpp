@@ -1,0 +1,191 @@
+// RMG_CustomizeObjectProperties.era, ObjectSound and SoundManager.
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "objnames.h"
+#include "rmg.h"
+#include "armygrp.h"
+#include "mapcell.h"
+#include "advmgr.h"
+#include "resrce.h"
+#include "era.h"
+#include "era_abyss.h"
+#include "era_generation.h"
+#include "era_lang.h"
+#include "era_object_sounds.h"
+#include "era_profile.h"
+#include <map>
+#include <string.h>
+#include <vector>
+
+namespace Era {
+
+// "sound" in wog_CreatureBanks.json and wog_RMG_CustomizeObjectProperties.json.
+struct SiteSound {
+    TAdventureObjectType type;
+    int kind;
+    // NULL and invalid_sound: the game's own.
+    const char* enter;
+    e_looping_sound_id loop;
+};
+
+static const SiteSound g_siteSounds[] = {
+    {CREATURE_BANK, 13, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, 14, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, 15, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, 16, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, 21, NULL, beholder_bank_sound},
+    {CREATURE_BANK, 24, "mansionv.wav", mansion_sound},
+    {CREATURE_BANK, 25, NULL, spit_sound},
+    {CREATURE_BANK, 26, "REDTWRVS.wav", red_tower_sound},
+    {CREATURE_BANK, 27, "BLCKTWRS.wav", black_tower_sound},
+    {CREATURE_BANK, 28, "IVORYTOW.wav", ivory_tower_sound},
+    {CREATURE_BANK, 29, "CEMETRY.wav", churchyard_sound},
+    {CREATURE_BANK, 30, NULL, experimental_shop_sound},
+    {CREATURE_BANK, 31, NULL, picket_sound},
+    // WoG's own objects are kinds of pyramids.
+    {PYRAMID, 2, "LUCK.wav", fountain_of_youth_sound},
+    {PYRAMID, 3, "MILITARY.wav", invalid_sound},
+    {PYRAMID, 8, "STORE.wav", windmill_sound},
+    {PYRAMID, 10, "WOGMAP10.wav", invalid_sound},
+    {PYRAMID, 11, "WOGMAP10.wav", invalid_sound},
+    {PYRAMID, 12, "WOGMAP10.wav", invalid_sound},
+    {PYRAMID, 13, "WOGMAP10.wav", invalid_sound},
+    {PYRAMID, 14, "LUCK.wav", invalid_sound},
+    {PYRAMID, 15, "ROGUE.wav", invalid_sound},
+    {PYRAMID, 18, "LUCK.wav", invalid_sound},
+    {PYRAMID, 20, NULL, lith_one_way_sound},
+    {PYRAMID, 21, "NOMAD.wav", invalid_sound},
+    {PYRAMID, 22, "NOMAD.wav", shrine_sound},
+    {PYRAMID, 23, "LUCK.wav", invalid_sound},
+    {PYRAMID, 24, "GAZEBO.wav", invalid_sound},
+    {PYRAMID, 29, "LUCK.wav", pillar_of_fire_sound},
+    {PYRAMID, 32, "MILITARY.wav", swordsman_generator_sound},
+    {PYRAMID, 33, "MORALE.wav", trading_post_sound},
+    {PYRAMID, 48, "LUCK.wav", fountain_of_fortune_sound},
+    {PYRAMID, 50, NULL, lith_one_way_sound},
+    {PYRAMID, 52, "STORE.wav", siege_weapon_factory_sound},
+    {PYRAMID, 57, "ROGUE.wav", invalid_sound},
+    {PYRAMID, 62, "MORALE.wav", invalid_sound},
+    {PYRAMID, 66, NULL, training_grounds_sound},
+    // Horn of the Abyss
+    {Warehouse, 0, "WERHOUSE.wav", wood_warehouse_sound},
+    {Warehouse, 1, "WERHOUSE.wav", mercury_warehouse_sound},
+    {Warehouse, 2, "WERHOUSE.wav", ore_warehouse_sound},
+    {Warehouse, 3, "WERHOUSE.wav", sulfur_warehouse_sound},
+    {Warehouse, 4, "WERHOUSE.wav", crystal_warehouse_sound},
+    {Warehouse, 5, "WERHOUSE.wav", gem_warehouse_sound},
+    {Warehouse, 6, "WERHOUSE.wav", gold_warehouse_sound},
+    {Warehouse, 7, "WERHOUSE.wav", crystal_warehouse_sound},
+    {AbyssPlace, Colosseum, "GAZEBO.wav", ivory_tower_sound},
+    {AbyssPlace, Gazebo, "GAZEBO.wav", invalid_sound}
+};
+
+static const SiteSound* siteSound(const NewmapCell* cell)
+{
+    if (cell->type != CREATURE_BANK && cell->type != PYRAMID && cell->type != Warehouse && cell->type != AbyssPlace)
+        return NULL;
+    for (unsigned int i = 0; i < sizeof(g_siteSounds) / sizeof(g_siteSounds[0]); ++i)
+        if (g_siteSounds[i].type == cell->type && g_siteSounds[i].kind == cell->objectIndex)
+            return &g_siteSounds[i];
+    return NULL;
+}
+
+// The sample loader also searches loose files. A resource name must fit
+// the game's cache key and must stay in the data directory.
+static bool sampleName(const char* name)
+{
+    const size_t size = strlen(name);
+    return size > 4 && size < sizeof(resource::TResourceName) && !strpbrk(name, "\\/:") &&
+           !stricmp(name + size - 4, ".wav");
+}
+
+struct SoundOrder {
+    bool operator()(const char* left, const char* right) const { return stricmp(left, right) < 0; }
+};
+
+typedef std::map<TRmgKind, int> LoopTable;
+static LoopTable g_loops;
+static std::vector<const char*> g_extraLoops;
+
+// 0x1002E0D0. Reuse an existing ID even when the file's case differs.
+// Empty strings get ID -1. A missing key falls through to the type.
+void loadObjectLoops()
+{
+    g_loops.clear();
+    g_extraLoops.clear();
+    typedef std::map<const char*, int, SoundOrder> SoundIds;
+    SoundIds ids;
+    for (int id = 0; id < max_environment_sounds; ++id)
+        ids[LoopingSampleNames[id]] = id;
+    const std::vector<TRmgKind> kinds = configuredKinds();
+    for (unsigned int i = 0; i < kinds.size(); ++i) {
+        const TRmgKind& kind = kinds[i];
+        const char* name = findModText(placeKey(kind.m_type, kind.m_variant) + ".sound.loop");
+        if (!name)
+            continue;
+        if (!*name) {
+            g_loops[kind] = invalid_sound;
+            continue;
+        }
+        if (!sampleName(name))
+            continue;
+        SoundIds::const_iterator found = ids.find(name);
+        if (found == ids.end()) {
+            const int next = max_environment_sounds + int(g_extraLoops.size());
+            ids[name] = next;
+            g_extraLoops.push_back(name);
+            g_loops[kind] = next;
+        }
+        else
+            g_loops[kind] = found->second;
+    }
+}
+
+int loopSoundCount()
+{
+    return max_environment_sounds + (running() && !network() ? int(g_extraLoops.size()) : 0);
+}
+
+const char* loopSoundName(int id)
+{
+    if (id < 0 || id >= loopSoundCount())
+        return NULL;
+    if (id < max_environment_sounds)
+        return LoopingSampleNames[id];
+    return g_extraLoops[id - max_environment_sounds];
+}
+
+// 0x1002EDC0. The fallback table also serves profiles without loose Lang files.
+bool loopSound(const NewmapCell* cell, int& id)
+{
+    if (!running() || network())
+        return false;
+    LoopTable::const_iterator found = g_loops.find(TRmgKind(cell->type, cell->objectIndex));
+    if (found == g_loops.end()) {
+        const SiteSound* site = siteSound(cell);
+        if (site && site->loop != invalid_sound) {
+            id = site->loop;
+            return true;
+        }
+        found = g_loops.find(TRmgKind(cell->type, TRmgExtension::AnyVariant));
+        if (found == g_loops.end())
+            return false;
+    }
+    id = found->second;
+    return true;
+}
+
+// 0x1002EF50 looks up the subtype again on each visit. At 0x1002F046
+// an empty entry skips both the plugin's sample and the game's own.
+const char* visitSound(const NewmapCell* cell)
+{
+    if (!running() || network())
+        return NULL;
+    const char* name = findModText(placeKey(cell->type, cell->objectIndex) + ".sound.enter");
+    if (name)
+        return !*name || sampleName(name) ? name : NULL;
+    const SiteSound* site = siteSound(cell);
+    return site ? site->enter : NULL;
+}
+} // namespace Era

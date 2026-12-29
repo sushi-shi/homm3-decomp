@@ -4,6 +4,7 @@
 
 #include "adventureobjecttype.h"
 #include "objnames.h"
+#include "era_translation.h"
 #include "autoarrayptr.h"
 
 #include "exceptions.h"
@@ -18,6 +19,12 @@ TAdvObjectTypeTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
 // The loader fills the rows. Readers see a shared read-only table.
 const TAdvObjectTypeTraits* akAdvObjectTypeTraits =
     aAdvObjectTypeTraitsImp;
+
+const char*& Era::objectNameSlot(i32 type)
+{
+    assert(type >= 0 && type < ADVENTURE_OBJECT_TRAIT_COUNT);
+    return aAdvObjectTypeTraitsImp[type].m_name;
+}
 
 // The first list pairs each variant with its base object type. Each
 // remaining list identifies the objects that get one particular flag.

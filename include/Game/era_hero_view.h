@@ -1,0 +1,51 @@
+#ifndef HOMM3_ERA_HERO_VIEW_H
+#define HOMM3_ERA_HERO_VIEW_H
+
+class hero;
+namespace Era {
+struct HeroSheet;
+struct HeroSheetResult;
+struct HeroDetail;
+struct DetailNote;
+struct HeroCommand;
+struct ButtonOwner;
+class HeroAuthority;
+hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command);
+
+enum SheetView { SheetHero, SheetPreview, SheetMeeting, SheetOverview, SheetLevel, SheetCareer, SheetDetails, SheetOfficer };
+enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGathered, TopicArtifact };
+enum HeroControl { ControlSkill, ControlPrimary, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
+enum CommandStep { CommandStart, CommandAccept, CommandInput };
+enum CommandAction {
+    CommandPass, CommandConsume, CommandNotice, CommandConfirm, CommandNumber,
+    CommandImprove, CommandPreference, CommandPage, CommandChoose, CommandAdvance, CommandAssignment,
+    CommandConsumeItem, CommandStudy
+};
+void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
+bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned);
+bool heroDetail(const hero& h, const HeroDetail& input, DetailNote& note);
+
+// Lives with the window. A level offer carries the proposed rank, while
+// ordinary slots keep the learned rank that was displayed for the click.
+struct SkillCard {
+    int skill, rank;
+    char label[64], grade[36];
+    const char* name() const;
+    const char* rankText() const;
+    int picture() const;
+    bool current(const hero* who) const;
+};
+
+int heroSkills(hero* who, int requested, SkillCard* cards, int& pages, bool preview = false);
+bool changeSkillPage(int delta);
+void sideSkills(hero* who, int side, SkillCard* cards);
+bool heroCommand(hero* who, HeroCommand& e, bool* exchange = NULL);
+bool artifactClick(hero* who, int slot, bool packed, bool right, int modifiers, int side = -1,
+                   bool* exchange = NULL);
+bool primaryClick(hero* who, int primary, int modifiers, bool right = false);
+bool skillClick(hero* who, const SkillCard& card, int slot, int part, int modifiers, bool right, int side = -1);
+bool heroButton(hero* who, const ButtonOwner& button, bool down, bool right, int modifiers);
+void levelSkills(hero* who, int primary, const int* offers, int places, SkillCard* cards, HeroSheetResult& words);
+}
+
+#endif

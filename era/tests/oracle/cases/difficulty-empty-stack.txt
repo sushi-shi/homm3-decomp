@@ -1,0 +1,21 @@
+# Apply Easy stack sizes again from the System Options button. The first
+# object on the empty field is at (8,8). MO:R8/1 leaves 8 in bits 12..16.
+map field
+module difficulty_neutrals 17
+place 54/154
+setup erm FU(Set_Options_Presets):P1
+setup erm SN:W^More_Random_Stack_Size^/1
+setup erm FU(difm_SaveOptionsToIni):P
+
+# One Blood Dragon, plus three for Easy, minus four from S-4 R10.
+case the last Blood Dragon
+setup date 1 2 3
+setup erm MO8/8/0:G1 O0 U0 R8/1
+roll 21 wog - neutral units.erm:449 0
+inwindow 30722
+button 10 +right
+answer yes
+expect map.8.8.0.type 54
+expect map.8.8.0.subtype 154
+# The custom setup flag remains set. The count in bits 0..11 is zero.
+expect map.8.8.0.info -2147450880

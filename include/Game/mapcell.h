@@ -242,9 +242,23 @@ public:
 };
 
 // Index into BlackBoxList for Pandora's Box.
+//
+//     bits   25..20 | 19..10 | 9..0
+//            high   |        | index
+//
+// The game has ten bits for it. "Extended Object Limits.era" (0x10002AD0) adds six.
 struct BlackBoxInfo {
 public:
     u32 index : 10;
+    u32 unused : 10;
+    u32 high : 6;
+
+    i32 get_index() const { return high << 10 | index; }
+    void set_index(i32 number)
+    {
+        index = number;
+        high = number >> 10;
+    }
 };
 
 struct EventInfo {
@@ -253,6 +267,14 @@ public:
     u32 allow_player : 8;
     u32 allow_computer : 1;
     u32 cancel_after_visit : 1;
+    u32 high : 6;
+
+    i32 get_index() const { return high << 10 | index; }
+    void set_index(i32 number)
+    {
+        index = number;
+        high = number >> 10;
+    }
 };
 
 struct CustomMapArtifactInfo {
@@ -535,6 +557,22 @@ public:
 class TObjectType;
 i32 __fastcall Random(i32 min, i32 max);
 
+// The cell and the base template both store a two-byte index. Only ffff
+// means absent. Reading the high bit as a sign loses objects 32768..65534.
+class TMapObjectIndex {
+    u16 m_index;
+
+public:
+    enum { absent = 0xffff };
+    TMapObjectIndex() : m_index(absent) {}
+    TMapObjectIndex& operator=(i32 index)
+    {
+        m_index = static_cast<u16>(u32(index) < absent ? index : absent);
+        return *this;
+    }
+    operator i32() const { return m_index == absent ? -1 : i32(m_index); }
+};
+
 class CObjectType {
 public:
     std::string ImageName;
@@ -567,7 +605,7 @@ public:
     bool IsUnderlay;
     // The template gets an index when first added to the map. Until
     // then this is -1. Objects copy the index into TypeID.
-    i16 m_mapTypeId;
+    TMapObjectIndex m_mapTypeId;
 };
 
 class CObject : public ExtraInfoUnion {
@@ -669,7 +707,7 @@ public:
     // loadMapLayer widens the serialized unsigned short into this enum.
     TAdventureObjectType type;
     i16 objectIndex;
-    i16 object_type_index;
+    TMapObjectIndex object_type_index;
 
     NewmapCell()
     {
@@ -683,7 +721,6 @@ public:
         type = NOTHING;
         objectIndex = -1;
         extraInfo = 0;
-        object_type_index = -1;
     }
     TAdventureObjectType get_special_terrain() const;
     const bool HasTriggerableEvent() const;
@@ -751,6 +788,9 @@ private:
 public:
     // Templates from objects.txt, grouped by object class.
     std::vector<CObjectType> m_objectTypeTemplates[ADVENTURE_OBJECT_TRAIT_COUNT];
+    // A loop using type_point as its cursor must still hold the first
+    // coordinate beyond the edge. Both x and y have ten signed bits.
+    static bool canPlaySize(i32 side) { return side > 0 && side < (1 << 9); }
     i32 GetMapSize() const;
     const NewmapCell* cell(i32 x, i32 y, i32 z) const;
     NewmapCell* cell(i32 x, i32 y, i32 z);
@@ -840,7 +880,7 @@ public:
     i32 readMonsterData(TAbstractFile* infile, CObject* monsterObject);
     i32 readScholarData(TAbstractFile* infile, CObject* scholarObject);
     i32 readSeerData(TAbstractFile* infile, CObject* seerObject);
-    void read_hero_placeholder(TAbstractFile* infile, CObject* tempObject);
+    i32 read_hero_placeholder(TAbstractFile* infile, CObject* tempObject);
     void read_random_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_aligned_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_leveled_generator(TAbstractFile* infile, CObject* object);
@@ -869,8 +909,8 @@ public:
     // EarlySetup reads the base templates from objects.txt once.
     void read_base_types();
     // Select a matching template and add it to the map if necessary.
-    void setObjectType(CObject* object, i32 objectType,
-                               i32 objectIndex, i32 terrain);
+    // A missing subtype or a full template table leaves the object intact.
+    bool setObjectType(CObject* object, i32 objectType, i32 objectIndex, i32 terrain);
     CObjectType* get_type(TAdventureObjectType objectType, i32 extra);
     NewfullMap();
     ~NewfullMap();

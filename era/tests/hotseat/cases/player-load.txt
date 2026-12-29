@@ -1,0 +1,16 @@
+like player-menu.txt
+
+# The second person gains experience before and after the same GM2 is
+# selected through Multiplayer / Hot Seat. No seat injection on this load.
+case resume from the multiplayer picker
+endturn
+experience 48 50
+inown key:M
+inown 102
+inown 519
+# The picker gives AUTOSAVE.GM2 a leading space when sorting. Select
+# the next row, resume.gm2, and use the ordinary Begin button.
+inown key:Down 186
+reload menu
+experience 48 100
+active 1

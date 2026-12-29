@@ -1,8 +1,12 @@
+#include "era.h"
+#include "era_landmarks.h"
+#include "era_visits.h"
 #include "prefs.h"
 #include "includes.h"
 
 #include "advspells.h"
 #include "era_magic.h"
+#include "era_repairs.h"
 
 #include <limits>
 
@@ -27,8 +31,10 @@
 
 void advManager::CheckCastSpell()
 {
-    if (gpGame->GetCurrHeroId() == eHeroNone)
+    if (gpGame->GetCurrHeroId() == eHeroNone) {
+        Era::refreshRoute();
         return;
+    }
 
     MobilizeCurrHero();
     CompleteDraw(false);
@@ -66,6 +72,9 @@ void advManager::CheckCastSpell()
         // until the mouse reaches another tile.
         UpdBottomView(true, true, true);
     }
+    // 0x41C5F2. Leaving the adventure spellbook refreshes the route,
+    // even on Cancel or when the terrain prevents the cast.
+    Era::refreshRoute();
 }
 
 // The mastery calculation uses the terrain under the hero. The View
@@ -76,8 +85,14 @@ void advManager::CastSpell(SpellID whichSpell)
     if (who == NULL)
         return;
 
-    if (Era::summon(who, whichSpell, true))
+    const i32 manaBefore = who->mana;
+    if (Era::castAdventureSpell(who, whichSpell, true)) {
+        // WoG 4:72. CheckCastSpell updates the army and spell points in
+        // the bottom view. The mana bar next to the portrait is separate.
+        if (who->mana != manaBefore)
+            advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
         return;
+    }
     TSkillMastery level;
     TSpecialTerrainType terrain = who->get_location_special_terrain();
     level = who->get_spell_level(whichSpell, terrain);
@@ -237,7 +252,7 @@ void advManager::SummonBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellSummonBoat));
 }
 
-void advManager::SkuttleBoat(TSkillMastery level)
+void advManager::SkuttleBoat(TSkillMastery level, bool free)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellSkuttleBoat];
 
@@ -289,11 +304,12 @@ void advManager::SkuttleBoat(TSkillMastery level)
         }
     }
 
-    who->UseSpell(who->GetManaCost(eSpellSkuttleBoat));
+    if (!free)
+        who->UseSpell(who->GetManaCost(eSpellSkuttleBoat));
 }
 
-// The daily limit uses the hero's spell level. A valid selection
-// costs movement and mana even when the terrain blocks the jump.
+// The daily limit uses the hero's spell level. Complete charges even for
+// a blocked jump. GEM redraws the radar and returns before all three costs.
 void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
@@ -326,10 +342,9 @@ void advManager::DimensionDoor(TSkillMastery level)
     if (destination.is_valid()
         && gpWindowManager->dialogReturn == MAP_SPELL_TARGET_READY) {
         NewmapCell* cell = GetCell(destination);
-        if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
-             && cell->GroundSet != eTerrainWater)
-            || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
-                && cell->GroundSet == eTerrainWater)) {
+        const bool atSea = (who->flags & hero::HERO_FLAG_IN_BOAT) != 0;
+        const bool blocked = atSea != (cell->GroundSet == eTerrainWater);
+        if (blocked) {
             if (gpGame->IsLocalHuman(who->playerOwner)) {
                 NormalDialog((*GameText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
                              NORMAL_DIALOG_DEFAULT);
@@ -338,6 +353,8 @@ void advManager::DimensionDoor(TSkillMastery level)
         } else {
             TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
+        if (!Era::chargeDimensionDoor(blocked))
+            return;
         who->currMobility -= level == eMasteryExpert
             ? EXPERT_TELEPORT_MOVE_COST : TELEPORT_MOVE_COST;
         if (who->currMobility < 0)
@@ -356,22 +373,29 @@ void advManager::DimensionDoor(TSkillMastery level)
 // With advanced Town Portal the player chooses an unoccupied allied
 // town. At lower levels, choose the nearest allied town in the map
 // plane and only then check whether another hero is there.
-void advManager::TownGate(TSkillMastery level)
+advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::AdventureVisit* mirror)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
     const i32 movement_cost[kNumMasteries + 1] = {
         TELEPORT_MOVE_COST, TELEPORT_MOVE_COST,
         TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
     };
+    // Only the Mirror visit that opened this window waives the price.
+    // A nested spell has its own caller and still pays the normal cost.
     hero* who = gpGame->GetCurrHero();
+    NewmapCell* source;
+    if (mirror && (!mirror->refresh(who,source) || !who || who->id != gpGame->GetCurrHeroId()))
+        return GateUnavailable;
+    const i32 day = mirror ? gpGame->get_current_turn() : 0;
+    Era::TownChoice chosen = {-1};
     i32 selectedTown = NO_TOWN_ID;
 
-    if (who->currMobility < movement_cost[level]) {
+    if (!mirror && who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
                          NORMAL_DIALOG_DEFAULT);
         }
-        return;
+        return GateUnavailable;
     }
 
     i32 numTowns = 0;
@@ -384,7 +408,7 @@ void advManager::TownGate(TSkillMastery level)
             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_NO_TOWN],
                          NORMAL_DIALOG_DEFAULT);
         }
-        return;
+        return GateUnavailable;
     }
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
@@ -392,21 +416,37 @@ void advManager::TownGate(TSkillMastery level)
             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_REQUIRES_LAND],
                          NORMAL_DIALOG_DEFAULT);
         }
-        return;
+        return GateUnavailable;
     }
 
-    if (level >= eMasteryAdvanced) {
+    const bool automatic = mirror && !gpGame->IsHuman(who->playerOwner);
+    if (automatic) {
+        if (!Era::mirrorDestination(*who, chosen))
+            return GateUnavailable;
+        selectedTown = chosen.id;
+    } else if (level >= eMasteryAdvanced) {
+        std::vector<Era::TownChoice> offered;
         TTownGateWindow TGWindow(true);
         for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 i32 townId = i;
                 if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
+                    if (mirror) {
+                        const town& t = gpGame->townPool[i];
+                        Era::TownChoice option = {townId,t.mapX,t.mapY,t.mapZ,t.townType,t.playerOwner};
+                        offered.push_back(option);
+                    }
                 }
             }
         }
         TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
+        if (mirror) {
+            for (u32 j = 0; j < offered.size(); ++j)
+                if (offered[j].id == selectedTown)
+                    chosen = offered[j];
+        }
     } else {
         i32 closest_town = NO_TOWN_ID;
         i32 closest_distance_2 = (std::numeric_limits<i32>::max)();
@@ -427,7 +467,11 @@ void advManager::TownGate(TSkillMastery level)
     }
 
     if (selectedTown == NO_TOWN_ID)
-        return;
+        return GateCancelled;
+    if (mirror && (!mirror->refresh(who,source) || day != gpGame->get_current_turn() ||
+        who->id != gpGame->GetCurrHeroId() || (who->flags & hero::HERO_FLAG_IN_BOAT) ||
+        !chosen.resolve() || !gpGame->OnSameTeam(who->playerOwner, chosen.owner)))
+        return GateUnavailable;
 
     town* destination = gpGame->GetTown(selectedTown);
     if (destination->occupyingHero != eHeroNone) {
@@ -435,21 +479,38 @@ void advManager::TownGate(TSkillMastery level)
             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
                          NORMAL_DIALOG_DEFAULT);
         }
-        return;
+        return GateUnavailable;
     }
 
-    i32 move = Era::reMagic() ? Era::castQuantity(eSpellPortal, who->GetMobility(), level,
-                                               movement_cost[level]) : movement_cost[level];
-    TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
-    destination->GiveSpells(NULL);
-    who->currMobility -= move;
-    who->currMobility = ::max(who->currMobility, 0);
-    who->UseSpell(who->GetManaCost(eSpellPortal));
-    advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
+    // ReMagic charges a person a part of the hero's whole movement.
+    i32 move = mirror ? 0 : Era::travelCost(eSpellPortal, who->maxMobility, level, movement_cost[level],
+                               gpGame->IsHuman(who->playerOwner));
+    const type_point arrival = destination->get_location();
+    TeleportTo(who, arrival, traits.m_sample, false, !automatic, false);
+    if (mirror) {
+        if (!mirror->refresh(who,source,false) || !chosen.resolve())
+            return GateUnavailable;
+        destination = gpGame->GetTown(selectedTown);
+        if (automatic)
+            Era::mirrorArrival(*who, selectedTown);
+    }
+    // "game bug fixes extended.dll" (0x41D9E3): the hero who arrives learns the
+    // spells of the guild, without it the one who was there.
+    destination->GiveSpells(Era::plugins() ? who : NULL);
+    if (mirror && !mirror->refresh(who,source,false))
+        return GateUnavailable;
+    if (!mirror) {
+        who->currMobility -= move;
+        who->currMobility = ::max(who->currMobility, 0);
+        who->UseSpell(who->GetManaCost(eSpellPortal));
+    }
+    if (!automatic)
+        advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
-            who, destination->get_location())) {
+            who, arrival)) {
         CheckEndGame(END_GAME_FORCE_NONE);
     }
+    return GateArrived;
 }
 
 void advManager::Identify(TSkillMastery level)
@@ -497,7 +558,12 @@ void advManager::Flight(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellFlight];
     hero* who = gpGame->GetCurrHero();
-    if (who->IsFlying(false))
+    // ERA lets a hero who flies already cast Fly again for a better
+    // effect, for one after learning a higher mastery of Air Magic.
+    const bool better = Era::plugins() && who->flightLevel >= eMasteryNone
+        && who->flightLevel <= eMasteryExpert && level <= eMasteryExpert
+        && traits->m_mastery_bonus[level] > traits->m_mastery_bonus[who->flightLevel];
+    if (who->IsFlying(false) && (!better || who->IsWieldingArtifact(eArtifactAngelWings)))
         return;
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
@@ -548,9 +614,11 @@ void advManager::TeleportTo(hero* who, type_point destination,
         if ((gConfig.BlackoutComputer == 0
              && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                            giCurWatchPlayerBit))
-            || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
-                                          destination.z,
-                                          giCurWatchPlayerBit)) {
+            // "game bug fixes extended.dll" (0x41DBE8) hides this too with the setting.
+            || (!(Era::plugins() && gConfig.BlackoutComputer != 0)
+                && MapExtraPosAndAdjacentsSet(destination.x, destination.y,
+                                              destination.z,
+                                              giCurWatchPlayerBit))) {
             bShowIt = 1;
         } else {
             bShowIt = 0;

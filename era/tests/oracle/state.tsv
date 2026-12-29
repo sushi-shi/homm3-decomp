@@ -1,0 +1,15 @@
+# State kept outside the ordinary game save. OW:R7 reads the original Mithril balances directly.
+field	index	variable	module (optional)
+WeekSchedule	0	wog_20_week_type
+WeekSchedule	1	wog_20_week_subtype
+WeekSchedule	2	wog_20_next_week_type
+WeekSchedule	3	wog_20_next_week_subtype
+InvaderTeam	0	es_763_hiddenAlliancePlusOne	es_hidden_enemies
+Mithril	0	OW:R7
+Mithril	1	OW:R7
+Mithril	2	OW:R7
+Mithril	3	OW:R7
+Mithril	4	OW:R7
+Mithril	5	OW:R7
+Mithril	6	OW:R7
+Mithril	7	OW:R7

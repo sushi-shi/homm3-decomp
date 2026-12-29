@@ -3,17 +3,17 @@ use crate::{
     catalog::{Asset, Catalog, Preset, Selection},
     chrome::{Action, Page},
     play,
-    profiles::Settings,
+    profiles::{Profile, Settings},
     skin::Layer,
     theme::{self, *},
 };
 use eframe::egui::{self, Align, Align2, FontId, Rect, RichText, Ui, vec2};
 
-pub fn active_preset(catalog: &Catalog, entries: &Selection) -> Option<Preset> {
-    Preset::ALL.into_iter().find(|&preset| {
+pub fn active_preset(catalog: &Catalog, active: &Profile) -> Option<Preset> {
+    catalog.presets().iter().copied().find(|&preset| {
         catalog
             .preset(preset)
-            .is_ok_and(|preset_entries| &preset_entries == entries)
+            .is_ok_and(|entries| active.matches_preset(&entries))
     })
 }
 
@@ -22,15 +22,15 @@ pub fn active_preset(catalog: &Catalog, entries: &Selection) -> Option<Preset> {
 pub fn select_preset(s: &mut Settings, preset: Preset, entries: Selection) -> Result<(), String> {
     // The active tab is also the route back from the settings pages.
     // Reselecting a matching duplicate must keep its own saves.
-    if s.current().entries == entries {
+    if s.current().matches_preset(&entries) {
         return Ok(());
     }
     let base = preset.title();
     let matches = s
         .profiles()
         .iter()
-        .position(|p| p.name == base && p.entries == entries)
-        .or_else(|| s.profiles().iter().position(|p| p.entries == entries));
+        .position(|p| p.name == base && p.matches_preset(&entries))
+        .or_else(|| s.profiles().iter().position(|p| p.matches_preset(&entries)));
     if let Some(i) = matches {
         return s.select(i);
     }
@@ -60,11 +60,11 @@ fn card(
     size: egui::Vec2,
     preset: Preset,
     catalog: &Catalog,
-    active: &Selection,
+    active: &Profile,
     assets: &[Asset],
 ) -> bool {
     let template = catalog.preset(preset);
-    let selected = template.as_ref().is_ok_and(|s| s == active);
+    let selected = template.as_ref().is_ok_and(|s| active.matches_preset(s));
     let (label, tooltip) = match &template {
         Err(why) => ("Unavailable".to_owned(), why.clone()),
         Ok(entries) => {
@@ -153,7 +153,7 @@ fn card(
         if selected { IVORY } else { TEXT },
     );
     let body = p.layout(
-        preset.description().to_owned(),
+        catalog.describe(preset).to_owned(),
         FontId::proportional(14.0),
         if hovered || selected { TEXT } else { MUTED },
         rect.width() - 23.0,
@@ -182,23 +182,22 @@ pub fn show(
         });
         ui.add_space(4.0);
         let width = ui.available_width();
-        let columns = if width >= 735.0 { 4 } else { 2 };
+        let columns = if width >= 920.0 && catalog.presets().len() >= 5 {
+            5
+        } else if width >= 735.0 {
+            4
+        } else {
+            2
+        };
         let gap = ui.spacing().item_spacing.x;
         let size = vec2(
             (width + gap) / columns as f32 - gap,
             (height * 0.56).clamp(236.0, 340.0),
         );
-        for row in Preset::ALL.chunks(columns) {
+        for row in catalog.presets().chunks(columns) {
             ui.horizontal(|ui| {
                 for &preset in row {
-                    if card(
-                        ui,
-                        size,
-                        preset,
-                        catalog,
-                        &settings.current().entries,
-                        assets,
-                    ) {
+                    if card(ui, size, preset, catalog, settings.current(), assets) {
                         action = Some(Action::Preset(preset));
                     }
                 }

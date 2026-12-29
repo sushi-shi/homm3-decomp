@@ -1,0 +1,23 @@
+# Option 776:114–116 saves skillLvl[index] but subtracts from (skillLvl).
+# Give Orrin just one spell, Ice Bolt, and enough mana for one cast.
+# The opposing hero's basic Eagle Eye removes one school level.
+map field
+module es_elemental_suppression
+setup erm HE0:A1/0/17
+setup erm HE0:M16/1
+setup erm HE0:F3/3/8/1 I10
+setup erm HE0:C0/0/0/100
+setup erm HE48:C0/0/0/80
+setup erm HE48:S11/1
+
+# No Fire Magic. Subtracting from Fire instead of Water takes away
+# Water Magic altogether, reducing Ice Bolt damage and raising its cost.
+case expert water alone
+setup erm HE0:S16/3 S8/1
+visit 50 14 0
+
+# Swap schools. If all schools start from Fire, the untrained Water
+# school becomes advanced in combat and gives Ice Bolt the same bonus.
+case expert fire alone
+setup erm HE0:S14/3 S8/1
+visit 50 14 0

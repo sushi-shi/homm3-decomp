@@ -1,0 +1,10 @@
+# Hold the right button over a guide, a composed article and WoG's hotkey
+# list. In the Hotkeys and Creatures scopes inspect individual results.
+# Then follow creature 7, return to its query and clear the search.
+map towns
+released
+pictures windows
+
+case map start
+inown key:4
+inwindow key:F+ctrl 300,125+right 300,198+right 300,414+right 57,417 300,125+right 57,137 key:7 300,125+right 300,125 key:F+ctrl 230,45 key:Esc

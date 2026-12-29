@@ -26,13 +26,17 @@ impl Window {
     }
 
     fn with_pack(size: Vec2, scripts: &[(&str, i32)]) -> Self {
-        let tmp = tempfile::tempdir().unwrap();
-        let root = tmp.path();
         let mut pack = "ERA-LUAU-1 0\n".to_owned();
         let source = "--!strict\nreturn {}\n";
         for (script, value) in scripts {
             pack.push_str(&format!("mod {script} {value} {}\n{source}", source.len()));
         }
+        Self::from_pack(size, &pack)
+    }
+
+    fn from_pack(size: Vec2, pack: &str) -> Self {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
         std::fs::write(root.join("era.pack"), pack).unwrap();
         let store = Storage::at(root.join("settings")).unwrap();
         let discovery = launch::Discovery {
@@ -161,6 +165,58 @@ fn installation_applies_and_undoes_wine_display_changes() {
 }
 
 #[test]
+fn installation_applies_and_undoes_wide_battle_panels() {
+    use profiles::BattleView;
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    window.click("Installation");
+    window.click("Wide panels (1280 × 720)");
+    assert!(window.app.setup.dirty(&window.app.settings));
+    window.click("Undo");
+    assert!(!window.app.setup.dirty(&window.app.settings));
+    assert_eq!(window.app.settings.battle_view, BattleView::Classic);
+    window.click("Wide panels (1280 × 720)");
+    window.click("Apply changes");
+    assert_eq!(
+        window.app.store.load().unwrap().battle_view,
+        BattleView::Wide
+    );
+}
+
+#[test]
+fn wide_panels_explain_the_queue_archive_and_either_spell_panel_script() {
+    use catalog::Asset;
+    let mut window = Window::with_pack(
+        vec2(1104.0, 734.0),
+        &[
+            ("quick_savings", 1),
+            ("gem_settings", 511),
+            ("gem_fixes", 1),
+        ],
+    );
+    let mut profile = window.app.settings.current().clone();
+    profile.entries = vec![("quick_savings".into(), 1)];
+    assert!(window.app.setup.advice(&profile).is_empty());
+    window.click("Installation");
+    window.click("Wide panels (1280 × 720)");
+    window.click("Apply changes");
+    let app = &mut window.app;
+    assert!(app.setup.advice(app.settings.current()).is_empty());
+    let tips = app.setup.advice(&profile);
+    assert_eq!(tips.len(), 2);
+    assert!(tips[0].contains("BattleQueue.pac"));
+    assert!(tips[1].contains("marked spells"));
+    app.setup
+        .report
+        .installed
+        .extend([Asset::BattleQueue, Asset::GemInterface]);
+    for id in ["gem_settings", "gem_fixes"] {
+        let script = app.setup.catalog.get(id).unwrap();
+        profile.entries = vec![(id.into(), script.default)];
+        assert!(app.setup.advice(&profile).is_empty());
+    }
+}
+
+#[test]
 fn profile_information_shortcut_respects_modal_focus() {
     let mut window = Window::new(vec2(830.0, 560.0));
     window.frame(vec![]);
@@ -210,6 +266,48 @@ fn game_screen_tabs_keep_the_selected_profile_and_report_missing_files() {
 }
 
 #[test]
+fn released_card_restores_defaults_without_replacing_a_game_edited_profile() {
+    use catalog::{Asset, Preset};
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    window.app.setup.catalog = catalog::source_catalog();
+    let released = window.app.setup.catalog.preset(Preset::Released).unwrap();
+    window.app.command(Action::Open(Page::Profiles)).unwrap();
+    window.click("As released");
+    let profile = window.app.settings.current();
+    assert_eq!(profile.entries, released);
+    let config = window
+        .app
+        .setup
+        .catalog
+        .config(&released, &Asset::ALL)
+        .unwrap();
+    window.app.store.prepare(profile, &config).unwrap();
+    let original = window.app.store.profile_dir(profile);
+    let file = original.join("era.cfg");
+
+    // Change only the arrow tower experience flag and retain all other
+    // profile values, including zero and the hero window cups flag.
+    let text = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("wog_options 3638", "wog_options 3636");
+    std::fs::write(&file, &text).unwrap();
+    window.click("Scripts");
+    assert!(matches!(window.app.dialog, Some(Dialog::Notice(_))));
+    window.key(Key::Escape, Modifiers::NONE);
+    let edited = window.app.settings.current().clone();
+    assert!(edited.entries.contains(&("wog_options".into(), 3636)));
+    assert!(edited.entries.contains(&("es_battle_experience".into(), 0)));
+
+    window.app.command(Action::Open(Page::Profiles)).unwrap();
+    window.click("As released");
+    let saved = window.app.store.load().unwrap();
+    assert_eq!(saved.current().entries, released);
+    assert_ne!(window.app.store.profile_dir(saved.current()), original);
+    assert!(saved.profiles().contains(&edited));
+    assert_eq!(std::fs::read_to_string(file).unwrap(), text);
+}
+
+#[test]
 fn clicking_the_current_preset_keeps_the_copied_save_folder() {
     let mut window = Window::new(vec2(830.0, 560.0));
     window.click("Advanced Classes");
@@ -237,7 +335,7 @@ fn game_screen_menu_switches_pages_and_preserves_a_custom_selection() {
         .unwrap();
     let profile = window.app.settings.clone();
     assert_eq!(
-        home::active_preset(&window.app.setup.catalog, &profile.current().entries),
+        home::active_preset(&window.app.setup.catalog, profile.current()),
         None
     );
     window.click("Menu  ≡");
@@ -246,6 +344,70 @@ fn game_screen_menu_switches_pages_and_preserves_a_custom_selection() {
     window.click("Home");
     assert_eq!(window.app.page, Page::Game);
     assert_eq!(window.app.settings, profile);
+}
+
+#[test]
+fn play_reports_new_game_settings_before_launching_or_overwriting_them() {
+    let mut window = Window::new(vec2(1024.0, 640.0));
+    let app = &mut window.app;
+    let script = |n| vec![("es_hero_limit".to_owned(), n)];
+    app.replace_entries(script(5)).unwrap();
+    let profile = app.settings.current();
+    app.store.prepare(profile, "es_hero_limit 5\n").unwrap();
+    let dir = app.store.profile_dir(profile);
+    let path = dir.join("era.cfg");
+    let changed = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("es_hero_limit 5", "es_hero_limit 6");
+    std::fs::write(dir.join("playing.lock"), []).unwrap();
+    assert!(app.replace_entries(script(7)).is_err());
+    std::fs::write(&path, &changed).unwrap();
+    std::fs::remove_file(dir.join("playing.lock")).unwrap();
+    assert!(app.replace_entries(script(7)).is_err());
+    assert_eq!(app.settings.current().entries, script(5));
+    app.play().unwrap();
+    assert!(matches!(app.dialog, Some(Dialog::Notice(_))));
+    assert!(app.game.is_none());
+    assert_eq!(app.settings.current().entries, script(6));
+    assert_eq!(app.settings, app.store.load().unwrap());
+    assert_eq!(std::fs::read_to_string(path).unwrap(), changed);
+}
+
+#[test]
+fn scripts_can_import_a_late_game_edit_even_when_play_is_unavailable() {
+    let mut window = Window::new(vec2(1024.0, 640.0));
+    let app = &mut window.app;
+    let script = |n| vec![("es_hero_limit".to_owned(), n)];
+    app.replace_entries(script(5)).unwrap();
+    let profile = app.settings.current();
+    app.store.prepare(profile, "es_hero_limit 5\n").unwrap();
+    let file = app.store.profile_dir(profile).join("era.cfg");
+    let changed = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("es_hero_limit 5", "es_hero_limit 6");
+    std::fs::write(&file, changed).unwrap();
+    assert!(matches!(
+        chrome::Launch::check(&app.settings, &app.setup, None),
+        chrome::Launch::Review { .. }
+    ));
+    window.click("Scripts");
+    assert_eq!(window.app.page, Page::Scripts);
+    assert!(matches!(window.app.dialog, Some(Dialog::Notice(_))));
+    assert_eq!(
+        window.app.store.load().unwrap().current().entries,
+        script(6)
+    );
+
+    // Duplicating the profile must not copy a stale selection either.
+    window.app.dialog = None;
+    let changed = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("es_hero_limit 6", "es_hero_limit 7");
+    std::fs::write(&file, changed).unwrap();
+    window.app.command(Action::Copy).unwrap();
+    assert!(matches!(window.app.dialog, Some(Dialog::Notice(_))));
+    assert_eq!(window.app.settings.current().entries, script(7));
+    assert_eq!(window.app.settings.profiles().len(), 1);
 }
 
 #[test]
@@ -278,10 +440,24 @@ fn duplicate_focus_enter_and_script_edits_persist() {
 }
 
 #[test]
+fn banner_orders_can_move_ahead_of_stack_experience() {
+    let window = Window::new(vec2(1104.0, 734.0));
+    let catalog = &window.app.setup.catalog;
+    let entries = catalog.with_enabled(&vec![], "wog_banner_orders").unwrap();
+    let editor::Change::Save(next) = editor::Edit::Swap(0).apply(catalog, &entries, &[]).unwrap()
+    else {
+        panic!("Expected an editable profile order");
+    };
+    assert_eq!(next[0].0, "wog_banner_orders");
+    assert_eq!(next[1].0, "es_battle_experience");
+    assert!(catalog.check(&next, &[catalog::Asset::Wog]).is_empty());
+}
+
+#[test]
 fn cancel_leaves_dependent_load_order_and_settings_intact() {
-    let mut window = Window::new(vec2(1104.0, 734.0));
-    let parent = "es_battle_experience";
-    let addon = "wog_banner_orders";
+    let parent = "trainer_tile_hint";
+    let addon = "trainer";
+    let mut window = Window::with_pack(vec2(1104.0, 734.0), &[(parent, 0), (addon, 1)]);
     let catalog = &window.app.setup.catalog;
     let mut entries = vec![];
     catalog.enable(&mut entries, addon).unwrap();
@@ -313,7 +489,41 @@ fn cancel_leaves_dependent_load_order_and_settings_intact() {
 }
 
 #[test]
-fn group_edits_review_missing_archives_conflicts_and_outside_dependencies() {
+fn load_order_shows_priorities_and_group_edits_ignore_excluded_assets() {
+    use editor::{Change, Edit, Review};
+    let mut window = Window::with_pack(
+        vec2(1104.0, 734.0),
+        &[("later", 1), ("early", 1), ("es_buckler", 1)],
+    );
+    let catalog = &mut window.app.setup.catalog;
+    let first = catalog
+        .scripts
+        .iter_mut()
+        .find(|s| s.id == "early")
+        .unwrap();
+    first.number = 3;
+    first.disables.push("es_buckler".into());
+    let selected = vec![("later".into(), 1), ("early".into(), 1)];
+    let Change::Confirm(Review::Enable { next, skipped, .. }) =
+        Edit::EnableGroup("ERA Scripts".into())
+            .apply(catalog, &selected, &[])
+            .unwrap()
+    else {
+        panic!("Missing preview");
+    };
+    assert!(skipped.is_empty());
+    assert_eq!(next.len(), 3);
+    window.app.replace_entries(next.clone()).unwrap();
+    window.click("Load order");
+    let frame = window.frame(vec![]);
+    for label in ["01   Early", "02   Later", "2 of 3 selected scripts active"] {
+        assert!(Window::visible_center(&frame, label).is_some(), "{label}");
+    }
+    assert_eq!(window.app.settings.current().entries, next);
+}
+
+#[test]
+fn group_edits_review_missing_archives_and_outside_dependencies() {
     use editor::{Change, Edit, Review};
     let window = Window::new(vec2(1104.0, 734.0));
     let c = &window.app.setup.catalog;
@@ -341,7 +551,7 @@ fn group_edits_review_missing_archives_conflicts_and_outside_dependencies() {
     else {
         panic!("Missing preview")
     };
-    assert_eq!(skipped.len(), 1);
+    assert!(skipped.is_empty());
     assert_eq!(next[0], selected[0]);
     assert!(c.check(&next, &[]).is_empty());
 }
@@ -749,7 +959,7 @@ fn enhancement_options_scroll_and_link_to_group_orders_in_the_installed_pack() {
     let mut window = Window::with_pack(vec2(830.0, 560.0), &[(id, 511), ("gem_orders", 1)]);
     window.click("Scripts");
     window.key(Key::F, Modifiers::COMMAND);
-    window.frame(vec![Event::Text("tilde".into())]);
+    window.frame(vec![Event::Text("GEM-Settings".into())]);
     window.click("Enable");
     let catalog::Setting::Flags { groups, .. } = window.app.setup.catalog.get(id).unwrap().setting
     else {
@@ -761,7 +971,7 @@ fn enhancement_options_scroll_and_link_to_group_orders_in_the_installed_pack() {
         .map(|(_, label)| *label)
         .collect();
     window.scroll_settings(labels);
-    window.click("Show extra hints for adventure map objects");
+    window.click("Map object hints · stored but ignored by GEM");
     let mut expected = vec![(id.into(), 255)];
     assert_eq!(window.app.store.load().unwrap().current().entries, expected);
     window.click("Group orders");
@@ -1048,7 +1258,7 @@ fn advanced_class_options_wrap_and_persist_at_minimum_size() {
     window.click("Mod Manager");
     let stored = |w: &Window| w.app.store.load().unwrap().current().entries[0].1;
     assert_eq!(stored(&window), 0);
-    for (label, expected) in [("Select all", 511), ("Clear list", 0)] {
+    for (label, expected) in [("Select all", 1023), ("Clear list", 0)] {
         window.click(label);
         assert_eq!(stored(&window), expected);
     }
@@ -1060,7 +1270,7 @@ fn advanced_class_options_wrap_and_persist_at_minimum_size() {
     let last = *labels.last().unwrap();
     window.scroll_settings(labels);
     window.click(last);
-    assert_eq!(stored(&window), 256);
+    assert_eq!(stored(&window), 512);
     window.click("Reset to default");
     assert_eq!(stored(&window), 0);
 }
@@ -1088,4 +1298,26 @@ fn advanced_classes_tracks_the_loaded_pack() {
             .is_err()
     );
     assert_eq!(window.app.store.load().unwrap(), window.app.settings);
+}
+#[test]
+fn rule_profile_shows_the_new_catalogue_and_omits_order_controls() {
+    let header = "ERA-LUAU-2 120\nlib _encounters 1 10\n--!strict\n";
+    let mut pack = header.to_string();
+    for id in ["project_credit", "careers"] {
+        let source = "--!strict\n--@feature {\"description\":\"An installed rule.\",\"group\":\"Heroes\",\"presets\":[\"Era\"]}\nreturn {}";
+        pack.push_str(&format!("mod {id} 1 {}\n{source}", source.len()));
+    }
+    let mut window = Window::from_pack(vec2(940.0, 620.0), &pack);
+    window.click("ERA");
+    assert_eq!(window.app.settings.current().entries.len(), 2);
+    window.click("Rules");
+    assert_eq!(window.app.topic, play::Topic::Order);
+    window.click("Mod Manager");
+    let frame = window.frame(vec![]);
+    for label in ["Earlier", "Later"] {
+        assert!(Window::visible_center(&frame, label).is_none());
+    }
+    assert!(Window::visible_center(&frame, "An installed rule.").is_some());
+    window.click("Disable");
+    assert_eq!(window.app.settings.current().entries.len(), 1);
 }

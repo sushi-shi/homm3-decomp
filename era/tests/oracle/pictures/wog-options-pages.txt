@@ -1,0 +1,9 @@
+# Exercise all eight pages and both states of the experience radio
+# group. Look up option 144 by number and return to the last page.
+map towns
+released
+pictures windows
+
+case map start
+inown key:6 key:5
+inwindow 108,76 511,272 511,272 108,135 108,194 108,253 108,312 108,371 108,430 108,489 key:F+ctrl key:1 key:4 key:4 key:Esc

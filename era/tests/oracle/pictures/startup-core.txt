@@ -1,0 +1,7 @@
+# A map without a spare Asmodeus. While the progress bar is visible, the
+# Hourglass notice precedes Custom Alliances and the Difficulty Mod window.
+map field
+preset core
+pictures windows
+
+case map start

@@ -1,0 +1,57 @@
+# Hard settings in later weeks and on each payday.
+like difficulty-hard.part
+
+case payday in the third week
+setup date 1 3 6
+endturn
+endturn
+
+case the Monday of the sixth week
+setup date 2 1 7
+endturn
+endturn
+
+case day 40
+setup date 2 2 5
+endturn
+endturn
+
+case a Monday after day 40
+setup date 2 2 7
+endturn
+endturn
+
+case a new month with growth
+setup date 2 4 7
+endturn
+endturn
+
+case a computer hero with artifacts 7 and 8
+setup erm HE48:A7
+setup erm HE48:A8
+endturn
+
+case a computer hero with artifacts 86 and 87
+setup erm HE48:A86
+setup erm HE48:A87
+endturn
+
+case a computer hero with artifacts 13 and 19
+setup erm HE48:A13
+setup erm HE48:A19
+endturn
+
+case a computer hero with artifacts 37 and 38
+setup erm HE48:A37
+setup erm HE48:A38
+endturn
+
+case a computer hero with artifacts 71 and 72
+setup erm HE48:A71
+setup erm HE48:A72
+endturn
+
+case a computer hero with artifacts 95 and 96
+setup erm HE48:A95
+setup erm HE48:A96
+endturn

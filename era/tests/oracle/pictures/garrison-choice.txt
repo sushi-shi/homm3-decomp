@@ -1,0 +1,8 @@
+# A launcher choice of "some" and the same prior answer in the original.
+# Pick the first radio button and verify the selection before leaving.
+map towns
+module wog_garrisons 2
+pictures windows
+
+case map start
+answer 0

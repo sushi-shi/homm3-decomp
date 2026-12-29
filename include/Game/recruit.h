@@ -19,7 +19,10 @@ void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     i32 amount, i32 (&cost)[NUM_RESOURCES]);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
 void QuickViewRecruit(town* newTown, i32 newDwellingIndex);
-void QuickViewRecruit(enum TCreatureType MonType, i16* numMon);
+// The quick view stands at the left of the town screen unless a caller places it.
+enum { RECRUIT_QUICK_X = 356, RECRUIT_QUICK_Y = 16, RECRUIT_QUICK_WIDTH = 160, RECRUIT_QUICK_HEIGHT = 320 };
+void QuickViewRecruit(enum TCreatureType MonType, i16* numMon,
+    i32 x = RECRUIT_QUICK_X, i32 y = RECRUIT_QUICK_Y);
 
 // The full dialog and quick view share IDs for the creature portrait,
 // availability and cost. Four consecutive IDs are reserved for each
