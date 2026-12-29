@@ -375,7 +375,9 @@ int adventureRole(ScreenCommand& e, int id)
 {
     typedef TAdventureMapWindow Map;
     switch (id) {
-    case Map::MAP_ID: return TargetMap;
+    // The text of the chat lies over the map and gets its clicks.
+    case Map::MAP_ID:
+    case Map::CHAT_TEXT_ID: return TargetMap;
     case Map::KINGDOM_OVERVIEW_ID: return TargetKingdom;
     case Map::ADVENTURE_OPTIONS_ID: return TargetAdventureOptions;
     case Map::SYSTEM_OPTIONS_ID: return TargetSystemOptions;
