@@ -3,12 +3,12 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Orders = require("./creature_orders")
+local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local original = C.creature.earthMessenger
 
 local function bodies(e: E.Metamorph, unit: number): number
-    if not Orders.soldier(unit) or unit == e.unit or unit == original or not e.room[unit]
+    if not Combat.soldier(unit) or unit == e.unit or unit == original or not e.room[unit]
         or e.high[unit] < 1 or e.hp[unit] < 1 then return 0 end
     local count = N.divideProduct(e.count, e.hp[e.unit], e.hp[unit], -e.wound)
     if count > N.maximum or count < 1 then return 0 end
@@ -16,7 +16,7 @@ local function bodies(e: E.Metamorph, unit: number): number
 end
 
 local function reshape(e: E.Metamorph, r: E.MetamorphResult)
-    if e.origin ~= original or e.count < 1 or not Orders.soldier(e.unit)
+    if e.origin ~= original or e.count < 1 or not Combat.soldier(e.unit)
         or e.hp[e.unit] < 1 or e.hp[original] < 1 then return end
     if e.phase == "end" then
         -- Assuming a form rounds down for free. Round combined losses only

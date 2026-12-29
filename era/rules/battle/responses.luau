@@ -1,6 +1,7 @@
 --!strict
 local G = require("../api/game")
 local E = require("../api/events")
+local Combat = require("../api/combat")
 local text = require("../api/text")
 
 local function has(unit: number, tag: string): boolean
@@ -39,16 +40,11 @@ local function dodges(hit: E.DamageContext): boolean
     return hit.step == "impact" and not hit.impact.direct and has(hit.impact.target.stack.unit, "avoidArea")
 end
 
-local function reduce(e: E.BattleDamage, r: E.BattleDamageResult)
-    if dodges(e.hit) then
-        r.damage = 0
-        r.cue.message = text.elusive_halflings.dodgeBlow()
-    end
-end
-
-local function forecast(e: E.BattleEstimate, r: E.BattleEstimateResult)
-    if dodges(e.hit) then r.damage = 0 end
-end
+local evasion = Combat.damage(function(hit: E.DamageContext, current: number): number
+    return if dodges(hit) then 0 else current
+end, function(_hit: E.DamageContext, cue: E.BattleCue)
+    cue.message = text.elusive_halflings.dodgeBlow()
+end)
 
 local function describe(e: E.Description, r: E.DescriptionResult)
     if e.kind ~= "creature" then return end
@@ -61,6 +57,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
 end
 
 return table.freeze({
-    defend = defend, quiet = quiet, sidestep = sidestep, reduce = reduce,
-    forecast = forecast, describe = describe,
+    defend = defend, quiet = quiet, sidestep = sidestep, reduce = evasion.apply,
+    forecast = evasion.estimate, describe = describe,
 })

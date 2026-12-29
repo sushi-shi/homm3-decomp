@@ -127,7 +127,7 @@ my_mod/
 ## Handle a game event
 
 [Long Reach](examples/long_reach/battle) gives Pikemen a thrust at exactly
-two hexes. A Halberdier deals twice as much damage. One handler handles
+two hexes. A Halberdier deals twice as much damage. One proposal serves
 hover, computer targeting, the click and the final order. Try the entire
 mod in its own pack with `--source era/examples/long_reach` or include it
 alongside other features with `--add era/examples/long_reach`.
@@ -141,10 +141,11 @@ alongside other features with `--add era/examples/long_reach`.
 }
 ```
 
-The [source](examples/long_reach/battle/long_reach.luau) uses four imports.
+The [source](examples/long_reach/battle/long_reach.luau) imports the following modules.
 
 | Import | Use |
 | --- | --- |
+| `../api/combat` | [Orders and damage modifiers](rules/api/combat.luau) shared with the shipped creatures |
 | `../api/events` | Typed event inputs and drafts generated from the [engine records](schema.py) |
 | `../api/game` | The current feature, settings, named stats, game names and random draws. Also the types for plans and effects |
 | `../api/catalog` | Named indices such as `C.creature.pikeman`, `C.item.collarOfConjuring` and `C.spell.resurrection` |
@@ -156,12 +157,8 @@ to other handlers.
 
 ```luau
 local function thrust(e: E.StackAction, r: E.StackActionResult)
-    if not e.alternate or e.impaired or e.distance ~= 2 then return end
-    if not e.enemy or not e.living or e.machine then return end
-    if e.computer and G.setting(G.feature()) == 0 then return end
-
-    local strength = reach(e.creature)
-    if strength == 0 then return end
+    if e.distance ~= 2 or not e.living or e.machine then return end
+    local strength = if e.creature == unit.halberdier then 2 else 1
     local damage = G.measure("power", math.min(e.remaining, e.count * strength), {
         creature = e.creature, quantity = e.count, high = e.remaining,
     })
@@ -170,8 +167,16 @@ local function thrust(e: E.StackAction, r: E.StackActionResult)
     r.damage = damage
     r.rank = e.remaining - damage
     r.hover = text.strike({attacker = e.name, defender = e.targetName, damage = damage})
-    r.cue.message = r.hover
 end
+
+local reach = Combat.order({
+    units = {unit.pikeman, unit.halberdier},
+    target = "enemy",
+    alternate = true,
+    computer = function() return G.setting(G.feature()) ~= 0 end,
+    hint = function(_unit: number): string return text.hint() end,
+    use = thrust,
+})
 ```
 
 `BattleSimulation` tells the strategic AI when this army needs a tactical
@@ -179,6 +184,13 @@ battle. The AI compares valid thrusts by rank, lowest first. The game
 keeps the original actor, target, handler and modifier through execution.
 A missing target or a rejected second proposal cancels the order. The
 game applies damage and spends the turn.
+
+For a passive modifier, use `Combat.damage(adjust)`. Give `adjust`
+the hit and the current damage and return the new amount. Wire its
+`apply` and `estimate` to `BattleDamage` and `BattleEstimate` at the same
+priority. The optional second argument supplies a cue when a hit changes
+in battle. See [area evasion](rules/battle/responses.luau) and
+[reborn heroes](rules/adventure/reborn_specialties.luau).
 
 ### Editing a draft
 

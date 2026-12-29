@@ -1,23 +1,15 @@
 --!strict
 local E = require("../api/events")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
 local c = C.creature
 
-local function soldier(unit: number): boolean
-    if unit < 0 or unit > c.dracolich then return false end
-    if unit >= c.notUsed1 and unit <= c.notUsed4 and unit % 2 == 0 then return false end
-    if unit >= c.catapult and unit <= c.arrowTowers then return false end
-    if unit >= c.emissaryOfWar and unit <= c.emissaryOfLore then return false end
-    return unit < c.paladinA or unit > c.astralSpiritD
-end
-
 -- The hover text, AI and committed order use the same casualty forecast.
 local function stare(e: E.StackAction, r: E.StackActionResult)
-    if e.creature ~= c.mightyGorgon or not (e.computer or e.alternate) or e.impaired then return end
-    if not e.enemy or not e.living or e.machine or not soldier(e.target) then return end
+    if not e.living or e.machine or not Combat.soldier(e.target) then return end
     if e.tier < 0 or e.tier > 6 or e.count <= 0 or e.remaining <= 0 or e.targetHp <= 0 then return end
     local threshold = e.baseFight[c.bloodDragon]
     if e.tier == 6 and threshold > 0 and e.fight >= threshold then return end
@@ -35,17 +27,20 @@ local function stare(e: E.StackAction, r: E.StackActionResult)
     r.rank = N.maximum - math.max(1, N.bounded(value))
     local forecast = T.death_stare.forecast({damage = damage, killed = deaths, target = e.targetName})
     r.hover = forecast
-    r.cue.message = forecast
     r.cue.effect = C.effect.deathStare
     r.cue.delay = 100
     r.cue.sound = "deathstr.wav"
 end
 
-local function stareHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "creature" and e.id == c.mightyGorgon then
-        r.text ..= " " .. T.death_stare.hint({range = G.measure("limit", 0)})
-    end
-end
+local gaze = Combat.order({
+    units = {c.mightyGorgon},
+    target = "enemy",
+    alternate = true,
+    use = stare,
+    hint = function(_unit: number): string
+        return T.death_stare.hint({range = G.measure("limit", 0)})
+    end,
+})
 
 local function charges(unit: number): number
     if unit ~= c.archDevil and unit ~= c.hellBaron then return 0 end
@@ -58,8 +53,8 @@ local function devilCasts(e: E.Creature, r: E.CreatureResult)
 end
 
 local function sacrifice(e: E.StackAction, r: E.StackActionResult)
-    if charges(e.creature) == 0 or e.casts <= 0 or e.impaired then return end
-    if e.enemy or not e.living or e.summoned or e.machine or not soldier(e.target) then return end
+    if charges(e.creature) == 0 or e.casts <= 0 then return end
+    if not e.living or e.summoned or e.machine or not Combat.soldier(e.target) then return end
     if e.initial <= 0 or e.hp <= 0 or e.remaining <= 0 or e.targetHp <= 0 or e.health <= 0
         or e.count > e.initial then return end
 
@@ -85,17 +80,20 @@ local function sacrifice(e: E.StackAction, r: E.StackActionResult)
     r.lost = r.count * e.hp - total
     local forecast = T.devils_sacrifice.forecast({donor = e.targetName, health = recovered, recipient = e.name})
     r.hover = forecast
-    r.cue.message = forecast
     r.cue.effect = C.effect.resurrection
     r.cue.delay = 100
     r.cue.sound = "RESURECT.wav"
 end
 
-local function sacrificeHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "creature" then return end
-    local uses = charges(e.id)
-    if uses > 0 then r.text ..= " " .. T.devils_sacrifice.hint({charges = uses}) end
-end
+local offering = Combat.order({
+    units = {c.archDevil, c.hellBaron},
+    target = "ally",
+    use = sacrifice,
+    hint = function(id: number): string?
+        local uses = charges(id)
+        return if uses > 0 then T.devils_sacrifice.hint({charges = uses}) else nil
+    end,
+})
 
 local function crossbow(e: E.Creature, r: E.CreatureResult)
     if e.id == c.marksman then
@@ -129,12 +127,9 @@ local function boltHint(e: E.Description, r: E.DescriptionResult)
 end
 
 return table.freeze({
-    soldier = soldier,
-    stare = stare,
-    stareHint = stareHint,
+    stare = gaze.use, stareHint = gaze.describe, stareBattle = gaze.simulate,
     devilCasts = devilCasts,
-    sacrifice = sacrifice,
-    sacrificeHint = sacrificeHint,
+    sacrifice = offering.use, sacrificeHint = offering.describe, sacrificeBattle = offering.simulate,
     crossbow = crossbow,
     bolt = bolt,
     boltHint = boltHint,

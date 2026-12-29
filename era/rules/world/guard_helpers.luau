@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local U = C.creature
@@ -35,15 +36,6 @@ local function commander(id: number): boolean
     return id >= U.paladinA and id <= U.astralSpiritD
 end
 
-local excluded = {
-    U.notUsed1, U.notUsed2, U.notUsed3, U.notUsed4,
-    U.catapult, U.ballista, U.firstAidTent, U.ammoCart, U.arrowTowers,
-    U.emissaryOfWar, U.emissaryOfPeace, U.emissaryOfMana, U.emissaryOfLore,
-}
-local function soldier(id: number): boolean
-    return id >= 0 and id <= U.dracolich and not commander(id) and not table.find(excluded, id)
-end
-
 local function selectSite(r: E.TurnResult, kind: number, exposed: boolean?)
     r.walk = "objects"
     local index = r.objects.count
@@ -71,6 +63,6 @@ local function drawChance(points: number, faces: number): boolean
 end
 
 return table.freeze({
-    sites = sites, encounter = encounter, commander = commander, soldier = soldier,
+    sites = sites, encounter = encounter, commander = commander, soldier = Combat.soldier,
     selectSite = selectSite, headStart = headStart, drawChance = drawChance,
 })

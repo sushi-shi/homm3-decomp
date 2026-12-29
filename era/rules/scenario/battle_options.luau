@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
@@ -129,21 +130,14 @@ end
 
 local function snow(hit: E.DamageContext, damage: number): number
     local group = hit.impact.source.stack
-    local iceBolt = 16
-    if hit.step == "magic" and hit.spell == iceBolt and hit.selection == -1 and damage > 0
+    if hit.step == "magic" and hit.spell == C.spell.iceBolt and hit.selection == -1 and damage > 0
         and group.unit == C.creature.santaGremlin and group.count > 0 then
         return math.min(damage, G.measure("power", 0) * group.count)
     end
     return damage
 end
 
-local function winter(e: E.BattleDamage, r: E.BattleDamageResult)
-    r.damage = snow(e.hit, r.damage)
-end
-
-local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
-    r.damage = snow(e.hit, r.damage)
-end
+local winter = Combat.damage(snow)
 
 local function duration(e: E.ElementalWard, r: E.ElementalWardResult)
     if not e.harmful or not e.enchantment or e.rounds <= 0 or e.spell <= 14 or e.spell >= 66 then return end
@@ -162,5 +156,5 @@ return table.freeze({
     formation = formation, shortcut = shortcut, quick = quick, fortification = fortification,
     health = health, medicine = medicine, healing = healing, tents = tents, rescue = rescue,
     ownLosses = ownLosses, raising = raising, taper = taper, helpers = helpers,
-    winter = winter, estimate = estimate, duration = duration,
+    winter = winter.apply, estimate = winter.estimate, duration = duration,
 })

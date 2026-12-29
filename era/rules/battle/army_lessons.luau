@@ -4,7 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
-local Orders = require("./creature_orders")
+local Combat = require("../api/combat")
 local c, skill, item = C.creature, C.skill, C.item
 
 local function replaceEagleEye(_e: E.Scenario, r: E.ScenarioResult)
@@ -93,7 +93,7 @@ local function trainRecruits(e: E.Turn, r: E.TurnResult)
     end
     local hero = e.hero
     if e.subject ~= "hero" or hero.faction < 0 or hero.faction > 8 or hero.faction == 4
-        or (hero.faction == 8 and e.policy.neutral) or not Orders.soldier(hero.upgraded) then return end
+        or (hero.faction == 8 and e.policy.neutral) or not Combat.soldier(hero.upgraded) then return end
     for i = 0, #e.army - 1 do
         local stack = e.army[i]
         if stack.count > 0 and stack.unit ~= hero.upgraded and (stack.unit == c.peasant or stack.unit == hero.basic) then

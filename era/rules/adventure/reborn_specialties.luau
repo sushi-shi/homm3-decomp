@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
@@ -248,15 +249,9 @@ local function amplify(hit: E.DamageContext, amount: number): number
     return amount
 end
 
-local function damage(e: E.BattleDamage, r: E.BattleDamageResult)
-    r.damage = amplify(e.hit, r.damage)
-end
-
-local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
-    r.damage = amplify(e.hit, r.damage)
-end
+local specialty = Combat.damage(amplify)
 
 return table.freeze({
     choose = choose, lessons = lessons, describe = describe, announce = announce,
-    aura = aura, damage = damage, estimate = estimate,
+    aura = aura, damage = specialty.apply, estimate = specialty.estimate,
 })

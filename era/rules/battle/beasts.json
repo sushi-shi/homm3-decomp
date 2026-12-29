@@ -1,7 +1,7 @@
 {
   "death_stare": {
     "events": {
-      "BattleSimulation": "field_requirements.stare",
+      "BattleSimulation": "creature_orders.stareBattle",
       "StackAction": "creature_orders.stare",
       "Description": "creature_orders.stareHint"
     },
@@ -18,7 +18,7 @@
   },
   "devils_sacrifice": {
     "events": {
-      "BattleSimulation": "field_requirements.sacrifice",
+      "BattleSimulation": "creature_orders.sacrificeBattle",
       "Creature": "creature_orders.devilCasts",
       "StackAction": "creature_orders.sacrifice",
       "Description": "creature_orders.sacrificeHint"
