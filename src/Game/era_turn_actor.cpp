@@ -96,8 +96,7 @@ bool validOrder(const TurnActor& e, const TurnActorResult& r, bool supplied)
         ((r.trackGrowth || r.join.count || r.join.unit) && !supply) ||
         (r.join.count && (r.join.unit < 0 || r.troops[r.slot] || e.army[r.slot].count)) ||
         (!r.join.count && r.join.unit) ||
-        (r.slot && action != ActorActionBless && !r.join.count) || (r.successor && action != ActorActionReplace) ||
-        (action != ActorActionPass && (action == ActorActionReplace) != bool(e.founders.active)))
+        (r.slot && action != ActorActionBless && !r.join.count))
         return false;
     const bool equip = action == ActorActionPrefer || action == ActorActionStow;
     const bool magic = action == ActorActionMagic || action == ActorActionExchange;
@@ -132,12 +131,6 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r, const ActorMem
 {
     int i;
     switch (r.action) {
-    case ActorActionReplace:
-        // A successor is a different hero. Never transfer the founder's state.
-        for (i = 0; i < 16; ++i)
-            if (r.memory[i].write)
-                return false;
-        return replaceFounder(h,e,r.successor);
     case ActorActionBless: {
         const int unit = e.army[r.slot].unit;
         if (unit < 0 || !matchesInventory(e.hero.inventory, h) || !matchesArmy(e.army, h.heroArmy) ||
@@ -250,11 +243,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
 {
     Listener handler;
     const bool found = handlerFor(onTurnActor, handler);
-    const bool starting = e.phase == TurnPhaseStarting;
-    const bool eligible = starting ?
-        e.first && e.day == 1 && plan.scope == TurnScopeComputers && plan.count == 1 &&
-        !plan.passes[0].towns :
-        e.phase == TurnPhaseDay ?
+    const bool eligible = e.phase == TurnPhaseDay ?
         plan.scope == TurnScopeAll && plan.count :
         e.phase == TurnPhaseBegin && (plan.scope != TurnScopeAll || e.first);
     if (!found || e.afterActors || !eligible || e.step || !current()) {
@@ -271,12 +260,9 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
     for (int pass = 0; pass < plan.count; ++pass) {
         const TurnPass& row = plan.passes[pass];
         bool resources = false;
-        // Starting heroes are visited by player, then by hero ID. Daily
-        // grants visit the whole roster in hero ID order regardless of seat.
-        const int size = row.towns ? int(gpGame->townPool.size()) :
-                         starting ? kNumPlayers * kNumHeroes : kNumHeroes;
-        for (int index = 0; index < size; ++index) {
-            const int id = starting ? index % kNumHeroes : index;
+        // Grants visit the whole roster in hero ID order regardless of seat.
+        const int size = row.towns ? int(gpGame->townPool.size()) : kNumHeroes;
+        for (int id = 0; id < size; ++id) {
             if (!current() || gpGame->get_current_turn() != e.day)
                 return;
             if (row.towns && unsigned(id) >= gpGame->townPool.size())
@@ -285,7 +271,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
             if (!row.towns && (!h || h->id != id))
                 continue;
             const int owner = h ? h->playerOwner : gpGame->townPool[id].playerOwner;
-            if ((starting && owner != index / kNumHeroes) || !receives(owner, m_player, plan.scope))
+            if (!receives(owner, m_player, plan.scope))
                 continue;
             int cursor = 0;
             bool supplied = false;
@@ -301,8 +287,6 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                 challenge(view.options);
                 if (h) {
                     if (h->id != id || h->playerOwner != owner || !receives(owner, m_player, plan.scope))
-                        break;
-                    if (starting && !describeFounders(*h,view))
                         break;
                     view.subject = ActorSubjectHero;
                     view.levelLimit = gpGame->sMapHeader.m_maxHeroLevel;
@@ -340,9 +324,8 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
         if (resources && current())
             refreshMapResources();
     }
-    if (!starting && current() && gpGame->get_current_turn() == e.day) {
-        visit(-1, NULL, WalkActors);
-    }
+    if (current() && gpGame->get_current_turn() == e.day)
+        visit(-1, WalkActors);
 }
 
 } // namespace Era

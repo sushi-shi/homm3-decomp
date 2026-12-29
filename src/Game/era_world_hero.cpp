@@ -307,7 +307,8 @@ int heroSelect(hero& self, Call& c)
 
 int heroDismiss(hero& self, Call& c)
 {
-    if (unsigned(self.playerOwner) >= kNumPlayers || !gpAdvManager || &self == gpGame->GetCurrHero())
+    if (unsigned(self.playerOwner) >= kNumPlayers || !gpAdvManager ||
+        (&self == gpGame->GetCurrHero() && gpGame->IsHuman(giCurPlayer)))
         return refuse(c, "the hero serves nobody or is selected");
     self.Deallocate(true, false);
     if (watching() && gpAdvManager->advWindow) {

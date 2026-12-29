@@ -4,8 +4,8 @@
 // Shared by the files that implement the members of era/world.py:
 // era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
 // era_world_map.cpp, era_world_contents.cpp, era_world_army.cpp,
-// era_world_catalog.cpp, era_world_battle.cpp, era_world_rules.cpp and
-// era_world_ui.cpp.
+// era_world_gear.cpp, era_world_catalog.cpp, era_world_battle.cpp,
+// era_world_rules.cpp and era_world_ui.cpp.
 // A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
@@ -82,6 +82,7 @@ int holderIndex(int army);
 int armyNumber(const armyGroup& group);
 armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);
+// An artifact is named by its hero and its place, worn 0 to 18 or in the pack.
 NewmapCell* findSquare(int id);
 bool warMachine(int id);
 TCreatureTypeTraits* findCreature(int id);

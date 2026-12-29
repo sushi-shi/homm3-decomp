@@ -31,13 +31,13 @@ set(era_sources
   era_world_game.cpp
   era_world_hero.cpp
   era_world_town.cpp
-  era_world_gear.cpp
   era_world_map.cpp
   era_world_sites.cpp
   era_world_rules.cpp
   era_world_ui.cpp
   era_world_contents.cpp
   era_world_army.cpp
+  era_world_gear.cpp
   era_world_catalog.cpp
   era_world_battle.cpp
   era_battle_hooks.cpp

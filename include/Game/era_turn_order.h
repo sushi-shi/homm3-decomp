@@ -33,14 +33,13 @@ class TurnOrder {
     bool advance(int priority, bool drain);
     bool ruleDue(int priority, bool drain, int& waiting) const;
     void runRule();
-    bool snapshot(Turn& e, const MemoryActor& actor, int heroId, const TurnCandidates* candidates,
+    bool snapshot(Turn& e, const MemoryActor& actor, int heroId,
                   bool inspect) const;
-    void visit(int heroId, const TurnCandidates* candidates = NULL, int walk = WalkNone);
-    void complete(const Turn& e, const TurnResult& r, const MemoryActor& actor, const TurnCandidates* candidates);
+    void visit(int heroId, int walk = WalkNone);
+    void complete(const Turn& e, const TurnResult& r, const MemoryActor& actor);
     void heroes(int walk, bool refresh);
     bool handlerFor(Event event, Listener& handler) const;
     void actors(const Turn& e, const TurnActors& plan);
-    void tavern(const Turn& e, const TurnResult& r);
 public:
     TurnOrder(TurnPhaseNames phase, int player, bool first, Occasion* rules = NULL, int base = 0);
     bool before(int priority) { return advance(priority, false); }

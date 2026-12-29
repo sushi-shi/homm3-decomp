@@ -202,16 +202,6 @@ bool changeRequested(const TurnResult& r, bool allowMemory = false)
     return gameplayRequested(r) || (!allowMemory && memoryRequested(r)) || r.resolve || r.scatter || searchRequested(r.search);
 }
 
-bool rankingRequested(const TurnRanking& ranking)
-{
-    if (ranking.write || ranking.count)
-        return true;
-    for (int i = 0; i < 20; ++i)
-        if (ranking.heroes[i].slot || ranking.heroes[i].value)
-            return true;
-    return false;
-}
-
 // Validate the whole group before the first merge. A player can combine
 // stacks in the dialog, so their combined quantity must fit a native stack.
 bool prepareGuests(const Turn& e, const TurnJoin& offer, armyGroup& guests)
@@ -566,7 +556,7 @@ bool TurnOrder::advance(int priority, bool drain)
             return true;
         if (rule)
             runRule();
-        else if (m_phase != TurnPhaseStarting || subscribed(onTurnActor, m_listener.module))
+        else
             visit(-1);
         if (!current()) {
             m_state = Interrupted;
@@ -603,27 +593,11 @@ void TurnOrder::heroes(int walk, bool refresh)
     // A listener never receives a replacement for a departed hero.
     int slot;
     for (slot = 0; slot < count && current(); ++slot)
-        visit(ids[slot], NULL, walk);
+        visit(ids[slot], walk);
     if (refresh && current())
         refreshDialog();
-    const bool rank = walk == WalkRanking;
-    if ((!rank && walk != WalkHeroesThenSummary) || !current())
-        return;
-
-    // A grant can level a hero. Reacquire the original actors, including
-    // garrisons, before offering the listener their bare primary skills.
-    TurnCandidates candidates = {0};
-    for (slot = 0; rank && slot < count && candidates.count < 20 && current(); ++slot) {
-        const MemoryActor actor = MemoryActor::forHero(ids[slot], m_player);
-        if (!actor.current())
-            continue;
-        TurnCandidate candidate = {0};
-        heroCandidate(candidate, ids[slot]);
-        if (actor.current())
-            candidates.heroes[candidates.count++] = candidate;
-    }
-    if (current())
-        visit(-1, rank ? &candidates : NULL, walk);
+    if (walk == WalkHeroesThenSummary && current())
+        visit(-1, walk);
 }
 
 // Ordinary walks need equipment IDs only. Read the spellbook, artifact
@@ -670,8 +644,7 @@ void snapshotHero(TurnHero& dst, const hero& h, bool inspect)
     }
 }
 
-bool TurnOrder::snapshot(Turn& e, const MemoryActor& actor, int heroId, const TurnCandidates* candidates,
-                         bool inspect) const
+bool TurnOrder::snapshot(Turn& e, const MemoryActor& actor, int heroId, bool inspect) const
 {
     calendar(e, m_phase, m_player, m_first);
     if (m_player >= 0 && !snapshotWallet(e.wallet, m_player))
@@ -685,20 +658,16 @@ bool TurnOrder::snapshot(Turn& e, const MemoryActor& actor, int heroId, const Tu
         if (!snapshotArmy(e.army, h))
             return false;
     }
-    if (candidates) {
-        e.subject = TurnSubjectRanking;
-        e.candidates = *candidates;
-    }
-    e.interactive = !candidates && m_phase != TurnPhaseStarting && localTurn(m_phase, m_player);
+    e.interactive = localTurn(m_phase, m_player);
     return readMemory(m_listener, actor, e.memory);
 }
 
 // A step is private to this subject and listener. No VM stack, hero
 // reference or transient answer outlives the dispatch that created it.
-void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
+void TurnOrder::visit(int heroId, int walk)
 {
     const bool roster = walk == WalkRoster;
-    const bool afterHeroes = heroId < 0 && (walk == WalkHeroesThenSummary || walk == WalkRanking);
+    const bool afterHeroes = heroId < 0 && walk == WalkHeroesThenSummary;
     const bool contracts = m_phase == TurnPhaseBegin && m_player == giCurPlayer && gpAdvManager &&
         provides(m_listener, "contracts");
     MemoryActor actor = heroId < 0 ? m_actor : MemoryActor::forHero(heroId, m_player);
@@ -709,10 +678,10 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             (roster && !onRoster(m_player, heroId)))
             return;
         Turn e = {0};
-        if (!snapshot(e, actor, heroId, candidates, walk == WalkInventories))
+        if (!snapshot(e, actor, heroId, walk == WalkInventories))
             return;
         e.afterActors = walk == WalkActors;
-        if (afterHeroes && !candidates) {
+        if (afterHeroes) {
             e.subject = TurnSubjectAfterHeroes;
             if (!contracts)
                 e.interactive = false;
@@ -724,12 +693,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
         TurnResult r = {0};
         if (!emitOne(m_listener, e, r) || !current() || !actor.current())
             return;
-        if (m_phase == TurnPhaseStarting && (r.step || r.prompt.kind != PromptNone ||
-            (r.walk != WalkNone && r.walk != WalkActors) || changeRequested(r) ||
-            rankingRequested(r.ranking))) {
-            rejectRequest(m_listener, "the starting phase accepts only an initial actor walk");
-            return;
-        }
         if ((r.step || r.prompt.kind != PromptNone) && (r.refresh ||
             r.compare)) {
             rejectRequest(m_listener, "a turn step cannot include a walk or table change");
@@ -766,7 +729,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
         if (r.scatter || searchRequested(r.search)) {
             const bool alone = !e.step && e.phase == TurnPhaseReady && e.player == giCurPlayer && e.day > 1 &&
                 provides(m_listener, "followers") &&
-                r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
+                r.prompt.kind == PromptNone && !walkRequested(r) &&
                 !r.refresh && !r.compare &&
                 !gameplayRequested(r) && !memoryRequested(r);
             if (!alone || (r.scatter ? (e.subject != TurnSubjectSummary || searchRequested(r.search)) :
@@ -794,7 +757,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
                 rejectRequest(m_listener, "a turn prompt requires an active local human");
                 return;
             }
-            if (walkRequested(r) || rankingRequested(r.ranking) ||
+            if (walkRequested(r) ||
                 changeRequested(r) || (!r.step && r.prompt.kind != PromptNotice)) {
                 rejectRequest(m_listener, "a turn prompt requires a separate request and a step for an answer");
                 return;
@@ -830,7 +793,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
                 }
             }
         } else if (r.step) {
-            if (afterHeroes || walkRequested(r) || rankingRequested(r.ranking) ||
+            if (afterHeroes || walkRequested(r) ||
                 !gameplayRequested(r)) {
                 rejectRequest(m_listener, "a turn step requires a prompt or a gameplay change");
                 return;
@@ -838,18 +801,17 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             if (!applyRequest(m_listener, actor, e, r, reply))
                 return;
         } else {
-            complete(e, r, actor, candidates);
+            complete(e, r, actor);
             return;
         }
         step = r.step;
     }
 }
 
-void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& actor,
-                         const TurnCandidates* candidates)
+void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& actor)
 {
     const bool heroWalk = r.walk == WalkHeroes || r.walk == WalkRoster || r.walk == WalkInventories ||
-                          r.walk == WalkRanking || r.walk == WalkHeroesThenSummary;
+                          r.walk == WalkHeroesThenSummary;
     if (r.refresh && (e.subject != TurnSubjectSummary || (r.walk != WalkHeroes && r.walk != WalkRoster && r.walk != WalkInventories) ||
                       (m_phase != TurnPhaseBegin && m_phase != TurnPhaseReady) ||
                       m_player < 0 || !e.players[m_player].localHuman)) {
@@ -858,33 +820,17 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         rejectRequest(m_listener, "a comparison requires its own subject");
     } else if (r.walk != WalkActors && actorRequested(r.actors)) {
         rejectRequest(m_listener, "actor passes require an actor walk");
-    } else if (rankingRequested(r.ranking)) {
-        const bool clear = e.subject == TurnSubjectSummary && !r.ranking.count &&
-                           m_phase == TurnPhaseBegin && m_player >= 0 && !gpGame->IsHuman(m_player);
-        if ((!candidates && !clear) || r.walk != WalkNone || changeRequested(r))
-            rejectRequest(m_listener, "a ranking requires a separate response to the hero list");
-        else
-            saveHeroRanking(m_listener, actor, e, r);
-    } else if (candidates) {
-        if (r.walk != WalkNone || changeRequested(r))
-            rejectRequest(m_listener, "a hero list accepts only a ranking");
     } else if (r.walk == WalkNone) {
         int reply;
         if (applyRequest(m_listener, actor, e, r, reply) && r.hero.prize.kind == PrizeEncounter)
             resumeBattle(e.day);
     } else if (e.subject != TurnSubjectSummary || changeRequested(r, heroWalk)) {
         rejectRequest(m_listener, "a walk requires a separate summary request");
-    } else if (r.walk == WalkTavern) {
-        tavern(e, r);
     } else if (r.walk == WalkActors) {
         actors(e, r.actors);
     } else if (m_player < 0) {
         rejectRequest(m_listener, "a walk requires a player");
     } else {
-        if (r.walk == WalkRanking && (m_phase != TurnPhaseBegin || gpGame->IsHuman(m_player))) {
-            rejectRequest(m_listener, "ranking requires a computer player's opening turn");
-            return;
-        }
         // A nested battle or level window can start this pass again. Publish
         // the listener's own player memory before visiting the first hero.
         if (memoryRequested(r)) {

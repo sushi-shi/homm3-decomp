@@ -530,7 +530,8 @@ turn begins or ends.
 Two hooks tell what happens to heroes. `LevelGained` runs when a hero
 reaches a level, before the primary skill and the skills to choose from.
 Its `note` is one more line in the level window. `HeroesMeet` runs when
-two heroes of a team meet, before they trade spells and troops. A hero can
+two heroes of a team meet, before they trade spells and troops, and
+`HeroesMet` when they are done. A hero can
 level up in a defense during another player's turn, so ask the hero's
 owner: `owner:message`, `owner:ask` and `owner:choose` answer whenever a
 person plays that color at this computer. `ui` only speaks during the own

@@ -243,6 +243,8 @@ int artifactName(TArtifactTraits& self, Call& c) { return words(c, self.m_name);
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
+int artifactSet(TArtifactTraits& self, Call& c) { return number(c, self.m_comboType); }
+int artifactPart(TArtifactTraits& self, Call& c) { return number(c, self.m_targetCombo); }
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
 int artifactPlaces(TArtifactTraits& self, Call& c) { return number(c, int(self.getAllowableSlots().count())); }
 int artifactGoesOn(TArtifactTraits& self, Call& c)

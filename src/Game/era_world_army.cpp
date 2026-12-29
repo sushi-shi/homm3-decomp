@@ -257,6 +257,27 @@ int troopMoveTo(armyGroup& self, Call& c)
     return self.Combine(slot, *target, -1) ? Done : refuse(c, "the army has no room");
 }
 
+int troopJoin(armyGroup& self, Call& c)
+{
+    const int slot = c.id & 7, to = c.args[0] & 7, count = c.args[1];
+    if (c.id >> 3 >> HolderShift == HeldByBand || c.args[0] >> 3 >> HolderShift == HeldByBand)
+        return refuse(c, "a band of the map keeps to itself");
+    armyGroup* other = findTroop(c.args[0]);
+    if (!other || !occupied(*other, to) || count < 1)
+        return fault(c, "expected a stack and a positive count");
+    if (!occupied(self, slot) || other == &self || self.numTroops[slot] < count ||
+        other->numTroops[to] > INT_MAX - count)
+        return refuse(c, "the stack is too small, or the other one too large");
+    const int size = other->numTroops[to] + count;
+    if (!Troops::transfer(self, slot, *other, to, size, other->armies[to]))
+        return refuse(c, "the stacks cannot join");
+    self.numTroops[slot] -= count;
+    if (!self.numTroops[slot])
+        self.armies[slot] = eCreatureNone;
+    other->numTroops[to] = size;
+    return Done;
+}
+
 int troopBecome(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;

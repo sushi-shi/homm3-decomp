@@ -220,7 +220,7 @@ static bool validStudy(const HeroLevel& e, const HeroLevelResult& r)
         return false;
     if (travel != (study.portal || study.fly) ||
         (travel && (!e.rival.active || e.phase != HeroLevelPhaseLessons)) ||
-        (retrain && (!e.rival.active || !e.rival.rank || e.phase != HeroLevelPhaseLearned)) ||
+        (retrain && (!e.rival.active || e.phase != HeroLevelPhaseLearned)) ||
         (study.steps && (!retrain || !e.rival.bare)))
         return false;
     int i;

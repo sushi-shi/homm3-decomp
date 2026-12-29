@@ -4,7 +4,7 @@ local C = require("../api/catalog")
 local T = require("../api/text")
 local fates = require("./visit_fates")
 
-local monster, twoWay = 54, 45
+local monster = 54
 local abyss, colosseum, gazebo, spellMarket = 144, 2, 6, 12
 local tuition, lesson, spellPrice = 1000, 2000, 2000
 local spellPicture, experiencePicture = 9, 17
@@ -45,12 +45,9 @@ end
 
 local function depart(e: E.AdventureEnd, r: E.AdventureEndResult)
     if not e.arrived then return end
-    local object = e.visit.object
-    if object == monster then
+    if e.visit.object == monster then
         r.task = "monsters"
         r.forget = e.remaining ~= monster
-    elseif object == twoWay and not e.visit.human then
-        r.task = "passage"
     end
 end
 

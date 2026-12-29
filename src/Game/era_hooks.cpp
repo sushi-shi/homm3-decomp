@@ -436,6 +436,16 @@ bool heroesMeet(const hero& who, const hero& other, bool human)
     return who.playerOwner == first && other.playerOwner == second;
 }
 
+void heroesMet(const hero& who, const hero& other, bool human)
+{
+    if (!handles(onHeroesMet) || !inPlay(who) || !inPlay(other) || who.id == other.id)
+        return;
+    HeroesMet e = { who.id, other.id, human };
+    HeroesMetResult r;
+    emit(e, r);
+    World::settle();
+}
+
 void levelGained(const hero& who, char* note, unsigned size)
 {
     if (!handles(onLevelGained) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)

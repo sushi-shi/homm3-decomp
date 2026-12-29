@@ -3,6 +3,8 @@ local E = require("../api/events")
 local Tyranny = require("../economy/tyranny")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Ranks = require("./rival_ranks")
 
 local skill = C.skill
 local secondary, magic = 0, 3
@@ -28,7 +30,10 @@ end
 
 local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
     local hero = e.rival
-    if e.phase ~= "learned" or not hero.active or Tyranny.leads(e.owner) or hero.rank < 1 or hero.rank > 2 then return end
+    if e.phase ~= "learned" or not hero.active then return end
+    local student = W.game:hero(e.hero)
+    local rank = if student then Ranks.position(student) else 0
+    if rank < 1 or rank > 2 then return end
     r.action = "retrain"
     if not hero.bare then return end
 
@@ -47,7 +52,7 @@ local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
         if hero.ability == secondary and (id == hero.subject or
             (e.warfare and machine(id) and machine(hero.subject))) then return true end
         if id == skill.leadership then return town ~= 4
-        elseif id == skill.diplomacy then return hero.rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
+        elseif id == skill.diplomacy then return rank == 1 and (ranks[skill.leadership + 1] > 0 or town == 3)
         elseif id == skill.tactics then return combat
         elseif id == skill.resistance then return town == 1
         elseif id == skill.archery then return archer
@@ -61,7 +66,7 @@ local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
         if id == skill.archery then return archer
         elseif id == skill.resistance then return town == 1
         elseif id == skill.tactics then return combat
-        elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and hero.rank == 1
+        elseif id == skill.diplomacy then return ranks[skill.leadership + 1] > 0 and rank == 1
         elseif id == skill.airMagic then return hero.ability == magic and bit32.btest(hero.schools, 1)
         elseif id == skill.waterMagic then return tidal or (hero.ability == magic and bit32.btest(hero.schools, 4))
         elseif id == skill.leadership then return town ~= 4 end

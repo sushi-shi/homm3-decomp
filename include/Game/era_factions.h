@@ -30,6 +30,12 @@ bool clearLand(const NewmapCell& cell);
 bool captureTown(town& site, int player);
 // Puts a free hero at the gate, in the service of the town's owner.
 bool stationHero(town& site, hero& who);
+// Hires a hero from the owner's tavern. False without the gold, a tavern, an
+// empty gate or room for one more hero.
+bool hireHero(town& site, hero& who, int gold);
+// Whether a player could get the hero, who is neither on the map nor in the
+// tavern of anybody.
+bool freeHero(const hero& who, int color);
 // A script moves a town to another player, which is no capture.
 bool handover();
 // A roaming leader exists only during this encounter, including rematches.

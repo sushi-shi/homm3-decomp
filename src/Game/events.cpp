@@ -1685,10 +1685,9 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);
-        else {
+        else
             AI_friendly_hero_meeting(current_hero, target_hero);
-            Era::aiMeeting(current_hero, target_hero);
-        }
+        Era::heroesMet(*current_hero, *target_hero, human_player);
         return;
     }
 
@@ -4411,7 +4410,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     hero* currentHero = gpGame->GetCurrHero();
     hero* defender;
     i32 current_owner = thisTown->playerOwner;
-    Era::aiVisit(currentHero,thisTown);
 
     DemobilizeCurrHero();
 
@@ -5354,8 +5352,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
-    if (leftHuman) Era::aiGear(rightHero);
-    if (rightHuman) Era::aiGear(leftHero);
     const bool anyField = iSeed == RANDOM_COMBAT_SEED;
     if (anyField)
         iSeed = Random(1, 1000);
@@ -5433,7 +5429,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         Era::trainHenchmen(leftHero, rightHero);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
-        Era::aiBattleOver(leftHero, !leftWon);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
         const Era::MemoryActor frame = Era::MemoryActor::forMap();
@@ -5722,7 +5717,6 @@ combatFinished:
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
     if (!summoner && (leftWon || rightWon))
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
-    Era::aiBattleOver(leftHero, !leftWon);
     const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
     if (bFinishHeroes && !summoner && !leftWon && leftHero && frame.sameMap())

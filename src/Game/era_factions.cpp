@@ -604,6 +604,38 @@ bool stationHero(town& site, hero& who)
     return true;
 }
 
+bool freeHero(const hero& who, int color)
+{
+    if (unsigned(color) >= kNumPlayers || !available(who.id) || !gpGame->m_heroPoolMap[who.id][color] ||
+        who.id != gpGame->GetHero(THeroID(who.id))->id || who.is_on_map() || who.playerOwner != NO_PLAYER)
+        return false;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        const playerData& other = gpGame->player[i];
+        if (!gpGame->playerDead[i] && (other.recruits[0] == who.id || other.recruits[1] == who.id))
+            return false;
+    }
+    return true;
+}
+
+bool hireHero(town& site, hero& who, int gold)
+{
+    const int color = site.playerOwner;
+    if (unsigned(color) >= kNumPlayers || site.occupyingHero >= 0 || !site.HasBuilding(TAVERN_ID, false) ||
+        !gpAdvManager || !gpAdvManager->advWindow)
+        return false;
+    playerData& player = gpGame->player[color];
+    const type_point spot = site.get_location();
+    const NewmapCell* cell = gpGame->get_cell(spot);
+    if ((player.recruits[0] != who.id && player.recruits[1] != who.id) || who.playerOwner != NO_PLAYER ||
+        who.is_on_map() || player.FindHero(who.id) >= 0 || player.resources[GOLD] < gold ||
+        player.numHeroes >= min(maxHeroes(), int(playerData::HERO_SLOT_COUNT)) ||
+        cell->type != TOWN || !cell->is_trigger || gpGame->GetTownId(spot.x, spot.y, spot.z) != site.id)
+        return false;
+    player.resources[GOLD] += gHeroGoldCost - gold;
+    site.hire(&who, color);
+    return true;
+}
+
 bool clearLand(const NewmapCell& c)
 {
     return c.GroundSet < eTerrainWater && c.Passable && !c.IsBlocked && !c.is_trigger && c.type == NOTHING;

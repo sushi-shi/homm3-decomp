@@ -574,9 +574,6 @@ void endTurn()
     Rules::turn(giCurPlayer, false);
     Occasion rules(onTurnEnded, giCurPlayer);
     TurnOrder end(TurnPhaseEnd, giCurPlayer, false, &rules);
-    if (!end.before(1599))
-        return;
-    aiTurn(giCurPlayer,true);
     if (!end.before(1500))
         return;
     if (!end.before(1300))
@@ -607,10 +604,6 @@ void startTurn(int player)
     // CalledBeforeTurn1New (0x7053BD) first calls DaylyAIExperience(-1).
     if (first && !later) {
         repairHeroLists();
-        // Confirm the starting heroes before a rule hands them experience.
-        TurnOrder starting(TurnPhaseStarting, player, first);
-        if (!starting.finish())
-            return;
         rules.before(13990);
     }
     Rules::turn(player, true);
@@ -647,13 +640,6 @@ void startTurn(int player)
         return;
     // The scripts without a number follow by name.
     turnClock(player,true);
-    if (!begin.before(1600))
-        return;
-    if (!begin.before(1598))
-        return;
-    aiTurn(player, false);
-    if (!begin.before(1596))
-        return;
     if (!begin.before(1500))
         return;
     if (first && later) {

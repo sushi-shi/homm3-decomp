@@ -412,6 +412,10 @@ command("Town", "transfer", [("player", Ref("Player", optional=True))],
         "Hand the town over with its troops, the hero inside and the visitor, or to nobody, which dismisses both "
         "heroes. Refused if the player has no room.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
+get("Town", "threatened", BOOL, "The computer sees an enemy hero who could attack the town.")
+command("Town", "recruit", [("hero", Ref("Hero")), ("gold", INT)],
+        "The owner hires a hero of the tavern for an amount of gold. Refused without the gold, a tavern, an empty gate "
+        "or a free place among the owner's heroes.")
 query("Town", "room", [("creature", INT)], INT,
       "How many of a creature fit into the garrison. Untrained stacks of one kind join to make room.")
 query("Town", "quarters", [("stacks", INT)], BOOL,
@@ -586,6 +590,13 @@ get("Piece", "spell", INT, "The spell of a scroll, -1 for other artifacts.")
 get("Piece", "worn", BOOL, "On the body, not in the backpack.")
 get("Piece", "place", INT, "Its place on the body, 1 to 19, or in the backpack, 1 to 64. War machines and the spell book have 14 to 18.")
 command("Piece", "remove", [], "Take it from the hero. Refused if the place is empty.")
+command("Piece", "stow", [], "Take it off into the backpack. Refused for a full one, the spell book and war machines.")
+command("Piece", "wear", [("place", INT)],
+        "Take it out of the backpack and wear it. What lay in that place goes into the backpack. Refused if it does "
+        "not fit.")
+command("Piece", "pass", [("hero", Ref("Hero"))],
+        "Hand it to a hero of the same player or of the pool, who wears it if a place is free. Refused for a full "
+        "backpack and the spell book.")
 
 entity("Object", "NewmapCell", "Something on the adventure map, named by its square.")
 get("Object", "kind", INT, "The kind of object, see the catalog. A hero or a boat hides what it stands on.")
@@ -702,6 +713,13 @@ command("Square", "place", [("kind", INT), ("subtype", INT)],
         "Put an object on open ground, its lower right corner on this square. Refused if something is in the way. A band "
         "or a pile needs this square alone.")
 
+query("Hero", "holds", [("place", INT)], Ref("Piece"), "What the hero wears in a place 1 to 19.")
+query("Hero", "fits", [("artifact", INT), ("place", INT)], BOOL,
+      "Whether a place 1 to 19 is made for an artifact and not locked by a set or a curse. Something may lie there.")
+command("Hero", "giveWay", [("other", Ref("Hero"))],
+        "A free hero of the same faction takes over the place on the map with all artifacts. Refused for a hero whom "
+        "the map's author placed, on a boat, or if the other one has no troops.")
+
 entity("Army", "armyGroup", "Seven places for troops: a hero's, a town's or the guards of a map object.")
 get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to right.")
 query("Army", "count", [("creature", INT)], INT, "How many of a creature.")
@@ -726,6 +744,9 @@ command("Troop", "moveTo", [("army", Ref("Army"))],
         "Join another army with the numbers that rules keep. Refused without room there, and for the last troop of a hero.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count and the numbers that rules keep.")
+command("Troop", "join", [("other", Ref("Troop")), ("count", INT)],
+        "Send some of its creatures to a stack of another army. They become what that stack is and bring the numbers "
+        "that rules keep. Refused for a band of the map.")
 
 # Rows of the game's tables. A change lasts for the running game: it is
 # saved, and undone when the game ends.
@@ -779,6 +800,8 @@ get("Artifact", "banned", BOOL, "The map forbids it.")
 get("Artifact", "price", INT, "What it is worth in gold.")
 get("Artifact", "places", INT, "How many places on the body are made for it.")
 query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
+get("Artifact", "set", INT, "The number of the set that it is, -1 for others.")
+get("Artifact", "part", INT, "The number of the set that it belongs to, -1 for none.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
 

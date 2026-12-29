@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
 local Aid = require("./aid_plan")
 local game = W.game
 
@@ -98,8 +99,25 @@ local function aftermath(e: E.HeroWon, _: E.HeroWonResult)
     if G.enabled("rival_recovery") then sacrifice(hero, army) end
 end
 
-local function passage(e: E.AdventureEnd, r: E.AdventureEndResult)
-    if e.arrived and not e.visit.human and e.visit.object == 45 then r.task = "passage" end
+-- A hero of the computer who goes back and forth between the same two
+-- monoliths stops for the day at the fourth passage.
+local crossing = {
+    day = State.hero("rival_recovery.crossing_day"), from = State.hero("rival_recovery.crossing_from"),
+    to = State.hero("rival_recovery.crossing_to"), count = State.hero("rival_recovery.crossing_count"),
+}
+local function passage(e: E.Visited, _: E.VisitedResult)
+    local hero, gate = e.hero, e.object
+    if e.human or not hero or not gate or gate.site ~= C.object.twoWayMonolith then return end
+    local here = game:square(hero.x, hero.y, hero.z)
+    if not here or here.number == gate.square then return end
+    local from, to = math.min(gate.square, here.number), math.max(gate.square, here.number)
+    local again = crossing.day:get(hero) == game.day and crossing.from:get(hero) == from and crossing.to:get(hero) == to
+    local count = if again then crossing.count:get(hero) + 1 else 1
+    crossing.day:set(hero, game.day)
+    crossing.from:set(hero, from)
+    crossing.to:set(hero, to)
+    crossing.count:set(hero, count)
+    if count >= 4 then hero.movement = 0 end
 end
 
 return table.freeze({valuePits = valuePits, aftermath = aftermath, passage = passage})

@@ -1,28 +1,15 @@
 {
-  "rival_roster": {
-    "description": "Rank computer heroes and plan the use of their equipment, troops and tavern offers.",
-    "shared": [
-      "strategy", "rival_loadouts", "rival_recovery", "supply_lines",
-      "sponsored_upgrades", "tavern_draft", "sponsored_draft"
-    ],
-    "events": {
-      "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
-      "TurnActor": "rival_roster.founder",
-      "AIPlan": "rival_roster.plan"
-    }
-  },
   "rival_recruitment": {
-    "description": "Consider one tavern hire after the computer has ranked its heroes.",
+    "description": "The computer considers one hire in its taverns each morning.",
     "shared": ["tavern_draft", "sponsored_draft"],
     "events": {
-      "Turn": {"rule": "rival_roster.draft", "priority": 1597},
-      "TavernOrder": "rival_roster.recruit"
+      "TurnStarted": {"rule": "rival_recruitment.draft", "priority": 11597}
     }
   },
   "rival_supplies": {
     "description": "Combine matching stacks and promote recruits for computer leaders.",
     "shared": ["supply_lines", "sponsored_upgrades"],
-    "events": {"AILink": "rival_roster.consolidate"}
+    "events": {"HeroesMet": "rival_supplies.meeting", "Visiting": "rival_supplies.visit"}
   },
   "rival_losses": {
     "description": "Calculate computer casualty recovery and spell point refunds after a victory.",
@@ -45,17 +32,22 @@
     }
   },
   "strategy": {
+    "events": {"TurnStarted": {"rule": "rival_recruitment.founders", "priority": 14100}},
     "description": "On generated maps, replace weak computer founders with stronger heroes of the same faction before opening grants. Rank heroes daily by level, specialty and natural primary skills."
   },
   "rival_loadouts": {
-    "events": {"AIItem": "rival_equipment.gear"},
+    "events": {
+      "TurnStarted": {"rule": "rival_gear.morning", "priority": 11598},
+      "TurnEnded": {"rule": "rival_gear.evening", "priority": 1598},
+      "HeroFights": "rival_gear.battle"
+    },
     "description": "Computer players share useful gear with their strongest heroes, assemble sets and choose different equipment for travel, battle and overnight bonuses."
   },
   "rival_recovery": {
     "events": {
       "HeroLevel": {"rule": "rival_schooling.retrain", "priority": 400},
       "Creature": "rival_battles.valuePits",
-      "AdventureEnd": "rival_battles.passage"
+      "Visited": "rival_battles.passage"
     },
     "attributes": ["power", "health"],
     "description": "Computer leaders retrain weak skills, recover casualties after computer battles, manage demon sacrifices and break repeated monolith loops.",

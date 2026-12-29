@@ -257,10 +257,9 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 challenge = record("Challenge", day=stock)
-# Starting belongs to the player before the opening AI turn.
-turnPhase = Choice("day begin ready end starting")
-turnSubject = Choice("summary hero ranking afterHeroes")
-turnWalk = Choice("none heroes roster ranking heroesThenSummary inventories actors tavern")
+turnPhase = Choice("day begin ready end")
+turnSubject = Choice("summary hero afterHeroes")
+turnWalk = Choice("none heroes roster heroesThenSummary inventories actors")
 # Owners and stock belong to the same entrance. A cached award replaces
 # the visible resource, so a hero can never receive both of them.
 harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=bool, allied=bool,
@@ -289,13 +288,6 @@ turnHeroChange = record("TurnHeroChange", experience=stock, mana=Range(0, 65535)
 # A single offer of up to seven free stacks. AI_join_decision accepts a signed short.
 turnJoin = record("TurnJoin", count=Range(0,7), units=Array(Range(0,196),7),
                   amounts=Array(Range(0,32767),7), leaveGuards=bool, individual=bool)
-# After a ranking walk, refresh the original actors' levels and bare
-# primary skills. A rank names a position in this bounded view.
-turnCandidate = record("TurnCandidate", id=integer, level=integer, ability=integer,
-                       subject=integer, primary=Array(integer,4))
-turnCandidates = record("TurnCandidates", count=Range(0,20), heroes=Array(turnCandidate,20))
-turnRank = record("TurnRank", slot=Range(0,19), value=integer)
-turnRanking = record("TurnRanking", write=bool, count=Range(0,20), heroes=Array(turnRank,20))
 gift = record("Gift", unit=creatureId, count=stock)
 # Zero starts a subject. A positive step asks for another snapshot for
 # this listener after its prompt or its successfully committed action.
@@ -321,12 +313,12 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    day=integer, weekday=integer, week=integer, month=integer,
                    first=bool, firstHuman=bool, player=Range(-1, 7), players=Array(ally, 8),
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
-                   generated=bool, candidates=turnCandidates, options=challenge,
+                   generated=bool, options=challenge,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
                    solo=bool, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
-           memory=memoryEdits, hero=turnHeroChange, ranking=turnRanking,
+           memory=memoryEdits, hero=turnHeroChange,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
            refresh=bool,
            compare=Range(0,196),
@@ -345,22 +337,17 @@ adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), lev
 # Only the module which requested this walk receives its actor callbacks.
 # Town stocks point to the upgraded dwelling when it has been built.
 turnTown = record("TurnTown", id=integer, faction=integer, dwelling=Array(bool,7), population=Array(integer,7))
-# A starting replacement needs only the specialty, never a hero's
-# equipment or a speculative change to a prospective recruit.
-turnSpecialty = record("TurnSpecialty", id=Range(0,155), ability=integer, subject=integer)
-turnFounders = record("TurnFounders", active=bool, current=turnSpecialty,
-                      count=Range(0,16), choices=Array(turnSpecialty,16))
 actorSubject = Choice("hero town")
-actorAction = Choice("pass supply magic grow exchange reduce prefer stow replace bless")
+actorAction = Choice("pass supply magic grow exchange reduce prefer stow bless")
 event("TurnActor",dict(subject=actorSubject, player=Range(0,7), token=Range(0,65535),
                        options=challenge, levelLimit=integer, hero=turnHero, army=Array(troopSlot,7),
-                       town=turnTown, cursor=Range(0,128), founders=turnFounders, leader=adventurer,
+                       town=turnTown, cursor=Range(0,128), leader=adventurer,
                        day=stock, weekday=Range(1,7), memory=memoryCells),
       dict(action=actorAction, troops=Array(stock,7), experience=stock, mana=Range(-32768,32767),
            join=gift, goods=Array(amount,7), trackGrowth=bool, prompt=prompt, memory=memoryEdits,
            book=bool, count=Range(0,4), spells=Array(Range(0,69),4), forget=Range(0,69),
            primary=Array(Range(0,255),4), item=Range(0,170), previous=Range(-1,170),
-           keep=Range(0,1), cursor=Range(0,128), successor=Range(0,15), slot=Range(0,6)), actions=True)
+           keep=Range(0,1), cursor=Range(0,128), slot=Range(0,6)), actions=True)
 
 # A product already named in the visible description needs no second heading.
 artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,170), named=bool,
@@ -711,6 +698,8 @@ event("ArmiesPart", dict(twoArmies, winner=Range(-1,1)), dict())
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
+# The same two are done with trading.
+event("HeroesMet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
 # A person's hero casts a spell on the map. A rule can take it over with
 # "handled". The hero has the spell and enough mana for the price in the book.
 event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=bool))
@@ -1420,7 +1409,7 @@ adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wr
 # dismissed from a full army. It cannot be inferred from troop counts.
 encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
                    artifact=integer, room=bool, taken=bool)
-visitTask = Choice("none review monsters passage remember")
+visitTask = Choice("none review monsters remember")
 event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventureOutcome, choice=Range(0,255),
                            arrived=bool, sameObject=bool, currentPlayer=bool, remaining=integer,
                            collected=bool, amount=stock, encounter=encounter,
@@ -1936,41 +1925,6 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 
 
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
-# Human AI actions use ordered game operations. Heroes, artifacts and
-# garrisons retain their normal inventory, experience and ownership rules.
-aiActivity = Choice("morning evening combat meeting town passage")
-event("AIPlan", dict(player=Range(0,7), generated=bool, activity=aiActivity,
-                     day=integer, rank=Range(0,20), danger=bool, lastThreat=stock, crossings=stock),
-      dict(equipment=bool, troops=bool, open=bool, upgrades=Range(0,2),
-           reserve=Range(-1,7), mana=Range(0,2), halt=bool, share=bool, assemble=bool,
-           leadersFirst=bool, clearThreat=bool))
-# Gate selection runs in exposed map order. Offers and the ordered roster
-# are refreshed after hiring and before spare artifacts can be distributed.
-tavernStage = Choice("gate offers spares")
-rankedHero = record("RankedHero", id=integer, value=integer, mobile=bool)
-event("TavernOrder",dict(stage=tavernStage, player=Range(0,7), generated=bool,
-                         town=integer, owner=integer, visitor=integer, tavern=bool,
-                         limit=Range(0,8), mobile=Range(0,8), capacity=Range(0,8),
-                         count=Range(0,20), ranked=Array(rankedHero,20), offers=Array(turnCandidate,2),
-                         danger=bool, dwellings=Range(0,14), difficulty=Range(0,4),
-                         cost=integer, gold=wrapping, day=stock, memory=memoryCells),
-      dict(visit=bool, stop=bool, hire=bool, slot=Range(0,1), value=integer, insert=Range(0,20),
-           release=bool, drop=Range(0,19), distribute=bool, strip=Array(bool,2),
-           preference=stock, price=Range(-1,2147483647), memory=memoryEdits), actions=True)
-event("AILink",dict(unit=creatureId,upgrade=creatureId,base=creatureId,target=creatureId,upgrades=Range(0,2)),
-      dict(join=bool,improve=bool,pay=bool))
-itemStage = Choice("appraise dress surplus")
-event("AIItem",dict(hero=integer, town=integer, day=integer, night=bool, battle=bool,
-                    id=integer, mod=integer, cost=integer, combination=integer, piece=integer, equipped=integer,
-                    skills=Array(mastery,28), worn=Array(integer,19), mana=integer, maximum=integer,
-                    dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2),
-                    stage=itemStage, weekday=integer, step=Range(0,15), success=Array(bool,16),
-                    copies=Range(0,83), seen=Range(0,64), rank=Range(0,20), allies=Range(0,20),
-                    useful=bool),
-      dict(worth=integer, swap=bool, collect=bool, wear=Range(-1,170), finish=bool,
-           recipient=Range(0,20), sale=stock))
-
-
 
 
 event("HeroTemplate",dict(hero=Range(0,155)),
@@ -2011,7 +1965,7 @@ rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank
 equipmentLesson=record("EquipmentLesson", upgrade=rankChange, note=Text(1100), primary=Range(0,4), praise=Text(200))
 # Live computer heroes after the setup pass. A retraining listener gets
 # the hero's own ranks in one fresh view with the equipment removed.
-levelRival = record("LevelRival", active=bool, rank=Range(0,20),
+levelRival = record("LevelRival", active=bool,
                     ability=integer, subject=integer, schools=integer, bare=bool,
                     skills=Array(mastery,28), options=challenge)
 levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
@@ -2517,8 +2471,7 @@ def generate():
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("TurnScope", turnScope),
-                           ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
-                           ("AIActivity", aiActivity), ("ItemStage", itemStage),
+                           ("ActorSubject", actorSubject), ("ActorAction", actorAction),
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),

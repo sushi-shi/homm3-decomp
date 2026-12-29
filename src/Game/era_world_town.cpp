@@ -93,6 +93,16 @@ int townTransfer(town& self, Call& c)
     return self.playerOwner != player && handTown(self, player) ? Done : refuse(c, "the player has no room for the town");
 }
 
+int townThreatened(town& self, Call& c) { return number(c, self.threatening_heroes != 0); }
+
+int townRecruit(town& self, Call& c)
+{
+    hero* who = findHero(c.args[0]);
+    if (!who || c.args[1] < 0)
+        return fault(c, "expected a hero and an amount of gold");
+    return hireHero(self, *who, c.args[1]) ? Done : refuse(c, "the hero cannot come here");
+}
+
 int townRoom(town& self, Call& c)
 {
     if (!findCreature(c.args[0]))

@@ -1412,7 +1412,6 @@ bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& 
         return false;
     switch (r.task) {
     case VisitTaskMonsters: return m_kind == MONSTER;
-    case VisitTaskPassage: return m_kind == LITH_TWOWAY && !m_human;
     case VisitTaskReview: return e.classes != 0;
     default: return true;
     }
@@ -1458,9 +1457,6 @@ void AdventureVisit::complete(const AdventureEndResult& r)
     case VisitTaskMonsters:
         if (r.forget && refresh(h,cell,false) && cell->type != MONSTER)
             forgetTroops(p);
-        break;
-    case VisitTaskPassage:
-        aiPassage(h,p);
         break;
     case VisitTaskRemember:
         rememberSite(*h,cell,p);
