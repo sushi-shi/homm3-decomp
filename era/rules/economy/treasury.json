@@ -4,7 +4,7 @@
     "exclusive": "lender",
     "bindings": [{
       "rule": "credit",
-      "receipt": {"owed": "owed", "due": "due", "nextDay": "day", "divisor": "rate 1 in"},
+      "receipt": "per day {due:int}, outstanding {owed:int}, day {nextDay:int}, rate 1 in {divisor:int}",
       "owner": "player",
       "state": {"map": "Resource", "of": {"record": {
         "owed": {"int": [0, 2147483647]},
@@ -41,7 +41,7 @@
     "exclusive": "lender",
     "bindings": [{
       "rule": "bank",
-      "receipt": {"asset": "resource", "owed": "outstanding", "nextDay": "next collection day"},
+      "receipt": "{asset} outstanding {owed:int}, next collection day {nextDay:int}",
       "owner": "player",
       "state": {"oneOf": [["clear"], {"record": {
         "asset": "Resource", "owed": {"int": [1, 2147483647]}, "nextDay": {"int": [1, 32768]}

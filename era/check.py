@@ -40,7 +40,8 @@ def python_case(store, args, name):
     if name == "bundle":
         inputs["bundler"] = HERE.parent / "launcher/bundle.py"
     else:
-        inputs.update({"store": HERE / "check_store.py", "packer": HERE / "pack.py", "schema": HERE / "schema.py"})
+        inputs.update({"store": HERE / "check_store.py", "packer": HERE / "pack.py",
+                       "messages": HERE / "messages.py", "schema": HERE / "schema.py"})
     if name == "contracts":
         analyzer = executable(args.analyzer)
         linker = executable(args.runtime / "EraLink")

@@ -2,6 +2,7 @@
 
 #include "../bridge.h"
 #include "../rule_api.h"
+#include "messages.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -55,6 +56,7 @@ struct Book {
     Book& operator=(const Book&) = delete;
 
     const Rules::Session& session;
+    Messages text;
     struct Attribute {
         std::vector<int> rules;
         // Key by all visible facts of this stateless rule and the

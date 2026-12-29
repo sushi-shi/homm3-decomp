@@ -120,22 +120,18 @@ void statement(Text& out, const Binding& rule, const Text& saved)
 {
     const Node next = rule.shape.decode(saved);
     auto line = [&](const Text& key, const Node& record) {
-        Text values;
-        for (const auto& [name, label] : rule.receipt) {
-            const auto& n = record.get(name);
-            if (n.type == Node::String || (n.type == Node::Integer && n.number)) {
-                if (!values.empty())
-                    values += ", ";
-                values += label + " " + (n.type == Node::String ? n.text : std::to_string(n.number));
-            }
+        if (record.type != Node::Table)
+            return;
+        Names values;
+        for (const auto& field : rule.receipt->fields) {
+            const auto& n = record.at(field);
+            values.push_back(n.type == Node::String ? n.text : std::to_string(n.number));
         }
-        if (!values.empty()) {
-            out += "\n";
-            if (!key.empty())
-                out += key + "  ";
-            out += values;
-            require(out.size() <= 512, "receipt exceeds the display limit");
-        }
+        out += "\n";
+        if (!key.empty())
+            out += key + "  ";
+        out += rule.receipt->text.render(values);
+        require(out.size() <= 512, "receipt exceeds the display limit");
     };
     if (rule.shape.type == Shape::Map) {
         for (const auto& [key, record] : next.fields)
@@ -241,7 +237,7 @@ struct Draft {
                     if (p.options.size() > 1 && !s.memory.draws.count({b, c.owner, c.subject}))
                         bytes += 20;
                     if (option.save) {
-                        if (phase == Use && !s.bindings[b].receipt.empty())
+                        if (phase == Use && s.bindings[b].receipt)
                             statement(receipts[index], s.bindings[b], *option.save);
                         auto prior = s.memory.records.find({b, c.owner});
                         if (prior != s.memory.records.end())
@@ -509,7 +505,7 @@ int __cdecl describe(void* handle, unsigned index, unsigned id, char* display, u
         auto saved = s.memory.records.find({t.binding, id});
         const auto& bytes = saved == s.memory.records.end() ? rule.initial : saved->second;
         Text message;
-        if (!rule.receipt.empty())
+        if (rule.receipt)
             statement(message, rule, bytes);
         else if (t.source == Training) {
             const auto value = rule.shape.decode(bytes);

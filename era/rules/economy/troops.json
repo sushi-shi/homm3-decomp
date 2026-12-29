@@ -6,7 +6,7 @@
       {
         "rule": "workers", "owner": "player",
         "state": {"record": {"wages": {"int": [0, 1000000]}}},
-        "receipt": {"wages": "Daily wages"},
+        "receipt": "Daily wages {wages:int} gold",
         "at": [
           {"on": "training", "label": "Retire", "troops": "all", "allow": {"save": true}},
           {"on": "income", "allow": {"resource": ["gold"]}}

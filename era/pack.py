@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import check_store
+import messages
 import schema
 
 ROOT = Path(__file__).resolve().parent / "rules"
@@ -172,7 +173,7 @@ def collect(roots, *, development=False, locations=None):
                 require(FILE.fullmatch(key) and key not in modules and key != "contracts", f"invalid or duplicate feature {key}")
                 require(type(content) is dict and "description" in content
                         and content.keys() <= {"description", "bindings", "exclusive", "encounters", "media", "group",
-                                              "builtin", "definitions"}, f"{key} feature fields")
+                                              "builtin", "definitions", "messages"}, f"{key} feature fields")
                 require(key.startswith("development_") == editor, "reserved editor feature " + key)
                 if "builtin" in content:
                     require(content["builtin"] is True and (root.resolve() == ROOT or editor),
@@ -188,6 +189,7 @@ def collect(roots, *, development=False, locations=None):
                     require(ID.fullmatch(name) and name not in encounters, f"{key} duplicate or invalid encounter {name}")
                     encounters[name] = battle
                 content.setdefault("group", path.stem.replace("_", " ").capitalize())
+                messages.compile_feature(key, content)
                 modules[key] = content
     require(0 < len(modules) <= 512 and len(modules) + len(programs) + 1 <= 1024, "pack feature limit")
     require(not programs.keys() & modules.keys(), "use distinct names for features and behaviors")
@@ -303,7 +305,7 @@ def bundle(programs, modules, encounters, profiles):
         append("lib", name, src)
     for name, mod in modules.items():
         info = metadata(name, mod, profiles)
-        linked = {k: v for k, v in mod.items() if k in ("bindings", "exclusive", "definitions", "builtin") and v != []}
+        linked = {k: v for k, v in mod.items() if k in ("bindings", "exclusive", "definitions", "builtin", "messages") and v != []}
         append("mod", name, ("--!strict\n" + info + "\nreturn " + literal(linked) + "\n").encode())
     return bytes(pack)
 

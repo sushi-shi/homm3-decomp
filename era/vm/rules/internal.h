@@ -105,12 +105,17 @@ struct Plan {
     unsigned total = 0;
 };
 
+struct Receipt {
+    Native::Pattern text;
+    Names fields;
+};
+
 struct Binding {
     Text name, file, member;
     Owner owner = Stateless;
     Shape shape;
     Text initial;
-    std::map<Text, Text> receipt;
+    std::optional<Receipt> receipt;
     std::optional<Term> constant;
     std::set<Moment> methods;
 };

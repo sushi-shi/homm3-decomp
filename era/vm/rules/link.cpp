@@ -351,17 +351,44 @@ Grant grants(const Session& session, const Trigger& t, const Node& row, Dependen
     return grant;
 }
 
-bool field(const Shape& shape, const Text& key)
+// A receipt is a projection of the owner's record. A union may also
+// contain a tag such as "clear", in which case there is no statement.
+void receiptRecords(const Shape& state, std::vector<const Shape*>& records)
 {
-    if (shape.type == Shape::Map)
-        return field(shape.parts.front(), key);
-    if (shape.type == Shape::Union)
-        return std::any_of(shape.parts.begin(), shape.parts.end(), [&](const Shape& part) { return field(part, key); });
-    if (shape.type == Shape::Record)
-        for (size_t i = 0; i < shape.names.size(); ++i)
-            if (shape.names[i] == key)
-                return shape.parts[i].type == Shape::Int || shape.parts[i].type == Shape::Enum;
-    return false;
+    if (state.type == Shape::Union) {
+        for (const auto& part : state.parts)
+            receiptRecords(part, records);
+    } else if (state.type == Shape::Record) {
+        records.push_back(&state);
+    } else {
+        require(state.type == Shape::Enum, "receipt needs a record");
+    }
+}
+
+Receipt receipt(const Shape& state, const Node& source)
+{
+    std::vector<const Shape*> records;
+    receiptRecords(state.type == Shape::Map ? state.parts.front() : state, records);
+    require(!records.empty(), "receipt needs a record");
+    Receipt result;
+    Names signature;
+    for (const Node& item : source.at("fields").list(6)) {
+        const Text& field = item.string();
+        Text key = field.substr(0, field.find(':'));
+        const bool number = field == key + ":int";
+        require((number || field == key) && identifier(key) &&
+                (result.fields.empty() || key > result.fields.back()), "invalid receipt field " + field);
+        for (const Shape* record : records) {
+            const auto& names = record->names;
+            auto at = std::find(names.begin(), names.end(), key);
+            require(at != names.end() && record->parts[at - names.begin()].type ==
+                    (number ? Shape::Int : Shape::Enum), "invalid receipt field " + field);
+        }
+        result.fields.push_back(key);
+        signature.push_back(field);
+    }
+    result.text.bind(source, signature);
+    return result;
 }
 
 struct Modifier {
@@ -401,15 +428,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
     require((rule.owner != Stateless) == row.has("state"), "state requires an owner and type");
     if (row.has("receipt")) {
         require(rule.owner == Player || rule.owner == Hero || rule.owner == Companion, "private receipt requires a principal");
-        const auto& receipt = row.at("receipt");
-        require(!receipt.fields.empty() && receipt.items.empty() && receipt.fields.size() <= 6, "invalid receipt");
-        for (const auto& [key, caption] : receipt.fields) {
-            const auto& label = caption.string();
-            require(field(rule.shape, key) && !label.empty() && label.size() <= 24 &&
-                    label.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789") == Text::npos,
-                    "invalid receipt field " + key);
-            rule.receipt.emplace(key, label);
-        }
+        rule.receipt = receipt(rule.shape, row.at("receipt"));
     }
     bool saves = false;
     std::set<std::tuple<Source, int, int, int, int, int, int, Text>> seen;
@@ -507,10 +526,12 @@ Session::Session(std::vector<File> files) : game(*this)
             continue;
         try {
             const Node data = literal(*f.source);
-            data.record({"bindings", "exclusive", "definitions", "builtin"});
+            data.record({"bindings", "exclusive", "definitions", "builtin", "messages"});
+            require(!data.has("messages") || data.has("builtin"), "unexpected built-in messages");
             require(data.has("bindings") || data.has("definitions") || data.has("builtin"), "empty feature");
             if (data.has("builtin")) {
                 require(data.at("builtin").flag(), "invalid built-in marker");
+                game.text.load(f.name, data.get("messages"));
                 builtins.insert(f.name);
                 if (f.enabled)
                     game.installed.insert(f.name);

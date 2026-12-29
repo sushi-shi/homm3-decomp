@@ -1,5 +1,6 @@
 target_sources(EraLuau PRIVATE
   native/book.cpp
+  native/messages.cpp
   native/scenario.cpp
   native/definitions.cpp
   native/calendar.cpp
