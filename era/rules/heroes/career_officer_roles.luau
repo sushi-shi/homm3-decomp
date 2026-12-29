@@ -118,7 +118,9 @@ local function shoots(path: number): boolean
 end
 
 local function passive(o: E.Officer, faction: number): boolean
-    return o.faction == faction or bit32.btest(o.second, bit32.lshift(1, faction))
+    -- An Arcanist's second passive can help a tent even when the officer
+    -- is absent from the battlefield.
+    return (not o.reserve and o.faction == faction) or bit32.btest(o.second, bit32.lshift(1, faction))
 end
 
 local function dodge(speed: number): number

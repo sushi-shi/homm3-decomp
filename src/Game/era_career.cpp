@@ -52,22 +52,31 @@
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 namespace Era {
-static SkillRulesResult s_rates[6];
+// Cache the distinction between an explicit zero and an unchanged skill.
+// Other event snapshots can still use the normalized nonnegative values.
+struct SkillRates {
+    SkillRulesResult rules;
+    unsigned overrides;
+};
+static SkillRates s_rates[6];
 // PI, line 2946: see mapComplete.
 static bool s_rated;
 
 const SkillRulesResult& rates(int rank)
 {
-    return s_rates[unsigned(rank)<6 ? rank : 0];
+    return s_rates[unsigned(rank)<6 ? rank : 0].rules;
 }
 
 // ProcessOnMapHeroes reveals each hero's initial sight before the
 // scripts install their rates. A later visibility pass records only gains.
 int skillValue(const hero* who, int skill, int original)
 {
-    if (!advancedClasses() || !s_rated || !who || unsigned(skill)>=kNumSecSkills)
+    if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
-    return rates(skillRank(who,skill)).skill[skill];
+    const int rank=advancedClasses() ? skillRank(who,skill) : who->SSLevel[skill];
+    if (unsigned(rank)>=6 || !(s_rates[rank].overrides & (1u<<skill)))
+        return original;
+    return rates(rank).skill[skill];
 }
 
 float skillPercent(const hero* who, int skill, float original)
@@ -84,28 +93,28 @@ float skillPercent(const hero* who, int skill, float original)
         memcpy(&value,&rules.factor[skill],sizeof(value));
         return value;
     }
-    return advancedClasses() ? rules.skill[skill]/100.0f : original;
+    return unsigned(rank)<6 && (s_rates[rank].overrides & (1u<<skill)) ? rules.skill[skill]/100.0f : original;
 }
 
 float skillSpecialty()
 {
-    return advancedClasses() && s_rated ? rates(0).specialist/100.0f : 0.05f;
+    return s_rated ? rates(0).specialist/100.0f : 0.05f;
 }
 
 int volleyRange(const hero* who)
 {
-    return advancedClasses() && who ? rates(skillRank(who,eSecSkillSiegeBallistics)).aim : 0;
+    return s_rated && who ? rates(skillRank(who,eSecSkillSiegeBallistics)).aim : 0;
 }
 
 // "Combat_LeadershipDecreasesFactionsNum.dll" (0x44AB70, 0x44B852).
 // Count the Angelic Alliance towns as one before applying Leadership.
 int unite(const hero* who, int alignments)
 {
-    const int less=advancedClasses() && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
+    const int less=s_rated && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
     return alignments && less ? max(1,alignments-less) : alignments;
 }
 
-bool deployTactics() { return !advancedClasses() || rates(0).deploy!=0; }
+bool deployTactics() { return !s_rated || rates(0).deploy!=0; }
 
 int movementBySpeed(int rank, const type_movement_constants& table, int slowest)
 {
@@ -119,13 +128,13 @@ int movementBySpeed(int rank, const type_movement_constants& table, int slowest)
 int teachLevel(const hero* who)
 {
     int rank=skillRank(who,eSecSkillMagicScholar);
-    return advancedClasses() ? rates(rank).teach : (rank ? rank+1 : 0);
+    return s_rated && rates(rank).teach>=0 ? rates(rank).teach : (rank ? rank+1 : 0);
 }
 
 int learnLevel(const hero* who)
 {
     int rank=skillRank(who,eSecSkillEagleEye);
-    return advancedClasses() ? rates(rank).learn : (rank ? rank+1 : 0);
+    return s_rated && rates(rank).learn>=0 ? rates(rank).learn : (rank ? rank+1 : 0);
 }
 
 static bool specializes(const hero* who, int skill)
@@ -143,14 +152,27 @@ bool wornOnce(const hero* who, int artifact)
     return false;
 }
 
-// Intelligence_Set_Spell_Points works in whole percent.
+// The ordinary mana limit remains available to a rule that only changes
+// regeneration. Computing the capacity never calls a refill or a meeting.
 int spellLimit(const hero* who)
 {
-    int base=who->GetPrimarySkill(ePriSkillKnowledge)*10;
-    int percent=rates(skillRank(who,eSecSkillIntelligence)).skill[eSecSkillIntelligence];
-    if (specializes(who,eSecSkillIntelligence))
-        percent+=who->Level*rates(0).specialist*percent/100;
-    return base*(100+percent)/100;
+    if (!who)
+        return 0;
+    const int ordinary=who->GetMaxMana();
+    if (!handles(onManaRecovery) || unsigned(who->id)>=kNumHeroes)
+        return ordinary;
+    ManaRecovery e={0};
+    ManaRecoveryResult r={0};
+    e.phase=ManaStageLimit;
+    e.maximum=ordinary;
+    e.mana=who->mana;
+    e.level=who->Level;
+    e.knowledge=who->GetPrimarySkill(ePriSkillKnowledge);
+    e.intelligence=rates(skillRank(who,eSecSkillIntelligence)).skill[eSecSkillIntelligence];
+    e.specialist=specializes(who,eSecSkillIntelligence);
+    e.specialtyRate=rates(0).specialist;
+    r.capacity=max(0,ordinary);
+    return emit(e,r) ? r.capacity : ordinary;
 }
 
 // Hero and meeting screens inspect the same current stats and equipment.
@@ -194,33 +216,50 @@ bool showHeroNote(const hero* who, int topic, bool popup)
     return true;
 }
 
-// 7119, in the turn of a human player.
+// Both heroes see the same encounter. Check the two grants against the
+// original mana limits before changing either hero or the pair's date.
 void meetScholar(hero* h, hero* other)
 {
-    if (!advancedClasses() || h==other || h->playerOwner<0 || h->playerOwner!=other->playerOwner ||
-        !gpGame->IsHuman(giCurPlayer))
+    if (!handles(onManaRecovery) || !h || !other || h->id==other->id ||
+        unsigned(h->id)>=kNumHeroes || unsigned(other->id)>=kNumHeroes ||
+        unsigned(h->playerOwner)>=kNumPlayers || h->playerOwner!=other->playerOwner ||
+        gpGame->GetHero(THeroID(h->id))!=h || gpGame->GetHero(THeroID(other->id))!=other)
         return;
-    int amount=max(skillValue(h,eSecSkillMagicScholar,0),skillValue(other,eSecSkillMagicScholar,0));
-    int pair=min(h->id,other->id)*kNumHeroes+max(h->id,other->id);
-    int day=gpGame->get_current_turn()+1;
-    if (!amount || read(ScholarDate,pair)==day)
-        return;
-    store(ScholarDate,pair,day);
-    if (specializes(h,eSecSkillMagicScholar)) amount+=1+h->Level/5;
-    if (specializes(other,eSecSkillMagicScholar)) amount+=1+other->Level/5;
-    for (int i=0; i<2; ++i) {
-        hero* who=i ? other : h;
-        int cap=min(int(SHRT_MAX),spellLimit(who));
-        if (who->mana<cap)
-            who->mana=short(min(int(who->mana)+amount,cap));
+    const int key=min(h->id,other->id)*kNumHeroes+max(h->id,other->id);
+    ManaRecovery e={0};
+    ManaRecoveryResult r={0};
+    e.phase=ManaStageMeeting;
+    e.human=unsigned(giCurPlayer)<kNumPlayers && gpGame->IsHuman(giCurPlayer);
+    e.day=gpGame->get_current_turn()+1;
+    e.last=max(0,read(ScholarDate,key));
+    hero* heroes[2]={h,other};
+    int i;
+    for (i=0; i<2; ++i) {
+        const hero* who=heroes[i];
+        ManaPartner& p=e.pair[i];
+        p.hero=who->id;
+        p.level=who->Level;
+        p.mana=who->mana;
+        p.maximum=min(int(SHRT_MAX),spellLimit(who));
+        p.scholar=skillValue(who,eSecSkillMagicScholar,0);
+        p.specialist=specializes(who,eSecSkillMagicScholar);
     }
+    if (!emit(e,r))
+        return;
+    for (i=0; i<2; ++i)
+        if (r.shared[i]>max(0,e.pair[i].maximum-e.pair[i].mana))
+            return;
+    if (r.mark)
+        store(ScholarDate,key,e.day);
+    for (i=0; i<2; ++i)
+        heroes[i]->mana=short(e.pair[i].mana+r.shared[i]);
 }
 
 // 5225 and 5311 recheck the choice on opening the list and before raising
 // troops. A choice lost with the rank stays lost when the rank returns.
 static int selectedUndead(const hero* who, bool clearInvalid)
 {
-    if (!advancedClasses() || !rates(0).raiseOther)
+    if (!s_rated || !rates(0).raiseOther || !who)
         return 0;
     int index=careerValue(who->id,NecroTarget);
     if (unsigned(index)<6 && rates(skillRank(who,eSecSkillNecromancy)).undead[index])
@@ -239,20 +278,20 @@ int raisedCreature(const hero* h, int original)
 // The creature the skill raises without a choice.
 static int usualUndead(const hero* h, int rank)
 {
-    if (!h->IsWieldingArtifact(eArtifactCloakOfTheUndeadKing))
-        return eCreatureSkeleton;
-    return rank==1 ? eCreatureZombie : rank==2 ? eCreatureWight : eCreatureLich;
+    const SkillRulesResult& rule=rates(rank);
+    return rule.raiseItem>=0 && rule.alternate>=0 && h->IsWieldingArtifact(TArtifact(rule.raiseItem)) ?
+        rule.alternate : rule.usual;
 }
 
 float raisingFactor(const hero* h, float power)
 {
-    if (!advancedClasses())
+    if (!s_rated || !h)
         return power;
     int index=selectedUndead(h,false);
     int rank=skillRank(h,eSecSkillNecromancy);
     if (index && rates(rank).undead[index]!=usualUndead(h,rank))
         power*=rates(rank).raiseRate[index]/100.0f;
-    return power/2;
+    return power*(rates(rank).raisePercent/100.0f);
 }
 
 // Expert remains the highest rank in the original tables, icon sheets,
@@ -333,6 +372,8 @@ void setRank(hero* who, int skill, int level)
 
 const char* rankName(int rank)
 {
+    if (s_rated && rates(rank).grade[0])
+        return rates(rank).grade;
     if (rank==4)
         return "Master";
     if (rank==5)
@@ -411,7 +452,24 @@ void careerRates()
     if (s_rated)
         for (int rank=0; rank<=5; ++rank) {
             SkillRules e={rank};
-            emit(e,s_rates[rank]);
+            SkillRates& entry=s_rates[rank];
+            SkillRulesResult& r=entry.rules;
+            int i;
+            for (i=0; i<kNumSecSkills; ++i)
+                r.skill[i]=-1;
+            r.teach=r.learn=-1;
+            r.specialist=5;
+            r.deploy=true;
+            r.raisePercent=100;
+            r.raiseItem=-1;
+            r.usual=r.alternate=-1;
+            emit(e,r);
+            for (i=0; i<kNumSecSkills; ++i) {
+                if (r.skill[i]>=0)
+                    entry.overrides|=1u<<i;
+                else
+                    r.skill[i]=0;
+            }
         }
 }
 
@@ -430,11 +488,12 @@ void classTemplates(bool restore)
     }
 }
 
-static bool eligible(const hero* h)
+static bool validHero(const hero* h)
 {
-    return advancedClasses() && h && unsigned(h->id)<kNumHeroes &&
-           unsigned(h->hero_class)<kNumHeroClasses;
+    return h && unsigned(h->id)<kNumHeroes && unsigned(h->hero_class)<kNumHeroClasses;
 }
+
+static bool eligible(const hero* h) { return advancedClasses() && validHero(h); }
 
 static void standing(int id, int& path, int& level)
 {
@@ -537,13 +596,18 @@ static bool localHero(const hero* h)
     return !gbInNewGameSetup && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);
 }
 
-// Lines 2409 to 2412: ten pictures of a master, six of the others.
+// This draw belongs to the map, after the introductory messages.
 void chooseClassPictures()
 {
-    if (!advancedClasses())
+    if (!handles(onGreeting))
         return;
-    store(ClassPicture,0,1+Random(0,9));
-    store(ClassPicture,1,1+Random(0,5));
+    Greeting e={{0}};
+    GreetingResult r={{0}};
+    e.phase=1;
+    if (emit(e,r))
+        for (int i=0; i<2; ++i)
+            if (r.portraits[i])
+                store(ClassPicture,i,r.portraits[i]);
 }
 
 static void showClass(const hero* h, int window, const ClassInfo& r)
@@ -675,7 +739,7 @@ static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
     if (!actor.current() || !activeListener(listener) || gpGame->get_current_turn()!=turn)
         return false;
     h=gpGame->GetHero(THeroID(e.hero));
-    if (!eligible(h))
+    if (!validHero(h) || (!preference && !advancedClasses()))
         return false;
     HeroCommand current;
     choiceCommand(*h,e.view,true,current);
@@ -710,7 +774,7 @@ static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
 bool chooseUndead(hero* h)
 {
     Listener listener;
-    if (!eligible(h) || !localHero(h) || !rates(0).raiseOther ||
+    if (!validHero(h) || !localHero(h) || !rates(0).raiseOther ||
         !h->SSLevel[eSecSkillNecromancy] || !firstListener(onHeroCommand,listener))
         return false;
     // Losing the skill clears the old preference even when Cancel follows.

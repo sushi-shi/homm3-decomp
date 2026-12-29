@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Roles = require("./career_officer_roles")
@@ -78,13 +79,33 @@ local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
 end
 
 local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
+    if e.kind == "wear" then
+        -- Each item keeps its wins across owners of the commander's slot.
+        for i = 0, #e.equipment - 1 do
+            local id = e.equipment[i]
+            if id >= C.item.axeOfSmashing and id <= C.item.slavasRingOfPower then
+                r.battles[i] = math.min(10000, e.wins[i] // 2)
+            end
+        end
+        return
+    end
     r.path = e.path
     r.kills = e.kills
     r.gain = -1
-    if e.kind == "kill" then
-        if e.credits >= 4 then return end
+    if e.kind == "kill" or e.kind == "burst" then
+        -- Fire lessons bypass the four ordinary credits and also apply
+        -- to an Ancient who inherited the Fire Mage's attack.
+        local burst = e.kind == "burst"
+        if burst then
+            if e.path ~= 9 and e.inherited ~= 9 then return end
+        elseif not e.human then
+            return
+        end
+        local credits = if burst then 0 else e.credits
+        if credits >= 4 then return end
         if e.kills < e.maximum then
-            r.counted = true
+            r.counted = not burst
+            r.sound = "MAGCHDRN.wav"
             r.kills += 1
             if e.path == 29 then
                 r.gain = G.roll(0, 7)
@@ -92,9 +113,9 @@ local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
             end
         end
         -- A canceled promotion becomes available again in the next battle.
-        if e.credits == 0 and e.path == 0 and r.kills > 0 then
+        if credits == 0 and e.path == 0 and r.kills > 0 then
             r.step = "first"
-        elseif e.path >= 1 and e.path <= 9 and r.kills >= 30 and (e.credits == 0 or r.kills == 30)
+        elseif e.path >= 1 and e.path <= 9 and r.kills >= 30 and (credits == 0 or r.kills == 30)
             and (e.path ~= 9 or bit32.btest(e.unlock, 2)) then
             r.step = "promotion"
         end
@@ -104,6 +125,7 @@ local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
     elseif e.step == "promotion" and Roles.promotionFrom(e.path, e.answer, e.unlock) then
         r.path = e.answer
         r.kills = 0
+        r.inherit = r.path == 29
         if r.path == 25 then r.step = "passive" end
     end
 end
@@ -120,11 +142,16 @@ local function lesson(e: E.HeroLevel, r: E.OfficerLessonResult)
         local choices: {boolean} = {}
         for id = 11, 29 do choices[id] = Roles.promotionFrom(old, id, 2) end
         r.path = A.weighted(choices, 30)
-        r.kills = 0
+        r.inherit = r.path == 29
+        if r.path == 25 then
+            r.second = bit32.lshift(1, (e.officer.faction + 1) % 9)
+        end
         return
     end
     local gain = if old ~= 0 then G.roll(1, 6) else 0
-    r.kills = math.min(e.leader.kills + gain, Roles.creditCap(e.leader, e.officer))
+    local cap = Roles.creditCap(e.leader, e.officer)
+    r.retained = math.min(e.leader.kills, cap)
+    r.earned = math.min(gain, cap - r.retained)
 end
 
 local function menu(e: E.OfficerMenu, r: E.OfficerMenuResult)
@@ -152,9 +179,14 @@ local function menu(e: E.OfficerMenu, r: E.OfficerMenuResult)
         return
     end
     r.confirm = text.acceptClass()
+    r.later = text.decideLater()
+    r.question = text.classQuestion()
     if e.step == "passive" then
         r.title = text.secondPassive()
-        for i = 0, 8 do r.names[i + 1] = Roles.passives[i] end
+        for i = 0, 8 do
+            r.names[i + 1] = Roles.passives[i]
+            r.offered[i + 1] = i ~= e.faction
+        end
         return
     end
     if e.step == "first" then
@@ -182,6 +214,9 @@ local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
     if e.kind == "kills" and e.number >= fireMageCredits and not bit32.btest(e.unlock, 1) then
         r.unlock = bit32.bor(e.unlock, 1)
         r.message = text.classUnlocked({path = Roles.names[9]})
+    elseif e.kind == "click" and (e.number < 40 or e.number > 48) then
+        r.clicks = 0
+        r.sum = 0
     elseif e.kind == "click" and not bit32.btest(e.unlock, 2) then
         if e.clicks >= #order or e.number ~= order[e.clicks + 1] then
             r.clicks = 0
@@ -200,6 +235,7 @@ local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
     if r.unlock ~= e.unlock then
         r.sound = "ULTIMATEARTIFACT.wav"
         r.picture = true
+        r.unit = C.creature.faerieDragon
     end
 end
 
@@ -214,6 +250,8 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
         r.slayer = o.path == 11
         r.bless = o.path == 21 and o.master
         r.prayer = r.bless
+        r.enchantmentTurns = 1000
+        r.enchantmentRank = 3
         return
     end
     local v = o.traits
@@ -232,17 +270,26 @@ end
 
 local function aura(e: E.OfficerAura, r: E.OfficerAuraResult)
     local o = e.officer
-    if o.path ~= 6 and not e.helm and o.inherited ~= 6 then return end
+    if o.path ~= 6 and not e.worn[C.item.helmOfImmortality] and o.inherited ~= 6 then return end
     r.active = true
     r.strength = math.min(1000, 4 * o.traits[7] // 100)
     r.speed = 2 * o.traits[7] // 100
     r.radius = if o.path == 6 and o.master then 3 else 2
+    if e.first then
+        r.effect = 20
+        r.delay = 100
+    end
 end
 
 local healing = {[0] = 85, 100, 150, 200, 250, 350}
 local function spell(e: E.OfficerSpell, r: E.OfficerSpellResult)
+    if e.phase == "automatic" then
+        if e.quick or e.automatic then r.remaining = 0 end
+        return
+    end
     local o = e.officer
     local id, power = e.casting, o.traits[5]
+    r.rank = 2
     r.effect = Roles.spellEffect(id, power)
     r.scaled = r.effect ~= 0
     r.flat = A.oneOf(id, {38, 39, 60})
@@ -263,7 +310,12 @@ local function spell(e: E.OfficerSpell, r: E.OfficerSpellResult)
         local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
         local hp = A.percent((30 + factor * level) * o.magic, power)
         if o.hero == 88 or o.hero == 129 then hp = A.percent(hp, 3 * level + 122) end
-        if e.scroll then hp += 1000 end
+        if e.worn[C.item.monstersPower] then hp += 1000 end
+        r.summon = C.creature.airElemental
+        r.speed = 7
+        r.mark = 69
+        r.turns = 99
+        r.markRank = 3
         r.summonedHP = math.clamp(hp, 1, 1000000)
         r.low = math.clamp((level + 2) * o.magic * power // 150, 1, 1000000)
         r.high = math.clamp((level + 8) * o.magic * power // 100, 1, 1000000)
@@ -275,8 +327,14 @@ local function book(study: E.CommanderStudy, result: E.CommanderBook)
     if not school then return end
     result.available = true
     result.initial = Roles.factionSpell[study.faction]
-    result.title = T.advanced_classes.officers.chooseSpell()
-    result.confirm = "Confirm"
+    local text = T.advanced_classes.officers
+    result.title = text.chooseSpell()
+    result.confirm = text.confirmSpell()
+    result.selected = text.selectedSpell()
+    result.known = text.knownSpell()
+    result.previous = text.previousSpells()
+    result.more = text.moreSpells()
+    result.done = text.done()
     for i, id in ipairs(school) do result.spells[i - 1] = id end
 end
 

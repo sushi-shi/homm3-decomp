@@ -127,6 +127,7 @@ local manaSupply = {[0] = 0, 2, 5, 20}
 local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     local n = e.rank
     for id = 0, #r.skill - 1 do r.skill[id] = rankValue(id, n) end
+    if n > 3 then r.grade = rankName[n] end
     r.specialist = 3
     r.aim = math.max(0, n - 2)
     r.unity = r.aim
@@ -136,6 +137,10 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.minLand = if n == 5 then 1900 elseif n == 4 then 1700 else 0
     r.deploy = A.enabled(A.Deployment)
     r.raiseOther = A.enabled(A.UndeadChoices)
+    r.raisePercent = 50
+    r.usual = C.creature.skeleton
+    r.raiseItem = C.item.cloakOfTheUndeadKing
+    r.alternate = if n == 1 then C.creature.zombie elseif n == 2 then C.creature.wight else C.creature.lich
     for i, unit in ipairs(undead) do
         if canRaise(n, i) then
             r.undead[i] = unit
@@ -146,9 +151,37 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.learn = if n > 0 then math.min(5, n + 1) else 0
 end
 
+-- The two Scholars share the better rank. Both specialties contribute,
+-- even when only one hero needs mana. A full pair still spends this day.
+local function meeting(e: E.ManaRecovery, r: E.ManaRecoveryResult)
+    if not e.human or e.last == e.day then return end
+    local amount = math.max(e.pair[0].scholar, e.pair[1].scholar)
+    if amount == 0 then return end
+    for i = 0, 1 do
+        local hero = e.pair[i]
+        if hero.specialist then amount += 1 + hero.level // 5 end
+    end
+    r.mark = true
+    for i = 0, 1 do
+        local hero = e.pair[i]
+        r.shared[i] = math.clamp(amount, 0, math.max(0, hero.maximum - hero.mana))
+    end
+end
+
 -- Ordinary regeneration happens before the guild refill. The supplement
 -- comes afterwards, and the tooltip shows their combined daily effect.
 local function manaRecovery(e: E.ManaRecovery, r: E.ManaRecoveryResult)
+    if e.phase == "limit" then
+        -- Round the Intelligence specialty to a whole percent first.
+        local bonus = e.intelligence
+        if e.specialist then bonus += e.level * e.specialtyRate * bonus // 100 end
+        r.capacity = A.percent(e.knowledge * 10, 100 + bonus)
+        return
+    end
+    if e.phase == "meeting" then
+        meeting(e, r)
+        return
+    end
     if e.phase == "rate" or e.phase == "before" then return end
     r.mode = "supplement"
     if e.phase == "rules" then return end
