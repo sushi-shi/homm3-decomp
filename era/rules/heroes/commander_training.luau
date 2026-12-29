@@ -4,7 +4,6 @@ local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
 
 local maxValue = 2147483647
@@ -12,7 +11,6 @@ local gold = C.resource.gold
 local monsterPicture = 21
 
 local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
-    if Roster.commanders() ~= G.feature() then return end
     r.enabled = true
     r.enhanced = G.enabled("enhanced_commanders")
     r.guards = true
@@ -50,7 +48,7 @@ end
 local function recruit(e: E.TownCommand, r: E.TownCommandResult)
     if e.origin ~= "commander" or (e.step ~= "start" and e.step ~= "input") then return end
     local n = e.npc
-    if n.status == "alive" or Roster.commanders() ~= G.feature() then return end
+    if n.status == "alive" then return end
 
     local offer = r.offer
     local prompt = offer.prompt
@@ -191,7 +189,7 @@ local function lesson(e: E.CommanderProgress): number | {number}
 end
 
 local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
-    if e.npc.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
+    if e.npc.status ~= "alive" then return end
     if e.phase == "equip" then
         equip(e, r)
         return

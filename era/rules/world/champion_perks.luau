@@ -29,13 +29,13 @@ end
 
 local function specialty(id: number): Talent
     local name = G.name("skill", id)
-    return {kind = 0, target = id, title = name, detail = text.skillBonus({skill = name})}
+    return {kind = C.specialty.skill, target = id, title = name, detail = text.skillBonus({skill = name})}
 end
 
 local function fixed(id: number, attack: number, defense: number, damage: number): Talent
     local name = G.name("units", id)
     return {
-        kind = 4, target = id, title = name,
+        kind = C.specialty.universal, target = id, title = name,
         attack = attack, defense = defense, damage = damage,
         detail = text.troopBonus({troops = name, attack = attack, defense = defense, damage = damage}),
     }
@@ -45,33 +45,33 @@ local function training(id: number, upgrade: number, other: number?): Talent
     local from, to = G.name("units", id), G.name("units", upgrade)
     local detail = if other then text.jointTraining({first = from, second = G.name("units", other), to = to})
         else text.training({from = from, to = to})
-    return {kind = 6, target = id, alternate = other or id, upgrade = upgrade, title = to, detail = detail}
+    return {kind = C.specialty.upgrade, target = id, alternate = other or id, upgrade = upgrade, title = to, detail = detail}
 end
 
 local function ability(hero: number, p: E.FactionPolicy): Talent?
-    if p.specialty and hero ~= 76 then return nil end
-    if p.neutral and hero >= 128 and hero <= 135 then return nil end
-    if hero == 17 then return training(unit.dwarf, unit.battleDwarf)
-    elseif hero == 22 then return fixed(unit.unicorn, 3, 2, 1)
-    elseif hero == 34 then return training(unit.obsidianGargoyle, unit.ironGolem, unit.stoneGolem)
-    elseif hero == 37 then return fixed(unit.naga, 3, 1, 1)
-    elseif hero == 49 then return fixed(unit.efreeti, 3, 3, 0)
-    elseif hero == 55 then return fixed(unit.pitFiend, 2, 3, 1)
-    elseif hero == 64 then return training(unit.walkingDead, unit.zombie)
-    elseif hero == 65 then return fixed(unit.vampire, 2, 2, 0)
-    elseif hero == 67 then return fixed(unit.wight, 3, 3, 3)
-    elseif hero == 68 then return fixed(unit.blackKnight, 3, 3, 0)
-    elseif hero == 76 then return training(unit.skeleton, unit.skeletonWarrior)
-    elseif hero == 77 then return training(unit.lich, unit.powerLich)
-    elseif hero == 86 then return fixed(unit.manticore, 1, 3, 1)
-    elseif hero == 96 then return training(unit.ogreMage, unit.cyclopsKing, unit.cyclops)
-    elseif hero == 99 then return fixed(unit.roc, 1, 3, 1)
-    elseif hero == 108 then return training(unit.orc, unit.orcChieftain)
-    elseif hero == 119 then return fixed(unit.wyvern, 0, 3, 1)
-    elseif hero == 132 then return specialty(skill.intelligence)
-    elseif hero == 133 then return training(unit.earthElemental, unit.magmaElemental)
-    elseif hero == 134 then return specialty(skill.offence)
-    elseif hero == 135 then
+    if p.specialty and hero ~= C.hero.thant then return nil end
+    if p.neutral and hero >= C.hero.pasis and hero <= C.hero.kalt then return nil end
+    if hero == C.hero.ufretin then return training(unit.dwarf, unit.battleDwarf)
+    elseif hero == C.hero.clancy then return fixed(unit.unicorn, 3, 2, 1)
+    elseif hero == C.hero.josephine then return training(unit.obsidianGargoyle, unit.ironGolem, unit.stoneGolem)
+    elseif hero == C.hero.fafner then return fixed(unit.naga, 3, 1, 1)
+    elseif hero == C.hero.rashka then return fixed(unit.efreeti, 3, 3, 0)
+    elseif hero == C.hero.nymus then return fixed(unit.pitFiend, 2, 3, 1)
+    elseif hero == C.hero.straker then return training(unit.walkingDead, unit.zombie)
+    elseif hero == C.hero.vokial then return fixed(unit.vampire, 2, 2, 0)
+    elseif hero == C.hero.charna then return fixed(unit.wight, 3, 3, 3)
+    elseif hero == C.hero.tamika then return fixed(unit.blackKnight, 3, 3, 0)
+    elseif hero == C.hero.thant then return training(unit.skeleton, unit.skeletonWarrior)
+    elseif hero == C.hero.xsi then return training(unit.lich, unit.powerLich)
+    elseif hero == C.hero.synca then return fixed(unit.manticore, 1, 3, 1)
+    elseif hero == C.hero.yog then return training(unit.ogreMage, unit.cyclopsKing, unit.cyclops)
+    elseif hero == C.hero.shiva then return fixed(unit.roc, 1, 3, 1)
+    elseif hero == C.hero.zubin then return training(unit.orc, unit.orcChieftain)
+    elseif hero == C.hero.broghild then return fixed(unit.wyvern, 0, 3, 1)
+    elseif hero == C.hero.monere then return specialty(skill.intelligence)
+    elseif hero == C.hero.erdamon then return training(unit.earthElemental, unit.magmaElemental)
+    elseif hero == C.hero.fiur then return specialty(skill.offence)
+    elseif hero == C.hero.kalt then
         return {kind = -1, target = -1, title = text.experience(), detail = text.experienceBonus()}
     end
     return nil
@@ -91,23 +91,23 @@ local function neutral(e: E.Champion, r: E.ChampionResult)
     if not e.policy.neutral then return end
     local note = T.neutral_town
     local hero = e.hero
-    if hero == 128 then apply(r, fixed(unit.werewolf, 2, 1, 2))
-    elseif hero == 129 then apply(r, specialty(skill.estates))
-    elseif hero == 130 then apply(r, specialty(skill.artillery))
-    elseif hero == 131 then
-        apply(r, {kind = 5, target = 2, title = note.speed(), detail = note.speedBonus()})
-    elseif hero == 132 then apply(r, fixed(unit.sorceress, 3, 3, 3))
-    elseif hero == 133 then apply(r, specialty(skill.armorer))
-    elseif hero == 134 then
-        apply(r, {kind = 1, target = unit.fireMessenger, title = note.messengers(), detail = note.messengerBonus()})
-    elseif hero == 135 then
-        apply(r, {kind = 0, target = skill.learning, title = note.learning(),
+    if hero == C.hero.pasis then apply(r, fixed(unit.werewolf, 2, 1, 2))
+    elseif hero == C.hero.thunar then apply(r, specialty(skill.estates))
+    elseif hero == C.hero.ignissa then apply(r, specialty(skill.artillery))
+    elseif hero == C.hero.lacus then
+        apply(r, {kind = C.specialty.speed, target = 2, title = note.speed(), detail = note.speedBonus()})
+    elseif hero == C.hero.monere then apply(r, fixed(unit.sorceress, 3, 3, 3))
+    elseif hero == C.hero.erdamon then apply(r, specialty(skill.armorer))
+    elseif hero == C.hero.fiur then
+        apply(r, {kind = C.specialty.creature, target = unit.fireMessenger, title = note.messengers(), detail = note.messengerBonus()})
+    elseif hero == C.hero.kalt then
+        apply(r, {kind = C.specialty.skill, target = skill.learning, title = note.learning(),
             detail = note.learningBonus({experience = neutralExperience()})})
     end
 end
 
 local function neutralBonus(e: E.LegacyBonus, r: E.LegacyBonusResult)
-    if e.policy.neutral and e.hero == 135 then
+    if e.policy.neutral and e.hero == C.hero.kalt then
         r.experience = math.min(1000000, r.experience + neutralExperience())
     end
 end

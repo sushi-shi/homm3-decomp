@@ -543,18 +543,24 @@ Session::Session(std::vector<File> files) : game(*this)
             catalog.at("Ability").size() == Abilities, "inconsistent engine catalogue");
     // A shared module is a pack-local listener group, never a global switch.
     // It accompanies only its own root and gets no entry in the launcher.
-    std::set<Text> selected;
+    std::set<Text> selected, selectable, switches;
     std::set<std::pair<bool,Text>> unique;
-    for (const auto& f : files)
-        if (f.enabled) selected.insert(f.name);
+    for (const auto& f : files) {
+        if (f.feature) selectable.insert(f.name);
+        if (f.feature && f.enabled) selected.insert(f.name);
+    }
     for (auto& f : files) {
         if (!f.feature && f.name.compare(0, 8, "_shared_") == 0) {
             f.name.erase(0, 8);
             require(!f.name.empty(), "missing shared module name");
             f.shared = f.feature = true;
             const auto group = literal(*f.source);
-            for (const auto& name : group.at("with").list(512))
-                f.enabled |= selected.count(name.string()) != 0;
+            for (const auto& name : group.at("with").list(512)) {
+                const auto& id = name.string();
+                require(selectable.count(id), "unknown feature for " + f.name + ": " + id);
+                switches.insert(id);
+                f.enabled |= selected.count(id) != 0;
+            }
         }
         require(unique.emplace(f.feature, f.name).second, "duplicate module " + f.name);
     }
@@ -603,12 +609,12 @@ Session::Session(std::vector<File> files) : game(*this)
         try {
             Node data = std::move(content.at(f.name));
             if (f.shared)
-                data.record({"with", "events", "messages"});
+                data.record({"with", "events", "messages", "exclusive", "bindings", "attributes", "definitions"});
             else
                 data.record({"bindings", "exclusive", "definitions", "events", "attributes",
                              "messages", "setting", "staged", "tool"});
             require(data.has("bindings") || data.has("definitions") || data.has("events") ||
-                    data.has("setting") || data.has("attributes") || data.has("tool"), "empty feature");
+                    data.has("setting") || data.has("attributes") || data.has("tool") || switches.count(f.name), "empty feature");
             const bool editor = f.name == "development_arena" || f.name == "development_tiles" ||
                                 f.name == "development_editor";
             require(editor == data.has("tool"), "developer tool name mismatch");

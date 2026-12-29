@@ -25,6 +25,7 @@ end
 
 -- Enhanced Henchmen train in blocks of ten experience points.
 local function training(q: G.Value): G.Term
+    if q.rank == 0 then return {op = "scale", n = 800} end
     local points = (q.base * 3 // 10) * 10
     return {op = "add", n = points - q.base}
 end

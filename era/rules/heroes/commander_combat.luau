@@ -1,7 +1,6 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
 
 local talent, class = Traits.talent, Traits.class
@@ -87,8 +86,4 @@ local function react(e: E.CommanderAction, r: E.CommanderActionResult)
     end
 end
 
-local function action(e: E.CommanderAction, r: E.CommanderActionResult)
-    if Roster.commanders() == G.feature() then react(e, r) end
-end
-
-return table.freeze({ talents = talents, action = action, react = react })
+return table.freeze({ talents = talents, action = react, react = react })

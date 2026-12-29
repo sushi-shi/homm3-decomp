@@ -5,7 +5,7 @@ local C = require("../api/catalog")
 local words = require("../api/text").lantern_guild
 
 local roadwarden, stargazer = 11, 12
-local defense, knowledge = 1, 3
+local defense, knowledge = C.primary.defense, C.primary.knowledge
 
 local function post(hero: Career.Hero, info: E.ClassInfo, review: Career.Review?)
     local skills, gear = hero.ranks, hero.facts.equipped

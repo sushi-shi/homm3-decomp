@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -39,9 +40,9 @@ local function officerSummon(e: E.BattleCast, r: E.BattleCastResult)
 end
 
 local function specialtyLevel(hero: number): number
-    if A.oneOf(hero, {10, 25, 59, 61, 77, 95, 108, 120, 139}) then return 5 end
-    if A.oneOf(hero, {9, 14, 24, 33, 40, 46, 63, 107, 137}) then return 10 end
-    if hero == 88 or hero == 129 then return 25 end
+    if A.oneOf(hero, {C.hero.cuthbert, C.hero.uland, C.hero.olema, C.hero.ash, C.hero.xsi, C.hero.darkstorn, C.hero.zubin, C.hero.mirlanda, C.hero.labetha}) then return 5 end
+    if A.oneOf(hero, {C.hero.adela, C.hero.loynis, C.hero.coronius, C.hero.thane, C.hero.astral, C.hero.cyra, C.hero.xarfax, C.hero.terek, C.hero.brissa}) then return 10 end
+    if hero == C.hero.alamar or hero == C.hero.thunar then return 25 end
     return 0
 end
 

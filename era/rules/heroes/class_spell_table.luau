@@ -123,7 +123,7 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     for i = 0, 8 do
         r.probability[i] = entry.probability[i + 1]
     end
-    if e.id == 11 or e.id == 13 then r.damage = true end
+    if e.id == C.spell.landMine or e.id == C.spell.fireWall then r.damage = true end
     r.text = "classes"
 end
 

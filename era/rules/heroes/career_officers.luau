@@ -332,7 +332,7 @@ local function spell(e: E.OfficerSpell, r: E.OfficerSpellResult)
         local level = o.level
         local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
         local hp = A.percent((30 + factor * level) * o.magic, power)
-        if o.hero == 88 or o.hero == 129 then hp = A.percent(hp, 3 * level + 122) end
+        if o.hero == C.hero.alamar or o.hero == C.hero.thunar then hp = A.percent(hp, 3 * level + 122) end
         if e.worn[C.item.monstersPower] then hp += 1000 end
         r.summon = C.creature.airElemental
         r.speed = 7

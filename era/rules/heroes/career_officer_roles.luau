@@ -132,7 +132,7 @@ end
 
 local function creditCap(h: E.Adventurer, npc: E.Commander): number
     if h.commander == 29 then return 9999 end
-    local cap = (if h.hero == 128 then 4 else 3) * (npc.level + 1) + 17
+    local cap = (if h.hero == C.hero.pasis then 4 else 3) * (npc.level + 1) + 17
     for i = 0, #npc.equipment - 1 do
         if npc.equipment[i] == C.item.helmOfImmortality then cap += 30 end
     end

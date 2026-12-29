@@ -157,8 +157,8 @@ local function goblinRecruits(h: E.BattleRecipient, grade: number, r: E.FieldAwa
             end
         end
     end
-    if h.id == 48 and A.chance(67) then id = G.roll(46, 47) end
-    if h.id == 109 and A.chance(67) then id = G.roll(84, 97) end
+    if h.id == C.hero.fiona and A.chance(67) then id = G.roll(46, 47) end
+    if h.id == C.hero.gundula and A.chance(67) then id = G.roll(84, 97) end
     if id < 0 or id >= 197 then return false end
 
     -- Early substitutions keep the growth of the creature first found.

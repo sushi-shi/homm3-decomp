@@ -3,12 +3,11 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
 
 local stat = Traits.stat
 local talent = Traits.talent
-local sanctuarySite, chest, witchHut = 80, 101, 113
+local sanctuarySite, chest, witchHut = C.object.sanctuary, C.object.treasureChest, C.object.witchHut
 local monsterPicture = 21
 
 local function sanctuary(e: E.AdventureUse, r: E.AdventureUseResult)
@@ -98,7 +97,7 @@ end
 local function hint(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if not e.offer.used or (e.purpose ~= "popup" and e.purpose ~= "hint") then return end
     local lesson = lessonAt(e.offer)
-    if not lesson or not Roster.commanders() then return end
+    if not lesson or not G.provider("commanders") then return end
     local c = e.companion
     local words = T.commander_witch_huts
     local subject = name(c, lesson)
@@ -163,7 +162,6 @@ local function stone(e: E.AdventureUse, r: E.AdventureUseResult)
     local c = e.companion
     local kind = site.subtype - 7
     if site.object ~= chest or kind < 0 or kind > 3 or c.status == "disabled" then return end
-    if Roster.commanders() ~= G.feature() then return end
     r.mode = "refuse"
     if c.status ~= "alive" then
         r.text = T.commanders.stoneNeedsCommander()

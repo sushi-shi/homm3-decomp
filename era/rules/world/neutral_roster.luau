@@ -143,7 +143,7 @@ end
 -- Set defaults before individual scenario skills and stacks are applied.
 local function start(e: E.HeroStart, r: E.HeroStartResult)
     if not e.loading or not e.policy.neutral or e.hero < 128 or e.hero > 143 then return end
-    if e.hero == 133 then
+    if e.hero == C.hero.erdamon then
         r.skill[skill.tactics] = 0
         r.skill[skill.estates] = 0
         r.skill[skill.armorer] = 2

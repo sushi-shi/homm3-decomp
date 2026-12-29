@@ -113,7 +113,7 @@ pub struct Script {
     pub description: String,
     pub group: String,
     pub media: Option<Asset>,
-    exclusive: Option<String>,
+    providers: BTreeMap<String, String>,
 }
 
 // Module identifiers follow the same rules in the pack and in era.cfg.
@@ -165,10 +165,12 @@ impl Catalog {
     fn conflict(&self, selected: &Selection) -> Option<String> {
         let mut assigned = BTreeMap::new();
         for id in selected {
-            if let Some(role) = self.get(id).and_then(|s| s.exclusive.as_ref())
-                && let Some(other) = assigned.insert(role, id)
-            {
-                return Some(format!("Choose only one {role} between {other} and {id}."));
+            let Some(script) = self.get(id) else { continue };
+            for (role, provider) in &script.providers {
+                let (owner, previous) = *assigned.entry(role).or_insert((provider, id));
+                if owner != provider {
+                    return Some(format!("Choose only one {role} between {previous} and {id}."));
+                }
             }
         }
         None

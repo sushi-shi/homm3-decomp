@@ -43,7 +43,7 @@ local function creatureSpecialty(e: E.HeroDetail, r: E.DetailNote)
     local training = T.advanced_classes.training
     local h, id = e.leader, e.subject
     if id == C.creature.ballista then
-        r.text = if h.hero == 81 then training.machineEfficiency({bonus = h.level + 14})
+        r.text = if h.hero == C.hero.arlach then training.machineEfficiency({bonus = h.level + 14})
             else training.ballistaShots({shots = 1 + math.min(5, h.level // 20)})
         r.picture = 20
         r.item = 65
@@ -72,17 +72,17 @@ local function spellSpecialty(e: E.HeroDetail, r: E.DetailNote)
     local gain = Magic.specialtyEffect(h, id)
     if gain ~= 0 then
         text ..= "\n" .. training.spellEffect({bonus = gain})
-    elseif id == 38 or id == 39 then
+    elseif id == C.spell.resurrection or id == C.spell.animateDead then
         text ..= "\n" .. training.recoveredHealth({health = 20 * (level + h.primary[2])})
-    elseif id == 57 then
+    elseif id == C.spell.titanBolt then
         text ..= "\n" .. training.criticalStrike()
-    elseif h.hero == 88 or h.hero == 129 then
+    elseif h.hero == C.hero.alamar or h.hero == C.hero.thunar then
         text ..= "\n" .. training.summonedHealth({bonus = 22 + 3 * level})
-    elseif id == 37 and h.hero == 25 then
+    elseif id == C.spell.cure and h.hero == C.hero.uland then
         text ..= "\n" .. (if level >= 50 then training.quadrupleHealing() else training.doubleHealing())
-    elseif id == 2 and A.oneOf(h.hero, {4, 36, 105, 128}) then
+    elseif id == C.spell.visions and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
         text = training.commanderSkills({hero = e.name})
-    elseif id == 13 or (id >= 15 and id <= 24) then
+    elseif id == C.spell.fireWall or (id >= C.spell.magicArrow and id <= C.spell.deathRipple) then
         local interval = castIntervals[id - 12]
         text ..= "\n" .. training.extraCasts({casts = level // interval, levels = interval})
     else

@@ -66,7 +66,7 @@ local function officerAction(e: E.BattleAction, r: E.BattleActionResult)
         end
     elseif e.stage == "activate" and not e.battle.quick and e.actor.count > 0 then
         if e.options.heals and old[cell.regenerated] == 0 and e.actor.wound > 0 then
-            local heal = if o.hero == 4 then A.percent(hp, o.level // 2 + 5) + 20 else A.percent(hp, 5) + 50
+            local heal = if o.hero == C.hero.lordHaart then A.percent(hp, o.level // 2 + 5) + 20 else A.percent(hp, 5) + 50
             support.heal = math.min(e.actor.wound, heal)
             support.cue.effect = C.effect.cure
             support.cue.delay = 100

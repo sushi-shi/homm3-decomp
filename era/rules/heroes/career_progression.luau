@@ -33,11 +33,11 @@ local function explorer(hero: number): boolean
 end
 
 local function affinity(hero: number): {number}
-    if hero == 4 then return {-7, 0, 7} end
-    if hero == 9 then return {5, 0, -5} end
-    if hero == 107 or hero == 108 then return {1, 1, 0} end
-    if A.oneOf(hero, {35, 59, 61, 77, 95, 120, 137, 139}) then return {6, -4, 0} end
-    if A.oneOf(hero, {69, 70, 78, 79}) then return {2, -4, 2} end
+    if hero == C.hero.lordHaart then return {-7, 0, 7} end
+    if hero == C.hero.adela then return {5, 0, -5} end
+    if hero == C.hero.terek or hero == C.hero.zubin then return {1, 1, 0} end
+    if A.oneOf(hero, {C.hero.neela, C.hero.olema, C.hero.ash, C.hero.xsi, C.hero.darkstorn, C.hero.mirlanda, C.hero.brissa, C.hero.labetha}) then return {6, -4, 0} end
+    if A.oneOf(hero, {C.hero.isra, C.hero.clavius, C.hero.vidomina, C.hero.nagash}) then return {2, -4, 2} end
     return {0, 0, 0}
 end
 

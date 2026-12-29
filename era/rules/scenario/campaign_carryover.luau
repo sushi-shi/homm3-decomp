@@ -3,8 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 
 local function commanders(): boolean
-    return G.enabled("commanders") or G.enabled("hire_commanders") or G.enabled("commander_class")
-        or G.enabled("enhanced_commanders") or G.enabled("officers")
+    return G.provider("commanders") ~= nil
 end
 
 local function hero(e: E.CampaignHero, r: E.CampaignHeroResult)

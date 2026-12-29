@@ -1,7 +1,7 @@
 //! Read counted records and feature metadata. Never evaluate Luau or
 //! search inside a module body for the next header.
 use super::{Asset, Catalog, Preset, Script};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
@@ -55,7 +55,8 @@ struct Feature {
     description: String,
     presets: Vec<Preset>,
     media: Option<Media>,
-    exclusive: Option<String>,
+    #[serde(default)]
+    providers: BTreeMap<String, String>,
 }
 
 #[derive(serde::Deserialize)]
@@ -95,8 +96,10 @@ impl Catalog {
                 return Err(format!("Invalid preset membership for {id}."));
             }
         }
-        if info.exclusive.as_ref().is_some_and(|role| !label(role, 64)) {
-            return Err(format!("Invalid exclusive role for {id}."));
+        for (role, provider) in &info.providers {
+            if !label(role, 32) || !super::module_name(provider) {
+                return Err(format!("Invalid provider of {role} for {id}."));
+            }
         }
         let title = id
             .replace('_', " ")
@@ -113,7 +116,7 @@ impl Catalog {
             title,
             group: info.group,
             description: info.description,
-            exclusive: info.exclusive,
+            providers: info.providers,
             media: info.media.map(|Media::Wog| Asset::Wog),
         })
     }

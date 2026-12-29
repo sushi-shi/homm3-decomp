@@ -2,8 +2,6 @@
 local C = require("../api/catalog")
 local Commander = require("../api/commander")
 local E = require("../api/events")
-local G = require("../api/game")
-local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
 
 -- Fill an existing stack before opening a new slot. Keep the projected army
@@ -67,7 +65,6 @@ end
 
 local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
     if e.stage ~= "route" and e.stage ~= "recruit" and e.stage ~= "reserve" then return end
-    if (Roster.commanders() or Roster.henchmen()) ~= G.feature() then return end
     if e.stage == "route" then
         Commander.prepare(e, r)
     elseif e.stage == "recruit" and e.defendingPlayer < 0 and e.defender < 0 and e.bribe > 0 then
@@ -78,7 +75,7 @@ local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
 end
 
 local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
-    if e.stage ~= "commander" or Roster.commanders() ~= G.feature() then return end
+    if e.stage ~= "commander" then return end
     Commander.deploy(e, r)
     if e.commanderHex == 0 and r.commanderHex == 0 then return end
     if e.support ~= "none" or (e.surrounded and e.limit > 0) then return end
@@ -95,12 +92,12 @@ end
 -- The host first merges extra machines with a stack already on the field.
 -- These restrictions apply only when the officer needs a fresh position.
 local function support(e: E.MachineStack, r: E.MachineStackResult)
-    if e.phase ~= "profile" or e.origin ~= "support" or Roster.commanders() ~= G.feature() then return end
+    if e.phase ~= "profile" or e.origin ~= "support" then return end
     if e.bank or (e.machine == "ballista" and e.side == 1 and e.fortified) then r.count = 0 end
 end
 
 local function settle(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage ~= "settle" or e.npc.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
+    if e.stage ~= "settle" or e.npc.status ~= "alive" then return end
     if not e.survived then
         r.commander = if Traits.wearing(e.npc, C.item.helmOfImmortality) then "protect" else "fall"
         return

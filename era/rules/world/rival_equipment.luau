@@ -4,7 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 
 local item, skill = C.item, C.skill
-local fly, dimensionDoor, townPortal = 6, 8, 9
+local fly, dimensionDoor, townPortal = C.spell.fly, C.spell.dimensionDoor, C.spell.townPortal
 
 local function worn(e: E.AIItem, id: number): boolean
     for i = 0, #e.worn - 1 do
@@ -60,7 +60,7 @@ local function appraise(e: E.AIItem, r: E.AIItemResult): number
     elseif id == item.orbOfVulnerability then
         return if worn(e, item.armorOfTheDamned) and worn(e, item.orbOfInhibition) then price else 0
     elseif id == item.orbOfDrivingRain then
-        return if e.hero == 11 then price else 2000
+        return if e.hero == C.hero.adelaide then price else 2000
     elseif id == item.orbOfTempestuousFire then
         if e.armageddon then return price * 5 end
         return if G.enabled("remagic") then price else 2000

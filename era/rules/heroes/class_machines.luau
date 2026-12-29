@@ -44,9 +44,9 @@ local function output(h: E.Adventurer, plan: E.Engineering): {shots: number, eff
         rate += 15
         shots += 1
     end
-    if A.oneOf(h.hero, {6, 97, 54}) then shots += 1 + math.min(5, h.level // 20) end
+    if A.oneOf(h.hero, {C.hero.christian, C.hero.gurnisson, C.hero.pyre}) then shots += 1 + math.min(5, h.level // 20) end
     rate -= 5 * shots
-    if h.hero == 81 then
+    if h.hero == C.hero.arlach then
         -- The cost of the bonus shots can lower the final shot count.
         rate += 14 + h.level
         rate -= 5 * bonusShots(rate)

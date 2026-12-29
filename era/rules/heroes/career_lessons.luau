@@ -233,7 +233,7 @@ local function prepareCareer(e: E.HeroLevel, r: E.HeroLevelResult)
     -- Leave both draws with the game until a class rule replaces one.
     r.options[0] = -2
     r.options[1] = -2
-    if e.hero == 25 and e.level == 50 and e.room[2] >= 2 then
+    if e.hero == C.hero.uland and e.level == 50 and e.room[2] >= 2 then
         r.gains[2] = 2
         r.notice = T.advanced_classes.training.uland({level = e.level, power = r.gains[2]})
     end

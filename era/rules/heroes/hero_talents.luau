@@ -84,8 +84,7 @@ local function gainsHealth(id: number): boolean
 end
 
 local function commandersActive(): boolean
-    return G.enabled("commanders") or G.enabled("hire_commanders") or G.enabled("commander_class")
-        or G.enabled("enhanced_commanders") or G.enabled("officers")
+    return G.provider("commanders") ~= nil
 end
 
 local shoot, stare, fly = 2 ^ 4, 2 ^ 12, 2 ^ 14

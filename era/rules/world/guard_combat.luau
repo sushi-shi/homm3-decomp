@@ -7,7 +7,6 @@ local U = C.creature
 local Guard = require("./guard_helpers")
 local Draw = require("./world_draws")
 local Combat = require("../heroes/commander_combat")
-local Roster = require("../heroes/companion_roster")
 local Traits = require("../heroes/commander_traits")
 
 local rankFeatures = {"neutral_training", "veteran_guards", "guard_talents"}
@@ -81,7 +80,7 @@ local function captain(e: E.GuardForce, r: E.GuardForceResult)
 end
 
 local function command(e: E.CommanderAction, r: E.CommanderActionResult)
-    if not Roster.commanders() and Draw.owns(forceFeatures) then Combat.react(e, r) end
+    if not G.provider("commanders") and Draw.owns(forceFeatures) then Combat.react(e, r) end
 end
 
 local airShield = {

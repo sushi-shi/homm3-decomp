@@ -171,7 +171,7 @@ local function deployment(e: E.BattleStage, r: E.BattleStageResult, side: number
     local skill = A.rankValue(19, rank)
     local speed = Magic.skillAt(rank, 0, 1, 1, 2, 2)
     local damage = if rank == 5 then 1 else 0
-    if rank > 0 and (h.hero == 118 or h.hero == 131) then
+    if rank > 0 and (h.hero == C.hero.gerwulf or h.hero == C.hero.lacus) then
         skill += h.level // 7
         if h.level >= 10 then damage += 1 end
         if h.level >= 20 then speed += 1 end

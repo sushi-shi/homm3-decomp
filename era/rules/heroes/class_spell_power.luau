@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local A = require("./class_traits")
@@ -84,7 +85,7 @@ local function spiritHealth(h: E.Adventurer, id: number, strength: number, upgra
     local base = G.measure("health", 20 * strength, {rank = rank, low = 1, high = 10000000})
     local health = A.percent(base, factors[id - 65])
     if h.worn[Magic.orb(mask)] then health = A.percent(health, 125) end
-    if h.hero == 88 or h.hero == 129 then health = A.percent(health, 122 + 3 * h.level) end
+    if h.hero == C.hero.alamar or h.hero == C.hero.thunar then health = A.percent(health, 122 + 3 * h.level) end
     health = A.percent(health, 100 + 4 * upgrade)
     if h.worn[143] then health = A.amount(health + 1000) end
     return math.max(1, health)

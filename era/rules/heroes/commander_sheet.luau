@@ -4,7 +4,6 @@ local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
 local Combat = require("./commander_combat")
 
@@ -135,7 +134,6 @@ local function describe(e: E.CommanderStats, r: E.CommanderStatsResult)
 end
 
 local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
-    if Roster.commanders() ~= G.feature() then return end
     local c = e.npc
     local role = Traits.roles[c.faction + 1]
     local classes = (G.provider("careers") ~= nil)
@@ -175,11 +173,7 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
 end
 
 local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if Roster.commanders() == G.feature() then Commander.button(e, r, T.commanders.sheetHint()) end
+    Commander.button(e, r, T.commanders.sheetHint())
 end
 
-local function open(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if Roster.commanders() == G.feature() then Commander.open(e, r) end
-end
-
-return table.freeze({ stats = stats, button = button, open = open })
+return table.freeze({ stats = stats, button = button, open = Commander.open })

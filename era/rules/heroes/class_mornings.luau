@@ -31,7 +31,7 @@ local function gather(e: E.TurnActor, r: E.TurnActorResult)
 end
 
 local function companion(e: E.TurnActor, r: E.TurnActorResult)
-    if e.leader.hero == 130 and e.leader.level >= 5 then
+    if e.leader.hero == C.hero.ignissa and e.leader.level >= 5 then
         Turn.join(e, r, C.creature.firebird, 1)
     end
 end
@@ -77,9 +77,9 @@ local followerExtra = {13, 10, 8, 6, 4, 2}
 
 local function estates(e: E.TurnActor, r: E.TurnActorResult)
     local h = e.leader
-    if not A.oneOf(h.hero, {15, 18, 47, 52, 79, 94, 143}) then return end
+    if not A.oneOf(h.hero, {C.hero.caitlin, C.hero.jenova, C.hero.aine, C.hero.octavia, C.hero.nagash, C.hero.sephinroth, C.hero.grindan}) then return end
     r.action = "supply"
-    r.goods[G.roll(R.wood, R.gems)] = if h.hero == 94 then h.level // 10 + 1 else 1
+    r.goods[G.roll(R.wood, R.gems)] = if h.hero == C.hero.sephinroth then h.level // 10 + 1 else 1
 end
 
 local function statue(e: E.TurnActor, r: E.TurnActorResult)

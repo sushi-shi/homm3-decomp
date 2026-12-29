@@ -18,7 +18,6 @@ local function preference(e: E.HenchRules, index: number, fallback: number): num
 end
 
 local function rules(e: E.HenchRules, r: E.HenchRulesResult)
-    if Roster.henchmen() ~= G.feature() then return end
     local s = r.settings
     s.enhanced = G.enabled("enhanced_henchmen") or G.enabled("henchman_settings")
     s.minimum = 0
@@ -107,7 +106,6 @@ local function settings(e: E.HenchTexts, menu: E.HenchMenu)
 end
 
 local function texts(e: E.HenchTexts, r: E.HenchTextsResult)
-    if Roster.henchmen() ~= G.feature() then return end
     settings(e, r.menu)
     if e.configuring then return end
     local text = T.henchmen
@@ -172,7 +170,6 @@ local function appoint(e: E.HenchSelect, r: E.HenchSelectResult)
 end
 
 local function enroll(e: E.HenchSelect, r: E.HenchSelectResult)
-    if Roster.henchmen() ~= G.feature() then return end
     local n = r.npc
     local s = e.settings
     if e.slot == -2 then

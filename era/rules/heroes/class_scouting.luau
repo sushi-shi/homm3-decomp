@@ -21,9 +21,9 @@ local function wanderer(pool: E.WanderingPool): number
 end
 
 local function strays(e: E.ScoutStep): number
-    if e.hero == 48 and G.roll(1, 3) < 3 then
+    if e.hero == C.hero.fiona and G.roll(1, 3) < 3 then
         return G.roll(46, 47)
-    elseif e.hero == 109 and G.roll(1, 3) < 3 then
+    elseif e.hero == C.hero.gundula and G.roll(1, 3) < 3 then
         return G.roll(84, 97)
     elseif not e.human or G.roll(1, 3) == 1 then
         local pool: {boolean} = {}

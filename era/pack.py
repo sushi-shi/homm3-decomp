@@ -18,7 +18,7 @@ FILE = re.compile(r"[a-z][a-z_0-9]{0,63}")
 MAX_SOURCE = 1024 * 1024
 PRESETS = ("Era", "WoG", "AdvancedClasses")
 # These are ordinary source modules bundled once, even with multiple add-ons.
-LIBRARIES = ("numbers", "state", "turn", "visit")
+LIBRARIES = ("career", "commander", "numbers", "state", "turn", "visit")
 
 
 def require(ok, message):
@@ -205,7 +205,7 @@ def collect(roots, *, development=False, packages=None):
         require(not editor or development, "use --development to include editor tools")
         local_features = []
         sources, owners = {}, {}
-        shared = []
+        shared = {}
         areas = []
         for area in sorted(root.iterdir()):
             if area.name == "api" or area.name.startswith("."):
@@ -234,19 +234,20 @@ def collect(roots, *, development=False, packages=None):
                 if "events" in content:
                     content["events"] = subscriptions(key, content["events"])
                 if "shared" in content:
-                    require(content.pop("shared") is True and "events" in content and len(key) <= 56
-                            and content.keys() <= {"description", "messages", "events"},
-                            f"{key} shared listeners need an event table")
-                    shared.append(key)
+                    members = content.pop("shared")
+                    require((members is True or (type(members) is list and members and
+                            all(type(item) is str for item in members) and len(members) == len(set(members))))
+                            and "events" in content and len(key) <= 56
+                            and content.keys() <= {"description", "messages", "events", "attributes",
+                                                   "bindings", "definitions", "exclusive"},
+                            f"{key} shared listeners need an event table and a list of owning features or true")
+                    shared[key] = members
                 else:
                     local_features.append(key)
                 if "definitions" in content:
                     require(type(content["definitions"]) is dict and content["definitions"], f"{key} empty definitions")
                 if "bindings" in content:
                     require(type(content["bindings"]) is list and content["bindings"], f"{key} empty bindings")
-                require(content.get("bindings") or content.get("definitions") or content.get("events")
-                        or content.get("tool") or "setting" in content or "attributes" in content,
-                        f"{key} feature fields")
                 content.setdefault("bindings", [])
                 for name, battle in content.pop("encounters", {}).items():
                     require(ID.fullmatch(name) and name not in encounters, f"{key} duplicate or invalid encounter {name}")
@@ -255,9 +256,31 @@ def collect(roots, *, development=False, packages=None):
                 messages.compile_feature(key, content)
                 modules[key] = content
                 owners[key] = path.parent.name
-        for key in shared:
-            require(local_features, f"{key} has no features to accompany")
-            modules[key]["with"] = sorted(local_features)
+        # One group can serve several selectable options. It owns the state,
+        # attribute bindings and role once, regardless of how many are on.
+        switches = set()
+        for key, members in shared.items():
+            active = local_features if members is True else members
+            require(active and set(active) <= set(local_features),
+                    f"{key} must accompany features from its own content root")
+            if members is not True:
+                switches.update(active)
+            modules[key]["with"] = sorted(active)
+        for key in local_features:
+            content = modules[key]
+            require(key in switches or content["bindings"] or content.get("definitions") or content.get("events")
+                    or content.get("tool") or "setting" in content or "attributes" in content,
+                    f"{key} needs a rule or shared implementation")
+        for key in owners:
+            content = modules[key]
+            if "exclusive" not in content:
+                continue
+            role = content["exclusive"]
+            require(type(role) is str and ID.fullmatch(role), f"{key} invalid exclusive role")
+            for owner in content.get("with", [key]):
+                provides = modules[owner].setdefault("providers", {})
+                require(role not in provides, f"{owner} selects two providers for {role}")
+                provides[role] = key
         require(owners or not sources, f"no feature declarations for scripts in {root}")
         if owners:
             features = {key: modules[key] for key in owners}
@@ -277,8 +300,11 @@ def presets(base, modules):
         for profile, enabled in result.items():
             require(type(enabled) is list and enabled and len(enabled) == len(set(enabled)) and
                     set(enabled) <= modules.keys(), f"unknown or duplicate rule in {profile}")
-            roles = [modules[k]["exclusive"] for k in enabled if "exclusive" in modules[k]]
-            require(len(roles) == len(set(roles)), f"exclusive providers in {profile}")
+            roles = {}
+            for key in enabled:
+                for role, provider in modules[key].get("providers", {}).items():
+                    require(roles.setdefault(role, provider) == provider,
+                            f"conflicting {role} providers in {profile}")
     return result
 
 
@@ -291,10 +317,12 @@ def metadata(name, mod, profiles):
     require("media" not in mod or mod["media"] == "wog", f"{name} media")
     info = {"description": text, "group": group,
             "presets": sorted(p for p, ids in profiles.items() if name in ids)}
-    for label in ("media", "exclusive"):
+    for label in ("media", "providers"):
         if label in mod:
             info[label] = mod[label]
-    return "--@feature " + json.dumps(info, separators=(",", ":"), sort_keys=True)
+    header = json.dumps(info, separators=(",", ":"), sort_keys=True)
+    require(len(header) <= 2048, f"{name} feature metadata exceeds two KiB")
+    return "--@feature " + header
 
 
 def profile_text(names):
@@ -317,7 +345,7 @@ def bundle(programs, modules, encounters, profiles):
     for name, src in programs.items():
         append("lib", name, src)
     for name, mod in modules.items():
-        linked = {k: v for k, v in mod.items() if k not in ("description", "media", "group") and v != []}
+        linked = {k: v for k, v in mod.items() if k not in ("description", "media", "group", "providers") and v != []}
         if "with" in linked:
             append("lib", "_shared_" + name, ("--!strict\nreturn " + literal(linked) + "\n").encode())
             continue

@@ -83,7 +83,7 @@ local function quote(e: E.GuildQuote, r: E.GuildQuoteResult)
         quoteShelf(e.shelf, r.terms)
     elseif e.view == "book" and not e.hasBook and e.hero >= 0 then
         -- Birth of a Barbarian assigns Yog to Solmyr's hero slot.
-        if e.campaignId == 14 and e.hero == 45 then
+        if e.campaignId == 14 and e.hero == C.hero.solmyr then
             r.sale = "reject"
             return
         end

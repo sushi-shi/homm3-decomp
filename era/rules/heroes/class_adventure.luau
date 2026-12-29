@@ -6,36 +6,31 @@ local C = require("../api/catalog")
 local A = require("./class_traits")
 local State = require("../api/state")
 
-local sites = {
-    arena = 4, artifact = 5, pandora = 6, campfire = 12, bank = 16, tower = 23, event = 26,
-    garden = 32, library = 41, magicSchool = 47, camp = 51, mine = 53, monster = 54,
-    obelisk = 57, axis = 61, pile = 79, scholar = 81, seer = 83, town = 98,
-    chest = 101, university = 104, warSchool = 107, witch = 113,
-}
+local sites = C.object
 
 local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
     if not e.classes then return end
     if e.visit.human and e.visit.object == sites.obelisk then r.task = "clue" end
-    if e.visit.object == sites.chest and e.visit.subtype == 7 then r.task = "opal" end
+    if e.visit.object == sites.treasureChest and e.visit.subtype == 7 then r.task = "opal" end
 end
 
-local reviewSites = {sites.pandora, sites.event, sites.scholar, sites.seer, sites.university, sites.witch}
+local reviewSites = {sites.pandorasBox, sites.event, sites.scholar, sites.seerHut, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
 local lessons: {[number]: {number}} = {
     [sites.arena] = {0, 1},
-    [sites.warSchool] = {0, 1},
-    [sites.magicSchool] = {2, 3},
-    [sites.tower] = {1, 1},
-    [sites.garden] = {3, 3},
-    [sites.camp] = {0, 0},
-    [sites.axis] = {2, 2},
+    [sites.schoolOfWar] = {0, 1},
+    [sites.schoolOfMagic] = {2, 3},
+    [sites.marlettoTower] = {1, 1},
+    [sites.gardenOfRevelation] = {3, 3},
+    [sites.mercenaryCamp] = {0, 0},
+    [sites.schoolOfPower] = {2, 2},
     [sites.library] = {0, 3},
 }
 
 local function visited(e: E.AdventureEnd, r: E.AdventureEndResult)
     if not e.classes or not e.arrived then return end
     local site = e.visit.object
-    if e.market or (e.visit.human and (A.oneOf(site, reviewSites) or (site == sites.town and e.town == 8))) then
+    if e.market or (e.visit.human and (A.oneOf(site, reviewSites) or (site == sites.town and e.town == C.faction.conflux))) then
         r.task = "review"
     end
     if e.learning == 0 or e.progress.flags == e.progress.previousFlags then return end
@@ -53,7 +48,7 @@ local function vestments(h: E.Adventurer): boolean
     return A.count(A.sets.Diplomats, h.worn) == 3
 end
 
-local plunderSites = {sites.artifact, sites.campfire, sites.bank, sites.mine, sites.pile}
+local plunderSites = {sites.artifact, sites.campfire, sites.creatureBank, sites.mine, sites.resource}
 
 local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
     if not e.classes then return end
@@ -67,7 +62,7 @@ local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
     end
     local site = e.visit.object
     if h.career.level >= 4 and (h.career.path == A.Explorer or h.career.path == A.Hunter)
-        and ((site == sites.monster and h.career.level == 5) or (site == sites.chest and e.visit.subtype == 0)
+        and ((site == sites.monster and h.career.level == 5) or (site == sites.treasureChest and e.visit.subtype == 0)
             or A.oneOf(site, plunderSites))
     then
         if A.chance(50) then

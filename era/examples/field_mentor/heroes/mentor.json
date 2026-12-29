@@ -2,6 +2,7 @@
   "field_mentor": {
     "description": "Every hero travels with a Mentor who returns after each battle. Train Attack or Defense and choose Double Strike or No Retaliation at level six.",
     "media": "wog",
+    "exclusive": "commanders",
     "events": {
       "CommanderRules": "mentor.rules",
       "CommanderProgress": "mentor.progress",

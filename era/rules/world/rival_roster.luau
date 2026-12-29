@@ -6,8 +6,8 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 
 local skill, unit = C.skill, C.creature
-local secondary, creature, resource, magic, universal, speed, other = 0, 1, 2, 3, 4, 5, 8
-local chainLightning, meteorShower, stoneSkin, haste = 19, 23, 46, 53
+local kindId = C.specialty
+local spell = C.spell
 
 local function computer(e: E.Turn): boolean
     return e.player >= 0 and e.wallet.player == e.player
@@ -31,7 +31,7 @@ local function firstEnabled(features: {string}): boolean
 end
 
 local function specialty(kind: number, subject: number): number
-    if kind == secondary then
+    if kind == kindId.skill then
         if subject == skill.navigation or subject == skill.mysticism or subject == skill.eagleEye
             or subject == skill.estates or subject == skill.artillery or subject == skill.intelligence then
             return 30
@@ -39,24 +39,24 @@ local function specialty(kind: number, subject: number): number
             or subject == skill.resistance or subject == skill.necromancy then
             return 120
         end
-    elseif kind == creature or kind == universal then
+    elseif kind == kindId.creature or kind == kindId.universal then
         if subject == unit.ballista or subject == unit.troglodyte or subject == unit.imp
             or subject == unit.gnoll or subject == unit.dwarf or subject == unit.walkingDead
             or subject == unit.goblin then
-            return if kind == creature then 35 else 65
+            return if kind == kindId.creature then 35 else 65
         elseif subject == unit.demon or subject == unit.skeleton then
-            return if kind == creature then 120 else 150
+            return if kind == kindId.creature then 120 else 150
         end
-        if kind == universal and G.enabled("specialization") then return 115 end
-    elseif kind == resource then
+        if kind == kindId.universal and G.enabled("specialization") then return 115 end
+    elseif kind == kindId.resource then
         return 25
-    elseif kind == magic then
-        if not G.enabled("remagic") and (subject == chainLightning or subject == haste
-            or subject == meteorShower or subject == stoneSkin) then return 35 end
+    elseif kind == kindId.spell then
+        if not G.enabled("remagic") and (subject == spell.chainLightning or subject == spell.haste
+            or subject == spell.meteorShower or subject == spell.stoneSkin) then return 35 end
         return 65
-    elseif kind == speed and subject == 2 then
+    elseif kind == kindId.speed and subject == 2 then
         return 150
-    elseif kind == other and subject == 1 then
+    elseif kind == kindId.wog and subject == 1 then
         return 35
     end
     return 100

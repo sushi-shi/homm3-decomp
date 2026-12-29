@@ -3,7 +3,6 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Roster = require("./companion_roster")
 
 local m = C.creature
 local maxValue = 2147483647
@@ -65,10 +64,10 @@ end
 
 local function stats(e: E.HenchStats, r: E.HenchStatsResult)
     local n, s = e.npc, e.settings
-    if n.unit < 0 or Roster.henchmen() ~= G.feature() then return end
+    if n.unit < 0 then return end
     local fight = if e.fight >= 13 then e.fight elseif e.ai >= 13 then e.ai else 650
     local strength = if s.scaled then math.floor(single(single(fight) ^ single(0.6))) else fight
-    local rate = G.measure("limit", strength, { low = 3 })
+    local rate = G.measure("limit", strength, { low = 3, rank = if s.enhanced then 1 else 0 })
     local xp = math.clamp(n.experience + math.max(0, e.level - 1) * s.level
         + math.max(0, e.day - 1) * s.daily, 0, maxValue)
     r.level = xp // rate + 1
@@ -108,7 +107,7 @@ end
 
 local function reward(e: E.HenchReward, r: E.HenchRewardResult)
     local s, n = e.settings, r.npc
-    if n.unit < 0 or Roster.henchmen() ~= G.feature() then return end
+    if n.unit < 0 then return end
     if not e.alive then
         n.status = "dead"
         if s.ranks then n.stackXP = 0 end

@@ -1,4 +1,53 @@
 {
+  "wog_commanders": {
+    "description": "WoG Commander training, equipment and deployment.",
+    "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers"],
+    "exclusive": "commanders",
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "CommanderAction": "commander_combat.action",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattleDeploy": "companion_battles.deploy",
+      "MachineStack": "companion_battles.support",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
+    "bindings": [
+      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
+      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
+    ]
+  },
+  "wog_henchmen": {
+    "description": "WoG Henchman selection, growth and revival.",
+    "shared": ["henchmen", "enhanced_henchmen", "henchman_settings"],
+    "exclusive": "henchmen",
+    "events": {
+      "HenchRules": "henchman_recruitment.rules",
+      "HenchTexts": "henchman_recruitment.texts",
+      "HenchSelect": "henchman_recruitment.enroll",
+      "HenchStats": "henchman_growth.stats",
+      "HenchReward": "henchman_growth.reward"
+    },
+    "attributes": ["cost", "health", "limit", "reward"],
+    "bindings": [
+      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
+      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true, "scale": true}}]},
+      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "companion_battles": {
+    "description": "Field companions in tactical battles.",
+    "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers", "henchmen", "enhanced_henchmen", "henchman_settings"],
+    "events": {"BattlePrepare": "companion_battles.prepare"}
+  },
   "commanders": {
     "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",
     "messages": {
@@ -13,53 +62,11 @@
       "stoneExhausted": "This Commander can no longer benefit from this Power Stone.",
       "stoneGain": "Your Commander gains {points:int} {stat}."
     },
-    "media": "wog",
-    "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
-      "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
-      "BattlePrepare": "companion_battles.prepare",
-      "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
-    },
-    "attributes": ["cost", "reward", "health", "power"],
-    "bindings": [
-      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
-    ]
+    "media": "wog"
   },
   "hire_commanders": {
     "description": "Start without a Commander. Recruit one for 1,000 gold at a town you own. A fallen Commander keeps their class, skills, equipment and battle credits.",
-    "media": "wog",
-    "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
-      "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
-      "BattlePrepare": "companion_battles.prepare",
-      "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
-    },
-    "attributes": ["cost", "reward", "health", "power"],
-    "bindings": [
-      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
-    ]
+    "media": "wog"
   },
   "commander_class": {
     "description": "Hire Commanders in town for 1,000 gold and choose any of the nine classes. Cancel the offer to keep your gold. Revival always restores the same veteran.",
@@ -68,28 +75,7 @@
       "automatic": "Use the hero's native class",
       "cancel": "Cancel recruitment"
     },
-    "media": "wog",
-    "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
-      "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
-      "BattlePrepare": "companion_battles.prepare",
-      "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
-    },
-    "attributes": ["cost", "reward", "health", "power"],
-    "bindings": [
-      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
-    ]
+    "media": "wog"
   },
   "six_commander_skills": {
     "description": "Allow your Commanders to learn all six basic skills. Combine with any Commander profile.",
@@ -106,52 +92,11 @@
       "stoneLesson": "{commander} learns {lesson}.",
       "stoneLessonUnnamed": "Your Commander learns {lesson}."
     },
-    "media": "wog",
-    "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
-      "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
-      "BattlePrepare": "companion_battles.prepare",
-      "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
-    },
-    "attributes": ["cost", "reward", "health", "power"],
-    "bindings": [
-      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
-    ]
+    "media": "wog"
   },
   "officers": {
     "media": "wog",
-    "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
-      "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
-      "BattlePrepare": "companion_battles.prepare",
-      "BattleDeploy": "companion_battles.deploy",
-      "MachineStack": "companion_battles.support",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
-    },
-    "attributes": ["cost", "reward", "health", "power"],
-    "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
     "bindings": [
-      {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
-      {"rule": "companions_rates.damage", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"name": "paladin_bonus", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]},
       {
         "rule": "progression.officer",
         "owner": "companion",
@@ -240,21 +185,7 @@
       "fallen": "{{Fallen}}",
       "replace": "Choose a new Henchman?"
     },
-    "media": "wog",
-    "events": {
-      "HenchRules": "henchman_recruitment.rules",
-      "HenchTexts": "henchman_recruitment.texts",
-      "HenchSelect": "henchman_recruitment.enroll",
-      "HenchStats": "henchman_growth.stats",
-      "HenchReward": "henchman_growth.reward",
-      "BattlePrepare": "companion_battles.prepare"
-    },
-    "attributes": ["cost", "health", "limit"],
-    "bindings": [
-      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
-      {"name": "threshold", "term": {"op": "scale", "n": 800}, "at": [{"on": "attribute", "stat": "limit"}]}
-    ]
+    "media": "wog"
   },
   "enhanced_henchmen": {
     "description": "Henchmen grow with victories, keep experience on replacement and gain spell bonuses. With troop ranks enabled, right-click the hero crest to equip or adjust a Warlord's Banner.",
@@ -277,22 +208,7 @@
       "retaliation": "Two extra retaliations",
       "returnBanner": "Return banner to the hero"
     },
-    "media": "wog",
-    "events": {
-      "HenchRules": "henchman_recruitment.rules",
-      "HenchTexts": "henchman_recruitment.texts",
-      "HenchSelect": "henchman_recruitment.enroll",
-      "HenchStats": "henchman_growth.stats",
-      "HenchReward": "henchman_growth.reward",
-      "BattlePrepare": "companion_battles.prepare"
-    },
-    "attributes": ["cost", "health", "limit", "reward"],
-    "bindings": [
-      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
-      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
-      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
-    ]
+    "media": "wog"
   },
   "henchman_settings": {
     "description": "Configure enhanced Henchmen for this map. Set growth, AI rewards, ranks, banners and revival. Ctrl-right-click your hero's crest to review the settings.",
@@ -316,21 +232,6 @@
       "needRanks": "Enable troop experience to use stack ranks and banners.",
       "enter": "Enter a value from 0 to {limit:int}."
     },
-    "media": "wog",
-    "events": {
-      "HenchRules": "henchman_recruitment.rules",
-      "HenchTexts": "henchman_recruitment.texts",
-      "HenchSelect": "henchman_recruitment.enroll",
-      "HenchStats": "henchman_growth.stats",
-      "HenchReward": "henchman_growth.reward",
-      "BattlePrepare": "companion_battles.prepare"
-    },
-    "attributes": ["cost", "health", "limit", "reward"],
-    "bindings": [
-      {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
-      {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
-      {"rule": "companions_rates.threshold", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
-      {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
-    ]
+    "media": "wog"
   }
 }

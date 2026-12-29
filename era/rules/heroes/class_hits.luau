@@ -228,7 +228,7 @@ local function impact(e: E.Hit, r: E.HitResult)
         r.drain = percent(r.damage, rate)
     end
     if e.kind == "around" and chief and not e.aimed then
-        local rate = if holder.present and holder.leader.hero == 105 then 2 * holder.leader.level + 73 else 50
+        local rate = if holder.present and holder.leader.hero == C.hero.vey then 2 * holder.leader.level + 73 else 50
         local scaled = percent(r.damage, rate)
         if scaled > 0 then r.damage = scaled end
     end
@@ -256,7 +256,7 @@ local function finishHit(e: E.Hit, r: E.HitResult)
     r.blocked = e.blocked
     if not ordinary(e) then return end
     if fought and target and e.block then
-        local bonus = if y.present and y.leader.hero == 36 then y.leader.level // 2 else 0
+        local bonus = if y.present and y.leader.hero == C.hero.torosar then y.leader.level // 2 else 0
         if A.chance(30 + bonus) then
             r.damage = percent(r.damage, math.max(5, 50 - bonus))
             tell(r.sounds, "CRUSDFND.wav")
