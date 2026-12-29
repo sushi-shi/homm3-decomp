@@ -814,12 +814,14 @@ event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Rang
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                        role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
-# "beside" is a stack that was not aimed at. "base" is the damage before
+# "magic" tells a spell from a blow and "beside" is a stack that was not
+# aimed at. "base" is the damage before
 # resistances and "amount" what other rules have made of it. The game also
 # asks for the forecast that a player sees and for the computer's plans.
 # Then "estimate" is set and a rule can neither change anything nor draw.
 event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, hero=Ref("Hero"),
-                       spell=Range(-1,80), ranged=bool, beside=bool, base=stock, estimate=bool),
+                       spell=Range(-1,80), magic=bool, ranged=bool, beside=bool, base=stock,
+                       estimate=bool),
       dict(amount=stock), preview="estimate")
 # Creatures of a stack have died. The stack has fallen when none is left.
 # "source" is the stack whose blow it was.

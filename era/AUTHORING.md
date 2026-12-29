@@ -505,10 +505,15 @@ end
 | `Ordering`, `Ordered` | Before and after an order. `r.cancel` takes it back |
 | `Attacking`, `Attacked` | Before and after one blow or volley. `r.silence` prevents the answer |
 | `Damaging` | What a blow, shot or spell does to one stack. Change `r.amount` |
+| `StackNumber` | The game works out how often a stack answers or the defense that meets a blow. Change `r.value` |
+| `Proposing`, `Performing` | A special order for the acting stack, see [Combat.order](rules/api/combat.luau) |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |
 
+* The computer weighs thousands of blows in a turn. Let `when` pick out the
+  calls a rule wants, such as `{"magic": true}` for spells or
+  `{"number": "defense", "ranged": true}` for `StackNumber`.
 * The game also asks `Damaging` for the forecast a player sees and for
   the computer's plans. Then `e.estimate` is set: the rule may change
   `r.amount`, but a command or a random draw ends it with an error.

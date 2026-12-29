@@ -312,6 +312,7 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
     e.target = estimate ? original(&target) : stackHandle(&target);
     e.hero = World::heroHandle(caster);
     e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : -1;
+    e.magic = e.spell >= 0;
     e.ranged = ranged;
     // The blast of a shot, a breath or a cloud reaches others than its target.
     e.beside = blow && blow->source == source && blow->target != &target;

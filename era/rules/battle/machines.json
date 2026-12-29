@@ -79,8 +79,8 @@
       "MachineNumber": "machine_profiles.recovery",
       "StockOrder": "equipment_orders.improve",
       "MachineNote": "machine_profiles.note",
-      "Attacked": "machine_combat.ignite",
-      "Ordered": "machine_combat.slow"
+      "Attacked": {"rule": "machine_combat.ignite", "when": {"ranged": true}},
+      "Ordered": {"rule": "machine_combat.slow", "when": {"order": "shoot"}}
     },
     "attributes": ["power", "health"],
     "bindings": [
@@ -101,7 +101,7 @@
     "events": {
       "Creature": "machine_profiles.weapons",
       "Description": "machine_profiles.fieldHint",
-      "Damaging": "machine_combat.critical"
+      "Damaging": {"rule": "machine_combat.critical", "when": {"ranged": true, "estimate": false}}
     },
     "attributes": ["cost", "chance"],
     "bindings": [
