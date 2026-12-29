@@ -62,7 +62,7 @@ static bool standing(const army& stack)
     return stack.numTroops > 0 && !stack.Is(creatureDead);
 }
 
-static int heroOf(const hero* who)
+int heroHandle(const hero* who)
 {
     return who && findHero(who->id) == who ? int(who->id) : -1;
 }
@@ -172,7 +172,7 @@ int battleHero(combatManager& self, Call& c)
 {
     if (!validSide(c.args[0]))
         return fault(c, "a side is 0 for the attacker or 1 for the defender");
-    return number(c, heroOf(self.Heroes[c.args[0]]));
+    return number(c, heroHandle(self.Heroes[c.args[0]]));
 }
 
 int battlePlayer(combatManager& self, Call& c)
@@ -309,8 +309,8 @@ int stackCreature(army& self, Call& c) { return number(c, self.armyType); }
 int stackName(army& self, Call& c) { return words(c, self.GetName()); }
 int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
-int stackHero(army& self, Call& c) { return number(c, heroOf(self.get_controller())); }
-int stackOwner(army& self, Call& c) { return number(c, heroOf(self.get_owner())); }
+int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }
+int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner())); }
 int stackSlot(army& self, Call& c) { return number(c, Rules::permanent(self) ? int(self.origPos) + 1 : 0); }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }
@@ -586,6 +586,33 @@ int stackCast(army& self, Call& c)
     return Done;
 }
 
+// Part of a stack shoots, or is asked what it would do.
+static struct { int stack, count, percent; } s_volley;
+
+struct VolleyScope {
+    VolleyScope(int stack, int count, int percent)
+    {
+        s_volley.stack = stack;
+        s_volley.count = count;
+        s_volley.percent = percent;
+    }
+    ~VolleyScope() { s_volley.stack = 0; }
+};
+
+bool volley(const army& stack, int& count, int& percent)
+{
+    if (!s_volley.stack || stackHandle(&stack) != s_volley.stack)
+        return false;
+    count = s_volley.count;
+    percent = s_volley.percent;
+    return true;
+}
+
+static bool validPart(const army& self, int count, int percent)
+{
+    return count > 0 && count <= self.numTroops && percent > 0 && percent <= 10000;
+}
+
 static army* victim(army& self, Call& c)
 {
     army* target = findStack(c.args[0]);
@@ -615,6 +642,61 @@ int stackSplash(army& self, Call& c)
     self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, NULL, c.args[1]);
     gpCombatManager->PowEffect(eSpellEffectNone, 1);
     gpCombatManager->damage_message(self.GetName(), self.numTroops, damage, target, killed);
+    return Done;
+}
+
+int stackArmed(army& self, Call& c)
+{
+    return number(c, standing(self) && !self.cannot_attack() && !self.spellInfluence[eSpellBerserk] &&
+                     (self.armyType != eCreatureBallista || self.get_controller()) && self.can_shoot(NULL));
+}
+
+int stackForecast(army& self, Call& c)
+{
+    army* target = victim(self, c);
+    if (!validPart(self, c.args[1], c.args[2]))
+        return fault(c, "a forecast needs 1 to all creatures and 1 to 10000 percent");
+    if (!target || (self.armyType == eCreatureBallista && !self.get_controller()))
+        return number(c, 0);
+    const VolleyScope part(c.id, c.args[1], c.args[2]);
+    return number(c, max(0, self.adjust_damage(target, self.ComputeBaseDamage(true), c.args[3] != 0, true,
+                                               self.joustBonus, NULL)));
+}
+
+int stackVolley(army& self, Call& c)
+{
+    army* target = victim(self, c);
+    if (!validPart(self, c.args[1], c.args[2]))
+        return fault(c, "a volley needs 1 to all creatures and 1 to 10000 percent");
+    if (!target || (self.armyType == eCreatureBallista && !self.get_controller()) || !self.can_shoot(NULL))
+        return refuse(c, "the stack cannot shoot at it");
+    combatManager& b = *gpCombatManager;
+    const ECombatSide group = b.currArmyGroup, control = b.currControl;
+    const int index = b.currArmyIndex, action = b.giNextAction, extra = b.giNextActionExtra;
+    const int first = b.giNextActionGridIndex, second = b.giNextActionGridIndex2, aim = c.args[0];
+    const unsigned attempt = BattleStorage::serial();
+    b.currControl = self.get_controlling_side();
+    b.currArmyGroup = self.group;
+    b.currArmyIndex = self.index;
+    b.giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
+    b.giNextActionExtra = 0;
+    b.giNextActionGridIndex = target->gridIndex;
+    b.giNextActionGridIndex2 = combatManager::INVALID_HEX_INDEX;
+    self.targetCellIndex = target->gridIndex;
+    {
+        const VolleyScope part(c.id, c.args[1], c.args[2]);
+        self.openingShot(target);
+    }
+    if (BattleStorage::serial() != attempt)
+        return Done;
+    ordered(b, c.id, COMBAT_ACTION_ARMY_SHOOT_ATTACK, b.giNextActionGridIndex, aim);
+    b.currControl = control;
+    b.currArmyGroup = group;
+    b.currArmyIndex = index;
+    b.giNextAction = action;
+    b.giNextActionExtra = extra;
+    b.giNextActionGridIndex = first;
+    b.giNextActionGridIndex2 = second;
     return Done;
 }
 

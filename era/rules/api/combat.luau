@@ -17,10 +17,10 @@ end
 
 -- Force a tactical battle only when a participating army can use the order.
 local function tactical(units: {number}, computer: (() -> boolean)?)
-    return function(e: E.BattleSimulation, r: E.BattleSimulationResult)
+    return function(e: E.BattleWeighed, r: E.BattleWeighedResult)
         if r.tactical or (computer and not computer()) then return end
-        for _, id in ipairs(units) do
-            if e.troops[id] > 0 then
+        for i = 0, #e.units - 1 do
+            if table.find(units, e.units[i]) then
                 r.tactical = true
                 return
             end

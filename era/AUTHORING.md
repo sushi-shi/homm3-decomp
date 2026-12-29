@@ -142,7 +142,7 @@ alongside other features with `--add era/examples/long_reach`.
 ```json
 "events": {
   "Preferences": "long_reach.options",
-  "BattleSimulation": "long_reach.simulate",
+  "BattleWeighed": "long_reach.simulate",
   "Proposing": "long_reach.offer",
   "Performing": "long_reach.thrust",
   "Description": "long_reach.describe"
@@ -192,7 +192,7 @@ local reach = Combat.order({
 })
 ```
 
-`BattleSimulation` tells the strategic AI when this army needs a tactical
+`BattleWeighed` tells the strategic AI when this army needs a tactical
 battle. `Proposing` asks what the stack could do to the stack under the
 mouse, and for the computer what it could do to every stack. The highest
 value wins. `Performing` asks once more, carries the order out and spends

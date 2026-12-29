@@ -1,7 +1,7 @@
 {
   "death_stare": {
     "events": {
-      "BattleSimulation": "creature_orders.stareBattle",
+      "BattleWeighed": "creature_orders.stareBattle",
       "Proposing": "creature_orders.stareOffer",
       "Performing": "creature_orders.stare",
       "Description": "creature_orders.stareHint"
@@ -19,7 +19,7 @@
   },
   "devils_sacrifice": {
     "events": {
-      "BattleSimulation": "creature_orders.sacrificeBattle",
+      "BattleWeighed": "creature_orders.sacrificeBattle",
       "Creature": "creature_orders.devilCasts",
       "Proposing": "creature_orders.sacrificeOffer",
       "Performing": "creature_orders.sacrifice",
@@ -40,7 +40,7 @@
   "elemental_suppression": {
     "definitions": {"rules": {"eagleEye": false}},
     "events": {
-      "BattleSimulation": "army_lessons.tactical",
+      "BattleWeighed": "army_lessons.tactical",
       "BattleDeploy": {"rule": "army_lessons.suppress", "priority": 320},
       "Description": "army_lessons.suppressionHint"
     },
@@ -54,7 +54,7 @@
   },
   "interceptors": {
     "events": {
-      "BattleSimulation": "field_requirements.intercept",
+      "BattleWeighed": "field_requirements.intercept",
       "BattleAction": "army_lessons.intercept",
       "Description": "army_lessons.guardHint"
     },
@@ -84,7 +84,7 @@
   },
   "enhanced_monsters": {
     "events": {
-      "BattleSimulation": "field_requirements.monsters",
+      "BattleWeighed": "field_requirements.monsters",
       "FactionSetup": "monster_roster.enhance",
       "Creature": "monster_roster.stats",
       "MonsterPerk": "monster_instincts.perks",
@@ -166,7 +166,7 @@
   },
   "metamorphs": {
     "events": {
-      "BattleSimulation": "field_requirements.transform",
+      "BattleWeighed": "field_requirements.transform",
       "BattleSetup": "metamorph_forms.gather",
       "StackTurn": {"rule": "metamorph_forms.open", "priority": 1000},
       "Attacked": {"rule": "metamorph_forms.devour", "priority": -1000},
@@ -191,7 +191,7 @@
   },
   "piercing_shot": {
     "events": {
-      "BattleSimulation": "field_requirements.pierce",
+      "BattleWeighed": "field_requirements.pierce",
       "Creature": "creature_orders.crossbow",
       "StackNumber": "creature_orders.bolt",
       "Attacking": "creature_orders.sight",

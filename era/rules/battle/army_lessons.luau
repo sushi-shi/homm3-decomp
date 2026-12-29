@@ -8,7 +8,7 @@ local W = require("../api/world")
 local Combat = require("../api/combat")
 local c, skill, item = C.creature, C.skill, C.item
 
-local function insight(hero: E.DeployLeader | E.BattleSimulation): number
+local function insight(hero: E.DeployLeader): number
     local points = hero.skills[skill.eagleEye]
     if hero.specialty == skill.eagleEye then points += 1 end
     if hero.worn[item.birdOfPerception] then points += 1 end
@@ -17,8 +17,12 @@ local function insight(hero: E.DeployLeader | E.BattleSimulation): number
     return points
 end
 
-local function tactical(e: E.BattleSimulation, r: E.BattleSimulationResult)
-    if insight(e) > 0 then r.tactical = true end
+local function tactical(e: E.BattleWeighed, r: E.BattleWeighedResult)
+    local hero = e.hero
+    if not hero then return end
+    if hero:skill(skill.eagleEye) > 0 or (hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye)
+        or hero:wears(item.birdOfPerception) or hero:wears(item.stoicWatchman)
+        or hero:wears(item.emblemOfCognizance) then r.tactical = true end
 end
 
 local function suppress(e: E.BattleDeploy, r: E.BattleDeployResult)

@@ -21,6 +21,7 @@
 #include "era_rounds.h"
 #include "era_rule_combat.h"
 #include "era_rule_sites.h"
+#include "era_world_impl.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -203,40 +204,16 @@ bool attach(std::vector<Call>& calls, int index, const hero* h, const army* bear
 }
 
 // An encounter may use a garrison or a temporary formation instead of
-// the leader's own army. Ask each listener about the actual participants.
+// the leader's own army, so the rules get the actual participants.
 static bool needsBattle(const hero* h, const armyGroup* army)
 {
-    Listener who;
-    if (!firstListener(onBattleSimulation, who))
+    if (!handles(onBattleWeighed))
         return false;
-    BattleSimulation e = {0};
-    e.hero = e.specialty = -1;
-    int i;
-    if (h) {
-        e.hero = h->id;
-        if (unsigned(h->id) < kNumHeroes) {
-            const THeroSpecificAbility& ability = akHeroSpecificAbilities[h->id];
-            if (ability.m_type == eHeroAbilitySecondarySkill)
-                e.specialty = ability.m_subject;
-        }
-        for (i = 0; i < Skills; ++i)
-            e.skills[i] = h->SSLevel[i];
-        for (i = 0; i < Items; ++i)
-            e.worn[i] = h->IsWieldingArtifact(TArtifact(i));
-    }
-    e.army = army != NULL;
-    if (army)
-        for (i = 0; i < ArmySize; ++i) {
-            const int unit = army->armies[i];
-            if (unsigned(unit) < Creatures && army->numTroops[i] > 0)
-                e.troops[unit] += min(army->numTroops[i], INT_MAX - e.troops[unit]);
-        }
-    do {
-        BattleSimulationResult r = {0};
-        if (emitOne(who, e, r) && r.tactical)
-            return true;
-    } while (nextListener(who));
-    return false;
+    BattleWeighed e = {World::heroHandle(h)};
+    for (int i = 0; i < ArmySize; ++i)
+        e.units[i] = army && unsigned(army->armies[i]) < Creatures && army->numTroops[i] > 0 ? int(army->armies[i]) : -1;
+    BattleWeighedResult r = {0};
+    return emit(e, r) && r.tactical;
 }
 
 // Equipped machines are deployed outside the seven troop slots. The

@@ -667,6 +667,12 @@ command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or tak
 command("Stack", "cast", [("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
         "It casts a spell at a hex, outside its own turn. False if the target is missing, immune or resists.")
 command("Stack", "strike", [("target", Ref("Stack"))], "One more blow at a neighbor, without an answer.")
+get("Stack", "armed", BOOL, "It could shoot now: it has ammunition and its wits, and no enemy stands beside it.")
+query("Stack", "forecast", [("target", Ref("Stack")), ("count", INT), ("percent", INT), ("ranged", BOOL)], INT,
+      "The average damage of `count` of its creatures to another stack, at a percentage of their strength.")
+command("Stack", "volley", [("target", Ref("Stack")), ("count", INT), ("percent", INT)],
+        "A shot of `count` of its creatures at a percentage of their strength. It counts as an order, "
+        "costs no ammunition and is never lucky.")
 command("Stack", "splash", [("target", Ref("Stack")), ("base", INT), ("ranged", BOOL)],
         "Its blow or shot reaches one more stack. The base damage gains and loses like any other.")
 command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")

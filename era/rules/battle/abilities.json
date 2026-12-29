@@ -89,8 +89,11 @@
       "hint": "{{Ballista}}\n\nA hero with Artillery can fire one opening shot. It targets the most valuable projected casualties and deals damage multiplied by Artillery rank.",
       "skillHint": "The ballista can fire before the first turn."
     },
-    "events": {"Description": "machine_skills.artilleryHint", "GrantedOrder": "machine_skills.volley"},
-    "bindings": [{"rule": "field.ballista", "at": [{"on": "deploy", "creature": "ballista", "skill": "artillery", "worn": "ballista", "allow": {"act": ["shot"]}}]}]
+    "events": {
+      "Description": "machine_skills.artilleryHint",
+      "BattleStarted": "machine_skills.volley",
+      "BattleWeighed": "machine_skills.volleyBattle"
+    }
   },
   "demonic_rage": {
     "description": "After completing a melee order, a surviving Horned Demon group gains 3 Attack and loses 1 Defense for the rest of the battle. The trade stops at zero Defense.",

@@ -2472,8 +2472,8 @@ i32 army::ComputeBaseDamage(bool simulate_only) const
 {
     // Retail bug: Forgetfulness should only make half the stack forget how to
     // shoot. It also halves the damage when the stack fights hand to hand.
-    const i32 opening = Era::Rules::openingRank(*this);
-    const i32 adjusted_numTroops = opening ? 1 :
+    int part, percent = 100;
+    const i32 adjusted_numTroops = Era::World::volley(*this, part, percent) ? part :
         spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy)
             ? max(numTroops / 2, 1)
             : numTroops;
@@ -2510,9 +2510,8 @@ i32 army::ComputeBaseDamage(bool simulate_only) const
                 damage += SRandom(low, high);
         }
     }
-    if (opening > 1)
-        return damage > INT_MAX / opening ? INT_MAX : damage * opening;
-    return damage;
+    const i64 scaled = i64(damage) * percent / 100;
+    return scaled > INT_MAX ? INT_MAX : i32(scaled);
 }
 
 // The damage estimate and the actual attack share this calculation.
@@ -2639,7 +2638,8 @@ i32 army::ComputeAttackerDamageBonuses(i32 base_damage,
             if (critical == Era::DamageScopeTotal)
                 bonus *= 2;
             bonus += base_damage;
-            if (!gpCombatManager->IsQuickCombat() && !Era::Rules::openingRank(*this)) {
+            int part, percent;
+            if (!gpCombatManager->IsQuickCombat() && !Era::World::volley(*this, part, percent)) {
                 std::string text;
                 text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      GetName());

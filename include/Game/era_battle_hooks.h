@@ -59,6 +59,11 @@ bool attacked(const army& source, const army& target, bool ranged, int killed, i
 int damaging(const army* source, const army& target, const hero* caster, int spell, int base, int amount,
              bool ranged, bool estimate);
 void troopsLost(const army& stack, int count);
+// True while only part of a stack shoots: `count` of its creatures, at a
+// percentage of their strength.
+namespace World {
+bool volley(const army& stack, int& count, int& percent);
+}
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.

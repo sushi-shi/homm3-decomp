@@ -4,6 +4,8 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local H = require("../api/hex")
+local W = require("../api/world")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
 local proficiencies = table.freeze({skill.ballistics, skill.artillery, skill.firstAid})
 
@@ -107,41 +109,51 @@ local function artilleryHint(e: E.Description, r: E.DescriptionResult)
     if e.kind == "artifact" and e.id == C.item.ballista then r.text = T.opening_artillery.hint() end
 end
 
--- The deployment rule grants the shot. Use one equipped machine even if
--- another Ballista is present among the hero's seven troop stacks.
-local function volley(e: E.GrantedOrder, r: E.GrantedOrderResult)
-    if not e.opening or e.ability ~= "shot" or e.actor.unit ~= creature.ballista then return end
-    if e.stage == "prepare" then
-        if not e.equipment or e.skills[skill.artillery] == 0 then
-            r.decision = "cancel"
-            return
-        end
-        r.decision = "aim"
-        r.multiplier = e.skills[skill.artillery]
-        return
-    end
-
-    -- Maximize fight value lost. Break ties by distance and then formation
-    -- order. Keep the high and low parts exact even for a very large army.
-    local best, high, low, distance = -1, -1, 0, 0
-    for i = 0, #e.targets - 1 do
-        local target = e.targets[i]
-        local stack = target.stack
-        if stack.generation == 0 or stack.health <= 0 or target.value <= 0 then continue end
-        local losses = math.min(stack.count, (target.damage + stack.wound) // stack.health)
+-- One equipped Ballista fires before the first turn, at the most valuable
+-- casualties. Break ties by distance and then by formation order. Keep the
+-- high and low parts exact even for a very large army.
+local function open(battle: W.Battle, gun: W.Stack, rank: number)
+    local power = rank * 100
+    local best: W.Stack? = nil
+    local high, low, distance = -1, 0, 0
+    for _, target in ipairs(battle:stacks(1 - gun.side)) do
+        if not target.alive or target.control == gun.side or target:is(C.trait.machine) then continue end
+        local unit = W.game:creature(target.creature)
+        local value = if unit then unit.fightValue else 0
+        if value <= 0 then continue end
+        local losses = math.min(target.count, (gun:forecast(target, 1, power, true) + target.wound) // target.health)
         if losses <= 0 then continue end
-        local upper, lower = N.divideProduct(losses, target.value, 65536, 0)
-        if upper > high or (upper == high and (lower > low or (lower == low and target.distance < distance))) then
-            best, high, low, distance = i, upper, lower, target.distance
+        local upper, lower = N.divideProduct(losses, value, 65536, 0)
+        local range = H.distance(gun.hex, target.hex)
+        if upper > high or (upper == high and (lower > low or (lower == low and range < distance))) then
+            best, high, low, distance = target, upper, lower, range
         end
     end
-    if best < 0 then
-        r.decision = "cancel"
-        return
+    if best then
+        battle:log(T.opening_artillery.shot())
+        gun:volley(best, 1, power)
     end
-    r.decision = "choose"
-    r.target = best
-    r.notice = T.opening_artillery.shot()
+end
+
+local function equipped(hero: W.Hero?): number
+    return if hero and hero:wears(C.item.ballista) then hero:skill(skill.artillery) else 0
+end
+
+local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
+    for side = 0, 1 do
+        local rank = equipped(e.battle:hero(side))
+        if rank == 0 then continue end
+        for _, gun in ipairs(e.battle:stacks(side)) do
+            if gun.creature == creature.ballista and gun.slot == 0 then
+                if gun.control == side and gun.armed then open(e.battle, gun, rank) end
+                break
+            end
+        end
+    end
+end
+
+local function volleyBattle(e: E.BattleWeighed, r: E.BattleWeighedResult)
+    if equipped(e.hero) > 0 then r.tactical = true end
 end
 
 return table.freeze({
@@ -154,4 +166,5 @@ return table.freeze({
         discard = discard,
     artilleryHint = artilleryHint,
     volley = volley,
+    volleyBattle = volleyBattle,
 })

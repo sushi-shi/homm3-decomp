@@ -761,6 +761,10 @@ event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(not
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
                            visible=bool, gift=bool, tyrant=bool), dict())
 
+# Two computers are about to fight. The game only estimates such a battle.
+# A rule whose creatures or heroes change it asks for a real one, unseen.
+# The game asks for each side, with the creatures in its seven places.
+event("BattleWeighed", dict(hero=Ref("Hero"), units=Array(Range(-1,196),7)), dict(tactical=bool), preview=True)
 # A battle. "BattleSetup" comes when both armies stand on the field,
 # "BattleStarted" after the tactics phase, before anybody has acted.
 # "StackEntered" is a summons, a clone or a reinforcement.
@@ -957,25 +961,6 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
-
-# Each side may need tactical resolution for abilities the strategic
-# estimate cannot simulate. Troops reflect this encounter's actual army.
-event("BattleSimulation", dict(hero=integer, specialty=integer, skills=Array(integer,28),
-                               worn=Array(bool,171), army=bool, troops=Array(stock,197)),
-      dict(tactical=bool), query=True, preview=True)
-
-# A field or action rule has already granted an order. Its target can be
-# chosen only from the legal enemies in the second snapshot. An opening
-# machine shot can use a single piece with a bounded damage multiplier.
-orderTarget = record("OrderTarget", stack=battleStack, value=integer, distance=stock, damage=stock)
-grantDecision = Choice("pass cancel aim choose")
-event("GrantedOrder", dict(stage=Choice("prepare target"), battle=battleContext, actor=battleStack,
-                           opening=bool, equipment=bool, ability=Choice("bolt shot pursue"),
-                           skills=Array(mastery,28), targets=Array(orderTarget,21)),
-      dict(decision=grantDecision, multiplier=mastery, target=Range(0,20), notice=Text(120)), actions=True)
-
-
-
 
 event("Guardian", dict(artifact=integer, quality=integer, difficulty=integer, day=integer),
       dict(monster=creatureId, attack=stat, defense=stat, hp=amount, speed=stat,
@@ -3124,7 +3109,6 @@ def generate():
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
-                           ("Grant", grantDecision),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),

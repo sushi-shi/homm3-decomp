@@ -81,6 +81,9 @@ int owner(int color);
 bool wantedArtifact(int id);
 int readSetting(Call& c, Setting which);
 int assignSetting(Call& c, Setting which);
+// The number of a hero, -1 for nobody and for one who is not in the game,
+// such as the leader of wild creatures.
+int heroHandle(const hero* who);
 // The running battle is number 0. A stack has the number of its spawn.
 combatManager* findBattle(int id);
 army* findStack(int id);

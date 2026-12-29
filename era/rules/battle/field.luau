@@ -22,10 +22,6 @@ local function rescue(f: G.Field): G.Step<nil, G.Opening>?
     return {effects = {{op = "summon", id = "crusader", count = 30}}}
 end
 
-local function volley(_: G.Field): G.Step<nil, G.Opening>
-    return {effects = {{op = "act", id = "shot"}}}
-end
-
 -- Granted to eligible one-hex moves only. A granted order cannot grant another.
 local function pivot(a: G.Action): G.Step<nil, G.After>?
     if a.distance ~= 1 then return nil end
@@ -40,8 +36,7 @@ end
 local nest: G.Rule = {initial = nil, round = scorpions}
 local crypt: G.Rule = {initial = nil, round = graves}
 local basilisks: G.Rule = {initial = nil, deploy = ambush, round = rescue}
-local ballista: G.Rule = {initial = nil, deploy = volley}
 local maneuver: G.Rule = {initial = nil, acted = pivot}
 local cutthroat: G.Rule = {initial = nil, acted = pursuit}
-return table.freeze({nest = nest, crypt = crypt, basilisks = basilisks, ballista = ballista,
+return table.freeze({nest = nest, crypt = crypt, basilisks = basilisks,
     maneuver = maneuver, cutthroat = cutthroat})

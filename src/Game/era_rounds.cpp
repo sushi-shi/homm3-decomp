@@ -134,7 +134,6 @@ int roundNow()
 // _NoMoreTactic (0x75D04A), then the scripts by the number of their file.
 void endTactics(combatManager& battle)
 {
-    battleStart(battle);
     addSiteTroops(battle, true);
     santaGuards(battle);
     reinforce(battle);
@@ -143,6 +142,7 @@ void endTactics(combatManager& battle)
     deployTraining(battle);
     rivalsPlaced(battle);
     raidersHurry(battle);
+    battleStart(battle);
     Rules::field(battle, true);
 }
 

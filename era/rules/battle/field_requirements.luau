@@ -6,8 +6,8 @@ local c = C.creature
 
 -- A strategic estimate has no activations, spell targets or special orders.
 -- Either side can require the tactical engine even in a computer battle.
-local function monsters(e: E.BattleSimulation, r: E.BattleSimulationResult)
-    if e.army then r.tactical = true end
+local function monsters(_: E.BattleWeighed, r: E.BattleWeighedResult)
+    r.tactical = true
 end
 
 return table.freeze({

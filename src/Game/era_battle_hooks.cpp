@@ -310,7 +310,7 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
     Damaging e = {0};
     e.source = estimate ? original(source) : stackHandle(source);
     e.target = estimate ? original(&target) : stackHandle(&target);
-    e.hero = caster && World::findHero(caster->id) == caster ? int(caster->id) : -1;
+    e.hero = World::heroHandle(caster);
     e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : -1;
     e.ranged = ranged;
     // The blast of a shot, a breath or a cloud reaches others than its target.
@@ -349,7 +349,7 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     e.hex = combatManager::ValidHex(hex) ? hex : -1;
     e.side = battle.currControl;
     e.caster = kind;
-    e.hero = caster && World::findHero(caster->id) == caster ? int(caster->id) : -1;
+    e.hero = World::heroHandle(caster);
     e.source = creature ? stackHandle(battle.get_current_army()) : -1;
     e.rank = rank;
     e.power = max(0, power);
