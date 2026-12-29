@@ -28,10 +28,10 @@ local function magic(e: E.MonsterPerk, r: E.MonsterPerkResult)
     end
 end
 
-local function tents(e: E.FirstAid, r: E.FirstAidResult)
-    -- Medicine quotes a complete healing range for the stack.
-    if e.tents > 1 and not G.enabled("medicine") then
-        r.maxHeal = math.min(1000000, r.maxHeal * e.tents)
+-- Several tents heal together. Medicine works out the whole range itself.
+local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.amount > 1 and not G.enabled("medicine") then
+        r.value = math.min(1000000, r.value * e.amount)
     end
 end
 

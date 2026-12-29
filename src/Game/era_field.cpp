@@ -249,7 +249,7 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
         left->formation&=~hero::PlacementFormation;
     if (right && (clear || rates(right->SSLevel[eSecSkillBattleTactics]).clearPlacement))
         right->formation&=~hero::PlacementFormation;
-    if (handles(onFirstAid))
+    if (plugins())
         clearCare();
     if (handles(onBattleTraining) || handles(onBattleReward))
         battleOwners(left,right);

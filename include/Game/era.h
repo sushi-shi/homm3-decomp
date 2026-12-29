@@ -115,7 +115,7 @@ int hillFort(int type);
 int hitPointBonus(const hero* owner, int type, int original);
 void tentHealing(const hero* owner, int count, int& low, int& high);
 bool specialty(int level, int subject, int type, TCreatureTypeTraits& t);
-float necromancy(int rank, float base);
+float necromancy(const hero& who, float base);
 float necromancyGrail(const hero& who);
 float elementalOrb(const hero& who);
 int specialtyAmount(const hero& who, int base);

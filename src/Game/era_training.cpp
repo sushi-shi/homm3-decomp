@@ -30,6 +30,8 @@
 #include "combatwindow.h"
 #include "soundmgr.h"
 #include "spelldefs.h"
+#include "era_hooks.h"
+#include "era_rules.h"
 #include "bridge.h"
 
 #include <stdio.h>
@@ -129,24 +131,13 @@ void weeklyResearch(int owner)
     }
 }
 
-int tacticsSpeed(const hero* who)
+// What the rules add to the speed of a creature.
+int battleSpeed(const hero& who, int unit, int speed)
 {
-    if (!handles(onFieldTactics) || !who)
-        return 0;
-    FieldTactics e={{0}};
-    readMasteries(*who,e.ranks);
-    FieldTacticsResult r={0};
-    return emit(e,r) ? r.speed : 0;
+    return heroNumber(HeroNumberSpeed, &who, speed, speed, unit) - speed;
 }
 
-bool replaceTactics()
-{
-    if (!handles(onFieldTactics))
-        return false;
-    FieldTactics e={{0}};
-    FieldTacticsResult r={0};
-    return emit(e,r) && r.replace;
-}
+bool replaceTactics() { return !setting(World::SettingTacticsPhase); }
 
 // The encounter owns a temporary formation for the wandering army.
 // Restore surviving slots that still hold the downgraded type before

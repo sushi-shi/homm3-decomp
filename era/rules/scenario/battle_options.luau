@@ -4,11 +4,12 @@ local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
-local function formation(e: E.FieldTactics, r: E.FieldTacticsResult)
-    r.replace = true
-    local rank = e.ranks[C.skill.tactics]
-    if rank > 0 then r.speed = G.measure("power", 0, {rank = rank, high = 3}) end
+-- Tactics adds speed. The definition switches the phase before a battle off.
+local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
+    local rank = if e.hero then e.hero:skill(C.skill.tactics) else 0
+    if rank > 0 then r.value += G.measure("power", 0, {rank = rank, high = 3}) end
 end
 
 local function shortcut(e: E.BattlePrepare, r: E.BattlePrepareResult)
@@ -24,34 +25,39 @@ local function quick(e: E.BattlePrepare, r: E.BattlePrepareResult)
     end
 end
 
-local function fortification(e: E.FortificationDamage, r: E.FortificationDamageResult)
-    r.damage = G.measure("power", r.damage, {rank = e.ballistics})
+local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.hero then r.value = G.measure("power", r.value, {rank = e.hero:skill(C.skill.ballistics)}) end
 end
 
-local function health(e: E.Health, r: E.HealthResult)
-    local rank = (if e.vitality then 1 else 0) + (if e.life then 1 else 0) + (if e.lifeblood then 2 else 0)
-    if e.elixir then rank = 5 end
-    r.extra = 0
-    r.percent = if e.living and rank > 0 then G.measure("health", 0, {rank = rank, high = 100}) else 0
+-- The rings and the vial count as ranks. The Elixir stands for five.
+local function health(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, creature = e.hero, W.game:creature(e.id)
+    if not hero then return end
+    local rank = (if hero:wears(C.item.ringOfVitality) then 1 else 0) + (if hero:wears(C.item.ringOfLife) then 1 else 0)
+        + (if hero:wears(C.item.vialOfLifeblood) then 2 else 0)
+    if hero:wears(C.item.elixirOfLife) then rank = 5 end
+    r.value = if creature and creature.living and rank > 0
+        then e.base * G.measure("health", 0, {rank = rank, high = 100}) // 100 else 0
 end
 
-local function effectiveRank(rank: number, specialist: boolean): number
-    return if rank > 0 and specialist then rank + 1 else rank
+-- A specialist counts one rank higher.
+local function firstAid(hero: W.Hero): number
+    local rank = hero:skill(C.skill.firstAid)
+    return if rank > 0 and hero.specialty == 0 and hero.specialtySubject == C.skill.firstAid then rank + 1 else rank
 end
 
-local function medicine(e: E.Health, r: E.HealthResult)
-    if e.living and e.firstAid > 0 then
-        local rank = effectiveRank(e.firstAid, e.specialist)
-        r.medicine = math.min(1000, r.medicine + G.measure("health", 0, {rank = rank, high = 100}))
+local function medicine(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, creature = e.hero, W.game:creature(e.id)
+    local rank = if hero then firstAid(hero) else 0
+    if rank > 0 and creature and creature.living then
+        r.value += G.measure("health", 0, {rank = rank, high = 100})
     end
 end
 
-local function healing(e: E.FirstAid, r: E.FirstAidResult)
-    if not e.led then return end
-    local bonus = G.measure("power", 0, {rank = effectiveRank(e.mastery, e.specialist), high = 10000})
-    local count = math.max(0, e.tents)
-    r.minHeal = math.min(1000000, (bonus + 1) * count)
-    r.maxHeal = math.min(1000000, (bonus + 25) * count)
+local function healing(e: E.HeroNumber, r: E.HeroNumberResult)
+    if not e.hero then return end
+    local bonus = G.measure("power", 0, {rank = firstAid(e.hero), high = 10000})
+    r.value = math.min(1000000, (bonus + (if e.what == "tentLow" then 1 else 25)) * e.amount)
 end
 
 local healingSpells = table.freeze({37, 38, 39}) -- Cure, Resurrection, Animate Dead
@@ -99,10 +105,9 @@ local function ownLosses(e: E.BattleResult, r: E.BattleResultResult)
     if e.stage == "casualties" then r.raiseFrom = "own" end
 end
 
-local function raising(e: E.Necromancy, r: E.NecromancyResult)
-    if e.mastery > 0 then
-        r.percent = G.measure("power", 0, {rank = e.mastery, high = 100})
-    end
+local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
+    local rank = if e.hero then e.hero:skill(C.skill.necromancy) else 0
+    if rank > 0 then r.value = G.measure("power", 0, {rank = rank, high = 100}) end
 end
 
 local function taper(e: E.SkeletonGain, r: E.SkeletonGainResult)

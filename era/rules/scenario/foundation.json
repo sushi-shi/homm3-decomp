@@ -38,7 +38,7 @@
       "MapOptions": {"rule": "combat_defaults.banner", "priority": 1000},
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "MonsterPerk": {"rule": "combat_defaults.magic", "priority": 1000},
-      "FirstAid": {"rule": "combat_defaults.tents", "priority": 1000},
+      "HeroNumber": {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
       "BankDefinition": {"rule": "bank_definitions.load", "priority": 1000},
       "BankEncounter": {"rule": "bank_encounters.challenge", "priority": 1000},
       "Description": "responses.describe",

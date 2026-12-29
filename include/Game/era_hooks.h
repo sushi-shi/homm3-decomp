@@ -67,6 +67,8 @@ struct ScreenPlace {
 // `at` is the square under the mouse for a click on the map.
 bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
+// A number that depends on a hero, see `heroNumber` in era/schema.py.
+int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
 // The line below a screen or, with `popup`, the box beside the mouse.
 // True if a rule wrote into `text`, which holds the game's own.
 bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size);

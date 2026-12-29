@@ -1025,7 +1025,7 @@ int itemCenteredSet(WindowItem& self, Call& c)
     textWidget* text = textOf(self);
     if (!text)
         return fault(c, "this item has no text");
-    text->SetJustification((c.args[0] ? font::CENTER_JUSTIFIED : font::LEFT_JUSTIFIED) | font::VERT_CENTER_JUSTIFIED);
+    text->Justify = (c.args[0] ? font::CENTER_JUSTIFIED : font::LEFT_JUSTIFIED) | font::VERT_CENTER_JUSTIFIED;
     self.window->changed();
     return Done;
 }

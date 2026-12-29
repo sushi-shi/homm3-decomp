@@ -12,7 +12,7 @@ bool studySpell(hero* who, LevelPlan& plan, const HeroLevel& level, const HeroLe
 void weeklyResearch(int owner);
 void disarmVisible(combatManager& battle);
 void disarmRound(combatManager& battle);
-int tacticsSpeed(const hero* who);
+int battleSpeed(const hero& who, int unit, int speed);
 bool replaceTactics();
 
 class Disarmed {

@@ -285,6 +285,15 @@ void levelGained(const hero& who, char* note, unsigned size)
     note[size - 1] = 0;
 }
 
+int heroNumber(int what, const hero* who, int value, int base, int id, int amount)
+{
+    if (!handles(onHeroNumber) || !gpGame || !running())
+        return value;
+    HeroNumber e = { what, who ? int(who->id) : -1, id, amount, base };
+    HeroNumberResult r = { value };
+    return emit(e, r) ? r.value : value;
+}
+
 // A click or a key belongs to the first rule that wants it.
 template <class Input, class Result>
 static bool taken(Event hook, const Input& e, Result& r)

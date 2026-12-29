@@ -87,7 +87,8 @@
     "messages": {
       "skillHint": "Army speed +{speed:int} instead of deployment."
     },
-    "events": {"FieldTactics": "battle_options.formation"},
+    "definitions": {"rules": {"tacticsPhase": false}},
+    "events": {"HeroNumber": {"rule": "battle_options.formation", "when": {"what": "speed"}}},
     "attributes": ["power"],
     "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },
@@ -108,7 +109,7 @@
     "messages": {
       "skillHint": "Defending fortifications deal {rate} of normal damage."
     },
-    "events": {"FortificationDamage": "battle_options.fortification"},
+    "events": {"HeroNumber": [{"rule": "battle_options.fortification", "when": {"what": "towerDamage"}}, {"rule": "battle_options.fortification", "when": {"what": "moatDamage"}}]},
     "attributes": ["power"],
     "bindings": [
       {
@@ -123,7 +124,7 @@
       "componentHint": "Add {gain:int}% health to living troops.",
       "elixirHint": "Add {gain:int}% health to living troops in place of its components."
     },
-    "events": {"Health": "battle_options.health"},
+    "events": {"HeroNumber": {"rule": "battle_options.health", "when": {"what": "healthBonus"}}},
     "attributes": ["health"],
     "bindings": [
       {
@@ -137,7 +138,13 @@
     "messages": {
       "skillHint": "Living troops gain {health:int} HP. Specialists count one extra rank."
     },
-    "events": {"Health": "battle_options.medicine", "FirstAid": "battle_options.healing"},
+    "events": {
+      "HeroNumber": [
+        {"rule": "battle_options.medicine", "when": {"what": "health"}},
+        {"rule": "battle_options.healing", "when": {"what": "tentLow"}},
+        {"rule": "battle_options.healing", "when": {"what": "tentHigh"}}
+      ]
+    },
     "attributes": ["health", "power"],
     "bindings": [
       {"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -177,7 +184,7 @@
     "messages": {
       "skillHint": "Raise {rate:int}% of your own casualties."
     },
-    "events": {"BattleResult": "battle_options.ownLosses", "Necromancy": "battle_options.raising"},
+    "events": {"BattleResult": "battle_options.ownLosses", "HeroNumber": {"rule": "battle_options.raising", "when": {"what": "necromancy"}}},
     "attributes": ["power"],
     "bindings": [
       {

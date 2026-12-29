@@ -239,18 +239,10 @@ event("Description", dict(kind=Choice("creature artifact skill specialty spell s
                           id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
                           rankName=Text(48)),
       dict(text=Text(2048), afterQuests=bool), preview=True)
-event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
-                     vitality=bool, life=bool, lifeblood=bool, elixir=bool),
-      dict(extra=amount, percent=stat, medicine=stat))
-event("FirstAid", dict(mastery=mastery, specialist=bool, tents=integer, led=bool),
-      dict(minHeal=amount, maxHeal=amount))
 event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool,
            tier=integer, attack=integer, defense=integer, health=integer,
            subject=creatureId, subjectTier=integer, subjectAttack=integer, subjectDefense=integer),
       dict(replace=bool, attack=stat, defense=stat, speed=stat, health=Range(-100,10000000), damage=stat))
-event("Necromancy", dict(mastery=mastery), dict(percent=Range(0, 100)))
-event("FortificationDamage", dict(source=Choice("tower moat"), ballistics=mastery),
-      dict(damage=Range(0, 2147483647)))
 # Inventory positions are absolute. Empty slots have item -1 and only scrolls have a spell.
 itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
 # Parallel arrays avoid allocating 83 nested tables for every turn listener.
@@ -1209,6 +1201,21 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
                        needsTownMenu=bool)
 # A dialog query describes one existing confirmation button by its sprite.
 # The same shortcut decision is available before a scenario starts.
+# The game works out a number that depends on a hero. "value" starts as its
+# own result and ends as what the rules make of it. "base" is what the
+# number is measured by, "id" the creature it is about and "amount" how many
+# of them act.
+#   health        hit points of a creature under the hero, before items add to them
+#   healthBonus   what the hero's items add to that, by "base"
+#   speed         hexes that a creature moves in a battle
+#   necromancy    percentage of the fallen that rise, before items and specialty
+#   tentLow       the least and
+#   tentHigh      the most that "amount" First Aid Tents heal
+#   towerDamage   a hit of the towers that the hero defends
+#   moatDamage    the same for the moat
+heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage")
+event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
+      dict(value=integer), preview=True)
 # A screen is being put together. `ui:button` adds a button to the hero,
 # town or battle screen, `ui:row` a line to the System Options window.
 event("ScreenOpened", dict(screen=screen, width=Range(0,4096), height=Range(0,4096),
@@ -2161,7 +2168,6 @@ event("Research",dict(day=integer,weekday=integer,ranks=Array(mastery,28),book=b
 event("Disarm",dict(ranks=Array(mastery,28),unit=Array(creatureId,7),count=Array(stock,7),
                     upgrade=Array(creatureId,197),gold=Array(wrapping,197)),
       dict(base=Array(creatureId,7)))
-event("FieldTactics",dict(ranks=Array(mastery,28)),dict(speed=mastery,replace=bool))
 
 
 fieldMastery = record("FieldMastery", level=integer, skills=Array(mastery,28), worn=Array(bool,171))
@@ -3056,7 +3062,7 @@ def generate():
               "namespace Era {"]
     # The editor's command list is shared with the host's dispatch switch.
     for prefix, choice in (("Shortcut", controlKey), ("Replace", replacement), ("Hint", hintKind),
-                           ("Input", screenDevice), ("Press", screenKey), ("Target", screenRole),
+                           ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Request", screenAction), ("Open", screenPanel), ("Navigate", screenMove),
                            ("SwitchTo", screenMode), ("OrderAll", screenOrder),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),

@@ -89,6 +89,7 @@ int creatureUpgrade(TCreatureTypeTraits&, Call& c)
 
 int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
 int creatureDefense(TCreatureTypeTraits& self, Call& c) { return number(c, self.defenseSkill); }
+int creatureLiving(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureAlive) != 0); }
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
 int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
 int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }

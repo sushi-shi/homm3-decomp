@@ -5188,7 +5188,7 @@ float hero::GetNecromancyFactor(bool apply_limit) const
         return 0.0f;
     static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = Era::necromancy(SSLevel[eSecSkillNecromancy],
+    float factor = Era::necromancy(*this,
                                     SSNecromancyFactor[SSLevel[eSecSkillNecromancy]]);
     factor = Era::skillPercent(this,eSecSkillNecromancy,factor);
     if (SSLevel[eSecSkillNecromancy] > eMasteryNone) {
@@ -6008,7 +6008,7 @@ void hero::applyCreatureStatBonuses(TCreatureType creatureType,
     if (!(traits->attributes & creatureSiegeWeapon))
         traits->speed += get_combat_speed_bonus();
     if (traits->speed)
-        traits->speed += Era::tacticsSpeed(this);
+        traits->speed += Era::battleSpeed(*this, creatureType, traits->speed);
     traits->hitPoints += get_hit_point_bonus(creatureType);
 }
 

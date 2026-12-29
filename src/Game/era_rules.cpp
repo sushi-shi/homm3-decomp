@@ -41,6 +41,7 @@
 #include "era_party.h"
 #include "era_fate.h"
 #include "era_training.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "era_turn_order.h"
 #include "state.h"
@@ -542,40 +543,26 @@ bool freePromotion(int type)
     return emit(e,r) && r.free;
 }
 
-static bool firstAidSpecialist(const hero* owner)
-{
-    if (owner->id < 0 || owner->id >= kNumHeroes)
-        return false;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[owner->id];
-    return a.m_type == eHeroAbilitySecondarySkill && a.m_skill == eSecSkillFirstAid;
-}
-
+// The items add to the hit points that the hero's skills have raised.
+// Only the Elixir of Life goes by them, a quarter for the living.
 int hitPointBonus(const hero* owner, int type, int original)
 {
-    if (!handles(onHealth) || type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
+    if (!handles(onHeroNumber) || type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
         return original;
     const TCreatureTypeTraits& t = akCreatureTypeTraits[type];
-    Health e = { (t.attributes & creatureAlive) != 0, t.hitPoints, owner->SSLevel[eSecSkillFirstAid],
-        firstAidSpecialist(owner), owner->IsWieldingArtifact(eArtifactRingOfVitality),
-        owner->IsWieldingArtifact(eArtifactRingOfLife), owner->IsWieldingArtifact(eArtifactVialOfLifeblood),
-        owner->IsWieldingArtifact(eArtifactElixirOfLife) };
-    int percent = (e.living && e.elixir) ? 25 : 0;
-    HealthResult r = { original - t.hitPoints * percent / 100, percent, 0 };
-    if (!emit(e, r))
-        return original;
-    return r.extra + r.medicine + (t.hitPoints + r.medicine) * r.percent / 100;
+    const int percent = (t.attributes & creatureAlive) && owner->IsWieldingArtifact(eArtifactElixirOfLife) ? 25 : 0;
+    const int health = heroNumber(HeroNumberHealth, owner, t.hitPoints, t.hitPoints, type);
+    const int items = original - t.hitPoints * percent / 100 + health * percent / 100;
+    return health - t.hitPoints + heroNumber(HeroNumberHealthBonus, owner, items, health, type);
 }
 
 void tentHealing(const hero* owner, int count, int& low, int& high)
 {
-    if (!handles(onFirstAid))
-        return;
-    FirstAid e = { owner ? owner->SSLevel[eSecSkillFirstAid] : 0,
-                   owner && firstAidSpecialist(owner), count, owner != NULL };
-    FirstAidResult r = { low, high };
-    if (emit(e, r) && r.minHeal <= r.maxHeal) {
-        low = r.minHeal;
-        high = r.maxHeal;
+    const int least = heroNumber(HeroNumberTentLow, owner, low, low, eCreatureFirstAidTent, count);
+    const int most = heroNumber(HeroNumberTentHigh, owner, high, high, eCreatureFirstAidTent, count);
+    if (least >= 0 && least <= most) {
+        low = least;
+        high = most;
     }
 }
 
@@ -612,23 +599,16 @@ bool specialty(int level, int subject, int type, TCreatureTypeTraits& t)
     return true;
 }
 
-float necromancy(int rank, float base)
+float necromancy(const hero& who, float base)
 {
-    Necromancy e = { rank };
-    NecromancyResult r = { int(100 * base + 0.5f) };
-    if (emit(e, r))
-        return r.percent / 100.0f;
-    return base;
+    const int percent = int(100 * base + 0.5f);
+    const int raised = heroNumber(HeroNumberNecromancy, &who, percent, percent);
+    return raised == percent ? base : max(0, min(raised, 100)) / 100.0f;
 }
 
 int siegeDamage(const hero* defender, int damage, bool moat)
 {
-    if (!defender || !handles(onFortificationDamage))
-        return damage;
-    FortificationDamage e = { moat, defender->SSLevel[eSecSkillSiegeBallistics] };
-    FortificationDamageResult r = { damage };
-    emit(e, r);
-    return r.damage;
+    return defender ? max(0, heroNumber(moat ? HeroNumberMoatDamage : HeroNumberTowerDamage, defender, damage, damage)) : damage;
 }
 
 void endTurn()
