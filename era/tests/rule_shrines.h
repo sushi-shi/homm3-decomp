@@ -11,8 +11,9 @@ static void lesson(hero& h, NewmapCell& shrine, const type_point& p)
 
 static void shrines()
 {
-    check(InitializeAdventureEventText(), "load native shrine text before DispatchEvent");
-    if (!AdventureEventText)
+    const bool ready = InitializeAdventureEventText();
+    check(ready, "load native shrine text before DispatchEvent");
+    if (!ready)
         return;
     advManager* old = installMap();
     install();

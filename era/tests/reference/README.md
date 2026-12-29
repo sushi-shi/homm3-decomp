@@ -91,7 +91,7 @@ the release with the original functions (`29 wog - henchmen.erm`,
 
 ## Check the engine handoff
 
-The [native integration suite](../integration.cpp) includes an integer
+The [native integration suite](../phase1.cpp) includes an integer
 table generated from the same capture. It calls game code for the startup
 grant, pickups, mana withholding and restoration, creature bonuses, artifact
 movement, opening attacks and spell intervals on the Complete hero roster.

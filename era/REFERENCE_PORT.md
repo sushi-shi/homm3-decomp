@@ -1524,7 +1524,7 @@ route in each chapter saves and reloads that victory. The alternate route
 in Clash of the Dragons models an extra recruitment. These checks do
 not establish that every objective is reachable through ordinary play.
 
-[The integration test](tests/integration.cpp) links the game objects with a
+[The integration test](tests/phase1.cpp) links the game objects with a
 console entry point and delays media DLL loading. It
 also checks combinations of creature, hero and artifact rules, UI text, allied
 AI transfers and table restoration across scenarios. The [profile

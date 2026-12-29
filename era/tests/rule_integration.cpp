@@ -32,6 +32,7 @@
 #include "winmgr.h"
 #include "adventuremapwindow.h"
 #include "resourcemanager.h"
+#include "expansion.h"
 #include "herotraits.h"
 #include "herospec.h"
 #include "artifact.h"

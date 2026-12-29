@@ -212,6 +212,6 @@ The framework probes in [properties.py](tests/properties.py) run through
 the same library loader and event ABI as the game. They compare generated
 sequences with Python list operations, the packed bit fields with word
 operations and the seeded draws with an independent implementation of
-the source algorithm. The [game tests](tests/integration.cpp) cover real
+the source algorithm. The [game tests](tests/phase1.cpp) cover real
 grid occupancy, resource transactions, save restoration and the native
 adapters. These checks do not execute the old ERM runtime.
