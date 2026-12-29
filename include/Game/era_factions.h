@@ -52,19 +52,10 @@ void restoreTeams();
 bool playableTeams(const int* teams);
 // Give a town with its troops and heroes to a player, or to nobody.
 bool handTown(town& city, int recipient);
-// WantedNotice stores hero + 1 or KingdomNotice minus the new kingdom's seat.
-enum { KingdomNotice = -10 };
-void bountyTurn(int player, bool announce);
-bool rogueSite(type_point point);
-struct BountyResult;
-bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult& rule);
-bool canRecruitCaptive(const hero& who, type_point home);
-void placeCaptive(hero& who, int owner, type_point home);
 int vacantColor();
 int freeTeam();
 bool canReserveHero(int id);
 int freePrisoner();
-int spareHero(int except, int player);
 bool assignHero(hero& who, int owner);
 void placeUnownedHero(hero& who, int owner, type_point point);
 void settleHero(hero& who, int owner, type_point point);

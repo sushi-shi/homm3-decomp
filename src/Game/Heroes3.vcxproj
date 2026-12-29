@@ -128,7 +128,6 @@
     <ClCompile Include="era_beasts.cpp" />
     <ClCompile Include="era_before_battle.cpp" />
     <ClCompile Include="era_bonus_table.cpp" />
-    <ClCompile Include="era_bounty_windows.cpp" />
     <ClCompile Include="era_buttons.cpp" />
     <ClCompile Include="era_calendar.cpp" />
     <ClCompile Include="era_career.cpp" />
@@ -201,7 +200,7 @@
     <ClCompile Include="era_mixed.cpp" />
     <ClCompile Include="era_modes.cpp" />
     <ClCompile Include="era_monsters.cpp" />
-    <ClCompile Include="era_mortality.cpp" />
+    <ClCompile Include="era_specialty.cpp" />
     <ClCompile Include="era_movement.cpp" />
     <ClCompile Include="era_neutral.cpp" />
     <ClCompile Include="era_night.cpp" />
@@ -498,7 +497,6 @@
     <ClInclude Include="..\..\include\Game\era_beasts.h" />
     <ClInclude Include="..\..\include\Game\era_before_battle.h" />
     <ClInclude Include="..\..\include\Game\era_bonus_table.h" />
-    <ClInclude Include="..\..\include\Game\era_bounty_windows.h" />
     <ClInclude Include="..\..\include\Game\era_buttons.h" />
     <ClInclude Include="..\..\include\Game\era_calendar.h" />
     <ClInclude Include="..\..\include\Game\era_career.h" />
@@ -568,7 +566,7 @@
     <ClInclude Include="..\..\include\Game\era_mithril.h" />
     <ClInclude Include="..\..\include\Game\era_mixed.h" />
     <ClInclude Include="..\..\include\Game\era_modes.h" />
-    <ClInclude Include="..\..\include\Game\era_mortality.h" />
+    <ClInclude Include="..\..\include\Game\era_specialty.h" />
     <ClInclude Include="..\..\include\Game\era_neutral.h" />
     <ClInclude Include="..\..\include\Game\era_night.h" />
     <ClInclude Include="..\..\include\Game\era_object_sounds.h" />

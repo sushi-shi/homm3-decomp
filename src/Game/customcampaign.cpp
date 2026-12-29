@@ -5,7 +5,7 @@
 #include "era_fate.h"
 #include "era_emissary.h"
 #include "era_landmarks.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 
 #include <fstream>
 #include <io.h>
@@ -1105,7 +1105,6 @@ void t_campaign_state::DoPreLoadCustomization() const
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
         const std::vector<hero>& pool = carryover_pool[poolIndex];
         for (heroIndex = pool.size(); heroIndex--;) {
-            Era::returnHero(pool[heroIndex].id);
             gpGame->rehomeCampaignHeroSetup(pool[heroIndex].id);
         }
     }

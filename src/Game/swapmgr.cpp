@@ -1,5 +1,5 @@
 #include "era.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_repairs.h"
 #include "era_emissary.h"
 #include "era_machines.h"

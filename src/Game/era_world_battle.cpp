@@ -267,6 +267,22 @@ int battleObstruct(combatManager& self, Call& c)
         : fault(c, "an obstacle needs a number of the game's list and a hex");
 }
 
+int battleShow(combatManager& self, Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects)
+        return fault(c, "unknown picture effect");
+    if (!visible(self))
+        return refuse(c, "nobody is watching");
+    bool lit[2][combatManager::MAX_COMBAT_ARMIES] = {{false}};
+    for (int side = 0; side < 2; ++side)
+        for (int slot = 0; slot < self.numArmies[side] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot)
+            for (int i = 0; i < c.listc; ++i)
+                if (stackHandle(&self.Armies[side][slot]) == c.list[i] && self.Armies[side][slot].numTroops > 0)
+                    lit[side][slot] = true;
+    self.ShowMassSpell(lit, c.args[0], false);
+    return Done;
+}
+
 int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];

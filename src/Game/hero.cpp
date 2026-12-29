@@ -2,7 +2,7 @@
 #include "era_actor.h"
 #include "era_beasts.h"
 #include "era_repairs.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_repairs.h"
 #include "era_landmarks.h"
 #include <limits.h>

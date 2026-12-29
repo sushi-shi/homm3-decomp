@@ -17,6 +17,7 @@
 #include "era_creatures.h"
 #include "era_dwelling_types.h"
 #include "era_balance.h"
+#include "era_specialty.h"
 #include "era_fate.h"
 #include "era_career.h"
 #include "era_commanders.h"
@@ -71,7 +72,7 @@ static bool allowed(const ChampionResult& r)
 // ES 788:107 clears the old picture. WoG's FindHeroSpecIcon then looks up
 // the new specialty in the same order in un32.def and un44.def. An upgrade
 // specialist shows the creature that the two starting kinds become.
-static int rebornPicture(const THeroSpecificAbility& a, int fallback)
+static int newPicture(const THeroSpecificAbility& a, int fallback)
 {
     // h3era.exe 0x799448, 0x7994B8, 0x7997CC and 0x7997F8. The game bug
     // fixes plugin exchanges Fireball and Inferno (0x79984C, 0x799850).
@@ -137,8 +138,8 @@ void adoptSkillSpecialty(int id, int skill)
 int championPicture(int id)
 {
     const THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
-    if (handles(onRebirth) && read(Reborn, id))
-        return rebornPicture(a, id);
+    if (respecialized(id))
+        return newPicture(a, id);
     if (handles(onChampion) && s_pictures[id]>=0)
         return s_pictures[id];
     return a.m_type==eHeroAbilityWoG ? 155+a.m_subject : id;

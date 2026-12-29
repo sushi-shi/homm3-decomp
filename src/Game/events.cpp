@@ -53,7 +53,7 @@
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_actor.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_factions.h"
 #include "era_sites.h"
 #include "era_visits.h"
@@ -5450,8 +5450,11 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         const Era::MemoryActor frame = Era::MemoryActor::forMap();
         rewards.complete(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, true, false, false, NULL);
         ruleBattle.settle();
-        if (frame.sameMap() && (!leftWon || !guest))
-            Era::fallen(leftWon ? rightHero : leftHero);
+        const hero* beaten = leftWon ? rightHero : leftHero;
+        const hero* victor = leftWon ? leftHero : rightHero;
+        if (frame.sameMap() && beaten && beaten != guest)
+            Era::heroBeaten(*beaten, leftWon ? iRightPlayer : iLeftPlayer, victor != guest ? victor : NULL,
+                            winningPlayer, rightTown, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
 
@@ -5736,15 +5739,14 @@ combatFinished:
     if (!summoner && (leftWon || rightWon))
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
     Era::aiBattleOver(leftHero, !leftWon);
-    // Resolve the original hero's bounty and followers before succession.
     const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
-    if (frame.sameMap() && bFinishHeroes && !escaped) {
-        if (!summoner && !leftWon)
-            Era::fallen(leftHero);
-        if (!guest && !rightWon)
-            Era::fallen(rightHero);
-    }
+    if (bFinishHeroes && !summoner && !leftWon && leftHero && frame.sameMap())
+        Era::heroBeaten(*leftHero, iLeftPlayer, rightWon ? rightHero : NULL, rightWon ? iRightPlayer : -1,
+                        rightTown, escaped, people);
+    if (bFinishHeroes && !rightWon && rightHero && frame.sameMap())
+        Era::heroBeaten(*rightHero, iRightPlayer, leftWon ? leftHero : NULL, leftWon ? iLeftPlayer : -1,
+                        rightTown, escaped, people);
     if (summoner)
         hourglass.settle(summoner, leftWon, escaped);
     // A reward or an Hourglass debt can start another fight.

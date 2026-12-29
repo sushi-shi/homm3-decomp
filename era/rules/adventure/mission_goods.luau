@@ -13,17 +13,7 @@ local function dailyProduction(resource: number): number
     return 1
 end
 
-local function supply(grant: E.Bonus, common: number, rare: number, gold: number)
-    grant.wood = common
-    grant.ore = common
-    grant.mercury = rare
-    grant.sulfur = rare
-    grant.crystal = rare
-    grant.gems = rare
-    grant.gold = gold
-end
-
--- A stock for somebody who enters the game.
+-- The first two resources of all, the four rare ones and gold.
 local function endow(player: W.Player, common: number, rare: number, gold: number)
     local R = C.resource
     for _, id in ipairs({R.wood, R.ore}) do player:give(id, common) end
@@ -31,4 +21,4 @@ local function endow(player: W.Player, common: number, rare: number, gold: numbe
     player:give(R.gold, gold)
 end
 
-return table.freeze({endow = endow, room = room, dailyProduction = dailyProduction, supply = supply})
+return table.freeze({endow = endow, room = room, dailyProduction = dailyProduction})

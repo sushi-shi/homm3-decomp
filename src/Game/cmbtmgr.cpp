@@ -35,7 +35,6 @@
 #include "era_landmarks.h"
 #include "era_night.h"
 #include "era_achievements.h"
-#include "era_mortality.h"
 #include "era_ranks.h"
 #include "era_talents.h"
 #include "era_sites.h"

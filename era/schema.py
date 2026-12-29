@@ -141,8 +141,6 @@ strikeArea = record("StrikeArea", spell=Range(0,69), quantity=stock, rank=master
 
 color = Choice("red blue tan green orange purple teal pink")
 seat = record("Seat", occupied=bool, human=bool, color=color)
-bonus = record("Bonus", wood=amount, mercury=amount, ore=amount, sulfur=amount,
-               crystal=amount, gems=amount, gold=amount)
 # A window ERM opens with IF, drawn by src/Game/era_window.cpp. "pictures" are
 # the pictures of IF:N by their numbers there, none is -1. "start" is the row
 # or picture that is marked at first, "images" are .pcx, .jpg or .bmp files with
@@ -175,7 +173,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # comes once after the window is drawn, if it asks for it, and "x" and "y" are
 # the mouse inside the window.
 windowKind = Choice("difficulty guards computer mixed henchmen mixture town guild research choice spells market trainer commander battlefield "
-                    "merits award wanted kingdom captive execution promotion heroClass heroClassTen classTable level nightTwo nightThree "
+                    "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside shown")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
@@ -526,7 +524,7 @@ event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer 
 # for its own spell. Guard is the target's leader. Absent IDs are -1.
 # Worn lists physical slots, including an assembly only once.
 damageHero = record("DamageHero", hero=Range(-1,155), level=integer, specialty=Range(-1,27),
-                    spellSpecialty=Range(-1,69), reborn=bool, skills=Array(mastery,28),
+                    spellSpecialty=Range(-1,69), skills=Array(mastery,28),
                     worn=Array(Range(-1,170),19))
 # A pair of battlefield leaders, indexed by army side. These stay tied
 # to their armies even when the acting stack is controlled by its enemy.
@@ -741,6 +739,16 @@ event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 # A hero leaves the service of a player: beaten, dismissed or "fled" to the
 # tavern after a retreat or a surrender.
 event("HeroLeft", dict(hero=Ref("Hero"), player=Ref("Player"), fled=bool), dict())
+# A battle is over, everything it brings is paid and a beaten hero of "player"
+# has left the map for good or, "escaped", for the tavern. "victor" and
+# "winner" are the hero and the player of the other side, "square" is where
+# the hero stood last and "town" the town that was fought over. The game also
+# works out battles between computers on paper and calls this for them.
+event("HeroBeaten", dict(hero=Ref("Hero", always=True), player=Ref("Player"), victor=Ref("Hero"), winner=Ref("Player"),
+                         square=Ref("Square"), town=Ref("Town"), escaped=bool, human=bool), dict())
+# A hero got another specialty from a rule. Its title starts as the name of
+# the skill, spell, creature or resource it is about, and its text is empty.
+event("SpecialtyText", dict(hero=Ref("Hero", always=True)), dict(title=Text(80), text=Text(420)), preview=True)
 # The name of a hero's class is about to be shown. The text starts empty for
 # the game's own name.
 event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
@@ -1108,52 +1116,6 @@ event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, nam
            value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
            scroll=scrollSpec, caption=spellCaption, sheet=Text(32), rumours=Text(32),
            summon=summonChoices, recast=bool, limits=spellLimits), query=True)
-
-
-# Leaving the decision at "keep" preserves the current hero. A campaign
-# transfer starts with the four saved draws. Only new heroes use the name,
-# primary skills and spellbook, and advance the birth counter.
-rebirthCause = Choice("recruit defeat campaign")
-rebirthDecision = Choice("keep apply retry")
-event("Rebirth", dict(profession=Range(0, 17), land=bool, expanded=bool, again=bool,
-                      draws=Array(Range(0, 15), 4),
-                      units=Array(creatureId, 7), banned=Array(bool, 28), unavailable=Array(bool, 70),
-                      fallback=bool, cause=rebirthCause, hero=Range(0,155), birth=stock,
-                      previousAbility=integer, previousSubject=wrapping),
-      dict(decision=rebirthDecision, path=Range(-1, 1), draws=Array(Range(0, 15), 4),
-           primary=Array(Range(0, 99), 4), ability=Range(0, 7),
-           subject=Range(0, 196), second=creatureId, upgrade=creatureId, spell=Range(-1, 69),
-           name=Text(13), machine=Range(-1,6), book=bool))
-# The hero learns the two skills in this order, both at the same level.
-event("RebornSkills", dict(profession=Range(0, 17), path=Range(-1, 1), ability=Range(0, 7),
-                           subject=Range(0, 196), flags=Range(0, 7), school=Range(0, 15), banned=Array(bool, 28)),
-      dict(skill=Array(Range(-1, 27), 2), mastery=mastery))
-event("RebornText", dict(ability=Range(0, 7), subject=Range(0, 196), names=Array(Text(40), 3)),
-      dict(text=Text(420), title=Text(80)))
-# The spell specialty is the candidate aura. A changed stack earns the
-# presentation once per side. Sound names are stems from the .82M archive.
-event("AuraNotice", dict(aura=Range(0, 69), hero=Text(24)), dict(text=Text(140), sound=Text(9), effect=Range(-1,86)))
-event("BattleTraits", dict(unit=creatureId, aura=Range(-1, 69)),
-      dict(attack=integer, defense=integer, speed=integer, low=integer, high=integer))
-
-
-event("BountyBoard", dict(tiles=amount), dict(slots=Range(1, 8)))
-# One equipment roll per calendar month (unsigned short), one spell per
-# three points of Knowledge (byte) plus one for a qualifying specialist.
-event("Bounty", dict(day=integer, nextDay=integer),
-      dict(spawn=bool, reward=stock, nextDay=integer, experience=stock, equipment=Range(0, 65535),
-           patrol=Range(0, 127), grant=bonus))
-event("RogueKit", dict(day=integer, knowledge=Range(0, 255), wisdom=mastery, specialty=integer, subject=integer,
-                       book=bool), dict(book=bool, learns=bool, spells=Range(0, 86), maxLevel=Range(0, 5)))
-event("RogueGift", dict(day=integer), dict(rarity=Range(1, 31)))
-event("RogueArmy", dict(day=integer, fight=Array(amount, 147)),
-      dict(units=Array(Range(0, 146), 4), counts=Array(stock, 4)))
-event("RogueDay", dict(phase=Choice("income recruits"), tier=Array(Range(-1, 7), 7)),
-      dict(grant=bonus, experience=amount, increase=Array(Range(0, 100), 7)))
-# "lines" are the texts of the window from top to bottom, "close" the hint of its
-# button. Without lines the message is an ordinary one.
-event("BountyNews", dict(kind=Choice("wanted kingdom over"), hero=Text(32), reward=stock),
-      dict(message=Text(400), lines=Array(Text(120), 4), close=Text(80)))
 
 
 achievement = Choice("treasure collector dragonbane raider wisdom inspector punisher inquisitor "
@@ -1778,7 +1740,7 @@ event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000
 campaignActor = record("CampaignActor", hero=Range(0,155), owner=Range(-1,7), human=bool,
                        localPlayer=bool, arriving=bool)
 event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrapping),
-      dict(primary=bool, reborn=bool,
+      dict(primary=bool,
            henchman=bool, banner=bool), query=True)
 # Equipment arrives after the scenario's own inventory filter. A replacement
 # item can occupy the same slot without being the object that traveled.
@@ -2233,8 +2195,8 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
                            request=Choice("direct creatures spells artifact"), simulated=bool, finishHeroes=bool, surrendered=bool, retreated=bool,
                            town=bool, fortified=bool, side=Range(-1, 1),
                            attacker=integer, defender=integer, winner=integer, loser=integer,
-                           human=bool, interactive=bool, hero=Text(64), level=integer, loserLevel=integer,
-                           bounty=stock, room=bool, canHire=bool, defeated=bool, training=bool, followers=amount,
+                           human=bool, interactive=bool, hero=Text(64), level=integer,
+                           defeated=bool, training=bool, followers=amount,
                            siege=mastery, artillery=mastery, aid=mastery, ability=integer, subject=integer,
                            machines=Array(rewardMachine, 4), step=Range(0, 5), wallet=wallet,
                            troops=Array(troopSlot, 7), memory=memoryCells,
@@ -2243,9 +2205,9 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
            next=Choice("stop attacker defender creatures spells artifact"), field=fieldAward,
            setCounter=bool, counter=stock,
            payment=resourceDelta, troops=Array(troopChange, 7), memory=memoryEdits,
-           claim=bool, hire=bool, offer=Choice("none question captive gold"), followers=Choice("none enlist offer"),
+           offer=Choice("none question"), followers=Choice("none enlist offer"),
            followerUnit=Range(0,196),
-           title=Text(64), prompt=Text(360), hints=Array(Text(80), 4),
+           prompt=Text(360), hints=Array(Text(80), 4),
            equip=bool, slot=Range(0, 3), time=amount, more=bool,
            ranks=Choice("none survivors both"), merits=Array(rewardMerit, 2)), actions=True)
 
@@ -2668,7 +2630,7 @@ def generate():
                            ("TownResponse", townResponse), ("TownRecruit", townRecruit), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
                            ("Hidden", nightKind),
-                           ("RebirthCause", rebirthCause), ("RebirthDecision", rebirthDecision),
+                           
                            ("Subject", lessonKind), ("Lookup", caveSearch),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),

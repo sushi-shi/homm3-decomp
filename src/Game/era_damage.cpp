@@ -50,7 +50,6 @@ static void snapshotLeader(DamageHero& out, const hero* who)
         return;
     out.hero = who->id;
     out.level = who->Level;
-    out.reborn = read(Reborn, who->id) != 0;
     for (int j = 0; j < kNumSecSkills; ++j)
         out.skills[j] = who->SSLevel[j];
     const THeroSpecificAbility& ability = akHeroSpecificAbilities[who->id];

@@ -15,11 +15,9 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_achievements.h"
-#include "era_bounty_windows.h"
 #include "era_changes.h"
 #include "era_dialog.h"
 #include "era_difficulty.h"
-#include "era_factions.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "era_rewards.h"
@@ -60,13 +58,12 @@ BattleRewards::BattleRewards(const hero* left, const hero* right, const town* ci
         const hero* h = side ? right : left;
         m_id[side] = h ? int(h->id) : -1;
         m_owner[side] = h ? int(h->playerOwner) : -1;
-        m_origin[side] = h ? h->get_location() : type_point(-1, -1, -1);
         m_equipped[side] = h && handles(onBattleReward) ? equipped(*h) : 0;
     }
 }
 
 namespace {
-enum Offer { NoOffer, Question, Captive, GoldOnly };
+enum Offer { NoOffer, Question };
 enum Ranks { NoTransfer, Survivors, BothArmies };
 
 hero* participant(int id)
@@ -77,27 +74,18 @@ hero* participant(int id)
     return h && h->id == id ? h : NULL;
 }
 
-bool snapshot(BattleReward& e, int owner, int before, const type_point& home)
+bool snapshot(BattleReward& e, int owner, int before)
 {
     e.wallet.player = -1;
-    const hero* other = participant(e.loser);
-    if (other)
-        e.loserLevel = other->Level;
     if (e.winner < 0)
         return true;
     const hero* h = participant(e.winner);
     if (!h || h->playerOwner != owner || !snapshotWallet(e.wallet, owner) || !snapshotArmy(e.troops, *h))
         return false;
-    const playerData& p = gpGame->player[owner];
-    e.human = p.IsHuman();
+    e.human = gpGame->player[owner].IsHuman();
     e.interactive = e.human && !gbGoSolo && !e.simulated;
     e.level = h->Level;
     strncpy(e.hero, h->name, sizeof(h->name));
-    e.room = p.numHeroes < maxHeroes();
-    if (other && other->playerOwner < 0) {
-        e.bounty = max(0, read(PriceOnHead, e.loser));
-        e.canHire = e.bounty && e.room && canRecruitCaptive(*other, home);
-    }
     const THeroSpecificAbility& specialty = akHeroSpecificAbilities[h->id];
     e.ability = specialty.m_type;
     e.subject = specialty.m_subject;
@@ -128,7 +116,7 @@ bool edits(const BattleRewardResult& r, bool allowGold = false)
     for (i = 0; i < 16; ++i)
         if (r.memory[i].write)
             return true;
-    return r.claim || r.hire || r.equip || r.time || r.offer;
+    return r.equip || r.time || r.offer;
 }
 
 TArtifact machine(int slot)
@@ -137,8 +125,8 @@ TArtifact machine(int slot)
 }
 
 // The offer and the accepted proposal must still refer to the same hero,
-// slots and amount. A failed debit cannot consume the bounty or a machine.
-bool legal(const BattleReward& e, const BattleRewardResult& r, const type_point& home, PendingArmy* troops = 0)
+// slots and amount. A failed debit cannot consume a machine.
+bool legal(const BattleReward& e, const BattleRewardResult& r, PendingArmy* troops = 0)
 {
     const hero* h = participant(e.winner);
     const int owner = e.wallet.player;
@@ -149,18 +137,6 @@ bool legal(const BattleReward& e, const BattleRewardResult& r, const type_point&
         return false;
     if (r.offer && (!e.interactive || !r.prompt[0]))
         return false;
-    if (r.claim) {
-        const hero* other = participant(e.loser);
-        if (!e.finishHeroes || !other || other->playerOwner >= 0 || !e.bounty ||
-            read(PriceOnHead, e.loser) != e.bounty || r.equip || r.time ||
-            r.payment.change[GOLD] < 0 || (r.hire && (r.offer || r.payment.change[GOLD])))
-            return false;
-        if ((r.hire || r.offer == Captive) &&
-            (!e.canHire || gpGame->player[owner].numHeroes >= maxHeroes() || !canRecruitCaptive(*other, home)))
-            return false;
-    } else if (r.hire || r.offer == Captive || r.offer == GoldOnly) {
-        return false;
-    }
     if (!r.equip)
         return !r.time;
     const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1 + r.slot);
@@ -168,38 +144,23 @@ bool legal(const BattleReward& e, const BattleRewardResult& r, const type_point&
         r.payment.change[GOLD] >= INT_MIN + type_dialog_resource::RESOURCE_LOSS_OFFSET;
 }
 
-bool accepted(const BattleReward& e, BattleRewardResult& r)
+bool accepted(const BattleReward& e, const BattleRewardResult& r)
 {
     if (r.offer == NoOffer)
         return true;
-    if (r.offer == Question) {
-        if (r.equip)
-            NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
-                         e.machines[r.slot].unit, GOLD,
-                         r.payment.change[GOLD] - type_dialog_resource::RESOURCE_LOSS_OFFSET, -1, 0, -1, 0);
-        else
-            NormalDialog(r.prompt, NORMAL_DIALOG_YESNO);
-        return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
-    }
-    const int answer = askCaptive(e.loser, r.offer == Captive, r);
-    r.offer = NoOffer;
-    if (answer > 0) {
-        r.hire = true;
-        r.payment.change[GOLD] = 0;
-    }
-    return true;
-}
-
-void payBounty(const BattleReward& e, BattleRewardResult& r)
-{
-    r.hire = false;
-    r.payment.change[GOLD] = min(e.bounty, INT_MAX - max(0, e.wallet.resources[GOLD]));
+    if (r.equip)
+        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_MONSTER,
+                     e.machines[r.slot].unit, GOLD,
+                     r.payment.change[GOLD] - type_dialog_resource::RESOURCE_LOSS_OFFSET, -1, 0, -1, 0);
+    else
+        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO);
+    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
 bool applyReward(const Listener& who, const MemoryActor& actor, const BattleReward& e,
-                 BattleRewardResult& r, const type_point& home, BattleMemory& cells)
+                 const BattleRewardResult& r, BattleMemory& cells)
 {
-    if (!actor.current() || !legal(e, r, home)) {
+    if (!actor.current() || !legal(e, r)) {
         rejectRequest(who, "invalid battle reward or insufficient funds");
         return false;
     }
@@ -207,15 +168,8 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
         return true;
     if (!activeListener(who) || !actor.current() || !cells.current())
         return false;
-    if (r.hire) {
-        const hero* captive = participant(e.loser);
-        if (!captive)
-            return false;
-        if (gpGame->player[e.wallet.player].numHeroes >= maxHeroes() || !canRecruitCaptive(*captive, home))
-            payBounty(e, r);
-    }
     PendingArmy troops;
-    if (!legal(e, r, home, &troops)) {
+    if (!legal(e, r, &troops)) {
         rejectRequest(who, "battle reward changed during the offer");
         return false;
     }
@@ -226,12 +180,6 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
         return false;
 
     hero* h = participant(e.winner);
-    const int owner = e.wallet.player;
-    if (r.hire && !assignHero(*participant(e.loser), owner)) {
-        payBounty(e, r);
-        if (!canAdjust(e.wallet, r.payment))
-            return false;
-    }
     if (r.equip) {
         if (!h->equip_artifact(machine(r.slot), TArtifactSlot(eArtifactSlotWarMachine1 + r.slot))) {
             rejectRequest(who, "cannot equip the restored machine");
@@ -241,16 +189,8 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
     }
     applyChange(e.wallet, r.payment);
     troops.apply();
-    if (r.claim) {
-        store(PriceOnHead, e.loser, 0);
-        for (int i = 0; i < 8; ++i)
-            if (read(BanditHero, i) == e.loser + 1)
-                store(BanditHero, i, 0);
-    }
     cells.commit();
     commitMemory(pending);
-    if (r.hire)
-        placeCaptive(*participant(e.loser), owner, home);
     if (r.equip && e.interactive) {
         refreshDialog();
         refreshMapResources();
@@ -698,15 +638,14 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
 
 // The AI estimate and the accepted, fully played battle both arrive here,
 // after army recovery. Training and repairs also run without HeroLoses.
-bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool retreated,
+void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool retreated,
                              bool surrendered, FieldTraining* training)
 {
     if (!handles(onBattleReward))
-        return false;
+        return;
     const bool decisive = unsigned(side) < 2;
     const int owner = decisive ? m_owner[side] : -1;
     const int before = decisive ? m_equipped[side] : 0;
-    const type_point home = decisive ? m_origin[1 - side] : type_point(-1, -1, -1);
     std::auto_ptr<BattleReward> initial(new BattleReward), live(new BattleReward);
     BattleReward& result = *initial;
     memset(&result, 0, sizeof(result));
@@ -730,22 +669,19 @@ bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
 
     const MemoryActor frame = MemoryActor::forMap();
     const MemoryActor actor = MemoryActor::forHero(result.winner, owner);
-    bool claimed = false;
     Listener who;
     for (bool more = firstListener(onBattleReward, who); more; more = nextListener(who)) {
         for (int step = 0; step < 4; ++step) {
             if (!frame.current() || !activeListener(who))
-                return claimed;
+                return;
             BattleReward& e = *live;
             e = result;
             e.step = step;
             e.training = training != NULL;
-            if (!snapshot(e, owner, before, home)) {
+            if (!snapshot(e, owner, before)) {
                 rejectRequest(who, "battle reward owner or army changed");
                 break;
             }
-            // The defeated flag describes the battle. A prior bounty can
-            // already have returned the defeated hero to a roster.
             if (e.defeated && provides(who, "followers")) {
                 const hero* fallen = participant(e.loser);
                 if (fallen && fallen->playerOwner < 0)
@@ -790,16 +726,13 @@ bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
                         achieve(participant(e.winner), Merit(merit.kind), e.interactive, merit.gain);
                 }
             } else if (edit) {
-                if (!applyReward(who, actor, e, r, home, cells))
+                if (!applyReward(who, actor, e, r, cells))
                     break;
-                if (r.claim && frame.current() && !read(PriceOnHead, e.loser))
-                    claimed = true;
             }
             if (!r.more)
                 break;
         }
     }
-    return claimed;
 }
 
 } // namespace Era

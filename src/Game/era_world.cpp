@@ -53,7 +53,7 @@
 #include "era_enhancement.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_classes.h"
 #include "era_magic.h"
 #include "era_sites.h"
@@ -479,7 +479,7 @@ void clearMapState()
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         const unsigned field = it->first >> 24;
-        if (field == CarriedCredit || field == CarriedReborn || field == CarriedHench ||
+        if (field == CarriedCredit || field == CarriedHench ||
             field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
             ++it;
         else
@@ -528,8 +528,6 @@ static void campaignHero(const hero& source, const hero* recipient, int owner)
     if (!arriving) {
         carryEmissary(id);
         carryMachines(source);
-        if (r.reborn)
-            store(CarriedReborn, id, read(RebornDraws, id));
     }
     if (r.henchman && e.hench.campaign)
         carryHench(e,r.banner != 0);
@@ -547,8 +545,10 @@ void carryHero(const hero& source)
 void transferHero(const hero& source, const hero& recipient, int owner)
 {
     // A hero reserved for a later chapter can still be waiting for an owner.
-    if (running() && unsigned(recipient.id) < kNumHeroes && unsigned(owner) < kNumPlayers)
+    if (running() && unsigned(recipient.id) < kNumHeroes && unsigned(owner) < kNumPlayers) {
         Store::arrive(recipient.id);
+        loadSpecialty(recipient.id);
+    }
     campaignHero(source,&recipient,owner);
 }
 
@@ -640,15 +640,6 @@ static bool validStateValue(Field field, int value)
     case CaveTreasure:
         // One byte per unclaimed trail artifact, stored as its index plus one.
         return (value & 255) <= kNumArtifactTypes && (unsigned(value) >> 8) <= kNumArtifactTypes;
-    // Player and hero references are one-based. A missing entry denotes
-    // none.
-    case Outlaws:
-        return value >= 1 && value <= kNumPlayers;
-    case WantedNotice:
-    case BanditHero:
-        if (field == WantedNotice && value < 0)
-            return value <= KingdomNotice && value > KingdomNotice - kNumPlayers;
-        return value >= 1 && value <= kNumHeroes;
     default:
         return true;
     }
@@ -774,7 +765,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     charterPrices(giCurPlayer);
     loadSpecies();
     loadWeek();
-    loadHeroes();
+    loadSpecialties();
     return true;
 }
 

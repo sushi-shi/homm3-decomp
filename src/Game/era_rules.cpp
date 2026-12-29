@@ -695,7 +695,6 @@ void startTurn(int player)
     }
     if (!begin.before(1000))
         return;
-    bountyTurn(player, true);
     if (!begin.finish())
         return;
     doorsFor(player);

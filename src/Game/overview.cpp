@@ -1,6 +1,6 @@
 #include "era.h"
 #include "era_dwelling_types.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_input.h"
 #include "era_language.h"
 #include "era_career.h"

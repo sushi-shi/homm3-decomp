@@ -3,6 +3,7 @@
 #include "era_world_impl.h"
 #include "era_factions.h"
 #include "era_ranks.h"
+#include "era_specialty.h"
 #include "advmgr.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
@@ -305,8 +306,8 @@ int heroSelect(hero& self, Call& c)
 
 int heroDismiss(hero& self, Call& c)
 {
-    if (self.playerOwner != giCurPlayer || !gpAdvManager || &self == gpGame->GetCurrHero())
-        return refuse(c, "only a hero of the current player who is not selected can be sent away");
+    if (unsigned(self.playerOwner) >= kNumPlayers || !gpAdvManager || &self == gpGame->GetCurrHero())
+        return refuse(c, "the hero serves nobody or is selected");
     self.Deallocate(true, false);
     if (watching() && gpAdvManager->advWindow) {
         gpAdvManager->Reseed(0, 0);
@@ -314,6 +315,18 @@ int heroDismiss(hero& self, Call& c)
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         gpAdvManager->RedrawAdvScreen(true, true);
     }
+    return Done;
+}
+
+int heroPatrol(hero& self, Call& c)
+{
+    if (c.args[0] < -1 || c.args[0] > SCHAR_MAX)
+        return fault(c, "a patrol has a radius of 0 to 127, or -1");
+    if (c.args[0] >= 0) {
+        self.patrolX = self.mapX;
+        self.patrolY = self.mapY;
+    }
+    self.patrolRadius = char(c.args[0]);
     return Done;
 }
 
@@ -352,6 +365,11 @@ int heroRow(hero& self, Call& c)
 int heroRowSet(hero& self, Call& c)
 {
     return moveLocator(self.playerOwner, false, self.id, c.args[0]) ? Done : refuse(c, "the hero is not in this list");
+}
+
+int heroPortrait(hero& self, Call& c)
+{
+    return words(c, unsigned(self.portrait) < kNumHeroPortraits ? akHeroTraits[self.portrait].m_large_portrait_name : "");
 }
 
 int heroPortray(hero& self, Call& c)
@@ -400,14 +418,27 @@ int heroEnlist(hero& self, Call& c)
 {
     if (!findPlayer(c.args[0]) || !findSquare(c.args[1]))
         return fault(c, "enlisting needs a player and a square of the map");
-    return enlistHero(self, c.args[0], squarePoint(c.args[1])) ? Done
-        : refuse(c, "the hero is not free, the land is not clear or the player has no room");
+    if (!enlistHero(self, c.args[0], squarePoint(c.args[1])))
+        return refuse(c, "the hero is not free, the land is not clear or the player has no room");
+    changedMap();
+    return Done;
 }
 
 int heroRest(hero& self, Call&)
 {
     self.maxMobility = self.currMobility = self.GetMobility();
     return Done;
+}
+
+int heroRenew(hero& self, Call& c)
+{
+    return renewHero(self) ? Done : refuse(c, "the hero serves somebody");
+}
+
+int heroSpecialize(hero& self, Call& c)
+{
+    return specialize(self.id, c.args[0], c.args[1], c.args[2], c.args[3]) ? Done
+        : refuse(c, "this game lacks the specialty");
 }
 
 int heroOffer(hero& self, Call& c)

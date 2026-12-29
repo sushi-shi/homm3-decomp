@@ -347,6 +347,7 @@ get("Player", "vacant", BOOL, "Nobody plays this color and nothing on the map is
 command("Player", "enter", [("days", INT), ("ally", Ref("Player", optional=True))],
         "Bring a vacant color into the game as a computer player without a stock, on the team of an ally or on one of "
         "its own. It may last some days without a town, -1 for any time. Refused if the color is not vacant.")
+var("Player", "deadline", INT, "How many days the player can still last without a town, -1 for any time.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
@@ -466,6 +467,12 @@ command("Hero", "enlist", [("player", Ref("Player")), ("square", Ref("Square"))]
         "Put a hero who serves nobody on clear land in the service of a player, with the troops the hero has and a "
         "day's movement. Refused for a hero in a tavern or without room for another one.")
 command("Hero", "rest", [], "Give the hero the movement of a whole day, with the troops and artifacts of now.")
+command("Hero", "renew", [], "Let somebody new of level 1 take the place of a hero who serves nobody, with new troops and "
+        "without skills, spells or war machines. What rules kept for the hero is forgotten.")
+command("Hero", "specialize", [("kind", INT), ("subject", INT), ("other", INT), ("into", INT)],
+        "Give the hero another specialty for good, with the kinds and subjects of `specialty`. Kind 6 lets the creatures "
+        "`subject` and `other` train `into` a third one, otherwise these two are -1. `SpecialtyText` puts it into words. "
+        "Refused for what this game lacks.")
 command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
@@ -526,7 +533,9 @@ query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
-command("Hero", "dismiss", [], "Send the hero away for good.")
+command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
+command("Hero", "patrol", [("radius", INT)],
+        "Keep a hero of the computer within so many squares of where the hero stands, or let the hero go anywhere with -1.")
 query("Hero", "blessed", [("object", INT)], BOOL,
       "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
       "until the week ends or a Magic Well until the day ends.")
@@ -539,6 +548,7 @@ command("Hero", "rename", [("name", TEXT)],
         "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
 var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "
     "the others keep their order. 0 for a hero who is not in the list.")
+get("Hero", "portrait", TEXT, "The file of the large picture of the hero, 58 by 64 pixels.")
 command("Hero", "portray", [("small", TEXT), ("large", TEXT)],
         "Show the hero with two other .pcx pictures for as long as the scenario runs. Refused without the files.")
 command("Hero", "fight", [("creature", INT), ("count", INT)],
@@ -779,6 +789,8 @@ query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex."
 query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
 command("Battle", "obstruct", [("kind", INT), ("hex", INT)],
         "Lay an obstacle of the game's list, its lower left corner on this hex. For a handler of `FieldLaid`.")
+command("Battle", "show", [("effect", INT), ("stacks", List(INT))],
+        "Play a picture effect of the catalog on several stacks at once, named by their numbers.")
 command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))
@@ -944,7 +956,7 @@ _item = Ref("Item", always=True)
 get("Window", "width", INT, "Width in pixels.")
 get("Window", "height", INT, "Height in pixels.")
 command("Window", "text", [("x", INT), ("y", INT), ("width", INT), ("height", INT), ("text", TEXT)],
-        "A text in the middle of its rectangle.", result=_item)
+        "A text in the middle of its rectangle. Every line needs 20 pixels, or it is not drawn.", result=_item)
 command("Window", "picture", [("x", INT), ("y", INT), ("name", TEXT)],
         "A picture: a .pcx file, or a .def file with `frame` to choose the frame. Nothing without the file.",
         result=Ref("Item"))
@@ -986,6 +998,7 @@ var("Item", "x", INT, "Left edge in the window.")
 var("Item", "y", INT, "Upper edge in the window.")
 var("Item", "centered", BOOL, "Whether a text stands in the middle of its rectangle, as at first, or at the left.")
 var("Item", "color", INT, "The color of a text: 1 white, 2 yellow, or another of the game's text colors.")
+var("Item", "size", INT, "The size of the letters of a text: 1 small, 2 as at first, 3 large.")
 var("Item", "visible", BOOL, "Drawn and clickable.")
 var("Item", "enabled", BOOL, "A disabled button is gray and dead.")
 var("Item", "clickable", BOOL, "Whether a click ends `wait`. At first true for buttons, labels and lists.")

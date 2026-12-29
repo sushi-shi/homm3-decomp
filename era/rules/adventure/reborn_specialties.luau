@@ -1,142 +1,156 @@
 --!strict
 local E = require("../api/events")
-local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local State = require("../api/state")
 local words = T.mortal_heroes
-local skill = C.skill
-local unit = C.creature
+local skill, unit, item = C.skill, C.creature, C.item
 
+-- The kinds of `Hero.specialty` that a successor can have.
 local SKILL, CREATURE, SUPPLY, SPELL, UPGRADE = 0, 1, 2, 3, 6
-local promotions: {[number]: number} = {
-    [unit.monk] = unit.warZealot,
-    [unit.gremlin] = unit.santaGremlin,
-    [unit.stoneGolem] = unit.goldGolem,
-    [unit.walkingDead] = unit.mummy,
-    [unit.cavalier] = unit.dreadKnight,
-    [unit.unicorn] = unit.nightmare,
-    [unit.greenDragon] = unit.diamondDragon,
-    [unit.redDragon] = unit.bloodDragon,
+
+-- The four draws of a new specialty, a digit to the base 16 for each and a
+-- one before them. They travel with the hero to the next map of a campaign.
+-- Zero is a hero with a specialty of the game.
+local drawn = State.career("reborn_heroes.draws")
+local births = State.game("reborn_heroes.births")
+
+-- A creature and its upgrade train into another one.
+local promotions = {
+    {from = unit.monk, into = unit.warZealot},
+    {from = unit.gremlin, into = unit.santaGremlin},
+    {from = unit.stoneGolem, into = unit.goldGolem},
+    {from = unit.walkingDead, into = unit.mummy},
+    {from = unit.cavalier, into = unit.dreadKnight},
+    {from = unit.unicorn, into = unit.nightmare},
+    {from = unit.greenDragon, into = unit.diamondDragon},
+    {from = unit.redDragon, into = unit.bloodDragon},
 }
 
-local specialties = {
+local function promotion(from: number): number?
+    for _, row in ipairs(promotions) do
+        if row.from == from then return row.into end
+    end
+    return nil
+end
+
+local crafts = {
     {skill.archery, skill.offence, skill.armorer, skill.firstAid},
     {skill.logistics, skill.navigation, skill.eagleEye, skill.estates},
     {skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
 }
 local spells = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
 
-local function specialty(e: E.Rebirth, r: E.RebirthResult)
-    r.decision = "apply"
-    r.spell = -1
-    r.second = -1
-    r.upgrade = -1
-    if e.fallback then
-        r.path = 0
-        r.ability = SUPPLY
-        r.subject = C.resource.gold
-        r.draws[0] = 2
-        r.draws[1] = 1
-        r.draws[3] = r.subject
-        r.primary[0] = 1
-        r.primary[1] = 1
-        r.primary[2] = 2
-        r.primary[3] = 2
-        return
-    end
+-- `path` is -1 for a fighter, 1 for a mage and 0 for one between them. A
+-- curse has the number of an adventure spell, 0 to 3, and teaches nothing.
+type Talent = {
+    path: number, kind: number, subject: number, other: number, into: number,
+    spell: number, draws: {number}, primary: {number},
+}
 
-    -- The four draws travel with the hero to the next campaign map.
-    -- The destination may forbid a skill, troop or spell in the saved set.
+local function talent(path: number, kind: number, subject: number, draws: {number}, primary: {number}): Talent
+    return {path = path, kind = kind, subject = subject, other = -1, into = -1, spell = -1, draws = draws, primary = primary}
+end
+
+local function banned(id: number): boolean
+    local kind = W.game:skill(id)
+    return kind == nil or kind.banned
+end
+
+-- One attempt, with new draws or those of an earlier map. Nothing if this
+-- map has no such skill, spell or creature.
+local function draft(faction: number, mage: boolean, kept: {number}?): Talent?
+    local legal = true
+    local draws = {0, 0, 0, 0}
     local function pick(slot: number, maximum: number): number
-        local value = if e.again then e.draws[slot] else G.roll(0, maximum)
+        local value = if kept then kept[slot] else G.roll(0, maximum)
         if value > maximum then
-            r.decision = "retry"
+            legal = false
             return 0
         end
-        r.draws[slot] = value
+        draws[slot] = value
         return value
     end
 
-    local necropolis = e.profession // 2 == 4
-    r.path = if pick(0, 2) == 2 then 0 else e.profession % 2 * 2 - 1
-    if not e.again then
-        for i = 0, 1 do r.primary[i] = G.roll(1, 2) - r.path end
-        for i = 2, 3 do r.primary[i] = G.roll(2, 3) + r.path end
+    local necropolis = faction == 4
+    local path = if pick(1, 2) == 2 then 0 elseif mage then 1 else -1
+    local primary = {0, 0, 0, 0}
+    if not kept then
+        for i = 1, 2 do primary[i] = G.roll(1, 2) - path end
+        for i = 3, 4 do primary[i] = G.roll(2, 3) + path end
     end
-    local alternate = pick(1, 1) == 1
-    local special = pick(2, 1) == 1
+    local alternate = pick(2, 1) == 1
+    local special = pick(3, 1) == 1
+    local result: Talent
     if not alternate then
-        r.ability = SKILL
-        local id = specialties[r.path + 2][pick(3, 3) + 1]
+        local id = crafts[path + 2][pick(4, 3) + 1]
         if id == skill.firstAid and necropolis then id = skill.necromancy end
-        if id == skill.navigation and e.land then id = skill.logistics end
-        r.subject = id
-        if e.banned[id] then r.decision = "retry" end
-    elseif r.path < 0 then
-        r.ability = CREATURE
-        local slot = pick(3, 7)
-        local id = if slot == 7 then unit.ballista else e.units[slot]
-        if id < 0 then
-            r.decision = "retry"
-            return
-        end
-        r.subject = id
-        local upgrade = promotions[id]
-        if special and upgrade and (e.expanded or upgrade < unit.catapult) then
-            r.ability = UPGRADE
-            r.second = id + 1
-            r.upgrade = upgrade
-        end
-    elseif r.path == 0 then
-        r.ability = SUPPLY
-        r.subject = pick(3, 6)
-    else
-        r.ability = SPELL
-        local index = pick(3, 10)
-        if special and index >= 7 then
-            r.subject = index - 7
+        if id == skill.navigation and banned(id) then id = skill.logistics end
+        if banned(id) then legal = false end
+        result = talent(path, SKILL, id, draws, primary)
+    elseif path < 0 then
+        local level = pick(4, 7) + 1
+        if level == 8 then
+            result = talent(path, CREATURE, unit.ballista, draws, primary)
         else
-            r.spell = if index == 10 and necropolis then 24 else spells[index + 1]
-            r.subject = r.spell
-            if e.unavailable[r.spell] then r.decision = "retry" end
+            local recruit = W.game:recruit(faction, level, false)
+            if not recruit then return nil end
+            local into = promotion(recruit.id)
+            result = talent(path, CREATURE, recruit.id, draws, primary)
+            if special and into and (W.game:creature(unit.dracolich) or into < unit.catapult) then
+                result.kind, result.other, result.into = UPGRADE, recruit.id + 1, into
+            end
+        end
+    elseif path == 0 then
+        result = talent(path, SUPPLY, pick(4, 6), draws, primary)
+    else
+        local index = pick(4, 10)
+        if special and index >= 7 then
+            result = talent(path, SPELL, index - 7, draws, primary)
+        else
+            local id = if index == 10 and necropolis then 24 else spells[index + 1]
+            local spell = W.game:spell(id)
+            if not spell or spell.banned then legal = false end
+            result = talent(path, SPELL, id, draws, primary)
+            result.spell = id
         end
     end
+    return if legal then result else nil
+end
+
+local function same(hero: W.Hero, new: Talent): boolean
+    return hero.specialty == new.kind and hero.specialtySubject == (if new.kind == UPGRADE then new.into else new.subject)
+end
+
+-- After too many failed attempts the hero brings gold every day.
+local function reserve(resource: number): Talent
+    return talent(0, SUPPLY, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
+end
+
+local function machine(new: Talent): number
+    if new.kind == SKILL and new.subject == skill.firstAid then return item.firstAidTent end
+    return if new.kind == CREATURE and new.subject == unit.ballista then item.ballista else -1
+end
+
+-- The words for the specialty ask for the draws, so they are saved first.
+local function grant(hero: W.Hero, new: Talent)
+    local packed = 1
+    for slot = 4, 1, -1 do packed = packed * 16 + new.draws[slot] end
+    drawn:set(hero, packed)
+    hero:specialize(new.kind, new.subject, new.other, new.into)
+    if new.spell >= 0 then hero:teach(new.spell) end
+    if machine(new) >= 0 then hero:equip(machine(new)) end
 end
 
 local prefixes = {"Al", "Bel", "Cor", "Da", "El", "Fen", "Gal", "Hal", "Is", "Jen", "Kal", "Lor", "Mor", "Nor", "Or", "Ren"}
 local endings = {"rin", "dan", "ia", "tha", "ron", "wen", "iel", "os", "ra", "is", "na", "or", "tar", "eth", "ian", "yn"}
 
-local function successor(hero: number, birth: number): string
+local function called(hero: number, birth: number): string
     local index = birth + 37 * hero
     local name = prefixes[index % #prefixes + 1] .. endings[index // #prefixes % #endings + 1]
     return name .. " " .. tostring(birth % 10000)
-end
-
-local function choose(e: E.Rebirth, r: E.RebirthResult)
-    -- Recruited outlaws keep their specialties across campaign maps.
-    -- Only Mortal Heroes replaces a defeated hero in the hiring pool.
-    if e.cause == "defeat" and not G.enabled("mortal_heroes") then return end
-    specialty(e, r)
-    if r.decision == "retry" then return end
-    if e.cause ~= "campaign" then
-        -- New heroes must differ from the previous holder of this slot.
-        if r.ability == e.previousAbility and r.subject == e.previousSubject then
-            if not e.fallback then
-                r.decision = "retry"
-                return
-            end
-            r.subject = C.resource.wood
-            r.draws[3] = r.subject
-        end
-        r.name = successor(e.hero, e.birth)
-        r.book = r.path == 1
-    end
-    if r.ability == SKILL and r.subject == skill.firstAid then
-        r.machine = C.item.firstAidTent
-    elseif r.ability == CREATURE and r.subject == unit.ballista then
-        r.machine = C.item.ballista
-    end
 end
 
 local extras = {
@@ -145,113 +159,186 @@ local extras = {
     {skill.wisdom, skill.mysticism, skill.intelligence, skill.sorcery, skill.resistance},
 }
 
-local function firstSkill(e: E.RebornSkills): number
-    if e.ability == SUPPLY then return skill.estates end
-    if e.ability == SPELL then
-        if bit32.btest(e.school, 4) then return skill.waterMagic end
-        if bit32.btest(e.school, 8) then return skill.earthMagic end
-        if bit32.btest(e.school, 2) then return skill.fireMagic end
-        if bit32.btest(e.school, 1) then return skill.airMagic end
+local function firstSkill(new: Talent): number
+    if new.kind == SUPPLY then return skill.estates end
+    if new.kind == SPELL then
+        local spell = W.game:spell(new.subject)
+        local schools = if spell then spell.schools else 0
+        if bit32.btest(schools, 4) then return skill.waterMagic end
+        if bit32.btest(schools, 8) then return skill.earthMagic end
+        if bit32.btest(schools, 2) then return skill.fireMagic end
+        if bit32.btest(schools, 1) then return skill.airMagic end
         return skill.diplomacy
     end
-    if bit32.btest(e.flags, 4) then return skill.archery end
-    if bit32.btest(e.flags, 2) then return skill.tactics end
+    local troop = W.game:creature(new.subject)
+    if troop and troop:is(C.trait.shooter) then return skill.archery end
+    if troop and troop:is(C.trait.flying) then return skill.tactics end
     return skill.offence
 end
 
-local function lessons(e: E.RebornSkills, r: E.RebornSkillsResult)
-    if e.ability == SKILL then
-        r.skill[0] = e.subject
-        r.mastery = 2
-        return
-    end
-    r.mastery = 1
-    local first = firstSkill(e)
-    if not e.banned[first] then r.skill[0] = first end
-
-    local choices: {number} = {}
-    for _, candidate in ipairs(extras[e.path + 2]) do
+-- The skills in the order the hero learns them, all at one rank.
+local function lessons(faction: number, new: Talent): ({number}, number)
+    if new.kind == SKILL then return {new.subject}, 2 end
+    local learned: {number}, choices: {number} = {}, {}
+    local first = firstSkill(new)
+    if not banned(first) then table.insert(learned, first) end
+    for _, candidate in ipairs(extras[new.path + 2]) do
         local id = candidate
-        if e.profession // 2 == 4 and (id == skill.leadership or id == skill.wisdom) then
-            id = skill.necromancy
-        end
-        if not e.banned[id] and id ~= r.skill[0] then table.insert(choices, id) end
+        if faction == 4 and (id == skill.leadership or id == skill.wisdom) then id = skill.necromancy end
+        if not banned(id) and id ~= learned[1] then table.insert(choices, id) end
     end
-    if #choices > 0 then
-        local slot = if r.skill[0] >= 0 then 1 else 0
-        r.skill[slot] = choices[G.roll(0, #choices - 1) + 1]
+    if #choices > 0 then table.insert(learned, choices[G.roll(1, #choices)]) end
+    return learned, 1
+end
+
+-- A successor with another name and specialty takes the place of a hero who
+-- serves nobody.
+local function renew(hero: W.Hero): boolean
+    if hero.owner then return false end
+    local faction = hero.profession // 2
+    local found: Talent? = nil
+    for _ = 1, 64 do
+        local new = draft(faction, hero.profession % 2 == 1, nil)
+        if new and not same(hero, new) then
+            found = new
+            break
+        end
+    end
+    local new = found or reserve(C.resource.gold)
+    if same(hero, new) then new = reserve(C.resource.wood) end
+    local learned, rank = lessons(faction, new)
+    if not hero:renew() then return false end
+
+    local birth = if births:get() == 2147483647 then 1 else births:get() + 1
+    births:set(birth)
+    hero:rename(called(hero.id, birth))
+    for stat = 0, 3 do hero:setPrimary(stat, new.primary[stat + 1]) end
+    grant(hero, new)
+    if new.path == 1 then hero.book = true end
+    for _, id in ipairs(learned) do hero:setSkill(id, rank) end
+    hero:rest()
+    hero.mana = math.min(32767, hero.maxMana)
+    return true
+end
+
+-- Outlaws are successors too. Only Mortal Heroes lets a beaten hero go.
+local function beaten(e: E.HeroBeaten, _: E.HeroBeatenResult)
+    if not e.escaped and G.enabled("mortal_heroes") then renew(e.hero) end
+end
+
+-- The next map of a campaign can forbid what a specialty is about.
+local function arrive(_: E.MapPrepared, _r: E.MapPreparedResult)
+    if not W.game.campaign then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local packed = drawn:get(hero)
+        if packed == 0 then continue end
+        local kept: {number} = {}
+        for slot = 1, 4 do kept[slot] = bit32.extract(packed, 4 * (slot - 1), 4) end
+        local faction, mage = hero.profession // 2, hero.profession % 2 == 1
+        local new = draft(faction, mage, kept)
+        for _ = 1, 63 do new = new or draft(faction, mage, nil) end
+        local granted = new or reserve(C.resource.gold)
+        if not same(hero, granted) then
+            grant(hero, granted)
+            continue
+        end
+        if granted.spell >= 0 and not hero:knows(granted.spell) then hero:teach(granted.spell) end
+        if machine(granted) >= 0 and not hero:wears(machine(granted)) then hero:equip(machine(granted)) end
     end
 end
+
+-- ------------------------------------------------- what a specialty does
 
 local function spellDamage(base: number, level: number): number
     return G.measure("power", base, {level = math.max(0, level)})
 end
 
-local curses = {words.attackCurse, words.defenseCurse, words.damageCurse, words.speedCurse}
-local notices = {
-    {text = words.attackNotice, sound = "WEAKNESS", effect = C.effect.weakness},
-    {text = words.defenseNotice, sound = "DISRUPTR", effect = C.effect.disruptiveRayBurst},
-    {text = words.damageNotice, sound = "CURSE", effect = C.effect.curse},
-    {text = words.speedNotice, sound = "MUCKMIRE", effect = C.effect.muckAndMire},
+local curses = {
+    {text = words.attackCurse, notice = words.attackNotice, sound = "WEAKNESS.82m", effect = C.effect.weakness},
+    {text = words.defenseCurse, notice = words.defenseNotice, sound = "DISRUPTR.82m", effect = C.effect.disruptiveRayBurst},
+    {text = words.damageCurse, notice = words.damageNotice, sound = "CURSE.82m", effect = C.effect.curse},
+    {text = words.speedCurse, notice = words.speedNotice, sound = "MUCKMIRE.82m", effect = C.effect.muckAndMire},
 }
 
-local function describe(e: E.RebornText, r: E.RebornTextResult)
-    local title = e.names[0]
+-- The spell of a successor's specialty, -1 for any other hero.
+local function mastered(hero: W.Hero?): number
+    if not hero or hero.specialty ~= SPELL or drawn:get(hero) == 0 then return -1 end
+    return hero.specialtySubject
+end
+
+local function describe(e: E.SpecialtyText, r: E.SpecialtyTextResult)
+    local hero = e.hero
+    if drawn:get(hero) == 0 then return end
+    local kind, subject = hero.specialty, hero.specialtySubject
     local detail = ""
-    if e.ability == SKILL then
-        detail = words.skill({skill = title})
-    elseif e.ability == CREATURE then
-        detail = words.creature({troops = title})
-    elseif e.ability == SUPPLY then
-        detail = words.income({resource = title, amount = if e.subject == C.resource.gold then 350 else 1})
-    elseif e.ability == UPGRADE then
-        title = e.names[2]
-        detail = words.upgrade({first = e.names[0], second = e.names[1], troops = title})
-    elseif e.ability == SPELL then
-        if e.subject < #curses then
-            title = words.aura()
-            detail = curses[e.subject + 1]()
-        else
-            detail = words.spell({spell = title, bonus = spellDamage(100, 1) - 100})
+    if kind == SKILL then
+        detail = words.skill({skill = r.title})
+    elseif kind == CREATURE then
+        detail = words.creature({troops = r.title})
+    elseif kind == SUPPLY then
+        detail = words.income({resource = r.title, amount = if subject == C.resource.gold then 350 else 1})
+    elseif kind == UPGRADE then
+        for _, row in ipairs(promotions) do
+            local first, second = W.game:creature(row.from), W.game:creature(row.from + 1)
+            if row.into == subject and first and second then
+                detail = words.upgrade({first = first.plural, second = second.plural, troops = r.title})
+            end
         end
+    elseif subject < #curses then
+        r.title = words.aura()
+        detail = curses[subject + 1].text()
+    else
+        detail = words.spell({spell = r.title, bonus = spellDamage(100, 1) - 100})
     end
-    r.title = title
-    r.text = words.specialty({title = title, detail = detail})
+    r.text = words.specialty({title = r.title, detail = detail})
 end
 
-local function announce(e: E.AuraNotice, r: E.AuraNoticeResult)
-    if e.aura >= #notices then return end
-    local notice = notices[e.aura + 1]
-    r.text = notice.text({hero = e.hero})
-    r.sound = notice.sound
-    r.effect = notice.effect
+-- Halve a number of the stack, or bring its damage down to the least.
+local function weaken(stack: W.Stack, curse: number): boolean
+    if curse == 0 and stack.attack > 0 then
+        stack.attack //= 2
+    elseif curse == 1 and stack.defense > 0 then
+        stack.defense //= 2
+    elseif curse == 2 and stack.maxDamage ~= stack.minDamage then
+        stack.maxDamage = stack.minDamage
+    elseif curse == 3 and stack.speed >= 2 then
+        stack.speed //= 2
+    else
+        return false
+    end
+    return true
 end
 
-local function aura(e: E.BattleTraits, r: E.BattleTraitsResult)
-    if e.unit == unit.arrowTowers then return end
-    if e.aura == 0 and r.attack > 0 then
-        r.attack = r.attack // 2
-    elseif e.aura == 1 and r.defense > 0 then
-        r.defense = r.defense // 2
-    elseif e.aura == 2 then
-        r.high = r.low
-    elseif e.aura == 3 and r.speed >= 2 then
-        r.speed = r.speed // 2
+local function aura(e: E.RoundStarted, _: E.RoundStartedResult)
+    local battle = e.battle
+    if battle.round ~= 1 then return end
+    for source = 0, 1 do
+        local hero = battle:hero(source)
+        local curse = mastered(hero)
+        if not hero or curse < 0 or curse >= #curses then continue end
+        local affected: {number} = {}
+        for side = 0, 1 do
+            for _, stack in ipairs(battle:stacks(side)) do
+                if stack.alive and stack.creature ~= unit.arrowTowers and weaken(stack, curse) then
+                    table.insert(affected, stack.id)
+                end
+            end
+        end
+        if #affected == 0 or battle.quick then continue end
+        local news = curses[curse + 1]
+        W.ui:log(news.notice({hero = hero.name}))
+        W.ui:sound(news.sound)
+        battle:show(news.effect, affected)
     end
 end
 
-local function amplify(hit: E.DamageContext, amount: number): number
-    local mage = hit.caster
-    if hit.step == "magic" and amount > 0 and mage.hero >= 0 and mage.reborn
-        and hit.spell >= #curses and hit.spell == mage.spellSpecialty then
-        return spellDamage(amount, mage.level)
+local function amplify(e: E.Damaging, r: E.DamagingResult)
+    local hero = e.hero
+    if hero and r.amount > 0 and e.spell >= #curses and mastered(hero) == e.spell then
+        r.amount = spellDamage(r.amount, hero.level)
     end
-    return amount
 end
-
-local amplified = Combat.damage(amplify)
 
 return table.freeze({
-    choose = choose, lessons = lessons, describe = describe, announce = announce,
-    aura = aura, damage = amplified.apply, estimate = amplified.estimate,
+    renew = renew, mastered = mastered, beaten = beaten, arrive = arrive, describe = describe, aura = aura, amplify = amplify,
 })

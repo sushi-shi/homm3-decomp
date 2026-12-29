@@ -499,7 +499,7 @@ struct WindowItem {
     int number;
     Type type;
     std::string help, picture;
-    int x, y, width, height, color;
+    int x, y, width, height, color, letters;
     bool clickable, visible, enabled;
     // Of a list. `marked` counts from 1, `top` is the first row in sight.
     std::vector<std::string> rows;
@@ -612,6 +612,7 @@ public:
         item->width = w;
         item->height = h;
         item->color = font::PRIMARY;
+        item->letters = 2;
         item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
         item->visible = item->enabled = true;
         item->marked = item->top = 0;
@@ -1156,6 +1157,27 @@ int itemColorSet(WindowItem& self, Call& c)
         return fault(c, "only a text has a color from 0 to 255");
     self.color = c.args[0];
     text->SetColor(font::TColor(c.args[0]));
+    self.window->changed();
+    return Done;
+}
+
+static const char* const s_letters[] = { "smalfont.fnt", "medfont.fnt", "bigfont.fnt" };
+
+int itemSize(WindowItem& self, Call& c)
+{
+    const textWidget* text = textOf(self);
+    return text ? number(c, self.letters) : fault(c, "this item has no text");
+}
+
+int itemSizeSet(WindowItem& self, Call& c)
+{
+    textWidget* text = textOf(self);
+    if (!text || c.args[0] < 1 || c.args[0] > int(sizeof(s_letters) / sizeof(s_letters[0])))
+        return fault(c, "a text has the size 1 to 3");
+    self.letters = c.args[0];
+    font* before = text->Font;
+    text->Font = ResourceManager::GetFont(s_letters[c.args[0] - 1]);
+    ResourceManager::Dispose(before);
     self.window->changed();
     return Done;
 }

@@ -128,7 +128,6 @@ set(era_sources
   era_maps.cpp
   era_mithril.cpp
   era_merit_windows.cpp
-  era_bounty_windows.cpp
   era_battle_log.cpp
   era_battle_keys.cpp
   era_quest_log.cpp
@@ -158,7 +157,7 @@ set(era_sources
   era_input.cpp
   era_night.cpp
   era_achievements.cpp
-  era_mortality.cpp
+  era_specialty.cpp
   era_ranks.cpp
   era_rank_window.cpp
   era_talents.cpp

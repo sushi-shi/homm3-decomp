@@ -210,9 +210,6 @@
     <ClCompile Include="era_bonus_table.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_bounty_windows.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_buttons.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -429,7 +426,7 @@
     <ClCompile Include="era_monsters.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_mortality.cpp">
+    <ClCompile Include="era_specialty.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_movement.cpp">
@@ -1244,9 +1241,6 @@
     <ClInclude Include="..\..\include\Game\era_bonus_table.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_bounty_windows.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_buttons.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1454,7 +1448,7 @@
     <ClInclude Include="..\..\include\Game\era_modes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_mortality.h">
+    <ClInclude Include="..\..\include\Game\era_specialty.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_neutral.h">

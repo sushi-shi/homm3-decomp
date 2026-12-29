@@ -21,13 +21,12 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
 // battle never supplies the defender, walls or equipment for another.
 class BattleRewards {
     int m_id[2], m_owner[2], m_equipped[2];
-    type_point m_origin[2];
     bool m_town, m_fortified;
 
 public:
     BattleRewards(const hero* left, const hero* right, const town* city);
     void borrowedAttacker() { m_id[0] = -1; }
-    bool complete(int side, bool simulated, bool finishHeroes, bool retreated,
+    void complete(int side, bool simulated, bool finishHeroes, bool retreated,
                   bool surrendered, FieldTraining* training);
 };
 }

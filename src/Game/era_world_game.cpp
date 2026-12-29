@@ -376,6 +376,16 @@ int playerEnter(playerData& self, Call& c)
 }
 
 int playerBanner(playerData& self, Call& c) { return words(c, gOwnedByColor[colorOf(self)]); }
+int playerDeadline(playerData& self, Call& c) { return number(c, self.iDeathCountDown); }
+
+int playerDeadlineSet(playerData& self, Call& c)
+{
+    if (c.args[0] < -1 || c.args[0] > SCHAR_MAX)
+        return fault(c, "a player lasts -1 to 127 days without a town");
+    self.iDeathCountDown = (signed char)c.args[0];
+    return Done;
+}
+
 int playerVacant(playerData& self, Call& c) { return number(c, vacant(colorOf(self))); }
 
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }

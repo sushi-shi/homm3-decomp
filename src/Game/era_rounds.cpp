@@ -29,7 +29,7 @@
 #include "era_neutral.h"
 #include "era_challenge.h"
 #include "era_modes.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_magic.h"
 #include "era_arcana.h"
 #include "era_commanders.h"
@@ -189,10 +189,6 @@ void battleRound(combatManager& battle)
         meritNotes();
     }
     nextRound(battle);
-    if (first) {
-        // OnBattleRound_Quit, after every other script.
-        battleAuras(battle);
-    }
     Rules::field(battle, false);
 }
 

@@ -100,14 +100,8 @@
       "collect": "Take the gold"
     },
     "events": {
-      "BountyBoard": "outlaw_bands.board",
-      "Bounty": "outlaw_bands.recruit",
-      "RogueKit": "outlaw_bands.kit",
-      "RogueGift": "outlaw_bands.gift",
-      "RogueArmy": "outlaw_bands.army",
-      "RogueDay": "outlaw_bands.provision",
-      "BountyNews": "outlaw_bands.news",
-      "BattleReward": "outlaw_bands.claim"
+      "TurnStarted": {"rule": "outlaw_bands.morning", "priority": 10999},
+      "HeroBeaten": "outlaw_bands.claim"
     },
     "attributes": ["reward", "growth", "duration"], "media": "wog",
     "bindings": [
@@ -150,13 +144,11 @@
     "description": "Specialties, training and combat effects for successors and recruited outlaws.",
     "shared": ["mortal_heroes", "bounty_hunting"],
     "events": {
-      "Rebirth": "reborn_specialties.choose",
-      "RebornSkills": "reborn_specialties.lessons",
-      "RebornText": "reborn_specialties.describe",
-      "AuraNotice": "reborn_specialties.announce",
-      "BattleTraits": "reborn_specialties.aura",
-      "BattleDamage": "reborn_specialties.damage",
-      "BattleEstimate": "reborn_specialties.estimate"
+      "HeroBeaten": {"rule": "reborn_specialties.beaten", "priority": -5000},
+      "MapPrepared": {"rule": "reborn_specialties.arrive", "priority": 9000},
+      "SpecialtyText": "reborn_specialties.describe",
+      "RoundStarted": {"rule": "reborn_specialties.aura", "priority": -5000},
+      "Damaging": {"rule": "reborn_specialties.amplify", "when": {"magic": true}}
     },
     "attributes": ["power"],
     "bindings": [

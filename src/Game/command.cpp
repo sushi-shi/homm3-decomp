@@ -5,7 +5,6 @@
 #include "era_marked_spells.h"
 #include "era_beasts.h"
 #include "era_attack_choice.h"
-#include "era_mortality.h"
 #include "era_repairs.h"
 #include "era_rematch.h"
 #include "era_before_battle.h"

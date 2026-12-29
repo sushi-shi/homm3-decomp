@@ -18,7 +18,6 @@
 #include "era_emissary.h"
 #include "era_fate.h"
 #include "era_frame.h"
-#include "era_mortality.h"
 #include "bridge.h"
 
 #include <stdio.h>

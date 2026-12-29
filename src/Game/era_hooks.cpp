@@ -16,6 +16,7 @@
 #include "era_map_names.h"
 #include "era_occasion.h"
 #include "era_world_api.h"
+#include "era_world_impl.h"
 #include "era_creatures.h"
 #include "bridge.h"
 
@@ -529,6 +530,39 @@ void classTitle(const hero& who, char* text, unsigned size)
         return;
     strncpy(text, r.text, size - 1);
     text[size - 1] = 0;
+}
+
+static void copyText(char* out, unsigned size, const char* text)
+{
+    strncpy(out, text, size - 1);
+    out[size - 1] = 0;
+}
+
+void specialtyText(const hero& who, char* title, unsigned titleSize, char* text, unsigned textSize)
+{
+    if (!handles(onSpecialtyText) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    SpecialtyText e = { who.id };
+    SpecialtyTextResult r = {{0}};
+    copyText(r.title, sizeof(r.title), title);
+    copyText(r.text, sizeof(r.text), text);
+    if (!emit(e, r))
+        return;
+    copyText(title, titleSize, r.title);
+    copyText(text, textSize, r.text);
+}
+
+void heroBeaten(const hero& who, int player, const hero* victor, int winner, const town* site, bool escaped, bool human)
+{
+    if (!handles(onHeroBeaten) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || who.playerOwner >= 0)
+        return;
+    const type_point at = who.get_location();
+    HeroBeaten e = { who.id, unsigned(player) < kNumPlayers ? player : -1, victor && inPlay(*victor) ? int(victor->id) : -1,
+                     unsigned(winner) < kNumPlayers ? winner : -1, World::squareOf(at.x, at.y, at.z),
+                     site ? int(site->id) : -1, escaped, human };
+    HeroBeatenResult r;
+    emit(e, r);
+    World::settle();
 }
 
 void heroOffered(const hero& who, int player)

@@ -20,7 +20,6 @@
 #include "era_ranks.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
-#include "era_bounty_windows.h"
 #include "era_party.h"
 #include "era_charter.h"
 #include "era_cells.h"
@@ -28,7 +27,7 @@
 #include "era_rules.h"
 #include "soundmgr.h"
 #include "era_editor.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "spelldefs.h"
 #include "era_sites.h"
 #include "era_abyss.h"
@@ -230,7 +229,7 @@ static void changeLord(THeroID id, int recipient, bool visiting)
     gpGame->SetVisibility(who->mapX,who->mapY,who->mapZ,recipient,who->GetVisibility(),false);
 }
 
-static void activate(int color,int team,const Bonus& grant,int days);
+static void activate(int color, int team, int days);
 
 static bool ensurePlayer(int player)
 {
@@ -239,8 +238,7 @@ static bool ensurePlayer(int player)
     int team=freeTeam();
     if (team<0)
         return false;
-    Bonus empty={0};
-    activate(player,team,empty,7);
+    activate(player,team,7);
     return true;
 }
 
@@ -459,46 +457,24 @@ int freePrisoner()
     return count ? pool[Random(0, count - 1)] : -1;
 }
 
-// A tavern must respect this player's availability bit. Invaders arrive
-// without using a tavern, but cannot take a reserved or deployed hero.
-static bool freeFor(int id, int except, int player)
+// A tavern must respect this player's availability bit. NO_PLAYER asks for a
+// hero who comes another way. Nobody can take a reserved or deployed one.
+static bool freeFor(int id, int player)
 {
-    return id != except && gpGame->heroAllocInfo[id] == hero::HERO_AVAILABILITY_FREE &&
+    return gpGame->heroAllocInfo[id] == hero::HERO_AVAILABILITY_FREE &&
            (player == NO_PLAYER || gpGame->m_heroPoolMap[id][player]) && available(id);
 }
 
-int spareHero(int except, int player)
-{
-    if (player != NO_PLAYER && unsigned(player) >= kNumPlayers)
-        return -1;
-    int pool[kNumHeroes];
-    int count = 0;
-    for (int i = 0; i < kNumHeroes; ++i)
-        if (freeFor(i, except, player))
-            pool[count++] = i;
-    return count ? pool[Random(0, count - 1)] : -1;
-}
-
-// OW:I/D/T/R change the player and team label in place. In particular
-// OW:T never changes the map's original count of teams or available seats.
-static void revive(int color, int team, const Bonus& grant, int days)
+// The new player keeps the personality of the seat; nothing is drawn for it.
+static void activate(int color, int team, int days)
 {
     playerData& p = gpGame->player[color];
     gpGame->playerDead[color] = false;
     gpGame->sMapHeader.teamInfo[color] = char(team);
     p.isHuman = false;
     p.iDeathCountDown = (signed char)days;
-    int resources[] = { grant.wood, grant.mercury, grant.ore, grant.sulfur,
-                        grant.crystal, grant.gems, grant.gold };
     for (int i = 0; i < NUM_RESOURCES; ++i)
-        p.resources[i] = resources[i];
-}
-
-// The new player keeps the personality of the seat; nothing is drawn for it.
-static void activate(int color, int team, const Bonus& grant, int days)
-{
-    playerData& p = gpGame->player[color];
-    revive(color, team, grant, days);
+        p.resources[i] = 0;
     if (!gpGame->sMapHeader.PlayerSlotAttributes[color].CanBeComputer &&
         !gpGame->sMapHeader.PlayerSlotAttributes[color].CanBeHuman &&
         gpGame->sMapHeader.numPlayers < kNumPlayers)
@@ -583,7 +559,7 @@ bool offerHero(int id, int player)
 
 bool canRecruit(int id, int player)
 {
-    return freeFor(id,-1,player);
+    return freeFor(id, player);
 }
 
 bool enterPlayer(int color, int days, int ally)
@@ -591,8 +567,7 @@ bool enterPlayer(int color, int days, int ally)
     const int team = ally < 0 ? freeTeam() : gpGame->sMapHeader.teamInfo[ally];
     if (!vacant(color) || team < 0)
         return false;
-    Bonus nothing = {0};
-    activate(color,team,nothing,days);
+    activate(color, team, days);
     return true;
 }
 
@@ -636,7 +611,7 @@ bool clearLand(const NewmapCell& c)
 
 bool idleHero(int id)
 {
-    return freeFor(id, -1, NO_PLAYER);
+    return freeFor(id, NO_PLAYER);
 }
 
 bool enlistHero(hero& who, int player, const type_point& at)
@@ -646,381 +621,10 @@ bool enlistHero(hero& who, int player, const type_point& at)
         gpGame->player[player].numHeroes >= maxHeroes() || !clearLand(*gpGame->get_cell(at)))
         return false;
     settleHero(who, player, at);
+    if (gpGame->IsHuman(player))
+        gpGame->SetVisibility(at.x, at.y, at.z, player, who.GetVisibility(), false);
     who.maxMobility = who.currMobility = who.GetMobility();
     return true;
-}
-
-// The leader needs a clear centre and at least six clear neighbours.
-//   1 4 7
-//   2 @ 8
-//   3 6 9
-bool rogueSite(type_point point)
-{
-    if (point.x < 1 || point.y < 1 || point.x >= MAP_WIDTH-1 || point.y >= MAP_HEIGHT-1 ||
-        point.z < 0 || point.z >= gpGame->GetNumMapLevels())
-        return false;
-    int count = 0;
-    for (int i = 0; i < 9; ++i) {
-        const NewmapCell& c = *gpGame->worldMap.cell(point.x+i/3-1, point.y+i%3-1, point.z);
-        if (clearLand(c))
-            ++count;
-        else if (i == 4)
-            return false;
-    }
-    return count >= 7;
-}
-
-static void equipRogue(hero& h, int day, int items)
-{
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[h.id];
-    // Option 788 stores its four curses as spell specialties numbered
-    // 0 through 3. They do not teach the adventure spell with that number.
-    const bool aura = read(Reborn, h.id) && a.m_type == eHeroAbilitySpell && unsigned(a.m_subject) < 4;
-    RogueKit e = { day, h.GetPrimarySkill(ePriSkillKnowledge), h.SSLevel[eSecSkillWisdom],
-                   a.m_type, aura ? -1 : a.m_subject, h.IsWieldingArtifact(eArtifactSpellbook) != 0 };
-    RogueKitResult r = {0};
-    if (!emit(e, r))
-        return;
-    if (r.book && !e.book)
-        h.GiveArtifact(eArtifactSpellbook, false, false);
-    int i;
-    const bool specialist = e.specialty == eHeroAbilitySpell && unsigned(e.subject) < kNumSpells;
-    if (r.learns && (specialist || h.IsWieldingArtifact(eArtifactSpellbook))) {
-        if (specialist)
-            h.AddSpell(a.m_subject);
-        int pool[kNumSpells], count = 0;
-        for (int spell = 0; spell < kNumSpells; ++spell)
-            if ((akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT) && akSpellTraits[spell].m_level <= r.maxLevel &&
-                !gpGame->m_spellDisabledInfo[spell])
-                pool[count++] = spell;
-        for (i = 0; i < r.spells && count; ++i)
-            h.AddSpell(pool[Random(0, count-1)]);
-    }
-    const int minimum = h.GetPrimarySkill(ePriSkillKnowledge)*10;
-    if (h.mana < minimum)
-        h.mana = short(minimum);
-    for (i = 0; i < items; ++i) {
-        RogueGift gift = { day };
-        RogueGiftResult prize = { ArtifactClassTreasure };
-        if (!emit(gift, prize))
-            return;
-        int id = randomArtifact(prize.rarity);
-        if (id >= 0)
-            h.GiveArtifact(TArtifact(id), false, false);
-    }
-}
-
-// The original's three lists: b and g for each place of the board, n for each
-// player. A notice is the hero and one, or below zero the color of a gang
-// that founded a kingdom.
-enum BountyNewsKind { WantedNews, KingdomNews, OverNews };
-
-static int boardSize()
-{
-    BountyBoard e = { MAP_WIDTH*MAP_HEIGHT*gpGame->GetNumMapLevels() };
-    BountyBoardResult r = { 1 };
-    emit(e, r);
-    return min(r.slots, 8);
-}
-
-static int banditSeat()
-{
-    int p = read(Outlaws, 0) - 1;
-    return p < kNumPlayers ? p : -1;
-}
-
-static void clearPlace(int place)
-{
-    int id = read(BanditHero, place) - 1;
-    if (id >= 0)
-        store(PriceOnHead, id, 0);
-    store(BanditHero, place, 0);
-}
-
-static void postNotice(int notice)
-{
-    for (int i = 0; i < kNumPlayers; ++i) {
-        const bool audience = !gpGame->playerDead[i] && (notice > 0 || gpGame->IsHuman(i));
-        store(WantedNotice, i, audience ? notice : 0);
-    }
-}
-
-static int freePlace(int places)
-{
-    for (int i = 0; i < places; ++i)
-        if (!read(BanditHero, i))
-            return i;
-    return -1;
-}
-
-static bool news(int kind, const char* name, int reward, BountyNewsResult& r)
-{
-    BountyNews e = { kind };
-    strncpy(e.hero, name, sizeof(e.hero) - 1);
-    e.reward = reward;
-    return emit(e, r);
-}
-
-bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult& rule)
-{
-    if (id < 0 || id >= kNumHeroes || owner < 0 || owner >= kNumPlayers ||
-        !freeFor(id, -1, NO_PLAYER) || !rogueSite(point))
-        return false;
-    playerData& p = gpGame->player[owner];
-    if (p.numHeroes >= maxHeroes())
-        return false;
-    const int place = freePlace(boardSize());
-    if (place < 0)
-        return false;
-    int i;
-    hero& h = gpGame->heroPool[id];
-    RogueArmy e = {day};
-    for (i = 0; i < 147; ++i)
-        e.fight[i] = akCreatureTypeTraits[i].baseFightValue;
-    RogueArmyResult r = {{0}};
-    if (!emit(e, r))
-        return false;
-    for (i = 0; i < 4; ++i)
-        if (!unitAvailable(r.units[i]) || r.counts[i] <= 0)
-            return false;
-    if (!revive(&h))
-        return false;
-    if (rule.experience)
-        h.GiveExperience(rule.experience, true, false);
-    equipRogue(h, day, rule.equipment);
-    if (!freeFor(id, -1, NO_PLAYER) || !rogueSite(point) ||
-        p.numHeroes >= maxHeroes() || read(BanditHero, place))
-        return false;
-    h.heroArmy.Initialize();
-    for (i = 0; i < 4; ++i)
-        setStack(h.heroArmy, i, r.units[i], r.counts[i]);
-    h.maxMobility = h.currMobility = h.GetMobility();
-    // HE:P moves an unowned hero and HE:O only changes the roster. By the
-    // first reveal OW:T has removed the vacant slot from its old team.
-    if (gpGame->playerDead[owner])
-        revive(owner, -1, rule.grant, 127);
-    else
-        gpGame->sMapHeader.teamInfo[owner] = -1;
-    settleHero(h, owner, point);
-    p.iDeathCountDown = 127;
-    h.patrolX = point.x;
-    h.patrolY = point.y;
-    h.patrolRadius = char(rule.patrol);
-    store(Outlaws, 0, owner+1);
-    store(OutlawDay, 0, rule.nextDay);
-    store(BanditHero, place, id+1);
-    store(PriceOnHead, id, rule.reward);
-    postNotice(id+1);
-    return true;
-}
-
-static void supplyRogue(hero& h)
-{
-    RogueDay e = {0};
-    int i;
-    for (i = 0; i < 7; ++i)
-        e.tier[i] = -1;
-    RogueDayResult r = {{0}};
-    if (!emit(e, r))
-        return;
-    playerData& p = gpGame->player[h.playerOwner];
-    int add[] = {r.grant.wood, r.grant.mercury, r.grant.ore, r.grant.sulfur,
-                 r.grant.crystal, r.grant.gems, r.grant.gold};
-    for (i = 0; i < 7; ++i)
-        if (p.resources[i] <= INT_MAX-add[i])
-            p.resources[i] += add[i];
-    if (h.experience <= INT_MAX - r.experience)
-        h.GiveExperience(r.experience, true, false);
-    // Option 725, lines 125-136. A promotion can reseed the stream
-    // and change the army before the first occupied slot is read.
-    e.phase = 1;
-    for (i = 0; i < 7; ++i) {
-        int type = h.heroArmy.armies[i];
-        e.tier[i] = unitAvailable(type) && h.heroArmy.numTroops[i] > 0 ? akCreatureTypeTraits[type].level : -1;
-    }
-    RogueDayResult recruits = {{0}};
-    if (!emit(e, recruits))
-        return;
-    for (i = 0; i < 7; ++i)
-        if (e.tier[i] >= 0 && h.heroArmy.numTroops[i] <= INT_MAX-recruits.increase[i])
-            h.heroArmy.numTroops[i] += recruits.increase[i];
-}
-
-// Lines 51 to 356, at the start of each player's day.
-static void bountyDay(int player, bool announce)
-{
-    int seat = banditSeat();
-    const int places = boardSize();
-    // Option 725 reads c (WoG GetCurDate). The calendar uses three unsigned
-    // words and the calculation stays in int beyond Complete's short turn.
-    const int day = gpGame->day + (gpGame->week - 1) * DAYS_PER_WEEK +
-        (gpGame->month - 1) * DAYS_PER_MONTH;
-    const bool human = gpGame->IsHuman(player) != 0;
-    int i;
-    // A player can leave after a notice was posted. Also discard old
-    // notices for a bounty already claimed or a gang no longer in play.
-    for (i = 0; i < kNumPlayers; ++i) {
-        const int wanted = read(WantedNotice, i);
-        const bool expired = wanted > 0 && (seat < 0 || gpGame->heroPool[wanted-1].playerOwner != seat ||
-                                             !read(PriceOnHead, wanted-1));
-        if (expired || (wanted && gpGame->playerDead[i]))
-            store(WantedNotice, i, 0);
-    }
-    if (seat >= 0 && gpGame->player[seat].numTowns > 0) {
-        for (i = 0; i < places; ++i) {
-            int id = read(BanditHero, i) - 1;
-            if (id >= 0)
-                gpGame->heroPool[id].patrolRadius = -1;
-            clearPlace(i);
-        }
-        postNotice(KingdomNotice - seat);
-        // Line 78 repeats the team assignment when an outlaw takes a town.
-        gpGame->sMapHeader.teamInfo[seat] = -1;
-        // 255 days are -1 for the game, no limit.
-        gpGame->player[seat].iDeathCountDown = -1;
-        store(Outlaws, 0, 0);
-        store(OutlawDay, 0, day + 3);
-        seat = -1;
-    } else if (seat >= 0) {
-        int kept = 0;
-        for (i = 0; i < places; ++i) {
-            int id = read(BanditHero, i) - 1;
-            if (id < 0)
-                continue;
-            if (!gpGame->playerDead[seat] && gpGame->heroPool[id].playerOwner == seat)
-                ++kept;
-            else
-                clearPlace(i);
-        }
-        if (!kept) {
-            postNotice(0);
-            store(Outlaws, 0, 0);
-            seat = -1;
-        }
-        if (player == seat)
-            for (i = 0; i < places; ++i) {
-                int id = read(BanditHero, i) - 1;
-                if (id >= 0)
-                    supplyRogue(gpGame->heroPool[id]);
-            }
-    }
-
-    if (seat >= 0) {
-        bool other = false;
-        for (i = 0; i < kNumPlayers; ++i)
-            if (i != seat && i != player && !gpGame->playerDead[i] && !gpGame->OnSameTeam(i, player))
-                other = true;
-        if (!other) {
-            for (i = places - 1; i >= 0; --i) {
-                int id = read(BanditHero, i) - 1;
-                if (id >= 0 && gpGame->heroPool[id].playerOwner >= 0)
-                    gpGame->heroPool[id].Deallocate(true, false);
-                clearPlace(i);
-            }
-            postNotice(0);
-            store(Outlaws, 0, 0);
-            BountyNewsResult words = {{0}};
-            if (human && announce && news(OverNews, "", 0, words) && words.message[0])
-                NormalDialog(words.message, NORMAL_DIALOG_DEFAULT);
-            return;
-        }
-    }
-
-    const int notice = read(WantedNotice, player);
-    if (notice > 0) {
-        hero& h = gpGame->heroPool[notice-1];
-        const bool shown = human && announce;
-        if (seat >= 0 && h.playerOwner == seat) {
-            BountyNewsResult words = {{0}};
-            if (shown && !gbGoSolo && news(WantedNews, h.name, read(PriceOnHead, h.id), words))
-                showWanted(h, words);
-            gpGame->SetVisibility(h.mapX, h.mapY, h.mapZ, player, 3, false);
-            if (shown)
-                gpAdvManager->showPlace(h.get_location(), 5000);
-        }
-        store(WantedNotice, player, 0);
-    } else if (notice < 0 && human) {
-        const int color = KingdomNotice - notice;
-        BountyNewsResult words = {{0}};
-        if (announce && !gbGoSolo && news(KingdomNews, "", 0, words))
-            showKingdom(color, words);
-        store(WantedNotice, player, 0);
-    }
-
-    if (!human || freePlace(places) < 0)
-        return;
-    if (seat < 0) {
-        for (i = 0; i < kNumPlayers; ++i)
-            if (gpGame->playerDead[i] && !gpGame->player[i].numHeroes && !gpGame->player[i].numTowns)
-                break;
-        if (i == kNumPlayers)
-            return;
-        seat = i;
-    }
-    // Invaders may already occupy all eight slots. Try again on a
-    // later turn without reserving the color, a hero or a board entry.
-    if (gpGame->player[seat].numHeroes >= maxHeroes())
-        return;
-    Bounty e = { day, read(OutlawDay, 0) };
-    BountyResult r = {0};
-    if (!emit(e, r) || !r.spawn)
-        return;
-    int id = spareHero(-1, NO_PLAYER);
-    if (id < 0)
-        return;
-    for (i = 0; i < 30; ++i) {
-        int x = Random(1, MAP_WIDTH-2);
-        int y = Random(1, MAP_HEIGHT-2);
-        type_point point(x, y, Random(0, gpGame->GetNumMapLevels()-1));
-        if (rogueSite(point)) {
-            spawnRogue(seat, id, point, day, r);
-            break;
-        }
-    }
-}
-
-void bountyTurn(int player, bool announce)
-{
-    if (!handles(onBounty) || player < 0 || player >= kNumPlayers || gpGame->playerDead[player])
-        return;
-    bountyDay(player, announce);
-    // Give each remaining player a chance to see the gang before it moves.
-    if (player != banditSeat())
-        return;
-    for (int i = 0; i < kNumPlayers; ++i) {
-        int notice = read(WantedNotice, i);
-        if (notice > 0)
-            gpGame->heroPool[notice-1].currMobility = 0;
-    }
-}
-
-// A defeated hero retains his old coordinates. Check the actual cell
-// before allowing placement, including heroes already reserved in a tavern.
-bool canRecruitCaptive(const hero& who, type_point home)
-{
-    return unsigned(home.x) < MAP_WIDTH && unsigned(home.y) < MAP_HEIGHT &&
-        unsigned(home.z) < gpGame->GetNumMapLevels() && canReserveHero(who.id) &&
-        gpGame->heroAllocInfo[who.id] == hero::HERO_AVAILABILITY_FREE &&
-        clearLand(*gpGame->get_cell(home));
-}
-
-// Option 725, lines 574 and 584. The roster change is already committed.
-void placeCaptive(hero& who, int owner, type_point home)
-{
-    // A decisive defeat emptied the captive's army.
-    if (!who.heroArmy.HasCreatures())
-        setStack(who.heroArmy, 0, eCreatureRogue, 1);
-    who.patrolX = who.patrolY = hero::kPatrolNone;
-    who.patrolRadius = -1;
-    who.maxMobility = who.GetMobility();
-    who.currMobility = 0;
-    who.mapX = home.x;
-    who.mapY = home.y;
-    who.mapZ = home.z;
-    if (owner == giCurPlayer)
-        gpAdvManager->TeleportTo(&who, home, "telptout.wav", false, true, false);
-    else
-        who.obscure_cell();
 }
 
 } // namespace Era

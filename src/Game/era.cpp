@@ -35,7 +35,7 @@
 #include "era_skills.h"
 #include "era_options.h"
 #include "era_neutral.h"
-#include "era_mortality.h"
+#include "era_specialty.h"
 #include "era_magic.h"
 #include "era_ranks.h"
 #include "era_translation.h"
@@ -627,7 +627,7 @@ void endScenario()
     Rules::resetRosterValues();
     resetOptions();
     clearMapState();
-    restoreHeroes();
+    restoreSpecialties();
     restoreNavigators();
     World::restoreTables();
     restoreRoster();
