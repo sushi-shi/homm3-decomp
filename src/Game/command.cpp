@@ -1868,7 +1868,7 @@ i32 combatManager::get_surrender_cost()
                 > currentArmy->numTroopsBattleResurrected) {
             cost += (currentArmy->numTroops
                      - currentArmy->numTroopsBattleResurrected)
-                  * Era::combatPrice(currentArmy->armyType);
+                  * Era::combatPrice(Heroes[currControl], currentArmy->armyType);
         }
     }
 
@@ -2059,7 +2059,7 @@ void combatManager::CheckGetAIMove()
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
                     combatValue += currentArmy->numTroops
-                        * Era::combatPrice(currentArmy->armyType);
+                        * Era::combatPrice(Heroes[currControl], currentArmy->armyType);
                 }
             }
 
@@ -2476,12 +2476,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     case COMBAT_ACTION_ARMY_MELEE_ATTACK: {
         any_action_taken = true;
-        TCreatureType original=currentArmy->armyType;
-        bool shooting=Era::meleeCommander(*currentArmy);
-        bool finished=process_move_then_attack(msg, action);
-        if (shooting && currentArmy->armyType==original)
-            currentArmy->sMonInfo.attributes|=creatureShootingArmy;
-        if (finished)
+        if (process_move_then_attack(msg, action))
             return 2;
         iReturn = 1;
         break;

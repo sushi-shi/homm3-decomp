@@ -231,8 +231,6 @@
   },
   "endowment": {
     "description": "Every occupied seat starts with an extra 12,000 gold, 20 wood, 20 ore and 10 of each rare material.",
-    "definitions": {
-      "starting": {"gold": 12000, "wood": 20, "ore": 20, "mercury": 10, "sulfur": 10, "crystal": 10, "gems": 10}
-    }
+    "events": {"MapPrepared": {"rule": "scenario_basics.endow", "priority": 7310}}
   }
 }

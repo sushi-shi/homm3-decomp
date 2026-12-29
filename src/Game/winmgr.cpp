@@ -3,6 +3,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_profile.h"
+#include "era_input.h"
 #include "era_map_drag.h"
 
 #include "bitmap16.h"
@@ -99,6 +100,9 @@ i32 heroWindowManager::Main(message& msg)
 {
     i32 result = 0;
 
+    // The buttons of a window take a key whether or not Alt is held.
+    if (Era::altKeyPressed(msg))
+        return MESSAGE_DISPATCH_CONSUME;
     heroWindow* w = tailWindow;
     while (w) {
         if (!w->IsAsleep()) {

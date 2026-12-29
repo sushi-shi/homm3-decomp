@@ -36,6 +36,7 @@
 #include "combatwindow.h"
 #include "spelldefs.h"
 #include "era_rules.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -262,11 +263,10 @@ bool rejectOutside(int x,int y,int left,int top,int width,int height)
 {
     return setting(World::SettingSwapBounds) && (x<left || y<top || x>=left+width || y>=top+height);
 }
-int combatPrice(int unit)
+int combatPrice(const hero* who, int unit)
 {
-    if (setting(World::SettingMachinePrice) && unit>=eCreatureCatapult && unit<=eCreatureAmmoCart)
-        return setting(World::SettingMachinePrice);
-    return akCreatureTypeTraits[unit].cost[GOLD];
+    const int price = akCreatureTypeTraits[unit].cost[GOLD];
+    return heroNumber(HeroNumberRansom, who, price, price, unit);
 }
 int combatClamp(int damage)
 {
@@ -348,24 +348,6 @@ bool redrawAdventureResources(int displayHeight)
 {
     return displayHeight < 660 || !plugins() || !gpTownManager || !gpExec
         || gpExec->currentManager != gpTownManager;
-}
-
-void repairMonsters()
-{
-    if (!setting(World::SettingSmallestBand) || !gpGame || !gpAdvManager)
-        return;
-    for (int z=0;z<gpGame->GetNumMapLevels();++z)
-        for (int y=0;y<MAP_HEIGHT;++y)
-            for (int x=0;x<MAP_WIDTH;++x) {
-                NewmapCell* cell=gpGame->worldMap.cell(x,y,z);
-                if (!cell->is_trigger || cell->type!=MONSTER)
-                    continue;
-                if (cell->monster_info.qty==setting(World::SettingCorruptBand)) {
-                    type_point p(x,y,z);
-                    gpAdvManager->EraseObj(cell,p,true);
-                } else if (cell->monster_info.qty<setting(World::SettingSmallestBand))
-                    cell->monster_info.qty=setting(World::SettingSmallestBand);
-            }
 }
 
 // The plugin of the Game Enhancement Mod keeps the last description it made and
@@ -568,15 +550,6 @@ void regainTurn(army& stack)
         stack.DefendBonus=0;
         stack.sMonInfo.attributes&=~creatureDefending;
     }
-}
-
-bool meleeCommander(army& stack)
-{
-    if (!setting(World::SettingCommanderMelee) || stack.armyType<eCreatureCommanderAttacker ||
-        stack.armyType>=eCreatureSylvanCentaur || !stack.Is(creatureShootingArmy))
-        return false;
-    stack.sMonInfo.attributes&=~creatureShootingArmy;
-    return true;
 }
 
 // The strongest penalty in a category replaces the stock -1. Own-army

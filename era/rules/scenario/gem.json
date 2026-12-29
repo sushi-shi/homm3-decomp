@@ -7,7 +7,7 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
-    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true},
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true},
       "creatures": {"pitLord": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
@@ -16,6 +16,11 @@
     },
     "events": {
       "Configuring": "classic_adjustments.repairs",
+      "DayStarted": {"rule": "classic_adjustments.firstBands", "priority": 3350},
+      "TurnStarted": {"rule": "classic_adjustments.dailyBands", "priority": 1450, "when": {"first": true}},
+      "Ordering": {"rule": "classic_adjustments.lowerBow", "when": {"order": "melee"}},
+      "Ordered": {"rule": "classic_adjustments.raiseBow", "when": {"order": "melee"}},
+      "HeroNumber": {"rule": "classic_adjustments.ransom", "when": {"what": "ransom"}},
       "Creature": "classic_adjustments.combat",
       "Looking": "classic_adjustments.keymaster",
       "Describing": {"rule": "classic_adjustments.guildCount", "when": {"screen": "kingdom", "item": "guilds"}}

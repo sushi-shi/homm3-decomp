@@ -888,18 +888,6 @@ bool badMorale(int score)
 {
     return SRandom(1, setting(World::SettingBadMoraleRoll) ? setting(World::SettingBadMoraleRoll) : 12) <= -moraleLimit(score);
 }
-void grantStart()
-{
-    for (int i = 0; i < kNumPlayers; ++i)
-        for (int j = 0; j < NUM_RESOURCES; ++j) {
-            i32& stock = gpGame->player[i].resources[j];
-            const int grant = setting(World::Setting(World::SettingStartingWood + j));
-            // The player records exist for all eight colors.
-            if (stock <= INT_MAX - grant)
-                stock += grant;
-        }
-}
-
 bool allowedSaveSlot(const char* name)
 {
     if (!name || !*name || *name == ' ')

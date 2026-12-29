@@ -25,6 +25,8 @@ void screenModifiers(ScreenCommand& e, int modifiers);
 // checks that subject again before accepting a purchase or showing it.
 bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, const Listener* controls = 0);
 bool altShortcut(unsigned key);
+// A key with Alt held that a rule waits for in a battle. True if it was taken.
+bool altKeyPressed(const message& msg);
 int textEntryScanCode(int scan);
 bool windowInput(HWND window, UINT msg, WPARAM value);
 bool screenInput(Screen screen, const message& msg, hero* selected = 0,

@@ -854,7 +854,6 @@ static void beginMap()
     // First Money and the Tyrant run on OnAfterErmInstructions, the question
     // who sees the map before the Tyrant. The replacements of script 78 run
     // later, on the first day's timer.
-    grantStart();
     rules.before(7090);
     // Option 882 also runs on OnAfterErmInstructions.
     const SiteScan supply(SiteStageStock);
@@ -979,7 +978,6 @@ void newDay()
     if (!later) {
         // On the first day the owner is already selected. On later days
         // the replay still belongs to the previous turn until startTurn.
-        repairMonsters();
         if (!day.before(3300))
             return;
     }

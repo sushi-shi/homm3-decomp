@@ -153,7 +153,18 @@ local function ringSet(e: E.HeroNumber, r: E.HeroNumberResult)
     end
 end
 
+-- 20 wood and ore, 10 of each rare material and gold, by resource.
+local gift = table.freeze({20, 10, 20, 10, 10, 10, 12000})
+local function endow(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for color = 0, 7 do
+        local player = W.game:player(color)
+        if not player then continue end
+        for i, amount in ipairs(gift) do player:give(i - 1, amount) end
+    end
+end
+
 return table.freeze({
+    endow = endow,
     campaign = campaign, reveal = reveal, settlements = settlements, storage = storage, upgrade = upgrade, roads
     = roads, marching = marching, sailing = sailing, ringSet = ringSet,
 })

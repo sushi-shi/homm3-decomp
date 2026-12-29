@@ -15,7 +15,7 @@ void clearAuras();
 bool classicNotice();
 bool redrawAdventureResources(int displayHeight);
 bool rejectOutside(int x,int y,int left,int top,int width,int height);
-int combatPrice(int unit);
+int combatPrice(const hero* who, int unit);
 int combatClamp(int damage);
 int replaySpeed(int normal);
 bool cheatCodes();
@@ -32,7 +32,6 @@ bool blockVisit(const hero& h);
 // GEM's ArtGuard.dll: the monster that watches a treasure.
 bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard);
 int restoredGuildLimit(const town& city);
-void repairMonsters();
 bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.
@@ -53,7 +52,6 @@ public:
 void regainTurn(army& stack);
 bool freeAttackHex(int hex);
 bool hasAttackSpace(const army& stack, int target);
-bool meleeCommander(army& stack);
 enum Influence { MoraleAura, MoralePenalty, LuckAura, LuckPenalty };
 int influence(const armyGroup* group,Influence kind,int* creature=0);
 bool describeInfluence(const armyGroup* group,Influence kind,std::string& line);

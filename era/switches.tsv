@@ -41,13 +41,6 @@ lairPictures	interface	-	-	era_creature_bank.cpp:askLair
 levelPortrait	interface	-	-	era_levels.cpp:input	
 levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm	
 levelFirst	interface	-	-	era_levels.cpp:skip	
-startingWood	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingMercury	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingOre	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingSulfur	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingCrystal	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingGems	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
-startingGold	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
 extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
 mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt era_turn_order.cpp:calendar	
 mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth	
@@ -90,7 +83,6 @@ ownerCheck	mechanic	scenario	open	game.cpp:GetNewHeroId	Repairs a mistake of the
 clearDefense	mechanic	scenario	open	era_repairs.cpp:regainTurn	Repairs a mistake of the engine.
 shipCombat	mechanic	scenario	open	era_repairs.cpp:waterBattle	Repairs a mistake of the engine.
 damageOverflow	mechanic	scenario	open	era_combat.cpp:stackDamage	Repairs a mistake of the engine.
-commanderMelee	mechanic	scenario	open	era_repairs.cpp:meleeCommander	
 foreignTown	mechanic	scenario	open	era_repairs.cpp:blockVisit	Repairs a mistake of the engine.
 swapBounds	interface	-	-	swapmgr.cpp:Main	
 tacticsPhase	limit	-	-	cmbtmgr.cpp:Open era_field.cpp:begin era_henchmen.cpp:henchValues events.cpp:DoCombat hero.cpp:SetupHeroView	The original game's own phase. The switch only turns it off.
@@ -101,9 +93,6 @@ freeDoor	mechanic	scenario	open	advspells.cpp:DimensionDoor	Repairs a mistake of
 multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	
 combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	
 replaySpeed	interface	-	-	event_record.cpp:play_recorded_events	
-machinePrice	mechanic	scenario	open	era_repairs.cpp:combatPrice	
-corruptBand	mechanic	scenario	open	era_repairs.cpp:repairMonsters	DayStarted can remove the band with object:remove.
-smallestBand	mechanic	scenario	open	era_repairs.cpp:repairMonsters	
 machines	limit	-	-	era_machines.cpp:mostMachines era_world_hero.cpp:heroSetMachines	
 extraMachines	limit	-	-	era_commanders.cpp through era_machines.cpp:extraMachineLimit	
 ballistaPrice	limit	-	-	era_machines.cpp:configureMachines	

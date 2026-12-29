@@ -79,8 +79,6 @@ int currentCampaignId();
 // Shows a hero with two other .pcx files until the scenario ends.
 bool portray(int id, const char* smallName, const char* largeName);
 bool beginScenario(bool loading, const std::string& savedChoice = std::string());
-// What the features give every player when a map begins.
-void grantStart();
 void configureTraits();
 void lateClasses();
 void describeArtifact(int id);

@@ -166,7 +166,7 @@ void Book::settings(int* values) const
 // number, a switch belongs to the first that moves it, and grants add up.
 void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 {
-    root.record({"content","artifacts","spells","limits","rules","starting","skillRates","upgrades","fort","creatures"});
+    root.record({"content","artifacts","spells","limits","rules","skillRates","upgrades","fort","creatures"});
     Data isolated;
     Data& d=enabled ? data : isolated;
     for (const auto& [group,map] : fields(root)) {
@@ -218,12 +218,6 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                 for (int i=0;i<3;++i)
                     ranks[i]=v[i].integer(1,id==skill::armorer || id==skill::resistance ? 10000 : 50000);
                 assign(d.skillRates,id,ranks,key);
-            } else if (group=="starting") {
-                const int id=s.id("Resource",key);
-                require(id<7,"starting grant needs a standard resource");
-                int& sum=d.settings[settingRows[World::SettingStartingWood+id].name];
-                sum+=value.integer(1,1000000);
-                require(sum<=1000000,"starting grant overflow");
             } else if (group=="upgrades" || group=="fort") {
                 const int from=s.id("Creature",key), to=s.id("Creature",value.string());
                 require(from!=to,"a creature cannot train into itself");

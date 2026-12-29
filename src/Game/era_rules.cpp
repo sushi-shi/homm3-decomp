@@ -690,9 +690,6 @@ void startTurn(int player)
     if (!begin.before(1500))
         return;
     if (first && later) {
-        // gem_fixes.erm 978 removes corrupt stacks through UN:O, which
-        // records the current player in the newly opened turn's replay.
-        repairMonsters();
         if (!begin.before(1400))
             return;
     }

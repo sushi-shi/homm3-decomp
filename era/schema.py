@@ -1255,10 +1255,11 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   marchSpeed    the speed that counts for a day's march, that of the slowest troops
 #   resistance    percentage that the troops gain against the spells of the hero "id"
 #   spellDiscount the spell points that troops save the hero, for the spell "id"
+#   ransom        the gold that a creature "id" counts for in the price of a surrender
 #   sacrifice     the hit points that the spell Sacrifice brings back
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage "
                     "vortexMana movement sailing maxMana nightMana tents sacrifice "
-                    "marchSpeed resistance spellDiscount")
+                    "marchSpeed resistance spellDiscount ransom")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -2658,7 +2659,7 @@ def generate():
     # The editor's command list is shared with the host's dispatch switch.
     for prefix, choice in (("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement), ("Hint", hintKind),
                            ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
-                           ("Request", screenAction), ("Open", screenPanel), 
+                           ("Request", screenAction), ("Open", screenPanel),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),
@@ -2681,7 +2682,6 @@ def generate():
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("SkillContext", skillContext),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
-                           ("MonsterChange", monsterChange),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("TurnScope", turnScope),

@@ -269,13 +269,13 @@ bool cancelWalk(const army& stack,int goal)
     return setting(World::SettingKeepIdleWalk) && stack.Is(creatureDoubleWide) && goal==stack.gridIndex;
 }
 
-// Windows sends Alt combinations as system keys. Only claim shortcuts
-// belonging to the current screen. In particular, keep the system menu
-// on Alt+Space outside a local battle with group orders enabled.
 namespace {
 int catalogKey(int scan);
 }
 
+// Windows sends Alt combinations as system keys. Only claim shortcuts
+// belonging to the current screen. In particular, keep the system menu
+// on Alt+Space outside a local battle with group orders enabled.
 bool altShortcut(unsigned key)
 {
     if (!gpWindowManager || !gpWindowManager->lastActive || !handles(onScreenCommand))
@@ -1001,6 +1001,14 @@ bool heldKey(int key)
     if (code == VK_CONTROL)
         code = VK_LCONTROL;
     return code && (GetKeyState(code) & 0x8000) != 0;
+}
+
+bool altKeyPressed(const message& msg)
+{
+    return msg.id == MESSAGE_KEY_DOWN && (msg.qualifier & MESSAGE_MODIFIER_ALT) && gpCombatManager && gpWindowManager &&
+           gpCombatManager->mainWindow && gpWindowManager->lastActive == gpCombatManager->mainWindow &&
+           unsigned(gpCombatManager->currControl) < 2 && altButton(BattleScreen, catalogKey(msg.codeX & 255)) &&
+           screenInput(BattleScreen, msg, gpCombatManager->Heroes[gpCombatManager->currControl]);
 }
 
 bool askLoad()

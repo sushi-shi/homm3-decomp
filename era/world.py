@@ -267,13 +267,6 @@ switch("levelPortrait", "A click on the portrait in the level window opens the h
 switch("levelCtrl", "Ctrl with a click on a skill in the level window describes it.")
 switch("levelFirst", "The first level that is taken without a window still shows it.")
 # Economy and map
-limit("startingWood", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingMercury", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingOre", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingSulfur", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingCrystal", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingGems", 0, 1000000, 0, "What every player gets of it when a map begins.")
-limit("startingGold", 0, 1000000, 0, "What every player gets of it when a map begins.")
 switch("mithril", "Mithril is a resource with a place in the windows.")
 limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the computer.")
 switch("captureSites", "Heroes fly flags on sites that nobody could own.")
@@ -332,7 +325,6 @@ switch("ownerCheck", "A hero who serves somebody never shows up in a tavern as w
 switch("clearDefense", "The bonus for defending ends with the stack's next turn.")
 switch("shipCombat", "A battle at sea takes place on ships for either side.")
 switch("damageOverflow", "Damage beyond the largest number stays the largest number.")
-switch("commanderMelee", "Commanders do not shoot.")
 switch("foreignTown", "A hero in the gate of a town that is not an ally's cannot visit it again.")
 switch("swapBounds", "Clicks beside the exchange window do nothing.")
 switch("tacticsPhase", "The hero with more Tactics arranges the troops before a battle.", True)
@@ -343,9 +335,6 @@ switch("freeDoor", "A Dimension Door that ends at a blocked square costs nothing
 switch("multiplayerCheats", "Hot seat games accept cheat codes as well.")
 limit("combatSpeed", 0, 9, 0, "Highest speed setting of battles, 0 for no limit.")
 limit("replaySpeed", 0, 4, 0, "Slowest hero speed at which the moves of the others are shown, 0 for the game's own.")
-limit("machinePrice", 0, 100, 0, "Gold that a war machine counts for in the price of a surrender, 0 for its price in the shop.")
-limit("corruptBand", 0, 4095, 0, "A band of this size is a mistake of the map and is taken away.")
-limit("smallestBand", 0, 4095, 0, "Smaller bands of the map grow to this size.")
 
 query("Game", "note", [("text", TEXT)], BOOL, "Write a line to era.log, to see what a rule does.")
 

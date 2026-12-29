@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
 
 -- A Darkness Dragon, or what it was trained into, hides the way of its hero.
 local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
@@ -28,9 +29,48 @@ local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
     -- every Griffin Tower. Towers of an ally do not count.
     if game.campaignNumber == 0 and game.chapter == 3 then rules.dwellingGoal = 26 end
     if game.generated then rules.levelCap = G.measure("limit", 0, {high = 74}) end
-    if not G.enabled("machine_stock") then
-        rules.machinePrice = G.measure("cost", 0, {high = 100})
+end
+
+-- A band of 4,095 is a mistake of the map, and so is an empty one.
+local function repairBands()
+    for _, band in ipairs(W.game:objects(C.object.monster)) do
+        if band.amount == 4095 then
+            band:remove()
+        elseif band.amount < 1 then
+            band.amount = 1
+        end
     end
+end
+
+local function firstBands(_: E.DayStarted, _r: E.DayStartedResult)
+    if W.game.day == 1 then repairBands() end
+end
+
+local function dailyBands(_: E.TurnStarted, _r: E.TurnStartedResult)
+    if W.game.day > 1 then repairBands() end
+end
+
+-- A Commander who shoots strikes at full strength when ordered to strike.
+local lowered = State.stack("bow.lowered")
+local function lowerBow(e: E.Ordering, r: E.OrderingResult)
+    local stack = e.stack
+    if r.cancel or not stack or stack.creature < C.creature.paladinA or stack.creature > C.creature.astralSpiritD
+        or not stack:is(C.trait.shooter) then return end
+    stack:mark(C.trait.shooter, false)
+    lowered:set(stack, stack.creature)
+end
+
+local function raiseBow(e: E.Ordered, _r: E.OrderedResult)
+    local stack = e.stack
+    if not stack or lowered:get(stack) == 0 then return end
+    if lowered:get(stack) == stack.creature then stack:mark(C.trait.shooter, true) end
+    lowered:set(stack, 0)
+end
+
+-- A war machine counts for little in the price of a surrender.
+local function ransom(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.id < C.creature.catapult or e.id > C.creature.ammoCart or G.enabled("machine_stock") then return end
+    r.value = G.measure("cost", 0, {high = 100})
 end
 
 local function combat(_e: E.Creature, r: E.CreatureResult)
@@ -78,6 +118,7 @@ local function guildCount(e: E.Describing, r: E.DescribingResult)
 end
 
 return table.freeze({
+    firstBands = firstBands, dailyBands = dailyBands, lowerBow = lowerBow, raiseBow = raiseBow, ransom = ransom,
     darkness = darkness, repairs = repairs,
     auras = auras,  tactics = tactics, combat = combat,
     battles = battles, keymaster = keymaster, guildCount = guildCount,
