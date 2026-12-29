@@ -37,6 +37,7 @@
 #include "expansion.h"
 #include "textresource.h"
 #include "bridge.h"
+#include "era_hooks.h"
 #include "era_setup.h"
 #include "advmgr.h"
 #include "state.h"
@@ -98,37 +99,6 @@ void assignSiteSpells()
     }
 }
 
-enum MagicPurpose { MagicCast, MagicBook, MagicMovement, MagicAutomatic };
-enum MagicAction { MagicNormal, MagicStop, MagicRecruit };
-
-static void creatureChoices(const hero& who, int spell, int terrain, AdventureMagic& e)
-{
-    static const int schools[] = {eSecSkillSchoolOfFireMagic,eSecSkillSchoolOfEarthMagic,
-        eSecSkillSchoolOfWaterMagic,eSecSkillSchoolOfAirMagic};
-    e.spell = spell;
-    e.power = who.GetPrimarySkill(ePriSkillPower);
-    const TSpecialTerrainType magic = TSpecialTerrainType(terrain);
-    e.cursed = magic == MAGIC_TERRAIN_CURSED_GROUND;
-    e.mana = who.mana;
-    e.used = read(SummonedWeek,who.id) == (gpGame->get_current_turn()-1)/7+1;
-    for (int i = 0; i < 4; ++i) {
-        const int id = eSpellSummonFireElemental + i;
-        e.units[i] = -1;
-        if (spell != -1 && spell != id)
-            continue;
-        e.learned[i] = who.SpellIsAvailable(id);
-        e.skills[i] = who.SSLevel[schools[i]];
-        e.levels[i] = who.get_spell_level(SpellID(id), magic);
-        e.prices[i] = summonPrice(who, id, terrain);
-        int unit = get_elemental_type(SpellID(id));
-        e.counts[i] = elemental(&who, id, e.power, e.levels[i], unit);
-        e.units[i] = unit;
-        for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j)
-            if (who.heroArmy.armies[j] < 0 || who.heroArmy.armies[j] == unit)
-                e.fits[i] = true;
-    }
-}
-
 bool spellVisible(const hero& who, int spell, bool adventure)
 {
     return unsigned(spell)<kNumSpells && who.SpellIsAvailable(spell) &&
@@ -146,95 +116,11 @@ SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int te
     const int cost=who.GetManaCost(SpellID(spell),enemy,TSpecialTerrainType(terrain));
     quote.cost=cost;
     quote.affordable=who.mana>=cost;
-    if (!adventure || !handles(onAdventureMagic))
+    if (!adventure)
         return quote;
-    AdventureMagic e = {0};
-    e.purpose = MagicBook;
-    e.spell = spell;
-    e.human = unsigned(who.playerOwner) < kNumPlayers && gpGame->IsHuman(who.playerOwner);
-    e.mana = who.mana;
-    e.cursed = terrain == MAGIC_TERRAIN_CURSED_GROUND;
-    // The open book already has the hero's price adjustments.
-    if (spell >= eSpellSummonFireElemental && spell <= eSpellSummonAirElemental)
-        e.prices[spell - eSpellSummonFireElemental] = cost;
-    AdventureMagicResult r = {-1};
-    r.cost = cost;
-    if (emit(e,r)) {
-        quote.cost=r.cost;
-        quote.affordable=who.mana>=r.cost;
-    }
+    quote.cost=spellCost(who,spell,cost);
+    quote.affordable=who.mana>=quote.cost;
     return quote;
-}
-
-int travelCost(int spell, int maxMobility, int level, int ordinary, bool human)
-{
-    if (!handles(onAdventureMagic) || unsigned(spell) >= kNumSpells || unsigned(level) > 3)
-        return ordinary;
-    AdventureMagic e = {0};
-    e.purpose = MagicMovement;
-    e.spell = spell;
-    e.human = human;
-    e.maxMobility = maxMobility;
-    e.mastery = level;
-    e.effect = akSpellTraits[spell].m_mastery_bonus[level];
-    AdventureMagicResult r = {-1};
-    r.movement = ordinary;
-    return emit(e,r) ? r.movement : ordinary;
-}
-
-bool castAdventureSpell(hero* who, int spell, bool human)
-{
-    if (!who || !handles(onAdventureMagic) || unsigned(who->id) >= kNumHeroes ||
-        spell < -1 || spell >= kNumSpells)
-        return false;
-    AdventureMagic e = {0};
-    e.purpose = spell == -1 ? MagicAutomatic : MagicCast;
-    e.human = human;
-    // The mastery lookup omits Cursed Ground. WoG reads TR:G and
-    // rejects it for both the player and the end-of-turn AI cast.
-    const TAdventureObjectType ground = who->get_special_terrain();
-    const TSpecialTerrainType magic = ground == CURSED_GROUND ? MAGIC_TERRAIN_CURSED_GROUND :
-                                      NewmapCell::spellMasteryTerrain(ground);
-    creatureChoices(*who,spell,magic,e);
-    AdventureMagicResult r = {-1};
-    if (!emit(e,r) || r.action == MagicNormal)
-        return false;
-    if (human && r.notice[0])
-        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    if (r.action != MagicRecruit || !unitAvailable(r.unit) || r.count <= 0 ||
-        r.cost < 0 || r.cost > who->mana || e.cursed || (r.weekly && e.used))
-        return true;
-    bool offered = false;
-    for (int i = 0; i < 4; ++i)
-        if (e.units[i] == r.unit && e.learned[i] && e.fits[i] && e.counts[i] == r.count)
-            offered = true;
-    if (!offered)
-        return true;
-    const TCreatureType unit = TCreatureType(r.unit);
-    const int before = who->heroArmy.get_creature_total(unit);
-    if (before < 0 || before > INT_MAX-r.count)
-        return true;
-    // Never open a replacement dialog for a failed summon. Add commits
-    // the whole stack, including its rank bookkeeping, or changes nothing.
-    if (!addStack(who->heroArmy, r.unit, r.count, -1))
-        return true;
-    who->mana = short(who->mana - r.cost);
-    if (r.weekly)
-        store(SummonedWeek,who->id,(gpGame->get_current_turn()-1)/7+1);
-    if (human && r.sound[0] && validSample(r.sound,sizeof(r.sound)))
-        launch_sample(r.sound);
-    return true;
-}
-
-void automaticSpells(int owner)
-{
-    if (!handles(onAdventureMagic) || gpGame->IsHuman(owner))
-        return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id == i && who->playerOwner == owner && who->get_location().is_valid())
-            castAdventureSpell(who,-1,false);
-    }
 }
 
 // Resolve the target and description types once per active spell sheet.

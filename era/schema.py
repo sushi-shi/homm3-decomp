@@ -732,6 +732,14 @@ event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
+# A person's hero casts a spell on the map. A rule can take it over with
+# "handled". The hero has the spell and enough mana for the price in the book.
+event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=bool))
+# A number of a spell that a hero casts on the map: "cost" in spell points,
+# "movement" in movement points. The value passes through every rule.
+spellNumber = Choice("cost movement")
+event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer),
+      dict(value=integer), preview=True)
 # A hero takes a place in a player's tavern. The troops are already drawn.
 event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 # A hero leaves the service of a player: beaten, dismissed or "fled" to the
@@ -1623,18 +1631,6 @@ event("Piercing", dict(hits=bool, attack=integer, defense=integer, count=stock, 
 # encounter only. The roster and board are read afresh after placement.
 battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=bool,
                          counter=stock, roll=Range(0,9), seed=stock)
-
-
-# Price a spell before changing mana, movement or troops. Automatic casts
-# can compare all four creature choices in the same read-only snapshot.
-event("AdventureMagic", dict(spell=Range(-1,69), cursed=bool, power=integer, mana=integer,
-                            used=bool, skills=Array(mastery,4), levels=Array(mastery,4),
-                            fits=Array(bool,4), learned=Array(bool,4), prices=Array(amount,4),
-                            units=Array(creatureId,4), counts=Array(stock,4),
-                            purpose=Choice("cast book movement automatic"), human=bool,
-                            maxMobility=integer, mastery=mastery, effect=integer),
-      dict(unit=creatureId, count=stock, cost=amount, notice=Text(240),
-           action=Choice("normal stop recruit"), weekly=bool, movement=stock, sound=Text(32)), query=True)
 
 
 
@@ -2927,7 +2923,7 @@ def generate():
               "#ifndef ERA_EVENTS_H", "#define ERA_EVENTS_H", "#pragma pack(push, 4)",
               "namespace Era {"]
     # The editor's command list is shared with the host's dispatch switch.
-    for prefix, choice in (("Shortcut", controlKey), ("Replace", replacement), ("Hint", hintKind),
+    for prefix, choice in (("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement), ("Hint", hintKind),
                            ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Request", screenAction), ("Open", screenPanel), 
                            ("SwitchTo", screenMode), ("OrderAll", screenOrder),

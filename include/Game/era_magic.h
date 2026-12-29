@@ -41,15 +41,12 @@ bool reflectsSpell(const army* target, int spell, int side);
 void reflectMagic(combatManager& battle);
 void assignSiteSpells();
 int siteSpell(const NewmapCell* cell);
-bool castAdventureSpell(hero* who, int spell, bool human);
-int travelCost(int spell, int maxMobility, int level, int ordinary, bool human);
 struct SpellQuote {
     int cost;
     bool available, affordable;
 };
 bool spellVisible(const hero& who, int spell, bool adventure);
 SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int terrain, bool adventure);
-void automaticSpells(int player);
 struct ScrollSpec;
 const ScrollSpec& scrollSpec(int spell);
 struct SpellCaption;

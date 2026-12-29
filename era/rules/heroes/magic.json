@@ -20,7 +20,7 @@
     "events": {
       "SpellDefinition": "spell_ledger.define",
       "HeroPreset": {"rule": "spell_ledger.startingMagic", "priority": -726},
-      "AdventureMagic": {"rule": "spell_casting.movement", "priority": 726},
+      "SpellNumber": {"rule": "spell_casting.movement", "priority": 726},
       "BattleCast": {"rule": "spell_casting.cast", "priority": 726},
       "BattleEstimate": {"rule": "spell_casting.estimate", "priority": -310},
       "BattleDamage": {"rule": "spell_casting.slayer", "priority": -310},
@@ -164,7 +164,9 @@
     },
     "events": {
       "SpellDefinition": "spell_recruitment.allow",
-      "AdventureMagic": {"rule": "spell_recruitment.summon", "priority": 74}
+      "SpellNumber": {"rule": "spell_recruitment.price", "priority": 74},
+      "SpellCasting": {"rule": "spell_recruitment.summon", "priority": 74},
+      "TurnEnded": {"rule": "spell_recruitment.dusk", "priority": 1400}
     },
     "attributes": ["cost"],
     "bindings": [

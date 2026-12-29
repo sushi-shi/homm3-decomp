@@ -621,9 +621,6 @@ void endTurn()
     if (!end.before(1500))
         return;
     machineEvening(giCurPlayer);
-    if (!end.before(1400))
-        return;
-    automaticSpells(giCurPlayer);
     if (!end.before(1300))
         return;
     snapshotStock(giCurPlayer);

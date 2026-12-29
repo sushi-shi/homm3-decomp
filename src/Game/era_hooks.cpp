@@ -475,4 +475,31 @@ void heroLeft(const hero& who, int player, bool fled)
     World::settle();
 }
 
+bool spellCasting(const hero& who, int spell)
+{
+    if (!handles(onSpellCasting) || !inPlay(who) || unsigned(spell) >= kNumSpells)
+        return false;
+    SpellCasting e = { who.id, spell };
+    SpellCastingResult r = {0};
+    const bool handled = emit(e, r) && r.handled;
+    World::settle();
+    return handled;
+}
+
+static int spellNumber(SpellNumberNames what, const hero& who, int spell, int value)
+{
+    if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || unsigned(spell) >= kNumSpells)
+        return value;
+    SpellNumber e = { what, who.id, spell, value };
+    SpellNumberResult r = { value };
+    return emit(e, r) ? r.value : value;
+}
+
+int spellCost(const hero& who, int spell, int points) { return max(0, spellNumber(SpellNumberCost, who, spell, points)); }
+
+int spellMovement(const hero& who, int spell, int points)
+{
+    return max(0, spellNumber(SpellNumberMovement, who, spell, points));
+}
+
 }

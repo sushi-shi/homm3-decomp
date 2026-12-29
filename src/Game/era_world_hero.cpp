@@ -4,15 +4,19 @@
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "herospec.h"
+#include "spells.h"
 #include "artifact.h"
 #include "secondaryskill.h"
+#include "era_arcana.h"
 #include "era_career.h"
 #include "era_classes.h"
 #include "adventureobjecttype.h"
 #include "era_creatures.h"
 #include "era_fate.h"
 #include "philai.h"
+#include "era_hooks.h"
 #include "era_landmarks.h"
+#include "era_magic.h"
 #include "era_repairs.h"
 #include "era_dialog.h"
 #include "era_options.h"
@@ -167,6 +171,43 @@ int heroForget(hero& self, Call& c)
     if (!self.is_in_spellbook(SpellID(c.args[0])))
         return refuse(c, "the hero does not know this spell");
     self.ForgetSpell(SpellID(c.args[0]));
+    return Done;
+}
+
+int heroDailyMovement(hero& self, Call& c) { return number(c, self.maxMobility); }
+int heroCursedGround(hero& self, Call& c) { return number(c, self.get_special_terrain() == CURSED_GROUND); }
+
+int heroCanCast(hero& self, Call& c)
+{
+    return findSpell(c.args[0]) ? number(c, self.SpellIsAvailable(c.args[0])) : fault(c, "unknown spell");
+}
+
+int heroMastery(hero& self, Call& c)
+{
+    if (!findSpell(c.args[0]))
+        return fault(c, "unknown spell");
+    return number(c, max(0, int(self.get_spell_level(SpellID(c.args[0])))));
+}
+
+int heroSpellCost(hero& self, Call& c)
+{
+    if (!findSpell(c.args[0]))
+        return fault(c, "unknown spell");
+    const int points = summonPrice(self, c.args[0], self.get_location_special_terrain());
+    return number(c, spellCost(self, c.args[0], points));
+}
+
+int heroSummons(hero& self, Call& c)
+{
+    const int id = c.args[0];
+    if (id < eSpellSummonFireElemental || id > eSpellSummonAirElemental)
+        return fault(c, "this spell summons nothing");
+    int unit = get_elemental_type(SpellID(id));
+    const int count = elemental(&self, id, self.GetPrimarySkill(ePriSkillPower), self.get_spell_level(SpellID(id)), unit);
+    if (unitAvailable(unit) && count > 0) {
+        append(c, unit);
+        append(c, count);
+    }
     return Done;
 }
 

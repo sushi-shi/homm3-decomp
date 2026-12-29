@@ -6,9 +6,11 @@ local Spells = require("./hero_spells")
 local spell = Spells.id
 local specialty = require("./hero_armies").specialty
 
-local function movement(e: E.AdventureMagic, r: E.AdventureMagicResult)
-    if e.purpose == "movement" and e.spell == spell.townPortal then
-        r.movement = math.modf(e.maxMobility * e.effect / 100)
+-- A portal takes a share of the whole day's movement.
+local function movement(e: E.SpellNumber, r: E.SpellNumberResult)
+    local caster, cast = assert(e.hero), assert(e.spell)
+    if e.what == "movement" and cast.id == spell.townPortal then
+        r.value = math.modf(caster.dailyMovement * cast:effect(caster:mastery(cast.id)) / 100)
     end
 end
 

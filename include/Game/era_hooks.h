@@ -99,6 +99,10 @@ void classTitle(const hero& who, char* text, unsigned size);
 // A hero is offered in a tavern, or leaves a player.
 void heroOffered(const hero& who, int player);
 void heroLeft(const hero& who, int player, bool fled);
+// Before the game's own adventure spell. True if a rule took it over.
+bool spellCasting(const hero& who, int spell);
+int spellCost(const hero& who, int spell, int points);
+int spellMovement(const hero& who, int spell, int points);
 }
 
 #endif

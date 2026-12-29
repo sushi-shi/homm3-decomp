@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_hooks.h"
 #include "era_landmarks.h"
 #include "era_visits.h"
 #include "prefs.h"
@@ -86,7 +87,7 @@ void advManager::CastSpell(SpellID whichSpell)
         return;
 
     const i32 manaBefore = who->mana;
-    if (Era::castAdventureSpell(who, whichSpell, true)) {
+    if (Era::spellCasting(*who, whichSpell)) {
         // WoG 4:72. CheckCastSpell updates the army and spell points in
         // the bottom view. The mana bar next to the portrait is separate.
         if (who->mana != manaBefore)
@@ -483,8 +484,7 @@ advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::Adve
     }
 
     // ReMagic charges a person a part of the hero's whole movement.
-    i32 move = mirror ? 0 : Era::travelCost(eSpellPortal, who->maxMobility, level, movement_cost[level],
-                               gpGame->IsHuman(who->playerOwner));
+    i32 move = mirror ? 0 : Era::spellMovement(*who, eSpellPortal, movement_cost[level]);
     const type_point arrival = destination->get_location();
     TeleportTo(who, arrival, traits.m_sample, false, !automatic, false);
     if (mirror) {

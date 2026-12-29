@@ -200,6 +200,12 @@ int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name);
 int spellBarred(const TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
 int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
 int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }
+int spellEffect(const TSpellTraits& self, Call& c)
+{
+    return unsigned(c.args[0]) <= eMasteryExpert ? number(c, self.m_mastery_bonus[c.args[0]])
+                                                 : fault(c, "a mastery is 0 to 3");
+}
+
 int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }
 
 }
