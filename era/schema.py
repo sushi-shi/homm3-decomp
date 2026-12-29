@@ -1323,7 +1323,7 @@ event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,6553
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
-           artifactOrders=bool, filterSpells=bool,
+           artifactOrders=bool,
            prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an

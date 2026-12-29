@@ -105,9 +105,9 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_merchant.barter"
+      "Looking": "junk_merchant.look",
+      "Weighing": "junk_merchant.weigh",
+      "Visiting": "junk_merchant.visit"
     },
     "attributes": ["reward", "power"],
     "bindings": [

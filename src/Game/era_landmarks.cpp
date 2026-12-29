@@ -1244,8 +1244,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         e.learned[spell] = who->is_in_spellbook(SpellID(spell));
-        e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell] &&
-            (!s_places[site].filterSpells || !optionBan(spell));
+        e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell];
     }
     r.mana = e.mana = who->mana;
     e.luck = who->luckBonus;

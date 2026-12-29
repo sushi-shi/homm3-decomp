@@ -6,7 +6,6 @@ local Site = require("./landmark_sites")
 local id = Site.id
 type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
-    [id.merchant] = T.junk_merchant,
     [id.market] = T.market_of_time,
 }
 
@@ -16,7 +15,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.name = site.name()
     r.hint = site.hint()
     if e.id == id.market then r.attach = "marketOfTime" end
-    r.filterSpells = e.id == id.merchant
 end
 
 -- Map popups and computer priorities must agree about which visits are spent.
@@ -26,7 +24,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if not Site.owns(site) then return end
     if e.purpose ~= "value" and e.purpose ~= "hint" and e.purpose ~= "popup" then return end
     local value = 0
-    if site == id.merchant and view.backpack > 0 then value = 250 end
 
     r.handled = true
     if e.purpose == "value" then

@@ -7,7 +7,6 @@ local V = require("../api/visit")
 local sites = V.sites
 
 local owners: {read [number]: string?} = {
-    [sites.merchant] = "junk_merchant",
     [sites.market] = "market_of_time",
 }
 
