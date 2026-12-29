@@ -115,10 +115,6 @@ const char* kindName(const NewmapCell* cell);
 void limitStudies(const NewmapCell* cell, std::bitset<kNumSecSkills>& skills);
 // What the hint says of a kind the player knows.
 const char* shrineHint(const NewmapCell* cell, const char* text);
-bool skeleton(hero* who, NewmapCell* cell, const type_point& point, bool human);
-void guard(army& stack);
-void reinforce(army* who);
-void reinforcementEnds();
 }
 
 #endif

@@ -1053,7 +1053,6 @@ void combatManager::LoadArmies(bool is_surrounded)
                 const i32 hex = formation.hex[side * 7 + i];
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
-                Era::guard(thisArmy);
                 Era::prepareRank(thisArmy, group);
                 thisArmy.LoadResources();
                 placed++;

@@ -28,6 +28,8 @@
 
 #include <limits.h>
 #include <string.h>
+#include <map>
+#include <string>
 #include <vector>
 
 namespace Era {
@@ -444,6 +446,25 @@ int battleCastFree(combatManager& self, Call& c)
 int stackId(army&, Call& c) { return number(c, c.id); }
 int stackCreature(army& self, Call& c) { return number(c, self.armyType); }
 int stackName(army& self, Call& c) { return words(c, self.GetName()); }
+// The window reads the text through a pointer, so it stays where it is. A
+// number of a stack comes again in a later battle, when nobody shows the
+// old text any more.
+static std::map<int, std::string> s_powers;
+
+int stackPowers(army& self, Call& c)
+{
+    return words(c, self.sMonInfo.special_ability ? self.sMonInfo.special_ability : "");
+}
+
+int stackPowersSet(army& self, Call& c)
+{
+    std::string& text = s_powers[stackHandle(&self)];
+    text = c.text;
+    self.sMonInfo.special_ability = text.c_str();
+    return Done;
+}
+
+int stackNative(army& self, Call& c) { return number(c, self.OnNativeTerrain); }
 int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
 int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }

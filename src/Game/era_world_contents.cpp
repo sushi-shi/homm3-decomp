@@ -169,11 +169,13 @@ int objectResourceSet(NewmapCell& self, Call& c)
 
 int objectArtifact(NewmapCell& self, Call& c)
 {
+    const Uncovered below(&self);
     switch (self.type) {
     case ARTIFACT: return number(c, self.objectIndex);
     case TREASURE_CHEST: return number(c, self.TreasureIsArtifact() ? int(self.treasure_info.artifact) : -1);
     case SEA_CHEST:
         return number(c, self.GetSeaChestReward() == const_sea_chest_artifact ? int(self.sea_chest_info.artifact) : -1);
+    case DEAD_GUY: return number(c, self.SkeletonHasTreasure() ? int(self.GetSkeletonArtifact()) : -1);
     case MONSTER: return number(c, read(MonsterLoot, tile(squarePoint(c.id))) - 1);
     default: return number(c, -1);
     }
@@ -187,8 +189,12 @@ int objectArtifactSet(NewmapCell& self, Call& c)
         store(MonsterLoot, tile(squarePoint(c.id)), c.args[0] + 1);
         return Done;
     }
+    if (self.type == DEAD_GUY) {
+        self.SetSkeleton(self.GetItemId(), true, TArtifact(c.args[0]));
+        return keep(self);
+    }
     if (self.type != TREASURE_CHEST)
-        return refuse(c, "only a chest or a band can hide an artifact");
+        return refuse(c, "only a chest, a skeleton or a band can hide an artifact");
     self.treasure_info.is_artifact = true;
     self.treasure_info.artifact = TArtifact(c.args[0]);
     return keep(self);
@@ -494,6 +500,7 @@ static bool selfContained(int kind)
     case ARTIFACT:
     case CAMPFIRE:
     case COVER_OF_DARKNESS:
+    case DEAD_GUY:
     case MONSTER:
     case PYRAMID:
     case RESOURCE:

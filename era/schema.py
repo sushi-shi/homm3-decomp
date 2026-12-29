@@ -999,12 +999,6 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
 
-event("Guardian", dict(artifact=integer, quality=integer, difficulty=integer, day=integer),
-      dict(monster=creatureId, attack=stat, defense=stat, hp=amount, speed=stat,
-           minimum=amount, maximum=amount, spells=stat, counters=stat, free=bool,
-           twice=bool, around=bool, prompt=Text(420), description=Text(200)))
-event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
-                         count=amount, radius=Range(0, 19), notice=Text(128)))
 
 
 

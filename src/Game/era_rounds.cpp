@@ -268,8 +268,6 @@ void actionScripts(combatManager& b)
                 b.SpellEffect(eSpellEffectFear,actor,combatManager::DEFAULT_FRAME_DELAY,false);
             }
         }
-        if (order!=COMBAT_ACTION_CAST_SPELL)
-            reinforce(actor);
     }
     if (order>COMBAT_ACTION_CAST_SPELL)
         restoreMode(b);
@@ -299,7 +297,6 @@ void actionEnds(combatManager& b)
         battleAction(b, ActedStack, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);
     endAction(b, resolveStack(action.actor));
-    reinforcementEnds();
     trainerAfterCast(b);
 }
 

@@ -108,13 +108,15 @@
       "twice": "Strikes twice.",
       "area": "Attacks all adjacent enemies.",
       "challenge": "A guardian protects this treasure.\n\n{powers}\n\nChallenge it?",
-      "reinforce": "Skeletons rise to defend the treasure."
+      "reinforce": "Skeletons rise to defend the treasure.",
+      "full": "You cannot pick up this artifact, you already have a full load!"
     },
     "events": {
       "MapScan": "grave_treasure.scan",
       "MapSite": "grave_treasure.burial",
-      "Guardian": "grave_treasure.sentinel",
-      "Reinforce": "grave_treasure.reinforce"
+      "Visiting": "grave_treasure.challenge",
+      "BattleSetup": "grave_treasure.sentinel",
+      "StackTurn": "grave_treasure.reinforce"
     },
     "attributes": ["power"],
     "bindings": [

@@ -3739,8 +3739,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventCreatureGenerator(current_hero, cell, point, human_player);
         break;
     case DEAD_GUY:
-        if (Era::skeleton(current_hero, cell, point, human_player) && visit.resume(current_hero,cell))
-            DoEventSkeleton(current_hero, cell, human_player);
+        DoEventSkeleton(current_hero, cell, human_player);
         break;
     case DEFENSE_TOWER:
         DoEventDefenseTower(current_hero, cell, human_player);
