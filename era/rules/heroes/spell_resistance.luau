@@ -3,8 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Chance = require("./hero_chances")
-local N = require("../battle/battle_numbers")
+local N = require("../api/numbers")
 
 local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
     if r.cancel then return end
@@ -25,7 +24,7 @@ local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
     if emblem then relics += 1500 end
     if bird and watchman and emblem then relics += 2000 end
     local chance = G.measure("chance", relics, {rank = rank})
-    if chance == 0 or not Chance.succeeds(chance) then return end
+    if chance == 0 or not N.succeeds(chance) then return end
     r.cancel = true
     r.resume = e.heroSpell
     local text = T.counterspell

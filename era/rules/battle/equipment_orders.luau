@@ -4,7 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local M = require("./machine_profiles")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local gold = C.resource.gold
 
 -- A catapult has an equipment slot but never a sales counter.

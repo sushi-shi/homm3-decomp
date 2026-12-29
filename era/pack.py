@@ -17,6 +17,8 @@ ID = re.compile(r"[a-z][a-zA-Z_0-9]{0,31}")
 FILE = re.compile(r"[a-z][a-z_0-9]{0,63}")
 MAX_SOURCE = 1024 * 1024
 PRESETS = ("Era", "WoG", "AdvancedClasses")
+# These are ordinary source modules bundled once, even with multiple add-ons.
+LIBRARIES = ("numbers", "visit")
 
 
 def require(ok, message):
@@ -263,7 +265,7 @@ def collect(roots, *, development=False, packages=None):
             programs.update({f"{scope}/{path}": src for path, src in sources.items()})
             if packages is not None:
                 packages[scope] = features
-    require(0 < len(modules) <= 512 and len(modules) + len(programs) + 1 <= 1024, "pack feature limit")
+    require(0 < len(modules) <= 512 and len(modules) + len(programs) + len(LIBRARIES) + 1 <= 1024, "pack feature limit")
     return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
 
 
@@ -334,6 +336,8 @@ def sdk_sources(modules, encounters):
         "events": events.declarations().encode(),
         "text": messages.declarations(modules).encode(),
     }
+    for name in LIBRARIES:
+        files[name] = read(ROOT / "api" / (name + ".luau"))
     return catalog, files
 
 
@@ -367,6 +371,8 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         path.write_bytes(src)
     if compiler:
         compiler.analyze(staged)
+    for name in LIBRARIES:
+        programs[f"sdk/api/{name}"] = generated[name]
     pack = bundle(programs, modules, encounters, profiles)
     if compiler:
         checked = staged / "era.pack"

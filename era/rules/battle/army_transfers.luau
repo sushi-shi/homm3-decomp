@@ -2,7 +2,7 @@
 local E = require("../api/events")
 local C = require("../api/catalog")
 local Training = require("./troop_training")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 
 -- Keep the two halves of the unsigned experience word separate so even
 -- the largest army's weighted total survives a split without rounding.

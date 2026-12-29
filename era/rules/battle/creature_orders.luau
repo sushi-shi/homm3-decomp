@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local c = C.creature
 
 local function soldier(unit: number): boolean

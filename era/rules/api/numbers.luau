@@ -1,5 +1,5 @@
 --!strict
-local G = require("../api/game")
+local G = require("./game")
 
 local maximum = 2147483647
 
@@ -25,9 +25,19 @@ local function divideProduct(count: number, value: number, divisor: number, adju
     return (upper // divisor) * 65536 + lower // divisor, lower % divisor
 end
 
+local function percentage(points: number): string
+    local text = tostring(points // 100)
+    if points % 100 ~= 0 then
+        text ..= "." .. tostring(points // 10 % 10)
+        if points % 10 ~= 0 then text ..= tostring(points % 10) end
+    end
+    return text .. "%"
+end
+
 return table.freeze({
     maximum = maximum,
     bounded = bounded,
     succeeds = succeeds,
+    percentage = percentage,
     divideProduct = divideProduct,
 })

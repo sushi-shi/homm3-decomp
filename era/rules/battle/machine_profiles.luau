@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local commander = require("../heroes/commander_traits")
 
 -- Slots match equipment order, which differs from the creature catalogue.

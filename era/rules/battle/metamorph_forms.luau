@@ -4,7 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Orders = require("./creature_orders")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local original = C.creature.earthMessenger
 
 local function bodies(e: E.Metamorph, unit: number): number

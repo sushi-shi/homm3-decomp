@@ -297,14 +297,22 @@ class Evaluation {
         require(lua_gettop(L) == 1, "require takes one argument");
         const Text caller = lua_tostring(L, lua_upvalueindex(1));
         const auto path = stringAt(L, 1, 132);
+        Text name;
         if (path.compare(0, 7, "../api/") == 0)
-            get(L).import(L, path.substr(7), true);
+            name = "sdk/" + path.substr(3);
         else if (path.compare(0, 2, "./") == 0)
-            get(L).import(L, caller.substr(0, caller.rfind('/') + 1) + path.substr(2));
+            name = caller.substr(0, caller.rfind('/') + 1) + path.substr(2);
         else if (path.compare(0, 3, "../") == 0)
-            get(L).import(L, caller.substr(0, caller.find('/') + 1) + path.substr(3));
+            name = caller.substr(0, caller.find('/') + 1) + path.substr(3);
         else
             fail("expected a relative rule import");
+        // The SDK's Luau helpers run in exactly the same environment as
+        // their caller. Only the immutable engine views live across calls.
+        auto& self = get(L);
+        if (name.compare(0, 8, "sdk/api/") == 0 && !self.session.programs.count(name))
+            self.import(L, name.substr(8), true);
+        else
+            self.import(L, name);
         return 1;
     }
 

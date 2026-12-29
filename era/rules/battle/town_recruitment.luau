@@ -2,7 +2,7 @@
 local E = require("../api/events")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 
 local function hint(e: E.TownNote, r: E.TownNoteResult)
     if e.kind == "castle" then r.message = T.buy_all.hint() end

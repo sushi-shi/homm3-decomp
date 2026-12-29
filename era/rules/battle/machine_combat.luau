@@ -4,7 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local M = require("./machine_profiles")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
     if e.away or not M.handles() then return end

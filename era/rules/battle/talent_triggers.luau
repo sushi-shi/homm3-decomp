@@ -4,7 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local Rows = require("./talent_rows")
 local Formation = require("./talent_deployment")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local unit, spell = C.creature, C.spell
 
 local function block(e: E.StackTrigger, r: E.StackTriggerResult)

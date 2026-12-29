@@ -2,7 +2,7 @@
 local E = require("../api/events")
 local C = require("../api/catalog")
 local Rows = require("./talent_rows")
-local N = require("./battle_numbers")
+local N = require("../api/numbers")
 local unit, spell = C.creature, C.spell
 
 local function holds(e: E.BattlePrepare, id: number): boolean
