@@ -3363,9 +3363,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case SPECIALTY_ICON_ID:
             case SPECIALTY_TEXT_ID:
                 if (holding_artifact.type == eArtifactNone) {
-                    if (msg.codeY == SPECIALTY_LABEL_ID && msg.codeX == widget::WIDGET_SELECT &&
-                        !rightMouse && !gpInputManager->GetCurrQuals())
-                        Era::recallPrayer(gpHVHero);
                     if (msg.codeY != SPECIALTY_ICON_ID &&
                         Era::openCup(gpHVHero, msg.codeY == SPECIALTY_LABEL_ID ? Era::CurseCup : Era::GodCup,
                                      rightMouse))

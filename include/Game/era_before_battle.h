@@ -74,8 +74,6 @@ class BattlePreparation {
         int id, owner;
         bool restored;
     } m_blessing[2];
-    void describeBlessings(BattlePrepare& e) const;
-    static bool announce(const BattlePrepare& e, const BattlePrepareResult& r);
     void restoreBlessing(int side);
     struct Reserve {
         int id, owner, type[7], count[7];

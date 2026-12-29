@@ -1118,7 +1118,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
     Era::guardBattle(*this,map_point);
-    Era::castPrayers(*this);
     Era::deploySite(*this);
     Era::battleSetup(*this);
     Era::describeMachines(*this);

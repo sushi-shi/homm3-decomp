@@ -394,6 +394,7 @@ int heroRole(ScreenCommand& e, int id)
     case Card::MORALE_ID: return TargetMorale;
     case Card::LUCK_ID: return TargetLuck;
     case Card::SPECIALTY_ICON_ID: return TargetSpecialty;
+    case Card::SPECIALTY_LABEL_ID: return TargetSpecialtyLabel;
     case Card::QUEST_LOG_ID: return TargetQuestLog;
     }
     if (id >= Card::ARMY_SLOT_0_ID && id <= Card::ARMY_SLOT_6_ID)

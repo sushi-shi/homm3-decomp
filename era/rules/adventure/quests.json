@@ -308,12 +308,13 @@
   "forgotten_shrine": {
     "media": "wog",
     "events": {
-      "Landmark": "shrine_prayer.name",
-      "AdventureQuery": "shrine_prayer.query",
-      "Visit": "shrine_prayer.pray",
-      "PrayerRecall": "shrine_prayer.recall",
-      "BattlePrepare": {"rule": "shrine_prayer.announce", "priority": 448},
-      "Prayer": "shrine_prayer.bless"
+      "Looking": "shrine_prayer.look",
+      "Weighing": "shrine_prayer.weigh",
+      "Visiting": "shrine_prayer.visit",
+      "Clicked": {"rule": "shrine_prayer.recall", "when": {"screen": "hero", "item": "specialtyLabel", "right": false, "shift": false, "ctrl": false, "alt": false}},
+      "ArmiesMeet": {"rule": "shrine_prayer.announce", "priority": 448},
+      "BattleSetup": {"rule": "shrine_prayer.bless", "priority": -1000},
+      "ArmiesPart": "shrine_prayer.part"
     },
     "attributes": ["cost", "duration"],
     "description": "Offer the rest of the hero's movement to receive a blessing for the next battle.",
@@ -337,11 +338,11 @@
   "potion_fountains": {
     "media": "wog",
     "events": {
-      "Looking": {"rule": "bottled_brews.look", "when": {"label": false}},
+      "Looking": "bottled_brews.look",
       "Weighing": "bottled_brews.weigh",
       "Visiting": "bottled_brews.visit",
-      "HeroFights": {"rule": "bottled_brews.drink", "priority": 446},
-      "BattleEnded": {"rule": "bottled_brews.ended", "priority": 9000},
+      "ArmiesMeet": {"rule": "bottled_brews.drink", "priority": 446},
+      "ArmiesPart": "bottled_brews.part",
       "HeroFought": {"rule": "bottled_brews.mixture", "priority": 470},
       "DayStarted": {"rule": "bottled_brews.dawn", "priority": 9000}
     },

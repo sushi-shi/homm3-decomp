@@ -42,7 +42,6 @@ void startSites();
 void joinArmy(hero* who, int type, int count, bool human);
 void reopenLandmarks();
 void applyChestCurses(combatManager& battle);
-void castPrayers(combatManager& battle);
 int innateSkill(const hero* who, int skill);
 bool visitStep(hero* who, Visit& e, VisitResult& r);
 // Only the awarding visit can ask to give a prize back. The host tracks
@@ -55,6 +54,5 @@ bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* pri
 void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point);
 bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point);
 bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const char* separator);
-void recallPrayer(const hero* who);
 }
 #endif

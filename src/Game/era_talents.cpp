@@ -654,8 +654,6 @@ void creatureOmens(combatManager& battle)
         e.continuousAuras = omensReplaced();
         e.attacker = battle.Heroes[0] ? int(battle.Heroes[0]->id) : -1;
         e.defender = battle.Heroes[1] ? int(battle.Heroes[1]->id) : -1;
-        e.leftHuman = battle.IsHuman[0];
-        e.rightHuman = battle.IsHuman[1];
         e.id = side ? e.defender : e.attacker;
         e.rival = side ? e.attacker : e.defender;
         e.human = battle.IsHuman[side];

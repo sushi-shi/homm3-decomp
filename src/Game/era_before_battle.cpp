@@ -512,7 +512,7 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum PrepareStage { Supplies, Effects, Recruit, ReserveTroops, Blessings, Encounter };
+enum PrepareStage { Supplies, Effects, Recruit, ReserveTroops, Encounter };
 enum StartMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode };
 enum QuickChoice { KeepQuick, ShowQuickly, ShowAll };
 
@@ -567,9 +567,6 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
         for (int i = 0; i < 7; ++i)
             if (r.take[i])
                 return false;
-    if (e.stage == Blessings)
-        return !r.consume && !r.slot && !r.mana && !r.artifact && !r.borrowed && !r.more && !r.prompt[0] &&
-            !r.change[0] && !r.change[1] && !r.change[2] && !r.change[3];
     if (r.prompt[0] && !(e.stage == Recruit && e.localAttacker))
         return false;
     const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
@@ -694,11 +691,9 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                 e.attacker = id[0];
                 e.defender = id[1];
                 e.difficulty = gpGame->sSetup.difficulty;
-                e.leftHuman = person(m_attacker);
-                e.rightHuman = person(m_defender);
-                e.localAttacker = e.leftHuman && gpGame->IsLocalHuman(m_attacker);
+                e.localAttacker = person(m_attacker) && gpGame->IsLocalHuman(m_attacker);
                 e.defendingPlayer = m_defender;
-                e.remote = e.leftHuman && e.rightHuman &&
+                e.remote = person(m_attacker) && person(m_defender) &&
                     (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
                 e.step = step;
                 if (individual) {
@@ -719,8 +714,6 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                     e.bribe = bribe;
                     e.lure = lure;
                 }
-                if (stage == Blessings)
-                    describeBlessings(e);
                 if (stage == Encounter) {
                     m_monsters->describe(e.encounter);
                     challenge(e.options);
@@ -739,11 +732,6 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                         m_monsters->m_counter = r.counter;
                         m_monsters->m_roll = r.roll;
                         m_monsters->m_seed = r.seed;
-                    }
-                } else if (stage == Blessings) {
-                    if (!announce(e, r)) {
-                        rejectRequest(listener, "nobody prayed before this battle");
-                        break;
                     }
                 } else if (moving) {
                     hero* h = participant(e.id, owner[side]);
@@ -906,7 +894,6 @@ void BattlePreparation::effects(const hero* left, const hero* right)
             m_blessing[side].owner = h->playerOwner;
         }
     }
-    phase(Blessings, left, right, NULL, NULL);
     phase(Effects, left, right, NULL, NULL);
 }
 

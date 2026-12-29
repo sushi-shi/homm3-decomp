@@ -78,7 +78,6 @@ enum { FirstService = 100, ServiceSlots = 256, SiteCount = FirstService+MAX_EVEN
 static LandmarkResult s_places[SiteCount];
 static int s_attached[MAX_EVENT_TYPE];
 static char s_services[MAX_EVENT_TYPE][65];
-static int s_prayerSite;
 
 // These repeatable entrances remain in place after their normal visit.
 // Never offer a guard, a pickup, a vehicle or a transport link here.
@@ -231,58 +230,7 @@ static VisitRecord visitRecord(const Visit& e, int i)
     return visitRecord(e.hero,visitSite(e),type_point(e.x,e.y,e.z),i);
 }
 
-// Older saves contain just the day and always penalize one point.
-// Store only the loss above one in the adjacent cell. Equipment changes
-// and level gains keep their full permanent values during recovery.
-static int prayerOf(const hero* who)
-{
-    int spell = who && s_prayerSite ? read(PersonalState, personal(who->id,s_prayerSite)) : 0;
-    return spell >= eSpellShield && spell <= eSpellCounterstroke ? spell : 0;
-}
-
-// The hero screen asks for this reminder before opening the curse cup.
-void recallPrayer(const hero* who)
-{
-    PrayerRecall e = {prayerOf(who)};
-    PrayerRecallResult r = {{0}};
-    if (handles(onPrayerRecall) && e.spell && emit(e, r) && r.message[0])
-        NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-}
-
-void BattlePreparation::describeBlessings(BattlePrepare& e) const
-{
-    for (int side = 0; side < 2; ++side) {
-        const Blessing& d = m_blessing[side];
-        BattleLeader& leader = e.leaders[side];
-        leader.id = -1;
-        if (d.id < 0 || d.restored)
-            continue;
-        hero* h = gpGame->GetHero(THeroID(d.id));
-        if (!h || h->id != d.id || h->playerOwner != d.owner)
-            continue;
-        leader.id = d.id;
-        leader.human = gpGame->IsHuman(d.owner);
-        leader.female = h->get_sex() != eSexMale;
-        strncpy(leader.hero, h->name, sizeof leader.hero - 1);
-        leader.prayer = prayerOf(h);
-        if (leader.prayer)
-            strncpy(leader.spellName, akSpellTraits[leader.prayer].m_name, sizeof leader.spellName - 1);
-    }
-}
-
-bool BattlePreparation::announce(const BattlePrepare& e, const BattlePrepareResult& r)
-{
-    if (!r.notice[0])
-        return true;
-    const int left = e.leaders[0].prayer, right = e.leaders[1].prayer;
-    if (!(e.leftHuman || e.rightHuman) || (!left && !right))
-        return false;
-    NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, left ? left : right,
-                 left && right ? RES_SPELL : -1, right, -1, 0, -1, 0);
-    return true;
-}
-
-// A battle ends what a prayer or a cursed chest had in store for it.
+// A battle ends what a cursed chest had in store for it.
 void BattlePreparation::restoreBlessing(int side)
 {
     Blessing& d = m_blessing[side];
@@ -294,40 +242,7 @@ void BattlePreparation::restoreBlessing(int side)
         return;
     if (handles(onChestCurse))
         store(ChestHex, d.id, 0);
-    if (handles(onPrayer) && s_prayerSite)
-        store(PersonalState, personal(d.id,s_prayerSite), 0);
 }
-
-void castPrayers(combatManager& battle)
-{
-    if (!handles(onPrayer))
-        return;
-    for (int side = 0; side < 2; ++side) {
-        const hero* who = battle.Heroes[side];
-        const int spell = prayerOf(who);
-        if (!who || !spell)
-            continue;
-        // The old PrayerGroup save field stays reserved. A second attempt
-        // can have different heroes, equipment and stack positions.
-        Prayer e = {side, 0, spell, battle.m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND};
-        e.recanter = who->IsWieldingArtifact(eArtifactRecantersCloak);
-        e.inhibition = who->IsWieldingArtifact(eArtifactOrbOfInhibition) ||
-            (battle.Heroes[1-side] && battle.Heroes[1-side]->IsWieldingArtifact(eArtifactOrbOfInhibition));
-        e.dragons = who->IsWieldingArtifact(eArtifactPowerOfTheDragonFather);
-        e.vulnerability = who->IsWieldingArtifact(eArtifactOrbOfVulnerability);
-        for (e.stack = 0; e.stack < battle.numArmies[side]; ++e.stack) {
-            army& team = battle.Armies[side][e.stack];
-            if (team.numTroops <= 0 || unsigned(team.armyType) >= kNumCreatureAndSiegeWeaponTypes)
-                continue;
-            e.unit = team.armyType;
-            PrayerResult r = {0};
-            if (emit(e,r) && r.duration &&
-                battle.ValidSpellTargetArmy(SpellID(spell), side, &team, true, combatManager::eCasterHero))
-                team.SetSpellInfluence(e.spell, r.duration, TSkillMastery(r.mastery), NULL);
-        }
-    }
-}
-
 
 // A single module owns each ordinary service, including its initial
 // state, quotes and all continuations. Listener priority breaks ties.
@@ -348,7 +263,7 @@ static void configureServices()
                 continue;
             }
             if (r.weekly || r.monthly || r.riddles || r.species || r.artifactOrders ||
-                r.prayer || r.supply.size) {
+                r.supply.size) {
                 rejectRequest(listener,"this landmark service needs a WoG map subtype");
                 continue;
             }
@@ -364,7 +279,6 @@ void configureLandmarks()
     memset(s_places, 0, sizeof(s_places));
     memset(s_attached, 0, sizeof(s_attached));
     memset(s_services, 0, sizeof(s_services));
-    s_prayerSite = 0;
     configureJournal();
     configureAbyss();
     if (!handles(onLandmark))
@@ -375,8 +289,6 @@ void configureLandmarks()
         if (!s_places[i].name[0])
             continue;
         const LandmarkResult& place = s_places[i];
-        if (place.localSlot != 1 && place.prayer && !s_prayerSite)
-            s_prayerSite = i;
         const int attachment = objectFor(place.attach);
         if ((attachment == MAGIC_WELL || attachment == FOUNTAIN_OF_FORTUNE || attachment == MARKET_OF_TIME) &&
             !s_attached[attachment])

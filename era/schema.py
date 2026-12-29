@@ -1138,7 +1138,7 @@ screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
                    "F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 digit space tilde pageUp pageDown other")
 screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
-                    "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
+                    "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest")
 screenPanel = Choice("none achievements commander")
@@ -1312,13 +1312,11 @@ siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), si
 # A localSlot of 1..8 makes that personal cell specific to this entrance
 # and hero. A zero value keeps all personal cells shared across copies.
 # Artifact orders are invoiced against the staged service for this site.
-# A prayer uses the first personal cell.
 event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool,
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, early=bool, species=bool,
            artifactOrders=bool,
-           prayer=bool,
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
@@ -1563,10 +1561,6 @@ siteGuard = Choice("keep clear set")
 event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Array(integer,171),
                         attach=siteAttach, x=integer, y=integer, z=integer),
       dict(state=Array(integer,8), guard=siteGuard))
-event("PrayerRecall", dict(spell=Range(0,69)), dict(message=Text(200)))
-event("Prayer", dict(side=Range(0,1), stack=Range(0,20), spell=Range(0,69), cursed=bool,
-                     unit=Range(-1,196), recanter=bool, inhibition=bool, dragons=bool, vulnerability=bool),
-      dict(duration=Range(0,100), mastery=mastery))
 
 
 event("Battlefield", dict(object=integer, subtype=integer, terrain=integer, magic=integer,
@@ -1596,22 +1590,19 @@ event("ChestFill", dict(subtype=integer, mines=integer, level=Array(Range(0,5),7
       dict(rolls=Array(integer,9), artifacts=bool))
 event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
-battleLeader = record("BattleLeader", id=integer, human=bool, hero=Text(32), female=bool,
-                      prayer=Range(0,69), spellName=Text(40))
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
 # At auras, army belongs to side, enemy to its rival. Fortune contains
 # the current two heroes' signed bonuses indexed by battle side.
-prepareStage = Choice("supplies effects recruit reserve blessings encounter auras")
+prepareStage = Choice("supplies effects recruit reserve encounter auras")
 heroFortune = record("HeroFortune", morale=Range(-128,127), luck=Range(-128,127))
 event("BattlePrepare", dict(stage=prepareStage,
                             encounter=battleEncounter, options=challenge,
-                            attacker=integer, defender=integer, leftHuman=bool, rightHuman=bool,
-                            remote=bool,
+                            attacker=integer, defender=integer, remote=bool,
                             localAttacker=bool, defendingPlayer=integer, army=Array(gift,7), enemy=Array(gift,7),
                             bribe=Range(0,100), lure=Range(0,100),
                             side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
-                            enemyHuman=bool, difficulty=Range(0,4), step=Range(0,2), leaders=Array(battleLeader,2),
+                            enemyHuman=bool, difficulty=Range(0,4), step=Range(0,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
                             scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
                             capacityByKnowledge=Array(stock,256), unsignedStats=bool,
