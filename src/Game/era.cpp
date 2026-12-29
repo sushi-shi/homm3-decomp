@@ -754,8 +754,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         store(ScriptSeed, 0, randomApart(11, 55));
     configureOptions();
     configureBalance(loading);
-    if (factionPolicy().neutral)
-        changeSetting(World::SettingNeutralTown, 1);
     configureTraits();
     if (loading)
         lateClasses();

@@ -79,7 +79,7 @@
       "castSpent": "One creature cast spent.",
       "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
     },
-    "events": {"FactionSetup": "hero_education.eaglePolicy", "CounterSpell": "spell_resistance.counterspell"},
+    "events": {"CounterSpell": "spell_resistance.counterspell"},
     "attributes": ["chance"],
     "bindings": [
       {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -145,7 +145,6 @@
       "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
     },
     "events": {
-      "FactionSetup": "spell_resistance.resistance",
       "Disarm": "spell_resistance.disarm",
       "DisarmNotice": "spell_resistance.notice"
     },

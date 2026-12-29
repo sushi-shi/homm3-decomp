@@ -87,7 +87,6 @@
   "upgraded_dwellings": {
     "group": "Map setup",
     "description": "One in four eligible unowned dwellings recruits an upgraded creature. Higher-tier defenders upgrade with it.",
-    "events": {"FactionSetup": "scenario_sites.promotions"},
     "attributes": ["chance", "limit"],
     "bindings": [
       {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},

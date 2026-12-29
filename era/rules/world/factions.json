@@ -21,7 +21,7 @@
   },
   "conflux_birds": {
     "description": "A Castle adds one Firebird or Phoenix per week to the usual two. The neutral replacement roster and the slower Enhanced Monsters growth keep their own rates.",
-    "events": {"FactionSetup": "town_creatures.birds", "TownRoster": "town_creatures.birdGrowth"},
+    "events": {"TownRoster": "town_creatures.birdGrowth"},
     "attributes": ["growth"],
     "bindings": [
       {"name": "castleReduction", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "growth"}]}
@@ -42,7 +42,6 @@
     },
     "media": "wog",
     "events": {
-      "FactionSetup": "neutral_roster.setup",
       "TownRoster": "neutral_roster.roster",
       "Creature": "neutral_roster.traits",
       "HillFort": "neutral_roster.fort",
@@ -55,6 +54,7 @@
     },
     "attributes": ["growth", "cost", "power", "reward"],
     "definitions": {
+      "rules": {"neutralTown": true},
       "creatures": {
         "fireMessenger": {"twice": true, "alive": true, "morale": true, "freeAttack": false,
                           "fireImmune": false, "noMeleePenalty": false, "undead": false, "dragon": false},
@@ -86,7 +86,6 @@
     "description": "Rampart trains Faerie and Diamond Dragons with lower Castle growth. Without Enhanced Monsters, pay 500 gold to upgrade or 1 crystal to retrain. Green Dragons can still become Gold Dragons.",
     "media": "wog",
     "events": {
-      "FactionSetup": "town_creatures.dragons",
       "TownRoster": "town_creatures.dragonRoster",
       "Creature": "town_creatures.dragonTraits",
       "HillFort": "town_creatures.dragonFort",
@@ -153,7 +152,7 @@
       "dailyExperience": "+{amount:int} experience per day"
     },
     "events": {
-      "FactionSetup": "hero_defaults.policy",
+      "Configuring": "hero_defaults.configure",
       "MapRead": {"rule": "hero_defaults.prepare", "priority": 9000},
       "MapPrepared": {"rule": "hero_defaults.blessings", "priority": 9000},
       "Champion": "champion_perks.champion",

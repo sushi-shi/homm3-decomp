@@ -24,6 +24,7 @@
 #include "era_cells.h"
 #include "era_options.h"
 #include "era_ranks.h"
+#include "era_rules.h"
 #include "era_skills.h"
 #include "herotraits.h"
 #include "bridge.h"
@@ -40,18 +41,12 @@ extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
 namespace Era {
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
-static FactionPolicy s_policy;
 static THeroSpecificAbility s_original[kNumHeroes];
 static ChampionResult s_heroes[kNumHeroes];
 static HeroNoteResult s_notes[kNumHeroes];
 static int s_pictures[kNumHeroes];
 static bool s_playing;
 static bool s_changed;
-
-const FactionPolicy& factionPolicy()
-{
-    return s_policy;
-}
 
 static bool allowed(const ChampionResult& r)
 {
@@ -202,14 +197,9 @@ static void applyChampion(THeroSpecificAbility& a, const ChampionResult& changed
 void configureBalance(bool loading)
 {
     s_playing = loading;
-    FactionSetup e = { unitAvailable(eCreatureWerewolf) };
-    FactionSetupResult r = {0};
-    emit(e,r);
-    s_policy = r.options;
     if (handles(onHeroNote))
         for (int id=0; id<kNumHeroes; ++id) {
             HeroNote note = {id};
-            note.policy = s_policy;
             memset(&s_notes[id],0,sizeof(HeroNoteResult));
             emit(note,s_notes[id]);
         }
@@ -246,7 +236,6 @@ void restoreBalance()
         memcpy(g_heroSpecificAbilitiesImp,s_original,sizeof(s_original));
     s_changed=false;
     s_playing = false;
-    memset(&s_policy,0,sizeof(s_policy));
 }
 
 // The first troops of all heroes come from the game's own table, before the
@@ -288,7 +277,7 @@ void startHeroes()
 // itself, or to one that would be upgraded back to it.
 int heroUpgrade(int unit, int upgrade)
 {
-    if (s_policy.heroes && upgrade != eCreatureNone &&
+    if (!setting(World::SettingUpgradeLoops) && upgrade != eCreatureNone &&
         (upgrade == unit || gpGame->get_upgraded_creature_type(TCreatureType(upgrade)) == unit))
         return eCreatureNone;
     return upgrade;
@@ -308,7 +297,6 @@ static bool convertSettlement(generator& home, int id)
         cell->objectIndex != home.genType)
         return false;
     Settlement e = {home.genType};
-    e.policy = s_policy;
     SettlementResult r = {-1,-1};
     if (!emit(e,r) || !unitAvailable(r.unit) || !dwellingCreatures(CREATURE_GENERATOR_1,r.site) ||
         !fitsSettlement(*cell,p,CREATURE_GENERATOR_1,r.site) ||
@@ -327,7 +315,7 @@ static bool convertSettlement(generator& home, int id)
 void setupSettlements()
 {
     const SiteScan scan(SiteStageSettle);
-    const bool remap = s_policy.neutral && handles(onSettlement);
+    const bool remap = handles(onSettlement);
     const bool adjust = scan.selected(CREATURE_GENERATOR_1);
     // A replacement may itself be a source in the reverse direction.
     // Visit each original pool entry exactly once.

@@ -35,10 +35,6 @@ local function richChest(e: E.MapSite, r: E.MapSiteResult)
     r.gold = G.measure("reward", 0, {rank = rank, low = 500, high = 7500}) // 500 * 500
 end
 
-local function promotions(_e: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.dwellings = true
-end
-
 -- A guest's stock and guards use its own creature type, independent of
 -- the original dwelling's stock or faction.
 local families = {
@@ -119,5 +115,5 @@ end
 return table.freeze({
     shops = scan("replace", cartographer), darkness = darkness, closeShop = closeShop,
     chests = scan("replace", chest), richChest = richChest,
-    dwellings = scan("settle", dwelling), promotions = promotions, residents = residents,
+    dwellings = scan("settle", dwelling), residents = residents,
 })

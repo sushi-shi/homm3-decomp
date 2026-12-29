@@ -127,10 +127,6 @@ local changes: {[number]: Change} = {
     [c.sorceress] = {maxDamage = 13},
 }
 
-local function enhance(_e: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.enhanced = true
-end
-
 local function stats(e: E.Creature, r: E.CreatureResult)
     local change = changes[e.id]
     if not change then return end
@@ -159,4 +155,4 @@ local function stats(e: E.Creature, r: E.CreatureResult)
     if change.around ~= nil then r.around = change.around end
 end
 
-return table.freeze({enhance = enhance, stats = stats})
+return table.freeze({stats = stats})

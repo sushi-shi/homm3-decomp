@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Policy = require("../world/roster_policy")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local Combat = require("../api/combat")
@@ -94,7 +95,7 @@ local function trainRecruits(e: E.Turn, r: E.TurnResult)
     end
     local hero = e.hero
     if e.subject ~= "hero" or hero.faction < 0 or hero.faction > 8 or hero.faction == 4
-        or (hero.faction == 8 and e.policy.neutral) or not Combat.soldier(hero.upgraded) then return end
+        or (hero.faction == 8 and Policy.neutralTown()) or not Combat.soldier(hero.upgraded) then return end
     for i = 0, #e.army - 1 do
         local stack = e.army[i]
         if stack.count > 0 and stack.unit ~= hero.upgraded and (stack.unit == c.peasant or stack.unit == hero.basic) then

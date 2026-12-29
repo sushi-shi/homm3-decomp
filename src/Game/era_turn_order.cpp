@@ -85,8 +85,6 @@ void calendar(Turn& e, int phase, int player, bool first)
     e.firstHuman = player >= 0 && player == firstHuman;
     challenge(e.options);
     rivalReceipts(e);
-    e.policy = factionPolicy();
-    e.policy.neutral = neutralTown();
     e.site.owner = -1;
     e.wallet.player = -1;
     e.hero.id = e.hero.faction = e.hero.basic = e.hero.upgraded = -1;

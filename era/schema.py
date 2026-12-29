@@ -201,10 +201,6 @@ event("Configuring", dict(loading=bool), dict())
 
 creatureId = Range(-1, 196)
 stat = Range(0, 1000)
-policy = record("FactionPolicy", neutral=bool, enhanced=bool, specialty=bool, rampart=bool, conflux=bool,
-           dwellings=bool, eagle=bool, resistance=bool, resistanceII=bool, estates=bool,
-           estatesII=bool, learning=bool, heroes=bool)
-event("FactionSetup", dict(expanded=bool), dict(options=policy))
 creatureBase = record("CreatureBase", fight=integer, value=integer, growth=integer, horde=integer)
 # A creature's battle defaults are chosen alongside the roster. They
 # apply to stacks created with custom traits as well as native troops.
@@ -235,7 +231,7 @@ creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageSc
                         after=strikeReward, caster=combatCaster,
                         spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
                         revivalTier=Range(0,8))
-event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
+event("Creature", dict(id=creatureId, level=integer, expanded=bool,
                        original=Array(creatureBase,197)),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
@@ -247,7 +243,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
 # MA:U. elsewhere: outside of a visit to a Hill Fort, for example when a wild stack
 # splits. Some upgrades are there for the visit only. The first map scan sees
 # the instructions, before later OnAfterErmInstructions handlers run.
-event("HillFort", dict(creature=creatureId, policy=policy, elsewhere=bool, mapSetup=bool),
+event("HillFort", dict(creature=creatureId, elsewhere=bool, mapSetup=bool),
       dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building mastery"),
                           id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
@@ -353,7 +349,7 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
                    generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
-                   policy=policy, guard=guardView,
+                   guard=guardView,
                    solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
@@ -1872,12 +1868,12 @@ event("Champion",dict(hero=Range(0,155), ability=integer, subject=integer),
            title=Text(66), detail=Text(480), picture=Range(-1,356), afterMap=bool))
 # WoG 67. move: the right end of the new object, counted from the old entrance. squares: left of,
 # on and right of that entrance, then the same three one row above.
-event("Settlement",dict(site=integer, policy=policy),
+event("Settlement",dict(site=integer),
       dict(site=Range(-1,150), unit=creatureId, move=Range(-1,1), guards=bool,
            squares=Array(Choice("keep free stump"),6)))
 
 
-event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640), notice=Text(720)))
+event("HeroNote",dict(hero=Range(0,155)),dict(biography=Text(640), notice=Text(720)))
 
 
 

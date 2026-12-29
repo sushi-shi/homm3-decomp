@@ -4,8 +4,6 @@
 struct THeroTraits;
 class hero;
 namespace Era {
-struct FactionPolicy;
-const FactionPolicy& factionPolicy();
 void configureBalance(bool loading);
 void restoreBalance();
 void adoptSkillSpecialty(int id, int skill);

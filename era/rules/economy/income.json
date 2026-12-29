@@ -1,9 +1,4 @@
 {
-  "town_curriculum": {
-    "description": "Set the Estates and Learning rules for each faction.",
-    "shared": ["town_estates", "estate_income", "daily_learning"],
-    "events": {"FactionSetup": "town_recruits.curriculum"}
-  },
   "town_estates": {
     "description": "Gain 5 gold per level and rank of Estates every morning. Each rank also adds a lasting weekly source of one building material.",
     "bindings": [

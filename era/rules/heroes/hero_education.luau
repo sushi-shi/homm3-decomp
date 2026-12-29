@@ -92,10 +92,6 @@ local function takeOne(pool: {number}): number
     return id
 end
 
-local function eaglePolicy(_: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.eagle = true
-end
-
 local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.eagleEye)
@@ -197,7 +193,7 @@ end
 
 return table.freeze({
     award = award, meet = meet, tutoringText = tutoringText,
-    eaglePolicy = eaglePolicy, eagle = eagle, eagleText = eagleText,
+    eagle = eagle, eagleText = eagleText,
     research = research, scholarText = scholarText,
     learn = learn, learningText = learningText,
     guild = guild, tuition = tuition,

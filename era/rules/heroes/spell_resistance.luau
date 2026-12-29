@@ -32,10 +32,6 @@ local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
         .. (if e.heroSpell then text.manaSpent({cost = e.cost}) else text.castSpent())
 end
 
-local function resistance(_: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.resistance = true
-end
-
 type Downgrade = {slot: number, base: number, high: number, low: number}
 
 local function disarm(e: E.Disarm, r: E.DisarmResult)
@@ -89,6 +85,6 @@ local function seal(e: E.SkillClash, r: E.SkillClashResult)
 end
 
 return table.freeze({
-    counterspell = counterspell, resistance = resistance, disarm = disarm,
+    counterspell = counterspell, disarm = disarm,
     notice = notice, seal = seal,
 })

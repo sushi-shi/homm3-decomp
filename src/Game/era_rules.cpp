@@ -230,7 +230,6 @@ static void configureCreature(int id)
 {
     TCreatureTypeTraits& t = creatureTable[id];
     Creature e = { id, t.level, unitAvailable(eCreatureDiamondDragon) };
-    e.policy = factionPolicy();
     // Reference prices and growth must be independent of visit order.
     for (int other = 0; other < kNumCreatureAndSiegeWeaponTypes; ++other) {
         const TCreatureTypeTraits& source = g_originalCreatures[other];
@@ -407,7 +406,6 @@ static int upgradeAt(int type, int original, bool elsewhere, bool mapSetup = fal
     if (!unitAvailable(type) || read(LostUpgrade, type))
         return eCreatureNone;
     HillFort e = { type };
-    e.policy = factionPolicy();
     e.elsewhere = elsewhere;
     e.mapSetup = mapSetup;
     HillFortResult r = { original };
@@ -491,7 +489,6 @@ bool freePromotion(int type)
     if (!handles(onHillFort) || !unitAvailable(type))
         return false;
     HillFort e = {type};
-    e.policy = factionPolicy();
     HillFortResult r = {-1};
     return emit(e,r) && r.free;
 }

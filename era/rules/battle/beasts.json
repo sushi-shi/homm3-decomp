@@ -85,7 +85,6 @@
   "enhanced_monsters": {
     "events": {
       "BattleWeighed": "field_requirements.monsters",
-      "FactionSetup": "monster_roster.enhance",
       "Creature": "monster_roster.stats",
       "CreatureRanks": {"rule": "monster_instincts.training", "priority": -10},
       "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},

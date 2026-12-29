@@ -8,10 +8,6 @@ local specialty = require("./hero_armies").specialty
 local spell = require("./hero_spells").id
 local unit, skill = C.creature, C.skill
 
-local function policy(_: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.specialty = true
-end
-
 -- Leave campaign heroes' fixed bonuses alone. Only the five elemental
 -- specialties switch to a bonus that grows with the hero.
 local function elementals(e: E.Champion, r: E.ChampionResult)
@@ -224,6 +220,6 @@ local function describe(e: E.HeroSheet, r: E.HeroSheetResult)
 end
 
 return table.freeze({
-    policy = policy, elementals = elementals, growth = growth, troops = troops,
+    elementals = elementals, growth = growth, troops = troops,
     talent = talent, frequency = frequency, describe = describe,
 })

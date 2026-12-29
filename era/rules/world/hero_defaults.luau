@@ -11,6 +11,10 @@ local skill = C.skill
 local ballista, tent = 0, 2
 local spell = C.spell
 
+local function configure(_: E.Configuring, _r: E.ConfiguringResult)
+    if Policy.heroes() then W.game.rules.upgradeLoops = false end
+end
+
 -- Skills are listed in portrait order as pairs of skill and mastery.
 -- Rank zero removes the skill before the scenario applies its own choices.
 type Opening = {
@@ -271,4 +275,4 @@ local function notice(e: E.HeroNote, r: E.HeroNoteResult)
     if changes ~= "" then r.notice = note.defaults({changes = changes}) end
 end
 
-return table.freeze({prepare = prepare, blessings = blessings, notice = notice})
+return table.freeze({configure = configure, prepare = prepare, blessings = blessings, notice = notice})

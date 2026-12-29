@@ -108,7 +108,6 @@
       "skill": "With a spellbook, choose a new spell on leveling, up to level {level:int} if Wisdom permits."
     },
     "events": {
-      "FactionSetup": "hero_education.eaglePolicy",
       "LevelGained": "hero_education.eagle",
       "Description": "hero_education.eagleText"
     },
@@ -159,7 +158,6 @@
       "commanderStare": "The Commander gains Death Stare."
     },
     "events": {
-      "FactionSetup": "hero_talents.policy",
       "Champion": "hero_talents.elementals",
       "Specialist": "hero_talents.talent",
       "AutomaticSpell": "hero_talents.frequency",
