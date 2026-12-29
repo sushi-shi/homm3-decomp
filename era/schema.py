@@ -803,6 +803,13 @@ event("Stepping", dict(hero=Ref("Hero"), here=Ref("Square"), ahead=Ref("Square")
 # as the game's own text. "hero" is the selected hero of that player.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
       dict(text=Text(768)), preview=True)
+# Two heroes of one team meet, before they trade spells and troops. "hero"
+# came to "other". "human" says that a person plays them.
+event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
+# A hero has reached a level. The primary skill and the skills to choose
+# from come next. "setup" is a level of the starting experience, before the
+# first day. A note is one more line in the level window.
+event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover between players, "returned" a giver taking it back.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),

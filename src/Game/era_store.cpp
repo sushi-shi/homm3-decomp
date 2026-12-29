@@ -38,6 +38,33 @@ typedef std::map<std::string, unsigned> Names;
 typedef std::map<Key, int> Values;
 Names s_names;
 Values s_values;
+Names s_keptNames;
+Values s_keptValues;
+
+// Drops the numbers one owner has in a scope.
+void drop(Scope scope, int owner)
+{
+    for (Values::iterator it = s_values.begin(); it != s_values.end();)
+        if (it->first.field % ScopeSpan == unsigned(scope) && it->first.owner == owner)
+            s_values.erase(it++);
+        else
+            ++it;
+}
+
+// Gives an owner in one scope the same numbers as in another one.
+void copy(Scope from, Scope to, int owner)
+{
+    drop(to, owner);
+    std::vector<Key> found;
+    for (Values::const_iterator it = s_values.begin(); it != s_values.end(); ++it)
+        if (it->first.field % ScopeSpan == unsigned(from) && it->first.owner == owner)
+            found.push_back(it->first);
+    for (size_t i = 0; i < found.size(); ++i) {
+        Key next = found[i];
+        next.field += to - from;
+        s_values[next] = s_values[found[i]];
+    }
+}
 
 bool findField(const char* name, int scope, int owner, bool create, Key& key)
 {
@@ -92,7 +119,8 @@ bool validOwner(int scope, int owner)
     switch (scope) {
     case ScopeGame: return owner == 0;
     case ScopePlayer: return unsigned(owner) < kNumPlayers;
-    case ScopeHero: return unsigned(owner) < kNumHeroes;
+    case ScopeHero:
+    case ScopeCareer: return unsigned(owner) < kNumHeroes;
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare: return unsigned(owner) < 0x20000;
@@ -134,6 +162,39 @@ void clear()
 {
     s_names.clear();
     s_values.clear();
+    s_keptNames.clear();
+    s_keptValues.clear();
+}
+
+void clearMap()
+{
+    for (Values::iterator it = s_values.begin(); it != s_values.end();)
+        if (it->first.field % ScopeSpan == ScopeLuggage)
+            ++it;
+        else
+            s_values.erase(it++);
+    s_keptNames.clear();
+    s_keptValues.clear();
+}
+
+void depart(int hero) { copy(ScopeCareer, ScopeLuggage, hero); }
+void arrive(int hero) { copy(ScopeLuggage, ScopeCareer, hero); }
+
+void expire(int hero)
+{
+    drop(ScopeHero, hero);
+    drop(ScopeCareer, hero);
+}
+
+void keep(bool restore)
+{
+    if (restore) {
+        s_names = s_keptNames;
+        s_values = s_keptValues;
+    } else {
+        s_keptNames = s_names;
+        s_keptValues = s_values;
+    }
 }
 
 // Little-endian words. Names in id order, then the values in key order,

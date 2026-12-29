@@ -127,6 +127,7 @@ query("Game", "recruit", [("faction", INT), ("level", INT), ("upgraded", BOOL)],
       "What the dwelling of a level, 1 to 7, breeds in the towns of a faction.")
 query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
 query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
+query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 command("Game", "drawArtifact", [("quality", INT)],
@@ -143,10 +144,12 @@ command("Game", "store", [("name", TEXT), ("scope", INT), ("owner", INT), ("valu
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
 get("Player", "human", BOOL, "Played by a person.")
+get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
 get("Player", "team", INT, "Players of one team are allies.")
 get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
+get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
 query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
 command("Player", "give", [("resource", INT), ("amount", INT)],
@@ -155,6 +158,15 @@ command("Player", "take", [("resource", INT), ("amount", INT)],
         "Take from a resource. Refused if the player has less.")
 command("Player", "reveal", [("center", Ref("Square")), ("radius", INT)],
         "Show the land around a square to the player and the allies.")
+
+# What a person sees outside the own turn, such as a hero who learns from a
+# defense. During the own turn the dialogs of `ui` do the same.
+command("Player", "message", [("text", TEXT), ("pictures", List(INT))],
+        "Show this person a message and wait for OK. False when nobody plays the color at this computer.")
+command("Player", "ask", [("text", TEXT), ("pictures", List(INT))],
+        "Ask this person a yes or no question. False also when nobody can answer.")
+command("Player", "choose", [("text", TEXT), ("pictures", List(INT))],
+        "Let this person choose one of two pictures, 1 or 2. Nothing when nobody answers.", result=INT)
 
 entity("Town", "town", "A town on the map.")
 get("Town", "id", INT, "The town's number.")
@@ -186,8 +198,9 @@ var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 32767.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
+get("Hero", "book", BOOL, "Carries a spell book.")
+get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
-query("Hero", "skill", [("id", INT)], INT, "Rank of a secondary skill, 0 for none.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
@@ -203,6 +216,17 @@ command("Hero", "equip", [("artifact", INT)],
         "Give an artifact, worn if its place is free. Refused if the pack is full.")
 command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
         "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first.")
+query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can still rise.")
+command("Hero", "improve", [("stat", INT), ("amount", INT)],
+        "Raise a primary skill for good. Refused beyond the limit of the game.")
+query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")
+query("Hero", "rank", [("id", INT)], INT,
+      "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
+query("Hero", "equipped", [("artifact", INT)], INT,
+      "How many copies of an artifact the hero wears. An assembled one hides its parts.")
+query("Hero", "packed", [("artifact", INT)], INT, "How many copies of an artifact lie in the backpack.")
+query("Hero", "knows", [("spell", INT)], BOOL, "Has learned a spell. Spells an item lends do not count.")
+command("Hero", "teach", [("spell", INT)], "Write a spell into the book for good. Refused if the hero knows it.")
 get("Hero", "x", INT, "Column on the map.")
 get("Hero", "y", INT, "Row on the map.")
 get("Hero", "z", INT, "0 on the surface, 1 underground.")
@@ -304,7 +328,9 @@ get("Skill", "banned", BOOL, "No hero of this map learns it.")
 
 entity("Spell", "const TSpellTraits", "A spell.")
 get("Spell", "id", INT, "The spell's number.")
+get("Spell", "name", TEXT, "Its name.")
 get("Spell", "level", INT, "1 to 5.")
+get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`

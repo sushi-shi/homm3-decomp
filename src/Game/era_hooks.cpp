@@ -157,4 +157,30 @@ void looking(const NewmapCell* cell, const type_point& at, const hero* who, int 
     text[size - 1] = 0;
 }
 
+bool heroesMeet(const hero& who, const hero& other, bool human)
+{
+    if (!handles(onHeroesMeet) || !inPlay(who) || !inPlay(other) || who.id == other.id)
+        return true;
+    const int first = who.playerOwner, second = other.playerOwner;
+    HeroesMeet e = { who.id, other.id, human };
+    HeroesMeetResult r;
+    emit(e, r);
+    World::settle();
+    return who.playerOwner == first && other.playerOwner == second;
+}
+
+void levelGained(const hero& who, char* note, unsigned size)
+{
+    if (!handles(onLevelGained) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    LevelGained e = { who.id, who.Level, gbInNewGameSetup != 0 };
+    LevelGainedResult r = {{0}};
+    const bool answered = emit(e, r);
+    World::settle();
+    if (!answered || !r.note[0])
+        return;
+    strncpy(note, r.note, size - 1);
+    note[size - 1] = 0;
+}
+
 }

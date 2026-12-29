@@ -6,9 +6,11 @@
 #include "artifact.h"
 #include "secondaryskill.h"
 #include "era_career.h"
+#include "era_classes.h"
 #include "era_creatures.h"
 #include "era_fate.h"
 #include "philai.h"
+#include "era_repairs.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -79,6 +81,77 @@ int heroSkill(hero& self, Call& c)
         return fault(c, "unknown secondary skill");
     return number(c, self.SSLevel[c.args[0]]);
 }
+
+// A skill above Expert exists only with a rule for it, see era_career.h.
+int heroRank(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSecSkills)
+        return fault(c, "unknown secondary skill");
+    return number(c, skillRank(&self, c.args[0]));
+}
+
+static int statRoom(const hero& self, int stat)
+{
+    return min(255, max(0, primaryLimit() - self.GetStoredPrimarySkill(stat)));
+}
+
+int heroPrimaryRoom(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    return number(c, statRoom(self, c.args[0]));
+}
+
+int heroImprove(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills || c.args[1] < 0)
+        return fault(c, "improve a primary skill by a positive amount");
+    if (c.args[1] > statRoom(self, c.args[0]))
+        return refuse(c, "the skill cannot rise that far");
+    self.AdjustPrimarySkill(c.args[0], c.args[1]);
+    return Done;
+}
+
+int heroEquipped(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    int copies = 0;
+    for (int i = 0; i < kNumArtifactSlots; ++i)
+        copies += self.get_artifact(TArtifactSlot(i)).type == c.args[0];
+    return number(c, copies);
+}
+
+int heroPacked(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    int copies = 0;
+    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
+        copies += self.get_backpack(i).type == c.args[0];
+    return number(c, copies);
+}
+
+int heroBook(hero& self, Call& c) { return number(c, self.IsWieldingArtifact(eArtifactSpellbook)); }
+
+int heroKnows(hero& self, Call& c)
+{
+    if (!findSpell(c.args[0]))
+        return fault(c, "unknown spell");
+    return number(c, self.is_in_spellbook(SpellID(c.args[0])));
+}
+
+int heroTeach(hero& self, Call& c)
+{
+    if (!findSpell(c.args[0]))
+        return fault(c, "unknown spell");
+    if (self.is_in_spellbook(SpellID(c.args[0])))
+        return refuse(c, "the hero knows this spell");
+    self.AddSpell(c.args[0]);
+    return Done;
+}
+
+int heroExperienceRoom(hero& self, Call& c) { return number(c, experienceRoom(self)); }
 
 int heroAddExperience(hero& self, Call& c)
 {

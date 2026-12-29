@@ -73,6 +73,8 @@ int owner(int color);
 bool wantedArtifact(int id);
 // Dialogs belong to the person at this computer during their own turn.
 bool watching();
+// A person plays this color at this computer, whoever has the turn.
+bool present(const playerData& self);
 
 #include "world_prototypes.inc"
 

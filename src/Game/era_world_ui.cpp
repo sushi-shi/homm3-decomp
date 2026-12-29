@@ -71,12 +71,12 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
 
 const char badPictures[] = "pictures are up to eight pairs of a kind and a number, see the catalog";
 
-int show(Call& c, bool ask)
+int show(Call& c, bool ask, bool seen)
 {
     std::vector<type_dialog_resource> shown;
     if (!pictures(c, shown))
         return fault(c, badPictures);
-    if (!watching())
+    if (!seen)
         return refuse(c, "nobody is watching");
     const char* text = c.text ? c.text : "";
     if (!shown.empty())
@@ -89,8 +89,22 @@ int show(Call& c, bool ask)
 
 // -------------------------------------------------------------- UI, dialogs
 
-int uiMessage(Call& c) { return show(c, false); }
-int uiAsk(Call& c) { return show(c, true); }
+int uiMessage(Call& c) { return show(c, false, watching()); }
+int uiAsk(Call& c) { return show(c, true, watching()); }
+int playerMessage(playerData& self, Call& c) { return show(c, false, present(self)); }
+int playerAsk(playerData& self, Call& c) { return show(c, true, present(self)); }
+
+int playerChoose(playerData& self, Call& c)
+{
+    std::vector<type_dialog_resource> shown;
+    if (!pictures(c, shown) || shown.size() != 2)
+        return fault(c, "a choice needs two pictures");
+    if (!present(self))
+        return refuse(c, "nobody can answer");
+    const int answer = askPictures(c.text, shown, NORMAL_DIALOG_CHOOSE, NULL);
+    return answer == DIALOG_RETURN_CHOICE_1 ? number(c, 1) : answer == DIALOG_RETURN_CHOICE_2 ? number(c, 2)
+                                            : refuse(c, "no choice was made");
+}
 
 int uiChoose(Call& c)
 {

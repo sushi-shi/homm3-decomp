@@ -22,6 +22,13 @@ void visited(const hero& who, const type_point& at, bool human);
 // to extend. `text` is the game's own, with room for `size` bytes.
 void looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
              char* text, unsigned size);
+// Two heroes of one team meet, before the game trades spells and troops.
+// False if one of them is gone afterwards.
+bool heroesMeet(const hero& who, const hero& other, bool human);
+// A hero has reached a level. Its primary skill and the choice of skills come
+// next. `note` is a line for the level window and has room for `size` bytes.
+// The caller checks that the hero still exists.
+void levelGained(const hero& who, char* note, unsigned size);
 }
 
 #endif

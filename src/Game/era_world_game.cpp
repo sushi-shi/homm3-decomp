@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "text.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_cells.h"
@@ -99,6 +100,13 @@ int gameRecruit(Call& c)
     return handle(c, findCreature(unit) ? unit : -1);
 }
 
+int gamePrimaryName(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    return words(c, gStatNames[c.args[0]]);
+}
+
 int gameRoll(Call& c)
 {
     const int low = c.args[0], high = c.args[1];
@@ -128,6 +136,13 @@ int gameStore(Call& c)
 
 int playerColor(playerData& self, Call& c) { return number(c, colorOf(self)); }
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }
+
+bool present(const playerData& self)
+{
+    return !gbInNewGameSetup && gpGame->IsLocalHuman(colorOf(self));
+}
+
+int playerPresent(playerData& self, Call& c) { return number(c, present(self)); }
 int playerAlive(playerData& self, Call& c) { return number(c, !gpGame->playerDead[colorOf(self)]); }
 int playerTeam(playerData& self, Call& c) { return number(c, gpGame->sMapHeader.teamInfo[colorOf(self)]); }
 
@@ -150,6 +165,15 @@ int playerHeroes(playerData& self, Call& c)
         if (who && who->playerOwner == color)
             append(c, who->id);
     }
+    return Done;
+}
+
+int playerAllHeroes(playerData& self, Call& c)
+{
+    const int color = colorOf(self);
+    for (int id = 0; id < kNumHeroes; ++id)
+        if (gpGame->heroPool[id].playerOwner == color)
+            append(c, id);
     return Done;
 }
 

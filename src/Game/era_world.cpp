@@ -645,11 +645,13 @@ void keepState(bool restore)
         for (State::const_iterator it = g_state.lower_bound(first); it != g_state.end() && it->first <= last; ++it)
             kept.insert(*it);
         g_state = kept;
+        Store::keep(true);
         s_slots = s_beforeNames;
         ++s_epoch;
         ++s_revision;
     } else {
         s_beforeBattle = g_state;
+        Store::keep(false);
         s_beforeNames = s_slots;
         s_haveBattle = true;
     }
@@ -667,8 +669,7 @@ void clearMapState()
 {
     resetMemory();
     resetSecretClasses();
-    // Nothing of the rules' own store follows a hero to the next campaign map yet.
-    Store::clear();
+    Store::clearMap();
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
@@ -741,11 +742,16 @@ static void campaignHero(const hero& source, const hero* recipient, int owner)
 
 void carryHero(const hero& source)
 {
+    if (running() && unsigned(source.id) < kNumHeroes)
+        Store::depart(source.id);
     campaignHero(source,NULL,source.playerOwner);
 }
 
 void transferHero(const hero& source, const hero& recipient, int owner)
 {
+    // A hero reserved for a later chapter can still be waiting for an owner.
+    if (running() && unsigned(recipient.id) < kNumHeroes && unsigned(owner) < kNumPlayers)
+        Store::arrive(recipient.id);
     campaignHero(source,&recipient,owner);
 }
 

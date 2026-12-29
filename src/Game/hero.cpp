@@ -35,6 +35,7 @@
 #include "era_buttons.h"
 #include "era_achievements.h"
 #include "era_classes.h"
+#include "era_hooks.h"
 #include "era_rule_events.h"
 #include "era_ranks.h"
 #include "era_talents.h"
@@ -1983,6 +1984,10 @@ void hero::CheckLevel(i32* creditedGold)
         // new spells and Warfare can affect the offers for this level.
         Era::LevelPlan plan(this, stat, new_level,
                             isLevelUpCampaignOverride(this) ? g_campaignDisabledSkills : NULL);
+        Era::levelGained(*this, plan.note, sizeof(plan.note));
+        if (!plan.current(this))
+            return;
+        plan.readRanks(this);
         Era::runLevel(this, plan, Era::HeroLevelPhaseEnter);
         if (!plan.current(this))
             return;

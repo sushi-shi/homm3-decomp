@@ -126,6 +126,10 @@ return table.freeze({
     hero = function(name: string): Saved<W.Hero>
         return saved(name, 2, function(h: W.Hero) return h.id end)
     end,
+    -- As `hero`, and the hero keeps the number on the next map of a campaign.
+    career = function(name: string): Saved<W.Hero>
+        return saved(name, 6, function(h: W.Hero) return h.id end)
+    end,
     town = function(name: string): Saved<W.Town>
         return saved(name, 3, function(t: W.Town) return t.id end)
     end,

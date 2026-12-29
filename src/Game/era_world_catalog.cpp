@@ -127,7 +127,9 @@ int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDi
 // ----------------------------------------------------------------- Spell
 
 int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
+int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name); }
 int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
+int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }
 int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }
 
 }

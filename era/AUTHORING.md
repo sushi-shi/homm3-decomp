@@ -391,7 +391,18 @@ The WoG sites still use [V.site](rules/api/visit.luau) over the older
 `local refill = State.object("sunken_vault.refill")`, reads
 `refill:get(buoy)` and writes `refill:set(buoy, game.day + 7)`. Fields
 exist for the game, a player, a hero, a town and a map square. A field
-nobody wrote is zero.
+nobody wrote is zero. `State.career` is a hero's field too, and the hero
+takes it along to the next map of a campaign. A battle that is fought
+again starts from the numbers it found.
+
+Two hooks tell what happens to heroes. `LevelGained` runs when a hero
+reaches a level, before the primary skill and the skills to choose from.
+Its `note` is one more line in the level window. `HeroesMeet` runs when
+two heroes of a team meet, before they trade spells and troops. A hero can
+level up in a defense during another player's turn, so ask the hero's
+owner: `owner:message`, `owner:ask` and `owner:choose` answer whenever a
+person plays that color at this computer. `ui` only speaks during the own
+turn.
 
 The older layouts below serve the events that still carry their own
 state. Keep each layout in one module, in declaration order.
