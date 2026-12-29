@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_BATTLE_HOOKS_H
 #define HOMM3_ERA_BATTLE_HOOKS_H
 
+#include <string>
+
 class army;
 class combatManager;
 class hero;
@@ -37,6 +39,16 @@ void stackTurn(combatManager& battle, const army& stack, bool again);
 bool ordering(combatManager& battle);
 // The numbers of the stacks, which may have changed or gone meanwhile.
 void ordered(combatManager& battle, int actor, int order, int hex, int target);
+
+// Special orders that rules propose for the stack whose turn it is.
+bool hasProposals();
+// What a click on this stack would do now: the line for the log and the
+// cursor. The keys that are held count, as they do in clickProposal.
+bool hoverProposal(combatManager& battle, const army* target, std::string& line, int& cursor);
+bool clickProposal(combatManager& battle, int hex);
+bool computerProposal(combatManager& battle);
+// Carry the chosen order out. False if no rule does it any more.
+bool performing(combatManager& battle, const army* target);
 
 // One blow or volley.
 void attacking(const army& source, const army& target, bool ranged);

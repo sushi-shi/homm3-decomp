@@ -237,7 +237,7 @@ void actionScripts(combatManager& b)
     if (fight && actor && (strikes(b) || order == COMBAT_ACTION_ARMY_MOVE ||
             order == COMBAT_ACTION_ARMY_WAIT || order == COMBAT_ACTION_ARMY_DEFENSE) &&
         b.is_computer_action())
-        autoAction(actor);
+        computerProposal(b);
     // Both controllers choose a particular stack. Never consume a new
     // occupant of the chosen hex if a pre-order effect replaced either one.
     BattleStack recipient;

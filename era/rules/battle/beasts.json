@@ -2,7 +2,8 @@
   "death_stare": {
     "events": {
       "BattleSimulation": "creature_orders.stareBattle",
-      "StackAction": "creature_orders.stare",
+      "Proposing": "creature_orders.stareOffer",
+      "Performing": "creature_orders.stare",
       "Description": "creature_orders.stareHint"
     },
     "attributes": ["power", "limit"],
@@ -20,7 +21,8 @@
     "events": {
       "BattleSimulation": "creature_orders.sacrificeBattle",
       "Creature": "creature_orders.devilCasts",
-      "StackAction": "creature_orders.sacrifice",
+      "Proposing": "creature_orders.sacrificeOffer",
+      "Performing": "creature_orders.sacrifice",
       "Description": "creature_orders.sacrificeHint"
     },
     "attributes": ["health", "limit", "cost"],

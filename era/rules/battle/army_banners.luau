@@ -62,7 +62,7 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
         if luck < 1 then continue end
         local troops: {W.Stack} = {}
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and stack.slot >= 0 and stack.control == side then table.insert(troops, stack) end
+            if stack.alive and stack.slot > 0 and stack.control == side then table.insert(troops, stack) end
         end
         table.sort(troops, function(a: W.Stack, b: W.Stack) return a.slot < b.slot end)
         local count = #troops

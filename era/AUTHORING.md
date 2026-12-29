@@ -143,7 +143,8 @@ alongside other features with `--add era/examples/long_reach`.
 "events": {
   "Preferences": "long_reach.options",
   "BattleSimulation": "long_reach.simulate",
-  "StackAction": "long_reach.thrust",
+  "Proposing": "long_reach.offer",
+  "Performing": "long_reach.thrust",
   "Description": "long_reach.describe"
 }
 ```
@@ -158,22 +159,27 @@ The [source](examples/long_reach/battle/long_reach.luau) imports the following m
 | `../api/catalog` | Named indices such as `C.creature.pikeman`, `C.item.collarOfConjuring` and `C.spell.resurrection` |
 | `../api/text` | A typed function per message in each feature |
 
-Here is the decision at the center of the thrust. The caller supplies
-`e` and `r`. Returning early without an edit leaves the order available
-to other handlers.
+Here is the decision at the center of the thrust. It returns nothing when
+the order is not possible, and otherwise the line that describes it and
+the deed.
 
 ```luau
-local function thrust(e: E.StackAction, r: E.StackActionResult)
-    if e.distance ~= 2 or not e.living or e.machine then return end
-    local strength = if e.creature == unit.halberdier then 2 else 1
-    local damage = G.measure("power", math.min(e.remaining, e.count * strength), {
-        creature = e.creature, quantity = e.count, high = e.remaining,
+local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
+    if H.gap(stack, target) ~= 2 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    local life, count = target.life, stack.count
+    local strength = if stack.creature == unit.halberdier then 2 else 1
+    local damage = G.measure("power", math.min(life, count * strength), {
+        creature = stack.creature, quantity = count, high = life,
     })
-    if damage == 0 then return end
-    r.action = "damage"
-    r.damage = damage
-    r.rank = e.remaining - damage
-    r.hover = text.strike({attacker = e.name, defender = e.targetName, damage = damage})
+    if damage == 0 then return nil end
+    return {
+        hover = text.strike({attacker = stack.name, defender = target.name, damage = damage}),
+        -- The computer finishes off the weakest.
+        value = math.max(0, 1000000 - (life - damage)),
+        act = function(_battle: W.Battle)
+            target:lose(damage, -1)
+        end,
+    }
 end
 
 local reach = Combat.order({
@@ -182,15 +188,15 @@ local reach = Combat.order({
     alternate = true,
     computer = function() return G.setting(G.feature()) ~= 0 end,
     hint = function(_unit: number): string return text.hint() end,
-    use = thrust,
+    weigh = thrust,
 })
 ```
 
 `BattleSimulation` tells the strategic AI when this army needs a tactical
-battle. The AI compares valid thrusts by rank, lowest first. The game
-keeps the original actor, target, handler and modifier through execution.
-A missing target or a rejected second proposal cancels the order. The
-game applies damage and spends the turn.
+battle. `Proposing` asks what the stack could do to the stack under the
+mouse, and for the computer what it could do to every stack. The highest
+value wins. `Performing` asks once more, carries the order out and spends
+the turn. A target that is gone by then cancels the order.
 
 For a passive modifier, use `Combat.damage(adjust)`. Give `adjust`
 the hit and the current damage and return the new amount. Wire its

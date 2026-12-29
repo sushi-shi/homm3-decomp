@@ -311,13 +311,13 @@ int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
 int stackHero(army& self, Call& c) { return number(c, heroOf(self.get_controller())); }
 int stackOwner(army& self, Call& c) { return number(c, heroOf(self.get_owner())); }
-int stackSlot(army& self, Call& c) { return number(c, Rules::permanent(self) ? int(self.origPos) : -1); }
+int stackSlot(army& self, Call& c) { return number(c, Rules::permanent(self) ? int(self.origPos) + 1 : 0); }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }
 int stackDisabled(army& self, Call& c) { return number(c, self.IsIncapacitated()); }
 int stackMorale(army& self, Call& c) { return number(c, self.GetMorale(true)); }
 int stackLuck(army& self, Call& c) { return number(c, self.GetLuck(true)); }
-int stackTier(army& self, Call& c) { return number(c, self.sMonInfo.level); }
+int stackTier(army& self, Call& c) { return number(c, self.sMonInfo.level + 1); }
 int stackCount(army& self, Call& c) { return number(c, max(0, int(self.numTroops))); }
 int stackInitial(army& self, Call& c) { return number(c, max(0, int(self.origNumTroops))); }
 int stackWound(army& self, Call& c) { return number(c, standing(self) ? max(0, int(self.residualDamage)) : 0); }
@@ -384,6 +384,7 @@ static int writeStat(army& self, Call& c, int stat)
 int stackAttack(army& self, Call& c) { return readStat(self, c, StatAttack); }
 int stackDefense(army& self, Call& c) { return readStat(self, c, StatDefense); }
 int stackSpeed(army& self, Call& c) { return readStat(self, c, StatSpeed); }
+int stackPace(army& self, Call& c) { return number(c, self.GetSpeed()); }
 int stackHealth(army& self, Call& c) { return readStat(self, c, StatHealth); }
 int stackMinDamage(army& self, Call& c) { return readStat(self, c, StatMinDamage); }
 int stackMaxDamage(army& self, Call& c) { return readStat(self, c, StatMaxDamage); }
@@ -460,6 +461,21 @@ int stackDamage(army& self, Call& c)
     if (damage > 0)
         gpCombatManager->PowEffect(eSpellEffectNone, 1);
     return number(c, killed);
+}
+
+int stackLose(army& self, Call& c)
+{
+    const int effect = c.args[1];
+    if (c.args[0] < 1 || effect < -1 || effect >= kNumSpellEffects)
+        return fault(c, "a loss needs a positive amount and a picture effect or -1");
+    if (!standing(self))
+        return refuse(c, "the stack has fallen");
+    const int before = self.numTroops;
+    self.Damage(min(c.args[0], Era::stackHealth(self.numTroops, self.sMonInfo.hitPoints, self.residualDamage)));
+    self.bShowPowEffect = effect >= 0;
+    gpCombatManager->PowEffect(TSpellEffectID(effect), 1);
+    gpCombatManager->checkRebirth();
+    return number(c, before - max(0, int(self.numTroops)));
 }
 
 int stackHeal(army& self, Call& c)

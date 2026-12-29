@@ -2,8 +2,11 @@
 local E = require("../api/events")
 local Combat = require("../api/combat")
 local G = require("../api/game")
-local unit = require("../api/catalog").creature
+local C = require("../api/catalog")
+local H = require("../api/hex")
+local W = require("../api/world")
 local text = require("../api/text").long_reach
+local unit = C.creature
 
 local function options(e: E.Preferences, r: E.PreferencesResult)
     if e.applied then return end
@@ -12,18 +15,23 @@ local function options(e: E.Preferences, r: E.PreferencesResult)
     r.flags[0].label = text.allowAI()
 end
 
--- The cursor, computer player and final order all ask this same question.
-local function thrust(e: E.StackAction, r: E.StackActionResult)
-    if e.distance ~= 2 or not e.living or e.machine then return end
-    local strength = if e.creature == unit.halberdier then 2 else 1
-    local damage = G.measure("power", math.min(e.remaining, e.count * strength), {
-        creature = e.creature, quantity = e.count, high = e.remaining,
+-- The cursor, the computer and the final order all ask this same question.
+local function thrust(stack: W.Stack, target: W.Stack, _computer: boolean): Combat.Offer?
+    if H.gap(stack, target) ~= 2 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
+    local life, count = target.life, stack.count
+    local strength = if stack.creature == unit.halberdier then 2 else 1
+    local damage = G.measure("power", math.min(life, count * strength), {
+        creature = stack.creature, quantity = count, high = life,
     })
-    if damage == 0 then return end
-    r.action = "damage"
-    r.damage = damage
-    r.rank = e.remaining - damage
-    r.hover = text.strike({attacker = e.name, defender = e.targetName, damage = damage})
+    if damage == 0 then return nil end
+    return {
+        hover = text.strike({attacker = stack.name, defender = target.name, damage = damage}),
+        -- The computer finishes off the weakest.
+        value = math.max(0, 1000000 - (life - damage)),
+        act = function(_battle: W.Battle)
+            target:lose(damage, -1)
+        end,
+    }
 end
 
 local reach = Combat.order({
@@ -32,7 +40,8 @@ local reach = Combat.order({
     alternate = true,
     computer = function() return G.setting(G.feature()) ~= 0 end,
     hint = function(_unit: number): string return text.hint() end,
-    use = thrust,
+    weigh = thrust,
 })
 
-return table.freeze({options = options, simulate = reach.simulate, thrust = reach.use, describe = reach.describe})
+return table.freeze({options = options, simulate = reach.simulate, offer = reach.propose, thrust = reach.perform,
+    describe = reach.describe})

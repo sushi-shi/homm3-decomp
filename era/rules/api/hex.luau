@@ -54,6 +54,13 @@ local function distance(from: number, to: number): number
     return math.abs(a) + math.abs(b)
 end
 
+-- The distance between two stacks. A wide one counts from its nearer hex.
+type Place = {read hex: number, read front: number}
+local function gap(a: Place, b: Place): number
+    return math.min(distance(a.hex, b.hex), distance(a.hex, b.front),
+        distance(a.front, b.hex), distance(a.front, b.front))
+end
+
 -- The direction closest to the line between two hexes. Straight up or down
 -- lies between two of them, and `right` says which one is taken.
 local function toward(from: number, to: number, right: boolean): Direction
@@ -81,5 +88,5 @@ return table.freeze({
     southwest = southwest, west = west, northwest = northwest,
     columns = columns, rows = rows, cells = cells,
     column = column, row = row, valid = valid,
-    neighbor = neighbor, neighbors = neighbors, distance = distance, toward = toward, within = within,
+    neighbor = neighbor, neighbors = neighbors, distance = distance, gap = gap, toward = toward, within = within,
 })

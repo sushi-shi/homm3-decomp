@@ -757,10 +757,8 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                     Era::bonusTable(*this, lastCellIndex);
                 }
                 if (!InPlacementPhase && ValidHex(lastCellIndex) &&
-                    Era::stackAction(get_current_army(), cell[lastCellIndex].get_army(),
-                                     false, false, NULL, NULL, &giNextActionExtra)) {
-                    giNextAction = COMBAT_ACTION_STACK_ABILITY;
-                    giNextActionGridIndex = lastCellIndex;
+                    Era::clickProposal(*this, lastCellIndex)) {
+                    // The order is given.
                 } else {
                     DoCommand(combatCommand);
                 }
@@ -993,8 +991,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
             std::string action;
             i32 cursor;
             if (!InPlacementPhase && ValidHex(gridIndex) &&
-                Era::stackAction(get_current_army(), cell[gridIndex].get_army(), false, false, &action,
-                                 &cursor)) {
+                Era::hoverProposal(*this, cell[gridIndex].get_army(), action, cursor)) {
                 if (cursor == SELECT_CREATURE_SPELL)
                     gpMouseManager->SetPointer(0, mouseManager::SPELL_SET);
                 else
@@ -1010,7 +1007,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
     case MESSAGE_KEY_UP:
         if ((msg.codeX == KEYCODE_LEFT_SHIFT || msg.codeX == KEYCODE_RIGHT_SHIFT) &&
             gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
-            Era::hasStackOrders())
+            Era::hasProposals())
             ResetMouse();
         break;
 
@@ -1018,7 +1015,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
         switch (msg.codeX) {
         case KEYCODE_LEFT_SHIFT: case KEYCODE_RIGHT_SHIFT:
             if (gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
-                Era::hasStackOrders())
+                Era::hasProposals())
                 ResetMouse();
             break;
         case KEYCODE_F5:
@@ -2404,8 +2401,8 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     switch (giNextAction) {
     case COMBAT_ACTION_STACK_ABILITY:
         ResetCyclingCreatures();
-        if (ValidHex(giNextActionGridIndex) && Era::stackAction(currentArmy,
-                cell[giNextActionGridIndex].get_army(), is_computer_action(), true, NULL)) {
+        if (ValidHex(giNextActionGridIndex) && Era::performing(*this,
+                cell[giNextActionGridIndex].get_army())) {
             currentArmy->sMonInfo.attributes |= creatureDone;
             any_action_taken = true;
             iReturn = 1;

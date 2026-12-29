@@ -610,12 +610,12 @@ entity("Stack", "army", "A stack in the battle. It keeps its handle while it lie
 get("Stack", "id", INT, "The number of this stack. No other stack of the battle gets it.")
 get("Stack", "name", TEXT, "The creature's name, singular for one creature.")
 get("Stack", "creature", INT, "What it is made of.")
-get("Stack", "tier", INT, "The creature's level, 0 to 6.")
+get("Stack", "tier", INT, "The creature's level, 1 to 7.")
 get("Stack", "side", INT, "The side it belongs to.")
 get("Stack", "control", INT, "The side that commands it. Hypnotize changes that.")
 get("Stack", "owner", Ref("Hero"), "The hero it belongs to.")
 get("Stack", "hero", Ref("Hero"), "The hero who commands it.")
-get("Stack", "slot", INT, "Its army slot, 0 to 6. -1 for machines, summons, clones and officers.")
+get("Stack", "slot", INT, "Its place in the army, 1 to 7. 0 for machines, summons, clones and officers.")
 get("Stack", "alive", BOOL, "At least one creature stands.")
 get("Stack", "disabled", BOOL, "Blinded, petrified or paralyzed.")
 get("Stack", "hex", INT, "Where it stands.")
@@ -633,6 +633,7 @@ var("Stack", "borrowed", INT, "How many of its creatures were raised for this ba
 var("Stack", "attack", INT, "Attack skill.")
 var("Stack", "defense", INT, "Defense skill.")
 var("Stack", "speed", INT, "Hexes per turn.")
+get("Stack", "pace", INT, "Hexes per turn with all spells.")
 var("Stack", "health", INT, "Health of one creature.")
 var("Stack", "minDamage", INT, "Least damage of one creature.")
 var("Stack", "maxDamage", INT, "Most damage of one creature.")
@@ -650,6 +651,8 @@ command("Stack", "resist", [("spell", INT), ("side", INT)],
 command("Stack", "damage", [("amount", INT), ("source", TEXT)],
         "Deal damage that can be blocked like a blow. The log names the source, nothing if it is empty. "
         "How many died, nothing if the stack has already fallen.", result=INT)
+command("Stack", "lose", [("health", INT), ("effect", INT)],
+        "Take health that nothing can block, with a picture effect of the catalog or -1. How many died.", result=INT)
 command("Stack", "heal", [("amount", INT)], "Close the wound of its first creature. How much was healed.", result=INT)
 command("Stack", "raise", [("health", INT), ("lasting", BOOL)],
         "Heal it and bring back creatures up to its initial number, for this battle or for good. "

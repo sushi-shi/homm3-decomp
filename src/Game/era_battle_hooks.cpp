@@ -8,6 +8,7 @@
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "spelldefs.h"
+#include "inputmgr.h"
 #include "era.h"
 #include "era_actions.h"
 #include "era_battle_hooks.h"
@@ -18,6 +19,7 @@
 #include "bridge.h"
 
 #include <limits.h>
+#include <string.h>
 
 // A battle hook hands over the battle and its stacks by their numbers.
 // Rules read and change them through src/Game/era_world_battle.cpp.
@@ -174,6 +176,91 @@ void ordered(combatManager& battle, int actor, int order, int hex, int target)
     e.target = World::findStack(target) ? target : -1;
     OrderedResult r;
     emit(e, r);
+}
+
+bool hasProposals()
+{
+    return handles(onProposing);
+}
+
+static bool proposed(combatManager& battle, const army* target, bool alternate, bool computer, ProposingResult& r)
+{
+    const army* stack = battleOpen() && hasProposals() && !battle.InPlacementPhase ? battle.get_current_army() : NULL;
+    if (!stack || !target || stack == target || stack->numTroops <= 0 || target->numTroops <= 0 ||
+        battle.currControl != stack->get_controlling_side() ||
+        !combatManager::ValidHex(stack->gridIndex) || battle.cell[stack->gridIndex].get_army() != stack ||
+        !combatManager::ValidHex(target->gridIndex) || battle.cell[target->gridIndex].get_army() != target)
+        return false;
+    Proposing e = {0, stackHandle(stack), stackHandle(target), alternate, computer};
+    memset(&r, 0, sizeof(r));
+    if (e.stack <= 0 || e.target <= 0 || !emit(e, r))
+        return false;
+    r.hover[sizeof(r.hover) - 1] = 0;
+    return r.hover[0] != 0;
+}
+
+static bool shiftHeld()
+{
+    return gpInputManager && (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
+}
+
+bool hoverProposal(combatManager& battle, const army* target, std::string& line, int& cursor)
+{
+    ProposingResult r;
+    if (!proposed(battle, target, shiftHeld(), false, r))
+        return false;
+    line = r.hover;
+    cursor = r.cursor ? SELECT_SACRIFICE : SELECT_CREATURE_SPELL;
+    return true;
+}
+
+static void order(combatManager& battle, int hex, bool alternate)
+{
+    battle.giNextAction = COMBAT_ACTION_STACK_ABILITY;
+    battle.giNextActionGridIndex = hex;
+    battle.giNextActionExtra = alternate;
+}
+
+bool clickProposal(combatManager& battle, int hex)
+{
+    ProposingResult r;
+    const bool alternate = shiftHeld();
+    if (!combatManager::ValidHex(hex) || !proposed(battle, battle.cell[hex].get_army(), alternate, false, r))
+        return false;
+    order(battle, hex, alternate);
+    return true;
+}
+
+bool computerProposal(combatManager& battle)
+{
+    if (!hasProposals())
+        return false;
+    const army* best = NULL;
+    int value = 0;
+    for (int side = 0; side < 2; ++side)
+        for (int slot = 0; slot < battle.numArmies[side]; ++slot) {
+            const army* target = &battle.Armies[side][slot];
+            ProposingResult r;
+            if (proposed(battle, target, true, true, r) && (!best || r.value > value)) {
+                best = target;
+                value = r.value;
+            }
+        }
+    if (!best)
+        return false;
+    order(battle, best->gridIndex, true);
+    return true;
+}
+
+bool performing(combatManager& battle, const army* target)
+{
+    ProposingResult proposal;
+    const bool alternate = battle.giNextActionExtra != 0, computer = battle.is_computer_action();
+    if (!proposed(battle, target, alternate, computer, proposal))
+        return false;
+    Performing e = {0, stackHandle(battle.get_current_army()), stackHandle(target), alternate, computer};
+    PerformingResult r = {0};
+    return emit(e, r) && r.done;
 }
 
 void attacking(const army& source, const army& target, bool ranged)

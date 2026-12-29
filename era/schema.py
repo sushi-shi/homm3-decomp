@@ -782,6 +782,15 @@ event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, s
                        hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool))
 event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                       hex=Range(-1,186), target=Ref("Stack")), dict())
+# A special order of the stack whose turn it is. The game asks what it could
+# do to a stack that the player points at, "alternate" with Shift held, and
+# for the computer what it could do to every stack. "hover" is the line that
+# describes it, none for no order. The highest "value" is what the computer
+# does. "Performing" carries the order out and says so.
+event("Proposing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
+      dict(hover=Text(256), cursor=Choice("cast sacrifice"), value=stock), preview=True)
+event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
+      dict(done=bool))
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
 # or an "extra" one. "strike" counts them and "hex" is where it is aimed.
 # "landed" means it cost health and "base" is the damage that was rolled,
@@ -965,15 +974,7 @@ event("GrantedOrder", dict(stage=Choice("prepare target"), battle=battleContext,
                            skills=Array(mastery,28), targets=Array(orderTarget,21)),
       dict(decision=grantDecision, multiplier=mastery, target=Range(0,20), notice=Text(120)), actions=True)
 
-event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, initial=damage,
-                          health=damage, hp=damage, casts=integer, impaired=bool,
-                          speed=stat, distance=integer, alternate=bool, computer=bool,
-                          enemy=bool, target=creatureId, targetName=Text(128),
-                          living=bool, summoned=bool, machine=bool, tier=integer,
-                          fight=integer, baseFight=Array(integer,197), targetHp=damage,
-                          remaining=damage, number=damage),
-      dict(action=Choice("none damage sacrifice"), damage=damage, count=damage, lost=damage,
-           rank=damage, hover=Text(256), cue=battleCue), actions=True, preview=True)
+
 
 
 event("Guardian", dict(artifact=integer, quality=integer, difficulty=integer, day=integer),

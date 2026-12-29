@@ -16,7 +16,7 @@ local lost = State.stack("metamorphs.lost")
 local function gather(e: E.BattleSetup, _: E.BattleSetupResult)
     for side = 0, 1 do
         for _, stack in ipairs(e.battle:stacks(side)) do
-            if stack.creature == original and stack.slot >= 0 then home:set(stack, stack.initial) end
+            if stack.creature == original and stack.slot > 0 then home:set(stack, stack.initial) end
         end
     end
 end
@@ -46,7 +46,7 @@ end
 
 -- Only its own body can change, not a copy or one with borrowed creatures.
 local function free(stack: W.Stack): W.Creature?
-    if not home:on(stack) or not stack.alive or stack.slot < 0 or stack.borrowed > 0 then return nil end
+    if not home:on(stack) or not stack.alive or stack.slot == 0 or stack.borrowed > 0 then return nil end
     return W.game:creature(stack.creature)
 end
 
