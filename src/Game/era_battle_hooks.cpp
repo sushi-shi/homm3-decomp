@@ -51,7 +51,14 @@ static int original(const army* stack)
 void battleSetup(combatManager& battle)
 {
     s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;
-    if (!battleOpen() || !handles(onBattleSetup))
+    if (!battleOpen())
+        return;
+    // The stacks were counted out before the rules could see them.
+    if (handles(onStackNumber))
+        for (int side = 0; side < 2; ++side)
+            for (int slot = 0; slot < battle.numArmies[side]; ++slot)
+                battle.Armies[side][slot].set_retaliation_count();
+    if (!handles(onBattleSetup))
         return;
     BattleSetup e = {0};
     BattleSetupResult r;
@@ -238,6 +245,15 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     e.power = max(0, power);
     SpellCastResult r;
     emit(e, r);
+}
+
+int stackNumber(const army& stack, StackNumbers number, int value)
+{
+    if (!battleOpen() || !handles(onStackNumber))
+        return value;
+    StackNumber e = {0, stackHandle(&stack), number, value};
+    StackNumberResult r = {value};
+    return e.stack > 0 && emit(e, r) ? r.value : value;
 }
 
 void battleEnds(combatManager&, int winner, bool retreat, bool surrender)

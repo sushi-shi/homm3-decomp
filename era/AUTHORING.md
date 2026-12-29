@@ -475,14 +475,15 @@ uses different memos for mutually exclusive offers.
 
 ## Follow a battle
 
-A battle hook hands over the battle and its stacks as handles. This rule
+A battle hook hands over the battle and its stacks as handles. A field
+with a `?` in its type can be nothing, the others need no check. This rule
 doubles fire damage against Mummies, as [Enhanced
 Monsters](rules/battle/monster_instincts.luau) does:
 
 ```luau
 local function exposure(e: E.Damaging, r: E.DamagingResult)
     local target = e.target
-    if e.spell < 0 or not target or target.creature ~= C.creature.mummy then return end
+    if e.spell < 0 or target.creature ~= C.creature.mummy then return end
     if table.find(fire, e.spell) then r.amount *= 2 end
 end
 ```

@@ -58,7 +58,7 @@ def luau_type(t):
     if isinstance(t, schema.Array):
         return "{" + luau_type(t.item) + "}"
     if isinstance(t, schema.Ref):
-        return "W." + t.entity + "?"
+        return "W." + t.entity + ("" if t.always else "?")
     if t is bool:
         return "boolean"
     return t

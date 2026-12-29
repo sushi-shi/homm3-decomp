@@ -51,7 +51,6 @@ struct BattleMastery {
 
 struct BattleTurns {
     int round, turn, number;
-    int leaper;
     ActionRecord action;
     BattleScrolls hand;
     BattleStack healer;

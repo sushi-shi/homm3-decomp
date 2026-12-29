@@ -46,6 +46,10 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
              bool ranged, bool estimate);
 void troopsLost(const army& stack, int count);
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
+// A number of a stack that the game has just worked out. The names follow
+// the choice in era/schema.py.
+enum StackNumbers { NumberReplies };
+int stackNumber(const army& stack, StackNumbers number, int value);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);
 }

@@ -1422,7 +1422,7 @@ i32 combatManager::GetCommand(i32 newIndex)
             || !is_outside_placement_boundry(currentArmy->get_owning_side(),
                                              newIndex)) {
         gpSearchArray->SeedCombatPosition(currentArmy, currControl,
-                                          Era::instinctSpeed(*currentArmy),
+                                          currentArmy->sMonInfo.speed,
                                           InPlacementPhase);
         if (cell[newIndex].bValidMove || cell[newIndex].front_move) {
             if (currentArmy->Is(creatureFlyingArmy))

@@ -4,6 +4,8 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local W = require("../api/world")
+local State = require("../api/state")
 local c, spell = C.creature, C.spell
 
 type Ward = {spell: number, rank: number}
@@ -38,23 +40,59 @@ local function longReach(id: number): boolean
     return id == c.devil or id == c.archDevil or id == c.hellBaron
 end
 
+-- A short ward lasts until the next round. Dispelling it creates an
+-- opening until then. A hero's stronger or longer spell takes priority.
+local function ward(battle: W.Battle)
+    local rounds = 2
+    for side = 0, 1 do
+        for _, stack in ipairs(battle:stacks(side)) do
+            local charm = wards[stack.creature]
+            if charm and stack.alive and stack:effect(charm.spell) < rounds then
+                stack:affect(charm.spell, rounds, charm.rank)
+            end
+        end
+    end
+end
+
+local function guard(e: E.BattleSetup, _: E.BattleSetupResult)
+    ward(e.battle)
+end
+
+local function renew(e: E.RoundStarted, _: E.RoundStartedResult)
+    ward(e.battle)
+end
+
+local function answers(e: E.StackNumber, r: E.StackNumberResult)
+    if e.number ~= "replies" then return end
+    local unit = e.stack.creature
+    if unit == c.ghostBehemoth then r.value += 2 elseif extraCounter(unit) then r.value += 1 end
+end
+
+-- The whole field is in reach during its own turn. The order of turns
+-- still follows its ordinary speed.
+local stride = State.stack("enhanced_monsters.stride")
+local reach = 30
+
+local function wake(e: E.StackTurn, _: E.StackTurnResult)
+    local stack = e.stack
+    if not longReach(stack.creature) or stride:on(stack) then return end
+    local speed = stack.speed
+    if speed < reach then
+        stack.speed = speed + reach
+        stride:set(stack, reach)
+    end
+end
+
+local function rest(e: E.Ordered, _: E.OrderedResult)
+    local stack = e.stack
+    if not stack or e.order == "spell" or not stride:on(stack) then return end
+    -- A new shape has already brought its own speed.
+    if longReach(stack.creature) then stack.speed = math.max(0, stack.speed - stride:get(stack)) end
+    stride:set(stack, 0)
+end
+
 local function perks(e: E.MonsterPerk, r: E.MonsterPerkResult)
-    local ward = wards[e.unit]
-    if ward then
-        r.spell = ward.spell
-        r.rank = ward.rank
-        r.duration = 2
-    end
-    if e.unit == c.ghostBehemoth then
-        r.counters = 2
-    elseif extraCounter(e.unit) then
-        r.counters = 1
-    elseif longReach(e.unit) then
-        r.reach = 30
-        r.reachBelow = 30
-    elseif e.unit == c.ghost then
-        r.decay = true
-    end
+    if e.unit == c.ghost then r.decay = true end
     if e.trained then
         if e.unit == c.ancientBehemoth or e.unit == c.ghostBehemoth then r.penetration = 40 end
         if e.unit == c.nomad then r.slowImmune = true end
@@ -74,7 +112,7 @@ local destructive = table.freeze({spell.iceBolt, spell.frostRing, spell.lightnin
 -- A vulnerability multiplies the damage that immunity and resistance left.
 local function exposure(e: E.Damaging, r: E.DamagingResult)
     local target = e.target
-    if e.spell < 0 or not target then return end
+    if e.spell < 0 then return end
     local ghost = target.creature == c.ghost
     if not ghost and target.creature ~= c.mummy then return end
     if table.find(fire, e.spell) or (ghost and table.find(destructive, e.spell)) then
@@ -84,6 +122,7 @@ end
 
 -- Positive factors give spell power per attacker. Negative factors divide
 -- the stack size. Spells without a factor use the duration for their rank.
+-- "hold" keeps the victim from striking back if the reaction took hold.
 type Reaction = {spell: number, chance: number, factor: number?, living: boolean?, hold: boolean?}
 local blows: {[number]: Reaction} = {
     [c.walkingDead] = {spell = spell.disease, chance = 20, living = true},
@@ -103,36 +142,81 @@ local shots: {[number]: Reaction} = {
     [c.arcticSharpshooter] = {spell = spell.dispelHelpful, chance = 100},
     [c.lavaSharpshooter] = {spell = spell.fireball, chance = 100, factor = -2},
 }
-local mummy: Reaction = {spell = spell.curse, chance = 100}
 
-local function react(e: E.Instinct, r: E.InstinctResult, reaction: Reaction?)
-    if not reaction or (reaction.living and not e.living) then return end
-    if reaction.chance < 100 and G.roll(1, 100) > reaction.chance then return end
+local function able(stack: W.Stack): boolean
+    return stack.alive and not stack.disabled
+end
+
+local function suitable(stack: W.Stack): boolean
+    return stack.alive and not stack:is(C.trait.machine) and not stack:is(C.trait.clone)
+end
+
+local function lasting(rank: number, high: number): number
+    return G.measure("duration", 1, {rank = rank, low = 1, high = high})
+end
+
+-- The spell takes hold without a cast, unless the stack resists it.
+local function touch(source: W.Stack, target: W.Stack, id: number, rounds: number, rank: number): boolean
+    return not target:resist(id, source.control) and target:affect(id, rounds, rank)
+end
+
+-- A cast that is resisted or misses does no secondary damage and never
+-- holds. It counts as a hit when the target lost health or, for acid, defense.
+local function react(source: W.Stack, target: W.Stack, reaction: Reaction?): boolean
+    if not reaction or not able(source) or not suitable(target) then return false end
+    if reaction.living and (not target:is(C.trait.living) or target:is(C.trait.undead)) then return false end
+    if reaction.chance < 100 and G.roll(1, 100) > reaction.chance then return false end
+    local unit, id, count = source.creature, reaction.spell, source.count
     local factor = reaction.factor or 0
-    r.spell = reaction.spell
-    r.rank = 1
-    r.hold = reaction.hold == true
-    r.by = if factor ~= 0 or reaction.spell == spell.acidBreath or reaction.spell == spell.dispelHelpful
-        then "attacker" else "touch"
-    if factor > 0 then
-        r.power = N.bounded(e.count * factor)
-    elseif factor < 0 then
-        r.power = math.max(1, e.count // -factor)
+    local hold = reaction.hold == true
+    local acid = id == spell.acidBreath
+    if acid and target.defense <= 0 then
+        -- Nothing is left to dissolve. The acid only burns.
+        if target:resist(id, source.control) then return false end
+        local life = target.life
+        target:damage(N.bounded(count * 15), G.name("spell", id))
+        return target.life < life
+    elseif factor ~= 0 or acid or id == spell.dispelHelpful then
+        local power = if factor > 0 then count * factor
+            elseif factor < 0 then math.max(1, count // -factor)
+            else lasting(1, 255)
+        local life, defense = target.life, target.defense
+        if not source:cast(id, target.hex, 1, N.bounded(power)) or not target.alive then return false end
+        if hold then
+            if acid then
+                if target.defense >= defense then return false end
+            elseif target.life >= life then
+                return false
+            end
+        end
+        if acid then target:damage(N.bounded(count * 15), G.name("spell", id)) end
     else
-        r.power = G.measure("duration", 1, {rank = 1, low = 1, high = 255})
+        if not touch(source, target, id, lasting(1, 255), 1) then return false end
+        if unit == c.wyvern then
+            target:show(C.effect.deathRipple)
+            target:damage(N.bounded(count * 10), G.name("spell", id))
+        end
     end
-    if e.unit == c.blackDragon then
-        -- Acid needs to lower defense first. At zero defense the only
-        -- remaining check before damage is spell resistance.
-        r.watch = "defense"
-        if e.defense <= 0 then r.by = "resist" end
-        r.damage = N.bounded(e.count * 15)
-    elseif e.unit == c.wyvern then
-        r.damage = N.bounded(e.count * 10)
-        r.effect = C.effect.deathRipple
-    elseif e.unit == c.mummy then
-        r.note = T.enhanced_monsters.curse()
+    return hold
+end
+
+local function aim(e: E.Attacking, _: E.AttackingResult)
+    local boar = e.source
+    if e.ranged or boar.creature ~= c.boar or not able(boar) or not suitable(boar) then return end
+    if G.roll(1, 100) <= 30 then touch(boar, boar, spell.frenzy, 1, 1) end
+end
+
+local function hit(e: E.Attacked, r: E.AttackedResult)
+    local battle, source, target = e.battle, e.source, e.target
+    if not e.landed or source.control == target.control then return end
+    local reaction = if e.ranged then shots[source.creature] else blows[source.creature]
+    if react(source, target, reaction) then r.silence = true end
+    -- The victim may have fallen in the meantime.
+    if target.creature == c.mummy and able(target) and suitable(source)
+        and touch(target, source, spell.curse, lasting(1, 255), 1) then
+        battle:log(T.enhanced_monsters.curse())
     end
+    if target.disabled then r.silence = true end
 end
 
 local elements = table.freeze({
@@ -142,44 +226,27 @@ local elements = table.freeze({
     {base = c.earthElemental, upgrade = c.magmaElemental, boon = spell.stoneSkin, shield = spell.shield},
 })
 
-local function activate(e: E.Instinct, r: E.InstinctResult)
-    if (e.unit == c.hydra or e.unit == c.chaosHydra) and e.wounds > 0 and N.succeeds(G.measure("chance", 0)) then
-        r.heal = G.measure("health", 10, {creature = e.unit, quantity = e.count, high = math.min(1000, e.wounds)})
-        r.note = T.enhanced_monsters.healed({health = r.heal})
-    elseif e.unit == c.troll and e.count < e.initial then
-        r.revive = 1
-        r.wound = G.roll(1, 30)
+local function activate(e: E.StackReady, _: E.StackReadyResult)
+    local battle, stack = e.battle, e.stack
+    if not able(stack) or not suitable(stack) then return end
+    local unit, wound = stack.creature, stack.wound
+    if (unit == c.hydra or unit == c.chaosHydra) and wound > 0 and N.succeeds(G.measure("chance", 0)) then
+        local health = G.measure("health", 10, {creature = unit, quantity = stack.count, high = math.min(1000, wound)})
+        stack:heal(health)
+        battle:log(T.enhanced_monsters.healed({health = health}))
+    elseif unit == c.troll and stack.count < stack.initial then
+        stack.count += 1
+        stack.wound = math.min(G.roll(1, 30), stack.health - 1)
     else
         for _, element in ipairs(elements) do
-            if e.unit ~= element.base and e.unit ~= element.upgrade then continue end
+            if unit ~= element.base and unit ~= element.upgrade then continue end
             local roll = G.roll(1, 100)
             if roll > 30 then return end
-            r.by = "touch"
-            r.spell = if roll <= 15 then element.boon else element.shield
-            r.rank = if e.unit == element.base then 1 else 2
-            r.power = G.measure("duration", 1, {rank = r.rank, low = 1, high = if r.spell == spell.airShield then 3 else 255})
+            local id = if roll <= 15 then element.boon else element.shield
+            local rank = if unit == element.base then 1 else 2
+            touch(stack, stack, id, lasting(rank, if id == spell.airShield then 3 else 255), rank)
             return
         end
-    end
-end
-
-local function instincts(e: E.Instinct, r: E.InstinctResult)
-    if e.count <= 0 then return end
-    if e.step == "aim" then
-        if e.unit == c.boar and G.roll(1, 100) <= 30 then
-            r.spell = spell.frenzy
-            r.power = 1
-            r.rank = 1
-            r.by = "touch"
-        end
-    elseif e.step == "rest" then
-        activate(e, r)
-    elseif e.step == "shot" then
-        react(e, r, shots[e.unit])
-    elseif e.step == "answer" or e.step == "blow" then
-        react(e, r, blows[e.unit])
-    elseif e.step == "curse" and e.unit == c.mummy then
-        react(e, r, mummy)
     end
 end
 
@@ -219,4 +286,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     r.text = text
 end
 
-return table.freeze({perks = perks, decay = decay, exposure = exposure, instincts = instincts, describe = describe})
+return table.freeze({perks = perks, decay = decay, exposure = exposure,
+    guard = guard, renew = renew, answers = answers, wake = wake, rest = rest,
+    aim = aim, hit = hit, activate = activate, describe = describe})

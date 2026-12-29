@@ -140,7 +140,7 @@ void army::set_retaliation_count()
         retaliationCount = counters;
     if (spellInfluence[eSpellCounterstroke])
         retaliationCount += counterstrokeBonus;
-    retaliationCount += Era::extraReplies(armyType);
+    retaliationCount = Era::stackNumber(*this, Era::NumberReplies, retaliationCount);
     if (Is(creatureSiegeWeapon))
         retaliationCount = 0;
 }
@@ -316,7 +316,6 @@ void army::changeForm(TCreatureType form, i32 count)
     iMirrorDestIndex = mirror;
     Era::bareRank(*this);
     retaliationCount = replies;
-    Era::instinctTurn(*this);
 }
 
 // WoG's table (0x79FDC0) goes on with its own creatures and the Commanders,
@@ -1263,8 +1262,6 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
                                         armyToAttack, iKilled);
     }
     Era::attacked(*this, *armyToAttack, true, standing - armyToAttack->numTroops, landed != 0);
-    if (landed)
-        Era::instinctHit(*this, *armyToAttack, true, role != Era::StrikeOrdinary);
     if (!blast) {
         // Neither the fire of a Magog nor the cloud of a Lich gets here (0x43FAD9).
         Era::afterHit(this, armyToAttack, true);
@@ -1808,7 +1805,6 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     Era::aimAt(armyToAttack);
     const Era::StrikeFrame blow(this, armyToAttack, false, role, ordinal);
     Era::attacking(*this, *armyToAttack, false);
-    Era::instinctAim(*this);
     bool special = false;
     u32 attackMask;
     army* behind = NULL;
@@ -1929,8 +1925,6 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
         Era::lycanthropy(*this, *armyToAttack);
         Era::talentCast(*this, *armyToAttack, true);
         if (Era::attacked(*this, *armyToAttack, false, iKilled, landed != 0))
-            special = true;
-        if (landed && Era::instinctHit(*this, *armyToAttack, false, role != Era::StrikeOrdinary))
             special = true;
         Era::afterHit(this, armyToAttack, false, devoured);
         if (fire_damage > 0)
@@ -4055,9 +4049,9 @@ void army::new_turn()
             }
         }
     }
+    // Comes after the regeneration, so that a creature which returns
+    // wounded is not healed at once.
     Era::stackReady(*this);
-    // A Troll returns wounded after the surviving creatures regenerate.
-    Era::instinctActivation(*this);
     if (spellInfluence[eSpellFrenzy] != 0) {
         if (spellInfluence[eSpellFrenzy] > 1)
             spellInfluence[eSpellFrenzy]--;
@@ -4701,7 +4695,7 @@ i32 army::get_AI_target_time(i32 speed) const
 
 i32 army::GetSpeed() const
 {
-    i32 speed = Era::instinctSpeed(*this);
+    i32 speed = sMonInfo.speed;
     if (spellInfluence[eSpellMuckAndMire]) {
         if (Is(creatureSiegeWeapon))
             return 0;

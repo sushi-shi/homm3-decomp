@@ -1113,7 +1113,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
     Era::battleSetup(*this);
-    Era::beginInstinct(*this);
     Era::guardBattle(*this,map_point);
     Era::castPrayers(*this);
     Era::deploySite(*this);
@@ -1811,7 +1810,6 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                     if (check_fear(best))
                         continue;
                 }
-                Era::instinctTurn(*best);
                 SetNextArmy(best->group, best->index);
                 return true;
             }

@@ -187,7 +187,6 @@ void battleRound(combatManager& battle)
     defendPass(battle,turns.round);
     if (first)
         battleSkills(battle);
-    instinctRound(battle);
     machineRound(battle);
     if (first)
         rivalsRound(battle);
@@ -309,7 +308,6 @@ void actionEnds(combatManager& b)
 {
     ActionRecord& action = BattleStorage::turns().action;
     commanderSecondSpell(b);
-    instinctEnd();
     if (action.active)
         battleAction(b, ConcludingOrder, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);

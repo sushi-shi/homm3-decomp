@@ -35,8 +35,10 @@ class Choice:
 @dataclass(frozen=True)
 class Ref:
     """A handle to something in the game, see era/world.py. A script reads
-    it as that entity, or as nothing when the game sends a negative number."""
+    it as that entity, or as nothing when the game sends a negative number.
+    With `always` the game never does, so a script need not check."""
     entity: str
+    always: bool = False
 
 
 records = {}
@@ -762,48 +764,53 @@ event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref(
 # A battle. "BattleSetup" comes when both armies stand on the field,
 # "BattleStarted" after the tactics phase, before anybody has acted.
 # "StackEntered" is a summons, a clone or a reinforcement.
-event("BattleSetup", dict(battle=Ref("Battle")), dict())
-event("BattleStarted", dict(battle=Ref("Battle")), dict())
-event("RoundStarted", dict(battle=Ref("Battle")), dict())
-event("StackEntered", dict(battle=Ref("Battle"), stack=Ref("Stack")), dict())
+theBattle, aStack = Ref("Battle", always=True), Ref("Stack", always=True)
+event("BattleSetup", dict(battle=theBattle), dict())
+event("BattleStarted", dict(battle=theBattle), dict())
+event("RoundStarted", dict(battle=theBattle), dict())
+event("StackEntered", dict(battle=theBattle, stack=aStack), dict())
 # Once a round a stack's turn comes up. Fear, bad morale or a spell can take
 # it away before "StackTurn", when the stack acts.
-event("StackReady", dict(battle=Ref("Battle"), stack=Ref("Stack")), dict())
+event("StackReady", dict(battle=theBattle, stack=aStack), dict())
 # "again" is a second turn in one round: good morale or the end of a wait.
-event("StackTurn", dict(battle=Ref("Battle"), stack=Ref("Stack"), again=bool), dict())
+event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # An order is given to a stack and later has been carried out. "target" is
 # who stands on the hex. A rule may take the order back before. The stack
 # then keeps its turn, or loses it if the computer gave the order.
 fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
-event("Ordering", dict(battle=Ref("Battle"), stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
+event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                        hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool))
-event("Ordered", dict(battle=Ref("Battle"), stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
+event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                       hex=Range(-1,186), target=Ref("Stack")), dict())
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
 # or an "extra" one. "strike" counts them. "landed" means it cost health and
 # "silence" keeps the target from striking back.
 blowRole = Choice("attack preempt reply extra")
-event("Attacking", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), ranged=bool,
+event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                         role=blowRole, strike=stock), dict())
-event("Attacked", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), ranged=bool,
+event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                        role=blowRole, strike=stock, killed=stock, landed=bool), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
 # "beside" is a stack that was not aimed at. "base" is the damage before
 # resistances and "amount" what other rules have made of it. The game also
 # asks for the forecast that a player sees and for the computer's plans.
 # Then "estimate" is set and a rule can neither change anything nor draw.
-event("Damaging", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), hero=Ref("Hero"),
+event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, hero=Ref("Hero"),
                        spell=Range(-1,80), ranged=bool, beside=bool, base=stock, estimate=bool),
       dict(amount=stock), preview="estimate")
 # Creatures of a stack have died. The stack has fallen when none is left.
 # "source" is the stack whose blow it was.
-event("TroopsLost", dict(battle=Ref("Battle"), stack=Ref("Stack"), source=Ref("Stack"), count=stock), dict())
-event("SpellCast", dict(battle=Ref("Battle"), spell=Range(0,80), hex=Range(-1,186), side=Range(0,1),
+event("TroopsLost", dict(battle=theBattle, stack=aStack, source=Ref("Stack"), count=stock), dict())
+event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), side=Range(0,1),
                         caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
                         rank=mastery, power=stock), dict())
+# The game works out a number of a stack. "replies" is how often it can
+# strike back in a round. Other rules may have changed the value already.
+event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies"), base=integer),
+      dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
-event("BattleEnded", dict(battle=Ref("Battle"), winner=Range(-1,1), retreat=bool, surrender=bool), dict())
+event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
 
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
@@ -2022,26 +2029,9 @@ event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640)
 # The Orb of Vulnerability suppresses immunity, but innateResistance
 # applies even under the Orb. A zero revivalTier imposes no tier limit.
 event("MonsterPerk", dict(unit=creatureId, trained=bool),
-      dict(spell=Range(-1,80), rank=mastery, counters=stat, reach=stat,
-           penetration=Range(0,100), slowImmune=bool, decay=bool, duration=stat, reachBelow=stat,
-           spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+      dict(penetration=Range(0,100), slowImmune=bool, decay=bool, spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
            revivalTier=Range(0,8)))
 event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
-# Reactions can apply a short influence, cast as the attacker, or just
-# check resistance before applying secondary damage. A hold on a cast
-# requires the chosen target stat to drop. Revival restores at most the
-# missing creatures and leaves the stated wound on the leading one.
-instinctStep = Choice("aim shot harm blow answer curse rest")
-instinctCaster = Choice("current attacker touch resist")
-instinctWatch = Choice("health defense")
-event("Instinct", dict(step=instinctStep, unit=creatureId,
-      other=creatureId, kind=creatureId, count=damage, initial=damage, wounds=damage, ward=Range(0,4),
-      living=bool, fireproof=bool, mindproof=bool, begun=bool, roll=Range(0,99), luck=Range(0,9),
-      defense=integer),
-      dict(spell=Range(-1,80), rank=mastery, power=damage, by=instinctCaster,
-           hold=bool, damage=damage, effect=Range(-1,86), always=bool, heal=stat,
-           revive=stock, wound=stat, halve=bool, note=Text(200), watch=instinctWatch))
-
 
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
                          hp=integer, spellLevel=integer, damage=bool, anyHex=bool),
@@ -3158,7 +3148,6 @@ def generate():
                            ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
                            ("Grant", grantDecision),
-                           ("Instinct", instinctStep), ("InstinctBy", instinctCaster), ("InstinctWatch", instinctWatch),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
