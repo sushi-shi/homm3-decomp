@@ -13,7 +13,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              DragonNames = 32,
              Achievements = 52, NightEvents, AssassinsHired, NeutralOwner, BankNoMorale = 57,
              LandmarkState, PersonalState, LandmarkDay = 61, LandmarkRoll, KarmicBattles,
-             ScriptSeed, RuneSpell, WanderingTroops = 68, Coffer, CofferSeed,
+             ScriptSeed, WanderingTroops = 68, Coffer, CofferSeed,
              ChestHex, AsmodeusHero, GearSeed = 75,
              GearDisabled, TrainedType, HenchState, HenchOverride, CarriedHench, MithrilCache,
              CaveGoods = 83, CaveWeek, RoguePlans, RogueLead, MineShield,

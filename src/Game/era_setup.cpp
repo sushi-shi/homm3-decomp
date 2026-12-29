@@ -75,8 +75,6 @@ static bool allowedSiteAction(const MapSite& e, const MapSiteResult& r)
     switch (e.stage) {
     case SiteStageDiplomacy:
         return e.object == MONSTER && r.action == SiteActionMood;
-    case SiteStageSeed:
-        return e.object == OBELISK && r.action == SiteActionRune && r.spell && e.allowed[r.spell];
     case SiteStageConvert:
         if (e.object == MONSTER)
             return e.artifact < 0 && r.action == SiteActionArtifact &&
@@ -112,7 +110,7 @@ const MapScanResult* SiteScan::choose(MapSite& site, MapSiteResult& result) cons
 // request another roll. Other encounters never touch the artifact pool.
 static bool validPlacement(const MapSite& e, const MapSiteResult& r)
 {
-    if (r.spell || r.lesson)
+    if (r.lesson)
         return false;
     const NightSite& s = r.site;
     if (r.mood)
@@ -256,7 +254,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
                         TSecondarySkill(primary ? 0 : r.lesson - 4),SpellID(0));
         if (replaceSite(&cell,point,SCHOLAR,0,info.extraInfo,EraseAndPlace)) {
             --gpGame->numObelisks;
-            store(RuneSpell,slot,0);
         }
         break;
     }

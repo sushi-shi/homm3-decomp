@@ -50,55 +50,6 @@ extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 namespace Era {
-// 35 wog stores a rune at PO (the trigger square). The first 48 have
-// their own visit slots, also used as keys in older scenario saves.
-// Extended Object Limits reuses those slots for visits, never for PO.
-static int extraRuneKey(const NewmapCell* cell)
-{
-    return MAX_OBELISKS_ON_MAP + int(cell - gpGame->worldMap.cell(0, 0, 0));
-}
-
-int siteSpell(const NewmapCell* cell)
-{
-    if (cell->type != OBELISK || unsigned(cell->extraInfo) >= sizeof(gpGame->obeliskPool))
-        return 0;
-    const int extra = read(RuneSpell, extraRuneKey(cell));
-    const int spell = extra ? extra : read(RuneSpell, cell->extraInfo);
-    return spell > 0 && spell < kNumAdventureSpells && !gpGame->m_spellDisabledInfo[spell] &&
-           !optionBan(spell) ? spell : 0;
-}
-
-void assignSiteSpells()
-{
-    const SiteScan scan(SiteStageSeed);
-    if (!scan.selected(OBELISK))
-        return;
-    MapSite e = {0};
-    e.stage = SiteStageSeed;
-    e.width = MAP_WIDTH;
-    e.levels = gpGame->GetNumMapLevels();
-    // 35 wog:29 uses WOG_CHECK_SPELL_BAN even with guild bans off.
-    for (int i = 0; i < kNumAdventureSpells; ++i)
-        e.allowed[i] = !gpGame->m_spellDisabledInfo[i] && !optionBan(i);
-    // The !# instruction runs before RandomizeEvents numbers the obelisks
-    // in the same row order as UN:U. At this point extraInfo is unset.
-    int ordinal = 0;
-    type_point at(-1,0,0);
-    while (NewmapCell* cell = nextObject(OBELISK,-1,at)) {
-        e.object = cell->type;
-        e.subtype = cell->objectIndex;
-        e.x = at.x;
-        e.y = at.y;
-        e.z = at.z;
-        e.terrain = cell->GroundSet;
-        MapSiteResult r = {0};
-        int key = ordinal < MAX_OBELISKS_ON_MAP ? ordinal : extraRuneKey(cell);
-        if (scan.choose(e,r))
-            store(RuneSpell,key,r.spell);
-        ++ordinal;
-    }
-}
-
 bool spellVisible(const hero& who, int spell, bool adventure)
 {
     return unsigned(spell)<kNumSpells && who.SpellIsAvailable(spell) &&

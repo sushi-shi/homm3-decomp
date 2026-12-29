@@ -193,10 +193,9 @@
       "rune": "{hint}\n\nRune of {spell}"
     },
     "events": {
-      "MapScan": "rune_magic.scan",
-      "MapSite": "rune_magic.carve",
-      "AdventureUse": "rune_magic.cast",
-      "AdventureQuery": "rune_magic.readRune"
+      "MapPrepared": {"rule": "obelisk_runes.carve", "priority": 8900},
+      "Visited": "obelisk_runes.read",
+      "Looking": "obelisk_runes.inspect"
     }
   },
   "spellbook": {
@@ -204,7 +203,7 @@
     "messages": {
       "found": "You find a spellbook."
     },
-    "events": {"AdventureUse": "rune_magic.book"},
+    "events": {"Taking": "spellbook.open"},
     "attributes": ["limit"],
     "bindings": [
       {"rule":"adventure_rates.pages","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}

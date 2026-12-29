@@ -53,6 +53,8 @@ bool beingConfigured();
 std::string autosaving(int player);
 // Before the game's own visit. True if a rule took the visit over.
 bool visiting(const hero& who, const type_point& at, bool human);
+// A hero picks up an artifact. True if a rule gave something in its place.
+bool taking(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.
 void visited(const hero& who, const type_point& at, bool human);
 // What a visit is worth to a computer's hero, from the game's own estimate.

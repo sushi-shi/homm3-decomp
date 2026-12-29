@@ -545,6 +545,9 @@ query("Hero", "knows", [("spell", INT)], BOOL, "Has learned a spell. Spells an i
 command("Hero", "forget", [("spell", INT)], "Strike a spell from the book. Refused if the hero does not know it.")
 command("Hero", "lend", [("spell", INT)],
         "Let the hero cast a spell until the battle is over. Only a handler of `HeroFights` can do that.")
+command("Hero", "cast", [("spell", INT)],
+        "Cast a spell of the adventure map for free, as well as the hero knows it. A person chooses its target. "
+        "The computer can only fly and walk on water.")
 command("Hero", "teach", [("spell", INT)], "Write a spell into the book for good. Refused if the hero knows it.")
 get("Hero", "x", INT, "Column on the map.")
 get("Hero", "y", INT, "Row on the map.")

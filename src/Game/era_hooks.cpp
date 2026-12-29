@@ -252,6 +252,17 @@ bool visiting(const hero& who, const type_point& at, bool human)
     return answered && r.handled;
 }
 
+bool taking(const hero& who, const type_point& at, bool human)
+{
+    if (!handles(onTaking) || !inPlay(who))
+        return false;
+    Taking e = { who.id, square(at), human };
+    TakingResult r = {0};
+    const bool answered = emit(e, r);
+    World::settle();
+    return answered && r.handled;
+}
+
 void visited(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisited) || !inPlay(who))

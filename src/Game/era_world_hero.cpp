@@ -247,6 +247,40 @@ int heroLend(hero& self, Call& c)
         return fault(c, "expected a battle spell");
     return lendSpell(self, SpellID(c.args[0])) ? Done : refuse(c, "no battle of this hero is about to begin");
 }
+// The hero who is on the move is lifted off the map until the next stop.
+static bool present(const hero& who)
+{
+    return who.is_on_map() || (gpAdvManager->bCurHeroMobile && &who == gpGame->GetCurrHero());
+}
+
+// The spell leaves the points alone. It can open a battle, move the hero or
+// end the map.
+int heroCast(hero& self, Call& c)
+{
+    const int spell = c.args[0], owner = self.playerOwner, mana = self.mana;
+    if (unsigned(spell) >= kNumAdventureSpells)
+        return fault(c, "expected a spell of the adventure map");
+    if (unsigned(owner) >= kNumPlayers || !present(self))
+        return refuse(c, "the hero is not on the map");
+    if (gpGame->IsHuman(owner)) {
+        if (!watching() || !gpAdvManager || gpGame->GetCurrHero() != &self)
+            return refuse(c, "nobody can aim the spell");
+        settle();
+        gpAdvManager->CastSpell(SpellID(spell));
+    } else {
+        const TSkillMastery level = self.get_spell_level(SpellID(spell), self.get_location_special_terrain());
+        if (spell == eSpellFlight && !(self.flags & hero::HERO_FLAG_IN_BOAT))
+            self.Fly(level);
+        else if (spell == eSpellWaterWalk && !self.CanWalkOnWater(false))
+            self.WalkOnWater(level);
+        else
+            return refuse(c, "the computer can only fly or walk on water");
+    }
+    if (self.playerOwner == owner)
+        self.mana = short(mana);
+    return Done;
+}
+
 int heroTeach(hero& self, Call& c)
 {
     if (!findSpell(c.args[0]))
@@ -605,12 +639,6 @@ int heroAfflict(hero& self, Call& c)
 int heroX(hero& self, Call& c) { return number(c, self.mapX); }
 int heroY(hero& self, Call& c) { return number(c, self.mapY); }
 int heroZ(hero& self, Call& c) { return number(c, self.mapZ); }
-
-// The hero who is on the move is lifted off the map until the next stop.
-static bool present(const hero& who)
-{
-    return who.is_on_map() || (gpAdvManager->bCurHeroMobile && &who == gpGame->GetCurrHero());
-}
 
 int heroTeleport(hero& self, Call& c)
 {

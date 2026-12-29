@@ -764,7 +764,6 @@ void readInstructions()
     Occasion rules(onMapRead);
     joinWarfare(false);
     rules.before(9400);                // 78 wog, line 539
-    assignSiteSpells();                // 35 wog, line 55
     rules.finish();
 }
 

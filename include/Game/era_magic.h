@@ -39,8 +39,6 @@ bool acceptsSpellTarget(int spell, unsigned attributes);
 bool spellWard(int spell, const hero* defender);
 bool reflectsSpell(const army* target, int spell, int side);
 void reflectMagic(combatManager& battle);
-void assignSiteSpells();
-int siteSpell(const NewmapCell* cell);
 struct SpellQuote {
     int cost;
     bool available, affordable;

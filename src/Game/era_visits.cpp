@@ -333,7 +333,6 @@ bool describe(AdventureOffer& e, const hero& visitor, const NewmapCell& cell,
     e.spells[0].id = e.spells[1].id = -1;
     e.book = visitor.IsWieldingArtifact(eArtifactSpellbook);
     e.wisdom = visitor.SSLevel[eSecSkillWisdom];
-    e.freeSpell = siteSpell(&cell);
     for (int i = 0; i < 4; ++i)
         e.primary[i] = visitor.GetStoredPrimarySkill(i);
     if (shrineKind(cell.type))
@@ -376,26 +375,6 @@ bool describe(AdventureOffer& e, const hero& visitor, const NewmapCell& cell,
         }
     }
     return true;
-}
-
-bool allowedSpell(int spell)
-{
-    return spell != eSpellTitansLightningBolt && !gpGame->m_spellDisabledInfo[spell] && !optionBan(spell);
-}
-
-void describeArtifact(AdventureUse& e, const hero& visitor, const NewmapCell& cell)
-{
-    e.goods.kind = GoodsArtifact;
-    e.goods.artifact = cell.GetArtifactIndex();
-    e.seed = scriptSeed();
-    e.luck = visitor.SSLevel[eSecSkillLuck];
-    for (int i = 0; i < kNumSpells; ++i) {
-        e.catalog.allowed[i] = allowedSpell(i) &&
-            (e.goods.artifact != eArtifactSpellbook || !visitor.is_in_spellbook(SpellID(i)));
-        e.catalog.levels[i] = akSpellTraits[i].m_level;
-        if (e.offer.visit.human)
-            copyText(e.catalog.names[i], sizeof(e.catalog.names[i]), akSpellTraits[i].m_name);
-    }
 }
 
 void message(AdventureUse& e, int index, const char* text)
@@ -855,7 +834,7 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     hero* h;
     NewmapCell* cell;
     const Adventure& visit = offer.visit;
-    if (!refresh(h,cell,use || change.mark || change.teach || change.cast) || !activeListener(listener) ||
+    if (!refresh(h,cell,use || change.mark || change.teach) || !activeListener(listener) ||
         gpGame->get_current_turn() != visit.day || h->Level != visit.level ||
         !canAdjust(visit.wallet,change.payment) || !troops.prepare(m_id,m_player,visit.army,change.army) ||
         h->mana > SHRT_MAX - change.mana || h->experience > INT_MAX - change.experience) {
@@ -926,12 +905,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         rejectRequest(listener,"invalid or already used site");
         return false;
     }
-    if (change.cast && (!use || !offer.freeSpell || offer.freeSpell != siteSpell(cell) ||
-        (m_human ? !gpAdvManager || gpGame->GetCurrHero() != h :
-                   offer.freeSpell != eSpellFlight && offer.freeSpell != eSpellWaterWalk))) {
-        rejectRequest(listener,"unavailable adventure spell or caster");
-        return false;
-    }
     const int shelf = change.teach - 1;
     if (change.teach) {
         AdventureOffer now = {{0}};
@@ -971,19 +944,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         return false;
     }
     const AdventureGoods* pickup = change.mark == VisitMarkPickup && use ? &use->goods : NULL;
-    const bool item = pickup && pickup->kind == GoodsArtifact && cell->type == ARTIFACT &&
-        unsigned(pickup->artifact) < kNumArtifactTypes && pickup->artifact == cell->GetArtifactIndex() &&
-        h->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY;
-    if (change.unique && !item) {
-        rejectRequest(listener,"unique pickup requires the offered artifact");
-        return false;
-    }
-    for (int spell = 0; spell < kNumSpells; ++spell)
-        if (change.learn[spell] && (!item || (pickup->artifact != eArtifactSpellbook && !h->HasArtifact(eArtifactSpellbook)) ||
-            !use->catalog.allowed[spell] || !allowedSpell(spell))) {
-            rejectRequest(listener,"unavailable spell on pickup");
-            return false;
-        }
     if (change.mark == VisitMarkPickup) {
         const bool chest = pickup && pickup->kind == GoodsChest && cell->type == TREASURE_CHEST &&
             !cell->objectIndex && !cell->TreasureIsArtifact() &&
@@ -992,7 +952,7 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             pickup->resource == (cachedMithril(cell) ? NUM_RESOURCES : int(cell->objectIndex)) &&
             pileSize(cell) == pickup->original &&
             change.payment.change[pickup->resource] == pickup->quantity * pickup->unit;
-        if ((!item && !chest && !pile) || (pickup->refund && h->currMobility != pickup->movement)) {
+        if ((!chest && !pile) || (pickup->refund && h->currMobility != pickup->movement)) {
             rejectRequest(listener,"pickup changed before collection");
             return false;
         }
@@ -1009,13 +969,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
     if (change.mark == VisitMarkLesson)
         m_pickup = true;
-    // Giving the authorized item can still fail when its slot is unavailable.
-    // Avoid assembly dialogs until the complete offer has committed.
-    if (item && !(change.unique && h->HasArtifact(TArtifact(pickup->artifact))) &&
-        !h->GiveArtifact(type_artifact(TArtifact(pickup->artifact)),false,false)) {
-        rejectRequest(listener,"artifact cannot be received");
-        return false;
-    }
     // Free a sold slot before inserting new rows at the trailer limit.
     if (change.take) {
         const int first = cell->extraInfo * 2;
@@ -1072,31 +1025,11 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             h->AdjustPrimarySkill(skill,change.primary[skill]);
     if (change.teach)
         h->AddSpell(offer.spells[shelf].id);
-    if (item)
-        for (int id = 0; id < kNumSpells; ++id)
-            if (change.learn[id])
-                h->AddSpell(id);
     if (change.prize != CacheNone)
         givePrize(*h,*cache,change);
     // A pickup waits for EraseAndFizzle. End notices precede level choices.
     if (change.experience && refresh(h,cell,false))
         h->GiveExperience(change.experience,!use || m_pickup ? DEFER_LEVEL_CHECK : CHECK_LEVEL_NOW,m_human);
-    if (change.cast && refresh(h,cell) && offer.freeSpell == siteSpell(cell)) {
-        const SpellID spell = SpellID(offer.freeSpell);
-        const int mana = h->mana;
-        if (m_human) {
-            gpAdvManager->CastSpell(spell);
-        } else {
-            const TSkillMastery level = h->get_spell_level(spell,h->get_location_special_terrain());
-            if (spell == eSpellFlight && !(h->flags & hero::HERO_FLAG_IN_BOAT))
-                h->Fly(level);
-            if (spell == eSpellWaterWalk && !h->CanWalkOnWater(false))
-                h->WalkOnWater(level);
-        }
-        // A map spell may open another encounter, teleport or end the map.
-        if (refresh(h,cell,false))
-            h->mana = short(mana);
-    }
     return true;
 }
 
@@ -1158,7 +1091,7 @@ bool AdventureVisit::use(bool collecting)
 {
     if (m_phase == Finished || m_pickup || m_choice)
         return false;
-    if (!m_active || (!collecting && (m_kind == ARTIFACT || m_kind == OBELISK || m_kind == SANCTUARY)))
+    if (!m_active || (!collecting && (m_kind == ARTIFACT || m_kind == SANCTUARY)))
         return true;
     // Magic wells always refill first, even when replacing their service.
     if (!collecting && m_kind != MAGIC_WELL && m_instance >= 0 && attachedLandmark(m_kind,true))
@@ -1246,8 +1179,6 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
         copyText(e.name,sizeof(e.name),h->name);
         e.companion = pupil;
         snapshotHarvest(e.harvest,*cell,m_player);
-        if (m_kind == ARTIFACT)
-            describeArtifact(e,*h,*cell);
         if (m_kind == TREASURE_CHEST && (m_subtype == 1 || m_subtype == 5)) {
             describeCache(e.cache,*h,*cell,p);
             if (AdventureEventText)
@@ -1750,7 +1681,7 @@ i32 adventureValue(const hero& h, const NewmapCell& cell, const type_point& p)
 
 bool adventurePopup(const NewmapCell* cell, const type_point& p, int observer)
 {
-    if (!plugins() || !cell || (cell->type != SCHOLAR && cell->type != OBELISK) ||
+    if (!plugins() || !cell || cell->type != SCHOLAR ||
         !cell->is_trigger || unsigned(observer) >= kNumPlayers)
         return false;
     AdventureQuery e = {{{0}}};
@@ -1767,16 +1698,7 @@ bool adventurePopup(const NewmapCell* cell, const type_point& p, int observer)
     v.day = gpGame->get_current_turn();
     v.week = (gpGame->month - 1) * 4 + gpGame->week;
     e.offer.spells[0].id = e.offer.spells[1].id = -1;
-    if (cell->type == OBELISK) {
-        if (unsigned(cell->extraInfo) >= sizeof(gpGame->obeliskPool) ||
-            !(gpGame->obeliskPool[cell->extraInfo] & (1 << observer)))
-            return false;
-        e.offer.used = true;
-        e.offer.freeSpell = siteSpell(cell);
-        copyText(e.hint,sizeof(e.hint),gQuickViewText[cell->type]);
-    } else {
-        describeLesson(e.offer,*cell,NULL);
-    }
+    describeLesson(e.offer,*cell,NULL);
     if (!e.offer.used)
         return false;
     e.purpose = QueryPurposePopup;

@@ -607,6 +607,10 @@ event("Combination", dict(slot=Range(0, 3)),
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict())
+# A hero picks up an artifact that nobody guards any more. The first rule
+# that sets "handled" has given what it holds in its own way. The artifact
+# disappears from the map all the same.
+event("Taking", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 # The troops of a hero are about to be drawn for a tavern: three stacks and
 # the least and most of each. A creature of -1 stands for no stack. The army
 # that a hero has when the map begins is not asked for.
@@ -1249,19 +1253,19 @@ event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(
 # The shared pass follows entrance coordinates. Settle uses dwelling pool order.
 # Scatter uses free squares instead of map objects. A merchant can ask
 # once for an artifact from the native pool and then quote the rolled item.
-siteStage = Choice("seed convert stock scatter diplomacy")
+siteStage = Choice("convert stock scatter diplomacy")
 siteQuality = Choice("none treasure minor major common relic")
 siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31))
-siteAction = Choice("none rune scholar artifact encounter mood")
+siteAction = Choice("none scholar artifact encounter mood")
 event("MapScan", dict(stage=siteStage, squares=stock, land=bool),
       dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
            attempts=Range(0,100), excluded=Array(bool,171)), query=True)
 event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=integer,
                       terrain=integer, width=integer, levels=integer,
-                      stage=siteStage, allowed=Array(bool,10), land=bool,
+                      stage=siteStage, land=bool,
                       day=amount, artifact=Range(-1,170), rarity=integer, troops=Array(creatureId,126),
                       monster=siteMonster),
-      dict(action=siteAction, spell=Range(0,9), lesson=Range(0,31), quality=siteQuality, site=nightSite,
+      dict(action=siteAction, lesson=Range(0,31), quality=siteQuality, site=nightSite,
            mood=Range(0,15)), actions=True)
 # The displayed skill, the saved rank and the three original proficiencies
 # share a single skill slot. Zero is reserved for an empty slot.
@@ -1323,7 +1327,7 @@ lessonKind = Choice("none primary secondary spell")
 siteLesson = record("SiteLesson", kind=lessonKind, topic=Range(-1,69), name=Text(128),
                     mastery=mastery, full=bool, human=bool, blocked=bool, discount=Range(0,90))
 adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool, wisdom=integer,
-                        lesson=siteLesson, freeSpell=Range(0,9),
+                        lesson=siteLesson,
                         seen=bool, known=bool, remaining=stat,
                         spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
                         experienceIncrement=integer, experienceValue=integer, goldValue=integer)
@@ -1335,14 +1339,12 @@ adventureCache = record("AdventureCache", lessons=Array(integer,4), available=in
                         spellNames=Array(Text(40),5), skillNames=Array(Text(40),28))
 cachePrize = Choice("none upgrade artifacts skill mine scroll")
 adventureMark = Choice("none seen used today cache pickup lesson stone spentStone weekly")
-goodsKind = Choice("none chest pile fire bank artifact")
-adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7), artifact=Range(-1,170),
+goodsKind = Choice("none chest pile fire bank")
+adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
                         original=stock, quantity=stock, limit=stock, unit=integer,
                         movement=integer, saved=integer, refund=amount, prompt=Text(420),
                         notice=Text(600), noticeAmount=stock)
-spellCatalog = record("SpellCatalog", levels=Array(integer,70), allowed=Array(bool,70), names=Array(Text(40),70))
-# A taught spell identifies a shelf. A pickup can grant spells only
-# from the catalog authorized by the current map and profile.
+# A taught spell identifies a shelf.
 # Disabled means the site has no Commander decision. Absence and death
 # have distinct stone prompts, and only the latter permits revival.
 pupilStatus = Choice("disabled alive dead absent")
@@ -1359,7 +1361,6 @@ visitOperation = Choice("unchanged adjust recruit convert retrain dismiss casual
 visitStack = record("VisitStack", kind=visitOperation, unit=creatureId, count=wrapping)
 adventureChange = record("AdventureChange", payment=resourceDelta, army=Array(visitStack,7),
                          memory=memoryEdits, teach=Choice("none first second"), take=bool,
-                         unique=bool, learn=Array(bool,70), cast=bool,
                          mark=adventureMark, primary=Array(Range(0,127),4),
                          promote=bool, forgetSkill=bool,
                          training=trainingChoice, trait=Range(0,14), points=Range(0,100000),
@@ -1380,7 +1381,6 @@ event("AdventureEnter", dict(visit=adventure, memory=memoryCells, companion=memo
            player=memoryEdits, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
                            companion=companionLesson, harvest=harvestView,
-                           catalog=spellCatalog, seed=integer, luck=mastery,
                            memory=memoryCells, name=Text(32), title=Text(160),
                            messages=Array(Text(512),7), search=searchParty),
       dict(mode=adventureMode, text=Text(1280), pictures=Array(picture,3), see=bool,

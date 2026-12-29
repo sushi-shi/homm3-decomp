@@ -342,8 +342,8 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
     NewmapCell* cell = GetCell(point);
     if (visit.pickedUp())
         return;
-    const bool standard = visit.use(true);
-    if ((!standard && !visit.pickedUp()) || !visit.refresh(current_hero, cell))
+    const bool standard = !Era::taking(*current_hero, point, human_player);
+    if (!visit.refresh(current_hero, cell))
         return;
 
     type_artifact artifact;
@@ -3955,8 +3955,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_OBELISK_VISITED],
                          NORMAL_DIALOG_DEFAULT);
         }
-        // Any free spell is offered only after the native visit and puzzle.
-        visit.use(true);
         break;
     case OBSERVATORY:
         if (human_player)
