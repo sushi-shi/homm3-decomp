@@ -47,6 +47,7 @@ static void get_creature_spell_message(char* buffer,
     i32 currentSide = current_army->get_controlling_side();
     switch (current_army->armyType) {
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
             currentSide, current_hex, combatManager::eCasterCreature);
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
@@ -177,6 +178,7 @@ bool combatManager::show_creature_spell_error(
     if (!ValidHex(lastCellIndex))
         return false;
     if (current_army->armyType != eCreatureArchangel
+            && current_army->armyType != eCreatureSupremeArchangel
             && current_army->armyType != eCreaturePitFoe
             && current_army->armyType != eCreatureOgreMage)
         return false;
@@ -274,6 +276,7 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreatureArchangel:
+    case eCreatureSupremeArchangel:
         // Retail bug: the Archangels themselves are not left out. If the
         // pointer is on them and only a few are left, the game says that
         // they lack the power to raise themselves. They never can.

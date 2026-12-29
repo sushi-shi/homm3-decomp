@@ -357,7 +357,7 @@ public:
     i64 get_building_mask() const;
     i32 get_castle_growth_bonus(TCreatureType creature) const;
     i32 get_generator_bonus(i32 dwelling) const;
-    i16 get_gold_income(bool include_silo) const;
+    i32 get_gold_income(bool include_silo) const;
     i16 get_growth_rate(i16 dwelling) const;
     type_building_id get_horde(i32 dwelling) const;
     i32 get_horde_bonus(i32 dwelling) const;

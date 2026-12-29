@@ -1,0 +1,273 @@
+* Test inputs and observations only. The driver runs after First Money.
+!?FU(OnAfterErmInstructions);
+!!FU28887:P;
+
+!?FU28101;
+!!FU(ES_760_GetCurrentRank):Px1/?v711;
+!!VRv710:+1;
+
+!?FU28102;
+!!FU(ES_760_GetEffect):Px1/x2/?v711;
+!!VRv710:+1;
+
+!?FU28103;
+!!FU(WOG_39_GetSpellBySkill):Px1/?v711/?v712;
+!!VRv710:+1;
+
+!?FU28104;
+!!HE0:Ed0/x1/1;
+!!HE0:E?y1/?y2/1;
+!!FU&y2<>x1:E;
+!!VRv711:S0;
+!!FU(WOG_23_CalculateResourceBonus):Px3/0/x2/?v711;
+!!VRv710:+1;
+
+!?FU28105;
+!!HE0:S8/x1;
+!!HE1:Ix2;
+!!HE0:S8/?y1;
+!!HE1:I?y2/1;
+!!FU|y1<>x1/y2<>x2:E;
+!!SN:W^battle_hero_0^/0 W^battle_hero_1^/1;
+!!FU(WOG_207_SetUpMysticismManaReduction):P0;
+!!HE1:I?v711/1;
+!!VRv710:+1;
+
+!?FU28106;
+* hero, level, Artillery, Ballistics and Ballista Add Shots level.
+!!VRy1:Sx3 F0/3;
+!!VRy2:Sx4 F0/3;
+!!HEx1:Ed0/x2/1 S20/y1 S10/y2;
+!!HEx1:E?y3/?y4/1 S20/?y5 S10/?y6;
+!!FU|y4<>x2/y5<>y1/y6<>y2:E;
+!!SN:W^H3_Artillery_0_Hero%X1^/0 W^H3_Artillery_1_Hero%X1^/0;
+!!SN:W^H3_Ballistics_0_Hero%X1^/0 W^H3_Ballistics_1_Hero%X1^/0;
+!!SN&x3>=4:W^H3_Artillery_0_Hero%X1^/1;
+!!SN&x3=5:W^H3_Artillery_1_Hero%X1^/1;
+!!SN&x4>=4:W^H3_Ballistics_0_Hero%X1^/1;
+!!SN&x4=5:W^H3_Ballistics_1_Hero%X1^/1;
+!!SN:W^Ballista_Add_Shots_%X1^/x5;
+!!HEx1:F?v711/?y7/?y8/?y9 X?v712/?v713/?y10/?y11/?y12/?y13/?y14;
+!!FU(ACM_Warmachine_Efficiency):Px1/?v714;
+!!SN:W^Total_Ballista_Shots^/?v715;
+!!FU(acm_Hero_GetArtilleryMinMaxDamage):Px1/?v716/?v717;
+!!VRv710:+1;
+
+!?FU28107;
+!!HE0:Ed0/x2/1;
+!!HE0:E?y1/?y2/1;
+!!FU&y2<>x2:E;
+!!MA:Lx1/?v711 Ax1/?v712 Dx1/?v713;
+!!FU(ACM_GetSpecMonsterStats):P0/x1/?v714/?v715/?v716/?v717;
+!!VRv710:+1;
+
+!?FU28108;
+* OB5 passes only the hero. Measure both observable costs of a step
+* onto an artifact without relying on the two runtimes sharing an RNG.
+!!SN:W^Master_Adventurer_Hero0^/1 W^Master_Mage_Hero0^/0 W^Hero0_Movement^/2000;
+!!VRy1:S2000 -x1;
+!!VRv711:S2001;
+!!VRv712:S-1;
+!!re i/1/96;
+  !!HE0:Wy1/1;
+  !!HE0:W?y2/1;
+  !!FU&y2<>y1:E;
+  !!FU(Plunder_Ability):P0;
+  !!HE0:W?y2/1;
+  !!VRy3:S2000 -y2;
+  !!VRv711&y3<v711:Sy3;
+  !!VRv712&y3>v712:Sy3;
+!!en;
+!!FU&v711=v712:E;
+!!VRv710:+1;
+
+!?FU28109;
+* Magic_Artillery_Shoot1's third parameter asks only for the preview.
+!!VRy1:Sx1 F0/3;
+!!HE0:Ed0/1/1 S11/y1 S10/x3 S20/0 Fd/d/x2/d;
+!!HE0:S11/?y2 S10/?y3 F?y4/?y5/?y6/?y7;
+!!FU|y2<>y1/y3<>x3/y6<>x2:E;
+!!SN:W^H3_Eagle Eye_0_Hero0^/0 W^H3_Eagle Eye_1_Hero0^/0;
+!!SN&x1>=4:W^H3_Eagle Eye_0_Hero0^/1;
+!!SN&x1=5:W^H3_Eagle Eye_1_Hero0^/1;
+!!FU(Magic_Artillery_Shoot1):P0/0/1;
+!!SN:W^EagleEye_Low_Damage_Hero0^/?v711 W^EagleEye_High_Damage_Hero0^/?v712;
+!!VRv710:+1;
+
+!?FU28110;
+!!HE2:S7/x1 S11/x2;
+!!HE2:S7/?y1 S11/?y2;
+!!FU|y1<>x1/y2<>x2:E;
+!!FU(WOG_103_Hero_GetMaxSpellLevel):P2/?v711;
+!!VRv710:+1;
+
+!?FU28111;
+!!SSx1:F?v711 O?v712;
+!!FU(WOG_33_CheckSpellIsValid):Px1/?v713;
+!!VRv714:S-1;
+!!FU(WOG_33_GetSpellTargetSide)&v713=1:Px1/?v714;
+!!VRv710:+1;
+
+!?FU28112;
+!!UN:P36/x2;
+!!UN:P36/?y1;
+!!FU&y1<>x2:E;
+!!FU(WOG_Town_GetCreatureID):Px1/6/1/?y2;
+!!MA:Cy2/1/?v711 Cy2/3/?v712 Cy2/4/?v713 Cy2/5/?v714;
+!!FU(WOG_45_GetTownSpecialResource):Px1/?v715;
+!!VRv710:+1;
+
+!?FU28113;
+* Read base stats independently of the companion functions.
+!!MA:Fx1/?v711 Ix1/?v712 Ax1/?v713 Dx1/?v714 Mx1/?v715 Ex1/?v716 Px1/?v717 Sx1/?v718;
+!!HE2:Ed0/x2/1;
+!!HE2:E?y1/?y2/1;
+!!FU&y2<>x2:E;
+!!IF:W2;
+!!VRw117:Sx4;
+!!VRw118:Sx1;
+!!VRi^timerDay^:Sx3;
+!!FU(hench_GetHenchLevelDetails):P2/?v721/?v720/?v719/?y3;
+!!FU(hench_GetHenchAdditionalStats):P2/v720/v719/?v722/?v723/?v724/?v725/?v726/?v727;
+!!VRv710:+1;
+
+!?FU28114;
+* The release's standard setting disallows dismissing the final troop.
+!!re i/0/6;
+  !!HE2:C0/i/-1/0;
+!!en;
+!!HE2&x1>0:C0/0/0/x1;
+!!HE2&x3>0:C0/6/x2/x3;
+!!HE2:C0/0/?y1/?y2 C0/6/?y3/?y4;
+!!FU|y2<>x1/y4<>x3:E;
+!!FU&x3>0/y3<>x2:E;
+!!FU(hench_CheckIfHenchIsEligible):P2/?v711/0;
+!!VRv710:+1;
+
+!?FU28115;
+* Capture the round check and the independent spell selection for a
+* successful action. No spell is cast on the reference adventure map.
+!!VRi^WOG_RandomSeedValue^:Sx1;
+!!VRi^battle_x^:Sx2;
+!!VRi^battle_y^:Sx3;
+!!VRi^battle_z^:Sx4;
+!!VRi^battle_round^:Sx5;
+!!VRi^battle_current_stack^:Sx6;
+!!VRi^battle_hero_0^:Sx7;
+!!VRi^WOG_33_activated^:S1;
+!!VRi^WOG_33_cast_chance^:Sx8 *20;
+!!VRi^WOG_33_this_round_cast_chance^:S-1;
+!!FU(OnBattleRound):P;
+!!VRv711:Si^WOG_33_this_round_cast_chance^;
+!!FU&v711<0:E;
+!!SN:M(M_AUTO_ID)/x8/(M_INT)/(M_TRIGGER_LOCAL)/?y1;
+!!FU(WOG_33_CastSpellProcedure):Py1;
+!!VRv710:+1;
+
+!?FU28116;
+!!MA:Ax1/?v711 Dx1/?v712 Mx1/?v713 Ex1/?v714 Px1/?v715 Sx1/?v716 Gx1/?v717;
+!!MA:Fx1/?v718 F(MON_BLOOD_DRAGON)/?v719;
+!!FU(WOG_20_SetMonsterParameters):P1/x1/?v727/?y1/?y2/?y3/?y4/?y5/?y6/?y7;
+!!MA:Ax1/?v720 Dx1/?v721 Mx1/?v722 Ex1/?v723 Px1/?v724 Sx1/?v725 Gx1/?v726;
+!!VRv710:+1;
+
+!?FU28117;
+!!VRi^WOG_RandomSeedValue^:Sx1;
+!!VRi^battle_x^:Sx2;
+!!VRi^battle_y^:Sx3;
+!!VRi^battle_z^:Sx4;
+!!VRi^battle_round^:Sx5;
+!!VRi^battle_hero_0^:Sx6;
+!!VRi^WOG_33_this_round_cast_chance^:Sx7;
+!!SN:M(M_AUTO_ID)/x8/(M_INT)/(M_TRIGGER_LOCAL)/?y1;
+!!FU(WOG_33_CastSpellAtRandomPos):Py1/64/1/?y2;
+!!VRv710:+1;
+
+!?FU28118;
+!!VRi^wog_195_objReplaceMult^:Sx1;
+!!FU(WOG_195_CalcReplaceChance):Px5/?v711;
+* A roll is in 0..99. Count how many of those satisfy FU672's test.
+!!VRv711:F0/100;
+!!VRv710:+1;
+
+!?FU28119;
+!!VRi^WOG_RandomSeedValue^:S23;
+!!VRi^battle_x^:S6;
+!!VRi^battle_y^:S6;
+!!VRi^battle_z^:S0;
+!!VRi^battle_current_stack^:Sx1;
+!!VRi^battle_hero_0^:Sx2;
+!!VRi^battle_round^:Sx3;
+!!SN:M(M_AUTO_ID)/5/(M_INT)/(M_TRIGGER_LOCAL)/?y1;
+!!SN:My1/0/x4 My1/1/x5 My1/2/x6 My1/3/x7 My1/4/x8;
+!!VRv713:S-1;
+!!FU(WOG_33_CastSpellProcedure):Py1;
+!!FU&v713<0:E;
+!!VRv711:Sv713;
+!!VRv710:+1;
+
+!?FU28120;
+* Use an actual spell specialty and record the traits before and after substitution.
+!!HE12:X3/x1/0/0/0/0/0;
+!!HE12:X?y1/?y2;
+!!FU|y1<>3/y2<>x1:E;
+!!SSx1:L?v711 F?v712;
+!!VRv713:S0;
+!!VRv714:S0;
+!!FU(WOG_39_GetCastedSpell):P12/?v715/?v716;
+!!SSv715&v715>=0:L?v713 F?v714;
+!!VRv710:+1;
+
+!?FU28121;
+* Use a campaign hero outside the scenario's starting pool. Clear the
+* preceding subset before equipping and checking the next one.
+!!VRy1:S128;
+!!HEy1:A2/63/?y6/?y7 A2/64/?y8/?y9 A2/65/?y10/?y11;
+!!HEy1&y7>0:A3/63/1/1;
+!!HEy1&y9>0:A3/64/1/1;
+!!HEy1&y11>0:A3/65/1/1;
+!!VRy2:Sx2 &1;
+!!VRy3:Sx2 &2 :2;
+!!VRy4:Sx2 &4 :4;
+!!HEy1&y2=1:A1/63/9;
+!!HEy1&y3=1:A1/64/10;
+!!HEy1&y4=1:A1/65/11;
+!!HEy1:S11/x1;
+!!HEy1:S11/?y5 A2/63/?y6/?y7 A2/64/?y8/?y9 A2/65/?y10/?y11;
+!!FU|y5<>x1/y7<>y2/y9<>y3/y11<>y4:E;
+!!FU(WOG_202_CalcCounterSpellChance):Py1/?v711;
+!!VRv710:+1;
+
+!?FU28122;
+* Probe one candidate in the original counting pass. No spell is awarded.
+!!HE15:Mx1/x4;
+!!HE15:Mx1/?y1;
+!!FU&y1<>x4:E;
+!!SSx1:L?v711;
+!!UN:J0/x1/?v712;
+!!VRv1:S-1;
+!!DO7015/x1/x1/1:P15/x2/-1/x3;
+!!VRv713:Sv1 +1;
+!!VRv710:+1;
+
+!?FU28123;
+* Two heroes with tents, only the second has an ammo cart.
+!!VRy1:S129 +x4;
+!!HEy1:Ed0/x2/1 S27/x3 A1/6/15;
+!!HEy1&x4=1:A1/5/14;
+!!HEy1:E?y2/?y3/1 S27/?y4 A2/5/?y5/?y6 A2/6/?y7/?y8;
+!!FU|y3<>x2/y4<>x3/y6<>x4/y8<>1:E;
+!!VRi^battle_hero_0^:Sy1;
+!!FU(WOG_204_FirstAidAfterBattle):P0/x5/x1/x6;
+!!VRv710:+1;
+
+!?FU28124;
+* Give the specialty its actual base health from the creature table.
+!!HE12:Ed0/x2/1;
+!!HE12:E?y1/?y2/1;
+!!FU&y2<>x2:E;
+!!MA:Lx1/?v711 Px1/?v712;
+!!VRv713:S0;
+!!VRv714:S0;
+!!FU(WOG_Hero_GetSpecMonster):P12/x1/v711/v712;
+!!VRv710:+1;

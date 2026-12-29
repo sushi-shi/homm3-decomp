@@ -170,6 +170,7 @@ public:
         HALL_DOWN = 181,
         HALL_UP = 182,
         GARRISON_ID = 183,
+        PEONS_ID = 184,
         NUM_TOWN_BUTTONS = 2
     };
     i32 topTown;  // town-list scroll offset (UpdateTownLocators)

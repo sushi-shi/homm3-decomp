@@ -909,7 +909,10 @@ void game::SetVisibility(const i32 startX, const i32 startY, const i32 z,
     type_record_shroud* record;
     RECT rect;
 
-    if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
+    // A mod may assign a hero to a player before placing them on the
+    // map. Such a hero cannot reveal a layer while alliances change.
+    if (whichPlayer < 0 || whichPlayer >= kNumPlayers ||
+        !mapExtra || u32(z) >= GetNumMapLevels())
         return;
 
     teamMask = GetTeamMask(whichPlayer);
@@ -969,6 +972,8 @@ void game::ResetVisibility(i32 start_x, i32 start_y, i32 z, i32 whichPlayer,
     type_record_shroud* record;
     RECT rect;
 
+    if (!mapExtra || u32(z) >= GetNumMapLevels())
+        return;
     if (whichPlayer != NO_PLAYER)
         enemyMask |= GetTeamMask(whichPlayer);
 

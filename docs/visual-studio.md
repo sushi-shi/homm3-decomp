@@ -22,8 +22,9 @@ When something is missing, Visual Studio offers to install what
 2. Choose Build > Build Solution.
 
 The programs are `HEROES3.EXE`, `h3maped.exe` and `h3ccmped.exe` in
-`build\vs`. To run them, put them into a copy of your game folder. They have the
-names of the original programs and would replace those. They do not need the
+`build\vs`. On this branch, rename the generated `HEROES3.EXE` to `H3ERA.EXE`
+before copying it to a test installation with the [ERA runtime and script
+pack](../era/README.md). Keep your original executables. The programs do not need the
 Visual C++ Redistributable. Network games need DirectPlay, which Windows has
 under "Turn Windows features on or off", "Legacy Components".
 
@@ -35,7 +36,8 @@ msbuild src\Heroes3.sln /m /p:Configuration=Release /p:Platform=Win32
 
 The first build runs [retail_inputs.py](../tools/retail_inputs.py). It writes
 the icons and pictures and the import libraries for Miles, Bink, Smacker and
-the mouse library. The repository does not contain these files.
+the mouse library. The game project also runs [schema.py](../era/schema.py)
+to generate `build\vs\era\era_events.h` for the typed mod interface.
 
 ## Settings
 

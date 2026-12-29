@@ -1,3 +1,21 @@
+#include "era.h"
+#include "era_repairs.h"
+#include "era_enhancement.h"
+#include "era_difficulty.h"
+#include "era_mixed.h"
+#include "era_options.h"
+#include "era_sorcery.h"
+#include "era_mithril.h"
+#include "era_gear.h"
+#include "era_commanders.h"
+#include "era_factions.h"
+#include "era_calendar.h"
+#include "era_magic.h"
+#include "era_landmarks.h"
+#include "era_input.h"
+#include "era_trainer.h"
+#include "era_ranks.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "text.h"
 #include "objnames.h"
@@ -148,7 +166,7 @@ static u8 giCloudType[256] = {
 // The Witch Hut and Tree of Knowledge use rows 12 and 18 of xtrainfo.txt
 // when the player already knows what they offer.
 const char* gExtraInfoText[WateringHoleInfo + 1];
-const char* gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT];
+const char* gCreatureGenerator1Names[ERA_CREATURE_GENERATOR_1_TYPE_COUNT];
 const char* gCreatureGenerator4Names[CREATURE_GENERATOR_4_TYPE_COUNT];
 
 // The frame rate is calculated over the last 100 frames.
@@ -178,6 +196,15 @@ bool InitializeCreatureGeneratorNames()
     for (x = 0; x < CREATURE_GENERATOR_1_TYPE_COUNT; x++)
         gCreatureGenerator1Names[x] =
             CreatureGenerator_1_Names->GetText(x);
+
+    static const char* expansion[21]={
+        "Portal of Splendor", "Dragon Peaks", "Storm Temple", "Unholy Palace", "Spectral Vault",
+        "Cave of Darkness", "Behemoth Tomb", "Chaos Pool", "Spirit Pyre", "Rock Covered Position",
+        "Snow Covered Position", "Vast Cavern", "Dream Horse-shoe", "Natural Calamity", "Lost Friary",
+        "Snowman", "Sylvan Homestead", "Enchanted Tower", "Howling Hollow", "Hellfire Rift", "Dragon Graveyard"
+    };
+    for (x=0; x<21; ++x)
+        gCreatureGenerator1Names[CREATURE_GENERATOR_1_TYPE_COUNT+x]=expansion[x];
 
     CreatureGenerator_4_Names = ResourceManager::GetText(
         "crgen4.txt");
@@ -1103,7 +1130,14 @@ i32 advManager::Main(message& msg)
     type_point trigger_point;
 
     if (msg.id != MESSAGE_NONE) {
-        switch (msg.id) {
+        bool quickLoad=false;
+        if (!advWindow->chatEdit->focus && gpCurPlayer &&
+            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover,&quickLoad)) {
+            if (!quickLoad)
+                return MESSAGE_DISPATCH_CONSUME;
+            exitFlag=true;
+            gGameCommand=TMainMenu::LOAD_GAME_ID;
+        } else switch (msg.id) {
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
             case widget::WIDGET_DESELECT:
@@ -1118,6 +1152,20 @@ i32 advManager::Main(message& msg)
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+                    if (msg.codeY == TAdventureMapWindow::SYSTEM_OPTIONS_ID && Era::messageSettings(giCurPlayer))
+                        return MESSAGE_DISPATCH_CONSUME;
+                    if (msg.codeY >= TAdventureMapWindow::HERO_MOVEMENT_0_ID &&
+                        msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID) {
+                        bool movement = msg.codeY < TAdventureMapWindow::HERO_MANA_0_ID;
+                        i32 index = advWindow->topHero + msg.codeY -
+                            (movement ? TAdventureMapWindow::HERO_MOVEMENT_0_ID : TAdventureMapWindow::HERO_MANA_0_ID);
+                        playerData* local = gpGame->GetLocalPlayer();
+                        if (index >= 0 && index < local->numHeroes &&
+                            Era::heroBar(gpGame->GetHero(local->heroes[index]),movement))
+                            return MESSAGE_DISPATCH_CONSUME;
+                    }
+                    if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
+                        return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
                         iReturn = ProcessSelect(msg, trigger_point,
                                                eventCell);
@@ -1197,6 +1245,8 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     switch (msg.codeX) {
     case KEYCODE_SPACE:
         if (currHero && !waitingPlayer) {
+            if (Era::blockVisit(*currHero))
+                break;
             if (!bCurHeroMobile) {
                 HideRoute(1, 0, 1);
                 SetHeroContext(player->currHero,
@@ -1421,9 +1471,15 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         i32 pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        THeroID hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos >= thisPlayer->numHeroes)
+        i32 index = advWindow->topHero + pos;
+        if (index >= thisPlayer->numHeroes)
             break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, false, advWindow->topHero, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateHeroLocators(-1, true, true);
+            break;
+        }
+        THeroID hero_id = thisPlayer->heroes[index];
         if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
@@ -1439,7 +1495,23 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
         i32 pos = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        i32 town_id = thisPlayer->towns[advWindow->topTown + pos];
+        i32 index = advWindow->topTown + pos;
+        if (index >= thisPlayer->numTowns)
+            break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
+            Era::purchase(*gpGame->GetTown(thisPlayer->towns[index]),true)) {
+            advWindow->UpdateTownLocators(-1, true, true);
+            advWindow->UpdateResourceDisplay(true, true);
+            UpdBottomView(true, true, true);
+            break;
+        }
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateTownLocators(-1, true, true);
+            break;
+        }
+        i32 town_id = thisPlayer->towns[index];
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
         if (town_id == thisPlayer->currTown) {
@@ -1457,6 +1529,8 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
 
     case TAdventureMapWindow::RADAR_ID:
+        if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && Era::lootReminder(giCurPlayer))
+            break;
         ProcessRadarSelect(msg);
         break;
 
@@ -1464,8 +1538,17 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
     }
 
+    if (msg.codeY == TQuickHeroWindow::PORTRAIT_ID && thisPlayer->currHero >= 0 &&
+        !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+        Era::rankControl(gpGame->GetHero(thisPlayer->currHero), -1, false))
+        return 1;
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
+        if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0 &&
+            Era::manaHint(gpGame->GetHero(thisPlayer->currHero), true)) {
+            NormalDialog(gText, NORMAL_DIALOG_POPUP);
+            return 1;
+        }
         NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP], NORMAL_DIALOG_POPUP);
     }
     return 1;
@@ -1726,20 +1809,43 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
 
     NewmapCell* currCell = GetCell(point);
 
+    if (bVisible && (msg.qualifier & MESSAGE_MODIFIER_RIGHT) && gpCurPlayer == player &&
+        !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
+        gpGame->GetCurrHeroId() >= 0 && Era::scry(gpGame->GetCurrHero(),point,true)) {
+        ForceNewHover();
+        Reseed(0,0);
+        return;
+    }
+    bool purchase = msg.qualifier & MESSAGE_MODIFIER_RIGHT
+        ? currCell->type != HERO && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))
+        : (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
+    if (bVisible && purchase && gpCurPlayer == player && Era::enhance(currCell,point,giCurPlayer,true)) {
+        ForceNewHover();
+        Reseed(0,0);
+        return;
+    }
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (!bVisible) {
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
         } else {
+            if (!(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
+                                   MESSAGE_MODIFIER_ALT)) && gpCurPlayer == player &&
+                Era::dwellingHint(currCell, gpGame->GetCurrHero(), giCurPlayer))
+                return;
             const bool showCurrentHero = gpCurPlayer == player
                 && lastHoverX == HERO_VIEW_TILE_X
                 && lastHoverY == HERO_VIEW_TILE_Y
                 && gpGame->GetCurrHeroId() != eHeroNone && bCurHeroMobile;
             switch (showCurrentHero ? HERO : currCell->type) {
             case HERO:
-                HeroQuickView(showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId(),
-                              lastHoverX * ADV_TILE_SIZE,
+            {
+                const THeroID target = showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId();
+                if (Era::divineHero(gpGame->GetCurrHero(), target))
+                    break;
+                HeroQuickView(target, lastHoverX * ADV_TILE_SIZE,
                               lastHoverY * ADV_TILE_SIZE, true);
                 break;
+            }
             case GARRISON:
                 garrison_quick_view(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
                                     lastHoverY * ADV_TILE_SIZE);
@@ -1749,7 +1855,8 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                               lastHoverY * ADV_TILE_SIZE, true);
                 break;
             case MONSTER:
-                MonsterQuickView(currCell, lastHoverX, lastHoverY);
+                if (!purchase || !Era::showMix(currCell,point,true))
+                    MonsterQuickView(currCell, lastHoverX, lastHoverY);
                 break;
             default:
                 QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
@@ -1757,6 +1864,13 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             }
         }
     } else if (bVisible) {
+        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+            (Era::offerTransfer(currCell) || Era::divest(currCell))) {
+            advWindow->UpdateHeroLocators(-1, true, true);
+            ForceNewHover();
+            Reseed(0, 0);
+            return;
+        }
         hero* curr = NULL;
         i32 bIsMobile = 0;
         playerData* thisPlayer = gpGame->GetLocalPlayer();
@@ -1841,6 +1955,8 @@ void set_pyramid_help(
     char* buffer, const NewmapCell* cell, const hero* current_hero,
     const char* separator)
 {
+    if (Era::landmarkHint(buffer, cell, separator))
+        return;
     strcpy(buffer, gQuickViewText[PYRAMID]);
     if (!cell->is_trigger)
         return;
@@ -2072,6 +2188,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
                     (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
                     akSSkillTraits[skill].m_name);
             strcat(buffer, tempText);
+            Era::commanderHint(buffer, separator_1, skill);
             if (current_hero && current_hero->SSLevel[skill]) {
                 strcat(buffer, separator_2);
                 strcat(buffer, (*GameText)[
@@ -2220,6 +2337,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         sprintf(gText, "%s %s",
             gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
+        Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerbit,false);
         break;
     }
     case BORDER_TENT: {
@@ -2690,10 +2808,11 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case MONSTER: {
-        if (testCell->is_trigger) {
+        if (testCell->is_trigger && !Era::showMix(testCell,
+            type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),false)) {
             sprintf(gText, "%s %s",
-                armyGroup::GetArmySizeName(testCell->monster_info.qty,
-                                           ARMY_SIZE_MONSTER),
+                armyGroup::GetArmySizeName(Era::crowd(testCell,type_point(
+                    map_origin.x+rx,map_origin.y+ry,map_origin.z)), ARMY_SIZE_MONSTER),
                 GetArmyName(testCell->GetCreatureType()));
         }
         break;
@@ -2749,6 +2868,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
+            if (visited)
+                Era::runeHint(gText, testCell->extraInfo);
         }
         break;
     }
@@ -2776,6 +2897,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         }
         break;
     }
+    case MARKET_OF_TIME:
     case PYRAMID:
         set_pyramid_help(gText, testCell, currHero, " ");
         break;
@@ -2803,7 +2925,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
         break;
     }
     case RESOURCE: {
-        strcpy(gText, gResourceNames[testCell->objectIndex]);
+        strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
         break;
     }
     case SEER: {
@@ -2995,7 +3117,12 @@ void advManager::SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry)
     }
     }
 
+    if (testCell && testCell->type==BLACK_MARKET)
+        Era::preview(testCell,type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),iThisPlayer,false);
+    Era::siteHint(testCell, iThisPlayer, false);
+    Era::enhancedHint(testCell);
     adjuster.restore_cell();
+    Era::tileHint(map_origin.x+rx,map_origin.y+ry,map_origin.z);
 
     DrawRolloverText(gText);
 }
@@ -3515,6 +3642,8 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
         }
     }
 
+    if (!gbDrawingPuzzle && !gbAllBlack)
+        Era::showMapFlags(start_x,start_y,z,drawwidth,drawheight,scrollX,scrollY);
     DrawAdventureMapGems();
 
     if (DebugShowFPS) {
@@ -5190,6 +5319,18 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
+            if (Era::preview(testCell,map_point,iPlayer,true))
+                return;
+            if (testCell->type == SIGN && Era::readSign(testCell,type_point(cellX,cellY,map_point.z),iPlayer))
+                return;
+            if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
+                i32 id = testCell->GetArtifactIndex();
+                if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {
+                    NormalDialog(akArtifactTraits[id].m_description, NORMAL_DIALOG_POPUP,
+                                 -1, -1, RES_ARTIFACT, id, -1, 0, -1, 0, -1, 0);
+                    return;
+                }
+            }
 
             switch (testCell->type) {
             case NOTHING:
@@ -5238,6 +5379,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 sprintf(gText, "%s %s",
                     gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
+                Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerBit,true);
                 break;
             }
             case BORDER_TENT: {
@@ -5772,6 +5914,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             }
             case MINE: {
                 getMineHelpText(gText, testCell, iPlayer, "\n", true);
+                Era::mineHint(testCell->extraInfo);
                 break;
             }
             case MYSTICAL_GARDEN: {
@@ -5833,6 +5976,8 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
+                    if (visited)
+                        Era::runeHint(gText, testCell->extraInfo);
                 }
                 break;
             }
@@ -5863,6 +6008,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 }
                 break;
             }
+            case MARKET_OF_TIME:
             case PYRAMID:
                 set_pyramid_help(gText, testCell, currHero, "\n\n");
                 break;
@@ -5893,7 +6039,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 break;
             }
             case RESOURCE: {
-                strcpy(gText, gResourceNames[testCell->objectIndex]);
+                strcpy(gText, Era::cachedMithril(testCell) ? "Mithril" : gResourceNames[testCell->objectIndex]);
                 break;
             }
             case SEER: {
@@ -6099,6 +6245,8 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 break;
             }
             }
+            Era::siteHint(testCell, iPlayer, true);
+            Era::enhancedHint(testCell);
         }
     }
 
@@ -6505,7 +6653,7 @@ void advManager::garrison_quick_view(i32 id, i32 x, i32 y)
 void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
 {
     TCreatureType id = cell->GetCreatureType();
-    const i32 count = cell->monster_info.qty;
+    const i32 count = Era::crowd(cell,type_point(cellx+map_origin.x,celly+map_origin.y,map_origin.z));
 
     playerData* player = gpGame->GetLocalPlayer();
     hero* const currHero = gpGame->GetHero(player->currHero);
@@ -6520,18 +6668,21 @@ void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
              && currHero->get_identify_level() != eMasteryInvalid)
             || DebugViewAll)) {
         const i32 like_modifier = get_like_modifier(currHero, id);
-        const i32 diplomacy = currHero->SSLevel[eSecSkillDiplomacy];
+        i32 strength = AI_approximate_strength(currHero);
+        const i32 diplomacy = Era::negotiate(currHero,strength);
         const float fStrengthRatio =
-            static_cast<float>(AI_approximate_strength(currHero))
+            static_cast<float>(strength)
             / static_cast<float>(count
                                  * akCreatureTypeTraits[id].AI_value);
         const i32 force_modifier = get_force_modifier(fStrengthRatio);
-        const i32 creature_join_value = cell->monster_info.disposition;
+        const i32 creature_join_value = Era::disposition(currHero, cell->monster_info.disposition);
 
         TQuickCreatureWindow::TDisposition disposition;
         if (creature_join_value > force_modifier + diplomacy + like_modifier)
             disposition = TQuickCreatureWindow::Attack;
-        else if (creature_join_value <= diplomacy + like_modifier + 1)
+        else if (creature_join_value <= diplomacy + like_modifier + 1 &&
+                 Era::freeJoin(currHero, cell->monster_info.disposition,
+                               type_point(cellx + map_origin.x, celly + map_origin.y, map_origin.z)))
             disposition = TQuickCreatureWindow::Join;
         else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
             disposition = TQuickCreatureWindow::JoinPrice;

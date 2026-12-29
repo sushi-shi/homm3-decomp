@@ -1,7 +1,6 @@
 // The custom campaign chooser reads the headers of *.h3c files in Maps.
 
 #include <algorithm>
-#include <direct.h>
 #include <io.h>
 
 #include "window.h"
@@ -116,25 +115,13 @@ public:
 void t_custom_campaign_window::read_headers()
 {
     _finddata_t fileInfo;
-    char currentDirectory[100];
-    intptr_t findHandle;
     t_campaign_header* header;
-
-    // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the subsequent chdir("..") still climbs one level.
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("Maps");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    findHandle = _findfirst(
-        "*.h3c", &fileInfo);
-    chdir("..");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+    intptr_t findHandle = _findfirst("Maps\\*.h3c", &fileInfo);
     if (findHandle == -1)
         return;
 
     do {
         header = new t_campaign_header(fileInfo.name);
-        _getcwd(currentDirectory, sizeof(currentDirectory));
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -144,10 +131,8 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        _getcwd(currentDirectory, sizeof(currentDirectory));
     } while (_findnext(findHandle, &fileInfo) == 0);
     _findclose(findHandle);
-    _getcwd(currentDirectory, sizeof(currentDirectory));
 
     originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
                  CampaignHeaderPointerLess());

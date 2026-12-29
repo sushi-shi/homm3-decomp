@@ -5,6 +5,7 @@
 
 #include "terrain.h"
 #include "viewarmywindow.h"
+#include "era_repairs.h"
 
 #include "army.h"
 #include "armygrp.h"
@@ -119,7 +120,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
             "icm005.def", cast_spell));
     } else if (stackTraits->special_ability) {
         Widgets.push_back(new textWidget(
-            20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
+            20, Era::longDescription() ? 230 : 232, 192, Era::longDescription() ? 54 : 41, stackTraits->special_ability, "smalfont.fnt",
             font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
@@ -200,7 +201,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
     }
     if (!show_dismiss && upgrade == eCreatureNone && traits.special_ability) {
         Widgets.push_back(new textWidget(
-            20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
+            20, Era::longDescription() ? 230 : 232, 192, Era::longDescription() ? 54 : 41, traits.special_ability, "smalfont.fnt",
             font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
@@ -261,7 +262,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
 
     if (traits->special_ability) {
         Widgets.push_back(new textWidget(
-            20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
+            20, Era::longDescription() ? 230 : 232, 192, Era::longDescription() ? 54 : 41, traits->special_ability, "smalfont.fnt",
             font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 

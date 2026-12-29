@@ -5,7 +5,8 @@
 // first 58 subtypes are available on Restoration of Erathia maps.
 enum ECreatureGenerator1TypeCount {
     ROE_CREATURE_GENERATOR_1_TYPE_COUNT = 58,
-    CREATURE_GENERATOR_1_TYPE_COUNT = 80
+    CREATURE_GENERATOR_1_TYPE_COUNT = 80,
+    ERA_CREATURE_GENERATOR_1_TYPE_COUNT = 101
 };
 
 // The map subtype selects a row in gCreatureGenerator1Types.

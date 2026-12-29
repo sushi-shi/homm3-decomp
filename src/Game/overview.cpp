@@ -1,3 +1,6 @@
+#include "era.h"
+#include "era_input.h"
+
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -1283,7 +1286,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 index = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
                 gpGame->ViewArmy(currHero->heroArmy, index, currHero, NULL,
                                  VIEW_ARMY_X, VIEW_ARMY_Y,
-                                 currHero->heroArmy.GetNumArmies() > 1,
+                                 Era::unarmedSpeed() || currHero->heroArmy.GetNumArmies() > 1,
                                  bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
@@ -1389,6 +1392,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
             case OVERVIEW_HERO_MANA_ID:
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
                         currHero->mana, currHero->GetMaxMana());
+                Era::manaHint(currHero);
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP
@@ -1467,7 +1471,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 gpGame->ViewArmy(
                     currTown->get_army(),
                     index, NULL, currTown, VIEW_ARMY_X, VIEW_ARMY_Y,
-                    !garrison || garrison->heroArmy.GetNumArmies() > 1,
+                    !garrison || Era::unarmedSpeed() || garrison->heroArmy.GetNumArmies() > 1,
                     bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
@@ -2242,7 +2246,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                             - OVERVIEW_FLAGGABLE_FIRST_ID;
             if (item < m_flaggableItems.size()) {
                 itemType = m_flaggableItems[item].m_itemType;
-                if (itemType < CREATURE_GENERATOR_1_TYPE_COUNT) {
+                if (itemType < ERA_CREATURE_GENERATOR_1_TYPE_COUNT) {
                     TCreatureType creature = gCreatureGenerator1Types[itemType];
                     strcpy(gText,
                            akCreatureTypeTraits[creature].m_plural_name);
@@ -2339,6 +2343,8 @@ void TOverviewWindow::artifact_mode_click(i32 row, i32, i32 pageId)
 // backpack tab rebuilds the view only when the hero was on another page.
 i32 TOverviewWindow::WindowHandler(message& msg)
 {
+    if (Era::screenInput(Era::KingdomScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

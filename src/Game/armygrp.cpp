@@ -1,3 +1,10 @@
+#include "era.h"
+#include "era_repairs.h"
+#include "era_career.h"
+#include "era_field_training.h"
+#include "era_mixed.h"
+#include "era_field.h"
+#include "era_ranks.h"
 #include "text.h"
 #include "includes.h"
 
@@ -150,6 +157,8 @@ TSplitWindow::~TSplitWindow()
 
 void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
+    if (Era::unarmedSpeed())
+        inSrcRestricted = inDestRestricted = false;
     g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
     if (!g_armySplitWindow)
         MemError();
@@ -199,6 +208,7 @@ void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrc
             g_armySplitWindow->m_totalTroops
                 - g_armySplitWindow->m_sourceMustKeep);
 
+        Era::splitRanks(*this, srcIndex, *ag, destIndex, g_armySplitWindow->m_destinationTroops);
         ag->armies[destIndex] = armies[srcIndex];
         ag->numTroops[destIndex] = g_armySplitWindow->m_destinationTroops;
         if (!ag->numTroops[destIndex])
@@ -469,6 +479,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             chance = 0.6f;
             break;
         case eCreatureCrystalDragon:
+        case eCreatureDracolich:
             chance = 0.8f;
             break;
         case eCreatureAirElemental:
@@ -499,6 +510,8 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
                 return 0.0f;
             break;
         case eCreatureBlackDragon:
+        case eCreatureDiamondDragon:
+        case eCreatureDarknessDragon:
         case eCreatureMagicElemental:
             return 0.0f;
         default:
@@ -506,7 +519,8 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             break;
         }
         if (target_hero)
-            chance -= 1.0f - target_hero->GetMagicResistanceFactor();
+            chance -= 1.0f - target_hero->GetMagicResistanceFactor() + Era::resistanceSet(target_hero);
+        chance=Era::pierceResistance(casting_hero,target_hero,chance);
     }
     if (spellRec->m_karma > 0) {
         return 1.0f;
@@ -583,6 +597,7 @@ bool armyGroup::HasSomeUndead() const
 
 void armyGroup::Dismiss(i32 whichIndex)
 {
+    Era::clearRank(*this, whichIndex);
     armies[whichIndex] = eCreatureNone;
     numTroops[whichIndex] = 0;
 }
@@ -685,11 +700,13 @@ i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
     numTroops[newIndex] += newNumTroops;
+    Era::syncRanks(*this);
     return 1;
 }
 
 void armyGroup::Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex)
 {
+    Era::swapRanks(*this, srcIndex, *destGroup, destIndex);
     TCreatureType army = armies[srcIndex];
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
@@ -795,15 +812,22 @@ i32 armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (grouped > 1)
             numAlignments -= grouped - 1;
     }
-    morale += 2 - numAlignments;
-    if (HasSomeUndead())
-        morale--;
+    if (numAlignments>1)
+        numAlignments=max(1,numAlignments-Era::unityBonus(ownerHero));
+    if (Era::mixedArmy(this))
+        ++morale;
+    else {
+        morale += 2 - numAlignments;
+        if (HasSomeUndead())
+            morale--;
+    }
     if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))
         morale++;
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureBoneDragon)
-            || otherGroup->IsMember(eCreatureGhostDragon)))
-        morale--;
+    morale+=Era::influence(this,Era::MoraleAura);
+    if (otherGroup) {
+        i32 base=(otherGroup->IsMember(eCreatureBoneDragon) || otherGroup->IsMember(eCreatureGhostDragon)) ? 1 : 0;
+        morale-=max(base,Era::influence(otherGroup,Era::MoralePenalty));
+    }
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
@@ -811,8 +835,7 @@ i32 armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
             && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             morale += 2;
     }
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, morale, MORALE_LUCK_LIMIT) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 i32 armyGroup::GetArmyMorale(i32 index, const hero* ownerHero,
@@ -851,8 +874,7 @@ i32 armyGroup::GetArmyMorale(i32 index, const hero* ownerHero,
         && ownerHero->IsWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, morale, MORALE_LUCK_LIMIT) : morale;
+    return apply_limits ? Era::fortune(morale) : morale;
 }
 
 i32 armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
@@ -865,15 +887,15 @@ i32 armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     i32 luck = 0;
     if (ownerHero)
         luck += ownerHero->GetLuck(otherHero, on_cursed_ground, false);
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureDevil)
-            || otherGroup->IsMember(eCreatureArchDevil)))
-        luck--;
+    luck+=Era::influence(this,Era::LuckAura);
+    if (otherGroup) {
+        i32 base=(otherGroup->IsMember(eCreatureDevil) || otherGroup->IsMember(eCreatureArchDevil)) ? 1 : 0;
+        luck-=max(base,Era::influence(otherGroup,Era::LuckPenalty));
+    }
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 i32 armyGroup::GetArmyLuck(i32 index, const hero* ownerHero, const town* ownerTown, TSpecialTerrainType magicTerrain, bool apply_limits) const
@@ -888,8 +910,7 @@ i32 armyGroup::GetArmyLuck(i32 index, const hero* ownerHero, const town* ownerTo
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    return apply_limits
-        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
+    return apply_limits ? Era::fortune(luck) : luck;
 }
 
 i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature)
@@ -955,6 +976,7 @@ bool armyGroup::Merge(armyGroup* ag)
     i32 i;
     i32 j;
     i32 k;
+    Era::RankMerge ranks;
     armyGroup ag1;
     armyGroup ag2;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -970,6 +992,7 @@ bool armyGroup::Merge(armyGroup* ag)
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.armies[i] != ag1.armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
+                ranks.absorb(j, i);
                 ag1.numTroops[j] += ag2.numTroops[i];
                 ag2.numTroops[i] = 0;
                 ag2.armies[i] = eCreatureNone;
@@ -979,6 +1002,7 @@ bool armyGroup::Merge(armyGroup* ag)
                 while (j < ARMY_GROUP_SLOT_COUNT && ag1.numTroops[j] != 0)
                     ++j;
                 if (j < ARMY_GROUP_SLOT_COUNT) {
+                    ranks.absorb(j, i);
                     ag1.numTroops[j] = ag2.numTroops[i];
                     ag1.armies[j] = ag2.armies[i];
                     ag2.numTroops[i] = 0;
@@ -993,6 +1017,7 @@ bool armyGroup::Merge(armyGroup* ag)
                                && ag1.armies[j] != ag1.armies[k])
                             ++k;
                         if (k < ARMY_GROUP_SLOT_COUNT) {
+                            ranks.combine(j, k);
                             ag1.numTroops[j] += ag1.numTroops[k];
                             ag1.numTroops[k] = 0;
                             ag1.armies[k] = eCreatureNone;
@@ -1009,6 +1034,7 @@ bool armyGroup::Merge(armyGroup* ag)
             ++i;
         }
     }
+    ranks.commit(*this, *ag);
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         armies[i] = ag1.armies[i];
         numTroops[i] = ag1.numTroops[i];
@@ -1057,9 +1083,11 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
+                Era::addRanks(*this, source, best_army);
                 Add(source.armies[best_army], source.numTroops[best_army]);
                 source.Dismiss(best_army);
             } else {
+                Era::swapRanks(source, best_army, *this, worst_army);
                 std::swap(source.armies[best_army], armies[worst_army]);
                 std::swap(source.numTroops[best_army], numTroops[worst_army]);
             }
@@ -1124,6 +1152,8 @@ std::string armyGroup::get_morale_description(
             numAlignments -= grouped - 1;
     }
 
+    if (numAlignments>1)
+        numAlignments=max(1,numAlignments-Era::unityBonus(ownerHero));
     if (numAlignments >= 3) {
         i32 penalty;
         if (numAlignments >= 5)
@@ -1148,7 +1178,8 @@ std::string armyGroup::get_morale_description(
                                 GetArmyName(angel_type));
     }
 
-    if (other_group) {
+    Era::describeInfluence(this,Era::MoraleAura,result);
+    if (other_group && !Era::describeInfluence(other_group,Era::MoralePenalty,result)) {
         TCreatureType dragonType = eCreatureNone;
         if (other_group->IsMember(eCreatureBoneDragon))
             dragonType = eCreatureBoneDragon;
@@ -1230,7 +1261,8 @@ std::string armyGroup::get_luck_description(
         }
     }
 
-    if (enemy_group) {
+    Era::describeInfluence(this,Era::LuckAura,result);
+    if (enemy_group && !Era::describeInfluence(enemy_group,Era::LuckPenalty,result)) {
         TCreatureType devilType = eCreatureNone;
         if (enemy_group->IsMember(eCreatureDevil))
             devilType = eCreatureDevil;

@@ -185,6 +185,8 @@ void iconWidget::zBufferDraw(u16* zBuffer, i32 id) const
 //                   * shared horizontal center
 void iconWidget::Draw() const
 {
+    if (!Sprite)
+        return;
     // The English releases draw them.
     i32 drawX = parentWindow->x + x;
     i32 drawY = parentWindow->y + y;
@@ -252,6 +254,8 @@ void iconWidget::Draw() const
         sy = 0;
         sw = Sprite->GetWidth();
         sh = Sprite->GetHeight();
+        if (!Sprite->HasFrame(cs_wait, 0))
+            return;
         offX = width / 2 - (Sprite->GetCroppedX(cs_wait, 0) + Sprite->GetCroppedWidth(cs_wait, 0) / 2);
         offY = height - 275;
         if (offX < 0) {
@@ -277,7 +281,8 @@ void iconWidget::Draw() const
 
 void iconWidget::SetIconFrame(i32 newFrame)
 {
-    Frame = newFrame % Sprite->GetNumFrames(seqId);
+    i32 frames = Sprite ? Sprite->GetNumFrames(seqId) : 0;
+    Frame = frames && newFrame >= 0 ? newFrame % frames : 0;
 }
 
 void iconWidget::SetIconSequence(i32 new_sequence)

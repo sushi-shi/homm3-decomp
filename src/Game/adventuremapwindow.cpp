@@ -1,3 +1,6 @@
+#include "era_input.h"
+#include "era_repairs.h"
+
 #include <stdio.h>
 
 #include "struct.h"
@@ -257,7 +260,7 @@ public:
     {
         std::string chatString = sChat;
 
-        if (!gpGame->IsMultiplayer())
+        if (!gpGame->IsMultiplayer() && !Era::chat(chatString, false))
             CheckAdvCheatCode(chatString);
 
         if (chatString == "gosolo") {
@@ -271,8 +274,8 @@ public:
             gConfig.AutoFirstAidTent = 1;
             gConfig.AutoSpells = 1;
             gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
-            gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
-            gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+            gConfig.walkSpeed[0] = Era::soloSpeed(TSystemOptionsWindow::HERO_SPEED_JUMP);
+            gConfig.walkSpeed[1] = Era::soloSpeed(TSystemOptionsWindow::HERO_SPEED_JUMP);
         }
 
         ::SendChat(chatString.c_str(), toWho);
@@ -640,6 +643,11 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     i32 width;
     i32 height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
+    std::string info;
+    if (msg.codeY == TResourceDisplay::DAY_ID) {
+        info = Era::dateHelp(text);
+        text = info.c_str();
+    }
     get_quickview_size(text, &width, &height);
     i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
     i32 dialogY = (SCREEN_HEIGHT - height) / 2 - 10;

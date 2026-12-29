@@ -1,3 +1,5 @@
+#include "era.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -2767,7 +2769,7 @@ void TSellCreatureWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightReso
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
         *iInTradeRatio = static_cast<i32>(ratio + 0.5);
-        if (g_dealHero->heroArmy.GetNumArmies() == 1)
+        if (!Era::unarmedSpeed() && g_dealHero->heroArmy.GetNumArmies() == 1)
             *iInMaxUnitsToTrade =
                 (g_dealHero->heroArmy.numTroops[inLeftResource] - 1) / *iInTradeRatio;
         else
@@ -2781,7 +2783,7 @@ void TSellCreatureWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightReso
         } else {
             *bInLeftDenominated = 1;
             *iInTradeRatio = static_cast<i32>(1.0f / ratio + 0.5);
-            if (g_dealHero->heroArmy.GetNumArmies() == 1)
+            if (!Era::unarmedSpeed() && g_dealHero->heroArmy.GetNumArmies() == 1)
                 *iInMaxUnitsToTrade =
                     g_dealHero->heroArmy.numTroops[inLeftResource] - 1;
             else

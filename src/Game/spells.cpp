@@ -1,3 +1,20 @@
+#include "era.h"
+#include "era_festival.h"
+#include "era_challenge.h"
+#include "era_mastery.h"
+#include "era_arcana.h"
+#include "era_relics.h"
+#include "era_field_training.h"
+#include "era_engineering.h"
+#include "era_officers.h"
+#include "era_career.h"
+#include "era_modes.h"
+#include "era_field.h"
+#include "era_instinct.h"
+#include "era_henchmen.h"
+#include "era_commanders.h"
+#include "era_actions.h"
+#include "era_magic.h"
 #include "includes.h"
 #include "misc.h"
 
@@ -604,14 +621,17 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
     TSkillMastery mastery;
     if (!bIsMonsterSpell) {
+        if (!Era::spellPermitted(castingHero,spellId))
+            return;
         mastery = castingHero->get_spell_level(spellId, m_magicTerrain);
     } else {
         mastery = monster_skill;
-        if (m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
+        if (bIsMonsterSpell != eCasterScroll && m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
             mastery = eMasteryExpert;
     }
 
     i32 mana_cost = 0;
+    i32 manaArrow = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
@@ -619,11 +639,10 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             return;
         }
 
-        if (other_hero
-            && other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone
+        if (Era::canLearnInBattle() && other_hero
+            && (other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone || Era::eagleSet(other_hero))
             && !other_hero->is_in_spellbook(spellId)
-            && other_hero->SSLevel[eSecSkillEagleEye] + 1
-                >= traits->m_level) {
+            && (Era::learnLevel(other_hero)>=traits->m_level || Era::eagleSet(other_hero))) {
             if (SRandom(1, 100)
                 <= static_cast<i32>(other_hero->GetEagleEyeChance()
                                     * 100.0f))
@@ -633,9 +652,14 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         mana_cost = castingHero->GetManaCost(spellId,
                                               ArmyGroups[other_side],
                                               m_magicTerrain);
+        if (spellId == eSpellMagicBolt)
+            manaArrow = Era::manaArrow(castingHero, !gpGame->IsHuman(iPlayer[currControl]),
+                                      !IsQuickCombat());
+        if (spellId==eSpellClone && ValidHex(targetIndex) && cell[targetIndex].HasArmy())
+            Era::cloneCost(castingHero,cell[targetIndex].get_army());
         castingHero->UseSpell(mana_cost);
-        bSpellsCast[currControl] = 1;
-        if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
+        bSpellsCast[currControl] = Era::spellTurn(*this,castingHero,spellId) ? 0 : 1;
+        if (bSpellsCast[currControl] && gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_CAST_SPELL_ID,
@@ -653,6 +677,37 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         target = NULL;
     }
 
+    // The caster has spent mana and the combat spell turn at this point.
+    if (((bIsMonsterSpell==eCasterHero && traits->m_karma>0) ||
+         (bIsMonsterSpell==eCasterCreature && target && target->group==currControl)) &&
+        Era::counterSpell(other_hero))
+        return;
+
+    if (target && target->group != currControl && spellId != eSpellTeleport &&
+        spellId != eSpellSacrifice && bIsMonsterSpell != eCasterArtifact) {
+        army* interceptor = Era::intercept(target, currControl, secondaryIndex);
+        if (interceptor != target) {
+            target = interceptor;
+            targetIndex = target->gridIndex;
+        }
+    }
+
+    // Human targeting already resolves Magic Mirror during spell selection.
+    // The tactical AI chooses the target without that dialog.
+    if (Era::reMagic() && castingHero && !IsHuman[currControl] && target &&
+        secondaryIndex < 0 && target->group != currControl && spellId != eSpellDispel &&
+        spellId != eSpellTeleport && spellId != eSpellSacrifice && target->get_spell_time(eSpellBacklash) &&
+        target->get_backlash_chance() >= Random(1, 100)) {
+        TPickANumber picker(0, numArmies[currControl] - 1);
+        for (i32 pick = picker.Pick(); pick >= 0; pick = picker.Pick()) {
+            army& candidate = Armies[currControl][pick];
+            if (candidate.numTroops > 0 && candidate.armyType != eCreatureArrowTower) {
+                secondaryIndex = candidate.gridIndex;
+                break;
+            }
+        }
+    }
+
     // Duration bonuses extend lasting hero spells.
     i32 power;
     i32 castX;
@@ -660,12 +715,12 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     if (!bIsMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
-            power += castingHero->GetSpellDurationBonus();
+            power = Era::duration(castingHero,power+castingHero->GetSpellDurationBonus());
     } else {
         power = monster_power;
     }
 
-    if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
+    if (bIsMonsterSpell != eCasterCreature) {
         if (currControl == COMBAT_ATTACKER) {
             castX = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castX + COMBAT_ATTACKER_HERO_X;
@@ -722,7 +777,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         spellWorks = SpellCastWorks(spellId, currControl, target, redirected,
                                      bIsMonsterSpell);
 
+    Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId);
+    Era::Practice practice(*this,bIsMonsterSpell || !spellWorks ? NULL : castingHero,spellId,mastery);
     if (spellWorks) {
+        if (!bIsMonsterSpell)
+            Era::startCast(*this,castingHero,spellId);
         if (!IsQuickCombat())
             launch_sample(traits->m_sample);
 
@@ -731,16 +790,25 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     // possible site has been tried.
     case eSpellQuicksand: {
         static const i32 hex_count[kNumMasteries + 1] = { 4, 4, 6, 8 };
-        const i32 nhexes = hex_count[mastery];
+        const i32 nhexes = Era::castQuantity(spellId, power, mastery, hex_count[mastery]);
         sample* sample2b;
         if (!IsQuickCombat())
             sample2b = ResourceManager::GetSample(
                 "Quiksand.wav");
 
         TPickANumber picker(0, COMBAT_GRID_CELLS - 1);
-        for (i32 i = 0; i < nhexes; ++i) {
+        i32 shooters=Era::masteryOf(castingHero,eSpellQuicksand) ? numArmies[currControl] : 0;
+        for (i32 i = 0; i < nhexes+shooters; ++i) {
             i32 hex;
-            do {
+            if (i>=nhexes) {
+                const army& unit=Armies[currControl][i-nhexes];
+                if (!unit.Is(creatureShootingArmy) || unit.numTroops<1 || !ValidHex(unit.gridIndex))
+                    continue;
+                hex=GetAdjacentCellIndexNoArmy(unit.gridIndex,currControl ? COMBAT_DIRECTION_WEST : COMBAT_DIRECTION_EAST);
+                if (!ValidHex(hex) || InInvisibleColumn(hex) || cell[hex].HasArmy() ||
+                    (cell[hex].attributes&hexcell::IS_OBSTACLIZED) || cell[hex].iBodiesInHex)
+                    continue;
+            } else do {
                 hex = picker.Pick();
             } while (hex >= 0
                      && (InInvisibleColumn(hex)
@@ -834,7 +902,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     }
 
     case eSpellStoneWall: {
-        const i32 duration = 2;
+        const i32 duration = Era::castQuantity(spellId, bIsMonsterSpell ? power :
+            iSideSpellPower[currControl], mastery, 2);
         SpellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
                                                : eSpellEffectForcefield_2,
                     targetIndex, DEFAULT_FRAME_DELAY, true);
@@ -854,6 +923,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         };
         Obstacles.push_back(new_wall);
         PlaceObstacle(new_wall, Obstacles.size() - 1, targetIndex, hexcell::IS_STONEWALL | hexcell::IS_BLOCKED);
+        Era::forceField(*this,castingHero);
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         break;
     }
@@ -895,9 +965,18 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
     case eSpellMagicBolt: {
         shoot_magic_arrow(castX, castY, target);
-        damage = ComputeSpellDamage(eSpellMagicBolt, power,
-                                    mastery, castingHero, other_hero,
-                                    target, true);
+        i32 base = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
+        if (manaArrow > 0 && manaArrow > castingHero->modify_spell_damage(spellId, base, target)) {
+            castingHero->mana = 0;
+            damage = ModifySpellDamage(manaArrow, spellId, NULL, target->get_controller(), target, true);
+            if (!IsQuickCombat()) {
+                SpellEffect(eSpellEffectMagicBolt_Burst, target, 100, false);
+                SpellEffect(eSpellEffectMagicBolt_Burst, target, 100, false);
+            }
+        } else {
+            damage = ComputeSpellDamage(eSpellMagicBolt, power,
+                                        mastery, castingHero, other_hero, target, true);
+        }
         i32 deaths = target->Damage(damage);
         target->bShowPowEffect = true;
         PowEffect(traits->m_effect, 1);
@@ -916,6 +995,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         damage = ComputeSpellDamage(eSpellIceRay, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
+        if (bIsMonsterSpell==eCasterCreature && Era::selectedUnit(*this)>=0)
+            damage=Era::stackSpellDamage(*get_current_army(),eSpellIceRay,damage);
         i32 deaths = target->Damage(damage);
         SAMPLE2 iceray_sample;
         if (!IsQuickCombat()) {
@@ -993,7 +1074,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         for (i32 iGroup = 0; iGroup < NUM_SIDES; ++iGroup) {
             for (i32 iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
-                if (SpellCastWorks(eSpellDeathRipple, currControl,
+                if ((!Era::reMagic() || targetArmy->Is(creatureAlive)) &&
+                    SpellCastWorks(eSpellDeathRipple, currControl,
                                    targetArmy, false, bIsMonsterSpell)) {
                     ArmyEffected[iGroup][iIndex] = true;
                     damage = ComputeSpellDamage(
@@ -1221,7 +1303,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             for (SpellID dispelledSpell = eSpellSummonBoat;
                  dispelledSpell < kNumSpellsAndCreatureEffects;
                  dispelledSpell = SpellID(dispelledSpell + 1)) {
-                if (dispelledSpell != eSpellPoison)
+                if (dispelledSpell != eSpellPoison && !Era::keepSpell(*target,dispelledSpell,castingHero,true))
                     target->CancelIndividualSpell(dispelledSpell);
             }
             ShowSpellMessage(bIsMonsterSpell, spellId, target);
@@ -1236,7 +1318,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                         for (SpellID dispelledSpell = eSpellSummonBoat;
                              dispelledSpell < kNumSpellsAndCreatureEffects;
                              dispelledSpell = SpellID(dispelledSpell + 1)) {
-                            if (dispelledSpell != eSpellPoison)
+                            if (dispelledSpell != eSpellPoison && !Era::keepSpell(this_army,dispelledSpell,castingHero,true))
                                 this_army.CancelIndividualSpell(
                                     dispelledSpell);
                         }
@@ -1308,6 +1390,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         // instead of the one the player chose.
         Resurrect(spellId, target->gridIndex, power, mastery,
                   castingHero);
+        Era::recover(*target,castingHero,spellId);
         break;
 
     // The donor's base hit points help determine how many hit points
@@ -1326,7 +1409,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         sacrifice_army->bShowPowEffect = true;
         ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
         PowEffect(eSpellEffectSacrifice_Slay, 1);
-        Resurrect(target, hitPointsResurrected, false);
+        Resurrect(target, Era::sacrificePower(hitPointsResurrected), false);
+        Era::martyr(*this,sacrifice_army,castingHero);
         break;
     }
 
@@ -1342,11 +1426,11 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
                                  ray_files);
         }
         const i32 previous_skill = target->sMonInfo.defenseSkill;
-        target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
+        const i32 deduction=Era::spellValue(castingHero,spellId,traits->m_mastery_bonus[mastery]);
+        target->sMonInfo.defenseSkill -= deduction;
         if (castingHero) {
             target->sMonInfo.defenseSkill -= castingHero->GetHeroSpellBonus(
-                eSpellDisruptiveRay, target->sMonInfo.level,
-                traits->m_mastery_bonus[mastery]);
+                eSpellDisruptiveRay, target->sMonInfo.level,deduction);
         }
         if (target->sMonInfo.defenseSkill < 0)
             target->sMonInfo.defenseSkill = 0;
@@ -1378,6 +1462,21 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
+        if (Era::masteryOf(castingHero,eSpellTeleport)) {
+            const TObstacleInfo* shape=&LandMineInfo[0];
+            for (i32 dir=0; dir<6; ++dir) {
+                i32 hex=GetAdjacentCellIndexNoArmy(targetIndex,ECombatDirection(dir));
+                if (!ValidHex(hex) || InInvisibleColumn(hex) || cell[hex].HasArmy() ||
+                    (cell[hex].attributes&hexcell::IS_OBSTACLIZED) || cell[hex].iBodiesInHex)
+                    continue;
+                TObstacle trap={ResourceManager::GetSprite(shape->FileName),shape,
+                    static_cast<u8>(hex),static_cast<i8>(currControl),
+                    OnNativeTerrain[1-currControl],Era::masteryOf(castingHero,eSpellTeleport),
+                    0,eSpellEffectDispelLandMine};
+                Obstacles.push_back(trap);
+                PlaceObstacle(trap,Obstacles.size()-1,hex,hexcell::IS_LANDMINE);
+            }
+        }
         DrawFrame(false);
         gpWindowManager->FizzleForwardX(
             0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, USE_DEFAULT_FADE_TIME);
@@ -1489,7 +1588,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         }
     }
 
-    if (!bIsMonsterSpell || bIsMonsterSpell == eCasterArtifact) {
+    if (bIsMonsterSpell != eCasterCreature) {
         i32 nframes = cmbtHero[currControl]->GetNumFrames(chs_cast);
         for (i32 frame = sCmbtHero[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].castFrame;
@@ -3247,8 +3346,23 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, SpellID spel
             if (!target->spellInfluence[eSpellHypnotize]
                 && SpellCastWorks(spell, casting_side, target, false,
                                   creature_spell)) {
-                target->SetSpellInfluence(spell, power, level, casting_hero);
-                ArmyEffected[side][i] = true;
+                if (side!=casting_side && akSpellTraits[spell].m_karma<0 && target->get_spell_time(eSpellBacklash) &&
+                    Era::masteryOf(Heroes[side],eSpellBacklash) && target->get_backlash_chance()>=SRandom(1,100) &&
+                    numArmies[casting_side]>0) {
+                    TPickANumber pick(0,numArmies[casting_side]-1);
+                    for (i32 j=pick.Pick(); j>=0; j=pick.Pick()) {
+                        army* reflected=&Armies[casting_side][j];
+                        if (reflected->numTroops>0 && !reflected->Is(creatureSiegeWeapon) &&
+                            SpellCastWorks(spell,side,reflected,true,creature_spell)) {
+                            reflected->SetSpellInfluence(spell,power,level,Heroes[side]);
+                            ArmyEffected[casting_side][j]=true;
+                            break;
+                        }
+                    }
+                } else {
+                    target->SetSpellInfluence(spell, power, level, casting_hero);
+                    ArmyEffected[side][i] = true;
+                }
             }
         }
     }
@@ -3435,6 +3549,7 @@ found:
             creatureClone, 0);
     army* mirror = cell[hex].get_army();
     mirror->sMonInfo.attributes |= creatureSummoned;
+    Era::callElemental(mirror,Heroes[currControl],eSpellClone);
     mirror->iRoundsLeftBeforeVanish = iSideSpellPower[currControl]
         + Heroes[currControl]->GetSpellDurationBonus();
     source->iMirrorDestIndex = mirror->index;
@@ -3467,6 +3582,10 @@ found:
 void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                                     i32 iSpellPower, i32 level)
 {
+    TCreatureType school = iMonType;
+    i32 type = iMonType;
+    i32 count = Era::elemental(Heroes[currControl], spell, iSpellPower, level, type);
+    iMonType = TCreatureType(type);
     army test_army;
     test_army.InitClean();
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
@@ -3489,12 +3608,13 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
         if (summonHex != INVALID_HEX_INDEX)
             break;
     }
-    SummonedElemental[currControl] = iMonType;
+    if (summonHex == INVALID_HEX_INDEX || count <= 0)
+        return;
+    SummonedElemental[currControl] = school;
     if (should_lower_door(&test_army, summonHex)) {
         DrawFrame();
         LowerDoor();
     }
-    i32 count = akSpellTraits[spell].m_mastery_bonus[level] * iSpellPower;
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
             format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
@@ -3503,7 +3623,8 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    AddArmy(currControl, iMonType, count, summonHex, creatureSummoned, 1);
+    army* elemental=AddArmy(currControl, iMonType, count, summonHex, creatureSummoned, 1);
+    Era::callElemental(elemental,Heroes[currControl],spell);
 }
 
 // Never called.
@@ -3705,9 +3826,12 @@ void combatManager::Resurrect(SpellID spell, i32 target_hex,
         return;
     i32 hitPointsResurrected =
         akSpellTraits[spell].m_power_factor * power
-        + akSpellTraits[spell].m_mastery_bonus[mastery];
-    hitPointsResurrected += casting_hero->GetHeroSpellBonus(
-        spell, targetArmy->sMonInfo.level, hitPointsResurrected);
+        + Era::spellValue(casting_hero,spell,akSpellTraits[spell].m_mastery_bonus[mastery]);
+    if (casting_hero)
+        hitPointsResurrected += casting_hero->GetHeroSpellBonus(
+            spell, targetArmy->sMonInfo.level, hitPointsResurrected);
+    hitPointsResurrected = Era::officerQuantity(spell,hitPointsResurrected);
+    hitPointsResurrected = Era::relicSpell(casting_hero,spell,hitPointsResurrected);
     bool temporary =
         spell == eSpellResurrection && mastery < eMasteryAdvanced;
     Resurrect(targetArmy, hitPointsResurrected, temporary);
@@ -3735,7 +3859,8 @@ i32 combatManager::ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
                                       bool print_result) const
 {
     i32 damage = akSpellTraits[id].m_power_factor * power
-        + akSpellTraits[id].m_mastery_bonus[spell_level];
+        + Era::spellValue(casting_hero,id,akSpellTraits[id].m_mastery_bonus[spell_level]);
+    damage = Era::officerQuantity(id,damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, print_result);
     return damage;
@@ -3758,6 +3883,25 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
             damage, static_cast<SpellID>(iSpellType),
                                      targetArmy->armyType);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
+        if (Era::Cast::active(iSpellType)) {
+            bool critical;
+            damage = Era::magicDamage(Era::Cast::source(), targetArmy->get_controller(), iSpellType,
+                                      base_damage, damage, &critical);
+            if (critical && !IsQuickCombat())
+                const_cast<combatManager*>(this)->SpellEffect(
+                    eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
+        }
+        damage = Era::exposure(targetArmy->armyType,iSpellType,damage);
+        damage = Era::guardMagic(targetArmy,damage);
+        damage = Era::machineProtection(targetArmy,damage,print_result);
+        damage = Era::henchDamage(*this,damage);
+        if (Era::Cast::active(iSpellType))
+            damage=Era::impact(targetArmy,Era::Cast::source(),iSpellType,damage);
+        else if (print_result && (iSpellType==eSpellLandMine || iSpellType==eSpellFireWall))
+            damage=Era::impact(targetArmy,castingHero,iSpellType,damage);
+        Era::Practice::strike(targetArmy,iSpellType,damage);
+        if (print_result && Era::Cast::active(iSpellType))
+            Era::festivalDamage(*targetArmy,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;
@@ -4001,6 +4145,8 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
         }
         return 0.0f;
     }
+    if (spellId==eSpellMuckAndMire && Era::ignoresSlow(target_army->armyType))
+        return 0.0f;
     if (target_army->get_spell_time(eSpellAntiMagic)
         && spell_traits.m_level < target_army->antiMagicSpellLevel
         && !(spell_traits.m_flags & SPELL_FLAG_CREATURE_EFFECT))
@@ -4062,7 +4208,7 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
         i32 value;
         if (creature_spell == eCasterCreature) {
             const army* caster = get_current_army();
-            if (caster->armyType == eCreatureArchangel)
+            if (caster->armyType == eCreatureArchangel || caster->armyType == eCreatureSupremeArchangel)
                 value = caster->numTroops * ARCHANGEL_RESURRECTION_HP;
             else
                 value = caster->numTroops * PIT_LORD_RESURRECTION_HP;
@@ -4111,6 +4257,14 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
+    if (target_army && !redirected && target_army->group != casting_side &&
+        (Era::guardWard(target_army,spellId) || Era::commanderResist(target_army) || Era::veteranResists(*target_army) || Era::machineWard(target_army) ||
+         Era::firstRoundWard(target_army) || Era::antiMagic(target_army)))
+        return false;
+    if (target_army && !redirected &&
+        (giNextAction == COMBAT_ACTION_CAST_SPELL || giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&
+        Era::avoidSpell(target_army, target_army->gridIndex != giNextActionGridIndex))
+        return false;
     return SRandom(1, 100)
         <= static_cast<i32>(SpellCastWorkChance(
                spellId, casting_side, target_army, redirected, true,

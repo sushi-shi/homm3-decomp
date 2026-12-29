@@ -1,3 +1,5 @@
+#include "era.h"
+#include "era_creatures.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -252,8 +254,11 @@ void type_AI_player::calculate_demand()
         }
     }
 
-    std::vector<type_creature_value> creatures(kNumCreatureTypes);
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    // Replacement dwellings use the full creature table. Keep the original
+    // sort range (and tie order) until a town actually stocks a WoG unit.
+    i32 count = kNumCreatureTypes;
+    std::vector<type_creature_value> creatures(kNumCreatureAndSiegeWeaponTypes);
+    for (creature.type = TCreatureType(0); creature.type < kNumCreatureAndSiegeWeaponTypes;
          creature.type = TCreatureType(creature.type + 1)) {
         creatures[creature.type].type = creature.type;
         creatures[creature.type].amount = 0;
@@ -268,20 +273,23 @@ void type_AI_player::calculate_demand()
             }
             if (creature.amount > 0) {
                 creature.type = gDwellingType[currentTown->townType][dwelling];
+                if (!Era::unitAvailable(creature.type))
+                    continue;
+                count = max(count, i32(creature.type) + 1);
                 creatures[creature.type].amount += creature.amount;
             }
         }
     }
 
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    for (creature.type = TCreatureType(0); creature.type < count;
          creature.type = TCreatureType(creature.type + 1))
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    originalSort(creatures.begin(), creatures.end(),
+    originalSort(creatures.begin(), creatures.begin() + count,
                  std::greater<type_creature_value>());
     for (i32 valuableCreature = 0;
-         valuableCreature < 3 && valuableCreature < creatures.size();
+         valuableCreature < 3 && valuableCreature < count;
          valuableCreature++) {
         creature = creatures[valuableCreature];
         for (i = 0; i < NUM_RESOURCES; i++)
@@ -750,9 +758,11 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = eCreaturePikeman; creature < kNumCreatureTypes;
+    for (creature = eCreaturePikeman; creature < kNumCreatureAndSiegeWeaponTypes;
          creature = TCreatureType(creature + 1)) {
-        prohibited[creature] = false;
+        prohibited[creature] = !Era::unitAvailable(creature);
+        if (prohibited[creature])
+            continue;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {
             if (resources[i] > 0 && income[i] <= 0)
@@ -1415,7 +1425,7 @@ static i32 MaxBuyableCreatures(
 
 void type_AI_player::purchase_buildings()
 {
-    bool prohibited_creatures[kNumCreatureTypes];
+    bool prohibited_creatures[kNumCreatureAndSiegeWeaponTypes];
     fill_prohibited_array(&gpGame->player[team], prohibited_creatures);
     while (purchase_building(prohibited_creatures)) {
     }
@@ -1597,14 +1607,8 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: neutral creatures have alignment -1, which the bitset
-        // refuses with an exception. When a computer hero with the Angelic
-        // Alliance weighs up a neutral stack, the game crashes.
-#if HOMM3_FIX_BUGS
-        if (alignment != eTownNeutral && alliedAlignments[alignment]) {
-#else
-        if (alliedAlignments[alignment]) {
-#endif
+        // Neutral troops have no town bit and keep their own alignment.
+        if (u32(alignment) < alliedAlignments.size() && alliedAlignments[alignment]) {
             i32 firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
@@ -3677,7 +3681,7 @@ bool type_AI_player::hire_heroes()
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (player->numHeroes >= Era::maxHeroes())
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
@@ -3946,7 +3950,7 @@ extern const i32 g_aiArtifactEffectDefinitions[] = {
     -100
 };
 
-std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
+std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifactTypes];
 
 // Replace each listed artifact's effects in table order.
 static void initialize_artifact_effects()
@@ -4662,9 +4666,9 @@ i32 AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equ
 
     i32 combination = akArtifactTraits[artifact.type].m_comboType;
     if (combination != NO_ARTIFACT_COMBINATION) {
-        const std::bitset<kNumArtifacts>& components =
+        const std::bitset<kNumArtifactTypes>& components =
             g_combinationArtifacts[combination].m_components;
-        for (i32 component = 0; component < kNumArtifacts; ++component) {
+        for (i32 component = 0; component < kNumArtifactTypes; ++component) {
             if (!components[component])
                 continue;
             const std::vector<type_artifact_effect*>& componentEffects =
@@ -5002,7 +5006,7 @@ void AI_initialize()
 
 void AI_shut_down()
 {
-    for (i32 i = 0; i < kNumArtifacts; ++i) {
+    for (i32 i = 0; i < kNumArtifactTypes; ++i) {
         for (u32 j = 0; j < const_artifact_effects[i].size(); ++j)
             delete const_artifact_effects[i][j];
         const_artifact_effects[i].clear();

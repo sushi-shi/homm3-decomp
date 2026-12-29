@@ -149,7 +149,17 @@ enum TArtifact {
     eArtifactDiplomatsSuit = 141,
     eArtifactMiredInNeutrality = 142,
     eArtifactIronfistOfTheOgre = 143,
-    kNumArtifacts = 144
+    // The scenario and save masks end here. Equipment may also use
+    // WoG archive rows. 144 and 145 are icon frames for highlighted slots.
+    kNumArtifacts = 144,
+    eArtifactAxeOfSmashing = 146,
+    eArtifactWarlordsBanner = 156,
+    eArtifactCrimsonShieldOfRetribution = 157,
+    eArtifactBarbarianLordsAxeOfFerocity = 158,
+    eArtifactDragonheart = 159,
+    eArtifactGateKey = 160,
+    eArtifactBlankShield = 163,
+    kNumArtifactTypes = 171
 };
 
 // Earlier map formats stop before the first artifact added in each expansion.
