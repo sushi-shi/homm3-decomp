@@ -2208,8 +2208,6 @@ event("CounterSpell",dict(caster=Range(0,1), hero=Text(64), victim=Text(64),
       dict(cancel=bool, resume=bool, log=Text(300)))
 event("SkillClash",dict(leader=fieldMastery,mana=amount,hero=Text(16),rival=Text(16)),
       dict(sealed=amount,notice=Text(300),skill=Range(-1,27)))
-openingBonus = record("OpeningBonus", attack=stat, defense=stat, spell=battleSpell)
-event("LuckyRanks",dict(leader=fieldMastery,unit=Array(creatureId,7)),dict(bonus=Array(openingBonus,7)))
 event("FieldRescue",dict(leader=fieldMastery,health=Array(stock,7),
       losses=Array(damage,7),hero=Text(16)),dict(slot=Range(-1,6),count=amount,notice=Text(300)))
 wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),

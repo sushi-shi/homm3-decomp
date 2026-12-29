@@ -327,51 +327,6 @@ void clearResumedTurn()
     s_resumed=NULL;
 }
 
-// The first round.
-void battleSkills(combatManager& b)
-{
-    if (!handles(onLuckyRanks))
-        return;
-    for (int side=0; side<2; ++side) {
-        hero* h=b.Heroes[side];
-        if (!h || !b.ArmyGroups[side])
-            continue;
-        LuckyRanks e={{0}};
-        fieldMastery(*h,e.leader);
-        // Deployment can compact the map slots, kill an initial stack
-        // or add a temporary copy. Draw only from surviving originals.
-        army* eligible[7] = {0};
-        int i;
-        for (i=0; i<7; ++i)
-            e.unit[i]=-1;
-        for (i=0; i<b.numArmies[side]; ++i) {
-            army& a=b.Armies[side][i];
-            if (a.numTroops<=0 || !Rules::permanent(a) || !unitAvailable(a.armyType) ||
-                a.get_controlling_side()!=side || eligible[a.origPos])
-                continue;
-            eligible[a.origPos]=&a;
-            e.unit[a.origPos]=a.armyType;
-        }
-        LuckyRanksResult r={{{0}}};
-        if (!emit(e,r))
-            continue;
-        for (i=0; i<7; ++i) {
-            if (!eligible[i])
-                continue;
-            army& a=*eligible[i];
-            const OpeningBonus& bonus=r.bonus[i];
-            a.sMonInfo.attackSkill=min(INT_MAX-bonus.attack,a.sMonInfo.attackSkill)+bonus.attack;
-            a.sMonInfo.defenseSkill=min(INT_MAX-bonus.defense,a.sMonInfo.defenseSkill)+bonus.defense;
-            const BattleSpell& effect=bonus.spell;
-            const SpellID id=SpellID(effect.spell);
-            if (effect.power && effect.power<=255 && id>=eSpellShield && id<=eSpellCounterstroke &&
-                akSpellTraits[id].m_karma>0 && (akSpellTraits[id].m_flags&SPELL_FLAG_DURATION) &&
-                b.SpellCastWorkChance(id,side,&a,false,true,combatManager::eCasterCreature)>0.0f)
-                a.SetSpellInfluence(id,effect.power,TSkillMastery(effect.rank),h);
-        }
-    }
-}
-
 // Recruitment rolls use current map values, including species improvements.
 void describeStrays(WanderingPool& units)
 {

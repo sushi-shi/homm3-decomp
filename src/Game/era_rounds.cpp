@@ -185,8 +185,6 @@ void battleRound(combatManager& battle)
     battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
     defendPass(battle,turns.round);
-    if (first)
-        battleSkills(battle);
     machineRound(battle);
     if (first)
         rivalsRound(battle);

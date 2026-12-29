@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local W = require("../api/world")
 
 local save, recall = 9, 10
 
@@ -51,31 +52,33 @@ local function orders(e: E.BannerOrders, r: E.BannerOrdersResult)
     end
 end
 
-local fortuneSpell = 51
-
-local function fortune(e: E.LuckyRanks, r: E.LuckyRanksResult)
-    local luck = e.leader.skills[C.skill.luck]
-    if luck < 1 then return end
-    local slots: {number} = {}
-    for i = 0, #e.unit - 1 do
-        if e.unit[i] >= 0 then table.insert(slots, i) end
-    end
-    local count = #slots
-    if count == 0 then return end
-    local draws = G.measure("limit", count, {rank = luck, high = count})
-    local chance = G.measure("chance", 0, {rank = luck})
-    for _ = 1, draws do
-        local pick = 1 + G.roll(0, count - 1)
-        local slot = slots[pick]
-        slots[pick] = slots[count]
-        count -= 1
-        if N.succeeds(chance) then
-            local bonus = r.bonus[slot]
-            bonus.attack = 2
-            bonus.defense = 2
-            bonus.spell.spell = fortuneSpell
-            bonus.spell.power = 100
-            bonus.spell.rank = 0
+-- Draw only from the surviving stacks that came with the army.
+local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
+    local battle = e.battle
+    if battle.round ~= 1 then return end
+    for side = 0, 1 do
+        local hero = battle:hero(side)
+        local luck = if hero then hero:skill(C.skill.luck) else 0
+        if luck < 1 then continue end
+        local troops: {W.Stack} = {}
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.alive and stack.slot >= 0 and stack.control == side then table.insert(troops, stack) end
+        end
+        table.sort(troops, function(a: W.Stack, b: W.Stack) return a.slot < b.slot end)
+        local count = #troops
+        if count == 0 then continue end
+        local draws = G.measure("limit", count, {rank = luck, high = count})
+        local chance = G.measure("chance", 0, {rank = luck})
+        for _ = 1, draws do
+            local pick = 1 + G.roll(0, count - 1)
+            local stack = troops[pick]
+            troops[pick] = troops[count]
+            count -= 1
+            if N.succeeds(chance) then
+                stack.attack += 2
+                stack.defense += 2
+                if stack:accepts(C.spell.fortune, side) then stack:affect(C.spell.fortune, 100, 0, hero) end
+            end
         end
     end
 end
