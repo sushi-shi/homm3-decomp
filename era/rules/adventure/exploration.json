@@ -73,7 +73,7 @@
     "messages": {
       "exchange": "Trade these unbannered troops?\n\n{offered}\n\nReceive {reward}."
     },
-    "events": {"AdventureUse": "dwelling_visits.barter"}
+    "events": {"Visiting": "neutral_exchange.barter"}
   },
   "scholars": {
     "description": "Scholars charge for training and reveal their subject when visited. Some obelisks become scholars, leaving enough puzzle visits to find the Grail.",
