@@ -32,12 +32,12 @@
 
 namespace Era {
 
-static bool specialist(const hero& h, SpecialistResult& result, int tier=-1, int hp=0)
+static bool specialist(const hero& h, SpecialistResult& result)
 {
     if (!handles(onSpecialist) || unsigned(h.id)>=kNumHeroes)
         return false;
     const THeroSpecificAbility& skill = akHeroSpecificAbilities[h.id];
-    Specialist e = {skill.m_type,skill.m_subject,h.Level,tier,hp};
+    Specialist e = {skill.m_type,skill.m_subject,h.Level};
     if (e.ability==eHeroAbilitySpell && unsigned(e.subject)<kNumSpells) {
         const TSpellTraits& spell = akSpellTraits[e.subject];
         e.spellLevel = spell.m_level;
@@ -47,16 +47,6 @@ static bool specialist(const hero& h, SpecialistResult& result, int tier=-1, int
     memset(&result,0,sizeof(result));
     result.spell = result.opening = -1;
     return emit(e,result);
-}
-
-void troopSpecialist(const hero& h, TCreatureTypeTraits& t)
-{
-    SpecialistResult bonus;
-    if (specialist(h,bonus,t.level,t.hitPoints)) {
-        t.hitPoints += bonus.hp;
-        t.damageLowBound += bonus.damage;
-        t.damageHighBound += bonus.damage;
-    }
 }
 
 int commandAbility(const hero& h)

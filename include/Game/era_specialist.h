@@ -6,7 +6,6 @@ class combatManager;
 struct TCreatureTypeTraits;
 
 namespace Era {
-void troopSpecialist(const hero& h, TCreatureTypeTraits& t);
 int commandAbility(const hero& h);
 void startSpecialties(combatManager& battle);
 void endSpecialties();

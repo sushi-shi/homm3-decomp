@@ -4,6 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Careers = require("./careers")
+local Kind = require("./hero_armies").specialty
 local A = require("./career_basics")
 local S, U, I = C.skill, C.creature, C.item
 
@@ -450,20 +451,26 @@ local function specialist(level: number, tier: number, attack: number, defense: 
     }
 end
 
-local function specialty(e: E.CreatureSpecialty, r: E.CreatureSpecialtyResult)
-    if e.machine or G.enabled("creature_specialists") then return end
-    r.replace = true
-    -- Upgrades inherit the specialty's original tier and combat skills.
-    if e.subject == U.firebird then
-        r.health = math.clamp(2 * e.level - 52, 0, 10000000)
+local function specialty(e: E.TroopStats, r: E.TroopStatsResult)
+    local hero, creature = assert(e.hero), assert(e.creature)
+    if not e.specialty or hero.specialty ~= Kind.troops or creature:is(C.trait.machine) or G.enabled("creature_specialists") then
         return
     end
-    local training = specialist(e.level, e.subjectTier, e.subjectAttack, e.subjectDefense)
-    r.attack = training.attack
-    r.defense = training.defense
-    r.damage = math.min(1000, training.damage)
-    r.health = math.min(10000000, A.percent(e.health, training.health))
-    r.speed = 1
+    r.replaced = true
+    -- Upgrades inherit the specialty's original tier and combat skills.
+    if hero.specialtySubject == U.firebird then
+        r.health += math.clamp(2 * hero.level - 52, 0, 10000000)
+        return
+    end
+    local original = assert(W.game:creature(hero.specialtySubject))
+    local training = specialist(hero.level, original.tier - 1, original.attack, original.defense)
+    local damage = math.min(1000, training.damage)
+    r.attack += training.attack
+    r.defense += training.defense
+    r.low += damage
+    r.high += damage
+    r.health += math.min(10000000, A.percent(r.health, training.health))
+    r.speed += 1
 end
 
 return table.freeze({

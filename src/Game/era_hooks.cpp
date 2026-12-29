@@ -12,12 +12,12 @@
 #include "era.h"
 #include "era_creature_bank.h"
 #include "era_creatures.h"
+#include "creaturetype.h"
 #include "era_hooks.h"
 #include "era_map_names.h"
 #include "era_occasion.h"
 #include "era_world_api.h"
 #include "era_world_impl.h"
-#include "era_creatures.h"
 #include "bridge.h"
 
 #include <string.h>
@@ -620,5 +620,30 @@ int spellMovement(const hero& who, int spell, int points)
 }
 
 int spellDamage(const hero& who, int spell, int damage) { return max(0, spellNumber(SpellNumberDamage, who, spell, damage)); }
+
+int diplomacy(const hero& who)
+{
+    return min(int(eMasteryExpert), max(0, heroNumber(HeroNumberDiplomacy, who, who.SSLevel[eSecSkillDiplomacy])));
+}
+
+int renown(const hero& who, int strength) { return heroNumber(HeroNumberRenown, who, strength); }
+
+bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTraits& stats)
+{
+    if (!handles(onTroopStats) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || !unitAvailable(creature))
+        return false;
+    TroopStats e = { who.id, creature, specialty };
+    TroopStatsResult r = { stats.attackSkill, stats.defenseSkill, stats.speed, stats.hitPoints,
+                           stats.damageLowBound, stats.damageHighBound };
+    if (!emit(e, r))
+        return false;
+    stats.attackSkill = max(0, r.attack);
+    stats.defenseSkill = max(0, r.defense);
+    stats.speed = max(0, r.speed);
+    stats.hitPoints = max(1, r.health);
+    stats.damageLowBound = max(0, r.low);
+    stats.damageHighBound = max(stats.damageLowBound, i32(r.high));
+    return r.replaced != 0;
+}
 
 }

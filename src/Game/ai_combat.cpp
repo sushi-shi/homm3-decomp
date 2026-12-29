@@ -1,4 +1,4 @@
-#include "era_gear.h"
+#include "era_hooks.h"
 #include "era_relics.h"
 #include "era.h"
 #include "era_rematch.h"
@@ -1326,7 +1326,7 @@ i32 AI_value_of_combat(const hero* attacking_hero, TCreatureType type, i32 size,
 
 i32 AI_approximate_strength(const hero* current_hero)
 {
-    return Era::renown(current_hero, AI_approximate_strength(current_hero, current_hero->heroArmy));
+    return Era::renown(*current_hero, AI_approximate_strength(current_hero, current_hero->heroArmy));
 }
 
 i32 AI_approximate_strength(const hero* current_hero, const armyGroup& current_army)

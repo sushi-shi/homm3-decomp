@@ -18,9 +18,6 @@ void resetGear();
 int gearLesson(int item);
 bool temporaryEquipment();
 int gearBonus(int item,int skill);
-void gearPower(const hero* who,int unit,TCreatureTypeTraits& stats);
-int negotiate(const hero* who);
-i32 renown(const hero* who,i32 strength);
 bool gearLessons();
 // Battle-only equipment must not teach skills. Loot is a lasting transfer.
 class BattleGear {

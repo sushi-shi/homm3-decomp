@@ -404,7 +404,7 @@
       "Configuring": "career_skills.pictures",
       "HeroTemplate": "career_roster.template",
       "Champion": "career_roster.champion",
-      "CreatureSpecialty": "career_roster.specialty",
+      "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
       "Creature": "career_skills.machines",
       "Artifact": "career_gear.artifact",
       "BattleRelic": "career_gear.study",

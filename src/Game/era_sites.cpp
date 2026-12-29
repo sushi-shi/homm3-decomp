@@ -28,6 +28,7 @@
 #include "resourcemanager.h"
 #include "modpicture.h"
 #include "era_sites.h"
+#include "era_hooks.h"
 #include "era_site_battle.h"
 #include "era_rule_sites.h"
 #include "era_visits.h"
@@ -623,7 +624,7 @@ JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_poin
     bargainMonster(who, &view);
     r.disposition = view.monster_info.disposition;
     r.neverFlee = view.monster_info.never_flee != 0;
-    r.diplomacy = who ? negotiate(who) : 0;
+    r.diplomacy = who ? diplomacy(*who) : 0;
     if (plugins() && who && unsigned(who->playerOwner) < kNumPlayers &&
         gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && gpGame->IsHuman(who->playerOwner))
         r.diplomacy = min(r.diplomacy + 1, int(eMasteryExpert));

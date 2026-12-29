@@ -5941,11 +5941,14 @@ i32 hero::GetHeroSpellBonus(SpellID spell_id, i32 target_level, i32 value) const
 void hero::applyCreatureStatBonuses(TCreatureType creatureType,
                            TCreatureTypeTraits* traits) const
 {
-    Era::gearPower(this,creatureType,*traits);
+    const THeroSpecificAbility& ability = akHeroSpecificAbilities[id];
+    const bool specialist = ability.m_type == eHeroAbilityDragons
+        ? (akCreatureTypeTraits[creatureType].attributes & creatureDragon) != 0
+        : (ability.m_type == eHeroAbilityCreature || ability.m_type == eHeroAbilityCreatureUniversal)
+            && Era::specialCreature(ability.m_creature, creatureType);
+    const bool replaced = Era::troopStats(*this, creatureType, specialist, *traits);
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
     traits->defenseSkill += GetPrimarySkill(ePriSkillDefense);
-
-    const THeroSpecificAbility& ability = akHeroSpecificAbilities[id];
 
     if (IsWieldingArtifact(eArtifactVialOfDragonBlood)
         && (traits->attributes & creatureDragon)) {
@@ -5956,12 +5959,9 @@ void hero::applyCreatureStatBonuses(TCreatureType creatureType,
     switch (ability.m_type) {
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal: {
-        TCreatureType specialty = ability.m_creature;
-        if (Era::specialCreature(specialty, creatureType)) {
-            Era::troopSpecialist(*this,*traits);
+        if (specialist) {
             // The scripts change only the bonuses that grow with the level (0x4E6515).
-            if (ability.m_type == eHeroAbilityCreature
-                && Era::specialty(Level, specialty, creatureType, *traits))
+            if (ability.m_type == eHeroAbilityCreature && replaced)
                 break;
             if (ability.m_type == eHeroAbilityCreature) {
                 // A tier-3 specialist gets another 5 percent every three

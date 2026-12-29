@@ -183,55 +183,6 @@ void enableGear(int id)
         store(GearDisabled,id,0);
 }
 
-void gearPower(const hero* who,int unit,TCreatureTypeTraits& stats)
-{
-    if (!handles(onGearPower) || !unitAvailable(unit))
-        return;
-    GearPower e = {{0}};
-    wear(e.worn,who);
-    e.unit = unit;
-    e.level = stats.level;
-    e.living = (stats.attributes & creatureAlive) != 0;
-    e.undead = (stats.attributes & creatureUndead) != 0;
-    GearPowerResult r = {0,1};
-    if (emit(e,r)) {
-        stats.attackSkill += r.attack;
-        stats.defenseSkill += r.defense;
-        stats.speed += r.speed;
-        stats.hitPoints += r.health;
-    }
-}
-
-static GearPowerResult diplomacy(const hero* who)
-{
-    GearPowerResult r = {who->SSLevel[eSecSkillDiplomacy],1};
-    if (handles(onGearPower)) {
-        GearPower e = {{0}};
-        wear(e.worn,who);
-        e.unit = -1;
-        e.diplomacy = r.diplomacy;
-        GearPowerResult changed = r;
-        if (emit(e,changed))
-            return changed;
-    }
-    return r;
-}
-
-int negotiate(const hero* who)
-{
-    return diplomacy(who).diplomacy;
-}
-
-// What the thieves' guild and wandering monsters think of a hero's army.
-i32 renown(const hero* who,i32 strength)
-{
-    int times = who ? diplomacy(who).strength : 1;
-    if (times == 1)
-        return strength;
-    const __int64 product = __int64(strength) * times;
-    return strength < 0 || product > INT_MAX ? INT_MAX : i32(product);
-}
-
 // Before the target's resistance. Only for the spell a hero casts in place of a turn's action, not for
 // what artifacts, creatures and scripts cast.
 

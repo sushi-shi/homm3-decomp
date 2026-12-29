@@ -3245,7 +3245,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     }
 
     heroStrength = AI_approximate_strength(current_hero);
-    diplomacy = Era::negotiate(current_hero);
+    diplomacy = Era::diplomacy(*current_hero);
     armyGroup band;
     monsterStrength = Era::bandRoster(*cell, point, band) ? max(1, Era::bandValue(band, false)) :
                       iNumTroops * akCreatureTypeTraits[iMonType].AI_value;

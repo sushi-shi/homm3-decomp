@@ -55,28 +55,35 @@ local function undeadBonus(): number
     return G.measure("power", 0, { high = 1000 })
 end
 
-local function power(e: E.GearPower, r: E.GearPowerResult)
-    if e.unit < 0 then
-        local points = 0
-        for _, id in ipairs(diplomacy) do
-            if e.worn[id] > 0 then points += 1 end
-        end
-        r.diplomacy = math.min(3, r.diplomacy + points)
-        if points == 3 then r.strength = 3 end
-    elseif e.undead then
-        if e.worn[a.pendantOfDeath] > 0 then
+local function regalia(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    local points = 0
+    for _, id in ipairs(diplomacy) do
+        if hero:equipped(id) > 0 then points += 1 end
+    end
+    if e.what == "diplomacy" then
+        r.value = math.min(3, r.value + points)
+    elseif points == 3 then
+        -- An army beyond counting stays beyond counting.
+        r.value = if r.value < 0 then 2147483647 else math.min(2147483647, 3 * r.value)
+    end
+end
+
+local function power(e: E.TroopStats, r: E.TroopStatsResult)
+    local hero, creature = assert(e.hero), assert(e.creature)
+    if creature:is(C.trait.undead) then
+        if hero:equipped(a.pendantOfDeath) > 0 then
             local bonus = undeadBonus()
-            r.attack = math.min(1000, r.attack + bonus)
-            r.defense = math.min(1000, r.defense + bonus)
-            r.speed = math.min(1000, r.speed + 1)
+            r.attack += bonus
+            r.defense += bonus
+            r.speed += 1
         end
-    elseif e.living then
-        if e.worn[a.pendantOfLife] > 0 then
-            local bonus = G.measure("health", 0, { rank = e.level + 1, high = 1000000 })
-            r.health = math.min(1000000, r.health + bonus)
+    elseif creature.living then
+        if hero:equipped(a.pendantOfLife) > 0 then
+            r.health += G.measure("health", 0, { rank = creature.tier, high = 1000000 })
         end
-    elseif e.worn[a.sphereOfPermanence] > 0 then
-        r.health = math.min(1000000, r.health + 10)
+    elseif hero:equipped(a.sphereOfPermanence) > 0 then
+        r.health += 10
     end
 end
 
@@ -167,6 +174,6 @@ local function promote(e: E.Turn, r: E.TurnResult)
 end
 
 return table.freeze({
-    rarity = rarity, power = power, aura = aura, magic = magic,
+    rarity = rarity, regalia = regalia, power = power, aura = aura, magic = magic,
     describe = describe, skeletons = skeletons, promote = promote,
 })

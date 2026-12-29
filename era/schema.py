@@ -249,10 +249,6 @@ event("Description", dict(kind=Choice("creature artifact skill specialty spell s
                           id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
                           rankName=Text(48)),
       dict(text=Text(2048), afterQuests=bool), preview=True)
-event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool,
-           tier=integer, attack=integer, defense=integer, health=integer,
-           subject=creatureId, subjectTier=integer, subjectAttack=integer, subjectDefense=integer),
-      dict(replace=bool, attack=stat, defense=stat, speed=stat, health=Range(-100,10000000), damage=stat))
 # Inventory positions are absolute. Empty slots have item -1 and only scrolls have a spell.
 itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
 # Parallel arrays avoid allocating 83 nested tables for every turn listener.
@@ -762,6 +758,14 @@ event("BuildingUsed", dict(town=Ref("Town", always=True), hero=Ref("Hero"), buil
 # The player asks for all recruits at once: a click on the fort in the town
 # screen or, with Ctrl, on the town in the list.
 event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
+# The game works out what a hero makes of the troops, for a battle or a
+# window. The result starts with the creature's own numbers. The hero's
+# skills come on top. "specialty" means that the hero's specialty covers this
+# creature. A rule that sets "replaced" drops the game's bonus for a
+# specialty that grows with the level.
+event("TroopStats", dict(hero=Ref("Hero"), creature=Ref("Creature"), specialty=bool),
+      dict(attack=integer, defense=integer, speed=integer, health=integer, low=integer, high=integer, replaced=bool),
+      preview=True)
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover, not a conquest.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
@@ -1213,9 +1217,11 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   sacrifice     the hit points that the spell Sacrifice brings back
 #   mastery       the rank, 0 to 3, with which the hero casts from a school of
 #                 magic. "id" is the skill
-heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage "
-                    "vortexMana movement sailing maxMana nightMana tents sacrifice "
-                    "marchSpeed resistance spellDiscount ransom mastery")
+#   diplomacy     the rank that monsters respect
+#   renown        the strength that others see in the hero's army
+heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
+                    "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
+                    "sacrifice mastery diplomacy renown")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1513,7 +1519,7 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
                     contracts=bool, journal=caveJournal, mine=integer, victim=integer, thief=integer, loot=integer,
                     mineResource=Range(-1,6), thiefOwner=Range(-1,7), lootSlot=Range(-1,18),
                     victimName=Text(32), thiefName=Text(32),
-                    worn=Array(Range(-1,170),19), enhanced=bool,
+                    worn=Array(Range(-1,170),19),
                     seed=integer, query=Text(84), found=bool, targetX=integer, targetY=integer, targetZ=integer,
                     targetInstance=integer, targetSubtype=integer, targetCovered=bool,
                     match=integer, search=caveSearch, heroName=Text(32),
@@ -1708,9 +1714,6 @@ event("BattleRelic", dict(moment=Choice("towers morale summon answer strike stud
                           level=Range(-32768,32767), ballistics=mastery, terrain=integer, magic=integer,
                           relics=Array(bool,3), unit=creatureId, dragon=bool, undead=bool, shooting=bool),
       dict(shots=Range(-1,5), cheerful=bool, unit=creatureId, health=stock, retaliate=bool, extraStrike=bool, study=bool))
-event("GearPower", dict(worn=wornItems, diplomacy=mastery, unit=creatureId,
-                        level=integer, living=bool, undead=bool),
-      dict(diplomacy=mastery, strength=Range(1,10), attack=stat, defense=stat, health=amount, speed=stat))
 event("GearAuras", dict(worn=wornItems), dict(friendly=Array(Range(-1,80),12),
       hostile=Array(Range(-1,80),12), duration=Range(0,100), mastery=mastery))
 
@@ -1845,9 +1848,9 @@ event("Settlement",dict(site=integer),
            squares=Array(Choice("keep free stump"),6)))
 
 
-event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
-                         hp=integer, spellLevel=integer, damage=bool, anyHex=bool),
-      dict(damage=stat, hp=amount, commander=Range(0,32767), mana=stat, drain=stat,
+event("Specialist", dict(ability=integer, subject=integer, level=integer,
+                         spellLevel=integer, damage=bool, anyHex=bool),
+      dict(commander=Range(0,32767), mana=stat, drain=stat,
            flyingTiers=Range(0,10), opening=Range(-1,69), hostile=bool, spell=Range(-1,69),
            openingPower=Range(0,1000), openingRank=mastery))
 # hostile, casterSpell and atOnce: the spell's karma and its flags 0x800 and 0x4000.

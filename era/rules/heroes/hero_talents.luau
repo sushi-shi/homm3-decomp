@@ -29,13 +29,16 @@ local function attackPoints(level: number): number
     return G.measure("power", 0, {level = level, high = level})
 end
 
-local function growth(e: E.CreatureSpecialty, r: E.CreatureSpecialtyResult)
-    -- Exactly one point per level. Defense gets what Attack leaves.
-    local points = math.max(0, e.level)
-    r.replace = true
-    r.attack = attackPoints(points)
-    r.defense = points - r.attack
-    r.speed = if e.machine then 0 else 1
+-- Exactly one point per level. Defense gets what Attack leaves.
+local function growth(e: E.TroopStats, r: E.TroopStatsResult)
+    local hero, creature = assert(e.hero), assert(e.creature)
+    if not e.specialty or hero.specialty ~= specialty.troops then return end
+    local points = math.max(0, hero.level)
+    local attack = attackPoints(points)
+    r.replaced = true
+    r.attack += attack
+    r.defense += points - attack
+    if not creature:is(C.trait.machine) then r.speed += 1 end
 end
 
 local function troops(e: E.Description, r: E.DescriptionResult)
@@ -84,6 +87,18 @@ local function commandersActive(): boolean
 end
 
 local shoot, stare, fly = 2 ^ 4, 2 ^ 12, 2 ^ 14
+-- Without another rule for them the troops of a specialty gain damage by
+-- their level and health by the hero's.
+local function hardened(e: E.TroopStats, r: E.TroopStatsResult)
+    local hero = assert(e.hero)
+    if not e.specialty or hero.specialty ~= specialty.troops or troopRules() then return end
+    if hero.specialtySubject == unit.ballista or not gainsHealth(hero.specialtySubject) then return end
+    local damage = damageBoost(assert(e.creature).tier - 1)
+    r.health += extraHealth(r.health, math.max(1, hero.level))
+    r.low += damage
+    r.high += damage
+end
+
 type Bonus = {kind: "commander", mask: number}
     | {kind: "opening", spell: number, hostile: boolean}
     | {kind: "mana", amount: number}
@@ -122,11 +137,6 @@ local function talent(e: E.Specialist, r: E.SpecialistResult)
     local level = math.max(1, e.level)
     if e.ability == specialty.spell then
         r.spell = signature(e)
-    elseif e.ability == specialty.troops and e.subject ~= unit.ballista then
-        if not troopRules() and gainsHealth(e.subject) and e.tier >= 0 then
-            r.damage = damageBoost(e.tier)
-            r.hp = extraHealth(e.hp, level)
-        end
     else
         local bonus = benefit(e.ability, e.subject, level)
         if not bonus then return end
@@ -220,6 +230,6 @@ local function describe(e: E.HeroSheet, r: E.HeroSheetResult)
 end
 
 return table.freeze({
-    elementals = elementals, growth = growth, troops = troops,
+    elementals = elementals, growth = growth, hardened = hardened, troops = troops,
     talent = talent, frequency = frequency, describe = describe,
 })

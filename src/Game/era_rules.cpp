@@ -555,39 +555,6 @@ void tentHealing(const hero* owner, int count, int& low, int& high)
     }
 }
 
-// The stack can be an upgrade of the specialty's subject. Expose both
-// sets of base stats so the rule can choose how to scale the bonus.
-bool specialty(int level, int subject, int type, TCreatureTypeTraits& t)
-{
-    if (unsigned(type) >= kNumCreatureAndSiegeWeaponTypes)
-        return false;
-    CreatureSpecialty e = { level, type, (t.attributes & creatureSiegeWeapon) != 0 };
-    const TCreatureTypeTraits& original = akCreatureTypeTraits[type];
-    e.tier = original.level;
-    e.attack = original.attackSkill;
-    e.defense = original.defenseSkill;
-    e.health = t.hitPoints;
-    e.subject = -1;
-    if (unsigned(subject) < kNumCreatureAndSiegeWeaponTypes) {
-        const TCreatureTypeTraits& base = akCreatureTypeTraits[subject];
-        e.subject = subject;
-        e.subjectTier = base.level;
-        e.subjectAttack = base.attackSkill;
-        e.subjectDefense = base.defenseSkill;
-    }
-    CreatureSpecialtyResult r = {0};
-    if (!emit(e, r) || !r.replace)
-        return false;
-    t.attackSkill += r.attack;
-    t.defenseSkill += r.defense;
-    t.speed += r.speed;
-    t.damageLowBound += r.damage;
-    t.damageHighBound += r.damage;
-    if (r.health)
-        t.hitPoints=r.health>0 && t.hitPoints>INT_MAX-r.health ? INT_MAX : max(1,int(t.hitPoints)+r.health);
-    return true;
-}
-
 float necromancy(const hero& who, float base)
 {
     const int percent = int(100 * base + 0.5f);

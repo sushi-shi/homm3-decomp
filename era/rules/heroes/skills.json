@@ -21,7 +21,7 @@
     },
     "events": {
       "Champion": "hero_talents.elementals",
-      "CreatureSpecialty": "hero_talents.growth",
+      "TroopStats": {"rule": "hero_talents.growth", "priority": 100},
       "Description": "hero_talents.troops"
     },
     "attributes": ["power"],
@@ -160,6 +160,7 @@
     "events": {
       "Champion": "hero_talents.elementals",
       "Specialist": "hero_talents.talent",
+      "TroopStats": {"rule": "hero_talents.hardened", "priority": 200},
       "AutomaticSpell": "hero_talents.frequency",
       "HeroSheet": "hero_talents.describe"
     },

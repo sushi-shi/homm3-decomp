@@ -10,6 +10,7 @@ class town;
 class NewmapCell;
 struct message;
 struct type_point;
+struct TCreatureTypeTraits;
 
 namespace Era {
 // The general hook points of the rules, see era/DESIGN.md. Each one tells
@@ -131,6 +132,11 @@ int spellDamage(const hero& who, int spell, int damage);
 int spellMovement(const hero& who, int spell, int points);
 // A click on a building that stands. True if a rule has answered.
 bool buildingUsed(const town& site, int building);
+int diplomacy(const hero& who);
+int renown(const hero& who, int strength);
+// The troops of a hero, before the hero's own skills. True if a rule takes
+// the place of the specialty that grows with the level.
+bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTraits& stats);
 }
 
 #endif

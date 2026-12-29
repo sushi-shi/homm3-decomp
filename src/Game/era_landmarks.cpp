@@ -1459,7 +1459,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     bool answered = false;
     int questionRow = -1;
     unsigned answerColumn = 1;
-    e.enhanced = handles(onGearPower);
     e.site = site < FirstService ? site : 0;
     e.attach = site < FirstService ? SiteAttachNone : s_places[site].attach;
     e.x = point.x;
