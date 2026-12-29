@@ -287,9 +287,8 @@ bool gateLocked(const NewmapCell& cell)
 static bool validGateOffer(const TownCommand& e,const TownCommandResult& r)
 {
     const GateOffer& offer=r.gate;
-    const CommanderOffer empty={0};
     if (r.action!=TownResponseSecure || !offer.text[0] || constructionRequested(r) ||
-        r.resumeDemolition || r.view.count || r.view.box.kind || memcmp(&r.offer,&empty,sizeof(empty)) ||
+        r.resumeDemolition || r.view.count || r.view.box.kind ||
         r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
         return false;
     for (int i=0; i<=NUM_RESOURCES; ++i)

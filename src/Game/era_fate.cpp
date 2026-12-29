@@ -14,7 +14,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_wog_text.h"
-#include "era_commanders.h"
+#include "era_hooks.h"
 #include "era_fate.h"
 #include "era_visits.h"
 #include "era_options.h"
@@ -253,7 +253,7 @@ void apply(hero* who, int kind, int value)
         break;
     case GainsExperience:
         who->experience += value;
-        commanderEarns(who, value);
+        gained(*who, value);
         who->CheckLevel();
         break;
     case Slowed:

@@ -527,15 +527,17 @@ Set `r.handled` to take the place of what the game does there. The
 this way, at a map object through `Visiting`, and to the computer when a
 turn begins or ends.
 
-Three hooks tell what happens to heroes. `ExperienceEarned` runs when a
+Four hooks tell what happens to heroes. `ExperienceEarned` runs when a
 hero is given experience, with `battle` set if it comes from a battle the
-hero takes part in. `LevelGained` runs when a hero
+hero takes part in. `Learned` runs later, when the game looks whether the
+hero has reached another level, with all that came since the last look in
+`gained`. `LevelGained` runs when a hero
 reaches a level, before the primary skill and the skills to choose from.
 Its `note` is one more line in the level window. `HeroesMeet` runs when
 two heroes of a team meet, before they trade spells and troops, and
 `HeroesMet` when they are done. A hero can
 level up in a defense during another player's turn, so ask the hero's
-owner: `owner:message`, `owner:ask` and `owner:choose` answer whenever a
+owner: `owner:message`, `owner:ask`, `owner:choose` and `owner:window` answer whenever a
 person plays that color at this computer. `ui` only speaks during the own
 turn.
 
@@ -559,7 +561,7 @@ state. Keep each layout in one module, in declaration order.
 | `State.slots()` on `state` | Eight fields at this entrance, shared by visitors |
 | `State.slots()` on `personal` | Eight fields for the hero across copies of this site. Pass a counter as `perEntrance` to keep that field local |
 | `State.memo()` on `memo` | Four fields for a visit that resumes after a choice or battle |
-| `State.record()` | Sixteen fields per feature and actor. `AdventureEnter` has `memory` for the hero, `player` for the owner and `companion` for the current commander |
+| `State.record()` | Sixteen fields per feature and actor. `AdventureEnter` has `memory` for the hero and `player` for the owner |
 
 [Adventure Cave](rules/adventure/cave_journal.luau) shares a single layout
 between its passages and rogue encounters. [Fishing Well](rules/adventure/well_catches.luau)
@@ -631,12 +633,14 @@ end
   rank. The lesson callback grants a primary skill on qualifying levels.
   Secondary skills still end at Expert. A scenario that offers more
   skill ranks can set the engine rule `skillRanks` to four or five.
-* [Field Mentor](examples/field_mentor/heroes/mentor.luau) implements
-  `commanders` and uses WoG media. Pass a total XP curve and a lesson
-  function to [Commander.train](rules/api/commander.luau). The mod saves
-  the last accepted drill in `CommanderProgress`. `CommanderStats` gives
-  the Mentor extra Speed after alternating drills. That record survives
-  revival and ends when the commander is replaced.
+* [Field Mentor](examples/field_mentor/heroes/mentor.luau) gives every
+  hero a companion and takes the role `commanders`, so WoG's own stay at
+  home. `Learned` brings the experience of the hero, and the companion
+  keeps it in fields of `State.career`, which go along to the next map of
+  a campaign. `BattleSetup` summons it with the numbers of its level.
+* WoG's Commanders are such a companion as well. A rule that needs one
+  requires [commanders.luau](rules/heroes/commanders.luau): `Commanders.of(hero)`
+  is the record, `Commanders.save` keeps a changed one.
 
 Each example directory is a complete content root. Use
 `--source era/examples/lantern_guild --enable lantern_guild` with the
@@ -709,11 +713,9 @@ local offer = T.deed_chests.chooseScroll({spell = name, mana = mana, gold = gold
 ```
 
 The installed game can supply a translation through a resource table.
-[WoG](../include/Game/era_wog_text.h) and
-[Commander](../include/Game/era_commander_window.h) readers own those
-file formats. A Commander rule reports training progress, such as the
-wins still needed to shoot over walls. Only the reader knows where the
-corresponding translation is stored.
+`W.game:cell("znpc00.txt", 175, 1)` reads a cell of a text table that the
+game or a mod brings, and `W.game:wording("wnd.level_up_dlg.skip_hint")` a
+text of the chosen language. Both give nothing without the file.
 
 ## The ten plan functions
 

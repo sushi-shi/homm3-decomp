@@ -7,7 +7,7 @@ local W = require("../api/world")
 local U, trait = C.creature, C.trait
 local Guard = require("./guard_helpers")
 local Combat = require("../heroes/commander_combat")
-local Traits = require("../heroes/commander_traits")
+local Traits = require("../heroes/commanders")
 
 local function training(e: E.GuardTraining, r: E.GuardTrainingResult)
     r.neutral = not e.townOwned and not e.owned

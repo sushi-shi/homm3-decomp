@@ -4,16 +4,21 @@
     "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers"],
     "exclusive": "commanders",
     "events": {
-      "CommanderRules": "commander_training.rules",
-      "TownCommand": "commander_training.recruit",
-      "CommanderProgress": "commander_training.promote",
-      "CommanderStats": "commander_sheet.stats",
+      "Configuring": "commander_sheet.repaint",
+      "MapRead": "commander_training.found",
+      "Ready": "commander_training.restored",
+      "MapPrepared": {"rule": "commander_training.gifts", "priority": -500},
+      "Learned": "commander_training.learned",
+      "Visiting": ["commander_training.arrive", "commander_visits.stone"],
+      "Visited": "commander_training.dress",
+      "BuildingUsed": {"rule": "commander_training.tavern", "when": {"building": 5}},
+      "ScreenOpened": {"rule": "commander_sheet.button", "when": {"screen": "hero"}},
+      "Clicked": {"rule": "commander_sheet.click", "when": {"screen": "hero", "item": "button"}},
+      "CommanderRules": "commander_combat.rules",
+      "CommanderStats": "commander_numbers.stats",
       "CommanderAction": "commander_combat.action",
-      "ScreenControls": "commander_sheet.button",
-      "ScreenCommand": "commander_sheet.open",
       "BattleDeploy": "companion_battles.deploy",
-      "BattleResult": "companion_battles.settle",
-      "AdventureUse": "commander_visits.stone"
+      "BattleResult": "companion_battles.settle"
     },
     "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
@@ -96,21 +101,13 @@
   "officers": {
     "media": "wog",
     "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
-    "bindings": [
-      {
-        "rule": "progression.officer",
-        "owner": "companion",
-        "state": ["junior", "eligible", "seer", "warden"],
-        "at": [
-          {"on": "round", "companion": true, "allow": {"act": ["bolt"]}},
-          {"on": "physical", "side": "defender", "companion": true, "allow": {"scale": true}},
-          {"on": "meleeOrder", "companion": true, "allow": {"advance": ["credit"]}},
-          {"on": "shootOrder", "companion": true, "allow": {"advance": ["credit"]}},
-          {"on": "gain", "track": "credit", "allow": {"save": true}},
-          {"on": "training", "choices": {"seer": "Become a Seer", "warden": "Become a Warden"}, "allow": {"save": true}}
-        ]
-      }
-    ]
+    "events": {
+      "TroopsLost": "commander_veterans.strike",
+      "RoundStarted": "commander_veterans.vision",
+      "Damaging": {"rule": "commander_veterans.protection", "when": {"magic": false}},
+      "HeroServices": "commander_veterans.offer",
+      "ServiceChosen": "commander_veterans.promote"
+    }
   },
   "commander_gear": {
     "description": "Heroes may wear Commander gear. Each type grants a random primary bonus and, when available, a distinct secondary skill rank. The rank lasts while worn. Expert mastery stays.",
@@ -153,7 +150,7 @@
       "revived": "Your Commander returns to service."
     },
     "media": "wog",
-    "events": {"AdventureUse": "commander_visits.sanctuary"},
+    "events": {"Visited": "commander_visits.sanctuary"},
     "attributes": ["cost"],
     "bindings": [
       {"name": "offering", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "cost"}]}
@@ -168,7 +165,7 @@
       "learn": "Let your Commander learn {lesson}?"
     },
     "media": "wog",
-    "events": {"AdventureQuery": "commander_visits.hint", "AdventureUse": "commander_visits.teach"}
+    "events": {"Looking": {"rule": "commander_visits.hint", "when": {"label": false}}, "Visited": "commander_visits.teach"}
   },
   "henchmen": {
     "description": "Click the crest on a hero's sheet to choose one creature from the army. Your Henchman fights alongside you, grows with time and experience and can be revived in town.",

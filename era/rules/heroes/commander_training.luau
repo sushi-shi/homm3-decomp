@@ -1,133 +1,25 @@
 --!strict
+-- How a hero comes by a Commander and what the Commander learns. It starts
+-- with the hero or is hired in a town, earns the experience of the hero and
+-- chooses a skill at every level.
 local C = require("../api/catalog")
-local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Traits = require("./commander_traits")
+local W = require("../api/world")
+local Commanders = require("./commanders")
+local Service = require("./commander_service")
+local Sheet = require("./commander_sheet")
+local game, ui = W.game, W.ui
 
+type Commander = Commanders.Commander
 local maxValue = 2147483647
 local gold = C.resource.gold
-local monsterPicture = 21
 
-local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
-    r.enabled = true
-    r.enhanced = G.enabled("enhanced_commanders")
-    r.guards = true
-    r.resurrect = r.enhanced
-    r.maxLevel = Traits.maxLevel
-    r.maxRank = Traits.maxRank
-    -- Older saves can store a faction's free spell as an explicit choice.
-    -- Purchased spells survive a change of faction.
-    if e.changing and e.selection ~= 0 and G.enabled("advanced_classes") then
-        r.forgetSpell = not e.purchased
-    end
-    r.choose = G.enabled("commander_class")
-    r.starts = not G.enabled("hire_commanders") and not r.choose
-    r.limit = if G.enabled("six_commander_skills")
-        then G.measure("limit", 4, { of = "six_commander_skills", low = 4, high = 6 })
-        else 4
-    if e.starting and r.starts then
-        r.startingFaction = e.faction
-        if r.enhanced then r.initialAbilities = Traits.innate(r.startingFaction) end
-    end
-    if r.choose then
-        local text = T.commander_class
-        r.title = text.title()
-        r.automatic = text.automatic()
-        r.cancel = text.cancel()
-    end
-end
-
--- Map scripts can reduce the initial award. Reverse its bonus as well.
+-- A lesson of a Paladin counts half again. The same goes for a loss.
 local function paladinTraining(earned: number): number
     local bonus = G.measure("reward", math.abs(earned))
     return if earned < 0 then earned - bonus else earned + bonus
-end
-
-local function recruit(e: E.TownCommand, r: E.TownCommandResult)
-    if e.origin ~= "commander" or (e.step ~= "start" and e.step ~= "input") then return end
-    local n = e.npc
-    if n.status == "alive" then return end
-
-    local offer = r.offer
-    local prompt = offer.prompt
-    r.action = "offer"
-    prompt.kind = "notice"
-    prompt.count = 1
-    local hiring = n.status == "absent"
-    local guild = math.min(n.level // 10, 3)
-    if not hiring and n.mage < guild then
-        prompt.text = n.guild[guild - 1]
-        prompt.pictures[0].kind = monsterPicture
-        prompt.pictures[0].number = C.creature.paladinA + n.faction
-        return
-    end
-
-    local text = T.commanders
-    local cost = if hiring then 1000 else G.measure("cost", 0, { level = n.level + 1 })
-    prompt.pictures[0].kind = gold
-    prompt.pictures[0].number = cost
-    if e.wallet.resources[gold] < cost then
-        prompt.text = if hiring then text.needHireGold({ gold = cost }) else text.needRevivalGold({ gold = cost })
-        return
-    end
-
-    prompt.kind = "question"
-    r.payment.change[gold] = -cost
-    if not hiring then
-        offer.operation = "revive"
-        prompt.text = if cost > 0 then text.revive({ gold = cost }) else text.freeRevival()
-        local icon = prompt.pictures[if cost > 0 then 1 else 0]
-        icon.kind = monsterPicture
-        icon.number = C.creature.paladinA + n.faction
-        prompt.count = if cost > 0 then 2 else 1
-        return
-    end
-
-    -- The class menu returns to the same offer. Use the accepted class for
-    -- both the starting talent and any experience granted by the map.
-    prompt.text = text.hire({ gold = cost })
-    offer.operation = "hire"
-    offer.faction = if n.choice >= 0 and n.choice < 9 then n.choice
-        elseif n.enhanced and not n.select then e.city.faction else n.faction
-    offer.abilities = bit32.bor(n.bonus, if n.enhanced then Traits.innate(offer.faction) else 0)
-    if bit32.btest(n.mapRules, 128) then
-        offer.experience = if offer.faction == Traits.class.paladin
-            then math.clamp(paladinTraining(5000), 0, maxValue) else 5000
-    end
-end
-
-local function award(e: E.CommanderProgress, r: E.CommanderProgressResult): number
-    local c = e.npc
-    local classes = G.enabled("advanced_classes")
-    local gain = e.earned
-    if c.faction == Traits.class.paladin and (e.initial or not classes) then
-        gain = paladinTraining(gain)
-    end
-    if c.spoils and c.faction == Traits.class.brute then
-        r.consume = true
-        if not classes then r.gold = math.max(0, gain // 2) end
-    end
-    return gain
-end
-
--- Fill empty slots in backpack order. A copy already selected for another
--- slot counts as worn when the next backpack entry is considered.
-local function equip(e: E.CommanderProgress, r: E.CommanderProgressResult)
-    local taken: {[number]: boolean} = {}
-    local nextSlot = 0
-    for i = 0, #e.pack - 1 do
-        local item = e.pack[i]
-        if item < C.item.axeOfSmashing or item > C.item.slavasRingOfPower
-            or taken[item] or Traits.wearing(e.npc, item) then continue end
-        while nextSlot < #e.npc.equipment and e.npc.equipment[nextSlot] >= 0 do nextSlot += 1 end
-        if nextSlot == #e.npc.equipment then break end
-        r.action = "equip"
-        r.equip[nextSlot] = i
-        taken[item] = true
-        nextSlot += 1
-    end
 end
 
 -- Automatic basic skill choices by hero class, in Attack, Defense,
@@ -144,62 +36,251 @@ local weights: {{number}} = {
     {15, 10, 20, 30, 5, 20}, {30, 20, 20, 15, 5, 10},
 }
 
-local function lesson(e: E.CommanderProgress): number | {number}
-    local c = e.npc
-    local known = Traits.trained(c.skills, 1)
-    local advanced = Traits.trained(c.skills, 2)
-    local weight = weights[e.archetype + 1] or weights[2 * c.faction + 1]
+-- Up to six lessons for the next level: basic skills 0 to 5 and talents from
+-- 6 on. A pair at the fourth rank opens one talent. "first" is the first of
+-- those, which the computer prefers.
+local function lessons(c: Commander): ({number}, number)
+    local known, advanced = Commanders.trained(c.skills, 1), Commanders.trained(c.skills, 2)
     local choices: {number} = {}
-    local total = 0
-    for i = 0, #c.skills - 1 do
+    for i = 0, 5 do
         local rank = c.skills[i]
-        if rank >= e.maxRank then continue end
-        local allowed = if rank == 0 then known < e.limit
+        if rank >= Commanders.maxRank then continue end
+        local allowed = if rank == 0 then known < Commanders.limit()
             elseif rank < 4 then known > rank else rank == 4 and advanced >= 4
-        if allowed then
-            table.insert(choices, i)
-            total += weight[i + 1]
-        end
+        if allowed then table.insert(choices, i) end
     end
-
-    -- A pair at fourth rank unlocks one talent. The AI prefers the first
-    -- unlocked talent even if six skills already fill the player's menu.
-    local first = -1
-    local id = 0
+    local first, id = -1, 0
     for a = 0, 4 do
         for b = a + 1, 5 do
-            if c.skills[a] >= 4 and c.skills[b] >= 4 and not Traits.has(c.abilities, id) then
-                if first < 0 then first = Commander.unlock(id) end
-                if #choices < 6 then table.insert(choices, Commander.unlock(id)) end
+            if c.skills[a] >= 4 and c.skills[b] >= 4 and not Commanders.has(c.abilities, id) then
+                if first < 0 then first = 6 + id end
+                if #choices < 6 then table.insert(choices, 6 + id) end
             end
             id += 1
         end
     end
+    return choices, first
+end
 
-    if e.human then return choices end
+local function automatic(hero: W.Hero, choices: {number}, first: number): number
     if first >= 0 then return first end
-    if total > 0 then
-        local roll = G.roll(1, total)
-        for _, choice in ipairs(choices) do
-            roll -= weight[choice + 1]
-            if roll <= 0 then return choice end
-        end
+    local weight, total = weights[hero.profession + 1], 0
+    for _, choice in ipairs(choices) do total += weight[choice + 1] end
+    if total == 0 then return -1 end
+    local roll = G.roll(1, total)
+    for _, choice in ipairs(choices) do
+        roll -= weight[choice + 1]
+        if roll <= 0 then return choice end
     end
     return -1
 end
 
-local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
-    if e.npc.status ~= "alive" then return end
-    if e.phase == "equip" then
-        equip(e, r)
-        return
-    end
-    if e.initial and e.earned == 0 then return end
-    local gain = if e.phase == "award" then award(e, r) else nil
-    Commander.train(e, r, Traits.nextLevel, lesson, gain)
-    if r.action == "promote" then
-        r.resistance = r.learn == Traits.stat.magic and e.npc.resistanceRank < e.maxRank
+local function learn(c: Commander, lesson: number)
+    if lesson >= 6 then
+        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - 6))
+    elseif lesson >= 0 then
+        c.skills[lesson] += 1
+        if lesson == Commanders.stat.magic and c.resistanceRank < Commanders.maxRank then c.resistanceRank += 1 end
     end
 end
 
-return table.freeze({ rules = rules, recruit = recruit, promote = promote })
+-- Whether the experience reaches so many levels further.
+local function due(c: Commander, levels: number): boolean
+    local level = c.level + levels
+    if level > Commanders.maxLevel then return false end
+    local threshold = Commanders.nextLevel(level - 1)
+    return threshold > 0 and c.experience >= threshold
+end
+
+-- A person sees the Commander with the next level and picks. One who sends the
+-- Commander away keeps that level for the next owner of the record.
+local function train(hero: W.Hero, c: Commander, asking: boolean)
+    local many = false
+    while due(c, 1) do
+        local choices, first = lessons(c)
+        local pick = -1
+        if asking then
+            many = many or due(c, 4)
+            c.level += 1
+            local answer = Sheet.promotion(hero, c, choices, many)
+            c.level -= 1
+            if answer.dismissed then
+                c.level += 1
+                Service.dismiss(hero, c)
+                return
+            end
+            asking = not answer.skip
+            pick = if asking then answer.choice else automatic(hero, choices, first)
+        else
+            pick = automatic(hero, choices, first)
+        end
+        c.level += 1
+        learn(c, pick)
+        Commanders.save(hero, c)
+    end
+end
+
+-- The first of all experience has its bonus in every class system.
+local function credit(hero: W.Hero, c: Commander, amount: number, initial: boolean): number
+    local classes = G.enabled("advanced_classes")
+    if c.faction == Commanders.class.paladin and (initial or not classes) then amount = paladinTraining(amount) end
+    c.experience = math.clamp(c.experience + amount, 0, maxValue)
+    if not c.spoils or c.faction ~= Commanders.class.brute then return 0 end
+    c.spoils = false
+    return if classes then 0 else math.max(0, amount // 2)
+end
+
+local function learned(e: E.Learned, _: E.LearnedResult)
+    local hero = assert(e.hero)
+    if e.gained == 0 and Commanders.kept:get(hero) == 0 then return end
+    local c = Commanders.alive(hero)
+    if not c then return end
+    local owner = hero.owner
+    if e.gained ~= 0 or c.spoils then
+        local pay = credit(hero, c, e.gained, false)
+        Commanders.save(hero, c)
+        if owner and pay > 0 then
+            pay = math.min(pay, maxValue - owner:resource(gold))
+            if owner:give(gold, pay) then ui:found(game:cell("znpc00.txt", 175, 1) or "", gold, pay) end
+        end
+    end
+    train(hero, c, not e.setup and owner ~= nil and owner.present)
+end
+
+-- Every hero has a record from the start, also those who wait for a tavern.
+local function found(_e: E.MapRead, _: E.MapReadResult)
+    if not Commanders.starts() then return end
+    for _, hero in ipairs(game.heroes) do
+        if Commanders.kept:get(hero) ~= 0 then continue end
+        local c = Commanders.fresh(hero)
+        if hero.experience ~= 0 then credit(hero, c, hero.experience, true) end
+        Commanders.save(hero, c)
+        train(hero, c, false)
+    end
+end
+
+local function restored(e: E.Ready, _: E.ReadyResult)
+    if not e.loading or not Commanders.starts() then return end
+    for _, hero in ipairs(game.heroes) do
+        if Commanders.kept:get(hero) == 0 then Commanders.save(hero, Commanders.fresh(hero)) end
+    end
+end
+
+-- The specialties of the heroes teach their Commanders once the map is ready.
+local function gifts(_e: E.MapPrepared, _: E.MapPreparedResult)
+    for _, hero in ipairs(game.heroes) do
+        local gift = Commanders.gifts(hero)
+        local c = if gift ~= 0 then Commanders.of(hero) else nil
+        if c then
+            c.abilities = bit32.bor(c.abilities, gift)
+            Commanders.save(hero, c)
+        end
+    end
+end
+
+local function chooseClass(): number?
+    local text = T.commander_class
+    local rows: {string} = {}
+    for faction = 0, 8 do
+        table.insert(rows, assert(game:creature(C.creature.paladinA + faction)).name)
+    end
+    table.insert(rows, text.automatic())
+    table.insert(rows, text.cancel())
+    local row = ui:radio(text.title(), rows, 1)
+    return if row and row <= 10 then row - 1 else nil
+end
+
+-- A town of the hero's side hires a Commander or revives the fallen one. True
+-- when it had something to offer, whatever the player answered.
+local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
+    local owner, c = hero.owner, Commanders.read(hero)
+    if not Commanders.enabled() or not owner or c.status == "alive" or town.owner ~= owner then return false end
+    local text = T.commanders
+    local hiring = c.status == "absent"
+    if hiring then c = Commanders.none(hero.profession // 2) end
+    local portrait = {C.picture.creature, C.creature.paladinA + c.faction}
+    if not hiring then
+        local guild = math.min(c.level // 10, 3)
+        local built = 0
+        while built < 5 and town:has(C.building.mageGuild1 + built) do built += 1 end
+        if built < guild then
+            if asking then ui:message(game:cell("znpc00.txt", 182 + guild, 1) or "", portrait) end
+            return true
+        end
+    end
+
+    local cost = if hiring then 1000 else G.measure("cost", 0, {level = c.level + 1})
+    if owner:resource(gold) < cost then
+        if asking then
+            ui:message(if hiring then text.needHireGold({gold = cost}) else text.needRevivalGold({gold = cost}),
+                {gold, cost})
+        end
+        return true
+    end
+    if not hiring then
+        if asking then
+            local pictures = if cost > 0 then {gold, cost, portrait[1], portrait[2]} else portrait
+            if not ui:ask(if cost > 0 then text.revive({gold = cost}) else text.freeRevival(), pictures) then return true end
+        end
+        if cost > 0 and not owner:take(gold, cost) then return true end
+        c.status = "alive"
+        Commanders.save(hero, c)
+        return true
+    end
+
+    if asking and not ui:ask(text.hire({gold = cost}), {gold, cost}) then return true end
+    if asking and Commanders.chosen() then
+        local class = chooseClass()
+        if not class then return true end
+        if class < 9 then c.faction = class end
+    elseif Commanders.enhanced() and not Commanders.chosen() then
+        c.faction = town.faction
+    end
+    if not owner:take(gold, cost) then return true end
+    c.status = "alive"
+    c.abilities = bit32.bor(Commanders.gifts(hero), if Commanders.enhanced() then Commanders.innate(c.faction) else 0)
+    if game.headStart then
+        c.experience = if c.faction == Commanders.class.paladin then math.clamp(paladinTraining(5000), 0, maxValue) else 5000
+    end
+    Service.forget(hero)
+    Commanders.save(hero, c)
+    return true
+end
+
+local function arrive(e: E.Visiting, _: E.VisitingResult)
+    local hero, object = assert(e.hero), assert(e.object)
+    local town = object.town
+    if town then offer(hero, town, e.human) end
+end
+
+-- A click on the tavern with Shift asks again for the hero in the town.
+local function tavern(e: E.BuildingUsed, r: E.BuildingUsedResult)
+    local town = assert(e.town)
+    local hero = town.visitor or town.garrison
+    if hero and ui:pressed(C.key.leftShift) and offer(hero, town, true) then r.handled = true end
+end
+
+-- The Commanders of the computer put on what their heroes carry, in the order
+-- of the pack and never a second piece of a kind.
+local function dress(e: E.Visited, _: E.VisitedResult)
+    local hero = assert(e.hero)
+    if e.human or not hero.owner or #hero.pack == 0 then return end
+    local c = Commanders.alive(hero)
+    if not c then return end
+    local changed, place = false, 0
+    for _, piece in ipairs(hero.pack) do
+        local item = piece.artifact
+        if not Commanders.wearable(item) or Commanders.wearing(c, item) then continue end
+        while place < 6 and c.equipment[place] >= 0 do place += 1 end
+        if place == 6 then break end
+        if piece:remove() then
+            c.equipment[place], c.battles[place] = item, 0
+            changed = true
+        end
+    end
+    if changed then Commanders.save(hero, c) end
+end
+
+return table.freeze({
+    learned = learned, found = found, restored = restored, gifts = gifts, arrive = arrive, tavern = tavern, dress = dress,
+})

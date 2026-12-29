@@ -4,6 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Careers = require("./careers")
+local Commanders = require("./commanders")
 local Kind = require("./hero_armies").specialty
 local A = require("./career_basics")
 local S, U, I = C.skill, C.creature, C.item
@@ -417,9 +418,10 @@ local function preset(_: E.MapRead, _r: E.MapReadResult)
             if not hero:wears(id) then hero:equip(id) end
         end
         if change.grandmaster then Careers.rank[change.grandmaster]:set(hero, 2) end
-        if change.ability and Careers.commanderStatus:get(hero) > 0 then
-            local abilities = Careers.commanderAbilities
-            abilities:set(hero, bit32.bor(abilities:get(hero), bit32.lshift(1, change.ability)))
+        local chief = if change.ability then Commanders.of(hero) else nil
+        if chief then
+            chief.abilities = bit32.bor(chief.abilities, bit32.lshift(1, assert(change.ability)))
+            Commanders.save(hero, chief)
         end
         for _, troop in ipairs(change.troops or {}) do
             hero.army:put(troop.slot + 1, troop.unit, G.roll(troop.low, troop.high))

@@ -1,84 +1,73 @@
 --!strict
+-- What Commanders find on the map: Power Stones, the second lesson of a Witch
+-- Hut and a sanctuary that brings a fallen one back.
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local Traits = require("./commander_traits")
+local W = require("../api/world")
+local Commanders = require("./commanders")
+local ui = W.ui
 
-local stat = Traits.stat
-local talent = Traits.talent
-local sanctuarySite, chest, witchHut = C.object.sanctuary, C.object.treasureChest, C.object.witchHut
-local monsterPicture = 21
+local stat, talent = Commanders.stat, Commanders.talent
+type Commander = Commanders.Commander
+type Lesson = { kind: "rank" | "ability", trait: number }
+local function rank(trait: number): Lesson return { kind = "rank", trait = trait } end
+local function ability(trait: number): Lesson return { kind = "ability", trait = trait } end
 
-local function sanctuary(e: E.AdventureUse, r: E.AdventureUseResult)
-    local visit = e.offer.visit
-    if visit.object ~= sanctuarySite or e.companion.status ~= "dead" then return end
-    local yes = r.options[0]
-    r.mode = if visit.human then "confirm" else "give"
-    r.pick = 1
-    yes.id = 1
-    yes.change.training = "revive"
-    if not visit.human then return end
+local function sanctuary(e: E.Visited, _: E.VisitedResult)
+    local hero, site = assert(e.hero), assert(e.object)
+    if site.site ~= C.object.sanctuary then return end
+    local c, owner = Commanders.of(hero), hero.owner
+    if not c or c.status ~= "dead" or not owner then return end
+    if not e.human then
+        c.status = "alive"
+        Commanders.save(hero, c)
+        return
+    end
 
     -- The site always prefers the same offering, including after a refusal.
     local text = T.commander_sanctuary
     local cost = G.measure("cost", 0)
     local gems, crystal = C.resource.gems, C.resource.crystal
-    local material = if (visit.x + visit.y + visit.z) % 2 == 1 then gems else crystal
-    if visit.wallet.resources[material] < cost then
-        material = if material == gems then crystal else gems
-    end
-    local portrait = C.creature.paladinA + e.companion.faction
-    r.pictures[0].kind = monsterPicture
-    r.pictures[0].id = 65536 + portrait
-    if cost == 0 or visit.wallet.resources[material] < cost then
-        r.text = text.freeRevival()
-    else
+    local material = if (site.x + site.y + site.z) % 2 == 1 then gems else crystal
+    if owner:resource(material) < cost then material = if material == gems then crystal else gems end
+    local portrait = C.creature.paladinA + c.faction
+    local free = cost == 0 or owner:resource(material) < cost
+    local pictures = {C.picture.creature, 65536 + portrait}
+    local question = text.freeRevival()
+    if not free then
         if material == gems then
-            r.text = if cost == 1 then text.offerGem() else text.offerGems({ cost = cost })
+            question = if cost == 1 then text.offerGem() else text.offerGems({ cost = cost })
         else
-            r.text = if cost == 1 then text.offerCrystal() else text.offerCrystals({ cost = cost })
+            question = if cost == 1 then text.offerCrystal() else text.offerCrystals({ cost = cost })
         end
-        r.pictures[1].kind = material
-        r.pictures[1].id = cost
-        yes.change.payment.change[material] = -cost
+        table.insert(pictures, material)
+        table.insert(pictures, cost)
     end
-    yes.after = text.revived()
-    yes.receipt.kind = monsterPicture
-    yes.receipt.id = portrait
+    if not ui:ask(question, pictures) or (not free and not owner:take(material, cost)) then return end
+    c.status = "alive"
+    Commanders.save(hero, c)
+    ui:message(text.revived(), {C.picture.creature, portrait})
 end
 
-type Lesson = { kind: "rank" | "ability", trait: number }
-local function rank(id: number): Lesson
-    return { kind = "rank", trait = id }
-end
-local function ability(id: number): Lesson
-    return { kind = "ability", trait = id }
+local function name(c: Commander?, lesson: Lesson): string
+    if lesson.kind == "ability" then return Commanders.talentName(lesson.trait, Commanders.enhanced()) end
+    local known = if c then c.skills[lesson.trait] else 0
+    return Commanders.stats[lesson.trait + 1] .. " " .. tostring(math.min(Commanders.maxRank, known + 1))
 end
 
-local function canStudy(c: E.CompanionLesson, id: number): boolean
-    return c.skills[id] < c.maxRank and (c.skills[id] > 0 or Traits.trained(c.skills, 1) < c.limit)
+local function study(c: Commander, lesson: Lesson)
+    if lesson.kind == "ability" then
+        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson.trait))
+        return
+    end
+    c.skills[lesson.trait] += 1
+    if lesson.trait == stat.magic then c.resistanceRank = c.skills[lesson.trait] end
 end
 
-local function name(c: E.CompanionLesson, lesson: Lesson): string
-    if lesson.kind == "ability" then return Traits.talentName(lesson.trait, c.enhanced) end
-    local limit = if c.status == "disabled" then Traits.maxRank else c.maxRank
-    return Traits.stats[lesson.trait + 1] .. " " .. tostring(math.min(limit, c.skills[lesson.trait] + 1))
-end
-
-local function available(c: E.CompanionLesson, lesson: Lesson, topic: number): boolean
-    if c.status ~= "alive" then return false end
-    if lesson.kind == "ability" then return not Traits.has(c.abilities, lesson.trait) end
-    return not Traits.has(c.lessons, topic) and canStudy(c, lesson.trait)
-end
-
-local function apply(change: E.AdventureChange, lesson: Lesson)
-    change.training = lesson.kind
-    change.trait = lesson.trait
-end
-
--- Witch Huts use the hero's secondary skill ID to choose a second lesson.
--- Both the map preview and the actual visit consult this table.
+-- Witch Huts use the hero's secondary skill to choose a second lesson. Both
+-- the preview on the map and the actual visit consult this table.
 local lessons = {
     rank(stat.attack), ability(talent.shooting), ability(talent.charge), rank(stat.speed),
     rank(stat.damage), rank(stat.defense), ability(talent.twice), rank(stat.magic),
@@ -89,42 +78,40 @@ local lessons = {
     rank(stat.health), ability(talent.fear), ability(talent.pierce), ability(talent.regenerate),
 }
 
-local function lessonAt(offer: E.AdventureOffer): Lesson?
-    if offer.visit.object ~= witchHut or offer.lesson.kind ~= "secondary" then return nil end
-    return lessons[offer.lesson.topic + 1]
+-- A hut teaches a rank once. A talent can be learned until it is known.
+local function available(c: Commander?, lesson: Lesson, topic: number): boolean
+    if not c or c.status ~= "alive" then return false end
+    if lesson.kind == "ability" then return not Commanders.has(c.abilities, lesson.trait) end
+    return not Commanders.has(c.lessons, topic) and Commanders.canStudy(c, lesson.trait)
 end
 
-local function hint(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    if not e.offer.used or (e.purpose ~= "popup" and e.purpose ~= "hint") then return end
-    local lesson = lessonAt(e.offer)
-    if not lesson or not G.provider("commanders") then return end
-    local c = e.companion
+local function hint(e: E.Looking, r: E.LookingResult)
+    local hut, player = assert(e.object), e.player
+    if not player or not hut:known(player) or not Commanders.enabled() then return end
+    local topic = hut.lesson
+    local lesson = lessons[topic + 1]
+    if not lesson then return end
+    local c = Commanders.of(e.hero)
     local words = T.commander_witch_huts
     local subject = name(c, lesson)
-    if c.status ~= "disabled" and not available(c, lesson, e.offer.lesson.topic) then
-        subject = words.unavailable({ lesson = subject })
+    if not available(c, lesson, topic) then subject = words.unavailable({ lesson = subject }) end
+    if e.popup then
+        r.text ..= "\n" .. words.popup({ commanderLesson = subject, heroLesson = G.name("skill", topic) })
+    elseif #r.text + #subject < 240 then
+        r.text ..= " / " .. words.hint({ lesson = subject })
     end
-    local text = e.hint
-    if e.purpose == "popup" then
-        text ..= "\n" .. words.popup({ commanderLesson = subject, heroLesson = e.offer.lesson.name })
-    else
-        text ..= " / " .. words.hint({ lesson = subject })
-        if #text >= 248 then return end
-    end
-    r.hint = text
-    r.handled = true
 end
 
-local function teach(e: E.AdventureUse, r: E.AdventureUseResult)
-    local lesson = lessonAt(e.offer)
-    if not lesson or not available(e.companion, lesson, e.offer.lesson.topic) then return end
-    r.mode = if e.offer.visit.human then "confirm" else "give"
-    r.pick = 1
-    r.options[0].id = 1
-    apply(r.options[0].change, lesson)
-    if e.offer.visit.human then
-        r.text = T.commander_witch_huts.learn({ lesson = name(e.companion, lesson) })
-    end
+local function teach(e: E.Visited, _: E.VisitedResult)
+    local hero = assert(e.hero)
+    local topic = assert(e.object).lesson
+    local lesson = lessons[topic + 1]
+    local c = Commanders.alive(hero)
+    if not lesson or not c or not available(c, lesson, topic) then return end
+    if e.human and not ui:ask(T.commander_witch_huts.learn({ lesson = name(c, lesson) })) then return end
+    study(c, lesson)
+    if lesson.kind == "rank" then c.lessons = bit32.bor(c.lessons, bit32.lshift(1, topic)) end
+    Commanders.save(hero, c)
 end
 
 local gains = {1, 2, 2, 1}
@@ -133,18 +120,18 @@ local skillPairs = {
     {stat.attack, stat.damage}, {stat.defense, stat.health}, {stat.magic, stat.speed},
 }
 
-local function stoneLesson(c: E.CompanionLesson, kind: number): Lesson?
+local function stoneLesson(c: Commander, kind: number): Lesson?
     local pool: {number} = {}
     if kind == 0 then
         for id = 0, 14 do
-            if not Traits.has(c.abilities, id) then table.insert(pool, id) end
+            if not Commanders.has(c.abilities, id) then table.insert(pool, id) end
         end
     else
         -- Prefer the weaker eligible skill. A full roster may still improve
         -- the known member of a pair when the weaker skill is unknown.
-        local lowest = c.maxRank
+        local lowest = Commanders.maxRank
         for _, id in ipairs(skillPairs[kind]) do
-            if not canStudy(c, id) or c.skills[id] > lowest then continue end
+            if not Commanders.canStudy(c, id) or c.skills[id] > lowest then continue end
             if c.skills[id] < lowest then
                 table.clear(pool)
                 lowest = c.skills[id]
@@ -157,44 +144,44 @@ local function stoneLesson(c: E.CompanionLesson, kind: number): Lesson?
     return if kind == 0 then ability(selected) else rank(selected)
 end
 
-local function stone(e: E.AdventureUse, r: E.AdventureUseResult)
-    local site = e.offer.visit
-    local c = e.companion
-    local kind = site.subtype - 7
-    if site.object ~= chest or kind < 0 or kind > 3 or c.status == "disabled" then return end
-    r.mode = "refuse"
-    if c.status ~= "alive" then
-        r.text = T.commanders.stoneNeedsCommander()
+local firstStone, lastStone = 7, 10
+local function stone(e: E.Visiting, r: E.VisitingResult)
+    local hero, site = assert(e.hero), assert(e.object)
+    local kind = site.subtype - firstStone
+    if site.kind ~= C.object.treasureChest or site.subtype < firstStone or site.subtype > lastStone or not Commanders.enabled() then return end
+    r.handled = true
+    local function tell(text: string)
+        if e.human then ui:message(text) end
+    end
+    local c = Commanders.alive(hero)
+    if not c then
+        tell(T.commanders.stoneNeedsCommander())
         return
     end
-
-    local change = r.options[0].change
-    if not c.enhanced then
+    local result: string
+    if not Commanders.enhanced() then
         if c.stones[kind] >= 100000 then
-            r.text = T.commanders.stoneExhausted()
+            tell(T.commanders.stoneExhausted())
             return
         end
-        change.training = "boost"
-        change.trait = kind
-        change.points = math.min(gains[kind + 1], 100000 - c.stones[kind])
-        change.mark = "stone"
-        r.text = T.commanders.stoneGain({ points = change.points, stat = Traits.stats[boosts[kind + 1] + 1] })
+        local points = math.min(gains[kind + 1], 100000 - c.stones[kind])
+        c.stones[kind] += points
+        result = T.commanders.stoneGain({ points = points, stat = Commanders.stats[boosts[kind + 1] + 1] })
     else
         local text = T.enhanced_commanders
         local lesson = stoneLesson(c, kind)
         if not lesson then
-            r.text = text.stoneMastered()
+            tell(text.stoneMastered())
             return
         end
-        apply(change, lesson)
-        change.mark = "spentStone"
-        local subject = name(c, lesson)
-        r.text = if c.name ~= "" then text.stoneLesson({ commander = c.name, lesson = subject })
+        local subject, personal = name(c, lesson), Commanders.name(hero)
+        study(c, lesson)
+        result = if personal ~= "" then text.stoneLesson({ commander = personal, lesson = subject })
             else text.stoneLessonUnnamed({ lesson = subject })
     end
-    r.mode = "give"
-    r.pick = 1
-    r.options[0].id = 1
+    Commanders.save(hero, c)
+    site:remove()
+    tell(result)
 end
 
 return table.freeze({ sanctuary = sanctuary, hint = hint, teach = teach, stone = stone })

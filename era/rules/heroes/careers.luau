@@ -3,6 +3,7 @@
 -- A rule that needs a hero's training requires this module.
 local State = require("../api/state")
 local W = require("../api/world")
+local G = require("../api/game")
 
 export type Row = {State.Saved<W.Hero>}
 
@@ -19,18 +20,41 @@ local function lasting(name: string, count: number): Row
     return table.freeze(fields)
 end
 
+local officer, credits = State.hero("careers.officer"), State.hero("careers.credits")
+-- The class an Ancient had before, a second passive as a bit for each
+-- faction, the spell it chose from 1 and the spells it bought.
+local former, second = State.hero("careers.formerOfficer"), State.hero("careers.secondPassive")
+local officerSpell, officerBook = State.hero("careers.officerSpell"), row("careers.officerBook", 70)
+-- The percentages an Ancient has added to its eight traits, and their sum.
+local ancient, ancientTotal = row("careers.ancient", 8), State.hero("careers.ancientTotal")
+-- The battles this hero won with each artifact of a Commander.
+local gearWins = row("careers.gearWins", 10)
+-- Opals of Magic strengthen the spell and the passive of an officer.
+local opals = State.hero("careers.opals")
+
+-- A new Commander has neither the class nor the training of the last one.
+local function dismissOfficer(hero: W.Hero)
+    for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do field:set(hero, 0) end
+    for i = 0, 7 do ancient[i]:set(hero, 0) end
+    for i = 0, 69 do officerBook[i]:set(hero, 0) end
+end
+
+-- The spell of the old faction was free. One that was bought stays.
+local function changeFaction(hero: W.Hero)
+    local spell = officerSpell:get(hero)
+    if spell > 0 and G.enabled("advanced_classes") and not officerBook[spell - 1]:on(hero) then
+        officerSpell:set(hero, 0)
+    end
+end
+
 return table.freeze({
+    officer = officer, credits = credits, former = former, second = second, officerSpell = officerSpell,
+    officerBook = officerBook, ancient = ancient, ancientTotal = ancientTotal, opals = opals, gearWins = gearWins,
+    dismissOfficer = dismissOfficer, changeFaction = changeFaction,
     -- 1 Master or 2 Grandmaster of each secondary skill, once it is Expert.
     rank = lasting("careers.rank", 28),
     -- The tracks the hero chose: 1 Warrior, 2 Mage, 4 Adventurer or two of them.
     path = State.hero("careers.path"),
-    -- The class of the hero's officer and the credits it has earned.
-    officer = State.hero("careers.officer"),
-    credits = State.hero("careers.credits"),
-    -- The hero's Commander: 0 never hired, 1 dismissed, 2 alive, 3 dead, and
-    -- one bit for each talent.
-    commanderStatus = State.career("commander.status"),
-    commanderAbilities = State.career("commander.abilities"),
     -- Rank 0 to 3 of each improvement a hero has given to the war machines.
     machine = row("careers.machine", 24),
     -- What a scout has learned, in percent: spell strength, spell damage, the

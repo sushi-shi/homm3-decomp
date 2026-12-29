@@ -6,6 +6,11 @@
 #include "text.h"
 #include "cmbtmgr.h"
 #include "era_charter.h"
+#include "era_career.h"
+#include "era_language.h"
+#include "era_window.h"
+#include "expansion.h"
+#include "resourcemanager.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_calendar.h"
@@ -31,6 +36,7 @@
 
 #include <limits.h>
 #include <map>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -180,6 +186,11 @@ int gameLead(Call& c)
 }
 
 int gameMinesChange(Call& c) { return number(c, changingMines()); }
+int gameHeadStart(Call& c)
+{
+    enum { ExperiencedHeroes = 7 };
+    return number(c, (activeMapRules() & 1 << ExperiencedHeroes) != 0);
+}
 int gameGroundLocked(Call& c) { return number(c, magicPlains()); }
 int gameBands(Call& c)
 {
@@ -374,28 +385,77 @@ int gamePhrase(Call& c)
     return words(c, line.c_str());
 }
 
+// The classes of a class system have tables of their own, the extension its
+// archive, and every mod may bring one that lies open. A table that was read
+// once stays for as long as the program runs.
+static const TSpreadsheetResource* sheet(const char* name)
+{
+    typedef std::map<std::string, const TSpreadsheetResource*> Sheets;
+    static Sheets s_sheets;
+    const std::string key = (classMedia() ? "/" : "") + std::string(name);
+    const Sheets::const_iterator found = s_sheets.find(key);
+    if (found != s_sheets.end())
+        return found->second;
+    TSpreadsheetResource* rows = classMedia() ? ResourceManager::ClassTable(name) : NULL;
+    if (!rows)
+        rows = ResourceManager::ExpansionSheet(name);
+    if (!rows && ResourceManager::HasSheet(name))
+        rows = ResourceManager::GetSpreadsheet(name);
+    return s_sheets[key] = rows;
+}
+
+// The tables of the mods write a percent sign both plain and doubled.
+static std::string filled(const std::string& from, const std::vector<std::string>& values)
+{
+    std::string line;
+    unsigned used = 0;
+    for (unsigned i = 0; i < from.size(); ++i) {
+        const char next = from[i] == '%' && i + 1 < from.size() ? from[i + 1] : 0;
+        const bool value = next && strchr("sdiu", next) && used < values.size();
+        if (value)
+            line += values[used++];
+        else
+            line += from[i];
+        if (value || next == '%')
+            ++i;
+    }
+    return line;
+}
+
+int gameCell(Call& c)
+{
+    const int length = strlen(c.text);
+    if (length < 5 || length > 15 || stricmp(c.text + length - 4, ".txt") || strpbrk(c.text, "\\/:*?\"<>|"))
+        return fault(c, "a table is the name of a .txt file without a folder");
+    const TSpreadsheetResource* rows = sheet(c.text);
+    const int row = c.args[1], column = c.args[2];
+    if (!rows || unsigned(row) >= unsigned(rows->GetNumberOfRows()) ||
+        unsigned(column) >= unsigned(rows->GetNumberOfColumns(row)))
+        return refuse(c, "there is no such cell");
+    const char* text = rows->GetSpreadsheet(row, column);
+    std::vector<std::string> values;
+    if (c.more && *c.more)
+        splitRows(c.more, values);
+    const std::string shown = colorTags(text ? text : "");
+    return words(c, values.empty() ? shown.c_str() : filled(shown, values).c_str());
+}
+
+int gameWording(Call& c)
+{
+    static const char dialogs[] = "dialogs.";
+    if (!strncmp(c.text, dialogs, sizeof(dialogs) - 1)) {
+        const char* text = dialogText(atoi(c.text + sizeof(dialogs) - 1), NULL);
+        return text ? words(c, text) : refuse(c, "no file has this text");
+    }
+    return hasModText(c.text) ? words(c, modText(c.text)) : refuse(c, "no file has this text");
+}
+
 int gameNote(Call& c)
 {
     char line[1024];
     sprintf(line, "%.200s: %.800s", c.feature, c.text);
     report(line);
     return number(c, 1);
-}
-
-// The files of a mod do not change while the game runs.
-int gameCell(Call& c)
-{
-    typedef std::map<std::string, TSpreadsheetResource*> Sheets;
-    static Sheets s_sheets;
-    if (!Store::validName(c.text) || c.args[1] < 0 || c.args[2] < 0)
-        return fault(c, "a cell has the name of its file, a row and a column from 0");
-    const Sheets::iterator known = s_sheets.find(c.text);
-    TSpreadsheetResource* sheet = known != s_sheets.end() ? known->second : ResourceManager::ExpansionSheet(c.text);
-    if (known == s_sheets.end())
-        s_sheets[c.text] = sheet;
-    if (!sheet || c.args[1] >= sheet->GetNumberOfRows() || c.args[2] >= sheet->GetNumberOfColumns(c.args[1]))
-        return refuse(c, "the sheet has no such cell");
-    return words(c, sheet->GetRow(c.args[1])[c.args[2]]);
 }
 
 int gameStored(Call& c)

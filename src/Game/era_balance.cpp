@@ -262,7 +262,6 @@ void startHeroes()
         for (int i=0; i<kNumHeroes; ++i)
             if (s_heroes[i].afterMap)
                 applyChampion(g_heroSpecificAbilitiesImp[i],s_heroes[i]);
-    grantCommanderSpecialties();
 }
 
 // "41 wog - rebalanced factions.erm", line 705: no hero upgrades a creature to

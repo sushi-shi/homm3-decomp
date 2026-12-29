@@ -419,9 +419,8 @@ bool constructionRequested(const TownCommandResult& r)
 static bool validConstruction(const TownCommand& e, const TownCommandResult& r)
 {
     const TownConstruction& plan=r.construction;
-    const CommanderOffer empty={0};
     if (!plan.count || !plan.payer || r.resumeDemolition || r.view.count || r.view.box.kind ||
-        r.upgrade.rank || r.upgrade.index || r.upgrade.expected || memcmp(&r.offer,&empty,sizeof(empty)))
+        r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
         return false;
     for (int i=0; i<=NUM_RESOURCES; ++i)
         if (r.payment.change[i])
@@ -516,7 +515,6 @@ class TownPanel : public WindowDriver {
             return false;
         }
         if (constructionRequested(r) || (e.origin==TownSourceActivate && r.action!=Pass) ||
-            r.offer.operation || r.offer.prompt.kind ||
             (r.resumeDemolition && (step!=Closed || e.origin!=1 || !e.demolition || r.action!=Pass)) ||
             (r.action!=Pass && r.action!=Panel && !(step==Start && r.action==Market))) {
             rejectRequest(m_listener,"inconsistent town command");

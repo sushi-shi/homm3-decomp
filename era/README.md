@@ -43,7 +43,7 @@ Start an independent mod from one of these complete content roots.
 | [Long Reach](examples/long_reach/battle) | A new combat order, its damage, targeting, hover text and computer ranking |
 | [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy, on the [new interface](DESIGN.md) |
 | [Lantern Guild](examples/lantern_guild/heroes) | Hero paths, rank eligibility, titles, choices and level bonuses |
-| [Field Mentor](examples/field_mentor/heroes) | A commander with custom training, saved drills, a sheet and battle talents |
+| [Field Mentor](examples/field_mentor/heroes) | A companion of every hero with levels, drills to choose from, a sheet and battle talents, on the [new interface](DESIGN.md) |
 
 The [authoring guide](AUTHORING.md#schedule-a-turn) shows how to use the
 same helpers in a new pack. A mod can also use the

@@ -4296,13 +4296,6 @@ i32 townManager::Main(message& msg)
                 }
                 break;
             case TAVERN_ID:
-                if (!rightClick && (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS)) {
-                    i32 visitor = currTown->occupyingHero >= 0 ? currTown->occupyingHero : currTown->garrisonHero;
-                    if (visitor >= 0 && Era::commanderTown(gpGame->GetHero(THeroID(visitor)),currTown,true)) {
-                        RedrawTownScreen();
-                        break;
-                    }
-                }
                 if (rightClick)
                     goto buildingPopup;
                 else {

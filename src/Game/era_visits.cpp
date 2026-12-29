@@ -52,8 +52,6 @@
 #include "era_spell_market.h"
 #include "era_visits.h"
 #include "era_map_names.h"
-#include "era_commanders.h"
-#include "era_commander_window.h"
 #include "era_magic.h"
 #include "module_memory.h"
 #include "state.h"
@@ -164,63 +162,6 @@ void describeHut(SiteLesson& lesson, const hero& h, int skill, bool human)
     lesson.mastery = h.SSLevel[skill];
     lesson.full = learnedSkills(&h) >= maxSkills();
     copyText(lesson.name,sizeof(lesson.name),akSSkillTraits[skill].m_name);
-}
-
-bool prepareCompanion(Commander& result, hero& h, const CompanionLesson& pupil,
-                      const NewmapCell& cell, int topic, const AdventureChange& change)
-{
-    CompanionLesson live = {0};
-    if (!describeCompanion(live,&h,result) || memcmp(&live,&pupil,sizeof(live)))
-        return false;
-    const int skill = change.trait;
-    if (change.training == LessonGrantRevive) {
-        if (cell.type != SANCTUARY || live.status != PupilDead || change.mark || skill)
-            return false;
-        result.status = 1;
-        return true;
-    }
-    const bool hut = cell.type == WITCH_HUT && topic >= 0;
-    if (!hut) {
-        if (!isPowerStone(&cell))
-            return false;
-        if (change.mark == VisitMarkStone) {
-            if (live.status != PupilAlive)
-                return !change.training && !skill;
-            if (change.training != LessonGrantBoost || live.enhanced || skill >= 4 ||
-                result.stones[skill] > 100000-change.points)
-                return false;
-            result.stones[skill] += change.points;
-            return true;
-        }
-        if (change.mark != VisitMarkSpentStone || !live.enhanced || live.status != PupilAlive)
-            return false;
-        if (!change.training)
-            return !skill; // All eligible skills or abilities were already learned.
-    }
-    if (live.status != PupilAlive)
-        return false;
-    if (change.training == LessonGrantAbility) {
-        const int bit = 1 << skill;
-        if (result.abilities & bit)
-            return false;
-        result.abilities |= bit;
-        return true;
-    }
-    if (change.training != LessonGrantRank || skill >= 6 || live.skills[skill] >= 5 ||
-        (hut && (live.lessons & (1 << topic))))
-        return false;
-    int count = 0;
-    for (int i = 0; i < 6; ++i)
-        if (live.skills[i] > 0)
-            ++count;
-    if (!live.skills[skill] && count >= live.limit)
-        return false;
-    if (skill == 4)
-        result.resistanceRank = result.skills[skill]+1;  // CO:S6
-    ++result.skills[skill];
-    if (hut)
-        result.lessons |= 1 << topic;
-    return true;
 }
 
 // Engine ratios travel as ten-thousandths. Prices and the points being
@@ -628,9 +569,7 @@ bool AdventureVisit::enter()
         AdventureEnter e = {{0}};
         AdventureEnterResult r = {0};
         r.enemy = -1;
-        const MemoryActor companion = MemoryActor::forCompanion(m_id,m_player);
         if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory) ||
-            !readMemory(listener,companion,e.companion) ||
             !readMemory(listener,MemoryActor::forPlayer(m_player),e.player))
             continue;
         e.obelisk = m_kind == OBELISK ? int(cell->extraInfo) : -1;
@@ -695,8 +634,7 @@ bool AdventureVisit::enter()
         const MemoryActor player = MemoryActor::forPlayer(m_player);
         const MemoryChange edits[] = {
             {&m_actor,e.memory,r.memory},
-            {&player,e.player,r.player},
-            {&companion,e.companion,r.companion}
+            {&player,e.player,r.player}
         };
         if (!pending.prepare(listener,edits,sizeof(edits)/sizeof(edits[0]),rows))
             continue;
@@ -772,8 +710,7 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     const type_point p(m_x,m_y,m_z);
     const int index = tile(p);
     const bool study = m_kind == WITCH_HUT && (change.promote || change.forgetSkill);
-    Commander trained;
-    if (study || (m_kind == WITCH_HUT && change.training)) {
+    if (study) {
         bool present;
         {
             Uncovered bare(cell);
@@ -782,21 +719,13 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         const SiteLesson& subject = offer.lesson;
         if (!present || m_kind != WITCH_HUT || m_skill < 0 || subject.topic != m_skill ||
             subject.kind != SubjectSecondary || h->SSLevel[m_skill] != subject.mastery ||
-            (study && ((use && use->companion.status == PupilAlive) || change.promote == change.forgetSkill ||
-                       (change.promote && (subject.mastery >= eMasteryExpert ||
-                        (!subject.mastery && learnedSkills(h) >= maxSkills()))) ||
-                       (change.forgetSkill && !subject.mastery))) ||
-            (change.training && (!use || use->companion.status != PupilAlive || change.mark))) {
-            rejectRequest(listener,"lesson or pupil changed");
+            change.promote == change.forgetSkill ||
+            (change.promote && (subject.mastery >= eMasteryExpert ||
+                                (!subject.mastery && learnedSkills(h) >= maxSkills()))) ||
+            (change.forgetSkill && !subject.mastery)) {
+            rejectRequest(listener,"lesson changed");
             return false;
         }
-    }
-    const bool stone = change.mark == VisitMarkStone || change.mark == VisitMarkSpentStone;
-    if ((stone && !isPowerStone(cell)) || (change.points && change.training != LessonGrantBoost) ||
-        ((stone || change.training) && (!use ||
-         !prepareCompanion(trained,*h,use->companion,*cell,m_skill,change)))) {
-        rejectRequest(listener,"Commander or site changed before the grant");
-        return false;
     }
     const bool weekly = change.mark == VisitMarkWeekly;
     if (weekly) {
@@ -884,11 +813,8 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             store(MarketSpell,first,offer.spells[1].id + 1);
         store(MarketSpell,first + 1,0);
     }
-    if (change.mark == VisitMarkCache || stone) {
-        if (!stone)
-            consumeCache(p,m_id,change.curses);
-        if (change.mark == VisitMarkSpentStone)
-            cell->objectIndex = m_subtype = 6;
+    if (change.mark == VisitMarkCache) {
+        consumeCache(p,m_id,change.curses);
         // EraseObj records a 500-gold ordinary chest while the prize replaces the gold.
         cell->treasure_info.is_artifact = 0;
         cell->treasure_info.gold_amount = 1;
@@ -906,8 +832,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
     if (study)
         setSkill(h,m_skill,change.forgetSkill ? 0 : offer.lesson.mastery + 1);
-    if (change.training)
-        saveCommander(m_id,trained);
     if (harvestEdits(change.harvest))
         applyHarvest(use->harvest,change.harvest,*cell,m_player);
     applyChange(visit.wallet,change.payment);
@@ -1011,28 +935,21 @@ bool AdventureVisit::use(bool collecting)
             return false;
     }
     if (m_kind != WITCH_HUT)
-        return offer(false,NULL);
+        return offer(NULL);
 
-    // Script 14 can replace a human's ordinary lesson. Script 12 has
-    // a separate pupil and runs even when the hero refused the lesson.
+    // Script 14 can replace a human's ordinary lesson.
     hero* h;
     NewmapCell* cell;
     if (!refresh(h,cell))
         return false;
     cell->SetCellVisited(m_player);
-    const bool ordinary = offer(false,NULL);
+    const bool ordinary = offer(NULL);
     if (ordinary && refresh(h,cell))
         gpGame->SetInfoFlag(WitchHutInfo,giCurPlayer);
-    if (m_skill >= 0 && refresh(h,cell)) {
-        const int choice = m_choice, outcome = m_outcome;
-        offer(true,NULL);
-        m_choice = choice;
-        m_outcome = outcome;
-    }
     return ordinary;
 }
 
-bool AdventureVisit::offer(bool companion, const Listener* again)
+bool AdventureVisit::offer(const Listener* again)
 {
     const type_point p(m_x,m_y,m_z);
     AdventureGoods goods = {0};
@@ -1044,28 +961,6 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
         !quoteAdventure(goods,*visitor,*target,p,m_human,m_origin)) {
         refuse();
         return false;
-    }
-    CompanionLesson pupil = {0};
-    if (companion || m_kind == SANCTUARY || isPowerStone(target)) {
-        Commander c;
-        describeCompanion(pupil,visitor,c);
-        if (companion && pupil.status != PupilAlive)
-            return false;
-    }
-    std::string notes[3];
-    if (m_human && isPowerStone(target) && pupil.status != PupilDisabled) {
-        const int stone = m_subtype-7;
-        if (pupil.status != PupilAlive) {
-            // QuickDialog (wog native dialogs.era+EFB2) shows Text3 as caption
-            // and keeps Pic1Hint for a right click.
-            const bool dead = pupil.status == PupilDead;
-            notes[0] = Wog::powerStoneNotice(stone,dead);
-            notes[1] = Wog::powerStoneHint(stone,dead);
-            notes[2] = wogText(Wog::PowerStoneCaption);
-        } else if (!pupil.enhanced) {
-            CommanderTexts(CommanderTexts::Expansion).stone(stone, notes[0], notes[1]);
-            notes[2] = notes[1];
-        }
     }
     Listener listener;
     if (again)
@@ -1085,19 +980,14 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
             !readMemory(listener,m_actor,e.memory))
             continue;
         copyText(e.name,sizeof(e.name),h->name);
-        e.companion = pupil;
         snapshotHarvest(e.harvest,*cell,m_player);
         if (m_kind == TREASURE_CHEST && (m_subtype == 1 || m_subtype == 5)) {
             describeCache(e.cache,*h,*cell,p);
             if (AdventureEventText)
                 copyText(e.cache.full,sizeof(e.cache.full),(*AdventureEventText)[ADV_EVENT_TEXT_BACKPACK_FULL]);
         }
-        if (m_human) {
+        if (m_human)
             describeText(e,*cell);
-            if (isPowerStone(cell))
-                for (int line = 0; line < 3; ++line)
-                    message(e,line,notes[line].c_str());
-        }
         if (!emitOne(listener,e,r) || r.mode == AdventurePass)
             continue;
         static const VisitCards none = {{0}};
@@ -1137,11 +1027,7 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
             refuse();
             return false;
         }
-        if (companion && !option.change.training) {
-            rejectRequest(listener,"the Commander needs a training choice");
-            return false;
-        }
-        if (option.again && (again || companion || m_kind != WITCH_HUT ||
+        if (option.again && (again || m_kind != WITCH_HUT ||
                              e.offer.lesson.mastery || !option.change.promote)) {
             rejectRequest(listener,"only a first lesson can offer the next rank");
             refuse();
@@ -1158,7 +1044,6 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
             // A displayed choice already claimed this visit. A stale
             // selection cannot prompt again or fall back to a free reward.
             if (crop || option.proceed || option.change.mark == VisitMarkCache || option.change.mark == VisitMarkPickup ||
-                option.change.mark == VisitMarkStone || option.change.mark == VisitMarkSpentStone ||
                 (m_human && r.mode != AdventureGive)) {
                 refuse();
                 return false;
@@ -1188,7 +1073,7 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
             }
         }
         if (option.again && refresh(h,cell)) {
-            offer(false,&listener);
+            offer(&listener);
             if (m_choice == option.id)
                 m_outcome = OutcomeAccepted;
         }
@@ -1605,8 +1490,6 @@ static bool hutText(const hero* visitor, const NewmapCell* cell, const type_poin
         subject.topic = cell->get_witch_skill();
         copyText(subject.name,sizeof(subject.name),akSSkillTraits[subject.topic].m_name);
     }
-    Commander c;
-    describeCompanion(e.companion,visitor,c);
     copyText(e.hint,sizeof(e.hint),popup ? gQuickViewText[WITCH_HUT] : gText);
     return queryAdventure(e,r,visitor,*cell,p,observer) && r.hint[0];
 }

@@ -63,7 +63,6 @@ enum Message {
     WrongAnswer = 191,
     PyramidName = 194,
     SphinxName = 196,
-    PowerStoneCaption = 205,
     ChooseAttackOrder = 227,
     Melee = 228,
     MeleeAndReturn = 229,
@@ -79,8 +78,6 @@ enum Message {
 const char* emissarySkill(int kind);
 const char* curseName(int kind);
 const char* powerStoneName(int subtype);
-const char* powerStoneNotice(int stone, bool dead);
-const char* powerStoneHint(int stone, bool dead);
 bool russianSpellDescriptions();
 }
 

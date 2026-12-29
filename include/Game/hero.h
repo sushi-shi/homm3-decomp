@@ -401,7 +401,7 @@ private:
 
 public:
     // If requested, report gold credited by this Commander's level check.
-    void CheckLevel(i32* creditedGold = NULL);
+    void CheckLevel();
     void initialize(const struct HeroExtra* setup);
     i32 showDisassembleArtifactDialog(TArtifact artifact);
     i32 showAssembleArtifactDialog(TArtifact artifact);

@@ -39,25 +39,6 @@ bool readMemory(const Listener& who, const MemoryActor& actor, int* cells);
 bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cells,
                    const MemoryEdit* edits, PendingMemory& pending, int ordinaryDelta = 0);
 void commitMemory(PendingMemory& pending);
-void forgetCompanionMemory(int heroId);
-unsigned memoryRevision();
 
-// Each listener sees just its own companion record. Before map startup a
-// hypothetical hero has no saved training. Only a complete query publishes.
-template<class View, class Result>
-bool companionQuery(Event event, const MemoryActor& actor, View& e, Result& r)
-{
-    Listener who;
-    if (!firstListener(event,who))
-        return false;
-    Result draft = r;
-    const bool saved = actor.current();
-    do {
-        if ((saved && !readMemory(who,actor,e.memory)) || !emitOne(who,e,draft))
-            return false;
-    } while (nextListener(who));
-    r = draft;
-    return true;
-}
 }
 #endif

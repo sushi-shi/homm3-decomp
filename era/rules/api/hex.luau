@@ -83,10 +83,24 @@ local function within(hex: number, radius: number): {number}
     return found
 end
 
+-- The open hex nearest to another one, such as a place for a stack that
+-- joins a side. Nothing when none is open.
+local function nearest(hex: number, open: (number) -> boolean): number?
+    local best: number?, least = nil, math.huge
+    for other = 0, cells - 1 do
+        if not valid(other) or not open(other) then continue end
+        local dy = row(other) - row(hex)
+        local dx = 2 * (column(other) - column(hex)) + row(hex) % 2 - row(other) % 2
+        local apart = dx * dx + 3 * dy * dy
+        if apart < least then best, least = other, apart end
+    end
+    return best
+end
+
 return table.freeze({
     northeast = northeast, east = east, southeast = southeast,
     southwest = southwest, west = west, northwest = northwest,
     columns = columns, rows = rows, cells = cells,
     column = column, row = row, valid = valid,
-    neighbor = neighbor, neighbors = neighbors, distance = distance, gap = gap, toward = toward, within = within,
+    neighbor = neighbor, neighbors = neighbors, distance = distance, gap = gap, toward = toward, within = within, nearest = nearest,
 })

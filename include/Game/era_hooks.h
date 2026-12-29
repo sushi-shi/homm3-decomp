@@ -57,6 +57,9 @@ bool visiting(const hero& who, const type_point& at, bool human);
 bool taking(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.
 void visited(const hero& who, const type_point& at, bool human);
+// Experience that the rules hear of with the next look at the levels.
+void gained(const hero& who, int amount);
+void learned(const hero& who);
 // What a visit is worth to a computer's hero, from the game's own estimate.
 int weighed(const hero& who, const type_point& at, int value);
 // The size of a band after a week. `grown` may pass the 4,000 at which the

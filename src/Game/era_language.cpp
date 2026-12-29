@@ -49,10 +49,6 @@ const char* curseName(int kind) { return messageRow(kind + (kind > 40 ? 90 : 80)
 
 const char* powerStoneName(int subtype) { return messageRow(PyramidName + subtype); }
 
-// Each block holds four notices followed by the corresponding right-click hints.
-const char* powerStoneNotice(int stone, bool dead) { return messageRow((dead ? 206 : 214) + stone); }
-const char* powerStoneHint(int stone, bool dead) { return messageRow((dead ? 210 : 218) + stone); }
-
 // ZMESS00.TXT selects the matching block of SpDescr.txt (0x703F43-0x703F9A).
 bool russianSpellDescriptions() { return messageRow(0)[0] == 'R'; }
 }

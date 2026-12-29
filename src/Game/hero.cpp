@@ -1198,10 +1198,9 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->m_customExperience) {
-        // ResetNPC already credited the random starting experience. The
-        // map replaces it, so the Commander earns only the difference.
+        // The map replaces the random starting experience.
         if (experience > 0)
-            Era::commanderEarns(this, -experience);
+            Era::gained(*this, -experience);
         experience = 0;
         i32 amount = setup->Experience;
         // The one campaign that starts its hero at a level derived from
@@ -1940,12 +1939,10 @@ static i32 levelAfterExperience(const hero& who)
 
 // Seed each level separately. The first magic school offer resets the
 // interval before the second skill is selected.
-void hero::CheckLevel(i32* creditedGold)
+void hero::CheckLevel()
 {
     Era::limitExperience(*this);
-    const i32 spoils = Era::commanderLevels(this);
-    if (creditedGold)
-        *creditedGold = spoils;
+    Era::learned(*this);
     char cTemp[200];
     i32 new_level = levelAfterExperience(*this);
     if (new_level == Level)
@@ -4987,7 +4984,7 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
         if (static_cast<i64>(experience)+howMuch>cap) {
             const i32 room = experience < cap ? cap-experience : 0;
             Era::experienceEarned(*this, howMuch, room);
-            Era::commanderEarns(this, room);
+            Era::gained(*this, room);
             if (experience < cap) {
                 experience = cap;
                 Era::Rules::gainedExperience(*this, beforeExperience);
@@ -5011,7 +5008,7 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
     experience += howMuch;
     Era::limitExperience(*this);
     Era::experienceEarned(*this, howMuch, howMuch);
-    Era::commanderEarns(this, howMuch);
+    Era::gained(*this, howMuch);
     Era::Rules::gainedExperience(*this, beforeExperience);
     i32 newLevel = levelAfterExperience(*this);
     if (bCheckLevel)

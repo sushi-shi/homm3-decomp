@@ -139,6 +139,7 @@ get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
 get("Game", "minesChange", BOOL, "A law of this map changes what the mines yield from time to time.")
+get("Game", "headStart", BOOL, "A law of this map lets heroes and their companions begin with experience.")
 get("Game", "groundLocked", BOOL, "A law of this map keeps all magical ground as it is.")
 get("Game", "bands", List(Ref("Object")), "The bands that wander over the map.")
 get("Game", "roamers", INT, "How many bands wander over the map. The game keeps track of 48.")
@@ -191,9 +192,12 @@ query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
 query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
 query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
-query("Game", "cell", [("sheet", TEXT), ("row", INT), ("column", INT)], TEXT,
-      "A cell of a spreadsheet that the mods bring, such as `crexpbon.txt`, both counted from 0. Nothing past the end or "
-      "without the file.")
+query("Game", "cell", [("file", TEXT), ("row", INT), ("column", INT), ("values", List(TEXT, True))], TEXT,
+      "A cell of a text table of the game or a mod, such as `znpc00.txt`. Rows and columns count from 0. Values take the "
+      "places of its %s and %d in turn. Nothing if there is no such table or cell.")
+query("Game", "wording", [("place", TEXT)], TEXT,
+      "A text of the chosen translation by its place, such as `wnd.level_up_dlg.skip_hint`, or `dialogs.52` for a row of "
+      "the texts of WoG's windows. Nothing if no file has it.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 # These tables are for a rule on Configuring, which comes again when a saved
@@ -302,6 +306,8 @@ switch("keepIdleWalk", "A wide creature told to walk to where it stands keeps it
 switch("restoreGuilds", "On a random map a town that is built up again after its fall gets the mage guild of its faction back.")
 command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", TEXT)],
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
+command("Rules", "repaint", [("sprite", TEXT), ("frame", INT), ("picture", TEXT)],
+        "Show a .pcx picture in place of a frame of a .def file for this scenario. Refused without the picture.")
 query("Rules", "bred", [("faction", INT), ("dwelling", INT)], INT,
       "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
 command("Rules", "breed", [("faction", INT), ("dwelling", INT), ("creature", INT)],
@@ -390,6 +396,10 @@ command("Player", "ask", [("text", TEXT), ("pictures", List(INT))],
         "Ask this person a yes or no question. False also when nobody can answer.")
 command("Player", "choose", [("text", TEXT), ("pictures", List(INT))],
         "Let this person choose one of two pictures, 1 or 2. Nothing when nobody answers.", result=INT)
+
+command("Player", "window", [("width", INT), ("height", INT)],
+        "Open a window of your own for this person, as `ui:window` does during the own turn. Nothing when nobody plays "
+        "the color at this computer.", result=Ref("Window"))
 
 entity("Town", "town", "A town on the map.")
 get("Town", "id", INT, "The town's number.")
@@ -1036,6 +1046,8 @@ command("UI", "shop", [("hero", Ref("Hero")), ("offers", List(INT))],
         "the answer is the chosen number of each.", result=List(INT))
 command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav` or `pickup01.82m`.")
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
+command("UI", "found", [("text", TEXT), ("resource", INT), ("amount", INT)],
+        "Show goods with a line of text in the corner of the adventure map, as for a pile that a hero picks up.")
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
 get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:07.")
 get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 without one.")
@@ -1094,6 +1106,11 @@ command("Window", "entry", [("x", INT), ("y", INT), ("width", INT), ("limit", IN
         "A line to write in, 20 pixels high. Its `text` is what the player typed.", result=_item)
 command("Window", "outline", [("x", INT), ("y", INT), ("width", INT), ("height", INT)],
         "A thin frame.", result=_item)
+command("Window", "creature", [("x", INT), ("y", INT), ("creature", INT)],
+        "A creature that moves before the scenery of its town, 100 by 130 pixels.", result=_item)
+command("Window", "hintLine", [("x", INT), ("y", INT), ("width", INT)],
+        "The line that shows the `hint` of what lies under the mouse, 18 pixels high.", result=_item)
+get("Window", "doubled", BOOL, "The click that ended the last `wait` came right after another one on the same item.")
 command("Window", "wait", [],
         "Show the window until the player clicks a button, a row of a list or another item with `clickable`. "
         "Nothing after Escape in a window without a Cancel button.", result=Ref("Item"))
@@ -1121,6 +1138,11 @@ var("Item", "enabled", BOOL, "A disabled button is gray and dead.")
 var("Item", "clickable", BOOL, "Whether a click ends `wait`. At first true for buttons, labels and lists.")
 var("Item", "row", INT, "The marked row of a list from 1, 0 for none.")
 var("Item", "help", TEXT, "What a right click on it explains.")
+var("Item", "pictured", BOOL, "Whether that explanation shows the picture of the item above its text.")
+var("Item", "hint", TEXT, "What the hint line of the window says about it.")
+var("Item", "flush", BOOL, "Whether a text ends at the right edge of its rectangle.")
+var("Item", "flag", INT, "The player whose colors a .pcx picture takes on, -1 as at first for the colors of the file.")
+command("Item", "press", [("key", INT)], "Let one more key of the catalog stand for a click on it.")
 
 
 # ------------------------------------------------------------- generators

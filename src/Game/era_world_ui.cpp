@@ -16,6 +16,7 @@
 #include "text.h"
 #include "textntry.h"
 #include "textwdgt.h"
+#include "era_creatures.h"
 #include "era_dialog.h"
 #include "era_start_options.h"
 #include "era_stock.h"
@@ -30,6 +31,7 @@
 #include "era_window.h"
 #include "bridge.h"
 
+#include <algorithm>
 #include <limits.h>
 #include <memory>
 #include <stdio.h>
@@ -322,6 +324,16 @@ int uiLog(Call& c)
     return Done;
 }
 
+int uiFound(Call& c)
+{
+    if (unsigned(c.args[1]) > NUM_RESOURCES || c.args[2] < 0)
+        return fault(c, "goods are a resource 0 to 7 and an amount");
+    if (!watching() || !gpAdvManager || !gpAdvManager->advWindow)
+        return refuse(c, "the adventure map is not shown");
+    gpAdvManager->BVResMsg(c.text, c.args[1], c.args[2]);
+    return Done;
+}
+
 int uiChat(Call& c)
 {
     chatMan.QuietMsg(c.text);
@@ -505,15 +517,16 @@ int buttonBesideSet(ScreenButton& self, Call& c)
 //   |+---------------+|v|
 //   +-----------------+-+
 struct WindowItem {
-    enum Type { Text, Label, Entry, Picture, Icon, Button, List, Outline };
+    enum Type { Text, Label, Entry, Picture, Icon, Button, List, Outline, Figure, HintLine };
     enum { First = 1000, Parts = 40, Main = 0, Edge = 1, Mark = 2, Slider = 3, Row = 4, MostRows = Parts - Row,
            RowPixels = 20, SliderPixels = 16 };
     ScriptWindow* window;
     int number;
     Type type;
-    std::string help, picture;
-    int x, y, width, height, color, letters;
-    bool clickable, visible, enabled;
+    std::string help, hint, picture;
+    int x, y, width, height, color, letters, flag;
+    bool clickable, visible, enabled, pictured;
+    std::vector<int> keys;
     // Of a list. `marked` counts from 1, `top` is the first row in sight.
     std::vector<std::string> rows;
     int marked, top;
@@ -530,7 +543,14 @@ class ScriptWindow : public FrameWindow {
     std::vector<WindowItem*> m_items;
     std::auto_ptr<ArrowCursor> m_cursor;
     WindowItem* m_clicked;
-    bool m_changed, m_asleep, m_cancel;
+    // The item under the mouse, the line that tells its hint, and the figures.
+    WindowItem* m_hovered;
+    WindowItem* m_line;
+    std::vector<WindowItem*> m_figures;
+    // The item of the last click and when it came.
+    WindowItem* m_recent;
+    u32 m_recently;
+    bool m_changed, m_asleep, m_cancel, m_doubled;
     static ScriptWindow* s_waiting;
 
     static int relay(message& msg)
@@ -586,17 +606,60 @@ class ScriptWindow : public FrameWindow {
         m_changed = true;
     }
 
-    int finishWait(message& msg, WindowItem* item)
+    int finishWait(message& msg, WindowItem* item, bool mouse = true)
     {
+        enum { DoubleClick = 300 };
+        const u32 now = GameTime::Get();
+        m_doubled = mouse && item && item == m_recent && now - m_recently < DoubleClick;
+        m_recent = mouse ? item : NULL;
+        m_recently = now;
         m_clicked = item;
         return finish(msg, DIALOG_RETURN_OK);
     }
 
+    void hover(int mouseX, int mouseY)
+    {
+        WindowItem* item = itemOf(findWidget(mouseX, mouseY));
+        if (item == m_hovered)
+            return;
+        m_hovered = item;
+        tellHint();
+        DrawWindow(true);
+    }
+
+    void tellHint()
+    {
+        if (m_line)
+            static_cast<textWidget*>(find(*m_line, WindowItem::Main))->SetText(m_hovered ? m_hovered->hint.c_str() : "");
+    }
+
+    void animate()
+    {
+        if (m_figures.empty() || !GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]))
+            return;
+        for (unsigned i = 0; i < m_figures.size(); ++i)
+            static_cast<iconWidget*>(find(*m_figures[i], WindowItem::Main))->NextRandomFrame();
+        DrawWindow(true);
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(glTimers[GLOBAL_ANIMATION_TIMER_SLOT], 100);
+    }
+
+    void explain(const WindowItem& item)
+    {
+        if (item.pictured && item.type == WindowItem::Icon)
+            showFrame(item.picture.c_str(), static_cast<iconWidget*>(find(item, WindowItem::Main))->Frame, item.help);
+        else
+            NormalDialog(item.help.c_str(), NORMAL_DIALOG_POPUP);
+    }
+
 public:
     const int serial;
+    // Whose window it is outside the own turn.
+    const playerData* const player;
 
-    ScriptWindow(int w, int h, int number)
-        : FrameWindow(-1, -1, w, h), m_clicked(NULL), m_changed(false), m_asleep(true), m_cancel(false), serial(number)
+    ScriptWindow(int w, int h, int number, const playerData* whose)
+        : FrameWindow(-1, -1, w, h), m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL), m_recently(0),
+          m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), serial(number),
+          player(whose)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
     }
@@ -611,6 +674,15 @@ public:
 
     WindowItem* item(unsigned number) { return number < m_items.size() ? m_items[number] : NULL; }
     void changed() { m_changed = true; }
+    bool doubled() const { return m_doubled; }
+    void figure(WindowItem* item) { m_figures.push_back(item); }
+    void hintLine(WindowItem* item) { m_line = item; }
+    void hinted(const WindowItem* item)
+    {
+        if (item == m_hovered)
+            tellHint();
+        m_changed = true;
+    }
 
     WindowItem* add(WindowItem::Type type, int x, int y, int w, int h)
     {
@@ -629,6 +701,8 @@ public:
         item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
         item->visible = item->enabled = true;
         item->marked = item->top = 0;
+        item->flag = -1;
+        item->pictured = false;
         m_items.push_back(item);
         m_changed = true;
         return item;
@@ -732,13 +806,23 @@ public:
                 DrawWindow(true);
             }
         }
+        if (msg.id == MESSAGE_KEY_DOWN)
+            for (unsigned i = 0; i < m_items.size(); ++i) {
+                const WindowItem& one = *m_items[i];
+                if (one.clickable && one.enabled && one.visible &&
+                    std::find(one.keys.begin(), one.keys.end(), int(msg.codeX)) != one.keys.end())
+                    return finishWait(msg, m_items[i], false);
+            }
         if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE && !m_cancel)
             return finishWait(msg, NULL);
+        if (msg.id == MESSAGE_MOUSE_MOVE && m_line)
+            hover(msg.mouseX, msg.mouseY);
+        animate();
         WindowItem* item = msg.id == MESSAGE_WIDGET ? itemOf(msg.codeY) : NULL;
         if (!item)
             return MESSAGE_DISPATCH_CONSUME;
         if (msg.codeX == widget::WIDGET_RIGHT_SELECT && !item->help.empty()) {
-            NormalDialog(item->help.c_str(), NORMAL_DIALOG_POPUP);
+            explain(*item);
             return MESSAGE_DISPATCH_CONSUME;
         }
         if (msg.codeX != widget::WIDGET_DESELECT || !item->clickable || !item->enabled)
@@ -856,19 +940,22 @@ WindowItem* findItem(int id)
     return window ? window->item(id % ItemBase) : NULL;
 }
 
-int uiWindow(Call& c)
+static int openWindow(Call& c, const playerData* player)
 {
     enum { Least = 128 };
     if (c.args[0] < Least || c.args[1] < Least || c.args[0] > SCREEN_WIDTH || c.args[1] > SCREEN_HEIGHT)
         return fault(c, "a window has at least 128 by 128 pixels and at most 800 by 600");
-    if (!watching())
+    if (player ? !present(*player) : !watching())
         return refuse(c, "nobody is watching");
     if (s_windows.size() >= MostWindows)
         return refuse(c, "too many windows are open");
-    ScriptWindow* window = new ScriptWindow(c.args[0], c.args[1], ++s_serial);
+    ScriptWindow* window = new ScriptWindow(c.args[0], c.args[1], ++s_serial, player);
     s_windows.push_back(window);
     return number(c, window->serial);
 }
+
+int uiWindow(Call& c) { return openWindow(c, NULL); }
+int playerWindow(playerData& self, Call& c) { return openWindow(c, &self); }
 
 int windowWidth(ScriptWindow& self, Call& c) { return number(c, self.width); }
 int windowHeight(ScriptWindow& self, Call& c) { return number(c, self.height); }
@@ -1026,9 +1113,45 @@ int windowOutline(ScriptWindow& self, Call& c)
     return given(c, item);
 }
 
+int windowCreature(ScriptWindow& self, Call& c)
+{
+    enum { Width = 100, Height = 130 };
+    if (!unitAvailable(c.args[2]))
+        return fault(c, "unknown creature");
+    if (!inside(self, c.args[0], c.args[1], Width, Height))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::Figure, c.args[0], c.args[1], Width, Height);
+    if (item) {
+        const TCreatureTypeTraits& t = akCreatureTypeTraits[c.args[2]];
+        const int town = commanderUnit(c.args[2]) ? (c.args[2] - eCreatureCommanderAttacker) % kNumTownTypes : int(t.townType);
+        self.part(new bitmapBorder(item->x, item->y, Width, Height, item->id(WindowItem::Edge),
+                                   CreatureBackgroundNames[town + 1], widget::BITMAP_BORDER));
+        self.part(new iconWidget(item->x, item->y, Width, Height, item->id(WindowItem::Main), t.m_sprite_name, 0, cs_walk,
+                                 false, 0, widget::ICON_WIDGET_CREATURE));
+        self.figure(item);
+    }
+    return given(c, item);
+}
+
+int windowHintLine(ScriptWindow& self, Call& c)
+{
+    enum { Height = 18 };
+    if (!inside(self, c.args[0], c.args[1], c.args[2], Height))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::HintLine, c.args[0], c.args[1], c.args[2], Height);
+    if (item) {
+        self.part(new bitmapBackedTextWidget(item->x, item->y, item->width, Height, "", "smalfont.fnt", "AdRollvr.pcx",
+                                             font::PRIMARY, item->id(WindowItem::Main), middle, widget::TEXT_WIDGET));
+        self.hintLine(item);
+    }
+    return given(c, item);
+}
+
+int windowDoubled(ScriptWindow& self, Call& c) { return number(c, self.doubled()); }
+
 int windowWait(ScriptWindow& self, Call& c)
 {
-    if (!watching())
+    if (self.player ? !present(*self.player) : !watching())
         return refuse(c, "nobody is watching");
     if (s_windows.back() != &self)
         return fault(c, "a newer window is open, close it first");
@@ -1233,6 +1356,58 @@ int itemHelp(WindowItem& self, Call& c) { return words(c, self.help.c_str()); }
 int itemHelpSet(WindowItem& self, Call& c)
 {
     self.help = c.text;
+    return Done;
+}
+
+int itemPictured(WindowItem& self, Call& c) { return number(c, self.pictured); }
+int itemPicturedSet(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::Icon)
+        return fault(c, "only a .def picture can be explained with itself");
+    self.pictured = c.args[0] != 0;
+    return Done;
+}
+
+int itemHint(WindowItem& self, Call& c) { return words(c, self.hint.c_str()); }
+int itemHintSet(WindowItem& self, Call& c)
+{
+    self.hint = c.text;
+    self.window->hinted(&self);
+    return Done;
+}
+
+int itemFlush(WindowItem& self, Call& c)
+{
+    const textWidget* text = textOf(self);
+    return text ? number(c, (text->Justify & font::RIGHT_JUSTIFIED) != 0) : fault(c, "this item has no text");
+}
+
+int itemFlushSet(WindowItem& self, Call& c)
+{
+    textWidget* text = textOf(self);
+    if (!text)
+        return fault(c, "this item has no text");
+    text->Justify = (c.args[0] ? font::RIGHT_JUSTIFIED : font::LEFT_JUSTIFIED) | font::VERT_CENTER_JUSTIFIED;
+    self.window->changed();
+    return Done;
+}
+
+int itemFlag(WindowItem& self, Call& c) { return number(c, self.flag); }
+int itemFlagSet(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::Picture || unsigned(c.args[0]) >= kNumPlayers)
+        return fault(c, "a .pcx picture takes on the colors of a player 0 to 7");
+    self.flag = c.args[0];
+    static_cast<PictureItem*>(self.window->find(self, WindowItem::Main))->SetPlayerPaletteColors(self.flag);
+    self.window->changed();
+    return Done;
+}
+
+int itemPress(WindowItem& self, Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] > KEYCODE_F12)
+        return fault(c, "unknown key, see the catalog");
+    self.keys.push_back(c.args[0]);
     return Done;
 }
 

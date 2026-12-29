@@ -6,7 +6,7 @@ local C = require("../api/catalog")
 local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
-local commander = require("../heroes/commander_traits")
+local commander = require("../heroes/commanders")
 
 -- Slots match equipment order, which differs from the creature catalogue.
 export type Machine = "ballista" | "cart" | "tent" | "catapult"

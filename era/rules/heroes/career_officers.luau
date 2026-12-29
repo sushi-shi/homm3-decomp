@@ -6,8 +6,9 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Roles = require("./career_officer_roles")
-local State = require("../api/state")
-local opals = State.record().counter()
+local W = require("../api/world")
+local Careers = require("./careers")
+local Commanders = require("./commanders")
 local spells = require("./class_influences").spell
 
 local specialists: {[number]: {number}} = {
@@ -20,8 +21,21 @@ local fireMageCredits = 125
 local weakerTraits = {2, 3, 5, 6}
 local regalia = {Gear.sets.Soldier, Gear.sets.Magus, Gear.sets.Traveler}
 
+-- What the class of an officer makes of the Commander. "leader" is the hero,
+-- "ancient" what an Ancient trained, "inherited" the class before that one,
+-- "pendant" the battles with a Pendant of Sorcery, "selected" the spell the
+-- player chose, -1 for that of the faction, and "opals" the Opals of Magic.
+type Leader = {read commander: number, read kills: number, read hero: number, read level: number, read worn: {boolean}}
+type Career = {
+    read leader: Leader, read npc: E.Commander, read ancient: {number}, read inherited: number,
+    read pendant: number, read selected: number,
+}
+type Profile = {
+    maximum: number, master: boolean, traits: {number}, constant: number, dwarf: number, golem: number, spell: number,
+}
+
 -- Rebuild the live percentages from the career and confirmed stack credits.
-local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
+local function measure(e: Career, opals: number, r: Profile)
     local h, npc = e.leader, e.npc
     local path, level = h.commander, npc.level + 1
     r.spell = if Roles.canStudy(path, e.selected) then e.selected else Roles.factionSpell[npc.faction]
@@ -35,7 +49,7 @@ local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
     elseif r.master and A.oneOf(path, {18, 19, 28}) then
         all = 20
     end
-    local opal = 5 * math.clamp(opals.get(e.memory), 0, 10000)
+    local opal = 5 * math.clamp(opals, 0, 10000)
     values[5] += opal
     values[6] += opal
     local change = specialists[h.hero]
@@ -79,6 +93,46 @@ local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
     r.constant = values[8]
     r.dwarf = values[9]
     r.golem = values[10]
+end
+
+local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
+    local hero = W.game:hero(e.leader.hero)
+    measure(e, if hero then Careers.opals:get(hero) else 0, r)
+end
+
+local function equipped(hero: W.Hero): {boolean}
+    local worn: {boolean} = {}
+    for id = 0, 170 do worn[id] = false end
+    for _, piece in ipairs(hero.worn) do
+        if piece.artifact >= 0 then worn[piece.artifact] = true end
+    end
+    return worn
+end
+
+-- The officer that a Commander is in the class system.
+local function profile(hero: W.Hero, c: Commanders.Commander): E.Officer
+    local npc = table.clone(c)
+    npc.abilities = bit32.bor(npc.abilities, Commanders.gifts(hero))
+    local path, kills = Careers.officer:get(hero), Careers.credits:get(hero)
+    local ancient: {number} = {}
+    for i = 0, 7 do ancient[i] = math.clamp(Careers.ancient[i]:get(hero), 0, 50000) end
+    local chosen = Careers.officerSpell:get(hero)
+    local bought = chosen > 0 and chosen <= 70 and Careers.officerBook[chosen - 1]:on(hero)
+    local inherited = Careers.former:get(hero)
+    local r: Profile = {
+        maximum = 0, master = false, traits = {[0] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0, golem = 0, spell = 0,
+    }
+    measure({
+        leader = {commander = path, kills = kills, hero = hero.id, level = hero.level, worn = equipped(hero)},
+        npc = npc, ancient = ancient, inherited = inherited, pendant = Careers.gearWins[4]:get(hero),
+        selected = if bought then chosen - 1 else -1,
+    }, Careers.opals:get(hero), r)
+    return {
+        path = path, kills = kills, maximum = r.maximum, master = r.master, level = c.level + 1, magic = c.skills[4],
+        faction = c.faction, traits = r.traits, constant = r.constant, dwarf = r.dwarf, golem = r.golem,
+        inherited = inherited, second = bit32.band(Careers.second:get(hero), 511), total = Careers.ancientTotal:get(hero),
+        spell = r.spell, hero = hero.id, experienceLevel = hero.level, reserve = false,
+    }
 end
 
 local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
@@ -224,14 +278,20 @@ end
 local order = {44, 46, 42, 40, 45, 43, 41, 47, 48}
 local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
     if not e.classes then return end
-    if e.visit.object == C.object.treasureChest and e.visit.subtype == 7 then
-        opals.set(r.companion, math.min(10000, opals.get(e.companion) + 1))
-    elseif e.visit.human and e.visit.object == C.object.obelisk and not bit32.btest(e.unlock, 2) then
+    if e.visit.human and e.visit.object == C.object.obelisk and not bit32.btest(e.unlock, 2) then
         local n = e.obelisk + 1
         if n >= 1 and n <= #order then
             r.text = T.advanced_classes.officers.ancientClue({choice = n, path = Roles.names[order[n] - 39]})
         end
     end
+end
+
+-- Every look at an Opal of Magic counts, also one that a fallen officer
+-- cannot use and leaves behind.
+local function opal(e: E.Visiting, _: E.VisitingResult)
+    local hero, object = assert(e.hero), assert(e.object)
+    if object.kind ~= C.object.treasureChest or object.subtype ~= 7 or not Commanders.of(hero) then return end
+    Careers.opals:set(hero, math.min(10000, Careers.opals:get(hero) + 1))
 end
 
 local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
@@ -261,6 +321,20 @@ local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
     end
 end
 
+-- The numbers of the sheet with the percentages of the class.
+local function sheet(o: E.Officer, npc: E.Commander, attack: number, defense: number, resistance: number,
+    r: E.CommanderStatsResult)
+    local v = o.traits
+    r.spell = o.spell
+    r.attack = A.amount((r.attack + attack) * v[0] // 100 - attack, 1000)
+    r.defense = A.amount((r.defense + defense) * v[1] // 100 - defense, 1000)
+    r.hp = math.clamp(A.percent(r.hp, v[3]), 1, 1000000)
+    r.high = math.min(1000000, A.percent(r.high, v[2]))
+    r.low = if bit32.btest(npc.abilities, 4) then r.high else r.high // 2
+    r.speed = math.clamp(A.percent(r.speed, v[4]) + o.constant, 1, 99)
+    r.resistance = Roles.protection(o, resistance)
+end
+
 local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     local o = e.officer
     if o.level == 0 or (e.context ~= "panel" and e.context ~= "deployment") then return end
@@ -285,18 +359,11 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
         end
         return
     end
-    local v = o.traits
-    r.attack = A.amount((r.attack + e.heroAttack) * v[0] // 100 - e.heroAttack, 1000)
-    r.defense = A.amount((r.defense + e.heroDefense) * v[1] // 100 - e.heroDefense, 1000)
-    r.hp = math.clamp(A.percent(r.hp, v[3]), 1, 1000000)
-    r.high = math.min(1000000, A.percent(r.high, v[2]))
-    r.low = if bit32.btest(e.npc.abilities, 4) then r.high else r.high // 2
-    r.speed = math.clamp(A.percent(r.speed, v[4]) + o.constant, 1, 99)
-    r.resistance = Roles.protection(o, e.heroResistance)
+    sheet(o, e.npc, e.heroAttack, e.heroDefense, e.heroResistance, r)
     if o.path ~= 0 then r.title = Roles.names[o.path] end
     r.description = r.title .. "  Level " .. tostring(o.level) .. "\nExperience " .. tostring(e.npc.experience)
         .. "\nHP " .. tostring(r.hp) .. "   Damage " .. tostring(r.low) .. "-" .. tostring(r.high) .. "\n"
-        .. Roles.numbers(v, 4) .. "Resistance " .. tostring(r.resistance) .. "%"
+        .. Roles.numbers(o.traits, 4) .. "Resistance " .. tostring(r.resistance) .. "%"
 end
 
 local function aura(e: E.OfficerAura, r: E.OfficerAuraResult)
@@ -398,6 +465,6 @@ local function study(e: E.HeroCommand, r: E.HeroCommandResult)
 end
 
 return table.freeze({
-    enter = enter, career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
+    enter = enter, opal = opal, profile = profile, sheet = sheet, career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
     stats = stats, aura = aura, spell = spell, book = book, study = study,
 })

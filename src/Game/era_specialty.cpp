@@ -180,7 +180,6 @@ static void clearHistory(int id)
         store(CaveGoods, id*8+i, 0);
     resetMachineHistory(id);
     liftFates(gpGame->GetHero(THeroID(id)));
-    resetCommander(id);
     resetHench(id);
 }
 

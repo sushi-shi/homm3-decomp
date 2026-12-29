@@ -1,82 +1,114 @@
 --!strict
+-- A companion of its own: every hero travels with a Mentor who learns from
+-- the experience of the hero, fights in every battle and always comes back.
+local C = require("../api/catalog")
 local E = require("../api/events")
-local M = require("../api/commander")
+local Hex = require("../api/hex")
 local State = require("../api/state")
+local W = require("../api/world")
 local words = require("../api/text").field_mentor
+local ui = W.ui
 
-local skill, talent = M.skill, M.talent
-local promotions = 10
-local training = State.record()
-local previous = training.counter()
-local balanced = training.flag()
+-- What the Mentor of a hero keeps, also on the next map of a campaign.
+local experience = State.career("mentor.experience")
+local level = State.career("mentor.level")
+local attack, defense = State.career("mentor.attack"), State.career("mentor.defense")
+local talent = State.career("mentor.talent")
+local last, balanced = State.career("mentor.drill"), State.career("mentor.balanced")
+local mostLevels, mostRanks = 10, 4
+local twice, unanswered = 1, 2
 
-local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
-    r.enabled = true
-    r.starts = true
-    r.maxLevel = promotions
-    r.maxRank = 4
-    r.limit = 3
+-- The first promotion costs 500 experience, the second another 1,000 ...
+local function needed(promotions: number): number
+    return 250 * promotions * (promotions + 1)
 end
 
--- The first promotion costs 500 XP, the second another 1,000, and so on.
-local function nextLevel(level: number): number
-    if level >= promotions then return 0 end
-    return 250 * (level + 1) * (level + 2)
+local function drill(hero: W.Hero, asking: W.Player?)
+    local a, d = attack:get(hero), defense:get(hero)
+    if a == mostRanks and d == mostRanks then return end
+    -- The computer prefers the weaker skill. So does a full one.
+    local first = d == mostRanks or a <= d
+    if asking and a < mostRanks and d < mostRanks then
+        local picked = asking:choose(words.drill(), {C.picture.attack, 3, C.picture.defense, 3})
+        first = picked ~= 2
+    end
+    local chosen = if first then 1 else 2
+    balanced:mark(hero, last:get(hero) > 0 and last:get(hero) ~= chosen)
+    last:set(hero, chosen)
+    if first then attack:set(hero, a + 1) else defense:set(hero, d + 1) end
 end
 
-local function lesson(e: E.CommanderProgress): number | {number}
-    local c = e.npc
-    if c.level == 0 then return skill.health end
-    if c.level == 4 then return { M.unlock(talent.twice), M.unlock(talent.freeAttack) } end
-    -- The computer prefers the weaker stat. Full skills drop out of the menu.
-    if c.skills[skill.attack] > c.skills[skill.defense] then return { skill.defense, skill.attack } end
-    return { skill.attack, skill.defense }
+local function learned(e: E.Learned, _: E.LearnedResult)
+    local hero = assert(e.hero)
+    local owner = hero.owner
+    local asking = if owner and owner.present and not e.setup then owner else nil
+    experience:set(hero, math.max(0, experience:get(hero) + e.gained))
+    while level:get(hero) < mostLevels and experience:get(hero) >= needed(level:get(hero) + 1) do
+        local reached = level:get(hero) + 1
+        level:set(hero, reached)
+        -- The first promotion brings health, the fifth a talent.
+        if reached == 5 then
+            local taught = not asking or asking:ask(words.talent())
+            talent:set(hero, if taught then twice else unanswered)
+        elseif reached > 1 then
+            drill(hero, asking)
+        end
+    end
 end
 
-local function progress(e: E.CommanderProgress, r: E.CommanderProgressResult)
-    M.train(e, r, nextLevel, lesson)
-    if r.action ~= "promote" or (r.learn ~= skill.attack and r.learn ~= skill.defense) then return end
-    -- Only a confirmed drill changes the streak. A talent leaves it intact.
-    local last = previous.get(e.memory)
-    local drill = r.learn + 1
-    balanced.set(r.memory, last > 0 and last ~= drill)
-    previous.set(r.memory, drill)
+local function numbers(hero: W.Hero): {attack: number, defense: number, health: number, low: number, high: number, speed: number}
+    local n = level:get(hero)
+    return {
+        attack = 6 + 3 * attack:get(hero), defense = 6 + 3 * defense:get(hero),
+        health = 40 + 12 * n + (if n > 0 then 30 else 0), low = 6 + n, high = 10 + n,
+        speed = if balanced:on(hero) then 7 else 6,
+    }
 end
 
-local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
-    local c = e.npc
-    r.sheet = "custom"
-    r.title = words.title()
-    r.classText = words.summary()
-    r.description = words.training()
-    r.next = nextLevel(c.level)
-    r.attack = 6 + 3 * c.skills[skill.attack]
-    r.defense = 6 + 3 * c.skills[skill.defense]
-    r.hp = 40 + 12 * c.level + 30 * c.skills[skill.health]
-    r.low = 6 + c.level
-    r.high = 10 + c.level
-    r.speed = if balanced.get(e.memory) then 7 else 6
-    r.twice = M.has(c.abilities, talent.twice)
-    r.freeAttack = M.has(c.abilities, talent.freeAttack)
-    r.worth = M.worth(e, r)
+-- Heroes add their own skills to the troops. The Mentor has no place in the
+-- army, so nothing has to be done when the battle is over.
+local function join(e: E.BattleSetup, _: E.BattleSetupResult)
+    local battle = assert(e.battle)
+    for side = 0, 1 do
+        local hero = battle:hero(side)
+        local hex = Hex.nearest(if side == 0 then 88 else 98, function(at) return battle:free(at) end)
+        local mentor = if hero and hex then battle:summon(side, C.creature.paladinA + 9 * side, 1, hex) else nil
+        if not hero or not mentor then continue end
+        local n = numbers(hero)
+        mentor.attack, mentor.defense = n.attack + hero:primary(0), n.defense + hero:primary(1)
+        mentor.health, mentor.speed = n.health, n.speed
+        mentor.minDamage, mentor.maxDamage = n.low, n.high
+        mentor.casts, mentor.shots = 0, 0
+        mentor:mark(C.trait.shooter, false)
+        mentor:mark(C.trait.flying, false)
+        mentor:mark(C.trait.twoAttacks, talent:get(hero) == twice)
+        mentor:mark(C.trait.freeAttack, talent:get(hero) == unanswered)
+    end
 end
 
-local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
-    M.button(e, r, words.hint())
-end
-
--- The paper estimate of the game knows no Commander.
+-- The paper estimate of the game knows no Mentor.
 local function engage(e: E.Engaging, r: E.EngagingResult)
     if e.people == 0 and not r.decided and (e.attacker or e.defender) then r.play = true end
 end
 
-local function settle(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage == "settle" then
-        r.commander = if e.survived then "survive" else "protect"
-    end
+local function button(_e: E.ScreenOpened, _: E.ScreenOpenedResult)
+    local one = ui:button("Mentor", "bttnNPC.def", 316, 17)
+    if one then one.hint = words.hint() end
 end
 
-return table.freeze({
-    rules = rules, progress = progress, stats = stats, button = button, open = M.open,
-    engage = engage, deploy = M.deploy, settle = settle,
-})
+local function click(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or e.button ~= "Mentor" then return end
+    r.handled = true
+    if e.right then
+        ui:popup(words.training())
+        return
+    end
+    local n = numbers(hero)
+    ui:message(words.sheet({
+        level = level:get(hero) + 1, experience = experience:get(hero), attack = n.attack, defense = n.defense,
+        health = n.health, low = n.low, high = n.high, speed = n.speed,
+    }))
+end
+
+return table.freeze({learned = learned, join = join, engage = engage, button = button, click = click})

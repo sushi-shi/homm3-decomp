@@ -31,7 +31,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              TowerTraining, LeftTroops, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, TurnStart = 193, MinutesPlayed, ScoutGoods, TownRuin, EasyBuilding, MachinesBefore, ManaArrowHit,
-             GodsHome = 201, BookClosed, WorldSight, RuleSettings, CommanderDue,
+             GodsHome = 201, BookClosed, WorldSight, RuleSettings, UnsettledExperience,
              Fates = 207, PlaceLocks, TrainingBegun, EmissaryPoints = 211, CarriedEmissary, AbyssVisit,
              MarketSpell, MarketVisit, ForestFire, BattleBookmark, WarfareShown = 219,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,

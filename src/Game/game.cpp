@@ -2734,8 +2734,6 @@ i32 game::Load(TAbstractFile* infile)
         !load_recorded_events(infile, saved.get_version()) ||
         !Era::loadState(infile, !choice.empty()))
         return -1;
-    if (this == gpGame)
-        Era::foundCommanders(true);
     Era::mapRules(true);
     Era::applyRestrictions(true);
 
@@ -3445,9 +3443,6 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         Era::endScenario();
         return false;
     }
-    // WoG's NewStartLoading at 0x4FDCF0 runs ResetNPC (npc.cpp:3187)
-    // while reading the map, before !#HE and !#CO can change the heroes.
-    Era::foundCommanders();
     Era::startMemory();
     Era::mapRules(false);
     Era::applyRestrictions(false);

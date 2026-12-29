@@ -592,27 +592,9 @@ bool editor(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture&
     return true;
 }
 
-bool commander(hero* selected, bool right)
-{
-    if (!selected || !heroWin)
-        return false;
-    if (right || holding_artifact.type == eArtifactNone)
-        commanderPanel(selected, right);
-    else if (gpMouseManager && giveCommander(selected, holding_artifact.type)) {
-        holding_artifact.type = eArtifactNone;
-        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
-    }
-    if (heroWin) {
-        heroWin->SetupHeroView();
-        heroWin->DrawWindow(true, 0, 32767);
-    }
-    return true;
-}
-
 bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
 {
     switch (r.panel) {
-    case OpenCommander: return commander(input.selected, e.device == InputRight);
     case OpenAchievements:
         if (!input.selected)
             return false;
@@ -700,7 +682,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestPreference: return true;
     case RequestPanel:
         switch (r.panel) {
-        case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
         default: return false;
         }

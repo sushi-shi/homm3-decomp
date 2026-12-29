@@ -461,6 +461,7 @@
       "Preferences": "class_windows.preferences",
       "Window": "class_windows.classWindow",
       "AdventureEnter": {"rule": "career_officers.enter", "priority": 100},
+      "Visiting": {"rule": "career_officers.opal", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
       "Clicked": {"rule": "nobility.click", "priority": 30000, "when": {"screen": "town", "right": false}},

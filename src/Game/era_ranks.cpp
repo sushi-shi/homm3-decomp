@@ -30,6 +30,7 @@
 #include "era.h"
 #include "era_actions.h"
 #include "era_commanders.h"
+#include "era_hooks.h"
 #include "era_conversion.h"
 #include "era_difficulty.h"
 #include "era_neutral.h"

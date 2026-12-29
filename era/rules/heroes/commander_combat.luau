@@ -1,7 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local Traits = require("./commander_traits")
+local Traits = require("./commanders")
 
 local talent, class = Traits.talent, Traits.class
 
@@ -86,4 +86,18 @@ local function react(e: E.CommanderAction, r: E.CommanderActionResult)
     end
 end
 
-return table.freeze({ talents = talents, action = react, react = react })
+-- The engine still asks for these while it puts Commanders on the field.
+local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
+    r.enabled = true
+    r.enhanced = Traits.enhanced()
+    r.guards = true
+    r.resurrect = r.enhanced
+    r.maxLevel, r.maxRank, r.limit = Traits.maxLevel, Traits.maxRank, Traits.limit()
+    r.starts = Traits.starts()
+    if e.starting and r.starts then
+        r.startingFaction = e.faction
+        if r.enhanced then r.initialAbilities = Traits.innate(e.faction) end
+    end
+end
+
+return table.freeze({ rules = rules, talents = talents, action = react, react = react })

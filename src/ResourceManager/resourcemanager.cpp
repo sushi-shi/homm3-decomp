@@ -1673,6 +1673,15 @@ static TSpreadsheetResource* archiveSheet(LODFile& archive, const char* name)
 }
 }
 
+bool ResourceManager::HasSheet(const char* name)
+{
+    if (FILE* file = fopen((LODPath + name).c_str(), "rb")) {
+        fclose(file);
+        return true;
+    }
+    return lookup_text_resource(name) != NULL;
+}
+
 TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
 {
     return g_expansionOpen ? archiveSheet(g_expansion, name) : NULL;

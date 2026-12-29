@@ -65,24 +65,6 @@ static void message(const char* text)
         NormalDialog(text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
 }
 
-// A new Commander starts without a class or the former one's passives.
-// Revival keeps the same career.
-void forgetOfficer(int id)
-{
-    int i;
-    for (i=0; i<kNumSpells; ++i)
-        setCareerValue(id,SpellPurchase+i,0);
-    for (i=0; i<8; ++i)
-        setCareerValue(id,AncientTraining+i,0);
-    setCareerValue(id,AncientTotal,0);
-    forgetCompanionMemory(id);
-    setCareerValue(id,OfficerSpellId,0);
-    setCareerValue(id,CommanderKills,0);
-    setCareerValue(id,CommanderPath,0);
-    setCareerValue(id,InheritedPath,0);
-    setCareerValue(id,SecondPassive,0);
-}
-
 static std::string progressFile()
 {
     const char* folder = profileDirectory();
@@ -182,7 +164,7 @@ static bool career(const hero* h,Commander npc,OfficerCareerResult& r)
     e.pendant=careerValue(h->id,GearWins+4);
     const int chosen=careerValue(h->id,OfficerSpellId);
     e.selected=chosen>0 && chosen<=kNumSpells && careerValue(h->id,SpellPurchase+chosen-1) ? chosen-1 : -1;
-    return companionQuery(onOfficerCareer,MemoryActor::forCompanion(h->id,h->playerOwner),e,r);
+    return emit(e,r);
 }
 
 static void profile(const hero* who,const Commander& npc,const OfficerCareerResult& r,Officer& o)

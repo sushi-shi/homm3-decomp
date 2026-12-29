@@ -1185,6 +1185,12 @@ const char* shrineHint(const NewmapCell* cell, const char* text)
     return placeText(cell->type, cell->objectIndex, "text.hint", text);
 }
 
+// The Power Stones look like chests and are subtypes of them.
+static bool isPowerStone(const NewmapCell* cell)
+{
+    return cell->type == TREASURE_CHEST && cell->objectIndex >= 7 && cell->objectIndex <= 10;
+}
+
 void siteHint(const NewmapCell* cell, int player, bool popup)
 {
     // The Pyramid gets its name before set_pyramid_help appends the visit status.

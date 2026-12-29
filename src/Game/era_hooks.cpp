@@ -20,7 +20,9 @@
 #include "era_world_api.h"
 #include "era_world_impl.h"
 #include "bridge.h"
+#include "state.h"
 
+#include <limits.h>
 #include <string.h>
 
 // The general hook points of the rules. A function here fills in who and
@@ -437,6 +439,26 @@ void experienceEarned(const hero& who, int amount, int kept)
         return;
     ExperienceEarned e = { who.id, amount, max(0, kept), BattleSides::fights(who.id) };
     ExperienceEarnedResult r;
+    emit(e, r);
+    World::settle();
+}
+
+void gained(const hero& who, int amount)
+{
+    if (!amount || !handles(onLearned) || !gpGame || &who != gpGame->GetHero(THeroID(who.id)))
+        return;
+    const __int64 sum = __int64(read(UnsettledExperience, who.id)) + amount;
+    store(UnsettledExperience, who.id, sum > INT_MAX ? INT_MAX : sum < -INT_MAX ? -INT_MAX : int(sum));
+}
+
+void learned(const hero& who)
+{
+    if (!handles(onLearned) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes ||
+        &who != gpGame->GetHero(THeroID(who.id)))
+        return;
+    Learned e = { who.id, read(UnsettledExperience, who.id), gbInNewGameSetup != 0 };
+    store(UnsettledExperience, who.id, 0);
+    LearnedResult r;
     emit(e, r);
     World::settle();
 }

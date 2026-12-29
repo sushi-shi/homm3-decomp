@@ -48,6 +48,8 @@ void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
+// Whether GetSpreadsheet finds the table.
+bool HasSheet(const char* name);
 
 // An optional resource can be absent. Check before virtual dispatch.
 inline void Dispose(resource* item)

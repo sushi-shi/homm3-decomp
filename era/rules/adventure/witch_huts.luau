@@ -8,7 +8,7 @@ local Site = require("./site_codes")
 
 local function witch(e: E.AdventureUse, r: E.AdventureUseResult)
     local visit, lesson = e.offer.visit, e.offer.lesson
-    if visit.object ~= Site.witchHut or e.companion.status == "alive" or lesson.kind ~= "secondary" then return end
+    if visit.object ~= Site.witchHut or lesson.kind ~= "secondary" then return end
     local text = T.witch_huts
     local skill = lesson.name
     A.picture(r.pictures[0], A.skill,

@@ -12,7 +12,6 @@ struct OfficerLessonResult;
 struct Adventurer;
 struct HeroLevel;
 struct HeroLevelResult;
-void forgetOfficer(int heroId);
 void officerStats(const hero* who, CommanderStats& stats);
 void beginOfficers();
 void joinOfficer(army* a, hero* who, const Officer& officer, const CommanderStatsResult& stats);

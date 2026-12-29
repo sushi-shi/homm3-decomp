@@ -4423,7 +4423,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             Era::raiseHench(currentHero,human_player);
         }
         Era::offerGateKey(currentHero, thisTown);
-        Era::commanderTown(currentHero, thisTown, human_player);
         if (human_player)
             thisTown->View(0);
         else
@@ -5165,7 +5164,6 @@ void advManager::DoAIEvent(NewmapCell* cell, hero* current_hero, type_point poin
     DispatchEvent(current_hero, cell, point, false);
 
     if (current_hero->playerOwner != NO_PLAYER) {
-        Era::equipCommanders(current_hero);
         current_hero->CheckLevel();
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
@@ -5364,7 +5362,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         replay = true;
     const bool computers = preparation.fullBattle();
     const i32 iSavePlayer = giCurPlayer;
-    i32 spoils = 0;
     const i32 bSaveShowIt = bShowIt;
     const bool people = rightHuman || leftHuman || replay;
     if (preparation.shortcut() != COMBAT_WINNER_NONE) {
@@ -5576,7 +5573,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     // remote battle branch. In local play a level or a new scope can
     // reveal tiles, but simply fighting does not lift darkness.
     if (leftHero && !summoner)
-        leftHero->CheckLevel(leftHero->playerOwner == iSavePlayer ? &spoils : NULL);
+        leftHero->CheckLevel();
     if (rightHero) {
         if (gbRemoteOn && rightHuman && leftHuman
             && gpCombatManager->winner == COMBAT_WINNER_RIGHT) {
@@ -5592,7 +5589,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
                     rightHero->CheckLevel();
             }
         } else {
-            rightHero->CheckLevel(rightHero->playerOwner == iSavePlayer ? &spoils : NULL);
+            rightHero->CheckLevel();
         }
     }
 
@@ -5645,9 +5642,6 @@ combatFinished:
         ClearMemSample(sample);
     }
 
-    // The Brute's gold appears like a pile of gold on the map (0x10003120).
-    if (spoils && advWindow && gpGame->IsLocalHuman(iSavePlayer))
-        BVResMsg(Era::CommanderTexts::notice(Era::CommanderTexts::BruteSpoils).c_str(),GOLD,spoils);
     if (bFinishHeroes) {
         switch (iWinner) {
         case COMBAT_WINNER_LEFT:

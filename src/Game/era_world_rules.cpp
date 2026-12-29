@@ -2,6 +2,8 @@
 #include "era_creatures.h"
 #include "resourcemanager.h"
 #include "era_repairs.h"
+#include "era_frame.h"
+#include "modpicture.h"
 #include "era_rules.h"
 #include "bridge.h"
 
@@ -27,6 +29,8 @@ bool s_filled;
 // The .def files of the heroes in battles, by class and sex.
 enum { Professions = 18 };
 std::string s_generals[Professions][2];
+// Frames of .def files that show another picture.
+std::vector<std::pair<std::string, int> > s_repainted;
 
 }
 
@@ -51,6 +55,9 @@ void plainRules()
     clearAuras();
     for (int k = 0; k < Professions; ++k)
         s_generals[k][0] = s_generals[k][1] = "";
+    for (unsigned j = 0; j < s_repainted.size(); ++j)
+        ResourceManager::RedirectFrame(s_repainted[j].first.c_str(), s_repainted[j].second, NULL);
+    s_repainted.clear();
 }
 
 std::string generalSprite(int profession, bool female)
@@ -156,6 +163,18 @@ int rulesGeneral(Call& c)
     if (!ResourceManager::PointToSpriteResource(c.text))
         return refuse(c, "the picture is missing");
     s_generals[c.args[0]][c.args[1] != 0] = c.text;
+    return Done;
+}
+
+int rulesRepaint(Call& c)
+{
+    const std::string sprite = c.text;
+    if (c.args[1] < 0 || sprite.size() < 5 || sprite.size() > 15)
+        return fault(c, "a .def file and one of its frames, and a .pcx picture");
+    if (!havePicture("of a rule", c.more, false))
+        return refuse(c, "the picture is missing");
+    ResourceManager::RedirectFrame(sprite.c_str(), c.args[1], c.more);
+    s_repainted.push_back(std::make_pair(sprite, c.args[1]));
     return Done;
 }
 

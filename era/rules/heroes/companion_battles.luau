@@ -1,8 +1,8 @@
 --!strict
 local C = require("../api/catalog")
-local Commander = require("../api/commander")
+local Hex = require("../api/hex")
 local E = require("../api/events")
-local Traits = require("./commander_traits")
+local Traits = require("./commanders")
 
 -- Fill an existing stack before opening a new slot. Keep the projected army
 -- between recruits so two enemy stacks cannot claim the same empty slot.
@@ -78,7 +78,9 @@ end
 
 local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
     if e.stage ~= "commander" then return end
-    Commander.deploy(e, r)
+    if e.commanderHex == 0 then
+        r.commanderHex = Hex.nearest(if e.side == 0 then 88 else 98, function(hex) return not e.blocked[hex] end) or 0
+    end
     if e.commanderHex == 0 and r.commanderHex == 0 then return end
     if e.support ~= "none" or (e.surrounded and e.limit > 0) then return end
     if e.faction == Traits.class.hierophant then

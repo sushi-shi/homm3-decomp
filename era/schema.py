@@ -730,6 +730,13 @@ event("ExperienceEarned", dict(hero=Ref("Hero", always=True), amount=stock, kept
 # from come next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
 event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
+# The game looks whether a hero has reached another level: after a visit, a
+# battle or anything else that may have brought experience. "hero.experience"
+# has it already, and the limit of the map holds. "gained" is what came since
+# the last look, zero when nothing did. It is negative where the author of a
+# map replaces what the hero had. "setup" is before the first day.
+# "LevelGained" follows for each new level.
+event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool), dict())
 # The person at this computer clicks a building of a town that stands. "hero"
 # is the one at the gate. "handled" takes the place of what the game does.
 event("BuildingUsed", dict(town=Ref("Town", always=True), hero=Ref("Hero"), building=integer), dict(handled=bool))
@@ -1122,7 +1129,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest")
-screenPanel = Choice("none achievements commander")
+screenPanel = Choice("none achievements")
 screenAction = Choice("none consume notice edit trainer career panel "
                       "inspect research prompt preference study")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
@@ -1338,20 +1345,13 @@ adventureCache = record("AdventureCache", lessons=Array(integer,4), available=in
                         mineName=Text(60), full=Text(256),
                         spellNames=Array(Text(40),5), skillNames=Array(Text(40),28))
 cachePrize = Choice("none upgrade artifacts skill mine scroll")
-adventureMark = Choice("none seen used today cache pickup stone spentStone weekly")
+adventureMark = Choice("none seen used today cache pickup weekly")
 goodsKind = Choice("none chest pile fire bank")
 adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
                         original=stock, quantity=stock, limit=stock, unit=integer,
                         movement=integer, saved=integer, refund=amount, prompt=Text(420),
                         notice=Text(600), noticeAmount=stock)
 # A taught spell identifies a shelf.
-# Disabled means the site has no Commander decision. Absence and death
-# have distinct stone prompts, and only the latter permits revival.
-pupilStatus = Choice("disabled alive dead absent")
-companionLesson = record("CompanionLesson", status=pupilStatus, enhanced=bool, limit=Range(0,6),
-                         maxRank=Range(0,5), name=Text(32), stones=Array(Range(0,100000),4),
-                         faction=Range(0,8), skills=Array(Range(0,5),6), abilities=integer, lessons=integer)
-trainingChoice = Choice("none rank ability boost revive")
 visitOperation = Choice("unchanged adjust recruit convert retrain dismiss casualties")
 # Adjust is a signed change. Recruit and retrain specify the new unit and
 # count. Conversion starts fresh training and keeps the existing count
@@ -1363,7 +1363,6 @@ adventureChange = record("AdventureChange", payment=resourceDelta, army=Array(vi
                          memory=memoryEdits, teach=Choice("none first second"), take=bool,
                          mark=adventureMark, primary=Array(Range(0,127),4),
                          promote=bool, forgetSkill=bool,
-                         training=trainingChoice, trait=Range(0,14), points=Range(0,100000),
                          duration=Range(0,7), harvest=harvestChange,
                          prize=cachePrize, prizeId=integer, curses=Range(0,15),
                          experience=stock, mana=Range(0,32767))
@@ -1372,15 +1371,15 @@ adventureOption = record("AdventureOption", id=Range(0,255), change=adventureCha
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
 entryTask = Choice("none trail monsters remember deliver")
-event("AdventureEnter", dict(visit=adventure, memory=memoryCells, companion=memoryCells,
+event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
                              obelisk=integer, unlock=stock, mapRules=integer, player=memoryCells,
                              classes=bool, market=bool, cargo=Array(stock,8),
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300), item=Range(0,7), cargo=stock,
-           player=memoryEdits, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits), actions=True)
+           player=memoryEdits, payment=resourceDelta, memory=memoryEdits), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
-                           companion=companionLesson, harvest=harvestView,
+                           harvest=harvestView,
                            memory=memoryCells, name=Text(32), title=Text(160),
                            messages=Array(Text(512),7), search=searchParty),
       dict(mode=adventureMode, text=Text(1280), pictures=Array(picture,3), see=bool,
@@ -1423,7 +1422,7 @@ dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, 
 band = record("AdventureBand", count=stock, left=bool, name=Text(96), item=Text(128))
 queryPurpose = Choice("value hint popup experience access join terms upgrade disposition notice")
 event("AdventureQuery", dict(offer=adventureOffer, landmark=landmarkView, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
-                             companion=companionLesson, stock=dwellingView, disposition=integer, placedBy=integer,
+                             stock=dwellingView, disposition=integer, placedBy=integer,
                              mastery=mastery, artifacts=Range(0,3), band=band,
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
@@ -1602,20 +1601,6 @@ event("CommanderRules", dict(hero=integer, faction=Range(0,8), changing=bool, se
 # class. Only newly earned credits draw on the bounded award for the level.
 officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retained=Range(0,9999), earned=Range(0,6),
                      inherit=bool, second=Range(0,511))
-# First valid action owns each award or level. Training may promote directly
-# or offer a choice. An offer resumes the same listener after the player
-# selects a skill or switches to automatic choices.
-# Initial XP precedes the map scripts. A replacement starting total can reduce it.
-event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1,7), memory=memoryCells,
-                                phase=Choice("award train answer equip"), earned=integer, human=bool,
-                                limit=Range(0,6), archetype=Range(0,17), choice=Range(-1,20), initial=bool,
-                                maxLevel=Range(0,74), maxRank=Range(0,5), pack=Array(Range(-1,170),64),
-                                leader=adventurer, inherited=officerClass, second=Range(0,511)),
-      # Choices 0..5 are basic skills, 6..20 the extra abilities.
-      dict(action=Choice("pass credit offer promote equip"), experience=stock,
-           consume=bool, gold=stock, remaining=bool, automatic=bool, offers=Range(0,6),
-           options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool,
-           equip=Array(Range(-1,63),6), officer=officerLesson, memory=memoryEdits), actions=True)
 wornItems = Array(Range(0,19),171)
 # A row binds one item to a primary bonus and optional skill. A zero
 # slot leaves it unused. The binding persists across reloads.
@@ -2028,12 +2013,12 @@ event("BattleTraining",dict(leader=adventurer, specialtyKind=integer, specialtyS
 # (attack, defense, damage, health, speed, spell, passive, aura), the constant
 # speed and the two kinds of magic resistance. "inherited" is the class an
 # Ancient had before, "second" the added passive abilities as bits by town,
-# "memory" the current companion record and "pendant" the battles with a Pendant of Sorcery.
+# and "pendant" the battles with a Pendant of Sorcery.
 # Only a purchased selection overrides the current faction spell. Otherwise selected is -1.
 event("OfficerCareer",dict(leader=adventurer, npc=companion, ancient=officerBonus, inherited=officerClass,
-                         memory=memoryCells, pendant=stock, selected=Range(-1,69)),
+                         pendant=stock, selected=Range(-1,69)),
       dict(maximum=Range(0,9999), master=bool, traits=officerBonus, constant=integer, dwarf=stat, golem=stat, spell=Range(0,69)),
-      actions=True, preview=True)
+      preview=True)
 # A defeat, burst or cast can earn a credit. A rule can choose a path
 # directly or request a menu. A pick must match the player's actual answer.
 # At wear each equipped slot sees the item's new win total.
@@ -2076,7 +2061,7 @@ gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=s
 # a mid-battle promotion previous is the profile before the change.
 # A custom sheet uses title for the role, classText for its short summary
 # and description for right-click help. Only learned talents appear.
-event("CommanderStats", dict(npc=companion, memory=memoryCells, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
+event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
                              context=Choice("plain panel deployment estimate promotion"), hero=Range(0,155),
                              officer=officer, previous=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
       dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
@@ -2092,7 +2077,7 @@ event("CommanderStats", dict(npc=companion, memory=memoryCells, enhanced=bool, h
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
            # The window and the creature table show magic power before cast-time modifiers.
            displayPower=amount, worth=stock, gear=Array(gearProgress,6),
-           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), actions=True, preview=True)
+           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), preview=True)
 # A Commander reacts to a new round, a stack's turn or a successful attack.
 # A turn may choose a fixed spell or a range for the battle's own draw.
 event("CommanderAction", dict(phase=Choice("round turn strike"), faction=Range(0,8), hero=Range(-1,155),
@@ -2355,18 +2340,9 @@ event("GuildAction",dict(stage=Choice("seed library choose"),faction=Range(0,8),
 # purchase on a click. A successful purchase returns a fresh snapshot for
 # repainting before the next click. Window.values persist within the panel.
 # Menu and building commands describe city.visiting, -1 for no visitor.
-# The Commander offer belongs to the arriving, visiting or garrison hero in
-# leader. The same listener receives the selected class in input (9 = default).
-# Its private cells belong to that hero and commit only with a paid offer.
-townSource=Choice("menu building commander activate arrival")
+townSource=Choice("menu building activate arrival")
 townStep=Choice("start input purchased closed")
-townResponse=Choice("none panel timeMarket offer construct secure")
-townRecruit=Choice("none hire revive")
-candidate=record("TownCandidate",status=Choice("absent alive dead"),faction=Range(0,8),
-     level=Range(0,74),mage=Range(0,5),guild=Array(Text(300),3),bonus=Range(0,32767),
-     enhanced=bool,select=bool,choice=Range(-1,9),mapRules=Range(0,2097151),memory=memoryCells)
-commanderOffer=record("CommanderOffer",operation=townRecruit,prompt=prompt,faction=Range(0,8),
-     abilities=Range(0,32767),experience=stock,memory=memoryEdits)
+townResponse=Choice("none panel timeMarket construct secure")
 # A left click can pay for a legal set of buildings with one visible
 # artifact. Only heroes owned by the active player supply items here.
 townWorks=record("TownWorks", available=Array(bool,44), garrison=Array(Range(-1,170),19),
@@ -2379,12 +2355,12 @@ townConstruction=record("TownConstruction", payer=townPayer, slot=Range(0,18), c
 townArrival=record("TownArrival", inventory=inventory, locked=stock, recovery=stock)
 gateOffer=record("GateOffer", slot=Range(0,18), building=Range(0,43), text=Text(420),
                  days=Range(0,365), recovery=Range(0,365))
-event("TownCommand",dict(city=townContext,origin=townSource,building=integer,npc=candidate,works=townWorks,
+event("TownCommand",dict(city=townContext,origin=townSource,building=integer,works=townWorks,
      demolition=bool,built=Array(bool,44),arrival=townArrival,
      key=Text(24),step=townStep,
      leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
      dict(action=townResponse,view="WindowResult",payment=resourceDelta,
-          upgrade=rankChange,resumeDemolition=bool,offer=commanderOffer,construction=townConstruction,gate=gateOffer),actions=True)
+          upgrade=rankChange,resumeDemolition=bool,construction=townConstruction,gate=gateOffer),actions=True)
 
 
 
@@ -2419,10 +2395,9 @@ def generate():
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose), ("Look", lookPhase),
-                           ("LessonGrant", trainingChoice), ("Pupil", pupilStatus), ("BowStage", bowStage),
-                           ("CommanderSheet", commanderSheet),
+                           ("BowStage", bowStage), ("CommanderSheet", commanderSheet),
                            ("TownSource", townSource), ("TownStep", townStep),
-                           ("TownResponse", townResponse), ("TownRecruit", townRecruit), ("TownPayer", townPayer),
+                           ("TownResponse", townResponse), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
                            ("Hidden", nightKind),
                            
