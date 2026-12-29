@@ -28,7 +28,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
         hover = T.death_stare.forecast({damage = damage, killed = deaths, target = target.name}),
         value = math.max(1, N.bounded(value)),
         act = function(battle: W.Battle)
-            battle:sound("deathstr.wav")
+            W.ui:sound("deathstr.wav")
             target:show(C.effect.deathStare)
             target:lose(damage, -1)
         end,
@@ -93,7 +93,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
             devil.count = (total + health - 1) // health
             devil.wound = devil.count * health - total
             devil.casts -= 1
-            battle:sound("RESURECT.wav")
+            W.ui:sound("RESURECT.wav")
             devil:show(C.effect.resurrection)
         end,
     }

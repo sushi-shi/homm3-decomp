@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local M = require("./machine_profiles")
 local N = require("../api/numbers")
+local W = require("../api/world")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
     if e.away then return end
@@ -63,7 +64,7 @@ local function critical(e: E.Damaging, r: E.DamagingResult)
     local chance = G.measure("chance", math.min(gun.count * 50, 10000), {level = hero.level})
     if chance > 0 and G.roll(1, 200) * 50 <= chance then
         r.amount = N.bounded(r.amount + target.health)
-        e.battle:log(T.field_artillery.critical())
+        W.ui:log(T.field_artillery.critical())
         target:show(C.effect.poof)
     end
 end
@@ -87,9 +88,9 @@ local function slow(e: E.Ordered, _: E.OrderedResult)
     local rank, speed = hero:skill(C.skill.artillery), target.speed
     if rank == 0 or speed <= 1 then return end
     target.speed = math.max(1, speed - rank)
-    e.battle:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
+    W.ui:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
         else T.machine_upgrades.slowMany({units = G.name("units", target.creature)}))
-    e.battle:sound("muckmire.wav")
+    W.ui:sound("muckmire.wav")
     target:show(C.effect.muckAndMire)
 end
 

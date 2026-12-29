@@ -3,7 +3,6 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "creaturetype.h"
-#include "soundmgr.h"
 #include "spelldefs.h"
 #include "era_actions.h"
 #include "era_battle.h"
@@ -215,26 +214,6 @@ int battleAt(combatManager& self, Call& c)
 int battleFree(combatManager& self, Call& c)
 {
     return number(c, openHex(self, c.args[0]));
-}
-
-int battleLog(combatManager& self, Call& c)
-{
-    if (strlen(c.text) > 512)
-        return fault(c, "a line of the battle log has at most 512 bytes");
-    if (!visible(self))
-        return refuse(c, "nobody is watching");
-    self.mainWindow->combat_message(c.text, true, false);
-    return Done;
-}
-
-int battleSound(combatManager& self, Call& c)
-{
-    if (!*c.text || !validSample(c.text, 32))
-        return fault(c, "a sound is the name of a .wav file");
-    if (!visible(self))
-        return refuse(c, "nobody is watching");
-    launch_sample(c.text);
-    return Done;
 }
 
 int battleSummon(combatManager& self, Call& c)

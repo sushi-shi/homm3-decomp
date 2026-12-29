@@ -236,14 +236,14 @@ local function aim(e: E.Attacking, _: E.AttackingResult)
 end
 
 local function hit(e: E.Attacked, r: E.AttackedResult)
-    local battle, source, target = e.battle, e.source, e.target
+    local source, target = e.source, e.target
     if not e.landed or source.control == target.control then return end
     local reaction = if e.ranged then shots[source.creature] else blows[source.creature]
     if react(source, target, reaction) then r.silence = true end
     -- The victim may have fallen in the meantime.
     if target.creature == c.mummy and able(target) and suitable(source)
         and touch(target, source, spell.curse, lasting(1, 255), 1) then
-        battle:log(T.enhanced_monsters.curse())
+        W.ui:log(T.enhanced_monsters.curse())
     end
     if target.disabled then r.silence = true end
 end
@@ -256,13 +256,13 @@ local elements = table.freeze({
 })
 
 local function activate(e: E.StackReady, _: E.StackReadyResult)
-    local battle, stack = e.battle, e.stack
+    local stack = e.stack
     if not able(stack) or not suitable(stack) then return end
     local unit, wound = stack.creature, stack.wound
     if (unit == c.hydra or unit == c.chaosHydra) and wound > 0 and N.succeeds(G.measure("chance", 0)) then
         local health = G.measure("health", 10, {creature = unit, quantity = stack.count, high = math.min(1000, wound)})
         stack:heal(health)
-        battle:log(T.enhanced_monsters.healed({health = health}))
+        W.ui:log(T.enhanced_monsters.healed({health = health}))
     elseif unit == c.troll and stack.count < stack.initial then
         stack.count += 1
         stack.wound = math.min(G.roll(1, 30), stack.health - 1)

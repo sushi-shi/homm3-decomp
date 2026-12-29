@@ -40,7 +40,7 @@ local function assume(battle: W.Battle, stack: W.Stack, from: W.Creature, to: W.
         lost:set(stack, math.min(lost:get(stack) + fallen, home:get(stack) * body.health, N.maximum))
     end
     local form = if count == 1 then G.name("unit", to.id) else G.name("units", to.id)
-    battle:log(if before == 1 then T.metamorphs.singleChange({form = form})
+    W.ui:log(if before == 1 then T.metamorphs.singleChange({form = form})
         else T.metamorphs.groupChange({form = form}))
 end
 

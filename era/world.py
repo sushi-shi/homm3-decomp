@@ -604,8 +604,6 @@ query("Battle", "stacks", [("side", INT)], List(Ref("Stack")), "The stacks of a 
 query("Battle", "stack", [("id", INT)], Ref("Stack"), "The stack with this number, nothing when it is gone.")
 query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex.")
 query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
-command("Battle", "log", [("text", TEXT)], "Add a line to the battle log. False when nobody is watching.")
-command("Battle", "sound", [("file", TEXT)], "Play a .wav file. False when nobody is watching.")
 command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))

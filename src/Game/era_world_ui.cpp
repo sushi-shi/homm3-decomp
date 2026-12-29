@@ -1,3 +1,4 @@
+#include "era_battle_hooks.h"
 #include "era_world_impl.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -240,8 +241,7 @@ int uiSound(Call& c)
 
 int uiLog(Call& c)
 {
-    if (!gpCombatManager || gpCombatManager->status != baseManager::STATUS_ACTIVE || gpCombatManager->IsQuickCombat() ||
-        !gpCombatManager->mainWindow)
+    if (!battleOpen() || gpCombatManager->IsQuickCombat() || !gpCombatManager->mainWindow)
         return refuse(c, "no battle is shown");
     gpCombatManager->mainWindow->combat_message(c.text, true, false);
     return Done;

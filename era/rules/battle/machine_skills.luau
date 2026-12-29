@@ -127,7 +127,7 @@ local function open(battle: W.Battle, gun: W.Stack, rank: number)
         end
     end
     if best then
-        battle:log(T.opening_artillery.shot())
+        W.ui:log(T.opening_artillery.shot())
         gun:volley(best, 1, power)
     end
 end

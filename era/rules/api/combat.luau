@@ -80,7 +80,7 @@ local function order(def: Order)
         local found = offer(e)
         if not found then return end
         r.done = true
-        e.battle:log(found.hover)
+        W.ui:log(found.hover)
         found.act(e.battle)
     end
 
