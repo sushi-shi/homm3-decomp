@@ -460,6 +460,9 @@ end
 The game asks for such numbers often, also for a hint or for a computer
 player's plans, so a handler reads and changes nothing.
 
+`SetupReady` runs when everybody has heroes and towns and the first day
+has not begun. It is the place to ask how the game shall be played.
+
 ## The older site interface
 
 A building that WoG adds to the map is a pyramid with a subtype.
