@@ -5,6 +5,7 @@ local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
+local Banks = require("./bank_encounters")
 local U, sites = C.creature, Guard.sites
 local game = W.game
 
@@ -88,6 +89,7 @@ local function reopen(vault: W.Object): boolean
     else
         -- Other banks draw their new guards and treasure from the scenario.
         vault:restock()
+        if G.enabled("dragonmaster") then Banks.court(vault) end
     end
     reinforce(vault.guards)
     vault.emptied = false

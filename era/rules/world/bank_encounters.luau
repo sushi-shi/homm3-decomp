@@ -5,10 +5,10 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 
 local U = C.creature
-local utopia = 25
+local utopia = C.object.dragonUtopia
 
--- The rolled court decides which four dragons guard the site. Quantities
--- and treasure use the same level even if a previous rule changed the gold.
+-- The stock that the game has drawn decides which four dragons guard the
+-- site, how many of them and how much gold.
 local courts = {
     {U.blackDragon, U.goldDragon, U.redDragon, U.greenDragon},
     {U.darknessDragon, U.diamondDragon, U.blackDragon, U.goldDragon},
@@ -16,24 +16,22 @@ local courts = {
     {U.azureDragon, U.crystalDragon, U.rustDragon, U.faerieDragon},
 }
 
-local function dragons(e: E.BankStock, r: E.BankStockResult)
-    if e.object ~= utopia then return end
-    local level = e.state + 1
-    local court = courts[level]
+local function court(vault: W.Object)
+    local level = if vault.kind == utopia then vault.grade else 0
+    local army = vault.guards
+    if level == 0 or not army then return end
     local counts: {number} = {}
-    for i, unit in ipairs(court) do
-        if not e.available[unit] then return end
+    for i, unit in ipairs(courts[level]) do
         local count = G.measure("power", 0, {creature = unit, quantity = 1, level = level, high = 32767})
-        if count == 0 then return end
+        if count == 0 or not W.game:creature(unit) then return end
         counts[i] = count
     end
-    r.replace = true
-    for i = 0, #r.guards - 1 do
-        local guard = r.guards[i]
-        guard.unit = court[i + 1] or -1
-        guard.count = counts[i + 1] or 0
-    end
-    r.resources[C.resource.gold] = G.measure("reward", 0, {resource = C.resource.gold, quantity = 1, level = level})
+    for slot = 1, 7 do army:set(slot, courts[level][slot] or U.blackDragon, counts[slot] or 0) end
+    vault:setPrize(C.resource.gold, G.measure("reward", 0, {resource = C.resource.gold, quantity = 1, level = level}))
+end
+
+local function dragons(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for _, vault in ipairs(W.game:objects(utopia)) do court(vault) end
 end
 
 -- Dragon Utopias suppress morale for every defending stack, including
@@ -54,4 +52,4 @@ local function newcomer(e: E.StackEntered, _r: E.StackEnteredResult)
     calm(e.battle, e.stack)
 end
 
-return table.freeze({dragons = dragons, utopiaMorale = utopiaMorale, newcomer = newcomer})
+return table.freeze({court = court, dragons = dragons, utopiaMorale = utopiaMorale, newcomer = newcomer})

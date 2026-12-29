@@ -2249,13 +2249,6 @@ event("BankDefinition", dict(kind=Range(0,32767), named=bool),
       dict(install=bool, name=Text(96), levels=Array(bankLevel,4), surrounded=bool,
            attackers=bankHexes, defenders=bankHexes), query=True)
 
-# The chosen state identifies this encounter even if an earlier listener
-# changed its treasure. Each replacement covers all guards and resources.
-event("BankStock", dict(kind=Range(0,32767), object=integer, state=Range(0,3),
-                        available=Array(bool,197)),
-      dict(replace=bool, guards=Array(gift,7), resources=Array(stock,7)), actions=True)
-
-
 # "owned" marks the entries of the list of 30 abilities that the creature has by
 # itself, "room" is the number of free lines. A pick counts from one.
 event("GuardTalent",dict(options=challenge,unit=creatureId,object=integer,subtype=integer,shots=stat,casts=stat,owned=stock,

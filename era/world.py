@@ -643,6 +643,7 @@ command("Object", "become", [("creature", INT)],
         "Turn a band into another creature. It keeps its number, temper, treasure and companions.")
 # The treasure of a creature bank. The guards are its `guards`.
 var("Object", "emptied", BOOL, "A creature bank that has been cleared. Assign false to open it again for everybody.")
+get("Object", "grade", INT, "Which of its four stocks a creature bank has drawn, from 1. 0 once its goods are others.")
 query("Object", "prize", [("resource", INT)], INT, "The goods in a creature bank.")
 command("Object", "setPrize", [("resource", INT), ("amount", INT)], "Change the goods in a creature bank.")
 get("Object", "prizeCreature", INT, "The creature that joins the victor over a bank, -1 for none.")
@@ -708,7 +709,7 @@ command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of
 
 # These tell about the site beneath a hero or a boat. The game's switch lifts
 # the visitor for the call.
-beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "prize", "setPrize",
+beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "grade", "prize", "setPrize",
            "prizeCreature", "prizeCount", "prizeArtifacts", "addArtifact", "clearPrize", "restock"}
 
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")

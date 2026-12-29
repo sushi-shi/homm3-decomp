@@ -67,7 +67,7 @@
   "dragonmaster": {
     "group": "Map setup",
     "description": "Give Dragon Utopias four distinct courts worth 25,000 to 100,000 gold. The middle courts require WoG creatures.",
-    "events": {"BankStock": "bank_encounters.dragons"},
+    "events": {"MapPrepared": {"rule": "bank_encounters.dragons", "priority": 9990}},
     "attributes": ["power", "reward"],
     "bindings": [
       {"rule": "world_rates.courtGuards", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},

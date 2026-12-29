@@ -448,6 +448,16 @@ int objectPrize(NewmapCell& self, Call& c)
     return number(c, store ? max(0, int(store->resources[c.args[0]])) : 0);
 }
 
+int objectGrade(NewmapCell& self, Call& c)
+{
+    const type_creature_bank* store = bank(self);
+    const int row = bankOf(self.type, self.objectIndex);
+    for (int i = 0; store && row >= 0 && i < CREATURE_BANK_LEVEL_COUNT; ++i)
+        if (!memcmp(store->resources, bankTraits(row).m_levels[i].m_resources, sizeof(store->resources)))
+            return number(c, i + 1);
+    return number(c, 0);
+}
+
 int objectSetPrize(NewmapCell& self, Call& c)
 {
     type_creature_bank* store = bank(self);
