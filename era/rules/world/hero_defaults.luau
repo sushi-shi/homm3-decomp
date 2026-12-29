@@ -12,7 +12,11 @@ local ballista, tent = 0, 2
 local spell = C.spell
 
 local function configure(_: E.Configuring, _r: E.ConfiguringResult)
-    if Policy.heroes() then W.game.rules.upgradeLoops = false end
+    if not Policy.heroes() then return end
+    local game, note = W.game, T.rebalanced_heroes
+    game.rules.upgradeLoops = false
+    if not G.enabled("specialization") then game:setBiography(C.hero.inteus, note.inteus()) end
+    if not Policy.neutralTown() and not Policy.estates() then game:setBiography(C.hero.thunar, note.thunar()) end
 end
 
 -- Skills are listed in portrait order as pairs of skill and mastery.
@@ -239,15 +243,14 @@ local function blessings(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, hero in ipairs(W.game.heroes) do bless(hero, daily(hero.id)) end
 end
 
-local function notice(e: E.HeroNote, r: E.HeroNoteResult)
-    if not Policy.heroes() then return end
+-- A right click on the portrait tells what is new about the hero, with Ctrl
+-- if achievements are shown there.
+local function notice(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or not Policy.heroes() or G.enabled("achievements") and not e.ctrl then return end
     local note = T.rebalanced_heroes
-    if e.hero == C.hero.inteus and not G.enabled("specialization") then r.biography = note.inteus() end
-    if e.hero == C.hero.thunar and not Policy.neutralTown() and not Policy.estates() then
-        r.biography = note.thunar()
-    end
-    local h = opening(e.hero)
-    local talent = perks.ability(e.hero)
+    local h = opening(hero.id)
+    local talent = perks.ability(hero.id)
     local changes = if talent then talent.detail else ""
     local stats = h.stats
     if stats then
@@ -267,12 +270,14 @@ local function notice(e: E.HeroNote, r: E.HeroNoteResult)
     for _, id in ipairs(h.spells) do
         changes ..= "\n" .. note.learn({spell = G.name("spell", id)})
     end
-    local b = daily(e.hero)
+    local b = daily(hero.id)
     if b.gold > 0 then changes ..= "\n" .. note.gold({amount = b.gold}) end
     if b.mana > 0 then changes ..= "\n" .. note.mana({amount = b.mana}) end
     if b.movement > 0 then changes ..= "\n" .. note.movement({amount = b.movement}) end
     if b.experience > 0 then changes ..= "\n" .. note.dailyExperience({amount = b.experience}) end
-    if changes ~= "" then r.notice = note.defaults({changes = changes}) end
+    if changes == "" then return end
+    r.handled = true
+    W.ui:popup(note.defaults({changes = changes}))
 end
 
 return table.freeze({configure = configure, prepare = prepare, blessings = blessings, notice = notice})

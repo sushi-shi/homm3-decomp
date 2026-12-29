@@ -1864,10 +1864,6 @@ event("Settlement",dict(site=integer),
            squares=Array(Choice("keep free stump"),6)))
 
 
-event("HeroNote",dict(hero=Range(0,155)),dict(biography=Text(640), notice=Text(720)))
-
-
-
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
                          hp=integer, spellLevel=integer, damage=bool, anyHex=bool),
       dict(damage=stat, hp=amount, commander=Range(0,32767), mana=stat, drain=stat,

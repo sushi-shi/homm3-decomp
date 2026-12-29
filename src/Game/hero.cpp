@@ -3338,9 +3338,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 }
                 break;
             case PORTRAIT_ID:
-                if (rightMouse && holding_artifact.type == eArtifactNone && Era::balancedHint(gpHVHero->id,
-                        (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) != 0))
-                    break;
                 if (holding_artifact.type == eArtifactNone) {
                     const char* story = gpHVHero->get_biography();
                     // WoG tells the hero's usual story also under a new name.

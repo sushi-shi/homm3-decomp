@@ -188,8 +188,10 @@ query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
-# The two tables of a town are for a rule on Configuring, which comes again
-# when a saved game is loaded.
+# These tables are for a rule on Configuring, which comes again when a saved
+# game is loaded.
+command("Game", "setBiography", [("hero", INT), ("text", TEXT)],
+        "The story that a click on the portrait of a hero tells. Refused outside of Configuring.")
 command("Game", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("upgraded", INT)],
         "The towns of a faction breed other creatures in a tier 1 to 7. Refused outside of Configuring.")
 command("Game", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],

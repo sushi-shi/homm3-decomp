@@ -6,6 +6,7 @@
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_calendar.h"
+#include "era_balance.h"
 #include "era_cells.h"
 #include "era_hooks.h"
 #include "era_sites.h"
@@ -239,6 +240,16 @@ int gameRecruit(Call& c)
         return fault(c, "a town has a faction of 0 to 8 and dwellings of level 1 to 7");
     const int unit = gDwellingType[faction][tier + (c.args[2] ? kNumCreatureTypesPerTown : 0)];
     return handle(c, findCreature(unit) ? unit : -1);
+}
+
+int gameSetBiography(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumHeroes || !c.text)
+        return fault(c, "a hero is 0 to 155");
+    if (!beingConfigured())
+        return refuse(c, "the heroes are ready");
+    changeBiography(c.args[0], c.text);
+    return Done;
 }
 
 int gameSetLine(Call& c)

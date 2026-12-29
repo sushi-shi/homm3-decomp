@@ -154,7 +154,7 @@
       "MapRead": {"rule": "hero_defaults.prepare", "priority": 9000},
       "MapPrepared": {"rule": "hero_defaults.blessings", "priority": 9000},
       "Champion": "champion_perks.champion",
-      "HeroNote": "hero_defaults.notice"
+      "Clicked": {"rule": "hero_defaults.notice", "when": {"screen": "hero", "item": "portrait", "right": true}}
     },
     "attributes": ["reward"],
     "bindings": [

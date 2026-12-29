@@ -11,7 +11,8 @@ void startHeroes();
 int championPicture(int id);
 int heroUpgrade(int unit, int upgrade);
 const char* biography(int id, const char* original);
-bool balancedHint(int id, bool control);
+// The story of a hero for this game, from a rule on Configuring.
+void changeBiography(int id, const char* text);
 void recruitTable(int id, THeroTraits& traits);
 bool freePromotion(int type);
 void setupSettlements();

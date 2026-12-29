@@ -35,6 +35,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <string>
 
 extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
 
@@ -43,7 +44,7 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
 static THeroSpecificAbility s_original[kNumHeroes];
 static ChampionResult s_heroes[kNumHeroes];
-static HeroNoteResult s_notes[kNumHeroes];
+static std::string s_stories[kNumHeroes];
 static int s_pictures[kNumHeroes];
 static bool s_playing;
 static bool s_changed;
@@ -163,20 +164,14 @@ static void classTalents()
     }
 }
 
-const char* biography(int id, const char* original)
+void changeBiography(int id, const char* text)
 {
-    if (handles(onHeroNote) && unsigned(id)<kNumHeroes && s_notes[id].biography[0])
-        return s_notes[id].biography;
-    return original;
+    s_stories[id] = text;
 }
 
-bool balancedHint(int id, bool control)
+const char* biography(int id, const char* original)
 {
-    if (!handles(onHeroNote) || unsigned(id)>=kNumHeroes || !s_notes[id].notice[0] ||
-        (!control && handles(onAchievement)))
-        return false;
-    NormalDialog(s_notes[id].notice,NORMAL_DIALOG_POPUP,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    return true;
+    return unsigned(id)<kNumHeroes && !s_stories[id].empty() ? s_stories[id].c_str() : original;
 }
 
 static void applyChampion(THeroSpecificAbility& a, const ChampionResult& changed)
@@ -197,12 +192,6 @@ static void applyChampion(THeroSpecificAbility& a, const ChampionResult& changed
 void configureBalance(bool loading)
 {
     s_playing = loading;
-    if (handles(onHeroNote))
-        for (int id=0; id<kNumHeroes; ++id) {
-            HeroNote note = {id};
-            memset(&s_notes[id],0,sizeof(HeroNoteResult));
-            emit(note,s_notes[id]);
-        }
     s_changed=plugins() || handles(onChampion) || handles(onSailingSkill);
     if (s_changed)
         memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
@@ -234,6 +223,8 @@ void restoreBalance()
 {
     if (s_changed)
         memcpy(g_heroSpecificAbilitiesImp,s_original,sizeof(s_original));
+    for (int id=0; id<kNumHeroes; ++id)
+        s_stories[id].erase();
     s_changed=false;
     s_playing = false;
 }
