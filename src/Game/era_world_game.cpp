@@ -370,10 +370,14 @@ int playerEnter(playerData& self, Call& c)
 {
     if (c.args[0] < -1 || c.args[0] > 127)
         return fault(c, "a player lasts -1 to 127 days without a town");
-    return enterPlayer(colorOf(self), c.args[0]) ? Done : refuse(c, "the color or a team is not free");
+    if (c.args[1] >= 0 && gpGame->playerDead[c.args[1]])
+        return refuse(c, "the ally is out of the game");
+    return enterPlayer(colorOf(self), c.args[0], c.args[1]) ? Done : refuse(c, "the color or a team is not free");
 }
 
 int playerBanner(playerData& self, Call& c) { return words(c, gOwnedByColor[colorOf(self)]); }
+int playerVacant(playerData& self, Call& c) { return number(c, vacant(colorOf(self))); }
+
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }
 
 bool present(const playerData& self)

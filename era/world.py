@@ -144,7 +144,7 @@ query("Game", "canAlly", [("teams", List(INT))], BOOL,
       "Whether the map can be won with these teams, one for each color from red on, -1 to keep one: a person must "
       "not be allied with the player to beat, and at least two teams have to fight.")
 command("Game", "setTeams", [("teams", List(INT))], "Put every color on a team. Refused as in `canAlly`.")
-get("Game", "vacancy", Ref("Player"), "A color nobody plays that a rule can bring into the game.")
+get("Game", "vacancy", Ref("Player"), "The last color that is vacant, nothing if all play.")
 get("Game", "maxHeroes", INT, "How many heroes a player can have on the map.")
 get("Game", "players", List(Ref("Player")), "The players still in the game, by color.")
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
@@ -342,10 +342,11 @@ entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
 get("Player", "name", TEXT, "The player's name.")
 get("Player", "colorName", TEXT, "The name of the color.")
-command("Player", "enter", [("days", INT)],
-        "Bring a vacant color into the game as a computer player without allies and without a stock. It may last some "
-        "days without a town, -1 for any time. Refused if somebody plays the color or all teams are taken.")
 get("Player", "banner", TEXT, "What the game writes on this player's property, such as `Owned by the Red Player`.")
+get("Player", "vacant", BOOL, "Nobody plays this color and nothing on the map is theirs. A rule can bring it into the game.")
+command("Player", "enter", [("days", INT), ("ally", Ref("Player", optional=True))],
+        "Bring a vacant color into the game as a computer player without a stock, on the team of an ally or on one of "
+        "its own. It may last some days without a town, -1 for any time. Refused if the color is not vacant.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
@@ -460,6 +461,11 @@ get("Hero", "experienceRoom", INT, "Experience the hero can still gain before th
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
 query("Hero", "recruitable", [("player", Ref("Player"))], BOOL, "Whether the taverns of a player may offer the hero now.")
+get("Hero", "idle", BOOL, "The map allows the hero, who has not served anybody yet and waits in no tavern.")
+command("Hero", "enlist", [("player", Ref("Player")), ("square", Ref("Square"))],
+        "Put a hero who serves nobody on clear land in the service of a player, with the troops the hero has and a "
+        "day's movement. Refused for a hero in a tavern or without room for another one.")
+command("Hero", "rest", [], "Give the hero the movement of a whole day, with the troops and artifacts of now.")
 command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
@@ -638,6 +644,7 @@ query("Square", "seen", [("player", Ref("Player"))], BOOL, "Whether a player has
 get("Square", "blocked", BOOL, "Nobody can enter it.")
 get("Square", "entrance", BOOL, "The entrance of an object.")
 get("Square", "open", BOOL, "Ground without an object or an entrance. A hero who stands there does not count.")
+get("Square", "clear", BOOL, "Dry land with nothing on it that a hero could step on.")
 get("Square", "object", Ref("Object"), "What covers it.")
 command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
         "Close a pass with a garrison that nobody holds. Its entrance is this square. An upright gate closes a way that "

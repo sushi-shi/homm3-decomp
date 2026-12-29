@@ -118,7 +118,7 @@
   },
   "hidden_enemies": {
     "description": "From month two, raiding parties may appear outside towns on Mondays. Unfortified settlements run twice the risk. The invaders bring larger armies as time passes.",
-    "events": {"Raid": "monday_raids.invade", "RaiderArmy": "monday_raids.muster"},
+    "events": {"TurnStarted": {"rule": "monday_raids.invade", "priority": 2800}, "PlayerLost": "monday_raids.lost"},
     "attributes": ["chance", "growth", "reward"],
     "bindings": [
       {"rule": "missions_rates.raidChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"scale": true}}]},

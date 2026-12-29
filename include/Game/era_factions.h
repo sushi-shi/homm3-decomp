@@ -16,9 +16,16 @@ void offerExtensionHeroes();
 bool offerHero(int id, int player);
 // Whether the taverns of a player may offer this hero now.
 bool canRecruit(int id, int player);
-// A vacant color joins the game without allies. It may last some days
-// without a town, -1 for any time.
-bool enterPlayer(int color, int days);
+// Nobody plays this color and nothing on the map is theirs.
+bool vacant(int color);
+// A vacant color joins the game, on the team of an ally or on its own with
+// -1. It may last some days without a town, -1 for any time.
+bool enterPlayer(int color, int days, int ally);
+// Whether nobody has had a hero yet. Puts one who serves nobody on clear land.
+bool idleHero(int id);
+bool enlistHero(hero& who, int player, const type_point& at);
+// Dry land with nothing on it.
+bool clearLand(const NewmapCell& cell);
 // Takes a town as in a conquest.
 bool captureTown(town& site, int player);
 // Puts a free hero at the gate, in the service of the town's owner.
@@ -45,7 +52,6 @@ void restoreTeams();
 bool playableTeams(const int* teams);
 // Give a town with its troops and heroes to a player, or to nobody.
 bool handTown(town& city, int recipient);
-void invaders();
 // WantedNotice stores hero + 1 or KingdomNotice minus the new kingdom's seat.
 enum { KingdomNotice = -10 };
 void bountyTurn(int player, bool announce);
@@ -55,11 +61,10 @@ bool spawnRogue(int owner, int id, type_point point, int day, const BountyResult
 bool canRecruitCaptive(const hero& who, type_point home);
 void placeCaptive(hero& who, int owner, type_point home);
 int vacantColor();
-int freeTeam(bool hidden = false);
+int freeTeam();
 bool canReserveHero(int id);
 int freePrisoner();
 int spareHero(int except, int player);
-bool stageArmy(const town& site, type_point& destination);
 bool assignHero(hero& who, int owner);
 void placeUnownedHero(hero& who, int owner, type_point point);
 void settleHero(hero& who, int owner, type_point point);

@@ -394,6 +394,22 @@ int heroOfferTroops(hero& self, Call& c)
 int heroUnused(hero& self, Call& c) { return number(c, unplacedExtensionHero(self.id)); }
 int heroRecruitable(hero& self, Call& c) { return number(c, findPlayer(c.args[0]) && canRecruit(self.id, c.args[0])); }
 
+int heroIdle(hero& self, Call& c) { return number(c, idleHero(self.id)); }
+
+int heroEnlist(hero& self, Call& c)
+{
+    if (!findPlayer(c.args[0]) || !findSquare(c.args[1]))
+        return fault(c, "enlisting needs a player and a square of the map");
+    return enlistHero(self, c.args[0], squarePoint(c.args[1])) ? Done
+        : refuse(c, "the hero is not free, the land is not clear or the player has no room");
+}
+
+int heroRest(hero& self, Call&)
+{
+    self.maxMobility = self.currMobility = self.GetMobility();
+    return Done;
+}
+
 int heroOffer(hero& self, Call& c)
 {
     return findPlayer(c.args[0]) && offerHero(self.id, c.args[0]) ? Done : refuse(c, "the map has a use for this hero");

@@ -17,7 +17,7 @@ local wild, beaten = 1, 2
 
 local function clear(x: number, y: number, z: number): boolean
     local square = W.game:square(x, y, z)
-    return square ~= nil and square.open and not square.water and not square.blocked and not square.object
+    return square ~= nil and square.clear
 end
 
 -- Across the pass, and on either approach. Transpose for a vertical gate.

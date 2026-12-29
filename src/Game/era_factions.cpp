@@ -162,8 +162,7 @@ void restoreTeams()
         int team = read(StartingAlliance, i);
         if (team == -1)
             gpGame->sMapHeader.teamInfo[i] = -1;
-        // Hidden Enemies can use label 8 when seven teams are taken.
-        else if (team > 0 && team <= kNumPlayers + 1)
+        else if (team > 0 && team <= kNumPlayers)
             gpGame->sMapHeader.teamInfo[i] = char(team - 1);
     }
 }
@@ -393,17 +392,20 @@ bool handTown(town& city, int recipient)
     return true;
 }
 
-int vacantColor()
+bool vacant(int color)
 {
-    for (int i = kNumPlayers - 1; i >= 0; --i) {
-        const playerData& p = gpGame->player[i];
-        if (gpGame->playerDead[i] && !p.IsHuman() && !p.numHeroes && !p.numTowns)
-            return i;
-    }
-    return -1;
+    return gpGame->playerDead[color] && !gpGame->player[color].numHeroes && !gpGame->player[color].numTowns;
 }
 
-int freeTeam(bool hidden)
+int vacantColor()
+{
+    int color = kNumPlayers - 1;
+    while (color >= 0 && !vacant(color))
+        --color;
+    return color;
+}
+
+int freeTeam()
 {
     int used[kNumPlayers], count = 0;
     for (int player = 0; player < kNumPlayers; ++player) {
@@ -413,10 +415,6 @@ int freeTeam(bool hidden)
         if (std::find(used, used + count, id) == used + count)
             used[count++] = id;
     }
-    // ES_763_GetHiddenEnemiesAlliance uses 8 as an unallied team label,
-    // even when one of the ordinary numbers is free. It is never a player slot.
-    if (hidden && count >= 7)
-        return 8;
     for (int team = kNumPlayers - 1; team >= 0; --team) {
         if (std::find(used, used + count, team) == used + count)
             return team;
@@ -588,10 +586,10 @@ bool canRecruit(int id, int player)
     return freeFor(id,-1,player);
 }
 
-bool enterPlayer(int color, int days)
+bool enterPlayer(int color, int days, int ally)
 {
-    const int team = freeTeam();
-    if (color != vacantColor() || team < 0)
+    const int team = ally < 0 ? freeTeam() : gpGame->sMapHeader.teamInfo[ally];
+    if (!vacant(color) || team < 0)
         return false;
     Bonus nothing = {0};
     activate(color,team,nothing,days);
@@ -631,160 +629,27 @@ bool stationHero(town& site, hero& who)
     return true;
 }
 
-static bool openField(const NewmapCell& c)
+bool clearLand(const NewmapCell& c)
 {
     return c.GroundSet < eTerrainWater && c.Passable && !c.IsBlocked && !c.is_trigger && c.type == NOTHING;
 }
 
-// Last open square in the original left-to-right scan below the gate.
-//         . . T . .
-//         + + + + +
-//         + + + + +
-//         + + + + +
-bool stageArmy(const town& site, type_point& destination)
+bool idleHero(int id)
 {
-    bool found = false;
-    const int left = max(0, site.mapX - 2), right = min(MAP_WIDTH - 1, site.mapX + 2);
-    const int top = site.mapY + 1, bottom = min(MAP_HEIGHT - 1, site.mapY + 3);
-    if (unsigned(site.mapZ) >= gpGame->GetNumMapLevels())
+    return freeFor(id, -1, NO_PLAYER);
+}
+
+bool enlistHero(hero& who, int player, const type_point& at)
+{
+    if (!canReserveHero(who.id) || gpGame->heroAllocInfo[who.id] != hero::HERO_AVAILABILITY_FREE ||
+        gpGame->playerDead[player] ||
+        gpGame->player[player].numHeroes >= maxHeroes() || !clearLand(*gpGame->get_cell(at)))
         return false;
-    for (int y = top; y <= bottom; ++y) {
-        for (int x = left; x <= right; ++x) {
-            const NewmapCell* cell = gpGame->worldMap.cell(x, y, site.mapZ);
-            if (openField(*cell)) {
-                destination = type_point(x, y, site.mapZ);
-                found = true;
-            }
-        }
-    }
-    return found;
+    settleHero(who, player, at);
+    who.maxMobility = who.currMobility = who.GetMobility();
+    return true;
 }
 
-// The original draws the spells and the artifact first, then adds the
-// experience, and hands everything over after it.
-static void equip(hero* who, const RaidResult& raid)
-{
-    int choices[kNumArtifacts], count = 0;
-    int i;
-    for (i = 10; i <= 69 && i < kNumSpells; ++i)
-        if (!gpGame->m_spellDisabledInfo[i] && akSpellTraits[i].m_level <= raid.maxLevel)
-            choices[count++] = i;
-    int spells[10], learned = 0, gift = -1;
-    for (i = 0; i < raid.spells && i < 10 && count; ++i)
-        spells[learned++] = choices[Random(0, count - 1)];
-    if (raid.equipment) {
-        count = 0;
-        for (i = 7; i <= 122; ++i) {
-            const TArtifactTraits& t = akArtifactTraits[i];
-            if (!t.m_disabled && !gpGame->reservedArtifactInfo[i] &&
-                t.m_class >= ArtifactClassTreasure && t.m_class <= ArtifactClassMinor &&
-                t.m_comboType < 0)
-                choices[count++] = i;
-        }
-        if (count)
-            gift = choices[Random(0, count - 1)];
-    }
-    if (raid.experience)
-        who->GiveExperience(raid.experience, true, false);
-    if (!who->IsWieldingArtifact(eArtifactSpellbook))
-        who->GiveArtifact(eArtifactSpellbook, false, false);
-    for (i = 0; i < learned; ++i)
-        who->AddSpell(SpellID(spells[i]));
-    // HE:A4 uses both checks of GiveArtifact (common.cpp 4607-4622).
-    if (gift >= 0)
-        who->GiveArtifact(TArtifact(gift));
-    // A specialty in Intelligence does not count here.
-    static const int percent[] = { 100, 125, 150, 200 };
-    who->mana = short(who->GetPrimarySkill(ePriSkillKnowledge) *
-        percent[who->SSLevel[eSecSkillIntelligence]] / 10);
-}
-
-// Slots that nothing is drawn for keep the hero's own troops.
-static bool armyFor(const hero& who, const RaidResult& raid, armyGroup& troops)
-{
-    int faction = who.hero_class / 2;
-    if (faction < 0 || faction >= kNumTownTypes)
-        return false;
-    RaiderArmy e = { raid.weeks, raid.tier };
-    RaiderArmyResult r = {{0}};
-    int i;
-    for (i = 0; i < 7; ++i) {
-        e.base[i] = gDwellingType[faction][i];
-        e.upgrades[i] = gDwellingType[faction][7 + i];
-        if (!unitAvailable(e.base[i]) || !unitAvailable(e.upgrades[i]))
-            return false;
-        e.growth[i] = akCreatureTypeTraits[e.base[i]].growthRate;
-        e.upgradeGrowth[i] = akCreatureTypeTraits[e.upgrades[i]].growthRate;
-        r.creatures[i] = -1;
-    }
-    if (!emit(e, r))
-        return false;
-    troops = who.heroArmy;
-    for (i = 0; i < 7; ++i) {
-        if (r.creatures[i] >= 0 && !r.counts[i])
-            troops.Dismiss(i);
-        if (!r.counts[i])
-            continue;
-        if (!unitAvailable(r.creatures[i]))
-            return false;
-        troops.armies[i] = TCreatureType(r.creatures[i]);
-        troops.numTroops[i] = r.counts[i];
-    }
-    return troops.HasCreatures();
-}
-
-void invaders()
-{
-    if (!handles(onRaid) || gpGame->day != 1 || gpGame->month <= 1)
-        return;
-    int color = kNumPlayers - 1;
-    while (color >= 0 && (!gpGame->playerDead[color] ||
-           gpGame->player[color].numHeroes || gpGame->player[color].numTowns))
-        --color;
-    if (color < 0)
-        return;
-    int team = read(InvaderTeam, 0) - 1;
-    if (team < 0 || team >= kNumPlayers)
-        team = freeTeam(true);
-    playerData& p = gpGame->player[color];
-    int day = gpGame->get_current_turn();
-    int left = 0;
-    for (int id = 0; id < kNumHeroes; ++id)
-        left += freeFor(id, -1, NO_PLAYER);
-    for (int i = 0; i < gpGame->townPool.size() && left > 0 && p.numHeroes < maxHeroes(); ++i) {
-        town& site = gpGame->townPool[i];
-        type_point point;
-        if (!stageArmy(site, point))
-            continue;
-        Raid e = { day, site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner), site.playerOwner < 0,
-                   site.IsCastle(), gpGame->sSetup.difficulty, Random(0, 99) };
-        RaidResult raid = {0};
-        if (!emit(e, raid) || !raid.invade)
-            continue;
-        int id = spareHero(-1, NO_PLAYER);
-        if (id < 0)
-            break;
-        hero* who = gpGame->GetHero(THeroID(id));
-        armyGroup troops;
-        if (!armyFor(*who, raid, troops))
-            continue;
-        --left;
-        if (gpGame->playerDead[color]) {
-            revive(color, team, raid.resources, raid.days);
-            if (team != 8)
-                store(InvaderTeam, 0, team + 1);
-        }
-        settleHero(*who, color, point);
-        for (int n = 0; n < 7; ++n)
-            if (troops.armies[n] != who->heroArmy.armies[n] || troops.numTroops[n] != who->heroArmy.numTroops[n])
-                setStack(who->heroArmy, n, troops.armies[n], troops.numTroops[n]);
-        equip(who, raid);
-        who->maxMobility = who->currMobility = who->GetMobility();
-    }
-}
-}
-
-namespace Era {
 // The leader needs a clear centre and at least six clear neighbours.
 //   1 4 7
 //   2 @ 8
@@ -797,7 +662,7 @@ bool rogueSite(type_point point)
     int count = 0;
     for (int i = 0; i < 9; ++i) {
         const NewmapCell& c = *gpGame->worldMap.cell(point.x+i/3-1, point.y+i%3-1, point.z);
-        if (openField(c))
+        if (clearLand(c))
             ++count;
         else if (i == 4)
             return false;
@@ -1136,7 +1001,7 @@ bool canRecruitCaptive(const hero& who, type_point home)
     return unsigned(home.x) < MAP_WIDTH && unsigned(home.y) < MAP_HEIGHT &&
         unsigned(home.z) < gpGame->GetNumMapLevels() && canReserveHero(who.id) &&
         gpGame->heroAllocInfo[who.id] == hero::HERO_AVAILABILITY_FREE &&
-        openField(*gpGame->get_cell(home));
+        clearLand(*gpGame->get_cell(home));
 }
 
 // Option 725, lines 574 and 584. The roster change is already committed.

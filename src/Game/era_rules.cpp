@@ -702,8 +702,6 @@ void startTurn(int player)
     TurnOrder ready(TurnPhaseReady, player, first, &rules);
     if (!ready.before(2900))
         return;
-    if (first)
-        invaders();
     // Option 745 promotes monsters between the mill draws and this point.
     ready.finish();
 }

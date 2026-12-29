@@ -643,7 +643,6 @@ static bool validStateValue(Field field, int value)
     // Player and hero references are one-based. A missing entry denotes
     // none.
     case Outlaws:
-    case InvaderTeam:
         return value >= 1 && value <= kNumPlayers;
     case WantedNotice:
     case BanditHero:

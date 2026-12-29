@@ -984,14 +984,6 @@ event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
                          count=amount, radius=Range(0, 19), notice=Text(128)))
 
 
-event("Raid", dict(day=integer, human=bool, neutral=bool, fort=bool, difficulty=Range(0, 4), roll=chance),
-      dict(invade=bool, chance=chance, resources=bonus, days=Range(0, 128), experience=amount,
-           spells=Range(0, 10), maxLevel=Range(0, 5), equipment=bool,
-           tier=Range(0, 6), weeks=amount))
-event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 7),
-                         upgrades=Array(creatureId, 7), growth=Array(stat, 7),
-                         upgradeGrowth=Array(stat, 7)),
-      dict(creatures=Array(creatureId, 7), counts=Array(amount, 7)))
 
 
 # Bound movement endpoints. Two-slot operations use positions 0 and 1.

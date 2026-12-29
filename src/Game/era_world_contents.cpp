@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_factions.h"
 #include "adventureobjecttype.h"
 #include "adventuremapwindow.h"
 #include "advmgr.h"
@@ -665,6 +666,7 @@ int squareSeen(NewmapCell&, Call& c)
     return number(c, mapExtra && (GetMapExtra(squarePoint(c.id)) & (1 << c.args[0])) != 0);
 }
 
+int squareClear(NewmapCell& self, Call& c) { return number(c, clearLand(self)); }
 int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
 
 static bool open(const NewmapCell& cell, bool water)

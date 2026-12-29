@@ -9,7 +9,7 @@ namespace Era {
 // Gaps are retired slots. Keep each following field at its saved offset.
 enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mithril = 7,
              AITarget, MonsterLoot, SiteOwner = 14,
-             ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown, InvaderTeam = 21,
+             ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown,
              DragonNames = 32, StackType = 40, StackCount, StackXP, StackBanner,
              BannerOrdersSaved, BannerCount, Reborn, CarriedReborn, Outlaws, OutlawDay, PriceOnHead,
              WantedNotice, Achievements, NightEvents, AssassinsHired, NeutralOwner, BankNoMorale = 57,
