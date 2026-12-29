@@ -25,19 +25,9 @@ local function number(e: E.TownNumber, r: E.TownNumberResult)
     if e.what == "income" and e.town then r.value = math.min(most, r.value + wages:get(e.town)) end
 end
 
-local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "town" or r.count >= #r.items then return end
-    local control = r.items[r.count]
-    control.name = "Labor"
-    control.sprite = "peons.def"
-    control.hint = words.hint()
-    control.help = words.help()
-    control.x = 214
-    control.y = 434
-    control.width = 18
-    control.height = 18
-    control.optional = true
-    r.count += 1
+local function button(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    local button = W.ui:button("Labor", "peons.def", 214, 434)
+    if button then button.hint, button.help = words.hint(), words.help() end
 end
 
 -- The visitor can offer troops only when nobody defends the town. A hero

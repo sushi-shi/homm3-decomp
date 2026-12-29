@@ -10,7 +10,7 @@
       "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?"
     },
     "events": {
-      "ScreenControls": "town_labor.button",
+      "ScreenOpened": {"rule": "town_labor.button", "when": {"screen": "town"}},
       "Clicked": {"rule": "town_labor.press", "when": {"screen": "town", "button": "Labor", "right": false}},
       "KeyPressed": {"rule": "town_labor.shortcut", "when": {"screen": "town", "key": 25, "shift": true, "ctrl": false, "alt": false}},
       "TownNumber": {"rule": "town_labor.number", "priority": 300}
