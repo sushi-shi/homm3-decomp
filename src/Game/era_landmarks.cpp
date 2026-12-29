@@ -442,7 +442,7 @@ static void configureServices()
                 rejectRequest(listener,"attached landmark needs a visit handler");
                 continue;
             }
-            if (r.weekly || r.monthly || r.lessons || r.riddles || r.species || r.artifactOrders ||
+            if (r.weekly || r.monthly || r.riddles || r.species || r.artifactOrders ||
                 r.prayer || r.penaltySlot || r.supplySlot || r.supply.size) {
                 rejectRequest(listener,"this landmark service needs a WoG map subtype");
                 continue;
@@ -879,27 +879,6 @@ static bool sameWorkshopStock(const hero& who, const Visit& e)
     return true;
 }
 
-// A book and its first lesson can be one purchase. Check the original
-// scroll before handing out either, even when a second copy still exists.
-static bool canCopyScroll(const hero& who, const Visit& e, const VisitResult& r)
-{
-    if (r.spell < 0 || who.is_in_spellbook(SpellID(r.spell)) ||
-        (r.artifact >= 0 && r.artifact != eArtifactSpellbook) ||
-        (!who.IsWieldingArtifact(eArtifactSpellbook) && r.artifact != eArtifactSpellbook))
-        return false;
-    const int slot = r.tear.slot;
-    if (r.tear.worn) {
-        if (unsigned(slot) >= kNumArtifactSlots || r.doff == slot || r.consume[slot] ||
-            e.wornSpells[slot] != r.spell)
-            return false;
-        const type_artifact& item = who.get_artifact(TArtifactSlot(slot));
-        return item.type == eArtifactSpellScroll && item.spell == r.spell;
-    }
-    return unsigned(slot) < HERO_BACKPACK_CAPACITY && r.remove != slot && !r.discard[slot] &&
-        e.items[slot].id == eArtifactSpellScroll && e.items[slot].scroll == r.spell &&
-        samePackItem(who,e,slot);
-}
-
 // GiveArtifact can equip an award, pack a duplicate or assemble a
 // combination. Only an identifiable new copy can be given back.
 static void rememberPrize(VisitPrize& prize, int id, const Visit& before, const hero& who)
@@ -923,7 +902,7 @@ static void rememberPrize(VisitPrize& prize, int id, const Visit& before, const 
 
 static bool canReturnPrize(const VisitPrize* prize, const hero& who, const VisitResult& r)
 {
-    if (!prize || prize->id < 7 || r.artifact >= 0 || r.tear.slot >= 0 || r.scroll >= 0)
+    if (!prize || prize->id < 7 || r.artifact >= 0 || r.scroll >= 0)
         return false;
     const int slot = prize->slot;
     if (prize->worn)
@@ -1048,7 +1027,6 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         (r.artifact > 0 && !akArtifactTraits[r.artifact].m_name) ||
         (r.spell >= 0 && int(who->is_in_spellbook(SpellID(r.spell))) != e.learned[r.spell]) ||
         (r.skill >= 0 && who->SSLevel[r.skill] != e.mastery[r.skill]) ||
-        (r.tear.slot >= 0 && !canCopyScroll(*who,e,r)) ||
         (r.returnPrize && !canReturnPrize(prize,*who,r)) ||
         (r.skill >= 0 && r.rank && !who->SSLevel[r.skill] && learnedSkills(who) >= maxSkills()))
         return false;
@@ -1115,12 +1093,6 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         else
             who->clearBackpackSlot(prize->slot);
         prize->id = -1;
-    }
-    if (r.tear.slot >= 0) {
-        if (r.tear.worn)
-            who->remove_artifact(TArtifactSlot(r.tear.slot));
-        else
-            who->clearBackpackSlot(r.tear.slot);
     }
     if (r.spell >= 0)
         who->AddSpell(r.spell);
@@ -1237,7 +1209,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
 {
     const int site = visitSite(e);
     const type_point point(e.x,e.y,e.z);
-    r.tear.slot = r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = r.doff = -1;
+    r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = r.doff = -1;
     r.joiner = r.improve.slot = -1;
     beginBox(r.box, BoxNone, "");
     e.daily = r.daily = read(rollField(site), site);
@@ -1331,39 +1303,6 @@ bool visitStep(hero* who, Visit& e, VisitResult& r)
 {
     Listener listener = {onVisit};
     return proposeStep(listener,who,e,r);
-}
-
-// Each school has its own catalog for the day. An occupied entrance
-// receives a new lesson too. The purchase limit follows the hero.
-static void stockLessons(int site)
-{
-    if (!handles(onLessons) || !s_places[site].name[0])
-        return;
-    Lessons e = {gpGame->get_current_turn(), site};
-    int i;
-    for (i = 0; i < kNumSpells; ++i)
-        if (!gpGame->m_spellDisabledInfo[i] && !optionBan(i))
-            e.level[i] = akSpellTraits[i].m_level;
-    for (i = 0; i < kNumArtifactTypes; ++i)
-        e.prices[i] = visitArtifactBan(i) ? -1 : shopPrice(i);
-    type_point p(-1,0,0);
-    while (nextObject(PYRAMID,site,p)) {
-        const int base=tile(p)*8;
-        if (read(LandmarkState,base)==e.day)
-            continue;
-        LessonsResult r={0};
-        if (emit(e,r)) {
-            store(LandmarkState,base,e.day);
-            store(LandmarkState,base+1,r.today);
-        }
-    }
-}
-
-void prepareLessons(int period)
-{
-    for (int site = 1; site < 100; ++site)
-        if (s_places[site].lessons == period)
-            stockLessons(site);
 }
 
 static void startSite(int site, NewmapCell* cell, const type_point& p)

@@ -1314,7 +1314,6 @@ siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), si
 # A named service can use a lasting map entrance without allocating a
 # Pyramid subtype. Only ordinary visits with an intact trigger are offered.
 # early sites initialize with chests during conversion, in reverse map order.
-lessonPeriod = Choice("none early late")
 # A localSlot of 1..8 makes that personal cell specific to this entrance
 # and hero. A zero value keeps all personal cells shared across copies.
 # Artifact orders are invoiced against the staged service for this site.
@@ -1325,7 +1324,7 @@ event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,6553
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
            artifactOrders=bool, filterSpells=bool,
-           lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
+           prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
@@ -1466,7 +1465,6 @@ event("AdventureQuery", dict(offer=adventureOffer, landmark=landmarkView, purpos
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
            stay=bool, upgrades=Array(bool,7)), query=True)
 itemInPack = record("PackItem", id=integer, scroll=integer)
-scrollSource = record("ScrollSource", slot=Range(-1,63), worn=bool)
 # The contracts provider chooses a journal site and a period start. Expiry
 # keeps the effects already recorded for the current day.
 caveJournal = record("CaveJournal", cargo=Array(stock,8), pools=Range(0,15), altars=Range(0,15), since=stock)
@@ -1560,16 +1558,12 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
            search=caveSearch, target=Range(-1,170), pick=stock,
            includeSelf=bool, underVisitors=bool, wrapPick=bool,
            journal=caveJournal, job=visitJob, lead=Range(0,3), radius=Range(0,60),
-           # "tear" consumes the exact scroll teaching "spell". "returnPrize" gives back the last award. "hire" opens the window in which the
+           # "returnPrize" gives back the last award. "hire" opens the window in which the
            # player moves these stacks into the army. "daily" goes back to the site.
-           tear=scrollSource, returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
+           returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
            morale=Range(-3,3), luck=integer, seen=bool, closed=bool), actions=True)
 
 
-# First turn of the day. A school's offer is read as "daily" during a visit.
-# The Academy and the School of Wizardry draw at different times on Mondays.
-event("Lessons", dict(day=integer, site=Range(1,99), level=Array(Range(0,5),70), prices=Array(integer,171)),
-      dict(today=integer))
 # The level of a banned spell is 0.
 siteGuard = Choice("keep clear set")
 event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Array(integer,171),
@@ -2606,7 +2600,6 @@ def generate():
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),
                            ("SiteGuard", siteGuard), ("SiteAttach", siteAttach), ("ContractSubject", contractSubject),
-                           ("LessonPeriod", lessonPeriod),
                            ("VisitRefresh", visitRefresh), ("VisitSettlement", visitSettlement),
                            ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome), ("Cache", cachePrize),
                            ("VisitMark", adventureMark), ("Goods", goodsKind),

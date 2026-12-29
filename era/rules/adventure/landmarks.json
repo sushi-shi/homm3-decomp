@@ -75,10 +75,10 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_lessons.study",
-      "Lessons": "landmark_lessons.daily"
+      "Looking": "battle_academy.look",
+      "Weighing": "battle_academy.weigh",
+      "Visiting": "battle_academy.visit",
+      "DayStarted": {"rule": "battle_academy.restock", "priority": 4350}
     },
     "attributes": ["cost", "power"],
     "bindings": [
@@ -309,10 +309,10 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_lessons.study",
-      "Lessons": "landmark_lessons.daily"
+      "Looking": "school_of_wizardry.look",
+      "Weighing": "school_of_wizardry.weigh",
+      "Visiting": "school_of_wizardry.visit",
+      "DayStarted": {"rule": "school_of_wizardry.restock", "priority": 4150}
     },
     "attributes": ["cost", "power"],
     "bindings": [

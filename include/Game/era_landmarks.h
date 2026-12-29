@@ -43,8 +43,6 @@ void joinArmy(hero* who, int type, int count, bool human);
 void reopenLandmarks();
 // The tavern takes part in the visits under a number no landmark has.
 enum { eTavernSite = 98 };
-// What the schools teach today.
-void prepareLessons(int period);
 void applyChestCurses(combatManager& battle);
 void castPrayers(combatManager& battle);
 bool recordPowerLoss(const hero& who, int amount);

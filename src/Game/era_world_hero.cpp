@@ -20,6 +20,7 @@
 #include "philai.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
+#include "era_skills.h"
 #include "era_magic.h"
 #include "era_repairs.h"
 #include "era_skills.h"
@@ -546,6 +547,10 @@ int heroGiveScroll(hero& self, Call& c)
         return fault(c, "unknown spell");
     return self.GiveArtifact(type_artifact(SpellID(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
+
+int heroFreeSkills(hero& self, Call& c) { return number(c, max(0, maxSkills() - learnedSkills(&self))); }
+int heroLevelStep(hero& self, Call& c) { return number(c, self.GetExperienceIncrement()); }
+int heroExperienceWorth(hero& self, Call& c) { return number(c, inTenThousands(self.turnExperienceToRVRatio)); }
 
 int heroPackRoom(hero& self, Call& c)
 {

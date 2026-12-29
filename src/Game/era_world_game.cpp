@@ -438,6 +438,13 @@ int playerRecruits(playerData& self, Call& c)
     return Done;
 }
 
+int playerWorth(playerData& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    return number(c, inTenThousands(self.ai.resource_value[c.args[0]]));
+}
+
 int playerResource(playerData& self, Call& c)
 {
     Wallet wallet;

@@ -356,6 +356,8 @@ get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 get("Player", "recruits", List(Ref("Hero")), "The heroes in the taverns of this player.")
+query("Player", "worth", [("resource", INT)], INT,
+      "What 10000 of a resource are worth to the computer, in its own measure.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
 query("Player", "spare", [("id", INT)], INT, "What is left of a resource after the wages that rules collect next morning.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
@@ -458,6 +460,8 @@ var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle
 var("Hero", "book", BOOL, "Carries a spell book. The learned spells stay with the hero.")
 query("Hero", "stored", [("stat", INT)], INT,
       "A primary skill as the game keeps it, artifacts included, without the limits that `primary` applies.")
+get("Hero", "levelStep", INT, "Experience between this level and the next.")
+get("Hero", "experienceWorth", INT, "What 10000 points of experience are worth to the computer, in its own measure.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
@@ -497,6 +501,8 @@ command("Hero", "equip", [("artifact", INT)],
         "Give an artifact, worn if its place is free. Refused if the pack is full.")
 command("Hero", "giveScroll", [("spell", INT)],
         "Give a scroll with a spell, worn if a place is free. Refused if the pack is full.")
+get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their places on the body.")
+get("Hero", "pack", List(Ref("Piece")), "The artifacts in the backpack, from the first to the last.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
 command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
@@ -507,6 +513,7 @@ command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary sk
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
         "Raise a primary skill for good, or lower it with a negative amount. Refused beyond the limits of the game.")
 query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")
+get("Hero", "freeSkills", INT, "How many more secondary skills the hero can learn.")
 query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
 query("Hero", "equipped", [("artifact", INT)], INT,
@@ -562,6 +569,12 @@ command("Hero", "portray", [("small", TEXT), ("large", TEXT)],
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
+
+entity("Piece", "hero", "An artifact that a hero wears or carries. It names a place, not the artifact.")
+get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
+get("Piece", "spell", INT, "The spell of a scroll, -1 for other artifacts.")
+get("Piece", "worn", BOOL, "On the body, not in the backpack.")
+command("Piece", "remove", [], "Take it from the hero. Refused if the place is empty.")
 
 entity("Object", "NewmapCell", "Something on the adventure map, named by its square.")
 get("Object", "kind", INT, "The kind of object, see the catalog. A hero or a boat hides what it stands on.")
@@ -754,6 +767,7 @@ get("Spell", "id", INT, "The spell's number.")
 get("Spell", "name", TEXT, "Its name.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
+get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")

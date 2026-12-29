@@ -50,6 +50,9 @@ int handle(Call& c, int id);
 
 playerData* findPlayer(int color);
 hero* findHero(int id);
+// An artifact of a hero is named by the hero and its place, worn ones first:
+// hero * 128 + slot, or hero * 128 + kNumArtifactSlots + place in the pack.
+hero* findPiece(int id);
 town* findTown(int id);
 // A map object is named by its square: x + y * 256 + z * 65536.
 NewmapCell* findObject(int id);
@@ -79,6 +82,8 @@ const TSSkillTraits* findSkill(int id);
 const TSpellTraits* findSpell(int id);
 int squareOf(int x, int y, int z);
 int colorOf(const playerData& self);
+// A value of the computer in ten thousandths, 0 for none.
+int inTenThousands(double value);
 // The color, or -1 for nobody.
 int owner(int color);
 // The victory condition or a quest asks for the artifact or for a set that

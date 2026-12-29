@@ -5,6 +5,7 @@
 #include "era_cells.h"
 #include "findpath.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -135,6 +136,13 @@ NewmapCell* findSquare(int id)
 int colorOf(const playerData& self)
 {
     return int(&self - gpGame->player);
+}
+
+int inTenThousands(double value)
+{
+    if (value <= 0)
+        return 0;
+    return value >= INT_MAX / 10000.0 ? INT_MAX : int(value * 10000.0 + 0.5);
 }
 
 int owner(int color)

@@ -31,6 +31,7 @@ set(era_sources
   era_world_game.cpp
   era_world_hero.cpp
   era_world_town.cpp
+  era_world_gear.cpp
   era_world_map.cpp
   era_world_sites.cpp
   era_world_rules.cpp

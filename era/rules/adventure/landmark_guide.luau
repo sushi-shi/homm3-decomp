@@ -1,16 +1,13 @@
 --!strict
 local E = require("../api/events")
 local T = require("../api/text")
-local Lessons = require("./landmark_lessons")
 local Site = require("./landmark_sites")
 
 local id = Site.id
 type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
     [id.merchant] = T.junk_merchant,
-    [id.academy] = T.battle_academy,
     [id.market] = T.market_of_time,
-    [id.school] = T.school_of_wizardry,
 }
 
 local function describe(e: E.Landmark, r: E.LandmarkResult)
@@ -19,9 +16,7 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.name = site.name()
     r.hint = site.hint()
     if e.id == id.market then r.attach = "marketOfTime" end
-    r.filterSpells = e.id == id.merchant or e.id == id.school
-    if e.id == id.academy then r.lessons = "early"
-    elseif e.id == id.school then r.lessons = "late" end
+    r.filterSpells = e.id == id.merchant
 end
 
 -- Map popups and computer priorities must agree about which visits are spent.
@@ -30,28 +25,15 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     local site = view.site
     if not Site.owns(site) then return end
     if e.purpose ~= "value" and e.purpose ~= "hint" and e.purpose ~= "popup" then return end
-    local offer = e.offer
-    local record = view.personal[0]
-    local status = ""
     local value = 0
-    if site == id.academy or site == id.school then
-        if record == view.day then
-            status = if site == id.school then T.school_of_wizardry.lessonTaken() else T.battle_academy.lessonTaken()
-        elseif site == id.school and view.personal[1] == view.day then
-            status = T.school_of_wizardry.copying()
-        else
-            value = Lessons.value(offer, view, if site == id.academy then 0 else 2)
-        end
-    elseif site == id.merchant then
-        if view.backpack > 0 then value = 250 end
-    end
+    if site == id.merchant and view.backpack > 0 then value = 250 end
 
     r.handled = true
     if e.purpose == "value" then
         r.value = value
     else
         local caption = captions[site]
-        r.hint = caption.name() .. "\n\n" .. (if status == "" then caption.hint() else status)
+        r.hint = caption.name() .. "\n\n" .. caption.hint()
     end
 end
 

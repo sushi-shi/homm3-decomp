@@ -227,6 +227,7 @@
     <ClCompile Include="era_rounds.cpp" />
     <ClCompile Include="era_rule_actions.cpp" />
     <ClCompile Include="era_world_api.cpp" />
+    <ClCompile Include="era_world_gear.cpp" />
     <ClCompile Include="era_world_map.cpp" />
     <ClCompile Include="era_world_battle.cpp" />
     <ClCompile Include="era_battle_hooks.cpp" />

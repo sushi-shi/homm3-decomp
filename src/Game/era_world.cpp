@@ -939,18 +939,13 @@ void newDay()
     if (!day.before(4600))
         return;
     reopenLandmarks();
-    if (!day.before(4400))
-        return;
     // OnEveryDay runs in decreasing script number. On Mondays the six
-    // freelance companies are picked between the two schools' lessons.
-    prepareLessons(LessonPeriodEarly);
+    // freelance companies are picked between the lessons of the Battle
+    // Academy, 4350, and those of the School of Wizardry, 4150.
     if (!day.before(4300))
         return;
     if (monday)
         drawCompanies();                 // 57
-    if (!day.before(4200))
-        return;
-    prepareLessons(LessonPeriodLate);
     if (!day.before(4100))
         return;
     if (!later)
