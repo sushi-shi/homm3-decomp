@@ -37,10 +37,14 @@
       "HeroSheet": {"rule": "hero_points.disabledLabel", "priority": -200}
     }
   },
+  "skill_page_controls": {
+    "description": "Page buttons and commands for heroes with additional secondary skills.",
+    "shared": ["secondary_skills", "secondary_skills_scrolling", "hidden_skills"],
+    "events": {"ScreenControls": "hero_skill_pages.arrows", "HeroCommand": "hero_skill_pages.turnPage"}
+  },
   "secondary_skills": {
     "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",
-    "definitions": {"limits": {"skills": 12}},
-    "events": {"ScreenControls": "hero_skill_pages.arrows", "HeroCommand": "hero_skill_pages.turnPage"}
+    "definitions": {"limits": {"skills": 12}}
   },
   "ten_skills": {
     "description": "Allow ten secondary skills and show ten on the hero sheet. Larger skill limits still apply.",
@@ -48,7 +52,6 @@
   },
   "secondary_skills_scrolling": {
     "description": "Use Page Up and Page Down to browse every learned skill on a hero sheet or preview. Only one icon represents joined Warfare skills.",
-    "events": {"ScreenControls": "hero_skill_pages.arrows", "HeroCommand": "hero_skill_pages.turnPage"},
     "messages": {
       "previousPage": "Previous skill page (Page Up)",
       "nextPage": "Next skill page (Page Down)"
@@ -62,11 +65,7 @@
       "cannotSwap": "There are no additional skills to bring forward.",
       "exchange": "Exchange {current} with {replacement}?"
     },
-    "events": {
-      "HiddenSkill": "hero_skill_pages.hidden",
-      "ScreenControls": "hero_skill_pages.arrows",
-      "HeroCommand": "hero_skill_pages.turnPage"
-    }
+    "events": {"HiddenSkill": "hero_skill_pages.hidden"}
   },
   "quick_savings": {
     "description": "Save immediately with F5. Press S for a rotating weekday slot. With autosave enabled, ending your turn keeps a separate weekday history. Players and campaigns have separate slots.",
@@ -145,9 +144,13 @@
     },
     "events": {"SignPost": "player_controls.sign"}
   },
+  "skill_and_artifact_descriptions": {
+    "description": "Describe secondary skills and artifacts using the active options and rates.",
+    "shared": ["skill_text", "compact_skill_text"],
+    "events": {"Description": {"rule": "skill_descriptions.describe", "priority": 500}}
+  },
   "skill_text": {
     "description": "Include the active skill rates, extra abilities and artifact effects in their descriptions.",
-    "events": {"Description": {"rule": "skill_descriptions.describe", "priority": 500}},
     "messages": {
       "pathfinding": "Reduce the terrain movement penalty by {rate}.",
       "archery": "Ranged damage +{rate}.",
@@ -195,7 +198,6 @@
     }
   },
   "compact_skill_text": {
-    "description": "Use short summaries of all secondary skills with active rates and bonuses. Advanced Classes and Warfare keep their own descriptions.",
-    "events": {"Description": {"rule": "skill_descriptions.describe", "priority": 500}}
+    "description": "Use short summaries of all secondary skills with active rates and bonuses. Advanced Classes and Warfare keep their own descriptions."
   }
 }

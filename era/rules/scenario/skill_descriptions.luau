@@ -225,7 +225,6 @@ local function artifactInfo(e: E.Description, r: E.DescriptionResult)
 end
 
 local function describe(e: E.Description, r: E.DescriptionResult)
-    if G.feature() == "compact_skill_text" and G.enabled("skill_text") then return end
     if e.kind == "skill" then
         skillInfo(e, r)
     elseif e.kind == "artifact" then

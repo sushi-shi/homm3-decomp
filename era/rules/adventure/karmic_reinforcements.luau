@@ -4,12 +4,8 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local unit = C.creature
 
-local function active(): boolean
-    return G.feature() == "tougher_karma" or not G.enabled("tougher_karma")
-end
-
 local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "encounter" or e.attacker < 0 or not active() then return end
+    if e.stage ~= "encounter" or e.attacker < 0 then return end
     r.setEncounter = true
     r.counter = math.max(1, e.encounter.counter)
     r.roll = G.roll(0, 9)
@@ -71,7 +67,7 @@ end
 local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
     local encounter = e.encounter
     if e.stage ~= "reinforce" or not encounter.human or encounter.roll == 0
-        or encounter.counter <= 0 or not active() then return end
+        or encounter.counter <= 0 then return end
 
     local pick = draws(encounter.seed)
     local room = 0
@@ -108,8 +104,8 @@ local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
 
     local level = encounter.counter // 10
     local troops = encounter.counter
-    if G.feature() == "tougher_karma" then
-        troops = G.measure("growth", troops, {low = 1, high = 1000000})
+    if G.enabled("tougher_karma") then
+        troops = G.measure("growth", troops, {of = "tougher_karma", low = 1, high = 1000000})
     end
     if encounter.roll >= 8 then
         local id = neutral(e, level, pick)
@@ -132,7 +128,7 @@ local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
 end
 
 local function settle(e: E.BattleReward, r: E.BattleRewardResult)
-    if not active() or e.attacker < 0 then return end
+    if e.attacker < 0 then return end
     if e.stage == "defeat" then
         r.setCounter = true
         r.counter = 1
@@ -140,7 +136,8 @@ local function settle(e: E.BattleReward, r: E.BattleRewardResult)
         and e.encounter.counter > 0 and e.encounter.roll ~= 0 then
         -- Computer battles skip the wave and award experience once on victory.
         local rank = e.encounter.counter // 10 + 1
-        r.field.amount = G.measure("reward", 0, {rank = rank})
+        local option = if G.enabled("tougher_karma") then "tougher_karma" else "karmic_battles"
+        r.field.amount = G.measure("reward", 0, {of = option, rank = rank})
         if r.field.amount > 0 then r.field.kind = "experience" end
     end
 end

@@ -7,11 +7,6 @@ local words = T.mortal_heroes
 local skill = C.skill
 local unit = C.creature
 
--- Outlaws need the same specialties even when ordinary heroes never die.
-local function active(): boolean
-    return G.feature() == "mortal_heroes" or not G.enabled("mortal_heroes")
-end
-
 local SKILL, CREATURE, SUPPLY, SPELL, UPGRADE = 0, 1, 2, 3, 6
 local promotions: {[number]: number} = {
     [unit.monk] = unit.warZealot,
@@ -118,7 +113,9 @@ local function successor(hero: number, birth: number): string
 end
 
 local function choose(e: E.Rebirth, r: E.RebirthResult)
-    if not active() then return end
+    -- Recruited outlaws keep their specialties across campaign maps.
+    -- Only Mortal Heroes replaces a defeated hero in the hiring pool.
+    if e.cause == "defeat" and not G.enabled("mortal_heroes") then return end
     specialty(e, r)
     if r.decision == "retry" then return end
     if e.cause ~= "campaign" then
@@ -139,12 +136,6 @@ local function choose(e: E.Rebirth, r: E.RebirthResult)
     elseif r.ability == CREATURE and r.subject == unit.ballista then
         r.machine = C.item.ballista
     end
-end
-
--- A recruit can carry the specialty into another campaign map. Ordinary
--- defeats leave the hiring pool alone when only bounties are enabled.
-local function recruit(e: E.Rebirth, r: E.RebirthResult)
-    if e.cause ~= "defeat" then choose(e, r) end
 end
 
 local extras = {
@@ -168,7 +159,6 @@ local function firstSkill(e: E.RebornSkills): number
 end
 
 local function lessons(e: E.RebornSkills, r: E.RebornSkillsResult)
-    if not active() then return end
     if e.ability == SKILL then
         r.skill[0] = e.subject
         r.mastery = 2
@@ -205,7 +195,6 @@ local notices = {
 }
 
 local function describe(e: E.RebornText, r: E.RebornTextResult)
-    if not active() then return end
     local title = e.names[0]
     local detail = ""
     if e.ability == SKILL then
@@ -230,7 +219,7 @@ local function describe(e: E.RebornText, r: E.RebornTextResult)
 end
 
 local function announce(e: E.AuraNotice, r: E.AuraNoticeResult)
-    if not active() or e.aura >= #notices then return end
+    if e.aura >= #notices then return end
     local notice = notices[e.aura + 1]
     r.text = notice.text({hero = e.hero})
     r.sound = notice.sound
@@ -238,7 +227,7 @@ local function announce(e: E.AuraNotice, r: E.AuraNoticeResult)
 end
 
 local function aura(e: E.BattleTraits, r: E.BattleTraitsResult)
-    if not active() or e.unit == unit.arrowTowers then return end
+    if e.unit == unit.arrowTowers then return end
     if e.aura == 0 and r.attack > 0 then
         r.attack = r.attack // 2
     elseif e.aura == 1 and r.defense > 0 then
@@ -260,14 +249,14 @@ local function amplify(hit: E.DamageContext, amount: number): number
 end
 
 local function damage(e: E.BattleDamage, r: E.BattleDamageResult)
-    if active() then r.damage = amplify(e.hit, r.damage) end
+    r.damage = amplify(e.hit, r.damage)
 end
 
 local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
-    if active() then r.damage = amplify(e.hit, r.damage) end
+    r.damage = amplify(e.hit, r.damage)
 end
 
 return table.freeze({
-    choose = choose, recruit = recruit, lessons = lessons, describe = describe, announce = announce,
+    choose = choose, lessons = lessons, describe = describe, announce = announce,
     aura = aura, damage = damage, estimate = estimate,
 })

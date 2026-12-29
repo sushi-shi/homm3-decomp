@@ -65,19 +65,8 @@ local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)
     end
 end
 
--- Several features grant these controls. Give their buttons and clicks one common owner.
-local function ownsControls(): boolean
-    if G.enabled("secondary_skills_scrolling") then
-        return G.feature() == "secondary_skills_scrolling"
-    elseif G.enabled("hidden_skills") then
-        return G.feature() == "hidden_skills"
-    else
-        return pageable()
-    end
-end
-
 local function arrows(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "hero" or r.count + 2 > e.room or not ownsControls() then return end
+    if e.screen ~= "hero" or r.count + 2 > e.room or not pageable() then return end
     local text = T.secondary_skills_scrolling
     for i = 0, 1 do
         local button = r.items[r.count]
@@ -96,7 +85,7 @@ end
 
 local function turnPage(e: E.HeroCommand, r: E.HeroCommandResult)
     if e.view ~= "hero" or e.control ~= "button" or e.phase ~= "start" or e.down or e.right
-        or e.ctrl or e.shift or e.alt or e.held >= 0 or not ownsControls() then return end
+        or e.ctrl or e.shift or e.alt or e.held >= 0 or not pageable() then return end
     if e.button == "previous_skills" then
         r.page = -1
     elseif e.button == "next_skills" then

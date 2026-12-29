@@ -107,21 +107,13 @@
       "RogueArmy": "outlaw_bands.army",
       "RogueDay": "outlaw_bands.provision",
       "BountyNews": "outlaw_bands.news",
-      "BattleReward": "outlaw_bands.claim",
-      "Rebirth": "reborn_specialties.recruit",
-      "RebornSkills": "reborn_specialties.lessons",
-      "RebornText": "reborn_specialties.describe",
-      "AuraNotice": "reborn_specialties.announce",
-      "BattleTraits": "reborn_specialties.aura",
-      "BattleDamage": "reborn_specialties.damage",
-      "BattleEstimate": "reborn_specialties.estimate"
+      "BattleReward": "outlaw_bands.claim"
     },
-    "attributes": ["reward", "growth", "duration", "power"], "media": "wog",
+    "attributes": ["reward", "growth", "duration"], "media": "wog",
     "bindings": [
       {"rule": "missions_rates.bounty", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
       {"rule": "missions_rates.outlawRecruits", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
-      {"name": "cooldown", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "duration"}]},
-      {"rule": "missions_rates.specialty", "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]}
+      {"name": "cooldown", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "duration"}]}
     ]
   },
   "hidden_enemies": {
@@ -152,7 +144,11 @@
       "defenseNotice": "{hero}'s curse halves Defense for both armies.",
       "damageNotice": "{hero}'s curse forces minimum damage for both armies.",
       "speedNotice": "{hero}'s curse halves Speed for both armies."
-    },
+    }
+  },
+  "reborn_heroes": {
+    "description": "Specialties, training and combat effects for successors and recruited outlaws.",
+    "shared": ["mortal_heroes", "bounty_hunting"],
     "events": {
       "Rebirth": "reborn_specialties.choose",
       "RebornSkills": "reborn_specialties.lessons",
@@ -357,13 +353,17 @@
       {"rule": "missions_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
     ]
   },
-  "karmic_battles": {
-    "description": "Wandering monsters may call in reinforcements. Their strength grows with each hero's victories and resets on defeat.",
+  "karmic_encounters": {
+    "description": "Track each hero's encounters, deploy reinforcements and settle victories and defeats.",
+    "shared": ["karmic_battles", "tougher_karma"],
     "events": {
       "BattlePrepare": "karmic_reinforcements.prepare",
       "BattleDeploy": "karmic_reinforcements.deploy",
       "BattleReward": "karmic_reinforcements.settle"
-    },
+    }
+  },
+  "karmic_battles": {
+    "description": "Wandering monsters may call in reinforcements. Their strength grows with each hero's victories and resets on defeat.",
     "attributes": ["reward"],
     "bindings": [
       {"rule": "missions_rates.karma", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
@@ -371,11 +371,6 @@
   },
   "tougher_karma": {
     "description": "Play Karmic Battles with double reinforcements and double the computer's compensating experience. This includes the normal rule and replaces its strength.",
-    "events": {
-      "BattlePrepare": "karmic_reinforcements.prepare",
-      "BattleDeploy": "karmic_reinforcements.deploy",
-      "BattleReward": "karmic_reinforcements.settle"
-    },
     "attributes": ["growth", "reward"],
     "bindings": [
       {"name": "reinforcements", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "growth"}]},
