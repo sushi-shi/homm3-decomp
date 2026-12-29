@@ -5,7 +5,7 @@ local T = require("../api/text")
 local Spells = require("./hero_spells")
 
 local function allow(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if Spells.elemental(e.id) then r.adventure = true end
+    if not e.source and Spells.elemental(e.id) then r.adventure = true end
 end
 
 local function price(e: E.AdventureMagic, index: number): number
@@ -59,6 +59,7 @@ local function summon(e: E.AdventureMagic, r: E.AdventureMagicResult)
     r.count = e.counts[index]
     r.action = "recruit"
     r.weekly = true
+    if e.human then r.sound = "SUMNELM.wav" end
 end
 
 return table.freeze({allow = allow, summon = summon})

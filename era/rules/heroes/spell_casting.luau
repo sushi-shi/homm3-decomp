@@ -31,9 +31,27 @@ local function quantity(c: E.CastContext, count: number, unit: number): (number,
     return count, unit
 end
 
+-- The original roll includes every slot, even empty ones. Check for at
+-- least one legal destination before drawing from the whole side.
+local function reflect(e: E.BattleCast, r: E.BattleCastResult)
+    if e.cast.spell == spell.dispel then return end
+    local offset = e.order.side * 21
+    for i = 0, 20 do
+        if e.targets[offset + i].active then
+            if G.roll(1, 100) > e.mirrorEffect then return end
+            repeat
+                r.target = G.roll(0, 20)
+            until e.targets[offset + r.target].active
+            return
+        end
+    end
+end
+
 local function cast(e: E.BattleCast, r: E.BattleCastResult)
     if e.step == "quantity" then
         r.quantity, r.creature = quantity(e.cast, r.quantity, r.creature)
+    elseif e.step == "reflect" then
+        reflect(e, r)
     end
 end
 

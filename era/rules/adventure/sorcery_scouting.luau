@@ -44,9 +44,15 @@ local treasure: {[number]: boolean} = {
 }
 
 local function visit(e: E.AdventureLook, r: E.AdventureLookResult)
-    r.seen = e.object == Site.mysticalGarden and e.amount <= 0 and e.human
-    if e.amount <= 0 and (not e.flagged or e.mine) then return end
-    if e.mastery >= 3 then
+    local amount = e.amount
+    if e.object == Site.mysticalGarden and e.item ~= C.resource.mithril and e.available then
+        amount = if e.item == C.resource.gold then 500 else 5
+    end
+    r.seen = e.object == Site.mysticalGarden and amount <= 0 and e.human
+    local mine = e.owner == e.player or e.object == Site.trainingGrounds or e.object == Site.powerSchool
+        or e.object == Site.gardenOfRevelation
+    if amount <= 0 and (not e.flagged or mine) then return end
+    if e.skills[C.skill.sorcery] >= 3 then
         r.action = "visit"
         if e.flagged then r.radius = 3 end
         if not e.human then
@@ -59,7 +65,7 @@ local function visit(e: E.AdventureLook, r: E.AdventureLookResult)
         r.action = "inspect"
         r.prompt = e.name
     end
-    if e.amount > 0 then A.picture(r.pictures[0], e.item, e.amount) end
+    if amount > 0 then A.picture(r.pictures[0], e.item, amount) end
 end
 
 local function prize(e: E.AdventureLook, r: E.AdventureLookResult, message: string): string
@@ -77,8 +83,9 @@ local function prize(e: E.AdventureLook, r: E.AdventureLookResult, message: stri
     elseif e.award == "resource" then
         local pile = e.object == Site.resource
         local scale = if pile and e.item == C.resource.gold then 100 else 1
-        local bonus = if pile then extra(e.item, e.level, e.mastery) else 0
-        A.picture(icon, e.item, math.min(2147483647, e.amount * scale))
+        local bonus = if pile then extra(e.item, e.level, e.skills[C.skill.sorcery]) else 0
+        local amount = if e.object == Site.seaChest then 1500 else e.amount * scale
+        A.picture(icon, e.item, math.min(2147483647, amount))
         if bonus > 0 then message ..= "\n" .. text.extra({amount = bonus * scale}) end
         if e.object == Site.campfire then A.picture(r.pictures[1], C.resource.gold, e.amount * 100) end
     elseif e.award == "artifact" then
@@ -92,13 +99,15 @@ local function prize(e: E.AdventureLook, r: E.AdventureLookResult, message: stri
 end
 
 local function inspect(e: E.AdventureLook, r: E.AdventureLookResult)
-    if e.phase ~= "inspect" or not e.visible or not e.sameLevel or e.mastery <= 0 then return end
-    local reach = G.measure("limit", 0, {rank = e.mastery, level = e.level, high = 1000})
+    if e.phase ~= "inspect" or not e.visible or not e.sameLevel then return end
+    local rank = e.skills[C.skill.sorcery]
+    if rank <= 0 then return end
+    local reach = G.measure("limit", 0, {rank = rank, level = e.level, high = 1000})
     if e.distanceSquared >= reach * reach then return end
-    if reveal[e.object] then
+    if e.canReveal and reveal[e.object] then
         r.action = "reveal"
         return
-    elseif remote[e.object] then
+    elseif e.canVisit and remote[e.object] then
         visit(e, r)
         return
     end
@@ -132,7 +141,14 @@ local function inspect(e: E.AdventureLook, r: E.AdventureLookResult)
     else
         return
     end
-    if e.guards ~= "" then message ..= "\n\n" .. e.guarded .. "\n" .. e.guards end
+    local defenders = ""
+    for i = 0, #e.guards - 1 do
+        local stack = e.guards[i]
+        if stack.count > 0 then
+            defenders ..= text.guard({count = stack.count, troops = stack.name}) .. "\n"
+        end
+    end
+    if defenders ~= "" then message ..= "\n\n" .. e.guarded .. "\n" .. defenders end
     r.prompt = message
     r.action = "inspect"
 end

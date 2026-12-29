@@ -38,6 +38,7 @@
       "blank": "The message is blank.",
       "emptySite": "{site} is empty.",
       "knownSpell": "{spell} (known)",
+      "guard": "{count:int} {troops}",
       "extra": "Sorcery adds {amount:int}."
     },
     "events": {

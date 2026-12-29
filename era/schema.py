@@ -558,24 +558,34 @@ spellGift=record("SpellGift", mana=stat, spells=Array(bool,70))
 # the hero whose order opened this cast, even if the active side changed.
 castOrder = record("CastOrder", side=Range(0,1), officer=officer, maximum=integer, humanBattle=bool,
                    week=Range(0,46), area=integer, automatic=bool, costs=Array(integer,4),
-                   upgrade=stat, boosted=bool, spent=bool, lesson=bool, elemental=bool,
+                   upgrade=Array(stat,70), boosted=bool, spent=bool, lesson=bool, elemental=bool,
                    hitSpell=Range(0,69), arrow=bool, arrows=stat)
 spellPractice = record("SpellPractice", state=castState, progress=Array(stock,70), upgrade=Array(stat,70))
+# Target indices are side * 21 + slot. Redirection selects a slot on the
+# caster's side and an opening strike selects one on the opposite side.
+castTarget = record("CastTarget", unit=integer, count=stock, active=bool, speed=integer)
 castChange = record("CastChange", effect=integer, factor=integer, mana=Range(0,32767), mirror=bool, lesson=bool,
-                    elemental=bool, pace=Range(-1,1), renew=Choice("none target own enemy"))
+                    elemental=bool, speed=Array(Range(0,1000),42), renew=Choice("none target own enemy"),
+                    originalSprite=Text(32), sprite=Text(32))
+# Memory keeps up to twenty timed effects per slot. The script supplies
+# the same ordered list at both ends of a save. Zero leaves an entry unused.
+castMemory = record("CastMemory", slots=Range(0,255), spells=Array(Range(0,69),20),
+                    maxRounds=stat, turns=stat, sound=Text(32))
 # One extra cast, one Arrow victory, the order's lesson and a hit lesson.
 castMessage = record("CastMessage", text=Text(200), sound=Text(13))
-castFinish = record("CastFinish", recast=bool, turns=stat, arrow=bool, closed=Array(bool,70),
+castFinish = record("CastFinish", recast=bool, turns=stat, arrowWins=stat, closed=Array(bool,70),
                     messages=Array(castMessage,4))
-event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer begin resolve setup visible"), battle=battleContext,
+event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer begin resolve setup visible round turn opening reflect remember recall"), battle=battleContext,
       cast=castContext, hex=integer, leader=adventurer, name=Text(40), known=bool,
       subject=battleStack, armies=Range(0,21), vacant=Array(bool,187), health=stock, tier=integer,
-      order=castOrder),
+      order=castOrder, targets=Array(castTarget,42), learned=Array(bool,70), mirrorEffect=integer,
+      afterMorale=bool, afterTactics=bool, savedSlots=Range(0,255)),
       dict(charge=stock, effect=Range(0,86), flashes=Range(0,8), prompt=Text(300),
            quantity=stock, creature=creatureId, learn=bool, lessonPower=Range(0,2),
            notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22),
            bonus=castBonus, practice=spellPractice, change=castChange, finish=castFinish,
-           force=castForce, opening=Range(0,69), gift=spellGift), actions=True)
+           force=castForce, opening=Range(0,69), gift=spellGift, openingRounds=stat, openingMastery=mastery,
+           openingTargets=Array(bool,21), target=Range(-1,20), strike=battleSpell, memory=castMemory), actions=True)
 # Live and estimated spell damage after creature resistance, before school
 # protection. The base is the amount before creature resistance. Caster means
 # a hero casting as an action. Source is a casting stack, with selection -1
@@ -1005,11 +1015,15 @@ scrollSpec = record("ScrollSpec", target=Choice("none enemy ally dispel teleport
 spellAim = Choice("stock plain damage revive animate cure sacrifice teleport obstacle")
 bookLine = Choice("stock plain damage heal hypnotize mine rise chain summon")
 spellCaption = record("SpellCaption", aim=spellAim, book=bookLine)
-event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, name=Text(40), sheetName=Text(40)),
+# The source call chooses the mounted text sheets. The subsequent calls
+# resolve every row against the names in the chosen sheet.
+summonChoices = record("SummonChoices", messenger=creatureId, greater=creatureId, orb=Range(-1,170))
+event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, name=Text(40), sheetName=Text(40), source=bool),
       dict(level=Range(0, 5), schools=Range(0, 15), cost=Array(stat, 4), power=integer,
            effect=Array(integer, 4), probability=Array(Range(0, 100), 9),
-           value=Array(integer, 4), damage=bool, text=Choice("stock remagic classes"), adventure=bool,
-           scroll=scrollSpec, caption=spellCaption), query=True)
+           value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
+           scroll=scrollSpec, caption=spellCaption, sheet=Text(32), rumours=Text(32),
+           summon=summonChoices, recast=bool), query=True)
 
 
 event("ClassIdentity", dict(hero=Range(0, 155), profession=Range(0, 17), ability=integer, subject=integer),
@@ -1182,14 +1196,17 @@ event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=i
            quality=siteQuality, recruits=Array(gift,4),
            guards=Array(gift,7), loot=Array(amount,7), site=nightSite,
            mood=Range(0,15), count=Range(0,4095)), actions=True)
-event("Warfare", dict(change=Choice("initialize set cycle choose"),
+# The displayed skill, the saved rank and the three original proficiencies
+# share a single skill slot. Zero is reserved for an empty slot.
+event("Warfare", dict(change=Choice("initialize set cycle choose members"),
                       current=integer, skill=integer, level=mastery,
                       mastery=Array(mastery, 3)),
-      dict(representative=Range(-1, 27), level=mastery))
+      dict(representative=Range(-1, 27), level=mastery, members=Array(Range(0, 27), 3)))
 event("WarfareText", dict(level=mastery), dict(text=Text(1024)))
-event("FieldHospital", dict(rank=mastery, level=integer, specialist=bool,
-                            upgraded=bool, equipped=bool),
-      dict(tents=Range(0, 1000), cure=mastery, spells=Range(0, 3)))
+event("FieldHospital", dict(skills=Array(mastery,28), level=integer, specialty=Range(-1,27),
+                            upgraded=bool, equipped=bool, bank=bool, deployed=stock),
+      dict(tents=Range(0,1000), spells=Range(0,3), lessons=Array(Range(0,69),3),
+           spell=Range(0,69), mastery=mastery, power=stock))
 event("TownRoster", dict(town=Range(0,8), tier=Range(0,6), expanded=bool),
       dict(basic=creatureId, upgrade=creatureId, castleReduction=Range(0, 50)))
 
@@ -1458,7 +1475,7 @@ event("AdventureMagic", dict(spell=Range(-1,69), cursed=bool, power=integer, man
                             purpose=Choice("cast book movement automatic"), human=bool,
                             maxMobility=integer, mastery=mastery, effect=integer),
       dict(unit=creatureId, count=stock, cost=amount, notice=Text(240),
-           action=Choice("normal stop recruit"), weekly=bool, movement=stock), query=True)
+           action=Choice("normal stop recruit"), weekly=bool, movement=stock, sound=Text(32)), query=True)
 
 
 weekKind = Choice("ordinary monster resource player inferno")
@@ -2555,7 +2572,8 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
                         casts=stat, effect=Array(integer,280), revive=Array(integer,2),
                         upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
-           text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6)), query=True)
+           text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6),
+           labels=Array(Text(40),5)), query=True)
 # The profile stores which introductory messages have been shown. The map
 # stores its two class portraits independently of the profile.
 event("Greeting",dict(shown=Array(bool,2), phase=Choice("messages portraits")),
@@ -2695,13 +2713,14 @@ lookPhase=Choice("inspect hover popup prefix suffix routes")
 routePoint=record("RoutePoint",x=Range(0,255),y=Range(0,255),z=Range(0,1))
 routePage=record("RoutePage",incoming=bool,first=stock,count=Range(0,10),total=stock,
                  places=Array(routePoint,10))
+siteDefender=record("SiteDefender",unit=creatureId,count=stock,name=Text(41))
 event("AdventureLook",dict(phase=lookPhase,object=integer,subtype=integer,x=integer,y=integer,z=integer,
       player=integer,hero=integer,city=integer,active=Range(-1,1),locked=bool,improved=bool,popup=bool,
       options=gemFlags,seen=bool,map=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7),
-      level=integer,mastery=mastery,sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
-      mine=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
+      level=integer,skills=Array(mastery,28),sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
+      canReveal=bool,canVisit=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
       item=integer,amount=integer,rarity=integer,rank=integer,known=bool,
-      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Text(500),routes=routePage),
+      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Array(siteDefender,7),routes=routePage),
       dict(prefix=Text(20),suffix=Text(112),text=Text(612),show=previewKind,
            action=Choice("none inspect reveal visit"),seen=bool,prompt=Text(1600),pictures=Array(picture,2),
            movement=Range(0,1),radius=Range(0,3),caption=Text(168),destinations=Array(Text(96),10),

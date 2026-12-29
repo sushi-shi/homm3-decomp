@@ -20,17 +20,19 @@ local function lessonInfo(e: E.SpellBook, id: number): string
 end
 
 local pages = {
-    {mask = 2, heading = practice.fire},
-    {mask = 8, heading = practice.earth},
-    {mask = 1, heading = practice.air},
-    {mask = 4, heading = practice.water},
+    {mask = 2, heading = practice.fire, label = practice.fireLabel},
+    {mask = 8, heading = practice.earth, label = practice.earthLabel},
+    {mask = 1, heading = practice.air, label = practice.airLabel},
+    {mask = 4, heading = practice.water, label = practice.waterLabel},
 }
 
 local function studyPages(e: E.SpellBook, r: E.SpellBookResult)
     if not A.enabled(A.SpellTrainer) then return end
     local lessons = Magic.potential(e.leader)
     r.pages[4] = words.trainingLimit({quota = lessons.quota, chance = lessons.probability})
+    r.labels[4] = practice.done()
     for i, page in ipairs(pages) do
+        r.labels[i - 1] = page.label()
         local lines = page.heading()
         for id = 10, 69 do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end

@@ -376,6 +376,11 @@
         "strength": "{{Week of Magic}}\n\nThis week, you will fight with +{{20}} Magic Strength."
       },
       "practice": {
+        "fireLabel": "Fire",
+        "earthLabel": "Earth",
+        "airLabel": "Air",
+        "waterLabel": "Water",
+        "done": "Done",
         "damage": "+{bonus:int}% damage",
         "rank": "Rank {level:int} ({progress:int}/{goal:int})",
         "maxRank": "Rank {level:int} (max)",

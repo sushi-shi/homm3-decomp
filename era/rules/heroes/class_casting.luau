@@ -6,6 +6,7 @@ local A = require("./class_traits")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Book = require("./class_spell_table")
+local Orders = require("./class_cast_orders")
 local words = T.advanced_classes.magic
 
 local elemental = {114, 113, 115, 112}
@@ -69,7 +70,15 @@ local function setup(e: E.BattleCast, r: E.BattleCastResult)
     local books = A.count(A.sets.Tomes, h.worn)
     f.tomes = books == 4 or (books == 3 and A.chance(50))
     f.week = if week == 34 then 1 elseif week == 41 then 2 else 0
-    r.opening = if week == 31 then 41 elseif week == 32 then 43 elseif week == 33 then 46 else 0
+    local opening = if week == 31 then 41 elseif week == 32 then 43 elseif week == 33 then 46 else 0
+    if opening > 0 then
+        r.opening = opening
+        r.openingRounds = 99
+        r.openingMastery = 3
+        for i = 0, #r.openingTargets - 1 do
+            r.openingTargets[i] = e.targets[e.order.side * 21 + i].count > 0
+        end
+    end
 end
 
 local function offer(e: E.BattleCast, r: E.BattleCastResult)
@@ -94,7 +103,8 @@ local function offer(e: E.BattleCast, r: E.BattleCastResult)
         local boosted = Magic.strength(h, order.officer, e.cast.mana, order.maximum, order.week, order.area, true)
         if id >= 66 then
             if G.enabled("remagic") then return end
-            gain = Power.spiritHealth(h, id, boosted, order.upgrade) - Power.spiritHealth(h, id, base, order.upgrade)
+            local upgrade = order.upgrade[Book.trainingTrack(id)]
+            gain = Power.spiritHealth(h, id, boosted, upgrade) - Power.spiritHealth(h, id, base, upgrade)
         else
             gain = Power.scaling(h, id, boosted) - Power.scaling(h, id, base)
         end
@@ -106,13 +116,12 @@ local function offer(e: E.BattleCast, r: E.BattleCastResult)
     r.prompt = prompt({mana = cost, gain = gain})
 end
 
-local renew = {28, 30, 44, 53, 58, 29, 31, 43, 55, 42, 52, 32, 41, 48, 49, 45, 27, 33, 46, 50, 54}
 local function beginCast(e: E.BattleCast, out: E.BattleCastResult)
     local h, order, id = e.leader, e.order, e.cast.spell
     if id < 10 or id >= 70 then return end
     local change, practice = out.change, out.practice
     local force = practice.state.force[order.side]
-    if A.oneOf(id, renew) then
+    if A.oneOf(id, Book.renew) then
         change.renew = if e.cast.mastery < 3 then "target" elseif A.oneOf(id, {42, 52, 45, 50, 54}) then "enemy" else "own"
     end
     if h.human then
@@ -122,14 +131,7 @@ local function beginCast(e: E.BattleCast, out: E.BattleCastResult)
         change.effect += Power.statBonus(h, id, strength)
     end
     if not e.battle.quick then change.effect += Magic.specialtyEffect(h, id) end
-    if order.week == 30 and id == 53 and not force.hastened then
-        force.hastened = true
-        change.pace = 1
-    end
-    if order.week == 29 and id == 54 and not force.slowed then
-        force.slowed = true
-        change.pace = -1
-    end
+    Orders.begin(e, change, force)
     change.elemental = force.weekSchool ~= 0 and not force.grand and Magic.school(id) == force.weekSchool and A.chance(25)
     if id == 65 and order.humanBattle and e.subject.life == "alive" and e.health >= 2000 then
         local cost = math.min(e.health // 2000, math.max(0, change.mana - 18))
@@ -227,7 +229,7 @@ local function resolve(e: E.BattleCast, out: E.BattleCastResult)
     end
     if id == 15 and h.human and not e.battle.quick and order.arrow and state.arrows < 2 and order.arrows <= 4 * h.level then
         state.arrows += 1
-        finish.arrow = true
+        finish.arrowWins = math.min(1000, order.arrows + 1)
         log("CLIMAX.wav", words.arrowImproved())
     end
     if id == 64 and h.human and not e.battle.quick and h.career.skills[14] >= 4
@@ -310,13 +312,23 @@ end
 local freeSchools = {2, 1, 8, 4}
 local function cast(e: E.BattleCast, r: E.BattleCastResult)
     if e.step == "quantity" then Power.summon(e.cast, e.leader, e.order, r, false)
-    elseif e.step == "watch" then watch(e, r)
+    elseif e.step == "watch" and e.order.humanBattle then watch(e, r)
     elseif e.step == "summon" then officerSummon(e, r)
     elseif e.step == "boost" then boost(e, r.bonus)
     elseif e.step == "offer" then offer(e, r)
     elseif e.step == "begin" then beginCast(e, r)
     elseif e.step == "resolve" then resolve(e, r)
     elseif e.step == "setup" then setup(e, r)
+    elseif e.step == "round" then r.force.grand = Magic.grandmage(e.leader)
+    -- The two rolls straddle the Ballista morale roll on ordinary orders.
+    elseif e.step == "turn" then
+        if e.afterMorale then
+            if r.force.quickLesson and e.battle.quick then G.roll(0, 99) end
+        elseif r.force.weekSchool ~= 0 then
+            G.roll(0, 99)
+        end
+    elseif e.step == "opening" then Orders.opening(e, r)
+    elseif e.step == "remember" or e.step == "recall" then Orders.memory(e, r.memory)
     elseif e.step == "visible" and e.order.humanBattle then
         local week = e.order.week
         if week == 44 then r.gift.mana = 10 end

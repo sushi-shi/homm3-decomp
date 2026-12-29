@@ -15,6 +15,7 @@ int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);
 bool upgradedTent();
 bool warfareMember(int skill);
+int warfareRankSkill();
 int warfareIcon(const hero* who);
 // Includes learned skills hidden by paging or a lower campaign limit.
 int learnedSkills(const hero* who);
@@ -35,6 +36,7 @@ class HospitalSpells {
     hero* m_hero;
     hero* m_healer;
     int m_count;
+    int m_spells[3];
     bool m_tent;
     bool m_known[3];
     bool m_available[3];

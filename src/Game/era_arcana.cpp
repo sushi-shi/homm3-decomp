@@ -61,6 +61,8 @@ struct CastPlan {
     BattleStack struck, arrow;
     int observer, owner, learned;
     char notice[sizeof(((BattleCastResult*)0)->notice)];
+    char originalSprite[sizeof(((CastChange*)0)->originalSprite)];
+    char sprite[sizeof(((CastChange*)0)->sprite)];
     bool boosted, lesson, elemental;
     int rank, effect, power, flags, rage;
     bool applied;
@@ -189,6 +191,10 @@ struct BookCall {
         for (int page=pages; page<6; ++page)
             if (next.pages[page][0])
                 return false;
+        if (input.view!=TrainingPages)
+            for (int label=0; label<5; ++label)
+                if (next.labels[label][0])
+                    return false;
         for (int i=0; i<kNumSpells; ++i) {
             if ((!full || i<kFirstCombatSpell) && (next.effect[i] || next.rank[i]))
                 return false;
@@ -235,7 +241,7 @@ struct BookCall {
 
 void plainSpells(bool town)
 {
-    if (!advancedClasses() || !handles(onSpellBook))
+    if (!handles(onSpellBook))
         return;
     std::auto_ptr<BookCall> book(new BookCall(town ? GuildBook : CommanderSpells));
     if (book->read())
@@ -276,7 +282,7 @@ static void writeSheet(const hero* who,int side,TSpecialTerrainType terrain)
 
 void castTurn(combatManager& b)
 {
-    if (!advancedClasses() || !s_battle || b.InPlacementPhase)
+    if (!handles(onSpellBook) || !s_battle || b.InPlacementPhase)
         return;
     const int side=b.currArmyGroup;
     writeSheet(unsigned(side)<2 ? b.Heroes[side] : NULL,side,b.m_magicTerrain);
@@ -287,7 +293,7 @@ int summonPrice(const hero& who,int spell,int terrain)
     const int cost=who.GetManaCost(SpellID(spell),NULL,TSpecialTerrainType(terrain));
     // The map book already quoted the hero's Sorcery rank, with no
     // cumulative cost for previous combat casts.
-    if (!cost || !advancedClasses() || !handles(onSpellBook) || !caster(&who))
+    if (!cost || !handles(onSpellBook) || !caster(&who))
         return cost;
     std::auto_ptr<BookCall> book(new BookCall(AdventurePrice,&who));
     book->input.terrain=boostedSpellSchools(TSpecialTerrainType(terrain))&15;
@@ -296,7 +302,7 @@ int summonPrice(const hero& who,int spell,int terrain)
 
 void bookOpened(const hero& who,bool battle,int terrain)
 {
-    if (!advancedClasses())
+    if (!handles(onSpellBook))
         return;
     if (battle && s_battle && gpCombatManager && unsigned(gpCombatManager->currControl)<2)
         writeSheet(&who,gpCombatManager->currControl,TSpecialTerrainType(terrain));
@@ -306,7 +312,7 @@ void bookOpened(const hero& who,bool battle,int terrain)
 
 void bookClosed()
 {
-    if (!advancedClasses())
+    if (!handles(onSpellBook))
         return;
     // WoG 74 applies the adventure multiplier once, when quoting and
     // paying for the spell. Closing the book restores every combat price.
@@ -340,13 +346,18 @@ void clearCasts()
 void castField(combatManager& b)
 {
     clearCasts();
-    if (!advancedClasses())
+    if (!handles(onBattleCast) && !handles(onSpellBook) && !handles(onBattleEffects))
         return;
-    restoreSheet();
+    if (handles(onSpellBook))
+        restoreSheet();
     s_battle=true;
+    s_owner[0]=s_owner[1]=-1;
     if (!handles(onBattleCast))
         return;
-    int opening[2]={0};
+    struct Enchantment {
+        int spell, rounds, mastery, targets[21];
+    };
+    Enchantment opening[2]={{0}};
     int owner[2]={-1,-1};
     int side;
     for (side=0; side<2; ++side) {
@@ -367,16 +378,19 @@ void castField(combatManager& b)
         call.result.force=s_state.force[side];
         if (call.collect()) {
             s_state.force[side]=call.result.force;
-            opening[side]=call.result.opening;
+            opening[side].spell=call.result.opening;
+            opening[side].rounds=call.result.openingRounds;
+            opening[side].mastery=call.result.openingMastery;
+            memcpy(opening[side].targets,call.result.openingTargets,sizeof opening[side].targets);
         }
     }
-    // Both tome rolls precede any opening enchantment. A week of magic
-    // includes war machines and both sides' last slots.
+    // Both sides choose their targets before any opening enchantment.
     for (side=0; side<2; ++side)
-        if (opening[side] && b.Heroes[side] && b.Heroes[side]->id==owner[side])
+        if (opening[side].spell && b.Heroes[side] && b.Heroes[side]->id==owner[side])
             for (int i=0; i<b.numArmies[side] && i<21; ++i)
-                if (b.Armies[side][i].numTroops>0)
-                    b.Armies[side][i].SetSpellInfluence(opening[side],99,eMasteryExpert,NULL);
+                if (opening[side].targets[i] && b.Armies[side][i].numTroops>0)
+                    b.Armies[side][i].SetSpellInfluence(opening[side].spell,opening[side].rounds,
+                                                        TSkillMastery(opening[side].mastery),NULL);
 }
 
 // 29844 runs after NextArmy in quick combat too. The calendar excludes
@@ -410,7 +424,7 @@ void castVisible(combatManager& b)
 // book and the spells of equipped artifacts stay intact throughout.
 void castRound(combatManager& b)
 {
-    if (!advancedClasses() || !s_battle || b.InPlacementPhase)
+    if (!s_battle || b.InPlacementPhase || !handles(onBattleCast))
         return;
     memset(s_closed,0,sizeof(s_closed));
     for (int side=0; side<2; ++side) {
@@ -419,21 +433,28 @@ void castRound(combatManager& b)
         f.casts=0;
         if (!caster(h))
             continue;
-        Career current;
-        getCareer(h,current);
-        f.grand=current.path==2 && current.level==5;
+        CastDelivery call(CastRound,b);
+        call.input.cast.hero=h->id;
+        call.input.order.side=side;
+        call.input.order.week=read(CurrentMagicWeek,0);
+        call.input.order.humanBattle=b.IsHuman[0] || b.IsHuman[1];
+        adventurer(h,call.input.leader);
+        call.result.force=f;
+        if (call.collect())
+            f=call.result.force;
     }
 }
 
 // After a battle. The scripts still close the spell that has won it.
 void castOver(combatManager& b)
 {
-    if (!advancedClasses() || !s_battle)
+    if (!s_battle)
         return;
     castEnd(b);
     s_battle=false;
     masterOver();
-    restoreSheet();
+    if (handles(onSpellBook))
+        restoreSheet();
     // No second script call is needed, even if a week or owner changed.
     for (int side=0; side<2; ++side) {
         hero* h=b.Heroes[side];
@@ -450,7 +471,7 @@ void snapshotCastingHero(const hero& h,int side,Adventurer& leader,CastOrder& or
     order.maximum=spellLimit(&h);
     order.week=read(CurrentMagicWeek,0);
     order.area=MAP_WIDTH;
-    order.upgrade=min(1000,max(0,careerValue(h.id,SpellUpgrade+eSpellSummonFireElemental)));
+    lessons(&h,order.upgrade);
     if (side<0)
         officerOf(&h,order.officer);
     else {
@@ -482,7 +503,7 @@ static void snapshotOrder(CastDelivery& call, const combatManager& b, const Cast
     }
     BattleCastResult& r=call.result;
     r.practice.state=s_state;
-    lessons(&h,r.practice.upgrade);
+    memcpy(r.practice.upgrade,order.upgrade,sizeof r.practice.upgrade);
     for (int j=0; j<kNumSpells; ++j)
         r.practice.progress[j]=max(0,careerValue(h.id,SpellProgress+j));
     if (e.step==CastStart) {
@@ -562,39 +583,41 @@ static bool collectOrder(CastDelivery& call, const hero* h)
     return true;
 }
 
-// 34913. A hero with Master Earth Magic casts Meteor Shower and Implosion with
-// pictures of their own. They replace the file, whatever effect asks for it.
-static int s_quake;
-
+// A cast can replace one mounted effect until its animation resolves.
 const char* castSprite(const char* name)
 {
-    if (s_quake==eSpellMeteorShower && !stricmp(name,"C08spE0.def"))
-        return "Meteor.def";
-    if (s_quake==eSpellDecay && !stricmp(name,"C05spE0.def"))
-        return "Implosion.def";
+    if (s_cast.sprite[0] && !stricmp(name,s_cast.originalSprite))
+        return s_cast.sprite;
     return name;
 }
 
-static void quake(combatManager& b,int spell)
+static void stackOrder(const combatManager& b,bool afterMorale)
 {
-    if (s_quake==spell || (spell && !ResourceManager::OpenClassSheets()))
+    if (!s_battle || unsigned(b.currControl)>=2 || !handles(onBattleCast))
         return;
-    s_quake=spell;
-    b.gCurLoadedSpellEffect=eSpellEffectNone;
+    CastDelivery call(CastTurn,b);
+    const int side=b.currControl;
+    call.input.order.side=side;
+    call.input.afterMorale=afterMorale;
+    call.input.cast.hero=caster(b.Heroes[side]) ? b.Heroes[side]->id : -1;
+    if (unsigned(b.currArmyGroup)<2 && unsigned(b.currArmyIndex)<=combatManager::MAX_COMBAT_ARMIES &&
+        b.currArmyIndex<b.numArmies[b.currArmyGroup])
+        snapshotStack(call.input.subject,b.get_current_army());
+    call.result.force=s_state.force[side];
+    if (call.collect())
+        s_state.force[side]=call.result.force;
 }
 
 // 30264 and 33124 both draw before testing for a hero's spell.
 void stackWeek(const combatManager& b)
 {
-    if (s_battle && unsigned(b.currControl)<2 && s_state.force[b.currControl].weekSchool)
-        SRandom(0,99);
+    stackOrder(b,false);
 }
 
 // BA:Q at 33122 sees a switch to quick combat with Q on the very next order.
 void stackLesson(const combatManager& b)
 {
-    if (s_battle && unsigned(b.currControl)<2 && s_state.force[b.currControl].quickLesson && b.IsQuickCombat())
-        SRandom(0,99);
+    stackOrder(b,true);
 }
 
 // A watched spell becomes available immediately. Its reward belongs to
@@ -615,6 +638,8 @@ static void observeCast(combatManager& b, CastPlan& cast)
         snapshotCast(e.cast,source,spell,source->GetPrimarySkill(ePriSkillPower),rank);
         e.cast.terrain=boostedSpellSchools(b.m_magicTerrain)&15;
         e.hex=cast.hex;
+        e.order.humanBattle=b.IsHuman[0] || b.IsHuman[1];
+        e.order.side=cast.side;
         adventurer(observer,e.leader);
         e.known=observer->is_in_spellbook(spell);
         strncpy(e.name,observer->name,sizeof(e.name)-1);
@@ -656,25 +681,25 @@ static bool finishLesson(combatManager& b, const CastPlan& cast)
 
 void castBegin(combatManager& b,int spell,int hex)
 {
+    if (s_cast.sprite[0])
+        b.gCurLoadedSpellEffect=eSpellEffectNone;
     restoreCast();
     memset(&s_cast,0,sizeof(s_cast));
     const int side=b.currControl;
-    if (!advancedClasses() || !s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>1)
+    if (!s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>1)
         return;
     hero* h=b.Heroes[side];
     if (!caster(h) || !spellPermitted(h,spell))
         return;
-    if ((spell==eSpellMeteorShower || spell==eSpellDecay) && skillRank(h,eSecSkillSchoolOfEarthMagic)>=4)
-        quake(b,spell);
     s_cast.spell=spell;
+    s_cast.rage=g_spellTraitsImp[spell].m_mastery_bonus[eMasteryExpert];
     s_cast.side=side;
     s_cast.hex=hex;
     s_cast.source=h->id;
     s_cast.player=h->playerOwner;
     if (!handles(onBattleCast))
         return;
-    if (b.IsHuman[0] || b.IsHuman[1])
-        observeCast(b,s_cast);
+    observeCast(b,s_cast);
     if (!offerPower(b,h,s_cast)) {
         memset(&s_cast,0,sizeof(s_cast));
         return;
@@ -697,8 +722,12 @@ void castBegin(combatManager& b,int spell,int hex)
     t.m_power_factor=r.factor;
     if (r.mirror)
         t.m_flags=(t.m_flags&~SPELL_TARGET_ALWAYS_SINGLE)|SPELL_TARGET_MASS_AT_EXPERT;
-    if (spell==eSpellBloodLust)
-        s_cast.rage=t.m_mastery_bonus[eMasteryExpert];
+    s_cast.rage=t.m_mastery_bonus[eMasteryExpert];
+    if (r.sprite[0] && ResourceManager::OpenClassSheets()) {
+        strcpy(s_cast.originalSprite,r.originalSprite);
+        strcpy(s_cast.sprite,r.sprite);
+        b.gCurLoadedSpellEffect=eSpellEffectNone;
+    }
     if (r.renew==1) {
         army* a=resolveStack(call.input.subject);
         if (a)
@@ -708,14 +737,12 @@ void castBegin(combatManager& b,int spell,int hex)
         for (int i=0; i<b.numArmies[team] && i<21; ++i)
             b.Armies[team][i].CancelIndividualSpell(spell);
     }
-    if (r.pace) {
-        const int team=r.pace>0 ? side : 1-side;
+    for (int team=0; team<2; ++team) {
         for (int j=0; j<b.numArmies[team] && j<21; ++j) {
             army& a=b.Armies[team][j];
-            if (a.numTroops<1 || unsigned(a.armyType)>=eCreatureCatapult)
-                continue;
-            const int speed=a.sMonInfo.speed;
-            a.sMonInfo.speed=r.pace>0 ? speed+1 : max(2,speed-1);
+            const int index=team*21+j;
+            if (r.speed[index] && a.numTroops>0 && a.armyType==call.input.targets[index].unit)
+                a.sMonInfo.speed=r.speed[index];
         }
     }
     // The accepted offer and Clone surcharge follow training and
@@ -747,7 +774,8 @@ static bool prolong(combatManager& b,int side,int spell,int hex,int turns)
     return true;
 }
 
-// "turns" is the duration by the option, "rage" the Attack of a new Bloodlust.
+// The spell table has already been restored. Pass the expert effect of
+// the actual cast to any rules reacting to its resolution.
 static void closeCast(combatManager& b,const CastPlan& c,int& turns,int& rage)
 {
     if (!s_battle || !c.spell)
@@ -761,8 +789,8 @@ static void closeCast(combatManager& b,const CastPlan& c,int& turns,int& rage)
     if (!collectOrder(call,h))
         return;
     const CastFinish& r=call.result.finish;
-    if (r.arrow)
-        setCareerValue(h->id,ArrowWins,call.input.order.arrows+1);
+    if (r.arrowWins)
+        setCareerValue(h->id,ArrowWins,r.arrowWins);
     turns=r.turns;
     rage=c.rage;
     if (r.recast) {
@@ -783,12 +811,13 @@ static void closeCast(combatManager& b,const CastPlan& c,int& turns,int& rage)
 
 void castEnd(combatManager& b)
 {
-    quake(b,0);
+    if (s_cast.sprite[0])
+        b.gCurLoadedSpellEffect=eSpellEffectNone;
     restoreCast();
     const CastPlan c=s_cast;
     memset(&s_cast,0,sizeof(s_cast));
     const int side=c.side;
-    int turns=0,rage=0;
+    int turns=0,rage=c.rage;
     if (s_battle && c.spell && !finishLesson(b,c))
         return;
     closeCast(b,c,turns,rage);
@@ -834,7 +863,7 @@ static bool castNote(combatManager& b,const char* hint,int resistance,char* text
 
 static bool notes(const combatManager& b)
 {
-    return advancedClasses() && s_battle && handles(onSpellBook) && unsigned(b.currControl)<2;
+    return s_battle && handles(onSpellBook) && unsigned(b.currControl)<2;
 }
 
 bool castSummary(combatManager& b)
@@ -842,8 +871,9 @@ bool castSummary(combatManager& b)
     if (!notes(b))
         return false;
     char text[700];
-    if (caster(b.Heroes[b.currControl]) && castNote(b,NULL,s_resistance[b.currControl],text))
-        NormalDialog(text,NORMAL_DIALOG_DEFAULT);
+    if (!caster(b.Heroes[b.currControl]) || !castNote(b,NULL,s_resistance[b.currControl],text))
+        return false;
+    NormalDialog(text,NORMAL_DIALOG_DEFAULT);
     return true;
 }
 
@@ -886,67 +916,43 @@ void castArrow(const army* target)
     snapshotStack(s_cast.arrow,target);
 }
 
-// 8738 a Battlemage opens the fight with a spell at the turn of the first
-// stack of the side. The hero casts it as well as any other spell, for free.
+// The first successful opening cast is free. The spell goes through the
+// normal targeting, damage and animation paths, then the order resumes.
 void battlemageCast(combatManager& b,int side)
 {
-    if (!advancedClasses() || !s_battle || b.InPlacementPhase || b.IsQuickCombat() || unsigned(side)>1 || s_opening[side]!=openingReady)
+    if (!s_battle || !handles(onBattleCast) || b.InPlacementPhase || unsigned(side)>1 || s_opening[side]!=openingReady)
         return;
     hero* h=b.Heroes[side];
     if (!caster(h) || !h->IsWieldingArtifact(eArtifactSpellbook))
         return;
-    Career current;
-    getCareer(h,current);
-    if (current.path!=3)
+    CastDelivery call(CastOpening,b);
+    BattleCast& e=call.input;
+    e.cast.hero=h->id;
+    snapshotCastingHero(*h,side,e.leader,e.order);
+    e.order.humanBattle=b.IsHuman[0] || b.IsHuman[1];
+    for (int i=0; i<kNumSpells; ++i)
+        e.learned[i]=h->is_in_spellbook(SpellID(i));
+    if (!call.collect() || call.result.target<0 || call.result.target>=b.numArmies[1-side])
         return;
-    int tries,spell=0;
-    for (tries=49; tries>=0; --tries) {
-        spell=SRandom(15,23);
-        if (spell==eSpellChainLightning)
-            spell=eSpellSpontaneousCombustion;
-        else if (spell==eSpellFrostRing)
-            spell=eSpellIceRay;
-        if (h->is_in_spellbook(SpellID(spell)))
-            break;
-    }
-    // The fiftieth draw does not count any more.
-    if (tries<=0)
-        return;
-    army* target=NULL;
-    for (tries=1; tries<100; ++tries) {
-        const int i=SRandom(0,6);
-        army& a=b.Armies[1-side][i];
-        if (i<b.numArmies[1-side] && a.numTroops>0 && (a.armyType<eCreatureCatapult || a.armyType>eCreatureArrowTower)) {
-            target=&a;
-            break;
-        }
-    }
-    if (!target)
+    const BattleSpell& strike=call.result.strike;
+    const army& target=b.Armies[1-side][call.result.target];
+    if (!target.IsActive() || !combatManager::ValidHex(target.gridIndex) ||
+        !h->is_in_spellbook(SpellID(strike.spell)))
         return;
     const int mana=h->mana;
     const ECombatSide control=b.currControl;
     const int action=b.giNextAction;
     b.giNextAction=COMBAT_ACTION_NONE;
     b.currControl=ECombatSide(side);
-    s_opening[side]=spell;
-    b.CastSpell(SpellID(spell),target->gridIndex,combatManager::eCasterHero,-1,eMasteryNone,3);
+    s_opening[side]=strike.spell;
+    b.CastSpell(SpellID(strike.spell),target.gridIndex,combatManager::eCasterHero,-1,
+                TSkillMastery(strike.rank),strike.power);
     s_opening[side]=openingSpent;
     b.currControl=control;
     b.giNextAction=action;
     b.bSpellsCast[side]=0;
-    h->mana=short(mana);
-}
-
-// Spells the game lets start again on a stack that already has them.
-bool recast(const hero* who,int spell)
-{
-    static const int spells[]={28,30,44,53,58,29,31,43,55,42,52,32,41,48,49,45,27,33,46,50,54};
-    if (!who || !advancedClasses())
-        return false;
-    for (int i=0; i<int(sizeof(spells)/sizeof(spells[0])); ++i)
-        if (spell==spells[i])
-            return true;
-    return false;
+    if (b.Heroes[side]==h && h->id==e.cast.hero)
+        h->mana=short(mana);
 }
 
 // 32945 the lessons of a hero.
@@ -962,7 +968,12 @@ bool spellStudy(hero* who)
     for (int i=0; i<6; ++i)
         texts[i]=book->result.pages[i];
     if (!haveWindow(WindowKindSpellTraining)) {
-        static const char* schools[]={"Fire","Earth","Air","Water","Done"};
+        const char* schools[5];
+        for (int k=0; k<5; ++k) {
+            schools[k]=book->result.labels[k];
+            if (!schools[k][0])
+                return false;
+        }
         int page=0;
         while ((page=askRadio(texts[4],schools,5,page))>=0 && page<4)
             NormalDialog(texts[page],NORMAL_DIALOG_DEFAULT);
@@ -971,10 +982,8 @@ bool spellStudy(hero* who)
     return showTexts(WindowKindSpellTraining,texts,1,6);
 }
 
-// 8989 a Druid carries the spells of three stacks into the next battle. The
-// record belongs to a hero and to the number of the stack, which is 21 higher
-// for a defender.
-static const int s_carried[]={27,28,29,30,31,32,33,34,36,41,43,44,46,48,49,51,53,55,56,58};
+// Each side has eight saved slots. Every slot holds its creature and two
+// words of ten three-bit mastery values, with zero meaning no enchantment.
 // The low four bits are the old side and replay flags. New records also
 // identify the slots, so a second Druid cannot change the first one's picks.
 enum { attackMark=1, defenseMark=2, slotShift=4 };
@@ -984,22 +993,26 @@ static int druidField(int side,int slot)
     return DruidRecord+1+(side*8+slot)*3;
 }
 
-static bool druid(const hero* who)
+static bool memoryRequest(CastDelivery& call,const hero& who,int side)
 {
-    if (!caster(who))
-        return false;
-    Career current;
-    getCareer(who,current);
-    return current.path==6;
+    BattleCast& e=call.input;
+    e.cast.hero=who.id;
+    e.order.side=side;
+    e.order.week=read(CurrentMagicWeek,0);
+    adventurer(&who,e.leader);
+    return call.collect();
 }
 
-static void rememberStack(const hero& who,const army& a,int side,int slot)
+static void rememberStack(const hero& who,const army& a,int side,int slot,const CastMemory& memory)
 {
     int bits[2]={0,0};
     for (int i=0; i<20; ++i) {
-        const int rounds=a.spellInfluence[s_carried[i]];
-        if (rounds>0 && rounds<100)
-            bits[i/10]|=(1+(a.get_spell_level(SpellID(s_carried[i]))&3))<<(i%10*3);
+        const int id=memory.spells[i];
+        if (!id)
+            continue;
+        const int rounds=a.spellInfluence[id];
+        if (rounds>0 && rounds<=memory.maxRounds)
+            bits[i/10]|=(1+(a.get_spell_level(SpellID(id))&3))<<(i%10*3);
     }
     const int first=druidField(side,slot);
     setCareerValue(who.id,first,a.armyType+1);
@@ -1007,24 +1020,21 @@ static void rememberStack(const hero& who,const army& a,int side,int slot)
     setCareerValue(who.id,first+2,bits[1]);
 }
 
-// Draw three slots. A repeat gets one reroll, which can still repeat.
 void rememberMagic(hero* const* who)
 {
-    if (!advancedClasses() || !gpCombatManager)
+    if (!handles(onBattleCast) || !gpCombatManager)
         return;
     const combatManager& b=*gpCombatManager;
     for (int side=0; side<2; ++side) {
         const hero* h=who[side];
-        if (!druid(h) || h->playerOwner!=s_owner[side])
+        if (!caster(h) || unsigned(s_owner[side])>=kNumPlayers || h->playerOwner!=s_owner[side])
             continue;
-        int previous=-1,slots=0;
-        for (int n=0; n<3; ++n) {
-            int slot=SRandom(0,7);
-            if (previous==slot)
-                slot=SRandom(0,7);
-            previous=slot;
-            slots|=1<<slot;
-        }
+        CastDelivery call(CastRemember,b);
+        call.input.order.humanBattle=b.IsHuman[0] || b.IsHuman[1];
+        if (!memoryRequest(call,*h,side) || !call.result.memory.maxRounds)
+            continue;
+        const CastMemory& memory=call.result.memory;
+        const int slots=memory.slots;
         // Keep only this battle's spells. An empty draw must still replace
         // the earlier occupant of that slot.
         for (int i=1; i<=48; ++i)
@@ -1033,9 +1043,9 @@ void rememberMagic(hero* const* who)
         for (int slot=0; slot<8 && slot<b.numArmies[side]; ++slot) {
             const army& a=b.Armies[side][slot];
             if ((slots & (1<<slot)) && a.numTroops>0 && a.armyType!=eCreatureNone)
-                rememberStack(*h,a,side,slot);
+                rememberStack(*h,a,side,slot,memory);
         }
-        setCareerValue(h->id,DruidRecord,(slots<<slotShift)|(side ? defenseMark : attackMark));
+        setCareerValue(h->id,DruidRecord,slots ? (slots<<slotShift)|(side ? defenseMark : attackMark) : 0);
     }
 }
 
@@ -1051,31 +1061,29 @@ static int oldDraws(int side)
     return slots;
 }
 
-static void recallStacks(combatManager& b,int side,int from,int slots,int turns)
+static void recallStacks(combatManager& b,int side,int from,const CastMemory& memory)
 {
     const int id=b.Heroes[side]->id;
     for (int slot=0; slot<8 && slot<b.numArmies[side]; ++slot) {
         army& a=b.Armies[side][slot];
         const int first=druidField(from,slot);
-        if (a.numTroops<=0 || !(slots & (1<<slot)) || careerValue(id,first)!=a.armyType+1)
+        if (a.numTroops<=0 || !(memory.slots & (1<<slot)) || careerValue(id,first)!=a.armyType+1)
             continue;
         for (int i=0; i<20; ++i) {
             const int level=careerValue(id,first+1+i/10)>>(i%10*3)&7;
-            if (!level)
+            if (!memory.spells[i] || level<1 || level>eMasteryExpert+1)
                 continue;
-            a.SetSpellInfluence(s_carried[i],turns,TSkillMastery(level-1),NULL);
-            // 9178, 9202, 9225 and 9249 play Prayer for each spell.
-            if (!b.IsQuickCombat())
-                launch_sample("PRAYER.wav");
+            a.SetSpellInfluence(memory.spells[i],memory.turns,TSkillMastery(level-1),NULL);
+            if (memory.sound[0] && !b.IsQuickCombat())
+                launch_sample(memory.sound);
         }
     }
 }
 
-// The tactics exit still has ResetRound ahead of it. Both paths give two
-// playable rounds. A replay restores this hero's unconsumed pre-fight record.
+// A replay restores this hero's unconsumed pre-fight record.
 void recallMagic(combatManager& b,bool afterTactics)
 {
-    if (!advancedClasses() || !s_battle)
+    if (!s_battle || !handles(onBattleCast))
         return;
     for (int side=0; side<2; ++side) {
         const hero* h=b.Heroes[side];
@@ -1086,9 +1094,15 @@ void recallMagic(combatManager& b,bool afterTactics)
         if (!(record & (attackMark|defenseMark)))
             continue;
         const int from=record & attackMark ? 0 : 1;
-        const int slots=record>>slotShift;
+        const int slots=(record>>slotShift)&255;
+        CastDelivery call(CastRecall,b);
+        call.input.order.humanBattle=b.IsHuman[0] || b.IsHuman[1];
+        call.input.afterTactics=afterTactics;
+        call.input.savedSlots=slots ? slots : oldDraws(from);
+        if (!memoryRequest(call,*h,side) || !call.result.memory.turns)
+            continue;
         setCareerValue(h->id,DruidRecord,0);
-        recallStacks(b,side,from,slots ? slots : oldDraws(from),afterTactics ? 3 : 2);
+        recallStacks(b,side,from,call.result.memory);
     }
 }
 }

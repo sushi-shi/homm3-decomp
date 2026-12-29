@@ -38,7 +38,33 @@
 
 namespace Era {
 
-static const int s_war[] = { eSecSkillSiegeBallistics, eSecSkillBattlefieldBallistics, eSecSkillFirstAid };
+static int s_war[3];
+static int s_rankSkill;
+
+static void configureGroup()
+{
+    if (s_rankSkill || !handles(onWarfare))
+        return;
+    Warfare e = { 4 };
+    WarfareResult r = { -1 };
+    if (!emit(e,r))
+        return;
+    bool represented = false;
+    for (int i = 0; i < 3; ++i) {
+        int id = r.members[i];
+        if (id <= 0 || id >= kNumSecSkills)
+            return;
+        for (int j = 0; j < i; ++j)
+            if (r.members[j] == id)
+                return;
+        if (r.representative == id)
+            represented = true;
+    }
+    if (represented) {
+        memcpy(s_war, r.members, sizeof(s_war));
+        s_rankSkill = r.representative;
+    }
+}
 
 // Until the map is complete these are three ordinary skills, also for the levels that the map
 // gives its heroes ("14 wog - tobyn's scripts.erm", lines 32 and 1198, OnAfterErmInstructions).
@@ -46,17 +72,23 @@ static bool s_apart;
 
 void joinWarfare(bool join)
 {
+    configureGroup();
     s_apart = !join;
+}
+
+int warfareRankSkill()
+{
+    return s_rankSkill;
 }
 
 bool warfareMember(int skill)
 {
-    return skill == s_war[0] || skill == s_war[1] || skill == s_war[2];
+    return s_rankSkill && (skill == s_war[0] || skill == s_war[1] || skill == s_war[2]);
 }
 
 static int warfareSlot(const hero* who)
 {
-    if (handles(onWarfare))
+    if (s_rankSkill)
         for (int i = 0; i < 3; ++i)
             if (who->SSOrder[s_war[i]])
                 return s_war[i];
@@ -68,7 +100,7 @@ static int warfareSlot(const hero* who)
 int warfareIcon(const hero* who)
 {
     int icon = warfareSlot(who);
-    if (!icon && handles(onWarfare)) {
+    if (!icon && s_rankSkill) {
         if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(who->id)==who) {
             const int saved=read(WarfareShown,who->id);
             if (warfareMember(saved) && who->SSLevel[saved])
@@ -110,6 +142,7 @@ static int group(hero* who, int change, int skill, int level)
     const int current = warfareIcon(who);
     Warfare e = { change, preferredWarfare(who, current), skill, level };
     WarfareResult r = { -1, 0 };
+    memcpy(r.members, s_war, sizeof(s_war));
     int order = kNumSecSkills + 1;
     int i;
     for (i = 0; i < 3; ++i) {
@@ -149,7 +182,7 @@ static int group(hero* who, int change, int skill, int level)
 
 void organizeSkills()
 {
-    if (!handles(onWarfare))
+    if (!s_rankSkill)
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
@@ -210,13 +243,6 @@ int learnedSkills(const hero* who)
     return war ? count + 1 : count;
 }
 
-static bool specializes(const hero* who, int skill)
-{
-    return unsigned(who->id) < kNumHeroes &&
-           akHeroSpecificAbilities[who->id].m_type == eHeroAbilitySecondarySkill &&
-           akHeroSpecificAbilities[who->id].m_skill == skill;
-}
-
 // Every member shows its own level. The left button picks the one in the hero's slot.
 bool chooseWarfareSkill(hero* who, int skill, bool right)
 {
@@ -267,12 +293,24 @@ int protectedDuration(const army* target, int spell, int rounds)
     return emit(e, r) && r.rounds > 0 ? r.rounds : rounds;
 }
 
-static FieldHospitalResult hospital(const hero* who)
+static FieldHospitalResult hospital(const hero* who, bool bank=false, int deployed=0)
 {
     FieldHospitalResult r = { who && who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0 };
     if (who && handles(onFieldHospital)) {
-        FieldHospital e = { who->SSLevel[eSecSkillFirstAid], who->Level,
-            specializes(who, eSecSkillFirstAid), upgradedTent(), r.tents };
+        FieldHospital e = {{0}};
+        for (int i=0; i<kNumSecSkills; ++i)
+            e.skills[i]=who->SSLevel[i];
+        e.level=who->Level;
+        e.specialty=-1;
+        if (unsigned(who->id)<kNumHeroes) {
+            const THeroSpecificAbility& ability=akHeroSpecificAbilities[who->id];
+            if (ability.m_type==eHeroAbilitySecondarySkill && unsigned(ability.m_skill)<kNumSecSkills)
+                e.specialty=ability.m_skill;
+        }
+        e.upgraded=upgradedTent();
+        e.equipped=r.tents;
+        e.bank=bank;
+        e.deployed=max(0,deployed);
         emit(e, r);
     }
     return r;
@@ -280,8 +318,7 @@ static FieldHospitalResult hospital(const hero* who)
 
 int tentCount(const hero* who, bool creatureBank)
 {
-    // The original leaves the battles in creature banks alone.
-    return creatureBank ? who->IsWieldingArtifact(eArtifactFirstAidTent) : hospital(who).tents;
+    return hospital(who, creatureBank).tents;
 }
 
 void pitchTents(combatManager& battle, bool creatureBank)
@@ -328,16 +365,21 @@ void pitchTents(combatManager& battle, bool creatureBank)
     }
 }
 
-// Each tent heals and casts Cure with the power of the whole stack. With Expert First Aid
-// that is the mass spell. It comes before the tent's own healing, which finds fewer wounds.
+// The recipient is alive and still waiting for the tent's ordinary healing.
+// Only Cure and beneficial timed enchantments can use that target.
 void tentCure(combatManager& battle, const army* tents, const army* target)
 {
     const hero* healer = battle.Heroes[tents->group];
     if (!target || !healer || !handles(onFieldHospital))
         return;
-    const int rank = hospital(healer).cure;
-    if (rank)
-        castAs(*tents, eSpellCure, target->gridIndex, rank, tents->numTroops, true);
+    FieldHospitalResult r = hospital(healer, false, tents->numTroops);
+    if (r.spell<eSpellFirstCombatSpell || !r.power || r.power>tents->numTroops)
+        return;
+    const TSpellTraits& spell=akSpellTraits[r.spell];
+    if (r.spell!=eSpellCure && (spell.m_karma<=0 || !(spell.m_flags & SPELL_FLAG_DURATION) ||
+        (spell.m_flags & SPELL_FLAG_DAMAGE)))
+        return;
+    castAs(*tents, r.spell, target->gridIndex, r.mastery, r.power, true);
 }
 
 static HospitalSpells* s_patients[2];
@@ -346,14 +388,22 @@ HospitalSpells::HospitalSpells(hero* who) : m_hero(NULL), m_healer(NULL), m_coun
 {
     if (!who || !handles(onFieldHospital))
         return;
-    m_count = hospital(who).spells;
-    if (!m_count)
+    FieldHospitalResult r = hospital(who);
+    if (!r.spells)
         return;
     m_tent = who->IsWieldingArtifact(eArtifactFirstAidTent);
-    for (int i = 0; i < m_count; ++i) {
-        m_known[i] = who->is_in_spellbook(SpellID(eSpellCure + i));
-        m_available[i] = who->SpellIsAvailable(eSpellCure + i);
+    for (int i = 0; i < r.spells; ++i) {
+        const int id = r.lessons[i];
+        if (id < 10 || id >= 70)
+            return;
+        for (int j = 0; j < i; ++j)
+            if (m_spells[j] == id)
+                return;
+        m_spells[i] = id;
+        m_known[i] = who->is_in_spellbook(SpellID(id));
+        m_available[i] = who->SpellIsAvailable(id);
     }
+    m_count = r.spells;
     m_healer = who;
     again();
 }
@@ -364,7 +414,7 @@ void HospitalSpells::again()
         return;
     m_hero = m_healer;
     for (int i = 0; i < m_count; ++i)
-        m_hero->AddSpell(eSpellCure + i);
+        m_hero->AddSpell(m_spells[i]);
     s_patients[s_patients[0] ? 1 : 0] = this;
 }
 
@@ -374,7 +424,7 @@ void HospitalSpells::end()
         return;
     // A tome can grant access without teaching its spells.
     for (int i = 0; i < m_count; ++i)
-        m_hero->SetSpellAccess(SpellID(eSpellCure + i), m_known[i], m_available[i]);
+        m_hero->SetSpellAccess(SpellID(m_spells[i]), m_known[i], m_available[i]);
     const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1 + eArtifactFirstAidTent - eArtifactBallista);
     if (m_tent && m_hero->get_artifact(slot).type == eArtifactNone)
         m_hero->equip_artifact(eArtifactFirstAidTent, slot);
@@ -400,6 +450,7 @@ static bool s_swapped;
 
 void configureRoster()
 {
+    configureGroup();
     if (!handles(onTownRoster))
         return;
     memcpy(s_roster, gDwellingType, sizeof(s_roster));
@@ -419,6 +470,7 @@ void configureRoster()
 
 void restoreRoster()
 {
+    s_rankSkill = 0;
     if (s_swapped) {
         memcpy(gDwellingType, s_roster, sizeof(s_roster));
         memset(s_less, 0, sizeof(s_less));

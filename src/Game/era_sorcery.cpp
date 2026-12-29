@@ -31,7 +31,6 @@
 #include "bridge.h"
 #include "state.h"
 
-#include <stdio.h>
 #include <limits.h>
 #include <string.h>
 
@@ -70,12 +69,18 @@ static void guards(AdventureLook& e, NewmapCell* c)
     if (!treasure.HasCustomGuardians)
         return;
     armyGroup& defenders=treasure.Guardians;
+    bool guarded=false;
     for (int i=0; i<7; ++i) {
         int unit=defenders.armies[i],n=defenders.numTroops[i];
-        if (unitAvailable(unit) && n>0 && strlen(e.guards)+60<sizeof(e.guards))
-            sprintf(e.guards+strlen(e.guards),"%d %.40s\n",n,GetArmyName(TCreatureType(unit),n));
+        if (!unitAvailable(unit) || n<=0)
+            continue;
+        SiteDefender& stack=e.guards[i];
+        stack.unit=unit;
+        stack.count=n;
+        strncpy(stack.name,GetArmyName(TCreatureType(unit),n),sizeof stack.name-1);
+        guarded=true;
     }
-    if (e.guards[0])
+    if (guarded)
         strncpy(e.guarded,(*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX],sizeof(e.guarded)-1);
 }
 
@@ -97,6 +102,8 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
 {
     const int id=c->extraInfo;
     const int bars=read(MithrilCache,c->object_type_index);
+    e.amount=0;
+    e.available=false;
     int amount;
     switch (c->type) {
     case ARTIFACT:
@@ -153,7 +160,7 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
         if (c->GetSeaChestReward()==const_sea_chest_artifact)
             holds(e, AwardArtifact, c->GetSeaChestArtifact(), 1);
         else if (c->GetSeaChestReward()==const_sea_chest_gold)
-            holds(e, AwardResource, GOLD, 1500);
+            holds(e, AwardResource, GOLD, 0);
         break;
     case SIGN:
     case OCEAN_BOTTLE:
@@ -191,7 +198,7 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
         break;
     case MYSTICAL_GARDEN:
         e.item = c->GetGardenResource();
-        e.amount = c->GardenIsFull() ? (e.item==GOLD ? 500 : 5) : 0;
+        e.available = c->GardenIsFull();
         break;
     case WINDMILL:
         e.item = c->get_windmill_resource();
@@ -210,18 +217,14 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
     default: break;
     }
     e.owner = -1;
-    e.mine = c->type==TRAINING_GROUNDS || c->type==POWER_SCHOOL || c->type==GARDEN_OF_REVELATION;
-    if (c->type==Warehouse) {
+    if (c->type==Warehouse)
         e.owner = e.flagged ? harvestOwner(c) : -1;
-        e.mine = !e.flagged || e.owner==h->playerOwner;
-    }
     if (c->type==MYSTICAL_GARDEN || c->type==WATER_WHEEL || c->type==WINDMILL) {
         if (bars) {
             e.item = 7;
             e.amount = bars;
         }
         e.owner = harvestOwner(c);
-        e.mine = e.owner==h->playerOwner;
     }
 }
 
@@ -254,9 +257,9 @@ static bool validLook(const AdventureLook& e,const AdventureLookResult& r)
 {
     if (!coherentLook(e,r) || (r.seen && e.object!=MYSTICAL_GARDEN))
         return false;
-    if (r.action==2 && !knowsObject(e.object))
+    if (r.action==2 && !e.canReveal)
         return false;
-    if (r.action==3 && !remoteSite(e.object))
+    if (r.action==3 && !e.canVisit)
         return false;
     if (r.movement && (e.human || r.action!=3))
         return false;
@@ -328,7 +331,10 @@ bool inspectAdventure(hero* h,type_point point,bool human)
     e.player=h->playerOwner;
     e.hero=h->id;
     e.level=h->Level;
-    e.mastery=h->SSLevel[eSecSkillSorcery];
+    for (int i=0; i<kNumSecSkills; ++i)
+        e.skills[i]=h->SSLevel[i];
+    e.canReveal=knowsObject(c->type);
+    e.canVisit=remoteSite(c->type);
     e.sameLevel=true;
     e.distanceSquared=dx*dx+dy*dy;
     e.visible=true;
@@ -364,15 +370,19 @@ bool inspectAdventure(hero* h,type_point point,bool human)
             !gpCurPlayer || gpGame->GetCurrHeroId()!=e.hero || giCurPlayer!=e.player)
             return true;
         h=gpGame->GetHero(THeroID(e.hero));
-        if (h->Level!=e.level || h->SSLevel[eSecSkillSorcery]!=e.mastery ||
+        if (h->Level!=e.level ||
             h->mapX!=x || h->mapY!=y || h->mapZ!=point.z || !visibleTo(e.player,point))
             return true;
+        for (int skill=0; skill<kNumSecSkills; ++skill)
+            if (h->SSLevel[skill]!=e.skills[skill])
+                return true;
         c=gpGame->worldMap.cell(point.x,point.y,point.z);
-        if (!c->is_trigger || c->object_type_index!=object || c->type!=e.object || c->objectIndex!=e.subtype)
+        if (!c->is_trigger || c->object_type_index!=object || c->type!=e.object || c->objectIndex!=e.subtype ||
+            !remoteSite(c->type))
             return true;
         AdventureLook fresh=e;
         look(h,c,point,fresh);
-        if (fresh.owner!=e.owner || fresh.amount!=e.amount || fresh.item!=e.item || fresh.mine!=e.mine ||
+        if (fresh.owner!=e.owner || fresh.amount!=e.amount || fresh.item!=e.item || fresh.available!=e.available ||
             flaggedSite(c->type)!=bool(e.flagged))
             return true;
         gpAdvManager->DoEvent(c,point);

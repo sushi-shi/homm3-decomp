@@ -39,9 +39,14 @@ local mine, fireWall, chainLightning = 11, 13, 19
 local cure, resurrection, animate, sacrifice = 37, 38, 39, 40
 local hypnotize, teleport, obstacle, summon = 60, 63, 64, 66
 
+-- Apply the guild change before any replacement spell sheet.
+local function guild(e: E.SpellDefinition, r: E.SpellDefinitionResult)
+    if not e.source and e.id == resurrection then r.probability[4] = 0 end -- Necropolis
+end
+
 local function captions(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     local id = e.id
-    if id >= 70 then return end
+    if e.source or id >= 70 then return end
     local caption = r.caption
     -- Direct bolts, Fireball, Inferno, Meteor Shower and Titan's Lightning Bolt.
     if (id >= 15 and id <= 19) or (id >= 21 and id <= 23) or id == 57 then
@@ -152,5 +157,5 @@ end
 
 return table.freeze({
     creature = creature, tents = tents, auras = auras, opening = opening,
-    results = results, captions = captions, hint = hint,
+    results = results, guild = guild, captions = captions, hint = hint,
 })

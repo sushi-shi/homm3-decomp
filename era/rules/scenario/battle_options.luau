@@ -53,13 +53,24 @@ local function healing(e: E.FirstAid, r: E.FirstAidResult)
     r.maxHeal = math.min(1000000, (bonus + 25) * count)
 end
 
+local healingSpells = table.freeze({37, 38, 39}) -- Cure, Resurrection, Animate Dead
 local function tents(e: E.FieldHospital, r: E.FieldHospitalResult)
-    if e.specialist then r.spells = math.max(e.rank, 1) end
-    if e.rank == 0 then return end
-    r.tents += G.measure("growth", if e.specialist then 2 else 1, {
-        rank = e.rank, level = if e.upgraded then 0 else e.level, high = 1000 - r.tents,
+    if e.bank then return end
+    local rank = e.skills[C.skill.firstAid]
+    local specialist = e.specialty == C.skill.firstAid
+    if specialist then
+        r.spells = math.max(rank, 1)
+        for i = 1, r.spells do r.lessons[i - 1] = healingSpells[i] end
+    end
+    if rank == 0 then return end
+    r.tents += G.measure("growth", if specialist then 2 else 1, {
+        rank = rank, level = if e.upgraded then 0 else e.level, high = 1000 - r.tents,
     })
-    r.cure = e.rank
+    if e.deployed > 0 then
+        r.spell = healingSpells[1]
+        r.mastery = rank
+        r.power = e.deployed
+    end
 end
 
 local function rescue(e: E.FieldRescue, r: E.FieldRescueResult)

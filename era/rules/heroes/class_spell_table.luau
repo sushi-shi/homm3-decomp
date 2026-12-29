@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 
 -- Four entries run from untrained to Expert. Master and Grandmaster
 -- use the Expert entry and grant extra abilities in combat.
@@ -87,7 +88,21 @@ local spells = {
     [69] = spell(2, 1, {12, 13, 15, 17}, 0, {1, 1, 2, 3}, {0, 0, 14, 0, 16, 0, 0, 0, 12}, {50, 50, 100, 150}), -- Air Elemental
 }
 
+local renew = table.freeze({28, 30, 44, 53, 58, 29, 31, 43, 55, 42, 52, 32, 41, 48, 49, 45, 27, 33, 46, 50, 54})
+local greater = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
+    C.creature.iceElemental, C.creature.stormElemental})
+
 local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
+    if e.source then
+        r.rumours = "randtvrn.txt"
+        if not G.enabled("remagic") then
+            r.sheet = "sptraits.txt"
+            r.text = "classes"
+        end
+        return
+    end
+    if table.find(renew, e.id) then r.recast = true end
+    if e.id >= 66 and e.id <= 69 then r.summon.greater = greater[e.id - 65] end
     if e.id >= 70 or G.enabled("remagic") then return end
     local entry = spells[e.id]
     r.level = entry.level
@@ -142,6 +157,7 @@ end
 
 return table.freeze({
     spells = spells,
+    renew = renew,
     define = define,
     trainingTrack = trainingTrack,
     target = target,

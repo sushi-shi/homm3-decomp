@@ -12,6 +12,11 @@ local function member(id: number): boolean
 end
 
 local function warfare(e: E.Warfare, r: E.WarfareResult)
+    if e.change == "members" then
+        for i, id in ipairs(proficiencies) do r.members[i - 1] = id end
+        r.representative = skill.artillery
+        return
+    end
     r.level = if e.change == "set" then e.level else math.max(e.mastery[0], e.mastery[1], e.mastery[2])
     local icon = if member(e.current) then e.current else skill.artillery
     if e.change == "choose" and member(e.skill) then

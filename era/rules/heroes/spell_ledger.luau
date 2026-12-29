@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local spell = require("./hero_spells").id
 
 local function scenario(_: E.Scenario, r: E.ScenarioResult)
@@ -107,7 +108,22 @@ local sheet = table.freeze({
     row(0, 0, 0, {0, 0, 0, 0}, {1, 1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1}), -- Acid Breath
 })
 
+local messengers = table.freeze({C.creature.fireMessenger, C.creature.earthMessenger,
+    C.creature.waterMessenger, C.creature.airMessenger})
+local orbs = table.freeze({C.item.orbOfTempestuousFire, C.item.orbOfSilt,
+    C.item.orbOfDrivingRain, C.item.orbOfTheFirmament})
+
 local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
+    if e.source then
+        r.sheet = "opt726.txt"
+        r.text = "scripts"
+        return
+    end
+    if e.id >= spell.fire and e.id <= spell.air then
+        local index = e.id - spell.fire + 1
+        r.summon.messenger = messengers[index]
+        r.summon.orb = orbs[index]
+    end
     local rule = sheet[e.id + 1]
     if not rule then return end
     r.level = rule.level
@@ -125,7 +141,7 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     end
     for town = 0, 8 do r.probability[town] = rule.probability[town + 1] end
     if e.id == spell.landMine or e.id == spell.fireWall then r.damage = true end
-    r.text = "remagic"
+    r.text = "scripts"
 end
 
 -- Attack, Defense, Power and Knowledge by hero.

@@ -42,7 +42,10 @@
       "Scenario": [{"rule": "combat_defaults.auras", "priority": 1000}, {"rule": "hero_skill_pages.policy", "priority": 0}],
       "BattlePrepare": {"rule": "combat_defaults.opening", "priority": 500},
       "BattleResult": {"rule": "combat_defaults.results", "priority": 500},
-      "SpellDefinition": {"rule": "combat_defaults.captions", "priority": -500},
+      "SpellDefinition": [
+        {"rule": "combat_defaults.guild", "priority": 1000},
+        {"rule": "combat_defaults.captions", "priority": -500}
+      ],
       "ScreenHint": {"rule": "combat_defaults.hint", "priority": -500},
       "HeroSheet": [
         {"rule": "hero_conditions.details", "priority": 1000},

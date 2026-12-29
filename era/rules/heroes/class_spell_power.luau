@@ -97,7 +97,7 @@ local function summon(cast: E.CastContext, h: E.Adventurer, order: E.CastOrder,
     local id = cast.spell
     if G.enabled("remagic") or id < 66 or id > 69 or cast.elementalHp <= 0 then return end
     local strength = Magic.strength(h, order.officer, cast.mana, order.maximum, order.week, order.area, order.boosted)
-    local health = spiritHealth(h, id, strength, if A.enabled(A.SpellTrainer) then order.upgrade else 0)
+    local health = spiritHealth(h, id, strength, if A.enabled(A.SpellTrainer) then order.upgrade[Book.trainingTrack(id)] else 0)
     local hp, unit = cast.elementalHp, cast.elemental
     if adventure and r.creature == cast.messenger and cast.messengerHp > 0 then
         hp, unit = cast.messengerHp, cast.messenger

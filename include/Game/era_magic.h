@@ -9,7 +9,8 @@ class armyGroup;
 
 namespace Era {
 enum CastStep { CastPrepare, CastQuantity, CastObservation, CastSummon, CastBoost,
-                CastOffer, CastStart, CastResolve, CastSetup, CastVisible };
+                CastOffer, CastStart, CastResolve, CastSetup, CastVisible,
+                CastRound, CastTurn, CastOpening, CastReflect, CastRemember, CastRecall };
 struct Listener;
 struct CastContext;
 struct BattleCast;
