@@ -1132,7 +1132,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::joinBattle(*this);
     // OnSetupBattlefield_Quit.
     Era::applyChestCurses(*this);
-    Era::startSpecialties(*this);
 }
 
 // The army's handles release their own resources. Only the sound needs
@@ -1859,7 +1858,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         // A morale turn skips the once-per-round work in army::new_turn.
         Era::officerTurn(*this);
         Era::castTurn(*this);
-        Era::automaticSpell(*this,group);
         Era::battleAction(*this, Era::TurnBegins, stack);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];

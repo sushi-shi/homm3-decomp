@@ -386,7 +386,7 @@ artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,17
 heroDetail = record("HeroDetail", topic=Choice("specialty luck mana diplomacy gathered artifact blessing curses fate"), leader=adventurer,
                     name=Text(64), female=bool, ability=integer, subject=integer,
                     tier=integer, upgrade=creatureId, attack=integer, defense=integer,
-                    spell=Range(-1,69), frequency=integer, chance=integer, base=Text(700),
+                    base=Text(700),
                     amount=integer, grail=bool, counts=Array(integer,7), recipe=artifactRecipe,
                     days=integer, permanent=bool)
 detailNote = record("DetailNote", text=Text(1400), picture=Range(-1,36), item=Range(0,200),
@@ -1230,9 +1230,10 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #                 magic. "id" is the skill
 #   diplomacy     the rank that monsters respect
 #   renown        the strength that others see in the hero's army
+#   officerGifts  talents that the Commander gets from this hero, a sum of 2 ^ talent
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown")
+                    "sacrifice mastery diplomacy renown officerGifts")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1857,21 +1858,6 @@ event("Settlement",dict(site=integer),
            squares=Array(Choice("keep free stump"),6)))
 
 
-event("Specialist", dict(ability=integer, subject=integer, level=integer,
-                         spellLevel=integer, damage=bool, anyHex=bool),
-      dict(commander=Range(0,32767), mana=stat, drain=stat,
-           flyingTiers=Range(0,10), opening=Range(-1,69), hostile=bool, spell=Range(-1,69),
-           openingPower=Range(0,1000), openingRank=mastery))
-# hostile, casterSpell and atOnce: the spell's karma and its flags 0x800 and 0x4000.
-# A turn rolls the battle die once and presents only legal targets. Pick a
-# zero-based target index or leave -1 to draw uniformly from that list.
-automaticTarget = record("AutomaticTarget", unit=creatureId, count=stock, hex=Range(0,186))
-event("AutomaticSpell", dict(original=integer, spell=integer, level=integer, damage=bool,
-                             hostile=bool, casterSpell=bool, atOnce=bool, hero=Range(0,155),
-                             step=Choice("plan turn"), interval=Range(0,100), remaining=Range(0,100),
-                             roll=Range(0,100), count=Range(0,21), targets=Array(automaticTarget,21)),
-      dict(interval=Range(0,100), side=Choice("none own enemy"), skipDisabled=bool,
-           remaining=Range(0,100), cast=bool, target=Range(-1,20)))
 
 machine = Choice("ballista cart tent catapult")
 # The number of machines in a popup. title: the machine's name.

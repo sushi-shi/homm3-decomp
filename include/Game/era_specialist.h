@@ -3,14 +3,18 @@
 
 class hero;
 class combatManager;
-struct TCreatureTypeTraits;
 
 namespace Era {
 int commandAbility(const hero& h);
-void startSpecialties(combatManager& battle);
-void endSpecialties();
-void automaticSpell(combatManager& battle, int side);
-int castInterval(const hero* h);
+// While it lives, this spell costs its hero nothing.
+class FreeSpell {
+    int m_outer;
+    FreeSpell(const FreeSpell&);
+    void operator=(const FreeSpell&);
+public:
+    explicit FreeSpell(int spell);
+    ~FreeSpell();
+};
 bool freeSpell(int spell);
 const char* specialtyNote(const hero* h);
 bool showSpecialty(const combatManager& battle, int side);

@@ -163,9 +163,11 @@
     },
     "events": {
       "Champion": "hero_talents.elementals",
-      "Specialist": "hero_talents.talent",
+      "HeroNumber": {"rule": "hero_talents.gifts", "when": {"what": "officerGifts"}},
+      "BattleStarted": "signature_spells.open",
+      "StackTurn": "signature_spells.turn",
+      "BattleEnded": "signature_spells.close",
       "TroopStats": {"rule": "hero_talents.hardened", "priority": 200},
-      "AutomaticSpell": "hero_talents.frequency",
       "HeroSheet": "hero_talents.describe"
     },
     "attributes": ["power", "health", "reward"],

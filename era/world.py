@@ -776,6 +776,9 @@ get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")
 get("Spell", "helpful", BOOL, "Meant for friends.")
+get("Spell", "hostile", BOOL, "Meant for enemies.")
+get("Spell", "damaging", BOOL, "It deals damage.")
+get("Spell", "area", BOOL, "Aimed at a hex and not at a stack.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 get("Spell", "harmful", BOOL, "Meant for enemies.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
@@ -822,6 +825,13 @@ command("Battle", "obstruct", [("kind", INT), ("hex", INT)],
         "Lay an obstacle of the game's list, its lower left corner on this hex. For a handler of `FieldLaid`.")
 command("Battle", "show", [("effect", INT), ("stacks", List(INT))],
         "Play a picture effect of the catalog on several stacks at once, named by their numbers.")
+get("Battle", "magic", BOOL, "Heroes can cast: no garrison against magic and no Orb of Inhibition.")
+query("Battle", "allows", [("side", INT), ("spell", INT)], BOOL,
+      "Neither the map nor a rule forbids a spell to the hero of a side.")
+query("Battle", "targets", [("side", INT), ("spell", INT)], List(Ref("Stack")),
+      "The living stacks that the hero of a side could aim a spell at.")
+command("Battle", "castFree", [("side", INT), ("spell", INT), ("hex", INT)],
+        "The hero of a side casts a spell with full skill and power. It costs nothing and is not the spell of this round.")
 query("Battle", "spellCost", [("side", INT), ("spell", INT)], INT,
       "The spell points that a spell takes from the hero of a side in this battle.")
 command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture effect of the catalog at a hex.")

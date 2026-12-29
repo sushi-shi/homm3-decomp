@@ -4,9 +4,10 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Chance = require("../api/numbers")
+local W = require("../api/world")
+local Signature = require("./signature_spells")
 local specialty = require("./hero_armies").specialty
-local spell = require("./hero_spells").id
-local unit, skill = C.creature, C.skill
+local unit = C.creature
 
 -- Leave campaign heroes' fixed bonuses alone. Only the five elemental
 -- specialties switch to a bonus that grows with the hero.
@@ -49,23 +50,6 @@ local function troops(e: E.Description, r: E.DescriptionResult)
     r.text = if e.subject == unit.ballista then text.ballista(bonus) else text.troops(bonus)
 end
 
-local function signature(e: E.Specialist): number
-    -- Walls, resurrection and area spells can lack a single safe target.
-    -- Each has a paired effect for automatic casts.
-    local id = e.subject
-    if id == spell.fireWall then return spell.shield end
-    if id == spell.fireball or id == spell.inferno then return spell.fireShield end
-    if id == spell.precision then return spell.airShield end
-    if id == spell.resurrection or id == spell.animateDead then return spell.slow end
-    if id == spell.deathRipple then return spell.magicArrow end
-    if id < spell.quicksand or id > spell.summonAir then return -1 end
-    if e.damage and (e.spellLevel > 2 or e.anyHex) then return spell.magicArrow end
-    if e.anyHex or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
-        return spell.slow
-    end
-    return id
-end
-
 local function damageBoost(tier: number): number
     return G.measure("power", 0, {rank = tier + 1, high = 1000})
 end
@@ -86,7 +70,6 @@ local function commandersActive(): boolean
     return G.provider("commanders") ~= nil
 end
 
-local shoot, stare, fly = 2 ^ 4, 2 ^ 12, 2 ^ 14
 -- Without another rule for them the troops of a specialty gain damage by
 -- their level and health by the hero's.
 local function hardened(e: E.TroopStats, r: E.TroopStatsResult)
@@ -99,87 +82,15 @@ local function hardened(e: E.TroopStats, r: E.TroopStatsResult)
     r.high += damage
 end
 
-type Bonus = {kind: "commander", mask: number}
-    | {kind: "opening", spell: number, hostile: boolean}
-    | {kind: "mana", amount: number}
-    | {kind: "drain", amount: number}
-    | {kind: "flight"}
+local gifts = Signature.gifts
 
--- The battle and the hero sheet use the same specialty bonus.
-local function benefit(ability: number, subject: number, level: number): Bonus?
-    if ability == specialty.troops and subject == unit.ballista then
-        return {kind = "commander", mask = shoot}
-    end
-    if ability ~= specialty.secondary then return nil end
-    if subject == skill.navigation then
-        return {kind = "commander", mask = fly}
-    elseif subject == skill.intelligence then
-        return {kind = "commander", mask = stare}
-    elseif subject == skill.mysticism or subject == skill.resistance then
-        local amount = G.measure("reward", 0, {level = level, high = 1000})
-        if subject == skill.mysticism then return {kind = "mana", amount = amount} end
-        return {kind = "drain", amount = amount}
-    elseif subject == skill.eagleEye then
-        return {kind = "flight"}
-    elseif subject == skill.archery then
-        return {kind = "opening", spell = spell.precision, hostile = false}
-    elseif subject == skill.firstAid then
-        return {kind = "opening", spell = spell.stoneSkin, hostile = false}
-    elseif subject == skill.sorcery then
-        return {kind = "opening", spell = spell.misfortune, hostile = true}
-    elseif subject == skill.fireMagic then
-        return {kind = "opening", spell = spell.curse, hostile = true}
-    end
-    return nil
+local function gift(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    local bonus = Signature.benefit(hero.specialty, hero.specialtySubject, math.max(1, hero.level))
+    if bonus and bonus.kind == "commander" then r.value = bit32.bor(r.value, bonus.mask) end
 end
 
-local function talent(e: E.Specialist, r: E.SpecialistResult)
-    local level = math.max(1, e.level)
-    if e.ability == specialty.spell then
-        r.spell = signature(e)
-    else
-        local bonus = benefit(e.ability, e.subject, level)
-        if not bonus then return end
-        if bonus.kind == "opening" then
-            r.opening = bonus.spell
-            r.openingPower = 5
-            r.openingRank = 3
-            if bonus.hostile then r.hostile = true end
-        elseif bonus.kind == "commander" then
-            r.commander = bonus.mask
-        elseif bonus.kind == "flight" then
-            r.flyingTiers = 2
-        elseif bonus.kind == "mana" then
-            r.mana = bonus.amount
-        elseif bonus.kind == "drain" then
-            r.drain = bonus.amount
-        end
-    end
-end
-
-local function frequency(e: E.AutomaticSpell, r: E.AutomaticSpellResult)
-    if e.step == "turn" then
-        -- Every miss improves the odds. A successful turn starts the
-        -- interval over and draws one of the eligible targets at random.
-        r.cast = e.roll == 1
-        r.remaining = if r.cast then e.interval else e.remaining - 1
-        r.target = -1
-        return
-    end
-    local turns = 5 * e.level
-    if e.spell == spell.magicArrow then
-        turns = if e.original == e.spell then 9 else 14
-    elseif e.damage then
-        turns += 3
-    elseif e.level > 1 then
-        turns -= e.level
-    end
-    r.interval = 2 * math.clamp(turns, 7, 25)
-    r.side = if e.damage or e.hostile then "enemy" else "own"
-    r.skipDisabled = r.side == "enemy"
-end
-
-local function bonusText(bonus: Bonus): string?
+local function bonusText(bonus: Signature.Bonus): string?
     local words = T.specialization
     if bonus.kind == "opening" then
         local cast = {spell = G.name("spell", bonus.spell)}
@@ -191,8 +102,8 @@ local function bonusText(bonus: Bonus): string?
     elseif bonus.kind == "flight" then
         return words.flight()
     elseif bonus.kind == "commander" and commandersActive() then
-        if bonus.mask == shoot then return words.commanderShoots() end
-        if bonus.mask == fly then return words.commanderFlies() end
+        if bonus.mask == gifts.shoot then return words.commanderShoots() end
+        if bonus.mask == gifts.fly then return words.commanderFlies() end
         return words.commanderStare()
     end
     return nil
@@ -216,11 +127,15 @@ local function describe(e: E.HeroSheet, r: E.HeroSheetResult)
                 damage = damageBoost(detail.tier), health = Chance.percentage(extraHealth(10000, level)),
             })
         end
-    elseif detail.ability == specialty.spell and detail.frequency > 0 then
-        text ..= "\n\n" .. words.freeCast({frequency = detail.frequency, spell = G.name("spell", detail.spell)})
-        if detail.chance > 0 then text ..= " " .. words.nextCast({chance = detail.chance}) end
+    elseif detail.ability == specialty.spell then
+        local id = Signature.spell(detail.subject)
+        if id < 0 then return end
+        local hero = W.game:hero(e.id)
+        local chance = if hero then Signature.nextCast(hero) else 0
+        text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(detail.subject, id), spell = G.name("spell", id)})
+        if chance > 0 then text ..= " " .. words.nextCast({chance = chance}) end
     else
-        local bonus = benefit(detail.ability, detail.subject, level)
+        local bonus = Signature.benefit(detail.ability, detail.subject, level)
         if not bonus then return end
         local description = bonusText(bonus)
         if not description then return end
@@ -231,5 +146,5 @@ end
 
 return table.freeze({
     elementals = elementals, growth = growth, hardened = hardened, troops = troops,
-    talent = talent, frequency = frequency, describe = describe,
+    gifts = gift, describe = describe,
 })

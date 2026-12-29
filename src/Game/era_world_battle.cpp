@@ -1,6 +1,8 @@
 #include "era_world_impl.h"
 #include "era_factions.h"
 #include "era_hooks.h"
+#include "era_specialist.h"
+#include "era_arcana.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -268,6 +270,37 @@ int battleObstruct(combatManager& self, Call& c)
         : fault(c, "an obstacle needs a number of the game's list and a hex");
 }
 
+int battleMagic(combatManager& self, Call& c)
+{
+    bool works = !self.OnAntiMagicGarrison;
+    for (int side = 0; side < 2; ++side)
+        works = works && !(self.Heroes[side] && self.Heroes[side]->IsWieldingArtifact(eArtifactOrbOfInhibition));
+    return number(c, works);
+}
+
+int battleAllows(combatManager& self, Call& c)
+{
+    const int side = c.args[0], spell = c.args[1];
+    if (!validSide(side) || unsigned(spell) >= kNumSpells)
+        return fault(c, "expected a side and a spell");
+    return number(c, self.Heroes[side] && !gpGame->m_spellDisabledInfo[spell] && spellPermitted(self.Heroes[side], spell));
+}
+
+int battleTargets(combatManager& self, Call& c)
+{
+    const int side = c.args[0], spell = c.args[1];
+    if (!validSide(side) || !combatSpell(spell))
+        return fault(c, "expected a side and a battle spell");
+    for (int group = 0; group < 2 && self.Heroes[side]; ++group)
+        for (int slot = 0; slot < self.numArmies[group] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
+            army& stack = self.Armies[group][slot];
+            if (stack.numTroops > 0 && combatManager::ValidHex(stack.gridIndex) && stackHandle(&stack) > 0 &&
+                self.ValidSpellTargetArmy(SpellID(spell), side, &stack, true, combatManager::eCasterHero))
+                append(c, stackHandle(&stack));
+        }
+    return Done;
+}
+
 int battleSpellCost(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1];
@@ -374,6 +407,34 @@ int battleCast(combatManager& self, Call& c)
                    min(power, INT_MAX / 100));
     if (BattleStorage::serial() == attempt)
         self.currControl = control;
+    return Done;
+}
+
+int battleCastFree(combatManager& self, Call& c)
+{
+    const int side = c.args[0], spell = c.args[1], hex = c.args[2];
+    if (!validSide(side) || unsigned(spell) >= kNumSpells || !combatSpell(spell) || twoTargets(spell))
+        return fault(c, "expected a side and a hero's battle spell with one target");
+    if (!self.can_cast_spells(ECombatSide(side), true))
+        return refuse(c, "no hero can cast it");
+    const int rank = self.Heroes[side]->get_spell_level(SpellID(spell), self.m_magicTerrain);
+    if (!aimed(self, side, SpellID(spell), hex, rank, combatManager::eCasterHero))
+        return refuse(c, "nothing there can be its target");
+    const ECombatSide control = self.currControl;
+    const bool unlimited = self.DebugNoSpellLimit;
+    const int cast = self.bSpellsCast[side];
+    const unsigned attempt = BattleStorage::serial();
+    self.currControl = ECombatSide(side);
+    self.DebugNoSpellLimit = true;
+    {
+        const FreeSpell gift(spell);
+        self.CastSpell(SpellID(spell), hex, combatManager::eCasterHero, combatManager::INVALID_HEX_INDEX, eMasteryInvalid, 3);
+    }
+    self.DebugNoSpellLimit = unlimited;
+    if (BattleStorage::serial() != attempt)
+        return Done;
+    self.bSpellsCast[side] = cast;
+    self.currControl = control;
     return Done;
 }
 

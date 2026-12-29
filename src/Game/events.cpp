@@ -5579,7 +5579,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         }
     }
     encountered.part(gpCombatManager->winner == COMBAT_WINNER_LEFT ? 0 : gpCombatManager->winner == COMBAT_WINNER_RIGHT ? 1 : -1);
-    Era::endSpecialties();
     Era::finishRescue();
     preparation.restore();
     if (guest) {

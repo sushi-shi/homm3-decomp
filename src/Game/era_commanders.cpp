@@ -791,7 +791,7 @@ void foundCommanders(bool loading)
 // cannot be offered a second time (npc.cpp:553, 3081).
 void grantCommanderSpecialties()
 {
-    if (!handles(onSpecialist) || !commandersEnabled())
+    if (!handles(onHeroNumber) || !commandersEnabled())
         return;
     for (int id = 0; id < kNumHeroes; ++id) {
         hero* who = gpGame->GetHero(THeroID(id));
