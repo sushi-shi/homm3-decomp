@@ -12,6 +12,7 @@
 #include "era_health_bars.h"
 #include "era_hits.h"
 #include "era_magic.h"
+#include "era_mastery.h"
 #include "era_rematch.h"
 #include "era_rounds.h"
 #include "era_rule_combat.h"
@@ -216,6 +217,14 @@ int battleFree(combatManager& self, Call& c)
     return number(c, openHex(self, c.args[0]));
 }
 
+int battleObstruct(combatManager& self, Call& c)
+{
+    if (!layingField())
+        return refuse(c, "the field is laid already");
+    return self.layObstacle(c.args[0], c.args[1]) ? Done
+        : fault(c, "an obstacle needs a number of the game's list and a hex");
+}
+
 int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
@@ -244,9 +253,15 @@ static bool aimed(combatManager& battle, int side, SpellID spell, int hex, int r
         rank = eMasteryExpert;
     if (SpellTargetsASingleArmy(spell, rank))
         return combatManager::ValidHex(hex) && battle.find_spell_target(spell, side, hex, true, kind) != NULL;
+    if (spell == eSpellStoneWall || spell == eSpellFireWall) {
+        // Every part of the wall needs a free hex. It leans to the side that casts.
+        const ECombatSide control = battle.currControl;
+        battle.currControl = ECombatSide(side);
+        const bool fits = battle.ValidSpellTarget(spell, TSkillMastery(rank), hex, side, true, kind);
+        battle.currControl = control;
+        return fits;
+    }
     switch (spell) {
-    case eSpellStoneWall:
-    case eSpellFireWall:
     case eSpellFrostRing:
     case eSpellSpontaneousCombustion:
     case eSpellFireblast:
@@ -546,6 +561,14 @@ static bool lands(const army& caster, const army& target, SpellID spell, int ran
     if (spellLimits(spell).creatureResistance || !SpellTargetsASingleArmy(spell, rank))
         return battle.ValidSpellTargetArmy(spell, side, &target, true, combatManager::eCasterCreature);
     return battle.SpellCastWorks(spell, side, &target, false, combatManager::eCasterCreature);
+}
+
+int stackTrap(army& self, Call& c)
+{
+    const int spell = c.args[0], hex = c.args[1];
+    if (spell != eSpellQuicksand && spell != eSpellLandMine)
+        return fault(c, "only Quicksand and Land Mine lie in hiding");
+    return layTrap(*gpCombatManager, &self, spell, hex, false) ? Done : refuse(c, "something is there");
 }
 
 int stackCast(army& self, Call& c)

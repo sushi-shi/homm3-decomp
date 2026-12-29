@@ -98,6 +98,7 @@ void Occasion::finish()
 
 void mapRead()
 {
+    const World::Questions open;
     MapRead e;
     MapReadResult r;
     emit(e, r);

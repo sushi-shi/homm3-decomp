@@ -770,6 +770,10 @@ event("BattleWeighed", dict(hero=Ref("Hero"), units=Array(Range(-1,196),7)), dic
 # "StackEntered" is a summons, a clone or a reinforcement.
 theBattle, aStack = Ref("Battle", always=True), Ref("Stack", always=True)
 event("BattleSetup", dict(battle=theBattle), dict())
+# The field is about to get its obstacles. With "own" the rules have laid it
+# themselves and the game adds none. Without "tactics" nobody arranges the
+# troops before the battle.
+event("FieldLaid", dict(battle=theBattle), dict(own=bool, tactics=bool))
 event("BattleStarted", dict(battle=theBattle), dict())
 event("RoundStarted", dict(battle=theBattle), dict())
 event("StackEntered", dict(battle=theBattle, stack=aStack), dict())
@@ -2000,18 +2004,6 @@ event("HirerTalk",dict(topic=Choice("guild busy noEnemy nobody offers leave tooP
       dict(text=Text(600),names=Array(Text(80),2),details=Array(Text(160),2)))
 
 
-# At the start of a map. "last" is marked at first.
-event("GarrisonPlan",dict(last=Range(0,3)),dict(box=box))
-event("Garrison",dict(terrain=Range(0,7)),dict(wings=creatureId,flanks=stat,center=creatureId,line=stat))
-event("GarrisonWeek",dict(count=Array(amount,7)),dict(add=Array(amount,7)))
-event("GarrisonField",dict(terrain=Range(0,7)),dict(rocks=Array(blocker,19)))
-hexSpell=record("HexSpell",hex=Range(0,186),mastery=mastery)
-event("GarrisonFight",dict(terrain=Range(0,7),round=amount),
-      dict(mines=Array(Range(0,186),22),sand=Range(0,186),walls=Array(hexSpell,10),
-           fields=Array(Range(0,186),9),cold=Array(hexSpell,4),forget=bool))
-event("GarrisonLoot",dict(terrain=Range(0,7)),
-      dict(first=Range(0,7),firstCount=stat,second=Range(-1,7),secondCount=stat,
-           gold=stock,artifact=Range(-1,143),message=Text(160)))
 
 
 # The assignments provider owns a hero's saved posting. It sees the target

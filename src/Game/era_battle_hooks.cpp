@@ -58,6 +58,23 @@ static int original(const army* stack)
     return stackHandle(&gpCombatManager->Armies[stack->group][stack->index]);
 }
 
+static bool s_laying, s_noTactics;
+
+bool layingField() { return s_laying; }
+bool fieldWithoutTactics() { return s_noTactics; }
+
+bool fieldLaid(const combatManager& battle)
+{
+    FieldLaid e = { 0 };
+    FieldLaidResult r = { false, true };
+    s_laying = &battle == gpCombatManager && battleOpen();
+    if (s_laying)
+        emit(e, r);
+    s_laying = false;
+    s_noTactics = !r.tactics;
+    return r.own != 0;
+}
+
 void battleSetup(combatManager& battle)
 {
     s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;

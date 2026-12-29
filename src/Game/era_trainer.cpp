@@ -732,8 +732,6 @@ static bool changeOwner(NewmapCell* tile,int owner)
             return false;
         if (gpGame->garrisonPool[id].playerOwner==owner)
             return true;
-        if (read(FortGuard,id)==1)
-            store(FortGuard,id,0);
         gpGame->ClaimGarrison(id,owner);
         return true;
     case SHIPYARD:

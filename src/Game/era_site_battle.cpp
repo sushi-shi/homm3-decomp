@@ -14,13 +14,13 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_battle_hooks.h"
 #include "era_rounds.h"
 #include "era_deploy.h"
 #include "era_actions.h"
 #include "era_cave.h"
 #include "era_strikes.h"
 #include "era_actor.h"
-#include "era_garrison.h"
 #include "era_creatures.h"
 #include "era_mastery.h"
 #include "era_site_battle.h"
@@ -208,7 +208,7 @@ bool skipTactics(const hero* leader)
     LandmarkBattle* field = LandmarkBattle::site();
     // At 0x462847 WoG tests the stronger hero's switch even for the
     // computer and in quick combat, before the game's human-only test.
-    return defendingPass() || (field && field->start.noTactics)
+    return fieldWithoutTactics() || (field && field->start.noTactics)
         || (plugins() && leader && !(leader->formation & hero::PlacementFormation));
 }
 
@@ -231,8 +231,6 @@ void siteDeployment(BattleDeploy& e)
 int arenaObstacle(int index,int& hex)
 {
     LandmarkBattle* field = LandmarkBattle::site();
-    if (defendingPass())
-        return passObstacle(index,hex);
     if (!field || unsigned(index)>=90 || !field->start.walls[index].hex)
         return -1;
     const Obstacle& wall = field->start.walls[index];

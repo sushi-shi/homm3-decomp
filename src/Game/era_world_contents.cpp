@@ -10,6 +10,7 @@
 #include "era_creatures.h"
 #include "era_calendar.h"
 #include "era_dwelling_types.h"
+#include "era_garrison.h"
 #include "era_sites.h"
 #include "resourcemanager.h"
 #include "seerhut.h"
@@ -471,7 +472,7 @@ int objectRemove(NewmapCell& self, Call& c)
 
 int squareTerrain(NewmapCell& self, Call& c) { return number(c, self.GroundSet); }
 int squareWater(NewmapCell& self, Call& c) { return number(c, self.GroundSet == eTerrainWater); }
-int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked); }
+int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked || !self.Passable); }
 int squareEntrance(NewmapCell& self, Call& c) { return number(c, self.is_trigger); }
 int squareNumber(NewmapCell&, Call& c) { return number(c, c.id); }
 int squareX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
@@ -517,6 +518,16 @@ static bool pictured(int kind, int subtype)
 //
 //     . # #
 //     . E C
+int squareGate(NewmapCell& self, Call& c)
+{
+    if (!open(self, false))
+        return refuse(c, "a gate needs open land");
+    if (!buildGate(squarePoint(c.id), c.args[0] != 0, c.args[1] != 0))
+        return refuse(c, "this game lacks the picture of the gate");
+    changed(false);
+    return Done;
+}
+
 int squarePlace(NewmapCell& self, Call& c)
 {
     const int kind = c.args[0], subtype = c.args[1];

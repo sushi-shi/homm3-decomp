@@ -24,7 +24,6 @@
 #include "era_relics.h"
 #include "era_training.h"
 #include "era_sorcery.h"
-#include "era_garrison.h"
 #include "era_creature_bank.h"
 #include "era_object_sounds.h"
 #include "era_bank_rewards.h"
@@ -3823,23 +3822,14 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         gpMouseManager->ShowPointer(true);
         garrison* thisGarrison = gpGame->GetGarrison(cell->extraInfo);
         armyGroup* ag = &thisGarrison->garrisonArmy;
-        const i32 id = cell->extraInfo;
-        const i32 terrain = cell->GroundSet;
-        bool fought = false;
         if (!gpGame->OnSameTeam(thisGarrison->playerOwner,
                                 giCurPlayer)) {
             if (ag->HasCreatures()) {
-                Era::PassTactics tactics(id, *current_hero, *thisGarrison);
-                Era::enterPass(id, terrain, human_player ||
-                    (thisGarrison->playerOwner >= 0 && gpGame->IsHuman(thisGarrison->playerOwner)));
                 i32 lost = DoCombat(point, current_hero, &current_hero->heroArmy,
                                     thisGarrison->playerOwner, NULL, NULL,
                                     ag);
-                if (lost) {
-                    Era::leavePass(id, terrain, NULL);
+                if (lost)
                     break;
-                }
-                fought = true;
             }
             gpGame->ClaimGarrison(cell->extraInfo, giCurPlayer);
             current_hero->CheckLevel();
@@ -3848,9 +3838,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             AI_enter_garrison(current_hero, thisGarrison);
         else
             DoEventGarrison(current_hero, thisGarrison);
-        // The script finds the treasure behind the visit, when the window is closed.
-        if (fought)
-            Era::leavePass(id, terrain, current_hero);
         break;
     }
     case HERO:

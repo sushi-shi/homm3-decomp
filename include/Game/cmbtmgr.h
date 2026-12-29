@@ -674,6 +674,7 @@ public:
     void PlaceArmyInGrid(const army& a, i32 hex);
     void InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell);
     bool place_obstacle(i32 obstacle_id);
+    bool layObstacle(i32 kind, i32 hex);
 
 protected:
     // army::simple_move seeds the set of visited obstacles with the

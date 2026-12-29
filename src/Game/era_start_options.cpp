@@ -97,21 +97,6 @@ void chooseTrainingRates()
     store(TrainingChoices, 4, choice);
 }
 
-// The density is needed only while the host places the gates. The gates
-// themselves and their guard records are part of the resulting map.
-int askGarrisons()
-{
-    if (!handles(onGarrisonPlan))
-        return 0;
-    GarrisonPlan e = {1};
-    GarrisonPlanResult r;
-    memset(&r, 0, sizeof(r));
-    if (!emit(e, r))
-        return 0;
-    const int selection = showBox(r.box) - 1;
-    return max(0, selection);
-}
-
 // Bind preferences to the same selection and event ordering as the save.
 // Zero is a valid selection. In the save a missing row means no choice yet.
 static void applyFlags(const Listener& who, int original, int value)

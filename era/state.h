@@ -20,7 +20,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              SpeciesProgress, CaveGoods, CaveWeek, RoguePlans, RogueLead, MineShield,
              MachineLevel = 92, MachineDisabled, MachineStock, MachineWeek, WorkshopDay,
              WorkshopCount, CarriedMachine, TavernScore, TavernDate, ContractsWeek, OfferedBand,
-             HiredBand, FortGuard, SpyRecord = 107, RejectRogues,
+             HiredBand, SpyRecord = 107, RejectRogues,
              RuleMask = 110, OriginalItem, GuardedBanner, ConstructionDay, ConstructionCount,
              PrayerWeek = 117, BankTimer, TrainingBaseline, TrainerState = 123,
              MixedFormation, AITownVisit, AIUnsafe, AILith, ScholarDate = 130,

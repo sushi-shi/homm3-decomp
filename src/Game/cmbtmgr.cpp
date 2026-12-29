@@ -18,7 +18,6 @@
 #include "era_modes.h"
 #include "era_neutral.h"
 #include "era_training.h"
-#include "era_garrison.h"
 #include "era_machines.h"
 #include "era_deploy.h"
 #include "era_specialist.h"
@@ -2274,6 +2273,15 @@ bool combatManager::place_obstacle(i32 obstacle_id)
     return true;
 }
 
+// Without a look at what is there already, as the scripts of WoG do it.
+bool combatManager::layObstacle(i32 kind, i32 hex)
+{
+    if (static_cast<u32>(kind) >= sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) || !ValidHex(hex))
+        return false;
+    putObstacle(*this, &ObstacleInfo[kind], hex);
+    return true;
+}
+
 // A surrounded army gets no obstacles. In sieges before Shadow of Death,
 // a Stronghold with at least a Citadel also gets random obstacles.
 void combatManager::SetupAndLoadObstacles()
@@ -2281,7 +2289,7 @@ void combatManager::SetupAndLoadObstacles()
     static const i32 blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
-    if (Era::openField())
+    if (Era::fieldLaid(*this) || Era::openField())
         return;
     i32 anchor;
     if (Era::arenaObstacle(0,anchor) >= 0) {

@@ -40,7 +40,7 @@ int masterMines();
 void spendMine();
 // The hex the next quicksand or land mine has to take, or -1.
 int trapHex();
-void layTrap(combatManager& battle,army* by,int spell,int hex,bool draw=true);
+bool layTrap(combatManager& battle,army* by,int spell,int hex,bool draw=true);
 // The hexes around its centre that Berserk reaches.
 int berserkReach(int mastery,int reach);
 }

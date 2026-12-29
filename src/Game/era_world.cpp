@@ -942,7 +942,6 @@ void readInstructions()
 {
     joinWarfare(false);
     chooseTrainingRates();             // 78 wog, line 539
-    postGuards();                      // 36 wog, line 860
     assignSiteSpells();                // 35 wog, line 55
     prepareHeroes(true);
     mapRead();
@@ -1103,12 +1102,6 @@ void newDay()
         return;
     if (!later)
         startSites();                    // 48, Adventure Cave
-    if (!day.before(3900))
-        return;
-    if (!later)
-        fillGarrisons();
-    else if (monday)
-        growGuards();
     if (!day.before(3600))
         return;
     mondayMachines();

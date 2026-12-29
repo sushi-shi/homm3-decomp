@@ -137,12 +137,11 @@
       "loot": "The pass is clear. Your army recovers the defenders' supplies."
     },
     "events": {
-      "GarrisonPlan": "mountain_passes.density",
-      "Garrison": "mountain_passes.recruit",
-      "GarrisonWeek": "mountain_passes.reinforce",
-      "GarrisonField": "mountain_passes.field",
-      "GarrisonFight": "mountain_passes.defend",
-      "GarrisonLoot": "mountain_passes.loot"
+      "MapRead": {"rule": "mountain_passes.plan", "priority": 8600},
+      "DayStarted": {"rule": "mountain_passes.dawn", "priority": 3900},
+      "FieldLaid": "mountain_passes.field",
+      "RoundStarted": "mountain_passes.defend",
+      "Visited": "mountain_passes.loot"
     },
     "attributes": ["growth", "reward"],
     "media": "wog",

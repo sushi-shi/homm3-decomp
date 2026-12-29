@@ -570,6 +570,9 @@ get("Square", "blocked", BOOL, "Nobody can enter it.")
 get("Square", "entrance", BOOL, "The entrance of an object.")
 get("Square", "open", BOOL, "Ground without an object or an entrance. A hero who stands there does not count.")
 get("Square", "object", Ref("Object"), "What covers it.")
+command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
+        "Close a pass with a garrison that nobody holds. Its entrance is this square. An upright gate closes a way that "
+        "runs from west to east, and no magic works in a warded one.")
 command("Square", "place", [("kind", INT), ("subtype", INT)],
         "Put an object on open ground, its lower right corner on this square. Refused if something is in the way.")
 
@@ -674,6 +677,8 @@ query("Battle", "stacks", [("side", INT)], List(Ref("Stack")), "The stacks of a 
 query("Battle", "stack", [("id", INT)], Ref("Stack"), "The stack with this number, nothing when it is gone.")
 query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex.")
 query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
+command("Battle", "obstruct", [("kind", INT), ("hex", INT)],
+        "Lay an obstacle of the game's list, its lower left corner on this hex. For a handler of `FieldLaid`.")
 command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))
@@ -740,6 +745,8 @@ command("Stack", "change", [("stat", INT), ("amount", INT), ("rounds", INT)],
 command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or take it away for this battle.")
 command("Stack", "cast", [("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
         "It casts a spell at a hex, outside its own turn. False if the target is missing, immune or resists.")
+command("Stack", "trap", [("spell", INT), ("hex", INT)],
+        "Hide Quicksand or a Land Mine on a hex, known to its side alone. Refused if something is there.")
 command("Stack", "strike", [("target", Ref("Stack"))], "One more blow at a neighbor, without an answer.")
 get("Stack", "armed", BOOL, "It could shoot now: it has ammunition and its wits, and no enemy stands beside it.")
 query("Stack", "forecast", [("target", Ref("Stack")), ("count", INT), ("percent", INT), ("ranged", BOOL)], INT,

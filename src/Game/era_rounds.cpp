@@ -18,7 +18,6 @@
 #include "era_actions.h"
 #include "era_battle_hooks.h"
 #include "era_deploy.h"
-#include "era_garrison.h"
 #include "era_field.h"
 #include "era_field_training.h"
 #include "era_machines.h"
@@ -183,7 +182,6 @@ void battleRound(combatManager& battle)
         disarmRound(battle);
     battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
-    defendPass(battle,turns.round);
     machineRound(battle);
     if (first)
         rivalsRound(battle);

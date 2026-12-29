@@ -11,8 +11,8 @@ namespace Era {
 // The general hook points of a battle, see era/DESIGN.md. They say what
 // happens and to which stacks. None of them knows a mechanic.
 //
-//   battleSetup | placement | battleStart | roundStart | stackTurn ...
-//                                              ^------------- next round
+//   battleSetup | fieldLaid | placement | battleStart | roundStart | stackTurn ...
+//                                                          ^------------- next round
 //   ordering | attacking  damaging  attacked | ordered | ... | battleEnds
 //              ^---- each blow or shot ----^
 
@@ -25,6 +25,11 @@ int stackHandle(const army* stack);
 
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);
+// The field is about to get its obstacles. True if the rules laid it.
+bool fieldLaid(const combatManager& battle);
+bool layingField();
+// Whether the rules skipped the tactics phase of this battle.
+bool fieldWithoutTactics();
 // The tactics phase is over or there is none. Nobody has acted.
 void battleStart(combatManager& battle);
 void roundStart(combatManager& battle);

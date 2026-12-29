@@ -278,10 +278,10 @@ static bool trapSite(combatManager& b,int hex)
         !obstacles(b,hex) && !b.cell[hex].HasArmy() && !b.cell[hex].iBodiesInHex;
 }
 
-static void placeTrap(combatManager& b,army* by,int spell,int hex,int rank,int power,bool draw)
+static bool placeTrap(combatManager& b,army* by,int spell,int hex,int rank,int power,bool draw)
 {
     if (!by || by->numTroops<1 || !trapSite(b,hex))
-        return;
+        return false;
     BattleMastery& state=masteryState();
     const int quick=gConfig.QuickCombat;
     if (!draw)
@@ -291,11 +291,12 @@ static void placeTrap(combatManager& b,army* by,int spell,int hex,int rank,int p
     castAs(*by,spell,hex,rank,power,false);
     state.trap=previous;
     gConfig.QuickCombat=quick;
+    return true;
 }
 
-void layTrap(combatManager& b,army* by,int spell,int hex,bool draw)
+bool layTrap(combatManager& b,army* by,int spell,int hex,bool draw)
 {
-    placeTrap(b,by,spell,hex,eMasteryExpert,3,draw);
+    return placeTrap(b,by,spell,hex,eMasteryExpert,3,draw);
 }
 
 static bool byWall(combatManager& b,int hex)
