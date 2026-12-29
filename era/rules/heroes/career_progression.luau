@@ -5,7 +5,9 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Id = require("../api/ids")
 local Career = require("../api/career")
+local W = require("../api/world")
 local A = require("./career_basics")
+local Careers = require("./careers")
 local Gear = require("./career_gear")
 local Skills = require("./career_skills")
 local weights = require("./weights")
@@ -71,8 +73,11 @@ local function standing(chosen: number, points: {number}, master: number, grand:
     return {path = path, level = level}
 end
 
-local function scores(hero: number, level: number, limit: number, ranks: {number}, facts: E.ClassFacts,
-    info: E.ClassInfo, joined: boolean)
+type Tally = {read points: {number}, read thresholds: {number}, read shares: {number}}
+type Deeds = {read commander: number, read kills: number, read equipped: {number}}
+
+local function scores(hero: number, level: number, limit: number, ranks: {number}, facts: Deeds,
+    info: Tally, joined: boolean)
     for i, base in ipairs(thresholds) do
         local lower = if i > 1 then info.thresholds[i - 2] + 1 else 1
         info.thresholds[i - 1] = if limit < 10 then base else G.measure("limit", base, {
@@ -183,7 +188,23 @@ local function career(hero: Career.Hero, info: E.ClassInfo, review: Career.Revie
     info.notice = summary
 end
 
+-- The tracks a hero chose that still count with the skills, the items and the
+-- officer of this moment. "level" is 4 for a Master and 5 for a Grandmaster.
+local function following(hero: W.Hero): {path: number, level: number}
+    local chosen = Careers.path:get(hero)
+    if chosen <= 0 or chosen > #pathName then return {path = 0, level = 0} end
+    local ranks: {number}, equipped: {number} = {}, {}
+    for id = 0, 27 do ranks[id] = hero:rank(id) end
+    for id = 0, 255 do equipped[id] = 0 end
+    for _, piece in ipairs(hero.worn) do equipped[piece.artifact] = (equipped[piece.artifact] or 0) + 1 end
+    local tally = {points = {[0] = 0, 0, 0}, thresholds = {[0] = 0, 0, 0, 0}, shares = {[0] = 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+    local deeds = {commander = Careers.officer:get(hero), kills = math.max(0, Careers.credits:get(hero)), equipped = equipped}
+    scores(hero.id, hero.level, W.game.rules.skills, ranks, deeds, tally, G.enabled("warfare"))
+    return standing(chosen, tally.points, tally.thresholds[2], tally.thresholds[3])
+end
+
 return table.freeze({
+    following = following,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
     careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

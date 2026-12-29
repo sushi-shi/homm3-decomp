@@ -22,6 +22,11 @@ end
 return table.freeze({
     -- 1 Master or 2 Grandmaster of each secondary skill, once it is Expert.
     rank = lasting("careers.rank", 28),
+    -- The tracks the hero chose: 1 Warrior, 2 Mage, 4 Adventurer or two of them.
+    path = State.hero("careers.path"),
+    -- The class of the hero's officer and the credits it has earned.
+    officer = State.hero("careers.officer"),
+    credits = State.hero("careers.credits"),
     -- The hero's Commander: 0 never hired, 1 dismissed, 2 alive, 3 dead, and
     -- one bit for each talent.
     commanderStatus = State.career("commander.status"),

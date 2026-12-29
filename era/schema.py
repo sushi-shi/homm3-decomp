@@ -774,8 +774,8 @@ event("TroopStats", dict(hero=Ref("Hero"), creature=Ref("Creature"), specialty=b
       dict(attack=integer, defense=integer, speed=integer, health=integer, low=integer, high=integer, replaced=bool),
       preview=True)
 # A town is about to change hands. Both owners are still as before.
-# "gift" is a handover, not a conquest.
-event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
+# "gift" is a handover, not a conquest. "hero" is the one who takes it.
+event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"), hero=Ref("Hero"),
                            visible=bool, gift=bool), dict())
 
 # Two computers are about to fight. The game only estimates such a battle.
@@ -1163,7 +1163,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
-                    "movementBar manaBar building date guilds training hall fort income growth")
+                    "movementBar manaBar building date guilds training hall fort income growth scenery")
 screenPanel = Choice("none achievements commander")
 screenAction = Choice("none consume notice edit trainer career panel "
                       "inspect research prompt preference study")
@@ -2056,16 +2056,6 @@ event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
     aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5),
     extraGrail=Range(-20,80), extraOrb=Range(-50,150), specialtyAmount=wrapping), query=True)
-# A conquest uses the town's record. Guests and departing heroes use
-# their own record, so a traveling hero can carry a cooldown across towns.
-recruitOccasion = Choice("guest departure conquest")
-recruitAction = Choice("pass remember grant offer")
-event("TownRecruits",dict(leader=adventurer, name=Text(36), occasion=recruitOccasion,
-                          day=stock, weekday=Range(1,7), town=integer, faction=Range(0,8),
-                          fort=bool, humanTown=bool, allied=bool, units=Array(creatureId,7),
-                          population=Array(integer,7), memory=memoryCells),
-      dict(action=recruitAction, bonus=Array(stat,7), text=Text(580), gold=amount,
-           memory=memoryEdits, declined=memoryEdits), actions=True)
 # Each listener sees the previous accepted quantity. No award or travel
 # refund is committed until the visitor takes the offer.
 event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adventurer, classes=bool,
@@ -2592,7 +2582,6 @@ def generate():
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
-                           ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),

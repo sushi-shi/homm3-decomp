@@ -37,6 +37,8 @@
 #include <string.h>
 
 namespace Era {
+static int s_conqueror = -1;
+
 void treasury(town& site, int newOwner, bool visible)
 {
     const int former = site.playerOwner;
@@ -47,10 +49,19 @@ void treasury(town& site, int newOwner, bool visible)
     e.town = site.id;
     e.former = unsigned(former) < kNumPlayers ? former : -1;
     e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : -1;
+    e.hero = s_conqueror;
     e.visible = visible;
     e.gift = handover();
     TownCapturedResult r;
     emit(e, r);
+}
+
+void claimTown(const hero* who, const town& site)
+{
+    const int outer = s_conqueror;
+    s_conqueror = who->id;
+    gpGame->ClaimTown(site.id, giCurPlayer, false, true);
+    s_conqueror = outer;
 }
 
 }

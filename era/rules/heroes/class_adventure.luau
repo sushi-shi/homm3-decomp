@@ -4,7 +4,6 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local A = require("./class_traits")
-local State = require("../api/state")
 
 local sites = C.object
 
@@ -77,77 +76,6 @@ local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
     r.increase = math.max(0, math.min(increase, goods.limit - goods.quantity))
     if goods.kind == "chest" and r.increase ~= 0 then
         r.prompt = T.advanced_classes.adventure.extraGold({gold = r.increase * goods.unit})
-    end
-end
-
-local growth = {
-    {6, 4, 3, 2, 1, 0, 0},
-    {9, 5, 4, 3, 2, 1, 0},
-    {14, 6, 5, 4, 3, 2, 1},
-    {20, 10, 6, 5, 4, 3, 1},
-    {25, 15, 10, 8, 6, 4, 2},
-    {40, 30, 25, 20, 15, 10, 2},
-    {80, 40, 35, 30, 25, 15, 4},
-}
-
-local hero = State.record()
-local nextLevy = hero.counter()
-local declinedUntil = hero.counter()
-local town = State.record()
-local nextPlunder = town.counter()
-
-local function nobility(e: E.TownRecruits, r: E.TownRecruitsResult)
-    local text = T.advanced_classes.adventure
-    local h = e.leader
-    local row = h.career.skills[C.skill.navigation]
-    local monday = math.min(2147483647, e.day + 8 - e.weekday)
-    if e.occasion == "conquest" then
-        if e.allied or h.career.path ~= A.Explorer or h.career.level < 4
-            or e.day < nextPlunder.get(e.memory) then return end
-        row = if h.career.level == 5 then 7 else 6
-        r.action = "grant"
-        r.gold = if row == 7 then 15000 else 8000
-        r.text = text.drawRecruits({hero = e.name, gold = r.gold})
-        nextPlunder.set(r.memory, math.min(2147483647, e.day + 14))
-    elseif e.occasion == "departure" and h.human then
-        if declinedUntil.get(e.memory) > 0 then
-            r.action = "remember"
-            declinedUntil.set(r.memory, 0)
-        end
-        return
-    elseif row == 0 or e.day < nextLevy.get(e.memory) then
-        return
-    elseif e.occasion == "guest" then
-        if not e.fort and e.day < declinedUntil.get(e.memory) then return end
-        r.action = "offer"
-        r.text = text.inviteRecruits({hero = e.name})
-        declinedUntil.set(r.declined, monday)
-    elseif e.humanTown then
-        return
-    else
-        r.action = "grant"
-    end
-    local added = false
-    for i = 0, 6 do
-        if e.units[i] < 0 then continue end
-        local n = growth[row][i + 1]
-        if e.occasion ~= "conquest" then
-            if h.specialty == C.skill.navigation then n = A.percent(n, 100 + 3 * h.level) end
-            if h.worn[C.item.ambassadorsSash] then
-                n += 6 - i
-                if vestments(h) then n += math.max(1, 6 - i) end
-            end
-        end
-        r.bonus[i] = math.min(n, 1000, 32767 - e.population[i])
-        if r.bonus[i] > 0 then added = true end
-    end
-    if e.occasion ~= "conquest" then
-        if not added then
-            r.action = "pass"
-            return
-        end
-        nextLevy.set(r.memory, monday)
-        declinedUntil.set(r.memory, 0)
     end
 end
 
@@ -309,7 +237,7 @@ local function supplies(e: E.BattleReward, r: E.FieldAward)
 end
 
 return table.freeze({
-    visited = visited, quote = quote, nobility = nobility, timeMarket = timeMarket,
+    visited = visited, quote = quote, timeMarket = timeMarket,
     spoils = spoils, supplies = supplies,
     growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

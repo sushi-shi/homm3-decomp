@@ -114,6 +114,8 @@ int siegeDamage(const hero* defender, int damage, bool moat);
 int unarmedSpeed();
 int searchDistance();
 void treasury(town& site, int newOwner, bool visible);
+// The hero, whose turn it is, conquers the town.
+void claimTown(const hero* who, const town& site);
 int artifactSpell(int id);
 int artifactBonus(int id, int skill);
 bool freeAttack(const hero* who);

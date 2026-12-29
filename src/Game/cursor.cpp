@@ -637,7 +637,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
                 *bFoughtBattle = 1;
             return NULL;
         }
-        Era::heroSteps(curr);
+        Era::noteStride(curr);
     }
     if (!dazzled)
         Era::darken(curr, curr->mapX + xInc, curr->mapY + yInc);

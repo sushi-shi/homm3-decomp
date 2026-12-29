@@ -33,7 +33,7 @@ return table.freeze({
 
     careers = Paths.careers, pathName = Paths.pathName, explorer = Paths.explorer,
     standing = Paths.standing, title = Paths.title, careerBenefits = Paths.careerBenefits,
-    career = Paths.career, prepareCareer = Lessons.prepareCareer,
+    career = Paths.career, following = Paths.following, prepareCareer = Lessons.prepareCareer,
 
     officerNames = Roles.names, abilities = Roles.abilities, passives = Roles.passives,
     officerNumbers = Roles.numbers, officerShoots = Roles.shoots, passive = Roles.passive,

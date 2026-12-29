@@ -4466,11 +4466,10 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                           thisTown->playerOwner, thisTown, defender, enemy_army);
         if (winner == COMBAT_WINNER_LEFT) {
             thisTown->garrisonHero = eHeroNone;
-            gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+            Era::claimTown(currentHero, *thisTown);
             if (thisTown->playerOwner == giCurPlayer && current_owner != giCurPlayer &&
                 currentHero->playerOwner == giCurPlayer)
                 Era::achieve(currentHero, Era::Invader, human_player);
-            Era::conquestRecruits(currentHero,*thisTown,current_owner);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))
@@ -4487,8 +4486,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             HeroLoses(garrison, FIZZLE_SKIP);
             thisTown->garrisonHero = eHeroNone;
         }
-        gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
-        Era::conquestRecruits(currentHero,*thisTown,current_owner);
+        Era::claimTown(currentHero, *thisTown);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);

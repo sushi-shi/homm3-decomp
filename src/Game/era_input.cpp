@@ -416,6 +416,7 @@ int townRole(ScreenCommand& e, int id)
     case City::HALL_ICON_ID: return TargetHall;
     case City::CASTLE_ICON_ID: return TargetFort;
     case City::INCOME_TEXT_ID: return TargetIncome;
+    case City::PANORAMA_ID: case City::CREST_ID: return TargetScenery;
     }
     if (id == City::GARRISON_PORTRAIT_SELECTOR_ID)
         return TargetGarrison;

@@ -463,8 +463,12 @@
       "AdventureEnter": {"rule": "career_officers.enter", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
-      "TownRecruits": "class_adventure.nobility",
-      "Stepping": {"rule": "class_scouting.scout", "priority": -1000},
+      "Clicked": {"rule": "nobility.click", "priority": 30000, "when": {"screen": "town", "right": false}},
+      "TownCaptured": {"rule": "nobility.plunder", "priority": -2000},
+      "Stepping": [
+        {"rule": "nobility.depart", "priority": -2000},
+        {"rule": "class_scouting.scout", "priority": -1000}
+      ],
       "ScreenControls": "class_controls.controls",
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "TimeMarket": "class_adventure.timeMarket",
