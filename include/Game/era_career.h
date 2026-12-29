@@ -54,7 +54,6 @@ void noteStride(hero* who);
 void heroSteps(hero* who);
 bool nobleGuests(town& site,int item);
 void plunderTown(hero* who,town& site,int previous);
-void careerMorning(int player);
 // Counts the minutes a player at this computer spends on a turn.
 void turnClock(int player, bool start);
 void snapshotStock(int player);

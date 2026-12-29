@@ -10,6 +10,8 @@
 #include "spelldefs.h"
 #include "era.h"
 #include "era_turn_order.h"
+#include "era_career.h"
+#include "era_dialog.h"
 #include "era_difficulty.h"
 #include "era_changes.h"
 #include "era_human_ai.h"
@@ -69,7 +71,12 @@ bool grow(town& city, const TurnTown& before, const int* gains)
 bool validOrder(const TurnActor& e, const TurnActorResult& r, bool supplied)
 {
     const int action = r.action;
-    if ((r.slot && action != ActorActionBless) || (r.successor && action != ActorActionReplace) ||
+    const bool supply = action == ActorActionSupply;
+    if (!validPrompt(r.prompt) || (r.prompt.kind != PromptNone && (!supply || r.prompt.kind != PromptNotice)) ||
+        ((r.trackGrowth || r.join.count || r.join.unit) && !supply) ||
+        (r.join.count && (r.join.unit < 0 || r.troops[r.slot] || e.army[r.slot].count)) ||
+        (!r.join.count && r.join.unit) ||
+        (r.slot && action != ActorActionBless && !r.join.count) || (r.successor && action != ActorActionReplace) ||
         (action != ActorActionPass && (action == ActorActionReplace) != bool(e.founders.active)))
         return false;
     const bool equip = action == ActorActionPrefer || action == ActorActionStow;
@@ -88,7 +95,7 @@ bool validOrder(const TurnActor& e, const TurnActorResult& r, bool supplied)
         (r.keep && action != ActorActionStow))
         return false;
     for (int i = 0; i < 7; ++i)
-        if (r.troops[i] && action != ActorActionGrow && action != ActorActionSupply)
+        if ((r.goods[i] && !supply) || (r.troops[i] && action != ActorActionGrow && !supply))
             return false;
     for (int j = 0; j < 4; ++j) {
         if ((r.primary[j] && action != ActorActionReduce) ||
@@ -116,15 +123,45 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
         return true;
     }
     case ActorActionSupply: {
-        TroopChange edits[7] = {{0}};
-        for (i = 0; i < 7; ++i)
+        VisitStack edits[7] = {{0}};
+        int growth[7] = {0};
+        for (i = 0; i < 7; ++i) {
+            if (!r.troops[i])
+                continue;
+            edits[i].kind = VisitUnitAdjust;
             edits[i].count = r.troops[i];
+            const int tier = e.army[i].level;
+            if (r.trackGrowth && unsigned(tier) < 7)
+                growth[tier] += min(r.troops[i], INT_MAX - growth[tier]);
+        }
+        if (r.join.count) {
+            VisitStack& arrival = edits[r.slot];
+            arrival.kind = VisitUnitRecruit;
+            arrival.unit = r.join.unit;
+            arrival.count = r.join.count;
+        }
         PendingArmy troops;
         if (h.experience != e.hero.experience || h.Level != e.hero.level ||
-            h.experience > INT_MAX - r.experience || !troops.prepare(h.id, e.player, e.army, edits) ||
-            !fitsState(troops.rows()))
+            h.experience > INT_MAX - r.experience || !troops.prepare(h.id, e.player, e.army, edits, false))
+            return false;
+        int rows = troops.rows();
+        for (i = 0; i < 7; ++i)
+            if (growth[i] && !read(GatheredTroops, h.id * 7 + i))
+                ++rows;
+        if (!fitsState(rows))
             return false;
         troops.apply();
+        for (i = 0; i < 7; ++i) {
+            if (growth[i]) {
+                const int key = h.id * 7 + i;
+                const int current = max(0, read(GatheredTroops, key));
+                store(GatheredTroops, key, current + min(growth[i], INT_MAX - current));
+            }
+            if (r.goods[i]) {
+                i32& stock = gpGame->player[e.player].resources[i];
+                stock = min(i32(INT_MAX - r.goods[i]), stock) + r.goods[i];
+            }
+        }
         if (r.experience)
             h.GiveExperience(r.experience, true, false);
         return true;
@@ -185,7 +222,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
         !plan.passes[0].towns && !plan.claim && !plan.publish && !plan.doors :
         e.phase == TurnPhaseDay ?
         plan.scope == TurnScopeAll && plan.count && !plan.claim && !plan.publish && !plan.doors :
-        e.phase == TurnPhaseBegin && plan.scope != TurnScopeAll;
+        e.phase == TurnPhaseBegin && (plan.scope != TurnScopeAll || e.first);
     if (!found || e.afterActors || !eligible || e.step || !current()) {
         rejectRequest(m_listener, "an actor walk requires its own opening listener and handler");
         return;
@@ -201,6 +238,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
         return;
     for (int pass = 0; pass < plan.count; ++pass) {
         const TurnPass& row = plan.passes[pass];
+        bool resources = false;
         // Starting heroes are visited by player, then by hero ID. Daily
         // grants visit the whole roster in hero ID order regardless of seat.
         const int size = row.towns ? int(gpGame->townPool.size()) :
@@ -235,6 +273,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                     view.subject = ActorSubjectHero;
                     view.levelLimit = gpGame->sMapHeader.m_maxHeroLevel;
                     snapshotHero(view.hero, *h);
+                    adventurer(h, view.leader);
                     if (!snapshotArmy(view.army, *h))
                         break;
                 } else {
@@ -252,8 +291,17 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                 }
                 cursor = r.cursor;
                 supplied = r.action == ActorActionSupply;
+                if (supplied && current() && owner == m_player && gpGame->IsLocalHuman(owner)) {
+                    for (int kind = 0; kind < NUM_RESOURCES; ++kind)
+                        if (r.goods[kind])
+                            resources = true;
+                    if (r.prompt.kind == PromptNotice)
+                        showPrompt(r.prompt);
+                }
             } while (cursor);
         }
+        if (resources && current())
+            refreshMapResources();
     }
     if (!starting && current() && gpGame->get_current_turn() == e.day) {
         finishActorOrder(plan);

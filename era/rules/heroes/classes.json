@@ -421,7 +421,13 @@
       "OfficerSpell": "career_officers.spell",
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",
-      "Turn": {"rule": "class_calendar.forecast", "priority": 1700},
+      "Turn": [
+        {"rule": "class_mornings.morning", "priority": 1790},
+        {"rule": "class_mornings.income", "priority": 1780},
+        {"rule": "class_mornings.followers", "priority": 1770},
+        {"rule": "class_calendar.forecast", "priority": 1700}
+      ],
+      "TurnActor": "class_mornings.grant",
       "SpellDefinition": "class_spell_table.define",
       "SpellShare": "class_magic.spellShare",
       "SpellBook": "class_spell_book.open",
@@ -448,7 +454,6 @@
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
       "Nobility": "class_adventure.nobility",
       "ScoutStep": "class_scouting.scout",
-      "CareerDay": "class_adventure.morning",
       "ScreenControls": "class_workshop.townServices",
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "TimeMarket": "class_adventure.timeMarket",

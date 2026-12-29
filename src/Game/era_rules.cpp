@@ -708,7 +708,7 @@ void startTurn(int player)
     if (!begin.before(1800))
         return;
     // The scripts without a number follow by name.
-    careerMorning(player);
+    turnClock(player,true);
     if (!begin.before(1600))
         return;
     if (!begin.before(1598))

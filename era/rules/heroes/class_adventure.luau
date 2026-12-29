@@ -183,91 +183,9 @@ local function timeMarket(e: E.TimeMarket, r: E.TimeMarketResult)
     end
 end
 
-local limits = {
-    {25, 15, 10, 8, 6, 4, 1},
-    {30, 20, 14, 11, 8, 6, 1},
-    {40, 25, 18, 14, 10, 8, 2},
-    {50, 30, 21, 17, 12, 10, 2},
-    {60, 35, 25, 20, 15, 12, 3},
-    {70, 40, 30, 25, 20, 15, 4},
-}
-
 local function growthRank(h: E.Adventurer): number
     if A.count(A.sets.Traveler, h.worn) ~= 3 then return 0 end
     return math.min(5, h.victories[2] // 20)
-end
-
-local function gather(e: E.CareerDay, r: E.CareerDayResult)
-    local h = e.leader
-    if h.career.path ~= A.Explorer or h.career.level ~= 5 then return end
-    local rank = growthRank(h)
-    for i = 0, 6 do
-        local group = e.troops[i]
-        if group.unit < 0 or group.level < 0 or group.level >= 7 then continue end
-        local recruits = G.measure("growth", group.count, {rank = rank})
-        r.extra[i] = math.min(recruits, limits[rank + 1][group.level + 1])
-        r.gathered[group.level] += r.extra[i]
-    end
-end
-
-local supplyKinds = {4, 5, 1, 2, 3, 0, 6, 6, 6}
-local supplyYields = {1, 1, 1, 2, 1, 2, 1000, 750, 500}
-
-local function stores(e: E.CareerDay, r: E.CareerDayResult)
-    local backpack = G.enabled("backpack")
-    for i, kind in ipairs(supplyKinds) do
-        local supply = e.supplies[i - 1]
-        if not backpack then
-            r.goods[kind] += math.max(0, supply.total - supply.worn) * supplyYields[i]
-        end
-        if kind == C.resource.ore or kind == C.resource.wood then r.goods[kind] += supply.worn end
-    end
-    if not backpack then
-        local cornucopia = e.supplies[9]
-        local bonus = 5 * math.max(0, cornucopia.total - cornucopia.worn)
-        for _, kind in ipairs({4, 5, 1, 3}) do r.goods[kind] += bonus end
-    end
-end
-
-local followerBase = {10, 7, 5, 3, 2, 1}
-local followerExtra = {13, 10, 8, 6, 4, 2}
-
-local function morning(e: E.CareerDay, r: E.CareerDayResult)
-    local h = e.leader
-    if e.phase == "growth" then
-        gather(e, r)
-    elseif e.phase == "firebird" then
-        if h.hero == 130 and h.level >= 5 then
-            r.unit = C.creature.firebird
-            r.recruits = 1
-        end
-    elseif e.phase == "estates" then
-        if A.oneOf(h.hero, {15, 18, 47, 52, 79, 94, 143}) then
-            r.goods[G.roll(0, 5)] = if h.hero == 94 then h.level // 10 + 1 else 1
-        end
-    elseif e.phase == "statue" and h.worn[C.item.statueOfLegion] then
-        for i = 0, 6 do
-            if e.troops[i].living then r.extra[i] = A.percent(e.troops[i].count, 3) end
-        end
-    elseif e.phase == "pendant" and h.worn[C.item.pendantOfTotalRecall] then
-        r.experience = 1000
-        r.picture = 17
-        r.item = 1000
-        r.text = T.advanced_classes.adventure.recall({hero = e.name})
-    elseif e.phase == "stores" then
-        stores(e, r)
-    elseif e.phase == "glyph" and h.worn[C.item.glyphOfGallantry] then
-        local pool: {boolean} = {}
-        for i = 0, 6 do
-            local troop = e.troops[i]
-            pool[i] = troop.count > 0 and troop.level >= 0 and troop.level < 6
-        end
-        local slot = A.weighted(pool, 7)
-        if slot < 0 then return end
-        local tier = e.troops[slot].level + 1
-        r.extra[slot] = followerBase[tier] + G.roll(0, followerExtra[tier])
-        r.text = T.advanced_classes.adventure.followers({hero = e.name, count = r.extra[slot], troops = e.names[slot]})
-    end
 end
 
 local function findRegalia(e: E.BattleRecipient, r: E.FieldAward)
@@ -366,6 +284,6 @@ end
 
 return table.freeze({
     enter = enter, visited = visited, quote = quote, nobility = nobility, timeMarket = timeMarket,
-    morning = morning, spoils = spoils, supplies = supplies,
+    spoils = spoils, supplies = supplies,
     growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

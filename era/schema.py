@@ -407,6 +407,15 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
            offer=offerOrder, send=stockOrder, compare=Range(0,196), chat=Text(300), dailyNotice=bool,
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 
+advanced = Range(0,5)
+careerPath = Range(0,6)
+career = record("Career", path=careerPath, level=advanced, skills=Array(advanced,28))
+adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
+        human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),
+        discoveries=Array(stat,6),
+        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
+        victories=Array(stat,3))
+
 # Only the module which requested this walk receives its actor callbacks.
 # Town stocks point to the upgraded dwelling when it has been built.
 turnTown = record("TurnTown", id=integer, faction=integer, dwelling=Array(bool,7), population=Array(integer,7))
@@ -419,8 +428,9 @@ actorSubject = Choice("hero town")
 actorAction = Choice("pass supply magic grow exchange reduce prefer stow replace bless")
 event("TurnActor",dict(subject=actorSubject, player=Range(0,7), token=Range(0,65535),
                        options=challenge, levelLimit=integer, hero=turnHero, army=Array(troopSlot,7),
-                       town=turnTown, cursor=Range(0,128), founders=turnFounders),
+                       town=turnTown, cursor=Range(0,128), founders=turnFounders, leader=adventurer),
       dict(action=actorAction, troops=Array(stock,7), experience=stock, mana=Range(-32768,32767),
+           join=gift, goods=Array(amount,7), trackGrowth=bool, prompt=prompt,
            book=bool, count=Range(0,4), spells=Array(Range(0,69),4), forget=Range(0,69),
            primary=Array(Range(0,255),4), item=Range(0,170), previous=Range(-1,170),
            keep=Range(0,1), cursor=Range(0,128), successor=Range(0,15), slot=Range(0,6)), actions=True)
@@ -428,14 +438,6 @@ event("TurnActor",dict(subject=actorSubject, player=Range(0,7), token=Range(0,65
 
 # The sheet never applies a page change. Only level previews may use an
 # offered rank. Every other slot must match a learned rank in the snapshot.
-advanced = Range(0,5)
-careerPath = Range(0,6)
-career = record("Career", path=careerPath, level=advanced, skills=Array(advanced,28))
-adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
-        human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),
-        discoveries=Array(stat,6),
-        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
-        victories=Array(stat,3))
 # A product already named in the visible description needs no second heading.
 artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,170), named=bool,
                         count=Range(0,12), parts=Array(Range(0,170),12), inventory=inventory)
@@ -2684,14 +2686,6 @@ event("OfficerSpell",dict(officer=officer, casting=Range(0,69), target=bool, wor
            summonedHP=amount, low=amount, high=amount, rank=mastery, remaining=stat,
            summon=creatureId, speed=Range(0,99), mark=Range(0,69), turns=stat, markRank=mastery))
 
-
-# The morning of a hero from the second day on. "supplies" are the artifacts 109
-# to 117 and the Cornucopia: how many the hero wears and has at all.
-event("CareerDay",dict(phase=Choice("growth firebird estates statue pendant stores glyph"), leader=adventurer, name=Text(36),
-                       troops=Array(troop,7), names=Array(Text(64),7),
-                       supplies=Array(record("Supply", worn=Range(0,19), total=Range(0,100)),10)),
-      dict(extra=Array(stock,7), gathered=Array(stock,7), unit=creatureId, recruits=amount, goods=Array(amount,7),
-           experience=amount, text=Text(320), picture=Range(-1,48), item=amount))
 
 
 # A single read-only view for one hero or for the ordinary descriptions.
