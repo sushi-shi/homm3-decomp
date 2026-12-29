@@ -317,6 +317,7 @@ static void guardStack(army& actor,GuardForce& e,int stage)
     TCreatureTypeTraits& t=actor.sMonInfo;
     e.stage=stage;
     e.unit=actor.armyType;
+    e.original=actor.origPos;
     e.tier=t.level;
     e.faction=t.townType;
     e.health=t.hitPoints;
@@ -325,6 +326,7 @@ static void guardStack(army& actor,GuardForce& e,int stage)
     e.summoned=actor.Is(creatureSummoned);
     GuardForceResult r={0};
     r.extra=-1;
+    r.captain.spell=r.captain.additional=-1;
     // At placement each bank stack already has its copy of CO-4.
     // Only the presence of a charge is needed. A retained cast count
     // can exceed one on a creature or a borrowed hero's Commander.
@@ -335,22 +337,23 @@ static void guardStack(army& actor,GuardForce& e,int stage)
     r.health=e.health;
     if (!emit(e,r) || r.health<1)
         return;
-    if (r.commander && e.unit>=183 && e.unit<=191 && r.low<=r.high) {
-        // Only the last of the seven army slots supplies the CO-4
-        // record (21 wog:767 and Difficulty Mod 21:810).
-        if (stage!=stageSetup || actor.origPos!=armyGroup::ARMY_GROUP_SLOT_COUNT-1)
+    if (r.commander) {
+        const CommanderStatsResult& s=r.captain;
+        if (stage!=stageSetup || !e.neutral || e.side!=1 || e.summoned ||
+            e.unit<eCreatureCommanderDefender || !commanderUnit(e.unit) ||
+            !s.hp || !s.speed || s.low>s.high)
             return;
-        t.attackSkill=r.attack;
-        t.defenseSkill=r.defense;
-        t.damageLowBound=r.low;
-        t.damageHighBound=r.high;
-        t.speed=actor.origSpeed=r.speed;
-        t.hitPoints=actor.origHitPoints=r.health;
+        t.attackSkill=s.attack;
+        t.defenseSkill=s.defense;
+        t.damageLowBound=s.low;
+        t.damageHighBound=s.high;
+        t.speed=actor.origSpeed=s.speed;
+        t.hitPoints=actor.origHitPoints=s.hp;
         if (*r.info) {
             strncpy(s_officerInfo,r.info,sizeof(s_officerInfo)-1);
             t.special_ability=s_officerInfo;
         }
-        guardOfficer(actor,r.abilities,r.spell,r.power,r.resistance,r.casts);
+        guardOfficer(actor,r.abilities,s);
     } else {
         if (caster && !r.casts)
             t.m_numSpells=0;
@@ -416,8 +419,7 @@ void guardBattle(combatManager& battle,const type_point& p)
             guardStack(battle.Armies[side][i],e,stageSetup);
         if (side==1 && e.neutral)
             for (int j=0; j<battle.numArmies[side]; ++j)
-                if (battle.Armies[side][j].origPos!=armyGroup::ARMY_GROUP_SLOT_COUNT-1)
-                    applyGuardOfficer(battle.Armies[side][j]);
+                applyGuardOfficer(battle.Armies[side][j]);
         s_force[side]=e;
         s_asked[side]=true;
     }

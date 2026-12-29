@@ -58,12 +58,13 @@ local function ability(id: number): Lesson
 end
 
 local function canStudy(c: E.CompanionLesson, id: number): boolean
-    return c.skills[id] < 5 and (c.skills[id] > 0 or Traits.trained(c.skills, 1) < c.limit)
+    return c.skills[id] < c.maxRank and (c.skills[id] > 0 or Traits.trained(c.skills, 1) < c.limit)
 end
 
 local function name(c: E.CompanionLesson, lesson: Lesson): string
     if lesson.kind == "ability" then return Traits.talentName(lesson.trait, c.enhanced) end
-    return Traits.stats[lesson.trait + 1] .. " " .. tostring(math.min(5, c.skills[lesson.trait] + 1))
+    local limit = if c.status == "disabled" then Traits.maxRank else c.maxRank
+    return Traits.stats[lesson.trait + 1] .. " " .. tostring(math.min(limit, c.skills[lesson.trait] + 1))
 end
 
 local function available(c: E.CompanionLesson, lesson: Lesson, topic: number): boolean
@@ -142,7 +143,7 @@ local function stoneLesson(c: E.CompanionLesson, kind: number): Lesson?
     else
         -- Prefer the weaker eligible skill. A full roster may still improve
         -- the known member of a pair when the weaker skill is unknown.
-        local lowest = 5
+        local lowest = c.maxRank
         for _, id in ipairs(skillPairs[kind]) do
             if not canStudy(c, id) or c.skills[id] > lowest then continue end
             if c.skills[id] < lowest then

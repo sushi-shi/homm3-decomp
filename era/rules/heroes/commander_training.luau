@@ -14,6 +14,15 @@ local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
     if Roster.commanders() ~= G.feature() then return end
     r.enabled = true
     r.enhanced = G.enabled("enhanced_commanders")
+    r.guards = true
+    r.resurrect = r.enhanced
+    r.maxLevel = Traits.maxLevel
+    r.maxRank = Traits.maxRank
+    -- Older saves can store a faction's free spell as an explicit choice.
+    -- Purchased spells survive a change of faction.
+    if e.changing and e.selection ~= 0 and G.enabled("advanced_classes") then
+        r.forgetSpell = not e.purchased
+    end
     r.choose = G.enabled("commander_class")
     r.starts = not G.enabled("hire_commanders") and not r.choose
     r.limit = if G.enabled("six_commander_skills")
@@ -87,9 +96,9 @@ local function recruit(e: E.TownCommand, r: E.TownCommandResult)
     end
 end
 
-local function due(level: number, experience: number): boolean
+local function due(level: number, experience: number, maximum: number): boolean
     local threshold = Traits.nextLevel(level)
-    return threshold > 0 and experience >= threshold
+    return level < maximum and threshold > 0 and experience >= threshold
 end
 
 local function credit(e: E.CommanderProgress, r: E.CommanderProgressResult)
@@ -102,10 +111,28 @@ local function credit(e: E.CommanderProgress, r: E.CommanderProgressResult)
     r.action = "credit"
     r.experience = math.clamp(c.experience + gain, 0, maxValue)
     r.refresh = true
-    r.remaining = due(c.level, r.experience)
+    r.remaining = due(c.level, r.experience, e.maxLevel)
     if c.spoils and c.faction == Traits.class.brute then
         r.consume = true
         if not classes then r.gold = math.max(0, gain // 2) end
+    end
+end
+
+-- Fill empty slots in backpack order. A copy already selected for another
+-- slot counts as worn when the next backpack entry is considered.
+local function equip(e: E.CommanderProgress, r: E.CommanderProgressResult)
+    local taken: {[number]: boolean} = {}
+    local nextSlot = 0
+    for i = 0, #e.pack - 1 do
+        local item = e.pack[i]
+        if item < C.item.axeOfSmashing or item > C.item.slavasRingOfPower
+            or taken[item] or Traits.wearing(e.npc, item) then continue end
+        while nextSlot < #e.npc.equipment and e.npc.equipment[nextSlot] >= 0 do nextSlot += 1 end
+        if nextSlot == #e.npc.equipment then break end
+        r.action = "equip"
+        r.equip[nextSlot] = i
+        taken[item] = true
+        nextSlot += 1
     end
 end
 
@@ -127,11 +154,16 @@ local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
     local c = e.npc
     if c.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
     r.learn = -1
+    if e.phase == "equip" then
+        equip(e, r)
+        return
+    end
     if e.phase == "award" then
+        if e.initial and e.earned == 0 then return end
         credit(e, r)
         return
     end
-    if not due(c.level, c.experience) then return end
+    if not due(c.level, c.experience, e.maxLevel) then return end
 
     local known = Traits.trained(c.skills, 1)
     local advanced = Traits.trained(c.skills, 2)
@@ -140,6 +172,7 @@ local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
     local total = 0
     for i = 0, #c.skills - 1 do
         local rank = c.skills[i]
+        if rank >= e.maxRank then continue end
         local allowed = if rank == 0 then known < e.limit
             elseif rank < 4 then known > rank else rank == 4 and advanced >= 4
         if allowed then
@@ -164,7 +197,7 @@ local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
 
     if e.human and e.phase == "train" then
         r.action = "offer"
-        r.automatic = due(c.level + 3, c.experience)
+        r.automatic = due(c.level + 3, c.experience, e.maxLevel)
         r.offers = #choices
         for i, choice in ipairs(choices) do r.options[i - 1] = choice end
         return
@@ -185,8 +218,8 @@ local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
         end
     end
     r.action = "promote"
-    r.resistance = r.learn == Traits.stat.magic and c.resistanceRank < 5
-    r.remaining = due(c.level + 1, c.experience)
+    r.resistance = r.learn == Traits.stat.magic and c.resistanceRank < e.maxRank
+    r.remaining = due(c.level + 1, c.experience, e.maxLevel)
 end
 
 return table.freeze({ rules = rules, recruit = recruit, promote = promote })

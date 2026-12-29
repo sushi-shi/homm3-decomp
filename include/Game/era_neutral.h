@@ -33,7 +33,8 @@ void shareRank(army* stacks,int count);
 // The creature's rank table after the scripts have changed its 14 lines.
 bool hasLine(int unit,char kind,int detail);
 int freeLines(int unit);
-void guardOfficer(army& actor,int flags,int spell,int power,int resistance,int casts=1);
+struct CommanderStatsResult;
+void guardOfficer(army& actor,int flags,const CommanderStatsResult& stats);
 void applyGuardOfficer(army& actor);
 }
 #endif

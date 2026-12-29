@@ -44,104 +44,91 @@
 namespace Era {
 
 enum { NoHenchman, Declined, Active, Fallen };
-static const int s_maximum[] = {1000,1000,100,1000,1000,1000,1,1,1};
 
-// "Free banner" counts for heroes without a record when a map begins. The options
-// of the first day stand for those of the original, set before the map.
+// The rule supplies the saved banner number. A carried or already recruited
+// individual always keeps its own record.
 static void freeBanners(const HenchSettings& s)
 {
-    if (!s.enhanced || !s.free || gpGame->get_current_turn()>1)
+    if (!s.startingBanner)
         return;
     for (int id = 0; id < kNumHeroes; ++id)
         if (!read(HenchState,id*8+1) && !read(HenchState,id*8+4))
-            store(HenchState,id*8+4,1);
+            store(HenchState,id*8+4,s.startingBanner);
 }
 
 bool henchSettings(int id,HenchSettings& s)
 {
-    HenchRules e = {id};
+    if (!handles(onHenchRules))
+        return false;
+    HenchRules e = {id,gpGame ? gpGame->get_current_turn() : 0};
+    for (int i=0; i<9; ++i) {
+        const int value=read(HenchOverride,i);
+        e.saved[i]=value>0 && value<=1000001 ? value-1 : -1;
+    }
     HenchRulesResult r = {0};
-    if (!handles(onHenchRules) || !emit(e,r) || r.settings.minimum > r.settings.maximum)
+    if (!emit(e,r) || r.settings.minimum > r.settings.maximum)
         return false;
     s = r.settings;
-    if (s.enhanced) {
-        int* options[] = {&s.base,&s.random,&s.battlePercent,&s.level,&s.daily,&s.ai,&s.ranks,&s.free,&s.revive};
-        for (int i = 0; i < 9; ++i) {
-            int value = read(HenchOverride,i);
-            if (value>0 && value<=s_maximum[i]+1)
-                *options[i] = value-1;
-        }
-        s.ranks = s.ranks && r.settings.ranks;
-        s.banners = s.banners && s.ranks;
-        s.free = s.free && s.banners;
-    }
     return true;
 }
 
 void recordHench(const int* values)
 {
     for (int i = 0; i < 9; ++i)
-        store(HenchOverride,i,1+(i==7 && !values[6] ? 0 : max(0,min(s_maximum[i],values[i]))));
+        store(HenchOverride,i,1+max(0,min(1000000,values[i])));
     HenchSettings s;
     if (henchSettings(0,s))
         freeBanners(s);
 }
 
-// All fields stay local until the whole offer is accepted. Ranks and
-// starting banners share one choice, including when reopening the editor.
+// The script composes the menu and interprets a selected row. The host
+// owns the dialogs, bounds the entered number and commits accepted edits.
 void configureHenchmen()
 {
-    HenchSettings s;
-    if (moduleSetting("henchman_settings")<=0 || network() || !henchSettings(0,s))
+    enum { Close, Show, Edit, Save };
+    HenchTexts e={{0}};
+    if (network() || !henchSettings(0,e.settings))
         return;
     int player;
     for (player=0; player<kNumPlayers && !gpGame->IsLocalHuman(player); ++player) {}
     if (player==kNumPlayers)
         return;
-    const char* const names[]={"Base XP per victory","Random XP up to","Share of square root of hero XP",
-        "XP per hero level","XP per day","Computer XP"};
-    int v[]={s.base,s.random,s.battlePercent,s.level,s.daily,s.ai,s.ranks,s.free,s.revive};
+    e.configuring=true;
+    e.row=-1;
     int selected=8;
     for (;;) {
-        const char* rows[10];
-        char text[6][100];
-        for (int i=0;i<6;++i) {
-            sprintf(text[i],"%s    %d%s",names[i],v[i],i==2 || i==5 ? "%" : "");
-            rows[i]=text[i];
-        }
-        rows[6]=!v[6] ? "Stack ranks off" : v[7] ? "Stack ranks with free banners" : "Stack ranks with earned banners";
-        rows[7]=v[8] ? "Revive anywhere" : "Revive in an owned town";
-        rows[8]="Apply settings";
-        rows[9]="Cancel";
-        selected=askRadio("Enhanced Henchmen",rows,10,selected);
-        if (selected<0 || selected>=9)
+        HenchTextsResult r={{0}};
+        const HenchMenu& menu=r.menu;
+        if (!emit(e,r) || !menu.title[0] || menu.action==Close)
             return;
-        if (selected==8) {
-            recordHench(v);
+        if (menu.action==Save) {
+            if (e.row>=0 && !network() && gpGame->IsLocalHuman(player))
+                recordHench(menu.values);
             return;
         }
-        if (selected==7) {
-            v[8]=!v[8];
-        } else if (selected==6) {
-            HenchRules e={0};
-            HenchRulesResult r={{0}};
-            if (!emit(e,r) || !r.settings.ranks) {
-                NormalDialog("Enable troop experience to use stack ranks and banners.",NORMAL_DIALOG_DEFAULT);
-                continue;
-            }
-            const int policy=!v[6] ? 1 : v[7] ? 0 : 2;
-            v[6]=policy!=0;
-            v[7]=policy==2;
-        } else {
-            char prompt[100],line[64];
-            sprintf(prompt,"Enter a value from 0 to %d.",s_maximum[selected]);
-            if (askText(prompt,names[selected],line,sizeof(line))) {
+        memcpy(e.values,menu.values,sizeof(e.values));
+        if (menu.warning[0])
+            NormalDialog(menu.warning,NORMAL_DIALOG_DEFAULT);
+        if (menu.action==Edit) {
+            if (unsigned(e.row)>=9)
+                return;
+            char line[64];
+            if (askText(menu.prompt,menu.caption,line,sizeof(line))) {
                 char* end;
                 const long value=strtol(line,&end,10);
                 if (line!=end && !*end)
-                    v[selected]=max(0,min(s_maximum[selected],int(value)));
+                    e.values[e.row]=max(0,min(menu.limit,int(value)));
             }
+            e.row=-2;
+            continue;
         }
+        const char* rows[10];
+        for (int i=0; i<10; ++i)
+            rows[i]=menu.rows[i];
+        selected=askRadio(menu.title,rows,10,selected);
+        if (unsigned(selected)>=10)
+            return;
+        e.row=selected;
     }
 }
 
@@ -302,7 +289,8 @@ bool selectHench(hero* who,int slot,bool human,const army* field)
     return true;
 }
 
-bool henchStats(hero* who,HenchStatsResult& r,bool human,int tactics,bool offer)
+static bool henchValues(hero* who,HenchStatsResult& r,bool human,int tactics,bool offer,
+                        const combatManager* battle,int side)
 {
     HenchStats e = {{0}};
     if (!who || !henchState(who->id,e.npc) || e.npc.status<Active || !henchSettings(who->id,e.settings))
@@ -330,8 +318,25 @@ bool henchStats(hero* who,HenchStatsResult& r,bool human,int tactics,bool offer)
     e.tactics = tactics;
     e.offer = offer;
     e.rank = rankOf(e.npc.unit,e.npc.stackXP);
+    if (battle) {
+        e.deploying = true;
+        e.side = side;
+        e.wide = (t.attributes & creatureDoubleWide)!=0;
+        e.fortified = battle->fortificationLevel>eFortificationNone;
+        e.defenderAtTwo = battle->cell[2].armyGroup>0;
+        e.tacticsSpeed = replaceTactics();
+        e.tactics = who->SSLevel[eSecSkillBattleTactics];
+        const hero* enemy = battle->Heroes[1-side];
+        if (enemy)
+            e.enemyTactics = enemy->SSLevel[eSecSkillBattleTactics];
+    }
     memset(&r,0,sizeof(r));
     return emit(e,r) && r.requirement>0;
+}
+
+bool henchStats(hero* who,HenchStatsResult& r,bool human,int tactics,bool offer)
+{
+    return henchValues(who,r,human,tactics,offer,NULL,0);
 }
 
 static void report(const char* message,int id)
@@ -518,7 +523,7 @@ bool henchPanel(hero* who,bool right,bool ctrl)
     if (!who || !henchState(who->id,n) || !henchSettings(who->id,s) || !words(who,t))
         return false;
     bool own = who->playerOwner==giCurPlayer && unsigned(giCurPlayer)<kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
-    if (right && ctrl && own && !network() && moduleSetting("henchman_settings")>0)
+    if (right && ctrl && own && !network() && t.menu.title[0])
         configureHenchmen();
     else if (right && s.enhanced && own && !ctrl)
         smartPanel(who,s,t);
@@ -540,7 +545,7 @@ bool henchPanel(hero* who,bool right,bool ctrl)
 struct Retainer {
     hero* who;
     army* stack;
-    int type,generation,initial,damage,guards;
+    int type,generation,initial,damage,guards,troopLimit;
     bool human;
 };
 static Retainer s_hired[2];
@@ -572,28 +577,12 @@ int henchGuards(const army* santa)
     return isHench(santa) ? s_hired[santa->group].guards : 1;
 }
 
-// Row 1, in front of the first stack. In a creature bank the attacker stands
-// in the middle, and defender stack 3 holds hex 2.
-static army* position(combatManager& b,int side,int type)
+static army* position(combatManager& b,int side,int type,int pos)
 {
-    bool wide = (akCreatureTypeTraits[type].attributes & creatureDoubleWide)!=0;
-    int pos = side ? (b.fortificationLevel>eFortificationNone && wide ? 31 : 30)
-                   : (b.cell[2].armyGroup<=0 ? 20 : 25);
     // AddArmy itself only checks the rear hex. A wide recruit needs both.
-    if (summonPosition(b,pos,side,type,0)<0)
+    if (!pos || !combatManager::ValidHex(pos) || summonPosition(b,pos,side,type,0)<0)
         return NULL;
     return b.AddArmy(ECombatSide(side),TCreatureType(type),1,pos,0,0);
-}
-
-// How much faster the better tactician's henchman is.
-static int advantage(const combatManager& battle,int side)
-{
-    if (!replaceTactics())
-        return 0;
-    int skill[2];
-    for (int i = 0; i < 2; ++i)
-        skill[i] = battle.Heroes[i] ? battle.Heroes[i]->SSLevel[eSecSkillBattleTactics] : 0;
-    return max(0,skill[side]-skill[1-side]);
 }
 
 void putHenchmen(combatManager& battle)
@@ -615,9 +604,9 @@ void putHenchmen(combatManager& battle)
         HenchSettings s;
         HenchStatsResult r;
         if (!henchState(who->id,n) || n.status!=Active || !henchSettings(who->id,s) ||
-            !henchStats(who,r,v.human,advantage(battle,side)))
+            !henchValues(who,r,v.human,0,false,&battle,side))
             continue;
-        army* a = position(battle,side,n.unit);
+        army* a = position(battle,side,n.unit,r.hex);
         if (!a)
             continue;
         v.who = who;
@@ -627,6 +616,7 @@ void putHenchmen(combatManager& battle)
         v.generation = stackGeneration(*a);
         v.damage = r.bonusDamage;
         v.guards = r.guards;
+        v.troopLimit = r.troopLimit;
         TCreatureTypeTraits& t = a->sMonInfo;
         t.attackSkill += r.attack;
         t.defenseSkill += r.defense;
@@ -655,16 +645,16 @@ int henchDamage(const combatManager& battle,int damage)
     return damage>INT_MAX-bonus ? INT_MAX : damage+bonus;
 }
 
-// A recruit that attracts dead souls cannot grow beyond two. Resolve
-// survival only after the final action, including any resurrection.
+// Enforce the deployed stack's cap after each action. Resolve survival
+// only after the final action, including any resurrection.
 void henchAction(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
         Retainer& v = s_hired[side];
         if (!isHench(v.stack) || v.who!=battle.Heroes[side])
             continue;
-        if (v.stack->numTroops>2) {
-            v.stack->numTroops = 2;
+        if (v.troopLimit && v.stack->numTroops>v.troopLimit) {
+            v.stack->numTroops = v.troopLimit;
             v.stack->residualDamage = 0;
         }
     }

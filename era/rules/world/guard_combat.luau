@@ -6,6 +6,9 @@ local C = require("../api/catalog")
 local U = C.creature
 local Guard = require("./guard_helpers")
 local Draw = require("./world_draws")
+local Combat = require("../heroes/commander_combat")
+local Roster = require("../heroes/companion_roster")
+local Traits = require("../heroes/commander_traits")
 
 local rankFeatures = {"neutral_training", "veteran_guards", "guard_talents"}
 local forceFeatures = {
@@ -46,27 +49,39 @@ local powers = {
 }
 local symbols = "DOMNSEAIB2PRGCF"
 local function captain(e: E.GuardForce, r: E.GuardForceResult)
+    -- The seventh army slot supplies the shared record for all defenders.
+    if e.original ~= 6 then return end
     local class = 1 + e.unit - U.paladinD
     local week = math.clamp((e.day - 1) // 7, 1, 120)
     local veteran = G.enabled("veteran_guards")
     r.commander = true
-    r.casts = 1
-    r.attack = 6 + (if veteran then 4 else 2) * week
-    r.defense = r.attack
-    r.health = 50 + (if veteran then 100 else 50) * week
-    r.high = 9 + (if veteran then 12 else 2) * week
-    r.low = r.high // 2
-    r.speed = 6 + week // 3
-    r.spell = spells[class]
-    r.power = math.min(6, 2 + week // 3)
-    r.resistance = math.min(100, 3 + 2 * week)
+    local s = r.captain
+    s.casts = 1
+    s.attack = 6 + (if veteran then 4 else 2) * week
+    s.defense = s.attack
+    s.hp = 50 + (if veteran then 100 else 50) * week
+    s.high = 9 + (if veteran then 12 else 2) * week
+    s.speed = 6 + week // 3
+    s.spell = spells[class]
+    s.additional = -1
+    s.power = math.min(6, 2 + week // 3)
+    s.displayPower = s.power
+    s.resistance = math.min(100, 3 + 2 * week)
+    s.next = Traits.nextLevel(0)
     local info = T.guard_growth.abilities()
     for i = 1, math.min(6, 1 + week // 3) do
         local power = powers[class][i]
         r.abilities = bit32.bor(r.abilities, bit32.lshift(1, power))
         info ..= " " .. string.sub(symbols, power + 1, power + 1)
     end
+    s.low = if Traits.has(r.abilities, Traits.talent.maximum) then s.high else s.high // 2
+    s.ranged = Traits.has(r.abilities, Traits.talent.shooting)
+    Combat.talents(r.abilities, false, false, s)
     r.info = info
+end
+
+local function command(e: E.CommanderAction, r: E.CommanderActionResult)
+    if not Roster.commanders() and Draw.owns(forceFeatures) then Combat.react(e, r) end
 end
 
 local airShield = {
@@ -178,5 +193,6 @@ local function buffs(e: E.GuardBuffs, r: E.GuardBuffsResult)
 end
 
 return table.freeze({
+    command = command,
     ranks = ranks, training = training, tactical = tactical, forces = forces, talents = talents, buffs = buffs,
 })

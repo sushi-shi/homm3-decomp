@@ -65,6 +65,8 @@ static bool commanderRules(const CommanderRules& e, CommanderRulesResult& r)
         return false;
     memset(&r,0,sizeof(r));
     r.limit = 4;
+    r.maxLevel = 74;
+    r.maxRank = 5;
     return emit(e,r) && r.enabled;
 }
 
@@ -113,11 +115,14 @@ void saveCommander(int heroId, const Commander& c)
     if (!c.status)
         forgetOfficer(heroId);
     int key = heroId*32;
-    // A legacy save may explicitly store the old faction's free spell.
-    // Only a purchased selection carries over to another faction.
-    if (advancedClasses() && read(CommanderState,key+1)!=c.faction) {
-        const int chosen=careerValue(heroId,OfficerSpellId);
-        if (chosen && (chosen<1 || chosen>kNumSpells || !careerValue(heroId,SpellPurchase+chosen-1)))
+    if (read(CommanderState,key+1)!=c.faction && unsigned(c.faction)<kNumTownTypes) {
+        CommanderRules e={heroId,c.faction};
+        CommanderRulesResult config;
+        e.changing=true;
+        e.selection=careerValue(heroId,OfficerSpellId);
+        e.purchased=e.selection>=1 && e.selection<=kNumSpells &&
+            careerValue(heroId,SpellPurchase+e.selection-1)!=0;
+        if (e.selection && commanderRules(e,config) && config.forgetSpell)
             setCareerValue(heroId,OfficerSpellId,0);
     }
     store(CommanderState,key,c.status+1);
@@ -205,8 +210,8 @@ static bool readCommander(const hero* who, const CommanderRulesResult& config, C
         c.healthOffset = c.damageOffset = 0;
     return unsigned(c.status) <= 2 && unsigned(c.faction) < kNumTownTypes &&
         unsigned(c.level) <= 74 && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
-        c.healthOffset > -(40+c.level*20) && c.healthOffset <= 1000000 &&
-        c.damageOffset > -(12+c.level*4) && c.damageOffset <= 1000000;
+        c.healthOffset >= -1000000 && c.healthOffset <= 1000000 &&
+        c.damageOffset >= -1000000 && c.damageOffset <= 1000000;
 }
 
 bool commanderState(hero* who, Commander& c, CommanderRulesResult& config)
@@ -237,6 +242,7 @@ bool describeCompanion(CompanionLesson& pupil, const hero* h, Commander& c)
     if (pupil.enhanced && c.status == 1)
         strncpy(pupil.name,CommanderTexts::personalName(h->id).c_str(),sizeof(pupil.name)-1);
     pupil.limit = config.limit;
+    pupil.maxRank = config.maxRank;
     pupil.abilities = c.abilities;
     pupil.lessons = c.lessons;
     for (int i = 0; i < 6; ++i)
@@ -255,8 +261,9 @@ void commanderRecord(hero* who, Commander& c)
 bool commanderGuards(int heroId)
 {
     Commander c;
-    return unsigned(heroId) < kNumHeroes && commanderState(gpGame->GetHero(THeroID(heroId)),c) &&
-        c.status == 1;
+    CommanderRulesResult config;
+    return unsigned(heroId) < kNumHeroes && commanderState(gpGame->GetHero(THeroID(heroId)),c,config) &&
+        c.status == 1 && config.guards;
 }
 
 static void say(const std::string& text)
@@ -405,7 +412,7 @@ bool isPowerStone(const NewmapCell* cell)
 
 // Return the amount actually added to this player's treasury, including
 // when the award reaches the limit. The current battle owns the message.
-static int payBrute(hero* who, int gold)
+static int paySpoils(hero* who, int gold)
 {
     if (gold <= 0 || unsigned(who->playerOwner) >= kNumPlayers)
         return 0;
@@ -462,8 +469,8 @@ static bool viewCommander(hero* who, const CommanderRulesResult& config, const C
     return true;
 }
 
-enum ProgressPhase { AwardPoints, TrainCommander, ConfirmPromotion };
-enum ProgressAction { NoTraining, CreditPoints, OfferSkills, PromoteCommander };
+enum ProgressPhase { AwardPoints, TrainCommander, ConfirmPromotion, ChooseEquipment };
+enum ProgressAction { NoTraining, CreditPoints, OfferSkills, PromoteCommander, EquipCommander };
 
 // The script owns prerequisites and weighting. No proposal can overwrite an
 // existing ability, exceed a rank cap or open an extra basic skill slot.
@@ -471,8 +478,10 @@ static bool canLearn(const CommanderProgress& e, int skill)
 {
     if (skill >= 6)
         return !(e.npc.abilities & (1 << (skill-6)));
+    if (e.npc.skills[skill]>=e.maxRank)
+        return false;
     if (e.npc.skills[skill])
-        return e.npc.skills[skill] < 5;
+        return true;
     int count = 0;
     for (int i = 0; i < 6; ++i)
         if (e.npc.skills[i])
@@ -482,11 +491,37 @@ static bool canLearn(const CommanderProgress& e, int skill)
 
 static bool validProgress(const CommanderProgress& e, const CommanderProgressResult& r)
 {
+    if (e.phase == ChooseEquipment) {
+        if (r.action != EquipCommander || r.experience || r.consume || r.refresh || r.gold ||
+            r.remaining || r.offers || r.automatic || r.resistance || r.learn != -1)
+            return false;
+        Commander next=e.npc;
+        bool changed=false;
+        for (int i=0; i<6; ++i) {
+            const int index=r.equip[i];
+            if (index<0)
+                continue;
+            if (index>=HERO_BACKPACK_CAPACITY)
+                return false;
+            const int item=e.pack[index];
+            if (next.equipment[i]>=0 || item<eArtifactAxeOfSmashing || item>=eArtifactWarlordsBanner)
+                return false;
+            for (int j=0; j<6; ++j)
+                if (next.equipment[j]==item)
+                    return false;
+            next.equipment[i]=item;
+            changed=true;
+        }
+        return changed;
+    }
+    for (int i=0; i<6; ++i)
+        if (r.equip[i]>=0)
+            return false;
     if (e.phase == AwardPoints)
         return r.action == CreditPoints && !r.offers && !r.automatic && !r.resistance && r.learn == -1 &&
-               (!r.remaining || e.npc.level < 74) && (!r.consume || e.npc.spoils) &&
+               (!r.remaining || e.npc.level < e.maxLevel) && (!r.consume || e.npc.spoils) &&
                (!r.gold || (r.consume && r.gold <= e.earned));
-    if (e.npc.level >= 74 || r.experience || r.consume || r.refresh || r.gold)
+    if (e.npc.level >= e.maxLevel || r.experience || r.consume || r.refresh || r.gold)
         return false;
     if (r.action == OfferSkills) {
         if (e.phase != TrainCommander || !e.human || r.remaining || r.learn != -1 || r.resistance)
@@ -502,8 +537,8 @@ static bool validProgress(const CommanderProgress& e, const CommanderProgressRes
     }
     return r.action == PromoteCommander && !r.offers && !r.automatic &&
            (!e.human || (e.phase == ConfirmPromotion && r.learn == e.choice)) &&
-           (r.learn < 0 || canLearn(e,r.learn)) && (!r.remaining || e.npc.level < 73) &&
-           (!r.resistance || (r.learn == 4 && e.npc.resistanceRank < 5));
+           (r.learn < 0 || canLearn(e,r.learn)) && (!r.remaining || e.npc.level+1 < e.maxLevel) &&
+           (!r.resistance || (r.learn >= 0 && e.npc.resistanceRank < e.maxRank));
 }
 
 // The first valid listener owns this award or level. An answer must return
@@ -515,6 +550,8 @@ static bool proposal(const CommanderProgress& e, CommanderProgressResult& r, Lis
          more; more = !answer && nextListener(listener)) {
         memset(&r,0,sizeof(r));
         r.learn = -1;
+        for (int i=0; i<6; ++i)
+            r.equip[i]=-1;
         if (!emitOne(listener,e,r) || (!answer && r.action == NoTraining))
             continue;
         if (validProgress(e,r))
@@ -570,7 +607,7 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
 {
     CommanderRulesResult config;
     CommanderProgress e = {{0}};
-    if ((!amount && initial) || !rules(who,config) || gpGame->GetHero(who->id) != who ||
+    if (!rules(who,config) || gpGame->GetHero(who->id) != who ||
         !readCommander(who,config,e.npc) || e.npc.status != 1)
         return 0;
     e.hero = who->id;
@@ -578,6 +615,8 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     e.earned = amount == INT_MIN ? -INT_MAX : amount;
     e.initial = initial;
     e.limit = config.limit;
+    e.maxLevel = config.maxLevel;
+    e.maxRank = config.maxRank;
     e.archetype = who->hero_class;
     e.human = interactive && e.owner >= 0 && gpGame->IsLocalHuman(e.owner);
     e.phase = AwardPoints;
@@ -592,12 +631,12 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     if (r.consume)
         e.npc.spoils = false;
     saveCommander(e.hero,e.npc);
-    const int gold = payBrute(who,r.gold);
+    const int gold = paySpoils(who,r.gold);
     e.earned = 0;
     e.initial = false;
     const int first = e.npc.level;
     bool many = false;
-    while (r.remaining && e.npc.level < 74) {
+    while (r.remaining && e.npc.level < e.maxLevel) {
         e.phase = TrainCommander;
         e.choice = -1;
         if (!proposal(e,r,listener))
@@ -723,22 +762,39 @@ static int freeSlot(const Commander& c)
 // Only a living computer-controlled Commander equips gear automatically.
 void equipCommanders(hero* who)
 {
-    Commander c;
+    CommanderProgress e={{0}};
+    CommanderRulesResult config;
     if (!who || unsigned(who->playerOwner) >= kNumPlayers || gpGame->IsHuman(who->playerOwner) ||
-        !who->get_number_in_backpack(true) || !commanderState(who,c) || c.status != 1)
+        !who->get_number_in_backpack(true) || !commanderState(who,e.npc,config) || e.npc.status != 1 ||
+        gpGame->GetHero(who->id)!=who)
         return;
-    bool changed = false;
-    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-        const int id = who->get_backpack(i).type, slot = freeSlot(c);
-        if (id < 146 || id > 155 || slot < 0 || carries(c,id))
+    e.phase=ChooseEquipment;
+    e.choice=-1;
+    e.hero=who->id;
+    e.owner=who->playerOwner;
+    e.archetype=who->hero_class;
+    e.limit=config.limit;
+    e.maxLevel=config.maxLevel;
+    e.maxRank=config.maxRank;
+    for (int i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+        e.pack[i]=who->get_backpack(i).type;
+    CommanderProgressResult r;
+    Listener listener;
+    if (!proposal(e,r,listener))
+        return;
+    // Validate the entire offer before transferring any physical item.
+    for (int j=0; j<6; ++j)
+        if (r.equip[j]>=0 && who->get_backpack(r.equip[j]).type!=e.pack[r.equip[j]])
+            return;
+    for (int slot=0; slot<6; ++slot) {
+        const int index=r.equip[slot];
+        if (index<0)
             continue;
-        c.equipment[slot] = id;
-        c.battles[slot] = 0;
-        who->clearBackpackSlot(i);
-        changed = true;
+        e.npc.equipment[slot]=e.pack[index];
+        e.npc.battles[slot]=0;
+        who->clearBackpackSlot(index);
     }
-    if (changed)
-        saveCommander(who->id,c);
+    saveCommander(who->id,e.npc);
 }
 
 // Only a living Commander contributes to a hero's army estimate.
@@ -967,7 +1023,7 @@ int putCommander(combatManager& battle, int side, int index, bool bank)
     t.damageLowBound = s.low;
     t.damageHighBound = s.high;
     t.m_numSpells = s.casts;
-    t.numShots = 24;
+    t.numShots = s.shots;
     t.attributes &= ~SpecialPowers;
     if (s.ranged) t.attributes |= creatureShootingArmy | creatureNoMeleePenalty;
     if (s.flight) t.attributes |= creatureFlyingArmy;
@@ -996,46 +1052,22 @@ int putCommander(combatManager& battle, int side, int index, bool bank)
     return 1 + addMachines(battle, who, side, index+1, machine, plan.number, bank);
 }
 
-// Bank officers have no hero or permanent training record.
-// Its level stays zero, so its death stare kills one creature of the first tier
-// or nothing.
-void guardOfficer(army& actor,int flags,int spell,int power,int resistance,int casts)
+// A bank captain has no hero or permanent training record. Its deployment
+// snapshot is shared by the other Commander stacks of the same side.
+static void deployGuard(army& actor,const CommanderStatsResult& stats);
+
+void guardOfficer(army& actor,int flags,const CommanderStatsResult& stats)
 {
     BattleCommander& o=s_officers[actor.group];
     if (o.unit)
         return;
     o.unit=&actor;
+    o.generation=stackGeneration(actor);
     o.type=actor.armyType;
     o.level=0;
     o.abilities=flags;
-    CommanderStatsResult& s=o.stats;
-    // 21 wog - neutral units.erm:787 writes CO-4:P before spells or
-    // other effects change the stack. Its level still begins at one.
-    const TCreatureTypeTraits& initial=actor.sMonInfo;
-    s.attack=initial.attackSkill;
-    s.defense=initial.defenseSkill;
-    s.hp=initial.hitPoints;
-    s.high=initial.damageHighBound;
-    s.low=flags&4 ? s.high : s.high/2;
-    s.speed=initial.speed;
-    s.displayPower=power;
-    s.next=1000;
-    s.spell=spell;
-    s.casts=casts;
-    s.additional=-1;
-    s.power=power;
-    s.halveDefense=flags&1;
-    s.fear=flags&2;
-    s.ranged=(flags&16)!=0;
-    s.unlimited=flags&32;
-    s.shield=flags&128;
-    s.block=flags&256 ? 30 : 0;
-    s.paralyze=flags&1024 ? 50 : 0;
-    s.regeneration=flags&2048;
-    s.deathStare=flags&4096;
-    s.charge=flags&8192;
-    s.resistance=resistance;
-    applyGuardOfficer(actor);
+    o.stats=stats;
+    deployGuard(actor,o.stats);
 }
 
 // npc.cpp:1591-1641 applies the CO-4 record to every defending Commander
@@ -1043,10 +1075,13 @@ void guardOfficer(army& actor,int flags,int spell,int power,int resistance,int c
 void applyGuardOfficer(army& actor)
 {
     const BattleCommander* o=officer(&actor);
-    if (!o || o->owner)
+    if (!o || o->owner || (o->unit==&actor && o->generation==stackGeneration(actor)))
         return;
-    const int flags=o->abilities;
-    const CommanderStatsResult& s=o->stats;
+    deployGuard(actor,o->stats);
+}
+
+static void deployGuard(army& actor,const CommanderStatsResult& s)
+{
     TCreatureTypeTraits& t=actor.sMonInfo;
     t.attackSkill=s.attack;
     t.defenseSkill=s.defense;
@@ -1057,18 +1092,22 @@ void applyGuardOfficer(army& actor)
     t.m_numSpells=s.casts;
     actor.m_faerieDragonSpell=s.spell;
     t.attributes&=~SpecialPowers;
-    if (flags&8)
+    if (s.freeAttack)
         t.attributes|=creatureFreeAttack;
     if (s.ranged) {
         t.attributes|=creatureShootingArmy|creatureNoMeleePenalty;
-        t.numShots=24;
+        t.numShots=s.shots;
     }
-    if (flags&64)
+    if (s.adjacent)
         t.attributes|=creatureMultiHeaded;
-    if (flags&512)
+    if (s.twice)
         t.attributes|=creatureTwoAttacks;
-    if (flags&16384)
+    if (s.flight)
         t.attributes|=creatureFlyingArmy;
+    if (s.breath)
+        t.attributes|=creatureHasExtendedAttack | creatureDragon;
+    if (s.undead)
+        t.attributes|=creatureUndead;
     commanderRound(actor);
 }
 
@@ -1093,33 +1132,55 @@ void BattleOutcome::finishCommanders(combatManager& battle)
     memset(s_officers,0,sizeof(s_officers));
 }
 
-// AddMagic2NPC: a Temple Guardian gives back a part of the spell points that
-// its hero has lost since the last round.
+enum CommanderMoment { CommanderNewRound, CommanderStackTurn, CommanderAfterStrike };
+
+// Only the stack selected by the combat manager may act. A summoned
+// Commander creature can have a turn without its own persistent record.
+static bool commanderAction(const army& actor,const BattleCommander* o,CommanderMoment phase,
+                            CommanderAction& e,CommanderActionResult& r)
+{
+    if (!handles(onCommanderAction) || !commanderUnit(actor.armyType))
+        return false;
+    e.phase=phase;
+    e.faction=(actor.armyType-eCreatureCommanderAttacker)%kNumTownTypes;
+    e.hero=-1;
+    if (o) {
+        e.record=true;
+        e.level=o->level;
+        e.abilities=o->abilities;
+        e.enhanced=o->enhanced;
+        if (o->owner)
+            e.hero=o->owner->id;
+    }
+    if (phase!=CommanderAfterStrike)
+        e.target=-1;
+    r.spell=r.through=-1;
+    return emit(e,r);
+}
+
+// Record mana at the point requested by the rule. A refund may never
+// exceed the amount spent or the capacity of the hero's mana field.
 static void returnMana(BattleCommander& o)
 {
     combatManager& battle = *gpCombatManager;
-    if (!o.owner || advancedClasses() || o.unit->numTroops != 1 || battle.InPlacementPhase ||
-        o.type != eCreatureCommanderAttacker + o.unit->group*kNumTownTypes + eTownTower)
+    if (!o.owner || o.unit->numTroops != 1 || battle.InPlacementPhase)
         return;
-    const int now = o.owner->mana, lost = o.mana-now;
-    if (lost <= 0) {
-        o.mana = now;
+    CommanderAction e={0};
+    CommanderActionResult r={0};
+    e.previous=o.mana;
+    e.mana=o.owner->mana;
+    e.knowledge=archRepairs() ? o.owner->GetPrimarySkill(ePriSkillKnowledge) :
+                               o.owner->GetStoredPrimarySkill(ePriSkillKnowledge);
+    e.intelligence=o.owner->SSLevel[eSecSkillIntelligence];
+    if (!commanderAction(*o.unit,&o,CommanderNewRound,e,r))
         return;
-    }
-    int most = (archRepairs() ? o.owner->GetPrimarySkill(ePriSkillKnowledge) :
-                o.owner->GetStoredPrimarySkill(ePriSkillKnowledge))*10;
-    switch (o.owner->SSLevel[eSecSkillIntelligence]) {
-    case 3: most *= 2; break;
-    case 2: most = most*150/100; break;
-    case 1: most = most*125/100; break;
-    }
-    if (now >= most)
+    if (r.restore && (r.restore>e.previous-e.mana || r.restore>SHRT_MAX-e.mana))
         return;
-    int back = lost*(20+(o.level+1)*5)/100;
-    back = max(1,min(back,lost*90/100));
-    o.owner->mana = short(min(most,now+back));
-    o.mana = o.owner->mana;
-    if (!battle.IsQuickCombat())
+    if (r.restore)
+        o.owner->mana=short(e.mana+r.restore);
+    if (r.remember)
+        o.mana=o.owner->mana;
+    if (r.restore && !battle.IsQuickCombat())
         battle.SpellEffect(0x4B,o.unit->group ? 16 : 0,0x128,false);
 }
 
@@ -1129,11 +1190,12 @@ void commanderTurn(army& actor)
 {
     if (!commanderUnit(actor.armyType))
         return;
-    const int town = (actor.armyType-eCreatureCommanderAttacker)%kNumTownTypes;
-    if ((town != eTownTower && town != eTownConflux) || advancedClasses() || !enhancedCommanders())
+    CommanderAction e={0};
+    CommanderActionResult r={0};
+    if (!commanderAction(actor,officer(&actor),CommanderStackTurn,e,r) || r.spell<0 ||
+        (r.through>=0 && r.through<r.spell))
         return;
-    actor.m_faerieDragonSpell = town == eTownTower ? eSpellPrayer :
-        SRandom(eSpellSummonFireElemental,eSpellSummonAirElemental);
+    actor.m_faerieDragonSpell = r.through>r.spell ? SRandom(r.spell,r.through) : r.spell;
 }
 
 // AddMagic2NPC, at the start of each round.
@@ -1142,20 +1204,24 @@ void commanderRound(army& actor)
     const BattleCommander* o = officer(&actor);
     if (!o)
         return;
-    if (o->stats.unlimited)
-        actor.retaliationCount = 1000;
-    if (o->stats.shield) {
-        SpellID spell = o->enhanced ? eSpellBacklash : eSpellFireShield;
-        actor.SetSpellInfluence(spell,1000,eMasteryExpert,NULL);
+    const CommanderStatsResult& s=o->stats;
+    if (s.counters)
+        actor.retaliationCount=s.counters;
+    if (s.ward && s.wardRounds) {
+        const SpellID spell=s.ward==1 ? eSpellFireShield : eSpellBacklash;
+        actor.SetSpellInfluence(spell,s.wardRounds,TSkillMastery(s.wardMastery),NULL);
     }
     returnMana(s_officers[actor.group]);
 }
 
-// Before the choice of an action: the Ogre Leader aims the ballistas.
 bool ballistaMaster(const hero* who)
 {
+    hero* owner=const_cast<hero*>(who);
+    CommanderRulesResult config;
     Commander c;
-    return plugins() && who && commanderState(const_cast<hero*>(who),c) && c.status == 1 && c.faction == eTownStronghold;
+    CommanderStatsResult s;
+    return plugins() && who && commanderState(owner,c,config) && c.status==1 &&
+        commanderNumbers(owner,c,config.enhanced!=0,s,commanderPlain) && s.aim;
 }
 
 void commanderSpellChange(army& actor,int spell)
@@ -1202,8 +1268,8 @@ void commanderCast(army& actor, int hex)
     TCreatureType previous = battle.SummonedElemental[side];
     if (!officerCast(actor,hex,spell,s.power))
         battle.CastSpell(spell,spell >= eSpellSummonFireElemental ? 0 : hex,
-                         combatManager::eCasterCreature,-1,eMasteryAdvanced,s.power);
-    if (spell >= eSpellSummonFireElemental && (o->enhanced || (!o->owner && enhancedCommanders())))
+                         combatManager::eCasterCreature,-1,TSkillMastery(s.spellRank),s.power);
+    if (spell >= eSpellSummonFireElemental && s.mixedSummons)
         battle.SummonedElemental[side] = previous;
 }
 
@@ -1216,15 +1282,16 @@ void commanderSecondSpell(combatManager& battle)
     if (!o || o->stats.additional < 0 || !combatManager::ValidHex(hex))
         return;
     const SpellID spell = SpellID(o->stats.additional);
-    if (battle.ValidSpellTarget(spell,eMasteryAdvanced,hex,actor->get_controlling_side(),true,
+    const TSkillMastery rank=TSkillMastery(o->stats.spellRank);
+    if (battle.ValidSpellTarget(spell,rank,hex,actor->get_controlling_side(),true,
                                 combatManager::eCasterCreature))
-        battle.CastSpell(spell,hex,combatManager::eCasterCreature,-1,eMasteryAdvanced,o->stats.power);
+        battle.CastSpell(spell,hex,combatManager::eCasterCreature,-1,rank,o->stats.power);
 }
 
 int commanderDefense(const army* attacker, int defense)
 {
     const BattleCommander* o = officer(attacker);
-    return o && o->stats.halveDefense ? defense*(advancedClasses() ? 75 : 50)/100 : defense;
+    return o ? int(__int64(defense)*(100-o->stats.penetration)/100) : defense;
 }
 
 bool commanderCharge(const army* attacker)
@@ -1236,7 +1303,7 @@ bool commanderCharge(const army* attacker)
 bool commanderBlock(army* recipient)
 {
     const BattleCommander* o = officer(recipient);
-    if (!o || !o->stats.block || (advancedClasses() && o->owner) || Random(1,100) > o->stats.block)
+    if (!o || !o->stats.block || Random(1,100) > o->stats.block)
         return false;
     // "game bug fixes extended.dll" (0x76E7D7) shows the pose of a defender in place
     // of the order itself, and nothing of the blow is left (0x76E80B).
@@ -1262,7 +1329,7 @@ int commanderPower(const army& actor)
 int commanderResist(const army* recipient, int damage)
 {
     const BattleCommander* o = officer(recipient);
-    return o && (!advancedClasses() || !o->owner) ? damage*(100-o->stats.resistance)/100 : damage;
+    return o ? int(__int64(damage)*(100-o->stats.absorb)/100) : damage;
 }
 
 // npc.cpp HasNPCFear checks the hero's own Commander or the side's
@@ -1277,8 +1344,13 @@ bool dreadful(const army* stack)
 // 0x5A40C1).
 bool revivable(const army* fallen)
 {
-    return fallen->Is(creatureAlive) ||
-        (fallen->armyType >= eCreatureCommanderAttacker && fallen->armyType <= 191 && enhancedCommanders());
+    if (fallen->Is(creatureAlive))
+        return true;
+    if (!commanderUnit(fallen->armyType))
+        return false;
+    CommanderRules e={0,(fallen->armyType-eCreatureCommanderAttacker)%kNumTownTypes};
+    CommanderRulesResult config;
+    return commanderRules(e,config) && config.resurrect;
 }
 
 bool commanderOverWalls(const army* shooter)
@@ -1302,7 +1374,7 @@ bool commanderParalyzes(const army* attacker)
 bool commanderPoison(const army* a)
 {
     const BattleCommander* o = officer(a);
-    return o && o->enhanced && o->stats.deathStare;
+    return o && o->stats.poison;
 }
 
 // Return how many creatures the stare kills. The caller checks that the victim
@@ -1310,24 +1382,24 @@ bool commanderPoison(const army* a)
 int commanderStare(const army* attacker, const army* target, bool paralyzed)
 {
     const BattleCommander* o = officer(attacker);
-    if (!o || !o->stats.deathStare)
+    if (!o || !o->stats.deathStare || !target || !unitAvailable(target->armyType))
         return 0;
-    int tier = akCreatureTypeTraits[target->armyType].level < 0 ? 1 : akCreatureTypeTraits[target->armyType].level+1;
-    int kills = (o->level+1)/tier;
-    if (!o->enhanced)
-        return paralyzed ? 0 : min(kills,target->numTroops);
-    // Advanced Classes poisons after the action.
-    if (advancedClasses())
+    CommanderAction e={0};
+    CommanderActionResult r={0};
+    e.target=target->armyType;
+    e.tier=akCreatureTypeTraits[target->armyType].level;
+    e.count=max(0,target->numTroops);
+    e.paralyzed=paralyzed;
+    if (!commanderAction(*attacker,o,CommanderAfterStrike,e,r) || r.kills>e.count || (r.kills && r.poison))
         return 0;
-    // WoG 27 (WOG_NPC_DeathStare) gives the poison of a Wyvern Monarch in place
-    // of any stare.
     army* victim = const_cast<army*>(target);
-    if ((paralyzed || kills) && Random(1,100) <= 50 && victim->numTroops > 0 &&
+    if (r.poison && Random(1,100)<=r.poison && victim->numTroops>0 &&
         gpCombatManager->SpellCastWorks(eSpellPoison,attacker->get_controlling_side(),
                                         target,true,combatManager::eCasterCreature))
         victim->iPostPowSpellToCast = eSpellPoison;
-    gpCombatManager->PowEffect(eSpellEffectNone,0);
-    return 0;
+    if (r.clearEffect)
+        gpCombatManager->PowEffect(eSpellEffectNone,0);
+    return r.kills;
 }
 
 // Advanced classes have their own rules for these two abilities of an
@@ -1335,26 +1407,25 @@ int commanderStare(const army* attacker, const army* target, bool paralyzed)
 bool commanderHeals(const army* actor)
 {
     const BattleCommander* o = officer(actor);
-    return o && o->owner && o->stats.regeneration;
+    return o && o->owner && o->stats.heal;
 }
 
 bool commanderBlocks(const army* actor)
 {
     const BattleCommander* o = officer(actor);
-    return o && o->owner && o->stats.block;
+    return o && o->owner && o->stats.intercept;
 }
 
 bool commanderRegen(const army* actor, bool elixir)
 {
     const BattleCommander* o = officer(actor);
-    return o && ((o->stats.regeneration && (!advancedClasses() || !o->owner)) ||
-                 (elixir && !actor->Is(creatureUndead)));
+    return o && (o->stats.regeneration || (elixir && !actor->Is(creatureUndead)));
 }
 
 int commanderRetals(const army* actor)
 {
     const BattleCommander* o = officer(actor);
-    return o && o->stats.unlimited ? 999 : 0;
+    return o && o->stats.counters ? o->stats.counters-1 : 0;
 }
 
 // NPC::ToText(0,1,0) (trainer.erm 3194 and npc.cpp 2606). Even the

@@ -5,6 +5,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local Roster = require("./companion_roster")
 local Traits = require("./commander_traits")
+local Combat = require("./commander_combat")
 
 local stat = Traits.stat
 local class = Traits.class
@@ -161,19 +162,8 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     r.share = if c.faction == class.shaman and not classes then 50 else 0
     r.bribe = if c.faction == class.succubus and not classes then percent else 0
     r.lure = if c.faction == class.spirit and not classes then percent else 0
-    r.halveDefense = has(talent.pierce)
-    r.fear = has(talent.fear)
-    r.freeAttack = has(talent.freeAttack)
-    r.unlimited = has(talent.unlimited)
-    r.adjacent = has(talent.adjacent)
-    r.shield = has(talent.shield)
-    r.block = if has(talent.block) then 30 else 0
-    r.twice = has(talent.twice)
-    r.paralyze = if has(talent.paralyze) then 50 else 0
-    r.regeneration = has(talent.regenerate)
-    r.deathStare = has(talent.stare)
-    r.charge = has(talent.charge)
-    r.flight = has(talent.flight)
+    Combat.talents(c.abilities, true, e.enhanced, r)
+    r.aim = c.faction == class.ogre
     r.breath = Traits.wearing(c, item.dragonEyeRing)
     if c.status == "alive" then
         local offense = r.speed * (if r.ranged then 2 else 1) * r.high * (r.attack + e.heroAttack)

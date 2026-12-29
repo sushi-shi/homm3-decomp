@@ -81,7 +81,19 @@ local function stats(e: E.HenchStats, r: E.HenchStatsResult)
     r.low = growth(e.low, 1, damage)
     r.high = growth(e.high, 2, damage)
     r.health = G.measure("health", growth(e.health, 0, damage), { high = 1000000 })
-    r.speed = math.min(99, growth(e.speed, xp // 1000, 100 + xp // 50) + math.max(0, e.tactics))
+    local tactics = e.tactics
+    if e.deploying then
+        tactics = if e.tacticsSpeed then e.tactics - e.enemyTactics else 0
+        -- Begin in front of the first stack. In a bank, defender stack
+        -- three holds hex 2 and the attacker starts in the center.
+        if e.side == 1 then
+            r.hex = if e.fortified and e.wide then 31 else 30
+        else
+            r.hex = if e.defenderAtTwo then 25 else 20
+        end
+        r.troopLimit = 2 -- A Henchman may attract one dead soul.
+    end
+    r.speed = math.min(99, growth(e.speed, xp // 1000, 100 + xp // 50) + math.max(0, tactics))
     if s.extra > 0 and e.spells > 0 then
         r.bonusCasts = math.min(1000000, math.max(0, e.knowledge - 1) // s.extra)
     end

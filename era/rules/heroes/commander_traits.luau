@@ -82,5 +82,5 @@ end
 return table.freeze({
     class = class, stat = stat, stats = table.freeze(stats), talent = talent, roles = table.freeze(roles),
     innate = innate, talentName = talentName, has = has, wearing = wearing,
-    trained = trained, nextLevel = nextLevel,
+    trained = trained, nextLevel = nextLevel, maxLevel = #levels - 1, maxRank = 5,
 })

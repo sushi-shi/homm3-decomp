@@ -9,7 +9,15 @@ local function persistentRanks(): boolean
         or G.enabled("basic_ranks") or G.enabled("elite_training") or G.enabled("banner_orders")
 end
 
-local function rules(_e: E.HenchRules, r: E.HenchRulesResult)
+-- The first six preferences are amounts, followed by ranks, starting
+-- banners and revival anywhere. Ignore unavailable or obsolete settings.
+local limits = {1000, 1000, 100, 1000, 1000, 1000, 1, 1, 1}
+local function preference(e: E.HenchRules, index: number, fallback: number): number
+    local value = e.saved[index]
+    return if value >= 0 and value <= limits[index + 1] then value else fallback
+end
+
+local function rules(e: E.HenchRules, r: E.HenchRulesResult)
     if Roster.henchmen() ~= G.feature() then return end
     local s = r.settings
     s.enhanced = G.enabled("enhanced_henchmen") or G.enabled("henchman_settings")
@@ -22,9 +30,17 @@ local function rules(_e: E.HenchRules, r: E.HenchRulesResult)
     s.ai = 100
     s.loss = if s.enhanced then 0 else 100
     if s.enhanced then
-        s.battlePercent = 5
-        s.ranks = persistentRanks()
+        s.base = preference(e, 0, s.base)
+        s.random = preference(e, 1, s.random)
+        s.battlePercent = preference(e, 2, 5)
+        s.level = preference(e, 3, s.level)
+        s.daily = preference(e, 4, s.daily)
+        s.ai = preference(e, 5, s.ai)
+        s.ranks = persistentRanks() and preference(e, 6, 1) == 1
         s.banners = s.ranks
+        s.free = s.banners and preference(e, 7, 0) == 1
+        s.revive = preference(e, 8, 0) == 1
+        if s.free and e.day <= 1 then s.startingBanner = 1 end
         s.magic = 10
         s.extra = 30
         s.returnUnit = true
@@ -34,8 +50,66 @@ local function rules(_e: E.HenchRules, r: E.HenchRulesResult)
     end
 end
 
+local function settings(e: E.HenchTexts, menu: E.HenchMenu)
+    if not G.enabled("henchman_settings") then return end
+    local text = T.henchman_settings
+    menu.title = text.title()
+    if not e.configuring or e.row == 9 then return end
+    local s, values = e.settings, menu.values
+    if e.row == -1 then
+        values[0] = s.base
+        values[1] = s.random
+        values[2] = s.battlePercent
+        values[3] = s.level
+        values[4] = s.daily
+        values[5] = s.ai
+        values[6] = if s.ranks then 1 else 0
+        values[7] = if s.free then 1 else 0
+        values[8] = if s.revive then 1 else 0
+    else
+        for i = 0, #e.values - 1 do values[i] = e.values[i] end
+    end
+    local labels = {text.victory(), text.random(), text.share(), text.perLevel(), text.perDay(), text.computer()}
+    if e.row == 8 then
+        menu.action = "save"
+        return
+    elseif e.row == 7 then
+        values[8] = 1 - values[8]
+    elseif e.row == 6 then
+        if not persistentRanks() then
+            menu.warning = text.needRanks()
+        elseif values[6] == 0 then
+            values[6] = 1
+            values[7] = 0
+        elseif values[7] == 0 then
+            values[7] = 1
+        else
+            values[6] = 0
+            values[7] = 0
+        end
+    elseif e.row >= 0 then
+        menu.action = "edit"
+        menu.limit = limits[e.row + 1]
+        menu.caption = labels[e.row + 1]
+        menu.prompt = text.enter({ limit = menu.limit })
+        return
+    end
+    menu.action = "show"
+    for i, label in ipairs(labels) do
+        local suffix = if i == 3 or i == 6 then "%" else ""
+        menu.rows[i - 1] = label .. "    " .. tostring(values[i - 1]) .. suffix
+    end
+    menu.rows[6] = if values[6] == 0 then text.ranksOff()
+        elseif values[7] == 1 then text.freeBanners() else text.earnedBanners()
+    menu.rows[7] = if values[8] == 1 then text.anywhere() else text.inTown()
+    menu.rows[8] = text.apply()
+    menu.rows[9] = text.cancel()
+end
+
 local function texts(e: E.HenchTexts, r: E.HenchTextsResult)
     if Roster.henchmen() ~= G.feature() then return end
+    settings(e, r.menu)
+    if e.configuring then return end
     local text = T.henchmen
     local banner = T.enhanced_henchmen
     local help = text.help({ health = G.measure("health", 0, { high = 1000000 }) })
@@ -47,7 +121,7 @@ local function texts(e: E.HenchTexts, r: E.HenchTextsResult)
     r.ask = text.offerRecruit()
     r.choose = text.choose()
     r.dismiss = text.dismiss()
-    r.decline = "Cancel"
+    r.decline = T.henchman_settings.cancel()
     r.poor = text.needRevivalGold()
     if not e.settings.banners then return end
     r.title = banner.bannerTitle()

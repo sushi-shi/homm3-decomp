@@ -1177,7 +1177,7 @@ spellCatalog = record("SpellCatalog", levels=Array(integer,70), allowed=Array(bo
 # have distinct stone prompts, and only the latter permits revival.
 pupilStatus = Choice("disabled alive dead absent")
 companionLesson = record("CompanionLesson", status=pupilStatus, enhanced=bool, limit=Range(0,6),
-                         name=Text(32), stones=Array(Range(0,100000),4),
+                         maxRank=Range(0,5), name=Text(32), stones=Array(Range(0,100000),4),
                          faction=Range(0,8), skills=Array(Range(0,5),6), abilities=integer, lessons=integer)
 trainingChoice = Choice("none rank ability boost revive")
 visitOperation = Choice("unchanged adjust recruit convert retrain dismiss")
@@ -1497,19 +1497,24 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    # CO:X2 changes Level before the next level check
                    # refreshes the two stored primary values.
                    healthOffset=integer, damageOffset=integer)
-event("CommanderRules", dict(hero=integer, faction=Range(0,8)),
-      dict(enabled=bool, starts=bool, choose=bool, enhanced=bool, limit=Range(4,6), initialAbilities=Range(0,32767),
+# A new faction can invalidate a previously selected spell. The saved
+# spell is one-based, with zero meaning the class default.
+event("CommanderRules", dict(hero=integer, faction=Range(0,8), changing=bool, selection=wrapping, purchased=bool),
+      dict(enabled=bool, starts=bool, choose=bool, enhanced=bool, limit=Range(0,6), initialAbilities=Range(0,32767),
+           guards=bool, resurrect=bool, maxLevel=Range(0,74), maxRank=Range(0,5), forgetSpell=bool,
            title=Text(64), automatic=Text(64), cancel=Text(80)), query=True)
 # First valid action owns each award or level. An offer resumes the same
 # listener after the player selects a skill or switches to automatic choices.
 # Initial XP precedes the map scripts. A replacement starting total can reduce it.
 event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1,7),
-                                phase=Choice("award train answer"), earned=integer, human=bool,
-                                limit=Range(4,6), archetype=Range(0,17), choice=Range(-1,20), initial=bool),
+                                phase=Choice("award train answer equip"), earned=integer, human=bool,
+                                limit=Range(0,6), archetype=Range(0,17), choice=Range(-1,20), initial=bool,
+                                maxLevel=Range(0,74), maxRank=Range(0,5), pack=Array(Range(-1,170),64)),
       # Choices 0..5 are basic skills, 6..20 the extra abilities.
-      dict(action=Choice("pass credit offer promote"), experience=stock, refresh=bool,
+      dict(action=Choice("pass credit offer promote equip"), experience=stock, refresh=bool,
            consume=bool, gold=stock, remaining=bool, automatic=bool, offers=Range(0,6),
-           options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool), actions=True)
+           options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool,
+           equip=Array(Range(-1,63),6)), actions=True)
 wornItems = Array(Range(0,19),171)
 event("GearRoll", dict(available=Array(bool,28), warfare=bool),
       dict(slots=Array(Range(0,9),10), values=Array(Range(0,5),10),
@@ -1541,10 +1546,13 @@ henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amou
                     base=amount, random=amount, battlePercent=Range(0,100), perLevel=amount,
                     level=amount, daily=amount, ai=Range(0,1000), loss=Range(0,100),
                     ranks=bool, banners=bool, free=bool, magic=Range(0,100), extra=Range(0,100),
-                    returnUnit=bool, scaled=bool, campaign=bool, guards=bool, revive=bool)
+                    returnUnit=bool, scaled=bool, campaign=bool, guards=bool, revive=bool,
+                    startingBanner=Range(0,9))
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
                experience=stock, stackXP=amount, banner=Range(-1,8))
-event("HenchRules", dict(hero=integer), dict(settings=henchRules))
+# Nine map preferences. A missing value is -1. The script interprets the
+# saved numbers and decides which ranks, banners and bonuses are active.
+event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000),9)), dict(settings=henchRules))
 
 # Capture runs for the victory roster. Arrival uses the new map's profile
 # and the actual seat chosen by a named or ranked hero placeholder.
@@ -1558,10 +1566,15 @@ event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrappin
 event("CampaignEquipment", dict(actor=campaignActor, levels=bool, numbers=bool,
                                 worn=Array(bool,3), retained=Array(bool,3), equipped=Array(bool,3)),
       dict(upgrades=bool, copies=Array(bool,3)), query=True)
-event("HenchTexts", dict(settings=henchRules),
+# Settings edits stay in the local preview until an explicit save. The
+# request starts at row -1. Row -2 redraws after a number was entered.
+henchMenu = record("HenchMenu", title=Text(100), rows=Array(Text(120),10), values=Array(amount,9),
+                   action=Choice("close show edit save"), limit=amount,
+                   caption=Text(100), prompt=Text(160), warning=Text(200))
+event("HenchTexts", dict(settings=henchRules, configuring=bool, row=Range(-2,9), values=Array(amount,9)),
       dict(help=Text(900), cannot=Text(80), ask=Text(420), choose=Text(80), dismiss=Text(40),
            decline=Text(40), poor=Text(80), title=Text(80), give=Text(100), none=Text(160),
-           effects=Array(Text(100),11)))
+           effects=Array(Text(100),11), menu=henchMenu))
 henchField = record("HenchField", unit=creatureId, shots=integer, fight=integer)
 event("HenchSelect", dict(settings=henchRules, npc=hench, troops=Array(troop,7),
                           shots=Array(integer,7), field=Array(henchField,21), human=bool,
@@ -1572,11 +1585,14 @@ event("HenchStats", dict(settings=henchRules, npc=hench, day=amount, level=integ
                          attack=integer, defense=integer, speed=integer, low=integer, high=integer,
                          health=integer, fight=integer, ai=integer, gold=integer,
                          difficulty=integer, human=bool, faction=integer, tier=integer,
-                         rank=Range(0,10), tactics=integer, offer=bool), dict(level=stock, experience=stock,
+                         rank=Range(0,10), tactics=integer, offer=bool,
+                         deploying=bool, side=Range(0,1), wide=bool, fortified=bool, defenderAtTwo=bool,
+                         enemyTactics=integer, tacticsSpeed=bool), dict(level=stock, experience=stock,
                          requirement=stock, price=stock, info=Text(700), revive=Text(180),
                          hint=Text(80), attack=amount, defense=amount, speed=Range(0,99),
                          low=amount, high=amount, health=amount, stackXP=amount,
-                         bonusCasts=amount, bonusDamage=integer, guards=amount))
+                         bonusCasts=amount, bonusDamage=integer, guards=amount,
+                         hex=Range(0,186), troopLimit=amount))
 event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=integer, tier=integer,
                           alive=bool, gain=stock), dict(npc=hench))
 
@@ -1938,19 +1954,6 @@ event("MessageMenu",dict(owner=Range(0,7)),dict(title=Text(80),none=Text(160),ro
 event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options=challenge,
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
-# One stack that defends a place. "attacker" is a person's hero, "owned" a stack
-# of a player. A stack is asked for as the field is set up, after the placement and
-# in the first round, or once as it joins a running battle. Health grows after the
-# rank: by "fifteenths", then by each "percent".
-event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
-      subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
-      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge,
-      attacker=bool,stage=Choice("setup placed round joined"),owned=bool,
-      leader=bool,summoned=bool),
-      dict(rank=Range(0,10),attack=amount,defense=amount,health=stock,speed=stat,
-           low=amount,high=amount,bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
-           mind=bool,fire=bool,abilities=Range(0,32767),commander=bool,spell=Range(-1,69),power=amount,
-           casts=Range(0,1),resistance=amount,exact=bool,fifteenths=amount,info=Text(48),percent=Array(amount,2)))
 # WoGification. One pass replaces some objects of up to eight kinds by a
 # random entry of one table. The footprint says which ground the old object
 # fills around its entrance E: "single" E, "left" #E, "right" E#, "both" #E#.
@@ -2252,8 +2255,11 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
       dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
            resistance=Range(0,100), power=amount, spell=Range(-1,69), casts=Range(0,20),
            additional=Range(-1,69), ranged=bool, flight=bool, twice=bool, freeAttack=bool,
-           adjacent=bool, breath=bool, block=Range(0,100), charge=bool, halveDefense=bool,
-           paralyze=Range(0,100), deathStare=bool, shield=bool, unlimited=bool, regeneration=bool,
+           adjacent=bool, breath=bool, block=Range(0,100), charge=bool, penetration=Range(0,100),
+           paralyze=Range(0,100), deathStare=bool, ward=Choice("none fireShield mirror"),
+           wardRounds=stat, wardMastery=mastery, counters=stat, regeneration=bool,
+           shots=Range(0,255), spellRank=mastery, mixedSummons=bool, aim=bool,
+           absorb=Range(0,100), intercept=bool, heal=bool, poison=bool,
            fear=bool, undead=bool, next=stock, title=Text(48), description=Text(640), classText=Text(80),
            # "share" is the percent of the hero's attack and defense that counts again.
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
@@ -2261,6 +2267,29 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
            displayPower=amount, worth=stock, gear=Array(gearProgress,6),
            enchantmentTurns=stat, enchantmentRank=mastery,
            slayer=bool, bless=bool, prayer=bool, closeShot=bool), query=True)
+# A Commander reacts to a new round, a stack's turn or a successful attack.
+# A turn may choose a fixed spell or a range for the battle's own draw.
+event("CommanderAction", dict(phase=Choice("round turn strike"), faction=Range(0,8), hero=Range(-1,155),
+                              level=Range(0,75), abilities=Range(0,32767), enhanced=bool, record=bool,
+                              mana=integer, previous=integer, knowledge=integer, intelligence=integer,
+                              target=creatureId, tier=integer, count=stock, paralyzed=bool),
+      dict(restore=Range(0,32767), remember=bool, spell=Range(-1,69), through=Range(-1,69),
+           kills=stock, poison=Range(0,100), clearEffect=bool))
+# One stack that defends a place. "attacker" is a person's hero, "owned" a stack
+# of a player. A stack is asked for as the field is set up, after the placement and
+# in the first round, or once as it joins a running battle. Health grows after the
+# rank: by "fifteenths", then by each "percent". A neutral captain has the same
+# combat attributes as a hero's Commander, without a permanent training record.
+event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
+      subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
+      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge,
+      attacker=bool,stage=Choice("setup placed round joined"),owned=bool,
+      leader=bool,summoned=bool,original=integer),
+      dict(rank=Range(0,10),attack=amount,defense=amount,health=stock,speed=stat,
+           bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
+           mind=bool,fire=bool,abilities=Range(0,32767),commander=bool,spell=Range(-1,69),
+           casts=Range(0,1),exact=bool,fifteenths=amount,info=Text(48),percent=Array(amount,2),
+           captain="CommanderStatsResult"))
 # A commander preview can have no field slot. For a live inspection,
 # reserve is this listener's own side and the stack includes current stats.
 event("StackDescription",dict(stack=battleStack, commander=bool, gear=gearDetails,

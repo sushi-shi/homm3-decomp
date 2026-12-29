@@ -397,7 +397,7 @@ class CommanderWindow : public HintWindow {
         // wog native dialogs.era places the Shots value at x=128 (0x10009BAD)
         // and its label at x=129 (0x10009C17).
         pair(128, 201, 192, FirstValue + 12, dialogText(ShotsLabel, "Shots:"),
-             s.ranged ? "24" : "0", 1);
+             format_string("%d", s.ranged ? s.shots : 0), 1);
         pair(128, 223, 192, FirstValue + 14, dialogText(SpeedLabel, "Speed:"), format_string("%d", s.speed));
     }
 

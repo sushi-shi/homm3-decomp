@@ -75,6 +75,7 @@
       "Turn": "guard_reinforcements.day",
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     },
     "attributes": ["growth", "reward", "duration"],
@@ -96,6 +97,7 @@
       "Scenario": "guard_combat.ranks",
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     },
     "attributes": ["duration"],
@@ -113,6 +115,7 @@
       "Scenario": "guard_combat.ranks",
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     },
     "attributes": ["growth"],
@@ -126,6 +129,7 @@
     "events": {
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     }
   },
@@ -139,6 +143,7 @@
       "Scenario": "guard_combat.ranks",
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     },
     "media": "wog"
@@ -152,6 +157,7 @@
     "events": {
       "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
+      "CommanderAction": "guard_combat.command",
       "BattlePrepare": "guard_combat.tactical"
     }
   },
