@@ -158,7 +158,7 @@ static void clearFootprint(NewfullMap& map, int id)
             if (object.x-col>=MAP_WIDTH || object.y-y>=MAP_HEIGHT)
                 continue;
             NewmapCell* part = map.cell(object.x - col, object.y - y, object.z);
-            for (NewmapCell::TObjectCell* it = part->ObjectCellList.begin();
+            for (NewmapCell::TObjectCellList::iterator it = part->ObjectCellList.begin();
                  it != part->ObjectCellList.end(); ++it) {
                 if (it->ObjectIndex == id) {
                     part->ObjectCellList.erase(it);

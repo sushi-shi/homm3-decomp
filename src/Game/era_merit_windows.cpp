@@ -217,7 +217,7 @@ public:
             Widgets.push_back(new textWidget(x[i] - (w - icon.m_spriteWidth) / 2, bottom - 2, w, icon.m_textHeight,
                                              icon.m_text.c_str(), "smalfont.fnt", font::PRIMARY, id + 2, 5, 0, 8));
         }
-        for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        for (TWidgetVector::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
             AddWidget(*it, APPEND_PRIORITY);
     }
 };

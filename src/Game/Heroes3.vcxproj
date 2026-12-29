@@ -283,6 +283,7 @@
     <ClCompile Include="exec.cpp" />
     <ClCompile Include="findpath.cpp" />
     <ClCompile Include="fly.cpp" />
+    <ClCompile Include="..\ResourceManager\filepicture.cpp" />
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
     <ClCompile Include="game.cpp" />
@@ -321,6 +322,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="overview.cpp" />
+    <ClCompile Include="..\ResourceManager\modpicture.cpp" />
     <ClCompile Include="..\ResourceManager\palette.cpp" />
     <ClCompile Include="path.cpp" />
     <ClCompile Include="philai.cpp" />
@@ -631,6 +633,7 @@
     <ClInclude Include="..\..\include\Game\exec.h" />
     <ClInclude Include="..\..\include\Game\findpath.h" />
     <ClInclude Include="..\..\include\fixed_ints.h" />
+    <ClInclude Include="..\..\include\ResourceManager\expansion.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />
     <ClInclude Include="..\..\include\Game\game.h" />
@@ -678,6 +681,7 @@
     <ClInclude Include="..\..\include\Editor\objecttype.h" />
     <ClInclude Include="..\..\include\Game\objnames.h" />
     <ClInclude Include="..\..\include\Game\overview.h" />
+    <ClInclude Include="..\..\include\ResourceManager\modpicture.h" />
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\path.h" />
     <ClInclude Include="..\..\include\Game\philai.h" />
