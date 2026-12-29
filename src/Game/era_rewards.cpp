@@ -316,11 +316,7 @@ void describe(BattleReward& b, hero* h, int side, const int* units, const int* c
         }
     }
     if (b.request == CreatureRequest) {
-        for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-            e.strays[i] = mayStray(i);
-            e.tier[i] = akCreatureTypeTraits[i].level;
-            e.growth[i] = max(0, int(akCreatureTypeTraits[i].growthRate));
-        }
+        describeStrays(e.strays);
     } else if (b.request == SpellRequest) {
         for (i = 0; i < kNumSpells; ++i)
             if (!gpGame->m_spellDisabledInfo[i] && !h->is_in_spellbook(SpellID(i)) &&

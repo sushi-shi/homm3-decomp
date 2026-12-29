@@ -8,8 +8,25 @@ local N = require("./battle_numbers")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
     if e.away or not M.handles() then return end
+    if e.phase == "armor" then
+        local ignored = math.modf(r.value * r.penetration / 100)
+        r.value -= ignored
+        return
+    elseif e.phase == "damage" then
+        -- An extra attack outside the machine's own order gets no bonus.
+        if (e.estimate or e.shot) and r.damagePercent > 100 then
+            local bonus = math.max(0, (r.damagePercent - 100) * e.base // 100)
+            r.value = N.bounded(r.value + bonus)
+        end
+        return
+    end
     local field = G.enabled("field_artillery")
+    if e.origin == "equipment" and e.wild and e.machine ~= "catapult" and G.enabled("machine_stock") then
+        r.count = 1
+    end
+    if not field and not G.enabled("machine_upgrades") then return end
     if e.machine == "catapult" then
+        if e.fortified or (e.origin == "field" and e.bank) then return end
         -- Existing formations keep their troops and original casualty limit.
         -- A fresh formation uses the hero's Ballistics.
         if e.amount == 0 then
@@ -20,12 +37,14 @@ local function stack(e: E.MachineStack, r: E.MachineStackResult)
         r.low = 5
         r.high = if field then math.clamp(10 + e.attack + e.defense, 5, 1000) else 200
         r.shots = M.ammunition(e.skill)
-        if field and e.trained then
+        if field and e.trained and e.enhanced then
             r.noRange = true
             r.penetration = 50
         end
     elseif G.enabled("machine_upgrades") then
-        if e.machine == "ballista" then r.damagePercent = math.min(20000, M.efficiency(e.skill, e.owned)) end
+        if e.machine == "ballista" then
+            r.damagePercent = math.min(20000, M.efficiency(e.skill, e.owned))
+        end
         if e.machine == "cart" then r.mana = math.clamp(e.owned, 0, 1000) end
     else
         return
@@ -34,22 +53,32 @@ local function stack(e: E.MachineStack, r: E.MachineStackResult)
 end
 
 local function critical(e: E.MachineHit, r: E.MachineHitResult)
-    if e.machine ~= "catapult" or e.targets < 2 then return end
+    if e.fortified or e.machine ~= "catapult" or e.targets < 2 then return end
     -- The original one-in-200 die has steps of 50 basis points.
     local chance = G.measure("chance", math.min(e.count * 50, 10000), {level = e.level})
     if chance > 0 and G.roll(1, 200) * 50 <= chance then
-        r.slain = true
-        r.note = T.field_artillery.critical()
+        -- Add one creature's health to the same blow so shields still apply.
+        r.damage = N.bounded(r.damage + math.max(0, e.health))
+        r.cue.message = T.field_artillery.critical()
+        r.cue.effect = 82
+        r.cue.delay = 100
     end
 end
 
+local fireball = 21
+
 local function aftermath(e: E.MachineDone, r: E.MachineDoneResult)
     if e.machine == "catapult" then
-        r.fireball = true
+        r.cast.spell = fireball
+        r.cast.rank = e.skill
+        r.cast.power = 3
     elseif e.machine == "ballista" and e.skill > 0 and e.speed > 1 then
         r.speed = math.max(1, e.speed - e.skill)
-        r.note = if e.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", e.unit)})
+        r.cue.message = if e.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", e.unit)})
             else T.machine_upgrades.slowMany({units = G.name("units", e.unit)})
+        r.cue.sound = "muckmire.wav"
+        r.cue.effect = 19
+        r.cue.delay = 100
     end
 end
 
@@ -103,6 +132,18 @@ end
 
 local function healing(e: E.TentNote, r: E.TentNoteResult)
     if not M.handles() then return end
+    if e.choose then
+        -- Greatest loss wins. Formation order breaks ties.
+        local most = 0
+        for i = 0, #e.patients - 1 do
+            local patient = e.patients[i]
+            if patient.loss > most then
+                most = patient.loss
+                r.target = i
+            end
+        end
+        return
+    end
     r.text = T.machine_stock.healing({health = range(e.low, e.high), count = range(e.few, e.many)})
 end
 

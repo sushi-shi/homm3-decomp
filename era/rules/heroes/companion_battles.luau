@@ -112,6 +112,13 @@ local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
     if e.limit > 0 then r.number = math.min(e.limit, r.number) end
 end
 
+-- The host first merges extra machines with a stack already on the field.
+-- These restrictions apply only when the officer needs a fresh position.
+local function support(e: E.MachineStack, r: E.MachineStackResult)
+    if e.phase ~= "profile" or e.origin ~= "support" or Roster.commanders() ~= G.feature() then return end
+    if e.bank or (e.machine == "ballista" and e.side == 1 and e.fortified) then r.count = 0 end
+end
+
 local function settle(e: E.BattleResult, r: E.BattleResultResult)
     if e.stage ~= "settle" or e.npc.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
     if not e.survived then
@@ -124,4 +131,4 @@ local function settle(e: E.BattleResult, r: E.BattleResultResult)
     end
 end
 
-return table.freeze({ prepare = prepare, deploy = deploy, settle = settle })
+return table.freeze({ prepare = prepare, deploy = deploy, support = support, settle = settle })

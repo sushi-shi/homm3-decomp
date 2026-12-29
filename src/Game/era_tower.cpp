@@ -114,16 +114,6 @@ static void add(Enhancement& change, const int* gains)
     increase(t.AI_value, gains[8]);
 }
 
-static void teach(TCreatureTypeTraits& t, int lesson)
-{
-    t.attributes |= powers[lesson-1];
-    if (lesson == 3) {
-        t.attributes |= creatureNoMorale;
-        t.attributes &= ~creatureAlive;
-    } else if (lesson == 4)
-        t.attributes &= ~(creatureUndead | creatureNoMorale);
-}
-
 // The abilities in the order in which they were bought.
 static int lessons(int id, int* list)
 {
@@ -143,16 +133,39 @@ static int lessons(int id, int* list)
     return count;
 }
 
-static void rename(Enhancement& change)
+// The script receives only the flags the species system can change.
+// In particular, changing the width of an occupied combat hex is impossible.
+static bool applyLessons(TCreatureTypeTraits& traits, SpeciesTitle& e, SpeciesTitleResult& r)
+{
+    e.shooter = (traits.attributes & creatureShootingArmy) != 0;
+    int i;
+    for (i=0; i<Lessons; ++i)
+        e.traits[i] = (traits.attributes & powers[i]) != 0;
+    if (!emit(e,r))
+        return false;
+    unsigned flags = traits.attributes;
+    for (i=0; i<Lessons; ++i) {
+        if (r.changes[i]>0)
+            flags |= powers[i];
+        else if (r.changes[i]<0)
+            flags &= ~powers[i];
+    }
+    if ((flags & creatureAlive) && (flags & creatureUndead))
+        return false;
+    traits.attributes = flags;
+    return true;
+}
+
+static void restoreLessons(Enhancement& change)
 {
     TCreatureTypeTraits& t = creatureTable[change.unit];
     const TCreatureTypeTraits& b = change.base;
     SpeciesTitle e = {read(SpeciesProgress,change.unit*Stride+Title)};
     e.described = b.special_ability && *b.special_ability;
-    e.shooter = (t.attributes & creatureShootingArmy) != 0;
+    e.unit = change.unit;
     lessons(change.unit,e.gained);
     SpeciesTitleResult label = {{0}};
-    if (e.id<1 || e.id>76 || !handles(onSpeciesTitle) || !emit(e,label))
+    if (e.id<1 || !applyLessons(t,e,label))
         return;
     if (label.prefix[0] && b.m_name && b.m_plural_name) {
         change.singular = std::string(label.prefix)+" "+b.m_name;
@@ -177,23 +190,25 @@ void loadSpecies()
         Enhancement* base = original(id);
         if (!base)
             continue;
-        int gains[Gains], list[Lessons], i;
+        int gains[Gains], i;
         for (i=0; i<Gains; ++i)
             gains[i] = read(SpeciesProgress,key+Attack+i);
         add(*base,gains);
-        const int count = lessons(id,list);
-        for (i=0; i<count; ++i)
-            teach(creatureTable[id],list[i]);
-        rename(*base);
+        restoreLessons(*base);
     }
 }
 
-// Devils move by teleport and never fly, whatever else gives them wings.
 void groundDevil(army& stack)
 {
-    if (handles(onSpeciesTitle) && (stack.armyType==eCreatureDevil || stack.armyType==eCreatureArchDevil ||
-                                    stack.armyType==eCreatureHellBaron))
-        stack.sMonInfo.attributes &= ~creatureFlyingArmy;
+    if (!handles(onSpeciesTitle) || !unitAvailable(stack.armyType))
+        return;
+    SpeciesTitle e = {0};
+    SpeciesTitleResult r = {{0}};
+    e.unit = stack.armyType;
+    e.battle = true;
+    e.id = max(0,read(SpeciesProgress,e.unit*Stride+Title));
+    lessons(e.unit,e.gained);
+    applyLessons(stack.sMonInfo,e,r);
 }
 
 static void examine(Species& s, const armyGroup& group, int slot)
@@ -215,7 +230,7 @@ static void examine(Species& s, const armyGroup& group, int slot)
     s.charges = t.m_numSpells;
     s.shots = t.numShots;
     s.shooter = (t.attributes & creatureShootingArmy)!=0;
-    s.archer = handles(onBattleExperience) && hasLine(id,'f','S');
+    s.archer = battleRanks() && hasLine(id,'f','S');
     s.weekly = weekBonus(id);
     strncpy(s.one,t.m_name,sizeof(s.one)-1);
     strncpy(s.many,t.m_plural_name,sizeof(s.many)-1);
@@ -264,7 +279,7 @@ static void enhance(int id, const SpeciesImprovement& r)
 {
     Enhancement* base = original(id);
     if (!base) {
-        report("The Emerald Tower cannot keep another kind of creature");
+        report("No storage remains for another improved creature species.");
         return;
     }
     const int key = id*Stride;
@@ -284,9 +299,8 @@ static void enhance(int id, const SpeciesImprovement& r)
         int list[Lessons];
         store(SpeciesLessons,id*Lessons+lessons(id,list),r.ability);
         store(SpeciesProgress,key+Powers,read(SpeciesProgress,key+Powers)|(1<<(r.ability-1)));
-        teach(creatureTable[id],r.ability);
     }
-    rename(*base);
+    restoreLessons(*base);
 }
 
 void describeSpecies(Visit& e, const hero& who)
@@ -299,7 +313,7 @@ void describeSpecies(Visit& e, const hero& who)
 
 bool canImproveSpecies(const hero& who, const Visit& e, const SpeciesImprovement& gain)
 {
-    if (e.site != 65 || !handles(onSpeciesTitle) || unsigned(gain.slot) >= 7 ||
+    if (e.speciesCount < 0 || !handles(onSpeciesTitle) || unsigned(gain.slot) >= 7 ||
         s_count != e.speciesCount || !gain.title)
         return false;
     const Species& subject = e.species[gain.slot];

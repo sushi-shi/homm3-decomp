@@ -1395,7 +1395,7 @@ species = record("Species", unit=creatureId, count=stock, level=integer, value=s
 # An improvement affects the species everywhere. Only the visitor's
 # army provides the sacrifice. A slot of -1 means no improvement.
 speciesImprovement = record("SpeciesImprovement", slot=Range(-1,6), sacrifice=amount,
-                            steps=Array(amount,5), ability=Range(0,11), title=Range(0,76),
+                            steps=Array(amount,5), ability=Range(0,11), title=stock,
                             attack=stat, defense=stat, damage=amount, hp=amount, speed=stat,
                             growth=amount, shots=amount, charges=stat, value=stock)
 # Row positions may change after the game resumes. Keep the last quoted
@@ -1785,9 +1785,11 @@ event("TownOrders", dict(human=bool, garrison=bool, town=Text(32), choice=Range(
            pictures=Array(picture,2), payment=resourceDelta), actions=True)
 
 
-# gained: the abilities in the order of buying, 0 after the last one.
-event("SpeciesTitle",dict(id=Range(1,76), described=bool, shooter=bool, gained=Array(integer,11)),
-      dict(prefix=Text(40), details=Text(400)))
+# Replay a species' purchased lessons in order after a load or purchase.
+# In battle the same trait edits affect just the arriving stack.
+event("SpeciesTitle",dict(id=stock, described=bool, shooter=bool, gained=Array(integer,11),
+                          unit=creatureId, battle=bool, traits=Array(bool,11)),
+      dict(prefix=Text(40), details=Text(400), changes=Array(Range(-1,1),11)), query=True)
 
 
 event("RogueTarget",dict(items=Array(Range(-1,170),19)),dict(slot=Range(-1,18),priority=Range(0,30)))
@@ -1889,7 +1891,8 @@ machine = Choice("ballista cart tent catapult")
 # levels: machines have levels. field: heroes bring catapults to battles in the open. numbers: heroes have
 # any number of a machine. The three options of WoG can be on together.
 event("MachineRules", dict(expanded=bool), dict(levels=bool, field=bool, numbers=bool,
-      cartMovement=stat, prices=Array(amount,3), extraLimit=stat))
+      landMovement=Array(stat,3), waterMovement=Array(stat,3), prices=Array(amount,3), extraLimit=stat,
+      skills=Array(Range(-1,27),4), dailyLimit=amount, firstDelivery=amount, interval=amount))
 # A source offers equipment slots 13–15. A town has one or two counters.
 # A factory offers all three. No state keys or mutable inventory cross the boundary.
 orderPhase = Choice("click visit morning evening weekly founded")
@@ -1901,36 +1904,54 @@ stockOffer = record("StockOffer", machine=machine, counter=orderCounter, built=b
                     price=Array(stock,7), title=Text(64), building=Text(96), selected=Range(0,32767))
 event("StockOrder", dict(phase=orderPhase, step=orderStep, day=stock, town=integer, owner=Range(-1,7),
                          hero=integer, human=bool, garrison=bool, visitor=bool, heroLevel=integer,
-                         name=Text(32), wallet=wallet, used=stock, slot=Range(-1,2), offers=Array(stockOffer,3)),
+                         name=Text(32), wallet=wallet, used=stock, slot=Range(-1,2), offers=Array(stockOffer,3),
+                         dailyLimit=amount),
       dict(action=orderAction, quantities=Array(Range(0,32767),3), payment=resourceDelta,
-           cost=stock, text=Text(500), item=Text(100), details=Text(500)), actions=True)
+           cost=stock, text=Text(500), item=Text(100), details=Text(500), ceiling=Range(0,1000001)), actions=True)
 # The number of machines in a popup. title: the machine's name.
 event("MachineCount", dict(kind=Choice("hero kingdom"), name=Text(32), count=integer, title=Text(48)),
       dict(text=Text(200)))
-# The mouse is on a stack that a First Aid Tent can treat: what it may heal, and how many creatures that brings back.
-event("TentNote", dict(low=damage, high=damage, few=integer, many=integer), dict(text=Text(200)))
+# A tent can explain a player's target or choose among legal wounded stacks
+# for an automatic order. Both use the same prepared treatment.
+patient = record("Patient", unit=creatureId, loss=damage, health=integer, count=stock,
+                 initial=stock, siege=bool)
+event("TentNote", dict(low=damage, high=damage, few=integer, many=integer, choose=bool,
+                       power=damage, patients=Array(patient,21)),
+      dict(text=Text(200), target=Range(-1,20)), query=True)
 # hint: under the mouse in battle. popup and question: a click on the machine of a hero. stack: the
 # description in battle, with the old one and the spell points a cart can restore.
 event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=machine, level=stock, heroLevel=integer,
                           skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
-                          mana=integer),
+                          mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
       dict(text=Text(1000)))
 # After a shot, while both stacks live. unit, count and speed: of the target.
-event("MachineDone", dict(machine=machine, skill=mastery, unit=creatureId, count=stock, speed=stat),
-      dict(speed=stat, note=Text(120), fireball=bool))
+event("MachineDone", dict(machine=machine, skill=mastery, unit=creatureId, count=stock, speed=stock),
+      dict(speed=stock, cue=battleCue, cast=battleSpell))
 # owned: the machine's level. away: the player keeps the hero's own machine out of battles. full: the number
 # that a tent may bring back, if it is not count.
+# Armor and damage are pure calculations, including AI estimates. The
+# draft starts with the accepted deployment profile and the live value.
+machineOrigin = Choice("equipment troop support field")
+machineCalc = Choice("profile armor damage")
 event("MachineStack", dict(machine=machine, level=integer, attack=integer, defense=integer,
-                            skill=mastery, amount=integer, owned=integer, trained=bool, away=bool),
-      dict(count=integer, full=integer, health=amount, low=stat, high=stat, shots=stat,
+                            skill=mastery, amount=stock, owned=integer, trained=bool, away=bool,
+                            origin=machineOrigin, side=Range(0,1), bank=bool, fortified=bool, wild=bool,
+                            enhanced=bool, phase=machineCalc, value=wrapping, base=wrapping,
+                            estimate=bool, shot=bool),
+      dict(count=stock, full=stock, health=amount, low=stat, high=stat, shots=stat,
            damagePercent=Range(0,20000), penetration=Range(0,100), noRange=bool,
-           mana=stat))
-# How many machines stand in a stack, when all are in place. amount: before. owned: the hero's number. bank: a
-# creature bank or the like. crowd: the hit points of the troops that a hero leads without a player.
-event("MachineNumber", dict(machine=machine, amount=integer, owned=integer, bank=bool, crowd=stock),
-      dict(count=integer))
-# While a real shot of a machine is on its way. slain: one more creature falls before the damage.
-event("MachineHit", dict(machine=machine, count=stock, level=integer, targets=stock), dict(slain=bool, note=Text(120)))
+           mana=stat, value=wrapping), query=True)
+# Sharing uses a signed transfer from left to right. At the end of battle
+# only an explicit return can change the inventory and only survivors fit.
+machinePhase = Choice("deploy share capture round supply settle")
+event("MachineNumber", dict(machine=machine, amount=stock, owned=stock, bank=bool, crowd=stock,
+                            phase=machinePhase, site=integer, wild=bool, won=bool, surrendered=bool,
+                            retreated=bool, captor=bool, left=Array(stock,7), right=Array(stock,7),
+                            round=integer, mana=integer, initial=integer, maximum=integer, rate=stat),
+      dict(count=stock, transfer=Range(-1000000,1000000), keep=bool, restore=Range(0,65535), cue=battleCue))
+# Resolve a committed impact before shields and casualty accounting.
+event("MachineHit", dict(machine=machine, count=stock, level=integer, targets=stock, health=integer,
+                         fortified=bool, damage=damage), dict(damage=damage, cue=battleCue))
 event("Contracts",dict(units=Array(bool,197)),dict(offers=Array(creatureId,6)))
 event("Freelancers",dict(unit=creatureId,tier=integer,day=integer,price=amount,one=Text(40),many=Text(40)),
       dict(count=amount,cost=stock,line=Text(120)))
@@ -2022,37 +2043,41 @@ event("Disarm",dict(ranks=Array(mastery,28),unit=Array(creatureId,7),count=Array
 event("FieldTactics",dict(ranks=Array(mastery,28)),dict(speed=mastery,replace=bool))
 
 
-# The arrays hold the left side first. The victim is the hero or the creatures that cast.
-event("CounterSpell",dict(ranks=Array(mastery,2),bird=Array(bool,2),watchman=Array(bool,2),
-      emblem=Array(bool,2),caster=Range(0,1),hero=Text(64),victim=Text(64)),
-      dict(cancel=bool,log=Text(240)))
-event("SkillClash",dict(mysticism=mastery,mana=amount,hero=Text(16),rival=Text(16)),
-      dict(sealed=amount,notice=Text(300)))
-event("LuckyRanks",dict(luck=mastery,unit=Array(creatureId,7)),dict(fortune=Array(bool,7)))
-event("FieldRescue",dict(rank=mastery,level=integer,ammo=bool,health=Array(amount,7),
+fieldMastery = record("FieldMastery", level=integer, skills=Array(mastery,28), worn=Array(bool,171))
+# The responding hero sees a legal cast before the original caster pays.
+event("CounterSpell",dict(caster=Range(0,1), hero=Text(64), victim=Text(64),
+      leader=fieldMastery, heroSpell=bool, spell=integer,
+      target=Range(-1,1), karma=integer, cost=stock),
+      dict(cancel=bool, resume=bool, log=Text(300)))
+event("SkillClash",dict(leader=fieldMastery,mana=amount,hero=Text(16),rival=Text(16)),
+      dict(sealed=amount,notice=Text(300),skill=Range(-1,27)))
+openingBonus = record("OpeningBonus", attack=stat, defense=stat, spell=battleSpell)
+event("LuckyRanks",dict(leader=fieldMastery,unit=Array(creatureId,7)),dict(bonus=Array(openingBonus,7)))
+event("FieldRescue",dict(leader=fieldMastery,health=Array(stock,7),
       losses=Array(damage,7),hero=Text(16)),dict(slot=Range(-1,6),count=amount,notice=Text(300)))
 # WoG 212: a step on land, the draw of a creature for finds 5, 11 and 12, and their texts.
 finds=Choice("none mana resource recruits morale luck experience movement sight patrol camp")
 event("ScoutLand",dict(rank=mastery,open=bool,human=bool,female=bool,level=integer,
-      owner=Range(0,7),hero=Text(16)),
+      owner=Range(0,7),hero=Text(16),water=bool),
       dict(find=finds,kind=Range(0,6),amount=amount,notice=Text(400)))
-event("Stray",dict(week=amount,tier=Array(integer,197),high=Array(amount,197),fight=Array(damage,197)),
-      dict(unit=creatureId))
-event("ScoutBand",dict(find=finds,count=amount,hero=Text(16),female=bool,singular=Text(64),plural=Text(64)),
+wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
+                       growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
+                       fight=Array(stock,197))
+event("Stray",dict(week=stock,find=finds,units=wanderingPool),dict(unit=creatureId,count=stock))
+event("ScoutBand",dict(find=finds,count=stock,hero=Text(16),female=bool,singular=Text(64),plural=Text(64)),
       dict(notice=Text(600)))
-# Advanced Classes: a step decides what the hero finds. The band it meets has its
-# words in "band", for "count" of the creatures, and "prize" follows a won fight.
-# "strays" are the creatures that may be found, "troops" those of the hero. "pendant"
-# says that it wears exactly one Pendant of Second Sight, "lenses" counts spyglasses.
-event("ScoutStep",dict(part=Choice("step recruit patrol prize"), human=bool, level=integer,
+# A step chooses a find. Recruitment and combat get a second call for their
+# captions. Study sees the available, unknown spells and their levels.
+event("ScoutStep",dict(part=Choice("step recruit patrol prize study"), human=bool, level=integer,
       rank=Range(0,5), hero=integer, profession=integer, attack=integer,
-      specialty=bool, worn=Array(bool,171), pendant=bool, lenses=Range(0,19), troops=Array(creatureId,7), mithril=bool,
-      name=Text(16), female=bool, water=bool, open=bool, strays=Array(bool,197),
-      count=amount, singular=Text(64), plural=Text(64)),dict(mana=stat,gold=amount,resource=Range(-1,7),quantity=stat,
-      event=Choice("none recruit patrol treasure study insight"),morale=bool,luck=bool,
+      specialty=bool, worn=Array(bool,171), gear=Array(Range(-1,170),19), troops=Array(creatureId,7), mithril=bool,
+      name=Text(16), female=bool, water=bool, open=bool, strays=wanderingPool, day=stock,
+      wisdom=mastery, spells=Array(Range(0,5),70), discoveries=Array(stat,6),
+      count=stock, singular=Text(64), plural=Text(64)),dict(mana=stat,gold=amount,resource=Range(-1,7),quantity=stat,
+      event=Choice("none recruit patrol treasure study insight"),morale=stat,luck=stat,
       experience=amount,movement=stat,radius=Range(0,30),quality=Range(0,4), unit=creatureId,
-      amount=amount, reward=Range(0,6), maximum=Range(0,5),
-      prize=Range(0,4), sight=Range(0,30), limit=stat, picture=Range(-1,36), item=integer, text=Text(600),
+      amount=stock, reward=Range(0,6), spell=Range(-1,69),
+      prize=Range(0,4), points=Range(0,99), sight=Range(0,30), limit=stat, picture=Range(-1,36), item=integer, text=Text(600),
       victory=Text(120)))
 
 
@@ -2281,12 +2306,13 @@ event("HeroTemplate",dict(hero=Range(0,155)),
 # A nonzero rate takes precedence over the whole percentage in skill.
 # A skill value of -1 keeps the game's own value, including any specialty.
 # Zero is an explicit replacement. Teach and learn use the same convention.
-event("SkillRules",dict(rank=advanced),dict(
+skillContext = Choice("rates arrival resistance")
+event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced,28),
+    unit=creatureId, sailing=bool, worn=Array(bool,171), opposing=Array(bool,171)),dict(
     skill=Array(Range(-1,10000),28), rate=Array(Range(0,50000),28),
-    speed=Array(Range(0,20),21), seaAttack=mastery, seaDefense=mastery,
-    setPieces=Array(Range(0,170),3), suppressor=Range(0,170), setBonus=chance,
+    speed=Array(Range(0,20),21), stackAttack=stat, stackDefense=stat, resistance=Range(0,100),
     specialist=Range(0,25), manaPercent=Range(0,100), movementSupplies=stat, manaSupplies=stat,
-    minLand=Range(0,5000), deploy=bool, raiseOther=bool, grade=Text(36),
+    minLand=Range(0,5000), deploy=bool, clearPlacement=bool, raiseOther=bool, grade=Text(36),
     raisePercent=Range(0,100), usual=creatureId, alternate=creatureId, raiseItem=Range(-1,170),
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
     aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5)), query=True)
@@ -2357,7 +2383,7 @@ recipient = record("BattleRecipient", side=Range(0,1), id=integer, owner=integer
                    mithril=bool, lost=Array(stock,7), vitality=Array(stock,7), crowd=Array(stock,7),
                    names=Array(Text(64),7), vacant=Array(bool,3), healed=stock,
                    mana=integer, maximum=integer, movement=stock, day=integer, wisdom=integer,
-                   strays=Array(bool,197), tier=Array(integer,197), growth=Array(stock,197),
+                   strays=wanderingPool,
                    spells=Array(Range(0,5),70))
 # Restore bits address slots 13, 14 and 15. Credit names the gold counter
 # that tracks a resource award. The artifact pool reserves the first draw
@@ -2944,6 +2970,9 @@ def generate():
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("OrderPhase", orderPhase), ("OrderStep", orderStep), ("OrderAction", orderAction),
                            ("OrderCounter", orderCounter),
+                           ("MachinePhase", machinePhase), ("MachineOrigin", machineOrigin),
+                           ("MachineCalc", machineCalc),
+                           ("SkillContext", skillContext),
                            ("CalendarKind", weekKind), ("CalendarDraw", calendarDraw),
                            ("CalendarDecision", calendarDecision), ("CalendarPhase", calendarPhase),
                            ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),

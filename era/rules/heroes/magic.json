@@ -74,6 +74,8 @@
     "description": "Each rank of Eagle Eye grants a 10% chance to counter an opponent's helpful spell. Its three relics add 5%, 10% and 15%, plus 20% for the set. The caster still pays.",
     "messages": {
       "countered": "{hero} counters {victim}'s spell with Eagle Eye.",
+      "manaSpent": "{cost:int} spell points spent.",
+      "castSpent": "One creature cast spent.",
       "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
     },
     "events": {"FactionSetup": "hero_education.eaglePolicy", "CounterSpell": "spell_resistance.counterspell"},

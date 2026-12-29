@@ -125,6 +125,7 @@ local manaPercent = {[0] = 0, 5, 6, 7, 8, 10}
 local manaSupply = {[0] = 0, 2, 5, 20}
 
 local function rules(e: E.SkillRules, r: E.SkillRulesResult)
+    if e.phase ~= "rates" then return end
     local n = e.rank
     for id = 0, #r.skill - 1 do r.skill[id] = rankValue(id, n) end
     if n > 3 then r.grade = rankName[n] end
@@ -136,6 +137,7 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.manaSupplies = manaSupply[n] or 0
     r.minLand = if n == 5 then 1900 elseif n == 4 then 1700 else 0
     r.deploy = A.enabled(A.Deployment)
+    r.clearPlacement = n > 0 and not r.deploy
     r.raiseOther = A.enabled(A.UndeadChoices)
     r.raisePercent = 50
     r.usual = C.creature.skeleton

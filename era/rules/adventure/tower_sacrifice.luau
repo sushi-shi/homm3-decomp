@@ -10,6 +10,7 @@ local words = T.emerald_tower
 local creature = C.creature
 local arrive, kind, study, power = 0, 1, 2, 3
 local might, armor, damage, life, speed, growth, shots, charges, ability = 0, 1, 2, 3, 4, 5, 6, 7, 8
+local invoices = { "attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability" }
 local abilities = {
     "Flight", "Breath attack", "Undeath", "Life", "No morale", "Two attacks", "Attack all adjacent enemies",
     "No enemy retaliation", "Immune to mind spells", "Immune to fire spells", "No melee penalty",
@@ -33,6 +34,7 @@ local function name(e: E.Landmark, r: E.LandmarkResult)
     if e.id ~= tower then return end
     r.name = words.name()
     r.monthly = true
+    r.species = true
 end
 
 local function used(day: number, last: number): boolean
@@ -46,12 +48,31 @@ local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
     else V.hint(e, r, words.hint(), 1400) end
 end
 
+local function teleports(id: number): boolean
+    return id == creature.devil or id == creature.archDevil or id == creature.hellBaron
+end
+
 local function title(e: E.SpeciesTitle, r: E.SpeciesTitleResult)
-    r.prefix = titles[e.id]
+    if e.battle then
+        -- Teleporting stacks cannot use flight even if another rule gave them wings.
+        if teleports(e.unit) then r.changes[0] = -1 end
+        return
+    end
+    r.prefix = titles[e.id] or ""
     local detail = ""
     for i = 0, #e.gained - 1 do
         local id = e.gained[i]
         if id < 1 or id > #abilities then break end
+        -- Replay lessons in purchase order. Life removes No Morale, which
+        -- can be bought again only if it was never taught independently.
+        r.changes[id - 1] = 1
+        if id == 3 then
+            r.changes[4] = 1
+            r.changes[3] = -1
+        elseif id == 4 then
+            r.changes[2] = -1
+            r.changes[4] = -1
+        end
         if detail == "" then detail = (if e.described then "\n\n" else "") .. "{" .. words.name() .. "}\n" end
         detail ..= (if id == 6 and e.shooter then words.shootTwice() else abilities[id]) .. ". "
     end
@@ -61,7 +82,7 @@ end
 local function canLearn(s: E.Species, id: number): boolean
     if id < 1 or id > #abilities or s.hits[id - 1] or s.acquired[id - 1] then return false end
     if id == 1 then
-        return s.unit ~= creature.devil and s.unit ~= creature.archDevil and s.unit ~= creature.hellBaron
+        return not teleports(s.unit)
     elseif id == 2 then
         return not s.hits[6]
     elseif id == 3 or id == 4 then
@@ -168,6 +189,7 @@ local function buy(e: E.Visit, r: E.VisitResult, slot: number, option: number, i
     gain.title = category * 4 + 1 + (s.times + s.unit + e.hero) % 4
     gain.slot = slot
     gain.sacrifice = sacrifice(s)
+    r.command = invoices[option + 1]
     r.closed = true
     r.refreshFunds = true
     r.state[0] = e.day
@@ -198,7 +220,8 @@ local function chooseSpecies(e: E.Visit, r: E.VisitResult)
 end
 
 local function visit(e: E.Visit, r: E.VisitResult)
-    if not V.claim(e, r, tower) then return end
+    if not V.claim(e, r, tower) or e.speciesCount < 0 then return end
+    r.requireArmy = true
     if used(e.day, e.state[0]) then
         r.reply = "refuse"
         r.prompt = words.unavailable()

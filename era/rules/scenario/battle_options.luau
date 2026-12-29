@@ -74,8 +74,11 @@ local function tents(e: E.FieldHospital, r: E.FieldHospitalResult)
 end
 
 local function rescue(e: E.FieldRescue, r: E.FieldRescueResult)
-    local rank = if e.ammo then e.rank + 1 else e.rank
-    local budget = G.measure("power", G.roll(1, 50), {rank = rank, level = e.level})
+    local leader = e.leader
+    if not leader.worn[C.item.firstAidTent] then return end
+    local rank = leader.skills[C.skill.firstAid]
+    if leader.worn[C.item.ammoCart] then rank += 1 end
+    local budget = G.measure("power", G.roll(1, 50), {rank = rank, level = leader.level})
     -- Each affordable group has an equal chance, including groups after empty slots.
     local tickets: {number} = {}
     for i = 0, #e.losses - 1 do

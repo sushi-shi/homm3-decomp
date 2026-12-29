@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
 local N = require("./battle_numbers")
 
 local save, recall = 9, 10
@@ -50,22 +51,32 @@ local function orders(e: E.BannerOrders, r: E.BannerOrdersResult)
     end
 end
 
+local fortuneSpell = 51
+
 local function fortune(e: E.LuckyRanks, r: E.LuckyRanksResult)
-    if e.luck < 1 then return end
+    local luck = e.leader.skills[C.skill.luck]
+    if luck < 1 then return end
     local slots: {number} = {}
     for i = 0, #e.unit - 1 do
         if e.unit[i] >= 0 then table.insert(slots, i) end
     end
     local count = #slots
     if count == 0 then return end
-    local draws = G.measure("limit", count, {rank = e.luck, high = count})
-    local chance = G.measure("chance", 0, {rank = e.luck})
+    local draws = G.measure("limit", count, {rank = luck, high = count})
+    local chance = G.measure("chance", 0, {rank = luck})
     for _ = 1, draws do
         local pick = 1 + G.roll(0, count - 1)
         local slot = slots[pick]
         slots[pick] = slots[count]
         count -= 1
-        if N.succeeds(chance) then r.fortune[slot] = true end
+        if N.succeeds(chance) then
+            local bonus = r.bonus[slot]
+            bonus.attack = 2
+            bonus.defense = 2
+            bonus.spell.spell = fortuneSpell
+            bonus.spell.power = 100
+            bonus.spell.rank = 0
+        end
     end
 end
 

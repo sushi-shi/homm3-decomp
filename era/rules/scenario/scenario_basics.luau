@@ -92,7 +92,7 @@ local function roads(e: E.TerrainCost, r: E.TerrainCostResult)
 end
 
 local function marching(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.rank == 0 then return end
+    if e.phase ~= "rates" or e.rank == 0 then return end
     local floor = G.measure("limit", 0, {rank = math.min(e.rank, 3), high = 20})
     for speed = 0, floor - 1 do
         r.speed[speed] = math.max(r.speed[speed], floor)
@@ -100,18 +100,23 @@ local function marching(e: E.SkillRules, r: E.SkillRulesResult)
 end
 
 local function sailing(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.rank == 0 then return end
-    local bonus = G.measure("power", 0, {rank = math.min(e.rank, 3), high = 3})
-    r.seaAttack = math.min(3, r.seaAttack + bonus)
-    r.seaDefense = math.min(3, r.seaDefense + bonus)
+    if e.phase ~= "arrival" or not e.sailing then return end
+    local rank = e.skills[C.skill.navigation]
+    if rank == 0 then return end
+    local bonus = G.measure("power", 0, {rank = math.min(rank, 3), high = 3})
+    r.stackAttack = math.min(1000, r.stackAttack + bonus)
+    r.stackDefense = math.min(1000, r.stackDefense + bonus)
 end
 
-local function ringSet(_: E.SkillRules, r: E.SkillRulesResult)
-    r.setPieces[0] = C.item.garnitureOfInterference
-    r.setPieces[1] = C.item.surcoatOfCounterpoise
-    r.setPieces[2] = C.item.bootsOfPolarity
-    r.suppressor = C.item.orbOfVulnerability
-    r.setBonus = math.min(99, G.measure("chance", 0) // 100)
+local function ringSet(e: E.SkillRules, r: E.SkillRulesResult)
+    if e.phase ~= "resistance" then return end
+    local orb = C.item.orbOfVulnerability
+    if e.worn[orb] or e.opposing[orb] then return end
+    if e.worn[C.item.garnitureOfInterference] and e.worn[C.item.surcoatOfCounterpoise]
+        and e.worn[C.item.bootsOfPolarity] then
+        local bonus = math.min(99, G.measure("chance", 0) // 100)
+        r.resistance = math.min(100, r.resistance + bonus)
+    end
 end
 
 return table.freeze({

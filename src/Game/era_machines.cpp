@@ -17,6 +17,7 @@
 #include "era_dialog.h"
 #include "era_demolition.h"
 #include "era_rounds.h"
+#include "era_ranks.h"
 #include "era_site_battle.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
@@ -32,6 +33,7 @@
 #include "era_stock.h"
 #include "era_cave.h"
 #include "era_commanders.h"
+#include "era_strikes.h"
 #include "castle.h"
 #include "recruit.h"
 #include "exec.h"
@@ -60,13 +62,14 @@ extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
 struct Machine {
     const army* stack;
+    MachineStack profile;
     MachineStackResult stats;
     int start, generation;
 };
 static Machine s_deployed[2][4];
 static int s_mana[2];
-// The numbers of the machines do not count in this battle.
-static bool s_apart;
+static bool s_bank;
+static int s_site;
 enum { MostMachines = 1000000, MachineSlots = 3*kNumHeroes };
 
 void clearTreatment()
@@ -97,9 +100,12 @@ static const BattleTreatment* heldTreatment(const army* expected = NULL)
 void resetMachines()
 {
     memset(&s_rules,0,sizeof(s_rules));
+    for (int i=0; i<4; ++i)
+        s_rules.skills[i]=-1;
     memset(s_deployed,0,sizeof(s_deployed));
     clearTreatment();
-    s_apart = false;
+    s_bank = false;
+    s_site = NOTHING;
 }
 
 void resetMachineHistory(int id)
@@ -144,6 +150,12 @@ static bool equipped(const hero* h, int index)
 static bool anyRules()
 {
     return s_rules.levels || s_rules.field || s_rules.numbers;
+}
+
+static int machineSkill(const hero& h, int index)
+{
+    const int skill=s_rules.skills[index];
+    return unsigned(skill)<kNumSecSkills ? h.SSLevel[skill] : 0;
 }
 
 // The first copy is the artifact. Additional copies travel with the equipment.
@@ -338,7 +350,12 @@ bool captureStock(hero* winner, hero* loser, int artifact)
         unsigned(index)>=3 || unsigned(winner->playerOwner)>=kNumPlayers)
         return false;
     const int held=machineAmount(winner,index), available=machineAmount(loser,index);
-    const int take=min(available,MostMachines-held);
+    MachineNumber e={index,available,held};
+    e.phase=MachinePhaseCapture;
+    MachineNumberResult r={0};
+    if (!emit(e,r) || r.transfer>available || r.transfer>MostMachines-held)
+        return false;
+    const int take=r.transfer;
     if (take<=0 || !setAmount(winner,index,held+take))
         return false;
     return setAmount(loser,index,available-take);
@@ -371,26 +388,34 @@ void shareMachines(hero* left, hero* right, bool human)
 {
     if (!s_rules.numbers || human || !left || !right || left->playerOwner!=right->playerOwner)
         return;
-    double strength = 0;
+    MachineNumber e={0};
+    e.phase=MachinePhaseShare;
     int i;
-    for (i=0; i<7; ++i)
-        strength += double(left->heroArmy.numTroops[i])-right->heroArmy.numTroops[i];
-    hero* src = strength>0 ? right : left;
-    hero* dst = strength>0 ? left : right;
-    for (i=0; i<3; ++i)
-        splitMachine(src,dst,i,machineAmount(src,i));
+    for (i=0; i<7; ++i) {
+        e.left[i]=max(0,int(left->heroArmy.numTroops[i]));
+        e.right[i]=max(0,int(right->heroArmy.numTroops[i]));
+    }
+    for (i=0; i<3; ++i) {
+        e.machine=i;
+        e.owned=machineAmount(left,i);
+        e.amount=machineAmount(right,i);
+        if (!e.owned && !e.amount)
+            continue;
+        MachineNumberResult r={0};
+        if (emit(e,r) && r.transfer)
+            splitMachine(left,right,i,r.transfer);
+    }
 }
 
 static const int s_machineItem[] = {eArtifactBallista,eArtifactAmmoCart,eArtifactFirstAidTent,eArtifactCatapult};
-static const int s_machineSkill[] = {eSecSkillBattlefieldBallistics,eSecSkillFirstAid,eSecSkillFirstAid,
-                                     eSecSkillSiegeBallistics};
 
-static bool machineNote(int kind, const hero* h, int index, int count, int mana, const char* old, MachineNoteResult& r)
+static bool machineNote(int kind, const hero* h, int index, int count, int mana, const char* old,
+                        MachineNoteResult& r, int commander=-1)
 {
-    r.text[0] = 0;
+    memset(&r,0,sizeof(r));
     if (!handles(onMachineNote))
         return false;
-    MachineNote e = {kind,index,machineLevel(h,index),h->Level,h->SSLevel[s_machineSkill[index]]};
+    MachineNote e = {kind,index,machineLevel(h,index),h->Level,machineSkill(*h,index)};
     strncpy(e.name,h->name,sizeof(e.name)-1);
     e.female = !h->IsMale();
     e.disabled = disabled(h,index);
@@ -399,6 +424,9 @@ static bool machineNote(int kind, const hero* h, int index, int count, int mana,
     if (old)
         strncpy(e.old,old,sizeof(e.old)-1);
     e.mana = mana;
+    e.maximum = h->GetMaxMana();
+    e.equipped = h->get_artifact(TArtifactSlot(eArtifactSlotWarMachine1+index)).type==s_machineItem[index];
+    e.commander = commander;
     return emit(e,r) && r.text[0];
 }
 
@@ -408,14 +436,15 @@ static bool manageMachine(hero* h, int index, bool right)
     if (!right && (h->playerOwner!=gpGame->GetLocalPlayerGamePos() ||
                    unsigned(h->playerOwner)>=kNumPlayers || !gpGame->IsLocalHuman(h->playerOwner)))
         return false;
+    int faction=-1;
     if (h->get_artifact(TArtifactSlot(eArtifactSlotWarMachine1+index)).type!=s_machineItem[index]) {
         Commander c;
-        if (!commanderState(h,c) || !(index==tent ? c.faction==eTownRampart :
-                                      index==ballista && c.faction==eTownStronghold))
+        if (!commanderState(h,c))
             return false;
+        faction=c.faction;
     }
     MachineNoteResult r;
-    if (!machineNote(right ? 1 : 2,h,index,1,0,NULL,r))
+    if (!machineNote(right ? 1 : 2,h,index,1,0,NULL,r,faction))
         return false;
     const MemoryActor actor=MemoryActor::forHero(h->id,h->playerOwner);
     const bool away=disabled(h,index);
@@ -651,6 +680,7 @@ bool StockSource::snapshot(StockOrder& e, int step) const
     e.phase = phase;
     e.step = step;
     e.day = day;
+    e.dailyLimit = s_rules.dailyLimit;
     e.town = city;
     e.owner = t ? int(t->playerOwner) : -1;
     e.hero = buyer;
@@ -702,7 +732,7 @@ bool StockSource::snapshot(StockOrder& e, int step) const
             continue;
         offer.owned = machineAmount(h,i);
         offer.level = machineLevel(h,i);
-        offer.skill = h->SSLevel[s_machineSkill[i]];
+        offer.skill = machineSkill(*h,i);
         if (offer.owned || h->can_equip_artifact(TArtifact(s_machineItem[i]),TArtifactSlot(eArtifactSlotWarMachine1+i)))
             offer.room = MostMachines-offer.owned;
         GetMonsterCost(TCreatureType(s_type[i]),offer.price);
@@ -755,7 +785,7 @@ static bool permitted(const StockOrder& e, const StockOrderResult& r)
         if (!offer.built)
             return false;
         if (improve) {
-            if (!offer.owned || offer.level+count>e.heroLevel)
+            if (!offer.owned || offer.level+count>r.ceiling || offer.level+count-1>MostMachines)
                 return false;
         } else {
             if (r.action!=OrderActionDeliver || count>offer.stock || count>offer.room)
@@ -766,7 +796,7 @@ static bool permitted(const StockOrder& e, const StockOrderResult& r)
         total += count;
     }
     if (improve && total) {
-        if (total>3-e.used || r.cost<0 || (e.human && (total!=1 || !r.text[0])))
+        if (total>e.dailyLimit-e.used || r.cost<0 || (e.human && (total!=1 || !r.text[0])))
             return false;
         price[GOLD] = r.cost;
     }
@@ -930,7 +960,9 @@ void firstMachines(int townId)
 
 void mondayMachines()
 {
-    if (!s_rules.numbers || gpGame->get_current_turn()%7!=1)
+    const int day = gpGame->get_current_turn();
+    if (!s_rules.numbers || !s_rules.interval || day<s_rules.firstDelivery ||
+        (day-s_rules.firstDelivery)%s_rules.interval)
         return;
     for (int i=0; i<gpGame->townPool.size(); ++i)
         townOrder(gpGame->townPool[i],NULL,OrderPhaseWeekly);
@@ -954,7 +986,7 @@ static void resident(const town& city, int id, int phase)
 
 void machineDay(int owner)
 {
-    if (!s_rules.levels || unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner))
+    if ((!s_rules.levels && !s_rules.numbers) || unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner))
         return;
     for (int i=0; i<gpGame->townPool.size(); ++i) {
         const town& city = gpGame->townPool[i];
@@ -967,7 +999,7 @@ void machineDay(int owner)
 
 void machineEvening(int owner)
 {
-    if (!s_rules.numbers || unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner))
+    if ((!s_rules.levels && !s_rules.numbers) || unsigned(owner)>=kNumPlayers || gpGame->IsHuman(owner))
         return;
     const playerData& player = gpGame->player[owner];
     for (int i=0; i<player.numTowns; ++i) {
@@ -985,15 +1017,20 @@ void machineEvening(int owner)
 // Called while the hero still stands on the hex it leaves. The points come before the step is paid.
 void cartStep(hero* h)
 {
-    if (s_rules.cartMovement && equipped(h,cart) &&
-        gpGame->get_cell(h->get_location())->GroundSet!=eTerrainWater)
-        h->currMobility += s_rules.cartMovement;
+    if (!h || !handles(onMachineRules) || !h->get_location().is_valid())
+        return;
+    const bool water=gpGame->get_cell(h->get_location())->GroundSet==eTerrainWater;
+    const int* gains=water ? s_rules.waterMovement : s_rules.landMovement;
+    for (int i=0; i<3; ++i)
+        if (gains[i] && equipped(h,i))
+            h->currMobility=min(INT_MAX-gains[i],h->currMobility)+gains[i];
 }
 
 void machineStart(combatManager& battle)
 {
     memset(s_deployed,0,sizeof(s_deployed));
-    s_apart = false;
+    s_bank = false;
+    s_site = NOTHING;
     for (int i=0; i<2; ++i) {
         hero* h = battle.Heroes[i];
         if (h && s_rules.numbers)
@@ -1002,40 +1039,39 @@ void machineStart(combatManager& battle)
     }
 }
 
-// A cart with levels does not go beyond the hero's own limit.
-static int cartLimit(const hero* h, int side)
-{
-    const int most = h->GetMaxMana();
-    return s_mana[side]<most ? s_mana[side] : most;
-}
-
-static void equip(Machine& m, army& a, int which)
+static void equip(Machine& m, army& a)
 {
     const MachineStackResult& r = m.stats;
     m.stack = &a;
     m.generation = stackGeneration(a);
     if (r.health)
         a.sMonInfo.hitPoints = a.origHitPoints = r.health;
-    if (r.full)
+    if (r.full && r.full>=a.numTroops)
         a.origNumTroops = r.full;
-    if (which==catapult) {
+    if (r.high && r.low<=r.high) {
         a.sMonInfo.damageLowBound = r.low;
         a.sMonInfo.damageHighBound = r.high;
-        if (r.shots)
-            a.sMonInfo.numShots = r.shots;
     }
+    if (r.shots)
+        a.sMonInfo.numShots = r.shots;
 }
 
-static MachineStack describe(const hero* h, int which, int count)
+static MachineStack describe(const hero* h, int which, int count, int side, int origin, bool bank)
 {
     MachineStack e = {which,h->Level,h->GetStoredPrimarySkill(ePriSkillAttack),
-        h->GetStoredPrimarySkill(ePriSkillDefense),h->SSLevel[s_machineSkill[which]],count,machineLevel(h,which),
-        handles(onBattleExperience) && factionPolicy().enhanced,disabled(h,which)};
+        h->GetStoredPrimarySkill(ePriSkillDefense),machineSkill(*h,which),count,machineLevel(h,which),
+        battleRanks(),disabled(h,which)};
+    e.enhanced = factionPolicy().enhanced;
+    e.side = side;
+    e.origin = origin;
+    e.bank = bank;
+    e.fortified = gpCombatManager->fortificationLevel!=eFortificationNone;
+    e.wild = side==COMBAT_DEFENDER && randomLeader();
     return e;
 }
 
 // How many machines of a kind a hero brings, with their values in s_deployed.
-static int prepareMachine(hero* h, int which, int base, int side)
+static int prepareMachine(hero* h, int which, int base, int side, bool field=false)
 {
     Machine& m = s_deployed[side][which];
     MachineStackResult& r = m.stats;
@@ -1046,19 +1082,15 @@ static int prepareMachine(hero* h, int which, int base, int side)
     const bool troop=which==catapult && base>0;
     if (!troop && disabled(h,which))
         return 0;
-    if (s_rules.levels || s_rules.field) {
-        MachineStack e=describe(h,which,r.count);
+    if (anyRules() || handles(onMachineStack)) {
+        MachineStack& e=m.profile;
+        e=describe(h,which,r.count,side,field ? MachineOriginField : MachineOriginEquipment,s_bank);
         if (troop)
             e.away=false;
-        if (!emit(e,r))
+        if (!emit(e,r) || troop)
             r.count = base;
-    }
-    if (s_rules.numbers) {
-        // settleMachines counts them when everybody stands on the field.
-        const bool wild = side==COMBAT_DEFENDER && randomLeader();
-        if (wild && which!=catapult)
-            r.count = 1;
-        m.start = wild ? 0 : machineAmount(h,which);
+        if (s_rules.numbers && !e.wild)
+            m.start=machineAmount(h,which);
     }
     return r.count;
 }
@@ -1066,13 +1098,13 @@ static int prepareMachine(hero* h, int which, int base, int side)
 int deployMachine(army& a, hero* h, int type, int base, int side, int index, int hex)
 {
     int which = machineIndex(type);
-    if (!h || which<0 || unsigned(side)>=2)
+    if (!h || which<0 || unsigned(side)>=2 || base<0)
         return 0;
     const int count = prepareMachine(h,which,base,side);
     if (count<=0)
         return 0;
     a.Init(TCreatureType(type),count,h,ECombatSide(side),index,hex,-1);
-    equip(s_deployed[side][which],a,which);
+    equip(s_deployed[side][which],a);
     a.LoadResources();
     return 1;
 }
@@ -1094,24 +1126,22 @@ static void rollCatapults(combatManager& battle)
                 break;
             }
         }
-        const int count=prepareMachine(h,catapult,a ? a->numTroops : 0,side);
+        const int count=prepareMachine(h,catapult,a ? a->numTroops : 0,side,true);
         if (!a && count>0)
             a=battle.AddArmy(ECombatSide(side),eCreatureCatapult,count,hexes[side],0,0);
-        if (a)
-            equip(s_deployed[side][catapult],*a,catapult);
+        if (a && s_deployed[side][catapult].stats.health)
+            equip(s_deployed[side][catapult],*a);
     }
 }
 
 int extraMachineLimit() { return s_rules.extraLimit; }
 
-// A Hierophant brings tents and an Ogre Leader ballistas (npc.cpp, PlaceNPC2).
-// They join the hero's own stack or stand on two rear hexes. "game bug fixes
-// extended" (0x76b889, 0x76b97b) refuses a new stack in a creature bank, and
-// new ballistas behind the walls of a town.
+// Merge with an existing stack before asking for a new rear position.
 int addMachines(combatManager& battle, hero* h, int side, int index, int type, int number, bool bank)
 {
     int which = machineIndex(type);
-    if (!h || which<0 || unsigned(side)>=2 || number<1 || disabled(h,which))
+    if (!h || which<0 || unsigned(side)>=2 || unsigned(index)>combatManager::MAX_COMBAT_ARMIES ||
+        number<1 || disabled(h,which))
         return 0;
     for (int i=0; i<index; ++i) {
         army& a = battle.Armies[side][i];
@@ -1123,8 +1153,7 @@ int addMachines(combatManager& battle, hero* h, int side, int index, int type, i
             return 0;
         }
     }
-    if (index >= combatManager::MAX_COMBAT_ARMIES || bank ||
-        (which==ballista && side==COMBAT_DEFENDER && battle.fortificationLevel>eFortificationNone))
+    if (index >= combatManager::MAX_COMBAT_ARMIES)
         return 0;
     static const int hexes[2][2] = {{153,169}, {51,67}};
     army& a = battle.Armies[side][index];
@@ -1132,19 +1161,20 @@ int addMachines(combatManager& battle, hero* h, int side, int index, int type, i
     memset(&m,0,sizeof(m));
     m.stats.count = number;
     m.stats.damagePercent = 100;
-    if (s_rules.levels || s_rules.field) {
-        emit(describe(h,which,number),m.stats);
-        m.stats.count = number;
+    if (handles(onMachineStack)) {
+        m.profile=describe(h,which,number,side,MachineOriginSupport,bank);
+        if (!emit(m.profile,m.stats) || m.stats.count!=number)
+            return 0;
     }
     a.Init(TCreatureType(type),number,h,ECombatSide(side),index,hexes[which==ballista][side],-1);
-    equip(m,a,which);
+    equip(m,a);
     a.LoadResources();
     return 1;
 }
 
 static const MachineStackResult* stats(const army* a)
 {
-    if (!anyRules() || !a || unsigned(a->group)>=2)
+    if (!a || unsigned(a->group)>=2)
         return NULL;
     int which = machineIndex(a->armyType);
     if (which<0)
@@ -1158,13 +1188,39 @@ static const MachineStackResult* stats(const army* a)
 
 bool fieldCatapult(const army* a)
 {
-    return a && a->armyType==eCreatureCatapult && stats(a)!=NULL;
+    return anyRules() && a && a->armyType==eCreatureCatapult && stats(a)!=NULL;
+}
+
+// Query a copy. Estimates cannot change the persistent profile or roll
+// the committed impact's dice. Shared troop upgrades keep the live count.
+static int machineValue(const army& a, const MachineStackResult& profile,
+                        int phase, int value, int base, bool simulated)
+{
+    if (!handles(onMachineStack))
+        return value;
+    const Machine& machine=s_deployed[a.group][machineIndex(a.armyType)];
+    MachineStack e=machine.profile;
+    if (machine.stack!=&a)
+        e.origin=MachineOriginTroop;
+    e.phase=phase;
+    e.amount=max(0,int(a.numTroops));
+    e.value=value;
+    e.base=base;
+    e.estimate=simulated;
+    e.shot=gpCombatManager && gpCombatManager->giNextAction==COMBAT_ACTION_ARMY_SHOOT_ATTACK;
+    MachineStackResult r=profile;
+    r.value=value;
+    if (!emit(e,r))
+        return value;
+    if (phase==MachineCalcArmor)
+        return r.value>=min(0,value) && r.value<=max(0,value) ? r.value : value;
+    return r.value>=0 ? r.value : value;
 }
 
 int machineArmor(const army* a, int defense)
 {
     const MachineStackResult* r = stats(a);
-    return r ? defense-int(double(defense)*r->penetration/100) : defense;
+    return r ? machineValue(*a,*r,MachineCalcArmor,defense,0,false) : defense;
 }
 
 bool longShot(const army* a)
@@ -1175,35 +1231,22 @@ bool longShot(const army* a)
 
 int machineDamage(const army* a, const army* target, int damage, int base, bool simulated)
 {
+    if (!handles(onMachineHit) && !handles(onMachineStack))
+        return damage;
     const MachineStackResult* r = stats(a);
     if (!r)
         return damage;
     const hero* h = a->get_controller();
-    if (!simulated && h && handles(onMachineHit) && gpCombatManager->fortificationLevel==eFortificationNone) {
-        MachineHit e = {machineIndex(a->armyType),a->numTroops,h->Level,target->numTroops};
-        MachineHitResult hit = {0};
-        if (emit(e,hit) && hit.slain && target->numTroops>1) {
-            // Let the hit resolve the extra casualty so shields, casualty
-            // accounting and reactions all see the same blow.
-            const int hp = target->sMonInfo.hitPoints;
-            if (hp>0)
-                damage = damage>INT_MAX-hp ? INT_MAX : damage+hp;
-            if (hit.note[0] && !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow) {
-                gpCombatManager->mainWindow->combat_message(hit.note,true,false);
-                gpCombatManager->SpellEffect(82,const_cast<army*>(target),100,false);
-            }
+    if (!simulated && h && target && target->numTroops>0 && a->numTroops>0 && damage>=0 && handles(onMachineHit)) {
+        MachineHit e = {machineIndex(a->armyType),a->numTroops,h->Level,target->numTroops,
+                        target->sMonInfo.hitPoints,gpCombatManager->fortificationLevel!=eFortificationNone,damage};
+        MachineHitResult hit = {damage};
+        if (emit(e,hit) && validCue(hit.cue)) {
+            damage = hit.damage;
+            showCue(*const_cast<army*>(target),hit.cue);
         }
     }
-    // A real shot counts only as the action of the turn.
-    if (r->damagePercent<=100 || (!simulated && gpCombatManager->giNextAction!=COMBAT_ACTION_ARMY_SHOOT_ATTACK))
-        return damage;
-    const double amount = damage+double(r->damagePercent-100)*base/100;
-    return amount<=damage ? damage : amount>=INT_MAX ? INT_MAX : int(amount);
-}
-
-static bool watched()
-{
-    return !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow;
+    return machineValue(*a,*r,MachineCalcDamage,damage,base,simulated);
 }
 
 void machineShot(army* a, army* target)
@@ -1212,24 +1255,22 @@ void machineShot(army* a, army* target)
     const hero* h = a ? a->get_controller() : NULL;
     if (which<0 || !h || !stats(a) || !handles(onMachineDone) || !target || target->numTroops<=0 || a->numTroops<=0)
         return;
-    MachineDone e = {which,h->SSLevel[s_machineSkill[which]],target->armyType,target->numTroops,target->sMonInfo.speed};
+    MachineDone e = {which,machineSkill(*h,which),target->armyType,target->numTroops,target->sMonInfo.speed};
     MachineDoneResult r = {e.speed};
-    if (!emit(e,r))
+    if (e.speed<0 || !emit(e,r) || r.speed>max(1000,e.speed) || !validCue(r.cue))
         return;
-    if (r.note[0] && watched()) {
-        gpCombatManager->mainWindow->combat_message(r.note,true,false);
-        launch_sample("muckmire");
-        gpCombatManager->SpellEffect(eSpellEffectMuckAndMire,target,100,false);
-    }
+    showCue(*target,r.cue);
     target->sMonInfo.speed = r.speed;
-    if (r.fireball && gpCombatManager->ValidSpellTargetArmy(eSpellSpontaneousCombustion,a->group,target,true,
-                                                  combatManager::eCasterCreature))
-        gpCombatManager->CastSpell(eSpellSpontaneousCombustion,target->gridIndex,
-                                   combatManager::eCasterCreature,-1,TSkillMastery(e.skill),3);
+    // Only direct or area damage spells have all their required inputs here.
+    const SpellID spell=SpellID(r.cast.spell);
+    if (r.cast.power && spell>=eSpellMagicBolt && spell<=eSpellMeteorShower &&
+        combatManager::ValidHex(target->gridIndex) &&
+        gpCombatManager->ValidSpellTargetArmy(spell,a->group,target,true,combatManager::eCasterCreature))
+        gpCombatManager->CastSpell(spell,target->gridIndex,combatManager::eCasterCreature,-1,
+                                   TSkillMastery(r.cast.rank),r.cast.power);
 }
 
-// The hero's stack gets the other machines, over those that a Commander has brought. A hero who leads wild
-// creatures has some for their hit points.
+// The initial stack may already include temporary reinforcements.
 static void countMachines(combatManager& battle)
 {
     for (int side=0; side<2; ++side) {
@@ -1247,12 +1288,20 @@ static void countMachines(combatManager& battle)
             if (!m.stack || (!wild && !m.start))
                 continue;
             army& a = const_cast<army&>(*m.stack);
-            MachineNumber e = {i,a.numTroops,m.start,s_apart,crowd>=INT_MAX ? INT_MAX : int(crowd)};
+            if (a.numTroops<=0 || !deployedMachine(a))
+                continue;
+            MachineNumber e = {i,a.numTroops,m.start,s_bank,crowd>=INT_MAX ? INT_MAX : int(crowd)};
+            e.phase = MachinePhaseDeploy;
+            e.site = s_site;
+            e.wild = wild;
             MachineNumberResult r = {a.numTroops};
-            if (emit(e,r)) {
-                a.origNumTroops += r.count-a.numTroops;
-                a.numTroops = r.count;
-            }
+            if (!emit(e,r) || !r.count)
+                continue;
+            const __int64 original=__int64(a.origNumTroops)+r.count-a.numTroops;
+            if (original<1 || original>INT_MAX)
+                continue;
+            a.origNumTroops = int(original);
+            a.numTroops = r.count;
         }
     }
 }
@@ -1266,7 +1315,7 @@ static bool setupMachine(army& a, const hero* h, int which, bool siege)
         return true;
     if (a.origPos<0 || (which==catapult && siege))
         return false;
-    MachineStack e = describe(h,which,a.numTroops);
+    MachineStack e = describe(h,which,a.numTroops,a.group,MachineOriginTroop,s_bank);
     e.away = false;
     MachineStackResult r = {0};
     r.count = a.numTroops;
@@ -1276,8 +1325,10 @@ static bool setupMachine(army& a, const hero* h, int which, bool siege)
     a.sMonInfo.hitPoints = a.origHitPoints = r.health;
     a.residualDamage = 0;
     // Keep ownership, losses and the option 73 count with the equipped stack.
-    if (which!=catapult && !m.stack)
+    if (which!=catapult && !m.stack) {
+        m.profile = e;
         m.stats = r;
+    }
     return true;
 }
 
@@ -1286,16 +1337,15 @@ static char s_notes[2][combatManager::MAX_COMBAT_ARMIES+1][1001];
 // Right after all machines are in place.
 void settleMachines(combatManager& battle, bool bank)
 {
-    if ((s_rules.levels || s_rules.field) && !bank && !skipMachines() &&
+    s_bank = bank;
+    s_site = battle.EventCell ? battle.EventCell->type : NOTHING;
+    if (s_site==HERO && battle.Heroes[0])
+        s_site = battle.Heroes[0]->get_obscured_type();
+    if ((s_rules.levels || s_rules.field) && !skipMachines() &&
         battle.fortificationLevel==eFortificationNone)
         rollCatapults(battle);
-    if (s_rules.numbers) {
-        int site = battle.EventCell ? battle.EventCell->type : NOTHING;
-        if (site==HERO && battle.Heroes[0])
-            site = battle.Heroes[0]->get_obscured_type();
-        s_apart = bank || site==PYRAMID;
+    if (s_rules.numbers)
         countMachines(battle);
-    }
     if (!s_rules.levels && !s_rules.field)
         return;
     const bool siege = battle.fortificationLevel!=eFortificationNone;
@@ -1312,7 +1362,7 @@ void settleMachines(combatManager& battle, bool bank)
             if (!visible)
                 continue;
             MachineNoteResult r;
-            if (machineNote(3,h,which,a.numTroops,cartLimit(h,side),which==catapult ? NULL : a.sMonInfo.special_ability,r)) {
+            if (machineNote(3,h,which,a.numTroops,s_mana[side],which==catapult ? NULL : a.sMonInfo.special_ability,r)) {
                 strcpy(s_notes[side][i],r.text);
                 a.sMonInfo.special_ability = s_notes[side][i];
             }
@@ -1346,79 +1396,93 @@ static void addNote(char* line, const char* note)
 // Added to the line that the mouse shows.
 void machineHover(const combatManager& battle, int hex, int command, char* text)
 {
-    if (!anyRules() || !battle.ValidHex(hex) || !battle.cell[hex].HasArmy())
+    if ((!handles(onMachineNote) && !handles(onTentNote)) || !battle.ValidHex(hex) || !battle.cell[hex].HasArmy())
         return;
     const army& a = battle.Armies[battle.cell[hex].armyGroup][battle.cell[hex].armyIndex];
     const hero* h = battle.Heroes[a.group];
     const int which = machineIndex(a.armyType);
     MachineNoteResult note;
-    if (s_rules.levels && h && which>=0 && stats(&a) && machineNote(0,h,which,a.numTroops,0,NULL,note))
+    if (h && which>=0 && stats(&a) && machineNote(0,h,which,a.numTroops,0,NULL,note))
         addNote(text,note.text);
     const BattleTreatment* care = command == SELECT_FIRST_AID ? heldTreatment() : NULL;
     if (care && handles(onTentNote)) {
         const int loss = tentLoss(&a);
         const int low = min(care->low, loss), high = min(care->high, loss);
         TentNote e = {low,high,revived(a,low),revived(a,high)};
-        TentNoteResult r;
-        r.text[0] = 0;
+        e.power=care->power;
+        TentNoteResult r={{0},-1};
         if (emit(e,r) && r.text[0])
             addNote(text,r.text);
     }
 }
 
+static void restoreMana(hero& h, army& a, int phase, int round)
+{
+    if (a.numTroops<=0 || a.Is(creatureDead))
+        return;
+    const MachineStackResult* profile=stats(&a);
+    if (!profile)
+        return;
+    const int which=machineIndex(a.armyType);
+    MachineNumber e={which,a.numTroops,s_deployed[a.group][which].start,s_bank};
+    e.phase=phase;
+    e.site=s_site;
+    e.round=round;
+    e.mana=h.mana;
+    e.initial=s_mana[a.group];
+    e.maximum=h.GetMaxMana();
+    e.rate=profile->mana;
+    MachineNumberResult r={0};
+    if (!emit(e,r) || !validCue(r.cue) || r.restore>SHRT_MAX-e.mana ||
+        (r.restore && r.restore>e.initial-e.mana))
+        return;
+    h.mana=short(e.mana+r.restore);
+    showCue(a,r.cue);
+}
+
 void machineRound(combatManager& battle)
 {
-    if (!anyRules() || roundNow()<1)
+    if (!handles(onMachineNumber))
         return;
+    const int round=roundNow();
     for (int i=0; i<2; ++i) {
         hero* h = battle.Heroes[i];
         if (!h)
             continue;
-        if (s_rules.levels) {
-            const int limit = cartLimit(h,i);
-            for (int j=0; j<battle.numArmies[i]; ++j) {
-                army& a = battle.Armies[i][j];
-                if (a.armyType!=eCreatureAmmoCart || a.numTroops<=0 || a.Is(creatureDead) ||
-                    !stats(&a) || h->mana>=limit)
-                    continue;
-                const int mana = h->mana+stats(&a)->mana;
-                h->mana = short(mana<limit ? mana : limit);
-                if (watched()) {
-                    launch_sample("MagChFil");
-                    battle.SpellEffect(eSpellEffectMagicChannel_Spew,&a,100,false);
-                }
+        // Resolve each live profile first. The inventory pass applies
+        // only to the actual deployed equipment, never to ordinary troops.
+        int j;
+        for (j=0; j<battle.numArmies[i]; ++j)
+            restoreMana(*h,battle.Armies[i][j],MachinePhaseRound,round);
+        if (s_rules.numbers)
+            for (j=0; j<3; ++j) {
+                const Machine& m=s_deployed[i][j];
+                if (m.stack && deployedMachine(*m.stack))
+                    restoreMana(*h,*const_cast<army*>(m.stack),MachinePhaseSupply,round);
             }
-        }
-        const Machine& m = s_deployed[i][cart];
-        if (s_rules.numbers && !s_apart && m.stack && deployedMachine(*m.stack) && m.stack->numTroops>0 &&
-            !m.stack->Is(creatureDead) && h->mana<s_mana[i])
-            h->mana = short(min(h->mana+m.stack->numTroops,s_mana[i]));
     }
 }
 
-// The winner and a hero who has surrendered keep the machines that are left, but not more than they had. One of
-// each kind comes along on a retreat.
+// A battle cannot return more permanent machines than the hero deployed.
 void collectMachines(combatManager& b, int winner)
 {
     for (int side=0; side<2; ++side)
         for (int i=0; i<3; ++i) {
             Machine& m = s_deployed[side][i];
             hero* h = b.Heroes[side];
-            if (!s_rules.numbers || s_apart || !h || !m.start || !m.stack)
+            if (!s_rules.numbers || !h || !m.start || !m.stack)
                 continue;
-            int left = deployedMachine(*m.stack) ? m.stack->numTroops : 0;
-            if (left>m.start)
-                left = m.start;
-            if (side!=winner && !b.SideSurrendered[side]) {
-                // LootDeadHero transfers surviving equipment after this
-                // settlement. Leave those copies on the defeated hero.
-                if (b.SideRetreated[side] && left>1)
-                    left = 1;
-                else if (!b.SideRetreated[side] &&
-                         (!captureMachines() || unsigned(winner)>=2 || !b.Heroes[winner]))
-                    left = 0;
-            }
-            setAmount(h,i,left>0 ? left : 0);
+            const int left = deployedMachine(*m.stack) ? max(0,int(m.stack->numTroops)) : 0;
+            MachineNumber e={i,left,m.start,s_bank};
+            e.phase=MachinePhaseSettle;
+            e.site=s_site;
+            e.won=side==winner;
+            e.surrendered=b.SideSurrendered[side]!=0;
+            e.retreated=b.SideRetreated[side]!=0;
+            e.captor=captureMachines() && unsigned(winner)<2 && b.Heroes[winner]!=NULL;
+            MachineNumberResult r={0};
+            if (emit(e,r) && r.keep && r.count<=left && r.count<=m.start)
+                setAmount(h,i,r.count);
         }
     memset(s_deployed,0,sizeof(s_deployed));
     clearTreatment();
@@ -1446,8 +1510,9 @@ void snapshotAid(const combatManager& battle, const army& stack, BattleAid& e, B
     if (h) {
         const THeroSpecificAbility& a = akHeroSpecificAbilities[h->id];
         e.level = h->Level;
-        e.skill = h->SSLevel[eSecSkillFirstAid];
-        e.specialist = a.m_type==eHeroAbilitySecondarySkill && a.m_skill==eSecSkillFirstAid;
+        const int skill = s_rules.skills[tent]>=0 ? s_rules.skills[tent] : eSecSkillFirstAid;
+        e.skill = h->SSLevel[skill];
+        e.specialist = a.m_type==eHeroAbilitySecondarySkill && a.m_skill==skill;
         // The hero sheet already applies the cap and interprets negative
         // Defense, including GEM's reserved bytes 250 through 255.
         e.defense = h->GetPrimarySkill(ePriSkillDefense);
@@ -1471,25 +1536,28 @@ int tentLoss(const army* target)
     return total>=INT_MAX ? INT_MAX : int(total);
 }
 
-// The stack that has lost the most hit points, the first one of equals.
 int tentTarget(const combatManager& battle, int side)
 {
-    int best = NO_COMBAT_STACK;
-    double most = 0;
     const BattleTreatment* care = heldTreatment();
-    if (!care)
-        return best;
+    if (!care || unsigned(side)>=2 || side!=BattleStorage::turns().healer.controller || !handles(onTentNote))
+        return NO_COMBAT_STACK;
+    TentNote e={care->low,care->high,0,0,true,care->power};
     for (int i=0; i<battle.numArmies[side]; ++i) {
         const army& a = battle.Armies[side][i];
-        if (a.armyType<0 || a.Is(creatureDead) || a.numTroops<1 || (a.Is(creatureSiegeWeapon) && !care->machines))
+        if (unsigned(a.armyType)>=kNumCreatureAndSiegeWeaponTypes || a.Is(creatureDead) ||
+            a.numTroops<1 || (a.Is(creatureSiegeWeapon) && !care->machines))
             continue;
-        const int loss = tentLoss(&a);
-        if (loss>most) {
-            most = loss;
-            best = i;
-        }
+        Patient& patient=e.patients[i];
+        patient.unit=a.armyType;
+        patient.loss=max(0,tentLoss(&a));
+        patient.health=a.sMonInfo.hitPoints;
+        patient.count=a.numTroops;
+        patient.initial=max(0,int(a.origNumTroops));
+        patient.siege=a.Is(creatureSiegeWeapon);
     }
-    return best;
+    TentNoteResult r={{0},NO_COMBAT_STACK};
+    return emit(e,r) && unsigned(r.target)<unsigned(battle.numArmies[side]) &&
+        e.patients[r.target].loss>0 ? r.target : NO_COMBAT_STACK;
 }
 
 // Consume one scripted treatment against the original wound. Health

@@ -16,7 +16,7 @@ local function draw(chance: number): number
 end
 
 local function find(e: E.ScoutLand, r: E.ScoutLandResult)
-    if not e.open or e.rank <= 0 then return end
+    if e.water or not e.open or e.rank <= 0 then return end
     local n = draw(G.measure("chance", 0, {rank = math.min(e.rank, 3)}))
     if n == 0 or n > 12 or (not e.human and n > 10) then return end
     local text = T.trail_finds
@@ -75,16 +75,23 @@ end
 
 local function stray(e: E.Stray, r: E.StrayResult)
     local tier = if e.week < 2 then 2 elseif e.week < 3 then 5 else 6
-    local dragon = e.fight[C.creature.bloodDragon]
+    local units = e.units
+    local dragon = units.fight[C.creature.bloodDragon]
     local ceiling = if dragon > 0 then dragon else 12000
     local candidates: {number} = {}
-    for id = 0, #e.fight - 1 do
+    for id = 0, #units.fight - 1 do
         if excluded(id) then continue end
-        if e.high[id] > 0 and e.tier[id] >= 0 and e.tier[id] <= tier and e.fight[id] > 0 and e.fight[id] < ceiling then
+        if units.high[id] > 0 and units.tier[id] >= 0 and units.tier[id] <= tier
+            and units.fight[id] > 0 and units.fight[id] < ceiling then
             table.insert(candidates, id)
         end
     end
-    if #candidates > 0 then r.unit = candidates[1 + G.roll(0, #candidates - 1)] end
+    if #candidates == 0 then return end
+    local unit = candidates[1 + G.roll(0, #candidates - 1)]
+    if not units.available[unit] then return end
+    r.unit = unit
+    r.count = if e.find == "recruits" then units.growth[unit]
+        elseif e.find == "patrol" then units.low[unit] else units.high[unit]
 end
 
 local function meeting(e: E.ScoutBand, r: E.ScoutBandResult)

@@ -19,8 +19,8 @@ int fightBand(hero* h,int unit,int count);
 // fell in a battle.
 bool scoutStep(hero* h, const type_point& p);
 bool scoutLand(hero* h);
-// Any creature that wanders the map and is weaker than a Blood Dragon.
-bool mayStray(int unit);
+struct WanderingPool;
+void describeStrays(WanderingPool& units);
 class FieldSkills {
     MemoryActor m_map;
     hero* owners[2];

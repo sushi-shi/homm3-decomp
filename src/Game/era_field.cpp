@@ -46,38 +46,66 @@
 
 namespace Era {
 
-// The three artifacts of resistance together. The script adds this to each stack in
-// battle, so the hero window does not show it. An Orb of Vulnerability on either side
-// takes it away. Apply this reduction before the Unicorn's aura.
-float resistanceSet(const hero* target,const hero* caster,float chance)
+static void wornItems(const hero& h, int* worn)
 {
-    const SkillRulesResult& rules=rates(0);
-    if (!rules.setBonus || chance<=0.0f || !target ||
-        target->IsWieldingArtifact(TArtifact(rules.suppressor)) ||
-        (caster && caster->IsWieldingArtifact(TArtifact(rules.suppressor))))
-        return chance;
-    for (int i=0; i<3; ++i)
-        if (!target->IsWieldingArtifact(TArtifact(rules.setPieces[i])))
-            return chance;
-    return max(0.0f,chance-rules.setBonus/100.0f);
+    for (int i=0; i<kNumArtifactSlots; ++i) {
+        const int id=h.get_artifact(TArtifactSlot(i)).type;
+        if (unsigned(id)<kNumArtifactTypes)
+            worn[id]=1;
+    }
 }
 
-// Every stack that joins a battle at sea, machines and summoned creatures too.
+static void fieldMastery(const hero& h, FieldMastery& leader)
+{
+    leader.level=h.Level;
+    for (int i=0; i<kNumSecSkills; ++i)
+        leader.skills[i]=h.SSLevel[i];
+    wornItems(h,leader.worn);
+}
+
+static void fieldSkills(const hero& h, SkillRules& e)
+{
+    for (int i=0; i<kNumSecSkills; ++i)
+        e.skills[i]=skillRank(&h,i);
+    e.sailing=(h.flags&hero::HERO_FLAG_IN_BOAT)!=0;
+    wornItems(h,e.worn);
+}
+
+// Keep the incoming floating point chance until all equipment effects
+// have been applied. Nearby creature auras are evaluated afterwards.
+float resistanceSet(const hero* target,const hero* caster,float chance)
+{
+    if (!handles(onSkillRules) || chance<=0.0f || !target)
+        return chance;
+    SkillRules e={0,SkillContextResistance};
+    e.unit=-1;
+    fieldSkills(*target,e);
+    if (caster)
+        wornItems(*caster,e.opposing);
+    SkillRulesResult r={0};
+    return emit(e,r) ? max(0.0f,chance-r.resistance/100.0f) : chance;
+}
+
+// Includes machines, reinforcements and summoned creatures.
 void sail(army& stack)
 {
     const hero* who=unsigned(stack.group)<2 ? gpCombatManager->Heroes[stack.group] : NULL;
-    if (!who || !(who->flags&hero::HERO_FLAG_IN_BOAT))
+    if (!who || !handles(onSkillRules) || unsigned(stack.armyType)>=kNumCreatureAndSiegeWeaponTypes)
         return;
-    const SkillRulesResult& rules=rates(skillRank(who,eSecSkillNavigation));
-    stack.sMonInfo.attackSkill+=rules.seaAttack;
-    stack.sMonInfo.defenseSkill+=rules.seaDefense;
+    SkillRules e={0,SkillContextArrival};
+    e.unit=stack.armyType;
+    fieldSkills(*who,e);
+    SkillRulesResult r={0};
+    if (emit(e,r)) {
+        stack.sMonInfo.attackSkill=min(INT_MAX-r.stackAttack,stack.sMonInfo.attackSkill)+r.stackAttack;
+        stack.sMonInfo.defenseSkill=min(INT_MAX-r.stackDefense,stack.sMonInfo.defenseSkill)+r.stackDefense;
+    }
 }
 
 // The stack that keeps its turn after the spell of its hero was countered.
 static army* s_resumed;
 
-// WoG 202. A hero's spell is helpful by its kind, a creature's by the side of the
-// target. The caster pays in both cases.
+// Only a legal order may be countered. The original caster pays once.
 void counterSpell(combatManager& b)
 {
     if (b.InPlacementPhase || !handles(onCounterSpell))
@@ -88,7 +116,7 @@ void counterSpell(combatManager& b)
     const int side=b.currControl, other=1-side, hex=b.giNextActionGridIndex;
     if (unsigned(side)>1 || unsigned(b.currArmyGroup)>1 ||
         unsigned(b.currArmyIndex)>=unsigned(b.numArmies[b.currArmyGroup]) ||
-        !b.Heroes[other] || !b.Heroes[other]->SSLevel[eSecSkillEagleEye])
+        !b.Heroes[other])
         return;
     army* caster=b.get_current_army();
     hero* owner=b.Heroes[side];
@@ -96,12 +124,12 @@ void counterSpell(combatManager& b)
     army* target=b.ValidHex(hex) ? b.cell[hex].get_army() : NULL;
     int cost=0;
     if (magic) {
-        if (!owner || unsigned(spell)>=kNumSpells || akSpellTraits[spell].m_karma!=1 ||
+        if (!owner || unsigned(spell)>=kNumSpells ||
             (b.bSpellsCast[side] && !b.DebugNoSpellLimit) || !b.can_cast_spells(b.currControl,true) ||
             !spellVisible(*owner,spell,false))
             return;
         cost=owner->GetManaCost(spell,b.ArmyGroups[other],b.m_magicTerrain);
-        if (cost>owner->mana)
+        if (cost<0 || cost>owner->mana)
             return;
         const TSkillMastery school=owner->get_spell_level(spell,b.m_magicTerrain);
         if (SpellTargetsASingleArmy(spell,school)) {
@@ -121,21 +149,18 @@ void counterSpell(combatManager& b)
         // The last body of the hex, for creatures that raise the dead.
         if (!target && b.ValidHex(hex) && b.cell[hex].iBodiesInHex>0)
             target=b.cell[hex].get_dead_army(b.cell[hex].iBodiesInHex-1);
-        if (!target || target->group!=side || caster->sMonInfo.m_numSpells<=0 || !caster->can_cast_spell(hex))
+        if (!target || caster->sMonInfo.m_numSpells<=0 || !caster->can_cast_spell(hex))
             return;
     }
-    CounterSpell e={{0}};
-    for (int i=0; i<2; ++i) {
-        const hero* h=b.Heroes[i];
-        if (!h)
-            continue;
-        e.ranks[i]=h->SSLevel[eSecSkillEagleEye];
-        e.bird[i]=h->IsWieldingArtifact(eArtifactBirdOfPerception);
-        e.watchman[i]=h->IsWieldingArtifact(eArtifactStoicWatchman);
-        e.emblem[i]=h->IsWieldingArtifact(eArtifactEmblemOfCognizance);
-    }
-    e.caster=side;
-    strncpy(e.hero,b.Heroes[other]->name,sizeof(e.hero)-1);
+    CounterSpell e={side};
+    const hero& defender=*b.Heroes[other];
+    fieldMastery(defender,e.leader);
+    e.heroSpell=magic;
+    e.spell=spell;
+    e.target=target ? target->group : -1;
+    e.karma=magic ? akSpellTraits[spell].m_karma : 0;
+    e.cost=cost;
+    strncpy(e.hero,defender.name,sizeof(e.hero)-1);
     strncpy(e.victim,magic ? owner->name : caster->GetName(),sizeof(e.victim)-1);
     CounterSpellResult r={0};
     if (!emit(e,r) || !r.cancel)
@@ -148,9 +173,8 @@ void counterSpell(combatManager& b)
     if (magic) {
         owner->UseSpell(cost);
         b.bSpellsCast[side]=1;
-        // The original ends the turn and gives the next one to the same stack.
         b.giNextAction=COMBAT_ACTION_SKIP_TURN;
-        s_resumed=caster;
+        s_resumed=r.resume ? caster : NULL;
         if (visible) {
             b.mainWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
                                           widget::WIDGET_DIMMED|widget::WIDGET_UPDATE);
@@ -162,14 +186,8 @@ void counterSpell(combatManager& b)
         if (visible)
             b.SpellEffect(eSpellEffectMagicChannel_Spew,caster,combatManager::DEFAULT_FRAME_DELAY,false);
     }
-    if (visible) {
-        char message[300];
-        if (magic)
-            sprintf(message,"%s  %d spell points spent.",r.log,cost);
-        else
-            sprintf(message,"%s  One creature cast spent.",r.log);
-        b.mainWindow->combat_message(message,true,false);
-    }
+    if (visible && r.log[0])
+        b.mainWindow->combat_message(r.log,true,false);
 }
 
 army* resumeTurn(army* next)
@@ -196,22 +214,26 @@ FieldSkills::~FieldSkills()
     finish();
 }
 
-// Mysticism of one side takes mana from the other until the battle is over.
+// The withheld mana belongs to the opposing side until the battle ends.
 void FieldSkills::seal(int side,bool human)
 {
     hero* who=owners[side];
     hero* rival=owners[1-side];
     if (!handles(onSkillClash) || !who || !rival || !m_map.sameMap() || rival->mana<=0)
         return;
-    SkillClash e={who->SSLevel[eSecSkillMysticism],rival->mana};
+    SkillClash e={{0}};
+    fieldMastery(*who,e.leader);
+    e.mana=rival->mana;
     strncpy(e.hero,who->name,sizeof(e.hero)-1);
     strncpy(e.rival,rival->name,sizeof(e.rival)-1);
     SkillClashResult r={0};
+    r.skill=-1;
     if (!emit(e,r) || r.sealed<=0 || r.sealed>rival->mana)
         return;
     if (human && r.notice[0]) {
         std::vector<type_dialog_resource> pictures;
-        addPicture(pictures,RES_SECONDARY_SKILL,eSecSkillMysticism*3+2+e.mysticism);
+        if (r.skill>=0 && e.leader.skills[r.skill])
+            addPicture(pictures,RES_SECONDARY_SKILL,skillOffer(r.skill,e.leader.skills[r.skill]));
         askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
     }
     if (!m_map.sameMap() || rival->mana!=e.mana)
@@ -222,25 +244,15 @@ void FieldSkills::seal(int side,bool human)
 
 void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense,bool human)
 {
-    // The stronger Tactics takes the switch off both heroes for good (75 wog 613).
-    if (replaceTactics()) {
-        if (left)
-            left->formation&=~hero::PlacementFormation;
-        if (right)
-            right->formation&=~hero::PlacementFormation;
-    }
-    if (advancedClasses()) {
-        // 35027: without deployment every battle takes the Tactics switch off the
-        // hero for good. WoG reads this switch for either side.
-        if (!deployTactics()) {
-            if (left && left->SSLevel[eSecSkillBattleTactics])
-                left->formation&=~hero::PlacementFormation;
-            if (right && right->SSLevel[eSecSkillBattleTactics])
-                right->formation&=~hero::PlacementFormation;
-        }
+    const bool clear=replaceTactics();
+    if (left && (clear || rates(left->SSLevel[eSecSkillBattleTactics]).clearPlacement))
+        left->formation&=~hero::PlacementFormation;
+    if (right && (clear || rates(right->SSLevel[eSecSkillBattleTactics]).clearPlacement))
+        right->formation&=~hero::PlacementFormation;
+    if (advancedClasses())
         clearCare();
+    if (advancedClasses() || handles(onBattleReward))
         battleOwners(left,right);
-    }
     if (!handles(onFieldRescue) && !handles(onSkillClash) && !handles(onBattleReward))
         return;
     owners[0]=left;
@@ -263,11 +275,11 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
 
 void FieldSkills::aid(hero* who,int side)
 {
-    if (!handles(onFieldRescue) || !who || who->playerOwner<0 || !groups[side] ||
-        !who->IsWieldingArtifact(eArtifactFirstAidTent))
+    if (!handles(onFieldRescue) || !who || unsigned(who->playerOwner)>=kNumPlayers || !groups[side])
         return;
     armyGroup& group=*groups[side];
-    FieldRescue e={who->SSLevel[eSecSkillFirstAid],who->Level,who->IsWieldingArtifact(eArtifactAmmoCart)};
+    FieldRescue e={{0}};
+    fieldMastery(*who,e.leader);
     strncpy(e.hero,who->name,sizeof(e.hero)-1);
     for (int i=0; i<7; ++i) {
         int type=group.armies[i];
@@ -282,7 +294,7 @@ void FieldSkills::aid(hero* who,int side)
         return;
     group.numTroops[r.slot]+=r.count;
     syncRanks(group);
-    if (gpGame->IsLocalHuman(who->playerOwner) && who->playerOwner==gpGame->GetLocalPlayerGamePos()) {
+    if (r.notice[0] && gpGame->IsLocalHuman(who->playerOwner) && who->playerOwner==gpGame->GetLocalPlayerGamePos()) {
         std::vector<type_dialog_resource> pictures;
         addPicture(pictures,RES_MONSTER,group.armies[r.slot]);
         askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
@@ -322,9 +334,10 @@ void battleSkills(combatManager& b)
         return;
     for (int side=0; side<2; ++side) {
         hero* h=b.Heroes[side];
-        if (!h || !h->SSLevel[eSecSkillLuck] || !b.ArmyGroups[side])
+        if (!h || !b.ArmyGroups[side])
             continue;
-        LuckyRanks e={h->SSLevel[eSecSkillLuck]};
+        LuckyRanks e={{0}};
+        fieldMastery(*h,e.leader);
         // Deployment can compact the map slots, kill an initial stack
         // or add a temporary copy. Draw only from surviving originals.
         army* eligible[7] = {0};
@@ -343,25 +356,34 @@ void battleSkills(combatManager& b)
         if (!emit(e,r))
             continue;
         for (i=0; i<7; ++i) {
-            if (!eligible[i] || !r.fortune[i])
+            if (!eligible[i])
                 continue;
             army& a=*eligible[i];
-            a.sMonInfo.attackSkill=min(INT_MAX-2,a.sMonInfo.attackSkill)+2;
-            a.sMonInfo.defenseSkill=min(INT_MAX-2,a.sMonInfo.defenseSkill)+2;
-            if (b.SpellCastWorkChance(eSpellFortune,side,&a,false,true,combatManager::eCasterCreature)>0.0f)
-                a.SetSpellInfluence(eSpellFortune,100,eMasteryNone,h);
+            const OpeningBonus& bonus=r.bonus[i];
+            a.sMonInfo.attackSkill=min(INT_MAX-bonus.attack,a.sMonInfo.attackSkill)+bonus.attack;
+            a.sMonInfo.defenseSkill=min(INT_MAX-bonus.defense,a.sMonInfo.defenseSkill)+bonus.defense;
+            const BattleSpell& effect=bonus.spell;
+            const SpellID id=SpellID(effect.spell);
+            if (effect.power && effect.power<=255 && id>=eSpellShield && id<=eSpellCounterstroke &&
+                akSpellTraits[id].m_karma>0 && (akSpellTraits[id].m_flags&SPELL_FLAG_DURATION) &&
+                b.SpellCastWorkChance(id,side,&a,false,true,combatManager::eCasterCreature)>0.0f)
+                a.SetSpellInfluence(id,effect.power,TSkillMastery(effect.rank),h);
         }
     }
 }
 
-// Original pick_a_monster: any creature of the map that is weaker than a Blood
-// Dragon, except commanders, emissaries and war machines.
-bool mayStray(int i)
+// Recruitment rolls use current map values, including species improvements.
+void describeStrays(WanderingPool& units)
 {
-    const TCreatureTypeTraits& t=akCreatureTypeTraits[i];
-    return unitAvailable(i) && i!=122 && i!=124 && i!=126 && i!=128 && (i<160 || i>163) && (i<174 || i>191) &&
-        t.level>=0 && t.level<=6 && t.wanderingHigh>0 && t.baseFightValue>0 &&
-        t.baseFightValue<akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue;
+    for (int i=0; i<kNumCreatureAndSiegeWeaponTypes && i<197; ++i) {
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[i];
+        units.available[i]=unitAvailable(i);
+        units.tier[i]=t.level;
+        units.growth[i]=max(0,int(t.growthRate));
+        units.low[i]=max(0,int(t.wanderingLow));
+        units.high[i]=max(0,int(t.wanderingHigh));
+        units.fight[i]=max(0,int(t.baseFightValue));
+    }
 }
 
 static void scoutReport(const ScoutStep& e, const ScoutStepResult& r, int style)
@@ -373,7 +395,7 @@ static void scoutReport(const ScoutStep& e, const ScoutStepResult& r, int style)
 
 // The order of "event" and "part" in the event ScoutStep.
 enum EStep { StepNone, StepRecruit, StepPatrol, StepTreasure, StepStudy };
-enum EPart { PartStep, PartRecruit, PartPatrol, PartPrize };
+enum EPart { PartStep, PartRecruit, PartPatrol, PartPrize, PartStudy };
 
 // A band joins or fights. The second call gives the words for it.
 // Returns true when the hero is gone.
@@ -382,27 +404,21 @@ static bool scoutBand(hero* h, ScoutStep& e, ScoutStepResult& r, const type_poin
     int unit=r.unit;
     if (!unitAvailable(unit) || (!e.human && (r.event!=StepRecruit || gpGame->IsHuman(h->playerOwner))))
         return false;
-    const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
-    const int event=r.event, owner=h->playerOwner, day=gpGame->get_current_turn();
+    const int event=r.event, owner=h->playerOwner;
     int n=r.amount;
     if (event==StepRecruit) {
-        if (t.growthRate>INT_MAX-n)
-            return false;
-        n+=t.growthRate;
-        if ((day<30 && unit>=132 && unit<=135) || (day<20 && t.level==6))
-            unit=137;
-        else if (day<8 && t.level==5)
-            unit=138;
-        if (!e.human) {
-            if (n<=0 || !unitAvailable(unit))
+        for (int i=0; i<7; ++i)
+            if (h->heroArmy.armies[i]==unit && h->heroArmy.numTroops[i]>INT_MAX-n)
                 return false;
-            for (int i=0; i<7; ++i)
-                if (h->heroArmy.armies[i]==unit && h->heroArmy.numTroops[i]>INT_MAX-n)
-                    return false;
+        if (!e.human) {
+            if (n<=0)
+                return false;
             joinArmy(h,unit,n,false);
             return false;
         }
     } else {
+        if (n<=0)
+            return false;
         r.picture=RES_MONSTER;
         r.item=unit;
     }
@@ -431,9 +447,9 @@ static bool scoutBand(hero* h, ScoutStep& e, ScoutStepResult& r, const type_poin
         eCreatureNone,0,0,eCreatureNone,0,0);
     if (won==COMBAT_WINNER_LEFT && h->playerOwner==giCurPlayer) {
         e.part=PartPrize;
-        if (emit(e,r) && r.prize) {
-            NormalDialog(r.victory,NORMAL_DIALOG_DEFAULT,-1,-1,RES_PRIMARY_SKILL_ATTACK+r.prize-1,1,-1,0,-1,0,-1,0);
-            h->AdjustPrimarySkill(r.prize-1,1);
+        if (emit(e,r) && r.prize && r.points && primaryRoom(h,r.prize-1)>=r.points) {
+            NormalDialog(r.victory,NORMAL_DIALOG_DEFAULT,-1,-1,RES_PRIMARY_SKILL_ATTACK+r.prize-1,r.points,-1,0,-1,0,-1,0);
+            h->AdjustPrimarySkill(r.prize-1,r.points);
         }
         // 3863, 3752 and 3807 have no other visible change between them.
         refreshMapLocators();
@@ -441,7 +457,7 @@ static bool scoutBand(hero* h, ScoutStep& e, ScoutStepResult& r, const type_poin
     return h->playerOwner!=owner;
 }
 
-static void scoutFind(hero* h, const ScoutStep& e, ScoutStepResult& r)
+static void scoutFind(hero* h, ScoutStep& e, ScoutStepResult& r)
 {
     if (r.event==StepTreasure) {
         // A draw consumes a place in the map's artifact pool.
@@ -455,33 +471,33 @@ static void scoutFind(hero* h, const ScoutStep& e, ScoutStepResult& r)
         return;
     }
     if (r.event==StepStudy) {
-        int pool[kNumSpells],n=0;
+        e.part=PartStudy;
+        e.wisdom=h->SSLevel[eSecSkillWisdom];
         for (int i=0; i<kNumSpells; ++i)
-            if (akSpellTraits[i].m_level>=1 && akSpellTraits[i].m_level<=r.maximum &&
+            if (akSpellTraits[i].m_level>=1 && akSpellTraits[i].m_level<=5 &&
                 !gpGame->m_spellDisabledInfo[i] && !h->is_in_spellbook(SpellID(i)))
-                pool[n++]=i;
-        if (!n)
+                e.spells[i]=akSpellTraits[i].m_level;
+        r.spell=-1;
+        if (!emit(e,r) || unsigned(r.spell)>=kNumSpells || !e.spells[r.spell] ||
+            !e.worn[eArtifactSpellbook])
             return;
-        int spell=pool[SRandom(1,n)-1];
-        // The draw is lost on a spell beyond the hero's Wisdom.
-        if (akSpellTraits[spell].m_level>min(3,int(h->SSLevel[eSecSkillWisdom]))+2)
-            return;
-        r.item=spell;
+        r.item=r.spell;
         scoutReport(e,r,NORMAL_DIALOG_DEFAULT);
-        h->AddSpell(spell);
+        h->AddSpell(r.spell);
         return;
     }
+    if (!r.reward || !advancedClasses() || r.quantity>1000-e.discoveries[r.reward-1])
+        return;
     scoutReport(e,r,NORMAL_DIALOG_DEFAULT);
-    int field=Discoveries+r.reward-1;
-    setCareerValue(h->id,field,min(1000,max(0,careerValue(h->id,field))+r.quantity));
+    setCareerValue(h->id,Discoveries+r.reward-1,e.discoveries[r.reward-1]+r.quantity);
 }
 
-// Advanced Classes replaces the finds of WoG 212 with its own.
-static bool careerScout(hero* h, const type_point& p, NewmapCell* tile)
+static bool scoutAhead(hero* h, const type_point& p, NewmapCell* tile)
 {
     ScoutStep e={PartStep,gpGame->IsLocalHuman(h->playerOwner),h->Level};
     int i;
     e.hero=h->id;
+    e.day=gpGame->get_current_turn();
     e.profession=h->hero_class;
     e.rank=skillRank(h,eSecSkillScouting);
     e.attack=h->GetPrimarySkill(0);
@@ -493,22 +509,24 @@ static bool careerScout(hero* h, const type_point& p, NewmapCell* tile)
     strncpy(e.name,h->name,sizeof(e.name)-1);
     for (i=0; i<kNumArtifactSlots; ++i) {
         int id=h->get_artifact(TArtifactSlot(i)).type;
+        e.gear[i]=unsigned(id)<kNumArtifactTypes ? id : -1;
         if (unsigned(id)>=kNumArtifactTypes)
             continue;
         e.worn[id]=1;
-        e.lenses+=id==eArtifactSpeculum || id==eArtifactSpyglass;
     }
-    e.pendant=e.worn[eArtifactPendantOfSecondSight];
     e.open=!tile->is_trigger && !tile->IsBlocked;
     for (i=0; i<7; ++i)
         e.troops[i]=h->heroArmy.numTroops[i]>0 && unitAvailable(h->heroArmy.armies[i]) ? h->heroArmy.armies[i] : -1;
-    for (i=0; i<197; ++i)
-        e.strays[i]=mayStray(i);
+    if (advancedClasses())
+        for (i=0; i<6; ++i)
+            e.discoveries[i]=min(1000,max(0,careerValue(e.hero,Discoveries+i)));
+    describeStrays(e.strays);
     ScoutStepResult r={0};
-    r.unit=r.resource=r.picture=-1;
+    r.unit=r.resource=r.picture=r.spell=-1;
     if (!emit(e,r))
         return false;
-    setCareerValue(h->id,ScoutLimit,r.limit);
+    if (advancedClasses())
+        setCareerValue(h->id,ScoutLimit,r.limit);
     if (r.sight)
         gpGame->SetVisibility(p.x,p.y,p.z,h->playerOwner,r.sight,false);
     if (r.event==StepRecruit || r.event==StepPatrol)
@@ -521,19 +539,20 @@ static bool careerScout(hero* h, const type_point& p, NewmapCell* tile)
     h->mana=short(min(int(SHRT_MAX),int(h->mana)+r.mana));
     if (r.gold) {
         h->GiveResource(GOLD,r.gold);
-        countCareer(h->id,ScoutingGold,r.gold);
+        if (advancedClasses())
+            countCareer(h->id,ScoutingGold,r.gold);
     }
-    if (r.resource==7)
-        store(Mithril,h->playerOwner,read(Mithril,h->playerOwner)+r.quantity);
-    else if (r.resource>=0)
+    if (r.resource==NUM_RESOURCES) {
+        const int held=read(Mithril,h->playerOwner);
+        if (e.mithril && held<=INT_MAX-r.quantity)
+            store(Mithril,h->playerOwner,held+r.quantity);
+    } else if (r.resource>=0)
         h->GiveResource(EGameResource(r.resource),r.quantity);
-    if (r.morale && h->moraleBonus<SCHAR_MAX)
-        ++h->moraleBonus;
-    if (r.luck && h->luckBonus<SCHAR_MAX)
-        ++h->luckBonus;
+    h->moraleBonus=min(int(SCHAR_MAX),int(h->moraleBonus)+r.morale);
+    h->luckBonus=min(int(SCHAR_MAX),int(h->luckBonus)+r.luck);
     if (r.radius)
         gpGame->SetVisibility(h->mapX,h->mapY,h->mapZ,h->playerOwner,r.radius,false);
-    h->currMobility+=r.movement;
+    h->currMobility=min(INT_MAX-r.movement,h->currMobility)+r.movement;
     if (r.experience && h->experience<=INT_MAX-r.experience)
         h->GiveExperience(r.experience,1,false);
     // 3807. GiveResource already redraws the bar. Update the gauges and
@@ -543,14 +562,13 @@ static bool careerScout(hero* h, const type_point& p, NewmapCell* tile)
     return false;
 }
 
-// The finds of Advanced Classes. The ground and the objects of the square ahead
-// count, while the hero stands and fights on the one behind.
+// The hero stands and fights on the square behind the one being scouted.
 bool scoutStep(hero* h, const type_point& p)
 {
-    if (!handles(onScoutStep) || !advancedClasses() || !h || h->playerOwner<0 ||
+    if (!handles(onScoutStep) || !h || unsigned(h->playerOwner)>=kNumPlayers ||
         h->playerOwner!=giCurPlayer || unsigned(h->id)>=kNumHeroes)
         return false;
-    return p.is_valid() && careerScout(h,p,gpGame->get_cell(p));
+    return p.is_valid() && scoutAhead(h,p,gpGame->get_cell(p));
 }
 
 // A battle against a band that is not on the map. Returns the winner.
@@ -564,19 +582,6 @@ int fightBand(hero* h,int unit,int count)
 // The order of "find" in the events ScoutLand and ScoutBand.
 enum EFind { FindNone, FindMana, FindResource, FindRecruits, FindMorale, FindLuck, FindExperience,
              FindMovement, FindSight, FindPatrol, FindCamp };
-
-static int stray()
-{
-    Stray e={(gpGame->get_current_turn()-1)/7+1};
-    for (int i=0; i<kNumCreatureAndSiegeWeaponTypes && i<197; ++i) {
-        const TCreatureTypeTraits& t=akCreatureTypeTraits[i];
-        e.tier[i]=t.level;
-        e.high[i]=max(0,int(t.wanderingHigh));
-        e.fight[i]=max(0,int(t.baseFightValue));
-    }
-    StrayResult r={-1};
-    return emit(e,r) ? r.unit : -1;
-}
 
 static void scoutNote(const char* text,int rank,int kind,int number,bool human)
 {
@@ -592,12 +597,14 @@ static void scoutNote(const char* text,int rank,int kind,int number,bool human)
 // Finds 5, 11 and 12: a band that joins or fights. Returns true when the hero is gone.
 static bool meetBand(hero* h,const ScoutLand& scene,int find)
 {
-    const int unit=stray();
-    if (!unitAvailable(unit))
+    Stray pick={(gpGame->get_current_turn()-1)/7+1,find};
+    describeStrays(pick.units);
+    StrayResult band={-1};
+    if (!emit(pick,band) || !unitAvailable(band.unit))
         return false;
+    const int unit=band.unit;
     const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
-    ScoutBand e={find};
-    e.count=max(0,int(find==FindRecruits ? t.growthRate : find==FindPatrol ? t.wanderingLow : t.wanderingHigh));
+    ScoutBand e={find,band.count};
     memcpy(e.hero,scene.hero,sizeof(e.hero));
     e.female=scene.female;
     strncpy(e.singular,t.m_name,sizeof(e.singular)-1);
@@ -606,6 +613,9 @@ static bool meetBand(hero* h,const ScoutLand& scene,int find)
     if (!emit(e,r))
         return false;
     if (find==FindRecruits) {
+        for (int i=0; i<7; ++i)
+            if (h->heroArmy.armies[i]==unit && h->heroArmy.numTroops[i]>INT_MAX-e.count)
+                return false;
         if (r.notice[0])
             scoutNote(r.notice,scene.rank,RES_MONSTER,unit,scene.human);
         if (e.count<1)
@@ -617,8 +627,10 @@ static bool meetBand(hero* h,const ScoutLand& scene,int find)
             AI_join_decision(h,TCreatureType(unit),e.count);
         return false;
     }
+    if (!scene.human)
+        return false;
     std::vector<type_dialog_resource> pictures;
-    addPicture(pictures,RES_SECONDARY_SKILL,eSecSkillScouting*3+2+scene.rank);
+    addPicture(pictures,RES_SECONDARY_SKILL,eSecSkillScouting*3+2+max(1,scene.rank));
     addPicture(pictures,RES_MONSTER,unit);
     if (!showPictures(r.notice,pictures,true) || e.count<1)
         return false;
@@ -634,16 +646,14 @@ static bool meetBand(hero* h,const ScoutLand& scene,int find)
 // for an entrance and the place of a find are those of the square behind.
 bool scoutLand(hero* h)
 {
-    if (!handles(onScoutLand) || !h || h->playerOwner<0 || h->playerOwner!=giCurPlayer ||
-        !h->SSLevel[eSecSkillScouting])
+    if (!handles(onScoutLand) || !h || unsigned(h->playerOwner)>=kNumPlayers || h->playerOwner!=giCurPlayer)
         return false;
     const type_point p=h->get_location();
     if (!p.is_valid())
         return false;
     const NewmapCell* tile=gpGame->get_cell(p);
-    if (tile->GroundSet==eTerrainWater)
-        return false;
     ScoutLand e={h->SSLevel[eSecSkillScouting]};
+    e.water=tile->GroundSet==eTerrainWater;
     e.open=!h->obscured_is_trigger() && (tile->type==HERO || (!tile->is_trigger && !tile->IsBlocked));
     e.human=gpGame->IsLocalHuman(h->playerOwner);
     e.female=!h->IsMale();
@@ -663,22 +673,21 @@ bool scoutLand(hero* h)
         h->GiveResource(EGameResource(r.kind),r.amount);
         break;
     case FindMorale:
-        scoutNote(r.notice,e.rank,RES_GOOD_MORALE,1,e.human);
-        if (h->moraleBonus<SCHAR_MAX)
-            ++h->moraleBonus;
+        scoutNote(r.notice,e.rank,RES_GOOD_MORALE,r.amount,e.human);
+        h->moraleBonus=min(int(SCHAR_MAX),int(h->moraleBonus)+r.amount);
         break;
     case FindLuck:
-        scoutNote(r.notice,e.rank,RES_GOOD_LUCK,1,e.human);
-        if (h->luckBonus<SCHAR_MAX)
-            ++h->luckBonus;
+        scoutNote(r.notice,e.rank,RES_GOOD_LUCK,r.amount,e.human);
+        h->luckBonus=min(int(SCHAR_MAX),int(h->luckBonus)+r.amount);
         break;
     case FindExperience:
         scoutNote(r.notice,e.rank,RES_EXPERIENCE,r.amount,e.human);
-        h->GiveExperience(r.amount,1,false);
+        if (h->experience<=INT_MAX-r.amount)
+            h->GiveExperience(r.amount,1,false);
         break;
     case FindMovement:
         scoutNote(r.notice,e.rank,-1,0,e.human);
-        h->currMobility+=r.amount;
+        h->currMobility=min(INT_MAX-r.amount,h->currMobility)+r.amount;
         break;
     case FindSight:
         scoutNote(r.notice,e.rank,-1,0,e.human);

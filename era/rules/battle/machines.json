@@ -66,6 +66,7 @@
     },
     "events": {
       "MachineRules": "machine_profiles.workshops",
+      "MachineNumber": "machine_profiles.recovery",
       "StockOrder": "equipment_orders.improve",
       "MachineNote": "machine_profiles.note",
       "MachineDone": "machine_combat.aftermath",
@@ -114,6 +115,7 @@
     "events": {
       "Scenario": "equipment_orders.supply",
       "MachineRules": "machine_profiles.inventory",
+      "MachineStack": "machine_combat.stack",
       "StockOrder": "equipment_orders.order",
       "MachineNumber": "machine_profiles.quantities",
       "MachineCount": "machine_profiles.counts",

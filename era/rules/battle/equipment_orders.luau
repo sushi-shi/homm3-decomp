@@ -99,7 +99,7 @@ local function improveAI(e: E.StockOrder, r: E.StockOrderResult, left: number, f
         local offer = e.offers[i]
         local slot = slotOf(offer)
         if slot < 0 or not offer.built or offer.owned == 0 or (e.slot >= 0 and e.slot ~= slot) then continue end
-        while left > 0 and offer.level + r.quantities[slot] < e.heroLevel do
+        while left > 0 and offer.level + r.quantities[slot] < r.ceiling do
             local price = upgradePrice(offer, offer.level + r.quantities[slot] + 1)
             if price > funds - r.cost then break end
             r.cost += price
@@ -107,7 +107,7 @@ local function improveAI(e: E.StockOrder, r: E.StockOrderResult, left: number, f
             left -= 1
         end
     end
-    if left < 3 - e.used then
+    if left < e.dailyLimit - e.used then
         r.action = "improve"
         r.payment.change[gold] = -r.cost
     end
@@ -115,7 +115,8 @@ end
 
 local function improve(e: E.StockOrder, r: E.StockOrderResult)
     if e.town < 0 or e.owner ~= e.wallet.player or e.hero < 0 then return end
-    local left = math.max(0, 3 - e.used)
+    r.ceiling = math.clamp(e.heroLevel, 0, 1000001)
+    local left = math.max(0, e.dailyLimit - e.used)
     local funds = e.wallet.resources[gold]
     if not e.human then
         improveAI(e, r, left, funds)
@@ -131,7 +132,7 @@ local function improve(e: E.StockOrder, r: E.StockOrderResult)
     local reason = ""
     if left == 0 then
         reason = text.dailyLimit()
-    elseif level > e.heroLevel then
+    elseif level > r.ceiling then
         reason = text.heroLimit()
     elseif funds < r.cost then
         reason = text.noGold()
