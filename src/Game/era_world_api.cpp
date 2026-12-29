@@ -3,6 +3,7 @@
 #include "cmbtmgr.h"
 #include "era_battle_hooks.h"
 #include "era_cells.h"
+#include "era_hooks.h"
 #include "findpath.h"
 
 #include <limits.h>
@@ -79,13 +80,15 @@ playerData* findPlayer(int color)
     return gpGame && unsigned(color) < kNumPlayers ? &gpGame->player[color] : NULL;
 }
 
-// Two more numbers belong to those who only lead a side of this battle and
-// are not in the pool, such as the leader of wild creatures.
+// Two more numbers belong to those who only lead a side of this encounter
+// or battle and are not in the pool, such as the leader of wild creatures.
 hero* findHero(int id)
 {
     if (gpGame && unsigned(id) < kNumHeroes)
         return &gpGame->heroPool[id];
     const int side = id - kNumHeroes;
+    if (hero* leader = Encounter::standIn(side))
+        return leader;
     return unsigned(side) < 2 && battleOpen() && heroHandle(gpCombatManager->Heroes[side]) == id
         ? gpCombatManager->Heroes[side] : NULL;
 }
@@ -96,10 +99,11 @@ int heroHandle(const hero* who)
         return -1;
     if (unsigned(who->id) < kNumHeroes && &gpGame->heroPool[who->id] == who)
         return who->id;
-    for (int side = 0; battleOpen() && side < 2; ++side)
-        if (gpCombatManager->Heroes[side] == who)
-            return kNumHeroes + side;
-    return -1;
+    int side = Encounter::sideOf(who);
+    for (int i = 0; side < 0 && battleOpen() && i < 2; ++i)
+        if (gpCombatManager->Heroes[i] == who)
+            side = i;
+    return side < 0 ? -1 : kNumHeroes + side;
 }
 
 town* findTown(int id)

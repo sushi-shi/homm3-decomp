@@ -70,7 +70,11 @@ type_point squarePoint(int id);
 //    | holder|       number        | slot |   a troop
 //    +-------+---------------------+------+
 //            the same without the slot         an army
-enum Holder { HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand };
+// A fighter is one of two armies between ArmiesMeet and ArmiesPart, such as
+// a band, which has no army of its own on the map.
+enum Holder {
+    HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand, HeldByFighter
+};
 int armyOf(Holder holder, int index);
 armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);

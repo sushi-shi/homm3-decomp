@@ -1,8 +1,11 @@
 #ifndef HOMM3_ERA_HOOKS_H
 #define HOMM3_ERA_HOOKS_H
 
+#include "era_actor.h"
+
 #include <string>
 
+class armyGroup;
 class hero;
 class mine;
 class armyGroup;
@@ -73,6 +76,39 @@ struct Glance {
 };
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size);
+// Two armies from the moment they meet until the survivors are back on the
+// map, with a battle or the computer's estimate of one in between.
+class Encounter {
+    MemoryActor m_map;
+    armyGroup* m_armies[2];
+    hero* m_standIns[2];
+    int m_heroes[2], m_handles[2], m_object;
+    bool m_human, m_open;
+    Encounter* m_outer;
+    template <class Input> void fill(Input& e) const
+    {
+        e.hero = m_heroes[0];
+        e.rival = m_heroes[1];
+        e.army = m_handles[0];
+        e.foe = m_handles[1];
+        e.object = m_object;
+        e.human = m_human;
+    }
+    Encounter(const Encounter&);
+    void operator=(const Encounter&);
+public:
+    Encounter();
+    ~Encounter();
+    void meet(hero* who, hero* rival, armyGroup* army, armyGroup* foe, const type_point& at, bool human);
+    // `winner` is 0, 1 or -1.
+    void part(int winner);
+    // An army of the encounter that is under way, none outside of one.
+    static armyGroup* army(int side);
+    // A hero who exists for this battle only: who leads a band, or fights in
+    // the place of another. Their handles follow those of the map's heroes.
+    static hero* standIn(int side);
+    static int sideOf(const hero* who);
+};
 // Two heroes of one team meet, before the game trades spells and troops.
 // False if one of them is gone afterwards.
 bool heroesMeet(const hero& who, const hero& other, bool human);

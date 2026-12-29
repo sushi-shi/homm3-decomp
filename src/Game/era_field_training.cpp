@@ -417,7 +417,6 @@ static void stage(combatManager& b,int moment)
 
 void fieldVisible(combatManager& b)
 {
-    disarmVisible(b);
     castVisible(b);
     stage(b,momentVisible);
     openedDeployment(b);

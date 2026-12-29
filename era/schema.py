@@ -713,6 +713,16 @@ event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), p
 # and a number as in dialogs, -1 for none.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
       dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
+# Two armies are about to fight, in a battle or in the estimate that the game
+# makes for two computer players. They still stand on the map, and "object"
+# is the band, bank or town that is fought over. "human" says that a person
+# takes part. "ArmiesPart" follows when the fight is over and the survivors
+# are back, before anybody gains a level. "winner" is 0 for the side that
+# came, 1 for the other and -1 for neither.
+twoArmies = dict(hero=Ref("Hero"), rival=Ref("Hero"), army=Ref("Army", always=True), foe=Ref("Army", always=True),
+                 object=Ref("Object"), human=bool)
+event("ArmiesMeet", twoArmies, dict())
+event("ArmiesPart", dict(twoArmies, winner=Range(-1,1)), dict())
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
@@ -1625,7 +1635,7 @@ event("BattlePrepare", dict(stage=prepareStage,
                             enemyHuman=bool, difficulty=Range(0,4), step=Range(0,5), leaders=Array(battleLeader,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
                             scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
-                            mysticism=mastery, capacityByKnowledge=Array(stock,256), unsignedStats=bool,
+                            capacityByKnowledge=Array(stock,256), unsignedStats=bool,
                             continuousAuras=bool),
       dict(prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
@@ -1912,12 +1922,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
            follow=Array(Text(1600),2)), actions=True)
 
 
-event("DisarmNotice",dict(hero=Text(32),female=bool,defender=Text(32)),dict(message=Text(200)))
-# One temporary substitution per occupied slot. A base must upgrade
-# directly to that slot's original creature. -1 leaves it unchanged.
-event("Disarm",dict(ranks=Array(mastery,28),unit=Array(creatureId,7),count=Array(stock,7),
-                    upgrade=Array(creatureId,197),gold=Array(wrapping,197)),
-      dict(base=Array(creatureId,7)))
 
 
 fieldMastery = record("FieldMastery", level=integer, skills=Array(mastery,28), worn=Array(bool,171))
@@ -1926,8 +1930,6 @@ event("CounterSpell",dict(caster=Range(0,1), hero=Text(64), victim=Text(64),
       leader=fieldMastery, heroSpell=bool, spell=integer,
       target=Range(-1,1), karma=integer, cost=stock),
       dict(cancel=bool, resume=bool, log=Text(300)))
-event("SkillClash",dict(leader=fieldMastery,mana=amount,hero=Text(16),rival=Text(16)),
-      dict(sealed=amount,notice=Text(300),skill=Range(-1,27)))
 wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
                        growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
                        fight=Array(stock,197))

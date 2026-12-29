@@ -131,7 +131,7 @@
       "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends.",
       "skillHint": "Seal {rate} of the enemy hero's mana for battle."
     },
-    "events": {"SkillClash": "spell_resistance.seal"},
+    "events": {"ArmiesMeet": "mana_seal.seal", "ArmiesPart": "mana_seal.release"},
     "attributes": ["power"],
     "bindings": [
       {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
@@ -145,8 +145,9 @@
       "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
     },
     "events": {
-      "Disarm": "spell_resistance.disarm",
-      "DisarmNotice": "spell_resistance.notice"
+      "ArmiesMeet": "disarm.strip",
+      "BattleStarted": "disarm.reveal",
+      "ArmiesPart": "disarm.restore"
     },
     "attributes": ["limit"],
     "bindings": [

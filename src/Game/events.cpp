@@ -5355,7 +5355,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::startSiege(leftHero, rightTown);
     const Era::BattleSides meeting(leftHero, rightHero, iRightPlayer);
     Era::SpellLoans loans(meeting, leftHero, rightHero);
-    Era::Disarmed disarmed;
+    Era::Encounter encountered;
     Era::FieldSkills skills(meeting);
     Era::BattleRewards rewards(leftHero, rightHero, rightTown);
 
@@ -5403,13 +5403,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     if (guest)
         rightHero = guest;
     preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
-    skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup,leftHuman || rightHuman);
+    skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup);
     if (leftHero)
         Era::battleAhead(*leftHero, guest ? NULL : rightHero, guest ? int(guest->hero_class) : -1, iRightPlayer, leftHuman);
     if (rightArmyGroup)
         Era::joinConflict(*rightArmyGroup);
-    if (neutral && gpGame->get_cell(point)->type == MONSTER)
-        disarmed.apply(leftHero,rightArmyGroup);
+    encountered.meet(leftHero, rightHero, leftArmyGroup, rightArmyGroup, point, leftHuman || rightHuman);
     preparation.reserves(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     if (computers)
         gConfig.QuickCombat = 1;
@@ -5423,8 +5422,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             leftHero, rightHero, *rightArmyGroup, rightTown, target);
         if (Era::plugins() && gpCombatManager)
             gpCombatManager->winner = leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
-        disarmed.restore();
-        skills.finish();
+        encountered.part(leftWon ? 0 : 1);
         preparation.restore();
         const i32 winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
         const hero* loser = leftWon ? rightHero : leftHero;
@@ -5572,7 +5570,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             preparation.retry();
             ruleBattle.retry();
             loans.again();
-            disarmed.again();
             if (anyField)
                 iSeed = Random(1, 1000);
             bShowIt = bSaveShowIt;
@@ -5581,8 +5578,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             gpMouseManager->ShowPointer(true);
         }
     }
-    disarmed.restore();
-    skills.finish();
+    encountered.part(gpCombatManager->winner == COMBAT_WINNER_LEFT ? 0 : gpCombatManager->winner == COMBAT_WINNER_RIGHT ? 1 : -1);
     Era::endSpecialties();
     Era::finishRescue();
     preparation.restore();

@@ -23,7 +23,7 @@ static type_artifact pieceAt(const hero& self, int id)
 static int pieces(hero& self, Call& c, int from, int to)
 {
     for (int i = from; i < to; ++i) {
-        const int id = self.id * PiecePlaces + i;
+        const int id = c.id * PiecePlaces + i;
         if (unsigned(pieceAt(self, id).type) < kNumArtifactTypes)
             append(c, id);
     }

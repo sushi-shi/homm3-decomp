@@ -480,7 +480,7 @@ int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[se
 int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
 int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }
 int heroSpecialty(hero& self, Call& c) { return number(c, akHeroSpecificAbilities[self.id].m_type); }
-int heroArmy(hero& self, Call& c) { return number(c, armyOf(HeldByHero, self.id)); }
+int heroArmy(hero& self, Call& c) { return number(c, armyOf(HeldByHero, c.id)); }
 
 // The upgrade of a pair of creatures stands for both.
 int heroSpecialtySubject(hero& self, Call& c)

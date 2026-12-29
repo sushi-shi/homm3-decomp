@@ -177,8 +177,6 @@ void battleRound(combatManager& battle)
     const bool first = !turns.round;
     Rules::startRound(turns.round + 1);
     roundStart(battle);
-    if (first)
-        disarmRound(battle);
     battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
     if (first)

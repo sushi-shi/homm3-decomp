@@ -342,6 +342,88 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     return shown;
 }
 
+static Encounter* s_encounter;
+
+Encounter::Encounter() : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_open(false), m_outer(NULL)
+{
+    for (int side = 0; side < 2; ++side) {
+        m_armies[side] = NULL;
+        m_standIns[side] = NULL;
+        m_heroes[side] = m_handles[side] = -1;
+    }
+}
+
+Encounter::~Encounter()
+{
+    if (m_open)
+        s_encounter = m_outer;
+}
+
+armyGroup* Encounter::army(int side)
+{
+    return s_encounter && unsigned(side) < 2 && s_encounter->m_map.sameMap() ? s_encounter->m_armies[side] : NULL;
+}
+
+hero* Encounter::standIn(int side)
+{
+    return s_encounter && unsigned(side) < 2 ? s_encounter->m_standIns[side] : NULL;
+}
+
+int Encounter::sideOf(const hero* who)
+{
+    for (int side = 0; side < 2; ++side)
+        if (who && who == standIn(side))
+            return side;
+    return -1;
+}
+
+void Encounter::meet(hero* who, hero* rival, armyGroup* army, armyGroup* foe, const type_point& at, bool human)
+{
+    if (!gpGame || !running() || m_open || !army || !foe)
+        return;
+    hero* leaders[2] = { who, rival };
+    armyGroup* armies[2] = { army, foe };
+    for (int side = 0; side < 2; ++side) {
+        hero* leader = leaders[side];
+        m_armies[side] = armies[side];
+        m_standIns[side] = leader && World::findHero(leader->id) != leader ? leader : NULL;
+        m_handles[side] = leader && !m_standIns[side] && armies[side] == &leader->heroArmy ?
+            World::armyOf(World::HeldByHero, leader->id) : World::armyOf(World::HeldByFighter, side);
+    }
+    const NewmapCell* cell = gpGame->get_cell(at);
+    m_object = cell && cell->type != NOTHING ? entrance(*cell, at) : -1;
+    m_human = human;
+    m_map = MemoryActor::forMap();
+    m_open = true;
+    m_outer = s_encounter;
+    s_encounter = this;
+    for (int i = 0; i < 2; ++i)
+        m_heroes[i] = World::heroHandle(leaders[i]);
+    if (!handles(onArmiesMeet))
+        return;
+    ArmiesMeet e;
+    ArmiesMeetResult r;
+    fill(e);
+    emit(e, r);
+    World::settle();
+}
+
+void Encounter::part(int winner)
+{
+    if (!m_open)
+        return;
+    if (m_map.sameMap() && handles(onArmiesPart)) {
+        ArmiesPart e;
+        ArmiesPartResult r;
+        fill(e);
+        e.winner = winner;
+        emit(e, r);
+        World::settle();
+    }
+    s_encounter = m_outer;
+    m_open = false;
+}
+
 bool heroesMeet(const hero& who, const hero& other, bool human)
 {
     if (!handles(onHeroesMeet) || !inPlay(who) || !inPlay(other) || who.id == other.id)
@@ -386,11 +468,18 @@ void scenarioReady(bool loading)
         emit(e, r);
 }
 
+// The game also works on copies of a hero. They count as the hero.
+static int numbered(const hero& who)
+{
+    const int side = Encounter::sideOf(&who);
+    return side >= 0 ? kNumHeroes + side : unsigned(who.id) < kNumHeroes ? int(who.id) : -1;
+}
+
 int heroNumber(int what, const hero* who, int value, int base, int id, int amount)
 {
     if (!handles(onHeroNumber) || !gpGame || !running())
         return value;
-    HeroNumber e = { what, who ? int(who->id) : -1, id, amount, base };
+    HeroNumber e = { what, who ? numbered(*who) : -1, id, amount, base };
     HeroNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -607,7 +696,7 @@ static int spellNumber(SpellNumberNames what, const hero& who, int spell, int va
 {
     if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || unsigned(spell) >= kNumSpells)
         return value;
-    SpellNumber e = { what, who.id, spell, value };
+    SpellNumber e = { what, numbered(who), spell, value };
     SpellNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -632,7 +721,7 @@ bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTrai
 {
     if (!handles(onTroopStats) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || !unitAvailable(creature))
         return false;
-    TroopStats e = { who.id, creature, specialty };
+    TroopStats e = { numbered(who), creature, specialty };
     TroopStatsResult r = { stats.attackSkill, stats.defenseSkill, stats.speed, stats.hitPoints,
                            stats.damageLowBound, stats.damageHighBound };
     if (!emit(e, r))

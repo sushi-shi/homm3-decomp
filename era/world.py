@@ -443,6 +443,8 @@ command("Town", "rename", [("name", TEXT)],
 var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 1. Assignment moves it there, "
     "the others keep their order. 0 for a neutral town.")
 
+# A hero who exists for one battle only, such as the leader of a band, has a
+# handle of its own until ArmiesPart, and the number of the hero it is like.
 entity("Hero", "hero", "A hero.")
 get("Hero", "id", INT, "The hero's number.")
 get("Hero", "name", TEXT, "The hero's name.")

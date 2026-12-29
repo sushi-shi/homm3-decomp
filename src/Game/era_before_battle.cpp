@@ -553,8 +553,6 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
             const float capacity = n * 10 * factor;
             e.capacityByKnowledge[n] = int(capacity);
         }
-        if (rival && handles(onSkillClash))
-            e.mysticism = rival->SSLevel[eSecSkillMysticism];
     }
 }
 

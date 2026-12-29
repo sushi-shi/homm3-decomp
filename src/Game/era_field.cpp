@@ -197,49 +197,15 @@ army* resumeTurn(army* next)
     return stack;
 }
 
-FieldSkills::FieldSkills(const BattleSides& sides) : m_map(MemoryActor::forMap()), m_sides(sides)
+FieldSkills::FieldSkills(const BattleSides& sides) : m_sides(sides)
 {
     owners[0]=owners[1]=NULL;
     groups[0]=groups[1]=NULL;
-    mana[0]=mana[1]=0;
     memset(units,-1,sizeof(units));
     memset(quantity,0,sizeof(quantity));
 }
 
-FieldSkills::~FieldSkills()
-{
-    finish();
-}
-
-// The withheld mana belongs to the opposing side until the battle ends.
-void FieldSkills::seal(int side,bool human)
-{
-    hero* who=owners[side];
-    hero* rival=owners[1-side];
-    if (!handles(onSkillClash) || !who || !rival || !m_map.sameMap() || rival->mana<=0)
-        return;
-    SkillClash e={{0}};
-    fieldMastery(*who,e.leader);
-    e.mana=rival->mana;
-    strncpy(e.hero,who->name,sizeof(e.hero)-1);
-    strncpy(e.rival,rival->name,sizeof(e.rival)-1);
-    SkillClashResult r={0};
-    r.skill=-1;
-    if (!emit(e,r) || r.sealed<=0 || r.sealed>rival->mana)
-        return;
-    if (human && r.notice[0]) {
-        std::vector<type_dialog_resource> pictures;
-        if (r.skill>=0 && e.leader.skills[r.skill])
-            addPicture(pictures,RES_SECONDARY_SKILL,skillOffer(r.skill,e.leader.skills[r.skill]));
-        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
-    }
-    if (!m_map.sameMap() || rival->mana!=e.mana)
-        return;
-    mana[1-side]=r.sealed;
-    rival->mana=short(rival->mana-r.sealed);
-}
-
-void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense,bool human)
+void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense)
 {
     const bool clear=replaceTactics();
     if (left && (clear || rates(left->SSLevel[eSecSkillBattleTactics]).clearPlacement))
@@ -250,15 +216,12 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
         clearCare();
     if (handles(onBattleTraining) || handles(onBattleReward))
         battleOwners(left,right);
-    if (!handles(onHeroFought) && !handles(onSkillClash) && !handles(onBattleReward))
+    if (!handles(onHeroFought) && !handles(onBattleReward))
         return;
     owners[0]=left;
     owners[1]=right;
     groups[0]=attack;
     groups[1]=defense;
-    mana[0]=mana[1]=0;
-    seal(0,human);
-    seal(1,human);
     for (int side=0; side<2; ++side) {
         if (!owners[side])
             continue;
@@ -281,21 +244,9 @@ void FieldSkills::returned(const hero& who,int side,bool won) const
     heroFought(m_sides,who,side,won,own ? &before : NULL);
 }
 
-void FieldSkills::finish()
-{
-    for (int side=0; side<2; ++side) {
-        hero* h=owners[side];
-        if (h && mana[side] && m_map.sameMap())
-            h->mana=short(min(int(SHRT_MAX),int(h->mana)+mana[side]));
-        mana[side]=0;
-        owners[side]=NULL;
-    }
-}
-
 void FieldSkills::reward(hero* left,hero* right,int winner,bool human)
 {
     hero* sides[2]={left,right};
-    finish();
     // The victor first.
     for (int i=0; i<2; ++i) {
         const int side=winner==1 ? 1-i : i;

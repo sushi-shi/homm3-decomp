@@ -4,6 +4,7 @@
 #include "creaturetype.h"
 #include "era_creatures.h"
 #include "era_mixed.h"
+#include "era_hooks.h"
 #include "era_ranks.h"
 
 #include <limits.h>
@@ -59,7 +60,10 @@ armyGroup* findArmy(int id)
         return NULL;
     const unsigned index = id & ((1 << HolderShift) - 1);
     switch (id >> HolderShift) {
-    case HeldByHero: return index < kNumHeroes ? &gpGame->heroPool[index].heroArmy : NULL;
+    case HeldByHero: {
+        hero* who = findHero(index);
+        return who ? &who->heroArmy : NULL;
+    }
     case HeldByTown: return index < gpGame->townPool.size() ? &gpGame->townPool[index].ownTroops() : NULL;
     case HeldByGarrison: return index < gpGame->garrisonPool.size() ? &gpGame->garrisonPool[index].garrisonArmy : NULL;
     case HeldByMine: return index < gpGame->minePool.size() ? &gpGame->minePool[index].m_guards : NULL;
@@ -70,6 +74,7 @@ armyGroup* findArmy(int id)
         return index < boxes.size() && boxes[index].HasCustomGuardians ? &boxes[index].Guardians : NULL;
     }
     case HeldByBand: return band(index);
+    case HeldByFighter: return Encounter::army(index);
     default: return NULL;
     }
 }

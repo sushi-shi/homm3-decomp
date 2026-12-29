@@ -1,5 +1,6 @@
 #include "era_world_impl.h"
 #include "era_factions.h"
+#include "era_hooks.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
