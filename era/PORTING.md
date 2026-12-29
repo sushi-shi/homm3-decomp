@@ -27,6 +27,19 @@ A mechanic has moved when all of this is true:
 A mechanic whose decisions are in Luau while its flow is still in a C++
 adapter has not moved.
 
+A mechanic that the engine carries behind a switch of `game.rules` has not
+moved either, although its event is gone. It moves when its C++ is gone and
+a rule does the work on general hooks. Then its switch is deleted as well.
+[switches.tsv](switches.tsv) has a row for every switch and limit:
+
+- `interface` is a preference of the screens, `limit` a plain limit of the
+  engine. Both can stay.
+- `mechanic` is gameplay that the engine still implements. It is open work
+  of the area in its row, like an open row of port.tsv.
+
+Do not add a `mechanic` switch. A new `interface` or `limit` member needs
+its row, or the build stops.
+
 ## Adding to the interface
 
 Add a hook or a member only when no existing one can express the need.

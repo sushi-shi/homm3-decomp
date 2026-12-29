@@ -1,0 +1,101 @@
+name	kind	area	status	read by	note
+townlessPlayers	mechanic	scenario	open	game.cpp:NextPlayer,DoNewTurn kb.cpp:check_player_loss	
+heroes	limit	-	-	ai_player.cpp:hire_heroes era_demolition.cpp:evacuate era_factions.cpp:editOwner,handTown,invaders,spawnRogue,bountyDay era_human_ai.cpp:describeOffers era_rewards.cpp:snapshot,legal,applyReward era_trainer.cpp:changeOwner events.cpp:DoEventPrison philai.cpp:DetermineHeroToMove,ValueOfPrison townmgr.cpp:MoveHeroFromGarrison,SetRolloverText,DoTavern	
+skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_gear.cpp:validPrize era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_turn_order.cpp:snapshotHero era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
+skillPages	interface	-	-	era_hero_view.cpp:snapshotHeroSheet,recountSkills,countSkills,changeSkillPage,sendCommand era_skills.cpp:group,setSkill hero.cpp:SetupHeroView,TakeSS	
+skillRanks	limit	-	-	era_career.cpp:skillValue,skillPercent,changeSkillLevel,skillRank,setRank,prepareLevel,careerPromotion era_trainer.cpp:skills,describe era_trainer_window.cpp:creatureAt era_world_hero.cpp:heroSetSkill	
+levelCap	limit	-	-	era_repairs.cpp:levelCap	
+levelCapNotice	mechanic	scenario	open	era_repairs.cpp:levelCap,limitExperience,levelNotice	The notice belongs to the screens, the end of the experience to the game.
+eagleEye	limit	-	-	spells.cpp:CastSpell	The original game's own skill. The switch only turns it off.
+speciesTraining	mechanic	heroes	open	era_gear.cpp:configureGear,validPrize era_rules.cpp:configureTraits	
+expertResistance	limit	-	-	hero.cpp:GetMagicResistanceFactor	
+goodMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
+badMorale	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale era.cpp:goodMorale	
+goodLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck	
+badLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck	
+moraleTop	limit	-	-	era.cpp:goodMorale	
+moraleRoll	limit	-	-	era.cpp:goodMorale	
+badMoraleRoll	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale	
+soloSpeed	mechanic	scenario	open	armygrp.cpp:SplitArmy era_demolition.cpp:evacuate era_henchmen.cpp:candidates hero.cpp:WindowHandler,GetMobility swapmgr.cpp:ViewMon,SwapMons townmgr.cpp:SetArmyCommand,DoCommand,MoveHeroFromGarrison	
+tavernPreview	interface	-	-	hero.cpp:WindowHandler townmgr.cpp:WindowHandler	
+artifactInfo	interface	-	-	advmgr.cpp:QuickInfo	
+exchangeSets	interface	-	-	era_repairs.cpp:workArtifact	
+spellBar	interface	-	-	era_marked_spells.cpp:spellPanelSide,markAction	
+spaceConfirms	interface	-	-	era_buttons.cpp:spaceConfirms	
+singleSlot	mechanic	scenario	open	hero.cpp:handle_artifact_click,disassembleCombinationArtifact,can_equip_artifact,changeComponents swapmgr.cpp:handle_artifact_click	
+mapLabels	interface	-	-	era_map_names.cpp:beginNames	
+movementHint	interface	-	-	era_map_names.cpp:addSteps	
+artifactSkills	interface	-	-	era_repairs.cpp:artifactDetails	
+artifactParts	interface	-	-	era_repairs.cpp:artifactDetails	
+wallpapers	interface	-	-	era.cpp:beginScenario	
+classMedia	interface	-	-	era.cpp:beginScenario era_balance.cpp:configureBalance era_career.cpp:skillSheet era_commander_window.cpp:CommanderTexts era_repairs.cpp:skillLine,artifactDetails era_trainer_window.cpp:creatureAt hero.cpp:SetupHeroView kb.cpp:set overview.cpp:SetupDynamicStuff swapmgr.cpp:updateSkillCards	
+classPicture	interface	-	-	era.cpp:beginScenario	
+classFrame	interface	-	-	era.cpp:beginScenario	
+levelWindows	interface	-	-	era_levels.cpp:LevelBatch	
+doubleClick	interface	-	-	era_levels.cpp:input	
+levelSpace	interface	-	-	era_levels.cpp:openLevel	
+levelPortrait	interface	-	-	era_levels.cpp:input	
+levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm	
+levelFirst	interface	-	-	era_levels.cpp:skip	
+startingWood	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingMercury	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingOre	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingSulfur	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingCrystal	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingGems	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+startingGold	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt era_turn_order.cpp:calendar	
+mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth	
+captureSites	mechanic	economy	open	era_sites.cpp:harvestOwner,setHarvestOwner,snapshotHarvest,checkHarvest,revealSites,sitePictures,flaggedSite,siteCovers,siteHint era_trainer.cpp:canEditTile,describe	
+siteVision	mechanic	economy	open	era_sites.cpp:revealSites	
+neutralTown	mechanic	world	open	era.cpp:beginScenario era_charter.cpp:company era_progress.cpp:prepareArmy era_turn_order.cpp:calendar	
+guardGrowth	mechanic	world	open	era_creature_bank.cpp:askBank,askLair era_sites.cpp:enterBank	
+plainDwellings	mechanic	world	open	era_dwellings.cpp:godsStart,godsMorning,godsHome,godsVisited era_world.cpp:divest era_world_sites.cpp:objectPledged	Off means Divine Dwellings, which era_dwellings.cpp carries.
+gatherCreatures	mechanic	world	open	era_dwellings.cpp:growDwelling	
+gatherGuards	mechanic	world	open	era_dwellings.cpp:growDwelling	
+towers	mechanic	world	open	era_beasts.cpp:trainTowers,veteranTowers	
+demolition	mechanic	world	open	era_adventure.cpp:timeMarket era_demolition.cpp:townClick era_town_menu.cpp:snapshotTownCommand,buildingCommand	
+leaveTroops	mechanic	world	open	era_beasts.cpp:leaveBehind	
+leaveArtifacts	mechanic	world	open	era_beasts.cpp:leaveBehind	
+rejoin	mechanic	world	open	era_beasts.cpp:leaveBehind	
+centaurs	mechanic	world	open	era_beasts.cpp:beastMorning,uniteElves era_options.cpp:configureEngine	
+cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
+dwellingGoal	mechanic	scenario	open	era.cpp:personalDwellingGoal	
+keepIdleWalk	mechanic	scenario	open	command.cpp:Main	Repairs a mistake of the engine.
+restoreGuilds	mechanic	scenario	open	era_repairs.cpp:restoredGuildLimit	
+lastingAuras	mechanic	battle	open	era_talents.cpp:creatureOmens	
+persistentRanks	mechanic	battle	open	era.cpp:beginScenario era_ranks.cpp:configureRanks	
+temporaryRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
+basicRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
+trainHero	mechanic	battle	open	era_ranks.cpp:battleLessons	
+trainActions	mechanic	battle	open	era_ranks.cpp:battleLessons	
+trainDaily	mechanic	battle	open	era_ranks.cpp:rememberTraining,finishTraining	
+captureMachines	mechanic	battle	open	cmbtmgr.cpp:LootDeadHero era_machines.cpp:captureStock,collectMachines	
+upgradedTent	mechanic	battle	open	era_skills.cpp:hospital	
+veil	mechanic	adventure	open	era_sites.cpp:startSiege,endSiege,hiddenVisitor,hiddenByCover,disguiseHeroes era_visits.cpp:describeCover,commit,adventureHint events.cpp:do_event_hero game.cpp:GrowCoverOfDarkness philai.cpp:value_of_hero_event	
+veilMorale	mechanic	adventure	open	hero.cpp:GetMorale	
+veilTown	mechanic	adventure	open	era_sites.cpp:startSiege	
+veilBuilding	mechanic	adventure	open	era_sites.cpp:startSiege	
+disguiseUnit	mechanic	adventure	open	era_sites.cpp:disguiseHeroes	
+disguiseHuman	mechanic	adventure	open	era_sites.cpp:disguiseHeroes	
+disguiseComputer	mechanic	adventure	open	era_sites.cpp:disguiseHeroes	
+searchDistance	limit	-	-	philai.cpp:move_hero	
+combinedArtifacts	mechanic	scenario	open	era_fate.cpp:capacity hero.cpp:handle_artifact_click,WindowHandler,can_equip_artifact,GiveArtifact swapmgr.cpp:TSwapWindow,handle_artifact_click	
+ownerCheck	mechanic	scenario	open	game.cpp:GetNewHeroId	Repairs a mistake of the engine.
+clearDefense	mechanic	scenario	open	era_repairs.cpp:regainTurn	Repairs a mistake of the engine.
+shipCombat	mechanic	scenario	open	era_repairs.cpp:waterBattle	Repairs a mistake of the engine.
+damageOverflow	mechanic	scenario	open	era_combat.cpp:stackDamage	Repairs a mistake of the engine.
+commanderMelee	mechanic	scenario	open	era_repairs.cpp:meleeCommander	
+foreignTown	mechanic	scenario	open	era_repairs.cpp:blockVisit	Repairs a mistake of the engine.
+swapBounds	interface	-	-	swapmgr.cpp:Main	
+tacticsPhase	limit	-	-	cmbtmgr.cpp:Open era_field.cpp:begin era_henchmen.cpp:henchValues events.cpp:DoCombat hero.cpp:SetupHeroView	The original game's own phase. The switch only turns it off.
+skipTactics	interface	-	-	cmbtmgr.cpp:Open	
+gemPlugin	mechanic	scenario	open	advmgr.cpp:Main,CompleteDraw armygrp.cpp:get_creature_value combatcontrolsubwindow.cpp:type_combat_sub_window,DisableAllButtons combatwindow.cpp:CheckCombatCheatCode,ProcessRightSelect drawing.cpp:get_estimated_damage era_attack_choice.cpp:attackChoiceIcon,offerAttacks era_beasts.cpp:shroud,leaveBehind era_before_battle.cpp:describeHero era_commanders.cpp:returnMana era_dwellings.cpp:growDwelling era_editor.cpp:feasible era_enhancement.cpp:mapHero,mapTown era_landmarks.cpp:commitVisit era_map_names.cpp:pathHint,resourceHint era_picker.cpp:pickerClick era_progress.cpp:primaryRoom era_ranks.cpp:bonuses era_relics.cpp:combatPower era_repairs.cpp:bankText,treasureGuard era_rule_progress.cpp:award era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture era_trainer.cpp:primary era_trainer_window.cpp:creatureAt era_visits.cpp:describeLesson,commit events.cpp:RecruitAtDwelling,DoEventMine hero.cpp:get_primary_skill_total hero.h:GetAdventurePrimarySkill,GetStoredPrimarySkill kb.cpp:DoNormalDialog kbwin.cpp:AppWndProc overview.cpp:Overview spells.cpp:InitiateSpell,find_demonic_resurrection_target	Stands for many repairs and pictures at once. Split it before moving anything.
+buildingHints	interface	-	-	era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture	
+freeDoor	mechanic	scenario	open	advspells.cpp:DimensionDoor	Repairs a mistake of the engine.
+multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	
+combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	
+replaySpeed	interface	-	-	event_record.cpp:play_recorded_events	
+machinePrice	mechanic	scenario	open	era_repairs.cpp:combatPrice	
+corruptBand	mechanic	scenario	open	era_repairs.cpp:repairMonsters	DayStarted can remove the band with object:remove.
+smallestBand	mechanic	scenario	open	era_repairs.cpp:repairMonsters	
