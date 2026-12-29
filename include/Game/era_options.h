@@ -31,8 +31,8 @@ bool skillOrder(hero* who,bool shift,bool ctrl,bool ask);
 const char* signLine(const NewmapCell& cell,const type_point& p);
 void editSign(NewmapCell* cell,const type_point& p,int owner,bool ask);
 bool readSign(NewmapCell* cell,const type_point& p,int owner);
-enum Notice { SorceryNotice, CardsNotice, CombatNotice, LoanNotice };
-bool showMessage(int owner,Notice topic);
+enum MessageTopic { SorceryNotice, CardsNotice, CombatNotice, LoanNotice };
+bool showMessage(int owner,MessageTopic topic);
 bool messageSettings(int owner);
 void startMessages();
 }

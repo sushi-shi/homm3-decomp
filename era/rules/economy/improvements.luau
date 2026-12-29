@@ -144,7 +144,12 @@ local function study(e: E.University, r: E.UniversityResult)
     for i = 0, #e.offered - 1 do
         local id = e.offered[i]
         if id < 0 or id >= #e.skill or e.skill[id] ~= 1 or id == r.first then continue end
-        if r.first < 0 then r.first = id else r.second = id break end
+        if r.first < 0 then
+            r.first = id
+        else
+            r.second = id
+            break
+        end
     end
     if r.first < 0 then return end
     r.price = 3000

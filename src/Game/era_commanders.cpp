@@ -588,8 +588,8 @@ static bool proposal(CommanderProgress& e, CommanderProgressResult& r, Listener&
         }
         // Offers only start a dialogue. The reply owns the saved change.
         bool writes = false;
-        for (int i=0; i<16; ++i)
-            writes = writes || r.memory[i].write;
+        for (int cell=0; cell<16; ++cell)
+            writes = writes || r.memory[cell].write;
         if (writes && r.action == OfferSkills) {
             rejectRequest(listener,"an unconfirmed lesson cannot change companion memory");
             continue;

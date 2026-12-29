@@ -249,9 +249,9 @@ local function amplify(hit: E.DamageContext, amount: number): number
     return amount
 end
 
-local specialty = Combat.damage(amplify)
+local amplified = Combat.damage(amplify)
 
 return table.freeze({
     choose = choose, lessons = lessons, describe = describe, announce = announce,
-    aura = aura, damage = specialty.apply, estimate = specialty.estimate,
+    aura = aura, damage = amplified.apply, estimate = amplified.estimate,
 })

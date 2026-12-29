@@ -66,7 +66,7 @@ local function recruit(e: E.BulkOrder, r: E.BulkOrderResult)
     local price = ""
     for id = C.resource.gold, 0, -1 do
         if spent[id + 1] == 0 then continue end
-        if price ~= "" then price ..= ", " end
+        if #price > 0 then price ..= ", " end
         price ..= tostring(spent[id + 1]) .. " " .. names[id + 1]
         if id ~= C.resource.gold then r.picture = id end
     end

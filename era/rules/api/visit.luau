@@ -115,11 +115,14 @@ export type Attachment = "magicWell" | "fountainOfFortune" | "marketOfTime" | "a
     | "temple" | "thievesDen" | "tradingPost" | "learningStone" | "treeOfKnowledge"
     | "university" | "schoolOfWar" | "waterWheel" | "wateringHole" | "windmill"
 
--- Only three WoG buildings also have entrances on ordinary objects.
-type WoGEntrance = "magicWell" | "fountainOfFortune" | "marketOfTime"
-type Entrance = {read id: number, read attach: WoGEntrance?, read replace: nil}
-    | {read id: nil, read attach: Attachment, read replace: boolean?}
-export type Site = Entrance & {
+-- A site names a WoG map subtype by `id`, an ordinary object by `attach`,
+-- or both. Only three WoG buildings also have entrances on ordinary
+-- objects: the magic well, the fountain of fortune and the market of time.
+-- `replace` belongs to an attachment without an id.
+export type Site = {
+    read id: number?,
+    read attach: Attachment?,
+    read replace: boolean?,
     read name: () -> string,
     -- Personal history normally follows the hero across all copies.
     read perEntrance: State.Field<number, {number}>?,
@@ -131,6 +134,9 @@ export type Site = Entrance & {
 }
 
 local function site(def: Site)
+    assert(def.id ~= nil or def.attach ~= nil, "a site needs an id or an attachment")
+    assert(def.id == nil or not def.replace, "only an attachment can replace the ordinary visit")
+
     local function matches(id: number, attach: string): boolean
         if def.id ~= nil then return id > 0 and id == def.id end
         return id == 0 and attach == def.attach

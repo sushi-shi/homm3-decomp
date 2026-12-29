@@ -13,7 +13,7 @@ end
 
 local function price(costs: {number}, wallet: E.Wallet?): string
     local text = T.town_training
-    local names = {text.wood, text.mercury, text.ore, text.sulfur, text.crystal, text.gems, text.gold}
+    local names: {() -> string} = {text.wood, text.mercury, text.ore, text.sulfur, text.crystal, text.gems, text.gold}
     local parts: {string} = {}
     for i = #costs, 1, -1 do
         local cost = costs[i]

@@ -70,7 +70,9 @@ class BattlePreparation {
     struct Loan {
         int id, owner, stats[4], mana;
     } m_loan[2];
+public:
     enum { SupplySlots = 3 };
+private:
     struct Blessing {
         int id, owner, stats[4], sealed;
         bool spent[SupplySlots], restored;

@@ -25,6 +25,18 @@ local function divideProduct(count: number, value: number, divisor: number, adju
     return (upper // divisor) * 65536 + lower // divisor, lower % divisor
 end
 
+-- The original tables keep single-precision intermediates. Round to 24
+-- significant bits, ties to even. Zero, infinities and NaN pass through.
+local function single(value: number): number
+    if value == 0 or value ~= value or math.abs(value) == math.huge then return value end
+    local fraction, exponent = math.frexp(math.abs(value))
+    local scaled = fraction * 16777216
+    local whole = math.floor(scaled)
+    if scaled - whole > 0.5 or (scaled - whole == 0.5 and whole % 2 == 1) then whole += 1 end
+    local rounded = math.ldexp(whole, exponent - 24)
+    return if value < 0 then -rounded else rounded
+end
+
 local function percentage(points: number): string
     local text = tostring(points // 100)
     if points % 100 ~= 0 then
@@ -39,5 +51,6 @@ return table.freeze({
     bounded = bounded,
     succeeds = succeeds,
     percentage = percentage,
+    single = single,
     divideProduct = divideProduct,
 })

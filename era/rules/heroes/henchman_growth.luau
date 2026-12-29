@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local N = require("../api/numbers")
 local T = require("../api/text")
 
 local m = C.creature
@@ -21,14 +22,8 @@ local function rankCurve(unit: number, level: number): (number, number)
 end
 
 -- Enhanced training uses single precision before dropping the fractional
--- part of the strength. Round a positive number to 24 significant bits.
-local function single(value: number): number
-    local fraction, exponent = math.frexp(value)
-    local scaled = fraction * 16777216
-    local whole = math.floor(scaled)
-    if scaled - whole > 0.5 or (scaled - whole == 0.5 and whole % 2 == 1) then whole += 1 end
-    return math.ldexp(whole, exponent - 24)
-end
+-- part of the strength.
+local single = N.single
 
 local function growth(base: number, extra: number, percent: number): number
     local total = math.modf((base + extra) * percent / 100)

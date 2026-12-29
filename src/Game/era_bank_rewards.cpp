@@ -43,7 +43,7 @@ namespace Era {
 namespace {
 
 enum { Slots = 4, BankCount = 4096 };
-struct SpellChoice {
+struct BankSpell {
     int id, schools, levels, flags;
     bool random;
 };
@@ -52,7 +52,7 @@ struct Prizes {
     int artifacts[Slots];
     int bars, experience, points, luck, morale, radius;
     int primary[kNumPrimarySkills];
-    SpellChoice spells[Slots];
+    BankSpell spells[Slots];
     bool present;
 };
 typedef std::map<int, Prizes> PrizeTable;
@@ -66,7 +66,7 @@ static int amount(const std::string& key, int low = 0, int high = INT_MAX, int f
 
 // 0x10006AE0 takes each spell at most once. A stated ID takes precedence
 // over any masks and need not be available in the map's spell pool.
-static int drawSpell(const SpellChoice& choice, const int* selected, int count)
+static int drawSpell(const BankSpell& choice, const int* selected, int count)
 {
     if (!choice.random)
         return std::find(selected, selected + count, choice.id) == selected + count ? choice.id : -1;
@@ -140,7 +140,7 @@ void loadBankPrizes(int kind, int state)
         p.artifacts[i] = amount(key + "artifactIds." + at, -1, kNumArtifactTypes - 1, -1);
         p.primary[i] = amount(key + "skills.primary." + at, 0, 255);
         const std::string prefix = key + "spells." + at + ".";
-        SpellChoice& spell = p.spells[i];
+        BankSpell& spell = p.spells[i];
         spell.id = -1;
         spell.random = false;
         if (parseModNumber(findModText(prefix + "id"), spell.id)) {

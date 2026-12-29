@@ -208,7 +208,9 @@ local function purchase(e: E.TownCommand, r: E.TownCommandResult, id: number, ra
 end
 
 local function workshop(e: E.TownCommand, r: E.TownCommandResult)
-    if (e.origin ~= "menu" and e.origin ~= "building") or e.city.visiting < 0 or e.city.visiting ~= e.leader.hero then return end
+    -- Test copies. Narrowing the event itself would change its type for the helpers.
+    local origin, visiting = e.origin, e.city.visiting
+    if (origin ~= "menu" and origin ~= "building") or visiting < 0 or visiting ~= e.leader.hero then return end
     if e.step == "start" then
         start(e, r)
         return

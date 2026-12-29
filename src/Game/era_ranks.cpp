@@ -1121,7 +1121,7 @@ static bool train(Formation& f, StackTraining& e, bool* changed=NULL)
             continue;
         if ((r.experience != f.xp && unsigned(r.experience) > cap) ||
             (e.mode == TrainGuard && !inRank(e.profile, e.value, r.experience)) ||
-            (e.mode == TrainSettle && (unsigned(r.experience) < min(cap, unsigned(f.xp)) ||
+            (e.mode == TrainSettle && (unsigned(r.experience) < (cap < unsigned(f.xp) ? cap : unsigned(f.xp)) ||
              (__int64)unsigned(r.experience) - unsigned(f.xp) > e.value))) {
             rejectRequest(listener, "invalid stack training award");
             continue;

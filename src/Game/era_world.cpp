@@ -554,7 +554,7 @@ bool fitsState(int ordinaryDelta, int memoryDelta)
 bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cells,
                    const MemoryEdit* edits, PendingMemory& pending, int ordinaryDelta)
 {
-    const MemoryChange change = {actor,cells,edits};
+    const MemoryChange change = {&actor,cells,edits};
     return pending.prepare(who,&change,1,ordinaryDelta);
 }
 
@@ -576,11 +576,11 @@ bool PendingMemory::prepare(const Listener& who, const MemoryChange* changes, in
             if (field == Cells)
                 continue;
             for (int prior = 0; prior < group; ++prior)
-                if (change.actor.m_actor == changes[prior].actor.m_actor)
+                if (change.actor->m_actor == changes[prior].actor->m_actor)
                     return rejectMemory(who,"duplicate owner in memory request");
         }
         int live[Cells];
-        if (!readMemory(who, change.actor, live))
+        if (!readMemory(who, *change.actor, live))
             return false;
         for (int i = 0; i < Cells; ++i) {
             if (change.before[i] != live[i])
@@ -589,7 +589,7 @@ bool PendingMemory::prepare(const Listener& who, const MemoryChange* changes, in
             if (unsigned(edit.write) > 1)
                 return rejectCell(who, "invalid write flag", i);
             if (edit.write && edit.value != live[i]) {
-                m_keys[changed] = memoryIndex(0,change.actor.m_actor,i);
+                m_keys[changed] = memoryIndex(0,change.actor->m_actor,i);
                 m_values[changed] = edit.value;
                 ++changed;
                 delta += (edit.value != 0) - (live[i] != 0);

@@ -96,6 +96,7 @@
   },
   "officers": {
     "media": "wog",
+    "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
     "bindings": [
       {
         "rule": "progression.officer",

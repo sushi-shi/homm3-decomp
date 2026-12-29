@@ -20,6 +20,7 @@
 #include "era_window.h"
 #include "bridge.h"
 #include "state.h"
+#include "module_memory.h"
 
 #include <stdio.h>
 #include <stdlib.h>

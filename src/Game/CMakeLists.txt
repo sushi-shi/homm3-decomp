@@ -180,7 +180,7 @@ set(era_sources
   era_buttons.cpp
   era_dialog.cpp)
 target_sources(Heroes3 PRIVATE ${era_sources})
-set_property(SOURCE ${era_sources} levelupwindow.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
+set_property(SOURCE ${era_sources} levelupwindow.cpp army.cpp armygrp.cpp spells.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp

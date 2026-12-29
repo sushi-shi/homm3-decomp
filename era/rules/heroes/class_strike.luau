@@ -2,7 +2,6 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local C = require("../api/catalog")
 local T = require("../api/text")
 local A = require("./class_traits")
 local M = require("./class_machines")

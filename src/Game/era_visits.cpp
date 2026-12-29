@@ -817,9 +817,9 @@ bool AdventureVisit::enter()
         // record against the survivor and compare all proposed cells.
         const MemoryActor player = MemoryActor::forPlayer(m_player);
         const MemoryChange edits[] = {
-            {m_actor,e.memory,r.memory},
-            {player,e.player,r.player},
-            {companion,e.companion,r.companion}
+            {&m_actor,e.memory,r.memory},
+            {&player,e.player,r.player},
+            {&companion,e.companion,r.companion}
         };
         if (!pending.prepare(listener,edits,sizeof(edits)/sizeof(edits[0]),rows))
             continue;

@@ -616,7 +616,6 @@ static bool describeStack(hero* who,int side,const army* stack,int speed,char* t
     if (e.commander) {
         if (!describe(who,e.officer))
             return false;
-        e.unlock=secretClasses();
         if (side>=0)
             officerScore(side,e);
         strncpy(e.spell,akSpellTraits[e.officer.spell].m_name,sizeof(e.spell)-1);

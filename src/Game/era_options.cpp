@@ -810,7 +810,7 @@ void startMessages()
         store(MessageMask,i,bits[i]);
 }
 
-bool showMessage(int owner,Notice topic)
+bool showMessage(int owner,MessageTopic topic)
 {
     return !s_options.messages || unsigned(owner)>=kNumPlayers || !(read(MessageMask,topic)&(1<<owner));
 }

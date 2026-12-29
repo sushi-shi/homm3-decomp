@@ -10,7 +10,7 @@ local function power(party: E.SearchParty): number
     for i = 0, #party.troops - 1 do
         local t = party.troops[i]
         if t.unit >= 0 and t.count > 0 then
-            total = math.min(9223372036854775807, total + strength(t))
+            total = math.min(9007199254740992, total + strength(t))
         end
     end
     return total

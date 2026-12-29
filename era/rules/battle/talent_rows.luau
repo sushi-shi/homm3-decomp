@@ -1,12 +1,10 @@
 --!strict
 local E = require("../api/events")
-local G = require("../api/game")
+local N = require("../api/numbers")
 
 -- The table stores single-precision intermediate values, including the
 -- half point added by a percentage operator. Truncate only at the use site.
-local function single(value: number): number
-    return G.fromBits(G.toBits(value))
-end
+local single = N.single
 
 local function whole(value: number): number
     local result = math.modf(value)

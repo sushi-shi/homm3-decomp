@@ -54,15 +54,15 @@ void describeTown(TurnTown& out, town& city, int index)
 // Save the actor's private edits after validating the whole proposal and
 // before invoking any game action that can re-enter a rule (notably XP).
 struct ActorMemory {
-    const Listener& listener;
-    const MemoryActor& subject;
+    const Listener* listener;
+    const MemoryActor* subject;
     const int* cells;
     const MemoryEdit* edits;
 
     bool commit(int rows = 0) const
     {
         PendingMemory pending;
-        if (!prepareMemory(listener, subject, cells, edits, pending, rows))
+        if (!prepareMemory(*listener, *subject, cells, edits, pending, rows))
             return false;
         commitMemory(pending);
         return true;
@@ -321,7 +321,7 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                 if (!readMemory(handler, actor, view.memory) || !emitOne(handler, view, r) ||
                     !current() || !actor.current() || !activeListener(handler))
                     return;
-                const ActorMemory memory = {handler, actor, view.memory, r.memory};
+                const ActorMemory memory = {&handler, &actor, view.memory, r.memory};
                 if (!validOrder(view, r, supplied) ||
                     !(r.action == ActorActionPass ? memory.commit() :
                       h ? grant(*h, view, r, memory) : grow(gpGame->townPool[id], view.town, r.troops, memory))) {

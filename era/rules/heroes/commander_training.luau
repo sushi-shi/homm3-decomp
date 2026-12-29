@@ -132,7 +132,7 @@ end
 
 -- Automatic basic skill choices by hero class, in Attack, Defense,
 -- Health, Damage, Magic and Speed order.
-local weights = {
+local weights: {{number}} = {
     {5, 15, 20, 5, 35, 20}, {13, 35, 5, 20, 7, 20},
     {13, 5, 20, 20, 35, 7}, {35, 13, 7, 20, 5, 20},
     {10, 5, 20, 20, 15, 30}, {30, 15, 35, 10, 5, 5},

@@ -7,7 +7,7 @@
 
 namespace Era {
 struct MemoryChange {
-    const MemoryActor& actor;
+    const MemoryActor* actor;
     const int* before;
     const MemoryEdit* after;
 };
