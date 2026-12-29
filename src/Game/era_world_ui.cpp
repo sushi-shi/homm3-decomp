@@ -270,6 +270,13 @@ int uiBattery(Call& c)
     return number(c, known ? power.BatteryLifePercent : -1);
 }
 
+int uiPressed(Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] > KEYCODE_F12)
+        return fault(c, "unknown key, see the catalog");
+    return number(c, heldKey(c.args[0]));
+}
+
 int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
 int uiRefresh(Call& c)

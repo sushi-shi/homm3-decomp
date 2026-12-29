@@ -140,9 +140,12 @@
       "gold": "gold"
     },
     "events": {
-      "ScreenControls": "town_shortcuts.trainingButton",
-      "ScreenCommand": {"rule": "town_shortcuts.training", "priority": 200},
-      "ScreenHint": "town_shortcuts.trainingHint"
+      "ScreenOpened": {"rule": "town_shortcuts.trainingButton", "when": {"screen": "town"}},
+      "Clicked": [
+        {"rule": "town_shortcuts.trainButton", "when": {"screen": "town", "button": "upgrade_armies", "right": false}},
+        {"rule": "town_shortcuts.trainStack", "when": {"screen": "town", "right": false}}
+      ],
+      "Describing": {"rule": "town_shortcuts.trainingHint", "when": {"screen": "town", "item": "training"}}
     }, "media": "wog"
   },
   "quick_commands": {

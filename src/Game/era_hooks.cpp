@@ -348,6 +348,8 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
     fill(e, place);
     e.item = place.item;
     e.slot = place.slot;
+    e.id = place.id;
+    e.amount = place.amount;
     e.popup = popup;
     strncpy(e.text, text, sizeof(e.text) - 1);
     strcpy(r.text, e.text);

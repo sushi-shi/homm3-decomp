@@ -37,6 +37,7 @@
 #include "era_creatures.h"
 #include "widget.h"
 #include "window.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -53,41 +54,17 @@ static bool localOwner(const town& city)
            gpGame->IsLocalHuman(giCurPlayer) && !network();
 }
 
-// Ask the engine for a single price. Multiplying in the game would wrap
-// on a large modded army. An unrepresentable price is never an offer.
-static bool quoteStack(UpgradeOffer& offer, TCreatureType from, TCreatureType to, int count)
+// The rules write the line about training these troops into better ones.
+static bool showPrice(const town& city, TCreatureType from, int count)
 {
-    if (count <= 0 || !unitAvailable(from) || !unitAvailable(to) || from == to)
+    char text[768] = "";
+    ScreenPlace at(TownScreen, TargetTraining);
+    at.where = &city;
+    at.id = from;
+    at.amount = count;
+    if (!describing(at, false, text, sizeof(text)) || !*text)
         return false;
-    i32 cost[NUM_RESOURCES];
-    get_upgrade_cost(from, to, 1, cost);
-    for (int i = 0; i < NUM_RESOURCES; ++i) {
-        if (cost[i] < 0 || cost[i] > INT_MAX / count)
-            return false;
-    }
-    offer.source = from;
-    offer.target = to;
-    offer.count = count;
-    for (int j = 0; j < NUM_RESOURCES; ++j)
-        offer.price[j] = cost[j] * count;
-    return true;
-}
-
-static bool showPrice(TCreatureType from, TCreatureType to, int count)
-{
-    if (!handles(onScreenHint))
-        return false;
-    ScreenHint hint = {HintUpgrade};
-    hint.screen = TownScreen;
-    hint.player = giCurPlayer;
-    if (!snapshotWallet(hint.wallet, giCurPlayer) || !quoteStack(hint.offer, from, to, count))
-        return false;
-    strncpy(hint.before, GetArmyName(from, count), sizeof(hint.before) - 1);
-    strncpy(hint.after, GetArmyName(to, count), sizeof(hint.after) - 1);
-    const std::string text = screenHint(hint);
-    if (text.empty())
-        return false;
-    townHint(text.c_str());
+    townHint(text);
     return true;
 }
 
@@ -121,14 +98,14 @@ static void upgradeHint(town& city,int widget)
     const TCreatureType to=TCreatureType(upgradedMonster(from,UpgradedCreatureType(from),false));
     if (!unitAvailable(to) || to==from)
         return;
-    if (showPrice(from, to, count))
+    if (showPrice(city, from, count))
         s_upgradeShown = true;
 }
 
 void upgradeKey(town& city,const heroWindow* panel,int widget,bool down)
 {
     if (down) {
-        if (!handles(onScreenHint))
+        if (!handles(onDescribing))
             return;
         s_upgradePanel=panel;
         s_upgradeOrigin=widget;
@@ -155,7 +132,7 @@ UpgradeLine::UpgradeLine(const town* city,int from,int to,int count) : m_shown(f
 {
     if (!city || !unitAvailable(to) || !gpTownManager || gpTownManager->currTown!=city)
         return;
-    m_shown = showPrice(TCreatureType(from), TCreatureType(to), count);
+    m_shown = showPrice(*city, TCreatureType(from), count);
     if (m_shown)
         s_upgradeShown = true;
 }
@@ -166,81 +143,6 @@ UpgradeLine::~UpgradeLine()
         s_upgradeShown=false;
         townHint("");
     }
-}
-
-// A stack belongs to its city or hero, never to the last player to visit.
-// Garrison slots occupy 0..6 and the visitor's army occupies 7..13.
-static armyGroup* roster(town& city, bool guest)
-{
-    const THeroID id = guest ? city.occupyingHero : city.garrisonHero;
-    if (id == eHeroNone)
-        return guest ? NULL : &city.get_army();
-    if (unsigned(id) >= kNumHeroes)
-        return NULL;
-    hero* owner = gpGame->GetHero(id);
-    return owner && owner->playerOwner == giCurPlayer ? &owner->heroArmy : NULL;
-}
-
-bool townOffers(town& city, UpgradeQuote& quote)
-{
-    memset(&quote, 0, sizeof(quote));
-    quote.wallet.player = -1;
-    if (!localOwner(city) || !snapshotWallet(quote.wallet, giCurPlayer))
-        return false;
-    quote.town = city.id;
-    quote.guest = city.occupyingHero;
-    quote.governor = city.garrisonHero;
-    for (int i = 0; i < 14; ++i) {
-        UpgradeOffer& offer = quote.units[i];
-        offer.source = offer.target = -1;
-        armyGroup* group = roster(city, i >= 7);
-        if (!group || group->numTroops[i % 7] <= 0)
-            continue;
-        const TCreatureType from = group->armies[i % 7];
-        if (!unitAvailable(from))
-            continue;
-        offer.source = from;
-        // The creature window, A-click and button use the same dwelling,
-        // disabled-upgrade and option 174 rules for actual purchases.
-        quoteStack(offer, from, TCreatureType(upgradeTarget(&city, NULL, from)), group->numTroops[i % 7]);
-    }
-    return true;
-}
-
-static bool selectedRole(const ScreenCommand& e, int i)
-{
-    switch (e.role) {
-    case TargetButton: return e.button[0] != 0;
-    case TargetGarrison: return i < 7;
-    case TargetVisitor: return i >= 7;
-    case TargetGarrisonSlot: return unsigned(e.slot) < 7 && i == e.slot;
-    case TargetVisitorSlot: return unsigned(e.slot) < 7 && i == 7 + e.slot;
-    default: return false;
-    }
-}
-
-// The script chooses whole stacks. The host derives every price and
-// replacement from this town and checks the same offer after a dialog.
-bool upgradePayment(const ScreenCommand& e, const ScreenCommandResult& r, ResourceDelta& payment)
-{
-    if (e.screen != TownScreen || e.upgrades.wallet.player != giCurPlayer ||
-        r.prompt.kind != (e.role == TargetButton ? PromptQuestion : PromptNone))
-        return false;
-    bool any = false;
-    for (int i = 0; i < 14; ++i) {
-        if (!r.selected[i])
-            continue;
-        const UpgradeOffer& offer = e.upgrades.units[i];
-        if (!selectedRole(e, i) || offer.count <= 0 || !unitAvailable(offer.target))
-            return false;
-        any = true;
-        for (int j = 0; j < NUM_RESOURCES; ++j) {
-            if (offer.price[j] > INT_MAX + payment.change[j])
-                return false;
-            payment.change[j] -= offer.price[j];
-        }
-    }
-    return any && canAdjust(e.upgrades.wallet, payment);
 }
 
 // A modal answer belongs to this player, map, town and parent window.
@@ -266,35 +168,6 @@ public:
                (gpWindowManager ? gpWindowManager->lastActive : NULL) == m_window;
     }
 };
-
-bool upgradeUnits(town& city, const Listener& who, const ScreenCommand& e, const ScreenCommandResult& r)
-{
-    ResourceDelta payment = {0};
-    if (!localOwner(city) || !upgradePayment(e, r, payment))
-        return false;
-    const bool ask = r.prompt.kind == PromptQuestion;
-    if (ask) {
-        const TownView before(city);
-        if (!before.current() || e.player != giCurPlayer)
-            return false;
-        if (showPrompt(r.prompt) != 1 || !activeListener(who) || !before.current())
-            return true;
-    }
-    UpgradeQuote current;
-    if (!townOffers(city, current) || memcmp(&current, &e.upgrades, sizeof(current)) ||
-        !canAdjust(current.wallet, payment))
-        return ask;
-    applyChange(current.wallet, payment);
-    for (int i = 0; i < 14; ++i) {
-        if (!r.selected[i])
-            continue;
-        armyGroup& group = *roster(city, i >= 7);
-        syncRanks(group);
-        group.armies[i % 7] = TCreatureType(current.units[i].target);
-        syncRanks(group);
-    }
-    return true;
-}
 
 // Window 500, gem_town_menu.erm: rows of a picture with a text. Rows that find
 // no room are reached with the scroll bar, one row a step. The numbers are the

@@ -55,11 +55,12 @@ void levelGained(const hero& who, char* note, unsigned size);
 // have the numbers of `screen` and `screenRole` in era/schema.py.
 struct ScreenPlace {
     int screen, item, slot;
+    int id, amount;       // a creature and how many, for "training"
     const char* button;   // of a rule, empty for the game's own
     const hero* who;
     const town* where;
     ScreenPlace(int screen, int item, int slot = -1)
-        : screen(screen), item(item), slot(slot), button(""), who(0), where(0) {}
+        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(0), where(0) {}
 };
 // Before the game acts on the click or the key. True if a rule took it.
 // `at` is the square under the mouse for a click on the map.

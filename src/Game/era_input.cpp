@@ -274,42 +274,6 @@ static bool visiblePoint(const type_point& pos)
            mapExtra && (GetMapExtra(pos) & (1 << giCurPlayer)) != 0;
 }
 
-static hero* mapTarget(const type_point& pos)
-{
-    if (!visiblePoint(pos))
-        return NULL;
-    const NewmapCell* cell = gpAdvManager->GetCell(pos);
-    if (!cell || cell->type != HERO || !cell->is_trigger)
-        return NULL;
-    for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
-        const THeroID id = gpCurPlayer->heroes[i];
-        if (unsigned(id) >= kNumHeroes || id != cell->extraInfo)
-            continue;
-        hero* target = gpGame->GetHero(id);
-        if (target && target->playerOwner == giCurPlayer && target->get_location() == pos)
-            return target;
-    }
-    return NULL;
-}
-
-static bool selectMapHero(const ScreenCommand& e, const type_point& pos, bool dismiss)
-{
-    hero* target = mapTarget(pos);
-    if (!target || target->id != e.mapHero || target->id == e.hero ||
-        target == gpGame->GetCurrHero() || !gpAdvManager->advWindow)
-        return false;
-    if (dismiss) {
-        target->Deallocate(true, false);
-        gpAdvManager->Reseed(0, 0);
-        gpAdvManager->UpdateRadar(true, true, false, false, false);
-        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
-        gpAdvManager->RedrawAdvScreen(true, true);
-    } else {
-        gpAdvManager->SetHeroContext(THeroID(e.mapHero), 0, false, true);
-    }
-    return true;
-}
-
 bool cancelWalk(const army& stack,int goal)
 {
     return setting(World::SettingKeepIdleWalk) && stack.Is(creatureDoubleWide) && goal==stack.gridIndex;
@@ -563,12 +527,11 @@ bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject
         return false;
     }
     return (r.action == RequestPanel) == (r.panel != OpenNone) &&
-           (r.action == RequestNavigate) == (r.move != NavigateNone) &&
            (r.action == RequestMode) == (r.mode != SwitchToNone) &&
            (r.action == RequestOrder) == (r.order != OrderAllNone) &&
            (r.action == RequestEdit || r.action == RequestTrainer) == (r.entry != EditClose) &&
            (r.action == RequestEdit || r.action == RequestTrainer || r.action == RequestCareer || !r.selection) &&
-           (r.action == RequestUpgrade || (r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
+           ((r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
            validPrompt(r.prompt) &&
            validNotice(r, inspect);
 }
@@ -714,38 +677,12 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
             return true;
         }
         break;
-    case RequestUpgrade:
-        if (gpTownManager && gpTownManager->currTown && upgradeUnits(*gpTownManager->currTown, who, e, r)) {
-            if (gpTownManager && gpTownManager->currTown && gpTownManager->currTown->id == e.upgrades.town) {
-                gpTownManager->ResetStrips();
-                gpTownManager->RedrawTownScreen();
-            }
-            return true;
-        }
-        break;
     case RequestMode: return e.localSide && switchMode(*gpCombatManager, r.mode);
     case RequestOrder: return e.localSide && orderAll(*gpCombatManager, r.order == OrderAllWait);
     case RequestSurrender: return e.localSide && surrenderPanel(*gpCombatManager);
     case RequestInspect:
-        if (e.screen == AdventureScreen && e.role == TargetMap && e.hero >= 0 && e.hero == e.mapHero &&
-            input.pointer && selected && mapTarget(*input.pointer) == selected)
-            return showGeneral(selected);
         return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2 &&
                gpCombatManager && gpCombatManager->Heroes[e.slot] && showGeneral(gpCombatManager->Heroes[e.slot]);
-    case RequestNavigate:
-        if (e.screen != AdventureScreen || e.role != TargetMap || !e.down || !input.pointer)
-            return false;
-        if (r.move == NavigateSelectHero)
-            return selectMapHero(e, *input.pointer, false);
-        break;
-    case RequestLoad:
-        if (e.screen != AdventureScreen || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
-            return false;
-        if (input.quickLoad && !network()) {
-            *input.quickLoad = true;
-            return true;
-        }
-        break;
     }
     return false;
 }
@@ -818,15 +755,11 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestTrainer: return validEditor(e, r, input);
     case RequestCareer: return (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0;
     case RequestBanner: return e.screen == HeroScreen && e.role == TargetArmy && unsigned(e.slot) < 7;
-    case RequestUpgrade: return e.screen == TownScreen;
     case RequestMode:
     case RequestOrder:
     case RequestSurrender: return e.screen == BattleScreen && e.localSide;
     case RequestInspect:
-        return (e.screen == AdventureScreen && e.role == TargetMap && e.hero >= 0 && e.hero == e.mapHero) ||
-               (e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2);
-    case RequestNavigate: return e.screen == AdventureScreen && e.role == TargetMap && e.down;
-    case RequestLoad: return e.screen == AdventureScreen;
+        return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2;
     default: return false;
     }
 }
@@ -840,25 +773,13 @@ bool propose(const Listener& who, ScreenCommand& e, ScreenCommandResult& r, cons
     if (!emitOne(who, e, r))
         return false;
     const bool offered = input ? offeredHere(e, r, *input) : subjectAction(e, r.action);
-    const bool dismissal = previous == PromptQuestion && e.reply == 1 && e.mapHero >= 0 &&
-                           e.screen == AdventureScreen && e.role == TargetMap && e.mapHero != e.hero;
     const bool preference = previous == PromptQuestion && e.reply == 1 && e.followers.own &&
                             e.followers.count > 0 && r.pause != e.followers.idle;
     if (!offered || !coherent(e, r, !input) ||
         (r.action == RequestPreference ? !preference : r.pause != 0) ||
-        (r.move == NavigateDismissHero && !dismissal) ||
         (previous != PromptNone && r.action != RequestNone && r.action != RequestConsume &&
-         r.action != RequestPrompt && r.action != RequestNotice && r.action != RequestPreference &&
-         r.move != NavigateDismissHero)) {
+         r.action != RequestPrompt && r.action != RequestNotice && r.action != RequestPreference)) {
         rejectRequest(who, "inconsistent screen command");
-        return false;
-    }
-    bool selected = false;
-    for (int i = 0; i < 14; ++i)
-        selected = selected || r.selected[i];
-    ResourceDelta payment = {0};
-    if (selected != (r.action == RequestUpgrade) || (selected && !upgradePayment(e, r, payment))) {
-        rejectRequest(who, "invalid town upgrade order");
         return false;
     }
     return r.action != RequestNone;
@@ -891,11 +812,6 @@ bool currentScreen(const Listener& who, const ScreenCommand& e, const Gesture& i
             fresh.button != e.followers.button || fresh.held != e.followers.held)
             return false;
     }
-    if (e.mapHero >= 0) {
-        hero* target = input.pointer ? mapTarget(*input.pointer) : NULL;
-        if (!target || target->id != e.mapHero || strcmp(target->name, e.mapName))
-            return false;
-    }
     return true;
 }
 
@@ -903,8 +819,7 @@ void continueCommand(const Listener& who, ScreenCommand& e, ScreenCommandResult&
 {
     if (!gpGame || !gpWindowManager || unsigned(e.player) >= kNumPlayers)
         return;
-    const MemoryActor subject = e.mapHero >= 0 ? MemoryActor::forHero(e.mapHero, e.player) :
-                                e.followers.own ? MemoryActor::forHero(e.hero, e.player) :
+    const MemoryActor subject = e.followers.own ? MemoryActor::forHero(e.hero, e.player) :
                                 MemoryActor::forPlayer(e.player);
     const int turn = gpGame->get_current_turn();
     heroWindow* window = gpWindowManager ? gpWindowManager->lastActive : NULL;
@@ -922,8 +837,6 @@ void continueCommand(const Listener& who, ScreenCommand& e, ScreenCommandResult&
             notice(r.notice, r.picture, r.item, r.popup);
         else if (r.action == RequestPreference)
             store(AssassinsIdle, e.hero, r.pause);
-        else if (r.action == RequestNavigate && r.move == NavigateDismissHero && input.pointer)
-            selectMapHero(e, *input.pointer, true);
         return;
     }
     rejectRequest(who, "too many screen prompts");
@@ -963,8 +876,6 @@ bool deliver(ScreenCommand& e, const Gesture& input)
 
 bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, const Listener* controls)
 {
-    e.mapHero = -1;
-    e.mapName[0] = 0;
     if (e.button[0] || !((e.role == TargetEnemyHero && e.screen == AdventureScreen) ||
         (e.role == TargetGuild && e.screen == TownScreen) ||
         (e.screen == GuildScreen && (e.role == TargetGuildSpell || e.role == TargetSpellbook))))
@@ -989,7 +900,7 @@ bool activateOption(const OptionButton& option)
     e.player = giCurPlayer;
     e.screen = OptionsScreen;
     e.device = InputLeft;
-    e.slot = e.digit = e.hero = e.actor = e.mapHero = -1;
+    e.slot = e.digit = e.hero = e.actor = -1;
     e.network = network();
     return deliver(e, input);
 }
@@ -1120,6 +1031,15 @@ bool buildingClicked(const town& city, int building, bool right)
     return clicked(at, right, gpInputManager ? gpInputManager->GetCurrQuals() : 0, NULL);
 }
 
+bool heldKey(int key)
+{
+    static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
+    const unsigned at = key - KEYCODE_Q;
+    // A letter is looked for by what the player's layout prints.
+    const int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, 1));
+    return code && (GetKeyState(code) & 0x8000) != 0;
+}
+
 bool askLoad()
 {
     if (network() || !gpWindowManager || !gpAdvManager || gpWindowManager->lastActive != gpAdvManager->advWindow)
@@ -1180,14 +1100,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     screenModifiers(e, msg.qualifier);
     e.hero = selected ? selected->id : -1;
     e.player = giCurPlayer;
-    e.mapHero = -1;
-    if (screen == AdventureScreen && e.role == TargetMap && e.down && input.pointer) {
-        hero* target = mapTarget(*input.pointer);
-        if (target) {
-            e.mapHero = target->id;
-            strncpy(e.mapName, target->name, sizeof(e.mapName) - 1);
-        }
-    }
     e.scanner = trainingOption(Scanner);
     e.tool = currentTool();
     e.localSide = screen == BattleScreen && gpCombatManager && unsigned(gpCombatManager->currControl) < 2 &&
@@ -1195,11 +1107,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.people = screen == BattleScreen && gpCombatManager && gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1];
     e.actor = e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.network = network();
-    e.heldA = screen == TownScreen && (GetKeyState('A') & 0x8000) != 0;
-    e.upgrades.wallet.player = -1;
-    if (screen == TownScreen && (e.heldA || e.role == TargetButton) && e.device == InputLeft &&
-        gpTownManager && gpTownManager->currTown)
-        townOffers(*gpTownManager->currTown, e.upgrades);
     e.magicWeek = read(CurrentMagicWeek, 0);
     if (screen == AdventureScreen && e.device == InputRight && e.role == TargetKingdom &&
         handles(onScreenCommand) && unsigned(giCurPlayer) < kNumPlayers) {

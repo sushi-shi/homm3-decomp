@@ -3,6 +3,7 @@
 #include "era_factions.h"
 #include "era_dialog.h"
 #include "era_options.h"
+#include "era_town_menu.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -200,6 +201,14 @@ int townVortexSet(town& self, Call& c)
         return refuse(c, "the town has no Mana Vortex");
     self.ManaVortexFull = c.args[0] != 0;
     return Done;
+}
+
+int townTraining(town& self, Call& c)
+{
+    if (!unitAvailable(c.args[0]))
+        return fault(c, "this game lacks the creature");
+    const int next = upgradeTarget(&self, NULL, TCreatureType(c.args[0]));
+    return number(c, unitAvailable(next) && next != c.args[0] ? next : -1);
 }
 
 int townRename(town& self, Call& c)

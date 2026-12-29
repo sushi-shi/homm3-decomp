@@ -1198,9 +1198,6 @@ troop = record("Company", unit=creatureId, count=stock, level=integer, fight=int
 editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable stack victories center")
 # Every offer describes one whole stack. Slot 0..6 is the garrison,
 # 7..13 the visitor. A target of -1 cannot be bought in this town.
-upgradeOffer = record("UpgradeOffer", source=creatureId, target=creatureId, count=stock, price=Array(stock, 7))
-upgradeQuote = record("UpgradeQuote", town=integer, guest=integer, governor=integer, wallet=wallet,
-                      units=Array(upgradeOffer, 14))
 screen = Choice("adventure battle hero meeting town recruit hall kingdom options guild townMenu battleMargin spellbook dialog")
 # Normalize host input before invoking a rule. Slot numbering starts at
 # zero within the named control. Only a digit has a number, only a placed
@@ -1212,29 +1209,27 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
-                    "movementBar manaBar building date guilds")
-screenAction = Choice("none consume notice load edit trainer mode career panel order navigate "
-                      "banner upgrade inspect surrender research prompt preference cast assign clear study")
+                    "movementBar manaBar building date guilds training")
+screenAction = Choice("none consume notice edit trainer mode career panel order "
+                      "banner inspect surrender research prompt preference study")
 screenPanel = Choice("none difficulty peons achievements commander week")
-screenMove = Choice("none route selectHero dismissHero")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
                     hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
 inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5))
 followers = record("Followers", count=amount, idle=bool, own=bool, held=bool, button=bool)
-# A prompt continues only the claiming listener. mapHero is a visible hero
-# belonging to the viewer. A hidden location supplies no identity or name.
+# A prompt continues only the claiming listener.
 event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=screenKey, digit=Range(-1,9),
-      step=Range(0,8), reply=integer, mapHero=integer, mapName=Text(48),
-      townShortcut=bool, shift=bool, ctrl=bool, leftCtrl=bool, alt=bool, heldA=bool,
+      step=Range(0,8), reply=integer,
+      townShortcut=bool, shift=bool, ctrl=bool, leftCtrl=bool, alt=bool,
       role=screenRole, slot=Range(-1,29), skillsArea=bool, covered=bool, button=Text(24), hero=integer, player=integer,
       network=bool, scanner=bool, tool=Range(0,9),
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
-      stockChanges=Array(wrapping,7), friendly=bool, upgrades=upgradeQuote, sight=inspection,
+      stockChanges=Array(wrapping,7), friendly=bool, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
-      dict(action=screenAction, panel=screenPanel, move=screenMove, mode=screenMode, order=screenOrder,
-           entry=editCommand, selection=Range(-1,9), selected=Array(bool,14), prompt=prompt,
+      dict(action=screenAction, panel=screenPanel, mode=screenMode, order=screenOrder,
+           entry=editCommand, selection=Range(-1,9), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
@@ -1298,8 +1293,9 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,71), button=
       dict(handled=bool))
 # The line below the screen, or with "popup" the box beside the mouse, is
 # about to describe an item. The result starts as the game's own text,
-# empty where the game says nothing.
-event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), popup=bool,
+# empty where the game says nothing. For "training", the line of the town
+# about better troops, "id" is the creature and "amount" how many there are.
+event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), id=integer, amount=integer, popup=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
       dict(text=Text(768)), preview=True)
 
@@ -1308,13 +1304,12 @@ event("ScreenControls", dict(screen=screen, player=integer,
                              sprite=Text(64)),
       dict(count=Range(0, 16), items=Array(screenControl, 16), backpackArrows=bool), query=True, preview=True)
 # The first message replaces the base text. Suffixes follow in listener order.
-hintKind = Choice("surrender status help guild upgrade spell")
+hintKind = Choice("surrender status help guild spell")
 previewLine = Choice("none book hit rise heal loss sacrifice raise")
 spellPreview = record("SpellPreview", line=previewLine, pattern=Text(320), spell=Range(-1,80), unit=Text(96),
                       low=integer, high=integer, count=integer, start=integer, health=integer, total=integer, wound=integer)
 event("ScreenHint",dict(kind=hintKind, screen=screen, player=integer, module=Text(65),
       button=Text(24), original=Text(480), name=Text(48), cost=integer, available=integer,
-      offer=upgradeOffer, wallet=wallet, before=Text(96), after=Text(96),
       slot=Range(-1,29),
       preview=spellPreview),
       dict(message=Text(480), suffix=Text(128)),query=True, preview=True)
@@ -3049,7 +3044,7 @@ def generate():
     # The editor's command list is shared with the host's dispatch switch.
     for prefix, choice in (("Shortcut", controlKey), ("Replace", replacement), ("Hint", hintKind),
                            ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
-                           ("Request", screenAction), ("Open", screenPanel), ("Navigate", screenMove),
+                           ("Request", screenAction), ("Open", screenPanel), 
                            ("SwitchTo", screenMode), ("OrderAll", screenOrder),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),

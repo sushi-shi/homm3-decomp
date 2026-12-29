@@ -47,7 +47,7 @@ end
 -- square is. Shift with a click on another hero selects that hero, and
 -- with Alt as well sends the hero away.
 local function mapClick(e: E.Clicked, r: E.ClickedResult)
-    local game, ui, hero, player = W.game, W.ui, e.hero, e.player
+    local ui, hero, player = W.ui, e.hero, e.player
     local square = e.square
     if e.ctrl or not player or not square then return end
     local thing = square.object

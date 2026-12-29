@@ -11,13 +11,7 @@ struct TownCommand;
 struct TownCommandResult;
 bool constructionRequested(const TownCommandResult& r);
 bool snapshotTownCommand(TownCommand& e, const town& city, int player, const hero* leader);
-struct UpgradeQuote;
 struct ResourceDelta;
-struct ScreenCommand;
-struct ScreenCommandResult;
-bool townOffers(town& city, UpgradeQuote& quote);
-bool upgradePayment(const ScreenCommand& e, const ScreenCommandResult& r, ResourceDelta& payment);
-bool upgradeUnits(town& city, const Listener& who, const ScreenCommand& e, const ScreenCommandResult& r);
 // Shows the price of an upgrade in the status line of the town.
 class UpgradeLine {
     bool m_shown;

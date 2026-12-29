@@ -383,6 +383,8 @@ query("Town", "recruits", [("dwelling", INT)], INT, "How many wait for hire in a
 command("Town", "setRecruits", [("dwelling", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
 query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
 var("Town", "vortex", BOOL, "The Mana Vortex is charged. It is once a week.")
+query("Town", "training", [("creature", INT)], Ref("Creature"),
+      "What the town trains a creature into today, nothing if it cannot.")
 command("Town", "rename", [("name", TEXT)],
         "Give the town another name of 1 to 63 characters. Refused for a blank name or one with a percent sign.")
 var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 1. Assignment moves it there, "
@@ -549,6 +551,8 @@ get("Creature", "plural", TEXT, "Several of them.")
 get("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
 get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
 get("Creature", "upgrade", Ref("Creature"), "What it can be trained into, nothing for the best of its line.")
+query("Creature", "trainingCost", [("into", INT), ("resource", INT)], INT,
+      "What it costs to train one of them into another creature, in one resource.")
 get("Creature", "attack", INT, "Attack skill.")
 get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "living", BOOL, "Neither undead nor a construct or an elemental.")
@@ -729,6 +733,7 @@ command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outs
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
 get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:07.")
 get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 without one.")
+query("UI", "pressed", [("key", INT)], BOOL, "Whether a key of the catalog is held down.")
 get("UI", "held", INT, "The artifact that hangs on the mouse pointer, -1 for none.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
 command("UI", "open", [("panel", TEXT)],

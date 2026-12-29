@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "recruit.h"
 #include "artifact.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
@@ -85,6 +86,15 @@ int creatureUpgrade(TCreatureTypeTraits&, Call& c)
 {
     const int next = gpGame->get_upgraded_creature_type(TCreatureType(c.id));
     return number(c, unitAvailable(next) ? next : -1);
+}
+
+int creatureTrainingCost(TCreatureTypeTraits&, Call& c)
+{
+    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= NUM_RESOURCES)
+        return fault(c, "unknown creature or resource");
+    i32 cost[NUM_RESOURCES];
+    get_upgrade_cost(TCreatureType(c.id), TCreatureType(c.args[0]), 1, cost);
+    return number(c, max(0, int(cost[c.args[1]])));
 }
 
 int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
