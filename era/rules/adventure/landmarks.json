@@ -261,7 +261,6 @@
       "resources": "Resources",
       "artifacts": "Artifacts",
       "enter": "Spend {movement:int} movement to enter. Each spin costs {stake:int} gold.",
-      "closed": "The artifact machine has closed.",
       "spin": "Spin {number:int} of {spins:int} for {stake:int} gold?",
       "packFull": "Your pack is full. A win pays gold.",
       "noMatch": "No match this time.",
@@ -270,9 +269,9 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_palace.play"
+      "Looking": "palace_of_dreams.look",
+      "Weighing": "palace_of_dreams.weigh",
+      "Visiting": "palace_of_dreams.visit"
     },
     "attributes": ["duration", "cost", "limit", "reward"],
     "bindings": [

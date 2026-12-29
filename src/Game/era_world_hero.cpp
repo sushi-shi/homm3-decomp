@@ -526,6 +526,18 @@ int heroCanWear(hero& self, Call& c)
     return number(c, false);
 }
 
+int heroPackRoom(hero& self, Call& c)
+{
+    return number(c, max(0, HERO_BACKPACK_CAPACITY - self.get_number_in_backpack(true)));
+}
+
+int heroStow(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
+        return fault(c, "unknown artifact");
+    return self.add_to_backpack(type_artifact(TArtifact(c.args[0]))) ? Done : refuse(c, "the pack is full");
+}
+
 int heroEquip(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)

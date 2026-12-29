@@ -1,7 +1,6 @@
 --!strict
 local C = require("../api/catalog")
 local E = require("../api/events")
-local G = require("../api/game")
 local T = require("../api/text")
 local Lessons = require("./landmark_lessons")
 local Site = require("./landmark_sites")
@@ -17,7 +16,6 @@ local captions: {read [number]: Caption} = {
     [id.earth] = {name = mushrooms.earthName, hint = mushrooms.earthHint},
     [id.fire] = {name = mushrooms.fireName, hint = mushrooms.fireHint},
     [id.academy] = T.battle_academy,
-    [id.palace] = T.palace_of_dreams,
     [id.skull] = T.living_skull,
     [id.market] = T.market_of_time,
     [id.school] = T.school_of_wizardry,
@@ -45,7 +43,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if not Site.owns(site) then return end
     if e.purpose ~= "value" and e.purpose ~= "hint" and e.purpose ~= "popup" then return end
     local offer = e.offer
-    local coins = offer.visit.wallet.resources[C.resource.gold]
     local record = view.personal[0]
     local status = ""
     local value = 0
@@ -64,10 +61,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         if view.canTravel then value = 450 end
     elseif site == id.merchant then
         if view.backpack > 0 then value = 250 end
-    elseif site == id.palace then
-        if record ~= view.day and coins >= 5000 and coins >= G.measure("cost", 0, {low = 1}) then
-            value = 100
-        end
     elseif site == id.skull then
         if view.state[0] ~= view.week then status = T.living_skull.freeVision() end
     elseif Site.schools[site] then

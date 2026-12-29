@@ -3,6 +3,7 @@
 #include "townmgr.h"
 #include "advmgr.h"
 #include "era_hero_view.h"
+#include "adventuremapwindow.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "inputmgr.h"
@@ -376,6 +377,8 @@ int uiRefresh(Call& c)
     if (!watching())
         return refuse(c, "nobody is watching");
     refreshDialog();
+    if (gpAdvManager && gpWindowManager->TopWindow() == gpAdvManager->advWindow)
+        refreshMapResources();
     return Done;
 }
 

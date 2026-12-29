@@ -17,7 +17,6 @@ local owners: {read [number]: string?} = {
     [sites.merchant] = "junk_merchant",
     [sites.stones] = "summoning_stones",
     [sites.academy] = "battle_academy",
-    [sites.palace] = "palace_of_dreams",
     [sites.skull] = "living_skull",
     [sites.market] = "market_of_time",
     [sites.school] = "school_of_wizardry",
