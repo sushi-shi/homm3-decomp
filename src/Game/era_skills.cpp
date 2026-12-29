@@ -28,6 +28,8 @@
 #include "army.h"
 #include "cmbtmgr.h"
 #include "spelldefs.h"
+#include "era_battle_hooks.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -277,58 +279,20 @@ bool chooseWarfareSkill(hero* who, int skill, bool right)
 
 int protectedDuration(const army* target, int spell, int rounds)
 {
-    if (!handles(onElementalWard) || unsigned(spell) >= kNumSpells ||
-        !gpCombatManager || gpCombatManager->giNextAction != COMBAT_ACTION_CAST_SPELL)
+    if (!gpCombatManager || gpCombatManager->giNextAction != COMBAT_ACTION_CAST_SPELL || rounds <= 0)
         return rounds;
-    const TSpellTraits& traits = akSpellTraits[spell];
-    ElementalWard e = { spell, traits.m_school, traits.m_karma < 0,
-                        (traits.m_flags & SPELL_FLAG_AI_ENCHANTMENT) != 0,
-                        {0}, rounds };
-    // Ward IDs and school bits both run Air, Fire, Water, Earth.
-    for (int i = 0; i < kNumSpellSchools; ++i) {
-        const int ward = eSpellProtectionFromAir + i;
-        e.wards[i] = target->spellInfluence[ward] > 0 ? int(target->spell_level[ward]) : -1;
-    }
-    ElementalWardResult r = { rounds };
-    return emit(e, r) && r.rounds > 0 ? r.rounds : rounds;
+    return max(1, stackNumber(*target, NumberRounds, rounds, NULL, false, spell));
 }
 
-static FieldHospitalResult hospital(const hero* who, bool bank=false, int deployed=0)
-{
-    FieldHospitalResult r = { who && who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0 };
-    if (who && handles(onFieldHospital)) {
-        FieldHospital e = {{0}};
-        for (int i=0; i<kNumSecSkills; ++i)
-            e.skills[i]=who->SSLevel[i];
-        e.level=who->Level;
-        e.specialty=-1;
-        if (unsigned(who->id)<kNumHeroes) {
-            const THeroSpecificAbility& ability=akHeroSpecificAbilities[who->id];
-            if (ability.m_type==eHeroAbilitySecondarySkill && unsigned(ability.m_skill)<kNumSecSkills)
-                e.specialty=ability.m_skill;
-        }
-        e.upgraded=upgradedTent();
-        e.equipped=r.tents;
-        e.bank=bank;
-        e.deployed=max(0,deployed);
-        emit(e, r);
-    }
-    return r;
-}
-
-int tentCount(const hero* who, bool creatureBank)
-{
-    return hospital(who, creatureBank).tents;
-}
-
-void pitchTents(combatManager& battle, bool creatureBank)
+void pitchTents(combatManager& battle)
 {
     static const int hexes[2] = {combatManager::LEFT_FIRSTAID_GRIDINDEX, combatManager::RIGHT_FIRSTAID_GRIDINDEX};
     for (int side = 0; side < 2; ++side) {
         const hero* who = battle.Heroes[side];
         if (!who || !machineEnabled(*who,eCreatureFirstAidTent))
             continue;
-        const int count = tentCount(who, creatureBank) - (who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0);
+        const int own = who->IsWieldingArtifact(eArtifactFirstAidTent);
+        const int count = heroNumber(HeroNumberTents, who, own, own, eCreatureFirstAidTent) - own;
         if (count <= 0)
             continue;
         // Reinforce the deployed machine. In particular the defender's
@@ -365,83 +329,58 @@ void pitchTents(combatManager& battle, bool creatureBank)
     }
 }
 
-// The recipient is alive and still waiting for the tent's ordinary healing.
-// Only Cure and beneficial timed enchantments can use that target.
-void tentCure(combatManager& battle, const army* tents, const army* target)
+static SpellLoans* s_loans;
+
+SpellLoans::SpellLoans(hero* left, hero* right) : m_open(true), m_lent(true)
 {
-    const hero* healer = battle.Heroes[tents->group];
-    if (!target || !healer || !handles(onFieldHospital))
-        return;
-    FieldHospitalResult r = hospital(healer, false, tents->numTroops);
-    if (r.spell<eSpellFirstCombatSpell || !r.power || r.power>tents->numTroops)
-        return;
-    const TSpellTraits& spell=akSpellTraits[r.spell];
-    if (r.spell!=eSpellCure && (spell.m_karma<=0 || !(spell.m_flags & SPELL_FLAG_DURATION) ||
-        (spell.m_flags & SPELL_FLAG_DAMAGE)))
-        return;
-    castAs(*tents, r.spell, target->gridIndex, r.mastery, r.power, true);
+    s_loans = this;
+    if (left)
+        heroFights(*left, right, COMBAT_ATTACKER);
+    if (right)
+        heroFights(*right, left, COMBAT_DEFENDER);
+    m_open = false;
 }
 
-static HospitalSpells* s_patients[2];
-
-HospitalSpells::HospitalSpells(hero* who) : m_hero(NULL), m_healer(NULL), m_count(0), m_tent(false)
+bool SpellLoans::lend(hero& who, SpellID spell)
 {
-    if (!who || !handles(onFieldHospital))
-        return;
-    FieldHospitalResult r = hospital(who);
-    if (!r.spells)
-        return;
-    m_tent = who->IsWieldingArtifact(eArtifactFirstAidTent);
-    for (int i = 0; i < r.spells; ++i) {
-        const int id = r.lessons[i];
-        if (id < 10 || id >= 70)
-            return;
-        for (int j = 0; j < i; ++j)
-            if (m_spells[j] == id)
-                return;
-        m_spells[i] = id;
-        m_known[i] = who->is_in_spellbook(SpellID(id));
-        m_available[i] = who->SpellIsAvailable(id);
-    }
-    m_count = r.spells;
-    m_healer = who;
-    again();
+    if (!m_open)
+        return false;
+    for (unsigned i = 0; i < m_loans.size(); ++i)
+        if (m_loans[i].who == &who && m_loans[i].spell == spell)
+            return true;
+    Loan loan = {&who, spell, who.is_in_spellbook(spell), who.SpellIsAvailable(spell)};
+    m_loans.push_back(loan);
+    who.AddSpell(spell);
+    return true;
 }
 
-void HospitalSpells::again()
+void SpellLoans::again()
 {
-    if (!m_healer || m_hero)
-        return;
-    m_hero = m_healer;
-    for (int i = 0; i < m_count; ++i)
-        m_hero->AddSpell(m_spells[i]);
-    s_patients[s_patients[0] ? 1 : 0] = this;
+    for (unsigned i = 0; !m_lent && i < m_loans.size(); ++i)
+        m_loans[i].who->AddSpell(m_loans[i].spell);
+    m_lent = true;
 }
 
-void HospitalSpells::end()
+void SpellLoans::end()
 {
-    if (!m_hero)
-        return;
     // A tome can grant access without teaching its spells.
-    for (int i = 0; i < m_count; ++i)
-        m_hero->SetSpellAccess(SpellID(m_spells[i]), m_known[i], m_available[i]);
-    const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1 + eArtifactFirstAidTent - eArtifactBallista);
-    if (m_tent && m_hero->get_artifact(slot).type == eArtifactNone)
-        m_hero->equip_artifact(eArtifactFirstAidTent, slot);
-    m_hero = NULL;
-    s_patients[s_patients[0] == this ? 0 : 1] = NULL;
+    for (unsigned i = 0; m_lent && i < m_loans.size(); ++i)
+        m_loans[i].who->SetSpellAccess(m_loans[i].spell, m_loans[i].known, m_loans[i].available);
+    m_lent = false;
 }
 
-HospitalSpells::~HospitalSpells()
+SpellLoans::~SpellLoans()
 {
     end();
+    s_loans = NULL;
 }
 
-void leaveHospital()
+bool lendSpell(hero& who, SpellID spell) { return s_loans && s_loans->lend(who, spell); }
+
+void returnLoans()
 {
-    for (int i = 0; i < 2; ++i)
-        if (s_patients[i])
-            s_patients[i]->end();
+    if (s_loans)
+        s_loans->end();
 }
 
 static TCreatureType s_roster[kNumTownTypes][TOWN_DWELLING_SLOTS];

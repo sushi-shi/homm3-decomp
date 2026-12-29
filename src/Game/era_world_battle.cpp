@@ -139,6 +139,7 @@ void endTimedChanges()
 
 // ---------------------------------------------------------------- Battle
 
+int gameBattle(Call& c) { return handle(c, battleOpen() ? 0 : -1); }
 int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 1)); }
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
@@ -148,6 +149,7 @@ int battleGround(combatManager& self, Call& c) { return number(c, self.m_magicTe
 int battleFort(combatManager& self, Call& c) { return number(c, self.fortificationLevel); }
 int battleShips(combatManager& self, Call& c) { return number(c, self.OnBoats); }
 int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : -1); }
+int battleLate(combatManager& self, Call& c) { return number(c, self.is_in_second_phase()); }
 int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
 int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
@@ -172,6 +174,25 @@ int battleHero(combatManager& self, Call& c)
     if (!validSide(c.args[0]))
         return fault(c, "a side is 0 for the attacker or 1 for the defender");
     return number(c, heroHandle(self.Heroes[c.args[0]]));
+}
+
+int spellMastery(combatManager& battle, int side, int spell, const army* target)
+{
+    hero* caster = battle.Heroes[side];
+    const SpellID id = SpellID(spell);
+    if (!caster || !combatSpell(spell) || !caster->is_in_spellbook(id) ||
+        caster->GetManaCost(id, battle.ArmyGroups[1 - side], battle.m_magicTerrain) > caster->mana ||
+        !battle.ValidSpellTargetArmy(id, side, target, true, combatManager::eCasterHero))
+        return -1;
+    return caster->get_spell_level(id, battle.m_magicTerrain);
+}
+
+int battleMastery(combatManager& self, Call& c)
+{
+    const army* target = findStack(c.args[2]);
+    if (!validSide(c.args[0]) || !combatSpell(c.args[1]) || !target)
+        return fault(c, "expected a side, a battle spell and a stack");
+    return number(c, spellMastery(self, c.args[0], c.args[1], target));
 }
 
 int battlePlayer(combatManager& self, Call& c)
@@ -702,6 +723,19 @@ int stackVolley(army& self, Call& c)
     b.giNextActionGridIndex = first;
     b.giNextActionGridIndex2 = second;
     return Done;
+}
+
+static int command(army& self, Call& c, int order)
+{
+    return giveOrder(*gpCombatManager, self, order) ? Done : refuse(c, "no order of the player is expected");
+}
+
+int stackWait(army& self, Call& c) { return command(self, c, COMBAT_ACTION_ARMY_WAIT); }
+int stackDefend(army& self, Call& c) { return command(self, c, COMBAT_ACTION_ARMY_DEFENSE); }
+
+int stackAwaits(army& self, Call& c)
+{
+    return number(c, expectsOrder(*gpCombatManager, self));
 }
 
 int stackShoot(army& self, Call& c)

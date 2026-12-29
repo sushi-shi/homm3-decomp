@@ -4,6 +4,7 @@
 #include <string>
 
 class army;
+class armyGroup;
 class combatManager;
 class hero;
 
@@ -23,6 +24,11 @@ bool battleSettles();
 // The number of a stack in the rules, -1 for one that is not in the battle.
 int stackHandle(const army* stack);
 
+// A hero goes into a battle and has come out of it. `before` is the army at
+// the beginning, NULL if the troops were not the hero's own.
+void heroFights(const hero& who, const hero* opponent, int side);
+void heroFought(const hero& who, const hero* opponent, int side, bool won, const armyGroup* before);
+
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);
 // The field is about to get its obstacles. True if the rules laid it.
@@ -38,10 +44,21 @@ void stackEntered(const army& stack);
 // A stack's turn has come up, once a round. Fear, bad morale or a spell can
 // still take it away.
 void stackReady(const army& stack);
+// The orders of the rules for a stack of the player. One that is given while
+// the turn begins waits until the player has the control.
+//
+//   stackTurn ---- giveOrder ----> waits ----> takeOrder
+//   a click, a key: giveOrder ---------------> the engine's next order
+bool expectsOrder(combatManager& battle, const army& stack);
+bool giveOrder(combatManager& battle, const army& stack, int order);
+void takeOrder(combatManager& battle);
 // It acts now. `again` if it has already acted or waited in this round.
 void stackTurn(combatManager& battle, const army& stack, bool again);
 // The order that is about to be carried out. False if a rule took it back.
 bool ordering(combatManager& battle);
+// Nothing takes the order back any more. A rule may turn a shot to another
+// stack or put another spell in place of the hero's.
+void aiming(combatManager& battle);
 // The numbers of the stacks, which may have changed or gone meanwhile.
 void ordered(combatManager& battle, int actor, int order, int hex, int target);
 
@@ -73,8 +90,9 @@ bool volley(const army& stack, int& count, int& percent);
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
-enum StackNumbers { NumberReplies, NumberDefense, NumberRange };
-int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false);
+enum StackNumbers { NumberReplies, NumberDefense, NumberRange, NumberRounds };
+int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
+                int spell = -1);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);
 }

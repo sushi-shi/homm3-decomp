@@ -179,7 +179,6 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
 // A devour request is provisional until the defender takes lethal damage.
 int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
                    bool& lands, int* preyHp = NULL, bool* blind = NULL);
-bool avoidSpell(const army* target, bool indirect);
 void afterHit(army* attacker, army* defender, bool ranged, int devoured = 0);
 bool strikeResponse(army* attacker, army* defender, bool ranged);
 void afterMelee(army* attacker, army* defender);

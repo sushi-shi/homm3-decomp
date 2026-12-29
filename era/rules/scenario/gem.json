@@ -39,7 +39,7 @@
   },
   "tactical_berserk": {
     "description": "An AI caster with Advanced Fire Magic or better may replace a Fireball, Inferno or Meteor Shower with Berserk if the spell is known, legal and affordable.",
-    "events": {"TacticalSpell": "classic_adjustments.tactics"},
+    "events": {"Aiming": {"rule": "classic_adjustments.tactics", "when": {"order": "spell"}}},
     "attributes": ["chance"],
     "bindings": [{"rule": "gem_rates.berserk", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
   },
@@ -115,9 +115,9 @@
       "defendAll": "Defend with all remaining eligible troops?"
     },
     "events": {
-      "ScreenControls": "battle_commands.orderButtons",
-      "ScreenCommand": "battle_commands.issueOrders",
-      "GroupOrder": "battle_commands.groupOrder"
+      "ScreenOpened": {"rule": "battle_commands.orderButtons", "when": {"screen": "battle"}},
+      "Clicked": {"rule": "battle_commands.issueOrders", "when": {"screen": "battle", "item": "button", "right": false}},
+      "StackTurn": "battle_commands.nextOrder"
     }
   },
   "town_training": {
@@ -184,7 +184,16 @@
   },
   "april_chaos": {
     "description": "Shuffle every tier of every town for the whole map. Dragons become undead, Grand Elves lose their bows, Skeletons slow down, spell discounts reverse and attacks sometimes go astray.",
-    "events": {"FestivalMix": "creature_variants.mix", "FestivalAction": "creature_variants.prank"},
+    "events": {
+      "FestivalMix": "creature_variants.mix",
+      "Aiming": [
+        {"rule": "creature_variants.stray", "when": {"order": "shoot"}},
+        {"rule": "creature_variants.cast", "priority": 100, "when": {"order": "spell"}}
+      ],
+      "Damaging": {"rule": "creature_variants.cheers", "when": {"magic": true, "estimate": false}},
+      "Ordered": {"rule": "creature_variants.calm", "when": {"order": "spell"}},
+      "HeroNumber": {"rule": "creature_variants.sacrifice", "when": {"what": "sacrifice"}}
+    },
     "attributes": ["power", "chance"], "media": "wog",
     "bindings": [
       {"name": "skeletonSpeed", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},

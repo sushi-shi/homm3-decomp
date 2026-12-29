@@ -2,6 +2,7 @@
 #include "era_rule_battle.h"
 #include "era_wog_text.h"
 #include "era_festival.h"
+#include "era_hooks.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_relics.h"
@@ -1403,7 +1404,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         sacrifice_army->bShowPowEffect = true;
         ShowSpellMessage(bIsMonsterSpell, spellId, sacrifice_army);
         PowEffect(eSpellEffectSacrifice_Slay, 1);
-        Resurrect(target, Era::sacrificePower(hitPointsResurrected), false);
+        Resurrect(target, Era::heroNumber(Era::HeroNumberSacrifice, castingHero, hitPointsResurrected, hitPointsResurrected), false);
         break;
     }
 

@@ -451,13 +451,6 @@ int spellImpact(const combatManager& b, const army& target, int spell, int base,
         DamagePass correction = { SpellCorrection, spell, base, b.Heroes[b.currControl], actor, -1 };
         amount = damagePass(b, target, correction, amount, live);
     }
-    if (live && Cast::active(spell)) {
-        festivalSpell(target, amount);
-        // Only damage can be dodged. Slow or Curse still work on such a stack.
-        if ((b.giNextAction == COMBAT_ACTION_CAST_SPELL || b.giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&
-            avoidSpell(&target, target.gridIndex != b.giNextActionGridIndex))
-            amount = 0;
-    }
     if (amount <= 0)
         return amount;
     // An order may trigger several secondary spells. Only the acting

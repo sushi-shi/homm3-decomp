@@ -163,18 +163,6 @@ int physicalDamage(const army* attacker, const army* defender, int damage, bool 
     return damage;
 }
 
-bool avoidSpell(const army* target, bool indirect)
-{
-    if (!handles(onAvoidSpell) || !indirect)
-        return false;
-    AvoidSpell e = { target->armyType, indirect, target->IsIncapacitated() };
-    AvoidSpellResult r = {0};
-    if (!emit(e, r) || !r.evade)
-        return false;
-    show(target, r.log, eSpellEffectPartialBlock);
-    return true;
-}
-
 // BM:C and BH:C ask about the live occupant. The cell names the same
 // stack for either hex of a wide creature and stores its corpses separately.
 bool firstSpellTargetLives(const combatManager& b, int hex)

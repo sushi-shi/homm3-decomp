@@ -4,8 +4,8 @@
 // Shared by the files that implement the members of era/world.py:
 // era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
 // era_world_map.cpp, era_world_contents.cpp, era_world_army.cpp,
-// era_world_catalog.cpp and era_world_rules.cpp, era_world_ui.cpp.
-// era_world_catalog.cpp, era_world_battle.cpp and era_world_ui.cpp.
+// era_world_catalog.cpp, era_world_battle.cpp, era_world_rules.cpp and
+// era_world_ui.cpp.
 // A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
@@ -92,6 +92,9 @@ int heroHandle(const hero* who);
 // The running battle is number 0. A stack has the number of its spawn.
 combatManager* findBattle(int id);
 army* findStack(int id);
+// The rank at which the hero of a side would cast a spell on a stack now, -1
+// if the hero does not know it, cannot pay for it or cannot aim it there.
+int spellMastery(combatManager& battle, int side, int spell, const army* target);
 // Take back the changes of stats whose rounds are over.
 void endTimedChanges();
 // Dialogs belong to the person at this computer during their own turn.

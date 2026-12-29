@@ -3,40 +3,62 @@ local E = require("../api/events")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local controls = require("./enhancement_controls")
+local State = require("../api/state")
 local Preferences = require("./preferences")
 
-local function orderButtons(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "battle" then return end
-    controls.imageButton(e, r, "wait_all", "b_allwait.def", T.group_orders.waitHint(), 735, 6, 12, 12)
-    controls.imageButton(e, r, "defend_all", "b_allwait.def", T.group_orders.defendHint(), 782, 6, 12, 12)
+local function orderButtons(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    local text = T.group_orders
+    local wait = W.ui:button("wait_all", "b_allwait.def", 735, 6)
+    if wait then
+        wait.hint, wait.help = text.waitHint(), text.waitHint()
+        wait:altKey(C.key.w)
+    end
+    local defend = W.ui:button("defend_all", "b_allwait.def", 782, 6)
+    if defend then
+        defend.hint, defend.help = text.defendHint(), text.defendHint()
+        defend:altKey(C.key.d)
+        defend:altKey(C.key.space)
+    end
 end
 
-local function issueOrders(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "battle" or not e.localSide then return end
-    local key = e.device == "keyboard" and e.down and e.alt
-    if controls.pressed(e, "wait_all") or (key and e.key == "W") then
-        r.order = "wait"
-    elseif controls.pressed(e, "defend_all") or (key and (e.key == "D" or e.key == "space")) then
-        r.order = "defend"
-    else
-        return
-    end
-    r.action = "order"
+-- The order that goes on for the next stacks of the same side in this round:
+-- 0 for none, 1 to wait, 2 to defend.
+local standing, side, round = State.battle("orders.kind"), State.battle("orders.side"), State.battle("orders.round")
+
+-- An exempt troop takes its own turn.
+local function exempt(stack: W.Stack, wait: boolean): boolean
+    return stack.creature == C.creature.arrowTowers or (wait and stack:is(C.trait.waiting))
+        or (stack:is(C.trait.machine) and Preferences.on("skipSiege"))
 end
 
-local function groupOrder(e: E.GroupOrder, r: E.GroupOrderResult)
-    local wait = e.command == "wait"
-    -- A change of controller ends the queue. An exempt troop takes its own turn.
-    if e.opposing or not e.human or not e.controlled or (wait and e.phase) then return end
-    if e.unit == C.creature.arrowTowers or (wait and e.waited)
-        or (e.siege and Preferences.on("skipSiege")) then
-        r.order = if e.begin then "cancel" else "skip"
-        return
-    end
-    r.order = "issue"
-    if e.begin and (e.versus or Preferences.on("confirmOrders")) then
-        r.question = if wait then T.group_orders.waitAll() else T.group_orders.defendAll()
+local function obey(stack: W.Stack, wait: boolean): boolean
+    return if wait then stack:wait() else stack:defend()
+end
+
+local function issueOrders(e: E.Clicked, r: E.ClickedResult)
+    local battle, wait = W.game.battle, e.button == "wait_all"
+    if not battle or (not wait and e.button ~= "defend_all") then return end
+    r.handled = true
+    local stack = battle.active
+    if not stack or not stack.awaits or (wait and battle.late) or exempt(stack, wait) then return end
+    if ((battle:human(0) and battle:human(1)) or Preferences.on("confirmOrders"))
+        and not W.ui:ask(if wait then T.group_orders.waitAll() else T.group_orders.defendAll()) then return end
+    if not obey(stack, wait) then return end
+    standing:set(battle, if wait then 1 else 2)
+    side:set(battle, battle.control)
+    round:set(battle, battle.round)
+end
+
+-- A change of controller or a new round ends the queue.
+local function nextOrder(e: E.StackTurn, _r: E.StackTurnResult)
+    local battle, stack = e.battle, e.stack
+    local kind = standing:get(battle)
+    if kind == 0 then return end
+    if battle.control ~= side:get(battle) or battle.round ~= round:get(battle) or not stack.awaits
+        or (kind == 1 and battle.late) then
+        standing:set(battle, 0)
+    elseif not exempt(stack, kind == 1) and not obey(stack, kind == 1) then
+        standing:set(battle, 0)
     end
 end
 
@@ -57,5 +79,5 @@ end
 
 return table.freeze({
     orderButtons = orderButtons,
-    issueOrders = issueOrders, groupOrder = groupOrder, portraits = portraits,
+    issueOrders = issueOrders, nextOrder = nextOrder, portraits = portraits,
 })

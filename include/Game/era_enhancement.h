@@ -12,9 +12,6 @@ namespace Era {
 // The numbers that rules and windows keep in the player's profile.
 int enhancementSetting(const char* name,int missing);
 bool keepEnhancementSetting(const char* name,int value);
-bool orderAll(combatManager& battle,bool wait);
-void nextOrder(combatManager& battle);
-void clearOrder();
 CSprite* combatPortrait(const hero& h);
 // A sprite named by a GEM option must fit its renderer. The caller owns a reference.
 CSprite* gemSprite(const char* name, EResourceType type, int width, int height);

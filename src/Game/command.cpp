@@ -1103,7 +1103,6 @@ void combatManager::ResetRound()
 {
     turn_number++;
     bool counted = Era::countRound(*this);
-    Era::clearOrder();
     if (InPlacementPhase && is_computer_action()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();
@@ -2218,7 +2217,7 @@ void combatManager::GetControl()
     ResetMouse();
     giNextAction = COMBAT_ACTION_NONE;
     DoSpellAI();
-    Era::nextOrder(*this);
+    Era::takeOrder(*this);
 }
 
 void combatManager::ResetMouse()

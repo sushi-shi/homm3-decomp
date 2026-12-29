@@ -20,6 +20,7 @@
 #include "era_landmarks.h"
 #include "era_magic.h"
 #include "era_repairs.h"
+#include "era_skills.h"
 #include "era_dialog.h"
 #include "era_options.h"
 #include "era_rule_events.h"
@@ -229,6 +230,13 @@ int heroKnows(hero& self, Call& c)
     return number(c, self.is_in_spellbook(SpellID(c.args[0])));
 }
 
+int heroLend(hero& self, Call& c)
+{
+    const TSpellTraits* spell = findSpell(c.args[0]);
+    if (!spell || !(spell->m_flags & SPELL_FLAG_COMBAT))
+        return fault(c, "expected a battle spell");
+    return lendSpell(self, SpellID(c.args[0])) ? Done : refuse(c, "no battle of this hero is about to begin");
+}
 int heroTeach(hero& self, Call& c)
 {
     if (!findSpell(c.args[0]))

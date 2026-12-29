@@ -58,12 +58,14 @@ local function auras(_: E.Configuring, _r: E.ConfiguringResult)
     rules:aura(unit.ghostBehemoth, "luck", promoted)
 end
 
-local function tactics(e: E.TacticalSpell, r: E.TacticalSpellResult)
-    local fireball, inferno, meteorShower = 21, 22, 23
-    if not e.known or not e.valid or e.mana < e.price
-        or (e.spell ~= fireball and e.spell ~= inferno and e.spell ~= meteorShower) then return end
-    local chance = G.measure("chance", 0, {rank = e.fire})
-    if chance > 0 then r.berserk = G.roll(1, 10000) <= chance end
+local function tactics(e: E.Aiming, r: E.AimingResult)
+    local battle, target = e.battle, e.target
+    if not target or battle:human(battle.control) or (r.spell ~= C.spell.fireball and r.spell ~= C.spell.inferno
+        and r.spell ~= C.spell.meteorShower) then return end
+    local rank = battle:mastery(battle.control, C.spell.berserk, target)
+    if rank < 0 then return end
+    local chance = G.measure("chance", 0, {rank = rank})
+    if chance > 0 and G.roll(1, 10000) <= chance then r.spell = C.spell.berserk end
 end
 
 local function battles(e: E.BattlePrepare, r: E.BattlePrepareResult)

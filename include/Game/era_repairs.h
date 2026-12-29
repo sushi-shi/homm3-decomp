@@ -54,7 +54,6 @@ void regainTurn(army& stack);
 bool freeAttackHex(int hex);
 bool hasAttackSpace(const army& stack, int target);
 bool meleeCommander(army& stack);
-int tacticalChoice(combatManager& b,int spell,int hex);
 enum Influence { MoraleAura, MoralePenalty, LuckAura, LuckPenalty };
 int influence(const armyGroup* group,Influence kind,int* creature=0);
 bool describeInfluence(const armyGroup* group,Influence kind,std::string& line);

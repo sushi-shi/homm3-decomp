@@ -37,6 +37,7 @@
 #include "era_rule_combat.h"
 #include "era_human_ai.h"
 #include "townmgr.h"
+#include "era_battle_hooks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -253,7 +254,7 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
         clearCare();
     if (handles(onBattleTraining) || handles(onBattleReward))
         battleOwners(left,right);
-    if (!handles(onFieldRescue) && !handles(onSkillClash) && !handles(onBattleReward))
+    if (!handles(onHeroFought) && !handles(onSkillClash) && !handles(onBattleReward))
         return;
     owners[0]=left;
     owners[1]=right;
@@ -273,33 +274,15 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
     }
 }
 
-void FieldSkills::aid(hero* who,int side)
+void FieldSkills::returned(const hero& who,const hero* opponent,int side,bool won) const
 {
-    if (!handles(onFieldRescue) || !who || unsigned(who->playerOwner)>=kNumPlayers || !groups[side])
-        return;
-    armyGroup& group=*groups[side];
-    FieldRescue e={{0}};
-    fieldMastery(*who,e.leader);
-    strncpy(e.hero,who->name,sizeof(e.hero)-1);
-    for (int i=0; i<7; ++i) {
-        int type=group.armies[i];
-        if (unitAvailable(type) && type==units[side][i] && group.numTroops[i]>0 &&
-            group.numTroops[i]<quantity[side][i]) {
-            e.losses[i]=quantity[side][i]-group.numTroops[i];
-            e.health[i]=akCreatureTypeTraits[type].hitPoints;
-        }
+    armyGroup before;
+    const bool own=groups[side]==&who.heroArmy;
+    for (int i=0; own && i<7; ++i) {
+        before.armies[i]=TCreatureType(units[side][i]);
+        before.numTroops[i]=quantity[side][i];
     }
-    FieldRescueResult r={-1};
-    if (!emit(e,r) || r.slot<0 || r.count<1 || r.count>e.losses[r.slot])
-        return;
-    group.numTroops[r.slot]+=r.count;
-    syncRanks(group);
-    if (r.notice[0] && gpGame->IsLocalHuman(who->playerOwner) && who->playerOwner==gpGame->GetLocalPlayerGamePos()) {
-        std::vector<type_dialog_resource> pictures;
-        addPicture(pictures,RES_MONSTER,group.armies[r.slot]);
-        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
-        refreshDialog();
-    }
+    heroFought(who,opponent,side,won,own ? &before : NULL);
 }
 
 void FieldSkills::finish()
@@ -317,8 +300,12 @@ void FieldSkills::reward(hero* left,hero* right,int winner,bool human)
 {
     hero* sides[2]={left,right};
     finish();
-    if (unsigned(winner)<2)
-        aid(sides[winner],winner);
+    // The victor first.
+    for (int i=0; i<2; ++i) {
+        const int side=winner==1 ? 1-i : i;
+        if (sides[side] && unsigned(sides[side]->playerOwner)<kNumPlayers)
+            returned(*sides[side],sides[1-side],side,side==winner);
+    }
     spoils(sides,units,quantity,winner,human);
 }
 

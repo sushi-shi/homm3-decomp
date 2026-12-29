@@ -159,7 +159,12 @@
     "messages": {
       "skillHint": "Deploy additional tents and cast Cure when healing."
     },
-    "events": {"FieldHospital": "battle_options.tents"},
+    "events": {
+      "HeroNumber": {"rule": "battle_options.tents", "when": {"what": "tents"}},
+      "HeroFights": "battle_options.lessons",
+      "HeroFought": {"rule": "battle_options.packing", "priority": 100},
+      "Ordering": {"rule": "battle_options.cure", "when": {"order": "heal"}}
+    },
     "attributes": ["growth"],
     "bindings": [
       {
@@ -175,7 +180,7 @@
       "skillHint": "A tent can rescue casualties after victory.",
       "rescueMany": "{hero} saves {count:int} soldiers."
     },
-    "events": {"FieldRescue": "battle_options.rescue"},
+    "events": {"HeroFought": {"rule": "battle_options.rescue", "when": {"won": true}}},
     "attributes": ["power"],
     "bindings": [{"rule": "training_rates.rescue", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },
@@ -195,7 +200,7 @@
   },
   "elemental_protection": {
     "description": "The strongest matching elemental ward shortens hostile enchantments. A positive duration lasts at least one round.",
-    "events": {"ElementalWard": "battle_options.duration"},
+    "events": {"StackNumber": {"rule": "battle_options.duration", "when": {"number": "rounds"}}},
     "attributes": ["duration"],
     "bindings": [
       {

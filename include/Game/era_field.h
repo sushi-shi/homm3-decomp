@@ -23,7 +23,7 @@ class FieldSkills {
     hero* owners[2];
     armyGroup* groups[2];
     int units[2][7],quantity[2][7],mana[2];
-    void aid(hero* who,int side);
+    void returned(const hero& who,const hero* opponent,int side,bool won) const;
     void seal(int side,bool human);
 public:
     FieldSkills();

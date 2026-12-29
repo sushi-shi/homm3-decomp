@@ -220,7 +220,8 @@ combatCaster = record("CombatCaster", resurrection=stat, spell=Range(0,69), rank
 # The Orb of Vulnerability suppresses "spellImmune", but innateResistance
 # applies even under the Orb. A mass spell needs a chance of at least
 # massThreshold percent. A zero revivalTier imposes no tier limit on whom
-# the creature raises. The definitions of a feature set these four.
+# the creature raises. "quietShot": its shots leave Blind in place if a hero
+# commands it. The definitions of a feature set these five.
 creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageScope, luck=damageScope,
                         hourglass=hourglassScope, independentLuck=bool, badLuckRoll=stat,
                         badLuckPenalty=Range(0,100), shareLuck=bool, rage=attackRage,
@@ -229,7 +230,7 @@ creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageSc
                         flyingChargePenalty=bool, survivorsOnly=bool, teleport=bool, scanArmy=bool,
                         elementalGuard=Range(0,100), deniesGrowth=bool, contact=strikeSpell,
                         after=strikeReward, caster=combatCaster,
-                        spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+                        spellImmune=bool, quietShot=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
                         revivalTier=Range(0,8))
 event("Creature", dict(id=creatureId, level=integer, expanded=bool,
                        original=Array(creatureBase,197)),
@@ -765,6 +766,13 @@ event("BattleSetup", dict(battle=theBattle), dict())
 # themselves and the game adds none. Without "tactics" nobody arranges the
 # troops before the battle.
 event("FieldLaid", dict(battle=theBattle), dict(own=bool, tactics=bool))
+# A hero goes into a battle, before the armies are on the field, and has come
+# out of it. The game fights some battles between computers only on paper and
+# calls both for them as well. "side" is 0 for the attacker. "army" is what
+# stood in the hero's seven places at the beginning.
+event("HeroFights", dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), side=Range(0,1)), dict())
+event("HeroFought", dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), side=Range(0,1), won=bool,
+                         army=Array(gift,7)), dict())
 event("BattleStarted", dict(battle=theBattle), dict())
 event("RoundStarted", dict(battle=theBattle), dict())
 event("StackEntered", dict(battle=theBattle, stack=aStack), dict())
@@ -776,9 +784,16 @@ event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # An order is given to a stack and later has been carried out. "target" is
 # who stands on the hex. A rule may take the order back before. The stack
 # then keeps its turn, or loses it if the computer gave the order.
+#
+# "Aiming" comes when nothing can take the order back any more. A rule can
+# turn a shot to another stack, whose number it writes into "aim", or put
+# another spell in place of the hero's. The hero pays for the new one. The
+# game ignores a spell that the hero could not cast there.
 fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
 event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                        hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool))
+event("Aiming", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
+                     hex=Range(-1,186), target=Ref("Stack")), dict(aim=integer, spell=Range(-1,80)))
 event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                       hex=Range(-1,186), target=Ref("Stack")), dict())
 # A special order of the stack whose turn it is. The game asks what it could
@@ -800,8 +815,8 @@ event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Rang
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                        role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
-# "magic" tells a spell from a blow and "beside" is a stack that was not
-# aimed at. "base" is the damage before
+# "magic" tells a spell from a blow and "beside" is a stack that the order
+# was not aimed at. "base" is the damage before
 # resistances and "amount" what other rules have made of it. The game also
 # asks for the forecast that a player sees and for the computer's plans.
 # Then "estimate" is set and a rule can neither change anything nor draw.
@@ -818,9 +833,10 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
+# "rounds" is how long the "spell" of a hero will last on it.
 # Other rules may have changed the value already.
-event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense range"), base=integer,
-                          other=Ref("Stack"), ranged=bool),
+event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense range rounds"), base=integer,
+                          other=Ref("Stack"), ranged=bool, spell=Range(-1,80)),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
@@ -829,8 +845,6 @@ event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, su
 
 
 
-event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),
-      dict(evade=bool, log=Text(160)))
 # ECombatAction in game order. Keep the requested order across changes of
 # controller and carry the selected action through the end of its turn.
 battleOrder = Choice("none spell move defend retreat surrender melee shoot wait catapult cast cure skip ability")
@@ -1157,11 +1171,10 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth")
-screenAction = Choice("none consume notice edit trainer mode career panel order "
+screenAction = Choice("none consume notice edit trainer mode career panel "
                       "banner inspect surrender research prompt preference study")
 screenPanel = Choice("none achievements commander")
 screenMode = Choice("none melee ranged magic")
-screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
                     hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
 inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5), answer=Text(640))
@@ -1175,7 +1188,7 @@ event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=s
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
       stockChanges=Array(wrapping,7), friendly=bool, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
-      dict(action=screenAction, panel=screenPanel, mode=screenMode, order=screenOrder,
+      dict(action=screenAction, panel=screenPanel, mode=screenMode,
            entry=editCommand, selection=Range(-1,9), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
@@ -1213,8 +1226,10 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   sailing       the same at sea
 #   maxMana       spell points that the hero recovers to
 #   nightMana     what one night without a Mage Guild brings back
-heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
-                    "movement sailing maxMana nightMana")
+#   tents         how many First Aid Tents go into a battle, except against a creature bank
+#   sacrifice     the hit points that the spell Sacrifice brings back
+heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage "
+                    "vortexMana movement sailing maxMana nightMana tents sacrifice")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1300,15 +1315,9 @@ event("Warfare", dict(change=Choice("initialize set cycle choose members"),
                       current=integer, skill=integer, level=mastery,
                       mastery=Array(mastery, 3)),
       dict(representative=Range(-1, 27), level=mastery, members=Array(Range(0, 27), 3), prompt=Text(1024)))
-event("FieldHospital", dict(skills=Array(mastery,28), level=integer, specialty=Range(-1,27),
-                            upgraded=bool, equipped=bool, bank=bool, deployed=stock),
-      dict(tents=Range(0,1000), spells=Range(0,3), lessons=Array(Range(0,69),3),
-           spell=Range(0,69), mastery=mastery, power=stock))
 
 
 
-event("ElementalWard", dict(spell=integer, school=integer, harmful=bool, enchantment=bool,
-                            wards=Array(Range(-1, 3), 4), rounds=integer), dict(rounds=integer))
 
 
 # An id of zero describes an ordinary map object by object and subtype.
@@ -1955,8 +1964,6 @@ event("CounterSpell",dict(caster=Range(0,1), hero=Text(64), victim=Text(64),
       dict(cancel=bool, resume=bool, log=Text(300)))
 event("SkillClash",dict(leader=fieldMastery,mana=amount,hero=Text(16),rival=Text(16)),
       dict(sealed=amount,notice=Text(300),skill=Range(-1,27)))
-event("FieldRescue",dict(leader=fieldMastery,health=Array(stock,7),
-      losses=Array(damage,7),hero=Text(16)),dict(slot=Range(-1,6),count=amount,notice=Text(300)))
 wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
                        growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
                        fight=Array(stock,197))
@@ -2093,11 +2100,6 @@ event("AIItem",dict(hero=integer, town=integer, day=integer, night=bool, battle=
            recipient=Range(0,20), sale=stock))
 
 
-event("Retinue", dict(leader=creatureId, unit=creatureId, originalSlot=integer, hp=stock, shots=stock),
-      dict(hp=stock, shots=stock))
-event("FiringEffect", dict(unit=creatureId, target=creatureId, hero=integer, blind=stock),
-      dict(preserveBlind=bool))
-event("SkeletonGain", dict(start=Array(stock,7), finish=Array(stock,7)), dict(remove=Array(stock,7)))
 
 
 event("HeroTemplate",dict(hero=Range(0,155)),
@@ -2521,9 +2523,6 @@ event("GuardTalent",dict(options=challenge,unit=creatureId,object=integer,subtyp
       dict(picks=Array(Range(0,30),4)))
 
 
-event("GroupOrder",dict(command=Choice("wait defend"),begin=bool,opposing=bool,
-      human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,versus=bool,unit=creatureId),
-      dict(order=Choice("cancel skip issue"),question=Text(260)))
 
 
 stockItem=record("PreviewItem",label=Text(64))
@@ -2620,14 +2619,9 @@ event("TownCommand",dict(city=townContext,origin=townSource,building=integer,npc
 event("FestivalMix",dict(mode=Choice("new saved legacy"),sources=Array(Range(0,8),126)),dict(
       sources=Array(Range(0,8),126),undeadDragons=bool,disarm=creatureId,
       slow=creatureId,speed=Range(0,99),reverseDiscount=bool))
-event("FestivalAction",dict(kind=Choice("arrow action sacrifice"),targets=Range(0,21)),
-      dict(index=Range(-1,20),prank=bool))
 
 
 
-# Price includes the enemy's surcharges, terrain and caster's discounts.
-event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bool,
-      mana=integer,price=integer),dict(berserk=bool))
 
 
 
@@ -2648,7 +2642,7 @@ def generate():
     for prefix, choice in (("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement), ("Hint", hintKind),
                            ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Request", screenAction), ("Open", screenPanel), 
-                           ("SwitchTo", screenMode), ("OrderAll", screenOrder),
+                           ("SwitchTo", screenMode), 
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),

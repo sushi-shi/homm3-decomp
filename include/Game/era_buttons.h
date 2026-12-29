@@ -22,6 +22,8 @@ struct AdventureLookResult;
 bool coherentLook(const AdventureLook& e, const AdventureLookResult& r);
 // Prefixes belong to the adjusted trigger, suffixes to the restored cell.
 void decorateMapHint(const AdventureLook& event, char* text, unsigned capacity);
+// The button of a rule that a key presses while Alt is held, NULL for none.
+const char* altButton(Screen screen, int key);
 // The recorder uses the name even while an underlying window is asleep.
 const char* addedButton(int widget);
 std::string addedHint(int widget);

@@ -1114,7 +1114,6 @@ void combatManager::LoadArmies(bool is_surrounded)
         placed += Era::putCommander(*this, side, placed, is_surrounded);
         numArmies[side] = placed;
     }
-    Era::clearOrder();
     Era::clearRounds();
     // OnSetupBattlefield, from the file with the highest number to those without one.
     Era::creatureStart(*this);
@@ -1127,7 +1126,9 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::gearAuras(*this);
     Era::describeMachines(*this);
     Era::fieldTraining(*this);
-    Era::pitchTents(*this, is_surrounded || Era::skipMachines());
+    // The guards of a creature bank leave no room for more tents.
+    if (!is_surrounded && !Era::skipMachines())
+        Era::pitchTents(*this);
     Era::beginChallenge(*this,map_point);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);

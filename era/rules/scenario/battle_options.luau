@@ -5,6 +5,8 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Hex = require("../api/hex")
+local State = require("../api/state")
 
 -- Tactics adds speed. The definition switches the phase before a battle off.
 local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -60,45 +62,67 @@ local function healing(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value = math.min(1000000, (bonus + (if e.what == "tentLow" then 1 else 25)) * e.amount)
 end
 
-local healingSpells = table.freeze({37, 38, 39}) -- Cure, Resurrection, Animate Dead
-local function tents(e: E.FieldHospital, r: E.FieldHospitalResult)
-    if e.bank then return end
-    local rank = e.skills[C.skill.firstAid]
-    local specialist = e.specialty == C.skill.firstAid
-    if specialist then
-        r.spells = math.max(rank, 1)
-        for i = 1, r.spells do r.lessons[i - 1] = healingSpells[i] end
-    end
-    if rank == 0 then return end
-    r.tents += G.measure("growth", if specialist then 2 else 1, {
-        rank = rank, level = if e.upgraded then 0 else e.level, high = 1000 - r.tents,
-    })
-    if e.deployed > 0 then
-        r.spell = healingSpells[1]
-        r.mastery = rank
-        r.power = e.deployed
-    end
+local healingSpells = table.freeze({C.spell.cure, C.spell.resurrection, C.spell.animateDead})
+local function healer(hero: W.Hero): boolean
+    return hero.specialty == 0 and hero.specialtySubject == C.skill.firstAid
 end
 
-local function rescue(e: E.FieldRescue, r: E.FieldRescueResult)
-    local leader = e.leader
-    if not leader.worn[C.item.firstAidTent] then return end
-    local rank = leader.skills[C.skill.firstAid]
-    if leader.worn[C.item.ammoCart] then rank += 1 end
-    local budget = G.measure("power", G.roll(1, 50), {rank = rank, level = leader.level})
+local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = e.hero
+    local rank = if hero then hero:skill(C.skill.firstAid) else 0
+    if not hero or rank == 0 then return end
+    r.value += G.measure("growth", if healer(hero) then 2 else 1, {
+        rank = rank, level = if W.game.rules.upgradedTent then 0 else hero.level, high = 1000 - r.value,
+    })
+end
+
+-- A specialist casts healing spells in a battle and never loses the tent.
+local keepsTent = State.hero("hospital.tent")
+local function lessons(e: E.HeroFights, _r: E.HeroFightsResult)
+    local hero = e.hero
+    if not healer(hero) then return end
+    for i = 1, math.clamp(hero:skill(C.skill.firstAid), 1, #healingSpells) do hero:lend(healingSpells[i]) end
+    keepsTent:set(hero, if hero:wears(C.item.firstAidTent) then 1 else 0)
+end
+
+local function packing(e: E.HeroFought, _r: E.HeroFoughtResult)
+    local hero = e.hero
+    if keepsTent:get(hero) == 0 then return end
+    keepsTent:set(hero, 0)
+    if not hero:wears(C.item.firstAidTent) then hero:equip(C.item.firstAidTent) end
+end
+
+-- The tents cast Cure on whom they are about to heal.
+local function cure(e: E.Ordering, _r: E.OrderingResult)
+    local tent, target = e.stack, e.target
+    local hero = if tent then tent.owner else nil
+    local rank = if hero then math.min(hero:skill(C.skill.firstAid), 3) else 0
+    if tent and target and rank > 0 then tent:cast(C.spell.cure, target.hex, rank, tent.count) end
+end
+
+local function rescue(e: E.HeroFought, _r: E.HeroFoughtResult)
+    local hero, army = e.hero, e.hero.army
+    if not army or not hero:wears(C.item.firstAidTent) then return end
+    local rank = hero:skill(C.skill.firstAid)
+    if hero:wears(C.item.ammoCart) then rank += 1 end
+    local budget = G.measure("power", G.roll(1, 50), {rank = rank, level = hero.level})
     -- Each affordable group has an equal chance, including groups after empty slots.
-    local tickets: {number} = {}
-    for i = 0, #e.losses - 1 do
-        if e.losses[i] > 0 and e.health[i] > 0 and e.health[i] <= budget then
-            table.insert(tickets, i)
+    local tickets: {{troop: W.Troop, lost: number, health: number}} = {}
+    for _, troop in ipairs(army.troops) do
+        local before, creature = e.army[troop.slot - 1], W.game:creature(troop.creature)
+        local lost = before.count - troop.count
+        if creature and before.unit == troop.creature and lost > 0
+            and creature.health > 0 and creature.health <= budget then
+            table.insert(tickets, {troop = troop, lost = lost, health = creature.health})
         end
     end
     if #tickets == 0 then return end
-    local slot = tickets[G.roll(0, #tickets - 1) + 1]
-    r.slot = slot
-    r.count = math.min(1000000, e.losses[slot], budget // e.health[slot])
-    r.notice = if r.count == 1 then T.first_aid.rescueOne({hero = e.hero})
-        else T.first_aid.rescueMany({count = r.count, hero = e.hero})
+    local saved = tickets[G.roll(0, #tickets - 1) + 1]
+    local count = math.min(1000000, saved.lost, budget // saved.health)
+    saved.troop.count += count
+    W.ui:message(if count == 1 then T.first_aid.rescueOne({hero = hero.name})
+        else T.first_aid.rescueMany({count = count, hero = hero.name}), {C.picture.creature, saved.troop.creature})
+    W.ui:refresh()
 end
 
 local function ownLosses(e: E.BattleResult, r: E.BattleResultResult)
@@ -110,27 +134,45 @@ local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
     if rank > 0 then r.value = G.measure("power", 0, {rank = rank, high = 100}) end
 end
 
-local function taper(e: E.SkeletonGain, r: E.SkeletonGainResult)
+local function skeleton(creature: number): boolean
+    return creature == C.creature.skeleton or creature == C.creature.skeletonWarrior
+end
+
+local function taper(e: E.HeroFought, _r: E.HeroFoughtResult)
+    local army = e.hero.army
+    if not army or e.hero:skill(C.skill.necromancy) == 0 then return end
     local start, finish = 0, 0
-    for i = 0, #e.start - 1 do
-        start += e.start[i]
-        finish += e.finish[i]
+    for i = 0, #e.army - 1 do
+        if skeleton(e.army[i].unit) then start += e.army[i].count end
     end
-    local allowance = G.measure("limit", math.min(start, 2147483647))
-    local excess = finish - start - allowance
+    for _, troop in ipairs(army.troops) do
+        if skeleton(troop.creature) then finish += troop.count end
+    end
+    local excess = finish - start - G.measure("limit", math.min(start, 2147483647))
     -- Only newly raised skeletons can be removed.
-    for i = 0, #e.start - 1 do
+    for _, troop in ipairs(army.troops) do
         if excess <= 0 then break end
-        local remove = math.min(excess, math.max(0, e.finish[i] - e.start[i]))
-        r.remove[i] = remove
+        if not skeleton(troop.creature) then continue end
+        local before = e.army[troop.slot - 1]
+        local remove = math.min(excess, math.max(0, troop.count - (if skeleton(before.unit) then before.count else 0)))
+        troop.count -= remove
         excess -= remove
     end
 end
 
-local function helpers(e: E.Retinue, r: E.RetinueResult)
-    if e.leader ~= C.creature.santaGremlin or e.originalSlot ~= -1 or e.hp <= 0 or e.hp >= 75 then return end
-    r.hp = G.measure("health", e.hp, {low = 1, high = e.hp})
-    r.shots = math.min(e.shots, 1)
+-- The guards who joined the battle beside a Santa Gremlin.
+local function helpers(e: E.BattleStarted, _r: E.BattleStartedResult)
+    for side = 0, 1 do
+        for _, gremlin in ipairs(e.battle:stacks(side)) do
+            if gremlin.creature ~= C.creature.santaGremlin or not gremlin.alive then continue end
+            for _, hex in ipairs(Hex.neighbors(gremlin.hex)) do
+                local guard = e.battle:at(hex)
+                if not guard or guard.id == gremlin.id or guard.side ~= side or guard.slot ~= 0 or guard.health >= 75 then continue end
+                guard.health = G.measure("health", guard.health, {low = 1, high = guard.health})
+                guard.shots = math.min(guard.shots, 1)
+            end
+        end
+    end
 end
 
 local function snow(hit: E.DamageContext, damage: number): number
@@ -144,22 +186,25 @@ end
 
 local winter = Combat.damage(snow)
 
-local function duration(e: E.ElementalWard, r: E.ElementalWardResult)
-    if not e.harmful or not e.enchantment or e.rounds <= 0 or e.spell <= 14 or e.spell >= 66 then return end
+local wards = {C.spell.protectAir, C.spell.protectFire, C.spell.protectWater, C.spell.protectEarth}
+local function duration(e: E.StackNumber, r: E.StackNumberResult)
+    local spell, earthquake, summons = W.game:spell(e.spell), 14, 66
+    if not spell or not spell.harmful or not spell.enchants or r.value <= 0
+        or e.spell <= earthquake or e.spell >= summons then return end
     local rank = -1
-    for school = 0, #e.wards - 1 do
-        if bit32.btest(e.school, bit32.lshift(1, school)) then
-            rank = math.max(rank, e.wards[school])
+    for i, ward in ipairs(wards) do
+        if bit32.btest(spell.schools, bit32.lshift(1, i - 1)) and e.stack:effect(ward) > 0 then
+            rank = math.max(rank, e.stack:effectRank(ward))
         end
     end
     if rank >= 0 then
-        r.rounds = G.measure("duration", e.rounds, {rank = rank, low = 1, high = e.rounds})
+        r.value = G.measure("duration", r.value, {rank = rank, low = 1, high = r.value})
     end
 end
 
 return table.freeze({
     formation = formation, shortcut = shortcut, quick = quick, fortification = fortification,
-    health = health, medicine = medicine, healing = healing, tents = tents, rescue = rescue,
+    health = health, medicine = medicine, healing = healing, tents = tents, lessons = lessons, packing = packing, cure = cure, rescue = rescue,
     ownLosses = ownLosses, raising = raising, taper = taper, helpers = helpers,
     winter = winter.apply, estimate = winter.estimate, duration = duration,
 })

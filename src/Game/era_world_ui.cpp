@@ -444,6 +444,16 @@ int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.item.he
 int buttonKey(ScreenButton& self, Call& c) { return number(c, self.key); }
 int buttonBeside(ScreenButton& self, Call& c) { return number(c, self.item.needsTownMenu); }
 
+int buttonAltKey(ScreenButton& self, Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] > KEYCODE_F12)
+        return fault(c, "unknown key, see the catalog");
+    if (self.alt[1])
+        return refuse(c, "the button has two keys already");
+    self.alt[self.alt[0] != 0] = c.args[0];
+    return Done;
+}
+
 int buttonKeySet(ScreenButton& self, Call& c)
 {
     if (c.args[0] < 0 || c.args[0] > KEYCODE_F12)

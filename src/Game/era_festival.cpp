@@ -30,14 +30,14 @@
 
 namespace Era {
 
-// The optional shuffle and combat effects are fixed by the map's rules.
+// The optional shuffle is fixed by the map's rules.
 struct FestivalTrait {
     int town,speed;
     unsigned attributes;
 };
 static FestivalTrait s_original[kNumCreatureAndSiegeWeaponTypes];
 static TCreatureType s_dwellings[kNumTownTypes][TOWN_DWELLING_SLOTS];
-static bool s_shuffled,s_reverse,s_nani;
+static bool s_shuffled,s_reverse;
 
 void endFestival()
 {
@@ -50,7 +50,7 @@ void endFestival()
         c.speed=s_original[i].speed;
         c.attributes=s_original[i].attributes;
     }
-    s_shuffled=s_reverse=s_nani=false;
+    s_shuffled=s_reverse=false;
 }
 
 // Two base-nine rows per town, with all seven tiers in each row.
@@ -134,58 +134,5 @@ void festivalDay(bool loading,bool first)
 int spellDiscount(int amount)
 {
     return s_shuffled && s_reverse && amount>0 ? -amount : amount;
-}
-
-static FestivalActionResult joke(int kind,int targets)
-{
-    FestivalAction e={kind,targets};
-    FestivalActionResult r={-1};
-    emit(e,r);
-    return r;
-}
-
-void festivalSpell(const army& target,int damage)
-{
-    if (!s_shuffled || !s_nani || damage<target.get_total_hit_points(false))
-        return;
-    launch_sample("gemNani.wav",-1,SOUND_CHANNEL_LOAD_PLAY);
-}
-
-void endFestivalAction() { s_nani=false; }
-
-// Runs before each action. A person's shot can hit any other stack on the
-// side of the target.
-void festivalAction(combatManager& b,army* shooter,bool shot,bool cast,int& hex)
-{
-    if (!s_shuffled)
-        return;
-    army* target=shot && shooter && b.ValidHex(hex) && unsigned(b.currControl)<2 &&
-        b.IsLocalHuman[b.currControl] ? b.cell[hex].get_army() : NULL;
-    if (target && unsigned(target->group)<2) {
-        int side=shooter->armyType==eCreatureBallista ? 1-target->group : target->group;
-        army* candidates[combatManager::MAX_COMBAT_ARMIES+1];
-        int n=0;
-        for (int i=0;i<b.numArmies[side];++i) {
-            army& a=b.Armies[side][i];
-            if (a.numTroops>0 && &a!=shooter && a.armyType!=eCreatureArrowTower && b.ValidHex(a.gridIndex))
-                candidates[n++]=&a;
-        }
-        FestivalActionResult r=joke(0,n);
-        // BG:E identifies the stack on either half of a wide target.
-        if (unsigned(r.index)<unsigned(n) && candidates[r.index]!=target) {
-            hex=candidates[r.index]->gridIndex;
-            // gem_scripts.erm 637-642 plays a sound in visible combat.
-            // Neither of the registrations at 586-587 creates a picture.
-            if (!b.IsQuickCombat())
-                launch_sample("gemToast.wav");
-        }
-    }
-    if (cast && joke(1,0).prank)
-        s_nani=true;
-}
-
-int sacrificePower(int hitPoints)
-{
-    return s_shuffled && joke(2,0).prank ? 1 : hitPoints;
 }
 }

@@ -579,27 +579,6 @@ bool meleeCommander(army& stack)
     return true;
 }
 
-int tacticalChoice(combatManager& b,int spell,int hex)
-{
-    if (!handles(onTacticalSpell) || unsigned(b.currControl)>=2 ||
-        b.IsLocalHuman[b.currControl] || !b.ValidHex(hex) || unsigned(spell)>=kNumSpells)
-        return spell;
-    hero* caster=b.Heroes[b.currControl];
-    army* target=b.cell[hex].get_army();
-    if (!caster || !target || !caster->is_in_spellbook(eSpellBerserk))
-        return spell;
-    TacticalSpell e={0};
-    e.spell=spell;
-    e.fire=caster->get_spell_level(eSpellBerserk,b.m_magicTerrain);
-    e.known=true;
-    e.mana=caster->mana;
-    e.price=caster->GetManaCost(eSpellBerserk,b.ArmyGroups[1-b.currControl],b.m_magicTerrain);
-    e.valid=b.ValidSpellTargetArmy(eSpellBerserk,b.currControl,target,true,combatManager::eCasterHero);
-    TacticalSpellResult r={0};
-    // combatManager::CastSpell will charge the chosen spell once.
-    return emit(e,r) && r.berserk && e.price<=caster->mana ? eSpellBerserk : spell;
-}
-
 // The strongest penalty in a category replaces the stock -1. Own-army
 // bonuses are additive. Both the hover text and the battle use this rule.
 int influence(const armyGroup* group,Influence kind,int* creature)

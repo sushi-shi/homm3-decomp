@@ -2,6 +2,8 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 
 local function curses(e: E.CreatureRanks, r: E.CreatureRanksResult)
     if e.basic then return end
@@ -33,6 +35,9 @@ local function curses(e: E.CreatureRanks, r: E.CreatureRanksResult)
     end
 end
 
+-- Set for the rest of a map whose dwellings are shuffled.
+local festival = State.game("festival")
+
 local function mix(e: E.FestivalMix, r: E.FestivalMixResult)
     if e.mode == "new" then
         -- Each of the fourteen slots has its own permutation of the nine towns.
@@ -54,18 +59,51 @@ local function mix(e: E.FestivalMix, r: E.FestivalMixResult)
     r.disarm = C.creature.grandElf
     r.slow = C.creature.skeleton
     r.speed = G.measure("power", 0, {high = 99})
+    festival:set(1)
 end
 
-local function prank(e: E.FestivalAction, r: E.FestivalActionResult)
-    if e.kind == "arrow" and e.targets <= 0 then return end
-    local rank = if e.kind == "arrow" then 0 elseif e.kind == "action" then 1 else 2
+-- 0 for a shot, 1 for a hero's spell, 2 for a sacrifice.
+local function happens(rank: number): boolean
     local chance = G.measure("chance", 0, {rank = rank})
-    if chance == 0 or G.roll(1, 10000) > chance then return end
-    if e.kind == "arrow" then
-        r.index = G.roll(0, e.targets - 1)
-    else
-        r.prank = true
-    end
+    return chance > 0 and G.roll(1, 10000) <= chance
 end
 
-return table.freeze({curses = curses, mix = mix, prank = prank})
+-- A person's shot can hit any other stack on the side of the target.
+local function stray(e: E.Aiming, r: E.AimingResult)
+    local battle, shooter, target = e.battle, e.stack, e.target
+    if festival:get() == 0 or not shooter or not target or not battle:human(battle.control) then return end
+    local side = if shooter.creature == C.creature.ballista then 1 - target.side else target.side
+    local others: {W.Stack} = {}
+    for _, stack in ipairs(battle:stacks(side)) do
+        if stack.alive and stack.id ~= shooter.id and stack.creature ~= C.creature.arrowTowers then
+            table.insert(others, stack)
+        end
+    end
+    if #others == 0 or not happens(0) then return end
+    local aim = others[G.roll(0, #others - 1) + 1]
+    if aim.id == target.id then return end
+    r.aim = aim.id
+    W.ui:sound("gemToast.wav")
+end
+
+-- The next spell that kills a whole stack has its own sound.
+local cheer = State.battle("festival.cheer")
+local function cast(e: E.Aiming, _r: E.AimingResult)
+    if festival:get() ~= 0 and happens(1) then cheer:set(e.battle, 1) end
+end
+
+local function cheers(e: E.Damaging, r: E.DamagingResult)
+    if cheer:get(e.battle) ~= 0 and r.amount >= e.target.life then W.ui:sound("gemNani.wav") end
+end
+
+local function calm(e: E.Ordered, _r: E.OrderedResult)
+    cheer:set(e.battle, 0)
+end
+
+local function sacrifice(_: E.HeroNumber, r: E.HeroNumberResult)
+    if festival:get() ~= 0 and happens(2) then r.value = 1 end
+end
+
+return table.freeze({
+    curses = curses, mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
+})

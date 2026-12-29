@@ -1,14 +1,14 @@
 {
   "quiet_shots": {
     "description": "A Ballista commanded by a hero can shoot a blinded enemy without waking the survivors.",
-    "definitions": {"creatures": {"ballista": {"traits": {"quietShot": true}}}},
+    "definitions": {"creatures": {"ballista": {"quietShot": true}}},
     "messages": {
       "hint": "A shot from a commanded army leaves Blind in place."
     }
   },
   "raising_limit": {
     "description": "Taper the amount raised after battle. A small army can reach 880 skeletons, then added capacity grows by 10% up to 15,000 and by 5% after that.",
-    "events": {"SkeletonGain": "battle_options.taper"},
+    "events": {"HeroFought": {"rule": "battle_options.taper", "priority": -100, "when": {"side": 0}}},
     "attributes": ["limit"],
     "bindings": [
       {
@@ -20,7 +20,7 @@
   "winter_guard": {
     "description": "Limit the health and shots of summoned helpers near a Santa Gremlin. Ice Bolt deals at most five damage per caster, including in forecasts.",
     "events": {
-      "Retinue": "battle_options.helpers",
+      "BattleStarted": "battle_options.helpers",
       "BattleDamage": {"rule": "battle_options.winter", "priority": -100},
       "BattleEstimate": {"rule": "battle_options.estimate", "priority": -100}
     },

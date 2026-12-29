@@ -37,6 +37,7 @@ struct Added : ButtonOwner {
     widget* control;
     Screen screen;
     bool needsTownMenu;
+    int alt[2];
     std::string hint;
     std::string help;
 };
@@ -57,6 +58,7 @@ struct Declaration {
     ScreenControl item;
     widget* covered;
     int key;      // of the keyboard, for the buttons of ScreenOpened
+    int alt[2];   // and with Alt held
 };
 
 typedef std::vector<Declaration> Controls;
@@ -132,7 +134,7 @@ const char* reserve(const ScreenControls& screen, const ScreenControl& item, con
     one.owner = owner;
     one.item = item;
     one.covered = item.replaces ? label : NULL;
-    one.key = 0;
+    one.key = one.alt[0] = one.alt[1] = 0;
     accepted.push_back(one);
     return NULL;
 }
@@ -177,8 +179,10 @@ void openScreen(Screen screen, int width, int height, Controls& accepted)
             const unsigned size = accepted.size();
             error = accepted.size() >= MaximumControls ? "too many controls on this screen"
                                                        : reserve(place, it->item, who, accepted, NULL);
-            if (accepted.size() > size)
+            if (accepted.size() > size) {
                 accepted.back().key = it->key;
+                memcpy(accepted.back().alt, it->alt, sizeof(it->alt));
+            }
         }
         if (error) {
             accepted.resize(before);
@@ -375,6 +379,7 @@ void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int hei
         entry.generation = one.owner.generation;
         entry.screen = screen;
         entry.needsTownMenu = b.needsTownMenu;
+        memcpy(entry.alt, one.alt, sizeof(entry.alt));
         entry.hint = expandNames(b.hint);
         entry.help = expandNames(b.help);
         entry.control = new textButton(b.x, b.y, b.width, b.height, id, b.sprite, b.caption, "smalfont.fnt",
@@ -434,6 +439,15 @@ TownOptions townOptions(const TownContext& city)
         rows.push_back(row);
     }
     return rows;
+}
+
+const char* altButton(Screen screen, int key)
+{
+    ButtonOwner owner;
+    for (Bindings::const_iterator i = s_bindings.begin(); key && i != s_bindings.end(); ++i)
+        if ((i->second.alt[0] == key || i->second.alt[1] == key) && buttonOwner(screen, i->first, owner))
+            return i->second.name.c_str();
+    return NULL;
 }
 
 const char* addedButton(int id)

@@ -5347,7 +5347,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     bool neutral = false;
     bool abandoned = false;
     Era::ArmyRecord notes;
-    Era::SkeletonLimit skeletons;
     i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
     bool rightHuman;
     bool leftHuman;
@@ -5355,7 +5354,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::BattleGear gear;
     preparation.supplies(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     Era::startSiege(leftHero, rightTown);
-    Era::HospitalSpells leftAid(leftHero), rightAid(rightHero);
+    Era::SpellLoans loans(leftHero, rightHero);
     Era::Disarmed disarmed;
     Era::FieldSkills skills;
     Era::BattleRewards rewards(leftHero, rightHero, rightTown);
@@ -5412,7 +5411,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     if (neutral && gpGame->get_cell(point)->type == MONSTER)
         disarmed.apply(leftHero,rightArmyGroup);
     preparation.reserves(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
-    skeletons.begin(leftHero);
     if (computers)
         gConfig.QuickCombat = 1;
     if (!rightHuman && !leftHuman && !replay && !computers) {
@@ -5447,7 +5445,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
         Era::aiBattleOver(leftHero, !leftWon);
-        skeletons.apply(leftHero);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
         const Era::MemoryActor frame = Era::MemoryActor::forMap();
@@ -5564,16 +5561,14 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
                 abandoned = !Era::fightOut(*gpCombatManager);
             }
             // An estimate or a canceled fight may have no last action.
-            leftAid.end();
-            rightAid.end();
+            loans.end();
             Era::rewardAction(true);
             if (abandoned || !rematch.again())
                 break;
             training.retry();
             preparation.retry();
             ruleBattle.retry();
-            leftAid.again();
-            rightAid.again();
+            loans.again();
             disarmed.again();
             if (anyField)
                 iSeed = Random(1, 1000);
@@ -5624,8 +5619,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
 
 combatFinished:
     ruleBattle.settle();
-    leftAid.end();
-    rightAid.end();
+    loans.end();
     Era::endSiege(leftHero, rightHero);
     const i32 iWinner = gpCombatManager->winner;
     const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;
@@ -5742,7 +5736,6 @@ combatFinished:
     if (!summoner && (leftWon || rightWon))
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
     Era::aiBattleOver(leftHero, !leftWon);
-    skeletons.apply(summoner ? NULL : leftHero);
     // Resolve the original hero's bounty and followers before succession.
     const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);

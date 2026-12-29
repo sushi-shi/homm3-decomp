@@ -2,6 +2,8 @@
 local G = require("../api/game")
 local E = require("../api/events")
 local Combat = require("../api/combat")
+local W = require("../api/world")
+local C = require("../api/catalog")
 local text = require("../api/text")
 
 local function has(unit: number, tag: string): boolean
@@ -25,15 +27,13 @@ local function defend(e: E.BattleStrike, r: E.BattleStrikeResult)
     end
 end
 
-local function quiet(e: E.FiringEffect, r: E.FiringEffectResult)
-    if e.hero >= 0 and e.blind > 0 and has(e.unit, "quietShot") then r.preserveBlind = true end
-end
 
-local function sidestep(e: E.AvoidSpell, r: E.AvoidSpellResult)
-    if e.indirect and has(e.creature, "avoidArea") then
-        r.evade = true
-        r.log = text.elusive_halflings.dodgeSpell()
-    end
+-- Only damage can be dodged. Slow or Curse still work on such a stack.
+local function sidestep(e: E.Damaging, r: E.DamagingResult)
+    if r.amount <= 0 or not has(e.target.creature, "avoidArea") then return end
+    r.amount = 0
+    W.ui:log(text.elusive_halflings.dodgeSpell())
+    e.target:show(C.effect.partialBlock)
 end
 
 local function dodges(hit: E.DamageContext): boolean
@@ -57,6 +57,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
 end
 
 return table.freeze({
-    defend = defend, quiet = quiet, sidestep = sidestep, reduce = evasion.apply,
+    defend = defend, sidestep = sidestep, reduce = evasion.apply,
     forecast = evasion.estimate, describe = describe,
 })

@@ -302,6 +302,10 @@ static bool surrenderPanel(combatManager& battle)
 // Windows sends Alt combinations as system keys. Only claim shortcuts
 // belonging to the current screen. In particular, keep the system menu
 // on Alt+Space outside a local battle with group orders enabled.
+namespace {
+int catalogKey(int scan);
+}
+
 bool altShortcut(unsigned key)
 {
     if (!gpWindowManager || !gpWindowManager->lastActive || !handles(onScreenCommand))
@@ -311,7 +315,7 @@ bool altShortcut(unsigned key)
         return gpCurPlayer && gpCurPlayer->IsLocalHuman() && gpAdvManager->advWindow->chatEdit &&
                !gpAdvManager->advWindow->chatEdit->focus && trainerShortcut(key);
     if (gpCombatManager && top == gpCombatManager->mainWindow &&
-        (key == 'W' || key == 'D' || key == VK_SPACE) && handles(onGroupOrder)) {
+        altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, 0)))) {
         combatManager& battle = *gpCombatManager;
         return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
                (!battle.mainWindow->m_chatEdit || !battle.mainWindow->m_chatEdit->focus);
@@ -539,7 +543,6 @@ bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject
     }
     return (r.action == RequestPanel) == (r.panel != OpenNone) &&
            (r.action == RequestMode) == (r.mode != SwitchToNone) &&
-           (r.action == RequestOrder) == (r.order != OrderAllNone) &&
            (r.action == RequestEdit || r.action == RequestTrainer) == (r.entry != EditClose) &&
            (r.action == RequestEdit || r.action == RequestTrainer || r.action == RequestCareer || !r.selection) &&
            ((r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
@@ -676,7 +679,6 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
         }
         break;
     case RequestMode: return e.localSide && switchMode(*gpCombatManager, r.mode);
-    case RequestOrder: return e.localSide && orderAll(*gpCombatManager, r.order == OrderAllWait);
     case RequestSurrender: return e.localSide && surrenderPanel(*gpCombatManager);
     case RequestInspect:
         return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2 &&
@@ -750,7 +752,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestCareer: return (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0;
     case RequestBanner: return e.screen == HeroScreen && e.role == TargetArmy && unsigned(e.slot) < 7;
     case RequestMode:
-    case RequestOrder:
     case RequestSurrender: return e.screen == BattleScreen && e.localSide;
     case RequestInspect:
         return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2;
@@ -957,8 +958,16 @@ bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, cons
     ScreenPlace at(e.screen, e.role, e.slot);
     findSubject(e, selected, at);
     int modifiers = msg.qualifier;
-    if (e.device == InputKeyboard)
-        return e.down && keyPressed(at, catalogKey(msg.codeX & 255), modifiers);
+    if (e.device == InputKeyboard) {
+        const int key = catalogKey(msg.codeX & 255);
+        const char* pressed = e.down && (modifiers & MESSAGE_MODIFIER_ALT) ? altButton(Screen(e.screen), key) : NULL;
+        if (!pressed)
+            return e.down && keyPressed(at, key, modifiers);
+        at.item = TargetButton;
+        at.slot = -1;
+        at.button = pressed;
+        return clicked(at, false, modifiers, NULL);
+    }
     if (gpInputManager)
         modifiers |= gpInputManager->GetCurrQuals();
     at.button = button.c_str();

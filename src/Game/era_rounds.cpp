@@ -191,7 +191,6 @@ void battleRound(combatManager& battle)
     }
     nextRound(battle);
     if (first) {
-        setupModes(battle);
         // OnBattleRound_Quit, after every other script.
         battleAuras(battle);
     }
@@ -210,7 +209,6 @@ void beforeAction(combatManager& b)
     actionScripts(b);
     const int hex=b.giNextActionGridIndex;
     if (b.giNextAction==COMBAT_ACTION_CAST_SPELL) {
-        b.giNextActionExtra=tacticalChoice(b,b.giNextActionExtra,hex);
         battleAction(b, AimHeroSpell, b.get_current_army(), COMBAT_ACTION_CAST_SPELL,
                      COMBAT_ACTION_CAST_SPELL, hex, b.ValidHex(hex) ? b.cell[hex].get_army() : NULL);
         castBegin(b,b.giNextActionExtra,hex);
@@ -246,8 +244,6 @@ void actionScripts(combatManager& b)
     if (fight && order == COMBAT_ACTION_CAST_SPELL)
         reflectMagic(b);
     battleAction(b, BeforeOrder, actor, action.requested);
-    if (order==COMBAT_ACTION_FIRST_AID_TENT_CURE && combatManager::ValidHex(hex))
-        tentCure(b,actor,b.cell[hex].get_army());
     battleAction(b, ResolveOrder, actor, action.requested);
     if (fight)
         castLots(b,strikes(b) ? actor : NULL,hex,order==COMBAT_ACTION_ARMY_SHOOT_ATTACK);
@@ -264,7 +260,7 @@ void actionScripts(combatManager& b)
                  combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL);
     if (order!=COMBAT_ACTION_CAST_SPELL)
         stackLesson(b);
-    festivalAction(b,actor,order==COMBAT_ACTION_ARMY_SHOOT_ATTACK,order==COMBAT_ACTION_CAST_SPELL,hex);
+    aiming(b);
     if (fight) {
         measureAction(actor,order,hex);
         if (order==COMBAT_ACTION_CATAPULT_SHOOT)
@@ -311,7 +307,6 @@ void actionEnds(combatManager& b)
         battleAction(b, ActedStack, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);
     endAction(b, resolveStack(action.actor));
-    endFestivalAction();
     reinforcementEnds();
     trainerAfterCast(b);
 }
@@ -322,7 +317,7 @@ void afterAction(combatManager& b)
     if (b.bBattleOver) {
         // DoVictory has dismissed the stacks.
         action.active = false;
-        leaveHospital();
+        returnLoans();
         action.morale = false;
         return;
     }
