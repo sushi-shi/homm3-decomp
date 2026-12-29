@@ -249,9 +249,9 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
         left->formation&=~hero::PlacementFormation;
     if (right && (clear || rates(right->SSLevel[eSecSkillBattleTactics]).clearPlacement))
         right->formation&=~hero::PlacementFormation;
-    if (advancedClasses())
+    if (handles(onFirstAid))
         clearCare();
-    if (advancedClasses() || handles(onBattleReward))
+    if (handles(onBattleTraining) || handles(onBattleReward))
         battleOwners(left,right);
     if (!handles(onFieldRescue) && !handles(onSkillClash) && !handles(onBattleReward))
         return;
@@ -486,7 +486,7 @@ static void scoutFind(hero* h, ScoutStep& e, ScoutStepResult& r)
         h->AddSpell(r.spell);
         return;
     }
-    if (!r.reward || !advancedClasses() || r.quantity>1000-e.discoveries[r.reward-1])
+    if (!r.reward || !hasCareers() || r.quantity>1000-e.discoveries[r.reward-1])
         return;
     scoutReport(e,r,NORMAL_DIALOG_DEFAULT);
     setCareerValue(h->id,Discoveries+r.reward-1,e.discoveries[r.reward-1]+r.quantity);
@@ -517,7 +517,7 @@ static bool scoutAhead(hero* h, const type_point& p, NewmapCell* tile)
     e.open=!tile->is_trigger && !tile->IsBlocked;
     for (i=0; i<7; ++i)
         e.troops[i]=h->heroArmy.numTroops[i]>0 && unitAvailable(h->heroArmy.armies[i]) ? h->heroArmy.armies[i] : -1;
-    if (advancedClasses())
+    if (hasCareers())
         for (i=0; i<6; ++i)
             e.discoveries[i]=min(1000,max(0,careerValue(e.hero,Discoveries+i)));
     describeStrays(e.strays);
@@ -525,7 +525,7 @@ static bool scoutAhead(hero* h, const type_point& p, NewmapCell* tile)
     r.unit=r.resource=r.picture=r.spell=-1;
     if (!emit(e,r))
         return false;
-    if (advancedClasses())
+    if (hasCareers())
         setCareerValue(h->id,ScoutLimit,r.limit);
     if (r.sight)
         gpGame->SetVisibility(p.x,p.y,p.z,h->playerOwner,r.sight,false);
@@ -539,7 +539,7 @@ static bool scoutAhead(hero* h, const type_point& p, NewmapCell* tile)
     h->mana=short(min(int(SHRT_MAX),int(h->mana)+r.mana));
     if (r.gold) {
         h->GiveResource(GOLD,r.gold);
-        if (advancedClasses())
+        if (hasCareers())
             countCareer(h->id,ScoutingGold,r.gold);
     }
     if (r.resource==NUM_RESOURCES) {

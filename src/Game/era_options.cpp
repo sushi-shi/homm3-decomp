@@ -88,20 +88,16 @@ void configureOptions()
 
 void applyArtifactRules()
 {
-    // Enable installed relics before the map's own restrictions are read.
-    if (advancedClasses())
-        for (int relic=141; relic<=143; ++relic)
-            if (relicAvailable(relic))
-                artifactTable[relic].m_disabled=false;
-    TArtifactTraits& banner = artifactTable[eArtifactWarlordsBanner];
-    if (handles(onBattleExperience) && banner.m_name && *banner.m_name)
-        banner.m_disabled = false;
     if (!handles(onMapOptions))
         return;
     for (int i=0; i<kNumArtifactTypes; ++i) {
-        if (i>=141 && s_options.artifacts[i]>=0 && (s_options.artifacts[i] ||
-                relicAvailable(i) || (i>=146 && unitAvailable(eCreatureBloodDragon))))
-            artifactTable[i].m_disabled=s_options.artifacts[i]!=0;
+        // A rule may enable a loaded item before the map's own bans.
+        // Slots 144 and 145 are cursor icons, never equipment.
+        const bool installed = relicAvailable(i) ||
+            (i>=eArtifactAxeOfSmashing && artifactTable[i].m_name && *artifactTable[i].m_name);
+        const int change = s_options.artifacts[i];
+        if (i>=141 && change>=0 && (change || installed))
+            artifactTable[i].m_disabled=change!=0;
         if (s_options.noAssembly[i])
             artifactTable[i].m_targetCombo=-1;
     }

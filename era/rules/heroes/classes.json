@@ -398,6 +398,7 @@
     "setting": 21,
     "events": {
       "Scenario": "career_skills.scenario",
+      "MapOptions": {"rule": "career_skills.relics", "priority": 1000},
       "HeroTemplate": "career_roster.template",
       "HeroPreset": "career_roster.preset",
       "Champion": "career_roster.champion",
@@ -453,7 +454,7 @@
       "AdventureEnter": {"rule": "class_adventure.enter", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
-      "Nobility": "class_adventure.nobility",
+      "TownRecruits": "class_adventure.nobility",
       "ScoutStep": "class_scouting.scout",
       "ScreenControls": "class_controls.controls",
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},

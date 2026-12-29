@@ -439,8 +439,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     returnCell = NULL;
 
     curr = gpGame->GetCurrHero();
-    // ACM_OnHeroMove (6213) leaves the step before reading the hero's position.
-    if (!curr && Era::advancedClasses())
+    if (!curr)
         return returnCell;
     if (!bIsRemoteMove && !bComputerMove)
         Era::beforeStep(*curr);

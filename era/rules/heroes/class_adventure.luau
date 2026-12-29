@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local A = require("./class_traits")
+local State = require("../api/state")
 
 local sites = {
     arena = 4, artifact = 5, pandora = 6, campfire = 12, bank = 16, tower = 23, event = 26,
@@ -97,20 +98,44 @@ local growth = {
     {80, 40, 35, 30, 25, 15, 4},
 }
 
-local function nobility(e: E.Nobility, r: E.NobilityResult)
+local hero = State.record()
+local nextLevy = hero.counter()
+local declinedUntil = hero.counter()
+local town = State.record()
+local nextPlunder = town.counter()
+
+local function nobility(e: E.TownRecruits, r: E.TownRecruitsResult)
     local text = T.advanced_classes.adventure
     local h = e.leader
     local row = h.career.skills[C.skill.navigation]
+    local monday = math.min(2147483647, e.day + 8 - e.weekday)
     if e.occasion == "conquest" then
-        if h.career.path ~= A.Explorer or h.career.level < 4 then return end
+        if e.allied or h.career.path ~= A.Explorer or h.career.level < 4
+            or e.day < nextPlunder.get(e.memory) then return end
         row = if h.career.level == 5 then 7 else 6
+        r.action = "grant"
         r.gold = if row == 7 then 15000 else 8000
         r.text = text.drawRecruits({hero = e.name, gold = r.gold})
-    elseif row == 0 then
+        nextPlunder.set(r.memory, math.min(2147483647, e.day + 14))
+    elseif e.occasion == "departure" and h.human then
+        if declinedUntil.get(e.memory) > 0 then
+            r.action = "remember"
+            declinedUntil.set(r.memory, 0)
+        end
+        return
+    elseif row == 0 or e.day < nextLevy.get(e.memory) then
         return
     elseif e.occasion == "guest" then
+        if not e.fort and e.day < declinedUntil.get(e.memory) then return end
+        r.action = "offer"
         r.text = text.inviteRecruits({hero = e.name})
+        declinedUntil.set(r.declined, monday)
+    elseif e.humanTown then
+        return
+    else
+        r.action = "grant"
     end
+    local added = false
     for i = 0, 6 do
         if e.units[i] < 0 then continue end
         local n = growth[row][i + 1]
@@ -121,7 +146,16 @@ local function nobility(e: E.Nobility, r: E.NobilityResult)
                 if vestments(h) then n += math.max(1, 6 - i) end
             end
         end
-        r.bonus[i] = math.min(n, 1000)
+        r.bonus[i] = math.min(n, 1000, 32767 - e.population[i])
+        if r.bonus[i] > 0 then added = true end
+    end
+    if e.occasion ~= "conquest" then
+        if not added then
+            r.action = "pass"
+            return
+        end
+        nextLevy.set(r.memory, monday)
+        declinedUntil.set(r.memory, 0)
     end
 end
 

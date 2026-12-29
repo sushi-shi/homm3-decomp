@@ -199,7 +199,7 @@ public:
 
 bool bonusTable(hero* who)
 {
-    if (!advancedClasses() || !who || unsigned(who->id) >= kNumHeroes || !handles(onBonusTable))
+    if (!who || unsigned(who->id) >= kNumHeroes || !handles(onBonusTable))
         return false;
     static BonusTableResult words;
     if (!compose(*who, PartTable, words))
@@ -284,7 +284,7 @@ static void previousDate(SYSTEMTIME& date)
 // start must be on the current date or immediately before midnight.
 void turnClock(int player, bool start)
 {
-    if (!advancedClasses() || unsigned(player) >= kNumPlayers || !gpGame->IsLocalHuman(player))
+    if (!handles(onBonusTable) || unsigned(player) >= kNumPlayers || !gpGame->IsLocalHuman(player))
         return;
     SYSTEMTIME now;
     readTurnTime(now);

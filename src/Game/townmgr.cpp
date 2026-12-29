@@ -4161,7 +4161,7 @@ i32 townManager::Main(message& msg)
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
             if (msg.codeX == widget::WIDGET_SELECT && code <= TTownScreenWindow::PANORAMA_ID &&
-                Era::nobleGuests(*currTown, code))
+                Era::guestRecruits(*currTown, code))
                 RedrawTownScreen();
             if (Era::townClick(*currTown, code, rightClick,
                                rightClick && u32(code) <= DWELLING_6_UPG_ID

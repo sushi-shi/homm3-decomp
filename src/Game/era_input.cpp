@@ -1102,7 +1102,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         townOffers(*gpTownManager->currTown, e.upgrades);
     e.magicWeek = read(CurrentMagicWeek, 0);
     if (screen == AdventureScreen && e.device == InputRight && e.role == TargetKingdom &&
-        advancedClasses() && unsigned(giCurPlayer) < kNumPlayers) {
+        handles(onScreenCommand) && unsigned(giCurPlayer) < kNumPlayers) {
         for (int i = 0; i < NUM_RESOURCES; ++i)
             e.stockChanges[i] = int(unsigned(gpGame->player[giCurPlayer].resources[i]) -
                                     unsigned(read(PreviousStock, giCurPlayer * 8 + i)));

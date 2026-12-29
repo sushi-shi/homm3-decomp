@@ -44,16 +44,16 @@ enum CareerField {
     // and the health of the last stack a Succubus could have charmed.
     ScoutLimit, TentCapacity, CharmLimit, CareerSize
 };
-bool advancedClasses();
+bool hasCareers();
+bool classMedia();
 bool wornOnce(const hero* who,int artifact);
 int volleyRange(const hero* who);
 int unite(const hero* who, int alignments);
 bool timeMarket(town& city);
-void nobleWeek();
 void noteStride(hero* who);
 void heroSteps(hero* who);
-bool nobleGuests(town& site,int item);
-void plunderTown(hero* who,town& site,int previous);
+bool guestRecruits(town& site,int item);
+void conquestRecruits(hero* who,town& site,int previous);
 // Counts the minutes a player at this computer spends on a turn.
 void turnClock(int player, bool start);
 void snapshotStock(int player);

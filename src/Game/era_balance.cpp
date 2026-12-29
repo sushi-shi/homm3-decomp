@@ -216,7 +216,7 @@ void configureBalance(bool loading)
     s_changed=plugins() || handles(onChampion) || handles(onSailingSkill);
     if (s_changed)
         memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
-    if (handles(onChampion) && advancedClasses())
+    if (handles(onChampion) && classMedia())
         classTalents();
     // ERA clears WoG's replacements for Nagash and Jeddite on startup.
     if (!handles(onChampion))

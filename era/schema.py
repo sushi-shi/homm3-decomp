@@ -226,9 +226,9 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
            captureSites=bool, siteVision=Range(0, 12),
            transfers=bool,
            basicRanks=bool, humanTraining=trainingSources, computerTraining=trainingSources, initialBanner=Range(0,8),
-           remagic=bool, mithril=bool, mithrilValue=stock,
+           mithril=bool, mithrilValue=stock,
            upgradedTent=bool, neutralTown=bool,
-           guardGrowth=bool, advanced=bool, wallpapers=bool,
+           guardGrowth=bool, classMedia=bool, wallpapers=bool,
            persistentRanks=bool, temporaryRanks=bool, dwellingGoal=campaignGoal,
            classic=classicRules, levelDialog=levelDialog))
 
@@ -2411,12 +2411,16 @@ event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
     aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5),
     extraGrail=Range(-20,80), extraOrb=Range(-50,150), specialtyAmount=wrapping), query=True)
-# Recruits a hero brings to a town: the weekly growth of Nobility, the same for
-# a computer player, or the volunteers of a town an Adventurer has taken.
-# units: the creature of each dwelling that stands, else -1.
-event("Nobility",dict(leader=adventurer, name=Text(36), occasion=Choice("guest computer conquest"),
-                      units=Array(creatureId,7)),
-      dict(bonus=Array(stat,7), text=Text(580), gold=amount))
+# A conquest uses the town's record. Guests and departing heroes use
+# their own record, so a traveling hero can carry a cooldown across towns.
+recruitOccasion = Choice("guest departure conquest")
+recruitAction = Choice("pass remember grant offer")
+event("TownRecruits",dict(leader=adventurer, name=Text(36), occasion=recruitOccasion,
+                          day=stock, weekday=Range(1,7), town=integer, faction=Range(0,8),
+                          fort=bool, humanTown=bool, allied=bool, units=Array(creatureId,7),
+                          population=Array(integer,7), memory=memoryCells),
+      dict(action=recruitAction, bonus=Array(stat,7), text=Text(580), gold=amount,
+           memory=memoryEdits, declined=memoryEdits), actions=True)
 # Each listener sees the previous accepted quantity. No award or travel
 # refund is committed until the visitor takes the offer.
 event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adventurer, classes=bool,
@@ -3092,6 +3096,7 @@ def generate():
                            ("OfferOrder", offerOrder), ("StockOrderKind", stockOrder),
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
+                           ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("TrainingFrom", trainingBattle), ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),

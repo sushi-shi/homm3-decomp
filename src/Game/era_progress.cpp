@@ -207,7 +207,7 @@ static bool identity(const hero* who, ClassIdentityResult& r)
 
 const char* className(const hero* who)
 {
-    if (advancedClasses()) {
+    if (hasCareers()) {
         const char* title = occupation(who);
         if (title)
             return title;
@@ -293,7 +293,7 @@ void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e
         describeRival(h,e);
     e.setup = !!gbInNewGameSetup;
     e.interactive = plan.interactive && e.started && gpGame->IsLocalHuman(e.owner);
-    e.career = advancedClasses();
+    e.career = hasCareers();
     e.mapRules = activeMapRules();
     strncpy(e.name, h.name, sizeof(e.name)-1);
     e.representative = phase == HeroLevelPhaseEnter ? warfareIcon(&h) : plan.warfare;

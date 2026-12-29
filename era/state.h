@@ -24,7 +24,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              RuleMask = 110, RogueRaid, OriginalItem, GuardedBanner, ConstructionDay, ConstructionCount,
              ReadSign, MessageMask, PrayerWeek, BankTimer, TrainingBaseline, TrainerState = 123,
              MixedFormation, AITownVisit, AIUnsafe, AILith, CareerState, CarriedCareer, ScholarDate,
-             NobleGrowth, PlunderedTown, OfficerUnlock, TreatedUnit, CurrentMagicWeek, PreviousStock,
+             OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
              ChallengeChoice, NeutralCapDay, NeutralExcess, EnhancementOptions, MarketTeam, CampTeam,
              CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
              FestivalSeed, LevelNotice, Preparation, StepStart, GatheredTroops, PrayerGroup,

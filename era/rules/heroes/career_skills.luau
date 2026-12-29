@@ -71,12 +71,18 @@ local function lessonName(id: number): string
 end
 
 local function scenario(_e: E.Scenario, r: E.ScenarioResult)
-    r.advanced = true
+    r.classMedia = true
     r.moraleTop = 6
     r.moraleMax = math.max(6, r.moraleMax)
     r.moraleRoll = 33
     r.badMoraleRoll = 10
-    r.disableEagleEye = false
+    r.disableEagleEye = true
+end
+
+local function relics(_e: E.MapOptions, r: E.MapOptionsResult)
+    for _, item in ipairs({C.item.magicWand, C.item.goldTowerArrow, C.item.monstersPower}) do
+        if r.artifacts[item] < 0 then r.artifacts[item] = 0 end
+    end
 end
 
 local function machines(e: E.Creature, r: E.CreatureResult)
@@ -275,7 +281,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    scenario = scenario, machines = machines, necromancy = necromancy, rules = rules,
+    scenario = scenario, relics = relics, machines = machines, necromancy = necromancy, rules = rules,
     manaRecovery = manaRecovery, terrain = terrain, navigation = navigation,
     diplomacyScan = diplomacyScan, disposition = disposition,
 })

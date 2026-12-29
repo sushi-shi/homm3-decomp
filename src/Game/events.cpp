@@ -4509,7 +4509,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             if (thisTown->playerOwner == giCurPlayer && current_owner != giCurPlayer &&
                 currentHero->playerOwner == giCurPlayer)
                 Era::achieve(currentHero, Era::Invader, human_player);
-            Era::plunderTown(currentHero,*thisTown,current_owner);
+            Era::conquestRecruits(currentHero,*thisTown,current_owner);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))
@@ -4527,7 +4527,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->garrisonHero = eHeroNone;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
-        Era::plunderTown(currentHero,*thisTown,current_owner);
+        Era::conquestRecruits(currentHero,*thisTown,current_owner);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);

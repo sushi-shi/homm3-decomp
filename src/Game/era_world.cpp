@@ -1076,7 +1076,7 @@ static void beginMap()
             supply.visit(*cell,at);
     }
     convertWorld(true);
-    if (advancedClasses())
+    if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
             hero* who=gpGame->GetHero(THeroID(c));
             if (who->id==c && who->playerOwner>=0)
@@ -1199,7 +1199,6 @@ void newDay()
     mondayMachines();
     if (!day.before(3500))
         return;
-    nobleWeek();
     if (!day.before(3400))
         return;
     if (!later) {

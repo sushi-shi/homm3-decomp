@@ -659,7 +659,7 @@ class TownPanel : public WindowDriver {
         const TownCommand& e=m_event;
         const TownCommandResult& r=*m_result;
         const EngineeringChange& edit=r.upgrade;
-        if (unsigned(e.city.visiting)>=kNumHeroes || !advancedClasses() ||
+        if (unsigned(e.city.visiting)>=kNumHeroes || !hasCareers() ||
             !canUpgrade(e.plan,edit) ||
             !canAdjust(e.wallet,r.payment))
             return false;

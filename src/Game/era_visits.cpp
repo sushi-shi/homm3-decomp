@@ -513,8 +513,8 @@ bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, 
     goods.quantity = goods.original;
     goods.movement = max(0,int(h.currMobility));
     goods.saved = read(StepStart,h.id);
-    e.classes = advancedClasses() && unsigned(h.hero_class) < kNumHeroClasses;
-    if (e.classes)
+    e.classes = hasCareers() && unsigned(h.hero_class) < kNumHeroClasses;
+    if (unsigned(h.hero_class) < kNumHeroClasses)
         adventurer(&h,e.leader);
     e.computer = !gpGame->IsHuman(h.playerOwner);
     e.difficulty = gpGame->sSetup.difficulty;
@@ -747,7 +747,7 @@ bool AdventureVisit::enter()
         e.lastRaid = read(RogueRaid,m_player);
         if (cell->type == MINE && !depleted(cell->extraInfo))
             snapshotGuards(e.guard,*cell,p);
-        e.classes = advancedClasses() && unsigned(h->hero_class) < kNumHeroClasses;
+        e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         e.market = marketplace(*cell);
         const bool contracts = provides(listener,"contracts");
         if (contracts)
@@ -1536,7 +1536,7 @@ void AdventureVisit::finish()
         e.lastDay = read(ShrineDay,tile(p));
         e.town = m_town;
         e.market = m_market;
-        e.classes = advancedClasses() && unsigned(h->hero_class) < kNumHeroClasses;
+        e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         copyText(e.name,sizeof(e.name),h->name);
         e.learning = skillRank(h,eSecSkillLearning);
         readProgress(e,*h,*cell);

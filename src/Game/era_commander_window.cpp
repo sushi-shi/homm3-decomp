@@ -67,7 +67,7 @@ CommanderTexts::CommanderTexts(Source source) : m_shared(source == Trainer)
 
 CommanderTexts::CommanderTexts(bool enhanced) : m_shared(false)
 {
-    if (advancedClasses())
+    if (classMedia())
         m_sheet = ResourceManager::ClassTable("znpc00.txt");
     else if (enhanced) {
         m_sheet = ResourceManager::GetSpreadsheet("znpc00a.txt");

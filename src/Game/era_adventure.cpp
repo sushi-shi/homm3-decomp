@@ -21,6 +21,7 @@
 #include "era.h"
 #include "era_arcana.h"
 #include "era_actor.h"
+#include "module_memory.h"
 #include "era_hits.h"
 #include "era_officers.h"
 #include "era_relics.h"
@@ -48,7 +49,7 @@ namespace Era {
 
 static bool active(const hero* h)
 {
-    return advancedClasses() && h && unsigned(h->id)<kNumHeroes &&
+    return h && unsigned(h->id)<kNumHeroes &&
            unsigned(h->playerOwner)<kNumPlayers && unsigned(h->hero_class)<kNumHeroClasses;
 }
 
@@ -266,7 +267,7 @@ public:
 // The menu button and marketplace right-click bind the same current visitor.
 bool timeMarket(town& city)
 {
-    if (!advancedClasses() || !handles(onTimeMarket))
+    if (!handles(onTimeMarket))
         return false;
     hero* who=marketVisitor(city);
     if (!who)
@@ -289,48 +290,29 @@ bool timeMarket(town& city)
 
 void snapshotStock(int player)
 {
-    if (!advancedClasses())
+    if (!handles(onScreenCommand))
         return;
     for (int i=0; i<8; ++i)
         store(PreviousStock,player*8+i,i==7 ? read(Mithril,player) : gpGame->player[player].resources[i]);
 }
 
-// Nobility waits for the hero's town: once a week, again after the offer was
-// declined or found no dwelling, or not at all until the next week.
-enum { eNobilityDone, eNobilityReady, eNobilityDeclined };
-
-void nobleWeek()
-{
-    if (!advancedClasses() || gpGame->day!=1)
-        return;
-    for (int id=0; id<kNumHeroes; ++id)
-        if (gpGame->GetHero(THeroID(id))->playerOwner>=0)
-            store(NobleGrowth,id,eNobilityReady);
-}
-
-static bool roams(const hero* who)
-{
-    Career current;
-    getCareer(who,current);
-    return (current.path==4 || current.path==5) && current.level>=4;
-}
-
-// Plunder_Ability returns the hero to these movement points.
+// A movement quote can refund part of the cost of the current step.
 void noteStride(hero* who)
 {
-    if (active(who) && roams(who))
+    if (handles(onAdventureQuote) && active(who))
         store(StepStart,who->id,max(0,int(who->currMobility)));
 }
 
-// The creature shown at each level comes from the upgraded dwelling when built.
-static bool recruits(hero* who,town& site,int occasion,NobilityResult& r,int* units,int* dwelling)
+// The quoted dwelling and its stock must still be current after an offer.
+static void describeTown(const hero* who,const town& site,TownRecruits& e,int* dwelling)
 {
-    if (!handles(onNobility) || unsigned(site.townType)>=9)
-        return false;
-    Nobility e={{0}};
     adventurer(who,e.leader);
     strncpy(e.name,who->name,sizeof(e.name)-1);
-    e.occasion=occasion;
+    e.day=gpGame->get_current_turn();
+    e.weekday=gpGame->day;
+    e.town=site.id;
+    e.faction=site.townType;
+    e.humanTown=gpGame->IsHuman(site.playerOwner);
     for (int i=0; i<7; ++i) {
         e.units[i]=-1;
         dwelling[i]=i;
@@ -339,123 +321,125 @@ static bool recruits(hero* who,town& site,int occasion,NobilityResult& r,int* un
         else if (!site.HasBuilding(DWELLING_0_ID+i,true))
             continue;
         int type=gDwellingType[site.townType][dwelling[i]];
-        if (unitAvailable(type))
+        if (unitAvailable(type)) {
             e.units[i]=type;
+            e.population[i]=site.population[dwelling[i]];
+        }
     }
-    memcpy(units,e.units,sizeof(e.units));
-    return emit(e,r);
 }
 
-static void addRecruits(short& stock,int bonus)
+static bool allocateRecruits(hero* who,town& site,int occasion,bool fort,bool allied)
 {
-    stock=short(stock+min(bonus,SHRT_MAX-stock));
+    Listener listener;
+    if (!active(who) || unsigned(site.townType)>=kNumTownTypes || unsigned(site.playerOwner)>=kNumPlayers ||
+        !firstListener(onTownRecruits,listener))
+        return false;
+    const MemoryActor visitor=MemoryActor::forHero(who->id,who->playerOwner);
+    const MemoryActor city=MemoryActor::forTown(site.id,site.playerOwner);
+    const MemoryActor& subject=occasion==RecruitOccasionConquest ? city : visitor;
+    bool redraw=false;
+    do {
+        if (!visitor.current() || !city.current())
+            break;
+        TownRecruits e={{0}};
+        int dwelling[7];
+        e.occasion=occasion;
+        e.fort=fort;
+        e.allied=allied;
+        describeTown(who,site,e,dwelling);
+        TownRecruitsResult r={0};
+        if (!readMemory(listener,subject,e.memory) || !emitOne(listener,e,r) || r.action==RecruitActionPass)
+            continue;
+        const bool ask=r.action==RecruitActionOffer;
+        const bool local=gpGame->IsLocalHuman(who->playerOwner);
+        const bool silent=r.action==RecruitActionRemember;
+        const i32 gold=gpGame->player[who->playerOwner].resources[GOLD];
+        bool legal=(!ask || (local && r.text[0])) && (!silent || (!r.gold && !r.text[0])) &&
+                   r.gold<=INT_MAX-max(0,int(gold));
+        std::vector<type_dialog_resource> pictures;
+        for (int i=0; i<7; ++i) {
+            if (!r.bonus[i])
+                continue;
+            if (silent || e.units[i]<0 || r.bonus[i]>SHRT_MAX-e.population[i])
+                legal=false;
+            else if (ask)
+                addPicture(pictures,RES_MONSTER,(r.bonus[i]<<16) | e.units[i]);
+        }
+        if (!legal) {
+            rejectRequest(listener,"invalid town recruitment or reward");
+            continue;
+        }
+        if (ask && r.gold)
+            addPicture(pictures,GOLD,r.gold);
+        const bool accepted=!ask || showPictures(r.text,pictures,true,EightPictures);
+        if (ask) {
+            redraw=true;
+            if (!visitor.current() || !city.current() || !activeListener(listener) ||
+                gpGame->player[who->playerOwner].resources[GOLD]!=gold ||
+                (occasion==RecruitOccasionGuest && site.occupyingHero!=who->id && site.garrisonHero!=who->id))
+                break;
+            TownRecruits now={{0}};
+            now.occasion=e.occasion;
+            now.fort=e.fort;
+            now.allied=e.allied;
+            describeTown(who,site,now,dwelling);
+            memcpy(now.memory,e.memory,sizeof(e.memory));
+            if (memcmp(&now,&e,sizeof(e)))
+                break;
+        }
+        PendingMemory pending;
+        if (!prepareMemory(listener,subject,e.memory,accepted ? r.memory : r.declined,pending))
+            continue;
+        commitMemory(pending);
+        if (!accepted || silent)
+            continue;
+        for (int tier=0; tier<7; ++tier)
+            if (r.bonus[tier])
+                site.population[dwelling[tier]]+=short(r.bonus[tier]);
+        if (r.gold)
+            who->GiveResource(GOLD,r.gold);
+        if (!ask && local && r.text[0])
+            NormalDialog(r.text,NORMAL_DIALOG_DEFAULT);
+        redraw=true;
+    } while (nextListener(listener));
+    return redraw;
 }
 
-// Each tier has a single available dwelling. Use the same stock that
-// supplied the picture, whether the recruits come from Nobility or Plunder.
-static void settle(town& site,const NobilityResult& r,const int* units,const int* dwelling)
-{
-    for (int i=0; i<7; ++i)
-        if (units[i]>=0)
-            addRecruits(site.population[dwelling[i]],r.bonus[i]);
-}
-
-// The hero sets out. A computer player's hero that stands in the town of a
-// computer player leaves the recruits of Nobility behind.
 void heroSteps(hero* who)
 {
     if (!active(who))
         return;
-    if (read(NobleGrowth,who->id)==eNobilityDeclined)
-        store(NobleGrowth,who->id,eNobilityReady);
-    if (!gpGame->IsHuman(who->playerOwner) && read(NobleGrowth,who->id) && who->SSLevel[eSecSkillNavigation]) {
+    if (handles(onTownRecruits)) {
         int id=gpGame->GetTownId(who->mapX,who->mapY,who->mapZ);
         town* site=id<0 ? NULL : gpGame->GetTown(id);
-        if (site && site->playerOwner>=0 && !gpGame->IsHuman(site->playerOwner)) {
-            NobilityResult r={{0}};
-            int units[7],dwelling[7];
-            store(NobleGrowth,who->id,eNobilityDone);
-            if (recruits(who,*site,1,r,units,dwelling))
-                settle(*site,r,units,dwelling);
-        }
+        if (site && site->playerOwner>=0 && gpGame->OnSameTeam(who->playerOwner,site->playerOwner))
+            allocateRecruits(who,*site,RecruitOccasionDeparture,false,false);
     }
     noteStride(who);
 }
 
-static bool nobleGuest(int id,town& site,int item)
+bool guestRecruits(town& site,int item)
 {
-    if (unsigned(id)>=kNumHeroes)
+    if (!handles(onTownRecruits))
         return false;
-    hero* who=gpGame->GetHero(THeroID(id));
-    int state=read(NobleGrowth,id);
-    if (state==eNobilityDeclined && item>=CASTLE_FORT_ID && item<=CASTLE_CASTLE_ID)
-        state=eNobilityReady;
-    if (!active(who) || state!=eNobilityReady || !who->SSLevel[eSecSkillNavigation])
-        return false;
-    NobilityResult r={{0}};
-    int units[7],dwelling[7];
-    if (!recruits(who,site,0,r,units,dwelling))
-        return false;
-    TNormalDialogInfo offer;
-    offer.dialog_text=r.text;
-    offer.x=offer.y=DIALOG_CENTER;
-    offer.width=256;
-    offer.height=128;
-    offer.text_widget_x=20;
-    offer.text_widget_y=30;
-    offer.iMBType=NORMAL_DIALOG_YESNO;
-    offer.iSpecial=NORMAL_DIALOG_NO_SPECIAL;
-    offer.timeout=0;
-    int n=0, i;
-    for (i=0; i<7; ++i)
-        if (units[i]>=0 && r.bonus[i]>0)
-            offer.icons[n++].set(RES_MONSTER,r.bonus[i]<<16 | units[i]);
-    for (i=n; i<TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i)
-        offer.icons[i].set(const_no_resource,-1);
-    store(NobleGrowth,id,eNobilityDeclined);
-    if (!n)
-        return false;
-    CalculateNormalDialogSize(offer);
-    DoNormalDialog(offer);
-    if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
-        return true;
-    store(NobleGrowth,id,eNobilityDone);
-    settle(site,r,units,dwelling);
-    return true;
+    const bool fort=item>=CASTLE_FORT_ID && item<=CASTLE_CASTLE_ID;
+    bool redraw=false;
+    if (unsigned(site.occupyingHero)<kNumHeroes)
+        redraw=allocateRecruits(gpGame->GetHero(site.occupyingHero),site,RecruitOccasionGuest,fort,false);
+    if (unsigned(site.garrisonHero)<kNumHeroes)
+        redraw=allocateRecruits(gpGame->GetHero(site.garrisonHero),site,RecruitOccasionGuest,fort,false) || redraw;
+    return redraw;
 }
 
-// Every left click on the town screen asks first the visitor, then the
-// garrison. Fort, Citadel and Castle ask again after a refusal.
-bool nobleGuests(town& site,int item)
+// Only completed claims reach this point, including unguarded entries.
+void conquestRecruits(hero* who,town& site,int previous)
 {
-    if (!advancedClasses())
-        return false;
-    bool visitor=nobleGuest(site.occupyingHero,site,item);
-    return nobleGuest(site.garrisonHero,site,item) || visitor;
-}
-
-// A defeated guard outside a town is not a conquest. Both unguarded
-// entries and successful sieges come here after the game changes owners.
-void plunderTown(hero* who,town& site,int previous)
-{
-    if (!active(who) || site.playerOwner!=who->playerOwner ||
-        (previous!=NO_PLAYER && (unsigned(previous)>=kNumPlayers || gpGame->OnSameTeam(previous,site.playerOwner))))
+    if (!handles(onTownRecruits) || !active(who) || site.playerOwner!=who->playerOwner ||
+        (previous!=NO_PLAYER && unsigned(previous)>=kNumPlayers))
         return;
-    int day=gpGame->get_current_turn();
-    if (day<read(PlunderedTown,site.id))
-        return;
-    NobilityResult r={{0}};
-    int units[7],dwelling[7];
-    if (!recruits(who,site,2,r,units,dwelling) || !r.gold)
-        return;
-    if (gpGame->IsLocalHuman(who->playerOwner))
-        NormalDialog(r.text,NORMAL_DIALOG_DEFAULT);
-    const i32 stock=gpGame->player[who->playerOwner].resources[GOLD];
-    who->GiveResource(GOLD,min(r.gold,INT_MAX-max(0,int(stock))));
-    store(PlunderedTown,site.id,day+14);
-    settle(site,r,units,dwelling);
-    if (gpGame->IsLocalHuman(who->playerOwner))
-        refreshDialog(); // 8558
+    bool allied=previous!=NO_PLAYER && gpGame->OnSameTeam(previous,site.playerOwner);
+    if (allocateRecruits(who,site,RecruitOccasionConquest,false,allied) && gpGame->IsLocalHuman(who->playerOwner))
+        refreshDialog();
 }
 
 // The original's handlers after a battle, in their order.

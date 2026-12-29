@@ -702,7 +702,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     emit(scenario, g_rules);
     if (!loading && g_rules.searchSlot)
         store(AISearchRadius, g_rules.searchSlot, g_rules.searchDistance + 1);
-    ResourceManager::ShowClassPictures(g_rules.advanced != 0);
+    ResourceManager::ShowClassPictures(classMedia());
     if (g_rules.wallpapers)
         chooseWallpapers();
     configureClassic(&g_rules.classic);
@@ -765,7 +765,6 @@ bool hasMithril() { return g_rules.mithril != 0; }
 int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? g_rules.mithrilValue : 0; }
 bool mithrilEnhancements() { return hasMithril() && handles(onEnhance); }
 bool upgradedTent() { return g_rules.upgradedTent != 0; }
-bool reMagic() { return g_rules.remagic != 0; }
 bool transfers() { return g_rules.transfers || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool veil() { return g_rules.veil != 0; }
 bool capturesSites() { return g_rules.captureSites != 0; }
@@ -798,7 +797,8 @@ int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool speciesTraining() { return g_rules.speciesTraining != 0; }
-bool advancedClasses() { return s_ruleGame.session && g_rules.advanced!=0; }
+bool hasCareers() { return hasProvider("careers"); }
+bool classMedia() { return running() && g_rules.classMedia != 0; }
 bool guardGrowth() { return g_rules.guardGrowth!=0; }
 void setGuardGrowth(bool on) { g_rules.guardGrowth=on; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
@@ -811,8 +811,7 @@ int searchDistance()
 
 bool townEstates() { return g_rules.townEstates != 0; }
 bool haveWorkers() { return g_rules.workers; }
-// Advanced Classes has its own rule for the Eagle Eye.
-bool canLearnInBattle() { return !g_rules.disableEagleEye && !advancedClasses(); }
+bool canLearnInBattle() { return !g_rules.disableEagleEye; }
 int expertResistance() { return g_rules.expertResistance ? g_rules.expertResistance : 20; }
 bool captureMachines() { return g_rules.captureMachines != 0; }
 bool plugins() { return running(); }

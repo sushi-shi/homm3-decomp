@@ -73,7 +73,7 @@ int skillValue(const hero* who, int skill, int original)
 {
     if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
-    const int rank=advancedClasses() ? skillRank(who,skill) : who->SSLevel[skill];
+    const int rank=hasCareers() ? skillRank(who,skill) : who->SSLevel[skill];
     if (unsigned(rank)>=6 || !(s_rates[rank].overrides & (1u<<skill)))
         return original;
     return rates(rank).skill[skill];
@@ -86,7 +86,7 @@ float skillPercent(const hero* who, int skill, float original)
     // Ordinary percentage tables end at Expert. Asking for an effective
     // career rank here would need a fresh hero snapshot, including max mana
     // and therefore this same Intelligence percentage.
-    const int rank = advancedClasses() ? skillRank(who, skill) : who->SSLevel[skill];
+    const int rank = hasCareers() ? skillRank(who, skill) : who->SSLevel[skill];
     const SkillRulesResult& rules = rates(rank);
     if (rules.rate[skill])
         return rules.rate[skill] / 10000.0f;
@@ -175,7 +175,7 @@ int spellLimit(const hero* who)
 // Hero and meeting screens inspect the same current stats and equipment.
 bool showHeroNote(const hero* who, int topic, bool popup)
 {
-    if (!who || unsigned(who->id)>=kNumHeroes)
+    if (!handles(onHeroSheet) || !who || unsigned(who->id)>=kNumHeroes)
         return false;
     HeroDetail e={topic};
     DetailNote r;
@@ -313,7 +313,7 @@ void countCareer(int id, int field, int n)
 
 void resetCareer(int id)
 {
-    if (advancedClasses() && unsigned(id)<kNumHeroes)
+    if (unsigned(id)<kNumHeroes)
         for (int i=0; i<CareerSize; ++i)
             if (careerValue(id,i))
                 setCareerValue(id,i,0);
@@ -332,7 +332,7 @@ void moveCareer(int id, bool restore)
 // Only an uninterrupted Expert rank may carry Master or Grandmaster.
 void changeSkillLevel(const hero* who, int skill, int level)
 {
-    if (!advancedClasses() || !who || unsigned(skill)>=kNumSecSkills ||
+    if (!hasCareers() || !who || unsigned(skill)>=kNumSecSkills ||
         (level>=eMasteryExpert && who->SSLevel[skill]==eMasteryExpert))
         return;
     if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && careerValue(who->id,skill))
@@ -346,7 +346,7 @@ int skillRank(const hero* who, int skill)
     int ordinary=who->SSLevel[skill];
     if (ordinary != eMasteryExpert)
         return ordinary;
-    if (!advancedClasses())
+    if (!hasCareers())
         return Rules::mastery(*who, ordinary);
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
@@ -363,7 +363,7 @@ void setRank(hero* who, int skill, int level)
     setSkill(who,skill,min(level,3));
     if (warfareMember(skill) && handles(onWarfare))
         skill=warfareRankSkill();
-    if (advancedClasses())
+    if (hasCareers())
         setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
 }
 
@@ -490,7 +490,7 @@ static bool validHero(const hero* h)
     return h && unsigned(h->id)<kNumHeroes && unsigned(h->hero_class)<kNumHeroClasses;
 }
 
-static bool eligible(const hero* h) { return advancedClasses() && validHero(h); }
+static bool eligible(const hero* h) { return hasCareers() && validHero(h); }
 
 static void standing(int id, int& path, int& level)
 {
@@ -547,7 +547,7 @@ static void currentCareer(const hero* h, Career& state, int* points)
     if (!h)
         return;
     ClassInfo r;
-    if (advancedClasses() && (points || careerValue(h->id,ChosenPath)) && evaluate(h,r,&state)) {
+    if (hasCareers() && (points || careerValue(h->id,ChosenPath)) && evaluate(h,r,&state)) {
         if (points)
             memcpy(points,r.points,sizeof(r.points));
         return;
@@ -736,7 +736,7 @@ static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
     if (!actor.current() || !activeListener(listener) || gpGame->get_current_turn()!=turn)
         return false;
     h=gpGame->GetHero(THeroID(e.hero));
-    if (!validHero(h) || (!preference && !advancedClasses()))
+    if (!validHero(h) || (!preference && !hasCareers()))
         return false;
     HeroCommand current;
     choiceCommand(*h,e.view,true,current);
@@ -932,12 +932,12 @@ int skillPicture(const hero* who, int skill)
 
 int offeredFrame(int offer)
 {
-    return offer<87 || (advancedClasses() && ResourceManager::OpenClassSheets()) ? offer : 3*offeredSkill(offer)+5;
+    return offer<87 || (classMedia() && ResourceManager::OpenClassSheets()) ? offer : 3*offeredSkill(offer)+5;
 }
 
 const char* skillSheet(const char* name)
 {
-    if (!advancedClasses() || !ResourceManager::OpenClassSheets())
+    if (!classMedia() || !ResourceManager::OpenClassSheets())
         return name;
     return !strcmp(name,"secsk82.def") ? "acskil82.def" : !strcmp(name,"secsk32.def") ? "acskil32.def" : "acskil44.def";
 }

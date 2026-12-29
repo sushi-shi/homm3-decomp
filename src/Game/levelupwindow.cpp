@@ -33,7 +33,7 @@
 // The rank above the name. The script of Advanced Classes has two spaces before the name (35516).
 static const char* skillFormat()
 {
-    return Era::advancedClasses() ? "%s\n  %s" : "%s\n%s";
+    return Era::classMedia() ? "%s\n  %s" : "%s\n%s";
 }
 
 TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* lesson,
@@ -95,7 +95,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* les
     }
 
     if (second_choice != NO_SKILL_CHOICE) {
-        sprintf(gText, Era::advancedClasses() ? "\nYour hero may learn either %s %s or %s %s."
+        sprintf(gText, Era::classMedia() ? "\nYour hero may learn either %s %s or %s %s."
                         : (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                 cards[0].rankText(),
                 cards[0].name(),
@@ -144,7 +144,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* les
             TEXT7_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     } else if (first_choice != NO_SKILL_CHOICE) {
-        sprintf(gText, Era::advancedClasses() ? "\nYour hero has learned %s %s."
+        sprintf(gText, Era::classMedia() ? "\nYour hero has learned %s %s."
                         : (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 cards[0].rankText(),
                 cards[0].name());
