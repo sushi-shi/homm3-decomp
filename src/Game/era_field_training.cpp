@@ -666,37 +666,6 @@ void spellPower(const hero* h,int side,SpellPower& p)
         p.foresight=s_army[side].bonuses.foresight;
 }
 
-// The hero's part in a spell. "target" is the stack it hits, if any.
-bool spellShare(const hero* h,int spell,const army* target,bool battle,SpellShareResult& r)
-{
-    memset(&r,0,sizeof(r));
-    if (!h || !handles(onSpellShare) || unsigned(h->id)>=kNumHeroes ||
-        unsigned(h->hero_class)>=kNumHeroClasses || unsigned(spell)>=kNumSpells)
-        return false;
-    SpellShare e={{0}};
-    adventurer(h,e.leader);
-    e.spell=spell;
-    e.battle=battle;
-    e.week=read(CurrentMagicWeek,0);
-    int own=-1;
-    e.upgrade=min(1000,max(0,careerValue(h->id,SpellUpgrade+spell)));
-    if (battle && gpCombatManager)
-        for (int side=0; side<2; ++side) {
-            const hero* who=gpCombatManager->Heroes[side];
-            if (who==h) {
-                own=side;
-                officerState(side,e.officer);
-            } else if (who && unsigned(who->id)<kNumHeroes && unsigned(who->hero_class)<kNumHeroClasses) {
-                e.opposed=1;
-                adventurer(who,e.other);
-            }
-        }
-    spellPower(h,own,e.power);
-    if (target)
-        snapshotEffects(e.effects,*target);
-    return emit(e,r);
-}
-
 // Towers and moats can deal damage without an attacking stack.
 int siegeStrength(const hero* defender,int damage)
 {

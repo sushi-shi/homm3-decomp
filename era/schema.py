@@ -2600,9 +2600,6 @@ event("HitOver",dict(phase=Choice("settle next"), action=hitOrder, visible=bool,
 # hero no longer has an owner, paying the current player is an explicit choice.
 event("HitPrize",dict(gold=stock, experience=stock, survived=bool, hero=Range(0,155), owner=integer),
       dict(gold=Text(200), experience=Text(200), pay=stock, award=stock, currentPlayer=bool))
-event("SpellShare",dict(leader=adventurer, other=adventurer, opposed=bool, spell=Range(0,69), battle=bool, effects=spellState,
-                         power=spellPower, week=Range(0,46), upgrade=stat, officer=officer),
-      dict(percent=integer, chance=integer, power=integer))
 # A commander casts. "heal" are the hit points of Animate Dead, "effect" the
 # changed effect of the spell, "flat" without a part for spell power.
 event("OfficerSpell",dict(officer=officer, casting=Range(0,69), target=bool, worn=Array(bool,171),

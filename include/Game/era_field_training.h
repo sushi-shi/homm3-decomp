@@ -16,10 +16,8 @@ void volleyLosses(combatManager& battle);
 int openingShot();
 int luckOf(const army* striker,const army* victim,bool& show,bool& good);
 void showLots(army* striker,bool good);
-struct SpellShareResult;
 struct SpellPower;
 void spellPower(const hero* h,int side,SpellPower& p);
-bool spellShare(const hero* h,int spell,const army* target,bool battle,SpellShareResult& r);
 void castLots(combatManager& battle,army* source,int targetHex,bool shot);
 // The luck the enemy hero takes from a stack, whatever its luck is.
 int omen(const army* a);

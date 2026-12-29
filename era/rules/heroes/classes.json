@@ -439,7 +439,6 @@
       ],
       "TurnActor": "class_mornings.grant",
       "SpellDefinition": "class_spell_table.define",
-      "SpellShare": "class_magic.spellShare",
       "SpellBook": "class_spell_book.open",
       "BattleCast": {"rule": "class_casting.cast", "priority": 550},
       "BattleTraining": "class_magic.training",

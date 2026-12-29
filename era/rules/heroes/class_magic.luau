@@ -358,19 +358,10 @@ local function specialtyEffect(h: E.Adventurer, id: number): number
     return if id == 53 then base // 20 else 0
 end
 
-local function spellShare(e: E.SpellShare, r: E.SpellShareResult)
-    r.percent = share(e.leader, e.spell, e.power, if A.enabled(A.SpellTrainer) then e.upgrade else 0)
-    local other = if e.battle and e.opposed then e.other else nil
-    local chainLightning = 19
-    local odds = critical(e.leader, other, e.officer, e.week, e.battle and e.effects.turns[chainLightning] > 0)
-    r.chance = odds.chance
-    r.power = odds.power
-end
-
 return table.freeze({
     skillAt = skillAt, thresholds = thresholds, officer = officer, bolt = bolt, grandmage = grandmage,
     fortune = fortune, volley = volley, ray = ray, training = training, spellLeader = spellLeader,
     school = school, schoolSkill = schoolSkill, orb = orb, bestSchool = bestSchool, share = share,
     critical = critical, physicalCritical = physicalCritical, piercing = piercing, potential = potential,
-    strength = strength, specialtyEffect = specialtyEffect, spellShare = spellShare,
+    strength = strength, specialtyEffect = specialtyEffect,
 })
