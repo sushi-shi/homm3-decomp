@@ -114,12 +114,11 @@ local function sacrifice(e: E.ServiceChosen, _: E.ServiceChosenResult)
 end
 
 -- Spend the smallest scroll that meets the need, or the largest left.
--- The pre-battle list already excludes every other kind of artifact.
 type Slots = {read [number]: number}
-local function scrollSlot(levels: Slots, rate: number, need: number, pack: Slots?): number
+local function scrollSlot(levels: Slots, rate: number, need: number, pack: Slots): number
     local best, value = -1, 0
     for slot = 0, #levels - 1 do
-        if levels[slot] <= 0 or (pack and pack[slot] ~= item.spellScroll) then continue end
+        if levels[slot] <= 0 or pack[slot] ~= item.spellScroll then continue end
         local gift = scrollMana(levels[slot], rate)
         if (value < need and gift > value) or (gift >= need and gift < value) then
             best, value = slot, gift
@@ -169,23 +168,31 @@ local function provisions(e: E.Turn, r: E.TurnResult)
     end
 end
 
-local function supplies(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "supplies" or e.human or e.rival < 0 or not e.enemyHuman
-        or e.level - e.opponentLevel > 10 - e.step * 5 or e.mana >= 32767 then return end
-    local rate = rates[e.difficulty + 1]
-    r.more = e.step < 2
-    local need = math.modf(e.capacity * (40 + 20 * e.step) / 100) - e.mana
-    if need <= 0 then return end
-    local slot = scrollSlot(e.scrolls, rate, need, nil)
-    if slot < 0 then
-        r.more = false
-        return
+-- A computer hero who is about to fight a person burns up to three scrolls to
+-- fill the mana to 40, 60 and 80 percent. A hero far above the enemy saves them.
+local function supplies(e: E.HeroFights, _: E.HeroFightsResult)
+    local hero, foe = e.hero, e.opponent
+    local owner, enemy = hero.owner, if foe then foe.owner else nil
+    if not foe or not owner or owner.human or not enemy or not enemy.human then return end
+    local rate = rates[W.game.difficulty + 1]
+    for step = 0, 2 do
+        if hero.level - foe.level > 10 - step * 5 or hero.mana >= 32767 then return end
+        local need = math.modf(hero.maxMana * (40 + 20 * step) / 100) - hero.mana
+        if need <= 0 then continue end
+        local best: W.Piece? = nil
+        local value = 0
+        for _, piece in ipairs(hero.pack) do
+            local scroll = if piece.artifact == item.spellScroll then W.game:spell(piece.spell) else nil
+            if not scroll or scroll.level <= 0 then continue end
+            local gift = scrollMana(scroll.level, rate)
+            if (value < need and gift > value) or (gift >= need and gift < value) then
+                best, value = piece, gift
+            end
+        end
+        if not best then return end
+        best:remove()
+        hero.mana += math.min(32767 - hero.mana, value)
     end
-    local gain = math.min(32767 - e.mana, scrollMana(e.scrolls[slot], rate))
-    if gain <= 0 then return end
-    r.consume = true
-    r.slot = slot
-    r.mana = gain
 end
 
 return table.freeze({announce = announce, sacrifice = sacrifice, provisions = provisions, supplies = supplies})

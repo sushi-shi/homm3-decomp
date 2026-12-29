@@ -512,7 +512,7 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum PrepareStage { Supplies, Effects, Recruit, ReserveTroops, Encounter };
+enum PrepareStage { Effects, Recruit, ReserveTroops, Encounter };
 enum StartMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode };
 enum QuickChoice { KeepQuick, ShowQuickly, ShowAll };
 
@@ -530,18 +530,9 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
     e.human = person(h.playerOwner);
     e.rival = rival ? int(rival->id) : -1;
     e.enemyHuman = rival && person(rival->playerOwner);
-    e.level = h.Level;
-    e.opponentLevel = rival ? rival->Level : 0;
     e.mana = h.mana;
     sprintf(e.hero, "%.15s", h.name);
-    if (e.stage == Supplies) {
-        e.capacity = h.GetMaxMana();
-        for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-            const type_artifact& item = h.get_backpack(i);
-            if (item.type == eArtifactSpellScroll && unsigned(item.spell) < kNumSpells)
-                e.scrolls[i] = akSpellTraits[item.spell].m_level;
-        }
-    } else if (e.stage == Effects) {
+    if (e.stage == Effects) {
         for (int item = 0; item < kNumArtifactTypes && item < sizeof(e.worn)/sizeof(e.worn[0]); ++item)
             e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
         for (int i = 0; i < 4; ++i)
@@ -570,15 +561,9 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
     if (r.prompt[0] && !(e.stage == Recruit && e.localAttacker))
         return false;
     const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
-    if ((r.more || r.consume) && e.stage != Supplies)
-        return false;
-    if (r.more && e.step >= 2)
-        return false;
-    if (r.consume && (e.scrolls[r.slot] <= 0 || r.mana <= 0))
-        return false;
     if (effect && e.stage != Effects)
         return false;
-    if (r.mana && ((!r.consume && e.stage != Effects) || e.mana + r.mana > SHRT_MAX ||
+    if (r.mana && (e.stage != Effects || e.mana + r.mana > SHRT_MAX ||
                    (r.mana < 0 && e.mana + r.mana < 0)))
         return false;
     return r.borrowed >= min(0, r.mana) && r.borrowed <= max(0, r.mana);
@@ -663,7 +648,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
     const int owner[2] = {left ? int(left->playerOwner) : -1, right ? int(right->playerOwner) : -1};
     const MemoryActor map = MemoryActor::forMap();
     const bool moving = stage == Recruit || stage == ReserveTroops;
-    const bool individual = moving || stage == Effects || stage == Supplies;
+    const bool individual = moving || stage == Effects;
     if (moving && (!a || !b || a == b))
         return;
     for (int side = 0; side < (individual && stage != Recruit ? 2 : 1); ++side) {
@@ -681,87 +666,80 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
         }
         Listener listener;
         for (bool more = firstListener(onBattlePrepare, listener); more; more = nextListener(listener)) {
-            for (int step = 0; step < 3; ++step) {
-                if (!map.current() || !activeListener(listener))
+            if (!map.current() || !activeListener(listener))
+                return;
+            BattlePrepare e = {0};
+            e.stage = stage;
+            e.side = individual ? side : -1;
+            e.id = e.rival = -1;
+            e.attacker = id[0];
+            e.defender = id[1];
+            e.difficulty = gpGame->sSetup.difficulty;
+            e.localAttacker = person(m_attacker) && gpGame->IsLocalHuman(m_attacker);
+            e.defendingPlayer = m_defender;
+            e.remote = person(m_attacker) && person(m_defender) &&
+                (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
+            if (individual) {
+                const hero* h = participant(id[side], owner[side]);
+                if (!h)
                     return;
-                BattlePrepare e = {0};
-                e.stage = stage;
-                e.side = individual ? side : -1;
-                e.id = e.rival = -1;
-                e.attacker = id[0];
-                e.defender = id[1];
-                e.difficulty = gpGame->sSetup.difficulty;
-                e.localAttacker = person(m_attacker) && gpGame->IsLocalHuman(m_attacker);
-                e.defendingPlayer = m_defender;
-                e.remote = person(m_attacker) && person(m_defender) &&
-                    (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
-                e.step = step;
-                if (individual) {
-                    const hero* h = participant(id[side], owner[side]);
-                    if (!h)
-                        return;
-                    describeHero(e, *h, participant(id[1-side], owner[1-side]));
+                describeHero(e, *h, participant(id[1-side], owner[1-side]));
+            }
+            if (moving) {
+                const armyGroup& own = side ? *b : *a;
+                const armyGroup& enemy = side ? *a : *b;
+                for (int i = 0; i < 7; ++i) {
+                    e.army[i].unit = own.armies[i];
+                    e.army[i].count = own.armies[i] < 0 ? 0 : max(0, own.numTroops[i]);
+                    e.enemy[i].unit = enemy.armies[i];
+                    e.enemy[i].count = enemy.armies[i] < 0 ? 0 : max(0, enemy.numTroops[i]);
                 }
-                if (moving) {
-                    const armyGroup& own = side ? *b : *a;
-                    const armyGroup& enemy = side ? *a : *b;
-                    for (int i = 0; i < 7; ++i) {
-                        e.army[i].unit = own.armies[i];
-                        e.army[i].count = own.armies[i] < 0 ? 0 : max(0, own.numTroops[i]);
-                        e.enemy[i].unit = enemy.armies[i];
-                        e.enemy[i].count = enemy.armies[i] < 0 ? 0 : max(0, enemy.numTroops[i]);
+                e.bribe = bribe;
+                e.lure = lure;
+            }
+            if (stage == Encounter) {
+                m_monsters->describe(e.encounter);
+                challenge(e.options);
+            }
+            BattlePrepareResult r = {{0}};
+            if (!emitOne(listener, e, r))
+                continue;
+            if (!allowed(e, r)) {
+                rejectRequest(listener, "invalid battle preparation or phase");
+                continue;
+            }
+            if (stage == Encounter) {
+                if (r.setEncounter && map.current() && activeListener(listener) && left &&
+                    left->id == e.attacker && left->playerOwner == owner[0]) {
+                    store(KarmicBattles, e.attacker, r.counter);
+                    m_monsters->m_counter = r.counter;
+                    m_monsters->m_roll = r.roll;
+                    m_monsters->m_seed = r.seed;
+                }
+            } else if (moving) {
+                hero* h = participant(e.id, owner[side]);
+                hero* rival = participant(id[1-side], owner[1-side]);
+                if (!h || !transfer(listener, e, r, *h, rival, side ? *b : *a, side ? *a : *b,
+                                    stage == ReserveTroops))
+                    rejectRequest(listener, "invalid or stale transfer of combat troops");
+            } else {
+                hero* h = participant(e.id, owner[side]);
+                if (!h || h->mana != e.mana)
+                    return;
+                h->mana = short(h->mana + r.mana);
+                if (stage == Effects && (r.borrowed || r.change[0] || r.change[1] ||
+                                         r.change[2] || r.change[3])) {
+                    Loan& loan = m_loan[side];
+                    loan.id = e.id;
+                    loan.owner = owner[side];
+                    for (int i = 0; i < 4; ++i) {
+                        loan.stats[i] += r.change[i];
+                        h->AdjustPrimarySkill(i, r.change[i]);
                     }
-                    e.bribe = bribe;
-                    e.lure = lure;
+                    loan.mana += r.borrowed;
                 }
-                if (stage == Encounter) {
-                    m_monsters->describe(e.encounter);
-                    challenge(e.options);
-                }
-                BattlePrepareResult r = {{0}};
-                if (!emitOne(listener, e, r))
-                    break;
-                if (!allowed(e, r)) {
-                    rejectRequest(listener, "invalid battle preparation or phase");
-                    break;
-                }
-                if (stage == Encounter) {
-                    if (r.setEncounter && map.current() && activeListener(listener) && left &&
-                        left->id == e.attacker && left->playerOwner == owner[0]) {
-                        store(KarmicBattles, e.attacker, r.counter);
-                        m_monsters->m_counter = r.counter;
-                        m_monsters->m_roll = r.roll;
-                        m_monsters->m_seed = r.seed;
-                    }
-                } else if (moving) {
-                    hero* h = participant(e.id, owner[side]);
-                    hero* rival = participant(id[1-side], owner[1-side]);
-                    if (!h || !transfer(listener, e, r, *h, rival, side ? *b : *a, side ? *a : *b,
-                                        stage == ReserveTroops))
-                        rejectRequest(listener, "invalid or stale transfer of combat troops");
-                } else {
-                    hero* h = participant(e.id, owner[side]);
-                    if (!h || h->mana != e.mana)
-                        return;
-                    if (r.consume)
-                        h->clearBackpackSlot(r.slot);
-                    h->mana = short(h->mana + r.mana);
-                    if (stage == Effects && (r.borrowed || r.change[0] || r.change[1] ||
-                                             r.change[2] || r.change[3])) {
-                        Loan& loan = m_loan[side];
-                        loan.id = e.id;
-                        loan.owner = owner[side];
-                        for (int i = 0; i < 4; ++i) {
-                            loan.stats[i] += r.change[i];
-                            h->AdjustPrimarySkill(i, r.change[i]);
-                        }
-                        loan.mana += r.borrowed;
-                    }
-                    if (r.notice[0] && gpGame->IsLocalHuman(owner[side]) && showMessage(owner[side], CardsNotice))
-                        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, r.artifact);
-                }
-                if (!r.more)
-                    break;
+                if (r.notice[0] && gpGame->IsLocalHuman(owner[side]) && showMessage(owner[side], CardsNotice))
+                    NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, r.artifact);
             }
         }
     }
@@ -864,7 +842,6 @@ bool MonsterEncounter::settle(bool won, bool human)
 void BattlePreparation::supplies(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
 {
     phase(Recruit, left, right, a, b);
-    phase(Supplies, left, right, NULL, NULL);
 }
 
 void BattlePreparation::reserves(const hero* left, const hero* right, armyGroup* a, armyGroup* b)

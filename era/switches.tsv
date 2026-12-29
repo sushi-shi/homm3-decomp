@@ -81,7 +81,7 @@ resourceBar	interface	-	-	era_repairs.cpp:bankText overview.cpp:Overview
 artifactPicker	interface	-	-	era_picker.cpp:pickerOn	
 shortMessages	interface	-	-	events.cpp:RecruitAtDwelling,DoEventMine	
 treasureGuards	mechanic	scenario	open	advmgr.cpp:get_normal_cursor events.cpp:DispatchEvent	Waits for a command that lets a hero meet an object from beside it, and for a say in the cursor on the map.
-engineRepairs	mechanic	scenario	open	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage era_beasts.cpp:leaveBehind dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target	Repairs mistakes of the engine.
+engineRepairs	mechanic	scenario	open	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target	Repairs mistakes of the engine.
 buildingHints	interface	-	-	era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture	
 freeDoor	mechanic	scenario	open	advspells.cpp:DimensionDoor	Repairs a mistake of the engine.
 multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	

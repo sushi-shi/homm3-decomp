@@ -84,7 +84,7 @@
       "HeroServices": "hero_offerings.announce",
       "ServiceChosen": "hero_offerings.sacrifice",
       "Turn": {"rule": "hero_offerings.provisions", "priority": 2000},
-      "BattlePrepare": "hero_offerings.supplies"
+      "HeroFights": "hero_offerings.supplies"
     },
     "attributes": ["reward", "power", "duration"],
     "bindings": [

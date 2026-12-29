@@ -1545,21 +1545,20 @@ event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), du
 
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
-prepareStage = Choice("supplies effects recruit reserve encounter")
+prepareStage = Choice("effects recruit reserve encounter")
 event("BattlePrepare", dict(stage=prepareStage,
                             encounter=battleEncounter, options=challenge,
                             attacker=integer, defender=integer, remote=bool,
                             localAttacker=bool, defendingPlayer=integer, army=Array(gift,7), enemy=Array(gift,7),
                             bribe=Range(0,100), lure=Range(0,100),
                             side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
-                            enemyHuman=bool, difficulty=Range(0,4), step=Range(0,2),
-                            level=integer, opponentLevel=integer, mana=integer, capacity=integer,
-                            scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
+                            enemyHuman=bool, difficulty=Range(0,4),
+                            mana=integer, worn=Array(bool,171), power=Array(integer,4),
                             capacityByKnowledge=Array(stock,256), unsignedStats=bool),
       dict(prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
            take=Array(stock,7),
-           consume=bool, slot=Range(0,63), more=bool, mana=Range(-32767,32767),
+           mana=Range(-32767,32767),
            change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
 # "spare" reports whether the map excludes Xeron and hero 0 from recruitment.
 # "commanderAbsent" turns off his Commander while keeping the record (CO:E0).
