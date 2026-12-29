@@ -12,7 +12,6 @@ void charterDay();
 bool everyGrail();
 void charterMorning(int player);
 void charterPrices(int player);
-bool charterSale();
 // The gold a creature costs without a sale of the day.
 int regularPrice(int unit);
 struct Listener;

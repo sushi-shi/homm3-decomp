@@ -57,7 +57,6 @@ void placeCaptive(hero& who, int owner, type_point home);
 int vacantColor();
 int freeTeam(bool hidden = false);
 bool canReserveHero(int id);
-int availableHero(int first, int last, int except = -1);
 int freePrisoner();
 int spareHero(int except, int player);
 bool stageArmy(const town& site, type_point& destination);

@@ -461,16 +461,6 @@ int freePrisoner()
     return count ? pool[Random(0, count - 1)] : -1;
 }
 
-int availableHero(int first, int last, int except)
-{
-    int pool[kNumHeroes];
-    int count = 0;
-    for (int i = first; i <= last && i < kNumHeroes; ++i)
-        if (i != except && available(i))
-            pool[count++] = i;
-    return count ? pool[Random(0, count - 1)] : -1;
-}
-
 // A tavern must respect this player's availability bit. Invaders arrive
 // without using a tavern, but cannot take a reserved or deployed hero.
 static bool freeFor(int id, int except, int player)

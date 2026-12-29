@@ -41,7 +41,6 @@ public:
     explicit TallMessage(int height);
     ~TallMessage();
 };
-void inspectHero(hero* subject);
 // Expert Mysticism opens an enemy's hero screen for inspection.
 void viewHero(hero* subject);
 void hideEnemyHeroControls(heroWindow& screen);
