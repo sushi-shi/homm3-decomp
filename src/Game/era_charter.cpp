@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_charter.h"
-#include "charter.h"
 #include "era_classes.h"
 #include "era_dialog.h"
 #include "era_window.h"
@@ -36,14 +35,30 @@
 namespace Era {
 
 static int s_mask;
-static bool enabled(CharterLaw rule) { return (s_mask & (1<<rule)) != 0; }
-bool everyGrail() { return enabled(EveryGrail); }
-static bool s_sale;
+static CharterEffects s_effects;
+bool everyGrail() { return s_effects.grails!=0; }
+static int s_sale;
+
+static RuleCalendarResult charterTime(RuleTimeNames phase,int player=-1,int resource=-1,bool boosted=false)
+{
+    RuleCalendarResult r={0};
+    r.resource=-1;
+    if (s_mask && handles(onRuleCalendar)) {
+        RuleCalendar e={s_mask,phase,gpGame->get_current_turn(),gpGame->day,gpGame->week,
+                        player,player>=0 && gpGame->IsHuman(player),resource,boosted};
+        if (!emit(e,r)) {
+            memset(&r,0,sizeof(r));
+            r.resource=-1;
+        }
+    }
+    return r;
+}
 
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 struct Prior {
     int speed,health,price,fullPrice;
     unsigned attributes;
+    bool melee;
 };
 static Prior s_prior[kNumCreatureAndSiegeWeaponTypes];
 
@@ -62,6 +77,7 @@ void clearCreatureBonuses()
 
 void resetCharter()
 {
+    memset(&s_effects,0,sizeof(s_effects));
     if (!s_mask) {
         // A rematch can restore the same scenario without replacing its
         // creature table. With no charter snapshot, undo dated grants here.
@@ -84,7 +100,7 @@ void resetCharter()
     }
     // The snapshot predates all daily increases, including script 41's.
     clearCreatureBonuses();
-    s_sale=false;
+    s_sale=0;
     s_mask=0;
 }
 
@@ -99,6 +115,10 @@ static void changeCreatures(int mask)
     resetCharter();
     if (!mask)
         return;
+    MapCharter selected={0,0,mask,false,CharterPhaseApply};
+    MapCharterResult rules={0};
+    if (!emit(selected,rules)) return;
+    s_effects=rules.effects;
     s_mask=mask;
     int fastest=0;
     int i;
@@ -109,12 +129,11 @@ static void changeCreatures(int mask)
         p.health=t.hitPoints;
         p.attributes=t.attributes;
         p.price=t.cost[GOLD];
+        p.melee=false;
         if (eligible(i) && t.speed>fastest)
             fastest=t.speed;
     }
-    if (!enabled(GroundFlyers) && !enabled(ReverseSpeed) && !enabled(StrikeTwice) &&
-        !enabled(Breath) && !enabled(NoShooters))
-        return;
+    if (!s_effects.creatures) return;
     for (i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
         if (!eligible(i))
             continue;
@@ -129,13 +148,16 @@ static void changeCreatures(int mask)
         if (r.doubleStrike) t.attributes|=creatureTwoAttacks;
         if (r.breath) t.attributes|=creatureHasExtendedAttack;
         if (r.ground) t.attributes=(t.attributes & ~creatureFlyingArmy)|creatureFreeAttack;
-        if (r.melee) t.attributes&=~creatureShootingArmy;
+        if (r.melee && e.shooting) {
+            t.attributes&=~creatureShootingArmy;
+            s_prior[i].melee=true;
+        }
     }
 }
 
 bool charterSale()
 {
-    return s_sale;
+    return s_sale>1;
 }
 
 // Preserve the low bit lost to a discount. If another rule edited
@@ -146,12 +168,15 @@ static int regularPrice(int unit)
     if (!s_sale)
         return live;
     const int full = s_prior[unit].fullPrice;
-    if (live == (full >> 1))
+    if (live == full / s_sale)
         return full;
-    if (live < 0 || live > INT_MAX / 2)
-        return live;
-    const int doubled = live * 2;
-    return doubled + (doubled % 10 == 4);
+    if (live < 0) return live;
+    RuleCreature e={s_mask,unit};
+    e.price=live;
+    e.divisor=s_sale;
+    RuleCreatureResult r={0};
+    r.price=live;
+    return emit(e,r) ? r.price : live;
 }
 
 bool raiseCreature(const Listener& listener, const TurnCreature& target)
@@ -190,7 +215,7 @@ bool raiseCreature(const Listener& listener, const TurnCreature& target)
         t.cost[GOLD] = full + gold;
         if (s_sale) {
             s_prior[unit].fullPrice = t.cost[GOLD];
-            t.cost[GOLD] >>= 1;
+            t.cost[GOLD] /= s_sale;
         }
     }
     return true;
@@ -198,9 +223,10 @@ bool raiseCreature(const Listener& listener, const TurnCreature& target)
 
 void charterPrices(int player)
 {
-    if (!enabled(SundayDiscount) || unsigned(player)>=kNumPlayers)
+    if (!s_effects.prices || unsigned(player)>=kNumPlayers)
         return;
-    bool sale=gpGame->get_current_turn()>1 && (!gpGame->IsHuman(player) || gpGame->day==7);
+    const int divisor=charterTime(RuleTimePrice,player).priceDivisor;
+    const int sale=divisor>1 ? divisor : 0;
     if (sale==s_sale)
         return;
     for (int id=0; id<kNumCreatureAndSiegeWeaponTypes; ++id)
@@ -208,11 +234,11 @@ void charterPrices(int player)
             // Script 77 modifies the current gold cost. A later script may
             // have changed it since the map opened.
             int& price=creatureTable[id].cost[GOLD];
+            price=regularPrice(id);
             if (sale) {
                 s_prior[id].fullPrice = price;
-                price >>= 1;
-            } else
-                price = regularPrice(id);
+                price /= sale;
+            }
         }
     s_sale=sale;
 }
@@ -231,7 +257,7 @@ void loadCharter()
 
 static bool describe(int mask,bool log,MapCharterResult& r)
 {
-    MapCharter e={0,0,mask,log};
+    MapCharter e={0,0,mask,log,CharterPhaseReview};
     memset(&r,0,sizeof(r));
     return emit(e,r)!=0;
 }
@@ -246,27 +272,11 @@ bool showCharter()
     return gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT;
 }
 
-// Draw without replacement, including a partial or empty player selection.
-static int drawLaws(int mask)
-{
-    int pool[CharterLaws], count=0;
-    for (int i=0; i<CharterLaws; ++i)
-        if (mask & (1<<i))
-            pool[count++]=i;
-    int chosen=0;
-    for (int pick=0; pick<2 && count>0; ++pick) {
-        const int index=count>1 ? Random(0,count-1) : 0;
-        chosen |= 1<<pool[index];
-        pool[index]=pool[--count];
-    }
-    return chosen;
-}
-
 static int chooseRules(bool ask,bool& announce)
 {
-    MapCharter e={0,0,-1};
-    // A free Grail would decide this objective before the first turn.
-    e.conflux=gpGame->sMapHeader.m_victoryCondition.Type==eVCBuildHolyGrailStruct;
+    MapCharter e={0,0,-1,false,CharterPhasePicker};
+    e.grailGoal=gpGame->sMapHeader.m_victoryCondition.Type==eVCBuildHolyGrailStruct;
+    e.expanded=unitAvailable(eCreatureSupremeArchangel);
     int i;
     for (i=0; i<gpGame->townPool.size(); ++i)
         if (gpGame->townPool[i].townType==eTownConflux)
@@ -277,17 +287,9 @@ static int chooseRules(bool ask,bool& announce)
     if (!emit(e,r))
         return 0;
     announce=r.announce!=0;
-    const bool random=moduleSetting("random_laws")>0;
-    if (!unitAvailable(eCreatureSupremeArchangel)) {
-        r.eligible[EliteUpgrade]=0;
-        r.mask &= ~(1<<EliteUpgrade);
-        strcpy(r.title[EliteUpgrade],"Tier eight troops are unavailable.");
-    }
-    if (!r.prompt)
-        return random ? drawLaws(r.mask) : r.mask;
     // Two windows with check boxes, the rules 0 to 9 and 10 to 20 (lines 247 and 250).
-    int mask=0;
-    for (int page=0; ask && page<2; ++page) {
+    int mask=r.prompt ? 0 : r.mask;
+    for (int page=0; r.prompt && ask && page<2; ++page) {
         Box box;
         BoxResult answer;
         beginBox(box,BoxCheck,r.heading[page]);
@@ -302,21 +304,27 @@ static int chooseRules(bool ask,bool& announce)
             if (answer.marks[i] && r.eligible[first+i])
                 mask|=1<<(first+i);
     }
-    return random ? drawLaws(mask) : mask;
+    e.phase=CharterPhaseResolve;
+    e.selected=mask;
+    MapCharterResult chosen={mask};
+    // A draw may only narrow the pool just selected.
+    return emit(e,chosen) ? chosen.mask & mask : 0;
 }
 
 int activeMapRules() { return s_mask; }
 bool meleeOnly(int id)
 {
-    return enabled(NoShooters) && eligible(id) && (s_prior[id].attributes&creatureShootingArmy)!=0;
+    return s_mask && eligible(id) && s_prior[id].melee;
 }
-bool manyCapitols() { return enabled(ManyCapitols); }
-bool changingMines() { return enabled(ChangeMines); }
-bool magicPlains() { return enabled(MakePlains); }
+bool manyCapitols() { return s_effects.capitols!=0; }
+bool changingMines() { return s_effects.changingMines!=0; }
+bool magicPlains() { return s_effects.plains!=0; }
 
 int travelAllowance(int value)
 {
-    return enabled(DoubleMovement) && value>0 ? (value>INT_MAX/2 ? INT_MAX : 2*value) : value;
+    if (!s_effects.movementPercent || value<=0) return value;
+    const __int64 scaled=__int64(value)*s_effects.movementPercent/100;
+    return scaled>INT_MAX ? INT_MAX : int(scaled);
 }
 
 static bool at(int x,int y,int z)
@@ -347,16 +355,17 @@ static void placeBanner(town& t)
                 cell->type==EVENT || cell->type==HERO || cell->type==BOAT)
             continue;
         RuleBanner e={t.townType,gpGame->sSetup.difficulty,1};
+        e.owner=t.playerOwner;
         for (int j=0; j<14; ++j)
             e.defenders[j]=gDwellingType[t.townType][j];
         RuleBannerResult r={-1};
-        if (!emit(e,r) || !unitAvailable(r.unit))
+        if (!emit(e,r) || !unitAvailable(r.unit) || !r.guards)
             return;
         ExtraInfoUnion data;
         data.extraInfo=0;
-        data.artifact_info.price=t.playerOwner<0 ? const_artifact_defended : const_free_artifact;
+        data.artifact_info.price=r.defended ? const_artifact_defended : const_free_artifact;
         data.artifact_info.guard=TCreatureType(r.unit);
-        data.artifact_info.guard_qty=1;
+        data.artifact_info.guard_qty=r.guards;
         gpGame->InsertObject(x,y,z,ARTIFACT,eArtifactWarlordsBanner,data.extraInfo);
         if (cell->type==ARTIFACT && cell->objectIndex==eArtifactWarlordsBanner)
             store(GuardedBanner,tile(type_point(x,y,z)),t.playerOwner+2);
@@ -369,7 +378,7 @@ static void strengthenBanners()
 {
     RuleBanner e={0,gpGame->sSetup.difficulty,gpGame->week};
     RuleBannerResult r={-1};
-    if (!emit(e,r) || !r.grow)
+    if (!emit(e,r) || !r.growth)
         return;
     NewfullMap& map=gpGame->worldMap;
     for (int z=0; z<gpGame->GetNumMapLevels(); ++z)
@@ -381,8 +390,7 @@ static void strengthenBanners()
                 if (cell->IsCustomized() || !read(GuardedBanner,tile(type_point(x,y,z))))
                     continue;
                 cell->artifact_info.price=const_artifact_defended;
-                if (cell->artifact_info.guard_qty<16383)
-                    ++cell->artifact_info.guard_qty;
+                cell->artifact_info.guard_qty=min(16383,int(cell->artifact_info.guard_qty)+r.growth);
                 if (unsigned(cell->object_type_index)<map.Objects.size())
                     map.Objects[cell->object_type_index].extraInfo=cell->extraInfo;
             }
@@ -396,10 +404,9 @@ static RuleCompanyResult company(int type,int count)
     return r;
 }
 
-// "Heroes start at 5th level" on the first day of a player, also for the two in the tavern.
-static void veterans(int player)
+static void veterans(int player,const RuleCalendarResult& rules)
 {
-    if (!enabled(HeroExperience) || gpGame->get_current_turn()!=1 || unsigned(player)>=kNumPlayers)
+    if (!rules.experience || unsigned(player)>=kNumPlayers)
         return;
     const playerData& p=gpGame->player[player];
     std::vector<int> list;
@@ -407,14 +414,14 @@ static void veterans(int player)
     for (i=0; i<kNumHeroes; ++i)
         if (gpGame->GetHero(THeroID(i))->playerOwner==player)
             list.push_back(i);
-    for (i=0; i<2; ++i)
+    for (i=0; rules.includeOffers && i<2; ++i)
         if (unsigned(p.recruits[i])<kNumHeroes)
             list.push_back(p.recruits[i]);
     for (i=0; i<list.size(); ++i) {
         hero* h=gpGame->GetHero(THeroID(list[i]));
         // The command only raises the hero. A commander gets nothing here.
-        if (h->experience<5000) {
-            h->experience=5000;
+        if (h->experience<rules.experience) {
+            h->experience=rules.experience;
             h->CheckLevel();
         }
     }
@@ -436,15 +443,15 @@ void startCharter(bool ask)
     int i;
     for (i=0; i<gpGame->townPool.size(); ++i) {
         town& city=gpGame->townPool[i];
-        if (enabled(EveryGrail) && !city.HasBuilding(HOLY_GRAIL_ID,false))
+        if (everyGrail() && !city.HasBuilding(HOLY_GRAIL_ID,false))
             city.BuildBuilding(HOLY_GRAIL_ID,false,false);
-        if (enabled(TownBanners))
+        if (s_effects.banners)
             placeBanner(city);
     }
     // Script 77, line 871, refreshes the radar after building the Grails.
-    if (ask && enabled(EveryGrail) && !gpGame->townPool.empty() && gpAdvManager && gpAdvManager->advWindow)
+    if (ask && everyGrail() && !gpGame->townPool.empty() && gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->UpdateRadar(true, true, false, false, false);
-    if (enabled(BoarDwelling))
+    if (s_effects.companions)
         for (i=0; i<gpGame->generatorPool.size(); ++i) {
             generator& site=gpGame->generatorPool[i];
             if (site.genClass!=CREATURE_GENERATOR_1 || !unitAvailable(site.type[0]))
@@ -466,7 +473,7 @@ void startCharter(bool ask)
                 site.population[empty]=short(r.stock);
             }
         }
-    if (enabled(DoubleArtifacts))
+    if (s_effects.pairs)
         for (int z=0; z<gpGame->GetNumMapLevels(); ++z)
             for (int y=0; y<MAP_HEIGHT; ++y)
                 for (int x=0; x<MAP_WIDTH; ++x) {
@@ -474,7 +481,7 @@ void startCharter(bool ask)
                     if (c->type==ARTIFACT && c->objectIndex>=7)
                         store(OriginalItem,tile(type_point(x,y,z)),c->objectIndex);
                 }
-    if (enabled(DoubleMovement))
+    if (s_effects.movementPercent && s_effects.movementPercent!=100)
         for (i=0; i<kNumHeroes; ++i) {
             hero* h=gpGame->GetHero(THeroID(i));
             h->maxMobility=travelAllowance(h->maxMobility);
@@ -494,21 +501,22 @@ static void switchMines()
         if (!at(m.mapX,m.mapY,m.mapZ) ||
             gpGame->worldMap.cell(m.mapX,m.mapY,m.mapZ)->get_map_object()!=MINE)
             continue;
-        if (read(MineBoost,i)>0) {
+        const RuleCalendarResult result=charterTime(RuleTimeMine,-1,m.type,read(MineBoost,i)>0);
+        if (result.clearBoost)
             store(MineBoost,i,0);
-            continue;
-        }
-        m.type=char(Random(WOOD,GOLD));
+        if (result.resource<WOOD || result.resource>GOLD) continue;
+        m.type=char(result.resource);
         refreshMinePicture(i);
     }
 }
 
 void charterDay()
 {
-    if (!s_mask || gpGame->get_current_turn()<=1)
+    if (!s_mask)
         return;
+    const RuleCalendarResult rules=charterTime(RuleTimeDay);
     int i;
-    if (enabled(SundayDiscount)) {
+    if (s_effects.prices) {
         // NextPlayer calls newDay before selecting the next owner. Humans
         // go first unless all surviving players are under computer control.
         // Price the first turn before script 41 matures the Wyverns.
@@ -525,7 +533,7 @@ void charterDay()
         }
         charterPrices(first);
     }
-    if (enabled(EliteUpgrade) || enabled(DailyGrowth))
+    if (rules.companies)
         for (i=0; i<kNumHeroes; ++i) {
             armyGroup& army=gpGame->GetHero(THeroID(i))->heroArmy;
             bool change=false;
@@ -545,24 +553,24 @@ void charterDay()
             }
             if (change) syncRanks(army);
         }
-    if (gpGame->day!=1)
-        return;
-    if (enabled(MonthlyVisits) && gpGame->week==1)
+    if (rules.resetVisits)
         for (i=0; i<kNumHeroes; ++i) {
             hero* h=gpGame->GetHero(THeroID(i));
             h->TrainingGroundFlags=h->DefenseTowerFlags=h->GardenOfRevelationFlags=0;
             h->MercCampFlags=h->PowerSchoolFlags=h->TreeOfKnowledgeFlags=0;
             h->LibraryFlags=h->ArenaFlags=h->MagicSchoolFlags=h->WarSchoolFlags=0;
         }
-    if (enabled(TownBanners)) strengthenBanners();
-    if (changingMines()) switchMines();
+    if (rules.growBanners) strengthenBanners();
+    if (rules.changeMines) switchMines();
 }
 
 void charterMorning(int player)
 {
-    veterans(player);
+    if (!s_mask || unsigned(player)>=kNumPlayers) return;
+    const RuleCalendarResult rules=charterTime(RuleTimeMorning,player);
+    veterans(player,rules);
     charterPrices(player);
-    if (!magicPlains() || gpGame->get_current_turn()<=1 || !canPlace(MAGIC_PLAINS,0))
+    if (!rules.plains || !canPlace(MAGIC_PLAINS,0))
         return;
     for (int i=0; i<kNumHeroes; ++i) {
         const hero* h=gpGame->GetHero(THeroID(i));
@@ -579,7 +587,7 @@ void charterMorning(int player)
 
 void conceal(const hero* who)
 {
-    if (!enabled(Darkness) || !who || who->playerOwner<0 || !gpGame->IsLocalHuman(who->playerOwner))
+    if (!s_effects.shroud || !who || who->playerOwner<0 || !gpGame->IsLocalHuman(who->playerOwner))
         return;
     // ResetVisibility derives the whole protected team from the mover,
     // including the first day and a change of seat on the same machine.
@@ -591,7 +599,7 @@ void conceal(const hero* who)
 
 PairPickup duplicatePickup(hero* who,const type_point& p,int id,bool human)
 {
-    if (!enabled(DoubleArtifacts) || id<7 || id>=kNumArtifactTypes)
+    if (!s_effects.pairs || id<7 || id>=kNumArtifactTypes)
         return SingleItem;
     int key=tile(p);
     if (read(OriginalItem,key)!=id)
@@ -606,7 +614,14 @@ PairPickup duplicatePickup(hero* who,const type_point& p,int id,bool human)
     for (i=0; i<kNumArtifactSlots; ++i)
         if (who->get_artifact(TArtifactSlot(i)).type==id)
             ++copies;
-    if (copies>=2)
+    RulePair e={{0}};
+    e.id=id;
+    e.copies=copies;
+    e.human=human;
+    if (akArtifactTraits[id].m_name)
+        strncpy(e.item,akArtifactTraits[id].m_name,sizeof(e.item)-1);
+    RulePairResult r={{0}};
+    if (!emit(e,r) || !r.grant)
         return SingleItem;
     if (!who->add_to_backpack(type_artifact(TArtifact(id)), -1)) {
         // The first artifact filled the last slot. Its guards and price
@@ -618,11 +633,7 @@ PairPickup duplicatePickup(hero* who,const type_point& p,int id,bool human)
             gpGame->worldMap.Objects[object].extraInfo = cell->extraInfo;
         return PairOnGround;
     }
-    RulePair e;
-    RulePairResult r={0};
-    memset(&e,0,sizeof(e));
-    strncpy(e.item,akArtifactTraits[id].m_name,sizeof(e.item)-1);
-    if (human && emit(e,r))
+    if (human && r.text[0])
         NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,RES_ARTIFACT,id,-1,0,-1,0,-1,0);
     return PairCollected;
 }
@@ -632,7 +643,7 @@ PairPickup duplicatePickup(hero* who,const type_point& p,int id,bool human)
 bool grantLevelGifts(hero* who,const LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
 {
     const int count=e.level-e.previous;
-    if (!enabled(LevelGift) || e.setup || count<=0 || count>75 ||
+    if (e.setup || count<=0 || count>75 ||
         e.phase!=(e.human ? HeroLevelPhaseBatch : HeroLevelPhaseEnter))
         return false;
     int i;

@@ -144,15 +144,15 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         return;
     armyGroup group;
     const int total=recall(cell,p,group);
-    int count=handles(onStackGrowth) ? weeklyCount : cell.monster_info.qty;
-    if (total>=4000)
-        count=handles(onStackGrowth) ? total+min(INT_MAX-total,total/10) : total;
-    if (handles(onStackGrowth)) {
+    int count=total>=4000 ? total : cell.monster_info.qty;
+    if (handles(onStackGrowth) && unsigned(akCreatureTypeTraits[cell.objectIndex].level)<=7) {
         StackGrowth e={{0}};
         challenge(e.options);
         e.unit=cell.objectIndex;
         e.tier=akCreatureTypeTraits[e.unit].level;
-        e.count=count;
+        e.count=max(0,weeklyCount);
+        e.stored=total;
+        e.upgrade=-1;
         StackGrowthResult r={e.unit,count,0};
         if (emit(e,r) && r.count>0)
             count=max(total,r.count);
@@ -244,23 +244,16 @@ bool showMix(const NewmapCell* cell,const type_point& p,bool popup)
     const bool saved=bandRoster(*cell,p,troops);
     const playerData* player=gpGame->GetLocalPlayer();
     const hero* viewer=player && player->currHero>=0 ? gpGame->GetHero(player->currHero) : NULL;
-    int scouting=0;
-    bool vision=false;
-    if (viewer && viewer->mapZ==p.z && viewer->playerOwner==gpGame->GetLocalPlayerGamePos()) {
-        vision=viewer->get_identify_level()>eMasteryInvalid && viewer->IsInIdentifyRange(p);
-        if (moduleSetting("scouting_reports")>0) {
-            const int range=viewer->GetVisibility();
-            if (p.DistanceSquared(viewer->get_location())<=range*range)
-                scouting=viewer->SSLevel[eSecSkillScouting];
-        }
-    }
-    if (!saved && (!scouting || vision))
-        return false;
     MixView e={cell->objectIndex,cell->monster_info.qty};
+    e.saved=saved;
+    if (viewer && viewer->mapZ==p.z && viewer->playerOwner==gpGame->GetLocalPlayerGamePos()) {
+        e.identified=viewer->get_identify_level()>eMasteryInvalid && viewer->IsInIdentifyRange(p);
+        const int range=viewer->GetVisibility();
+        if (p.DistanceSquared(viewer->get_location())<=range*range)
+            e.scouting=min(5,max(0,int(viewer->SSLevel[eSecSkillScouting])));
+    }
     e.hint=!popup;
     e.map=namingMap();
-    e.rules.exact=vision || scouting>=eMasteryAdvanced;
-    e.rules.regular=!saved || (!vision && scouting<eMasteryExpert);
     if (saved) {
         e.count=troops.get_creature_total();
         if (!troops.IsMember(TCreatureType(e.unit)))

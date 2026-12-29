@@ -37,8 +37,11 @@ local function interval(counter: number): number
     return G.measure("limit", 0, {rank = counter + 1, low = 1, high = 32767})
 end
 
-local function intervals(_e: E.WorldItems, r: E.WorldItemsResult)
+local function intervals(e: E.WorldItems, r: E.WorldItemsResult)
     for i = officers, sets do r.counters[i] = G.roll(0, interval(i) - 1) end
+    r.counters[shields] = e.copies[I.crimsonShieldOfRetribution]
+    r.counters[rings] = e.copies[I.slavasRingOfPower]
+    r.counters[axes] = e.copies[I.barbarianLordsAxeOfFerocity]
 end
 
 local function due(r: E.WorldItemResult, counter: number): boolean

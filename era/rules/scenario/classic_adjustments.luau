@@ -8,7 +8,7 @@ local controls = require("./enhancement_controls")
 local function darkness(e: E.TravelShroud, r: E.TravelShroudResult)
     for i = 0, #e.units - 1 do
         local unit = e.units[i]
-        if unit == C.creature.darknessDragon or (unit >= 0 and unit == e.upgrade) then
+        if unit == C.creature.darknessDragon or (unit >= 0 and unit == e.upgrades[C.creature.darknessDragon]) then
             r.radius = G.measure("power", 0, {high = math.clamp(e.width, 0, 255)})
             return
         end

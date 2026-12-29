@@ -131,8 +131,12 @@ end
 
 local function scout(e: E.MixView, r: E.MixViewResult)
     if not Draw.owns(reports) or r.hide or e.count == 0 then return end
-    r.exact = e.rules.exact
-    r.single = e.hint or e.rules.regular or not G.enabled("scouting_reports")
+    local reportsEnabled = G.enabled("scouting_reports")
+    local scouting = if reportsEnabled then e.scouting else 0
+    -- For ordinary bands, the game's own Visions report takes precedence.
+    if not e.saved and (scouting == 0 or e.identified) then return end
+    r.exact = e.identified or scouting >= 2
+    r.single = e.hint or not e.saved or not reportsEnabled or (not e.identified and scouting < 3)
     if r.single then
         local count = quantity(e.count, r.exact)
         local band = if e.rules.enabled then S.led({unit = e.name}) else e.name

@@ -54,15 +54,24 @@
 
 namespace Era {
 
-// The profile owns the live preferences. Only the decision to prepare
-// the map's research decks belongs in a save.
+// One listener owns the profile window, its INI and the map's research
+// decision. Other listeners see the effective settings for this map.
+static const char s_preferences[]="profile_preferences";
+static unsigned s_preferenceGeneration;
+static int s_options=-1;
+
+static int preferenceDefaults(const Listener& who)
+{
+    const int value=moduleSetting(who.module);
+    return unsigned(value)<=511 ? value : -1;
+}
+
 int enhancements()
 {
-    if (!handles(onEnhancementStore))
+    Listener who;
+    if (!provider(onEnhancementStore,s_preferences,who))
         return -1;
-    const int defaults=moduleSetting("gem_settings");
-    const int research=read(EnhancementOptions,0);
-    return research ? (defaults&~2) | (research==2 ? 2 : 0) : defaults;
+    return who.generation==s_preferenceGeneration && s_options>=0 ? s_options : preferenceDefaults(who);
 }
 
 static const char* const s_settings[]={"TownTraining","SpellResearch","ConfirmOrders","SkipSiege",
@@ -88,13 +97,15 @@ int enhancementSetting(const char* name,int missing)
     return GetPrivateProfileIntA("main",name,missing,settingsFile());
 }
 
-static void applyEnhancements(EnhancementStore& e)
+static void applyEnhancements(const Listener& who,EnhancementStore& e)
 {
     EnhancementStoreResult r={0};
-    if (!emit(e,r))
+    if (!emitOne(who,e,r) || !activeListener(who))
         return;
-    changeModuleSetting("gem_settings",r.defaults);
-    store(EnhancementOptions,0,1+((r.options>>1)&1));
+    changeModuleSetting(who.module,r.defaults);
+    s_preferenceGeneration=who.generation;
+    s_options=r.options;
+    store(EnhancementOptions,0,1+r.research);
 }
 
 static bool mapResearch()
@@ -104,30 +115,33 @@ static bool mapResearch()
 
 void recallEnhancements(bool loading)
 {
-    if (!handles(onEnhancementStore))
+    Listener who;
+    s_options=-1;
+    if (!provider(onEnhancementStore,s_preferences,who))
         return;
-    EnhancementStore e={0,-1,loading ? int(mapResearch()) : -1};
-    const int defaults=moduleSetting("gem_settings");
+    const int defaults=preferenceDefaults(who);
+    EnhancementStore e={0,defaults,loading ? int(mapResearch()) : -1};
     for (int i=0;i<SettingCount;++i)
-        if (enhancementSetting(s_settings[i],(defaults>>i)&1))
+        if (enhancementSetting(s_settings[i],defaults>=0 ? (defaults>>i)&1 : 0))
             e.stored|=1<<i;
-    applyEnhancements(e);
+    applyEnhancements(who,e);
 }
 
 // Window 505. It has no Cancel: closing it keeps the settings.
 bool enhancementMenu()
 {
-    if (!handles(onEnhancementStore) || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
+    Listener who;
+    if (!provider(onEnhancementStore,s_preferences,who) || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
         return false;
     WindowState state;
     state.player=giCurPlayer;
-    const int defaults=moduleSetting("gem_settings");
+    const int defaults=preferenceDefaults(who);
     int i;
     for (i=0;i<SettingCount;++i)
-        state.values[i]=defaults>>i & 1;
+        state.values[i]=defaults>=0 ? defaults>>i & 1 : 0;
     const int research=mapResearch();
     state.values[SettingCount]=research;
-    if (!showWindow(WindowKindEnhancements,state))
+    if (!showWindow(WindowKindEnhancements,state) || !activeListener(who))
         return true;
     int options=0;
     bool kept=true;
@@ -135,10 +149,10 @@ bool enhancementMenu()
         options|=(state.values[i]!=0)<<i;
         kept=keepEnhancementSetting(s_settings[i],state.values[i]!=0) && kept;
     }
-    EnhancementStore e={options,-1,research};
-    applyEnhancements(e);
+    EnhancementStore e={options,defaults,research};
+    applyEnhancements(who,e);
     if (!kept)
-        report("The settings of the Game Enhancement Mod could not be written");
+        report("Could not save profile preferences");
     return true;
 }
 
@@ -148,8 +162,9 @@ void travelShroud(int owner)
         return;
     TravelShroud e={{0}};
     e.width=MAP_WIDTH;
-    e.upgrade=unitAvailable(eCreatureDarknessDragon) ?
-        gpGame->get_upgraded_creature_type(eCreatureDarknessDragon) : -1;
+    for (int unit=0;unit<kNumCreatureAndSiegeWeaponTypes;++unit)
+        e.upgrades[unit]=unitAvailable(unit) ?
+            gpGame->get_upgraded_creature_type(TCreatureType(unit)) : -1;
     // A garrison hero is absent from the traveling heroes list.
     bool changed=false;
     const playerData& player=gpGame->player[owner];
@@ -191,7 +206,7 @@ static bool knownPortal(const type_point& at,int kind,int color,int viewer)
 // exit can be inspected in reverse, but has no outgoing route of its own.
 bool portalTour(const type_point& source)
 {
-    if (!gpAdvManager || moduleSetting("portal_routes")<0 || unsigned(giCurPlayer)>=kNumPlayers ||
+    if (!gpAdvManager || unsigned(giCurPlayer)>=kNumPlayers ||
         !mapExtra || unsigned(source.x)>=MAP_WIDTH || unsigned(source.y)>=MAP_HEIGHT ||
         unsigned(source.z)>=gpGame->GetNumMapLevels())
         return false;
@@ -233,25 +248,45 @@ bool portalTour(const type_point& source)
             places.push_back(at);
         }
     }
-    if (places.empty()) {
-        showPopup(incoming ? "No known entrances lead here." : "No known exit is available.");
-        return true;
-    }
+    AdventureLook e={0};
+    e.phase=LookRoutes;
+    e.object=kind;
+    e.subtype=color;
+    e.x=p.x;
+    e.y=p.y;
+    e.z=p.z;
+    e.player=viewer;
+    e.hero=gpGame->player[viewer].currHero;
+    e.options=enhancements();
+    e.routes.incoming=incoming;
+    e.routes.total=places.size();
     const MemoryActor actor=MemoryActor::forPlayer(viewer);
     int start=0;
     while (actor.current() && viewer==giCurPlayer) {
         const int shown=min(10,int(places.size())-start);
-        char text[10][64];
-        const char* rows[12];
+        e.routes.first=start;
+        e.routes.count=shown;
+        memset(e.routes.places,0,sizeof(e.routes.places));
         for (int j=0;j<shown;++j) {
             const type_point& place=places[start+j];
-            sprintf(text[j],"%s  (%d, %d)",place.z ? "Underground" : "Surface",place.x,place.y);
-            rows[j]=text[j];
+            e.routes.places[j].x=place.x;
+            e.routes.places[j].y=place.y;
+            e.routes.places[j].z=place.z;
         }
+        AdventureLookResult r={{0}};
+        if (!emit(e,r)) return false;
+        if (!shown) {
+            if (!r.text[0]) return false;
+            showPopup(r.text);
+            return true;
+        }
+        if (!r.caption[0]) return false;
+        const char* rows[12];
+        for (int k=0;k<shown;++k) rows[k]=r.destinations[k];
         int count=shown,previous=-1,next=-1;
-        if (start>0) rows[previous=count++]="Previous page";
-        if (start+shown<places.size()) rows[next=count++]="Next page";
-        int choice=askRadio(incoming ? "Known entrances leading to this exit" : "Known destinations",rows,count,0);
+        if (start>0 && r.previous[0]) rows[previous=count++]=r.previous;
+        if (start+shown<places.size() && r.next[0]) rows[next=count++]=r.next;
+        int choice=askRadio(r.caption,rows,count,0);
         if (choice<0 || choice>=count || !actor.current() || viewer!=giCurPlayer || !gpAdvManager || !mapExtra)
             break;
         if (choice==previous) { start-=10; continue; }
@@ -290,7 +325,8 @@ static bool command(combatManager& b,int side,int order,bool first)
                   b.is_in_second_phase(),a->Is(creatureWaiting),
                   a->Is(creatureSiegeWeapon),b.IsHuman[0] && b.IsHuman[1],a->armyType};
     GroupOrderResult r={0};
-    if (!emit(e,r) || r.order!=2) {
+    if (!emit(e,r) || r.order!=2 || e.opposing || !e.controlled ||
+        (!order && (b.is_in_second_phase() || a->Is(creatureWaiting)))) {
         if (!first && r.order==0)
             clearOrder();
         return false;
@@ -436,12 +472,12 @@ int automaticVortexMana(const town& city,const hero& h)
     if (!handles(onManaVortex))
         return h.GetMaxMana()*2;
     ManaVortex e={false,false,true,gpGame->IsHuman(h.playerOwner),h.playerOwner==city.playerOwner,city.ManaVortexFull};
-    if (e.human || !e.owned || !e.available)
+    if (!e.owned || !e.available)
         return h.mana;
     e.maximum=h.GetMaxMana();
     e.mana=h.mana;
     ManaVortexResult r={0};
-    return emit(e,r) && r.action==2 ? r.mana : h.mana;
+    return emit(e,r) && r.action==2 && r.mana>h.mana ? r.mana : h.mana;
 }
 
 static hero* vortexHero(int id,int owner)
@@ -476,8 +512,12 @@ bool manaVortex(town& city,bool right)
     hero* governor=vortexHero(city.garrisonHero,player);
     hero* h=visitor ? visitor : governor;
     if (visitor && governor && city.ManaVortexFull) {
+        ManaVortex choice={true,false,true,true,true,true};
+        choice.choosing=true;
+        ManaVortexResult selected={0};
+        if (!emit(choice,selected)) return false;
         const char* names[]={visitor->name,governor->name};
-        const int chosen=askRadio("Which hero should use the Mana Vortex?",names,2,0);
+        const int chosen=selected.recipient==2 ? askRadio(selected.text,names,2,0) : selected.recipient;
         if (unsigned(chosen)>=2 || !townView.current() || giCurPlayer!=player ||
             visitor!=vortexHero(city.occupyingHero,player) || governor!=vortexHero(city.garrisonHero,player))
             return true;
@@ -540,7 +580,7 @@ static int guardKey(const NewmapCell& c,int side)
 
 void rememberSite(const hero& h,NewmapCell* cell,const type_point& point)
 {
-    if (moduleSetting("known_sites")<0 || unsigned(h.playerOwner)>=kNumPlayers)
+    if (!cell || unsigned(h.playerOwner)>=kNumPlayers)
         return;
     int side=team(h.playerOwner);
     switch (cell->type) {
@@ -706,6 +746,7 @@ bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
         e.available=guards.HasCreatures();
         if (!e.available)
             return false;
+        strncpy(e.title,bankTraits(bank).m_name.c_str(),sizeof(e.title)-1);
         break;
     }
     }
@@ -745,7 +786,7 @@ bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
         break;
     }
     case PreviewGuards:
-        showGuards(guards,std::string(bankTraits(bank).m_name)+" - last seen");
+        showGuards(guards,r.caption[0] ? r.caption : e.title);
         break;
     case PreviewCamp: {
         short count=short(e.quantity);

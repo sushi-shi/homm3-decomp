@@ -103,10 +103,14 @@ end
 
 -- The game has already applied ordinary weekly growth with fractional carry.
 local function reinforce(e: E.StackGrowth, r: E.StackGrowthResult)
-    if not Guard.soldier(e.unit) or e.count < 1 then return end
+    -- Beyond the displayed map limit the saved army supplies its own
+    -- weekly growth. Smaller stacks already include fractional carry.
+    local count = if e.stored >= 4000 then math.min(2147483647, e.stored + e.stored // 10) else e.count
+    r.count = count
+    if not Guard.soldier(e.unit) or count < 1 then return end
     local tier = 1 + math.min(e.tier, 6)
-    local limit = G.measure("limit", 4000, {rank = tier, low = 4000, high = 500000, creature = e.unit, quantity = e.count})
-    r.count = G.measure("growth", e.count, {rank = tier, low = 1, high = limit, creature = e.unit, quantity = e.count})
+    local limit = G.measure("limit", 4000, {rank = tier, low = 4000, high = 500000, creature = e.unit, quantity = count})
+    r.count = G.measure("growth", count, {rank = tier, low = 1, high = limit, creature = e.unit, quantity = count})
 end
 
 local function training(e: E.Turn, r: E.TurnResult)

@@ -107,6 +107,11 @@ end
 
 local function vortex(e: E.ManaVortex, r: E.ManaVortexResult)
     local text = T.manual_vortex
+    if e.choosing then
+        r.recipient = "choose"
+        r.text = text.chooseHero()
+        return
+    end
     if e.popup then
         local charge = if e.available then text.charged() else text.used()
         r.text = text.capacity({rate = vortexRate()}) .. "\n\n" .. charge

@@ -42,6 +42,7 @@ local function siteHint(e: E.AdventureLook, r: E.AdventureLookResult)
             r.show = "school"
         elseif e.available and guarded(e.object) then
             r.show = "guards"
+            r.caption = T.known_sites.lastGuards({site = e.title})
         end
     end
 end

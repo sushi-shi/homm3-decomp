@@ -14,7 +14,8 @@ local titles = {
     L.monthlyVisits, L.manyCapitols, L.eliteUpgrade, L.levelGift, L.rogueAmbush, L.breath,
     L.noShooters, L.everyGrail, L.townBanners,
 }
-local groundFlyers, reverseSpeed, strikeTwice, dailyGrowth, boarDwelling = 0, 1, 4, 5, 6
+local groundFlyers, reverseSpeed, sundayDiscount, makePlains, strikeTwice, dailyGrowth, boarDwelling = 0, 1, 2, 3, 4, 5, 6
+local heroExperience, doubleArtifacts, darkness, doubleMovement, changeMines, monthlyVisits, manyCapitols = 7, 8, 9, 10, 11, 12, 13
 local eliteUpgrade, levelGift, rogueAmbush, breath, noShooters, everyGrail, townBanners = 14, 15, 16, 17, 18, 19, 20
 
 -- The picker owns a combined game. Random laws narrow the chosen pool.
@@ -26,9 +27,46 @@ local function law(mask: number, index: number): boolean
     return bit32.btest(mask, bit32.lshift(1, index))
 end
 
+-- Draw without replacement. Do not spend a roll on the last candidate.
+local function draw(mask: number): number
+    local pool: {number} = {}
+    for i = 0, #titles - 1 do
+        if law(mask, i) then table.insert(pool, i) end
+    end
+    local chosen = 0
+    for _ = 1, math.min(2, #pool) do
+        local pick = if #pool > 1 then 1 + G.roll(0, #pool - 1) else 1
+        chosen = bit32.bor(chosen, bit32.lshift(1, pool[pick]))
+        pool[pick] = pool[#pool]
+        table.remove(pool)
+    end
+    return chosen
+end
+
+local function apply(mask: number, effects: E.CharterEffects)
+    effects.creatures = law(mask, groundFlyers) or law(mask, reverseSpeed) or law(mask, strikeTwice)
+        or law(mask, breath) or law(mask, noShooters)
+    effects.grails = law(mask, everyGrail)
+    effects.banners = law(mask, townBanners)
+    effects.companions = law(mask, boarDwelling)
+    effects.pairs = law(mask, doubleArtifacts)
+    effects.movementPercent = if law(mask, doubleMovement) then 200 else 100
+    effects.shroud = law(mask, darkness)
+    effects.capitols = law(mask, manyCapitols)
+    effects.changingMines = law(mask, changeMines)
+    effects.plains = law(mask, makePlains)
+    effects.prices = law(mask, sundayDiscount)
+end
+
 local function charter(e: E.MapCharter, r: E.MapCharterResult)
     if not active() then return end
-    if e.selected >= 0 then
+    if e.phase == "resolve" then
+        r.mask = if G.enabled("random_laws") then draw(e.selected) else e.selected
+        return
+    elseif e.phase == "apply" then
+        apply(e.selected, r.effects)
+        return
+    elseif e.phase == "review" then
         r.mask = e.selected
         local journal = L.journal() .. "\n"
         for i, title in ipairs(titles) do
@@ -48,15 +86,48 @@ local function charter(e: E.MapCharter, r: E.MapCharterResult)
     end
     for i, title in ipairs(titles) do
         local index = i - 1
-        local available = (index ~= everyGrail or not e.conflux) and (index ~= townBanners or e.banner)
+        local available = (index ~= everyGrail or not (e.conflux or e.grailGoal))
+            and (index ~= townBanners or e.banner) and (index ~= eliteUpgrade or e.expanded)
         r.eligible[index] = available
-        r.title[index] = if available then title() else L.unavailable({law = title()})
+        r.title[index] = if available then title() elseif index == eliteUpgrade then L.noElites()
+            else L.unavailable({law = title()})
         if not r.prompt and available then r.mask = bit32.bor(r.mask, bit32.lshift(1, index)) end
+    end
+end
+
+local function calendar(e: E.RuleCalendar, r: E.RuleCalendarResult)
+    if not active() then return end
+    if e.phase == "price" then
+        if law(e.mask, sundayDiscount) and e.day > 1 and (not e.human or e.weekday == 7) then
+            r.priceDivisor = 2
+        end
+    elseif e.phase == "morning" then
+        if e.day == 1 and law(e.mask, heroExperience) then
+            r.experience = 5000
+            r.includeOffers = true
+        end
+        r.plains = e.day > 1 and law(e.mask, makePlains)
+    elseif e.phase == "day" and e.day > 1 then
+        r.companies = law(e.mask, eliteUpgrade) or law(e.mask, dailyGrowth)
+        if e.weekday == 1 then
+            r.resetVisits = e.week == 1 and law(e.mask, monthlyVisits)
+            r.growBanners = law(e.mask, townBanners)
+            r.changeMines = law(e.mask, changeMines)
+        end
+    elseif e.phase == "mine" and law(e.mask, changeMines) then
+        if e.boosted then r.clearBoost = true else r.resource = G.roll(C.resource.wood, C.resource.gold) end
     end
 end
 
 local function creature(e: E.RuleCreature, r: E.RuleCreatureResult)
     if not active() then return end
+    if e.divisor > 1 then
+        -- Another rule edited the discounted gold price. Restore an odd
+        -- coin when doubling the edited total would leave a final four.
+        local full = e.price * e.divisor
+        if full <= 2147483647 then r.price = full + (if full % 10 == 4 then 1 else 0) end
+        return
+    end
     if law(e.mask, reverseSpeed) then r.speed = math.clamp(e.maximum - e.speed + 3, 3, 1000) end
     r.doubleStrike = law(e.mask, strikeTwice)
     r.breath = law(e.mask, breath)
@@ -125,7 +196,9 @@ local function gifts(e: E.HeroLevel, r: E.HeroLevelResult)
 end
 
 local function pair(e: E.RulePair, r: E.RulePairResult)
-    if active() then r.text = L.pair({item = e.item}) end
+    if not active() or e.copies >= 2 then return end
+    r.grant = true
+    if e.human then r.text = L.pair({item = e.item}) end
 end
 
 local function banner(e: E.RuleBanner, r: E.RuleBannerResult)
@@ -133,10 +206,12 @@ local function banner(e: E.RuleBanner, r: E.RuleBannerResult)
     local difficulty = e.difficulty
     r.unit = if difficulty > 2 then U.supremeArchangel + e.town
         else e.defenders[5 + difficulty // 2 + (1 - difficulty % 2) * 7]
-    r.grow = e.week % 2 == 1 and not (e.week == 3 and difficulty % 2 == 1)
+    r.defended = e.owner < 0
+    r.guards = 1
+    if e.week % 2 == 1 and not (e.week == 3 and difficulty % 2 == 1) then r.growth = 1 end
 end
 
 return table.freeze({
-    charter = charter, creature = creature, company = company, ambush = ambush,
+    charter = charter, calendar = calendar, creature = creature, company = company, ambush = ambush,
     gifts = gifts, pair = pair, banner = banner,
 })

@@ -13,7 +13,7 @@ local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
     if not Draw.owns(mapFeatures) then return end
     r.monsters = G.enabled("wild_monsters") or G.enabled("wild_ghosts")
     r.artifacts = G.enabled("wild_relics")
-    r.terrain = G.enabled("enchanted_terrain")
+    if G.enabled("enchanted_terrain") then r.patches = math.min(256, e.width // 9) end
     r.banners = r.artifacts and e.trained and not G.enabled("no_banners")
     r.scrolls = G.enabled("scroll_treasure")
 end
@@ -27,6 +27,7 @@ local recruits: {[number]: {number}} = {
 
 local function replace(e: E.WorldStack, r: E.WorldStackResult, unit: number, promotion: number)
     r.unit = unit
+    r.mood = 10 -- Newly placed bands can flee and grow but never join.
     if promotion == 0 then
         r.count = math.min(4095, e.count)
     else

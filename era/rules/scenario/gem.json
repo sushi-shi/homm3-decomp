@@ -56,6 +56,7 @@
       "oneArtifact": "Last seen with 1 artifact.",
       "stock": "Last seen with {count:int} artifacts.",
       "market": "Black Market",
+      "lastGuards": "{site} - last seen",
       "lastSeen": "Last seen on day {day:int}"
     },
     "events": {
@@ -71,6 +72,7 @@
     "messages": {
       "capacity": "Once a week the town owner can fill a visiting or garrison hero's mana to {rate:int}% of its normal maximum.",
       "charged": "The vortex is charged.",
+      "chooseHero": "Which hero should use the Mana Vortex?",
       "used": "Used this week.",
       "ownerOnly": "Only the town owner may use this vortex.",
       "noHero": "A hero must be in town to use the vortex.",
@@ -88,7 +90,20 @@
   },
   "portal_routes": {
     "description": "Ctrl-right-click a monolith to focus an explored link. Entrances list exits, exits show where incoming routes start, and two-way monoliths show their other destinations.",
-    "events": {"ScreenCommand": {"rule": "screen_shortcuts.portals", "priority": 400}}
+    "messages": {
+      "noEntrances": "No known entrances lead here.",
+      "noExits": "No known exit is available.",
+      "incoming": "Known entrances leading to this exit",
+      "outgoing": "Known destinations",
+      "underground": "Underground  ({x:int}, {y:int})",
+      "surface": "Surface  ({x:int}, {y:int})",
+      "previous": "Previous page",
+      "nextPage": "Next page"
+    },
+    "events": {
+      "ScreenCommand": {"rule": "screen_shortcuts.portals", "priority": 400},
+      "AdventureLook": "screen_shortcuts.routes"
+    }
   },
   "group_orders": {
     "description": "Alt+W waits with all eligible troops. Alt+D or Alt+Space defends. Orders end as soon as control changes.",
@@ -167,6 +182,7 @@
     ]
   },
   "gem_settings": {
+    "exclusive": "profile_preferences",
     "description": "Open Game enhancements in System Options to change hints, group orders and shortcuts for this profile. A research change starts with your next map.",
     "messages": {
       "title": "Game enhancements",

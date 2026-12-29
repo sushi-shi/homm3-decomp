@@ -147,21 +147,25 @@ static void keepSetup(const NewmapCell& c)
         gpGame->worldMap.Objects[c.object_type_index].extraInfo=c.extraInfo;
 }
 
-static int witchLessons(int* skills)
+static int witchLessons(const ConversionSite& site,int* skills)
 {
     int count=0;
     for (int id=0; id<kNumSecSkills; ++id)
-        if (id!=eSecSkillNecromancy && !gpGame->m_ssDisabled[id])
+        if (!site.excluded[id] && !gpGame->m_ssDisabled[id])
             skills[count++]=id;
     return count;
 }
 
-static bool build(NewmapCell* old, const type_point& corner, int kind, int subtype, int terrain)
+static bool build(NewmapCell* old, const type_point& corner, int kind, int subtype, int terrain,
+                  const ConversionSite* site=NULL)
 {
     const type_point gate = siteEntrance(corner, kind, subtype, terrain);
     int skills[kNumSecSkills];
-    const int lessons=kind==WITCH_HUT ? witchLessons(skills) : 0;
+    const int lessons=kind==WITCH_HUT && site ? witchLessons(*site,skills) : 0;
     if (!gate.is_valid() || (kind==WITCH_HUT && !lessons))
+        return false;
+    if ((kind==WINDMILL || kind==CAMPFIRE) &&
+        (!site || site->firstResource>site->lastResource || site->low>site->high || !site->low))
         return false;
     if (kind == CREATURE_GENERATOR_1) {
         const TCreatureType* types=dwellingCreatures(kind, subtype);
@@ -192,14 +196,15 @@ static bool build(NewmapCell* old, const type_point& corner, int kind, int subty
         return false;
     NewmapCell* cell = gpGame->get_cell(gate);
     switch (kind) {
-    case WINDMILL: {
-        int goods = Random(WOOD, GEMS);
-        cell->set_windmill(EGameResource(goods), short(3 + Random(0, 3)));
+    case WINDMILL: case CAMPFIRE: {
+        const int goods=Random(site->firstResource,site->lastResource);
+        const int quantity=site->low==site->high ? site->low : site->low+Random(0,site->high-site->low);
+        if (kind==WINDMILL)
+            cell->set_windmill(EGameResource(goods),short(quantity));
+        else
+            cell->extraInfo=quantity<<4 | goods;
         break;
     }
-    case CAMPFIRE:
-        cell->extraInfo = 6 << 4 | Random(WOOD, GEMS);
-        break;
     case WITCH_HUT: {
         cell->set_witch_skill(TSecondarySkill(skills[Random(0,lessons-1)]));
         break;
@@ -306,7 +311,7 @@ static void replaceSource(const type_point& p, int source, int chance, const Con
         const ConversionSite& site=sites[pick];
         const bool academy=site.footprint==Academy;
         const int covered=academy || site.footprint==Dreams ? coveredGaps(p,academy) : 0;
-        if (!build(from,corners[pick],site.object,site.subtype,from->GroundSet))
+        if (!build(from,corners[pick],site.object,site.subtype,from->GroundSet,&site))
             continue;
         if (covered)
             fillGaps(p,academy,covered);
@@ -351,10 +356,10 @@ static int countKind(int kind, int subtype)
 
 namespace Rules {
 
-void scatterSites()
+static void scatterSites(const WorldPlanResult& plan)
 {
     const Api* api = active();
-    if (!api || !generatedMap() || moduleSetting("world_generation")>0)
+    if (!api || !generatedMap() || !plan.scatterLimit)
         return;
     const int kind[Placements] = {SEPULCHER, MYSTICAL_GARDEN, CREATURE_BANK, SHRINE1,
                                   TRAINING_GROUNDS, WITCH_HUT, WINDMILL};
@@ -371,13 +376,12 @@ void scatterSites()
         std::vector<int> choices;
         for (std::set<int>::const_iterator pos = distinct.begin(); pos != distinct.end(); ++pos)
             choices.push_back(*pos);
-        // Retain one of every source and at least one of every three
-        // subsequent sites. Rotate the first candidate after each success.
-        int left = countKind(kind[k], subtype[k]) - 1;
+        // Rotate the first candidate after each successful placement.
+        int left = countKind(kind[k], subtype[k]) - plan.retain;
         unsigned next = unsigned(lastSeed()) % choices.size();
         int changed = 0;
         for (Backward at; left > 0 && at.find(kind[k], subtype[k]); --left) {
-            if (changed == 2) {
+            if (changed == plan.scatterLimit) {
                 changed = 0;
                 continue;
             }
@@ -400,13 +404,13 @@ void scatterSites()
 
 }
 
-static void convertBuildings()
+static void convertBuildings(const WorldPlanResult& plan)
 {
-    Rules::scatterSites();
+    Rules::scatterSites(plan);
     bool seeded = false;
     if (handles(onConversionPass)) {
         ConversionPass e = {0, commandersEnabled(), generatedMap()};
-        for (;; ++e.step) {
+        for (;e.step<256; ++e.step) {
             ConversionPassResult r = {0};
             if (!emit(e, r) || !r.run)
                 break;
@@ -415,8 +419,7 @@ static void convertBuildings()
                 ++count;
             for (int i = 0; i < 8 && r.sources[i].object && count; ++i) {
                 const ConversionSource& source = r.sources[i];
-                // The first object of a kind on the map always stays.
-                int left = countKind(source.object, source.subtype) - 1;
+                int left = countKind(source.object, source.subtype) - source.keep;
                 for (Backward at; left > 0 && at.find(source.object, source.subtype); --left)
                     replaceSource(at.point(), source.object, source.chance, r.sites, count);
             }
@@ -466,7 +469,12 @@ static RequiredItems requiredItems()
 
 static void convertItems()
 {
-    WorldItems start = {countKind(ARTIFACT, -1)};
+    WorldItems start = {0};
+    for (Backward it;it.find(ARTIFACT,-1);) {
+        const int id=gpGame->get_cell(it.point())->objectIndex;
+        if (unsigned(id)<kNumArtifactTypes) ++start.copies[id];
+        ++start.count;
+    }
     WorldItemsResult first = {{0}};
     if (!start.count || !emit(start,first))
         return;
@@ -480,10 +488,6 @@ static void convertItems()
     }
     int counters[8];
     memcpy(counters,first.counters,sizeof(counters));
-    // Include existing shields, Slava's rings and axes in the cap.
-    counters[5]=countKind(ARTIFACT,eArtifactCrimsonShieldOfRetribution);
-    counters[6]=countKind(ARTIFACT,eArtifactAxeOfSmashing+9);
-    counters[7]=countKind(ARTIFACT,eArtifactBarbarianLordsAxeOfFerocity);
     for (Backward at; at.find(ARTIFACT,-1);) {
         NewmapCell* c=gpGame->get_cell(at.point());
         e.id=c->objectIndex;
@@ -540,8 +544,9 @@ static void convertStacks(bool interactive)
             continue;
         replaced = true;
         c->monster_info.qty = r.count;
-        // New stacks grow, may flee and never join.
-        c->monster_info.disposition = 10;
+        c->monster_info.disposition = r.mood;
+        c->monster_info.never_flee = r.stationary;
+        c->monster_info.dont_grow = r.locked;
         keepSetup(*c);
     }
     // UN:I for monsters updates the guard radius and redraws the map
@@ -576,10 +581,10 @@ static bool openGround(const CObjectType& shape, int x, int y, bool water)
     return true;
 }
 
-static void addTerrain()
+static void addTerrain(int count)
 {
     TerrainPatch e = {MAP_WIDTH};
-    for (int i=0; i<MAP_WIDTH/9; ++i) {
+    for (int i=0; i<count; ++i) {
         TerrainPatchResult r={0};
         if (!emit(e,r))
             return;
@@ -672,11 +677,16 @@ bool bottleText(const char* message, std::string& text)
 
 void convertWorld(bool ask)
 {
-    WorldPlan e = {handles(onBattleExperience)};
+    WorldPlan e = {handles(onBattleExperience),generatedMap(),MAP_WIDTH};
     WorldPlanResult plan = {0};
+    // Standalone scatter bindings also work without a conversion plan.
+    plan.scatterLimit=2;
+    plan.retain=1;
     beginBox(plan.before, BoxNone, "");
     beginBox(plan.after, BoxNone, "");
-    bool more = handles(onWorldPlan) && emit(e, plan);
+    bool more = handles(onWorldPlan) && emit(e, plan) &&
+        (plan.before.kind || plan.after.kind || plan.artifacts || plan.monsters ||
+         plan.patches || plan.banners || plan.scrolls);
     // Script 78 selects the hourglass on PI and again after the
     // opening message (491-492, 565-566), through the closing message.
     if (more && ask) {
@@ -686,15 +696,15 @@ void convertWorld(bool ask)
             setMapWait(true);
         }
     }
-    convertBuildings();
+    convertBuildings(plan);
     if (!more)
         return;
     if (plan.artifacts)
         convertItems();
     if (plan.monsters)
         convertStacks(ask);
-    if (plan.terrain)
-        addTerrain();
+    if (plan.patches)
+        addTerrain(plan.patches);
     if (plan.banners)
         addBanners();
     if (ask) {

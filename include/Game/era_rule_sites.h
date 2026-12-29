@@ -13,7 +13,6 @@ bool visit(hero& h, const NewmapCell& object, const type_point& point, bool huma
 bool siteValue(i32& value, const hero& visitor, const NewmapCell& object, const type_point& point);
 bool siteName(char* text, const NewmapCell& object);
 void forgetSite(const type_point& point);
-void scatterSites();
 int encounter();
 int takeCatch(hero& h, const type_point& point, bool generated);
 int fish(hero& h, const type_point& point, bool generated);

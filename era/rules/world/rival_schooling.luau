@@ -27,7 +27,7 @@ end
 
 local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
     local hero = e.rival
-    if e.phase ~= "learned" or not hero.active or hero.tyrant or hero.rank == 0 then return end
+    if e.phase ~= "learned" or not hero.active or hero.tyrant or hero.rank < 1 or hero.rank > 2 then return end
     r.action = "retrain"
     if not hero.bare then return end
 

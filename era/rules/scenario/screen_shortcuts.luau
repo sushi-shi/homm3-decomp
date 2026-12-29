@@ -10,6 +10,24 @@ local function portals(e: E.ScreenCommand, r: E.ScreenCommandResult)
     end
 end
 
+local function routes(e: E.AdventureLook, r: E.AdventureLookResult)
+    if e.phase ~= "routes" then return end
+    local page = e.routes
+    local text = T.portal_routes
+    if page.total == 0 then
+        r.text = if page.incoming then text.noEntrances() else text.noExits()
+        return
+    end
+    r.caption = if page.incoming then text.incoming() else text.outgoing()
+    for i = 0, page.count - 1 do
+        local p = page.places[i]
+        r.destinations[i] = if p.z == 0 then text.surface({x = p.x, y = p.y})
+            else text.underground({x = p.x, y = p.y})
+    end
+    if page.first > 0 then r.previous = text.previous() end
+    if page.first + page.count < page.total then r.next = text.nextPage() end
+end
+
 local function mapKey(e: E.ScreenCommand, r: E.ScreenCommandResult)
     if e.device == "keyboard" and e.ctrl and e.key == "L" then
         r.action = "load"
@@ -83,4 +101,4 @@ local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
     end
 end
 
-return table.freeze({portals = portals, shortcuts = shortcuts, estimates = estimates})
+return table.freeze({portals = portals, routes = routes, shortcuts = shortcuts, estimates = estimates})

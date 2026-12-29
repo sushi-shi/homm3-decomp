@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local Draw = require("./world_draws")
 
 local artifact, campfire, pond, bank, dwelling, marletto, utopia = 5, 12, 14, 16, 17, 23, 25
@@ -179,6 +180,12 @@ local passes: {Pass} = {
     },
 }
 
+-- On maps built with these object templates the generator already placed
+-- the extra sites. Leave the post-generation conversions available.
+local function generated(e: E.WorldPlan, r: E.WorldPlanResult)
+    if e.generated then r.scatterLimit = 0 end
+end
+
 local features = {"wogify", "wogify_light", "wogify_dense", "thin_hives"}
 local function convert(e: E.ConversionPass, r: E.ConversionPassResult)
     if not Draw.owns(features) then return end
@@ -203,6 +210,14 @@ local function convert(e: E.ConversionPass, r: E.ConversionPassResult)
         out.wall = dest.wall
         out.dx = dest.dx
         out.dy = dest.dy
+        if dest.object == witchHut then
+            out.excluded[C.skill.necromancy] = true
+        elseif dest.object == windmill or dest.object == campfire then
+            out.firstResource = C.resource.wood
+            out.lastResource = C.resource.gems
+            out.low = if dest.object == windmill then 3 else 6
+            out.high = 6
+        end
         count += 1
     end
     if count == 0 then return end
@@ -217,7 +232,8 @@ local function convert(e: E.ConversionPass, r: E.ConversionPassResult)
         out.object = source.object
         out.subtype = source.subtype
         out.chance = chance // 100
+        out.keep = 1
     end
 end
 
-return table.freeze({convert = convert})
+return table.freeze({convert = convert, generated = generated})

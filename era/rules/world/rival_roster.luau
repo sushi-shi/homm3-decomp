@@ -119,10 +119,23 @@ local function founder(e: E.TurnActor, r: E.TurnActorResult)
     end
 end
 
-local function plan(_e: E.AIPlan, r: E.AIPlanResult)
+local function plan(e: E.AIPlan, r: E.AIPlanResult)
     if not firstEnabled(ranked) then return end
+    if e.activity == "passage" then
+        r.halt = G.enabled("rival_recovery") and e.crossings >= 4
+        return
+    end
     r.equipment = G.enabled("rival_loadouts")
+    r.share = r.equipment and e.activity == "morning"
+    r.assemble = r.equipment and (e.activity == "morning" or e.activity == "evening")
+    r.leadersFirst = e.activity == "evening"
     r.troops = G.enabled("supply_lines") or G.enabled("sponsored_upgrades")
+    if e.activity == "town" then
+        -- Keep a threatened town's garrison for another week.
+        r.troops = r.troops and e.rank >= 1 and e.rank <= 2
+        r.open = r.troops and not e.danger and (e.lastThreat == 0 or e.day - e.lastThreat > 7)
+        r.clearThreat = r.open
+    end
     r.upgrades = if r.troops then 1 else 0
     r.reserve = 2
     r.mana = if G.enabled("evening_refill") then 1 elseif G.enabled("rival_handicaps") then 2 else 0
@@ -149,9 +162,12 @@ local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
     if not firstEnabled(drafts) then return end
     if e.stage == "gate" then
         r.visit = e.owner == e.player and e.visitor < 0 and e.tavern
+        if r.visit then r.preference = e.dwellings + (if e.danger then 0 else 16) end
         return
     end
     if e.stage ~= "offers" or e.town < 0 or e.limit <= 0 then return end
+    local sponsored = G.feature() == "sponsored_draft"
+    if not sponsored and (e.cost < 0 or e.gold < e.cost) then return end
     local choice, value = -1, -1
     for i = 0, #e.offers - 1 do
         local offer = e.offers[i]
@@ -163,7 +179,7 @@ local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
         end
     end
     if choice < 0 then return end
-    if e.mobile >= math.min(e.capacity, e.limit) or e.count >= #e.ranked then
+    if e.mobile >= math.min(e.capacity, e.limit, 2 + e.difficulty) or e.count >= #e.ranked then
         -- Only a mobile hero frees a field slot. Never retire a named
         -- scenario character to make room for a stronger candidate.
         if not e.generated then return end
@@ -174,6 +190,9 @@ local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
         r.release = true
     end
     r.hire = true
+    if sponsored then r.price = 0 end
+    r.memory[0].write = true
+    r.memory[0].value = e.day
     r.slot = choice
     r.value = value
     local position = r.insert

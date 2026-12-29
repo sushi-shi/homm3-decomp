@@ -1920,17 +1920,32 @@ event("ScoutStep",dict(part=Choice("step recruit patrol prize"), human=bool, lev
       victory=Text(120)))
 
 
-event("MapCharter",dict(conflux=bool,banner=bool,selected=Range(-1,2097151),log=bool),
+# The selected mask belongs to the pack. Resolve the marks once before
+# saving. Apply the same passive effects again on loading a saved map.
+charterPhase = Choice("picker resolve apply review")
+charterEffects = record("CharterEffects",creatures=bool,grails=bool,banners=bool,companions=bool,
+                        pairs=bool,movementPercent=Range(0,1000),shroud=bool,capitols=bool,
+                        changingMines=bool,plains=bool,prices=bool)
+event("MapCharter",dict(conflux=bool,banner=bool,selected=Range(-1,2097151),log=bool,
+                        phase=charterPhase,grailGoal=bool,expanded=bool),
       dict(mask=Range(0,2097151),prompt=bool,announce=bool,eligible=Array(bool,21),
-           heading=Array(Text(100),2),title=Array(Text(100),21),story=Text(2600)))
+           heading=Array(Text(100),2),title=Array(Text(100),21),story=Text(2600),effects=charterEffects))
+ruleTime = Choice("day morning price mine")
+event("RuleCalendar",dict(mask=Range(0,2097151),phase=ruleTime,day=integer,weekday=integer,week=integer,
+                          player=Range(-1,7),human=bool,resource=integer,boosted=bool),
+      dict(companies=bool,resetVisits=bool,growBanners=bool,changeMines=bool,
+           experience=stock,includeOffers=bool,plains=bool,priceDivisor=Range(0,100),
+           resource=Range(-1,6),clearBoost=bool))
 event("RuleCreature",dict(mask=Range(0,2097151),id=creatureId,speed=stat,maximum=stat,
-      flying=bool,shooting=bool,health=damage),
-      dict(speed=stat,health=damage,ground=bool,melee=bool,doubleStrike=bool,breath=bool))
+      flying=bool,shooting=bool,health=damage,price=stock,divisor=Range(0,100)),
+      dict(speed=stat,health=damage,ground=bool,melee=bool,doubleStrike=bool,breath=bool,price=stock))
 event("RuleCompany",dict(mask=Range(0,2097151),creature=creatureId,count=damage,level=integer,neutral=bool),
       dict(unit=creatureId,quantity=damage,companion=creatureId,stock=amount))
-event("RulePair",dict(item=Text(80)),dict(text=Text(200)))
+event("RulePair",dict(item=Text(80),id=Range(0,170),copies=Range(0,83),human=bool),
+      dict(text=Text(200),grant=bool))
 event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
-      defenders=Array(creatureId,14)),dict(unit=creatureId,grow=bool))
+      defenders=Array(creatureId,14),owner=Range(-1,7)),dict(unit=creatureId,
+      defended=bool,guards=Range(0,16383),growth=Range(0,16383)))
 
 
 # A private flag set belongs to one selectable feature. The game presents
@@ -1991,19 +2006,22 @@ event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options
 # which gaps to fill.
 conversionSite=record("ConversionSite",object=Range(0,231),subtype=Range(0,255),
       footprint=Choice("single left right both dreams academy"),terrain=Range(-1,9),
-      wall=Range(0,2),dx=Range(0,7),dy=Range(0,5))
-conversionSource=record("ConversionSource",object=Range(0,231),subtype=Range(-1,255),chance=amount)
+      wall=Range(0,2),dx=Range(0,7),dy=Range(0,5),firstResource=Range(0,5),lastResource=Range(0,5),
+      low=Range(0,15),high=Range(0,15),excluded=Array(bool,28))
+conversionSource=record("ConversionSource",object=Range(0,231),subtype=Range(-1,255),chance=Range(0,100),
+                        keep=Range(0,255))
 # placed: a random map, whose generator has placed the objects already.
 event("ConversionPass",dict(step=amount,stones=bool,placed=bool),
       dict(run=bool,seedChests=bool,sources=Array(conversionSource,8),sites=Array(conversionSite,16)))
-event("WorldPlan",dict(trained=bool),
-      dict(monsters=bool,artifacts=bool,terrain=bool,banners=bool,scrolls=bool,
-           before=box,after=box))
-event("WorldItems",dict(count=amount),dict(counters=Array(stock,8)))
+event("WorldPlan",dict(trained=bool,generated=bool,width=amount),
+      dict(monsters=bool,artifacts=bool,patches=Range(0,256),banners=bool,scrolls=bool,
+           before=box,after=box,scatterLimit=Range(0,255),retain=Range(0,255)))
+event("WorldItems",dict(count=amount,copies=Array(amount,171)),dict(counters=Array(stock,8)))
 event("WorldItem",dict(id=Range(0,170),quality=integer,custom=bool,banned=bool,commanders=bool,
       available=Array(bool,171)),dict(id=Range(-1,170),minor=bool,counters=Array(stock,8)))
 event("WorldStack",dict(unit=creatureId,count=amount,tier=Range(-1,7),custom=bool,locked=bool,
-      mood=integer,width=amount),dict(unit=creatureId,count=Range(0,4095)))
+      mood=integer,width=amount),dict(unit=creatureId,count=Range(0,4095),
+      mood=Range(0,10),stationary=bool,locked=bool))
 event("TerrainPatch",dict(width=amount),
       dict(x=Range(0,255),y=Range(0,255),land=Range(0,231),single=bool,water=Range(0,231)))
 event("BankBanner",dict(object=integer),dict(banners=Range(0,2)))
@@ -2059,16 +2077,20 @@ event("MixSeed", dict(unit=creatureId, count=stock, tier=Array(integer,197), fac
       dict(known=bool, count=stock, slots=Array(mixShare,7)))
 # "map" asks for the name over the map while Alt is held.
 event("MixView",dict(unit=creatureId, count=stock, full=stock, parts=Array(integer,7), hint=bool, map=bool, name=Text(84),
-                     names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7), rules=mixRules),
+                     names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7), rules=mixRules,
+                     saved=bool, identified=bool, scouting=Range(0,5)),
       # A title and seven full rows take up to 751 bytes before the terminator.
       dict(text=Text(768),exact=bool,single=bool,hide=bool))
 
 
 # Human AI actions use ordered game operations. Heroes, artifacts and
 # garrisons retain their normal inventory, experience and ownership rules.
-event("AIPlan", dict(player=Range(0,7), generated=bool),
+aiActivity = Choice("morning evening combat meeting town passage")
+event("AIPlan", dict(player=Range(0,7), generated=bool, activity=aiActivity,
+                     day=integer, rank=Range(0,20), danger=bool, lastThreat=stock, crossings=stock),
       dict(equipment=bool, troops=bool, open=bool, upgrades=Range(0,2),
-           reserve=Range(-1,7), mana=Range(0,2)))
+           reserve=Range(-1,7), mana=Range(0,2), halt=bool, share=bool, assemble=bool,
+           leadersFirst=bool, clearThreat=bool))
 # Gate selection runs in exposed map order. Offers and the ordered roster
 # are refreshed after hiring and before spare artifacts can be distributed.
 tavernStage = Choice("gate offers spares")
@@ -2076,9 +2098,12 @@ rankedHero = record("RankedHero", id=integer, value=integer, mobile=bool)
 event("TavernOrder",dict(stage=tavernStage, player=Range(0,7), generated=bool,
                          town=integer, owner=integer, visitor=integer, tavern=bool,
                          limit=Range(0,8), mobile=Range(0,8), capacity=Range(0,8),
-                         count=Range(0,20), ranked=Array(rankedHero,20), offers=Array(turnCandidate,2)),
+                         count=Range(0,20), ranked=Array(rankedHero,20), offers=Array(turnCandidate,2),
+                         danger=bool, dwellings=Range(0,14), difficulty=Range(0,4),
+                         cost=integer, gold=wrapping, day=stock, memory=memoryCells),
       dict(visit=bool, stop=bool, hire=bool, slot=Range(0,1), value=integer, insert=Range(0,20),
-           release=bool, drop=Range(0,19), distribute=bool, strip=Array(bool,2)), actions=True)
+           release=bool, drop=Range(0,19), distribute=bool, strip=Array(bool,2),
+           preference=stock, price=Range(-1,2147483647), memory=memoryEdits), actions=True)
 event("AILink",dict(unit=creatureId,upgrade=creatureId,base=creatureId,target=creatureId,upgrades=Range(0,2)),
       dict(join=bool,improve=bool,pay=bool))
 aiStack=record("AITroop",unit=creatureId,count=stock,hp=stock,tier=integer,faction=integer,
@@ -2091,13 +2116,19 @@ event("ArmyRecovery",dict(phase=recoveryPhase, options=challenge, player=Range(0
                           hero=Range(0,155), attacker=bool, beforeMana=Range(-1,32767),
                           original=Array(recoveryStack,7),survivors=Array(recoveryStack,7)),
       dict(restore=Array(stock,7), returnMana=bool), actions=True)
-event("AISacrifice",dict(specialty=integer,demonHP=stock,specialtyUpgrade=creatureId,army=Array(aiStack,7)),
-      dict(demons=stock,slot=Range(-1,6),count=stock))
+event("AISacrifice",dict(specialty=integer,specialtyUpgrade=creatureId,army=Array(aiStack,7),
+                         health=Array(stock,197)),
+      dict(gain=stock,slot=Range(-1,6),count=stock,product=creatureId))
+itemStage = Choice("appraise dress surplus")
 event("AIItem",dict(hero=integer, town=integer, day=integer, night=bool, battle=bool,
                     id=integer, mod=integer, cost=integer, combination=integer, piece=integer, equipped=integer,
                     skills=Array(mastery,28), worn=Array(integer,19), mana=integer, maximum=integer,
-                    dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2)),
-      dict(worth=integer, swap=bool, collect=bool))
+                    dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2),
+                    stage=itemStage, weekday=integer, step=Range(0,15), success=Array(bool,16),
+                    copies=Range(0,83), seen=Range(0,64), rank=Range(0,20), allies=Range(0,20),
+                    useful=bool),
+      dict(worth=integer, swap=bool, collect=bool, wear=Range(-1,170), finish=bool,
+           recipient=Range(0,20), sale=stock))
 
 
 event("Retinue", dict(leader=creatureId, unit=creatureId, originalSlot=integer, hp=stock, shots=stock),
@@ -2148,7 +2179,7 @@ officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retai
                      inherit=bool, second=Range(0,511))
 # Live computer heroes after the setup pass. A retraining listener gets
 # the hero's own ranks in one fresh view with the equipment removed.
-levelRival = record("LevelRival", active=bool, tyrant=bool, rank=Range(0,2),
+levelRival = record("LevelRival", active=bool, tyrant=bool, rank=Range(0,20),
                     ability=integer, subject=integer, schools=integer, bare=bool,
                     skills=Array(mastery,28), options=challenge)
 levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
@@ -2494,7 +2525,8 @@ event("BattleResult", dict(stage=Choice("casualties experience screen aftermath 
 event("ChallengeWeek",dict(options=challenge),
       dict(promote=bool, armies=bool, doubled=bool, banks=bool, guards=integer, reward=integer))
 event("StackGrowth",dict(options=challenge, unit=creatureId, tier=Range(0,7),
-                         count=Range(0,4095), capDay=stock, upgrade=creatureId, upgrades=amount, monsters=amount),
+                         count=stock, capDay=stock, upgrade=creatureId, upgrades=amount, monsters=amount,
+                         stored=stock),
       dict(unit=creatureId, count=stock, capDay=stock))
 # How far a stack of 4000 has grown. "slots" is 0 for the name on the map and
 # -1 for the number itself.
@@ -2527,7 +2559,7 @@ event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,exper
            artifact=Range(0,4),text=Text(200)))
 
 
-event("TravelShroud",dict(units=Array(creatureId,7),upgrade=creatureId,width=integer),
+event("TravelShroud",dict(units=Array(creatureId,7),upgrades=Array(creatureId,197),width=integer),
       dict(radius=Range(-1,255)))
 event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=bool,opposing=bool,
       human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,versus=bool,unit=creatureId),
@@ -2538,13 +2570,13 @@ event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=boo
 # A running map keeps its initialized research queues. Only a new map (-1)
 # uses the profile's research preference for both defaults and effective play.
 event("EnhancementStore",dict(stored=gemFlags,launcher=gemFlags,research=Range(-1,1)),
-      dict(options=Range(0,511),launcher=Range(0,511),defaults=Range(0,511)))
+      dict(options=Range(0,511),launcher=Range(0,511),defaults=Range(0,511),research=bool))
 
 
 event("CombatPortrait",dict(profession=integer,female=bool),dict(sprite=Text(15)))
 event("ManaVortex",dict(activate=bool,popup=bool,present=bool,human=bool,owned=bool,available=bool,
-      name=Text(40),mana=integer,maximum=integer),dict(action=Choice("normal block confirm"),
-      mana=Range(0,32767),text=Text(232)))
+      name=Text(40),mana=integer,maximum=integer,choosing=bool),dict(action=Choice("normal block confirm"),
+      mana=Range(0,32767),text=Text(232),recipient=Choice("visitor governor choose")))
 stockItem=record("PreviewItem",label=Text(64))
 # How a right click shows the object: the window "market" with "values" of seven
 # artifacts and their costs, the game's window of the university, the guards as
@@ -2553,17 +2585,21 @@ previewKind=Choice("text market school guards camp")
 # Inspect a trigger from the adventure map or an AI destination. Hover and
 # popup supply known stock only. Prefix and suffix compose the visible hint.
 # A remote visit needs the same live target again after any confirmation.
-lookPhase=Choice("inspect hover popup prefix suffix")
+lookPhase=Choice("inspect hover popup prefix suffix routes")
+routePoint=record("RoutePoint",x=Range(0,255),y=Range(0,255),z=Range(0,1))
+routePage=record("RoutePage",incoming=bool,first=stock,count=Range(0,10),total=stock,
+                 places=Array(routePoint,10))
 event("AdventureLook",dict(phase=lookPhase,object=integer,subtype=integer,x=integer,y=integer,z=integer,
       player=integer,hero=integer,city=integer,active=Range(-1,1),locked=bool,improved=bool,popup=bool,
       options=gemFlags,seen=bool,map=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7),
       level=integer,mastery=mastery,sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
       mine=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
       item=integer,amount=integer,rarity=integer,rank=integer,known=bool,
-      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Text(500)),
+      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Text(500),routes=routePage),
       dict(prefix=Text(20),suffix=Text(112),text=Text(612),show=previewKind,
            action=Choice("none inspect reveal visit"),seen=bool,prompt=Text(1600),pictures=Array(picture,2),
-           movement=Range(0,1),radius=Range(0,3)),query=True)
+           movement=Range(0,1),radius=Range(0,3),caption=Text(168),destinations=Array(Text(96),10),
+           previous=Text(64),next=Text(64)),query=True)
 
 
 guildSpell=Range(-1,69)
@@ -2756,6 +2792,8 @@ def generate():
                            ("RecoveryPhase", recoveryPhase), ("ManaStage", manaPhase),
                            ("TurnScope", turnScope), ("DoorOrder", doorOrder),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
+                           ("AIActivity", aiActivity), ("ItemStage", itemStage),
+                           ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            ("OfferOrder", offerOrder), ("StockOrderKind", stockOrder),
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),

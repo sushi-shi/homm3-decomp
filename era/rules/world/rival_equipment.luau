@@ -100,7 +100,57 @@ local function appraise(e: E.AIItem, r: E.AIItemResult): number
     return price
 end
 
+-- Try the Dragon Father earlier only if the Elixir failed. Each step
+-- sees the newly equipped sets, including their effect on maximum mana.
+local function dress(e: E.AIItem, r: E.AIItemResult)
+    if e.step == 0 then
+        if e.night and e.weekday == 7 then r.wear = item.statueOfLegion end
+    elseif e.step == 1 then
+        r.wear = item.elixirOfLife
+    elseif e.step == 2 then
+        if e.night and e.refill ~= 1 and e.maximum > 0 and e.mana * 100 < e.maximum * 85 then
+            r.wear = item.wizardsWell
+        end
+    elseif e.step == 3 then
+        if e.town == 4 and not e.battle then r.wear = item.cloakOfTheUndeadKing end
+    elseif e.step == 4 then
+        r.wear = item.angelicAlliance
+    elseif e.step == 5 then
+        r.wear = item.armageddonsBlade
+    elseif e.step == 6 then
+        if not e.success[1] then r.wear = item.powerOfTheDragonFather end
+    elseif e.step == 7 then
+        r.wear = item.barbarianLordsAxeOfFerocity
+    elseif e.step == 8 then
+        r.wear = item.armorOfTheDamned
+    elseif e.step == 9 then
+        r.wear = item.bowOfTheSharpshooter
+    else
+        if e.success[1] then r.wear = item.powerOfTheDragonFather end
+        r.finish = true
+    end
+end
+
+local function surplus(e: E.AIItem, r: E.AIItemResult)
+    if e.useful and e.copies == 1 then return end
+    if e.rank == 1 then
+        if e.allies < 2 then return end
+        r.recipient = 2
+    end
+    -- If the second hero wants the item, the offer precedes the sale.
+    if e.combination >= 0 or e.id == item.armageddonsBlade then return end
+    if e.id == item.warlordsBanner and e.seen < 8 then return end
+    r.sale = math.max(0, e.cost * 2 // 5)
+end
+
 local function gear(e: E.AIItem, r: E.AIItemResult)
+    if e.stage == "dress" then
+        dress(e, r)
+        return
+    elseif e.stage == "surplus" then
+        surplus(e, r)
+        return
+    end
     r.worth = math.min(2147483647, appraise(e, r))
     r.collect = e.piece >= 0
 end

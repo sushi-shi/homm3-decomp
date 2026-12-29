@@ -28,6 +28,7 @@
       "journal": "{{Laws of this land}}",
       "openLog": "Open the Quest Log?",
       "unavailable": "{law} (unavailable)",
+      "noElites": "Tier eight troops are unavailable.",
       "waterRaid": "{hero} is surrounded by Water Elementals!",
       "landRaid": "{hero} is ambushed by Rogues!",
       "raidChest": "The Rogues left a chest of stolen gold.",
@@ -37,6 +38,7 @@
     },
     "events": {
       "MapCharter": "scenario_charter.charter",
+      "RuleCalendar": "scenario_charter.calendar",
       "RuleCreature": "scenario_charter.creature",
       "RuleCompany": "scenario_charter.company",
       "AdventureEnter": {"rule": "scenario_charter.ambush", "priority": 770},
@@ -62,6 +64,7 @@
     },
     "events": {
       "MapCharter": "scenario_charter.charter",
+      "RuleCalendar": "scenario_charter.calendar",
       "RuleCreature": "scenario_charter.creature",
       "RuleCompany": "scenario_charter.company",
       "AdventureEnter": {"rule": "scenario_charter.ambush", "priority": 770},

@@ -28,7 +28,8 @@ end
 -- Pick one stack. If the army is full, the sacrifice must vacate its
 -- slot. Otherwise spend only enough hit points for whole demons.
 local function demons(e: E.AISacrifice, r: E.AISacrificeResult)
-    if e.demonHP <= 0 then return end
+    local demonHP = e.health[unit.demon]
+    if demonHP <= 0 then return end
     local room = false
     local budget = 0
     for i = 0, #e.army - 1 do
@@ -39,21 +40,22 @@ local function demons(e: E.AISacrifice, r: E.AISacrificeResult)
         end
         if stack.unit < 0 or demon(stack.unit) then room = true end
     end
-    if budget < e.demonHP then return end
+    if budget < demonHP then return end
     local cost = 0
     for i = 0, #e.army - 1 do
         local stack = e.army[i]
         if not eligible(stack, e) then continue end
         local count = math.min(stack.count, budget // stack.hp)
-        local gain = math.min(maxStock, count * stack.hp // e.demonHP)
+        local gain = math.min(maxStock, count * stack.hp // demonHP)
         if gain == 0 or (not room and count < stack.count) then continue end
-        local payment = if room then math.ceil(gain * e.demonHP / stack.hp) else stack.count
+        local payment = if room then math.ceil(gain * demonHP / stack.hp) else stack.count
         local spent = payment * stack.hp
-        if gain > r.demons or (gain == r.demons and spent < cost) then
+        if gain > r.gain or (gain == r.gain and spent < cost) then
             cost = spent
             r.slot = i
             r.count = payment
-            r.demons = gain
+            r.product = unit.demon
+            r.gain = gain
         end
     end
 end
