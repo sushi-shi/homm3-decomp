@@ -128,7 +128,7 @@ def declarations(modules, catalog):
     # Check the consumer's narrower choice type against the actual exported
     # function. Optional Rule fields alone would accept a misspelled method.
     checks = []
-    needs_ids = needs_events = False
+    needs_ids = needs_events = needs_rules = False
     for name, content in modules.items():
         for event in content.get("events", []):
             path, dot, member = event["rule"].partition(".")
@@ -158,10 +158,11 @@ def declarations(modules, catalog):
                                          ("label" in at and "troops" not in at) for at in rule["at"]):
                 selected += " | nil"
             needs_ids |= "Id." in state or "Id." in selected
+            needs_rules = True
             checks.extend([f"-- {name}", "do", f'    local source = require("./{path.split("/", 1)[1]}")',
                            f"    local _contract: G.Rule<{state}, {selected}> = source{dot}{member}", "end"])
     header = ["--!strict"]
-    if checks:
+    if needs_rules:
         header.append('local G = require("./api/game")')
     if needs_events:
         header.append('local E = require("./api/events")')
