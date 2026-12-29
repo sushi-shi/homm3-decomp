@@ -79,7 +79,6 @@ static LandmarkResult s_places[SiteCount];
 static int s_attached[MAX_EVENT_TYPE];
 static char s_services[MAX_EVENT_TYPE][65];
 static int s_supplies[3], s_prayerSite, s_penaltySite;
-static bool s_lendsMastery;
 
 // These repeatable entrances remain in place after their normal visit.
 // Never offer a guard, a pickup, a vehicle or a transport link here.
@@ -456,8 +455,6 @@ static void configureServices()
             }
             s_places[FirstService+object] = r;
             strcpy(s_services[object],listener.module);
-            if (r.lendsMastery)
-                s_lendsMastery = true;
             break;
         }
     }
@@ -470,7 +467,6 @@ void configureLandmarks()
     memset(s_services, 0, sizeof(s_services));
     memset(s_supplies, 0, sizeof(s_supplies));
     s_prayerSite = s_penaltySite = 0;
-    s_lendsMastery = false;
     configureJournal();
     configureAbyss();
     if (!handles(onLandmark))
@@ -480,8 +476,6 @@ void configureLandmarks()
         emit(e, s_places[i]);
         if (!s_places[i].name[0])
             continue;
-        if (s_places[i].lendsMastery)
-            s_lendsMastery = true;
         const LandmarkResult& place = s_places[i];
         if (!place.playerRecords && place.localSlot != 1) {
             if (place.prayer && !s_prayerSite)
@@ -649,30 +643,6 @@ bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const c
 int innateSkill(const hero* who, int skill)
 {
     return who->GetStoredPrimarySkill(skill) - equippedBonus(*who,skill);
-}
-
-// Mushrooms change the mastery used when casting. Teaching, forgetting
-// and equipment continue to operate on the hero's own skill slots.
-int schoolMastery(const hero* who, int skill)
-{
-    const int rank = who->SSLevel[skill];
-    if (rank>=eMasteryExpert || !s_lendsMastery || !gpGame || !plugins() || unsigned(who->id)>=kNumHeroes)
-        return rank;
-    const int until = read(BorrowedSkill,who->id*kNumSecSkills+skill);
-    return until && until>gpGame->get_current_turn() ? eMasteryExpert : rank;
-}
-
-void expireSkills()
-{
-    if (!s_lendsMastery)
-        return;
-    const int day = gpGame->get_current_turn();
-    for (int h = 0; h < kNumHeroes; ++h)
-        for (int i = 0; i < 4; ++i) {
-            const int key = h*kNumSecSkills+eSecSkillSchoolOfFireMagic+i;
-            if (read(BorrowedSkill,key) <= day)
-                store(BorrowedSkill,key,0);
-        }
 }
 
 // HE:C with 14 numbers: the window of a garrison with these stacks on the other
@@ -1430,9 +1400,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         (r.skill >= 0 && who->SSLevel[r.skill] != e.mastery[r.skill]) ||
         (r.tear.slot >= 0 && !canCopyScroll(*who,e,r)) ||
         (r.returnPrize && !canReturnPrize(prize,*who,r)) ||
-        (r.masteryUntil && (!s_places[site].lendsMastery || r.masteryUntil <= e.day ||
-            unsigned(r.skill-eSecSkillSchoolOfFireMagic)>=4 || r.rank!=eMasteryExpert)) ||
-        (r.skill >= 0 && !r.masteryUntil && r.rank && !who->SSLevel[r.skill] && learnedSkills(who) >= maxSkills()))
+        (r.skill >= 0 && r.rank && !who->SSLevel[r.skill] && learnedSkills(who) >= maxSkills()))
         return false;
     int taken=0;
     for (i=0; i<kNumArtifactSlots; ++i) {
@@ -1514,9 +1482,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
     if (r.improve.slot >= 0)
         improveSpecies(*who,e,r.improve);
     if (r.skill >= 0) {
-        if (r.masteryUntil)
-            store(BorrowedSkill, e.hero*kNumSecSkills+r.skill, r.masteryUntil);
-        else if (!r.rank)
+        if (!r.rank)
             setRank(who, r.skill, 0);
         else
             who->SetSS(r.skill, r.rank);

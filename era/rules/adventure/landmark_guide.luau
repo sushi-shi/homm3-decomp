@@ -6,15 +6,10 @@ local Lessons = require("./landmark_lessons")
 local Site = require("./landmark_sites")
 
 local id = Site.id
-local mushrooms = T.magic_mushrooms
 type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
     [id.merchant] = T.junk_merchant,
-    [id.air] = {name = mushrooms.airName, hint = mushrooms.airHint},
-    [id.water] = {name = mushrooms.waterName, hint = mushrooms.waterHint},
     [id.stones] = T.summoning_stones,
-    [id.earth] = {name = mushrooms.earthName, hint = mushrooms.earthHint},
-    [id.fire] = {name = mushrooms.fireName, hint = mushrooms.fireHint},
     [id.academy] = T.battle_academy,
     [id.skull] = T.living_skull,
     [id.market] = T.market_of_time,
@@ -30,7 +25,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     if e.id == id.market then r.attach = "marketOfTime" end
     r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school
-    r.lendsMastery = Site.schools[e.id] ~= nil
     r.portal = e.id == id.mirror
     if e.id == id.academy then r.lessons = "early"
     elseif e.id == id.school then r.lessons = "late" end
@@ -63,9 +57,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         if view.backpack > 0 then value = 250 end
     elseif site == id.skull then
         if view.state[0] ~= view.week then status = T.living_skull.freeVision() end
-    elseif Site.schools[site] then
-        if record > view.day then status = T.magic_mushrooms.active()
-        elseif offer.book then value = 800 end
     end
 
     r.handled = true

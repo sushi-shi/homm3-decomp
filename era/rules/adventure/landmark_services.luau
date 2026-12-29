@@ -6,21 +6,6 @@ local T = require("../api/text")
 local Menu = require("./landmark_menu")
 local Site = require("./landmark_sites")
 
-local function mushroom(e: E.Visit, r: E.VisitResult)
-    if not Site.claim(e, r) then return end
-    local text = T.magic_mushrooms
-    local school = assert(Site.schools[e.site])
-    if e.personal[0] > e.day then return Menu.refuse(r, text.stillActive()) end
-    if e.mastery[school] >= 3 then return Menu.refuse(r, text.alreadyExpert()) end
-    r.skill = school
-    r.rank = 3
-    r.personal[0] = e.week * 7 + 1
-    r.masteryUntil = r.personal[0]
-    r.prompt = text.learned({day = r.personal[0], school = G.name("skill", school)})
-    r.pictures[0].kind = 20
-    r.pictures[0].id = 3 * school + 5
-end
-
 local function forget(e: E.Visit, r: E.VisitResult)
     if not Site.claim(e, r) then return end
     if not e.human then
@@ -88,7 +73,6 @@ local function portal(e: E.Visit, r: E.VisitResult)
 end
 
 return table.freeze({
-    mushroom = mushroom,
     forget = forget,
     marketSites = marketSites,
     marketPlacement = marketPlacement,

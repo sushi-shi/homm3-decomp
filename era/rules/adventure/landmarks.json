@@ -180,9 +180,10 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_services.mushroom"
+      "Looking": "magic_mushrooms.look",
+      "Weighing": "magic_mushrooms.weigh",
+      "Visiting": "magic_mushrooms.visit",
+      "HeroNumber": {"rule": "magic_mushrooms.cast", "when": {"what": "mastery"}}
     }
   },
   "market_of_time": {

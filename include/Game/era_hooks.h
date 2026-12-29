@@ -118,6 +118,7 @@ void specialtyText(const hero& who, char* title, unsigned titleSize, char* text,
 // Everything a battle brings is paid. A beaten hero of `player` has left the
 // map and serves nobody. `winner` is the color of the other side, -1 for none.
 void heroBeaten(const hero& who, int player, const hero* victor, int winner, const town* site, bool escaped, bool human);
+int castingRank(const hero& who, int school);
 // The name of a hero's class by the rules, or an empty text.
 void classTitle(const hero& who, char* text, unsigned size);
 // A hero is offered in a tavern, or leaves a player.

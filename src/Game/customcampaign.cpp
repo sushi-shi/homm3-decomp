@@ -2452,7 +2452,6 @@ void t_campaign_state::set_won(
     std::vector<hero>& crossover = carryover_pool[m_crossoverArrayIndex];
 
     Era::expireArtifactLocks();
-    Era::expireSkills();
     i32 gamePos;
     for (gamePos = 0; gamePos < kNumPlayers; ++gamePos) {
         if (gpGame->player[gamePos].IsHuman()) {

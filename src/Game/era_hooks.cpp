@@ -517,6 +517,13 @@ int dailyMovement(const hero& who, bool sailing, int points)
 }
 
 int manaLimit(const hero& who, int points) { return max(0, heroNumber(HeroNumberMaxMana, who, points)); }
+
+int castingRank(const hero& who, int school)
+{
+    const int rank = who.SSLevel[school];
+    return max(0, min(int(eMasteryExpert), heroNumber(HeroNumberMastery, &who, rank, rank, school)));
+}
+
 int nightMana(const hero& who, int points) { return max(0, heroNumber(HeroNumberNightMana, who, points)); }
 
 void classTitle(const hero& who, char* text, unsigned size)

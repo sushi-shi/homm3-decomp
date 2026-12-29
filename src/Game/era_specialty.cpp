@@ -171,8 +171,6 @@ static void clearHistory(int id)
     for (i = 0; i < MeritCount; ++i)
         store(Achievements, id*16+i, 0);
     clearLandmarkHistory(id);
-    for (i = 0; i < kNumSecSkills; ++i)
-        store(BorrowedSkill, id*kNumSecSkills+i, 0);
     store(CaveWeek, id*3, 0);
     for (i = 0; i < 2; ++i) {
         store(RoguePlans, id*2+i, 0);

@@ -6,13 +6,6 @@ local G = require("../api/game")
 local V = require("../api/visit")
 local sites = V.sites
 
-local schools: {read [number]: number?} = {
-    [sites.air] = C.skill.airMagic,
-    [sites.water] = C.skill.waterMagic,
-    [sites.earth] = C.skill.earthMagic,
-    [sites.fire] = C.skill.fireMagic,
-}
-
 local owners: {read [number]: string?} = {
     [sites.merchant] = "junk_merchant",
     [sites.stones] = "summoning_stones",
@@ -24,7 +17,6 @@ local owners: {read [number]: string?} = {
 }
 
 local function owns(id: number): boolean
-    if schools[id] then return G.feature() == "magic_mushrooms" end
     return owners[id] == G.feature()
 end
 
@@ -48,7 +40,6 @@ end
 
 return table.freeze({
     id = sites,
-    schools = schools,
     primary = table.freeze({"Attack", "Defense", "Spell Power", "Knowledge"}),
     goods = table.freeze({"wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold", "mithril"}),
     towns = table.freeze({"Castle", "Rampart", "Tower", "Inferno", "Necropolis", "Dungeon",

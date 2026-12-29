@@ -5604,7 +5604,7 @@ static TSpellSchool strongestSchool(const hero& who, TSpellSchool mask, TSkillMa
     for (i32 i = 0; i < kNumSpellSchools; ++i) {
         if (!(mask & schools[i]))
             continue;
-        const i32 rank = Era::schoolMastery(&who, skills[i]);
+        const i32 rank = Era::castingRank(who, skills[i]);
         if (best == const_invalid_school || rank > level) {
             level = TSkillMastery(rank);
             best = schools[i];

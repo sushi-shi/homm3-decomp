@@ -46,8 +46,6 @@ enum { eTavernSite = 98 };
 // What the schools teach today.
 void prepareLessons(int period);
 void applyChestCurses(combatManager& battle);
-void expireSkills();
-int schoolMastery(const hero* who, int skill);
 void castPrayers(combatManager& battle);
 bool recordPowerLoss(const hero& who, int amount);
 int innateSkill(const hero* who, int skill);

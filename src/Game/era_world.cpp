@@ -939,10 +939,6 @@ void newDay()
     if (!day.before(4600))
         return;
     reopenLandmarks();
-    if (!day.before(4500))
-        return;
-    if (monday && later)
-        expireSkills();
     if (!day.before(4400))
         return;
     // OnEveryDay runs in decreasing script number. On Mondays the six

@@ -1211,9 +1211,11 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   spellDiscount the spell points that troops save the hero, for the spell "id"
 #   ransom        the gold that a creature "id" counts for in the price of a surrender
 #   sacrifice     the hit points that the spell Sacrifice brings back
+#   mastery       the rank, 0 to 3, with which the hero casts from a school of
+#                 magic. "id" is the skill
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage "
                     "vortexMana movement sailing maxMana nightMana tents sacrifice "
-                    "marchSpeed resistance spellDiscount ransom")
+                    "marchSpeed resistance spellDiscount ransom mastery")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1323,7 +1325,7 @@ event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,6553
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
-           artifactOrders=bool, playerRecords=bool, filterSpells=bool, lendsMastery=bool, portal=bool,
+           artifactOrders=bool, playerRecords=bool, filterSpells=bool, portal=bool,
            lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
@@ -1547,7 +1549,6 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
       # on failure. Use command for a named battle or an invoiced lesson too.
       # settleChoice keeps the accepted selection when a later choice is
       # cancelled. "refuse" keeps it even if the later offer becomes invalid.
-      # masteryUntil is the first day without the borrowed mastery.
       dict(reply=visitReply, action=visitAction, keys=Array(visitKey,12), box=box, prompt=Text(4608), memo=Array(integer,4),
            riddle=stock, caption=Text(128), fate=sphinxFate, command=Text(33), otherwise=Range(0,10000),
            settleChoice=visitSettlement, returnView=bool, requireArmy=bool, hazard=bool, moraleLimit=Range(0,127),
@@ -1555,7 +1556,7 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
            joiner=creatureId, joining=stock, stow=bool, look=Range(0,5000), pictures=Array(picture,3), choices=Array(Text(114),11),
            phase=Range(0,10000), state=Array(integer,8), personal=Array(integer,8),
            payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
-           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, masteryUntil=stock,
+           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery,
            stacks=Array(visitStack,7), improve=speciesImprovement, refreshFunds=bool, remove=Range(-1,63),
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
            enemy=creatureId, quantity=amount, severity=amount,
