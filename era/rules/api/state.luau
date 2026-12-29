@@ -204,11 +204,7 @@ return table.freeze({
     -- One number per band of the map. It goes along when the band wanders and
     -- is forgotten when the band is gone.
     band = function(name: string): Saved<W.Object>
-        return saved(name, 8, function(o: W.Object) return o.square end)
-    end,
-    -- One number per kind of creature.
-    creature = function(name: string): Saved<W.Creature>
-        return saved(name, 5, function(c: W.Creature) return c.id end)
+        return saved(name, 8, function(o: W.Object) return o.id end)
     end,
     -- The next three belong to the current battle and are forgotten when it
     -- ends. If the player fights it again, those of the battle and of a side
