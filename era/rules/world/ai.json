@@ -1,29 +1,57 @@
 {
-  "strategy": {
+  "rival_roster": {
+    "description": "Rank computer heroes and plan the use of their equipment, troops and tavern offers.",
+    "shared": [
+      "strategy", "rival_loadouts", "rival_recovery", "supply_lines",
+      "sponsored_upgrades", "tavern_draft", "sponsored_draft"
+    ],
     "events": {
       "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
       "TurnActor": "rival_roster.founder",
       "AIPlan": "rival_roster.plan"
-    },
+    }
+  },
+  "rival_recruitment": {
+    "description": "Consider one tavern hire after the computer has ranked its heroes.",
+    "shared": ["tavern_draft", "sponsored_draft"],
+    "events": {
+      "Turn": {"rule": "rival_roster.draft", "priority": 1597},
+      "TavernOrder": "rival_roster.recruit"
+    }
+  },
+  "rival_supplies": {
+    "description": "Combine matching stacks and promote recruits for computer leaders.",
+    "shared": ["supply_lines", "sponsored_upgrades"],
+    "events": {"AILink": "rival_roster.consolidate"}
+  },
+  "rival_losses": {
+    "description": "Calculate computer casualty recovery and spell point refunds after a victory.",
+    "shared": ["rival_recovery", "rival_handicaps", "rival_difficulty"],
+    "events": {"ArmyRecovery": "rival_battles.recover"}
+  },
+  "rival_targets": {
+    "description": "Evaluate towns for computer players and reveal nearby squares.",
+    "shared": ["hostile_ai", "town_intelligence"],
+    "events": {"AITown": "rival_campaign.targets"}
+  },
+  "opponent_settings": {
+    "description": "Open computer aid and troop training settings from System Options.",
+    "shared": ["rival_difficulty", "army_training"],
+    "events": {"ScreenCommand": "opponent_settings.options"}
+  },
+  "strategy": {
     "description": "On generated maps, replace weak computer founders with stronger heroes of the same faction before opening grants. Rank heroes daily by level, specialty and natural primary skills."
   },
   "rival_loadouts": {
-    "events": {
-      "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
-      "AIPlan": "rival_roster.plan",
-      "AIItem": "rival_equipment.gear"
-    },
+    "events": {"AIItem": "rival_equipment.gear"},
     "description": "Computer players share useful gear with their strongest heroes, assemble sets and choose different equipment for travel, battle and overnight bonuses."
   },
   "rival_recovery": {
     "events": {
-      "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
-      "AIPlan": "rival_roster.plan",
       "HeroLevel": {"rule": "rival_schooling.retrain", "priority": 400},
       "Creature": "rival_battles.valuePits",
       "AISacrifice": "rival_battles.demons",
-      "AdventureEnd": "rival_battles.passage",
-      "ArmyRecovery": "rival_battles.recover"
+      "AdventureEnd": "rival_battles.passage"
     },
     "attributes": ["power", "health"],
     "description": "Computer leaders retrain weak skills, recover casualties after computer battles, manage demon sacrifices and break repeated monolith loops.",
@@ -40,10 +68,7 @@
     }]
   },
   "rival_handicaps": {
-    "events": {
-      "HeroLevel": {"rule": "rival_schooling.travel", "priority": 485},
-      "ArmyRecovery": "rival_battles.recover"
-    },
+    "events": {"HeroLevel": {"rule": "rival_schooling.travel", "priority": 485}},
     "attributes": ["limit"],
     "description": "Computers gain 500 gold, supplies and 25 experience per hero level daily. Restore mana spent against neutrals and teach Town Portal at level 10 and Fly at 15.",
     "bindings": [
@@ -65,46 +90,25 @@
     ]
   },
   "tavern_draft": {
-    "events": {
-      "Turn": [{"rule": "rival_roster.ranking", "priority": 1599}, {"rule": "rival_roster.draft", "priority": 1597}],
-      "AIPlan": "rival_roster.plan",
-      "TavernOrder": "rival_roster.recruit"
-    },
     "exclusive": "recruitment",
     "description": "From day two, computers may hire the better tavern candidate toward a difficulty-based roster target at normal cost. On generated maps a stronger recruit may replace a weak mobile hero."
   },
   "sponsored_draft": {
-    "events": {
-      "Turn": [{"rule": "rival_roster.ranking", "priority": 1599}, {"rule": "rival_roster.draft", "priority": 1597}],
-      "AIPlan": "rival_roster.plan",
-      "TavernOrder": "rival_roster.recruit"
-    },
     "exclusive": "recruitment",
     "description": "Give the computer tavern draft free recruitment. Only one successful draft per computer turn. Rejected candidates keep their belongings."
   },
   "supply_lines": {
-    "events": {
-      "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
-      "AIPlan": "rival_roster.plan",
-      "AILink": "rival_roster.consolidate"
-    },
     "exclusive": "supply",
     "description": "At meetings and safe town visits, computer leaders consolidate troops and pay the normal price to promote matching basic stacks. Donors retain a reserve."
   },
   "sponsored_upgrades": {
-    "events": {
-      "Turn": {"rule": "rival_roster.ranking", "priority": 1599},
-      "AIPlan": "rival_roster.plan",
-      "AILink": "rival_roster.consolidate"
-    },
     "exclusive": "supply",
     "description": "Computer leaders consolidate troops at meetings and safe towns. Training basic troops to join an upgraded stack is free."
   },
   "hostile_ai": {
     "events": {
       "Scenario": "rival_campaign.aggression",
-      "AIStart": "rival_campaign.veterans",
-      "AITown": "rival_campaign.targets"
+      "AIStart": "rival_campaign.veterans"
     },
     "attributes": ["reward"],
     "description": "Extend computer search range and strongly favor known human and neutral towns. Starting computer heroes gain 1000 experience times the square of the map difficulty index.",
@@ -113,7 +117,6 @@
     ]
   },
   "town_intelligence": {
-    "events": {"AITown": "rival_campaign.targets"},
     "description": "Reveal five squares around human and neutral target towns to their computer enemies at the start and each week."
   },
   "team_funds": {
@@ -134,9 +137,7 @@
       "TurnActor": "computer_aid.supply",
       "HeroLevel": {"rule": "computer_aid.extraLevels", "priority": 490},
       "OfficerStats": "computer_aid.officers",
-      "DifficultyMenu": "computer_aid.difficultyNote",
-      "ArmyRecovery": "rival_battles.recover",
-      "ScreenCommand": "opponent_settings.options"
+      "DifficultyMenu": "computer_aid.difficultyNote"
     },
     "attributes": ["duration", "power", "growth", "reward", "health"],
     "media": "wog",
@@ -159,18 +160,8 @@
   },
   "army_training": {
     "events": {
-      "Scenario": "troop_training.enable",
-      "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults",
       "TrainingRates": {"rule": "opponent_settings.rates", "priority": -100},
-      "TrainingMenu": "opponent_settings.menu",
-      "ScreenCommand": "opponent_settings.options"
+      "TrainingMenu": "opponent_settings.menu"
     },
     "media": "wog",
     "description": "Choose a stack training preset or set independent field, garrison, base and human rates. Right-click System Options to change training for future gains.",

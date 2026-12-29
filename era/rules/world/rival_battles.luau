@@ -2,12 +2,10 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local roster = require("./rival_roster")
 local aid = require("./computer_aid")
 
 local unit = C.creature
 local maxStock = 2147483647
-local supporters = {"rival_recovery", "rival_handicaps", "rival_difficulty"}
 
 local function valuePits(e: E.Creature, r: E.CreatureResult)
     if e.id == unit.pitFiend then r.value = math.min(1000000, r.value * 6 // 5) end
@@ -64,7 +62,7 @@ end
 -- can refill an empty slot. Difficulty aid requires survivors and can
 -- improve the allowance, never add a second share of the same losses.
 local function recover(e: E.ArmyRecovery, r: E.ArmyRecoveryResult)
-    if e.phase ~= "recover" or not roster.firstEnabled(supporters) then return end
+    if e.phase ~= "recover" then return end
     local field = G.enabled("rival_recovery")
     local rank = if e.attacker and G.enabled("rival_difficulty") then aid.recoveryLevel(e.options.ai) else 0
     if e.attacker and e.beforeMana >= 0 and G.enabled("rival_handicaps") then r.returnMana = true end

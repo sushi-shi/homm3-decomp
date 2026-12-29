@@ -38,11 +38,8 @@ end
 -- Dragon Utopias suppress morale for every defending stack, including
 -- reinforcements, even when the map author supplied a different army.
 local function utopiaMorale(e: E.BankEncounter, r: E.BankEncounterResult)
-    if e.stage == "battle" and e.object == utopia then r.noMorale = true end
-end
-
-local function growingGuards(e: E.BankEncounter, r: E.BankEncounterResult)
-    if e.growing then utopiaMorale(e, r) end
+    if e.stage ~= "battle" or e.object ~= utopia then return end
+    if G.enabled("dragonmaster") or e.growing then r.noMorale = true end
 end
 
 local function challenge(e: E.BankEncounter, r: E.BankEncounterResult)
@@ -59,6 +56,6 @@ local function pictures(e: E.BankEncounter, r: E.BankEncounterResult)
 end
 
 return table.freeze({
-    dragons = dragons, utopiaMorale = utopiaMorale, growingGuards = growingGuards,
+    dragons = dragons, utopiaMorale = utopiaMorale,
     challenge = challenge, pictures = pictures,
 })

@@ -1,13 +1,10 @@
 --!strict
 local E = require("../api/events")
 local T = require("../api/text")
-local roster = require("./rival_roster")
 local training = require("../battle/troop_training")
 
-local panels = {"rival_difficulty", "army_training"}
 local function options(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.down and e.device == "right" and e.screen == "adventure" and e.role == "systemOptions"
-        and roster.firstEnabled(panels) then
+    if e.down and e.device == "right" and e.screen == "adventure" and e.role == "systemOptions" then
         r.action = "panel"
         r.panel = "difficulty"
     end
@@ -18,8 +15,6 @@ local function saved(value: number, fallback: number): number
 end
 
 local function rates(e: E.TrainingRates, r: E.TrainingRatesResult)
-    -- Apply saved overrides after the map's stack experience defaults.
-    training.rates(e, r)
     r.custom = true
     local rate = r.rates
     if e.choice >= 1 and e.choice <= 6 then

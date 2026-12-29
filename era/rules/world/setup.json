@@ -1,4 +1,19 @@
 {
+  "starting_skills": {
+    "description": "Choose starting skills from the hero's specialty and the selected skill pools.",
+    "shared": ["random_starts", "mixed_skills"],
+    "events": {"StartSkills": "scenario_variation.training"}
+  },
+  "dwelling_residents": {
+    "description": "Choose recruits and their guards when settling neutral dwellings.",
+    "shared": ["neighboring_recruits", "upgraded_dwellings"],
+    "events": {"MapScan": "scenario_sites.dwellings", "MapSite": "scenario_sites.residents"}
+  },
+  "utopia_guards": {
+    "description": "Suppress morale for Dragon Utopia defenders and reinforcements.",
+    "shared": ["dragonmaster", "guard_growth"],
+    "events": {"BankEncounter": "bank_encounters.utopiaMorale"}
+  },
   "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "events": {"MapOptions": "scenario_restrictions.extensions"}},
   "random_starts": {
     "group": "Map setup",
@@ -6,8 +21,7 @@
     "events": {
       "TownBan": "scenario_variation.building",
       "Hindrance": "scenario_variation.burdens",
-      "VaryGrowth": "scenario_variation.growth",
-      "StartSkills": "scenario_variation.training"
+      "VaryGrowth": "scenario_variation.growth"
     },
     "attributes": ["chance", "duration", "growth"],
     "bindings": [
@@ -16,7 +30,7 @@
       {"name": "penalty", "term": {"op": "add", "n": 999}, "at": [{"on": "attribute", "stat": "duration"}]}
     ]
   },
-  "mixed_skills": {"group": "Map setup", "description": "Keep a specialty-based starting skill and draw the second from any skill group. Works alone or with random starts.", "events": {"StartSkills": "scenario_variation.training"}},
+  "mixed_skills": {"group": "Map setup", "description": "Keep a specialty-based starting skill and draw the second from any skill group. Works alone or with random starts."},
   "guarded_mines": {
     "group": "Map setup",
     "description": "Some unguarded neutral mines of gold or rare resources gain defenders suited to the resource and map size.",
@@ -34,7 +48,7 @@
       "closed": "The cartographer has closed up shop."
     },
     "events": {
-      "MapScan": "scenario_sites.scan",
+      "MapScan": "scenario_sites.shops",
       "MapSite": "scenario_sites.darkness",
       "AdventureEnter": "scenario_sites.closeShop"
     }
@@ -42,7 +56,7 @@
   "rich_chests": {
     "group": "Map setup",
     "description": "Ordinary treasure chests have an 8% chance to hold 2,500 gold and a 2% chance to hold 3,000.",
-    "events": {"MapScan": "scenario_sites.scan", "MapSite": "scenario_sites.richChest"},
+    "events": {"MapScan": "scenario_sites.chests", "MapSite": "scenario_sites.richChest"},
     "attributes": ["chance", "reward"],
     "bindings": [
       {"rule": "world_rates.richChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
@@ -52,7 +66,7 @@
   "dragonmaster": {
     "group": "Map setup",
     "description": "Give Dragon Utopias four distinct courts worth 25,000 to 100,000 gold. The middle courts require WoG creatures.",
-    "events": {"BankStock": "bank_encounters.dragons", "BankEncounter": "bank_encounters.utopiaMorale"},
+    "events": {"BankStock": "bank_encounters.dragons"},
     "attributes": ["power", "reward"],
     "bindings": [
       {"rule": "world_rates.courtGuards", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -62,7 +76,6 @@
   "neighboring_recruits": {
     "group": "Map setup",
     "description": "Neutral dwellings may offer related creatures alongside their usual recruits. Stronger guests bring extra guards.",
-    "events": {"MapScan": "scenario_sites.scan", "MapSite": "scenario_sites.residents"},
     "attributes": ["growth", "power"],
     "bindings": [
       {"rule": "world_rates.guests", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
@@ -72,11 +85,7 @@
   "upgraded_dwellings": {
     "group": "Map setup",
     "description": "One in four eligible unowned dwellings recruits an upgraded creature. Higher-tier defenders upgrade with it.",
-    "events": {
-      "FactionSetup": "scenario_sites.promotions",
-      "MapScan": "scenario_sites.scan",
-      "MapSite": "scenario_sites.residents"
-    },
+    "events": {"FactionSetup": "scenario_sites.promotions"},
     "attributes": ["chance", "limit"],
     "bindings": [
       {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},

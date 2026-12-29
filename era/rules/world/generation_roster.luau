@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local U = C.creature
-local Draw = require("./world_draws")
 local Restrictions = require("./scenario_restrictions")
 
 local function heroes(e: E.GenerationHeroes, r: E.GenerationHeroesResult)
@@ -84,12 +83,7 @@ local function residents(e: E.GenerationDwelling, r: E.GenerationDwellingResult)
     r.imageFrame = if e.imageFrame >= 0 and e.imageFrame <= 65535 then e.imageFrame else 0
 end
 
-local defaultFeatures = {
-    "world_generation", "stack_experience", "battle_training", "army_training",
-    "basic_ranks", "elite_training", "banner_orders",
-}
 local function defaults(e: E.CreatureDefaults, r: E.CreatureDefaultsResult)
-    if not Draw.owns(defaultFeatures) then return end
     if G.enabled("world_generation") then
         r.tiers[U.iceElemental] = 2
         r.tiers[U.magmaElemental] = 4

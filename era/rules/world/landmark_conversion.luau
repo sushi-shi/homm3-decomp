@@ -2,7 +2,6 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local Draw = require("./world_draws")
 
 local artifact, campfire, pond, bank, dwelling, marletto, utopia = 5, 12, 14, 16, 17, 23, 25
 local faerieRing, idol, leanTo, garden, landmark, flag, refugeeCamp, resource = 28, 38, 39, 55, 63, 64, 78, 79
@@ -186,9 +185,7 @@ local function generated(e: E.WorldPlan, r: E.WorldPlanResult)
     if e.generated then r.scatterLimit = 0 end
 end
 
-local features = {"wogify", "wogify_light", "wogify_dense", "thin_hives"}
 local function convert(e: E.ConversionPass, r: E.ConversionPassResult)
-    if not Draw.owns(features) then return end
     local pass = passes[e.step + 1]
     if not pass then return end
     r.run = true

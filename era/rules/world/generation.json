@@ -1,4 +1,12 @@
 {
+  "creature_defaults": {
+    "description": "Set elemental tiers for map generation and Centaur archery for troop training.",
+    "shared": [
+      "world_generation", "stack_experience", "battle_training", "army_training",
+      "basic_ranks", "elite_training", "banner_orders"
+    ],
+    "events": {"CreatureDefaults": "generation_roster.defaults"}
+  },
   "world_generation": {
     "description": "Generate WoG maps with the selected adventure sites, banks and dwellings. Set object limits and prices in Generation Settings, and choose starting heroes for each player.",
     "media": "wog",
@@ -12,8 +20,7 @@
       "GenerationSpells": "generation_roster.spells",
       "GenerationOffer": "generation_settings.offer",
       "GenerationRow": "generation_settings.row",
-      "GenerationEdit": "generation_settings.edit",
-      "CreatureDefaults": "generation_roster.defaults"
+      "GenerationEdit": "generation_settings.edit"
     }
   }
 }

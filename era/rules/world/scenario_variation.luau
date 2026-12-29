@@ -71,7 +71,6 @@ local function draw(pool: {number}, faction: number): number
 end
 
 local function training(e: E.StartSkills, r: E.StartSkillsResult)
-    if G.feature() == "mixed_skills" and G.enabled("random_starts") then return end
     local pool = general
     if e.ability == 0 and e.subject >= 0 and e.subject < 28 then
         r.first = e.subject

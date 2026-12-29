@@ -33,9 +33,8 @@ local function veterans(e: E.AIStart, r: E.AIStartResult)
     r.experience = G.measure("reward", r.experience, {rank = e.difficulty, level = e.level, high = 1000000})
 end
 
-local targetRules = {"hostile_ai", "town_intelligence"}
 local function targets(e: E.AITown, r: E.AITownResult)
-    if not e.rival or not (e.neutral or e.human) or not roster.firstEnabled(targetRules) then return end
+    if not e.rival or not (e.neutral or e.human) then return end
     if G.enabled("hostile_ai") then r.value = if e.neutral then 500000 else 5000000 end
     if G.enabled("town_intelligence") then r.radius = 5 end
 end

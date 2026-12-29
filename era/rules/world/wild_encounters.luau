@@ -6,11 +6,7 @@ local C = require("../api/catalog")
 local U = C.creature
 local Draw = require("./world_draws")
 
-local mapFeatures = {"wild_monsters", "wild_ghosts", "wild_relics", "enchanted_terrain", "scroll_treasure"}
-local monsterFeatures = {"wild_monsters", "wild_ghosts"}
-
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
-    if not Draw.owns(mapFeatures) then return end
     r.monsters = G.enabled("wild_monsters") or G.enabled("wild_ghosts")
     r.artifacts = G.enabled("wild_relics")
     if G.enabled("enchanted_terrain") then r.patches = math.min(256, e.width // 9) end
@@ -39,7 +35,7 @@ local function replace(e: E.WorldStack, r: E.WorldStackResult, unit: number, pro
 end
 
 local function stacks(e: E.WorldStack, r: E.WorldStackResult)
-    if not Draw.owns(monsterFeatures) or e.custom or e.locked or e.mood == 0 or e.mood == 10
+    if e.custom or e.locked or e.mood == 0 or e.mood == 10
         or e.unit > U.troll or e.count <= 0 then return end
     local monsters = G.enabled("wild_monsters")
     local ghosts = e.tier == 2 and G.enabled("wild_ghosts")

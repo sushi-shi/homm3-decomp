@@ -3,16 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local I = C.item
-local Draw = require("./world_draws")
-
-local switches = {
-    "divine_dwellings", "tower_training", "leave_troops", "leave_artifacts",
-    "loyal_troops", "demolition", "accumulating_dwellings", "accumulating_guards",
-    "sylvan_centaurs", "no_cheats",
-}
 
 local function settings(_e: E.EngineOptions, r: E.EngineOptionsResult)
-    if not Draw.owns(switches) then return end
     r.normalDwellings = not G.enabled("divine_dwellings")
     r.towers = G.enabled("tower_training")
     r.rejoin = G.enabled("loyal_troops")
@@ -25,10 +17,6 @@ local function settings(_e: E.EngineOptions, r: E.EngineOptionsResult)
     r.noCheats = G.enabled("no_cheats")
 end
 
-local artifactRules = {
-    "grounded_relics", "sealed_tomes", "no_magic_suppression", "no_shackles", "no_campaign_relics",
-    "no_rare_relics", "no_commander_relics", "no_banners", "no_ferocity", "no_assembly", "wild_relics",
-}
 local exclusions = {
     {key = "grounded_relics", items = {I.bootsOfLevitation, I.angelWings, I.seaCaptainsHat, I.necklaceOfOceanGuidance}},
     {key = "sealed_tomes", items = {I.tomeOfAirMagic, I.tomeOfEarthMagic, I.tomeOfFireMagic, I.tomeOfWaterMagic, I.spellbindersHat}},
@@ -41,7 +29,6 @@ local ferocityParts = {I.ogresClubOfHavoc, I.targOfTheRampagingOgre, I.tunicOfTh
 
 -- Restrict new offers only. Quest objects and inventory items stay usable.
 local function artifacts(e: E.MapOptions, r: E.MapOptionsResult)
-    if not Draw.owns(artifactRules) then return end
     for _, rule in ipairs(exclusions) do
         if G.enabled(rule.key) then
             for _, id in ipairs(rule.items) do r.artifacts[id] = 1 end
@@ -70,7 +57,6 @@ local function extensions(_e: E.MapOptions, r: E.MapOptionsResult)
     r.extensions = true
 end
 
-local spellRules = {"ban_boats", "ban_flight", "ban_town_portal", "ban_scrying", "ban_armageddon"}
 local spells: {[number]: {key: string, substitute: number}} = {
     [0] = {key = "ban_boats", substitute = 37}, [1] = {key = "ban_boats", substitute = 45},
     [7] = {key = "ban_boats", substitute = 68},
@@ -87,7 +73,6 @@ local function everywhere(): boolean
 end
 
 local function magic(_e: E.MapOptions, r: E.MapOptionsResult)
-    if not Draw.owns(spellRules) then return end
     for id = 0, #r.spells - 1 do
         local ban = spells[id]
         if ban and G.enabled(ban.key) then

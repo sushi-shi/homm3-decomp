@@ -7,20 +7,13 @@ local U = C.creature
 local Draw = require("./world_draws")
 
 local cartographer, dwelling, chest = 13, 17, 101
-local dwellingRules = {"neighboring_recruits", "upgraded_dwellings"}
 
-local function scan(e: E.MapScan, r: E.MapScanResult)
-    if G.feature() == "no_cartographers" then
-        if e.stage ~= "replace" then return end
-        r.kinds[0] = cartographer
-    elseif G.feature() == "rich_chests" then
-        if e.stage ~= "replace" then return end
-        r.kinds[0] = chest
-    else
-        if e.stage ~= "settle" or not Draw.owns(dwellingRules) then return end
-        r.kinds[0] = dwelling
+local function scan(stage: string, kind: number): (E.MapScan, E.MapScanResult) -> ()
+    return function(e: E.MapScan, r: E.MapScanResult)
+        if e.stage ~= stage then return end
+        r.kinds[0] = kind
+        r.count = 1
     end
-    r.count = 1
 end
 
 local function darkness(_e: E.MapSite, r: E.MapSiteResult)
@@ -98,7 +91,6 @@ local function invite(r: E.MapSiteResult, unit: number)
 end
 
 local function residents(e: E.MapSite, r: E.MapSiteResult)
-    if not Draw.owns(dwellingRules) then return end
     local current = r.recruits[0].unit
     if G.enabled("upgraded_dwellings") and e.upgrade >= 0 and not offers(r, e.upgrade)
         and e.level == e.upgradeLevel and e.upgradeFight < G.measure("limit", 0, {of = "upgraded_dwellings"})
@@ -125,6 +117,7 @@ local function residents(e: E.MapSite, r: E.MapSiteResult)
 end
 
 return table.freeze({
-    scan = scan, darkness = darkness, closeShop = closeShop, richChest = richChest,
-    promotions = promotions, residents = residents,
+    shops = scan("replace", cartographer), darkness = darkness, closeShop = closeShop,
+    chests = scan("replace", chest), richChest = richChest,
+    dwellings = scan("settle", dwelling), promotions = promotions, residents = residents,
 })

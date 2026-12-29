@@ -14,22 +14,6 @@ local function computer(e: E.Turn): boolean
         and e.players[e.player].alive and not e.players[e.player].human
 end
 
--- Several independent options need the same ordered roster. The first
--- enabled member requests it once, before the separate tavern pass.
-local ranked = {
-    "strategy", "rival_loadouts", "rival_recovery", "supply_lines",
-    "sponsored_upgrades", "tavern_draft", "sponsored_draft",
-}
-local drafts = {"tavern_draft", "sponsored_draft"}
-local supplies = {"supply_lines", "sponsored_upgrades"}
-
-local function firstEnabled(features: {string}): boolean
-    for _, feature in ipairs(features) do
-        if G.enabled(feature) then return G.feature() == feature end
-    end
-    return false
-end
-
 local function specialty(kind: number, subject: number): number
     if kind == kindId.skill then
         if subject == skill.navigation or subject == skill.mysticism or subject == skill.eagleEye
@@ -79,7 +63,6 @@ local function better(a: Entry, b: Entry): boolean
 end
 
 local function ranking(e: E.Turn, r: E.TurnResult)
-    if not firstEnabled(ranked) then return end
     if e.phase == "starting" and e.first and e.day == 1 and e.generated and G.enabled("strategy") then
         r.walk = "actors"
         r.actors.scope = "computers"
@@ -122,7 +105,6 @@ local function founder(e: E.TurnActor, r: E.TurnActorResult)
 end
 
 local function plan(e: E.AIPlan, r: E.AIPlanResult)
-    if not firstEnabled(ranked) then return end
     if e.activity == "passage" then
         r.halt = G.enabled("rival_recovery") and e.crossings >= 4
         return
@@ -144,7 +126,6 @@ local function plan(e: E.AIPlan, r: E.AIPlanResult)
 end
 
 local function consolidate(e: E.AILink, r: E.AILinkResult)
-    if not firstEnabled(supplies) then return end
     if e.unit == e.target then
         r.join = true
     elseif e.target >= 0 and e.upgrades ~= 0 and (e.target == e.base or e.target == e.upgrade) then
@@ -157,18 +138,17 @@ end
 local function draft(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "begin" or e.subject ~= "summary" or not computer(e) or e.day <= 1
         or lastHire.get(e.memory) == e.day or not e.mapOpen or e.players[e.player].tyrant then return end
-    if firstEnabled(drafts) then r.walk = "tavern" end
+    r.walk = "tavern"
 end
 
 local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
-    if not firstEnabled(drafts) then return end
     if e.stage == "gate" then
         r.visit = e.owner == e.player and e.visitor < 0 and e.tavern
         if r.visit then r.preference = e.dwellings + (if e.danger then 0 else 16) end
         return
     end
     if e.stage ~= "offers" or e.town < 0 or e.limit <= 0 then return end
-    local sponsored = G.feature() == "sponsored_draft"
+    local sponsored = G.enabled("sponsored_draft")
     if not sponsored and (e.cost < 0 or e.gold < e.cost) then return end
     local choice, value = -1, -1
     for i = 0, #e.offers - 1 do
@@ -202,7 +182,7 @@ local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
 end
 
 return table.freeze({
-    computer = computer, firstEnabled = firstEnabled,
+    computer = computer,
     ranking = ranking, founder = founder, plan = plan, consolidate = consolidate,
     draft = draft, recruit = recruit,
 })

@@ -1,8 +1,22 @@
 {
+  "landmark_conversion": {
+    "description": "Choose replacement sites for each WoGification pass and apply the selected density.",
+    "shared": ["wogify", "wogify_light", "wogify_dense", "thin_hives"],
+    "events": {"ConversionPass": "landmark_conversion.convert"}
+  },
+  "wilderness_plan": {
+    "description": "Select the wandering armies, treasures and terrain to change on this map.",
+    "shared": ["wild_monsters", "wild_ghosts", "wild_relics", "enchanted_terrain", "scroll_treasure"],
+    "events": {"WorldPlan": "wild_encounters.plan"}
+  },
+  "wilderness_armies": {
+    "description": "Draw a replacement for each eligible wandering army.",
+    "shared": ["wild_monsters", "wild_ghosts"],
+    "events": {"WorldStack": "wild_encounters.stacks"}
+  },
   "wogify_light": {
     "group": "WoGification",
     "description": "Replace selected kinds of sites at half the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source.",
-    "events": {"ConversionPass": "landmark_conversion.convert"},
     "attributes": ["chance"],
     "exclusive": "wogification_density",
     "bindings": [
@@ -12,14 +26,12 @@
   "wogify": {
     "group": "WoGification",
     "description": "Replace sites at the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source and preserve entrances.",
-    "events": {"ConversionPass": "landmark_conversion.convert"},
     "attributes": ["chance"],
     "exclusive": "wogification_density"
   },
   "wogify_dense": {
     "group": "WoGification",
     "description": "Replace selected kinds of sites at one and a half times the usual rate. Keep one of each source and preserve entrances.",
-    "events": {"ConversionPass": "landmark_conversion.convert"},
     "attributes": ["chance"],
     "exclusive": "wogification_density",
     "bindings": [
@@ -42,13 +54,11 @@
   "thin_hives": {
     "group": "WoGification",
     "description": "Replace some Dragon Fly Hives with windmills, Witch Huts and campfires. This can run without other WoGification changes.",
-    "events": {"ConversionPass": "landmark_conversion.convert"},
     "attributes": ["chance"]
   },
   "wild_monsters": {
     "group": "WoGification",
     "description": "Mix new creatures and stronger dragons into wandering armies. The strongest stacks trade numbers for power.",
-    "events": {"WorldPlan": "wild_encounters.plan", "WorldStack": "wild_encounters.stacks"},
     "attributes": ["chance", "power"],
     "media": "wog",
     "bindings": [
@@ -59,7 +69,6 @@
   "wild_ghosts": {
     "group": "WoGification",
     "description": "Some tier-three wandering armies become smaller groups of Ghosts.",
-    "events": {"WorldPlan": "wild_encounters.plan", "WorldStack": "wild_encounters.stacks"},
     "attributes": ["chance", "power"],
     "media": "wog",
     "bindings": [
@@ -71,8 +80,6 @@
     "group": "WoGification",
     "description": "Scatter rare WoG artifacts, Commander gear and Warlord's Banners among ordinary treasures. Trained armies may also find banners at creature banks.",
     "events": {
-      "MapOptions": "scenario_restrictions.artifacts",
-      "WorldPlan": "wild_encounters.plan",
       "Artifact": "wild_treasures.rarities",
       "WorldItems": "wild_treasures.intervals",
       "WorldItem": "wild_treasures.replace",
@@ -85,11 +92,11 @@
       {"rule": "world_rates.relicLimit", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
     ]
   },
-  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "events": {"WorldPlan": "wild_encounters.plan", "TerrainPatch": "wild_encounters.grounds"}},
+  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "events": {"TerrainPatch": "wild_encounters.grounds"}},
   "scroll_treasure": {
     "group": "WoGification",
     "description": "Turn unguarded first- and second-level scrolls into gold piles or treasure chests. A few chests contain artifacts.",
-    "events": {"WorldPlan": "wild_encounters.plan", "WorldScroll": "wild_encounters.scroll"},
+    "events": {"WorldScroll": "wild_encounters.scroll"},
     "attributes": ["limit", "chance", "reward"],
     "bindings": [
       {"name": "tier", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]},
