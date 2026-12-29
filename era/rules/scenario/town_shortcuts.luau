@@ -107,34 +107,49 @@ local function vortexDescription(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function vortex(e: E.ManaVortex, r: E.ManaVortexResult)
-    local text = T.manual_vortex
-    if e.choosing then
-        r.recipient = "choose"
-        r.text = text.chooseHero()
+-- The charge waits for a person's choice. The computer takes it by itself.
+local function vortexMana(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, town = e.hero, W.game:town(e.id)
+    if not hero or not town then return end
+    local owner = hero.owner
+    r.value = hero.mana
+    if owner and owner == town.owner and not owner.human and town.vortex then
+        r.value = math.max(hero.mana, math.clamp(e.base * vortexRate() // 100, 0, 32767))
+    end
+end
+
+local function vortex(e: E.Clicked, r: E.ClickedResult)
+    local town, player, ui, text = e.town, e.player, W.ui, T.manual_vortex
+    if not town or town.faction ~= C.faction.dungeon then return end
+    local picture = {C.picture.dungeonBuilding, 21}
+    if e.right then
+        r.handled = true
+        ui:popup(text.capacity({rate = vortexRate()}) .. "\n\n" .. (if town.vortex then text.charged() else text.used()), picture)
         return
     end
-    if e.popup then
-        local charge = if e.available then text.charged() else text.used()
-        r.text = text.capacity({rate = vortexRate()}) .. "\n\n" .. charge
-        return
+    if town.owner ~= player then return end
+    r.handled = true
+    local visitor, governor = town.visitor, town.garrison
+    if visitor and visitor.owner ~= player then visitor = nil end
+    if governor and governor.owner ~= player then governor = nil end
+    local hero = visitor or governor
+    if visitor and governor and town.vortex then
+        local row = ui:pick(text.chooseHero(), {visitor.name, governor.name})
+        if not row then return end
+        hero = if row == 1 then visitor else governor
     end
-    r.action = "block"
-    if not e.activate and e.human then return end
-    if not e.owned then
-        r.text = text.ownerOnly()
-    elseif not e.present then
-        r.text = text.noHero()
-    elseif not e.available then
-        r.text = text.unavailable()
+    if not hero then
+        ui:message(text.noHero(), picture)
+    elseif not town.vortex then
+        ui:message(text.unavailable(), picture)
     else
-        local target = math.clamp(e.maximum * vortexRate() // 100, 0, 32767)
-        if e.mana >= target then
-            r.text = text.full({hero = e.name})
-        else
-            r.action = "confirm"
-            r.mana = target
-            if e.activate then r.text = text.confirm({hero = e.name, mana = target - e.mana}) end
+        local target = math.clamp(hero.maxMana * vortexRate() // 100, 0, 32767)
+        if hero.mana >= target then
+            ui:message(text.full({hero = hero.name}), picture)
+        elseif ui:ask(text.confirm({hero = hero.name, mana = target - hero.mana}), picture) then
+            hero.mana = target
+            town.vortex = false
+            ui:sound("view.wav")
         end
     end
 end
@@ -158,5 +173,5 @@ end
 
 return table.freeze({
     trainingButton = trainingButton, training = training, trainingHint = trainingHint,
-    vortex = vortex, vortexDescription = vortexDescription, menuButton = menuButton, menuClick = menuClick, menuKey = menuKey,
+    vortexMana = vortexMana, vortex = vortex, vortexDescription = vortexDescription, menuButton = menuButton, menuClick = menuClick, menuKey = menuKey,
 })

@@ -94,8 +94,12 @@ local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
     end
 end
 
-local function digits(value: number): string
-    return if value < 10 then "0" .. tostring(value) else tostring(value)
+-- The box of the date tells the real time as well.
+local function clock(e: E.Describing, r: E.DescribingResult)
+    local ui, text = W.ui, T.quick_commands
+    local time = ui.clock or ""
+    r.text ..= "\n\n" .. (if ui.battery >= 0 then text.clockAndBattery({battery = ui.battery, time = time})
+        else text.clock({time = time}))
 end
 
 local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
@@ -103,11 +107,7 @@ local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
     if e.kind == "surrender" then
         r.message = if e.cost >= 0 then text.surrender({available = e.available, cost = e.cost})
             else text.funds({available = e.available})
-    elseif e.kind == "date" then
-        local time = digits(e.hour) .. ":" .. digits(e.minute) .. ":" .. digits(e.second)
-        r.message = if e.battery >= 0 then text.clockAndBattery({battery = e.battery, time = time})
-            else text.clock({time = time})
     end
 end
 
-return table.freeze({portals = portals, loadKey = loadKey, mapClick = mapClick, heroNotes = heroNotes, shortcuts = shortcuts, estimates = estimates})
+return table.freeze({portals = portals, loadKey = loadKey, mapClick = mapClick, heroNotes = heroNotes, shortcuts = shortcuts, clock = clock, estimates = estimates})

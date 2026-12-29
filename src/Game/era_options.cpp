@@ -442,11 +442,6 @@ void construction(town& city,int building)
                 funds[i]+=r.refund[i];
 }
 
-static void inform(const char* body,bool popup=false)
-{
-    NormalDialog(body,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-}
-
 // The garrison with one more stack of recruits. Ordinary residents of one
 // kind join if that makes the room. Separate standards and trained troops
 // stay as they are. -1 if the recruits do not fit.
@@ -541,109 +536,36 @@ bool recruitAt(town& city,int dwelling,int count)
     return true;
 }
 
-enum { ListSkills, RotateSkills, SwapSkills };
-
-static bool hiddenSkill(const hero* who,int click,int step,int slot,HiddenSkillResult& r)
+// The learned skills by their place, unplaced ones last and by number. The
+// war machine skills count once when they share a picture.
+std::vector<int> skillsInOrder(const hero& who)
 {
-    HiddenSkill e;
-    memset(&e,0,sizeof(e));
-    e.click=click;
-    e.step=step;
-    e.slot=slot;
-    strncpy(e.hero,who->name,sizeof(e.hero)-1);
-    memset(&r,0,sizeof(r));
-    r.other=-1;
-    int i;
-    for (i=0; i<8; ++i)
-        r.pictures[i]=-1;
-    const int representative=warfareIcon(who);
-    e.count=shownSkills();
-    for (i=0; i<kNumSecSkills; ++i) {
-        if (representative && warfareMember(i) && i!=representative)
-            continue;
-        e.level[i]=who->SSLevel[i];
-        e.order[i]=who->SSLevel[i] && who->SSOrder[i]<=kNumSecSkills ? who->SSOrder[i] : 0;
-        r.order[i]=e.order[i];
-        strncpy(e.names[i],akSSkillTraits[i].m_name,sizeof(e.names[i])-1);
-    }
-    return emit(e,r);
+    std::vector<int> skills;
+    const int shared = warfareIcon(&who);
+    for (int place = 1; place <= kNumSecSkills + 1; ++place)
+        for (int i = 0; i < kNumSecSkills; ++i) {
+            const int at = who.SSOrder[i] && who.SSOrder[i] <= kNumSecSkills ? who.SSOrder[i] : kNumSecSkills + 1;
+            if (at == place && who.SSLevel[i] && (!shared || !warfareMember(i) || i == shared))
+                skills.push_back(i);
+        }
+    return skills;
 }
 
-static bool skillPictures(const HiddenSkillResult& r,bool ask)
+// Never changes what the hero knows, only the places.
+bool arrangeSkills(hero& who, const int* skills, int count)
 {
-    std::vector<type_dialog_resource> pictures;
-    for (int i=0; i<8; ++i)
-        if (r.pictures[i]>=0)
-            addPicture(pictures,RES_SECONDARY_SKILL,r.pictures[i]);
-    // WoG 53 pages through the pictures with IF:N, but uses IF:M for
-    // the empty list and IF:Q for the offers to swap skills.
-    return showPictures(r.text,pictures,ask,!ask && !pictures.empty() ? EightPictures : ThreePictures);
-}
-
-// Only an explicit reorder writes the hero's display order. Never change
-// the learning count, mastery, or which three skills represent Warfare.
-bool skillOrder(hero* who,bool shift,bool ctrl,bool ask)
-{
-    if (!handles(onHiddenSkill) || !who || unsigned(who->id)>=kNumHeroes ||
-        who->playerOwner!=giCurPlayer || !gpGame->IsLocalHuman(giCurPlayer) || (shift && ctrl))
+    enum { Places = 10 };
+    const std::vector<int> known = skillsInOrder(who);
+    if (count != int(known.size()))
         return false;
-    const MemoryActor actor=MemoryActor::forHero(who->id,who->playerOwner);
-    if (!actor.current())
-        return false;
-    HiddenSkillResult r;
-    int i;
-    if (shift) {
-        if (!hiddenSkill(who,RotateSkills,0,1,r))
+    int placed = 0, i;
+    for (i = 0; i < count; ++i) {
+        if (std::find(known.begin(), known.end(), skills[i]) == known.end() || std::find(skills, skills + i, skills[i]) != skills + i)
             return false;
-        for (i=0; i<kNumSecSkills; ++i)
-            who->SSOrder[i]=static_cast<unsigned char>(r.order[i]);
-        if (ask && who->numSSs>1)
-            refreshHero();
-        return true;
+        placed += who.SSOrder[skills[i]] != 0;
     }
-    if (!ctrl) {
-        for (i=0; i==0 || (r.more && i<4); ++i) {
-            if (!hiddenSkill(who,ListSkills,i,1,r))
-                return false;
-            if (ask)
-                skillPictures(r,false);
-            if (!actor.current())
-                break;
-        }
-        return true;
-    }
-    bool found=false;
-    int slot=1;
-    // Do not immediately offer back a skill displaced by an earlier swap.
-    bool displaced[kNumSecSkills]={false};
-    for (i=0; i<kNumSecSkills; ++i) {
-        if (displaced[i])
-            continue;
-        if (!hiddenSkill(who,SwapSkills,i,slot,r))
-            return false;
-        if (!r.found) {
-            if (i==kNumSecSkills-1 && !found && ask)
-                inform(r.text);
-            continue;
-        }
-        found=true;
-        if (unsigned(r.other)>=kNumSecSkills || !who->SSLevel[i] || !who->SSLevel[r.other])
-            continue;
-        const unsigned char old=who->SSOrder[i], other=who->SSOrder[r.other];
-        const bool accepted=!ask || skillPictures(r,true);
-        if (!actor.current() || giCurPlayer!=who->playerOwner ||
-            who->SSOrder[i]!=old || who->SSOrder[r.other]!=other ||
-            !who->SSLevel[i] || !who->SSLevel[r.other])
-            return true;
-        if (!accepted)
-            continue;
-        who->SSOrder[i]=other;
-        who->SSOrder[r.other]=old;
-        displaced[r.other]=true;
-        if (ask)
-            refreshHero();
-        ++slot;
-    }
+    for (i = 0; i < count; ++i)
+        who.SSOrder[skills[i]] = static_cast<unsigned char>(i < min(placed, int(Places)) ? i + 1 : 0);
     return true;
 }
 

@@ -7,7 +7,7 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
-    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "restoreGuilds": true}},
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",
@@ -17,10 +17,8 @@
       "Configuring": "classic_adjustments.repairs",
       "Creature": "classic_adjustments.combat",
       "EngineOptions": "classic_adjustments.alternatives",
-      "ScreenControls": "classic_adjustments.confirmation",
-      "ArtifactWork": "classic_adjustments.assembly",
       "Looking": "classic_adjustments.keymaster",
-      "ScreenHint": "classic_adjustments.guildCount"
+      "Describing": {"rule": "classic_adjustments.guildCount", "when": {"screen": "kingdom", "item": "guilds"}}
     },
     "attributes": ["cost", "limit"],
     "bindings": [
@@ -47,11 +45,7 @@
   },
   "spell_bar": {
     "description": "Pin ten combat spells in the battle margin. Assign with a click, clear with Ctrl-click, inspect with right-click and cast with keys 1 through 0.",
-    "events": {
-      "ScreenControls": "battle_commands.spellBar",
-      "ScreenCommand": "battle_commands.markedSpell",
-      "ScreenHint": "battle_commands.spellHint"
-    }
+    "definitions": {"rules": {"spellBar": true}}
   },
   "known_sites": {
     "description": "Right-click visited sites for market prices, this week's camp stock, university skills and known guards. Inspect artifact bonuses and combination recipes.",
@@ -84,7 +78,11 @@
       "full": "{hero} cannot gain more mana here.",
       "confirm": "Give {hero} {mana:int} spell points and use this week's charge?"
     },
-    "events": {"ManaVortex": "town_shortcuts.vortex", "Description": "town_shortcuts.vortexDescription"},
+    "events": {
+      "HeroNumber": {"rule": "town_shortcuts.vortexMana", "when": {"what": "vortexMana"}},
+      "Clicked": {"rule": "town_shortcuts.vortex", "when": {"screen": "town", "item": "building", "slot": 21}},
+      "Description": "town_shortcuts.vortexDescription"
+    },
     "attributes": ["power"],
     "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]
   },
@@ -168,7 +166,8 @@
         {"rule": "screen_shortcuts.heroNotes", "when": {"screen": "hero", "right": true}}
       ],
       "ScreenCommand": {"rule": "screen_shortcuts.shortcuts", "priority": 200},
-      "ScreenHint": "screen_shortcuts.estimates"
+      "ScreenHint": "screen_shortcuts.estimates",
+      "Describing": {"rule": "screen_shortcuts.clock", "when": {"screen": "adventure", "item": "date", "popup": true}}
     }
   },
   "veteran_curses": {

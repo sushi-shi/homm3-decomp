@@ -74,15 +74,6 @@ local function spells(e: E.GenerationSpells, r: E.GenerationSpellsResult)
     end
 end
 
-local function residents(e: E.GenerationDwelling, r: E.GenerationDwellingResult)
-    for i = 0, #r.creatures - 1 do
-        r.creatures[i] = if i == 0 or e.kind == 20 then e.creatures[i] else -1
-    end
-    local frames = if e.frames > 0 and e.frames <= e.limit then e.frames else e.standard
-    r.frame = if e.frame >= 0 and e.frame < frames then e.frame elseif e.variant < frames then e.variant else -1
-    r.imageFrame = if e.imageFrame >= 0 and e.imageFrame <= 65535 then e.imageFrame else 0
-end
-
 local function defaults(e: E.CreatureDefaults, r: E.CreatureDefaultsResult)
     if G.enabled("world_generation") then
         r.tiers[U.iceElemental] = 2
@@ -97,5 +88,5 @@ local function defaults(e: E.CreatureDefaults, r: E.CreatureDefaultsResult)
 end
 
 return table.freeze({
-    heroes = heroes, seat = seat, selection = selection, spells = spells, residents = residents, defaults = defaults,
+    heroes = heroes, seat = seat, selection = selection, spells = spells, defaults = defaults,
 })

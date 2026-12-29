@@ -211,6 +211,9 @@ limit("soloSpeed", 0, 20, 0, "Speed for the travel of a hero without troops, who
 # Screens and dialogs
 switch("tavernPreview", "A click on a hero in the tavern opens the hero screen.")
 switch("artifactInfo", "A right click on an artifact of the map describes it.")
+switch("exchangeSets", "A right click in the exchange window puts a set of artifacts together or takes it apart.")
+switch("spellBar", "Ten spells of the player's choice beside the battle field, with the keys 1 to 0.")
+switch("spaceConfirms", "The space bar presses the OK button of a dialog, in the menus as well.")
 switch("singleSlot", "An assembled artifact takes only its own slot and cannot be taken apart.")
 switch("mapLabels", "Holding a key on the adventure map names the objects in sight.")
 switch("movementHint", "The line below the map tells what movement a hero has left.")
@@ -379,6 +382,7 @@ query("Town", "unit", [("dwelling", INT)], INT, "The creature of a dwelling 0 to
 query("Town", "recruits", [("dwelling", INT)], INT, "How many wait for hire in a dwelling 0 to 13.")
 command("Town", "setRecruits", [("dwelling", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
 query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
+var("Town", "vortex", BOOL, "The Mana Vortex is charged. It is once a week.")
 command("Town", "rename", [("name", TEXT)],
         "Give the town another name of 1 to 63 characters. Refused for a blank name or one with a percent sign.")
 var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 1. Assignment moves it there, "
@@ -441,6 +445,12 @@ command("Hero", "dismiss", [], "Send the hero away for good.")
 query("Hero", "blessed", [("object", INT)], BOOL,
       "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
       "until the week ends or a Magic Well until the day ends.")
+get("Hero", "maxMana", INT, "Spell points of a rested hero.")
+get("Hero", "skillOrder", List(INT),
+    "The secondary skills as the hero screen shows them. War machine skills that share a picture count once.")
+command("Hero", "arrangeSkills", [("skills", List(INT))],
+        "Show the secondary skills in another order. Names each skill of `skillOrder` once. The game remembers ten places.")
+get("Hero", "trains", BOOL, "A click on the experience icon of the hero screen offers training.")
 command("Hero", "rename", [("name", TEXT)],
         "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
 var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "
@@ -717,6 +727,9 @@ command("UI", "popup", [("text", TEXT), ("pictures", List(INT))],
 command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav`.")
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
+get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:07.")
+get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 without one.")
+get("UI", "held", INT, "The artifact that hangs on the mouse pointer, -1 for none.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
 command("UI", "open", [("panel", TEXT)],
         "Open a panel of the engine: `load` to choose a saved game, or `townMenu` in a town. False if it is not at hand.")

@@ -3408,9 +3408,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                         DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                         break;
                     }
-                    if (Era::skillOrder(gpHVHero, (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0,
-                                        (modifiers & MESSAGE_MODIFIER_CONTROL_KEYS) != 0, true))
-                        break;
                 }
                 if (holding_artifact.type == eArtifactNone) {
                     i32 level = gpHVHero->Level;

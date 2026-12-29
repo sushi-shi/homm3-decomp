@@ -12,6 +12,7 @@
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "era.h"
+#include "era_profile.h"
 #include "era_config_export.h"
 #include "era_creature_bank.h"
 #include "era_object_sounds.h"
@@ -547,43 +548,21 @@ private:
     // The chosen portrait and units survive subsequent text changes.
     void configureDwelling(int type, int id, int limit, int frames, TCreatureType* slots, int count)
     {
+        if (!menuRevision())
+            return;
         m_prefix = placeKey(type, id) + ".";
-        GenerationDwelling site = {0};
-        site.kind = type;
-        site.variant = id;
-        site.standard = baseDwellings(type);
-        site.limit = limit;
-        site.frames = frames;
-        site.frame = modNumber(m_prefix + "frame", id);
-        site.imageFrame = modNumber(m_prefix + "imageFrame", 0);
-        int i;
-        for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i)
-            site.creatures[i] = i < count ? slots[i] : eCreatureNone;
-        GenerationDwellingResult result = {{0}};
-        if (!queryMenu(site, result))
-            return;
-        if (result.frame >= limit) {
-            report(("Unavailable portrait for " + m_prefix + "frame").c_str());
-            return;
-        }
-        for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
-            const int creature = result.creatures[i];
-            if (creature == site.creatures[i])
-                continue;
-            const bool clear = i && creature == eCreatureNone;
-            if (i >= count || (!clear && !unitAvailable(creature))) {
-                report(("Unavailable creature for " + m_prefix + "creatures." + numberText(i)).c_str());
-                return;
-            }
-        }
-        for (i = 0; i < count; ++i) {
-            remember("creatures." + numberText(i), slots[i], result.creatures[i]);
-            slots[i] = static_cast<TCreatureType>(result.creatures[i]);
-        }
+        for (int i = 0; i < count; ++i)
+            remember("creatures." + numberText(i), slots[i], slots[i]);
+        // A number outside of the sheet falls back to the dwelling's own.
+        const int available = frames > 0 && frames <= limit ? frames : baseDwellings(type);
+        int frame = modNumber(m_prefix + "frame", id);
+        if (unsigned(frame) >= unsigned(available))
+            frame = id < available ? id : -1;
+        const int image = modNumber(m_prefix + "imageFrame", 0);
         DwellingPortrait& face = dwellingTable(type).portraits[id];
-        face.frame = result.frame;
+        face.frame = frame;
         face.image = findModText(m_prefix + "image");
-        face.imageFrame = result.imageFrame;
+        face.imageFrame = unsigned(image) <= 65535 ? image : 0;
     }
 
     // ERA_DwellingsExtender 0x100054F0 and 0x10005750. Object rows

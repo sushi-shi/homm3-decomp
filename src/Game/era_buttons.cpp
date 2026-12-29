@@ -17,6 +17,7 @@
 #include "era_buttons.h"
 #include "era_draft.h"
 #include "era_window.h"
+#include "era_rules.h"
 #include "bridge.h"
 
 #include <list>
@@ -205,9 +206,7 @@ void declarations(Screen screen, int width, int height, const std::vector<widget
         ScreenControlsResult r = {0};
         if (!emitOne(who, e, r))
             continue;
-        const char* error = r.confirmSpace ? "a confirmation shortcut belongs on a dialog button" :
-                            r.spellBar ? "a spell bar belongs in the battle margin" :
-                            r.backpackArrows && (screen != HeroScreen || !subscribed(onScreenCommand, who.module)) ?
+        const char* error = r.backpackArrows && (screen != HeroScreen || !subscribed(onScreenCommand, who.module)) ?
                             "backpack arrows need a hero screen command handler" :
                             r.count > e.room ? "too many controls on this screen" : NULL;
         for (int i = 0; !error && i < r.count; ++i)
@@ -319,22 +318,17 @@ void decorateMapHint(const AdventureLook& event, char* text, unsigned capacity)
     memcpy(text + (prefix ? 0 : size), added.c_str(), added.size() + (prefix ? 0 : 1));
 }
 
-// Only existing confirmation controls may gain a second shortcut.
-// Ask the menu profile until a running scenario owns the controls.
+// Only existing confirmation controls may gain a second shortcut. Space
+// already swaps the heroes of a town and advances the placement of troops.
 bool spaceConfirms(int id, int hotkey, const char* image)
 {
-    if (!image || (id != DIALOG_RETURN_OK && id != DIALOG_RETURN_ACCEPT && hotkey != KEYCODE_ENTER))
+    if (!image || (id != DIALOG_RETURN_OK && id != DIALOG_RETURN_ACCEPT && hotkey != KEYCODE_ENTER) ||
+        !stricmp(image, "tsbtns.def") || !stricmp(image, "icm012.def") || !stricmp(image, "icm012q.def"))
         return false;
-    const bool playing = plugins();
-    if (!playing && (network() || (!menuRevision() && !prepareMenu())))
-        return false;
-    ScreenControls e = {0};
-    e.screen = DialogScreen;
-    e.player = playing ? giCurPlayer : -1;
-    strncpy(e.sprite, image, sizeof(e.sprite) - 1);
-    ScreenControlsResult r = {0};
-    return (playing ? emit(e, r) : queryMenu(e, r)) && !r.count && !r.spellBar &&
-           !r.backpackArrows && r.confirmSpace;
+    // The menus go by the rules that the next game will have.
+    if (plugins())
+        return setting(World::SettingSpaceConfirms) != 0;
+    return !network() && (menuRevision() || prepareMenu()) && menuSetting(World::SettingSpaceConfirms) != 0;
 }
 
 ScreenButton* draftButton(int number)

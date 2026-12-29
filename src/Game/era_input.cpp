@@ -247,20 +247,11 @@ static bool panel(ScreenHint& e)
 
 std::string dateHelp(const char* original)
 {
-    if (!handles(onScreenHint))
-        return original;
-    SYSTEMTIME time;
-    SYSTEM_POWER_STATUS power;
-    GetLocalTime(&time);
-    ScreenHint e={HintDate};
-    e.player=giCurPlayer;
-    e.hour=time.wHour;
-    e.minute=time.wMinute;
-    e.second=time.wSecond;
-    e.battery=GetSystemPowerStatus(&power) && power.BatteryLifePercent<=100 &&
-              !(power.BatteryFlag&128) ? power.BatteryLifePercent : -1;
-    const std::string extra = screenHint(e);
-    return extra.empty() ? std::string(original) : std::string(original) + "\n\n" + extra;
+    char text[768];
+    strncpy(text, original, sizeof(text) - 1);
+    text[sizeof(text) - 1] = 0;
+    describing(ScreenPlace(AdventureScreen, TargetDate), true, text, sizeof(text));
+    return text;
 }
 
 // gem_scripts 97 and 141 call HeroView with bQuickView. Unlike a tavern
@@ -299,20 +290,6 @@ static hero* mapTarget(const type_point& pos)
             return target;
     }
     return NULL;
-}
-
-static bool route(hero* active, const type_point& pos)
-{
-    if (!visiblePoint(pos) || !active || active->playerOwner != giCurPlayer || !gpSearchArray)
-        return false;
-    gpAdvManager->SeedTo(pos);
-    const pathCell* dest = gpSearchArray->get_cell(pos, false);
-    ScreenHint hint = {HintRoute};
-    hint.player = giCurPlayer;
-    strncpy(hint.name, active->name, sizeof(hint.name) - 1);
-    hint.cost = dest && dest->visited ? dest->cost : -1;
-    hint.available = active->currMobility;
-    return panel(hint);
 }
 
 static bool selectMapHero(const ScreenCommand& e, const type_point& pos, bool dismiss)
@@ -758,8 +735,6 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
     case RequestNavigate:
         if (e.screen != AdventureScreen || e.role != TargetMap || !e.down || !input.pointer)
             return false;
-        if (r.move == NavigateRoute)
-            return route(selected, *input.pointer);
         if (r.move == NavigateSelectHero)
             return selectMapHero(e, *input.pointer, false);
         break;
@@ -806,19 +781,6 @@ bool subjectAction(const ScreenCommand& e, int action)
 {
     if (action == RequestNone || action == RequestConsume)
         return true;
-    if (e.screen == BattleMarginScreen && e.role == TargetMarkedSpell) {
-        if (!e.localSide || unsigned(e.slot) >= 10)
-            return false;
-        switch (action) {
-        case RequestAssign:
-        case RequestClear: return e.device == InputLeft && !e.down;
-        case RequestInspect: return e.device == InputRight && e.down;
-        case RequestCast:
-            return e.device == InputKeyboard && e.down && e.key == PressDigit &&
-                   e.digit == (e.slot + 1) % 10;
-        default: return false;
-        }
-    }
     if (e.screen == TownScreen && e.role == TargetGuild && action == RequestStudy)
         return e.device == InputLeft && !e.down && e.localSide;
     if (e.screen == GuildScreen && e.role == TargetGuildSpell) {
@@ -1003,10 +965,7 @@ bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, cons
 {
     e.mapHero = -1;
     e.mapName[0] = 0;
-    const bool marked=e.screen==BattleMarginScreen && e.role==TargetMarkedSpell;
-    if (marked && (!controls || controls->event!=onScreenControls || !activeListener(*controls)))
-        return false;
-    if (e.button[0] || !(marked || (e.role == TargetEnemyHero && e.screen == AdventureScreen) ||
+    if (e.button[0] || !((e.role == TargetEnemyHero && e.screen == AdventureScreen) ||
         (e.role == TargetGuild && e.screen == TownScreen) ||
         (e.screen == GuildScreen && (e.role == TargetGuildSpell || e.role == TargetSpellbook))))
         return false;
@@ -1149,6 +1108,16 @@ bool itemPopup(Screen screen, int id, hero* selected)
         return false;
     NormalDialog(text, NORMAL_DIALOG_POPUP);
     return true;
+}
+
+bool buildingClicked(const town& city, int building, bool right)
+{
+    if (unsigned(building) >= MAX_BUILDING_TYPE)
+        return false;
+    ScreenPlace at(TownScreen, TargetBuilding, building);
+    at.where = &city;
+    at.who = unsigned(city.occupyingHero) < kNumHeroes ? gpGame->GetHero(THeroID(city.occupyingHero)) : NULL;
+    return clicked(at, right, gpInputManager ? gpInputManager->GetCurrQuals() : 0, NULL);
 }
 
 bool askLoad()

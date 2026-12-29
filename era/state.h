@@ -29,7 +29,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
              FestivalSeed, LevelNotice, Preparation, StepStart, GatheredTroops, PrayerGroup,
              MinorArtifacts, RobbedMine, AIRoster, AIOutfit, LostUpgrade, StackPace, LastAnswer,
-             AlternateAttack, LastEscape = 166, BanditHero = 167, AssassinsIdle, TownGate,
+             AlternateAttack, LastEscape = 164, BanditHero = 167, AssassinsIdle, TownGate,
              TowerTraining, LeftTroops, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, SpeciesLessons, CatapultDisabled = 191, FactoryOwner,

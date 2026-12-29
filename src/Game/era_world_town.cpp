@@ -192,6 +192,16 @@ int townGrowth(town& self, Call& c)
     return dwelling(c) ? number(c, self.get_growth_rate(c.args[0])) : fault(c, "a town has dwellings 0 to 13");
 }
 
+int townVortex(town& self, Call& c) { return number(c, self.ManaVortexFull && self.HasBuilding(const_mana_vortex, false)); }
+
+int townVortexSet(town& self, Call& c)
+{
+    if (!self.HasBuilding(const_mana_vortex, false))
+        return refuse(c, "the town has no Mana Vortex");
+    self.ManaVortexFull = c.args[0] != 0;
+    return Done;
+}
+
 int townRename(town& self, Call& c)
 {
     enum { Longest = 63 };

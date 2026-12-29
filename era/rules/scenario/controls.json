@@ -65,7 +65,7 @@
       "cannotSwap": "There are no additional skills to bring forward.",
       "exchange": "Exchange {current} with {replacement}?"
     },
-    "events": {"HiddenSkill": "hero_skill_pages.hidden"}
+    "events": {"Clicked": {"rule": "hero_skill_pages.hidden", "when": {"screen": "hero", "item": "experienceIcon", "right": false}}}
   },
   "quick_savings": {
     "description": "Save immediately with F5. Press S for a rotating weekday slot. With autosave enabled, ending your turn keeps a separate weekday history. Players and campaigns have separate slots.",

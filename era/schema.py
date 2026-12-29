@@ -462,8 +462,6 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
 chance = Range(0, 99)
 
 
-event("TownUpgrade", dict(creature=creatureId, upgrade=creatureId, tier=integer,
-                          upgradedDwelling=bool, town=integer), dict(target=creatureId))
 improvements=Array(mastery,24)
 workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
 # Equipped items and stacks share the leader's current upgrades. Healed
@@ -1213,8 +1211,8 @@ screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
 screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
-                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero markedSpell "
-                    "movementBar manaBar")
+                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
+                    "movementBar manaBar building date guilds")
 screenAction = Choice("none consume notice load edit trainer mode career panel order navigate "
                       "banner upgrade inspect surrender research prompt preference cast assign clear study")
 screenPanel = Choice("none difficulty peons achievements commander week")
@@ -1267,9 +1265,16 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   tentHigh      the most that "amount" First Aid Tents heal
 #   towerDamage   a hit of the towers that the hero defends
 #   moatDamage    the same for the moat
-heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage")
+#   vortexMana    the spell points a hero has after the Mana Vortex of the town "id"
+#                 worked by itself, which it does if this is more than before
+heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
+# Troops stand in a town that may train them. "target" starts as the game's
+# own answer, -1 for no training. "built" tells that the town has the
+# upgraded dwelling for creatures of this level, whatever they are.
+event("TrainingOffered", dict(town=Ref("Town"), creature=Ref("Creature"), built=bool),
+      dict(target=creatureId), preview=True)
 # A screen is being put together. `ui:button` adds a button to the hero,
 # town or battle screen, `ui:row` a line to the System Options window.
 event("ScreenOpened", dict(screen=screen, width=Range(0,4096), height=Range(0,4096),
@@ -1301,17 +1306,16 @@ event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), popu
 event("ScreenControls", dict(screen=screen, player=integer,
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),
-      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool,
-           backpackArrows=bool), query=True, preview=True)
+      dict(count=Range(0, 16), items=Array(screenControl, 16), backpackArrows=bool), query=True, preview=True)
 # The first message replaces the base text. Suffixes follow in listener order.
-hintKind = Choice("date route surrender status help guild upgrade markedSpell spell guildCount")
+hintKind = Choice("surrender status help guild upgrade spell")
 previewLine = Choice("none book hit rise heal loss sacrifice raise")
 spellPreview = record("SpellPreview", line=previewLine, pattern=Text(320), spell=Range(-1,80), unit=Text(96),
                       low=integer, high=integer, count=integer, start=integer, health=integer, total=integer, wound=integer)
 event("ScreenHint",dict(kind=hintKind, screen=screen, player=integer, module=Text(65),
       button=Text(24), original=Text(480), name=Text(48), cost=integer, available=integer,
       offer=upgradeOffer, wallet=wallet, before=Text(96), after=Text(96),
-      hour=Range(0,23), minute=Range(0,59), second=Range(0,60), battery=Range(-1,100), slot=Range(-1,29),
+      slot=Range(-1,29),
       preview=spellPreview),
       dict(message=Text(480), suffix=Text(128)),query=True, preview=True)
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
@@ -2256,13 +2260,6 @@ event("TownSelection",dict(faction=Range(0,8),allowed=Range(0,511),tiers=Array(R
            level=Range(0,5),fourth=Array(Range(-1,69),3),fifth=Array(Range(-1,69),2)))
 event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
       prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
-# One step of a click on the experience of a hero. "order" is the place of a skill on the screen,
-# 0 for a hidden one. "list" asks for a page of hidden skills, "swap" what the hidden skill "step"
-# could take the place of, where "slot" is the next place that was not offered yet.
-event("HiddenSkill",dict(click=Choice("list rotate swap"),step=Range(0,27),slot=Range(1,9),count=Range(0,10),
-      order=Array(Range(0,10),28),level=Array(Range(0,3),28),hero=Text(32),names=Array(Text(40),28)),
-      dict(text=Text(300),pictures=Array(Range(-1,86),8),more=bool,found=bool,other=Range(-1,27),
-           order=Array(Range(0,10),28)))
 
 
 # Option 231 can turn on stack experience just for this battle. These
@@ -2872,9 +2869,6 @@ event("GroupOrder",dict(command=Choice("wait defend"),begin=bool,opposing=bool,
       dict(order=Choice("cancel skip issue"),question=Text(260)))
 
 
-event("ManaVortex",dict(activate=bool,popup=bool,present=bool,human=bool,owned=bool,available=bool,
-      name=Text(40),mana=integer,maximum=integer,choosing=bool),dict(action=Choice("normal block confirm"),
-      mana=Range(0,32767),text=Text(232),recipient=Choice("visitor governor choose")))
 stockItem=record("PreviewItem",label=Text(64))
 # How a right click shows the object: the window "market" with "values" of seven
 # artifacts and their costs, the game's window of the university, the guards as
@@ -2973,9 +2967,6 @@ event("FestivalAction",dict(kind=Choice("arrow action sacrifice"),targets=Range(
       dict(index=Range(-1,20),prank=bool))
 
 
-event("ArtifactWork",dict(slot=Range(0,82),items=Array(Range(-1,170),83),
-      parts=Array(bool,171),product=Range(0,170),split=bool),
-      dict(selected=Array(bool,83),complete=bool,packFirst=bool))
 
 # Price includes the enemy's surcharges, terrain and caster's discounts.
 event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bool,
@@ -3016,10 +3007,6 @@ generationPicture = record("GenerationPicture", name=Text(16), kind=Range(0,231)
 event("GenerationTemplate", dict(source=templateSource, kind=Range(-1,231), variant=Range(-1,32767),
       index=stock, configured=bool, valid=bool, picture=generationPicture),
       dict(use=bool, picture=generationPicture), query=True)
-event("GenerationDwelling", dict(kind=Range(17,20), variant=Range(0,32767),
-      creatures=Array(creatureId,4), standard=Range(1,32768), limit=Range(1,32768),
-      frames=wrapping, frame=wrapping, imageFrame=wrapping),
-      dict(creatures=Array(creatureId,4), frame=Range(-1,32767), imageFrame=Range(0,65535)), query=True)
 # Zone prices are resolved together after all main towns have been placed.
 generationResident = record("GenerationResident", id=creatureId, town=Range(-1,8),
                             growth=stock, value=stock)

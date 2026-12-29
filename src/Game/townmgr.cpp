@@ -4168,6 +4168,10 @@ i32 townManager::Main(message& msg)
                                rightClick && u32(code) <= DWELLING_6_UPG_ID
                                    ? GetBuildingInfo(currTown, code, true, true) : ""))
                 break;
+            if (Era::buildingClicked(*currTown, code, rightClick)) {
+                ResetStrips();
+                break;
+            }
             if (!rightClick && Era::activateBuilding(*currTown, code))
                 break;
             switch (code) {
@@ -4384,10 +4388,6 @@ i32 townManager::Main(message& msg)
                 }
                 break;
             case EXTRA_0_ID:
-                if (Era::manaVortex(*currTown,rightClick)) {
-                    ResetStrips();
-                    break;
-                }
                 if (rightClick) {
                     showBuildingInfo(code, true);
                 } else {

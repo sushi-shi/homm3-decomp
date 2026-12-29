@@ -6,28 +6,6 @@ local W = require("../api/world")
 local controls = require("./enhancement_controls")
 local Preferences = require("./preferences")
 
-local function spellBar(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen == "battleMargin" and e.width >= 60 and e.height >= 600 then r.spellBar = true end
-end
-
-local function markedSpell(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "battleMargin" or e.role ~= "markedSpell" or not e.localSide or e.slot < 0 or e.slot >= 10 then return end
-    if e.device == "keyboard" and e.down and e.key == "digit" and e.digit == (e.slot + 1) % 10
-        and e.spell >= 0 and not e.tactics and (not e.cast or e.unlimited) then
-        r.action = "cast"
-    elseif e.device == "right" and e.down and e.spell >= 0 then
-        r.action = "inspect"
-    elseif e.device == "left" and not e.down then
-        r.action = if e.ctrl then "clear" else "assign"
-    end
-end
-
-local function spellHint(e: E.ScreenHint, r: E.ScreenHintResult)
-    if e.kind == "markedSpell" and e.screen == "battleMargin" and e.slot >= 0 and e.slot < 10 then
-        r.message = "{" .. tostring((e.slot + 1) % 10) .. "} " .. e.name
-    end
-end
-
 local function orderButtons(e: E.ScreenControls, r: E.ScreenControlsResult)
     if e.screen ~= "battle" then return end
     controls.imageButton(e, r, "wait_all", "b_allwait.def", T.group_orders.waitHint(), 735, 6, 12, 12)
@@ -78,6 +56,6 @@ local function portraits(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 return table.freeze({
-    spellBar = spellBar, markedSpell = markedSpell, spellHint = spellHint, orderButtons = orderButtons,
+    orderButtons = orderButtons,
     issueOrders = issueOrders, groupOrder = groupOrder, portraits = portraits,
 })

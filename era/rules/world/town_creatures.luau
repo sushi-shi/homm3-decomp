@@ -59,9 +59,9 @@ local function dragonFort(e: E.HillFort, r: E.HillFortResult)
     end
 end
 
-local function dragonExchange(e: E.TownUpgrade, r: E.TownUpgradeResult)
-    if r.target < 0 and e.creature == unit.diamondDragon and e.town == rampart
-        and e.upgradedDwelling and not G.enabled("enhanced_monsters") then
+local function dragonExchange(e: E.TrainingOffered, r: E.TrainingOfferedResult)
+    if r.target < 0 and e.creature and e.creature.id == unit.diamondDragon and e.town and e.town.faction == rampart
+        and not G.enabled("enhanced_monsters") then
         r.target = unit.faerieDragon
     end
 end

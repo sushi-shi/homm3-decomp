@@ -14,6 +14,8 @@
 #include "era_landmarks.h"
 #include "era_repairs.h"
 #include "era_dialog.h"
+#include "era_options.h"
+#include "era_rule_events.h"
 #include "era_input.h"
 #include "adventuremapwindow.h"
 
@@ -222,6 +224,25 @@ int heroDismiss(hero& self, Call& c)
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         gpAdvManager->RedrawAdvScreen(true, true);
     }
+    return Done;
+}
+
+int heroMaxMana(hero& self, Call& c) { return number(c, self.GetMaxMana()); }
+int heroTrains(hero& self, Call& c) { return number(c, Rules::trainingOffered(&self)); }
+
+int heroSkillOrder(hero& self, Call& c)
+{
+    const std::vector<int> skills = skillsInOrder(self);
+    for (unsigned i = 0; i < skills.size(); ++i)
+        append(c, skills[i]);
+    return Done;
+}
+
+int heroArrangeSkills(hero& self, Call& c)
+{
+    if (!arrangeSkills(self, c.list, c.listc))
+        return fault(c, "an order names every skill of skillOrder once");
+    refreshDialog();
     return Done;
 }
 

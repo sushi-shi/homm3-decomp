@@ -43,6 +43,7 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "spelldefs.h"
+#include "era_hooks.h"
 #include "era_rules.h"
 #include "bridge.h"
 #include "state.h"
@@ -240,83 +241,7 @@ CSprite* combatPortrait(const hero& h)
 
 int automaticVortexMana(const town& city,const hero& h)
 {
-    if (!handles(onManaVortex))
-        return h.GetMaxMana()*2;
-    ManaVortex e={false,false,true,gpGame->IsHuman(h.playerOwner),h.playerOwner==city.playerOwner,city.ManaVortexFull};
-    if (!e.owned || !e.available)
-        return h.mana;
-    e.maximum=h.GetMaxMana();
-    e.mana=h.mana;
-    ManaVortexResult r={0};
-    return emit(e,r) && r.action==2 && r.mana>h.mana ? r.mana : h.mana;
-}
-
-static hero* vortexHero(int id,int owner)
-{
-    hero* h=unsigned(id)<kNumHeroes ? gpGame->GetHero(THeroID(id)) : NULL;
-    return h && h->playerOwner==owner ? h : NULL;
-}
-
-bool manaVortex(town& city,bool right)
-{
-    if (city.townType!=eTownDungeon || !handles(onManaVortex) ||
-        !city.HasBuilding(const_mana_vortex,false))
-        return false;
-    if (right) {
-        ManaVortex about={true,true};
-        about.available=city.ManaVortexFull;
-        ManaVortexResult text={0};
-        if (!emit(about,text) || !text.text[0])
-            return false;
-        std::string info="{";
-        info+=GetBuildingName(eTownDungeon,const_mana_vortex);
-        info+="}\n\n";
-        info+=text.text;
-        NormalDialog(info.c_str(),NORMAL_DIALOG_POPUP);
-        return true;
-    }
-    const int player=giCurPlayer;
-    if (unsigned(player)>=kNumPlayers || !gpGame->IsLocalHuman(player) || city.playerOwner!=player)
-        return false;
-    const MemoryActor townView=MemoryActor::forTown(city.id,player);
-    hero* visitor=vortexHero(city.occupyingHero,player);
-    hero* governor=vortexHero(city.garrisonHero,player);
-    hero* h=visitor ? visitor : governor;
-    if (visitor && governor && city.ManaVortexFull) {
-        ManaVortex choice={true,false,true,true,true,true};
-        choice.choosing=true;
-        ManaVortexResult selected={0};
-        if (!emit(choice,selected)) return false;
-        const char* names[]={visitor->name,governor->name};
-        const int chosen=selected.recipient==2 ? askRadio(selected.text,names,2,0) : selected.recipient;
-        if (unsigned(chosen)>=2 || !townView.current() || giCurPlayer!=player ||
-            visitor!=vortexHero(city.occupyingHero,player) || governor!=vortexHero(city.garrisonHero,player))
-            return true;
-        h=chosen ? governor : visitor;
-    }
-    ManaVortex e={true,false,h!=NULL,true,true,city.ManaVortexFull};
-    ManaVortexResult r={0};
-    if (h) {
-        strncpy(e.name,h->name,sizeof(e.name)-1);
-        e.mana=h->mana;
-        e.maximum=h->GetMaxMana();
-    }
-    if (!emit(e,r) || !r.action)
-        return false;
-    const bool use=r.action==2 && h && city.ManaVortexFull && r.mana>h->mana;
-    const int id=h ? h->id : -1;
-    const int day=gpGame->get_current_turn();
-    NormalDialog(r.text,use ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,DIALOG_CENTER,DIALOG_CENTER,
-                 RES_BUILDING_TT_0+eTownDungeon,const_mana_vortex);
-    if (use && gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT && townView.current() &&
-        giCurPlayer==player && gpGame->get_current_turn()==day && city.ManaVortexFull &&
-        city.HasBuilding(const_mana_vortex,false) && (city.occupyingHero==id || city.garrisonHero==id) &&
-        h==vortexHero(id,player) && h->mana==e.mana && h->GetMaxMana()==e.maximum) {
-        h->mana=short(r.mana);
-        city.ManaVortexFull=false;
-        launch_sample("view.wav");
-    }
-    return true;
+    return heroNumber(HeroNumberVortexMana,&h,h.GetMaxMana()*2,h.GetMaxMana(),city.id);
 }
 
 static int team(int player)

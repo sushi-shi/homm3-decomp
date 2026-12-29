@@ -32,7 +32,7 @@
   },
   "universal_training": {
     "description": "An upgraded dwelling can train a visiting creature of the appropriate tier from another faction.",
-    "events": {"TownUpgrade": "scenario_basics.upgrade"}
+    "events": {"TrainingOffered": {"rule": "scenario_basics.upgrade", "when": {"built": true}}}
   },
   "terrain_costs": {
     "description": "Pathfinding reduces terrain penalties by one third per rank. Roads keep their fixed speeds.",

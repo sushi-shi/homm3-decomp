@@ -13,6 +13,8 @@ void changeSetting(World::Setting which, int value);
 void plainRules();
 // The .def file that a rule chose for the heroes of a class, or nothing.
 std::string generalSprite(int profession, bool female);
+// The value for the next game, for the menus. Outside of a scenario only.
+int menuSetting(World::Setting which);
 // All of them, reset, for the definitions of the features to fill in.
 int* settingValues();
 }

@@ -52,6 +52,7 @@
 #include "winmgr.h"
 #include "text.h"
 #include "era_hooks.h"
+#include "era_input.h"
 #include "era_rules.h"
 #include "bridge.h"
 #include "era_rule_host.h"
@@ -320,6 +321,19 @@ bool prepareMenu()
 }
 
 unsigned menuRevision() { return s_ruleMenu.session && !network() ? s_menuRevision : 0; }
+
+int menuSetting(World::Setting which)
+{
+    static int values[World::SettingCount];
+    static unsigned revision;
+    if (!menuRevision())
+        return setting(which);
+    if (revision != menuRevision()) {
+        revision = menuRevision();
+        s_ruleMenu.game->settings(s_ruleMenu.session, values);
+    }
+    return values[which];
+}
 
 bool dispatchMenu(Event event, const void* input, unsigned inputSize, void* output, unsigned outputSize)
 {
@@ -768,11 +782,9 @@ int veilMorale() { return -setting(World::SettingVeilMorale); }
 int maxHeroes() { return setting(World::SettingHeroes); }
 std::string guildProgress(int player, int guilds)
 {
-    ScreenHint e = {HintGuildCount};
-    e.player = player;
-    e.available = guilds;
-    ScreenHintResult r = {{0}};
-    return emit(e,r) ? r.message : "";
+    char text[200] = "";
+    describing(ScreenPlace(KingdomScreen, TargetGuilds, guilds), false, text, sizeof(text));
+    return text;
 }
 
 int maxSkills() { return setting(World::SettingSkills); }

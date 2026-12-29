@@ -28,14 +28,6 @@ local function alternatives(_e: E.EngineOptions, r: E.EngineOptionsResult)
     r.moveInstead[C.creature.supremeArchangel] = true
 end
 
-local function confirmation(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "dialog" then return end
-    -- Space already swaps town heroes or advances the placement queue.
-    local sprite = string.lower(e.sprite)
-    if sprite == "tsbtns.def" or sprite == "icm012.def" or sprite == "icm012q.def" then return end
-    r.confirmSpace = true
-end
-
 local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
     local game = W.game
     local rules = game.rules
@@ -66,34 +58,6 @@ local function auras(_: E.Configuring, _r: E.ConfiguringResult)
     rules:aura(unit.ghostBehemoth, "luck", promoted)
 end
 
-local function assembly(e: E.ArtifactWork, r: E.ArtifactWorkResult)
-    local worn = 19
-    r.packFirst = e.slot >= worn
-    if e.split then
-        r.complete = e.items[e.slot] == e.product
-        r.selected[e.slot] = r.complete
-        return
-    end
-    -- Prefer the clicked slot, then components from the same inventory.
-    local slots: {[number]: number} = {}
-    for i = 0, #e.items - 1 do
-        local id = e.items[i]
-        if id < 0 or not e.parts[id] then continue end
-        local best = slots[id]
-        if best == nil or i == e.slot
-            or (best ~= e.slot and (best >= worn) ~= r.packFirst and (i >= worn) == r.packFirst) then
-            slots[id] = i
-        end
-    end
-    for id = 0, #e.parts - 1 do
-        if not e.parts[id] then continue end
-        local slot = slots[id]
-        if slot == nil then return end
-        r.selected[slot] = true
-    end
-    r.complete = r.selected[e.slot]
-end
-
 local function tactics(e: E.TacticalSpell, r: E.TacticalSpellResult)
     local fireball, inferno, meteorShower = 21, 22, 23
     if not e.known or not e.valid or e.mana < e.price
@@ -115,15 +79,13 @@ local function keymaster(e: E.Looking, r: E.LookingResult)
         .. (if player:passage(thing.subtype) then T.gem_fixes.visitedTent() else T.gem_fixes.unvisitedTent())
 end
 
-local function guildCount(e: E.ScreenHint, r: E.ScreenHintResult)
-    if e.kind == "guildCount" then
-        local levels = 5
-        r.message = T.gem_fixes.guilds({count = math.clamp(e.available, 0, levels), maximum = levels})
-    end
+local function guildCount(e: E.Describing, r: E.DescribingResult)
+    local levels = 5
+    r.text = T.gem_fixes.guilds({count = math.clamp(e.slot, 0, levels), maximum = levels})
 end
 
 return table.freeze({
-    darkness = darkness, repairs = repairs, alternatives = alternatives, confirmation = confirmation,
-    auras = auras, assembly = assembly, tactics = tactics, combat = combat,
+    darkness = darkness, repairs = repairs, alternatives = alternatives,
+    auras = auras,  tactics = tactics, combat = combat,
     battles = battles, keymaster = keymaster, guildCount = guildCount,
 })

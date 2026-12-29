@@ -53,7 +53,6 @@
       "AvoidSpell": "responses.sidestep",
       "BattleDamage": "responses.reduce",
       "BattleEstimate": "responses.forecast",
-      "GenerationDwelling": "generation_roster.residents",
       "CampaignHero": "campaign_carryover.hero",
       "CampaignEquipment": "campaign_carryover.equipment",
       "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},

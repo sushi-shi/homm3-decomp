@@ -90,46 +90,54 @@ local function turnPage(e: E.HeroCommand, r: E.HeroCommandResult)
     r.action = "page"
 end
 
-local function picture(e: E.HiddenSkill, id: number): number
-    return 3 * (id + 1) + math.clamp(e.level[id], 1, 3) - 1
+local function picture(hero: W.Hero, id: number): number
+    return 3 * (id + 1) + math.clamp(hero:skill(id), 1, 3) - 1
 end
 
-local function hidden(e: E.HiddenSkill, r: E.HiddenSkillResult)
-    -- Aliases have already been suppressed. The count is the size of one visible page.
-    local text = T.hidden_skills
-    local ids = learned(e.level, e.order, 0)
-    if e.click == "list" then
-        if #ids <= e.count then
-            r.text = text.none({hero = e.hero})
+-- The experience icon of the hero screen lists the skills that do not fit
+-- on it, eight at a time. Shift moves the last skill to the front, Ctrl
+-- offers each hidden one for one in sight.
+local function hidden(e: E.Clicked, r: E.ClickedResult)
+    local ui, hero, text = W.ui, e.hero, T.hidden_skills
+    if not hero or hero.owner ~= e.player or ui.held >= 0 or (e.shift and e.ctrl) then return end
+    if not (e.shift or e.ctrl or e.alt) and hero.trains then return end
+    r.handled = true
+    local ids = table.clone(hero.skillOrder)
+    local shown = if W.game.rules.skills >= 10 then 10 else 8
+    if e.shift then
+        if #ids > 1 then
+            table.insert(ids, 1, table.remove(ids) :: number)
+            hero:arrangeSkills(ids)
+        end
+    elseif e.ctrl then
+        if #ids <= shown then
+            ui:message(text.cannotSwap())
             return
         end
-        local offset = e.count + e.step * 8
-        r.text = text.title({hero = e.hero})
-        for i = 0, math.min(8, #ids - offset) - 1 do
-            r.pictures[i] = picture(e, ids[offset + i + 1])
+        -- Do not offer back at once what an exchange has just hidden.
+        local slot = 1
+        for skill = 0, 27 do
+            local at = table.find(ids, skill)
+            if not at or at <= shown or slot > shown then continue end
+            local current = ids[slot]
+            if ui:ask(text.exchange({current = G.name("skill", current), replacement = G.name("skill", skill)}),
+                {C.picture.skill, picture(hero, skill), C.picture.skill, picture(hero, current)}) then
+                ids[slot], ids[at] = skill, current
+                hero:arrangeSkills(ids)
+                slot += 1
+            end
         end
-        r.more = offset + 8 < #ids
-    elseif e.click == "rotate" then
-        if #ids < 2 then return end
-        local ordered = 0
-        for _, id in ipairs(ids) do
-            if e.order[id] > 0 then ordered += 1 end
-        end
-        -- Move the last skill to the front, preserving the number of ordered slots.
-        for i = 1, #ids do
-            local id = if i == 1 then ids[#ids] else ids[i - 1]
-            r.order[id] = if i <= math.min(ordered, 10) then i else 0
-        end
+    elseif #ids <= shown then
+        ui:message(text.none({hero = hero.name}))
     else
-        r.text = text.cannotSwap()
-        if e.slot > e.count or e.slot > #ids then return end
-        local candidate = table.find(ids, e.step)
-        if not candidate or candidate <= e.count then return end
-        r.found = true
-        r.other = ids[e.slot]
-        r.pictures[0] = picture(e, e.step)
-        r.pictures[1] = picture(e, r.other)
-        r.text = text.exchange({current = e.names[r.other], replacement = e.names[e.step]})
+        for first = shown + 1, #ids, 8 do
+            local pictures: {number} = {}
+            for i = first, math.min(#ids, first + 7) do
+                table.insert(pictures, C.picture.skill)
+                table.insert(pictures, picture(hero, ids[i]))
+            end
+            ui:message(text.title({hero = hero.name}), pictures)
+        end
     end
 end
 

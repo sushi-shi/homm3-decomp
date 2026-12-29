@@ -177,7 +177,7 @@ static bool splitParts(hero& h,const TArtifactComboTraits& recipe,bool pack)
 
 bool workArtifact(hero& h,int slot,bool backpack,bool ask)
 {
-    if (!handles(onArtifactWork) || unsigned(slot)>=(backpack ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots)
+    if (!setting(World::SettingExchangeSets) || unsigned(slot)>=(backpack ? HERO_BACKPACK_CAPACITY : kNumArtifactSlots)
         || h.playerOwner!=giCurPlayer || unsigned(giCurPlayer)>=kNumPlayers ||
         !gpGame->IsLocalHuman(giCurPlayer) || gbRemoteOn)
         return false;
@@ -193,56 +193,59 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
     if (unsigned(recipe.m_artifactId)>=kNumArtifactTypes || !recipe.m_components.any())
         return false;
 
-    ArtifactWork e={0};
-    e.slot=slot+(backpack ? kNumArtifactSlots : 0);
-    e.product=recipe.m_artifactId;
-    e.split=split;
+    TArtifact items[kNumArtifactSlots+HERO_BACKPACK_CAPACITY];
+    bool selected[kNumArtifactSlots+HERO_BACKPACK_CAPACITY]={false};
+    const int clicked=slot+(backpack ? kNumArtifactSlots : 0);
     int i;
     for (i=0;i<kNumArtifactSlots;++i)
-        e.items[i]=h.get_artifact(TArtifactSlot(i)).type;
+        items[i]=h.get_artifact(TArtifactSlot(i)).type;
     for (i=0;i<HERO_BACKPACK_CAPACITY;++i)
-        e.items[kNumArtifactSlots+i]=h.get_backpack(i).type;
-    for (i=0;i<kNumArtifactTypes;++i)
-        e.parts[i]=recipe.m_components[i];
-    ArtifactWorkResult r={{0}};
-    if (!emit(e,r) || !r.complete || !r.selected[e.slot])
-        return false;
-
-    // Check a bijection to the real recipe before consuming anything.
-    std::bitset<kNumArtifactTypes> need;
-    if (split)
-        need.set(e.product);
-    else
-        need=recipe.m_components;
-    for (i=0;i<kNumArtifactSlots+HERO_BACKPACK_CAPACITY;++i) {
-        if (!r.selected[i]) continue;
-        int part=e.items[i];
-        if (unsigned(part)>=kNumArtifactTypes || !need[part])
+        items[kNumArtifactSlots+i]=h.get_backpack(i).type;
+    if (split) {
+        if (items[clicked]!=recipe.m_artifactId)
             return false;
-        need.reset(part);
+        selected[clicked]=true;
+    } else {
+        // Of several copies take the clicked one, then one from the same
+        // side, worn or packed, then the first.
+        for (int part=0;part<kNumArtifactTypes;++part) {
+            if (!recipe.m_components[part])
+                continue;
+            int best=-1;
+            for (i=0;i<kNumArtifactSlots+HERO_BACKPACK_CAPACITY;++i) {
+                if (items[i]!=part)
+                    continue;
+                if (best<0 || i==clicked ||
+                    (best!=clicked && (best>=kNumArtifactSlots)!=backpack && (i>=kNumArtifactSlots)==backpack))
+                    best=i;
+            }
+            if (best<0)
+                return false;
+            selected[best]=true;
+        }
+        if (!selected[clicked])
+            return false;
     }
-    if (need.any())
-        return false;
     hero updated=h;
     // Removing a backpack slot shifts every later slot. Work backwards
     // so duplicates retain their positions until their own turn.
     for (i=HERO_BACKPACK_CAPACITY-1;i>=0;--i)
-        if (r.selected[kNumArtifactSlots+i])
+        if (selected[kNumArtifactSlots+i])
             updated.remove_backpack_artifact(short(i));
     for (i=0;i<kNumArtifactSlots;++i)
-        if (r.selected[i])
+        if (selected[i])
             updated.remove_artifact(TArtifactSlot(i));
     bool ok;
     if (split) {
         hero empty=updated;
-        ok=splitParts(updated,recipe,r.packFirst!=0);
-        if (!ok && r.packFirst) {
+        ok=splitParts(updated,recipe,backpack);
+        if (!ok && backpack) {
             // Reserve room for pieces that cannot be worn at all.
             updated=empty;
             ok=splitParts(updated,recipe,false);
         }
     } else {
-        ok=place(updated,recipe.m_artifactId,r.packFirst!=0);
+        ok=place(updated,recipe.m_artifactId,backpack);
     }
     if (!ok)
         return false;

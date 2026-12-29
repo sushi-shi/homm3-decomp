@@ -11,6 +11,7 @@
 #include "era_magic.h"
 #include "era_actor.h"
 #include "era_buttons.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "era_marked_spells.h"
 #include "game.h"
@@ -26,6 +27,8 @@
 #include "era_frame.h"
 #include "state.h"
 
+#include <stdio.h>
+
 namespace Era {
 int spellSlotAt(int x, int y)
 {
@@ -36,38 +39,14 @@ int spellSlotAt(int x, int y)
     return row % SpellStep < 36 ? row / SpellStep : -1;
 }
 
-// The combat strip is drawn in the margin. A command goes only to the
-// listener that declared this strip, even if several modules provide one.
-static bool spellBar(int player,Listener& owner)
-{
-    ScreenControls e={0};
-    e.screen=BattleMarginScreen;
-    e.player=player;
-    e.width=SpellWidth;
-    e.height=SpellSlots*SpellStep;
-    for (bool more=firstListener(onScreenControls,owner);more;more=nextListener(owner)) {
-        ScreenControlsResult r={0};
-        if (!emitOne(owner,e,r))
-            continue;
-        if (r.count || (r.spellBar && !subscribed(onScreenCommand,owner.module))) {
-            rejectRequest(owner,"the spell bar needs a command handler and no window buttons");
-            continue;
-        }
-        if (r.spellBar)
-            return true;
-    }
-    return false;
-}
-
 int spellPanelSide(const combatManager& battle, int player)
 {
     if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[0] && !battle.IsHuman[1])
-        || (battle.IsLocalHuman[0] && battle.IsLocalHuman[1]))
+        || (battle.IsLocalHuman[0] && battle.IsLocalHuman[1]) || !setting(World::SettingSpellBar))
         return -1;
-    Listener owner;
     for (int side = 0; side < 2; ++side)
         if (battle.IsLocalHuman[side] && battle.iPlayer[side] == player && battle.Heroes[side]
-            && battle.can_cast_spells(ECombatSide(side), true) && spellBar(player,owner))
+            && battle.can_cast_spells(ECombatSide(side), true))
             return side;
     return -1;
 }
@@ -97,37 +76,24 @@ int spellChoices(const hero& who, SpellID (&spells)[kNumCombatSpells])
     return count;
 }
 
-static int markAction(const combatManager& battle, int side, int slot, const message* msg, Listener& who)
+// A key casts, a click with the right button explains, and one with the
+// left lets the player choose the spell of the slot, or clears it with Ctrl.
+enum MarkAction { MarkNone, MarkCast, MarkInspect, MarkAssign, MarkClear };
+
+static MarkAction markAction(const combatManager& battle, int side, int slot, const message* msg)
 {
     if (unsigned(side)>=2 || side!=battle.currControl || !battle.IsLocalHuman[side] ||
-        !battle.Heroes[side] || unsigned(slot)>=SpellSlots || unsigned(battle.iPlayer[side])>=kNumPlayers)
-        return RequestNone;
-    Listener controls;
-    if (!spellBar(battle.iPlayer[side],controls))
-        return RequestNone;
-    ScreenCommand e={0};
-    e.screen=BattleMarginScreen;
-    e.role=TargetMarkedSpell;
-    e.player=battle.iPlayer[side];
-    e.hero=battle.Heroes[side]->id;
-    e.slot=slot;
-    e.spell=markedSpell(e.player,slot);
-    e.localSide=true;
-    e.tactics=battle.InPlacementPhase;
-    e.cast=battle.bSpellsCast[side]!=0;
-    e.unlimited=battle.DebugNoSpellLimit;
-    if (!msg) {
-        e.device=InputKeyboard;
-        screenKey(e,'0'+(slot+1)%SpellSlots);
-        e.down=true;
-    } else {
-        e.device=msg->id==MESSAGE_RIGHT_BUTTON_DOWN ? InputRight : InputLeft;
-        e.down=msg->id!=MESSAGE_LEFT_BUTTON_UP;
-        e.digit=-1;
-        screenModifiers(e,msg->qualifier);
-    }
-    ScreenCommandResult r={0};
-    return screenCommand(e,r,who,&controls) ? r.action : RequestNone;
+        !battle.Heroes[side] || unsigned(slot)>=SpellSlots || unsigned(battle.iPlayer[side])>=kNumPlayers ||
+        !setting(World::SettingSpellBar))
+        return MarkNone;
+    const bool filled=markedSpell(battle.iPlayer[side],slot)!=eSpellNone;
+    if (!msg)
+        return filled && !battle.InPlacementPhase && (!battle.bSpellsCast[side] || battle.DebugNoSpellLimit) ? MarkCast : MarkNone;
+    if (msg->id==MESSAGE_RIGHT_BUTTON_DOWN)
+        return filled ? MarkInspect : MarkNone;
+    if (msg->id!=MESSAGE_LEFT_BUTTON_UP)
+        return MarkNone;
+    return msg->qualifier & MESSAGE_MODIFIER_CONTROL_KEYS ? MarkClear : MarkAssign;
 }
 
 SpellID spellOnKey(const combatManager& battle, int side, int key)
@@ -135,11 +101,7 @@ SpellID spellOnKey(const combatManager& battle, int side, int key)
     if (key < KEYCODE_1 || key >= KEYCODE_1 + SpellSlots)
         return eSpellNone;
     const int slot=key-KEYCODE_1;
-    Listener who;
-    if (markAction(battle,side,slot,NULL,who)!=RequestCast || battle.InPlacementPhase ||
-        (battle.bSpellsCast[side] && !battle.DebugNoSpellLimit))
-        return eSpellNone;
-    return markedSpell(battle.iPlayer[side],slot);
+    return markAction(battle,side,slot,NULL)==MarkCast ? markedSpell(battle.iPlayer[side],slot) : eSpellNone;
 }
 
 // Use the same signed balance, terrain and opposing army as the spellbook
@@ -180,13 +142,9 @@ void markedSpellHint(combatManager& battle, int side, int slot)
 {
     SpellID spell = markedSpell(battle.iPlayer[side], slot);
     const char* name = spell == eSpellNone ? (*GameText)[GENERAL_TEXT_EMPTY] : akSpellTraits[spell].m_name;
-    ScreenHint hint={HintMarkedSpell};
-    hint.screen=BattleMarginScreen;
-    hint.player=battle.iPlayer[side];
-    hint.slot=slot;
-    strncpy(hint.name,name,sizeof(hint.name)-1);
-    strcpy(hint.original,hint.name);
-    const std::string text=screenHint(hint);
+    char key[8];
+    sprintf(key, "{%d} ", (slot + 1) % SpellSlots);
+    const std::string text = std::string(key) + name;
     // The slot hint takes priority even during the combat log's hold time.
     battle.mainWindow->combat_message(text.c_str(), false, true);
 }
@@ -271,19 +229,18 @@ public:
 
 bool markedSpellClick(combatManager& battle, int side, int slot, const message& msg)
 {
-    Listener who;
-    const int action=markAction(battle,side,slot,&msg,who);
-    if (action!=RequestInspect && action!=RequestAssign && action!=RequestClear)
+    const MarkAction action=markAction(battle,side,slot,&msg);
+    if (action==MarkNone)
         return false;
     const int player=battle.iPlayer[side];
-    if (action==RequestInspect) {
+    if (action==MarkInspect) {
         SpellID spell = markedSpell(player, slot);
         if (spell != eSpellNone)
             description(battle, side, spell, msg.mouseX, msg.mouseY);
         return false;
     }
     SpellID choice = eSpellNone;
-    if (action==RequestAssign) {
+    if (action==MarkAssign) {
         SpellID spells[kNumCombatSpells];
         int count = spellChoices(*battle.Heroes[side], spells);
         if (!count)
@@ -293,7 +250,7 @@ bool markedSpellClick(combatManager& battle, int side, int slot, const message& 
         const SpellID old=markedSpell(player,slot);
         SpellChooser chooser(battle, side, msg.mouseX, msg.mouseY, spells, count);
         choice = chooser.choose();
-        if (choice==eSpellNone || !actor.current() || !activeListener(who) || gpCombatManager!=&battle ||
+        if (choice==eSpellNone || !actor.current() || gpCombatManager!=&battle ||
             battle.currControl!=side || battle.iPlayer[side]!=player || battle.Heroes[side]!=caster ||
             !battle.IsLocalHuman[side] || markedSpell(player,slot)!=old || !spellVisible(*caster,choice,false))
             return false;

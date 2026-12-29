@@ -83,10 +83,9 @@ local function storage(e: E.CityCapacity, r: E.CityCapacityResult)
     r.limit = G.measure("limit", weekly, {high = 32767})
 end
 
-local function upgrade(e: E.TownUpgrade, r: E.TownUpgradeResult)
-    if r.target < 0 and e.upgradedDwelling and e.upgrade >= 0 then
-        r.target = e.upgrade
-    end
+local function upgrade(e: E.TrainingOffered, r: E.TrainingOfferedResult)
+    local next = e.creature and e.creature.upgrade
+    if r.target < 0 and e.built and next then r.target = next.id end
 end
 
 local function roads(e: E.TerrainCost, r: E.TerrainCostResult)

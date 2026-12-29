@@ -90,7 +90,7 @@
       "TownRoster": "town_creatures.dragonRoster",
       "Creature": "town_creatures.dragonTraits",
       "HillFort": "town_creatures.dragonFort",
-      "TownUpgrade": "town_creatures.dragonExchange"
+      "TrainingOffered": {"rule": "town_creatures.dragonExchange", "when": {"built": true}}
     },
     "attributes": ["growth", "cost"],
     "definitions": {

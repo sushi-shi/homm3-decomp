@@ -174,16 +174,14 @@ void capTown(town& site)
 
 int townUpgrade(const town* site, int unit, int ordinary)
 {
-    if (!site || !handles(onTownUpgrade) || !unitAvailable(unit))
+    if (!site || !handles(onTrainingOffered) || !unitAvailable(unit))
         return ordinary;
     // 174 wog:23-30 uses the creature's level (MA:L), even in another town.
     const int tier = akCreatureTypeTraits[unit].level;
     const bool built = tier >= 0 && tier < kNumCreatureTypesPerTown &&
                        site->HasBuilding(DWELLING_0_UPG_ID + tier, true);
-    const int next = built && ordinary < 0 ?
-        upgradedMonster(unit, UpgradedCreatureType(TCreatureType(unit)), false) : eCreatureNone;
-    TownUpgrade e = { unit, next, tier, built, site->townType };
-    TownUpgradeResult r = { ordinary };
+    TrainingOffered e = { site->id, unit, built };
+    TrainingOfferedResult r = { ordinary };
     return emit(e, r) && unitAvailable(r.target) ? r.target : ordinary;
 }
 

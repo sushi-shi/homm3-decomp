@@ -26,6 +26,7 @@
 
 #include <limits.h>
 #include <memory>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <string>
@@ -252,6 +253,24 @@ int uiChat(Call& c)
     chatMan.QuietMsg(c.text);
     return Done;
 }
+
+int uiClock(Call& c)
+{
+    SYSTEMTIME time;
+    GetLocalTime(&time);
+    sprintf(c.reply, "%02d:%02d:%02d", time.wHour, time.wMinute, time.wSecond);
+    return Done;
+}
+
+int uiBattery(Call& c)
+{
+    enum { NoBattery = 128 };
+    SYSTEM_POWER_STATUS power;
+    const bool known = GetSystemPowerStatus(&power) && power.BatteryLifePercent <= 100 && !(power.BatteryFlag & NoBattery);
+    return number(c, known ? power.BatteryLifePercent : -1);
+}
+
+int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
 int uiRefresh(Call& c)
 {
