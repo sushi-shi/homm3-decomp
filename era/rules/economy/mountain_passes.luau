@@ -126,15 +126,15 @@ local rosters = {
 
 -- Wings on both ends and five centre stacks between them.
 local function man(gate: W.Object, army: W.Army)
-    local ground = W.game:square(gate.x, gate.y, gate.z)
+    local ground = gate.square
     local choices = if ground then rosters[ground.terrain + 1] else nil
     if not choices then return end
     local pick = choices[G.roll(1, #choices)]
     for slot = 1, 7 do
         if slot > 1 and slot < 7 then
-            army:put(slot, pick.core, pick.line)
+            army:set(slot, pick.core, pick.line)
         elseif pick.flank > 0 then
-            army:put(slot, pick.wing, pick.flank)
+            army:set(slot, pick.wing, pick.flank)
         end
     end
 end
@@ -170,7 +170,7 @@ local rocks = {84,75,21,75,66,75,84,79}
 local posts = {10,13,30,44,47,61,64,78,81,95,112,115,129,132,146,149,166,180,183}
 local function field(e: E.FieldLaid, r: E.FieldLaidResult)
     local gate = defended(e.battle)
-    local ground = if gate then W.game:square(gate.x, gate.y, gate.z) else nil
+    local ground = if gate then gate.square else nil
     local obstacle = if ground then rocks[ground.terrain + 1] else nil
     if not obstacle then return end
     r.own, r.tactics = true, false
@@ -209,7 +209,7 @@ end
 local function defend(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     local gate = defended(battle)
-    local ground = if gate then W.game:square(gate.x, gate.y, gate.z) else nil
+    local ground = if gate then gate.square else nil
     local caster = leader(battle)
     if not ground or not caster or ground.terrain > 7 then return end
     if battle.round == 1 then

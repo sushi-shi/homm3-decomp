@@ -13,7 +13,7 @@ local rampart, conflux = 1, 8
 -- A Castle adds fewer of the strongest than the usual two.
 local function birds(_: E.Configuring, _r: E.ConfiguringResult)
     if Policy.birds() and not G.enabled("enhanced_monsters") then
-        game:slowCastle(conflux, 7, G.measure("growth", 0, {high = 50}))
+        game.rules:slowCastle(conflux, 7, G.measure("growth", 0, {high = 50}))
     end
 end
 
@@ -21,8 +21,8 @@ end
 -- upgrades run in a circle.
 local function dragons(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.rampartDragons() then return end
-    game:setLine(rampart, 7, unit.faerieDragon, unit.diamondDragon)
-    game:slowCastle(rampart, 7, G.measure("growth", 0, {high = 50}))
+    game.rules:setLine(rampart, 7, unit.faerieDragon, unit.diamondDragon)
+    game.rules:slowCastle(rampart, 7, G.measure("growth", 0, {high = 50}))
     local diamond = game:creature(unit.diamondDragon)
     if diamond and not G.enabled("enhanced_monsters") then diamond:retrain(unit.faerieDragon, false) end
 end

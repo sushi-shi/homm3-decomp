@@ -102,7 +102,7 @@ local function pay(hero: W.Hero, owner: W.Player, merchant: W.Object, deal: Trad
     if deal.reward == "materials" then
         owner:give(id, amount)
     elseif deal.reward == "vision" then
-        local square = W.game:square(merchant.x, merchant.y, merchant.z)
+        local square = merchant.square
         if square then owner:reveal(square, amount) end
     elseif deal.reward == "mana" then
         hero.mana += amount

@@ -64,31 +64,6 @@ int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
 int gameSize(Call& c) { return number(c, MAP_WIDTH); }
 int gameLayers(Call& c) { return number(c, gpGame->GetNumMapLevels()); }
-// The town at the place that a condition of the map names.
-static int townAt(int x, int y, int z)
-{
-    for (unsigned i = 0; i < gpGame->townPool.size(); ++i) {
-        const town& site = gpGame->townPool[i];
-        if (x == site.mapX && y == site.mapY && z == site.mapZ)
-            return i;
-    }
-    return -1;
-}
-
-int gameGoalTown(Call& c)
-{
-    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
-    const bool names = win.Type == eVCCaptureTown || win.Type == eVCUpgradeTown || win.Type == eVCBuildHolyGrailStruct ||
-        win.Type == eVCTransportArtifact;
-    return number(c, names ? townAt(win.TownX, win.TownY, win.TownZ) : -1);
-}
-
-int gameVitalTown(Call& c)
-{
-    const LossConditionStruct& lose = gpGame->sMapHeader.m_lossCondition;
-    return number(c, lose.Type == eLCLoseTown ? townAt(lose.TownX, lose.TownY, lose.TownZ) : -1);
-}
-
 int gameSave(Call& c)
 {
     if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
@@ -282,15 +257,6 @@ int gameFactionName(Call& c)
     return words(c, gTownTypeNames[c.args[0] + 1]);
 }
 
-int gameRecruit(Call& c)
-{
-    const int faction = c.args[0], tier = c.args[1] - 1;
-    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown)
-        return fault(c, "a town has a faction of 0 to 8 and dwellings of level 1 to 7");
-    const int unit = gDwellingType[faction][tier + (c.args[2] ? kNumCreatureTypesPerTown : 0)];
-    return handle(c, findCreature(unit) ? unit : -1);
-}
-
 int gameSetBiography(Call& c)
 {
     if (unsigned(c.args[0]) >= kNumHeroes || !c.text)
@@ -298,29 +264,6 @@ int gameSetBiography(Call& c)
     if (!beingConfigured())
         return refuse(c, "the heroes are ready");
     changeBiography(c.args[0], c.text);
-    return Done;
-}
-
-int gameSetLine(Call& c)
-{
-    const int faction = c.args[0], tier = c.args[1] - 1;
-    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown ||
-        !findCreature(c.args[2]) || !findCreature(c.args[3]))
-        return fault(c, "a line needs a faction 0 to 8, a tier 1 to 7 and two creatures of this game");
-    if (!beingConfigured())
-        return refuse(c, "the towns are ready");
-    changeLine(faction, tier, c.args[2], c.args[3]);
-    return Done;
-}
-
-int gameSlowCastle(Call& c)
-{
-    const int faction = c.args[0], tier = c.args[1] - 1;
-    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown || c.args[2] < 0)
-        return fault(c, "expected a faction 0 to 8, a tier 1 to 7 and a number of creatures");
-    if (!beingConfigured())
-        return refuse(c, "the towns are ready");
-    slowCastle(faction, tier, c.args[2]);
     return Done;
 }
 
@@ -561,7 +504,7 @@ int playerAllHeroes(playerData& self, Call& c)
     return Done;
 }
 
-int playerRecruits(playerData& self, Call& c)
+int playerTavern(playerData& self, Call& c)
 {
     for (int i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i)
         if (findHero(self.recruits[i]))
@@ -614,8 +557,8 @@ int playerSees(playerData& self, Call& c)
 int playerShroud(playerData& self, Call& c)
 {
     const type_point at = squarePoint(c.args[0]);
-    if (c.args[0] < 0 || c.args[1] < 0)
-        return fault(c, "a shroud needs a square and a radius");
+    if (!findSquare(c.args[0]) || c.args[1] < 0)
+        return fault(c, "a shroud needs a square of this map and a radius");
     gpGame->ResetVisibility(at.x, at.y, at.z, colorOf(self), min(c.args[1], int(MAP_WIDTH)));
     gpGame->ResetAllPlayerVisibility();
     return Done;

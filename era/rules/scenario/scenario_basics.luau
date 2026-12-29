@@ -59,7 +59,7 @@ local function settlements(_: E.MapPrepared, _r: E.MapPreparedResult)
     local game = W.game
     local walls = {C.building.castle, C.building.citadel, C.building.fort}
     for _, town in ipairs(game.towns) do
-        if town == game.goalTown or town == game.vitalTown or not town:built(C.building.fort) then continue end
+        if town.named or not town:built(C.building.fort) then continue end
         local lost = false
         for _, wall in ipairs(walls) do
             lost = lost or (town:built(wall) and not town:allowed(wall))

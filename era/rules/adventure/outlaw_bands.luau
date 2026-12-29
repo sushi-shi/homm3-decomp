@@ -279,7 +279,7 @@ local function recruit()
     equip(hero, math.min(64, (day - 1) // 28 + 1))
     for slot = 1, 7 do
         local band = bands[slot]
-        if band then hero.army:put(slot, band.creature, band.count) else hero.army:put(slot, -1, 0) end
+        if band then hero.army:set(slot, band.creature, band.count) else hero.army:set(slot, -1, 0) end
     end
     hero:rest()
     hero:patrol(10)
@@ -361,7 +361,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     local notice = poster:get(player)
     if notice > 0 then
         local hero = W.game:hero(notice - 1)
-        local square = if hero then W.game:square(hero.x, hero.y, hero.z) else nil
+        local square = if hero then hero.square else nil
         if hero and square and color and hero.owner == color then
             if player.human then showWanted(hero) end
             player:reveal(square, 3)
@@ -390,7 +390,7 @@ local function claim(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero, victor = e.hero, e.opponent
     local reward, winner = price:get(hero), if victor then victor.owner else nil
     if reward == 0 or hero.owner or not victor or not winner then return end
-    local square = W.game:square(hero.x, hero.y, hero.z)
+    local square = hero.square
     price:set(hero, 0)
     local captive = not e.escaped and square ~= nil and square.clear and hero.available
         and #winner.heroes < W.game.maxHeroes
@@ -409,7 +409,7 @@ local function claim(e: E.HeroFought, _: E.HeroFoughtResult)
         end
     end
     if hire and square then
-        if #hero.army.troops == 0 then hero.army:put(1, C.creature.rogue, 1) end
+        if #hero.army.troops == 0 then hero.army:set(1, C.creature.rogue, 1) end
         if hero:enlist(winner, square) then
             hero:patrol(-1)
             hero.movement = 0

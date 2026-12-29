@@ -45,7 +45,7 @@ local function muster(hero: W.Hero, weeks: number): {Band}?
     local faction = hero.profession // 2
     local plain: {W.Creature}, elite: {W.Creature} = {}, {}
     for level = 1, 7 do
-        local first, second = W.game:recruit(faction, level, false), W.game:recruit(faction, level, true)
+        local first, second = W.game.rules:bred(faction, level - 1), W.game.rules:bred(faction, level + 6)
         if not first or not second then return nil end
         plain[level], elite[level] = first, second
     end
@@ -122,7 +122,7 @@ local function invade(e: E.TurnStarted, _: E.TurnStartedResult)
         color = color or banner()
         if not color or not hero:enlist(color, square) then continue end
         table.remove(pool, pick)
-        for slot, band in ipairs(bands) do hero.army:put(slot, band.creature, band.count) end
+        for slot, band in ipairs(bands) do hero.army:set(slot, band.creature, band.count) end
         equip(hero, game.day)
         hero:rest()
     end

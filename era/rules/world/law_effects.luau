@@ -233,7 +233,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     if not player then return end
     if game.day == 1 and Laws.holds("heroExperience") then
         for _, hero in ipairs(player.allHeroes) do teach(hero) end
-        for _, hero in ipairs(player.recruits) do teach(hero) end
+        for _, hero in ipairs(player.tavern) do teach(hero) end
     end
     if Laws.holds("sundayDiscount") then game:setSale(if sale(player) then 2 else 1) end
     if game.day == 1 or not Laws.holds("makePlains") then return end
@@ -323,8 +323,8 @@ local function pickUp(e: E.Visited, _: E.VisitedResult)
     pair:set(object, 0)
     standard:set(object, 0)
     if owned(hero, id) >= 2 then return end
-    local artifact, square = game:artifact(id), game:square(object.x, object.y, object.z)
-    if hero:carry(id) then
+    local artifact, square = game:artifact(id), object.square
+    if hero:stow(id) then
         if e.human and artifact then W.ui:message(L.pair({item = artifact.name}), {8, id}) end
     elseif square then
         -- The first one took the last place in the pack.

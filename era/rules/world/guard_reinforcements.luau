@@ -169,14 +169,14 @@ local function muster(town: W.Town, week: number, veteran: boolean)
         local unit = if count > 0 then game:creature(id) else nil
         local tier = if unit then unit.tier else math.min(week + 1, slot)
         if count > 0 and not Guard.commander(id) then count = weekly(count, veteran) end
-        local basic = if tier >= 1 and tier <= 7 then game:recruit(town.faction, tier, false) else nil
+        local basic = if tier >= 1 and tier <= 7 then game.rules:bred(town.faction, tier - 1) else nil
         if basic then
             if count == 0 and not added and basic.growth > 0 then
                 id = basic.id
                 count = math.max(1, basic.growth * (if veteran then 4 else 3) // 2)
                 added = true
             end
-            local better = game:recruit(town.faction, tier, true)
+            local better = game.rules:bred(town.faction, tier + 6)
             if count > 0 and id == basic.id and better and G.roll(1, 10) == 1 then id = better.id end
         end
         if count > 0 then army:set(slot, id, count) end

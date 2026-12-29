@@ -171,6 +171,8 @@ bool validName(const char* name, unsigned longest)
     return name[strspn(name, " \t\r\n")] && strlen(name) <= longest && !strchr(name, '%');
 }
 
+static int guest(Call& c) { return refuse(c, "the hero leads this battle only"); }
+
 #include "world_dispatch.inc"
 
 int __cdecl gate(Call* call)

@@ -149,7 +149,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     end
     remaining:set(hero, interval(hero.specialtySubject, id))
     local target = if #targets == 1 then targets[1] else targets[G.roll(1, #targets)]
-    battle:castFree(side, id, target.hex)
+    battle:castAsHero(side, id, target.hex)
 end
 
 -- What was gained goes first. What was lost comes back.

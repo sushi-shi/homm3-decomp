@@ -64,6 +64,16 @@ int townGoal(town& self, Call& c)
     }
 }
 
+int townNamed(town& self, Call& c)
+{
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
+    const bool wins = win.Type == eVCCaptureTown || win.Type == eVCUpgradeTown || win.Type == eVCBuildHolyGrailStruct ||
+        win.Type == eVCTransportArtifact;
+    return number(c, (wins && self.id == gpGame->GetTownId(win.TownX, win.TownY, win.TownZ)) ||
+                     (loss.Type == eLCLoseTown && self.id == gpGame->GetTownId(loss.TownX, loss.TownY, loss.TownZ)));
+}
+
 int townDecisive(town& self, Call& c)
 {
     const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
@@ -95,7 +105,7 @@ int townTransfer(town& self, Call& c)
 
 int townThreatened(town& self, Call& c) { return number(c, self.threatening_heroes != 0); }
 
-int townRecruit(town& self, Call& c)
+int townHireHero(town& self, Call& c)
 {
     hero* who = findHero(c.args[0]);
     if (!who || c.args[1] < 0)

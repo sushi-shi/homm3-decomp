@@ -77,7 +77,7 @@ local function dusk(e: E.TurnEnded, _: E.TurnEndedResult)
     local player = assert(e.player)
     if player.human then return end
     for _, hero in ipairs(player.allHeroes) do
-        if not W.game:square(hero.x, hero.y, hero.z) or hero.cursedGround or called:get(hero) == week() then continue end
+        if not hero.square or hero.cursedGround or called:get(hero) == week() then continue end
         local best: Allies? = nil
         local rank = -1
         for _, school in ipairs(schools) do

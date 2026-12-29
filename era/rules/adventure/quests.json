@@ -281,9 +281,9 @@
       "Weighing": "shrine_prayer.weigh",
       "Visiting": "shrine_prayer.visit",
       "Clicked": {"rule": "shrine_prayer.recall", "when": {"screen": "hero", "item": "specialtyLabel", "right": false, "shift": false, "ctrl": false, "alt": false}},
-      "ArmiesMeet": {"rule": "shrine_prayer.announce", "priority": 448},
+      "HeroFights": {"rule": "shrine_prayer.announce", "priority": 448, "when": {"side": 0}},
       "BattleSetup": {"rule": "shrine_prayer.bless", "priority": -1000},
-      "ArmiesPart": "shrine_prayer.part"
+      "HeroFought": {"rule": "shrine_prayer.part", "priority": 20000}
     },
     "attributes": ["cost", "duration"],
     "description": "Offer the rest of the hero's movement to receive a blessing for the next battle.",
@@ -310,9 +310,8 @@
       "Looking": "bottled_brews.look",
       "Weighing": "bottled_brews.weigh",
       "Visiting": "bottled_brews.visit",
-      "ArmiesMeet": {"rule": "bottled_brews.drink", "priority": 446},
-      "ArmiesPart": "bottled_brews.part",
-      "HeroFought": {"rule": "bottled_brews.mixture", "priority": 470},
+      "HeroFights": {"rule": "bottled_brews.drink", "priority": 446},
+      "HeroFought": [{"rule": "bottled_brews.part", "priority": 20000}, {"rule": "bottled_brews.mixture", "priority": 470}],
       "DayStarted": {"rule": "bottled_brews.dawn", "priority": 9000}
     },
     "attributes": ["chance"],

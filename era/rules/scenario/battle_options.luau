@@ -187,7 +187,7 @@ local winter = Combat.damage(snow)
 local wards = {C.spell.protectAir, C.spell.protectFire, C.spell.protectWater, C.spell.protectEarth}
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
     local spell, earthquake, summons = W.game:spell(e.spell), 14, 66
-    if not spell or not spell.harmful or not spell.enchants or r.value <= 0
+    if not spell or not spell.hostile or not spell.enchants or r.value <= 0
         or e.spell <= earthquake or e.spell >= summons then return end
     local rank = -1
     for i, ward in ipairs(wards) do

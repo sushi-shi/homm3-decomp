@@ -27,7 +27,7 @@ local function covet(e: E.TownNumber, r: E.TownNumberResult)
     local player = if hero then hero.owner else nil
     if not town or not player or not rival(player, town) then return end
     local owner, gate = town.owner, town.square
-    if owner and not owner.human or not gate or not gate:seen(player) then return end
+    if owner and not owner.human or not gate or not player:sees(gate) then return end
     r.value += if owner then 5000000 else 500000
 end
 

@@ -24,14 +24,10 @@ int objectSubtype(NewmapCell& self, Call& c) { return number(c, self.objectIndex
 int objectX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
 int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
 int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
-int objectSquare(NewmapCell&, Call& c) { return number(c, c.id); }
+int objectId(NewmapCell&, Call& c) { return number(c, c.id); }
+int objectSquare(NewmapCell&, Call& c) { return handle(c, c.id); }
 
-int objectSeenBy(NewmapCell& self, Call& c)
-{
-    return number(c, findPlayer(c.args[0]) && self.PlayerKnowsCell(c.args[0]));
-}
-
-int objectMarkSeen(NewmapCell& self, Call& c)
+int objectMarkKnown(NewmapCell& self, Call& c)
 {
     if (!findPlayer(c.args[0]))
         return fault(c, "nobody to remember the place");

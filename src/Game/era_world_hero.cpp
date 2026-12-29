@@ -575,7 +575,7 @@ int heroSetMachines(hero& self, Call& c)
     return setMachines(&self, slot, c.args[1]) ? Done : refuse(c, "the hero has no place for them");
 }
 
-int heroStored(hero& self, Call& c)
+int heroRawPrimary(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumPrimarySkills)
         return fault(c, "unknown primary skill");
@@ -629,13 +629,6 @@ int heroEquip(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), c.args[1] != 0, false) ? Done : refuse(c, "the pack is full");
 }
 
-int heroCarry(hero& self, Call& c)
-{
-    if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
-        return fault(c, "unknown artifact");
-    return self.add_to_backpack(type_artifact(TArtifact(c.args[0])), -1) ? Done : refuse(c, "the pack is full or cannot hold it");
-}
-
 int heroForgetVisits(hero& self, Call& c)
 {
     self.TrainingGroundFlags = self.DefenseTowerFlags = self.GardenOfRevelationFlags = 0;
@@ -679,6 +672,7 @@ int heroAfflict(hero& self, Call& c)
 int heroX(hero& self, Call& c) { return number(c, self.mapX); }
 int heroY(hero& self, Call& c) { return number(c, self.mapY); }
 int heroZ(hero& self, Call& c) { return number(c, self.mapZ); }
+int heroSquare(hero& self, Call& c) { return handle(c, squareOf(self.mapX, self.mapY, self.mapZ)); }
 
 int heroTeleport(hero& self, Call& c)
 {

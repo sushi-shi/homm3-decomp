@@ -11,9 +11,11 @@
       "Learned": "commander_training.learned",
       "Visiting": ["commander_training.arrive", "commander_visits.stone"],
       "Visited": "commander_training.dress",
-      "BuildingUsed": {"rule": "commander_training.tavern", "when": {"building": 5}},
       "ScreenOpened": {"rule": "commander_sheet.button", "when": {"screen": "hero"}},
-      "Clicked": {"rule": "commander_sheet.click", "when": {"screen": "hero", "item": "button"}},
+      "Clicked": [
+        {"rule": "commander_sheet.click", "when": {"screen": "hero", "item": "button"}},
+        {"rule": "commander_training.tavern", "when": {"screen": "town", "item": "building", "slot": 5, "right": false, "shift": true}}
+      ],
       "CommanderRules": "commander_combat.rules",
       "CommanderStats": "commander_numbers.stats",
       "CommanderAction": "commander_combat.action",

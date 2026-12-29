@@ -49,7 +49,7 @@ local function recall(e: E.Clicked, _: E.ClickedResult)
 end
 
 -- One message for both sides.
-local function announce(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
+local function announce(e: E.HeroFights, _: E.HeroFightsResult)
     if not e.human then return end
     local lines: {string} = {}
     local pictures: {number} = {}
@@ -61,7 +61,7 @@ local function announce(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
         table.insert(pictures, spell)
     end
     add(e.hero)
-    add(e.rival)
+    add(e.opponent)
     if #lines == 0 then return end
     local text = table.concat(lines, "\n")
     for color = 0, 7 do
@@ -91,9 +91,8 @@ local function bless(e: E.BattleSetup, _: E.BattleSetupResult)
     end
 end
 
-local function part(e: E.ArmiesPart, _: E.ArmiesPartResult)
-    if e.hero then prayer:set(e.hero, 0) end
-    if e.rival then prayer:set(e.rival, 0) end
+local function part(e: E.HeroFought, _: E.HeroFoughtResult)
+    prayer:set(e.hero, 0)
 end
 
 local site = Site.define("forgotten_shrine", {{

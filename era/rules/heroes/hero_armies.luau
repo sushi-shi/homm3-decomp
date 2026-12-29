@@ -32,7 +32,7 @@ end
 -- strongest kinds stay in town for recruitment.
 local function company(hero: W.Hero, budget: number): {W.Creature?}
     local troops: {W.Creature?} = {}
-    for i = 1, 3 do troops[i] = W.game:recruit(hero.profession // 2, i, false) end
+    for i = 1, 3 do troops[i] = W.game.rules:bred(hero.profession // 2, i - 1) end
     local kind = hero.specialty
     if kind ~= specialty.troops and kind ~= specialty.fixedTroops and kind ~= specialty.promotion then return troops end
     local favorite = W.game:creature(hero.specialtySubject)
@@ -96,11 +96,11 @@ local function draft(hero: W.Hero)
         local troop = troops[i]
         if troop and counts[i] > 0 then
             place += 1
-            army:put(place, troop.id, counts[i])
+            army:set(place, troop.id, counts[i])
         end
     end
     if place == 0 then return end
-    for slot = place + 1, 3 do army:put(slot, 0, 0) end
+    for slot = place + 1, 3 do army:set(slot, 0, 0) end
     for i, machine in ipairs(machines) do
         if deserves(hero, i) and hero:equipped(machine.item) == 0 then hero:equip(machine.item) end
     end
@@ -123,7 +123,7 @@ end
 
 local function weekly(e: E.TurnStarted, _: E.TurnStartedResult)
     if W.game.weekday ~= 1 then return end
-    for _, hero in ipairs(assert(e.player).recruits) do recruit(hero) end
+    for _, hero in ipairs(assert(e.player).tavern) do recruit(hero) end
 end
 
 local function fled(e: E.HeroLeft, _: E.HeroLeftResult)

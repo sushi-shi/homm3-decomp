@@ -53,7 +53,7 @@ local function barter(e: E.Visiting, _: E.VisitingResult)
         offered = table.concat(offered, "\n"), reward = troops(exchange.product, count),
     }), {C.picture.creature, exchange.product}) then return end
     -- The recruits take the first place that was given up, even in a full army.
-    hero.army:put(given[1].slot, exchange.product, count)
+    hero.army:set(given[1].slot, exchange.product, count)
     for i = 2, #given do given[i].count = 0 end
     W.ui:refresh()
 end

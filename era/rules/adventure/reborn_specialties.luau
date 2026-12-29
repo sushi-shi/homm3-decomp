@@ -95,7 +95,7 @@ local function draft(faction: number, mage: boolean, kept: {number}?): Talent?
         if level == 8 then
             result = talent(path, CREATURE, unit.ballista, draws, primary)
         else
-            local recruit = W.game:recruit(faction, level, false)
+            local recruit = W.game.rules:bred(faction, level - 1)
             if not recruit then return nil end
             local into = promotion(recruit.id)
             result = talent(path, CREATURE, recruit.id, draws, primary)

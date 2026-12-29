@@ -60,7 +60,7 @@ local function destinations(troop: W.Troop): Group?
         elseif tier == 6 and town == 1 and G.enabled("rampart_dragons") then
             add(town, unit.greenDragon)
         else
-            local one = game:recruit(town, tier + 1)
+            local one = game.rules:bred(town, tier)
             if one then add(town, one.id) end
         end
     end

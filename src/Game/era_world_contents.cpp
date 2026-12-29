@@ -755,7 +755,7 @@ int squareWater(NewmapCell& self, Call& c) { return number(c, self.GroundSet == 
 int squareMagic(NewmapCell& self, Call& c) { return number(c, self.get_special_terrain()); }
 int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked || !self.Passable); }
 int squareEntrance(NewmapCell& self, Call& c) { return number(c, self.is_trigger); }
-int squareNumber(NewmapCell&, Call& c) { return number(c, c.id); }
+int squareId(NewmapCell&, Call& c) { return number(c, c.id); }
 int squareX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
 int squareY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
 int squareZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
@@ -768,13 +768,6 @@ int squareOpen(NewmapCell& self, Call& c)
         return number(c, who && !who->obscured_is_trigger());
     }
     return number(c, !self.is_trigger && !self.IsBlocked);
-}
-
-int squareSeen(NewmapCell&, Call& c)
-{
-    if (!findPlayer(c.args[0]))
-        return fault(c, "expected a player");
-    return number(c, mapExtra && (GetMapExtra(squarePoint(c.id)) & (1 << c.args[0])) != 0);
 }
 
 int squareClear(NewmapCell& self, Call& c) { return number(c, clearLand(self)); }

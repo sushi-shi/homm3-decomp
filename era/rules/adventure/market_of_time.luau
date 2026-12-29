@@ -61,7 +61,7 @@ local function place(_: E.MapPrepared, _: E.MapPreparedResult)
             if kind ~= C.object.creatureBank or one.subtype == 2 or one.subtype == 3 then table.insert(sites, one) end
         end
     end
-    table.sort(sites, function(a: W.Object, b: W.Object): boolean return a.square < b.square end)
+    table.sort(sites, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)
     for _, one in ipairs(sites) do
         if G.roll(1, 10) == 1 then one:replace(C.object.pyramid, Site.subtypes.market) end
     end

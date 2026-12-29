@@ -199,7 +199,7 @@ return table.freeze({
     end,
     -- One number per map square. It stays with the square when the object goes.
     object = function(name: string): Saved<W.Object>
-        return saved(name, 4, function(o: W.Object) return o.square end)
+        return saved(name, 4, function(o: W.Object) return o.id end)
     end,
     -- One number per band of the map. It goes along when the band wanders and
     -- is forgotten when the band is gone.

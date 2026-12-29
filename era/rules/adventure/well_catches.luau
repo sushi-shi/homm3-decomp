@@ -211,7 +211,7 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
     elseif kind == 5 and troop then
         local unit = troop.creature
         for _, other in ipairs(hero.army.troops) do
-            if other.creature == unit and other.free then hero.army:put(other.slot, base, other.count) end
+            if other.creature == unit and other.free then hero.army:set(other.slot, base, other.count) end
         end
         ui:message(words.retrained({troops = G.name("units", unit), untrained = G.name("units", base)}))
     elseif kind == 6 then
@@ -251,7 +251,7 @@ local function tunnel(hero: W.Hero, well: W.Object, owner: W.Player)
     local mouths = if unlucky:get(well) > 1 then {} else wells(C.object.magicWell)
     local mouth = if #mouths > 0 then mouths[1 + G.roll(0, #mouths - 1)] else nil
     local square = if mouth and mouth.kind == C.object.magicWell and mouth.square ~= well.square
-        then W.game:square(mouth.x, mouth.y, mouth.z) else nil
+        then mouth.square else nil
     if square then
         W.ui:sound("telptout.wav")
         if hero:teleport(square) then

@@ -61,7 +61,7 @@ end
 local function weakest(heroes: {W.Hero}): W.Hero?
     for i = #heroes, 1, -1 do
         local hero = heroes[i]
-        local square = game:square(hero.x, hero.y, hero.z)
+        local square = hero.square
         if hero.row > 0 and square and not square.water then return hero end
     end
     return nil
@@ -94,7 +94,7 @@ local function draft(e: E.TurnStarted, _: E.TurnStartedResult)
     local cost = if G.enabled("sponsored_draft") then 0 else heroCost
     if not town or game.maxHeroes < 1 or (player:resource(C.resource.gold) or 0) < cost then return end
     local best: W.Hero?, value = nil, -1
-    for _, hero in ipairs(player.recruits) do
+    for _, hero in ipairs(player.tavern) do
         local points = Ranks.score(hero)
         if points > value then best, value = hero, points end
     end
@@ -104,7 +104,7 @@ local function draft(e: E.TurnStarted, _: E.TurnStartedResult)
         local last = if game.generated then weakest(heroes) else nil
         if not last or value <= Ranks.score(last) or not release(last, best) then return end
     end
-    if town:recruit(best, cost) then lastHire:set(player, game.day) end
+    if town:hireHero(best, cost) then lastHire:set(player, game.day) end
 end
 
 return table.freeze({founders = founders, draft = draft})

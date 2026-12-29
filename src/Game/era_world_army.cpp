@@ -141,20 +141,6 @@ int armyCount(armyGroup& self, Call& c)
     return number(c, total > INT_MAX ? INT_MAX : int(total));
 }
 
-int armyPut(armyGroup& self, Call& c)
-{
-    const int slot = c.args[0] - 1, count = c.args[2];
-    if (unsigned(slot) >= Places || count < 0)
-        return fault(c, "a place is 1 to 7 and a count cannot be negative");
-    if (count && !ordinaryUnit(c.args[1]))
-        return refuse(c, "this game lacks the creature");
-    if (count)
-        Troops::put(self, slot, c.args[1], count);
-    else if (occupied(self, slot))
-        self.Dismiss(slot);
-    return Done;
-}
-
 int armyRoom(armyGroup& self, Call& c)
 {
     return number(c, ordinaryUnit(c.args[0]) && self.CanJoin(TCreatureType(c.args[0])));
@@ -249,6 +235,9 @@ int troopCountSet(armyGroup& self, Call& c)
 int troopMoveTo(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;
+    // A band is an army for one call only, and two of them would be the same.
+    if (c.id >> 3 >> HolderShift == HeldByBand || c.args[0] >> HolderShift == HeldByBand)
+        return refuse(c, "a band of the map keeps to itself");
     armyGroup* target = findArmy(c.args[0]);
     if (!target)
         return fault(c, "a troop needs another army to join");

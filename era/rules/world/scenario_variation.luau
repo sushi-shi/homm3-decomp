@@ -91,8 +91,8 @@ local function growth(_: E.MapPrepared, _: E.MapPreparedResult)
     end
     for faction = 0, 8 do
         for level = 1, 7 do
-            local basic = game:recruit(faction, level, false)
-            local upgraded = game:recruit(faction, level, true)
+            local basic = game.rules:bred(faction, level - 1)
+            local upgraded = game.rules:bred(faction, level + 6)
             if basic and upgraded then upgraded.growth = basic.growth end
         end
     end

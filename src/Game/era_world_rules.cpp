@@ -120,7 +120,8 @@ int rulesBred(Call& c)
 {
     if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
         return fault(c, "expected a faction and a dwelling 0 to 13");
-    return number(c, gDwellingType[c.args[0]][c.args[1]]);
+    const int unit = gDwellingType[c.args[0]][c.args[1]];
+    return handle(c, findCreature(unit) ? unit : -1);
 }
 
 int rulesBreed(Call& c)
@@ -132,6 +133,29 @@ int rulesBreed(Call& c)
     keepTables();
     gDwellingType[c.args[0]][c.args[1]] = TCreatureType(c.args[2]);
     creatureTable[c.args[2]].townType = TTownType(c.args[0]);
+    return Done;
+}
+
+int rulesSetLine(Call& c)
+{
+    const int faction = c.args[0], tier = c.args[1] - 1;
+    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown ||
+        !findCreature(c.args[2]) || !findCreature(c.args[3]))
+        return fault(c, "a line needs a faction 0 to 8, a tier 1 to 7 and two creatures of this game");
+    if (!beingConfigured())
+        return refuse(c, "the towns are ready");
+    changeLine(faction, tier, c.args[2], c.args[3]);
+    return Done;
+}
+
+int rulesSlowCastle(Call& c)
+{
+    const int faction = c.args[0], tier = c.args[1] - 1;
+    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown || c.args[2] < 0)
+        return fault(c, "expected a faction 0 to 8, a tier 1 to 7 and a number of creatures");
+    if (!beingConfigured())
+        return refuse(c, "the towns are ready");
+    slowCastle(faction, tier, c.args[2]);
     return Done;
 }
 

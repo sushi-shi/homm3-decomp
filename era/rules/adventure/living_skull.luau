@@ -47,7 +47,7 @@ end
 
 local function show(owner: W.Player, target: Find)
     local place = target.place
-    local square = W.game:square(place.x, place.y, place.z)
+    local square = place.square
     if not square then return end
     owner:reveal(square, G.measure("power", 0, {low = 1, high = 32767}))
     W.ui:look(square, 2000)
@@ -83,7 +83,7 @@ local function deliver(hero: W.Hero, owner: W.Player, target: Find)
     owner:take(goods.mithril, fee)
     W.ui:refresh()
     W.ui:message(words.delivered({item = title}))
-    local square = W.game:square(hero.x, hero.y, hero.z)
+    local square = hero.square
     if square then W.ui:look(square, 0) end
 end
 

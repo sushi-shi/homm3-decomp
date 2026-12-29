@@ -96,7 +96,7 @@ local function inSight(player: W.Player, z: number): {W.Hero}
     for _, other in ipairs(W.game.players) do
         if not hostile(player, other) then continue end
         for _, hero in ipairs(other.heroes) do
-            local square = W.game:square(hero.x, hero.y, hero.z)
+            local square = hero.square
             if square and hero.z == z and player:sees(square) then table.insert(list, hero) end
         end
     end

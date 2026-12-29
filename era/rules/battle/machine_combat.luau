@@ -53,7 +53,7 @@ local function battery(battle: W.Battle, side: number, hero: W.Hero)
     end
     if not gun then return end
     gun.minDamage = 5
-    gun.maxDamage = if field then math.clamp(10 + hero:stored(0) + hero:stored(1), 5, 1000) else 200
+    gun.maxDamage = if field then math.clamp(10 + hero:rawPrimary(0) + hero:rawPrimary(1), 5, 1000) else 200
     gun.shots = M.ammunition(skill)
 end
 

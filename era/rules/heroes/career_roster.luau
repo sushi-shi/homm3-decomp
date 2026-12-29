@@ -424,7 +424,7 @@ local function preset(_: E.MapRead, _r: E.MapReadResult)
             Commanders.save(hero, chief)
         end
         for _, troop in ipairs(change.troops or {}) do
-            hero.army:put(troop.slot + 1, troop.unit, G.roll(troop.low, troop.high))
+            hero.army:set(troop.slot + 1, troop.unit, G.roll(troop.low, troop.high))
         end
     end
 end

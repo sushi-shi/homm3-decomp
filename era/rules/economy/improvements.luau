@@ -245,13 +245,13 @@ local function exits(monolith: W.Object, player: W.Player): boolean
     local kind = if monolith.site == O.twoWayMonolith then O.twoWayMonolith else O.oneWayExit
     local found = false
     for _, exit in ipairs(game:objects(kind)) do
-        local place = game:square(exit.x, exit.y, exit.z)
+        local place = exit.square
         if exit.variant ~= monolith.variant or exit == monolith or not place then continue end
         player:reveal(place, 2)
         ui:look(place, 1500)
         found = true
     end
-    local here = game:square(monolith.x, monolith.y, monolith.z)
+    local here = monolith.square
     if found and here then ui:look(here, 10) end
     return found
 end
@@ -320,7 +320,7 @@ end
 local function click(e: E.Clicked, r: E.ClickedResult)
     local site, player, square = e.object, e.player, e.square
     if not site or not player or not square or not (e.right or e.ctrl) then return end
-    if e.right and (site.square ~= square.number or site.kind ~= site.site
+    if e.right and (site.square ~= square or site.kind ~= site.site
         or (e.ctrl and site.site == O.twoWayMonolith)) then return end
     local balance = player:resource(R.mithril)
     if balance < 1 then return end

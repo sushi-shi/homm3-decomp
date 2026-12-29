@@ -152,8 +152,6 @@ get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 get("Game", "battle", Ref("Battle"), "The battle being fought.")
 get("Game", "rules", Ref("Rules", always=True), "The switches and limits of the engine.")
-get("Game", "goalTown", Ref("Town"), "The town that the victory condition names, nothing if there is none or any will do.")
-get("Game", "vitalTown", Ref("Town"), "The town whose loss ends the scenario.")
 command("Game", "save", [("name", TEXT)],
         "Save the game under a name of letters, digits, spaces, - and _. A campaign adds its own ending to the name. "
         "Refused in a battle, when nobody is watching, or if the file cannot be written.")
@@ -182,8 +180,6 @@ get("Game", "victory", INT, "The map's special victory condition: 0 an artifact,
     "upgrade, 4 the Grail, 5 a hero, 6 a town, 7 a band, 8 every dwelling, 9 every mine, 10 a delivery, -1 none.")
 query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing if this game lacks it.")
 query("Game", "factionName", [("faction", INT)], TEXT, "The name of a faction, 0 Castle to 8 Conflux.")
-query("Game", "recruit", [("faction", INT), ("level", INT), ("upgraded", BOOL)], Ref("Creature"),
-      "What the dwelling of a level, 1 to 7, breeds in the towns of a faction.")
 query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
 query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
 query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
@@ -202,10 +198,6 @@ query("Game", "roll", [("low", INT), ("high", INT)], INT,
 # game is loaded.
 command("Game", "setBiography", [("hero", INT), ("text", TEXT)],
         "The story that a click on the portrait of a hero tells. Refused outside of Configuring.")
-command("Game", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("upgraded", INT)],
-        "The towns of a faction breed other creatures in a tier 1 to 7. Refused outside of Configuring.")
-command("Game", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],
-        "A castle adds so many fewer to the weekly growth of a tier. Refused outside of Configuring.")
 get("Game", "bandAhead", BOOL, "The fight that a handler of HeroFights is told about is against a band of the map.")
 command("Game", "lead", [("hero", Ref("Hero")), ("level", INT), ("boost", INT), ("spells", List(INT))],
         "A likeness of a free hero leads the band in the coming fight, with the opening skills of the class and `boost` "
@@ -301,10 +293,15 @@ command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", T
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
 command("Rules", "repaint", [("sprite", TEXT), ("frame", INT), ("picture", TEXT)],
         "Show a .pcx picture in place of a frame of a .def file for this scenario. Refused without the picture.")
-query("Rules", "bred", [("faction", INT), ("dwelling", INT)], INT,
+query("Rules", "bred", [("faction", INT), ("dwelling", INT)], Ref("Creature"),
       "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
 command("Rules", "breed", [("faction", INT), ("dwelling", INT), ("creature", INT)],
         "Let that dwelling breed another creature for this scenario. The creature belongs to the faction then.")
+command("Rules", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("upgraded", INT)],
+        "The towns of a faction breed other creatures in a tier 1 to 7, which stay with their own faction. Refused outside "
+        "of Configuring.")
+command("Rules", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],
+        "A castle adds so many fewer to the weekly growth of a tier. Refused outside of Configuring.")
 command("Rules", "speed", [("creature", INT), ("hexes", INT)], "Give a creature another speed for this scenario.")
 command("Rules", "trait", [("creature", INT), ("trait", INT), ("on", BOOL)],
         "Give a creature a trait of the catalog or take it away for this scenario.")
@@ -371,7 +368,7 @@ get("Player", "team", INT, "Players of one team are allies.")
 get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
-get("Player", "recruits", List(Ref("Hero")), "The heroes in the taverns of this player.")
+get("Player", "tavern", List(Ref("Hero")), "The heroes in the taverns of this player.")
 query("Player", "worth", [("resource", INT)], INT,
       "What 10000 of a resource are worth to the computer, in its own measure.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
@@ -416,6 +413,7 @@ get("Town", "y", INT, "Row of the entrance.")
 get("Town", "z", INT, "0 on the surface, 1 underground.")
 get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
 get("Town", "square", Ref("Square"), "The entrance.")
+get("Town", "named", BOOL, "A condition of victory or defeat names this very town.")
 get("Town", "decisive", BOOL, "Losing or taking this very town ends the scenario.")
 command("Town", "capture", [("player", Ref("Player"))], "Take the town for a player as in a conquest. Its troops are gone.")
 command("Town", "station", [("hero", Ref("Hero"))],
@@ -426,7 +424,7 @@ command("Town", "transfer", [("player", Ref("Player", optional=True))],
         "heroes. Refused if the player has no room.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
 get("Town", "threatened", BOOL, "The computer sees an enemy hero who could attack the town.")
-command("Town", "recruit", [("hero", Ref("Hero")), ("gold", INT)],
+command("Town", "hireHero", [("hero", Ref("Hero")), ("gold", INT)],
         "The owner hires a hero of the tavern for an amount of gold. Refused without the gold, a tavern, an empty gate "
         "or a free place among the owner's heroes.")
 query("Town", "room", [("creature", INT)], INT,
@@ -502,7 +500,7 @@ var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 u
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
 var("Hero", "book", BOOL, "Carries a spell book. The learned spells stay with the hero.")
-query("Hero", "stored", [("stat", INT)], INT,
+query("Hero", "rawPrimary", [("stat", INT)], INT,
       "A primary skill as the game keeps it, artifacts included, without the limits that `primary` applies.")
 get("Hero", "levelStep", INT, "Experience between this level and the next.")
 get("Hero", "experienceWorth", INT, "What 10000 points of experience are worth to the computer, in its own measure.")
@@ -584,6 +582,7 @@ command("Hero", "teach", [("spell", INT)], "Write a spell into the book for good
 get("Hero", "x", INT, "Column on the map.")
 get("Hero", "y", INT, "Row on the map.")
 get("Hero", "z", INT, "0 on the surface, 1 underground.")
+get("Hero", "square", Ref("Square"), "Where the hero stands, or stood last. Nothing for one who was never on the map.")
 command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
         "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
 get("Hero", "sailing", BOOL, "Aboard a boat.")
@@ -643,9 +642,9 @@ get("Object", "subtype", INT, "Which one of that kind.")
 get("Object", "x", INT, "Column on the map.")
 get("Object", "y", INT, "Row on the map.")
 get("Object", "z", INT, "0 on the surface, 1 underground.")
-query("Object", "seenBy", [("player", Ref("Player"))], BOOL, "The player knows this place from a visit.")
-command("Object", "markSeen", [("player", Ref("Player"))], "The player knows this place from now on.")
-get("Object", "square", INT, "The number of its square, the owner of a saved field.")
+command("Object", "markKnown", [("player", Ref("Player"))], "The player knows from now on what it offers.")
+get("Object", "id", INT, "Its number, the owner of a saved field.")
+get("Object", "square", Ref("Square", always=True), "The square it was named by.")
 get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
 get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")
 # One set of names for what the kinds of objects hold.
@@ -741,7 +740,7 @@ beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell"
            "prizeCreature", "prizeCount", "prizeArtifacts", "addArtifact", "clearPrize", "restock"}
 
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")
-get("Square", "number", INT, "The number of the square.")
+get("Square", "id", INT, "Its number, the owner of a saved field.")
 get("Square", "x", INT, "Column.")
 get("Square", "y", INT, "Row.")
 get("Square", "z", INT, "0 on the surface, 1 underground.")
@@ -749,7 +748,6 @@ get("Square", "terrain", INT, "The ground, see the catalog.")
 get("Square", "water", BOOL, "Open water.")
 get("Square", "tile", INT, "Which picture of its ground it has. It never changes.")
 get("Square", "magic", INT, "The kind of magical ground on it, among the catalog's objects, 0 for none.")
-query("Square", "seen", [("player", Ref("Player"))], BOOL, "Whether a player has explored it.")
 get("Square", "blocked", BOOL, "Nobody can enter it.")
 get("Square", "entrance", BOOL, "The entrance of an object.")
 get("Square", "open", BOOL, "Ground without an object or an entrance. A hero who stands there does not count.")
@@ -767,7 +765,6 @@ command("Square", "lay", [("kind", INT), ("subtype", INT)],
 query("Hero", "holds", [("place", INT)], Ref("Piece"), "What the hero wears in a place 1 to 19.")
 query("Hero", "fits", [("artifact", INT), ("place", INT)], BOOL,
       "Whether a place 1 to 19 is made for an artifact and not locked by a set or a curse. Something may lie there.")
-command("Hero", "carry", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
 command("Hero", "forgetVisits", [], "Every place that teaches a hero only once does so again.")
 command("Hero", "detach", [("taken", List(INT))],
         "Let the person take troops out of the army, in the window for creatures that join. `taken` lies in the other "
@@ -780,8 +777,6 @@ command("Hero", "giveWay", [("other", Ref("Hero"))],
 entity("Army", "armyGroup", "Seven places for troops: a hero's, a town's or the guards of a map object.")
 get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to right.")
 query("Army", "count", [("creature", INT)], INT, "How many of a creature.")
-command("Army", "put", [("slot", INT), ("creature", INT), ("count", INT)],
-        "Fill a place, 1 to 7, whatever stood there. A count of 0 empties it. Refused if this game lacks the creature.")
 query("Army", "room", [("creature", INT)], BOOL, "Whether there is a stack of the creature or a free place.")
 command("Army", "add", [("creature", INT), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
@@ -799,7 +794,8 @@ get("Troop", "free", BOOL,
     "Nothing would be lost if it were dismissed: it carries no number that belongs to a stack as a whole.")
 var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers bring none of the numbers that rules keep.")
 command("Troop", "moveTo", [("army", Ref("Army"))],
-        "Join another army with the numbers that rules keep. Refused without room there, and for the last troop of a hero.")
+        "Join another army with the numbers that rules keep. Refused without room there, for the last troop of a "
+        "hero and for a band of the map.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count and the numbers that rules keep.")
 command("Troop", "join", [("other", Ref("Troop")), ("count", INT)],
@@ -895,7 +891,6 @@ get("Spell", "damaging", BOOL, "It deals damage.")
 get("Spell", "area", BOOL, "Aimed at a hex and not at a stack.")
 query("Spell", "mana", [("mastery", INT)], INT, "The spell points it costs at a mastery, 0 to 3.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
-get("Spell", "harmful", BOOL, "Meant for enemies.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
 get("Object", "hero", Ref("Hero"), "The hero who stands there.")
 get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")
@@ -946,8 +941,9 @@ query("Battle", "allows", [("side", INT), ("spell", INT)], BOOL,
       "Neither the map nor a rule forbids a spell to the hero of a side.")
 query("Battle", "targets", [("side", INT), ("spell", INT)], List(Ref("Stack")),
       "The living stacks that the hero of a side could aim a spell at.")
-command("Battle", "castFree", [("side", INT), ("spell", INT), ("hex", INT)],
-        "The hero of a side casts a spell with full skill and power. It costs nothing and is not the spell of this round.")
+command("Battle", "castAsHero", [("side", INT), ("spell", INT), ("hex", INT)],
+        "The hero of a side casts a spell with all skill and power, whether or not it is in the book. It costs nothing and "
+        "is not the hero's spell of this round.")
 query("Battle", "spellCost", [("side", INT), ("spell", INT)], INT,
       "The spell points that a spell takes from the hero of a side in this battle.")
 command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture effect of the catalog at a hex.")
@@ -955,7 +951,7 @@ command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), (
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))
 command("Battle", "cast", [("side", INT), ("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
-        "The hero of a side casts a spell for free, as an artifact does. Refused without a hero or a target.")
+        "An artifact of the hero of a side casts a spell with this rank and power. Refused without a hero or a target.")
 
 entity("Stack", "army", "A stack in the battle. It keeps its handle while it lies fallen.")
 get("Stack", "id", INT, "The number of this stack. No other stack of the battle gets it.")
@@ -1227,6 +1223,24 @@ def _target(t):
     return None
 
 
+# A guest leads one side of a battle and is not in the game's list of heroes.
+# These would look the hero up there and change somebody else.
+resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
+            "fight", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience"}
+
+
+def _guests(m):
+    """What a command checks before it does something to a hero of the map."""
+    out = ""
+    if m.kind in ("command", "set"):
+        if m.entity == "Hero" and m.name in resident:
+            out += "if (c.id >= kNumHeroes) return guest(c); "
+        if m.entity in ("Game", "Town", "Object", "Piece", "Hero"):
+            out += "".join(f"if (c.args[{i}] >= kNumHeroes) return guest(c); "
+                           for i, (_, t) in enumerate(m.args) if _target(t) == "Hero")
+    return out
+
+
 def shared_header():
     """Ids and the call record. The game, the DLL and the linker share it."""
     out = ["// Generated by era/world.py. One gate carries every read and command.",
@@ -1282,9 +1296,9 @@ def game_dispatch():
         elif cpp:
             lift = "const Uncovered site(self); " if m.entity == "Object" and m.name in beneath else ""
             out.append(f"    case {m.op}: {{ {cpp}* self = find{m.entity}(c.id); "
-                       f"if (!self) return gone(c, \"{m.entity}\"); {lift}return {m.function}(*self, c); }}")
+                       f"if (!self) return gone(c, \"{m.entity}\"); {_guests(m)}{lift}return {m.function}(*self, c); }}")
         else:
-            out.append(f"    case {m.op}: return {m.function}(c);")
+            out.append(f"    case {m.op}: {_guests(m)}return {m.function}(c);")
     out.extend(["    default: return fault(c, \"unknown game call\");", "    }", "}"])
     return out
 

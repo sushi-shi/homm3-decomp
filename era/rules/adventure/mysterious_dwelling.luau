@@ -15,7 +15,7 @@ local groups: {State.Saved<W.Hero>} = {}
 for i = 1, 7 do groups[i] = State.hero("mysterious_dwelling.group" .. tostring(i)) end
 
 local function home(hero: W.Hero, dwelling: number): W.Creature?
-    return W.game:recruit(hero.profession // 2, 1 + dwelling % 7, dwelling >= 7)
+    return W.game.rules:bred(hero.profession // 2, dwelling)
 end
 
 local function draw(hero: W.Hero): boolean

@@ -72,7 +72,7 @@ local function begin(_: E.MapPrepared, _r: E.MapPreparedResult)
         look(home)
         stock:set(home, 1)
         supplied:set(home, week())
-        local square = game:square(home.x, home.y, home.z)
+        local square = home.square
         for color = 0, 7 do
             local player = game:player(color)
             if player and square then player:reveal(square, 1) end
@@ -153,7 +153,7 @@ end
 local offered = State.game("divine_dwellings.offered")
 local function offer(e: E.Enlisting, r: E.EnlistingResult)
     local home = source(e.town, e.creature)
-    offered:set(if home then home.square + 1 else 0)
+    offered:set(if home then home.id + 1 else 0)
     if not home then return end
     r.extra = U.supremeArchangel + (kind(home) or 0)
     r.stock = stock:get(home)

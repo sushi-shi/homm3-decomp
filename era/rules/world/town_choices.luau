@@ -113,7 +113,7 @@ end
 local function rank(faction: number, unit: number): (number, boolean)
     for _, upgraded in ipairs({false, true}) do
         for tier = 1, 7 do
-            local recruit = game:recruit(faction, tier, upgraded)
+            local recruit = game.rules:bred(faction, tier + (if upgraded then 6 else -1))
             if recruit and recruit.id == unit then return tier, upgraded end
         end
     end
@@ -134,7 +134,7 @@ local function convert(town: W.Town, mask: number)
     local units: {number} = {}
     for i, troop in ipairs(troops) do
         local tier, upgraded = rank(before, troop.creature)
-        local recruit = if tier >= 1 and tier <= 7 then game:recruit(faction, tier, upgraded) else nil
+        local recruit = if tier >= 1 and tier <= 7 then game.rules:bred(faction, tier + (if upgraded then 6 else -1)) else nil
         if not recruit and tier >= 1 and tier <= 7 then return end
         units[i] = if recruit then recruit.id else troop.creature
     end

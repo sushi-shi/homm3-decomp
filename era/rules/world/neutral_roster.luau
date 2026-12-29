@@ -18,7 +18,7 @@ local function configure(_: E.Configuring, _r: E.ConfiguringResult)
         if creature then creature:trainInto(into) end
     end
     for tier, line in ipairs(Settlements.lines) do
-        W.game:setLine(conflux, tier, line.basic, line.elite)
+        W.game.rules:setLine(conflux, tier, line.basic, line.elite)
         train(line.basic, line.elite)
         train(line.original, line.improved)
     end

@@ -101,11 +101,8 @@ local function offer(hero: W.Hero, brew: Brew)
     if brew.risky then risks:set(hero, risks:get(hero) + 1) end
 end
 
-local function drink(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
-    for _, brew in ipairs(brews) do
-        if e.hero then offer(e.hero, brew) end
-        if e.rival then offer(e.rival, brew) end
-    end
+local function drink(e: E.HeroFights, _: E.HeroFightsResult)
+    for _, brew in ipairs(brews) do offer(e.hero, brew) end
 end
 
 -- Keep new levels and earned spell points. The game itself ends Morale and
@@ -120,16 +117,15 @@ local function sober(hero: W.Hero)
     withheld:set(hero, 0)
 end
 
-local function part(e: E.ArmiesPart, _: E.ArmiesPartResult)
-    if e.hero then sober(e.hero) end
-    if e.rival then sober(e.rival) end
+local function part(e: E.HeroFought, _: E.HeroFoughtResult)
+    sober(e.hero)
 end
 
 local function mixture(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     local drunk = risks:get(hero)
     risks:set(hero, 0)
-    if drunk < 2 or hero:primary(power) <= 1 then return end
+    if drunk < 2 or not hero.owner or hero:primary(power) <= 1 then return end
     -- Reduce the fraction so a half chance still uses the original 0..1 draw.
     local chance = G.measure("chance", 0)
     local divisor, rest = 10000, chance

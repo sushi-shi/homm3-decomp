@@ -107,9 +107,9 @@ local crossing = {
 local function passage(e: E.Visited, _: E.VisitedResult)
     local hero, gate = e.hero, e.object
     if e.human or not hero or not gate or gate.site ~= C.object.twoWayMonolith then return end
-    local here = game:square(hero.x, hero.y, hero.z)
-    if not here or here.number == gate.square then return end
-    local from, to = math.min(gate.square, here.number), math.max(gate.square, here.number)
+    local here = hero.square
+    if not here or here == gate.square then return end
+    local from, to = math.min(gate.id, here.id), math.max(gate.id, here.id)
     local again = crossing.day:get(hero) == game.day and crossing.from:get(hero) == from and crossing.to:get(hero) == to
     local count = if again then crossing.count:get(hero) + 1 else 1
     crossing.day:set(hero, game.day)

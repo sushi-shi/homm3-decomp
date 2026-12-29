@@ -220,7 +220,7 @@ local function bottleFits(chest: W.Object): boolean
 end
 
 local function suits(old: W.Object, source: number, dest: Site): boolean
-    local ground = game:square(old.x, old.y, old.z)
+    local ground = old.square
     if not ground or dest.terrain >= 0 and dest.terrain ~= ground.terrain then return false end
     if source == utopia and ground.water then return false end
     if source == seaChest and not bottleFits(old) then return false end

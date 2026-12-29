@@ -103,7 +103,7 @@ local function define(feature: string, buildings: {Building})
         if shared and not shared.first then return end
         if not shared then
             r.handled = true
-            place:markSeen(owner)
+            place:markKnown(owner)
         end
         enter(building, hero, place, owner)
     end

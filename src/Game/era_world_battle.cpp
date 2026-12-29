@@ -416,7 +416,7 @@ int battleCast(combatManager& self, Call& c)
     return Done;
 }
 
-int battleCastFree(combatManager& self, Call& c)
+int battleCastAsHero(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2];
     if (!validSide(side) || unsigned(spell) >= kNumSpells || !combatSpell(spell) || twoTargets(spell))

@@ -14,7 +14,7 @@ local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
     if not player or not dragon then return end
     local elder = dragon.upgrade
     for _, hero in ipairs(player.heroes) do
-        local square = game:square(hero.x, hero.y, hero.z)
+        local square = hero.square
         local army = hero.army
         if not square or not army then continue end
         if army:count(dragon.id) > 0 or (elder and army:count(elder.id) > 0) then

@@ -157,7 +157,7 @@ int heroHolds(hero& self, Call& c)
     const int place = c.args[0] - 1;
     if (unsigned(place) >= Body)
         return fault(c, "a place is 1 to 19");
-    return handle(c, itemAt(self, place).type == eArtifactNone ? -1 : self.id * PiecePlaces + place);
+    return handle(c, itemAt(self, place).type == eArtifactNone ? -1 : c.id * PiecePlaces + place);
 }
 
 // The parts of a set and some curses lock places. Rings and the places for

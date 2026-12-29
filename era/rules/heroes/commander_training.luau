@@ -255,10 +255,10 @@ local function arrive(e: E.Visiting, _: E.VisitingResult)
 end
 
 -- A click on the tavern with Shift asks again for the hero in the town.
-local function tavern(e: E.BuildingUsed, r: E.BuildingUsedResult)
+local function tavern(e: E.Clicked, r: E.ClickedResult)
     local town = assert(e.town)
     local hero = town.visitor or town.garrison
-    if hero and ui:pressed(C.key.leftShift) and offer(hero, town, true) then r.handled = true end
+    if hero and offer(hero, town, true) then r.handled = true end
 end
 
 -- The Commanders of the computer put on what their heroes carry, in the order

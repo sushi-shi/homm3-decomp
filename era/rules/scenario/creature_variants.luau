@@ -74,7 +74,8 @@ local function mix(e: E.Ready, _r: E.ReadyResult)
         local code = seed:get()
         for tier = 0, tiers - 1 do
             local dwelling = (row - 1) % 2 * tiers + tier
-            table.insert(bred, {creature = rules:bred(code % towns, dwelling), town = (row - 1) // 2, dwelling = dwelling})
+            local unit = rules:bred(code % towns, dwelling)
+            if unit then table.insert(bred, {creature = unit.id, town = (row - 1) // 2, dwelling = dwelling}) end
             code //= towns
         end
     end
