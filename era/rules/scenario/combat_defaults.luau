@@ -4,11 +4,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local function banner(e: E.MapOptions, r: E.MapOptionsResult)
-    local item = C.item.warlordsBanner
-    if e.trained and r.artifacts[item] < 0 then r.artifacts[item] = 0 end
-end
-
 local function creature(e: E.Creature, r: E.CreatureResult)
     if e.id == C.creature.darknessDragon then r.returnAfterAttack = true end
 end
@@ -156,6 +151,6 @@ local function hint(e: E.ScreenHint, r: E.ScreenHintResult)
 end
 
 return table.freeze({
-    banner = banner, creature = creature, tents = tents, auras = auras, opening = opening,
+    creature = creature, tents = tents, auras = auras, opening = opening,
     results = results, guild = guild, captions = captions, hint = hint,
 })

@@ -78,11 +78,19 @@ struct Book {
     // Every read and command of a running script enters the game here.
     World::Gate world = nullptr;
 
+    // Tables for the game to read, as text by path.
+    struct Content {
+        std::string text;
+        std::map<std::string, Content, std::less<>> rows;
+    };
+    const Content* content(std::string_view path) const;
+
     struct Data {
         std::map<std::string, int> limits, settings;
         std::map<int, std::array<int,3>> skillRates;
         std::map<int, int> upgrades, fort;
         std::map<int, std::map<std::string,int>> traits;
+        Content content;
     } data;
 
     bool selected(const char* feature) const { return enabled.count(feature) != 0; }

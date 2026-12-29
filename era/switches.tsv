@@ -44,6 +44,7 @@ startingSulfur	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it
 startingCrystal	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
 startingGems	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
 startingGold	mechanic	scenario	open	era.cpp:grantStart	MapPrepared can give it with player:give.
+extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
 mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt era_turn_order.cpp:calendar	
 mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth	
 captureSites	mechanic	economy	open	era_sites.cpp:harvestOwner,setHarvestOwner,snapshotHarvest,checkHarvest,revealSites,sitePictures,flaggedSite,siteCovers,siteHint era_trainer.cpp:canEditTile,describe	

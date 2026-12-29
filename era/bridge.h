@@ -59,6 +59,11 @@ struct NativeGame {
     // The switches and limits that the enabled features define, one for
     // each World::Setting.
     void (__cdecl *settings)(void*, int* values);
+    // The content that the enabled features define, by a path such as
+    // "RMG.objectGeneration.16.value". A number or a text, "" for a group of
+    // rows, NULL for nothing. The rows of a list are numbered from 0.
+    const char* (__cdecl *content)(void*, const char* path);
+    const char* (__cdecl *contentName)(void*, const char* path, unsigned index);
 };
 }
 #endif

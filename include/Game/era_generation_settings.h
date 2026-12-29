@@ -17,7 +17,7 @@ enum GenerationPage {
 };
 void updateBoxCategory(button& category, bool expanded);
 // Resolve a raw generation rule after its variants have inherited the type defaults.
-bool generationRule(const TRmgKind& kind, TRmgKindRule& rule);
+void generationRule(TRmgKindRule& rule);
 
 // What a Pandora's Box holds, in the order of its page.
 enum BoxContent { GoldBox, ExperienceBox, SpellBox, CreatureBox, BoxContents };
@@ -43,6 +43,8 @@ struct GenerationEntry {
     // The nearest rule that the generator can follow.
     TRmgKindRule limited(const TRmgKindRule& rule) const;
     TRmgKindRule random() const;
+    // Of the settings window, NoPage for a kind it does not show.
+    static int pageOf(int type, int subtype);
 };
 
 class GenerationSettings {

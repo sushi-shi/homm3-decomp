@@ -42,6 +42,7 @@
 #include "era_training.h"
 #include "era_hooks.h"
 #include "bridge.h"
+#include "era_rule_host.h"
 #include "era_turn_order.h"
 #include "state.h"
 
@@ -362,7 +363,7 @@ void configureTraits(bool persistentRanks)
                 configureCreature(i);
     }
     configureMachines();
-    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || handles(onMapOptions) ||
+    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || content("artifacts") ||
         handles(onBattleExperience)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));

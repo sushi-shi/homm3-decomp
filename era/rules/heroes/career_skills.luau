@@ -80,12 +80,6 @@ local function pictures(e: E.Configuring, _: E.ConfiguringResult)
     rules.classFrame = G.roll(1, 6)
 end
 
-local function relics(_e: E.MapOptions, r: E.MapOptionsResult)
-    for _, item in ipairs({C.item.magicWand, C.item.goldTowerArrow, C.item.monstersPower}) do
-        if r.artifacts[item] < 0 then r.artifacts[item] = 0 end
-    end
-end
-
 local function machines(e: E.Creature, r: E.CreatureResult)
     if e.id == C.creature.ballista then
         -- Class artillery resolves its own bonuses during the hit.
@@ -311,7 +305,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    pictures = pictures, relics = relics, machines = machines, necromancy = necromancy, rules = rules,
+    pictures = pictures, machines = machines, necromancy = necromancy, rules = rules,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,
     terrain = terrain, navigation = navigation,
     diplomacyScan = diplomacyScan, disposition = disposition,

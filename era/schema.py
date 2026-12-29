@@ -2022,10 +2022,6 @@ event("Preferences", dict(original=stock, value=stock, applied=bool),
 # reserves a declared digit over a pinned spell. The command itself still
 # goes through ScreenCommand and the current stack's legal action list.
 event("EngineOptions", dict(), dict(battleKeys=Array(screenMode,10),moveInstead=Array(bool,197)))
-event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
-      dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
-           spells=Array(bool,70),substitute=Array(Range(-1,69),70),boxOrder=Array(Range(0,70),70),
-           guild=bool,shrines=bool,scholars=bool,scrolls=bool,starting=bool,extensions=bool))
 event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
       prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
 
@@ -2683,61 +2679,6 @@ event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bo
 event("CreatureDefaults", dict(generating=bool, ranks=bool),
       dict(tiers=Array(Range(-1,6),145), shots=Array(stat,145), shooters=Array(bool,145)), query=True)
 
-# Generation queries are also available while the scenario picker is open.
-event("GenerationHeroes", dict(original=bool, campaign=bool, special=Array(bool,156),
-      classic=Array(bool,156), expansion=Array(bool,156)), dict(allowed=Array(bool,156)), query=True)
-event("GenerationSeat", dict(player=Range(0,7), original=bool, legal=Range(0,65535),
-      town=Range(-1,8), bonus=Range(0,4), saved=bool, savedTown=wrapping, savedHero=wrapping, savedBonus=wrapping),
-      dict(legal=Range(0,511), town=Range(-1,8), hero=Range(-1,155), bonus=Range(0,4)), query=True)
-generationSelections = Array(Range(-1,155),8)
-generationPlayers = Array(Range(0,255),156)
-event("GenerationSelection", dict(generated=bool, towns=Array(Range(-1,8),8),
-      chosen=generationSelections, remembered=generationSelections, classes=Array(Range(-1,17),156),
-      players=generationPlayers, roster=Array(bool,156), preview=Array(bool,156)),
-      dict(players=generationPlayers, chosen=generationSelections), query=True)
-event("GenerationSpells", dict(water=bool, levels=Array(Range(0,5),70),
-      disabled=Array(bool,70), hasSchool=Array(bool,70)),
-      dict(levels=Array(Range(0,7),70), scrolls=Array(bool,70), boxes=Array(bool,70)), query=True)
-generationLimit = Range(-1, 2147483647)
-generationKey = record("GenerationKey", kind=Range(0,231), variant=Range(-1,32767),
-                       pictures=Range(0,64))
-event("GenerationProfile", dict(mapLimit=generationLimit, zoneLimit=generationLimit),
-      dict(expansionHeroes=bool, blocked=Array(bool,232), mapLimit=generationLimit, zoneLimit=generationLimit,
-           count=Range(0,128), definitions=Array(generationKey,128), snow=Range(0,64), fixes=Range(0,64)),
-      query=True)
-templateSource = Choice("object snow fixes custom")
-objectMask = Array(Range(0,255),6)
-generationPicture = record("GenerationPicture", name=Text(16), kind=Range(0,231), variant=Range(0,32767),
-                           walk=objectMask, visit=objectMask, allowed=Range(0,511), terrain=Range(0,511),
-                           category=Range(0,5), flat=bool)
-event("GenerationTemplate", dict(source=templateSource, kind=Range(-1,231), variant=Range(-1,32767),
-      index=stock, configured=bool, valid=bool, picture=generationPicture),
-      dict(use=bool, picture=generationPicture), query=True)
-# Zone prices are resolved together after all main towns have been placed.
-generationResident = record("GenerationResident", id=creatureId, town=Range(-1,8),
-                            growth=stock, value=stock)
-event("GenerationOffer", dict(kind=Range(17,20), variant=Range(0,32767), value=generationLimit,
-      units=Array(generationResident,4), towns=stock, counts=Array(stock,9)),
-      dict(prices=Array(generationLimit,10)), query=True)
-# Inherited settings retain raw densities until after subtype overrides.
-generationValues = record("GenerationValues", enabled=bool, mapLimit=generationLimit, zoneLimit=generationLimit,
-                          value=generationLimit, density=wrapping)
-generationFields = record("GenerationFields", enabled=bool, mapLimit=wrapping, zoneLimit=wrapping,
-                          value=wrapping, density=wrapping)
-generationOverrides = record("GenerationOverrides", enabled=Range(-1,1), mapLimit=generationLimit,
-                             zoneLimit=generationLimit, value=Range(-2,2147483647),
-                             hasDensity=bool, density=wrapping)
-generationOrder = Choice("ordinary extra last")
-event("GenerationRow", dict(kind=Range(0,231), variant=Range(-1,32767), pictured=bool, extended=bool,
-      scatter=bool, overrides=generationOverrides,
-      commonMap=generationLimit, commonZone=generationLimit, inherited=generationValues,
-      creatureValues=Array(stock,4)), dict(install=bool, perKind=bool, order=generationOrder,
-      values=generationValues), query=True)
-generationMode = Choice("generate edit roll")
-event("GenerationEdit", dict(mode=generationMode, kind=Range(0,231), variant=integer, subtype=integer,
-      typeLimit=integer, values=generationFields, rolls=Array(Range(0,32767),7)),
-      dict(enabled=bool, mapLimit=generationLimit, zoneLimit=generationLimit, value=generationLimit,
-           density=Range(-1,99999), page=Range(-1,8), extraRolls=Range(0,2)), query=True)
 
 
 def cpp_type(t):
@@ -2798,9 +2739,7 @@ def generate():
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
                            ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
-                           ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
-                           ("EffectPhase", effectPhase), ("EffectOp", effectOp),
-                           ("TemplateSource", templateSource)):
+                           ("EffectPhase", effectPhase), ("EffectOp", effectOp),):
         header.append("enum " + prefix + "Names { " + ", ".join(
             prefix + item[0].upper() + item[1:] for item in choice.names.split()) + " };")
     header.append("enum EditOperation { " + ", ".join(

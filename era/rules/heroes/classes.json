@@ -2,7 +2,10 @@
   "advanced_classes": {
     "exclusive": "careers",
     "description": "Choose a career through your skills and equipment. Unlock Master and Grandmaster lessons, train spells and officers, improve war machines and collect sets. Enable Commanders for officer careers.",
-    "definitions": {"rules": {"classMedia": true, "skillRanks": 5, "moraleTop": 6, "goodMorale": 6, "moraleRoll": 33, "badMoraleRoll": 10, "eagleEye": false}},
+    "definitions": {
+      "rules": {"classMedia": true, "skillRanks": 5, "moraleTop": 6, "goodMorale": 6, "moraleRoll": 33, "badMoraleRoll": 10, "eagleEye": false},
+      "artifacts": {"allow": ["magicWand", "goldTowerArrow", "monstersPower"]}
+    },
     "media": "wog",
     "messages": {
       "adventure": {
@@ -399,7 +402,6 @@
     "setting": 21,
     "events": {
       "Configuring": "career_skills.pictures",
-      "MapOptions": {"rule": "career_skills.relics", "priority": 1000},
       "HeroTemplate": "career_roster.template",
       "Champion": "career_roster.champion",
       "CreatureSpecialty": "career_roster.specialty",

@@ -98,6 +98,14 @@ my_mod/
   several features set, the largest number wins. Other competing
   assignments must agree. See [the definitions](native/definitions.cpp) and
   [creature examples](rules/battle/beasts.json).
+* `artifacts` and `spells` in `definitions` ban things from the maps of the
+  game, see [restrictions.json](rules/world/restrictions.json). A banned
+  spell names the one a hero starts with instead. `spells.only` limits the
+  bans to one source: `guilds`, `shrines`, `scholars`, `scrolls` or `heroes`.
+* `content` in `definitions` lists rows of tables that the game reads, such
+  as [the objects of the map generator](rules/world/generation.json). `place`
+  is the path of a row, the other fields are its cells. Features add rows to
+  one table. The same cell must agree.
 * A binding has `at` and either a named `term` or a `rule`. The latter is a
   file stem or `stem.member` for a table of rules. A short name resolves
   in the definition's directory first, then to a unique file elsewhere in

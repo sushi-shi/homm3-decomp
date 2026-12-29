@@ -495,6 +495,33 @@ const char* providerId(const char* role)
     return running() ? s_ruleGame.game->provider(s_ruleGame.session, role) : NULL;
 }
 
+const char* content(const std::string& path)
+{
+    return running() ? s_ruleGame.game->content(s_ruleGame.session, path.c_str()) : NULL;
+}
+
+const char* contentRow(const char* table, int id)
+{
+    char number[16];
+    sprintf(number, ".%d", id);
+    return content(std::string(table) + number);
+}
+
+const char* menuContent(const std::string& path)
+{
+    return s_ruleMenu.session ? s_ruleMenu.game->content(s_ruleMenu.session, path.c_str()) : NULL;
+}
+
+std::vector<std::string> menuContentNames(const std::string& path)
+{
+    std::vector<std::string> names;
+    const char* name;
+    while (s_ruleMenu.session &&
+           (name = s_ruleMenu.game->contentName(s_ruleMenu.session, path.c_str(), names.size())) != NULL)
+        names.push_back(name);
+    return names;
+}
+
 bool nextProvider(const char* role)
 {
     return s_ruleMenu.session && s_ruleMenu.game->provider(s_ruleMenu.session, role) != NULL;

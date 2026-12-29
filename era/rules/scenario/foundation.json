@@ -1,14 +1,18 @@
 {
   "foundation": {
     "description": "Common rules when one or more features in this pack are active.",
-    "definitions": {"rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true}, "creatures": {
-      "diamondDragon": {"spellImmune": true, "massThreshold": 100},
-      "darknessDragon": {"spellImmune": true, "massThreshold": 100},
-      "emissaryOfWar": {"spellImmune": true}, "emissaryOfPeace": {"spellImmune": true},
-      "emissaryOfMana": {"spellImmune": true}, "emissaryOfLore": {"spellImmune": true},
-      "dracolich": {"resistance": 20},
-      "soulEaterA": {"revivalTier": 5}, "soulEaterD": {"revivalTier": 5}
-    }},
+    "definitions": {
+      "rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true},
+      "artifacts": {"allowWithRanks": ["warlordsBanner"]},
+      "creatures": {
+        "diamondDragon": {"spellImmune": true, "massThreshold": 100},
+        "darknessDragon": {"spellImmune": true, "massThreshold": 100},
+        "emissaryOfWar": {"spellImmune": true}, "emissaryOfPeace": {"spellImmune": true},
+        "emissaryOfMana": {"spellImmune": true}, "emissaryOfLore": {"spellImmune": true},
+        "dracolich": {"resistance": 20},
+        "soulEaterA": {"revivalTier": 5}, "soulEaterD": {"revivalTier": 5}
+      }
+    },
     "shared": true,
     "messages": {
       "banks": {
@@ -42,7 +46,6 @@
       }
     },
     "events": {
-      "MapOptions": {"rule": "combat_defaults.banner", "priority": 1000},
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "HeroNumber": {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
       "BankDefinition": {"rule": "bank_definitions.load", "priority": 1000},

@@ -14,7 +14,7 @@
     "shared": ["dragonmaster", "guard_growth"],
     "events": {"BankEncounter": "bank_encounters.utopiaMorale"}
   },
-  "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "events": {"MapOptions": "scenario_restrictions.extensions"}},
+  "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "definitions": {"rules": {"extensionHeroes": true}}},
   "random_starts": {
     "group": "Map setup",
     "description": "Vary starting skills, hero hindrances, town building restrictions and paired creature growth. Higher difficulties give human players more hindrances.",

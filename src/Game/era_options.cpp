@@ -34,6 +34,7 @@
 #include "spelldefs.h"
 #include "prefs.h"
 #include "bridge.h"
+#include "era_rule_host.h"
 #include "state.h"
 #include "era_cells.h"
 #include "era_dialog.h"
@@ -50,15 +51,16 @@ namespace Era {
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
-static MapOptionsResult s_options;
 static EngineOptionsResult s_engine;
+// The spell a hero starts with in place of a banned one, -1 for no ban.
+static int s_banned[kNumSpells];
 
 const EngineOptionsResult& engine() { return s_engine; }
 bool cheatsDisabled() { return !setting(World::SettingCheats); }
 
 void resetOptions()
 {
-    memset(&s_options,0,sizeof(s_options));
+    std::fill(s_banned,s_banned+kNumSpells,-1);
     memset(&s_engine,0,sizeof(s_engine));
 }
 
@@ -75,53 +77,65 @@ static void configureEngine()
 void configureOptions()
 {
     configureEngine();
-    if (!handles(onMapOptions))
-        return;
-    MapOptions e = {generatedMap(),handles(onBattleExperience),commandersEnabled() || handles(onGearRoll)};
-    int i;
-    for (i=0; i<kNumArtifactTypes; ++i)
-        s_options.artifacts[i]=-1;
-    for (i=0; i<kNumSpells; ++i)
-        s_options.substitute[i]=-1;
-    emit(e,s_options);
+    for (int i=0; i<kNumSpells; ++i) {
+        const char* instead=contentRow("spells.ban",i);
+        s_banned[i]=instead ? atoi(instead) : -1;
+    }
+}
+
+// 1 for a banned artifact, 0 for one that is drawn although the game would
+// not, -1 to leave it as it is.
+static int artifactOption(int id)
+{
+    const bool ranks=handles(onBattleExperience);
+    if (contentRow("artifacts.ban",id) || (!ranks && contentRow("artifacts.banWithoutRanks",id)) ||
+        (!commandersEnabled() && !handles(onGearRoll) && contentRow("artifacts.banWithoutCommanders",id)))
+        return 1;
+    return contentRow("artifacts.allow",id) || (ranks && contentRow("artifacts.allowWithRanks",id)) ? 0 : -1;
 }
 
 void applyArtifactRules()
 {
-    if (!handles(onMapOptions))
+    if (!content("artifacts"))
         return;
     for (int i=0; i<kNumArtifactTypes; ++i) {
         // A rule may enable a loaded item before the map's own bans.
         // Slots 144 and 145 are cursor icons, never equipment.
         const bool installed = relicAvailable(i) ||
             (i>=eArtifactAxeOfSmashing && artifactTable[i].m_name && *artifactTable[i].m_name);
-        const int change = s_options.artifacts[i];
+        const int change = artifactOption(i);
         if (i>=141 && change>=0 && (change || installed))
             artifactTable[i].m_disabled=change!=0;
-        if (s_options.noAssembly[i])
+        if (contentRow("artifacts.loose",i))
             artifactTable[i].m_targetCombo=-1;
     }
 }
 
 static bool forbidden(int id)
 {
-    return unsigned(id)<kNumSpells && s_options.spells[id]!=0;
+    return unsigned(id)<kNumSpells && s_banned[id]>=0;
+}
+
+// The bans hold for a source of spells unless features name only others.
+static bool restricted(const char* source)
+{
+    return content("spells.ban") && (!content("spells.only") || content(std::string("spells.only.")+source));
 }
 
 // New adventure rewards follow the scroll and treasure policy.
 bool optionBan(int spell)
 {
-    return s_options.scrolls && forbidden(spell);
+    return forbidden(spell) && restricted("scrolls");
 }
 
 bool guildBan(int spell)
 {
-    return s_options.guild && forbidden(spell);
+    return forbidden(spell) && restricted("guilds");
 }
 
 bool extensionHeroes()
 {
-    return s_options.extensions;
+    return setting(World::SettingExtensionHeroes)!=0;
 }
 
 static int drawSpell(int level);
@@ -144,7 +158,7 @@ static void banStartingSpells()
             if (!forbidden(spell) || !who->is_in_spellbook(SpellID(spell)))
                 continue;
             who->SetSpellAccess(SpellID(spell),false,false);
-            int next=s_options.substitute[spell];
+            int next=s_banned[spell];
             if (unsigned(next)>=kNumSpells || forbidden(next) || gpGame->m_spellDisabledInfo[next])
                 next=drawSpell(akSpellTraits[spell].m_level);
             if (next>=0)
@@ -158,19 +172,20 @@ static void banStartingSpells()
 void applyRestrictions(bool loading)
 {
     int i;
-    if (s_options.guild && s_options.shrines && s_options.scholars && s_options.scrolls && s_options.starting)
+    if (restricted("guilds") && restricted("shrines") && restricted("scholars") && restricted("scrolls") &&
+        restricted("heroes"))
         for (i=0; i<kNumSpells; ++i)
             if (forbidden(i))
                 gpGame->spellAllocInfo[i]=gpGame->m_spellDisabledInfo[i]=true;
-    if (!loading && handles(onMapOptions)) {
+    if (!loading && content("artifacts")) {
         for (i=0; i<kNumArtifacts; ++i)
-            if (s_options.artifacts[i]>0)
+            if (artifactOption(i)>0)
                 gpGame->reservedArtifactInfo[i]=true;
         // UN:A in scripts 53 and 78 sets these bans before any player visits a place.
         // Keep them out of the players' knowledge flags.
         unsigned bans = 0;
         for (i = 0; i < ExtraBanCount && FirstExtraBan+i < kNumArtifactTypes; ++i)
-            if (s_options.artifacts[FirstExtraBan+i] > 0)
+            if (artifactOption(FirstExtraBan+i) > 0)
                 bans |= 1u << i;
         store(ArtifactBans, 0, bans);
     }
@@ -208,10 +223,10 @@ static void keepSetup(const NewmapCell& c)
 // Gives the objects of the finished map other spells for the banned ones.
 void restrictSources()
 {
-    if (s_options.starting && !gbInCampaign)
+    if (restricted("heroes") && !gbInCampaign)
         banStartingSpells();
     NewmapCell* c;
-    if (s_options.shrines)
+    if (restricted("shrines"))
         for (int kind=SHRINE1; kind<=SHRINE3; ++kind) {
             type_point at(-1,0,0);
             while ((c=nextObject(kind,-1,at))!=NULL) {
@@ -224,7 +239,7 @@ void restrictSources()
                 keepSetup(*c);
             }
         }
-    if (s_options.scholars) {
+    if (restricted("scholars")) {
         type_point at(-1,0,0);
         while ((c=nextObject(SCHOLAR,-1,at))!=NULL) {
             if (c->GetScholarAward()!=const_scholar_spell)
@@ -242,7 +257,7 @@ void restrictSources()
             keepSetup(*c);
         }
     }
-    if (!s_options.scrolls)
+    if (!restricted("scrolls"))
         return;
     type_point scroll(-1,0,0);
     while ((c=nextObject(SPELL_SCROLL,-1,scroll))!=NULL) {

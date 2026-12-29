@@ -167,49 +167,71 @@ GenerationEntry::GenerationEntry(const TRmgTreasure& treasure)
 
 PluginRandom g_generationRandom;
 
-// A settings roll uses five words plus a shift for each nonzero factor.
-// Read the maximum from a copy, then commit only the accepted request.
-// This stream also supplies the information pictures and Spell Market.
-static bool editRule(const TRmgKind& kind, int subtype, int limit, int mode, TRmgKindRule& rule, int* page)
+// Any negative number leaves the limit or the price to the game.
+void generationRule(TRmgKindRule& rule)
 {
-    GenerationEdit input = { mode, kind.m_type, kind.m_variant, subtype, limit,
-        { rule.m_enabled, rule.m_mapLimit, rule.m_zoneLimit, rule.m_value, rule.m_weight }, {0} };
-    if (mode == GenerationModeRoll) {
-        PluginRandom preview = g_generationRandom;
-        for (int i = 0; i < 7; ++i)
-            input.rolls[i] = preview.next();
-    }
-    GenerationEditResult result = {0};
-    if (!queryMenu(input, result))
-        return false;
-    if (mode == GenerationModeRoll)
-        for (int i = 0; i < 5 + result.extraRolls; ++i)
-            g_generationRandom.next();
-    rule.m_enabled = result.enabled != 0;
-    rule.m_mapLimit = result.mapLimit;
-    rule.m_zoneLimit = result.zoneLimit;
-    rule.m_value = result.value;
-    rule.m_weight = result.density;
-    if (page)
-        *page = result.page;
-    return true;
-}
-
-bool generationRule(const TRmgKind& kind, TRmgKindRule& rule)
-{
-    return editRule(kind, kind.m_variant, -1, GenerationModeGenerate, rule, NULL);
+    rule.m_enabled = rule.m_enabled && rule.m_mapLimit && rule.m_zoneLimit && rule.m_weight && rule.m_weight >= -1;
+    rule.m_mapLimit = max(-1, rule.m_mapLimit);
+    rule.m_zoneLimit = max(-1, rule.m_zoneLimit);
+    rule.m_value = max(-1, rule.m_value);
+    rule.m_weight = max(-1, min(99999, rule.m_weight));
 }
 
 TRmgKindRule GenerationEntry::limited(const TRmgKindRule& rule) const
 {
     TRmgKindRule result = rule;
-    return editRule(kind, subtype, typeLimit, GenerationModeEdit, result, NULL) ? result : chosen;
+    result.m_mapLimit = max(0, min(max(typeLimit, 0), rule.m_mapLimit));
+    result.m_zoneLimit = max(0, min(result.m_mapLimit, rule.m_zoneLimit));
+    generationRule(result);
+    return result;
+}
+
+// One or two words of the stream: a factor of 0 leaves the number.
+static int randomAmount(int original)
+{
+    const int base = max(2, original), factor = g_generationRandom.next() % 15;
+    if (!factor)
+        return base;
+    const __int64 raised = __int64(base) * factor >> g_generationRandom.next() % 5;
+    return raised > INT_MAX ? INT_MAX : int(raised);
 }
 
 TRmgKindRule GenerationEntry::random() const
 {
-    TRmgKindRule result = standard;
-    return editRule(kind, subtype, typeLimit, GenerationModeRoll, result, NULL) ? result : chosen;
+    TRmgKindRule rule = standard;
+    rule.m_enabled = g_generationRandom.next() % 2 == 1;
+    int word = g_generationRandom.next();
+    rule.m_mapLimit = standard.m_mapLimit > 100 ? word % 100 : word % max(standard.m_mapLimit, 2);
+    word = g_generationRandom.next();
+    rule.m_zoneLimit = standard.m_zoneLimit > 100 ? word % 100 / 2 : word % max(standard.m_zoneLimit, 2);
+    rule.m_value = randomAmount(standard.m_value);
+    rule.m_weight = randomAmount(standard.m_weight);
+    return limited(rule);
+}
+
+// The pages of the settings window. Landmarks depend on their subtype.
+int GenerationEntry::pageOf(int type, int subtype)
+{
+    static const int places[] = {7, 13, 14, 22, 28, 30, 31, 35, 38, 48, 49, 51, 56, 57, 58, 60, 64, 78, 80, 94, 95, 96, 97,
+                                 99, 105, 106, 108, 110, FREELANCERS_GUILD, -1};
+    static const int lessons[] = {2, 4, 23, 32, 41, 47, 61, 81, 88, 89, 90, 92, 100, 102, 104, 107, 113, -1};
+    static const int income[] = {39, 55, 109, 112, Warehouse, -1};
+    static const int banks[] = {CREATURE_BANK, 24, 25, 84, 85, -1};
+    static const int dwellings[] = {CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, -1};
+    static const int prisons[] = {PRISON, -1};
+    static const int landmarks[] = {PYRAMID, -1};
+    static const int treasure[] = {12, 29, 76, 79, 82, 86, 101, -1};
+    static const int boxes[] = {BLACK_BOX, -1};
+    static const int* const pages[] = {places, lessons, income, banks, dwellings, prisons, landmarks, treasure, boxes};
+    if (type == PYRAMID && !subtype)
+        return 1;
+    if (type == AbyssPlace)
+        return subtype == 2 || subtype == 6 ? 1 : 0;
+    for (int page = 0; page < sizeof(pages) / sizeof(*pages); ++page)
+        for (const int* kind = pages[page]; *kind >= 0; ++kind)
+            if (*kind == type)
+                return page;
+    return NoPage;
 }
 
 static bool same(const TRmgKindRule& one, const TRmgKindRule& other)
@@ -285,10 +307,8 @@ void GenerationSettings::populate()
             if (rule->m_weight != TRmgKindRule::OfGame)
                 entry.standard.m_weight = rule->m_weight;
         }
-        if (!editRule(entry.kind, entry.subtype, entry.typeLimit, GenerationModeEdit, entry.standard, &entry.page)) {
-            entries.clear();
-            return;
-        }
+        entry.standard = entry.limited(entry.standard);
+        entry.page = GenerationEntry::pageOf(entry.kind.m_type, entry.subtype);
         if (entry.page != NoPage && !blocked[entry.kind.m_type])
             m_editable.set(entry.page);
         entry.chosen = entry.standard;

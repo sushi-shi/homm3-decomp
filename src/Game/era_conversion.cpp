@@ -74,7 +74,7 @@ void scatterSites()
 {
     enum { Retained = 1, Limit = 2 };
     const Rules::Api* api = Rules::active();
-    if (!api || !generatedMap() || handles(onGenerationRow))
+    if (!api || !generatedMap() || moduleSetting("world_generation") > 0)
         return;
     const int kind[Rules::Placements] = {SEPULCHER, MYSTICAL_GARDEN, CREATURE_BANK, SHRINE1,
                                   TRAINING_GROUNDS, WITCH_HUT, WINDMILL};

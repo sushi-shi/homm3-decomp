@@ -3,11 +3,20 @@
 
 #include "rule_api.h"
 #include <limits.h>
+#include <string>
 #include <vector>
 
 class TAbstractFile;
 class armyGroup;
 namespace Era {
+// The tables that the features of the running game define, see "Content" in
+// AUTHORING.md. A cell as text, "" for a group of rows, NULL for nothing.
+const char* content(const std::string& path);
+const char* contentRow(const char* table, int id);
+// The same for the features chosen in the menu, before a game runs.
+const char* menuContent(const std::string& path);
+std::vector<std::string> menuContentNames(const std::string& path);
+
 namespace Rules {
 
 const Api* active();

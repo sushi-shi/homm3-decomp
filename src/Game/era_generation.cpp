@@ -86,7 +86,25 @@ bool generationEnabled()
     return chosenModule("world_generation") > 0;
 }
 
-static bool generationProfile(GenerationProfileResult& profile);
+// A mod's Lang files come before the tables of the pack. Both use the same
+// names, RMG.objectGeneration.<type>.<subtype>.value for instance.
+static const char* generationText(const std::string& key)
+{
+    const char* text = findModText(key);
+    return text || !generationEnabled() ? text : menuContent(key);
+}
+
+static std::vector<std::string> generationNames(const std::string& place)
+{
+    std::vector<std::string> names = modNames(place);
+    if (generationEnabled()) {
+        const std::vector<std::string> own = menuContentNames(place);
+        for (unsigned int i = 0; i < own.size(); ++i)
+            if (std::find(names.begin(), names.end(), own[i]) == names.end())
+                names.push_back(own[i]);
+    }
+    return names;
+}
 
 struct ObjectRow {
     char picture[16];
@@ -121,17 +139,17 @@ static bool supportedKind(int type, int subtype)
     return true;
 }
 
-// RMG.objectGeneration.<type>.<subtype> can have both rules and pictures.
+// A type or a subtype can have both rules and pictures.
 std::vector<TRmgKind> configuredKinds()
 {
     std::vector<TRmgKind> kinds;
-    const std::vector<std::string> types = modNames("RMG.objectGeneration");
+    const std::vector<std::string> types = generationNames("RMG.objectGeneration");
     for (unsigned int i = 0; i < types.size(); ++i) {
         const int type = childNumber(types[i]);
         if (type < 0 || type >= ADVENTURE_OBJECT_TRAIT_COUNT)
             continue;
         kinds.push_back(TRmgKind(type, TRmgExtension::AnyVariant));
-        const std::vector<std::string> names = modNames(placeKey(type, TRmgExtension::AnyVariant));
+        const std::vector<std::string> names = generationNames(placeKey(type, TRmgExtension::AnyVariant));
         for (unsigned int j = 0; j < names.size(); ++j) {
             const int subtype = childNumber(names[j]);
             if (supportedKind(type, subtype))
@@ -143,15 +161,7 @@ std::vector<TRmgKind> configuredKinds()
 
 // 0x1001FA00. A malformed property must never reach the game's objects.txt
 // reader. It assumes nine complete fields and exactly nine terrain bits.
-static int readBits(const std::string& field, unsigned start, unsigned count)
-{
-    int mask = 0;
-    for (unsigned i = start; i < start + count; ++i)
-        mask = 2 * mask + (field[i] - '0');
-    return mask;
-}
-
-static bool propertyRow(const char* line, std::string& text, bool& disable, GenerationPicture* picture = NULL)
+static bool propertyRow(const char* line, std::string& text, bool& disable)
 {
     std::istrstream input(line);
     std::string fields[9], extra;
@@ -175,19 +185,6 @@ static bool propertyRow(const char* line, std::string& text, bool& disable, Gene
     if (!supportedKind(childNumber(fields[5]), childNumber(fields[6])) ||
         category < 0 || category >= kNumSlotCategories || underlay < 0 || underlay > 1)
         return false;
-    if (picture) {
-        strcpy(picture->name, fields[0].c_str());
-        picture->kind = childNumber(fields[5]);
-        picture->variant = childNumber(fields[6]);
-        for (i = 0; i < 6; ++i) {
-            picture->walk[i] = readBits(fields[1], i * 8, 8);
-            picture->visit[i] = readBits(fields[2], i * 8, 8);
-        }
-        picture->allowed = readBits(fields[3], 0, 9);
-        picture->terrain = readBits(fields[4], 0, 9);
-        picture->category = category;
-        picture->flat = underlay;
-    }
     disable = fields[4] == "000000000";
     text = fields[0];
     for (i = 1; i < 9; ++i)
@@ -238,70 +235,19 @@ static void disablePicture(std::string& line)
         line.replace(at, line.find_first_of(" \t", at) - at, "000000000");
 }
 
-static void appendBits(std::string& line, int mask, int width)
-{
-    while (width)
-        line += (mask & (1 << --width)) ? '1' : '0';
-}
-
-// The two six-byte masks and two nine-bit terrain sets have already
-// passed the query's bounds. Reject an unknown object or non-resource
-// name before handing the line to the object's legacy stream reader.
-static bool pictureLine(const GenerationPicture& picture, std::string& line)
-{
-    if (!supportedKind(picture.kind, picture.variant) || !*picture.name ||
-        strpbrk(picture.name, "\\/: \t\r\n\v\f"))
-        return false;
-    line = picture.name;
-    line += ' ';
-    int i;
-    for (i = 0; i < 6; ++i)
-        appendBits(line, picture.walk[i], 8);
-    line += ' ';
-    for (i = 0; i < 6; ++i)
-        appendBits(line, picture.visit[i], 8);
-    line += ' ';
-    appendBits(line, picture.allowed, 9);
-    line += ' ';
-    appendBits(line, picture.terrain, 9);
-    line += " " + numberText(picture.kind) + " " + numberText(picture.variant) +
-            " " + numberText(picture.category) + " " + numberText(picture.flat);
-    return true;
-}
-
 // 0x10020850. Replace every row with the same picture, type and subtype.
 // The generator draws among the rows of a kind, so preserve their order.
-static bool addProperties(std::vector<std::string>& lines, std::vector<ObjectRow>& rows,
-                          const std::string& name, int source, int count,
-                          const TRmgKind* expected = NULL)
+static void addProperties(std::vector<std::string>& lines, std::vector<ObjectRow>& rows,
+                          const std::string& name, const TRmgKind* expected = NULL)
 {
-    for (int i = 0; ; ++i) {
-        const char* line = findModText(name + ".properties." + numberText(i));
-        if (!line && i >= count)
-            return true;
-        GenerationTemplate input = {0};
-        input.source = source;
-        input.kind = expected ? expected->m_type : -1;
-        input.variant = expected ? expected->m_variant : -1;
-        input.index = i;
-        input.configured = line != NULL;
+    const char* line;
+    for (int i = 0; (line = generationText(name + ".properties." + numberText(i))) != NULL; ++i) {
         std::string text;
-        bool disable = false;
-        input.valid = line && propertyRow(line, text, disable, &input.picture);
-        GenerationTemplateResult result = {0};
-        if (!generationEnabled()) {
-            result.use = input.configured && input.valid;
-            if (result.use)
-                result.picture = input.picture;
-        } else if (!queryMenu(input, result))
-            return false;
-        if (!result.use)
-            continue;
+        bool disable;
         ObjectRow own;
-        if (!pictureLine(result.picture, text) || !readRow(text.c_str(), own) ||
+        if (!propertyRow(line, text, disable) || !readRow(text.c_str(), own) ||
             (expected && (expected->m_type != own.type || expected->m_variant != own.subtype)))
             continue;
-        disable = !result.picture.terrain;
         // The extra terrain and bank packs are optional. A missing DEF
         // must never turn into an object in a newly generated map.
         if (!disable && !ResourceManager::PointToSpriteResource(own.picture))
@@ -325,44 +271,33 @@ static bool addProperties(std::vector<std::string>& lines, std::vector<ObjectRow
     }
 }
 
-static bool addRows(std::vector<std::string>& lines, std::vector<ObjectRow>* applied = NULL,
-                    const GenerationProfileResult* profile = NULL)
+static bool hasPictures(const TRmgKind& kind)
 {
-    GenerationProfileResult current = {0};
-    if (!profile) {
-        if ((!menuRevision() && !prepareMenu()) || !generationProfile(current))
-            return false;
-        profile = &current;
-    }
+    return kind.m_variant >= 0 && generationText(placeKey(kind.m_type, kind.m_variant) + ".properties.0") != NULL;
+}
+
+static bool addRows(std::vector<std::string>& lines, std::vector<ObjectRow>* applied = NULL)
+{
+    if (!menuRevision() && !prepareMenu())
+        return false;
     std::vector<ObjectRow> rows(lines.size());
     int i;
     for (i = 0; i < lines.size(); ++i)
         if (!readRow(lines[i].c_str(), rows[i]))
             rows[i].type = rows[i].subtype = -1;
-    typedef std::map<TRmgKind, int> ObjectProperties;
-    ObjectProperties pictures;
-    for (i = 0; i < profile->count; ++i) {
-        const GenerationKey& key = profile->definitions[i];
-        if (key.variant >= 0 && key.pictures)
-            pictures[TRmgKind(key.kind, key.variant)] = key.pictures;
-    }
     const std::vector<TRmgKind> kinds = configuredKinds();
+    std::set<TRmgKind> pictured;
     for (i = 0; i < kinds.size(); ++i)
-        if (kinds[i].m_variant >= 0 && !pictures.count(kinds[i]) &&
-                hasModText(placeKey(kinds[i].m_type, kinds[i].m_variant) + ".properties.0"))
-            pictures[kinds[i]] = 0;
-    for (ObjectProperties::iterator it = pictures.begin(); it != pictures.end(); ++it)
-        if (!addProperties(lines, rows, placeKey(it->first.m_type, it->first.m_variant),
-                           TemplateSourceObject, it->second, &it->first))
-            return false;
-    if (!addProperties(lines, rows, "RMG.wog", TemplateSourceSnow, profile->snow) ||
-        !addProperties(lines, rows, "RMG.wog fix lite", TemplateSourceFixes, profile->fixes))
-        return false;
+        if (hasPictures(kinds[i]))
+            pictured.insert(kinds[i]);
+    for (std::set<TRmgKind>::const_iterator it = pictured.begin(); it != pictured.end(); ++it)
+        addProperties(lines, rows, placeKey(it->m_type, it->m_variant), &*it);
+    addProperties(lines, rows, "RMG.wog");
+    addProperties(lines, rows, "RMG.wog fix lite");
     const std::vector<std::string> mods = modNames("RMG");
     for (i = 0; i < mods.size(); ++i)
-        if (mods[i] != "wog" && mods[i] != "wog fix lite" &&
-            !addProperties(lines, rows, "RMG." + mods[i], TemplateSourceCustom, 0))
-            return false;
+        if (mods[i] != "wog" && mods[i] != "wog fix lite")
+            addProperties(lines, rows, "RMG." + mods[i]);
     if (applied)
         applied->swap(rows);
     return true;
@@ -548,10 +483,10 @@ void exportMapObjects(ConfigurationExport& output)
     }
 }
 
-static bool readPrototypes(std::vector<TObjectType>& prototypes, const GenerationProfileResult& profile)
+static bool readPrototypes(std::vector<TObjectType>& prototypes)
 {
     std::vector<std::string> lines;
-    if (!readObjectRows(lines) || !addRows(lines, NULL, &profile))
+    if (!readObjectRows(lines) || !addRows(lines))
         return false;
     prototypes.clear();
     prototypes.resize(lines.size());
@@ -566,125 +501,206 @@ static bool readPrototypes(std::vector<TObjectType>& prototypes, const Generatio
 
 enum { Any = TRmgExtension::AnyVariant, Same = TRmgKindRule::OfGame };
 
-// Zero is a real limit. Reserve Same for a missing setting.
-static int configuredLimit(const std::string& key, int fallback)
-{
-    int value;
-    return parseModNumber(findModText(key), value) ? max(value, 0) : fallback;
-}
-
-static bool generationProfile(GenerationProfileResult& profile)
-{
-    const GenerationProfile input = { configuredLimit("RMG.objectGeneration.map", Same),
-                                      configuredLimit("RMG.objectGeneration.zone", Same) };
-    return !generationEnabled() || queryMenu(input, profile);
-}
-
 std::vector<int> declaredVariants(int type)
 {
     std::vector<int> variants;
-    GenerationProfileResult profile = {0};
-    if ((menuRevision() || prepareMenu()) && generationProfile(profile))
-        for (int i = 0; i < profile.count; ++i) {
-            const GenerationKey& key = profile.definitions[i];
-            if (key.kind == type && key.variant >= 0 && key.pictures)
-                variants.push_back(key.variant);
+    if ((menuRevision() || prepareMenu()) && generationEnabled()) {
+        const std::vector<std::string> names = menuContentNames(placeKey(type, Any));
+        for (unsigned int i = 0; i < names.size(); ++i) {
+            const int variant = childNumber(names[i]);
+            if (variant >= 0 && menuContent(placeKey(type, variant) + ".properties"))
+                variants.push_back(variant);
         }
+        std::sort(variants.begin(), variants.end());
+    }
     return variants;
 }
 
-static bool readHeroes(bool original, const GenerationProfileResult& profile,
-                       std::bitset<kNumHeroes>& available)
+// Campaign and other special heroes appear only when all heroes may.
+static void readHeroes(bool original, std::bitset<kNumHeroes>& available)
 {
-    GenerationHeroes input = {0};
-    input.original = original;
-    input.campaign = profile.expansionHeroes;
-    int id;
-    for (id = 0; id < kNumHeroes; ++id) {
-        const THeroTraits& traits = akHeroTraits[id];
-        input.special[id] = traits.m_special;
-        input.classic[id] = traits.m_availableInOriginal;
-        input.expansion[id] = traits.m_availableInExpansion;
+    const bool special = chosenModule("extension_heroes") > 0 || chosenModule("advanced_classes") > 0;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        const THeroTraits& hero = akHeroTraits[id];
+        available[id] = original ? hero.m_availableInOriginal && (special || !hero.m_special) :
+                                   special || (hero.m_availableInExpansion && !hero.m_special);
     }
-    GenerationHeroesResult result = {0};
-    if (!queryMenu(input, result))
-        return false;
-    for (id = 0; id < kNumHeroes; ++id)
-        available[id] = result.allowed[id] != 0;
-    return true;
 }
 
 bool generationHeroes(bool original, std::bitset<kNumHeroes>& available)
 {
-    GenerationProfileResult profile = {0};
-    return (menuRevision() || prepareMenu()) && generationProfile(profile) &&
-        readHeroes(original, profile, available);
+    if ((!menuRevision() && !prepareMenu()) || !generationEnabled())
+        return false;
+    readHeroes(original, available);
+    return true;
 }
 
-// Preserve the distinction between absent fields, a zero limit and a
-// request for automatic valuation (-1).
-static void readOverrides(GenerationRow& row)
+// What a mod or the pack says about a type or a subtype. Same stands for a
+// missing limit, as zero is a real one. A value of -1 asks the generator.
+struct KindSettings {
+    int enabled, mapLimit, zoneLimit, value, density;
+    bool hasValue, hasDensity;
+    bool any() const
+    {
+        return enabled != Same || mapLimit != Same || zoneLimit != Same || hasValue || hasDensity;
+    }
+};
+
+static KindSettings readKind(const std::string& place, const char* (*text)(const std::string&))
 {
-    const std::string key = placeKey(row.kind, row.variant) + ".";
+    KindSettings s = { Same, Same, Same, 0, 0, false, false };
     int value;
-    GenerationOverrides& fields = row.overrides;
-    fields.enabled = parseModNumber(findModText(key + "enabled"), value) ? int(value != 0) : -1;
-    fields.mapLimit = configuredLimit(key + "map", Same);
-    fields.zoneLimit = configuredLimit(key + "zone", Same);
-    fields.value = parseModNumber(findModText(key + "value"), value) ? max(-1, value) : -2;
-    fields.hasDensity = parseModNumber(findModText(key + "density"), fields.density);
-    // A site may enter the draw through a visit rule alone.
+    if (parseModNumber(text(place + ".enabled"), value))
+        s.enabled = value != 0;
+    if (parseModNumber(text(place + ".map"), value))
+        s.mapLimit = max(value, 0);
+    if (parseModNumber(text(place + ".zone"), value))
+        s.zoneLimit = max(value, 0);
+    s.hasValue = parseModNumber(text(place + ".value"), value);
+    if (s.hasValue)
+        s.value = max(-1, value);
+    s.hasDensity = parseModNumber(text(place + ".density"), s.density);
+    return s;
+}
+
+static void applyKind(const KindSettings& s, TRmgKindRule& rule)
+{
+    if (s.enabled != Same)
+        rule.m_enabled = s.enabled != 0;
+    if (s.mapLimit != Same)
+        rule.m_mapLimit = s.mapLimit;
+    if (s.zoneLimit != Same)
+        rule.m_zoneLimit = s.zoneLimit;
+    if (s.hasValue)
+        rule.m_value = s.value;
+    if (s.hasDensity)
+        rule.m_weight = s.density;
+}
+
+// A site may enter the draw through a visit rule alone.
+static bool scatters(const TRmgKind& kind)
+{
     const Rules::Api* api = Rules::catalogue();
-    if (api && row.kind == PYRAMID && row.variant > 0)
+    if (api && kind.m_type == PYRAMID && kind.m_variant > 0)
         for (unsigned i = 0; i < api->triggerCount; ++i) {
             const Rules::Trigger& t = api->triggers[i];
-            if (t.source == Rules::Visit && t.scatter && t.object == row.kind && t.subtype == row.variant) {
-                row.scatter = true;
-                break;
-            }
+            if (t.source == Rules::Visit && t.scatter && t.object == kind.m_type && t.subtype == kind.m_variant)
+                return true;
         }
+    return false;
+}
+
+static bool dwellingEnabled(int variant)
+{
+    return variant < 80 || variant > 100 || chosenModule(variant < 89 ? "elite_dwellings" : "wild_dwellings") > 0;
 }
 
 // The prototype table can contain several pictures of the same subtype.
-// Keep only native table references here. Eligibility and valuation belong
-// to the profile, including the four creature slots of a Golem Factory.
-static void readCreatures(TRmgExtension& extension, const TRmgKind& kind, GenerationRow& row)
+// `value` is what the creatures of a dwelling are worth together.
+static bool extendedKind(TRmgExtension& extension, const TRmgKind& kind, bool pictured, int& value)
 {
+    value = 0;
     if (kind.m_variant < 0)
-        return;
-    if (kind.m_type == CREATURE_BANK) {
-        row.extended = row.pictured && addedBank(kind.m_variant);
-        return;
-    }
+        return false;
+    if (kind.m_type == CREATURE_BANK)
+        return pictured && addedBank(kind.m_variant);
     if (kind.m_type != CREATURE_GENERATOR_1 && kind.m_type != CREATURE_GENERATOR_4)
-        return;
+        return false;
     const TCreatureType* units = dwellingCreatures(kind.m_type, kind.m_variant);
     if (!units)
-        return;
+        return false;
     const bool single = kind.m_type == CREATURE_GENERATOR_1;
     const int count = single ? 1 : GENERATOR_CREATURE_SLOTS;
     for (int i = 0; i < count; ++i)
         if (units[i] != eCreatureNone)
-            row.creatureValues[i] = akCreatureTypeTraits[units[i]].AI_value;
+            value = min(INT_MAX - akCreatureTypeTraits[units[i]].AI_value, value) + akCreatureTypeTraits[units[i]].AI_value;
     const int limit = single ? int(ERA_CREATURE_GENERATOR_1_TYPE_COUNT) : int(CREATURE_GENERATOR_4_TYPE_COUNT);
-    if (row.pictured && kind.m_variant >= limit) {
-        extension.m_extraDwellings[kind] = units;
-        row.extended = true;
-    }
+    if (!pictured || kind.m_variant < limit)
+        return false;
+    extension.m_extraDwellings[kind] = units;
+    return true;
 }
 
-// A type is visited first (-1), then the variants in draw order. A script
-// may customize an ordinary game object even when it has no Lang file.
-static bool readSettings(TRmgExtension& extension, const GenerationProfileResult& profile)
+// The game draws its own kinds. "Extra" ones get a draw of their own, and
+// the scroll of level six comes after all others.
+enum DrawOrder { DrawnByGame, DrawnExtra, DrawnLast };
+
+static DrawOrder drawOrder(const TRmgKind& kind, bool pictured, bool extended, const TRmgKindRule& rule)
+{
+    const std::string place = placeKey(kind.m_type, kind.m_variant);
+    if (kind.m_type == CREATURE_GENERATOR_1 && !dwellingEnabled(kind.m_variant))
+        return DrawnByGame;
+    if (kind.m_type == SPELL_SCROLL && kind.m_variant == 6)
+        return DrawnLast;
+    if (kind.m_variant < 0 || !pictured)
+        return DrawnByGame;
+    if (kind.m_type == PYRAMID && kind.m_variant > 0) {
+        const char* feature = menuContent(place + ".feature");
+        return scatters(kind) || (feature && chosenModule(feature) > 0) ? DrawnExtra : DrawnByGame;
+    }
+    if (kind.m_type == CREATURE_BANK && kind.m_variant >= 11 && kind.m_variant <= 20)
+        return chosenModule("wild_banks") > 0 ? DrawnExtra : DrawnByGame;
+    const bool listed = menuContent(place) != NULL &&
+        (kind.m_type == CREATURE_BANK || kind.m_type == CREATURE_GENERATOR_4 || kind.m_type == Warehouse ||
+         kind.m_type == AbyssPlace || kind.m_type == FREELANCERS_GUILD);
+    return listed || (extended && (rule.m_value > 0 || rule.m_weight > 0)) ? DrawnExtra : DrawnByGame;
+}
+
+// The settings of a type hold for its subtypes, then come the rows of the
+// pack and of the mods for the subtype itself. False to leave the kind to
+// the game.
+static bool settleKind(const TRmgKind& kind, bool extended, int value, int mapLimit, int zoneLimit,
+                       TRmgKindRule& rule, bool& perKind)
+{
+    const std::string place = placeKey(kind.m_type, kind.m_variant);
+    const KindSettings own = readKind(place, findModText);
+    const bool configured = kind.m_type != SEER && own.any();
+    bool install = configured || extended ||
+        (kind.m_variant == Any && (mapLimit != Same || zoneLimit != Same));
+    if (menuContent(place)) {
+        KindSettings pack = readKind(place, menuContent);
+        // A row may only say that the kind exists.
+        if (pack.enabled)
+            pack.enabled = Same;
+        applyKind(pack, rule);
+        install = true;
+    } else if (scatters(kind)) {
+        // A site of another rule may ask for scattering with an existing
+        // subtype and no settings of its own.
+        install = true;
+        if (rule.m_value < 0)
+            rule.m_value = 5000;
+        if (rule.m_weight < 0)
+            rule.m_weight = 50;
+    }
+    if (configured)
+        applyKind(own, rule);
+    perKind = rule.m_zoneLimit >= 0;
+    if (rule.m_mapLimit < 0)
+        rule.m_mapLimit = mapLimit;
+    if (rule.m_zoneLimit < 0)
+        rule.m_zoneLimit = zoneLimit;
+    if (kind.m_type == CREATURE_GENERATOR_4 && kind.m_variant >= 0 && rule.m_value < 0)
+        rule.m_value = value;
+    // The game's own dwellings have one draw each, including 80 to 100.
+    if (kind.m_type == CREATURE_GENERATOR_1 && !dwellingEnabled(kind.m_variant)) {
+        rule.m_enabled = false;
+        install = true;
+    }
+    return install;
+}
+
+// A type is visited first (-1), then the variants in draw order. Even an
+// ordinary game object may have settings.
+static bool readSettings(TRmgExtension& extension)
 {
     CreatureDefaultsResult roster = {{0}};
     if (!creatureDefaults(roster, true, false))
         return false;
     std::copy(roster.tiers, roster.tiers + kNumCreatureTypes, extension.m_tiers);
-    if (!readHeroes(false, profile, extension.m_heroPool))
-        return false;
+    readHeroes(false, extension.m_heroPool);
     for (int id = 0; id < ADVENTURE_OBJECT_TRAIT_COUNT; ++id)
-        extension.m_blocked[id] = profile.blocked[id] != 0;
+        extension.m_blocked[id] = id == PRISON;
     extension.m_treasures.clear();
     extension.m_rules.clear();
     extension.m_typeLimits.clear();
@@ -705,52 +721,35 @@ static bool readSettings(TRmgExtension& extension, const GenerationProfileResult
             candidates.insert(kind);
         }
     }
-    for (int index = 0; index < profile.count; ++index) {
-        const GenerationKey& key = profile.definitions[index];
-        if (key.variant == Any || supportedKind(key.kind, key.variant))
-            candidates.insert(TRmgKind(key.kind, key.variant));
-    }
 
+    const KindSettings common = readKind("RMG.objectGeneration", findModText);
     std::vector<TRmgKind> last;
-    const GenerationValues standard = { true, Same, Same, Same, Same };
-    GenerationValues inherited = standard;
+    const TRmgKindRule standard = { true, Same, Same, Same, Same };
+    TRmgKindRule inherited = standard;
     for (std::set<TRmgKind>::const_iterator at = candidates.begin(); at != candidates.end(); ++at) {
         const TRmgKind& kind = *at;
         if (kind.m_variant == Any)
             inherited = standard;
-        GenerationRow row = {0};
-        row.kind = kind.m_type;
-        row.variant = kind.m_variant;
-        row.pictured = pictures.count(kind) != 0;
-        row.commonMap = profile.mapLimit;
-        row.commonZone = profile.zoneLimit;
-        row.inherited = inherited;
-        readCreatures(extension, kind, row);
-        readOverrides(row);
-
-        GenerationRowResult result = {0};
-        if (!queryMenu(row, result))
-            return false;
-        if (row.variant >= 0) {
-            if (result.order == GenerationOrderExtra)
-                extension.m_treasures.push_back(kind);
-            else if (result.order == GenerationOrderLast)
-                last.push_back(kind);
-        }
-        if (!result.install)
+        const bool pictured = pictures.count(kind) != 0;
+        int value;
+        const bool extended = extendedKind(extension, kind, pictured, value);
+        TRmgKindRule rule = inherited;
+        bool perKind;
+        const bool install = settleKind(kind, extended, value, common.mapLimit, common.zoneLimit, rule, perKind);
+        const DrawOrder order = drawOrder(kind, pictured, extended, rule);
+        if (order == DrawnExtra)
+            extension.m_treasures.push_back(kind);
+        else if (order == DrawnLast)
+            last.push_back(kind);
+        if (!install)
             continue;
-        const GenerationValues& values = result.values;
-        TRmgKindRule rule = { values.enabled != 0, values.mapLimit, values.zoneLimit,
-                              values.value, values.density };
-        if (!generationRule(kind, rule))
-            return false;
-        if (kind.m_variant == Any) {
-            inherited = values;
-            if (rule.m_mapLimit != Same || rule.m_zoneLimit != Same) {
-                const TRmgExtension::TypeLimit limit = { TAdventureObjectType(kind.m_type),
-                    rule.m_mapLimit, rule.m_zoneLimit, result.perKind != 0 };
-                extension.m_typeLimits.push_back(limit);
-            }
+        if (kind.m_variant == Any)
+            inherited = rule;
+        generationRule(rule);
+        if (kind.m_variant == Any && (rule.m_mapLimit != Same || rule.m_zoneLimit != Same)) {
+            const TRmgExtension::TypeLimit limit = { TAdventureObjectType(kind.m_type),
+                rule.m_mapLimit, rule.m_zoneLimit, perKind };
+            extension.m_typeLimits.push_back(limit);
         }
         extension.m_rules[kind] = rule;
     }
@@ -758,75 +757,78 @@ static bool readSettings(TRmgExtension& extension, const GenerationProfileResult
     return true;
 }
 
+// The price of a dwelling once all main towns stand. The Conflux and the
+// Golem Factory use the mean weekly value over all four slots. The first
+// resident decides which zone can take it.
 static void priceDwelling(const TRmgKind& kind, int value, const TCreatureType* row,
                           const type_random_map_generator& generator, int* prices)
 {
-    GenerationOffer input = {0};
-    input.kind = kind.m_type;
-    input.variant = kind.m_variant;
-    input.value = value;
-    input.towns = generator.get_castle_count();
     int i;
-    for (i = 0; i < kNumTownTypes; ++i)
-        input.counts[i] = generator.m_primaryTownZoneCountsByAlignment[i];
-    for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
-        GenerationResident& unit = input.units[i];
-        unit.id = eCreatureNone;
-        if (i && kind.m_type == CREATURE_GENERATOR_1)
-            continue;
+    for (i = 0; i <= kNumTownTypes; ++i)
+        prices[i] = -1;
+    const bool single = kind.m_type == CREATURE_GENERATOR_1;
+    if (unsigned(row[0]) >= kNumCreatureAndSiegeWeaponTypes || (single && !dwellingEnabled(kind.m_variant)))
+        return;
+    const int slots = single ? 1 : GENERATOR_CREATURE_SLOTS;
+    const int towns = generator.get_castle_count();
+    __int64 total = 0;
+    for (i = 0; i < slots; ++i) {
         if (unsigned(row[i]) >= kNumCreatureAndSiegeWeaponTypes)
             continue;
-        const TCreatureTypeTraits& creature = akCreatureTypeTraits[row[i]];
-        unit.id = row[i];
-        unit.town = creature.townType;
-        unit.growth = creature.growthRate;
-        unit.value = creature.AI_value;
+        const TCreatureTypeTraits& unit = akCreatureTypeTraits[row[i]];
+        const __int64 price = single && value >= 0 ? value : unit.AI_value;
+        __int64 weekly = price * unit.growthRate;
+        if (weekly > INT_MAX)
+            weekly = INT_MAX;
+        total += weekly;
+        if (unit.townType >= 0 && towns > 0) {
+            const int matching = generator.m_primaryTownZoneCountsByAlignment[unit.townType];
+            total += weekly * matching / towns + price * (single ? matching : towns) / 2;
+        }
     }
-    GenerationOfferResult result = {0};
-    if (queryMenu(input, result))
-        std::copy(result.prices, result.prices + kNumTownTypes + 1, prices);
+    total /= slots;
+    prices[akCreatureTypeTraits[row[0]].townType + 1] = total > INT_MAX ? INT_MAX : int(total);
 }
 
-static bool readSpells(TRmgExtension& extension)
+// Travel spells get a scroll draw of their own, the sixth. Water travel is
+// left out of landlocked maps, also from boxes with spells of a school.
+static void readSpells(TRmgExtension& extension)
 {
-    GenerationSpells input = {0};
-    int id;
-    for (id = 0; id < kNumSpells; ++id) {
-        const TSpellTraits& spell = akSpellTraits[id];
-        input.levels[id] = spell.m_level;
-        input.disabled[id] = (spell.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
-        input.hasSchool[id] = spell.m_school != const_invalid_school;
-    }
+    const bool everywhere = !menuContent("spells.only") || menuContent("spells.only.scrolls");
     for (int water = 0; water < 2; ++water) {
-        input.water = water;
-        GenerationSpellsResult result = {{0}};
-        if (!queryMenu(input, result))
-            return false;
         TRmgExtension::SpellPool& pool = extension.m_spells[water];
-        for (int i = 0; i <= TRmgExtension::SpellPool::MaxScrollLevel; ++i)
-            pool.scrolls[i].clear();
+        int id;
+        for (id = 0; id <= TRmgExtension::SpellPool::MaxScrollLevel; ++id)
+            pool.scrolls[id].clear();
         for (id = 0; id < kNumSpells; ++id) {
-            const int level = result.levels[id];
+            const TSpellTraits& spell = akSpellTraits[id];
+            int level = spell.m_level;
+            if (!water && (id == eSpellSummonBoat || id == eSpellSkuttleBoat || id == eSpellWaterWalk))
+                level = 7;
+            else if (id == eSpellFlight || id == eSpellWaterWalk || id == eSpellDimensionWalk || id == eSpellPortal)
+                level = 6;
+            const bool available = level >= 1 && !(spell.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) &&
+                !(everywhere && menuContent("spells.ban." + numberText(id)));
             pool.levels[id] = level;
-            pool.boxes[id] = result.boxes[id] != 0;
-            if (result.scrolls[id] && level <= TRmgExtension::SpellPool::MaxScrollLevel)
+            pool.boxes[id] = available && level <= 5;
+            if (available && spell.m_school != const_invalid_school &&
+                level <= TRmgExtension::SpellPool::MaxScrollLevel)
                 pool.scrolls[level].push_back(static_cast<SpellID>(id));
         }
     }
-    return true;
 }
 
 bool readGeneration(TRmgExtension& extension)
 {
-    GenerationProfileResult profile = {0};
-    if ((!menuRevision() && !prepareMenu()) || !generationProfile(profile))
+    if (!menuRevision() && !prepareMenu())
         return false;
-    if (!readPrototypes(extension.m_prototypes, profile)) {
+    if (!readPrototypes(extension.m_prototypes)) {
         report("random map: WoG's table of objects could not be loaded");
         return false;
     }
     extension.m_priceDwelling = priceDwelling;
-    return readSpells(extension) && readSettings(extension, profile);
+    readSpells(extension);
+    return readSettings(extension);
 }
 
 // Keep the generator and the dialog on the same profile. The settings

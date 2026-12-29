@@ -12,6 +12,38 @@ constexpr SettingRow settingRows[] = {
 };
 static_assert(std::size(settingRows) == World::SettingCount);
 
+// Lists of artifacts for the maps of this game:
+//   ban                 never lies on a map and is never drawn
+//   allow               is drawn, although the game would not, unless banned
+//   allowWithRanks      the same if creatures gain experience
+//   banWithoutRanks     and banned if they do not
+//   banWithoutCommanders
+//   loose               is not assembled into a combination artifact
+void artifacts(Book::Content& to,const Rules::Session& s,const Node& root)
+{
+    root.record({"ban","allow","allowWithRanks","banWithoutRanks","banWithoutCommanders","loose"});
+    for (const auto& [use,items] : root.fields)
+        for (const Node& name : items.list(171))
+            to.rows["artifacts"].rows[use].rows[std::to_string(s.id("Item",name.string()))].text="1";
+}
+
+// Banned spells with what a hero starts with in their place. The ban holds
+// for all sources of spells, or only for those that features name.
+void spells(Book::Content& to,const Rules::Session& s,const Node& root)
+{
+    root.record({"ban","only"});
+    if (root.has("ban"))
+        for (const auto& [name,instead] : root.at("ban").fields)
+            to.rows["spells"].rows["ban"].rows[std::to_string(s.id("Spell",name))].text=
+                std::to_string(s.id("Spell",instead.string()));
+    if (root.has("only")) {
+        static const char* const sources[]={"guilds","shrines","scholars","scrolls","heroes"};
+        const auto& name=root.at("only").string();
+        require(std::find(std::begin(sources),std::end(sources),name)!=std::end(sources),"unknown source of spells "+name);
+        to.rows["spells"].rows["only"].rows[name].text="1";
+    }
+}
+
 void construction(const Book& b, const Construction& e, ConstructionResult& r)
 {
     // The construction code consumes the first permit and queries the
@@ -73,6 +105,37 @@ void assign(T& dest,const K& key,const V& value,const std::string& name)
     const auto [it,added]=dest.emplace(key,value);
     require(added || it->second==value,"conflicting definition for "+name);
 }
+
+// A row has a place, a path of names with dots between them, and cells.
+// Features share a table by adding rows to it. The same cell must agree.
+void merge(Book::Content& to,const Node& from,const std::string& path)
+{
+    if (from.type!=Node::Table) {
+        const std::string text=from.type==Node::String ? from.text : std::to_string(from.number);
+        require(!text.empty() && to.rows.empty() && (to.text.empty() || to.text==text),"conflicting content at "+path);
+        to.text=text;
+        return;
+    }
+    require(to.text.empty(),"conflicting content at "+path);
+    require(!from.fields.empty() || !from.items.empty(),"empty content at "+path);
+    for (const auto& [key,row] : from.fields)
+        if (key!="place") merge(to.rows[key],row,path+"."+key);
+    for (size_t i=0;i<from.items.size();++i)
+        merge(to.rows[std::to_string(i)],from.items[i],path+"."+std::to_string(i));
+}
+}
+
+const Book::Content* Book::content(std::string_view path) const
+{
+    const Content* at=&data.content;
+    while (!path.empty()) {
+        const auto dot=path.find('.');
+        const auto row=at->rows.find(path.substr(0,dot));
+        if (row==at->rows.end()) return nullptr;
+        at=&row->second;
+        path=dot==path.npos ? std::string_view() : path.substr(dot+1);
+    }
+    return at;
 }
 
 int Book::limit(const char* field,int fallback) const
@@ -104,10 +167,31 @@ void Book::settings(int* values) const
 // number, a switch belongs to the first that moves it, and grants add up.
 void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 {
-    root.record({"limits","rules","starting","skillRates","upgrades","fort","creatures"});
+    root.record({"content","artifacts","spells","limits","rules","starting","skillRates","upgrades","fort","creatures"});
     Data isolated;
     Data& d=enabled ? data : isolated;
     for (const auto& [group,map] : fields(root)) {
+        if (group=="content") {
+            for (const Node& row : map.list(4096)) {
+                const std::string& place=row.at("place").string();
+                Content* at=&d.content;
+                for (size_t from=0,dot=0; dot!=place.npos; from=dot+1) {
+                    dot=place.find('.',from);
+                    require(dot!=from && from<place.size(),"invalid place of content "+place);
+                    at=&at->rows[place.substr(from,dot==place.npos ? dot : dot-from)];
+                }
+                merge(*at,row,place);
+            }
+            continue;
+        }
+        if (group=="artifacts") {
+            artifacts(d.content,s,map);
+            continue;
+        }
+        if (group=="spells") {
+            spells(d.content,s,map);
+            continue;
+        }
         for (const auto& [key,value] : fields(map)) {
             if (group=="limits") {
                 require(key=="buildings","unknown limit "+key);

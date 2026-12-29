@@ -60,56 +60,42 @@ void MapSelection::add(int pos, THeroID id)
         player.m_availableHeroes[player.m_availableHeroesCount++] = id;
 }
 
+// Every seat offers the heroes of its town that are free, that the map
+// allows for its color and, on a random map, that the roster has.
 void MapSelection::rebuild(TSingleSelectionWindow& window, const THeroID* remembered)
 {
-    GenerationSelection input = {0};
-    input.generated = window.m_randomMapSelected;
+    int towns[kNumPlayers], chosen[kNumPlayers];
     int pos;
     for (pos = 0; pos < kNumPlayers; ++pos) {
-        input.towns[pos] = gpGame->sSetup.playerPos[pos] < 0 ? eTownNeutral : window.GetDisplayTown(pos);
-        input.chosen[pos] = selected(pos);
-        input.remembered[pos] = remembered ? remembered[pos] : eHeroNone;
+        towns[pos] = gpGame->sSetup.playerPos[pos] < 0 ? eTownNeutral : window.GetDisplayTown(pos);
+        chosen[pos] = selected(pos);
         clear(pos);
     }
-    if (!menuRevision() && !prepareMenu())
+    if ((!menuRevision() && !prepareMenu()) || !generationEnabled())
         return;
-
+    const bool generated = window.m_randomMapSelected;
     std::bitset<kNumHeroes> roster;
-    if (input.generated && !generationHeroes(window.m_commonInstallLevel == GAME_CONTEXT_ROE, roster))
+    if (generated && !generationHeroes(window.m_commonInstallLevel == GAME_CONTEXT_ROE, roster))
         return;
     const std::bitset<kNumHeroes>& allowed = window.m_localHeader.m_header.m_availableHeroes;
-    const bool restricted = input.generated && allowed.any();
+    const bool restricted = generated && allowed.any();
     typedef std::map<THeroID, CMapHeaderData::t_hero_customization> Setups;
     const Setups& setups = gpGame->sMapHeader.m_heroPlayerSetups;
-    int id;
-    for (id = 0; id < kNumHeroes; ++id) {
-        input.classes[id] = akHeroTraits[id].m_class;
-        input.roster[id] = roster[id];
-        input.preview[id] = !restricted || allowed[id];
-        if (gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_FREE)
+    for (int id = 0; id < kNumHeroes; ++id) {
+        if (gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_FREE ||
+            (generated && (!roster[id] || (restricted && !allowed[id]))))
             continue;
         Setups::const_iterator it = setups.find(THeroID(id));
-        input.players[id] = it == setups.end() ? 255 : int(it->second.m_players.to_ulong());
-    }
-    GenerationSelectionResult result = {{0}};
-    if (!queryMenu(input, result))
-        return;
-
-    // Unavailable heroes and per-color bans are hard constraints of
-    // the map. A custom class assignment cannot lift those constraints.
-    for (id = 0; id < kNumHeroes; ++id)
-        if (result.players[id] & ~input.players[id]) {
-            report("GenerationSelection requested a reserved hero");
-            return;
-        }
-    for (pos = 0; pos < kNumPlayers; ++pos) {
-        if (input.towns[pos] == eTownNeutral)
-            continue;
-        for (id = 0; id < kNumHeroes; ++id)
-            if (result.players[id] & (1 << pos))
+        const int colors = it == setups.end() ? 255 : int(it->second.m_players.to_ulong());
+        for (pos = 0; pos < kNumPlayers; ++pos)
+            if (towns[pos] >= 0 && akHeroTraits[id].m_class >= 0 && akHeroTraits[id].m_class / 2 == towns[pos] && (colors & (1 << pos)))
                 add(pos, THeroID(id));
-        select(pos, THeroID(result.chosen[pos]));
     }
+    // All choices of today come before anyone's remembered hero.
+    for (int pass = 0; pass < (remembered ? 2 : 1); ++pass)
+        for (pos = 0; pos < kNumPlayers; ++pos)
+            if (towns[pos] >= 0 && selected(pos) == eHeroNone)
+                select(pos, pass ? remembered[pos] : THeroID(chosen[pos]));
 }
 
 bool MapSelection::taken(int pos, THeroID id)
@@ -175,22 +161,10 @@ int MapSelection::page(int pos, int requested, THeroID (&shown)[PageSize])
     return page;
 }
 
-static bool seatChoice(int pos, bool original, const CNetPlayerHandlerPlayer& player,
-                       GenerationSeat& input, GenerationSeatResult& result)
+// The towns that a seat may choose. The first release has no Conflux.
+static int seatTowns(int pos, bool original)
 {
-    input.player = pos;
-    input.original = original;
-    input.legal = gpGame->sMapHeader.PlayerSlotAttributes[pos].legal_alignments;
-    input.town = player.m_townType;
-    input.bonus = player.m_startBonusIndex;
-    if ((!menuRevision() && !prepareMenu()) || !queryMenu(input, result))
-        return false;
-    if ((result.legal & ~input.legal) ||
-        (result.town != input.town && result.town >= 0 && !(result.legal & (1 << result.town)))) {
-        report("GenerationSeat selected a town outside the map's allowed alignments");
-        return false;
-    }
-    return true;
+    return gpGame->sMapHeader.PlayerSlotAttributes[pos].legal_alignments & (original ? 0xff : 0x1ff);
 }
 
 namespace {
@@ -262,10 +236,7 @@ class SelectionWindow : public FrameWindow {
     void towns()
     {
         const bool change = m_window.CanChooseTown(m_pos);
-        GenerationSeat input = {0};
-        GenerationSeatResult result = {0};
-        const int legal = seatChoice(m_pos, m_window.m_commonInstallLevel == GAME_CONTEXT_ROE,
-                                     m_selection.seat(m_pos), input, result) ? result.legal : 0;
+        const int legal = seatTowns(m_pos, m_window.m_commonInstallLevel == GAME_CONTEXT_ROE);
         m_townMark[0] = NULL;
         if (change) {
             append(new bitmapBorder(Inset, Inset, PortraitWidth, PortraitHeight, RandomTown,
@@ -458,17 +429,15 @@ bool MapSelection::restore(bool conflux, THeroID (&heroes)[kNumPlayers])
         char section[16];
         sprintf(section, "Player%d", i);
         CNetPlayerHandlerPlayer& player = seat(i);
-        GenerationSeat input = {0};
-        input.saved = true;
-        input.savedTown = number(path, section, "Town", -1);
-        input.savedHero = number(path, section, "Hero", -1);
-        input.savedBonus = number(path, section, "Bonus", -1);
-        GenerationSeatResult result = {0};
-        if (seatChoice(i, !conflux, player, input, result)) {
-            player.m_townType = TTownType(result.town);
-            player.m_startBonusIndex = result.bonus;
-            heroes[i] = THeroID(result.hero);
-        }
+        // A town and a bonus are remembered only where the map leaves the choice.
+        const int town = number(path, section, "Town", -1), bonus = number(path, section, "Bonus", -1);
+        if (player.m_townType < 0 && unsigned(town) < kNumTownTypes && (seatTowns(i, !conflux) & (1 << town)))
+            player.m_townType = TTownType(town);
+        if (player.m_startBonusIndex == NEW_MAP_BONUS_RANDOM && unsigned(bonus) <= NEW_MAP_BONUS_RANDOM)
+            player.m_startBonusIndex = bonus;
+        const int id = number(path, section, "Hero", -1);
+        if (player.m_townType >= 0 && unsigned(id) < kNumHeroes)
+            heroes[i] = THeroID(id);
     }
     return true;
 }

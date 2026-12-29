@@ -79,6 +79,7 @@
   "wild_relics": {
     "group": "WoGification",
     "description": "Scatter rare WoG artifacts, Commander gear and Warlord's Banners among ordinary treasures. Trained armies may also find banners at creature banks.",
+    "definitions": {"artifacts": {"allow": ["magicWand", "goldTowerArrow", "monstersPower"]}},
     "events": {
       "Artifact": "wild_treasures.rarities",
       "MapPrepared": [

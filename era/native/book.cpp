@@ -45,6 +45,20 @@ const char* __cdecl providerName(void* session, const char* role)
     return it == b->providers.end() ? nullptr : it->second.c_str();
 }
 
+const char* __cdecl contentText(void* session, const char* path)
+{
+    const Book* b = book(session);
+    const auto* found = b && path ? b->content(path) : nullptr;
+    return found ? found->text.c_str() : nullptr;
+}
+
+const char* __cdecl contentName(void* session, const char* path, unsigned index)
+{
+    const Book* b = book(session);
+    const auto* found = b && path ? b->content(path) : nullptr;
+    return found && index < found->rows.size() ? std::next(found->rows.begin(),index)->first.c_str() : nullptr;
+}
+
 int __cdecl handles(void* session, int event)
 {
     const Book* b = book(session);
@@ -111,7 +125,7 @@ int __cdecl combine(void* session, int event, const void* input, unsigned length
 
 const NativeGame* interface()
 {
-    static const NativeGame game{handles,service,combine,action,attach,selected,providerName,settings};
+    static const NativeGame game{handles,service,combine,action,attach,selected,providerName,settings,contentText,contentName};
     return &game;
 }
 
