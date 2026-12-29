@@ -2370,7 +2370,7 @@ levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
 # Start the level before evaluating career eligibility. Ranks include any
 # earlier accepted changes.
 event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"),
-                        name=Text(32), interactive=bool, stats=Array(Text(24),4), worn=wornItems,
+                        name=Text(32), interactive=bool, worn=wornItems,
                         mapRules=integer, trained=bool, representative=Range(0,27),
                         hero=Range(0,155), owner=Range(-1,7), profession=Range(0,17), level=integer,
                         previous=integer, target=integer, human=bool, owned=bool, setup=bool, started=bool,

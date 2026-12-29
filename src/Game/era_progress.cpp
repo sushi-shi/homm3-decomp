@@ -253,10 +253,6 @@ void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e
     // separate cap, which is lower than the storage limit.
     for (int j = 0; j < kNumPrimarySkills; ++j)
         e.room[j] = min(255, max(0, primaryLimit() - h.GetStoredPrimarySkill(j)));
-    if (phase == HeroLevelPhaseEnter)
-        for (int stat = 0; stat < kNumPrimarySkills; ++stat)
-            if (gStatNames[stat])
-                strncpy(e.stats[stat], gStatNames[stat], sizeof(e.stats[stat]) - 1);
     for (int slot = 0; slot < 3; ++slot)
         e.options[slot] = plan.options[slot];
 }

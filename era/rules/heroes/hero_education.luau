@@ -162,18 +162,18 @@ local function scholarText(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function learn(e: E.HeroLevel, r: E.HeroLevelResult)
-    local rank = e.ranks[skill.learning]
-    if e.phase ~= "enter" or not e.started or rank < 1 then return end
+local function learn(e: E.LevelGained, r: E.LevelGainedResult)
+    local hero = assert(e.hero)
+    local rank = hero:rank(skill.learning)
+    if e.setup or not hero.owner or rank < 1 then return end
     local eligible: {number} = {}
-    for stat = 0, #e.room - 1 do
-        if e.room[stat] > 0 then table.insert(eligible, stat) end
+    for stat = 0, 3 do
+        if hero:primaryRoom(stat) > 0 then table.insert(eligible, stat) end
     end
     if #eligible == 0 or not Chance.succeeds(chance(rank)) then return end
     local chosen = eligible[1 + G.roll(0, #eligible - 1)]
-    r.action = "grant"
-    r.gains[chosen] = 1
-    r.note = T.learning.granted({stat = e.stats[chosen]})
+    hero:improve(chosen, 1)
+    r.note = T.learning.granted({stat = W.game:primaryName(chosen)})
 end
 
 local function learningText(e: E.Description, r: E.DescriptionResult)

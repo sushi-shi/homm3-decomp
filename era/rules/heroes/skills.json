@@ -118,7 +118,7 @@
       "granted": "Learning grants +1 {stat}.",
       "skill": "Each level brings a {chance} chance of an extra primary skill point."
     },
-    "events": {"HeroLevel": "hero_education.learn", "Description": "hero_education.learningText"},
+    "events": {"LevelGained": "hero_education.learn", "Description": "hero_education.learningText"},
     "attributes": ["chance"],
     "bindings": [
       {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
