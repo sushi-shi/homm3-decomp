@@ -9,7 +9,6 @@ const FactionPolicy& factionPolicy();
 void configureBalance(bool loading);
 void restoreBalance();
 void adoptSkillSpecialty(int id, int skill);
-void presetHeroes();
 void prepareHeroes(bool loading);
 void startHeroes();
 int championPicture(int id);

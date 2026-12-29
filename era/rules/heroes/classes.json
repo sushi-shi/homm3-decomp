@@ -401,7 +401,6 @@
       "Configuring": "career_skills.pictures",
       "MapOptions": {"rule": "career_skills.relics", "priority": 1000},
       "HeroTemplate": "career_roster.template",
-      "HeroPreset": "career_roster.preset",
       "Champion": "career_roster.champion",
       "CreatureSpecialty": "career_roster.specialty",
       "Creature": "career_skills.machines",
@@ -412,6 +411,7 @@
       "SkillRules": "career_skills.rules",
       "TerrainCost": "career_skills.terrain",
       "Navigation": "career_skills.navigation",
+      "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
         {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}}

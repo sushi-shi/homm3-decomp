@@ -447,6 +447,7 @@ command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
         "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first.")
 query("Hero", "base", [("stat", INT)], INT, "A primary skill without worn artifacts.")
 query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can still rise.")
+command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary skill without the help of artifacts, 0 to 127.")
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
         "Raise a primary skill for good. Refused beyond the limit of the game.")
 query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")

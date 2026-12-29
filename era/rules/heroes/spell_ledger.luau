@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local spell = require("./hero_spells").id
 
 type SpellRow = {
@@ -175,11 +176,14 @@ local presets: {[number]: {number}} = table.freeze({
     [155] = {0, 0, 2, 3},
 })
 
-local function startingMagic(e: E.HeroPreset, r: E.HeroPresetResult)
-    local primary = presets[e.hero]
-    if not primary then return end
-    for stat = 0, 3 do r.primary[stat] = primary[stat + 1] end
-    r.mana = r.primary[3] * 10
+-- Heroes who are not on the map yet get their skills as well.
+local function startingMagic(_: E.MapRead, _r: E.MapReadResult)
+    for id = 0, 155 do
+        local primary, hero = presets[id], W.game:hero(id)
+        if not primary or not hero then continue end
+        for stat = 0, 3 do hero:setPrimary(stat, primary[stat + 1]) end
+        hero.mana = primary[4] * 10
+    end
 end
 
 return table.freeze({define = define, startingMagic = startingMagic})

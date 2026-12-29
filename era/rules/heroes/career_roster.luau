@@ -2,6 +2,8 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Careers = require("./careers")
 local A = require("./career_basics")
 local S, U, I = C.skill, C.creature, C.item
 
@@ -397,43 +399,29 @@ local function template(e: E.HeroTemplate, r: E.HeroTemplateResult)
     end
 end
 
-local function preset(e: E.HeroPreset, r: E.HeroPresetResult)
-    local hero = presets[e.hero]
-    if e.absent or not hero then return end
-    if hero.skills then
-        for i, lesson in ipairs(hero.skills) do
-            r.skill[i - 1] = lesson.id
-            r.level[i - 1] = lesson.rank
-        end
-    end
-    if not G.enabled("remagic") then
-        if hero.spells then
-            for i, spell in ipairs(hero.spells) do
-                r.spell[i - 1] = spell.id
-                r.known[i - 1] = spell.known
+-- The settings of the map follow, so its own skills, troops and spells for
+-- a hero win.
+local function preset(_: E.MapRead, _r: E.MapReadResult)
+    for _, hero in ipairs(W.game.heroes) do
+        local change = presets[hero.id]
+        if not change then continue end
+        for _, lesson in ipairs(change.skills or {}) do hero:setSkill(lesson.id, lesson.rank) end
+        if not G.enabled("remagic") then
+            for _, spell in ipairs(change.spells or {}) do
+                if spell.known then hero:teach(spell.id) else hero:forget(spell.id) end
             end
+            for i, value in ipairs(change.primary or {}) do hero:setPrimary(i - 1, value) end
         end
-        if hero.primary then
-            for i, value in ipairs(hero.primary) do r.primary[i - 1] = value end
+        for _, id in ipairs(change.gear or {}) do
+            if not hero:wears(id) then hero:equip(id) end
         end
-    end
-    if hero.gear then
-        for _, id in ipairs(hero.gear) do
-            if id == I.spellBook then
-                r.book = true
-            else
-                r.machines[id - I.ballista] = true
-            end
+        if change.grandmaster then Careers.rank[change.grandmaster]:set(hero, 2) end
+        if change.ability and Careers.commanderStatus:get(hero) > 0 then
+            local abilities = Careers.commanderAbilities
+            abilities:set(hero, bit32.bor(abilities:get(hero), bit32.lshift(1, change.ability)))
         end
-    end
-    if hero.grandmaster then r.grandmaster = hero.grandmaster end
-    if hero.ability then
-        r.commanderAbilities = bit32.bor(r.commanderAbilities, bit32.lshift(1, hero.ability))
-    end
-    if hero.troops then
-        for _, troop in ipairs(hero.troops) do
-            r.unit[troop.slot] = troop.unit
-            r.count[troop.slot] = G.roll(troop.low, troop.high)
+        for _, troop in ipairs(change.troops or {}) do
+            hero.army:put(troop.slot + 1, troop.unit, G.roll(troop.low, troop.high))
         end
     end
 end

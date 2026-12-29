@@ -122,6 +122,15 @@ int heroBase(hero& self, Call& c)
     return number(c, innateSkill(&self, c.args[0]));
 }
 
+// The skill includes the worn artifacts. They stay on.
+int heroSetPrimary(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills || c.args[1] < 0 || c.args[1] > SCHAR_MAX)
+        return fault(c, "a primary skill is 0 to 127");
+    self.SetPrimarySkill(c.args[0], c.args[1]);
+    return Done;
+}
+
 int heroImprove(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumPrimarySkills || c.args[1] < 0)

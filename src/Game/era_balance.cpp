@@ -284,67 +284,6 @@ static void addMachine(hero* who, int machine)
         who->equip_artifact(TArtifact(eArtifactBallista+machine),slot);
 }
 
-// The settings of the map follow, so its own skills, troops and spells for a hero win.
-void presetHeroes()
-{
-    if (!handles(onHeroPreset))
-        return;
-    for (int id=0; id<kNumHeroes; ++id) {
-        hero* who = gpGame->GetHero(THeroID(id));
-        HeroPreset e = {id};
-        e.absent = who->id != id;
-        HeroPresetResult r = {{-1,-1,-1,-1,-1},{0},{-1,-1}};
-        int i;
-        for (i=0; i<4; ++i)
-            r.primary[i] = who->GetStoredPrimarySkill(i);
-        for (i=0; i<7; ++i) {
-            r.unit[i] = e.absent ? -1 : who->heroArmy.armies[i];
-            r.count[i] = e.absent ? 0 : who->heroArmy.numTroops[i];
-        }
-        r.mana = who->mana;
-        r.grandmaster = -1;
-        if (!emit(e,r))
-            continue;
-        if (!e.absent) {
-            for (i=0; i<5; ++i)
-                if (r.skill[i] >= 0)
-                    setSkill(who,r.skill[i],r.level[i]);
-            if (r.grandmaster >= 0)
-                setCareerValue(id,r.grandmaster,2);
-            if (r.commanderAbilities) {
-                Commander npc;
-                if (commanderState(who,npc)) {
-                    npc.abilities |= r.commanderAbilities;
-                    saveCommander(id,npc);
-                }
-            }
-            for (i=0; i<2; ++i)
-                if (r.spell[i] >= 0 && r.known[i])
-                    who->SetSpellAccess(SpellID(r.spell[i]),true,true);
-                else if (r.spell[i] >= 0)
-                    who->ForgetSpell(SpellID(r.spell[i]));
-        }
-        // ReMagic initializes base stats even on unused hero records.
-        for (i=0; i<4; ++i)
-            if (who->GetStoredPrimarySkill(i) != r.primary[i])
-                who->SetPrimarySkill(TPrimarySkill(i),r.primary[i]);
-        who->mana = short(r.mana);
-        if (e.absent)
-            continue;
-        if (r.book && who->get_artifact(eArtifactSlotSpellbook).type == eArtifactNone)
-            who->equip_artifact(TArtifact(eArtifactSpellbook),eArtifactSlotSpellbook);
-        for (i=0; i<3; ++i)
-            if (r.machines[i])
-                addMachine(who,i);
-        for (i=0; i<7; ++i)
-            if ((who->heroArmy.armies[i] != r.unit[i] || who->heroArmy.numTroops[i] != r.count[i]) &&
-                (r.unit[i] < 0 || unitAvailable(r.unit[i]))) {
-                who->heroArmy.armies[i] = r.count[i] ? TCreatureType(r.unit[i]) : eCreatureNone;
-                who->heroArmy.numTroops[i] = r.unit[i] >= 0 ? r.count[i] : 0;
-            }
-    }
-}
-
 static void prepareHero(hero* who, int id, bool loading)
 {
     HeroStart e = {id};

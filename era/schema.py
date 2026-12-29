@@ -1901,12 +1901,6 @@ event("Recruits",dict(hero=Range(0,155), policy=policy, day=integer, random=bool
 event("HeroStart",dict(hero=Range(0,155), policy=policy, random=bool, owner=integer, loading=bool),
       dict(primary=Array(Range(-128,127),4), skill=Array(mastery,28), spell=Array(bool,70),
            machines=Array(bool,3), unit=Array(creatureId,7), count=Array(stock,7)))
-# "!#HE" and "!#CO" after the map is read, before the map's own settings for its heroes.
-event("HeroPreset",dict(hero=Range(0,155), absent=bool),
-      dict(skill=Array(Range(-1,27),5), level=Array(mastery,5), spell=Array(Range(-1,69),2), known=Array(bool,2),
-           primary=Array(Range(-128,255),4), book=bool, machines=Array(bool,3),
-           unit=Array(creatureId,7), count=Array(stock,7), grandmaster=Range(-1,27),
-           commanderAbilities=Range(0,32767), mana=Range(-32768,32767)))
 # The blessings (HE:Y) that a hero starts with, for 999 days.
 event("LegacyBonus",dict(hero=Range(0,155), policy=policy),
       dict(gold=amount, experience=amount, mana=stat, movement=amount))

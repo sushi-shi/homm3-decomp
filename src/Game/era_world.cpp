@@ -946,7 +946,6 @@ void readInstructions()
     assignSiteSpells();                // 35 wog, line 55
     greetings();
     prepareHeroes(true);
-    presetHeroes();
     mapRead();
 }
 

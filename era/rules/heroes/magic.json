@@ -19,7 +19,7 @@
     },
     "events": {
       "SpellDefinition": "spell_ledger.define",
-      "HeroPreset": {"rule": "spell_ledger.startingMagic", "priority": -726},
+      "MapRead": {"rule": "spell_ledger.startingMagic", "priority": 2274},
       "SpellNumber": {"rule": "spell_casting.movement", "priority": 726},
       "BattleCast": {"rule": "spell_casting.cast", "priority": 726},
       "BattleEstimate": {"rule": "spell_casting.estimate", "priority": -310},

@@ -13,7 +13,19 @@ local function row(name: string, count: number): Row
     return table.freeze(fields)
 end
 
+local function lasting(name: string, count: number): Row
+    local fields: Row = {}
+    for i = 0, count - 1 do fields[i] = State.career(name .. "." .. tostring(i)) end
+    return table.freeze(fields)
+end
+
 return table.freeze({
+    -- 1 Master or 2 Grandmaster of each secondary skill, once it is Expert.
+    rank = lasting("careers.rank", 28),
+    -- The hero's Commander: 0 never hired, 1 dismissed, 2 alive, 3 dead, and
+    -- one bit for each talent.
+    commanderStatus = State.career("commander.status"),
+    commanderAbilities = State.career("commander.abilities"),
     -- Rank 0 to 3 of each improvement a hero has given to the war machines.
     machine = row("careers.machine", 24),
     -- The last day two heroes shared mana, kept by the one with the lower number.
