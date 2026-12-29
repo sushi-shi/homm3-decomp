@@ -9,10 +9,22 @@ local ui, game = W.ui, W.game
 local Draw = require("./world_draws")
 
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
-    r.monsters = G.enabled("wild_monsters") or G.enabled("wild_ghosts")
     if G.enabled("enchanted_terrain") then r.patches = math.min(256, e.width // 9) end
     r.banners = G.enabled("wild_relics") and e.trained and not G.enabled("no_banners")
     r.scrolls = G.enabled("scroll_treasure")
+end
+
+-- A band replaces another with a fresh temper. It can flee and grow but
+-- never joins anybody.
+local function replace(band: W.Object, count: number, level: number, unit: number, promotion: number)
+    local size = if promotion == 0 then math.min(4095, count) else G.measure("power", count, {
+        of = if unit == U.ghost then "wild_ghosts" else "wild_monsters",
+        rank = promotion, level = level, low = 1, high = 4095, creature = unit, quantity = count,
+    })
+    if size > 0 and band:replace(O.monster, unit) then
+        band.amount = size
+        band.mood = 10
+    end
 end
 
 local recruits: {[number]: {number}} = {
@@ -22,58 +34,44 @@ local recruits: {[number]: {number}} = {
     [6] = {U.nightmare, U.gorynych, U.hellSteed, U.sorceress},
 }
 
-local function replace(e: E.WorldStack, r: E.WorldStackResult, unit: number, promotion: number)
-    r.unit = unit
-    r.mood = 10 -- Newly placed bands can flee and grow but never join.
-    if promotion == 0 then
-        r.count = math.min(4095, e.count)
-    else
-        r.count = G.measure("power", e.count, {
-            of = if unit == U.ghost then "wild_ghosts" else "wild_monsters",
-            rank = promotion, level = e.tier + 1, low = 1, high = 4095, creature = unit, quantity = e.count,
-        })
-    end
-end
-
-local function stacks(e: E.WorldStack, r: E.WorldStackResult)
-    if e.custom or e.locked or e.mood == 0 or e.mood == 10
-        or e.unit > U.troll or e.count <= 0 then return end
+local function draw(band: W.Object, unit: number, level: number, count: number)
     local monsters = G.enabled("wild_monsters")
-    local ghosts = e.tier == 2 and G.enabled("wild_ghosts")
+    local ghosts = level == 3 and G.enabled("wild_ghosts")
     if not monsters and not ghosts then return end
 
     local ticket = G.roll(0, 9999)
     local remaining = if monsters then G.measure("chance", 0, {of = "wild_monsters"}) else 0
     if ticket < remaining then
-        local elite = Draw.elite(e.unit)
+        local elite = Draw.elite(unit)
         if elite then
-            if e.unit == U.ghostDragon and Draw.succeeds("wild_monsters", 0, 7, U.dracolich) then
-                replace(e, r, U.dracolich, 2)
+            if unit == U.ghostDragon and Draw.succeeds("wild_monsters", 0, 7, U.dracolich) then
+                replace(band, count, level, U.dracolich, 2)
             else
-                replace(e, r, elite, 1)
+                replace(band, count, level, elite, 1)
             end
             return
-        elseif e.unit == U.faerieDragon then
-            replace(e, r, U.crystalDragon, 0)
+        elseif unit == U.faerieDragon then
+            replace(band, count, level, U.crystalDragon, 0)
             return
-        elseif e.unit == U.rustDragon then
-            replace(e, r, U.azureDragon, 1)
+        elseif unit == U.rustDragon then
+            replace(band, count, level, U.azureDragon, 1)
             return
         end
     end
 
     -- Ghosts spend the same ticket as the tier-three recruits. Their own
     -- share stays available if a map lowers the ordinary monster ceiling.
-    local weight = if e.width < 80 then 2 else 1
-    local choices = recruits[e.tier + 1]
+    local weight = if game.size < 80 then 2 else 1
+    local choices = recruits[level]
     if choices and remaining > 0 and (ghosts or ticket < remaining) then
-        for _, unit in ipairs(choices) do
+        for _, candidate in ipairs(choices) do
             local chance = G.measure("chance", 0, {
-                of = "wild_monsters", level = e.tier + 1, creature = unit, quantity = 1,
+                of = "wild_monsters", level = level, creature = candidate, quantity = 1,
             })
             local share = math.min(remaining, weight * chance)
             if ticket < share then
-                replace(e, r, unit, if unit == U.sylvanCentaur or unit == U.gorynych then 1 else 0)
+                local promotion = if candidate == U.sylvanCentaur or candidate == U.gorynych then 1 else 0
+                replace(band, count, level, candidate, promotion)
                 return
             end
             ticket -= share
@@ -81,7 +79,21 @@ local function stacks(e: E.WorldStack, r: E.WorldStackResult)
         end
     end
     if ghosts and ticket < weight * G.measure("chance", 0, {of = "wild_ghosts"}) then
-        replace(e, r, U.ghost, 1)
+        replace(band, count, level, U.ghost, 1)
+    end
+end
+
+-- From the last square of the map to the first. A band that a quest asks
+-- for, or that has a message, a treasure or an order to stay, is left alone.
+local function stacks(_: E.MapPrepared, _: E.MapPreparedResult)
+    local bands = game:objects(O.monster)
+    for i = #bands, 1, -1 do
+        local band = bands[i]
+        if band.kind ~= O.monster or band.steadfast or band.goal or band.custom or band.artifact >= 0
+            or not band.grows then continue end
+        local unit, mood, count = game:creature(band.subtype), band.mood, band.amount
+        if not unit or unit.id > U.troll or mood == 0 or mood == 10 or count <= 0 then continue end
+        draw(band, unit.id, unit.tier, count)
     end
 end
 

@@ -188,57 +188,6 @@ void scatterSites()
     }
 }
 
-static bool requiredStack(const type_point& point)
-{
-    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
-    if (win.Type==eVCDefeatMonster && win.MonsterX==point.x && win.MonsterY==point.y && win.MonsterZ==point.z)
-        return true;
-    const std::vector<type_quest*>& quests=gpGame->worldMap.m_quests;
-    for (int i=0; i<quests.size(); ++i)
-        if (quests[i]->get_type()==eQuestDefeatMonster &&
-            static_cast<const type_monster_quest*>(quests[i])->m_position==point)
-            return true;
-    return read(MonsterLoot,tile(point))!=0;
-}
-
-static void convertStacks(bool interactive)
-{
-    bool replaced = false;
-    WorldStack e = {0};
-    e.width = MAP_WIDTH;
-    for (Backward at; at.find(MONSTER, -1);) {
-        NewmapCell* c = gpGame->get_cell(at.point());
-        e.unit = c->objectIndex;
-        if (!unitAvailable(e.unit) || c->monster_info.never_flee || requiredStack(at.point()))
-            continue;
-        e.tier = akCreatureTypeTraits[e.unit].level;
-        e.count = c->monster_info.qty;
-        e.custom = c->IsCustomized();
-        e.locked = c->monster_info.dont_grow;
-        e.mood = monsterMood(*c);
-        WorldStackResult r = {-1};
-        if (!emit(e,r) || !unitAvailable(r.unit) || r.count<1 || r.count>4095 ||
-            !replacePickup(c,at.point(),MONSTER,r.unit))
-            continue;
-        replaced = true;
-        c->monster_info.qty = r.count;
-        c->monster_info.disposition = r.mood;
-        c->monster_info.never_flee = r.stationary;
-        c->monster_info.dont_grow = r.locked;
-        keepSetup(*c);
-    }
-    // UN:I for monsters updates the guard radius and redraws the map
-    // (0x713D68, common.cpp:2567). No window opens between replacements.
-    // The following terrain pass stays off screen until the next draw.
-    if (!replaced)
-        return;
-    gpGame->SetupAdjacentMons();
-    if (interactive && gpAdvManager && gpAdvManager->advWindow && gpWindowManager &&
-        gpWindowManager->TopWindow() == gpAdvManager->advWindow)
-        gpAdvManager->CompleteDraw(false);
-    refreshQuests();
-}
-
 // Four offset patches on the surface. The two large grounds need one.
 //     . B . D
 //     A . C .
@@ -347,8 +296,6 @@ void convertWorld()
     WorldPlanResult plan = {0};
     if (!emit(e, plan))
         return;
-    if (plan.monsters)
-        convertStacks(true);
     if (plan.patches)
         addTerrain(plan.patches);
     if (plan.banners)

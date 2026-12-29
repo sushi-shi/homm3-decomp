@@ -17,7 +17,7 @@
   "wilderness_armies": {
     "description": "Draw a replacement for each eligible wandering army.",
     "shared": ["wild_monsters", "wild_ghosts"],
-    "events": {"WorldStack": "wild_encounters.stacks"}
+    "events": {"MapPrepared": {"rule": "wild_encounters.stacks", "priority": 6910}}
   },
   "wogify_light": {
     "group": "WoGification",
