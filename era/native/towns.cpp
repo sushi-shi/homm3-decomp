@@ -107,7 +107,7 @@ void spoils(const Book& game, const TownClaim& e, TownClaimResult& r)
     if (!r.transfer.enabled) return;
     r.transfer.to = e.incoming.player;
     if (e.human && e.visible)
-        label(r.message,string("Your army has captured the treasury of ") + e.name + ".");
+        label(r.message,game.text.treasury_spoils.captured(e.name));
 }
 
 void found(const Book& game, const Tyrant& e, TyrantResult& r)
@@ -120,15 +120,15 @@ void found(const Book& game, const Tyrant& e, TyrantResult& r)
     r.resources.mercury = r.resources.sulfur = r.resources.crystal = r.resources.gems =
         game.measure("tyrant",Metric::Reward,3,holdings);
     r.resources.gold = game.measure("tyrant",Metric::Reward,10000,holdings);
-    label(r.message,string("The ") + e.name + " Tyrant has united the neutral towns under one banner.");
+    label(r.message,game.text.tyrant.united(e.name));
 }
 
 enum TownNoteKind { Dwellings, Hall, Growth, Castle, Income };
 void gifts(const Book&, const Scenario&, ScenarioResult& r) { r.transfers = 1; }
 
-void marketHint(const Book&, const TownNote& e, TownNoteResult& r)
+void marketHint(const Book& game, const TownNote& e, TownNoteResult& r)
 {
-    if (e.kind == Income) label(r.message,"Click here to send resources or view other marketplace offers.");
+    if (e.kind == Income) label(r.message,game.text.market_gifts.hint());
 }
 
 void reserveIncome(const Book&, const TownIncome& e, TownIncomeResult& r)
@@ -136,11 +136,12 @@ void reserveIncome(const Book&, const TownIncome& e, TownIncomeResult& r)
     r.total = int(std::min<int64_t>(INT_MAX,int64_t(r.total)+e.reserve));
 }
 
-void projectHint(const Book&, const TownNote& e, TownNoteResult& r)
+void projectHint(const Book& game, const TownNote& e, TownNoteResult& r)
 {
-    if (e.kind == Dwellings) label(r.message,"Invest in an upgraded dwelling to increase its weekly growth.");
-    if (e.kind == Hall) label(r.message,"Invest in the town's gold reserve to increase daily income.");
-    if (e.kind == Growth) label(r.message,"\nTown investment +" + to_string(e.number));
+    const auto& text = game.text.town_investment;
+    if (e.kind == Dwellings) label(r.message,text.dwellingHint());
+    if (e.kind == Hall) label(r.message,text.hallHint());
+    if (e.kind == Growth) label(r.message,"\n" + text.growthBonus(e.number));
 }
 
 int reserveGain(const Book& game)
@@ -186,24 +187,25 @@ void invest(const Book& game, const TownProject& e, TownProjectResult& r)
         subsidy(game,e,r);
         return;
     }
+    const auto& text = game.text.town_investment;
     r.action = ProjectActionNotice;
     if (e.locked) {
-        label(r.message,"This town has already completed an investment today.");
+        label(r.message,text.alreadyInvested());
         return;
     }
     if (e.step == ProjectStepMenu) {
         for (const auto& t : e.tiers) {
             if (!t.built) continue;
             r.action = ProjectActionChoose;
-            label(r.message,"Which upgraded dwelling should expand? The numbers show extra weekly production.");
+            label(r.message,text.chooseDwelling());
             return;
         }
-        label(r.message,"Build an upgraded dwelling before expanding production.");
+        label(r.message,text.needDwelling());
         return;
     }
     const bool hall = e.step == ProjectStepHall;
     if (hall && !e.hall) {
-        label(r.message,"Build a City Hall before investing in daily gold income.");
+        label(r.message,text.needHall());
         return;
     }
     const auto& tier = e.tiers[hall ? 6 : e.slot];
@@ -211,7 +213,7 @@ void invest(const Book& game, const TownProject& e, TownProjectResult& r)
     const int issued = hall ? e.reserve : tier.issued;
     const int room = (hall ? 1000000 : 16000)-issued;
     if (room <= 0) {
-        label(r.message,"This building has reached its production limit.");
+        label(r.message,text.productionLimit());
         return;
     }
     int rare = -1;
@@ -238,7 +240,7 @@ void invest(const Book& game, const TownProject& e, TownProjectResult& r)
         const int64_t gold = tier.price[resource::gold]*factor*multiple*(e.sale ? 2 : 1)/100*100;
         if (gold > INT_MAX || (rare >= 0 && tier.price[rare]*factor > INT_MAX)) {
             r.increase = 0;
-            label(r.message,"This expansion exceeds the town's treasury limit.");
+            label(r.message,text.treasuryLimit());
             return;
         }
         r.cost[resource::gold] = int(gold);
@@ -247,19 +249,18 @@ void invest(const Book& game, const TownProject& e, TownProjectResult& r)
     bool affordable = true;
     for (int i = 0; i < 8; ++i)
         if (r.cost[i] > 0 && r.cost[i] > e.wallet.resources[i]) affordable = false;
-    string production = hall ? "daily gold income" : "weekly growth of " + game.name(thingUnits,tier.unit);
-    string text = "Current extra " + production + " is " + to_string(issued) + ".\n\n";
-    text += "This investment adds " + to_string(r.increase) + " to " + production + ".\n\n";
-    text += affordable ? "Pay these resources?" : "You need more resources to invest.";
-    label(r.message,text);
+    const auto offer = hall ? text.hallOffer(issued,r.increase) :
+                              text.dwellingOffer(issued,r.increase,game.name(thingUnits,tier.unit));
+    label(r.message,offer + "\n\n" + (affordable ? text.confirm() : text.needResources()));
     if (affordable) r.action = ProjectActionBuy;
 }
 
 enum TeamPage { Start, Count, Team };
 enum TeamAsk { Done, Pair, One, Some, Confirm };
-void alliances(const Book&, const Alliances& e, AlliancesResult& r)
+void alliances(const Book& game, const Alliances& e, AlliancesResult& r)
 {
     static const char* const colors[] = {"Red","Blue","Tan","Green","Orange","Purple","Teal","Pink"};
+    const auto& text = game.text.custom_alliances;
     int free = 0;
     for (int i = 0; i < 8; ++i) {
         r.teams[i] = e.active[i] ? e.teams[i] : -1;
@@ -268,11 +269,11 @@ void alliances(const Book&, const Alliances& e, AlliancesResult& r)
     if (e.step == Start) {
         if (free < 2) return;
         r.ask = One;
-        label(r.title,"How should the starting alliances be arranged?");
-        label(r.options[0],"Keep the map's alliances");
-        label(r.options[1],"Free for all");
+        label(r.title,text.arrange());
+        label(r.options[0],text.keep());
+        label(r.options[1],text.freeForAll());
         for (int i = 2; i < free; ++i)
-            label(r.options[i],"Form " + to_string(i) + " teams");
+            label(r.options[i],text.form(i));
         return;
     }
     if (e.step != Team || !e.answer) return;
@@ -297,11 +298,10 @@ void alliances(const Book&, const Alliances& e, AlliancesResult& r)
     if (r.left > 1 && free > r.left) {
         r.ask = Some;
         r.round = r.total-r.left+1;
-        label(r.title,"Choose 1 to " + to_string(free-r.left+1) + " players for team " +
-              to_string(r.round) + ". Leave all unchecked to keep the map's teams.");
+        label(r.title,text.chooseMembers(free-r.left+1,r.round));
         for (int i = 0; i < 8; ++i)
             if (e.active[i] && r.teams[i] < 0)
-                label(r.options[i],string(colors[i]) + (e.human[i] ? " (human)" : " (computer)"));
+                label(r.options[i],e.human[i] ? text.human(colors[i]) : text.computer(colors[i]));
         return;
     }
     int next = r.total-r.left;
@@ -312,22 +312,21 @@ void alliances(const Book&, const Alliances& e, AlliancesResult& r)
         }
     string summary;
     for (int team = 0; team < r.total; ++team) {
-        summary += "Team " + to_string(team+1);
+        summary += text.team(team+1);
         bool first = true;
         for (int i = 0; i < 8; ++i) {
             if (r.teams[i] != team) continue;
             summary += first ? "   " : ", ";
-            summary += colors[i];
-            if (e.human[i]) summary += " (human)";
+            summary += e.human[i] ? text.human(colors[i]) : colors[i];
             first = false;
         }
         summary += "\n";
     }
     r.ask = Confirm;
-    label(r.title,summary + "\nStart with these teams?");
+    label(r.title,text.confirm(summary));
 }
 
-void transfer(const Book&, const Transfer& e, TransferResult& r)
+void transfer(const Book& game, const Transfer& e, TransferResult& r)
 {
     if (e.owner != e.player) return;
     switch (e.object) {
@@ -339,31 +338,36 @@ void transfer(const Book&, const Transfer& e, TransferResult& r)
         break;
     default: return;
     }
+    const auto& text = game.text.transfer_owner;
     r.allow = r.neutral = 1;
-    label(r.neutralName,"Release to neutral");
-    label(r.prompt,"Who should control this holding?");
+    label(r.neutralName,text.release());
+    label(r.prompt,text.chooseOwner());
     for (int i = 0; i < 8; ++i) r.recipient[i] = i != e.player && e.active[i];
     if (e.object != place::town) return;
-    label(r.full,"The recipient has no room for this town or its visiting hero.");
+    label(r.full,text.noRoom());
     if (e.resident[0] || e.visitor[0]) {
-        string warning = "Releasing this town dismisses these heroes and their troops.";
-        if (e.resident[0]) warning += string("\nGarrison   ") + e.resident;
-        if (e.visitor[0]) warning += string("\nVisitor   ") + e.visitor;
-        label(r.dismiss,warning + "\n\nGive up the town?");
+        string heroes;
+        if (e.resident[0]) heroes = text.garrison(e.resident);
+        if (e.visitor[0]) {
+            if (!heroes.empty()) heroes += "\n";
+            heroes += text.visitor(e.visitor);
+        }
+        label(r.dismiss,text.confirmRelease(heroes));
     }
 }
 
-void chooseDensity(const Book&, const GarrisonPlan& e, GarrisonPlanResult& r)
+void chooseDensity(const Book& game, const GarrisonPlan& e, GarrisonPlanResult& r)
 {
+    const auto& text = game.text.pass_garrisons;
     auto& box = r.box;
     box.kind = BoxRadio;
     box.count = 4;
     box.start = std::clamp(e.last,0,3);
-    label(box.text,"How often should garrisons block narrow passes?");
-    label(box.rows[0],"No additional garrisons");
-    label(box.rows[1],"A few passes");
-    label(box.rows[2],"Several passes");
-    label(box.rows[3],"Every suitable pass");
+    label(box.text,text.density());
+    label(box.rows[0],text.none());
+    label(box.rows[1],text.few());
+    label(box.rows[2],text.several());
+    label(box.rows[3],text.all());
 }
 
 // Two flank companies and five centre stacks. Draw only from the
@@ -456,7 +460,7 @@ void garrisonLoot(const Book& game, const GarrisonLoot&, GarrisonLootResult& r)
     case 3: bundle(r.second,r.secondCount,3,7); break;
     case 4: r.artifact = treasure[game.roll(0,15)]; break;
     }
-    label(r.message,"The pass is clear. Your army recovers the defenders' supplies.");
+    label(r.message,game.text.pass_garrisons.loot());
 }
 
 enum StockSite { Pile, Campfire, Garden, Mill, Wheel, IncomeMine };
@@ -499,12 +503,13 @@ void findBars(const Book& game, const MithrilFind& e, MithrilFindResult& r)
     }
 }
 
-void terrain(const Enhance& e, EnhanceResult& r)
+void terrain(const Book& game, const Enhance& e, EnhanceResult& r)
 {
     if (!e.owned) return;
+    const auto& text = game.text.mithril;
     if (e.noTerrain) {
         r.action = Refuse;
-        label(r.prompt,"The map's magic terrain rules prevent this change.");
+        label(r.prompt,text.terrainLocked());
         return;
     }
     static const struct { int kind; const char* text; } grounds[] = {
@@ -515,11 +520,11 @@ void terrain(const Enhance& e, EnhanceResult& r)
     const int count = e.balance >= 3 ? 9 : 7;
     r.action = SetTerrain;
     if (e.choice < 0) {
-        label(r.prompt,string("Choose magical terrain for ") + e.name + " and its approaches?");
-        label(r.title,"Choose the terrain and pay in Mithril");
+        label(r.prompt,text.chooseTerrain(e.name));
+        label(r.title,text.terrainTitle());
         for (int i = 0; i < count; ++i)
-            label(r.choices[i],string(grounds[i].text) + (i < 7 ? " (1 bar)" : " (3 bars)"));
-        label(r.choices[count],"Keep the current terrain");
+            label(r.choices[i],i < 7 ? text.cheapTerrain(grounds[i].text) : text.costlyTerrain(grounds[i].text));
+        label(r.choices[count],text.keepTerrain());
     } else if (e.choice < count) {
         r.price = e.choice < 7 ? 1 : 3;
         r.value = grounds[e.choice].kind;
@@ -549,58 +554,59 @@ int dwellingPrice(const Book& game, int level, bool evolved)
 void enhance(const Book& game, const Enhance& e, EnhanceResult& r)
 {
     if (e.balance < 1) return;
+    const auto& text = game.text.mithril;
     const auto quote = [&](int action, int price, const string& project) {
         if (price > e.balance) return;
         r.action = action;
         r.price = price;
-        label(r.prompt,project + " for " + to_string(price) + (price == 1 ? " Mithril bar?" : " Mithril bars?") +
-              "\n\nYou have " + to_string(e.balance) + ".");
+        label(r.prompt,price == 1 ? text.buyForOne(e.balance,project) :
+                                   text.buyForMany(e.balance,price,project));
     };
     switch (e.object) {
     case place::town:
-        terrain(e,r);
+        terrain(game,e,r);
         return;
     case place::mine: {
         static constexpr int prices[] = {1,3,1,3,3,3,5};
         if (e.existing || !e.allied || unsigned(e.current) >= 7) return;
         r.value = 7;
         if (e.changing)
-            quote(BoostMine,prices[e.current],"Protect this mine against changes of resource");
+            quote(BoostMine,prices[e.current],text.protectMine());
         else
-            quote(BoostMine,e.current == resource::gold ? 7 : 4,"Double this mine's production for seven days");
+            quote(BoostMine,e.current == resource::gold ? 7 : 4,text.boostMine());
         return;
     }
     case place::dwelling: case place::conflux: {
         if (!e.allied || !e.options) return;
         if (e.object == place::conflux) {
             if (!e.subtype && e.current == creature::airElemental)
-                quote(UpgradeDwelling,4,"Upgrade all four elemental dwellings");
+                quote(UpgradeDwelling,4,text.upgradeConflux());
         } else {
             const int cost = dwellingPrice(game,e.level+1,e.evolved != 0);
-            quote(UpgradeDwelling,cost,"Replace " + game.name(thingUnits,e.current) + " with " +
-                  game.name(thingUnits,e.target) + " in this dwelling");
+            quote(UpgradeDwelling,cost,text.upgradeDwelling(game.name(thingUnits,e.current),
+                                                             game.name(thingUnits,e.target)));
         }
         return;
     }
     case place::shipyard:
-        if (e.owned && !e.existing) quote(BuildLight,3,"Build a lighthouse beside this shipyard");
+        if (e.owned && !e.existing) quote(BuildLight,3,text.buildLighthouse());
         return;
     }
     if (!e.nearHero) return;
     switch (e.object) {
     case place::mill: case place::wheel:
-        if (!e.existing) quote(ImproveMill,5,"Permanently double this site's weekly yield");
+        if (!e.existing) quote(ImproveMill,5,text.boostYield());
         break;
     case place::university:
-        if (!e.existing) quote(AdvancedStudy,4,"Add advanced lessons to this university");
+        if (!e.existing) quote(AdvancedStudy,4,text.improveUniversity());
         break;
     case place::entrance: case place::passage:
-        quote(RevealExits,1,"Reveal the exits of this monolith");
+        quote(RevealExits,1,text.revealExits());
         break;
     case place::hut:
         if (e.visited && e.options && e.current >= 0) {
             r.value = localChoice(e.roll,e.options);
-            quote(ChangeSkill,2,"Replace " + game.name(thingSkill,e.current) + " with a different skill");
+            quote(ChangeSkill,2,text.changeSkill(game.name(thingSkill,e.current)));
         }
         break;
     default:
@@ -611,7 +617,7 @@ void enhance(const Book& game, const Enhance& e, EnhanceResult& r)
             if (i != 57 && i != e.current && e.allowed[i]) other[count++] = i;
         if (!count) return;
         r.value = other[localChoice(e.roll,count)];
-        quote(ChangeSpell,e.level,"Teach a different level " + to_string(e.level) + " spell at this shrine");
+        quote(ChangeSpell,e.level,text.changeSpell(e.level));
     }
 }
 
@@ -623,46 +629,38 @@ void study(const Book& game, const University& e, UniversityResult& r)
         else { r.second = id; break; }
     }
     if (r.first < 0) return;
+    const auto& text = game.text.mithril;
     r.price = 3000;
-    label(r.prompt,e.gold < r.price ? "An advanced lesson costs 3000 gold." : "Pay 3000 gold for an advanced lesson?");
-    label(r.lesson[0],"You learned Advanced " + game.name(thingSkill,r.first) + ".");
+    label(r.prompt,e.gold < r.price ? text.lessonCost(r.price) : text.buyLesson(r.price));
+    label(r.lesson[0],text.learned(game.name(thingSkill,r.first)));
     if (r.second >= 0) {
-        label(r.choice,"Which skill would you like to study?");
-        label(r.lesson[1],"You learned Advanced " + game.name(thingSkill,r.second) + ".");
+        label(r.choice,text.chooseSkill());
+        label(r.lesson[1],text.learned(game.name(thingSkill,r.second)));
     }
 }
 
 void balance(const Book& game, const MithrilInfo& e, MithrilInfoResult& r)
 {
-    label(r.notice,"You have " + to_string(e.balance) + (e.balance == 1 ? " Mithril bar." : " Mithril bars.") +
-          "\n\nSee improvement prices?");
+    const auto& text = game.text.mithril;
+    label(r.notice,e.balance == 1 ? text.oneBar() : text.manyBars(e.balance));
     string first, further;
     for (int level = 1; level <= 7; ++level) {
         first += " " + to_string(dwellingPrice(game,level,false));
         further += " " + to_string(dwellingPrice(game,level,true));
     }
-    label(r.prices,"Right-click an entrance or Ctrl-click a site.\n\n"
-          "Mine production for seven days   4 bars, 7 for gold\n"
-          "Protect a changing mine   1 to 5 bars\n"
-          "Town terrain   1 or 3 bars\n"
-          "Dwelling by tier (1 to 7)  " + first + " bars\n"
-          "Further upgrade  " + further + " bars\n"
-          "Elemental Conflux   4 bars\nShipyard lighthouse   3 bars\n\n"
-          "Keep a hero nearby for these improvements.\n"
-          "Double windmill or wheel production   5 bars\nUniversity   4 bars\n"
-          "Reveal monolith exits   1 bar\nChange Witch Hut skill   2 bars\n"
-          "Change shrine spell   1 bar per spell level");
+    label(r.prices,text.prices(first,further));
 }
 
-void improvementHint(const Book&, const AdventureLook& e, AdventureLookResult& r)
+void improvementHint(const Book& game, const AdventureLook& e, AdventureLookResult& r)
 {
     if (e.phase != LookPrefix || !e.improved) return;
+    const auto& text = game.text.mithril;
     if (e.object == place::mine && !e.popup)
-        label(r.prefix,e.locked ? "Protected " : "Double yield ");
+        label(r.prefix,(e.locked ? text.protectedMine() : text.doubleYield()) + " ");
     else if (e.object == place::university)
-        label(r.prefix,"Advanced ");
+        label(r.prefix,text.advanced() + " ");
     else if (e.object == place::mill || e.object == place::wheel)
-        label(r.prefix,"Double yield ");
+        label(r.prefix,text.doubleYield() + " ");
 }
 
 }

@@ -1,6 +1,13 @@
 {
   "workforce": {
     "description": "In town, Shift+P retires selected groups into local work. Wages follow ownership. In the field, retire a troop kind on the hero screen for a smaller permanent kingdom income. A hero must keep an army.",
+    "messages": {
+      "hint": "Hire local workers (Shift+P)",
+      "help": "Retire troops into the town workforce. Their daily wages go to whoever owns this town.",
+      "offer": "{count:int} {units}   +{wages:int} gold/day",
+      "noGroup": "Town workforce   {wages:int} gold/day\nNo eligible group. Heroes need troops and banners must be removed first.",
+      "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?"
+    },
     "builtin": true,
     "bindings": [
       {

@@ -6,14 +6,14 @@ constexpr int townScreen=4;
 
 void open(const Book&,const Scenario&,ScenarioResult& r) { r.workers=1; }
 
-void button(const Book&,const ScreenControls& e, ScreenControlsResult& r)
+void button(const Book& b,const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen!=townScreen || r.count>=16) return;
     auto& p=r.items[r.count++];
     label(p.name,"Labor");
     label(p.sprite,"peons.def");
-    label(p.hint,"Hire local workers (Shift+P)");
-    label(p.help,"Retire troops into the town workforce. Their daily wages go to whoever owns this town.");
+    label(p.hint,b.text.workforce.hint());
+    label(p.help,b.text.workforce.help());
     p.x=214; p.y=434; p.width=p.height=18;
     p.optional=1;
 }
@@ -32,6 +32,7 @@ void hire(const Book& b,const Workforce& e,WorkforceResult& r)
 {
     const bool own=std::any_of(std::begin(e.defenders.slots),std::end(e.defenders.slots),
                                [](const auto& s){return s.count>0;});
+    const auto& text=b.text.workforce;
     const auto& army=own ? e.defenders : e.visitor;
     int groups=0;
     for (const auto& s:army.slots) groups+=s.count>0;
@@ -43,14 +44,10 @@ void hire(const Book& b,const Workforce& e,WorkforceResult& r)
         if (earned<1 || earned>INT_MAX-e.current) continue;
         auto& option=r.offers[i];
         option.wage=earned;
-        label(option.label,std::to_string(s.count)+" "+army.names[i]+"   +"+std::to_string(earned)+" gold/day");
+        label(option.label,text.offer(s.count,army.names[i],earned));
         r.source=own ? WorkerSourceDefenders : WorkerSourceVisitor;
     }
-    const std::string wages=std::to_string(e.current)+" gold/day";
-    if (r.source==WorkerSourceEmpty)
-        label(r.title,"Town workforce   "+wages+"\nNo eligible group. Heroes need troops and banners must be removed first.");
-    else
-        label(r.title,"Town workforce   "+wages+"\nPermanently retire the selected troops here?");
+    label(r.title,r.source==WorkerSourceEmpty ? text.noGroup(e.current) : text.confirm(e.current));
 }
 
 void surplus(const Book& b,const CityCapacity& e,CityCapacityResult& r)

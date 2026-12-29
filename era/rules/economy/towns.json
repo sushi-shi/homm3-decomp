@@ -19,6 +19,9 @@
   },
   "treasury_spoils": {
     "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",
+    "messages": {
+      "captured": "After securing {town}, you loot the treasury!"
+    },
     "builtin": true,
     "bindings": [
       {"rule": "towns_rates.capture", "at": [{"on": "attribute", "stat": "reward", "allow": {"scale": true}}]}
@@ -26,6 +29,9 @@
   },
   "tyrant": {
     "description": "When a player seat is vacant, a rival takes over neutral towns and unguarded mines and dwellings. Its starting treasury and number of leaders scale with difficulty.",
+    "messages": {
+      "united": "The {color} Tyrant has united the neutral towns under one banner."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "towns_rates.roster", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
@@ -34,10 +40,28 @@
   },
   "market_gifts": {
     "description": "Click town income at a marketplace to send another player one resource or your entire available treasury. You can send Mithril too.",
+    "messages": {
+      "hint": "Click here to send resources or view other marketplace offers."
+    },
     "builtin": true
   },
   "town_investment": {
     "description": "Click a City Hall to invest in daily gold or the town portrait for upgraded dwellings. One purchase per town per day. Improvements survive conquest. Computer towns can receive free improvements.",
+    "messages": {
+      "dwellingHint": "Invest in an upgraded dwelling to increase its weekly growth.",
+      "hallHint": "Invest in the town's gold reserve to increase daily income.",
+      "growthBonus": "Town investment +{growth:int}",
+      "alreadyInvested": "This town has already completed an investment today.",
+      "chooseDwelling": "Which upgraded dwelling should expand? The numbers show extra weekly production.",
+      "needDwelling": "Build an upgraded dwelling before expanding production.",
+      "needHall": "Build a City Hall before investing in daily gold income.",
+      "productionLimit": "This building has reached its production limit.",
+      "treasuryLimit": "This expansion exceeds the town's treasury limit.",
+      "hallOffer": "Current extra daily gold income is {current:int}.\n\nThis investment adds {increase:int} to daily gold income.",
+      "dwellingOffer": "Current extra weekly growth of {units} is {current:int}.\n\nThis investment adds {increase:int} to weekly growth of {units}.",
+      "confirm": "Pay these resources?",
+      "needResources": "You need more resources to invest."
+    },
     "builtin": true,
     "bindings": [
       {"name": "income", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "reward"}]},
@@ -48,10 +72,29 @@
   },
   "custom_alliances": {
     "description": "Before play, keep the map's alliances, start a free-for-all or group participating players into teams. Review the proposed alliances before applying them.",
+    "messages": {
+      "arrange": "How should the starting alliances be arranged?",
+      "keep": "Keep the map's alliances",
+      "freeForAll": "Free for all",
+      "form": "Form {count:int} teams",
+      "chooseMembers": "Choose 1 to {limit:int} players for team {team:int}. Leave all unchecked to keep the map's teams.",
+      "human": "{color} (human)",
+      "computer": "{color} (computer)",
+      "team": "Team {number:int}",
+      "confirm": "{teams}\nStart with these teams?"
+    },
     "builtin": true
   },
   "pass_garrisons": {
     "description": "Choose how often garrisons block mountain passes. Troops grow every week. Face terrain-specific traps and defenders, then collect spoils for clearing each post.",
+    "messages": {
+      "density": "How often should garrisons block narrow passes?",
+      "none": "No additional garrisons",
+      "few": "A few passes",
+      "several": "Several passes",
+      "all": "Every suitable pass",
+      "loot": "The pass is clear. Your army recovers the defenders' supplies."
+    },
     "builtin": true,
     "media": "wog",
     "bindings": [
@@ -61,6 +104,36 @@
   },
   "mithril": {
     "description": "Find Mithril in resource piles, campfires, windmills and gardens. Right-click an entrance or Ctrl-click a site to improve it. Right-click Kingdom Overview for your balance and prices.",
+    "messages": {
+      "terrainLocked": "The map's magic terrain rules prevent this change.",
+      "chooseTerrain": "Choose magical terrain for {town} and its approaches?",
+      "terrainTitle": "Choose the terrain and pay in Mithril",
+      "cheapTerrain": "{terrain} (1 bar)",
+      "costlyTerrain": "{terrain} (3 bars)",
+      "keepTerrain": "Keep the current terrain",
+      "buyForOne": "{project} for 1 Mithril bar?\n\nYou have {balance:int}.",
+      "buyForMany": "{project} for {price:int} Mithril bars?\n\nYou have {balance:int}.",
+      "protectMine": "Protect this mine against changes of resource",
+      "boostMine": "Double this mine's production for seven days",
+      "upgradeConflux": "Upgrade all four elemental dwellings",
+      "upgradeDwelling": "Replace {current} with {target} in this dwelling",
+      "buildLighthouse": "Build a lighthouse beside this shipyard",
+      "boostYield": "Permanently double this site's weekly yield",
+      "improveUniversity": "Add advanced lessons to this university",
+      "revealExits": "Reveal the exits of this monolith",
+      "changeSkill": "Replace {skill} with a different skill",
+      "changeSpell": "Teach a different level {level:int} spell at this shrine",
+      "lessonCost": "An advanced lesson costs {gold:int} gold.",
+      "buyLesson": "Pay {gold:int} gold for an advanced lesson?",
+      "learned": "You learned Advanced {skill}.",
+      "chooseSkill": "Which skill would you like to study?",
+      "oneBar": "You have 1 Mithril bar.\n\nSee improvement prices?",
+      "manyBars": "You have {balance:int} Mithril bars.\n\nSee improvement prices?",
+      "prices": "Right-click an entrance or Ctrl-click a site.\n\nMine production for seven days   4 bars, 7 for gold\nProtect a changing mine   1 to 5 bars\nTown terrain   1 or 3 bars\nDwelling by tier (1 to 7)  {first} bars\nFurther upgrade  {further} bars\nElemental Conflux   4 bars\nShipyard lighthouse   3 bars\n\nKeep a hero nearby for these improvements.\nDouble windmill or wheel production   5 bars\nUniversity   4 bars\nReveal monolith exits   1 bar\nChange Witch Hut skill   2 bars\nChange shrine spell   1 bar per spell level",
+      "protectedMine": "Protected",
+      "doubleYield": "Double yield",
+      "advanced": "Advanced"
+    },
     "builtin": true,
     "media": "wog",
     "bindings": [
@@ -71,6 +144,14 @@
   },
   "transfer_owner": {
     "description": "Shift-click a holding to give it to another player or release it. Heroes in a town go with it. Releasing an occupied town requires confirmation that you dismiss those heroes and their troops.",
+    "messages": {
+      "release": "Release to neutral",
+      "chooseOwner": "Who should control this holding?",
+      "noRoom": "The recipient has no room for this town or its visiting hero.",
+      "garrison": "Garrison   {hero}",
+      "visitor": "Visitor   {hero}",
+      "confirmRelease": "Releasing this town dismisses these heroes and their troops.\n{heroes}\n\nGive up the town?"
+    },
     "builtin": true
   }
 }
