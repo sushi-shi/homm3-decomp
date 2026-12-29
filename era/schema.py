@@ -799,9 +799,13 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # what covers it. The game does nothing more with a click a rule handled.
 event("MapClicked", dict(player=Ref("Player"), square=Ref("Square"), object=Ref("Object"), right=bool,
                          shift=bool, ctrl=bool, alt=bool), dict(handled=bool))
+# The computer asks what a visit is worth to its hero. "value" and the result
+# start as the game's own estimate. At zero the hero does not go there.
+event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
 # The player points at a map object or right-clicks it. The result starts
-# as the game's own text. "hero" is the selected hero of that player. A
-# popup can show one picture, a kind and a number as in dialogs, -1 for none.
+# as the game's own text. "hero" is the selected hero of that player, and
+# "object" is the entrance where the object has one. A popup can show one
+# picture, a kind and a number as in dialogs, -1 for none.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
       dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"

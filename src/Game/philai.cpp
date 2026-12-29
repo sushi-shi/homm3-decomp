@@ -9,6 +9,7 @@
 #include "era_mixed.h"
 #include "era_landmarks.h"
 #include "era_rule_sites.h"
+#include "era_hooks.h"
 #include <limits.h>
 #include "era_calendar.h"
 #include "era_abyss.h"
@@ -3471,7 +3472,7 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
     return 0;
 }
 
-i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost)
+static i32 ownValueOfEvent(const hero* current_hero, type_point point, i32& move_cost)
 {
     NewmapCell* cell = gpAdvManager->GetCell(point);
     if (cell->is_trigger) {
@@ -3488,6 +3489,11 @@ i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost
         }
     }
     return valueOfMapEvent(current_hero,point,move_cost,cell);
+}
+
+i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost)
+{
+    return Era::weighed(*current_hero, point, ownValueOfEvent(current_hero, point, move_cost));
 }
 
 void AI_examine_map()

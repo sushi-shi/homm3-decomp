@@ -241,6 +241,7 @@ command("Hero", "equip", [("artifact", INT)],
         "Give an artifact, worn if its place is free. Refused if the pack is full.")
 command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
         "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first.")
+query("Hero", "base", [("stat", INT)], INT, "A primary skill without worn artifacts.")
 query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can still rise.")
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
         "Raise a primary skill for good. Refused beyond the limit of the game.")
@@ -270,6 +271,8 @@ get("Object", "subtype", INT, "Which one of that kind.")
 get("Object", "x", INT, "Column on the map.")
 get("Object", "y", INT, "Row on the map.")
 get("Object", "z", INT, "0 on the surface, 1 underground.")
+query("Object", "seenBy", [("player", Ref("Player"))], BOOL, "The player knows this place from a visit.")
+command("Object", "markSeen", [("player", Ref("Player"))], "The player knows this place from now on.")
 get("Object", "square", INT, "The number of its square, the owner of a saved field.")
 get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
 get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")

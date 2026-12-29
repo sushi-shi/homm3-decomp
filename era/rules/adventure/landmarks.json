@@ -11,14 +11,13 @@
       "training": "+{points:int} {skill}",
       "experience": "{amount:int} experience",
       "noNeed": "You have everything you need. Come back in harder times.",
-      "accept": "Spend your remaining {movement:int} movement for these gifts?\n\n{gifts}",
-      "needsChanged": "Your needs have changed."
+      "accept": "Spend your remaining {movement:int} movement for these gifts?\n\n{gifts}"
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_services.charity"
+      "Looking": "alms_house.look",
+      "Weighing": "alms_house.weigh",
+      "Visiting": "alms_house.visit"
     },
     "attributes": ["limit", "power", "reward"],
     "bindings": [

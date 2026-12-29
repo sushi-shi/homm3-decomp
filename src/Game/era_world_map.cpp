@@ -24,6 +24,19 @@ int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
 int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
 int objectSquare(NewmapCell&, Call& c) { return number(c, c.id); }
 
+int objectSeenBy(NewmapCell& self, Call& c)
+{
+    return number(c, findPlayer(c.args[0]) && self.PlayerKnowsCell(c.args[0]));
+}
+
+int objectMarkSeen(NewmapCell& self, Call& c)
+{
+    if (!findPlayer(c.args[0]))
+        return fault(c, "nobody to remember the place");
+    self.item_id.visited_bits |= 1 << c.args[0];
+    return Done;
+}
+
 int objectTown(NewmapCell&, Call& c)
 {
     MapTarget it;

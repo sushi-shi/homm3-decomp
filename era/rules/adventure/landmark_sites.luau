@@ -19,7 +19,6 @@ local owners: {read [number]: string?} = {
     [sites.tower] = "arcane_tower",
     [sites.altar] = "transformation_altar",
     [sites.stones] = "summoning_stones",
-    [sites.alms] = "alms_house",
     [sites.academy] = "battle_academy",
     [sites.palace] = "palace_of_dreams",
     [sites.skull] = "living_skull",

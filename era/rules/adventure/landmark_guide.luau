@@ -18,7 +18,6 @@ local captions: {read [number]: Caption} = {
     [id.altar] = T.transformation_altar,
     [id.stones] = T.summoning_stones,
     [id.earth] = {name = mushrooms.earthName, hint = mushrooms.earthHint},
-    [id.alms] = T.alms_house,
     [id.fire] = {name = mushrooms.fireName, hint = mushrooms.fireHint},
     [id.academy] = T.battle_academy,
     [id.palace] = T.palace_of_dreams,
@@ -41,18 +40,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.portal = e.id == id.mirror
     if e.id == id.academy then r.lessons = "early"
     elseif e.id == id.school then r.lessons = "late" end
-end
-
-local function almsValue(offer: E.AdventureOffer, view: E.LandmarkView): number
-    local visit = offer.visit
-    local value = if visit.level <= 1 then 500 else 0
-    for i = 0, C.resource.gold do
-        if visit.wallet.resources[i] == 0 then value += 50 end
-    end
-    for i = 0, 3 do
-        if view.base[i] == Site.minimum(i) then value += 300 end
-    end
-    return value
 end
 
 local function towerValue(view: E.LandmarkView): number
@@ -80,9 +67,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if site == id.dwelling then
         if record < 0 then status = T.mysterious_dwelling.purchased()
         elseif coins > 0 then value = 1500 end
-    elseif site == id.alms then
-        if record ~= 0 then status = T.alms_house.served()
-        else value = almsValue(offer, view) end
     elseif site == id.altar or site == id.tower then
         if view.state[0] == view.week then
             status = if site == id.altar then T.transformation_altar.visited() else T.arcane_tower.visited()

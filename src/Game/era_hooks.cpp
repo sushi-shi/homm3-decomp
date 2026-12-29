@@ -172,6 +172,25 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
+int weighed(const hero& who, const type_point& at, int value)
+{
+    if (!handles(onWeighing) || !inPlay(who) || !at.is_valid())
+        return value;
+    Weighing e = { who.id, square(at), value };
+    WeighingResult r = { value };
+    return emit(e, r) ? r.value : value;
+}
+
+// The number of the entrance, or of the square itself when there is none.
+static int entrance(const NewmapCell& cell, const type_point& at)
+{
+    const std::vector<CObject>& objects = gpGame->worldMap.Objects;
+    if (cell.is_trigger || unsigned(cell.object_type_index) >= objects.size())
+        return square(at);
+    const type_point gate = objects[cell.object_type_index].get_trigger();
+    return gate.is_valid() && gpGame->get_cell(gate)->is_trigger ? square(gate) : square(at);
+}
+
 bool mapClicked(const type_point& at, bool right, bool shift, bool ctrl, bool alt)
 {
     if (!handles(onMapClicked) || unsigned(giCurPlayer) >= kNumPlayers || gpCurPlayer != gpGame->GetLocalPlayer())
@@ -203,7 +222,7 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
         return shown;
     Looking e = {0};
     LookingResult r = {{0}};
-    e.object = square(at);
+    e.object = entrance(*cell, at);
     e.hero = who && inPlay(*who) ? who->id : -1;
     e.player = player;
     e.popup = popup;

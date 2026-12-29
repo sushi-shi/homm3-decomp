@@ -10,6 +10,7 @@
 #include "era_creatures.h"
 #include "era_fate.h"
 #include "philai.h"
+#include "era_landmarks.h"
 #include "era_repairs.h"
 
 #include <limits.h>
@@ -100,6 +101,13 @@ int heroPrimaryRoom(hero& self, Call& c)
     if (unsigned(c.args[0]) >= kNumPrimarySkills)
         return fault(c, "unknown primary skill");
     return number(c, statRoom(self, c.args[0]));
+}
+
+int heroBase(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    return number(c, innateSkill(&self, c.args[0]));
 }
 
 int heroImprove(hero& self, Call& c)

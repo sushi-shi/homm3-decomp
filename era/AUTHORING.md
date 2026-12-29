@@ -303,8 +303,8 @@ end
 
 `Visited` runs after the game's own visit. `Visiting` runs before it and
 can take it over with `r.handled = true`. `Looking` extends the text the
-player sees when pointing at an object. The computer does not yet value
-such a service when it plans its route.
+player sees when pointing at an object. `Weighing` tells the computer
+what a visit is worth when it plans its route.
 
 ### Ask the player
 
@@ -403,8 +403,16 @@ player's plans, so a handler reads and changes nothing.
 
 ## The older site interface
 
-The WoG sites still use [V.site](rules/api/visit.luau) over the older
-`Landmark`, `AdventureQuery` and `Visit` events until they move.
+A building that WoG adds to the map is a pyramid with a subtype.
+[Site](rules/api/site.luau) makes the three handlers for it: `look` for
+`Looking`, `weigh` for `Weighing` and `visit` for `Visiting`. The rule
+supplies the name, the hint, what a visit is worth to the computer and
+the visit itself. See [Alms House](rules/adventure/alms_house.luau).
+`Weighing` works for every other object too. Its result starts as the
+game's own estimate.
+
+The other WoG sites still use [V.site](rules/api/visit.luau) over the
+older `Landmark`, `AdventureQuery` and `Visit` events until they move.
 
 [State](rules/api/state.luau) saves numbers by name. The vault declares
 `local refill = State.object("sunken_vault.refill")`, reads

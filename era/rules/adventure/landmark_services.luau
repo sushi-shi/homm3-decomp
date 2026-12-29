@@ -6,58 +6,6 @@ local T = require("../api/text")
 local Menu = require("./landmark_menu")
 local Site = require("./landmark_sites")
 
-local function charity(e: E.Visit, r: E.VisitResult)
-    if not Site.claim(e, r) then return end
-    local text = T.alms_house
-    if e.personal[0] ~= 0 then return Menu.refuse(r, text.alreadyServed()) end
-    if e.movement <= 0 then return Menu.refuse(r, text.comeBack()) end
-    if e.phase ~= 0 and e.choice ~= 1 then
-        r.reply = "cancel"
-        return
-    end
-
-    -- One bit per gift lets the house recheck the complete offer after the question.
-    local gifts = 0
-    local list: {string} = {}
-    for i = 0, C.resource.gold do
-        if e.wallet.resources[i] == 0 then
-            local amount = if i == C.resource.gold then 100 else 1
-            gifts += 2 ^ i
-            table.insert(list, text.resource({amount = amount, resource = Site.goods[i + 1]}))
-            r.payment.change[i] = amount
-        end
-    end
-    local training = G.measure("power", 0, {low = 1, high = 99})
-    for i = 0, 3 do
-        if e.base[i] == Site.minimum(i) and math.max(e.base[i], e.power[i]) <= 99 - training then
-            gifts += 2 ^ (7 + i)
-            table.insert(list, text.training({points = training, skill = Site.primary[i + 1]}))
-            r.power[i] = training
-        end
-    end
-    if e.experience < G.measure("limit", 0) then
-        gifts += 2 ^ 11
-        r.experience = G.measure("reward", 0, {low = 1, high = Site.maxInt - math.max(0, e.experience)})
-        table.insert(list, text.experience({amount = r.experience}))
-    end
-    if gifts == 0 then return Menu.refuse(r, text.noNeed()) end
-    if e.human then
-        if e.phase == 0 then
-            Menu.ask(r, 1, text.accept({gifts = table.concat(list, "\n"), movement = e.movement}))
-            r.memo[0] = gifts
-            r.memo[1] = e.movement
-            r.memo[2] = r.experience
-            return
-        end
-        if e.memo[0] ~= gifts or e.memo[1] ~= e.movement or e.memo[2] ~= r.experience then
-            return Menu.refuse(r, text.needsChanged())
-        end
-    end
-    r.movement = 0
-    r.personal[0] = 1
-    r.refreshFunds = true
-end
-
 -- Twelve directed exchanges, six five-bit counters in each of two memo cells.
 local function counter(gain: number, loss: number): (number, number)
     local pair = 3 * gain + loss - (if loss > gain then 1 else 0)
@@ -197,7 +145,6 @@ local function portal(e: E.Visit, r: E.VisitResult)
 end
 
 return table.freeze({
-    charity = charity,
     exchange = exchange,
     mushroom = mushroom,
     forget = forget,

@@ -19,7 +19,7 @@ FILE = re.compile(r"[a-z][a-z_0-9]{0,63}")
 MAX_SOURCE = 1024 * 1024
 PRESETS = ("Era", "WoG", "AdvancedClasses")
 # These are ordinary source modules bundled once, even with multiple add-ons.
-LIBRARIES = ("career", "combat", "commander", "numbers", "state", "turn", "visit")
+LIBRARIES = ("career", "combat", "commander", "numbers", "site", "state", "turn", "visit")
 
 
 def require(ok, message):
