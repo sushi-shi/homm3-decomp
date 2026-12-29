@@ -632,7 +632,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         Era::conceal(curr);
         const type_point ahead(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ);
         const bool gone = !Era::stepping(*curr, ahead);
-        if (gone || Era::scoutStep(curr, ahead)) {
+        if (gone) {
             if (bFoughtBattle)
                 *bFoughtBattle = 1;
             return NULL;

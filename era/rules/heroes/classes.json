@@ -464,7 +464,7 @@
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
       "TownRecruits": "class_adventure.nobility",
-      "ScoutStep": "class_scouting.scout",
+      "Stepping": {"rule": "class_scouting.scout", "priority": -1000},
       "ScreenControls": "class_controls.controls",
       "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "TimeMarket": "class_adventure.timeMarket",

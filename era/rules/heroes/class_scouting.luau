@@ -3,204 +3,233 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./class_traits")
-local unit = C.creature
+local Careers = require("./careers")
+local specialty = require("./hero_armies").specialty
+local unit, item, picture = C.creature, C.item, C.picture
+local text = T.advanced_classes.adventure
 
--- Patrols, wanderers and the goblin crew draw from the same live roster.
-local function wanderer(pool: E.WanderingPool): number
-    local choices: {boolean} = {}
-    local ceiling = pool.fight[unit.bloodDragon]
-    for id = 0, #pool.available - 1 do
+-- Patrols, wanderers and the goblin crew draw from the same live roster:
+-- all creatures that wander the map and are weaker than a Blood Dragon.
+local function wanderer(): number
+    local dragon = W.game:creature(unit.bloodDragon)
+    local ceiling = if dragon then dragon.fightValue else 0
+    local found: {number} = {}
+    for id = 0, 196 do
         local excluded = (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
             or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
             or (unit.paladinA <= id and id <= unit.astralSpiritD)
-        choices[id] = pool.available[id] and not excluded and pool.tier[id] >= 0 and pool.tier[id] <= 6
-            and pool.high[id] > 0 and pool.fight[id] > 0 and pool.fight[id] < ceiling
+        local one = if excluded then nil else W.game:creature(id)
+        if one and one.tier >= 1 and one.tier <= 7 and one.bandHigh > 0 and one.fightValue > 0
+            and one.fightValue < ceiling then
+            table.insert(found, id)
+        end
     end
-    return A.weighted(choices, #pool.available)
+    return if #found == 0 then -1 else found[G.roll(1, #found)]
 end
 
-local function strays(e: E.ScoutStep): number
-    if e.hero == C.hero.fiona and G.roll(1, 3) < 3 then
+local function strays(hero: W.Hero, human: boolean): number
+    if hero.id == C.hero.fiona and G.roll(1, 3) < 3 then
         return G.roll(46, 47)
-    elseif e.hero == C.hero.gundula and G.roll(1, 3) < 3 then
+    elseif hero.id == C.hero.gundula and G.roll(1, 3) < 3 then
         return G.roll(84, 97)
-    elseif not e.human or G.roll(1, 3) == 1 then
-        local pool: {boolean} = {}
-        for i = 0, 6 do pool[i] = e.troops[i] >= 0 end
-        local slot = A.weighted(pool, 7)
-        local id = if slot >= 0 then e.troops[slot] else e.profession // 2 * 14 + G.roll(0, 13)
+    elseif not human or G.roll(1, 3) == 1 then
+        local troops = hero.army.troops
+        local id = if #troops > 0 then troops[G.roll(1, #troops)].creature
+            else hero.profession // 2 * 14 + G.roll(0, 13)
         if id == unit.notUsed1 or id == unit.notUsed2 then return unit.stormElemental end
         if id >= 0 then return id end
     end
-    return wanderer(e.strays)
+    return wanderer()
 end
 
-local function recruit(e: E.ScoutStep, r: E.ScoutStepResult)
-    local id = strays(e)
-    if id < 0 or id >= #e.strays.available then return end
-    local count = e.strays.growth[id] + G.roll(0, 2)
-    if not e.strays.available[id] or count > 2147483647 then return end
+-- Tells the owner of a find. Computer heroes find things in silence.
+type Tell = (words: string, kind: number?, number: number?) -> ()
+
+local function recruit(hero: W.Hero, human: boolean, tell: Tell)
+    local id = strays(hero, human)
+    if id < 0 or id >= 197 then return end
+    local extra = G.roll(0, 2)
+    local found = W.game:creature(id)
+    if not found then return end
+    local count = found.growth + extra
     -- Early allies keep the weekly growth of the creature first drawn.
-    local tier = e.strays.tier[id]
-    if (e.day < 30 and id >= unit.azureDragon and id <= unit.rustDragon) or (e.day < 20 and tier == 6) then
+    local day = W.game.day
+    if (day < 30 and id >= unit.azureDragon and id <= unit.rustDragon) or (day < 20 and found.tier == 7) then
         id = unit.sharpshooter
-    elseif e.day < 8 and tier == 5 then
+    elseif day < 8 and found.tier == 6 then
         id = unit.halfling
     end
-    r.event = "recruit"
-    r.unit = id
-    r.amount = count
+    local ally = W.game:creature(id)
+    if not ally then return end
+    local troops = if count == 1 then ally.name else ally.plural
+    tell(text.scoutAllies({hero = hero.name, count = count, troops = troops}))
+    if count > 0 then hero:offerTroops(id, count) end
 end
 
-local function patrol(e: E.ScoutStep, r: E.ScoutStepResult)
-    if not e.human or e.water then return end
-    r.unit = wanderer(e.strays)
-    if r.unit < 0 then return end
-    local group = r.unit % 14
+local function patrol(hero: W.Hero, pictures: {number})
+    local id = wanderer()
+    local found = if id >= 0 then W.game:creature(id) else nil
+    if not found then return end
+    local group = id % 14
     local scale = if group < 5 then G.roll(7, 9)
         elseif group < 10 then G.roll(4, 6)
         elseif group < 12 then G.roll(2, 3)
         else G.roll(1, 2)
-    local size = A.amount(e.level * e.attack * scale // 3, 1000000)
-    r.event = "patrol"
-    r.amount = if size < 50 then G.roll(25, 75) else size
+    local size = A.amount(hero.level * hero:primary(0) * scale // 3, 1000000)
+    if size < 50 then size = G.roll(25, 75) end
+    local troops = if size == 1 then found.name else found.plural
+    if not W.ui:ask(text.scoutPatrol({hero = hero.name, count = size, troops = troops}),
+        {pictures[1], pictures[2], picture.creature, id}) then return end
+    if not hero:fight(id, size) then return end
+    local stat = G.roll(0, 4) - 1
+    if stat >= 0 and hero:primaryRoom(stat) >= 1 then
+        W.ui:message(text.patrolLesson({hero = hero.name}), {picture.attack + stat, 1})
+        hero:improve(stat, 1)
+    end
 end
 
-local function insight(e: E.ScoutStep, r: E.ScoutStepResult)
-    local text = T.advanced_classes.adventure
-    local discoveries = {
-        text.improveSpellStrength, text.improveSpellDamage,
-        text.improveSpellCriticalChance, text.improveSpellCriticalDamage,
-        text.improvePhysicalCriticalChance, text.improvePhysicalCriticalDamage,
-    }
-    r.event = "insight"
-    r.reward = G.roll(1, 6)
-    local gain = if r.reward == 3 or r.reward == 5 then 1 else 2
-    r.quantity = math.min(gain, 1000 - e.discoveries[r.reward - 1])
-    r.text = discoveries[r.reward]({hero = e.name})
+local function treasure(hero: W.Hero, tell: Tell)
+    local quality = if G.roll(0, 2) == 2 then 2 else 1
+    -- A draw consumes a place in the map's artifact pool.
+    local id = if hero.packRoom > 0 then W.game:drawArtifact(quality) else nil
+    if id and hero:stow(id) then tell(text.scoutTreasure({hero = hero.name}), picture.artifact, id) end
+end
+
+local function study(hero: W.Hero, tell: Tell)
+    if not hero.book then return end
+    local spells: {W.Spell} = {}
+    for id = 0, 69 do
+        local spell = W.game:spell(id)
+        if spell and spell.level >= 1 and spell.level <= 4 and not spell.banned and not hero:knows(id) then
+            table.insert(spells, spell)
+        end
+    end
+    if #spells == 0 then return end
+    -- A spell beyond the hero's Wisdom still consumes the draw.
+    local spell = spells[G.roll(1, #spells)]
+    if spell.level > hero:skill(C.skill.wisdom) + 2 then return end
+    tell(text.scoutSpell({hero = hero.name}), picture.spell, spell.id)
+    hero:teach(spell.id)
+end
+
+local insights = {
+    text.improveSpellStrength, text.improveSpellDamage, text.improveSpellCriticalChance,
+    text.improveSpellCriticalDamage, text.improvePhysicalCriticalChance, text.improvePhysicalCriticalDamage,
+}
+
+local function insight(hero: W.Hero, tell: Tell)
+    local reward = G.roll(1, 6)
+    local field = Careers.discoveries[reward - 1]
+    local known = field:get(hero)
+    tell(insights[reward]({hero = hero.name}))
+    field:set(hero, math.min(1000, known + (if reward == 3 or reward == 5 then 1 else 2)))
 end
 
 local thresholds = {925, 875, 825, 725, 650}
 
-local function scout(e: E.ScoutStep, r: E.ScoutStepResult)
-    local text = T.advanced_classes.adventure
-    local hero = {hero = e.name}
-    if e.part == "prize" then
-        r.prize = G.roll(0, 4)
-        if r.prize ~= 0 then
-            r.points = 1
-            r.victory = text.patrolLesson(hero)
-        end
-        return
-    elseif e.part == "study" then
-        local spells: {number} = {}
-        for id = 0, #e.spells - 1 do
-            if e.spells[id] >= 1 and e.spells[id] <= 4 then table.insert(spells, id) end
-        end
-        if #spells == 0 then return end
-        -- A spell beyond the hero's Wisdom still consumes the draw.
-        local spell = spells[G.roll(1, #spells)]
-        if e.spells[spell] <= e.wisdom + 2 then r.spell = spell end
-        return
-    elseif e.part ~= "step" then
-        local party = {hero = e.name, count = e.count, troops = if e.count == 1 then e.singular else e.plural}
-        r.text = if e.part == "recruit" then text.scoutAllies(party) else text.scoutPatrol(party)
-        return
+local function scout(e: E.Stepping, _: E.SteppingResult)
+    local hero, here, ahead = e.hero, e.here, e.ahead
+    if not hero or not here or not ahead then return end
+    local owner = hero.owner
+    if not owner then return end
+    local human = owner.human
+    local travel = 0
+    for _, id in ipairs(A.sets.Traveler.items) do
+        if hero:wears(id) then travel += 1 end
     end
-
-    local traveler = A.count(A.sets.Traveler, e.worn) >= 2
-    local pendant = e.worn[C.item.pendantOfSecondSight]
-    local rank = math.max(e.rank, if traveler or pendant then 1 else 0)
+    local traveler = travel >= 2
+    local pendant = hero:wears(item.pendantOfSecondSight)
+    local skilled = hero:rank(C.skill.scouting)
+    local rank = math.max(skilled, if traveler or pendant then 1 else 0)
     if rank == 0 then return end
-    local own = if e.specialty then 1 else 0
-    if e.human then r.sight = 5 + rank end
-    local limit = thresholds[rank] - own * (75 + 4 * e.level)
+    local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.scouting
+    local own = if special then 1 else 0
+    if human then owner:reveal(ahead, 5 + rank) end
+    local limit = thresholds[rank] - own * (75 + 4 * hero.level)
     if traveler then limit -= 100 end
     if pendant then limit -= 75 end
-    r.limit = math.max(100, limit)
-    if not e.open then return end
+    limit = math.max(100, limit)
+    if Careers.scoutLimit:get(hero) ~= limit then Careers.scoutLimit:set(hero, limit) end
+    if ahead.blocked or ahead.entrance then return end
 
-    local n = G.roll(0, r.limit)
+    local n = G.roll(0, limit)
     if n == 0 or n > 18 then return end
     if n == 18 then
         local lenses = 0
-        for slot = 0, #e.gear - 1 do
-            local item = e.gear[slot]
-            if item == C.item.speculum or item == C.item.spyglass then lenses += 1 end
+        for _, piece in ipairs(hero.worn) do
+            local id = piece.artifact
+            if id == item.speculum or id == item.spyglass then lenses += 1 end
         end
         if lenses < G.roll(1, 4) then return end
     end
     if (n == 15 or n == 16) and A.chance(50) then n = 5 end
 
-    if n == 1 then
-        r.mana = G.roll(10, 20) + own * 5
-        r.item = r.mana
-        r.picture = 35
-        r.text = text.scoutSpring(hero)
-    elseif n == 2 then
-        r.gold = G.roll(1, e.level + 1) * 200 + 500 + G.roll(0, 1000) + 1000 * own
-        r.item = r.gold
-        r.picture = C.resource.gold
-        r.text = text.scoutGold(hero)
-    elseif n == 3 or n == 4 then
-        r.resource = G.roll(0, 5)
-        r.picture = r.resource
-        local quantity = (if n == 3 then G.roll(1, 4) else G.roll(3, 8)) + 2 * own
-        if r.resource == C.resource.wood or r.resource == C.resource.ore then quantity = quantity * 3 // 2 end
-        r.quantity = quantity
-        r.item = quantity
-        r.text = text.scoutSupplies(hero)
-    elseif n == 5 or n == 17 then
-        recruit(e, r)
-    elseif n == 6 or n == 7 then
-        if n == 6 then r.morale = 1 else r.luck = 1 end
-        r.picture = if n == 6 then 14 else 11
-        r.item = 1
-        r.text = text.scoutOmen(hero)
-    elseif n == 8 then
-        local xp = 150 * e.level + G.roll(0, 500)
-        if e.specialty then xp += G.roll(0, 1000) end
-        for _, level in ipairs({15, 22, 42, 50}) do
-            if e.level > level then xp *= 2 end
+    local pictures = {picture.skill, 3 * C.skill.scouting + 2 + math.clamp(skilled, 1, 3)}
+    local function tell(words: string, kind: number?, number: number?)
+        if not human then return end
+        if kind and number then
+            W.ui:message(words, {pictures[1], pictures[2], kind, number})
+        else
+            W.ui:message(words, pictures)
         end
-        r.experience = math.min(xp, 1000000)
-        r.item = r.experience
-        r.picture = 17
-        r.text = text.scoutArchive(hero)
-    elseif n == 9 then
-        r.movement = 400
-        r.picture = 22
-        r.item = 21
-        r.text = text.scoutShortcut(hero)
-    elseif n == 10 then
-        if not e.human then return end
-        r.radius = 10 + 3 * math.min(3, rank) + 3 * own
-        r.picture = 24
-        r.item = 21
-        r.text = text.scoutLookout(hero)
-    elseif n >= 11 and n <= 13 then
-        patrol(e, r)
-    elseif n == 14 then
-        if not e.mithril then return end
-        r.resource = C.resource.mithril
-        r.picture = r.resource
-        r.quantity = 1 + own
-        r.item = r.quantity
-        r.text = text.scoutMithril(hero)
-    elseif n == 15 then
-        r.event = "treasure"
-        r.quality = if G.roll(0, 2) == 2 then 2 else 1
-        r.picture = 8
-        r.text = text.scoutTreasure(hero)
-    elseif n == 16 then
-        if not e.worn[C.item.spellBook] then return end
-        r.event = "study"
-        r.picture = 9
-        r.text = text.scoutSpell(hero)
-    elseif n == 18 then
-        insight(e, r)
     end
+    local name = {hero = hero.name}
+    if n == 1 then
+        local mana = G.roll(10, 20) + own * 5
+        tell(text.scoutSpring(name), picture.mana, mana)
+        hero.mana = math.min(32767, hero.mana + mana)
+    elseif n == 2 then
+        local gold = G.roll(1, hero.level + 1) * 200 + 500 + G.roll(0, 1000) + 1000 * own
+        tell(text.scoutGold(name), picture.gold, gold)
+        owner:give(C.resource.gold, gold)
+        Careers.scoutingGold:set(hero, Careers.scoutingGold:get(hero) + gold)
+    elseif n == 3 or n == 4 then
+        local kind = G.roll(0, 5)
+        local quantity = (if n == 3 then G.roll(1, 4) else G.roll(3, 8)) + 2 * own
+        if kind == C.resource.wood or kind == C.resource.ore then quantity = quantity * 3 // 2 end
+        tell(text.scoutSupplies(name), kind, quantity)
+        owner:give(kind, quantity)
+    elseif n == 5 or n == 17 then
+        recruit(hero, human, tell)
+    elseif n == 6 then
+        tell(text.scoutOmen(name), picture.goodMorale, 1)
+        hero.moraleBonus = math.min(127, hero.moraleBonus + 1)
+    elseif n == 7 then
+        tell(text.scoutOmen(name), picture.goodLuck, 1)
+        hero.luckBonus = math.min(127, hero.luckBonus + 1)
+    elseif n == 8 then
+        local xp = 150 * hero.level + G.roll(0, 500)
+        if special then xp += G.roll(0, 1000) end
+        for _, level in ipairs({15, 22, 42, 50}) do
+            if hero.level > level then xp *= 2 end
+        end
+        xp = math.min(xp, 1000000)
+        tell(text.scoutArchive(name), picture.experience, xp)
+        hero:addExperience(xp)
+    elseif n == 9 then
+        tell(text.scoutShortcut(name), picture.castleBuilding, C.building.extra1)
+        hero.movement += 400
+    elseif n == 10 then
+        if not human then return end
+        tell(text.scoutLookout(name), picture.towerBuilding, C.building.extra1)
+        owner:reveal(here, 10 + 3 * math.min(3, rank) + 3 * own)
+    elseif n >= 11 and n <= 13 then
+        if not human or ahead.water then return end
+        patrol(hero, pictures)
+    elseif n == 14 then
+        if not W.game.rules.mithril then return end
+        tell(text.scoutMithril(name), picture.mithril, 1 + own)
+        owner:give(C.resource.mithril, 1 + own)
+    elseif n == 15 then
+        treasure(hero, tell)
+    elseif n == 16 then
+        study(hero, tell)
+    else
+        insight(hero, tell)
+    end
+    if human then W.ui:refresh() end
 end
 
 return table.freeze({scout = scout, wanderer = wanderer})

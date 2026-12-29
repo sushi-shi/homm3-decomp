@@ -28,6 +28,12 @@ return table.freeze({
     commanderAbilities = State.career("commander.abilities"),
     -- Rank 0 to 3 of each improvement a hero has given to the war machines.
     machine = row("careers.machine", 24),
+    -- What a scout has learned, in percent: spell strength, spell damage, the
+    -- chance and the damage of critical spells, the same two of critical blows.
+    discoveries = row("careers.discoveries", 6),
+    -- One step in so many brings a find, and the gold of all finds.
+    scoutLimit = State.hero("careers.scoutLimit"),
+    scoutingGold = State.hero("careers.scoutingGold"),
     -- The last day two heroes shared mana, kept by the one with the lower number.
     shared = row("careers.shared", 156),
 })

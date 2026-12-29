@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./class_traits")
 local D = require("./class_adventure")
 local M = require("./class_machines")
@@ -145,7 +146,7 @@ local function repair(e: E.BattleReward, out: E.BattleRewardResult)
 end
 
 local function goblinRecruits(h: E.BattleRecipient, grade: number, r: E.FieldAward): boolean
-    local id = Scout.wanderer(h.strays)
+    local id = Scout.wanderer()
     if grade == 3 or A.chance(if grade == 2 then 44 else 33) then
         id = h.leader.profession // 2 * 14 + G.roll(0, 13)
         if id == 122 or id == 124 then id = 127 end
@@ -162,8 +163,9 @@ local function goblinRecruits(h: E.BattleRecipient, grade: number, r: E.FieldAwa
     if id < 0 or id >= 197 then return false end
 
     -- Early substitutions keep the growth of the creature first found.
-    local tier = h.strays.tier[id]
-    r.amount = math.clamp(h.strays.growth[id] + G.roll(0, 2), 1, maximum)
+    local found = W.game:creature(id)
+    local tier = if found then found.tier - 1 else -1
+    r.amount = math.clamp((if found then found.growth else 0) + G.roll(0, 2), 1, maximum)
     if h.day < 22 and id >= C.creature.azureDragon and id <= C.creature.rustDragon then id = C.creature.halfling end
     if tier == 6 and h.day < 16 then id = C.creature.sharpshooter end
     if tier == 5 and h.day < 8 then id = C.creature.halfling end

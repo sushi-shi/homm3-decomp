@@ -14,11 +14,6 @@ void keepTurn(army* stack);
 // The stack for the next turn: the one just chosen, or the one that keeps its turn.
 army* resumeTurn(army* next);
 void clearResumedTurn();
-// Called when a hero leaves a square, "p" is the next one. True when the hero
-// fell in a battle.
-bool scoutStep(hero* h, const type_point& p);
-struct WanderingPool;
-void describeStrays(WanderingPool& units);
 struct BattleSides;
 class FieldSkills {
     hero* owners[2];

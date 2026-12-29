@@ -1926,22 +1926,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 
-wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
-                       growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
-                       fight=Array(stock,197))
-# A step chooses a find. Recruitment and combat get a second call for their
-# captions. Study sees the available, unknown spells and their levels.
-event("ScoutStep",dict(part=Choice("step recruit patrol prize study"), human=bool, level=integer,
-      rank=Range(0,5), hero=integer, profession=integer, attack=integer,
-      specialty=bool, worn=Array(bool,171), gear=Array(Range(-1,170),19), troops=Array(creatureId,7), mithril=bool,
-      name=Text(16), female=bool, water=bool, open=bool, strays=wanderingPool, day=stock,
-      wisdom=mastery, spells=Array(Range(0,5),70), discoveries=Array(stat,6),
-      count=stock, singular=Text(64), plural=Text(64)),dict(mana=stat,gold=amount,resource=Range(-1,7),quantity=stat,
-      event=Choice("none recruit patrol treasure study insight"),morale=stat,luck=stat,
-      experience=amount,movement=stat,radius=Range(0,30),quality=Range(0,4), unit=creatureId,
-      amount=stock, reward=Range(0,6), spell=Range(-1,69),
-      prize=Range(0,4), points=Range(0,99), sight=Range(0,30), limit=stat, picture=Range(-1,36), item=integer, text=Text(600),
-      victory=Text(120)))
 
 
 # The selected mask belongs to the pack. Resolve the marks once before
@@ -2150,7 +2134,6 @@ recipient = record("BattleRecipient", side=Range(0,1), id=integer, owner=integer
                    mithril=bool, lost=Array(stock,7), vitality=Array(stock,7), crowd=Array(stock,7),
                    names=Array(Text(64),7), vacant=Array(bool,3), healed=stock,
                    mana=integer, maximum=integer, movement=stock, day=integer, wisdom=integer,
-                   strays=wanderingPool,
                    spells=Array(Range(0,5),70))
 # Restore bits address slots 13, 14 and 15. Credit names the gold counter
 # that tracks a resource award. The artifact pool reserves the first draw

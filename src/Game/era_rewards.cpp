@@ -255,9 +255,7 @@ void describe(BattleReward& b, hero* h, int side, const int* units, const int* c
             e.vitality[i] = max(1, int(t.hitPoints));
         }
     }
-    if (b.request == CreatureRequest) {
-        describeStrays(e.strays);
-    } else if (b.request == SpellRequest) {
+    if (b.request == SpellRequest) {
         for (i = 0; i < kNumSpells; ++i)
             if (!gpGame->m_spellDisabledInfo[i] && !h->is_in_spellbook(SpellID(i)) &&
                 akSpellTraits[i].m_level > 0 && akSpellTraits[i].m_level <= 5)
