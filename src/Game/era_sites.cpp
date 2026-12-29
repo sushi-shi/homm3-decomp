@@ -447,11 +447,6 @@ bool editingWorld()
     return handles(onEditDialog);
 }
 
-bool dragonTowns()
-{
-    return handles(onDragonTown);
-}
-
 // Project the real template at the proposed entrance. Never clear a
 // neighbouring object or draw a new road by hand. Keep a one-cell border
 // around the footprint to check that displaced paths have a way around.
@@ -594,86 +589,6 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
     setup.bIsGrouped = 0;
     setup.townArmy.Initialize();
     addTown(gate,setup);
-}
-
-bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, type_point* entrance)
-{
-    if (!dragonTowns() || gbRemoteOn || !who || !cell || unsigned(who->playerOwner) >= kNumPlayers ||
-        !who->belongs_to_human() || who->playerOwner != giCurPlayer || cell->type != DRAGON_CITY ||
-        !cell->creature_bank_info.empty || !cell->is_trigger)
-        return false;
-    const int owner = who->playerOwner, visitor = who->id, object = cell->object_type_index;
-    const int faction = who->hero_class / 2, id = gpGame->townPool.size();
-    if (unsigned(who->hero_class) >= 2 * kNumTownTypes || id > playerData::TOWN_SLOT_COUNT ||
-        unsigned(object) >= gpGame->worldMap.Objects.size())
-        return false;
-    const MemoryActor actor = MemoryActor::forHero(visitor,owner);
-    const type_point from = who->get_location();
-    // Prefer the gate one tile to the west. A narrow or edge site
-    // may still fit with the entrance at the old gate or to its east.
-    type_point gate = point;
-    int i;
-    for (i = -1; i <= 1; ++i) {
-        gate.x = point.x + i;
-        if (fitsSettlement(*cell,gate,TOWN,faction))
-            break;
-    }
-    DragonTown e = {faction,id,i <= 1};
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        e.stock[i] = gpGame->player[owner].resources[i];
-    for (i = 0; i < id; ++i)
-        strncpy(e.existing[i],gpGame->townPool[i].cName.c_str(),sizeof(e.existing[i])-1);
-    DragonTownResult r = {0};
-    if (!emit(e,r) || !r.message[0])
-        return false;
-    if (!e.clear || id >= 48) {
-        if (ask)
-            NormalDialog(r.message,NORMAL_DIALOG_DEFAULT,-1,-1,RES_BUILDING_TT_0 + faction,
-                         CASTLE_CASTLE_ID,-1,0,-1,0,-1,0);
-        return false;
-    }
-    if (ask) {
-        std::vector<type_dialog_resource> pictures;
-        addPicture(pictures,RES_TOWN_ICON,faction);
-        for (i = 0; i < NUM_RESOURCES; ++i)
-            addPicture(pictures,RES_SMALL_RESOURCE + i,r.price[i]);
-        if (!showPictures(r.message,pictures,r.build,EightPictures))
-            return false;
-    }
-    // A modal encounter can replace the map. Validate the visitor, bank,
-    // funds and the complete projected footprint again before committing.
-    if (!r.build || !r.name[0] || !actor.current() || giCurPlayer != owner || gpGame->townPool.size() != id)
-        return false;
-    who = gpGame->GetHero(THeroID(visitor));
-    cell = gpGame->get_cell(point);
-    playerData& p = gpGame->player[owner];
-    if (who->get_location() != from || who->hero_class / 2 != faction ||
-        unsigned(p.numTowns) >= playerData::TOWN_SLOT_COUNT ||
-        !cell || cell->type != DRAGON_CITY || cell->object_type_index != object ||
-        !cell->creature_bank_info.empty || !fitsSettlement(*cell,gate,TOWN,faction))
-        return false;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        if (r.price[i] < 0 || p.resources[i] < r.price[i])
-            return false;
-    if (!replaceSite(cell,gate,TOWN,faction,id))
-        return false;
-    // Placement consumes the object's animation roll. Only now let the
-    // builder choose the final name. A declined quote never draws one.
-    e.accepted = true;
-    DragonTownResult naming = r;
-    const char* name = emit(e,naming) && naming.name[0] ? naming.name : r.name;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        p.resources[i] -= r.price[i];
-    addTown(gate,faction,owner,name,r.guild,r.fort);
-    startResearch(gpGame->townPool[id]);
-    if (everyGrail() && faction != eTownConflux)
-        gpGame->townPool[id].BuildBuilding(HOLY_GRAIL_ID,false,false);
-    gpGame->ConvertObject(gpGame->get_cell(gate));
-    if (entrance)
-        *entrance = gate;
-    if (ask)
-        refreshMapResources();
-    return true;
 }
 
 // A stack remembers who left it. Movement carries the marker, and removal

@@ -13,7 +13,7 @@
       "rebuild": "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?",
       "noSupplies": "You lack the supplies to rebuild this Dragon Utopia."
     },
-    "events": {"AdventureEnd": "town_choices.utopia", "DragonTown": "town_choices.construction"},
+    "events": {"Visited": "town_choices.rebuild"},
     "attributes": ["cost"],
     "bindings": [
       {"rule": "factions_rates.construction", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}

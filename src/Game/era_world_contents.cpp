@@ -9,6 +9,10 @@
 #include "era_creature_bank.h"
 #include "era_creatures.h"
 #include "era_calendar.h"
+#include "era_charter.h"
+#include "era_dialog.h"
+#include "era_machines.h"
+#include "era_research.h"
 #include "era_dwelling_types.h"
 #include "era_garrison.h"
 #include "era_mixed.h"
@@ -31,6 +35,7 @@
 namespace Era {
 namespace World {
 
+enum { MaxTowns = playerData::TOWN_SLOT_COUNT };
 static bool s_changed, s_bandsChanged;
 
 // The saved object keeps its own copy of the word.
@@ -565,6 +570,53 @@ int objectReplace(NewmapCell& self, Call& c)
     }
     changed(band);
     return Done;
+}
+
+// The gate G of a new town prefers the square to the west of the old
+// entrance E, then E itself, then the one to the east.
+//
+//     G E .     . G .     . E G
+static bool townGate(const NewmapCell& site, const type_point& at, int faction, type_point& gate)
+{
+    gate = at;
+    for (int i = -1; i <= 1; ++i) {
+        gate.x = at.x + i;
+        if (fitsSettlement(site, gate, TOWN, faction))
+            return true;
+    }
+    return false;
+}
+
+int objectRoomForTown(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes)
+        return fault(c, "a faction is 0 Castle to 8 Conflux");
+    type_point gate;
+    return number(c, self.is_trigger && self.type != HERO && self.type != BOAT &&
+        townGate(self, squarePoint(c.id), c.args[0], gate));
+}
+
+int objectFoundTown(NewmapCell& self, Call& c)
+{
+    const int color = c.args[0], faction = c.args[1], guild = c.args[3], fort = c.args[4];
+    const int id = gpGame->townPool.size();
+    if (unsigned(color) >= kNumPlayers || unsigned(faction) >= kNumTownTypes || !c.text || !*c.text ||
+        strlen(c.text) > 31 || unsigned(guild) > MAGE_GUILD_LEVELS || unsigned(fort) > 3)
+        return fault(c, "a town needs an owner, a faction, a name, a guild of 0 to 5 floors and a fort of 0 to 3");
+    type_point gate;
+    if (id >= MaxTowns || gpGame->player[color].numTowns >= MaxTowns || !self.is_trigger ||
+        self.type == HERO || self.type == BOAT || self.type == TOWN || !townGate(self, squarePoint(c.id), faction, gate))
+        return refuse(c, "no room for a town");
+    if (!replaceSite(&self, gate, TOWN, faction, id))
+        return refuse(c, "the map is full");
+    addTown(gate, faction, color, c.text, guild, fort);
+    startResearch(gpGame->townPool[id]);
+    if (everyGrail() && faction != eTownConflux)
+        gpGame->townPool[id].BuildBuilding(HOLY_GRAIL_ID, false, false);
+    gpGame->ConvertObject(gpGame->get_cell(gate));
+    refreshMapResources();
+    changed(true);
+    return handle(c, id);
 }
 
 int objectRemove(NewmapCell& self, Call& c)

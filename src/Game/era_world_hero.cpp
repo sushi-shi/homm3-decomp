@@ -504,6 +504,26 @@ int heroX(hero& self, Call& c) { return number(c, self.mapX); }
 int heroY(hero& self, Call& c) { return number(c, self.mapY); }
 int heroZ(hero& self, Call& c) { return number(c, self.mapZ); }
 
+// The hero who is on the move is lifted off the map until the next stop.
+static bool present(const hero& who)
+{
+    return who.is_on_map() || (gpAdvManager->bCurHeroMobile && &who == gpGame->GetCurrHero());
+}
+
+int heroTeleport(hero& self, Call& c)
+{
+    const NewmapCell* cell = findSquare(c.args[0]);
+    if (!cell)
+        return fault(c, "expected a square of the map");
+    if (!gpAdvManager || unsigned(self.playerOwner) >= kNumPlayers || !present(self) || cell->IsBlocked ||
+        cell->type == HERO || cell->type == BOAT || (cell->GroundSet == eTerrainWater) != ((self.flags & hero::HERO_FLAG_IN_BOAT) != 0))
+        return refuse(c, "the hero cannot stand there");
+    // The way to the new place may have changed with the map.
+    settle();
+    gpAdvManager->TeleportTo(&self, squarePoint(c.args[0]), NULL, false, true, false);
+    return Done;
+}
+
 // The band is split like monsters that wait on the map. The engine runs the
 // whole battle, with its own hooks, before this returns.
 int heroFight(hero& self, Call& c)

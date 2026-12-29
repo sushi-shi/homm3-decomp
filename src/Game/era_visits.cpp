@@ -1413,7 +1413,6 @@ bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& 
         (r.forget && (r.task != VisitTaskMonsters || e.remaining == MONSTER)))
         return false;
     switch (r.task) {
-    case VisitTaskTown: return m_kind == DRAGON_CITY && e.sameObject && gpAdvManager;
     case VisitTaskMonsters: return m_kind == MONSTER;
     case VisitTaskPassage: return m_kind == LITH_TWOWAY && !m_human;
     case VisitTaskReview: return e.classes != 0;
@@ -1458,14 +1457,6 @@ void AdventureVisit::complete(const AdventureEndResult& r)
     case VisitTaskReview:
         reviewCareer(h,m_human);
         break;
-    case VisitTaskTown: {
-        type_point entrance;
-        if (same(*cell) && buildTown(h,cell,p,true,&entrance) && refresh(h,cell,false)) {
-            gpGame->SetupAdjacentMons();
-            gpAdvManager->TeleportTo(h,entrance,NULL,false,true,false);
-        }
-        break;
-    }
     case VisitTaskMonsters:
         if (r.forget && refresh(h,cell,false) && cell->type != MONSTER)
             forgetTroops(p);

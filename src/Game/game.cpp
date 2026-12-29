@@ -1335,7 +1335,7 @@ i32 game::LoadTownPool(TAbstractFile* infile, i32 saveVersion)
     i32 count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
-    if (Era::dragonTowns() || Era::editingWorld())
+    if (Era::plugins() || Era::editingWorld())
         townPool.reserve(48);
     townPool.resize(uchar_buffer);
     for (x = 0; x < townPool.size(); ++x) {
@@ -7967,7 +7967,7 @@ void game::ProcessOnMapTowns()
 
     ResetRandomTownNames();
 
-    if (Era::dragonTowns() || Era::editingWorld())
+    if (Era::plugins() || Era::editingWorld())
         townPool.reserve(48);
     townPool.resize(townExtraPool.size());
 

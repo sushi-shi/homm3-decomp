@@ -16,59 +16,66 @@ local preferred = {
     resource.sulfur, resource.crystal, resource.sulfur, resource.mercury,
 }
 
-local function utopia(e: E.AdventureEnd, r: E.AdventureEndResult)
-    if e.visit.object == 25 and e.arrived and e.sameObject and e.progress.empty
-        and e.visit.human and e.currentPlayer then
-        r.task = "town"
-    end
-end
-
 local names = T.dragon_towns.names
 local towns = {
     names.orb, names.bone, names.fang, names.tail, names.eye, names.liver, names.sinew, names.tongue,
     names.spine, names.heart, names.heel, names.scales, names.claw, names.blood, names.wing, names.paw,
 }
 
--- A first unused name is ready if the placement succeeds. Only a built
--- town spends a draw, from the first group with any unused names.
-local function townName(e: E.DragonTown): string
+-- The names that no town of the map has yet, from the first group with any.
+local function unused(): {string}
     local taken: {[string]: boolean} = {}
-    for i = 0, e.towns - 1 do taken[e.existing[i]] = true end
+    for _, town in ipairs(game.towns) do taken[town.name] = true end
     for _, suffix in ipairs({"", " II", " III"}) do
         local choices: {string} = {}
         for _, name in ipairs(towns) do
             local candidate = name() .. suffix
             if not taken[candidate] then table.insert(choices, candidate) end
         end
-        if #choices > 0 then
-            local pick = if e.accepted and #choices > 1 then G.roll(0, #choices - 1) else 0
-            return choices[1 + pick]
-        end
+        if #choices > 0 then return choices end
     end
-    return ""
+    return {"Dragonholm"}
 end
 
-local function construction(e: E.DragonTown, r: E.DragonTownResult)
-    local text = T.dragon_towns
-    if e.towns >= 48 or not e.clear then
-        r.message = if e.towns >= 48 then text.townLimit() else text.noSpace()
+-- A person who has cleared a Dragon Utopia may rebuild it as a town of the
+-- hero's own faction.
+local pictures = C.picture
+local function rebuild(e: E.Visited, _: E.VisitedResult)
+    local hero, site, words = e.hero, e.object, T.dragon_towns
+    if not e.human or not hero or not site or site.kind ~= C.object.dragonUtopia or not site.emptied then return end
+    local owner = hero.owner
+    if not owner or owner ~= game.current then return end
+    local faction = hero.profession // 2
+    local full = #game.towns >= 48
+    if full or not site:roomForTown(faction) then
+        ui:message(if full then words.townLimit() else words.noSpace(),
+            {pictures.castleBuilding + faction, C.building.castle})
         return
     end
 
-    r.name = townName(e)
-    if e.accepted then return end
-    r.fort = 3
-    r.guild = 3
-    r.build = true
-    for i = 0, #e.stock - 1 do
-        local price = G.measure("cost", 0, {
-            rank = if i == preferred[e.faction + 1] then 1 else 0,
-            resource = i, high = 1000000,
+    local price: {number} = {}
+    local bill = {pictures.town, faction}
+    local affordable = true
+    for id = resource.wood, resource.gold do
+        price[id] = G.measure("cost", 0, {
+            rank = if id == preferred[faction + 1] then 1 else 0, resource = id, high = 1000000,
         })
-        r.price[i] = price
-        if e.stock[i] < price then r.build = false end
+        if owner:resource(id) < price[id] then affordable = false end
+        table.insert(bill, pictures.smallWood + id)
+        table.insert(bill, price[id])
     end
-    r.message = if r.build then text.rebuild() else text.noSupplies()
+    if not affordable then
+        ui:message(words.noSupplies(), bill)
+        return
+    end
+    if not ui:ask(words.rebuild(), bill) then return end
+    local choices = unused()
+    local town = site:foundTown(owner, faction, choices[1], 3, 3)
+    if not town then return end
+    if #choices > 1 then town:rename(choices[1 + G.roll(0, #choices - 1)]) end
+    for id = resource.wood, resource.gold do owner:take(id, price[id]) end
+    local gate = town.square
+    if gate then hero:teleport(gate) end
 end
 
 local function allowed(mask: number, town: number): boolean
@@ -144,4 +151,4 @@ local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-return table.freeze({utopia = utopia, construction = construction, settle = settle})
+return table.freeze({rebuild = rebuild, settle = settle})

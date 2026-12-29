@@ -499,6 +499,8 @@ command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
         "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
 command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
         "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
+command("Hero", "teleport", [("square", Ref("Square"))],
+        "Put the hero on another square, as a spell does. Refused if nobody can stand there.")
 query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
@@ -565,6 +567,11 @@ command("Object", "replace", [("kind", INT), ("subtype", INT)],
         "Put another object in its place, with the same entrance. The handle then names the new object. It starts empty, "
         "except for a dwelling or a bank, which the game stocks. Refused if it does not fit, and for kinds the game "
         "keeps a record for, such as a mine or a town.")
+query("Object", "roomForTown", [("faction", INT)], BOOL,
+      "Whether a town of a faction could stand here, with its gate at the entrance or on a square beside it.")
+command("Object", "foundTown", [("owner", Ref("Player")), ("faction", INT), ("name", TEXT), ("guild", INT), ("fort", INT)],
+        "Raise a town in place of the object, with a tavern, a guild of so many floors and a fort 0 none to 3 castle. "
+        "Nothing without room, after 48 towns, or if the owner can hold no more.", result=Ref("Town"))
 command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
 get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothing for an object without a flag.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")

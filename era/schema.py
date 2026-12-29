@@ -953,16 +953,6 @@ event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 
       dict(creatures=Array(creatureId, 7), counts=Array(amount, 7)))
 
 
-
-
-# The accepted pass names the new settlement after its entrance has been
-# placed. The host keeps the original bill and buildings from the quote.
-event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
-                          stock=Array(integer, 7), existing=Array(Text(32),72), accepted=bool),
-      dict(build=bool, price=Array(amount, 7), name=Text(32),
-           fort=Range(0, 3), guild=Range(0, 5), message=Text(600)))
-
-
 # Bound movement endpoints. Two-slot operations use positions 0 and 1.
 # In a whole-army operation positions 7..13 belong to the incoming army.
 # Sync and restore reconcile one saved row with the current occupant.
@@ -1451,7 +1441,7 @@ adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wr
 # dismissed from a full army. It cannot be inferred from troop counts.
 encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
                    artifact=integer, room=bool, taken=bool)
-visitTask = Choice("none review town monsters passage remember")
+visitTask = Choice("none review monsters passage remember")
 event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventureOutcome, choice=Range(0,255),
                            arrived=bool, sameObject=bool, currentPlayer=bool, remaining=integer,
                            collected=bool, amount=stock, encounter=encounter,

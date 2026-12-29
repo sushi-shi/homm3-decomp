@@ -53,8 +53,6 @@ bool hiddenVisitor(const NewmapCell* cell, int observer);
 void startSiege(hero* attacker, const town* site);
 void endSiege(hero* attacker, hero* defender);
 int siegePenalty(const hero* who);
-bool dragonTowns();
-bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, type_point* entrance = 0);
 void enterBank(const type_point& point);
 void leaveBank();
 bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point);
