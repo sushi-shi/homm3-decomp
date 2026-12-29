@@ -756,7 +756,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureBalance(loading);
     if (factionPolicy().neutral)
         changeSetting(World::SettingNeutralTown, 1);
-    configureTraits(setting(World::SettingPersistentRanks) != 0);
+    configureTraits();
     if (loading)
         lateClasses();
     configureRoster();

@@ -70,6 +70,12 @@ void upgrade(const Book& b, const HillFort& e, HillFortResult& r)
     if (usual != d.upgrades.end()) r.upgrade = usual->second;
 }
 
+// "traits" holds the numbers that only rules give a meaning.
+constexpr std::initializer_list<std::string_view> creatureFields = {
+    "traits","faction","alive","morale","freeAttack","returnAfterAttack","undead","dragon","twice","fireImmune",
+    "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","resistance","massThreshold","revivalTier"
+};
+
 void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
 {
     if (!b.data.traits.count(e.id)) return;
@@ -88,6 +94,9 @@ void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
     set(r.combat.innateResistance,"resistance");
     set(r.combat.massThreshold,"massThreshold");
     set(r.combat.revivalTier,"revivalTier");
+    set(r.tier,"tier");
+    set(r.shots,"shots");
+    set(r.shooter,"shooter");
     const int bonus = b.trait(e.id,"fightRate");
     if (bonus)
         r.fight = int(std::clamp<int64_t>(int64_t(r.fight)*(10000+bonus)/10000,1,INT_MAX));
@@ -231,10 +240,7 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                 assign(group=="upgrades"?d.upgrades:d.fort,from,to,key);
             } else if (group=="creatures") {
                 const int id=s.id("Creature",key);
-                value.record({"faction","alive","morale","freeAttack","returnAfterAttack",
-                              "traits","fightRate",
-                              "undead","dragon","twice","fireImmune","noMeleePenalty",
-                              "spellImmune","resistance","massThreshold","revivalTier"});
+                value.record(creatureFields);
                 for (const auto& [field,attribute] : fields(value)) {
                     static const char* const towns[]={"castle","rampart","tower","inferno","necropolis",
                                                       "dungeon","stronghold","fortress","conflux","neutral"};
@@ -243,12 +249,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                         // Custom tags have no engine behavior. Only a listening
                         // rule can give meaning to a declared rank or condition.
                         for (const auto& [tag,n] : fields(attribute)) {
-                            require(tag != "faction" && tag != "fightRate" && tag != "alive" &&
-                                    tag != "morale" && tag != "freeAttack" && tag != "returnAfterAttack" &&
-                                    tag != "undead" && tag != "dragon" && tag != "twice" &&
-                                    tag != "fireImmune" && tag != "noMeleePenalty" && tag != "spellImmune" &&
-                                    tag != "resistance" && tag != "massThreshold" && tag != "revivalTier",
-                                    "use the engine field for " + tag);
+                            require(std::find(creatureFields.begin(),creatureFields.end(),tag)==creatureFields.end(),
+                                    "use the engine field for "+tag);
                             assign(d.traits[id],tag,n.type == Node::Boolean ? n.number : n.integer(),key+"."+tag);
                         }
                         continue;
@@ -259,6 +261,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                     } else if (field=="fightRate") next=attribute.integer(-9900,100000);
                     else if (field=="resistance" || field=="massThreshold") next=attribute.integer(0,100);
                     else if (field=="revivalTier") next=attribute.integer(0,8);
+                    else if (field=="tier") next=attribute.integer(1,7)-1;
+                    else if (field=="shots") next=attribute.integer(0,1000);
                     else {
                         // A trait can be switched either way. Only permissions
                         // in a binding require an explicit true grant.
@@ -266,6 +270,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                         next=attribute.number;
                     }
                     assign(d.traits[id],field,next,key+"."+field);
+                    // The map generator reads the tiers before a game runs.
+                    d.content.rows["creatures"].rows[std::to_string(id)].rows[field].text=std::to_string(next);
                 }
             }
         }

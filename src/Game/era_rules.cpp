@@ -329,34 +329,11 @@ static void configureCreature(int id)
     t.m_numSpells = r.casts;
 }
 
-bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ranks)
-{
-    const CreatureDefaults input = { generating, ranks };
-    for (int id = 0; id < kNumCreatureTypes; ++id) {
-        const TCreatureTypeTraits& unit = creatureTable[id];
-        defaults.tiers[id] = unit.level;
-        defaults.shots[id] = unit.numShots;
-        defaults.shooters[id] = (unit.attributes & creatureShootingArmy) != 0;
-    }
-    return generating ? queryMenu(input, defaults) : emit(input, defaults);
-}
-
-void configureTraits(bool persistentRanks)
+void configureTraits()
 {
     int i;
     g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
     memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
-    CreatureDefaultsResult roster = {{0}};
-    if (creatureDefaults(roster, false, persistentRanks))
-        for (i = 0; i < kNumCreatureTypes; ++i) {
-            TCreatureTypeTraits& unit = creatureTable[i];
-            unit.level = roster.tiers[i];
-            unit.numShots = roster.shots[i];
-            if (roster.shooters[i])
-                unit.attributes |= creatureShootingArmy;
-            else
-                unit.attributes &= ~creatureShootingArmy;
-        }
     if (handles(onCreature) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))

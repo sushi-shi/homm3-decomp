@@ -692,14 +692,15 @@ static bool settleKind(const TRmgKind& kind, bool extended, int value, int mapLi
 
 // A type is visited first (-1), then the variants in draw order. Even an
 // ordinary game object may have settings.
-static bool readSettings(TRmgExtension& extension)
+static void readSettings(TRmgExtension& extension)
 {
-    CreatureDefaultsResult roster = {{0}};
-    if (!creatureDefaults(roster, true, false))
-        return false;
-    std::copy(roster.tiers, roster.tiers + kNumCreatureTypes, extension.m_tiers);
+    int id;
+    for (id = 0; id < kNumCreatureTypes; ++id) {
+        const char* tier = menuContent("creatures." + numberText(id) + ".tier");
+        extension.m_tiers[id] = tier ? atoi(tier) : akCreatureTypeTraits[id].level;
+    }
     readHeroes(false, extension.m_heroPool);
-    for (int id = 0; id < ADVENTURE_OBJECT_TRAIT_COUNT; ++id)
+    for (id = 0; id < ADVENTURE_OBJECT_TRAIT_COUNT; ++id)
         extension.m_blocked[id] = id == PRISON;
     extension.m_treasures.clear();
     extension.m_rules.clear();
@@ -754,7 +755,6 @@ static bool readSettings(TRmgExtension& extension)
         extension.m_rules[kind] = rule;
     }
     extension.m_treasures.insert(extension.m_treasures.end(), last.begin(), last.end());
-    return true;
 }
 
 // The price of a dwelling once all main towns stand. The Conflux and the
@@ -828,7 +828,8 @@ bool readGeneration(TRmgExtension& extension)
     }
     extension.m_priceDwelling = priceDwelling;
     readSpells(extension);
-    return readSettings(extension);
+    readSettings(extension);
+    return true;
 }
 
 // Keep the generator and the dialog on the same profile. The settings

@@ -2675,10 +2675,6 @@ event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bo
       mana=integer,price=integer),dict(berserk=bool))
 
 
-# Shared defaults precede generation and individual scenario Creature events.
-event("CreatureDefaults", dict(generating=bool, ranks=bool),
-      dict(tiers=Array(Range(-1,6),145), shots=Array(stat,145), shooters=Array(bool,145)), query=True)
-
 
 
 def cpp_type(t):
