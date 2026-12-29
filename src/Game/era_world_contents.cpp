@@ -459,6 +459,14 @@ int objectRestock(NewmapCell& self, Call& c)
     return Done;
 }
 
+int objectPrizeArtifacts(NewmapCell& self, Call& c)
+{
+    const type_creature_bank* store = bank(self);
+    for (int i = 0; store && i < int(store->artifacts.size()); ++i)
+        append(c, store->artifacts[i]);
+    return Done;
+}
+
 int objectAddArtifact(NewmapCell& self, Call& c)
 {
     type_creature_bank* store = bank(self);
@@ -632,6 +640,7 @@ int objectRemove(NewmapCell& self, Call& c)
 
 int squareTerrain(NewmapCell& self, Call& c) { return number(c, self.GroundSet); }
 int squareWater(NewmapCell& self, Call& c) { return number(c, self.GroundSet == eTerrainWater); }
+int squareMagic(NewmapCell& self, Call& c) { return number(c, self.get_special_terrain()); }
 int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked || !self.Passable); }
 int squareEntrance(NewmapCell& self, Call& c) { return number(c, self.is_trigger); }
 int squareNumber(NewmapCell&, Call& c) { return number(c, c.id); }

@@ -558,6 +558,7 @@ query("Object", "prize", [("resource", INT)], INT, "The goods in a creature bank
 command("Object", "setPrize", [("resource", INT), ("amount", INT)], "Change the goods in a creature bank.")
 get("Object", "prizeCreature", INT, "The creature that joins the victor over a bank, -1 for none.")
 var("Object", "prizeCount", INT, "How many of them, 0 to 127.")
+get("Object", "prizeArtifacts", List(INT), "The artifacts in a creature bank.")
 command("Object", "addArtifact", [("artifact", INT)], "Add an artifact to the treasure of a creature bank.")
 command("Object", "clearPrize", [], "Take all goods, creatures and artifacts out of a creature bank.")
 command("Object", "restock", [], "Draw new guards and a new treasure for a creature bank, as on the first day.")
@@ -608,7 +609,7 @@ command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of
 # These tell about the site beneath a hero or a boat. The game's switch lifts
 # the visitor for the call.
 beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "prize", "setPrize",
-           "prizeCreature", "prizeCount", "addArtifact", "clearPrize", "restock"}
+           "prizeCreature", "prizeCount", "prizeArtifacts", "addArtifact", "clearPrize", "restock"}
 
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")
 get("Square", "number", INT, "The number of the square.")
@@ -617,6 +618,7 @@ get("Square", "y", INT, "Row.")
 get("Square", "z", INT, "0 on the surface, 1 underground.")
 get("Square", "terrain", INT, "The ground, see the catalog.")
 get("Square", "water", BOOL, "Open water.")
+get("Square", "magic", INT, "The kind of magical ground on it, among the catalog's objects, 0 for none.")
 query("Square", "seen", [("player", Ref("Player"))], BOOL, "Whether a player has explored it.")
 get("Square", "blocked", BOOL, "Nobody can enter it.")
 get("Square", "entrance", BOOL, "The entrance of an object.")
