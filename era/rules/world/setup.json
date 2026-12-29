@@ -34,7 +34,7 @@
   "guarded_mines": {
     "group": "Map setup",
     "description": "Some unguarded neutral mines of gold or rare resources gain defenders suited to the resource and map size.",
-    "events": {"MineGuard": "scenario_variation.mines"},
+    "events": {"MapPrepared": {"rule": "scenario_variation.mines", "priority": 7710}},
     "attributes": ["chance", "power"],
     "bindings": [
       {"name": "defended", "term": {"op": "add", "n": 3000}, "at": [{"on": "attribute", "stat": "chance"}]},

@@ -2,8 +2,10 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local Draw = require("./world_draws")
 local U, S, R = C.creature, C.skill, C.resource
+local game = W.game
 
 local function building(e: E.TownBan, r: E.TownBanResult)
     if not Draw.succeeds("random_starts", if e.human then 1 else 0, e.difficulty) then return end
@@ -37,16 +39,27 @@ local patrols: {[number]: {{number}}} = {
     [R.gems] = {{U.stoneGargoyle, U.stoneGolem, U.gremlin}, {U.archer, U.griffin, U.pikeman}},
     [R.gold] = {{U.stormElemental, U.sprite, U.iceElemental}, {U.rogue, U.halfling, U.nomad}},
 }
-local function mines(e: E.MineGuard, r: E.MineGuardResult)
-    local choices = patrols[e.resource]
-    if not choices or not Draw.succeeds("guarded_mines") then return end
-    local size = math.max(1, e.width * e.layers // 32)
-    local guards = choices[1 + G.roll(0, 1)]
-    local ranks = if e.resource == R.gold then {2, 3, 1} else {2, 1, 3}
-    for i, unit in ipairs(guards) do
-        local minimum = G.measure("power", size, {rank = ranks[i], low = 1, high = 2147483647 // 6})
-        r.units[i - 1] = unit
-        r.counts[i - 1] = math.min(1000000, G.roll(minimum, 2 * minimum))
+-- A mine's subtype is its resource. An abandoned mine has another one.
+local function mines(_: E.MapPrepared, _: E.MapPreparedResult)
+    local size = math.max(1, game.size * game.layers // 32)
+    for _, mine in ipairs(game:objects(C.object.mine)) do
+        local army = mine.guards
+        if not army or mine.owner or #army.troops > 0 then continue end
+        local choices = patrols[mine.subtype]
+        if not choices or not Draw.succeeds("guarded_mines") then continue end
+        local guards = choices[1 + G.roll(0, 1)]
+        local ranks = if mine.subtype == R.gold then {2, 3, 1} else {2, 1, 3}
+        local counts: {number} = {}
+        local complete = true
+        for i, unit in ipairs(guards) do
+            local minimum = G.measure("power", size, {rank = ranks[i], low = 1, high = 2147483647 // 6})
+            counts[i] = math.min(1000000, G.roll(minimum, 2 * minimum))
+            if not game:creature(unit) then complete = false end
+        end
+        -- A patrol takes post only when this game has all its creatures.
+        if complete then
+            for i, unit in ipairs(guards) do army:add(unit, counts[i]) end
+        end
     end
 end
 

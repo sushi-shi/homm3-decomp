@@ -108,26 +108,6 @@ static void varyTown(town& site)
         site.set_legal_buildings(disabled | bitNumber[r.building]);
 }
 
-static void defend(mine& site)
-{
-    if (site.type < 0 || site.type >= NUM_RESOURCES || site.is_abandoned ||
-            site.playerOwner>=0 || site.m_guards.HasCreatures())
-        return;
-    MineGuard e = { site.type, MAP_WIDTH, gpGame->GetNumMapLevels() };
-    MineGuardResult r = { { -1, -1, -1 } };
-    int i;
-    if (!emit(e, r))
-        return;
-    for (i = 0; i < 3; ++i)
-        if (r.counts[i] && !unitAvailable(r.units[i]))
-            return;
-    for (i = 0; i < 3; ++i)
-        if (r.counts[i]) {
-            site.m_guards.armies[i] = TCreatureType(r.units[i]);
-            site.m_guards.numTroops[i] = r.counts[i];
-        }
-}
-
 // Repeated restrictions follow the same renewal rules as all other curses.
 static void restrictHero(hero* who)
 {
@@ -175,7 +155,7 @@ static void varyGrowth()
     restoreGrowth();
 }
 
-// Three rounds of hindrances, then paired growth and optional mine guards.
+// Three rounds of hindrances and forbidden buildings, then paired growth.
 void varyMap()
 {
     int i, pass;
@@ -199,13 +179,5 @@ void varyMap()
         }
     if (handles(onVaryGrowth))
         varyGrowth();
-    if (handles(onMineGuard)) {
-        type_point at(-1, 0, 0);
-        while ((cell = nextObject(MINE, -1, at)) != NULL) {
-            id = cell->get_map_extraInfo();
-            if (id < gpGame->minePool.size())
-                defend(gpGame->minePool[id]);
-        }
-    }
 }
 }

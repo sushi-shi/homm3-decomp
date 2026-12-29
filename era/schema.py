@@ -1002,8 +1002,6 @@ event("Hindrance", dict(human=bool, difficulty=Range(0, 4)),
       dict(kind=Range(0, 65), value=integer, days=Range(0, 9999)))
 event("TownBan", dict(human=bool, difficulty=Range(0, 4), town=Range(0, 8)),
       dict(building=Range(-1, 47)))
-event("MineGuard", dict(resource=Range(0, 6), width=integer, layers=Range(1, 2)),
-      dict(units=Array(creatureId, 3), counts=Array(amount, 3)))
 event("VaryGrowth", dict(creature=creatureId, growth=stat),
       dict(growth=stat, paired=bool))
 
