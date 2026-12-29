@@ -15,7 +15,7 @@
 #include "misc.h"
 #include "font.h"
 #include "era.h"
-#include "era_research.h"
+#include "era_guild.h"
 #include "era_creatures.h"
 #include "era_sites.h"
 #include "era_calendar.h"
@@ -437,7 +437,7 @@ bool inspectGuild(town& city)
     for (int level = 0; level < levels; ++level)
         for (int j = 0; j < 5-level+(city.townType == eTownTower); ++j) {
             int spell = city.townSpells[level][j];
-            if (pendingResearch(city,level,j) || unsigned(spell) >= kNumSpells)
+            if (withheldScroll(city,level,j) || unsigned(spell) >= kNumSpells)
                 continue;
             if (pictures.size() == 8) {
                 showPictures(r.inspect.answer,pictures,false,EightPictures);

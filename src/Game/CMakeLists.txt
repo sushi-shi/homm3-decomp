@@ -48,7 +48,7 @@ set(era_sources
   era.cpp
   era_repairs.cpp
   era_town_menu.cpp
-  era_research.cpp
+  era_world_guild.cpp
   era_enhancement.cpp
   era_challenge.cpp
   era_difficulty.cpp

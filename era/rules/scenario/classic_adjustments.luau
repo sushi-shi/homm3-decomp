@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local controls = require("./enhancement_controls")
 local State = require("../api/state")
 
 -- A Darkness Dragon, or what it was trained into, hides the way of its hero.
@@ -117,7 +118,18 @@ local function guildCount(e: E.Describing, r: E.DescribingResult)
     r.text = T.gem_fixes.guilds({count = math.clamp(e.slot, 0, levels), maximum = levels})
 end
 
+-- A town of a generated map that fell to another faction can build the whole
+-- guild of its own one again, and has new spells there.
+local function rebuilt(e: E.Constructed, _: E.ConstructedResult)
+    local town = e.town
+    local owner = town.owner
+    if e.building ~= C.building.villageHall or not W.game.generated or not owner or not owner.present then return end
+    for level = 4, controls.guildLimit(town.faction) do town:permit(C.building.mageGuild1 + level - 1) end
+    town:drawSpells()
+end
+
 return table.freeze({
+    rebuilt = rebuilt,
     firstBands = firstBands, dailyBands = dailyBands, lowerBow = lowerBow, raiseBow = raiseBow, ransom = ransom,
     darkness = darkness, repairs = repairs,
     auras = auras,  tactics = tactics, combat = combat,

@@ -1056,10 +1056,6 @@ struct Template {
 // In the order of windowKind in era/schema.py.
 const Template s_templates[] = {
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
-    { "srm_gm_rebuild", 506, Template::Flat | Template::Greets },
-    { "srm_gm_ask", 507 },
-    { "srm_gm_choice", 508 },
-    { "gavspdlg.txt", 509 },
     { "custom_bf.txt", 448 },
     { "opt760_1.txt", 79 },
     { "opt760_2.txt", 79 },
@@ -1289,13 +1285,8 @@ public:
             if (m_changed && status == VISIBLE)
                 DrawWindow(true);
             m_changed = false;
-            if (r.sound[0]) {
+            if (r.sound[0])
                 launch_sample(r.sound);
-                // gem_spell_research.erm 144-145. The guild sounds BUILDTWN
-                // only after a paid choice or confirmation (UN:R6/500).
-                if (m_driver && m_event.window == WindowKindGuild && !strcmp(r.sound, "BUILDTWN.wav"))
-                    GameTime::Delay(500);
-            }
             if (r.close != WindowCloseStay) {
                 m_closing = true;
                 m_accepted = r.close == WindowCloseAccept;

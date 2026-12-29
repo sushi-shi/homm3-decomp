@@ -1,6 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
-#include "era_research.h"
+#include "era_guild.h"
 #include "era_balance.h"
 #include "era_sites.h"
 #include "era_visits.h"
@@ -2908,7 +2908,7 @@ static i32 valueOfGuildVisit(const hero* visitor, const town* currentTown)
     // The game includes the row at mageLevel in this zero-based scan.
     for (i32 row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
         for (i32 slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {
-            if (Era::pendingResearch(*currentTown, row, slot))
+            if (Era::withheldScroll(*currentTown, row, slot))
                 continue;
             const SpellID spell = currentTown->townSpells[row][slot];
             if (!visitor->is_in_spellbook(spell))

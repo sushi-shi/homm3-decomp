@@ -599,10 +599,13 @@ class ScriptWindow : public FrameWindow {
         self.DrawWindow(true);
     }
 
+    // The first item of a layout with a number stands for all that share it,
+    // such as the two buttons under each other for Enter and Escape.
     WindowItem* itemOf(int id)
     {
         const unsigned at = unsigned(id - WindowItem::First) / WindowItem::Parts;
-        return id >= WindowItem::First && at < m_items.size() ? m_items[at] : NULL;
+        WindowItem* item = id >= WindowItem::First && at < m_items.size() ? m_items[at] : NULL;
+        return item && item->layout >= 0 ? laidOut(item->layout) : item;
     }
 
     void scroll(WindowItem& item, int top)
@@ -735,10 +738,12 @@ public:
     }
 
     WindowItem* item(unsigned number) { return number < m_items.size() ? m_items[number] : NULL; }
-    WindowItem* laidOut(int number)
+    // Items of a layout can share a number, such as a picture and its caption.
+    // `types` picks one of them, a bit for each type.
+    WindowItem* laidOut(int number, unsigned types = ~0u)
     {
         for (unsigned i = 0; i < m_items.size(); ++i)
-            if (m_items[i]->layout == number)
+            if (m_items[i]->layout == number && (types >> m_items[i]->type & 1))
                 return m_items[i];
         return NULL;
     }
@@ -914,8 +919,7 @@ public:
         return finishWait(msg, item);
     }
 
-    // The item that was clicked, NULL after Escape.
-    WindowItem* wait()
+    void reveal()
     {
         if (status != VISIBLE) {
             m_cursor = std::auto_ptr<ArrowCursor>(new ArrowCursor);
@@ -924,6 +928,12 @@ public:
             DrawWindow(true);
         }
         m_changed = false;
+    }
+
+    // The item that was clicked, NULL after Escape.
+    WindowItem* wait()
+    {
+        reveal();
         m_clicked = NULL;
         m_asleep = true;
         takeWheel();
@@ -1068,6 +1078,16 @@ int windowPart(ScriptWindow& self, Call& c)
 }
 
 int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }
+
+int windowShow(ScriptWindow& self, Call& c)
+{
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (s_windows.back() != &self)
+        return fault(c, "a newer window is open, close it first");
+    self.reveal();
+    return Done;
+}
 
 int windowPeek(ScriptWindow& self, Call& c)
 {
@@ -1296,10 +1316,21 @@ int windowClose(ScriptWindow& self, Call&)
 
 // ----------------------------------------------------------- items in a window
 
+enum { Texts = 1 << WindowItem::Text | 1 << WindowItem::Label | 1 << WindowItem::Entry, Lists = 1 << WindowItem::List,
+       Pictures = 1 << WindowItem::Picture | 1 << WindowItem::Icon, Frames = 1 << WindowItem::Icon | 1 << WindowItem::Button };
+
+// The item itself, or in a layout the one with the same number that is of
+// these types.
+static WindowItem& among(WindowItem& self, unsigned types)
+{
+    WindowItem* other = self.layout < 0 || (types >> self.type & 1) ? NULL : self.window->laidOut(self.layout, types);
+    return other ? *other : self;
+}
+
 static textWidget* textOf(WindowItem& self)
 {
-    return self.type == WindowItem::Text || self.type == WindowItem::Label || self.type == WindowItem::Entry ?
-        static_cast<textWidget*>(self.window->find(self, WindowItem::Main)) : NULL;
+    WindowItem& item = among(self, Texts);
+    return Texts >> item.type & 1 ? static_cast<textWidget*>(item.window->find(item, WindowItem::Main)) : NULL;
 }
 
 int itemText(WindowItem& self, Call& c)
@@ -1331,43 +1362,46 @@ int itemTextSet(WindowItem& self, Call& c)
 
 int itemFrame(WindowItem& self, Call& c)
 {
-    if (self.type != WindowItem::Icon)
+    WindowItem& item = among(self, Frames);
+    if (item.type != WindowItem::Icon)
         return fault(c, "only a .def picture has frames");
-    return number(c, static_cast<iconWidget*>(self.window->find(self, WindowItem::Main))->Frame);
+    return number(c, static_cast<iconWidget*>(item.window->find(item, WindowItem::Main))->Frame);
 }
 
 int itemFrameSet(WindowItem& self, Call& c)
 {
-    if (self.type != WindowItem::Icon && self.type != WindowItem::Button)
+    WindowItem& item = among(self, Frames);
+    if (item.type != WindowItem::Icon && item.type != WindowItem::Button)
         return fault(c, "only a .def picture has frames");
-    CSprite* sprite = ResourceManager::GetSprite(self.picture.c_str());
+    CSprite* sprite = ResourceManager::GetSprite(item.picture.c_str());
     const int frames = sprite->GetNumFrames();
     ResourceManager::Dispose(sprite);
     if (unsigned(c.args[0]) >= unsigned(frames))
         return fault(c, "the picture has no such frame");
-    widget* one = self.window->find(self, WindowItem::Main);
-    if (self.type == WindowItem::Icon)
+    widget* one = item.window->find(item, WindowItem::Main);
+    if (item.type == WindowItem::Icon)
         static_cast<iconWidget*>(one)->SetIconFrame(c.args[0]);
     else
         static_cast<button*>(one)->SetFrames(c.args[0], min(c.args[0] + 1, frames - 1));
-    self.window->changed();
+    item.window->changed();
     return Done;
 }
 
-int itemPicture(WindowItem& self, Call& c) { return words(c, self.picture.c_str()); }
+int itemPicture(WindowItem& self, Call& c) { return words(c, among(self, Pictures).picture.c_str()); }
 
 int itemPictureSet(WindowItem& self, Call& c)
 {
-    if (self.type != WindowItem::Icon && self.type != WindowItem::Picture)
+    WindowItem& item = among(self, Pictures);
+    if (item.type != WindowItem::Icon && item.type != WindowItem::Picture)
         return fault(c, "this item is no picture");
-    if (!plainName(c.text) || isSprite(c.text) != (self.type == WindowItem::Icon))
+    if (!plainName(c.text) || isSprite(c.text) != (item.type == WindowItem::Icon))
         return fault(c, "a picture keeps its type, .def or .pcx");
-    if (!havePicture("of a rule", c.text, self.type == WindowItem::Icon))
+    if (!havePicture("of a rule", c.text, item.type == WindowItem::Icon))
         return refuse(c, "the picture is missing");
-    self.picture = c.text;
-    self.window->find(self, WindowItem::Main)->send_message(self.type == WindowItem::Icon ? widget::WIDGET_SET_ICON_NAME
-        : widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(self.picture.c_str()));
-    self.window->changed();
+    item.picture = c.text;
+    item.window->find(item, WindowItem::Main)->send_message(item.type == WindowItem::Icon ? widget::WIDGET_SET_ICON_NAME
+        : widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(item.picture.c_str()));
+    item.window->changed();
     return Done;
 }
 
@@ -1443,14 +1477,20 @@ int itemSizeSet(WindowItem& self, Call& c)
 int itemVisible(WindowItem& self, Call& c) { return number(c, self.visible); }
 int itemVisibleSet(WindowItem& self, Call& c)
 {
-    self.window->reveal(self, c.args[0] != 0);
+    WindowItem* item;
+    for (unsigned i = 0; (item = self.window->item(i)) != NULL; ++i)
+        if (item == &self || (self.layout >= 0 && item->layout == self.layout))
+            self.window->reveal(*item, c.args[0] != 0);
     return Done;
 }
 
 int itemEnabled(WindowItem& self, Call& c) { return number(c, self.enabled); }
 int itemEnabledSet(WindowItem& self, Call& c)
 {
-    self.window->enableItem(self, c.args[0] != 0);
+    WindowItem* item;
+    for (unsigned i = 0; (item = self.window->item(i)) != NULL; ++i)
+        if (item == &self || (self.layout >= 0 && item->layout == self.layout))
+            self.window->enableItem(*item, c.args[0] != 0);
     return Done;
 }
 

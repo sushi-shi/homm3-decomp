@@ -171,7 +171,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, "shown"
 # comes once after the window is drawn, if it asks for it, and "x" and "y" are
 # the mouse inside the window.
-windowKind = Choice("town guild research choice spells battlefield "
+windowKind = Choice("town battlefield "
                     "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside shown")
@@ -1139,11 +1139,11 @@ screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
 screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty specialtyLabel "
-                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
+                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest")
 screenPanel = Choice("none achievements")
 screenAction = Choice("none consume notice career panel "
-                      "inspect research prompt preference study")
+                      "inspect prompt preference")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
                     hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
 inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5), answer=Text(640))
@@ -1152,7 +1152,7 @@ followers = record("Followers", count=amount, idle=bool, own=bool, held=bool, bu
 event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=screenKey, digit=Range(-1,9),
       step=Range(0,8), reply=integer,
       townShortcut=bool, shift=bool, ctrl=bool, alt=bool,
-      role=screenRole, slot=Range(-1,29), skillsArea=bool, covered=bool, button=Text(24), hero=integer, player=integer,
+      role=screenRole, slot=Range(-1,29), skillsArea=bool, button=Text(24), hero=integer, player=integer,
       network=bool,
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
       stockChanges=Array(wrapping,7), friendly=bool, sight=inspection,
@@ -2242,34 +2242,6 @@ event("AdventureLook",dict(object=integer,subtype=integer,x=integer,y=integer,z=
            movement=Range(0,1),radius=Range(0,3)),query=True)
 
 
-guildSpell=Range(-1,69)
-researchDeck=record("ResearchDeck",count=Range(0,70),cards=Array(guildSpell,70))
-researchLevel=record("ResearchLevel",title=Text(40))
-guildShelf=record("GuildShelf",level=Range(0,5),slot=Range(0,29),spell=guildSpell,name=Text(48),permanent=bool,
-      active=Range(-1,29),spent=bool,turn=bool,owned=bool,wallet=Array(integer,7),deck=researchDeck)
-guildLabels=record("GuildLabels",enabled=bool,maximum=Range(0,5),help=Text(1600),greeting=Text(1600),
-      head=Text(64),leave=Text(48),levels=Array(researchLevel,5))
-guildTerms=record("GuildTerms",open=bool,price=Array(stock,7),offers=Range(0,2),
-      hint=Text(128),popup=Text(260),title=Text(128),about=Text(128),
-      notice=Text(80),pay=Text(48),finish=Text(48),cancel=Text(24),head=Text(48),
-      accept=Text(48),decline=Text(48))
-studyScroll=record("StudyScroll",slot=stock,known=bool,asked=bool,level=Range(0,5),mana=stat)
-guildStudent=record("GuildStudent",guild=Range(0,5),spells=Array(studyScroll,70))
-scrollOffer=record("ScrollOffer",offer=bool,spell=Range(0,69),price=stock,ask=Text(256),insufficient=Text(160))
-# A quote cannot shuffle a list, charge the player or reveal a spell.
-guildView=Choice("hall shelf book scroll")
-event("GuildQuote",dict(view=guildView,faction=Range(0,8),
-      cost=stock,campaignId=Range(-1,20),hero=Range(-1,155),hasBook=bool,gold=integer,shelf=guildShelf,student=guildStudent),
-      dict(labels=guildLabels,terms=guildTerms,sale=Choice("skip reject poor offer"),
-           message=Text(256),bookPrice=stock,lesson=scrollOffer),query=True)
-# Seed once at map start. Building a library consumes its reserve. A choice
-# takes a fresh quote for the same slot and can rotate only that level's deck.
-event("GuildAction",dict(stage=Choice("seed library choose"),faction=Range(0,8),library=bool,
-      level=Range(0,5),current=Array(guildSpell,6),required=Array(bool,6),eligible=Array(bool,70),
-      prior=researchDeck,shelf=guildShelf,choose=Range(-1,1),finish=bool,offers=Range(0,2)),
-      dict(commit=bool,locked=Array(bool,6),deck=researchDeck,spell=guildSpell,permanent=bool),actions=True)
-
-
 # A click on a building or a selected row. The listener opening a
 # panel receives its input and close, including Escape. It can submit one
 # purchase on a click. A successful purchase returns a fresh snapshot for
@@ -2346,7 +2318,7 @@ def generate():
                            ("TurnScope", turnScope),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
-                           ("Aim", spellAim), ("BookLine", bookLine), ("GuildView", guildView),
+                           ("Aim", spellAim), ("BookLine", bookLine),
                            ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BattleCredit", battleCredit),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),

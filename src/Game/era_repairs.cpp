@@ -328,17 +328,6 @@ bool blockVisit(const hero& h)
     return owner<0 || !gpGame->OnSameTeam(owner,h.playerOwner);
 }
 
-// The levels of the mage guild that the city's faction can build.
-int restoredGuildLimit(const town& city)
-{
-    if (!setting(World::SettingRestoreGuilds) || !generatedMap())
-        return 0;
-    int level=0;
-    while (level<MAGE_GUILD_LEVELS && (gTownEligibleBuildMask[city.townType] & bitNumber[MAGE_GUILD_ID+level]))
-        ++level;
-    return level;
-}
-
 // The town has its own resource bar. On tall screens the plugin skips
 // the adventure bar update while that manager has control.
 bool redrawAdventureResources(int displayHeight)

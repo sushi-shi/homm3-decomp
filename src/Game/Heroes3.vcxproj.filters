@@ -486,7 +486,7 @@
     <ClCompile Include="era_repairs.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_research.cpp">
+    <ClCompile Include="era_world_guild.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_restart.cpp">
@@ -1511,7 +1511,7 @@
     <ClInclude Include="..\..\include\Game\era_repairs.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_research.h">
+    <ClInclude Include="..\..\include\Game\era_guild.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_restart.h">

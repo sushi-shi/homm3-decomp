@@ -13,7 +13,6 @@
 #include "era_calendar.h"
 #include "era_dialog.h"
 #include "era_machines.h"
-#include "era_research.h"
 #include "era_dwelling_types.h"
 #include "era_garrison.h"
 #include "era_mixed.h"
@@ -727,7 +726,6 @@ int objectFoundTown(NewmapCell& self, Call& c)
     if (!replaceSite(&self, gate, TOWN, faction, id))
         return refuse(c, "the map is full");
     addTown(gate, faction, color, c.text, guild, fort);
-    startResearch(gpGame->townPool[id]);
     gpGame->ConvertObject(gpGame->get_cell(gate));
     refreshMapResources();
     changed(true);

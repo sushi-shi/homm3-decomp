@@ -15,7 +15,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_research.h"
+#include "era_guild.h"
 #include "era_creatures.h"
 #include "era_spies.h"
 #include "era_actor.h"
@@ -179,7 +179,7 @@ static bool library(const town& site)
 
 static int guildSpell(const town& site, int level, int slot)
 {
-    int spell=pendingResearch(site,level,slot) ? -1 : site.townSpells[level][slot];
+    int spell=withheldScroll(site,level,slot) ? -1 : site.townSpells[level][slot];
     return unsigned(spell)<kNumSpells ? spell : -1;
 }
 

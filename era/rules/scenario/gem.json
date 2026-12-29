@@ -7,7 +7,7 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
-    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true},
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true},
       "creatures": {"pitLord": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
@@ -15,6 +15,7 @@
       "unvisitedTent": "(Keymaster's Tent not visited)"
     },
     "events": {
+      "Constructed": "classic_adjustments.rebuilt",
       "Configuring": "classic_adjustments.repairs",
       "DayStarted": {"rule": "classic_adjustments.firstBands", "priority": 3350},
       "TurnStarted": {"rule": "classic_adjustments.dailyBands", "priority": 1450, "when": {"first": true}},
@@ -281,9 +282,9 @@
       "buyBook": "Buy a spellbook for {cost:int} gold?"
     },
     "events": {
-      "GuildQuote": "guild_research.quote",
-      "GuildAction": "guild_research.action",
-      "ScreenCommand": {"rule": "guild_research.command", "priority": 40}
+      "MapPrepared": {"rule": "guild_research.begin", "priority": 7700},
+      "Constructed": {"rule": "guild_research.built", "priority": -100},
+      "BuildingUsed": {"rule": "guild_research.visit", "priority": 40}
     },
     "attributes": ["cost", "limit"], "media": "wog",
     "bindings": [

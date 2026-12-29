@@ -29,7 +29,6 @@
 #include "era_dialog.h"
 #include "resourcedisplay.h"
 #include "era_enhancement.h"
-#include "era_research.h"
 #include "era_town_menu.h"
 #include "recruit.h"
 #include "era_window.h"

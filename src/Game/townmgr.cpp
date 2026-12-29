@@ -7,7 +7,6 @@
 #include "era_actor.h"
 #include "era_town_menu.h"
 #include "era_hooks.h"
-#include "era_research.h"
 #include "era_enhancement.h"
 #include "era_display.h"
 #include "era_language.h"
@@ -3002,8 +3001,6 @@ void townManager::create_popup_bank(heroWindow* parent)
 void townManager::handle_mage_guild_click()
 {
     Era::plainSpells(true);
-    if (Era::researchGuild(*currTown))
-        return;
     hero* currentHero = NULL;
     if (currTown->occupyingHero != eHeroNone)
         currentHero = gpGame->GetHero(currTown->occupyingHero);
@@ -4261,8 +4258,6 @@ i32 townManager::Main(message& msg)
             case MAGE_GUILD5_ID:
                 if (rightClick)
                     goto buildingPopup;
-                if (Era::guildClick(*currTown, gpInputManager->GetCurrQuals()))
-                    break;
                 handle_mage_guild_click();
                 currTown->GiveSpells(NULL);
                 RedrawTownScreen();

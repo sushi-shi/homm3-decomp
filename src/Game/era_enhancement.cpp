@@ -22,7 +22,6 @@
 #include "era_creature_bank.h"
 #include "era_enhancement.h"
 #include "era_buttons.h"
-#include "era_research.h"
 #include "era_language.h"
 #include "csprite.h"
 #include "resourcemanager.h"

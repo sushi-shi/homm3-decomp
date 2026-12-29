@@ -220,7 +220,7 @@
     <ClCompile Include="era_relics.cpp" />
     <ClCompile Include="era_rematch.cpp" />
     <ClCompile Include="era_repairs.cpp" />
-    <ClCompile Include="era_research.cpp" />
+    <ClCompile Include="era_world_guild.cpp" />
     <ClCompile Include="era_restart.cpp" />
     <ClCompile Include="era_rewards.cpp" />
     <ClCompile Include="era_rounds.cpp" />
@@ -587,7 +587,7 @@
     <ClInclude Include="..\..\include\Game\era_relics.h" />
     <ClInclude Include="..\..\include\Game\era_rematch.h" />
     <ClInclude Include="..\..\include\Game\era_repairs.h" />
-    <ClInclude Include="..\..\include\Game\era_research.h" />
+    <ClInclude Include="..\..\include\Game\era_guild.h" />
     <ClInclude Include="..\..\include\Game\era_restart.h" />
     <ClInclude Include="..\..\include\Game\era_rewards.h" />
     <ClInclude Include="..\..\include\Game\era_rounds.h" />

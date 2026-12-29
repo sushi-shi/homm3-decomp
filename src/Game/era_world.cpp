@@ -49,7 +49,6 @@
 #include "era_gear.h"
 #include "era_calendar.h"
 #include "era_roamers.h"
-#include "era_research.h"
 #include "era_enhancement.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -779,8 +778,6 @@ static void beginMap()
     // Night merchants draw after monster loot and before WoG's chests.
     SiteScan(SiteStageScatter).scatter();
     plantTrees();
-    // OnAfterErmInited, before the scripts of the first day.
-    startResearch();
     // First Money and the Tyrant run on OnAfterErmInstructions, the question
     // who sees the map before the Tyrant. The replacements of script 78 run
     // later, on the first day's timer.

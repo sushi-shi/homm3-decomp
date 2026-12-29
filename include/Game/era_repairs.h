@@ -31,7 +31,6 @@ int primaryLimit();
 bool blockVisit(const hero& h);
 // GEM's ArtGuard.dll: the monster that watches a treasure.
 bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard);
-int restoredGuildLimit(const town& city);
 bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.

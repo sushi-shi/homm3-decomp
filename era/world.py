@@ -298,7 +298,6 @@ switch("rivalDoors", "The heroes of the computer cast Dimension Door.", True)
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
 switch("keepIdleWalk", "A wide creature told to walk to where it stands keeps its turn.")
-switch("restoreGuilds", "On a random map a town that is built up again after its fall gets the mage guild of its faction back.")
 command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", TEXT)],
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
 command("Rules", "repaint", [("sprite", TEXT), ("frame", INT), ("picture", TEXT)],
@@ -443,6 +442,23 @@ command("Town", "forbid", [("building", INT)],
 command("Town", "build", [("building", INT)],
         "Put up a building at once, for free and without what it requires. Refused if it stands or the faction "
         "has none, and for a second capitol or a shipyard without water.")
+command("Town", "permit", [("building", INT)],
+        "Let the town have a building that the map forbids. Refused if its faction has none.")
+query("Town", "scrolls", [("level", INT)], INT,
+      "How many scrolls lie on a floor 1 to 5 of the mage guild, 0 if the floor does not stand.")
+query("Town", "scroll", [("level", INT), ("place", INT)], INT,
+      "The spell of a scroll by its floor and its place from 1, also before the floor stands. The last place of a floor, "
+      "7 less its number, holds what a Library would show. -1 for none.")
+command("Town", "setScroll", [("level", INT), ("place", INT), ("spell", INT)],
+        "Exchange a scroll for another spell of the same level.")
+command("Town", "withhold", [("level", INT), ("place", INT), ("on", BOOL)],
+        "Keep a scroll from every hero until it is released again.")
+query("Town", "withheld", [("level", INT), ("place", INT)], BOOL, "Whether a rule withholds the scroll.")
+query("Town", "suits", [("spell", INT)], BOOL,
+      "Whether the guild can get the spell: the faction knows it, and neither the map nor an option forbids it there.")
+query("Town", "demands", [("spell", INT)], BOOL, "Whether the map wants the spell in this guild. Known on the first day.")
+command("Town", "drawSpells", [], "Fill all floors of the guild with new scrolls, as at the start of a map.")
+command("Town", "instruct", [], "The heroes in the town learn what the guild teaches them.")
 command("Town", "layGround", [("kind", INT)],
         "Lay magical ground around the gate. Sieges and battles near the town are fought on it.")
 command("Town", "demolish", [("building", INT)],
@@ -858,6 +874,8 @@ get("Skill", "banned", BOOL, "No hero of this map learns it.")
 entity("Spell", "const TSpellTraits", "A spell.")
 get("Spell", "id", INT, "The spell's number.")
 get("Spell", "name", TEXT, "Its name.")
+get("Spell", "shortName", TEXT, "Its name where there is little room.")
+get("Spell", "text", TEXT, "What the game says about it, for a hero without the skill of its school.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
@@ -867,6 +885,7 @@ get("Spell", "helpful", BOOL, "Meant for friends.")
 get("Spell", "hostile", BOOL, "Meant for enemies.")
 get("Spell", "damaging", BOOL, "It deals damage.")
 get("Spell", "area", BOOL, "Aimed at a hex and not at a stack.")
+query("Spell", "mana", [("mastery", INT)], INT, "The spell points it costs at a mastery, 0 to 3.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 get("Spell", "harmful", BOOL, "Meant for enemies.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
@@ -1134,7 +1153,9 @@ command("Window", "wait", [],
         "Nothing after Escape in a window without a Cancel button.", result=Ref("Item"))
 get("Window", "right", BOOL, "The item that `wait` gave was clicked with the right button.")
 query("Window", "part", [("number", INT)], Ref("Item"),
-      "The item of a layout with this number, nothing if there is none or its picture is missing.")
+      "The item of a layout with this number, nothing if there is none or its picture is missing. Several can "
+      "share one and then answer together: `text` means the one with a text, `frame` and `picture` the picture.")
+command("Window", "show", [], "Draw the window, for a dialog on top of it before the first `wait`.")
 command("Window", "peek", [],
         "Show the window beside the mouse for as long as the right button is down, in place of `wait`.")
 command("Window", "close", [], "Take the window away.")

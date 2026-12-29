@@ -96,10 +96,12 @@
   "study_scrolls": {
     "description": "Visiting heroes with a spellbook may study scrolls at a Mage Guild. Learning consumes one scroll and costs five times the square of the spell's base mana cost.",
     "messages": {
+      "title": "Study consumes one scroll and permanently teaches the spell.",
+      "visit": "Visit the Mage Guild",
       "offer": "Study {spell} for {gold:int} gold",
       "insufficientGold": "You cannot afford this lesson."
     },
-    "events": {"ScreenCommand": "hero_education.guild", "GuildQuote": "hero_education.tuition"},
+    "events": {"BuildingUsed": {"rule": "hero_education.study", "priority": 100}},
     "attributes": ["cost"],
     "bindings": [
       {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}

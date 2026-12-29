@@ -440,6 +440,12 @@ int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDi
 
 int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
 int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name); }
+int spellShortName(const TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }
+int spellText(const TSpellTraits& self, Call& c) { return words(c, self.m_description[0]); }
+int spellMana(const TSpellTraits& self, Call& c)
+{
+    return unsigned(c.args[0]) <= kNumMasteries ? number(c, self.m_manaCost[c.args[0]]) : fault(c, "a mastery is 0 to 3");
+}
 int spellBarred(const TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
 int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
 int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }

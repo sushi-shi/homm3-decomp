@@ -171,24 +171,55 @@ local function learningText(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function guild(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.role == "guild" and e.device == "left" and not e.down and e.localSide and e.hero >= 0 then
-        r.action = "study"
-    end
+-- Worn pieces come before those in the backpack.
+local function pieces(hero: W.Hero): {W.Piece}
+    local all = table.clone(hero.worn)
+    for _, piece in ipairs(hero.pack) do table.insert(all, piece) end
+    return all
 end
 
-local function tuition(e: E.GuildQuote, r: E.GuildQuoteResult)
-    local id = e.shelf.spell
-    if e.view ~= "scroll" or e.hero < 0 or not e.hasBook or id < 0 or id >= #e.student.spells then return end
-    local scroll = e.student.spells[id]
-    if scroll.slot == 0 or scroll.known or scroll.level < 1 or scroll.level > e.student.guild then return end
-    if scroll.mana < 0 or 5 * scroll.mana * scroll.mana > 2147483647 then return end
-    local offer = r.lesson
-    offer.offer = true
-    offer.spell = id
-    offer.price = G.measure("cost", scroll.mana)
-    offer.ask = T.study_scrolls.offer({gold = offer.price, spell = G.name("spell", id)})
-    offer.insufficient = T.study_scrolls.insufficientGold()
+-- A lesson costs gold and the scroll. The list lets the hero look into the
+-- guild as well.
+local function study(e: E.BuildingUsed, r: E.BuildingUsedResult)
+    local game, ui, words = W.game, W.ui, T.study_scrolls
+    local hero, player, town = e.hero, game.current, e.town
+    if e.building > C.building.mageGuild5 or not hero or not player or hero.owner ~= player or town.owner ~= player
+        or not hero.book then return end
+    local reach = hero:rank(skill.wisdom) + 2
+    while reach > 0 and town:scrolls(reach) == 0 do reach -= 1 end
+    local learned = false
+    while true do
+        local offers: {[number]: number}, copies: {[number]: W.Piece} = {}, {}
+        local order: {number}, rows: {string} = {}, {words.visit()}
+        for _, piece in ipairs(pieces(hero)) do
+            local id = piece.spell
+            local scroll = game:spell(id)
+            if not scroll or copies[id] or scroll.banned or id == spell.titanBolt or hero:knows(id)
+                or scroll.level < 1 or scroll.level > reach then continue end
+            offers[id] = G.measure("cost", scroll:mana(0))
+            copies[id] = piece
+            table.insert(order, id)
+        end
+        table.sort(order)
+        for _, id in ipairs(order) do
+            table.insert(rows, words.offer({gold = offers[id], spell = G.name("spell", id)}))
+        end
+        if #order == 0 then
+            r.handled = learned
+            return
+        end
+        local row = ui:pick(words.title(), rows)
+        if row == 1 then return end
+        r.handled = true
+        if not row then return end
+        local id = order[row - 1]
+        if not player:take(C.resource.gold, offers[id]) then
+            ui:message(words.insufficientGold())
+        elseif copies[id]:remove() then
+            hero:teach(id)
+            learned = true
+        end
+    end
 end
 
 return table.freeze({
@@ -196,5 +227,5 @@ return table.freeze({
     eagle = eagle, eagleText = eagleText,
     research = research, scholarText = scholarText,
     learn = learn, learningText = learningText,
-    guild = guild, tuition = tuition,
+    study = study,
 })

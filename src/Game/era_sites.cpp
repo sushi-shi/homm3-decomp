@@ -40,7 +40,6 @@
 #include "era_fate.h"
 #include "era_sphinx.h"
 #include "era_neutral.h"
-#include "era_research.h"
 #include "era_cells.h"
 #include "era_dialog.h"
 #include "era_mithril.h"

@@ -53,7 +53,6 @@ rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The s
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
 dwellingGoal	mechanic	scenario	open	era.cpp:personalDwellingGoal	
 keepIdleWalk	mechanic	scenario	open	command.cpp:Main	Repairs a mistake of the engine.
-restoreGuilds	mechanic	scenario	open	era_repairs.cpp:restoredGuildLimit	
 persistentRanks	mechanic	battle	open	era.cpp:beginScenario era_ranks.cpp:configureRanks	
 temporaryRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
 basicRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	

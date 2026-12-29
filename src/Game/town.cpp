@@ -3,7 +3,7 @@
 #include "era_demolition.h"
 #include "era_market.h"
 #include "era_repairs.h"
-#include "era_research.h"
+#include "era_guild.h"
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_options.h"
@@ -710,7 +710,7 @@ void town::GiveSpells(hero* forceHero) const
                  && level <= mageLevel;
              ++level) {
             for (i32 slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
-                if (!Era::pendingResearch(*this,level,slot))
+                if (!Era::withheldScroll(*this,level,slot))
                     currentHero->AddSpell(townSpells[level][slot]);
         }
     }
@@ -990,19 +990,6 @@ type_building_id town::BuildBuilding(i32 buildingId,
             builtThisTurn = 1;
         else
             builtThisTurn = 2;
-        if (buildingId==HALL_VILLAGE_ID) {
-            // Demolition may have left another faction's guild limit. The
-            // rebuilt town also gets new spells (gem_fixes.erm 532-574).
-            i32 limit=gpGame->IsLocalHuman(playerOwner) ? Era::restoredGuildLimit(*this) : 0;
-            for (i32 tier=3;tier<limit;++tier)
-                legal_buildings|=bitNumber[MAGE_GUILD_ID+tier];
-            if (limit>0) {
-                TownExtra none;
-                none.m_fixedSpells.reset();
-                initialize_spells(&none);
-                Era::startResearch(*this);
-            }
-        }
     }
     if (apply_special_effect)
         Era::trainerBuilding(*this);
@@ -1015,7 +1002,6 @@ type_building_id town::BuildBuilding(i32 buildingId,
     }
     if (townType == eTownTower && buildingId == LIBRARY_ID) {
         set_spells_available();
-        Era::researchLibrary(*this);
     }
     GiveSpells(NULL);
 

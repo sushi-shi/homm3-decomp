@@ -562,15 +562,6 @@ bool subjectAction(const ScreenCommand& e, int action)
 {
     if (action == RequestNone || action == RequestConsume)
         return true;
-    if (e.screen == TownScreen && e.role == TargetGuild && action == RequestStudy)
-        return e.device == InputLeft && !e.down && e.localSide;
-    if (e.screen == GuildScreen && e.role == TargetGuildSpell) {
-        if (!e.down || unsigned(e.slot) >= 30)
-            return false;
-        if (action == RequestResearch)
-            return e.device == InputLeft && !e.covered;
-        return action == RequestInspect && (e.device == InputRight || (e.device == InputLeft && e.covered));
-    }
     return action == RequestInspect && e.device == InputRight && e.down &&
            ((e.screen == TownScreen && e.role == TargetGuild) ||
             (e.screen == AdventureScreen && e.role == TargetEnemyHero));
@@ -704,7 +695,7 @@ bool screenCommand(ScreenCommand& e, ScreenCommandResult& r, Listener& who, cons
 {
     if (e.button[0] || !((e.role == TargetEnemyHero && e.screen == AdventureScreen) ||
         (e.role == TargetGuild && e.screen == TownScreen) ||
-        (e.screen == GuildScreen && (e.role == TargetGuildSpell || e.role == TargetSpellbook))))
+        (e.screen == GuildScreen && e.role == TargetSpellbook)))
         return false;
     for (bool more = firstListener(onScreenCommand, who); more; more = nextListener(who))
         if ((!controls || !strcmp(who.module,controls->module)) && propose(who, e, r, NULL))
