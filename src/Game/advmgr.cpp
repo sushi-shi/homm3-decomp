@@ -1204,8 +1204,6 @@ i32 advManager::Main(message& msg)
                         msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID &&
                         Era::itemPopup(Era::AdventureScreen, msg.codeY, NULL))
                         return MESSAGE_DISPATCH_CONSUME;
-                    if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
-                        return MESSAGE_DISPATCH_CONSUME;
                     if (msg.codeY == TAdventureMapWindow::QUEST_LOG_ID && Era::machineList(gpGame->GetCurrHero()))
                         return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
@@ -1862,16 +1860,10 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         Reseed(0,0);
         return;
     }
-    // Script 42:157 still accepts Ctrl with Shift or Alt on a place that
-    // didn't take that click.
     const bool shift = !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
                        (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS);
-    const bool divested = shift && Era::divest(currCell);
-    if (divested || (gpCurPlayer == player &&
-        Era::offerImprovement(currCell,point,giCurPlayer,(msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0,
-                              (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0))) {
-        if (divested)
-            advWindow->UpdateHeroLocators(-1, true, true);
+    if (shift && Era::divest(currCell)) {
+        advWindow->UpdateHeroLocators(-1, true, true);
         // The press completes this interaction. Resume tracking wherever
         // the pointer left the dialog without another action on release.
         ForceNewHover();
@@ -3204,7 +3196,6 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
         Era::preview(testCell,where,iThisPlayer,false);
     Era::siteHint(testCell, iThisPlayer, false);
     Era::adventureHint(currHero, testCell, where, false, iThisPlayer);
-    Era::enhancedHint(testCell, false);
     Era::looking(testCell, where, currHero, iThisPlayer, false, gText, sizeof(gText));
     adjuster.restore_cell();
     Era::tileHint(where.x,where.y,where.z);
@@ -6391,7 +6382,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             }
             Era::siteHint(testCell, iPlayer, true);
             Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
-            Era::enhancedHint(testCell, true);
             const Era::Glance shown =
                 Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
             if (Era::leaveBehind(gpGame->GetHero(gpCurPlayer->currHero), map_point, gText))

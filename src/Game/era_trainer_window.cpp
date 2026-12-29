@@ -257,7 +257,7 @@ class HeroTrainer : public TrainerWindow {
         if (unsigned(m_trainer.player) < kNumPlayers) {
             for (int i = 0; i < NUM_RESOURCES; ++i)
                 setNumber(r, Resources + i, gpGame->player[m_trainer.player].resources[i]);
-            if (mithrilEnhancements())
+            if (hasMithril())
                 setNumber(r, MithrilText, read(Mithril, m_trainer.player));
         }
     }
@@ -284,9 +284,9 @@ class HeroTrainer : public TrainerWindow {
             }
             enableItem(r, MithrilText, false);
         }
-        if (!mithrilEnhancements())
+        if (!hasMithril())
             setFrame(r, MithrilPicture, 0);
-        if (!owner || !mithrilEnhancements())
+        if (!owner || !hasMithril())
             setHint(r, MithrilText, "");
         if (!handles(onBattleExperience))
             for (i = 0; i < 7; ++i)
@@ -300,7 +300,7 @@ class HeroTrainer : public TrainerWindow {
 
     void press(int item)
     {
-        if (within(item, Resources, NUM_RESOURCES) || (item == MithrilText && mithrilEnhancements())) {
+        if (within(item, Resources, NUM_RESOURCES) || (item == MithrilText && hasMithril())) {
             if (unsigned(m_trainer.player) < kNumPlayers)
                 m_trainer.perform(EditResources, item == MithrilText ? NUM_RESOURCES : item - Resources);
         } else if (item == Portrait) {
@@ -416,7 +416,7 @@ class HeroTrainer : public TrainerWindow {
             const int thing = itemAt(m_items, item - ItemMark);
             showPopup(akArtifactTraits[thing].m_description, RES_ARTIFACT, thing);
         } else if (unsigned(m_trainer.player) < kNumPlayers
-                   && (within(item, Resources, NUM_RESOURCES) || (item == MithrilText && mithrilEnhancements()))) {
+                   && (within(item, Resources, NUM_RESOURCES) || (item == MithrilText && hasMithril()))) {
             const int kind = item == MithrilText ? NUM_RESOURCES : item - Resources;
             showPopup(gResourceNames[kind], kind, kind == NUM_RESOURCES ? read(Mithril, m_trainer.player) :
                   gpGame->player[m_trainer.player].resources[kind]);

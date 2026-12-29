@@ -36,7 +36,7 @@ local function portals(e: E.Clicked, r: E.ClickedResult)
         return
     end
     local row = ui:pick(if incoming then text.incoming() else text.outgoing(), rows)
-    if row then ui:look(places[row]) end
+    if row then ui:look(places[row], 0) end
 end
 
 local function loadKey(e: E.KeyPressed, r: E.KeyPressedResult)

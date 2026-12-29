@@ -44,6 +44,8 @@ static void changed(bool band)
     s_bandsChanged = s_bandsChanged || band;
 }
 
+void changedMap() { changed(false); }
+
 // Guard zones and quests follow a changed band, and the view any change.
 // Once after a handler is enough, whatever it has touched.
 void settle()
@@ -180,6 +182,9 @@ int objectArtifactSet(NewmapCell& self, Call& c)
 
 int objectSpell(NewmapCell& self, Call& c)
 {
+    const Uncovered below(&self);
+    if (self.type >= SHRINE1 && self.type <= SHRINE3)
+        return number(c, self.GetShrineSpell());
     if (self.type != SPELL_SCROLL)
         return number(c, -1);
     // A scroll whose author's record is missing has no known spell.
@@ -189,8 +194,20 @@ int objectSpell(NewmapCell& self, Call& c)
     return number(c, unsigned(spell) < kNumSpells ? spell : -1);
 }
 
+int objectSpellSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSpells)
+        return fault(c, "unknown spell");
+    const Uncovered below(&self);
+    if (self.type < SHRINE1 || self.type > SHRINE3)
+        return refuse(c, "only a shrine can learn another spell");
+    self.shrine_info.spell = SpellID(c.args[0]);
+    return keep(self);
+}
+
 int objectLesson(NewmapCell& self, Call& c)
 {
+    const Uncovered below(&self);
     return number(c, self.type == WITCH_HUT ? int(self.witch_hut_info.skill) : -1);
 }
 
@@ -198,6 +215,7 @@ int objectLessonSet(NewmapCell& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumSecSkills)
         return fault(c, "unknown secondary skill");
+    const Uncovered below(&self);
     if (self.type != WITCH_HUT)
         return refuse(c, "only a Witch Hut teaches a skill of its own");
     self.set_witch_skill(TSecondarySkill(c.args[0]));

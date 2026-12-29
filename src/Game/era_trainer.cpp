@@ -544,7 +544,7 @@ static bool supplies(hero* h,int player,bool full)
         hideMap(player);
     for (int id=0;id<NUM_RESOURCES;++id)
         gpGame->player[player].resources[id]=full ? (id==GOLD ? 1000000 : 1000) : 0;
-    if (mithrilEnhancements())
+    if (hasMithril())
         store(Mithril,player,full ? 1000 : 0);
     return true;
 }
@@ -1607,7 +1607,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     e.own=player==giCurPlayer;
     hero* active=activeHero(giCurPlayer,false);
     e.current=active && gpGame->player[giCurPlayer].currHero>=0 ? active->id : -1;
-    e.mithril=mithrilEnhancements();
+    e.mithril=hasMithril();
     e.veterans=handles(onBattleExperience);
     e.mills=capturesSites();
     e.top=skillRanks();

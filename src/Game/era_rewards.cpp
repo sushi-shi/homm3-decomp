@@ -289,7 +289,7 @@ void describe(BattleReward& b, hero* h, int side, const int* units, const int* c
     engineering(h, e.plan);
     strncpy(e.name, h->name, sizeof(e.name) - 1);
     e.day = gpGame->get_current_turn();
-    e.mithril = mithrilEnhancements();
+    e.mithril = hasMithril();
     e.mana = h->mana;
     e.maximum = spellLimit(h);
     e.movement = max(0, int(h->currMobility));

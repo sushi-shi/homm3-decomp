@@ -1,6 +1,7 @@
 #include "era_world_impl.h"
 #include "text.h"
 #include "cmbtmgr.h"
+#include "era_charter.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_calendar.h"
@@ -148,6 +149,8 @@ int gameSetTeams(Call& c)
     return Done;
 }
 
+int gameMinesChange(Call& c) { return number(c, changingMines()); }
+int gameGroundLocked(Call& c) { return number(c, magicPlains()); }
 int gameRoamers(Call& c) { return number(c, roamers()); }
 
 int gameResourceName(Call& c)

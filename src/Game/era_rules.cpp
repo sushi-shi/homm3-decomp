@@ -686,13 +686,6 @@ void startTurn(int player)
     charterMorning(player);
     if (!begin.before(2600))
         return;
-    if (!begin.before(2500))
-        return;
-    // Script 42 rolls for the mills and gardens in OnEveryDay. On
-    // day one WoGification can replace them after the resource piles
-    // were seeded. The game restocks them itself on later Mondays.
-    if (first && gpGame->get_current_turn()==1)
-        mithrilWeek();
     if (!begin.before(2300))
         return;
     weeklyResearch(player);

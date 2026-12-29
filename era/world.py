@@ -133,6 +133,8 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
+get("Game", "minesChange", BOOL, "A law of this map changes what the mines yield from time to time.")
+get("Game", "groundLocked", BOOL, "A law of this map keeps all magical ground as it is.")
 get("Game", "roamers", INT, "How many bands wander over the map. The game keeps track of 48.")
 query("Game", "resourceName", [("id", INT)], TEXT, "What the game calls a resource, 0 wood to 7 mithril.")
 query("Game", "canAlly", [("teams", List(INT))], BOOL,
@@ -379,6 +381,8 @@ command("Town", "forbid", [("building", INT)],
 command("Town", "build", [("building", INT)],
         "Put up a building at once, for free and without what it requires. Refused if it stands or the faction "
         "has none, and for a second capitol or a shipyard without water.")
+command("Town", "layGround", [("kind", INT)],
+        "Lay magical ground around the gate. Sieges and battles near the town are fought on it.")
 command("Town", "demolish", [("building", INT)],
         "Take a building away. The one it was built over stands again, and recruits leave a dwelling.")
 get("Town", "income", INT, "The gold it brings in a day.")
@@ -489,7 +493,7 @@ get("Object", "name", TEXT, "What the game calls it.")
 command("Object", "close", [], "Shut a mine for good. It loses its owner, and a sign bars the entrance.")
 var("Object", "artifact", INT, "The artifact lying there, hidden in a chest or carried by a band, -1 for none.")
 var("Object", "lesson", INT, "The skill a Witch Hut teaches, -1 for other objects.")
-get("Object", "spell", INT, "The spell of a scroll, -1 for other objects.")
+var("Object", "spell", INT, "The spell of a scroll or a shrine, -1 for other objects. Only a shrine can learn another.")
 var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
 var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
@@ -507,6 +511,15 @@ get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
 
 get("Object", "pledged", BOOL, "A level-eight dwelling that belongs to a town and changes hands only with it.")
+get("Object", "variant", INT, "Like `subtype`, but of the `site` below a hero or a boat.")
+query("Object", "known", [("player", Ref("Player"))], BOOL, "Whether a player knows what it offers, such as the spell of a shrine.")
+query("Object", "course", [("slot", INT)], INT, "The skill a university teaches in a slot 0 to 3, -1 for none.")
+command("Object", "fill", [("resource", INT), ("amount", INT)],
+        "Put other goods into a campfire, a windmill, a water wheel or a mystical garden, or Mithril into a pile. "
+        "Refused for a pile with guards or a message, and for goods the object cannot hold.")
+var("Object", "shielded", BOOL, "The next change of the mines leaves this mine alone, once.")
+get("Object", "canLight", BOOL, "A shipyard with room for a lighthouse on its left.")
+command("Object", "light", [], "Build a lighthouse beside a shipyard, under the same flag.")
 command("Object", "claim", [("player", Ref("Player", optional=True))],
         "Fly a player's flag over a mine, dwelling, garrison, lighthouse, shipyard or a mill of Harvest Sites, or no "
         "flag at all. Refused for other objects.")
@@ -569,6 +582,8 @@ get("Creature", "minDamage", INT, "Least damage.")
 get("Creature", "maxDamage", INT, "Most damage.")
 get("Creature", "health", INT, "Hit points.")
 get("Creature", "speed", INT, "Hexes per turn.")
+get("Creature", "nativeUpgrade", Ref("Creature"),
+    "Its upgrade in the game itself, whatever an extension trains it into. Nothing for the best of a kind.")
 get("Creature", "ordinary", BOOL, "Common troops, no figure of the extensions such as an emissary or a commander.")
 command("Creature", "boost", [("stat", INT), ("amount", INT)],
         "Add to attack 0, defense 1, least damage 2, most damage 3, health 4, speed 5 or growth 6 until the week ends.")
@@ -603,6 +618,7 @@ get("Spell", "id", INT, "The spell's number.")
 get("Spell", "name", TEXT, "Its name.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
+get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 get("Object", "hero", Ref("Hero"), "The hero who stands there.")
 get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")
@@ -749,10 +765,11 @@ get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:0
 get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 without one.")
 query("UI", "pressed", [("key", INT)], BOOL, "Whether a key of the catalog is held down.")
 get("UI", "held", INT, "The artifact that hangs on the mouse pointer, -1 for none.")
+command("UI", "look", [("square", Ref("Square")), ("time", INT)],
+        "Move the view of the adventure map to a square and stay there for a time in milliseconds, 0 to 5000.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
 command("UI", "open", [("panel", TEXT)],
         "Open a panel of the engine: `load` to choose a saved game, or `townMenu` in a town. False if it is not at hand.")
-command("UI", "look", [("square", Ref("Square"))], "Move the view of the adventure map to a square.")
 command("UI", "button", [("name", TEXT), ("sprite", TEXT), ("x", INT), ("y", INT)],
         "Add a button to the hero, town or battle screen that is opening, drawn by a .def file. `Clicked` names it. "
         "Nothing without the file.", result=Ref("Button"))

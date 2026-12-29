@@ -8,17 +8,11 @@ class NewmapCell;
 struct type_point;
 struct type_dialog_resource;
 namespace Era {
-void seedMithril(NewmapCell* cell, const type_point& point, int interval[2]);
-void mithrilWeek();
 void cheatResources(int player);
+// New goods in a mill or a garden take the place of bars nobody fetched.
+void dropBars(const NewmapCell& cell);
 int mineYield(int id, int resource, int amount);
-void ageMines();
-bool mithrilInfo(int player);
 bool showMithril(const char* text, int bars, std::vector<type_dialog_resource> pictures, bool ask);
-void enhancedHint(const NewmapCell* cell, bool popup);
-bool offerImprovement(NewmapCell* cell, type_point point, int player, bool right, bool control);
-bool enhance(NewmapCell* cell, const type_point& point, int player, bool ask, int choice = -1);
-void advancedStudy(NewmapCell* cell, hero* student, bool human);
 }
 
 #endif

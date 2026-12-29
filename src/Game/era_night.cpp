@@ -670,7 +670,7 @@ static bool discover(const Listener& listener, hero& who, const type_point& poin
     if (!sampleParty(listener,request,who,point))
         return false;
     int i;
-    e.mithril = mithrilEnhancements();
+    e.mithril = hasMithril();
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
         if (!unitAvailable(i))
             continue;

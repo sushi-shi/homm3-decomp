@@ -1,5 +1,6 @@
 #include "era_battle_hooks.h"
 #include "era_world_impl.h"
+#include "advmgr.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "inputmgr.h"
@@ -294,6 +295,18 @@ int uiPressed(Call& c)
 
 int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
+int uiLook(Call& c)
+{
+    const type_point at = squarePoint(c.args[0]);
+    if (squareOf(at.x, at.y, at.z) != c.args[0] || c.args[1] < 0 || c.args[1] > 5000)
+        return fault(c, "a look needs a square and a time up to 5000");
+    if (!watching() || !gpAdvManager)
+        return refuse(c, "nobody is watching");
+    gpAdvManager->showPlace(at, c.args[1]);
+    gpAdvManager->ForceNewHover();
+    return Done;
+}
+
 int uiRefresh(Call& c)
 {
     if (!watching())
@@ -310,17 +323,6 @@ int uiOpen(Call& c)
         return watching() && gpTownManager && gpTownManager->currTown && townMenu(*gpTownManager->currTown, false) ?
             Done : refuse(c, "no town is open");
     return fault(c, "unknown panel");
-}
-
-int uiLook(Call& c)
-{
-    if (c.args[0] < 0)
-        return fault(c, "expected a square");
-    if (!watching() || !gpAdvManager)
-        return refuse(c, "nobody is watching");
-    gpAdvManager->showPlace(squarePoint(c.args[0]), 0);
-    gpAdvManager->ForceNewHover();
-    return Done;
 }
 
 // ------------------------------------------------- buttons of a rule on a screen

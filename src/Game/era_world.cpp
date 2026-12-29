@@ -989,9 +989,8 @@ bool loadState(TAbstractFile* in, bool allowModules)
 static void setupObjects(SiteStageNames stage)
 {
     const SiteScan scan(stage);
-    if (stage != SiteStageReplace && scan.empty())
+    if (scan.empty())
         return;
-    int interval[2] = {0};
     for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
         for (int y = 0; y < MAP_HEIGHT; ++y)
             for (int x = 0; x < MAP_WIDTH; ++x) {
@@ -999,9 +998,7 @@ static void setupObjects(SiteStageNames stage)
                 if (!cell->is_trigger)
                     continue;
                 type_point point(x, y, z);
-                if (stage == SiteStageReplace && (cell->type == RESOURCE || cell->type == CAMPFIRE))
-                    seedMithril(cell, point, interval);
-                else
+                if (stage != SiteStageReplace || (cell->type != RESOURCE && cell->type != CAMPFIRE))
                     scan.visit(*cell,point);
             }
 }
@@ -1044,6 +1041,7 @@ static void beginMap()
     organizeSkills();
     replaceSailingLessons();
     setupObjects(SiteStageReplace);
+    rules.before(8500);
     // ES_OnIterateAllMapObjects follows the WoG pass. Its scholars get
     // their numbers here, between the original monster loot draws.
     setupObjects(SiteStageConvert);

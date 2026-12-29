@@ -1941,24 +1941,6 @@ event("CaveTrail",dict(obelisks=amount, here=amount, leads=Range(0,15), hero=int
 # Lines for the quest log about one hero.
 event("HeroNotes",dict(lessons=Array(integer,4),cargo=Array(stock,8)),dict(lines=Array(Text(100),12)))
 
-event("MithrilFind", dict(site=Choice("resource campfire garden mill wheel mine"),
-                          resource=integer, amount=integer,
-                          interval=Range(0,35), bonus=integer, locked=bool, guarded=bool),
-      dict(doubled=bool, bars=amount, interval=Range(0,35)))
-# WoG 42. current: the resource, creature, spell or skill of the place, target: the upgrade of the creature.
-# level counts from 0 for creatures and from 1 for shrines. name: the place, for monoliths the hero, whose
-# sex is "female". choice: the row of the second window, -1 before it. title: that window's line.
-event("Enhance", dict(object=integer, subtype=integer, allied=bool, owned=bool, nearHero=bool,
-                      visited=bool, balance=integer, current=integer, target=integer, options=integer,
-                      roll=integer, level=integer, existing=bool, evolved=bool, choice=Range(-1,9),
-                      changing=bool, noTerrain=bool, female=bool, name=Text(64), allowed=Array(bool,70)),
-      dict(action=Choice("skip mine upgrade terrain shrine skill study mill reveal lighthouse refuse"),
-           price=Range(0,7), value=integer, prompt=Text(700), title=Text(60), choices=Array(Text(40),10)))
-# lesson: what follows the first or the second skill. Without a second one there is no choice.
-event("University", dict(offered=Array(integer,4), skill=Array(mastery,28), human=bool, gold=integer),
-      dict(first=Range(-1,27), second=Range(-1,27), price=amount, prompt=Text(230), choice=Text(200),
-           lesson=Array(Text(200),2)))
-event("MithrilInfo", dict(balance=integer), dict(notice=Text(140), prices=Text(1300)))
 
 
 event("Champion",dict(hero=Range(0,155), policy=policy, ability=integer, subject=integer),

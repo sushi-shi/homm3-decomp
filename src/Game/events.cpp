@@ -4234,7 +4234,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player || gbGoSolo) {
             AI_visit_university(current_hero,
                                 cell->get_university());
-            Era::advancedStudy(cell,current_hero,false);
             break;
         }
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -4246,7 +4245,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             university_window.CenterWindow();
             university_window.DoModal(false);
         }
-        Era::advancedStudy(cell,current_hero,true);
         gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
         break;
     case WAGON:

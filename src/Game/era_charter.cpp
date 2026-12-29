@@ -501,9 +501,9 @@ static void switchMines()
         if (!at(m.mapX,m.mapY,m.mapZ) ||
             gpGame->worldMap.cell(m.mapX,m.mapY,m.mapZ)->get_map_object()!=MINE)
             continue;
-        const RuleCalendarResult result=charterTime(RuleTimeMine,-1,m.type,read(MineBoost,i)>0);
+        const RuleCalendarResult result=charterTime(RuleTimeMine,-1,m.type,read(MineShield,i)>0);
         if (result.clearBoost)
-            store(MineBoost,i,0);
+            store(MineShield,i,0);
         if (result.resource<WOOD || result.resource>GOLD) continue;
         m.type=char(result.resource);
         refreshMinePicture(i);

@@ -6,6 +6,7 @@
 #include "era_charter.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
+#include "era_options.h"
 #include "era_store.h"
 #include "era_world_api.h"
 
@@ -106,6 +107,11 @@ int creatureMinDamage(TCreatureTypeTraits& self, Call& c) { return number(c, sel
 int creatureMaxDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageHighBound); }
 int creatureHealth(TCreatureTypeTraits& self, Call& c) { return number(c, self.hitPoints); }
 int creatureSpeed(TCreatureTypeTraits& self, Call& c) { return number(c, self.speed); }
+int creatureNativeUpgrade(TCreatureTypeTraits&, Call& c)
+{
+    const int better = UpgradedCreatureType(TCreatureType(c.id));
+    return handle(c, unitAvailable(better) && better != c.id ? better : -1);
+}
 int creatureOrdinary(TCreatureTypeTraits&, Call& c) { return number(c, ordinaryUnit(c.id)); }
 
 int creatureBoost(TCreatureTypeTraits&, Call& c)
@@ -191,6 +197,7 @@ int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDi
 
 int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
 int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name); }
+int spellBarred(const TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
 int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
 int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }
 int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }

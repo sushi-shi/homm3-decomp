@@ -458,7 +458,7 @@ static bool scoutAhead(hero* h, const type_point& p, NewmapCell* tile)
     e.attack=h->GetPrimarySkill(0);
     e.specialty=akHeroSpecificAbilities[e.hero].m_type==eHeroAbilitySecondarySkill &&
         akHeroSpecificAbilities[e.hero].m_subject==eSecSkillScouting;
-    e.mithril=mithrilEnhancements();
+    e.mithril=hasMithril();
     e.water=tile->GroundSet==eTerrainWater;
     e.female=!h->IsMale();
     strncpy(e.name,h->name,sizeof(e.name)-1);

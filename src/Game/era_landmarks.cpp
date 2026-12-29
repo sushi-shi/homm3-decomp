@@ -439,7 +439,7 @@ static void configureServices()
         const int object = objectFor(attach);
         if (!object)
             continue;
-        Landmark e = {0,object,0,handles(onMithrilFind),attach};
+        Landmark e = {0,object,0,hasMithril(),attach};
         Listener listener;
         for (bool more = firstListener(onLandmark,listener); more; more = nextListener(listener)) {
             LandmarkResult r = {{0}};
@@ -476,7 +476,7 @@ void configureLandmarks()
     if (!handles(onLandmark))
         return;
     for (int i = 1; i < FirstService; ++i) {
-        Landmark e = {i, PYRAMID, i, handles(onMithrilFind)};
+        Landmark e = {i, PYRAMID, i, hasMithril()};
         emit(e, s_places[i]);
         if (!s_places[i].name[0])
             continue;
@@ -1036,7 +1036,7 @@ bool prepareResourcePile(NewmapCell* cell)
 {
     if (cell->objectIndex != 7 || !plugins())
         return unsigned(cell->objectIndex) < NUM_RESOURCES;
-    if (!handles(onMithrilFind)) {
+    if (!hasMithril()) {
         // The Living Skull can leave bars even when this option is off.
         // On a crystal roll the old cache must not turn them back into bars.
         if (cachedMithril(cell))
@@ -1071,7 +1071,7 @@ i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight)
     if (cell->type == RESOURCE && cell->objectIndex == 7) {
         if (!bars)
             bars = cell->custom_resource_info.qty;
-        if (!handles(onMithrilFind)) {
+        if (!hasMithril()) {
             // The visit draws one of five resources and turns ore into sulfur.
             price = (weights[MERCURY] + 2 * weights[SULFUR] + weights[CRYSTAL] + weights[GEMS]) / 5;
         }
@@ -1933,7 +1933,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     e.day = gpGame->get_current_turn();
     e.week = (e.day-1)/7+1;
     e.expanded = unitAvailable(eCreatureDracolich);
-    e.mithril = mithrilEnhancements();
+    e.mithril = hasMithril();
     e.choice = -1;
     e.town = who->hero_class / 2;
     TownChoice selected = {-1};

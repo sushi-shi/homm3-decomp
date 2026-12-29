@@ -11,6 +11,7 @@
 #include "era_options.h"
 #include "era_sites.h"
 #include "bridge.h"
+#include "state.h"
 
 #include <limits.h>
 
@@ -108,6 +109,126 @@ mine* mineAt(const Call& c)
         return NULL;
     mine& source = gpGame->minePool[it.pool];
     return unsigned(source.type) < NUM_RESOURCES ? &source : NULL;
+}
+
+int objectVariant(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    return number(c, self.objectIndex);
+}
+
+int objectKnown(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    return number(c, findPlayer(c.args[0]) && self.PlayerKnowsCell(short(c.args[0])));
+}
+
+int objectCourse(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    type_university* school = self.type == UNIVERSITY ? self.get_university() : NULL;
+    if (unsigned(c.args[0]) >= 4)
+        return fault(c, "a university has slots 0 to 3");
+    return number(c, school ? school->skills[c.args[0]] : -1);
+}
+
+// The packed goods of a mill, a garden or a fire have no room for Mithril.
+// The bars wait beside them and are what a visitor gets.
+int objectFill(NewmapCell& self, Call& c)
+{
+    const int goods = c.args[0], amount = c.args[1];
+    if (unsigned(goods) > NUM_RESOURCES || amount < 0)
+        return fault(c, "unknown resource or a negative amount");
+    const Uncovered below(&self);
+    const bool bars = goods == NUM_RESOURCES;
+    const int packed = bars ? CRYSTAL : goods;
+    if (self.object_type_index < 0)
+        return refuse(c, "nothing here holds goods");
+    switch (self.type) {
+    case RESOURCE:
+        if (!bars || self.objectIndex == NUM_RESOURCES || (self.IsCustomized() &&
+            (unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size() || !plainPickup(self))) ||
+            !placeMithril(&self, squarePoint(c.id), amount))
+            return refuse(c, "this pile keeps its goods");
+        break;
+    case CAMPFIRE:
+        if (packed == GOLD || amount > 0xffff)
+            return refuse(c, "a campfire holds up to 65535 of the goods besides gold");
+        self.extraInfo = unsigned(amount) << 4 | packed;
+        break;
+    case WINDMILL:
+        if (packed == GOLD || packed == WOOD || (!bars && amount > 15))
+            return refuse(c, "a windmill gives up to 15 of the goods besides wood and gold");
+        self.set_windmill(EGameResource(packed), short(min(amount, 15)));
+        break;
+    case WATER_WHEEL:
+        if (goods != GOLD || amount > SHRT_MAX)
+            return refuse(c, "a water wheel gives gold");
+        self.set_wheel_gold(short(amount));
+        return Done;
+    case MYSTICAL_GARDEN:
+        if (!bars)
+            return refuse(c, "a garden can only change to Mithril");
+        self.mystic_garden_info.resource = EGameResource(packed);
+        break;
+    default:
+        return refuse(c, "this object holds no goods");
+    }
+    store(MithrilCache, self.object_type_index, bars ? amount : 0);
+    return Done;
+}
+
+int objectShielded(NewmapCell&, Call& c)
+{
+    const mine* source = mineAt(c);
+    return number(c, source && read(MineShield, int(source - &gpGame->minePool[0])));
+}
+
+int objectShieldedSet(NewmapCell&, Call& c)
+{
+    const mine* source = mineAt(c);
+    if (!source)
+        return refuse(c, "this is not a mine");
+    store(MineShield, int(source - &gpGame->minePool[0]), c.args[0] != 0);
+    return Done;
+}
+
+// The original asks for nothing but that the square left of the shipyard's entrance is no entrance.
+//
+//     L L S S
+//     L L * S      *: the entrance, L: the lighthouse, S: the shipyard
+static bool lightFits(const Call& c)
+{
+    MapTarget it;
+    return targetAt(squarePoint(c.id), it) && it.kind == SHIPYARD && it.x > 0 && hasTemplate(LIGHTHOUSE, 0) &&
+           !gpGame->worldMap.cell(it.x - 1, it.y, it.z)->cell_is_trigger();
+}
+
+int objectCanLight(NewmapCell&, Call& c) { return number(c, lightFits(c)); }
+
+int objectLight(NewmapCell& self, Call& c)
+{
+    if (!lightFits(c))
+        return refuse(c, "there is no room beside a shipyard");
+    const type_point at = squarePoint(c.id);
+    ExtraInfoUnion yard;
+    yard.extraInfo = self.get_map_extraInfo();
+    mine light;
+    light.type = mine::MINE_TYPE_LIGHTHOUSE;
+    light.mapX = u8(at.x - 1);
+    light.mapY = u8(at.y);
+    light.mapZ = u8(at.z);
+    const int index = gpGame->minePool.size();
+    gpGame->minePool.push_back(light);
+    const int before = gpGame->worldMap.Objects.size();
+    gpGame->InsertObject(light.mapX, light.mapY, light.mapZ, LIGHTHOUSE, 0, index);
+    if (gpGame->worldMap.Objects.size() == before) {
+        gpGame->minePool.pop_back();
+        return refuse(c, "the lighthouse cannot be drawn");
+    }
+    gpGame->ClaimMine(index, yard.shipyard_info.owner, const_normal_action);
+    changedMap();
+    return Done;
 }
 
 int objectName(NewmapCell& self, Call& c)

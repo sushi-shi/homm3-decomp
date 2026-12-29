@@ -64,7 +64,7 @@ void calendar(Turn& e, int phase, int player, bool first)
     for (int item = 0; item < 3; ++item)
         e.relics[item] = relicAvailable(141 + item);
     e.difficulty = gpGame->sSetup.difficulty;
-    e.mithril = mithrilEnhancements();
+    e.mithril = hasMithril();
     const int tyrant = read(TyrantPlayer, 0) - 1;
     int firstHuman = -1;
     for (int i = 0; i < kNumPlayers; ++i) {

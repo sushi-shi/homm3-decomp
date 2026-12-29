@@ -1,4 +1,6 @@
 #include "era_world_impl.h"
+#include "adventureobjecttype.h"
+#include "era_sites.h"
 #include "era_creatures.h"
 #include "era_factions.h"
 #include "era_dialog.h"
@@ -132,6 +134,30 @@ int townBuild(town& self, Call& c)
         self.BuildBuilding(building, false, true);
     else
         self.raise(building);
+    return Done;
+}
+
+// Two patches of ground with their lower right corners in front of the town. They cover its entrance T,
+// so sieges take place on this ground, and so do battles around the town.
+//
+//        . . T . .              . . T . .
+//        . . . . .              . . . . 1 2     Magic Plains and Cursed Ground, which are larger
+//        . . 1 2 .              . . . . . .
+int townLayGround(town& self, Call& c)
+{
+    const int kind = c.args[0];
+    const bool large = kind == MAGIC_PLAINS || kind == CURSED_GROUND;
+    if (!large && (kind < 222 || kind > 231))
+        return fault(c, "this is no magical ground");
+    if (!hasTemplate(TAdventureObjectType(kind), 0))
+        return refuse(c, "this game lacks the picture of the ground");
+    const int before = gpGame->worldMap.Objects.size();
+    for (int i = 0; i < 2; ++i)
+        gpGame->InsertObject(self.mapX + (large ? 2 : 0) + i, self.mapY + (large ? 1 : 2), self.mapZ,
+                             TAdventureObjectType(kind), 0, 0);
+    if (gpGame->worldMap.Objects.size() == before)
+        return refuse(c, "there is no room for the ground");
+    changedMap();
     return Done;
 }
 

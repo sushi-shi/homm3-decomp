@@ -764,8 +764,7 @@ bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
 
 bool neutralTown() { return setting(World::SettingNeutralTown) != 0; }
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
-int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? setting(World::SettingMithrilValue) : 0; }
-bool mithrilEnhancements() { return hasMithril() && handles(onEnhance); }
+int mithrilValue() { return hasMithril() ? setting(World::SettingMithrilValue) : 0; }
 bool upgradedTent() { return setting(World::SettingUpgradedTent) != 0; }
 bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool veil() { return setting(World::SettingVeil) != 0; }

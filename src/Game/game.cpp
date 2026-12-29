@@ -6739,7 +6739,6 @@ void game::PerDay()
         }
     }
 
-    Era::ageMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(END_GAME_FORCE_NONE);
 
@@ -7046,6 +7045,7 @@ void game::PerWeek()
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::dropBars(*map_cell);
                     break;
                 }
 
@@ -7063,6 +7063,7 @@ void game::PerWeek()
                     // The amount is drawn first (see randomize_wagon).
                     i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                     map_cell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
+                    Era::dropBars(*map_cell);
                     break;
                 }
 
@@ -7096,7 +7097,6 @@ void game::PerWeek()
             currHero->flags -= hero::HERO_FLAG_VISITED_STABLES;
     }
 
-    Era::mithrilWeek();
     SetupNewRumour();
     GiveTroopsToNeutralTowns();
 

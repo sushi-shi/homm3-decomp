@@ -12,6 +12,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_abyss.h"
+#include "era_skills.h"
 #include "era_cells.h"
 #include "era_mithril.h"
 #include "era_spell_market.h"
@@ -45,7 +46,7 @@ void describePlace(LandmarkResult& place, int object, int subtype)
     memset(&place,0,sizeof place);
     if (!handles(onLandmark))
         return;
-    Landmark e = {0, object, subtype, handles(onMithrilFind)};
+    Landmark e = {0, object, subtype, hasMithril()};
     if (!emit(e,place))
         memset(&place,0,sizeof place);
 }
