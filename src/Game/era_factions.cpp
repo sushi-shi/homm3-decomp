@@ -21,7 +21,6 @@
 #include "era_difficulty.h"
 #include "era_factions.h"
 #include "era_party.h"
-#include "era_charter.h"
 #include "era_cells.h"
 #include "era_options.h"
 #include "era_rules.h"

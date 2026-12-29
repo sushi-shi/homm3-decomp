@@ -19,7 +19,6 @@
 #include "era_human_ai.h"
 #include "era_mixed.h"
 #include "era_options.h"
-#include "era_charter.h"
 #include "era_battle_hooks.h"
 #include "era_field.h"
 #include "era_relics.h"
@@ -354,18 +353,12 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
         if (!visit.refresh(current_hero, cell) || cell->GetArtifactIndex() != artifact.type)
             return;
     }
-    Era::PairPickup pickup = Era::SingleItem;
-    if (standard && !Era::collectExtraMachine(current_hero,artifact.type) &&
-        current_hero->GiveArtifact(artifact)) {
-        pickup = Era::duplicatePickup(current_hero,point,artifact.type,human_player);
-    }
+    if (standard && !Era::collectExtraMachine(current_hero,artifact.type))
+        current_hero->GiveArtifact(artifact);
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
-    if (pickup != Era::PairOnGround)
-        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
-    else if (human_player)
-        NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_BACKPACK_FULL], NORMAL_DIALOG_DEFAULT);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     current_hero->CheckLevel();
 }
 

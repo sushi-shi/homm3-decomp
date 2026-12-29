@@ -7,7 +7,6 @@
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_options.h"
-#include "era_charter.h"
 #include "era_spies.h"
 #include "era_skills.h"
 #include "era_commanders.h"

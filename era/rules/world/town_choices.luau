@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
+local Laws = require("./laws")
 
 local game, ui = W.game, W.ui
 local castle, conflux = 0, 8
@@ -75,6 +76,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     if #choices > 1 then town:rename(choices[1 + G.roll(0, #choices - 1)]) end
     for id = resource.wood, resource.gold do owner:take(id, price[id]) end
     local gate = town.square
+    if Laws.holds("everyGrail") and faction ~= conflux then town:build(C.building.grail) end
     if gate then hero:teleport(gate) end
 end
 

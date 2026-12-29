@@ -417,8 +417,6 @@ int heroAddExperience(hero& self, Call& c)
 {
     if (c.args[0] < 0)
         return fault(c, "experience cannot be taken away");
-    if (unsigned(self.playerOwner) >= kNumPlayers)
-        return refuse(c, "the hero serves nobody");
     if (self.experience > INT_MAX - c.args[0])
         return refuse(c, "the hero has too much experience");
     self.GiveExperience(c.args[0], CHECK_LEVEL_NOW, c.args[1] != 0);
@@ -604,6 +602,21 @@ int heroEquip(hero& self, Call& c)
     if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
         return fault(c, "unknown artifact");
     return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), c.args[1] != 0, false) ? Done : refuse(c, "the pack is full");
+}
+
+int heroCarry(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
+        return fault(c, "unknown artifact");
+    return self.add_to_backpack(type_artifact(TArtifact(c.args[0])), -1) ? Done : refuse(c, "the pack is full or cannot hold it");
+}
+
+int heroForgetVisits(hero& self, Call& c)
+{
+    self.TrainingGroundFlags = self.DefenseTowerFlags = self.GardenOfRevelationFlags = 0;
+    self.MercCampFlags = self.PowerSchoolFlags = self.TreeOfKnowledgeFlags = 0;
+    self.LibraryFlags = self.ArenaFlags = self.MagicSchoolFlags = self.WarSchoolFlags = 0;
+    return Done;
 }
 
 int heroSees(hero& self, Call& c)

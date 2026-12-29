@@ -113,6 +113,7 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel);
 int siegeDamage(const hero* defender, int damage, bool moat);
 int unarmedSpeed();
 int searchDistance();
+bool manyCapitols();
 void treasury(town& site, int newOwner, bool visible);
 // The hero, whose turn it is, conquers the town.
 void claimTown(const hero* who, const town& site);

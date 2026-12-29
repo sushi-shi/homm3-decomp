@@ -23,7 +23,6 @@
 #include "era_conversion.h"
 #include "era_options.h"
 #include "era_start_options.h"
-#include "era_charter.h"
 #include "era_training.h"
 #include "era_skills.h"
 #include "era_machines.h"
@@ -6098,7 +6097,7 @@ void game::ClaimMine(i32 mineId, i32 newPlayerOwner, type_action_type action_typ
         record_claim_mine(mineId, newPlayerOwner);
 
     current_mine.playerOwner = newPlayerOwner;
-    if (current_mine.is_abandoned && Era::changingMines())
+    if (current_mine.is_abandoned && Era::reassignedMines())
         Era::refreshMinePicture(mineId);
     if (newPlayerOwner != NO_PLAYER)
         SetVisibility(location.x, location.y, location.z,

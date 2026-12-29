@@ -11,6 +11,7 @@
 #include "expansion.h"
 #include "font.h"
 #include "era.h"
+#include "era_sale.h"
 #include "era_world_api.h"
 #include "era_schema.h"
 #include "misc.h"
@@ -25,7 +26,6 @@
 #include "era_creatures.h"
 #include "era_generation.h"
 #include "era_engineering.h"
-#include "era_charter.h"
 #include "era_trainer.h"
 #include "era_balance.h"
 #include "era_profile.h"
@@ -622,7 +622,7 @@ void endScenario()
     s_told = 0;
     startTrainer(false,false);
     clearWeek();
-    resetCharter();
+    endSale();
     Rules::resetRosterValues();
     resetOptions();
     clearMapState();
@@ -784,6 +784,7 @@ bool generatedMap()
     return stricmp(gpGame->sSetup.m_path, "random_maps") == 0;
 }
 
+bool manyCapitols() { return setting(World::SettingManyCapitols) != 0; }
 bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
 
 bool neutralTown() { return setting(World::SettingNeutralTown) != 0; }

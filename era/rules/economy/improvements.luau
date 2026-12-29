@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Laws = require("../world/laws")
 local State = require("../api/state")
 local words = require("../api/text").mithril
 local R, O = C.resource, C.object
@@ -70,7 +71,7 @@ local function firstDay(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 local function mineYield(e: E.MineYield, r: E.MineYieldResult)
-    if e.mine and boost:get(e.mine) > 0 and not W.game.minesChange then
+    if e.mine and boost:get(e.mine) > 0 and not Laws.holds("changeMines") then
         r.value = math.min(2147483647, 2 * r.value)
     end
 end
@@ -81,14 +82,14 @@ local protection = {1, 3, 1, 3, 3, 3, 5}
 
 local function minePrice(mine: W.Object): number?
     if mine.resource < 0 then return nil end
-    if W.game.minesChange then
-        return if mine.shielded then nil else protection[mine.resource + 1]
+    if Laws.holds("changeMines") then
+        return if Laws.shield:on(mine) then nil else protection[mine.resource + 1]
     end
     return if boost:get(mine) > 0 then nil elseif mine.resource == R.gold then 7 else 4
 end
 
 local function improveMine(mine: W.Object): boolean
-    if W.game.minesChange then mine.shielded = true else boost:set(mine, 7) end
+    if Laws.holds("changeMines") then Laws.shield:mark(mine, true) else boost:set(mine, 7) end
     return true
 end
 
@@ -96,7 +97,7 @@ local function dawn(_: E.DayStarted, _: E.DayStartedResult)
     local game = W.game
     if game.day == 1 then return end
     local mines = game:objects(O.mine)
-    if not game.minesChange then
+    if not Laws.holds("changeMines") then
         for _, mine in ipairs(mines) do
             local days = boost:get(mine)
             if days > 0 then boost:set(mine, days - 1) end
@@ -260,7 +261,7 @@ local function quote(site: W.Object, player: W.Player, balance: number): Offer?
     if kind == O.mine then
         local price = if owner and owner:allied(player) then minePrice(site) else nil
         if not price then return nil end
-        return offer(balance, price, if W.game.minesChange then words.protectMine() else words.boostMine(),
+        return offer(balance, price, if Laws.holds("changeMines") then words.protectMine() else words.boostMine(),
             function() return improveMine(site) end)
     elseif kind == O.creatureGenerator1 or kind == O.creatureGenerator4 then
         return if owner and owner:allied(player) then training(site, balance) else nil
@@ -296,7 +297,7 @@ local grounds = {
 -- Seven kinds of ground cost one bar, the last two three.
 local function terrain(town: W.Town, player: W.Player, balance: number)
     local ui = W.ui
-    if W.game.groundLocked then
+    if Laws.holds("makePlains") then
         ui:message(words.terrainLocked())
         return
     end
@@ -385,7 +386,7 @@ local function hint(e: E.Looking, r: E.LookingResult)
     local kind = site.site
     if kind == O.mine then
         if e.popup then return end
-        if site.shielded then
+        if Laws.shield:on(site) then
             r.text = words.protectedMine() .. " " .. r.text
         elseif boost:get(site) > 0 then
             r.text = words.doubleYield() .. " " .. r.text

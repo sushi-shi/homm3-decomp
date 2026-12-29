@@ -18,6 +18,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_sale.h"
 #include "era_store.h"
 #include "era_dialog.h"
 #include "era_commanders.h"
@@ -34,7 +35,6 @@
 #include "era_neutral.h"
 #include "era_options.h"
 #include "era_rules.h"
-#include "era_charter.h"
 #include "era_garrison.h"
 #include "era_start_options.h"
 #include "era_balance.h"
@@ -635,7 +635,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     }
     if (!count) {
         clearWeek();
-        resetCharter();
+        endSale();
         Rules::resetRosterValues();
         clearState();
         startMemory();
@@ -688,7 +688,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     if (header[1] != RulesVersion)
         Store::clear();
     clearWeek();
-    resetCharter();
+    endSale();
     Rules::resetRosterValues();
     resetSecretClasses();
     resetMemory();
@@ -696,18 +696,15 @@ bool loadState(TAbstractFile* in, bool allowModules)
     s_slots.swap(names);
     startMemory();
     loadRuleSettings();
-    // As on a new map, the base roster precedes variations, charter
-    // effects, dated creature bonuses and the current player's discount.
+    // As on a new map, the base roster precedes what rules changed in it
+    // and the additions of the week.
     Rules::loadRosterValues();
     configureGear(true);
     applyArtifactRules();
     World::restoreCatalog();
     loadArtifactLocks();
-    // Take the map's original snapshot first, then reconstruct the full
-    // price and finally apply the current player's discount.
-    loadCharter();
     loadGarrisons();
-    charterPrices(giCurPlayer);
+    gameLoaded();
     loadWeek();
     loadSpecialties();
     return true;
@@ -823,7 +820,6 @@ void firstDay()
     gbInNewGameSetup = 1;
     godsStart();
     beginMap();
-    startCharter(true);
     newDay();
     disguiseHeroes();
     gbInNewGameSetup = 0;
@@ -873,9 +869,6 @@ void newDay()
     if (!day.before(4800))
         return;
     gateDay();
-    if (!day.before(4700))
-        return;
-    charterDay();
     if (!day.before(4600))
         return;
     reopenLandmarks();

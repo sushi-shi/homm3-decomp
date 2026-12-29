@@ -41,6 +41,7 @@ lairPictures	interface	-	-	era_creature_bank.cpp:askLair
 levelPortrait	interface	-	-	era_levels.cpp:input	
 levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm	
 levelFirst	interface	-	-	era_levels.cpp:skip	
+manyCapitols	limit	-	-	game.cpp:HasCapitol town.cpp:destroy_extra_capitol	One capitol for each player is the game's own limit. The switch only lifts it.
 extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
 mithril	mechanic	economy	open	era_abyss.cpp:describePlace era_bank_rewards.cpp:updateBankPicture era_field.cpp:scoutAhead era_landmarks.cpp:configureServices,configureLandmarks,prepareResourcePile,mithrilWorth,conductVisit era_night.cpp:discover era_rewards.cpp:describe era_rule_orders.cpp:snapshotDay era_trainer.cpp:supplies,describe,describeEditor era_trainer_window.cpp:creatureAt era_turn_order.cpp:calendar	
 mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth	

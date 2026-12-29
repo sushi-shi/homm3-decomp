@@ -234,9 +234,6 @@
     <ClCompile Include="era_charm.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_charter.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_chests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1263,9 +1260,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_changes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_charter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_choice.h">

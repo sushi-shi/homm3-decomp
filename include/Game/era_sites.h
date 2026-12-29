@@ -30,6 +30,10 @@ bool fitsSettlement(const NewmapCell& old, const type_point& gate, int kind, int
 bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtype, int extra,
                  SiteChange change = RetypeSite);
 void refreshMinePicture(int index);
+// A rule chooses what a mine gives. From then on a captured abandoned mine
+// shows its goods.
+void reassignMine(int index, int resource);
+bool reassignedMines();
 CObjectType* mineImage(CObjectType* shape);
 // Puts a pile of Mithril in place of an object.
 bool placeMithril(NewmapCell* cell, const type_point& point, int bars);

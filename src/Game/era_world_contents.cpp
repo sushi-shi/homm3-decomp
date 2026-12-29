@@ -11,7 +11,6 @@
 #include "era_creature_bank.h"
 #include "era_creatures.h"
 #include "era_calendar.h"
-#include "era_charter.h"
 #include "era_dialog.h"
 #include "era_machines.h"
 #include "era_research.h"
@@ -153,9 +152,14 @@ int objectResource(NewmapCell& self, Call& c)
 
 int objectResourceSet(NewmapCell& self, Call& c)
 {
-    if (unsigned(c.args[0]) >= GOLD)
-        return fault(c, "one of the six goods besides gold");
+    if (unsigned(c.args[0]) > GOLD || (c.args[0] == GOLD && self.type != MINE))
+        return fault(c, "one of the six goods, or gold for a mine");
     switch (self.type) {
+    case MINE:
+        if (self.extraInfo >= gpGame->minePool.size())
+            return refuse(c, "this mine has no record");
+        reassignMine(self.extraInfo, c.args[0]);
+        return Done;
     case CAMPFIRE:
         self.extraInfo = (self.extraInfo & ~15u) | unsigned(c.args[0]);
         return keep(self);
@@ -487,6 +491,24 @@ int objectClearPrize(NewmapCell& self, Call& c)
     return Done;
 }
 
+int objectPosted(NewmapCell& self, Call& c)
+{
+    return number(c, self.type == ARTIFACT && !self.IsCustomized() &&
+                     self.artifact_info.price == const_artifact_defended ? int(self.artifact_info.guard_qty) : 0);
+}
+
+int objectPost(NewmapCell& self, Call& c)
+{
+    if (!unitAvailable(c.args[0]) || c.args[1] < 1 || c.args[1] > 16383)
+        return fault(c, "a post needs a creature of this game and 1 to 16383 of them");
+    if (self.type != ARTIFACT || self.IsCustomized())
+        return refuse(c, "nothing here can be guarded, or the map's author has chosen the guards");
+    self.artifact_info.price = const_artifact_defended;
+    self.artifact_info.guard = TCreatureType(c.args[0]);
+    self.artifact_info.guard_qty = c.args[1];
+    return keep(self);
+}
+
 int objectRestock(NewmapCell& self, Call& c)
 {
     type_creature_bank* store = bank(self);
@@ -693,8 +715,6 @@ int objectFoundTown(NewmapCell& self, Call& c)
         return refuse(c, "the map is full");
     addTown(gate, faction, color, c.text, guild, fort);
     startResearch(gpGame->townPool[id]);
-    if (everyGrail() && faction != eTownConflux)
-        gpGame->townPool[id].BuildBuilding(HOLY_GRAIL_ID, false, false);
     gpGame->ConvertObject(gpGame->get_cell(gate));
     refreshMapResources();
     changed(true);
@@ -771,11 +791,6 @@ static bool pictured(int kind, int subtype)
     return false;
 }
 
-// The square takes the lower right corner C of the object. Every square the
-// object covers, enters or closes must be open ground of the same sort.
-//
-//     . # #
-//     . E C
 int squareGate(NewmapCell& self, Call& c)
 {
     if (!open(self, false))
@@ -802,7 +817,13 @@ static bool fillsOneSquare(const CObjectType& shape)
     return true;
 }
 
-int squarePlace(NewmapCell& self, Call& c)
+// The square takes the lower right corner C of the object. Every square the
+// object enters or closes must be open ground of the same sort, and those its
+// picture covers as well if it needs `room`.
+//
+//     . # #
+//     . E C
+static int put(const NewmapCell& self, Call& c, bool room)
 {
     const int kind = c.args[0], subtype = c.args[1];
     const type_point at = squarePoint(c.id);
@@ -813,12 +834,12 @@ int squarePlace(NewmapCell& self, Call& c)
     if (!pictured(kind, subtype))
         return refuse(c, "this game has no such object or lacks its picture");
     const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype);
-    const bool water = self.GroundSet == eTerrainWater, alone = fillsOneSquare(*shape);
+    const bool water = self.GroundSet == eTerrainWater, spread = room && !fillsOneSquare(*shape);
     for (int dy = 0; dy < shape->Height; ++dy)
         for (int dx = 0; dx < shape->Width; ++dx) {
             const unsigned bit = CObjectType::_getBitPos(dx, dy);
             if ((dx || dy) && shape->PassableMask[bit] && !shape->TriggerMask[bit] &&
-                (alone || !shape->PlacementMask[bit]))
+                !(spread && shape->PlacementMask[bit]))
                 continue;
             const NewmapCell* cell = findObject(squareOf(at.x - dx, at.y - dy, at.z));
             if (!cell || !open(*cell, water))
@@ -828,6 +849,9 @@ int squarePlace(NewmapCell& self, Call& c)
     changed(kind == MONSTER);
     return Done;
 }
+
+int squarePlace(NewmapCell& self, Call& c) { return put(self, c, true); }
+int squareLay(NewmapCell& self, Call& c) { return put(self, c, false); }
 
 }
 }

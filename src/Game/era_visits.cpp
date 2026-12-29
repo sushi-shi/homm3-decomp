@@ -41,7 +41,6 @@
 #include "era_options.h"
 #include "era_sorcery.h"
 #include "era_changes.h"
-#include "era_charter.h"
 #include "era_creatures.h"
 #include "era_dialog.h"
 #include "era_frame.h"
@@ -575,7 +574,6 @@ bool AdventureVisit::enter()
         e.obelisk = m_kind == OBELISK ? int(cell->extraInfo) : -1;
         if (provides(listener,"careers"))
             e.unlock = secretClasses();
-        e.mapRules = activeMapRules();
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         e.market = marketplace(*cell);
         const bool contracts = provides(listener,"contracts");

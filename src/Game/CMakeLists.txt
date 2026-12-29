@@ -110,7 +110,6 @@ set(era_sources
   era_creature_view.cpp
   era_creature_options.cpp
   era_pixels.cpp
-  era_charter.cpp
   era_field.cpp
   era_training.cpp
   era_sorcery.cpp

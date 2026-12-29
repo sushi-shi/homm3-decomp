@@ -496,7 +496,8 @@ older `Landmark`, `AdventureQuery` and `Visit` events until they move.
 [State](rules/api/state.luau) saves numbers by name. The vault declares
 `local refill = State.object("sunken_vault.refill")`, reads
 `refill:get(buoy)` and writes `refill:set(buoy, game.day + 7)`. Fields
-exist for the game, a player, a hero, a town and a map square. A field
+exist for the game, a player, a hero, a town, a kind of creature and a map
+square. A field
 nobody wrote is zero. `State.career` is a hero's field too, and the hero
 takes it along to the next map of a campaign. `State.band` belongs to a
 band that wanders over the map and goes where it goes. A battle that is
@@ -520,6 +521,11 @@ keeps stacks apart that have more than four trophies together, and
 `{upgrade = 75}` leaves three quarters of a number when the troops are
 upgraded. The guards of mines, dwellings and banks can carry numbers too,
 a band that stands on the map cannot.
+
+What rules set in `game.rules` and the speeds and traits of creatures are
+not saved. `GameLoaded` runs when a saved game is there again, so that a
+rule can set them once more. [law_effects](rules/world/law_effects.luau)
+does this for the laws of the map.
 
 `BuildingUsed` comes when a person clicks a building in the town screen.
 Set `r.handled` to take the place of what the game does there. The

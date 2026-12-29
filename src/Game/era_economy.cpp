@@ -23,7 +23,6 @@
 #include "era_dialog.h"
 #include "era_calendar.h"
 #include "era_mithril.h"
-#include "era_charter.h"
 #include "soundmgr.h"
 #include "era_sites.h"
 #include "era_creatures.h"

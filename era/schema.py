@@ -625,6 +625,11 @@ event("SetupReady", dict(), dict())
 # The first day is about to begin. The whole map is in place. The game still
 # prepares things itself between the listeners, see beginMap.
 event("MapPrepared", dict(), dict())
+# A saved game is there again, with its map, its saved fields and what it
+# keeps of the game's tables. Speeds, traits and `game.rules` have started
+# over, so this is the place to set again what rules decided on the way. The
+# additions of the week come afterwards.
+event("GameLoaded", dict(), dict())
 # A day dawns, before the first player's turn.
 event("DayStarted", dict(), dict())
 # A player's turn begins or ends. "first" marks the first turn of a day.
@@ -1003,7 +1008,7 @@ event("CreatureRanks", dict(unit=creatureId, basic=bool),
 stackStats = record("StackStats", hp=wrapping, speed=wrapping, attack=wrapping, defense=wrapping,
                     low=wrapping, high=wrapping, shots=wrapping, spells=wrapping, responses=wrapping)
 event("StackBonuses", dict(unit=creatureId, rank=Range(0,10), previous=Range(-1,10),
-                           level=integer, banner=Range(-1,8), sheet=bool, meleeOnly=bool,
+                           level=integer, banner=Range(-1,8), sheet=bool,
                            keepAbilities=bool, plain=bool, original=integer, base=stackStats, rows=rankRows),
       dict(gain=stackStats, traits=Array(Range(-1,1),14)), query=True)
 
@@ -1372,7 +1377,7 @@ adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
 entryTask = Choice("none trail monsters remember deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
-                             obelisk=integer, unlock=stock, mapRules=integer, player=memoryCells,
+                             obelisk=integer, unlock=stock, player=memoryCells,
                              classes=bool, market=bool, cargo=Array(stock,8),
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
@@ -1799,32 +1804,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 # The selected mask belongs to the pack. Resolve the marks once before
 # saving. Apply the same passive effects again on loading a saved map.
-charterPhase = Choice("picker resolve apply review")
-charterEffects = record("CharterEffects",creatures=bool,grails=bool,banners=bool,companions=bool,
-                        pairs=bool,movementPercent=Range(0,1000),shroud=bool,capitols=bool,
-                        changingMines=bool,plains=bool,prices=bool)
-event("MapCharter",dict(conflux=bool,banner=bool,selected=Range(-1,2097151),log=bool,
-                        phase=charterPhase,grailGoal=bool,expanded=bool),
-      dict(mask=Range(0,2097151),prompt=bool,announce=bool,eligible=Array(bool,21),
-           heading=Array(Text(100),2),title=Array(Text(100),21),story=Text(2600),effects=charterEffects))
-ruleTime = Choice("day morning price mine")
-event("RuleCalendar",dict(mask=Range(0,2097151),phase=ruleTime,day=integer,weekday=integer,week=integer,
-                          player=Range(-1,7),human=bool,resource=integer,boosted=bool),
-      dict(companies=bool,resetVisits=bool,growBanners=bool,changeMines=bool,
-           experience=stock,includeOffers=bool,plains=bool,priceDivisor=Range(0,100),
-           resource=Range(-1,6),clearBoost=bool))
-event("RuleCreature",dict(mask=Range(0,2097151),id=creatureId,speed=stat,maximum=stat,
-      flying=bool,shooting=bool,health=damage,price=stock,divisor=Range(0,100)),
-      dict(speed=stat,health=damage,ground=bool,melee=bool,doubleStrike=bool,breath=bool,price=stock))
-event("RuleCompany",dict(mask=Range(0,2097151),creature=creatureId,count=damage,level=integer,neutral=bool),
-      dict(unit=creatureId,quantity=damage,companion=creatureId,stock=amount))
-event("RulePair",dict(item=Text(80),id=Range(0,170),copies=Range(0,83),human=bool),
-      dict(text=Text(200),grant=bool))
-event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
-      defenders=Array(creatureId,14),owner=Range(-1,7)),dict(unit=creatureId,
-      defended=bool,guards=Range(0,16383),growth=Range(0,16383)))
-
-
 # A private flag set belongs to one selectable feature. The game presents
 # the choices, remembers them in the profile and restores them on load.
 optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
@@ -1924,7 +1903,7 @@ levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
 # earlier accepted changes.
 event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"),
                         name=Text(32), interactive=bool, worn=wornItems,
-                        mapRules=integer, trained=bool, representative=Range(0,27),
+                        trained=bool, representative=Range(0,27),
                         hero=Range(0,155), owner=Range(-1,7), profession=Range(0,17), level=integer,
                         previous=integer, target=integer, human=bool, owned=bool, setup=bool, started=bool,
                         combat=bool, lastWisdom=integer, lastSchool=integer, third=bool, selected=Range(0,2),
@@ -2409,7 +2388,6 @@ def generate():
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("TurnScope", turnScope),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction),
-                           ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            ("ArmyRole", armyRole), ("Train", trainingMode),

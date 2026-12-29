@@ -233,6 +233,16 @@ void configuring(bool loading)
     s_configuring = false;
 }
 
+void gameLoaded()
+{
+    if (!handles(onGameLoaded))
+        return;
+    GameLoaded e;
+    GameLoadedResult r;
+    emit(e, r);
+    World::settle();
+}
+
 std::string autosaving(int player)
 {
     Autosaving e = { player };

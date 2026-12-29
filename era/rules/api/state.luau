@@ -206,6 +206,10 @@ return table.freeze({
     band = function(name: string): Saved<W.Object>
         return saved(name, 8, function(o: W.Object) return o.roamer - 1 end)
     end,
+    -- One number per kind of creature.
+    creature = function(name: string): Saved<W.Creature>
+        return saved(name, 5, function(c: W.Creature) return c.id end)
+    end,
     -- The next three belong to the current battle and are forgotten when it
     -- ends. If the player fights it again, those of the battle and of a side
     -- keep their numbers. The stacks are new ones and begin at zero.

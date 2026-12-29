@@ -34,7 +34,6 @@
 #include "era_fate.h"
 #include "era_visits.h"
 #include "era_wog_text.h"
-#include "era_charter.h"
 #include "era_town_marks.h"
 #include "terrain.h"
 #include "text.h"
@@ -2096,7 +2095,7 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
     i32 owner = currentMine->playerOwner;
     i32 mineType = currentMine->type;
     u8 abandoned = currentMine->is_abandoned;
-    if (abandoned && (owner == NO_PLAYER || !Era::changingMines()))
+    if (abandoned && (owner == NO_PLAYER || !Era::reassignedMines()))
         strcpy(buffer, gMineDescriptions[ABANDONED]);
     else
         strcpy(buffer, gMineDescriptions[mineType]);
@@ -4189,7 +4188,7 @@ static bool isPuzzleScenery(TAdventureObjectType type)
 static CObjectType* drawingType(NewfullMap* map, const NewmapCell::TObjectCell& part)
 {
     CObjectType* shape = &map->ObjectTypes[map->Objects[part.ObjectIndex].TypeID];
-    return shape->Type == MINE && Era::changingMines() ? Era::mineImage(shape) : shape;
+    return shape->Type == MINE && Era::reassignedMines() ? Era::mineImage(shape) : shape;
 }
 
 // Paint objects in height order. Draw heroes and boats between the

@@ -22,7 +22,6 @@
 #include "era_night.h"
 #include "era_cave.h"
 #include "era_balance.h"
-#include "era_charter.h"
 #include "era_dialog.h"
 #include "era_skills.h"
 #include "era_changes.h"

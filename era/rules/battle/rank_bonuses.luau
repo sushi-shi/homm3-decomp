@@ -2,6 +2,8 @@
 local G = require("../api/game")
 local E = require("../api/events")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Laws = require("../world/laws")
 local Training = require("./troop_training")
 
 local function clear(row: E.RankRow)
@@ -98,12 +100,14 @@ local function bonuses(e: E.StackBonuses, r: E.StackBonusesResult)
         ordinary(e, out)
     else
         local base = e.base
+        local creature = W.game:creature(e.unit)
+        local disarmed = creature ~= nil and Laws.disarmed:on(creature)
         for i = 0, #e.rows - 1 do
             local row = e.rows[i]
             if row.kind == 0 then continue end
             local kind, op = string.char(row.kind), string.char(row.detail)
             local n = row.level[e.rank]
-            if e.meleeOnly and (kind == "O" or (kind == "f" and (op == "S" or op == "E"))) then continue end
+            if disarmed and (kind == "O" or (kind == "f" and (op == "S" or op == "E"))) then continue end
             if kind == "H" then
                 out.hp = increase(base.hp, op, n, hp)
             elseif kind == "A" then

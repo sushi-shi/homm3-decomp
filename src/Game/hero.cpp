@@ -12,7 +12,6 @@
 #include "era_hero_view.h"
 #include "era_options.h"
 #include "era_editor.h"
-#include "era_charter.h"
 #include "era_quest_log.h"
 #include "era_field.h"
 #include "era_training.h"
@@ -3277,10 +3276,8 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     DrawWindow(true);
                     break;
                 case QUEST_LOG_ID:
-                    if (!Era::showCharter()) {
-                        DoQuestLog(gpHVHero->playerOwner);
-                        exitFlag = Era::questChosen();
-                    }
+                    DoQuestLog(gpHVHero->playerOwner);
+                    exitFlag = Era::questChosen();
                     break;
                 }
             }
@@ -5518,7 +5515,7 @@ i32 hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return Era::travelAllowance(Era::dailyMovement(*this, sea_movement, mobility));
+    return Era::dailyMovement(*this, sea_movement, mobility);
 }
 
 i32 hero::GetMobility() const

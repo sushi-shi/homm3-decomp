@@ -28,7 +28,6 @@
 #include "era_beasts.h"
 #include "era_dwellings.h"
 #include "era_calendar.h"
-#include "era_charter.h"
 #include "era_demolition.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
@@ -632,8 +631,6 @@ void startTurn(int player)
     repairHeroLists();
     if (!begin.before(3200))
         return;
-    // OnEveryDay, from the script with the highest number down.
-    charterMorning(player);
     if (!begin.before(2600))
         return;
     if (!begin.before(2100))

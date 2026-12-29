@@ -27,7 +27,6 @@
 #include "era_career.h"
 #include "era_hits.h"
 #include "era_neutral.h"
-#include "era_charter.h"
 #include "era_specialist.h"
 #include "era_creatures.h"
 #include "era_commanders.h"

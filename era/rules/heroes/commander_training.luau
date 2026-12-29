@@ -5,6 +5,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local Laws = require("../world/laws")
 local T = require("../api/text")
 local W = require("../api/world")
 local Commanders = require("./commanders")
@@ -239,7 +240,7 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     if not owner:take(gold, cost) then return true end
     c.status = "alive"
     c.abilities = bit32.bor(Commanders.gifts(hero), if Commanders.enhanced() then Commanders.innate(c.faction) else 0)
-    if game.headStart then
+    if Laws.holds("heroExperience") then
         c.experience = if c.faction == Commanders.class.paladin then math.clamp(paladinTraining(5000), 0, maxValue) else 5000
     end
     Service.forget(hero)

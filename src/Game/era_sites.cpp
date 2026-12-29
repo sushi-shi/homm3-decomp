@@ -41,7 +41,6 @@
 #include "era_sphinx.h"
 #include "era_neutral.h"
 #include "era_research.h"
-#include "era_charter.h"
 #include "era_cells.h"
 #include "era_dialog.h"
 #include "era_mithril.h"
@@ -55,6 +54,7 @@
 #include "era_calendar.h"
 #include "kbwin.h"
 #include "creature_bank_types.h"
+#include "era_store.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -430,6 +430,17 @@ void refreshMinePicture(int index)
     object.TypeID = (unsigned short)type;
     // Keep live data at every overlapping entrance and the animation phase.
     map.PlaceObject(id, false);
+}
+
+static const char* const s_reassigned = "mines.reassigned";
+
+bool reassignedMines() { return Store::get(s_reassigned, Store::ScopeGame, 0) != 0; }
+
+void reassignMine(int index, int resource)
+{
+    gpGame->minePool[index].type = char(resource);
+    Store::set(s_reassigned, Store::ScopeGame, 0, 1);
+    refreshMinePicture(index);
 }
 
 // A smaller sprite inside a larger saved footprint still draws from the

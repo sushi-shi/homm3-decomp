@@ -5,7 +5,6 @@
 #include "modpicture.h"
 #include "text.h"
 #include "cmbtmgr.h"
-#include "era_charter.h"
 #include "era_career.h"
 #include "era_language.h"
 #include "era_window.h"
@@ -14,6 +13,7 @@
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_calendar.h"
+#include "era_sale.h"
 #include "era_balance.h"
 #include "era_cells.h"
 #include "era_hooks.h"
@@ -185,13 +185,14 @@ int gameLead(Call& c)
         refuse(c, "no band is ahead, it has a leader, or the hero is not free");
 }
 
-int gameMinesChange(Call& c) { return number(c, changingMines()); }
-int gameHeadStart(Call& c)
+int gameSetSale(Call& c)
 {
-    enum { ExperiencedHeroes = 7 };
-    return number(c, (activeMapRules() & 1 << ExperiencedHeroes) != 0);
+    if (c.args[0] < 1 || c.args[0] > 100)
+        return fault(c, "a sale divides by 1 to 100");
+    setSale(c.args[0]);
+    return Done;
 }
-int gameGroundLocked(Call& c) { return number(c, magicPlains()); }
+
 int gameBands(Call& c)
 {
     for (int band = 0; band < Wanderers; ++band) {

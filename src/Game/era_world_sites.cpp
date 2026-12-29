@@ -183,21 +183,6 @@ int objectFill(NewmapCell& self, Call& c)
     return Done;
 }
 
-int objectShielded(NewmapCell&, Call& c)
-{
-    const mine* source = mineAt(c);
-    return number(c, source && read(MineShield, int(source - &gpGame->minePool[0])));
-}
-
-int objectShieldedSet(NewmapCell&, Call& c)
-{
-    const mine* source = mineAt(c);
-    if (!source)
-        return refuse(c, "this is not a mine");
-    store(MineShield, int(source - &gpGame->minePool[0]), c.args[0] != 0);
-    return Done;
-}
-
 // The original asks for nothing but that the square left of the shipyard's entrance is no entrance.
 //
 //     L L S S

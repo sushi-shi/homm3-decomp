@@ -6,13 +6,13 @@
 #include "creaturetype.h"
 #include "seerhut.h"
 #include "era_calendar.h"
-#include "era_charter.h"
 #include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
 #include "era_neutral.h"
 #include "era_options.h"
 #include "era_ranks.h"
+#include "era_sale.h"
 #include "era_skills.h"
 #include "era_store.h"
 #include "era_world_api.h"
@@ -26,6 +26,35 @@
 // are put back when the game ends, see restoreTraits.
 namespace Era {
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+
+static int s_sale = 1;
+static int s_fullPrice[kNumCreatureAndSiegeWeaponTypes];
+
+int regularPrice(int unit)
+{
+    return s_sale > 1 ? s_fullPrice[unit] : creatureTable[unit].cost[GOLD];
+}
+
+void changePrice(int unit, int full)
+{
+    s_fullPrice[unit] = full;
+    creatureTable[unit].cost[GOLD] = full / s_sale;
+}
+
+void setSale(int divisor)
+{
+    if (divisor == s_sale)
+        return;
+    for (int unit = 0; unit < kNumCreatureAndSiegeWeaponTypes; ++unit)
+        if (unitAvailable(unit)) {
+            const int full = regularPrice(unit);
+            s_fullPrice[unit] = full;
+            creatureTable[unit].cost[GOLD] = full / divisor;
+        }
+    s_sale = divisor;
+}
+
+void endSale() { setSale(1); }
 
 namespace World {
 
@@ -129,7 +158,7 @@ void restoreCatalog()
             restore(creatureStatColumns[stat], id, creatureStat(*unit, stat));
         const unsigned changed = Store::get(creatureTraitColumn, Store::ScopeRow, id);
         unit->attributes = (unit->attributes & ~changed) | (Store::get(creatureTraitsOnColumn, Store::ScopeRow, id) & changed);
-        // The sale of the day comes afterwards, see charterPrices.
+        // These are the full prices. A sale comes afterwards.
         for (int resource = 0; resource < NUM_RESOURCES; ++resource)
             restore(creatureCostColumns[resource], id, unit->cost[resource]);
     }

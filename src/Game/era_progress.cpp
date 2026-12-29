@@ -19,13 +19,13 @@
 #include "era_undressed.h"
 #include "spelldefs.h"
 #include "era_engineering.h"
-#include "era_charter.h"
 #include "era_training.h"
 #include "era_spies.h"
 #include "era_officers.h"
 #include "cmbtmgr.h"
 #include "era_level_window.h"
 #include "era_dialog.h"
+#include "era_sites.h"
 #include "era_skills.h"
 #include "era_repairs.h"
 #include "advmgr.h"
@@ -125,7 +125,6 @@ void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e
     e.setup = !!gbInNewGameSetup;
     e.interactive = plan.interactive && e.started && gpGame->IsLocalHuman(e.owner);
     e.career = hasCareers();
-    e.mapRules = activeMapRules();
     strncpy(e.name, h.name, sizeof(e.name)-1);
     e.representative = phase == HeroLevelPhaseEnter ? warfareIcon(&h) : plan.warfare;
     e.trained = hasSpy(e.hero);
@@ -265,6 +264,45 @@ static bool validStudy(const HeroLevel& e, const HeroLevelResult& r)
 static void resetAward(HeroLevelResult& r)
 {
     r.options[0] = r.options[1] = r.options[2] = -1;
+}
+
+// Validate the full set before drawing any artifact. Only successful
+// deliveries contribute to the eight pictures in a human player's notice.
+static bool grantLevelGifts(hero* who,const LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
+{
+    const int count=e.level-e.previous;
+    if (e.setup || count<=0 || count>75 ||
+        e.phase!=(e.human ? HeroLevelPhaseBatch : HeroLevelPhaseEnter))
+        return false;
+    int i;
+    for (i=0; i<75; ++i)
+        if ((i<count)!=(r.qualities[i]!=0))
+            return false;
+    std::vector<int> items;
+    for (i=0; i<count; ++i) {
+        const int id=randomArtifact(1<<r.qualities[i]);
+        if (id<0)
+            continue;
+        const bool delivered=who->GiveArtifact(type_artifact(TArtifact(id)),false,false);
+        if (!plan.current(who))
+            return true;
+        if (delivered)
+            items.push_back(id);
+    }
+    if (!e.interactive)
+        return true;
+    for (unsigned first=0; first<items.size(); first+=8) {
+        std::vector<type_dialog_resource> pictures;
+        unsigned end=items.size();
+        if (end>first+8)
+            end=first+8;
+        for (unsigned n=first; n<end; ++n)
+            addPicture(pictures,RES_ARTIFACT,items[n]);
+        showPictures(end-first>1 ? r.multiple : r.single,pictures,false,EightPictures);
+        if (!plan.current(who) || !gpGame->IsLocalHuman(e.owner))
+            break;
+    }
+    return true;
 }
 
 bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r,

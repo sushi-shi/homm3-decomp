@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_actor.h"
 #include "era_dwelling_types.h"
-#include "era_charter.h"
 #include "era_choice.h"
 #include "era_cells.h"
 #include "era_creatures.h"

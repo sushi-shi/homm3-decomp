@@ -138,9 +138,6 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
-get("Game", "minesChange", BOOL, "A law of this map changes what the mines yield from time to time.")
-get("Game", "headStart", BOOL, "A law of this map lets heroes and their companions begin with experience.")
-get("Game", "groundLocked", BOOL, "A law of this map keeps all magical ground as it is.")
 get("Game", "bands", List(Ref("Object")), "The bands that wander over the map.")
 get("Game", "roamers", INT, "How many bands wander over the map. The game keeps track of 48.")
 query("Game", "resourceName", [("id", INT)], TEXT, "What the game calls a resource, 0 wood to 7 mithril.")
@@ -216,6 +213,8 @@ command("Game", "drawArtifact", [("quality", INT)],
         "Draw from the game's pool, 1 treasure to 4 relic. Each artifact comes once until its class is used up, and "
         "a class without any gives way to the others. Nothing when the map bans them all.", result=INT)
 command("Game", "gossip", [], "Draw a line of tavern talk.", result=TEXT)
+command("Game", "setSale", [("divisor", INT)],
+        "All creatures cost only one part of their gold from now on: 2 for half of it, 1 for the full price.")
 query("Game", "ware", [("slot", INT)], INT,
       "The artifact that the merchants of all towns offer in a slot 0 to 6, -1 for an empty one.")
 command("Game", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of the towns' merchants, -1 empties it.")
@@ -291,6 +290,7 @@ limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the comp
 switch("captureSites", "Heroes fly flags on sites that nobody could own.")
 limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
 switch("upgradeLoops", "A hero may train a creature into one that a town trains back into it.", True)
+switch("manyCapitols", "Every town of a player may have a capitol.")
 switch("extensionHeroes", "The special heroes of the extension wait in the taverns of a standalone map.")
 switch("neutralTown", "Creatures without a town count as one more faction.")
 switch("plainDwellings", "The dwellings of the strongest creatures are ordinary ones and do not supply towns.", True)
@@ -630,7 +630,8 @@ get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure o
 var("Object", "amount", INT, "How much it holds: the gold of a pile or a chest, the units of another pile, a campfire "
     "or a windmill, or the size of a band, which can pass the 4,000 the map counts to. "
     "A water wheel, a mystical garden and a warehouse can only be read.")
-var("Object", "resource", INT, "What a pile, a campfire, a mine, a mill or another weekly site gives, -1 for other objects.")
+var("Object", "resource", INT, "What a pile, a campfire, a mine, a mill or another weekly site gives, -1 for other objects. "
+    "A campfire, a windmill and a mine can give something else.")
 get("Object", "yield", INT, "What a mine brings its owner today, with the week and its improvements.")
 get("Object", "name", TEXT, "What the game calls it.")
 command("Object", "close", [], "Shut a mine for good. It loses its owner, and a sign bars the entrance.")
@@ -653,6 +654,9 @@ var("Object", "prizeCount", INT, "How many of them, 0 to 127.")
 get("Object", "prizeArtifacts", List(INT), "The artifacts in a creature bank.")
 command("Object", "addArtifact", [("artifact", INT)], "Add an artifact to the treasure of a creature bank.")
 command("Object", "clearPrize", [], "Take all goods, creatures and artifacts out of a creature bank.")
+get("Object", "posted", INT, "How many creatures guard an artifact on the ground, 0 for none.")
+command("Object", "post", [("creature", INT), ("count", INT)],
+        "Let up to 16383 creatures guard an artifact on the ground. Refused if the map's author gave it guards or a message.")
 command("Object", "restock", [], "Draw new guards and a new treasure for a creature bank, as on the first day.")
 query("Object", "fits", [("kind", INT), ("subtype", INT)], BOOL,
       "Whether another object could stand here with the same entrance, covering only ground that is closed now.")
@@ -680,7 +684,6 @@ query("Object", "course", [("slot", INT)], INT, "The skill a university teaches 
 command("Object", "fill", [("resource", INT), ("amount", INT)],
         "Put other goods into a campfire, a windmill, a water wheel or a mystical garden, or Mithril into a pile. "
         "Refused for a pile with guards or a message, and for goods the object cannot hold.")
-var("Object", "shielded", BOOL, "The next change of the mines leaves this mine alone, once.")
 get("Object", "canLight", BOOL, "A shipyard with room for a lighthouse on its left.")
 command("Object", "light", [], "Build a lighthouse beside a shipyard, under the same flag.")
 command("Object", "claim", [("player", Ref("Player", optional=True))],
@@ -734,10 +737,14 @@ command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
 command("Square", "place", [("kind", INT), ("subtype", INT)],
         "Put an object on open ground, its lower right corner on this square. Refused if something is in the way. A band "
         "or a pile needs this square alone.")
+command("Square", "lay", [("kind", INT), ("subtype", INT)],
+        "The same for magical ground that may run under what stands beside it.")
 
 query("Hero", "holds", [("place", INT)], Ref("Piece"), "What the hero wears in a place 1 to 19.")
 query("Hero", "fits", [("artifact", INT), ("place", INT)], BOOL,
       "Whether a place 1 to 19 is made for an artifact and not locked by a set or a curse. Something may lie there.")
+command("Hero", "carry", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
+command("Hero", "forgetVisits", [], "Every place that teaches a hero only once does so again.")
 command("Hero", "giveWay", [("other", Ref("Hero"))],
         "A free hero of the same faction takes over the place on the map with all artifacts. Refused for a hero whom "
         "the map's author placed, on a boat, or if the other one has no troops.")

@@ -48,6 +48,8 @@ int growthOf(const town& site, int dwelling, int base);
 int conquestOf(const town& site, const hero& who, int base);
 // The switches and limits of the engine are set. The rules may change them.
 void configuring(bool loading);
+// A saved game is there again, see GameLoaded in era/schema.py.
+void gameLoaded();
 bool beingConfigured();
 // The name for the automatic save of this player, empty for the usual one.
 std::string autosaving(int player);
