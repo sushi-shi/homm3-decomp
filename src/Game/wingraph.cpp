@@ -1202,7 +1202,7 @@ static bool DDSetFullScreenStatus(i32 iNewStatus)
     g_switchingDisplayMode = 0;
 
     bool desktopOk = GetDesktopInfo();
-    if (Era::s_wide && (g_desktopWidth < Era::WideWidth || g_desktopHeight < Era::WideHeight))
+    if (Era::s_wide && (GetDesktopWidth() < Era::WideWidth || GetDesktopHeight() < Era::WideHeight))
         desktopOk = false;
     if (iNewStatus == 0 && !desktopOk) {
         iNewStatus = 1;

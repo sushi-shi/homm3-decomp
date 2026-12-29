@@ -4101,7 +4101,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     // GEM 0x100075E0 adds the skill label before the palette broadcast.
     if (const Era::ArtifactPopup* label = Era::ArtifactPopup::takeLabel()) {
-        g_normalDialogWindow->AddWidget(new textWidget(
+        pNormalDialogWindow->AddWidget(new textWidget(
             18, label->m_below ? dialog_info.height - 43 : 18, dialog_info.width - 36, 20,
             label->m_line.c_str(), label->m_font, font::PRIMARY, NO_WIDGET_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED), APPEND_PRIORITY);
@@ -4311,7 +4311,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         frame->set_visible(false);
         widgets.push_back(frame);
     }
-    Era::PictureBox pictures = { i, g_normalDialogWindow, 0 };
+    Era::PictureBox pictures = { i, pNormalDialogWindow, 0 };
 
     if (dialog_info.iSpecial == NORMAL_DIALOG_SHOW_OR_TEXT) {
         i32 text_x;
