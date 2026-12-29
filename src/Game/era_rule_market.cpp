@@ -26,7 +26,6 @@
 #include <limits.h>
 #include <string.h>
 #include "era_market.h"
-#include "era_town.h"
 #include "era_demolition.h"
 #include "castle.h"
 
@@ -232,132 +231,6 @@ public:
     }
 };
 
-// A marketplace may have several independent transfer menus. A row is
-// always bound to its own listener, terms and list of eligible recipients.
-struct TreasuryMenu {
-    Listener source;
-    MarketOrders orders;
-};
-
-static bool funded(const MarketLot& lot, const Wallet& donor, bool mithril)
-{
-    if (!lot.label[0] || lot.maximum < 1 || (lot.maximum > 1 && !lot.question[0]))
-        return false;
-    bool any = false;
-    for (int i = 0; i < Resources; ++i) {
-        if (!lot.amounts[i])
-            continue;
-        if (lot.amounts[i] < 0 || (i == NUM_RESOURCES && !mithril) ||
-            __int64(lot.amounts[i]) * lot.maximum > donor.resources[i])
-            return false;
-        any = true;
-    }
-    return any;
-}
-
-static void transferOffers(const town& site, Wallet& wallet, std::vector<TreasuryMenu>& menus,
-                           std::vector<Option>& options)
-{
-    if (!handles(onTownNote) || !snapshotWallet(wallet, site.playerOwner))
-        return;
-    TownNote e = {MarketplaceRemark, site.id, site.playerOwner};
-    e.wallet = wallet;
-    e.mithril = hasMithril();
-    for (int player = 0; player < kNumPlayers; ++player)
-        e.active[player] = !gpGame->playerDead[player];
-    for (int id = 0; id < Resources; ++id) {
-        const char* name = id == NUM_RESOURCES ? "Mithril" : gResourceNames[id];
-        strncpy(e.resources[id], name, sizeof(e.resources[id]) - 1);
-    }
-    Listener who;
-    for (bool more = firstListener(onTownNote, who); more; more = nextListener(who)) {
-        TownNoteResult r = {{0}};
-        if (!emitOne(who, e, r) || !r.orders.count)
-            continue;
-        bool valid = r.orders.prompt[0] != 0, recipient = false;
-        for (int p = 0; p < kNumPlayers; ++p)
-            if (r.orders.recipient[p]) {
-                valid = valid && e.active[p] && p != e.owner;
-                recipient = true;
-            }
-        int i;
-        for (i = 0; valid && i < r.orders.count; ++i)
-            valid = funded(r.orders.rows[i], wallet, e.mithril != 0);
-        if (!valid || !recipient) {
-            rejectRequest(who, "invalid marketplace transfer terms or recipients");
-            continue;
-        }
-        TreasuryMenu menu;
-        menu.source = who;
-        menu.orders = r.orders;
-        const int index = int(menus.size());
-        menus.push_back(menu);
-        for (i = 0; i < menu.orders.count; ++i)
-            options.push_back(Option(-1, i, index, menu.orders.rows[i].label));
-    }
-}
-
-static bool canSend(const MemoryActor& actor, const Listener& source, int id, int day, const Wallet& donor)
-{
-    Wallet live;
-    return actor.current() && activeListener(source) && localTurn(donor.player) &&
-           gpGame->get_current_turn() == day && canOrder(gpGame->townPool[id],false) &&
-           snapshotWallet(live,donor.player) &&
-           !memcmp(live.resources,donor.resources,sizeof(live.resources));
-}
-
-static int selectRecipient(const MarketOrders& orders, int sender)
-{
-    int players[kNumPlayers], count = 0;
-    Box box;
-    beginBox(box, BoxChooseOrCancel, orders.prompt);
-    box.wide = true;
-    for (int player = 0; player < kNumPlayers; ++player)
-        if (player != sender && orders.recipient[player] && !gpGame->playerDead[player]) {
-            boxPicture(box, RES_COLOR, player);
-            players[count++] = player;
-        }
-    const int choice = count ? showBox(box) : 0;
-    return choice > 0 && choice <= count ? players[choice - 1] : -1;
-}
-
-// A gift has two principals. Keep it outside a single player's rule
-// effects, and authorize both sides against the same confirmed bundle.
-static void sendGift(int id, const TreasuryMenu& menu, int row, const Wallet& wallet)
-{
-    const int owner = wallet.player, day = gpGame->get_current_turn();
-    const MemoryActor actor = MemoryActor::forTown(id,owner);
-    if (!canSend(actor,menu.source,id,day,wallet))
-        return;
-    const MarketLot& lot = menu.orders.rows[row];
-    const int quantity = lot.question[0] ?
-        boundedInput(lot.title[0] ? lot.title : lot.label, lot.question, 1, lot.maximum) : 1;
-    if (quantity < 1 || quantity > lot.maximum || !canSend(actor,menu.source,id,day,wallet))
-        return;
-    int amount[Resources];
-    // The full lot limit was checked against this same wallet in wide integers.
-    for (int i = 0; i < Resources; ++i)
-        amount[i] = quantity * lot.amounts[i];
-    const int to = selectRecipient(menu.orders, owner);
-    Wallet recipient;
-    if (to < 0 || !canSend(actor,menu.source,id,day,wallet) || !snapshotWallet(recipient,to))
-        return;
-    ResourceDelta debit, credit;
-    if (!canTransfer(wallet,recipient,amount,debit,credit)) {
-        if (menu.orders.full[0])
-            NormalDialog(menu.orders.full,NORMAL_DIALOG_DEFAULT);
-        return;
-    }
-    const std::string offer = "Send " + amountList(amount,false) + " to " + gpGame->GetPlayerName(to) + "?";
-    if (!confirm(offer) || !canSend(actor,menu.source,id,day,wallet) ||
-        !canTransfer(wallet,recipient,amount,debit,credit) ||
-        !fitsState(walletRows(wallet,debit) + walletRows(recipient,credit)))
-        return;
-    applyChange(wallet,debit);
-    applyChange(recipient,credit);
-    refreshTown();
-}
-
 void marketplace(town& site)
 {
     if (active() && unsigned(site.playerOwner) < kNumPlayers && localTurn(site.playerOwner) &&
@@ -374,9 +247,6 @@ void marketplace(town& site)
         return;
     std::vector<Option> options;
     const Api* api = active();
-    Wallet wallet;
-    std::vector<TreasuryMenu> menus;
-    transferOffers(site, wallet, menus, options);
     for (unsigned i = 0; i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
         if (t.source != Market && t.source != Project)
@@ -416,11 +286,6 @@ void marketplace(town& site)
     if (pick < 0 || !actor.current() || generation() != session)
         return;
     const Option& row = options[pick];
-    if (row.index < 0) {
-        if (day == gpGame->get_current_turn() && canOrder(gpGame->townPool[id],false))
-            sendGift(id,menus[row.target],row.choice,wallet);
-        return;
-    }
     const Trigger& selected = active()->triggers[row.index];
     const int low = selected.low;
     int high = selected.high;

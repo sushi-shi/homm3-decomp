@@ -162,7 +162,7 @@ bool charterSale()
 
 // Preserve the low bit lost to a discount. If another rule edited
 // the sale price itself, restore its new value as in WoG 77.
-static int regularPrice(int unit)
+int regularPrice(int unit)
 {
     const int live = creatureTable[unit].cost[GOLD];
     if (!s_sale)

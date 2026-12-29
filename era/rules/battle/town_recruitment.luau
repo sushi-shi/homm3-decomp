@@ -4,8 +4,8 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local function hint(e: E.TownNote, r: E.TownNoteResult)
-    if e.kind == "castle" then r.message = T.buy_all.hint() end
+local function hint(_: E.Describing, r: E.DescribingResult)
+    r.text = T.buy_all.hint()
 end
 
 type Order = {dwelling: number, count: number}

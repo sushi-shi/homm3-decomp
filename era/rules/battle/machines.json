@@ -40,7 +40,7 @@
       "gems": "gems",
       "gold": "gold"
     },
-    "events": {"Mustering": "town_recruitment.recruit", "TownNote": "town_recruitment.hint"}
+    "events": {"Mustering": "town_recruitment.recruit", "Describing": {"rule": "town_recruitment.hint", "when": {"screen": "town", "item": "fort", "popup": false}}}
   },
   "machine_combat": {
     "description": "Deployment, damage and First Aid for equipped war machines.",

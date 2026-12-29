@@ -10,6 +10,7 @@
 #include "era_options.h"
 #include "era_options.h"
 #include "era_enhancement.h"
+#include "text.h"
 #include "era_store.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -144,6 +145,13 @@ int gameSetTeams(Call& c)
         return refuse(c, "the map cannot be won with these teams");
     setTeams(teams);
     return Done;
+}
+
+int gameResourceName(Call& c)
+{
+    if (unsigned(c.args[0]) > NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    return words(c, c.args[0] == NUM_RESOURCES ? "Mithril" : gResourceNames[c.args[0]]);
 }
 
 int gamePlayers(Call& c)

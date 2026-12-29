@@ -6,6 +6,7 @@
 #include "era.h"
 #include "era_actor.h"
 #include "era_town_menu.h"
+#include "era_hooks.h"
 #include "era_research.h"
 #include "era_enhancement.h"
 #include "era_display.h"
@@ -13,7 +14,6 @@
 #include "era_career.h"
 #include "era_engineering.h"
 #include "era_options.h"
-#include "era_town.h"
 #include "era_machines.h"
 #include "era_maps.h"
 #include "era_commanders.h"
@@ -1516,16 +1516,15 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 iOffsetToMon -= currTown->get_generator_bonus(slot);
             }
 
-            i32 extra = slot < kNumCreatureTypesPerTown ? 0 : Era::investment(*currTown,i);
+            // What the rules add.
+            const i32 extra = currTown->get_growth_rate(slot) - currTown->baseGrowth(slot);
             iOffsetToMon -= extra;
             if (iOffsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
                 right_text += format_string(
                     "\n%s %+d",
                     GetBuildingName(currTown->GetTownType(), HOLY_GRAIL_ID),
                     iOffsetToMon);
-            char remark[80];
-            if (extra && Era::townRemark(remark, sizeof(remark), Era::GrowthRemark, currTown->playerOwner, extra))
-                right_text += remark;
+            right_text = Era::growthHint(*currTown, slot, right_text);
         }
 
         growth_bonus_icon[count]->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
@@ -2350,11 +2349,9 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[23]);
         else
             strcpy(townText, cTownCommand[24]);
-        Era::townRemark(townText, sizeof(townText), Era::HallRemark, currTown->playerOwner);
         break;
     case TTownScreenWindow::TOWN_PORTRAIT_ID:
-        if (!Era::townRemark(townText, sizeof(townText), Era::DwellingsRemark, currTown->playerOwner))
-            townText[0] = 0;
+        townText[0] = 0;
         break;
     case TTownScreenWindow::CASTLE_ICON_ID:
         if (currTown->HasBuilding(CASTLE_FORT_ID, false))
@@ -2365,11 +2362,9 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[18]);
         else
             strcpy(townText, "");
-        Era::townRemark(townText, sizeof(townText), Era::CastleRemark, currTown->playerOwner);
         break;
     case TTownScreenWindow::INCOME_TEXT_ID:
-        if (!Era::townRemark(townText, sizeof(townText), Era::IncomeRemark, currTown->playerOwner))
-            strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
+        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     default:
         strcpy(townText, Era::addedHint(code).c_str());
@@ -4180,7 +4175,7 @@ i32 townManager::Main(message& msg)
                     break;
                 // fall through
             case TTownScreenWindow::INCOME_TEXT_ID:
-                if (Era::transfers() && msg.codeX == widget::WIDGET_SELECT)
+                if (msg.codeX == widget::WIDGET_SELECT && Era::transfers())
                     Era::Rules::marketplace(*currTown);
                 break;
             case DWELLING_0_ID:
@@ -4599,15 +4594,7 @@ buildingPopup:
                 else
                     NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT);
                 break;
-            // 33 wog, lines 106-110: both purchases require a left
-            // press with no modifier keys (CM:F = NO_MOUSE_FLAGS).
-            case TTownScreenWindow::TOWN_PORTRAIT_ID:
-                if (msg.qualifier == 0 && Era::expansionMenu(*currTown,false))
-                    RedrawTownScreen();
-                break;
             case TTownScreenWindow::HALL_ICON_ID:
-                if (msg.qualifier == 0 && Era::expansionMenu(*currTown,true))
-                    RedrawTownScreen();
                 if (rightClick) {
                     if (currTown->HasBuilding(HALL_VILLAGE_ID, false))
                         building = HALL_VILLAGE_ID;

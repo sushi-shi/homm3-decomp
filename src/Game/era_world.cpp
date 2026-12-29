@@ -36,7 +36,6 @@
 #include "era_options.h"
 #include "era_rules.h"
 #include "era_charter.h"
-#include "era_town.h"
 #include "era_garrison.h"
 #include "era_start_options.h"
 #include "era_balance.h"

@@ -69,6 +69,8 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
             (kind == RES_HERO && unsigned(number) < kNumHeroes) ||
             (kind == RES_TOWN_ICON && unsigned(number) < kNumTownTypes) ||
             (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
+            // Luck and morale without a word below them.
+            (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE && number == -1) ||
             (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
         if (!other && !validDialogPicture(kind, number))
             return false;
@@ -126,8 +128,12 @@ int uiChoose(Call& c)
         return fault(c, "the text is too long");
     beginBox(*box, c.args[2] ? BoxChooseOrCancel : BoxChoose, c.text);
     box->wide = true;
-    for (unsigned i = 0; i < shown.size(); ++i)
+    for (unsigned i = 0; i < shown.size(); ++i) {
         boxPicture(*box, shown[i].resource, shown[i].qualifier);
+        // Next to creatures with a number one without it shows a zero.
+        if (shown[i].resource == RES_MONSTER && HIWORD(shown[i].qualifier))
+            box->zeros = true;
+    }
     const int answer = showBox(*box);
     return answer > 0 ? number(c, answer) : refuse(c, "cancelled");
 }
@@ -230,10 +236,19 @@ int uiPopup(Call& c)
     return Done;
 }
 
+// The game keeps its short sounds as .82m, the mods theirs as .wav.
+static bool soundName(const char* name)
+{
+    const unsigned size = strlen(name);
+    if (size > 4 && size < 32 && !stricmp(name + size - 4, ".82m"))
+        return strspn(name, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == size - 4;
+    return size && validSample(name, size + 1);
+}
+
 int uiSound(Call& c)
 {
-    if (!*c.text || !validSample(c.text, strlen(c.text) + 1))
-        return fault(c, "a sound is the name of a .wav file without a folder");
+    if (!soundName(c.text))
+        return fault(c, "a sound is the name of a .wav or .82m file without a folder");
     if (gpCombatManager && gpCombatManager->IsQuickCombat())
         return refuse(c, "the battle is not shown");
     launch_sample(c.text);

@@ -767,7 +767,7 @@ bool hasMithril() { return setting(World::SettingMithril) != 0; }
 int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? setting(World::SettingMithrilValue) : 0; }
 bool mithrilEnhancements() { return hasMithril() && handles(onEnhance); }
 bool upgradedTent() { return setting(World::SettingUpgradedTent) != 0; }
-bool transfers() { return setting(World::SettingTransfers) || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
+bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool veil() { return setting(World::SettingVeil) != 0; }
 bool capturesSites() { return setting(World::SettingCaptureSites) != 0; }
 int siteVision() { return setting(World::SettingSiteVision); }

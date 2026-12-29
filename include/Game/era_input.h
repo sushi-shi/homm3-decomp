@@ -42,6 +42,8 @@ bool buildingClicked(const town& city, int building, bool right);
 // and show a box for a widget the game has nothing to say about.
 void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size);
 bool itemPopup(Screen screen, int id, hero* selected);
+// The box that lists what adds to the growth of a town's dwelling.
+std::string growthHint(const town& where, int slot, const std::string& text);
 bool quickHeroScreen(hero* who);
 bool cancelWalk(const army& stack,int goal);
 std::string dateHelp(const char* original);

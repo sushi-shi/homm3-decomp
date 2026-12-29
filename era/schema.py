@@ -699,7 +699,7 @@ event("Backpack", dict(water=bool, inventory=inventory), dict(movement=Range(0, 
 # Wages, the percentage increase and the invested reserve compose in
 # priority order. The selected hero's contribution uses the same floors.
 event("TownIncome", dict(hall=Range(1,4), grail=bool, workers=stock, estates=stock,
-                         base=stock, reserve=stock, focused=stock),
+                         base=stock, focused=stock),
       dict(total=stock, contribution=stock), query=True)
 # Checkbox numbers are army slots. The selected army is kept across
 # the dialog and all marked stacks must still match the offer.
@@ -1212,7 +1212,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
-                    "movementBar manaBar building date guilds training")
+                    "movementBar manaBar building date guilds training hall fort income growth")
 screenAction = Choice("none consume notice edit trainer mode career panel order "
                       "banner inspect surrender research prompt preference study")
 screenPanel = Choice("none difficulty peons achievements commander week")
@@ -1298,6 +1298,7 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,71), button=
 # about to describe an item. The result starts as the game's own text,
 # empty where the game says nothing. For "training", the line of the town
 # about better troops, "id" is the creature and "amount" how many there are.
+# The "growth" of a town has the place of the dwelling in "slot", 0 to 13.
 event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), id=integer, amount=integer, popup=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
       dict(text=Text(768)), preview=True)
@@ -2101,31 +2102,6 @@ event("GarrisonFight",dict(terrain=Range(0,7),round=amount),
 event("GarrisonLoot",dict(terrain=Range(0,7)),
       dict(first=Range(0,7),firstCount=stat,second=Range(-1,7),secondCount=stat,
            gold=stock,artifact=Range(-1,143),message=Text(160)))
-
-
-# The town, its owner and the seven upgraded dwelling tiers are fixed
-# across selection and confirmation. Day projects precede production.
-projectStep = Choice("hall menu dwelling daily")
-projectAction = Choice("pass notice choose buy lock grant")
-projectTier = record("ProjectTier", unit=integer, built=bool, issued=amount,
-                     growth=integer, weekBonus=integer, price=Array(stock,7))
-event("TownProject", dict(step=projectStep, town=integer, faction=Range(0,8), slot=Range(0,6),
-                          day=stock, locked=bool, hall=bool, reserve=amount, computer=bool,
-                          sale=bool, mithril=bool, tiers=Array(projectTier,7),
-                          wallet=wallet, memory=memoryCells),
-      dict(action=projectAction, slot=Range(-1,6), increase=amount, cost=Array(stock,8),
-           message=Text(640), memory=memoryEdits), actions=True)
-# A marketplace row sends one or more identical lots to a chosen player.
-# An empty quantity prompt means one fixed lot. The host displays the exact
-# resources and recipient for confirmation before either wallet changes.
-marketLot = record("MarketLot", label=Text(96), title=Text(64), question=Text(160),
-                   maximum=stock, amounts=Array(stock,8))
-marketOrders = record("MarketOrders", prompt=Text(180), full=Text(180), recipient=Array(bool,8),
-                      count=Range(0,9), rows=Array(marketLot,9))
-event("TownNote", dict(kind=Choice("dwellings hall growth castle income marketplace"),
-                       number=amount, owner=Range(-1,7), wallet=wallet, mithril=bool,
-                       active=Array(bool,8), resources=Array(Text(64),8)),
-      dict(message=Text(300), orders=marketOrders), query=True)
 
 
 # The assignments provider owns a hero's saved posting. It sees the target
@@ -3080,7 +3056,6 @@ def generate():
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            
-                           ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
                            ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),

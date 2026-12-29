@@ -2,6 +2,8 @@
 #include "recruit.h"
 #include "artifact.h"
 #include "creaturetype.h"
+#include "era_calendar.h"
+#include "era_charter.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
 #include "era_store.h"
@@ -112,13 +114,6 @@ int creatureShots(TCreatureTypeTraits& self, Call& c) { return number(c, self.nu
 int creatureCasts(TCreatureTypeTraits& self, Call& c) { return number(c, self.m_numSpells); }
 int creatureWorth(TCreatureTypeTraits& self, Call& c) { return number(c, self.AI_value); }
 
-int creatureCost(TCreatureTypeTraits& self, Call& c)
-{
-    if (unsigned(c.args[0]) >= NUM_RESOURCES)
-        return fault(c, "unknown resource");
-    return number(c, self.cost[c.args[0]]);
-}
-
 int creatureIs(TCreatureTypeTraits& self, Call& c)
 {
     if (unsigned(c.args[0]) >= 32)
@@ -126,6 +121,18 @@ int creatureIs(TCreatureTypeTraits& self, Call& c)
     return number(c, (self.attributes >> c.args[0]) & 1);
 }
 
+int creatureUsualGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, max(0, self.growthRate - weekGrowth(c.id))); }
+
+static int priceOf(const TCreatureTypeTraits& self, Call& c, bool usual)
+{
+    const int kind = c.args[0];
+    if (unsigned(kind) > NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    return number(c, kind == NUM_RESOURCES ? 0 : usual && kind == GOLD ? regularPrice(c.id) : self.cost[kind]);
+}
+
+int creatureCost(TCreatureTypeTraits& self, Call& c) { return priceOf(self, c, false); }
+int creatureUsualCost(TCreatureTypeTraits& self, Call& c) { return priceOf(self, c, true); }
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {

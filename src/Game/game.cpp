@@ -10,7 +10,6 @@
 #include "era_dwellings.h"
 #include "era_abyss.h"
 #include "era_emissary.h"
-#include "era_town.h"
 #include "era_officers.h"
 #include "era_commanders.h"
 #include "era_henchmen.h"
@@ -6729,7 +6728,6 @@ void game::PerDay()
     }
 
     Era::prepareRecovery();
-    Era::dailyTownProjects();
     Era::revealSites();
     calculate_production();
     for (i = 0; i < kNumPlayers; ++i) {

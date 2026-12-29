@@ -622,7 +622,6 @@
     <ClInclude Include="..\..\include\Game\era_system_options.h" />
     <ClInclude Include="..\..\include\Game\era_talents.h" />
     <ClInclude Include="..\..\include\Game\era_ten_skills.h" />
-    <ClInclude Include="..\..\include\Game\era_town.h" />
     <ClInclude Include="..\..\include\Game\era_town_marks.h" />
     <ClInclude Include="..\..\include\Game\era_town_menu.h" />
     <ClInclude Include="..\..\include\Game\era_trainer.h" />

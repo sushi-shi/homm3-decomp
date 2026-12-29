@@ -25,6 +25,7 @@
 #include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_rules.h"
+#include "era_market.h"
 #include "era_input.h"
 #include "era_hero_view.h"
 #include "era_actor.h"
@@ -437,8 +438,13 @@ int heroRole(ScreenCommand& e, int id)
 int townRole(ScreenCommand& e, int id)
 {
     typedef TTownScreenWindow City;
-    if (id == City::TOWN_NAME_ID)
-        return TargetName;
+    switch (id) {
+    case City::TOWN_NAME_ID: return TargetName;
+    case City::TOWN_PORTRAIT_ID: return TargetPortrait;
+    case City::HALL_ICON_ID: return TargetHall;
+    case City::CASTLE_ICON_ID: return TargetFort;
+    case City::INCOME_TEXT_ID: return TargetIncome;
+    }
     if (id == City::GARRISON_PORTRAIT_SELECTOR_ID)
         return TargetGarrison;
     if (id == City::VISITING_PORTRAIT_SELECTOR_ID)
@@ -465,7 +471,11 @@ int roleOf(ScreenCommand& e, const message& msg)
         if (id == kSwapRightSpellPoints || id == kSwapRolloverSpellPointsRight)
             return place(e, TargetMana, 1);
         break;
-    case TownScreen: return townRole(e, id);
+    case TownScreen:
+        // The purse beside the number belongs to the background.
+        if (id == TTownScreenWindow::TOWN_BOTTOM_ID && overIncome(msg.mouseX, msg.mouseY))
+            return TargetIncome;
+        return townRole(e, id);
     case BattleScreen:
         if (id == TCombatWindow::COMBAT_SURRENDER_ID)
             return TargetSurrender;
@@ -987,6 +997,8 @@ bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, cons
         gpAdvManager->ForceNewHover();
         gpAdvManager->Reseed(0, 0);
     }
+    if (e.screen == TownScreen && gpTownManager && gpTownManager->currTown)
+        gpTownManager->RedrawTownScreen();
     return true;
 }
 }
@@ -1012,6 +1024,18 @@ static bool describeItem(Screen screen, int id, hero* selected, bool popup, char
 void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size)
 {
     describeItem(screen, id, selected, false, text, size);
+}
+
+std::string growthHint(const town& where, int slot, const std::string& text)
+{
+    char shown[768];
+    // A longer text would lose its end.
+    if (text.size() >= sizeof(shown))
+        return text;
+    strcpy(shown, text.c_str());
+    ScreenPlace at(TownScreen, TargetGrowth, slot);
+    at.where = &where;
+    return describing(at, true, shown, sizeof(shown)) ? std::string(shown) : text;
 }
 
 bool itemPopup(Screen screen, int id, hero* selected)

@@ -1616,9 +1616,6 @@
     <ClInclude Include="..\..\include\Game\era_ten_skills.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_town.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_town_marks.h">
       <Filter>Header Files</Filter>
     </ClInclude>

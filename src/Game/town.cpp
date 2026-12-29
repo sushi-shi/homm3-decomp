@@ -8,7 +8,6 @@
 #include "era_career.h"
 #include "era_options.h"
 #include "era_charter.h"
-#include "era_town.h"
 #include "era_spies.h"
 #include "era_skills.h"
 #include "era_commanders.h"
@@ -1303,8 +1302,6 @@ i16 town::baseGrowth(i16 dwelling) const
     growth += generator_bonus[dwelling];
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
-    if (dwelling >= kNumCreatureTypesPerTown)
-        growth += Era::investment(*this, dwelling - kNumCreatureTypesPerTown);
     return growth;
 }
 
