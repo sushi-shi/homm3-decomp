@@ -505,8 +505,9 @@ query("Hero", "sees", [("object", Ref("Object"))], BOOL, "Whether something lies
 query("Hero", "identifies", [("object", Ref("Object"))], BOOL, "Whether the hero's Visions tell all about it.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
         "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
-command("Hero", "equip", [("artifact", INT)],
-        "Give an artifact, worn if its place is free. Refused if the pack is full.")
+command("Hero", "equip", [("artifact", INT), ("assemble", BOOL)],
+        "Give an artifact, worn if its place is free. Refused if the pack is full. With `assemble` it can complete a "
+        "combination, as one that a hero picks up.")
 command("Hero", "giveScroll", [("spell", INT)],
         "Give a scroll with a spell, worn if a place is free. Refused if the pack is full.")
 get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their places on the body.")
@@ -774,6 +775,8 @@ get("Artifact", "name", TEXT, "Its name.")
 get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
 get("Artifact", "banned", BOOL, "The map forbids it.")
 get("Artifact", "price", INT, "What it is worth in gold.")
+get("Artifact", "places", INT, "How many places on the body are made for it.")
+query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
 

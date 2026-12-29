@@ -568,7 +568,7 @@ int heroEquip(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
         return fault(c, "unknown artifact");
-    return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
+    return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), c.args[1] != 0, false) ? Done : refuse(c, "the pack is full");
 }
 
 int heroSees(hero& self, Call& c)

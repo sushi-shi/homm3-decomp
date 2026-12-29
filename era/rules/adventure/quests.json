@@ -115,16 +115,14 @@
   "artificer": {
     "media": "wog",
     "events": {
-      "Landmark": "forge_orders.name",
-      "AdventureQuery": "forge_orders.query",
-      "Visit": "forge_orders.visit"
+      "Looking": "forge_orders.look",
+      "Weighing": "forge_orders.weigh",
+      "Visiting": "forge_orders.visit"
     },
     "attributes": ["reward", "cost", "duration"],
-    "staged": true,
     "description": "Upgrade, exchange or combine artifacts, commission a new one or sell backpack items for gold or Mithril. The Artificer takes two jobs a day. The second costs double.",
     "messages": {
       "name": "Artificer",
-      "hint": "A workshop for trading and creating artifacts.",
       "time": "Two jobs a day. The second costs double. Each takes up to {movement:int} movement.",
       "exchange": "{artifact} to {result}",
       "order": "{{Artificer}}\n\n{job}",
@@ -133,8 +131,6 @@
       "spend": "Spend {movement:int} movement.",
       "noArtifacts": "You have no suitable artifacts for that service.",
       "backpack": "{artifact}   #{slot:int}",
-      "firstPage": "First page",
-      "nextPage": "Next page",
       "chooseSale": "Choose a backpack artifact to sell.",
       "chooseJob": "Choose the work to commission.",
       "commission": "The Artificer takes two commissions each day. The second costs double.",
@@ -146,17 +142,13 @@
       "sellItem": "Sell {artifact} for...",
       "goldPrice": "{gold:int} gold",
       "mithrilPrice": "{mithril:int} Mithril",
-      "sold": "The Artificer buys your {artifact}."
+      "sold": "The Artificer buys your {artifact}.",
+      "price": "-{amount:int} {resource}",
+      "continue": "Continue?",
+      "packFull": "Your pack is full.",
+      "unavailable": "The order is unavailable. Check your resources and previous orders."
     },
-    "bindings": [{
-      "name": "invoice", "rule": "services.workshop",
-      "owner": "site",
-      "state": {"record": {"day": {"int": [0, 2147483647]}, "jobs": {"int": [0, 2]}}},
-      "at": [{
-        "on": "visit", "object": "pyramid", "subtype": 52, "title": "Artificer",
-        "label": "Commission an artifact", "allow": {"resource": ["gold", "mithril"], "save": true}
-      }]
-    },
+    "bindings": [
       {"name":"resale","term":{"op":"scale","n":2500},"at":[{"on":"attribute","stat":"reward"}]},
       {"name":"gold_per_bar","term":{"op":"add","n":1000},"at":[{"on":"attribute","stat":"cost"}]},
       {"name":"work_time","term":{"op":"add","n":100},"at":[{"on":"attribute","stat":"duration"}]}

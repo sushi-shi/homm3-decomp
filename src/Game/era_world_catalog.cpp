@@ -244,6 +244,13 @@ int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
+int artifactPlaces(TArtifactTraits& self, Call& c) { return number(c, int(self.getAllowableSlots().count())); }
+int artifactGoesOn(TArtifactTraits& self, Call& c)
+{
+    if (c.args[0] < 1 || c.args[0] > kNumArtifactSlots)
+        return fault(c, "the body has 19 places");
+    return number(c, self.getAllowableSlots()[c.args[0] - 1]);
+}
 
 // The table keeps the class as one of five bits.
 int artifactQuality(TArtifactTraits& self, Call& c)
