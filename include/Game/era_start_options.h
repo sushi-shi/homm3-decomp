@@ -5,7 +5,6 @@ namespace Era {
 // The questions of the scripts at the start of a map. The answers last for the
 // map, and the next window begins with them.
 bool enterRates(const char* prompt, const char* title, int* values, int count, int maximum);
-void chooseTrainingRates();
 void chooseRuleSettings();
 void loadRuleSettings();
 }

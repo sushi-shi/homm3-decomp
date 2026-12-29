@@ -698,6 +698,7 @@ void startTurn(int player)
     bountyTurn(player, true);
     if (!begin.finish())
         return;
+    doorsFor(player);
     TurnOrder ready(TurnPhaseReady, player, first, &rules);
     if (!ready.before(2900))
         return;

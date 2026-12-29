@@ -5,6 +5,7 @@
 
 class hero;
 class mine;
+class armyGroup;
 class town;
 class NewmapCell;
 struct message;
@@ -14,8 +15,6 @@ namespace Era {
 // The general hook points of the rules, see era/DESIGN.md. Each one tells
 // the rules what happens and to whom. None of them knows a mechanic.
 
-// The map is read, see MapRead in era/schema.py.
-void mapRead();
 // Before a step to the next square is taken. False if the hero was lost
 // or taken elsewhere, so that the step does not happen.
 bool stepping(const hero& who, const type_point& ahead);
@@ -55,6 +54,10 @@ bool visiting(const hero& who, const type_point& at, bool human);
 void visited(const hero& who, const type_point& at, bool human);
 // What a visit is worth to a computer's hero, from the game's own estimate.
 int weighed(const hero& who, const type_point& at, int value);
+// A hero won a battle, fought or only worked out by the game. `before` is
+// the army that went into it and `mana` what an attacker had against troops
+// without a hero, otherwise -1. `human` says that a person took part.
+void heroWon(const hero& who, bool attacker, const armyGroup& before, int mana, bool human);
 // The size of a band after a week. `grown` may pass the 4,000 at which the
 // game stops, and `size` is what it makes of that.
 int bandGrowth(const type_point& at, int grown, int size);

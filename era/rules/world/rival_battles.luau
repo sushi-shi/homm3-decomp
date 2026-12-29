@@ -2,7 +2,9 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local aid = require("./computer_aid")
+local W = require("../api/world")
+local Aid = require("./aid_plan")
+local game = W.game
 
 local unit = C.creature
 local maxStock = 2147483647
@@ -11,81 +13,93 @@ local function valuePits(e: E.Creature, r: E.CreatureResult)
     if e.id == unit.pitFiend then r.value = math.min(1000000, r.value * 6 // 5) end
 end
 
-local function demon(id: number): boolean
-    return id == unit.demon or id == unit.hornedDemon
+local demonLine = {[unit.demon] = true, [unit.hornedDemon] = true}
+
+-- What a Pit Lord may turn into Demons: neither the best troops, nor those
+-- of the hero's specialty.
+local function victim(creature: W.Creature, special: number): boolean
+    local limit = if creature.faction == 3 then 2 else 5
+    local upgrade = game:creature(special)
+    local better = if upgrade then upgrade.upgrade else nil
+    return creature.living and creature.tier >= 1 and creature.tier <= limit and creature.id ~= special
+        and creature ~= better and not demonLine[creature.id] and creature.id ~= unit.pitLord
 end
 
-local function eligible(stack: E.AITroop, e: E.AISacrifice): boolean
-    local id = stack.unit
-    local limit = if stack.faction == 3 then 2 else 5
-    return id >= 0 and stack.count > 0 and stack.hp > 0 and stack.alive
-        and stack.tier >= 0 and stack.tier < limit and id ~= e.specialty and id ~= e.specialtyUpgrade
-        and not demon(id) and id ~= unit.pitLord
-end
-
--- Pick one stack. If the army is full, the sacrifice must vacate its
--- slot. Otherwise spend only enough hit points for whole demons.
-local function demons(e: E.AISacrifice, r: E.AISacrificeResult)
-    local demonHP = e.health[unit.demon]
-    if demonHP <= 0 then return end
-    local room = false
-    local budget = 0
-    for i = 0, #e.army - 1 do
-        local stack = e.army[i]
-        if stack.unit == unit.pitLord and stack.count > 0 then
-            local hp = G.measure("power", 0, {level = stack.tier + 1})
-            budget = math.min(maxStock * maxStock, budget + stack.count * hp)
-        end
-        if stack.unit < 0 or demon(stack.unit) then room = true end
-    end
-    if budget < demonHP then return end
-    local cost = 0
-    for i = 0, #e.army - 1 do
-        local stack = e.army[i]
-        if not eligible(stack, e) then continue end
-        local count = math.min(stack.count, budget // stack.hp)
-        local gain = math.min(maxStock, count * stack.hp // demonHP)
-        if gain == 0 or (not room and count < stack.count) then continue end
-        local payment = if room then math.ceil(gain * demonHP / stack.hp) else stack.count
-        local spent = payment * stack.hp
-        if gain > r.gain or (gain == r.gain and spent < cost) then
-            cost = spent
-            r.slot = i
-            r.count = payment
-            r.product = unit.demon
-            r.gain = gain
+-- Pick one stack. If the army is full, the sacrifice must vacate its place.
+-- Otherwise spend only enough health for whole demons.
+local function sacrifice(hero: W.Hero, army: W.Army)
+    local product = game:creature(unit.demon)
+    if not product then return end
+    local kind = hero.specialty
+    local special = if kind == C.specialty.creature or kind == C.specialty.universal then hero.specialtySubject else -1
+    local troops, room, budget = army.troops, #army.troops < 7, 0
+    local demons: W.Troop? = nil
+    for _, troop in ipairs(troops) do
+        local creature = game:creature(troop.creature)
+        if creature and creature.id == unit.pitLord then
+            budget += troop.count * G.measure("power", 0, {level = creature.tier})
+        elseif demonLine[troop.creature] then
+            room = true
+            demons = demons or troop
         end
     end
+    if budget < product.health then return end
+    local best: W.Troop? = nil
+    local cost, payment, gain = 0, 0, 0
+    for _, troop in ipairs(troops) do
+        local creature = game:creature(troop.creature)
+        if not creature or not victim(creature, special) then continue end
+        local count = math.min(troop.count, budget // creature.health)
+        local made = math.min(maxStock, count * creature.health // product.health)
+        if made == 0 or (not room and count < troop.count) then continue end
+        local pay = if room then math.ceil(made * product.health / creature.health) else troop.count
+        local spent = pay * creature.health
+        if made > gain or (made == gain and spent < cost) then
+            best, cost, payment, gain = troop, spent, pay, made
+        end
+    end
+    if not best then return end
+    local place = best.slot
+    best.count -= payment
+    if demons then demons.count += gain
+    elseif not army:add(unit.demon, gain) then army:set(place, unit.demon, gain) end
 end
 
--- Recovery runs once on the winner before sacrifices. Field recovery
--- can refill an empty slot. Difficulty aid requires survivors and can
--- improve the allowance, never add a second share of the same losses.
-local function recover(e: E.ArmyRecovery, r: E.ArmyRecoveryResult)
-    if e.phase ~= "recover" then return end
+-- The winner gets losses back once, before a sacrifice. Field recovery can
+-- fill an empty place again. The aid needs survivors, and only the better
+-- of the two counts.
+local function recover(e: E.HeroWon, hero: W.Hero, army: W.Army)
     local field = G.enabled("rival_recovery")
-    local rank = if e.attacker and G.enabled("rival_difficulty") then aid.recoveryLevel(e.options.ai) else 0
-    if e.attacker and e.beforeMana >= 0 and G.enabled("rival_handicaps") then r.returnMana = true end
-
-    for i = 0, #e.original - 1 do
-        local old, now = e.original[i], e.survivors[i]
-        if old.unit < 0 or old.tier < 0 or (now.unit >= 0 and now.unit ~= old.unit)
-            or old.count <= now.count then continue end
-        local lost = old.count - now.count
-        if field then
-            r.restore[i] = G.measure("health", lost, {of = "rival_recovery", level = old.tier + 1, high = lost})
+    local plan = Aid.current()
+    local rank = if e.attacker and plan and plan.recovery then plan.level else 0
+    if e.attacker and e.mana >= 0 and G.enabled("rival_handicaps") then hero.mana = e.mana end
+    local now: {[number]: W.Troop} = {}
+    for _, troop in ipairs(army.troops) do now[troop.slot] = troop end
+    for slot = 1, 7 do
+        local old, troop = game:creature(e.creatures[slot - 1]), now[slot]
+        if not old or troop and troop.creature ~= old.id then continue end
+        local left = if troop then troop.count else 0
+        local lost, back = e.counts[slot - 1] - left, 0
+        if lost <= 0 then continue end
+        if field then back = G.measure("health", lost, {of = "rival_recovery", level = old.tier, high = lost}) end
+        if rank > 0 and left > 0 then
+            back = math.max(back, G.measure("health", lost, {of = "rival_difficulty", rank = rank, level = old.tier, high = lost}))
         end
-        if rank > 0 and now.count > 0 then
-            local returned = G.measure("health", lost, {
-                of = "rival_difficulty", rank = rank, level = old.tier + 1, high = lost,
-            })
-            r.restore[i] = math.max(r.restore[i], returned)
-        end
+        if back > 0 then army:set(slot, old.id, left + back) end
     end
+end
+
+local function aftermath(e: E.HeroWon, _: E.HeroWonResult)
+    local hero = e.hero
+    local army = if hero then hero.army else nil
+    local owner = if hero then hero.owner else nil
+    if not hero or not army or not owner or owner.human or e.human then return end
+    recover(e, hero, army)
+    if G.enabled("rival_recovery") then sacrifice(hero, army) end
 end
 
 local function passage(e: E.AdventureEnd, r: E.AdventureEndResult)
     if e.arrived and not e.visit.human and e.visit.object == 45 then r.task = "passage" end
 end
 
-return table.freeze({valuePits = valuePits, demons = demons, recover = recover, passage = passage})
+return table.freeze({valuePits = valuePits, aftermath = aftermath, passage = passage})

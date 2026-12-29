@@ -3608,7 +3608,6 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // difficulty, line 4099). The players and their holdings are known,
     // but NewMap has not returned and the adventure map is not drawn yet.
     Era::setupReady();
-    Era::startOptions();
     Era::configureHenchmen();
     Era::chooseRuleSettings();
 

@@ -28,15 +28,15 @@ void stowWornArtifacts(hero* who,int id,int keep=0);
 void preferArtifact(hero* who,int id,int previous);
 void stowArtifact(hero* who,int id);
 void aiBattleOver(const hero* attacker,bool lost);
-// Both kinds of computer battle settle losses on the surviving side.
-class ComputerBattle {
+// What both sides had before a battle, for the rules that see the winner.
+class ArmyRecord {
     armyGroup army[2];
     int id[2], owner[2], mana;
-    bool noted;
+    bool noted, human;
 public:
-    ComputerBattle() : mana(-1), noted(false) {}
-    void begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense);
-    void recover(hero* winner,int side) const;
+    ArmyRecord() : mana(-1), noted(false), human(false) {}
+    void begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense,bool people);
+    void won(hero* winner,int side) const;
 };
 }
 #endif

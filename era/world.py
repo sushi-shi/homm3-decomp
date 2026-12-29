@@ -284,6 +284,7 @@ switch("leaveTroops", "A hero may leave troops on the map.")
 switch("leaveArtifacts", "A hero may leave artifacts on the map.")
 switch("rejoin", "Troops left on the map can come back to their side.")
 switch("centaurs", "Grand Elves and Centaur Captains unite into Sylvan Centaurs.")
+switch("rivalDoors", "The heroes of the computer cast Dimension Door.", True)
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
 switch("keepIdleWalk", "A wide creature told to walk to where it stands keeps its turn.")
@@ -859,6 +860,8 @@ command("UI", "flag", [("text", TEXT), ("nobody", TEXT), ("colors", List(INT))],
         "after Cancel.", result=INT)
 command("UI", "pick", [("title", TEXT), ("rows", List(TEXT))],
         "Offer a list. The row from 1, nothing after Cancel.", result=INT)
+command("UI", "radio", [("title", TEXT), ("rows", List(TEXT)), ("start", INT)],
+        "Offer up to twelve rows of which one is marked, `start` at first. The row from 1.", result=INT)
 command("UI", "check", [("title", TEXT), ("rows", List(TEXT)), ("marked", List(INT))],
         "Offer up to twelve rows with check marks, `marked` at first. The marked rows, from 1.",
         result=List(INT))
@@ -867,6 +870,9 @@ command("UI", "amount", [("text", TEXT), ("prompt", TEXT), ("low", INT), ("high"
 command("UI", "input", [("text", TEXT), ("prompt", TEXT), ("limit", INT)],
         "Ask for a line of up to `limit` characters, at most 63, with `prompt` above it. Nothing after Cancel.",
         result=TEXT)
+command("UI", "numbers", [("text", TEXT), ("prompt", TEXT), ("values", List(INT)), ("high", INT)],
+        "Ask for one to four numbers from 0 to `high` in a line that starts with `values`. Nothing after Cancel or "
+        "for any other answer.", result=List(INT))
 command("UI", "popup", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Show a text beside the mouse for as long as the right button is down.")
 command("UI", "shop", [("hero", Ref("Hero")), ("offers", List(INT))],

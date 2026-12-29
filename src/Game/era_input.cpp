@@ -210,7 +210,6 @@ void ready(bool loading)
     festivalDay(loading,true);
     s_endTurn = NoEndTurn;
     if (loading) {
-        loadOptions();
         restoreTeams();
     }
     startTrainer(false,false);
@@ -636,7 +635,6 @@ bool commander(hero* selected, bool right)
 bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
 {
     switch (r.panel) {
-    case OpenDifficulty: return difficultyMenu();
     case OpenCommander: return commander(input.selected, e.device == InputRight);
     case OpenAchievements:
         if (!input.selected)
@@ -743,7 +741,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestPreference: return true;
     case RequestPanel:
         switch (r.panel) {
-        case OpenDifficulty: return e.screen == AdventureScreen;
         case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
         default: return false;

@@ -5346,7 +5346,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     hero* summoner = NULL;
     bool neutral = false;
     bool abandoned = false;
-    Era::ComputerBattle notes;
+    Era::ArmyRecord notes;
     Era::SkeletonLimit skeletons;
     i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
     bool rightHuman;
@@ -5379,8 +5379,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     i32 spoils = 0;
     const i32 bSaveShowIt = bShowIt;
     const bool people = rightHuman || leftHuman || replay;
-    if (!people)
-        notes.begin(leftHero, leftArmyGroup, rightHero, rightArmyGroup);
+    notes.begin(leftHero, leftArmyGroup, rightHero, rightArmyGroup, people);
     if (preparation.shortcut() != COMBAT_WINNER_NONE) {
         gpCombatManager->winner = preparation.shortcut();
         gpCombatManager->SkeletonsCreated = 0;
@@ -5446,7 +5445,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         }
         Era::trainHenchmen(leftHero, rightHero);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
-        notes.recover(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
+        notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
         Era::aiBattleOver(leftHero, !leftWon);
         skeletons.apply(leftHero);
         // A simulated loss dismisses the hero even without bFinishHeroes.
@@ -5741,7 +5740,7 @@ combatFinished:
     Era::trainHenchmen(leftHero, rightHero);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
     if (!summoner && (leftWon || rightWon))
-        notes.recover(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
+        notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
     Era::aiBattleOver(leftHero, !leftWon);
     skeletons.apply(summoner ? NULL : leftHero);
     Era::challengePrize(leftHero, !summoner && leftHuman && leftWon && iRightPlayer < 0 && !rightHero, false);

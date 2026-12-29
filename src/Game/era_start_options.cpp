@@ -15,8 +15,9 @@
 #include "era_profile.h"
 #include "era_ranks.h"
 #include "era_start_options.h"
+#include "era_factions.h"
+#include "era_henchmen.h"
 #include "kbwin.h"
-#include "ai_profile.h"
 #include "era_window.h"
 #include "bridge.h"
 #include "state.h"
@@ -60,41 +61,6 @@ bool enterRates(const char* prompt, const char* title, int* values, int count, i
     for (i = 0; i < count; ++i)
         values[i] = entered[i];
     return true;
-}
-
-void chooseTrainingRates()
-{
-    if (!handles(onTrainingMenu) || gbRemoteOn)
-        return;
-    bool custom = false;
-    TrainingPolicy policy;
-    trainingRates(policy, &custom);
-    if (!custom)
-        return;
-    TrainingMenu e = { { policy.army, policy.garrison, policy.base, policy.human } };
-    int i;
-    if (read(TrainingChoices, 5))
-        for (i = 0; i < 4; ++i)
-            e.values[i] = read(TrainingChoices, i);
-    TrainingMenuResult r;
-    memset(&r, 0, sizeof(r));
-    if (!emit(e, r))
-        return;
-    r.box.start = read(TrainingChoices, 4);
-    const int choice = showBox(r.box) - 1;
-    if (unsigned(choice) > Rivals::CustomRates)
-        return;
-    if (choice == Rivals::CustomRates) {
-        if (!enterRates(r.prompts[0], r.title, e.values, 4, 10000)) {
-            beginBox(r.box, BoxMessage, r.wrong);
-            showBox(r.box);
-            return;
-        }
-        for (i = 0; i < 4; ++i)
-            store(TrainingChoices, i, e.values[i]);
-        store(TrainingChoices, 5, 1);
-    }
-    store(TrainingChoices, 4, choice);
 }
 
 // Bind preferences to the same selection and event ordering as the save.

@@ -15,6 +15,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_difficulty.h"
+#include "era_hooks.h"
 #include "era_human_ai.h"
 #include "era_classes.h"
 #include "era_inventory.h"
@@ -924,137 +925,13 @@ void aiVisit(hero* h,town* t)
 
 // ------------------------------------------------------------------ battles
 
-static void describe(AITroop& t,const armyGroup& group,int i)
-{
-    t.unit=t.upgrade=-1;
-    int id=group.armies[i];
-    if (!unitAvailable(id) || group.numTroops[i]<=0) return;
-    const TCreatureTypeTraits& info=akCreatureTypeTraits[id];
-    t.unit=id;
-    t.count=group.numTroops[i];
-    t.hp=info.hitPoints;
-    t.tier=info.level;
-    t.faction=info.townType;
-    t.alive=(info.attributes&creatureAlive)!=0;
-    t.upgrade=upgrade(id);
-}
-
-static int slotOf(const armyGroup& army,int unit,int other)
-{
-    for (int i=0;i<7;++i)
-        if (army.armies[i]==unit || (other>=0 && army.armies[i]==other)) return i;
-    return -1;
-}
-
 // Commit both halves of a troop conversion together. A partial payment
 // cannot evict an unrelated stack to make room.
-static void exchangeStack(hero* h,const AISacrifice& e,const AISacrificeResult& r)
-{
-    armyGroup& army=h->heroArmy;
-    const int source=r.slot;
-    if (unsigned(source)>=7 || r.gain<=0 || r.count<=0 ||
-        !ordinaryUnit(r.product) || e.health[r.product]<=0) return;
-    const AITroop& victim=e.army[source];
-    if (victim.unit!=army.armies[source] || victim.count!=army.numTroops[source] ||
-        victim.count<r.count || __int64(victim.hp)*r.count<__int64(e.health[r.product])*r.gain)
-        return;
-    int slot=slotOf(army,r.product,upgrade(r.product));
-    if (slot==source || (slot>=0 && army.numTroops[slot]>INT_MAX-r.gain)) return;
-    if (slot<0) slot=slotOf(army,eCreatureNone,eCreatureNone);
-    if (r.count==victim.count) {
-        if (!releaseBanners(h,source)) return;
-        removeStack(army,source);
-        if (slot<0) slot=source;
-    } else {
-        if (slot<0) return;
-        army.numTroops[source]-=r.count;
-    }
-    if (army.armies[slot]==eCreatureNone)
-        setStack(army,slot,TCreatureType(r.product),r.gain);
-    else
-        army.numTroops[slot]+=r.gain;
-}
 
-static void recoveryStack(RecoveryStack& dst,const armyGroup& group,int slot)
+// The normal combat aftermath already raises the dead from the losing army.
+void ArmyRecord::begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense,bool people)
 {
-    const int unit=group.armies[slot];
-    dst.unit=dst.tier=-1;
-    // A surviving transformation still occupies its slot when its
-    // extra creature table has no entry in the active profile.
-    if (unsigned(unit)<kNumCreatureAndSiegeWeaponTypes && group.numTroops[slot]>0) {
-        dst.unit=unit;
-        dst.count=group.numTroops[slot];
-        if (unitAvailable(unit))
-            dst.tier=akCreatureTypeTraits[unit].level;
-    }
-}
-
-static bool validRecovery(const ArmyRecovery& e,const ArmyRecoveryResult& r,const armyGroup& army)
-{
-    const bool early=e.phase==RecoveryPhaseRecover;
-    if (r.returnMana && (!early || !e.attacker || e.beforeMana<0))
-        return false;
-    for (int i=0;i<7;++i) {
-        if (!r.restore[i])
-            continue;
-        const RecoveryStack& old=e.original[i];
-        const RecoveryStack& now=e.survivors[i];
-        if (!unitAvailable(old.unit) || r.restore[i]>old.count-now.count)
-            return false;
-        // Behavior.erm 110-118 permits empty slots and the temporary
-        // Werewolf form. A summon or other replacement keeps its slot.
-        if (now.unit!=old.unit && (!early || (now.unit>=0 && now.unit!=eCreatureWerewolf)))
-            return false;
-        if (now.unit>=0) {
-            if (army.armies[i]!=now.unit || army.numTroops[i]!=now.count)
-                return false;
-        } else if (army.armies[i]!=eCreatureNone && army.numTroops[i]>0) {
-            return false;
-        }
-    }
-    return true;
-}
-
-static void recoverArmy(hero* who,const armyGroup& before,bool attacker,int mana,RecoveryPhaseNames phase)
-{
-    Listener listener;
-    if (!firstListener(onArmyRecovery,listener))
-        return;
-    do {
-        ArmyRecovery e={0};
-        e.phase=phase;
-        e.player=who->playerOwner;
-        e.hero=who->id;
-        e.attacker=attacker;
-        e.beforeMana=max(-1,mana);
-        challenge(e.options);
-        armyGroup& army=who->heroArmy;
-        int i;
-        for (i=0;i<7;++i) {
-            recoveryStack(e.original[i],before,i);
-            recoveryStack(e.survivors[i],army,i);
-        }
-        ArmyRecoveryResult r={{0}};
-        if (!emitOne(listener,e,r))
-            continue;
-        if (!activeListener(listener) || who->id!=e.hero || who->playerOwner!=e.player)
-            return;
-        if (!validRecovery(e,r,army)) {
-            rejectRequest(listener,"army recovery exceeds the losses in this battle");
-            continue;
-        }
-        if (r.returnMana)
-            who->mana=short(mana);
-        for (i=0;i<7;++i)
-            if (r.restore[i])
-                setStack(army,i,e.original[i].unit,e.survivors[i].count+r.restore[i]);
-    } while (nextListener(listener));
-}
-
-// The normal combat aftermath already raises the dead from the losing
-// army. Settle the winner's own losses once, then consider sacrifices.
-void ComputerBattle::begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense)
-{
+    human=people;
     noted=left && attack && defense;
     if (!noted) return;
     army[0]=*attack;
@@ -1066,22 +943,12 @@ void ComputerBattle::begin(const hero* left,const armyGroup* attack,const hero* 
     mana=right ? -1 : left->mana;
 }
 
-void ComputerBattle::recover(hero* h,int side) const
+void ArmyRecord::won(hero* h,int side) const
 {
     if (!noted || !h || unsigned(side)>=2 || h->id!=id[side] || h->playerOwner!=owner[side] ||
-        unsigned(owner[side])>=kNumPlayers || gpGame->playerDead[owner[side]] || gpGame->IsHuman(owner[side]))
+        unsigned(owner[side])>=kNumPlayers || gpGame->playerDead[owner[side]])
         return;
-    recoverArmy(h,army[side],side==0,side ? -1 : mana,RecoveryPhaseRecover);
-    if (handles(onAISacrifice)) {
-        const THeroSpecificAbility& a=akHeroSpecificAbilities[h->id];
-        AISacrifice e={a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal ? a.m_subject : -1};
-        e.specialtyUpgrade=upgrade(e.specialty);
-        for (int i=0;i<7;++i) describe(e.army[i],h->heroArmy,i);
-        for (int unit=0;unit<kNumCreatureAndSiegeWeaponTypes;++unit)
-            if (ordinaryUnit(unit)) e.health[unit]=max(0,int(akCreatureTypeTraits[unit].hitPoints));
-        AISacrificeResult r={0,-1,0,-1};
-        if (emit(e,r)) exchangeStack(h,e,r);
-    }
+    heroWon(*h,side==0,army[side],side ? -1 : mana,human);
     syncRanks(h->heroArmy);
 }
 

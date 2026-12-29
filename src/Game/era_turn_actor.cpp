@@ -253,9 +253,9 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
     const bool starting = e.phase == TurnPhaseStarting;
     const bool eligible = starting ?
         e.first && e.day == 1 && plan.scope == TurnScopeComputers && plan.count == 1 &&
-        !plan.passes[0].towns && !plan.claim && !plan.publish && !plan.doors :
+        !plan.passes[0].towns :
         e.phase == TurnPhaseDay ?
-        plan.scope == TurnScopeAll && plan.count && !plan.claim && !plan.publish && !plan.doors :
+        plan.scope == TurnScopeAll && plan.count :
         e.phase == TurnPhaseBegin && (plan.scope != TurnScopeAll || e.first);
     if (!found || e.afterActors || !eligible || e.step || !current()) {
         rejectRequest(m_listener, "an actor walk requires its own opening listener and handler");
@@ -268,8 +268,6 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
             return;
         }
     }
-    if (!beginActorOrder(m_listener, e, plan))
-        return;
     for (int pass = 0; pass < plan.count; ++pass) {
         const TurnPass& row = plan.passes[pass];
         bool resources = false;
@@ -343,7 +341,6 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
             refreshMapResources();
     }
     if (!starting && current() && gpGame->get_current_turn() == e.day) {
-        finishActorOrder(plan);
         visit(-1, NULL, WalkActors);
     }
 }

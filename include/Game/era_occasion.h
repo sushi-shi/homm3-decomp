@@ -15,7 +15,7 @@ class Occasion {
     Occasion(const Occasion&);
     Occasion& operator=(const Occasion&);
 public:
-    // MapPrepared, DayStarted, TurnStarted or TurnEnded.
+    // MapRead, MapPrepared, DayStarted, TurnStarted or TurnEnded.
     explicit Occasion(Event hook, int player = -1, bool first = false);
     // The priority of the next rule. False after the last one.
     bool next(int& priority) const;

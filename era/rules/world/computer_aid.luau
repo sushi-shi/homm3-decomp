@@ -1,16 +1,15 @@
 --!strict
 local E = require("../api/events")
-local Turn = require("../api/turn")
-local State = require("../api/state")
-local lastPayment = State.record().counter()
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local roster = require("./rival_roster")
+local W = require("../api/world")
+local State = require("../api/state")
+local Aid = require("./aid_plan")
+local game, ui = W.game, W.ui
 
 local maxStock = 2147483647
-local recovery, opening, lessons, restrictDoor = 8, 16, 32, 64
-local spell = C.spell
+local spell, resource = C.spell, C.resource
 
 -- Starting troops and dwelling stock are separate from daily growth.
 local allowances = {
@@ -22,167 +21,107 @@ local allowances = {
     {name = "Insane", gold = 7000, supplies = 6, opening = 90, dwelling = {120, 100, 50}, attack = 18},
 }
 
--- The map saves the level in the low three bits, followed by switches
--- and two ten-bit dates. A negative plan defers to the launcher.
-local function level(plan: number): number
-    local n = bit32.extract(plan, 0, 3)
-    return if plan < 0 or n > 5 then 0 else n
-end
-
-local function payday(plan: number): number
-    return if plan < 0 then 1 else bit32.extract(plan, 8, 10)
-end
-
-local function rise(plan: number): number
-    return if plan < 0 then 0 else bit32.extract(plan, 18, 10)
-end
-
-local function paid(c: E.Challenge): boolean
-    return level(c.ai) > 0 and c.day >= payday(c.ai)
-end
-
-local function recoveryLevel(plan: number): number
-    return if bit32.btest(plan, recovery) then level(plan) else 0
-end
-
--- Re-read the hero after experience, since Knowledge or Intelligence
--- may have increased the number of spell points that fit.
-local function magic(e: E.TurnActor, r: E.TurnActorResult)
-    local h = e.hero
-    local room = math.clamp(math.min(32767, h.maxMana) - h.mana, 0, 32767)
-    r.action = "magic"
-    r.mana = G.measure("power", 0, {rank = level(e.options.ai), level = h.level, high = room})
-    if bit32.btest(e.options.ai, lessons) then
-        r.book = true
-        r.count = 4
-        r.spells[0] = spell.slow
-        r.spells[1] = spell.cure
-        r.spells[2] = spell.curse
-        r.spells[3] = spell.haste
+-- More troops for the hero's stacks, on the first day only for the lowest.
+local function reinforce(hero: W.Hero, plan: Aid.Plan, daily: boolean)
+    local army = hero.army
+    for _, troop in ipairs(if army then army.troops else {}) do
+        local unit = game:creature(troop.creature)
+        if not unit or unit.tier > 7 then continue end
+        local count, extra = troop.count, 0
+        if game.day == 1 and plan.opening and unit.tier <= 2 and count < 100 then
+            extra = allowances[plan.level + 1].opening
+        end
+        if daily and (plan.level == 5 or game.day % 2 == 0) then
+            extra += G.measure("growth", 0, {rank = plan.level, level = unit.tier, high = math.max(0, maxStock - count - extra)})
+        end
+        if extra > 0 then troop.count = math.min(maxStock, count + extra) end
     end
 end
 
-local function grow(e: E.TurnActor, r: E.TurnActorResult)
-    local c = e.options
-    local row = allowances[level(c.ai) + 1]
-    r.action = "grow"
-    for i, count in ipairs(row.dwelling) do
-        if e.town.dwelling[i - 1] then
-            local room = math.max(0, 32767 - e.town.population[i - 1])
-            r.troops[i - 1] = math.min(room, count + (if c.doubled then 50 else 0))
+-- The experience comes first, for Knowledge and Intelligence may then hold
+-- more spell points.
+local function teach(hero: W.Hero, plan: Aid.Plan)
+    local limit = if game.rules.levelCap > 0 then math.min(game.rules.levelCap, 74) else 74
+    if hero.level < limit then
+        hero:addExperience(G.measure("reward", 0, {rank = plan.level, level = hero.level, high = hero.experienceRoom}), false)
+    end
+    local room = math.clamp(hero.maxMana - hero.mana, 0, 32767)
+    hero.mana += G.measure("power", 0, {rank = plan.level, level = hero.level, high = room})
+    if not plan.lessons then return end
+    if not hero.book then hero:equip(C.item.spellBook) end
+    for _, id in ipairs({spell.slow, spell.cure, spell.curse, spell.haste}) do hero:teach(id) end
+end
+
+local basic, upgraded = C.building.dwelling1, C.building.upgradedDwelling1
+local function stock(town: W.Town, plan: Aid.Plan)
+    for i, count in ipairs(allowances[plan.level + 1].dwelling) do
+        local slot = if town:has(upgraded + i - 1) then i + 6 elseif town:has(basic + i - 1) then i - 1 else -1
+        if slot >= 0 then town:setRecruits(slot, math.min(32767, town:recruits(slot) + count)) end
+    end
+end
+
+-- Dimension Door gives way to Fly.
+local function ground(hero: W.Hero)
+    if hero:knows(spell.dimensionDoor) then
+        hero:forget(spell.dimensionDoor)
+        hero:teach(spell.fly)
+    end
+end
+
+local function computers(player: W.Player?): boolean
+    return player ~= nil and player.alive and not player.human
+end
+
+-- Once a day, for all computer players together.
+local function deliver(plan: Aid.Plan)
+    if plan.level > 0 and plan.level < 5 and plan.rise == game.day and plan.rise >= plan.first then plan.level += 1 end
+    Aid.choose(plan)
+    local daily, opening = plan.level > 0 and game.day >= plan.first, game.day == 1 and plan.level > 0 and plan.opening
+    if daily or opening then
+        for _, hero in ipairs(game.heroes) do
+            if not computers(hero.owner) then continue end
+            reinforce(hero, plan, daily)
+            if daily then teach(hero, plan) end
         end
     end
-end
-
-local function ground(e: E.TurnActor, r: E.TurnActorResult)
-    if not e.hero.spells[spell.dimensionDoor] then return end
-    r.action = "exchange"
-    r.forget = spell.dimensionDoor
-    r.count = 1
-    r.spells[0] = spell.fly
-end
-
-local function supply(e: E.TurnActor, r: E.TurnActorResult)
-    if e.cursor ~= 0 then
-        magic(e, r)
-        return
+    for _, town in ipairs(if opening then game.towns else {}) do
+        if computers(town.owner) then stock(town, plan) end
     end
-    local c = e.options
-    local rank = level(c.ai)
-    local row = allowances[rank + 1]
-    r.action = "supply"
-    local daily = paid(c)
-    local start = c.day == 1 and bit32.btest(c.ai, opening)
-    for i = 0, #e.army - 1 do
-        local stack = e.army[i]
-        if stack.count <= 0 or stack.level < 0 or stack.level >= 7 then continue end
-        local extra = 0
-        if start and stack.level < 2 and stack.count < 100 then
-            extra = row.opening + (if c.doubled then 75 else 0)
-        end
-        if daily and (rank == 5 or c.day % 2 == 0) then
-            extra += G.measure("growth", 0, {
-                rank = rank, level = stack.level + 1, high = math.max(0, maxStock - stack.count - extra),
-            })
-        end
-        Turn.reinforce(e, r, i, extra)
-    end
-    if daily then
-        local limit = if e.levelLimit > 0 then math.min(e.levelLimit, 74) else 74
-        if e.hero.level < limit then
-            r.experience = G.measure("reward", 0, {
-                rank = rank, level = e.hero.level, high = maxStock - math.max(0, e.hero.experience),
-            })
-        end
-        r.cursor = 1
+    for _, hero in ipairs(if plan.doors then game.heroes else {}) do
+        if computers(hero.owner) then ground(hero) end
     end
 end
 
-local turns = Turn.schedule()
-local supplyHeroes = turns.heroes(supply)
-local townStock = turns.towns(grow)
-local replaceDoor = turns.heroes(ground)
-
-local function schedule(e: E.Turn, r: E.TurnResult)
-    local settings = e.options.ai
-    local doors = bit32.btest(settings, restrictDoor)
-    local actors = r.actors
-    r.walk = "actors"
-    actors.scope = "computers"
-    actors.doors = if doors and not e.players[e.player].human then "closed" else "open"
-    if e.receipts.assisted == e.day then return end
-    actors.claim = true
-
-    local start, increase = payday(settings), rise(settings)
-    local rank = level(settings)
-    if rank > 0 and rank < 5 and increase == e.day and increase >= start then
-        rank += 1
-        actors.publish = true
-        actors.ai = bit32.replace(settings, rank, 0, 3)
+local delivered, told = State.game("rival_aid.delivered"), State.game("rival_aid.told")
+local paid = State.player("rival_aid.paid")
+local function aid(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player, plan, today = e.player, Aid.current(), game.day
+    if not player or not plan then return end
+    game.rules.rivalDoors = not plan.doors
+    if delivered:get() ~= today then
+        delivered:set(today)
+        deliver(plan)
     end
-    local dayOne = e.day == 1 and rank > 0 and bit32.btest(settings, opening)
-    if (rank > 0 and e.day >= start) or dayOne then supplyHeroes(r) end
-    if dayOne then townStock(r) end
-    if doors then replaceDoor(r) end
-end
-
-local function aid(e: E.Turn, r: E.TurnResult)
-    local settings = e.options.ai
-    if e.phase ~= "begin" or e.player < 0 or settings < 0 then return end
-    if e.subject == "summary" and not e.afterActors then
-        schedule(e, r)
-        return
-    end
-    if not paid(e.options) then return end
-    local rank = level(settings)
-    local bonus = allowances[rank + 1]
-    if not roster.computer(e) then
-        if e.subject == "summary" and e.interactive and e.receipts.notice ~= e.day
-            and (e.day == payday(settings) or e.day == rise(settings)) then
-            r.chat = T.rival_difficulty.aidChanged({level = bonus.name})
-            r.dailyNotice = true
+    if Aid.paid() == 0 then return end
+    local bonus = allowances[plan.level + 1]
+    if player.human then
+        if player.present and told:get() ~= today and (today == plan.first or today == plan.rise) then
+            told:set(today)
+            ui:chat(T.rival_difficulty.aidChanged({level = bonus.name}))
         end
         return
     end
-    if e.subject == "summary" then
-        if lastPayment.get(e.memory) ~= e.day and e.receipts.paid ~= e.day then r.walk = "heroesThenSummary" end
-    elseif e.subject == "hero" and lastPayment.get(e.memory) ~= e.day then
-        r.hero.movement = G.measure("duration", 0, {
-            rank = rank, level = e.hero.level, high = maxStock - math.max(0, e.hero.movement),
-        })
-        lastPayment.set(r.memory, e.day)
-    elseif e.subject == "afterHeroes" then
-        for i = 0, C.resource.gold do
-            local amount = if i == C.resource.gold then bonus.gold else bonus.supplies
-            r.payment.change[i] = math.min(amount, maxStock - math.max(0, e.wallet.resources[i]))
-        end
-        lastPayment.set(r.memory, e.day)
+    if not player.alive or paid:get(player) == today then return end
+    paid:set(player, today)
+    for _, hero in ipairs(player.heroes) do
+        hero.movement += G.measure("duration", 0, {rank = plan.level, level = hero.level, high = maxStock - math.max(0, hero.movement)})
     end
+    for id = resource.wood, resource.gold do player:give(id, if id == resource.gold then bonus.gold else bonus.supplies) end
 end
 
 local function extraLevels(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "lessons" or not e.rival.active or not paid(e.rival.options) then return end
-    local rank = level(e.rival.options.ai)
+    if e.phase ~= "lessons" or not e.rival.active or Aid.paid() == 0 then return end
+    local rank = Aid.paid()
     local points = rank // 2 + (if rank % 2 == 1 then G.roll(0, 1) else 0)
     for _ = 1, points do
         local stats: {number} = {}
@@ -197,9 +136,10 @@ local function extraLevels(e: E.HeroLevel, r: E.HeroLevelResult)
 end
 
 local function officers(e: E.OfficerStats, r: E.OfficerStatsResult)
-    local rank = level(e.options.ai)
+    local plan = Aid.current()
+    local rank = if plan then plan.level else 0
     if not e.ai or not e.commander or rank == 0 then return end
-    local divisor = if paid(e.options) then 1 else 2
+    local divisor = if Aid.paid() > 0 then 1 else 2
     local function increase(value: number, percent: number): number
         return math.min(maxStock, value * (100 + percent // divisor) // 100)
     end
@@ -212,21 +152,65 @@ local function officers(e: E.OfficerStats, r: E.OfficerStatsResult)
     r.clear = true
 end
 
-local function difficultyNote(e: E.DifficultyMenu, r: E.DifficultyMenuResult)
-    local settings = e.options.ai
-    local first, increase = payday(settings), rise(settings)
-    local rank = level(settings)
-    local name = allowances[rank + 1].name
+-- The settings of a new map, and their change from the options button.
+local function choose(before: Aid.Plan, opening: boolean): Aid.Plan?
     local text = T.rival_difficulty
-    local summary = if rank == 0 then text.aid({level = name})
-        elseif increase > e.options.day and rank < 5 then
-            text.increasingAid({first = first, level = name, rise = increase})
-        else text.dailyAid({first = first, level = name})
-    r.text = if e.note then summary elseif e.locked then text.locked({summary = summary})
-        else text.changeSettings({summary = summary})
+    local names: {string} = {}
+    for i, row in ipairs(allowances) do names[i] = row.name end
+    local row = ui:radio(text.chooseLevel(), names, before.level + 1)
+    if not row then return nil end
+    if row == 1 then return Aid.none() end
+    local rows = {text.recovery(), text.lessons(), text.doors()}
+    if opening then table.insert(rows, text.opening()) end
+    local marked: {number} = {}
+    for i, on in ipairs({before.recovery, before.lessons, before.doors, before.opening and opening}) do
+        if on then table.insert(marked, i) end
+    end
+    local options = ui:check(text.options(), rows, marked) or {}
+    local function on(i: number): boolean return table.find(options, i) ~= nil end
+    local plan: Aid.Plan = {
+        level = row - 1, first = 0, rise = 0,
+        recovery = on(1), lessons = on(2), doors = on(3), opening = on(4),
+    }
+    local rise = if not opening and before.rise <= game.day then 0 else before.rise
+    local days = ui:numbers(text.days(), text.columns(), {before.first, rise}, 999)
+    if days then plan.first, plan.rise = days[1], days[2] end
+    if plan.first < 1 or plan.rise > 0 and (plan.rise < plan.first or not opening and plan.rise <= game.day) then
+        ui:message(text.unchanged())
+        return nil
+    end
+    return plan
+end
+
+local function summary(plan: Aid.Plan): string
+    local text, name = T.rival_difficulty, allowances[plan.level + 1].name
+    if plan.level == 0 then return text.aid({level = name}) end
+    if plan.rise > game.day and plan.level < 5 then
+        return text.increasingAid({first = plan.first, level = name, rise = plan.rise})
+    end
+    return text.dailyAid({first = plan.first, level = name})
+end
+
+local function start(_: E.SetupReady, _r: E.SetupReadyResult)
+    local plan: Aid.Plan = {
+        level = 1 + math.clamp(game.difficulty, 0, 4), first = 1, rise = 0,
+        recovery = true, opening = true, lessons = true, doors = false,
+    }
+    plan = choose(plan, true) or plan
+    Aid.choose(plan)
+    ui:chat(summary(plan))
+end
+
+local function settings()
+    local plan, text = Aid.current(), T.rival_difficulty
+    if not plan then return end
+    if game.day == 1 or Aid.changedToday() then
+        ui:message(text.locked({summary = summary(plan)}))
+    elseif ui:ask(text.changeSettings({summary = summary(plan)})) then
+        Aid.change(choose(plan, false) or plan)
+    end
 end
 
 return table.freeze({
-    aid = aid, supply = turns.apply, extraLevels = extraLevels, officers = officers,
-    difficultyNote = difficultyNote, recoveryLevel = recoveryLevel,
+    aid = aid, start = start, extraLevels = extraLevels, officers = officers, settings = settings,
 })

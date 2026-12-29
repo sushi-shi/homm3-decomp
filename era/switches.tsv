@@ -61,6 +61,7 @@ leaveTroops	mechanic	world	open	era_beasts.cpp:leaveBehind
 leaveArtifacts	mechanic	world	open	era_beasts.cpp:leaveBehind	
 rejoin	mechanic	world	open	era_beasts.cpp:leaveBehind	
 centaurs	mechanic	world	open	era_beasts.cpp:beastMorning,uniteElves era_options.cpp:configureEngine	
+rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The switch only turns it off.
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
 dwellingGoal	mechanic	scenario	open	era.cpp:personalDwellingGoal	
 keepIdleWalk	mechanic	scenario	open	command.cpp:Main	Repairs a mistake of the engine.

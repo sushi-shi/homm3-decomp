@@ -1050,16 +1050,11 @@ bool displaceTroops(armyGroup& src, int slot, int back, hero& dest, int to, int 
     return true;
 }
 
-void trainingRates(TrainingPolicy& rates, bool* custom)
+void trainingRates(TrainingPolicy& rates)
 {
-    TrainingRates e = {gpGame->sSetup.difficulty, read(TrainingChoices, 4), read(TrainingChoices, 5) != 0};
-    if (e.custom)
-        for (int i = 0; i < 4; ++i)
-            e.saved[i] = read(TrainingChoices, i);
+    TrainingRates e = {gpGame->sSetup.difficulty};
     TrainingRatesResult r = {{0}};
     emit(e, r);
-    if (custom)
-        *custom = r.custom != 0;
     rates = r.rates;
 }
 

@@ -802,10 +802,12 @@ static void setupObjects(SiteStageNames stage)
 // "!#" of the scripts: right after the map is read, before anything on it is drawn.
 void readInstructions()
 {
+    const World::Questions open;
+    Occasion rules(onMapRead);
     joinWarfare(false);
-    chooseTrainingRates();             // 78 wog, line 539
+    rules.before(9400);                // 78 wog, line 539
     assignSiteSpells();                // 35 wog, line 55
-    mapRead();
+    rules.finish();
 }
 
 // PI and OnAfterErmInstructions: the numbers for skills change once the map is complete.

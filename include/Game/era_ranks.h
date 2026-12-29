@@ -10,7 +10,7 @@ class combatManager;
 
 namespace Era {
 struct TrainingPolicy;
-void trainingRates(TrainingPolicy& rates, bool* custom = 0);
+void trainingRates(TrainingPolicy& rates);
 // Option 900, including a temporary activation for a fight with guards.
 bool battleRanks();
 void resetRanks();

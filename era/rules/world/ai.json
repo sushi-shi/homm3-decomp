@@ -27,7 +27,7 @@
   "rival_losses": {
     "description": "Calculate computer casualty recovery and spell point refunds after a victory.",
     "shared": ["rival_recovery", "rival_handicaps", "rival_difficulty"],
-    "events": {"ArmyRecovery": "rival_battles.recover"}
+    "events": {"HeroWon": "rival_battles.aftermath"}
   },
   "rival_targets": {
     "description": "Evaluate towns for computer players and reveal nearby squares.",
@@ -37,7 +37,12 @@
   "opponent_settings": {
     "description": "Open computer aid and troop training settings from System Options.",
     "shared": ["rival_difficulty", "army_training"],
-    "events": {"ScreenCommand": "opponent_settings.options"}
+    "events": {
+      "Clicked": {"rule": "opponent_settings.open", "when": {"screen": "adventure", "item": "systemOptions", "right": true}}
+    },
+    "messages": {
+      "title": "Map settings", "aid": "Computer aid", "training": "Troop training", "keep": "Keep settings"
+    }
   },
   "strategy": {
     "description": "On generated maps, replace weak computer founders with stronger heroes of the same faction before opening grants. Rank heroes daily by level, specialty and natural primary skills."
@@ -50,7 +55,6 @@
     "events": {
       "HeroLevel": {"rule": "rival_schooling.retrain", "priority": 400},
       "Creature": "rival_battles.valuePits",
-      "AISacrifice": "rival_battles.demons",
       "AdventureEnd": "rival_battles.passage"
     },
     "attributes": ["power", "health"],
@@ -136,16 +140,24 @@
   },
   "rival_difficulty": {
     "events": {
-      "Turn": {"rule": "computer_aid.aid", "priority": 1200},
-      "TurnActor": "computer_aid.supply",
+      "SetupReady": {"rule": "computer_aid.start", "priority": -10},
+      "TurnStarted": {"rule": "computer_aid.aid", "priority": 11200},
       "HeroLevel": {"rule": "computer_aid.extraLevels", "priority": 490},
-      "OfficerStats": "computer_aid.officers",
-      "DifficultyMenu": "computer_aid.difficultyNote"
+      "OfficerStats": "computer_aid.officers"
     },
     "attributes": ["duration", "power", "growth", "reward", "health"],
     "media": "wog",
     "description": "Set computer aid for this map. Choose starting troops, payday, progressive difficulty, daily aid, spells and casualty recovery. Right-click System Options to review or adjust.",
     "messages": {
+      "chooseLevel": "Computer aid for this map",
+      "options": "Computer aid options",
+      "recovery": "Return half of surviving stacks' losses after an attack",
+      "lessons": "Provide a spell book and four basic spells",
+      "doors": "Replace Dimension Door with Fly",
+      "opening": "Give starting troops and stock the first three dwellings",
+      "days": "When should daily aid start and when should it rise one level? Use map days from 1 to 999. Enter 0 for no rise.",
+      "columns": "Start day   Rise day",
+      "unchanged": "Aid unchanged. Choose a start day and an optional rise on or after it.",
       "aidChanged": "Computer aid is now {level}.",
       "aid": "Computer aid: {level}",
       "dailyAid": "Computer aid: {level} from day {first:int}",
@@ -164,7 +176,7 @@
   "army_training": {
     "events": {
       "TrainingRates": {"rule": "opponent_settings.rates", "priority": -100},
-      "TrainingMenu": "opponent_settings.menu"
+      "MapRead": {"rule": "opponent_settings.start", "priority": 9500}
     },
     "media": "wog",
     "description": "Choose a stack training preset or set independent field, garrison, base and human rates. Right-click System Options to change training for future gains.",

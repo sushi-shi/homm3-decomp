@@ -10,6 +10,7 @@
 #include "kb.h"
 #include "adventureobjecttype.h"
 #include "era.h"
+#include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_map_names.h"
 #include "era_occasion.h"
@@ -53,6 +54,12 @@ bool Occasion::next(int& priority) const
 void Occasion::run()
 {
     switch (m_next.event) {
+    case onMapRead: {
+        MapRead e;
+        MapReadResult r;
+        emitOne(m_next, e, r);
+        break;
+    }
     case onMapPrepared: {
         MapPrepared e;
         MapPreparedResult r;
@@ -97,15 +104,6 @@ void Occasion::finish()
     int waiting;
     while (next(waiting))
         run();
-}
-
-void mapRead()
-{
-    const World::Questions open;
-    MapRead e;
-    MapReadResult r;
-    emit(e, r);
-    World::settle();
 }
 
 bool stepping(const hero& who, const type_point& ahead)
@@ -257,6 +255,22 @@ void visited(const hero& who, const type_point& at, bool human)
         return;
     Visited e = { who.id, square(at), human };
     VisitedResult r;
+    emit(e, r);
+    World::settle();
+}
+
+void heroWon(const hero& who, bool attacker, const armyGroup& before, int mana, bool human)
+{
+    if (!handles(onHeroWon) || !inPlay(who))
+        return;
+    HeroWon e = { who.id, attacker, human };
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const bool filled = before.numTroops[i] > 0 && unitAvailable(before.armies[i]);
+        e.creatures[i] = filled ? int(before.armies[i]) : -1;
+        e.counts[i] = filled ? before.numTroops[i] : 0;
+    }
+    e.mana = max(-1, mana);
+    HeroWonResult r;
     emit(e, r);
     World::settle();
 }

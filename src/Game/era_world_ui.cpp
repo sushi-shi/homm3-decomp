@@ -15,7 +15,9 @@
 #include "textntry.h"
 #include "textwdgt.h"
 #include "era_dialog.h"
+#include "era_start_options.h"
 #include "era_stock.h"
+#include "era_window.h"
 #include "era_draft.h"
 #include "era_frame.h"
 #include "era_rule_orders.h"
@@ -166,6 +168,39 @@ int uiPick(Call& c)
         rows.push_back(Rules::Option(i, 0, 0, lines[i].c_str()));
     const int row = Rules::selectOption(c.text, rows);
     return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
+}
+
+int uiRadio(Call& c)
+{
+    enum { Most = 12 };
+    std::vector<std::string> rows;
+    splitRows(c.more, rows);
+    if (rows.empty() || rows.size() > Most || c.args[2] < 1 || c.args[2] > int(rows.size()))
+        return fault(c, "a list with one mark needs 1 to 12 rows, and the mark is on one of them");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    const char* lines[Most];
+    for (unsigned i = 0; i < rows.size(); ++i)
+        lines[i] = rows[i].c_str();
+    const int row = askRadio(c.text, lines, rows.size(), c.args[2] - 1);
+    return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
+}
+
+int uiNumbers(Call& c)
+{
+    int values[4];
+    int i;
+    if (c.listc < 1 || c.listc > 4 || c.args[3] < 0)
+        return fault(c, "a line holds one to four numbers from 0");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    for (i = 0; i < c.listc; ++i)
+        values[i] = c.list[i];
+    if (!enterRates(c.text, c.more, values, c.listc, c.args[3]))
+        return refuse(c, "cancelled");
+    for (i = 0; i < c.listc; ++i)
+        append(c, values[i]);
+    return Done;
 }
 
 int uiCheck(Call& c)

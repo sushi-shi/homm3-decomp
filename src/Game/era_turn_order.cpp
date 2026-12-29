@@ -76,7 +76,6 @@ void calendar(Turn& e, int phase, int player, bool first)
     }
     e.firstHuman = player >= 0 && player == firstHuman;
     challenge(e.options);
-    rivalReceipts(e);
     e.site.owner = -1;
     e.wallet.player = -1;
     e.hero.id = e.hero.faction = e.hero.basic = e.hero.upgraded = -1;
@@ -168,7 +167,7 @@ struct SiteMatch {
 
 bool actorRequested(const TurnActors& plan)
 {
-    if (plan.scope || plan.count || plan.claim || plan.publish || plan.ai || plan.doors)
+    if (plan.scope || plan.count)
         return true;
     for (int i = 0; i < 5; ++i)
         if (plan.passes[i].towns || plan.passes[i].token)
@@ -757,7 +756,7 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
     TurnResult r = {0};
     if (!emitOne(m_listener, e, r) || !current())
         return false;
-    if (*r.chat || r.dailyNotice || r.compare ||
+    if (r.compare ||
         r.refresh ||
         r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
         rankingRequested(r.ranking) || changeRequested(r)) {
@@ -917,7 +916,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
         }
         if (r.scatter || searchRequested(r.search)) {
             const bool alone = !e.step && e.phase == TurnPhaseReady && e.player == giCurPlayer && e.day > 1 &&
-                provides(m_listener, "followers") && !r.dailyNotice && !*r.chat &&
+                provides(m_listener, "followers") &&
                 r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
                 !r.refresh && !r.compare &&
                 !gameplayRequested(r) && !memoryRequested(r);
@@ -936,18 +935,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             searchEncounters(m_listener,*gpGame->GetHero(THeroID(heroId)), r.search, e.interactive != 0);
             resumeBattle(day);
             return;
-        }
-        if (r.dailyNotice || *r.chat) {
-            if (!e.interactive || e.phase != TurnPhaseBegin || e.subject != TurnSubjectSummary ||
-                r.step || (r.prompt.kind != PromptNone && r.prompt.kind != PromptNotice) ||
-                r.refresh ||
-                r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
-                changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
-                rejectRequest(m_listener, "a turn announcement requires a separate local human opening request");
-                return;
-            }
-            if (!postTurnNotice(m_listener, e, r) || r.prompt.kind == PromptNone)
-                return;
         }
         if (r.step && call >= 24) {
             rejectRequest(m_listener, "too many turn steps for one subject");

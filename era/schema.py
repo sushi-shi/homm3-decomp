@@ -255,11 +255,7 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
                    bodySpells=Array(Range(-1,69),19), packSpells=Array(Range(-1,69),64), switches=integer)
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
-# The Difficulty Mod's options for this map. -1 defers to the launcher's profile.
-# "reward" is the chance worked out at the last edit, "doubled" the mark that the
-# first Monday leaves for the starting troops.
-challenge = record("Challenge", day=stock, ai=integer, guards=integer, neutrals=integer,
-                   reward=integer, doubled=bool)
+challenge = record("Challenge", day=stock)
 # Starting belongs to the player before the opening AI turn.
 turnPhase = Choice("day begin ready end starting")
 turnSubject = Choice("summary hero ranking object afterHeroes")
@@ -323,13 +319,10 @@ turnForecast = record("TurnForecast", write=bool, week=Range(0,46))
 # towns. Tokens belong to the requesting module, never to game storage.
 turnPass = record("TurnPass", towns=bool, token=Range(0,65535))
 turnScope = Choice("player computers all")
-doorOrder = Choice("unchanged open closed")
-turnActors = record("TurnActors", scope=turnScope, count=Range(0,5), passes=Array(turnPass,5),
-                    claim=bool, publish=bool, ai=integer, doors=doorOrder)
+turnActors = record("TurnActors", scope=turnScope, count=Range(0,5), passes=Array(turnPass,5))
 # An item of zero means leave the slot alone. A transformation uses
 # the body's absolute slot number and an ordinary replacement artifact.
 turnEquip = record("TurnEquip", slot=Range(0,18), item=Range(0,128))
-turnReceipts = record("TurnReceipts", paid=stock, notice=stock, assisted=stock)
 searchPath = record("TurnSearch", count=Range(0,25), dx=Array(Range(-2,2),25), dy=Array(Range(-2,2),25))
 # The saved contract follows its victim. A buyer and a mine use id+1
 # so that hero zero and the first mine can both be reported.
@@ -342,13 +335,13 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
                    guard=guardView,
-                   solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
+                   solo=bool, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
            memory=memoryEdits, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
            refresh=bool, guard=guardChange,
-           compare=Range(0,196), chat=Text(300), dailyNotice=bool,
+           compare=Range(0,196),
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 
 advanced = Range(0,5)
@@ -698,6 +691,13 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
+# A hero won a battle and has what is left of the army, also after a battle
+# of two computers that the game only worked out. "creatures" and "counts"
+# tell the seven places before it, -1 for an empty one. "mana" is what an
+# attacker had against troops without a hero, -1 for other battles. "human"
+# says that a person took part.
+event("HeroWon", dict(hero=Ref("Hero"), attacker=bool, human=bool, creatures=Array(Range(-1,196),7), counts=Array(stock,7),
+                      mana=Range(-1,32767)), dict())
 # A band has grown for the week. "base" is its new size, and "value" starts
 # as what the game makes of it, never more than 4,000 for the first time.
 event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
@@ -1151,7 +1151,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "movementBar manaBar building date guilds training hall fort income growth")
 screenAction = Choice("none consume notice edit trainer mode career panel order "
                       "banner inspect surrender research prompt preference study")
-screenPanel = Choice("none difficulty achievements commander")
+screenPanel = Choice("none achievements commander")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
@@ -2018,16 +2018,12 @@ event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
 event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options=challenge,
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
-event("TrainingRates", dict(difficulty=Range(0,4), choice=wrapping, custom=bool, saved=Array(wrapping,4)),
-      dict(rates=training, custom=bool), query=True)
+event("TrainingRates", dict(difficulty=Range(0,4)), dict(rates=training), query=True)
 # Only the player ending a turn has a training budget. Baselines
 # include unowned tavern candidates so hiring carries no prior gains.
 event("TrainingBudget", dict(player=Range(0,7), human=bool, rates=training, owned=Array(bool,156),
                              baseline=Array(wrapping,156), current=Array(wrapping,156)),
       dict(army=Array(stock,156), garrison=stock), query=True)
-# WoG 229, custom. Army, town garrison, extra experience and human percentage.
-event("TrainingMenu",dict(values=Array(rate,4),last=Range(0,4)),
-      dict(box=box,prompts=Array(Text(1024),4),title=Text(128),wrong=Text(512)))
 
 
 # One step of the WoG cheat menu or of TrainerX. The game shows the menu, asks
@@ -2081,19 +2077,6 @@ event("TavernOrder",dict(stage=tavernStage, player=Range(0,7), generated=bool,
            preference=stock, price=Range(-1,2147483647), memory=memoryEdits), actions=True)
 event("AILink",dict(unit=creatureId,upgrade=creatureId,base=creatureId,target=creatureId,upgrades=Range(0,2)),
       dict(join=bool,improve=bool,pay=bool))
-aiStack=record("AITroop",unit=creatureId,count=stock,hp=stock,tier=integer,faction=integer,
-               alive=bool,upgrade=creatureId)
-# Recover each computer's losses before its other post-battle effects.
-# Reinforce the attacking hero later, from that hero's own initial army.
-recoveryStack = record("RecoveryStack", unit=creatureId, count=stock, tier=integer)
-recoveryPhase = Choice("recover reinforce")
-event("ArmyRecovery",dict(phase=recoveryPhase, options=challenge, player=Range(0,7),
-                          hero=Range(0,155), attacker=bool, beforeMana=Range(-1,32767),
-                          original=Array(recoveryStack,7),survivors=Array(recoveryStack,7)),
-      dict(restore=Array(stock,7), returnMana=bool), actions=True)
-event("AISacrifice",dict(specialty=integer,specialtyUpgrade=creatureId,army=Array(aiStack,7),
-                         health=Array(stock,197)),
-      dict(gain=stock,slot=Range(-1,6),count=stock,product=creatureId))
 itemStage = Choice("appraise dress surplus")
 event("AIItem",dict(hero=integer, town=integer, day=integer, night=bool, battle=bool,
                     id=integer, mod=integer, cost=integer, combination=integer, piece=integer, equipped=integer,
@@ -2486,8 +2469,6 @@ event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Ran
 
 
 
-# The right click on the system options: a question, or why it is too early.
-event("DifficultyMenu",dict(options=challenge, note=bool, locked=bool), dict(text=Text(700)))
 # Relative to the victorious side. A draw, a neutral hero or a missing
 # participant still reaches the local screen with winner or loser set to -1.
 # Settle runs once per deployed Commander after the accepted results window.
@@ -2706,8 +2687,7 @@ def generate():
                            ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
-                           ("RecoveryPhase", recoveryPhase),
-                           ("TurnScope", turnScope), ("DoorOrder", doorOrder),
+                           ("TurnScope", turnScope),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
                            ("AIActivity", aiActivity), ("ItemStage", itemStage),
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),

@@ -137,14 +137,23 @@ int armyAdd(armyGroup& self, Call& c)
     return keep(c.id, c);
 }
 
+// A hero takes the banner of a stack that is gone.
+static void clearPlace(armyGroup& self, int slot, int army)
+{
+    if (army >> HolderShift == HeldByHero)
+        releaseBanners(self, slot);
+    removeStack(self, slot);
+}
+
 int armySet(armyGroup& self, Call& c)
 {
+    const int holder = c.id;
     const int slot = c.args[0] - 1, unit = c.args[1], count = c.args[2];
     if (unsigned(slot) >= Places || count < 0)
         return fault(c, "expected a place from 1 to 7 and a count");
     if (!count) {
         if (occupied(self, slot))
-            removeStack(self, slot);
+            clearPlace(self, slot, holder);
         return keep(c.id, c);
     }
     // Banks and events may hold a commander among their guards.
@@ -179,6 +188,7 @@ int troopCount(armyGroup& self, Call& c)
 
 int troopCountSet(armyGroup& self, Call& c)
 {
+    const int holder = c.id >> 3;
     const int slot = c.id & 7;
     if (c.args[0] < 0)
         return fault(c, "a count cannot be negative");
@@ -187,7 +197,7 @@ int troopCountSet(armyGroup& self, Call& c)
     if (c.args[0])
         setStack(self, slot, self.armies[slot], c.args[0]);
     else
-        removeStack(self, slot);
+        clearPlace(self, slot, holder);
     return keep(c.id >> 3, c);
 }
 
