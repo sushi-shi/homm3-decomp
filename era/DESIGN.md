@@ -82,7 +82,7 @@ events each family carries.
 | Town | captured, built, building used, recruit, upgrade offered, screen | 8 |
 | Battle | setup, start, stack enters, round, stack turn, order, attack before, damage, attack after, stack killed, spell, end | 155 |
 | Numbers | one hook for a number being computed: stat, movement, mana, cost, price, income, growth, luck, morale, chance | 37 |
-| Interface | screen opened, `Clicked`, `KeyPressed`, `Describing` | 46 |
+| Interface | `ScreenOpened`, `Clicked`, `KeyPressed`, `Describing` | 46 |
 | Computer player | what something is worth | 9 |
 
 An event that served several hooks is counted in each.

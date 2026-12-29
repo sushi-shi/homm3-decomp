@@ -340,6 +340,31 @@ for the others:
 [The renames and the list order](rules/scenario/player_controls.luau) are
 written this way.
 
+`ScreenOpened` comes while a screen is put together. `ui:button` adds a
+button there, `ui:row` a line to the System Options. Both give a handle
+for the `hint`, the `help` and a `key`, and `Clicked` names the button:
+
+```json
+"events": {
+  "ScreenOpened": {"rule": "peons.button", "when": {"screen": "town"}},
+  "Clicked": {"rule": "peons.manage", "when": {"screen": "town", "button": "peons"}}
+}
+```
+
+What a player chooses there usually belongs to the player and not to the
+saved game. `State.profile("PeonsHidden", 0)` is a number that every game
+of the profile shares. [Game Enhancements](rules/scenario/enhancement_menu.luau)
+puts a row, a window and such numbers together.
+
+### Change a number
+
+`HeroNumber` comes when the game works out a number that depends on a
+hero, such as the hit points of a creature or the reach of Necromancy.
+`what` names it, so subscribe with `"when": {"what": "necromancy"}`.
+`r.value` starts as the game's own result, and the rules change it one
+after the other. The hook only asks: a handler can neither change the
+game nor draw a random number. [schema.py](schema.py) explains each number.
+
 ### Ask the player
 
 A handler asks through `W.ui` and waits for the answer. Every question
