@@ -697,8 +697,9 @@ event("WeekStarted", dict(), dict())
 event("PlayerLost", dict(player=Ref("Player")), dict())
 # The game works out a number of a town. "value" starts as the game's own
 # result and passes through every rule. "income" is the gold of a day.
-# "growth" is what the dwelling "id", 0 to 13, breeds in a week.
-townNumber = Choice("income growth")
+# "growth" is what the dwelling "id", 0 to 13, breeds in a week. "conquest"
+# is what the town is worth to the hero "id" of the computer, who may take it.
+townNumber = Choice("income growth conquest")
 event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
@@ -825,8 +826,6 @@ event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies
 event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
 
 
-event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
-      dict(value=Range(0, 10000000), radius=Range(0, 16)))
 
 
 event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),

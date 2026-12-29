@@ -117,8 +117,6 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel);
 int siegeDamage(const hero* defender, int damage, bool moat);
 int unarmedSpeed();
 int searchDistance();
-void focusAI();
-int aiTownValue(int player, int townId);
 void treasury(town& site, int newOwner, bool visible);
 int artifactSpell(int id);
 int artifactBonus(int id, int skill);

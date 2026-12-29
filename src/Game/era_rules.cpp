@@ -683,8 +683,6 @@ void startTurn(int player)
             return;
         festivalDay(false,false);
     }
-    if (!begin.before(1100))
-        return;
     if (!begin.before(1000))
         return;
     bountyTurn(player, true);
@@ -698,16 +696,6 @@ void startTurn(int player)
     if (first)
         invaders();
     // Option 745 promotes monsters between the mill draws and this point.
-    if (!ready.before(2500))
-        return;
-    if (!ready.before(2400))
-        return;
-    if (!ready.before(2300))
-        return;
-    if (first && gpGame->day == 1)
-        focusAI();
-    if (!ready.before(1900))
-        return;
     ready.finish();
 }
 

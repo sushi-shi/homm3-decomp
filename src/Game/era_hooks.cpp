@@ -213,6 +213,7 @@ static int numberOf(const town& site, int what, int id, int base)
 
 int incomeOf(const town& site, int base) { return numberOf(site, TownNumberIncome, 0, base); }
 int growthOf(const town& site, int dwelling, int base) { return numberOf(site, TownNumberGrowth, dwelling, base); }
+int conquestOf(const town& site, const hero& who, int base) { return numberOf(site, TownNumberConquest, who.id, base); }
 
 void configuring(bool loading)
 {

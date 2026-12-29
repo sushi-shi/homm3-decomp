@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_hooks.h"
 #include "era_research.h"
 #include "era_balance.h"
 #include "era_sites.h"
@@ -2265,7 +2266,7 @@ static i32 value_of_enemy_town(const hero* current_hero, const town* enemy_town,
         && loss.TownZ == enemy_town->mapZ)
         townValue += AI_OBJECTIVE_VALUE;
 
-    townValue += Era::aiTownValue(current_hero->playerOwner, enemy_town->id);
+    townValue = Era::conquestOf(*enemy_town, *current_hero, townValue);
     townValue += combatValue;
     return townValue;
 }

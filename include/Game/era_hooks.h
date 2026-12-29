@@ -42,6 +42,8 @@ void playerLost(int player);
 // rules have had their say.
 int incomeOf(const town& site, int base);
 int growthOf(const town& site, int dwelling, int base);
+// What a town is worth to a computer's hero who could take it.
+int conquestOf(const town& site, const hero& who, int base);
 // The switches and limits of the engine are set. The rules may change them.
 void configuring(bool loading);
 // The name for the automatic save of this player, empty for the usual one.

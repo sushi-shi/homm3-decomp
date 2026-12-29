@@ -15,10 +15,33 @@ local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local function targets(e: E.AITown, r: E.AITownResult)
-    if not e.rival or not (e.neutral or e.human) then return end
-    if G.enabled("hostile_ai") then r.value = if e.neutral then 500000 else 5000000 end
-    if G.enabled("town_intelligence") then r.radius = 5 end
+-- The computer goes for towns without an owner and for those of a person.
+local function rival(player: W.Player, town: W.Town): boolean
+    local owner = town.owner
+    return player.alive and not player.human and (not owner or not owner:allied(player))
+end
+
+local function covet(e: E.TownNumber, r: E.TownNumberResult)
+    if e.what ~= "conquest" or not G.enabled("hostile_ai") then return end
+    local town, hero = e.town, W.game:hero(e.id)
+    local player = if hero then hero.owner else nil
+    if not town or not player or not rival(player, town) then return end
+    local owner, gate = town.owner, town.square
+    if owner and not owner.human or not gate or not gate:seen(player) then return end
+    r.value += if owner then 5000000 else 500000
+end
+
+-- Every Monday the computer learns what lies around these towns.
+local function scout(e: E.TurnStarted, _: E.TurnStartedResult)
+    if not e.first or W.game.weekday ~= 1 or not G.enabled("town_intelligence") then return end
+    for _, town in ipairs(W.game.towns) do
+        local owner, gate = town.owner, town.square
+        if owner and not owner.human or not gate then continue end
+        for color = 0, 7 do
+            local player = W.game:player(color)
+            if player and rival(player, town) then player:reveal(gate, 5) end
+        end
+    end
 end
 
 -- Top up the first ally who needs help. A player can give only its
@@ -44,4 +67,4 @@ local function share(e: E.Turn, r: E.TurnResult)
     end
 end
 
-return table.freeze({veterans = veterans, targets = targets, share = share})
+return table.freeze({veterans = veterans, covet = covet, scout = scout, share = share})

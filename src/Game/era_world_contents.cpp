@@ -597,6 +597,13 @@ int squareOpen(NewmapCell& self, Call& c)
     return number(c, !self.is_trigger && !self.IsBlocked);
 }
 
+int squareSeen(NewmapCell&, Call& c)
+{
+    if (!findPlayer(c.args[0]))
+        return fault(c, "expected a player");
+    return number(c, mapExtra && (GetMapExtra(squarePoint(c.id)) & (1 << c.args[0])) != 0);
+}
+
 int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
 
 static bool open(const NewmapCell& cell, bool water)

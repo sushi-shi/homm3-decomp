@@ -77,43 +77,6 @@
 #include <map>
 
 namespace Era {
-static AITownResult objective(const town& site, int player)
-{
-    const bool rival = !gpGame->playerDead[player] && !gpGame->IsHuman(player) &&
-                       (site.playerOwner < 0 || !gpGame->OnSameTeam(site.playerOwner, player));
-    AITown e = { site.playerOwner < 0,
-        site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner), player, rival };
-    AITownResult r = {0};
-    if (rival)
-        emit(e, r);
-    return r;
-}
-
-void focusAI()
-{
-    if (!handles(onAITown))
-        return;
-    for (int i = 0; i < gpGame->townPool.size(); ++i) {
-        const town& site = gpGame->townPool[i];
-        for (int player = 0; player < kNumPlayers; ++player) {
-            const AITownResult r = objective(site, player);
-            if (r.radius > 0)
-                gpGame->SetVisibility(site.mapX, site.mapY, site.mapZ, player, r.radius, false);
-        }
-    }
-}
-
-int aiTownValue(int player, int townId)
-{
-    if (!handles(onAITown) || !mapExtra || unsigned(player) >= kNumPlayers ||
-        unsigned(townId) >= gpGame->townPool.size())
-        return 0;
-    const town& site = gpGame->townPool[townId];
-    if (!(GetMapExtra(site.get_location()) & (1 << player)))
-        return 0;
-    return objective(site, player).value;
-}
-
 int townUpgrade(const town* site, int unit, int ordinary)
 {
     if (!site || !handles(onTrainingOffered) || !unitAvailable(unit))

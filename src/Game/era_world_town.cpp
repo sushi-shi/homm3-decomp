@@ -41,6 +41,7 @@ int townFort(town& self, Call& c)
 int townX(town& self, Call& c) { return number(c, self.mapX); }
 int townY(town& self, Call& c) { return number(c, self.mapY); }
 int townZ(town& self, Call& c) { return number(c, self.mapZ); }
+int townSquare(town& self, Call& c) { return handle(c, squareOf(self.mapX, self.mapY, self.mapZ)); }
 int townArmy(town& self, Call& c) { return number(c, armyOf(HeldByTown, self.id)); }
 
 // The conditions that name a town leave its place empty to mean any town.

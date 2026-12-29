@@ -32,7 +32,7 @@
   "rival_targets": {
     "description": "Evaluate towns for computer players and reveal nearby squares.",
     "shared": ["hostile_ai", "town_intelligence"],
-    "events": {"AITown": "rival_campaign.targets"}
+    "events": {"TownNumber": "rival_campaign.covet", "TurnStarted": {"rule": "rival_campaign.scout", "priority": 2350}}
   },
   "opponent_settings": {
     "description": "Open computer aid and troop training settings from System Options.",
