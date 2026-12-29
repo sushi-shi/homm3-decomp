@@ -12,7 +12,8 @@ namespace Era {
 // GEM also accepts Space on the game's confirmation buttons.
 bool spaceConfirms(int id, int hotkey, const char* image);
 // To be called before a window takes its widgets from the list.
-void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height);
+void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height,
+                bool* backpackArrows = 0);
 void removeButton(const widget& item);
 struct ScreenHint;
 std::string screenHint(ScreenHint& event);

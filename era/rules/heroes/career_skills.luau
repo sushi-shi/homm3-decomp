@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local A = require("./career_basics")
+local specialty = require("./hero_armies").specialty
 local skill = C.skill
 
 local rankName = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
@@ -124,7 +125,24 @@ end
 local manaPercent = {[0] = 0, 5, 6, 7, 8, 10}
 local manaSupply = {[0] = 0, 2, 5, 20}
 
+local function levelBonus(e: E.SkillRules, r: E.SkillRulesResult)
+    if e.ability == specialty.secondary and e.subject == skill.estates then
+        -- Estates keeps its five percent growth, with the increase
+        -- rounded to whole gold before the hero receives it.
+        r.specialtyAmount = e.base + math.modf(e.base * e.level * 5 / 100)
+    elseif e.ability == specialty.spell and e.targetLevel >= 0 then
+        -- Level-scaled spells grant three percent per level at every tier.
+        -- The original integer product precedes the floating-point rate.
+        local product = (e.base * e.level + 2147483648) % 4294967296 - 2147483648
+        r.specialtyAmount = math.ceil(product * 0.03)
+    end
+end
+
 local function rules(e: E.SkillRules, r: E.SkillRulesResult)
+    if e.phase == "specialty" then
+        levelBonus(e, r)
+        return
+    end
     if e.phase ~= "rates" then return end
     local n = e.rank
     for id = 0, #r.skill - 1 do r.skill[id] = rankValue(id, n) end
@@ -147,7 +165,11 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.deploy = A.enabled(A.Deployment)
     r.clearPlacement = n > 0 and not r.deploy
     r.raiseOther = A.enabled(A.UndeadChoices)
+    -- Double the Soul Prison contribution before halving the sum.
+    r.extraGrail = 20
     r.raisePercent = 50
+    -- An elemental orb adds 25% instead of its usual 50%.
+    r.extraOrb = -25
     r.usual = C.creature.skeleton
     r.raiseItem = C.item.cloakOfTheUndeadKing
     r.alternate = if n == 1 then C.creature.zombie elseif n == 2 then C.creature.wight else C.creature.lich
@@ -194,12 +216,17 @@ local function manaRecovery(e: E.ManaRecovery, r: E.ManaRecoveryResult)
     end
     if e.phase == "rate" or e.phase == "before" then return end
     r.mode = "supplement"
-    if e.phase == "rules" then return end
+    if e.phase == "rules" then
+        -- The Wizard's Well contributes to the supplement after guilds.
+        r.refillItem = -1
+        return
+    end
     local ordinary = if e.mysticism == 0 or e.specialist then 1 else 0
     if e.charm then ordinary += 1 end
     if e.talisman then ordinary += 2 end
     if e.orb then ordinary += 3 end
     if e.phase == "ordinary" then
+        r.mode = "replace"
         r.rate = ordinary
         return
     end
@@ -218,9 +245,17 @@ local function manaRecovery(e: E.ManaRecovery, r: E.ManaRecoveryResult)
 end
 
 local function terrain(e: E.TerrainCost, r: E.TerrainCostResult)
-    if e.pathfinder >= 0 and A.oneOf(e.surface, {3, 4, 5, 7}) then
-        r.cost[3] = math.max(1, 95 - e.pathfinder // 2)
+    if e.level >= 0 and e.mastery >= 3 and e.ability == specialty.secondary
+        and e.subject == skill.pathfinding and A.oneOf(e.surface, {3, 4, 5, 7}) then
+        r.cost[3] = math.max(1, 95 - e.level // 2)
     end
+end
+
+-- Nobility occupies the Navigation slot. Sailing uses the base distance,
+-- before bonuses from lighthouses and equipment.
+local function navigation(_e: E.Navigation, r: E.NavigationResult)
+    r.seaPercent = 0
+    r.specialtyPercent = 0
 end
 
 local function diplomacyScan(e: E.MapScan, r: E.MapScanResult)
@@ -241,5 +276,6 @@ return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
     scenario = scenario, machines = machines, necromancy = necromancy, rules = rules,
-    manaRecovery = manaRecovery, terrain = terrain, diplomacyScan = diplomacyScan, disposition = disposition,
+    manaRecovery = manaRecovery, terrain = terrain, navigation = navigation,
+    diplomacyScan = diplomacyScan, disposition = disposition,
 })

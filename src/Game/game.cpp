@@ -6743,7 +6743,8 @@ void game::PerDay()
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(END_GAME_FORCE_NONE);
 
-    if (Era::restoreMana()) {
+    int refillItem;
+    if (Era::restoreMana(refillItem)) {
         bGrailAsked = false;
         return;
     }
@@ -6752,7 +6753,7 @@ void game::PerDay()
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
         iMaxMana = currHero.GetMaxMana();
-        if (currHero.IsWieldingArtifact(eArtifactWizardsWell) && !Era::advancedClasses()) {
+        if (refillItem >= 0 && currHero.IsWieldingArtifact(TArtifact(refillItem))) {
             if (iMaxMana > currHero.mana)
                 currHero.mana = iMaxMana;
         } else {

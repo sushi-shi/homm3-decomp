@@ -696,8 +696,10 @@ event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), late=b
                                      spell=Range(-1, 69), stats=Array(Range(-20, 20), 4),
                                      freeAttack=bool, backpackIncome=bool, slot=Range(0, 14),
                                      stowDuplicate=Choice("never human always")))
-# Capacity uses whole numbers. At a meeting the pair is in encounter order
-# but their last shared day is independent of which hero moved.
+# For rules, refillItem selects a full morning refill (-1 for none).
+# At ordinary, rate either replaces the base or supplements its skill floor.
+# At a meeting the pair is in encounter order but their last shared day
+# is independent of which hero moved.
 manaPhase = Choice("rate rules before ordinary after display limit meeting")
 manaPartner = record("ManaPartner", hero=Range(0,155), level=integer, mana=integer,
                      maximum=integer, scholar=Range(0,10000), specialist=bool)
@@ -707,17 +709,21 @@ event("ManaRecovery", dict(maximum=integer, mysticism=advanced, specialist=bool,
                            phase=manaPhase, mana=integer, level=integer, human=bool,
                            flat=Range(0,10000), percent=Range(0,100), supply=stat,
                            knowledge=integer, intelligence=Range(0,10000), specialtyRate=Range(0,25),
-                           day=stock, last=stock, pair=Array(manaPartner,2)),
+                           day=stock, last=stock, pair=Array(manaPartner,2), base=integer),
       dict(rate=amount, details=Text(420), mapHint=Text(300), mode=Choice("normal adjust replace supplement"),
-           mana=integer, capacity=stock, mark=bool, shared=Array(Range(0,65535),2)), query=True)
+           mana=integer, capacity=stock, mark=bool, shared=Array(Range(0,65535),2),
+           refillItem=Range(-1,170)), query=True)
 
 
-event("TerrainCost", dict(surface=Range(0, 12), pathfinder=integer), dict(cost=Array(Range(0, 1000), 4)))
+# The table covers all four movement masteries. Level -1 is the base
+# table, otherwise mastery is the traveler's actual Pathfinding skill.
+event("TerrainCost", dict(surface=Range(0, 12), level=integer, mastery=mastery,
+                          ability=integer, subject=integer), dict(cost=Array(Range(0, 1000), 4)), query=True)
 event("MapRules", dict(surface=amount, water=amount),
       dict(land=bool, disableArtifacts=Array(bool, 144), disableSpells=Array(bool, 70),
            disableSkills=Array(bool, 28), logisticsText=Text(256)))
 event("Navigation", dict(mastery=mastery, specialist=bool),
-      dict(board=Range(-1, 20000), seaPercent=Range(0, 200)))
+      dict(board=Range(-1, 20000), seaPercent=Range(0, 200), specialtyPercent=Range(0,200)))
 event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
 
 
@@ -1200,7 +1206,8 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 event("ScreenControls", dict(screen=screen, player=integer, enhancements=Range(-1, 511),
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),
-      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool), query=True, preview=True)
+      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool,
+           backpackArrows=bool), query=True, preview=True)
 # The first message replaces the base text. Suffixes follow in listener order.
 hintKind = Choice("date route surrender status help guild upgrade markedSpell spell guildCount")
 previewLine = Choice("none book hit rise heal loss sacrifice raise")
@@ -2379,9 +2386,13 @@ event("HeroTemplate",dict(hero=Range(0,155)),
 supplySource=record("SupplySource", upgrade=Range(0,23), machine=Choice("none ballista cart tent"))
 # A skill value of -1 keeps the game's own value, including any specialty.
 # Zero is an explicit replacement. Teach and learn use the same convention.
-skillContext = Choice("rates arrival resistance")
+# Grail and orb adjustments are percentage points added to the game's
+# Necromancy and spell damage bonuses. Specialty receives the unscaled
+# amount and the ordinary level-dependent result in the draft.
+skillContext = Choice("rates arrival resistance specialty")
 event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced,28),
-    unit=creatureId, sailing=bool, worn=Array(bool,171), opposing=Array(bool,171)),dict(
+    unit=creatureId, sailing=bool, worn=Array(bool,171), opposing=Array(bool,171),
+    level=integer, ability=integer, subject=integer, targetLevel=integer, base=wrapping),dict(
     skill=Array(Range(-1,10000),28), rate=Array(Range(0,50000),28),
     speed=Array(Range(0,20),21), stackAttack=stat, stackDefense=stat, resistance=Range(0,100),
     specialist=Range(0,25), manaPercent=Range(0,100), movementSupplies=stat, manaSupplies=stat,
@@ -2389,7 +2400,8 @@ event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced
     minLand=Range(0,5000), deploy=bool, clearPlacement=bool, raiseOther=bool, grade=Text(36),
     raisePercent=Range(0,100), usual=creatureId, alternate=creatureId, raiseItem=Range(-1,170),
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
-    aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5)), query=True)
+    aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5),
+    extraGrail=Range(-20,80), extraOrb=Range(-50,150), specialtyAmount=wrapping), query=True)
 # Recruits a hero brings to a town: the weekly growth of Nobility, the same for
 # a computer player, or the volunteers of a town an Adventurer has taken.
 # units: the creature of each dwelling that stands, else -1.

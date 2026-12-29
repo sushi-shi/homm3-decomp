@@ -132,7 +132,7 @@ const char* reserve(const ScreenControls& screen, const ScreenControl& item, con
 }
 
 void declarations(Screen screen, int width, int height, const std::vector<widget*>* widgets, Controls& accepted,
-                  const TownContext* city = NULL)
+                  const TownContext* city = NULL, bool* backpackArrows = NULL)
 {
     Listener who;
     for (bool more = firstListener(onScreenControls, who); more; more = nextListener(who)) {
@@ -152,6 +152,8 @@ void declarations(Screen screen, int width, int height, const std::vector<widget
             continue;
         const char* error = r.confirmSpace ? "a confirmation shortcut belongs on a dialog button" :
                             r.spellBar ? "a spell bar belongs in the battle margin" :
+                            r.backpackArrows && (screen != HeroScreen || !subscribed(onScreenCommand, who.module)) ?
+                            "backpack arrows need a hero screen command handler" :
                             r.count > e.room ? "too many controls on this screen" : NULL;
         for (int i = 0; !error && i < r.count; ++i)
             error = reserve(e, r.items[i], who, accepted, widgets);
@@ -159,7 +161,8 @@ void declarations(Screen screen, int width, int height, const std::vector<widget
             // Validate the entire contribution before hiding native labels.
             accepted.resize(before);
             rejectRequest(who, error);
-        }
+        } else if (r.backpackArrows && backpackArrows)
+            *backpackArrows = true;
     }
 }
 
@@ -276,15 +279,18 @@ bool spaceConfirms(int id, int hotkey, const char* image)
     e.enhancements = -1;
     strncpy(e.sprite, image, sizeof(e.sprite) - 1);
     ScreenControlsResult r = {0};
-    return (playing ? emit(e, r) : queryMenu(e, r)) && !r.count && !r.spellBar && r.confirmSpace;
+    return (playing ? emit(e, r) : queryMenu(e, r)) && !r.count && !r.spellBar &&
+           !r.backpackArrows && r.confirmSpace;
 }
 
-void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height)
+void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, bool* backpackArrows)
 {
+    if (backpackArrows)
+        *backpackArrows = false;
     if (!handles(onScreenControls))
         return;
     Controls accepted;
-    declarations(screen, width, height, screen == HeroScreen ? &widgets : NULL, accepted);
+    declarations(screen, width, height, screen == HeroScreen ? &widgets : NULL, accepted, NULL, backpackArrows);
     int id = FirstButton;
     for (unsigned i = 0; i < accepted.size(); ++i) {
         const Declaration& one = accepted[i];

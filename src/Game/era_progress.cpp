@@ -11,6 +11,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
+#include "era_rule_events.h"
 #include "era_rule_host.h"
 #include "era_options.h"
 #include "era_classes.h"
@@ -656,6 +657,62 @@ int primaryRoom(const hero* who, int primary, int limit)
     return value >= 0 && value < cap ? cap - value : 0;
 }
 
+// These percentages enter the ordinary floating-point calculation at
+// the same point as their town and artifact bonuses.
+float necromancyGrail(const hero& who)
+{
+    if (!handles(onSkillRules))
+        return 0.2f;
+    return (20 + rates(skillRank(&who, eSecSkillNecromancy)).extraGrail) / 100.0f;
+}
+
+float elementalOrb(const hero& who)
+{
+    if (!handles(onSkillRules))
+        return 1.5f;
+    return (150 + rates(skillRank(&who, eSecSkillSorcery)).extraOrb) / 100.0f;
+}
+
+// Level-dependent specialties share a projection. For a secondary skill
+// the amount is the new total, for a spell it is the bonus alone.
+int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel)
+{
+    if (!handles(onSkillRules) || unsigned(who.id) >= kNumHeroes)
+        return ordinary;
+    const THeroSpecificAbility& ability = akHeroSpecificAbilities[who.id];
+    SkillRules e = {0, SkillContextSpecialty};
+    e.unit = -1;
+    e.level = who.Level;
+    e.ability = ability.m_type;
+    e.subject = ability.m_subject;
+    e.targetLevel = targetLevel;
+    e.base = base;
+    e.sailing = (who.flags & hero::HERO_FLAG_IN_BOAT) != 0;
+    for (int i = 0; i < kNumSecSkills; ++i)
+        e.skills[i] = skillRank(&who, i);
+    if (e.ability == eHeroAbilitySecondarySkill && unsigned(e.subject) < kNumSecSkills)
+        e.rank = e.skills[e.subject];
+    for (int slot = 0; slot < kNumArtifactSlots; ++slot) {
+        const int item = who.get_artifact(TArtifactSlot(slot)).type;
+        if (unsigned(item) < kNumArtifactTypes)
+            e.worn[item] = true;
+    }
+    SkillRulesResult r = {0};
+    r.specialtyAmount = ordinary;
+    if (!emit(e, r))
+        return ordinary;
+    if (e.ability == eHeroAbilitySecondarySkill)
+        return unsigned(r.specialtyAmount) <= 1000000 ? r.specialtyAmount : ordinary;
+    const __int64 sum = (__int64)base + r.specialtyAmount;
+    return sum >= INT_MIN && sum <= INT_MAX ? r.specialtyAmount : ordinary;
+}
+
+int specialtyAmount(const hero& who, int base)
+{
+    const int ordinary = int(base * (who.Level * skillSpecialty() + 1.0f));
+    return specialtyAmount(who, base, ordinary, -1);
+}
+
 static int guildLevel(const town* site)
 {
     int rank = 0;
@@ -679,22 +736,27 @@ int studyBuildings(const town* site, int& guild)
 enum RecoveryMode { RecoveryNormal, RecoveryAdjustment, RecoveryReplacement, RecoverySupplement };
 enum RecoveryPhase { RecoveryRate, RecoveryRules, RecoveryBefore, RecoveryOrdinary, RecoveryAfter, RecoveryDisplay };
 
-static int recoveryMode()
+static int recoveryMode(int* refillItem = NULL)
 {
     ManaRecovery e = {0};
     e.phase = RecoveryRules;
     ManaRecoveryResult r = {0};
-    return handles(onManaRecovery) && emit(e,r) ? r.mode : RecoveryNormal;
+    r.refillItem = eArtifactWizardsWell;
+    const bool answered = handles(onManaRecovery) && emit(e,r);
+    if (refillItem)
+        *refillItem = answered ? r.refillItem : eArtifactWizardsWell;
+    return answered ? r.mode : RecoveryNormal;
 }
 
 static bool recovery(const hero* who, int guild, bool well, ManaRecoveryResult& r,
-                     int phase = RecoveryRate)
+                     int phase = RecoveryRate, int base = 0)
 {
     if (!handles(onManaRecovery) || !who || unsigned(who->id) >= kNumHeroes)
         return false;
     const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
     ManaRecovery e = {0};
     e.phase = phase;
+    e.base = base;
     e.specialist = a.m_type == eHeroAbilitySecondarySkill && a.m_subject == eSecSkillMysticism;
     e.guild = guild;
     e.visit = well;
@@ -728,16 +790,26 @@ static bool recovery(const hero* who, int guild, bool well, ManaRecoveryResult& 
         return r.mode == RecoveryReplacement;
     if (phase == RecoveryBefore)
         return r.mode == RecoveryAdjustment;
+    if (phase == RecoveryOrdinary)
+        return r.mode == RecoveryReplacement || r.mode == RecoverySupplement;
     if (phase == RecoveryAfter && (r.mana < e.mana || r.mana > max(e.mana, e.maximum)))
         return false;
     return r.mode == RecoverySupplement;
 }
 
 // The regular increment and the complete rate printed on a hero's card.
-int recoveryBonus(const hero* who, bool display)
+int recoveryBonus(const hero* who, bool display, int ordinary)
 {
     ManaRecoveryResult r = {0};
-    return recovery(who, 0, false, r, display ? RecoveryDisplay : RecoveryOrdinary) ? r.rate : 0;
+    if (display)
+        return recovery(who, 0, false, r, RecoveryDisplay) ? r.rate : 0;
+    if (!who)
+        return ordinary;
+    const bool answered = recovery(who, 0, false, r, RecoveryOrdinary, ordinary);
+    if (answered && r.mode == RecoveryReplacement)
+        return min(int(SHRT_MAX), r.rate);
+    const int base = Rules::recovery(*who, ordinary);
+    return min(int(SHRT_MAX), base + (answered ? r.rate : 0));
 }
 
 // At map start and after normal recovery, including town guilds. A day
@@ -775,7 +847,9 @@ int manaRate(const hero* who, int guild, bool well)
     ManaRecoveryResult r = {0};
     if (recovery(who, guild, well, r))
         return r.rate;
-    if (guild || well || who->IsWieldingArtifact(eArtifactWizardsWell))
+    int refillItem;
+    recoveryMode(&refillItem);
+    if (guild || well || (refillItem >= 0 && who->IsWieldingArtifact(TArtifact(refillItem))))
         return who->GetMaxMana();
     return who->GetMysticismBonus();
 }
@@ -794,9 +868,9 @@ int manaWell(const hero* who)
     return restored(who, 0, true);
 }
 
-bool restoreMana()
+bool restoreMana(int& refillItem)
 {
-    if (recoveryMode() != RecoveryReplacement)
+    if (recoveryMode(&refillItem) != RecoveryReplacement)
         return false;
     int guild[kNumHeroes] = {0};
     int i;

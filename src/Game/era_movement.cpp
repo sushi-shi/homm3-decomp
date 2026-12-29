@@ -22,30 +22,31 @@ namespace Era {
 static TerrainCostResult g_costs[13];
 static bool g_costSet[13];
 static NavigationResult g_sea[4][2];
+static bool g_seaSet[4][2];
 static MapRulesResult g_water;
 
 bool landMap() { return g_water.land != 0; }
 
-// Search can ask about the same surface thousands of times. Cache the
-// last specialist level for each surface separately from ordinary costs.
-static int s_guideLevel[13];
+// Each surface keeps the most recent traveler projection. The key is
+// the complete input, so switching specialties or mastery invalidates it.
+static TerrainCost s_guide[13];
 static TerrainCostResult s_guideCosts[13];
 
 void configureMovement()
 {
     memset(&g_water, 0, sizeof(g_water));
     for (int i = 0; i < 13; ++i) {
-        TerrainCost e = { i, -1 };
+        TerrainCost e = { i, -1, 0, -1, -1 };
         memset(&g_costs[i], 0, sizeof(g_costs[i]));
         g_costSet[i] = handles(onTerrainCost) && emit(e, g_costs[i]);
-        s_guideLevel[i] = -1;
+        s_guide[i] = e;
+        s_guideCosts[i] = g_costs[i];
     }
     for (int rank = 0; rank <= 3; ++rank) {
         for (int spec = 0; spec < 2; ++spec) {
             Navigation e = { rank, spec };
-            NavigationResult r = { -1, 100 };
-            if (handles(onNavigation))
-                emit(e, r);
+            NavigationResult r = { -1, 100, 100 };
+            g_seaSet[rank][spec] = handles(onNavigation) && emit(e, r);
             g_sea[rank][spec] = r;
         }
     }
@@ -53,42 +54,46 @@ void configureMovement()
 
 int terrainCost(int surface, int mastery, int ordinary, const hero* traveler)
 {
-    if (!g_costSet[surface])
+    if (unsigned(surface) >= 13 || unsigned(mastery) >= 4 || !g_costSet[surface])
         return ordinary;
     const TerrainCostResult* table = &g_costs[surface];
-    if (traveler && mastery == eMasteryExpert && traveler->SSLevel[eSecSkillPathfinding] >= eMasteryExpert &&
-        unsigned(traveler->id) < kNumHeroes && advancedClasses()) {
+    if (traveler && unsigned(traveler->id) < kNumHeroes) {
         const THeroSpecificAbility& a = akHeroSpecificAbilities[traveler->id];
-        if (a.m_type == eHeroAbilitySecondarySkill && a.m_subject == eSecSkillPathfinding) {
-            if (s_guideLevel[surface] != traveler->Level) {
-                TerrainCost e = { surface, traveler->Level };
-                TerrainCostResult r = {0};
-                if (emit(e, r)) {
-                    s_guideCosts[surface] = r;
-                    s_guideLevel[surface] = traveler->Level;
-                }
-            }
-            if (s_guideLevel[surface] == traveler->Level)
+        TerrainCost e = {surface, traveler->Level, traveler->SSLevel[eSecSkillPathfinding],
+                         a.m_type, a.m_subject};
+        if (!memcmp(&s_guide[surface], &e, sizeof(e))) {
+            table = &s_guideCosts[surface];
+        } else {
+            TerrainCostResult r = {{0}};
+            if (emit(e, r)) {
+                s_guideCosts[surface] = r;
+                s_guide[surface] = e;
                 table = &s_guideCosts[surface];
+            }
         }
     }
     int cost = table->cost[mastery];
     return cost || !ordinary ? cost : ordinary;
 }
 
-int seaMovement(int rank, int ordinary, int base)
+int seaMovement(int rank, int ordinary, int base, int specialty)
 {
-    if (g_sea[rank][0].board < 0)
-        return ordinary;
-    int bonus = ordinary - base;
-    return ordinary - bonus * (100 - g_sea[rank][0].seaPercent) / 100;
+    const int spec = specialty != 0;
+    if (unsigned(rank) >= 4 || !g_seaSet[rank][spec])
+        return ordinary + specialty;
+    const NavigationResult& rule = g_sea[rank][spec];
+    return ordinary - (ordinary - base) * (100 - rule.seaPercent) / 100 +
+           specialty * rule.specialtyPercent / 100;
 }
 
 int board(const hero* who)
 {
     const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
     int spec = a.m_type == eHeroAbilitySecondarySkill && a.m_skill == eSecSkillNavigation;
-    int cost = g_sea[who->SSLevel[eSecSkillNavigation]][spec].board;
+    const int rank = who->SSLevel[eSecSkillNavigation];
+    if (unsigned(rank) >= 4 || !g_seaSet[rank][spec])
+        return 0;
+    int cost = g_sea[rank][spec].board;
     return cost >= 0 && who->currMobility > cost ? who->currMobility - cost : 0;
 }
 

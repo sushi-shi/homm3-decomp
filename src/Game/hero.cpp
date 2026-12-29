@@ -2364,10 +2364,10 @@ void UpdateBackpack()
     msg.codeY = THeroScreenWindow::BACKPACK_SCROLL_RIGHT_ID;
     heroWin->BroadcastMessage(msg);
 
-    // Advanced Classes keeps both arrows active for right-clicks on the
-    // artifact sets. They start active. Setting that flag again on a dimmed
-    // button paints it on the map before the window saves its background.
-    if (Era::advancedClasses())
+    // A command can use both arrows even with no items to scroll. They
+    // start active. Setting that flag again on a dimmed button paints it
+    // on the map before the window saves its background.
+    if (heroWin->m_backpackArrows)
         return;
     msg.codeX = gpHVHero->get_last_backpack_index() + 1
                     > THeroScreenWindow::VISIBLE_BACKPACK_SLOTS
@@ -3588,7 +3588,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             default:
-                if (rightMouse && !msg.codeY && Era::advancedClasses())
+                if (rightMouse && !msg.codeY && Era::plugins())
                     Era::showHeroNote(gpHVHero, Era::TopicGathered, false);
                 if (holding_artifact.type == eArtifactNone &&
                     Era::findSkillItem(msg.codeY, skillIndex, skillPart) &&
@@ -3604,7 +3604,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                         break;
                     }
                     // Diplomacy's icon lists its odds and prices instead.
-                    if (rightMouse && icon && skill==eSecSkillDiplomacy && Era::advancedClasses() &&
+                    if (rightMouse && icon && skill==eSecSkillDiplomacy && Era::plugins() &&
                         Era::showHeroNote(gpHVHero, Era::TopicDiplomacy, false))
                         break;
                     if (Era::skillClick(gpHVHero, m_visibleSkills[skillIndex], skillIndex,
@@ -4057,7 +4057,7 @@ THeroScreenWindow::THeroScreenWindow()
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_B));
 
     Era::layOutTenSkills(Widgets, skillArt);
-    Era::addButtons(Era::HeroScreen, Widgets, width, height);
+    Era::addButtons(Era::HeroScreen, Widgets, width, height, &m_backpackArrows);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -5094,7 +5094,7 @@ i32 hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
     if (SSLevel[eSecSkillLuck] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLuck)
-            luck = static_cast<i32>(luck * (Level * Era::skillSpecialty() + 1.0f));
+            luck = Era::specialtyAmount(*this, luck);
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -5140,7 +5140,7 @@ i32 hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     if (SSLevel[eSecSkillLeadership] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLeadership)
-            morale = static_cast<i32>(morale * (Level * Era::skillSpecialty() + 1.0f));
+            morale = Era::specialtyAmount(*this, morale);
     }
 
     if (IsWieldingArtifact(eArtifactPendantOfCourage))
@@ -5220,9 +5220,8 @@ float hero::GetNecromancyFactor(bool apply_limit) const
                     continue;
                 if (ownedTown->HasBuilding(const_necromancy_amplifier, true))
                     factor += 0.1f;
-                // Advanced Classes halves the sum below and doubles the Soul Prison first.
                 if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true))
-                    factor += Era::advancedClasses() ? 0.4f : 0.2f;
+                    factor += Era::necromancyGrail(*this);
             }
         }
     } else if (IsWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
@@ -5238,13 +5237,11 @@ float hero::GetNecromancyFactor(bool apply_limit) const
 i32 hero::GetMysticismBonus() const
 {
     static const i32 mysticism_bonus[kNumMasteries + 1] = { 1, 2, 3, 4 };
-    if (Era::advancedClasses())
-        return Era::recoveryBonus(this,false);
     i32 bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
     if (SSLevel[eSecSkillMysticism] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
-            bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
+            bonus = Era::specialtyAmount(*this, bonus);
             bonus++;
         }
     }
@@ -5254,9 +5251,7 @@ i32 hero::GetMysticismBonus() const
         bonus += 2;
     if (IsWieldingArtifact(eArtifactMysticOrbOfMana))
         bonus += 3;
-    // Keep the morning rate and the mana hint on the same calculation.
-    // The rank floor is resolved before any specialist or computer bonus.
-    return min(i32(SHRT_MAX), Era::Rules::recovery(*this, bonus) + Era::recoveryBonus(this, false));
+    return Era::recoveryBonus(this, false, bonus);
 }
 
 // Retail bug: nothing applies this radius when it grows. A hero who is
@@ -5269,7 +5264,7 @@ i32 hero::GetVisibility() const
     if (SSLevel[eSecSkillScouting] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillScouting)
-            visibility = i32(visibility * (Level * Era::skillSpecialty() + 1.0f));
+            visibility = Era::specialtyAmount(*this, visibility);
     }
     if (IsWieldingArtifact(eArtifactSpeculum))
         visibility++;
@@ -5336,12 +5331,8 @@ i32 hero::GetEstatesBonus() const
         Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]]);
     if (SSLevel[eSecSkillEstates] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
-            && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
-            if (Era::advancedClasses())
-                bonus += bonus * Level * 5 / 100;
-            else
-                bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
-        }
+            && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates)
+            bonus = Era::specialtyAmount(*this, bonus);
     }
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
         && akHeroSpecificAbilities[id].m_subject == GOLD)
@@ -5450,16 +5441,14 @@ double hero::GetLogisticsFactor() const
 
 i32 hero::GetNavigationFactor() const
 {
-    if (Era::advancedClasses())
-        return move_constants.m_sea[0];
-    i32 movement = Era::seaMovement(SSLevel[eSecSkillNavigation],
-        move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0]);
+    i32 specialty = 0;
     if (SSLevel[eSecSkillNavigation] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
-            movement += move_constants.m_sea[0] * Level / 20;
+            specialty = move_constants.m_sea[0] * Level / 20;
     }
-    return movement;
+    return Era::seaMovement(SSLevel[eSecSkillNavigation],
+        move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0], specialty);
 }
 
 double hero::GetSorceryFactor() const
@@ -5791,7 +5780,7 @@ i32 hero::modify_spell_damage(SpellID spell, i32 damage,
         || ((school & eSchoolEarth) && IsWieldingArtifact(eArtifactOrbOfSilt))
         || ((school & eSchoolFire) && IsWieldingArtifact(eArtifactOrbOfTempestuousFire))
         || ((school & eSchoolWater) && IsWieldingArtifact(eArtifactOrbOfDrivingRain))) {
-        value = value * (Era::advancedClasses() ? 1.25f : 1.5f);
+        value = value * Era::elementalOrb(*this);
     }
     value = GetSorceryFactor() * value;
     if (target_army)
@@ -5953,10 +5942,10 @@ i32 hero::GetHeroSpellBonus(SpellID spell_id, i32 target_level, i32 value) const
             bonus = value >> 1;
             break;
         default:
-            // Advanced Classes gives 3% a level against every tier.
-            if (target_level >= 0)
-                bonus = static_cast<i32>(
-                    ceil(value * (Level / (Era::advancedClasses() ? 1 : target_level + 1)) * 0.03));
+            if (target_level >= 0) {
+                const i32 ordinary = static_cast<i32>(ceil(value * (Level / (target_level + 1)) * 0.03));
+                bonus = Era::specialtyAmount(*this, value, ordinary, target_level);
+            }
             break;
         }
     }

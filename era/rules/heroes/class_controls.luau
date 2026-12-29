@@ -192,6 +192,15 @@ end
 
 local resourceNames = {"Wood", "Mercury", "Ore", "Sulfur", "Crystal", "Gems", "Gold"}
 
+local function controls(e: E.ScreenControls, r: E.ScreenControlsResult)
+    if e.screen == "hero" then
+        -- Both arrows open the artifact sets even with an empty backpack.
+        r.backpackArrows = true
+    elseif e.screen == "townMenu" then
+        W.townServices(e, r)
+    end
+end
+
 local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
     if not e.down then return end
     local right = e.device == "right"
@@ -252,5 +261,5 @@ end
 
 return table.freeze({
     personSheet = personSheet, personControl = personControl, levelUp = levelUp,
-    introduction = introduction, shortcuts = shortcuts,
+    introduction = introduction, controls = controls, shortcuts = shortcuts,
 })
