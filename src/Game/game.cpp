@@ -35,6 +35,7 @@
 #include "era_gear.h"
 #include "era_party.h"
 #include "era_calendar.h"
+#include "era_cells.h"
 #include "era_freelancers.h"
 #include "era_input.h"
 #include "era_hooks.h"
@@ -6094,7 +6095,7 @@ void game::ClaimTown(i32 townId, i32 newPlayerOwner, bool bIsRemoteMove, bool ch
 void game::ClaimMine(i32 mineId, i32 newPlayerOwner, type_action_type action_type)
 {
     mine& current_mine = minePool[mineId];
-    if (newPlayerOwner >= 0 && Era::depleted(mineId))
+    if (newPlayerOwner >= 0 && Era::closedMine(mineId))
         return;
     type_point location(current_mine.mapX, current_mine.mapY,
                         current_mine.mapZ);
@@ -6740,7 +6741,6 @@ void game::PerDay()
         }
     }
 
-    Era::drainMines();
     Era::ageMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(END_GAME_FORCE_NONE);

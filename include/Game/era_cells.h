@@ -37,6 +37,8 @@ bool targetAt(const type_point& point, MapTarget& out);
 // An omitted point is never counted. A missing pick leaves kind at -1.
 int findTarget(int kind, int value, const type_point* omit, bool covered, int pick, MapTarget& out);
 
+// Nobody can own a mine whose entrance was closed. The pool keeps its entry.
+bool closedMine(int index);
 // The id in the mine pool, or -1 at the end of the same search.
 int nextMine(type_point& at);
 }

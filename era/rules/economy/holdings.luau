@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
 
 local function commonDivisor(a: number, b: number): number
     while b ~= 0 do
@@ -42,17 +43,40 @@ local function market(_: E.DayStarted, _: E.DayStartedResult)
     end
 end
 
-local function reserves(e: E.MineReserve, r: E.MineReserveResult)
-    local depth = math.max(1, e.width // 36) + (if e.underground then 1 else 0)
-    r.minimum = G.measure("duration", 0, {rank = depth, low = 1, high = 1073741823})
-    r.maximum = r.minimum * 2
+-- Days of ore under each mine, -1 once it has run dry. A mine that appears
+-- later has no entry and never runs out.
+local ore = State.object("finite_mines.days")
+
+local function dig(_: E.DayStarted, _: E.DayStartedResult)
+    local game = W.game
+    local mines = game:objects(C.object.mine)
+    if game.day == 1 then
+        local depth = math.max(1, game.size // 36) + (if game.layers > 1 then 1 else 0)
+        local least = G.measure("duration", 0, {rank = depth, low = 1, high = 1073741823})
+        for _, mine in ipairs(mines) do
+            if mine.resource >= 0 then ore:set(mine, G.roll(least, 2 * least)) end
+        end
+        return
+    end
+    for _, mine in ipairs(mines) do
+        if not mine.owner then continue end
+        local days = ore:get(mine)
+        if days > 1 then
+            ore:set(mine, days - 1)
+        elseif days == 1 then
+            ore:set(mine, -1)
+            mine:close()
+        end
+    end
 end
 
-local function oreLeft(e: E.MineInfo, r: E.MineInfoResult)
-    local resource = C.resource
-    local rate = if e.resource == resource.gold then 1000
-        elseif e.resource == resource.wood or e.resource == resource.ore then 2 else 1
-    r.amount = math.clamp(e.remaining * rate, 0, 2147483647)
+-- Anybody may see what is left of a claimed mine, at today's rate.
+local function oreLeft(e: E.Looking, r: E.LookingResult)
+    local mine = e.object
+    if not e.popup or not mine or mine.site ~= C.object.mine or not mine.owner or mine.resource < 0 then return end
+    local lines = string.split(e.text, "\n")
+    r.text = mine.name .. "\n    " .. (lines[2] or "")
+    r.picture, r.number = mine.resource, math.clamp(ore:get(mine) * mine.yield, 0, 2147483647)
 end
 
 local function flags(_e: E.Scenario, r: E.ScenarioResult)
@@ -178,7 +202,7 @@ local function transfer(e: E.Transfer, r: E.TransferResult)
 end
 
 return table.freeze({
-    market = market, reserves = reserves, oreLeft = oreLeft, flags = flags,
+    market = market, dig = dig, oreLeft = oreLeft, flags = flags,
     harvest = harvest, delivery = delivery, release = release, unite = unite, gifts = gifts,
     marketHint = marketHint, transfer = transfer, commonDivisor = commonDivisor,
 })

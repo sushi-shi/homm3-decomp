@@ -9,7 +9,7 @@
   },
   "finite_mines": {
     "description": "Mines have limited reserves. Only days in production consume them. Right-click a claimed mine to see how much remains at today's rate. Larger maps have deeper seams.",
-    "events": {"MineReserve": "holdings.reserves", "MineInfo": "holdings.oreLeft"},
+    "events": {"DayStarted": "holdings.dig", "Looking": "holdings.oreLeft"},
     "attributes": ["duration"],
     "bindings": [
       {"rule": "towns_rates.life", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]}

@@ -80,6 +80,12 @@ bool present(const playerData& self);
 int wareOf(const TArtifact* wares, Call& c);
 int setWareOf(TArtifact* wares, Call& c);
 
+// What waits in a windmill, water wheel, mystical garden or warehouse, also
+// under a hero.
+bool siteStock(NewmapCell& cell, int& resource, int& amount);
+// The mine on the square of a call, also under a hero. No lighthouse.
+mine* mineAt(const Call& c);
+
 #include "world_prototypes.inc"
 
 }

@@ -1098,7 +1098,6 @@ static void beginMap()
     lateClasses();
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.
-    initMines();                         // 755
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(THeroID(h)), false);

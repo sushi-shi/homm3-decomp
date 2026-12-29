@@ -29,8 +29,11 @@ bool visiting(const hero& who, const type_point& at, bool human);
 void visited(const hero& who, const type_point& at, bool human);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
-void looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
-             char* text, unsigned size);
+struct Glance {
+    int picture, number;   // the picture of a popup, -1 for none
+};
+Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
+               char* text, unsigned size);
 // Two heroes of one team meet, before the game trades spells and troops.
 // False if one of them is gone afterwards.
 bool heroesMeet(const hero& who, const hero& other, bool human);

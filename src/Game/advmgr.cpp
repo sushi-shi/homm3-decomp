@@ -5509,8 +5509,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
-            if (testCell->type == MINE && Era::mineHint(testCell->extraInfo))
-                return;
             if (Era::adventurePopup(testCell,type_point(cellX,cellY,map_point.z),iPlayer) ||
                 Era::preview(testCell,map_point,iPlayer,true))
                 return;
@@ -6420,9 +6418,14 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             Era::siteHint(testCell, iPlayer, true);
             Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
             Era::enhancedHint(testCell, true);
-            Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
+            const Era::Glance shown =
+                Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
             if (Era::leaveBehind(gpGame->GetHero(gpCurPlayer->currHero), map_point, gText))
                 return;
+            if (shown.picture >= 0) {
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, shown.picture, shown.number, -1, 0, -1, 0, -1, 0);
+                return;
+            }
         }
     }
 

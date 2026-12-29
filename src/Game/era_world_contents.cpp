@@ -75,7 +75,10 @@ int objectAmount(NewmapCell& self, Call& c)
     case WINDMILL: return number(c, self.wind_mill_info.amount);
     case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * 500);
     case MONSTER: return number(c, self.monster_info.qty);
-    default: return number(c, 0);
+    default: {
+        int resource, amount;
+        return number(c, siteStock(self, resource, amount) ? amount : 0);
+    }
     }
 }
 
@@ -124,7 +127,11 @@ int objectResource(NewmapCell& self, Call& c)
     case RESOURCE: return number(c, self.objectIndex);
     case CAMPFIRE: return number(c, self.extraInfo & 15);
     case WINDMILL: return number(c, self.wind_mill_info.resource);
-    default: return number(c, -1);
+    default: {
+        const mine* source = mineAt(c);
+        int resource, amount;
+        return number(c, source ? source->type : siteStock(self, resource, amount) ? resource : -1);
+    }
     }
 }
 

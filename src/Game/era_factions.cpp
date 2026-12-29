@@ -956,7 +956,7 @@ void foundKingdom()
             mine& source = gpGame->minePool[i];
             const type_point at(source.mapX,source.mapY,source.mapZ);
             if (source.playerOwner != NO_PLAYER || unsigned(source.type) >= NUM_RESOURCES ||
-                source.is_abandoned || source.m_guards.HasCreatures() || depleted(i) || !at.is_valid())
+                source.is_abandoned || source.m_guards.HasCreatures() || !at.is_valid())
                 continue;
             const NewmapCell* gate = gpGame->get_cell(at);
             if (gate->get_map_object() == MINE && gate->get_map_extraInfo() == i)

@@ -796,9 +796,10 @@ townNumber = Choice("income growth")
 event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The player points at a map object or right-clicks it. The result starts
-# as the game's own text. "hero" is the selected hero of that player.
+# as the game's own text. "hero" is the selected hero of that player. A
+# popup can show one picture, a kind and a number as in dialogs, -1 for none.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
-      dict(text=Text(768)), preview=True)
+      dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
@@ -810,8 +811,6 @@ event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(not
 # "gift" is a handover between players, "returned" a giver taking it back.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
                            visible=bool, gift=bool, returned=bool, tyrant=bool), dict())
-event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stock, maximum=stock))
-event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(amount=stock))
 
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),

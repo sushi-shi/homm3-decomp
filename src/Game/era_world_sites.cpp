@@ -1,8 +1,11 @@
 #include "era_world_impl.h"
 #include "adventureobjecttype.h"
+#include "advmgr.h"
+#include "text.h"
 #include "era_cells.h"
 #include "era_changes.h"
 #include "era_creatures.h"
+#include "era_mithril.h"
 #include "era_sites.h"
 #include "bridge.h"
 
@@ -66,6 +69,16 @@ int objectClaim(NewmapCell& self, Call& c)
     }
 }
 
+bool siteStock(NewmapCell& cell, int& resource, int& amount)
+{
+    const Uncovered below(&cell);
+    HarvestView site = {0};
+    snapshotHarvest(site, cell, -1);
+    resource = site.resource;
+    amount = site.amount;
+    return site.active != 0;
+}
+
 int objectCollect(NewmapCell& self, Call& c)
 {
     if (!findPlayer(c.args[0]) || gpGame->playerDead[c.args[0]])
@@ -76,6 +89,55 @@ int objectCollect(NewmapCell& self, Call& c)
     if (!site.active || site.amount <= 0)
         return refuse(c, "nothing waits here");
     return collectHarvest(site, self, c.args[0]) ? Done : refuse(c, "the stock would pass the limit");
+}
+
+mine* mineAt(const Call& c)
+{
+    MapTarget it;
+    if (!targetAt(squarePoint(c.id), it) || it.kind != MINE || it.pool < 0)
+        return NULL;
+    mine& source = gpGame->minePool[it.pool];
+    return unsigned(source.type) < NUM_RESOURCES ? &source : NULL;
+}
+
+int objectName(NewmapCell& self, Call& c)
+{
+    const mine* source = mineAt(c);
+    const Uncovered below(&self);
+    return words(c, source ? gMineDescriptions[source->type] : kindName(&self));
+}
+
+int objectYield(NewmapCell&, Call& c)
+{
+    const mine* source = mineAt(c);
+    return number(c, source ? mineYield(int(source - &gpGame->minePool[0]), source->type,
+                                        gMineCharacteristics[source->type]) : 0);
+}
+
+// A sign takes the entrance of a closed mine.
+//
+//     . M M .        . M M .
+//     . M M .   ->   . M M .
+//     . . M @        . . S @       @ hero, S sign, can no longer be entered
+int objectClose(NewmapCell& self, Call& c)
+{
+    const type_point at = squarePoint(c.id);
+    if (!mineAt(c))
+        return refuse(c, "this is not an open mine");
+    if (gpAdvManager)
+        gpAdvManager->showPlace(at, 500);
+    mineAt(c)->playerOwner = NO_PLAYER;
+    const Uncovered below(&self);
+    if (hasTemplate(SIGN, 0))
+        gpGame->InsertObject(at.x, at.y, at.z, SIGN, 0, 0);
+    // UN:I uses a sign for the drawing and OBJ_BLANK_1 for the object.
+    // TR:E1 P0 clears the entrance and sets the blocked bit.
+    self.type = TAdventureObjectType(1);
+    self.objectIndex = 0;
+    self.is_trigger = false;
+    self.IsBlocked = true;
+    self.Passable = false;
+    return Done;
 }
 
 static generator* dwellingAt(const Call& c)

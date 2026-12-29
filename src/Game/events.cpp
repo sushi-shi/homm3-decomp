@@ -1941,8 +1941,6 @@ void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
 void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                              type_point point, bool human)
 {
-    if (Era::depleted(cell->extraInfo))
-        return;
     mine* current_mine = &gpGame->minePool[cell->extraInfo];
     i32 owner = current_mine->playerOwner;
     if (gpGame->OnSameTeam(owner, giCurPlayer)) {

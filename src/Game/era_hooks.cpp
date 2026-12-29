@@ -172,11 +172,12 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
-void looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
-             char* text, unsigned size)
+Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
+               char* text, unsigned size)
 {
+    Glance shown = { -1, 0 };
     if (!handles(onLooking) || !cell || cell->type == NOTHING || !text || !size || unsigned(player) >= kNumPlayers)
-        return;
+        return shown;
     Looking e = {0};
     LookingResult r = {{0}};
     e.object = square(at);
@@ -185,11 +186,15 @@ void looking(const NewmapCell* cell, const type_point& at, const hero* who, int 
     e.popup = popup;
     strncpy(e.text, text, sizeof(e.text) - 1);
     strncpy(r.text, text, sizeof(r.text) - 1);
+    r.picture = -1;
     if (!emit(e, r))
-        return;
+        return shown;
     r.text[sizeof(r.text) - 1] = 0;
     strncpy(text, r.text, size - 1);
     text[size - 1] = 0;
+    shown.picture = r.picture;
+    shown.number = r.number;
+    return shown;
 }
 
 bool heroesMeet(const hero& who, const hero& other, bool human)

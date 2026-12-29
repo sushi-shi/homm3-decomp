@@ -269,8 +269,11 @@ get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
 get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")
 # One set of names for what the kinds of objects hold.
 var("Object", "amount", INT, "How much it holds: the gold of a pile or a chest, the units of another pile, a campfire "
-    "or a windmill, or the size of a band.")
-var("Object", "resource", INT, "What a pile, a campfire or a windmill gives, -1 for other objects.")
+    "or a windmill, or the size of a band. A water wheel, a mystical garden and a warehouse can only be read.")
+var("Object", "resource", INT, "What a pile, a campfire, a mine, a mill or another weekly site gives, -1 for other objects.")
+get("Object", "yield", INT, "What a mine brings its owner today, with the week and its improvements.")
+get("Object", "name", TEXT, "What the game calls it.")
+command("Object", "close", [], "Shut a mine for good. It loses its owner, and a sign bars the entrance.")
 var("Object", "artifact", INT, "The artifact lying there, hidden in a chest or carried by a band, -1 for none.")
 var("Object", "lesson", INT, "The skill a Witch Hut teaches, -1 for other objects.")
 get("Object", "spell", INT, "The spell of a scroll, -1 for other objects.")

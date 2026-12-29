@@ -187,6 +187,17 @@ int findTarget(int kind, int value, const type_point* omit, bool covered, int pi
     return hits;
 }
 
+bool closedMine(int index)
+{
+    const mine& source = gpGame->minePool[index];
+    const type_point at(source.mapX, source.mapY, source.mapZ);
+    // An entry without a place yet belongs to a map that is still being read.
+    if (unsigned(source.type) >= NUM_RESOURCES || !onMap(at))
+        return false;
+    const NewmapCell* gate = gpGame->get_cell(at);
+    return gate->type == TAdventureObjectType(1) && !gate->is_trigger;
+}
+
 // Option 755 and the deeds of WoG 31 both enumerate type 53 with UN:U.
 // A mine's place in the ownership list need not match its entrance's
 // place on the map. A hero on the entrance still leaves the mine there.

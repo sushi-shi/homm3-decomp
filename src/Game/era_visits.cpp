@@ -750,7 +750,7 @@ bool AdventureVisit::enter()
         if (provides(listener,"careers"))
             e.unlock = secretClasses();
         e.mapRules = activeMapRules();
-        if (cell->type == MINE && !depleted(cell->extraInfo))
+        if (cell->type == MINE)
             snapshotGuards(e.guard,*cell,p);
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         e.market = marketplace(*cell);
@@ -766,7 +766,7 @@ bool AdventureVisit::enter()
             if (!refresh(h,cell) || !activeListener(listener))
                 return false;
             if (e.guard.kind != GuardKindMine || !onlyGuards(r) || gpGame->get_current_turn() != e.visit.day ||
-                depleted(cell->extraInfo) || !applyGuards(e.guard,r.guard,*cell,p))
+                !applyGuards(e.guard,r.guard,*cell,p))
                 rejectRequest(listener,"invalid guard change on entry");
             continue;
         }
