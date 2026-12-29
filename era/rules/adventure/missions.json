@@ -327,6 +327,7 @@
       "newTarget": "Choose another target?",
       "refund": "The contract is cancelled. Your gold and the company remain available.",
       "chooseHero": "Choose a visible enemy hero.",
+      "prey": "{hero} ({kingdom}, {x:int}, {y:int})",
       "unavailable": "No eligible target is in sight.",
       "huntHero": "The company will hunt {hero}.",
       "chooseKingdom": "Choose a hostile kingdom.",
@@ -336,9 +337,9 @@
       "betrayed": "The company recognizes its employer's colors and disbands."
     },
     "events": {
-      "Contracts": "guild_contracts.roster",
-      "Freelancers": "guild_contracts.quote",
-      "HirerTalk": "guild_contracts.talk"
+      "DayStarted": [{"rule": "guild_contracts.roster", "priority": 4250}, {"rule": "guild_contracts.review", "priority": 5150}],
+      "Visiting": "guild_contracts.visit",
+      "BandStrikes": "guild_contracts.strike"
     },
     "attributes": ["growth"],
     "bindings": [

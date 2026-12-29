@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_roamers.h"
 #include "era_rules.h"
 #include "adventureobjecttype.h"
 #include "advmgr.h"
@@ -305,6 +306,15 @@ int objectPopulate(NewmapCell& self, Call& c)
 int objectRoam(NewmapCell& self, Call& c)
 {
     return letRoam(self) ? Done : refuse(c, "only a band can wander, and not too many of them");
+}
+
+int objectRoamer(NewmapCell& self, Call& c) { return number(c, roamerOf(self) + 1); }
+
+int objectPursue(NewmapCell& self, Call& c)
+{
+    if (c.args[0] < 1 || c.args[0] > 255)
+        return fault(c, "a band sees 1 to 255 squares far");
+    return sendRoamer(self, c.args[1], c.args[2], c.args[0]) ? Done : refuse(c, "the band does not wander");
 }
 
 int objectName(NewmapCell& self, Call& c)

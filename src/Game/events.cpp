@@ -40,7 +40,7 @@
 #include "era_actions.h"
 #include "era_party.h"
 #include "era_calendar.h"
-#include "era_freelancers.h"
+#include "era_roamers.h"
 #include "era_abyss.h"
 #include "era_emissary.h"
 #include "era_magic.h"
@@ -3764,8 +3764,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case FREELANCERS_GUILD:
         if (!human_player)
             break;
-        if (!Era::freelancers(current_hero,point,human_player))
-            DoFreelancersGuild(current_hero);
+        DoFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
         type_quest_guard& questGuard = map->m_questGuardList[cell->extraInfo];
@@ -3930,8 +3929,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventMine(cell, current_hero, point, human_player);
         break;
     case MONSTER:
-        if (Era::dismissBand(current_hero,cell,point,human_player))
-            break;
         // The engine asks the scripts a second time here (Enter2Monster2,
         // 0x4A9475). Only Plunder draws again.
         visit.approach(*current_hero, *cell, true);
@@ -4276,10 +4273,9 @@ void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
         return;
     }
     visit.approach(*current_hero, *cell);
-    if (visit.use() && visit.refresh(current_hero, cell) &&
-        !Era::dismissBand(current_hero, cell, point, human_player)) {
+    if (visit.refresh(current_hero, cell) && !Era::visiting(*current_hero, point, human_player) &&
+        visit.use() && visit.refresh(current_hero, cell))
         DoEventWanderingMonster(cell, current_hero, point, human_player);
-    }
     visit.finish();
 }
 

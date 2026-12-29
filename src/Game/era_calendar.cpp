@@ -189,17 +189,10 @@ void updateGuarded(const type_point& point)
         }
 }
 
-int bandKey(int band)
-{
-    // Older saves keep other numbers below this.
-    return 1000+band*8;
-}
-
 void releaseBand(int i)
 {
     store(WanderingTroops,i,0);
-    for (int j=0; j<8; ++j)
-        store(HiredBand,bandKey(i)+j,0);
+    Store::disband(i);
 }
 
 int roamers()

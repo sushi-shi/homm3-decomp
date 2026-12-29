@@ -149,6 +149,8 @@ bool mustering(const town& site);
 int dailyMovement(const hero& who, bool sailing, int points);
 int manaLimit(const hero& who, int points);
 int nightMana(const hero& who, int points);
+// A band that wanders over the map reaches a hero and attacks.
+void bandStrikes(const type_point& at, const hero& prey, bool human);
 // The words for a specialty that a rule gave to a hero. `title` holds the
 // name of its subject.
 void specialtyText(const hero& who, char* title, unsigned titleSize, char* text, unsigned textSize);

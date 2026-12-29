@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_roamers.h"
 #include "textresource.h"
 #include "text.h"
 #include "cmbtmgr.h"
@@ -155,6 +156,16 @@ int gameSetTeams(Call& c)
 
 int gameMinesChange(Call& c) { return number(c, changingMines()); }
 int gameGroundLocked(Call& c) { return number(c, magicPlains()); }
+int gameBands(Call& c)
+{
+    for (int band = 0; band < Wanderers; ++band) {
+        type_point at;
+        if (roamerAt(band, at))
+            append(c, squareOf(at.x, at.y, at.z));
+    }
+    return Done;
+}
+
 int gameRoamers(Call& c) { return number(c, roamers()); }
 
 int gameResourceName(Call& c)

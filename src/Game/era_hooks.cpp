@@ -648,6 +648,16 @@ void specialtyText(const hero& who, char* title, unsigned titleSize, char* text,
     copyText(text, textSize, r.text);
 }
 
+void bandStrikes(const type_point& at, const hero& prey, bool human)
+{
+    if (!handles(onBandStrikes) || !inPlay(prey))
+        return;
+    BandStrikes e = { square(at), prey.id, human };
+    BandStrikesResult r;
+    emit(e, r);
+    World::settle();
+}
+
 void heroBeaten(const hero& who, int player, const hero* victor, int winner, const town* site, bool escaped, bool human)
 {
     if (!handles(onHeroBeaten) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || who.playerOwner >= 0)

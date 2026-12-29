@@ -4,6 +4,7 @@
 #include "era_creature_bank.h"
 #include "era_sites.h"
 #include "era_options.h"
+#include "era_calendar.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -114,13 +115,39 @@ int objectEntrance(NewmapCell& self, Call& c)
     return number(c, squareOf(at.x, at.y, at.z));
 }
 
+// The author of a map gives a band a message in a list that rules share.
+static MonsterData* speaker(const NewmapCell& self)
+{
+    std::vector<MonsterData>& list = gpGame->worldMap.CustomMonsterList;
+    return self.type == MONSTER && self.monster_info.custom && self.monster_info.index < list.size() ?
+        &list[self.monster_info.index] : NULL;
+}
+
 int objectInscription(NewmapCell& self, Call& c)
 {
+    if (const MonsterData* band = speaker(self))
+        return words(c, band->Message.c_str());
     return words(c, writing(self) ? signLine(self, squarePoint(c.id)) : "");
 }
 
 int objectInscribe(NewmapCell& self, Call& c)
 {
+    if (MonsterData* band = speaker(self)) {
+        band->Message = c.text;
+        return Done;
+    }
+    if (self.type == MONSTER && *c.text) {
+        ExtraInfoUnion info;
+        info.extraInfo = self.extraInfo;
+        if (!setUpBand(info, c.text, eArtifactNone))
+            return refuse(c, "too many bands have something to say");
+        self.extraInfo = info.extraInfo;
+        if (unsigned(self.object_type_index) < gpGame->worldMap.Objects.size())
+            gpGame->worldMap.Objects[self.object_type_index].extraInfo = self.extraInfo;
+        return Done;
+    }
+    if (self.type == MONSTER)
+        return Done;
     Sign* sign = writing(self);
     if (!sign)
         return refuse(c, "nothing can be written on this object");

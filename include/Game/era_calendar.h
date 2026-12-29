@@ -51,8 +51,6 @@ enum { KnownWanderers = 48, Wanderers = 1000 };
 // The first of these places of wandering monsters that is free, or -1.
 int wanderSlot(int places);
 void releaseBand(int i);
-// Where the numbers of a hired company begin in HiredBand. The first is 0 for all others.
-int bandKey(int band);
 // Renews the marks of guarded cells around a monster that came or went.
 void updateGuarded(const type_point& point);
 // The widths of MonsterInfo.index and the pickup and bank indices.

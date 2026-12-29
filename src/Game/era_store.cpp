@@ -6,6 +6,7 @@
 #include "era.h"
 #include "era_battle_memory.h"
 #include "era_store.h"
+#include "era_calendar.h"
 
 #include <map>
 #include <stdio.h>
@@ -126,6 +127,7 @@ bool validOwner(int scope, int owner)
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare: return unsigned(owner) < 0x20000;
+    case ScopeBand: return unsigned(owner) < Wanderers;
     case ScopeRow: return unsigned(owner) < 1024;
     case ScopeBattle: return BattleStorage::fields() && owner == 0;
     case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
@@ -218,6 +220,8 @@ void clearMap()
 
 void depart(int hero) { copy(ScopeCareer, ScopeLuggage, hero); }
 void arrive(int hero) { copy(ScopeLuggage, ScopeCareer, hero); }
+
+void disband(int band) { drop(ScopeBand, band); }
 
 void expire(int hero)
 {

@@ -32,7 +32,7 @@
 #include "era_demolition.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
-#include "era_freelancers.h"
+#include "era_roamers.h"
 #include "era_inventory.h"
 #include "era_mithril.h"
 #include "era_mixed.h"

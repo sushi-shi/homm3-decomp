@@ -1,4 +1,6 @@
 #include "era_world_impl.h"
+#include "era_sites.h"
+#include "adventureobjecttype.h"
 #include "recruit.h"
 #include "artifact.h"
 #include "creaturetype.h"
@@ -220,6 +222,7 @@ int creatureTownUpgrade(TCreatureTypeTraits& self, Call& c)
     return handle(c, next != c.id && findCreature(next) && creatureTable[next].level == self.level ? next : -1);
 }
 
+int creatureWanders(TCreatureTypeTraits&, Call& c) { return number(c, hasTemplate(MONSTER, c.id)); }
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {

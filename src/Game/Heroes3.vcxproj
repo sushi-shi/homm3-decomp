@@ -164,7 +164,7 @@
     <ClCompile Include="era_field.cpp" />
     <ClCompile Include="era_field_training.cpp" />
     <ClCompile Include="era_forest.cpp" />
-    <ClCompile Include="era_freelancers.cpp" />
+    <ClCompile Include="era_roamers.cpp" />
     <ClCompile Include="era_garrison.cpp" />
     <ClCompile Include="era_gear.cpp" />
     <ClCompile Include="era_generation.cpp" />
@@ -534,7 +534,7 @@
     <ClInclude Include="..\..\include\Game\era_field_training.h" />
     <ClInclude Include="..\..\include\Game\era_forest.h" />
     <ClInclude Include="..\..\include\Game\era_frame.h" />
-    <ClInclude Include="..\..\include\Game\era_freelancers.h" />
+    <ClInclude Include="..\..\include\Game\era_roamers.h" />
     <ClInclude Include="..\..\include\Game\era_garrison.h" />
     <ClInclude Include="..\..\include\Game\era_gear.h" />
     <ClInclude Include="..\..\include\Game\era_generation.h" />

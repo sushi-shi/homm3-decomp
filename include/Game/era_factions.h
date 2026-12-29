@@ -19,7 +19,7 @@ bool canRecruit(int id, int player);
 // Nobody plays this color and nothing on the map is theirs.
 bool vacant(int color);
 // A vacant color joins the game, on the team of an ally or on its own with
-// -1. It may last some days without a town, -1 for any time.
+// -1. It may last some days without a town, or with -1 the game's own week.
 bool enterPlayer(int color, int days, int ally);
 // Whether nobody has had a hero yet. Puts one who serves nobody on clear land.
 bool idleHero(int id);

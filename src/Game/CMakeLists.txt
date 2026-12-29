@@ -152,7 +152,7 @@ set(era_sources
   era_party.cpp
   era_chests.cpp
   era_calendar.cpp
-  era_freelancers.cpp
+  era_roamers.cpp
   era_landmarks.cpp
   era_skills.cpp
   era_input.cpp

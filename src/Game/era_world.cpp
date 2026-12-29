@@ -48,7 +48,7 @@
 #include "era_commanders.h"
 #include "era_gear.h"
 #include "era_calendar.h"
-#include "era_freelancers.h"
+#include "era_roamers.h"
 #include "era_research.h"
 #include "era_enhancement.h"
 #include "era_landmarks.h"
@@ -920,7 +920,7 @@ void newDay()
     beginDay();
     Occasion rules(onDayStarted);
     TurnOrder day(TurnPhaseDay, -1, true, &rules);
-    const bool monday = gpGame->day == 1, later = gpGame->get_current_turn() > 1;
+    const bool later = gpGame->get_current_turn() > 1;
     if (!day.before(5200))
         return;
     burnTrees();
@@ -944,8 +944,6 @@ void newDay()
     // Academy, 4350, and those of the School of Wizardry, 4150.
     if (!day.before(4300))
         return;
-    if (monday)
-        drawCompanies();                 // 57
     if (!day.before(4100))
         return;
     if (!later)

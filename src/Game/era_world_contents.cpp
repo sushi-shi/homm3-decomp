@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_roamers.h"
 #include "era_factions.h"
 #include "adventureobjecttype.h"
 #include "adventuremapwindow.h"
@@ -635,6 +636,9 @@ int objectRemove(NewmapCell& self, Call& c)
 {
     if (!gpAdvManager || self.type == HERO || self.type == BOAT || self.type == TOWN || !self.is_trigger)
         return refuse(c, "only an object with an entrance can go, and no hero, boat or town");
+    const int band = roamerOf(self);
+    if (band >= 0)
+        releaseBand(band);
     changed(self.type == MONSTER);
     gpAdvManager->EraseObj(&self, squarePoint(c.id), true);
     return Done;
@@ -709,6 +713,22 @@ int squareGate(NewmapCell& self, Call& c)
     return Done;
 }
 
+// A band, a pile or an artifact fills the square of its entrance alone. Its
+// picture may stand before a building or a tree. X is the entrance:
+//
+//     band   . .      building  # # #
+//            . X                # X #
+static bool fillsOneSquare(const CObjectType& shape)
+{
+    for (int dy = 0; dy < shape.Height; ++dy)
+        for (int dx = 0; dx < shape.Width; ++dx) {
+            const unsigned bit = CObjectType::_getBitPos(dx, dy);
+            if (dx || dy ? !shape.PassableMask[bit] || shape.TriggerMask[bit] : !shape.TriggerMask[bit])
+                return false;
+        }
+    return true;
+}
+
 int squarePlace(NewmapCell& self, Call& c)
 {
     const int kind = c.args[0], subtype = c.args[1];
@@ -720,11 +740,12 @@ int squarePlace(NewmapCell& self, Call& c)
     if (!pictured(kind, subtype))
         return refuse(c, "this game has no such object or lacks its picture");
     const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype);
-    const bool water = self.GroundSet == eTerrainWater;
+    const bool water = self.GroundSet == eTerrainWater, alone = fillsOneSquare(*shape);
     for (int dy = 0; dy < shape->Height; ++dy)
         for (int dx = 0; dx < shape->Width; ++dx) {
             const unsigned bit = CObjectType::_getBitPos(dx, dy);
-            if ((dx || dy) && shape->PassableMask[bit] && !shape->TriggerMask[bit] && !shape->PlacementMask[bit])
+            if ((dx || dy) && shape->PassableMask[bit] && !shape->TriggerMask[bit] &&
+                (alone || !shape->PlacementMask[bit]))
                 continue;
             const NewmapCell* cell = findObject(squareOf(at.x - dx, at.y - dy, at.z));
             if (!cell || !open(*cell, water))

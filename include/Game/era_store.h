@@ -16,6 +16,9 @@ namespace Era {
 // A career belongs to a hero as well and follows to the next map of a
 // campaign. Luggage holds the careers between two maps. No rule names it.
 //
+// A band that wanders over the map has numbers of its own as long as it does,
+// wherever it goes. Its owner is its place among those bands.
+//
 // Three more scopes belong to the current battle: the battle itself, a side
 // and a stack. They are forgotten when the battle ends and never saved. When
 // a battle is fought again, the saved numbers go back to what they were before
@@ -23,7 +26,7 @@ namespace Era {
 namespace Store {
 // Saved with each field. Append new scopes and keep the span.
 enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeRow, ScopeCareer, ScopeLuggage,
-             ScopeCount, ScopeSpan = 16,
+             ScopeBand, ScopeCount, ScopeSpan = 16,
              // Those of a battle come after all that are saved.
              ScopeBattle = ScopeSpan, ScopeSide, ScopeStack };
 struct BattleKey {
@@ -43,6 +46,8 @@ void clearMap();
 // A hero leaves for the next map of a campaign, or takes a place there.
 void depart(int hero);
 void arrive(int hero);
+// A band stopped wandering and leaves its place to another one.
+void disband(int band);
 // Another hero takes over this number and starts without a history.
 void expire(int hero);
 // Before a battle that may be fought again, and back to that moment.

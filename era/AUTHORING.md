@@ -498,8 +498,9 @@ older `Landmark`, `AdventureQuery` and `Visit` events until they move.
 `refill:get(buoy)` and writes `refill:set(buoy, game.day + 7)`. Fields
 exist for the game, a player, a hero, a town and a map square. A field
 nobody wrote is zero. `State.career` is a hero's field too, and the hero
-takes it along to the next map of a campaign. A battle that is fought
-again starts from the numbers it found.
+takes it along to the next map of a campaign. `State.band` belongs to a
+band that wanders over the map and goes where it goes. A battle that is
+fought again starts from the numbers it found.
 
 `BuildingUsed` comes when a person clicks a building in the town screen.
 Set `r.handled` to take the place of what the game does there. The

@@ -318,7 +318,7 @@
     <ClCompile Include="era_forest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_freelancers.cpp">
+    <ClCompile Include="era_roamers.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_garrison.cpp">
@@ -1352,7 +1352,7 @@
     <ClInclude Include="..\..\include\Game\era_frame.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_freelancers.h">
+    <ClInclude Include="..\..\include\Game\era_roamers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_garrison.h">

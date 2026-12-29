@@ -138,6 +138,7 @@ get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
 get("Game", "minesChange", BOOL, "A law of this map changes what the mines yield from time to time.")
 get("Game", "groundLocked", BOOL, "A law of this map keeps all magical ground as it is.")
+get("Game", "bands", List(Ref("Object")), "The bands that wander over the map.")
 get("Game", "roamers", INT, "How many bands wander over the map. The game keeps track of 48.")
 query("Game", "resourceName", [("id", INT)], TEXT, "What the game calls a resource, 0 wood to 7 mithril.")
 query("Game", "canAlly", [("teams", List(INT))], BOOL,
@@ -346,8 +347,9 @@ get("Player", "banner", TEXT, "What the game writes on this player's property, s
 get("Player", "vacant", BOOL, "Nobody plays this color and nothing on the map is theirs. A rule can bring it into the game.")
 command("Player", "enter", [("days", INT), ("ally", Ref("Player", optional=True))],
         "Bring a vacant color into the game as a computer player without a stock, on the team of an ally or on one of "
-        "its own. It may last some days without a town, -1 for any time. Refused if the color is not vacant.")
-var("Player", "deadline", INT, "How many days the player can still last without a town, -1 for any time.")
+        "its own. It may last some days without a town, or with -1 the seven days that the game gives everybody. Refused "
+        "if the color is not vacant.")
+var("Player", "deadline", INT, "How many days the player can still last without a town. At -1 the game has not begun to count and gives a week.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
@@ -653,6 +655,11 @@ command("Object", "collect", [("player", Ref("Player"))],
         "Give what waits in a windmill, water wheel, mystical garden or warehouse to a player and leave it empty. "
         "Refused if nothing waits.")
 command("Object", "roam", [], "Let a band wander over the map from now on. Refused if there are too many.")
+get("Object", "roamer", INT, "The number of a band that wanders, from 1. It keeps the number wherever it goes, 0 if it stays.")
+command("Object", "pursue", [("sight", INT), ("hero", Ref("Hero", optional=True)), ("player", Ref("Player", optional=True))],
+        "Send a wandering band after a hero, after all heroes of a player or after whoever is nearest, whom it looks for "
+        "within so many squares. It attacks when it stands beside its prey, see `BandStrikes`. Without its prey it goes "
+        "after the nearest hero.")
 # A dwelling on the map breeds up to four kinds of creatures, a refugee
 # camp has one.
 command("Object", "populate", [("slot", INT), ("creature", INT), ("count", INT)],
@@ -686,7 +693,8 @@ command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
         "Close a pass with a garrison that nobody holds. Its entrance is this square. An upright gate closes a way that "
         "runs from west to east, and no magic works in a warded one.")
 command("Square", "place", [("kind", INT), ("subtype", INT)],
-        "Put an object on open ground, its lower right corner on this square. Refused if something is in the way.")
+        "Put an object on open ground, its lower right corner on this square. Refused if something is in the way. A band "
+        "or a pile needs this square alone.")
 
 entity("Army", "armyGroup", "Seven places for troops: a hero's, a town's or the guards of a map object.")
 get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to right.")
@@ -737,6 +745,7 @@ command("Creature", "boost", [("stat", INT), ("amount", INT)],
         "Add to attack 0, defense 1, least damage 2, most damage 3, health 4, speed 5 or growth 6 until the week ends.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
+get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")
 get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
 get("Creature", "bandHigh", INT, "The largest band that wanders the map.")
 get("Creature", "shots", INT, "Shots in a battle.")
@@ -784,9 +793,10 @@ get("Spell", "harmful", BOOL, "Meant for enemies.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
 get("Object", "hero", Ref("Hero"), "The hero who stands there.")
 get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")
-get("Object", "inscription", TEXT, "What a sign or an ocean bottle says, nothing for any other object.")
+get("Object", "inscription", TEXT, "What a sign or an ocean bottle says, or a band to those who come near. Nothing for any other object.")
 command("Object", "inscribe", [("text", TEXT)],
-        "Write a new text on a sign or into an ocean bottle. An empty one brings back the game's own line.")
+        "Write a new text on a sign or into an ocean bottle, or give a band something to say. An empty one brings back "
+        "the game's own line. Refused if too many bands have something to say.")
 
 # A battle side is 0 for the attacker and 1 for the defender. A hex is a
 # number from 0 to 186, see era/rules/api/hex.luau.

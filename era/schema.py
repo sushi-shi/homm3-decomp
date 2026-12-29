@@ -742,6 +742,8 @@ event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 # A hero leaves the service of a player: beaten, dismissed or "fled" to the
 # tavern after a retreat or a surrender.
 event("HeroLeft", dict(hero=Ref("Hero"), player=Ref("Player"), fled=bool), dict())
+# A band that wanders over the map has reached a hero and attacks now.
+event("BandStrikes", dict(object=Ref("Object", always=True), hero=Ref("Hero", always=True), human=bool), dict())
 # A battle is over, everything it brings is paid and a beaten hero of "player"
 # has left the map for good or, "escaped", for the tavern. "victor" and
 # "winner" are the hero and the player of the other side, "square" is where
@@ -1868,14 +1870,7 @@ event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=mach
                           skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
                           mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
       dict(text=Text(1000)))
-event("Contracts",dict(units=Array(bool,197)),dict(offers=Array(creatureId,6)))
-event("Freelancers",dict(unit=creatureId,tier=integer,day=integer,price=amount,one=Text(40),many=Text(40)),
-      dict(count=amount,cost=stock,line=Text(120)))
 # What the Freelancer's Guild says. "names" are the title of a window or the names of two pictures.
-event("HirerTalk",dict(topic=Choice("guild busy noEnemy nobody offers leave tooPoor confirm thanks whom "
-      "still refund whichHero unknownHero heroAway ownSelf ownHero huntHero whichPlayer huntPlayer words "
-      "betrayed"),unit=creatureId,count=amount,female=bool,one=Text(40),many=Text(40),name=Text(64)),
-      dict(text=Text(600),names=Array(Text(80),2),details=Array(Text(160),2)))
 
 
 
