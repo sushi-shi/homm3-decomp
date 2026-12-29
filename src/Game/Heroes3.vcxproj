@@ -231,6 +231,10 @@
     <ClCompile Include="era_rounds.cpp" />
     <ClCompile Include="era_rule_actions.cpp" />
     <ClCompile Include="era_world_api.cpp" />
+    <ClCompile Include="era_world_map.cpp" />
+    <ClCompile Include="era_world_town.cpp" />
+    <ClCompile Include="era_world_hero.cpp" />
+    <ClCompile Include="era_world_game.cpp" />
     <ClCompile Include="era_hooks.cpp" />
     <ClCompile Include="era_store.cpp" />
     <ClCompile Include="era_rule_battle.cpp" />

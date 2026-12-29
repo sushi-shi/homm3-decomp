@@ -3230,6 +3230,7 @@ def generate():
             (("era_events.h", header), ("rule_names.inc", names), ("event_layouts.inc", channels),
              ("native_signatures.inc", signatures), ("native_ids.inc", identifiers),
              ("era_world.h", world.shared_header()), ("world_members.inc", world.runtime_members()),
+             ("world_prototypes.inc", world.game_prototypes()),
              ("world_dispatch.inc", world.game_dispatch()))}
 
 
