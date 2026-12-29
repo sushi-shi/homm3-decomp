@@ -262,8 +262,7 @@ static void configureServices()
                 rejectRequest(listener,"attached landmark needs a visit handler");
                 continue;
             }
-            if (r.weekly || r.monthly || r.riddles || r.species || r.artifactOrders ||
-                r.supply.size) {
+            if (r.weekly || r.monthly || r.riddles || r.supply.size) {
                 rejectRequest(listener,"this landmark service needs a WoG map subtype");
                 continue;
             }
@@ -671,21 +670,6 @@ static bool samePackItem(const hero& who, const Visit& e, int slot)
         (item.type != eArtifactSpellScroll || item.spell == e.items[slot].scroll);
 }
 
-// Two different rings can both be improved into the same artifact.
-// Refreshing a catalog after selection must not substitute a different
-// ingredient in the same slot or from elsewhere in the inventory.
-static bool sameWorkshopStock(const hero& who, const Visit& e)
-{
-    int i;
-    for (i = 0; i < kNumArtifactSlots; ++i)
-        if (who.get_artifact(TArtifactSlot(i)).type != e.worn[i])
-            return false;
-    for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i)
-        if (e.items[i].id < 0 ? who.get_backpack(i).type != eArtifactNone : !samePackItem(who,e,i))
-            return false;
-    return true;
-}
-
 // GiveArtifact can equip an award, pack a duplicate or assemble a
 // combination. Only an identifiable new copy can be given back.
 static void rememberPrize(VisitPrize& prize, int id, const Visit& before, const hero& who)
@@ -719,80 +703,7 @@ static bool canReturnPrize(const VisitPrize* prize, const hero& who, const Visit
         who.get_backpack(slot).type == prize->id;
 }
 
-// Once the visitor has picked the exact ingredients, quote that selection
-// through the same day, price and state rules as ordinary map purchases.
-struct LandmarkInvoice {
-    Rules::Decision decision;
-    ResourceDelta base;
-
-    static bool required(const Visit& e, const VisitResult& r)
-    {
-        return (s_places[visitSite(e)].artifactOrders && r.artifact >= eArtifactCentaursAxe) || r.improve.slot >= 0;
-    }
-
-    bool quote(const hero& h, const Visit& e, const char* choice,
-               std::vector<Rules::Call>& calls) const
-    {
-        const Rules::Api* api = Rules::active();
-        const Rules::Controller controller = e.human ? Rules::HumanController : Rules::ComputerController;
-        const NewmapCell& entrance = *gpGame->get_cell(type_point(e.x,e.y,e.z));
-        Rules::Facts facts = {0};
-        Wallet live;
-        if (!api || entrance.get_map_object() != PYRAMID || entrance.objectIndex != e.site ||
-            !Rules::snapshotHero(h, facts) || !Rules::snapshotDay(e.player, live, facts.day))
-            return false;
-        for (unsigned i = 0; i < api->triggerCount; ++i) {
-            const Rules::Trigger& t = api->triggers[i];
-            if (t.source != Rules::Visit || !t.staged || t.object != PYRAMID || t.subtype != e.site ||
-                (t.controller != Rules::EitherController && t.controller != controller) || !Rules::eligible(t,facts))
-                continue;
-            Rules::Call call = Rules::invoice(i, h, tile(type_point(e.x,e.y,e.z)), facts);
-            Rules::DayView& view = call.view.day;
-            view.quantity = 1;
-            if (t.choiceCount) {
-                while (view.choice < t.choiceCount && strcmp(t.choices[view.choice], choice))
-                    ++view.choice;
-                if (view.choice == t.choiceCount)
-                    return false;
-            } else if (choice[0])
-                return false;
-            for (int j = 0; j < Rules::Resources; ++j) {
-                if (base.change[j] > 0 || base.change[j] < view.price[j] - INT_MAX)
-                    return false;
-                if (base.change[j] < 0)
-                    view.price[j] += Rules::heroValue(h, Rules::Price, -base.change[j],
-                                                     0, INT_MAX - view.price[j], PYRAMID, e.site, j);
-            }
-            calls.push_back(call);
-            return true;
-        }
-        return false;
-    }
-
-    bool prepare(const hero& h, const Visit& e, VisitResult& r)
-    {
-        base = r.payment;
-        std::vector<Rules::Call> calls;
-        if (!quote(h,e,r.command,calls) || !decision.prepare(calls) || decision.count() != 1)
-            return false;
-        const Rules::Branch& bill = decision.branch(0);
-        for (unsigned i = 0; i < bill.count; ++i)
-            if (bill.effects[i].op != Rules::Resource)
-                return false;
-        return Rules::payment(e.wallet, bill, calls[0].view.day.price, r.payment);
-    }
-
-    bool accept(const hero& h, const Visit& e, const VisitResult& r)
-    {
-        // Recreate the inputs after confirmation. The decision checks
-        // them against the quote that the player actually accepted.
-        std::vector<Rules::Call> live;
-        return decision.current() && quote(h,e,r.command,live) && decision.accept(live) != NULL;
-    }
-};
-
-static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize,
-                        LandmarkInvoice* invoice)
+bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize)
 {
     if ((r.expose || r.look) && !matchesTarget(e))
         return false;
@@ -819,17 +730,9 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
             who->GetStoredPrimarySkill(i)+r.power[i] > primaryLimit() ||
             who->GetStoredPrimarySkill(i)+r.power[i] < (archRepairs() ? 0 : SCHAR_MIN))
             return false;
-    if (r.improve.slot >= 0) {
-        if (!invoice || !s_places[site].species || e.speciesCount < 0 || !r.command[0])
-            return false;
-        for (i=0; i<7; ++i)
-            if (r.stacks[i].kind != VisitUnitUnchanged)
-                return false;
-    }
-    const bool hazard = e.human && e.hazard && e.choice == 1 && r.action == VisitFinish && !invoice;
+    const bool hazard = e.human && e.hazard && e.choice == 1 && r.action == VisitFinish;
     PendingArmy stacks;
     if (!stacks.prepare(e.hero,e.player,e.troops,r.stacks,hazard) ||
-        (r.improve.slot >= 0 && !canImproveSpecies(*who,e,r.improve)) ||
         (r.remove >= 0 && !samePackItem(*who,e,r.remove)) ||
         (r.artifact > 0 && !akArtifactTraits[r.artifact].m_name) ||
         (r.spell >= 0 && int(who->is_in_spellbook(SpellID(r.spell))) != e.learned[r.spell]) ||
@@ -855,12 +758,9 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
                         who->get_artifact(TArtifactSlot(r.doff)).type != e.worn[r.doff]))
         return false;
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
-        (invoice && s_places[site].artifactOrders && !sameWorkshopStock(*who,e)) ||
         !fitsExchange(who,e,r))
         return false;
     if (!caveJob(who,e,r))
-        return false;
-    if (invoice && !invoice->accept(*who,e,r))
         return false;
     if (r.scroll >= 0 && !who->GiveArtifact(type_artifact(SpellID(r.scroll)),true,false))
         return false;
@@ -884,7 +784,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         if (!who->add_to_backpack(type_artifact(TArtifact(r.artifact))))
             return false;
     } else if (r.artifact >= 0 &&
-        !who->GiveArtifact(TArtifact(r.artifact), s_places[site].artifactOrders || (!taken && r.remove < 0), false)) {
+        !who->GiveArtifact(TArtifact(r.artifact), !taken && r.remove < 0, false)) {
         for (i=0; i<kNumArtifactSlots; ++i)
             if (r.consume[i])
                 who->equip_artifact(TArtifact(e.worn[i]),TArtifactSlot(i));
@@ -908,8 +808,6 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
     if (r.reveal)
         gpGame->SetVisibility(e.x, e.y, e.z, e.player, r.reveal, false);
     stacks.apply();
-    if (r.improve.slot >= 0)
-        improveSpecies(*who,e,r.improve);
     if (r.skill >= 0) {
         if (!r.rank)
             setRank(who, r.skill, 0);
@@ -994,16 +892,6 @@ static void showMessage(const VisitResult& r, int buttons)
     }
 }
 
-bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize)
-{
-    if (LandmarkInvoice::required(e,r)) {
-        LandmarkInvoice invoice;
-        VisitResult offer = r;
-        return who && invoice.prepare(*who,e,offer) && commitVisit(who,e,offer,prize,&invoice);
-    }
-    return commitVisit(who,e,r,prize,NULL);
-}
-
 static int choosePicture(const VisitResult& r)
 {
     showMessage(r, r.action == VisitPick ? NORMAL_DIALOG_CHOOSE_OPTIONAL : NORMAL_DIALOG_CHOOSE);
@@ -1017,7 +905,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
     const int site = visitSite(e);
     const type_point point(e.x,e.y,e.z);
     r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = r.doff = -1;
-    r.joiner = r.improve.slot = -1;
+    r.joiner = -1;
     beginBox(r.box, BoxNone, "");
     e.daily = r.daily = read(rollField(site), site);
     memcpy(r.memo, e.memo, sizeof(r.memo));
@@ -1035,9 +923,6 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
     int slot;
     if (!snapshotWallet(e.wallet,e.player) || !snapshotArmy(e.troops,*who))
         return false;
-    e.speciesCount = -1;
-    if (s_places[site].species)
-        describeSpecies(e,*who);
     // A trade can return to the same shop. Recheck prices and bans before
     // accepting the previous quote or showing the next offer.
     for (int id = 0; id < kNumArtifactTypes; ++id) {
@@ -1336,9 +1221,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             return refuseStep(listener,"invalid landmark encounter");
         const bool staged = r.action == VisitStage || r.action == VisitInspect;
         if ((staged && !r.command[0]) || (r.action == VisitInspect && r.settleChoice) ||
-            (!staged && r.action != VisitBattle && r.command[0] && !LandmarkInvoice::required(e,r)) ||
-            (r.improve.slot >= 0 && (!r.command[0] || e.speciesCount < 0 ||
-                (r.action != VisitFinish && r.action != VisitAgain))))
+            (!staged && r.action != VisitBattle && r.command[0]))
             return refuseStep(listener,"invalid staged choice");
         if (question)
             automatic = 0;
@@ -1424,21 +1307,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 showMessage(r, NORMAL_DIALOG_DEFAULT);
             return VisitReplyClaim;
         } else {
-            if (human && LandmarkInvoice::required(e,r)) {
-                LandmarkInvoice invoice;
-                if (!invoice.prepare(*who,e,r)) {
-                    NormalDialog("The order is unavailable. Check your resources and previous orders.",
-                                 NORMAL_DIALOG_DEFAULT);
-                    return VisitReplyRefuse;
-                }
-                if (!Rules::confirm(std::string(r.prompt) + "\n" +
-                        Rules::amountList(r.payment.change, true) + "\n\nContinue?"))
-                    return VisitReplyCancel;
-                r.prompt[0] = 0;
-                if (!activeListener(listener) || !activation.refresh(who,cell) ||
-                    gpGame->get_current_turn() != e.day || !commitVisit(who,e,r,&prize,&invoice))
-                    return VisitReplyRefuse;
-            } else if (!applyVisit(who, e, r, &prize))
+            if (!applyVisit(who, e, r, &prize))
                 return VisitReplyRefuse;
             settled.remember(chosen,r);
             if (!activation.refresh(who,cell) || !activeListener(listener))
@@ -1470,8 +1339,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
         e.hazard = r.hazard && e.choice == 1;
         if (question && (r.requireArmy || r.hazard) &&
             (!activation.refresh(who,cell) || !matchesArmy(e.troops,who->heroArmy)))
-            return VisitReplyRefuse;
-        if (question && s_places[site].artifactOrders && (!activation.refresh(who,cell) || !sameWorkshopStock(*who,e)))
             return VisitReplyRefuse;
         if (question && e.choice >= 0 && e.choice < 255) {
             // An unkeyed confirmation still refers to the displayed offer.

@@ -1,21 +1,46 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
-local C = require("../api/catalog")
-local V = require("../api/visit")
+local Site = require("../api/site")
+local State = require("../api/state")
+local W = require("../api/world")
+local words = require("../api/text").emerald_tower
 
-local tower = V.sites.sacrifice
-local words = T.emerald_tower
-local creature = C.creature
-local arrive, kind, study, power = 0, 1, 2, 3
-local might, armor, damage, life, speed, growth, shots, charges, ability = 0, 1, 2, 3, 4, 5, 6, 7, 8
-local invoices = { "attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability" }
-local abilities = {
-    "Flight", "Breath attack", "Undeath", "Life", "No morale", "Two attacks", "Attack all adjacent enemies",
-    "No enemy retaliation", "Immune to mind spells", "Immune to fire spells", "No melee penalty",
+local creature, resource, trait = C.creature, C.resource, C.trait
+local mithril = resource.mithril
+local largest = 2147483647
+
+-- The numbers of `Creature.improve`.
+local attack, defense, minDamage, maxDamage, health, speed, growth, shots, casts, worth = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+
+type Option = "attack" | "defense" | "damage" | "health" | "speed" | "growth" | "shots" | "charges" | "ability"
+local options: {Option} = {"attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability"}
+-- What the wizard asks for besides seven gems.
+local fees: {[Option]: {id: number, amount: number}} = {
+    attack = {id = resource.sulfur, amount = 15}, defense = {id = resource.ore, amount = 30},
+    damage = {id = resource.gems, amount = 25}, health = {id = resource.crystal, amount = 25},
+    speed = {id = resource.mercury, amount = 20}, growth = {id = resource.wood, amount = 75},
+    shots = {id = resource.gold, amount = 1000}, charges = {id = mithril, amount = 0},
+    ability = {id = mithril, amount = 0},
 }
-local prices = {15, 15, 10, 10, 5, 25, 30, 20, 10, 10, 10}
+
+type Ability = {read name: string, read trait: number, read price: number, read major: boolean}
+local abilities: {Ability} = {
+    {name = "Flight", trait = trait.flying, price = 15, major = true},
+    {name = "Breath attack", trait = trait.breath, price = 15, major = true},
+    {name = "Undeath", trait = trait.undead, price = 10, major = false},
+    {name = "Life", trait = trait.living, price = 10, major = false},
+    {name = "No morale", trait = trait.noMorale, price = 5, major = false},
+    {name = "Two attacks", trait = trait.twoAttacks, price = 25, major = true},
+    {name = "Attack all adjacent enemies", trait = trait.manyHeads, price = 30, major = true},
+    {name = "No enemy retaliation", trait = trait.freeAttack, price = 20, major = true},
+    {name = "Immune to mind spells", trait = trait.mindImmune, price = 10, major = false},
+    {name = "Immune to fire spells", trait = trait.fireImmune, price = 10, major = false},
+    {name = "No melee penalty", trait = trait.noMeleePenalty, price = 10, major = false},
+}
+local flight, breath, undeath, life, twice, around, sober = 1, 2, 3, 4, 6, 7, 11
+
 -- Four titles per improvement, followed by four per special ability.
 local titles = {
     "Fierce", "Mighty", "Savage", "Ruthless", "Armored", "Iron", "Steel", "Unyielding",
@@ -30,241 +55,283 @@ local titles = {
     "Veteran", "Seasoned", "Trained", "Elite",
 }
 
-local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id ~= tower then return end
-    r.name = words.name()
-    r.monthly = true
-    r.species = true
+-- The day a tower was last used.
+local used = State.object("emerald_tower.day")
+-- For every species: how often the wizard has improved it, its title, and
+-- the abilities in the order in which they were bought.
+local times = State.creature("emerald_tower.times")
+local title = State.creature("emerald_tower.title")
+local bought: {State.Saved<W.Creature>} = {}
+for i = 1, #abilities do bought[i] = State.creature("emerald_tower.ability" .. tostring(i)) end
+-- A later lesson adds as much as the first one did, although the species
+-- has grown since.
+local steps = {
+    damage = State.creature("emerald_tower.damage"), health = State.creature("emerald_tower.health"),
+    speed = State.creature("emerald_tower.speed"), growth = State.creature("emerald_tower.growth"),
+    bars = State.creature("emerald_tower.bars"),
+}
+type Steps = {read damage: number, read health: number, read speed: number, read growth: number, read bars: number}
+
+local function lessons(kind: W.Creature): {number}
+    local list: {number} = {}
+    for _, field in ipairs(bought) do
+        local id = field:get(kind)
+        if id == 0 then break end
+        table.insert(list, id)
+    end
+    return list
 end
 
-local function used(day: number, last: number): boolean
-    return last > 0 and (last - 1) // 28 == math.modf((day - 1) / 28)
+-- The title before the name of the species and its new abilities below its
+-- description.
+local function label(kind: W.Creature)
+    local note = ""
+    for _, id in ipairs(lessons(kind)) do
+        if note == "" then note = "\n\n{" .. words.name() .. "}\n" end
+        note ..= (if id == twice and kind.ranged then words.shootTwice() else abilities[id].name) .. ". "
+    end
+    kind:entitle(titles[title:get(kind)] or "", note)
 end
 
-local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local site = e.landmark
-    if site.site ~= tower then return end
-    if used(site.day, site.state[0]) then V.hint(e, r, words.unavailable())
-    else V.hint(e, r, words.hint(), 1400) end
+local function ready(_: E.Ready, _: E.ReadyResult)
+    for id = 0, creature.sacredPhoenix do
+        local kind = W.game:creature(id)
+        if kind and times:get(kind) > 0 then label(kind) end
+    end
 end
 
 local function teleports(id: number): boolean
     return id == creature.devil or id == creature.archDevil or id == creature.hellBaron
 end
 
-local function title(e: E.SpeciesTitle, r: E.SpeciesTitleResult)
-    if e.battle then
-        -- Teleporting stacks cannot use flight even if another rule gave them wings.
-        if teleports(e.unit) then r.changes[0] = -1 end
-        return
-    end
-    r.prefix = titles[e.id] or ""
-    local detail = ""
-    for i = 0, #e.gained - 1 do
-        local id = e.gained[i]
-        if id < 1 or id > #abilities then break end
-        -- Replay lessons in purchase order. Life removes No Morale, which
-        -- can be bought again only if it was never taught independently.
-        r.changes[id - 1] = 1
-        if id == 3 then
-            r.changes[4] = 1
-            r.changes[3] = -1
-        elseif id == 4 then
-            r.changes[2] = -1
-            r.changes[4] = -1
-        end
-        if detail == "" then detail = (if e.described then "\n\n" else "") .. "{" .. words.name() .. "}\n" end
-        detail ..= (if id == 6 and e.shooter then words.shootTwice() else abilities[id]) .. ". "
-    end
-    r.details = detail
+-- A stack that teleports cannot use wings, whoever gave them.
+local function ground(e: E.StackTurn, _: E.StackTurnResult)
+    if teleports(e.stack.creature) and e.stack:is(trait.flying) then e.stack:mark(trait.flying, false) end
 end
 
-local function canLearn(s: E.Species, id: number): boolean
-    if id < 1 or id > #abilities or s.hits[id - 1] or s.acquired[id - 1] then return false end
-    if id == 1 then
-        return not teleports(s.unit)
-    elseif id == 2 then
-        return not s.hits[6]
-    elseif id == 3 or id == 4 then
-        return not s.acquired[2] and not s.acquired[3]
-    elseif id == 7 then
-        return not s.hits[1] and s.unit ~= creature.vampireLord and s.unit ~= creature.ghost and s.unit ~= creature.bloodDragon
-    elseif id == 11 then
-        return s.shooter
+local function canLearn(kind: W.Creature, id: number): boolean
+    local known = lessons(kind)
+    if kind:is(abilities[id].trait) or table.find(known, id) then return false end
+    if id == flight then return not teleports(kind.id) end
+    if id == breath then return not kind:is(trait.manyHeads) end
+    if id == undeath or id == life then return not table.find(known, undeath) and not table.find(known, life) end
+    if id == around then
+        return not kind:is(trait.breath) and kind.id ~= creature.vampireLord and kind.id ~= creature.ghost
+            and kind.id ~= creature.bloodDragon
     end
-    return true
+    return id ~= sober or kind.ranged
 end
 
-local function sacrifice(s: E.Species): number
-    return G.measure("cost", s.growth, {low = 1, high = 1000000})
-end
-
--- List a species at its first occupied slot. Banner stacks count towards
--- the army's survivors but cannot supply the sacrifice.
-local function supply(e: E.Visit, slot: number): number
-    local s = e.species[slot]
-    if s.unit < 0 or s.count == 0 or s.weekly or s.times > 32767 or s.growth < 0 or s.growth > 1073741823
-        or (s.unit >= creature.emissaryOfWar and s.unit <= creature.emissaryOfLore) then return 0 end
-    local count, total = 0, 0
-    for i = 0, #e.species - 1 do
-        local t = e.species[i]
-        if t.unit < 0 or t.count <= 0 then continue end
-        total += t.count
-        if t.unit == s.unit then
-            if i < slot then return 0 end
-            if e.troops[i].banners == 0 then count += t.count end
-        end
-    end
-    local cost = sacrifice(s)
-    return if count >= cost and total > cost then count else 0
-end
-
--- Keep the original increments on repeat visits, even after the species
--- has changed its own growth, speed or health.
-local function increments(s: E.Species): {number}
-    if s.times > 0 then
-        return {s.steps[0], s.steps[1], s.steps[2], s.steps[3], s.steps[4]}
+local function measure(kind: W.Creature): Steps
+    if times:get(kind) > 0 then
+        return {damage = steps.damage:get(kind), health = steps.health:get(kind), speed = steps.speed:get(kind),
+            growth = steps.growth:get(kind), bars = steps.bars:get(kind)}
     end
     local bars = 0
-    if s.charges > 0 and s.charges <= 12 then
-        local cap = math.clamp(s.level - 2, 1, 4) * 5
-        bars = math.clamp(cap + 1 - s.charges, math.max(2, cap - 5), cap)
+    if kind.casts > 0 and kind.casts <= 12 then
+        local cap = math.clamp(kind.tier - 3, 1, 4) * 5
+        bars = math.clamp(cap + 1 - kind.casts, math.max(2, cap - 5), cap)
     end
-    return {math.max(1, s.damage // 5), math.max(1, s.hp // 5), math.max(1, s.speed // 4),
-        math.max(1, s.growth // 2), bars}
+    return {damage = math.max(1, kind.maxDamage // 5), health = math.max(1, kind.health // 5),
+        speed = math.max(1, kind.speed // 4), growth = math.max(1, kind.growth // 2), bars = bars}
 end
 
-local function offer(e: E.Visit, s: E.Species, steps: {number}, option: number, id: number): string?
-    if option == might then return words.attack()
-    elseif option == armor then return words.defense()
-    elseif option == damage then return words.damage({bonus = steps[1]})
-    elseif option == life then return words.health({bonus = steps[2]})
-    elseif option == speed then return words.speed({bonus = steps[3]})
-    elseif option == growth and s.unit ~= creature.ghost then return words.growth({bonus = steps[4]})
-    elseif option == shots then
-        if s.shots < 24 and (s.archer or (s.shots > 0 and s.unit ~= creature.centaur and s.unit ~= creature.centaurCaptain)) then
-            return words.ammunition()
-        end
-    elseif option == charges and e.mithril and steps[5] ~= 0 then
-        return words.charge()
-    elseif option == ability and e.mithril then
-        if id ~= 0 then return if canLearn(s, id) then abilities[id] else nil end
-        for i = 1, #abilities do
-            if canLearn(s, i) then return words.teach() end
-        end
+local function offer(kind: W.Creature, step: Steps, option: Option): string?
+    if option == "attack" then return words.attack()
+    elseif option == "defense" then return words.defense()
+    elseif option == "damage" then return words.damage({bonus = step.damage})
+    elseif option == "health" then return words.health({bonus = step.health})
+    elseif option == "speed" then return words.speed({bonus = step.speed})
+    elseif option == "growth" then
+        return if kind.id ~= creature.ghost then words.growth({bonus = step.growth}) else nil
+    elseif option == "shots" then
+        local shoots = kind.archery
+            or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.centaurCaptain)
+        return if kind.shots < 24 and shoots then words.ammunition() else nil
+    elseif not G.enabled("mithril") then return nil
+    elseif option == "charges" then return if step.bars ~= 0 then words.charge() else nil end
+    for id = 1, #abilities do
+        if canLearn(kind, id) then return words.teach() end
     end
     return nil
 end
 
-local function buy(e: E.Visit, r: E.VisitResult, slot: number, option: number, id: number)
-    local s = e.species[slot]
-    local steps = increments(s)
-    local benefit = offer(e, s, steps, option, id)
-    if not benefit or (option == ability and id == 0) then return end
-    local gain = r.improve
-    for i, step in ipairs(steps) do gain.steps[i - 1] = step end
-    -- The invoice adds the fixed lesson price to these repeat charges.
-    for i = 0, 5 do
-        r.payment.change[i] = -s.times * (if i == C.resource.wood or i == C.resource.ore then 20 else 10)
-    end
-    if option == might then gain.attack = 5
-    elseif option == armor then gain.defense = 5
-    elseif option == damage then gain.damage = steps[1]
-    elseif option == life then gain.hp = steps[2]
-    elseif option == speed then gain.speed = steps[3]
-    elseif option == growth then gain.growth = steps[4]
-    elseif option == shots then gain.shots = 24 - s.shots
-    elseif option == charges then
-        gain.charges = 1
-        r.payment.change[C.resource.mithril] = -steps[5]
-    elseif option == ability then
-        gain.ability = id
-        r.payment.change[C.resource.mithril] = -prices[id]
-    end
-    if option ~= growth and option ~= shots then
-        local major = id == 1 or id == 2 or (id >= 6 and id <= 8)
-        gain.value = math.min(2147483647 - s.value, s.value // (if major then 10 else 20))
-    end
-    local category = if option == ability then id + 7 else option
-    gain.title = category * 4 + 1 + (s.times + s.unit + e.hero) % 4
-    gain.slot = slot
-    gain.sacrifice = sacrifice(s)
-    r.command = invoices[option + 1]
-    r.closed = true
-    r.refreshFunds = true
-    r.state[0] = e.day
-    r.prompt = words.sacrifice({benefit = benefit, count = gain.sacrifice, species = s.many,
-        troops = if gain.sacrifice == 1 then s.one else s.many})
+local function sacrifice(kind: W.Creature): number
+    return G.measure("cost", kind.growth, {low = 1, high = 1000000})
 end
 
-local function chooseSpecies(e: E.Visit, r: E.VisitResult)
-    local n, best, value = 0, -1, 0
-    for i = 0, #e.species - 1 do
-        local s = e.species[i]
-        local count = supply(e, i)
-        if count == 0 then continue end
-        if e.human then
-            V.row(r, n, words.cost({count = sacrifice(s), species = s.many}), s.unit, i)
-            n += 1
-        elseif count * s.value > value then
-            best, value = i, count * s.value
-        end
+-- How many of a species can be given up. Stacks with banners stay, and so
+-- does at least one creature of the army.
+local function supply(hero: W.Hero, kind: W.Creature): number
+    if kind.favored or times:get(kind) > 32767 or kind.growth < 0 or kind.growth > 1073741823
+        or (kind.id >= creature.emissaryOfWar and kind.id <= creature.emissaryOfLore) then return 0 end
+    local count, total = 0, 0
+    for _, troop in ipairs(hero.army.troops) do
+        total += troop.count
+        if troop.creature == kind.id and troop.free then count += troop.count end
     end
-    if not e.human then
-        if best >= 0 then buy(e, r, best, (e.hero + e.day) % 5, 0) else r.reply = "refuse" end
-    elseif n > 0 then
-        V.menu(r, kind, words.chooseSpecies())
+    local cost = sacrifice(kind)
+    return if count >= cost and total > cost then count else 0
+end
+
+local function bill(kind: W.Creature, step: Steps, option: Option, id: number): {number}
+    local price: {number} = {}
+    for one = 0, mithril do
+        local again = if one == resource.wood or one == resource.ore then 20 elseif one < resource.gold then 10 else 0
+        price[one + 1] = times:get(kind) * again
+    end
+    price[resource.gems + 1] += 7
+    local fee = fees[option]
+    price[fee.id + 1] += if option == "charges" then step.bars elseif option == "ability" then abilities[id].price
+        else fee.amount
+    return price
+end
+
+-- False if nothing came of it. "id" is the ability to teach.
+local function buy(hero: W.Hero, tower: W.Object, owner: W.Player, kind: W.Creature, option: Option, id: number): boolean
+    local ui = W.ui
+    local step = measure(kind)
+    local benefit = if option == "ability" and id > 0 then abilities[id].name else offer(kind, step, option)
+    if not benefit or (option == "ability" and id == 0) then return false end
+    local price = bill(kind, step, option, id)
+    local parts: {string} = {}
+    for one, amount in ipairs(price) do
+        if amount > owner:resource(one - 1) then
+            ui:message(words.unaffordable())
+            return false
+        end
+        if amount > 0 then table.insert(parts, "-" .. amount .. " " .. W.game:resourceName(one - 1)) end
+    end
+    local toll = sacrifice(kind)
+    if owner.human then
+        local text = words.sacrifice({benefit = benefit, count = toll, species = kind.plural,
+            troops = if toll == 1 then kind.name else kind.plural})
+        if not ui:ask(text .. "\n" .. table.concat(parts, ", ") .. "\n\n" .. words.continue()) then return false end
+    end
+
+    for one, amount in ipairs(price) do owner:take(one - 1, amount) end
+    for _, troop in ipairs(hero.army.troops) do
+        if troop.creature ~= kind.id or not troop.free or toll == 0 then continue end
+        local part = math.min(toll, troop.count)
+        toll -= part
+        troop.count -= part
+    end
+    local value = 0
+    if option ~= "growth" and option ~= "shots" then
+        value = math.min(largest - 1 - kind.worth, kind.worth // (if id > 0 and abilities[id].major then 10 else 20))
+    end
+    if option == "attack" then kind:improve(attack, 5)
+    elseif option == "defense" then kind:improve(defense, 5)
+    elseif option == "damage" then
+        kind:improve(minDamage, step.damage)
+        kind:improve(maxDamage, step.damage)
+    elseif option == "health" then kind:improve(health, step.health)
+    elseif option == "speed" then kind:improve(speed, step.speed)
+    elseif option == "growth" then kind:improve(growth, step.growth)
+    elseif option == "shots" then kind:improve(shots, 24 - kind.shots)
+    elseif option == "charges" then kind:improve(casts, 1)
     else
-        r.prompt = words.noTroops()
-    end
-end
-
-local function visit(e: E.Visit, r: E.VisitResult)
-    if not V.claim(e, r, tower) or e.speciesCount < 0 then return end
-    r.requireArmy = true
-    if used(e.day, e.state[0]) then
-        r.reply = "refuse"
-        r.prompt = words.unavailable()
-        return
-    elseif e.phase == arrive then
-        chooseSpecies(e, r)
-        return
-    end
-    local slot = if e.phase == kind then e.selection.slot else e.memo[0]
-    if slot < 0 or slot >= #e.species or supply(e, slot) == 0 then return end
-    local s = e.species[slot]
-    local chosen = e.selection.id - 1
-    if e.phase == kind then
-        if chosen ~= s.unit then return end
-        r.memo[0] = slot
-        r.memo[1] = chosen
-        r.memo[2] = s.times
-        V.menu(r, study, words.chooseImprovement({species = s.many}))
-        local steps = increments(s)
-        local n = 0
-        for i = might, ability do
-            local text = offer(e, s, steps, i, 0)
-            if text then
-                V.row(r, n, text, i, slot)
-                n += 1
-            end
-        end
-    elseif e.selection.slot == slot and e.memo[1] == s.unit and e.memo[2] == s.times then
-        if e.phase == study and chosen == ability and e.mithril then
-            local n = 0
-            for i, label in ipairs(abilities) do
-                if canLearn(s, i) then
-                    V.row(r, n, words.price({ability = label, cost = prices[i]}), i, slot)
-                    n += 1
-                end
-            end
-            if n > 0 then V.menu(r, power, words.chooseAbility()) end
-        elseif e.phase == study then
-            buy(e, r, slot, chosen, 0)
-        elseif e.phase == power then
-            buy(e, r, slot, ability, chosen)
+        bought[#lessons(kind) + 1]:set(kind, id)
+        kind:grant(abilities[id].trait, true)
+        if id == undeath then
+            kind:grant(trait.noMorale, true)
+            kind:grant(trait.living, false)
+        elseif id == life then
+            kind:grant(trait.undead, false)
+            kind:grant(trait.noMorale, false)
         end
     end
+    kind:improve(worth, value)
+    local category = if option == "ability" then id + 7 else (table.find(options, option) or 1) - 1
+    title:set(kind, category * 4 + 1 + (times:get(kind) + kind.id + hero.id) % 4)
+    steps.damage:set(kind, step.damage)
+    steps.health:set(kind, step.health)
+    steps.speed:set(kind, step.speed)
+    steps.growth:set(kind, step.growth)
+    steps.bars:set(kind, step.bars)
+    times:set(kind, times:get(kind) + 1)
+    used:set(tower, W.game.day)
+    label(kind)
+    ui:refresh()
+    return true
 end
 
-return table.freeze({name = name, query = query, visit = visit, title = title})
+-- The species of the army that can be improved, from left to right.
+local function species(hero: W.Hero): {W.Creature}
+    local list: {W.Creature} = {}
+    local seen: {[number]: boolean} = {}
+    for _, troop in ipairs(hero.army.troops) do
+        local kind = W.game:creature(troop.creature)
+        if not kind or seen[kind.id] then continue end
+        seen[kind.id] = true
+        if supply(hero, kind) > 0 then table.insert(list, kind) end
+    end
+    return list
+end
+
+local function consult(hero: W.Hero, tower: W.Object, owner: W.Player, kinds: {W.Creature})
+    local ui = W.ui
+    local rows: {string} = {}
+    for _, kind in ipairs(kinds) do table.insert(rows, words.cost({count = sacrifice(kind), species = kind.plural})) end
+    local row = ui:pick(words.chooseSpecies(), rows)
+    if not row then return end
+    local kind = kinds[row]
+    local step = measure(kind)
+    local open: {Option} = {}
+    rows = {}
+    for _, option in ipairs(options) do
+        local text = offer(kind, step, option)
+        if text then
+            table.insert(open, option)
+            table.insert(rows, text)
+        end
+    end
+    row = ui:pick(words.chooseImprovement({species = kind.plural}), rows)
+    if not row then return end
+    local option = open[row]
+    if option ~= "ability" then
+        buy(hero, tower, owner, kind, option, 0)
+        return
+    end
+    local teachable: {number} = {}
+    rows = {}
+    for id, one in ipairs(abilities) do
+        if canLearn(kind, id) then
+            table.insert(teachable, id)
+            table.insert(rows, words.price({ability = one.name, cost = one.price}))
+        end
+    end
+    row = ui:pick(words.chooseAbility(), rows)
+    if row then buy(hero, tower, owner, kind, "ability", teachable[row]) end
+end
+
+local function spent(_: W.Hero, tower: W.Object): string?
+    local last = used:get(tower)
+    return if last > 0 and (last - 1) // 28 == (W.game.day - 1) // 28 then words.unavailable() else nil
+end
+
+local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
+    if spent(hero, tower) then return Site.refuse(words.unavailable()) end
+    local kinds = species(hero)
+    if owner.human then
+        if #kinds == 0 then
+            W.ui:message(words.noTroops())
+        else
+            consult(hero, tower, owner, kinds)
+        end
+        return true
+    end
+    local best: W.Creature? = nil
+    local value = 0
+    for _, kind in ipairs(kinds) do
+        local sum = supply(hero, kind) * kind.worth
+        if sum > value then best, value = kind, sum end
+    end
+    return best ~= nil and buy(hero, tower, owner, best, options[1 + (hero.id + W.game.day) % 5], 0)
+end
+
+local site = Site.define("emerald_tower", {{
+    subtype = Site.subtypes.sacrifice, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    worth = function(_: W.Hero, _: W.Object): number return 1400 end,
+}})
+return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, ready = ready, ground = ground})

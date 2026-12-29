@@ -661,7 +661,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     }
     if (!count) {
         clearWeek();
-        resetSpecies();
         resetCharter();
         Rules::resetRosterValues();
         clearState();
@@ -715,7 +714,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     if (header[1] != RulesVersion)
         Store::clear();
     clearWeek();
-    resetSpecies();
     resetCharter();
     Rules::resetRosterValues();
     resetSecretClasses();
@@ -736,7 +734,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     loadCharter();
     loadGarrisons();
     charterPrices(giCurPlayer);
-    loadSpecies();
     loadWeek();
     loadSpecialties();
     return true;

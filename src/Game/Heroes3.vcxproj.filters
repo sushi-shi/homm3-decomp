@@ -648,9 +648,6 @@
     <ClCompile Include="era_ten_skills.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_tower.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_town_marks.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

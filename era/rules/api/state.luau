@@ -181,6 +181,10 @@ return table.freeze({
     --
     --     local wounds = State.troop("hospital.wounds", "average")
     troop = troop,
+    -- One number per kind of creature.
+    creature = function(name: string): Saved<W.Creature>
+        return saved(name, 5, function(c: W.Creature) return c.id end)
+    end,
     -- A number of the player's profile. It outlives the game and belongs to
     -- no saved one. `missing` counts until something was kept.
     profile = function(name: string, missing: number): Global

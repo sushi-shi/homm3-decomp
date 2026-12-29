@@ -274,7 +274,6 @@
     <ClCompile Include="era_system_options.cpp" />
     <ClCompile Include="era_talents.cpp" />
     <ClCompile Include="era_ten_skills.cpp" />
-    <ClCompile Include="era_tower.cpp" />
     <ClCompile Include="era_town_marks.cpp" />
     <ClCompile Include="era_town_menu.cpp" />
     <ClCompile Include="era_trainer.cpp" />

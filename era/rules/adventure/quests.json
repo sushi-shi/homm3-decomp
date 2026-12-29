@@ -190,13 +190,13 @@
   "emerald_tower": {
     "media": "wog",
     "events": {
-      "Landmark": "tower_sacrifice.name",
-      "AdventureQuery": "tower_sacrifice.query",
-      "Visit": "tower_sacrifice.visit",
-      "SpeciesTitle": "tower_sacrifice.title"
+      "Looking": "tower_sacrifice.look",
+      "Weighing": "tower_sacrifice.weigh",
+      "Visiting": "tower_sacrifice.visit",
+      "Ready": "tower_sacrifice.ready",
+      "StackTurn": {"rule": "tower_sacrifice.ground", "priority": 9000}
     },
     "attributes": ["cost"],
-    "staged": true,
     "description": "Sacrifice troops and resources to improve their species everywhere, including enemy armies. Each tower acts once per month. Repeat lessons cost extra. Mithril unlocks special abilities.",
     "messages": {
       "name": "Emerald Tower",
@@ -218,18 +218,11 @@
       "noTroops": "Bring enough troops for the sacrifice and keep at least one survivor. Banner stacks and the creature of the week are exempt.",
       "chooseImprovement": "Choose an improvement for {species}.",
       "price": "{ability}   {cost:int} Mithril",
-      "chooseAbility": "Which ability should the wizard teach?"
+      "chooseAbility": "Which ability should the wizard teach?",
+      "continue": "Continue?",
+      "unaffordable": "The order is unavailable. Check your resources and previous orders."
     },
-    "bindings": [{
-      "name": "invoice", "rule": "tower",
-      "at": [{
-        "on": "visit", "object": "pyramid", "subtype": 65, "title": "Emerald Tower",
-        "choices": {"attack":"Attack", "defense":"Defense", "damage":"Damage", "health":"Hit points",
-                    "speed":"Speed", "growth":"Growth", "shots":"Ammunition", "charges":"Spells", "ability":"Ability"},
-        "bill": {"gems": 7},
-        "allow": {"resource": ["wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold"]}
-      }]
-    },
+    "bindings": [
       {"rule":"quests_rates.sacrifice","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
     ]
   },

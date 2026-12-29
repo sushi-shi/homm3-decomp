@@ -778,6 +778,16 @@ get("Creature", "goal", BOOL, "The victory condition or a quest asks for it.")
 get("Creature", "ordinary", BOOL, "Common troops, no figure of the extensions such as an emissary or a commander.")
 command("Creature", "boost", [("stat", INT), ("amount", INT)],
         "Add to attack 0, defense 1, least damage 2, most damage 3, health 4, speed 5 or growth 6 until the week ends.")
+command("Creature", "improve", [("stat", INT), ("amount", INT)],
+        "Add for good to a stat of `boost`, to shots 7, to spells 8 or to its worth for the computer 9.")
+command("Creature", "grant", [("trait", INT), ("on", BOOL)],
+        "Give a trait of the catalog to all of its kind for good, or take it away. Refused for its size and for traits of "
+        "a single stack.")
+command("Creature", "entitle", [("title", TEXT), ("note", TEXT)],
+        "Put a title before its name and a note below its description. Empty texts bring back the game's own. "
+        "The game forgets both when it is saved, so a rule says them again on `Ready`.")
+get("Creature", "favored", BOOL, "The running week makes it stronger.")
+get("Creature", "archery", BOOL, "Experience teaches it to shoot.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")

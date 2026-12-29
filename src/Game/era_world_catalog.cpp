@@ -10,10 +10,16 @@
 #include "era_creatures.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
+#include "era_neutral.h"
 #include "era_options.h"
+#include "era_ranks.h"
 #include "era_skills.h"
 #include "era_store.h"
 #include "era_world_api.h"
+
+#include <limits.h>
+#include <string.h>
+#include <map>
 
 // Rows of the game's tables. A rule's change is written to the table and
 // kept as a saved number, so it comes back with the saved game. The tables
@@ -75,6 +81,43 @@ static const char* const creatureCostColumns[NUM_RESOURCES] = {
 };
 static const char* const artifactQualityColumn = "artifact.quality";
 
+// The lasting stats in the order of `improve`. The first seven are those
+// that a week can raise.
+enum { CreatureStats = 10 };
+static const char* const creatureStatColumns[CreatureStats] = {
+    "creature.attack", "creature.defense", "creature.min_damage", "creature.max_damage", creatureHealthColumn,
+    "creature.speed", creatureGrowthColumn, "creature.shots", "creature.casts", "creature.worth"
+};
+static i32& creatureStat(TCreatureTypeTraits& self, int stat)
+{
+    i32* const cells[CreatureStats] = { &self.attackSkill, &self.defenseSkill, &self.damageLowBound, &self.damageHighBound,
+                                        &self.hitPoints, &self.speed, &self.growthRate, &self.numShots,
+                                        &self.m_numSpells, &self.AI_value };
+    return *cells[stat];
+}
+
+// The traits that changed, and those of them that it has now.
+static const char* const creatureTraitColumn = "creature.traits";
+static const char* const creatureTraitsOnColumn = "creature.traits_on";
+
+// The game's own texts, while a title or a note stands in their place.
+struct Titled {
+    const char *name, *plural, *ability;
+    std::string titledName, titledPlural, notedAbility;
+};
+static std::map<int, Titled> s_titled;
+
+void forgetTitles()
+{
+    for (std::map<int, Titled>::iterator at = s_titled.begin(); at != s_titled.end(); ++at) {
+        TCreatureTypeTraits& unit = creatureTable[at->first];
+        unit.m_name = at->second.name;
+        unit.m_plural_name = at->second.plural;
+        unit.special_ability = at->second.ability;
+    }
+    s_titled.clear();
+}
+
 void restoreCatalog()
 {
     int id;
@@ -82,8 +125,10 @@ void restoreCatalog()
         TCreatureTypeTraits* unit = findCreature(id);
         if (!unit)
             continue;
-        restore(creatureGrowthColumn, id, unit->growthRate);
-        restore(creatureHealthColumn, id, unit->hitPoints);
+        for (int stat = 0; stat < CreatureStats; ++stat)
+            restore(creatureStatColumns[stat], id, creatureStat(*unit, stat));
+        const unsigned changed = Store::get(creatureTraitColumn, Store::ScopeRow, id);
+        unit->attributes = (unit->attributes & ~changed) | (Store::get(creatureTraitsOnColumn, Store::ScopeRow, id) & changed);
         // The sale of the day comes afterwards, see charterPrices.
         for (int resource = 0; resource < NUM_RESOURCES; ++resource)
             restore(creatureCostColumns[resource], id, unit->cost[resource]);
@@ -157,6 +202,65 @@ int creatureBoost(TCreatureTypeTraits&, Call& c)
     return boostCreature(c.id, c.args[0], c.args[1]) ? Done : refuse(c, "the value would pass the limit");
 }
 
+int creatureImprove(TCreatureTypeTraits& self, Call& c)
+{
+    const int stat = c.args[0], amount = c.args[1];
+    if (unsigned(stat) >= CreatureStats || amount < 0)
+        return fault(c, "an improvement adds to one of the stats 0 to 9");
+    // What the week adds lies on top and is not saved with the rest.
+    liftWeek(true);
+    i32& cell = creatureStat(self, stat);
+    const int value = cell > INT_MAX - 1 - amount ? INT_MAX - 1 : cell + amount;
+    const bool saved = Store::set(creatureStatColumns[stat], Store::ScopeRow, c.id, value + 1);
+    if (saved)
+        cell = value;
+    liftWeek(false);
+    return saved ? Done : refuse(c, "the saved game is full");
+}
+
+int creatureGrant(TCreatureTypeTraits& self, Call& c)
+{
+    static const unsigned lasting = creatureFlyingArmy | creatureHasExtendedAttack | creatureAlive |
+        creatureImmuneToMindSpells | creatureNoMeleePenalty | creatureImmuneToFireSpells | creatureTwoAttacks |
+        creatureFreeAttack | creatureNoMorale | creatureUndead | creatureMultiHeaded;
+    const unsigned bit = unsigned(c.args[0]) < 32 ? 1u << c.args[0] : 0;
+    if (!(bit & lasting))
+        return refuse(c, "only a stack in a battle can have this trait");
+    const unsigned changed = Store::get(creatureTraitColumn, Store::ScopeRow, c.id) | bit;
+    const unsigned on = Store::get(creatureTraitsOnColumn, Store::ScopeRow, c.id);
+    if (!Store::set(creatureTraitColumn, Store::ScopeRow, c.id, changed) ||
+        !Store::set(creatureTraitsOnColumn, Store::ScopeRow, c.id, c.args[1] ? on | bit : on & ~bit))
+        return refuse(c, "the saved game is full");
+    self.attributes = c.args[1] ? self.attributes | bit : self.attributes & ~bit;
+    return Done;
+}
+
+int creatureEntitle(TCreatureTypeTraits& self, Call& c)
+{
+    const std::map<int, Titled>::iterator known = s_titled.find(c.id);
+    if (known == s_titled.end()) {
+        Titled own;
+        own.name = self.m_name;
+        own.plural = self.m_plural_name;
+        own.ability = self.special_ability;
+        s_titled[c.id] = own;
+    }
+    Titled& texts = s_titled[c.id];
+    const char* const title = c.text ? c.text : "";
+    const char* note = c.more ? c.more : "";
+    if (!texts.ability || !*texts.ability)
+        note += strspn(note, "\n");
+    texts.titledName = std::string(title) + " " + (texts.name ? texts.name : "");
+    texts.titledPlural = std::string(title) + " " + (texts.plural ? texts.plural : "");
+    texts.notedAbility = std::string(texts.ability ? texts.ability : "") + note;
+    self.m_name = *title ? texts.titledName.c_str() : texts.name;
+    self.m_plural_name = *title ? texts.titledPlural.c_str() : texts.plural;
+    self.special_ability = *note ? texts.notedAbility.c_str() : texts.ability;
+    return Done;
+}
+
+int creatureFavored(TCreatureTypeTraits&, Call& c) { return number(c, weekBonus(c.id)); }
+int creatureArchery(TCreatureTypeTraits&, Call& c) { return number(c, battleRanks() && hasLine(c.id, 'f', 'S')); }
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
 int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
 int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }

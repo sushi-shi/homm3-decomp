@@ -40,6 +40,7 @@
 #include "era_fate.h"
 #include "era_training.h"
 #include "era_hooks.h"
+#include "era_world_api.h"
 #include "bridge.h"
 #include "era_rule_host.h"
 #include "era_turn_order.h"
@@ -100,6 +101,7 @@ void restoreTraits()
     memset(s_combatTraits, 0, sizeof(s_combatTraits));
     resetRecipes();
     resetGear();
+    World::forgetTitles();
     while (g_textChanges) {
         TextChange* entry = g_textChanges;
         *entry->target = entry->original;

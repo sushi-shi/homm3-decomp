@@ -29,6 +29,8 @@ public:
 void settle();
 // Puts the rules' saved changes of the game's tables back after loading.
 void restoreCatalog();
+// Creatures lose the titles and notes of rules.
+void forgetTitles();
 }
 }
 

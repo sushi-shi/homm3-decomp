@@ -140,7 +140,6 @@ set(era_sources
   era_town_marks.cpp
   era_bonus_table.cpp
   era_cave.cpp
-  era_tower.cpp
   era_site_battle.cpp
   era_henchmen.cpp
   era_beasts.cpp

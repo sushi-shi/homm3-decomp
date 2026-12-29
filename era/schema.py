@@ -1288,8 +1288,7 @@ siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), si
 event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool,
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
-           riddles=bool, supply=siteSupply, attach=siteAttach, early=bool, species=bool,
-           artifactOrders=bool,
+           riddles=bool, supply=siteSupply, attach=siteAttach, early=bool,
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
@@ -1435,16 +1434,6 @@ itemInPack = record("PackItem", id=integer, scroll=integer)
 caveJournal = record("CaveJournal", cargo=Array(stock,8), pools=Range(0,15), altars=Range(0,15), since=stock)
 visitJob = Choice("none takeMine attack steal trail revealHeroes revealTowns hideHeroes hideTowns")
 caveSearch = Choice("artifact scroll box well obelisk")
-species = record("Species", unit=creatureId, count=stock, level=integer, value=stock, growth=integer,
-                 damage=integer, hp=integer, speed=integer, charges=integer, shots=integer,
-                 hits=Array(bool,11), shooter=bool, archer=bool, weekly=bool,
-                 times=stock, steps=Array(stock,5), acquired=Array(bool,11), one=Text(64), many=Text(64))
-# An improvement affects the species everywhere. Only the visitor's
-# army provides the sacrifice. A slot of -1 means no improvement.
-speciesImprovement = record("SpeciesImprovement", slot=Range(-1,6), sacrifice=amount,
-                            steps=Array(amount,5), ability=Range(0,11), title=stock,
-                            attack=stat, defense=stat, damage=amount, hp=amount, speed=stat,
-                            growth=amount, shots=amount, charges=stat, value=stock)
 # Row positions may change after the game resumes. Keep the last quoted
 # identity and optional source slot through confirmation. Zero means no key.
 visitKey = record("VisitKey", id=Range(0,52767), slot=Range(-19,2147483647))
@@ -1470,7 +1459,6 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
                     troops=Array(troopSlot,7),
                     # A site offering species lessons gets its current roster.
                     # Other sites have speciesCount = -1.
-                    species=Array(species,7), speciesCount=Range(-1,197),
                     costs=Array(integer,197), health=Array(integer,197),
                     items=Array(itemInPack,64), prices=Array(integer,171),
                     learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
@@ -1517,7 +1505,7 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
            phase=Range(0,10000), state=Array(integer,8), personal=Array(integer,8),
            payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
            mana=integer, movement=integer, skill=Range(-1,27), rank=mastery,
-           stacks=Array(visitStack,7), improve=speciesImprovement, refreshFunds=bool, remove=Range(-1,63),
+           stacks=Array(visitStack,7), refreshFunds=bool, remove=Range(-1,63),
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
            enemy=creatureId, quantity=amount, severity=amount,
            search=caveSearch, target=Range(-1,170), pick=stock,
@@ -1748,11 +1736,6 @@ event("BattleDeploy", dict(stage=Choice("formation commander rescue opening fiel
            groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
            stacks=Array(deployChange,42)), actions=True)
 
-# Replay a species' purchased lessons in order after a load or purchase.
-# In battle the same trait edits affect just the arriving stack.
-event("SpeciesTitle",dict(id=stock, described=bool, shooter=bool, gained=Array(integer,11),
-                          unit=creatureId, battle=bool, traits=Array(bool,11)),
-      dict(prefix=Text(40), details=Text(400), changes=Array(Range(-1,1),11)), query=True)
 
 
 # The contracts provider selects the site whose first four personal cells

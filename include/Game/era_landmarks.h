@@ -13,7 +13,6 @@ struct type_point;
 
 namespace Era {
 struct LandmarkView;
-struct SpeciesImprovement;
 struct Visit;
 struct VisitResult;
 void locate(Visit& e, const VisitResult& r);
@@ -25,12 +24,6 @@ bool isMithrilPile(const NewmapCell* cell);
 extern i32 g_mapInMemory;
 i32 mithrilWorth(const NewmapCell* cell, const double* weights, i32 fight);
 int takeMithril(hero* who, NewmapCell* cell);
-void resetSpecies();
-void loadSpecies();
-void describeSpecies(Visit& e, const hero& who);
-bool canImproveSpecies(const hero& who, const Visit& e, const SpeciesImprovement& gain);
-void improveSpecies(hero& who, const Visit& e, const SpeciesImprovement& gain);
-void groundDevil(army& stack);
 void readLandmarks(NewfullMap& map);
 void configureLandmarks();
 void clearLandmarkHistory(int heroId);

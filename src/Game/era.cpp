@@ -622,7 +622,6 @@ void endScenario()
     s_told = 0;
     startTrainer(false,false);
     clearWeek();
-    resetSpecies();
     resetCharter();
     Rules::resetRosterValues();
     resetOptions();
