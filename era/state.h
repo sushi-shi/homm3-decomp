@@ -24,7 +24,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              PrayerWeek = 117, BankTimer, TrainingBaseline, TrainerState = 123,
              MixedFormation, AITownVisit, AIUnsafe, AILith, ScholarDate = 130,
              OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
-             ChallengeChoice, NeutralCapDay, NeutralExcess, MarketTeam = 141, CampTeam,
+             ChallengeChoice, MarketTeam = 141, CampTeam,
              CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
              FestivalSeed, LevelNotice, Preparation, StepStart, GatheredTroops, PrayerGroup,
              RobbedMine = 156, AIRoster, AIOutfit, LostUpgrade, StackPace, LastAnswer,
@@ -37,7 +37,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              MarketSpell, MarketVisit, ForestFire, BattleBookmark, TrainingChoices, WarfareShown,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
-             CurseItem, AIGrowthWeek, RuleDawn, RuleDusk, RuleCredits, RulePractice,
+             CurseItem, RuleDawn = 234, RuleDusk, RuleCredits, RulePractice,
              AsmodeusPower = 239, GuardSight,
              AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.

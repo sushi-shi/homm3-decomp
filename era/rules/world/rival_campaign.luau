@@ -4,27 +4,6 @@ local G = require("../api/game")
 local W = require("../api/world")
 local roster = require("./rival_roster")
 
-local function wild(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or not e.first or e.weekday ~= 1 or e.week < 2 or e.week == e.handicapWeek then return end
-    if e.subject == "summary" then
-        r.walk = "objects"
-        r.claimWeek = true
-        r.objects.count = 1
-        local monsters = r.objects.rows[0]
-        monsters.kind = 54
-        monsters.subtype = -1
-        monsters.exposedOnly = true
-        monsters.together = false
-    elseif e.subject == "object" and e.site.kind == 54 then
-        local m = e.monster
-        if m.tier < 0 or m.noGrowth or m.count < 1 or m.count >= 4000 or e.week < (m.tier + 1) // 2 then return end
-        local extra = G.measure("growth", m.growth, {
-            level = m.tier + 1, low = if e.week > 4 then 1 else 0, high = 4000 - m.count,
-        })
-        if extra > 0 then r.monster.count = m.count + extra end
-    end
-end
-
 -- The computer's first heroes arrive with experience.
 local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
     if not e.first or W.game.day ~= 1 then return end
@@ -65,4 +44,4 @@ local function share(e: E.Turn, r: E.TurnResult)
     end
 end
 
-return table.freeze({wild = wild, veterans = veterans, targets = targets, share = share})
+return table.freeze({veterans = veterans, targets = targets, share = share})

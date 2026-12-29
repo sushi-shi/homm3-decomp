@@ -85,8 +85,6 @@ void calendar(Turn& e, int phase, int player, bool first)
     e.firstHuman = player >= 0 && player == firstHuman;
     challenge(e.options);
     rivalReceipts(e);
-    e.handicapWeek = max(0, read(AIGrowthWeek, 0));
-    e.monster.target = e.monster.tier = -1;
     e.policy = factionPolicy();
     e.policy.neutral = neutralTown();
     e.site.owner = -1;
@@ -135,7 +133,7 @@ bool canGrant(const Turn& e, const TurnHeroChange& grant)
 
 bool hasSelectors(const TurnObjects& request)
 {
-    if (request.count || request.upgrades || request.consumeDoubled || request.reward || request.replace)
+    if (request.count)
         return true;
     for (int i = 0; i < 16; ++i) {
         const TurnSelection& row = request.rows[i];
@@ -773,15 +771,12 @@ void TurnOrder::objects(const Turn& e, const TurnResult& r)
     const int size = map.GetMapSize();
     if (!NewfullMap::canPlaySize(size) || !map.cell(0, 0, 0))
         return;
-    if (!objectWalkReady(m_listener, e, r))
-        return;
     std::vector<SiteMatch> points;
     for (int first = 0; first < request.count; ) {
         int stop = first + 1;
         while (stop < request.count && request.rows[stop].together)
             ++stop;
         points.clear();
-        int totals[16] = {0}, replacements[16] = {0};
         for (int z = 0; z < map.GetNumLevels(); ++z)
             for (int y = 0; y < size; ++y)
                 for (int x = 0; x < size; ++x) {
@@ -794,7 +789,6 @@ void TurnOrder::objects(const Turn& e, const TurnResult& r)
                             hit.row = i;
                             hit.subtype = c.objectIndex;
                             hit.object = c.object_type_index;
-                            ++totals[i];
                             points.push_back(hit);
                             break;
                         }
@@ -811,43 +805,35 @@ void TurnOrder::objects(const Turn& e, const TurnResult& r)
                 continue;
             const int row = site.row;
             if (selector.exposedOnly) {
-                if (!visitObject(e, cell, site.point, row, totals[row], replacements[row], request))
+                if (!visitObject(e, cell, site.point, row))
                     return;
             } else {
                 Uncovered below(&cell);
-                if (!visitObject(e, cell, site.point, row, totals[row], replacements[row], request))
+                if (!visitObject(e, cell, site.point, row))
                     return;
             }
         }
         first = stop;
     }
-    if (current())
-        objectWalkDone(m_listener, e, r);
 }
 
-bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_point& p, int row, int total,
-                            int& replacements, const TurnObjects& request)
+bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_point& p, int row)
 {
     Turn e = summary;
     e.subject = TurnSubjectObject;
     e.interactive = false;
     e.step = e.reply = 0;
     e.site.row = row;
-    e.site.total = total;
-    e.site.replacements = replacements;
     e.site.x = p.x;
     e.site.y = p.y;
     e.site.z = p.z;
     e.site.kind = cell.type;
     e.site.subtype = cell.objectIndex;
-    if (cell.type == MONSTER)
-        turnMonster(e, cell, p, request.upgrades != 0);
     if (cell.type == MINE && unsigned(cell.extraInfo) < gpGame->minePool.size())
         e.site.owner = gpGame->minePool[cell.extraInfo].playerOwner;
     if (cell.type == TOWN && unsigned(cell.extraInfo) < gpGame->townPool.size())
         e.site.owner = gpGame->townPool[cell.extraInfo].playerOwner;
-    // A bank refill and a price request each entitle the same listener to
-    // one more pass at this site. A quote alone never changes the map.
+    // A bank refill entitles the same listener to one more pass at this site.
     for (int pass = 0; pass < 2; ++pass) {
         if (m_phase == TurnPhaseDay) {
             memset(&e.guard, 0, sizeof(e.guard));
@@ -857,34 +843,16 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
         TurnResult r = {0};
         if (!emitOne(m_listener, e, r) || !current())
             return false;
-        const bool quote = r.monster.action == MonsterChangeQuote;
-        if (*r.chat || r.dailyNotice || (r.compare && !quote) ||
-            creatureRequested(r.creature) || r.refresh || r.claimWeek ||
+        if (*r.chat || r.dailyNotice || r.compare ||
+            creatureRequested(r.creature) || r.refresh ||
             r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
             rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
             rejectRequest(m_listener, "an object response can change only its current site");
             return false;
         }
-        if ((request.replace && (guardEdits(r.guard) || (monsterEdits(r) && !r.monster.action))) ||
-            (!request.replace && r.monster.action)) {
-            rejectRequest(m_listener, "a replacement walk accepts only quotes and their replacements");
-            return false;
-        }
-        if (quote) {
-            if (!request.replace || pass || r.monster.keepLoot || r.monster.count || r.monster.upgrade ||
-                r.monster.recordCap || guardEdits(r.guard) || e.site.kind != MONSTER) {
-                rejectRequest(m_listener, "a creature quote must be the first and only request at this stack");
-                return false;
-            }
-            if (e.monster.custom || r.compare == e.site.subtype || !unitAvailable(r.compare))
-                return true;
-            e.monster.target = r.compare;
-            e.monster.comparison = akCreatureTypeTraits[r.compare].baseFightValue;
-            continue;
-        }
         if (!guardEdits(r.guard))
-            return !monsterEdits(r) || applyMonster(m_listener, e, r, cell, p, replacements);
-        if (m_phase != TurnPhaseDay || monsterEdits(r) || gpGame->get_current_turn() != e.day ||
+            return true;
+        if (m_phase != TurnPhaseDay || gpGame->get_current_turn() != e.day ||
             !applyGuards(e.guard, r.guard, cell, p)) {
             rejectRequest(m_listener, "invalid guards, timer or treasure for this object");
             return false;
@@ -1003,7 +971,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             rejectRequest(m_listener, "guard changes require an object walk");
             return;
         }
-        if ((r.step || r.prompt.kind != PromptNone) && (monsterEdits(r) || r.claimWeek || r.refresh ||
+        if ((r.step || r.prompt.kind != PromptNone) && (r.refresh ||
             r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
             rejectRequest(m_listener, "a turn step cannot include a walk or table change");
             return;
@@ -1040,7 +1008,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             const bool alone = !e.step && e.phase == TurnPhaseReady && e.player == giCurPlayer && e.day > 1 &&
                 provides(m_listener, "followers") && !r.dailyNotice && !*r.chat &&
                 r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
-                !monsterEdits(r) && !r.claimWeek && !r.refresh && !r.compare &&
+                !r.refresh && !r.compare &&
                 !creatureRequested(r.creature) && !transferRequested(r.transfer) &&
                 !gameplayRequested(r) && !memoryRequested(r);
             if (!alone || (r.scatter ? (e.subject != TurnSubjectSummary || searchRequested(r.search)) :
@@ -1062,7 +1030,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
         if (r.dailyNotice || *r.chat) {
             if (!e.interactive || e.phase != TurnPhaseBegin || e.subject != TurnSubjectSummary ||
                 r.step || (r.prompt.kind != PromptNone && r.prompt.kind != PromptNotice) ||
-                monsterEdits(r) || r.claimWeek || r.refresh || creatureRequested(r.creature) ||
+                r.refresh || creatureRequested(r.creature) ||
                 r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
                 transferRequested(r.transfer) || changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
                 rejectRequest(m_listener, "a turn announcement requires a separate local human opening request");
@@ -1080,7 +1048,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
                 rejectRequest(m_listener, "a turn prompt requires an active local human");
                 return;
             }
-            if (monsterEdits(r) || r.claimWeek || walkRequested(r) || rankingRequested(r.ranking) || transferRequested(r.transfer) ||
+            if (walkRequested(r) || rankingRequested(r.ranking) || transferRequested(r.transfer) ||
                 changeRequested(r) || (!r.step && r.prompt.kind != PromptNotice)) {
                 rejectRequest(m_listener, "a turn prompt requires a separate request and a step for an answer");
                 return;
@@ -1136,7 +1104,7 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
 {
     if (m_phase == TurnPhaseRestore || creatureRequested(r.creature)) {
         if ((m_phase != TurnPhaseDay && m_phase != TurnPhaseRestore) || e.subject != TurnSubjectSummary ||
-            monsterEdits(r) || r.claimWeek || r.compare || r.refresh ||
+            r.compare || r.refresh ||
             walkRequested(r) || rankingRequested(r.ranking) ||
             changeRequested(r) || transferRequested(r.transfer) ||
             (creatureRequested(r.creature) && !raiseCreature(m_listener, r.creature)))
@@ -1149,8 +1117,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
                       (m_phase != TurnPhaseBegin && m_phase != TurnPhaseReady) ||
                       m_player < 0 || !e.players[m_player].localHuman)) {
         rejectRequest(m_listener, "a refresh requires a local human's hero walk");
-    } else if (monsterEdits(r) || (r.claimWeek && r.walk != WalkObjects)) {
-        rejectRequest(m_listener, "object changes require an object walk");
     } else if (r.compare) {
         rejectRequest(m_listener, "a comparison requires its own subject");
     } else if (r.walk != WalkActors && actorRequested(r.actors)) {

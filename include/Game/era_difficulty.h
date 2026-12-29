@@ -15,12 +15,6 @@ void challengeDay();
 struct Listener;
 struct Turn;
 struct TurnResult;
-bool objectWalkReady(const Listener& listener, const Turn& e, const TurnResult& r);
-void objectWalkDone(const Listener& listener, const Turn& e, const TurnResult& r);
-void turnMonster(Turn& e, const NewmapCell& c, const type_point& p, bool upgrades);
-bool monsterEdits(const TurnResult& r);
-bool applyMonster(const Listener& listener, const Turn& e, const TurnResult& r,
-                  NewmapCell& c, const type_point& p, int& replacements);
 // The creature that takes the place of this one if all neutral stacks rise a level, or -1.
 int higherTier(int type);
 void bankGrowth(armyGroup& group);

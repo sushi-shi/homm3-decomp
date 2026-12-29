@@ -82,7 +82,7 @@
     "bindings": [{"rule": "opponents.rest", "at": [{"on": "closeHero", "controller": "computer", "allow": {"pool": ["mana"]}}]}]
   },
   "wild_reinforcements": {
-    "events": {"Turn": {"rule": "rival_campaign.wild", "priority": 1600}},
+    "events": {"TurnStarted": {"rule": "wandering_bands.wild", "priority": 11600}},
     "attributes": ["growth"],
     "description": "From week two, growing neutral armies gain an extra half week's growth each Monday. Higher tiers join later. Fixed armies and stacks already at 4000 are exempt.",
     "bindings": [

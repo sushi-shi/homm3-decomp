@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
 local Guard = require("./guard_helpers")
 local U, monster = C.creature, C.object.monster
 local game = W.game
@@ -137,7 +138,26 @@ local function training(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
+-- The computer's handicap: bands grow once more every week, weaker ones
+-- first. A saved game does not repeat the week.
+local reinforced = State.game("wild_reinforcements.week")
+local function wild(e: E.TurnStarted, _: E.TurnStartedResult)
+    local week = (game.month - 1) * 4 + game.week
+    if not e.first or game.weekday ~= 1 or week < 2 or week == reinforced:get() then return end
+    reinforced:set(week)
+    for _, band in ipairs(bands()) do
+        local unit, count = game:creature(band.subtype), band.amount
+        if not unit or unit.tier < 1 or not band.grows or count < 1 or count >= 4000 or week < unit.tier // 2 then
+            continue
+        end
+        local extra = G.measure("growth", unit.growth, {
+            level = unit.tier, low = if week > 4 then 1 else 0, high = 4000 - count,
+        })
+        if extra > 0 then band.amount = count + extra end
+    end
+end
+
 return table.freeze({
     promote = promote, scan = scan, prepare = prepare, standGround = standGround,
-    reinforce = reinforce, training = training,
+    reinforce = reinforce, training = training, wild = wild,
 })

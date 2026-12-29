@@ -278,9 +278,8 @@ turnWalk = Choice("none heroes roster ranking objects heroesThenSummary inventor
 # together share the previous search. A subtype of -1 includes every subtype.
 turnSelection = record("TurnSelection", kind=Range(0,231), subtype=Range(-1,65535),
                        exposedOnly=bool, together=bool)
-turnObjects = record("TurnObjects", count=Range(0,16), rows=Array(turnSelection,16),
-                     upgrades=bool, consumeDoubled=bool, reward=amount, replace=bool)
-turnSite = record("TurnSite", row=Range(0,15), total=stock, replacements=stock, kind=integer, subtype=integer,
+turnObjects = record("TurnObjects", count=Range(0,16), rows=Array(turnSelection,16))
+turnSite = record("TurnSite", row=Range(0,15), kind=integer, subtype=integer,
                   x=integer, y=integer, z=integer, owner=Range(-1,7))
 # Owners and stock belong to the same entrance. A cached award replaces
 # the visible resource, so a hero can never receive both of them.
@@ -288,14 +287,6 @@ harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=boo
                      resource=Range(-1,7), amount=stock, cached=bool)
 harvestClaim = Choice("keep claim release")
 harvestChange = record("HarvestChange", owner=harvestClaim, collect=bool)
-# Ordinary growth stops at 4000 and zero means no change. A replacement
-# instead writes the full twelve-bit count after pricing the chosen unit.
-monsterChange = Choice("none quote replace")
-turnMonster = record("TurnMonster", tier=integer, count=Range(0,4095), growth=integer,
-                     noGrowth=bool, mood=integer, upgrade=integer, capDay=stock, custom=bool,
-                     fight=integer, target=creatureId, comparison=integer)
-turnMonsterChange = record("TurnMonsterChange", count=Range(0,4095), upgrade=bool, recordCap=bool,
-                           action=monsterChange, keepLoot=bool)
 # The inventory walk reads the current artifact and spell tables for
 # each occupied slot. Other walks need only the IDs in Inventory.
 packDetails = record("PackDetails", quality=Array(integer,64), component=Array(bool,64),
@@ -369,12 +360,12 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
                    generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
-                   monster=turnMonster, handicapWeek=stock, policy=policy, guard=guardView,
+                   policy=policy, guard=guardView,
                    solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
            memory=memoryEdits, transfer=transfer, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
-           join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast, monster=turnMonsterChange, claimWeek=bool,
+           join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
            refresh=bool, creature=turnCreature, guard=guardChange,
            compare=Range(0,196), chat=Text(300), dailyNotice=bool,
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
@@ -2824,7 +2815,7 @@ def generate():
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("SkillContext", skillContext),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
-                           ("MonsterChange", monsterChange), ("BankStage", bankStage),
+                           ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("RecoveryPhase", recoveryPhase),
