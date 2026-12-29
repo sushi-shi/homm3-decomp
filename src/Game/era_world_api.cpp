@@ -12,6 +12,7 @@
 #include "era.h"
 #include "era_changes.h"
 #include "era_dialog.h"
+#include "era_store.h"
 #include "era_world_api.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -122,6 +123,20 @@ int gameRoll(Call& c)
     if (high < low || __int64(high) - low >= INT_MAX)
         return fault(c, "invalid random range");
     return number(c, high == low ? low : Random(low, high));
+}
+
+int gameStored(Call& c)
+{
+    if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))
+        return fault(c, "unknown saved field or owner");
+    return number(c, Store::get(c.text, c.args[1], c.args[2]));
+}
+
+int gameStore(Call& c)
+{
+    if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))
+        return fault(c, "unknown saved field or owner");
+    return Store::set(c.text, c.args[1], c.args[2], c.args[3]) ? Done : refuse(c, "the saved game is full");
 }
 
 // ---------------------------------------------------------------- Player

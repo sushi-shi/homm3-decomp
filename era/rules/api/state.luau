@@ -1,5 +1,6 @@
 --!strict
 local E = require("./events")
+local W = require("./world")
 
 -- Declare a layout once per feature and owner. Use the same declaration
 -- order in every callback sharing this owner's state. A fresh owner has
@@ -66,8 +67,66 @@ local function slots(capacity: number)
     end)
 end
 
+-- Saved numbers that belong to something in the game. Name a field once,
+-- "feature.field", and read or write it for any hero, town, player or the
+-- game itself. A field nobody wrote is zero. Any rule may open a field by
+-- its name, so a mechanic shares its state by exporting the field.
+--
+--     local visits = State.hero("vault.visits")
+--     visits:set(hero, visits:get(hero) + 1)
+export type Saved<Owner> = {
+    read get: (self: Saved<Owner>, owner: Owner) -> number,
+    read set: (self: Saved<Owner>, owner: Owner, value: number) -> (),
+    read on: (self: Saved<Owner>, owner: Owner) -> boolean,
+    read mark: (self: Saved<Owner>, owner: Owner, on: boolean) -> (),
+}
+export type Global = {
+    read get: (self: Global) -> number,
+    read set: (self: Global, value: number) -> (),
+}
+
+local function saved<Owner>(name: string, scope: number, id: (Owner) -> number): Saved<Owner>
+    local game = W.game
+    local field = {}
+    function field.get(_: Saved<Owner>, owner: Owner): number
+        return game:stored(name, scope, id(owner)) or 0
+    end
+    function field.set(_: Saved<Owner>, owner: Owner, value: number)
+        assert(game:store(name, scope, id(owner), value), "the saved game is full")
+    end
+    function field.on(self: Saved<Owner>, owner: Owner): boolean
+        return self:get(owner) ~= 0
+    end
+    function field.mark(self: Saved<Owner>, owner: Owner, on: boolean)
+        self:set(owner, if on then 1 else 0)
+    end
+    return table.freeze(field)
+end
+
+local function global(name: string): Global
+    local game = W.game
+    local field = {}
+    function field.get(_: Global): number
+        return game:stored(name, 0, 0) or 0
+    end
+    function field.set(_: Global, value: number)
+        assert(game:store(name, 0, 0, value), "the saved game is full")
+    end
+    return table.freeze(field)
+end
+
 return table.freeze({
     record = record,
     slots = function() return slots(8) end,
     memo = function() return slots(4) end,
+    game = global,
+    player = function(name: string): Saved<W.Player>
+        return saved(name, 1, function(p: W.Player) return p.color end)
+    end,
+    hero = function(name: string): Saved<W.Hero>
+        return saved(name, 2, function(h: W.Hero) return h.id end)
+    end,
+    town = function(name: string): Saved<W.Town>
+        return saved(name, 3, function(t: W.Town) return t.id end)
+    end,
 })

@@ -104,6 +104,12 @@ query("Game", "hero", [("id", INT)], Ref("Hero"), "A hero by number.")
 query("Game", "town", [("id", INT)], Ref("Town"), "A town by number.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
+# Saved numbers. Scripts use them through era/rules/api/state.luau, which
+# gives each field a name, a scope and a type.
+query("Game", "stored", [("name", TEXT), ("scope", INT), ("owner", INT)], INT,
+      "A saved number, zero if never written.")
+command("Game", "store", [("name", TEXT), ("scope", INT), ("owner", INT), ("value", INT)],
+        "Save a number with the game. Refused only when the saved game is full.")
 
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")

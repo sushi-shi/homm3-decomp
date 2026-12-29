@@ -18,6 +18,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_store.h"
 #include "era_dialog.h"
 #include "era_commanders.h"
 #include "era_beasts.h"
@@ -313,7 +314,7 @@ static unsigned key(Field field, int index)
 // |ModuleName|    slot    | length  |word |
 // |ModuleVal |    slot    | actor   |cell |
 // +----------+------------+---------+-----+
-enum { Signature = 0x4c415245, Version = 1, RulesVersion = 3, MaxEntries = 524288,
+enum { Signature = 0x4c415245, Version = 1, RulesVersion = 4, MaxEntries = 524288,
        ModuleSlots = 2048, FirstPlayer = 1, FirstHero = 9, FirstTown = 165, TownLimit = 72,
        FirstCompanion = FirstTown + TownLimit, ActorLimit = FirstCompanion + kNumHeroes };
 typedef char CheckMemoryLayout[sizeof(int) == 4 && sizeof(unsigned) == 4 &&
@@ -673,12 +674,15 @@ void clearState()
     resetMemory();
     resetSecretClasses();
     g_state.clear();
+    Store::clear();
 }
 
 void clearMapState()
 {
     resetMemory();
     resetSecretClasses();
+    // Nothing of the rules' own store follows a hero to the next campaign map yet.
+    Store::clear();
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
@@ -836,7 +840,7 @@ bool saveState(TAbstractFile* out)
         if (out->write(&it->first, 4) != 4 || out->write(&it->second, 4) != 4)
             return false;
     }
-    return !Rules::active() || Rules::writeState(out);
+    return !Rules::active() || (Rules::writeState(out) && Store::write(out));
 }
 
 static bool validStateValue(Field field, int value)
@@ -956,8 +960,10 @@ bool loadState(TAbstractFile* in, bool allowModules)
     ModuleSlotsByName names;
     if (!directory(next, names, allowModules && running()))
         return false;
-    if (header[1] == RulesVersion && !Rules::readState(in))
+    if (header[1] == RulesVersion && (!Rules::readState(in) || !Store::read(in)))
         return false;
+    if (header[1] != RulesVersion)
+        Store::clear();
     clearWeek();
     resetSpecies();
     resetCharter();
