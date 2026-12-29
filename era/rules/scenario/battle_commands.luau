@@ -7,18 +7,14 @@ local State = require("../api/state")
 local Preferences = require("./preferences")
 
 local function orderButtons(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
-    local text = T.group_orders
-    local wait = W.ui:button("wait_all", "b_allwait.def", 735, 6)
-    if wait then
-        wait.hint, wait.help = text.waitHint(), text.waitHint()
-        wait:altKey(C.key.w)
-    end
-    local defend = W.ui:button("defend_all", "b_allwait.def", 782, 6)
-    if defend then
-        defend.hint, defend.help = text.defendHint(), text.defendHint()
-        defend:altKey(C.key.d)
-        defend:altKey(C.key.space)
-    end
+    local ui, text = W.ui, T.group_orders
+    ui:shortcut("wait_all", C.key.w)
+    ui:shortcut("defend_all", C.key.d)
+    ui:shortcut("defend_all", C.key.space)
+    local wait = ui:button("wait_all", "b_allwait.def", 735, 6)
+    if wait then wait.hint, wait.help = text.waitHint(), text.waitHint() end
+    local defend = ui:button("defend_all", "b_allwait.def", 782, 6)
+    if defend then defend.hint, defend.help = text.defendHint(), text.defendHint() end
 end
 
 -- The order that goes on for the next stacks of the same side in this round:

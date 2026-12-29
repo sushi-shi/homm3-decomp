@@ -53,8 +53,6 @@ bool hiddenVisitor(const NewmapCell* cell, int observer);
 void startSiege(hero* attacker, const town* site);
 void endSiege(hero* attacker, hero* defender);
 int siegePenalty(const hero* who);
-void enterBank(const type_point& point);
-void leaveBank();
 bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point);
 void ownNeutrals(const type_point& point, int player);
 struct JoinPreview {

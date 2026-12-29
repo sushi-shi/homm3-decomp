@@ -82,14 +82,6 @@ local function train(e: E.CommanderProgress, r: E.CommanderProgressResult, curve
     r.remaining = due(c.level + 1, c.experience)
 end
 
--- Tactical battles let computer armies field their commanders too.
-local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and not e.leftHuman and not e.rightHuman and not e.shortcut
-        and e.armies and (e.attacker >= 0 or e.defender >= 0) then
-        r.route = "play"
-    end
-end
-
 local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
     if e.stage ~= "commander" or e.commanderHex ~= 0 then return end
     local home = if e.side == 0 then 88 else 98
@@ -139,5 +131,5 @@ end
 
 return table.freeze({
     skill = skill, talent = talent, has = has, unlock = unlock, trained = trained,
-    train = train, prepare = prepare, deploy = deploy, worth = worth, button = button, open = open,
+    train = train, deploy = deploy, worth = worth, button = button, open = open,
 })

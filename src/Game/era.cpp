@@ -20,7 +20,6 @@
 #include "era_arcana.h"
 #include "era_repairs.h"
 #include "era_window.h"
-#include "era_festival.h"
 #include "era_career.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
@@ -630,7 +629,7 @@ void endScenario()
     clearMapState();
     restoreHeroes();
     restoreNavigators();
-    endFestival();
+    World::restoreTables();
     restoreRoster();
     restoreTraits();
     restoreSpells();
@@ -791,7 +790,6 @@ bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
 bool neutralTown() { return setting(World::SettingNeutralTown) != 0; }
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
 int mithrilValue() { return hasMithril() ? setting(World::SettingMithrilValue) : 0; }
-bool upgradedTent() { return setting(World::SettingUpgradedTent) != 0; }
 bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool veil() { return setting(World::SettingVeil) != 0; }
 bool capturesSites() { return setting(World::SettingCaptureSites) != 0; }
@@ -821,8 +819,6 @@ bool speciesTraining() { return setting(World::SettingSpeciesTraining) != 0; }
 bool hasCareers() { return hasProvider("careers"); }
 int skillRanks() { return setting(World::SettingSkillRanks); }
 bool classMedia() { return running() && setting(World::SettingClassMedia) != 0; }
-bool guardGrowth() { return setting(World::SettingGuardGrowth) != 0; }
-void setGuardGrowth(bool on) { changeSetting(World::SettingGuardGrowth, on); }
 bool singleSlot() { return setting(World::SettingSingleSlot) != 0; }
 int unarmedSpeed() { return setting(World::SettingSoloSpeed); }
 

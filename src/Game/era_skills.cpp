@@ -331,13 +331,13 @@ void pitchTents(combatManager& battle)
 
 static SpellLoans* s_loans;
 
-SpellLoans::SpellLoans(hero* left, hero* right) : m_open(true), m_lent(true)
+SpellLoans::SpellLoans(const BattleSides& sides, hero* left, hero* right) : m_open(true), m_lent(true)
 {
     s_loans = this;
     if (left)
-        heroFights(*left, right, COMBAT_ATTACKER);
+        heroFights(sides, *left, COMBAT_ATTACKER);
     if (right)
-        heroFights(*right, left, COMBAT_DEFENDER);
+        heroFights(sides, *right, COMBAT_DEFENDER);
     m_open = false;
 }
 

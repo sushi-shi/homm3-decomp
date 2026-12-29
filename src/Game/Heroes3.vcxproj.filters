@@ -312,9 +312,6 @@
     <ClCompile Include="era_fate.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_festival.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_field.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1344,9 +1341,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_fate.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_festival.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_field.h">

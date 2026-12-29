@@ -8,9 +8,6 @@ class NewmapCell;
 struct type_point;
 
 namespace Era {
-struct EngineOptionsResult;
-// What the options of WoG's own program are set to, scripts or not.
-const EngineOptionsResult& engine();
 bool cheatsDisabled();
 bool generatedMap();
 void configureOptions();

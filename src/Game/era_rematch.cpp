@@ -13,6 +13,7 @@
 #include "cmbtmgr.h"
 #include "era.h"
 #include "era_difficulty.h"
+#include "era_battle_hooks.h"
 #include "bridge.h"
 #include <limits.h>
 #include <stdio.h>
@@ -86,7 +87,7 @@ void answerResults(int answer)
 
 Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, hero* right, armyGroup* rightArmy)
     : m_speed(gConfig.QuickCombat), m_outer(s_fight), m_attempt(1), m_ground(0),
-      m_ready(false), m_offered(false), m_asked(false)
+      m_ready(false), m_offered(false), m_asked(false), m_wanted(false)
 {
     s_fight = this;
     m_leaders[0] = left;
@@ -119,11 +120,19 @@ Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, h
     keepState(false);
 }
 
+bool offerRematch()
+{
+    if (!s_fight || !s_fight->m_ready || s_fight->m_asked)
+        return false;
+    s_fight->m_wanted = true;
+    return true;
+}
+
 bool Rematch::again()
 {
     if (s_fight != this || !m_asked)
         return false;
-    m_asked = false;
+    m_asked = m_wanted = false;
     if (m_attempt < INT_MAX)
         ++m_attempt;
     int i;
@@ -157,7 +166,7 @@ Rematch::~Rematch()
 }
 
 namespace {
-enum DecisionStage { CountCasualties, AwardExperience, ShowResults, Aftermath, SettleCommander };
+enum DecisionStage { AwardExperience, Aftermath, SettleCommander };
 enum CommanderFate { PassCommander, SurviveBattle, ProtectCommander, LoseCommander };
 
 bool validCommander(const BattleResult& e, const BattleResultResult& r)
@@ -186,8 +195,6 @@ void applyCommander(BattleResult& e, const BattleResultResult& r)
     saveCommander(e.id,e.npc);
 }
 
-enum CasualtySource { SameSource, OwnDead, EnemyDead };
-enum ReplayChoice { SameReplay, OfferReplay, HideReplay };
 }
 
 BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool town,
@@ -212,9 +219,7 @@ void BattleOutcome::settleCommanders()
 void BattleOutcome::decide(int stage, const BattlePreparation* before, int subject)
 {
     Rematch* fight = m_simulated || before ? NULL : s_fight;
-    const bool ready = fight && fight->m_ready && !fight->m_asked;
     const bool owned = m_winner && unsigned(m_winner->playerOwner) < kNumPlayers;
-    bool offered = false;
     const MemoryActor map = MemoryActor::forMap();
     Listener who;
     for (bool more = firstListener(onBattleResult, who); more; more = nextListener(who)) {
@@ -268,8 +273,6 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
         e.experience = m_experience;
         e.ceiling = owned ? INT_MAX - max(0, int(m_winner->experience)) : 0;
         e.attempt = before ? before->m_attempt : fight ? fight->m_attempt : 1;
-        e.eligible = ready;
-        e.offered = offered;
         BattleMemory cells(who, e.left, e.right);
         BattleResultResult r = {{{0}}};
         if (!emitOne(who, e, r))
@@ -277,11 +280,9 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
         if (!validCommander(e,r) ||
             (r.powerLost && (!h || stage != Aftermath || r.powerLost >= e.power)) ||
             (r.notice[0] && (!r.powerLost || !e.human)) ||
-            (r.raiseFrom && stage != CountCasualties) ||
             (r.experience && !r.setExperience) ||
-            (r.setExperience && (stage != AwardExperience || r.experience > e.ceiling)) ||
-            (r.replay && (stage != ShowResults || (r.replay == OfferReplay && !ready)))) {
-            rejectRequest(who, "invalid battle result or unavailable replay");
+            (r.setExperience && (stage != AwardExperience || r.experience > e.ceiling))) {
+            rejectRequest(who, "invalid battle result");
             continue;
         }
         if (!cells.prepare(r.left, r.right))
@@ -291,12 +292,8 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
             applyCommander(e,r);
             return;
         }
-        if (r.raiseFrom)
-            m_own = r.raiseFrom == OwnDead;
         if (r.setExperience)
             m_experience = r.experience;
-        if (r.replay)
-            offered = r.replay == OfferReplay;
         if (r.powerLost) {
             if (!recordPowerLoss(*h,r.powerLost)) {
                 rejectRequest(who, "no personal record for the Power penalty");
@@ -307,8 +304,6 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
                              -1, 0, -1, 0, -1, 0);
         }
     }
-    if (stage == ShowResults && ready)
-        fight->m_offered = offered || chooseArena();
 }
 
 void BattleOutcome::aftermath(const BattlePreparation& before)
@@ -320,8 +315,9 @@ void BattleOutcome::aftermath(const BattlePreparation& before)
 
 int BattleOutcome::casualties()
 {
-    decide(CountCasualties);
-    return m_own ? m_side : 1 - m_side;
+    const int side = m_winner ? raisedSide(*m_winner, m_side) : 1 - m_side;
+    m_own = side == m_side;
+    return side;
 }
 
 int BattleOutcome::experience(int amount)
@@ -335,6 +331,8 @@ int BattleOutcome::experience(int amount)
 
 void BattleOutcome::screen()
 {
-    decide(ShowResults);
+    Rematch* fight = m_simulated ? NULL : s_fight;
+    if (fight && fight->m_ready && !fight->m_asked)
+        fight->m_offered = fight->m_wanted || chooseArena();
 }
 }

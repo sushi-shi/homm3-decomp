@@ -53,7 +53,7 @@
     "messages": {
       "skillHint": "Minimum army speed for land travel: {speed:int}."
     },
-    "events": {"SkillRules": "scenario_basics.marching"},
+    "events": {"HeroNumber": {"rule": "scenario_basics.marching", "when": {"what": "marchSpeed"}}},
     "attributes": ["limit"],
     "bindings": [
       {
@@ -77,7 +77,7 @@
       "skillHint": "The Garniture, Surcoat and Boots together add {bonus:int}% without the Orb of Vulnerability.",
       "artifactHint": "Wear the Garniture, Surcoat and Boots together for +{bonus:int}% resistance unless either hero has the Orb of Vulnerability."
     },
-    "events": {"SkillRules": "scenario_basics.ringSet"},
+    "events": {"HeroNumber": {"rule": "scenario_basics.ringSet", "when": {"what": "resistance"}}},
     "attributes": ["chance"],
     "definitions": {"skillRates": {"resistance": [1000, 2000, 3000]}},
     "bindings": [{"name": "set", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}]
@@ -94,7 +94,7 @@
   },
   "lone_heroes": {
     "description": "A hero may transfer away the last ordinary troop and travel at speed 3. An undefended hero cannot force a battle.",
-    "events": {"BattlePrepare": {"rule": "battle_options.shortcut", "priority": 480}},
+    "events": {"Engaging": {"rule": "battle_options.shortcut", "priority": 480}},
     "definitions": {"rules": {"soloSpeed": 3}}
   },
   "battle_choice": {
@@ -102,7 +102,7 @@
     "messages": {
       "quickCombat": "Resolve this battle with Quick Combat?"
     },
-    "events": {"BattlePrepare": {"rule": "battle_options.quick", "priority": 470}}
+    "events": {"Engaging": {"rule": "battle_options.quick", "priority": 470}}
   },
   "siege_mastery": {
     "description": "Defending Ballistics adds 10% per rank to the damage of fortifications.",
@@ -189,7 +189,7 @@
     "messages": {
       "skillHint": "Raise {rate:int}% of your own casualties."
     },
-    "events": {"BattleResult": "battle_options.ownLosses", "HeroNumber": {"rule": "battle_options.raising", "when": {"what": "necromancy"}}},
+    "events": {"Raising": "battle_options.ownLosses", "HeroNumber": {"rule": "battle_options.raising", "when": {"what": "necromancy"}}},
     "attributes": ["power"],
     "bindings": [
       {

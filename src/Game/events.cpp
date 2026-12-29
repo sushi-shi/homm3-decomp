@@ -20,6 +20,7 @@
 #include "era_mixed.h"
 #include "era_options.h"
 #include "era_charter.h"
+#include "era_battle_hooks.h"
 #include "era_field.h"
 #include "era_relics.h"
 #include "era_training.h"
@@ -4759,13 +4760,11 @@ i32 advManager::CreatureBankEvent(hero* who, NewmapCell* cell, const char* cText
     i32 seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
                + 0x14075;
     SRand(seed);
-    Era::enterBank(point);
     {
         Era::BankFight fight(cell);
         winner = DoCombat(point, who, &who->heroArmy, NO_PLAYER, NULL, NULL,
                           &bank.guards, seed, true, fight.surrounded());
     }
-    Era::leaveBank();
     MobilizeCurrHero();
     if (winner != COMBAT_WINNER_LEFT)
         return 0;
@@ -4865,7 +4864,7 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 {
     bool human_player = current_hero->belongs_to_human();
     if (human_player) {
-        if (!Era::askLair(question_text, cell->get_creature_bank().guards, cell->creature_bank_info.empty, cell))
+        if (!Era::askLair(question_text, cell->get_creature_bank().guards, cell->creature_bank_info.empty))
             return;
     } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
@@ -5354,9 +5353,10 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::BattleGear gear;
     preparation.supplies(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     Era::startSiege(leftHero, rightTown);
-    Era::SpellLoans loans(leftHero, rightHero);
+    const Era::BattleSides meeting(leftHero, rightHero, iRightPlayer);
+    Era::SpellLoans loans(meeting, leftHero, rightHero);
     Era::Disarmed disarmed;
-    Era::FieldSkills skills;
+    Era::FieldSkills skills(meeting);
     Era::BattleRewards rewards(leftHero, rightHero, rightTown);
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);

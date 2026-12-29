@@ -63,11 +63,13 @@ local function persuade(e: E.BattlePrepare, r: E.BattlePrepareResult, percent: n
     if e.stage == "recruit" and not e.localAttacker then fitRecruits(e, r) end
 end
 
+-- The paper estimate knows no Commander.
+local function engage(e: E.Engaging, r: E.EngagingResult)
+    if e.people == 0 and not r.decided and (e.attacker or e.defender) then r.play = true end
+end
+
 local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "route" and e.stage ~= "recruit" and e.stage ~= "reserve" then return end
-    if e.stage == "route" then
-        Commander.prepare(e, r)
-    elseif e.stage == "recruit" and e.defendingPlayer < 0 and e.defender < 0 and e.bribe > 0 then
+    if e.stage == "recruit" and e.defendingPlayer < 0 and e.defender < 0 and e.bribe > 0 then
         persuade(e, r, e.bribe)
     elseif e.stage == "reserve" and e.localAttacker and e.rival >= 0 and e.lure > 0 then
         persuade(e, r, e.lure)
@@ -101,4 +103,4 @@ local function settle(e: E.BattleResult, r: E.BattleResultResult)
     end
 end
 
-return table.freeze({ prepare = prepare, deploy = deploy, settle = settle })
+return table.freeze({ prepare = prepare, engage = engage, deploy = deploy, settle = settle })

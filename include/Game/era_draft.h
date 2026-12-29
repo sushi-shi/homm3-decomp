@@ -8,12 +8,13 @@ namespace Era {
 struct ScreenButton {
     ScreenControl item;
     int key;
-    int alt[2];   // keys that press it with Alt held, 0 for none
 };
 // The screen of the running ScreenOpened, -1 while there is none.
 int draftScreen();
 ScreenButton* draftButton(int number);
 int addDraft(const ScreenButton& one);
+// A key that stands for the button of that name while Alt is held.
+void addDraftKey(const char* button, int key);
 }
 
 #endif

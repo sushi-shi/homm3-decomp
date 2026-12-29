@@ -1,7 +1,6 @@
 #include "era.h"
 #include "era_rule_battle.h"
 #include "era_wog_text.h"
-#include "era_festival.h"
 #include "era_hooks.h"
 #include "era_mastery.h"
 #include "era_arcana.h"

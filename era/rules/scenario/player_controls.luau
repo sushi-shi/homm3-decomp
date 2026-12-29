@@ -6,23 +6,6 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
 
-type Mode = "melee" | "ranged" | "magic"
-local modes: {Mode} = {"melee", "ranged", "magic"}
-
-local function attackKeys(_e: E.EngineOptions, r: E.EngineOptionsResult)
-    for digit, action in ipairs(modes) do
-        r.battleKeys[digit] = action
-    end
-end
-
-local function mode(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "battle" or e.device ~= "keyboard" or not e.down or e.alt or e.ctrl or e.key ~= "digit"
-        or not e.localSide or e.actor < 0 or e.actor == C.creature.astralSpiritA or e.actor == C.creature.astralSpiritD
-        or e.digit < 1 or e.digit > #modes then return end
-    r.action = "mode"
-    r.mode = modes[e.digit]
-end
-
 -- One file per player for a quick save, and one per day of the week for
 -- the S key and for the save at the end of the turn. The names do not
 -- follow the language, so the rotation survives a change of it.
@@ -198,7 +181,7 @@ local function openMessages(e: E.Clicked, r: E.ClickedResult)
 end
 
 return table.freeze({
-    attackKeys = attackKeys, mode = mode, saveKey = saveKey, autosave = autosave, movement = movement, mana =
+    saveKey = saveKey, autosave = autosave, movement = movement, mana =
     mana, reorder = reorder, readSign = readSign, recallSign = recallSign, renameHero = renameHero, renameTown =
     renameTown, heroNameHint = heroNameHint, townNameHint = townNameHint, recallMessages = recallMessages,
     options = options, openMessages = openMessages,

@@ -18,15 +18,17 @@ void clearResumedTurn();
 bool scoutStep(hero* h, const type_point& p);
 struct WanderingPool;
 void describeStrays(WanderingPool& units);
+struct BattleSides;
 class FieldSkills {
     MemoryActor m_map;
     hero* owners[2];
     armyGroup* groups[2];
     int units[2][7],quantity[2][7],mana[2];
-    void returned(const hero& who,const hero* opponent,int side,bool won) const;
+    const BattleSides& m_sides;
+    void returned(const hero& who,int side,bool won) const;
     void seal(int side,bool human);
 public:
-    FieldSkills();
+    explicit FieldSkills(const BattleSides& sides);
     ~FieldSkills();
     void begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense,bool human);
     void finish();

@@ -9,13 +9,13 @@ class town;
 class combatManager;
 
 namespace Era {
+struct BattleSides;
 bool hasMithril();
 int mithrilValue();
 bool hasMithril();
 bool neutralTown();
 int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);
-bool upgradedTent();
 bool warfareMember(int skill);
 int warfareRankSkill();
 int warfareIcon(const hero* who);
@@ -39,7 +39,7 @@ class SpellLoans {
     std::vector<Loan> m_loans;
     bool m_open, m_lent;
 public:
-    SpellLoans(hero* left, hero* right);
+    SpellLoans(const BattleSides& sides, hero* left, hero* right);
     ~SpellLoans();
     // False when the battle has begun.
     bool lend(hero& who, SpellID spell);

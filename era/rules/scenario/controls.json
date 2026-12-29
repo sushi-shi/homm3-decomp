@@ -1,7 +1,7 @@
 {
   "attack_modes": {
     "description": "On your stack's turn, press 1 for melee, 2 to shoot or 3 for a creature spell. Hold Shift to override a pinned spell. Switching spends no ammunition or spell charges.",
-    "events": {"EngineOptions": "player_controls.attackKeys", "ScreenCommand": "player_controls.mode"}
+    "definitions": {"rules": {"attackDigits": true}}
   },
   "custom_primary": {
     "exclusive": "primary_credit",
@@ -40,7 +40,10 @@
   "skill_page_controls": {
     "description": "Page buttons and commands for heroes with additional secondary skills.",
     "shared": ["secondary_skills", "secondary_skills_scrolling", "hidden_skills"],
-    "events": {"ScreenControls": "hero_skill_pages.arrows", "HeroCommand": "hero_skill_pages.turnPage"}
+    "events": {
+      "ScreenOpened": {"rule": "hero_skill_pages.arrows", "when": {"screen": "hero"}},
+      "Clicked": {"rule": "hero_skill_pages.turnPage", "when": {"screen": "hero", "item": "button", "right": false}}
+    }
   },
   "secondary_skills": {
     "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",

@@ -37,7 +37,6 @@ struct Added : ButtonOwner {
     widget* control;
     Screen screen;
     bool needsTownMenu;
-    int alt[2];
     std::string hint;
     std::string help;
 };
@@ -58,7 +57,6 @@ struct Declaration {
     ScreenControl item;
     widget* covered;
     int key;      // of the keyboard, for the buttons of ScreenOpened
-    int alt[2];   // and with Alt held
 };
 
 typedef std::vector<Declaration> Controls;
@@ -134,15 +132,26 @@ const char* reserve(const ScreenControls& screen, const ScreenControl& item, con
     one.owner = owner;
     one.item = item;
     one.covered = item.replaces ? label : NULL;
-    one.key = one.alt[0] = one.alt[1] = 0;
+    one.key = 0;
     accepted.push_back(one);
     return NULL;
 }
 
-// The buttons that the running listener of ScreenOpened adds.
+// A key with Alt held that stands for a button of a rule, even where the
+// picture of the button is missing.
+struct AltKey {
+    Listener origin;
+    Screen screen;
+    int key;
+    std::string button;
+};
+std::vector<AltKey> s_altKeys;
+
+// The buttons and keys that the running listener of ScreenOpened adds.
 struct Draft {
     Screen screen;
     std::list<ScreenButton> buttons;
+    std::vector<AltKey> keys;
 };
 Draft* s_draft;
 // Whom the hero screen shows.
@@ -151,6 +160,9 @@ const hero* s_hero;
 // Each listener adds its buttons in one piece. A mistake drops all of them.
 void openScreen(Screen screen, int width, int height, Controls& accepted)
 {
+    for (unsigned k = s_altKeys.size(); k--;)
+        if (s_altKeys[k].screen == screen)
+            s_altKeys.erase(s_altKeys.begin() + k);
     if (screen == TownMenuScreen || !handles(onScreenOpened))
         return;
     ScreenOpened e = {0};
@@ -179,15 +191,17 @@ void openScreen(Screen screen, int width, int height, Controls& accepted)
             const unsigned size = accepted.size();
             error = accepted.size() >= MaximumControls ? "too many controls on this screen"
                                                        : reserve(place, it->item, who, accepted, NULL);
-            if (accepted.size() > size) {
+            if (accepted.size() > size)
                 accepted.back().key = it->key;
-                memcpy(accepted.back().alt, it->alt, sizeof(it->alt));
-            }
         }
         if (error) {
             accepted.resize(before);
             rejectRequest(who, error);
-        }
+        } else if (done)
+            for (unsigned n = 0; n < draft.keys.size(); ++n) {
+                s_altKeys.push_back(draft.keys[n]);
+                s_altKeys.back().origin = who;
+            }
     }
 }
 
@@ -353,6 +367,15 @@ int addDraft(const ScreenButton& one)
     return s_draft->buttons.size() - 1;
 }
 
+void addDraftKey(const char* button, int key)
+{
+    AltKey one;
+    one.screen = s_draft->screen;
+    one.key = key;
+    one.button = button;
+    s_draft->keys.push_back(one);
+}
+
 void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, bool* backpackArrows, const hero* who)
 {
     s_hero = who;
@@ -379,7 +402,6 @@ void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int hei
         entry.generation = one.owner.generation;
         entry.screen = screen;
         entry.needsTownMenu = b.needsTownMenu;
-        memcpy(entry.alt, one.alt, sizeof(entry.alt));
         entry.hint = expandNames(b.hint);
         entry.help = expandNames(b.help);
         entry.control = new textButton(b.x, b.y, b.width, b.height, id, b.sprite, b.caption, "smalfont.fnt",
@@ -443,10 +465,9 @@ TownOptions townOptions(const TownContext& city)
 
 const char* altButton(Screen screen, int key)
 {
-    ButtonOwner owner;
-    for (Bindings::const_iterator i = s_bindings.begin(); key && i != s_bindings.end(); ++i)
-        if ((i->second.alt[0] == key || i->second.alt[1] == key) && buttonOwner(screen, i->first, owner))
-            return i->second.name.c_str();
+    for (unsigned i = 0; key && i < s_altKeys.size(); ++i)
+        if (s_altKeys[i].screen == screen && s_altKeys[i].key == key && activeListener(s_altKeys[i].origin))
+            return s_altKeys[i].button.c_str();
     return NULL;
 }
 

@@ -20,7 +20,6 @@
 #include "era_damage.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
-#include "era_festival.h"
 #include "era_hits.h"
 #include "era_magic.h"
 #include "era_mastery.h"

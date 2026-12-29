@@ -51,32 +51,20 @@ namespace Era {
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
-static EngineOptionsResult s_engine;
 // The spell a hero starts with in place of a banned one, -1 for no ban.
 static int s_banned[kNumSpells];
 
-const EngineOptionsResult& engine() { return s_engine; }
 bool cheatsDisabled() { return !setting(World::SettingCheats); }
 
 void resetOptions()
 {
     std::fill(s_banned,s_banned+kNumSpells,-1);
-    memset(&s_engine,0,sizeof(s_engine));
-}
-
-static void configureEngine()
-{
-    if (!unitAvailable(eCreatureSylvanCentaur))
-        changeSetting(World::SettingCentaurs, 0);
-    if (!handles(onEngineOptions))
-        return;
-    EngineOptions e;
-    emit(e,s_engine);
 }
 
 void configureOptions()
 {
-    configureEngine();
+    if (!unitAvailable(eCreatureSylvanCentaur))
+        changeSetting(World::SettingCentaurs, 0);
     for (int i=0; i<kNumSpells; ++i) {
         const char* instead=contentRow("spells.ban",i);
         s_banned[i]=instead ? atoi(instead) : -1;

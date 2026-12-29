@@ -33,7 +33,6 @@
 #include "era_magic.h"
 #include "era_arcana.h"
 #include "era_commanders.h"
-#include "era_festival.h"
 #include "era_henchmen.h"
 #include "era_mastery.h"
 #include "era_officers.h"

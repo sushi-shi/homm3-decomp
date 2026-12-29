@@ -31,7 +31,7 @@
       "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards",
       "guard_rewards", "guard_enchantments"
     ],
-    "events": {"BattlePrepare": "guard_combat.tactical"}
+    "events": {"Engaging": "guard_combat.tactical"}
   },
   "guard_prizes": {
     "description": "Award a trophy for a defeated commander or treasure for a guard victory.",
@@ -103,7 +103,6 @@
   },
   "guard_growth": {
     "description": "Neutral towns, guarded events and creature banks gain troops weekly. Abandoned mines grow daily. Banks also gain treasure and reopen 28 days after defeat.",
-    "definitions": {"rules": {"guardGrowth": true}},
     "events": {
       "DayStarted": [
         {"rule": "guard_reinforcements.opening", "priority": 3100},

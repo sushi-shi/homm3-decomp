@@ -24,6 +24,7 @@
 #include "era_abyss.h"
 #include "era_profile.h"
 #include "era_window.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include <map>
 #include <limits.h>
@@ -97,36 +98,32 @@ std::string bankMessage(const NewmapCell& cell, BankMessage kind, const char* te
 
 const char* bankSeparator() { return running() ? "\n\n" : "\n"; }
 
-static bool askEncounter(const BankEncounter& e, std::string question, const armyGroup* guards)
+static void askGuards(std::string question, const armyGroup* guards, bool list, bool pictures)
 {
-    BankEncounterResult r = {0};
-    if (guards && emit(e,r)) {
-        if (e.empty && r.skipEmpty)
-            return true;
-        if (r.listGuards) {
-            question += "\n\n";
-            question += getArmyHelpText(guards, true);
-        }
-        if (r.pictures)
-            return askWithPictures(question.c_str(), *guards);
+    if (guards && list) {
+        question += "\n\n";
+        question += getArmyHelpText(guards, true);
     }
-    NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
-    return e.stage == BankStageLair ? gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE
-                                    : gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
+    if (guards && pictures)
+        askWithPictures(question.c_str(), *guards);
+    else
+        NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
 }
 
 bool askBank(const NewmapCell& cell, const char* text)
 {
-    BankEncounter e = {cell.type, cell.objectIndex, guardGrowth(), BankStageChallenge,
-                       cell.creature_bank_info.empty != 0};
-    return askEncounter(e,bankMessage(cell,BankChallenge,text),running() ? &cell.get_creature_bank().guards : NULL);
+    askGuards(bankMessage(cell,BankChallenge,text), running() ? &cell.get_creature_bank().guards : NULL,
+              setting(World::SettingBankGuardList) != 0, setting(World::SettingBankPictures) != 0);
+    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
-bool askLair(const char* text, const armyGroup& guards, bool empty, const NewmapCell* source)
+bool askLair(const char* text, const armyGroup& guards, bool empty)
 {
-    BankEncounter e = {source ? source->type : -1, source ? source->objectIndex : -1,
-                       guardGrowth(), BankStageLair, empty};
-    return askEncounter(e,text,running() ? &guards : NULL);
+    const bool pictures = running() && setting(World::SettingLairPictures);
+    if (empty && pictures)
+        return true;
+    askGuards(text, &guards, false, pictures);
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE;
 }
 
 // The spreadsheet supplies the counts. Its creature columns are names,

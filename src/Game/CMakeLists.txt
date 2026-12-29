@@ -45,7 +45,6 @@ set(era_sources
   era_abyss.cpp
   era.cpp
   era_repairs.cpp
-  era_festival.cpp
   era_town_menu.cpp
   era_research.cpp
   era_enhancement.cpp

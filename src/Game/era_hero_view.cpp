@@ -431,7 +431,7 @@ bool artifactOffer(const HeroCommand& e, const HeroCommandResult& r)
 
 bool validCommandPrompt(const Listener& listener, const HeroCommand& e, const HeroCommandResult& r)
 {
-    if (!r.prompt[0] || r.page)
+    if (!r.prompt[0])
         return false;
     if (r.action == CommandNotice)
         return !r.amount && !r.price && !r.disable;
@@ -473,7 +473,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
         return;
     if (e.control == ControlArtifact) {
         if (answer.action != (offer.mask ? CommandPreference : CommandConsumeItem) ||
-            answer.prompt[0] || answer.page || answer.mask != offer.mask || answer.disable != offer.disable ||
+            answer.prompt[0] || answer.mask != offer.mask || answer.disable != offer.disable ||
             memcmp(&answer.use, &offer.use, sizeof(offer.use)) || !artifactOffer(e, answer)) {
             rejectRequest(listener, "the equipment answer changed the proposed item or effect");
             return;
@@ -497,7 +497,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
     }
     if (e.control == ControlSkill) {
         if (answer.action != CommandPreference || !ownsPreference(listener, e) || answer.disable != offer.disable ||
-            answer.amount || answer.price || answer.page || answer.prompt[0] || answer.title[0]) {
+            answer.amount || answer.price || answer.prompt[0] || answer.title[0]) {
             rejectRequest(listener, "invalid skill preference");
             return;
         }
@@ -508,7 +508,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
         return;
     }
     if (answer.action != CommandNumber || !answer.prompt[0] || !answer.title[0] ||
-        answer.page || answer.disable || answer.amount != offer.amount || answer.price != offer.price) {
+        answer.disable || answer.amount != offer.amount || answer.price != offer.price) {
         rejectRequest(listener, "invalid skill purchase question");
         return;
     }
@@ -521,7 +521,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
         return;
     if (change.action != CommandImprove || change.mask || useRequested(change.use) ||
         change.price != offer.price || change.amount > offer.amount ||
-        change.amount > e.amount || !priceFits(listener, e, change) || change.page || change.disable ||
+        change.amount > e.amount || !priceFits(listener, e, change) || change.disable ||
         change.prompt[0] || change.title[0]) {
         rejectRequest(listener, "invalid skill price or quantity");
         return;
@@ -560,9 +560,8 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
     e.viewer = gpGame->GetLocalPlayerGamePos();
     e.held = holding_artifact.type;
     const bool held = e.held != eArtifactNone;
-    const bool pageButton = owner && e.control == ControlButton && e.view == SheetHero && pagedSkills();
     if ((held && (e.control != ControlArtifact || e.view != SheetHero || e.right)) ||
-        (!pageButton && (e.owner < 0 || e.owner != e.viewer)) ||
+        e.owner < 0 || e.owner != e.viewer ||
         (e.view != SheetHero && e.view != SheetMeeting))
         return false;
     if (e.control == ControlArtifact) {
@@ -584,10 +583,7 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
             strncpy(e.description, text, sizeof(e.description) - 1);
     }
     HeroAuthority authority(*who);
-    // A bound button can page through a preview. It never grants control
-    // over a hero who is absent, belongs to another player or cannot act.
-    const bool browsing = e.owner < 0 || e.owner != e.viewer || !authority.current(e);
-    if (browsing && !pageButton)
+    if (!authority.current(e))
         return false;
     for (bool more = firstListener(onHeroCommand, listener); more; more = nextListener(listener)) {
         if (owner && (owner->generation != listener.generation || owner->module != listener.module))
@@ -595,25 +591,20 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
         HeroCommandResult r = {0};
         if (!emitOne(listener, e, r))
             continue;
-        if (browsing && r.action != CommandPage)
-            continue;
         if ((r.mask || useRequested(r.use)) && (r.action != CommandConfirm || e.control != ControlArtifact)) {
             rejectRequest(listener, "an item requires a separate equipment confirmation");
             continue;
         }
         if (r.action == CommandPass || r.action == CommandConsume) {
-            if (!r.price && !r.amount && !r.disable && !r.page && !r.prompt[0] && !r.title[0]) {
+            if (!r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0]) {
                 if (r.action == CommandConsume)
                     return true;
                 continue;
             }
         } else if (r.action == CommandAssignment) {
-            if (!r.price && !r.amount && !r.disable && !r.page && !r.prompt[0] && !r.title[0] &&
+            if (!r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0] &&
                 !r.count && !r.cancel && !r.delay && heroAssignment(authority, e, listener))
                 return true;
-        } else if (r.action == CommandPage) {
-            if (pageButton && !r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0])
-                return changeSkillPage(r.page);
         } else if ((r.action == CommandNotice || r.action == CommandConfirm) && validCommandPrompt(listener, e, r)) {
             if (exchange)
                 *exchange = useRequested(r.use) || (r.action == CommandNotice && e.control == ControlArtifact);

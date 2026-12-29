@@ -35,31 +35,61 @@ local function curses(e: E.CreatureRanks, r: E.CreatureRanksResult)
     end
 end
 
--- Set for the rest of a map whose dwellings are shuffled.
+-- Set for the rest of a map whose dwellings are shuffled. Two numbers for
+-- each town keep the original town of its basic and its upgraded creatures,
+-- one digit to base nine for each tier.
 local festival = State.game("festival")
+local tiers, towns = 7, 9
+local seeds: {State.Global} = {}
+for row = 1, 2 * towns do seeds[row] = State.game("festival." .. tostring(row)) end
 
-local function mix(e: E.FestivalMix, r: E.FestivalMixResult)
-    if e.mode == "new" then
-        -- Each of the fourteen slots has its own permutation of the nine towns.
-        for slot = 0, 13 do
-            local towns = {0, 1, 2, 3, 4, 5, 6, 7, 8}
-            for i = #towns, 2, -1 do
-                local j = G.roll(0, i - 1) + 1
-                towns[i], towns[j] = towns[j], towns[i]
-            end
-            for town, source in ipairs(towns) do
-                r.sources[(town - 1) * 14 + slot] = source
-            end
+local function draw()
+    local sources: {{number}} = {}
+    -- Each of the fourteen dwellings has its own permutation of the towns.
+    for dwelling = 1, 2 * tiers do
+        local order = {0, 1, 2, 3, 4, 5, 6, 7, 8}
+        for i = #order, 2, -1 do
+            local j = G.roll(0, i - 1) + 1
+            order[i], order[j] = order[j], order[i]
         end
-    else
-        for i = 0, #e.sources - 1 do r.sources[i] = e.sources[i] end
+        sources[dwelling] = order
     end
-    r.undeadDragons = true
-    r.reverseDiscount = true
-    r.disarm = C.creature.grandElf
-    r.slow = C.creature.skeleton
-    r.speed = G.measure("power", 0, {high = 99})
-    festival:set(1)
+    for row, seed in ipairs(seeds) do
+        local town, first = (row - 1) // 2 + 1, (row - 1) % 2 * tiers
+        local code = 0
+        for tier = tiers, 1, -1 do code = code * towns + sources[first + tier][town] end
+        seed:set(code)
+    end
+end
+
+local function mix(e: E.Ready, _r: E.ReadyResult)
+    local game, rules = W.game, W.game.rules
+    if festival:get() == 0 then
+        if e.loading then return end
+        draw()
+        festival:set(1)
+    end
+    local bred: {{creature: number, town: number, dwelling: number}} = {}
+    for row, seed in ipairs(seeds) do
+        local code = seed:get()
+        for tier = 0, tiers - 1 do
+            local dwelling = (row - 1) % 2 * tiers + tier
+            table.insert(bred, {creature = rules:bred(code % towns, dwelling), town = (row - 1) // 2, dwelling = dwelling})
+            code //= towns
+        end
+    end
+    for _, one in ipairs(bred) do rules:breed(one.town, one.dwelling, one.creature) end
+    for id = 0, 196 do
+        local creature = game:creature(id)
+        if creature and creature:is(C.trait.dragon) then rules:trait(id, C.trait.undead, true) end
+    end
+    rules:trait(C.creature.grandElf, C.trait.shooter, false)
+    local speed, slow = G.measure("power", 0, {high = 99}), game:creature(C.creature.skeleton)
+    for _ = 1, 6 do
+        if not slow or speed == 0 then break end
+        rules:speed(slow.id, speed)
+        slow = slow.upgrade
+    end
 end
 
 -- 0 for a shot, 1 for a hero's spell, 2 for a sacrifice.
@@ -88,8 +118,12 @@ end
 
 -- The next spell that kills a whole stack has its own sound.
 local cheer = State.battle("festival.cheer")
-local function cast(e: E.Aiming, _r: E.AimingResult)
-    if festival:get() ~= 0 and happens(1) then cheer:set(e.battle, 1) end
+-- And a Sacrifice may bring back a single hit point.
+local weak = State.battle("festival.weak")
+local function cast(e: E.Aiming, r: E.AimingResult)
+    if festival:get() == 0 then return end
+    cheer:set(e.battle, if happens(1) then 1 else 0)
+    weak:set(e.battle, if r.spell == C.spell.sacrifice and happens(2) then 1 else 0)
 end
 
 local function cheers(e: E.Damaging, r: E.DamagingResult)
@@ -98,12 +132,20 @@ end
 
 local function calm(e: E.Ordered, _r: E.OrderedResult)
     cheer:set(e.battle, 0)
+    weak:set(e.battle, 0)
+end
+
+-- What makes a spell cheaper makes it dearer.
+local function discount(_: E.HeroNumber, r: E.HeroNumberResult)
+    if festival:get() ~= 0 and r.value > 0 then r.value = -r.value end
 end
 
 local function sacrifice(_: E.HeroNumber, r: E.HeroNumberResult)
-    if festival:get() ~= 0 and happens(2) then r.value = 1 end
+    local battle = W.game.battle
+    if battle and weak:get(battle) ~= 0 then r.value = 1 end
 end
 
 return table.freeze({
     curses = curses, mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
+    discount = discount,
 })

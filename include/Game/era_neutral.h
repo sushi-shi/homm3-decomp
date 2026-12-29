@@ -6,8 +6,6 @@ class combatManager;
 struct type_point;
 
 namespace Era {
-bool guardGrowth();
-void setGuardGrowth(bool on);
 struct GuardView;
 struct GuardChange;
 void snapshotGuards(GuardView& view, const NewmapCell& c, const type_point& p);

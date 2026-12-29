@@ -43,6 +43,7 @@
 #include "army.h"
 #include "cmbtmgr.h"
 #include "era_repairs.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "era_store.h"
 #include "era_hooks.h"
@@ -115,13 +116,11 @@ int unite(const hero* who, int alignments)
 
 bool deployTactics() { return !s_rated || rates(0).deploy!=0; }
 
-int movementBySpeed(int rank, const type_movement_constants& table, int slowest)
+int movementBySpeed(const hero& who, const type_movement_constants& table, int slowest)
 {
-    const SkillRulesResult& rules=rates(rank);
-    int speed=min(int(type_movement_constants::MAX_LAND_SPEED),max(0,slowest));
-    if (rules.speed[speed])
-        speed=rules.speed[speed];
-    return max(table.m_land[speed],rules.minLand);
+    const int speed=heroNumber(HeroNumberMarchSpeed,&who,slowest,slowest);
+    return max(table.m_land[min(int(type_movement_constants::MAX_LAND_SPEED),max(0,speed))],
+               rates(skillRank(&who,eSecSkillPathfinding)).minLand);
 }
 
 int teachLevel(const hero* who)
@@ -607,7 +606,7 @@ static void choiceCommand(const hero& h, int view, bool interactive, HeroCommand
 static bool extraChoiceAction(const HeroCommandResult& r)
 {
     return r.mask || useRequested(r.use) || r.study.selected || r.study.sound ||
-        r.price || r.page || r.disable || r.title[0];
+        r.price || r.disable || r.title[0];
 }
 
 static bool changedClass(const HeroCommandResult& r)

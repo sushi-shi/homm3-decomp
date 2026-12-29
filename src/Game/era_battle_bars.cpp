@@ -15,6 +15,7 @@
 #include "era_language.h"
 #include "era_marked_spells.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "era_pixels.h"
 #include "era_settings.h"
@@ -324,7 +325,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
             // indexed by the digit printed on the key.
             const int slot = msg.codeX - KEYCODE_1;
             const bool mode = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) && unsigned(slot) < SpellSlots &&
-                engine().battleKeys[(slot + 1) % SpellSlots] != SwitchToNone;
+                slot < 3 && setting(World::SettingAttackDigits);
             if (!mode && markedSpellKey(battle, s_spellSide, msg.codeX))
                 return true;
         }

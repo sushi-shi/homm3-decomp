@@ -890,7 +890,7 @@ class SpellWindow : public WindowDriver {
 
     static bool valid(const HeroCommandResult& answer)
     {
-        return !answer.page && !answer.disable && !answer.delay && !answer.count &&
+        return !answer.disable && !answer.delay && !answer.count &&
                !answer.mask && !useRequested(answer.use);
     }
 

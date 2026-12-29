@@ -38,6 +38,7 @@
 #include "era_human_ai.h"
 #include "townmgr.h"
 #include "era_battle_hooks.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -76,15 +77,10 @@ static void fieldSkills(const hero& h, SkillRules& e)
 // have been applied. Nearby creature auras are evaluated afterwards.
 float resistanceSet(const hero* target,const hero* caster,float chance)
 {
-    if (!handles(onSkillRules) || chance<=0.0f || !target)
+    if (chance<=0.0f || !target)
         return chance;
-    SkillRules e={0,SkillContextResistance};
-    e.unit=-1;
-    fieldSkills(*target,e);
-    if (caster)
-        wornItems(*caster,e.opposing);
-    SkillRulesResult r={{0}};
-    return emit(e,r) ? max(0.0f,chance-r.resistance/100.0f) : chance;
+    const int more=heroNumber(HeroNumberResistance,target,0,0,caster ? int(caster->id) : -1);
+    return more ? max(0.0f,chance-more/100.0f) : chance;
 }
 
 // Includes machines, reinforcements and summoned creatures.
@@ -201,7 +197,7 @@ army* resumeTurn(army* next)
     return stack;
 }
 
-FieldSkills::FieldSkills() : m_map(MemoryActor::forMap())
+FieldSkills::FieldSkills(const BattleSides& sides) : m_map(MemoryActor::forMap()), m_sides(sides)
 {
     owners[0]=owners[1]=NULL;
     groups[0]=groups[1]=NULL;
@@ -274,7 +270,7 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
     }
 }
 
-void FieldSkills::returned(const hero& who,const hero* opponent,int side,bool won) const
+void FieldSkills::returned(const hero& who,int side,bool won) const
 {
     armyGroup before;
     const bool own=groups[side]==&who.heroArmy;
@@ -282,7 +278,7 @@ void FieldSkills::returned(const hero& who,const hero* opponent,int side,bool wo
         before.armies[i]=TCreatureType(units[side][i]);
         before.numTroops[i]=quantity[side][i];
     }
-    heroFought(who,opponent,side,won,own ? &before : NULL);
+    heroFought(m_sides,who,side,won,own ? &before : NULL);
 }
 
 void FieldSkills::finish()
@@ -304,7 +300,7 @@ void FieldSkills::reward(hero* left,hero* right,int winner,bool human)
     for (int i=0; i<2; ++i) {
         const int side=winner==1 ? 1-i : i;
         if (sides[side] && unsigned(sides[side]->playerOwner)<kNumPlayers)
-            returned(*sides[side],sides[1-side],side,side==winner);
+            returned(*sides[side],side,side==winner);
     }
     spoils(sides,units,quantity,winner,human);
 }

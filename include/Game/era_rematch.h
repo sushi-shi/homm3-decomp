@@ -26,9 +26,10 @@ private:
     i32 m_resources[2][NUM_RESOURCES];
     Rematch* m_outer;
     int m_attempt, m_ground;
-    bool m_ready, m_offered, m_asked;
+    bool m_ready, m_offered, m_asked, m_wanted;
     friend class BattleOutcome;
     friend bool rematchOffered();
+    friend bool offerRematch();
     friend bool rematchAsked();
     friend bool rematchRuns();
     friend int battleAttempt();
@@ -37,6 +38,8 @@ private:
     Rematch(const Rematch&);
     void operator=(const Rematch&);
 };
+// A rule lets the player fight this battle again. False if that cannot be.
+bool offerRematch();
 bool rematchOffered();
 bool rematchAsked();
 // Whether the battle now is not the first one.

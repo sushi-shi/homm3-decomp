@@ -259,6 +259,10 @@ limit("classFrame", 0, 255, 0, "The frame of the class window, kept with the sav
 limit("levelWindows", 0, 255, 0, "From how many levels at once the player may skip the windows, 0 for never.")
 limit("doubleClick", 0, 5000, 0, "Milliseconds in which a second click takes a skill in the level window.")
 switch("levelSpace", "The space bar takes the marked skill in the level window.")
+switch("attackDigits", "In a battle the keys 1, 2 and 3 choose between melee, shooting and the creature's spell.")
+switch("bankGuardList", "The question before a creature bank names the guards.")
+switch("bankPictures", "The question before a creature bank shows the guards.")
+switch("lairPictures", "The question before a den shows the guards. An empty one asks nothing.")
 switch("levelPortrait", "A click on the portrait in the level window opens the hero screen.")
 switch("levelCtrl", "Ctrl with a click on a skill in the level window describes it.")
 switch("levelFirst", "The first level that is taken without a window still shows it.")
@@ -277,7 +281,6 @@ limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
 switch("upgradeLoops", "A hero may train a creature into one that a town trains back into it.", True)
 switch("extensionHeroes", "The special heroes of the extension wait in the taverns of a standalone map.")
 switch("neutralTown", "Creatures without a town count as one more faction.")
-switch("guardGrowth", "Guards inside map objects grow by the week.")
 switch("plainDwellings", "The dwellings of the strongest creatures are ordinary ones and do not supply towns.", True)
 switch("gatherCreatures", "Unhired creatures of a dwelling on the map pile up.")
 switch("gatherGuards", "Guards of a dwelling on the map pile up.")
@@ -295,6 +298,13 @@ switch("restoreGuilds", "On a random map a town that is built up again after its
 switch("lastingAuras", "Creatures lift and sap morale and luck during the whole battle, not once at its start.")
 command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", TEXT)],
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
+query("Rules", "bred", [("faction", INT), ("dwelling", INT)], INT,
+      "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
+command("Rules", "breed", [("faction", INT), ("dwelling", INT), ("creature", INT)],
+        "Let that dwelling breed another creature for this scenario. The creature belongs to the faction then.")
+command("Rules", "speed", [("creature", INT), ("hexes", INT)], "Give a creature another speed for this scenario.")
+command("Rules", "trait", [("creature", INT), ("trait", INT), ("on", BOOL)],
+        "Give a creature a trait of the catalog or take it away for this scenario.")
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")
@@ -306,7 +316,6 @@ switch("trainHero", "The troops of a person learn from the hero's experience in 
 switch("trainActions", "The troops of a person learn from their own deeds in battle.")
 switch("trainDaily", "The troops of the computer learn every day.")
 switch("captureMachines", "The winner of a battle takes the war machines.")
-switch("upgradedTent", "The First Aid Tent comes in the better version of the machine shop.")
 # The Cover of Darkness and its disguises
 switch("veil", "A town building of one faction covers the land in darkness.")
 limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")
@@ -504,6 +513,8 @@ query("Hero", "summons", [("spell", INT)], List(INT),
       "What an elemental spell of this hero calls: the creature and how many.")
 query("Hero", "knows", [("spell", INT)], BOOL, "Has learned a spell. Spells an item lends do not count.")
 command("Hero", "forget", [("spell", INT)], "Strike a spell from the book. Refused if the hero does not know it.")
+command("Hero", "takeBanner", [("slot", INT)],
+        "Put the banner of the troops in a place from 1 back into the pack. Refused without one or without room.")
 command("Hero", "lend", [("spell", INT)],
         "Let the hero cast a spell until the battle is over. Only a handler of `HeroFights` can do that.")
 command("Hero", "teach", [("spell", INT)], "Write a spell into the book for good. Refused if the hero knows it.")
@@ -752,10 +763,15 @@ get("Battle", "surrounded", BOOL, "The guards of a creature bank stand around th
 get("Battle", "machines", BOOL, "The field has room for war machines.")
 get("Battle", "town", Ref("Town"), "The town under siege.")
 get("Battle", "place", Ref("Object"), "The map square of the battle.")
+get("Battle", "maySurrender", BOOL, "The side whose turn it is could offer the enemy gold to be let go.")
+get("Battle", "ransom", INT, "The gold that takes, -1 if the enemy hears of none.")
 get("Battle", "late", BOOL, "The stacks that waited have their turns now.")
 query("Battle", "mastery", [("side", INT), ("spell", INT), ("target", Ref("Stack"))], INT,
       "How well the hero of a side would cast a spell on a stack now, 0 to 3 expert. -1 if the hero does not know "
       "it, cannot pay for it or cannot aim it there.")
+command("Battle", "offerRematch", [],
+        "Let the player fight this battle again from the window of its results. Only a handler of `BattleEnded` can "
+        "offer it. Refused if no person at this computer took part or the battle is part of another one.")
 get("Battle", "control", INT, "The side that gives the current order.")
 get("Battle", "active", Ref("Stack"), "The stack whose turn it is.")
 query("Battle", "hero", [("side", INT)], Ref("Hero"), "The hero of a side.")
@@ -900,6 +916,7 @@ command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adven
 get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:07.")
 get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 without one.")
 query("UI", "pressed", [("key", INT)], BOOL, "Whether a key of the catalog is held down.")
+command("UI", "turnPage", [("step", INT)], "Turn the pages of skills on the open hero screen forwards by 1 or back by -1.")
 get("UI", "held", INT, "The artifact that hangs on the mouse pointer, -1 for none.")
 command("UI", "look", [("square", Ref("Square")), ("time", INT)],
         "Move the view of the adventure map to a square and stay there for a time in milliseconds, 0 to 5000.")
@@ -909,6 +926,9 @@ command("UI", "open", [("panel", TEXT)],
 command("UI", "button", [("name", TEXT), ("sprite", TEXT), ("x", INT), ("y", INT)],
         "Add a button to the hero, town or battle screen that is opening, drawn by a .def file. `Clicked` names it. "
         "Nothing without the file.", result=Ref("Button"))
+command("UI", "shortcut", [("button", TEXT), ("key", INT)],
+        "Let a key of the catalog stand for the button of that name while Alt is held, on the screen that is opening. "
+        "It works without the button as well.")
 command("UI", "row", [("name", TEXT), ("caption", TEXT)],
         "Add a row to the System Options window that is opening. `Clicked` names it.", result=Ref("Button"))
 command("UI", "window", [("width", INT), ("height", INT)],
@@ -960,8 +980,6 @@ var("Button", "caption", TEXT, "The text on it.")
 var("Button", "hint", TEXT, "The line below the screen while the mouse is over it.")
 var("Button", "help", TEXT, "What a right click on it explains.")
 var("Button", "key", INT, "A key of the catalog that presses it, 0 for none.")
-command("Button", "altKey", [("key", INT)],
-        "Let a key of the catalog press it while Alt is held, up to two of them.")
 var("Button", "beside", BOOL, "Only there while the town menu has its place beside the town.")
 
 entity("Item", "WindowItem", "Something in a window a rule opened.")

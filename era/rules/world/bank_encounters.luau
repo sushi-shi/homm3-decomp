@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 local U = C.creature
 local utopia = 25
@@ -37,25 +38,20 @@ end
 
 -- Dragon Utopias suppress morale for every defending stack, including
 -- reinforcements, even when the map author supplied a different army.
-local function utopiaMorale(e: E.BankEncounter, r: E.BankEncounterResult)
-    if e.stage ~= "battle" or e.object ~= utopia then return end
-    if G.enabled("dragonmaster") or e.growing then r.noMorale = true end
-end
-
-local function challenge(e: E.BankEncounter, r: E.BankEncounterResult)
-    if e.stage == "challenge" then
-        r.listGuards = true
-    elseif e.stage == "lair" then
-        r.pictures = true
-        r.skipEmpty = e.empty
+local function calm(battle: W.Battle, stack: W.Stack)
+    local place = battle.place
+    if stack.side == 1 and place and place.kind == utopia
+        and (G.enabled("dragonmaster") or G.enabled("guard_growth")) then
+        stack:mark(C.trait.noMorale, true)
     end
 end
 
-local function pictures(e: E.BankEncounter, r: E.BankEncounterResult)
-    if e.stage == "challenge" then r.pictures = true end
+local function utopiaMorale(e: E.BattleSetup, _r: E.BattleSetupResult)
+    for _, stack in ipairs(e.battle:stacks(1)) do calm(e.battle, stack) end
 end
 
-return table.freeze({
-    dragons = dragons, utopiaMorale = utopiaMorale,
-    challenge = challenge, pictures = pictures,
-})
+local function newcomer(e: E.StackEntered, _r: E.StackEnteredResult)
+    calm(e.battle, e.stack)
+end
+
+return table.freeze({dragons = dragons, utopiaMorale = utopiaMorale, newcomer = newcomer})

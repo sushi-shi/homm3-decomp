@@ -107,6 +107,8 @@ int manaHint(const hero* who, bool map = false);
 int hillFort(int type);
 int hitPointBonus(const hero* owner, int type, int original);
 void tentHealing(const hero* owner, int count, int& low, int& high);
+// The spell points that the troops of a hero save on a spell.
+int spellDiscount(const hero& who, int spell, int points);
 bool specialty(int level, int subject, int type, TCreatureTypeTraits& t);
 float necromancy(const hero& who, float base);
 float necromancyGrail(const hero& who);

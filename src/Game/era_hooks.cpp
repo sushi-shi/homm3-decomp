@@ -377,6 +377,14 @@ bool described(const NewmapCell* cell, const type_point& at, const hero* who, in
     return true;
 }
 
+void scenarioReady(bool loading)
+{
+    Ready e = {loading};
+    ReadyResult r;
+    if (handles(onReady))
+        emit(e, r);
+}
+
 int heroNumber(int what, const hero* who, int value, int base, int id, int amount)
 {
     if (!handles(onHeroNumber) || !gpGame || !running())

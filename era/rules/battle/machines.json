@@ -127,7 +127,7 @@
       "healing": "Heal {health} HP. Revive {count}."
     },
     "definitions": {"rules": {
-      "upgradedTent": true, "machines": 1000000, "ballistaPrice": 1500, "cartPrice": 750, "tentPrice": 750
+      "machines": 1000000, "ballistaPrice": 1500, "cartPrice": 750, "tentPrice": 750
     }},
     "events": {
       "DayStarted": {"rule": "machine_shop.monday", "priority": 3550},

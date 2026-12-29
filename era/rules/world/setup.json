@@ -12,7 +12,7 @@
   "utopia_guards": {
     "description": "Suppress morale for Dragon Utopia defenders and reinforcements.",
     "shared": ["dragonmaster", "guard_growth"],
-    "events": {"BankEncounter": "bank_encounters.utopiaMorale"}
+    "events": {"BattleSetup": "bank_encounters.utopiaMorale", "StackEntered": "bank_encounters.newcomer"}
   },
   "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "definitions": {"rules": {"extensionHeroes": true}}},
   "random_starts": {

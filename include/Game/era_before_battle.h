@@ -100,6 +100,7 @@ private:
     BattlePreparation(const BattlePreparation&);
     void operator=(const BattlePreparation&);
     void phase(int stage, const hero* left, const hero* right, armyGroup* a, armyGroup* b);
+    void engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b);
 
 public:
     BattlePreparation(const hero* left, int defender, MonsterEncounter* monsters = 0);

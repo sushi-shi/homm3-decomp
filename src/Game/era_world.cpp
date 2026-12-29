@@ -22,7 +22,6 @@
 #include "era_dialog.h"
 #include "era_commanders.h"
 #include "era_beasts.h"
-#include "era_festival.h"
 #include "era_repairs.h"
 #include "era_difficulty.h"
 #include "era_career.h"
@@ -983,7 +982,6 @@ void newDay()
         repairMonsters();
         if (!day.before(3300))
             return;
-        festivalDay(false,false);
     }
     day.finish();
 }

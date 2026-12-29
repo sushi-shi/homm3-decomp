@@ -65,6 +65,11 @@ local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
     M.button(e, r, words.hint())
 end
 
+-- The paper estimate of the game knows no Commander.
+local function engage(e: E.Engaging, r: E.EngagingResult)
+    if e.people == 0 and not r.decided and (e.attacker or e.defender) then r.play = true end
+end
+
 local function settle(e: E.BattleResult, r: E.BattleResultResult)
     if e.stage == "settle" then
         r.commander = if e.survived then "survive" else "protect"
@@ -73,5 +78,5 @@ end
 
 return table.freeze({
     rules = rules, progress = progress, stats = stats, button = button, open = M.open,
-    prepare = M.prepare, deploy = M.deploy, settle = settle,
+    engage = engage, deploy = M.deploy, settle = settle,
 })

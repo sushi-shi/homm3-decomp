@@ -128,12 +128,9 @@ local function roads(e: E.TerrainCost, r: E.TerrainCostResult)
     end
 end
 
-local function marching(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.phase ~= "rates" or e.rank == 0 then return end
-    local floor = G.measure("limit", 0, {rank = math.min(e.rank, 3), high = 20})
-    for speed = 0, floor - 1 do
-        r.speed[speed] = math.max(r.speed[speed], floor)
-    end
+local function marching(e: E.HeroNumber, r: E.HeroNumberResult)
+    local rank = if e.hero then e.hero:skill(C.skill.pathfinding) else 0
+    if rank > 0 then r.value = math.max(r.value, G.measure("limit", 0, {rank = math.min(rank, 3), high = 20})) end
 end
 
 local function sailing(e: E.SkillRules, r: E.SkillRulesResult)
@@ -145,14 +142,14 @@ local function sailing(e: E.SkillRules, r: E.SkillRulesResult)
     r.stackDefense = math.min(1000, r.stackDefense + bonus)
 end
 
-local function ringSet(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.phase ~= "resistance" then return end
+-- An Orb of Vulnerability on either side undoes the set.
+local function ringSet(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, caster = e.hero, W.game:hero(e.id)
     local orb = C.item.orbOfVulnerability
-    if e.worn[orb] or e.opposing[orb] then return end
-    if e.worn[C.item.garnitureOfInterference] and e.worn[C.item.surcoatOfCounterpoise]
-        and e.worn[C.item.bootsOfPolarity] then
-        local bonus = math.min(99, G.measure("chance", 0) // 100)
-        r.resistance = math.min(100, r.resistance + bonus)
+    if not hero or hero:wears(orb) or (caster and caster:wears(orb)) then return end
+    if hero:wears(C.item.garnitureOfInterference) and hero:wears(C.item.surcoatOfCounterpoise)
+        and hero:wears(C.item.bootsOfPolarity) then
+        r.value += math.min(99, G.measure("chance", 0) // 100)
     end
 end
 

@@ -24,6 +24,7 @@
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_modes.h"
+#include "era_rules.h"
 #include "era_options.h"
 #include "era_repairs.h"
 #include "era_skills.h"
@@ -271,15 +272,6 @@ static bool selectAttack(AttackChoice choice)
     return false;
 }
 
-static bool meleeShortcut()
-{
-    const EngineOptionsResult& controls = engine();
-    for (int digit = 0; digit < 10; ++digit)
-        if (controls.battleKeys[digit] == SwitchToMelee)
-            return true;
-    return false;
-}
-
 // GetControl and a hero's spell both rebuild the list of available actions.
 // Check eligibility before applying a choice. Neither the cursor nor the
 // Defend menu should alter ammunition, spell charges or creature flags.
@@ -292,7 +284,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     const AttackChoice preference = who && battle.currControl == battle.currArmyGroup ?
         s_orders[battle.currArmyGroup][battle.currArmyIndex].preferred : AnyAttack;
     const bool cycling = archRepairs();
-    if ((cycling || preference != AnyAttack || handles(onScreenCommand)) &&
+    if ((cycling || preference != AnyAttack || setting(World::SettingAttackDigits)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
         battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&
         (who->armyType < eCreatureCatapult || who->armyType > eCreatureArrowTower) &&
@@ -305,10 +297,10 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         if (target) {
             // A movement alternative can replace ordinary melee in the
             // cycle. An explicit melee binding or a stack order keeps it.
-            const bool move = cycling && engine().moveInstead[type] && who->can_cast_resurrect();
+            const bool move = cycling && combatTraits(type).walksOverCorpse && who->can_cast_resurrect();
             if (move)
                 offer(CastAttack, MoveOnly);
-            if (!move || preference != AnyAttack || meleeShortcut())
+            if (!move || preference != AnyAttack || setting(World::SettingAttackDigits))
                 offer(CastAttack, who->can_shoot(NULL) ? AnyAttack : MeleeAttack);
         }
         if (who->can_shoot(NULL))
@@ -335,9 +327,15 @@ void restoreMode(combatManager&)
     }
 }
 
-bool switchMode(combatManager& battle, int key)
+bool switchMode(combatManager& battle, int digit)
 {
-    if (key < MeleeAttack || key > CastAttack || !choiceStack(battle) ||
+    enum { MeleeDigit = 1, ShotDigit, SpellDigit };
+    const army* who = choiceStack(battle);
+    const int key = digit == MeleeDigit ? MeleeAttack : digit == ShotDigit ? RangedAttack : CastAttack;
+    if (!setting(World::SettingAttackDigits) || digit < MeleeDigit || digit > SpellDigit || !who ||
+        // The Astral Spirit, last of the commanders, has no other attack.
+        who->armyType == eCreatureCommanderAttacker + kNumTownTypes - 1 ||
+        who->armyType == eCreatureCommanderDefender + kNumTownTypes - 1 ||
         !battle.IsLocalHuman[battle.currControl] || !selectAttack(AttackChoice(key)))
         return false;
     show(battle, true);

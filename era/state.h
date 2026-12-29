@@ -26,7 +26,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
              MarketTeam = 141, CampTeam,
              CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
-             FestivalSeed, LevelNotice, Preparation, StepStart, GatheredTroops, PrayerGroup,
+             LevelNotice = 150, Preparation, StepStart, GatheredTroops, PrayerGroup,
              RobbedMine = 156, AIRoster, AIOutfit, StackPace = 160, LastAnswer,
              AlternateAttack, LastEscape = 164, BanditHero = 167, AssassinsIdle, TownGate,
              TowerTraining, LeftTroops, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,

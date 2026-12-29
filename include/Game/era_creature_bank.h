@@ -48,7 +48,7 @@ std::string bankMessage(const NewmapCell& cell, BankMessage kind, const char* te
                         const char* guards = "", const char* reward = "");
 bool askBank(const NewmapCell& cell, const char* text);
 // The same for a crypt, a shipwreck and a derelict ship.
-bool askLair(const char* text, const armyGroup& guards, bool empty, const NewmapCell* source = 0);
+bool askLair(const char* text, const armyGroup& guards, bool empty);
 // Between the name of a creature bank and the rest of its right-click text.
 const char* bankSeparator();
 }

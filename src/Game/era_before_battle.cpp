@@ -512,9 +512,9 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum PrepareStage { Opening, Supplies, Route, Effects, Recruit, ReserveTroops, Blessings, Encounter };
-enum PrepareMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode, ConfirmMode };
-enum PrepareRoute { KeepRoute, PlayRoute, EstimateRoute };
+enum PrepareStage { Supplies, Effects, Recruit, ReserveTroops, Blessings, Encounter };
+enum StartMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode };
+enum QuickChoice { KeepQuick, ShowQuickly, ShowAll };
 
 hero* participant(int id, int owner)
 {
@@ -544,7 +544,6 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
     } else if (e.stage == Effects) {
         for (int item = 0; item < kNumArtifactTypes && item < sizeof(e.worn)/sizeof(e.worn[0]); ++item)
             e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
-        e.show = gpGame->IsLocalHuman(h.playerOwner) && showMessage(h.playerOwner, CardsNotice);
         for (int i = 0; i < 4; ++i)
             e.power[i] = h.GetStoredPrimarySkill(i);
         e.unsignedStats = archRepairs();
@@ -575,7 +574,7 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
         pictures = pictures || r.pictures[p].kind || r.pictures[p].id;
     const bool dose = pictures || r.fountain || r.recipient || r.morale || r.luck || r.sealMana;
     if (e.stage == Blessings) {
-        if (r.mode || r.route || r.shortcut || r.consume || r.slot || r.mana || r.artifact ||
+        if (r.consume || r.slot || r.mana || r.artifact ||
             r.borrowed || (r.more && e.step >= 5))
             return false;
         if (r.fountain)
@@ -584,16 +583,9 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
     }
     if (dose)
         return false;
-    const bool choice = r.mode || (r.prompt[0] && !(e.stage == Recruit && e.localAttacker));
+    if (r.prompt[0] && !(e.stage == Recruit && e.localAttacker))
+        return false;
     const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
-    const bool human = e.leftHuman || e.rightHuman;
-    if (choice && (!human || (e.stage != Opening && e.stage != Route) ||
-                   (r.mode == ConfirmMode && !r.prompt[0])))
-        return false;
-    if (r.route && (e.stage != Route || human))
-        return false;
-    if (r.shortcut && (e.stage != Route || !e.armies || e.attacker < 0 || (e.leftTroops && e.rightTroops)))
-        return false;
     if ((r.more || r.consume) && e.stage != Supplies)
         return false;
     if (r.more && e.step >= 2)
@@ -608,10 +600,10 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
     return r.borrowed >= min(0, r.mana) && r.borrowed <= max(0, r.mana);
 }
 
-int chooseMode(const BattlePrepareResult& r)
+int chooseMode(int mode)
 {
-    if (r.mode != MenuMode)
-        return r.mode;
+    if (mode != MenuMode)
+        return mode;
     static int answer = ManualCombat;
     const char* const rows[] = { modText("era.opt.map.quickCombatManual.menu"),
                                  modText("era.opt.map.quickCombatMana.menu"),
@@ -676,7 +668,6 @@ BattlePreparation::BattlePreparation(const hero* left, int defender, MonsterEnco
     s_current = this;
     if (m_frame && m_frame == LandmarkBattle::site())
         m_storage.takeOpening(m_frame->m_opening);
-    phase(Opening, left, NULL, NULL, NULL);
 }
 
 void BattlePreparation::phase(int stage, const hero* left, const hero* right,
@@ -716,22 +707,12 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                 e.attacker = id[0];
                 e.defender = id[1];
                 e.difficulty = gpGame->sSetup.difficulty;
-                e.tutorial = gpGame->is_tutorial;
                 e.leftHuman = person(m_attacker);
                 e.rightHuman = person(m_defender);
                 e.localAttacker = e.leftHuman && gpGame->IsLocalHuman(m_attacker);
                 e.defendingPlayer = m_defender;
                 e.remote = e.leftHuman && e.rightHuman &&
                     (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
-                e.preference = settings().quickCombatType;
-                e.quick = gConfig.QuickCombat != 0;
-                e.autoSpells = gConfig.AutoSpells != 0;
-                e.full = m_full;
-                e.shortcut = m_shortcut != COMBAT_WINNER_NONE;
-                e.show = showMessage(e.leftHuman ? m_attacker : m_defender, CombatNotice);
-                e.armies = a && b;
-                e.leftTroops = a && a->HasCreatures();
-                e.rightTroops = b && b->HasCreatures();
                 e.step = step;
                 if (individual) {
                     const hero* h = participant(id[side], owner[side]);
@@ -757,7 +738,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                     m_monsters->describe(e.encounter);
                     challenge(e.options);
                 }
-                BattlePrepareResult r = {0};
+                BattlePrepareResult r = {{0}};
                 if (!emitOne(listener, e, r))
                     break;
                 if (!allowed(e, r)) {
@@ -783,23 +764,6 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                     if (!h || !transfer(listener, e, r, *h, rival, side ? *b : *a, side ? *a : *b,
                                         stage == ReserveTroops))
                         rejectRequest(listener, "invalid or stale transfer of combat troops");
-                } else if (!individual) {
-                    const int mode = chooseMode(r);
-                    if (mode == ConfirmMode)
-                        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO);
-                    if (!activeListener(listener) || !map.current())
-                        return;
-                    if (mode == ConfirmMode)
-                        gConfig.QuickCombat = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
-                    else if (mode != KeepMode) {
-                        gConfig.QuickCombat = mode != ManualMode;
-                        m_chosen = mode != ManualMode;
-                        gConfig.AutoSpells = m_chosen ? mode == SpellsMode : m_spells;
-                    }
-                    if (r.route != KeepRoute)
-                        m_full = r.route == PlayRoute;
-                    if (r.shortcut)
-                        m_shortcut = e.leftTroops ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
                 } else {
                     hero* h = participant(e.id, owner[side]);
                     if (!h || h->mana != e.mana)
@@ -818,7 +782,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                         }
                         loan.mana += r.borrowed;
                     }
-                    if (r.notice[0] && e.show)
+                    if (r.notice[0] && gpGame->IsLocalHuman(owner[side]) && showMessage(owner[side], CardsNotice))
                         NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, r.artifact);
                 }
                 if (!r.more)
@@ -826,6 +790,41 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
             }
         }
     }
+}
+
+// Whose side starts how, and whether the battle is fought at all.
+void BattlePreparation::engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b)
+{
+    if (!handles(onEngaging))
+        return;
+    const MemoryActor map = MemoryActor::forMap();
+    const bool attacks = person(m_attacker), defends = person(m_defender);
+    Engaging e = {0};
+    e.attacker = left ? int(left->id) : -1;
+    e.defender = right ? int(right->id) : -1;
+    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : -1;
+    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : -1;
+    e.people = attacks + defends;
+    e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
+    e.tutorial = gpGame->is_tutorial;
+    e.remote = attacks && defends && (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
+    e.preference = ManualMode + settings().quickCombatType;
+    EngagingResult r = {0};
+    if (!emit(e, r) || !map.current())
+        return;
+    if (e.people) {
+        const int mode = chooseMode(r.mode);
+        if (mode != KeepMode) {
+            m_chosen = mode != ManualMode;
+            gConfig.QuickCombat = m_chosen;
+            gConfig.AutoSpells = m_chosen ? mode == SpellsMode : m_spells;
+        }
+        if (r.quick)
+            gConfig.QuickCombat = r.quick == ShowQuickly;
+    } else if (r.play)
+        m_full = true;
+    if (r.decided && e.empty && left)
+        m_shortcut = a->HasCreatures() ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
 }
 
 MonsterEncounter::MonsterEncounter(const hero& attacker, int unit, int count)
@@ -900,7 +899,7 @@ void BattlePreparation::reserves(const hero* left, const hero* right, armyGroup*
 
 void BattlePreparation::route(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
 {
-    phase(Route, left, right, a, b);
+    engage(left, right, a, b);
     // The strategic estimator skips orders and round openings. A fight
     // using these rules must run the same tactical engine, without UI.
     if (!m_full && !(unsigned(m_attacker) < kNumPlayers && gpGame->IsHuman(m_attacker)) &&

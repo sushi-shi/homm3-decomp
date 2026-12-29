@@ -59,35 +59,18 @@ local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)
     end
 end
 
-local function arrows(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "hero" or r.count + 2 > e.room or not pageable() then return end
+local function arrows(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    if not pageable() then return end
     local text = T.secondary_skills_scrolling
-    for i = 0, 1 do
-        local button = r.items[r.count]
-        button.name = if i == 0 then "previous_skills" else "next_skills"
-        button.sprite = if i == 0 then "ScrollUp.def" else "ScrollDown.def"
-        button.hint = if i == 0 then text.previousPage() else text.nextPage()
-        button.help = button.hint
-        button.x = 302
-        button.y = 277 + i * 48
-        button.width = 12
-        button.height = 44
-        button.optional = true
-        r.count += 1
-    end
+    local up = W.ui:button("previous_skills", "ScrollUp.def", 302, 277)
+    if up then up.hint, up.help = text.previousPage(), text.previousPage() end
+    local down = W.ui:button("next_skills", "ScrollDown.def", 302, 325)
+    if down then down.hint, down.help = text.nextPage(), text.nextPage() end
 end
 
-local function turnPage(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.view ~= "hero" or e.control ~= "button" or e.phase ~= "start" or e.down or e.right
-        or e.ctrl or e.shift or e.alt or e.held >= 0 or not pageable() then return end
-    if e.button == "previous_skills" then
-        r.page = -1
-    elseif e.button == "next_skills" then
-        r.page = 1
-    else
-        return
-    end
-    r.action = "page"
+local function turnPage(e: E.Clicked, r: E.ClickedResult)
+    if (e.button ~= "previous_skills" and e.button ~= "next_skills") or e.ctrl or e.shift or e.alt then return end
+    r.handled = W.ui:turnPage(if e.button == "next_skills" then 1 else -1)
 end
 
 local function picture(hero: W.Hero, id: number): number

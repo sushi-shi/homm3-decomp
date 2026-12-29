@@ -162,7 +162,6 @@
     <ClCompile Include="era_enhancement.cpp" />
     <ClCompile Include="era_factions.cpp" />
     <ClCompile Include="era_fate.cpp" />
-    <ClCompile Include="era_festival.cpp" />
     <ClCompile Include="era_field.cpp" />
     <ClCompile Include="era_field_training.cpp" />
     <ClCompile Include="era_forest.cpp" />
@@ -532,7 +531,6 @@
     <ClInclude Include="..\..\include\Game\era_enhancement.h" />
     <ClInclude Include="..\..\include\Game\era_factions.h" />
     <ClInclude Include="..\..\include\Game\era_fate.h" />
-    <ClInclude Include="..\..\include\Game\era_festival.h" />
     <ClInclude Include="..\..\include\Game\era_field.h" />
     <ClInclude Include="..\..\include\Game\era_field_training.h" />
     <ClInclude Include="..\..\include\Game\era_forest.h" />

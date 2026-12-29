@@ -2,7 +2,8 @@
   "foundation": {
     "description": "Common rules when one or more features in this pack are active.",
     "definitions": {
-      "rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true},
+      "rules": {"levelWindows": 4, "doubleClick": 300, "levelSpace": true, "levelPortrait": true, "levelCtrl": true, "levelFirst": true,
+        "bankGuardList": true, "lairPictures": true},
       "artifacts": {"allowWithRanks": ["warlordsBanner"]},
       "creatures": {
         "diamondDragon": {"spellImmune": true, "massThreshold": 100},
@@ -49,7 +50,6 @@
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "HeroNumber": {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
       "BankDefinition": {"rule": "bank_definitions.load", "priority": 1000},
-      "BankEncounter": {"rule": "bank_encounters.challenge", "priority": 1000},
       "Description": "responses.describe",
       "BattleStrike": "responses.defend",
       "Damaging": {"rule": "responses.sidestep", "when": {"magic": true, "beside": true, "estimate": false}},
@@ -70,8 +70,8 @@
       "Turn": [{"rule": "relic_rituals.calendar", "priority": 4900}, {"rule": "relic_rituals.gifts", "priority": 3500}],
       "TurnActor": {"rule": "relic_rituals.prayer", "priority": 4900},
       "Configuring": [{"rule": "combat_defaults.auras", "priority": 1000}, {"rule": "hero_skill_pages.policy", "priority": 0}],
-      "BattlePrepare": {"rule": "combat_defaults.opening", "priority": 500},
-      "BattleResult": {"rule": "combat_defaults.results", "priority": 500},
+      "Engaging": {"rule": "combat_defaults.opening", "priority": 500},
+      "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500},
       "SpellDefinition": [
         {"rule": "combat_defaults.guild", "priority": 1000},
         {"rule": "combat_defaults.captions", "priority": -500}

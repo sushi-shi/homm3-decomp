@@ -6,7 +6,6 @@
 #include "era_repairs.h"
 #include "era_landmarks.h"
 #include <limits.h>
-#include "era_festival.h"
 #include "era_relics.h"
 #include "era_engineering.h"
 #include "era_career.h"
@@ -5526,7 +5525,7 @@ i32 hero::GetMobility(bool sea_movement) const
 
         if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
             slowest = Era::unarmedSpeed();
-        mobility = Era::movementBySpeed(Era::skillRank(this,eSecSkillPathfinding),move_constants,slowest)
+        mobility = Era::movementBySpeed(*this, move_constants, slowest)
                  + Era::supplyDistance(this);
         mobility = static_cast<i32>(mobility * GetLogisticsFactor());
 
@@ -5646,7 +5645,7 @@ i32 hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
             cost += 2;
         // gem_scripts.erm 771 sees the largest reduction after stack experience.
         const i32 reduction = Era::thriftTalent(this, 2, HasArmy(eCreatureMage) || HasArmy(eCreatureArchMage));
-        cost -= Era::spellDiscount(reduction);
+        cost -= Era::spellDiscount(*this, iWhichSpell, reduction);
     }
     if (cost < 1)
         cost = 1;

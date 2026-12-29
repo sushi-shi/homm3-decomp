@@ -775,26 +775,8 @@ static void abilities(army& stack)
     stack.sMonInfo.special_ability = g_guardDescription.c_str();
 }
 
-static bool s_quietBank;
-
-void enterBank(const type_point& point)
-{
-    const NewmapCell& cell = *gpGame->get_cell(point);
-    BankEncounter e = {cell.get_map_object(),cell.objectIndex,guardGrowth(),BankStageBattle,false};
-    BankEncounterResult r = {0};
-    s_quietBank = emit(e,r) && r.noMorale;
-}
-
-void leaveBank()
-{
-    s_quietBank = false;
-}
-
 void guard(army& stack)
 {
-    if (s_quietBank && stack.group == 1) {
-        stack.sMonInfo.attributes |= creatureNoMorale;
-    }
     if (!g_guard || stack.group != 1 || stack.index != 0 || stack.armyType != g_guard->monster)
         return;
     g_guardDescription = stack.sMonInfo.special_ability ? stack.sMonInfo.special_ability : "";

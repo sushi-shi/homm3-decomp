@@ -9,7 +9,7 @@
       "CommanderStats": "mentor.stats",
       "ScreenControls": "mentor.button",
       "ScreenCommand": "mentor.open",
-      "BattlePrepare": "mentor.prepare",
+      "Engaging": "mentor.engage",
       "BattleDeploy": "mentor.deploy",
       "BattleResult": "mentor.settle"
     },

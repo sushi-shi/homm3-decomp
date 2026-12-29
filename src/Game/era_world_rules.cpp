@@ -77,6 +77,78 @@ int assignSetting(Call& c, Setting which)
     return Done;
 }
 
+// The creature tables before the first rule changed them.
+struct CreatureRow { int town, speed; unsigned attributes; };
+static CreatureRow s_creatures[kNumCreatureAndSiegeWeaponTypes];
+static TCreatureType s_dwellings[kNumTownTypes][TOWN_DWELLING_SLOTS];
+static bool s_kept;
+
+static void keepTables()
+{
+    if (s_kept)
+        return;
+    s_kept = true;
+    memcpy(s_dwellings, gDwellingType, sizeof(s_dwellings));
+    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+        s_creatures[i].town = creatureTable[i].townType;
+        s_creatures[i].speed = creatureTable[i].speed;
+        s_creatures[i].attributes = creatureTable[i].attributes;
+    }
+}
+
+void restoreTables()
+{
+    if (!s_kept)
+        return;
+    s_kept = false;
+    memcpy(gDwellingType, s_dwellings, sizeof(s_dwellings));
+    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+        creatureTable[i].townType = TTownType(s_creatures[i].town);
+        creatureTable[i].speed = s_creatures[i].speed;
+        creatureTable[i].attributes = s_creatures[i].attributes;
+    }
+}
+
+int rulesBred(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
+        return fault(c, "expected a faction and a dwelling 0 to 13");
+    return number(c, gDwellingType[c.args[0]][c.args[1]]);
+}
+
+int rulesBreed(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
+        return fault(c, "expected a faction and a dwelling 0 to 13");
+    if (!unitAvailable(c.args[2]))
+        return refuse(c, "this game lacks the creature");
+    keepTables();
+    gDwellingType[c.args[0]][c.args[1]] = TCreatureType(c.args[2]);
+    creatureTable[c.args[2]].townType = TTownType(c.args[0]);
+    return Done;
+}
+
+int rulesSpeed(Call& c)
+{
+    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) > 99)
+        return fault(c, "expected a creature of this game and a speed up to 99");
+    keepTables();
+    creatureTable[c.args[0]].speed = c.args[1];
+    return Done;
+}
+
+int rulesTrait(Call& c)
+{
+    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= 32 || (1U << c.args[1]) & creatureDoubleWide)
+        return fault(c, "expected a creature of this game and a trait that can change");
+    keepTables();
+    if (c.args[2])
+        creatureTable[c.args[0]].attributes |= 1U << c.args[1];
+    else
+        creatureTable[c.args[0]].attributes &= ~(1U << c.args[1]);
+    return Done;
+}
+
 int rulesGeneral(Call& c)
 {
     if (unsigned(c.args[0]) >= Professions)

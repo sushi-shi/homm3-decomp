@@ -7,7 +7,8 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
-    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true}},
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "exchangeSets": true, "spaceConfirms": true, "restoreGuilds": true},
+      "creatures": {"pitLord": {"walksOverCorpse": true}, "archangel": {"walksOverCorpse": true}, "supremeArchangel": {"walksOverCorpse": true}}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",
@@ -16,7 +17,6 @@
     "events": {
       "Configuring": "classic_adjustments.repairs",
       "Creature": "classic_adjustments.combat",
-      "EngineOptions": "classic_adjustments.alternatives",
       "Looking": "classic_adjustments.keymaster",
       "Describing": {"rule": "classic_adjustments.guildCount", "when": {"screen": "kingdom", "item": "guilds"}}
     },
@@ -35,7 +35,7 @@
   },
   "computer_battles": {
     "description": "Resolve computer battles through actual combat, including spells and unit abilities.",
-    "events": {"BattlePrepare": {"rule": "classic_adjustments.battles", "priority": 460}}
+    "events": {"Engaging": {"rule": "classic_adjustments.battles", "priority": 460}}
   },
   "tactical_berserk": {
     "description": "An AI caster with Advanced Fire Magic or better may replace a Fireball, Inferno or Meteor Shower with Berserk if the spell is known, legal and affordable.",
@@ -56,11 +56,11 @@
       "lastGuards": "{site} - last seen",
       "lastSeen": "Last seen on day {day:int}"
     },
+    "definitions": {"rules": {"bankPictures": true}},
     "events": {
       "AdventureEnter": {"rule": "remembered_sites.seeGuards", "priority": -500},
       "AdventureEnd": {"rule": "remembered_sites.remember", "priority": -500},
       "AdventureLook": "remembered_sites.siteHint",
-      "BankEncounter": "bank_encounters.pictures",
       "Window": "remembered_sites.display",
       "Configuring": "remembered_sites.artifactHint"
     }, "media": "wog"
@@ -166,10 +166,11 @@
       "KeyPressed": {"rule": "screen_shortcuts.loadKey", "when": {"screen": "adventure", "key": 38}},
       "Clicked": [
         {"rule": "screen_shortcuts.mapClick", "when": {"screen": "adventure", "item": "map"}},
-        {"rule": "screen_shortcuts.heroNotes", "when": {"screen": "hero", "right": true}}
+        {"rule": "screen_shortcuts.heroNotes", "when": {"screen": "hero", "right": true}},
+        {"rule": "screen_shortcuts.banner", "when": {"screen": "hero", "item": "army", "right": true, "ctrl": true}},
+        {"rule": "screen_shortcuts.general", "when": {"screen": "battle", "item": "general", "right": true}},
+        {"rule": "screen_shortcuts.ransom", "when": {"screen": "battle", "item": "surrender", "right": true}}
       ],
-      "ScreenCommand": {"rule": "screen_shortcuts.shortcuts", "priority": 200},
-      "ScreenHint": "screen_shortcuts.estimates",
       "Describing": {"rule": "screen_shortcuts.clock", "when": {"screen": "adventure", "item": "date", "popup": true}}
     }
   },
@@ -185,14 +186,17 @@
   "april_chaos": {
     "description": "Shuffle every tier of every town for the whole map. Dragons become undead, Grand Elves lose their bows, Skeletons slow down, spell discounts reverse and attacks sometimes go astray.",
     "events": {
-      "FestivalMix": "creature_variants.mix",
+      "Ready": "creature_variants.mix",
       "Aiming": [
         {"rule": "creature_variants.stray", "when": {"order": "shoot"}},
         {"rule": "creature_variants.cast", "priority": 100, "when": {"order": "spell"}}
       ],
       "Damaging": {"rule": "creature_variants.cheers", "when": {"magic": true, "estimate": false}},
       "Ordered": {"rule": "creature_variants.calm", "when": {"order": "spell"}},
-      "HeroNumber": {"rule": "creature_variants.sacrifice", "when": {"what": "sacrifice"}}
+      "HeroNumber": [
+        {"rule": "creature_variants.sacrifice", "when": {"what": "sacrifice"}},
+        {"rule": "creature_variants.discount", "when": {"what": "spellDiscount"}}
+      ]
     },
     "attributes": ["power", "chance"], "media": "wog",
     "bindings": [

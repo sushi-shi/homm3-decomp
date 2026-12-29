@@ -45,7 +45,7 @@
   "companion_battles": {
     "description": "Field companions in tactical battles.",
     "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers", "henchmen", "enhanced_henchmen", "henchman_settings"],
-    "events": {"BattlePrepare": "companion_battles.prepare"}
+    "events": {"Engaging": "companion_battles.engage", "BattlePrepare": "companion_battles.prepare"}
   },
   "commanders": {
     "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",

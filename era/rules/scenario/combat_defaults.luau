@@ -21,13 +21,13 @@ local function auras(_: E.Configuring, _r: E.ConfiguringResult)
     rules:aura(C.creature.hellBaron, "enemyLuck", 1)
 end
 
-local function opening(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "opening" or not (e.leftHuman or e.rightHuman) then return end
-    r.mode = if e.tutorial or (e.leftHuman and e.rightHuman) then "manual" else e.preference
+local function rematch(e: E.BattleEnded, _r: E.BattleEndedResult)
+    e.battle:offerRematch()
 end
 
-local function results(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage == "screen" and e.eligible then r.replay = "offer" end
+-- Two people always fight by hand.
+local function opening(e: E.Engaging, r: E.EngagingResult)
+    if e.people > 0 then r.mode = if e.tutorial or e.people == 2 then "manual" else e.preference end
 end
 
 local mine, fireWall, chainLightning = 11, 13, 19
@@ -151,6 +151,6 @@ local function hint(e: E.ScreenHint, r: E.ScreenHintResult)
 end
 
 return table.freeze({
-    creature = creature, tents = tents, auras = auras, opening = opening,
-    results = results, guild = guild, captions = captions, hint = hint,
+    creature = creature, tents = tents, auras = auras, opening = opening, rematch = rematch,
+    guild = guild, captions = captions, hint = hint,
 })

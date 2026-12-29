@@ -139,6 +139,12 @@ Where an engine rule depends on the scenario, assign it in a handler of
 `Configuring`, which runs at the start of a scenario and after every
 load: `W.game.rules.levelCap = 74`. Any rule can read `W.game.rules`.
 
+`Ready` comes later, when the map and the saved fields are there, also
+after every load. Use it to change the tables of the game for this
+scenario: `rules:breed` puts another creature into a dwelling of a faction,
+`rules:speed` and `rules:trait` change a kind of creature. The game takes
+these changes back when the scenario ends.
+
 ## Handle a game event
 
 [Long Reach](examples/long_reach/battle) gives Pikemen a thrust at exactly
@@ -553,6 +559,9 @@ end
 
 | Hook | When |
 | --- | --- |
+| `HeroFights`, `HeroFought` | A hero goes into a battle and has come out of it, for each hero on either side, also when the computer only works the battle out. `enemy`, `human` and `bank` tell whom the hero meets, `army` and `mana` what there was before. `hero:lend(spell)` in the first lasts until the second |
+| `Raising` | Necromancy looks for the fallen. `r.fallen` is the side it takes them from |
+| `Engaging` | Whether and how two armies fight: by hand, quickly, on paper or not at all |
 | `BattleSetup` | Both armies stand on the field |
 | `BattleStarted` | The tactics phase is over, nobody has acted |
 | `RoundStarted` | Every round, the first included |
@@ -560,13 +569,14 @@ end
 | `StackReady` | A stack's turn comes up. Fear or bad morale can still take it |
 | `StackTurn` | The stack acts, `again` for a second turn in the round |
 | `Ordering`, `Ordered` | Before and after an order. `r.cancel` takes it back |
+| `Aiming` | Nothing can take the order back any more. `r.aim` turns a shot to another stack, `r.spell` changes the hero's spell |
 | `Attacking`, `Attacked` | Before and after one blow or volley. `r.silence` prevents the answer |
 | `Damaging` | What a blow, shot or spell does to one stack. Change `r.amount` |
-| `StackNumber` | The game works out how often a stack answers or the defense that meets a blow. Change `r.value` |
+| `StackNumber` | The game works out how often a stack answers, the defense that meets a blow or how many rounds a hero's spell lasts. Change `r.value` |
 | `Proposing`, `Performing` | A special order for the acting stack, see [Combat.order](rules/api/combat.luau) |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
-| `BattleEnded` | The battle is decided, the survivors still stand |
+| `BattleEnded` | The battle is decided, the survivors still stand. `e.battle:offerRematch()` lets the player fight it again |
 
 * The computer weighs thousands of blows in a turn. Let `when` pick out the
   calls a rule wants, such as `{"magic": true}` for spells or
@@ -581,6 +591,8 @@ end
   forgotten when the battle ends. If the player fights the battle again,
   those of the battle and of a side stay, the stacks are new, and heroes,
   players and other saved fields go back to what they were before it.
+* `stack:wait()` and `stack:defend()` give an order in place of the player
+  while `stack.awaits` is set, from a click as well as from `StackTurn`.
 * `require("../api/hex")` knows neighbors, distances and directions.
 * `game:note(text)` writes a line to `era.log` while you test a rule.
 

@@ -14,7 +14,6 @@
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_human_ai.h"
-#include "era_festival.h"
 #include "era_repairs.h"
 #include "era_conversion.h"
 #include "era_options.h"
@@ -541,6 +540,11 @@ int hitPointBonus(const hero* owner, int type, int original)
     return health - t.hitPoints + heroNumber(HeroNumberHealthBonus, owner, items, health, type);
 }
 
+int spellDiscount(const hero& who, int spell, int points)
+{
+    return heroNumber(HeroNumberSpellDiscount, &who, points, points, spell);
+}
+
 void tentHealing(const hero* owner, int count, int& low, int& high)
 {
     const int least = heroNumber(HeroNumberTentLow, owner, low, low, eCreatureFirstAidTent, count);
@@ -691,7 +695,6 @@ void startTurn(int player)
         repairMonsters();
         if (!begin.before(1400))
             return;
-        festivalDay(false,false);
     }
     if (!begin.before(1000))
         return;

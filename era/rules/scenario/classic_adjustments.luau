@@ -21,13 +21,6 @@ local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
     end
 end
 
-local function alternatives(_e: E.EngineOptions, r: E.EngineOptionsResult)
-    -- On a corpse, these units can move instead of raising the dead.
-    r.moveInstead[C.creature.pitLord] = true
-    r.moveInstead[C.creature.archangel] = true
-    r.moveInstead[C.creature.supremeArchangel] = true
-end
-
 local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
     local game = W.game
     local rules = game.rules
@@ -68,10 +61,8 @@ local function tactics(e: E.Aiming, r: E.AimingResult)
     if chance > 0 and G.roll(1, 10000) <= chance then r.spell = C.spell.berserk end
 end
 
-local function battles(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and not e.leftHuman and not e.rightHuman and not e.tutorial and not e.remote then
-        r.route = "play"
-    end
+local function battles(e: E.Engaging, r: E.EngagingResult)
+    if e.people == 0 and not e.tutorial and not e.remote then r.play = true end
 end
 
 local function keymaster(e: E.Looking, r: E.LookingResult)
@@ -87,7 +78,7 @@ local function guildCount(e: E.Describing, r: E.DescribingResult)
 end
 
 return table.freeze({
-    darkness = darkness, repairs = repairs, alternatives = alternatives,
+    darkness = darkness, repairs = repairs,
     auras = auras,  tactics = tactics, combat = combat,
     battles = battles, keymaster = keymaster, guildCount = guildCount,
 })

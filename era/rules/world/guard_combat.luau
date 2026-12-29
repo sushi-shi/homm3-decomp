@@ -17,14 +17,8 @@ local function training(e: E.GuardTraining, r: E.GuardTrainingResult)
     end
 end
 
--- The strategic estimate has no deployment or rounds. Computer attackers
--- need a battle to resolve neutral ranks and guard abilities.
-local function tactical(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and not e.leftHuman and not e.rightHuman
-        and e.defendingPlayer < 0 and e.defender < 0 and e.attacker >= 0 and e.armies
-        and e.leftTroops and e.rightTroops and not e.shortcut then
-        r.route = "play"
-    end
+local function tactical(e: E.Engaging, r: E.EngagingResult)
+    if e.people == 0 and not e.defendingPlayer and not e.defender and e.attacker and not e.empty then r.play = true end
 end
 
 local spells = {37, 27, 44, 29, 53, 43, 46, 53, 58}

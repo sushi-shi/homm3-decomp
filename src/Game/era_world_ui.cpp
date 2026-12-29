@@ -2,6 +2,7 @@
 #include "era_world_impl.h"
 #include "townmgr.h"
 #include "advmgr.h"
+#include "era_hero_view.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "inputmgr.h"
@@ -349,6 +350,13 @@ int uiPressed(Call& c)
     return number(c, heldKey(c.args[0]));
 }
 
+int uiTurnPage(Call& c)
+{
+    if (c.args[0] != 1 && c.args[0] != -1)
+        return fault(c, "a step is 1 or -1");
+    return changeSkillPage(c.args[0]) ? Done : refuse(c, "no pages can be turned now");
+}
+
 int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
 int uiLook(Call& c)
@@ -388,6 +396,16 @@ static bool copyName(ScreenButton& one, const char* name)
     memset(&one, 0, sizeof(one));
     copyText(one.item.name, sizeof(one.item.name), name);
     return *name && strlen(name) < sizeof(one.item.name);
+}
+
+int uiShortcut(Call& c)
+{
+    if (draftScreen() < 0)
+        return refuse(c, "no screen is opening");
+    if (!*c.text || strlen(c.text) >= sizeof(((Clicked*)0)->button) || c.args[1] <= 0 || c.args[1] > KEYCODE_F12)
+        return fault(c, "a shortcut needs the name of a button and a key of the catalog");
+    addDraftKey(c.text, c.args[1]);
+    return Done;
 }
 
 int uiButton(Call& c)
@@ -443,16 +461,6 @@ int buttonHelp(ScreenButton& self, Call& c) { return words(c, self.item.help); }
 int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.item.help, sizeof(self.item.help)); }
 int buttonKey(ScreenButton& self, Call& c) { return number(c, self.key); }
 int buttonBeside(ScreenButton& self, Call& c) { return number(c, self.item.needsTownMenu); }
-
-int buttonAltKey(ScreenButton& self, Call& c)
-{
-    if (c.args[0] <= 0 || c.args[0] > KEYCODE_F12)
-        return fault(c, "unknown key, see the catalog");
-    if (self.alt[1])
-        return refuse(c, "the button has two keys already");
-    self.alt[self.alt[0] != 0] = c.args[0];
-    return Done;
-}
 
 int buttonKeySet(ScreenButton& self, Call& c)
 {

@@ -81,17 +81,30 @@ local function heroNotes(e: E.Clicked, r: E.ClickedResult)
     W.ui:popup(if e.item == "questLog" then T.quick_commands.questLog() else T.quick_commands.backpack())
 end
 
-local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if not e.down then return end
-    if e.device == "right" and e.screen == "hero" then
-        if e.leftCtrl and e.role == "army" then r.action = "banner" end
-    elseif e.device == "right" and e.screen == "battle" then
-        if e.role == "general" and Preferences.on(if e.friendly then "ally" else "enemy") then
-            r.action = "inspect"
-        elseif e.role == "surrender" and e.localSide then
-            r.action = "surrender"
-        end
-    end
+-- Another rule of the game takes a single banner with the right Control key.
+local function banner(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or hero.owner ~= e.player or not W.ui:pressed(C.key.control) or not hero:takeBanner(e.slot + 1) then return end
+    r.handled = true
+    W.ui:sound("Button.wav")
+    W.ui:refresh()
+end
+
+local function general(e: E.Clicked, r: E.ClickedResult)
+    local battle, hero = W.game.battle, e.hero
+    if not battle or not hero then return end
+    local ally = hero.owner == battle:player(battle.control)
+    if Preferences.on(if ally then "ally" else "enemy") and hero:show() then r.handled = true end
+end
+
+local function ransom(_: E.Clicked, r: E.ClickedResult)
+    local battle, text = W.game.battle, T.quick_commands
+    local player = if battle then battle:player(battle.control) else nil
+    if not battle or not player or not battle.maySurrender then return end
+    local cost, available = battle.ransom, player:resource(C.resource.gold)
+    r.handled = true
+    W.ui:popup(if cost >= 0 then text.surrender({available = available, cost = cost})
+        else text.funds({available = available}))
 end
 
 -- The box of the date tells the real time as well.
@@ -102,12 +115,7 @@ local function clock(e: E.Describing, r: E.DescribingResult)
         else text.clock({time = time}))
 end
 
-local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
-    local text = T.quick_commands
-    if e.kind == "surrender" then
-        r.message = if e.cost >= 0 then text.surrender({available = e.available, cost = e.cost})
-            else text.funds({available = e.available})
-    end
-end
-
-return table.freeze({portals = portals, loadKey = loadKey, mapClick = mapClick, heroNotes = heroNotes, shortcuts = shortcuts, clock = clock, estimates = estimates})
+return table.freeze({
+    portals = portals, loadKey = loadKey, mapClick = mapClick, heroNotes = heroNotes,
+    banner = banner, general = general, ransom = ransom, clock = clock,
+})

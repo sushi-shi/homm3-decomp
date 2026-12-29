@@ -14,17 +14,15 @@ local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
     if rank > 0 then r.value += G.measure("power", 0, {rank = rank, high = 3}) end
 end
 
-local function shortcut(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and e.attacker >= 0 and e.armies and (not e.leftTroops or not e.rightTroops) then
-        r.shortcut = true
-    end
+local function shortcut(e: E.Engaging, r: E.EngagingResult)
+    if e.attacker and e.empty then r.decided = true end
 end
 
-local function quick(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage == "route" and e.show and not e.shortcut and (e.leftHuman or e.rightHuman) then
-        r.mode = "confirm"
-        r.prompt = T.battle_choice.quickCombat()
-    end
+local muted = State.player("messages.combat")
+local function quick(e: E.Engaging, r: E.EngagingResult)
+    local player = if e.attackingPlayer and e.attackingPlayer.human then e.attackingPlayer else e.defendingPlayer
+    if e.people == 0 or r.decided or not player or muted:on(player) then return end
+    r.quick = if player:ask(T.battle_choice.quickCombat()) then "yes" else "no"
 end
 
 local function fortification(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -72,7 +70,7 @@ local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
     local rank = if hero then hero:skill(C.skill.firstAid) else 0
     if not hero or rank == 0 then return end
     r.value += G.measure("growth", if healer(hero) then 2 else 1, {
-        rank = rank, level = if W.game.rules.upgradedTent then 0 else hero.level, high = 1000 - r.value,
+        rank = rank, level = if G.enabled("machine_stock") then 0 else hero.level, high = 1000 - r.value,
     })
 end
 
@@ -125,8 +123,8 @@ local function rescue(e: E.HeroFought, _r: E.HeroFoughtResult)
     W.ui:refresh()
 end
 
-local function ownLosses(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage == "casualties" then r.raiseFrom = "own" end
+local function ownLosses(e: E.Raising, r: E.RaisingResult)
+    r.fallen = e.side
 end
 
 local function raising(e: E.HeroNumber, r: E.HeroNumberResult)

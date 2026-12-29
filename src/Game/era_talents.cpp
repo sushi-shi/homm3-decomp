@@ -660,7 +660,6 @@ void creatureOmens(combatManager& battle)
         e.rival = side ? e.attacker : e.defender;
         e.human = battle.IsHuman[side];
         e.enemyHuman = battle.IsHuman[1 - side];
-        e.armies = battle.ArmyGroups[0] && battle.ArmyGroups[1];
         for (int i = 0; i < 2; ++i) {
             const armyGroup* group = battle.ArmyGroups[i ? 1 - side : side];
             Gift* troops = i ? e.enemy : e.army;
@@ -672,7 +671,7 @@ void creatureOmens(combatManager& battle)
         }
         Listener listener;
         for (bool more = firstListener(onBattlePrepare, listener); more; more = nextListener(listener)) {
-            BattlePrepareResult r = {0};
+            BattlePrepareResult r = {{0}};
             int team;
             for (team = 0; team < 2; ++team) {
                 const hero* h = battle.Heroes[team];

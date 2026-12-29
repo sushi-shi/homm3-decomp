@@ -2,6 +2,7 @@
 #include "era_rules.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
+#include "era_ranks.h"
 #include "advmgr.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
@@ -228,6 +229,13 @@ int heroKnows(hero& self, Call& c)
     if (!findSpell(c.args[0]))
         return fault(c, "unknown spell");
     return number(c, self.is_in_spellbook(SpellID(c.args[0])));
+}
+
+int heroTakeBanner(hero& self, Call& c)
+{
+    if (c.args[0] < 1 || c.args[0] > armyGroup::ARMY_GROUP_SLOT_COUNT)
+        return fault(c, "an army has the places 1 to 7");
+    return takeBanner(&self, c.args[0] - 1) ? Done : refuse(c, "no banner can be taken there");
 }
 
 int heroLend(hero& self, Call& c)

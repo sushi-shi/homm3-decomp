@@ -16,7 +16,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_repairs.h"
-#include "era_festival.h"
 #include "era_town_menu.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
@@ -207,7 +206,7 @@ static void notice(const char* line, int picture = -1, int item = 0, bool popup 
 void ready(bool loading)
 {
     checkSpeed();
-    festivalDay(loading,true);
+    scenarioReady(loading);
     s_endTurn = NoEndTurn;
     if (loading) {
         restoreTeams();
@@ -234,15 +233,6 @@ void ready(bool loading)
         startTrainer(r.trainer!=0,r.coordinates!=0);
         notice(r.notice);
     }
-}
-
-static bool panel(ScreenHint& e)
-{
-    const std::string text = screenHint(e);
-    if (text.empty())
-        return false;
-    NormalDialog(text.c_str(),NORMAL_DIALOG_POPUP);
-    return true;
 }
 
 std::string dateHelp(const char* original)
@@ -277,26 +267,6 @@ static bool visiblePoint(const type_point& pos)
 bool cancelWalk(const army& stack,int goal)
 {
     return setting(World::SettingKeepIdleWalk) && stack.Is(creatureDoubleWide) && goal==stack.gridIndex;
-}
-
-// Use the same payer as ProcessNextAction. In hot seat the battle's
-// controlling side can differ from the current adventure player.
-static bool surrenderPanel(combatManager& battle)
-{
-    const int side=battle.currControl;
-    if (unsigned(side)>=2 || !battle.IsLocalHuman[side] || !battle.Heroes[side] ||
-        unsigned(battle.iPlayer[side])>=kNumPlayers || unsigned(battle.iPlayer[1-side])>=kNumPlayers ||
-        !battle.Heroes[1-side] || (battle.combatTown && side==COMBAT_DEFENDER) || randomLeader())
-        return false;
-    const widget* button=battle.mainWindow ? battle.mainWindow->GetWidget(TCombatWindow::COMBAT_SURRENDER_ID) : NULL;
-    if (button && (button->status & widget::WIDGET_DIMMED))
-        return false;
-    ScreenHint e={HintSurrender};
-    e.screen=BattleScreen;
-    e.player=battle.iPlayer[side];
-    e.available=gpGame->player[battle.iPlayer[side]].resources[GOLD];
-    e.cost=battle.get_surrender_cost();
-    return panel(e);
 }
 
 // Windows sends Alt combinations as system keys. Only claim shortcuts
@@ -364,7 +334,6 @@ void screenModifiers(ScreenCommand& e, int modifiers)
         modifiers |= gpInputManager->GetCurrQuals();
     e.shift = (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
     e.ctrl = (modifiers & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
-    e.leftCtrl = e.ctrl && (GetKeyState(VK_LCONTROL) & 0x8000) != 0;
     e.alt = (modifiers & MESSAGE_MODIFIER_ALT) != 0;
 }
 
@@ -542,7 +511,6 @@ bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject
         return false;
     }
     return (r.action == RequestPanel) == (r.panel != OpenNone) &&
-           (r.action == RequestMode) == (r.mode != SwitchToNone) &&
            (r.action == RequestEdit || r.action == RequestTrainer) == (r.entry != EditClose) &&
            (r.action == RequestEdit || r.action == RequestTrainer || r.action == RequestCareer || !r.selection) &&
            ((r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
@@ -666,23 +634,6 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
     case RequestCareer:
         return selected && (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0 &&
                careerInfo(selected, r.selection, e.device == InputRight);
-    case RequestBanner:
-        // GEM 268 asks for left Ctrl. With only right Ctrl, let rankControl
-        // handle WoG 240's single banner.
-        if (e.screen == HeroScreen && e.leftCtrl && e.role == TargetArmy && unsigned(e.slot) < 7 &&
-            selected && selected->playerOwner == giCurPlayer && heroWin && !heroWin->m_tavernPreview &&
-            takeBanner(selected, e.slot)) {
-            launch_sample("Button.wav");
-            heroWin->SetupHeroView();
-            heroWin->DrawWindow(true, 0, 32767);
-            return true;
-        }
-        break;
-    case RequestMode: return e.localSide && switchMode(*gpCombatManager, r.mode);
-    case RequestSurrender: return e.localSide && surrenderPanel(*gpCombatManager);
-    case RequestInspect:
-        return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2 &&
-               gpCombatManager && gpCombatManager->Heroes[e.slot] && showGeneral(gpCombatManager->Heroes[e.slot]);
     }
     return false;
 }
@@ -750,11 +701,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestEdit:
     case RequestTrainer: return validEditor(e, r, input);
     case RequestCareer: return (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0;
-    case RequestBanner: return e.screen == HeroScreen && e.role == TargetArmy && unsigned(e.slot) < 7;
-    case RequestMode:
-    case RequestSurrender: return e.screen == BattleScreen && e.localSide;
-    case RequestInspect:
-        return e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2;
     default: return false;
     }
 }
@@ -915,6 +861,8 @@ int catalogKey(int scan)
 void findSubject(const ScreenCommand& e, hero* selected, ScreenPlace& at)
 {
     at.who = selected;
+    if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager && unsigned(e.slot) < 2)
+        at.who = gpCombatManager->Heroes[e.slot];
     const playerData* local = gpGame->GetLocalPlayer();
     if (e.screen == AdventureScreen && gpAdvManager && gpAdvManager->advWindow && local && e.slot >= 0) {
         const TAdventureMapWindow& map = *gpAdvManager->advWindow;
@@ -1048,7 +996,10 @@ bool heldKey(int key)
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
     const unsigned at = key - KEYCODE_Q;
     // A letter is looked for by what the player's layout prints.
-    const int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, 1));
+    int code = at < sizeof(rows) && rows[at] ? int(rows[at]) : int(MapVirtualKeyA(key, 1));
+    // The scan code of Control is that of the left one.
+    if (code == VK_CONTROL)
+        code = VK_LCONTROL;
     return code && (GetKeyState(code) & 0x8000) != 0;
 }
 
@@ -1078,7 +1029,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     Gesture input(msg.id == MESSAGE_WIDGET ? msg.codeY : -1, selected, pointer, quickLoad);
     const bool general = handles(onClicked) || handles(onKeyPressed);
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
-        if (!general && !handles(onScreenCommand))
+        if (!general && !handles(onScreenCommand) && !setting(World::SettingAttackDigits))
             return false;
         e.down = msg.id == MESSAGE_KEY_DOWN;
         screenKey(e, MapVirtualKeyA(msg.codeX & 255, 1) & 255);
@@ -1107,6 +1058,10 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
             *quickLoad = true;
         return true;
     }
+    if (screen == BattleScreen && gpCombatManager && e.down && e.digit > 0 &&
+        !(msg.qualifier & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
+        switchMode(*gpCombatManager, e.digit))
+        return true;
     if (!handles(onScreenCommand))
         return false;
     screenModifiers(e, msg.qualifier);

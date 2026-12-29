@@ -61,7 +61,7 @@ void rates(const Book& b, const SkillRules& e, SkillRulesResult& r)
 // "traits" holds the numbers that only rules give a meaning.
 constexpr std::initializer_list<std::string_view> creatureFields = {
     "traits","faction","alive","morale","freeAttack","returnAfterAttack","undead","dragon","twice","fireImmune",
-    "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","quietShot","resistance","massThreshold","revivalTier"
+    "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","walksOverCorpse","quietShot","resistance","massThreshold","revivalTier"
 };
 
 void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
@@ -80,6 +80,7 @@ void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
     set(r.noMeleePenalty,"noMeleePenalty");
     set(r.combat.spellImmune,"spellImmune");
     set(r.combat.quietShot,"quietShot");
+    set(r.combat.walksOverCorpse,"walksOverCorpse");
     set(r.combat.innateResistance,"resistance");
     set(r.combat.massThreshold,"massThreshold");
     set(r.combat.revivalTier,"revivalTier");

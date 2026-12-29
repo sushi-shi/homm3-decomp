@@ -1,7 +1,9 @@
 #include "era_world_impl.h"
+#include "era_factions.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
+#include "widget.h"
 #include "creaturetype.h"
 #include "spelldefs.h"
 #include "era_actions.h"
@@ -149,6 +151,26 @@ int battleGround(combatManager& self, Call& c) { return number(c, self.m_magicTe
 int battleFort(combatManager& self, Call& c) { return number(c, self.fortificationLevel); }
 int battleShips(combatManager& self, Call& c) { return number(c, self.OnBoats); }
 int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : -1); }
+int battleMaySurrender(combatManager& self, Call& c)
+{
+    const int side = self.currControl;
+    const bool heroes = validSide(side) && self.Heroes[0] && self.Heroes[1] && unsigned(self.iPlayer[0]) < kNumPlayers &&
+                        unsigned(self.iPlayer[1]) < kNumPlayers && !randomLeader();
+    const widget* button = self.mainWindow ? self.mainWindow->GetWidget(TCombatWindow::COMBAT_SURRENDER_ID) : NULL;
+    return number(c, heroes && !(self.combatTown && side == COMBAT_DEFENDER) &&
+                     !(button && (button->status & widget::WIDGET_DIMMED)));
+}
+
+int battleRansom(combatManager& self, Call& c)
+{
+    return number(c, validSide(self.currControl) && self.Heroes[0] && self.Heroes[1] ? self.get_surrender_cost() : -1);
+}
+
+int battleOfferRematch(combatManager&, Call& c)
+{
+    return battleSettles() && offerRematch() ? Done : refuse(c, "this battle cannot be fought again");
+}
+
 int battleLate(combatManager& self, Call& c) { return number(c, self.is_in_second_phase()); }
 int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
