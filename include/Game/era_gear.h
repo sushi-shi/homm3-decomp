@@ -15,7 +15,6 @@ int towerShots(const combatManager& battle);
 bool relicMorale(const hero* who,const army& unit);
 void configureGear(bool loading);
 void resetGear();
-void makeMinor(int item);
 int gearLesson(int item);
 bool temporaryEquipment();
 int gearBonus(int item,int skill);

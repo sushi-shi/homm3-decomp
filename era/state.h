@@ -27,7 +27,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              ChallengeChoice, NeutralCapDay, NeutralExcess, MarketTeam = 141, CampTeam,
              CampWeek, CampQuantity, ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
              FestivalSeed, LevelNotice, Preparation, StepStart, GatheredTroops, PrayerGroup,
-             MinorArtifacts, RobbedMine, AIRoster, AIOutfit, LostUpgrade, StackPace, LastAnswer,
+             RobbedMine = 156, AIRoster, AIOutfit, LostUpgrade, StackPace, LastAnswer,
              AlternateAttack, LastEscape = 164, BanditHero = 167, AssassinsIdle, TownGate,
              TowerTraining, LeftTroops, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,

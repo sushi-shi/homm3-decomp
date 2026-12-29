@@ -2077,10 +2077,7 @@ event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
 event("WorldPlan",dict(trained=bool,generated=bool,width=amount),
-      dict(monsters=bool,artifacts=bool,patches=Range(0,256),banners=bool,scrolls=bool))
-event("WorldItems",dict(count=amount,copies=Array(amount,171)),dict(counters=Array(stock,8)))
-event("WorldItem",dict(id=Range(0,170),quality=integer,custom=bool,banned=bool,commanders=bool,
-      available=Array(bool,171)),dict(id=Range(-1,170),minor=bool,counters=Array(stock,8)))
+      dict(monsters=bool,patches=Range(0,256),banners=bool,scrolls=bool))
 event("WorldStack",dict(unit=creatureId,count=amount,tier=Range(-1,7),custom=bool,locked=bool,
       mood=integer,width=amount),dict(unit=creatureId,count=Range(0,4095),
       mood=Range(0,10),stationary=bool,locked=bool))

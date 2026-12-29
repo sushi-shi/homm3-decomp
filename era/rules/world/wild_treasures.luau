@@ -3,7 +3,9 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local I = C.item
+local W = require("../api/world")
 local Draw = require("./world_draws")
+local game, O = W.game, C.object
 
 local function banners(e: E.BankBanner, r: E.BankBannerResult)
     local bonus = if Draw.succeeds("wild_relics") then 1 else 0
@@ -37,49 +39,89 @@ local function interval(counter: number): number
     return G.measure("limit", 0, {rank = counter + 1, low = 1, high = 32767})
 end
 
-local function intervals(e: E.WorldItems, r: E.WorldItemsResult)
-    for i = officers, sets do r.counters[i] = G.roll(0, interval(i) - 1) end
-    r.counters[shields] = e.copies[I.crimsonShieldOfRetribution]
-    r.counters[rings] = e.copies[I.slavasRingOfPower]
-    r.counters[axes] = e.copies[I.barbarianLordsAxeOfFerocity]
+type Counters = {[number]: number}
+local function due(counters: Counters, counter: number): boolean
+    counters[counter] = math.min(2147483647, counters[counter] + 1)
+    return counters[counter] >= interval(counter)
 end
 
-local function due(r: E.WorldItemResult, counter: number): boolean
-    r.counters[counter] = math.min(2147483647, r.counters[counter] + 1)
-    return r.counters[counter] >= interval(counter)
-end
-
-local function draw(e: E.WorldItem, r: E.WorldItemResult, counter: number)
+local function draw(counters: Counters, counter: number, stock: {[number]: boolean}): number?
     local cap = G.measure("limit", 0)
     local valid: {number} = {}
     for _, id in ipairs(pools[counter]) do
-        if not e.available[id] or (id == I.slavasRingOfPower and not e.commanders) then continue end
         local limit = limits[id]
-        if limit and r.counters[limit] >= cap then continue end
-        table.insert(valid, id)
+        if stock[id] and (not limit or counters[limit] < cap) then table.insert(valid, id) end
     end
-    if #valid == 0 then return end
-    r.id = valid[1 + G.roll(0, #valid - 1)]
-    local limit = limits[r.id]
-    if limit then r.counters[limit] += 1 end
-    r.counters[counter] = 0
+    if #valid == 0 then return nil end
+    local id = valid[1 + G.roll(0, #valid - 1)]
+    local limit = limits[id]
+    if limit then counters[limit] += 1 end
+    counters[counter] = 0
+    return id
 end
 
-local function replace(e: E.WorldItem, r: E.WorldItemResult)
-    if e.banned or e.custom or e.id < I.centaurAxe or e.id == I.armageddonsBlade or e.id >= I.magicWand then return end
-    if e.id >= I.angelicAlliance then
-        if due(r, sets) and not G.enabled("no_ferocity") then draw(e, r, sets) end
-        return
-    elseif e.quality == 16 then
-        if due(r, relics) then draw(e, r, relics) end
-        return
+-- The replacement of one artifact, and whether it counts as a minor one
+-- for the rest of the game.
+local function choose(old: W.Artifact, counters: Counters, stock: {[number]: boolean}, officer: boolean): (number?, boolean)
+    local id, quality = old.id, old.quality
+    if id >= I.angelicAlliance then
+        if due(counters, sets) and not G.enabled("no_ferocity") then return draw(counters, sets, stock), false end
+        return nil, false
+    elseif quality == 4 then
+        return if due(counters, relics) then draw(counters, relics, stock) else nil, false
     end
-    if e.quality == 8 and due(r, majors) then draw(e, r, majors) end
-    if e.quality == 4 and due(r, minors) then draw(e, r, minors) end
-    if r.id < 0 and e.commanders and e.quality >= 2 and e.quality <= 8 and due(r, officers) then
-        draw(e, r, officers)
-        r.minor = r.id >= 0
+    local item: number? = nil
+    if quality == 3 and due(counters, majors) then item = draw(counters, majors, stock) end
+    if quality == 2 and due(counters, minors) then item = draw(counters, minors, stock) end
+    if item or not officer or quality < 1 or quality > 3 or not due(counters, officers) then return item, false end
+    item = draw(counters, officers, stock)
+    return item, item ~= nil
+end
+
+-- From the last square of the map to the first. An artifact that a quest or
+-- the victory condition asks for stays, and none is placed as a shortcut.
+local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
+    local found: {W.Object} = {}
+    local copies: {[number]: number} = {}
+    for _, object in ipairs(game:objects(O.artifact)) do
+        if object.kind == O.artifact then
+            table.insert(found, object)
+            copies[object.subtype] = (copies[object.subtype] or 0) + 1
+        end
+    end
+    if #found == 0 then return end
+
+    local commanders = G.provider("commanders") ~= nil and game:creature(C.creature.paladinA) ~= nil
+    local officer = commanders or G.enabled("commander_gear")
+    local counters: Counters = {}
+    for i = officers, sets do counters[i] = G.roll(0, interval(i) - 1) end
+    counters[shields] = copies[I.crimsonShieldOfRetribution] or 0
+    counters[rings] = copies[I.slavasRingOfPower] or 0
+    counters[axes] = copies[I.barbarianLordsAxeOfFerocity] or 0
+    local stock: {[number]: boolean} = {}
+    for counter = officers, sets do
+        for _, id in ipairs(pools[counter]) do
+            local item = game:artifact(id)
+            stock[id] = item ~= nil and not item.goal and not item.disabled and not item.banned
+                and (officer or id ~= I.slavasRingOfPower)
+        end
+    end
+
+    for i = #found, 1, -1 do
+        local object = found[i]
+        local old = game:artifact(object.subtype)
+        if not old or object.goal or object.custom or old.banned or old.id < I.centaurAxe
+            or old.id == I.armageddonsBlade or old.id >= I.magicWand then continue end
+        -- A replacement that finds no room leaves the spacing as it was.
+        local trial = table.clone(counters)
+        local id, minor = choose(old, trial, stock, officer)
+        if id then
+            local item = game:artifact(id)
+            if not object:replace(O.artifact, id) then continue end
+            if minor and item then item.quality = 2 end
+        end
+        counters = trial
     end
 end
 
-return table.freeze({banners = banners, rarities = rarities, intervals = intervals, replace = replace})
+return table.freeze({banners = banners, rarities = rarities, scatter = scatter})

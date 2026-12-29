@@ -68,32 +68,8 @@ static void wear(int (&worn)[kNumArtifactTypes],const hero* who)
     }
 }
 
-// The original save used row zero for the ten commander items. New
-// conversions can change any named artifact, using the following rows.
-static void restoreMinor()
-{
-    const int legacy = read(MinorArtifacts, 0);
-    for (int item = 0; item < kNumArtifactTypes; ++item) {
-        const int i = item - eArtifactAxeOfSmashing;
-        if ((unsigned(i) < 10 && (legacy & (1 << i))) ||
-            (read(MinorArtifacts, 1 + item / 30) & (1 << (item % 30))))
-            artifactTable[item].m_class = ArtifactClassMinor;
-    }
-}
-
-void makeMinor(int item)
-{
-    if (unsigned(item) >= kNumArtifactTypes || !artifactTable[item].m_name)
-        return;
-    const int row = 1 + item / 30;
-    store(MinorArtifacts, row, read(MinorArtifacts, row) | (1 << (item % 30)));
-    artifactTable[item].m_class = ArtifactClassMinor;
-}
-
 void configureGear(bool loading)
 {
-    if (loading)
-        restoreMinor();
     if (speciesTraining()) {
         for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
             unsigned mask = read(TrainedType,i);

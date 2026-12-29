@@ -10,9 +10,8 @@ local Draw = require("./world_draws")
 
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
     r.monsters = G.enabled("wild_monsters") or G.enabled("wild_ghosts")
-    r.artifacts = G.enabled("wild_relics")
     if G.enabled("enchanted_terrain") then r.patches = math.min(256, e.width // 9) end
-    r.banners = r.artifacts and e.trained and not G.enabled("no_banners")
+    r.banners = G.enabled("wild_relics") and e.trained and not G.enabled("no_banners")
     r.scrolls = G.enabled("scroll_treasure")
 end
 

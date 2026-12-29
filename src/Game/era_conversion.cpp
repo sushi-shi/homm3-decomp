@@ -188,80 +188,6 @@ void scatterSites()
     }
 }
 
-// A quest item, or a component of a requested combination, may have
-// just one authored source. Neither replace it nor create a shortcut.
-typedef std::bitset<kNumArtifactTypes> RequiredItems;
-
-static void protect(RequiredItems& required, int id)
-{
-    if (unsigned(id)>=kNumArtifactTypes)
-        return;
-    required.set(id);
-    const int recipe=akArtifactTraits[id].m_comboType;
-    if (unsigned(recipe)<kNumCombinationArtifacts)
-        required|=g_combinationArtifacts[recipe].m_components;
-}
-
-static RequiredItems requiredItems()
-{
-    RequiredItems required;
-    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
-    if (win.Type==eVCAquireArtifact || win.Type==eVCTransportArtifact)
-        protect(required,win.ArtifactNum);
-    const std::vector<type_quest*>& quests=gpGame->worldMap.m_quests;
-    for (int i=0; i<quests.size(); ++i) {
-        if (quests[i]->get_type()!=eQuestBringArtifacts)
-            continue;
-        const type_artifact_quest* quest=static_cast<const type_artifact_quest*>(quests[i]);
-        for (int j=0; j<quest->m_artifacts.size(); ++j)
-            protect(required,quest->m_artifacts[j]);
-    }
-    return required;
-}
-
-static void convertItems()
-{
-    WorldItems start = {0};
-    for (Backward it;it.find(ARTIFACT,-1);) {
-        const int id=gpGame->get_cell(it.point())->objectIndex;
-        if (unsigned(id)<kNumArtifactTypes) ++start.copies[id];
-        ++start.count;
-    }
-    WorldItemsResult first = {{0}};
-    if (!start.count || !emit(start,first))
-        return;
-    const RequiredItems required=requiredItems();
-    WorldItem e = {0};
-    e.commanders = commandersEnabled() || handles(onGearRoll);
-    for (int id=141; id<kNumArtifactTypes; ++id) {
-        const TArtifactTraits& t=akArtifactTraits[id];
-        e.available[id]=!required[id] && t.m_name && *t.m_name && !t.m_disabled &&
-            !visitArtifactBan(id) && present(ARTIFACT,id);
-    }
-    int counters[8];
-    memcpy(counters,first.counters,sizeof(counters));
-    for (Backward at; at.find(ARTIFACT,-1);) {
-        NewmapCell* c=gpGame->get_cell(at.point());
-        e.id=c->objectIndex;
-        if (unsigned(e.id)>=kNumArtifactTypes || required[e.id] || c->GetArtifactPrice()!=const_free_artifact)
-            continue;
-        e.quality=akArtifactTraits[e.id].m_class;
-        e.custom=c->IsCustomized();
-        e.banned=visitArtifactBan(e.id);
-        WorldItemResult r={-1};
-        memcpy(r.counters,counters,sizeof(counters));
-        if (!emit(e,r))
-            continue;
-        if (r.id>=0) {
-            if (r.id>=kNumArtifactTypes || !e.available[r.id] || !replacePickup(c,at.point(),ARTIFACT,r.id))
-                continue;
-            if (r.minor)
-                makeMinor(r.id);
-        }
-        memcpy(counters,r.counters,sizeof(counters));
-    }
-}
-
 static bool requiredStack(const type_point& point)
 {
     const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
@@ -421,8 +347,6 @@ void convertWorld()
     WorldPlanResult plan = {0};
     if (!emit(e, plan))
         return;
-    if (plan.artifacts)
-        convertItems();
     if (plan.monsters)
         convertStacks(true);
     if (plan.patches)
