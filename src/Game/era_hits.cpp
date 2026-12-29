@@ -46,7 +46,7 @@
 namespace Era {
 
 enum { kSlots=combatManager::MAX_COMBAT_ARMIES+1 };
-enum { partWeigh, partStrike, partFinish };
+enum { partWeigh, partStrike, partFinish, partIndirect };
 enum { orderNone, orderMove, orderDefend, orderAttack, orderShoot, orderCast, orderOther, orderHero };
 
 // What the scripts keep for one side during a battle.
@@ -56,10 +56,10 @@ struct HitForce {
 };
 static HitForce s_side[2];
 // What a battle leaves for payHits.
-struct HitPay { hero* who; int gold, experience; };
+struct HitPay { hero* who; int gold, experience; bool survived; };
 static HitPay s_pay[2];
 // A charge follows this stack only, even when its slot is reused.
-static int s_shielded[2][kSlots], s_enraged[2][kSlots];
+static int s_charges[2][kSlots][kNumSpellsAndCreatureEffects];
 
 // The order of a stack and the blow it is part of.
 struct Blow {
@@ -74,25 +74,20 @@ struct Blow {
     // The last victim of a Soul Eater, whoever acts.
     const army* prey;
     const army* eater;
-    int herd, passive;
-    const army* rival;
+    int herd, passive, preyGeneration, eaterGeneration;
     // The hero has paid for the spell of the commander.
     bool paid;
     // The stack under attack and whether it could answer.
     army* goal;
+    int goalGeneration, goalUnit;
     bool answers;
 };
 static Blow s_blow;
 // What the scripts do when the next stack is chosen already.
 struct Aftermath {
-    // The attack of the action, for the poison.
-    army* actor;
-    army* goal;
-    int order;
-    bool answers;
-    // The army of this stack has killed a commander.
-    const army* victor;
-    char victory[200];
+    BattleStack actor, goal;
+    int order, goalUnit;
+    bool answers, rally;
 };
 static Aftermath s_after;
 
@@ -102,19 +97,6 @@ static int healthOf(const army* a)
         return 0;
     __int64 life=__int64(a->numTroops)*a->sMonInfo.hitPoints-a->residualDamage;
     return life>INT_MAX ? INT_MAX : max(0,int(life));
-}
-
-static bool commander(int type)
-{
-    return type>=eCreatureCommanderAttacker && type<eCreatureCommanderAttacker+2*kNumTownTypes;
-}
-
-// The commander of the Necropolis or an Arcanist with that ability.
-static bool soulEater(const army* a)
-{
-    Officer o;
-    return commander(a->armyType) && ((a->armyType-eCreatureCommanderAttacker)%kNumTownTypes==4 ||
-        (officerState(a->group,o) && (o.second&1<<4)!=0));
 }
 
 static int orderOf(int action)
@@ -140,13 +122,11 @@ void beginHits()
 {
     memset(s_side,0,sizeof(s_side));
     memset(s_pay,0,sizeof(s_pay));
-    memset(s_shielded,0,sizeof(s_shielded));
-    memset(s_enraged,0,sizeof(s_enraged));
+    memset(s_charges,0,sizeof(s_charges));
     memset(&s_blow,0,sizeof(s_blow));
     memset(&s_after,0,sizeof(s_after));
     for (int side=0; side<2; ++side) {
         s_side[side].hardened=true;
-        s_side[side].chance=100;
     }
 }
 
@@ -232,23 +212,8 @@ static void picture(int effect,army* a)
         gpCombatManager->SpellEffect(effect,a,100,false);
 }
 
-// Only few artifacts and the Ballista count for the estimate of a blow.
-static bool matters(const army* a,const army* d,bool ranged)
-{
-    const hero* owner=gpCombatManager->Heroes[a->group];
-    if (owner && ranged && a->armyType==eCreatureBallista)
-        return true;
-    const hero* holder=gpCombatManager->Heroes[a->get_controlling_side()];
-    if (holder && (holder->IsWieldingArtifact(TArtifact(148)) || holder->IsWieldingArtifact(TArtifact(153))))
-        return true;
-    const hero* other=gpCombatManager->Heroes[d->group];
-    return other && !d->sMonInfo.level && other->IsWieldingArtifact(TArtifact(147));
-}
-
 void aimAt(const army* target)
 {
-    if (!advancedClasses())
-        return;
     s_blow.aim=target;
     s_blow.drained=0;
     s_blow.count=0;
@@ -315,18 +280,18 @@ bool battleWords(int side, BonusTable& e, BonusTableResult& words)
 void officerScore(int side,StackDescription& note)
 {
     note.distance=s_side[side].distance;
-    // 19321 until the first battle the chance is a full one.
-    note.chance=s_side[side].chance ? s_side[side].chance : 100;
+    note.chance=s_side[side].chance;
 }
 
-// The Avenger next to a stack of its side.
-static army* protector(const army* a)
+// Present the defending officer and the distance from the victim. A
+// listener chooses whether damage can be transferred at that distance.
+static army* protector(const army* a,int& distance)
 {
-    Officer o;
+    distance=-1;
     army* guard=officerStack(a->group);
-    if (!guard || guard==a || guard->numTroops<=0 || !officerState(a->group,o) || o.path!=23 ||
-        between(a,guard)>2)
+    if (!guard || guard==a || guard->numTroops<=0 || !stackGeneration(*guard))
         return NULL;
+    distance=between(a,guard);
     return guard;
 }
 
@@ -350,8 +315,21 @@ static void give(int side,int resource,int amount)
     stock=stock>INT_MAX-amount ? INT_MAX : stock+amount;
 }
 
+static void neighbors(const army& target,ImpactNeighbor* out)
+{
+    const int hex=impactHex(&target);
+    for (int i=0; i<COMBAT_DIRECTION_COUNT; ++i) {
+        const int next=combatManager::ValidHex(hex) ? GetAdjacentCellIndexNoArmy(hex,ECombatDirection(i)) : -1;
+        const army* a=combatManager::ValidHex(next) ? gpCombatManager->cell[next].get_army() : NULL;
+        if (snapshotStack(out[i].stack,a!=&target ? a : NULL)) {
+            out[i].living=a->Is(creatureAlive);
+            out[i].undead=a->Is(creatureUndead);
+        }
+    }
+}
+
 // A wide neighbor can cover two hexes, but the cloud hits it only once.
-static void splash(const army* target,int damage)
+static void splash(const army* target,int damage,const ImpactNeighbor* seen,const int* spread)
 {
     combatManager& b=*gpCombatManager;
     const int hex=impactHex(target);
@@ -359,21 +337,30 @@ static void splash(const army* target,int damage)
         return;
     if (visible())
         showLichCloud(b,hex);
-    bool struck[kSlots]={false};
+    bool struck[2][kSlots]={{false}};
     for (int i=0; i<COMBAT_DIRECTION_COUNT; ++i) {
+        if (!spread[i])
+            continue;
         int next=GetAdjacentCellIndexNoArmy(hex,ECombatDirection(i));
         if (!combatManager::ValidHex(next))
             continue;
         army* a=b.cell[next].get_army();
-        if (a && a!=target && a->numTroops>0 && a->group==target->group &&
-            a->Is(creatureAlive) && unsigned(a->index)<kSlots && !struck[a->index]) {
-            struck[a->index]=true;
+        if (a && a!=target && a==resolveStack(seen[i].stack) && a->numTroops>0 &&
+            unsigned(a->group)<2 && unsigned(a->index)<kSlots && !struck[a->group][a->index]) {
+            struck[a->group][a->index]=true;
             applyHit(b,*a,damage);
         }
     }
 }
 
-static void snapshotEffects(SpellState& out, const army& stack)
+static void snapshotCharges(int* out,const army& a)
+{
+    const int generation=stackGeneration(a);
+    for (int i=0; i<kNumSpellsAndCreatureEffects; ++i)
+        out[i]=generation && s_charges[a.group][a.index][i]==generation;
+}
+
+void snapshotEffects(SpellState& out, const army& stack)
 {
     for (int i = 0; i < kNumSpellsAndCreatureEffects; ++i) {
         out.turns[i] = stack.spellInfluence[i];
@@ -390,20 +377,19 @@ void snapshotPhysical(DamageContext& hit, const army& a, const army& d)
     out.aimed = &d == s_blow.aim;
     if (!onField(&a) || !onField(&d))
         return;
-    if (advancedClasses()) {
-        const int shield = s_shielded[d.group][d.index], rage = s_enraged[a.group][a.index];
-        out.shield = shield && shield == stackGeneration(d);
-        out.bloodlust = rage && rage == stackGeneration(a);
-        if (hit.step == PhysicalContact) {
-            bool show = false, good = false;
-            out.luck = luckOf(&a, &d, show, good);
-            out.fortunate = show;
-        }
+    snapshotCharges(out.sourceCharges,a);
+    snapshotCharges(out.targetCharges,d);
+    if (hit.step == PhysicalContact) {
+        bool show = false, good = false;
+        out.luck = luckOf(&a, &d, show, good);
+        out.fortunate = show;
     }
     snapshotReaction(hit, a, d);
     const bool terminal = hit.step == PhysicalImpact;
     out.block = terminal && commanderBlocks(&d);
-    snapshotActor(out.guard, terminal ? protector(&d) : NULL);
+    snapshotActor(out.guard, terminal ? protector(&d,out.guardDistance) : NULL);
+    if (terminal)
+        neighbors(d,out.neighbors);
 }
 
 static bool changeStat(int before, int delta)
@@ -422,10 +408,11 @@ bool validatePhysical(const DamageContext& hit, const PhysicalEffects& r, bool a
     if (unsigned(a.stack.side) >= 2 || unsigned(d.stack.side) >= 2 ||
         (r.blind && (!allowBlind || hit.step != PhysicalReaction)) ||
         (r.showLuck && (!p.fortunate || hit.step != PhysicalContact)) ||
-        (r.track && !adjustment) ||
+        (r.track && !adjustment) || (r.trackPower && !r.track) ||
         ((r.redirect || r.cloud || r.emptyShots) && !impact) ||
         (!r.redirect && (r.transfer || r.absorbed[0])) || (!r.cloud && r.splash) ||
-        (r.spendShield && !p.shield) || (r.spendRage && !p.bloodlust) ||
+        (r.targetCharge && !p.targetCharges[r.targetCharge]) ||
+        (r.sourceCharge && !p.sourceCharges[r.sourceCharge]) ||
         (r.emptyShots && !hit.impact.ranged) ||
         !changeStat(d.stack.attack, r.attack) || !changeStat(d.stack.defense, r.defense) ||
         !changeStat(d.stack.speed, r.speed))
@@ -507,17 +494,19 @@ void applyPhysical(const DamageContext& hit, const PhysicalEffects& r, army& a, 
     if (r.burn)
         burnStack(d, r.burn);
     s_blow.drained = r.drain > INT_MAX - s_blow.drained ? INT_MAX : s_blow.drained + r.drain;
-    if (r.spendShield)
-        s_shielded[d.group][d.index] = 0;
-    if (r.spendRage)
-        s_enraged[a.group][a.index] = 0;
+    if (r.targetCharge)
+        s_charges[d.group][d.index][r.targetCharge] = 0;
+    if (r.sourceCharge)
+        s_charges[a.group][a.index][r.sourceCharge] = 0;
     if (r.emptyShots)
         a.sMonInfo.numShots = 0;
     if (r.track) {
         s_blow.eater = &a;
         s_blow.prey = &d;
+        s_blow.eaterGeneration=stackGeneration(a);
+        s_blow.preyGeneration=stackGeneration(d);
         s_blow.herd = d.numTroops;
-        s_blow.passive = hit.teams[a.group].officer.traits[6];
+        s_blow.passive = r.trackPower;
         s_blow.shooting = hit.impact.ranged != 0;
     }
     if (r.redirect) {
@@ -526,14 +515,14 @@ void applyPhysical(const DamageContext& hit, const PhysicalEffects& r, army& a, 
             applyHit(battle, *guard, r.transfer, r.absorbed);
     }
     if (r.cloud && resolveStack(hit.impact.target.stack) == &d)
-        splash(&d, r.splash);
+        splash(&d,r.splash,hit.physical.neighbors,r.spread);
     if (hit.step == PhysicalReaction)
         applyReaction(hit, r, a, d);
 }
 
 static int hit(int part,const army* a,const army* d,int damage,int constant,bool ranged,bool simulated,bool indirect,bool& blocked)
 {
-    if (!advancedClasses() || !handles(onHit) || !onField(a) || !onField(d))
+    if (!handles(onHit) || !onField(a) || !onField(d))
         return damage;
     const bool last=part==partFinish;
     combatManager& b=*gpCombatManager;
@@ -542,6 +531,8 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     Hit e={0};
     HitResult r={damage};
     r.transfer=-1;
+    r.blocked=blocked;
+    r.chance=s_side[a->group].chance;
     e.part=part;
     e.kind=hitKind(a,ranged,indirect);
     // The volley before the first round is no order of a stack.
@@ -552,14 +543,14 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     e.aimed=d==s_blow.aim;
     e.answer=!ranged && answering();
     e.shooting=ranged;
-    e.first=d->group==COMBAT_ATTACKER && !d->index;
+    e.targetSlot=d->index;
     e.acting=min(1,max(0,int(b.currControl)));
+    e.officer=a==officerStack(a->group);
     e.constant=constant;
     e.damage=damage;
     e.blocked=blocked;
-    const int shield=s_shielded[d->group][d->index], rage=s_enraged[a->group][a->index];
-    e.shield=shield && shield==stackGeneration(*d);
-    e.bloodlust=rage && rage==stackGeneration(*a);
+    snapshotCharges(e.sourceCharges,*a);
+    snapshotCharges(e.targetCharges,*d);
     stackInfo(a,e.attacker);
     stackInfo(d,e.target);
     for (int side=0; side<2; ++side)
@@ -569,15 +560,29 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     army* guard=NULL;
     if (last) {
         e.block=commanderBlocks(d);
-        guard=protector(d);
+        guard=protector(d,e.guardDistance);
         e.guard=healthOf(guard);
         e.saver=!s_side[d->group].rescued;
+        neighbors(*d,e.neighbors);
     } else if (part==partStrike)
         e.luck=luckOf(a,d,lots,good);
     if (!emit(e,r))
         return damage;
     if (simulated)
         return r.damage;
+    if ((r.targetCharge && !e.targetCharges[r.targetCharge]) ||
+        (r.sourceCharge && !e.sourceCharges[r.sourceCharge]) ||
+        (r.transfer>=0 && (!guard || r.transfer>e.guard)) ||
+        (r.track && part!=partWeigh) || (r.trackPower && !r.track) ||
+        (r.cloud && (!last || !ranged || !combatManager::ValidHex(impactHex(d)))) ||
+        (r.spent && (!last || !ranged)) || !changeStat(e.target.attack,r.attack) ||
+        !changeStat(e.target.defense,r.defense) || !changeStat(e.target.speed,r.speed))
+        return damage;
+    for (i=0; i<8; ++i)
+        if (!validSample(r.sounds[i],sizeof(r.sounds[i])))
+            return damage;
+    const int guardGeneration=guard ? stackGeneration(*guard) : 0;
+    const int targetGeneration=stackGeneration(*d);
     if (part==partStrike) {
         remember(d);
         if (lots)
@@ -593,15 +598,16 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
         if (r.casts[i].turns)
             victim->SetSpellInfluence(r.casts[i].spell,r.casts[i].turns,TSkillMastery(r.casts[i].rank),NULL);
     HitForce& f=s_side[a->group];
-    f.gold+=r.gold;
-    f.experience+=r.experience;
-    f.chance=r.chance ? r.chance : f.chance;
+    f.gold=r.gold>INT_MAX-f.gold ? INT_MAX : f.gold+r.gold;
+    f.experience=r.experience>INT_MAX-f.experience ? INT_MAX : f.experience+r.experience;
+    f.chance=r.chance;
     for (i=0; i<7; ++i) {
         give(a->group,i,r.goods[i]);
         const hero* finder=b.Heroes[a->group];
         if (r.goods[i] && finder && unsigned(finder->playerOwner)<kNumPlayers) {
             const int place=finder->playerOwner*7+i;
-            store(ScoutGoods,place,read(ScoutGoods,place)+r.goods[i]);
+            const int amount=read(ScoutGoods,place);
+            store(ScoutGoods,place,amount>INT_MAX-r.goods[i] ? INT_MAX : amount+r.goods[i]);
         }
     }
     hero* caster=b.Heroes[e.acting];
@@ -609,7 +615,7 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     if (caster && r.dealt)
         countCareer(caster->id,WeaponDamage,r.dealt);
     if (caster && r.mana)
-        caster->mana=short(min(SHRT_MAX,int(caster->mana)+r.mana));
+        caster->mana=short(int(caster->mana)+min(SHRT_MAX-int(caster->mana),r.mana));
     TCreatureTypeTraits& t=victim->sMonInfo;
     t.attackSkill+=r.attack;
     t.defenseSkill+=r.defense;
@@ -619,25 +625,27 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     s_blow.drained=r.drain>INT_MAX-s_blow.drained ? INT_MAX : s_blow.drained+r.drain;
     if (r.hardened)
         s_side[d->group].hardened=false;
-    if (r.shield)
-        s_shielded[d->group][d->index]=0;
-    if (r.bloodlust)
-        s_enraged[a->group][a->index]=0;
+    if (r.targetCharge)
+        s_charges[d->group][d->index][r.targetCharge]=0;
+    if (r.sourceCharge)
+        s_charges[a->group][a->index][r.sourceCharge]=0;
     if (last) {
-        if (r.spent && source==officerStack(source->group))
+        if (r.spent)
             source->sMonInfo.numShots=0;
-        if (guard && guard->numTroops>0 && r.transfer>=0) {
+        if (guard && guard->numTroops>0 && r.transfer>=0 && stackGeneration(*guard)==guardGeneration) {
             if (r.saved)
                 s_side[guard->group].rescued=true;
             applyHit(b,*guard,r.transfer,r.absorbed);
         }
-        if (r.cloud)
-            splash(d,r.splash);
-    } else if (part==partWeigh && soulEater(a)) {
+        if (r.cloud && stackGeneration(*d)==targetGeneration)
+            splash(d,r.splash,e.neighbors,r.spread);
+    } else if (r.track) {
         s_blow.eater=a;
         s_blow.prey=d;
+        s_blow.eaterGeneration=stackGeneration(*a);
+        s_blow.preyGeneration=stackGeneration(*d);
         s_blow.herd=d->numTroops;
-        s_blow.passive=e.sides[a->group].officer.traits[6];
+        s_blow.passive=r.trackPower;
         s_blow.shooting=ranged;
     }
     blocked=r.blocked!=0;
@@ -647,8 +655,7 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
 int weighHit(const army* a,const army* d,int damage,int constant,bool ranged,bool simulated)
 {
     bool blocked=false;
-    return simulated && !(advancedClasses() && onField(a) && onField(d) && matters(a,d,ranged)) ? damage :
-        hit(partWeigh,a,d,damage,constant,ranged,simulated,false,blocked);
+    return hit(partWeigh,a,d,damage,constant,ranged,simulated,false,blocked);
 }
 
 int strikeHit(const army* a,const army* d,int damage,bool ranged,bool indirect,bool last,bool& blocked)
@@ -656,23 +663,41 @@ int strikeHit(const army* a,const army* d,int damage,bool ranged,bool indirect,b
     return hit(last ? partFinish : partStrike,a,d,damage,damage,ranged,false,indirect,blocked);
 }
 
-// 12223 has no filter: during a blow or shot of the acting stack its hero's table
-// also counts what a stare, a thunderbolt, acid, a Fire Shield, a moat or a tower
-// takes, whoever suffers it.
+// The damage has already been determined for indirect sources. Only
+// credit to the acting hero can change at this stage.
 void countDamage(const army& target,int damage)
 {
+    if (!handles(onHit) || !onField(&target) || damage<=0)
+        return;
     const combatManager& b=*gpCombatManager;
-    if (!advancedClasses() || !handles(onHit) || (b.giNextAction!=COMBAT_ACTION_ARMY_MELEE_ATTACK &&
-        b.giNextAction!=COMBAT_ACTION_ARMY_SHOOT_ATTACK) || unsigned(b.currControl)>1)
+    if (unsigned(b.currControl)>1)
         return;
     const hero* h=b.Heroes[b.currControl];
-    if (h && damage>0)
-        countCareer(h->id,WeaponDamage,min(damage,healthOf(&target)));
+    if (!h || unsigned(h->id)>=kNumHeroes)
+        return;
+    Hit e={0};
+    HitResult r={damage};
+    e.part=partIndirect;
+    e.acting=b.currControl;
+    e.action=b.giNextAction==COMBAT_ACTION_ARMY_MELEE_ATTACK ? 1 :
+        b.giNextAction==COMBAT_ACTION_ARMY_SHOOT_ATTACK ? 2 : 0;
+    e.shooting=e.action==2;
+    e.quick=b.IsQuickCombat();
+    e.visible=visible();
+    e.damage=e.constant=damage;
+    e.targetSlot=target.index;
+    e.attacker.unit=-1;
+    stackInfo(&target,e.target);
+    for (int side=0; side<2; ++side)
+        sideInfo(side,e.sides[side]);
+    r.transfer=-1;
+    if (emit(e,r) && r.dealt && r.dealt<=min(damage,e.target.life))
+        countCareer(h->id,WeaponDamage,r.dealt);
 }
 
 static bool helpless(const army* a)
 {
-    return a->get_spell_time(eSpellBlind)>0 || a->get_spell_time(eSpellStoneGaze)>0 || a->get_spell_time(eSpellParalyze)>0;
+    return a->IsIncapacitated();
 }
 
 // The correction stage precedes festival damage and evasion. One school
@@ -692,22 +717,17 @@ void snapshotSchool(DamageContext& hit, const army& target, const army* actor)
     out.mines = masterMines();
     out.gold = s_side[side].gold;
     out.tier = actor ? actor->sMonInfo.level : 0;
-    out.wall = target.get_spell_time(eSpellFireWall);
-    out.shocked = target.get_spell_time(eSpellChainLightning) > 0;
+    snapshotEffects(out.effects, target);
     const int hex = hit.battle.hex;
     snapshotStack(out.aim, combatManager::ValidHex(hex) ? battle.cell[hex].get_army() : NULL);
     const hero* h = battle.Heroes[side];
     if (h && unsigned(h->id) < kNumHeroes) {
         spellPower(h, side, out.power);
-        out.upgrade = min(1000, max(0, careerValue(h->id, SpellUpgrade + hit.spell)));
-        out.arrowUpgrade = min(1000, max(0, careerValue(h->id, SpellUpgrade + eSpellMagicBolt)));
+        for (int spell=0; spell<kNumSpells; ++spell)
+            out.upgrades[spell]=min(1000,max(0,careerValue(h->id,SpellUpgrade+spell)));
+        if (unsigned(hit.spell)<kNumSpells)
+            out.upgrade=out.upgrades[hit.spell];
     }
-}
-
-static bool statChange(int current, int delta)
-{
-    const __int64 value = __int64(current) + delta;
-    return !delta || (value >= 0 && value <= INT_MAX);
 }
 
 bool validSchool(const DamageContext& hit, const BattleDamageResult& result, const army& target)
@@ -725,8 +745,8 @@ bool validSchool(const DamageContext& hit, const BattleDamageResult& result, con
         (!h && (r.cost || r.mana || r.gains || r.dealt || r.gold || r.lesson || r.arrow)) ||
         (r.cost && s_blow.paid) || (r.gold && r.gold > 1000000 - s_side[side].gold) ||
         (r.mine && !masterMines()) || (r.arrow && hit.school.aim.life && !aim) ||
-        (r.stride && (!actor || (actor == &target && r.speed) || !statChange(source.speed, r.stride))) ||
-        !statChange(target.sMonInfo.speed, r.speed) || !statChange(target.sMonInfo.defenseSkill, r.defense) ||
+        (r.stride && (!actor || (actor == &target && r.speed) || !changeStat(source.speed, r.stride))) ||
+        !changeStat(target.sMonInfo.speed, r.speed) || !changeStat(target.sMonInfo.defenseSkill, r.defense) ||
         (influence.spell && (influence.spell < eSpellFirstCombatSpell || !influence.turns)))
         return false;
     return true;
@@ -751,7 +771,7 @@ void applySchool(const DamageContext& hit, const BattleDamageResult& result, arm
         if (r.mana)
             h->mana = short(min(SHRT_MAX, h->mana + r.mana));
         if (r.gains)
-            setCareerValue(h->id, ResistanceBonus, careerValue(h->id, ResistanceBonus) + 1);
+            countCareer(h->id, ResistanceBonus, r.gains);
     }
     if (r.stride)
         resolveStack(hit.impact.source.stack)->sMonInfo.speed += r.stride;
@@ -885,33 +905,19 @@ void castArea(army& a, army& d, const StrikeArea& request)
     battle.currArmyIndex = index;
 }
 
-static army* anyStack(int side)
-{
-    combatManager& b=*gpCombatManager;
-    army* found[kSlots];
-    int n=0;
-    for (int i=0; i<b.numArmies[side]; ++i) {
-        army& a=b.Armies[side][i];
-        if (a.numTroops>0 && a.armyType!=eCreatureArrowTower && !helpless(&a))
-            found[n++]=&a;
-    }
-    return n ? found[SRandom(0,n-1)] : NULL;
-}
-
 // A child owns its aim, victims and drain. Keep the order-level effects
 // (including a Soul Eater's last victim) when returning to the parent.
 void followStrike(army& source, army& target, bool shot)
 {
-    army* next = shot ? anyStack(target.group) : &target;
-    if (!next || next == &source || next->numTroops <= 0 || source.numTroops <= 0)
+    if (&target == &source || target.numTroops <= 0 || source.numTroops <= 0)
         return;
     if (!shot)
         s_blow.fresh = false;
     const Blow parent = s_blow;
     if (shot)
-        source.shootAt(next);
+        source.shootAt(&target);
     else
-        source.strikeBack(next);
+        source.strikeBack(&target);
     s_blow.aim = parent.aim;
     s_blow.drained = parent.drained;
     s_blow.count = parent.count;
@@ -933,15 +939,19 @@ void beginAction(combatManager& b,army* a,int action,int targetHex)
 {
     memset(&s_blow,0,sizeof(s_blow));
     s_blow.fresh=true;
-    if (!advancedClasses() || !handles(onHitStart) || !onField(a))
+    if (!onField(a))
         return;
     s_blow.actor=a;
     s_blow.order=action==COMBAT_ACTION_CAST_SPELL ? orderNone : orderOf(action);
     const bool strikes=s_blow.order==orderAttack || s_blow.order==orderShoot;
     army* target=strikes && combatManager::ValidHex(targetHex) ? b.cell[targetHex].get_army() : NULL;
     s_blow.goal=target;
+    s_blow.goalGeneration=target ? stackGeneration(*target) : 0;
+    s_blow.goalUnit=target ? int(target->armyType) : -1;
     s_blow.impact=targetHex;
     s_blow.answers=target && target->retaliationCount>0;
+    if (!handles(onHitStart))
+        return;
     HitStart e={0};
     HitStartResult r={0};
     e.action=s_blow.order;
@@ -953,9 +963,6 @@ void beginAction(combatManager& b,army* a,int action,int targetHex)
         stackInfo(target,e.target);
         strncpy(e.name,a->GetName(1),sizeof(e.name)-1);
         strncpy(e.foe,target->GetName(target->numTroops),sizeof(e.foe)-1);
-        strncpy(e.spell,akSpellTraits[eSpellHypnotize].m_name,sizeof(e.spell)-1);
-        if (commander(target->armyType))
-            s_blow.rival=target;
     }
     army* helped=s_blow.order==orderCast && combatManager::ValidHex(targetHex) ? b.cell[targetHex].get_army() : NULL;
     if (helped) {
@@ -963,27 +970,33 @@ void beginAction(combatManager& b,army* a,int action,int targetHex)
         stackInfo(helped,e.target);
     }
     sideInfo(a->group,e.side);
-    // The Lancer alone checks for placement before measuring the move (38030).
-    if (!b.InPlacementPhase && (s_blow.order==orderMove || s_blow.order==orderAttack) && combatManager::ValidHex(targetHex))
+    const hero* owner=b.Heroes[a->group];
+    if (owner && e.side.present) {
+        const BattleTrainingResult* field=fieldBonuses(owner);
+        e.trainedShots=field ? field->shots : 0;
+        for (int skill=0; skill<kNumSecSkills; ++skill)
+            e.skills[skill]=owner->SSLevel[skill];
+    }
+    if (!b.InPlacementPhase && combatManager::ValidHex(targetHex) && combatManager::ValidHex(a->gridIndex))
         e.distance=stride(a->gridIndex,targetHex);
-    if (!emit(e,r))
+    if (!emit(e,r) || !validCue(r.cue))
+        return;
+    const HitCast& influence=r.influence;
+    if (influence.turns && (!target || target->numTroops<1 || stackGeneration(*target)!=s_blow.goalGeneration ||
+        influence.spell<eSpellFirstCombatSpell || !(akSpellTraits[influence.spell].m_flags & SPELL_FLAG_DURATION)))
         return;
     s_blow.strikes=r.strikes;
-    if (!e.quick && a->armyType==eCreatureBallista && s_blow.order==orderShoot)
-        s_blow.strikes+=extraBallistaShots(b.Heroes[a->group]);
-    if (helped && r.resurrect)
-        helped->numTroops=min(int(helped->origNumTroops),int(helped->numTroops)+r.resurrect);
+    if (helped && r.resurrect && helped->numTroops>=0 && helped->numTroops<helped->origNumTroops)
+        helped->numTroops+=min(int(helped->origNumTroops-helped->numTroops),r.resurrect);
     if (r.teach)
         officerLearns(a->group);
     HitForce& f=s_side[a->group];
-    f.distance=max(0,f.distance+r.distance);
+    f.distance=r.distance>INT_MAX-f.distance ? INT_MAX : max(0,f.distance+r.distance);
     if (r.charmLimit && b.Heroes[a->group])
         setCareerValue(b.Heroes[a->group]->id,CharmLimit,r.charmLimit);
-    if (r.charm && target) {
-        target->SetSpellInfluence(eSpellHypnotize,2,eMasteryExpert,NULL);
-        note(r.note);
-        sound("hypnotiz.wav");
-        picture(eSpellEffectHypnotize,target);
+    if (influence.turns) {
+        target->SetSpellInfluence(influence.spell,influence.turns,TSkillMastery(influence.rank),NULL);
+        showCue(*target,r.cue);
     }
 }
 
@@ -997,76 +1010,117 @@ int moreStrikes(const army* a,const army* target,bool shooting)
     return s_blow.strikes--;
 }
 
-// A permanent skeleton stack must have an original army slot. An illusion
-// or a summoned creature does not go home with the hero.
+// A permanent addition needs an original army slot. An illusion or a
+// summoned creature does not go home with the hero.
 static int roomForBones(const army& a)
 {
-    if (a.numTroops<1 || unsigned(a.origPos)>=7 || a.Is(creatureSummoned|creatureClone) ||
-        (a.armyType!=eCreatureSkeleton && a.armyType!=eCreatureSkeletonWarrior))
+    if (a.numTroops<1 || unsigned(a.origPos)>=7 || a.Is(creatureSummoned|creatureClone))
         return 0;
     return INT_MAX-max(a.numTroops,a.origNumTroops);
 }
 
-// 12670 the poison of a commander, once after its attack or answer.
-static void venom(combatManager& b)
+enum EndPhase { endSettle, endNext };
+
+static void describeEnd(combatManager& b,army& actor,HitOver& e,EndPhase phase)
 {
-    army* a=s_after.actor;
-    army* d=s_after.goal;
-    if (!onField(a) || !onField(d) || (s_after.order!=orderAttack && s_after.order!=orderShoot))
-        return;
-    const bool attack=commanderPoison(a) && SRandom(0,99)<50;
-    const bool answer=s_after.order==orderAttack && commanderPoison(d) && s_after.answers && d->numTroops>0 &&
-        !a->Is(creatureFreeAttack) && SRandom(0,99)<50;
-    if (attack && d->Is(creatureAlive) && d->numTroops>0)
-        castAs(*b.get_current_army(),eSpellPoison,d->gridIndex,eMasteryBasic,3,true);
-    if (answer && a->Is(creatureAlive) && a->numTroops>0)
-        castAs(*b.get_current_army(),eSpellPoison,a->gridIndex,eMasteryBasic,3,true);
+    e.phase=phase;
+    e.action=s_after.order;
+    e.visible=visible();
+    e.answers=s_after.answers;
+    e.original=s_after.goalUnit;
+    e.freeAttack=actor.Is(creatureFreeAttack);
+    e.rally=s_after.rally;
+    const int side=actor.group;
+    army* target=resolveStack(s_after.goal);
+    snapshotActor(e.target,target);
+    stackInfo(&actor,e.acting);
+    sideInfo(side,e.side);
+    e.poison=commanderPoison(&actor);
+    e.retaliationPoison=target && commanderPoison(target);
+    e.ready=s_side[side].repeatRound!=roundNow()+2;
+    for (int i=0; i<kSlots; ++i) {
+        snapshotStack(e.allies[i],i<b.numArmies[side] ? &b.Armies[side][i] : NULL);
+        const army* foe=i<b.numArmies[1-side] ? &b.Armies[1-side][i] : NULL;
+        e.distance[i]=-1;
+        if (snapshotStack(e.foes[i],foe) && foe->numTroops>0 &&
+            b.ValidHex(actor.get_second_grid_index()) && b.ValidHex(foe->get_second_grid_index()))
+            e.distance[i]=between(&actor,foe);
+    }
 }
 
-// A General rallies surviving allies when the next stack takes its turn.
-static void cheer(combatManager& b)
+// At this point the newly selected stack is the caster. Only a duration
+// spell or a creature condition can be delivered to one live recipient.
+static void afterCast(combatManager& b,const BattleStack& to,const AfterCast& spell)
 {
-    if (!s_after.victor || s_after.victor->numTroops<1)
+    if (!spell.power || gpCombatManager!=&b || spell.spell<eSpellFirstCombatSpell)
         return;
-    const int own=s_after.victor->group;
-    for (int i=0; i<b.numArmies[own]; ++i) {
-        army& mate=b.Armies[own][i];
-        if (mate.numTroops<1 || (mate.armyType>=eCreatureCatapult && mate.armyType<=eCreatureArrowTower))
-            continue;
-        mate.sMonInfo.attackSkill+=4;
-        mate.sMonInfo.defenseSkill+=4;
-        ++mate.sMonInfo.speed;
-    }
-    sound("Heroism.wav");
-    note(s_after.victory);
+    if (spell.spell>=kNumSpells ? spell.spell>eSpellAge :
+        !(akSpellTraits[spell.spell].m_flags & SPELL_FLAG_DURATION))
+        return;
+    army* recipient=resolveStack(to);
+    army* caster=b.get_current_army();
+    if (caster && recipient && recipient->numTroops>0 && b.ValidHex(recipient->gridIndex) &&
+        b.cell[recipient->gridIndex].get_army()==recipient)
+        castAs(*caster,spell.spell,recipient->gridIndex,spell.rank,spell.power,true);
 }
 
 void closeAction(combatManager& b)
 {
-    venom(b);
-    cheer(b);
+    const BattleStack actor=s_after.actor;
+    army* a=resolveStack(actor);
+    if (!a || !handles(onHitOver)) {
+        memset(&s_after,0,sizeof(s_after));
+        return;
+    }
+    HitOver e={0};
+    HitOverResult r={0};
+    describeEnd(b,*a,e,endNext);
     memset(&s_after,0,sizeof(s_after));
+    if (!emit(e,r) || !validCue(r.rallyCue))
+        return;
+    afterCast(b,e.target.stack,r.attack);
+    afterCast(b,actor,r.answer);
+    if (gpCombatManager!=&b || resolveStack(actor)!=a || a->numTroops<1)
+        return;
+    for (int i=0; i<kSlots; ++i) {
+        const RallyBonus& bonus=r.bonuses[i];
+        if (!bonus.attack && !bonus.defense && !bonus.speed)
+            continue;
+        army* ally=resolveStack(e.allies[i]);
+        if (!ally || ally->numTroops<1 || ally->group!=a->group)
+            continue;
+        TCreatureTypeTraits& t=ally->sMonInfo;
+        if (!changeStat(t.attackSkill,bonus.attack) || !changeStat(t.defenseSkill,bonus.defense) ||
+            !changeStat(t.speed,bonus.speed))
+            continue;
+        t.attackSkill+=bonus.attack;
+        t.defenseSkill+=bonus.defense;
+        t.speed+=bonus.speed;
+    }
+    showCue(*a,r.rallyCue);
 }
 
 void endAction(combatManager& b,army* a)
 {
     memset(&s_after,0,sizeof(s_after));
-    if (!advancedClasses() || !onField(a) || b.InPlacementPhase || s_blow.actor!=a)
+    if (!handles(onHitOver) || !onField(a) || b.InPlacementPhase || s_blow.actor!=a)
         return;
-    s_after.actor=a;
-    s_after.goal=s_blow.goal;
+    if (!snapshotStack(s_after.actor,a))
+        return;
+    if (s_blow.goal && stackGeneration(*s_blow.goal)==s_blow.goalGeneration)
+        snapshotStack(s_after.goal,s_blow.goal);
     s_after.order=s_blow.order;
+    s_after.goalUnit=s_blow.goalUnit;
     s_after.answers=s_blow.answers;
-    if (!handles(onHitOver))
-        return;
     HitOver e={0};
     HitOverResult r={0};
     int i;
-    e.action=s_blow.order;
-    e.visible=visible();
+    describeEnd(b,*a,e,endSettle);
     int origin=-1;
+    int generation[8]={0};
     if (onField(s_blow.prey) && onField(s_blow.eater) && s_blow.eater->numTroops>0 &&
-        s_blow.eater==officerStack(s_blow.eater->group)) {
+        s_blow.eaterGeneration && stackGeneration(*s_blow.eater)==s_blow.eaterGeneration &&
+        s_blow.preyGeneration && stackGeneration(*s_blow.prey)==s_blow.preyGeneration) {
         origin=s_blow.eater->group;
         e.shooting=s_blow.shooting;
         e.before=s_blow.herd;
@@ -1074,67 +1128,58 @@ void endAction(combatManager& b,army* a)
         e.passive=s_blow.passive;
         for (i=0; i<8 && i<b.numArmies[origin]; ++i) {
             const army& stack=b.Armies[origin][i];
+            generation[i]=stackGeneration(stack);
             e.bones[i].unit=stack.armyType;
             e.bones[i].room=roomForBones(stack);
         }
     }
-    e.trophy=s_blow.rival && s_blow.rival->numTroops<=0;
-    stackInfo(a,e.acting);
-    sideInfo(a->group,e.side);
     HitForce& f=s_side[a->group];
-    e.ready=f.repeatRound!=roundNow()+2;
     memset(&s_blow,0,sizeof(s_blow));
-    if (!emit(e,r))
+    if (!emit(e,r) || !validCue(r.raiseCue) || !validCue(r.fearCue) || resolveStack(s_after.actor)!=a)
         return;
     // CheckWin can dismiss every stack before closeAction. Credit the
     // killing blow here so the living troops return to the hero's army.
     if (r.raised>0 && origin>=0 && unsigned(r.slot)<8 && r.slot<b.numArmies[origin]) {
         army& bones=b.Armies[origin][r.slot];
-        if (r.raised<=roomForBones(bones)) {
+        if (generation[r.slot] && generation[r.slot]==stackGeneration(bones) && r.raised<=roomForBones(bones)) {
             bones.numTroops+=r.raised;
             bones.origNumTroops+=r.raised;
-            sound("ANIMDEAD.wav");
-            picture(eSpellEffectAnimateDead,&bones);
-            note(r.note);
+            showCue(bones,r.raiseCue);
         }
     }
-    if (r.cheer) {
-        s_after.victor=a;
-        strcpy(s_after.victory,r.victory);
+    s_after.rally=r.rally!=0;
+    for (i=0; i<kSlots; ++i) {
+        if (!r.frighten[i])
+            continue;
+        army* foe=resolveStack(e.foes[i]);
+        if (!foe || foe->numTroops<1 || foe->group==a->group)
+            continue;
+        showCue(*foe,r.fearCue);
+        foe->sMonInfo.attributes|=creatureDone|creatureDefending;
+        foe->retaliationCount=0;
     }
-    if (r.fear)
-        for (i=0; i<b.numArmies[1-a->group]; ++i) {
-            army& foe=b.Armies[1-a->group][i];
-            if (foe.numTroops<1 || between(&foe,a)>2)
-                continue;
-            sound("Fear.wav");
-            picture(eSpellEffectFear,&foe);
-            foe.sMonInfo.attributes|=creatureDone|creatureDefending;
-            foe.retaliationCount=0;
-        }
-    if (r.again && a->numTroops>0) {
+    if (r.again && e.ready && a->numTroops>0) {
         f.repeatRound=roundNow()+2;
         a->sMonInfo.attributes&=~creatureDone;
     }
 }
 
-// A new round, with 0 for the time before the first one.
-// What the Brute and the Paladin have earned, if the commander still lives.
+// Save the amounts before the battlefield and its commander disappear.
 void finishHits(hero* who,int side,bool alive)
 {
     HitForce& f=s_side[side];
     HitPay& pay=s_pay[side];
     memset(&pay,0,sizeof(pay));
-    if (advancedClasses() && alive && who) {
+    if (handles(onHitPrize) && who && unsigned(who->id)<kNumHeroes) {
         pay.who=who;
         pay.gold=f.gold;
         pay.experience=f.experience;
+        pay.survived=alive;
     }
     f.gold=f.experience=0;
 }
 
-// Lines 10876 and 11007, the gold of both sides and then the experience. A hero who has
-// fled has no owner any more, and his gold goes to the player whose turn it is.
+// Both sides receive gold before either side gains experience.
 void payHits()
 {
     for (int kind=0; kind<2; ++kind)
@@ -1142,20 +1187,29 @@ void payHits()
             const HitPay& pay=s_pay[side];
             HitPrize e={kind ? 0 : pay.gold,kind ? pay.experience : 0};
             HitPrizeResult r={{0}};
-            if (!pay.who || (!e.gold && !e.experience) || !emit(e,r))
+            if (!pay.who || (!e.gold && !e.experience))
                 continue;
-            const int owner=pay.who->playerOwner;
-            // Lines 10896 and 11026: only for the player whose turn it is.
-            if (owner==giCurPlayer && gpGame->IsLocalHuman(owner))
+            e.survived=pay.survived;
+            e.hero=pay.who->id;
+            e.owner=pay.who->playerOwner;
+            if (!emit(e,r) || r.pay>e.gold || r.award>e.experience || (!r.pay && !r.award) ||
+                (r.currentPlayer && (!r.pay || e.owner>=0 || unsigned(giCurPlayer)>=kNumPlayers)) ||
+                (r.pay && !r.currentPlayer && unsigned(e.owner)>=kNumPlayers))
+                continue;
+            if (e.owner==giCurPlayer && unsigned(e.owner)<kNumPlayers && gpGame->IsLocalHuman(e.owner) &&
+                (kind ? r.experience[0] : r.gold[0]))
                 NormalDialog(kind ? r.experience : r.gold,NORMAL_DIALOG_DEFAULT);
-            if (kind)
-                pay.who->GiveExperience(e.experience,true,false);
+            if (pay.who->id!=e.hero || pay.who->playerOwner!=e.owner)
+                continue;
+            if (r.award)
+                pay.who->GiveExperience(r.award,true,false);
             else {
-                if (owner<0)
-                    gpGame->player[giCurPlayer].resources[GOLD]+=e.gold;
-                else
-                    pay.who->GiveResource(GOLD,e.gold);
-                countCareer(pay.who->id,BruteGold,e.gold);
+                if (r.currentPlayer) {
+                    i32& gold=gpGame->player[giCurPlayer].resources[GOLD];
+                    gold=gold>INT_MAX-r.pay ? INT_MAX : gold+r.pay;
+                } else
+                    pay.who->GiveResource(GOLD,r.pay);
+                countCareer(pay.who->id,BruteGold,r.pay);
             }
         }
     memset(s_pay,0,sizeof(s_pay));
@@ -1176,22 +1230,13 @@ OfficerInfluence::~OfficerInfluence()
 
 void OfficerInfluence::change(const army& stack,int spell,bool applied)
 {
-    if ((spell!=eSpellShield && spell!=eSpellBloodLust) || !advancedClasses())
+    if (!onField(&stack) || unsigned(spell)>=kNumSpellsAndCreatureEffects)
         return;
     const int generation=stackGeneration(stack);
     if (!generation)
         return;
-    int& mark=spell==eSpellShield ? s_shielded[stack.group][stack.index] : s_enraged[stack.group][stack.index];
+    int& mark=s_charges[stack.group][stack.index][spell];
     mark=applied && s_cast && s_cast->m_spell==spell && s_cast->m_target==generation ? generation : 0;
 }
 
-// 19139 the towers and the moat gain from the efficiency of the machines.
-int siegeStrength(const hero* defender,int damage)
-{
-    const BattleTrainingResult* field=advancedClasses() ? fieldBonuses(defender) : NULL;
-    if (!field || !field->efficiency)
-        return damage;
-    int more=int(__int64(damage)*field->efficiency/100);
-    return more>0 ? more : damage;
-}
 }

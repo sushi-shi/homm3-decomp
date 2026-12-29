@@ -704,7 +704,7 @@ static bool recovery(const hero* who, int guild, bool well, ManaRecoveryResult& 
         const SkillRulesResult& rank = rates(e.mysticism);
         e.flat = rank.skill[eSecSkillMysticism];
         e.percent = rank.manaPercent;
-        e.supply = rates(upgradeRank(who, 3)).manaSupplies;
+        e.supply = supplyMana(who);
         e.charm = wornOnce(who, eArtifactCharmOfMana);
         e.talisman = wornOnce(who, eArtifactTalismanOfMana);
         e.orb = wornOnce(who, eArtifactMysticOrbOfMana);

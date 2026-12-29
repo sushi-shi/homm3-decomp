@@ -28,7 +28,7 @@ enum { kUpgrades=24 };
 
 static bool eligible(const hero* h)
 {
-    return advancedClasses() && h && unsigned(h->id)<kNumHeroes &&
+    return h && unsigned(h->id)<kNumHeroes &&
         unsigned(h->hero_class)<kNumHeroClasses && unsigned(h->playerOwner)<kNumPlayers;
 }
 
@@ -49,7 +49,8 @@ void engineering(const hero* h,Engineering& plan)
 
 bool canUpgrade(const Engineering& plan,const EngineeringChange& edit)
 {
-    return edit.expected==plan.levels[edit.index] && edit.rank==edit.expected+1;
+    return unsigned(edit.index)<kUpgrades && edit.expected==plan.levels[edit.index] &&
+        edit.rank==edit.expected+1 && edit.rank<=3;
 }
 
 void describeLessons(hero* who,HeroLevel& level)
@@ -106,15 +107,32 @@ void snapshotGear(const hero* h,GearDetails& gear)
     adventurer(h,gear.leader);
     engineering(h,gear.plan);
     gear.mana=h->mana;
-    gear.maximum=advancedClasses() ? spellLimit(h) : h->GetMaxMana();
+    gear.maximum=spellLimit(h);
     for (int side=0; side<2; ++side)
         if (read(TentHealed,2+side)==h->id+1)
             gear.healed=max(0,read(TentHealed,side));
 }
 
+// An upgrade remains on the hero when a machine is lost. Each benefit
+// selects its own rank and can require a currently equipped machine.
+static const SkillRulesResult* supplies(const hero* h,const SupplySource& source)
+{
+    if (!h || unsigned(h->id)>=kNumHeroes || !handles(onSkillRules) ||
+        (source.machine && !machineAmount(h,source.machine-1)))
+        return NULL;
+    return &rates(upgradeRank(h,source.upgrade));
+}
+
 int supplyDistance(const hero* h)
 {
-    return eligible(h) && machineAmount(h,1) ? rates(upgradeRank(h,3)).movementSupplies : 0;
+    const SkillRulesResult* rank=eligible(h) ? supplies(h,rates(0).movementSource) : NULL;
+    return rank ? rank->movementSupplies : 0;
+}
+
+int supplyMana(const hero* h)
+{
+    const SkillRulesResult* rank=supplies(h,rates(0).manaSource);
+    return rank ? rank->manaSupplies : 0;
 }
 
 // 13609 nobody has healed anybody yet.

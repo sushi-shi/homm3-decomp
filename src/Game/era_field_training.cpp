@@ -26,11 +26,13 @@
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
+#include "spelleffect_type.h"
 #include "spelldefs.h"
 #include "spells.h"
 #include "soundmgr.h"
 #include "era_career.h"
 #include "era_field_training.h"
+#include "era_hits.h"
 #include "era_deploy.h"
 #include "era_achievements.h"
 #include "era_mastery.h"
@@ -51,12 +53,12 @@ struct Military {
     int capacity;
 };
 static Military s_army[2];
-// The rays of Eagle Eye are over in this battle (Magic_Artillery_Shoot_Flag).
+// The first stack can be chosen during tactics, before the first round.
 static bool s_rays;
 
 static Military* find(const hero* who)
 {
-    if (!who || !advancedClasses())
+    if (!who)
         return NULL;
     for (int i=0; i<2; ++i)
         if (who==s_army[i].owner)
@@ -67,16 +69,16 @@ static Military* find(const hero* who)
 const BattleTrainingResult* fieldBonuses(const hero* who)
 {
     Military* m=find(who);
-    return m ? &m->bonuses : NULL;
+    return m && handles(onBattleTraining) ? &m->bonuses : NULL;
 }
 
 static void fieldEstimate(BattleEstimate& e,const combatManager& b,DamageStep step,
-                          int side,const army* source,const army* target)
+                          int side,const army* source,const army* target,bool ranged=false)
 {
     e.hit.step=step;
     e.hit.spell=e.hit.selection=-1;
     snapshotBattle(e.hit.battle,b);
-    snapshotImpact(e.hit.impact,source,target);
+    snapshotImpact(e.hit.impact,source,target,-1,ranged);
     snapshotDamageTeam(e.hit.teams[0],0,&b);
     snapshotDamageTeam(e.hit.teams[1],1,&b);
     e.hit.caster=e.hit.teams[side].leader;
@@ -86,6 +88,7 @@ static void fieldEstimate(BattleEstimate& e,const combatManager& b,DamageStep st
 // A stack keeps its own luck through a multi-target attack or retaliation.
 struct StrikeLuck {
     int generation;
+    int chance;
     int damage; // Good luck percentage, -1 for bad luck, 0 for an ordinary strike.
     char message[401];
 };
@@ -116,22 +119,39 @@ void showLots(army* a,bool good)
         logNotice(s_lots.answer.message);
 }
 
-static void rollLuck(combatManager& b,army* a,int roll,StrikeLuck& result)
+// A query can leave the stack's ordinary luck entirely to the game. In
+// particular, unrelated damage listeners must not consume luck or draws.
+enum Fortune { fortuneStock, fortuneGood, fortuneBad };
+
+static void proposeLuck(combatManager& b,army* a,army* other,bool shot,bool answer,StrikeLuck& result)
 {
-    result.generation=stackGeneration(*a);
-    const int luck=a->takeLuck();
-    if (!result.generation || !luck || unsigned(a->group)>=2)
+    if (!a->hasLuck() || unsigned(a->group)>=2 || unsigned(a->armyType)>=kNumCreatureAndSiegeWeaponTypes)
         return;
     BattleEstimate e={{{0}}};
     BattleEstimateResult r={0};
-    fieldEstimate(e,b,StrikeFortune,a->group,a,NULL);
-    e.luck=luck;
+    fieldEstimate(e,b,StrikeFortune,a->group,a,other,shot);
+    e.luck=a->GetLuck(false);
+    e.answer=answer;
     BattleActor& source=e.hit.impact.source;
     strncpy(source.name,akCreatureTypeTraits[a->armyType].m_plural_name,sizeof(source.name)-1);
-    if (estimateBattle(e,r) && roll<r.chance && stackGeneration(*a)==result.generation) {
-        result.damage=luck>0 ? r.damage : -1;
-        strncpy(result.message,r.help,sizeof(result.message)-1);
+    if (!estimateBattle(e,r) || r.fortune==fortuneStock || resolveStack(source.stack)!=a)
+        return;
+    result.generation=source.stack.generation;
+    result.chance=r.chance;
+    result.damage=r.fortune==fortuneGood ? r.damage : -1;
+    strncpy(result.message,r.help,sizeof(result.message)-1);
+}
+
+static void rollLuck(army* a,StrikeLuck& result)
+{
+    const int roll=SRandom(0,99);
+    if (!result.generation || stackGeneration(*a)!=result.generation) {
+        result.generation=result.damage=0;
+        return;
     }
+    a->takeLuck();
+    if (roll>=result.chance)
+        result.damage=0;
 }
 
 // Before a stack walks up or shoots, both sides draw. The game's own roll
@@ -139,17 +159,17 @@ static void rollLuck(combatManager& b,army* a,int roll,StrikeLuck& result)
 void castLots(combatManager& b,army* source,int targetHex,bool shot)
 {
     memset(&s_lots,0,sizeof(s_lots));
-    if (!advancedClasses() || !source || !handles(onBattleEstimate) || !b.ValidHex(targetHex) || source->numTroops<1)
-        return;
-    int type=source->armyType;
-    if (type==eCreatureCatapult || type==eCreatureFirstAidTent || type==eCreatureAmmoCart || type==eCreatureArrowTower)
+    if (!source || !handles(onBattleEstimate) || !b.ValidHex(targetHex) || source->numTroops<1)
         return;
     army* target=b.cell[targetHex].get_army();
     if (!target || (!source->hasLuck() && !target->hasLuck()))
         return;
-    const int roll=SRandom(0,99), answer=SRandom(0,99);
-    rollLuck(b,source,roll,s_lots.attack);
-    rollLuck(b,target,answer,s_lots.answer);
+    proposeLuck(b,source,target,shot,false,s_lots.attack);
+    proposeLuck(b,target,source,shot,true,s_lots.answer);
+    if (!s_lots.attack.generation && !s_lots.answer.generation)
+        return;
+    rollLuck(source,s_lots.attack);
+    rollLuck(target,s_lots.answer);
     s_lots.shot=shot;
     if (shot && s_lots.attack.damage)
         showLots(source,s_lots.attack.damage>0);
@@ -175,7 +195,7 @@ int luckOf(const army* striker,const army* victim,bool& show,bool& good)
 
 int omen(const army* a)
 {
-    return advancedClasses() && unsigned(a->group)<2 ? s_army[1-a->group].bonuses.omen : 0;
+    return a && unsigned(a->group)<2 ? s_army[1-a->group].bonuses.omen : 0;
 }
 
 // Remember the resurrection ceiling from before each opening volley.
@@ -187,8 +207,8 @@ static int s_shot;
 
 static const int kStageStacks=21;
 // The names and the order of the choices in schema.py.
-enum Moment { momentField, momentVisible, momentDeployed, momentOpening, momentFirst, momentLast, momentSecond };
-enum Scope { scopeNone, scopeMachines, scopeArmy, scopeTroops };
+enum Moment { momentField, momentVisible, momentDeployed, momentOpening, momentFirst, momentLast, momentSecond, momentReady };
+enum TrainingPhase { trainingPrepare, trainingVolley, trainingRay, trainingShot };
 
 // Where the machines of a side stand: the hex that must hold the machine and
 // the hex whose six neighbours its aura reaches.
@@ -205,27 +225,17 @@ static const MachinePost s_posts[2][3]={
 
 static int standing(const combatManager& b,int cell)
 {
-    if (cell<0 || cell>186 || !b.cell[cell].HasArmy() || b.cell[cell].armyIndex>=kStageStacks)
+    if (cell<0 || cell>186 || !b.cell[cell].HasArmy() || unsigned(b.cell[cell].armyGroup)>=2 ||
+        unsigned(b.cell[cell].armyIndex)>=kStageStacks)
         return -1;
     return b.cell[cell].armyGroup*kStageStacks+b.cell[cell].armyIndex;
 }
 
-static bool reaches(const StageSpell& c,int type)
-{
-    const bool machine=type>=eCreatureCatapult && type<=eCreatureAmmoCart;
-    switch (c.scope) {
-    case scopeMachines: return machine;
-    case scopeArmy: return !machine;
-    case scopeTroops: return type<eCreatureCatapult || type>eCreatureArrowTower;
-    default: return false;
-    }
-}
-
-static void enchant(combatManager& b,const StageSpell& c)
+static void enchant(combatManager& b,const StageSpell& c,const int* generations)
 {
     for (int i=0; i<b.numArmies[c.side] && i<kStageStacks; ++i) {
         army& a=b.Armies[c.side][i];
-        if (a.numTroops<1 || !reaches(c,a.armyType))
+        if (!c.targets[i] || a.numTroops<1 || stackGeneration(a)!=generations[c.side*kStageStacks+i])
             continue;
         const bool fresh=!a.spellInfluence[c.spell];
         a.SetSpellInfluence(c.spell,c.turns,TSkillMastery(c.rank),NULL);
@@ -250,11 +260,12 @@ static void trait(TCreatureTypeTraits& t,int flag,bool on)
 
 static void stage(combatManager& b,int moment)
 {
-    if (!advancedClasses() || !handles(onBattleStage))
+    if (!handles(onBattleStage))
         return;
     // Two adventurers and 42 stacks are too large for the game's stack.
     static BattleStage e;
     static BattleStageResult r;
+    int generations[2*kStageStacks]={0};
     memset(&e,0,sizeof(e));
     memset(&r,0,sizeof(r));
     e.stage=moment;
@@ -286,6 +297,7 @@ static void stage(combatManager& b,int moment)
             if (i>=b.numArmies[side])
                 continue;
             const army& a=b.Armies[side][i];
+            generations[side*kStageStacks+i]=stackGeneration(a);
             const TCreatureTypeTraits& t=a.sMonInfo;
             FighterStats& n=r.stacks[side*kStageStacks+i];
             f.unit=a.armyType;
@@ -308,7 +320,7 @@ static void stage(combatManager& b,int moment)
             n.undead=f.undead;
             f.circling=n.circling=a.Is(creatureMultiHeaded);
             f.steady=n.steady=a.Is(creatureNoMorale);
-            if (h && unsigned(a.armyType)<kNumCreatureAndSiegeWeaponTypes)
+            if (h && unsigned(h->id)<kNumHeroes && unsigned(a.armyType)<kNumCreatureAndSiegeWeaponTypes)
                 for (j=0; j<5; ++j)
                     f.treated[j]=min(1000,max(0,read(TreatedUnit,(h->id*kNumCreatureAndSiegeWeaponTypes+a.armyType)*5+j)));
         }
@@ -346,16 +358,18 @@ static void stage(combatManager& b,int moment)
         t.damageLowBound=n.low;
         t.damageHighBound=n.high;
         t.speed=n.speed;
-        t.m_numSpells=max(0,n.casts);
-        t.numShots=max(0,n.shots);
+        if (n.casts!=f.casts)
+            t.m_numSpells=max(0,n.casts);
+        if (n.shots!=f.shots)
+            t.numShots=max(0,n.shots);
         trait(t,creatureShootingArmy,n.shooter!=0);
         trait(t,creatureUndead,n.undead!=0);
         trait(t,creatureMultiHeaded,n.circling!=0);
         trait(t,creatureNoMorale,n.steady!=0);
     }
     for (i=0; i<16; ++i)
-        if (r.casts[i].scope!=scopeNone)
-            enchant(b,r.casts[i]);
+        if (r.casts[i].enabled)
+            enchant(b,r.casts[i],generations);
     // 32533-32538. The aura visits each neighbouring hex in order. Even
     // the same stack can receive its bonus and animation more than once.
     for (i=0; i<36; ++i) {
@@ -364,9 +378,13 @@ static void stage(combatManager& b,int moment)
         if (slot<0 || (!aura.bonus && !aura.glow))
             continue;
         army& a=b.Armies[slot/kStageStacks][slot%kStageStacks];
-        a.sMonInfo.attackSkill+=aura.bonus;
-        a.sMonInfo.defenseSkill+=aura.bonus;
-        if (aura.glow && !b.IsQuickCombat() && a.numTroops>0)
+        if (stackGeneration(a)!=generations[slot])
+            continue;
+        if (a.sMonInfo.attackSkill<=INT_MAX-aura.bonus && a.sMonInfo.defenseSkill<=INT_MAX-aura.bonus) {
+            a.sMonInfo.attackSkill+=aura.bonus;
+            a.sMonInfo.defenseSkill+=aura.bonus;
+        }
+        if (aura.glow && aura.glow<kNumSpellEffects && !b.IsQuickCombat() && a.numTroops>0)
             b.SpellEffect(aura.glow,&a,100,false);
     }
     for (i=0; i<8; ++i)
@@ -377,12 +395,12 @@ static void stage(combatManager& b,int moment)
             s_army[side].report=r.dialogs[side];
         if (moment==momentFirst) {
             s_army[side].capacity=r.budget[side];
-            // 6912. The table of bonuses keeps the points of an attacker with a tent.
-            if (!side && b.Heroes[0] && r.budget[0]>0)
-                setCareerValue(b.Heroes[0]->id,TentCapacity,r.budget[0]);
+            if (r.saveBudget[side] && e.present[side] && b.Heroes[side] &&
+                b.Heroes[side]->id==e.leaders[side].hero)
+                setCareerValue(e.leaders[side].hero,TentCapacity,r.budget[side]);
         }
     }
-    if (r.sound[0] && !b.IsQuickCombat())
+    if (r.sound[0] && validSample(r.sound,sizeof(r.sound)) && !b.IsQuickCombat())
         launch_sample(r.sound);
     if (moment==momentVisible && !b.IsQuickCombat()) {
         for (i=0; i<2; ++i)
@@ -406,16 +424,6 @@ void fieldVisible(combatManager& b)
     drawMerits(b);
 }
 
-// 17464 Slava's Ring of Power.
-static void casterRing(combatManager& b)
-{
-    for (int side=0; side<2; ++side)
-        if (b.Heroes[side] && b.Heroes[side]->IsWieldingArtifact(TArtifact(155)))
-            for (int i=0; i<b.numArmies[side] && i<21; ++i)
-                if (b.Armies[side][i].sMonInfo.m_numSpells>0)
-                    ++b.Armies[side][i].sMonInfo.m_numSpells;
-}
-
 void clearTraining()
 {
     clearCasts();
@@ -425,11 +433,46 @@ void clearTraining()
     s_rays=false;
 }
 
+// The two opening windows see the bonuses accepted before deployment.
+// Refresh the actual armies for each decision, including each shot.
+static bool training(combatManager& b,int side,TrainingPhase phase,BattleTraining& e,
+                     BattleTrainingResult& r,int shot=0)
+{
+    hero* h=b.Heroes[side];
+    if (!h || h!=s_army[side].owner || !handles(onBattleTraining))
+        return false;
+    memset(&e,0,sizeof(e));
+    e.phase=phase;
+    e.shot=shot;
+    e.attack=!side;
+    e.week=read(CurrentMagicWeek,0);
+    adventurer(h,e.leader);
+    e.specialtyKind=akHeroSpecificAbilities[h->id].m_type;
+    e.specialtySubject=akHeroSpecificAbilities[h->id].m_subject;
+    engineering(h,e.plan);
+    const hero* enemy=b.Heroes[1-side];
+    if (enemy && unsigned(enemy->id)<kNumHeroes && unsigned(enemy->hero_class)<kNumHeroClasses) {
+        e.enemy=true;
+        adventurer(enemy,e.other);
+    }
+    for (int spell=0; spell<kNumSpells; ++spell)
+        e.known[spell]=h->is_in_spellbook(SpellID(spell))!=0;
+    for (int i=0; i<kStageStacks; ++i) {
+        snapshotStack(e.army[i],i<b.numArmies[side] ? &b.Armies[side][i] : NULL);
+        snapshotStack(e.foes[i],i<b.numArmies[1-side] ? &b.Armies[1-side][i] : NULL);
+    }
+    if (phase!=trainingShot) {
+        memset(&r.order,0,sizeof(r.order));
+        r.order.shooter=r.order.target=-1;
+    }
+    return emit(e,r) && b.Heroes[side]==h && h->id==e.leader.hero;
+}
+
 void fieldTraining(combatManager& b)
 {
     clearTraining();
     castField(b);
-    if (!advancedClasses() || !handles(onBattleTraining)) {
+    if (!handles(onBattleTraining) && !handles(onBattleStage)) {
         fieldDeployment(b);
         return;
     }
@@ -438,88 +481,86 @@ void fieldTraining(combatManager& b)
         hero* h=b.Heroes[side];
         if (!h || unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses)
             continue;
-        BattleTraining e={{0}};
-        adventurer(h,e.leader);
-        e.specialtyKind=akHeroSpecificAbilities[h->id].m_type;
-        e.specialtySubject=akHeroSpecificAbilities[h->id].m_subject;
-        engineering(h,e.plan);
-        e.enemy=b.Heroes[1-side]!=NULL;
-        e.week=read(CurrentMagicWeek,0);
-        e.attack=!side;
-        for (int spell=15; spell<=23; ++spell)
-            e.knownDamage[spell-15]=h->is_in_spellbook(SpellID(spell))!=0;
         Military& field=s_army[side];
-        BattleTrainingResult& r=field.bonuses;
-        if (!emit(e,r))
-            continue;
         field.owner=h;
+        field.capacity=-1;
+        field.bonuses.efficiency=100;
+        BattleTraining e;
+        BattleTrainingResult r=field.bonuses;
+        if (training(b,side,trainingPrepare,e,r))
+            field.bonuses=r;
     }
     stage(b,momentField);
     fieldDeployment(b);
-    casterRing(b);
+    stage(b,momentReady);
 }
 
-// ACM_Generate_Random_Stack skips the machines, the towers and the unused
-// elemental slot 124. Give every remaining stack one possible draw.
-static army* openingTarget(combatManager& b,int side)
+// A slot may be recycled by a reaction. A later shot still addresses the
+// two original occupants. Losing creatures does not change their identity.
+static army* openingStack(combatManager& b,int side,int slot,const BattleStack* stacks)
 {
-    int targets[21], n=0, other=1-side;
-    for (int i=0; i<b.numArmies[other] && i<21; ++i) {
-        army& a=b.Armies[other][i];
-        if (a.armyType!=124 && a.numTroops>0 && (a.armyType<eCreatureCatapult || a.armyType>eCreatureArrowTower))
-            targets[n++]=i;
-    }
-    return n ? &b.Armies[other][targets[SRandom(0,n-1)]] : NULL;
+    if (gpCombatManager!=&b || unsigned(slot)>=kStageStacks || slot>=b.numArmies[side])
+        return NULL;
+    const BattleStack& saved=stacks[slot];
+    army* a=resolveStack(saved);
+    if (a!=&b.Armies[side][slot] || a->numTroops<=0 || a->gridIndex!=saved.hex ||
+        !b.ValidHex(a->gridIndex) || b.cell[a->gridIndex].get_army()!=a)
+        return NULL;
+    return a;
 }
 
-// ACM_KillWithArtillery: a real shot of the Ballista with the damage of the
-// Artillery skill. The dead cannot rise again in this battle.
-static void openingArtillery(combatManager& b,int side,const BattleTrainingResult& bonus)
+static void openingArtillery(combatManager& b,int side)
 {
-    if (bonus.volleyMax<1)
+    BattleTraining e;
+    BattleTrainingResult r=s_army[side].bonuses;
+    if (!training(b,side,trainingVolley,e,r) || !r.order.enabled || r.order.blocked || !r.order.shots)
         return;
-    for (int i=0; i<b.numArmies[side] && i<21; ++i) {
-        army& machine=b.Armies[side][i];
-        if (machine.armyType!=eCreatureBallista || machine.numTroops<1)
-            continue;
-        army* target=openingTarget(b,side);
-        if (!target)
-            continue;
-        const ECombatSide turn=b.currControl,group=b.currArmyGroup;
-        const int index=b.currArmyIndex, hex=b.giNextActionGridIndex;
-        army* selector=b.m_selectorArmy;
-        const int before=target->numTroops;
-        b.giNextActionGridIndex=target->gridIndex;
-        b.currControl=b.currArmyGroup=ECombatSide(side);
-        b.currArmyIndex=machine.index;
-        b.m_selectorArmy=&machine;
-        machine.groupToAttack=target->group;
-        machine.indexToAttack=target->index;
-        machine.targetCellIndex=target->gridIndex;
+    const OpeningOrder& order=r.order;
+    army* shooter=openingStack(b,side,order.shooter,e.army);
+    army* target=openingStack(b,1-side,order.target,e.foes);
+    if (!shooter || !target || !shooter->Is(creatureShootingArmy))
+        return;
+    const BattleStack source=e.army[order.shooter], victim=e.foes[order.target];
+    const ECombatSide turn=b.currControl,group=b.currArmyGroup;
+    const int index=b.currArmyIndex, hex=b.giNextActionGridIndex;
+    army* selector=b.m_selectorArmy;
+    b.giNextActionGridIndex=target->gridIndex;
+    b.currControl=b.currArmyGroup=ECombatSide(side);
+    b.currArmyIndex=shooter->index;
+    b.m_selectorArmy=shooter;
+    shooter->groupToAttack=target->group;
+    shooter->indexToAttack=target->index;
+    shooter->targetCellIndex=target->gridIndex;
+    bool fired=false;
+    for (int shot=1; shot<=order.shots; ++shot) {
+        if (resolveStack(source)!=shooter || resolveStack(victim)!=target ||
+            shooter->numTroops<1 || target->numTroops<1 || target->gridIndex!=victim.hex)
+            break;
+        BattleTrainingResult one=r;
+        if (!training(b,side,trainingShot,e,one,shot))
+            break;
+        s_shot=one.order.roll;
+        shooter->openingShot(target);
+        s_shot=0;
+        fired=true;
+    }
+    if (fired && order.permanent && resolveStack(victim)==target && victim.count>target->numTroops) {
         Volley& volley=s_volley[side];
-        volley.index=target->index;
-        volley.generation=stackGeneration(*target);
-        volley.type=target->armyType;
-        volley.count=target->origNumTroops;
-        int shots=b.Heroes[side]->IsWieldingArtifact(TArtifact(142)) ? 2 : 1;
-        for (int shot=0; shot<shots && target->numTroops>0; ++shot) {
-            s_shot=SRandom(bonus.volleyMin,bonus.volleyMax);
-            machine.openingShot(target);
-            s_shot=0;
-        }
-        if (volley.generation==stackGeneration(*target))
-            target->origNumTroops-=before-target->numTroops;
-        b.giNextActionGridIndex=hex;
-        b.currControl=turn;
-        b.currArmyGroup=group;
-        b.currArmyIndex=index;
-        b.m_selectorArmy=selector;
-        // ACM_KillWithArtillery (5936) chooses again after the shot.
-        // Its victim might have been due to move first. This also redraws
-        // the controls for the selected stack without a morale check.
-        b.NextArmy(false);
-        return;
+        volley.index=victim.slot;
+        volley.generation=victim.generation;
+        volley.type=victim.unit;
+        volley.count=victim.initial;
+        target->origNumTroops=max(0,int(target->origNumTroops)-(victim.count-target->numTroops));
     }
+    b.giNextActionGridIndex=hex;
+    b.currControl=turn;
+    b.currArmyGroup=group;
+    b.currArmyIndex=index;
+    b.m_selectorArmy=selector;
+    // The victim might have been due to move first. Re-select without a
+    // morale check and redraw the controls for the selected stack.
+    if (fired)
+        b.NextArmy(false);
 }
 
 // End the resurrection restriction for both sides before counting losses.
@@ -536,28 +577,22 @@ void volleyLosses(combatManager& b)
     memset(s_volley,0,sizeof(s_volley));
 }
 
-static bool guarded(const hero* enemy)
+// The estimate sees the chosen victim's current health. It cannot turn a
+// blocked order into a hit or deal lethal damage with this effect.
+static void openingBolt(combatManager& b,int side)
 {
-    return enemy && enemy->IsWieldingArtifact(eArtifactEmblemOfCognizance);
-}
-
-// Magic_Artillery_Shoot1, the ray of the Eagle Eye skill. It always leaves
-// one hit point.
-static void openingBolt(combatManager& b,int side,const BattleTrainingResult& bonus)
-{
-    if (!bonus.boltTimes)
+    BattleTraining facts;
+    BattleTrainingResult bonus=s_army[side].bonuses;
+    if (!training(b,side,trainingRay,facts,bonus) || !bonus.order.enabled || !validCue(bonus.order.cue))
         return;
-    const bool blocked=guarded(b.Heroes[1-side]);
-    // 5116. The ordinary draw precedes the battle draw for the target,
-    // even if all the opposing creatures are ineligible.
-    const int roll=blocked ? 0 : Random(0,49);
-    army* target=blocked ? NULL : openingTarget(b,side);
+    const bool blocked=bonus.order.blocked!=0;
+    army* target=blocked ? NULL : openingStack(b,1-side,bonus.order.target,facts.foes);
     if (!target && !blocked)
         return;
     BattleEstimate e={{{0}}};
     BattleEstimateResult r={0};
     fieldEstimate(e,b,MagicArtillery,side,NULL,target);
-    e.hit.base=roll;
+    e.hit.base=bonus.order.roll;
     e.artillery.side=side;
     e.artillery.blocked=blocked;
     e.artillery.bonus=bonus.boltBase;
@@ -571,11 +606,8 @@ static void openingBolt(combatManager& b,int side,const BattleTrainingResult& bo
     if (!matchesActor(e.hit.impact.target,target))
         return;
     target->Damage(r.damage);
-    if (!b.IsQuickCombat()) {
-        launch_sample("mag_ray.wav");
-        b.SpellEffect(49,target,100,false);
-        logNotice(r.help);
-    }
+    showCue(*target,bonus.order.cue);
+    logNotice(r.help);
     // 5154-5155 update all damaged stacks even when the ray leaves its target alive.
     b.PowEffect(eSpellEffectNone,1);
     b.checkRebirth();
@@ -589,7 +621,7 @@ void openingRays(combatManager& b)
     s_rays=true;
     for (int side=0; side<2; ++side)
         if (s_army[side].owner)
-            openingBolt(b,side,s_army[side].bonuses);
+            openingBolt(b,side);
 }
 
 void deployTraining(combatManager& b)
@@ -599,8 +631,6 @@ void deployTraining(combatManager& b)
 
 void trainingRound(combatManager& b,bool afterTactics)
 {
-    if (!advancedClasses())
-        return;
     castRound(b);
     if (roundNow()==1)
         stage(b,momentSecond);
@@ -609,10 +639,9 @@ void trainingRound(combatManager& b,bool afterTactics)
         return;
     }
     stage(b,momentOpening);
-    int side;
-    for (side=0; side<2; ++side)
-        if (s_army[side].owner && !guarded(b.Heroes[1-side]))
-            openingArtillery(b,side,s_army[side].bonuses);
+    for (int side=0; side<2; ++side)
+        if (s_army[side].owner)
+            openingArtillery(b,side);
     recallMagic(b,afterTactics);
     stage(b,momentFirst);
     officerAuras(b,true);
@@ -641,7 +670,7 @@ void spellPower(const hero* h,int side,SpellPower& p)
 bool spellShare(const hero* h,int spell,const army* target,bool battle,SpellShareResult& r)
 {
     memset(&r,0,sizeof(r));
-    if (!advancedClasses() || !h || !handles(onSpellShare) || unsigned(h->id)>=kNumHeroes ||
+    if (!h || !handles(onSpellShare) || unsigned(h->id)>=kNumHeroes ||
         unsigned(h->hero_class)>=kNumHeroClasses || unsigned(spell)>=kNumSpells)
         return false;
     SpellShare e={{0}};
@@ -657,25 +686,32 @@ bool spellShare(const hero* h,int spell,const army* target,bool battle,SpellShar
             if (who==h) {
                 own=side;
                 officerState(side,e.officer);
-            } else if (who && unsigned(who->id)<kNumHeroes) {
+            } else if (who && unsigned(who->id)<kNumHeroes && unsigned(who->hero_class)<kNumHeroClasses) {
                 e.opposed=1;
                 adventurer(who,e.other);
             }
         }
     spellPower(h,own,e.power);
-    e.shocked=target && target->get_spell_time(eSpellChainLightning)>0;
+    if (target)
+        snapshotEffects(e.effects,*target);
     return emit(e,r);
 }
 
-// The engine already supplies the second shot from Advanced Artillery on.
-// Only the remainder of the displayed volley needs extra attacks.
-int extraBallistaShots(const hero* who)
+// Towers and moats can deal damage without an attacking stack.
+int siegeStrength(const hero* defender,int damage)
 {
-    const BattleTrainingResult* stats=fieldBonuses(who);
-    if (!stats)
-        return 0;
-    const int base=who->SSLevel[eSecSkillBattlefieldBallistics]>eMasteryBasic ? 2 : 1;
-    return max(0,stats->shots-base);
+    if (!defender || damage<0 || !gpCombatManager || !handles(onBattleEstimate))
+        return damage;
+    combatManager& b=*gpCombatManager;
+    const int side=b.Heroes[0]==defender ? 0 : b.Heroes[1]==defender ? 1 : -1;
+    if (side<0)
+        return damage;
+    BattleEstimate e={{{0}}};
+    BattleEstimateResult r={0};
+    fieldEstimate(e,b,SiegeEstimate,side,NULL,NULL);
+    e.artillery.side=side;
+    e.hit.base=r.damage=damage;
+    return estimateBattle(e,r) ? r.damage : damage;
 }
 
 int tentBudget(const hero* who)

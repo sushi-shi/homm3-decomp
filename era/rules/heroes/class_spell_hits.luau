@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local T = require("../api/text")
 local A = require("./class_traits")
 local M = require("./class_machines")
@@ -108,11 +109,12 @@ local function trapDamage(e: E.DamageContext, damage: number, live: E.BattleDama
             note(words.secondMine())
         end
     elseif e.spell == 13 and damage > 0 and a.side == d.side and a.slot == d.slot then
-        if m.wall > 0 and damage > 10 then
+        local wall = m.effects.turns[13]
+        if wall > 0 and damage > 10 then
             influence(live.school.influence, 13, 15)
-            damage = A.amount(damage * (if m.wall > 5 then 4 else 2))
-            if m.wall > 5 then show(live.cue, 9, "FIREBALL.wav") else show(live.cue, 53, "ExplosionMine.wav") end
-        elseif m.wall <= 0 then
+            damage = A.amount(damage * (if wall > 5 then 4 else 2))
+            if wall > 5 then show(live.cue, 9, "FIREBALL.wav") else show(live.cue, 53, "ExplosionMine.wav") end
+        elseif wall <= 0 then
             influence(live.school.influence, 13, 5)
         end
     end
@@ -162,7 +164,7 @@ local function spellHit(e: E.DamageContext, damage: number, live: E.BattleDamage
         end
     end
     local function critical()
-        return Magic.critical(h, if opposed then rival else nil, o, m.week, m.shocked)
+        return Magic.critical(h, if opposed then rival else nil, o, m.week, m.effects.turns[19] > 0)
     end
 
     if cast then
@@ -178,7 +180,7 @@ local function spellHit(e: E.DamageContext, damage: number, live: E.BattleDamage
         -- A Brute values the army it aimed at even if the spell hits another stack.
         if live and (a.unit - 174) % 9 == 5 and m.gold < 1000000 and aim.count > 0 then
             local owner = if aim.side == side then h elseif opposed then rival else nil
-            local arrow = Magic.share(h, 15, m.power, if trainer then m.arrowUpgrade else 0)
+            local arrow = Magic.share(h, 15, m.power, if trainer then m.upgrades[15] else 0)
             local shot = commanderDamage(h, o, own.mana, arrow, 15, aim.unit, owner, true)
             local life = A.amount(aim.count * aim.health - aim.wound)
             local gain = math.min(1000000 - m.gold, percent(math.min(life, shot.damage), o.traits[6]))
@@ -230,7 +232,7 @@ local function spellHit(e: E.DamageContext, damage: number, live: E.BattleDamage
         damage = weekDamage(damage, m.week, own, id, live)
         if damage > 0 and M.machine(d.unit) and Magic.bolt(id) then
             if live and own.ward == 3 and own.resisted < h.level and damage > d.health then
-                live.school.gains = true
+                live.school.gains = 1
                 note(battle.machineEfficiency({hero = own.name}))
             end
             if guard and home.ward > 0 then damage = damage // 2 end
@@ -301,15 +303,29 @@ local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
     elseif hit.step == "chance" then
         resistance(e, r)
     elseif hit.step == "fortune" then
+        -- Both draws depend on who started the attack, including the
+        -- answering stack's draw when only it has luck.
+        local attacker = if e.answer then hit.impact.target.stack else hit.impact.source.stack
+        local unit = C.creature
+        if attacker.unit == unit.catapult or attacker.unit == unit.ammoCart
+            or attacker.unit == unit.firstAidTent or attacker.unit == unit.arrowTowers then return end
         local side = hit.impact.source.stack.side
-        if side < 0 then return end
+        if side < 0 or e.luck == 0 then return end
         local h = Magic.spellLeader(hit.teams[side])
         local luck = if h.hero < 0 then Magic.fortune(e.luck, 0, false, 0, false)
             else Magic.fortune(e.luck, h.career.skills[9], h.specialty == 9, h.level, A.count(A.sets.Fortune, h.worn) == 4)
         r.chance = luck.chance
         r.damage = math.min(1000, luck.power)
-        if e.luck > 0 then r.help = battle.goodLuck({unit = hit.impact.source.name})
-        elseif e.luck < 0 then r.help = battle.badLuck({unit = hit.impact.source.name}) end
+        if e.luck > 0 then
+            r.fortune = "good"
+            r.help = battle.goodLuck({unit = hit.impact.source.name})
+        else
+            r.fortune = "bad"
+            r.help = battle.badLuck({unit = hit.impact.source.name})
+        end
+    elseif hit.step == "siege" then
+        local scaled = percent(r.damage, hit.teams[e.artillery.side].efficiency)
+        if scaled > 0 then r.damage = scaled end
     elseif hit.step == "artillery" then
         local ray = e.artillery
         if ray.blocked then

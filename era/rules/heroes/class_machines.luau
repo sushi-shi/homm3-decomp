@@ -130,7 +130,8 @@ local function describeStack(e: E.StackDescription, r: E.StackDescriptionResult)
             if A.passive(o, i) then text ..= "\n" .. A.passives[i] end
         end
         if e.spell ~= "" then text ..= "\n" .. e.spell end
-        if e.chance ~= 0 then text ..= "   Chance " .. tostring(e.chance) .. "%" end
+        local chance = if e.chance == 0 then 100 else e.chance
+        text ..= "   Chance " .. tostring(chance) .. "%"
         if e.distance ~= 0 then text ..= "   Distance " .. tostring(e.distance) end
         r.text = text
     elseif e.gear.present and machine(e.stack.unit) then

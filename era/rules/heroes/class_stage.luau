@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
 local A = require("./class_traits")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
@@ -17,17 +18,24 @@ local function hybrid(h: E.Adventurer, path: number): boolean
     return h.career.path == path and h.career.level >= 4
 end
 
-local function enchant(r: E.BattleStageResult, scope: "machines" | "army" | "troops",
+local function enchant(e: E.BattleStage, r: E.BattleStageResult, scope: "machines" | "army" | "troops",
     side: number, spell: number, turns: number, rank: number, effect: number?)
     for i = 0, #r.casts - 1 do
         local cast = r.casts[i]
-        if cast.scope == "none" then
-            cast.scope = scope
+        if not cast.enabled then
+            cast.enabled = true
             cast.side = side
             cast.spell = spell
             cast.turns = turns
             cast.rank = rank
             cast.effect = effect or 0
+            -- The army includes towers. Troops exclude all siege units.
+            for slot = 0, #cast.targets - 1 do
+                local f = e.stacks[21 * side + slot]
+                if f.unit < 0 or f.count == 0 then continue end
+                cast.targets[slot] = if scope == "troops" then troop(f)
+                    elseif scope == "machines" then M.machine(f.unit) else not M.machine(f.unit)
+            end
             return
         end
     end
@@ -117,7 +125,7 @@ local function field(e: E.BattleStage, r: E.BattleStageResult, side: number)
     end
     if w[15] then
         local turns = if e.tactics and e.toggle[side] and s[19] > 0 then 2 else 1
-        enchant(r, "troops", side, 36, turns, 3)
+        enchant(e, r, "troops", side, 36, turns, 3)
     end
 end
 
@@ -290,15 +298,16 @@ local function firstRound(e: E.BattleStage, r: E.BattleStageResult, side: number
         end
         if e.aided[side] and A.passive(o, 1) then budget += percent(o.level * 30, o.traits[6]) end
         r.budget[side] = A.amount(budget)
+        r.saveBudget[side] = side == 0 and r.budget[side] > 0
     end
     if hybrid(h, A.Hunter) then A.tell(r.notes, text.firstShot({hero = e.names[side]})) end
-    if complete(sets.Light) then enchant(r, "troops", side, 41, 50, 1) end
+    if complete(sets.Light) then enchant(e, r, "troops", side, 41, 50, 1) end
     if complete(sets.Basilisk) then
-        enchant(r, "troops", enemy, 71, 2, 1)
+        enchant(e, r, "troops", enemy, 71, 2, 1)
         r.sound = "POISON.wav"
     end
-    if complete(sets.Dark) then enchant(r, "troops", enemy, 42, 50, 1) end
-    if complete(sets.Veil) then enchant(r, "troops", side, G.roll(30, 33), 50, 1) end
+    if complete(sets.Dark) then enchant(e, r, "troops", enemy, 42, 50, 1) end
+    if complete(sets.Veil) then enchant(e, r, "troops", side, G.roll(30, 33), 50, 1) end
     if complete(sets.Pegasus) and slowest then slowest.speed += 5 end
 end
 
@@ -330,9 +339,9 @@ local function machineBuffs(e: E.BattleStage, r: E.BattleStageResult, side: numb
         for id = 27, 29 do
             local effect = if id == 29 then 33 else 66
             if shields == 3 or (shields == 1) == (id == pick) then
-                enchant(r, "machines", side, id, 99, 3, effect)
+                enchant(e, r, "machines", side, id, 99, 3, effect)
             end
-            if shields == 3 then enchant(r, "army", side, id, 1, 3, effect) end
+            if shields == 3 then enchant(e, r, "army", side, id, 1, 3, effect) end
         end
     end
     if levels[23] == 3 then
@@ -359,6 +368,14 @@ local function stage(e: E.BattleStage, r: E.BattleStageResult)
             end
         elseif e.stage == "field" then
             field(e, r, side)
+        elseif e.stage == "ready" then
+            -- Deployment can add casters after the initial field bonuses.
+            if e.leaders[side].worn[C.item.slavasRingOfPower] then
+                for i = 21 * side, 21 * side + 20 do
+                    local t = r.stacks[i]
+                    if t.casts > 0 then t.casts += 1 end
+                end
+            end
         elseif e.stage == "visible" then
             local seen = e.foresight[side]
             if seen.spell > 0 and e.shown and e.leaders[side].human then

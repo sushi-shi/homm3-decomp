@@ -133,6 +133,14 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.aim = math.max(0, n - 2)
     r.unity = r.aim
     r.manaPercent = manaPercent[n]
+    -- Losing the cart takes away travel supplies. The hero keeps the
+    -- workshop's mana training at the same grade.
+    if n == 0 then
+        r.movementSource.upgrade = 3
+        r.movementSource.machine = "cart"
+        r.manaSource.upgrade = 3
+        r.manaSource.machine = "none"
+    end
     r.movementSupplies = if n <= 3 then 100 * n else 0
     r.manaSupplies = manaSupply[n] or 0
     r.minLand = if n == 5 then 1900 elseif n == 4 then 1700 else 0

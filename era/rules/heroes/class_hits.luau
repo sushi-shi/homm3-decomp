@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local T = require("../api/text")
 local A = require("./class_traits")
 local Magic = require("./class_magic")
@@ -26,6 +27,13 @@ local function weigh(e: E.Hit, r: E.HitResult)
     local a, d = e.attacker, e.target
     local x, y = e.sides[a.side], e.sides[d.side]
     local holder = e.sides[a.control]
+    if e.preview then
+        local item = C.item
+        local machine = x.present and e.shooting and a.unit == C.creature.ballista
+        local weapon = holder.present and (holder.leader.worn[item.swordOfSharpness] or holder.leader.worn[item.dragonEyeRing])
+        local armor = y.present and d.tier == 0 and y.leader.worn[item.mithrilMail]
+        if not (machine or weapon or armor) then return end
+    end
     if not e.preview and r.damage > 1 and y.present and y.hardened and y.leader.worn[154] then
         A.show(r.shown, 86)
         r.hardened = true
@@ -42,6 +50,10 @@ local function weigh(e: E.Hit, r: E.HitResult)
     if not x.present then return end
     if a.unit == 146 and e.shooting then r.damage = percent(r.damage, x.efficiency) end
     local o, h = x.officer, x.leader
+    if not e.preview and e.officer and Magic.officer(a.unit) and gift(a.unit, o, 4) then
+        r.track = true
+        r.trackPower = o.traits[6]
+    end
     if Magic.officer(a.unit) then
         if (o.path == 11 and d.tier >= 6) or (o.path == 21 and not d.living) then
             r.damage = percent(r.damage, 110 + 2 * o.kills)
@@ -53,7 +65,7 @@ local function weigh(e: E.Hit, r: E.HitResult)
         if o.path == 27 then r.damage = percent(r.damage, 100 + x.distance * math.min(5, o.kills // 50 + 1)) end
     end
     local extra = 0
-    if not e.shooting and e.bloodlust and a.turns[43] > 0 then
+    if not e.shooting and e.sourceCharges[43] and a.turns[43] > 0 then
         extra += (50 + d.count * d.health // 50 + o.magic * o.level * 3) * o.traits[5] // 100
     end
     if h.career.path == A.Explorer and h.career.level == 5 then extra += a.count end
@@ -147,13 +159,13 @@ local function impact(e: E.Hit, r: E.HitResult)
         and y.leader.career.level >= 4 then
         absorb(r, 4 * y.leader.level)
     end
-    if usual and e.shield and d.turns[27] > 0 and not d.summoned then
+    if usual and e.targetCharges[27] and d.turns[27] > 0 and not d.summoned then
         local guard = y.officer
         local shield = percent(50 + d.count * d.health // 100 + guard.magic * guard.level * 2, guard.traits[5])
         absorb(r, shield)
-        r.shield = true
+        r.targetCharge = 27
     end
-    if usual and e.kind ~= "shot" and e.bloodlust and a.turns[43] > 0 and x.present then r.bloodlust = true end
+    if usual and e.kind ~= "shot" and e.sourceCharges[43] and a.turns[43] > 0 and x.present then r.sourceCharge = 43 end
     local dealt = math.min(r.damage, d.life)
     if usual and fought and chief and x.present then rewards(e, r, dealt) end
     if e.kind == "fireball" and not e.aimed and e.acting == d.side then r.blocked = true end
@@ -194,7 +206,7 @@ local function impact(e: E.Hit, r: E.HitResult)
         end
         if (d.turns[31] == 0 or d.rank[31] ~= 3) and pieces == 6 and r.damage >= 4 then
             r.burn = r.damage // 4
-            cast(r, 21, if e.first then 2 else 1)
+            cast(r, 21, if d.side == 0 and e.targetSlot == 0 then 2 else 1)
         end
     end
     if usual and fought and y.present then
@@ -226,10 +238,11 @@ local function impact(e: E.Hit, r: E.HitResult)
             r.speed = -math.clamp(d.speed - 3, 0, cut)
             r.attack = -math.clamp(d.attack - 1, 0, cut)
         end
-        if o.path == 17 and r.damage > 0 and A.chance(x.chance) then
+        local chance = if x.chance == 0 then 100 else x.chance
+        if o.path == 17 and r.damage > 0 and A.chance(chance) then
             local resource = G.roll(0, 5)
             r.goods[resource] = percent(G.roll(1, 2) + (if o.master then 1 else 0), 100 + o.kills)
-            r.chance = math.max(20, x.chance - 10)
+            r.chance = math.max(20, chance - 10)
             tell(r.notes, text.prospector())
         end
     end
@@ -253,11 +266,11 @@ local function finishHit(e: E.Hit, r: E.HitResult)
     if fought and target and y.present and a.tier >= 6 and y.officer.path == 11 and y.officer.master then
         r.damage = r.damage // 2
     end
-    r.spent = e.kind == "shot" and e.action == "shoot" and chief and x.present and x.officer.path == 12
+    r.spent = e.kind == "shot" and e.action == "shoot" and chief and e.officer and x.present and x.officer.path == 12
     if e.answer and e.kind ~= "shot" and e.action == "attack" and chief and x.present and x.officer.path == 13 then
         r.damage = percent(r.damage, 105 + x.officer.kills)
     end
-    if fought and e.guard > 0 then
+    if fought and e.guard > 0 and e.guardDistance >= 0 and e.guardDistance <= 2 and y.officer.path == 23 then
         local taken = math.min(e.guard, percent(r.damage, math.max(10, 95 - y.officer.kills // 4)))
         if taken == e.guard and e.saver and y.officer.master then
             r.saved = true
@@ -277,11 +290,19 @@ local function finishHit(e: E.Hit, r: E.HitResult)
         and x.officer.path == 18 and r.damage > 0 then
         r.cloud = true
         r.splash = percent(r.damage // 2, 110 + x.officer.kills)
+        for i = 0, #e.neighbors - 1 do
+            local f = e.neighbors[i]
+            r.spread[i] = f.living and f.stack.side == d.side and f.stack.count > 0
+        end
     end
 end
 
 local function hit(e: E.Hit, r: E.HitResult)
-    if e.part == "weigh" then weigh(e, r)
+    if e.part == "indirect" then
+        -- During the hero's attack even a moat, stare or reflected spell
+        -- counts toward the damage total for the weapon.
+        if e.action == "attack" or e.action == "shoot" then r.dealt = math.min(e.damage, e.target.life) end
+    elseif e.part == "weigh" then weigh(e, r)
     elseif not e.preview then
         if e.part == "strike" then impact(e, r) else finishHit(e, r) end
     end
@@ -302,8 +323,13 @@ local function start(e: E.HitStart, r: E.HitStartResult)
             if o.path == 17 then strikes += 1 end
             if o.master and A.oneOf(o.path, {7, 17, 27}) then strikes += 1 end
         end
-        if (a.unit == 146 or not A.siegeUnit(a.unit)) and A.count(A.sets.Devil, x.leader.worn) == 5 and A.chance(25) then
+        if (a.unit == C.creature.ballista or not A.siegeUnit(a.unit)) and A.count(A.sets.Devil, x.leader.worn) == 5 and A.chance(25) then
             strikes += 1
+        end
+        if a.unit == C.creature.ballista and e.action == "shoot" then
+            -- The game already grants a second shot at Advanced Artillery.
+            local usual = if e.skills[C.skill.artillery] >= 2 then 2 else 1
+            strikes += math.max(0, e.trainedShots - usual)
         end
         r.strikes = math.min(20, strikes)
     end
@@ -311,8 +337,13 @@ local function start(e: E.HitStart, r: E.HitStartResult)
     if e.action == "attack" and e.aimed and gift(a.unit, o, 3) and not d.steadfast and d.turns[34] == 0 and d.rank[34] <= 0 then
         r.charmLimit = percent(a.health + 75 * o.level, o.traits[6])
         if d.count * d.health < r.charmLimit then
-            r.charm = true
-            r.note = text.charm({source = e.name, target = e.foe})
+            r.influence.spell = 60
+            r.influence.turns = 2
+            r.influence.rank = 3
+            r.cue.message = text.charm({source = e.name, target = e.foe})
+            r.cue.sound = "hypnotiz.wav"
+            r.cue.effect = 21
+            r.cue.delay = 100
         end
     end
     if e.action == "cast" then
@@ -327,10 +358,42 @@ local function start(e: E.HitStart, r: E.HitStartResult)
     end
 end
 
+local function poison(cast: E.AfterCast)
+    cast.spell = 71
+    cast.rank = 1
+    cast.power = 3
+end
+
+local function afterOrder(e: E.HitOver, r: E.HitOverResult)
+    local a, d = e.acting, e.target
+    if d.stack.generation > 0 and (e.action == "attack" or e.action == "shoot") then
+        -- Both sides draw before either poison takes effect.
+        local attack = e.poison and G.roll(0, 99) < 50
+        local answer = e.action == "attack" and e.retaliationPoison and e.answers and d.stack.count > 0
+            and not e.freeAttack and G.roll(0, 99) < 50
+        if attack and d.living and d.stack.count > 0 then poison(r.attack) end
+        if answer and a.living and a.count > 0 then poison(r.answer) end
+    end
+    if not e.rally or a.count <= 0 then return end
+    for i = 0, #e.allies - 1 do
+        local ally = e.allies[i]
+        if ally.count <= 0 or A.siegeUnit(ally.unit) then continue end
+        r.bonuses[i].attack = 4
+        r.bonuses[i].defense = 4
+        r.bonuses[i].speed = 1
+    end
+    r.rallyCue.sound = "Heroism.wav"
+    r.rallyCue.message = text.generalVictory()
+end
+
 local function finish(e: E.HitOver, r: E.HitOverResult)
+    if e.phase == "next" then
+        afterOrder(e, r)
+        return
+    end
     if e.before > e.after then
         -- Fill a stack of Skeleton Warriors first, then try Skeletons.
-        for _, id in ipairs({57, 56}) do
+        for _, id in ipairs({C.creature.skeletonWarrior, C.creature.skeleton}) do
             local choices: {number} = {}
             for i = 0, #e.bones - 1 do
                 choices[i] = if e.bones[i].unit == id and e.bones[i].room > 0 then 1 else 0
@@ -340,25 +403,40 @@ local function finish(e: E.HitOver, r: E.HitOverResult)
             local lost = (e.before - e.after) // (if e.shooting then 10 else 5)
             r.slot = slot
             r.raised = math.clamp(percent(lost, e.passive), 1, e.bones[slot].room)
-            r.note = text.soulEater({count = r.raised})
+            r.raiseCue.message = text.soulEater({count = r.raised})
+            r.raiseCue.sound = "ANIMDEAD.wav"
+            r.raiseCue.effect = 4
+            r.raiseCue.delay = 100
             break
         end
     end
     if not Magic.officer(e.acting.unit) or not e.side.present then return end
     local o = e.side.officer
     if o.path == 26 then
-        if e.trophy and o.master and e.acting.count > 0 then
-            r.cheer = true
-            r.victory = text.generalVictory()
+        r.rally = Magic.officer(e.original) and e.target.stack.life == "fallen" and o.master and e.acting.count > 0
+        if (e.action == "move" or e.action == "defend" or e.action == "attack") and A.chance(o.kills // 10 + 20) then
+            for i = 0, #e.foes - 1 do
+                r.frighten[i] = e.foes[i].count > 0 and e.distance[i] >= 0 and e.distance[i] <= 2
+            end
+            r.fearCue.sound = "Fear.wav"
+            r.fearCue.effect = 15
+            r.fearCue.delay = 100
         end
-        if e.action == "move" or e.action == "defend" or e.action == "attack" then r.fear = A.chance(o.kills // 10 + 20) end
     end
     r.again = o.path == 16 and o.master and e.ready and e.action ~= "none" and e.action ~= "defend"
 end
 
 local function prize(e: E.HitPrize, r: E.HitPrizeResult)
-    if e.gold > 0 then r.gold = text.bruteGold({gold = e.gold}) end
-    if e.experience > 0 then r.experience = text.paladinExperience({experience = e.experience}) end
+    if not e.survived then return end
+    if e.gold > 0 then
+        r.pay = e.gold
+        r.currentPlayer = e.owner < 0
+        r.gold = text.bruteGold({gold = e.gold})
+    end
+    if e.experience > 0 then
+        r.award = e.experience
+        r.experience = text.paladinExperience({experience = e.experience})
+    end
 end
 
 return table.freeze({hit = hit, start = start, finish = finish, prize = prize, gift = gift, mastery = mastery})

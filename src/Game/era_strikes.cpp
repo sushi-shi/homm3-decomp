@@ -356,10 +356,23 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
         (experience && (officerStack(a.group) != &a || next.credited + r.credit > e.kills ||
                         (r.study && (!e.fired || next.studied)))) ||
         (r.follow == 1 && (!e.fresh || e.impact.ranged || e.impact.role != StrikeCounter)) ||
-        (r.follow == 2 && !e.impact.ranged) || (r.follow && s_blow && s_blow->depth >= 24) ||
+        (r.follow == 2 ? !e.impact.ranged || unsigned(r.followTarget) >= 21 : r.followTarget >= 0) ||
+        (r.follow && s_blow && s_blow->depth >= 24) ||
         !permitted(e.impact.source, r.source) || !permitted(e.impact.target, r.target)) {
         rejectRequest(who, "invalid strike changes");
         return false;
+    }
+
+    army* follow = &d;
+    if (r.follow == 2) {
+        const StrikeCandidate& choice = e.foes[r.followTarget];
+        follow = resolveStack(choice.stack);
+        if (!follow || follow == &a || follow->group != d.group || follow->numTroops <= 0 ||
+            follow->gridIndex != choice.stack.hex || choice.disabled || follow->IsIncapacitated() ||
+            !combatManager::ValidHex(follow->gridIndex) || gpCombatManager->cell[follow->gridIndex].get_army() != follow) {
+            rejectRequest(who, "invalid follow-up target");
+            return false;
+        }
     }
 
     memset(&next.quote, 0, sizeof(next.quote));
@@ -395,8 +408,9 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
         if (resolveStack(e.impact.target.stack) == &d)
             showCue(d, r.target.cue);
     }
-    if (r.follow && resolveStack(e.impact.source.stack) == &a && resolveStack(e.impact.target.stack) == &d)
-        followStrike(a, d, r.follow == 2);
+    if (r.follow && resolveStack(e.impact.source.stack) == &a && resolveStack(e.impact.target.stack) == &d &&
+        (r.follow != 2 || resolveStack(e.foes[r.followTarget].stack) == follow))
+        followStrike(a, *follow, r.follow == 2);
     return next.step != 0;
 }
 
@@ -445,6 +459,12 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
                 e.fresh = freshAnswer();
                 e.kills = killedStacks(*d, ranged);
                 e.slayer = masterSlayer(a);
+                if (ranged && unsigned(d->group) < 2)
+                    for (int i = 0; i < 21; ++i) {
+                        const army* foe = i < battle->numArmies[d->group] ? &battle->Armies[d->group][i] : NULL;
+                        if (snapshotStack(e.foes[i].stack, foe))
+                            e.foes[i].disabled = foe->IsIncapacitated();
+                    }
             }
             e.respond = respond;
             e.consumed = consumed;
@@ -452,13 +472,14 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
             e.targetMarked = (BattleStorage::marked(who, e.impact.target.stack) & BattleStorage::StrikeMark) != 0;
             BattleMemory cells(who, e.left, e.right);
             BattleStrikeResult r = {0};
+            r.followTarget = -1;
             if (!emitOne(who, e, r))
                 break;
             if (!activeListener(who) || battle != gpCombatManager)
                 return false;
             const bool edits = requested(r.source) || requested(r.target);
             const bool casts = r.cast.spell || r.cast.rank || r.cast.power;
-            const bool reaction = r.resume || r.quote || r.study || r.credit || r.follow ||
+            const bool reaction = r.resume || r.quote || r.study || r.credit || r.follow || r.followTarget >= 0 ||
                 r.area.spell || r.area.quantity || r.area.rank || r.area.hostile || wantsArrival(r.arrival);
             if (!cells.prepare(r.left, r.right))
                 break;

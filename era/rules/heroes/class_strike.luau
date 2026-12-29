@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local C = require("../api/catalog")
 local T = require("../api/text")
 local A = require("./class_traits")
 local M = require("./class_machines")
@@ -136,6 +137,21 @@ end
 -- the next step so each effect starts with the latest battlefield state.
 local club, burst, learn, answer, shaman, weapon, slayer, summonUndead = 0, 1, 2, 3, 4, 5, 6, 7
 
+local function followShot(e: E.BattleStrike, r: E.BattleStrikeResult)
+    local choices: {number} = {}
+    for i = 0, #e.foes - 1 do
+        local f = e.foes[i]
+        if f.stack.count > 0 and f.stack.unit ~= C.creature.arrowTowers and not f.disabled then
+            table.insert(choices, i)
+        end
+    end
+    if #choices == 0 then return end
+    local slot = choices[1 + G.roll(0, #choices - 1)]
+    if e.foes[slot].stack.generation == e.impact.source.stack.generation then return end
+    r.follow = "shot"
+    r.followTarget = slot
+end
+
 local function strike(e: E.BattleStrike, r: E.BattleStrikeResult)
     local a, d = e.impact.source.stack, e.impact.target.stack
     if e.stage ~= "after" or a.side < 0 then return end
@@ -175,7 +191,7 @@ local function strike(e: E.BattleStrike, r: E.BattleStrikeResult)
         if shot then
             if chief and not e.battle.quick and o.path == 22 and old[cell.shots] > 0 then
                 write(edits[cell.shots], old[cell.shots] - 1)
-                r.follow = "shot"
+                followShot(e, r)
             end
         else
             drain(e, r)

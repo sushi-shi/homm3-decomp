@@ -11,16 +11,14 @@ struct BonusTableResult;
 bool battleWords(int side, StackDescription& view, StackDescriptionResult& text);
 bool battleWords(int side, BonusTable& view, BonusTableResult& text);
 struct HitSide;
-// The physical fight of the Advanced Classes Mod: one event per hit, one per
-// blow or shot and one per action of a stack.
+// Physical effects can last for a hit, a whole strike or the order.
 void beginHits();
 void finishHits(hero* who,int side,bool alive);
 // After the window of the battle and the new levels.
 void payHits();
 void beginAction(combatManager& battle,army* actor,int action,int targetHex);
 void endAction(combatManager& battle,army* actor);
-// Poison and the cheer over a dead commander, when
-// the next stack is chosen already.
+// Reactions deferred until the next stack has been chosen.
 void closeAction(combatManager& battle);
 // The victim a blow or shot is aimed at, unlike those around it.
 void aimAt(const army* target);
@@ -54,6 +52,8 @@ public:
 struct DamageContext;
 struct BattleDamageResult;
 struct PhysicalEffects;
+struct SpellState;
+void snapshotEffects(SpellState& out, const army& stack);
 void snapshotPhysical(DamageContext& hit, const army& source, const army& target);
 bool validatePhysical(const DamageContext& hit, const PhysicalEffects& r, bool allowBlind);
 void applyPhysical(const DamageContext& hit, const PhysicalEffects& r, army& a, army& d);

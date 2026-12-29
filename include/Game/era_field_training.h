@@ -23,7 +23,6 @@ bool spellShare(const hero* h,int spell,const army* target,bool battle,SpellShar
 void castLots(combatManager& battle,army* source,int targetHex,bool shot);
 // The luck the enemy hero takes from a stack, whatever its luck is.
 int omen(const army* a);
-int extraBallistaShots(const hero* who);
 int tentBudget(const hero* who);
 void spendTent(const hero* who,int left);
 const BattleTrainingResult* fieldBonuses(const hero* who);
