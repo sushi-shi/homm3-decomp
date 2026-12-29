@@ -41,10 +41,17 @@ int words(Call& c, const char* text)
     return Done;
 }
 
+// The gate reports the count beyond the end.
 void append(Call& c, int value)
 {
     if (c.outc < int(sizeof(c.out) / sizeof(c.out[0])))
-        c.out[c.outc++] = value;
+        c.out[c.outc] = value;
+    ++c.outc;
+}
+
+int handle(Call& c, int id)
+{
+    return number(c, id < 0 ? -1 : id);
 }
 
 playerData* findPlayer(int color)
@@ -83,6 +90,11 @@ NewmapCell* findObject(int id)
     return squareOf(at.x, at.y, at.z) == id ? gpGame->get_cell(at) : NULL;
 }
 
+NewmapCell* findSquare(int id)
+{
+    return findObject(id);
+}
+
 int colorOf(const playerData& self)
 {
     return int(&self - gpGame->player);
@@ -110,7 +122,12 @@ int __cdecl gate(Call* call)
     call->reply[sizeof(call->reply) - 1] = 0;
     if (!gpGame || !running())
         return fault(*call, "no scenario is running");
-    return dispatchMember(*call);
+    const int answer = dispatchMember(*call);
+    if (call->outc > int(sizeof(call->out) / sizeof(call->out[0]))) {
+        call->outc = 0;
+        return fault(*call, "more results than one call can return");
+    }
+    return answer;
 }
 
 }

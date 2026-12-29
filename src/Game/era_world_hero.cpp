@@ -2,7 +2,12 @@
 #include "advmgr.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
+#include "herospec.h"
+#include "artifact.h"
+#include "secondaryskill.h"
+#include "era_career.h"
 #include "era_creatures.h"
+#include "era_fate.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -62,6 +67,54 @@ int heroAddExperience(hero& self, Call& c)
         return refuse(c, "the hero serves nobody");
     self.GiveExperience(c.args[0]);
     return Done;
+}
+
+int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_PRISON); }
+int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
+int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }
+int heroSpecialty(hero& self, Call& c) { return number(c, akHeroSpecificAbilities[self.id].m_type); }
+int heroArmy(hero& self, Call& c) { return number(c, armyOf(HeldByHero, self.id)); }
+
+// The upgrade of a pair of creatures stands for both.
+int heroSpecialtySubject(hero& self, Call& c)
+{
+    const THeroSpecificAbility& own = akHeroSpecificAbilities[self.id];
+    return number(c, own.m_type == eHeroAbilityCreatureUpgrade ? int(own.m_upgradeResult) : int(own.m_subject));
+}
+
+int heroSetSkill(hero& self, Call& c)
+{
+    const int id = c.args[0], rank = c.args[1];
+    if (unsigned(id) >= kNumSecSkills || rank < 0 || rank > skillRanks())
+        return fault(c, "unknown secondary skill or rank");
+    if (rank && !self.SSLevel[id] && self.numSSs >= maxSkills())
+        return refuse(c, "the hero has no place for another skill");
+    const int before = self.SSLevel[id];
+    setRank(&self, id, rank);
+    if (id == eSecSkillScouting && self.SSLevel[id] > before)
+        lookAround(&self);
+    return Done;
+}
+
+int heroWears(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    return number(c, self.IsWieldingArtifact(TArtifact(c.args[0])));
+}
+
+int heroEquip(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes || c.args[0] == eArtifactSpellScroll)
+        return fault(c, "unknown artifact");
+    return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
+}
+
+int heroAfflict(hero& self, Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] >= FateKinds || c.args[2] <= 0)
+        return fault(c, "unknown blessing or curse, or no days");
+    return setFate(&self, c.args[0], c.args[1], c.args[2]) ? Done : refuse(c, "nothing is left to seal");
 }
 
 int heroX(hero& self, Call& c) { return number(c, self.mapX); }

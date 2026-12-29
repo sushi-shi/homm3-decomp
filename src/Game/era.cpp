@@ -12,6 +12,7 @@
 #include "font.h"
 #include "era.h"
 #include "era_world_api.h"
+#include "era_schema.h"
 #include "misc.h"
 #include "era_random.h"
 #include <objbase.h>

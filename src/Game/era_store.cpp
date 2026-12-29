@@ -25,7 +25,7 @@ namespace {
 enum { Signature = 0x53415245, MaxNames = 65536, MaxValues = 1048576, MaxName = 96 };
 
 struct Key {
-    unsigned field;   // name id * ScopeCount + scope
+    unsigned field;   // name id * ScopeSpan + scope
     int owner;
 };
 
@@ -53,7 +53,7 @@ bool findField(const char* name, int scope, int owner, bool create, Key& key)
         id = unsigned(s_names.size());
         s_names[name] = id;
     }
-    key.field = id * ScopeCount + unsigned(scope);
+    key.field = id * ScopeSpan + unsigned(scope);
     key.owner = owner;
     return true;
 }
@@ -96,6 +96,7 @@ bool validOwner(int scope, int owner)
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare: return unsigned(owner) < 0x20000;
+    case ScopeRow: return unsigned(owner) < 1024;
     default: return false;
     }
 }
@@ -179,7 +180,7 @@ bool read(TAbstractFile* in)
     for (i = 0; i < values; ++i) {
         unsigned field, owner, value;
         if (!readWord(in, field) || !readWord(in, owner) || !readWord(in, value) || !value ||
-            field / ScopeCount >= names)
+            field / ScopeSpan >= names || field % ScopeSpan >= ScopeCount)
             return false;
         Key key = { field, int(owner) };
         if (!nextValues.insert(Values::value_type(key, int(value))).second)

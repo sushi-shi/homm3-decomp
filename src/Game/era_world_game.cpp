@@ -1,6 +1,10 @@
 #include "era_world_impl.h"
 #include "adventureobjecttype.h"
+#include "creaturetype.h"
+#include "era_cells.h"
+#include "era_sites.h"
 #include "era_changes.h"
+#include "era_options.h"
 #include "era_store.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -11,6 +15,8 @@
 #include <string.h>
 #include <string>
 #include <vector>
+
+extern const char* cRandomTavernText[256];
 
 namespace Era {
 namespace World {
@@ -23,6 +29,9 @@ int gameWeek(Call& c) { return number(c, gpGame->week); }
 int gameMonth(Call& c) { return number(c, gpGame->month); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
+int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
+int gameSize(Call& c) { return number(c, MAP_WIDTH); }
+int gameLayers(Call& c) { return number(c, gpGame->GetNumMapLevels()); }
 int gamePlayer(Call& c) { return number(c, owner(c.args[0])); }
 int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : -1); }
 int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : -1); }
@@ -32,6 +41,62 @@ int gameObject(Call& c)
     const int id = squareOf(c.args[0], c.args[1], c.args[2]);
     const NewmapCell* cell = findObject(id);
     return number(c, cell && cell->type != NOTHING ? id : -1);
+}
+
+int gameTowns(Call& c)
+{
+    for (int i = 0; i < int(gpGame->townPool.size()); ++i)
+        append(c, i);
+    return Done;
+}
+
+int gameHeroes(Call& c)
+{
+    for (int i = 0; i < kNumHeroes; ++i)
+        if (gpGame->heroPool[i].id == i)
+            append(c, i);
+    return Done;
+}
+
+int gameObjects(Call& c)
+{
+    if (c.args[0] <= NOTHING || c.args[0] >= ADVENTURE_OBJECT_TRAIT_COUNT)
+        return fault(c, "unknown kind of map object");
+    type_point at(-1, 0, 0);
+    while (nextObject(c.args[0], -1, at))
+        append(c, squareOf(at.x, at.y, at.z));
+    return Done;
+}
+
+int gameCreature(Call& c) { return handle(c, findCreature(c.args[0]) ? c.args[0] : -1); }
+int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1); }
+int gameSpell(Call& c) { return handle(c, findSpell(c.args[0]) ? c.args[0] : -1); }
+
+int gameGenerated(Call& c) { return number(c, generatedMap()); }
+int gameVictory(Call& c) { return number(c, gpGame->sMapHeader.m_victoryCondition.Type); }
+int gameSquare(Call& c) { return handle(c, squareOf(c.args[0], c.args[1], c.args[2])); }
+int gameArtifact(Call& c) { return handle(c, findArtifact(c.args[0]) ? c.args[0] : -1); }
+
+int gameDrawArtifact(Call& c)
+{
+    if (c.args[0] < 1 || c.args[0] > 4)
+        return fault(c, "a quality is 1 treasure to 4 relic");
+    const int id = randomArtifact(1 << c.args[0]);
+    return id >= 0 ? number(c, id) : refuse(c, "the map bans them all");
+}
+
+int gameGossip(Call& c)
+{
+    return words(c, cRandomTavernText[Random(0, 255)]);
+}
+
+int gameRecruit(Call& c)
+{
+    const int faction = c.args[0], tier = c.args[1] - 1;
+    if (unsigned(faction) >= kNumTownTypes || unsigned(tier) >= kNumCreatureTypesPerTown)
+        return fault(c, "a town has a faction of 0 to 8 and dwellings of level 1 to 7");
+    const int unit = gDwellingType[faction][tier + (c.args[2] ? kNumCreatureTypesPerTown : 0)];
+    return handle(c, findCreature(unit) ? unit : -1);
 }
 
 int gameRoll(Call& c)

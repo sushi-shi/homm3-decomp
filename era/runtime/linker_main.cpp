@@ -1,5 +1,6 @@
 #include "../bridge.h"
 #include "../rule_api.h"
+#include "era_schema.h"
 
 #include <cstdio>
 #include <cstring>

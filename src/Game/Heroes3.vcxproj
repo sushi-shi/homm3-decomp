@@ -232,6 +232,9 @@
     <ClCompile Include="era_rule_actions.cpp" />
     <ClCompile Include="era_world_api.cpp" />
     <ClCompile Include="era_world_map.cpp" />
+    <ClCompile Include="era_world_contents.cpp" />
+    <ClCompile Include="era_world_army.cpp" />
+    <ClCompile Include="era_world_catalog.cpp" />
     <ClCompile Include="era_world_town.cpp" />
     <ClCompile Include="era_world_ui.cpp" />
     <ClCompile Include="era_world_hero.cpp" />
@@ -582,6 +585,7 @@
     <ClInclude Include="..\..\include\Game\era_quest_log.h" />
     <ClInclude Include="..\..\include\Game\era_random.h" />
     <ClInclude Include="..\..\include\Game\era_randomizer.h" />
+    <ClInclude Include="..\..\include\Game\era_occasion.h" />
     <ClInclude Include="..\..\include\Game\era_rank_window.h" />
     <ClInclude Include="..\..\include\Game\era_ranks.h" />
     <ClInclude Include="..\..\include\Game\era_relics.h" />

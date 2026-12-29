@@ -9,6 +9,8 @@ namespace Era {
 // The general hook points of the rules, see era/DESIGN.md. Each one tells
 // the rules what happens and to whom. None of them knows a mechanic.
 
+// The map is read, see MapRead in era/schema.py.
+void mapRead();
 // Before the game's own visit. True if a rule took the visit over.
 bool visiting(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.

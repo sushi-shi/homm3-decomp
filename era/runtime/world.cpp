@@ -1,8 +1,10 @@
 #include "events.h"
+#include "era_world.h"
 #include "lua.h"
 #include "lualib.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstring>
 #include <new>
 
@@ -73,7 +75,9 @@ int perform(lua_State* L, const Member& m, int subject, int first)
     if (m.what == MemberKind::Command || m.what == MemberKind::Set)
         require(!frame.preview, Text(m.name) + " would change the game during a hint or an estimate");
 
-    World::Call call{};
+    // The room for results is large. Clear only what comes before it.
+    World::Call call;
+    std::memset(static_cast<void*>(&call), 0, offsetof(World::Call, out));
     call.op = m.op;
     call.id = subject;
     call.feature = frame.handler->owner.c_str();

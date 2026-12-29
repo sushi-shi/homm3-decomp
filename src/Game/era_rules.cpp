@@ -636,7 +636,8 @@ void endTurn()
     if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
         return;
     Rules::turn(giCurPlayer, false);
-    TurnOrder end(TurnPhaseEnd, giCurPlayer, false);
+    Occasion rules(onTurnEnded, giCurPlayer);
+    TurnOrder end(TurnPhaseEnd, giCurPlayer, false, -1, &rules);
     if (!end.before(1599))
         return;
     aiTurn(giCurPlayer,true);
@@ -664,7 +665,10 @@ void endTurn()
 void startTurn(int player)
 {
     const bool first = opensDay();
-    TurnOrder begin(TurnPhaseBegin, player, first);
+    // The rules on TurnStarted with a priority above 10000 run in this
+    // phase, the others once the interest of the morning is paid.
+    Occasion rules(onTurnStarted, player, first);
+    TurnOrder begin(TurnPhaseBegin, player, first, -1, &rules, 10000);
     const bool later = gpGame->get_current_turn() > 1;
     if (!begin.before(4000))
         return;
@@ -677,6 +681,7 @@ void startTurn(int player)
         if (!starting.finish())
             return;
         startAI();
+        rules.before(13990);
     }
     Rules::turn(player, true);
     if (!begin.before(3900))
@@ -756,7 +761,7 @@ void startTurn(int player)
     // next is paid only for the bars that he had before.
     if (!begin.finish() || !settleTurn(first))
         return;
-    TurnOrder ready(TurnPhaseReady, player, first);
+    TurnOrder ready(TurnPhaseReady, player, first, -1, &rules);
     if (!ready.before(2900))
         return;
     if (first)

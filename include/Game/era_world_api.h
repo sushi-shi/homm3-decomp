@@ -1,7 +1,7 @@
 #ifndef HOMM3_ERA_WORLD_API_H
 #define HOMM3_ERA_WORLD_API_H
 
-#include "era_world.h"
+#include "bridge.h"
 
 namespace Era {
 namespace World {
@@ -15,6 +15,11 @@ public:
     WindowScope();
     ~WindowScope();
 };
+// Once after a handler: guard zones, quests and the view follow the changes
+// it made on the map.
+void settle();
+// Puts the rules' saved changes of the game's tables back after loading.
+void restoreCatalog();
 }
 }
 

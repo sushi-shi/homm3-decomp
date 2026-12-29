@@ -21,8 +21,8 @@ class Ref:
 
 @dataclass(frozen=True)
 class List:
-    """Up to 256 numbers or handles. As an argument up to 64 numbers, or the
-    rows of a list as texts."""
+    """Numbers or handles, up to `results` of them. The game faults on more.
+    As an argument up to 64 numbers, or the rows of a list as texts."""
     item: object
 
 
@@ -56,6 +56,9 @@ class Entity:
 
 entities = {}
 members = []
+# The room for a list the game returns. Every object of one kind on the
+# largest map fits.
+results = 4096
 
 
 def entity(name, cpp, doc):
@@ -102,13 +105,34 @@ get("Game", "week", INT, "1 to 4.")
 get("Game", "month", INT, "From 1.")
 get("Game", "difficulty", INT, "0 easy to 4 impossible.")
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
+get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
+get("Game", "size", INT, "The side of the map in squares.")
+get("Game", "layers", INT, "1, or 2 with an underground.")
+get("Game", "towns", List(Ref("Town")), "Every town, by number.")
+get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 query("Game", "player", [("color", INT)], Ref("Player"), "The player of a color, 0 red to 7 pink.")
 query("Game", "hero", [("id", INT)], Ref("Hero"), "A hero by number.")
 query("Game", "town", [("id", INT)], Ref("Town"), "A town by number.")
 query("Game", "object", [("x", INT), ("y", INT), ("z", INT)], Ref("Object"),
       "What stands on a map square, nothing for bare ground.")
+query("Game", "objects", [("kind", INT)], List(Ref("Object")),
+      "Every object of a kind, level by level and row by row. One under a hero or a boat counts.")
+query("Game", "creature", [("id", INT)], Ref("Creature"), "A creature, nothing if this game lacks it.")
+query("Game", "square", [("x", INT), ("y", INT), ("z", INT)], Ref("Square"), "A square of the map, nothing beyond its edge.")
+get("Game", "generated", BOOL, "The map comes from the random map generator.")
+get("Game", "victory", INT, "The map's special victory condition: 0 an artifact, 1 creatures, 2 a resource, 3 a town "
+    "upgrade, 4 the Grail, 5 a hero, 6 a town, 7 a band, 8 every dwelling, 9 every mine, 10 a delivery, -1 none.")
+query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing if this game lacks it.")
+query("Game", "recruit", [("faction", INT), ("level", INT), ("upgraded", BOOL)], Ref("Creature"),
+      "What the dwelling of a level, 1 to 7, breeds in the towns of a faction.")
+query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
+query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
+command("Game", "drawArtifact", [("quality", INT)],
+        "Draw from the game's pool, 1 treasure to 4 relic. Each artifact comes once until its class is used up, and "
+        "a class without any gives way to the others. Nothing when the map bans them all.", result=INT)
+command("Game", "gossip", [], "Draw a line of tavern talk.", result=TEXT)
 # Saved numbers. Scripts use them through era/rules/api/state.luau, which
 # gives each field a name, a scope and a type.
 query("Game", "stored", [("name", TEXT), ("scope", INT), ("owner", INT)], INT,
@@ -139,7 +163,15 @@ get("Town", "hall", INT, "1 village hall to 4 capitol.")
 get("Town", "fort", INT, "0 none to 3 castle.")
 get("Town", "visitor", Ref("Hero"), "The hero at the gate.")
 get("Town", "garrison", Ref("Hero"), "The hero inside.")
+get("Town", "x", INT, "Column of the entrance.")
+get("Town", "y", INT, "Row of the entrance.")
+get("Town", "z", INT, "0 on the surface, 1 underground.")
+get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
+get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
 query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
+query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
+command("Town", "forbid", [("building", INT)],
+        "Take a building from the town's plans. Refused if it stands or was forbidden before.")
 
 entity("Hero", "hero", "A hero.")
 get("Hero", "id", INT, "The hero's number.")
@@ -152,6 +184,20 @@ var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 9999.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 query("Hero", "skill", [("id", INT)], INT, "Rank of a secondary skill, 0 for none.")
+get("Hero", "captive", BOOL, "Waits in a prison on the map.")
+get("Hero", "available", BOOL, "May appear in a tavern.")
+get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
+get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a creature, 2 a resource, "
+    "3 a spell, 5 speed, 7 dragons.")
+get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
+get("Hero", "army", Ref("Army"), "The hero's troops.")
+query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
+command("Hero", "setSkill", [("id", INT), ("rank", INT)],
+        "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
+command("Hero", "equip", [("artifact", INT)],
+        "Give an artifact, worn if its place is free. Refused if the pack is full.")
+command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
+        "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first.")
 get("Hero", "x", INT, "Column on the map.")
 get("Hero", "y", INT, "Row on the map.")
 get("Hero", "z", INT, "0 on the surface, 1 underground.")
@@ -162,12 +208,91 @@ command("Hero", "fight", [("creature", INT), ("count", INT)],
         "True if the hero won and still serves the same player.")
 
 entity("Object", "NewmapCell", "Something on the adventure map, named by its square.")
-get("Object", "kind", INT, "The kind of object, see the catalog.")
+get("Object", "kind", INT, "The kind of object, see the catalog. A hero or a boat hides what it stands on.")
+get("Object", "site", INT, "The kind beneath a hero or a boat, otherwise the same as `kind`.")
 get("Object", "subtype", INT, "Which one of that kind.")
 get("Object", "x", INT, "Column on the map.")
 get("Object", "y", INT, "Row on the map.")
 get("Object", "z", INT, "0 on the surface, 1 underground.")
 get("Object", "square", INT, "The number of its square, the owner of a saved field.")
+get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
+get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")
+# One set of names for what the kinds of objects hold.
+var("Object", "amount", INT, "How much it holds: the gold of a pile or a chest, the units of another pile, a campfire "
+    "or a windmill, or the size of a band.")
+var("Object", "resource", INT, "What a pile, a campfire or a windmill gives, -1 for other objects.")
+var("Object", "artifact", INT, "The artifact lying there, hidden in a chest or carried by a band, -1 for none.")
+var("Object", "lesson", INT, "The skill a Witch Hut teaches, -1 for other objects.")
+get("Object", "spell", INT, "The spell of a scroll, -1 for other objects.")
+var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
+var("Object", "steadfast", BOOL, "A band that never flees.")
+var("Object", "grows", BOOL, "A band that grows every week.")
+get("Object", "emptied", BOOL, "A creature bank that has been cleared.")
+command("Object", "addArtifact", [("artifact", INT)], "Add an artifact to the treasure of a creature bank.")
+query("Object", "fits", [("kind", INT), ("subtype", INT)], BOOL,
+      "Whether another object could stand here with the same entrance, covering only ground that is closed now.")
+command("Object", "replace", [("kind", INT), ("subtype", INT)],
+        "Put another object in its place, with the same entrance. The handle then names the new object. It starts empty, "
+        "except for a dwelling or a bank, which the game stocks. Refused if it does not fit.")
+command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
+get("Object", "owner", Ref("Player"), "The player whose flag flies there.")
+get("Object", "town", Ref("Town"), "The town, if the object is one.")
+get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
+
+entity("Square", "NewmapCell", "A square of the map, with or without an object.")
+get("Square", "number", INT, "The number of the square.")
+get("Square", "x", INT, "Column.")
+get("Square", "y", INT, "Row.")
+get("Square", "z", INT, "0 on the surface, 1 underground.")
+get("Square", "terrain", INT, "The ground, see the catalog.")
+get("Square", "water", BOOL, "Open water.")
+get("Square", "blocked", BOOL, "Nobody can enter it.")
+get("Square", "entrance", BOOL, "The entrance of an object.")
+get("Square", "object", Ref("Object"), "What covers it.")
+command("Square", "place", [("kind", INT), ("subtype", INT)],
+        "Put an object on open ground, its lower right corner on this square. Refused if something is in the way.")
+
+entity("Army", "armyGroup", "Seven places for troops: a hero's, a town's or the guards of a map object.")
+get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to right.")
+query("Army", "count", [("creature", INT)], INT, "How many of a creature.")
+command("Army", "add", [("creature", INT), ("count", INT)],
+        "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
+
+entity("Troop", "armyGroup", "One of the seven places of an army.")
+get("Troop", "slot", INT, "The place, 1 to 7.")
+get("Troop", "creature", INT, "The creature, -1 for an empty place.")
+var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers dilute its experience.")
+command("Troop", "become", [("creature", INT)],
+        "Turn the stack into another creature. It keeps its count, experience and banner.")
+
+# Rows of the game's tables. A change lasts for the running game: it is
+# saved, and undone when the game ends.
+entity("Creature", "TCreatureTypeTraits", "A kind of creature.")
+get("Creature", "id", INT, "The creature's number.")
+get("Creature", "name", TEXT, "One of them.")
+get("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
+get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
+get("Creature", "attack", INT, "Attack skill.")
+get("Creature", "defense", INT, "Defense skill.")
+get("Creature", "ranged", BOOL, "Whether it shoots.")
+var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
+
+entity("Artifact", "TArtifactTraits", "An artifact.")
+get("Artifact", "id", INT, "The artifact's number.")
+get("Artifact", "name", TEXT, "Its name.")
+get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
+get("Artifact", "banned", BOOL, "The map forbids it.")
+get("Artifact", "disabled", BOOL, "The game never draws it.")
+var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
+
+entity("Skill", "const TSSkillTraits", "A secondary skill.")
+get("Skill", "id", INT, "The skill's number.")
+get("Skill", "banned", BOOL, "No hero of this map learns it.")
+
+entity("Spell", "const TSpellTraits", "A spell.")
+get("Spell", "id", INT, "The spell's number.")
+get("Spell", "level", INT, "1 to 5.")
+get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
 # list, such as a resource with its amount, an artifact, a spell, or a
@@ -300,13 +425,11 @@ def shared_header():
                 "    int listc;",
                 "    const char* feature;",
                 "    int preview;",
-                "    int out[256];",
-                "    int outc;",
                 "    char reply[4096];",
+                "    int outc;",
+                f"    int out[{results}];   // only the first outc mean anything",
                 "};",
                 "enum Answer { Fault = -1, Refused = 0, Done = 1 };",
-                "#ifndef _WIN32", "typedef int (*Gate)(Call*);", "#else",
-                "typedef int (__cdecl *Gate)(Call*);", "#endif",
                 "}", "}", "#pragma pack(pop)", "#endif"])
     return out
 

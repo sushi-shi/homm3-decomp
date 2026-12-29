@@ -6,10 +6,12 @@ class TAbstractFile;
 namespace Era {
 // Saved numbers of the rules. A field has a name such as "treasury.refill"
 // and holds one number for each owner of its scope: the game, a player, a
-// hero, a town or a map square. The engine gives the names no meaning.
-// A missing number is zero.
+// hero, a town, a map square or a row of one of the game's tables. The
+// engine gives the names no meaning, except those it keeps itself for the
+// changed tables. A missing number is zero.
 namespace Store {
-enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeCount };
+// Saved with each field. Append new scopes and keep the span.
+enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeRow, ScopeCount, ScopeSpan = 16 };
 bool validName(const char* name);
 bool validOwner(int scope, int owner);
 int get(const char* name, int scope, int owner);

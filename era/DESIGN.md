@@ -60,12 +60,12 @@ handles and the Luau types are generated from it.
 | Player | color, human, team, resources, towns, heroes | give and take resources, set team, activate a vacant seat | built |
 | Hero | stats, skills, spells, worn and packed artifacts, army, position, movement, mana, level, class, owner | experience, stat, skill rank, spell, artifact, troops, movement, mana, teleport, dismiss, hire, rename | built in part |
 | Town | faction, buildings, garrison, visitor, dwellings, owner | build, demolish, add stock, change owner or faction, allow or forbid a building | built in part |
-| Map object | kind, subtype, position, owner, contents by kind | place, remove, replace, set contents, move | planned |
-| Map square | terrain, road, object, who sees it | change terrain, reveal, show to the player | planned |
-| Army slot | creature, count | add, remove, replace, upgrade | planned |
+| Map object | kind, subtype, position, owner, contents by kind | place, remove, replace, set contents, move | built in part |
+| Map square | terrain, road, object, who sees it | change terrain, reveal, show to the player | built in part |
+| Army slot | creature, count | add, remove, replace, upgrade | built in part |
 | Battle | sides, heroes, field, round, hexes | obstacles, scenery, end, replay | planned |
 | Battle stack | creature, count, health, position, stats, flags, spells | damage, heal, kill, raise, summon, effect, stat change, move, act, change type | planned |
-| Catalog row | creature, spell, artifact, skill, hero type | override a value or a text for this game | planned |
+| Catalog row | creature, spell, artifact, skill, hero type | override a value or a text for this game | built in part |
 | Dialogs | | message, question, choice of pictures, list, check marks, amount, text input, popup, custom window, battle log line, sound | built |
 
 ## Hooks

@@ -61,6 +61,9 @@
 #include "era_cells.h"
 #include "era_ranks.h"
 #include "era_randomizer.h"
+#include "era_hooks.h"
+#include "era_occasion.h"
+#include "era_world_api.h"
 #include "era_factions.h"
 #include "era_creatures.h"
 #include "era_emissary.h"
@@ -982,6 +985,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     restoreGrowth();
     configureGear(true);
     applyArtifactRules();
+    World::restoreCatalog();
     loadArtifactLocks();
     // Take the map's original snapshot first, then reconstruct the full
     // price and finally apply the current player's discount.
@@ -1068,6 +1072,7 @@ void readInstructions()
     presetHeroes();
     classSetup();
     randomSkills();
+    mapRead();
 }
 
 // PI and OnAfterErmInstructions: the numbers for skills change once the map is complete.
@@ -1078,8 +1083,11 @@ void mapComplete()
     careerRates();
 }
 
+// The rules on MapPrepared run between these steps. The numbers are the
+// places of the steps in the original order of the scripts.
 static void beginMap()
 {
+    Occasion rules(onMapPrepared);
     reportOwnScripts();
     // gem_fixes.erm 386-395 writes the level cap with UN:J1. Training,
     // experience awards and the save header consult this same map field.
@@ -1108,6 +1116,7 @@ static void beginMap()
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(THeroID(h)), false);
     varyMap();                           // 771
+    rules.before(7700);
     replaceNavigators();                 // 773
     // Night merchants draw after monster loot and before WoG's chests.
     SiteScan(SiteStageScatter).scatter();
@@ -1128,6 +1137,7 @@ static void beginMap()
             supply.visit(*cell,at);
     }
     convertWorld(true);
+    rules.before(6900);
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
             hero* who=gpGame->GetHero(THeroID(c));
@@ -1141,6 +1151,7 @@ static void beginMap()
     setupObjects(SiteStageMood);
     setupObjects(SiteStageStrength);
     setupObjects(SiteStageDiplomacy);
+    rules.finish();
 }
 
 // CalledBeforeTurn1New of WoG (0x4F04F6), after "newday.wav" and before the events of the map.
@@ -1200,7 +1211,8 @@ void tavernArmies(int player)
 void newDay()
 {
     beginDay();
-    TurnOrder day(TurnPhaseDay, -1, true);
+    Occasion rules(onDayStarted);
+    TurnOrder day(TurnPhaseDay, -1, true, -1, &rules);
     const bool monday = gpGame->day == 1, later = gpGame->get_current_turn() > 1;
     if (!day.before(5200))
         return;

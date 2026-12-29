@@ -3,7 +3,9 @@
 
 // Shared by the files that implement the members of era/world.py:
 // era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
-// era_world_map.cpp and era_world_ui.cpp. A member checks its arguments against the live game
+// era_world_map.cpp, era_world_contents.cpp, era_world_army.cpp,
+// era_world_catalog.cpp and era_world_ui.cpp.
+// A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
 #include "terrain.h"
@@ -13,7 +15,10 @@
 #include "hero.h"
 #include "town.h"
 #include "mapcell.h"
+#include "armygrp.h"
+#include "sskilltraits.h"
 #include "era.h"
+#include "era_world.h"
 #include "era_world_api.h"
 
 namespace Era {
@@ -27,7 +32,10 @@ int gone(Call& c, const char* kind);
 // Results.
 int number(Call& c, int value);
 int words(Call& c, const char* text);
+// A list that outgrows the call is a fault, never a shorter list.
 void append(Call& c, int value);
+// A handle, or nothing for a negative id.
+int handle(Call& c, int id);
 
 playerData* findPlayer(int color);
 hero* findHero(int id);
@@ -39,10 +47,30 @@ struct WindowItem;
 ScriptWindow* findWindow(int id);
 WindowItem* findItem(int id);
 type_point squarePoint(int id);
+// An army is named by its holder and the holder's number in its pool, a
+// place in it by the army and the slot:
+//
+//     27   23 22                  3 2    0
+//    +-------+---------------------+------+
+//    | holder|       number        | slot |   a troop
+//    +-------+---------------------+------+
+//            the same without the slot         an army
+enum Holder { HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank };
+int armyOf(Holder holder, int index);
+armyGroup* findArmy(int id);
+armyGroup* findTroop(int id);
+NewmapCell* findSquare(int id);
+TCreatureTypeTraits* findCreature(int id);
+TArtifactTraits* findArtifact(int id);
+const TSSkillTraits* findSkill(int id);
+const TSpellTraits* findSpell(int id);
 int squareOf(int x, int y, int z);
 int colorOf(const playerData& self);
 // The color, or -1 for nobody.
 int owner(int color);
+// The victory condition or a quest asks for the artifact or for a set that
+// it belongs to.
+bool wantedArtifact(int id);
 // Dialogs belong to the person at this computer during their own turn.
 bool watching();
 

@@ -340,6 +340,41 @@ assign. `help` is what a right click on it explains. A list tells its
 marked row in `row`. The window closes with `w:close()`, or when the
 handler ends. [world.py](world.py) lists every member.
 
+## Change the map or keep time
+
+`MapPrepared` runs once on the first day, when the whole map is in place.
+`DayStarted` runs before the first player's turn of a day, `TurnStarted`
+and `TurnEnded` around every player's turn. A handler goes through the map
+itself:
+
+```luau
+local function patrols(_: E.MapPrepared, _: E.MapPreparedResult)
+    for _, mine in ipairs(game:objects(C.object.mine)) do
+        local army = mine.guards
+        if army and not mine.owner and #army.troops == 0 then
+            army:add(C.creature.pikeman, G.roll(10, 20))
+        end
+    end
+end
+```
+
+`game:objects(kind)` lists every object of a kind. An object can be
+replaced, removed and filled, and `game:square(x, y, z):place(kind,
+subtype)` puts a new one on open ground. These commands return `false`
+when something does not fit. `game:creature(id)` and its likes for
+artifacts, skills and spells are rows of the game's tables. Assigning a
+field of a row, such as `unit.growth = 12`, lasts for the running game and
+is saved with it.
+
+The game prepares things itself between the listeners of these hooks.
+A listener's `priority` is its place among them. See `beginMap` and
+`newDay` in [era_world.cpp](../src/Game/era_world.cpp) and `startTurn` in
+[era_rules.cpp](../src/Game/era_rules.cpp). Listeners of `TurnStarted`
+above 10000 run early in the morning, the others once the income is
+settled.
+
+## The older site interface
+
 The WoG sites still use [V.site](rules/api/visit.luau) over the older
 `Landmark`, `AdventureQuery` and `Visit` events until they move.
 

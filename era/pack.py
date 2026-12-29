@@ -333,7 +333,7 @@ def profile_text(names):
 
 
 def bundle(programs, modules, encounters, profiles):
-    header = schema.generate()["era_events.h"]
+    header = schema.generate()["era_schema.h"]
     version = int(re.search(r"schemaId = 0x([0-9a-f]+)", header)[1], 16)
     pack = bytearray(f"ERA-LUAU-2 {version}\n".encode())
 

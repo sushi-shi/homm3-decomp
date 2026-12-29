@@ -1,13 +1,18 @@
 #ifndef ERA_BRIDGE_H
 #define ERA_BRIDGE_H
 #include "era_events.h"
-#include "era_world.h"
 
 #ifndef _WIN32
 #define __cdecl
 #endif
 
 namespace Era {
+// One gate carries every read and command of a running script. The record
+// and its members are in era_world.h, see era/world.py.
+namespace World {
+struct Call;
+typedef int (__cdecl *Gate)(Call*);
+}
 // The DLL owns the runtime. No STL types, allocators, exceptions or Luau
 // objects cross the compiler boundary. The game owns all event buffers.
 struct Error { char text[512]; };

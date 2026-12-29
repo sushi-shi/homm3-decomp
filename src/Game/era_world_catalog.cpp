@@ -1,0 +1,130 @@
+#include "era_world_impl.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "era_creatures.h"
+#include "era_landmarks.h"
+#include "era_store.h"
+#include "era_world_api.h"
+
+// Rows of the game's tables. A rule's change is written to the table and
+// kept as a saved number, so it comes back with the saved game. The tables
+// are put back when the game ends, see restoreTraits.
+namespace Era {
+extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
+
+namespace World {
+
+TCreatureTypeTraits* findCreature(int id)
+{
+    return id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id) ? &creatureTable[id] : NULL;
+}
+
+TArtifactTraits* findArtifact(int id)
+{
+    return unsigned(id) < kNumArtifactTypes && artifactTable[id].m_name && *artifactTable[id].m_name ?
+        &artifactTable[id] : NULL;
+}
+
+const TSSkillTraits* findSkill(int id)
+{
+    return unsigned(id) < kNumSecSkills ? &akSSkillTraits[id] : NULL;
+}
+
+const TSpellTraits* findSpell(int id)
+{
+    return unsigned(id) < kNumSpells ? &akSpellTraits[id] : NULL;
+}
+
+// -------------------------------------------------------------- Creature
+
+// The saved number of a changed cell is its value plus one, because a
+// missing number is zero.
+static int change(Call& c, const char* column, i32& cell, int low, int high)
+{
+    if (c.args[0] < low || c.args[0] > high)
+        return fault(c, "the value is out of range");
+    if (!Store::set(column, Store::ScopeRow, c.id, c.args[0] + 1))
+        return refuse(c, "the saved game is full");
+    cell = c.args[0];
+    return Done;
+}
+
+static void restore(const char* column, int id, i32& cell)
+{
+    const int saved = Store::get(column, Store::ScopeRow, id);
+    if (saved)
+        cell = saved - 1;
+}
+
+static const char* const creatureGrowthColumn = "creature.growth";
+static const char* const artifactQualityColumn = "artifact.quality";
+
+void restoreCatalog()
+{
+    int id;
+    for (id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
+        TCreatureTypeTraits* unit = findCreature(id);
+        if (unit)
+            restore(creatureGrowthColumn, id, unit->growthRate);
+    }
+    for (id = 0; id < kNumArtifactTypes; ++id) {
+        TArtifactTraits* item = findArtifact(id);
+        i32 quality = -1;
+        restore(artifactQualityColumn, id, quality);
+        if (item && quality >= 0)
+            item->m_class = 1 << quality;
+    }
+}
+
+int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
+int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_name); }
+int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.townType); }
+int creatureTier(TCreatureTypeTraits& self, Call& c) { return number(c, self.level + 1); }
+int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
+int creatureDefense(TCreatureTypeTraits& self, Call& c) { return number(c, self.defenseSkill); }
+int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
+int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
+int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
+{
+    return change(c, creatureGrowthColumn, self.growthRate, 0, 1000);
+}
+
+// -------------------------------------------------------------- Artifact
+
+int artifactId(TArtifactTraits&, Call& c) { return number(c, c.id); }
+int artifactName(TArtifactTraits& self, Call& c) { return words(c, self.m_name); }
+int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
+int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
+int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
+
+// The table keeps the class as one of five bits.
+int artifactQuality(TArtifactTraits& self, Call& c)
+{
+    int quality = 0;
+    while (quality < 4 && self.m_class != 1 << quality)
+        ++quality;
+    return number(c, self.m_class == 1 << quality ? quality : 0);
+}
+
+int artifactQualitySet(TArtifactTraits& self, Call& c)
+{
+    i32 quality;
+    const int answer = change(c, artifactQualityColumn, quality, 0, 4);
+    if (answer == Done)
+        self.m_class = 1 << quality;
+    return answer;
+}
+
+// ----------------------------------------------------------------- Skill
+
+int skillId(const TSSkillTraits&, Call& c) { return number(c, c.id); }
+int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDisabled[c.id]); }
+
+// ----------------------------------------------------------------- Spell
+
+int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
+int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
+int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }
+
+}
+}

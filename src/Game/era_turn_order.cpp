@@ -645,10 +645,10 @@ void handOver(int from)
         settleTurn(firstSeat);
 }
 
-TurnOrder::TurnOrder(TurnPhaseNames phase, int player, bool first, int defeated)
+TurnOrder::TurnOrder(TurnPhaseNames phase, int player, bool first, int defeated, Occasion* rules, int base)
     : m_phase(phase), m_player(player), m_seat(giCurPlayer), m_defeated(defeated), m_first(first),
       m_actor(mapPhase(phase) ? MemoryActor::forMap() : MemoryActor::forPlayer(player)),
-      m_state(Inactive)
+      m_rules(m_actor.current() ? rules : NULL), m_base(base), m_state(Inactive)
 {
     if ((mapPhase(phase) ? player == -1 : unsigned(player) < kNumPlayers) &&
         (phase == TurnPhaseDefeat ? unsigned(defeated) < kNumPlayers && gpGame->playerDead[defeated] : defeated == -1) &&
@@ -684,25 +684,48 @@ bool TurnOrder::handlerFor(Event event, Listener& handler) const
     return false;
 }
 
+// The priority of the next rule on the general hook, on the scale of this phase.
+bool TurnOrder::ruleDue(int priority, bool drain, int& waiting) const
+{
+    if (!m_rules || !m_rules->next(waiting))
+        return false;
+    waiting -= m_base;
+    return drain ? !m_base || waiting > 0 : waiting > priority;
+}
+
+// A rule may fight. A rematch renews the actor, as in resumeBattle.
+void TurnOrder::runRule()
+{
+    m_rules->run();
+    if (!m_actor.current() && m_actor.sameMap() && m_seat == giCurPlayer)
+        m_actor = mapPhase(m_phase) ? MemoryActor::forMap() : MemoryActor::forPlayer(m_player);
+}
+
 bool TurnOrder::advance(int priority, bool drain)
 {
-    if (m_state == Inactive)
+    int waiting = 0;
+    if (m_state == Inactive && (!m_rules || !m_rules->next(waiting)))
         return true;
     if (m_state == Interrupted || !current()) {
         m_state = Interrupted;
         return false;
     }
-    while (m_state == Pending && (drain || m_listener.priority > priority)) {
-        if (m_phase != TurnPhaseStarting || subscribed(onTurnActor, m_listener.module))
+    for (;;) {
+        const bool subscriber = m_state == Pending && (drain || m_listener.priority > priority);
+        const bool rule = ruleDue(priority, drain, waiting) && (!subscriber || waiting > m_listener.priority);
+        if (!rule && !subscriber)
+            return true;
+        if (rule)
+            runRule();
+        else if (m_phase != TurnPhaseStarting || subscribed(onTurnActor, m_listener.module))
             visit(-1);
         if (!current()) {
             m_state = Interrupted;
             return false;
         }
-        if (!nextListener(m_listener))
+        if (!rule && !nextListener(m_listener))
             m_state = Complete;
     }
-    return true;
 }
 
 void TurnOrder::heroes(int walk, bool refresh)

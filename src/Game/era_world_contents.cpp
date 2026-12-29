@@ -1,0 +1,468 @@
+#include "era_world_impl.h"
+#include "adventureobjecttype.h"
+#include "adventuremapwindow.h"
+#include "advmgr.h"
+#include "artifact.h"
+#include "creature_bank.h"
+#include "era_bank_rewards.h"
+#include "era_cells.h"
+#include "era_creature_bank.h"
+#include "era_creatures.h"
+#include "era_calendar.h"
+#include "era_dwelling_types.h"
+#include "era_sites.h"
+#include "resourcemanager.h"
+#include "seerhut.h"
+#include "winmgr.h"
+#include "state.h"
+
+#include <limits.h>
+#include <set>
+#include <stdio.h>
+#include <vector>
+
+// What a map object holds, and the commands that put one object in the
+// place of another. The game packs the contents of each kind into its own
+// layout of one word. A rule sees the same few names for all of them.
+namespace Era {
+namespace World {
+
+static bool s_changed, s_bandsChanged;
+
+// The saved object keeps its own copy of the word.
+static int keep(NewmapCell& self)
+{
+    std::vector<CObject>& objects = gpGame->worldMap.Objects;
+    if (unsigned(self.object_type_index) < objects.size())
+        objects[self.object_type_index].extraInfo = self.extraInfo;
+    return Done;
+}
+
+static void changed(bool band)
+{
+    s_changed = true;
+    s_bandsChanged = s_bandsChanged || band;
+}
+
+// Guard zones and quests follow a changed band, and the view any change.
+// Once after a handler is enough, whatever it has touched.
+void settle()
+{
+    if (!s_changed || !gpGame)
+        return;
+    if (s_bandsChanged) {
+        gpGame->SetupAdjacentMons();
+        refreshQuests();
+    }
+    s_changed = s_bandsChanged = false;
+    if (gpAdvManager && gpAdvManager->advWindow && gpWindowManager &&
+        gpWindowManager->TopWindow() == gpAdvManager->advWindow) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen();
+    }
+}
+
+// ----------------------------------------------------- the word of a kind
+
+int objectAmount(NewmapCell& self, Call& c)
+{
+    switch (self.type) {
+    case RESOURCE: {
+        const int count = self.IsCustomized() ? int(self.custom_resource_info.qty) : int(self.extraInfo);
+        return number(c, self.objectIndex == GOLD ? count * 100 : count);
+    }
+    case CAMPFIRE: return number(c, int(self.extraInfo) >> 4);
+    case WINDMILL: return number(c, self.wind_mill_info.amount);
+    case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * 500);
+    case MONSTER: return number(c, self.monster_info.qty);
+    default: return number(c, 0);
+    }
+}
+
+int objectAmountSet(NewmapCell& self, Call& c)
+{
+    const int amount = c.args[0];
+    if (amount < 0)
+        return fault(c, "an amount cannot be negative");
+    switch (self.type) {
+    case RESOURCE: {
+        const int unit = self.objectIndex == GOLD ? 100 : 1;
+        if (amount % unit || amount / unit >= 1 << 19)
+            return refuse(c, "a pile of gold holds hundreds, and no pile more than 524287 units");
+        self.custom_resource_info.qty = amount / unit;
+        return keep(self);
+    }
+    case CAMPFIRE:
+        if (amount > 0xffff)
+            return refuse(c, "too much for a campfire");
+        self.extraInfo = unsigned(amount) << 4 | (self.extraInfo & 15);
+        return keep(self);
+    case WINDMILL:
+        if (amount > 15)
+            return refuse(c, "a windmill gives up to 15");
+        self.wind_mill_info.amount = amount;
+        return keep(self);
+    case TREASURE_CHEST:
+        if (amount % 500 || amount > 7500)
+            return refuse(c, "a chest holds up to 7500 gold in steps of 500");
+        self.treasure_info.is_artifact = false;
+        self.treasure_info.gold_amount = amount / 500;
+        return keep(self);
+    case MONSTER:
+        if (!amount || amount > 4095)
+            return refuse(c, "a band has 1 to 4095 creatures");
+        self.monster_info.qty = amount;
+        return keep(self);
+    default:
+        return refuse(c, "this object holds no amount");
+    }
+}
+
+int objectResource(NewmapCell& self, Call& c)
+{
+    switch (self.type) {
+    case RESOURCE: return number(c, self.objectIndex);
+    case CAMPFIRE: return number(c, self.extraInfo & 15);
+    case WINDMILL: return number(c, self.wind_mill_info.resource);
+    default: return number(c, -1);
+    }
+}
+
+int objectResourceSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= GOLD)
+        return fault(c, "one of the six goods besides gold");
+    switch (self.type) {
+    case CAMPFIRE:
+        self.extraInfo = (self.extraInfo & ~15u) | unsigned(c.args[0]);
+        return keep(self);
+    case WINDMILL:
+        self.set_windmill(EGameResource(c.args[0]), short(self.wind_mill_info.amount));
+        return keep(self);
+    default:
+        return refuse(c, "this object has no choice of goods");
+    }
+}
+
+int objectArtifact(NewmapCell& self, Call& c)
+{
+    switch (self.type) {
+    case ARTIFACT: return number(c, self.objectIndex);
+    case TREASURE_CHEST: return number(c, self.TreasureIsArtifact() ? int(self.treasure_info.artifact) : -1);
+    case SEA_CHEST:
+        return number(c, self.GetSeaChestReward() == const_sea_chest_artifact ? int(self.sea_chest_info.artifact) : -1);
+    case MONSTER: return number(c, read(MonsterLoot, tile(squarePoint(c.id))) - 1);
+    default: return number(c, -1);
+    }
+}
+
+int objectArtifactSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    if (self.type == MONSTER) {
+        store(MonsterLoot, tile(squarePoint(c.id)), c.args[0] + 1);
+        return Done;
+    }
+    if (self.type != TREASURE_CHEST)
+        return refuse(c, "only a chest or a band can hide an artifact");
+    self.treasure_info.is_artifact = true;
+    self.treasure_info.artifact = TArtifact(c.args[0]);
+    return keep(self);
+}
+
+int objectSpell(NewmapCell& self, Call& c)
+{
+    if (self.type != SPELL_SCROLL)
+        return number(c, -1);
+    // A scroll whose author's record is missing has no known spell.
+    if (self.IsCustomized() && unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size())
+        return number(c, -1);
+    const int spell = self.IsCustomized() ? int(self.custom_spell_scroll_info.spell) : int(self.extraInfo);
+    return number(c, unsigned(spell) < kNumSpells ? spell : -1);
+}
+
+int objectLesson(NewmapCell& self, Call& c)
+{
+    return number(c, self.type == WITCH_HUT ? int(self.witch_hut_info.skill) : -1);
+}
+
+int objectLessonSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSecSkills)
+        return fault(c, "unknown secondary skill");
+    if (self.type != WITCH_HUT)
+        return refuse(c, "only a Witch Hut teaches a skill of its own");
+    self.set_witch_skill(TSecondarySkill(c.args[0]));
+    return keep(self);
+}
+
+// ------------------------------------------------------------ bands
+
+int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER ? monsterMood(self) : 0); }
+
+int objectMoodSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) > 10)
+        return fault(c, "a mood is 0 to 10");
+    if (self.type != MONSTER)
+        return refuse(c, "only a band has a mood");
+    self.monster_info.disposition = c.args[0];
+    return keep(self);
+}
+
+int objectSteadfast(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER && self.monster_info.never_flee); }
+
+int objectSteadfastSet(NewmapCell& self, Call& c)
+{
+    if (self.type != MONSTER)
+        return refuse(c, "only a band can flee");
+    self.monster_info.never_flee = c.args[0];
+    return keep(self);
+}
+
+int objectGrows(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER && !self.monster_info.dont_grow); }
+
+int objectGrowsSet(NewmapCell& self, Call& c)
+{
+    if (self.type != MONSTER)
+        return refuse(c, "only a band grows");
+    self.monster_info.dont_grow = !c.args[0];
+    return keep(self);
+}
+
+// ------------------------------------------------- what the map asks for
+
+typedef std::bitset<kNumArtifactTypes> Items;
+
+static void need(Items& wanted, int id)
+{
+    if (unsigned(id) >= kNumArtifactTypes)
+        return;
+    wanted.set(id);
+    const int recipe = akArtifactTraits[id].m_comboType;
+    if (unsigned(recipe) < kNumCombinationArtifacts)
+        wanted |= g_combinationArtifacts[recipe].m_components;
+}
+
+// The victory condition and the quests, with the parts of a wanted set.
+bool wantedArtifact(int id)
+{
+    Items wanted;
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    if (win.Type == eVCAquireArtifact || win.Type == eVCTransportArtifact)
+        need(wanted, win.ArtifactNum);
+    const std::vector<type_quest*>& quests = gpGame->worldMap.m_quests;
+    for (int i = 0; i < int(quests.size()); ++i) {
+        if (quests[i]->get_type() != eQuestBringArtifacts)
+            continue;
+        const std::vector<TArtifact>& items = static_cast<const type_artifact_quest*>(quests[i])->m_artifacts;
+        for (int j = 0; j < int(items.size()); ++j)
+            need(wanted, items[j]);
+    }
+    return unsigned(id) < kNumArtifactTypes && wanted[id];
+}
+
+static bool wantedBand(const type_point& at)
+{
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    if (win.Type == eVCDefeatMonster && win.MonsterX == at.x && win.MonsterY == at.y && win.MonsterZ == at.z)
+        return true;
+    const std::vector<type_quest*>& quests = gpGame->worldMap.m_quests;
+    for (int i = 0; i < int(quests.size()); ++i)
+        if (quests[i]->get_type() == eQuestDefeatMonster &&
+            static_cast<const type_monster_quest*>(quests[i])->m_position == at)
+            return true;
+    return false;
+}
+
+int objectGoal(NewmapCell& self, Call& c)
+{
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    switch (self.type) {
+    case ARTIFACT: return number(c, wantedArtifact(self.objectIndex));
+    case MONSTER: return number(c, wantedBand(squarePoint(c.id)));
+    case RESOURCE: return number(c, win.Type == eVCAccumulateResource && win.ResourceType == self.objectIndex);
+    case CREATURE_GENERATOR_1:
+    case CREATURE_GENERATOR_4: return number(c, win.Type == eVCFlagAllCreatureGenerators);
+    case MINE: return number(c, win.Type == eVCFlagAllMines);
+    case TOWN: {
+        MapTarget it;
+        if (targetAt(squarePoint(c.id), it) && findTown(it.pool))
+            return townGoal(gpGame->townPool[it.pool], c);
+        return number(c, 0);
+    }
+    default: return number(c, 0);
+    }
+}
+
+int objectCustom(NewmapCell& self, Call& c)
+{
+    switch (self.type) {
+    case RESOURCE:
+    case SPELL_SCROLL:
+        return number(c, self.IsCustomized() &&
+            (unsigned(self.get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size() || !plainPickup(self)));
+    case ARTIFACT: return number(c, self.IsCustomized() || self.GetArtifactPrice() != const_free_artifact);
+    case MONSTER: return number(c, self.IsCustomized());
+    default: return number(c, 0);
+    }
+}
+
+// ---------------------------------------------------------------- banks
+
+static type_creature_bank* bank(NewmapCell& self)
+{
+    if (bankOf(self.type, self.objectIndex) < 0 || unsigned(self.creature_bank_info.index) >= gpGame->creature_banks.size())
+        return NULL;
+    return &gpGame->creature_banks[self.creature_bank_info.index];
+}
+
+int objectEmptied(NewmapCell& self, Call& c) { return number(c, bank(self) && self.creature_bank_info.empty); }
+
+int objectAddArtifact(NewmapCell& self, Call& c)
+{
+    type_creature_bank* store = bank(self);
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    if (!store || self.creature_bank_info.empty)
+        return refuse(c, "no bank with a treasure stands here");
+    store->artifacts.push_back(TArtifact(c.args[0]));
+    return Done;
+}
+
+// ---------------------------------------------------------- replacements
+
+// Whether this game can fill an object of this kind.
+static bool supplied(int kind, int subtype)
+{
+    if (kind == CREATURE_GENERATOR_1) {
+        const TCreatureType* types = dwellingCreatures(kind, subtype);
+        return types && unitAvailable(types[0]);
+    }
+    if (kind == CREATURE_BANK) {
+        const int row = bankOf(kind, subtype);
+        return row >= 0 && (row < 11 || !bankTraits(row).m_name.empty());
+    }
+    if (kind == MONSTER)
+        return unitAvailable(subtype);
+    return true;
+}
+
+int objectFits(NewmapCell& self, Call& c)
+{
+    type_point corner;
+    return number(c, self.type != HERO && self.type != BOAT && supplied(c.args[0], c.args[1]) &&
+        fitsSite(self, squarePoint(c.id), c.args[0], c.args[1], self.GroundSet, corner));
+}
+
+// The new object keeps the entrance E of the old one. It starts empty: a
+// rule fills in what the kind needs. Dwellings and banks are stocked here,
+// because their contents live in lists of the game.
+int objectReplace(NewmapCell& self, Call& c)
+{
+    const int kind = c.args[0], subtype = c.args[1], ground = self.GroundSet;
+    const bool band = self.type == MONSTER || kind == MONSTER;
+    const type_point gate = squarePoint(c.id);
+    type_point corner;
+    if (self.type == HERO || self.type == BOAT || !supplied(kind, subtype) ||
+        !fitsSite(self, gate, kind, subtype, ground, corner))
+        return refuse(c, "the object does not fit here");
+    if (kind == CREATURE_GENERATOR_1) {
+        generator next;
+        next.genClass = CREATURE_GENERATOR_1;
+        next.genType = short(subtype);
+        next.mapX = gate.x;
+        next.mapY = gate.y;
+        next.mapZ = gate.z;
+        next.Initialize(-1);
+        if (!placeSite(&self, corner, kind, subtype, ground, gpGame->generatorPool.size(), EraseAndPlace))
+            return refuse(c, "the map is full");
+        gpGame->generatorPool.push_back(next);
+    } else {
+        if (!placeSite(&self, corner, kind, subtype, ground, 0, EraseAndPlace))
+            return refuse(c, "the map is full");
+        NewmapCell& cell = *gpGame->get_cell(gate);
+        if (kind == CREATURE_BANK)
+            fillPlacedBank(cell, bankOf(kind, subtype));
+        else
+            keep(cell);
+    }
+    changed(band);
+    return Done;
+}
+
+int objectRemove(NewmapCell& self, Call& c)
+{
+    if (!gpAdvManager || self.type == HERO || self.type == BOAT || self.type == TOWN || !self.is_trigger)
+        return refuse(c, "only an object with an entrance can go, and no hero, boat or town");
+    changed(self.type == MONSTER);
+    gpAdvManager->EraseObj(&self, squarePoint(c.id), true);
+    return Done;
+}
+
+// --------------------------------------------------------------- Square
+
+int squareTerrain(NewmapCell& self, Call& c) { return number(c, self.GroundSet); }
+int squareWater(NewmapCell& self, Call& c) { return number(c, self.GroundSet == eTerrainWater); }
+int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked); }
+int squareEntrance(NewmapCell& self, Call& c) { return number(c, self.is_trigger); }
+int squareNumber(NewmapCell&, Call& c) { return number(c, c.id); }
+int squareX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
+int squareY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
+int squareZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
+int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
+
+static bool open(const NewmapCell& cell, bool water)
+{
+    return !cell.IsBlocked && !cell.is_trigger && cell.type != EVENT && cell.type != HERO && cell.type != BOAT &&
+        (cell.GroundSet == eTerrainWater) == water;
+}
+
+// Say once what the installation lacks. A rule may try for every square.
+static bool pictured(int kind, int subtype)
+{
+    const CObjectType* shape = hasTemplate(kind, subtype) ?
+        gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype) : NULL;
+    if (shape && (shape->m_mapTypeId >= 0 || ResourceManager::PointToSpriteResource(shape->ImageName.c_str())))
+        return true;
+    static std::set<int> known;
+    if (known.insert(kind * 65536 + subtype).second) {
+        char text[100];
+        sprintf(text, "Object %d/%d cannot be placed: its template or picture is missing", kind, subtype);
+        report(text);
+    }
+    return false;
+}
+
+// The square takes the lower right corner C of the object. Every square the
+// object covers, enters or closes must be open ground of the same sort.
+//
+//     . # #
+//     . E C
+int squarePlace(NewmapCell& self, Call& c)
+{
+    const int kind = c.args[0], subtype = c.args[1];
+    const type_point at = squarePoint(c.id);
+    if (kind <= NOTHING || kind >= ADVENTURE_OBJECT_TRAIT_COUNT || subtype < 0)
+        return fault(c, "unknown kind of map object");
+    if (!pictured(kind, subtype))
+        return refuse(c, "this game has no such object or lacks its picture");
+    const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype);
+    const bool water = self.GroundSet == eTerrainWater;
+    for (int dy = 0; dy < shape->Height; ++dy)
+        for (int dx = 0; dx < shape->Width; ++dx) {
+            const unsigned bit = CObjectType::_getBitPos(dx, dy);
+            if ((dx || dy) && shape->PassableMask[bit] && !shape->TriggerMask[bit] && !shape->PlacementMask[bit])
+                continue;
+            const NewmapCell* cell = findObject(squareOf(at.x - dx, at.y - dy, at.z));
+            if (!cell || !open(*cell, water))
+                return refuse(c, "something is in the way");
+        }
+    gpGame->InsertObject(at.x, at.y, at.z, TAdventureObjectType(kind), subtype, 0);
+    changed(kind == MONSTER);
+    return Done;
+}
+
+}
+}

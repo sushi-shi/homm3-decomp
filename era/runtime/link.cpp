@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "era_schema.h"
 
 namespace Era::Rules {
 namespace {

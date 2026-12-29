@@ -27,7 +27,7 @@ struct FateLine {
 };
 
 // Flag 1 of HE:Y: the value and the days replace those of an entry of the same kind.
-void setFate(hero* who, int kind, int value, int days);
+bool setFate(hero* who, int kind, int value, int days);
 // Flag 2: both are added to them.
 void addFate(hero* who, int kind, int value, int days);
 // Flag 3.

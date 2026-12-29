@@ -8,6 +8,8 @@
 #include "adventureobjecttype.h"
 #include "era.h"
 #include "era_hooks.h"
+#include "era_occasion.h"
+#include "era_world_api.h"
 #include "bridge.h"
 
 #include <string.h>
@@ -30,13 +32,84 @@ bool inPlay(const hero& who)
 
 }
 
+Occasion::Occasion(Event hook, int player, bool first)
+    : m_player(player), m_seat(giCurPlayer), m_first(first), m_pending(firstListener(hook, m_next))
+{
+}
+
+bool Occasion::next(int& priority) const
+{
+    if (!m_pending || m_seat != giCurPlayer || !activeListener(m_next))
+        return false;
+    priority = m_next.priority;
+    return true;
+}
+
+void Occasion::run()
+{
+    switch (m_next.event) {
+    case onMapPrepared: {
+        MapPrepared e;
+        MapPreparedResult r;
+        emitOne(m_next, e, r);
+        break;
+    }
+    case onDayStarted: {
+        DayStarted e;
+        DayStartedResult r;
+        emitOne(m_next, e, r);
+        break;
+    }
+    case onTurnStarted: {
+        TurnStarted e = { m_player, m_first };
+        TurnStartedResult r;
+        emitOne(m_next, e, r);
+        break;
+    }
+    case onTurnEnded: {
+        TurnEnded e = { m_player };
+        TurnEndedResult r;
+        emitOne(m_next, e, r);
+        break;
+    }
+    default:
+        break;
+    }
+    World::settle();
+    m_pending = nextListener(m_next);
+}
+
+void Occasion::before(int priority)
+{
+    int waiting;
+    while (next(waiting) && waiting > priority)
+        run();
+}
+
+void Occasion::finish()
+{
+    int waiting;
+    while (next(waiting))
+        run();
+}
+
+void mapRead()
+{
+    MapRead e;
+    MapReadResult r;
+    emit(e, r);
+    World::settle();
+}
+
 bool visiting(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisiting) || !inPlay(who))
         return false;
     Visiting e = { who.id, square(at), human };
     VisitingResult r = {0};
-    return emit(e, r) && r.handled;
+    const bool answered = emit(e, r);
+    World::settle();
+    return answered && r.handled;
 }
 
 void visited(const hero& who, const type_point& at, bool human)
@@ -46,6 +119,7 @@ void visited(const hero& who, const type_point& at, bool human)
     Visited e = { who.id, square(at), human };
     VisitedResult r;
     emit(e, r);
+    World::settle();
 }
 
 void looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,

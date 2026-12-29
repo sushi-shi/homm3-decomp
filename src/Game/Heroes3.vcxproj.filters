@@ -534,6 +534,15 @@
     <ClCompile Include="era_world_map.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_world_contents.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="era_world_army.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="era_world_catalog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_world_api.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1494,6 +1503,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_randomizer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\era_occasion.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_rank_window.h">

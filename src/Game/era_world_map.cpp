@@ -1,5 +1,7 @@
 #include "era_world_impl.h"
 #include "adventureobjecttype.h"
+#include "era_cells.h"
+#include "era_creature_bank.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -14,11 +16,59 @@ namespace World {
 // The call's id is the square. The cell alone does not know where it lies.
 
 int objectKind(NewmapCell& self, Call& c) { return number(c, self.type); }
+int objectSite(NewmapCell& self, Call& c) { return number(c, canUncover(&self) ? self.get_map_object() : self.type); }
 int objectSubtype(NewmapCell& self, Call& c) { return number(c, self.objectIndex); }
 int objectX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
 int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
 int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
 int objectSquare(NewmapCell&, Call& c) { return number(c, c.id); }
+
+int objectTown(NewmapCell&, Call& c)
+{
+    MapTarget it;
+    return handle(c, targetAt(squarePoint(c.id), it) && it.kind == TOWN ? it.pool : -1);
+}
+
+int objectGuards(NewmapCell&, Call& c)
+{
+    MapTarget it;
+    if (!targetAt(squarePoint(c.id), it))
+        return handle(c, -1);
+    switch (it.kind) {
+    case TOWN: return handle(c, armyOf(HeldByTown, it.pool));
+    case GARRISON: return handle(c, armyOf(HeldByGarrison, it.pool));
+    case MINE: return handle(c, armyOf(HeldByMine, it.pool));
+    case CREATURE_GENERATOR_1:
+    case CREATURE_GENERATOR_4: return handle(c, armyOf(HeldByDwelling, it.pool));
+    default: return handle(c, bankOf(it.kind, it.subtype) >= 0 ? armyOf(HeldByBank, it.pool) : -1);
+    }
+}
+
+int objectOwner(NewmapCell& self, Call& c)
+{
+    MapTarget it;
+    if (self.type == HERO)
+        return number(c, unsigned(self.extraInfo) < kNumHeroes ? owner(gpGame->heroPool[self.extraInfo].playerOwner) : -1);
+    if (!targetAt(squarePoint(c.id), it))
+        return handle(c, -1);
+    if (it.kind == SHIPYARD || it.kind == LIGHTHOUSE) {
+        ExtraInfoUnion info;
+        info.extraInfo = gpGame->get_cell(type_point(it.x, it.y, it.z))->get_map_extraInfo();
+        if (it.kind == SHIPYARD)
+            return number(c, owner(info.shipyard_info.owner));
+        return number(c, info.extraInfo < gpGame->minePool.size() ? owner(gpGame->minePool[info.extraInfo].playerOwner) : -1);
+    }
+    if (it.pool < 0)
+        return handle(c, -1);
+    switch (it.kind) {
+    case TOWN: return number(c, owner(gpGame->townPool[it.pool].playerOwner));
+    case GARRISON: return number(c, owner(gpGame->garrisonPool[it.pool].playerOwner));
+    case MINE: return number(c, owner(gpGame->minePool[it.pool].playerOwner));
+    case CREATURE_GENERATOR_1:
+    case CREATURE_GENERATOR_4: return number(c, owner(gpGame->generatorPool[it.pool].get_owner()));
+    default: return handle(c, -1);
+    }
+}
 
 }
 }
