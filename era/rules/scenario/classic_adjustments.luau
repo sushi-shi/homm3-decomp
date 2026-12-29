@@ -15,6 +15,21 @@ local function darkness(e: E.TravelShroud, r: E.TravelShroudResult)
     end
 end
 
+local function alternatives(_e: E.EngineOptions, r: E.EngineOptionsResult)
+    -- On a corpse, these units can move instead of raising the dead.
+    r.moveInstead[C.creature.pitLord] = true
+    r.moveInstead[C.creature.archangel] = true
+    r.moveInstead[C.creature.supremeArchangel] = true
+end
+
+local function confirmation(e: E.ScreenControls, r: E.ScreenControlsResult)
+    if e.screen ~= "dialog" then return end
+    -- Space already swaps town heroes or advances the placement queue.
+    local sprite = string.lower(e.sprite)
+    if sprite == "tsbtns.def" or sprite == "icm012.def" or sprite == "icm012q.def" then return end
+    r.confirmSpace = true
+end
+
 local function repairs(e: E.Scenario, r: E.ScenarioResult)
     -- Griffin Cliff keeps the same campaign slot in every language.
     if e.campaignId == 0 and e.scenario == 3 then
@@ -123,6 +138,7 @@ local function walk(e: E.StackWalk, r: E.StackWalkResult)
 end
 
 return table.freeze({
-    darkness = darkness, repairs = repairs, auras = auras, assembly = assembly, tactics = tactics,
+    darkness = darkness, repairs = repairs, alternatives = alternatives, confirmation = confirmation,
+    auras = auras, assembly = assembly, tactics = tactics,
     battles = battles, keymaster = keymaster, restoreGuild = restoreGuild, walk = walk,
 })

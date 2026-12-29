@@ -14,6 +14,8 @@
 #include "era_display.h"
 #include "era_language.h"
 #include "era_marked_spells.h"
+#include "era_options.h"
+#include "bridge.h"
 #include "era_pixels.h"
 #include "era_settings.h"
 #include "era_turns.h"
@@ -318,8 +320,11 @@ bool battleBarInput(combatManager& battle, const message& msg)
 {
     if (s_spellSide >= 0 && s_spellSide == battle.currControl) {
         if (msg.id == MESSAGE_KEY_DOWN) {
-            const bool mode = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
-                msg.codeX >= KEYCODE_1 && msg.codeX <= KEYCODE_1 + 2 && moduleSetting("attack_modes") >= 0;
+            // Pinned spells use keyboard order (1 through 0). Bindings are
+            // indexed by the digit printed on the key.
+            const int slot = msg.codeX - KEYCODE_1;
+            const bool mode = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) && unsigned(slot) < SpellSlots &&
+                engine().battleKeys[(slot + 1) % SpellSlots] != SwitchToNone;
             if (!mode && markedSpellKey(battle, s_spellSide, msg.codeX))
                 return true;
         }

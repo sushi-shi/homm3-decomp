@@ -45,7 +45,12 @@
   "market_gifts": {
     "description": "Click town income at a marketplace to send another player one resource or your entire available treasury. You can send Mithril too.",
     "messages": {
-      "hint": "Click here to send resources or view other marketplace offers."
+      "hint": "Click here to send resources or view other marketplace offers.",
+      "send": "Send {resource}",
+      "all": "Send all resources",
+      "quantity": "Send how much? You have {available:int}.",
+      "recipient": "Who should receive these resources?",
+      "full": "The recipient cannot accept that amount."
     },
     "events": {"Scenario": "holdings.gifts", "TownNote": "holdings.marketHint"}
   },

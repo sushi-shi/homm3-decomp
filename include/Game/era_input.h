@@ -12,7 +12,8 @@ struct type_point;
 namespace Era {
 enum Screen {
     AdventureScreen, BattleScreen, HeroScreen, MeetingScreen, TownScreen,
-    RecruitScreen, HallScreen, KingdomScreen, OptionsScreen, GuildScreen, TownMenuScreen, BattleMarginScreen, SpellbookScreen
+    RecruitScreen, HallScreen, KingdomScreen, OptionsScreen, GuildScreen, TownMenuScreen, BattleMarginScreen, SpellbookScreen,
+    DialogScreen
 };
 struct Listener;
 struct ScreenCommand;

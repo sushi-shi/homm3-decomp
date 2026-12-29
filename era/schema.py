@@ -1018,7 +1018,7 @@ editCommand = Choice("close toggle hero town more troops training gear experienc
 upgradeOffer = record("UpgradeOffer", source=creatureId, target=creatureId, count=stock, price=Array(stock, 7))
 upgradeQuote = record("UpgradeQuote", town=integer, guest=integer, governor=integer, wallet=wallet,
                       units=Array(upgradeOffer, 14))
-screen = Choice("adventure battle hero meeting town recruit hall kingdom options guild townMenu battleMargin spellbook")
+screen = Choice("adventure battle hero meeting town recruit hall kingdom options guild townMenu battleMargin spellbook dialog")
 # Normalize host input before invoking a rule. Slot numbering starts at
 # zero within the named control. Only a digit has a number, only a placed
 # extension control has a button name. Logical keys never carry scan codes.
@@ -1069,9 +1069,12 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
                        x=Range(0,4096), y=Range(0,4096), width=Range(0,4096), height=Range(0,4096),
                        key=controlKey, replaces=replacement, hint=Text(200), help=Text(480), optional=bool,
                        needsTownMenu=bool)
+# A dialog query describes one existing confirmation button by its sprite.
+# The same shortcut decision is available before a scenario starts.
 event("ScreenControls", dict(screen=screen, player=integer, enhancements=Range(-1, 511),
-                             width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext),
-      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool), query=True)
+                             width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
+                             sprite=Text(64)),
+      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool), query=True)
 # The first message replaces the base text. Suffixes follow in listener order.
 hintKind = Choice("date route surrender status help guild upgrade markedSpell spell")
 previewLine = Choice("none book hit rise heal loss sacrifice raise")
@@ -1832,8 +1835,17 @@ event("TownProject", dict(step=projectStep, town=integer, faction=Range(0,8), sl
                           wallet=wallet, memory=memoryCells),
       dict(action=projectAction, slot=Range(-1,6), increase=amount, cost=Array(stock,8),
            message=Text(640), memory=memoryEdits), actions=True)
+# A marketplace row sends one or more identical lots to a chosen player.
+# An empty quantity prompt means one fixed lot. The host displays the exact
+# resources and recipient for confirmation before either wallet changes.
+marketLot = record("MarketLot", label=Text(96), title=Text(64), question=Text(160),
+                   maximum=stock, amounts=Array(stock,8))
+marketOrders = record("MarketOrders", prompt=Text(180), full=Text(180), recipient=Array(bool,8),
+                      count=Range(0,9), rows=Array(marketLot,9))
 event("TownNote", dict(kind=Choice("dwellings hall growth castle income marketplace"),
-                       number=amount, owner=Range(-1,7)), dict(message=Text(300)), query=True)
+                       number=amount, owner=Range(-1,7), wallet=wallet, mithril=bool,
+                       active=Array(bool,8), resources=Array(Text(64),8)),
+      dict(message=Text(300), orders=marketOrders), query=True)
 
 
 # The assignments provider owns a hero's saved posting. It sees the target
@@ -1927,11 +1939,13 @@ optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
 event("Preferences", dict(original=stock, value=stock, applied=bool),
       dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True)
 
-# The options that WoG's program reads by itself.
+# Battle digits name the actions a stack can select by keyboard. Shift
+# reserves a declared digit over a pinned spell. The command itself still
+# goes through ScreenCommand and the current stack's legal action list.
 event("EngineOptions",dict(commanders=bool),
       dict(normalDwellings=bool,towers=bool,leaveTroops=bool,leaveArtifacts=bool,rejoin=bool,
            demolition=bool,gatherCreatures=bool,gatherGuards=bool,centaurs=bool,noCheats=bool,
-           everyMap=bool))
+           everyMap=bool,battleKeys=Array(screenMode,10),moveInstead=Array(bool,197)))
 event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
       dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
            spells=Array(bool,70),substitute=Array(Range(-1,69),70),boxOrder=Array(Range(0,70),70),

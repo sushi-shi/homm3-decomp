@@ -4,12 +4,21 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 
+type Mode = "melee" | "ranged" | "magic"
+local modes: {Mode} = {"melee", "ranged", "magic"}
+
+local function attackKeys(_e: E.EngineOptions, r: E.EngineOptionsResult)
+    for digit, action in ipairs(modes) do
+        r.battleKeys[digit] = action
+    end
+end
+
 local function mode(e: E.ScreenCommand, r: E.ScreenCommandResult)
     if e.screen ~= "battle" or e.device ~= "keyboard" or not e.down or e.alt or e.ctrl or e.key ~= "digit"
         or not e.localSide or e.actor < 0 or e.actor == C.creature.astralSpiritA or e.actor == C.creature.astralSpiritD
-        or e.digit < 1 or e.digit > 3 then return end
+        or e.digit < 1 or e.digit > #modes then return end
     r.action = "mode"
-    r.mode = if e.digit == 1 then "melee" elseif e.digit == 2 then "ranged" else "magic"
+    r.mode = modes[e.digit]
 end
 
 local function saveKey(e: E.ScreenCommand, r: E.ScreenCommandResult)
@@ -113,7 +122,7 @@ local function openMessages(e: E.ScreenCommand, r: E.ScreenCommandResult)
 end
 
 return table.freeze({
-    mode = mode, saveKey = saveKey, slot = slot, wallpaper = wallpaper,
+    attackKeys = attackKeys, mode = mode, saveKey = saveKey, slot = slot, wallpaper = wallpaper,
     movement = movement, mana = mana, reorder = reorder, sign = sign,
     renameHero = renameHero, renameTown = renameTown, preferences = preferences,
     messages = messages, options = options, openMessages = openMessages,

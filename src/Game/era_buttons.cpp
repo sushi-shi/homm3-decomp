@@ -7,7 +7,7 @@
 #include "town.h"
 #include "button.h"
 #include "inputmgr.h"
-#include "era_repairs.h"
+#include "era_profile.h"
 #include "window.h"
 #include "resourcemanager.h"
 #include "modpicture.h"
@@ -150,7 +150,8 @@ void declarations(Screen screen, int width, int height, const std::vector<widget
         ScreenControlsResult r = {0};
         if (!emitOne(who, e, r))
             continue;
-        const char* error = r.spellBar ? "a spell bar belongs in the battle margin" :
+        const char* error = r.confirmSpace ? "a confirmation shortcut belongs on a dialog button" :
+                            r.spellBar ? "a spell bar belongs in the battle margin" :
                             r.count > e.room ? "too many controls on this screen" : NULL;
         for (int i = 0; !error && i < r.count; ++i)
             error = reserve(e, r.items[i], who, accepted, widgets);
@@ -260,16 +261,22 @@ void decorateMapHint(const AdventureLook& event, char* text, unsigned capacity)
     memcpy(text + (prefix ? 0 : size), added.c_str(), added.size() + (prefix ? 0 : 1));
 }
 
-// 0x10008350 hooks button::button only. Space swaps town heroes or
-// advances a stack during placement. ChooseAttack.dll 0x10002EE8
-// replaces the latter exception (0x46BC7D) with icm012q.def.
+// Only existing confirmation controls may gain a second shortcut.
+// Ask the menu profile until a running scenario owns the controls.
 bool spaceConfirms(int id, int hotkey, const char* image)
 {
     if (!image || (id != DIALOG_RETURN_OK && id != DIALOG_RETURN_ACCEPT && hotkey != KEYCODE_ENTER))
         return false;
-    if (!stricmp(image, "tsbtns.def") || !stricmp(image, "icm012.def") || !stricmp(image, "icm012q.def"))
+    const bool playing = plugins();
+    if (!playing && (network() || (!menuRevision() && !prepareMenu())))
         return false;
-    return plugins() ? archRepairs() : !network() && nextSetting("gem_fixes") >= 0;
+    ScreenControls e = {0};
+    e.screen = DialogScreen;
+    e.player = playing ? giCurPlayer : -1;
+    e.enhancements = -1;
+    strncpy(e.sprite, image, sizeof(e.sprite) - 1);
+    ScreenControlsResult r = {0};
+    return (playing ? emit(e, r) : queryMenu(e, r)) && !r.count && !r.spellBar && r.confirmSpace;
 }
 
 void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height)
@@ -381,7 +388,7 @@ bool hasControl(Screen screen, const char* module, const char* name)
 {
     for (Bindings::const_iterator i = s_bindings.begin(); i != s_bindings.end(); ++i) {
         const Added& item = i->second;
-        if (item.screen == screen && item.module == module && item.name == name &&
+        if (item.screen == screen && item.module == module && (!name || item.name == name) &&
             activeListener(item.origin) && gpWindowManager && item.control->parentWindow == gpWindowManager->lastActive)
             return true;
     }

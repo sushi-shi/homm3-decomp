@@ -109,16 +109,21 @@ static VisitRecord visitRecord(const Visit& e, int i)
 
 // The day of a bad mixture belongs to the flask. Equipment changes
 // and level gains keep their full permanent values during recovery.
+static int mixtureDay(int id)
+{
+    return personal(id, 48) + 1;
+}
+
 void recordMixture(const hero& who)
 {
-    store(PersonalState, personal(who.id, 48) + 1, gpGame->get_current_turn());
+    store(PersonalState, mixtureDay(who.id), gpGame->get_current_turn());
 }
 
 int dailyPower(const hero* who, int base)
 {
     if (base > 1 && gpGame && plugins() && unsigned(who->id) < kNumHeroes &&
         who == gpGame->GetHero(who->id)) {
-        const int day = read(PersonalState, personal(who->id, 48) + 1);
+        const int day = read(PersonalState, mixtureDay(who->id));
         if (day > 0 && day == gpGame->get_current_turn())
             return base - 1;
     }
@@ -1568,15 +1573,19 @@ void startSites()
             }
 }
 
-// Every Monday after the first, or only the first one of a month.
 void reopenLandmarks()
 {
-    if (subscribed(onBattleResult, "potion_fountains"))
-        for (int id = 0; id < kNumHeroes; ++id) {
-            const int key = personal(id, 48) + 1;
-            if (read(PersonalState, key) && read(PersonalState, key) != gpGame->get_current_turn())
-                store(PersonalState, key, 0);
-        }
+    if (!plugins())
+        return;
+    // Every accepted power loss expires at dawn, whoever proposed it.
+    const int today = gpGame->get_current_turn();
+    for (int id = 0; id < kNumHeroes; ++id) {
+        const int key = mixtureDay(id);
+        const int day = read(PersonalState, key);
+        if (day && day != today)
+            store(PersonalState, key, 0);
+    }
+    // Every Monday after the first, or only the first one of a month.
     if (!handles(onLandmark) || gpGame->day != 1 || gpGame->get_current_turn() < 2)
         return;
     for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)

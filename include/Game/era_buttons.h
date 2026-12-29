@@ -33,6 +33,7 @@ struct ButtonOwner {
 // An inactive control or another window cannot issue a command.
 bool buttonOwner(Screen screen, int id, ButtonOwner& owner);
 // Whether the front window received an optional button, even if disabled.
+// A null name matches any control owned by the listener on this screen.
 bool hasControl(Screen screen, const char* module, const char* name);
 // Shows the text of the right click. False for other widgets.
 bool addedHelp(Screen screen, int widget);

@@ -24,9 +24,11 @@
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_modes.h"
+#include "era_options.h"
 #include "era_repairs.h"
 #include "era_skills.h"
 #include "era_talents.h"
+#include "bridge.h"
 
 #include <string.h>
 
@@ -269,6 +271,15 @@ static bool selectAttack(AttackChoice choice)
     return false;
 }
 
+static bool meleeShortcut()
+{
+    const EngineOptionsResult& controls = engine();
+    for (int digit = 0; digit < 10; ++digit)
+        if (controls.battleKeys[digit] == SwitchToMelee)
+            return true;
+    return false;
+}
+
 // GetControl and a hero's spell both rebuild the list of available actions.
 // Check eligibility before applying a choice. Neither the cursor nor the
 // Defend menu should alter ammunition, spell charges or creature flags.
@@ -281,10 +292,9 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     const AttackChoice preference = who && battle.currControl == battle.currArmyGroup ?
         s_orders[battle.currArmyGroup][battle.currArmyIndex].preferred : AnyAttack;
     const bool cycling = archRepairs();
-    const bool keyboard = moduleSetting("attack_modes") >= 0;
-    if ((cycling || keyboard || preference != AnyAttack) &&
+    if ((cycling || preference != AnyAttack || handles(onScreenCommand)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
-        battle.IsLocalHuman[battle.currControl] && who->armyType != eCreatureNone &&
+        battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&
         (who->armyType < eCreatureCatapult || who->armyType > eCreatureArrowTower) &&
         !battle.is_computer_action(who)) {
         const int type = who->armyType;
@@ -293,10 +303,12 @@ void offerAttacks(combatManager& battle, bool afterSpell)
             for (int hex = 0; hex < COMBAT_GRID_CELLS && !target; ++hex)
                 target = who->can_cast_spell(hex);
         if (target) {
-            const bool raises = type == eCreaturePitFoe || type == eCreatureArchangel || type == eCreatureSupremeArchangel;
-            if (cycling && raises)
+            // A movement alternative can replace ordinary melee in the
+            // cycle. An explicit melee binding or a stack order keeps it.
+            const bool move = cycling && engine().moveInstead[type] && who->can_cast_resurrect();
+            if (move)
                 offer(CastAttack, MoveOnly);
-            if (keyboard || !raises || preference != AnyAttack)
+            if (!move || preference != AnyAttack || meleeShortcut())
                 offer(CastAttack, who->can_shoot(NULL) ? AnyAttack : MeleeAttack);
         }
         if (who->can_shoot(NULL))

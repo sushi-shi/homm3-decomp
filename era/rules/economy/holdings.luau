@@ -98,7 +98,44 @@ local function gifts(_e: E.Scenario, r: E.ScenarioResult)
 end
 
 local function marketHint(e: E.TownNote, r: E.TownNoteResult)
-    if e.kind == "income" then r.message = T.market_gifts.hint() end
+    local text = T.market_gifts
+    if e.kind == "income" then
+        r.message = text.hint()
+        return
+    end
+    if e.kind ~= "marketplace" or e.owner ~= e.wallet.player then return end
+    local orders = r.orders
+    local available = false
+    for player = 0, #e.active - 1 do
+        if e.active[player] and player ~= e.owner then
+            orders.recipient[player] = true
+            available = true
+        end
+    end
+    if not available then return end
+    orders.prompt = text.recipient()
+    orders.full = text.full()
+
+    -- Single resources are counted in units. The last row is one lot
+    -- containing the entire spendable balance, including optional Mithril.
+    local last = if e.mithril then C.resource.mithril else C.resource.gold
+    for id = 0, last do
+        local balance = e.wallet.resources[id]
+        if balance <= 0 then continue end
+        local row = orders.rows[orders.count]
+        row.label = text.send({resource = e.resources[id]})
+        row.title = e.resources[id]
+        row.question = text.quantity({available = balance})
+        row.maximum = balance
+        row.amounts[id] = 1
+        orders.count += 1
+    end
+    if orders.count == 0 then return end
+    local all = orders.rows[orders.count]
+    all.label = text.all()
+    all.maximum = 1
+    for id = 0, last do all.amounts[id] = math.max(0, e.wallet.resources[id]) end
+    orders.count += 1
 end
 
 local transferable = {[98]=true, [53]=true, [42]=true, [33]=true, [219]=true, [17]=true, [20]=true}

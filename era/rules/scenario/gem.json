@@ -13,6 +13,8 @@
     },
     "events": {
       "Scenario": "classic_adjustments.repairs",
+      "EngineOptions": "classic_adjustments.alternatives",
+      "ScreenControls": "classic_adjustments.confirmation",
       "ArtifactWork": "classic_adjustments.assembly",
       "KeymasterHint": "classic_adjustments.keymaster",
       "GuildRestoration": "classic_adjustments.restoreGuild",

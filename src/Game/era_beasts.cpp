@@ -442,9 +442,8 @@ bool leaveBehind(hero* who, const type_point& point, const char* hint)
         return true;
     gpAdvManager->CompleteDraw(true);
     gpAdvManager->UpdateScreen(0,1);
-    // gem_fixes.erm 526 hooks AddMonOnMap at 0x75702B. CompleteDraw alone
-    // keeps the hero panel with its old troop counts.
-    if (answer == DIALOG_RETURN_CHOICE_1 && moduleSetting("gem_fixes") >= 0)
+    // CompleteDraw leaves the hero panel showing its old troop counts.
+    if (answer == DIALOG_RETURN_CHOICE_1 && archRepairs())
         refreshMapLocators();
     // Native dialogs at 0x757426 and 0x75758E discard the old search
     // before showing the route past the new obstacle.

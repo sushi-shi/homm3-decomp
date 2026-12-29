@@ -1,7 +1,7 @@
 {
   "attack_modes": {
     "description": "On your stack's turn, press 1 for melee, 2 to shoot or 3 for a creature spell. Hold Shift to override a pinned spell. Switching spends no ammunition or spell charges.",
-    "events": {"ScreenCommand": "player_controls.mode"}
+    "events": {"EngineOptions": "player_controls.attackKeys", "ScreenCommand": "player_controls.mode"}
   },
   "custom_primary": {
     "exclusive": "primary_credit",
