@@ -166,7 +166,7 @@ static void clearHistory(int id)
         api->expire(api->session, Rules::Companion, id);
     }
     Store::expire(id);
-    static const Field single[] = {RuleCredits, RulePractice, PrimaryCredit, ScholarPool, AssassinsHired, KarmicBattles,
+    static const Field single[] = {RuleCredits, RulePractice, PrimaryCredit, AssassinsHired, KarmicBattles,
         TavernScore, TavernDate, GearDisabled, WarfareShown,
         SummonedWeek, ChestHex};
     int i;

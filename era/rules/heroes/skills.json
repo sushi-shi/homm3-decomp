@@ -31,8 +31,8 @@
       "tutoring": "Bank teaching experience on leveling. For example, reaching level 10 adds {credit:int}. At meetings both heroes spend one movement point per {experience:int} experience taught."
     },
     "events": {
-      "HeroLevel": "hero_education.award",
-      "ShareExperience": "hero_education.teach",
+      "LevelGained": "hero_education.award",
+      "HeroesMeet": "hero_education.meet",
       "Description": "hero_education.tutoringText"
     },
     "attributes": ["reward", "power"],

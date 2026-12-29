@@ -51,72 +51,6 @@ int experienceRoom(const hero& h)
     return max(0, cap - max(0, int(h.experience)));
 }
 
-static void teach(hero* teacher, hero* student, int credit, bool human)
-{
-    const int owner = teacher->playerOwner;
-    if (credit <= 0 || !teacher->SSLevel[eSecSkillMagicScholar] || owner != giCurPlayer ||
-        student->playerOwner != owner || (human && !gpGame->IsLocalHuman(owner)))
-        return;
-    const THeroID tutorID = teacher->id, pupilID = student->id;
-    const MemoryActor tutor = MemoryActor::forHero(tutorID, owner);
-    const MemoryActor pupil = MemoryActor::forHero(pupilID, owner);
-    const int day = gpGame->get_current_turn();
-    const int balance = read(ScholarPool, tutorID);
-    const int prior = student->experience;
-    const type_point from(teacher->mapX, teacher->mapY, teacher->mapZ);
-    const type_point to(student->mapX, student->mapY, student->mapZ);
-    ShareExperience e = {{0}};
-    strncpy(e.teacher, teacher->name, sizeof(teacher->name));
-    strncpy(e.student, student->name, sizeof(student->name));
-    e.female = !teacher->IsMale();
-    e.mastery = teacher->SSLevel[eSecSkillMagicScholar];
-    e.credit = min(credit, min(balance, experienceRoom(*student)));
-    e.movement = teacher->currMobility;
-    e.available = student->currMobility;
-    e.human = human;
-    ShareExperienceResult r = {0};
-    if (!emit(e, r) || r.experience <= 0 || r.experience > e.credit ||
-        r.cost <= 0 || r.cost > e.available || r.cost > e.movement)
-        return;
-    if (human) {
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return;
-    }
-    if (!tutor.current() || !pupil.current() || day != gpGame->get_current_turn() ||
-        owner != giCurPlayer || (human && !gpGame->IsLocalHuman(owner)))
-        return;
-    teacher = gpGame->GetHero(tutorID);
-    student = gpGame->GetHero(pupilID);
-    if (teacher->mapX != from.x || teacher->mapY != from.y || teacher->mapZ != from.z ||
-        student->mapX != to.x || student->mapY != to.y || student->mapZ != to.z ||
-        teacher->SSLevel[eSecSkillMagicScholar] != e.mastery || read(ScholarPool, tutorID) != balance ||
-        student->experience != prior || experienceRoom(*student) < r.experience ||
-        teacher->currMobility != e.movement || student->currMobility != e.available)
-        return;
-    teacher->currMobility -= r.cost;
-    student->currMobility -= r.cost;
-    store(ScholarPool, tutorID, balance - r.experience);
-    student->GiveExperience(r.experience, true, true);
-}
-
-void heroMeeting(hero* first, hero* other, bool human)
-{
-    meetScholar(first,other);
-    if (!handles(onShareExperience) || first == other || first->id == other->id ||
-        unsigned(first->playerOwner) >= kNumPlayers || first->playerOwner != other->playerOwner ||
-        unsigned(first->id) >= kNumHeroes || unsigned(other->id) >= kNumHeroes)
-        return;
-    // Experience earned through this meeting is usable at the next one.
-    int firstCredit = read(ScholarPool, first->id);
-    int otherCredit = read(ScholarPool, other->id);
-    const MemoryActor a = MemoryActor::forHero(first->id, first->playerOwner);
-    const MemoryActor b = MemoryActor::forHero(other->id, other->playerOwner);
-    teach(first, other, firstCredit, human);
-    if (a.current() && b.current())
-        teach(other, first, otherCredit, human);
-}
-
 void prepareArmy(hero* who, bool tavern)
 {
     if (!handles(onStartingArmy) || !who || unsigned(who->id) >= kNumHeroes ||
@@ -362,15 +296,11 @@ void improveStats(hero* who, const HeroLevelResult& r)
 bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r,
                 const Listener& listener)
 {
-    const int xp = read(ScholarPool, who->id);
     const int credit = read(PrimaryCredit, who->id);
-    if ((r.lessons && (xp < 0 || xp > INT_MAX - r.lessons)) ||
-        (r.credit && (!e.human || e.setup || plan.third || plan.banked || credit < 0 ||
+    if (r.credit && (!e.human || e.setup || plan.third || plan.banked || credit < 0 ||
           credit > INT_MAX - r.credit || !provides(listener, "primary_credit") ||
-          !subscribed(onHeroCommand, listener.module))))
+          !subscribed(onHeroCommand, listener.module)))
         return false;
-    if (r.lessons)
-        store(ScholarPool, who->id, xp + r.lessons);
     improveStats(who, r);
     // The level dialog has one line. A later lesson must leave room for
     // the note that already accompanied an earlier award.
@@ -461,7 +391,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     }
     if ((total && !grants && r.action != HeroLevelActionPrepare) ||
         total > (preparing ? 2 : e.phase == HeroLevelPhaseLessons ? 4 : 1) ||
-        ((r.credit || r.lessons) && (!grants || !award)) ||
+        (r.credit && (!grants || !award)) ||
         (r.note[0] && (!grants || (!entering && e.phase != HeroLevelPhaseLessons) || !total)) ||
         (r.notice[0] && r.action != HeroLevelActionPrepare) ||
         (r.representative && r.action != HeroLevelActionWarfare) ||

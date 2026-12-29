@@ -1701,7 +1701,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
     }
 
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
-        Era::heroMeeting(current_hero, target_hero, human_player);
+        Era::meetScholar(current_hero, target_hero);
         if (!Era::heroesMeet(*current_hero, *target_hero, human_player))
             return;
         Era::shareMachines(current_hero,target_hero,human_player);

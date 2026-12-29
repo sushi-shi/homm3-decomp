@@ -11,7 +11,6 @@ local function hero(e: E.CampaignHero, r: E.CampaignHeroResult)
     local arriving = e.actor.arriving
     if arriving and e.actor.owner < 0 then return end
     r.primary = G.enabled("custom_primary") and not G.enabled("third_class")
-    r.scholar = G.enabled("experience_exchange")
     r.mastery = G.enabled("advanced_classes")
     r.commander = commanders()
     r.reborn = not arriving and (G.enabled("mortal_heroes") or G.enabled("bounty_hunting"))

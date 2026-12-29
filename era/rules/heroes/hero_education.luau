@@ -4,8 +4,13 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Chance = require("../api/numbers")
+local State = require("../api/state")
+local W = require("../api/world")
 local spell = require("./hero_spells").id
 local skill = C.skill
+
+-- Experience a hero has learned to teach and has not taught yet.
+local tutoring = State.career("experience_exchange.credit")
 
 local function credit(rank: number, level: number): number
     return G.measure("reward", 0, {rank = rank, level = level})
@@ -15,24 +20,40 @@ local function lessonSize(rank: number): number
     return G.measure("power", 0, {rank = rank, low = 1})
 end
 
-local function award(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "award" or e.scholar <= 0 or e.level <= 0 then return end
-    r.action = "grant"
-    r.lessons = credit(e.scholar, e.level)
+local function award(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero = assert(e.hero)
+    local rank = hero:skill(skill.scholar)
+    if rank <= 0 or e.level <= 0 then return end
+    local total = tutoring:get(hero) + credit(rank, e.level)
+    if total <= Chance.maximum then tutoring:set(hero, total) end
 end
 
-local function teach(e: E.ShareExperience, r: E.ShareExperienceResult)
-    if e.mastery < 1 then return end
-    -- Each hero spends one movement point per whole lesson. Unused
-    -- credit stays with the tutor even after a change in rank.
-    local size = lessonSize(e.mastery)
-    r.cost = math.max(0, math.min(e.movement, e.available, e.credit // size))
-    r.experience = r.cost * size
-    if e.human and r.cost > 0 then
-        r.prompt = T.experience_exchange.offer({
-            teacher = e.teacher, student = e.student, experience = r.experience, movement = r.cost,
-        })
-    end
+-- Each hero spends one movement point per whole lesson. Unused credit
+-- stays with the tutor even after a change in rank.
+local function teach(teacher: W.Hero, student: W.Hero, balance: number, human: boolean)
+    local rank = teacher:skill(skill.scholar)
+    local owner = teacher.owner
+    if rank < 1 or balance <= 0 or not owner or owner ~= student.owner then return end
+    local size = lessonSize(rank)
+    local saved = tutoring:get(teacher)
+    local cost = math.min(teacher.movement, student.movement, math.min(balance, saved, student.experienceRoom) // size)
+    if cost <= 0 then return end
+    local experience = cost * size
+    if human and not W.ui:ask(T.experience_exchange.offer({
+        teacher = teacher.name, student = student.name, experience = experience, movement = cost,
+    })) then return end
+    teacher.movement -= cost
+    student.movement -= cost
+    tutoring:set(teacher, saved - experience)
+    student:addExperience(experience, true)
+end
+
+-- What a hero earns by the first lesson is worth something at the next meeting.
+local function meet(e: E.HeroesMeet, _: E.HeroesMeetResult)
+    local hero, other = assert(e.hero), assert(e.other)
+    local first, second = tutoring:get(hero), tutoring:get(other)
+    teach(hero, other, first, e.human)
+    teach(other, hero, second, e.human)
 end
 
 local function tutoringText(e: E.Description, r: E.DescriptionResult)
@@ -163,7 +184,7 @@ local function tuition(e: E.GuildQuote, r: E.GuildQuoteResult)
 end
 
 return table.freeze({
-    award = award, teach = teach, tutoringText = tutoringText,
+    award = award, meet = meet, tutoringText = tutoringText,
     eaglePolicy = eaglePolicy, eagle = eagle, eagleText = eagleText,
     research = research, scholarText = scholarText,
     learn = learn, learningText = learningText,

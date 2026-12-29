@@ -840,10 +840,6 @@ event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
       dict(value=Range(0, 10000000), radius=Range(0, 16)))
 
 
-event("ShareExperience", dict(teacher=Text(64), student=Text(64), female=bool,
-                              mastery=mastery, credit=damage, movement=integer,
-                              available=integer, human=bool),
-      dict(experience=damage, cost=damage, prompt=Text(440)))
 event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
                            tier=integer, siege=mastery, artillery=mastery, aid=mastery,
                            neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer, generated=bool,
@@ -1807,7 +1803,7 @@ event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000
 campaignActor = record("CampaignActor", hero=Range(0,155), owner=Range(-1,7), human=bool,
                        localPlayer=bool, arriving=bool)
 event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrapping),
-      dict(primary=bool, scholar=bool, mastery=bool, commander=bool, reborn=bool,
+      dict(primary=bool, mastery=bool, commander=bool, reborn=bool,
            henchman=bool, banner=bool), query=True)
 # Equipment arrives after the scenario's own inventory filter. A replacement
 # item can occupy the same slot without being the object that traveled.
@@ -2391,7 +2387,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
            qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
            officer=officerLesson, lesson=equipmentLesson,
            options=Array(Range(-2,27),3), selected=Range(0,2),
-           credit=Range(0,1000), lessons=damage, notice=Text(120), study=levelStudy), actions=True)
+           credit=Range(0,1000), notice=Text(120), study=levelStudy), actions=True)
 materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.
