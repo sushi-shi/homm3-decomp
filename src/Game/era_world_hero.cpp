@@ -540,6 +540,13 @@ int heroCanWear(hero& self, Call& c)
     return number(c, false);
 }
 
+int heroGiveScroll(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSpells)
+        return fault(c, "unknown spell");
+    return self.GiveArtifact(type_artifact(SpellID(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
+}
+
 int heroPackRoom(hero& self, Call& c)
 {
     return number(c, max(0, HERO_BACKPACK_CAPACITY - self.get_number_in_backpack(true)));

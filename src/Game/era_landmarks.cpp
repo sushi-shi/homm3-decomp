@@ -169,11 +169,9 @@ static int personal(int heroId, int site)
 }
 
 // Most visits belong to a hero across all copies of the building.
-// Player records instead belong to a player at a particular entrance.
 // The first 100 LandmarkRoll keys are reserved for shared stock. The
 // first LandmarkDay rows track the offers a computer's heroes could not
 // take today.
-enum { RouteRows = kNumHeroes*100 };
 
 static int declinedOffer(int id, int site)
 {
@@ -213,17 +211,13 @@ struct VisitRecord {
     int index;
 };
 
-static VisitRecord visitRecord(int heroId, int player, int site, const type_point& point, int i)
+static VisitRecord visitRecord(int heroId, int site, const type_point& point, int i)
 {
     const bool service = site >= FirstService;
     VisitRecord record = {service ? AttachedPersonal : PersonalState, personal(heroId,site)+i};
     if (point.x < 0 || point.y < 0)
         return record;
-    if (s_places[site].playerRecords && i<2) {
-        record.field = i ? rollField(site) : dayField(site);
-        const int base = service ? (i ? FirstService+ServiceSlots : kNumHeroes*ServiceSlots) : (i ? 100 : RouteRows);
-        record.index = tile(point)*8 + player + base;
-    } else if (s_places[site].localSlot == i + 1) {
+    if (s_places[site].localSlot == i + 1) {
         // The extra personal row belongs to this hero at this entrance.
         const int instance = gpGame->get_cell(point)->object_type_index;
         if (instance >= 0)
@@ -234,7 +228,7 @@ static VisitRecord visitRecord(int heroId, int player, int site, const type_poin
 
 static VisitRecord visitRecord(const Visit& e, int i)
 {
-    return visitRecord(e.hero,e.player,visitSite(e),type_point(e.x,e.y,e.z),i);
+    return visitRecord(e.hero,visitSite(e),type_point(e.x,e.y,e.z),i);
 }
 
 // Older saves contain just the day and always penalize one point.
@@ -477,14 +471,14 @@ void configureLandmarks()
         if (!s_places[i].name[0])
             continue;
         const LandmarkResult& place = s_places[i];
-        if (!place.playerRecords && place.localSlot != 1) {
+        if (place.localSlot != 1) {
             if (place.prayer && !s_prayerSite)
                 s_prayerSite = i;
             else if (place.supplySlot && !s_supplies[place.supplySlot-1])
                 s_supplies[place.supplySlot-1] = i;
         }
         const int penalty = place.penaltySlot;
-        if (penalty && !s_penaltySite && (!place.playerRecords || penalty > 2) &&
+        if (penalty && !s_penaltySite &&
             (penalty > 1 || (!place.supplySlot && !place.prayer)) &&
             place.localSlot != penalty && place.localSlot != penalty + 1)
             s_penaltySite = i;
@@ -571,7 +565,7 @@ void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, 
     for (int i = 0; i < 8; ++i) {
         e.state[i] = point.x < 0 ? 0 : read(stateField(site), tile(point)*8 + i);
         if (who && unsigned(who->playerOwner) < kNumPlayers) {
-            const VisitRecord record = visitRecord(who->id,who->playerOwner,site,point,i);
+            const VisitRecord record = visitRecord(who->id,site,point,i);
             e.personal[i] = read(record.field,record.index);
         }
     }
@@ -844,29 +838,6 @@ static bool fitsExchange(const hero* who, const Visit& e, const VisitResult& r)
     return prize < 0 || canReceiveArtifact(&after, prize, r.stow != 0) || noRoom(who, e.human, prize);
 }
 
-static bool deliver(hero* who, const Visit& e, const VisitResult& r)
-{
-    if (e.search > LookupScroll || !matchesTarget(e) || r.payment.change[7] != -r.bring ||
-        r.artifact >= 0 || r.scroll >= 0 || !hasTemplate(RESOURCE,7))
-        return false;
-    type_point p(e.targetX,e.targetY,e.targetZ);
-    NewmapCell* source = gpGame->get_cell(p);
-    if (source->object_type_index < 0 ||
-        source->object_type_index >= gpGame->worldMap.Objects.size())
-        return false;
-    type_artifact prize = e.search == 1 ? type_artifact(SpellID(e.match)) : type_artifact(TArtifact(e.match));
-    if (!canReceiveArtifact(who, prize.type, false))
-        return noRoom(who, e.human, prize.type);
-    // A delivery also needs a legal home for the promised Mithril.
-    // A full setup list or missing entrance leaves the original item alone.
-    if (!placeMithril(source,p,r.bring))
-        return false;
-    store(MithrilCache,gpGame->get_cell(p)->object_type_index,r.bring);
-    // UN:O and UN:I refresh the side panels before HE:A equips the prize.
-    refreshMapLocators();
-    return who->GiveArtifact(prize,true,false);
-}
-
 // The base price of an artifact, or -1 for one that is out of the game.
 static int shopPrice(int id)
 {
@@ -952,7 +923,7 @@ static void rememberPrize(VisitPrize& prize, int id, const Visit& before, const 
 
 static bool canReturnPrize(const VisitPrize* prize, const hero& who, const VisitResult& r)
 {
-    if (!prize || prize->id < 7 || r.artifact >= 0 || r.tear.slot >= 0 || r.bring || r.scroll >= 0)
+    if (!prize || prize->id < 7 || r.artifact >= 0 || r.tear.slot >= 0 || r.scroll >= 0)
         return false;
     const int slot = prize->slot;
     if (prize->worn)
@@ -1037,7 +1008,7 @@ struct LandmarkInvoice {
 static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize,
                         LandmarkInvoice* invoice)
 {
-    if ((r.requireTarget || r.expose || r.look) && !matchesTarget(e))
+    if ((r.expose || r.look) && !matchesTarget(e))
         return false;
     if (!who || who->id != e.hero || who->playerOwner != e.player || e.wallet.player != e.player ||
         (r.mana != e.mana && r.mana < 0) || r.mana > SHRT_MAX || r.movement < 0 || who->experience > INT_MAX-r.experience ||
@@ -1087,7 +1058,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
             continue;
         if ((e.worn[i]<7 && !(e.contracts && e.worn[i]==eArtifactFirstAidTent)) ||
             (i>=13 && i<18 && !e.contracts) || (r.artifact<7 && !e.contracts) ||
-            r.remove>=0 || r.bring || r.scroll>=0 ||
+            r.remove>=0 || r.scroll>=0 ||
             who->get_artifact(TArtifactSlot(i)).type!=e.worn[i])
             return false;
         ++taken;
@@ -1100,7 +1071,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         return false;
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
         (invoice && s_places[site].artifactOrders && !sameWorkshopStock(*who,e)) ||
-        !fitsExchange(who,e,r) || (r.bring && !deliver(who,e,r)))
+        !fitsExchange(who,e,r))
         return false;
     if (!caveJob(who,e,r))
         return false;
@@ -1215,8 +1186,6 @@ static void showMessage(const VisitResult& r, int buttons)
     for (i = 0; i < 3; ++i) {
         if (!r.choices[i][0]) {
             // A space reserves an extra line. A blank caption suppresses it.
-            if (r.hideArtifactNames && p[i].kind == RES_ARTIFACT && unsigned(p[i].id) < kNumArtifactTypes)
-                words.add(RES_ARTIFACT, p[i].id, r.choices[i], r.choices[i+3]);
             continue;
         }
         if (p[i].kind == RES_ARTIFACT) {
@@ -1753,11 +1722,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 return VisitReplyRefuse;
             markSite(cell,e.player,r);
             if (r.look && e.found && gpAdvManager) {
-                if (r.waitForView)
-                    setMapWait(true);
                 gpAdvManager->showPlace(type_point(e.targetX, e.targetY, e.targetZ), r.look);
-                if (r.waitForView)
-                    setMapWait(false);
                 if (r.returnView)
                     gpAdvManager->showPlace(point, 0);
             }
@@ -1771,8 +1736,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 return VisitReplyRefuse;
             if (human && r.refresh == VisitRefreshAfterMessage)
                 refreshMapLocators();
-            if (r.bring && gpAdvManager)
-                gpAdvManager->showPlace(who->get_location(), 0);
             if (human)
                 hireArmy(who, r);
             if (r.joiner >= 0 && r.joining && activation.refresh(who,cell))

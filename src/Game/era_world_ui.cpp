@@ -161,8 +161,8 @@ int uiPick(Call& c)
 {
     std::vector<std::string> lines;
     splitRows(c.more, lines);
-    if (lines.empty() || lines.size() > 64)
-        return fault(c, "a list needs 1 to 64 rows");
+    if (lines.empty() || lines.size() > 256)
+        return fault(c, "a list needs 1 to 256 rows");
     if (!watching())
         return refuse(c, "nobody can answer");
     std::vector<Rules::Option> rows;

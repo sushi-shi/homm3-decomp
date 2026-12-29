@@ -147,13 +147,14 @@
       "mapCost": "A map view costs {gold:int} gold.",
       "deliver": "Bring {item} here for {mithril:int} mithril?",
       "deliveryCost": "You cannot afford this delivery.",
+      "packFull": "Your pack is full.",
       "delivered": "The Skull brings you {item}."
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_skull.search"
+      "Looking": "living_skull.look",
+      "Weighing": "living_skull.weigh",
+      "Visiting": "living_skull.visit"
     },
     "attributes": ["cost", "limit", "power"],
     "bindings": [

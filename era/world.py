@@ -495,6 +495,8 @@ command("Hero", "setSkill", [("id", INT), ("rank", INT)],
         "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
 command("Hero", "equip", [("artifact", INT)],
         "Give an artifact, worn if its place is free. Refused if the pack is full.")
+command("Hero", "giveScroll", [("spell", INT)],
+        "Give a scroll with a spell, worn if a place is free. Refused if the pack is full.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
 command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],

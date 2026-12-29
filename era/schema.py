@@ -1317,7 +1317,6 @@ siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), si
 lessonPeriod = Choice("none early late")
 # A localSlot of 1..8 makes that personal cell specific to this entrance
 # and hero. A zero value keeps all personal cells shared across copies.
-# Player records keep the first two cells per player at this entrance.
 # Artifact orders are invoiced against the staged service for this site.
 # A prayer or numbered supply uses the first personal cell. penaltySlot
 # names two adjacent cells (one-based) for a day's Power loss and size.
@@ -1325,7 +1324,7 @@ event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,6553
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
-           artifactOrders=bool, playerRecords=bool, filterSpells=bool,
+           artifactOrders=bool, filterSpells=bool,
            lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
@@ -1550,7 +1549,7 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
       dict(reply=visitReply, action=visitAction, keys=Array(visitKey,12), box=box, prompt=Text(4608), memo=Array(integer,4),
            riddle=stock, caption=Text(128), fate=sphinxFate, command=Text(33), otherwise=Range(0,10000),
            settleChoice=visitSettlement, returnView=bool, requireArmy=bool, hazard=bool, moraleLimit=Range(0,127),
-           waitForView=bool, hideArtifactNames=bool, refresh=visitRefresh,
+           refresh=visitRefresh,
            joiner=creatureId, joining=stock, stow=bool, look=Range(0,5000), pictures=Array(picture,3), choices=Array(Text(114),11),
            phase=Range(0,10000), state=Array(integer,8), personal=Array(integer,8),
            payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
@@ -1559,11 +1558,11 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
            enemy=creatureId, quantity=amount, severity=amount,
            search=caveSearch, target=Range(-1,170), pick=stock,
-           includeSelf=bool, underVisitors=bool, wrapPick=bool, requireTarget=bool,
+           includeSelf=bool, underVisitors=bool, wrapPick=bool,
            journal=caveJournal, job=visitJob, lead=Range(0,3), radius=Range(0,60),
            # "tear" consumes the exact scroll teaching "spell". "returnPrize" gives back the last award. "hire" opens the window in which the
            # player moves these stacks into the army. "daily" goes back to the site.
-           tear=scrollSource, returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), bring=Range(0,100), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
+           tear=scrollSource, returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
            morale=Range(-3,3), luck=integer, seen=bool, closed=bool), actions=True)
 
 

@@ -1,5 +1,4 @@
 --!strict
-local C = require("../api/catalog")
 local E = require("../api/events")
 local T = require("../api/text")
 local Lessons = require("./landmark_lessons")
@@ -10,7 +9,6 @@ type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
     [id.merchant] = T.junk_merchant,
     [id.academy] = T.battle_academy,
-    [id.skull] = T.living_skull,
     [id.market] = T.market_of_time,
     [id.school] = T.school_of_wizardry,
 }
@@ -21,7 +19,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.name = site.name()
     r.hint = site.hint()
     if e.id == id.market then r.attach = "marketOfTime" end
-    r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school
     if e.id == id.academy then r.lessons = "early"
     elseif e.id == id.school then r.lessons = "late" end
@@ -47,8 +44,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         end
     elseif site == id.merchant then
         if view.backpack > 0 then value = 250 end
-    elseif site == id.skull then
-        if view.state[0] ~= view.week then status = T.living_skull.freeVision() end
     end
 
     r.handled = true

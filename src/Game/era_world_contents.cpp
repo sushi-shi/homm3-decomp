@@ -105,6 +105,9 @@ int objectAmountSet(NewmapCell& self, Call& c)
         if (amount % unit || amount / unit >= 1 << 19)
             return refuse(c, "a pile of gold holds hundreds, and no pile more than 524287 units");
         self.custom_resource_info.qty = amount / unit;
+        // Bars of mithril are also counted beside the map, see takeMithril.
+        if (self.objectIndex == ABANDONED && self.object_type_index >= 0)
+            store(MithrilCache, self.object_type_index, amount);
         return keep(self);
     }
     case CAMPFIRE:
