@@ -7,8 +7,7 @@ class hero;
 class TLevelUpWindow;
 struct message;
 
-// "wog native dialogs.era": when a hero gets more than three levels at once, the
-// window of a level has a button that leaves all remaining ones to the computer.
+// The level dialog can let the computer choose the rest of a batch.
 namespace Era {
 // The levels a hero gets at once, for as long as this lives.
 class LevelBatch {

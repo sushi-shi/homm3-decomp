@@ -5,8 +5,9 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 
 local function formation(e: E.FieldTactics, r: E.FieldTacticsResult)
-    r.speed = G.measure("power", 0, {rank = e.tactics, high = 3})
     r.replace = true
+    local rank = e.ranks[C.skill.tactics]
+    if rank > 0 then r.speed = G.measure("power", 0, {rank = rank, high = 3}) end
 end
 
 local function shortcut(e: E.BattlePrepare, r: E.BattlePrepareResult)

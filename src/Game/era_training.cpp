@@ -33,7 +33,6 @@
 #include "bridge.h"
 
 #include <stdio.h>
-#include <limits.h>
 #include <string.h>
 
 namespace Era {
@@ -59,7 +58,7 @@ void describeStudy(const hero* who, HeroLevel& e)
 
 bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
 {
-    const int rank=e.ranks[eSecSkillEagleEye];
+    const int rank=e.ranks[r.studySkill];
     const bool spells=r.first>=0;
     if (!rank || e.setup || spells!=(r.second>=0) || (r.retire && spells) ||
         ((r.retire || spells) && !e.book) ||
@@ -70,7 +69,7 @@ bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResu
         const bool pair=spells && r.first!=r.second;
         int kind=r.retire ? RES_SECONDARY_SKILL : spells ? RES_SPELL : -1;
         NormalDialog(r.prompt,pair ? NORMAL_DIALOG_CHOOSE : NORMAL_DIALOG_DEFAULT,-1,-1,
-                     kind,r.retire ? skillOffer(eSecSkillEagleEye,rank) : r.first,
+                     kind,r.retire ? skillOffer(r.studySkill,rank) : r.first,
                      pair ? RES_SPELL : -1,r.second,-1,0,-1,0);
         if (!plan.unchanged(who) || !gpGame->IsLocalHuman(e.owner) ||
             e.book != int(who->IsWieldingArtifact(eArtifactSpellbook)))
@@ -86,23 +85,29 @@ bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResu
         }
     }
     if (r.retire) {
-        setSkill(who,eSecSkillEagleEye,0);
+        setSkill(who,r.studySkill,0);
         plan.readRanks(who);
     } else if (id>=0)
         who->AddSpell(id);
     return true;
 }
 
+static void readMasteries(const hero& who,int* ranks)
+{
+    for (int id=0; id<kNumSecSkills; ++id)
+        ranks[id]=min(3,int(who.SSLevel[id]));
+}
+
 static void research(hero* who,bool human)
 {
-    Research e={who->SSLevel[eSecSkillMagicScholar],who->SSLevel[eSecSkillWisdom],
-                who->IsWieldingArtifact(eArtifactSpellbook)};
+    Research e={gpGame->get_current_turn(),gpGame->day};
+    readMasteries(*who,e.ranks);
+    e.book=who->IsWieldingArtifact(eArtifactSpellbook);
     for (int spell=0; spell<kNumSpells; ++spell)
-        if (!gpGame->m_spellDisabledInfo[spell] && !who->is_in_spellbook(SpellID(spell)))
-            e.level[spell]=akSpellTraits[spell].m_level;
+        e.level[spell]=max(0,available(who,spell));
     strncpy(e.hero,who->name,sizeof(e.hero)-1);
     ResearchResult r={-1};
-    if (!emit(e,r) || r.spell<0 || !e.level[r.spell])
+    if (!emit(e,r) || r.spell<0 || !e.book || !e.level[r.spell])
         return;
     who->AddSpell(r.spell);
     if (human) {
@@ -114,21 +119,22 @@ static void research(hero* who,bool human)
 
 void weeklyResearch(int owner)
 {
-    if (owner<0 || gpGame->get_current_turn()<=1 || gpGame->day!=1 || !handles(onResearch))
+    if (unsigned(owner)>=kNumPlayers || !handles(onResearch))
         return;
     const bool human=gpGame->IsLocalHuman(owner);
     for (int i=0; i<kNumHeroes; ++i) {
         hero* who=gpGame->GetHero(THeroID(i));
-        if (who->id==i && who->playerOwner==owner && who->SSLevel[eSecSkillMagicScholar])
+        if (who->id==i && who->playerOwner==owner)
             research(who,human);
     }
 }
 
 int tacticsSpeed(const hero* who)
 {
-    if (!handles(onFieldTactics) || !who || !who->SSLevel[eSecSkillBattleTactics])
+    if (!handles(onFieldTactics) || !who)
         return 0;
-    FieldTactics e={who->SSLevel[eSecSkillBattleTactics]};
+    FieldTactics e={{0}};
+    readMasteries(*who,e.ranks);
     FieldTacticsResult r={0};
     return emit(e,r) ? r.speed : 0;
 }
@@ -137,7 +143,7 @@ bool replaceTactics()
 {
     if (!handles(onFieldTactics))
         return false;
-    FieldTactics e={0};
+    FieldTactics e={{0}};
     FieldTacticsResult r={0};
     return emit(e,r) && r.replace;
 }
@@ -185,57 +191,52 @@ void disarmRound(combatManager& battle)
 void Disarmed::apply(const hero* who,armyGroup* target)
 {
     s_resistant=NULL;
-    if (group || !handles(onDisarm) || !who || !target || !who->SSLevel[eSecSkillMagicResistance])
+    Listener listener;
+    if (group || !who || !target || !firstListener(onDisarm,listener))
         return;
-    int lower[kNumCreatureAndSiegeWeaponTypes];
-    int u;
-    for (u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
-        lower[u]=-1;
-    for (u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u) {
+    Disarm e={{0}};
+    readMasteries(*who,e.ranks);
+    for (int u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u) {
+        e.upgrade[u]=-1;
         if (!unitAvailable(u))
             continue;
-        int up=gpGame->get_upgraded_creature_type(TCreatureType(u));
-        if (up!=u && unitAvailable(up) && lower[up]<0 &&
-            akCreatureTypeTraits[up].cost[GOLD]>akCreatureTypeTraits[u].cost[GOLD])
-            lower[up]=u;
+        e.gold[u]=akCreatureTypeTraits[u].cost[GOLD];
+        const int up=gpGame->get_upgraded_creature_type(TCreatureType(u));
+        if (up!=u && unitAvailable(up))
+            e.upgrade[u]=up;
     }
-    Disarm e={who->SSLevel[eSecSkillMagicResistance]};
-    __int64 premium[7]={0};
-    bool overflow=false;
+    DisarmResult accepted={{0}};
     int i;
     for (i=0; i<7; ++i) {
-        int type=target->armies[i];
-        before[i]=type;
-        after[i]=unitAvailable(type) ? lower[type] : -1;
-        if (after[i]<0 || target->numTroops[i]<=0)
+        accepted.base[i]=-1;
+        before[i]=target->armies[i];
+        e.unit[i]=unitAvailable(before[i]) && target->numTroops[i]>0 ? before[i] : -1;
+        if (e.unit[i]>=0)
+            e.count[i]=target->numTroops[i];
+    }
+    // Validate the entire proposal before temporarily changing any slot.
+    bool answered=false;
+    do {
+        DisarmResult r=accepted;
+        if (!emitOne(listener,e,r))
             continue;
-        const __int64 price=__int64(akCreatureTypeTraits[type].cost[GOLD])-akCreatureTypeTraits[after[i]].cost[GOLD];
-        if (price>0) {
-            premium[i]=target->numTroops[i]*price;
-            if (premium[i]>INT_MAX)
-                overflow=true;
+        for (i=0; i<7; ++i)
+            if (r.base[i]>=0 && (!e.count[i] || e.upgrade[r.base[i]]!=e.unit[i]))
+                break;
+        if (i<7) {
+            rejectRequest(listener,"invalid temporary creature downgrade");
+            continue;
         }
-    }
-    // The rule only compares positive losses. If one exceeds the event's
-    // integer range, send the relative order and preserve ties.
-    for (i=0; i<7; ++i) {
-        if (!premium[i])
-            continue;
-        e.loss[i]=overflow ? 1 : int(premium[i]);
-        if (overflow)
-            for (int j=0; j<7; ++j)
-                if (premium[j]>0 && premium[j]<premium[i])
-                    ++e.loss[i];
-    }
-    DisarmResult r={0};
-    if (!emit(e,r))
+        accepted=r;
+        answered=true;
+    } while (nextListener(listener));
+    if (!answered)
         return;
     group=target;
     for (i=0; i<7; ++i) {
-        if (e.loss[i] && r.replace[i])
+        after[i]=accepted.base[i];
+        if (after[i]>=0)
             group->armies[i]=TCreatureType(after[i]);
-        else
-            after[i]=-1;
         s_reduced[i]=after[i]>=0;
         if (s_reduced[i])
             s_resistant=leader=who;

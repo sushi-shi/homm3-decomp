@@ -26,17 +26,23 @@ end
 local function enable(_e: E.Scenario, r: E.ScenarioResult)
     if not handles() then return end
     r.persistentRanks = true
-    r.battleTraining = G.enabled("battle_training")
+    r.initialBanner = 0 -- health
+    r.humanTraining.battle = if G.enabled("battle_training") then "actions" else "hero"
+    r.computerTraining.daily = true
     if G.enabled("basic_ranks") then r.basicRanks = true end
-    if G.enabled("elite_training") then r.halfSeventh = true end
+end
+
+-- Difficulty zero is the normal preset. One row below it disables
+-- computer drills while leaving human battles unchanged.
+local function preset(difficulty: number): (number, number, number)
+    if difficulty < 0 then return 0, 0, 0 end
+    if difficulty == 0 then return 100, 10, 50 end
+    return (difficulty + 1) * 100, difficulty * 25, difficulty * 100
 end
 
 local function rates(e: E.TrainingRates, r: E.TrainingRatesResult)
     if not handles() then return end
-    local d = e.difficulty
-    r.rates.army = (d + 1) * 100
-    r.rates.garrison = if d == 0 then 10 else d * 25
-    r.rates.base = if d == 0 then 50 else d * 100
+    r.rates.army, r.rates.garrison, r.rates.base = preset(e.difficulty)
     r.rates.human = 100
 end
 
@@ -72,6 +78,10 @@ local function advanced(unit: number): boolean
         or unit == c.dracolich
 end
 
+local function tierOf(level: number): number
+    return if level >= 0 and level < 7 then level + 1 else 7
+end
+
 local steps = table.freeze({0, 1000, 2000, 3200, 4600, 6200, 8000, 10000, 12200, 14700, 17500})
 local reserve = table.freeze({12250, 21000, 26250, 28000, 26250, 21000, 12250, 14700})
 local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
@@ -80,8 +90,8 @@ local function profile(e: E.StackProfile, r: E.StackProfileResult)
     if not handles() then return end
     -- A Metamorph keeps its original thresholds in every form. The extra
     -- reserve at rank ten absorbs recruits without granting new abilities.
-    local current = if advanced(e.creature) then 8 else e.tier
-    local tier = if e.metamorphTier > 0 then e.metamorphTier else current
+    local current = if advanced(e.creature) then 8 else tierOf(e.level)
+    local tier = if e.original >= 0 and e.originalLevel >= 0 then tierOf(e.originalLevel) else current
     local limit = if tier == 8 then 147000 else tier * steps[11]
     for i, threshold in ipairs(steps) do
         r.steps[i - 1] = threshold * limit // steps[11]
@@ -91,7 +101,7 @@ local function profile(e: E.StackProfile, r: E.StackProfileResult)
     r.single = limit * portion[tier] // 100
     if e.creature == c.skeleton or e.creature == c.skeletonWarrior then
         r.share = 50
-    elseif e.halfSeventh and current >= 7 then
+    elseif current >= 7 and G.enabled("elite_training") then
         r.share = G.measure("reward", 100, {of = "elite_training", rank = current, high = 100})
     else
         r.share = 100
@@ -103,11 +113,16 @@ local function train(e: E.StackTraining, r: E.StackTrainingResult)
     local p, amount = e.profile, e.value
     local limit = p.steps[11]
     local xp = points(e.experience)
-    if e.mode == "set" then
+    if e.mode == "share" then
+        -- Mixed formations copy the leader's progress, even beyond the
+        -- receiving creature's reserve. Preserve the entire unsigned word.
+        r.experience = amount
+        return
+    elseif e.mode == "set" then
         xp = amount
     elseif e.mode == "add" then
         xp += amount
-    elseif e.mode == "rank" or e.mode == "offset" then
+    elseif e.mode == "rank" or e.mode == "offset" or e.mode == "guard" then
         local rank = math.clamp(amount + (if e.mode == "offset" then p.rank else 0), 0, 11)
         r.changedRank = rank ~= p.rank
         xp = p.steps[rank]
@@ -125,10 +140,19 @@ local function train(e: E.StackTraining, r: E.StackTrainingResult)
         end
     elseif e.mode == "grant" then
         xp += math.max(0, amount)
+    elseif e.mode == "settle" then
+        -- Recruits joined after the battle. Include the remainder left
+        -- by their first division so the full stack rounds only once.
+        if e.count > e.survivors then
+            local _, rest = N.divideProduct(e.survivors, points(e.initial), e.count, 0)
+            amount = N.divideProduct(e.survivors, amount, e.count, rest)
+        end
+        if amount <= 0 then return end
+        xp += amount
     elseif e.mode == "hero" or e.mode == "drill" then
         -- Drill budgets already include their rate. The banner boosts
         -- the award after the per-battle limit has been applied.
-        local rate = if e.mode == "hero" then e.rate else 100
+        local rate = if e.mode == "drill" then 100 elseif e.human then e.rates.human else e.rates.army
         local scaled = math.modf(amount * rate * p.share / 10000)
         local gain = math.min(p.single, scaled)
         xp += gain
@@ -145,10 +169,17 @@ local function lesson(e: E.BattleAction, r: E.BattleActionResult)
 end
 
 local function award(e: E.BattleExperience, r: E.BattleExperienceResult)
-    if not handles() or e.troops < 1 then return end
+    if not handles() then return end
+    if e.stage == "loss" then
+        if e.victim >= 0 and e.killed > 0 then r.value = math.max(0, e.fight[e.victim]) end
+        return
+    end
+    if e.troops < 1 then return end
     local p = e.profile
-    local tier = if e.elite then 8 else e.tier
-    local rate = G.measure("reward", e.rate * p.share, {of = "battle_training", rank = tier, high = 100000000})
+    local threshold = e.fight[c.bloodDragon]
+    local tier = if threshold > 0 and e.fight[e.creature] >= threshold then 8 else tierOf(e.level)
+    local percent = if e.human then e.rates.human elseif e.garrison then e.rates.garrison else e.rates.army
+    local rate = G.measure("reward", percent * p.share, {of = "battle_training", rank = tier, high = 100000000})
     -- The host supplies the quotient and remainder of fight value per
     -- survivor. Apply tier and banner fractions before rounding the gain.
     local factor = (if e.banner == trainingBanner then 3 else 2) * rate
@@ -169,9 +200,11 @@ end
 return table.freeze({
     handles = handles,
     enable = enable,
+    preset = preset,
     rates = rates,
     budget = budget,
     points = points,
+    tierOf = tierOf,
     profile = profile,
     train = train,
     lesson = lesson,

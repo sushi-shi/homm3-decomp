@@ -203,6 +203,12 @@ classicRules = record("ClassicRules", equipment=bool, limit=Range(0,74), oneNoti
 # Campaign IDs 0..19 are built in. Custom campaigns share 20 and use
 # the leaf filename. The one-based scenario number is zero off campaign.
 campaignGoal = record("CampaignGoal", personal=bool, kind=Range(0,255), subtype=Range(0,32767))
+levelDialog = record("LevelDialog", skipFrom=Range(0,255), doubleClick=Range(0,5000),
+                     space=bool, portrait=bool, ctrl=bool, announceFirst=bool)
+trainingBattle = Choice("none hero actions")
+# Action tracking covers both sides, using humanTraining for battles
+# with a human participant. Hero awards and daily drills use the owner.
+trainingSources = record("TrainingSources", battle=trainingBattle, daily=bool)
 event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, humanAI=aiSettings,
                        campaignId=Range(-1,20), generated=bool, expanded=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
@@ -219,11 +225,12 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
            disguises=Range(0, 196), disguiseLevels=disguiseLevels,
            captureSites=bool, siteVision=Range(0, 12),
            transfers=bool,
-           halfSeventh=bool, basicRanks=bool, battleTraining=bool, remagic=bool, mithril=bool, mithrilValue=stock,
+           basicRanks=bool, humanTraining=trainingSources, computerTraining=trainingSources, initialBanner=Range(0,8),
+           remagic=bool, mithril=bool, mithrilValue=stock,
            upgradedTent=bool, neutralTown=bool,
            guardGrowth=bool, advanced=bool, wallpapers=bool,
            persistentRanks=bool, temporaryRanks=bool, dwellingGoal=campaignGoal,
-           classic=classicRules))
+           classic=classicRules, levelDialog=levelDialog))
 
 
 creatureId = Range(-1, 196)
@@ -893,12 +900,15 @@ event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
 
 # Bound movement endpoints. Two-slot operations use positions 0 and 1.
 # In a whole-army operation positions 7..13 belong to the incoming army.
-stackMove = Choice("split combine merge trade arrival upgrade recruit replace purchase camp reform")
+# Sync and restore reconcile one saved row with the current occupant.
+# A changed species can be a native upgrade, a transformation or a fresh stack.
+stackMove = Choice("split combine merge trade arrival upgrade recruit replace purchase camp reform sync restore inherit")
 stackPortion = record("StackPortion", unit=integer, count=stock, experience=wrapping,
                       banner=Range(-1,8), banners=amount)
 stackAward = record("StackAward", experience=wrapping, banner=Range(-1,8), banners=amount)
 event("StackChange", dict(kind=stackMove, slots=Range(1,14), before=Array(stackPortion,14),
-                          unit=Array(integer,14), count=Array(stock,14), sources=Array(Range(0,16383),14)),
+                          unit=Array(integer,14), count=Array(stock,14), sources=Array(Range(0,16383),14),
+                          upgraded=bool),
       dict(refuse=bool, after=Array(stackAward,14)), query=True)
 
 # The creature table starts with the imported lines. Kind and detail carry
@@ -914,29 +924,44 @@ event("CreatureRanks", dict(unit=creatureId, basic=bool, classes=bool,
 stackStats = record("StackStats", hp=wrapping, speed=wrapping, attack=wrapping, defense=wrapping,
                     low=wrapping, high=wrapping, shots=wrapping, spells=wrapping, responses=wrapping)
 event("StackBonuses", dict(unit=creatureId, rank=Range(0,10), previous=Range(-1,10),
-                           tier=Range(1,7), banner=Range(-1,8), sheet=bool, meleeOnly=bool,
-                           keepAbilities=bool, base=stackStats, rows=rankRows),
+                           level=integer, banner=Range(-1,8), sheet=bool, meleeOnly=bool,
+                           keepAbilities=bool, plain=bool, original=integer, base=stackStats, rows=rankRows),
       dict(gain=stackStats, traits=Array(Range(-1,1),14)), query=True)
 
 # Cumulative rank thresholds include zero and the reserve limit (11).
-# The current form earns the award but the original tier determines rank.
-event("StackProfile", dict(creature=creatureId, tier=Range(1,7), halfSeventh=bool,
-                           metamorphTier=Range(0,7), experience=wrapping),
+# Levels are the raw zero-based creature levels. The original form is
+# absent when the stack has not changed shape.
+rate = Range(0,10000)
+training = record("TrainingPolicy", army=rate,garrison=rate,base=rate,human=rate)
+event("StackProfile", dict(creature=creatureId, level=integer, original=creatureId,
+                           originalLevel=integer, experience=wrapping),
       dict(steps=Array(amount,12), rank=Range(0,11), single=amount,
            share=Range(0,100)), query=True)
-trainingMode = Choice("set add rank shift offset grant hero drill")
+trainingMode = Choice("set add rank shift offset grant hero drill settle share guard")
+# Settle carries a pending battle award for the survivors at the moment
+# combat ended. Share copies from a live leader, including unsigned XP.
 event("StackTraining", dict(mode=trainingMode,
                             profile="StackProfileResult", value=wrapping, experience=wrapping,
-                            banner=Range(-1,8), rate=Range(0,10000)),
-      dict(experience=stock, changedRank=bool), query=True)
-event("BattleExperience", dict(creature=creatureId, tier=Range(1,7), troops=stock, defeated=stock,
-                               human=bool, rate=Range(0,10000), elite=bool, experience=wrapping,
-                               banner=Range(-1,8), defeatedShares=stock, profile="StackProfileResult"),
-      dict(experience=stock, rank=Range(0,11), notice=Text(80), promoted=bool), query=True)
+                            unit=creatureId, count=stock, banner=Range(-1,8),
+                            human=bool, rates=training, initial=wrapping, survivors=stock),
+      dict(experience=wrapping, changedRank=bool), query=True)
+# A loss supplies the victim and fresh kills. Value is per casualty.
+# At award time defeatedShares and defeated are the quotient and
+# remainder of the accumulated value divided among surviving troops.
+battleCredit = Choice("award loss")
+event("BattleExperience", dict(creature=creatureId, level=integer, troops=stock, defeated=stock,
+                               human=bool, garrison=bool, experience=wrapping, banner=Range(-1,8),
+                               defeatedShares=stock, stage=battleCredit, victim=creatureId, killed=stock,
+                               rates=training, fight=Array(wrapping,197),
+                               profile="StackProfileResult"),
+      dict(experience=stock, rank=Range(0,11), notice=Text(80), promoted=bool, value=stock), query=True)
 event("BannerOrders", dict(action=Range(0, 10), equipped=Array(Range(-1, 8), 7),
-                           saved=Array(Range(0, 8), 7)),
+                           saved=Array(Range(-1, 8), 7)),
       dict(options=Array(Range(-1, 8), 7), remember=bool), query=True)
-event("BannerMenu", dict(hero=Text(32), equipped=bool), dict(title=Text(200), options=Array(Text(100), 12)), query=True)
+bannerCommand = Choice("pass message menu take")
+event("BannerMenu", dict(hero=Text(32), equipped=bool, slot=Range(-1,6), right=bool,
+                         ctrl=bool, shift=bool, alt=bool),
+      dict(action=bannerCommand, title=Text(200), options=Array(Text(100),12), selected=Range(0,11)), query=True)
 
 
 # Resolve names and flags once for the book, the scroll and the combat log.
@@ -1886,12 +1911,16 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 event("DisarmNotice",dict(hero=Text(32),female=bool,defender=Text(32)),dict(message=Text(200)))
-# WoG 30: Scholar. "level" is 0 for a known or banned spell.
-event("Research",dict(scholar=mastery,wisdom=mastery,book=bool,level=Array(Range(0,5),70),hero=Text(16)),
+# At the start of the player's turn, level is zero for known or banned spells.
+event("Research",dict(day=integer,weekday=integer,ranks=Array(mastery,28),book=bool,
+                      level=Array(Range(0,5),70),hero=Text(16)),
       dict(spell=Range(-1,69),notice=Text(300)))
-event("Disarm",dict(resistance=mastery,loss=Array(damage,7)),
-      dict(replace=Array(bool,7)))
-event("FieldTactics",dict(tactics=mastery),dict(speed=mastery,replace=bool))
+# One temporary substitution per occupied slot. A base must upgrade
+# directly to that slot's original creature. -1 leaves it unchanged.
+event("Disarm",dict(ranks=Array(mastery,28),unit=Array(creatureId,7),count=Array(stock,7),
+                    upgrade=Array(creatureId,197),gold=Array(wrapping,197)),
+      dict(base=Array(creatureId,7)))
+event("FieldTactics",dict(ranks=Array(mastery,28)),dict(speed=mastery,replace=bool))
 
 
 # The arrays hold the left side first. The victim is the hero or the creatures that cast.
@@ -2037,13 +2066,11 @@ event("WorldScroll",dict(spell=Range(-1,69),level=Range(0,5),guarded=bool),
       dict(action=Choice("keep chest artifact gold"),amount=Range(0,4095)))
 # The question first, and after a yes the text for the message in the bottle.
 event("LostBottle",dict(message=Text(1024)),dict(text=Text(1100)))
-rate = Range(0,10000)
-training = record("TrainingPolicy", army=rate,garrison=rate,base=rate,human=rate)
-event("TrainingRates", dict(difficulty=Range(0,4), saved=Array(wrapping,4)),
+event("TrainingRates", dict(difficulty=Range(0,4), choice=wrapping, custom=bool, saved=Array(wrapping,4)),
       dict(rates=training, custom=bool), query=True)
-# Only the retiring computer player has a training budget. Baselines
+# Only the player ending a turn has a training budget. Baselines
 # include unowned tavern candidates so hiring carries no prior gains.
-event("TrainingBudget", dict(player=Range(0,7), rates=training, owned=Array(bool,156),
+event("TrainingBudget", dict(player=Range(0,7), human=bool, rates=training, owned=Array(bool,156),
                              baseline=Array(wrapping,156), current=Array(wrapping,156)),
       dict(army=Array(stock,156), garrison=stock), query=True)
 # WoG 229, custom. Army, town garrison, extra experience and human percentage.
@@ -2211,7 +2238,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
                         leader=adventurer, plan=workshopPlan, officer=companion, rival=levelRival),
       dict(action=Choice("pass prepare choices grant review spell recruit warfare gifts train travel retrain"),
            primary=Range(0,3), gains=Array(Range(0,3),4), note=Text(80), prompt=Text(420),
-           first=Range(-1,69), second=Range(-1,69), retire=bool, representative=Range(0,27),
+           first=Range(-1,69), second=Range(-1,69), retire=bool, studySkill=Range(0,27), representative=Range(0,27),
            qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
            officer=officerLesson, lesson=equipmentLesson,
            options=Array(Range(-2,27),3), selected=Range(0,2),
@@ -2826,6 +2853,8 @@ def generate():
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
+                           ("TrainingFrom", trainingBattle), ("BannerCommand", bannerCommand),
+                           ("BattleCredit", battleCredit),
                            ("Grant", grantDecision),
                            ("Instinct", instinctStep), ("InstinctBy", instinctCaster),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),

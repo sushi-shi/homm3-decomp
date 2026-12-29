@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local C = require("../api/catalog")
 local Training = require("./troop_training")
 
 local function clear(row: E.RankRow)
@@ -75,7 +76,7 @@ local maxima = table.freeze({
 })
 
 local function ordinary(e: E.StackBonuses, out: E.StackStats)
-    local gains = maxima[e.tier]
+    local gains = maxima[Training.tierOf(e.level)]
     out.hp = increase(e.base.hp, "%", e.rank * 5, out.hp)
     out.attack = increase(0, "+", e.rank * gains[1] // 10, out.attack)
     out.defense = increase(0, "+", e.rank * gains[2] // 10, out.defense)
@@ -87,6 +88,9 @@ end
 -- its change, preserving spent shots, casts and retaliations.
 local function bonuses(e: E.StackBonuses, r: E.StackBonusesResult)
     if not Training.handles() then return end
+    local c = C.creature
+    if e.plain and (e.unit == c.arrowTowers or
+        (e.original < 0 and e.unit >= c.paladinA and e.unit <= c.astralSpiritD)) then return end
     local hp = if e.banner == 0 then 2 else 0
     local attack = if e.banner == 1 then 2 else 0
     local defense = if e.banner == 2 then 2 else 0

@@ -74,9 +74,10 @@ end
 
 local function eagle(e: E.HeroLevel, r: E.HeroLevelResult)
     local rank = e.ranks[skill.eagleEye]
-    if e.phase ~= "enter" or not e.started or rank < 1 then return end
+    if e.phase ~= "enter" or e.setup or not e.started or rank < 1 then return end
     local text = T.eagle_eye_lessons
     r.action = "spell"
+    r.studySkill = skill.eagleEye
     if not e.book then
         if e.interactive then r.prompt = text.needsBook() end
         return
@@ -105,9 +106,10 @@ local function chance(rank: number): number
 end
 
 local function research(e: E.Research, r: E.ResearchResult)
-    if not e.book or e.scholar < 1 then return end
-    local pool = candidates(e.level, e.scholar, e.wisdom)
-    if #pool == 0 or not Chance.succeeds(chance(e.scholar)) then return end
+    local rank = e.ranks[skill.scholar]
+    if e.day <= 1 or e.weekday ~= 1 or not e.book or rank < 1 then return end
+    local pool = candidates(e.level, rank, e.ranks[skill.wisdom])
+    if #pool == 0 or not Chance.succeeds(chance(rank)) then return end
     r.spell = takeOne(pool)
     r.notice = T.scholar.discovery({hero = e.hero})
 end

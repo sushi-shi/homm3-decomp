@@ -146,6 +146,8 @@ int maxHeroes();
 std::string guildProgress(int player, int guilds);
 int maxSkills();
 int skillPages();
+struct LevelDialog;
+const LevelDialog& levelDialog();
 // How many secondary skills the window of a hero shows, eight or ten.
 int shownSkills();
 bool tavernPreview();

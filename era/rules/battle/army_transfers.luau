@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local C = require("../api/catalog")
 local Training = require("./troop_training")
+local N = require("./battle_numbers")
 
 -- Keep the two halves of the unsigned experience word separate so even
 -- the largest army's weighted total survives a split without rounding.
@@ -18,12 +19,16 @@ local function add(total: Pool, part: E.StackPortion, count: number)
     total.count += count
 end
 
+local function xpWord(xp: number): number
+    return if xp >= 2147483648 then xp - 4294967296 else xp
+end
+
 local function share(total: Pool, size: number, nearest: boolean?): number
     if size <= 0 then return 0 end
     local low = (total.high % size) * 65536 + total.low
     if nearest then low += size // 2 end
     local xp = math.min(4294967295, (total.high // size) * 65536 + low // size)
-    return if xp >= 2147483648 then xp - 4294967296 else xp
+    return xpWord(xp)
 end
 
 -- The first contributing standard sets the mode. Refuse a voluntary
@@ -112,6 +117,44 @@ local function redistribute(e: E.StackChange, r: E.StackChangeResult)
     end
 end
 
+-- When a saved stack changes type, distinguish a real upgrade from
+-- a transformation and from a reused slot. A Sylvan Centaur made from
+-- elves or centaurs keeps its equipment but starts without experience.
+local function transfer(e: E.StackChange, r: E.StackChangeResult, i: number)
+    local part, unit, size = e.before[i], e.unit[i], e.count[i]
+    local same = unit == part.unit
+    if part.count == 0 or size == 0 or (e.kind == "recruit" and not same) then return end
+    local out = r.after[i]
+    if e.kind == "arrival" then
+        if same then carry(out, part) end
+        local total = pool()
+        add(total, part, part.count)
+        out.experience = share(total, size, true)
+        return
+    end
+
+    local upgrade = e.kind == "upgrade"
+    local changed = e.kind == "reform" and not same
+    local reconcile = e.kind == "restore" or e.kind == "sync"
+    if reconcile and not same then
+        local c = C.creature
+        changed = e.kind == "restore" and (unit == c.werewolf or
+            (unit == c.sylvanCentaur and (part.unit == c.centaurCaptain or part.unit == c.grandElf)))
+        if not changed and not e.upgraded then return end
+        upgrade = not changed
+    end
+    carry(out, part)
+    if changed and unit ~= C.creature.werewolf then return end
+    local xp = Training.points(part.experience)
+    -- Round the upgrade first. An enlarged stack shares the remaining
+    -- total with recruits, rounding down a second time.
+    if upgrade then xp = xp * 3 // 4 end
+    if size > part.count and (reconcile or e.kind == "recruit" or e.kind == "reform") then
+        xp = N.divideProduct(part.count, xp, size, 0)
+    end
+    out.experience = xpWord(xp)
+end
+
 local function move(e: E.StackChange, r: E.StackChangeResult)
     if not Training.handles() then return end
     for i = 0, #r.after - 1 do
@@ -128,29 +171,7 @@ local function move(e: E.StackChange, r: E.StackChangeResult)
     elseif e.kind == "trade" or e.kind == "camp" then
         redistribute(e, r)
     else
-        for i = 0, e.slots - 1 do
-            local part, size = e.before[i], e.count[i]
-            local same = e.unit[i] == part.unit
-            if part.count == 0 or size == 0 or (e.kind == "recruit" and not same) then continue end
-            local out = r.after[i]
-            -- A surrendered hero returns from the tavern with the same army.
-            -- A different creature in the slot cannot claim its equipment.
-            if e.kind ~= "arrival" or same then carry(out, part) end
-            if e.kind == "reform" and not same and e.unit[i] ~= C.creature.werewolf then continue end
-            local total = pool()
-            if e.kind == "arrival" then
-                add(total, part, part.count)
-                out.experience = share(total, size, true)
-            elseif e.kind == "upgrade" then
-                add(total, part, 3)
-                out.experience = share(total, 4)
-            elseif e.kind == "recruit" or e.kind == "reform" then
-                add(total, part, math.min(size, part.count))
-                out.experience = share(total, size)
-            else
-                out.experience = part.experience
-            end
-        end
+        for i = 0, e.slots - 1 do transfer(e, r, i) end
     end
 end
 

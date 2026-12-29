@@ -793,6 +793,7 @@ std::string guildProgress(int player, int guilds)
 
 int maxSkills() { return g_rules.maxSkills; }
 int skillPages() { return max(1, int(g_rules.skillPages)); }
+const LevelDialog& levelDialog() { return g_rules.levelDialog; }
 int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }

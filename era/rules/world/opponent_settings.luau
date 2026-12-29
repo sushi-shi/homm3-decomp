@@ -22,6 +22,12 @@ local function rates(e: E.TrainingRates, r: E.TrainingRatesResult)
     training.rates(e, r)
     r.custom = true
     local rate = r.rates
+    if e.choice >= 1 and e.choice <= 6 then
+        rate.army, rate.garrison, rate.base = training.preset(e.choice - 2)
+        rate.human = 100
+        return
+    end
+    if e.choice ~= 7 or not e.custom then return end
     rate.army = saved(e.saved[0], rate.army)
     rate.garrison = saved(e.saved[1], rate.garrison)
     rate.base = saved(e.saved[2], rate.base)
@@ -37,7 +43,8 @@ local function menu(e: E.TrainingMenu, r: E.TrainingMenuResult)
     box.rows[1] = text.noDrills()
     box.rows[2] = text.normal()
     for i = 3, 6 do
-        box.rows[i] = text.preset({base = (i - 2) * 100, field = (i - 1) * 100, garrison = (i - 2) * 25})
+        local field, garrison, base = training.preset(i - 2)
+        box.rows[i] = text.preset({base = base, field = field, garrison = garrison})
     end
     box.rows[7] = text.custom({base = e.values[2], field = e.values[0], garrison = e.values[1], human = e.values[3]})
     box.count = 8

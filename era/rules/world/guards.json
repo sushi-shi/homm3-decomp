@@ -93,6 +93,8 @@
     "description": "Neutral guards gain temporary combat ranks as days pass. Low tiers train faster. Map difficulty and the attacking hero's level limit the rank.",
     "events": {
       "StackProfile": "troop_training.profile",
+      "StackTraining": "troop_training.train",
+      "StackChange": "army_transfers.move",
       "CreatureRanks": "rank_bonuses.abilities",
       "StackBonuses": "rank_bonuses.bonuses",
       "Scenario": "guard_combat.ranks",
@@ -111,6 +113,8 @@
     "description": "Guards start at rank ten. Other guard options grant stronger reinforcements, faster combat bonuses and up to four talents or enchantments per stack.",
     "events": {
       "StackProfile": "troop_training.profile",
+      "StackTraining": "troop_training.train",
+      "StackChange": "army_transfers.move",
       "CreatureRanks": "rank_bonuses.abilities",
       "StackBonuses": "rank_bonuses.bonuses",
       "Scenario": "guard_combat.ranks",
@@ -138,6 +142,8 @@
     "description": "Each defending neutral stack learns up to two temporary combat abilities. The draw respects existing talents and available space. A rematch keeps the same abilities.",
     "events": {
       "StackProfile": "troop_training.profile",
+      "StackTraining": "troop_training.train",
+      "StackChange": "army_transfers.move",
       "CreatureRanks": "rank_bonuses.abilities",
       "StackBonuses": "rank_bonuses.bonuses",
       "GuardTalent": "guard_combat.talents",

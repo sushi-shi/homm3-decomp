@@ -31,6 +31,13 @@ end
 
 local function policy(_: E.Scenario, r: E.ScenarioResult)
     if pageable() then r.skillPages = 4 end
+    local dialog = r.levelDialog
+    dialog.skipFrom = 4
+    dialog.doubleClick = 300
+    dialog.space = true
+    dialog.portrait = true
+    dialog.ctrl = true
+    dialog.announceFirst = true
 end
 
 local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)

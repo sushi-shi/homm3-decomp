@@ -13,6 +13,7 @@
 #include "era_language.h"
 #include "era_levels.h"
 #include "era_window.h"
+#include "bridge.h"
 
 namespace Era {
 // The hero and Commander dialogs both ask for this key when the player opens them.
@@ -22,12 +23,13 @@ const char* skipHint()
 }
 
 namespace {
-enum { SkipButton = 0x7e4, Few = 3, DoubleClick = 300 };
+enum { SkipButton = 0x7e4 };
 LevelBatch* s_batch;
 }
 
 LevelBatch::LevelBatch(const hero* who, int levels)
-    : m_outer(s_batch), m_who(who), m_many(plugins() && levels > Few), m_choice(Ask)
+    : m_outer(s_batch), m_who(who),
+      m_many(plugins() && levelDialog().skipFrom && levels >= levelDialog().skipFrom), m_choice(Ask)
 {
     s_batch = this;
 }
@@ -42,8 +44,7 @@ bool LevelBatch::many(const hero* who)
     return s_batch && s_batch->m_who == who && s_batch->m_many;
 }
 
-// At 0x4DAC91 the first level after the player asks the computer to
-// choose still plays the sound. Only later ones are silent.
+// Keep the first automatic level distinct so it can still play the sound.
 bool LevelBatch::beginLevel(const hero* who)
 {
     if (many(who) && s_batch->m_choice == Silent)
@@ -58,7 +59,7 @@ bool LevelBatch::beginLevel(const hero* who)
 
 void LevelBatch::skip()
 {
-    s_batch->m_choice = FirstAutomatic;
+    s_batch->m_choice = levelDialog().announceFirst ? FirstAutomatic : Silent;
 }
 
 void SkipFrame::Draw() const
@@ -74,7 +75,8 @@ void openLevel(TLevelUpWindow& window, const hero* who)
     button* okay = static_cast<button*>(window.GetWidget(DIALOG_RETURN_OK));
     if (!plugins() || !okay)
         return;
-    okay->set_hotkey(KEYCODE_SPACE);
+    if (levelDialog().space)
+        okay->set_hotkey(KEYCODE_SPACE);
     if (!LevelBatch::many(who) || !havePicture("of a new level", "iOKAL.def", true))
         return;
     const int x = window.width - okay->x - DIALOG_BUTTON_WIDTH;
@@ -101,7 +103,7 @@ static int leave(message& msg, int result)
 // including key presses before the player has selected a skill.
 bool levelAutoConfirm(const message& msg)
 {
-    if (!(msg.qualifier & MESSAGE_MODIFIER_CONTROL))
+    if (!levelDialog().ctrl || !(msg.qualifier & MESSAGE_MODIFIER_CONTROL))
         return false;
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
         return msg.codeX == KEYCODE_ENTER || msg.codeX == KEYCODE_ESCAPE || msg.codeX == KEYCODE_SPACE;
@@ -130,14 +132,15 @@ int LevelClicks::input(int selected, message& msg)
     if (msg.id != MESSAGE_WIDGET)
         return 0;
     const bool right = msg.codeX == widget::WIDGET_RIGHT_SELECT;
-    if (msg.codeY == TLevelUpWindow::PORTRAIT_ID && (right || msg.codeX == widget::WIDGET_SELECT)) {
+    if (levelDialog().portrait && msg.codeY == TLevelUpWindow::PORTRAIT_ID &&
+        (right || msg.codeX == widget::WIDGET_SELECT)) {
         HeroView(who->id, 1, 1, right);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_SELECT &&
         (msg.codeY == TLevelUpWindow::SKILLICON_1_ID || msg.codeY == TLevelUpWindow::SKILLICON_2_ID)) {
         const u32 now = GameTime::Get();
-        if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < DoubleClick) {
+        if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < u32(levelDialog().doubleClick)) {
             m_picked = 0;
             return leave(msg, msg.codeY);
         }

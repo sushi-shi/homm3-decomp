@@ -2,7 +2,9 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
 local Chance = require("./hero_chances")
+local N = require("../battle/battle_numbers")
 
 local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
     if r.cancel or e.caster < 0 or e.caster > 1 then return end
@@ -24,20 +26,41 @@ local function resistance(_: E.FactionSetup, r: E.FactionSetupResult)
     r.options.resistance = true
 end
 
+type Downgrade = {slot: number, base: number, high: number, low: number}
+
 local function disarm(e: E.Disarm, r: E.DisarmResult)
-    if e.resistance <= 0 then return end
-    local order: {number} = {}
-    for slot = 0, #e.loss - 1 do
-        if e.loss[slot] > 0 then table.insert(order, slot) end
+    local rank = e.ranks[C.skill.resistance]
+    if rank < 1 then return end
+    -- If multiple creatures have the same upgrade, take the first
+    -- cheaper base in creature order.
+    local cheaper: {[number]: number} = {}
+    for base = 0, #e.upgrade - 1 do
+        local up = e.upgrade[base]
+        if up >= 0 and cheaper[up] == nil and e.gold[up] > e.gold[base] then
+            cheaper[up] = base
+        end
+    end
+    local order: {Downgrade} = {}
+    for slot = 0, #e.unit - 1 do
+        local unit = e.unit[slot]
+        local base = cheaper[unit]
+        if base == nil or e.count[slot] <= 0 then continue end
+        -- Compare the entire lost gold value even for very large armies.
+        local high, low = N.divideProduct(e.count[slot], e.gold[unit] - e.gold[base], 65536, 0)
+        table.insert(order, {slot = slot, base = base, high = high, low = low})
     end
     if #order == 0 then return end
-    local limit = G.measure("limit", 0, {rank = e.resistance, high = #order})
+    local limit = G.measure("limit", 0, {rank = rank, high = #order})
     -- The cheapest upgrades go first. Original army order settles ties.
-    table.sort(order, function(a: number, b: number): boolean
-        if e.loss[a] == e.loss[b] then return a < b end
-        return e.loss[a] < e.loss[b]
+    table.sort(order, function(a: Downgrade, b: Downgrade): boolean
+        if a.high ~= b.high then return a.high < b.high end
+        if a.low ~= b.low then return a.low < b.low end
+        return a.slot < b.slot
     end)
-    for i = 1, limit do r.replace[order[i]] = true end
+    for i = 1, limit do
+        local choice = order[i]
+        r.base[choice.slot] = choice.base
+    end
 end
 
 local function notice(e: E.DisarmNotice, r: E.DisarmNoticeResult)

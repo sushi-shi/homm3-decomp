@@ -7,8 +7,22 @@ local N = require("./battle_numbers")
 local save, recall = 9, 10
 
 local function menu(e: E.BannerMenu, r: E.BannerMenuResult)
+    if not e.ctrl then return end
+    if e.slot >= 0 then
+        if e.right then r.action = "take" end
+        return
+    end
+    -- Portrait clicks require Ctrl alone. A stack accepts other modifiers.
+    if e.shift or e.alt then return end
     local text = T.banner_orders
-    r.title = if e.equipped then text.choose({hero = e.hero}) else text.unequipped({hero = e.hero})
+    if not e.equipped then
+        r.action = "message"
+        r.title = text.unequipped({hero = e.hero})
+        return
+    end
+    r.action = "menu"
+    r.title = text.choose({hero = e.hero})
+    r.selected = 11
     r.options[0] = text.health()
     r.options[1] = text.attack()
     r.options[2] = text.defense()
