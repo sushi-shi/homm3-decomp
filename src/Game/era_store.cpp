@@ -170,8 +170,8 @@ bool validOwner(int scope, int owner)
     case ScopeCareer: return unsigned(owner) < kNumHeroes;
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
-    case ScopeSquare: return unsigned(owner) < 0x20000;
-    case ScopeBand: return unsigned(owner) < Wanderers;
+    case ScopeSquare:
+    case ScopeBand: return unsigned(owner) < 0x20000;
     case ScopeRow: return unsigned(owner) < 1024;
     case ScopeTroop: return Troops::keeps(owner);
     case ScopeBattle: return BattleStorage::fields() && owner == 0;
@@ -268,7 +268,20 @@ void clearMap()
 void depart(int hero) { copy(ScopeCareer, ScopeLuggage, hero); }
 void arrive(int hero) { copy(ScopeLuggage, ScopeCareer, hero); }
 
-void disband(int band) { drop(ScopeBand, band); }
+void follow(int from, int to)
+{
+    if (from == to)
+        return;
+    drop(ScopeBand, to);
+    if (validOwner(ScopeBand, to))
+        for (Values::iterator it = s_values.begin(); it != s_values.end(); ++it)
+            if (it->first.field % ScopeSpan == ScopeBand && it->first.owner == from) {
+                Key key = it->first;
+                key.owner = to;
+                s_values[key] = it->second;
+            }
+    drop(ScopeBand, from);
+}
 
 void expire(int hero)
 {

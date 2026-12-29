@@ -1424,10 +1424,10 @@ adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, 
                          garrison=bool, destroyed=integer, destroyer=integer, duration=integer)
 dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
                       heroOnSite=bool, recruits=Array(gift,4))
-band = record("AdventureBand", count=stock, left=bool, name=Text(96), item=Text(128))
+band = record("AdventureBand", count=stock, name=Text(96), item=Text(128))
 queryPurpose = Choice("value hint popup experience access join terms upgrade disposition notice")
 event("AdventureQuery", dict(offer=adventureOffer, landmark=landmarkView, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
-                             stock=dwellingView, disposition=integer, placedBy=integer,
+                             stock=dwellingView, disposition=integer,
                              mastery=mastery, artifacts=Range(0,3), band=band,
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),

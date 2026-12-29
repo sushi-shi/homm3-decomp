@@ -2,6 +2,9 @@
 #include "artifact.h"
 #include "era_factions.h"
 #include "era_fate.h"
+#include "spelldefs.h"
+
+#include <string>
 
 namespace Era {
 namespace World {
@@ -54,6 +57,23 @@ int pieceSpell(hero& self, Call& c)
 {
     const type_artifact piece = pieceAt(self, c.id);
     return number(c, piece.type == eArtifactSpellScroll && unsigned(piece.spell) < kNumSpells ? int(piece.spell) : -1);
+}
+
+int pieceName(hero& self, Call& c)
+{
+    const type_artifact piece = pieceAt(self, c.id);
+    if (unsigned(piece.type) >= kNumArtifactTypes)
+        return words(c, "");
+    std::string name = akArtifactTraits[piece.type].m_name;
+    if (piece.type == eArtifactSpellScroll && findSpell(piece.spell))
+        name += std::string(": ") + akSpellTraits[piece.spell].m_name;
+    return words(c, name.c_str());
+}
+
+int pieceDescription(hero& self, Call& c)
+{
+    type_artifact piece = pieceAt(self, c.id);
+    return words(c, unsigned(piece.type) < kNumArtifactTypes ? piece.get_description(&self).c_str() : "");
 }
 
 int pieceWorn(hero&, Call& c) { return number(c, c.id % PiecePlaces < Body); }

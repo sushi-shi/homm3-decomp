@@ -5,11 +5,15 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
+local W = require("../api/world")
+local Left = require("../world/left_behind")
 
 local function hiring(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if e.purpose ~= "join" or e.offer.visit.object ~= Site.monster then return end
     r.handled = true
-    r.blocked = e.placedBy < 0 or e.placedBy ~= e.offer.visit.wallet.player
+    local v = e.offer.visit
+    local player = W.game:player(v.wallet.player)
+    r.blocked = not Left.belongs(W.game:object(v.x, v.y, v.z), player)
 end
 
 local function scan(e: E.MapScan, r: E.MapScanResult)

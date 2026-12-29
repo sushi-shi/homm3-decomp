@@ -192,7 +192,6 @@ void updateGuarded(const type_point& point)
 void releaseBand(int i)
 {
     store(WanderingTroops,i,0);
-    Store::disband(i);
 }
 
 int roamers()

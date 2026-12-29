@@ -6366,8 +6366,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
             const Era::Glance shown =
                 Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
-            if (Era::leaveBehind(gpGame->GetHero(gpCurPlayer->currHero), map_point, gText))
-                return;
             if (shown.picture >= 0) {
                 NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, shown.picture, shown.number, -1, 0, -1, 0, -1, 0);
                 return;

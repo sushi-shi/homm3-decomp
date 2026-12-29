@@ -2981,9 +2981,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
     TCreatureType type;
     type = cell->GetCreatureType();
 
-    if (human_player && Era::scatterTroops(current_hero, *cell, point)) {
-        // They go without a question.
-    } else if (human_player) {
+    if (human_player) {
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_FLEE_FORMAT],
                 GetArmyName(type));
@@ -3213,9 +3211,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = cell->GetCreatureType();
     i32 iNumTroops = cell->monster_info.qty;
     float strengthRatio;
-    Era::mixDisposition(cell, Era::leftBehind(point));
-    if (human_player && Era::recallTroops(current_hero, *cell, point))
-        return;
+    Era::mixDisposition(cell, point);
     const bool mayJoin = Era::acceptsFollowers(current_hero, human_player);
     const bool freeJoin = mayJoin && Era::offersFreeJoin(current_hero, *cell, point);
     Era::bargainMonster(current_hero, cell);

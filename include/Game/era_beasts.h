@@ -11,12 +11,8 @@ namespace Era {
 void beastMorning(int player);
 void darken(hero* who, int x, int y);
 void changeMessengers(const NewmapCell& cell, const type_point& point);
-bool leftBehind(const type_point& point);
 void forgetTroops(const type_point& point);
 void moveTroops(const type_point& from, const type_point& to);
-bool leaveBehind(hero* who, const type_point& point, const char* hint);
-bool recallTroops(const hero* who, NewmapCell& cell, const type_point& point);
-bool scatterTroops(const hero* who, const NewmapCell& cell, const type_point& point);
 // A new battle. Nothing silences the towers yet.
 void towersFree();
 void towersBlocked(const combatManager& battle);

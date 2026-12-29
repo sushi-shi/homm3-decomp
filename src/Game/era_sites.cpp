@@ -603,14 +603,6 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
     addTown(gate,setup);
 }
 
-// A stack remembers who left it. Movement carries the marker, and removal
-// clears it. Looking at or declining an offer leaves the same stack eligible.
-void ownNeutrals(const type_point& point, int player)
-{
-    if (unsigned(player) < kNumPlayers && handles(onAdventureQuery))
-        store(NeutralOwner, tile(point), player + 1);
-}
-
 bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point)
 {
     if (!who || cell.type != MONSTER || !handles(onAdventureQuery))
@@ -619,7 +611,6 @@ bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& p
     AdventureQueryResult r = {0};
     e.purpose = QueryPurposeJoin;
     e.disposition = cell.monster_info.disposition;
-    e.placedBy = read(NeutralOwner,tile(point)) - 1;
     return !queryAdventure(e,r,who,cell,point) || !r.blocked;
 }
 
@@ -629,7 +620,7 @@ JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_poin
     // Mixed Neutrals or Bargaining to the real troops on a right click.
     NewmapCell view = cell;
     if (plugins())
-        mixDisposition(&view, leftBehind(point));
+        mixDisposition(&view, point);
     JoinPreview r;
     r.free = offersFreeJoin(who,view,point);
     bargainMonster(who, &view);

@@ -7,9 +7,28 @@
       "BattleSetup": "tower_training.man"
     }
   },
-  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army.", "definitions": {"rules": {"leaveTroops": true}}},
-  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side.", "definitions": {"rules": {"leaveTroops": true, "rejoin": true}}},
-  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack.", "definitions": {"rules": {"leaveArtifacts": true}}},
+  "left_behind": {
+    "shared": ["leave_troops", "loyal_troops", "leave_artifacts"],
+    "description": "A right click with Ctrl on free ground beside the hero leaves troops or an artifact there.",
+    "messages": {
+      "question": "You can leave a part of your Army to protect this land against invasion.\nOr you can leave an Artifact from your backpack.\n\nDo what you think is best.",
+      "nothing": "You have no artifacts in your backpack to leave.",
+      "choose": "Here are all artifacts in your Hero's backpack. Choose one or none to leave.",
+      "ghosts": "Ghosts do not want to stay alone.",
+      "emissaries": "How dare you leave the God's present! Are you searching for your death?",
+      "oneKind": "Only one type of Creature can be left.\nOnly God can choose which of them will survive.\nDo not put temptation in his way!",
+      "tooMany": "You can leave at most 4095 creatures on one square.",
+      "back": "{count:int} {creatures} that you left here want to return to you. Do you accept?",
+      "scatter": "These monsters that you have left all alone no longer trust you and scatter."
+    },
+    "events": {
+      "Clicked": {"rule": "left_behind.click", "when": {"screen": "adventure", "item": "map", "right": true, "ctrl": true}},
+      "Visiting": {"rule": "left_behind.recall", "priority": 9000}
+    }
+  },
+  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army."},
+  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side."},
+  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack."},
   "demolition": {"group": "Adventure rules", "description": "Allow players to demolish buildings and raze towns they control.", "definitions": {"rules": {"demolition": true}}},
   "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week."},
   "dwelling_stocks": {

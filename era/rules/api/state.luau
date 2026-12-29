@@ -201,10 +201,10 @@ return table.freeze({
     object = function(name: string): Saved<W.Object>
         return saved(name, 4, function(o: W.Object) return o.square end)
     end,
-    -- A number that a wandering band takes along. It is forgotten when the
-    -- band is gone. Only for objects with a `roamer`.
+    -- One number per band of the map. It goes along when the band wanders and
+    -- is forgotten when the band is gone.
     band = function(name: string): Saved<W.Object>
-        return saved(name, 8, function(o: W.Object) return o.roamer - 1 end)
+        return saved(name, 8, function(o: W.Object) return o.square end)
     end,
     -- One number per kind of creature.
     creature = function(name: string): Saved<W.Creature>

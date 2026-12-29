@@ -5,6 +5,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
 local Guard = require("./guard_helpers")
+local Left = require("./left_behind")
 local U, monster = C.creature, C.object.monster
 local game = W.game
 
@@ -101,7 +102,9 @@ local function strengths(_: E.MapPrepared, _r: E.MapPreparedResult)
 end
 
 local function standGround(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    if e.purpose ~= "disposition" or e.band.left or e.disposition <= 0 or e.disposition > 10 then return end
+    local v = e.offer.visit
+    local band = if e.purpose == "disposition" then game:object(v.x, v.y, v.z) else nil
+    if not band or Left.lord:get(band) > 0 or e.disposition <= 0 or e.disposition > 10 then return end
     r.handled = true
     r.stay = true
     r.mood = e.disposition
@@ -112,7 +115,7 @@ end
 local function reinforce(e: E.BandGrowth, r: E.BandGrowthResult)
     local band = e.object
     local unit = if band then game:creature(band.subtype) else nil
-    if not band or not unit or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
+    if not band or not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
     r.value = e.base
     if not Guard.soldier(unit.id) or e.base < 1 then return end
     local rank = math.min(unit.tier, 7)

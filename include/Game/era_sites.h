@@ -58,7 +58,6 @@ void startSiege(hero* attacker, const town* site);
 void endSiege(hero* attacker, hero* defender);
 int siegePenalty(const hero* who);
 bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point);
-void ownNeutrals(const type_point& point, int player);
 struct JoinPreview {
     int disposition, diplomacy;
     bool free, neverFlee;

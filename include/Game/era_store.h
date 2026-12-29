@@ -15,9 +15,8 @@ namespace Era {
 // changed tables. A missing number is zero.
 // A career belongs to a hero as well and follows to the next map of a
 // campaign. Luggage holds the careers between two maps. No rule names it.
-//
-// A band that wanders over the map has numbers of its own as long as it does,
-// wherever it goes. Its owner is its place among those bands.
+// The numbers of a band are named by its square. They go along when it
+// wanders and are forgotten when it is gone.
 //
 // Three more scopes belong to the current battle: the battle itself, a side
 // and a stack. They are forgotten when the battle ends and never saved. When
@@ -75,8 +74,8 @@ void clearMap();
 // A hero leaves for the next map of a campaign, or takes a place there.
 void depart(int hero);
 void arrive(int hero);
-// A band stopped wandering and leaves its place to another one.
-void disband(int band);
+// A band moves to another square, or is gone with -1.
+void follow(int from, int to);
 // Another hero takes over this number and starts without a history.
 void expire(int hero);
 // Before a battle that may be fought again, and back to that moment.

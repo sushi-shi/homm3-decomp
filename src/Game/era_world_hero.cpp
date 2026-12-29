@@ -37,6 +37,7 @@
 #include <vector>
 
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 
 namespace Era {
 namespace World {
@@ -435,6 +436,29 @@ int heroTownPortal(hero& self, Call& c)
         setMapWait(false);
     return gpAdvManager->TownGate(eMasteryExpert, true, c.args[0]) == advManager::GateArrived
         ? Done : refuse(c, "the hero did not travel");
+}
+
+int heroDetach(hero& self, Call& c)
+{
+    if (c.listc % 2 || c.listc > 2 * armyGroup::ARMY_GROUP_SLOT_COUNT)
+        return fault(c, "expected up to seven pairs of a creature and a number");
+    if (!gpGame->IsLocalHuman(self.playerOwner) || !watching())
+        return refuse(c, "nobody can answer");
+    armyGroup away;
+    int slot;
+    for (slot = 0; 2 * slot < c.listc; ++slot) {
+        if (!unitAvailable(c.list[2 * slot]) || c.list[2 * slot + 1] <= 0)
+            return fault(c, "expected creatures of this game");
+        away.armies[slot] = TCreatureType(c.list[2 * slot]);
+        away.numTroops[slot] = c.list[2 * slot + 1];
+    }
+    do_monster_join_dialog(&self, away, true);
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
+        if (away.armies[slot] != eCreatureNone && away.numTroops[slot] > 0) {
+            append(c, away.armies[slot]);
+            append(c, away.numTroops[slot]);
+        }
+    return Done;
 }
 
 int heroOfferTroops(hero& self, Call& c)

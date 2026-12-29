@@ -36,6 +36,8 @@
 #include "era_officers.h"
 #include "era_options.h"
 #include "era_rules.h"
+#include "era_store.h"
+#include "era_world_impl.h"
 #include "era_sites.h"
 #include "era_calendar.h"
 #include "army.h"
@@ -124,178 +126,18 @@ void changeMessengers(const NewmapCell& cell, const type_point& point)
     }
 }
 
-// Y_WoGDlg_ChooseArt of "wog native dialogs.era": the backpack, eight in a row.
-//
-//   +----------------------------+
-//   |           text             |
-//   | [][][][][][][][]           |   47 pixels a slot, the marked one has a
-//   |  ...                       |   yellow frame
-//   |      [ OK ]  [Cancel]      |
-//   |hint                        |
-//   +----------------------------+
-class LeaveArtifactWindow : public HintWindow {
-    enum { Title = 1, Line = 2, Slot = 10, Mark = 80, Row = 8, Step = 47, Left = 19, Top = 70 };
-    hero* m_hero;
-    int m_marked;
-
-    static std::string nameOf(const type_artifact& item)
-    {
-        std::string name = akArtifactTraits[item.type].m_name;
-        if (item.type == eArtifactSpellScroll)
-            name += std::string(": ")+akSpellTraits[item.spell].m_name;
-        return name;
-    }
-
-    void mark(int slot)
-    {
-        if (m_marked >= 0)
-            GetWidget(Mark+m_marked)->set_visible(false);
-        m_marked = slot;
-        GetWidget(Mark+slot)->set_visible(true);
-        GetWidget(DIALOG_RETURN_OK)->enable(true);
-        DrawWindow(true);
-    }
-
-public:
-    explicit LeaveArtifactWindow(hero* who) : HintWindow(412,525,Line), m_hero(who), m_marked(-1)
-    {
-        const unsigned middle = font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
-        frame(gpGame->GetLocalPlayerGamePos(),true);
-        append(new textWidget(24,20,width-48,44,
-                              "Here are all artifacts in your Hero's backpack. Choose one or none to leave.",
-                              dialogFont(MediumFont),font::PRIMARY,Title,middle));
-        append(new textWidget(8,height-26,width-16,18,"",dialogFont(SmallFont),font::PRIMARY,Line,middle));
-        for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-            const int x = Left+i%Row*Step, y = Top+i/Row*Step;
-            append(new bitmapBorder(x-1,y-1,Step,Step,3,"artslot.pcx",widget::BITMAP_BORDER));
-            outline(x-1,y-1,46,46,Mark+i,yellow());
-            GetWidget(Mark+i)->set_visible(false);
-            const type_artifact& item = who->get_backpack(i);
-            if (item.type == eArtifactNone)
-                continue;
-            append(new iconWidget(x,y,44,44,Slot+i,"artifact.def",item.type));
-            hint(Slot+i,nameOf(item));
-        }
-        okay(127,height-73,DIALOG_RETURN_OK,"iOkay.def",KEYCODE_ENTER);
-        okay(223,height-73,DIALOG_RETURN_CANCEL,"iCancel.def",KEYCODE_ESCAPE);
-        GetWidget(DIALOG_RETURN_OK)->enable(false);
-        hint(DIALOG_RETURN_OK,dialogText(10, "Yes"));
-        hint(DIALOG_RETURN_CANCEL,dialogText(11, "Cancel"));
-    }
-
-    virtual int handle_message(message& msg)
-    {
-        if (msg.id == MESSAGE_MOUSE_MOVE)
-            hover(msg.mouseX,msg.mouseY);
-        if (msg.id != MESSAGE_WIDGET)
-            return MESSAGE_DISPATCH_CONSUME;
-        const int slot = msg.codeY-Slot;
-        if (msg.codeX == widget::WIDGET_DESELECT &&
-            (msg.codeY == DIALOG_RETURN_OK || msg.codeY == DIALOG_RETURN_CANCEL))
-            return finish(msg,msg.codeY);
-        if (unsigned(slot) >= HERO_BACKPACK_CAPACITY)
-            return MESSAGE_DISPATCH_CONSUME;
-        const type_artifact& item = m_hero->get_backpack(slot);
-        if (msg.codeX == widget::WIDGET_SELECT)
-            mark(slot);
-        else if (msg.codeX == widget::WIDGET_RIGHT_SELECT && item.type == eArtifactSpellScroll)
-            showPopup(item.get_description(m_hero).c_str(),RES_SPELL,item.spell);
-        else if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
-            showPopup(item.get_description(m_hero).c_str(),RES_ARTIFACT,item.type);
-        return MESSAGE_DISPATCH_CONSUME;
-    }
-
-    // The slot of the backpack, or -1.
-    int choose()
-    {
-        show();
-        return gpWindowManager->dialogReturn == DIALOG_RETURN_OK ? m_marked : -1;
-    }
-};
-
-// WoG's options 2, 10 and 902, all on by default. Ctrl-right-click on free ground
-// beside the hero (H) offers to leave troops or an artifact there:
-//
-//     . . .
-//     . H .
-//     . . .
-//
-// Each square remembers whose troops were left on it, one bit a player.
-static bool pickArtifact(hero* who, type_artifact& picked, int& slot)
-{
-    if (!who->get_number_in_backpack(true)) {
-        NormalDialog("You have no artifacts in your backpack to leave.",NORMAL_DIALOG_DEFAULT);
-        return false;
-    }
-    // wog native dialogs.era (0x1000CCDC) closes gaps before the window
-    // opens. Cancel keeps that order. OK shifts the later items down.
-    who->compactBackpack();
-    slot = LeaveArtifactWindow(who).choose();
-    if (slot < 0)
-        return false;
-    picked = who->get_backpack(slot);
-    return true;
-}
-
-// The troops chosen in the window, or none. Only one kind can stay.
-static TCreatureType pickTroops(hero* who, int& count)
-{
-    armyGroup left;
-    for (;;) {
-        do_monster_join_dialog(who,left,true);
-        TCreatureType unit = eCreatureNone;
-        const char* refusal = NULL;
-        count = 0;
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT && !refusal; ++i) {
-            const TCreatureType next = left.armies[i];
-            if (next == eCreatureNone)
-                continue;
-            if (unit == eCreatureNone && next == eCreatureGhost)
-                refusal = "Ghosts do not want to stay alone.";
-            else if (unit == eCreatureNone && next >= eCreatureGhost+1 && next <= eCreatureGhost+4)
-                refusal = "How dare you leave the God's present! Are you searching for your death?";
-            else if (unit != eCreatureNone && next != unit)
-                refusal = "Only one type of Creature can be left.\nOnly God can choose which of them will "
-                          "survive.\nDo not put temptation in his way!";
-            // The map stores a twelve-bit count. Keep the whole selection in
-            // the dialog until it fits so no split stack is silently lost.
-            if (left.numTroops[i] > 4095 - count) {
-                refusal = "You can leave at most 4095 creatures on one square.";
-                break;
-            }
-            unit = next;
-            count += left.numTroops[i];
-        }
-        if (!refusal)
-            return unit;
-        NormalDialog(refusal,NORMAL_DIALOG_DEFAULT);
-    }
-}
-
-// Mixed Neutrals marks the stack separately from its owner's bit.
-enum { TroopsAlone = 1 << kNumPlayers };
-// The next eight bits: troops that were left while option 10 was off.
-enum { FirstStray = kNumPlayers + 1 };
-
-bool leftBehind(const type_point& point)
-{
-    return (read(LeftTroops,tile(point)) & TroopsAlone) != 0;
-}
-
 static void removeTroops(const type_point& point, const type_point* movedTo)
 {
     if (!plugins())
         return;
     const int key = tile(point);
-    const Field fields[] = { LeftTroops, NeutralOwner, MonsterLoot };
-    for (int i = 0; i < sizeof(fields)/sizeof(fields[0]); ++i) {
-        const int value = read(fields[i],key);
-        if (!value)
-            continue;
+    if (const int loot = read(MonsterLoot,key)) {
         if (movedTo)
-            store(fields[i],tile(*movedTo),value);
-        store(fields[i],key,0);
+            store(MonsterLoot,tile(*movedTo),loot);
+        store(MonsterLoot,key,0);
     }
+    Store::follow(World::squareOf(point.x,point.y,point.z),
+                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : -1);
     removeMix(point,movedTo);
 }
 
@@ -310,121 +152,6 @@ void moveTroops(const type_point& from, const type_point& to)
         return;
     forgetTroops(to);
     removeTroops(from,&to);
-}
-
-// PlaceCreature (Monsters.cpp 575). True: the hint is not shown any more.
-bool leaveBehind(hero* who, const type_point& point, const char* hint)
-{
-    // Options 2 and 902. With one of them there is no question what to leave.
-    const bool troops = setting(World::SettingLeaveTroops) != 0, relics = setting(World::SettingLeaveArtifacts) != 0;
-    // wog native dialogs.era checks Ctrl at 0x7570EB before either option.
-    if (!plugins() || !(GetKeyState(VK_CONTROL) & 0x8000) || (!troops && !relics) ||
-        !who || unsigned(giCurPlayer) >= kNumPlayers || who->playerOwner != giCurPlayer ||
-        !gpGame->IsLocalHuman(giCurPlayer) || who->mapZ != point.z ||
-        abs(who->mapX-point.x) > 1 || abs(who->mapY-point.y) > 1)
-        return false;
-    const NewmapCell& cell = *gpGame->get_cell(point);
-    // EmptyPlace (0x711431) also allows passable land over the Grail.
-    if (cell.GroundSet == eTerrainWater || cell.GroundSet == eTerrainRock ||
-        !cell.Passable || cell.is_trigger || cell.type == EVENT)
-        return false;
-    std::string text = hint;
-    text += "\n\nYou can leave a part of your Army to protect this land against invasion.\n"
-            "Or you can leave an Artifact from your backpack.\n\nDo what you think is best.";
-    int answer = troops ? DIALOG_RETURN_CHOICE_1 : DIALOG_RETURN_CHOICE_2;
-    if (troops && relics) {
-        // The labels belong to this dialog alone. GEM uses the Archangel
-        // and Sword pictures for the two choices.
-        PictureWords captions;
-        captions.add(RES_MONSTER, eCreatureArchangel, "Troops");
-        captions.add(RES_ARTIFACT, eArtifactSwordOfJudgement, "Artifact");
-        NormalDialog(text.c_str(),NORMAL_DIALOG_CHOOSE_OPTIONAL,-1,-1,
-                     RES_MONSTER,eCreatureArchangel,RES_ARTIFACT,eArtifactSwordOfJudgement);
-        answer = gpWindowManager->dialogReturn;
-    }
-    if (answer == DIALOG_RETURN_CHOICE_2) {
-        type_artifact item;
-        int slot;
-        if (!pickArtifact(who,item,slot))
-            return true;
-        const bool scroll = item.type == eArtifactSpellScroll;
-        ExtraInfoUnion data;
-        data.extraInfo = 0;
-        if (scroll)
-            data.custom_spell_scroll_info.spell = item.spell;
-        if (!setUpPlaced(scroll ? SPELL_SCROLL : ARTIFACT,data))
-            return true;
-        const unsigned before = gpGame->worldMap.Objects.size();
-        gpGame->InsertObject(point.x,point.y,point.z,scroll ? SPELL_SCROLL : ARTIFACT,scroll ? 0 : int(item.type),
-                             data.extraInfo);
-        if (gpGame->worldMap.Objects.size() > before)
-            who->remove_backpack_artifact(short(slot));
-    } else if (answer == DIALOG_RETURN_CHOICE_1) {
-        int count;
-        const TCreatureType unit = pickTroops(who,count);
-        if (unit == eCreatureNone)
-            return true;
-        ExtraInfoUnion data;
-        data.extraInfo = 0;
-        data.monster_info.qty = count;
-        data.monster_info.disposition = 10;
-        const unsigned before = gpGame->worldMap.Objects.size();
-        gpGame->InsertObject(point.x,point.y,point.z,MONSTER,unit,data.extraInfo);
-        if (gpGame->worldMap.Objects.size() == before) {
-            who->heroArmy.Add(unit,count);
-            return true;
-        }
-        gpGame->SetupAdjacentMons();
-        forgetTroops(point);
-        int marks = TroopsAlone;
-        if (!setting(World::SettingRejoin))
-            marks |= 1 << (FirstStray+giCurPlayer);
-        store(LeftTroops,tile(point),marks | 1<<giCurPlayer);
-        ownNeutrals(point,giCurPlayer);
-    } else
-        return true;
-    gpAdvManager->CompleteDraw(true);
-    gpAdvManager->UpdateScreen(0,1);
-    // CompleteDraw leaves the hero panel showing its old troop counts.
-    if (answer == DIALOG_RETURN_CHOICE_1 && archRepairs())
-        refreshMapLocators();
-    // Native dialogs at 0x757426 and 0x75758E discard the old search
-    // before showing the route past the new obstacle.
-    gpAdvManager->Reseed();
-    gpAdvManager->fullySeeded = 0;
-    refreshRoute();
-    return true;
-}
-
-static bool ownTroops(const hero* who, const type_point& point)
-{
-    return plugins() && unsigned(who->playerOwner) < kNumPlayers &&
-        (read(LeftTroops,tile(point)) & 1<<who->playerOwner);
-}
-
-// E2MCheck2Kill: troops join their owner again without a price.
-// Without option 10 they run away, and the visit ends (true).
-bool recallTroops(const hero* who, NewmapCell& cell, const type_point& point)
-{
-    if (!ownTroops(who,point))
-        return false;
-    if (read(LeftTroops,tile(point)) & 1 << (FirstStray+who->playerOwner)) {
-        scatterTroops(who,cell,point);
-        gpAdvManager->EraseObj(&cell,point,true);
-        return true;
-    }
-    cell.monster_info.disposition = -4;
-    return false;
-}
-
-// E2MWoMoNoBattle: troops that were turned down run away without a fight.
-bool scatterTroops(const hero* who, const NewmapCell& cell, const type_point& point)
-{
-    if (!ownTroops(who,point))
-        return false;
-    NormalDialog("These monsters that you have left all alone no longer trust you and scatter.",
-                 NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,cell.objectIndex);
-    return true;
 }
 
 // The start of a player's turn (0x705457).

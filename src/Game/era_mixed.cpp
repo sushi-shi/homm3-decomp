@@ -167,7 +167,7 @@ void setBandSize(NewmapCell& cell,const type_point& p,int count)
 // the whole count exceeds the map cap, advance the stored count here.
 void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
 {
-    if (!plugins() || !cell.monster_info.qty || !unitAvailable(cell.objectIndex) || leftBehind(p))
+    if (!plugins() || !cell.monster_info.qty || !unitAvailable(cell.objectIndex))
         return;
     armyGroup group;
     const int total=recall(cell,p,group);
@@ -178,7 +178,7 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         setBandSize(cell,p,next);
 }
 
-void mixDisposition(NewmapCell* cell,bool left)
+void mixDisposition(NewmapCell* cell,const type_point& p)
 {
     if (!handles(onAdventureQuery) || cell->IsCustomized() || cell->monster_info.dont_grow)
         return;
@@ -186,10 +186,11 @@ void mixDisposition(NewmapCell* cell,bool left)
     e.purpose=QueryPurposeDisposition;
     e.offer.visit.object=MONSTER;
     e.offer.visit.subtype=cell->objectIndex;
-    e.offer.visit.x=e.offer.visit.y=e.offer.visit.z=-1;
+    e.offer.visit.x=p.x;
+    e.offer.visit.y=p.y;
+    e.offer.visit.z=p.z;
     e.offer.visit.hero=-1;
     e.band.count=cell->monster_info.qty;
-    e.band.left=left;
     e.disposition=monsterMood(*cell);
     AdventureQueryResult r={0};
     if (answerQuery(e,r) && r.stay)

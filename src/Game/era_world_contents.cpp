@@ -225,9 +225,12 @@ int objectSpellSet(NewmapCell& self, Call& c)
     if (unsigned(c.args[0]) >= kNumSpells)
         return fault(c, "unknown spell");
     const Uncovered below(&self);
-    if (self.type < SHRINE1 || self.type > SHRINE3)
-        return refuse(c, "only a shrine can learn another spell");
-    self.shrine_info.spell = SpellID(c.args[0]);
+    if (self.type == SPELL_SCROLL && !self.IsCustomized())
+        self.custom_spell_scroll_info.spell = SpellID(c.args[0]);
+    else if (self.type >= SHRINE1 && self.type <= SHRINE3)
+        self.shrine_info.spell = SpellID(c.args[0]);
+    else
+        return refuse(c, "only a shrine or a scroll can have another spell");
     return keep(self);
 }
 

@@ -60,3 +60,4 @@ so that it can be judged and, if unwanted, undone.
 | Witch Hut lessons for Commanders | The Commander's lesson comes after everything else that the visit brings. | It runs on `Visited`. | see `git log -- era/rules/heroes/commander_visits.luau` |
 | Gold of a Brute | The line about it appears before the message of Necromancy, not after it. | It comes with the experience. | see `git log -- era/rules/heroes/commander_training.luau` |
 | Starting Commanders | The automatic choices on a new map draw other numbers than before. The odds are the same. | They run on `MapRead`. | see `git log -- era/rules/heroes/commander_training.luau` |
+| Troops that a hero left behind | The question on their return has a text of its own. Before, it was the one of any band that joins for nothing. | The hook for the visit replaces the meeting with the band, and the game's question belongs to that meeting. | see `git log -- era/rules/world` |

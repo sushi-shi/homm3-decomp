@@ -499,9 +499,9 @@ older `Landmark`, `AdventureQuery` and `Visit` events until they move.
 exist for the game, a player, a hero, a town, a kind of creature and a map
 square. A field
 nobody wrote is zero. `State.career` is a hero's field too, and the hero
-takes it along to the next map of a campaign. `State.band` belongs to a
-band that wanders over the map and goes where it goes. A battle that is
-fought again starts from the numbers it found.
+takes it along to the next map of a campaign. The numbers of `State.band`
+go along when a band wanders and end with it. A battle that is fought
+again starts from the numbers it found.
 
 `State.troop` names a number that goes with the troops of an army place,
 into another place, another army, a town, a battle and home again. It is

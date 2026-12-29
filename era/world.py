@@ -294,9 +294,6 @@ switch("manyCapitols", "Every town of a player may have a capitol.")
 switch("extensionHeroes", "The special heroes of the extension wait in the taverns of a standalone map.")
 switch("plainDwellings", "The dwellings of the strongest creatures are ordinary ones and do not supply towns.", True)
 switch("demolition", "A player may tear buildings down.")
-switch("leaveTroops", "A hero may leave troops on the map.")
-switch("leaveArtifacts", "A hero may leave artifacts on the map.")
-switch("rejoin", "Troops left on the map can come back to their side.")
 switch("rivalDoors", "The heroes of the computer cast Dimension Door.", True)
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
@@ -601,6 +598,8 @@ command("Hero", "fight", [("creature", INT), ("count", INT)],
 entity("Piece", "hero", "An artifact that a hero wears or carries. It names a place, not the artifact.")
 get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
 get("Piece", "spell", INT, "The spell of a scroll, -1 for other artifacts.")
+get("Piece", "name", TEXT, "What the game calls it, with the spell of a scroll.")
+get("Piece", "description", TEXT, "What a right click on it explains.")
 get("Piece", "worn", BOOL, "On the body, not in the backpack.")
 get("Piece", "place", INT, "Its place on the body, 1 to 19, or in the backpack, 1 to 64. War machines and the spell book have 14 to 18.")
 command("Piece", "remove", [], "Take it from the hero. Refused if the place is empty.")
@@ -637,7 +636,7 @@ var("Object", "artifact", INT, "The artifact lying there, hidden in a chest, und
     "none.")
 var("Object", "lesson", INT, "The secondary skill that a Witch Hut or a scholar teaches, -1 for none.")
 var("Object", "talent", INT, "The primary skill that a scholar teaches, -1 for none.")
-var("Object", "spell", INT, "The spell of a scroll, a shrine or a scholar, -1 for none. Only a shrine can learn another.")
+var("Object", "spell", INT, "The spell of a scroll, a shrine or a scholar, -1 for none. A shrine and a scroll on the ground can be given another.")
 var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
 var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
@@ -743,6 +742,10 @@ query("Hero", "fits", [("artifact", INT), ("place", INT)], BOOL,
       "Whether a place 1 to 19 is made for an artifact and not locked by a set or a curse. Something may lie there.")
 command("Hero", "carry", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
 command("Hero", "forgetVisits", [], "Every place that teaches a hero only once does so again.")
+command("Hero", "detach", [("taken", List(INT))],
+        "Let the person take troops out of the army, in the window for creatures that join. `taken` lies in the other "
+        "row at first: the creature and the number of each stack. What is there at the end, in the same form. It has "
+        "left the army.", result=List(INT))
 command("Hero", "giveWay", [("other", Ref("Hero"))],
         "A free hero of the same faction takes over the place on the map with all artifacts. Refused for a hero whom "
         "the map's author placed, on a boat, or if the other one has no troops.")
