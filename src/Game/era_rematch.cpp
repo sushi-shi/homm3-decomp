@@ -14,6 +14,7 @@
 #include "era.h"
 #include "era_difficulty.h"
 #include "era_battle_hooks.h"
+#include "era_hooks.h"
 #include "bridge.h"
 #include <limits.h>
 #include <stdio.h>
@@ -166,7 +167,7 @@ Rematch::~Rematch()
 }
 
 namespace {
-enum DecisionStage { AwardExperience, SettleCommander };
+enum DecisionStage { SettleCommander };
 enum CommanderFate { PassCommander, SurviveBattle, ProtectCommander, LoseCommander };
 
 bool validCommander(const BattleResult& e, const BattleResultResult& r)
@@ -200,7 +201,7 @@ void applyCommander(BattleResult& e, const BattleResultResult& r)
 BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool town,
                              bool simulated, bool retreated, bool surrendered)
     : m_scene(MemoryActor::forMap()), m_winner(side == 0 ? left : side == 1 ? right : NULL),
-      m_loser(side == 0 ? right : side == 1 ? left : NULL), m_side(side), m_experience(0),
+      m_loser(side == 0 ? right : side == 1 ? left : NULL), m_side(side),
       m_town(town), m_simulated(simulated), m_retreated(retreated),
       m_surrendered(surrendered), m_own(false)
 {
@@ -253,16 +254,12 @@ void BattleOutcome::decide(int stage, int subject)
         e.retreated = m_retreated;
         e.surrendered = m_surrendered;
         e.own = m_own;
-        e.experience = m_experience;
-        e.ceiling = owned ? INT_MAX - max(0, int(m_winner->experience)) : 0;
         e.attempt = fight ? fight->m_attempt : 1;
         BattleMemory cells(who, e.left, e.right);
         BattleResultResult r = {{{0}}};
         if (!emitOne(who, e, r))
             continue;
-        if (!validCommander(e,r) ||
-            (r.experience && !r.setExperience) ||
-            (r.setExperience && (stage != AwardExperience || r.experience > e.ceiling))) {
+        if (!validCommander(e,r)) {
             rejectRequest(who, "invalid battle result");
             continue;
         }
@@ -273,8 +270,6 @@ void BattleOutcome::decide(int stage, int subject)
             applyCommander(e,r);
             return;
         }
-        if (r.setExperience)
-            m_experience = r.experience;
     }
 }
 
@@ -289,9 +284,8 @@ int BattleOutcome::experience(int amount)
 {
     if (!m_winner || unsigned(m_winner->playerOwner) >= kNumPlayers || amount < 0)
         return amount;
-    m_experience = amount;
-    decide(AwardExperience);
-    return m_experience;
+    return min(INT_MAX - max(0, int(m_winner->experience)),
+               victoryExperience(*m_winner, m_loser, m_side == COMBAT_ATTACKER, m_simulated, amount));
 }
 
 void BattleOutcome::screen()

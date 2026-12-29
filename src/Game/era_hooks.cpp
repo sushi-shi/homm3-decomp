@@ -285,6 +285,15 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
+int victoryExperience(const hero& who, const hero* foe, bool attacker, bool worked, int base)
+{
+    if (!handles(onVictoryExperience) || !inPlay(who))
+        return base;
+    VictoryExperience e = { who.id, World::heroHandle(foe), attacker, worked, base };
+    VictoryExperienceResult r = { base };
+    return emit(e, r) ? r.value : base;
+}
+
 int bandGrowth(const type_point& at, int grown, int size)
 {
     if (!handles(onBandGrowth))
@@ -774,11 +783,11 @@ int diplomacy(const hero& who)
 
 int renown(const hero& who, int strength) { return heroNumber(HeroNumberRenown, who, strength); }
 
-bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTraits& stats)
+bool troopStats(const hero& who, int creature, bool specialty, bool battle, TCreatureTypeTraits& stats)
 {
     if (!handles(onTroopStats) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || !unitAvailable(creature))
         return false;
-    TroopStats e = { numbered(who), creature, specialty };
+    TroopStats e = { numbered(who), creature, specialty, battle };
     TroopStatsResult r = { stats.attackSkill, stats.defenseSkill, stats.speed, stats.hitPoints,
                            stats.damageLowBound, stats.damageHighBound };
     if (!emit(e, r))

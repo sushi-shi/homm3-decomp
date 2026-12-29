@@ -67,7 +67,7 @@
     "messages": {
       "skillHint": "At sea, Attack and Defense +{bonus:int}."
     },
-    "events": {"SkillRules": "scenario_basics.sailing"},
+    "events": {"TroopStats": {"rule": "scenario_basics.crew", "priority": 400}},
     "attributes": ["power"],
     "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },

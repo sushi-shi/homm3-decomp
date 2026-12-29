@@ -8,7 +8,6 @@ class armyGroup;
 class combatManager;
 namespace Era {
 float resistanceSet(const hero* target,const hero* caster,float chance);
-void sail(army& stack);
 // This stack goes on after its hero's order was used up.
 void keepTurn(army* stack);
 // The stack for the next turn: the one just chosen, or the one that keeps its turn.

@@ -64,6 +64,8 @@ void gained(const hero& who, int amount);
 void learned(const hero& who);
 // What a visit is worth to a computer's hero, from the game's own estimate.
 int weighed(const hero& who, const type_point& at, int value);
+// The experience of the hero who leads the winners.
+int victoryExperience(const hero& who, const hero* foe, bool attacker, bool worked, int base);
 // The size of a band after a week. `grown` may pass the 4,000 at which the
 // game stops, and `size` is what it makes of that.
 int bandGrowth(const type_point& at, int grown, int size);
@@ -177,7 +179,7 @@ int diplomacy(const hero& who);
 int renown(const hero& who, int strength);
 // The troops of a hero, before the hero's own skills. True if a rule takes
 // the place of the specialty that grows with the level.
-bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTraits& stats);
+bool troopStats(const hero& who, int creature, bool specialty, bool battle, TCreatureTypeTraits& stats);
 int navigationBonus(const hero& who, int percent);
 int boardingMovement(const hero& who);
 }

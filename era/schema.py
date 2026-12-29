@@ -168,9 +168,8 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # with the number of the item and changes the items. "values" stay with the
 # window while it is open; the game reads them when it closes. A question in
 # "box" comes back as the action "answer" with the same "mark". "move" is the
-# mouse in a window that follows it, "outside" a click beside the window, "shown"
-# comes once after the window is drawn, if it asks for it, and "x" and "y" are
-# the mouse inside the window.
+# mouse in a window that follows it, "outside" a click beside the window, and
+# "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
                     "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
@@ -667,6 +666,11 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
+# A victory brings experience to the hero who leads the winners. "foe" led the
+# other side, nothing for wild monsters and guards. "worked" tells of a battle
+# of computers that the game only worked out.
+event("VictoryExperience", dict(hero=Ref("Hero", always=True), foe=Ref("Hero"), attacker=bool, worked=bool, base=stock),
+      dict(value=stock), preview=True)
 # A band has grown for the week. "base" is its new size, and "value" starts
 # as what the game makes of it, never more than 4,000 for the first time.
 event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
@@ -753,9 +757,10 @@ event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
 # The game works out what a hero makes of the troops, for a battle or a
 # window. The result starts with the creature's own numbers. The hero's
 # skills come on top. "specialty" means that the hero's specialty covers this
-# creature. A rule that sets "replaced" drops the game's bonus for a
-# specialty that grows with the level.
-event("TroopStats", dict(hero=Ref("Hero"), creature=Ref("Creature"), specialty=bool),
+# creature, "battle" that they take their place on a battlefield, which a
+# reinforcement and a change of shape do as well. A rule that sets "replaced"
+# drops the game's bonus for a specialty that grows with the level.
+event("TroopStats", dict(hero=Ref("Hero"), creature=Ref("Creature"), specialty=bool, battle=bool),
       dict(attack=integer, defense=integer, speed=integer, health=integer, low=integer, high=integer, replaced=bool),
       preview=True)
 # A person opens the window of a town's dwelling, where two forms of a
@@ -1852,12 +1857,10 @@ supplySource=record("SupplySource", upgrade=Range(0,23), machine=Choice("none ba
 # Grail and orb adjustments are percentage points added to the game's
 # Necromancy and spell damage bonuses. Specialty receives the unscaled
 # amount and the ordinary level-dependent result in the draft.
-skillContext = Choice("rates arrival specialty")
-event("SkillRules",dict(rank=advanced, phase=skillContext, skills=Array(advanced,28),
-    unit=creatureId, sailing=bool, worn=Array(bool,171),
+skillContext = Choice("rates specialty")
+event("SkillRules",dict(rank=advanced, phase=skillContext,
     level=integer, ability=integer, subject=integer, targetLevel=integer, base=wrapping),dict(
     skill=Array(Range(-1,10000),28), rate=Array(Range(0,50000),28),
-    stackAttack=stat, stackDefense=stat,
     specialist=Range(0,25), manaPercent=Range(0,100), movementSupplies=stat, manaSupplies=stat,
     movementSource=supplySource, manaSource=supplySource,
     minLand=Range(0,5000), deploy=bool, clearPlacement=bool, raiseOther=bool, grade=Text(36),
@@ -2206,15 +2209,14 @@ event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Ran
 # Settle runs once per deployed Commander after the accepted results window.
 # The hero may have leveled since the stacks left. Only survival was captured then.
 # A surviving Commander can earn one battle per occupied equipment slot.
-event("BattleResult", dict(stage=Choice("experience settle"), options=challenge,
+event("BattleResult", dict(stage=Choice("settle"), options=challenge,
                            npc=companion, survived=bool,
                            subject=Range(-1,1), id=integer, hero=Text(32), human=bool,
                            side=Range(-1,1), winner=integer, loser=integer, town=bool, computer=bool,
                            simulated=bool, retreated=bool, surrendered=bool, own=bool,
-                           experience=stock, ceiling=stock, attempt=stock,
+                           attempt=stock,
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
-           setExperience=bool, experience=stock,
            commander=Choice("pass survive protect fall"), credit=Array(bool,6)), actions=True)
 
 

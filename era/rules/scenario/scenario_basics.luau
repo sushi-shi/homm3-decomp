@@ -134,13 +134,15 @@ local function marching(e: E.HeroNumber, r: E.HeroNumberResult)
     if rank > 0 then r.value = math.max(r.value, G.measure("limit", 0, {rank = math.min(rank, 3), high = 20})) end
 end
 
-local function sailing(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.phase ~= "arrival" or not e.sailing then return end
-    local rank = e.skills[C.skill.navigation]
+-- Navigation strengthens troops that fight at sea.
+local function crew(e: E.TroopStats, r: E.TroopStatsResult)
+    local hero = assert(e.hero)
+    if not e.battle or not hero.sailing then return end
+    local rank = hero:rank(C.skill.navigation)
     if rank == 0 then return end
     local bonus = G.measure("power", 0, {rank = math.min(rank, 3), high = 3})
-    r.stackAttack = math.min(1000, r.stackAttack + bonus)
-    r.stackDefense = math.min(1000, r.stackDefense + bonus)
+    r.attack += bonus
+    r.defense += bonus
 end
 
 -- An Orb of Vulnerability on either side undoes the set.
@@ -183,5 +185,5 @@ return table.freeze({
     construct = construct,
     endow = endow,
     campaign = campaign, reveal = reveal, settlements = settlements, storage = storage, upgrade = upgrade, roads
-    = roads, marching = marching, sailing = sailing, ringSet = ringSet,
+    = roads, marching = marching, crew = crew, ringSet = ringSet,
 })

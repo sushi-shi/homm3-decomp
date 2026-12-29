@@ -27,10 +27,9 @@ local function challenge(): number
     return math.min(100, points)
 end
 
-local function experience(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage ~= "experience" or e.simulated or e.side ~= 0 or e.winner < 0 or e.loser >= 0 or e.experience <= 0 then return end
-    r.setExperience = true
-    r.experience = G.measure("reward", e.experience, {level = challenge(), high = e.ceiling})
+local function experience(e: E.VictoryExperience, r: E.VictoryExperienceResult)
+    if e.worked or not e.attacker or e.foe or e.base <= 0 then return end
+    r.value = G.measure("reward", e.base, {level = challenge(), high = 2147483647 - math.max(0, e.hero.experience)})
 end
 
 local picture = C.picture

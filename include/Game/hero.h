@@ -438,7 +438,7 @@ public:
     // Visions sets this level. The daily reset clears it.
     void set_identify_level(TSkillMastery level) { identifyLevel = level; }
     void applyCreatureStatBonuses(TCreatureType creatureType,
-                         TCreatureTypeTraits* traits) const;
+                         TCreatureTypeTraits* traits, bool battle = false) const;
     class playerData* get_player() const;
     bool belongs_to_human() const;
     i32 GetMobilityFrame() const;

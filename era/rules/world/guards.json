@@ -175,7 +175,7 @@
     "messages": {
       "reward": "{hero} uncovers a reward among the defeated guards."
     },
-    "events": {"BattleResult": "guard_treasure.experience"},
+    "events": {"VictoryExperience": "guard_treasure.experience"},
     "attributes": ["reward", "chance"],
     "bindings": [
       {"rule": "guards_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"baseRate": true}}]},

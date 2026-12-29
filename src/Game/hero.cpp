@@ -5908,14 +5908,14 @@ i32 hero::GetHeroSpellBonus(SpellID spell_id, i32 target_level, i32 value) const
 }
 
 void hero::applyCreatureStatBonuses(TCreatureType creatureType,
-                           TCreatureTypeTraits* traits) const
+                           TCreatureTypeTraits* traits, bool battle) const
 {
     const THeroSpecificAbility& ability = akHeroSpecificAbilities[id];
     const bool specialist = ability.m_type == eHeroAbilityDragons
         ? (akCreatureTypeTraits[creatureType].attributes & creatureDragon) != 0
         : (ability.m_type == eHeroAbilityCreature || ability.m_type == eHeroAbilityCreatureUniversal)
             && Era::specialCreature(ability.m_creature, creatureType);
-    const bool replaced = Era::troopStats(*this, creatureType, specialist, *traits);
+    const bool replaced = Era::troopStats(*this, creatureType, specialist, battle, *traits);
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
     traits->defenseSkill += GetPrimarySkill(ePriSkillDefense);
 

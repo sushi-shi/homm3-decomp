@@ -48,23 +48,6 @@
 
 namespace Era {
 
-static void wornItems(const hero& h, int* worn)
-{
-    for (int i=0; i<kNumArtifactSlots; ++i) {
-        const int id=h.get_artifact(TArtifactSlot(i)).type;
-        if (unsigned(id)<kNumArtifactTypes)
-            worn[id]=1;
-    }
-}
-
-static void fieldSkills(const hero& h, SkillRules& e)
-{
-    for (int i=0; i<kNumSecSkills; ++i)
-        e.skills[i]=skillRank(&h,i);
-    e.sailing=(h.flags&hero::HERO_FLAG_IN_BOAT)!=0;
-    wornItems(h,e.worn);
-}
-
 // Keep the incoming floating point chance until all equipment effects
 // have been applied. Nearby creature auras are evaluated afterwards.
 float resistanceSet(const hero* target,const hero* caster,float chance)
@@ -73,22 +56,6 @@ float resistanceSet(const hero* target,const hero* caster,float chance)
         return chance;
     const int more=heroNumber(HeroNumberResistance,target,0,0,caster ? int(caster->id) : -1);
     return more ? max(0.0f,chance-more/100.0f) : chance;
-}
-
-// Includes machines, reinforcements and summoned creatures.
-void sail(army& stack)
-{
-    const hero* who=unsigned(stack.group)<2 ? gpCombatManager->Heroes[stack.group] : NULL;
-    if (!who || !handles(onSkillRules) || unsigned(stack.armyType)>=kNumCreatureAndSiegeWeaponTypes)
-        return;
-    SkillRules e={0,SkillContextArrival};
-    e.unit=stack.armyType;
-    fieldSkills(*who,e);
-    SkillRulesResult r={{0}};
-    if (emit(e,r)) {
-        stack.sMonInfo.attackSkill=min(INT_MAX-r.stackAttack,stack.sMonInfo.attackSkill)+r.stackAttack;
-        stack.sMonInfo.defenseSkill=min(INT_MAX-r.stackDefense,stack.sMonInfo.defenseSkill)+r.stackDefense;
-    }
 }
 
 // The stack that keeps its turn after the spell of its hero was countered.

@@ -217,7 +217,7 @@ void army::initialize(TCreatureType type, i32 number, const hero* owner,
         m_faerieDragonSpell = combat.caster.spell;
     sMonInfo.townType = gpGame->get_creature_alignment(type);
     if (owner != NULL)
-        owner->applyCreatureStatBonuses(type, &sMonInfo);
+        owner->applyCreatureStatBonuses(type, &sMonInfo, true);
     if (owner && type != eCreatureArrowTower && Era::freeAttack(owner))
         sMonInfo.attributes |= creatureFreeAttack;
     if (gpCombatManager->m_magicTerrain
@@ -289,7 +289,6 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
         Era::clearGuard(*this);
     Era::masterStack(*this);
     set_retaliation_count();
-    Era::sail(*this);
     if (!keepSpawn)
         Era::joinDefense(*this);
 }

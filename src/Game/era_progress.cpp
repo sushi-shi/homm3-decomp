@@ -539,22 +539,13 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel)
         return ordinary;
     const THeroSpecificAbility& ability = akHeroSpecificAbilities[who.id];
     SkillRules e = {0, SkillContextSpecialty};
-    e.unit = -1;
     e.level = who.Level;
     e.ability = ability.m_type;
     e.subject = ability.m_subject;
     e.targetLevel = targetLevel;
     e.base = base;
-    e.sailing = (who.flags & hero::HERO_FLAG_IN_BOAT) != 0;
-    for (int i = 0; i < kNumSecSkills; ++i)
-        e.skills[i] = skillRank(&who, i);
     if (e.ability == eHeroAbilitySecondarySkill && unsigned(e.subject) < kNumSecSkills)
-        e.rank = e.skills[e.subject];
-    for (int slot = 0; slot < kNumArtifactSlots; ++slot) {
-        const int item = who.get_artifact(TArtifactSlot(slot)).type;
-        if (unsigned(item) < kNumArtifactTypes)
-            e.worn[item] = true;
-    }
+        e.rank = skillRank(&who, e.subject);
     SkillRulesResult r = {{0}};
     r.specialtyAmount = ordinary;
     if (!emit(e, r))

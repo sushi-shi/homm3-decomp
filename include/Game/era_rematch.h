@@ -70,7 +70,7 @@ private:
     MemoryActor m_scene;
     const hero* m_winner;
     const hero* m_loser;
-    int m_side, m_experience;
+    int m_side;
     bool m_town, m_simulated, m_retreated, m_surrendered, m_own;
 };
 }
