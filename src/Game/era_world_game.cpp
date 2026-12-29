@@ -6,6 +6,7 @@
 #include "era_sites.h"
 #include "era_changes.h"
 #include "era_options.h"
+#include "era_options.h"
 #include "era_store.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -33,6 +34,21 @@ int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
 int gameSize(Call& c) { return number(c, MAP_WIDTH); }
 int gameLayers(Call& c) { return number(c, gpGame->GetNumMapLevels()); }
+int gameRules(Call& c) { return number(c, 0); }
+int gameCampaignNumber(Call& c) { return number(c, currentCampaignId()); }
+int gameChapter(Call& c) { return number(c, gbInCampaign ? gpGame->sCampaign.get_scenario_id() + 1 : 0); }
+
+int gameCampaignFile(Call& c)
+{
+    if (!gbInCampaign)
+        return words(c, "");
+    const char* leaf = gpGame->sCampaign.CampaignFilename.c_str();
+    for (const char* p = leaf; *p; ++p)
+        if (*p == '\\' || *p == '/')
+            leaf = p + 1;
+    return words(c, leaf);
+}
+
 int gamePlayer(Call& c) { return number(c, owner(c.args[0])); }
 int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : -1); }
 int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : -1); }

@@ -7,10 +7,6 @@ local N = require("../api/numbers")
 local Combat = require("../api/combat")
 local c, skill, item = C.creature, C.skill, C.item
 
-local function replaceEagleEye(_e: E.Scenario, r: E.ScenarioResult)
-    r.disableEagleEye = true
-end
-
 local function insight(hero: E.DeployLeader | E.BattleSimulation): number
     local points = hero.skills[skill.eagleEye]
     if hero.specialty == skill.eagleEye then points += 1 end
@@ -180,8 +176,7 @@ local function camp(e: E.CompanyRelations, r: E.CompanyRelationsResult)
 end
 
 return table.freeze({
-    replaceEagleEye = replaceEagleEye,
-    tactical = tactical,
+        tactical = tactical,
     suppress = suppress,
     suppressionHint = suppressionHint,
     guardHint = guardHint,

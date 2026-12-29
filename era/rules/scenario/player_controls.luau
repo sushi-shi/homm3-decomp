@@ -45,10 +45,6 @@ local function slot(e: E.Save, r: E.SaveResult)
     end
 end
 
-local function wallpaper(_: E.Scenario, r: E.ScenarioResult)
-    r.wallpapers = true
-end
-
 -- Right-click texts of the bars in the hero list.
 local function movement(e: E.Describing, r: E.DescribingResult)
     local hero = e.hero
@@ -180,8 +176,7 @@ local function openMessages(e: E.ScreenCommand, r: E.ScreenCommandResult)
 end
 
 return table.freeze({
-    attackKeys = attackKeys, mode = mode, saveKey = saveKey, slot = slot, wallpaper = wallpaper,
-    movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
+    attackKeys = attackKeys, mode = mode, saveKey = saveKey, slot = slot,     movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
     renameHero = renameHero, renameTown = renameTown, heroNameHint = heroNameHint,
     townNameHint = townNameHint, preferences = preferences,
     messages = messages, options = options, openMessages = openMessages,

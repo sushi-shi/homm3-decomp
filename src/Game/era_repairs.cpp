@@ -35,6 +35,7 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "spelldefs.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -47,8 +48,6 @@ extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 
 namespace Era {
 
-static const ClassicRules s_noRules = {0};
-static const ClassicRules* s_rules = &s_noRules;
 static unsigned char s_influence[LuckPenalty+1][kNumCreatureAndSiegeWeaponTypes];
 
 // ModuleEnabled, GEM 0x10006250. Skill options default to off and
@@ -60,36 +59,27 @@ static bool gemOption(const std::string& key)
     return text && !strpbrk(text,"xX") && parseModNumber(text,number) && number!=0;
 }
 
-// The active record lives with the other scenario rules. Expand the
-// handful of auras once so a morale or luck check is one lookup per stack.
-void configureClassic(const ClassicRules* active)
-{
-    s_rules = active ? active : &s_noRules;
-    memset(s_influence, 0, sizeof(s_influence));
-    for (unsigned i = 0; i < sizeof(s_rules->auras)/sizeof(s_rules->auras[0]); ++i) {
-        const CreatureAura& aura = s_rules->auras[i];
-        if (aura.amount)
-            s_influence[aura.kind][aura.unit] = static_cast<unsigned char>(aura.amount);
-    }
-}
+// One lookup per stack for the morale or luck of both sides.
+void setAura(int kind, int creature, int amount) { s_influence[kind][creature] = static_cast<unsigned char>(amount); }
+void clearAuras() { memset(s_influence, 0, sizeof(s_influence)); }
 
 // gem_fixes.erm 764 switches WoG's bonuses at the start of a battle off, and
 // counts the same creatures wherever morale and luck are counted.
-bool omensReplaced() { return s_rules->replaceOmens != 0; }
-bool expandedEquipment() { return s_rules->equipment!=0; }
-bool checkOwner() { return s_rules->ownerCheck!=0; }
+bool omensReplaced() { return setting(World::SettingLastingAuras) != 0; }
+bool expandedEquipment() { return setting(World::SettingCombinedArtifacts)!=0; }
+bool checkOwner() { return setting(World::SettingOwnerCheck)!=0; }
 
 int levelCap()
 {
     int map=gpGame->sMapHeader.m_maxHeroLevel;
-    if (!s_rules->oneNotice)
+    if (!setting(World::SettingLevelCapNotice))
         return map;
-    return s_rules->limit ? s_rules->limit : map;
+    return setting(World::SettingLevelCap) ? setting(World::SettingLevelCap) : map;
 }
 
 void limitExperience(hero& h)
 {
-    if (!s_rules->oneNotice)
+    if (!setting(World::SettingLevelCapNotice))
         return;
     if (h.experience<0)
         h.experience=0;
@@ -101,7 +91,7 @@ void limitExperience(hero& h)
 
 bool levelNotice(int id)
 {
-    if (!s_rules->oneNotice || unsigned(id)>=kNumHeroes)
+    if (!setting(World::SettingLevelCapNotice) || unsigned(id)>=kNumHeroes)
         return true;
     if (read(LevelNotice,id))
         return false;
@@ -264,49 +254,49 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
 }
 
 
-bool classicNotice() { return s_rules->skipTactics!=0; }
+bool classicNotice() { return setting(World::SettingSkipTactics)!=0; }
 bool rejectOutside(int x,int y,int left,int top,int width,int height)
 {
-    return s_rules->swapBounds && (x<left || y<top || x>=left+width || y>=top+height);
+    return setting(World::SettingSwapBounds) && (x<left || y<top || x>=left+width || y>=top+height);
 }
 int combatPrice(int unit)
 {
-    if (s_rules->warMachinePrice && unit>=eCreatureCatapult && unit<=eCreatureAmmoCart)
-        return s_rules->warMachinePrice;
+    if (setting(World::SettingMachinePrice) && unit>=eCreatureCatapult && unit<=eCreatureAmmoCart)
+        return setting(World::SettingMachinePrice);
     return akCreatureTypeTraits[unit].cost[GOLD];
 }
 int combatClamp(int damage)
 {
-    return s_rules->overflow && damage<0 ? INT_MAX : damage;
+    return setting(World::SettingDamageOverflow) && damage<0 ? INT_MAX : damage;
 }
 int replaySpeed(int normal)
 {
-    return s_rules->replay ? s_rules->replay : normal;
+    return setting(World::SettingReplaySpeed) ? setting(World::SettingReplaySpeed) : normal;
 }
 
 // Cheat codes for the players at this computer.
 bool cheatCodes()
 {
-    return !cheatsDisabled() && (!gpGame->IsMultiplayer() || (s_rules->cheats && !gbRemoteOn));
+    return !cheatsDisabled() && (!gpGame->IsMultiplayer() || (setting(World::SettingMultiplayerCheats) && !gbRemoteOn));
 }
 
 void checkSpeed()
 {
-    if (s_rules->speed && unsigned(gConfig.iCombatSpeed)>unsigned(s_rules->speed))
-        gConfig.iCombatSpeed=s_rules->speed;
+    if (setting(World::SettingCombatSpeed) && gConfig.iCombatSpeed>setting(World::SettingCombatSpeed))
+        gConfig.iCombatSpeed=setting(World::SettingCombatSpeed);
 }
 // Also with a hero that WoG lends the guards; its owner has left the game.
 bool waterBattle(const hero* defender)
 {
-    return s_rules->shipCombat && (!defender || unsigned(defender->playerOwner)>=kNumPlayers ||
+    return setting(World::SettingShipCombat) && (!defender || unsigned(defender->playerOwner)>=kNumPlayers ||
         gpGame->playerDead[defender->playerOwner]);
 }
 bool chargeDimensionDoor(bool blocked)
 {
-    return !blocked || !s_rules->freeBlockedDoor;
+    return !blocked || !setting(World::SettingFreeDoor);
 }
-bool archRepairs() { return s_rules->archRepairs!=0; }
-bool buildingHints() { return s_rules->archRepairs && s_rules->buildingHints; }
+bool archRepairs() { return setting(World::SettingGemPlugin)!=0; }
+bool buildingHints() { return setting(World::SettingGemPlugin) && setting(World::SettingBuildingHints); }
 int primaryLimit() { return archRepairs() ? UCHAR_MAX : SCHAR_MAX; }
 
 bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard)
@@ -328,7 +318,7 @@ bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard)
 
 bool blockVisit(const hero& h)
 {
-    if (!s_rules->foreignTown)
+    if (!setting(World::SettingForeignTown))
         return false;
     type_point p=h.get_location();
     int id=gpGame->GetTownId(p.x,p.y,p.z);
@@ -357,7 +347,7 @@ bool redrawAdventureResources(int displayHeight)
 
 void repairMonsters()
 {
-    if (!s_rules->minimumQuantity || !gpGame || !gpAdvManager)
+    if (!setting(World::SettingSmallestBand) || !gpGame || !gpAdvManager)
         return;
     for (int z=0;z<gpGame->GetNumMapLevels();++z)
         for (int y=0;y<MAP_HEIGHT;++y)
@@ -365,11 +355,11 @@ void repairMonsters()
                 NewmapCell* cell=gpGame->worldMap.cell(x,y,z);
                 if (!cell->is_trigger || cell->type!=MONSTER)
                     continue;
-                if (cell->monster_info.qty==s_rules->corruptQuantity) {
+                if (cell->monster_info.qty==setting(World::SettingCorruptBand)) {
                     type_point p(x,y,z);
                     gpAdvManager->EraseObj(cell,p,true);
-                } else if (cell->monster_info.qty<s_rules->minimumQuantity)
-                    cell->monster_info.qty=s_rules->minimumQuantity;
+                } else if (cell->monster_info.qty<setting(World::SettingSmallestBand))
+                    cell->monster_info.qty=setting(World::SettingSmallestBand);
             }
 }
 
@@ -571,7 +561,7 @@ bool hasAttackSpace(const army& stack, int target)
 // without the usual round reset. Remove only the defense it actually got.
 void regainTurn(army& stack)
 {
-    if (s_rules->clearDefense && stack.Is(creatureDefending)) {
+    if (setting(World::SettingClearDefense) && stack.Is(creatureDefending)) {
         stack.sMonInfo.defenseSkill=max(0,stack.sMonInfo.defenseSkill-stack.DefendBonus);
         stack.DefendBonus=0;
         stack.sMonInfo.attributes&=~creatureDefending;
@@ -580,7 +570,7 @@ void regainTurn(army& stack)
 
 bool meleeCommander(army& stack)
 {
-    if (!s_rules->commanderMelee || stack.armyType<eCreatureCommanderAttacker ||
+    if (!setting(World::SettingCommanderMelee) || stack.armyType<eCreatureCommanderAttacker ||
         stack.armyType>=eCreatureSylvanCentaur || !stack.Is(creatureShootingArmy))
         return false;
     stack.sMonInfo.attributes&=~creatureShootingArmy;

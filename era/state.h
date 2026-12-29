@@ -38,7 +38,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              Fates, PlaceLocks, TrainingBegun, BirthCount, EmissaryPoints, CarriedEmissary, AbyssVisit,
              MarketSpell, MarketVisit, ForestFire, BattleBookmark, TrainingChoices, WarfareShown,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
-             AISearchRadius, ArtifactBans, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
+             ArtifactBans = 226, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
              CurseItem, AIGrowthWeek, RuleDawn, RuleDusk, RuleCredits, RulePractice,
              AsmodeusPower = 239, GuardSight,
              AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
@@ -47,6 +47,5 @@ enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);
-void restoreSearchDistance();
 }
 #endif

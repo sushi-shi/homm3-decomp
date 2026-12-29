@@ -209,6 +209,11 @@ int heroRowSet(hero& self, Call& c)
     return moveLocator(self.playerOwner, false, self.id, c.args[0]) ? Done : refuse(c, "the hero is not in this list");
 }
 
+int heroPortray(hero& self, Call& c)
+{
+    return portray(self.id, c.text, c.more) ? Done : refuse(c, "a picture is missing or no .pcx file");
+}
+
 int heroAddExperience(hero& self, Call& c)
 {
     if (c.args[0] < 0)

@@ -33,6 +33,7 @@
 #include "era_forest.h"
 #include "era_frame.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "singleselectionpopups.h"
 #include "textwdgt.h"
 #include "era_town_menu.h"
@@ -556,7 +557,7 @@ bool hasHall(const town& city)
     return false;
 }
 
-bool demolition() { return plugins() && engine().demolition; }
+bool demolition() { return plugins() && setting(World::SettingDemolition); }
 
 // The picture comes with GEM.
 const char* yesButton() { return s_asking && archRepairs() ? "iDemo.def" : "iOkay.def"; }

@@ -79,11 +79,6 @@ local function oreLeft(e: E.Looking, r: E.LookingResult)
     r.picture, r.number = mine.resource, math.clamp(ore:get(mine) * mine.yield, 0, 2147483647)
 end
 
-local function flags(_e: E.Scenario, r: E.ScenarioResult)
-    r.captureSites = true
-    r.siteVision = 3
-end
-
 local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)
     local stock = e.harvest
     if not stock.active then return end
@@ -137,10 +132,6 @@ local function unite(e: E.Tyrant, r: E.TyrantResult)
     r.message = T.tyrant.united({color = e.name})
 end
 
-local function gifts(_e: E.Scenario, r: E.ScenarioResult)
-    r.transfers = true
-end
-
 local function marketHint(e: E.TownNote, r: E.TownNoteResult)
     local text = T.market_gifts
     if e.kind == "income" then
@@ -183,7 +174,7 @@ local function marketHint(e: E.TownNote, r: E.TownNoteResult)
 end
 
 return table.freeze({
-    market = market, dig = dig, oreLeft = oreLeft, flags = flags,
-    harvest = harvest, delivery = delivery, release = release, unite = unite, gifts = gifts,
+    market = market, dig = dig, oreLeft = oreLeft,
+    harvest = harvest, delivery = delivery, release = release, unite = unite,
     marketHint = marketHint, commonDivisor = commonDivisor,
 })

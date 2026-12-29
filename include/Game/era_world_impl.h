@@ -4,7 +4,7 @@
 // Shared by the files that implement the members of era/world.py:
 // era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
 // era_world_map.cpp, era_world_contents.cpp, era_world_army.cpp,
-// era_world_catalog.cpp and era_world_ui.cpp.
+// era_world_catalog.cpp and era_world_rules.cpp, era_world_ui.cpp.
 // A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
@@ -19,6 +19,7 @@
 #include "sskilltraits.h"
 #include "era.h"
 #include "era_world.h"
+#include "era_rule_settings.h"
 #include "era_world_api.h"
 
 namespace Era {
@@ -71,6 +72,8 @@ int owner(int color);
 // The victory condition or a quest asks for the artifact or for a set that
 // it belongs to.
 bool wantedArtifact(int id);
+int readSetting(Call& c, Setting which);
+int assignSetting(Call& c, Setting which);
 // Dialogs belong to the person at this computer during their own turn.
 bool watching();
 // A person plays this color at this computer, whoever has the turn.

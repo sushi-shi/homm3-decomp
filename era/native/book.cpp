@@ -30,6 +30,12 @@ const char* __cdecl selected(void* session, unsigned index, const char** header)
     return feature.name.c_str();
 }
 
+void __cdecl settings(void* session, int* values)
+{
+    if (const Book* b = book(session))
+        b->settings(values);
+}
+
 const char* __cdecl providerName(void* session, const char* role)
 {
     const Book* b = book(session);
@@ -105,7 +111,7 @@ int __cdecl combine(void* session, int event, const void* input, unsigned length
 
 const NativeGame* interface()
 {
-    static const NativeGame game{handles,service,combine,action,attach,selected,providerName};
+    static const NativeGame game{handles,service,combine,action,attach,selected,providerName,settings};
     return &game;
 }
 

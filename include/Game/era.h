@@ -78,6 +78,8 @@ int upgradedMonster(int type, int ordinary, bool mapSetup);
 void endScenario();
 // A new map reads the profile. A saved map can supply its original choice of scripts instead.
 int currentCampaignId();
+// Shows a hero with two other .pcx files until the scenario ends.
+bool portray(int id, const char* smallName, const char* largeName);
 bool beginScenario(bool loading, const std::string& savedChoice = std::string());
 void newGame();
 void configureTraits(bool persistentRanks);
@@ -144,8 +146,6 @@ int maxHeroes();
 std::string guildProgress(int player, int guilds);
 int maxSkills();
 int skillPages();
-struct LevelDialog;
-const LevelDialog& levelDialog();
 // How many secondary skills the window of a hero shows, eight or ten.
 int shownSkills();
 bool tavernPreview();

@@ -1,22 +1,9 @@
 --!strict
 local E = require("../api/events")
-local C = require("../api/catalog")
 local T = require("../api/text")
 local Site = require("./site_codes")
 local A = require("./site_offers")
 local necropolis, coverBuilding = 4, 17
-
-local function darkness(_e: E.Scenario, r: E.ScenarioResult)
-    r.veil = true
-    r.veilMorale = -1
-    r.veilTown = necropolis
-    r.veilBuilding = coverBuilding
-    r.disguises = C.creature.darknessDragon
-    -- A disguise only helps against a human opponent.
-    r.disguiseLevels.computer = 3
-    r.disguiseLevels.networkComputer = 3
-    r.disguiseLevels.networkHuman = 3
-end
 
 local function shroud(e: E.Description, r: E.DescriptionResult)
     if e.kind == "building" and e.id == necropolis and e.subject == coverBuilding then
@@ -52,4 +39,4 @@ local function hint(e: E.AdventureQuery, r: E.AdventureQueryResult)
     r.hint = text
 end
 
-return table.freeze({ darkness = darkness, shroud = shroud, shelter = shelter, hint = hint })
+return table.freeze({ shroud = shroud, shelter = shelter, hint = hint })

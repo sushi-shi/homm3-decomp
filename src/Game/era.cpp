@@ -51,11 +51,14 @@
 #include "kbwin.h"
 #include "winmgr.h"
 #include "text.h"
+#include "era_hooks.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "era_rule_host.h"
 #include "state.h"
 
 #include <limits.h>
+#include <list>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,9 +86,6 @@ void releaseRuntime()
     }
 }
 }
-static ScenarioResult g_rules = { -1, "", "", 0, 8, 8 };
-static const char* g_originalSmall;
-static const char* g_originalLarge;
 
 static std::string logFile()
 {
@@ -567,6 +567,14 @@ void loadPlainScenario()
     s_patchSource = COMPLETE_SAVE;
 }
 
+struct Portrayed {
+    int who;
+    const char* smallName;
+    const char* largeName;
+};
+static std::vector<Portrayed> s_portrayed;
+static std::list<std::string> s_pictures;
+
 void endScenario()
 {
     s_patchSource = SELECTED_PROFILE;
@@ -581,7 +589,6 @@ void endScenario()
     clearMapState();
     restoreHeroes();
     restoreNavigators();
-    configureClassic(NULL);
     endFestival();
     restoreRoster();
     restoreTraits();
@@ -592,17 +599,17 @@ void endScenario()
         pluginTables(true);
     clearCreatureBonuses();
     closeRuntime();
-    configureRanks(NULL);
+    configureRanks(false);
     configureMovement();
 
-    if (g_originalSmall) {
-        THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
-        traits.m_small_portrait_name = g_originalSmall;
-        traits.m_large_portrait_name = g_originalLarge;
-        g_originalSmall = NULL;
+    for (unsigned i = s_portrayed.size(); i > 0; --i) {
+        const Portrayed& one = s_portrayed[i - 1];
+        g_heroTraitsStorage[one.who].m_small_portrait_name = one.smallName;
+        g_heroTraitsStorage[one.who].m_large_portrait_name = one.largeName;
     }
-    ScenarioResult defaults = { -1, "", "", 0, 8, 8 };
-    g_rules = defaults;
+    s_portrayed.clear();
+    s_pictures.clear();
+    plainRules();
     ResourceManager::ShowClassPictures(false);
     translateNames();
 }
@@ -626,6 +633,21 @@ bool bitmapAvailable(const char* name)
     return GetFileAttributesA(path) != (DWORD)-1 || ResourceManager::PointToBitmapResource(name) != NULL;
 }
 
+// Other portraits for the time of the scenario. The names live as long.
+bool portray(int id, const char* smallName, const char* largeName)
+{
+    if (unsigned(id) >= kNumHeroes || !bitmapAvailable(smallName) || !bitmapAvailable(largeName))
+        return false;
+    THeroTraits& traits = g_heroTraitsStorage[id];
+    const Portrayed one = { id, traits.m_small_portrait_name, traits.m_large_portrait_name };
+    s_portrayed.push_back(one);
+    s_pictures.push_back(smallName);
+    traits.m_small_portrait_name = s_pictures.back().c_str();
+    s_pictures.push_back(largeName);
+    traits.m_large_portrait_name = s_pictures.back().c_str();
+    return true;
+}
+
 bool network() { return gbRemoteOn != 0; }
 
 // 9000 wog - stdlib.erm:957: one number for the whole game, which makes a seed of
@@ -635,17 +657,6 @@ int scriptSeed()
     if (!read(ScriptSeed, 0))
         store(ScriptSeed, 0, randomApart(11, 55));
     return read(ScriptSeed, 0);
-}
-
-void restoreSearchDistance()
-{
-    if (!plugins() || !g_rules.searchSlot)
-        return;
-    // Older saves have no entry. Keep the scenario's configuration in
-    // that case. The one-based encoding preserves an explicit UN:J4/0.
-    const int saved = read(AISearchRadius, g_rules.searchSlot);
-    if (saved)
-        g_rules.searchDistance = saved - 1;
 }
 
 int currentCampaignId()
@@ -685,36 +696,15 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     }
     if (!loading)
         s_ruleGame.start(s_ruleGame.session, unsigned(lastSeed()));
-    Scenario scenario = {{0}};
-    scenario.loading = loading;
-    scenario.campaignId = currentCampaignId();
-    scenario.generated = generatedMap();
-    scenario.expanded = unitAvailable(eCreatureSupremeArchangel);
-    if (gbInCampaign) {
-        const char* file = gpGame->sCampaign.CampaignFilename.c_str();
-        const char* leaf = file;
-        for (; *file; ++file)
-            if (*file == '\\' || *file == '/')
-                leaf = file + 1;
-        if (strlen(leaf) < sizeof(scenario.campaign))
-            strcpy(scenario.campaign, leaf);
-        scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
+    s_ruleGame.game->settings(s_ruleGame.session, settingValues());
+    configuring(loading);
+    if (!loading) {
+        store(ClassPicture, 0, setting(World::SettingClassPicture));
+        store(ClassPicture, 1, setting(World::SettingClassFrame));
     }
-    // Each map starts with the normal movement limit, even after a game
-    // whose scripts had extended or restricted the computer's search.
-    g_rules.skillRanks = 3;
-    g_rules.searchDistance = 32000;
-    emit(scenario, g_rules);
-    if (!loading)
-        for (int face=0; face<2; ++face)
-            if (g_rules.classPictures[face])
-                store(ClassPicture,face,g_rules.classPictures[face]);
-    if (!loading && g_rules.searchSlot)
-        store(AISearchRadius, g_rules.searchSlot, g_rules.searchDistance + 1);
     ResourceManager::ShowClassPictures(classMedia());
-    if (g_rules.wallpapers)
+    if (setting(World::SettingWallpapers))
         chooseWallpapers();
-    configureClassic(&g_rules.classic);
     pluginTables(false);
     classTemplates(false);
     if (loading)
@@ -723,8 +713,9 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         store(ScriptSeed, 0, randomApart(11, 55));
     configureOptions();
     configureBalance(loading);
-    if (factionPolicy().neutral) g_rules.neutralTown = 1;
-    configureTraits(g_rules.persistentRanks != 0);
+    if (factionPolicy().neutral)
+        changeSetting(World::SettingNeutralTown, 1);
+    configureTraits(setting(World::SettingPersistentRanks) != 0);
     if (loading)
         lateClasses();
     configureRoster();
@@ -734,28 +725,16 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     sitePictures();
     configureSpells();
     keepSpells();
-    configureRanks(&g_rules);
+    configureRanks(true);
     configureMovement();
-    if (g_rules.portrait >= 0 && gbInCampaign) {
-        if (bitmapAvailable(g_rules.portraitSmall) && bitmapAvailable(g_rules.portraitLarge)) {
-            THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
-            g_originalSmall = traits.m_small_portrait_name;
-            g_originalLarge = traits.m_large_portrait_name;
-            traits.m_small_portrait_name = g_rules.portraitSmall;
-            traits.m_large_portrait_name = g_rules.portraitLarge;
-        } else {
-            report("Campaign portrait unavailable. Keeping the original portraits.");
-        }
-    }
     return true;
 }
 
 bool personalDwellingGoal(int& kind, int& subtype)
 {
-    const CampaignGoal& goal = g_rules.dwellingGoal;
-    kind = goal.kind;
-    subtype = goal.subtype;
-    return gbInCampaign && goal.personal;
+    kind = CREATURE_GENERATOR_1;
+    subtype = setting(World::SettingDwellingGoal) - 1;
+    return gbInCampaign && subtype >= 0;
 }
 
 bool generatedMap()
@@ -767,29 +746,26 @@ bool generatedMap()
     return stricmp(gpGame->sSetup.m_path, "random_maps") == 0;
 }
 
-bool allowTownless() { return g_rules.allowTownless != 0; }
+bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
 
-bool neutralTown() { return g_rules.neutralTown != 0; }
-bool hasMithril() { return g_rules.mithril != 0; }
-int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? g_rules.mithrilValue : 0; }
+bool neutralTown() { return setting(World::SettingNeutralTown) != 0; }
+bool hasMithril() { return setting(World::SettingMithril) != 0; }
+int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? setting(World::SettingMithrilValue) : 0; }
 bool mithrilEnhancements() { return hasMithril() && handles(onEnhance); }
-bool upgradedTent() { return g_rules.upgradedTent != 0; }
-bool transfers() { return g_rules.transfers || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
-bool veil() { return g_rules.veil != 0; }
-bool capturesSites() { return g_rules.captureSites != 0; }
-int siteVision() { return g_rules.siteVision; }
-int veilTown() { return g_rules.veilTown; }
-int veilBuilding() { return g_rules.veilBuilding; }
-int disguiseUnit() { return veil() ? g_rules.disguises : -1; }
-int disguiseLevel(bool human, bool network)
+bool upgradedTent() { return setting(World::SettingUpgradedTent) != 0; }
+bool transfers() { return setting(World::SettingTransfers) || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
+bool veil() { return setting(World::SettingVeil) != 0; }
+bool capturesSites() { return setting(World::SettingCaptureSites) != 0; }
+int siteVision() { return setting(World::SettingSiteVision); }
+int veilTown() { return setting(World::SettingVeilTown); }
+int veilBuilding() { return setting(World::SettingVeilBuilding); }
+int disguiseUnit() { return veil() ? setting(World::SettingDisguiseUnit) : -1; }
+int disguiseLevel(bool human)
 {
-    const DisguiseLevels& levels = g_rules.disguiseLevels;
-    if (network)
-        return human ? levels.networkHuman : levels.networkComputer;
-    return human ? levels.human : levels.computer;
+    return setting(human ? World::SettingDisguiseHuman : World::SettingDisguiseComputer);
 }
-int veilMorale() { return g_rules.veilMorale; }
-int maxHeroes() { return g_rules.maxHeroes; }
+int veilMorale() { return -setting(World::SettingVeilMorale); }
+int maxHeroes() { return setting(World::SettingHeroes); }
 std::string guildProgress(int player, int guilds)
 {
     ScreenHint e = {HintGuildCount};
@@ -799,31 +775,30 @@ std::string guildProgress(int player, int guilds)
     return emit(e,r) ? r.message : "";
 }
 
-int maxSkills() { return g_rules.maxSkills; }
-int skillPages() { return max(1, int(g_rules.skillPages)); }
-const LevelDialog& levelDialog() { return g_rules.levelDialog; }
-int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }
-bool tavernPreview() { return g_rules.tavernPreview != 0; }
-bool artifactInfo() { return g_rules.artifactInfo != 0; }
-bool speciesTraining() { return g_rules.speciesTraining != 0; }
+int maxSkills() { return setting(World::SettingSkills); }
+int skillPages() { return max(1, setting(World::SettingSkillPages)); }
+int shownSkills() { return setting(World::SettingSkills) >= 10 ? 10 : kNumSecSkillsPerHero; }
+bool tavernPreview() { return setting(World::SettingTavernPreview) != 0; }
+bool artifactInfo() { return setting(World::SettingArtifactInfo) != 0; }
+bool speciesTraining() { return setting(World::SettingSpeciesTraining) != 0; }
 bool hasCareers() { return hasProvider("careers"); }
-int skillRanks() { return max(3, int(g_rules.skillRanks)); }
-bool classMedia() { return running() && g_rules.classMedia != 0; }
-bool guardGrowth() { return g_rules.guardGrowth!=0; }
-void setGuardGrowth(bool on) { g_rules.guardGrowth=on; }
-bool singleSlot() { return g_rules.singleSlot != 0; }
-int unarmedSpeed() { return g_rules.unarmedSpeed; }
+int skillRanks() { return setting(World::SettingSkillRanks); }
+bool classMedia() { return running() && setting(World::SettingClassMedia) != 0; }
+bool guardGrowth() { return setting(World::SettingGuardGrowth) != 0; }
+void setGuardGrowth(bool on) { changeSetting(World::SettingGuardGrowth, on); }
+bool singleSlot() { return setting(World::SettingSingleSlot) != 0; }
+int unarmedSpeed() { return setting(World::SettingSoloSpeed); }
 
 int searchDistance()
 {
-    return plugins() ? g_rules.searchDistance : 32000;
+    return setting(World::SettingSearchDistance);
 }
 
-bool townEstates() { return g_rules.townEstates != 0; }
-bool haveWorkers() { return g_rules.workers; }
-bool canLearnInBattle() { return !g_rules.disableEagleEye; }
-int expertResistance() { return g_rules.expertResistance ? g_rules.expertResistance : 20; }
-bool captureMachines() { return g_rules.captureMachines != 0; }
+bool townEstates() { return false; }
+bool haveWorkers() { return setting(World::SettingWorkers) != 0; }
+bool canLearnInBattle() { return setting(World::SettingEagleEye) != 0; }
+int expertResistance() { return setting(World::SettingExpertResistance); }
+bool captureMachines() { return setting(World::SettingCaptureMachines) != 0; }
 bool plugins() { return running(); }
 
 bool installed()
@@ -863,26 +838,24 @@ static int between(int low, int score, int high)
 }
 int luckLimit(int luck)
 {
-    return between(g_rules.luckMin ? g_rules.luckMin : -3, luck,
-                   g_rules.luckMax ? g_rules.luckMax : 3);
+    return between(-setting(World::SettingBadLuck), luck, setting(World::SettingGoodLuck));
 }
 int moraleLimit(int morale)
 {
-    return between(g_rules.moraleMin ? g_rules.moraleMin : -3, morale,
-                   g_rules.moraleMax ? g_rules.moraleMax : 3);
+    return between(-setting(World::SettingBadMorale), morale, setting(World::SettingGoodMorale));
 }
 // A roll of 1 to the first number that does not exceed the second acts.
 bool goodMorale(int score)
 {
     if (machineMorale())
-        return (g_rules.moraleRoll ? min(score, int(g_rules.moraleTop)) : moraleLimit(score)) >= 1;
-    if (!g_rules.moraleRoll)
+        return (setting(World::SettingMoraleRoll) ? min(score, setting(World::SettingMoraleTop)) : moraleLimit(score)) >= 1;
+    if (!setting(World::SettingMoraleRoll))
         return SRandom(1, GOOD_MORALE_LUCK_ROLL) <= moraleLimit(score);
-    return SRandom(1, g_rules.moraleRoll) <= min(score, int(g_rules.moraleTop));
+    return SRandom(1, setting(World::SettingMoraleRoll)) <= min(score, setting(World::SettingMoraleTop));
 }
 bool badMorale(int score)
 {
-    return SRandom(1, g_rules.badMoraleRoll ? g_rules.badMoraleRoll : 12) <= -moraleLimit(score);
+    return SRandom(1, setting(World::SettingBadMoraleRoll) ? setting(World::SettingBadMoraleRoll) : 12) <= -moraleLimit(score);
 }
 void newGame()
 {

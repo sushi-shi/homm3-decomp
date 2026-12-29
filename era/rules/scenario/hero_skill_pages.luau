@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 type Numbers = {read [number]: number}
 
@@ -25,19 +26,12 @@ local function learned(levels: Numbers, order: Numbers, warfare: number): {numbe
 end
 
 local function pageable(): boolean
-    local limit = G.limit("skills", 8)
+    local limit = W.game.rules.skills
     return G.enabled("secondary_skills_scrolling") or G.enabled("hidden_skills") or (limit > 8 and limit ~= 10)
 end
 
-local function policy(_: E.Scenario, r: E.ScenarioResult)
-    if pageable() then r.skillPages = 4 end
-    local dialog = r.levelDialog
-    dialog.skipFrom = 4
-    dialog.doubleClick = 300
-    dialog.space = true
-    dialog.portrait = true
-    dialog.ctrl = true
-    dialog.announceFirst = true
+local function policy(_: E.Configuring, _r: E.ConfiguringResult)
+    if pageable() then W.game.rules.skillPages = 4 end
 end
 
 local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)

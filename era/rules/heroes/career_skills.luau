@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./career_basics")
 local specialty = require("./hero_armies").specialty
 local skill = C.skill
@@ -70,18 +71,12 @@ local function lessonName(id: number): string
     return curves[id].name
 end
 
-local function scenario(e: E.Scenario, r: E.ScenarioResult)
-    r.classMedia = true
-    if not e.loading then
-        r.classPictures[0] = G.roll(1, 10)
-        r.classPictures[1] = G.roll(1, 6)
-    end
-    r.skillRanks = 5
-    r.moraleTop = 6
-    r.moraleMax = math.max(6, r.moraleMax)
-    r.moraleRoll = 33
-    r.badMoraleRoll = 10
-    r.disableEagleEye = true
+-- Each game draws the pictures of its class window once.
+local function pictures(e: E.Configuring, _: E.ConfiguringResult)
+    if e.loading then return end
+    local rules = W.game.rules
+    rules.classPicture = G.roll(1, 10)
+    rules.classFrame = G.roll(1, 6)
 end
 
 local function relics(_e: E.MapOptions, r: E.MapOptionsResult)
@@ -288,7 +283,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    scenario = scenario, relics = relics, machines = machines, necromancy = necromancy, rules = rules,
+    pictures = pictures, relics = relics, machines = machines, necromancy = necromancy, rules = rules,
     manaRecovery = manaRecovery, terrain = terrain, navigation = navigation,
     diplomacyScan = diplomacyScan, disposition = disposition,
 })

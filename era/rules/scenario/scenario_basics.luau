@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 type Portrait = {hero: number, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
@@ -16,17 +17,17 @@ local chronicles: {[string]: Portrait} = {
     ["hc8 - the sword of frost"] = {hero = 151, art = "F", maps = 8},
 }
 
-local function campaign(e: E.Scenario, r: E.ScenarioResult)
-    local file = string.lower(e.campaign)
+local function campaign(_: E.Configuring, _r: E.ConfiguringResult)
+    local game = W.game
+    local file = string.lower(game.campaignFile or "")
     if string.sub(file, -4) == ".h3c" then
         file = string.sub(file, 1, -5)
     end
     local entry = chronicles[file]
-    if not entry or e.scenario < 1 or e.scenario > entry.maps then return end
+    if not entry or game.chapter < 1 or game.chapter > entry.maps then return end
     local prefix = "Tarnum" .. entry.art
-    r.portrait = entry.hero
-    r.portraitSmall = prefix .. "S.pcx"
-    r.portraitLarge = prefix .. "L.pcx"
+    local hero = game:hero(entry.hero)
+    if hero then hero:portray(prefix .. "S.pcx", prefix .. "L.pcx") end
 end
 
 local function reveal(e: E.NewGame, r: E.NewGameResult)
@@ -38,22 +39,6 @@ local function reveal(e: E.NewGame, r: E.NewGameResult)
             r.rows[i] = e.colors[i] .. "  " .. e.names[i]
         end
     end
-end
-
-local function townless(_: E.Scenario, r: E.ScenarioResult)
-    r.allowTownless = true
-end
-
-local function tavern(_: E.Scenario, r: E.ScenarioResult)
-    r.tavernPreview = true
-end
-
-local function inspect(_: E.Scenario, r: E.ScenarioResult)
-    r.artifactInfo = true
-end
-
-local function assembly(_: E.Scenario, r: E.ScenarioResult)
-    r.singleSlot = true
 end
 
 local function settlements(_: E.StartingTown, r: E.StartingTownResult)
@@ -120,7 +105,6 @@ local function ringSet(e: E.SkillRules, r: E.SkillRulesResult)
 end
 
 return table.freeze({
-    campaign = campaign, reveal = reveal, townless = townless, tavern = tavern,
-    inspect = inspect, assembly = assembly, settlements = settlements, storage = storage,
+    campaign = campaign, reveal = reveal,     settlements = settlements, storage = storage,
     upgrade = upgrade, roads = roads, marching = marching, sailing = sailing, ringSet = ringSet,
 })

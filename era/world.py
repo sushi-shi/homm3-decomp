@@ -55,8 +55,19 @@ class Entity:
     doc: str
 
 
+@dataclass(frozen=True)
+class Setting:
+    name: str
+    low: int
+    high: int
+    start: int
+    doc: str
+    switch: bool
+
+
 entities = {}
 members = []
+settings = []
 # The room for a list the game returns. Every object of one kind on the
 # largest map fits.
 results = 4096
@@ -97,6 +108,18 @@ def command(entity_name, name, args, doc, result=None):
     _add(entity_name, name, args, result, "command", doc)
 
 
+def switch(name, doc, start=False):
+    """A part of the engine that is off until a feature turns it on."""
+    settings.append(Setting(name, 0, 1, int(start), doc, True))
+    var("Rules", name, BOOL, doc)
+
+
+def limit(name, low, high, start, doc):
+    """A number the engine works with."""
+    settings.append(Setting(name, low, high, start, doc, False))
+    var("Rules", name, INT, f"{doc} {low} to {high}.")
+
+
 # ---------------------------------------------------------------- the game
 
 entity("Game", "", "The running scenario.")
@@ -112,6 +135,10 @@ get("Game", "layers", INT, "1, or 2 with an underground.")
 get("Game", "players", List(Ref("Player")), "The players still in the game, by color.")
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
+get("Game", "rules", Ref("Rules", always=True), "The switches and limits of the engine.")
+get("Game", "campaignFile", TEXT, "The file name of the campaign, nothing for a single scenario.")
+get("Game", "campaignNumber", INT, "0 to 19 for a campaign of the game, 20 for any other, -1 for a single scenario.")
+get("Game", "chapter", INT, "The scenario's number within the campaign from 1, 0 for a single scenario.")
 query("Game", "player", [("color", INT)], Ref("Player"), "The player of a color, 0 red to 7 pink.")
 query("Game", "hero", [("id", INT)], Ref("Hero"), "A hero by number.")
 query("Game", "town", [("id", INT)], Ref("Town"), "A town by number.")
@@ -145,6 +172,108 @@ query("Game", "stored", [("name", TEXT), ("scope", INT), ("owner", INT)], INT,
       "A saved number, zero if never written.")
 command("Game", "store", [("name", TEXT), ("scope", INT), ("owner", INT), ("value", INT)],
         "Save a number with the game. Refused only when the saved game is full.")
+
+# The engine carries these mechanics and leaves them off. A feature sets
+# them in its definition, {"definitions": {"rules": {"tavernPreview": true}}}.
+# Where the value depends on the scenario, a handler of `Configuring` assigns
+# it. Values are not saved: every load starts from the definitions again.
+entity("Rules", "", "The switches and limits of the engine for this scenario.")
+# Players, heroes, skills
+switch("townlessPlayers", "A player without a town is never eliminated for it.")
+limit("heroes", 1, 8, 8, "Heroes a player may have on the map.")
+limit("skills", 8, 28, 8, "Secondary skills a hero may learn. From 10 on the hero screen shows ten at once.")
+limit("skillPages", 0, 4, 0, "Pages of secondary skills on the hero screen.")
+limit("skillRanks", 3, 5, 3, "Ranks of a secondary skill. Above 3 needs a career system.")
+limit("levelCap", 0, 74, 0, "Highest level of a hero, 0 for the scenario's own.")
+switch("levelCapNotice", "A hero at the level limit says so once and gains no more experience.")
+switch("eagleEye", "Heroes learn spells with Eagle Eye during a battle.", True)
+switch("speciesTraining", "Troops of a species learn for good from the victories of their hero.")
+limit("expertResistance", 0, 100, 20, "Percentage for Expert Resistance.")
+# Morale, luck and speed
+limit("goodMorale", 0, 24, 3, "Highest morale of a stack.")
+limit("badMorale", 0, 12, 3, "Lowest morale of a stack, as a positive number.")
+limit("goodLuck", 0, 24, 3, "Highest luck of a stack.")
+limit("badLuck", 0, 12, 3, "Lowest luck of a stack, as a positive number.")
+limit("moraleTop", 0, 24, 0, "Highest morale that counts against that die.")
+limit("moraleRoll", 0, 100, 0, "The die for good morale, which strikes on a roll up to the morale. 0 for the game's own.")
+limit("badMoraleRoll", 0, 100, 0, "The die for bad morale, 0 for the game's own.")
+limit("soloSpeed", 0, 20, 0, "Speed for the travel of a hero without troops, who may then give the last ones away. 0 keeps a troop with every hero.")
+# Screens and dialogs
+switch("tavernPreview", "A click on a hero in the tavern opens the hero screen.")
+switch("artifactInfo", "A right click on an artifact of the map describes it.")
+switch("singleSlot", "An assembled artifact takes only its own slot and cannot be taken apart.")
+switch("wallpapers", "Every scenario draws its backgrounds anew.")
+switch("classMedia", "Pictures of classes come from the class system.")
+limit("classPicture", 0, 255, 0, "The large picture of the class window, kept with the saved game.")
+limit("classFrame", 0, 255, 0, "The frame of the class window, kept with the saved game.")
+limit("levelWindows", 0, 255, 0, "From how many levels at once the player may skip the windows, 0 for never.")
+limit("doubleClick", 0, 5000, 0, "Milliseconds in which a second click takes a skill in the level window.")
+switch("levelSpace", "The space bar takes the marked skill in the level window.")
+switch("levelPortrait", "A click on the portrait in the level window opens the hero screen.")
+switch("levelCtrl", "Ctrl with a click on a skill in the level window describes it.")
+switch("levelFirst", "The first level that is taken without a window still shows it.")
+# Economy and map
+switch("mithril", "Mithril is a resource with a place in the windows.")
+limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the computer.")
+switch("transfers", "Players may send each other resources and troops.")
+switch("workers", "Towns employ peons.")
+switch("captureSites", "Heroes fly flags on sites that nobody could own.")
+limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
+switch("neutralTown", "Creatures without a town count as one more faction.")
+switch("guardGrowth", "Guards inside map objects grow by the week.")
+switch("plainDwellings", "The dwellings of the strongest creatures are ordinary ones and do not supply towns.", True)
+switch("gatherCreatures", "Unhired creatures of a dwelling on the map pile up.")
+switch("gatherGuards", "Guards of a dwelling on the map pile up.")
+switch("towers", "The arrow towers of a castle gain archers after a siege they survived.")
+switch("demolition", "A player may tear buildings down.")
+switch("leaveTroops", "A hero may leave troops on the map.")
+switch("leaveArtifacts", "A hero may leave artifacts on the map.")
+switch("rejoin", "Troops left on the map can come back to their side.")
+switch("centaurs", "Grand Elves and Centaur Captains unite into Sylvan Centaurs.")
+switch("cheats", "The game accepts cheat codes.", True)
+limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
+switch("lastingAuras", "Creatures lift and sap morale and luck during the whole battle, not once at its start.")
+command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
+        "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
+        "by 0 to 5. Refused for a creature this game lacks.")
+# Creatures and ranks
+switch("persistentRanks", "Troops gather experience and keep it.")
+switch("temporaryRanks", "Guards of the map fight with a rank that grows by the week.")
+switch("basicRanks", "Ranks give their basic bonuses only.")
+switch("trainHero", "The troops of a person learn from the hero's experience in battle.")
+switch("trainActions", "The troops of a person learn from their own deeds in battle.")
+switch("trainDaily", "The troops of the computer learn every day.")
+switch("captureMachines", "The winner of a battle takes the war machines.")
+switch("upgradedTent", "The First Aid Tent comes in the better version of the machine shop.")
+# The Cover of Darkness and its disguises
+switch("veil", "A town building of one faction covers the land in darkness.")
+limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")
+limit("veilTown", 0, 8, 0, "The faction whose building makes the cover.")
+limit("veilBuilding", 0, 43, 0, "The building that makes the cover.")
+limit("disguiseUnit", 0, 196, 0, "The creature that disguises its hero.")
+limit("disguiseHuman", 0, 3, 0, "Rank of the disguise against a person.")
+limit("disguiseComputer", 0, 3, 0, "Rank of the disguise against the computer.")
+# Computer players
+limit("searchDistance", 0, 65535, 32000, "How far the computer looks for its next goal.")
+# Repairs of the game's own oversights
+switch("combinedArtifacts", "Artifacts combine on maps of the older editions as well.")
+switch("ownerCheck", "A hero who serves somebody never shows up in a tavern as well.")
+switch("clearDefense", "The bonus for defending ends with the stack's next turn.")
+switch("shipCombat", "A battle at sea takes place on ships for either side.")
+switch("damageOverflow", "Damage beyond the largest number stays the largest number.")
+switch("commanderMelee", "Commanders do not shoot.")
+switch("foreignTown", "A hero in the gate of a town that is not an ally's cannot visit it again.")
+switch("swapBounds", "Clicks beside the exchange window do nothing.")
+switch("skipTactics", "The tactics phase begins without its message.")
+switch("gemPlugin", "The repairs and pictures that the plugin of the Game Enhancement Mod brings.")
+switch("buildingHints", "Marks beside the list of towns show which can still build.")
+switch("freeDoor", "A Dimension Door that ends at a blocked square costs nothing.")
+switch("multiplayerCheats", "Hot seat games accept cheat codes as well.")
+limit("combatSpeed", 0, 9, 0, "Highest speed setting of battles, 0 for no limit.")
+limit("replaySpeed", 0, 4, 0, "Slowest hero speed at which the moves of the others are shown, 0 for the game's own.")
+limit("machinePrice", 0, 100, 0, "Gold that a war machine counts for in the price of a surrender, 0 for its price in the shop.")
+limit("corruptBand", 0, 4095, 0, "A band of this size is a mistake of the map and is taken away.")
+limit("smallestBand", 0, 4095, 0, "Smaller bands of the map grow to this size.")
 
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
@@ -273,8 +402,8 @@ command("Hero", "rename", [("name", TEXT)],
         "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
 var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "
     "the others keep their order. 0 for a hero who is not in the list.")
-command("Hero", "addExperience", [("amount", INT)],
-        "Award experience. Level-ups follow as usual.")
+command("Hero", "portray", [("small", TEXT), ("large", TEXT)],
+        "Show the hero with two other .pcx pictures for as long as the scenario runs. Refused without the files.")
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
@@ -544,6 +673,8 @@ def game_prototypes():
     """The members the game implements by hand, one function each."""
     out = ["// Generated by era/world.py. Included by include/Game/era_world_impl.h."]
     for m in members:
+        if m.entity == "Rules" and m.kind in ("get", "set"):
+            continue
         cpp = entities[m.entity].cpp
         subject = f"{cpp}& self, " if cpp else ""
         out.append(f"int {m.function}({subject}Call& c);")
@@ -556,13 +687,32 @@ def game_dispatch():
            "static int dispatchMember(Call& c)", "{", "    switch (c.op) {"]
     for m in members:
         cpp = entities[m.entity].cpp
-        if cpp:
+        if m.entity == "Rules" and m.kind in ("get", "set"):
+            verb = "assignSetting" if m.kind == "set" else "readSetting"
+            stem = m.name[0].upper() + m.name[1:]
+            out.append(f"    case {m.op}: return {verb}(c, Setting{stem});")
+        elif cpp:
             out.append(f"    case {m.op}: {{ {cpp}* self = find{m.entity}(c.id); "
                        f"return self ? {m.function}(*self, c) : gone(c, \"{m.entity}\"); }}")
         else:
             out.append(f"    case {m.op}: return {m.function}(c);")
     out.extend(["    default: return fault(c, \"unknown game call\");", "    }", "}"])
     return out
+
+
+def settings_header():
+    """The numbers of the settings, apart from the members: a new member of
+    a handle does not touch the engine files that ask for a setting."""
+    return ["// Generated by era/world.py.", "#ifndef ERA_RULE_SETTINGS_H", "#define ERA_RULE_SETTINGS_H",
+            "namespace Era {", "namespace World {", "enum Setting {",
+            *(f"    Setting{s.name[0].upper() + s.name[1:]}," for s in settings),
+            "    SettingCount", "};", "}", "}", "#endif"]
+
+
+def setting_rows():
+    """The table of `game.rules` for the game and for the linker."""
+    return ["// Generated by era/world.py: the name, the range and the start of each setting."] + [
+        f'{{"{s.name}", {s.low}, {s.high}, {s.start}, {int(s.switch)}}},' for s in settings]
 
 
 def runtime_members():
@@ -633,4 +783,4 @@ def declarations():
 
 def manifest():
     """Everything that changes the compiled interface, for the schema marker."""
-    return "\n".join(shared_header() + runtime_members()).encode()
+    return "\n".join(shared_header() + setting_rows() + runtime_members()).encode()

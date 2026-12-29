@@ -44,11 +44,11 @@
   },
   "secondary_skills": {
     "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",
-    "definitions": {"limits": {"skills": 12}}
+    "definitions": {"rules": {"skills": 12}}
   },
   "ten_skills": {
     "description": "Allow ten secondary skills and show ten on the hero sheet. Larger skill limits still apply.",
-    "definitions": {"limits": {"skills": 10}}
+    "definitions": {"rules": {"skills": 10}}
   },
   "secondary_skills_scrolling": {
     "description": "Use Page Up and Page Down to browse every learned skill on a hero sheet or preview. Only one icon represents joined Warfare skills.",
@@ -78,7 +78,7 @@
   "random_wallpaper": {
     "description": "Vary the menu, scenario and loading artwork and display the ERA logo where available. This uses a separate cosmetic random sequence.",
     "media": "wog",
-    "events": {"Scenario": "player_controls.wallpaper"}
+    "definitions": {"rules": {"wallpapers": true}}
   },
   "movement_bar": {
     "description": "Right-click a hero's movement bar to check remaining movement and whether the hero has visited the Stables this week.",

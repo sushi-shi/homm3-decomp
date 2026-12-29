@@ -90,10 +90,13 @@ my_mod/
   `events`, `attributes` or `setting`. `group` defaults to the filename, `media` can be
   `"wog"`, and `exclusive` names a role only one enabled feature may fill.
   `encounters` names formations such as `{"watch":{"pikeman":12}}`.
-* Use `definitions` for starting resources, game limits, skill rates,
-  ordinary or Hill Fort upgrades and creature traits. Starting grants
-  add up. The highest skill capacity wins. Other competing assignments
-  must agree. See [the definitions](native/definitions.cpp) and
+* Use `definitions` for starting resources, engine rules, skill rates,
+  ordinary or Hill Fort upgrades and creature traits. `rules` turns
+  switches of the engine and sets its limits, such as
+  `{"rules": {"tavernPreview": true, "heroes": 5}}`. [world.py](world.py)
+  lists them all under `Rules`. Starting grants add up. Of a limit that
+  several features set, the largest number wins. Other competing
+  assignments must agree. See [the definitions](native/definitions.cpp) and
   [creature examples](rules/battle/beasts.json).
 * A binding has `at` and either a named `term` or a `rule`. The latter is a
   file stem or `stem.member` for a table of rules. A short name resolves
@@ -123,6 +126,10 @@ my_mod/
   Add-ons cannot silently change those presets. `--enable` names one
   extra feature per flag. The packer checks the requested combination.
   With no output paths it just checks the pack.
+
+Where an engine rule depends on the scenario, assign it in a handler of
+`Configuring`, which runs at the start of a scenario and after every
+load: `W.game.rules.levelCap = 74`. Any rule can read `W.game.rules`.
 
 ## Handle a game event
 
@@ -474,7 +481,7 @@ uses different memos for mutually exclusive offers.
   during a review and `Career.promote` to record the path and active
   rank. The lesson callback grants a primary skill on qualifying levels.
   Secondary skills still end at Expert. A scenario that offers more
-  skill ranks can set `skillRanks` to four or five.
+  skill ranks can set the engine rule `skillRanks` to four or five.
 * [Field Mentor](examples/field_mentor/heroes/mentor.luau) implements
   `commanders` and uses WoG media. Pass a total XP curve and a lesson
   function to [Commander.train](rules/api/commander.luau). The mod saves

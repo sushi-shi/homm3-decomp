@@ -16,8 +16,8 @@
   "army_experience": {
     "description": "Persistent army ranks, daily training and battle experience.",
     "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
+    "definitions": {"rules": {"persistentRanks": true, "trainHero": true, "trainDaily": true}},
     "events": {
-      "Scenario": "troop_training.enable",
       "TrainingRates": "troop_training.rates",
       "TrainingBudget": "troop_training.budget",
       "BattleExperience": "troop_training.award"
@@ -32,6 +32,7 @@
   },
   "battle_training": {
     "description": "Enable stack ranks and let troops learn as they fight. Melee, shooting, counterattacks and creature spells earn experience from enemy losses. Surviving troops keep their ranks on surrender.",
+    "definitions": {"rules": {"trainActions": true}},
     "events": {
       "BattleAction": "troop_training.lesson",
       "BattleReward": "troop_training.settlement"
@@ -44,6 +45,7 @@
   },
   "basic_ranks": {
     "description": "Enable stack ranks with bonuses to Attack, Defense, health, damage and speed only. Troops keep their earned experience.",
+    "definitions": {"rules": {"basicRanks": true}},
     "media": "wog"
   },
   "elite_training": {

@@ -12,8 +12,8 @@
       "used": "Spent this week.",
       "available": "Available."
     },
+    "definitions": {"rules": {"veil": true, "veilMorale": 1, "veilTown": 4, "veilBuilding": 17, "disguiseUnit": 155, "disguiseComputer": 3}},
     "events": {
-      "Scenario": "veil_visits.darkness",
       "Description": "veil_visits.shroud",
       "AdventureUse": "veil_visits.shelter",
       "AdventureQuery": "veil_visits.hint"

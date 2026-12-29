@@ -18,6 +18,7 @@
 #include "era_skills.h"
 #include "era_creatures.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "era_career.h"
 #include "era_commanders.h"
 #include "era_factions.h"
@@ -52,24 +53,22 @@ static MapOptionsResult s_options;
 static EngineOptionsResult s_engine;
 
 const EngineOptionsResult& engine() { return s_engine; }
-bool cheatsDisabled() { return s_engine.noCheats!=0; }
+bool cheatsDisabled() { return !setting(World::SettingCheats); }
 
-// An empty profile leaves the normal dwelling rules in force.
 void resetOptions()
 {
     memset(&s_options,0,sizeof(s_options));
     memset(&s_engine,0,sizeof(s_engine));
-    s_engine.normalDwellings=true;
 }
 
 static void configureEngine()
 {
+    if (!unitAvailable(eCreatureSylvanCentaur))
+        changeSetting(World::SettingCentaurs, 0);
     if (!handles(onEngineOptions))
         return;
-    EngineOptions e = {commandersEnabled()};
+    EngineOptions e;
     emit(e,s_engine);
-    if (!unitAvailable(eCreatureSylvanCentaur))
-        s_engine.centaurs=false;
 }
 
 void configureOptions()

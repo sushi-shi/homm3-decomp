@@ -106,8 +106,8 @@
     "description": "Computer leaders consolidate troops at meetings and safe towns. Training basic troops to join an upgraded stack is free."
   },
   "hostile_ai": {
+    "definitions": {"rules": {"searchDistance": 64000}},
     "events": {
-      "Scenario": "rival_campaign.aggression",
       "TurnStarted": {"rule": "rival_campaign.veterans", "priority": 14000}
     },
     "attributes": ["reward"],

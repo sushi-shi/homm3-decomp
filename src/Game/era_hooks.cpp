@@ -152,6 +152,15 @@ static int numberOf(const town& site, int what, int id, int base)
 int incomeOf(const town& site, int base) { return numberOf(site, TownNumberIncome, 0, base); }
 int growthOf(const town& site, int dwelling, int base) { return numberOf(site, TownNumberGrowth, dwelling, base); }
 
+void configuring(bool loading)
+{
+    if (!handles(onConfiguring))
+        return;
+    Configuring e = { loading };
+    ConfiguringResult r;
+    emit(e, r);
+}
+
 bool visiting(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisiting) || !inPlay(who))

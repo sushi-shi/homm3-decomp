@@ -241,10 +241,10 @@ def collect(roots, *, development=False, packages=None):
                     members = content.pop("shared")
                     require((members is True or (type(members) is list and members and
                             all(type(item) is str for item in members) and len(members) == len(set(members))))
-                            and "events" in content and len(key) <= 56
+                            and ("events" in content or "definitions" in content) and len(key) <= 56
                             and content.keys() <= {"description", "messages", "events", "attributes",
                                                    "bindings", "definitions", "exclusive"},
-                            f"{key} shared listeners need an event table and a list of owning features or true")
+                            f"{key} shared rules need events or definitions and a list of owning features or true")
                     shared[key] = members
                 else:
                     local_features.append(key)

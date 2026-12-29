@@ -7,13 +7,14 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",
       "unvisitedTent": "(Keymaster's Tent not visited)"
     },
     "events": {
-      "Scenario": "classic_adjustments.repairs",
+      "Configuring": "classic_adjustments.repairs",
       "Creature": "classic_adjustments.combat",
       "EngineOptions": "classic_adjustments.alternatives",
       "ScreenControls": "classic_adjustments.confirmation",
@@ -31,7 +32,8 @@
   },
   "creature_auras": {
     "description": "Supreme Archangels and Ghost Behemoths grant morale and luck. Hell Barons, Blood Dragons and Dracoliches penalize the enemy. Use the same effects on the map and in combat.",
-    "events": {"Scenario": "classic_adjustments.auras"},
+    "definitions": {"rules": {"lastingAuras": true}},
+    "events": {"Configuring": "classic_adjustments.auras"},
     "attributes": ["power"], "media": "wog",
     "bindings": [{"rule": "gem_rates.aura", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },

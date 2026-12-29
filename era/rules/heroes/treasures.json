@@ -106,8 +106,8 @@
       "tradeGarrisonMedal": "Trade the garrison's Statesman's Medal to construct {count:int} available building(s)?",
       "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
     },
+    "definitions": {"rules": {"speciesTraining": true}},
     "events": {
-      "Scenario": "relic_gifts.training",
       "Turn": {"rule": "relic_week.powers", "priority": 3100},
       "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
       "TownCommand": {"rule": "relic_gifts.medal", "priority": 310},

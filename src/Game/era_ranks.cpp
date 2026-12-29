@@ -48,6 +48,7 @@
 #include "era_repairs.h"
 #include "era_talents.h"
 #include "era_creatures.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -113,12 +114,19 @@ static bool g_enabled, g_guardRules;
 // Script 21 turns on option 900 only for this fight. Its ranked stacks
 // have no map record and the hero's experience does not train the army.
 bool battleRanks() { return g_enabled || s_frame->temporary; }
-static TrainingSources g_humanTraining, g_computerTraining;
-static int g_initialBanner;
 
-static const TrainingSources& trainingSources(bool human)
+// Where the troops of a side learn in battle. Only a person's do.
+enum LessonSource { NoLessons, HeroLessons, ActionLessons };
+static LessonSource battleLessons(bool human)
 {
-    return human ? g_humanTraining : g_computerTraining;
+    if (!g_enabled || !human)
+        return NoLessons;
+    return setting(World::SettingTrainActions) ? ActionLessons : setting(World::SettingTrainHero) ? HeroLessons : NoLessons;
+}
+
+static bool dailyLessons(int owner)
+{
+    return g_enabled && unsigned(owner) < kNumPlayers && !gpGame->IsHuman(owner) && setting(World::SettingTrainDaily);
 }
 
 static TSpreadsheetResource* g_sheet;
@@ -147,19 +155,15 @@ bool beginRankRestore()
     return plugins() && g_enabled && gpGame;
 }
 
-void configureRanks(const ScenarioResult* rules)
+void configureRanks(bool playing)
 {
     resetRanks();
     delete g_sheet;
     resetGenerations();
-    g_enabled = rules && rules->persistentRanks;
-    g_guardRules = rules && rules->temporaryRanks;
+    g_enabled = playing && setting(World::SettingPersistentRanks);
+    g_guardRules = playing && setting(World::SettingTemporaryRanks);
     g_sheet = g_enabled || g_guardRules ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
-    const TrainingSources none = {0};
-    g_humanTraining = g_enabled ? rules->humanTraining : none;
-    g_computerTraining = g_enabled ? rules->computerTraining : none;
-    g_initialBanner = g_enabled ? rules->initialBanner : 0;
-    loadTalents(g_sheet, rules && rules->basicRanks);
+    loadTalents(g_sheet, playing && setting(World::SettingBasicRanks));
 }
 
 // Slot identities use the owning hero or town. Scratch groups and monsters
@@ -1209,7 +1213,7 @@ FieldTraining::FieldTraining(hero* left, hero* right, town* city, bool human)
     m_frame = new TrainingFrame;
     memset(m_frame, 0, sizeof(*m_frame));
     m_frame->parent = s_frame;
-    m_frame->watched = trainingSources(human).battle == TrainingFromActions;
+    m_frame->watched = battleLessons(human) == ActionLessons;
     m_frame->owners[0] = left;
     m_frame->owners[1] = right;
     s_frame = m_frame;
@@ -1369,12 +1373,12 @@ void heroTraining(hero* who, int gain)
         return;
     StackTraining e = {TrainHero};
     e.human = who->belongs_to_human();
-    const int source = trainingSources(e.human != 0).battle;
-    if (source == TrainingFromNone)
+    const LessonSource source = battleLessons(e.human != 0);
+    if (source == NoLessons)
         return;
     armyGroup& group = who->heroArmy;
     e.value = gain;
-    if (source == TrainingFromHero)
+    if (source == HeroLessons)
         trainingRates(e.rates);
     for (int i = 0; i < 7; ++i) {
         int key = slotKey(group, i);
@@ -1385,7 +1389,7 @@ void heroTraining(hero* who, int gain)
         // The training policy still applies after measurement closes.
         // A later hero award cannot pay the same battle to the troops again.
         Formation f = formation(key, group.armies[i], group.numTroops[i]);
-        if (source == TrainingFromActions || train(f, e))
+        if (source == ActionLessons || train(f, e))
             save(key, f);
     }
 }
@@ -1409,7 +1413,7 @@ int settleExperience(hero* who)
 // bring old experience into the current training budget.
 void rememberTraining(int owner)
 {
-    if (!g_enabled || unsigned(owner)>=kNumPlayers || !trainingSources(gpGame->IsHuman(owner) != 0).daily)
+    if (!dailyLessons(owner))
         return;
     for (int i = 0; i < kNumHeroes; ++i)
         store(TrainingBaseline, i, gpGame->GetHero(THeroID(i))->experience);
@@ -1436,7 +1440,7 @@ static void drill(armyGroup& group, int value)
 // town garrisons that still belong to the outgoing player.
 void finishTraining(int owner)
 {
-    if (!g_enabled || unsigned(owner)>=kNumPlayers || !trainingSources(gpGame->IsHuman(owner) != 0).daily)
+    if (!dailyLessons(owner))
         return;
     TrainingBudget e = {owner, gpGame->IsHuman(owner) != 0};
     trainingRates(e.rates);
@@ -2636,7 +2640,7 @@ bool dropOnStack(hero* who, int slot, int artifact)
         NormalDialog(rankText(HasBanner).c_str(), NORMAL_DIALOG_DEFAULT);
         return false;
     }
-    f.standard = g_initialBanner + 1;
+    f.standard = 1;
     f.banners = 1;
     save(key, f);
     return true;

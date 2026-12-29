@@ -7,14 +7,6 @@ local N = require("../api/numbers")
 local c = C.creature
 local trainingBanner = 5
 
-local function enable(_e: E.Scenario, r: E.ScenarioResult)
-    r.persistentRanks = true
-    r.initialBanner = 0 -- health
-    r.humanTraining.battle = if G.enabled("battle_training") then "actions" else "hero"
-    r.computerTraining.daily = true
-    if G.enabled("basic_ranks") then r.basicRanks = true end
-end
-
 -- Difficulty zero is the normal preset. One row below it disables
 -- computer drills while leaving human battles unchanged.
 local function preset(difficulty: number): (number, number, number)
@@ -176,8 +168,7 @@ local function settlement(e: E.BattleReward, r: E.BattleRewardResult)
 end
 
 return table.freeze({
-    enable = enable,
-    preset = preset,
+        preset = preset,
     rates = rates,
     budget = budget,
     points = points,

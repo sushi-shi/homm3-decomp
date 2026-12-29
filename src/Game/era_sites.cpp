@@ -113,8 +113,8 @@ bool hiddenVisitor(const NewmapCell* cell, int observer)
 void disguiseHeroes()
 {
     const int unit = disguiseUnit();
-    const int computer = disguiseLevel(false, gbRemoteOn != 0);
-    const int human = disguiseLevel(true, gbRemoteOn != 0);
+    const int computer = disguiseLevel(false);
+    const int human = disguiseLevel(true);
     if ((!computer && !human) || !unitAvailable(unit))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {

@@ -13,6 +13,7 @@
 #include "era_language.h"
 #include "era_levels.h"
 #include "era_window.h"
+#include "era_rules.h"
 #include "bridge.h"
 
 namespace Era {
@@ -29,7 +30,7 @@ LevelBatch* s_batch;
 
 LevelBatch::LevelBatch(const hero* who, int levels)
     : m_outer(s_batch), m_who(who),
-      m_many(plugins() && levelDialog().skipFrom && levels >= levelDialog().skipFrom), m_choice(Ask)
+      m_many(plugins() && setting(World::SettingLevelWindows) && levels >= setting(World::SettingLevelWindows)), m_choice(Ask)
 {
     s_batch = this;
 }
@@ -59,7 +60,7 @@ bool LevelBatch::beginLevel(const hero* who)
 
 void LevelBatch::skip()
 {
-    s_batch->m_choice = levelDialog().announceFirst ? FirstAutomatic : Silent;
+    s_batch->m_choice = setting(World::SettingLevelFirst) ? FirstAutomatic : Silent;
 }
 
 void SkipFrame::Draw() const
@@ -75,7 +76,7 @@ void openLevel(TLevelUpWindow& window, const hero* who)
     button* okay = static_cast<button*>(window.GetWidget(DIALOG_RETURN_OK));
     if (!plugins() || !okay)
         return;
-    if (levelDialog().space)
+    if (setting(World::SettingLevelSpace))
         okay->set_hotkey(KEYCODE_SPACE);
     if (!LevelBatch::many(who) || !havePicture("of a new level", "iOKAL.def", true))
         return;
@@ -103,7 +104,7 @@ static int leave(message& msg, int result)
 // including key presses before the player has selected a skill.
 bool levelAutoConfirm(const message& msg)
 {
-    if (!levelDialog().ctrl || !(msg.qualifier & MESSAGE_MODIFIER_CONTROL))
+    if (!setting(World::SettingLevelCtrl) || !(msg.qualifier & MESSAGE_MODIFIER_CONTROL))
         return false;
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
         return msg.codeX == KEYCODE_ENTER || msg.codeX == KEYCODE_ESCAPE || msg.codeX == KEYCODE_SPACE;
@@ -132,7 +133,7 @@ int LevelClicks::input(int selected, message& msg)
     if (msg.id != MESSAGE_WIDGET)
         return 0;
     const bool right = msg.codeX == widget::WIDGET_RIGHT_SELECT;
-    if (levelDialog().portrait && msg.codeY == TLevelUpWindow::PORTRAIT_ID &&
+    if (setting(World::SettingLevelPortrait) && msg.codeY == TLevelUpWindow::PORTRAIT_ID &&
         (right || msg.codeX == widget::WIDGET_SELECT)) {
         HeroView(who->id, 1, 1, right);
         return MESSAGE_DISPATCH_CONSUME;
@@ -140,7 +141,7 @@ int LevelClicks::input(int selected, message& msg)
     if (msg.codeX == widget::WIDGET_SELECT &&
         (msg.codeY == TLevelUpWindow::SKILLICON_1_ID || msg.codeY == TLevelUpWindow::SKILLICON_2_ID)) {
         const u32 now = GameTime::Get();
-        if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < u32(levelDialog().doubleClick)) {
+        if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < u32(setting(World::SettingDoubleClick))) {
             m_picked = 0;
             return leave(msg, msg.codeY);
         }

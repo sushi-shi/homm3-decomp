@@ -22,7 +22,8 @@
   },
   "harvest_sites": {
     "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",
-    "events": {"Scenario": "holdings.flags", "WeekStarted": "holdings.delivery", "PlayerLost": "holdings.release"}
+    "definitions": {"rules": {"captureSites": true, "siteVision": 3}},
+    "events": {"WeekStarted": "holdings.delivery", "PlayerLost": "holdings.release"}
   },
   "treasury_spoils": {
     "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",
@@ -57,7 +58,8 @@
       "recipient": "Who should receive these resources?",
       "full": "The recipient cannot accept that amount."
     },
-    "events": {"Scenario": "holdings.gifts", "TownNote": "holdings.marketHint"}
+    "definitions": {"rules": {"transfers": true}},
+    "events": {"TownNote": "holdings.marketHint"}
   },
   "town_investment": {
     "description": "Click a City Hall to invest in daily gold or the town portrait for upgraded dwellings. One purchase per town per day. Improvements survive conquest. Computer towns can receive free improvements.",
@@ -178,8 +180,8 @@
       "plains": "Magic Plains",
       "cursed": "Cursed Ground"
     },
+    "definitions": {"rules": {"mithril": true, "mithrilValue": 500}},
     "events": {
-      "Scenario": "improvements.enable",
       "MithrilFind": "improvements.find",
       "Enhance": "improvements.offer",
       "University": "improvements.study",

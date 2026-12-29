@@ -25,6 +25,7 @@
 #include "era_charter.h"
 #include "era_cells.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "soundmgr.h"
 #include "era_editor.h"
 #include "era_mortality.h"

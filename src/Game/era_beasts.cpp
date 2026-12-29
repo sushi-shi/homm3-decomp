@@ -35,6 +35,7 @@
 #include "era_gear.h"
 #include "era_officers.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "era_sites.h"
 #include "era_calendar.h"
 #include "army.h"
@@ -61,7 +62,7 @@ static int trainedArchers(int key, int count)
 
 static void trainTowers(const town* city)
 {
-    if (!plugins() || !engine().towers || !city)
+    if (!plugins() || !setting(World::SettingTowers) || !city)
         return;
     const int key = city->id * TOWER_FIELDS;
     const int owner = city->playerOwner, last = read(TowerTraining, key+TOWER_OWNER);
@@ -98,7 +99,7 @@ void towersBlocked(const combatManager& battle)
 void veteranTowers(combatManager& battle)
 {
     s_blocked = false;
-    if (!plugins() || !engine().towers || !battle.combatTown)
+    if (!plugins() || !setting(World::SettingTowers) || !battle.combatTown)
         return;
     const int key = battle.combatTown->id * TOWER_FIELDS;
     for (int i = 0; i < battle.numArmies[COMBAT_DEFENDER]; ++i) {
@@ -373,7 +374,7 @@ void moveTroops(const type_point& from, const type_point& to)
 bool leaveBehind(hero* who, const type_point& point, const char* hint)
 {
     // Options 2 and 902. With one of them there is no question what to leave.
-    const bool troops = engine().leaveTroops != 0, relics = engine().leaveArtifacts != 0;
+    const bool troops = setting(World::SettingLeaveTroops) != 0, relics = setting(World::SettingLeaveArtifacts) != 0;
     // wog native dialogs.era checks Ctrl at 0x7570EB before either option.
     if (!plugins() || !(GetKeyState(VK_CONTROL) & 0x8000) || (!troops && !relics) ||
         !who || unsigned(giCurPlayer) >= kNumPlayers || who->playerOwner != giCurPlayer ||
@@ -434,7 +435,7 @@ bool leaveBehind(hero* who, const type_point& point, const char* hint)
         gpGame->SetupAdjacentMons();
         forgetTroops(point);
         int marks = TroopsAlone;
-        if (!engine().rejoin)
+        if (!setting(World::SettingRejoin))
             marks |= 1 << (FirstStray+giCurPlayer);
         store(LeftTroops,tile(point),marks | 1<<giCurPlayer);
         ownNeutrals(point,giCurPlayer);
@@ -491,7 +492,7 @@ void beastMorning(int player)
     if (!plugins() || player < 0 || player >= kNumPlayers)
         return;
     // WoG's option 9, on by default. Heroes without an owner count as well.
-    for (i = 0; i < kNumHeroes && engine().centaurs; ++i) {
+    for (i = 0; i < kNumHeroes && setting(World::SettingCentaurs); ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
         if (who->playerOwner >= 0 && who->playerOwner < kNumPlayers && gpGame->IsHuman(who->playerOwner))
             continue;
@@ -511,7 +512,7 @@ void beastMorning(int player)
 // are pairs; the rest stays.
 bool uniteElves(hero* who, int slot)
 {
-    if (!plugins() || !engine().centaurs || !who || unsigned(who->playerOwner) >= kNumPlayers ||
+    if (!plugins() || !setting(World::SettingCentaurs) || !who || unsigned(who->playerOwner) >= kNumPlayers ||
             !gpGame->player[who->playerOwner].isLocal)
         return false;
     if (unsigned(slot)>=armyGroup::ARMY_GROUP_SLOT_COUNT)

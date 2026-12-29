@@ -235,6 +235,7 @@
     <ClCompile Include="era_world_contents.cpp" />
     <ClCompile Include="era_world_army.cpp" />
     <ClCompile Include="era_world_catalog.cpp" />
+    <ClCompile Include="era_world_rules.cpp" />
     <ClCompile Include="era_world_town.cpp" />
     <ClCompile Include="era_world_ui.cpp" />
     <ClCompile Include="era_world_hero.cpp" />

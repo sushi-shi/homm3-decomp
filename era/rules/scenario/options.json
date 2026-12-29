@@ -1,7 +1,7 @@
 {
   "chronicles": {
     "description": "Restore Tarnum’s matching small and large portrait in the eight Heroes Chronicles campaigns when the artwork is installed.",
-    "events": {"Scenario": "scenario_basics.campaign"}
+    "events": {"Configuring": "scenario_basics.campaign"}
   },
   "open_map": {
     "description": "Before the first day, choose which players know the whole map. Only occupied seats receive sight.",
@@ -12,13 +12,13 @@
   },
   "nomads": {
     "description": "A player who still has a hero can stay in the game indefinitely without a town.",
-    "events": {"Scenario": "scenario_basics.townless"}
+    "definitions": {"rules": {"townlessPlayers": true}}
   },
-  "tavern_preview": {"description": "Inspect a hero and the hero’s equipment in the tavern before hiring.", "events": {"Scenario": "scenario_basics.tavern"}},
-  "artifact_details": {"description": "Right-click an equipped artifact to inspect its description.", "events": {"Scenario": "scenario_basics.inspect"}},
+  "tavern_preview": {"description": "Inspect a hero and the hero’s equipment in the tavern before hiring.", "definitions": {"rules": {"tavernPreview": true}}},
+  "artifact_details": {"description": "Right-click an equipped artifact to inspect its description.", "definitions": {"rules": {"artifactInfo": true}}},
   "single_slot": {
     "description": "A combined artifact takes only its own equipment slot. Its components leave the other slots available.",
-    "events": {"Scenario": "scenario_basics.assembly"}
+    "definitions": {"rules": {"singleSlot": true}}
   },
   "unfortified_towns": {
     "description": "Begin the scenario without the usual starting forts. Required scenario buildings stay protected.",
@@ -94,7 +94,7 @@
   "lone_heroes": {
     "description": "A hero may transfer away the last ordinary troop and travel at speed 3. An undefended hero cannot force a battle.",
     "events": {"BattlePrepare": {"rule": "battle_options.shortcut", "priority": 480}},
-    "definitions": {"limits": {"soloSpeed": 3}}
+    "definitions": {"rules": {"soloSpeed": 3}}
   },
   "battle_choice": {
     "description": "Choose whether to use Quick Combat at the start of a human battle.",
@@ -199,11 +199,11 @@
   },
   "hero_limit": {
     "description": "Limit a player to five active adventure heroes.",
-    "definitions": {"limits": {"heroes": 5}}
+    "definitions": {"rules": {"heroes": 5}}
   },
   "extremes": {
     "description": "Extend combat luck and morale to a range from -12 to +24.",
-    "definitions": {"limits": {"badMorale": 12, "goodMorale": 24, "badLuck": 12, "goodLuck": 24}}
+    "definitions": {"rules": {"badMorale": 12, "goodMorale": 24, "badLuck": 12, "goodLuck": 24}}
   },
   "construction": {
     "description": "Construct up to two buildings in a town per day. Each player pays the posted cost for both.",

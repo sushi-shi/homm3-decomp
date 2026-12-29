@@ -9,8 +9,9 @@ class town;
 class NewmapCell;
 struct type_point;
 namespace Era {
-struct ClassicRules;
-void configureClassic(const ClassicRules* active);
+// The influence of a kind of creature on the morale and luck of a battle.
+void setAura(int kind, int creature, int amount);
+void clearAuras();
 bool classicNotice();
 bool redrawAdventureResources(int displayHeight);
 bool rejectOutside(int x,int y,int left,int top,int width,int height);

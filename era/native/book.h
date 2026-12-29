@@ -79,7 +79,7 @@ struct Book {
     World::Gate world = nullptr;
 
     struct Data {
-        std::map<std::string, int> limits;
+        std::map<std::string, int> limits, settings;
         std::map<int, std::array<int,3>> skillRates;
         std::map<int, int> upgrades, fort;
         std::map<int, std::map<std::string,int>> traits;
@@ -92,6 +92,7 @@ struct Book {
     int roll(int low, int high) const;
     std::string name(int kind, int id) const;
     int limit(const char* field, int fallback = 0) const;
+    void settings(int* values) const;
     int trait(int unit, const char* field, int fallback = 0) const;
     void read(const Rules::Session& s, const Rules::Node&, bool enabled);
     void link();

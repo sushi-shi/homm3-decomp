@@ -42,7 +42,7 @@ void holdSpoils(int player, int artifact);
 int claimSpoils(hero& visitor);
 bool veil();
 int disguiseUnit();
-int disguiseLevel(bool human, bool network);
+int disguiseLevel(bool human);
 int veilTown();
 int veilBuilding();
 void disguiseHeroes();

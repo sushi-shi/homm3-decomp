@@ -36,8 +36,8 @@
     }
   },
   "elemental_suppression": {
+    "definitions": {"rules": {"eagleEye": false}},
     "events": {
-      "Scenario": "army_lessons.replaceEagleEye",
       "BattleSimulation": "army_lessons.tactical",
       "BattleDeploy": {"rule": "army_lessons.suppress", "priority": 320},
       "Description": "army_lessons.suppressionHint"

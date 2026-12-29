@@ -56,6 +56,9 @@ struct NativeGame {
     void (__cdecl *attach)(void*, Draw, Name, Log, World::Gate);
     const char* (__cdecl *selected)(void*, unsigned, const char** header);
     const char* (__cdecl *provider)(void*, const char* role);
+    // The switches and limits that the enabled features define, one for
+    // each World::Setting.
+    void (__cdecl *settings)(void*, int* values);
 };
 }
 #endif

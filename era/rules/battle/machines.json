@@ -17,7 +17,8 @@
     "messages": {
       "discard": "Discard {item} (quantity {quantity:int})?"
     },
-    "events": {"Scenario": "machine_skills.capture", "HeroCommand": "machine_skills.discard"}
+    "definitions": {"rules": {"captureMachines": true}},
+    "events": {"HeroCommand": "machine_skills.discard"}
   },
   "buy_all": {
     "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",
@@ -114,8 +115,8 @@
       "inventory": "{hero} has {count:int} {machine}.",
       "healing": "Heal {health} HP. Revive {count}."
     },
+    "definitions": {"rules": {"upgradedTent": true}},
     "events": {
-      "Scenario": "equipment_orders.supply",
       "StockOrder": "equipment_orders.order",
       "MachineNumber": "machine_profiles.quantities",
       "MachineCount": "machine_profiles.counts"

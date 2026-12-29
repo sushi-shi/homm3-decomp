@@ -8,10 +8,6 @@ local Guard = require("./guard_helpers")
 local Combat = require("../heroes/commander_combat")
 local Traits = require("../heroes/commander_traits")
 
-local function ranks(_e: E.Scenario, r: E.ScenarioResult)
-    r.temporaryRanks = true
-end
-
 local function training(e: E.GuardTraining, r: E.GuardTrainingResult)
     r.neutral = not e.townOwned and not e.owned
     if r.neutral and Guard.encounter(e.object, e.subtype) ~= "other"
@@ -183,5 +179,5 @@ end
 
 return table.freeze({
     command = command,
-    ranks = ranks, training = training, tactical = tactical, forces = forces, talents = talents, buffs = buffs,
+    training = training, tactical = tactical, forces = forces, talents = talents, buffs = buffs,
 })

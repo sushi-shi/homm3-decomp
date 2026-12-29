@@ -34,6 +34,7 @@
 #include "era_maps.h"
 #include "era_neutral.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "era_charter.h"
 #include "era_town.h"
 #include "era_garrison.h"
@@ -236,7 +237,7 @@ bool divest(NewmapCell* cell)
         return false;
     const generator site = gpGame->generatorPool[id];
     if (site.get_owner() != giCurPlayer || (site.genClass == CREATURE_GENERATOR_1 &&
-        unsigned(site.genType-80) < 9 && !engine().normalDwellings))
+        unsigned(site.genType-80) < 9 && !setting(World::SettingPlainDwellings)))
         return false;
     Divest e = { site.genType, site.genClass == CREATURE_GENERATOR_4 };
     DivestResult r = {{0}};
@@ -838,8 +839,6 @@ bool saveState(TAbstractFile* out)
 static bool validStateValue(Field field, int value)
 {
     switch (field) {
-    case AISearchRadius:
-        return value >= 1 && value <= 65536;
     case ForestFire:
         return validFire(value);
     case CaveTreasure:
@@ -967,7 +966,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     s_slots.swap(names);
     startMemory();
     loadRuleSettings();
-    restoreSearchDistance();
     // As on a new map, the base roster precedes variations, charter
     // effects, dated creature bonuses and the current player's discount.
     Rules::loadRosterValues();

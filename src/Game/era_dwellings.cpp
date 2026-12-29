@@ -14,6 +14,7 @@
 #include "era_wog_text.h"
 #include "era_dwellings.h"
 #include "era_options.h"
+#include "era_rules.h"
 #include "era_repairs.h"
 #include "bridge.h"
 #include "state.h"
@@ -55,13 +56,13 @@ void growDwelling(generator& home)
         return;
     // GEM's "accumulate_8lv_creatures.bin" removes the exception of WoG for
     // creatures of level 8.
-    if (engine().gatherCreatures &&
+    if (setting(World::SettingGatherCreatures) &&
         (archRepairs() || home.type[0] < FirstGod || home.type[0] > LastGod))
         for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i)
             if (home.type[i]!=eCreatureNone && stock[i]>0)
                 home.population[i] = short(min(SHRT_MAX,home.population[i]+stock[i]));
     // A changed guard template replaces the old slot, including its count.
-    if (engine().gatherGuards)
+    if (setting(World::SettingGatherGuards))
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             int& count = home.guards.numTroops[i];
             if (count > 0 && home.guards.armies[i] != eCreatureNone &&
@@ -110,7 +111,7 @@ static bool recordHome(int id, int owner)
     return true;
 }
 
-static bool special() { return plugins() && !engine().normalDwellings; }
+static bool special() { return plugins() && !setting(World::SettingPlainDwellings); }
 
 static int kindOf(const generator& home)
 {

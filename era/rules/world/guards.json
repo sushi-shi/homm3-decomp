@@ -12,7 +12,7 @@
   "temporary_guard_ranks": {
     "description": "Allow temporary troop ranks in battles against guards.",
     "shared": ["neutral_training", "veteran_guards", "guard_talents"],
-    "events": {"Scenario": "guard_combat.ranks"}
+    "definitions": {"rules": {"temporaryRanks": true}}
   },
   "neutral_defenders": {
     "description": "Prepare neutral defenders and their commanders for battle.",
@@ -103,8 +103,8 @@
   },
   "guard_growth": {
     "description": "Neutral towns, guarded events and creature banks gain troops weekly. Abandoned mines grow daily. Banks also gain treasure and reopen 28 days after defeat.",
+    "definitions": {"rules": {"guardGrowth": true}},
     "events": {
-      "Scenario": "guard_reinforcements.growth",
       "ChallengeWeek": "guard_reinforcements.initialBank",
       "BankGrowth": "guard_reinforcements.bankBonus",
       "Turn": "guard_reinforcements.day"

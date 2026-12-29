@@ -25,11 +25,6 @@ local function wild(e: E.Turn, r: E.TurnResult)
     end
 end
 
-local function aggression(_e: E.Scenario, r: E.ScenarioResult)
-    r.searchDistance = 64000
-    r.searchSlot = 0
-end
-
 -- The computer's first heroes arrive with experience.
 local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
     if not e.first or W.game.day ~= 1 then return end
@@ -70,4 +65,4 @@ local function share(e: E.Turn, r: E.TurnResult)
     end
 end
 
-return table.freeze({wild = wild, aggression = aggression, veterans = veterans, targets = targets, share = share})
+return table.freeze({wild = wild, veterans = veterans, targets = targets, share = share})

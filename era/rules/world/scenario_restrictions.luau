@@ -4,19 +4,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local I = C.item
 
-local function settings(_e: E.EngineOptions, r: E.EngineOptionsResult)
-    r.normalDwellings = not G.enabled("divine_dwellings")
-    r.towers = G.enabled("tower_training")
-    r.rejoin = G.enabled("loyal_troops")
-    r.leaveTroops = r.rejoin or G.enabled("leave_troops")
-    r.leaveArtifacts = G.enabled("leave_artifacts")
-    r.demolition = G.enabled("demolition")
-    r.gatherCreatures = G.enabled("accumulating_dwellings")
-    r.gatherGuards = G.enabled("accumulating_guards")
-    r.centaurs = G.enabled("sylvan_centaurs")
-    r.noCheats = G.enabled("no_cheats")
-end
-
 local exclusions = {
     {key = "grounded_relics", items = {I.bootsOfLevitation, I.angelWings, I.seaCaptainsHat, I.necklaceOfOceanGuidance}},
     {key = "sealed_tomes", items = {I.tomeOfAirMagic, I.tomeOfEarthMagic, I.tomeOfFireMagic, I.tomeOfWaterMagic, I.spellbindersHat}},
@@ -94,6 +81,6 @@ local function bannedScroll(id: number): boolean
 end
 
 return table.freeze({
-    settings = settings, artifacts = artifacts, extensions = extensions,
+    artifacts = artifacts, extensions = extensions,
     magic = magic, bannedScroll = bannedScroll,
 })

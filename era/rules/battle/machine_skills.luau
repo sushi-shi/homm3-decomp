@@ -86,10 +86,6 @@ local function repairs(e: E.BattleReward, r: E.BattleRewardResult)
     end
 end
 
-local function capture(_e: E.Scenario, r: E.ScenarioResult)
-    r.captureMachines = true
-end
-
 local function discard(e: E.HeroCommand, r: E.HeroCommandResult)
     if e.view ~= "hero" or e.control ~= "artifact" or not e.down or e.right or not e.ctrl or e.shift or e.alt then return end
     local artifact = e.artifact
@@ -155,8 +151,7 @@ return table.freeze({
     skillName = skillName,
     repairHint = repairHint,
     repairs = repairs,
-    capture = capture,
-    discard = discard,
+        discard = discard,
     artilleryHint = artilleryHint,
     volley = volley,
 })

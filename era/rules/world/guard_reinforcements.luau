@@ -6,10 +6,6 @@ local U = C.creature
 local Guard = require("./guard_helpers")
 local sites = Guard.sites
 
-local function growth(_e: E.Scenario, r: E.ScenarioResult)
-    r.guardGrowth = true
-end
-
 local function initialBank(e: E.ChallengeWeek, r: E.ChallengeWeekResult)
     r.banks = e.options.day == 1
 end
@@ -185,4 +181,4 @@ local function day(e: E.Turn, r: E.TurnResult)
     end
 end
 
-return table.freeze({growth = growth, initialBank = initialBank, bankBonus = bankBonus, day = day})
+return table.freeze({initialBank = initialBank, bankBonus = bankBonus, day = day})

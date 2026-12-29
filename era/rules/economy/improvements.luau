@@ -5,10 +5,6 @@ local C = require("../api/catalog")
 local words = require("../api/text").mithril
 local material = C.resource
 
-local function enable(_e: E.Scenario, r: E.ScenarioResult)
-    r.mithril, r.mithrilValue = true, 500
-end
-
 local function find(e: E.MithrilFind, r: E.MithrilFindResult)
     if e.site == "mine" then
         r.doubled = e.bonus > 0 and not e.locked
@@ -183,4 +179,4 @@ local function hint(e: E.AdventureLook, r: E.AdventureLookResult)
     end
 end
 
-return table.freeze({enable = enable, find = find, offer = offer, study = study, balance = balance, hint = hint})
+return table.freeze({find = find, offer = offer, study = study, balance = balance, hint = hint})

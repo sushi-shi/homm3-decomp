@@ -10,7 +10,6 @@ class combatManager;
 
 namespace Era {
 struct TrainingPolicy;
-struct ScenarioResult;
 void trainingRates(TrainingPolicy& rates, bool* custom = 0);
 // Option 900, including a temporary activation for a fight with guards.
 bool battleRanks();
@@ -54,7 +53,7 @@ public:
     static bool covers(const armyGroup& group);
     void commit(bool fresh = false);
 };
-void configureRanks(const ScenarioResult* rules);
+void configureRanks(bool playing);
 bool beginRankRestore();
 void restoreRank(int key);
 class RankMerge {

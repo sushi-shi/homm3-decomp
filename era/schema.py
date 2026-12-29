@@ -180,6 +180,11 @@ event("Window", dict(window=windowKind, action=windowAction, item=integer, steps
       dict(values=windowValues, count=Range(0, 220), changes=Array(windowChange, 220), close=windowClose,
            sound=Text(24), mark=integer, box=box, next=windowKind,
            subject=integer))
+# The engine takes its switches and limits from the definitions of the
+# features, at the start of a scenario and after every load. This is the
+# place to set `game.rules` where a value depends on the scenario. The map
+# and the saved fields are not there yet.
+event("Configuring", dict(loading=bool), dict())
 # With a title the player chooses who sees the whole map, "reveal" is marked at first.
 event("NewGame", dict(players=Array(seat, 8), names=Array(Text(24), 8), colors=Array(Text(32), 8)),
       dict(bonuses=Array(bonus, 8), reveal=Array(bool, 8), title=Text(128), rows=Array(Text(80), 8)))
@@ -187,58 +192,8 @@ event("NewGame", dict(players=Array(seat, 8), names=Array(Text(24), 8), colors=A
 event("Save", dict(key=Choice("endTurn S F5"), weekday=Range(1, 7), color=color),
       dict(slot=Text(48), notice=Text(80)))
 
-# The host reads [Settings] in the profile's AMER_HumanAI.ini, when present.
-aiSettings = record("HumanAISettings", present=bool, radius=Range(0,65535), lite=bool, necromancy=amount,
-                    demonFarm=bool, recover=amount, replaceSkills=bool, replaceHeroes=bool, hires=Range(0,8),
-                    troops=bool, visible=bool, upgrades=Range(0,2), equipment=bool, gold=Range(0,2147483647),
-                    income=Range(0,2147483647), experience=amount, portal=Range(-1,2147483647),
-                    fly=Range(-1,2147483647), mana=Range(0,2), growth=amount, trade=bool,
-                    rare=Range(0,2147483647), ordinary=Range(0,2147483647))
-# At most five entries are used by the shipped rules. Keep the startup
-# snapshot sparse. Only the game expands it to a per-creature lookup.
-creatureAura = record("CreatureAura", unit=Range(0,196),
-                      kind=Choice("morale enemyMorale luck enemyLuck"), amount=Range(0,5))
-disguiseLevels = record("DisguiseLevels", human=mastery, computer=mastery,
-                        networkHuman=mastery, networkComputer=mastery)
-classicRules = record("ClassicRules", equipment=bool, limit=Range(0,74), oneNotice=bool,
-                      ownerCheck=bool, clearDefense=bool, shipCombat=bool,
-                      warMachinePrice=Range(0,100), overflow=bool, speed=Range(0,9), replay=Range(0,4),
-                      cheats=bool, commanderMelee=bool, foreignTown=bool, swapBounds=bool,
-                      skipTactics=bool, archRepairs=bool, buildingHints=bool, freeBlockedDoor=bool,
-                      corruptQuantity=Range(0,4095), minimumQuantity=Range(0,4095),
-                      replaceOmens=bool, auras=Array(creatureAura,8))
-# Campaign IDs 0..19 are built in. Custom campaigns share 20 and use
-# the leaf filename. The one-based scenario number is zero off campaign.
-campaignGoal = record("CampaignGoal", personal=bool, kind=Range(0,255), subtype=Range(0,32767))
-levelDialog = record("LevelDialog", skipFrom=Range(0,255), doubleClick=Range(0,5000),
-                     space=bool, portrait=bool, ctrl=bool, announceFirst=bool)
-trainingBattle = Choice("none hero actions")
 # Action tracking covers both sides, using humanTraining for battles
 # with a human participant. Hero awards and daily drills use the owner.
-trainingSources = record("TrainingSources", battle=trainingBattle, daily=bool)
-event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, humanAI=aiSettings,
-                       campaignId=Range(-1,20), generated=bool, expanded=bool),
-      dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
-           allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28), tenSkills=bool, skillPages=Range(0,4),
-           tavernPreview=bool, artifactInfo=bool, singleSlot=bool, speciesTraining=bool,
-           captureMachines=bool,
-           moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
-           moraleTop=Range(0, 24), moraleRoll=Range(0, 100), badMoraleRoll=Range(0, 100),
-           luckMin=Range(-12, 0), luckMax=Range(0, 24),
-           disableEagleEye=bool, expertResistance=Range(0, 100),
-           townEstates=bool, workers=bool,
-           unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535), searchSlot=Range(0, 3),
-           veil=bool, veilMorale=Range(-3, 0), veilTown=Range(0, 8), veilBuilding=Range(0, 43),
-           disguises=Range(0, 196), disguiseLevels=disguiseLevels,
-           captureSites=bool, siteVision=Range(0, 12),
-           transfers=bool,
-           basicRanks=bool, humanTraining=trainingSources, computerTraining=trainingSources, initialBanner=Range(0,8),
-           mithril=bool, mithrilValue=stock,
-           upgradedTent=bool, neutralTown=bool,
-           guardGrowth=bool, classMedia=bool, classPictures=Array(Range(0,255),2),
-           skillRanks=Range(3,5), wallpapers=bool,
-           persistentRanks=bool, temporaryRanks=bool, dwellingGoal=campaignGoal,
-           classic=classicRules, levelDialog=levelDialog))
 
 
 creatureId = Range(-1, 196)
@@ -2278,10 +2233,7 @@ event("Preferences", dict(original=stock, value=stock, applied=bool),
 # Battle digits name the actions a stack can select by keyboard. Shift
 # reserves a declared digit over a pinned spell. The command itself still
 # goes through ScreenCommand and the current stack's legal action list.
-event("EngineOptions",dict(commanders=bool),
-      dict(normalDwellings=bool,towers=bool,leaveTroops=bool,leaveArtifacts=bool,rejoin=bool,
-           demolition=bool,gatherCreatures=bool,gatherGuards=bool,centaurs=bool,noCheats=bool,
-           everyMap=bool,battleKeys=Array(screenMode,10),moveInstead=Array(bool,197)))
+event("EngineOptions", dict(), dict(battleKeys=Array(screenMode,10),moveInstead=Array(bool,197)))
 event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
       dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
            spells=Array(bool,70),substitute=Array(Range(-1,69),70),boxOrder=Array(Range(0,70),70),
@@ -3168,7 +3120,7 @@ def generate():
                            ("WorkerSource", workerSource),
                            ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
-                           ("TrainingFrom", trainingBattle), ("BannerCommand", bannerCommand),
+                           ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
                            ("Grant", grantDecision),
                            ("Instinct", instinctStep), ("InstinctBy", instinctCaster), ("InstinctWatch", instinctWatch),
@@ -3250,7 +3202,8 @@ def generate():
              ("native_signatures.inc", signatures), ("native_ids.inc", identifiers),
              ("era_world.h", world.shared_header()), ("world_members.inc", world.runtime_members()),
              ("world_prototypes.inc", world.game_prototypes()),
-             ("world_dispatch.inc", world.game_dispatch()))}
+             ("world_dispatch.inc", world.game_dispatch()),
+             ("era_rule_settings.h", world.settings_header()), ("world_settings.inc", world.setting_rows()))}
 
 
 if __name__ == "__main__":

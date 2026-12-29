@@ -129,10 +129,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function training(_e: E.Scenario, r: E.ScenarioResult)
-    r.speciesTraining = true
-end
-
 local function medal(e: E.TownCommand, r: E.TownCommandResult)
     if e.origin ~= "activate" or e.step ~= "start" or e.building < 10 or e.building > 13 then return end
     local home = Inventory.slot(e.works.garrison, a.statesmansMedal)
@@ -161,5 +157,5 @@ end
 
 return table.freeze({
     recruitment = recruitment, recruit = recruit, allowance = allowance, earnings = earnings, movement = movement,
-    describe = describe, training = training, medal = medal,
+    describe = describe, medal = medal,
 })

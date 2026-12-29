@@ -1,20 +1,12 @@
 {
-  "adventure_options": {
-    "description": "Set adventure map options for the current game.",
-    "shared": [
-      "divine_dwellings", "tower_training", "leave_troops", "loyal_troops", "leave_artifacts",
-      "demolition", "accumulating_dwellings", "accumulating_guards", "sylvan_centaurs", "no_cheats"
-    ],
-    "events": {"EngineOptions": "scenario_restrictions.settings"}
-  },
-  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "media": "wog"},
-  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers after defending a siege. A change of owner resets their training."},
-  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army."},
-  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side."},
-  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack."},
-  "demolition": {"group": "Adventure rules", "description": "Allow players to demolish buildings and raze towns they control."},
-  "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week."},
-  "accumulating_guards": {"group": "Adventure rules", "description": "Surviving dwelling guards join the next week's defenders of the same kind."},
-  "sylvan_centaurs": {"group": "Adventure rules", "description": "Use Ctrl in the hero window to unite paired Grand Elves and Centaur Captains into Sylvan Centaurs. Computer heroes convert Grand Elves each morning.", "media": "wog"},
-  "no_cheats": {"group": "Adventure rules", "description": "Disable cheat codes for this game."}
+  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "definitions": {"rules": {"plainDwellings": false}}, "media": "wog"},
+  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers after defending a siege. A change of owner resets their training.", "definitions": {"rules": {"towers": true}}},
+  "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army.", "definitions": {"rules": {"leaveTroops": true}}},
+  "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side.", "definitions": {"rules": {"leaveTroops": true, "rejoin": true}}},
+  "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack.", "definitions": {"rules": {"leaveArtifacts": true}}},
+  "demolition": {"group": "Adventure rules", "description": "Allow players to demolish buildings and raze towns they control.", "definitions": {"rules": {"demolition": true}}},
+  "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week.", "definitions": {"rules": {"gatherCreatures": true}}},
+  "accumulating_guards": {"group": "Adventure rules", "description": "Surviving dwelling guards join the next week's defenders of the same kind.", "definitions": {"rules": {"gatherGuards": true}}},
+  "sylvan_centaurs": {"group": "Adventure rules", "description": "Use Ctrl in the hero window to unite paired Grand Elves and Centaur Captains into Sylvan Centaurs. Computer heroes convert Grand Elves each morning.", "definitions": {"rules": {"centaurs": true}}, "media": "wog"},
+  "no_cheats": {"group": "Adventure rules", "description": "Disable cheat codes for this game.", "definitions": {"rules": {"cheats": false}}}
 }

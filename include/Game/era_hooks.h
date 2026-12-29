@@ -24,6 +24,8 @@ void playerLost(int player);
 // rules have had their say.
 int incomeOf(const town& site, int base);
 int growthOf(const town& site, int dwelling, int base);
+// The switches and limits of the engine are set. The rules may change them.
+void configuring(bool loading);
 // Before the game's own visit. True if a rule took the visit over.
 bool visiting(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.

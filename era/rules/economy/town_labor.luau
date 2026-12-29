@@ -3,10 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 
-local function open(_e: E.Scenario, r: E.ScenarioResult)
-    r.workers = true
-end
-
 local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
     if e.screen ~= "town" or r.count >= #r.items then return end
     local control = r.items[r.count]
@@ -74,5 +70,5 @@ local function income(e: E.TownIncome, r: E.TownIncomeResult)
 end
 
 return table.freeze({
-    open = open, button = button, manage = manage, hire = hire, income = income, surplus = surplus,
+    button = button, manage = manage, hire = hire, income = income, surplus = surplus,
 })

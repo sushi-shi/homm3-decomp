@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local controls = require("./enhancement_controls")
 
 local function darkness(e: E.TravelShroud, r: E.TravelShroudResult)
@@ -30,36 +31,15 @@ local function confirmation(e: E.ScreenControls, r: E.ScreenControlsResult)
     r.confirmSpace = true
 end
 
-local function repairs(e: E.Scenario, r: E.ScenarioResult)
-    -- Griffin Cliff keeps the same campaign slot in every language.
-    if e.campaignId == 0 and e.scenario == 3 then
-        r.dwellingGoal.personal = true
-        r.dwellingGoal.kind = 17
-        r.dwellingGoal.subtype = 25
-    end
-    if r.searchDistance <= 4096 then r.searchDistance = 32000 end
-    local classic = r.classic
-    classic.equipment = true
-    classic.oneNotice = true
-    classic.ownerCheck = true
-    classic.limit = if e.generated then G.measure("limit", 0, {high = 74}) else 0
-    classic.clearDefense = true
-    classic.shipCombat = true
-    classic.overflow = true
-    classic.speed = 9
-    classic.replay = 3
-    classic.cheats = true -- The game still applies the scenario ban and network rules.
-    classic.commanderMelee = true
-    classic.foreignTown = true
-    classic.swapBounds = true
-    classic.skipTactics = true
-    classic.archRepairs = true
-    classic.buildingHints = true
-    classic.freeBlockedDoor = true
-    classic.corruptQuantity = 4095
-    classic.minimumQuantity = 1
+local function repairs(_: E.Configuring, _r: E.ConfiguringResult)
+    local game = W.game
+    local rules = game.rules
+    -- Griffin Cliff, the third scenario of the first campaign, asks for
+    -- every Griffin Tower. Towers of an ally do not count.
+    if game.campaignNumber == 0 and game.chapter == 3 then rules.dwellingGoal = 26 end
+    if game.generated then rules.levelCap = G.measure("limit", 0, {high = 74}) end
     if not G.enabled("machine_stock") then
-        classic.warMachinePrice = G.measure("cost", 0, {high = 100})
+        rules.machinePrice = G.measure("cost", 0, {high = 100})
     end
 end
 
@@ -69,24 +49,16 @@ local function combat(_e: E.Creature, r: E.CreatureResult)
     r.combat.throughLevel = 867
 end
 
-type Influence = "morale" | "enemyMorale" | "luck" | "enemyLuck"
-local function aura(row: E.CreatureAura, unit: number, kind: Influence, amount: number)
-    row.unit = unit
-    row.kind = kind
-    row.amount = amount
-end
-
-local function auras(_: E.Scenario, r: E.ScenarioResult)
-    r.classic.replaceOmens = true
+local function auras(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
     local normal = G.measure("power", 0, {high = 5})
     local promoted = G.measure("power", 0, {rank = 1, high = 5})
-    local rows = r.classic.auras
     local unit = C.creature
-    aura(rows[0], unit.supremeArchangel, "morale", promoted)
-    aura(rows[1], unit.hellBaron, "enemyLuck", promoted)
-    aura(rows[2], unit.bloodDragon, "enemyMorale", promoted)
-    aura(rows[3], unit.dracolich, "enemyMorale", normal)
-    aura(rows[4], unit.ghostBehemoth, "luck", promoted)
+    rules:aura(unit.supremeArchangel, "morale", promoted)
+    rules:aura(unit.hellBaron, "enemyLuck", promoted)
+    rules:aura(unit.bloodDragon, "enemyMorale", promoted)
+    rules:aura(unit.dracolich, "enemyMorale", normal)
+    rules:aura(unit.ghostBehemoth, "luck", promoted)
 end
 
 local function assembly(e: E.ArtifactWork, r: E.ArtifactWorkResult)

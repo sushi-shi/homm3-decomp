@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 local function banner(e: E.MapOptions, r: E.MapOptionsResult)
     local item = C.item.warlordsBanner
@@ -34,16 +35,10 @@ local function tents(e: E.FirstAid, r: E.FirstAidResult)
     end
 end
 
-local function auras(e: E.Scenario, r: E.ScenarioResult)
-    if not e.expanded then return end
-    local angel = r.classic.auras[0]
-    angel.unit = C.creature.supremeArchangel
-    angel.kind = "morale"
-    angel.amount = 1
-    local baron = r.classic.auras[1]
-    baron.unit = C.creature.hellBaron
-    baron.kind = "enemyLuck"
-    baron.amount = 1
+local function auras(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
+    rules:aura(C.creature.supremeArchangel, "morale", 1)
+    rules:aura(C.creature.hellBaron, "enemyLuck", 1)
 end
 
 local function opening(e: E.BattlePrepare, r: E.BattlePrepareResult)

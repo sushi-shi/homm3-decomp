@@ -15,10 +15,6 @@ local function slotOf(offer: E.StockOffer): number
     return -1
 end
 
-local function supply(_e: E.Scenario, r: E.ScenarioResult)
-    r.upgradedTent = true
-end
-
 local function reserve(e: E.StockOrder, r: E.StockOrderResult, slot: number)
     if slot < 0 then return end
     local offer = e.offers[slot]
@@ -150,4 +146,4 @@ local function improve(e: E.StockOrder, r: E.StockOrderResult)
     r.text = question .. "\n\n" .. (if reason == "" then r.details .. "\n" .. text.remaining({upgrades = left}) else reason)
 end
 
-return table.freeze({supply = supply, order = order, improve = improve})
+return table.freeze({order = order, improve = improve})

@@ -1,33 +1,16 @@
 #include "../runtime/internal.h"
+#include "era_rule_settings.h"
 
 namespace Era::Native {
 namespace {
 using Rules::require;
 using Rules::Node;
 
-void range(const std::string& field, int& low, int& high)
-{
-    low = 1;
-    if (field == "heroes") high = 8;
-    else if (field == "skills") { low = 8; high = 28; }
-    else if (field == "buildings") high = 2;
-    else if (field == "goodMorale" || field == "goodLuck") high = 24;
-    else if (field == "badMorale" || field == "badLuck") high = 12;
-    else if (field == "soloSpeed") high = 15;
-    else Rules::fail("unknown limit " + field);
-}
-
-void limits(const Book& game, const Scenario&, ScenarioResult& r)
-{
-    r.maxHeroes = game.limit("heroes",r.maxHeroes);
-    r.maxSkills = std::max(r.maxSkills,game.limit("skills"));
-    r.tenSkills |= r.maxSkills >= 10;
-    r.moraleMin = -game.limit("badMorale",-r.moraleMin);
-    r.moraleMax = game.limit("goodMorale",r.moraleMax);
-    r.luckMin = -game.limit("badLuck",-r.luckMin);
-    r.luckMax = game.limit("goodLuck",r.luckMax);
-    r.unarmedSpeed = game.limit("soloSpeed",r.unarmedSpeed);
-}
+struct SettingRow { const char* name; int low, high, start; bool on; };
+constexpr SettingRow settingRows[] = {
+#include "world_settings.inc"
+};
+static_assert(std::size(settingRows) == World::SettingCount);
 
 void grant(const Book& b, const NewGame& e, NewGameResult& r)
 {
@@ -118,22 +101,41 @@ int Book::trait(int unit,const char* field,int fallback) const
     return value==it->second.end() ? fallback : value->second;
 }
 
-// Disabled definitions are checked in isolation. Enabled assignments to
-// the same property agree, except for skill capacity and additive grants.
+// Every engine setting starts as the game has it. A feature turns a switch
+// or widens a limit.
+void Book::settings(int* values) const
+{
+    for (size_t i=0; i<std::size(settingRows); ++i) {
+        const auto it=data.settings.find(settingRows[i].name);
+        values[i]=it==data.settings.end() ? settingRows[i].start : it->second;
+    }
+}
+
+// Disabled definitions are checked in isolation. Enabled assignments to the
+// same property agree. A limit that several features set takes the largest
+// number, a switch belongs to the first that moves it, and grants add up.
 void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 {
-    root.record({"limits","starting","skillRates","upgrades","fort","creatures"});
+    root.record({"limits","rules","starting","skillRates","upgrades","fort","creatures"});
     Data isolated;
     Data& d=enabled ? data : isolated;
     for (const auto& [group,map] : fields(root)) {
         for (const auto& [key,value] : fields(map)) {
             if (group=="limits") {
-                int lo,hi;
-                range(key,lo,hi);
-                const int amount=value.integer(lo,hi);
-                // Skill capacity is an entitlement, so the largest grant wins.
-                if (key=="skills") d.limits[key]=std::max(d.limits[key],amount);
-                else assign(d.limits,key,amount,key);
+                require(key=="buildings","unknown limit "+key);
+                assign(d.limits,key,value.integer(1,2),key);
+            } else if (group=="rules") {
+                const auto row=std::find_if(std::begin(settingRows),std::end(settingRows),
+                                            [&](const auto& r) { return key==r.name; });
+                require(row!=std::end(settingRows),"unknown setting "+key);
+                if (row->on) {
+                    require(value.type==Node::Boolean,"expected true or false for "+key);
+                    assign(d.settings,key,value.number,key);
+                } else {
+                    const int amount=value.integer(row->low,row->high);
+                    const auto [it,added]=d.settings.emplace(key,amount);
+                    it->second=std::max(it->second,amount);
+                }
             } else if (group=="skillRates") {
                 const int id=s.id("Skill",key);
                 const auto& v=value.list(3,3);
@@ -197,7 +199,6 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 void definitions(Book& b)
 {
     const auto& d=b.data;
-    if (!d.limits.empty()) b.add("limits",limits);
     if (b.limit("buildings")) b.add("construction",construction);
     if (std::any_of(d.endowment.begin(),d.endowment.end(),[](int n){return n>0;})) b.add("starting",grant);
     if (!d.skillRates.empty()) b.add("skill_rates",rates);
