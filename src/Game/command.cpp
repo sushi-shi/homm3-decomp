@@ -23,7 +23,6 @@
 #include "era_factions.h"
 #include "era_field.h"
 #include "era_machines.h"
-#include "era_instinct.h"
 #include "era_site_battle.h"
 #include "era_henchmen.h"
 #include "era_commanders.h"

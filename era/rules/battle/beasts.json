@@ -87,7 +87,7 @@
       "BattleWeighed": "field_requirements.monsters",
       "FactionSetup": "monster_roster.enhance",
       "Creature": "monster_roster.stats",
-      "MonsterPerk": "monster_instincts.perks",
+      "CreatureRanks": {"rule": "monster_instincts.training", "priority": -10},
       "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},
       "Damaging": "monster_instincts.exposure",
       "BattleSetup": "monster_instincts.guard",

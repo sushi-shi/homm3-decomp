@@ -37,19 +37,6 @@ local function abilities(e: E.CreatureRanks, r: E.CreatureRanksResult)
     if e.basic then
         for i = kept, #r.rows - 1 do clear(r.rows[i]) end
     end
-
-    -- These enhanced monster traits apply at every rank.
-    if e.penetration == 0 and not e.slowImmune then return end
-    for i = 0, #r.rows - 1 do
-        local row = r.rows[i]
-        if row.kind ~= 0 then continue end
-        row.kind = if e.penetration > 0 then string.byte("b") else string.byte("w")
-        row.detail = if e.penetration > 0 then string.byte("=") else string.byte("S")
-        for rank = 0, #row.level - 1 do
-            row.level[rank] = if e.penetration > 0 then e.penetration else 1
-        end
-        break
-    end
 end
 
 local function increase(base: number, op: string, amount: number, flat: number): number

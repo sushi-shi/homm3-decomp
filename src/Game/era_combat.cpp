@@ -25,7 +25,6 @@
 #include "era_strikes.h"
 #include "era_damage.h"
 #include "era_machines.h"
-#include "era_instinct.h"
 #include "era_health_bars.h"
 #include "era_commanders.h"
 #include "era_battle.h"

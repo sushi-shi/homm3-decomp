@@ -22,7 +22,6 @@
 #include "era_machines.h"
 #include "era_deploy.h"
 #include "era_specialist.h"
-#include "era_instinct.h"
 #include "era_site_battle.h"
 #include "era_rematch.h"
 #include "era_henchmen.h"

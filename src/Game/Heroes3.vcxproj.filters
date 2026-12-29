@@ -369,9 +369,6 @@
     <ClCompile Include="era_input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_instinct.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_items.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1401,9 +1398,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_input.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_instinct.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_inventory.h">

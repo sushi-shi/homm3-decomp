@@ -221,6 +221,10 @@ strikeReward = record("StrikeReward", kind=strikeOutcome, die=stat, threshold=st
 # count for power or roll between (count-1)//divisor and count//divisor.
 combatCaster = record("CombatCaster", resurrection=stat, spell=Range(0,69), rank=mastery,
                       powerDivisor=stat)
+# The Orb of Vulnerability suppresses "spellImmune", but innateResistance
+# applies even under the Orb. A mass spell needs a chance of at least
+# massThreshold percent. A zero revivalTier imposes no tier limit on whom
+# the creature raises. The definitions of a feature set these four.
 creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageScope, luck=damageScope,
                         hourglass=hourglassScope, independentLuck=bool, badLuckRoll=stat,
                         badLuckPenalty=Range(0,100), shareLuck=bool, rage=attackRage,
@@ -228,7 +232,9 @@ creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageSc
                         damageFloor=Range(0,100), throughLevel=amount, minimumHit=stat,
                         flyingChargePenalty=bool, survivorsOnly=bool, teleport=bool, scanArmy=bool,
                         elementalGuard=Range(0,100), deniesGrowth=bool, contact=strikeSpell,
-                        after=strikeReward, caster=combatCaster)
+                        after=strikeReward, caster=combatCaster,
+                        spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+                        revivalTier=Range(0,8))
 event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
                        original=Array(creatureBase,197)),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
@@ -1012,8 +1018,7 @@ event("StackChange", dict(kind=stackMove, slots=Range(1,14), before=Array(stackP
 rankByte = Range(0,255)
 rankRow = record("RankRow", kind=rankByte, detail=rankByte, level=Array(rankByte,11))
 rankRows = Array(rankRow,14)
-event("CreatureRanks", dict(unit=creatureId, basic=bool,
-                            penetration=Range(0,100), slowImmune=bool),
+event("CreatureRanks", dict(unit=creatureId, basic=bool),
       dict(rows=rankRows), query=True)
 # Stat gains are relative to the original values. Each flag request
 # applies to the matching ability row only, once when it changes.
@@ -2000,11 +2005,6 @@ event("Settlement",dict(site=integer, policy=policy),
 event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640), notice=Text(720)))
 
 
-# The Orb of Vulnerability suppresses immunity, but innateResistance
-# applies even under the Orb. A zero revivalTier imposes no tier limit.
-event("MonsterPerk", dict(unit=creatureId, trained=bool),
-      dict(penetration=Range(0,100), slowImmune=bool, spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
-           revivalTier=Range(0,8)))
 
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
                          hp=integer, spellLevel=integer, damage=bool, anyHex=bool),

@@ -17,7 +17,6 @@
 #include "era_field.h"
 #include "era_training.h"
 #include "era_machines.h"
-#include "era_instinct.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"

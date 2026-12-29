@@ -1,10 +1,10 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "era_wog_text.h"
 #include "era_repairs.h"
 #include "era_commanders.h"
 #include "era_career.h"
 #include "era_magic.h"
-#include "era_instinct.h"
 #include "era_events.h"
 #include "era_talents.h"
 #include "era_field_training.h"
@@ -486,7 +486,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         // Continue with creature and hero resistance.
         break;
     }
-    const Era::MonsterPerkResult& magic = Era::perks(target_army_type);
+    const Era::CreatureCombat& magic = Era::combatTraits(target_army_type);
     chance = 1.0f;
     if (!(casting_hero
             && casting_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))

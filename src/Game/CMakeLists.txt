@@ -118,7 +118,6 @@ set(era_sources
   era_machines.cpp
   era_stock.cpp
   era_specialist.cpp
-  era_instinct.cpp
   era_balance.cpp
   era_profile.cpp
   era_generation.cpp

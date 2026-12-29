@@ -91,10 +91,23 @@ local function rest(e: E.Ordered, _: E.OrderedResult)
     stride:set(stack, 0)
 end
 
-local function perks(e: E.MonsterPerk, r: E.MonsterPerkResult)
-    if e.trained then
-        if e.unit == c.ancientBehemoth or e.unit == c.ghostBehemoth then r.penetration = 40 end
-        if e.unit == c.nomad then r.slowImmune = true end
+-- Two species get an ability that a trained stack has at every rank.
+local function training(e: E.CreatureRanks, r: E.CreatureRanksResult)
+    local kind, detail, level
+    if e.unit == c.ancientBehemoth or e.unit == c.ghostBehemoth then
+        kind, detail, level = "b", "=", 40
+    elseif e.unit == c.nomad then
+        kind, detail, level = "w", "S", 1
+    else
+        return
+    end
+    for i = 0, #r.rows - 1 do
+        local row = r.rows[i]
+        if row.kind ~= 0 then continue end
+        row.kind = string.byte(kind)
+        row.detail = string.byte(detail)
+        for rank = 0, #row.level - 1 do row.level[rank] = level end
+        return
     end
 end
 
@@ -302,6 +315,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     r.text = text
 end
 
-return table.freeze({perks = perks, decay = decay, exposure = exposure,
+return table.freeze({training = training, decay = decay, exposure = exposure,
     guard = guard, renew = renew, answers = answers, wake = wake, rest = rest,
     aim = aim, hit = hit, activate = activate, describe = describe})

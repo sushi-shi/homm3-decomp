@@ -32,7 +32,6 @@
 #include "era_creatures.h"
 #include "era_gear.h"
 #include "era_henchmen.h"
-#include "era_instinct.h"
 #include "era_ranks.h"
 #include "era_rank_window.h"
 #include "era_site_battle.h"
@@ -114,8 +113,7 @@ static bool validRows(const RankRow* rows, const RankRow* before)
 // listener sees the previous edits, including which slots are still free.
 static void projectTalents(int unit, bool basic)
 {
-    const MonsterPerkResult& p = perks(unit);
-    const CreatureRanks e = {unit, basic, p.penetration, p.slowImmune};
+    const CreatureRanks e = {unit, basic};
     Talent* lines = g_talents[unit];
     CreatureRanksResult accepted;
     snapshotTalents(accepted.rows, lines);

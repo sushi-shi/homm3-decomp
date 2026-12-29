@@ -27,7 +27,6 @@
 #include "era_training.h"
 #include "era_skills.h"
 #include "era_machines.h"
-#include "era_instinct.h"
 #include "era_balance.h"
 #include "era_mithril.h"
 #include "era_profile.h"

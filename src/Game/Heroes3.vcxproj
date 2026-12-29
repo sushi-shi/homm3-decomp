@@ -181,7 +181,6 @@
     <ClCompile Include="era_hits.cpp" />
     <ClCompile Include="era_human_ai.cpp" />
     <ClCompile Include="era_input.cpp" />
-    <ClCompile Include="era_instinct.cpp" />
     <ClCompile Include="era_items.cpp" />
     <ClCompile Include="era_landmarks.cpp" />
     <ClCompile Include="era_lang.cpp" />
@@ -551,7 +550,6 @@
     <ClInclude Include="..\..\include\Game\era_hits.h" />
     <ClInclude Include="..\..\include\Game\era_human_ai.h" />
     <ClInclude Include="..\..\include\Game\era_input.h" />
-    <ClInclude Include="..\..\include\Game\era_instinct.h" />
     <ClInclude Include="..\..\include\Game\era_inventory.h" />
     <ClInclude Include="..\..\include\Game\era_landmarks.h" />
     <ClInclude Include="..\..\include\Game\era_lang.h" />

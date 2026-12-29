@@ -52,6 +52,10 @@ void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
     set(r.twice,"twice");
     set(r.fireImmune,"fireImmune");
     set(r.noMeleePenalty,"noMeleePenalty");
+    set(r.combat.spellImmune,"spellImmune");
+    set(r.combat.innateResistance,"resistance");
+    set(r.combat.massThreshold,"massThreshold");
+    set(r.combat.revivalTier,"revivalTier");
     const int bonus = b.trait(e.id,"fightRate");
     if (bonus)
         r.fight = int(std::clamp<int64_t>(int64_t(r.fight)*(10000+bonus)/10000,1,INT_MAX));
@@ -145,7 +149,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                 const int id=s.id("Creature",key);
                 value.record({"faction","alive","morale","freeAttack","returnAfterAttack",
                               "traits","fightRate",
-                              "undead","dragon","twice","fireImmune","noMeleePenalty"});
+                              "undead","dragon","twice","fireImmune","noMeleePenalty",
+                              "spellImmune","resistance","massThreshold","revivalTier"});
                 for (const auto& [field,attribute] : fields(value)) {
                     static const char* const towns[]={"castle","rampart","tower","inferno","necropolis",
                                                       "dungeon","stronghold","fortress","conflux","neutral"};
@@ -157,7 +162,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                             require(tag != "faction" && tag != "fightRate" && tag != "alive" &&
                                     tag != "morale" && tag != "freeAttack" && tag != "returnAfterAttack" &&
                                     tag != "undead" && tag != "dragon" && tag != "twice" &&
-                                    tag != "fireImmune" && tag != "noMeleePenalty",
+                                    tag != "fireImmune" && tag != "noMeleePenalty" && tag != "spellImmune" &&
+                                    tag != "resistance" && tag != "massThreshold" && tag != "revivalTier",
                                     "use the engine field for " + tag);
                             assign(d.traits[id],tag,n.type == Node::Boolean ? n.number : n.integer(),key+"."+tag);
                         }
@@ -167,6 +173,8 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                         next=Rules::lookup(towns,attribute.string(),"faction");
                         if (next==9) next=-1;
                     } else if (field=="fightRate") next=attribute.integer(-9900,100000);
+                    else if (field=="resistance" || field=="massThreshold") next=attribute.integer(0,100);
+                    else if (field=="revivalTier") next=attribute.integer(0,8);
                     else {
                         // A trait can be switched either way. Only permissions
                         // in a binding require an explicit true grant.

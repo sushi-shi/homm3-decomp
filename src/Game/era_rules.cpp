@@ -20,7 +20,6 @@
 #include "era_options.h"
 #include "era_field.h"
 #include "era_machines.h"
-#include "era_instinct.h"
 #include "era_balance.h"
 #include "era_gear.h"
 #include "era_magic.h"
@@ -98,7 +97,6 @@ void lateClasses()
 void restoreTraits()
 {
     resetMachines();
-    resetPerks();
     memset(s_flyBack, 0, sizeof(s_flyBack));
     memset(s_combatTraits, 0, sizeof(s_combatTraits));
     resetRecipes();
@@ -362,7 +360,6 @@ bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ra
 
 void configureTraits(bool persistentRanks)
 {
-    configurePerks();
     int i;
     for (i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i)
         s_mixedTowns[i] = eTownNeutral;

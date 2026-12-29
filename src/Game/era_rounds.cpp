@@ -21,7 +21,6 @@
 #include "era_garrison.h"
 #include "era_field.h"
 #include "era_field_training.h"
-#include "era_instinct.h"
 #include "era_machines.h"
 #include "era_hits.h"
 #include "era_emissary.h"

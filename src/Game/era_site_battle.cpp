@@ -22,7 +22,6 @@
 #include "era_actor.h"
 #include "era_garrison.h"
 #include "era_creatures.h"
-#include "era_instinct.h"
 #include "era_mastery.h"
 #include "era_site_battle.h"
 #include "era_rule_sites.h"

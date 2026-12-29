@@ -13,21 +13,6 @@ local function creature(e: E.Creature, r: E.CreatureResult)
     if e.id == C.creature.darknessDragon then r.returnAfterAttack = true end
 end
 
-local function magic(e: E.MonsterPerk, r: E.MonsterPerkResult)
-    local unit, c = e.unit, C.creature
-    if unit == c.diamondDragon or unit == c.darknessDragon then
-        r.spellImmune = true
-        r.massThreshold = 100
-    elseif unit == c.emissaryOfWar or unit == c.emissaryOfPeace
-        or unit == c.emissaryOfMana or unit == c.emissaryOfLore then
-        r.spellImmune = true
-    elseif unit == c.dracolich then
-        r.innateResistance = 20
-    elseif unit == c.soulEaterA or unit == c.soulEaterD then
-        r.revivalTier = 5
-    end
-end
-
 -- Several tents heal together. Medicine works out the whole range itself.
 local function tents(e: E.HeroNumber, r: E.HeroNumberResult)
     if e.amount > 1 and not G.enabled("medicine") then
@@ -171,6 +156,6 @@ local function hint(e: E.ScreenHint, r: E.ScreenHintResult)
 end
 
 return table.freeze({
-    banner = banner, creature = creature, magic = magic, tents = tents, auras = auras, opening = opening,
+    banner = banner, creature = creature, tents = tents, auras = auras, opening = opening,
     results = results, guild = guild, captions = captions, hint = hint,
 })
