@@ -96,6 +96,13 @@ static int poolIndex(const MapTarget& object, const ExtraInfoUnion& info)
     switch (object.kind) {
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
+        // The pool keeps the entry of a dwelling that another one replaced
+        // on the same square. The object itself knows the right one.
+        if (info.extraInfo < gpGame->generatorPool.size()) {
+            const generator& home = gpGame->generatorPool[info.extraInfo];
+            if (home.mapX == object.x && home.mapY == object.y && home.mapZ == object.z)
+                return int(info.extraInfo);
+        }
         return gpGame->GetGeneratorId(object.x,object.y,object.z);
     case MINE:
         return info.extraInfo < gpGame->minePool.size() ? int(info.extraInfo) : -1;

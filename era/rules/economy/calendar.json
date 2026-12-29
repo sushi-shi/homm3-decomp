@@ -1,7 +1,7 @@
 {
   "military_duty": {
     "description": "Each Sunday, send recruits from outlying dwellings to the first suitable town. A filled town leaves the recruits at their dwelling.",
-    "events": {"Turn": {"rule": "town_recruits.mobilize", "priority": 2000}},
+    "events": {"TurnStarted": {"rule": "town_recruits.mobilize", "priority": 2000}},
     "attributes": ["duration", "limit"],
     "bindings": [
       {"name": "weekday", "term": {"op": "add", "n": 7}, "at": [{"on": "attribute", "stat": "duration"}]},

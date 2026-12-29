@@ -2,8 +2,11 @@
 #include "adventureobjecttype.h"
 #include "era_cells.h"
 #include "era_changes.h"
+#include "era_creatures.h"
 #include "era_sites.h"
 #include "bridge.h"
+
+#include <limits.h>
 
 // Flags, stock and wares of the places on the map that serve a player.
 namespace Era {
@@ -73,6 +76,43 @@ int objectCollect(NewmapCell& self, Call& c)
     if (!site.active || site.amount <= 0)
         return refuse(c, "nothing waits here");
     return collectHarvest(site, self, c.args[0]) ? Done : refuse(c, "the stock would pass the limit");
+}
+
+static generator* dwellingAt(const Call& c)
+{
+    MapTarget it;
+    return targetAt(squarePoint(c.id), it) && it.pool >= 0 &&
+           (it.kind == CREATURE_GENERATOR_1 || it.kind == CREATURE_GENERATOR_4) ? &gpGame->generatorPool[it.pool] : NULL;
+}
+
+static bool slotted(const Call& c)
+{
+    return unsigned(c.args[0]) < GENERATOR_CREATURE_SLOTS;
+}
+
+int objectUnit(NewmapCell&, Call& c)
+{
+    const generator* site = dwellingAt(c);
+    if (!slotted(c))
+        return fault(c, "a dwelling has slots 0 to 3");
+    return number(c, site && unitAvailable(site->type[c.args[0]]) ? site->type[c.args[0]] : -1);
+}
+
+int objectRecruits(NewmapCell&, Call& c)
+{
+    const generator* site = dwellingAt(c);
+    return slotted(c) ? number(c, site ? site->population[c.args[0]] : 0) : fault(c, "a dwelling has slots 0 to 3");
+}
+
+int objectSetRecruits(NewmapCell&, Call& c)
+{
+    generator* site = dwellingAt(c);
+    if (!slotted(c) || c.args[1] < 0)
+        return fault(c, "a dwelling has slots 0 to 3 and no negative stock");
+    if (!site || !unitAvailable(site->type[c.args[0]]) || c.args[1] > SHRT_MAX)
+        return refuse(c, "nobody lives here, or more than 32767 would");
+    site->population[c.args[0]] = short(c.args[1]);
+    return Done;
 }
 
 static TArtifact* waresAt(const NewmapCell& cell)

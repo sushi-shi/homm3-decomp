@@ -860,7 +860,7 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
         if (!emitOne(m_listener, e, r) || !current())
             return false;
         const bool quote = r.monster.action == MonsterChangeQuote;
-        if (*r.chat || r.dailyNotice || r.send || (r.compare && !quote) ||
+        if (*r.chat || r.dailyNotice || (r.compare && !quote) ||
             creatureRequested(r.creature) || r.refresh || r.claimWeek ||
             r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
             rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
@@ -895,112 +895,6 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
             return true;
     }
     return true;
-}
-
-// Special walks have one authority. A proposal cannot quietly attach
-// a withdrawal, a second traversal or a change to an unrelated subject.
-static bool isolatedOrder(const TurnResult& r)
-{
-    return !*r.chat && !r.dailyNotice && !r.step && r.prompt.kind == PromptNone && validPrompt(r.prompt) && !walkRequested(r) &&
-           !guardEdits(r.guard) && !monsterEdits(r) && !r.claimWeek && !r.refresh && !creatureRequested(r.creature) && !rankingRequested(r.ranking) &&
-           !transferRequested(r.transfer) && !changeRequested(r) && !r.compare;
-}
-
-static bool stockView(TurnStock& s, int player)
-{
-    if (unsigned(s.source) >= gpGame->generatorPool.size() || unsigned(s.town) >= gpGame->townPool.size())
-        return false;
-    const generator& source = gpGame->generatorPool[s.source];
-    const town& target = gpGame->townPool[s.town];
-    if (source.get_owner() != player || source.genClass != s.kind || target.playerOwner != player ||
-        target.id != s.town || unsigned(target.townType) >= kNumTownTypes)
-        return false;
-    s.unit = source.type[s.slot];
-    s.count = source.population[s.slot];
-    if (!unitAvailable(s.unit) || s.count <= 0)
-        return false;
-    const TCreatureTypeTraits& t = akCreatureTypeTraits[s.unit];
-    s.faction = t.townType;
-    s.fight = t.baseFightValue;
-    s.tier = t.level;
-    if (unsigned(s.tier) >= kNumCreatureTypesPerTown)
-        return false;
-    s.townType = target.townType;
-    const int better = s.tier + kNumCreatureTypesPerTown;
-    s.basic = gDwellingType[s.townType][s.tier];
-    s.upgraded = gDwellingType[s.townType][better];
-    s.basicBuilt = target.HasBuilding(DWELLING_0_ID + s.tier, true);
-    s.upgradeBuilt = target.HasBuilding(DWELLING_0_UPG_ID + s.tier, true);
-    s.basicCount = target.population[s.tier];
-    s.upgradedCount = target.population[better];
-    return true;
-}
-
-// Reacquire both ends. Only a dwelling's own unit or its real upgrade
-// can be placed. Either the complete stock fits, or neither count moves.
-static bool deliverStock(const TurnStock& s, int player, int action)
-{
-    TurnStock now = s;
-    if (!stockView(now, player) || memcmp(&now, &s, sizeof(now)) || s.townType != s.faction)
-        return false;
-    const bool upgrade = action == StockOrderKindUpgraded;
-    if (upgrade ? !s.upgradeBuilt || !unitAvailable(s.upgraded) || (s.unit != s.basic && s.unit != s.upgraded)
-                : !s.basicBuilt || s.unit != s.basic)
-        return false;
-    const int bin = s.tier + (upgrade ? kNumCreatureTypesPerTown : 0);
-    short& population = gpGame->townPool[s.town].population[bin];
-    if (population < 0 || population > SHRT_MAX - s.count)
-        return false;
-    population += s.count;
-    gpGame->generatorPool[s.source].population[s.slot] = 0;
-    return true;
-}
-
-void TurnOrder::dwellings(const Turn& summary, int compare)
-{
-    const playerData& p = gpGame->player[m_player];
-    if (unsigned(p.numTowns) > playerData::TOWN_SLOT_COUNT) {
-        rejectRequest(m_listener, "invalid town roster size");
-        return;
-    }
-    Turn e = summary;
-    e.interactive = false;
-    e.step = e.reply = 0;
-    e.subject = TurnSubjectStock;
-    TurnStock& s = e.stock;
-    s.comparison = unitAvailable(compare) ? akCreatureTypeTraits[compare].baseFightValue : -1;
-    const int kinds[] = { CREATURE_GENERATOR_1, CREATURE_GENERATOR_4 };
-    for (int pass = 0; pass < 2; ++pass) {
-        s.kind = kinds[pass];
-        for (s.source = 0; s.source < gpGame->generatorPool.size(); ++s.source) {
-            const generator& source = gpGame->generatorPool[s.source];
-            if (source.genClass != s.kind || source.get_owner() != m_player)
-                continue;
-            for (s.slot = 0; s.slot < GENERATOR_CREATURE_SLOTS; ++s.slot) {
-                if (source.population[s.slot] <= 0)
-                    continue;
-                for (int i = 0; i < p.numTowns; ++i) {
-                    s.town = p.towns[i];
-                    if (!stockView(s, m_player))
-                        continue;
-                    TurnResult r = {0};
-                    if (!emitOne(m_listener, e, r) || !current() || e.day != gpGame->get_current_turn())
-                        return;
-                    if (!isolatedOrder(r)) {
-                        rejectRequest(m_listener, "a stock order can only move the displayed recruits");
-                        return;
-                    }
-                    if (r.send == StockOrderKindNone)
-                        continue;
-                    if (r.send != StockOrderKindHold && !deliverStock(s, m_player, r.send)) {
-                        rejectRequest(m_listener, "the current town cannot take this dwelling stock");
-                        return;
-                    }
-                    break;
-                }
-            }
-        }
-    }
 }
 
 // Ordinary walks need equipment IDs only. Read the spellbook, artifact
@@ -1112,7 +1006,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             return;
         }
         if ((r.step || r.prompt.kind != PromptNone) && (monsterEdits(r) || r.claimWeek || r.refresh ||
-            r.send || r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
+            r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
             rejectRequest(m_listener, "a turn step cannot include a walk or table change");
             return;
         }
@@ -1148,7 +1042,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             const bool alone = !e.step && e.phase == TurnPhaseReady && e.player == giCurPlayer && e.day > 1 &&
                 provides(m_listener, "followers") && !r.dailyNotice && !*r.chat &&
                 r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
-                !monsterEdits(r) && !r.claimWeek && !r.refresh && !r.send && !r.compare &&
+                !monsterEdits(r) && !r.claimWeek && !r.refresh && !r.compare &&
                 !creatureRequested(r.creature) && !transferRequested(r.transfer) &&
                 !gameplayRequested(r) && !memoryRequested(r);
             if (!alone || (r.scatter ? (e.subject != TurnSubjectSummary || searchRequested(r.search)) :
@@ -1171,7 +1065,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             if (!e.interactive || e.phase != TurnPhaseBegin || e.subject != TurnSubjectSummary ||
                 r.step || (r.prompt.kind != PromptNone && r.prompt.kind != PromptNotice) ||
                 monsterEdits(r) || r.claimWeek || r.refresh || creatureRequested(r.creature) ||
-                r.send || r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
+                r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
                 transferRequested(r.transfer) || changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
                 rejectRequest(m_listener, "a turn announcement requires a separate local human opening request");
                 return;
@@ -1244,7 +1138,7 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
 {
     if (m_phase == TurnPhaseRestore || creatureRequested(r.creature)) {
         if ((m_phase != TurnPhaseDay && m_phase != TurnPhaseRestore) || e.subject != TurnSubjectSummary ||
-            monsterEdits(r) || r.claimWeek || r.send || r.compare || r.refresh ||
+            monsterEdits(r) || r.claimWeek || r.compare || r.refresh ||
             walkRequested(r) || rankingRequested(r.ranking) ||
             changeRequested(r) || transferRequested(r.transfer) ||
             (creatureRequested(r.creature) && !raiseCreature(m_listener, r.creature)))
@@ -1259,8 +1153,8 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         rejectRequest(m_listener, "a refresh requires a local human's hero walk");
     } else if (monsterEdits(r) || (r.claimWeek && r.walk != WalkObjects)) {
         rejectRequest(m_listener, "object changes require an object walk");
-    } else if (r.send || (r.compare && r.walk != WalkDwellings)) {
-        rejectRequest(m_listener, "a stock order requires its own subject");
+    } else if (r.compare) {
+        rejectRequest(m_listener, "a comparison requires its own subject");
     } else if (r.walk != WalkActors && actorRequested(r.actors)) {
         rejectRequest(m_listener, "actor passes require an actor walk");
     } else if (r.walk != WalkObjects && hasSelectors(r.objects)) {
@@ -1289,11 +1183,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         objects(e, r);
     } else if (m_player < 0) {
         rejectRequest(m_listener, "a walk requires a player");
-    } else if (r.walk == WalkDwellings) {
-        if (m_phase == TurnPhaseSettle || m_player != m_seat)
-            rejectRequest(m_listener, "a dwelling walk requires the acting owner");
-        else
-            dwellings(e, r.compare);
     } else {
         if (r.walk == WalkRanking && (m_phase != TurnPhaseBegin || gpGame->IsHuman(m_player))) {
             rejectRequest(m_listener, "ranking requires a computer player's opening turn");

@@ -296,6 +296,10 @@ command("Object", "claim", [("player", Ref("Player", optional=True))],
 command("Object", "collect", [("player", Ref("Player"))],
         "Give what waits in a windmill, water wheel, mystical garden or warehouse to a player and leave it empty. "
         "Refused if nothing waits.")
+# A dwelling on the map breeds up to four kinds of creatures.
+query("Object", "unit", [("slot", INT)], INT, "The creature in a slot 0 to 3 of a dwelling, -1 for none.")
+query("Object", "recruits", [("slot", INT)], INT, "How many wait for hire in a slot 0 to 3 of a dwelling.")
+command("Object", "setRecruits", [("slot", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
 query("Object", "ware", [("slot", INT)], INT, "The artifact of a black market in a slot 0 to 6, -1 for an empty one.")
 command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of a black market, -1 empties it.")
 

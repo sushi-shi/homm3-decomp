@@ -316,14 +316,8 @@ challenge = record("Challenge", day=stock, ai=integer, guards=integer, neutrals=
                    reward=integer, doubled=bool)
 # Starting belongs to the player before the opening AI turn.
 turnPhase = Choice("day begin settle ready end restore starting")
-turnSubject = Choice("summary hero ranking object stock afterHeroes")
-turnWalk = Choice("none heroes roster ranking objects dwellings heroesThenSummary inventories actors tavern")
-# Counts belong to the two distinct bins at the candidate town.
-stockOrder = Choice("none hold basic upgraded")
-turnStock = record("TurnStock", source=stock, kind=integer, slot=Range(0,3), unit=creatureId,
-                   count=stock, faction=integer, tier=integer, fight=integer, comparison=integer,
-                   town=integer, townType=integer, basic=creatureId, upgraded=creatureId,
-                   basicBuilt=bool, upgradeBuilt=bool, basicCount=integer, upgradedCount=integer)
+turnSubject = Choice("summary hero ranking object afterHeroes")
+turnWalk = Choice("none heroes roster ranking objects heroesThenSummary inventories actors tavern")
 # Each selection normally starts a fresh search in map order. Rows marked
 # together share the previous search. A subtype of -1 includes every subtype.
 turnSelection = record("TurnSelection", kind=Range(0,231), subtype=Range(-1,65535),
@@ -420,13 +414,13 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
                    monster=turnMonster, handicapWeek=stock, policy=policy, guard=guardView,
-                   stock=turnStock, solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
+                   solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
            memory=memoryEdits, transfer=transfer, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast, monster=turnMonsterChange, claimWeek=bool,
            refresh=bool, creature=turnCreature, guard=guardChange,
-           send=stockOrder, compare=Range(0,196), chat=Text(300), dailyNotice=bool,
+           compare=Range(0,196), chat=Text(300), dailyNotice=bool,
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 
 advanced = Range(0,5)
@@ -3151,7 +3145,7 @@ def generate():
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
-                           ("StockOrderKind", stockOrder),
+                           
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
                            ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
