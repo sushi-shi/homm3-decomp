@@ -152,12 +152,9 @@ bool siteFight(hero* who,const type_point& point,Visit& e,const VisitResult& r)
         return false;
     armyGroup enemy;
     LandmarkBattle encounter(*who,e,r,enemy);
-    const int room = r.severity > 10 ? r.severity - 10 : r.severity;
-    const char* choice = e.site == 49 && r.severity == 1 ? "beast" :
-        e.site != 57 ? NULL : room == 1 ? "fork" : room == 4 ? "basilisks" :
-        room == 6 && e.expanded ? "graves" : NULL;
-    if (choice) {
-        const bool won = Rules::challenge(*who,point,e.human != 0,choice,r.enemy,r.quantity);
+    // challenge resolves only an eligible fight choice bound to this site.
+    if (r.command[0]) {
+        const bool won = Rules::challenge(*who,point,e.human != 0,r.command,r.enemy,r.quantity);
         e.helped = encounter.helped;
         return won;
     }

@@ -43,7 +43,7 @@ public:
     PendingArmy() { clear(); }
     bool prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
     bool prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits,
-                 bool casualties = false);
+                 bool acceptedHazard = false);
     // Counts may grow or shrink in a live hero, town, garrison or mine.
     // The caller supplies the authorized pool entry and signed deltas.
     bool resize(armyGroup& group, const TroopSlot* slots, const int* deltas);

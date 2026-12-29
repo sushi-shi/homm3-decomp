@@ -33,25 +33,32 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     local site = captions[e.id]
     r.name = site.name()
     r.hint = site.hint()
+    if e.id == id.market then r.attach = "market" end
     r.weekly = e.id == id.tower or e.id == id.altar
+    r.playerRecords = e.id == id.skull
+    r.filterSpells = e.id == id.merchant or e.id == id.school
+    r.lendsMastery = Site.schools[e.id] ~= nil
+    r.portal = e.id == id.mirror
+    if e.id == id.academy then r.lessons = "early"
+    elseif e.id == id.school then r.lessons = "late" end
 end
 
-local function almsValue(offer: E.AdventureOffer): number
+local function almsValue(offer: E.AdventureOffer, view: E.LandmarkView): number
     local visit = offer.visit
     local value = if visit.level <= 1 then 500 else 0
     for i = 0, C.resource.gold do
         if visit.wallet.resources[i] == 0 then value += 50 end
     end
     for i = 0, 3 do
-        if offer.primary[i] == Site.minimum(i) then value += 300 end
+        if view.base[i] == Site.minimum(i) then value += 300 end
     end
     return value
 end
 
-local function towerValue(offer: E.AdventureOffer): number
+local function towerValue(view: E.LandmarkView): number
     for gain = 0, 3 do
         for loss = 0, 3 do
-            if offer.primary[gain] < 99 and offer.primary[loss] - offer.primary[gain] >= 2 then
+            if view.base[gain] < 99 and view.base[loss] - view.base[gain] >= 2 then
                 return 500
             end
         end
@@ -75,12 +82,12 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         elseif coins > 0 then value = 1500 end
     elseif site == id.alms then
         if record ~= 0 then status = T.alms_house.served()
-        else value = almsValue(offer) end
+        else value = almsValue(offer, view) end
     elseif site == id.altar or site == id.tower then
         if view.state[0] == view.week then
             status = if site == id.altar then T.transformation_altar.visited() else T.arcane_tower.visited()
         else
-            value = if site == id.altar then 400 else towerValue(offer)
+            value = if site == id.altar then 400 else towerValue(view)
         end
     elseif site == id.stones then
         if view.state[0] == view.day then status = T.summoning_stones.visited()
@@ -91,12 +98,12 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         elseif site == id.school and view.personal[1] == view.day then
             status = T.school_of_wizardry.copying()
         else
-            value = Lessons.value(offer, if site == id.academy then 0 else 2)
+            value = Lessons.value(offer, view, if site == id.academy then 0 else 2)
         end
     elseif site == id.mirror then
-        value = 450
+        if view.canTravel then value = 450 end
     elseif site == id.merchant then
-        if e.artifacts > 0 then value = 250 end
+        if view.backpack > 0 then value = 250 end
     elseif site == id.palace then
         if record ~= view.day and coins >= 5000 and coins >= G.measure("cost", 0, {low = 1}) then
             value = 100

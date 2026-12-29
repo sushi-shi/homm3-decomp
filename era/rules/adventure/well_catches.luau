@@ -10,12 +10,34 @@ local words = T.fishing_well
 local gold = C.resource.gold
 local creature = C.creature
 -- The well's monthly deck sends each draw to its own visit phase.
-local arrive, castLine, draw = 0, 1, 2
+local arrive, castLine, empty, offer = 0, 1, 2, 3
 local oddity, trade, beast, victory, chest, openChest = 10, 11, 20, 21, 30, 31
 local tunnel, dive, countWells, exit, treasure, reward = 40, 41, 42, 43, 44, 45
+local pending, drawn = 50, 60
+local catches = {
+    {key = "oddity", phase = oddity},
+    {key = "beast", phase = beast},
+    {key = "chest", phase = chest},
+    {key = "tunnel", phase = tunnel},
+}
+
+-- A catch already paid for is available even with no movement. Only
+-- inspect the beast here so it stays pending until combat settles it.
+local function collect(e: E.Visit, r: E.VisitResult, start: number, fallback: number)
+    local index = if e.phase == arrive then 1 else e.phase - start + 1
+    local catch = catches[index]
+    r.action = if catch.phase == beast then "inspect" else "stage"
+    r.command = catch.key
+    r.phase = catch.phase
+    local last = if e.randomMap then #catches else #catches - 1
+    r.otherwise = if index == last then fallback else start + index
+end
 
 local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id == well then r.name = words.name() end
+    if e.id ~= well then return end
+    r.name = words.name()
+    r.attach = "well"
+    r.early = true
 end
 
 local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
@@ -182,13 +204,10 @@ local function open(e: E.Visit, r: E.VisitResult, slot: number)
         if loss <= 0 then
             r.prompt = words.trapMiss()
             return
-        elseif loss == t.count then
-            r.stacks[slot].kind = "dismiss"
-        else
-            r.stacks[slot].kind = "adjust"
-            r.stacks[slot].unit = t.unit
-            r.stacks[slot].count = -loss
         end
+        r.stacks[slot].kind = "casualties"
+        r.stacks[slot].unit = t.unit
+        r.stacks[slot].count = loss
         r.prompt = words.trapHit({count = loss, troops = V.troopName(t.unit, loss)})
     elseif kind == 7 and scroll >= 0 and e.allowed[scroll] and V.hasRoom(e) then
         r.scroll = scroll
@@ -223,13 +242,26 @@ local function visit(e: E.Visit, r: E.VisitResult)
         r.reply = "refuse"
         return
     end
+    r.requireArmy = true
     local slot = math.clamp(e.state[1], 0, 6)
     local t = e.troops[slot]
-    if e.phase == arrive then
+    if e.phase == arrive or (e.phase >= pending and e.phase < pending + #catches) then
+        collect(e, r, pending, offer)
+    elseif e.phase == offer then
         if e.movement <= 0 then r.prompt = words.noMovement() else V.ask(r, castLine, words.castLine()) end
     elseif e.phase == castLine then
-        if e.choice == 1 and e.movement > 0 then V.again(r, draw) else r.reply = "cancel" end
-    elseif e.phase == draw then
+        if e.choice ~= 1 or e.movement <= 0 then
+            r.reply = "cancel"
+            return
+        end
+        r.action = "stage"
+        r.command = if e.randomMap then "explore" else "cast"
+        r.phase = drawn
+        r.otherwise = empty
+        r.settleChoice = "cancel"
+    elseif e.phase >= drawn and e.phase < drawn + #catches then
+        collect(e, r, drawn, empty)
+    elseif e.phase == empty then
         r.prompt = words.emptyWell()
     elseif e.phase == oddity then
         catchLine(e, r, slot)
@@ -243,8 +275,10 @@ local function visit(e: E.Visit, r: E.VisitResult)
         end
     elseif e.phase == beast then
         V.fight(r, victory, creature.waterElemental, 8, 1)
+        r.command = "beast"
     elseif e.phase == chest then
         r.memo[0] = if e.state[0] == 5 and beforeUpgrade(t.unit) < 0 then 6 else e.state[0]
+        r.hazard = true
         V.ask(r, openChest, words.openChest())
     elseif e.phase == openChest then
         open(e, r, slot)
@@ -263,7 +297,7 @@ local function visit(e: E.Visit, r: E.VisitResult)
         end
     elseif e.phase == exit then
         -- A covered well or the tunnel's own mouth is a dead end.
-        if e.found and e.match == well and (e.x ~= e.targetX or e.y ~= e.targetY or e.z ~= e.targetZ) then
+        if e.found and not e.targetCovered and (e.x ~= e.targetX or e.y ~= e.targetY or e.z ~= e.targetZ) then
             r.action = "travel"
             r.prompt = words.current()
         else

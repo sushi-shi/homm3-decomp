@@ -63,6 +63,7 @@ local function name(e: E.Landmark, r: E.LandmarkResult)
     if e.id ~= workshop then return end
     r.name = words.name()
     r.hint = words.hint()
+    r.artifactOrders = true
 end
 
 local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
@@ -191,6 +192,7 @@ local function order(e: E.Visit, r: E.VisitResult, job: Job)
     if displace >= 0 then text ..= "\n" .. words.stow({artifact = G.name("artifact", e.worn[displace])}) end
     r.doff = displace
     r.artifact = job.to
+    r.settleChoice = "refuse"
     r.payment.change[gold] = -job.cost
     r.payment.change[mithril] = -job.bars
     r.movement = math.max(0, e.movement - G.measure("duration", 0))
@@ -279,6 +281,8 @@ local function visit(e: E.Visit, r: E.VisitResult)
                 if amount <= 0 or amount ~= V.credit(e, currency, amount) then return end
                 r.discard[job.slot] = true
                 r.payment.change[currency] = amount
+                r.refreshFunds = true
+                r.settleChoice = "refuse"
                 V.again(r, arrive, words.sold({artifact = G.name("artifact", job.from)}))
             end
             return

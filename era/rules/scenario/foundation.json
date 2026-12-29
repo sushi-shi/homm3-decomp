@@ -12,6 +12,25 @@
       "gate": {
         "recovering": "This town may not be locked for another {days:int} days.",
         "lock": "You may lock the town gate for {days:int} days.\n\nDo you want to do it?"
+      },
+      "abyss": {
+        "wood": "Warehouse of Wood",
+        "mercury": "Warehouse of Mercury",
+        "ore": "Warehouse of Ore",
+        "sulfur": "Warehouse of Sulfur",
+        "crystal": "Warehouse of Crystal",
+        "gems": "Warehouse of Gem",
+        "gold": "Warehouse of Gold",
+        "mithril": "Warehouse of Mithril",
+        "stocked": "\n\nThe warehouse keeper announces: \"My lord, I have worked hard to provide you with these resources, and come back for the next batch next week\".",
+        "empty": "\n\nThe warehouse owner apologizes: \"Unfortunately, Milord, there are no resources at the moment, come back next week\".",
+        "colosseum": "Colosseum of the Magi",
+        "enterArena": "\n\nThere are exhibition performances at the Colosseum today. You enter the arena and delight the audience with a demonstration of your magical talents. As a prize, you are offered one of the newest teaching aids - a true magician must keep up with the achievements of science.",
+        "returnArena": "\n\nThe manager of the Colosseum, recognizing you, bows, but is in no hurry to let you into the arena. \"Your place is not among the candidates, but in the judges' box!\"",
+        "gazebo": "Gazebo",
+        "donation": "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it will help you in your travels. However, I will note that a small donation to the League of Knights in Retirement will be required. A thousand coins will be enough.\"",
+        "tooPoor": "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it will help you in your travels. However, I will note that a small donation to the League of Knights in Retirement will be required. If you scrape together a thousand coins, come.\"",
+        "asleep": "\n\nA mighty snore can be heard from the gazebo. Apparently, the League has already put your donation to good use."
       }
     },
     "events": {
@@ -32,6 +51,7 @@
       "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
       "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},
       "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
+      "Landmark": {"rule": "site_offers.landmark", "priority": -1000},
       "Visit": {"rule": "visit_fates.sphinx", "priority": -1000},
       "BattleRelic": "dragonheart_summons.relic",
       "Artifact": "relic_rituals.properties",

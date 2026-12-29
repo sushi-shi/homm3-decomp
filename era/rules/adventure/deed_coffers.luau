@@ -90,7 +90,7 @@ local function documents(e: E.AdventureUse, r: E.AdventureUseResult)
     local chance = 1 + seed[1] % 10 + visit.level % 5
     local bonus = if chance >= 14 then 2 elseif chance >= 10 then 1 else 0
     local tier = math.clamp(visit.level // 10 + 1 + bonus, 1, 5)
-    local gold = seed[8] * (if cache.wealthy then 2 else 1)
+    local gold = seed[8] * (if cache.lessons[0] >= 3 then 2 else 1)
     local mana = G.measure("power", 0, {level = tier, high = 32767})
     -- The mana alternative keeps the full tier even if no scroll qualifies.
     local rank = tier

@@ -14,8 +14,7 @@ bool siteValue(i32& value, const hero& visitor, const NewmapCell& object, const 
 bool siteName(char* text, const NewmapCell& object);
 void forgetSite(const type_point& point);
 int encounter();
-int takeCatch(hero& h, const type_point& point, bool generated);
-int fish(hero& h, const type_point& point, bool generated);
+bool stage(hero& h, const type_point& point, bool human, const char* choice, bool inspect);
 bool challenge(hero& h, const type_point& point, bool human, const char* choice, int unit, int count);
 void battleExit(const type_point& point, const hero* attacker, bool retreated, bool surrendered);
 void cleared(hero& h, const type_point& point, bool human, int species, int number, bool peaceful);

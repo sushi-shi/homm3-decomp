@@ -106,6 +106,7 @@ local function exchange(e: E.Visit, r: E.VisitResult)
     r.power[loss] = -amount
     r.state[0] = e.week
     r.closed = true
+    r.refresh = "dialog"
     if e.human then
         local cell, offset = counter(gain, loss)
         r.memo[cell] += bit32.lshift(amount, offset)
@@ -122,8 +123,8 @@ local function mushroom(e: E.Visit, r: E.VisitResult)
     if e.mastery[school] >= 3 then return Menu.refuse(r, text.alreadyExpert()) end
     r.skill = school
     r.rank = 3
-    r.temporary = true
     r.personal[0] = e.week * 7 + 1
+    r.masteryUntil = r.personal[0]
     r.prompt = text.learned({day = r.personal[0], school = G.name("skill", school)})
     r.pictures[0].kind = 20
     r.pictures[0].id = 3 * school + 5

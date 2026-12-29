@@ -249,9 +249,8 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
                     e.id = d.id;
                     e.human = h->playerOwner >= 0 && gpGame->IsHuman(h->playerOwner);
                     e.power = h->GetAdventurePrimarySkill(ePriSkillPower);
-                    e.venus = d.spent[BattlePreparation::Venus];
-                    e.hydromel = d.spent[BattlePreparation::Hydromel];
-                    e.berserker = d.spent[BattlePreparation::Berserker];
+                    for (int slot = 0; slot < BattlePreparation::SupplySlots; ++slot)
+                        e.spent[slot] = d.spent[slot];
                     sprintf(e.hero, "%.31s", h->name);
                 }
             }
@@ -299,7 +298,10 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
         if (r.replay)
             offered = r.replay == OfferReplay;
         if (r.powerLost) {
-            recordMixture(*h);
+            if (!recordPowerLoss(*h,r.powerLost)) {
+                rejectRequest(who, "no personal record for the Power penalty");
+                continue;
+            }
             if (r.notice[0])
                 NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 0,
                              -1, 0, -1, 0, -1, 0);

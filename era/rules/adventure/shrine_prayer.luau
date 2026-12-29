@@ -10,7 +10,9 @@ local words = T.forgotten_shrine
 local blessings = {27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 
 local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id == shrine then r.name = words.name() end
+    if e.id ~= shrine then return end
+    r.name = words.name()
+    r.prayer = true
 end
 
 local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)

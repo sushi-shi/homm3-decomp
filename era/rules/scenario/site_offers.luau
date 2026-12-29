@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local C = require("../api/catalog")
+local T = require("../api/text")
 local fates = require("./visit_fates")
 
 local monster, twoWay = 54, 45
@@ -8,6 +9,35 @@ local abyss, colosseum, gazebo, spellMarket = 144, 2, 6, 12
 local tuition, lesson, spellPrice = 1000, 2000, 2000
 local spellPicture, experiencePicture = 9, 17
 local gold = C.resource.gold
+local words = T.foundation.abyss
+local warehouse = 142
+local depots = {
+    words.wood, words.mercury, words.ore, words.sulfur,
+    words.crystal, words.gems, words.gold, words.mithril,
+}
+local bundles = {10, 6, 10, 6, 6, 6, 4, 2}
+
+local function landmark(e: E.Landmark, r: E.LandmarkResult)
+    if e.object == 63 and e.id >= 10 and e.id <= 13 then
+        r.riddles = true
+    elseif e.object == warehouse and e.subtype < #depots then
+        r.name = depots[e.subtype + 1]()
+        r.weekly = true
+        local supply = r.supply
+        local kind = if e.subtype == C.resource.mithril and not e.mithril then gold else e.subtype
+        supply.resource = kind
+        supply.bundles = bundles[kind + 1]
+        supply.size = if kind == gold then 500 else 1
+        -- The computer values each bar as 500 gold.
+        supply.currency = if kind == C.resource.mithril then gold else kind
+        supply.worth = if kind == C.resource.mithril then 500 else 1
+        supply.stocked = words.stocked()
+        supply.empty = words.empty()
+    elseif e.object == abyss then
+        if e.subtype == colosseum then r.name = words.colosseum()
+        elseif e.subtype == gazebo then r.name = words.gazebo() end
+    end
+end
 
 local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
     if e.visit.object == monster then r.task = "monsters" end
@@ -147,7 +177,13 @@ end
 
 local function academy(e: E.AdventureUse, r: E.AdventureUseResult)
     local status = academyStatus(e.offer)
-    r.text = "{" .. e.title .. "}" .. e.messages[status]
+    local notice: string
+    if e.offer.visit.subtype == colosseum then
+        notice = if status == 0 then words.enterArena() else words.returnArena()
+    else
+        notice = if status == 0 then words.donation() elseif status == 1 then words.asleep() else words.tooPoor()
+    end
+    r.text = "{" .. e.title .. "}" .. notice
     if status ~= 0 then
         r.mode = "refuse"
     elseif e.offer.visit.subtype == colosseum then
@@ -224,4 +260,4 @@ local function use(e: E.AdventureUse, r: E.AdventureUseResult)
     end
 end
 
-return table.freeze({enter = enter, depart = depart, query = query, use = use})
+return table.freeze({landmark = landmark, enter = enter, depart = depart, query = query, use = use})

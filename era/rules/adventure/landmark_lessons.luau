@@ -71,14 +71,17 @@ local function primaryGain(): number
 end
 
 -- The computer estimates the cheapest training it can still take.
-local function value(a: E.AdventureOffer, first: number): number
+local function value(a: E.AdventureOffer, view: E.LandmarkView, first: number): number
     local fee = Site.maxInt
     local gain = primaryGain()
     for i = first, first + 1 do
-        if a.primary[i] <= 99 - gain then fee = math.min(fee, primaryCost(i, a.primary[i])) end
+        if view.base[i] <= 99 - gain then fee = math.min(fee, primaryCost(i, view.base[i])) end
     end
-    if a.lesson.kind == "secondary" and a.lesson.mastery < 3 and (a.lesson.mastery > 0 or not a.lesson.full) then
-        fee = math.min(fee, tuition)
+    local catalog = view.state[1]
+    local id = bit32.band(catalog, 31)
+    if catalog ~= 0 and id < #view.mastery then
+        local rank = view.mastery[id]
+        if rank < 3 and (rank > 0 or view.freeSlots > 0) then fee = math.min(fee, tuition) end
     end
     if fee == Site.maxInt or fee > a.visit.wallet.resources[C.resource.gold] then return 0 end
     local worth = a.experienceIncrement * a.experienceValue - fee * a.goldValue

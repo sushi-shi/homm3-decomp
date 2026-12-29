@@ -17,7 +17,10 @@ local function name(e: E.Landmark, r: E.LandmarkResult)
 end
 
 local function found(e: E.SiteStart, r: E.SiteStartResult)
-    if e.site == chamber then r.state[0] = G.roll(1, 4) end
+    if e.site == chamber then
+        r.state[0] = G.roll(1, 4)
+        r.guard = "set"
+    end
 end
 
 -- While guarded the timer counts weeks of growth. Once cleared it counts
@@ -47,14 +50,14 @@ local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
     local site = e.landmark
     if site.site ~= chamber then return end
     V.hint(e, r, if not site.seen then words.guarded()
-        elseif site.state[1] ~= 0 then words.recovery({days = site.state[2]}) else words.gathered())
+        elseif not site.guarded then words.recovery({days = site.state[2]}) else words.gathered())
 end
 
 local function visit(e: E.Visit, r: E.VisitResult)
     if not V.claim(e, r, chamber) then return end
-    if not e.human or e.state[1] ~= 0 then
+    if not e.human or not e.guarded then
         r.reply = "refuse"
-        if e.state[1] ~= 0 then r.prompt = words.emptyChamber({days = e.state[2]}) end
+        if not e.guarded then r.prompt = words.emptyChamber({days = e.state[2]}) end
         return
     end
     local strength = math.max(1, e.state[0]) + e.state[2]

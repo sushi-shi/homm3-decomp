@@ -27,6 +27,26 @@ local function priority(id: number): number
 end
 
 local function target(e: E.RogueTarget, r: E.RogueTargetResult)
+    if e.subject == "journal" then
+        r.site = V.sites.cave
+        return
+    end
+    if e.site ~= V.sites.cave then return end
+    if e.subject == "mine" then
+        -- Pick the last rival gold mine in map order, including tile zero.
+        if e.resource == gold then r.mine = e.position + 1 end
+        return
+    end
+    -- Ambush the weakest army below the cutoff. Round each stack separately.
+    local strength = 0
+    for i = 0, #e.army - 1 do
+        local t = e.army[i]
+        strength += t.health * t.count // 10
+    end
+    if strength < 32767 then
+        r.ambush = 32767 - strength
+        r.strength = strength
+    end
     for _, slot in ipairs(V.wornSlots) do
         local value = priority(e.items[slot])
         if value > r.priority then
@@ -97,6 +117,7 @@ local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: nu
         local order = e.selection.id - 1
         if order == challenge then
             V.fight(r, step.rogueVictory, rogue, e.memo[1], 2)
+            r.settleChoice = "cancel"
             return
         elseif hired or not available(e, order) then
             r.reply = "refuse"
@@ -117,7 +138,10 @@ local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: nu
             r.stacks[slot].kind = if e.troops[slot].count > 0 then "adjust" else "recruit"
             r.stacks[slot].unit = rogue
             r.stacks[slot].count = recruits
-        elseif order == seize then r.job = "takeMine"
+        elseif order == seize then
+            r.job = "takeMine"
+            r.radius = 3
+            r.refresh = "afterMessage"
         elseif order == attack then r.job = "attack"
         elseif order == steal then r.job = "steal" end
         r.prompt = words.contractSigned()
@@ -143,12 +167,15 @@ local function survivor(e: E.Visit, r: E.VisitResult, at: number)
     elseif e.phase == step.fate and e.found then
         if e.choice == 1 then
             r.job = "trail"
+            r.lead = at
             r.expose = 3
             r.look = 1500
+            r.returnView = true
             r.prompt = words.treasureClue()
             return
         end
         r.morale = if e.hero < 48 then -2 elseif e.hero < 96 then 2 else 0
+        r.moraleLimit = 3
         r.prompt = words.abandoned()
         if e.hero >= 48 and G.roll(1, 4) == 1 then
             local item = pockets[1 + G.roll(0, #pockets - 1)]
@@ -174,8 +201,12 @@ local function trail(e: E.CaveTrail, r: E.CaveTrailResult)
         if G.roll(1, 5) == 1 then
             r.prompt = words.falseClue()
         else
-            r.gold = 2500 + 500 * G.roll(0, 5)
-            for i, list in ipairs(prizes) do r.prizes[i - 1] = list[1 + G.roll(0, #list - 1)] end
+            local coins = 2500 + 500 * G.roll(0, 5)
+            for i, list in ipairs(prizes) do
+                local item = list[1 + G.roll(0, #list - 1)]
+                if e.allowed[item] then r.prizes[i - 1] = item else coins += 1000 end
+            end
+            r.gold = math.min(coins, e.goldLimit)
             r.prompt = words.trueClue()
         end
         return

@@ -10,8 +10,10 @@ struct type_point;
 namespace Era {
 struct Visit;
 struct VisitResult;
-void caveOffers(Visit& e);
-void caveJournal(Visit& e, VisitResult& r);
+struct Listener;
+void configureJournal();
+void journalLessons(int id, int* lessons);
+void caveJournal(const Listener& listener, Visit& e, VisitResult& r);
 bool caveJob(hero* who, const Visit& e, const VisitResult& r);
 int heroNotes(int id, std::vector<std::string>& lines);
 void caveTrail(hero* who, const type_point& point);

@@ -425,14 +425,14 @@ static void convertBuildings(const WorldPlanResult& plan)
             }
             if (r.seedChests) {
                 seedChests();
-                seedWells();
+                seedEarlySites();
                 seeded = true;
             }
         }
     }
     if (!seeded) {
         seedChests();
-        seedWells();
+        seedEarlySites();
     }
 }
 

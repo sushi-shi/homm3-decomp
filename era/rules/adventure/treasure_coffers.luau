@@ -100,7 +100,7 @@ local function treasure(e: E.AdventureUse, r: E.AdventureUseResult)
         return
     end
     if seed[0] == trapped and trap(e.cache, r) then return end
-    local amount = seed[1] * (if e.cache.wealthy then 2 else 1)
+    local amount = seed[1] * (if e.cache.lessons[0] >= 3 then 2 else 1)
     if seed[0] == upgrade and trainingOffer(e, r, amount) then return end
 
     local material, stat = seed[2], seed[3]

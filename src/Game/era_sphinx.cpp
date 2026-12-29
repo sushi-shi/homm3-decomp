@@ -19,53 +19,10 @@
 #include "bridge.h"
 #include "era_window.h"
 
-#include <ctype.h>
+#include <string.h>
 
 namespace Era {
-namespace {
 static TSpreadsheetResource* s_riddles;
-
-// StrCmpExt: the words have to be the same. Spaces around them and the case do not matter.
-bool sameWords(const char* left, const char* right)
-{
-    for (;;) {
-        while (isspace((unsigned char)*left))
-            ++left;
-        while (isspace((unsigned char)*right))
-            ++right;
-        if (!*left || !*right)
-            return *left == *right;
-        while (*left && !isspace((unsigned char)*left)) {
-            if (toupper((unsigned char)*left) != toupper((unsigned char)*right))
-                return false;
-            ++left;
-            ++right;
-        }
-        if (*right && !isspace((unsigned char)*right))
-            return false;
-    }
-}
-
-// SphinxReq (0x00772E48): the riddle above a line for the answer, without Cancel.
-// Every populated column after the question is an accepted answer.
-bool solve(const TSpreadsheetResource& riddles, int number)
-{
-    char answer[64];
-    const TSpreadsheetResource::TStringVector& row = riddles.GetRow(number);
-    if (row.empty() || !askText(row[0], wogText(Wog::AnswerRiddle), answer, sizeof(answer), false) ||
-        sameWords(answer, ""))
-        return false;
-    for (unsigned i = 1; i < row.size(); ++i)
-        if (row[i] && sameWords(row[i], answer))
-            return true;
-    return false;
-}
-}
-
-bool isSphinx(const NewmapCell* cell)
-{
-    return cell->type == PYRAMID && cell->objectIndex >= 10 && cell->objectIndex <= 13;
-}
 
 int riddleCount()
 {
@@ -78,9 +35,52 @@ int riddleCount()
     return s_riddles->GetNumberOfRows();
 }
 
-bool askRiddle(int number)
+void describeQuestions(Visit& e)
 {
-    return s_riddles && unsigned(number) < s_riddles->GetNumberOfRows() && solve(*s_riddles,number);
+    e.riddles = riddleCount();
+    if (!e.human)
+        return;
+    VisitQuestion& q = e.question;
+    strncpy(q.caption,wogText(Wog::AnswerRiddle),sizeof q.caption - 1);
+    strncpy(q.refused,wogText(Wog::NotEnoughMovement),sizeof q.refused - 1);
+    strncpy(q.right,wogText(Wog::CorrectAnswer),sizeof q.right - 1);
+    strncpy(q.wrong,wogText(Wog::WrongAnswer),sizeof q.wrong - 1);
+}
+
+// Pass every populated answer column to the visiting rule, one bounded
+// page at a time. Never present a clipped answer as an accepted spelling.
+bool readAnswers(VisitQuestion& q, int number, unsigned& cursor)
+{
+    if (!s_riddles || unsigned(number) >= s_riddles->GetNumberOfRows())
+        return false;
+    const TSpreadsheetResource::TStringVector& row = s_riddles->GetRow(number);
+    memset(q.answers,0,sizeof q.answers);
+    unsigned n = 0;
+    while (cursor < row.size() && n < sizeof q.answers / sizeof q.answers[0]) {
+        const char* text = row[cursor++];
+        if (text && *text && strlen(text) < sizeof q.answers[0])
+            strcpy(q.answers[n++],text);
+    }
+    q.more = cursor < row.size();
+    return true;
+}
+
+bool askRiddle(Visit& e, const VisitResult& r)
+{
+    e.query[0] = 0;
+    if (!e.human)
+        return false;
+    const char* prompt = r.prompt;
+    if (!prompt[0]) {
+        if (!s_riddles || unsigned(r.riddle) >= s_riddles->GetNumberOfRows())
+            return false;
+        const TSpreadsheetResource::TStringVector& row = s_riddles->GetRow(r.riddle);
+        if (row.empty() || !row[0])
+            return false;
+        prompt = row[0];
+    }
+    // The text box admits 63 characters, without Cancel.
+    return askText(prompt,r.caption,e.query,64,false);
 }
 
 bool awardFate(hero* who, const SphinxFate& fate)

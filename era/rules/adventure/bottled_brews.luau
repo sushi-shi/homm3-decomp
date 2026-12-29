@@ -19,9 +19,16 @@ local flasks: {Brew} = {
 }
 
 local function name(e: E.Landmark, r: E.LandmarkResult)
-    for _, brew in ipairs(flasks) do
+    for slot, brew in ipairs(flasks) do
         if brew.site == e.id then
+            r.supplySlot = slot
             r.name = if e.id == site.hydromel then words.fortune() else words.name({brew = brew.name})
+            if e.id == site.hydromel then
+                r.attach = "fortune"
+                r.nativeHint = true
+            elseif e.id == site.berserker then
+                r.penaltySlot = 2
+            end
             return
         end
     end
@@ -56,8 +63,7 @@ local function drink(e: E.BattlePrepare, r: E.BattlePrepareResult)
     local leader = e.leaders[side]
     r.more = e.step < 5
     if leader.id < 0 then return end
-    local remaining = if brew.site == site.venus then leader.venus
-        elseif brew.site == site.hydromel then leader.hydromel else leader.berserker
+    local remaining = leader.supplies[e.step // 2]
     if remaining == 0 or (not leader.human and brew.site == site.berserker) then return end
 
     r.recipient = side
@@ -84,7 +90,8 @@ end
 
 local function mixture(e: E.BattleResult, r: E.BattleResultResult)
     if e.stage ~= "aftermath" or e.id < 0 or e.side < 0 or e.power <= 1 then return end
-    if not (e.hydromel and e.berserker) then return end
+    -- The first two flasks contain Hydromel and Berserker.
+    if not (e.spent[0] and e.spent[1]) then return end
     -- Reduce the fraction so a half chance still uses the original 0..1 draw.
     local chance = G.measure("chance", 0)
     local divisor, rest = 10000, chance

@@ -38,7 +38,10 @@ local visions = {"Reveal enemy heroes", "Reveal enemy towns", "Hide your heroes"
 local cacheGold = {2000, 1500, 1000, 0}
 
 local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id == cave then r.name = words.name() end
+    if e.id ~= cave then return end
+    r.name = words.name()
+    -- One contract per hero per hideout per day, in personal[5].
+    r.localSlot = 6
 end
 
 -- Slots 1..4 store the rooms in passage order. Slot 5 records the entrance,
@@ -59,7 +62,9 @@ local function generate(r: E.SiteStartResult | E.VisitResult)
 end
 
 local function found(e: E.SiteStart, r: E.SiteStartResult)
-    if e.site == cave then generate(r) end
+    if e.site ~= cave then return end
+    r.guard = "clear"
+    generate(r)
 end
 
 local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
@@ -155,6 +160,9 @@ local function encounter(e: E.Visit, r: E.VisitResult, at: number, room: number,
     elseif e.phase == step.battle then
         local layout = room + 2 + (if variant % 2 == 1 then 10 else 0)
         V.fight(r, step.won, unit, chamber.count, layout)
+        r.settleChoice = "cancel"
+        if room == den then r.command = "basilisks"
+        elseif room == graves and e.expanded then r.command = "graves" end
     elseif e.phase == step.won and e.victory then
         r.state[at + 1] = empty
         -- The den and the ghost crypt have their own encounter reward rules.
@@ -182,13 +190,23 @@ local function wonder(e: E.Visit, r: E.VisitResult, at: number, room: number, va
         elseif not e.allowed[spell] then r.prompt = words.dormant()
         else
             r.journal.pools = bit32.bor(r.journal.pools, flag)
+            r.journal.since = e.day - (e.day - 1) % 7
             r.prompt = words.blessing({spell = G.name("spell", spell)})
         end
     elseif room == orb then
-        if variant == 0 then r.job = "revealHeroes"
-        elseif variant == 1 then r.job = "revealTowns"
-        elseif variant == 2 then r.job = "hideHeroes"
-        else r.job = "hideTowns" end
+        if variant == 0 then
+            r.job = "revealHeroes"
+            r.radius = 3
+        elseif variant == 1 then
+            r.job = "revealTowns"
+            r.radius = 4
+        elseif variant == 2 then
+            r.job = "hideHeroes"
+            r.radius = 9
+        else
+            r.job = "hideTowns"
+            r.radius = 16
+        end
         r.prompt = visions[index]
     elseif room == cache then
         local amount = cacheGold[index]
@@ -206,6 +224,7 @@ local function wonder(e: E.Visit, r: E.VisitResult, at: number, room: number, va
         elseif e.phase == step.worship then
             r.mana = e.mana - cost
             r.journal.altars = bit32.bor(r.journal.altars, flag)
+            r.journal.since = e.day - (e.day - 1) % 7
             r.prompt = words.offering()
         end
     end
@@ -250,12 +269,19 @@ end
 local function visit(e: E.Visit, r: E.VisitResult)
     if not V.claim(e, r, cave) then return end
     r.closed = true
+    r.requireArmy = true
     if not e.human then return end
     if e.phase == step.door then
         door(e, r)
         return
     elseif e.phase == step.challenge then
-        if e.choice == 1 then V.fight(r, step.entered, creature.infernalTroglodyte, 70, 1) else r.reply = "cancel" end
+        if e.choice == 1 then
+            V.fight(r, step.entered, creature.infernalTroglodyte, 70, 1)
+            r.command = "fork"
+            r.settleChoice = "cancel"
+        else
+            r.reply = "cancel"
+        end
         return
     elseif e.phase == step.entered and e.victory then
         r.state[5] = 1

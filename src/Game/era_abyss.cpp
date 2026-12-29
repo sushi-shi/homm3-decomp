@@ -26,7 +26,7 @@
 
 namespace Era {
 namespace {
-enum { Bars = 7, Kinds = 8, GoldUnit = 500 };
+enum { Bars = NUM_RESOURCES, Kinds = NUM_RESOURCES + 1 };
 
 // The square of a warehouse:
 //
@@ -37,59 +37,34 @@ enum { Bars = 7, Kinds = 8, GoldUnit = 500 };
 enum { KindMask = 0x1f, AmountShift = 13, AmountMask = 0x3ff };
 const unsigned int Kept = 0xff80001f;
 
-// wog_RMG_CustomizeObjectProperties.json, "142" and "144".
-const char* const g_warehouses[Kinds] = {
-    "Warehouse of Wood", "Warehouse of Mercury", "Warehouse of Ore", "Warehouse of Sulfur",
-    "Warehouse of Crystal", "Warehouse of Gem", "Warehouse of Gold", "Warehouse of Mithril"
-};
-const char g_stock[] = "\n\nThe warehouse keeper announces: \"My lord, I have worked hard to provide you with these "
-    "resources, and come back for the next batch next week\".";
-const char g_noStock[] = "\n\nThe warehouse owner apologizes: \"Unfortunately, Milord, there are no resources at the "
-    "moment, come back next week\".";
-const char g_arena[] = "\n\nThere are exhibition performances at the Colosseum today. You enter the arena and delight "
-    "the audience with a demonstration of your magical talents. As a prize, you are offered one of the newest teaching "
-    "aids - a true magician must keep up with the achievements of science.";
-const char g_arenaSeen[] = "\n\nThe manager of the Colosseum, recognizing you, bows, but is in no hurry to let you into "
-    "the arena. \"Your place is not among the candidates, but in the judges' box!\"";
-const char g_knight[] = "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it will "
-    "help you in your travels. However, I will note that a small donation to the League of Knights in Retirement will "
-    "be required. A thousand coins will be enough.\"";
-const char g_knightPoor[] = "\n\nAn elderly knight emerges from the gazebo. \"I will teach you everything I know, it "
-    "will help you in your travels. However, I will note that a small donation to the League of Knights in Retirement "
-    "will be required. If you scrape together a thousand coins, come.\"";
-const char g_knightSeen[] = "\n\nA mighty snore can be heard from the gazebo. Apparently, the League has already put "
-    "your donation to good use.";
+static LandmarkResult s_depots[Kinds];
+static LandmarkResult s_arena, s_gazebo;
 
-int contents(int kind)
+void describePlace(LandmarkResult& place, int object, int subtype)
 {
-    switch (kind) {
-    case WOOD:
-    case ORE:
-        return 10;
-    case MERCURY:
-    case SULFUR:
-    case CRYSTAL:
-    case GEMS:
-        return 6;
-    case GOLD:
-        return 4;
-    case Bars:
-        return 2;
-    }
-    return 0;
+    memset(&place,0,sizeof place);
+    if (!handles(onLandmark))
+        return;
+    Landmark e = {0, object, subtype, handles(onMithrilFind)};
+    if (!emit(e,place))
+        memset(&place,0,sizeof place);
 }
 
-std::string titled(const NewmapCell* cell, const char* text)
+const LandmarkResult* depot(const NewmapCell* cell)
 {
-    const char* name = abyssName(cell->type, cell->objectIndex);
-    return std::string("{") + (name ? name : "") + "}" + text;
+    if (!cell || cell->type != Warehouse || unsigned(cell->objectIndex) >= Kinds)
+        return NULL;
+    const LandmarkResult& place = s_depots[cell->objectIndex];
+    return place.supply.size ? &place : NULL;
+}
 }
 
-void tell(const NewmapCell* cell, const char* text)
+void configureAbyss()
 {
-    NormalDialog(titled(cell, text).c_str(), NORMAL_DIALOG_DEFAULT);
-}
-
+    for (int i = 0; i < Kinds; ++i)
+        describePlace(s_depots[i],Warehouse,i);
+    describePlace(s_arena,AbyssPlace,Colosseum);
+    describePlace(s_gazebo,AbyssPlace,Gazebo);
 }
 
 // Spell Markets have a separate field. The other two kinds share an
@@ -101,41 +76,38 @@ int abyssVisitKey(const NewmapCell& entrance, int heroId)
     return place * 256 + heroId;
 }
 
-const char* abyssMessage(int kind, int index)
-{
-    if (kind == Colosseum)
-        return index == 0 ? g_arena : g_arenaSeen;
-    return index == 0 ? g_knight : index == 1 ? g_knightSeen : g_knightPoor;
-}
-
-// 0x10004110
 void visitWarehouse(hero* who, NewmapCell* cell, bool human)
 {
-    if (!plugins() || cell->type != Warehouse)
+    const LandmarkResult* place = depot(cell);
+    if (!plugins() || !place || !who)
         return;
-    const int kind = warehouseKind(cell), amount = emptyWarehouse(cell, who->playerOwner);
+    const int kind = warehouseKind(cell), amount = emptyWarehouse(cell,who->playerOwner);
     if (!human)
         return;
+    const char* text = amount ? place->supply.stocked : place->supply.empty;
+    if (!text[0])
+        return;
+    const std::string notice = std::string("{") + place->name + "}" + text;
     if (!amount)
-        tell(cell, g_noStock);
+        NormalDialog(notice.c_str(),NORMAL_DIALOG_DEFAULT);
     else if (kind == Bars)
-        showMithril(titled(cell, g_stock).c_str(), amount, std::vector<type_dialog_resource>(), false);
+        showMithril(notice.c_str(),amount,std::vector<type_dialog_resource>(),false);
     else
-        NormalDialog(titled(cell, g_stock).c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, kind, amount);
+        NormalDialog(notice.c_str(),NORMAL_DIALOG_DEFAULT,-1,-1,kind,amount);
 }
 
 const char* abyssName(int type, int kind)
 {
+    const LandmarkResult* place = NULL;
     if (type == Warehouse && unsigned(kind) < Kinds)
-        return g_warehouses[kind];
-    if (type == AbyssPlace && kind == Colosseum)
-        return "Colosseum of the Magi";
-    if (type == AbyssPlace && kind == Gazebo)
-        return "Gazebo";
-    return NULL;
+        place = &s_depots[kind];
+    else if (type == AbyssPlace && kind == Colosseum)
+        place = &s_arena;
+    else if (type == AbyssPlace && kind == Gazebo)
+        place = &s_gazebo;
+    return place && place->name[0] ? place->name : NULL;
 }
 
-// 0x10003FF0. Without Mithril in the game its warehouse holds gold.
 void prepareAbyss(NewmapCell* cell, int number)
 {
     if (!plugins())
@@ -146,41 +118,49 @@ void prepareAbyss(NewmapCell* cell, int number)
             stockMarket(cell);
         return;
     }
-    const int kind = cell->objectIndex == Bars && !handles(onMithrilFind) ? int(GOLD) : cell->objectIndex & KindMask;
-    cell->extraInfo = kind | contents(kind) << AmountShift;
+    const LandmarkResult* place = depot(cell);
+    if (place)
+        cell->extraInfo = place->supply.resource | (place->supply.bundles << AmountShift);
 }
 
-// 0x10004090, 0x1002C1D0. The visitors are forgotten too.
+// The player mask and stock share the visit lifetime. A refill clears
+// those bits without touching the entrance's other map flags.
 void refillAbyss(NewmapCell* cell)
 {
     if (!plugins() || !cell->is_trigger)
         return;
     if (cell->type == AbyssPlace && cell->objectIndex == SpellMarket)
         stockMarket(cell);
-    else if (cell->type == Warehouse)
-        cell->extraInfo = (cell->extraInfo & Kept) | contents(warehouseKind(cell)) << AmountShift;
+    const LandmarkResult* place = depot(cell);
+    if (place && (place->weekly || (place->monthly && gpGame->week == 1)))
+        cell->extraInfo = (cell->extraInfo & Kept) | (place->supply.bundles << AmountShift);
 }
 
 int warehouseKind(const NewmapCell* cell) { return cell->extraInfo & KindMask; }
 
 int warehouseStock(const NewmapCell* cell)
 {
+    const LandmarkResult* place = depot(cell);
     const int amount = cell->extraInfo >> AmountShift & AmountMask;
-    return warehouseKind(cell) == GOLD ? amount * GoldUnit : amount;
+    return place && warehouseKind(cell) == place->supply.resource ? amount * place->supply.size : 0;
 }
 
 int emptyWarehouse(NewmapCell* cell, int player)
 {
+    if (!depot(cell) || unsigned(player) >= kNumPlayers)
+        return 0;
     const int kind = warehouseKind(cell), amount = warehouseStock(cell);
     cell->SetCellVisited(player);
     cell->extraInfo &= ~(AmountMask << AmountShift);
-    if (!amount || unsigned(player) >= kNumPlayers)
+    if (!amount)
         return 0;
     if (kind == Bars) {
-        const int now = read(Mithril, player);
-        store(Mithril, player, now > INT_MAX - amount ? INT_MAX : now + amount);
-    } else if (kind < NUM_RESOURCES)
-        gpGame->player[player].resources[kind] += amount;
+        const int now = read(Mithril,player);
+        store(Mithril,player,now > INT_MAX - amount ? INT_MAX : now + amount);
+    } else if (kind < NUM_RESOURCES) {
+        const int now = gpGame->player[player].resources[kind];
+        gpGame->player[player].resources[kind] = now > INT_MAX - amount ? INT_MAX : now + amount;
+    }
     return amount;
 }
 
@@ -240,17 +220,14 @@ bool abyssHint(char* buffer, const NewmapCell* cell, const hero* who, int player
     return true;
 }
 
-// 0x10003000, 0x100035B0, 0x100041E0. Mithril counts like gold, 500 a bar.
 i32 abyssValue(const hero* who, const NewmapCell* cell)
 {
-    if (!plugins())
-        return 0;
-    const double* worth = gpCurPlayer->ai.resource_value;
-    if (cell->type == Warehouse) {
-        const int kind = warehouseKind(cell), amount = warehouseStock(cell);
-        if (!amount && cell->PlayerKnowsCell(giCurPlayer))
-            return 0;
-        return kind < Bars ? i32(amount * worth[kind]) : i32(amount * GoldUnit * worth[GOLD]);
+    const LandmarkResult* place = depot(cell);
+    if (plugins() && place) {
+        const int amount = warehouseStock(cell);
+        const SiteSupply& supply = place->supply;
+        const double value = amount * supply.worth * gpCurPlayer->ai.resource_value[supply.currency];
+        return value > INT_MAX ? INT_MAX : i32(value);
     }
     return 0;
 }

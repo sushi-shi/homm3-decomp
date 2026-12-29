@@ -39,6 +39,7 @@ end
 
 local function dwelling(e: E.Visit, r: E.VisitResult)
     if not Site.claim(e, r) then return end
+    r.requireArmy = true
     local text = T.mysterious_dwelling
     if e.personal[0] < 0 then return Menu.refuse(r, text.alreadyBought()) end
     if e.personal[0] == 0 then

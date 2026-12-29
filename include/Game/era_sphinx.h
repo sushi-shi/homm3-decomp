@@ -3,12 +3,18 @@
 class hero;
 class NewmapCell;
 
-// The Sphinxes of WoG, objects 63/10 to 63/13. The engine serves them on every map.
+// Landmark rules can opt into the installed question sheet, or supply
+// their own question and compare the visitor's text themselves.
 namespace Era {
 bool isSphinx(const NewmapCell* cell);
 struct SphinxFate;
+struct Visit;
+struct VisitResult;
+struct VisitQuestion;
 int riddleCount();
-bool askRiddle(int number);
+void describeQuestions(Visit& e);
+bool readAnswers(VisitQuestion& q, int number, unsigned& cursor);
+bool askRiddle(Visit& e, const VisitResult& r);
 bool awardFate(hero* who, const SphinxFate& fate);
 }
 #endif

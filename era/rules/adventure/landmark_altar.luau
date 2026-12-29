@@ -123,6 +123,7 @@ end
 
 local function transform(e: E.Visit, r: E.VisitResult)
     if not Site.claim(e, r) then return end
+    r.requireArmy = true
     if e.state[0] == e.week then return Menu.refuse(r, text.closed()) end
     local groups: {Group} = {}
     for slot = 0, #e.troops - 1 do
@@ -162,6 +163,7 @@ local function transform(e: E.Visit, r: E.VisitResult)
     r.mana -= chance
     r.state[0] = e.week
     r.closed = true
+    r.refresh = "dialog"
     r.prompt = text.result({count = changed})
     r.sound = "TELPTOUT.wav"
 end

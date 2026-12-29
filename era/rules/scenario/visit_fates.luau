@@ -98,23 +98,62 @@ local function fate(correct: boolean): Fate
     return {kind = 22 + index - #curses, low = 0, high = 0}
 end
 
+-- Compare words case-insensitively. Any run of whitespace separates two
+-- words, and whitespace at either end of the answer is immaterial.
+local function words(text: string): string
+    local parts: {string} = {}
+    local first = 0
+    for i = 1, #text do
+        local c = string.byte(text, i)
+        if c == 32 or (c >= 9 and c <= 13) then
+            if first ~= 0 then table.insert(parts, string.sub(text, first, i - 1)) end
+            first = 0
+        elseif first == 0 then
+            first = i
+        end
+    end
+    if first ~= 0 then table.insert(parts, string.sub(text, first)) end
+    return string.upper(table.concat(parts, " "))
+end
+
+local function accepted(e: E.Visit): boolean?
+    if not e.human then return true end
+    if e.choice ~= 1 then return false end
+    local answer = words(e.query)
+    if answer == "" then return false end
+    for i = 0, #e.question.answers - 1 do
+        if words(e.question.answers[i]) == answer then return true end
+    end
+    if e.question.more then return nil end
+    return false
+end
+
 local function sphinx(e: E.Visit, r: E.VisitResult)
     if e.site < 10 or e.site > 13 or e.riddles == 0 then return end
     r.reply = "claim"
     if e.phase == 0 then
         local effort = 1280
         r.action = "riddle"
+        r.caption = e.question.caption
         r.phase = 1
         r.riddle = G.roll(0, e.riddles - 1)
         if e.human and e.movement < effort then
             r.reply = "refuse"
+            r.prompt = e.question.refused
         else
             r.movement = math.max(0, e.movement - effort)
         end
         return
     end
-    local gift = fate(e.choice == 1)
+    local correct = accepted(e)
+    if correct == nil then
+        r.action = "answers"
+        r.phase = 1
+        return
+    end
+    local gift = fate(correct)
     r.action = "fate"
+    r.prompt = if correct then e.question.right else e.question.wrong
     r.fate.kind = gift.kind
     r.fate.value = G.roll(gift.low, gift.high)
     r.fate.days = G.roll(1, 7)

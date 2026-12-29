@@ -70,10 +70,10 @@ class BattlePreparation {
     struct Loan {
         int id, owner, stats[4], mana;
     } m_loan[2];
-    enum Fountain { Venus, Hydromel, Berserker };
+    enum { SupplySlots = 3 };
     struct Blessing {
         int id, owner, stats[4], sealed;
-        bool spent[3], restored;
+        bool spent[SupplySlots], restored;
     } m_blessing[2];
     void describeBlessings(BattlePrepare& e) const;
     bool offer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r);

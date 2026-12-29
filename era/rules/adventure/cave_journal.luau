@@ -65,7 +65,7 @@ local function notes(e: E.HeroNotes, r: E.HeroNotesResult)
 end
 
 local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
-    if e.wealthy and e.goods.kind == "chest" then
+    if e.lessons[0] >= 3 and e.goods.kind == "chest" then
         r.increase = math.max(0, math.min(e.goods.quantity, e.goods.limit - e.goods.quantity))
     end
 end

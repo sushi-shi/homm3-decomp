@@ -103,6 +103,7 @@ local function pay(e: E.Visit, r: E.VisitResult, deal: Trade)
         r.refreshFunds = true
     elseif deal.reward == "vision" then
         r.reveal = amount
+        if amount > 0 then r.refresh = "afterMessage" end
     elseif deal.reward == "mana" then
         r.mana += amount
     elseif deal.reward == "recruits" then

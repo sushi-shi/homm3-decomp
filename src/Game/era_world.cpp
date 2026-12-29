@@ -1176,14 +1176,14 @@ void newDay()
         return;
     // OnEveryDay runs in decreasing script number. On Mondays the six
     // freelance companies are picked between the two schools' lessons.
-    prepareLessons(32);                   // 62, Battle Academy
+    prepareLessons(LessonPeriodEarly);
     if (!day.before(4300))
         return;
     if (monday)
         drawCompanies();                 // 57
     if (!day.before(4200))
         return;
-    prepareLessons(62);                   // 50, School of Wizardry
+    prepareLessons(LessonPeriodLate);
     if (!day.before(4100))
         return;
     if (!later)

@@ -432,9 +432,11 @@ static bool command(hero& h, const type_point& point, const char* choice,
         return false;
     const NewmapCell& cell = *gpGame->get_cell(point);
     const int type = cell.type == HERO && cell.GetHeroId() == h.id ? h.get_obscured_type() : cell.type;
+    const Controller controller = gpGame->IsHuman(h.playerOwner) ? HumanController : ComputerController;
     for (unsigned i = 0; i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
-        if (t.source != Visit || !attached(t, type, cell.objectIndex, true) || !eligible(t,view))
+        if (t.source != Visit || !attached(t, type, cell.objectIndex, true) || !eligible(t,view) ||
+            (t.controller != EitherController && t.controller != controller))
             continue;
         Call c = request(i,h,point,view);
         c.view.day.quantity = 1;
@@ -469,22 +471,12 @@ static bool command(hero& h, const type_point& point, const char* choice,
     return false;
 }
 
-int takeCatch(hero& h, const type_point& point, bool generated)
+bool stage(hero& h, const type_point& point, bool human, const char* choice, bool inspect)
 {
-    // A catch already paid for can be collected even with no movement.
-    // The encounter stays pending until challenge() settles it.
-    static const char* const catches[] = {"oddity","beast","chest","tunnel"};
-    for (int i = 0; i < (generated ? 4 : 3); ++i)
-        if (command(h,point,catches[i],NULL,i == 1))
-            return (i+1)*10;
-    return 0;
-}
-
-int fish(hero& h, const type_point& point, bool generated)
-{
-    if (!command(h,point,generated ? "explore" : "cast"))
-        return 0;
-    return takeCatch(h,point,generated);
+    if (!choice[0] || encounter() >= 0 || !authorized(h.playerOwner,human) ||
+        !MemoryActor::forHero(h.id,h.playerOwner).current())
+        return false;
+    return command(h,point,choice,NULL,inspect);
 }
 
 bool challenge(hero& h, const type_point& point, bool human, const char* choice, int unit, int count)

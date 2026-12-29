@@ -35,6 +35,7 @@ end
 local function showMap(r: E.VisitResult)
     r.expose = G.measure("power", 0, {low = 1, high = 32767})
     r.look = 2000
+    r.waitForView = true
     Menu.again(r, phase.offer)
 end
 

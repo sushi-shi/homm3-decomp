@@ -34,19 +34,19 @@ void groundDevil(army& stack);
 void readLandmarks(NewfullMap& map);
 void configureLandmarks();
 void seedChests();
+void seedEarlySites();
 void startSites();
 void joinArmy(hero* who, int type, int count, bool human);
 void reopenLandmarks();
 // The tavern takes part in the visits under a number no landmark has.
 enum { eTavernSite = 98 };
 // What the schools teach today.
-void prepareLessons(int site);
-void seedWells();
+void prepareLessons(int period);
 void applyChestCurses(combatManager& battle);
 void expireSkills();
 int schoolMastery(const hero* who, int skill);
 void castPrayers(combatManager& battle);
-void recordMixture(const hero& who);
+bool recordPowerLoss(const hero& who, int amount);
 int innateSkill(const hero* who, int skill);
 struct TownOrders;
 struct TownOrdersResult;

@@ -334,10 +334,8 @@ bool describe(AdventureOffer& e, const hero& visitor, const NewmapCell& cell,
     e.book = visitor.IsWieldingArtifact(eArtifactSpellbook);
     e.wisdom = visitor.SSLevel[eSecSkillWisdom];
     e.freeSpell = siteSpell(&cell);
-    const bool permanent = value && cell.type == PYRAMID &&
-        (cell.objectIndex == 9 || cell.objectIndex == 24 || cell.objectIndex == 32 || cell.objectIndex == 62);
     for (int i = 0; i < 4; ++i)
-        e.primary[i] = permanent ? innateSkill(&visitor,i) : visitor.GetStoredPrimarySkill(i);
+        e.primary[i] = visitor.GetStoredPrimarySkill(i);
     if (shrineKind(cell.type))
         spellFact(e.spells[0], visitor, cell.GetShrineSpell(), value);
     if (cell.type == SCHOLAR)
@@ -346,18 +344,7 @@ bool describe(AdventureOffer& e, const hero& visitor, const NewmapCell& cell,
         describeCover(e,cell);
     if (cell.type == WITCH_HUT)
         describeHut(e.lesson,visitor,cell.get_witch_skill(),human);
-    if (value && cell.type == PYRAMID && (cell.objectIndex == 32 || cell.objectIndex == 62)) {
-        // Both schools save the skill of the day in the low five bits.
-        const int stock = read(LandmarkState,tile(p)*8+1);
-        const int skill = stock & 31;
-        if (stock && skill < kNumSecSkills) {
-            SiteLesson& subject = e.lesson;
-            subject.kind = SubjectSecondary;
-            subject.topic = skill;
-            subject.mastery = visitor.SSLevel[skill];
-            subject.full = learnedSkills(&visitor) >= maxSkills();
-            copyText(subject.name,sizeof(subject.name),akSSkillTraits[skill].m_name);
-        }
+    if (value && cell.type == PYRAMID) {
         e.experienceValue = rate(visitor.turnExperienceToRVRatio);
         e.experienceIncrement = visitor.GetExperienceIncrement();
         e.goldValue = rate(gpGame->player[visitor.playerOwner].ai.resource_value[GOLD]);
@@ -449,9 +436,9 @@ void describeText(AdventureUse& e, const NewmapCell& cell)
             message(e,i,text ? text : key.c_str());
         }
     } else if (numbered(cell)) {
-        copyText(e.title, sizeof(e.title), abyssName(cell.type, cell.objectIndex));
-        for (int i = 0; i < 3; ++i)
-            message(e,i,abyssMessage(cell.objectIndex, i));
+        const char* name = abyssName(cell.type,cell.objectIndex);
+        if (name)
+            copyText(e.title,sizeof(e.title),name);
     }
 }
 
@@ -532,7 +519,7 @@ bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, 
     e.computer = !gpGame->IsHuman(h.playerOwner);
     e.difficulty = gpGame->sSetup.difficulty;
     e.sorcery = h.SSLevel[eSecSkillSorcery];
-    e.wealthy = read(HermitWealth,h.id) >= 3;
+    journalLessons(h.id,e.lessons);
     e.month = max(1,int(gpGame->month));
     e.notices = human && goods.kind == GoodsPile && showMessage(h.playerOwner,SorceryNotice);
     e.follow = follow;
@@ -762,8 +749,10 @@ bool AdventureVisit::enter()
             snapshotGuards(e.guard,*cell,p);
         e.classes = advancedClasses() && unsigned(h->hero_class) < kNumHeroClasses;
         e.market = marketplace(*cell);
-        for (int item = 0; item < 8; ++item)
-            e.cargo[item] = max(0,read(CaveGoods,m_id*8+item));
+        const bool contracts = provides(listener,"contracts");
+        if (contracts)
+            for (int item = 0; item < 8; ++item)
+                e.cargo[item] = max(0,read(CaveGoods,m_id*8+item));
         e.water = cell->GroundSet == eTerrainWater;
         copyText(e.name,sizeof(e.name),h->name);
         if (!emitOne(listener,e,r))
@@ -782,6 +771,7 @@ bool AdventureVisit::enter()
             (r.ask && (fight || r.block || !r.text[0])) || r.cargo > e.cargo[r.item] ||
             (r.task && (fight || r.block)) ||
             (r.task == EntryTaskDeliver && (delivered || r.ask || r.cargo || paymentRequested(r.payment))) ||
+            ((r.cargo || r.task == EntryTaskTrail) && !contracts) ||
             ((r.task == EntryTaskClue || r.task == EntryTaskTrail) && (m_kind != OBELISK || !m_human)) ||
             (r.task == EntryTaskMonsters && m_kind != MONSTER) ||
             ((r.task == EntryTaskClue || r.task == EntryTaskOpal) && !e.classes) ||

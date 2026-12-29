@@ -23,6 +23,7 @@ local function enter(e: E.Visit, r: E.VisitResult, stake: number, hasArtifacts: 
     local index = Menu.pick(e, r, machine, title, machines)
     if not index then return end
     r.movement = e.movement - movement
+    if movement ~= 0 then r.refresh = "locators" end
     r.memo[0] = machines[index].id
     if not e.human then r.personal[0] = e.day end
     Menu.again(r, ready)
@@ -87,6 +88,7 @@ local function play(e: E.Visit, r: E.VisitResult)
     end
 
     local reels = draw(e, artifacts, pool)
+    r.hideArtifactNames = artifacts
     Menu.charge(r, stake)
     r.memo[1] += 1
     local win = reels[1] == reels[2] and reels[1] == reels[3]

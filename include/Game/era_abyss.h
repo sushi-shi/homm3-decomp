@@ -14,6 +14,7 @@ namespace Era {
 const TAdventureObjectType Warehouse = TERRAIN_RIVER_4, AbyssPlace = TERRAIN_ROAD_1;
 enum { Colosseum = 2, Gazebo = 6, SpellMarket = 12 };
 
+void configureAbyss();
 // At the start of a map. The number counts the places of one kind from 0.
 void prepareAbyss(NewmapCell* cell, int number);
 // Each week.
@@ -25,7 +26,6 @@ int warehouseStock(const NewmapCell* cell);
 int emptyWarehouse(NewmapCell* cell, int player);
 // Shared by visit, weekly restock and both forms of the map hint.
 int abyssVisitKey(const NewmapCell& entrance, int heroId);
-const char* abyssMessage(int kind, int index);
 void visitWarehouse(hero* who, NewmapCell* cell, bool human);
 bool abyssHint(char* buffer, const NewmapCell* cell, const hero* who, int player, bool popup);
 // For a computer's hero.
