@@ -427,7 +427,7 @@ void THillFortWindow::UpgradeSlot(i32 which, bool show_message)
             && slot[which].m_upgrade != eCreatureNone) {
             TCreatureType upgraded =
                 slot[which].m_upgrade;
-            Era::upgradeRank(gpGame->GetCurrHero()->heroArmy, which, upgraded);
+            Era::Troops::train(gpGame->GetCurrHero()->heroArmy, which, upgraded);
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
             for (i32 i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];

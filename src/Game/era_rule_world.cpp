@@ -171,7 +171,7 @@ struct WorldOrder::Change {
             return false;
         mana = int(mp);
         movement = int(steps);
-        int extra = walletRows(wallet, balance) + troops.rows();
+        int extra = walletRows(wallet, balance);
         if (awards[Credit] && !read(RuleCredits, h->id))
             ++extra;
         if (awards[Practice] && !read(RulePractice, h->id))

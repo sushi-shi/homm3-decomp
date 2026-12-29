@@ -504,6 +504,9 @@
     <ClCompile Include="era_store.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_troops.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_hooks.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1503,6 +1506,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_ranks.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\era_troops.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_relics.h">

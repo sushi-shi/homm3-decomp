@@ -168,7 +168,7 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r, const ActorMem
         if (h.experience != e.hero.experience || h.Level != e.hero.level ||
             h.experience > INT_MAX - r.experience || !troops.prepare(h.id, e.player, e.army, edits, false))
             return false;
-        int rows = troops.rows();
+        int rows = 0;
         for (i = 0; i < 7; ++i)
             if (growth[i] && !read(GatheredTroops, h.id * 7 + i))
                 ++rows;

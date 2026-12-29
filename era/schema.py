@@ -1003,19 +1003,6 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
 
 
 
-# Bound movement endpoints. Two-slot operations use positions 0 and 1.
-# In a whole-army operation positions 7..13 belong to the incoming army.
-# Sync and restore reconcile one saved row with the current occupant.
-# A changed species can be a native upgrade, a transformation or a fresh stack.
-stackMove = Choice("split combine merge trade arrival upgrade recruit replace purchase camp reform sync restore inherit")
-stackPortion = record("StackPortion", unit=integer, count=stock, experience=wrapping,
-                      banner=Range(-1,8), banners=amount)
-stackAward = record("StackAward", experience=wrapping, banner=Range(-1,8), banners=amount)
-event("StackChange", dict(kind=stackMove, slots=Range(1,14), before=Array(stackPortion,14),
-                          unit=Array(integer,14), count=Array(stock,14), sources=Array(Range(0,16383),14),
-                          upgraded=bool),
-      dict(refuse=bool, after=Array(stackAward,14)), query=True)
-
 # The creature table starts with the imported lines. Kind and detail carry
 # the byte codes of crexpbon.txt. A zero kind marks a free row.
 rankByte = Range(0,255)
@@ -2570,7 +2557,7 @@ def generate():
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
-                           ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
+                           ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),

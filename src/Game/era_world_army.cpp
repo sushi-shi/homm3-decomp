@@ -10,8 +10,8 @@
 #include <limits.h>
 #include <vector>
 
-// Troops, whoever holds them. Every change goes through the bookkeeping of
-// stack experience, so a stack keeps or loses its rank as in any exchange.
+// Troops, whoever holds them. Every change goes through era_troops.cpp, so a
+// stack keeps or loses the numbers of the rules as in any exchange.
 namespace Era {
 namespace World {
 
@@ -20,6 +20,39 @@ enum { Places = armyGroup::ARMY_GROUP_SLOT_COUNT, HolderShift = 20 };
 int armyOf(Holder holder, int index)
 {
     return index < 0 ? -1 : (int(holder) << HolderShift) | index;
+}
+
+Holder holderOf(int army) { return Holder(army >> HolderShift); }
+int holderIndex(int army) { return army & ((1 << HolderShift) - 1); }
+
+// The row of a table that an army lies in, -1 if it is elsewhere.
+template <class Row>
+static int rowOf(const Row* first, int rows, const armyGroup& group)
+{
+    const char* at = reinterpret_cast<const char*>(&group);
+    const char* begin = reinterpret_cast<const char*>(first);
+    return rows > 0 && at >= begin && at < reinterpret_cast<const char*>(first + rows) ? int((at - begin) / sizeof(Row)) : -1;
+}
+
+template <class Row>
+static int rowOf(const std::vector<Row>& rows, const armyGroup& group)
+{
+    return rows.empty() ? -1 : rowOf(&rows[0], int(rows.size()), group);
+}
+
+int armyNumber(const armyGroup& group)
+{
+    if (!gpGame)
+        return -1;
+    const int rows[] = {
+        rowOf(gpGame->heroPool, kNumHeroes, group), rowOf(gpGame->townPool, group), rowOf(gpGame->garrisonPool, group),
+        rowOf(gpGame->minePool, group), rowOf(gpGame->generatorPool, group), rowOf(gpGame->creature_banks, group),
+        rowOf(gpGame->worldMap.BlackBoxList, group)
+    };
+    for (int holder = 0; holder < sizeof(rows) / sizeof(rows[0]); ++holder)
+        if (rows[holder] >= 0 && findArmy(armyOf(Holder(holder), rows[holder])) == &group)
+            return armyOf(Holder(holder), rows[holder]);
+    return -1;
 }
 
 // A band on the map is a creature and a number, or a saved formation. It
@@ -116,9 +149,9 @@ int armyPut(armyGroup& self, Call& c)
     if (count && !ordinaryUnit(c.args[1]))
         return refuse(c, "this game lacks the creature");
     if (count)
-        setStack(self, slot, c.args[1], count);
+        Troops::put(self, slot, c.args[1], count);
     else if (occupied(self, slot))
-        removeStack(self, slot);
+        self.Dismiss(slot);
     return Done;
 }
 
@@ -143,7 +176,7 @@ int armyAdd(armyGroup& self, Call& c)
             place = j;
     if (place < 0 || (occupied(self, place) && count > INT_MAX - self.numTroops[place]))
         return refuse(c, "the army has no room");
-    setStack(self, place, unit, count + (occupied(self, place) ? self.numTroops[place] : 0));
+    Troops::put(self, place, unit, count + (occupied(self, place) ? self.numTroops[place] : 0));
     return keep(c.id, c);
 }
 
@@ -152,7 +185,7 @@ static void clearPlace(armyGroup& self, int slot, int army)
 {
     if (army >> HolderShift == HeldByHero)
         releaseBanners(self, slot);
-    removeStack(self, slot);
+    self.Dismiss(slot);
 }
 
 int armySet(armyGroup& self, Call& c)
@@ -169,12 +202,13 @@ int armySet(armyGroup& self, Call& c)
     // Banks and events may hold a commander among their guards.
     if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !commanderUnit(unit)))
         return refuse(c, "this game lacks the creature");
-    setStack(self, slot, unit, count);
+    Troops::put(self, slot, unit, count);
     return keep(c.id, c);
 }
 
 // ----------------------------------------------------------------- Troop
 
+int troopId(armyGroup&, Call& c) { return number(c, c.id); }
 int troopSlot(armyGroup&, Call& c) { return number(c, (c.id & 7) + 1); }
 
 int troopCreature(armyGroup& self, Call& c)
@@ -186,8 +220,7 @@ int troopCreature(armyGroup& self, Call& c)
 int troopFree(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;
-    struct Era::TroopSlot troops[armyGroup::ARMY_GROUP_SLOT_COUNT] = {{0}};
-    return number(c, occupied(self, slot) && snapshotArmy(troops, self) && !troops[slot].banners);
+    return number(c, occupied(self, slot) && !Troops::burdened(self, slot));
 }
 
 int troopCount(armyGroup& self, Call& c)
@@ -205,7 +238,7 @@ int troopCountSet(armyGroup& self, Call& c)
     if (!occupied(self, slot))
         return c.args[0] ? refuse(c, "the place is empty") : Done;
     if (c.args[0])
-        setStack(self, slot, self.armies[slot], c.args[0]);
+        Troops::put(self, slot, self.armies[slot], c.args[0]);
     else
         clearPlace(self, slot, holder);
     return keep(c.id >> 3, c);
@@ -231,7 +264,7 @@ int troopBecome(armyGroup& self, Call& c)
         return refuse(c, "the place is empty");
     if (!ordinaryUnit(c.args[0]))
         return refuse(c, "this game lacks the creature");
-    retrain(self, slot, c.args[0]);
+    Troops::become(self, slot, c.args[0]);
     return self.armies[slot] == c.args[0] ? keep(c.id >> 3, c) : refuse(c, "the stack cannot change");
 }
 

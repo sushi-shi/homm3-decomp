@@ -487,7 +487,7 @@ void charterDay()
                     change=true;
                 }
             }
-            if (change) syncRanks(army);
+            if (change) Troops::settle(army);
         }
     if (rules.resetVisits)
         for (i=0; i<kNumHeroes; ++i) {

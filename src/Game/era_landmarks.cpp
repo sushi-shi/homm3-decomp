@@ -654,7 +654,7 @@ static void hireArmy(hero* who, const VisitResult& r)
 // up; a computer player gives up what it values least.
 void joinArmy(hero* who, int type, int count, bool human)
 {
-    if (addStack(who->heroArmy, type, count, -1))
+    if (who->heroArmy.Add(TCreatureType(type), count, -1))
         return;
     if (human)
         do_monster_join_dialog(who, TCreatureType(type), count);

@@ -343,7 +343,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         armyGroup& group=who->heroArmy;
         if ((!r.value || group.armies[r.index]!=r.object) && !releaseBanners(group,r.index))
             return false;
-        setStack(group,r.index,r.object,r.value);
+        Troops::put(group,r.index,r.object,r.value);
         return group.numTroops[r.index]==r.value;
     }
     case EditRanks: case EditTraining: {
@@ -353,7 +353,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
     case Development::FillSlots:
         for (i=0;i<7;++i)
             if (who->heroArmy.armies[i]==eCreatureNone)
-                addStack(who->heroArmy,r.index,r.value,i);
+                who->heroArmy.Add(TCreatureType(r.index),r.value,i);
         return true;
     case EditGear: case EditScroll: {
         const type_artifact item=itemOf(r);

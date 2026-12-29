@@ -237,7 +237,7 @@ static void comeBack(hero* who,int unit,int experience)
         before[i] = c.unit==unit ? c.count : 0;
         trained[i] = before[i] ? __int64(c.experience)*before[i] : 0;
     }
-    if (!addStack(group,unit,1,-1))
+    if (!group.Add(TCreatureType(unit),1,-1))
         do_monster_join_dialog(who,TCreatureType(unit),1);
     for (i = 0; i < 7; ++i)
         if (group.armies[i]==unit && group.numTroops[i]==before[i]+1) {
@@ -274,7 +274,7 @@ bool selectHench(hero* who,int slot,bool human,const army* field)
         if (group.numTroops[slot]==1) {
             if (!releaseBanners(who, slot))
                 return false;
-            removeStack(group,slot);
+            group.Dismiss(slot);
         } else if (group.numTroops[slot]>1) {
             if (!group.Add(group.armies[slot], -1, slot))
                 return false;

@@ -232,9 +232,9 @@ void givePrize(hero& who, const AdventureCache& e, const AdventureChange& change
     const int id = change.prizeId;
     switch (change.prize) {
     case CacheUpgrade:
-        syncRanks(who.heroArmy);
+        Troops::settle(who.heroArmy);
         who.heroArmy.armies[id] = TCreatureType(e.upgrades[id]);
-        syncRanks(who.heroArmy);
+        Troops::settle(who.heroArmy);
         break;
     case CacheArtifacts: {
         for (int i = 0; i < 2; ++i)

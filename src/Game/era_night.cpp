@@ -456,7 +456,7 @@ static void rewardRescue(const NightHero& actor, int survivors, const VisitCards
             who = actor.get();
             if (!who)
                 return;
-            if (!addStack(who->heroArmy, r.ally, r.aided, -1))
+            if (!who->heroArmy.Add(TCreatureType(r.ally), r.aided, -1))
                 do_monster_join_dialog(who, TCreatureType(r.ally), r.aided);
             refreshMapLocators();
             return;
@@ -624,10 +624,10 @@ static bool resolveCards(NightHero actor, const Listener& listener, const type_p
     if (r.primary >= 0)
         who->AdjustPrimarySkill(r.primary, r.points);
     if (r.exchange >= 0) {
-        clearRank(who->heroArmy, r.slot);
+        Troops::leave(who->heroArmy, r.slot);
         who->heroArmy.armies[r.slot] = TCreatureType(r.exchange);
         who->heroArmy.numTroops[r.slot] = r.amount;
-        syncRanks(who->heroArmy);
+        Troops::settle(who->heroArmy);
         if (visit.human)
             refreshMapLocators();
     }

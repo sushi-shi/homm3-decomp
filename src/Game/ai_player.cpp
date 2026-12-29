@@ -1438,7 +1438,7 @@ void type_AI_player::purchase_buildings()
 // construction. Keep the best affordable purchase.
 void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 {
-    Era::RankTrade ranks(current_town->get_army(), &current_hero->heroArmy);
+    Era::Troops::Trade ranks(current_town->get_army(), &current_hero->heroArmy);
     playerData* player = &gpGame->player[team];
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
@@ -1745,7 +1745,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
                                       hero* second_hero,
                                       bool newHasAngelicAlliance)
 {
-    Era::RankTrade ranks(*source_army, &current_hero->heroArmy);
+    Era::Troops::Trade ranks(*source_army, &current_hero->heroArmy);
     m_hasAngelicAlliance = newHasAngelicAlliance;
     army = &current_hero->heroArmy;
     adjacent_army = source_army;
@@ -2110,7 +2110,7 @@ void type_AI_creature_purchaser::do_purchase(
     i32* const new_funds, bool allow_trade,
     bool newHasAngelicAlliance)
 {
-    Era::RankTrade ranks(new_adjacent_army ? *new_adjacent_army : *new_army, new_adjacent_army ? new_army : NULL);
+    Era::Troops::Trade ranks(new_adjacent_army ? *new_adjacent_army : *new_army, new_adjacent_army ? new_army : NULL);
     army = new_army;
     adjacent_army = new_adjacent_army;
     morale = new_morale;
@@ -3462,7 +3462,7 @@ static i32 value_of_hiring(town* current_town, hero* candidate,
     type_AI_creature_purchaser purchaser(player_id, current_town);
 
     // This trial restores the hero and never accepts its purchases.
-    Era::RankTrade preview(candidate->heroArmy, &town_army);
+    Era::Troops::Trade preview(candidate->heroArmy, &town_army);
     candidate->playerOwner = static_cast<char>(player_id);
     candidate->turnExperienceToRVRatio = 0;
     memcpy(resources, player->resources, sizeof(resources));

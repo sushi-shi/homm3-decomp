@@ -313,7 +313,7 @@ void construction(town& city,int building)
 // stay as they are. -1 if the recruits do not fit.
 //
 //   P P S . . . .   +  A   ->   P . S A   (P 5, P 7 joined to P 12)
-static int quarter(const armyGroup& group,int unit,armyGroup& after,RankMerge& ranks)
+static int quarter(const armyGroup& group,int unit,armyGroup& after,Troops::Merge& ranks)
 {
     TroopSlot before[7];
     if (!snapshotArmy(before,group))
@@ -348,7 +348,7 @@ static int quarter(const armyGroup& group,int unit,armyGroup& after,RankMerge& r
 int recruitRoom(town& city,int unit)
 {
     armyGroup after;
-    RankMerge ranks;
+    Troops::Merge ranks;
     const int slot=quarter(city.defenders(),unit,after,ranks);
     return slot<0 ? 0 : after.armies[slot]==unit ? INT_MAX-after.numTroops[slot] : INT_MAX;
 }
@@ -387,7 +387,7 @@ bool recruitAt(town& city,int dwelling,int count)
             return false;
     armyGroup& group=city.defenders();
     armyGroup after;
-    RankMerge ranks;
+    Troops::Merge ranks;
     const int slot=quarter(group,unit,after,ranks);
     after.numTroops[slot]=count+(after.armies[slot]==unit ? max(0,int(after.numTroops[slot])) : 0);
     after.armies[slot]=TCreatureType(unit);

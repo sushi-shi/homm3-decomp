@@ -502,6 +502,25 @@ takes it along to the next map of a campaign. `State.band` belongs to a
 band that wanders over the map and goes where it goes. A battle that is
 fought again starts from the numbers it found.
 
+`State.troop` names a number that goes with the troops of an army place,
+into another place, another army, a town, a battle and home again. It is
+gone with the troops. The declaration says how stacks share the number:
+
+| Sharing | 20 with 300 join 30 with 100 | 10 leave a stack of 40 with 80 |
+| --- | --- | --- |
+| `"average"` | 50 with 180 | 30 with 80, 10 with 80 |
+| `"divide"` | 50 with 400 | 30 with 60, 10 with 20 |
+| `"total"` | 50 with 400 | 30 with 80, 10 with 0 |
+| `"first"` | 50 with 100 | 30 with 80, 10 with 0 |
+
+Recruits bring zero. Of two `"first"` numbers the receiving stack's is
+kept, but the arriving one's when a player drops a stack on another or
+whole armies join. `State.troop("camp.trophies", "total", {limit = 4})`
+keeps stacks apart that have more than four trophies together, and
+`{upgrade = 75}` leaves three quarters of a number when the troops are
+upgraded. The guards of mines, dwellings and banks can carry numbers too,
+a band that stands on the map cannot.
+
 `BuildingUsed` comes when a person clicks a building in the town screen.
 Set `r.handled` to take the place of what the game does there. The
 [war machine shop](rules/battle/machine_shop.luau) sells at the smithy

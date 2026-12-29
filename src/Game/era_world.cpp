@@ -645,31 +645,6 @@ static bool validStateValue(Field field, int value)
     }
 }
 
-// Each slot has a type row and up to four associated values. Skip the
-// unoccupied parts of all pools and keep banner orders independent.
-static void restoreStackRecords()
-{
-    if (!beginRankRestore())
-        return;
-    const Field fields[] = {StackType, StackCount, StackXP, StackBanner, BannerCount};
-    for (int i=0; i<sizeof(fields)/sizeof(fields[0]); ++i) {
-        const Field field = fields[i];
-        State::iterator it = g_state.lower_bound(key(field,0));
-        while (it != g_state.end() && (it->first >> 24) == field) {
-            const unsigned id = it->first;
-            const int slot = id & 0xffffff;
-            if (field == StackType) {
-                // A stale type may erase its own row and the next field.
-                restoreRank(slot);
-                it = g_state.lower_bound(id+1);
-            } else if (!read(StackType, slot)) {
-                g_state.erase(it++);
-            } else {
-                ++it;
-            }
-        }
-    }
-}
 
 bool loadState(TAbstractFile* in, bool allowModules)
 {
@@ -691,7 +666,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         Rules::resetRosterValues();
         clearState();
         startMemory();
-        restoreStackRecords();
         return true;
     }
     if (count != sizeof(header) || header[0] != Signature ||
@@ -761,7 +735,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     // price and finally apply the current player's discount.
     loadCharter();
     loadGarrisons();
-    restoreStackRecords();
     charterPrices(giCurPlayer);
     loadSpecies();
     loadWeek();

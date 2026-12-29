@@ -1832,7 +1832,7 @@ void townManager::SetupTown(bool fade)
                 .m_sprite_name);
     }
 
-    Era::cleanTownGarrison(*currTown);
+    Era::Troops::clean(currTown->ownTroops());
     RedrawTownScreen();
     if (fade)
         gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);

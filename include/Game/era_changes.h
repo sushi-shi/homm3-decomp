@@ -29,16 +29,19 @@ bool hasTroopChange(const TroopChange& edit);
 bool canAdjustArmy(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
 
 // Prepare after the last modal. Only the offered slots can change. Validation
-// and projection precede memory reservation and applying never runs a script.
+// precedes memory reservation and applying never runs a script.
 class PendingArmy {
-    enum Edit { Resize, Replace, Upgrade, Train, Fresh };
-    Formation m_after[7];
-    int m_army, m_rows, m_touched, m_replaced;
+    enum Edit { Keep, Resize, Replace, Upgrade, Train, Fresh };
+    struct Order {
+        Edit edit;
+        int unit, count, experience;
+    };
+    Order m_orders[7];
+    int m_army;
     PendingArmy(const PendingArmy&);
     void operator=(const PendingArmy&);
     void clear();
-    bool project(int armyId, int slot, const TroopSlot& before,
-                 Edit edit, int unit, int count, int experience = 0);
+    void plan(int slot, Edit edit, int unit, int count, int experience = 0);
 public:
     PendingArmy() { clear(); }
     bool prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
@@ -47,7 +50,6 @@ public:
     // Counts may grow or shrink in a live hero, town, garrison or mine.
     // The caller supplies the authorized pool entry and signed deltas.
     bool resize(armyGroup& group, const TroopSlot* slots, const int* deltas);
-    int rows() const { return m_army < 0 ? 0 : m_rows; }
     void apply();
 };
 }

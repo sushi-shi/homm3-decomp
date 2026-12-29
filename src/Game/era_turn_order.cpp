@@ -476,7 +476,7 @@ bool applyRequest(const Listener& listener, const MemoryActor& actor,
         return false;
     }
     PendingMemory pending;
-    const int rows = walletRows(e.wallet, r.payment) + troops.rows();
+    const int rows = walletRows(e.wallet, r.payment);
     if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
         return false;
     if (e.player >= 0)

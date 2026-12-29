@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_RANKS_H
 #define HOMM3_ERA_RANKS_H
 
+#include "era_troops.h"
+
 class hero;
 class heroWindow;
 class town;
@@ -14,7 +16,6 @@ void trainingRates(TrainingPolicy& rates);
 // Option 900, including a temporary activation for a fight with guards.
 bool battleRanks();
 void resetRanks();
-void grantTraining(armyGroup& group, int value);
 void heroTraining(hero* who,int gain);
 void creditExperience(hero* who, int award, int credited);
 int settleExperience(hero* who);
@@ -33,39 +34,11 @@ public:
     void retry();
     void finish(bool retain, int winner = -1);
 };
-// Temporary copies of v43 data. No pointers or generations are serialized.
+// The troops of a place with their experience, for a calculation.
 struct Formation {
     int type, count, xp, standard, banners;
 };
-struct StackChangeResult;
-
-// An AI exchange can include several swaps and purchases. Only the outer
-// owner settles the final armies. Discarding a trial never writes a row.
-class RankTrade {
-    RankTrade* m_parent;
-    armyGroup* m_groups[2];
-    Formation m_pool[14];
-    RankTrade(const RankTrade&);
-    void operator=(const RankTrade&);
-public:
-    RankTrade(armyGroup& first, armyGroup* second);
-    ~RankTrade();
-    static bool covers(const armyGroup& group);
-    void commit(bool fresh = false);
-};
 void configureRanks(bool playing);
-bool beginRankRestore();
-void restoreRank(int key);
-class RankMerge {
-    int m_sources[7];
-public:
-    RankMerge();
-    void absorb(int slot, int source);
-    void combine(int slot, int other);
-    bool commit(const armyGroup& target, const armyGroup& after, const armyGroup* source = 0);
-};
-bool combineRanks(armyGroup& src, int from, armyGroup& dest, int to);
-bool recruitRanks(armyGroup& group, int slot, int type, int count);
 // The army and the specific occupant that a dialog offered. A nested
 // rank window may legitimately edit a banner before its parent closes.
 class StackSelection {
@@ -81,30 +54,17 @@ public:
 // The split window previews both ranks before the player commits the transfer.
 class SplitHint {
     StackSelection m_left, m_right;
-    bool project(int left, int right, StackChangeResult& result) const;
+    Troops::Load m_from, m_to;
+    bool project(int left, int right, Formation after[2]) const;
 public:
     SplitHint(const armyGroup& source, int from, const armyGroup& target, int to);
     void preview(int left, int right, int& leftXP, int& rightXP) const;
     void show(heroWindow& window, int label, int left, int right) const;
     bool confirm(armyGroup& source, int from, armyGroup& target, int to, int right) const;
 };
-bool splitRanks(armyGroup& src, int from, armyGroup& dest, int to, int newSize, int joinedType = -1);
-bool swapRanks(armyGroup& src, int from, armyGroup& dest, int to);
-bool displaceTroops(armyGroup& src, int slot, int back, hero& dest, int to, int count);
-void clearRank(armyGroup& group, int slot, bool departing = false);
-void syncRanks(armyGroup& group);
-bool reformArmy(armyGroup& group, const armyGroup& after);
-int addStack(armyGroup& group, int type, int count, int slot);
-void removeStack(armyGroup& group, int slot);
-void cleanTownGarrison(town& city);
-bool upgradeRank(armyGroup& group, int slot, int type);
-void computerUpgradeRank(armyGroup& group, int slot, int type);
-void placedRanks(hero& who);
-void retrain(armyGroup& group, int slot, int type, int count = 0);
 int training(const armyGroup& group, int slot, int& maximum);
 // What a stack needs for rank ten. The most that it can hold is more.
 int rankTen(armyGroup& group, int slot);
-int veteran(armyGroup& group, int slot, int defeated, bool human);
 void henchRank(army& stack,int experience,int banner);
 bool releaseBanners(hero* who,int slot);
 bool releaseBanners(const armyGroup& group, int slot);
@@ -112,8 +72,6 @@ void setTraining(armyGroup& group,int slot,int experience);
 // HE:C0 of WoG with an experience, by the numbers of its modes.
 enum TrainingMode { SetPoints = 2, AddPoints = 3, AddRanks = 4, SetRanks = 12 };
 void changeTraining(armyGroup& group,int slot,int value,TrainingMode mode);
-// HE:C0 with a creature and a number.
-void setStack(armyGroup& group,int slot,int type,int count);
 int rankOf(int unit,int experience);
 // The number of a stack, with the marks of its experience and of its banners in a
 // line above it.

@@ -472,7 +472,7 @@ bool turnPrize(const Listener& listener, const MemoryActor& actor, const Turn& e
     const TurnPrize& p = r.hero.prize;
     const int id = p.id;
     const int flag = trainingFlag(p.kind);
-    const int rows = troops.rows() + int(flag && !read(TrainedType, id));
+    const int rows = int(flag && !read(TrainedType, id));
     PendingMemory pending;
     if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
         return false;

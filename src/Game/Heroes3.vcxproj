@@ -242,6 +242,7 @@
     <ClCompile Include="era_world_game.cpp" />
     <ClCompile Include="era_hooks.cpp" />
     <ClCompile Include="era_store.cpp" />
+    <ClCompile Include="era_troops.cpp" />
     <ClCompile Include="era_rule_battle.cpp" />
     <ClCompile Include="era_rule_field.cpp" />
     <ClCompile Include="era_rule_hits.cpp" />
@@ -585,6 +586,7 @@
     <ClInclude Include="..\..\include\Game\era_occasion.h" />
     <ClInclude Include="..\..\include\Game\era_rank_window.h" />
     <ClInclude Include="..\..\include\Game\era_ranks.h" />
+    <ClInclude Include="..\..\include\Game\era_troops.h" />
     <ClInclude Include="..\..\include\Game\era_relics.h" />
     <ClInclude Include="..\..\include\Game\era_rematch.h" />
     <ClInclude Include="..\..\include\Game\era_repairs.h" />

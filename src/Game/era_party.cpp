@@ -148,9 +148,9 @@ void HourglassBattle::settle(hero* who, bool victory, bool escaped)
     int i;
     if (r.forfeit)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
-            removeStack(who->heroArmy,i);
+            who->heroArmy.Dismiss(i);
     if (r.imps)
-        addStack(who->heroArmy,eCreatureImp,r.imps,0);
+        who->heroArmy.Add(eCreatureImp,r.imps,0);
     if (r.cost)
         who->AdjustPrimarySkill(ePriSkillPower,-r.cost);
     if (r.surrenderItem && who->get_artifact(TArtifactSlot(m_slot)).type == eArtifactHourglassOfTheEvilHour)

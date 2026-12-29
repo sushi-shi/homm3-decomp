@@ -555,6 +555,6 @@ bool uniteElves(hero* who, int slot)
                 after.armies[i] = eCreatureNone;
         }
     }
-    return reformArmy(group, after);
+    return Troops::reform(group, after);
 }
 }

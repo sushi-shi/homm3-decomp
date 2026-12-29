@@ -523,9 +523,9 @@ static bool supplies(hero* h,int player,bool full)
     if (h) {
         for (int j=0;j<7;++j) {
             if (!full && h->heroArmy.armies[j]!=eCreatureNone)
-                removeStack(h->heroArmy,j);
+                h->heroArmy.Dismiss(j);
             else if (full && (h->heroArmy.armies[j]==eCreatureNone || h->heroArmy.numTroops[j]<=0))
-                addStack(h->heroArmy,eCreatureSacredPhoenix,5,j);
+                h->heroArmy.Add(eCreatureSacredPhoenix,5,j);
         }
         h->currMobility=full ? 1000000 : 0;
         h->mana=full ? 10000 : 0;
@@ -583,10 +583,10 @@ static bool changeStack(hero* h,const EditDialogResult& r)
     if (unsigned(r.index)>=7 || group.armies[r.index]==eCreatureNone)
         return false;
     if (r.value<=0)
-        removeStack(group,r.index);
+        group.Dismiss(r.index);
     else {
         group.numTroops[r.index]=r.value;
-        syncRanks(group);
+        Troops::settle(group);
     }
     return true;
 }
@@ -599,7 +599,7 @@ static bool creatures(hero* h,const EditDialogResult& r,bool ask)
     if (r.mode==2) {
         for (i=0;i<7;++i)
             if (group.armies[i]==r.index)
-                removeStack(group,i);
+                group.Dismiss(i);
         return true;
     }
     if (!unitAvailable(r.index) && !isMachine(r.index))
@@ -607,7 +607,7 @@ static bool creatures(hero* h,const EditDialogResult& r,bool ask)
     for (i=0;i<7;++i)
         if (group.armies[i]==r.index && group.numTroops[i]>INT_MAX-r.value)
             return false;
-    if (addStack(group,r.index,r.value,-1))
+    if (group.Add(TCreatureType(r.index),r.value,-1))
         return true;
     if (!ask)
         return false;

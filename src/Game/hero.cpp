@@ -721,7 +721,7 @@ void hero::PlaceInMap(i32 iPlayer, type_point point, bool reset_flags)
     CMCRecruitHero change(id, point, giCurPlayer);
     SendMapChange(&change);
     if (reset_flags)
-        Era::placedRanks(*this);
+        Era::Troops::arrive(*this);
 }
 
 void hero::assignMapPosition(i32 iPlayer, type_point point, bool reset_flags)

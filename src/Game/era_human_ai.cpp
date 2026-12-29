@@ -830,7 +830,7 @@ static bool priceTroops(const playerData& p,int original,int target,int quantity
 static bool moveTroops(armyGroup& src,int slot,int count,armyGroup& target,int to,int type)
 {
     const int size=target.numTroops[to]+count;
-    if (!splitRanks(src,slot,target,to,size,type))
+    if (!Troops::transfer(src,slot,target,to,size,type))
         return false;
     src.numTroops[slot]-=count;
     if (!src.numTroops[slot]) src.armies[slot]=eCreatureNone;
@@ -950,7 +950,7 @@ void ArmyRecord::won(hero* h,int side) const
         return;
     heroWon(*h,side==0,army[side],unsigned(id[1-side])<kNumHeroes ? gpGame->GetHero(THeroID(id[1-side])) : NULL,
             owner[1-side],side ? -1 : mana,human);
-    syncRanks(h->heroArmy);
+    Troops::settle(h->heroArmy);
 }
 
 // An attacker who lost leaves the morning's list.

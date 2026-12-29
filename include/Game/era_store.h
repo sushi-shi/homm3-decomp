@@ -23,10 +23,14 @@ namespace Era {
 // and a stack. They are forgotten when the battle ends and never saved. When
 // a battle is fought again, the saved numbers go back to what they were before
 // it, and those of the battle and its sides stay. The stacks are new ones.
+//
+// A number of an army place belongs to the troops there and goes where they
+// go. era_troops.cpp reads and moves those numbers. The store only keeps
+// them, together with how each of these fields is shared.
 namespace Store {
 // Saved with each field. Append new scopes and keep the span.
 enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeRow, ScopeCareer, ScopeLuggage,
-             ScopeBand, ScopeCount, ScopeSpan = 16,
+             ScopeBand, ScopeTroop, ScopeCount, ScopeSpan = 16,
              // Those of a battle come after all that are saved.
              ScopeBattle = ScopeSpan, ScopeSide, ScopeStack };
 struct BattleKey {
@@ -35,6 +39,31 @@ struct BattleKey {
 };
 bool operator<(const BattleKey& a, const BattleKey& b);
 typedef std::map<BattleKey, int> BattleValues;
+// What becomes of a troop's number when stacks join and part:
+//
+//                20 with 300, 30 with 100    of 40 with 80, 10 leave
+//    average     50 with 180                 30 with 80, 10 with 80
+//    divide      50 with 400                 30 with 60, 10 with 20
+//    total       50 with 400                 30 with 80, 10 with 0
+//    first       50 with 300                 30 with 80, 10 with 0
+//
+// The troops named first receive the others. Where a whole army joins or a
+// player drops one stack on another, the arriving number counts as the first.
+// `limit` is the most that a stack can hold of a number that adds up, 0 for
+// any. `upgrade` is the percentage that is left when the troops become a
+// better kind.
+enum Sharing { ShareAverage, ShareDivide, ShareTotal, ShareFirst, SharingCount };
+struct Share {
+    int way, limit, upgrade;
+};
+struct SharedField {
+    std::string name;
+    Share share;
+};
+typedef std::vector<SharedField> SharedFields;
+// False if the field was declared in another way before.
+bool share(const char* name, const Share& how);
+const SharedFields& sharedFields();
 bool validName(const char* name);
 bool validOwner(int scope, int owner);
 int get(const char* name, int scope, int owner);

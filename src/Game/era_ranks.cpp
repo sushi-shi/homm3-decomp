@@ -36,9 +36,12 @@
 #include "era_factions.h"
 #include "era_charter.h"
 #include "era_ranks.h"
+#include "era_store.h"
+#include "era_troops.h"
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_changes.h"
+#include "era_world_impl.h"
 #include "era_inventory.h"
 #include "era_relics.h"
 #include "era_rank_window.h"
@@ -130,116 +133,42 @@ static bool dailyLessons(int owner)
 }
 
 static TSpreadsheetResource* g_sheet;
-// Volatile generations prevent a dialog acting on a same-kind refill.
-// They are local to the current map and never stored in the save.
-static std::vector<int> s_versions;
-
-static int s_lastGeneration;
-static int s_mapGeneration = 1;
-
-static int nextGeneration()
-{
-    s_lastGeneration = s_lastGeneration == INT_MAX ? 1 : s_lastGeneration+1;
-    return s_lastGeneration;
-}
-
-static void resetGenerations()
-{
-    s_versions.clear();
-    s_mapGeneration = nextGeneration();
-}
-
-bool beginRankRestore()
-{
-    resetGenerations();
-    return plugins() && g_enabled && gpGame;
-}
-
 void configureRanks(bool playing)
 {
     resetRanks();
     delete g_sheet;
-    resetGenerations();
+    Troops::newOccupants();
     g_enabled = playing && setting(World::SettingPersistentRanks);
     g_guardRules = playing && setting(World::SettingTemporaryRanks);
     g_sheet = g_enabled || g_guardRules ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
     loadTalents(g_sheet, playing && setting(World::SettingBasicRanks));
 }
 
-// Slot identities use the owning hero or town. Scratch groups and monsters
-// have no persistence. Never store game pointers in a save.
-enum { TownOffset=kNumHeroes, GarrisonOffset=TownOffset+256, MineOffset=GarrisonOffset+4096 };
+// The numbers of the stack experience library, era/rules/battle/ranks.luau,
+// for the readers here that have not moved yet.
+static const char* const s_points = "ranks.experience";
+static const char* const s_standard = "ranks.banner";
+static const char* const s_banners = "ranks.banners";
 
+// Heroes, towns, garrisons and mines have veterans. A dwelling or a creature
+// bank keeps the numbers of its guards too, but its guards never learn.
 static int firstSlot(const armyGroup& group)
 {
-    if (!gpGame)
-        return -1;
-    int i;
-    for (i = 0; i < kNumHeroes; ++i)
-        if (&gpGame->heroPool[i].heroArmy == &group)
-            return i * 7;
-    for (i = 0; i < gpGame->townPool.size() && i < GarrisonOffset-TownOffset; ++i)
-        if (&gpGame->townPool[i].ownTroops() == &group)
-            return (TownOffset + i) * 7;
-    for (i = 0; i < gpGame->garrisonPool.size() && i < MineOffset-GarrisonOffset; ++i)
-        if (&gpGame->garrisonPool[i].garrisonArmy == &group)
-            return (GarrisonOffset + i) * 7;
-    for (i = 0; i < gpGame->minePool.size(); ++i)
-        if (&gpGame->minePool[i].m_guards == &group)
-            return (MineOffset + i) * 7;
-    return -1;
+    const int first = Troops::place(group, 0);
+    return first >= 0 && World::holderOf(first >> 3) <= World::HeldByMine ? first : -1;
 }
 
-static int generation(int key)
-{
-    if (key < 0)
-        return 0;
-    return unsigned(key) < s_versions.size() ? s_versions[key] : s_mapGeneration;
-}
+static int generation(int key) { return Troops::occupant(key); }
 
-static void replaced(int key)
-{
-    if (key < 0)
-        return;
-    if (unsigned(key) >= s_versions.size())
-        s_versions.resize(key+1, s_mapGeneration);
-    s_versions[key] = nextGeneration();
-}
-
-static int savedCreature(int key)
-{
-    const int value = read(StackType, key);
-    return value > 0 && value <= kNumCreatureAndSiegeWeaponTypes ? value-1 : int(eCreatureNone);
-}
-
-static bool projectSingle(Formation& f, int kind, int type, int count);
-
-// The same projection serves counts in a window, army snapshots and
-// synchronization after a script has replaced a creature on the map.
-static Formation formation(int key, int type, int count, bool promoted = false)
+// The troops of a place, seen with another creature or count.
+static Formation formation(int key, int type, int count)
 {
     Formation f = {type, count, 0, 0};
     if (key < 0 || !unitAvailable(type) || count <= 0)
         return f;
-    int initial = read(StackCount, key);
-    TCreatureType old = TCreatureType(savedCreature(key));
-    if (!unitAvailable(old) || initial <= 0)
-        return f;
-    f.xp = read(StackXP, key);
-    int banner = read(StackBanner, key);
-    f.standard = banner >= 1 && banner <= 9 ? banner : 0;
-    int countBanners = read(BannerCount, key);
-    if (f.standard)
-        f.banners = countBanners > 0 && countBanners <= 1000000 ? countBanners : 1;
-    if (old != type || initial != count) {
-        Formation prior = f;
-        prior.type = old;
-        prior.count = initial;
-        if (projectSingle(prior, promoted ? MoveStackSync : MoveStackReform, type, count))
-            return prior;
-        if (old != type)
-            f.xp = f.standard = f.banners = 0;
-    }
+    f.xp = Troops::get(key, s_points);
+    f.standard = Troops::get(key, s_standard);
+    f.banners = f.standard ? Troops::get(key, s_banners) : 0;
     return f;
 }
 
@@ -248,21 +177,19 @@ static Formation formation(int key, int type, int count, bool promoted = false)
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
 {
     const int first = firstSlot(group);
-    int id = first < 0 ? -1 : first / 7;
+    const int id = first < 0 ? -1 : World::holderIndex(first >> 3);
+    const int holder = first < 0 ? -1 : int(World::holderOf(first >> 3));
     int role = ArmyRoleNone, owner = -1;
-    if (id >= MineOffset) {
-        id -= MineOffset;
+    if (holder == World::HeldByMine) {
         role = ArmyRoleMine;
         owner = gpGame->minePool[id].playerOwner;
-    } else if (id >= GarrisonOffset) {
-        id -= GarrisonOffset;
+    } else if (holder == World::HeldByGarrison) {
         role = ArmyRoleGarrison;
         owner = gpGame->garrisonPool[id].playerOwner;
-    } else if (id >= TownOffset) {
-        id -= TownOffset;
+    } else if (holder == World::HeldByTown) {
         role = ArmyRoleTown;
         owner = gpGame->townPool[id].playerOwner;
-    } else if (id >= 0) {
+    } else if (holder == World::HeldByHero) {
         role = ArmyRoleHero;
         owner = gpGame->heroPool[id].playerOwner;
         for (int t = 0; t < gpGame->townPool.size(); ++t)
@@ -301,312 +228,18 @@ bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
     return true;
 }
 
-// The record as it is, whatever creatures stand there now.
-static Formation record(int key, int type, int count)
+static void save(int key, const Formation& f)
 {
-    Formation f = {type, count, 0, 0};
-    if (key < 0 || !read(StackType, key))
-        return f;
-    f.xp = read(StackXP, key);
-    const int banner = read(StackBanner, key);
-    if (banner >= 1 && banner <= 9) {
-        f.standard = banner;
-        f.banners = max(1, min(1000000, read(BannerCount, key)));
-    }
-    return f;
-}
-
-static void save(int key, const Formation& f, bool implicitBanner = false)
-{
+    static const Store::Share average = {Store::ShareAverage, 0, 75}, first = {Store::ShareFirst, 0, 100},
+                              total = {Store::ShareTotal, 4, 100};
     if (key < 0)
         return;
-    bool keep = f.count > 0 && unitAvailable(f.type) && (f.standard || f.xp);
-    store(StackType, key, keep ? f.type + 1 : 0);
-    store(StackCount, key, keep ? f.count : 0);
-    store(StackXP, key, keep ? f.xp : 0);
-    store(StackBanner, key, keep ? f.standard : 0);
-    store(BannerCount, key, keep && !implicitBanner ? f.banners : 0);
-}
-
-// Native placement chooses the receiving slot. A rule can allocate only
-// the experience and banners of its actual contributors to that slot.
-static void deposit(StackChange& e, int i, const Formation& f)
-{
-    StackPortion& in = e.before[i];
-    in.unit = in.banner = -1;
-    if (f.count <= 0 || !unitAvailable(f.type))
-        return;
-    in.unit = f.type;
-    in.count = f.count;
-    in.experience = f.xp;
-    in.banner = f.standard - 1;
-    in.banners = f.banners;
-}
-
-static void receive(StackChange& e, int i, int unit, int count)
-{
-    e.count[i] = count > 0 && unitAvailable(unit) ? count : 0;
-    e.unit[i] = e.count[i] ? unit : -1;
-}
-
-static bool contributes(const StackChange& e, int slot, int donor, bool banner)
-{
-    switch (e.kind) {
-    case MoveStackMerge:
-    case MoveStackPurchase:
-        return (e.sources[slot] & (1 << donor)) != 0;
-    case MoveStackTrade:
-    case MoveStackCamp:
-        return e.unit[slot] == e.before[donor].unit;
-    case MoveStackSplit:
-    case MoveStackCombine:
-        return slot == donor || (banner ? e.count[donor] == 0 : e.count[donor] < e.before[donor].count);
-    case MoveStackRecruit:
-        return slot == donor && e.unit[slot] == e.before[donor].unit;
-    case MoveStackArrival:
-        return slot == donor && (!banner || e.unit[slot] == e.before[donor].unit);
-    default:
-        return slot == donor;
-    }
-}
-
-static bool validMovement(const StackChange& e, const StackChangeResult& r)
-{
-    if (r.refuse)
-        return e.kind == MoveStackSplit || e.kind == MoveStackCombine ||
-               e.kind == MoveStackMerge || e.kind == MoveStackPurchase;
-    for (int i=0; i<e.slots; ++i) {
-        const StackAward& out = r.after[i];
-        if ((out.banner >= 0) != (out.banners > 0))
-            return false;
-        if (!e.count[i]) {
-            if (out.banners || out.experience)
-                return false;
-            continue;
-        }
-        unsigned ceiling = 0;
-        int copies = 0, capacity = 4;
-        bool ordered = !out.banners;
-        for (int j=0; j<e.slots; ++j) {
-            const StackPortion& in = e.before[j];
-            if (contributes(e, i, j, false) && unsigned(in.experience) > ceiling)
-                ceiling = unsigned(in.experience);
-            if (!contributes(e, i, j, true))
-                continue;
-            copies += in.banners;
-            if (in.banners > capacity)
-                capacity = in.banners; // A legacy stack can already exceed four.
-            if (in.banner == out.banner)
-                ordered = true;
-        }
-        // An arrival may put an old stack's entire total into one creature.
-        if (unsigned(out.experience) > ceiling && (e.kind != MoveStackArrival || !ceiling))
-            return false;
-        if (!ordered || out.banners > capacity)
-            return false;
-        if (e.kind == MoveStackTrade || e.kind == MoveStackCamp) {
-            // AI placement may split one pool across several slots or
-            // discard creatures. Never spend the same standard twice.
-            for (int k=0; k<=i; ++k)
-                if (e.unit[k] == e.unit[i])
-                    copies -= r.after[k].banners;
-            if (copies < 0)
-                return false;
-        } else if (out.banners != copies) {
-            // Only a stale save row can lose its entire inventory. Never
-            // discard copies during an upgrade or a live transfer.
-            if ((e.kind != MoveStackSync && e.kind != MoveStackRestore) || e.upgraded ||
-                e.before[i].unit == e.unit[i] || out.banners || out.experience)
-                return false;
-        }
-    }
-    return true;
-}
-
-static bool projectMovement(const StackChange& e, StackChangeResult& accepted)
-{
-    bool trained = false;
-    for (int i=0; i<e.slots; ++i) {
-        accepted.after[i].banner = -1;
-        if (e.before[i].experience || e.before[i].banners)
-            trained = true;
-    }
-    if (!trained)
-        return true;
-    Listener listener;
-    bool answered = false;
-    for (bool more=firstListener(onStackChange, listener); more; more=nextListener(listener)) {
-        StackChangeResult r = accepted;
-        if (!emitOne(listener, e, r))
-            continue;
-        if (!validMovement(e,r)) {
-            if (!answered && !memcmp(&accepted, &r, sizeof(r)))
-                continue;
-            rejectRequest(listener, "invalid stack transfer or banner allocation");
-            continue;
-        }
-        accepted = r;
-        answered = true;
-    }
-    return answered && !accepted.refuse;
-}
-
-static void settle(const StackChange& e, const StackChangeResult& r, int i, int key)
-{
-    if (key < 0)
-        return;
-    const StackAward& out = r.after[i];
-    const Formation f = {e.unit[i],e.count[i],out.experience,out.banner+1,out.banners};
-    if (e.unit[i] != e.before[i].unit || e.kind == MoveStackArrival || e.kind == MoveStackReplace)
-        replaced(key);
-    if (g_enabled)
-        save(key, f);
-}
-
-static bool projectSingle(Formation& f, int kind, int type, int count)
-{
-    StackChange e = {kind, 1};
-    deposit(e, 0, f);
-    receive(e, 0, type, count);
-    if ((kind == MoveStackSync || kind == MoveStackRestore) && f.type != type && e.before[0].count)
-        e.upgraded = UpgradedCreatureType(TCreatureType(f.type)) == type || hillFort(f.type) == type;
-    StackChangeResult r = {0};
-    if (!projectMovement(e, r))
-        return false;
-    f.type = type;
-    f.count = count;
-    f.xp = r.after[0].experience;
-    f.standard = r.after[0].banner + 1;
-    f.banners = r.after[0].banners;
-    return true;
-}
-
-static armyGroup* savedArmy(int id)
-{
-    if (id < TownOffset)
-        return &gpGame->heroPool[id].heroArmy;
-    if (id < GarrisonOffset) {
-        const int town = id-TownOffset;
-        return town < gpGame->townPool.size() ? &gpGame->townPool[town].ownTroops() : NULL;
-    }
-    if (id < MineOffset) {
-        const int gate = id-GarrisonOffset;
-        return gate < gpGame->garrisonPool.size() ? &gpGame->garrisonPool[gate].garrisonArmy : NULL;
-    }
-    const int mine = id-MineOffset;
-    return mine < gpGame->minePool.size() ? &gpGame->minePool[mine].m_guards : NULL;
-}
-
-// Read only records present in the v43 trailer. The game has restored
-// the pools by this point. A hero waiting in prison or the tavern still
-// needs the previous slot total when placed on the map.
-void restoreRank(int key)
-{
-    if (!g_enabled || !gpGame || unsigned(key)>0xffffff)
-        return;
-    const int id = key/7, slot = key%7;
-    const armyGroup* army = savedArmy(id);
-    const int old = savedCreature(key), initial = read(StackCount, key);
-    const Formation empty = {0};
-    if (!army || old < 0 || initial <= 0) {
-        save(key, empty);
-        return;
-    }
-    const bool waiting = id < TownOffset && gpGame->heroPool[id].playerOwner < 0;
-    const int type = waiting ? old : int(army->armies[slot]);
-    const int count = waiting ? initial : army->numTroops[slot];
-    if (unsigned(type)>=kNumCreatureAndSiegeWeaponTypes || count <= 0) {
-        save(key, empty);
-        return;
-    }
-    // Some profiles lack the extra tables for a surviving transformation.
-    // Leave those rows intact until the species is available again.
-    if (!unitAvailable(type) || !unitAvailable(old))
-        return;
-    Formation f = formation(key, old, initial);
-    const int copies = read(BannerCount, key);
-    if (old == type && initial == count && (f.standard || f.xp) &&
-        read(StackBanner, key) == f.standard && (!copies || copies == f.banners))
-        return;
-    if ((old != type || initial != count) && !projectSingle(f, MoveStackRestore, type, count))
-        return;
-    // Loading an implicit single banner must not add a row to a full save.
-    save(key, f, !copies);
-}
-
-void PendingArmy::clear()
-{
-    m_army = -1;
-    m_rows = m_touched = m_replaced = 0;
-}
-
-// A changed stack contributes the exact rows save() will write. This
-// includes materializing a missing count for a legacy equipped banner.
-bool PendingArmy::project(int armyId, int slot, const TroopSlot& before,
-                          Edit edit, int unit, int count, int experience)
-{
-    Formation f = {before.unit, before.count, before.experience, before.banner+1, before.banners};
-    if (edit == Fresh) {
-        f.type = unit;
-        f.count = count;
-        f.xp = f.standard = f.banners = 0;
-    } else if (edit == Train) {
-        f.xp = experience;
-    } else {
-        const int kind = edit == Resize ? MoveStackRecruit : edit == Upgrade ? MoveStackUpgrade : MoveStackReplace;
-        if (!projectSingle(f, kind, unit, count))
-            return false;
-    }
-    if (g_enabled) {
-        const int key = armyId*7 + slot;
-        m_rows += 2*int(f.standard || f.xp) + int(f.xp != 0) + 2*int(f.standard != 0);
-        m_rows -= int(read(StackType,key)!=0) + int(read(StackCount,key)!=0) + int(read(StackXP,key)!=0)
-                + int(read(StackBanner,key)!=0) + int(read(BannerCount,key)!=0);
-    }
-    m_after[slot] = f;
-    m_touched |= 1 << slot;
-    if (edit != Resize && edit != Train)
-        m_replaced |= 1 << slot;
-    return true;
-}
-
-bool PendingArmy::resize(armyGroup& group, const TroopSlot* slots, const int* deltas)
-{
-    clear();
-    const int first = firstSlot(group);
-    if (first < 0 || !matchesArmy(slots, group))
-        return false;
-    for (int i=0; i<7; ++i) {
-        if (!deltas[i])
-            continue;
-        const TroopSlot& old = slots[i];
-        const __int64 after = __int64(old.count) + deltas[i];
-        if (!old.count || after <= 0 || after > INT_MAX ||
-            !project(first/7, i, old, Resize, old.unit, int(after)))
-            return false;
-    }
-    m_army = first/7;
-    return true;
-}
-
-void PendingArmy::apply()
-{
-    if (m_army < 0 || !m_touched)
-        return;
-    const int id = m_army;
-    m_army = -1;
-    armyGroup& group = *savedArmy(id);
-    for (int i=0; i<7; ++i) {
-        if (!(m_touched & (1<<i)))
-            continue;
-        const Formation& f = m_after[i];
-        if (m_replaced & (1<<i))
-            replaced(id*7+i);
-        group.armies[i] = TCreatureType(f.type);
-        group.numTroops[i] = f.count;
-        if (g_enabled)
-            save(id*7+i, f);
-    }
+    Store::share(s_points, average);
+    Store::share(s_standard, first);
+    Store::share(s_banners, total);
+    Troops::set(key, s_points, f.xp);
+    Troops::set(key, s_standard, f.banners ? f.standard : 0);
+    Troops::set(key, s_banners, f.standard ? f.banners : 0);
 }
 
 static int slotKey(const armyGroup& group, int slot)
@@ -615,439 +248,6 @@ static int slotKey(const armyGroup& group, int slot)
         return -1;
     int first = firstSlot(group);
     return first < 0 ? -1 : first + slot;
-}
-
-void clearRank(armyGroup& group, int slot, bool departing)
-{
-    if (!plugins() || unsigned(slot)>=7 || RankTrade::covers(group))
-        return;
-    const int first = firstSlot(group);
-    if (first < 0)
-        return;
-    if (departing)
-        replaced(first+slot);
-    if (g_enabled) {
-        const Formation empty = {0};
-        save(first+slot, empty);
-    }
-}
-
-void syncRanks(armyGroup& group)
-{
-    if (!g_enabled)
-        return;
-    int first = firstSlot(group);
-    if (first >= 0)
-        for (int i = 0; i < 7; ++i)
-            save(first+i, formation(first+i, group.armies[i], group.numTroops[i], true));
-}
-
-// A conversion keeps the equipment of each surviving slot. A disappearing
-// stack must first return its equipment to its owner.
-bool reformArmy(armyGroup& group, const armyGroup& after)
-{
-    const int first = plugins() ? firstSlot(group) : -1;
-    if (first >= 0) {
-        StackChange e = {MoveStackReform, 7};
-        int i;
-        for (i=0; i<7; ++i) {
-            deposit(e, i, formation(g_enabled ? first+i : -1, group.armies[i], group.numTroops[i]));
-            receive(e, i, after.armies[i], after.numTroops[i]);
-            if (e.count[i]!=after.numTroops[i] || (!e.count[i] && e.before[i].banners))
-                return false;
-        }
-        StackChangeResult r = {0};
-        if (!projectMovement(e, r))
-            return false;
-        for (i=0; i<7; ++i)
-            settle(e, r, i, first+i);
-    }
-    group = after;
-    return true;
-}
-
-// Add has already selected the slot. New creatures share only the
-// existing stack's training. Reusing an empty slot starts a new identity.
-bool recruitRanks(armyGroup& group, int slot, int type, int count)
-{
-    if (!plugins())
-        return true;
-    if (unsigned(slot)>=7)
-        return false;
-    const int old = max(0, group.numTroops[slot]);
-    if (count > INT_MAX-old || count < -old)
-        return false;
-    if (RankTrade::covers(group))
-        return true;
-    const int first = firstSlot(group);
-    if (first < 0)
-        return true;
-    const int key = first+slot;
-    const bool same = old && group.armies[slot] == type && old+count > 0;
-    if (g_enabled) {
-        Formation f = formation(key, group.armies[slot], old);
-        if (!same && f.banners)
-            return false;
-        if (!projectSingle(f, MoveStackRecruit, type, old+count))
-            return false;
-        save(key, f);
-    }
-    if (!same)
-        replaced(key);
-    return true;
-}
-
-int addStack(armyGroup& group, int type, int count, int slot)
-{
-    return group.Add(TCreatureType(type), count, slot);
-}
-
-// A script takes a stack away.
-void removeStack(armyGroup& group, int slot)
-{
-    group.Dismiss(slot);
-}
-
-// TownWrongExpoFix cleans the town's seven slots before the screen is
-// redrawn. A hero in the garrison keeps a separate army and records.
-void cleanTownGarrison(town& city)
-{
-    if (!plugins())
-        return;
-    armyGroup& troops = city.ownTroops();
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
-        if (troops.armies[i] == eCreatureNone || troops.numTroops[i] <= 0)
-            removeStack(troops, i);
-}
-
-// A computer player's visit to a town or Hill Fort uses the same
-// conversion as the player's upgrade, including the equipped banners.
-void computerUpgradeRank(armyGroup& group, int slot, int type)
-{
-    if (plugins() && unsigned(slot) < 7 && group.armies[slot] != type)
-        upgradeRank(group, slot, type);
-}
-
-// UpgrInd and UpgrHill use the same projection as the upgrade preview.
-bool upgradeRank(armyGroup& group, int slot, int type)
-{
-    if (!plugins())
-        return true;
-    if (unsigned(slot)>=7 || group.armies[slot]==type || !unitAvailable(type) || group.numTroops[slot]<=0)
-        return false;
-    const int first = firstSlot(group);
-    if (first < 0)
-        return true;
-    const int key = first + slot;
-    if (g_enabled && read(StackType, key) == group.armies[slot] + 1) {
-        Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
-        if (!projectSingle(f, MoveStackUpgrade, type, f.count))
-            return false;
-        save(key, f);
-    }
-    replaced(key);
-    return true;
-}
-
-// A hero arriving from prison or the tavern redistributes the previous
-// slot totals even when the new creatures are of another kind.
-void placedRanks(hero& who)
-{
-    if (!plugins())
-        return;
-    const int first = firstSlot(who.heroArmy);
-    if (first < 0)
-        return;
-    StackChange e = {MoveStackArrival, 7};
-    int i;
-    for (i=0; i<7; ++i) {
-        if (g_enabled)
-            deposit(e, i, record(first+i, savedCreature(first+i), read(StackCount, first+i)));
-        receive(e, i, who.heroArmy.armies[i], who.heroArmy.numTroops[i]);
-    }
-    StackChangeResult r = {0};
-    if (projectMovement(e, r))
-        for (i=0; i<7; ++i)
-            settle(e, r, i, first+i);
-}
-
-// Scripted replacement shares the same slot and can change the count.
-void retrain(armyGroup& group, int slot, int type, int count)
-{
-    if (unsigned(slot)>=7 || !unitAvailable(type))
-        return;
-    const int first = plugins() ? firstSlot(group) : -1;
-    const int key = first < 0 ? -1 : first+slot;
-    Formation f = formation(g_enabled ? key : -1, group.armies[slot], group.numTroops[slot], true);
-    if (!projectSingle(f, MoveStackReplace, type, count > 0 ? count : group.numTroops[slot]))
-        return;
-    replaced(key);
-    group.armies[slot] = TCreatureType(type);
-    group.numTroops[slot] = f.count;
-    if (g_enabled)
-        save(key, f);
-}
-
-bool swapRanks(armyGroup& src, int from, armyGroup& dest, int to)
-{
-    if (!plugins() || RankTrade::covers(src) || RankTrade::covers(dest))
-        return true;
-    if (unsigned(from)>=7 || unsigned(to)>=7 || (&src==&dest && from==to))
-        return false;
-    int a = firstSlot(src), b = firstSlot(dest);
-    if (a < 0 && b < 0)
-        return true;
-    if (a >= 0) a += from;
-    if (b >= 0) b += to;
-    if (g_enabled) {
-        const Formation source = formation(a, src.armies[from], src.numTroops[from]);
-        const Formation target = formation(b, dest.armies[to], dest.numTroops[to]);
-        if ((a < 0 && target.banners) || (b < 0 && source.banners))
-            return false;
-        save(a, target);
-        save(b, source);
-    }
-    replaced(a);
-    replaced(b);
-    return true;
-}
-
-// Merge works on copies and may still fail when both armies have seven
-// distinct creatures. Carry the original slot masks until it succeeds.
-RankMerge::RankMerge()
-{
-    for (int i = 0; i < 7; ++i)
-        m_sources[i] = 1 << i;
-}
-
-void RankMerge::absorb(int slot, int source)
-{
-    m_sources[slot] |= 1 << (source + 7);
-}
-
-void RankMerge::combine(int slot, int other)
-{
-    m_sources[slot] |= m_sources[other];
-    m_sources[other] = 0;
-}
-
-bool RankMerge::commit(const armyGroup& target, const armyGroup& after, const armyGroup* source)
-{
-    if (!plugins() || RankTrade::covers(target))
-        return true;
-    if (&target == source)
-        return false;
-    const int first = firstSlot(target), other = source ? firstSlot(*source) : -1;
-    if (first < 0 && other < 0)
-        return true;
-    StackChange e = {source ? MoveStackMerge : MoveStackPurchase, source ? 14 : 7};
-    int i;
-    for (i=0; i<e.slots; ++i) {
-        const armyGroup& group = i<7 ? target : *source;
-        const int base = i<7 ? first : other;
-        const int slot = i%7;
-        deposit(e, i, formation(!g_enabled || base<0 ? -1 : base+slot, group.armies[slot], group.numTroops[slot]));
-        receive(e, i, i<7 ? after.armies[i] : eCreatureNone, i<7 ? after.numTroops[i] : 0);
-        if (i<7)
-            e.sources[i] = m_sources[i];
-    }
-    // A native trial may have collapsed two resident stacks to make room.
-    // No original troop may contribute twice or disappear in that trial.
-    int seen = 0;
-    for (i=0; i<7; ++i) {
-        if (seen & m_sources[i])
-            return false;
-        seen |= m_sources[i];
-        int remaining = e.count[i];
-        for (int j=0; j<e.slots; ++j) {
-            if (!(m_sources[i] & (1<<j)) || !e.before[j].count)
-                continue;
-            if (e.before[j].unit != e.unit[i] || e.before[j].count > remaining)
-                return false;
-            remaining -= e.before[j].count;
-        }
-        if (source && remaining)
-            return false;
-    }
-    for (i=0; i<e.slots; ++i)
-        if (e.before[i].count && !(seen & (1<<i)))
-            return false;
-    StackChangeResult r = {0};
-    if (!projectMovement(e, r))
-        return false;
-    for (i=0; i<7; ++i)
-        if (first < 0 && r.after[i].banners)
-            return false;
-    for (i=0; i<7; ++i) {
-        if (first >= 0) settle(e, r, i, first+i);
-        if (other >= 0) settle(e, r, i+7, other+i);
-    }
-    return true;
-}
-
-static RankTrade* s_trade;
-
-bool RankTrade::covers(const armyGroup& group)
-{
-    for (RankTrade* p = s_trade; p; p=p->m_parent)
-        if (&group == p->m_groups[0] || &group == p->m_groups[1])
-            return true;
-    return false;
-}
-
-RankTrade::RankTrade(armyGroup& first, armyGroup* second) : m_parent(s_trade)
-{
-    if (!plugins() || covers(first) || (second && covers(*second)))
-        return;
-    m_groups[0] = &first;
-    m_groups[1] = second == &first ? NULL : second;
-    for (int side=0; side<2 && m_groups[side]; ++side) {
-        const armyGroup& group = *m_groups[side];
-        const int base = g_enabled ? firstSlot(group) : -1;
-        for (int i=0; i<7; ++i)
-            m_pool[side*7+i] = formation(base < 0 ? -1 : base+i, group.armies[i], group.numTroops[i]);
-    }
-    s_trade = this;
-}
-
-RankTrade::~RankTrade()
-{
-    if (s_trade == this)
-        s_trade = m_parent;
-}
-
-void RankTrade::commit(bool fresh)
-{
-    if (s_trade != this)
-        return;
-    s_trade = m_parent;
-    const int first = firstSlot(*m_groups[0]), other = m_groups[1] ? firstSlot(*m_groups[1]) : -1;
-    if (first < 0 && other < 0)
-        return;
-    StackChange e = {fresh ? MoveStackCamp : MoveStackTrade, m_groups[1] ? 14 : 7};
-    bool changed = false;
-    int i;
-    for (i=0; i<e.slots; ++i) {
-        const armyGroup& group = *m_groups[i/7];
-        deposit(e, i, m_pool[i]);
-        receive(e, i, group.armies[i%7], group.numTroops[i%7]);
-        if (e.before[i].count != e.count[i] || e.before[i].unit != e.unit[i])
-            changed = true;
-    }
-    StackChangeResult r = {0};
-    if (!changed || !projectMovement(e, r))
-        return;
-    for (i=0; i<e.slots; ++i) {
-        const int base = i<7 ? first : other;
-        if (base >= 0)
-            settle(e, r, i, base+i%7);
-    }
-}
-
-static bool distribute(const Formation& a, const Formation& b, int left, int right, int type,
-                       bool combine, StackChange& e, StackChangeResult& r)
-{
-    if (left < 0 || right < 0 || __int64(left)+right != __int64(a.count)+b.count)
-        return false;
-    e.slots = 2;
-    e.kind = combine ? MoveStackCombine : MoveStackSplit;
-    deposit(e, 0, a);
-    deposit(e, 1, b);
-    receive(e, 0, a.type, left);
-    receive(e, 1, type, right);
-    return projectMovement(e, r);
-}
-
-static bool relocate(armyGroup& src, int from, armyGroup& dest, int to, int newSize, int joinedType, bool combine)
-{
-    if (!plugins() || RankTrade::covers(src) || RankTrade::covers(dest))
-        return true;
-    if (unsigned(from)>=7 || unsigned(to)>=7 || (&src==&dest && from==to))
-        return false;
-    const int oldType = src.armies[from], type = joinedType<0 ? oldType : joinedType;
-    const int departing = src.numTroops[from], resident = dest.numTroops[to];
-    const __int64 left = __int64(departing) + resident - newSize;
-    if (departing <= 0 || resident < 0 || newSize < 0 || left < 0 || left > INT_MAX ||
-        !unitAvailable(oldType) || !unitAvailable(type) || (resident && !unitAvailable(dest.armies[to])) ||
-        (joinedType < 0 && resident && oldType != dest.armies[to]) ||
-        (joinedType >= 0 && (newSize < resident || (type!=oldType && type!=dest.armies[to]))))
-        return false;
-    int a = firstSlot(src), b = firstSlot(dest);
-    if (a < 0 && b < 0)
-        return true;
-    if (a >= 0) a += from;
-    if (b >= 0) b += to;
-    const Formation source = formation(g_enabled ? a : -1, oldType, departing);
-    const Formation target = formation(g_enabled ? b : -1, dest.armies[to], resident);
-    StackChange e = {0};
-    StackChangeResult r = {0};
-    if (!distribute(source, target, int(left), newSize, type, combine, e, r) ||
-        (a < 0 && r.after[0].banners) || (b < 0 && r.after[1].banners))
-        return false;
-    settle(e, r, 0, a);
-    settle(e, r, 1, b);
-    return true;
-}
-
-bool combineRanks(armyGroup& src, int from, armyGroup& dest, int to)
-{
-    if (unsigned(from)>=7 || unsigned(to)>=7 || src.numTroops[from]<=0 ||
-        dest.numTroops[to] > INT_MAX-src.numTroops[from])
-        return false;
-    return relocate(src, from, dest, to, src.numTroops[from]+dest.numTroops[to], -1, true);
-}
-
-bool splitRanks(armyGroup& src, int from, armyGroup& dest, int to, int newSize, int joinedType)
-{
-    return relocate(src, from, dest, to, newSize, joinedType, false);
-}
-
-// A full army can accept a new stack by exchanging the displaced
-// troops for it. A low-tier donor sends all but one creature and must
-// have a separate empty slot for the return. Stage the split before
-// returning any equipment or disturbing either army.
-bool displaceTroops(armyGroup& src, int slot, int back, hero& dest, int to, int count)
-{
-    armyGroup& target = dest.heroArmy;
-    if (!plugins() || unsigned(slot)>=7 || unsigned(back)>=7 || unsigned(to)>=7 ||
-        &src == &target || RankTrade::covers(src) || RankTrade::covers(target) ||
-        unsigned(dest.playerOwner)>=kNumPlayers || count<=0 || count>SHRT_MAX)
-        return false;
-    TroopSlot sender[7], receiver[7];
-    if (!snapshotArmy(sender, src) || !snapshotArmy(receiver, dest) ||
-        !sender[slot].generation || sender[slot].owner != dest.playerOwner ||
-        !receiver[to].generation || receiver[to].army != dest.id || !receiver[to].count)
-        return false;
-    const int left = sender[slot].count - count;
-    if (left != (back == slot ? 0 : 1) || (left && sender[back].count) ||
-        target.IsMember(TCreatureType(sender[slot].unit)))
-        return false;
-    for (int i=0; i<7; ++i)
-        if (!receiver[i].count)
-            return false;
-    const Formation source = {sender[slot].unit, sender[slot].count, sender[slot].experience,
-                              sender[slot].banner+1, sender[slot].banners};
-    const Formation empty = {eCreatureNone, 0, 0, 0, 0};
-    const Formation displaced = {receiver[to].unit, receiver[to].count, receiver[to].experience, 0, 0};
-    StackChange e = {0};
-    StackChangeResult r = {0};
-    if (!distribute(source, empty, left, count, source.type, false, e, r) ||
-        !releaseBanners(&dest, to))
-        return false;
-    const int first = firstSlot(src);
-    if (left) {
-        src.numTroops[slot] = left;
-        settle(e, r, 0, first+slot);
-    }
-    src.armies[back] = TCreatureType(displaced.type);
-    src.numTroops[back] = displaced.count;
-    replaced(first+back);
-    if (g_enabled)
-        save(first+back, displaced);
-    target.armies[to] = TCreatureType(source.type);
-    target.numTroops[to] = count;
-    settle(e, r, 1, dest.id*7+to);
-    return true;
 }
 
 void trainingRates(TrainingPolicy& rates)
@@ -1187,19 +387,6 @@ static BattleExperienceResult award(Formation& f, int troops, __int64 defeated, 
     return result;
 }
 
-// Raise every stack to the experience a script asks for.
-void grantTraining(armyGroup& group, int value)
-{
-    for (int i = 0; i < 7; ++i) {
-        int key = slotKey(group, i);
-        if (key < 0)
-            continue;
-        Formation f = formation(key, group.armies[i], group.numTroops[i]);
-        if (value > 0 && train(f, TrainGrant, value))
-            save(key, f);
-    }
-}
-
 FieldTraining::FieldTraining(hero* left, hero* right, town* city, bool human)
     : m_frame(NULL), m_city(city)
 {
@@ -1267,13 +454,13 @@ static bool matchesMerit(const StackMerit& seat, int key, int type)
 // empty slot. The rematch snapshot includes both the hero and the army.
 static void fallenStack(armyGroup& group, int slot, int first)
 {
-    if (first < 0 || !read(StackType, first+slot))
+    if (first < 0)
         return;
-    const Formation gone = record(first+slot, eCreatureNone, 0);
-    clearRank(group, slot, true);
-    if (first < kNumHeroes*7 && gone.banners) {
-        hero* who = gpGame->GetHero(THeroID(first/7));
-        for (int n=0; n<gone.banners; ++n)
+    const int leader = Troops::heroOf(first), banners = Troops::valueOf(Troops::former(first+slot), s_banners);
+    Troops::leave(group, slot);
+    if (leader >= 0 && banners) {
+        hero* who = gpGame->GetHero(THeroID(leader));
+        for (int n=0; n<banners; ++n)
             if (!who->GiveArtifact(type_artifact(eArtifactWarlordsBanner), false, false))
                 break;
     }
@@ -1284,6 +471,7 @@ static void fallenStack(armyGroup& group, int slot, int first)
 // The battle award itself still waits for the accepted outcome.
 void recordVeterans(const combatManager& battle)
 {
+    Troops::comeHome(battle);
     if (!g_enabled)
         return;
     for (int side=0; side<2; ++side) {
@@ -1301,8 +489,6 @@ void recordVeterans(const combatManager& battle)
                 continue;
             const int key = first+i;
             const Formation f = formation(key, type, count);
-            if (read(StackType, key))
-                save(key, f);
             StackMerit& seat = s_frame->merits[side][i];
             if (seat.earned && matchesMerit(seat, key, type)) {
                 seat.initial = f.xp;
@@ -1340,8 +526,8 @@ void FieldTraining::finish(bool retain, int winner)
             // A mine or pass can defend itself without a leading hero.
             // Resolve the original map record again after combat.
             armyGroup* survivors = group;
-            if (!survivors && !who && side==winner && seat.key>=kNumHeroes*7)
-                survivors = savedArmy(seat.key/7);
+            if (!survivors && !who && side==winner && seat.key>=0 && Troops::heroOf(seat.key)<0)
+                survivors = World::findArmy(seat.key>>3);
             if (!survivors)
                 continue;
             const int key = slotKey(*survivors, i);
@@ -1420,8 +606,7 @@ static void drill(armyGroup& group, int value)
     for (int i = 0; first >= 0 && i < 7; ++i) {
         const int key = slotKey(group, i);
         if (key < 0) {
-            Formation empty = {0};
-            save(first + i, empty);
+            Troops::leave(group, i);
             continue;
         }
         Formation f = formation(key, group.armies[i], group.numTroops[i]);
@@ -1602,21 +787,6 @@ void passTraining(int player)
     store(TrainedPlayer, 0, player + 1);
 }
 
-int veteran(armyGroup& group, int slot, int defeated, bool human)
-{
-    int key = slotKey(group, slot);
-    if (key < 0)
-        return 0;
-    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
-    // An explicit grant applies the ordinary ceiling even at zero.
-    // Merely opening the sheet still shows an oversized tavern share.
-    train(f, TrainGrant, 0);
-    if (defeated > 0)
-        award(f, f.count, defeated, human);
-    save(key, f);
-    return f.xp;
-}
-
 static std::string bannerMark(int banners, const font& letters)
 {
     if (!banners)
@@ -1688,7 +858,7 @@ bool StackSelection::current(const armyGroup* group, int slot, bool sameTraining
 }
 
 SplitHint::SplitHint(const armyGroup& source, int from, const armyGroup& target, int to)
-    : m_left(&source, from), m_right(&target, to)
+    : m_left(&source, from), m_right(&target, to), m_from(Troops::look(source, from)), m_to(Troops::look(target, to))
 {
 }
 
@@ -1697,40 +867,46 @@ bool SplitHint::confirm(armyGroup& source, int from, armyGroup& target, int to, 
     if (!plugins())
         return true;
     return m_left.current(&source, from) && m_right.current(&target, to) &&
-           splitRanks(source, from, target, to, right);
+           Troops::transfer(source, from, target, to, right);
 }
 
-bool SplitHint::project(int left, int right, StackChangeResult& result) const
+bool SplitHint::project(int left, int right, Formation after[2]) const
 {
-    StackChange e = {0};
-    return distribute(m_left.m_before, m_right.m_before, left, right, m_left.m_before.type, false, e, result) &&
-           (m_left.m_key>=0 || !result.after[0].banners) && (m_right.m_key>=0 || !result.after[1].banners);
+    Troops::Load loads[2];
+    if (!Troops::split(m_from, m_to, left, right, m_left.m_before.type, false, loads))
+        return false;
+    for (int i=0; i<2; ++i) {
+        const Formation f = {loads[i].unit, loads[i].count, Troops::valueOf(loads[i], s_points),
+                             Troops::valueOf(loads[i], s_standard), Troops::valueOf(loads[i], s_banners)};
+        after[i] = f;
+    }
+    return (m_left.m_key>=0 || !after[0].banners) && (m_right.m_key>=0 || !after[1].banners);
 }
 
 void SplitHint::preview(int left, int right, int& leftXP, int& rightXP) const
 {
-    StackChangeResult r = {0};
-    const bool allowed = project(left, right, r);
-    leftXP = allowed ? r.after[0].experience : m_left.m_before.xp;
-    rightXP = allowed ? r.after[1].experience : m_right.m_before.xp;
+    Formation after[2];
+    const bool allowed = project(left, right, after);
+    leftXP = allowed ? after[0].xp : m_left.m_before.xp;
+    rightXP = allowed ? after[1].xp : m_right.m_before.xp;
 }
 
 void SplitHint::show(heroWindow& window, int label, int left, int right) const
 {
     if (!plugins())
         return;
-    StackChangeResult r = {0};
-    if (!project(left, right, r)) {
+    Formation after[2];
+    if (!project(left, right, after)) {
         window.BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, label, int(""));
         return;
     }
-    const int first = rankOf(m_left.m_before.type, r.after[0].experience);
-    const int second = rankOf(m_left.m_before.type, r.after[1].experience);
+    const int first = rankOf(m_left.m_before.type, after[0].xp);
+    const int second = rankOf(m_left.m_before.type, after[1].xp);
     font* letters = ResourceManager::GetFont("smalfont.fnt");
     if (!letters)
         return;
-    const std::string text = bannerMark(r.after[0].banners, *letters) + rankMark(first, *letters)
-        + "  <=>  " + rankMark(second, *letters) + bannerMark(r.after[1].banners, *letters);
+    const std::string text = bannerMark(after[0].banners, *letters) + rankMark(first, *letters)
+        + "  <=>  " + rankMark(second, *letters) + bannerMark(after[1].banners, *letters);
     ResourceManager::Dispose(letters);
     window.BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, label, int(text.c_str()));
 }
@@ -1775,33 +951,13 @@ void changeTraining(armyGroup& group, int slot, int value, TrainingMode mode)
     const int key = slotKey(group, slot);
     if (key < 0)
         return;
-    Formation f = record(key, group.armies[slot], group.numTroops[slot]);
+    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
     const int change = mode == SetPoints ? TrainSet : mode == AddPoints ? TrainAdd :
                        mode == SetRanks ? TrainRank : TrainShift;
     if (train(f, change, value))
         save(key, f);
 }
 
-void setStack(armyGroup& group,int slot,int type,int count)
-{
-    if (unsigned(slot)>=7)
-        return;
-    const int first=plugins() ? firstSlot(group) : -1;
-    const int before=group.numTroops[slot];
-    const bool same=before>0 && group.armies[slot]==type;
-    if (first>=0 && (!same || count<=0))
-        replaced(first+slot);
-    Formation f={type,max(0,count),0,0,0};
-    if (g_enabled && first>=0 && same && count>0) {
-        f=formation(first+slot,type,before);
-        if (!projectSingle(f, MoveStackRecruit, type, count))
-            return;
-    }
-    group.armies[slot]=count>0 ? TCreatureType(type) : eCreatureNone;
-    group.numTroops[slot]=f.count;
-    if (g_enabled && first>=0)
-        save(first+slot,f);
-}
 
 bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& changedRank)
 {
@@ -1831,8 +987,7 @@ int training(const armyGroup& group, int slot, int& maximum)
     int key = slotKey(group, slot);
     if (key < 0)
         return 0;
-    // EX:E gives the record as it is.
-    Formation f = record(key, group.armies[slot], group.numTroops[slot]);
+    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
     maximum = profile(f).steps[11];
     return f.xp;
 }
@@ -2112,9 +1267,10 @@ static bool stowBanners(const armyGroup& group, int slot, bool all)
     Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
     if (!f.standard)
         return all;
-    if (key >= kNumHeroes * 7)
+    const int leader = Troops::heroOf(key);
+    if (leader < 0)
         return false;
-    hero* who = gpGame->GetHero(THeroID(key / 7));
+    hero* who = gpGame->GetHero(THeroID(leader));
     const int count = all ? f.banners : 1;
     if (!who || &who->heroArmy != &group || !canReceiveArtifact(who, eArtifactWarlordsBanner, true) ||
         count > HERO_BACKPACK_CAPACITY - who->get_number_in_backpack(true))
@@ -2247,8 +1403,8 @@ void inheritRank(army& actor, const army& former)
     t.generation=stackGeneration(actor);
     t.key=-1;
     t.f=old->f;
-    if (!projectSingle(t.f, MoveStackInherit, actor.armyType, actor.numTroops))
-        return;
+    t.f.type=actor.armyType;
+    t.f.count=actor.numTroops;
     t.rank=min(10,int(profile(t.f).rank));
     s_frame->rows[actor.group][i]=t;
 }
@@ -2316,17 +1472,14 @@ void prepareRank(army& stack, armyGroup* group)
     t.stack = &stack;
     t.generation = stackGeneration(stack);
     t.key = key;
-    if (s_frame->watched && key>=kNumHeroes*7) {
+    if (s_frame->watched && key>=0 && Troops::heroOf(key)<0) {
         StackMerit& seat = s_frame->merits[stack.group][stack.origPos];
         seat.key = key;
         seat.generation = generation(key);
         seat.type = group->armies[stack.origPos];
     }
-    // A redraw is optional. Reconcile the live map stack before using
-    // its record, leaving battlefield-only troop counts out of the save.
+    // Read the live map stack, before the counts of the battlefield.
     t.f = formation(key, group->armies[stack.origPos], group->numTroops[stack.origPos]);
-    if (key >= 0 && read(StackType, key))
-        save(key, t.f);
     t.f.type = stack.armyType;
     t.f.count = stack.numTroops;
     memset(&t.applied, 0, sizeof(t.applied));
@@ -2383,8 +1536,7 @@ bool rankSheet(const RankSubject& subject, RankSheet& s)
     if (subject.fighter)
         s.unit = subject.fighter->armyType;
     else if (subject.group) {
-        const int first = firstSlot(*subject.group);
-        s.bearer = first >= 0 && first < kNumHeroes * 7 ? first / 7 : -1;
+        s.bearer = Troops::heroOf(firstSlot(*subject.group));
     }
     return true;
 }
@@ -2393,9 +1545,8 @@ bool upgradedSheet(const RankSheet& sheet, int unit, RankSheet& s)
 {
     if (!unitAvailable(unit))
         return false;
-    Formation f = {sheet.unit, sheet.count, int(sheet.points), sheet.banner + 1, sheet.banners};
-    if (!projectSingle(f, MoveStackUpgrade, unit, sheet.count))
-        return false;
+    // An upgrade costs a quarter of the experience, see save().
+    Formation f = {unit, sheet.count, int(sheet.points * __int64(75) / 100), sheet.banner + 1, sheet.banners};
     fillSheet(f, s);
     s.bearer = sheet.bearer;
     return true;
@@ -2404,8 +1555,8 @@ bool upgradedSheet(const RankSheet& sheet, int unit, RankSheet& s)
 void changeBanner(const RankSubject& subject, int kind)
 {
     const int key = subject.group ? slotKey(*subject.group, subject.slot) : -1;
-    if (key >= 0 && read(StackBanner, key) && unsigned(kind) < 9)
-        store(StackBanner, key, kind + 1);
+    if (key >= 0 && Troops::get(key, s_standard) && unsigned(kind) < 9)
+        Troops::set(key, s_standard, kind + 1);
 }
 
 void showMarks(heroWindow& window, int label, const RankSubject& subject)
@@ -2596,12 +1747,12 @@ bool returnBanner(const RankSubject& subject, bool upgraded)
 {
     // Only the hero's own army has a slot in the hero part of the ledger.
     const int key = !upgraded && !subject.fighter && subject.group ? slotKey(*subject.group, subject.slot) : -1;
-    if (unsigned(key) >= kNumHeroes * 7) {
+    if (Troops::heroOf(key) < 0) {
         NormalDialog(rankText(454).c_str(), NORMAL_DIALOG_DEFAULT);
         return false;
     }
     const StackSelection before(subject.group, subject.slot);
-    hero* who = gpGame->GetHero(THeroID(key / 7));
+    hero* who = gpGame->GetHero(THeroID(Troops::heroOf(key)));
     Inventory inventory;
     snapshotInventory(inventory, *who);
     NormalDialog(dialogText(102, "Pass this Artifact to the Hero?"), NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT,
@@ -2660,16 +1811,16 @@ bool bannerOrders(hero* who, int action)
             ++count;
         // Zero in the save denotes an unconfigured slot. Health is the
         // first valid order and must round-trip separately from absence.
-        const int saved = read(BannerOrdersSaved, base+i);
+        const int saved = read(BannerOrdersSaved, who->id*7+i);
         e.saved[i] = saved >= 1 && saved <= 9 ? saved - 1 : -1;
     }
     if (!count || !emit(e, r))
         return false;
     for (i = 0; i < 7; ++i) {
         if (r.remember)
-            store(BannerOrdersSaved, base+i, e.equipped[i]+1);
+            store(BannerOrdersSaved, who->id*7+i, e.equipped[i]+1);
         if (e.equipped[i] >= 0 && r.options[i] >= 0)
-            store(StackBanner, base+i, r.options[i]+1);
+            Troops::set(base+i, s_standard, r.options[i]+1);
     }
     return true;
 }

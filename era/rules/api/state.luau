@@ -103,6 +103,48 @@ local function saved<Owner>(name: string, scope: number, id: (Owner) -> number):
     return table.freeze(field)
 end
 
+-- What becomes of a number when the troops that carry it join others or part.
+--
+--                 20 with 300 join     10 leave a stack
+--                 30 with 100          of 40 with 80
+--     average     50 with 180          30 with 80, 10 with 80
+--     divide      50 with 400          30 with 60, 10 with 20
+--     total       50 with 400          30 with 80, 10 with 0
+--     first       50 with 100          30 with 80, 10 with 0
+--
+-- Recruits come with zero. A number that belongs to a stack as a whole,
+-- `total` or `first`, leaves with the last of its troops. Of two `first`
+-- numbers the receiving stack's is kept. It is the arriving one's when a
+-- player drops a stack on another or whole armies join.
+export type Sharing = "average" | "divide" | "total" | "first"
+export type SharingOptions = {
+    limit: number?,     -- the most a stack holds; troops who would bring more cannot join
+    upgrade: number?,   -- the percentage left after the troops were upgraded, 100 without it
+}
+local ways: {[Sharing]: number} = {average = 0, divide = 1, total = 2, first = 3}
+
+local function troop(name: string, sharing: Sharing, options: SharingOptions?): Saved<W.Troop>
+    local game = W.game
+    local way = ways[sharing]
+    local limit = if options and options.limit then options.limit else 0
+    local upgrade = if options and options.upgrade then options.upgrade else 100
+    local field = {}
+    function field.get(_: Saved<W.Troop>, owner: W.Troop): number
+        return game:stored(name, 9, owner.id) or 0
+    end
+    function field.set(_: Saved<W.Troop>, owner: W.Troop, value: number)
+        assert(game:share(name, way, limit, upgrade), "this field of troops is shared in another way elsewhere")
+        assert(game:store(name, 9, owner.id, value), "the troops cannot carry this number")
+    end
+    function field.on(self: Saved<W.Troop>, owner: W.Troop): boolean
+        return self:get(owner) ~= 0
+    end
+    function field.mark(self: Saved<W.Troop>, owner: W.Troop, on: boolean)
+        self:set(owner, if on then 1 else 0)
+    end
+    return table.freeze(field)
+end
+
 local function global(name: string): Global
     local game = W.game
     local field = {}
@@ -133,6 +175,12 @@ return table.freeze({
     town = function(name: string): Saved<W.Town>
         return saved(name, 3, function(t: W.Town) return t.id end)
     end,
+    -- A number that the troops of an army carry with them when stacks split
+    -- and join, when armies trade, in a battle and into a town. It is gone
+    -- with the troops. A band on the map carries nothing.
+    --
+    --     local wounds = State.troop("hospital.wounds", "average")
+    troop = troop,
     -- A number of the player's profile. It outlives the game and belongs to
     -- no saved one. `missing` counts until something was kept.
     profile = function(name: string, missing: number): Global

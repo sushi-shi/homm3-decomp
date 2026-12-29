@@ -76,6 +76,10 @@ enum Holder {
     HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand, HeldByFighter
 };
 int armyOf(Holder holder, int index);
+Holder holderOf(int army);
+int holderIndex(int army);
+// -1 for a band and for an army that only exists for a calculation.
+int armyNumber(const armyGroup& group);
 armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);
 NewmapCell* findSquare(int id);

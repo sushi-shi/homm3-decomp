@@ -7,6 +7,7 @@
 #include "era_battle_memory.h"
 #include "era_store.h"
 #include "era_calendar.h"
+#include "era_troops.h"
 
 #include <map>
 #include <stdio.h>
@@ -25,7 +26,8 @@ namespace Era {
 namespace Store {
 namespace {
 
-enum { Signature = 0x53415245, MaxNames = 65536, MaxValues = 1048576, MaxName = 96 };
+// The second format adds how the numbers of troops are shared.
+enum { Signature = 0x53415245, SharingSignature = 0x54415245, MaxNames = 65536, MaxValues = 1048576, MaxName = 96 };
 
 struct Key {
     unsigned field;   // name id * ScopeSpan + scope
@@ -41,8 +43,10 @@ typedef std::map<std::string, unsigned> Names;
 typedef std::map<Key, int> Values;
 Names s_names;
 Values s_values;
+SharedFields s_shared;
 Names s_keptNames;
 Values s_keptValues;
+SharedFields s_keptShared;
 
 // Drops the numbers one owner has in a scope.
 void drop(Scope scope, int owner)
@@ -98,7 +102,47 @@ bool readWord(TAbstractFile* in, unsigned& word)
     return in->read(&word, 4) == 4;
 }
 
+bool writeName(TAbstractFile* out, const std::string& name)
+{
+    const unsigned length = unsigned(name.size());
+    return writeWord(out, length) && out->write(name.data(), length) == length;
 }
+
+bool readName(TAbstractFile* in, std::string& name)
+{
+    unsigned length;
+    char text[MaxName + 1];
+    if (!readWord(in, length) || !length || length > MaxName || in->read(text, length) != length)
+        return false;
+    text[length] = 0;
+    name = text;
+    return name.size() == length && validName(text);
+}
+
+bool validShare(const Share& how)
+{
+    return unsigned(how.way) < SharingCount && how.limit >= 0 && unsigned(how.upgrade) <= 1000;
+}
+
+}
+
+bool share(const char* name, const Share& how)
+{
+    if (!validName(name) || !validShare(how))
+        return false;
+    for (size_t i = 0; i < s_shared.size(); ++i) {
+        const Share& known = s_shared[i].share;
+        if (s_shared[i].name == name)
+            return known.way == how.way && known.limit == how.limit && known.upgrade == how.upgrade;
+    }
+    SharedField field;
+    field.name = name;
+    field.share = how;
+    s_shared.push_back(field);
+    return true;
+}
+
+const SharedFields& sharedFields() { return s_shared; }
 
 // Lowercase words separated by dots: the feature, then the field.
 bool validName(const char* name)
@@ -129,6 +173,7 @@ bool validOwner(int scope, int owner)
     case ScopeSquare: return unsigned(owner) < 0x20000;
     case ScopeBand: return unsigned(owner) < Wanderers;
     case ScopeRow: return unsigned(owner) < 1024;
+    case ScopeTroop: return Troops::keeps(owner);
     case ScopeBattle: return BattleStorage::fields() && owner == 0;
     case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
     case ScopeStack: return BattleStorage::fields() && owner > 0;
@@ -203,6 +248,8 @@ void clear()
 {
     s_names.clear();
     s_values.clear();
+    s_shared.clear();
+    s_keptShared.clear();
     s_keptNames.clear();
     s_keptValues.clear();
 }
@@ -234,52 +281,57 @@ void keep(bool restore)
     if (restore) {
         s_names = s_keptNames;
         s_values = s_keptValues;
+        s_shared = s_keptShared;
     } else {
         s_keptNames = s_names;
         s_keptValues = s_values;
+        s_keptShared = s_shared;
     }
 }
 
-// Little-endian words. Names in id order, then the values in key order,
-// so equal states give equal files.
+// Little-endian words. Names in id order, then the values in key order and
+// the shared fields as they were declared, so equal states give equal files.
 bool write(TAbstractFile* out)
 {
     std::vector<const std::string*> ordered(s_names.size());
     for (Names::const_iterator it = s_names.begin(); it != s_names.end(); ++it)
         ordered[it->second] = &it->first;
-    if (!writeWord(out, Signature) || !writeWord(out, unsigned(ordered.size())) ||
+    if (!writeWord(out, SharingSignature) || !writeWord(out, unsigned(ordered.size())) ||
         !writeWord(out, unsigned(s_values.size())))
         return false;
-    for (size_t i = 0; i < ordered.size(); ++i) {
-        const unsigned length = unsigned(ordered[i]->size());
-        if (!writeWord(out, length) || out->write(ordered[i]->data(), length) != length)
+    size_t i;
+    for (i = 0; i < ordered.size(); ++i)
+        if (!writeName(out, *ordered[i]))
             return false;
-    }
     for (Values::const_iterator value = s_values.begin(); value != s_values.end(); ++value)
         if (!writeWord(out, value->first.field) || !writeWord(out, unsigned(value->first.owner)) ||
             !writeWord(out, unsigned(value->second)))
             return false;
+    if (!writeWord(out, unsigned(s_shared.size())))
+        return false;
+    for (i = 0; i < s_shared.size(); ++i) {
+        const Share& how = s_shared[i].share;
+        if (!writeName(out, s_shared[i].name) || !writeWord(out, unsigned(how.way)) ||
+            !writeWord(out, unsigned(how.limit)) || !writeWord(out, unsigned(how.upgrade)))
+            return false;
+    }
     return true;
 }
 
 bool read(TAbstractFile* in)
 {
     unsigned signature, names, values;
-    if (!readWord(in, signature) || signature != Signature || !readWord(in, names) || names > MaxNames ||
+    if (!readWord(in, signature) || (signature != Signature && signature != SharingSignature) || !readWord(in, names) || names > MaxNames ||
         !readWord(in, values) || values > MaxValues)
         return false;
     Names nextNames;
     Values nextValues;
     unsigned i;
     for (i = 0; i < names; ++i) {
-        unsigned length;
-        char text[MaxName + 1];
-        if (!readWord(in, length) || !length || length > MaxName || in->read(text, length) != length)
+        std::string name;
+        if (!readName(in, name) || nextNames.count(name))
             return false;
-        text[length] = 0;
-        if (strlen(text) != length || !validName(text) || nextNames.count(text))
-            return false;
-        nextNames[text] = i;
+        nextNames[name] = i;
     }
     for (i = 0; i < values; ++i) {
         unsigned field, owner, value;
@@ -290,8 +342,24 @@ bool read(TAbstractFile* in)
         if (!nextValues.insert(Values::value_type(key, int(value))).second)
             return false;
     }
+    SharedFields nextShared;
+    unsigned shared = 0;
+    if (signature == SharingSignature && (!readWord(in, shared) || shared > MaxNames))
+        return false;
+    for (i = 0; i < shared; ++i) {
+        SharedField field;
+        unsigned way, limit, upgrade;
+        if (!readName(in, field.name) || !readWord(in, way) || !readWord(in, limit) || !readWord(in, upgrade))
+            return false;
+        const Share how = {int(way), int(limit), int(upgrade)};
+        if (!validShare(how))
+            return false;
+        field.share = how;
+        nextShared.push_back(field);
+    }
     s_names.swap(nextNames);
     s_values.swap(nextValues);
+    s_shared.swap(nextShared);
     return true;
 }
 

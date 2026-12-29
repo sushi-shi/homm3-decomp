@@ -229,7 +229,7 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
 
             for (resource = 0; resource < NUM_RESOURCES; ++resource)
                 gpCurPlayer->resources[resource] -= difference[resource];
-            Era::computerUpgradeRank(current_hero->heroArmy, slot, upgrade);
+            Era::Troops::train(current_hero->heroArmy, slot, upgrade);
             current_hero->heroArmy.armies[slot] = upgrade;
         }
     }
@@ -2431,7 +2431,7 @@ void AI_visit_hill_fort(hero* current_hero)
 
         for (resource = 0; resource <= GOLD; resource++)
             gpCurPlayer->resources[resource] -= cost[resource];
-        Era::computerUpgradeRank(current_hero->heroArmy, i, upgrade);
+        Era::Troops::train(current_hero->heroArmy, i, upgrade);
         current_hero->heroArmy.armies[i] = upgrade;
     }
 }
@@ -2707,7 +2707,7 @@ void AI_RecruitRefugees(hero* current_hero, TCreatureType type, i16& number)
 {
     // A camp recruits untrained creatures instead of inheriting the
     // veterans' average like a computer purchase in an ordinary dwelling.
-    Era::RankTrade camp(current_hero->heroArmy, NULL);
+    Era::Troops::Trade camp(current_hero->heroArmy, NULL);
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
                                          false);
     bool hasAngelicAlliance =

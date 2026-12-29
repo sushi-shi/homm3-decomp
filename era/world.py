@@ -211,6 +211,10 @@ query("Game", "stored", [("name", TEXT), ("scope", INT), ("owner", INT)], INT,
       "A saved number, zero if never written.")
 command("Game", "store", [("name", TEXT), ("scope", INT), ("owner", INT), ("value", INT)],
         "Save a number with the game. Refused only when the saved game is full.")
+command("Game", "share", [("name", TEXT), ("way", INT), ("limit", INT), ("upgrade", INT)],
+        "Say what becomes of a number of troops when stacks join and part: 0 they share the average, 1 it adds up and "
+        "is divided, 2 it adds up and stays with the rest of a stack, 3 the first one counts. Refused if the field "
+        "was declared in another way.")
 
 # The engine carries these mechanics and leaves them off. A feature sets
 # them in its definition, {"definitions": {"rules": {"tavernPreview": true}}}.
@@ -707,18 +711,20 @@ command("Army", "add", [("creature", INT), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
 
 command("Army", "set", [("slot", INT), ("creature", INT), ("count", INT)],
-        "Fill a place, 1 to 7, with fresh troops. A count of 0 clears it. The same creature keeps its training. "
+        "Fill a place, 1 to 7, with fresh troops. A count of 0 clears it. More of the same creature join the stack. "
         "Refused if this game lacks the creature.")
 
 entity("Troop", "armyGroup", "One of the seven places of an army.")
+get("Troop", "id", INT, "The number of the place, the owner of a saved field.")
 get("Troop", "slot", INT, "The place, 1 to 7.")
 get("Troop", "creature", INT, "The creature, -1 for an empty place.")
-get("Troop", "free", BOOL, "It can be dismissed. A stack with banners cannot, until its hero takes them back.")
-var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers dilute its experience.")
+get("Troop", "free", BOOL,
+    "Nothing would be lost if it were dismissed: it carries no number that belongs to a stack as a whole.")
+var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers bring none of the numbers that rules keep.")
 command("Troop", "moveTo", [("army", Ref("Army"))],
-        "Join another army and keep the experience. Refused without room there, and for the last troop of a hero.")
+        "Join another army with the numbers that rules keep. Refused without room there, and for the last troop of a hero.")
 command("Troop", "become", [("creature", INT)],
-        "Turn the stack into another creature. It keeps its count, experience and banner.")
+        "Turn the stack into another creature. It keeps its count and the numbers that rules keep.")
 
 # Rows of the game's tables. A change lasts for the running game: it is
 # saved, and undone when the game ends.

@@ -176,7 +176,7 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
     PendingMemory pending;
     const int mithril = e.wallet.resources[7];
     const int delta = int(mithril + r.payment.change[7] != 0) - int(mithril != 0);
-    if (!prepareMemory(who, actor, e.memory, r.memory, pending, delta + troops.rows()))
+    if (!prepareMemory(who, actor, e.memory, r.memory, pending, delta))
         return false;
 
     hero* h = participant(e.winner);
@@ -387,7 +387,7 @@ struct AwardActor {
             return;
         armyGroup& troops = h->heroArmy;
         if (!r.denied && (troops.armies[slot] != t.unit || troops.numTroops[slot] != t.count ||
-                          !addStack(troops, t.unit, r.count, slot)))
+                          !troops.Add(TCreatureType(t.unit), r.count, slot)))
             return;
         applyChange(b.wallet, payment);
         if (show)
@@ -407,7 +407,7 @@ struct AwardActor {
                 return;
             troops.numTroops[slot] += r.healed[i];
             restored[slot] += r.healed[i];
-            syncRanks(troops);
+            Troops::settle(troops);
             if (b.interactive && b.recipient.atTurn) {
                 NormalDialog(r.notes[i], NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER, t.unit, -1, 0, -1, 0, -1, 0);
                 if (current())

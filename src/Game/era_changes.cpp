@@ -7,12 +7,14 @@
 #include "town.h"
 #include "creaturetype.h"
 #include "era_changes.h"
+#include "era_world_impl.h"
 #include "era_creatures.h"
 #include "era_ranks.h"
 #include "bridge.h"
 #include "state.h"
 
 #include <limits.h>
+#include <string.h>
 
 namespace Era {
 
@@ -181,6 +183,18 @@ bool canAdjustArmy(int heroId, int player, const TroopSlot* slots, const TroopCh
     return true;
 }
 
+void PendingArmy::clear()
+{
+    m_army = -1;
+    memset(m_orders, 0, sizeof(m_orders));
+}
+
+void PendingArmy::plan(int slot, Edit edit, int unit, int count, int experience)
+{
+    const Order order = {edit, unit, count, experience};
+    m_orders[slot] = order;
+}
+
 bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits)
 {
     clear();
@@ -191,11 +205,9 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const 
         if (!hasTroopChange(edit))
             continue;
         const Edit kind = edit.train ? Train : edit.upgrade ? Upgrade : edit.replace ? Replace : Resize;
-        if (!project(heroId, i, slots[i], kind, edit.replace ? edit.unit : slots[i].unit,
-                     slots[i].count + edit.count, edit.experience))
-            return false;
+        plan(i, kind, edit.replace ? edit.unit : slots[i].unit, slots[i].count + edit.count, edit.experience);
     }
-    m_army = heroId;
+    m_army = World::armyOf(World::HeldByHero, heroId);
     return true;
 }
 
@@ -278,13 +290,58 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots,
         default:
             return false;
         }
-        if (!project(heroId, i, old, edit, unit, count))
-            return false;
+        plan(i, edit, unit, count);
     }
     if (total <= 0)
         return false;
-    m_army = heroId;
+    m_army = World::armyOf(World::HeldByHero, heroId);
     return true;
+}
+
+bool PendingArmy::resize(armyGroup& group, const TroopSlot* slots, const int* deltas)
+{
+    clear();
+    const int army = World::armyNumber(group);
+    if (army < 0 || !matchesArmy(slots, group))
+        return false;
+    for (int i=0; i<7; ++i) {
+        if (!deltas[i])
+            continue;
+        if (!canResize(slots[i], deltas[i]))
+            return false;
+        plan(i, Resize, slots[i].unit, slots[i].count + deltas[i]);
+    }
+    m_army = army;
+    return true;
+}
+
+void PendingArmy::apply()
+{
+    armyGroup* group = m_army < 0 ? NULL : World::findArmy(m_army);
+    m_army = -1;
+    for (int i=0; group && i<7; ++i) {
+        const Order& order = m_orders[i];
+        switch (order.edit) {
+        case Keep:
+            break;
+        case Replace:
+            Troops::become(*group, i, order.unit, order.count);
+            break;
+        case Upgrade:
+            Troops::train(*group, i, order.unit);
+            group->armies[i] = TCreatureType(order.unit);
+            break;
+        case Train:
+            setTraining(*group, i, order.experience);
+            break;
+        case Fresh:
+            Troops::leave(*group, i);
+            // Fall through.
+        default:
+            Troops::put(*group, i, order.unit, order.count);
+            break;
+        }
+    }
 }
 
 } // namespace Era

@@ -1000,7 +1000,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             --rows;
     }
     PendingMemory pending;
-    rows += troops.rows();
     if (!prepareMemory(listener,m_actor,memory,change.memory,pending,rows))
         return false;
 

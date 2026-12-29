@@ -270,9 +270,9 @@ static void sacrifice(armyGroup& army, const Visit& e, int unit, int count)
             count -= take;
             army.numTroops[i] -= take;
             if (!army.numTroops[i])
-                removeStack(army,i);
+                army.Dismiss(i);
         }
-    syncRanks(army);
+    Troops::settle(army);
 }
 
 static void enhance(int id, const SpeciesImprovement& r)

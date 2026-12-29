@@ -145,7 +145,7 @@ bool BattlePreparation::transfer(const Listener& listener, const BattlePrepare& 
                 if (taken[i] && !receive(next, TCreatureType(e.enemy[i].unit), taken[i], -1))
                     return false;
             own = next;
-            syncRanks(own);
+            Troops::settle(own);
         }
     }
     for (i = 0; i < Slots; ++i)
@@ -154,7 +154,7 @@ bool BattlePreparation::transfer(const Listener& listener, const BattlePrepare& 
             if (!enemy.numTroops[i])
                 enemy.Dismiss(i);
         }
-    syncRanks(enemy);
+    Troops::settle(enemy);
     return true;
 }
 
@@ -217,7 +217,7 @@ void welcomeBack(int winner)
             } else
                 joinArmy(who, type, count, gpGame->IsLocalHuman(who->playerOwner));
         }
-        syncRanks(who->heroArmy);
+        Troops::settle(who->heroArmy);
     }
 }
 

@@ -19,6 +19,7 @@
 #include "era_enhancement.h"
 #include "text.h"
 #include "era_store.h"
+#include "era_troops.h"
 #include "bridge.h"
 #include "module_memory.h"
 #include "state.h"
@@ -358,6 +359,8 @@ int gameNote(Call& c)
 
 int gameStored(Call& c)
 {
+    if (c.args[1] == Store::ScopeTroop && Store::validName(c.text) && findTroop(c.args[2]))
+        return number(c, Troops::keeps(c.args[2]) ? Troops::get(c.args[2], c.text) : 0);
     if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))
         return fault(c, "unknown saved field or owner");
     return number(c, Store::get(c.text, c.args[1], c.args[2]));
@@ -367,9 +370,19 @@ int gameStore(Call& c)
 {
     if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))
         return fault(c, "unknown saved field or owner");
-    return Store::set(c.text, c.args[1], c.args[2], c.args[3]) ? Done : refuse(c, "the saved game is full");
+    const bool kept = c.args[1] == Store::ScopeTroop ? Troops::set(c.args[2], c.text, c.args[3])
+                                                     : Store::set(c.text, c.args[1], c.args[2], c.args[3]);
+    return kept ? Done : refuse(c, "the saved game is full");
 }
 
+int gameShare(Call& c)
+{
+    const Store::Share how = {c.args[1], c.args[2], c.args[3]};
+    if (!Store::validName(c.text) || !strncmp(c.text, "troops.", 7) || unsigned(how.way) >= Store::SharingCount ||
+        how.limit < 0 || unsigned(how.upgrade) > 1000)
+        return fault(c, "a number of troops has a name of its own, a way to share it, a limit and a percentage");
+    return Store::share(c.text, how) ? Done : refuse(c, "the field is shared in another way");
+}
 
 // ---------------------------------------------------------------- Player
 

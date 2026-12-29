@@ -43,6 +43,7 @@ set(era_sources
   era_battle_hooks.cpp
   era_hooks.cpp
   era_store.cpp
+  era_troops.cpp
   era_abyss.cpp
   era.cpp
   era_repairs.cpp

@@ -193,7 +193,7 @@ bool renewHero(hero& who)
         who.playerOwner >= 0 || !akHeroTraits[id].m_name)
         return false;
     for (int i = 0; i < 7; ++i)
-        clearRank(who.heroArmy, i, true);
+        Troops::leave(who.heroArmy, i);
     who.initialize(THeroID(id));
     who.m_mapIdentifier = 0;
     who.lastWisdom = 0;

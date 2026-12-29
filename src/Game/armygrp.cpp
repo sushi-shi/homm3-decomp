@@ -631,7 +631,7 @@ bool armyGroup::HasSomeUndead() const
 
 void armyGroup::Dismiss(i32 whichIndex)
 {
-    Era::clearRank(*this, whichIndex, true);
+    Era::Troops::leave(*this, whichIndex);
     armies[whichIndex] = eCreatureNone;
     numTroops[whichIndex] = 0;
 }
@@ -747,7 +747,7 @@ i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
 {
     if (newIndex == -1)
         newIndex = joinSlot(*this, armyType);
-    if (newIndex == -1 || !Era::recruitRanks(*this, newIndex, armyType, newNumTroops))
+    if (newIndex == -1 || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
         return 0;
     armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
@@ -756,8 +756,8 @@ i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
     return 1;
 }
 
-// A direct drop and a best-slot transfer select the banner order
-// differently. Both commit their native counts exactly once.
+// With incomingOrder a number that only one of the two can keep, such as the
+// order of a banner, is that of the arriving stack.
 bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
 {
     if (u32(from)>=ARMY_GROUP_SLOT_COUNT)
@@ -768,8 +768,7 @@ bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
         return false;
     if (Era::plugins()) {
         if (numTroops[from] <= 0 || target.numTroops[to] > INT_MAX-numTroops[from] ||
-            (incomingOrder ? !Era::combineRanks(*this, from, target, to) :
-             !Era::splitRanks(*this, from, target, to, target.numTroops[to]+numTroops[from])))
+            !Era::Troops::transfer(*this, from, target, to, target.numTroops[to]+numTroops[from], -1, incomingOrder))
             return false;
     }
     target.armies[to] = armies[from];
@@ -781,7 +780,7 @@ bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
 
 void armyGroup::Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex)
 {
-    if (!Era::swapRanks(*this, srcIndex, *destGroup, destIndex))
+    if (!Era::Troops::swap(*this, srcIndex, *destGroup, destIndex))
         return;
     TCreatureType army = armies[srcIndex];
     armies[srcIndex] = destGroup->armies[destIndex];
@@ -1061,7 +1060,7 @@ bool armyGroup::Merge(armyGroup* ag)
     i32 i;
     i32 j;
     i32 k;
-    Era::RankMerge ranks;
+    Era::Troops::Merge ranks;
     armyGroup ag1;
     armyGroup ag2;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -1176,7 +1175,7 @@ void armyGroup::merge_armies(armyGroup& source)
                 if (!source.Combine(best_army, *this, -1, false))
                     break;
             } else {
-                if (!Era::swapRanks(source, best_army, *this, worst_army))
+                if (!Era::Troops::swap(source, best_army, *this, worst_army))
                     break;
                 std::swap(source.armies[best_army], armies[worst_army]);
                 std::swap(source.numTroops[best_army], numTroops[worst_army]);

@@ -6276,7 +6276,7 @@ void game::ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
                 if (resource != NUM_RESOURCES)
                     break;
             }
-            if (!Era::upgradeRank(group, iarmy, UpgradeToType))
+            if (!Era::Troops::train(group, iarmy, UpgradeToType))
                 break;
             for (i32 i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= upgrade_cost[i];
