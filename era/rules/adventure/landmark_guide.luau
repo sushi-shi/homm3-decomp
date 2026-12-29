@@ -9,7 +9,6 @@ local id = Site.id
 type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
     [id.merchant] = T.junk_merchant,
-    [id.stones] = T.summoning_stones,
     [id.academy] = T.battle_academy,
     [id.skull] = T.living_skull,
     [id.market] = T.market_of_time,
@@ -38,10 +37,7 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     local record = view.personal[0]
     local status = ""
     local value = 0
-    if site == id.stones then
-        if view.state[0] == view.day then status = T.summoning_stones.visited()
-        else value = 1000 end
-    elseif site == id.academy or site == id.school then
+    if site == id.academy or site == id.school then
         if record == view.day then
             status = if site == id.school then T.school_of_wizardry.lessonTaken() else T.battle_academy.lessonTaken()
         elseif site == id.school and view.personal[1] == view.day then

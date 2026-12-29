@@ -49,10 +49,6 @@ void applyChestCurses(combatManager& battle);
 void castPrayers(combatManager& battle);
 bool recordPowerLoss(const hero& who, int amount);
 int innateSkill(const hero* who, int skill);
-struct TownOrders;
-struct TownOrdersResult;
-bool describeOrders(TownOrders& orders, hero* who, town* city, bool human, bool garrison);
-bool fulfillOrder(hero* who, town* city, const TownOrders& orders, const TownOrdersResult& result);
 bool visitStep(hero* who, Visit& e, VisitResult& r);
 // Only the awarding visit can ask to give a prize back. The host tracks
 // the actual destination through the question, never a saved slot index.
@@ -61,12 +57,6 @@ struct VisitPrize {
     bool worn;
 };
 bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize = 0);
-// An offered town remains valid while its identity and owner still match.
-struct TownChoice {
-    int id, x, y, z, type, owner;
-    town* resolve() const;
-    bool before(const TownChoice& other) const;
-};
 bool isMarketOfTime(const NewmapCell* cell);
 void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point);
 bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point);

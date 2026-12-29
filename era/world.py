@@ -673,6 +673,7 @@ get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to rig
 query("Army", "count", [("creature", INT)], INT, "How many of a creature.")
 command("Army", "put", [("slot", INT), ("creature", INT), ("count", INT)],
         "Fill a place, 1 to 7, whatever stood there. A count of 0 empties it. Refused if this game lacks the creature.")
+query("Army", "room", [("creature", INT)], BOOL, "Whether there is a stack of the creature or a free place.")
 command("Army", "add", [("creature", INT), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
 
@@ -685,6 +686,8 @@ get("Troop", "slot", INT, "The place, 1 to 7.")
 get("Troop", "creature", INT, "The creature, -1 for an empty place.")
 get("Troop", "free", BOOL, "It can be dismissed. A stack with banners cannot, until its hero takes them back.")
 var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers dilute its experience.")
+command("Troop", "moveTo", [("army", Ref("Army"))],
+        "Join another army and keep the experience. Refused without room there, and for the last troop of a hero.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count, experience and banner.")
 

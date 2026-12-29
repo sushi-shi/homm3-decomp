@@ -117,6 +117,11 @@ int armyPut(armyGroup& self, Call& c)
     return Done;
 }
 
+int armyRoom(armyGroup& self, Call& c)
+{
+    return number(c, ordinaryUnit(c.args[0]) && self.CanJoin(TCreatureType(c.args[0])));
+}
+
 int armyAdd(armyGroup& self, Call& c)
 {
     const int unit = c.args[0], count = c.args[1];
@@ -199,6 +204,19 @@ int troopCountSet(armyGroup& self, Call& c)
     else
         clearPlace(self, slot, holder);
     return keep(c.id >> 3, c);
+}
+
+int troopMoveTo(armyGroup& self, Call& c)
+{
+    const int slot = c.id & 7;
+    armyGroup* target = findArmy(c.args[0]);
+    if (!target)
+        return fault(c, "a troop needs another army to join");
+    if (!occupied(self, slot) || target == &self)
+        return refuse(c, "there is nobody to move");
+    if ((c.id >> 23) == HeldByHero && self.GetNumArmies() <= 1)
+        return refuse(c, "a hero needs an army");
+    return self.Combine(slot, *target, -1) ? Done : refuse(c, "the army has no room");
 }
 
 int troopBecome(armyGroup& self, Call& c)

@@ -1493,13 +1493,13 @@ sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Ra
 # its accepted answers, requesting another page only while more is true.
 question = record("VisitQuestion", answers=Array(Text(256),8), more=bool, caption=Text(128),
                   refused=Text(512), right=Text(512), wrong=Text(512))
-visitAction = Choice("finish menu again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
+visitAction = Choice("finish menu again battle input find travel ask offer choose pick box riddle fate answers stage inspect")
 visitRefresh = Choice("none locators dialog afterMessage")
 visitSettlement = Choice("none cancel refuse")
 event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
                     level=integer, experience=integer, movement=integer, mana=integer,
-                    maxMana=integer, luck=integer, freeSlots=integer, towns=integer, power=Array(integer,4),
+                    maxMana=integer, luck=integer, freeSlots=integer, power=Array(integer,4),
                     base=Array(integer,4), mastery=Array(mastery,28), wallet=wallet,
                     state=Array(integer,8), personal=Array(integer,8),
                     phase=integer, choice=integer, selection=visitKey, riddles=stock, question=question,
@@ -1538,8 +1538,6 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
       # "seen" marks the site even on refusal. Only a claim can close it to computers.
       # "consume" takes artifacts from the body and "discard" from the backpack. "doff"
       # puts a worn one into the backpack before the new one comes.
-      # "town" picks one of the player's towns, "order" takes troops from the town in
-      # memo[0], out of its garrison if memo[1] is 1. Their answers come as choice.
       # "box" is any window of ERM's IF. Its choice is the row or picture from 0, and
       # -1 after Cancel; a line of text comes as query.
       # A riddle can specify prompt and caption, or request a row of the
@@ -1815,16 +1813,6 @@ event("BattleDeploy", dict(stage=Choice("formation commander rescue opening fiel
            positions=Array(Range(0,186),14), commanderHex=Range(0,186), support=support, number=amount,
            groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
            stacks=Array(deployChange,42)), actions=True)
-
-townOrder = record("TownOrder", unit=creatureId, name=Text(40), count=stock, unitCost=Array(stock,7), experience=stock)
-event("TownList", dict(human=bool, count=stock, towns=Array(integer,11), names=Array(Text(32),11)),
-      dict(title=Text(120), labels=Array(Text(60),12), selected=Range(-1,127)), actions=True)
-# The last label is the row that takes nothing.
-event("TownOrders", dict(human=bool, garrison=bool, town=Text(32), choice=Range(-1,6),
-                         offers=Array(townOrder,7), guard=integer, wallet=wallet),
-      dict(title=Text(200), labels=Array(Text(310),8), selected=Range(-1,6), message=Text(310),
-           pictures=Array(picture,2), payment=resourceDelta), actions=True)
-
 
 # Replay a species' purchased lessons in order after a load or purchase.
 # In battle the same trait edits affect just the arriving stack.

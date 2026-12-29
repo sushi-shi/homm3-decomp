@@ -8,7 +8,6 @@ local sites = V.sites
 
 local owners: {read [number]: string?} = {
     [sites.merchant] = "junk_merchant",
-    [sites.stones] = "summoning_stones",
     [sites.academy] = "battle_academy",
     [sites.skull] = "living_skull",
     [sites.market] = "market_of_time",

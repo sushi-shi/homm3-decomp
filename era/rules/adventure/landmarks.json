@@ -332,22 +332,19 @@
       "summon": "Summon one group from a town.",
       "chooseTown": "Choose a town.",
       "town": "{name} ({faction})",
-      "leave": "Leave",
+      "nothing": "No town can send troops to this army.",
       "troops": "{count:int} {troops}",
       "price": "{amount:int} {resource}",
       "unaffordable": "{quote} (unaffordable)",
-      "unavailable": "No available group can join this army.",
       "cannotAfford": "You cannot afford this group.",
       "transferFrom": "Transfer from {town}",
       "recruitFrom": "Recruit from {town}"
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_armies.stones",
-      "TownList": "landmark_armies.towns",
-      "TownOrders": "landmark_armies.order"
+      "Looking": "summoning_stones.look",
+      "Weighing": "summoning_stones.weigh",
+      "Visiting": "summoning_stones.visit"
     }
   },
   "transformation_altar": {
