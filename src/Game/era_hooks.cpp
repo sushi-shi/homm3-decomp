@@ -455,4 +455,24 @@ void classTitle(const hero& who, char* text, unsigned size)
     text[size - 1] = 0;
 }
 
+void heroOffered(const hero& who, int player)
+{
+    if (!handles(onHeroOffered) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    HeroOffered e = { who.id, player };
+    HeroOfferedResult r;
+    emit(e, r);
+    World::settle();
+}
+
+void heroLeft(const hero& who, int player, bool fled)
+{
+    if (!handles(onHeroLeft) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    HeroLeft e = { who.id, player, fled };
+    HeroLeftResult r;
+    emit(e, r);
+    World::settle();
+}
+
 }

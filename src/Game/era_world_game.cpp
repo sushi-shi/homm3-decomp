@@ -341,6 +341,14 @@ int playerAllHeroes(playerData& self, Call& c)
     return Done;
 }
 
+int playerRecruits(playerData& self, Call& c)
+{
+    for (int i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i)
+        if (findHero(self.recruits[i]))
+            append(c, self.recruits[i]);
+    return Done;
+}
+
 int playerResource(playerData& self, Call& c)
 {
     Wallet wallet;

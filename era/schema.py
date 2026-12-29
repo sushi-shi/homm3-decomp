@@ -732,6 +732,11 @@ event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
+# A hero takes a place in a player's tavern. The troops are already drawn.
+event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
+# A hero leaves the service of a player: beaten, dismissed or "fled" to the
+# tavern after a retreat or a surrender.
+event("HeroLeft", dict(hero=Ref("Hero"), player=Ref("Player"), fled=bool), dict())
 # The name of a hero's class is about to be shown. The text starts empty for
 # the game's own name.
 event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
@@ -819,14 +824,6 @@ event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, su
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
       dict(value=Range(0, 10000000), radius=Range(0, 16)))
-
-
-event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
-                           tier=integer, siege=mastery, artillery=mastery, aid=mastery,
-                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer, generated=bool,
-                           resultTier=integer, resultFight=integer),
-      dict(creatures=Array(creatureId, 3), machines=Array(bool, 3), budget=amount))
-event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount), dict(counts=Array(amount, 3)))
 
 
 event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),

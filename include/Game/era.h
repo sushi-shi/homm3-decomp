@@ -66,7 +66,6 @@ int terrainCost(int surface, int mastery, int ordinary, const hero* traveler = N
 int seaMovement(int rank, int ordinary, int base, int specialty);
 int board(const hero* who);
 void newDay();
-void tavernArmies(int player);
 void updateExchange();
 // The creature of the next window that a held right button shows moves.
 void animateView(iconWidget* sprite, int creature);
@@ -118,8 +117,6 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel);
 int siegeDamage(const hero* defender, int damage, bool moat);
 int unarmedSpeed();
 int searchDistance();
-void prepareArmy(hero* who, bool tavern);
-void returnToTavern(hero* who);
 void focusAI();
 int aiTownValue(int player, int townId);
 void treasury(town& site, int newOwner, bool visible);

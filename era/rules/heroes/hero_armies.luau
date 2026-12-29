@@ -1,71 +1,135 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 
-local unit, skill = C.creature, C.skill
+local skill, item = C.skill, C.item
 local specialty = table.freeze({secondary = 0, troops = 1, spell = 3, fixedTroops = 4, promotion = 6})
 
-local function draft(e: E.StartingArmy, r: E.StartingArmyResult)
-    if not e.generated or (e.tavern and e.returnDay ~= 0) then return end
-    local troop = -1
-    if e.ability == specialty.promotion then
-        troop = e.result
-    elseif e.ability == specialty.troops or e.ability == specialty.fixedTroops then
-        troop = e.subject
-    end
-    local talent = if e.ability == specialty.secondary then e.subject else -1
-    r.machines[0] = e.artillery > 0 or troop == unit.ballista or talent == skill.artillery
-    r.machines[1] = e.siege > 0 or troop == unit.ammoCart or talent == skill.ballistics
-    r.machines[2] = e.aid > 0 or troop == unit.firstAidTent or talent == skill.firstAid
+-- A hero who fled comes back with the troops that are left. They are never
+-- drawn again.
+local returned = State.hero("balanced_army.returned")
 
-    local equipment = (if r.machines[0] then 1500 else 0)
-        + (if r.machines[1] then 500 else 0) + (if r.machines[2] then 750 else 0)
-    r.budget = math.max(0, G.measure("limit", 0, {high = 1000000}) - equipment)
+type Machine = {read item: number, read skill: number, read price: number}
+local machines: {Machine} = {
+    {item = item.ballista, skill = skill.artillery, price = 1500},
+    {item = item.ammoCart, skill = skill.ballistics, price = 500},
+    {item = item.firstAidTent, skill = skill.firstAid, price = 750},
+}
+local machineUnit = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}
 
-    -- The map supplies the actual promotion, including nonadjacent elemental
-    -- forms. The highest tier stays in town for recruitment.
-    if troop < 0 or e.tier < 0 or e.tier >= 6 then return end
-    local promote = e.tier >= 3 or (e.neutralUpgrades and troop >= unit.enchanter)
-    local upgrade = e.result >= 0 and e.resultTier < 6
-    local form = if promote and upgrade then e.result else troop
-    r.creatures[1] = if e.tier < 3 then form else r.creatures[0]
-    r.creatures[2] = form
-    -- If the machines left too little for the promotion, keep the
-    -- specialist's basic troop in every slot that would have used it.
-    if upgrade and e.resultFight > r.budget then
-        for i = 0, #r.creatures - 1 do
-            if r.creatures[i] == e.result then r.creatures[i] = troop end
-        end
-    end
+local function deserves(hero: W.Hero, i: number): boolean
+    local machine, kind, subject = machines[i], hero.specialty, hero.specialtySubject
+    return hero:skill(machine.skill) > 0 or hero:wears(machine.item)
+        or (kind == specialty.secondary and subject == machine.skill)
+        or ((kind == specialty.troops or kind == specialty.fixedTroops) and subject == machineUnit[i])
 end
 
-local function distribute(e: E.ArmyBudget, r: E.ArmyBudgetResult)
-    -- Reserve a soldier in each affordable group, specialist first. Pass
-    -- the unspent share of each group on to the cheaper recruits.
-    local balance = e.budget
-    for _, slot in ipairs({2, 0, 1}) do
-        local cost = e.fight[slot]
-        if cost > 0 and cost <= balance then
-            r.counts[slot] = 1
-            balance -= cost
+-- Three stacks from the first dwellings of the hero's own town. A favorite
+-- creature takes the last place, a weak one the second place as well. The
+-- strongest kinds stay in town for recruitment.
+local function company(hero: W.Hero, budget: number): {W.Creature?}
+    local troops: {W.Creature?} = {}
+    for i = 1, 3 do troops[i] = W.game:recruit(hero.profession // 2, i, false) end
+    local kind = hero.specialty
+    if kind ~= specialty.troops and kind ~= specialty.fixedTroops and kind ~= specialty.promotion then return troops end
+    local favorite = W.game:creature(hero.specialtySubject)
+    if not favorite or favorite.tier > 6 then return troops end
+    -- The map supplies the actual promotion, including nonadjacent
+    -- elemental forms.
+    local form = favorite
+    if favorite.tier > 3 and kind ~= specialty.promotion then
+        local upgrade = favorite.upgrade
+        -- If the machines left too little for the promotion, keep the
+        -- specialist's basic troop.
+        if upgrade and upgrade.tier <= 6 and upgrade.fightValue <= budget then form = upgrade end
+    end
+    troops[2] = if favorite.tier > 3 then troops[1] else form
+    troops[3] = form
+    return troops
+end
+
+-- Reserve a soldier in each affordable group, specialist first. Pass
+-- the unspent share of each group on to the cheaper recruits.
+local function distribute(troops: {W.Creature?}, budget: number): {number}
+    local counts, prices = {0, 0, 0}, {0, 0, 0}
+    for i = 1, 3 do
+        local troop = troops[i]
+        if troop then prices[i] = troop.fightValue end
+    end
+    local balance = budget
+    for _, i in ipairs({3, 1, 2}) do
+        if prices[i] > 0 and prices[i] <= balance then
+            counts[i] = 1
+            balance -= prices[i]
         end
     end
-    for _, slot in ipairs({2, 1}) do
-        if r.counts[slot] == 0 then continue end
-        local cost = e.fight[slot]
-        local share = if slot == 2 then 3 else 4
-        local high = balance * share // 5 // cost
+    for _, i in ipairs({3, 2}) do
+        if counts[i] == 0 then continue end
+        local share = if i == 3 then 3 else 4
+        local high = balance * share // 5 // prices[i]
         local extra = G.roll(high // 2, high)
-        r.counts[slot] += extra
-        balance -= extra * cost
+        counts[i] += extra
+        balance -= extra * prices[i]
     end
-    for slot = 0, 2 do
-        if r.counts[slot] == 0 then continue end
-        local cost = e.fight[slot]
-        r.counts[slot] += balance // cost
-        balance %= cost
+    for i = 1, 3 do
+        if counts[i] == 0 then continue end
+        counts[i] += balance // prices[i]
+        balance %= prices[i]
+    end
+    return counts
+end
+
+local function draft(hero: W.Hero)
+    if not W.game.generated then return end
+    local budget = G.measure("limit", 0, {high = 1000000})
+    for i, machine in ipairs(machines) do
+        if deserves(hero, i) then budget -= machine.price end
+    end
+    if budget <= 0 then return end
+    local troops = company(hero, budget)
+    local counts = distribute(troops, budget)
+    local army, place = hero.army, 0
+    for i = 1, 3 do
+        local troop = troops[i]
+        if troop and counts[i] > 0 then
+            place += 1
+            army:put(place, troop.id, counts[i])
+        end
+    end
+    if place == 0 then return end
+    for slot = place + 1, 3 do army:put(slot, 0, 0) end
+    for i, machine in ipairs(machines) do
+        if deserves(hero, i) and hero:equipped(machine.item) == 0 then hero:equip(machine.item) end
     end
 end
 
-return table.freeze({specialty = specialty, draft = draft, distribute = distribute})
+-- A hero of the map starts with a new army, whatever happened before.
+local function starting(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for _, hero in ipairs(W.game.heroes) do
+        if hero.owner then draft(hero) end
+    end
+end
+
+local function recruit(hero: W.Hero)
+    if not hero.owner and hero.x <= 0 and not returned:on(hero) then draft(hero) end
+end
+
+local function offered(e: E.HeroOffered, _: E.HeroOfferedResult)
+    recruit(assert(e.hero))
+end
+
+local function weekly(e: E.TurnStarted, _: E.TurnStartedResult)
+    if W.game.weekday ~= 1 then return end
+    for _, hero in ipairs(assert(e.player).recruits) do recruit(hero) end
+end
+
+local function fled(e: E.HeroLeft, _: E.HeroLeftResult)
+    if e.fled then returned:mark(assert(e.hero), true) end
+end
+
+return table.freeze({
+    specialty = specialty, starting = starting, offered = offered, weekly = weekly, fled = fled,
+})

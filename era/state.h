@@ -8,7 +8,7 @@ namespace Era {
 // each index local to its rule. A zero value is represented by absence.
 // Gaps are retired slots. Keep each following field at its saved offset.
 enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mithril = 7,
-             AITarget, MonsterLoot, TavernReturn = 13, SiteOwner,
+             AITarget, MonsterLoot, SiteOwner = 14,
              ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown, InvaderTeam = 21,
              DragonNames = 32, StackType = 40, StackCount, StackXP, StackBanner,
              BannerOrdersSaved, BannerCount, Reborn, CarriedReborn, Outlaws, OutlawDay, PriceOnHead,

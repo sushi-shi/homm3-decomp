@@ -329,6 +329,7 @@ get("Player", "team", INT, "Players of one team are allies.")
 get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
+get("Player", "recruits", List(Ref("Hero")), "The heroes in the taverns of this player.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
@@ -433,7 +434,7 @@ get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
 get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a creature, 2 a resource, "
     "3 a spell, 5 speed, 7 dragons.")
 get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
-get("Hero", "army", Ref("Army"), "The hero's troops.")
+get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
@@ -567,6 +568,8 @@ command("Square", "place", [("kind", INT), ("subtype", INT)],
 entity("Army", "armyGroup", "Seven places for troops: a hero's, a town's or the guards of a map object.")
 get("Army", "troops", List(Ref("Troop")), "The occupied places, from left to right.")
 query("Army", "count", [("creature", INT)], INT, "How many of a creature.")
+command("Army", "put", [("slot", INT), ("creature", INT), ("count", INT)],
+        "Fill a place, 1 to 7, whatever stood there. A count of 0 empties it. Refused if this game lacks the creature.")
 command("Army", "add", [("creature", INT), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
 

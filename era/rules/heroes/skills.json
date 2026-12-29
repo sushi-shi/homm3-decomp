@@ -1,7 +1,12 @@
 {
   "balanced_army": {
     "description": "On random maps, new heroes spend 4,000 fight value on starting troops and war machines. Specialty troops get first pick. Fleeing or surrendering will not reroll the army.",
-    "events": {"StartingArmy": "hero_armies.draft", "ArmyBudget": "hero_armies.distribute"},
+    "events": {
+      "MapPrepared": {"rule": "hero_armies.starting", "priority": 7764},
+      "TurnStarted": {"rule": "hero_armies.weekly", "priority": 2700},
+      "HeroOffered": "hero_armies.offered",
+      "HeroLeft": "hero_armies.fled"
+    },
     "attributes": ["limit"],
     "bindings": [
       {"name":"budget","term":{"op":"add","n":4000},"at":[{"on":"attribute","stat":"limit"}]}

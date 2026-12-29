@@ -985,9 +985,6 @@ static void beginMap()
     lateClasses();
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.
-    if (handles(onStartingArmy))
-        for (int h = 0; h < kNumHeroes; ++h)
-            prepareArmy(gpGame->GetHero(THeroID(h)), false);
     rules.before(7700);                  // 771
     replaceNavigators();                 // 773
     // Night merchants draw after monster loot and before WoG's chests.
@@ -1060,21 +1057,6 @@ void rememberSight(int player, bool air, int level)
 {
     if (level + 1 > worldSight(player, air))
         store(WorldSight, 2 * player + air, 8 * gpGame->get_current_turn() + level + 1);
-}
-
-// The scripts that run once a day (timerOnce) belong to the turn of its first player.
-// AI taverns roll at the start of their turn, including the first Monday.
-void tavernArmies(int player)
-{
-    if (gpGame->day != 1 || player < 0 || player >= kNumPlayers)
-        return;
-    int i;
-    if (handles(onStartingArmy))
-        for (i = 0; i < 2; ++i) {
-            const int id = gpGame->player[player].recruits[i];
-            if (id >= 0 && id < kNumHeroes)
-                prepareArmy(gpGame->GetHero(THeroID(id)), true);
-        }
 }
 
 // Before the first turn of a day, when the income of the day is paid already. The

@@ -6880,7 +6880,7 @@ void game::replace_recruit(i32 playerPos, i32 recruitSlot)
     heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     heroPool[heroId].mana = static_cast<i16>(heroPool[heroId].GetMaxMana());
     SetRandomHeroArmies(heroId, false, true);
-    Era::prepareArmy(&heroPool[heroId], true);
+    Era::heroOffered(heroPool[heroId], playerPos);
 }
 
 // Release the old offers for every player before drawing replacements

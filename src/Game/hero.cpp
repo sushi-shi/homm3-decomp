@@ -1760,8 +1760,9 @@ void hero::releaseFromPlayer(i32 oldOwner, bool bGameLoaded, bool remote_move)
         gpAdvManager->advWindow->UpdateHeroLocators(0);
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
+    if (player)
+        Era::heroLeft(*this, oldOwner, gbRetreatWin || gbSurrenderWin);
     if (player && (gbRetreatWin || gbSurrenderWin)) {
-        Era::returnToTavern(this);
         i32 slot = Random(0, playerData::TAVERN_RECRUIT_COUNT - 1);
         THeroID other = player->recruits[slot];
         if (other != eHeroNone

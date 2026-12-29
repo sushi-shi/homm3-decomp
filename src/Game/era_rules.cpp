@@ -724,11 +724,7 @@ void startTurn(int player)
         return;
     if (first)
         invaders();
-    // The taverns in 764 use timerOwner, including on the first Monday.
     // Option 745 promotes monsters between the mill draws and this point.
-    if (!ready.before(2700))
-        return;
-    tavernArmies(player);
     if (!ready.before(2500))
         return;
     if (!ready.before(2400))

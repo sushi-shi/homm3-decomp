@@ -96,6 +96,9 @@ int manaLimit(const hero& who, int points);
 int nightMana(const hero& who, int points);
 // The name of a hero's class by the rules, or an empty text.
 void classTitle(const hero& who, char* text, unsigned size);
+// A hero is offered in a tavern, or leaves a player.
+void heroOffered(const hero& who, int player);
+void heroLeft(const hero& who, int player, bool fled);
 }
 
 #endif
