@@ -141,12 +141,12 @@ local function details(e: E.HeroSheet, r: E.DetailNote)
 end
 
 local function personSheet(e: E.HeroSheet, r: E.HeroSheetResult)
-    if e.view == "career" and e.id >= 0 then
-        A.career(e.id, e.hero, e.level, e.limit, e.ranks, e.career, r.career, nil, false, 0)
-    elseif e.view == "officer" then
+    if e.view == "officer" then
         A.officerBook(e.study, r.book)
     elseif e.view == "details" then
         details(e, r.detail)
+    else
+        A.career.sheet(e, r)
     end
 end
 
@@ -157,11 +157,8 @@ local function personControl(e: E.HeroCommand, r: E.HeroCommandResult)
         M.inspect(e, r)
     elseif e.control == "officer" then
         A.officerStudy(e, r)
-    elseif e.control == "career" and e.view == "career" then
-        if e.phase ~= "start" and (e.phase ~= "input" or not e.interactive or e.amount == 0) then return end
-        r.action = "advance"
-        local answer = if e.phase == "input" then e.amount else 0
-        A.career(e.hero, e.name, e.level, e.limit, e.ranks, e.career, r.career, r, e.interactive, answer)
+    else
+        A.career.command(e, r)
     end
 end
 
@@ -173,8 +170,8 @@ local function levelUp(e: E.HeroLevel, r: E.HeroLevelResult)
         r.action = "train"
         A.officerLesson(e, r.officer)
         W.workshopLesson(e, r.lesson)
-    elseif e.phase == "learned" and e.started then
-        r.action = "review"
+    else
+        A.career.level(e, r)
     end
 end
 
@@ -239,8 +236,8 @@ local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
             choice = 3
         elseif e.role == "portrait" then
             choice = if right then 1 elseif modified then -1 else 0
-        elseif (e.role == "name" or e.role == "classLabel") and right then
-            choice = 4
+        elseif e.role == "name" or e.role == "classLabel" then
+            A.career.inspect(e, r)
         elseif e.role == "luck" then
             choice = 5
         elseif e.role == "experienceIcon" and right then

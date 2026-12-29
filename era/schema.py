@@ -431,7 +431,8 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 
 advanced = Range(0,5)
-careerPath = Range(0,6)
+# A provider assigns its own path IDs. Zero means no path or a suspended one.
+careerPath = Range(0,255)
 career = record("Career", path=careerPath, level=advanced, skills=Array(advanced,28))
 adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
         human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),

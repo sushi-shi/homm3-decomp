@@ -496,7 +496,7 @@ static void standing(int id, int& path, int& level)
 {
     path=careerValue(id,ActivePath);
     level=careerValue(id,ActiveLevel);
-    if (unsigned(path)>6 || unsigned(level)>5)
+    if (unsigned(path)>kMaxCareerPath || unsigned(level)>5)
         path=level=0;
 }
 
@@ -506,7 +506,7 @@ void snapshotClassFacts(const hero& h, ClassFacts& facts)
     facts.profession=h.hero_class;
     facts.human=unsigned(h.playerOwner)<kNumPlayers && gpGame->IsHuman(h.playerOwner);
     facts.chosen=careerValue(id,ChosenPath);
-    if (unsigned(facts.chosen)>6)
+    if (unsigned(facts.chosen)>kMaxCareerPath)
         facts.chosen=0;
     facts.wait=careerValue(id,DelayedChoice)>h.Level;
     for (int slot=0; slot<kNumArtifactSlots; ++slot) {
@@ -691,16 +691,16 @@ static bool validChoices(const HeroCommand& e, const HeroCommandResult& r)
     }
     if (!r.choices[r.cancel].delay)
         return false;
-    bool seen[7]={false};
     for (int i=0; i<r.count; ++i) {
         const HeroChoice& row=r.choices[i];
         if (!row.label[0] || (!row.path)==(!row.delay))
             return false;
         if (row.path) {
-            if (seen[row.path] || row.path==e.career.chosen ||
-                (row.path & e.career.chosen)!=e.career.chosen)
+            if (row.path==e.career.chosen)
                 return false;
-            seen[row.path]=true;
+            for (int j=0; j<i; ++j)
+                if (r.choices[j].path==row.path)
+                    return false;
         }
     }
     return true;
@@ -710,9 +710,10 @@ static bool validAdvance(const HeroCommand& e, const HeroCommandResult& r, const
 {
     const ClassInfo& info=r.career;
     const int chosen=e.career.chosen;
+    // The provider decides which paths may replace or combine with others.
+    // A suspended choice keeps its ID but has no active rank.
     if (r.action!=CommandAdvance || extraChoiceAction(r) || r.amount || r.prompt[0] ||
-        (info.chosen & chosen)!=chosen || (info.path & info.chosen)!=info.path ||
-        (info.path ? info.level<4 : info.level!=0))
+        (info.path ? !info.chosen || !info.level : info.level!=0))
         return false;
     if (!picked)
         return !r.count && !r.delay && (!e.career.wait || info.chosen==chosen);

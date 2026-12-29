@@ -372,7 +372,9 @@ bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelR
     if (r.lessons)
         store(ScholarPool, who->id, xp + r.lessons);
     improveStats(who, r);
-    if (r.note[0])
+    // The level dialog has one line. A later lesson must leave room for
+    // the note that already accompanied an earlier award.
+    if (r.note[0] && (e.phase == HeroLevelPhaseEnter || !plan.note[0]))
         strcpy(plan.note, r.note);
     if (r.credit) {
         store(PrimaryCredit, who->id, credit + r.credit);
@@ -460,7 +462,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     if ((total && !grants && r.action != HeroLevelActionPrepare) ||
         total > (preparing ? 2 : e.phase == HeroLevelPhaseLessons ? 4 : 1) ||
         ((r.credit || r.lessons) && (!grants || !award)) ||
-        (r.note[0] && (!grants || !entering || !total)) ||
+        (r.note[0] && (!grants || (!entering && e.phase != HeroLevelPhaseLessons) || !total)) ||
         (r.notice[0] && r.action != HeroLevelActionPrepare) ||
         (r.representative && r.action != HeroLevelActionWarfare) ||
         (r.action != HeroLevelActionSpell && (r.first >= 0 || r.second >= 0 || r.prompt[0] || r.retire)))

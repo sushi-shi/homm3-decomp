@@ -25,6 +25,7 @@ int raisedCreature(const hero* h, int original);
 float raisingFactor(const hero* h, float power);
 bool chooseUndead(hero* h);
 bool deployTactics();
+enum { kMaxCareerPath=255 };
 enum CareerField {
     ChosenPath=28, DelayedChoice, ActivePath=31, ActiveLevel,
     CommanderPath, CommanderKills, NecroTarget, AncientTraining,

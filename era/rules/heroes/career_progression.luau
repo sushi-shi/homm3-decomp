@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Id = require("../api/ids")
+local Career = require("../api/career")
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Skills = require("./career_skills")
@@ -108,10 +109,10 @@ local function scores(hero: number, level: number, limit: number, ranks: {number
     end
 end
 
-local function choose(name: string, facts: E.ClassFacts, info: E.ClassInfo, command: E.HeroCommandResult,
-    interactive: boolean, answer: number, previous: number): number
-    local chosen = facts.chosen
-    local manual = A.enabled(A.ChooseCareer) and facts.human
+local function choose(hero: Career.Hero, info: E.ClassInfo, review: Career.Review,
+    chosen: number, previous: number): number
+    local manual = A.enabled(A.ChooseCareer) and hero.facts.human
+    local options: {Career.Option} = {}
     local master, grand = info.thresholds[2], info.thresholds[3]
     local preferred, best = 0, 0
     for _, path in ipairs(paths) do
@@ -132,70 +133,48 @@ local function choose(name: string, facts: E.ClassFacts, info: E.ClassInfo, comm
             best = weight
             preferred = path
         end
-        if manual and interactive then
-            local row = command.choices[command.count]
-            row.path = path
-            row.label = line
-            command.count += 1
+        if manual and review.interactive then
+            table.insert(options, {path = path, label = line})
         end
     end
     if not manual and preferred ~= 0 and previous ~= 5 then chosen = preferred end
-    if command.count == 0 then return chosen end
+    if #options == 0 then return chosen end
 
     local text = T.advanced_classes.career
-    for _, delay in ipairs({2, 5, 1000, 1}) do
-        local row = command.choices[command.count]
-        row.delay = delay
-        row.label = if delay == 1000 then text.keepChoice()
-            elseif delay == 1 then text.nextLevel()
-            else text.waitLevels({levels = delay})
-        command.count += 1
-    end
-    command.cancel = command.count - 1
-    if answer == 0 then
-        command.action = "choose"
-        command.prompt = text.choose({hero = name})
-    elseif answer > 0 and answer <= command.count then
-        local row = command.choices[answer - 1]
-        if row.path ~= 0 then chosen = row.path end
-        command.delay = row.delay
-    else
-        command.action = "pass"
-    end
-    return chosen
+    local selected = Career.choose(review, text.choose({hero = hero.name}), options, text.nextLevel(), {
+        {levels = 2, label = text.waitLevels({levels = 2})},
+        {levels = 5, label = text.waitLevels({levels = 5})},
+        {levels = 1000, label = text.keepChoice()},
+    })
+    return if selected == 0 then chosen else selected
 end
 
--- A sheet only projects the current choice. A command may promote or delay.
-local function career(hero: number, name: string, level: number, limit: number, ranks: {number},
-    facts: E.ClassFacts, info: E.ClassInfo, command: E.HeroCommandResult?, interactive: boolean?, answer: number?)
+local function career(hero: Career.Hero, info: E.ClassInfo, review: Career.Review?)
+    local ranks, facts = hero.ranks, hero.facts
     local joined = G.enabled("warfare")
-    scores(hero, level, limit, ranks, facts, info, joined)
+    scores(hero.id, hero.level, hero.limit, ranks, facts, info, joined)
 
     -- Only a class active before this level unlocks its higher offers.
     local master, grand = info.thresholds[2], info.thresholds[3]
-    local before = standing(facts.chosen, info.points, master, grand)
+    local chosen = if facts.chosen <= #pathName then facts.chosen else 0
+    local before = standing(chosen, info.points, master, grand)
     local open = A.enabled(A.OpenMastery)
     for id = 0, 27 do
         local track = careers[Skills.careerSkill(id, joined)].track
         local eligible = (track == 0 or bit32.btest(track, before.path)) and ranks[id] < before.level
         info.permitted[id] = ranks[id] >= 3 and ranks[id] < 5 and (open or eligible)
     end
-    local chosen = facts.chosen
-    if command and not facts.wait then
-        chosen = choose(name, facts, info, command, interactive == true, answer or 0, before.level)
-    end
+    if review then chosen = choose(hero, info, review, chosen, before.level) end
     local current = standing(chosen, info.points, master, grand)
-    info.chosen = chosen
-    info.path = current.path
-    info.level = current.level
-    info.promoted = current.level > facts.standing or bit32.btest(current.path, bit32.bnot(facts.path))
+    local gained = bit32.btest(current.path, bit32.bnot(facts.path))
+    Career.promote(hero, info, chosen, current.level, current.path, gained)
     info.oldIcons = A.enabled(A.ClassicIcons)
     if current.path ~= 0 then
         info.title = title(current.path, current.level)
-    elseif explorer(hero) then
+    elseif explorer(hero.id) then
         info.title = professions[facts.profession // 2 + 1]
     end
-    local summary = name .. " - " .. title(chosen, current.level) .. "\n"
+    local summary = hero.name .. " - " .. title(chosen, current.level) .. "\n"
     for i = 0, 2 do
         summary ..= pathName[bit32.lshift(1, i)] .. " " .. tostring(info.points[i]) .. "  "
     end
@@ -206,5 +185,5 @@ end
 
 return table.freeze({
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
-    careerBenefits = careerBenefits, standing = standing, career = career,
+    careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

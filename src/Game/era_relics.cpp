@@ -221,7 +221,7 @@ static void applyEquipment(hero& who,int slot,const type_artifact& item,Equipmen
         e.saved=saved;
         if (saved) {
             const int path=careerValue(who.id,ChosenPath);
-            e.chosen=unsigned(path)<=6 ? path : 0;
+            e.chosen=unsigned(path)<=kMaxCareerPath ? path : 0;
         }
         EquipmentResult r={{0}};
         if (!emitOne(listener,e,r) || !activeListener(listener))
