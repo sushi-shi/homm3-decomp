@@ -240,7 +240,8 @@ query("Object", "fits", [("kind", INT), ("subtype", INT)], BOOL,
       "Whether another object could stand here with the same entrance, covering only ground that is closed now.")
 command("Object", "replace", [("kind", INT), ("subtype", INT)],
         "Put another object in its place, with the same entrance. The handle then names the new object. It starts empty, "
-        "except for a dwelling or a bank, which the game stocks. Refused if it does not fit.")
+        "except for a dwelling or a bank, which the game stocks. Refused if it does not fit, and for kinds the game "
+        "keeps a record for, such as a mine or a town.")
 command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
 get("Object", "owner", Ref("Player"), "The player whose flag flies there.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")

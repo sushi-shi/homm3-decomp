@@ -333,6 +333,47 @@ int objectAddArtifact(NewmapCell& self, Call& c)
 
 // ---------------------------------------------------------- replacements
 
+// Kinds that need nothing but their own word, and may start with an empty
+// one. A mine, a town, a garrison, a seer's hut and many others have a
+// record in a list of the game. Without it they would use another's.
+static bool selfContained(int kind)
+{
+    switch (kind) {
+    case ARTIFACT:
+    case CAMPFIRE:
+    case COVER_OF_DARKNESS:
+    case MONSTER:
+    case PYRAMID:
+    case RESOURCE:
+    case SANCTUARY:
+    case SPELL_SCROLL:
+    case TAVERN:
+    case TREASURE_CHEST:
+    case WINDMILL:
+    case WITCH_HUT:
+    case FREELANCERS_GUILD:
+    // Magical ground.
+    case CURSED_GROUND:
+    case CURSED_GROUND_2:
+    case MAGIC_PLAINS:
+    case MAGIC_PLAINS_2:
+    case CLOVER_FIELD:
+    case CLOVER_FIELD_2:
+    case EVIL_FOG:
+    case FAVORABLE_WINDS:
+    case FIERY_FIELDS:
+    case HOLY_GROUND:
+    case LUCID_POOLS:
+    case MAGIC_CLOUDS:
+    case ROCKLANDS:
+        return true;
+    default:
+        // Trees, rocks and other scenery.
+        return (kind >= TERRAIN_BRUSH && kind <= TERRAIN_REEF) ||
+            (kind >= TERRAIN_BRUSH_2 && kind <= TERRAIN_SWAMP_FOLIAGE);
+    }
+}
+
 // Whether this game can fill an object of this kind.
 static bool supplied(int kind, int subtype)
 {
@@ -346,7 +387,7 @@ static bool supplied(int kind, int subtype)
     }
     if (kind == MONSTER)
         return unitAvailable(subtype);
-    return true;
+    return selfContained(kind);
 }
 
 int objectFits(NewmapCell& self, Call& c)
@@ -457,6 +498,8 @@ int squarePlace(NewmapCell& self, Call& c)
     const type_point at = squarePoint(c.id);
     if (kind <= NOTHING || kind >= ADVENTURE_OBJECT_TRAIT_COUNT || subtype < 0)
         return fault(c, "unknown kind of map object");
+    if (!selfContained(kind))
+        return refuse(c, "the game keeps a record for this kind, so it cannot start on open ground");
     if (!pictured(kind, subtype))
         return refuse(c, "this game has no such object or lacks its picture");
     const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), subtype);
