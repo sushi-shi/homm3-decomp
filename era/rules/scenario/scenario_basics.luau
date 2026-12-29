@@ -173,7 +173,13 @@ local function construct(e: E.Constructed, _: E.ConstructedResult)
     town.busy = false
 end
 
+-- A hero without troops travels like slow ones.
+local function solo(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.hero and #e.hero.army.troops == 0 then r.value = 3 end
+end
+
 return table.freeze({
+    solo = solo,
     construct = construct,
     endow = endow,
     campaign = campaign, reveal = reveal, settlements = settlements, storage = storage, upgrade = upgrade, roads

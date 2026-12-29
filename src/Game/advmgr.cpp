@@ -1140,7 +1140,7 @@ i32 advManager::Main(message& msg)
     if (gpCurPlayer->IsLocalHuman())
         Era::tellFailures();
 
-    if (Era::archRepairs() && advWindow && advWindow->chatEdit &&
+    if (Era::mapHints() && advWindow && advWindow->chatEdit &&
         map && Era::changePathHint(msg, advWindow->chatEdit->focus, last_map_hover))
         SetRolloverText(GetCell(last_map_hover), lastHoverX, lastHoverY);
 
@@ -3665,7 +3665,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
     if (!gbDrawingPuzzle) {
         // GEM's "draw soils.bin" (0x40F45A) lays rivers and roads over the
         // patches of other ground.
-        const bool soils = Era::archRepairs();
+        const bool soils = Era::mapPictures();
         if (soils) {
             for (y = -1; y <= drawheight; ++y) {
                 for (x = -1; x <= drawwidth; ++x)

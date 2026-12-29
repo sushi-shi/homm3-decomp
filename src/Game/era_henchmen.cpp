@@ -202,7 +202,7 @@ static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSel
     e.human = human;
     e.slot = selected;
     e.hasBanner = banner(who)>=0;
-    e.empty = unarmedSpeed() != 0;
+    e.empty = mayGiveAll();
     int i;
     for (i = 0; i < 7; ++i) {
         readCompany(e.troops[i],who,i);

@@ -2196,7 +2196,7 @@ void swapManager::ViewMon()
 {
     gpGame->ViewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, VIEW_ARMY_X, VIEW_ARMY_Y,
-                     Era::unarmedSpeed() || m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
+                     Era::mayGiveAll() || m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
 }
 
 void swapManager::SwapMons()
@@ -2209,7 +2209,7 @@ void swapManager::SwapMons()
     if (!move.allowed())
         return;
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
-        if (!Era::unarmedSpeed() && source->GetNumArmies() == 1)
+        if (!Era::mayGiveAll() && source->GetNumArmies() == 1)
             return;
         if (!source->Combine(m_sourceArmySlot, *destination, m_destinationArmySlot))
             return;
@@ -2218,7 +2218,7 @@ void swapManager::SwapMons()
     }
 
     if (source != destination) {
-        if (!Era::unarmedSpeed() && source->GetNumArmies() == 1
+        if (!Era::mayGiveAll() && source->GetNumArmies() == 1
             && destination->armies[m_destinationArmySlot] == eCreatureNone)
             return;
         if (!CanModHero(m_destinationHeroIndex)

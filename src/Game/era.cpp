@@ -785,7 +785,7 @@ bool generatedMap()
 }
 
 bool manyCapitols() { return setting(World::SettingManyCapitols) != 0; }
-bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
+int townlessDays() { return setting(World::SettingTownlessDays); }
 
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
 int mithrilValue() { return hasMithril() ? setting(World::SettingMithrilValue) : 0; }
@@ -819,7 +819,7 @@ bool hasCareers() { return hasProvider("careers"); }
 int skillRanks() { return setting(World::SettingSkillRanks); }
 bool classMedia() { return running() && setting(World::SettingClassMedia) != 0; }
 bool singleSlot() { return setting(World::SettingSingleSlot) != 0; }
-int unarmedSpeed() { return setting(World::SettingSoloSpeed); }
+bool mayGiveAll() { return setting(World::SettingLeastStacks) == 0; }
 
 int searchDistance()
 {

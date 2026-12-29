@@ -728,7 +728,7 @@ bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* pri
         // The game shows 0 or 1 to 99 and keeps what lies outside.
         if ((r.power[i] && innateSkill(who,i) != e.base[i]) ||
             who->GetStoredPrimarySkill(i)+r.power[i] > primaryLimit() ||
-            who->GetStoredPrimarySkill(i)+r.power[i] < (archRepairs() ? 0 : SCHAR_MIN))
+            who->GetStoredPrimarySkill(i)+r.power[i] < (highSkills() ? 0 : SCHAR_MIN))
             return false;
     const bool hazard = e.human && e.hazard && e.choice == 1 && r.action == VisitFinish;
     PendingArmy stacks;

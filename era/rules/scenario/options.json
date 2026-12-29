@@ -12,7 +12,7 @@
   },
   "nomads": {
     "description": "A player who still has a hero can stay in the game indefinitely without a town.",
-    "definitions": {"rules": {"townlessPlayers": true}}
+    "definitions": {"rules": {"townlessDays": 0}}
   },
   "tavern_preview": {"description": "Inspect a hero and the hero’s equipment in the tavern before hiring.", "definitions": {"rules": {"tavernPreview": true}}},
   "artifact_details": {"description": "Right-click an equipped artifact to inspect its description.", "definitions": {"rules": {"artifactInfo": true}}},
@@ -94,8 +94,11 @@
   },
   "lone_heroes": {
     "description": "A hero may transfer away the last ordinary troop and travel at speed 3. An undefended hero cannot force a battle.",
-    "events": {"Engaging": {"rule": "battle_options.shortcut", "priority": 480}},
-    "definitions": {"rules": {"soloSpeed": 3}}
+    "events": {
+      "Engaging": {"rule": "battle_options.shortcut", "priority": 480},
+      "HeroNumber": {"rule": "scenario_basics.solo", "priority": 1000, "when": {"what": "marchSpeed"}}
+    },
+    "definitions": {"rules": {"leastStacks": 0}}
   },
   "battle_choice": {
     "description": "Choose whether to use Quick Combat at the start of a human battle.",

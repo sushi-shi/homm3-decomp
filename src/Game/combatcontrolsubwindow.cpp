@@ -49,7 +49,7 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(background);
 
     // GEM moves the buttons together for the choice of the attack.
-    const bool choice = Era::archRepairs();
+    const bool choice = Era::attackButton();
     button* b = new button(choice ? 51 : 54, 5, choice ? 44 : 48, 36,
         TCombatWindow::COMBAT_SURRENDER_ID, Era::battleButton("icm001.def", "icm001q.def"));
     b->set_help_text(
@@ -175,7 +175,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
 {
     std::vector<widget*> new_widgets;
 
-    m_rolloverWidget = new bitmapBackedTextWidget(Era::archRepairs() ? 194 : 214, 7, Era::archRepairs() ? 390 : 400, 32, "",
+    m_rolloverWidget = new bitmapBackedTextWidget(Era::attackButton() ? 194 : 214, 7, Era::attackButton() ? 390 : 400, 32, "",
         "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
         TCombatWindow::COMBAT_ROLLOVER_ID,
         font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
@@ -184,7 +184,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
     new_widgets.push_back(m_rolloverWidget);
 
-    m_logScrollUpButton = new type_func_button(Era::archRepairs() ? 590 : 624, 5, 18, 17,
+    m_logScrollUpButton = new type_func_button(Era::attackButton() ? 590 : 624, 5, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scroll_up);
     m_logScrollUpButton->set_help_text(
@@ -194,7 +194,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
-    m_logScrollDownButton = new type_func_button(Era::archRepairs() ? 590 : 624, 24, 18, 17,
+    m_logScrollDownButton = new type_func_button(Era::attackButton() ? 590 : 624, 24, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scroll_down,
         SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
@@ -243,7 +243,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     std::vector<widget*> new_widgets;
 
     // Ending placement uses the same number as DIALOG_RETURN_OK.
-    widget* new_widget = new button(Era::archRepairs() ? 192 : 213, 4, 198, 36,
+    widget* new_widget = new button(Era::attackButton() ? 192 : 213, 4, 198, 36,
         TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
     new_widget->set_help_text(
@@ -251,7 +251,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
         gCombatWindowHelp[COMBAT_HELP_PLACEMENT_NEXT].RightClick, true);
     new_widgets.push_back(new_widget);
 
-    new_widget = new button(Era::archRepairs() ? 398 : 419, 4, Era::archRepairs() ? 188 : 198, 36,
+    new_widget = new button(Era::attackButton() ? 398 : 419, 4, Era::attackButton() ? 188 : 198, 36,
         TCombatWindow::COMBAT_END_PLACEMENT_ID, Era::battleButton("ICM012.def", "icm012Q.def"),
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     new_widget->set_help_text(

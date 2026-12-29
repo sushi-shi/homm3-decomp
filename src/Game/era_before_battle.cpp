@@ -546,7 +546,7 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
             e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
         for (int i = 0; i < 4; ++i)
             e.power[i] = h.GetStoredPrimarySkill(i);
-        e.unsignedStats = archRepairs();
+        e.unsignedStats = highSkills();
         const float factor = h.GetIntelligenceFactor();
         // Use the same single-precision rounding for every proposed change.
         for (int n = 0; n < sizeof(e.capacityByKnowledge)/sizeof(e.capacityByKnowledge[0]); ++n) {

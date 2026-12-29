@@ -88,7 +88,7 @@ void award(hero& who, const int* amounts)
         } else {
             const int skill = i - AttackPoints;
             const int prior = who.GetStoredPrimarySkill(skill);
-            const int cap = archRepairs() ? 249 : kMaxPrimarySkillLevel;
+            const int cap = primaryCap();
             if (prior >= cap)
                 continue;
             start[i] = prior;

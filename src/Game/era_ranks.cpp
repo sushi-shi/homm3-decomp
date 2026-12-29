@@ -899,7 +899,7 @@ static bool fitsStack(const army& stack, const StackStats& old, const StackStats
 static StackStats bonuses(const Training& t, int rank, unsigned& attributes, int previous, bool plain)
 {
     StackBonuses e = {t.f.type, min(10, rank), previous, akCreatureTypeTraits[t.f.type].level,
-                      t.f.standard - 1, g_sheet != NULL, archRepairs(),
+                      t.f.standard - 1, g_sheet != NULL, engineRepairs(),
                       plain, t.stack->origPos};
     e.base = t.base;
     if (e.sheet)

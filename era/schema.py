@@ -174,7 +174,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 windowKind = Choice("town battlefield "
                     "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
-windowAction = Choice("open press release right wheel key answer move outside shown")
+windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
 windowValues = Array(integer, 96)

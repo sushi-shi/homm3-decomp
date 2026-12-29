@@ -71,7 +71,7 @@ static int shroud(hero* who, bool pay)
 {
     // GEM's prima.dll replaces the raw Knowledge read at 0x7544E8.
     // Bytes 250 to 255 count as one before WoG applies its minimum of two.
-    const int knowledge = max(2, archRepairs() ? who->GetPrimarySkill(ePriSkillKnowledge) :
+    const int knowledge = max(2, highSkills() ? who->GetPrimarySkill(ePriSkillKnowledge) :
                                                 who->GetStoredPrimarySkill(ePriSkillKnowledge));
     const int mana = max(0, int(who->mana));
     const bool spare = mana > knowledge*10;

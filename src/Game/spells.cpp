@@ -217,7 +217,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     // works.
     // GEM: a creature's spell does not wait for the hero's next turn.
     if (bSpellsCast[currControl] && !DebugNoSpellLimit
-        && !(Era::archRepairs() && creatureSpell == eCasterCreature))
+        && !(Era::engineRepairs() && creatureSpell == eCasterCreature))
         return;
     if (spellToCast == eSpellNone)
         return;
@@ -2271,7 +2271,7 @@ army* combatManager::find_demonic_resurrection_target(i32 iArmyGroup, i32 target
         return NULL;
 #endif
     // GEM: a side with no room for another stack raises no Demons.
-    if (Era::archRepairs() && numArmies[iArmyGroup] >= MAX_COMBAT_ARMIES)
+    if (Era::engineRepairs() && numArmies[iArmyGroup] >= MAX_COMBAT_ARMIES)
         return NULL;
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())

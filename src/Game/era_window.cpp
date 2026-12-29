@@ -1043,9 +1043,9 @@ namespace {
 // Popup: stays while the right button is down, its middle at the mouse.
 // Flat: without the shadow. Placed: at x, y of a screen of 800 by 600 that
 // stands in the middle of the real one, whatever the template says. Follows:
-// hears of every move of the mouse. Greets: hears when it is on the screen.
+// hears of every move of the mouse.
 struct Template {
-    enum { Popup = 1, Flat = 2, Placed = 4, Follows = 8, Greets = 16 };
+    enum { Popup = 1, Flat = 2, Placed = 4, Follows = 8 };
     const char* sheet;
     int id;
     int style;
@@ -1095,7 +1095,6 @@ class TemplateWindow : public FrameWindow {
     bool m_closing;
     bool m_accepted;
     bool m_changed;
-    bool m_greeted;
     Window m_event;
     WindowResult* m_result;
 
@@ -1209,7 +1208,7 @@ public:
         : FrameWindow(x, y, w, h, !(s_templates[kind].style & Template::Flat)), m_template(s_templates[kind]),
           m_state(state), m_driver(driver), m_hintItem(0),
           m_hovered(NO_WIDGET_ID), m_closing(false), m_accepted(false), m_changed(false),
-          m_greeted(!(s_templates[kind].style & Template::Greets)), m_result(new WindowResult)
+          m_result(new WindowResult)
     {
         if (m_driver)
             m_driver->window = this;
@@ -1330,10 +1329,7 @@ public:
         }
 
         const int steps = takeWheel();
-        if (!m_greeted) {
-            m_greeted = true;
-            tell(WindowActionShown, 0, 0);
-        } else if (steps) {
+        if (steps) {
             int mouseX;
             int mouseY;
             gpMouseManager->MouseCoords(mouseX, mouseY);

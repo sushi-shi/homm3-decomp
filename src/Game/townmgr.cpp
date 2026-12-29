@@ -1989,7 +1989,7 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
 {
     command = -1;
     bool restricted = false;
-    if (!Era::unarmedSpeed() && srcStrip->m_group->GetNumArmies() == 1) {
+    if (!Era::mayGiveAll() && srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != eHeroNone) {
                 if (destStrip != srcStrip)
@@ -4831,7 +4831,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
                              VIEW_ARMY_X, VIEW_ARMY_Y,
                              !castleOpen
                                  && (destStrip != heroStrip
-                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::mayGiveAll() || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
             gpGame->ViewArmy(*destStrip->m_group, destIndex,
@@ -4839,7 +4839,7 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
                              VIEW_ARMY_X, VIEW_ARMY_Y,
                              !castleOpen
                                  && (!destStrip->m_thisHero
-                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::mayGiveAll() || destStrip->m_group->GetNumArmies() > 1),
                              false);
             townBank->Update(true, true);
         }
@@ -5011,7 +5011,7 @@ void townManager::MoveHeroFromGarrison()
         return;
     }
 
-    if (!Era::unarmedSpeed() && currTown->get_army().GetNumArmies() == 0) {
+    if (!Era::mayGiveAll() && currTown->get_army().GetNumArmies() == 0) {
         NormalDialog((*GameText)[GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY], NORMAL_DIALOG_DEFAULT);
         return;
     }

@@ -560,7 +560,7 @@ bool hasHall(const town& city)
 bool demolition() { return plugins() && setting(World::SettingDemolition); }
 
 // The picture comes with GEM.
-const char* yesButton() { return s_asking && archRepairs() ? "iDemo.def" : "iOkay.def"; }
+const char* yesButton() { return s_asking && setting(World::SettingMapPictures) ? "iDemo.def" : "iOkay.def"; }
 bool homeFight() { return s_homeFight; }
 
 // CastleSkipDemolition
@@ -673,7 +673,7 @@ static bool evacuate(town& city)
     if (city.garrisonHero < 0)
         return true;
     if (city.occupyingHero >= 0 || gpGame->player[city.playerOwner].numHeroes >= maxHeroes() ||
-        (!unarmedSpeed() && !city.get_army().HasCreatures()))
+        (!mayGiveAll() && !city.get_army().HasCreatures()))
         return false;
     city.remove_garrison_hero();
     return city.garrisonHero < 0;

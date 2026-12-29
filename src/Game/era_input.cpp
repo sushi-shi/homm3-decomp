@@ -244,11 +244,6 @@ static bool visiblePoint(const type_point& pos)
            mapExtra && (GetMapExtra(pos) & (1 << giCurPlayer)) != 0;
 }
 
-bool cancelWalk(const army& stack,int goal)
-{
-    return setting(World::SettingKeepIdleWalk) && stack.Is(creatureDoubleWide) && goal==stack.gridIndex;
-}
-
 namespace {
 int catalogKey(int scan);
 }

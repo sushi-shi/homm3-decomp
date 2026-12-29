@@ -47,7 +47,6 @@ bool itemPopup(Screen screen, int id, hero* selected);
 // The box that lists what adds to the growth of a town's dwelling.
 std::string growthHint(const town& where, int slot, const std::string& text);
 bool quickHeroScreen(hero* who);
-bool cancelWalk(const army& stack,int goal);
 std::string dateHelp(const char* original);
 void ready(bool loading);
 }

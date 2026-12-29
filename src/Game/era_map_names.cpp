@@ -382,7 +382,7 @@ bool changePathHint(const message& msg, bool typing, const type_point& where)
 // right-click popup has separate formats and rules in gem_scripts.erm.
 bool pathHint(advManager& map)
 {
-    if (!s_showPath || !archRepairs() || !gpSearchArray || !gpCurPlayer)
+    if (!s_showPath || !mapHints() || !gpSearchArray || !gpCurPlayer)
         return false;
     const type_point where = map.last_map_hover;
     if (!where.is_valid() || unsigned(where.z) >= gpGame->GetNumMapLevels())
@@ -419,7 +419,7 @@ bool pathHint(advManager& map)
 // DecorateInt even for millions and follows the local player.
 bool resourceHint(int id)
 {
-    if (!archRepairs())
+    if (!mapHints())
         return false;
     int slot;
     if (id >= TResourceDisplay::WOOD_ID && id <= TResourceDisplay::GOLD_ID)

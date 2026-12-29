@@ -17,6 +17,7 @@
 #include "objnames.h"
 #include "castle.h"
 #include "misc.h"
+#include "era_repairs.h"
 #include "era.h"
 #include "era_actor.h"
 #include "era_creature_bank.h"
@@ -123,7 +124,7 @@ static HeroPicture s_heroes[HeroImages], s_classes[2][ClassImages];
 // 0x1000B630 checks a valid hero ID before falling back to class and sex.
 CSprite* mapHero(const hero& h, CSprite* man)
 {
-    if (!archRepairs())
+    if (!mapPictures())
         return man;
     if (unsigned(h.id)<HeroImages) {
         HeroPicture& named=s_heroes[h.id];
@@ -155,7 +156,7 @@ void releaseMapHeroes()
 // and capitols separately, and leaves a castle with its usual picture.
 const char* mapTown(const town& city, const char* castle)
 {
-    if (!archRepairs() || unsigned(city.townType)>=kNumTownTypes || city.HasBuilding(CASTLE_CASTLE_ID,false))
+    if (!mapPictures() || unsigned(city.townType)>=kNumTownTypes || city.HasBuilding(CASTLE_CASTLE_ID,false))
         return castle;
     const char* field=city.HasBuilding(CASTLE_CITADEL_ID,false) ? ".citadel" : ".fort";
     const char* name=findModText("gem_plugin.map_item_view.98."+numberText(city.townType)+field);

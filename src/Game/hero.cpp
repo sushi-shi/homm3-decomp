@@ -3425,7 +3425,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     gpGame->ViewArmy(gpHVHero->heroArmy, slot, gpHVHero,
                                      NULL, VIEW_ARMY_X, VIEW_ARMY_Y,
                                      !castleOpen
-                                         && (Era::unarmedSpeed() || gpHVHero->heroArmy.GetNumArmies() > 1),
+                                         && (Era::mayGiveAll() || gpHVHero->heroArmy.GetNumArmies() > 1),
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -5494,8 +5494,6 @@ i32 hero::GetMobility(bool sea_movement) const
             }
         }
 
-        if (Era::unarmedSpeed() && !heroArmy.HasCreatures())
-            slowest = Era::unarmedSpeed();
         mobility = Era::movementBySpeed(*this, move_constants, slowest)
                  + Era::supplyDistance(this);
         mobility = static_cast<i32>(mobility * GetLogisticsFactor());
@@ -5756,7 +5754,7 @@ i16 hero::get_primary_skill_total() const
         total += GetPrimarySkill(skill);
     }
     // ArchBugFixes.era (0x100010F8) tests the active player's local flag.
-    if (Era::archRepairs() && gpCurPlayer && !gpCurPlayer->isLocal)
+    if (Era::engineRepairs() && gpCurPlayer && !gpCurPlayer->isLocal)
         total = total < 0 ? 0 : (total > 380 ? 380 : total);
     return total;
 }

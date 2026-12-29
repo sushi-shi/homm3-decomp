@@ -22,6 +22,7 @@
 #include "misc.h"
 #include "kb.h"
 #include "winmgr.h"
+#include "era_repairs.h"
 #include "era.h"
 #include "era_rule_orders.h"
 #include "era_rule_sites.h"
@@ -698,7 +699,7 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
     for (int i = 0; i < 4; ++i) {
         if (change.primary[i] && (h->GetStoredPrimarySkill(i) != offer.primary[i] ||
-            offer.primary[i] > (archRepairs() ? 255 : 127) - change.primary[i])) {
+            offer.primary[i] > primaryLimit() - change.primary[i])) {
             rejectRequest(listener,"primary skill changed or at capacity");
             return false;
         }

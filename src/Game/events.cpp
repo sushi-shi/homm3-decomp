@@ -1318,7 +1318,7 @@ void advManager::RecruitAtDwelling(hero* current_hero, NewmapCell* cell, type_po
                 }
 
                 // GEM says nothing about creatures that join for free.
-                if (!Era::archRepairs())
+                if (!Era::shortMessages())
                     result += Era::fillText((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
                         Era::numberText(amount), GetArmyName(creature, amount));
             }
@@ -1920,7 +1920,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
             OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
             UpdBottomView(false, true, true);
             // GEM uses one text for every guard.
-            if (current_mine->playerOwner < 0 && !Era::archRepairs())
+            if (current_mine->playerOwner < 0 && !Era::shortMessages())
                 NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MINE_GUARDED_PROMPT],
                              NORMAL_DIALOG_YESNO);
             else

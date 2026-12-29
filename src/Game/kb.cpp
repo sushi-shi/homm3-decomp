@@ -2033,7 +2033,7 @@ static void check_player_loss()
                                  NORMAL_DIALOG_NO_SPECIAL,
                                  PLAYER_DEFEATED_TIMEOUT_MS);
                 }
-            } else if (player->numTowns == 0 && !Era::allowTownless()) {
+            } else if (player->numTowns == 0 && Era::townlessDays()) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
@@ -2041,7 +2041,7 @@ static void check_player_loss()
                         NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
                                      DIALOG_CENTER, DIALOG_CENTER, RES_COLOR, i);
                     }
-                    player->iDeathCountDown = DAYS_PER_WEEK;
+                    player->iDeathCountDown = static_cast<i8>(Era::townlessDays());
                 } else if (player->iDeathCountDown == 0) {
                     PlayerDead(i);
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {

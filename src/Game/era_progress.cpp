@@ -9,6 +9,7 @@
 #include "town.h"
 #include "kb.h"
 #include "misc.h"
+#include "era_rules.h"
 #include "era.h"
 #include "era_career.h"
 #include "era_rule_events.h"
@@ -502,7 +503,7 @@ bool promotion(hero* who, LevelPlan& plan, bool interactive)
 
 int primaryCap()
 {
-    return archRepairs() ? 249 : kMaxPrimarySkillLevel;
+    return setting(World::SettingPrimaryTop);
 }
 
 int primaryRoom(const hero* who, int primary, int limit)

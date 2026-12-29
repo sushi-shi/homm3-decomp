@@ -6365,7 +6365,7 @@ void game::NextPlayer(bool endTurnClick)
 
     saveForTurn(endTurnClick);
 
-    if (!Era::allowTownless() && gpGame->player[giCurPlayer].iDeathCountDown > 0)
+    if (Era::townlessDays() && gpGame->player[giCurPlayer].iDeathCountDown > 0)
         --gpGame->player[giCurPlayer].iDeathCountDown;
     gpAdvManager->DeactivateCurrTown();
     gpAdvManager->DeactivateCurrHero();
@@ -8753,7 +8753,7 @@ void game::DoNewTurn()
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
-    if (!Era::allowTownless() && gpCurPlayer->iDeathCountDown >= 0) {
+    if (Era::townlessDays() && gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
                     gpCurPlayer->GetName());

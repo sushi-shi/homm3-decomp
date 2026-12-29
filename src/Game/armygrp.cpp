@@ -173,7 +173,7 @@ void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrc
         numTroops[srcIndex]<=0 || ag->numTroops[destIndex]<0 ||
         ag->numTroops[destIndex]>=INT_MAX-numTroops[srcIndex]))
         return;
-    if (Era::unarmedSpeed())
+    if (Era::mayGiveAll())
         inSrcRestricted = inDestRestricted = false;
     g_armySplitWindow = new TSplitWindow(177, 20, *this, srcIndex, *ag, destIndex);
     if (!g_armySplitWindow)
@@ -696,7 +696,7 @@ i32 armyGroup::get_AI_value() const
 
 i32 armyGroup::get_creature_value() const
 {
-    if (Era::archRepairs()) {
+    if (Era::engineRepairs()) {
         // Seven signed products can exceed 64 bits together. Keep the
         // carry separately so opposite signs cancel before applying the cap.
         i64 high = 0, low = 0;

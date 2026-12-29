@@ -128,7 +128,14 @@ local function rebuilt(e: E.Constructed, _: E.ConstructedResult)
     town:drawSpells()
 end
 
+-- A wide creature told to walk to where its back half stands keeps its turn.
+local function idle(e: E.Ordering, r: E.OrderingResult)
+    local stack = e.stack
+    if stack and stack.front ~= stack.hex and e.hex == stack.hex then r.cancel = true end
+end
+
 return table.freeze({
+    idle = idle,
     rebuilt = rebuilt,
     firstBands = firstBands, dailyBands = dailyBands, lowerBow = lowerBow, raiseBow = raiseBow, ransom = ransom,
     darkness = darkness, repairs = repairs,

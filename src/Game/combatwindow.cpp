@@ -157,7 +157,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
         "medfont.fnt",
         font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
     m_chatEdit = new CCombatChatEdit(
-        Era::archRepairs() ? 195 : 214, 563, Era::archRepairs() ? 390 : 400, 32, CHAT_LINE_LIMIT,
+        Era::attackButton() ? 195 : 214, 563, Era::attackButton() ? 390 : 400, 32, CHAT_LINE_LIMIT,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
@@ -309,7 +309,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
     // At 0x47265C WoG calls ChooseMonAttack. GEM's ChooseAttack restores
     // the branch to help row 8 without changing the rollover or hotkeys.
-    if (msg.codeY == COMBAT_DEFEND_ID && Era::plugins() && !Era::archRepairs()) {
+    if (msg.codeY == COMBAT_DEFEND_ID && Era::plugins() && !Era::attackButton()) {
         Era::chooseAttackOrder(*gpCombatManager);
         return true;
     }

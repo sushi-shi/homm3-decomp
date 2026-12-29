@@ -23,7 +23,7 @@
 
 class hero;
 namespace Era {
-bool archRepairs();
+bool highSkills();
 i32 combatPower(const hero* who, i32 base);
 }
 
@@ -657,7 +657,7 @@ inline i32 hero::GetPrimarySkill(i32 skill) const
 // Power and Knowledge have a minimum of one. Attack and Defense can reach zero.
 inline i32 hero::GetAdventurePrimarySkill(i32 skill) const
 {
-    if (Era::archRepairs()) {
+    if (Era::highSkills()) {
         // GEM's prima.dll lets 249 count in place of 99; what is above is
         // taken for a skill below zero.
         const i32 value = static_cast<u8>(stats[skill]);
@@ -683,7 +683,7 @@ inline i32 hero::GetStoredPrimarySkill(i32 skill) const
 {
     // Not a choice between two casts of the same byte: VC6 then reads it from a wrong address in a loop.
     const i32 value = stats[skill];
-    return value < 0 && Era::archRepairs() ? value + 256 : value;
+    return value < 0 && Era::highSkills() ? value + 256 : value;
 }
 
 inline void hero::SetPrimarySkill(i32 skill, i32 amount)

@@ -209,14 +209,14 @@ const char* attackChoiceText(bool explain)
 // The buttons of the plugin "ChooseAttack" are narrower.
 const char* battleButton(const char* usual, const char* narrow)
 {
-    return archRepairs() && havePicture("of the battle", narrow, true) ? narrow : usual;
+    return attackButton() && havePicture("of the battle", narrow, true) ? narrow : usual;
 }
 
 // ChooseAttack.dll reads the name at 0x10002CB0 and passes it to the
 // 44 by 36 button at 0x10002C26. FrameNow uses frame zero for a short sheet.
 const char* attackChoiceIcon()
 {
-    if (!archRepairs())
+    if (!attackButton())
         return "icm003.def";
     const char* name = findModText("choose_attack_type.name");
     CSprite* sprite = gemSprite(name, RType_interface, 44, 36);
@@ -283,7 +283,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     const army* who = choiceStack(battle);
     const AttackChoice preference = who && battle.currControl == battle.currArmyGroup ?
         s_orders[battle.currArmyGroup][battle.currArmyIndex].preferred : AnyAttack;
-    const bool cycling = archRepairs();
+    const bool cycling = attackButton();
     if ((cycling || preference != AnyAttack || setting(World::SettingAttackDigits)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
         battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&

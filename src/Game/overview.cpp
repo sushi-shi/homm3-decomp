@@ -1133,7 +1133,7 @@ void game::Overview()
     SetWinText(overWin, WIN_TEXT_OVERVIEW);
 
     overviewBank = new TResourceDisplay(overWin, true);
-    if (Era::archRepairs() && Era::havePicture("of the kingdom", "SMALmith.def", true))
+    if (Era::resourceBar() && Era::havePicture("of the kingdom", "SMALmith.def", true))
         overviewBank->AddMithril();
     overviewBank->Update(true, false);
 

@@ -9,6 +9,7 @@
 #include "misc.h"
 #include "swapmgr.h"
 #include "winmgr.h"
+#include "era_rules.h"
 #include "era.h"
 #include "era_frame.h"
 #include "era_picker.h"
@@ -155,7 +156,7 @@ public:
 
 bool pickerOn()
 {
-    return archRepairs();
+    return setting(World::SettingArtifactPicker) != 0;
 }
 
 bool pickerClick(const message& msg)

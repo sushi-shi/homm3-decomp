@@ -142,7 +142,7 @@ void countText(char* text,int value)
 // "Gameplay_GameplayEnhancementPlugin.era" 0x1000CB60.
 void bankText(char* text,int value)
 {
-    if (!archRepairs() || (value>=0 && value<10000))
+    if (!resourceBar() || (value>=0 && value<10000))
         sprintf(text,"%d",value);
     else if (value>0 && value<1000000)
         sprintf(text,"%d %03d",value/1000,value%1000);
@@ -295,14 +295,20 @@ bool chargeDimensionDoor(bool blocked)
 {
     return !blocked || !setting(World::SettingFreeDoor);
 }
-bool archRepairs() { return setting(World::SettingGemPlugin)!=0; }
-bool buildingHints() { return setting(World::SettingGemPlugin) && setting(World::SettingBuildingHints); }
-int primaryLimit() { return archRepairs() ? UCHAR_MAX : SCHAR_MAX; }
+bool engineRepairs() { return setting(World::SettingEngineRepairs) != 0; }
+bool attackButton() { return setting(World::SettingAttackButton) != 0; }
+bool mapPictures() { return setting(World::SettingMapPictures) != 0; }
+bool mapHints() { return setting(World::SettingMapHints) != 0; }
+bool resourceBar() { return setting(World::SettingResourceBar) != 0; }
+bool shortMessages() { return setting(World::SettingShortMessages) != 0; }
+bool buildingHints() { return setting(World::SettingBuildingHints) != 0; }
+bool highSkills() { return setting(World::SettingPrimaryTop) > kMaxPrimarySkillLevel; }
+int primaryLimit() { return highSkills() ? UCHAR_MAX : SCHAR_MAX; }
 
 bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard)
 {
     static const signed char around[8][2]={{-1,0},{1,0},{-1,1},{0,1},{1,1},{-1,-1},{0,-1},{1,-1}};
-    if (!archRepairs() || (cell.type!=ARTIFACT && cell.type!=BLACK_BOX && cell.type!=SCHOLAR && cell.type!=SPELL_SCROLL) ||
+    if (!setting(World::SettingTreasureGuards) || (cell.type!=ARTIFACT && cell.type!=BLACK_BOX && cell.type!=SCHOLAR && cell.type!=SPELL_SCROLL) ||
         !(::GetMapExtra(point.x,point.y,point.z) & MAP_EXTRA_MONSTER))
         return false;
     for (int i=0; i<8; ++i) {

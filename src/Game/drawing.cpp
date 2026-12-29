@@ -191,7 +191,7 @@ static std::string get_estimated_damage(const army* currArmy,
     // shooters (at least one). The preview still counts the whole stack,
     // unless the stack is blessed or cursed.
     i32 troops = currArmy->numTroops;
-    if (Era::archRepairs() && ranged && currArmy->spellInfluence[eSpellForgetfulness] > 0
+    if (Era::engineRepairs() && ranged && currArmy->spellInfluence[eSpellForgetfulness] > 0
         && troops > 1)
         troops /= 2;
     i32 low = currArmy->sMonInfo.damageLowBound * troops;

@@ -611,7 +611,7 @@ static void returnMana(BattleCommander& o)
     CommanderActionResult r={0};
     e.previous=o.mana;
     e.mana=o.owner->mana;
-    e.knowledge=archRepairs() ? o.owner->GetPrimarySkill(ePriSkillKnowledge) :
+    e.knowledge=highSkills() ? o.owner->GetPrimarySkill(ePriSkillKnowledge) :
                                o.owner->GetStoredPrimarySkill(ePriSkillKnowledge);
     e.intelligence=o.owner->SSLevel[eSecSkillIntelligence];
     if (!commanderAction(*o.unit,&o,CommanderNewRound,e,r))

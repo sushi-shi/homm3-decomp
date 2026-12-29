@@ -22,11 +22,22 @@ bool cheatCodes();
 void checkSpeed();
 bool waterBattle(const hero* defender);
 bool chargeDimensionDoor(bool blocked);
-// The engine changes of GEM's plugin ArchBugFixes.era.
-bool archRepairs();
+// Small mistakes that GEM's plugins correct: the sum of seven large armies and
+// of four large skills, the forecast for shooters with Forgetfulness, a spell of a
+// creature after that of its hero, Demons raised without a free place, and the
+// growth of dwellings of level 8.
+bool engineRepairs();
+// Parts of GEM's plugins that belong to the screens, see game.rules.
+bool attackButton();
+bool mapPictures();
+bool mapHints();
+bool resourceBar();
+bool shortMessages();
 // GEM installs the town status marks separately from the other hooks.
 bool buildingHints();
-// The most that a primary skill can hold: with GEM's prima.dll 255.
+// Whether primary skills above 99 count, and the most that one can hold: 127, or
+// 255 if they do, as with GEM's prima.dll.
+bool highSkills();
 int primaryLimit();
 bool blockVisit(const hero& h);
 // GEM's ArtGuard.dll: the monster that watches a treasure.
