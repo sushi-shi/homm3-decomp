@@ -2522,9 +2522,9 @@ i32 game::Load(TAbstractFile* infile)
     if (hasChoice && !Era::loadChoice(infile, choice))
         return -1;
     saved.setup();
-    if (hasChoice && choice.empty()) {
-        // Zero bytes explicitly record a map played without the runtime.
-        // Even a profile with no selected scripts has an option record.
+    if (choice.empty()) {
+        // Complete saves have no selection field. A wide map played without
+        // rules has an empty field. Neither carries a runtime to restore.
         Era::loadPlainScenario();
     } else if (!Era::beginScenario(true, choice))
         return -1;
@@ -2732,7 +2732,7 @@ i32 game::Load(TAbstractFile* infile)
     if (!load_vector(infile, university_pool) ||
         !load_object_vector(infile, creature_banks) ||
         !load_recorded_events(infile, saved.get_version()) ||
-        !Era::loadState(infile, hasChoice && !choice.empty()))
+        !Era::loadState(infile, !choice.empty()))
         return -1;
     if (this == gpGame)
         Era::foundCommanders(true);

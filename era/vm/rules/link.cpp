@@ -460,7 +460,8 @@ Session::Session(std::vector<File> files) : game(*this)
             catalog.at("Track").size() == Tracks && catalog.at("Condition").size() == Conditions &&
             catalog.at("Ability").size() == Abilities, "inconsistent engine catalogue");
     std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
-    identity = 14695981039346656037ULL;
+    // Saved enum values and map keys use positions in the engine catalog.
+    identity = fingerprint(14695981039346656037ULL, schemaMarker);
     for (const auto& f : files) {
         identity = fingerprint(fingerprint(identity, f.name), *f.source);
         if (f.enabled)
