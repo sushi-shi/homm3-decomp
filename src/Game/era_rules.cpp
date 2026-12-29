@@ -680,7 +680,6 @@ void startTurn(int player)
         TurnOrder starting(TurnPhaseStarting, player, first);
         if (!starting.finish())
             return;
-        startAI();
         rules.before(13990);
     }
     Rules::turn(player, true);

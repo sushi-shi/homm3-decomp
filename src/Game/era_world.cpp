@@ -77,22 +77,6 @@
 #include <map>
 
 namespace Era {
-void startAI()
-{
-    if (!handles(onAIStart))
-        return;
-    for (int i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (unsigned(who->playerOwner) >= kNumPlayers || gpGame->playerDead[who->playerOwner] ||
-            gpGame->IsHuman(who->playerOwner))
-            continue;
-        AIStart e = { gpGame->sSetup.difficulty, who->Level };
-        AIStartResult r = {0};
-        if (emit(e, r) && r.experience > 0)
-            who->GiveExperience(r.experience, true, false);
-    }
-}
-
 static AITownResult objective(const town& site, int player)
 {
     const bool rival = !gpGame->playerDead[player] && !gpGame->IsHuman(player) &&

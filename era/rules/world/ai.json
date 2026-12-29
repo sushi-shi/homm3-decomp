@@ -108,7 +108,7 @@
   "hostile_ai": {
     "events": {
       "Scenario": "rival_campaign.aggression",
-      "AIStart": "rival_campaign.veterans"
+      "TurnStarted": {"rule": "rival_campaign.veterans", "priority": 14000}
     },
     "attributes": ["reward"],
     "description": "Extend computer search range and strongly favor known human and neutral towns. Starting computer heroes gain 1000 experience times the square of the map difficulty index.",

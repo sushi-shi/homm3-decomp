@@ -1,6 +1,7 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
+local W = require("../api/world")
 local roster = require("./rival_roster")
 
 local function wild(e: E.Turn, r: E.TurnResult)
@@ -29,8 +30,15 @@ local function aggression(_e: E.Scenario, r: E.ScenarioResult)
     r.searchSlot = 0
 end
 
-local function veterans(e: E.AIStart, r: E.AIStartResult)
-    r.experience = G.measure("reward", r.experience, {rank = e.difficulty, level = e.level, high = 1000000})
+-- The computer's first heroes arrive with experience.
+local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
+    if not e.first or W.game.day ~= 1 then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local owner = hero.owner
+        if not owner or owner.human or not owner.alive then continue end
+        local gain = G.measure("reward", 0, {rank = W.game.difficulty, level = hero.level, high = 1000000})
+        if gain > 0 then hero:addExperience(gain) end
+    end
 end
 
 local function targets(e: E.AITown, r: E.AITownResult)

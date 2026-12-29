@@ -811,7 +811,6 @@ event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stock, 
 event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(amount=stock))
 
 
-event("AIStart", dict(difficulty=Range(0, 4), level=integer), dict(experience=amount))
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
       dict(value=Range(0, 10000000), radius=Range(0, 16)))
 event("CityCapacity", dict(tier=Range(0, 6), town=Range(0, 8), growth=stat,

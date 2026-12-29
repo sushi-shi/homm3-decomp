@@ -121,7 +121,6 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel);
 int siegeDamage(const hero* defender, int damage, bool moat);
 int unarmedSpeed();
 int searchDistance();
-void startAI();
 void heroMeeting(hero* first, hero* other, bool human);
 void prepareArmy(hero* who, bool tavern);
 void returnToTavern(hero* who);
