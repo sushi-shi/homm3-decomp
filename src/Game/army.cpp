@@ -1268,7 +1268,6 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         if (!gpCombatManager->IsQuickCombat())
             WaitSample(SHOOT_SAMPLE);
     }
-    Era::machineShot(this, armyToAttack, Era::ShotDone);
     if (Era::combatTraits(armyType).shareLuck)
         iLuckStatus = 0;
 }

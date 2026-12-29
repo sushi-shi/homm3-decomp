@@ -16,6 +16,7 @@
 #include "spells.h"
 #include "era.h"
 #include "era_actions.h"
+#include "era_battle_hooks.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_machines.h"
@@ -237,7 +238,7 @@ void grantOrder(army& a, Ability id, bool opening)
             // once, provided that neither slot has been reused.
             if (source && battle == attempt() && source == stackGeneration(a) &&
                 target == stackGeneration(*d) && standing(*d))
-                machineShot(&a, d, VolleyDone);
+                ordered(b, source, COMBAT_ACTION_ARMY_SHOOT_ATTACK, d->gridIndex, target);
         } else
             a.shootAt(d);
     } else if (id == Bolt) {

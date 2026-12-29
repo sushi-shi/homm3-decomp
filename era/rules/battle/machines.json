@@ -79,7 +79,8 @@
       "MachineNumber": "machine_profiles.recovery",
       "StockOrder": "equipment_orders.improve",
       "MachineNote": "machine_profiles.note",
-      "MachineDone": "machine_combat.aftermath"
+      "Attacked": "machine_combat.ignite",
+      "Ordered": "machine_combat.slow"
     },
     "attributes": ["power", "health"],
     "bindings": [
@@ -100,7 +101,7 @@
     "events": {
       "Creature": "machine_profiles.weapons",
       "Description": "machine_profiles.fieldHint",
-      "MachineHit": "machine_combat.critical"
+      "Damaging": "machine_combat.critical"
     },
     "attributes": ["cost", "chance"],
     "bindings": [

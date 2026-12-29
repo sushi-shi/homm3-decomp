@@ -45,9 +45,7 @@ int addMachines(combatManager& battle, hero* h, int side, int index, int type, i
 bool fieldCatapult(const army* a);
 int machineArmor(const army* a, int defense);
 bool longShot(const army* a);
-int machineDamage(const army* a, const army* target, int damage, int base, bool simulated);
-enum MachineMoment { ShotDone, VolleyDone };
-void machineShot(army* a, army* target, MachineMoment moment);
+int machineDamage(const army* a, int damage, int base, bool simulated);
 void settleMachines(combatManager& battle, bool bank);
 void machineHover(const combatManager& battle, int hex, int command, char* text);
 void machineVisit(hero* h, town* site);

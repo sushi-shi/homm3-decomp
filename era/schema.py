@@ -2079,12 +2079,6 @@ event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=mach
                           skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
                           mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
       dict(text=Text(1000)))
-# A machine reports either each shot or the completed volley. Both
-# occupants must still be present. Unit, count and speed describe the target.
-machineReport = Choice("shot volley off")
-event("MachineDone", dict(machine=machine, skill=mastery, unit=creatureId, count=stock, speed=stock,
-                          moment=machineReport),
-      dict(speed=stock, cue=battleCue, cast=battleSpell))
 # owned: the machine's level. away: the player keeps the hero's own machine out of battles. full: the number
 # that a tent may bring back, if it is not count.
 # Armor and damage are pure calculations, including AI estimates. The
@@ -2098,7 +2092,7 @@ event("MachineStack", dict(machine=machine, level=integer, attack=integer, defen
                             estimate=bool, shot=bool),
       dict(count=stock, full=stock, health=amount, low=stat, high=stat, shots=stat,
            damagePercent=Range(0,20000), penetration=Range(0,100), noRange=bool,
-           mana=stat, value=wrapping, report=machineReport), query=True)
+           mana=stat, value=wrapping), query=True)
 # Sharing uses a signed transfer from left to right. At the end of battle
 # only an explicit return can change the inventory and only survivors fit.
 machinePhase = Choice("deploy share capture round supply settle")
@@ -2107,9 +2101,6 @@ event("MachineNumber", dict(machine=machine, amount=stock, owned=stock, bank=boo
                             retreated=bool, captor=bool, left=Array(stock,7), right=Array(stock,7),
                             round=integer, mana=integer, initial=integer, maximum=integer, rate=stat),
       dict(count=stock, transfer=Range(-1000000,1000000), keep=bool, restore=Range(0,65535), cue=battleCue))
-# Resolve a committed impact before shields and casualty accounting.
-event("MachineHit", dict(machine=machine, count=stock, level=integer, targets=stock, health=integer,
-                         fortified=bool, damage=damage), dict(damage=damage, cue=battleCue))
 event("Contracts",dict(units=Array(bool,197)),dict(offers=Array(creatureId,6)))
 event("Freelancers",dict(unit=creatureId,tier=integer,day=integer,price=amount,one=Text(40),many=Text(40)),
       dict(count=amount,cost=stock,line=Text(120)))

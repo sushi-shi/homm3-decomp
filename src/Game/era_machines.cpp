@@ -1229,50 +1229,14 @@ bool longShot(const army* a)
     return r && r->noRange;
 }
 
-int machineDamage(const army* a, const army* target, int damage, int base, bool simulated)
+int machineDamage(const army* a, int damage, int base, bool simulated)
 {
-    if (!handles(onMachineHit) && !handles(onMachineStack))
+    if (!handles(onMachineStack))
         return damage;
     const MachineStackResult* r = stats(a);
     if (!r)
         return damage;
-    const hero* h = a->get_controller();
-    if (!simulated && h && target && target->numTroops>0 && a->numTroops>0 && damage>=0 && handles(onMachineHit)) {
-        MachineHit e = {machineIndex(a->armyType),a->numTroops,h->Level,target->numTroops,
-                        target->sMonInfo.hitPoints,gpCombatManager->fortificationLevel!=eFortificationNone,damage};
-        MachineHitResult hit = {damage};
-        if (emit(e,hit) && validCue(hit.cue)) {
-            damage = hit.damage;
-            showCue(*const_cast<army*>(target),hit.cue);
-        }
-    }
     return machineValue(*a,*r,MachineCalcDamage,damage,base,simulated);
-}
-
-void machineShot(army* a, army* target, MachineMoment moment)
-{
-    if (!handles(onMachineDone) || !a || !target || target->numTroops <= 0 || a->numTroops <= 0)
-        return;
-    const MachineStackResult* profile = stats(a);
-    if (!profile || profile->report != moment)
-        return;
-    const int which = machineIndex(a->armyType);
-    const hero* h = a->get_controller();
-    if (which < 0 || !h)
-        return;
-    MachineDone e = {which,machineSkill(*h,which),target->armyType,target->numTroops,target->sMonInfo.speed,moment};
-    MachineDoneResult r = {e.speed};
-    if (e.speed<0 || !emit(e,r) || r.speed>max(1000,e.speed) || !validCue(r.cue))
-        return;
-    showCue(*target,r.cue);
-    target->sMonInfo.speed = r.speed;
-    // Only direct or area damage spells have all their required inputs here.
-    const SpellID spell=SpellID(r.cast.spell);
-    if (r.cast.power && spell>=eSpellMagicBolt && spell<=eSpellMeteorShower &&
-        combatManager::ValidHex(target->gridIndex) &&
-        gpCombatManager->ValidSpellTargetArmy(spell,a->group,target,true,combatManager::eCasterCreature))
-        gpCombatManager->CastSpell(spell,target->gridIndex,combatManager::eCasterCreature,-1,
-                                   TSkillMastery(r.cast.rank),r.cast.power);
 }
 
 // The initial stack may already include temporary reinforcements.

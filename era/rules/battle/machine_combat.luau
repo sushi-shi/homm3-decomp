@@ -8,10 +8,6 @@ local N = require("../api/numbers")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
     if e.away then return end
-    if e.phase == "profile" then
-        -- Slow applies once after the volley. A field catapult casts for each shot.
-        r.report = if e.machine == "ballista" then "volley" else "shot"
-    end
     if e.phase == "armor" then
         local ignored = math.modf(r.value * r.penetration / 100)
         r.value -= ignored
@@ -56,32 +52,45 @@ local function stack(e: E.MachineStack, r: E.MachineStackResult)
     r.health = math.clamp(M.health(e.machine, e.owned, e.level, e.skill), 0, 1000000)
 end
 
-local function critical(e: E.MachineHit, r: E.MachineHitResult)
-    if e.fortified or e.machine ~= "catapult" or e.targets < 2 then return end
+-- A Catapult in the open can crush one more creature. Its health joins the
+-- same blow, so shields still apply.
+local function critical(e: E.Damaging, r: E.DamagingResult)
+    local gun, target = e.source, e.target
+    if e.estimate or not e.ranged or not gun or gun.creature ~= C.creature.catapult then return end
+    local hero = gun.hero
+    if not hero or e.battle.fort > 0 or target.count < 2 then return end
     -- The original one-in-200 die has steps of 50 basis points.
-    local chance = G.measure("chance", math.min(e.count * 50, 10000), {level = e.level})
+    local chance = G.measure("chance", math.min(gun.count * 50, 10000), {level = hero.level})
     if chance > 0 and G.roll(1, 200) * 50 <= chance then
-        -- Add one creature's health to the same blow so shields still apply.
-        r.damage = N.bounded(r.damage + math.max(0, e.health))
-        r.cue.message = T.field_artillery.critical()
-        r.cue.effect = 82
-        r.cue.delay = 100
+        r.amount = N.bounded(r.amount + target.health)
+        e.battle:log(T.field_artillery.critical())
+        target:show(C.effect.poof)
     end
 end
 
-local function aftermath(e: E.MachineDone, r: E.MachineDoneResult)
-    if e.machine == "catapult" then
-        r.cast.spell = C.spell.fireball
-        r.cast.rank = e.skill
-        r.cast.power = 3
-    elseif e.machine == "ballista" and e.skill > 0 and e.speed > 1 then
-        r.speed = math.max(1, e.speed - e.skill)
-        r.cue.message = if e.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", e.unit)})
-            else T.machine_upgrades.slowMany({units = G.name("units", e.unit)})
-        r.cue.sound = "muckmire.wav"
-        r.cue.effect = C.effect.muckAndMire
-        r.cue.delay = 100
+-- Every shot of a Catapult in the open sets its target on fire.
+local function ignite(e: E.Attacked, _: E.AttackedResult)
+    local gun, target = e.source, e.target
+    if not e.ranged or gun.creature ~= C.creature.catapult or not gun.alive or not target.alive then return end
+    local hero = gun.hero
+    if hero and e.battle.fort == 0 then
+        gun:cast(C.spell.fireball, target.hex, hero:skill(C.skill.ballistics), 3)
     end
+end
+
+-- A Ballista slows its target once, when the whole volley is over.
+local function slow(e: E.Ordered, _: E.OrderedResult)
+    local gun, target = e.stack, e.target
+    if e.order ~= "shoot" or not gun or gun.creature ~= C.creature.ballista or not gun.alive then return end
+    local hero = gun.hero
+    if not hero or not target or not target.alive then return end
+    local rank, speed = hero:skill(C.skill.artillery), target.speed
+    if rank == 0 or speed <= 1 then return end
+    target.speed = math.max(1, speed - rank)
+    e.battle:log(if target.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", target.creature)})
+        else T.machine_upgrades.slowMany({units = G.name("units", target.creature)}))
+    e.battle:sound("muckmire.wav")
+    target:show(C.effect.muckAndMire)
 end
 
 -- Resolve the entire tent stack at the start of its turn. The combat
@@ -148,4 +157,4 @@ local function healing(e: E.TentNote, r: E.TentNoteResult)
     r.text = T.machine_stock.healing({health = range(e.low, e.high), count = range(e.few, e.many)})
 end
 
-return table.freeze({stack = stack, critical = critical, aftermath = aftermath, treatment = treatment, healing = healing})
+return table.freeze({stack = stack, critical = critical, ignite = ignite, slow = slow, treatment = treatment, healing = healing})

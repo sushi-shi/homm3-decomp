@@ -201,7 +201,7 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
     const int untouched = damage;
     damage = damaging(attacker, *defender, attacker->get_controller(), -1, untouched, damage, ranged, simulated);
     if (ranged)
-        damage = machineDamage(attacker,defender,damage,untouched,simulated);
+        damage = machineDamage(attacker,damage,untouched,simulated);
     if (!simulated && openingShot())
         damage = openingShot();
     damage = weighHit(attacker,defender,damage,untouched,ranged,simulated);
