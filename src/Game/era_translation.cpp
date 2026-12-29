@@ -461,25 +461,6 @@ private:
         }
     }
 
-    void rememberState(const type_creature_bank_level& before, const type_creature_bank_level& after)
-    {
-        remember("creatureRewardType", before.m_rewardCreature, after.m_rewardCreature);
-        remember("creatureRewardCount", before.m_rewardCreatures, after.m_rewardCreatures);
-        remember("chance", before.m_chance, after.m_chance);
-        remember("upgrade", before.m_upgradeChance, after.m_upgradeChance);
-        remember("artifactTypeCounts.0", before.m_treasureArtifacts, after.m_treasureArtifacts);
-        remember("artifactTypeCounts.1", before.m_minorArtifacts, after.m_minorArtifacts);
-        remember("artifactTypeCounts.2", before.m_majorArtifacts, after.m_majorArtifacts);
-        remember("artifactTypeCounts.3", before.m_relicArtifacts, after.m_relicArtifacts);
-        int i;
-        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            remember("guardians.type." + numberText(i), before.m_guards.armies[i], after.m_guards.armies[i]);
-            remember("guardians.count." + numberText(i), before.m_guards.numTroops[i], after.m_guards.numTroops[i]);
-        }
-        for (i = 0; i < NUM_RESOURCES; ++i)
-            remember("resources." + numberText(i), before.m_resources[i], after.m_resources[i]);
-    }
-
     void visitBank(int i, type_creature_bank_traits& bank, BankName& name)
     {
         const int type = bankObject(i);
@@ -517,14 +498,6 @@ private:
                 state(bank.m_levels[level]);
             if (m_output)
                 exportBankPrizes(*m_row, i, level, bank.m_levels[level].m_resources);
-        }
-        if (m_action == Start) {
-            const type_creature_bank_traits prior = bank;
-            if (generationBank(i, bank, true))
-                for (int j = 0; j < CREATURE_BANK_LEVEL_COUNT; ++j) {
-                    m_prefix = key + "states." + numberText(j) + ".";
-                    rememberState(prior.m_levels[j], bank.m_levels[j]);
-                }
         }
     }
 

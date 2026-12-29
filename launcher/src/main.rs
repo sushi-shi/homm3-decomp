@@ -458,12 +458,9 @@ impl Launcher {
                 }
             }
             Dialog::Review(preview) => {
-                if let Some(entries) = preview.show(
-                    ui,
-                    &self.setup.catalog,
-                    &self.settings.current().entries,
-                    &self.setup.report.installed,
-                ) && let Err(error) = self.replace_entries(entries)
+                if let Some(entries) =
+                    preview.show(ui, &self.setup.catalog, &self.settings.current().entries)
+                    && let Err(error) = self.replace_entries(entries)
                 {
                     self.dialog = Some(Dialog::Error(error));
                 }

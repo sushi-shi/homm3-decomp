@@ -1,9 +1,0 @@
-# WoG option 46 gives Dragon Flies the return flight but does not add
-# them to ChooseMonAttack's fixed list behind the Defend button.
-map field
-module wog_berserker_flies
-
-case a Berserker Fly attacks without a Defend order dialog
-setup erm HE0:C0/0/105/18 C0/1/-1/0 C0/2/-1/0
-inbattle 2010+right 100
-battle 0 42

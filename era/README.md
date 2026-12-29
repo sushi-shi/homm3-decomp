@@ -17,9 +17,8 @@ Some features need only definitions or a constant. Others use strict Luau,
 native mechanics or both. The game manages persistent army identities,
 equipment, targeting and transactions. A map cannot execute arbitrary code.
 Do not start a long campaign expecting custom progress to transfer.
-The earlier [255-module port](REFERENCE_PORT.md), its ERM comparisons and
-[V1 author guide](ARCHIVE_AUTHORING.md) are historical material. Start
-a new game and keep a separate profile.
+Keep older builds with their saves. Start a new game with a separate
+profile when moving from the earlier scripting system.
 
 ## How a rule reaches the game
 
@@ -120,7 +119,7 @@ export H3ERA_RESOURCES="$(nix build .#era-resource-payload --no-link --print-out
 
 The default is `resources` under `H3ERA_HOME` or `$XDG_DATA_HOME/h3era`.
 You can set an absolute `H3ERA_RESOURCES` to the directory containing
-`Mods`. If you already play the reference port, use a fresh `H3ERA_HOME`
+`Mods`. For a new installation, use a fresh `H3ERA_HOME`
 and point `H3ERA_RESOURCES` to the existing resources.
 
 ## Verification without the game UI

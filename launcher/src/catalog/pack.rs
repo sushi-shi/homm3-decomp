@@ -1,6 +1,6 @@
-//! Read the byte-counted records used by both runtimes. Never evaluate
-//! Luau, and never search inside a module body for the next header.
-use super::{Catalog, Setting, modules, rules};
+//! Read counted records and feature metadata. Never evaluate Luau or
+//! search inside a module body for the next header.
+use super::{Asset, Catalog, Preset, Script};
 use std::collections::BTreeSet;
 use std::fs::File;
 use std::io::Read;
@@ -28,91 +28,113 @@ fn header<'a>(input: &mut &'a [u8]) -> Result<&'a str, String> {
     std::str::from_utf8(line).map_err(|_| "Invalid record header in era.pack.".into())
 }
 
-fn bounds(line: &[u8], default: i32) -> Option<Setting> {
-    let (low, high) = std::str::from_utf8(line.strip_prefix(b"--@range ")?)
-        .ok()?
-        .split_once(' ')?;
-    if low.starts_with('+') || high.starts_with('+') {
-        return None;
-    }
-    let min = low.parse::<i32>().ok()?;
-    let max = high.parse::<i32>().ok()?;
-    (min < max && (min..=max).contains(&default)).then_some(Setting::Range {
-        label: "Setting",
-        min,
-        max,
-    })
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Feature {
+    group: String,
+    description: String,
+    presets: Vec<Preset>,
+    media: Option<Media>,
+    exclusive: Option<String>,
 }
 
-fn metadata(kind: &str, id: &str, default: i32, source: &[u8]) -> Result<Option<Setting>, String> {
-    if source.contains(&0)
-        || !(source.starts_with(b"--!strict\n") || source.starts_with(b"--!strict\r\n"))
-    {
-        return Err(format!("{id} needs strict Luau source without NUL bytes."));
-    }
-    if kind == "mod" && id == "api" {
-        return Err("The API module must be a library.".into());
-    }
-    // Match readMetadata in the VM. Only the game knows which builtin IDs
-    // are registered for this version of the API.
-    let mut builtin = false;
-    let mut range = None;
-    for (index, line) in source.split(|&b| b == b'\n').enumerate().skip(1) {
-        let line = line.strip_suffix(b"\r").unwrap_or(line);
-        if index == 1 && line == b"--@builtin" {
-            if kind != "lib" || id == "api" || default != 1 {
-                return Err(format!("Invalid built-in registration for {id}."));
-            }
-            builtin = true;
-        } else if line.starts_with(b"--@builtin") || (builtin && line.starts_with(b"--@")) {
-            return Err(format!("Invalid built-in declaration for {id}."));
-        } else if line.starts_with(b"--@range") {
-            if range.is_some() || kind != "mod" {
-                return Err(format!("Unexpected setting range for {id}."));
-            }
-            range = Some(
-                bounds(line, default).ok_or_else(|| format!("Invalid setting range for {id}."))?,
-            );
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Media {
+    Wog,
+}
+
+fn label(value: &str, max: usize) -> bool {
+    !value.is_empty()
+        && value.len() <= max
+        && value.trim() == value
+        && !value.chars().any(char::is_control)
+}
+
+impl Catalog {
+    fn feature(&mut self, id: &str, src: &[u8]) -> Result<Script, String> {
+        let header = src
+            .split(|c| *c == b'\n')
+            .nth(1)
+            .and_then(|line| line.strip_prefix(b"--@feature "))
+            .filter(|data| data.len() <= 2048)
+            .ok_or_else(|| format!("Missing feature information for {id}."))?;
+        let info: Feature = serde_json::from_slice(header)
+            .map_err(|e| format!("Invalid feature information for {id}. {e}"))?;
+        if !label(&info.group, 48) || !label(&info.description, 220) {
+            return Err(format!("Invalid group or description for {id}."));
         }
+        for preset in info.presets {
+            if preset == Preset::Vanilla
+                || !self
+                    .memberships
+                    .entry(preset)
+                    .or_default()
+                    .insert(id.into())
+            {
+                return Err(format!("Invalid preset membership for {id}."));
+            }
+        }
+        if info.exclusive.as_ref().is_some_and(|role| !label(role, 64)) {
+            return Err(format!("Invalid exclusive role for {id}."));
+        }
+        let title = id
+            .replace('_', " ")
+            .split_whitespace()
+            .map(|word| {
+                let mut s = word.to_owned();
+                s[..1].make_ascii_uppercase();
+                s
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        Ok(Script {
+            id: id.into(),
+            title,
+            group: info.group,
+            description: info.description,
+            exclusive: info.exclusive,
+            media: info.media.map(|Media::Wog| Asset::Wog),
+        })
     }
-    Ok(range)
 }
 
 pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
     if input.len() > MAX_PACK {
         return Err("The pack exceeds the game limit of 24 MiB.".into());
     }
-    let (version, value) = header(&mut input)?
-        .split_once(' ')
-        .ok_or("Missing pack version.")?;
-    let mut library = match version {
-        "ERA-LUAU-1" => None,
-        "ERA-LUAU-2" => Some(rules::Library::default()),
-        _ => return Err("Unsupported era.pack format.".into()),
-    };
-    let schema = value
+    let schema = header(&mut input)?
+        .strip_prefix("ERA-LUAU-2 ")
+        .ok_or("Unsupported era.pack format. Choose an ERA Rules build.")?;
+    let schema = schema
         .parse::<u32>()
         .ok()
-        .filter(|v| v.to_string() == value)
-        .ok_or("Unsupported era.pack format.")?;
+        .filter(|v| v.to_string() == schema)
+        .ok_or("Invalid rule schema in era.pack.")?;
+    let mut catalog = Catalog {
+        schema,
+        ..Catalog::default()
+    };
     let mut names = BTreeSet::new();
-    let mut scripts = Vec::new();
+    let mut encounters = false;
     while !input.is_empty() {
-        // A fifth token already makes the row invalid. Do not allocate a
-        // vector proportional to an arbitrarily long malformed line.
-        let row: Vec<_> = header(&mut input)?
-            .split_ascii_whitespace()
-            .take(5)
-            .collect();
-        let &[kind @ ("mod" | "lib"), id, setting, size] = row.as_slice() else {
+        let line = header(&mut input)?;
+        if line.len() > 128 {
+            return Err("Invalid module header in era.pack.".into());
+        }
+        let mut fields = line.split_ascii_whitespace();
+        let (Some(kind @ ("mod" | "lib")), Some(id), Some("1"), Some(size), None) = (
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+        ) else {
             return Err("Invalid module header in era.pack.".into());
         };
         if names.len() == MAX_FILES || !super::module_name(id) || !names.insert(id) {
             return Err("Too many modules, invalid ID or duplicate module in era.pack.".into());
         }
-        let default = setting
-            .parse::<i32>()
-            .map_err(|_| format!("Invalid setting for {id}."))?;
         let size = size
             .parse::<usize>()
             .ok()
@@ -121,48 +143,28 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
         let Some((source, rest)) = input.split_at_checked(size) else {
             return Err(format!("Incomplete module {id}."));
         };
-        if let Some(rules) = &mut library {
-            if setting != "1"
-                || !source.starts_with(b"--!strict\n") && !source.starts_with(b"--!strict\r\n")
-                || source.contains(&0)
-            {
-                return Err(format!("Invalid rule record for {id}."));
-            }
-            if kind == "mod" {
-                if scripts.len() == MAX_SELECTABLE {
-                    return Err("Too many features in era.pack.".into());
-                }
-                scripts.push(rules.feature(id, source)?);
-            }
-            input = rest;
-            continue;
+        if !(source.starts_with(b"--!strict\n") || source.starts_with(b"--!strict\r\n"))
+            || source.contains(&0)
+        {
+            return Err(format!("Invalid rule record for {id}."));
         }
-        let range = metadata(kind, id, default, source)?;
         if kind == "mod" {
-            if scripts.len() == MAX_SELECTABLE {
-                return Err("The pack exceeds the game limit of 512 selectable modules.".into());
+            if catalog.scripts.len() == MAX_SELECTABLE {
+                return Err("Too many features in era.pack.".into());
             }
-            let mut script = modules::script(id, default, source);
-            if let Some(setting) = range {
-                script.setting = setting;
-            }
-            scripts.push(script);
+            let script = catalog.feature(id, source)?;
+            catalog.scripts.push(script);
+        } else if id == "_encounters" {
+            encounters = true;
         }
         input = rest;
     }
-    if scripts.is_empty() {
+    if catalog.scripts.is_empty() {
         return Err("No playable scripts were found in era.pack.".into());
     }
-    if let Some(rules) = library {
-        if !names.contains("_encounters") {
-            return Err("Missing encounter catalogue.".into());
-        }
-        scripts.sort_by(|a, b| a.id.cmp(&b.id));
-        return Ok(Catalog {
-            schema,
-            scripts,
-            rules: Some(rules),
-        });
+    if !encounters {
+        return Err("Missing encounter catalogue.".into());
     }
-    Ok(Catalog::from_scripts(schema, scripts))
+    catalog.scripts.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok(catalog)
 }

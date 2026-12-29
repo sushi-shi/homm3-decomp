@@ -116,8 +116,7 @@ public:
 const char* pictureName(int kind, int number, const char* name);
 const char* pictureText(int kind, int number, const char* text);
 
-// The colour tags of ERA in a text, {~Gold}...{~}, as font.cpp draws them. A Luau
-// script has them from text.luau.
+// The colour tags of ERA in a text, {~Gold}...{~}, as font.cpp draws them.
 std::string colorTags(const char* text);
 
 // Names of the game inside a text of a script: \vc12\f is the creature 12.

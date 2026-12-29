@@ -1,5 +1,5 @@
 // The two windows of TrainerX, trainer.erm: 550 with the hero and 551 with his
-// commander. A click becomes a command of the script (trainer.luau). The small
+// commander. A click issues an editor command. The small
 // arrows and the mouse wheel change a number at once and without a sound.
 #include "platform.h"
 #include "terrain.h"
@@ -38,7 +38,7 @@
 
 namespace Era {
 
-// Colours inside a text as the scripts store them (era/scripts/text.luau).
+// Inline colours used by the trainer.
 static const char GreenText[] = "\x17";
 static const char RedText[] = "\x03\x07\x07\x07";
 static const char ChartreuseText[] = "\x03\x08\x07\x07";

@@ -7,9 +7,8 @@ class NewmapCell;
 struct type_creature_bank_traits;
 
 namespace Era {
-// Supply the guards for the WoG table and the extra bank types. The
-// second pass uses the final, validated property overrides.
-bool generationBank(int kind, type_creature_bank_traits& bank, bool configured);
+// Assign guards to WoG spreadsheet rows and fill the extra bank types.
+void expansionBank(int kind, type_creature_bank_traits& bank);
 
 // Four map objects have their own types but share the creature bank
 // table. All four use subtype zero in the configuration.

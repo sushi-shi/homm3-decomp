@@ -1,9 +1,0 @@
-# The tenth row of the blank search is WoG / Plugins. Open the list
-# supplied by the release, then search for the recording plugin by name.
-map towns
-released
-pictures windows
-
-case map start
-inown key:4
-inwindow key:F+ctrl 300,450 key:F+ctrl key:O key:R key:A key:C key:L key:E key:Esc

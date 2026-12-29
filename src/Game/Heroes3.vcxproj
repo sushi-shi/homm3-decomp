@@ -166,7 +166,6 @@
     <ClCompile Include="era_festival.cpp" />
     <ClCompile Include="era_field.cpp" />
     <ClCompile Include="era_field_training.cpp" />
-    <ClCompile Include="era_file_window.cpp" />
     <ClCompile Include="era_forest.cpp" />
     <ClCompile Include="era_freelancers.cpp" />
     <ClCompile Include="era_garrison.cpp" />
@@ -524,7 +523,6 @@
     <ClInclude Include="..\..\include\Game\era_festival.h" />
     <ClInclude Include="..\..\include\Game\era_field.h" />
     <ClInclude Include="..\..\include\Game\era_field_training.h" />
-    <ClInclude Include="..\..\include\Game\era_file_window.h" />
     <ClInclude Include="..\..\include\Game\era_forest.h" />
     <ClInclude Include="..\..\include\Game\era_frame.h" />
     <ClInclude Include="..\..\include\Game\era_freelancers.h" />
@@ -566,7 +564,6 @@
     <ClInclude Include="..\..\include\Game\era_night.h" />
     <ClInclude Include="..\..\include\Game\era_object_sounds.h" />
     <ClInclude Include="..\..\include\Game\era_officers.h" />
-    <ClInclude Include="..\..\include\Game\era_option_rows.h" />
     <ClInclude Include="..\..\include\Game\era_options.h" />
     <ClInclude Include="..\..\include\Game\era_options_window.h" />
     <ClInclude Include="..\..\include\Game\era_panels.h" />
@@ -789,7 +786,7 @@
     </ProjectReference>
   </ItemGroup>
   <Target Name="WriteEraEvents" BeforeTargets="PrepareForBuild"
-          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\rules\catalog.json;$(Homm3Root)era\rules\api\game.luau"
+          Inputs="$(Homm3Root)era\schema.py;$(Homm3Root)era\bridge.h;$(Homm3Root)era\rule_api.h;$(Homm3Root)era\rules\catalog.json;$(Homm3Root)era\rules\api\game.luau"
           Outputs="$(OutDir)era\era_events.h">
     <Exec Command="&quot;$(Homm3Root)tools\vs_inputs.cmd&quot; --era &quot;$(OutDir)era&quot;" />
   </Target>

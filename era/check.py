@@ -46,7 +46,7 @@ def python_case(store, args, name):
         linker = executable(args.runtime / "EraLink")
         inputs.update(check_store.runtime(linker))
         inputs.update({"examples": HERE / "examples/field_notes", "rules": pack.ROOT,
-                       "bridge": HERE / "rule_api.h", "analyzer": check_store.tool(analyzer)})
+                       "bridge": HERE / "bridge.h", "api": HERE / "rule_api.h", "analyzer": check_store.tool(analyzer)})
         command.extend(["--analyzer", analyzer, "--linker", linker])
     store.check(name, ["python", "-B", script.name], inputs, lambda: execute(command))
 

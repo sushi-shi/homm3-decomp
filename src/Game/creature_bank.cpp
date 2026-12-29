@@ -58,9 +58,6 @@ static void initialize_creature_bank_level(
     traits.m_relicArtifacts = atoi(resource[column++]);
 }
 
-// WoG's zcrbank.txt supplies the four difficulties, prizes and counts, also for the
-// banks of the game: its Naga Banks hold gems, not sulfur. The creatures of WoG's own
-// banks are in its program (0x7013CD..0x7015BD).
 namespace Era {
 type_creature_bank_traits& bankTraits(i32 kind)
 {
@@ -77,13 +74,9 @@ static void expansionBanks()
     TSpreadsheetResource* sheet=ResourceManager::ExpansionSheet("zcrbank.txt");
     if (!sheet)
         return;
-    // Merely enabling a rule pack must not replace Complete's normal rewards.
-    const i32 normal = ruleProfile() ? 0 : const_creature_bank_types * CREATURE_BANK_LEVEL_COUNT;
-    for (i32 old=0; old<normal && 2+old<sheet->GetNumberOfRows(); ++old)
-        initialize_creature_bank_level(
-            g_creatureBankTypesImp[old/CREATURE_BANK_LEVEL_COUNT].m_levels[old%CREATURE_BANK_LEVEL_COUNT],
-            sheet->GetRow(2+old));
-    for (i32 kind=11; kind<const_wog_creature_bank_types; ++kind) {
+    // Keep Complete's own rewards, including sulfur at Naga Banks.
+    // WoG's zcrbank.txt adds four levels for each expansion bank.
+    for (i32 kind=const_creature_bank_types; kind<const_wog_creature_bank_types; ++kind) {
         i32 row=2+kind*4;
         if (row+4>sheet->GetNumberOfRows())
             break;
@@ -111,10 +104,11 @@ static bool loadBanks(type_creature_bank_traits* banks)
 {
     if (!installed())
         return true;
+    if (!menuRevision() && !prepareMenu())
+        return false;
     expansionBanks();
     for (i32 kind = const_creature_bank_types; kind < const_expanded_creature_bank_types; ++kind)
-        if (!generationBank(kind, banks[kind], false))
-            return false;
+        expansionBank(kind, banks[kind]);
     return true;
 }
 }

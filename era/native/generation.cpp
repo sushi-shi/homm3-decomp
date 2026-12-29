@@ -170,7 +170,7 @@ void profile(const Book& b, const GenerationProfile& e, GenerationProfileResult&
     r.count=0;
     for (const auto& d:definitions) {
         auto& key=r.definitions[r.count++];
-        key={d.kind,d.variant,0,0};
+        key={d.kind,d.variant,0};
         for (const auto& p:objects)
             key.pictures+=(p.kind==d.kind && p.variant==d.variant);
     }
@@ -356,9 +356,9 @@ void row(const Book& b, const GenerationRow& e, GenerationRowResult& r)
         }
 
     // A linked site rule may request scattering for another existing
-    // Pyramid subtype. Give it a normal draw without a numeric WoG option.
+    // Pyramid subtype. Give it a normal draw.
     const bool site=e.kind==Pyramid && e.variant>0;
-    if (site && !entry && e.optionValue) {
+    if (site && !entry && e.scatter) {
         r.install=1;
         if (v.value<0) v.value=5000;
         if (v.density<0) v.density=50;
@@ -389,7 +389,7 @@ void row(const Book& b, const GenerationRow& e, GenerationRowResult& r)
         r.order=GenerationOrderLast;
     } else if (e.variant>=0 && e.pictured) {
         if (site) {
-            if (e.optionValue || (entry && entry->owner && b.has(entry->owner)))
+            if (e.scatter || (entry && entry->owner && b.has(entry->owner)))
                 r.order=GenerationOrderExtra;
         } else if (e.kind==Bank && e.variant>=11 && e.variant<=20) {
             if (b.has("wild_banks")) r.order=GenerationOrderExtra;

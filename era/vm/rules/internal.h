@@ -130,7 +130,10 @@ struct File {
 
 struct Session {
     Catalog catalog;
-    std::set<Text> features;
+    struct Feature {
+        Text name, header;
+    };
+    std::vector<Feature> features;
     Native::Book game;
     std::vector<Encounter> encounters;
     std::map<Text, Text> programs;

@@ -10,7 +10,7 @@ use crate::{
 use eframe::egui::{self, Align, Align2, FontId, Rect, RichText, Ui, vec2};
 
 pub fn active_preset(catalog: &Catalog, active: &Profile) -> Option<Preset> {
-    catalog.presets().iter().copied().find(|&preset| {
+    Preset::ALL.iter().copied().find(|&preset| {
         catalog
             .preset(preset)
             .is_ok_and(|entries| active.matches_preset(&entries))
@@ -153,7 +153,7 @@ fn card(
         if selected { IVORY } else { TEXT },
     );
     let body = p.layout(
-        catalog.describe(preset).to_owned(),
+        preset.description().to_owned(),
         FontId::proportional(14.0),
         if hovered || selected { TEXT } else { MUTED },
         rect.width() - 23.0,
@@ -182,19 +182,13 @@ pub fn show(
         });
         ui.add_space(4.0);
         let width = ui.available_width();
-        let columns = if width >= 920.0 && catalog.presets().len() >= 5 {
-            5
-        } else if width >= 735.0 {
-            4
-        } else {
-            2
-        };
+        let columns = if width >= 735.0 { 4 } else { 2 };
         let gap = ui.spacing().item_spacing.x;
         let size = vec2(
             (width + gap) / columns as f32 - gap,
             (height * 0.56).clamp(236.0, 340.0),
         );
-        for row in catalog.presets().chunks(columns) {
+        for row in Preset::ALL.chunks(columns) {
             ui.horizontal(|ui| {
                 for &preset in row {
                     if card(ui, size, preset, catalog, settings.current(), assets) {
@@ -247,15 +241,15 @@ mod tests {
     #[test]
     fn presets_keep_customizations_and_reuse_existing_saves() {
         let mut s = Settings::default();
-        let custom = vec![("quick_savings".into(), 1)];
+        let custom = Selection::from(["quick_savings".into()]);
         s.current_mut().entries = custom.clone();
         let previous = s.current().clone();
-        select_preset(&mut s, Preset::Vanilla, vec![]).unwrap();
+        select_preset(&mut s, Preset::Vanilla, Selection::new()).unwrap();
         assert_eq!(s.current().name, "Vanilla 2");
         assert_eq!(s.profiles()[0], previous);
         select_preset(&mut s, Preset::Era, custom).unwrap();
         assert_eq!(s.current(), &previous);
-        select_preset(&mut s, Preset::Vanilla, vec![]).unwrap();
+        select_preset(&mut s, Preset::Vanilla, Selection::new()).unwrap();
         assert_eq!(s.profiles().len(), 2);
     }
 }

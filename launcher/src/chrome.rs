@@ -265,7 +265,6 @@ pub fn navigation(
             );
             tabs.spacing_mut().item_spacing.x = 0.0;
             // [#] [Home] [Saves]  [Vanilla|ERA|WoG|Classes]  [Scripts|Installation]
-            // "As released" has its card on the profile page and no tab here.
             for (target, label, gap, width, size) in [
                 (Action::Open(Page::Profiles), "Profiles", 0.0, 27.0, 0.0),
                 (Action::Open(Page::Game), "Home", 5.0, 35.0, 11.0),
@@ -293,11 +292,7 @@ pub fn navigation(
                 let b = theme::button(&mut tabs, vec2(width, area.height()), label);
                 let selected = match target {
                     Action::Preset(preset) => page == Page::Game && active == Some(preset),
-                    Action::Open(tab) => {
-                        page == tab
-                            && (page != Page::Game
-                                || matches!(active, None | Some(Preset::Released)))
-                    }
+                    Action::Open(tab) => page == tab && (page != Page::Game || active.is_none()),
                     _ => false,
                 };
                 let r = b.rect;
@@ -377,7 +372,7 @@ pub fn navigation(
                             color = MUTED;
                             b.on_hover_text(why);
                         } else {
-                            b.on_hover_text(setup.catalog.describe(preset));
+                            b.on_hover_text(preset.description());
                         }
                         if preset == Preset::AdvancedClasses {
                             let mut job = egui::text::LayoutJob::simple(

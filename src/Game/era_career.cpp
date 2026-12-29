@@ -546,7 +546,6 @@ void chooseClassPictures()
     store(ClassPicture,1,1+Random(0,5));
 }
 
-// The places are those of ac_class_windows.luau.
 static void showClass(const hero* h, int window, const ClassInfo& r)
 {
     if (!haveWindow(window)) {

@@ -1,5 +1,5 @@
 use super::*;
-use crate::catalog::Preset;
+use crate::catalog::{Preset, Selection};
 
 // All archives and profile data are synthetic.
 fn pe(dll: bool) -> Vec<u8> {
@@ -12,6 +12,7 @@ fn pe(dll: bool) -> Vec<u8> {
     if !dll {
         bytes.extend("H3ERA_PROFILE\0".encode_utf16().flat_map(u16::to_le_bytes));
     }
+    bytes.extend(b"EraOpenRulesV2\0");
     bytes.extend(b"H3ERA-SCHEMA:1\0");
     bytes
 }
@@ -37,9 +38,13 @@ fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
     fs::create_dir_all(s.assets.join("mAPS")).unwrap();
     fs::write(s.game.join("h3era.Exe"), pe(false)).unwrap();
     fs::write(s.game.join("EraLuau.dll"), pe(true)).unwrap();
+    let src = "--!strict\n--@feature {\"group\":\"Controls\",\"description\":\"Save quickly.\",\"presets\":[\"Era\"]}\nreturn {}";
     fs::write(
         s.game.join("era.pack"),
-        "ERA-LUAU-1 1\nmod quick_savings 1 10\n--!strict\n",
+        format!(
+            "ERA-LUAU-2 1\nlib _encounters 1 10\n--!strict\nmod quick_savings 1 {}\n{src}",
+            src.len()
+        ),
     )
     .unwrap();
     fs::write(s.game.join("era.cfg"), "manual install").unwrap();
@@ -83,7 +88,8 @@ fn wide_panels_follow_the_era_profile_and_leave_vanilla_unchanged() {
     fixture(|storage, s| {
         use crate::profiles::{BattleView, WineDisplay};
         s.wine_display = WineDisplay::Desktop;
-        s.add("ERA", vec![("quick_savings".into(), 1)]).unwrap();
+        s.add("ERA", Selection::from(["quick_savings".into()]))
+            .unwrap();
         for (profile, choice, wide) in [
             (1, BattleView::Classic, false),
             (1, BattleView::Wide, true),
@@ -136,7 +142,7 @@ fn discovery_replaces_only_a_missing_build_with_a_working_package() {
         for file in ["h3era.Exe", "EraLuau.dll"] {
             fs::copy(settings.game.join(file), damaged.join(file)).unwrap();
         }
-        fs::write(damaged.join("era.pack"), "ERA-LUAU-1 1\nmod broken").unwrap();
+        fs::write(damaged.join("era.pack"), "ERA-LUAU-2 1\nmod broken").unwrap();
         found.games.push(damaged);
         found.games.push(settings.game.clone());
         let mut selected = preview.clone();
@@ -389,7 +395,8 @@ fn resource_override_is_rechecked_before_play_and_cleared_for_vanilla() {
         assert_eq!(inspect(&store, s).installed, [Asset::EraScripts]);
         let vanilla = prepare_command(&store, s, "").unwrap();
         assert_eq!(child_resources(&vanilla), None);
-        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        s.add("Quick", Selection::from(["quick_savings".into()]))
+            .unwrap();
         let cfg = "quick_savings 1\n";
         let launch = prepare_command(&store, s, cfg).unwrap();
         let path = windows_folder(&custom, 187).unwrap();
@@ -411,7 +418,8 @@ fn resource_override_is_rechecked_before_play_and_cleared_for_vanilla() {
 #[test]
 fn invalid_resource_paths_cannot_write_a_mod_profile() {
     fixture(|storage, s| {
-        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        s.add("Quick", Selection::from(["quick_savings".into()]))
+            .unwrap();
         let long = storage.root().join("x".repeat(178));
         fs::create_dir_all(&long).unwrap();
         for path in [PathBuf::from("relative"), long] {
@@ -422,6 +430,27 @@ fn invalid_resource_paths_cannot_write_a_mod_profile() {
                 issue
             );
             assert!(!store.profile_dir(s.current()).exists());
+        }
+    });
+}
+
+#[test]
+fn the_launcher_rejects_binaries_missing_the_rules_entry_point_or_schema() {
+    fixture(|storage, s| {
+        let runtime = s.game.join("EraLuau.dll");
+        for marker in ["EraOpenRulesV2", "H3ERA-SCHEMA:"] {
+            let mut image = pe(true);
+            let start = image
+                .windows(marker.len())
+                .position(|w| w == marker.as_bytes())
+                .unwrap();
+            image[start] = 0;
+            fs::write(&runtime, image).unwrap();
+            assert!(
+                prepare_command(storage, s, "")
+                    .unwrap_err()
+                    .contains("EraLuau.dll")
+            );
         }
     });
 }
@@ -466,7 +495,8 @@ fn damaged_or_incomplete_install_reports_actionable_names() {
 #[test]
 fn launch_passes_arguments_and_preserves_a_manual_install() {
     fixture(|storage, s| {
-        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        s.add("Quick", Selection::from(["quick_savings".into()]))
+            .unwrap();
         let cfg = "quick_savings 1\n";
         let dir = storage.profile_dir(s.current());
         assert!(play(storage, s, "quick_savings 0\n").is_err());
@@ -636,7 +666,7 @@ fn wine_game_preflight() {
         resource_pac(s, &resources, "Mods/ERA Scripts/Data/ERA Scripts.pac");
         let pack = s.game.join("era.pack");
         let catalog = Catalog::read(&pack).unwrap();
-        assert_eq!(game_id.map(|i| i.schema), Some(catalog.schema));
+        assert_eq!(game_id, Some(catalog.schema));
         let installed = inspect(storage, s).installed;
         // Closing the child handle is sufficient. Wine's background
         // services can retain inherited pipes long after the child exits.
@@ -651,13 +681,7 @@ fn wine_game_preflight() {
             let output = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
             (status, output)
         };
-        for &preset in catalog.presets() {
-            if !catalog.is_rules()
-                && preset == Preset::AdvancedClasses
-                && catalog.get("advanced_classes").is_none()
-            {
-                continue;
-            }
+        for preset in Preset::ALL {
             let entries = catalog.preset(preset).unwrap();
             let cfg = catalog.config(&entries, &installed).unwrap();
             let mode = if preset == Preset::Vanilla {
@@ -684,10 +708,8 @@ fn wine_game_preflight() {
             if mode == "modded" {
                 let log = fs::read_to_string(dir.join("era.log")).unwrap();
                 assert!(
-                    log.lines().eq(catalog
-                        .load_order(&s.current().entries)
-                        .iter()
-                        .map(|script| script.id.as_str())),
+                    log.lines()
+                        .eq(s.current().entries.iter().map(String::as_str)),
                     "{preset:?}: {log}"
                 );
             } else {
@@ -712,7 +734,7 @@ fn wine_game_preflight() {
         // Windows preflight must refuse to start with silent rule changes.
         let checked = prepare_command(storage, s, &cfg).unwrap();
         let mut bytes = fs::read(&pack).unwrap();
-        let digit = b"ERA-LUAU-1 ".len();
+        let digit = b"ERA-LUAU-2 ".len();
         bytes[digit] = if bytes[digit] == b'1' { b'2' } else { b'1' };
         fs::write(pack, bytes).unwrap();
         assert!(prepare_command(storage, s, &cfg).is_err());
@@ -724,11 +746,7 @@ fn wine_game_preflight() {
         assert!(
             fs::read_to_string(log)
                 .unwrap()
-                .contains(if catalog.is_rules() {
-                    "expected an ERA-LUAU-2 pack"
-                } else {
-                    "package and runtime schema differ"
-                })
+                .contains("expected an ERA-LUAU-2 pack")
         );
         assert_eq!(
             fs::read_to_string(s.game.join("era.cfg")).unwrap(),

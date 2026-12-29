@@ -1,8 +1,0 @@
-# The Living Skull makes the offer before it tests the player's balance.
-map field
-module wog_living_skull
-place 63/50 5/7
-
-case a free vision and an unaffordable axe without Mithril Enhancements
-answer yes
-visit 63/50

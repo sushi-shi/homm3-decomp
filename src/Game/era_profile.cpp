@@ -134,17 +134,10 @@ bool replaceFile(const char* path, const std::string& data)
         return false;
     bool whole = fwrite(data.data(), 1, data.size(), file) == data.size();
     whole = fclose(file) == 0 && whole;
-    const bool held = whole && g_configFile != INVALID_HANDLE_VALUE && !stricmp(path, g_config);
-    if (held)
-        CloseHandle(g_configFile);
     if (whole)
         whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
     if (!whole)
         DeleteFileA(temp);
-    if (held) {
-        holdConfig();
-        whole = whole && g_configFile != INVALID_HANDLE_VALUE;
-    }
     return whole;
 }
 

@@ -254,20 +254,13 @@ impl Setup {
     }
 
     pub fn advice(&self, profile: &Profile) -> Vec<String> {
-        let mut tips = self
-            .catalog
-            .advice(&profile.entries, &self.report.installed);
+        let mut tips = Vec::new();
         if self.battle_view == BattleView::Wide && profile.is_era() {
             if !self.report.installed.contains(&Asset::BattleQueue) {
                 tips.push("Add BattleQueue.pac in Mods/BattleQueue/Data to show turn order in wide battles.".into());
             }
-            if !self
-                .catalog
-                .load_order(&profile.entries)
-                .iter()
-                .any(|script| matches!(script.id.as_str(), "gem_fixes" | "gem_settings"))
-            {
-                tips.push("For marked spells in wide battles, enable Enhancement settings or Gameplay fixes from Game Enhancement Mod.".into());
+            if !profile.entries.contains("spell_bar") && self.catalog.get("spell_bar").is_some() {
+                tips.push("For marked spells in wide battles, enable Spell Bar in Scripts.".into());
             }
         }
         tips

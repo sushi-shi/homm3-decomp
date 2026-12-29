@@ -16,12 +16,17 @@ void __cdecl attach(void* session, Draw rng, Name title, Log notify)
     }
 }
 
-const char* __cdecl selected(void* session, unsigned index)
+const char* __cdecl selected(void* session, unsigned index, const char** header)
 {
     if (!session)
         return nullptr;
-    const auto& names = static_cast<Rules::Session*>(session)->features;
-    return index < names.size() ? std::next(names.begin(),index)->c_str() : nullptr;
+    const auto& features = static_cast<Rules::Session*>(session)->features;
+    if (index >= features.size())
+        return nullptr;
+    const auto& feature = features[index];
+    if (header)
+        *header = feature.header.c_str();
+    return feature.name.c_str();
 }
 
 int __cdecl handles(void* session, int event)

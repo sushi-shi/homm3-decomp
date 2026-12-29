@@ -10,7 +10,6 @@
 #include "era_mixed.h"
 #include "era_landmarks.h"
 #include "era_rule_sites.h"
-#include "era_profile.h"
 #include <limits.h>
 #include "era_calendar.h"
 #include "era_abyss.h"
@@ -3405,8 +3404,7 @@ i32 AI_value_of_event(const hero* current_hero, type_point point,
         case SHRINE1:
         case SHRINE2:
         case SHRINE3:
-            return Era::plugins() && !Era::ruleProfile() ? Era::adventureValue(*current_hero, *cell, point) :
-                ValueOfShrine(current_hero, cell);
+            return ValueOfShrine(current_hero, cell);
         case SIREN:
             return ValueOfSirens(current_hero);
         case SPELL_SCROLL:

@@ -22,8 +22,6 @@ bool preflightProfile();
 bool prepareMenu();
 void closeMenu();
 unsigned menuRevision();
-bool ruleProfile();
-int menuOption(int number);
 // Seed the save and load windows once, after a successful ERA preflight.
 void markFreshestSavegame();
 // Whether the runtime of the scripts is open.
@@ -43,7 +41,6 @@ bool findProfile(char (&folder)[MAX_PATH], char (&config)[MAX_PATH]);
 // The whole of a small file. False if it cannot be read.
 bool readFile(const char* path, std::string& data);
 // Writes a new file and puts it in the place of the old one, which stays if that fails.
-// The list of the scripts is held against other programs, not against the game itself.
 bool replaceFile(const char* path, const std::string& data);
 
 // Headers store the short game directory (games, maps, random_maps).

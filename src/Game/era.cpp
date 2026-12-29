@@ -19,11 +19,9 @@
 #include "era_repairs.h"
 #include "era_window.h"
 #include "era_festival.h"
-#include "era_language.h"
 #include "era_career.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
-#include "era_choice.h"
 #include "era_generation.h"
 #include "era_engineering.h"
 #include "era_charter.h"
@@ -64,30 +62,20 @@ extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 
 namespace Era {
 static HMODULE g_library;
-static void* g_runtime;
-static void* s_menu;
-static ScriptChoice s_selection;
 static std::string s_menuProfile;
 static std::string s_launchChoice;
 static unsigned s_menuRevision;
-static Close g_close;
-static Handles g_handles;
-static ReadSetting g_setting;
-static ChangeSetting g_changeSetting;
-static Emit g_emit;
-static EmitOne g_emitOne;
-static ListenerAt g_listenerAt;
 static unsigned g_generation = 1;
 static Rules::Api s_ruleGame, s_ruleMenu;
 static unsigned s_pendingQuotes;
 namespace Rules {
 const Api* active() { return s_ruleGame.session ? &s_ruleGame : NULL; }
-const Api* catalogue() { return g_runtime || !s_ruleMenu.session ? active() : &s_ruleMenu; }
+const Api* catalogue() { return !s_ruleGame.session && s_ruleMenu.session ? &s_ruleMenu : active(); }
 unsigned generation() { return g_generation; }
 void retainRuntime() { ++s_pendingQuotes; }
 void releaseRuntime()
 {
-    if (!--s_pendingQuotes && !s_menu && !g_runtime && g_library) {
+    if (!--s_pendingQuotes && !s_ruleMenu.session && !s_ruleGame.session && g_library) {
         FreeLibrary(g_library);
         g_library = NULL;
     }
@@ -113,8 +101,6 @@ static void __cdecl writeLog(const char* message)
     }
 }
 
-// Headless runs intercept reports to check errors. Handler coverage uses
-// the same output streams without entering the error callback.
 void __cdecl report(const char* message)
 {
     writeLog(message);
@@ -237,32 +223,11 @@ static const char* __cdecl nameOf(int kind, int id)
     }
 }
 
-static const char* __cdecl translation(const char* name) { return translatedText(name); }
-static const char* __cdecl withCommon(const char* name) { return findModText(name); }
-
-static void __cdecl linePicture(const char* name, int group, int frame, const char* style, char* out, unsigned size)
+// A preflight catalogue has no actors or random stream. The game session
+// opens the same pack with a fresh profile or the choice stored in a save.
+static bool openRuntime(Rules::Api& api, const char* folder, const std::string& profile)
 {
-    const std::string text = font::PictureText(name, group, frame, style);
-    if (!text.empty() && text.size() < size) {
-        strcpy(out, text.c_str());
-        return;
-    }
-    char line[160];
-    _snprintf(line, sizeof(line) - 1, "The picture %s:%d:%d in a text is missing", name, group, frame);
-    line[sizeof(line) - 1] = 0;
-    report(line);
-}
-
-// Use the saved game's selection in memory. Loading must leave era.cfg and options.dat
-// alone, including between two scenarios of the same campaign.
-static bool openRuntime(const std::string& choice, void*& runtime)
-{
-    char folder[MAX_PATH], config[MAX_PATH], pack[MAX_PATH], dll[MAX_PATH];
-    if (!findProfile(folder, config)) {
-        if (profileConfig())
-            report("Cannot locate executable directory for EraLuau.dll and era.pack");
-        return false;
-    }
+    char pack[MAX_PATH], dll[MAX_PATH];
     sprintf(pack, "%sera.pack", folder);
     sprintf(dll, "%sEraLuau.dll", folder);
     if (!g_library)
@@ -273,111 +238,43 @@ static bool openRuntime(const std::string& choice, void*& runtime)
     }
 
     Rules::OpenRules openRules = reinterpret_cast<Rules::OpenRules>(GetProcAddress(g_library, "EraOpenRulesV2"));
-    if (openRules) {
-        Rules::Api& api = &runtime == &s_menu ? s_ruleMenu : s_ruleGame;
-        std::string profile(choice);
-        if (&runtime != &s_menu && choice.empty() && !readFile(config, profile)) {
-            report("Cannot read the rule profile");
-            return false;
-        }
-        Error failure = {0};
-        if (!openRules(schemaId, sizeof(api), pack, profile.c_str(), profile.size(), &api, &failure)) {
-            report(failure.text);
-            return false;
-        }
-        runtime = api.session;
-        if (&runtime == &s_menu) {
-            // The linked catalogue is sorted by feature. Report only
-            // selected definitions, independent of the order in era.cfg.
-            std::string enabled;
-            for (unsigned i = 0; ; ++i) {
-                const char* key = api.game->selected(runtime, i);
-                if (!key)
-                    break;
-                if (!enabled.empty())
-                    enabled += "\n";
-                enabled += key;
-            }
-            if (!enabled.empty())
-                writeLog(enabled.c_str());
-        }
-        g_close = api.close;
-        g_setting = api.setting;
-        g_changeSetting = api.configure;
-        // The game resolves native systems in a fixed order. The public
-        // author interface still consists solely of pure rule proposals.
-        g_handles = api.game->handles;
-        g_listenerAt = api.game->service;
-        g_emit = api.game->combine;
-        g_emitOne = api.game->action;
-        if (&runtime != &s_menu)
-            api.game->attach(runtime, drawNumber, nameOf, handlerFailed);
-        return true;
-    }
-
-    // Only the separate reference interpreter exports this older protocol.
-    Open open = reinterpret_cast<Open>(GetProcAddress(g_library, "EraOpenV1"));
-    OpenSaved openSaved = reinterpret_cast<OpenSaved>(GetProcAddress(g_library, "EraOpenSavedV1"));
-    g_close = reinterpret_cast<Close>(GetProcAddress(g_library, "EraCloseV1"));
-    g_handles = reinterpret_cast<Handles>(GetProcAddress(g_library, "EraHandlesV1"));
-    g_emit = reinterpret_cast<Emit>(GetProcAddress(g_library, "EraEmitV1"));
-    g_emitOne = reinterpret_cast<EmitOne>(GetProcAddress(g_library, "EraEmitOneV1"));
-    g_listenerAt = reinterpret_cast<ListenerAt>(GetProcAddress(g_library, "EraListenerV2"));
-    g_setting = reinterpret_cast<ReadSetting>(GetProcAddress(g_library, "EraSettingV1"));
-    g_changeSetting = reinterpret_cast<ChangeSetting>(GetProcAddress(g_library, "EraChangeSettingV1"));
-    Draws draws = reinterpret_cast<Draws>(GetProcAddress(g_library, "EraDrawV1"));
-    Draws apart = reinterpret_cast<Draws>(GetProcAddress(g_library, "EraDrawApartV1"));
-    Names names = reinterpret_cast<Names>(GetProcAddress(g_library, "EraNamesV1"));
-    LinePictures pictures = reinterpret_cast<LinePictures>(GetProcAddress(g_library, "EraPictureV1"));
-    Failures failures = reinterpret_cast<Failures>(GetProcAddress(g_library, "EraFailuresV1"));
-    TranslationsV2 translations = reinterpret_cast<TranslationsV2>(GetProcAddress(g_library, "EraTranslateV2"));
-    const bool menu = &runtime == &s_menu;
-    if (!open || ((menu || !choice.empty()) && !openSaved) || !g_close || !g_handles || !g_emit ||
-        !g_emitOne || !g_listenerAt || !draws || !apart || !names || !pictures ||
-        !failures || !translations || !g_setting || !g_changeSetting) {
-        report("EraLuau.dll is missing a required entry point");
+    if (!openRules) {
+        report("EraLuau.dll does not support ERA Rules");
         return false;
     }
-    Error error;
-    if (choice.empty() && !menu)
-        runtime = open(schemaId, pack, config, report, &error);
-    else
-        runtime = openSaved(schemaId, pack, choice.c_str(), choice.size(), report, &error);
-    if (!runtime) {
+    Error failure = {0};
+    if (!openRules(schemaId, sizeof(api), pack, profile.c_str(), profile.size(), &api, &failure)) {
         report(schemaMarker);
-        report(error.text);
-    } else {
-        if (!menu) {
-            draws(runtime, drawNumber);
-            apart(runtime, randomApart);
-            names(runtime, nameOf);
-            pictures(runtime, linePicture);
-        }
-        failures(runtime, menu ? report : handlerFailed);
-        translations(runtime, translation, withCommon);
-        char enabled[2];
-        if (GetEnvironmentVariableA("H3ERA_TRACE_EVENTS", enabled, sizeof(enabled)) == 1
-            && enabled[0] == '1') {
-            Trace trace = reinterpret_cast<Trace>(GetProcAddress(g_library, "EraTraceV1"));
-            if (trace)
-                trace(runtime, writeLog);
-            else
-                report("EraLuau.dll has no event trace support");
-        }
+        report(failure.text);
+        return false;
     }
-    return runtime != NULL;
+    if (&api == &s_ruleGame) {
+        api.game->attach(api.session, drawNumber, nameOf, handlerFailed);
+    } else {
+        std::string enabled;
+        for (unsigned i = 0; ; ++i) {
+            const char* key = api.game->selected(api.session, i, NULL);
+            if (!key)
+                break;
+            if (!enabled.empty())
+                enabled += "\n";
+            enabled += key;
+        }
+        if (!enabled.empty())
+            writeLog(enabled.c_str());
+    }
+    return true;
 }
 
 void closeMenu()
 {
-    if (s_menu) {
+    if (s_ruleMenu.session) {
         releaseGeneration();
-        g_close(s_menu);
+        s_ruleMenu.close(s_ruleMenu.session);
     }
-    s_menu = NULL;
     memset(&s_ruleMenu, 0, sizeof(s_ruleMenu));
     s_menuProfile.erase();
-    if (!g_runtime && !s_pendingQuotes && g_library) {
+    if (!s_ruleGame.session && !s_pendingQuotes && g_library) {
         FreeLibrary(g_library);
         g_library = NULL;
     }
@@ -385,65 +282,56 @@ void closeMenu()
 
 static void closeRuntime()
 {
-    if (g_runtime) {
-        g_close(g_runtime);
+    if (s_ruleGame.session) {
+        s_ruleGame.close(s_ruleGame.session);
         if (!++g_generation)
             ++g_generation;
     }
-    g_runtime = NULL;
     memset(&s_ruleGame, 0, sizeof(s_ruleGame));
     closeMenu();
 }
 
-// The preflight snapshot contains both era.cfg and the raw WoG options.
-// Only a real scenario receives startup defaults, game actors and dice.
 bool prepareMenu()
 {
-    if (!installed()) {
+    char folder[MAX_PATH], config[MAX_PATH];
+    if (network() || !findProfile(folder, config)) {
         closeMenu();
         return false;
     }
-    ScriptChoice selection;
-    std::string profile, error;
-    if (!selection.load(error,false,&profile)) {
+    std::string profile;
+    if (!readFile(config, profile)) {
         closeMenu();
-        report(error.c_str());
+        report("Cannot read the rule profile");
         return false;
     }
-    if (s_menu && profile==s_menuProfile &&
-        !memcmp(selection.options(),s_selection.options(),OptionCount*sizeof(int)))
+    if (s_ruleMenu.session && profile == s_menuProfile)
         return true;
     closeMenu();
-    if (!openRuntime(profile,s_menu)) {
+    if (!openRuntime(s_ruleMenu, folder, profile)) {
         closeMenu();
         return false;
     }
-    s_selection = selection;
     s_menuProfile.swap(profile);
     if (!++s_menuRevision)
         ++s_menuRevision;
     return true;
 }
 
-unsigned menuRevision() { return s_menu && !network() ? s_menuRevision : 0; }
-
-int menuOption(int number)
-{
-    return menuRevision() && unsigned(number)<OptionCount ? s_selection.option(number) : 0;
-}
+unsigned menuRevision() { return s_ruleMenu.session && !network() ? s_menuRevision : 0; }
 
 bool dispatchMenu(Event event, const void* input, unsigned inputSize, void* output, unsigned outputSize)
 {
-    if (!menuRevision() || !g_handles || !g_handles(s_menu,event))
+    if (!menuRevision() || !s_ruleMenu.game->handles(s_ruleMenu.session, event))
         return false;
     Error first;
-    return g_emit(s_menu,event,input,inputSize,output,outputSize,&first)!=0;
+    return s_ruleMenu.game->combine(s_ruleMenu.session, event, input, inputSize, output, outputSize, &first) != 0;
 }
 
 GenerationLaunch::GenerationLaunch(bool generated)
 {
     if (generated && menuRevision())
-        s_launchChoice = s_selection.launchText();
+        // A selected empty profile must survive a later change to era.cfg.
+        s_launchChoice = s_menuProfile.empty() ? std::string("#\n") : s_menuProfile;
 }
 
 GenerationLaunch::~GenerationLaunch()
@@ -464,15 +352,14 @@ bool preflightProfile()
     return true;
 }
 
-bool ruleProfile() { return s_ruleMenu.session || s_ruleGame.session; }
-bool running() { return g_runtime != NULL; }
+bool running() { return s_ruleGame.session != NULL; }
 
 bool handles(Event event)
 {
-    return g_runtime && g_handles && g_handles(g_runtime, event) != 0;
+    return s_ruleGame.session && s_ruleGame.game->handles(s_ruleGame.session, event) != 0;
 }
 
-int moduleSetting(const char* module) { return g_runtime ? g_setting(g_runtime, module) : -1; }
+int moduleSetting(const char* module) { return s_ruleGame.session ? s_ruleGame.setting(s_ruleGame.session, module) : -1; }
 
 int chosenModule(const char* module)
 {
@@ -481,8 +368,8 @@ int chosenModule(const char* module)
 
 void changeModuleSetting(const char* module, int value)
 {
-    if (g_runtime && g_changeSetting)
-        g_changeSetting(g_runtime, module, value);
+    if (s_ruleGame.session)
+        s_ruleGame.configure(s_ruleGame.session, module, value);
 }
 
 // The first failure of each module at each event in a scenario, as "module onEvent: error". The
@@ -548,13 +435,13 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
     Error first;
     if (!handles(event))
         return false;
-    return g_emit(g_runtime, event, input, inputSize, output, outputSize, &first) != 0;
+    return s_ruleGame.game->combine(s_ruleGame.session, event, input, inputSize, output, outputSize, &first) != 0;
 }
 
 static bool readListener(Event event, unsigned index, Listener& who)
 {
     int priority = 0;
-    const char* name = g_runtime && g_listenerAt ? g_listenerAt(g_runtime, event, index, &priority) : NULL;
+    const char* name = s_ruleGame.session ? s_ruleGame.game->service(s_ruleGame.session, event, index, &priority) : NULL;
     if (!name || strlen(name) >= sizeof(who.module)) {
         memset(&who, 0, sizeof(who));
         return false;
@@ -574,10 +461,10 @@ bool firstListener(Event event, Listener& who)
 
 bool activeListener(const Listener& who)
 {
-    if (!g_runtime || !g_listenerAt || who.generation != g_generation)
+    if (!s_ruleGame.session || who.generation != g_generation)
         return false;
     int priority = 0;
-    const char* name = g_listenerAt(g_runtime, who.event, who.index, &priority);
+    const char* name = s_ruleGame.game->service(s_ruleGame.session, who.event, who.index, &priority);
     return name && who.priority == priority && !strncmp(name, who.module, sizeof(who.module));
 }
 
@@ -588,11 +475,11 @@ bool nextListener(Listener& who)
 
 bool subscribed(Event event, const char* module)
 {
-    if (!g_runtime || !g_listenerAt || !module)
+    if (!s_ruleGame.session || !module)
         return false;
     for (unsigned i = 0; ; ++i) {
         int priority = 0;
-        const char* name = g_listenerAt(g_runtime, event, i, &priority);
+        const char* name = s_ruleGame.game->service(s_ruleGame.session, event, i, &priority);
         if (!name)
             return false;
         if (!strcmp(name, module))
@@ -606,7 +493,7 @@ bool dispatchOne(Event expected, const Listener& who, const void* input, unsigne
     if (who.event != expected || !activeListener(who))
         return false;
     Error first;
-    return g_emitOne(g_runtime, expected, who.index, input, inputSize, output, outputSize, &first) != 0;
+    return s_ruleGame.game->action(s_ruleGame.session, expected, who.index, input, inputSize, output, outputSize, &first) != 0;
 }
 
 void rejectRequest(const Listener& who, const char* reason)
@@ -664,7 +551,7 @@ void endScenario()
     restoreSpells();
     restoreBalance();
     classTemplates(true);
-    if (g_runtime)
+    if (s_ruleGame.session)
         pluginTables(true);
     clearCreatureBonuses();
     closeRuntime();
@@ -745,16 +632,21 @@ bool beginScenario(bool loading, const std::string& savedChoice)
             report("No scripts run in a network game.");
         return true;
     }
-    if (!installed())
+    char folder[MAX_PATH], config[MAX_PATH];
+    if (!findProfile(folder, config))
         return savedChoice.empty() && s_launchChoice.empty();
     std::string choice(savedChoice);
     if (!loading && choice.empty())
         choice.swap(s_launchChoice);
-    if (!beginChoice(choice) || !openRuntime(choice,g_runtime)) {
+    if (choice.empty() && !readFile(config, choice)) {
+        report("Cannot read the rule profile");
+        return false;
+    }
+    if (!openRuntime(s_ruleGame, folder, choice)) {
         closeRuntime();
         return false;
     }
-    if (s_ruleGame.session && !loading)
+    if (!loading)
         s_ruleGame.start(s_ruleGame.session, unsigned(lastSeed()));
     Scenario scenario = {{0}};
     scenario.loading = loading;
@@ -859,7 +751,7 @@ int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool speciesTraining() { return g_rules.speciesTraining != 0; }
-bool advancedClasses() { return g_runtime && g_rules.advanced!=0; }
+bool advancedClasses() { return s_ruleGame.session && g_rules.advanced!=0; }
 bool guardGrowth() { return g_rules.guardGrowth!=0; }
 void setGuardGrowth(bool on) { g_rules.guardGrowth=on; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
@@ -876,7 +768,7 @@ bool haveWorkers() { return g_rules.workers; }
 bool canLearnInBattle() { return !g_rules.disableEagleEye && !advancedClasses(); }
 int expertResistance() { return g_rules.expertResistance ? g_rules.expertResistance : 20; }
 bool captureMachines() { return g_rules.captureMachines != 0; }
-bool plugins() { return g_runtime != 0; }
+bool plugins() { return running(); }
 
 bool installed()
 {
@@ -887,8 +779,8 @@ bool installed()
 int nextSetting(const char* module, int standard)
 {
     if (menuRevision())
-        return g_setting(s_menu, module);
-    // Initial resource loading and legacy starts can precede preflight.
+        return s_ruleMenu.setting(s_ruleMenu.session, module);
+    // Initial resource loading can precede preflight.
     char folder[MAX_PATH], config[MAX_PATH];
     if (!findProfile(folder, config))
         return -1;

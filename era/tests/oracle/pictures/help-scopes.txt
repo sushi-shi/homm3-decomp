@@ -1,9 +1,0 @@
-# The available titles and first page for each scope of a blank search.
-# The release covers six object catalogues, mod articles and hotkeys.
-map towns
-released
-pictures windows
-
-case map start
-inown key:4
-inwindow key:F+ctrl 57,137 57,177 57,217 57,257 57,297 57,337 57,377 57,417 key:Esc

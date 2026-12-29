@@ -59,63 +59,21 @@ bool loadCreatureTable()
     if (!menuRevision() && !prepareMenu())
         return false;
 
-    if (ruleProfile()) {
-        using namespace RuleRoster;
-        int i;
-        for (i = eCreatureSupremeArchangel; i <= eCreatureDracolich; ++i) {
-            TCreatureTypeTraits& target = creatureTable[i];
-            if (!target.m_name)
-                continue;
-            const RosterEntry& row = roster[i - eCreatureSupremeArchangel];
-            target.townType = TTownType(row.town);
-            target.level = row.tier;
-            target.cSamplePrefix = row.sound;
-            target.m_sprite_name = row.sprite;
-            target.attributes = row.flags | (target.numShots > 0 ? creatureShootingArmy : 0);
-        }
-        for (i = CREATURE_GENERATOR_1_TYPE_COUNT; i < ERA_CREATURE_GENERATOR_1_TYPE_COUNT; ++i)
-            gCreatureGenerator1Types[i] = TCreatureType(dwellings[i - CREATURE_GENERATOR_1_TYPE_COUNT]);
-        return true;
-    }
-
-    GenerationRoster source = {0};
-    int id;
-    for (id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id)
-        source.shots[id] = creatureTable[id].numShots;
-    GenerationRosterResult result = {{{{0}}}};
-    if (!queryMenu(source, result))
-        return false;
-    for (id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-        const GenerationUnit& row = result.units[id - eCreatureSupremeArchangel];
-        if (!*row.sprite || strpbrk(row.sprite, "\\/: \t\r\n\v\f") ||
-            strlen(row.sound) != 4 || strpbrk(row.sound, "\\/: \t\r\n\v\f")) {
-            report("GenerationRoster has an invalid sprite name or sound prefix");
-            return false;
-        }
-    }
-    for (id = CREATURE_GENERATOR_1_TYPE_COUNT; id < ERA_CREATURE_GENERATOR_1_TYPE_COUNT; ++id) {
-        const int unit = result.dwellings[id - CREATURE_GENERATOR_1_TYPE_COUNT];
-        if (unit >= kNumCreatureTypes && unit < eCreatureSupremeArchangel) {
-            report("GenerationRoster has a dwelling with a war machine");
-            return false;
-        }
-    }
-
-    static GenerationRosterResult roster;
-    roster = result;
-    for (id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
-        TCreatureTypeTraits& target = creatureTable[id];
+    using namespace RuleRoster;
+    int i;
+    for (i = eCreatureSupremeArchangel; i <= eCreatureDracolich; ++i) {
+        TCreatureTypeTraits& target = creatureTable[i];
         if (!target.m_name)
             continue;
-        const GenerationUnit& row = roster.units[id - eCreatureSupremeArchangel];
+        const RosterEntry& row = roster[i - eCreatureSupremeArchangel];
         target.townType = TTownType(row.town);
         target.level = row.tier;
         target.cSamplePrefix = row.sound;
         target.m_sprite_name = row.sprite;
-        target.attributes = static_cast<u32>(row.attributes);
+        target.attributes = row.flags | (target.numShots > 0 ? creatureShootingArmy : 0);
     }
-    for (id = CREATURE_GENERATOR_1_TYPE_COUNT; id < ERA_CREATURE_GENERATOR_1_TYPE_COUNT; ++id)
-        gCreatureGenerator1Types[id] = TCreatureType(roster.dwellings[id - CREATURE_GENERATOR_1_TYPE_COUNT]);
+    for (i = CREATURE_GENERATOR_1_TYPE_COUNT; i < ERA_CREATURE_GENERATOR_1_TYPE_COUNT; ++i)
+        gCreatureGenerator1Types[i] = TCreatureType(dwellings[i - CREATURE_GENERATOR_1_TYPE_COUNT]);
     return true;
 }
 
@@ -125,7 +83,7 @@ bool generationEnabled()
 {
     if (!menuRevision() && !running() && !prepareMenu())
         return false;
-    return !ruleProfile() || chosenModule("world_generation") > 0;
+    return chosenModule("world_generation") > 0;
 }
 
 static bool generationProfile(GenerationProfileResult& profile);
@@ -346,7 +304,7 @@ static bool addProperties(std::vector<std::string>& lines, std::vector<ObjectRow
         disable = !result.picture.terrain;
         // The extra terrain and bank packs are optional. A missing DEF
         // must never turn into an object in a newly generated map.
-        if (ruleProfile() && !disable && !ResourceManager::PointToSpriteResource(own.picture))
+        if (!disable && !ResourceManager::PointToSpriteResource(own.picture))
             continue;
         bool found = false;
         for (int k = 0; k < rows.size(); ++k)
@@ -488,8 +446,8 @@ static void applyPicture(NewfullMap& map, const CObjectType& picture, unsigned i
     }
     // The added banks and warehouses have no Complete template to
     // replace. Also register them for site creation on authored maps.
-    const bool expansion = ruleProfile() && (picture.Type == CREATURE_BANK ||
-        picture.Type == Warehouse || picture.Type == AbyssPlace);
+    const bool expansion = picture.Type == CREATURE_BANK ||
+        picture.Type == Warehouse || picture.Type == AbyssPlace;
     if ((known || expansion) && ResourceManager::PointToSpriteResource(picture.ImageName.c_str()))
         choices.insert(choices.begin() + i, picture);
 }
@@ -664,9 +622,8 @@ bool generationHeroes(bool original, std::bitset<kNumHeroes>& available)
 }
 
 // Preserve the distinction between absent fields, a zero limit and a
-// request for automatic valuation (-1). The menu has the original raw
-// WoG options, before the startup scripts adjust them for a map.
-static void readOverrides(GenerationRow& row, int option)
+// request for automatic valuation (-1).
+static void readOverrides(GenerationRow& row)
 {
     const std::string key = placeKey(row.kind, row.variant) + ".";
     int value;
@@ -676,23 +633,16 @@ static void readOverrides(GenerationRow& row, int option)
     fields.zoneLimit = configuredLimit(key + "zone", Same);
     fields.value = parseModNumber(findModText(key + "value"), value) ? max(-1, value) : -2;
     fields.hasDensity = parseModNumber(findModText(key + "density"), fields.density);
-    // A linked site can participate in the generator without a native
-    // feature or a legacy option number. Match its exact attachment.
-    if (const Rules::Api* api = Rules::catalogue()) {
-        row.optionId = -1;
-        row.optionValue = 0;
-        if (row.kind == PYRAMID && row.variant > 0)
-            for (unsigned i = 0; i < api->triggerCount; ++i) {
-                const Rules::Trigger& t = api->triggers[i];
-                if (t.source == Rules::Visit && t.scatter && t.object == row.kind && t.subtype == row.variant) {
-                    row.optionValue = 1;
-                    break;
-                }
+    // A site may enter the draw through a visit rule alone.
+    const Rules::Api* api = Rules::catalogue();
+    if (api && row.kind == PYRAMID && row.variant > 0)
+        for (unsigned i = 0; i < api->triggerCount; ++i) {
+            const Rules::Trigger& t = api->triggers[i];
+            if (t.source == Rules::Visit && t.scatter && t.object == row.kind && t.subtype == row.variant) {
+                row.scatter = true;
+                break;
             }
-        return;
-    }
-    row.optionId = modNumber(key + "optionId", option);
-    row.optionValue = menuOption(row.optionId);
+        }
 }
 
 // The prototype table can contain several pictures of the same subtype.
@@ -725,7 +675,7 @@ static void readCreatures(TRmgExtension& extension, const TRmgKind& kind, Genera
 
 // A type is visited first (-1), then the variants in draw order. A script
 // may customize an ordinary game object even when it has no Lang file.
-static bool readSettings(TRmgExtension& extension, bool listing, const GenerationProfileResult& profile)
+static bool readSettings(TRmgExtension& extension, const GenerationProfileResult& profile)
 {
     CreatureDefaultsResult roster = {{0}};
     if (!creatureDefaults(roster, true, false))
@@ -740,46 +690,43 @@ static bool readSettings(TRmgExtension& extension, bool listing, const Generatio
     extension.m_typeLimits.clear();
     extension.m_extraDwellings.clear();
 
-    typedef std::map<TRmgKind, int> Candidates;
-    Candidates options;
-    std::set<TRmgKind> pictures;
+    std::set<TRmgKind> candidates, pictures;
     for (int type = 0; type < ADVENTURE_OBJECT_TRAIT_COUNT; ++type)
-        options[TRmgKind(type, Any)] = 0;
+        candidates.insert(TRmgKind(type, Any));
     const std::vector<TRmgKind> configured = configuredKinds();
     unsigned i;
     for (i = 0; i < configured.size(); ++i)
-        options[configured[i]] = 0;
+        candidates.insert(configured[i]);
     for (i = 0; i < extension.m_prototypes.size(); ++i) {
         const TObjectType& object = extension.m_prototypes[i];
         const TRmgKind kind(object.getType(), object.getExtra());
         if (supportedKind(kind.m_type, kind.m_variant)) {
             pictures.insert(kind);
-            options[kind] = 0;
+            candidates.insert(kind);
         }
     }
     for (int index = 0; index < profile.count; ++index) {
         const GenerationKey& key = profile.definitions[index];
         if (key.variant == Any || supportedKind(key.kind, key.variant))
-            options[TRmgKind(key.kind, key.variant)] = key.option;
+            candidates.insert(TRmgKind(key.kind, key.variant));
     }
 
     std::vector<TRmgKind> last;
     const GenerationValues standard = { true, Same, Same, Same, Same };
     GenerationValues inherited = standard;
-    for (Candidates::const_iterator at = options.begin(); at != options.end(); ++at) {
-        const TRmgKind& kind = at->first;
+    for (std::set<TRmgKind>::const_iterator at = candidates.begin(); at != candidates.end(); ++at) {
+        const TRmgKind& kind = *at;
         if (kind.m_variant == Any)
             inherited = standard;
         GenerationRow row = {0};
         row.kind = kind.m_type;
         row.variant = kind.m_variant;
         row.pictured = pictures.count(kind) != 0;
-        row.listing = listing;
         row.commonMap = profile.mapLimit;
         row.commonZone = profile.zoneLimit;
         row.inherited = inherited;
         readCreatures(extension, kind, row);
-        readOverrides(row, at->second);
+        readOverrides(row);
 
         GenerationRowResult result = {0};
         if (!queryMenu(row, result))
@@ -869,7 +816,7 @@ static bool readSpells(TRmgExtension& extension)
     return true;
 }
 
-bool readGeneration(TRmgExtension& extension, bool everything)
+bool readGeneration(TRmgExtension& extension)
 {
     GenerationProfileResult profile = {0};
     if ((!menuRevision() && !prepareMenu()) || !generationProfile(profile))
@@ -879,7 +826,7 @@ bool readGeneration(TRmgExtension& extension, bool everything)
         return false;
     }
     extension.m_priceDwelling = priceDwelling;
-    return readSpells(extension) && readSettings(extension, everything, profile);
+    return readSpells(extension) && readSettings(extension, profile);
 }
 
 // Keep the generator and the dialog on the same profile. The settings
@@ -918,7 +865,7 @@ bool extendGenerator()
     g_rmgSeed = seedMap;
     if (!s_tables)
         s_tables = new TRmgExtension;
-    if (!readGeneration(*s_tables, false))
+    if (!readGeneration(*s_tables))
         return false;
     GenerationSettings::get().apply(*s_tables);
     g_rmgExtension = s_tables;

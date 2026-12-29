@@ -3,9 +3,8 @@
 #include <string>
 #include <vector>
 
-// The texts of the mods, "Mods\*\Lang\*.json", and above them those of the chosen language,
-// "Mods\*\Lang\ru\*.json". The scripts have the English ones compiled in (era/texts.py); the
-// windows of the plugins read the files, as the original does.
+// The selected language under Mods\*\Lang\<language> overrides the
+// shared strings in Mods\*\Lang\*.json for the game's mod windows.
 namespace Era {
 // The text at a place such as "help.ui.search". The elements of a list count from 0.
 // A place that no file has comes back as it is, as in the original, and is written to the log.
@@ -14,7 +13,7 @@ const char* modText(const std::string& place);
 // NULL for an optional key without an entry in either language.
 const char* findModText(const std::string& place);
 bool hasModText(const std::string& place);
-enum DialogFont { SmallFont, MediumFont, BigFont, OptionsIntroFont };
+enum DialogFont { SmallFont, MediumFont, BigFont };
 const char* dialogFont(DialogFont face);
 // WoG's native dialogs also read their own numbered text resource.
 const char* dialogText(unsigned row, const char* fallback);

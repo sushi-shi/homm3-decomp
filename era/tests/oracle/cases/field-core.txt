@@ -1,9 +1,0 @@
-# The two player fixture with all ERA options. First Money credits the six
-# inactive colors too. Night Scouting reads the grass at y=71 for the rolls
-# at (20,72) and (36,72), and the sea at x=71 for (72,56).
-# Catherine is offered in the first tavern but stays in the 12-hero Tyrant draw.
-map field
-preset core
-seed 2306
-
-case map start

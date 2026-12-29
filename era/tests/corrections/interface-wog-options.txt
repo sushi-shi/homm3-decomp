@@ -1,9 +1,0 @@
-# Inspect the fixed map policy and toggle the formerly missing final
-# option on page six. Find the same checkbox by its number.
-map towns
-released
-pictures windows
-
-case map start
-inown key:6 key:5
-inwindow 108,76 250,85+hover 250,85 108,371 511,484+hover 511,484 511,484 key:F+ctrl key:2 key:3 key:7 key:Enter key:Esc

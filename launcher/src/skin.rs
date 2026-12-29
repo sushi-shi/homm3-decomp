@@ -94,7 +94,6 @@ impl Layer {
             Preset::WoG => "wog",
             Preset::Era => "era",
             Preset::AdvancedClasses => "advanced",
-            Preset::Released => "released",
         };
         format!("{name}-{kind}.png")
     }
@@ -118,7 +117,7 @@ impl Layer {
             })
             .or_else(|| match self {
                 // These rulesets run under ERA. Share the scene, never the badges.
-                Self::Background(Preset::WoG | Preset::AdvancedClasses | Preset::Released) => {
+                Self::Background(Preset::WoG | Preset::AdvancedClasses) => {
                     Self::Background(Preset::Era).texture(ctx)
                 }
                 _ => None,
@@ -127,8 +126,7 @@ impl Layer {
         texture
     }
 
-    /// The ERA presets share a landscape below the Home title, "As released" the
-    /// part of ERA.
+    /// The ERA presets share a landscape below the Home title.
     /// A preset with its own image gets a centered, independent view.
     /// +--------+  +--------+--------+--------+
     /// |Vanilla |  |  ERA   |  WoG   |Classes |
@@ -143,7 +141,7 @@ impl Layer {
                 .is_some_and(|t| t.id() == scene.id());
         let (x, width) = if shared {
             let x = match preset {
-                Preset::Era | Preset::Released => 0.5,
+                Preset::Era => 0.5,
                 Preset::WoG => 1.5,
                 _ => 2.5,
             };

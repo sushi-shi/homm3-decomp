@@ -11,7 +11,6 @@
 #include "era_language_window.h"
 #include "era_menu_list.h"
 #include "era_options_window.h"
-#include "era_profile.h"
 #include "era_panels.h"
 #include "era_pixels.h"
 #include "era_system_options.h"
@@ -283,7 +282,7 @@ const Entry g_entries[] = {
     { MainMenuPlace | NewGamePlace | LoadGamePlace | CampaignPlace, "era.opt.mainMenuButton.name", menuOptions,
       "era.opt.mainMenuButton.hint" },
     { MainMenuPlace | NewGamePlace | LoadGamePlace | CampaignPlace, "help.ui.menu_button", helpWindow, NULL },
-    { MainMenuPlace | NewGamePlace | LoadGamePlace | CampaignPlace, "era.main_menu.widgets.wog_options.text", wogOptions, NULL },
+    { MainMenuPlace | NewGamePlace | LoadGamePlace | CampaignPlace, NULL, showRuleBook, NULL },
     // RMG_CustomizeObjectProperties.era 0x1003E69B registers this last in New Game (0x22).
     { NewGamePlace, "RMG.text.title", generationSettings, NULL },
     { MainMenuPlace, "era.notifications.panel.button", switchPanel, NULL }
@@ -333,8 +332,8 @@ class MenuList {
     void addPanel();
     std::string caption(const Entry& entry) const
     {
-        if (entry.open == wogOptions && ruleProfile())
-            return wogOptionsName();
+        if (entry.open == showRuleBook)
+            return ruleBookTitle();
         return richText(entry.open == openLanguages ? languageCaption() : fillText(modText(entry.text), numberText(m_notes.size())));
     }
     std::vector<unsigned> waiting() const
@@ -630,13 +629,12 @@ bool MenuList::input(const message& msg)
     const unsigned entry = msg.codeY - FirstEntryId;
     const bool left = msg.codeX == widget::WIDGET_DESELECT;
     if (entry < m_entries.size()) {
-        // The original reacts to the right button too, but the notifications and WoG's options
-        // ask for the left one.
+        // Notifications and the rule book open only on a left click.
         const Entry& chosen = *m_entries[entry];
         const bool right = msg.codeX == widget::WIDGET_RIGHT_SELECT;
         if (right && chosen.help)
             showPopup(modText(chosen.help));
-        else if (left || (right && chosen.open != switchPanel && chosen.open != wogOptions)) {
+        else if (left || (right && chosen.open != switchPanel && chosen.open != showRuleBook)) {
             const std::string language = modLanguage();
             chosen.open();
             if (modLanguage() != language) {

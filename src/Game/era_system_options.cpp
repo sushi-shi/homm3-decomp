@@ -250,11 +250,10 @@ void SystemOptionsWindow::collect()
     one.caption = languageCaption();
     one.open = NULL;
     m_entries.push_back(one);
-    one.caption = ruleProfile() ? wogOptionsName() : modText("era.opt.system.wogOptions.name");
-    one.help = ruleProfile() ? "Review the rules active in this profile." : modText("era.opt.system.wogOptions.hint");
-    one.open = wogOptions;
-    if (!one.caption.empty())
-        m_entries.push_back(one);
+    one.caption = ruleBookTitle();
+    one.help = "Review the rules active in this profile.";
+    one.open = showRuleBook;
+    m_entries.push_back(one);
     one.caption = modText("eci.settings.button_name");
     one.help = modText("eci.settings.button_hint");
     one.open = creatureInfoOptions;

@@ -7,7 +7,7 @@ static void book()
     const std::string start = saved();
     unsigned count = 0;
     const std::string text = Era::ruleBookText(count);
-    check(count == 3 && !strcmp(Era::wogOptionsName(), "Active rules"),
+    check(count == 3 && !strcmp(Era::ruleBookTitle(), "Active rules"),
           "in-game help lists just the selected pack features");
     check(text.find("{Workforce}") != std::string::npos &&
           text.find("Peasant earns five gold") != std::string::npos &&

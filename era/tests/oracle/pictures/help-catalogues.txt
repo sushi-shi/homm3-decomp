@@ -1,9 +1,0 @@
-# Browse all the other catalogue tabs and the hotkey list. Exercise
-# switching back to the same category after another catalogue was open.
-map towns
-released
-pictures windows
-
-case map start
-inown key:4
-inwindow 485,25 57,137 650,25 295,49 485,49 650,49 485,25 key:F1

@@ -44,27 +44,23 @@ set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTI
   INCLUDE_DIRECTORIES "${LUAU_SOURCE}/VM/src")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/rules/catalog.json" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
-# The playable library only accepts declarative profiles and pure rules.
-# Keep the old interpreter in a separately named comparison target.
 add_library(EraLuau SHARED vm/rules/runtime.cpp vm/rules/data.cpp vm/rules/state.cpp
   vm/rules/link.cpp vm/rules/luau.cpp vm/rules/resolve.cpp)
 include(native/sources.cmake)
-add_library(EraArchive SHARED EXCLUDE_FROM_ALL vm/runtime.cpp)
-foreach(target IN ITEMS EraLuau EraArchive)
-  if(WIN32)
-    set_target_properties(${target} PROPERTIES PREFIX "")
-    if(MINGW)
-      target_link_options(${target} PRIVATE -static -s)
-    endif()
+if(WIN32)
+  set_target_properties(EraLuau PROPERTIES PREFIX "")
+  if(MINGW)
+    target_link_options(EraLuau PRIVATE -static -s)
   endif()
-  target_link_libraries(${target} PRIVATE Luau.Compiler Luau.Ast Luau.VM)
-  target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/generated")
-  target_compile_features(${target} PRIVATE cxx_std_17)
-endforeach()
+endif()
+target_link_libraries(EraLuau PRIVATE Luau.Compiler Luau.Ast Luau.VM)
+target_include_directories(EraLuau PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_features(EraLuau PRIVATE cxx_std_17)
+
 add_executable(EraLink vm/rules/check.cpp)
 target_link_libraries(EraLink PRIVATE EraLuau)
 target_compile_features(EraLink PRIVATE cxx_std_17)
@@ -72,20 +68,6 @@ if(MINGW)
   target_link_options(EraLink PRIVATE -static)
 endif()
 
-add_executable(EraSpec EXCLUDE_FROM_ALL tests/spec.cpp)
-target_include_directories(EraSpec PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-if(WIN32)
-  add_dependencies(EraSpec EraArchive)
-  if(MINGW)
-    target_link_options(EraSpec PRIVATE -static)
-  endif()
-else()
-  add_executable(EraExports vm/exports.cpp)
-  target_link_libraries(EraExports PRIVATE Luau.Ast)
-  target_compile_features(EraExports PRIVATE cxx_std_17)
-  add_dependencies(EraSpec EraExports)
-  target_link_libraries(EraSpec PRIVATE EraArchive)
-endif()
 add_executable(EraRuleTests tests/rule_runtime.cpp)
 target_link_libraries(EraRuleTests PRIVATE EraLuau)
 target_compile_features(EraRuleTests PRIVATE cxx_std_17)

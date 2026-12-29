@@ -38,6 +38,22 @@ bool legal(Moment when, Operation op)
     }
 }
 
+// The launcher and the game use the same optional second line. Retain
+// the JSON for the active selection so the rule book follows the linked
+// pack, even if a different pack is installed while the game is open.
+Text featureHeader(const Text& source)
+{
+    constexpr std::string_view prefix = "--@feature ";
+    const auto first = source.find('\n');
+    if (first == Text::npos || source.compare(first + 1, prefix.size(), prefix))
+        return {};
+    const auto begin = first + 1 + prefix.size();
+    const auto end = source.find_first_of("\r\n", begin);
+    if (end == Text::npos || end - begin > 2048)
+        return {};
+    return source.substr(begin, end - begin);
+}
+
 using Dependencies = std::array<std::set<int>, Tracks>;
 
 void visit(Dependencies& graph, int track, std::set<int>& active)
@@ -530,7 +546,7 @@ Session::Session(std::vector<File> files) : game(*this)
                     }
                 }
                 graph = local;
-                features.insert(f.name);
+                features.push_back({f.name, featureHeader(*f.source)});
             } else {
                 // Check the whole pack at link time, even when the profile
                 // picks a different provider. Keep only the selected rules.
@@ -545,7 +561,8 @@ Session::Session(std::vector<File> files) : game(*this)
             fail(f.name + " " + e.what());
         }
     }
-    game.enabled.insert(features.begin(),features.end());
+    for (const auto& feature : features)
+        game.enabled.insert(feature.name);
     game.link();
     for (const auto& m : modifiers) {
         require(builtins.count(m.target), "unknown ability " + m.target);
@@ -553,7 +570,7 @@ Session::Session(std::vector<File> files) : game(*this)
     }
     for (const auto& id : builtins)
         require(game.available.count(id), "unsupported built-in " + id);
-    for (const auto& id : features)
+    for (const auto& id : game.enabled)
         require(!game.available.count(id) || builtins.count(id), "reserved built-in name " + id);
 }
 }

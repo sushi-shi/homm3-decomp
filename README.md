@@ -16,12 +16,9 @@ The native engine owns legal actions, choices, AI, random draws, state and
 application. Content defines when rules apply. Pure Luau describes their
 outcomes. Start a new game with the matching executable, DLL and pack.
 
-The [reference port](era/REFERENCE_PORT.md) records the earlier 255-module
-experiment with ERA Project English 2.306. Its
-[source mapping](era/ports.tsv), [plugin inventory](era/parity/plugins.tsv)
-and [comparisons](era/tests/oracle/README.md) describe that experiment.
-The new runtime deliberately breaks compatibility with those scripts,
-settings and saves. It does not execute ERM or load the release's plugins.
+Use a new profile for these rules. Saves, settings and scripts from the
+[earlier port](https://github.com/sushi-shi/homm3-decomp/blob/772133413ce5e3b56b22355746394cb24fb4d9f0/era/REFERENCE_PORT.md)
+are incompatible. The runtime does not execute ERM or load ERA binary plugins.
 
 ## Branches
 

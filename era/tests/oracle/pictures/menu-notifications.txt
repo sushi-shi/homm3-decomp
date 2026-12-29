@@ -1,9 +1,0 @@
-# Hover the title without clicking the link. Visit the second page and
-# return, dismiss both notes one at a time, then reopen the panel. Hide All
-# resets the page when the panel reopens. Finally hide the button list.
-map towns
-released
-pictures windows
-
-case map start
-inown 270,255+hover 475,198 376,198 369,535 369,535 key:6 147,535 key:6 key:1

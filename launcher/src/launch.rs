@@ -117,13 +117,7 @@ enum Image {
     Media,
 }
 
-#[derive(Copy, Clone, Debug, Eq, PartialEq)]
-struct Interface {
-    version: u8,
-    schema: u32,
-}
-
-fn image(path: &Path, kind: Image) -> io::Result<Option<Interface>> {
+fn image(path: &Path, kind: Image) -> io::Result<Option<u32>> {
     let mut file = File::open(path)?;
     let mut header = [0; 64];
     file.read_exact(&mut header)?;
@@ -156,9 +150,10 @@ fn image(path: &Path, kind: Image) -> io::Result<Option<Interface>> {
         }
     }
     const KEY: &[u8] = b"H3ERA-SCHEMA:";
-    let Some(offset) = bytes.windows(KEY.len()).position(|w| w == KEY) else {
-        return Ok(None);
-    };
+    let offset = bytes
+        .windows(KEY.len())
+        .position(|w| w == KEY)
+        .ok_or_else(|| io::Error::other("missing rule schema identifier"))?;
     let value = &bytes[offset + KEY.len()..];
     let id = value
         .iter()
@@ -168,15 +163,10 @@ fn image(path: &Path, kind: Image) -> io::Result<Option<Interface>> {
         .and_then(|s| s.parse().ok())
         .ok_or_else(|| io::Error::other("invalid script API identifier"))?;
     const OPEN_RULES: &[u8] = b"EraOpenRulesV2\0";
-    let version = if bytes.windows(OPEN_RULES.len()).any(|w| w == OPEN_RULES) {
-        2
-    } else {
-        1
-    };
-    Ok(Some(Interface {
-        version,
-        schema: id,
-    }))
+    if !bytes.windows(OPEN_RULES.len()).any(|w| w == OPEN_RULES) {
+        return Err(io::Error::other("expected an ERA Rules build"));
+    }
+    Ok(Some(id))
 }
 
 fn inspect_build(dir: &Directory, report: &mut Report) {
@@ -194,8 +184,8 @@ fn inspect_build(dir: &Directory, report: &mut Report) {
         }
     }
     if let [game, runtime] = ids.as_slice() {
-        let header_matches = |Interface { version, schema }| {
-            let header = format!("ERA-LUAU-{version} {schema}\n");
+        let header_matches = |schema| {
+            let header = format!("ERA-LUAU-2 {schema}\n");
             let mut bytes = vec![0; header.len()];
             File::open(&report.pack)
                 .and_then(|mut file| file.read_exact(&mut bytes))

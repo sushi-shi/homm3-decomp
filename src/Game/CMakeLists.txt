@@ -9,7 +9,7 @@ endif()
 set(era_root "${PROJECT_SOURCE_DIR}/era")
 set(era_gen "${PROJECT_BINARY_DIR}/era")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${era_root}/schema.py" "${era_root}/rule_api.h"
+  "${era_root}/schema.py" "${era_root}/bridge.h" "${era_root}/rule_api.h"
   "${era_root}/rules/catalog.json" "${era_root}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
                 COMMAND_ERROR_IS_FATAL ANY)
@@ -57,7 +57,6 @@ set(era_sources
   era_turn_actor.cpp
   era_choice.cpp
   era_commander_window.cpp
-  era_file_window.cpp
   era_help.cpp
   era_help_objects.cpp
   era_language.cpp
@@ -361,6 +360,3 @@ target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
 homm3_resources(Heroes3 game heroes3.rc)
 
 include("${era_root}/tests/integration.cmake")
-include("${era_root}/tests/oracle/port/oracle.cmake")
-include("${era_root}/tests/oracle/port/generator.cmake")
-include("${era_root}/tests/hotseat/port.cmake")

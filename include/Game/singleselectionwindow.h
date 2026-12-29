@@ -251,7 +251,7 @@ public:
         ADVANCED_OPTIONS_ID = 129,
         SSW_RANDOM_MAP_OPTIONS = 130,
         CHAT_DESC_ID = 131,
-        WOG_OPTIONS_ID = 4444,      // ERA's button, "wog native dialogs.era"
+        ACTIVE_RULES_ID = 4444,    // ERA's extra scenario selection button
         // The inherited names predate the current captions. The constructor
         // puts player difficulty, rating and map difficulty in these slots.
         MAP_DIFFICULTY_ID = 132,

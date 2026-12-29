@@ -63,7 +63,7 @@ Use these locations in order of precedence.
 2. The `theme` folder under profile storage.
 3. The `theme` folder inside the resources directory described above.
 
-Use the prefix `era`, `vanilla`, `wog`, `advanced` or `released` for the
+Use the prefix `era`, `vanilla`, `wog` or `advanced` for the
 corresponding preset. The presets of the mods use the ERA background when
 their own background is missing, while retaining their own labels and emblems.
 The built-in art and fonts fill any other gaps. For example, an ERA theme
@@ -93,8 +93,8 @@ runtime validates the selected combination on load.
 
 Use a separate `H3ERA_HOME` for this build. Vanilla omits `era.cfg`.
 Each other profile stores its selection in that file. Keep the matching
-build and pack for saved games. The launcher can also inspect archived
-V1 packs for comparisons. The runtime shipped here reads V2 packs.
+build and pack for saved games. The launcher and runtime both require
+an `ERA-LUAU-2` pack. Selections are sets of enabled rule IDs.
 
 ## Verify and package
 
@@ -105,13 +105,12 @@ cargo clippy --locked --all-targets -- -D warnings
 ```
 
 The tests drive egui with mouse and keyboard events in temporary installations.
-They check settings, dependencies and menu layout, including checkbox spacing
-at 830×560, 1024×640 and 1280×800.
+They check profiles, conflicting roles, missing media and menu layout,
+including checkbox spacing at 830×560, 1024×640 and 1280×800.
 After the [integration build](../era/README.md#verification-without-the-game-ui),
-run `cargo test --locked -- --include-ignored` on Linux. For the extra
-archive author test also build `EraSpec` in `build/runtime` and put
-`luau-analyze` on PATH. The tests read the installed pack, validate
-individual selections and presets with `EraLink`, and exercise
+run `cargo test --locked -- --include-ignored` on Linux. The tests
+read the installed pack, validate individual selections and presets with
+`EraLink`, and exercise
 `EraIntegration.exe --check-profile --check-media` under Wine with
 synthetic Complete archives and expanded creature portraits.
 

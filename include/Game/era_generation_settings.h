@@ -74,8 +74,7 @@ private:
     void populate();
 };
 
-// WoG's table of objects and the treasures of the mods. "everything": also those whose option is
-// off. False without WoG.
-bool readGeneration(TRmgExtension& extension, bool everything);
+// The settings dialog and the generator share the same object catalogue.
+bool readGeneration(TRmgExtension& extension);
 }
 #endif

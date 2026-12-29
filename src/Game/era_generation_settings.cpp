@@ -248,7 +248,7 @@ void GenerationSettings::populate()
 {
     m_editable.reset();
     TRmgExtension mods;
-    if (!readGeneration(mods, true))
+    if (!readGeneration(mods))
         return;
     const std::bitset<ADVENTURE_OBJECT_TRAIT_COUNT> blocked = mods.m_blocked;
     mods.m_blocked.reset();

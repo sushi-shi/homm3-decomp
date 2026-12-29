@@ -1,8 +1,0 @@
-# Hero 48 has Maintainability I and no Ballista. The previous attacker
-# recorded one at AC 32221.
-setup erm HE48:C0/0/0/120
-setup erm SN:W^WM_Maintainability_48^/1
-setup erm SN:W^WM_Maintain_Att_Bal^/1
-# CareerState uses 512 entries per hero. MachineUpgrades + 10 is entry 127.
-port state CareerState 24703 1
-port state KeptMachines 0 1

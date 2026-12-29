@@ -1,7 +1,0 @@
-# The first turn of a map with the WoG preset: wogification, garrisons,
-# week of monsters and what the game itself rolls for heroes and towns.
-map A Viking We Shall Go Allied.h3m
-preset wog
-
-case map start
-answer 2        # some garrisons, like wog_garrisons 2

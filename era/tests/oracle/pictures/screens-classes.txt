@@ -1,4 +1,0 @@
-# The two welcomes and the options window appear over the loading screen.
-# The same start checks Paladin experience and all three CO:B grants.
-launcher AdvancedClasses
-like screens.part

@@ -6,7 +6,6 @@
 #include "textwdgt.h"
 #include "gamecontext.h"
 #include "savegame.h"
-#include "era_choice.h"
 #include "era_input.h"
 #include "era_profile.h"
 #include "era_creature_bank.h"
@@ -1970,7 +1969,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     }
     if (Era::installed())
         Widgets.push_back(new textButton(
-            622, 105, 128, 20, WOG_OPTIONS_ID, "gspbut2.def", Era::wogOptionsName(),
+            622, 105, 128, 20, ACTIVE_RULES_ID, "gspbut2.def", Era::ruleBookTitle(),
             "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::PRIMARY));
 
     iconWidget* mapSizeIcon = new iconWidget(
@@ -5403,10 +5402,8 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         }
         break;
 
-    case WOG_OPTIONS_ID:
-        Era::wogOptions();
-        if (canPickForComputers())
-            MakeHeroFilter();
+    case ACTIVE_RULES_ID:
+        Era::showRuleBook();
         break;
 
     case HANDICAP1_ID:
@@ -7063,9 +7060,8 @@ bool TSingleSelectionWindow::BeginSavedGame()
         // The header can be readable even if the world or script data
         // fails to load. Keep the picker open until a player is ready.
         restoreSelection();
-        if (!Era::loadRefused())
-            NormalDialog("Could not load this save. It may be damaged or from an incompatible version. "
-                         "Choose another save or start a new game.", NORMAL_DIALOG_DEFAULT);
+        NormalDialog("Could not load this save. It may be damaged or from an incompatible version. "
+                     "Choose another save or start a new game.", NORMAL_DIALOG_DEFAULT);
         return false;
     }
     g_playerTurn = giCurPlayer;

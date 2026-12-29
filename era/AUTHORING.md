@@ -7,8 +7,7 @@ change. The game makes the offer, checks it again and applies it.
 
 [Build the tools](README.md#build-from-the-repository-root) once.
 Use the [public types](rules/api/game.luau), [generated IDs](rules/api/ids.luau)
-and [worked examples](#check-the-example-as-a-developer). The interface is
-experimental. The [archive](ARCHIVE_AUTHORING.md) documents a different API.
+and [worked examples](#check-the-example-as-a-developer). The interface is experimental.
 
 ## Start with one number
 

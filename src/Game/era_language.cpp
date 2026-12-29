@@ -532,9 +532,9 @@ const char* dialogText(unsigned row, const char* fallback)
 const char* dialogFont(DialogFont face)
 {
     static const char* const places[] = {
-        "wnd.fonts.small_font", "wnd.fonts.med_font", "wnd.fonts.big_font", "wnd.dlg_wog_options.intro_font"
+        "wnd.fonts.small_font", "wnd.fonts.med_font", "wnd.fonts.big_font"
     };
-    static const char* const defaults[] = { "smalfont.fnt", "medfont2.fnt", "bigfont2.fnt", "bigfont2.fnt" };
+    static const char* const defaults[] = { "smalfont.fnt", "medfont2.fnt", "bigfont2.fnt" };
     const char* name = findModText(places[face]);
     if (name && stricmp(name, defaults[face]) && ResourceManager::HasFont(name))
         return name;

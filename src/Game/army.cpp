@@ -1,6 +1,5 @@
 #include "era.h"
 #include "era_rule_battle.h"
-#include "era_profile.h"
 #include "era_demolition.h"
 #include "era_career.h"
 #include "era_attack_choice.h"
@@ -2898,7 +2897,7 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
     i32 dealt = adjusted;
     // A completely prevented hit cannot wake a victim or break its
     // mirror image. The original engine still processes ordinary zeroes.
-    lands = lands && (dealt > 0 || !Era::ruleProfile()) && Era::landed(enemy, dealt);
+    lands = lands && (dealt > 0 || !Era::plugins()) && Era::landed(enemy, dealt);
     *iDamage = dealt;
     i32 blind = bIsShot && !indirect && lands && Era::keepBlind(*this,*enemy)
         ? enemy->spellInfluence[eSpellBlind] : 0;

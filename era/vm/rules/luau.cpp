@@ -1,5 +1,5 @@
 #include "internal.h"
-#include "../exports.h"
+#include "syntax.h"
 #include "Luau/BytecodeBuilder.h"
 #include "Luau/Compiler.h"
 #include "lua.h"

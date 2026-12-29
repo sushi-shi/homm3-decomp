@@ -365,9 +365,9 @@ const ReleasedPlugins s_plugins[] = {
     { "battlequeue", NULL, { s_queueFiles, NULL, NULL } },
     { "spells description", NULL, { s_spellsFiles, NULL, NULL } },
     { "game enhancement mod", "gem_settings", { s_gemFiles, s_gemPatches, NULL } },
-    { "trainerx", "trainer", { s_trainerFiles, NULL, NULL } },
+    { "trainerx", "development_editor", { s_trainerFiles, NULL, NULL } },
     { "10sskills", "ten_skills", { s_skillsFiles, NULL, NULL } },
-    { "amer_humanai", "human_ai", { s_humanAIFiles, NULL, NULL } },
+    { "amer_humanai", "strategy", { s_humanAIFiles, NULL, NULL } },
     { "advanced classes mod", "advanced_classes", { s_classesFiles, NULL, NULL } },
     { "random wallpaper", "random_wallpaper", { s_wallpaperFiles, NULL, NULL } }
 };

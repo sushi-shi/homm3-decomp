@@ -1,5 +1,5 @@
 #include "internal.h"
-#include "../exports.h"
+#include "syntax.h"
 
 #include <cmath>
 

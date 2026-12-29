@@ -1,8 +1,7 @@
-"""Single source of truth for the VC6 game, Win32 VM and Luau SDK.
+"""Generate the private C records shared by the VC6 game and native rules.
 
-A handler sees an immutable record, edits a separate scoped result, and
-receives the integer setting from its profile. Arrays use native game IDs.
-Records contain no pointers or compiler-specific C++ types.
+Integers and choices have the same layout on either side of the DLL.
+Ranges document native conventions. Script authors use rules/api/game.luau.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,10 +36,6 @@ records = {}
 events = {}
 action_events = set()
 query_events = set()
-
-# These engine rules load, when present, in this order after the profile.
-# They are neither importable libraries nor selectable or saved modules.
-builtin_modules = ("engine_visits", "engine_turns", "engine_relics", "engine_combat", "engine_ranks", "engine_generation", "engine_heroes", "engine_campaign")
 
 
 def record(name, /, **fields):
@@ -2680,7 +2675,7 @@ event("GenerationSpells", dict(water=bool, levels=Array(Range(0,5),70),
       disabled=Array(bool,70), hasSchool=Array(bool,70)),
       dict(levels=Array(Range(0,7),70), scrolls=Array(bool,70), boxes=Array(bool,70)), query=True)
 generationLimit = Range(-1, 2147483647)
-generationKey = record("GenerationKey", kind=Range(0,231), variant=Range(-1,32767), option=Range(0,999),
+generationKey = record("GenerationKey", kind=Range(0,231), variant=Range(-1,32767),
                        pictures=Range(0,64))
 event("GenerationProfile", dict(mapLimit=generationLimit, zoneLimit=generationLimit),
       dict(expansionHeroes=bool, blocked=Array(bool,232), mapLimit=generationLimit, zoneLimit=generationLimit,
@@ -2694,12 +2689,6 @@ generationPicture = record("GenerationPicture", name=Text(16), kind=Range(0,231)
 event("GenerationTemplate", dict(source=templateSource, kind=Range(-1,231), variant=Range(-1,32767),
       index=stock, configured=bool, valid=bool, picture=generationPicture),
       dict(use=bool, picture=generationPicture), query=True)
-# The expansion supplies creatures 150..196 and dwelling slots 80..100.
-# The editor and the game still read the same native CRTRAITS numbers.
-generationUnit = record("GenerationUnit", sprite=Text(16), sound=Text(5), town=Range(-1,8),
-                        tier=Range(0,6), attributes=wrapping)
-event("GenerationRoster", dict(shots=Array(integer,197)),
-      dict(units=Array(generationUnit,47), dwellings=Array(Range(0,196),21)), query=True)
 event("GenerationDwelling", dict(kind=Range(17,20), variant=Range(0,32767),
       creatures=Array(creatureId,4), standard=Range(1,32768), limit=Range(1,32768),
       frames=wrapping, frame=wrapping, imageFrame=wrapping),
@@ -2710,14 +2699,6 @@ generationResident = record("GenerationResident", id=creatureId, town=Range(-1,8
 event("GenerationOffer", dict(kind=Range(17,20), variant=Range(0,32767), value=generationLimit,
       units=Array(generationResident,4), towns=stock, counts=Array(stock,9)),
       dict(prices=Array(generationLimit,10)), query=True)
-# Bank files describe four possible encounters. Spells and decorations
-# are separate from the guards and prizes that enter the gameplay table.
-generationBankState = record("GenerationBankState", chance=Range(0,100), upgrade=Range(0,100),
-                             units=Array(creatureId,7), counts=Array(stock,7), resources=Array(stock,7),
-                             rewardUnit=creatureId, rewardCount=Range(0,127), artifacts=Array(Range(0,127),4))
-event("GenerationBank", dict(kind=Range(0,32767), loaded=bool, configured=bool,
-      states=Array(generationBankState,4)),
-      dict(use=bool, name=Text(96), states=Array(generationBankState,4)), query=True)
 # Inherited settings retain raw densities until after subtype overrides.
 generationValues = record("GenerationValues", enabled=bool, mapLimit=generationLimit, zoneLimit=generationLimit,
                           value=generationLimit, density=wrapping)
@@ -2728,7 +2709,7 @@ generationOverrides = record("GenerationOverrides", enabled=Range(-1,1), mapLimi
                              hasDensity=bool, density=wrapping)
 generationOrder = Choice("ordinary extra last")
 event("GenerationRow", dict(kind=Range(0,231), variant=Range(-1,32767), pictured=bool, extended=bool,
-      listing=bool, optionId=wrapping, optionValue=wrapping, overrides=generationOverrides,
+      scatter=bool, overrides=generationOverrides,
       commonMap=generationLimit, commonZone=generationLimit, inherited=generationValues,
       creatureValues=Array(stock,4)), dict(install=bool, perKind=bool, order=generationOrder,
       values=generationValues), query=True)
@@ -2747,38 +2728,8 @@ def cpp_type(t):
     return "int"
 
 
-def luau_type(t, readonly, shared):
-    if t is bool:
-        return "boolean"
-    if isinstance(t, Text):
-        return "string"
-    if isinstance(t, Choice):
-        return " | ".join(json.dumps(s) for s in t.names.split())
-    if isinstance(t, Range):
-        return "number"
-    if isinstance(t, Array):
-        return "{ " + ("read " if readonly else "") + "[number]: " + luau_type(t.item, readonly, shared) + " }"
-    return "Mutable" + t if not readonly and t in shared else t
-
-
-def record_directions():
-    def reachable(name):
-        yield name
-        for t in records[name].values():
-            if isinstance(t, Array):
-                t = t.item
-            if isinstance(t, str):
-                yield from reachable(t)
-
-    # A nested record can be returned by one event and used as a snapshot
-    # by another. Its mutability is determined by the direction of the call.
-    inputs = {t for name, _ in events.values() for t in reachable(name)}
-    outputs = {t for _, name in events.values() for t in reachable(name)}
-    return inputs, inputs & outputs
-
-
 def generate():
-    header = ["// Generated by era/schema.py. VC6 and the VM must use the same schema.",
+    header = ["// Generated by era/schema.py. The game and rules DLL share this layout.",
               "#ifndef ERA_EVENTS_H", "#define ERA_EVENTS_H", "#pragma pack(push, 4)",
               "namespace Era {"]
     # The editor's command list is shared with the host's dispatch switch.
@@ -2826,19 +2777,9 @@ def generate():
             prefix + item[0].upper() + item[1:] for item in choice.names.split()) + " };")
     header.append("enum EditOperation { " + ", ".join(
         "Edit" + item[0].upper() + item[1:] for item in editCommand.names.split()) + " };")
-    metadata = ["// Generated by era/schema.py."]
-    sdk = ["--!strict", "-- Generated by era/schema.py. Indexed tables use zero-based game IDs."]
-    inputs, shared = record_directions()
 
     for name, fields in records.items():
         header.append("struct " + name + " {")
-        metadata.append("static const Field fields" + name + "[] = {")
-        for readonly in (True, False) if name in shared else (name in inputs,):
-            sdk.append("\nexport type " + luau_type(name, readonly, shared) + " = {")
-            for key, t in fields.items():
-                sdk.append("    " + ("read " if readonly else "") + key + ": " +
-                           luau_type(t, readonly, shared) + ",")
-            sdk.append("}")
         for key, t in fields.items():
             count = 0
             if isinstance(t, Array):
@@ -2848,48 +2789,13 @@ def generate():
             if isinstance(t, Text):
                 shape += f"[{t.capacity}]"
             header.append(f"    {cpp_type(t)} {key}{shape};")
-            low, high, names, nested, kind = 0, 0, "nullptr", "nullptr", "Number"
-            if isinstance(t, Range):
-                low, high = t.low, t.high
-            elif isinstance(t, Text):
-                kind, high = "String", t.capacity
-            elif t is bool:
-                kind = "Boolean"
-            elif isinstance(t, Choice):
-                kind, names = "Enum", json.dumps(t.names)
-            elif t in records:
-                kind, nested = "Record", "&type" + t
-            else:
-                raise ValueError(t)
-            stride = t.capacity if isinstance(t, Text) else f"sizeof({cpp_type(t)})"
-            metadata.append(f'    {{"{key}", offsetof({name}, {key}), {count}, {stride}, '
-                            f'{kind}, {low}, {high}, {names}, {nested}}},')
         header.append("};")
-        metadata.extend(["};", f"static const Type type{name} = describe<{name}>(fields{name});"])
 
-    header.append("const char* const builtinNames[] = { " +
-                  ", ".join(json.dumps(name) for name in builtin_modules) + " };")
     header.append("enum Event {")
-    metadata.append("static const EventType events[] = {")
-    sdk.extend(["", "export type Handler<E, R> = (event: E, result: R, setting: number) -> ()",
-                "export type Ranked<T> = { read priority: number, read handler: T }",
-                "export type Listener<E, R> = Handler<E, R> | Ranked<Handler<E, R>>", "",
-                "-- Higher signed 32-bit priorities run first. A plain function has priority zero.",
-                "-- Ties follow descending --@number and then profile order. Engine rules run last in a tie.",
-                "local function at<T>(priority: number, handler: T): Ranked<T>",
-                "    return table.freeze({ priority = priority, handler = handler })",
-                "end", "",
-                "-- Unmarked events accumulate validated results. Action handlers get a fresh snapshot",
-                "-- and return an independent request. Queries may only describe a result, without draws.",
-                "export type Handlers = {"])
     methods = []
     for name, (view, result) in events.items():
         key = "on" + name
         header.append(f"    {key},")
-        mode = "Action" if name in action_events else "Query" if name in query_events else "Aggregate"
-        metadata.append(f'    {{"{key}", type{view}, type{result}, Delivery::{mode}}},')
-        note = "" if mode == "Aggregate" else f" -- {mode}"
-        sdk.append(f"    {key}: Listener<{view}, {luau_type(result, False, shared)}>?,{note}")
         if name not in action_events:
             methods.extend([f"inline bool emit(const {view}& e, {result}& r)",
                             f"{{ return dispatch({key}, &e, sizeof(e), &r, sizeof(r)); }}"])
@@ -2905,33 +2811,7 @@ def generate():
                    "inline const char* eventLabel(Event event) {", "    static const char* const names[] = {",
                    *(f'        "on{name}",' for name in events), "    };",
                    '    return unsigned(event) < eventCount ? names[event] : "unknown event";', "}", *methods])
-    metadata.append("};")
-    sdk.extend(["}", "", "-- Initial profile after exclusions, without engine rules. Zero means enabled.",
-                "-- Read the handler's third argument for the current setting.",
-                "local profile: {[string]: number?} = {}", "",
-                "-- One random number from low to high, both included. Draw where the original",
-                "-- script draws and with the same range: S1 R4 is draw(1, 5).",
-                "local function draw(low: number, high: number): number",
-                '    error("the game supplies this function")', "end", "",
-                "-- The same without a number of the game's generator: VR:T, which ERA draws from",
-                "-- a generator of its own.",
-                "local function drawApart(low: number, high: number): number",
-                '    error("the game supplies this function")', "end", "",
-                "-- The name the game shows, with the changes of all scripts. Creatures have",
-                "-- one name for a single one and another for more, \"units\".",
-                'local function name(kind: "unit" | "units" | "artifact" | "spell" | "skill", id: number): string',
-                '    error("the game supplies this function")', "end", "",
-                "-- A picture inside a line of text, for {~>file.def:group:frame}.",
-                "-- \"style\" holds its attributes, such as \"valign=bottom mirror\".",
-                "local function picture(file: string, group: number, frame: number, style: string?): string",
-                "    error(\"the game supplies this function\")", "end", "",
-                "-- A text by its name in the language of the player, nil if that has none.",
-                "-- With includeCommon, look in Lang as well as Lang/<language>.",
-                "local function translated(name: string, includeCommon: boolean?): string?",
-                '    error("the game supplies this function")', "end", "",
-                "return { profile = table.freeze(profile), draw = draw, drawApart = drawApart, name = name, picture = picture,",
-                "    at = at, translated = translated }"])
-    manifest = "\n".join(header + metadata + sdk).encode()
+    manifest = "\n".join(header).encode()
     # The same marker covers rule snapshots in the VC6 game, the C++17
     # interpreter, the content linker and the public declarations.
     here = Path(__file__).resolve().parent
@@ -2939,9 +2819,9 @@ def generate():
     names = []
     for kind, ids in catalog.items():
         names.append(f'{{"{kind}", {{{", ".join(map(json.dumps, ids))}}}}},')
-    manifest += ("\\n".join(names)).encode()
-    for path in ["rule_api.h", "rules/api/game.luau"]:
-        manifest += (here / path).read_bytes().replace(b"\\r\\n", b"\\n")
+    manifest += ("\n".join(names)).encode()
+    for path in ["bridge.h", "rule_api.h", "rules/api/game.luau"]:
+        manifest += (here / path).read_bytes().replace(b"\r\n", b"\n")
     version = hashlib.sha256(manifest).hexdigest()[:8]
     # Keep a readable compatibility marker in each binary for offline bundling.
     header.extend([f"const unsigned schemaId = 0x{version}u;",
@@ -2953,19 +2833,16 @@ def generate():
     signatures = [f"template<> struct Stage<{view}, {result}> {{ static constexpr Event key = on{name}; }};"
                   for name, (view, result) in events.items()]
     return {f: "\n".join(lines) + "\n" for f, lines in
-            (("era_events.h", header), ("era_fields.inc", metadata), ("rule_names.inc", names),
-             ("native_signatures.inc", signatures), ("native_ids.inc", identifiers), ("api.luau", sdk))}
+            (("era_events.h", header), ("rule_names.inc", names),
+             ("native_signatures.inc", signatures), ("native_ids.inc", identifiers))}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--sdk", action="store_true", help="refresh the SDK in scripts/")
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     for file, text in generate().items():
         path = options.output / file
-        if file == "api.luau" and options.sdk:
-            path = Path(__file__).parent / "scripts" / file
         if not path.exists() or path.read_bytes() != text.encode():
             path.write_bytes(text.encode())

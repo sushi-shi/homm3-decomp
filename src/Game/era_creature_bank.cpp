@@ -16,7 +16,6 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_creature_bank.h"
-#include "era_creatures.h"
 #include "era_lang.h"
 #include "misc.h"
 #include "era_abyss.h"
@@ -119,63 +118,10 @@ bool askLair(const char* text, const armyGroup& guards, bool empty)
     return gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE;
 }
 
-static void readLevel(GenerationBankState& row, const type_creature_bank_level& source)
-{
-    row.chance = source.m_chance;
-    row.upgrade = source.m_upgradeChance;
-    row.rewardUnit = source.m_rewardCreature;
-    row.rewardCount = source.m_rewardCreatures;
-    row.artifacts[0] = source.m_treasureArtifacts;
-    row.artifacts[1] = source.m_minorArtifacts;
-    row.artifacts[2] = source.m_majorArtifacts;
-    row.artifacts[3] = source.m_relicArtifacts;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        row.units[i] = source.m_guards.armies[i];
-        row.counts[i] = source.m_guards.numTroops[i];
-    }
-    memcpy(row.resources, source.m_resources, sizeof(row.resources));
-}
-
-static void writeLevel(type_creature_bank_level& target, const GenerationBankState& row)
-{
-    target.m_chance = static_cast<signed char>(row.chance);
-    target.m_upgradeChance = static_cast<signed char>(row.upgrade);
-    target.m_rewardCreature = TCreatureType(row.rewardUnit);
-    target.m_rewardCreatures = static_cast<signed char>(row.rewardCount);
-    target.m_treasureArtifacts = static_cast<signed char>(row.artifacts[0]);
-    target.m_minorArtifacts = static_cast<signed char>(row.artifacts[1]);
-    target.m_majorArtifacts = static_cast<signed char>(row.artifacts[2]);
-    target.m_relicArtifacts = static_cast<signed char>(row.artifacts[3]);
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        target.m_guards.armies[i] = TCreatureType(row.units[i]);
-        target.m_guards.numTroops[i] = row.counts[i];
-    }
-    memcpy(target.m_resources, row.resources, sizeof(row.resources));
-}
-
-// The first pass precedes the creature sheet. The second runs after
-// loading it and any property overrides, so replacement troops must
-// have real unit records. Preserve existing empty and sparse slots.
-static bool validLevel(const GenerationBankState& before, const GenerationBankState& after)
-{
-    if (before.rewardUnit != after.rewardUnit || before.rewardCount != after.rewardCount) {
-        if (after.rewardUnit == eCreatureNone ? after.rewardCount != 0 : !unitAvailable(after.rewardUnit))
-            return false;
-    }
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (before.units[i] == after.units[i] && before.counts[i] == after.counts[i])
-            continue;
-        if (after.units[i] == eCreatureNone ? after.counts[i] != 0
-                                           : !after.counts[i] || !unitAvailable(after.units[i]))
-            return false;
-    }
-    return true;
-}
-
 // The WoG spreadsheet leaves the guard and prize creature columns as
 // names. The loader reads its counts. Match the names to native types once,
 // before a visit or any random draw. No runtime rule owns the bank table.
-static void expansionBank(int kind, type_creature_bank_traits& bank)
+void expansionBank(int kind, type_creature_bank_traits& bank)
 {
     if (kind >= const_creature_bank_types && kind < const_wog_creature_bank_types) {
         if (bank.m_name.empty())
@@ -247,63 +193,28 @@ static void expansionBank(int kind, type_creature_bank_traits& bank)
         bank.m_name = p.name;
         for (int difficulty = 0; difficulty < CREATURE_BANK_LEVEL_COUNT; ++difficulty) {
             const Variant& v = p.level[difficulty];
-            GenerationBankState state = {0};
-            state.rewardUnit = v.troops ? p.prize : eCreatureNone;
-            state.rewardCount = v.troops;
-            state.upgrade = p.upgrade;
+            type_creature_bank_level& level = bank.m_levels[difficulty];
+            level.m_guards.Initialize();
             if (v.count)
-                state.chance = !p.level[1].count ? 100 : difficulty == 3 ? 10 : 30;
-            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-                state.units[slot] = eCreatureNone;
-                if (v.count && slot >= p.first && slot <= p.last) {
-                    state.units[slot] = kind == 27 ? dragons[difficulty] : p.unit;
-                    state.counts[slot] = v.count;
+                for (int slot = p.first; slot <= p.last; ++slot) {
+                    level.m_guards.armies[slot] = kind == 27 ? dragons[difficulty] : p.unit;
+                    level.m_guards.numTroops[slot] = v.count;
                 }
-            }
-            if (v.tier)
-                state.artifacts[v.tier] = 1;
-            state.resources[GOLD] = v.gold;
-            state.resources[MERCURY] = state.resources[SULFUR] =
-                state.resources[CRYSTAL] = state.resources[GEMS] = v.rare;
-            writeLevel(bank.m_levels[difficulty], state);
+            level.m_chance = !v.count ? 0 : !p.level[1].count ? 100 : difficulty == 3 ? 10 : 30;
+            level.m_upgradeChance = static_cast<i8>(p.upgrade);
+            level.m_rewardCreature = v.troops ? p.prize : eCreatureNone;
+            level.m_rewardCreatures = static_cast<i8>(v.troops);
+            level.m_treasureArtifacts = 0;
+            level.m_minorArtifacts = v.tier == 1;
+            level.m_majorArtifacts = v.tier == 2;
+            level.m_relicArtifacts = v.tier == 3;
+            memset(level.m_resources, 0, sizeof(level.m_resources));
+            level.m_resources[GOLD] = v.gold;
+            level.m_resources[MERCURY] = level.m_resources[SULFUR] =
+                level.m_resources[CRYSTAL] = level.m_resources[GEMS] = v.rare;
         }
         return;
     }
-}
-
-bool generationBank(int kind, type_creature_bank_traits& bank, bool configured)
-{
-    if (!menuRevision() && !prepareMenu())
-        return false;
-    if (ruleProfile()) {
-        if (!configured)
-            expansionBank(kind, bank);
-        return true;
-    }
-    GenerationBank input = {0};
-    input.kind = kind;
-    input.loaded = !bank.m_name.empty();
-    input.configured = configured;
-    int i;
-    if (input.loaded)
-        for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
-            readLevel(input.states[i], bank.m_levels[i]);
-    GenerationBankResult result = {0};
-    if (!queryMenu(input, result))
-        return false;
-    if (!result.use)
-        return true;
-    if (configured)
-        for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
-            if (!validLevel(input.states[i], result.states[i])) {
-                report("GenerationBank rejected a guard or reward without an available creature");
-                return false;
-            }
-    if (!configured && *result.name)
-        bank.m_name = result.name;
-    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
-        writeLevel(bank.m_levels[i], result.states[i]);
-    return true;
 }
 
 // CreatureBankData stores the rows between the Dragon Fly Hive
