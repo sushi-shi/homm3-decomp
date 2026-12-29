@@ -4,6 +4,7 @@
 class hero;
 class town;
 class NewmapCell;
+struct message;
 struct type_point;
 
 namespace Era {
@@ -45,6 +46,24 @@ bool heroesMeet(const hero& who, const hero& other, bool human);
 // next. `note` is a line for the level window and has room for `size` bytes.
 // The caller checks that the hero still exists.
 void levelGained(const hero& who, char* note, unsigned size);
+
+// What the player clicked or pressed on a screen of the game. The places
+// have the numbers of `screen` and `screenRole` in era/schema.py.
+struct ScreenPlace {
+    int screen, item, slot;
+    const char* button;   // of a rule, empty for the game's own
+    const hero* who;
+    const town* where;
+    ScreenPlace(int screen, int item, int slot = -1)
+        : screen(screen), item(item), slot(slot), button(""), who(0), where(0) {}
+};
+// Before the game acts on the click or the key. True if a rule took it.
+// `at` is the square under the mouse for a click on the map.
+bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
+bool keyPressed(const ScreenPlace& place, int key, int modifiers);
+// The line below a screen or, with `popup`, the box beside the mouse.
+// True if a rule wrote into `text`, which holds the game's own.
+bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size);
 }
 
 #endif

@@ -116,10 +116,12 @@ def subscriptions(feature, table):
         require(channel in schema.events and channel != "EditDialog", f"{feature} invalid event {channel}")
         for value in (binding if type(binding) is list else [binding]):
             row = {"rule": value} if type(value) is str else value
-            require(type(row) is dict and "rule" in row and row.keys() <= {"rule", "priority"},
+            require(type(row) is dict and "rule" in row and row.keys() <= {"rule", "priority", "when"},
                     f"{feature} invalid {channel} listener")
             require(type(row["rule"]) is str and type(row.get("priority", 0)) is int,
                     f"{feature} expected an event function and integer priority")
+            require("when" not in row or (type(row["when"]) is dict and row["when"]),
+                    f"{feature} needs fields of {channel} in its condition")
             entries.append({"on": channel, **row})
     require(0 < len(entries) <= 256, f"{feature} invalid event count")
     return entries

@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "town.h"
 #include "mapcell.h"
+#include "message.h"
 #include "adventureobjecttype.h"
 #include "era.h"
 #include "era_hooks.h"
@@ -263,6 +264,90 @@ void levelGained(const hero& who, char* note, unsigned size)
         return;
     strncpy(note, r.note, size - 1);
     note[size - 1] = 0;
+}
+
+// A click or a key belongs to the first rule that wants it.
+template <class Input, class Result>
+static bool taken(Event hook, const Input& e, Result& r)
+{
+    Listener who;
+    for (bool more = firstListener(hook, who); more; more = nextListener(who)) {
+        r.handled = false;
+        if (emitOne(who, e, r) && r.handled)
+            return true;
+    }
+    return false;
+}
+
+template <class Input>
+static void fill(Input& e, const ScreenPlace& place)
+{
+    e.screen = place.screen;
+    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
+    e.hero = place.who ? place.who->id : -1;
+    e.town = place.where ? place.where->id : -1;
+}
+
+template <class Input>
+static void fillModifiers(Input& e, int modifiers)
+{
+    e.shift = (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
+    e.ctrl = (modifiers & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
+    e.alt = (modifiers & MESSAGE_MODIFIER_ALT) != 0;
+}
+
+bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at)
+{
+    if (!handles(onClicked) || !gpGame || !running())
+        return false;
+    Clicked e = {0};
+    ClickedResult r = {0};
+    fill(e, place);
+    fillModifiers(e, modifiers);
+    e.item = place.item;
+    e.slot = place.slot;
+    strncpy(e.button, place.button, sizeof(e.button) - 1);
+    e.right = right;
+    e.object = e.x = e.y = e.z = -1;
+    if (at) {
+        e.x = at->x;
+        e.y = at->y;
+        e.z = at->z;
+        if (gpGame->get_cell(*at)->type != NOTHING)
+            e.object = square(*at);
+    }
+    return taken(onClicked, e, r);
+}
+
+bool keyPressed(const ScreenPlace& place, int key, int modifiers)
+{
+    if (!handles(onKeyPressed) || !gpGame || !running() || key <= 0)
+        return false;
+    KeyPressed e = {0};
+    KeyPressedResult r = {0};
+    fill(e, place);
+    fillModifiers(e, modifiers);
+    e.key = key;
+    return taken(onKeyPressed, e, r);
+}
+
+bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
+{
+    if (!handles(onDescribing) || !gpGame || !running() || !size)
+        return false;
+    Describing e = {0};
+    DescribingResult r = {{0}};
+    fill(e, place);
+    e.item = place.item;
+    e.slot = place.slot;
+    e.popup = popup;
+    strncpy(e.text, text, sizeof(e.text) - 1);
+    strcpy(r.text, e.text);
+    if (!emit(e, r) || !strcmp(r.text, e.text))
+        return false;
+    strncpy(text, r.text, size - 1);
+    text[size - 1] = 0;
+    return true;
 }
 
 }

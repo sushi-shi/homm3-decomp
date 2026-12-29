@@ -1222,7 +1222,8 @@ screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
 screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
-                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero markedSpell")
+                    "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero markedSpell "
+                    "movementBar manaBar")
 screenAction = Choice("none consume notice save load edit trainer mode career panel order navigate "
                       "banner upgrade inspect surrender research prompt preference cast assign clear study")
 screenPanel = Choice("none difficulty portals enhancements townMenu peons achievements commander messages week")
@@ -1265,6 +1266,30 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
                        needsTownMenu=bool)
 # A dialog query describes one existing confirmation button by its sprite.
 # The same shortcut decision is available before a scenario starts.
+# The player presses a key on a screen of the game, before the game acts on
+# it. The first rule that sets "handled" takes it. "key" is one of the
+# catalog's `key` list. "hero" and "town" are those the screen shows, or
+# the selected hero on the adventure map.
+event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, alt=bool,
+                         player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town")),
+      dict(handled=bool))
+# The player clicks something on a screen, before the game acts on it. The
+# first rule that sets "handled" takes it. "slot" counts the places of one
+# kind from zero, "button" names a button of a rule. "hero" or "town" is
+# the one the item stands for, or the one the screen shows. A click on the
+# map has its square in "x", "y" and "z", and "object" unless it is bare.
+event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,71), button=Text(24),
+                      right=bool, shift=bool, ctrl=bool, alt=bool,
+                      player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), object=Ref("Object"),
+                      x=integer, y=integer, z=integer),
+      dict(handled=bool))
+# The line below the screen, or with "popup" the box beside the mouse, is
+# about to describe an item. The result starts as the game's own text,
+# empty where the game says nothing.
+event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), popup=bool,
+                         player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
+      dict(text=Text(768)), preview=True)
+
 event("ScreenControls", dict(screen=screen, player=integer, enhancements=Range(-1, 511),
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),

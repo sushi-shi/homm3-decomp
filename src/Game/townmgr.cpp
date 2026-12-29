@@ -2376,6 +2376,7 @@ void townManager::SetCommandAndText(message& msg)
         break;
     }
 
+    Era::itemHint(Era::TownScreen, code, NULL, townText, sizeof(townText));
     ShowText();
     if (currTown && code>=115 && code<=146)
         Era::upgradeHover(*currTown,code);

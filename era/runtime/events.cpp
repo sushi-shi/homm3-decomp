@@ -465,11 +465,46 @@ void invokeHandler(lua_State* L, EventFrame& frame)
     frame.executing = false;
 }
 
+// A condition names a choice, a flag or a number of the event.
+Handler::Condition condition(const Layout& view, const Text& name, const Node& wanted)
+{
+    for (size_t i = 0; i < view.count; ++i) {
+        const auto& f = view.fields[i];
+        if (name != f.key || f.count)
+            continue;
+        if (f.kind == Kind::Boolean) {
+            require(wanted.type == Node::Boolean, "expected true or false for " + name);
+            return {f.offset, wanted.number};
+        }
+        if (f.kind == Kind::Integer)
+            return {f.offset, wanted.integer(f.low, f.high)};
+        if (f.kind == Kind::Choice) {
+            String names(f.choices);
+            for (int value = 0; !names.empty(); ++value)
+                if (take(names) == wanted.string())
+                    return {f.offset, value};
+            fail("invalid choice for " + name + ": " + wanted.string());
+        }
+    }
+    fail(Text(view.name) + " has no choice, flag or number " + name);
+}
+
+bool applies(const Handler& h, const void* input)
+{
+    for (const auto& c : h.when) {
+        int value;
+        std::memcpy(&value, static_cast<const Bytes*>(input) + c.offset, sizeof value);
+        if (value != c.value)
+            return false;
+    }
+    return true;
+}
+
 void bindEvents(const Session& session, const File& source, const Node& events, std::vector<Handler>& handlers)
 {
     bool preferences = false;
     for (const Node& binding : events.list(256)) {
-        binding.record({"on", "rule", "priority"});
+        binding.record({"on", "rule", "priority", "when"});
         const auto& channel = binding.at("on").string();
         auto it = std::find_if(std::begin(channels), std::end(channels),
                                [&](const auto& c) { return channel == c.name; });
@@ -482,7 +517,10 @@ void bindEvents(const Session& session, const File& source, const Node& events, 
         const auto dot = path.find('.');
         require(dot != Text::npos, "expected an exported event function");
         Handler h{source.name, path.substr(0, dot), path.substr(dot + 1), Event(it - channels),
-                  binding.has("priority") ? binding.at("priority").integer(-65535,65535) : 0};
+                  binding.has("priority") ? binding.at("priority").integer(-65535,65535) : 0, {}};
+        if (binding.has("when"))
+            for (const auto& [field, wanted] : binding.at("when").fields)
+                h.when.push_back(condition(*it->view, field, wanted));
         require(identifier(h.member) && session.programs.count(h.file), "unknown event function " + path);
         require(handlers.size() < 4096, "too many listeners");
         handlers.push_back(std::move(h));
@@ -500,7 +538,8 @@ void installEvents(Session& session, const std::vector<Handler>& handlers)
         auto& table = session.game.services[h.channel];
         table.push_back({h.owner, unsigned(channel.view->bytes), unsigned(channel.draft->bytes), h.order,
             [h](const Native::Book& book, const void* input, void* output) {
-                runEvent(book.session, h, input, output);
+                if (applies(h, input))
+                    runEvent(book.session, h, input, output);
             }});
     }
 }

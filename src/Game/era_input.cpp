@@ -23,6 +23,7 @@
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_creatures.h"
+#include "era_hooks.h"
 #include "era_input.h"
 #include "era_hero_view.h"
 #include "era_actor.h"
@@ -444,6 +445,10 @@ int adventureRole(ScreenCommand& e, int id)
     case Map::NEXT_HERO_ID: return TargetNextHero;
     case Map::END_TURN_ID: return TargetEndTurn;
     }
+    if (id >= Map::HERO_MOVEMENT_0_ID && id <= Map::HERO_MOVEMENT_4_ID)
+        return place(e, TargetMovementBar, id - Map::HERO_MOVEMENT_0_ID);
+    if (id >= Map::HERO_MANA_0_ID && id <= Map::HERO_MANA_4_ID)
+        return place(e, TargetManaBar, id - Map::HERO_MANA_0_ID);
     if (id >= Map::HERO_0_ID && id <= Map::HERO_4_ID)
         return place(e, TargetHeroPortrait, id - Map::HERO_0_ID);
     if (id >= Map::HERO_LOCATOR_0_ID && id <= Map::HERO_LOCATOR_4_ID)
@@ -493,6 +498,8 @@ int heroRole(ScreenCommand& e, int id)
 int townRole(ScreenCommand& e, int id)
 {
     typedef TTownScreenWindow City;
+    if (id == City::TOWN_NAME_ID)
+        return TargetName;
     if (id == City::GARRISON_PORTRAIT_SELECTOR_ID)
         return TargetGarrison;
     if (id == City::VISITING_PORTRAIT_SELECTOR_ID)
@@ -1044,6 +1051,110 @@ bool activateOption(const OptionButton& option)
     return deliver(e, input);
 }
 
+namespace {
+// The place of a key in the catalog's list, which follows the scan codes
+// of an American keyboard. The letters go by what the player's layout prints.
+int catalogKey(int scan)
+{
+    const unsigned key = MapVirtualKeyA(scan, 1) & 255;
+    if (key < 'A' || key > 'Z')
+        return scan <= KEYCODE_F12 ? scan : 0;
+    static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
+    int at = 0;
+    while (rows[at] != char(key))
+        ++at;
+    return KEYCODE_Q + at;
+}
+
+// Whose place on the screen it is: the hero or town of a row in a list,
+// the one at the gate or inside, else the one the screen shows.
+void findSubject(const ScreenCommand& e, hero* selected, ScreenPlace& at)
+{
+    at.who = selected;
+    const playerData* local = gpGame->GetLocalPlayer();
+    if (e.screen == AdventureScreen && gpAdvManager && gpAdvManager->advWindow && local && e.slot >= 0) {
+        const TAdventureMapWindow& map = *gpAdvManager->advWindow;
+        if (e.role == TargetTownLocator) {
+            const int id = listedTown(local, map.topTown + e.slot);
+            at.where = unsigned(id) < gpGame->townPool.size() ? gpGame->GetTown(id) : NULL;
+        } else if (e.role != TargetNone) {
+            const int id = listedHero(local, map.topHero + e.slot);
+            at.who = unsigned(id) < kNumHeroes ? gpGame->GetHero(THeroID(id)) : NULL;
+        }
+    }
+    if ((e.screen == TownScreen || e.screen == HallScreen) && gpTownManager && gpTownManager->currTown) {
+        const town& city = *gpTownManager->currTown;
+        const bool inside = e.role == TargetGarrison || e.role == TargetGarrisonSlot;
+        const int id = inside ? city.garrisonHero : city.occupyingHero;
+        at.where = &city;
+        at.who = unsigned(id) < kNumHeroes ? gpGame->GetHero(THeroID(id)) : NULL;
+    }
+}
+
+// The game acts on a button when it comes up again, on all else at once.
+bool actsOnRelease(int role)
+{
+    switch (role) {
+    case TargetButton: case TargetKingdom: case TargetAdventureOptions: case TargetSystemOptions:
+    case TargetNextHero: case TargetEndTurn: case TargetBackpackArrow: case TargetSurrender: return true;
+    default: return false;
+    }
+}
+
+// The general hooks see the input before the rules on the old event.
+bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, const type_point* pointer,
+                const std::string& button)
+{
+    if (!gpGame)
+        return false;
+    ScreenPlace at(e.screen, e.role, e.slot);
+    findSubject(e, selected, at);
+    int modifiers = msg.qualifier;
+    if (e.device == InputKeyboard)
+        return e.down && keyPressed(at, catalogKey(msg.codeX & 255), modifiers);
+    if (gpInputManager)
+        modifiers |= gpInputManager->GetCurrQuals();
+    at.button = button.c_str();
+    const bool right = e.device == InputRight;
+    if (e.role == TargetNone || (e.down != 0) == (!right && actsOnRelease(e.role)))
+        return false;
+    const bool map = e.screen == AdventureScreen && e.role == TargetMap && pointer && visiblePoint(*pointer);
+    return clicked(at, right, modifiers, map ? pointer : NULL);
+}
+}
+
+static bool describeItem(Screen screen, int id, hero* selected, bool popup, char* text, unsigned size)
+{
+    if (!handles(onDescribing) || !gpGame)
+        return false;
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = id;
+    ScreenCommand e = {0};
+    e.screen = screen;
+    e.slot = -1;
+    e.role = roleOf(e, msg);
+    if (e.role == TargetNone)
+        return false;
+    ScreenPlace at(screen, e.role, e.slot);
+    findSubject(e, selected, at);
+    return describing(at, popup, text, size);
+}
+
+void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size)
+{
+    describeItem(screen, id, selected, false, text, size);
+}
+
+bool itemPopup(Screen screen, int id, hero* selected)
+{
+    char text[768] = "";
+    if (!describeItem(screen, id, selected, true, text, sizeof(text)) || !*text)
+        return false;
+    NormalDialog(text, NORMAL_DIALOG_POPUP);
+    return true;
+}
+
 bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer, bool* quickLoad)
 {
     if (screen == AdventureScreen)
@@ -1052,8 +1163,9 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.screen = screen;
     e.slot = e.digit = -1;
     Gesture input(msg.id == MESSAGE_WIDGET ? msg.codeY : -1, selected, pointer, quickLoad);
+    const bool general = handles(onClicked) || handles(onKeyPressed);
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
-        if (!handles(onScreenCommand))
+        if (!general && !handles(onScreenCommand))
             return false;
         e.down = msg.id == MESSAGE_KEY_DOWN;
         screenKey(e, MapVirtualKeyA(msg.codeX & 255, 1) & 255);
@@ -1070,11 +1182,15 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
                 return true;
             e.role = TargetButton;
         } else {
-            if (!handles(onScreenCommand))
+            if (!general && !handles(onScreenCommand))
                 return false;
             e.role = roleOf(e, msg);
         }
     } else
+        return false;
+    if (general && offerInput(e, msg, selected, input.pointer, input.owner.name))
+        return true;
+    if (!handles(onScreenCommand))
         return false;
     screenModifiers(e, msg.qualifier);
     e.hero = selected ? selected->id : -1;

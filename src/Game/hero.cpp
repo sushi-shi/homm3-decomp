@@ -2600,6 +2600,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
         break;
     }
 
+    Era::itemHint(Era::HeroScreen, msg.codeY, gpHVHero, gText, sizeof(gText));
     HeroMessageUpdate(gText);
 }
 

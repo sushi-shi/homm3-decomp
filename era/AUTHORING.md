@@ -306,6 +306,27 @@ can take it over with `r.handled = true`. `Looking` extends the text the
 player sees when pointing at an object. `Weighing` tells the computer
 what a visit is worth when it plans its route.
 
+### Clicks, keys and hints
+
+Three hooks cover the game's screens. `Clicked` comes before the game
+acts on a click, `KeyPressed` before it acts on a key, and the first
+rule that sets `r.handled` takes the input. `Describing` lets a rule
+write the line below a screen or the box of a right click. All three name
+the `screen` and hand over the hero or town that the item stands for.
+
+A subscription can name the cases it wants, so the script does not run
+for the others:
+
+```json
+"events": {
+  "Clicked": {"rule": "names.rename", "when": {"screen": "hero", "item": "name", "right": false}}
+}
+```
+
+`when` works for every event and takes its choices, flags and numbers.
+[The renames and the list order](rules/scenario/player_controls.luau) are
+written this way.
+
 ### Ask the player
 
 A handler asks through `W.ui` and waits for the answer. Every question
