@@ -45,7 +45,7 @@
   },
   "higher_tiers": {
     "description": "On day one, about one in four eligible wandering bands trades numbers for a creature up to three tiers stronger from the same town. The new force keeps roughly the same fighting strength.",
-    "events": {"Turn": "wandering_bands.promote"},
+    "events": {"TurnStarted": {"rule": "wandering_bands.promote", "priority": 10001}},
     "attributes": ["chance", "limit"],
     "bindings": [
       {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},

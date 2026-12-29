@@ -39,35 +39,32 @@ local function bands(): {W.Object}
     return found
 end
 
-local function promote(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or not e.first or e.day ~= 1 then return end
-    if e.subject == "summary" then
-        Guard.selectSite(r, monster, true)
-        r.objects.replace = true
-        return
-    end
-    local m = e.monster
-    if e.subject ~= "object" or e.site.kind ~= monster or m.custom or m.noGrowth or m.mood <= 0 or m.mood >= 10
-        or m.count < 2 or m.fight <= 0 or m.tier < 0 or m.tier >= 6 then return end
-    if m.target >= 0 then
-        -- The host has priced the candidate. Keep roughly the same total strength.
-        if m.comparison <= m.fight then return end
-        local count = (m.count * m.fight + m.comparison // 2) // m.comparison
-        if count < 1 or count > 4000 or count >= m.count then return end
-        r.monster.action = "replace"
-        r.monster.keepLoot = true
-        r.monster.count = count
-        return
-    end
-    for _, family in ipairs(families) do
-        if family[m.tier + 1] ~= e.site.subtype then continue end
-        if Guard.drawChance(G.measure("chance", 0), 4) then
-            local room = 6 - m.tier
-            local jump = G.measure("limit", room, {low = 1, high = room})
-            r.monster.action = "quote"
-            r.compare = family[m.tier + 1 + G.roll(1, jump)]
+-- One band in four takes the field as a stronger creature of its town, up
+-- to three tiers higher, with roughly the same strength altogether.
+local function promote(e: E.TurnStarted, _: E.TurnStartedResult)
+    if not e.first or game.day ~= 1 then return end
+    for _, band in ipairs(bands()) do
+        local unit, count, mood = game:creature(band.subtype), band.amount, band.mood
+        if not unit or band.custom or not band.grows or mood <= 0 or mood >= 10 or count < 2 or unit.fightValue <= 0 then
+            continue
         end
-        return
+        local tier = unit.tier
+        if tier < 1 or tier > 6 then continue end
+        for _, family in ipairs(families) do
+            if family[tier] ~= unit.id then continue end
+            if Guard.drawChance(G.measure("chance", 0), 4) then
+                local room = 7 - tier
+                local jump = G.measure("limit", room, {low = 1, high = room})
+                local target = game:creature(family[tier + G.roll(1, jump)])
+                if target and target.fightValue > unit.fightValue then
+                    local left = (count * unit.fightValue + target.fightValue // 2) // target.fightValue
+                    if left >= 1 and left <= 4000 and left < count and band:become(target.id) then
+                        band.amount = left
+                    end
+                end
+            end
+            break
+        end
     end
 end
 
